@@ -11,6 +11,7 @@ const soundOn = () => {
 
 function tone(freq, start, dur, type = "sine", gain = 0.12) {
   ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === "suspended") ctx.resume?.().catch?.(() => {});
   const o = ctx.createOscillator();
   const g = ctx.createGain();
   o.type = type;
@@ -33,12 +34,23 @@ export function sfx(kind) {
   } catch {}
 }
 
-import AUDIO_INDEX from "../../data/audio-index.json";
-import AUDIO_INDEX_F from "../../data/audio-index-f.json";
-
-// Audios pregrabados con la voz del profesor (Fish Audio): mismo hash FNV-1a que scripts de generación
-const AUDIO = new Set(AUDIO_INDEX);
-const AUDIO_F = new Set(AUDIO_INDEX_F);
+// Audios pregrabados con la voz del profesor (Fish Audio): mismo hash FNV-1a que scripts de generación.
+// Los índices (~200 KB) no frenan la primera pantalla: se descargan en reposo o, como tarde, en la primera frase.
+let AUDIO = null;
+let AUDIO_F = null;
+let cargaIndices = null;
+function cargarIndices() {
+  cargaIndices ??= Promise.all([import("../../data/audio-index.json"), import("../../data/audio-index-f.json")])
+    .then(([m, f]) => {
+      AUDIO = new Set(m.default);
+      AUDIO_F = new Set(f.default);
+    })
+    .catch(() => {
+      cargaIndices = null;
+    });
+  return cargaIndices;
+}
+if (typeof window !== "undefined") (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => cargarIndices(), { timeout: 4000 });
 function fnv(t) {
   let h = 0x811c9dc5;
   for (const b of new TextEncoder().encode(t)) {
@@ -48,6 +60,33 @@ function fnv(t) {
   return h.toString(16).padStart(8, "0");
 }
 let current = null;
+
+// Un solo <audio> para las frases (MP3): iOS Safari y WeChat solo dejan sonar un elemento cuyo primer
+// play() fue dentro de un toque. Con un `new Audio()` por frase, las que arrancan solas (diálogo
+// automático, «Reproducir todo») se bloqueaban. Se desbloquea en el primer toque de la página.
+const SILENCIO = "data:audio/wav;base64,UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+let vozMp3 = null;
+let turnoMp3 = 0;
+const elementoVoz = () => {
+  if (!vozMp3 && typeof Audio !== "undefined") {
+    vozMp3 = new Audio();
+    vozMp3.preload = "auto";
+    vozMp3.setAttribute("playsinline", "");
+  }
+  return vozMp3;
+};
+if (typeof window !== "undefined") {
+  const desbloquear = () => {
+    ["touchend", "click", "keydown"].forEach((tipo) => window.removeEventListener(tipo, desbloquear, true));
+    const a = elementoVoz();
+    if (a && !a.src) {
+      a.src = SILENCIO;
+      a.play()?.catch(() => {});
+    }
+    if (ctx?.state === "suspended") ctx.resume?.().catch?.(() => {});
+  };
+  ["touchend", "click", "keydown"].forEach((tipo) => window.addEventListener(tipo, desbloquear, true));
+}
 
 // voice: "m" (voz del profesor) o "f" (voz femenina para Lucía, Mei y Carmen)
 // Voz de Fish generada al momento a través del Worker (textos nuevos, p. ej. el entrevistador); si no hay Worker, voz normal
@@ -70,33 +109,96 @@ export async function speakIA(text, voz = "profesor") {
 }
 
 export function speak(text, rate = 0.9, voice = "m") {
+  play(text, rate, voice, null);
+}
+
+// Igual que speak, pero devuelve una promesa que se resuelve cuando termina la frase
+// (o cuando otra frase la interrumpe). La usa el escenario de diálogos para ir frase a frase.
+export function speakWait(text, rate = 0.9, voice = "m") {
+  return new Promise((resolve) => play(text, rate, voice, resolve));
+}
+
+// Avance (0–1) del MP3 que suena, o null si no se sabe (voz del sistema): sirve para mover la boca a tiempo
+export function audioProgress() {
+  const a = current;
+  if (a && !a.paused && a.duration > 0 && Number.isFinite(a.duration)) return a.currentTime / a.duration;
+  return null;
+}
+
+// Corta lo que esté sonando (y resuelve las promesas pendientes de speakWait)
+export function stopSpeak() {
+  try {
+    current?.pause();
+    speechSynthesis?.cancel?.();
+  } catch {}
+  settle();
+}
+
+let pending = null;
+function settle() {
+  const r = pending;
+  pending = null;
+  r?.();
+}
+
+function play(text, rate, voice, onEnd) {
+  // Primera frase antes de tener los índices: espera a que lleguen (si fallan, voz del sistema)
+  if (!AUDIO) cargarIndices().then(() => reproducir(text, rate, voice, onEnd));
+  else reproducir(text, rate, voice, onEnd);
+}
+
+function reproducir(text, rate, voice, onEnd) {
+  settle();
+  let finished = false;
+  const done = () => {
+    if (finished) return;
+    finished = true;
+    if (pending === done) pending = null;
+    onEnd?.();
+  };
+  if (onEnd) {
+    pending = done;
+    // Red de seguridad por si el navegador no avisa del final
+    setTimeout(done, 2500 + String(text || "").length * 110);
+  }
   const t = String(text || "").trim();
   const fk = fnv("F|" + t);
-  const key = voice === "f" && AUDIO_F.has(fk) ? fk : fnv(t);
-  if (AUDIO.has(key) || AUDIO_F.has(key)) {
+  const key = voice === "f" && AUDIO_F?.has(fk) ? fk : fnv(t);
+  if (AUDIO?.has(key) || AUDIO_F?.has(key)) {
     try {
-      current?.pause();
+      if (current && current !== elementoVoz()) current.pause();
       speechSynthesis?.cancel?.();
-      current = new Audio(`./audio/${key}.mp3`);
-      current.playbackRate = rate < 0.7 ? 0.75 : 1;
+      const a = elementoVoz();
+      const turno = ++turnoMp3;
+      current = a;
+      a.onended = done;
+      a.src = `./audio/${key}.mp3`;
+      a.defaultPlaybackRate = a.playbackRate = rate < 0.7 ? 0.75 : 1;
       // Si el navegador bloquea el audio (p. ej. iPhone tras usar el micrófono), usa la voz del sistema
-      current.play().catch(() => synth(t, rate));
+      // (AbortError = otra frase ha ocupado el reproductor: no es un fallo)
+      a.play().catch((error) => error?.name !== "AbortError" && turno === turnoMp3 && synth(t, rate, done));
       return;
     } catch {}
   }
-  synth(t, rate);
+  synth(t, rate, done);
 }
 
-function synth(text, rate) {
+function synth(text, rate, onEnd) {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "es-ES";
     u.rate = rate;
     const voice = speechSynthesis.getVoices().find((v) => v.lang?.startsWith("es"));
     if (voice) u.voice = voice;
+    if (onEnd) {
+      u.onend = onEnd;
+      u.onerror = onEnd;
+    }
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
-  } catch {}
+  } catch {
+    onEnd?.();
+  }
 }
 
 // Confeti en un canvas temporal (sin dependencias)

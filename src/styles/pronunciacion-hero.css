@@ -1,0 +1,124 @@
+/* ===== v2 · Pronunciación › portada: panorámica animada «El templo de los sonidos» =====
+   Gran templo central y las otras cinco salas a los lados, placa de título, rayos de luz, faroles y bruma.
+   Cada templo lleva a su sala. Solo transform/opacity; se apaga con prefers-reduced-motion. */
+
+.ph-panorama {
+  display: block;
+  padding: 0;
+  min-height: 0;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 45% 60% at 50% 62%, rgba(255, 196, 110, 0.45), transparent 70%),
+    linear-gradient(180deg, #14082a 0%, #3a0c2e 38%, #7a1430 70%, #4a0818 100%);
+}
+.ph-panorama::before { display: none; }
+
+/* cielo */
+.ph-cielo { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background-image: radial-gradient(1.4px 1.4px at 12% 18%, #fff7d6, transparent), radial-gradient(1.2px 1.2px at 28% 8%, #fff, transparent), radial-gradient(1.6px 1.6px at 44% 22%, #ffe9a8, transparent), radial-gradient(1.2px 1.2px at 63% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 79% 26%, #fff3c4, transparent), radial-gradient(1.2px 1.2px at 90% 10%, #fff, transparent), radial-gradient(1.2px 1.2px at 6% 36%, #fff, transparent), radial-gradient(1.2px 1.2px at 94% 40%, #ffe9a8, transparent); }
+.ph-luna { position: absolute; right: 9%; top: 9%; width: 86px; height: 86px; border-radius: 50%; background: radial-gradient(circle at 40% 38%, #fffbe6, #ffe7a6 60%, #f2c14e); box-shadow: 0 0 40px 12px rgba(255, 220, 140, 0.45); opacity: 0.95; }
+.ph-rayos { position: absolute; left: 50%; top: 62%; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; border-radius: 50%; opacity: 0.5;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 130, 0.22) 0deg 5deg, transparent 5deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 52%); mask-image: radial-gradient(circle, #000 8%, transparent 52%);
+  animation: ph-gira 60s linear infinite; }
+@keyframes ph-gira { to { transform: rotate(360deg); } }
+.ph-farol { position: absolute; bottom: -40px; left: calc(8% + var(--i) * 16%); width: 14px; height: 18px; border-radius: 6px 6px 8px 8px; background: radial-gradient(circle at 50% 40%, #ffe7a0, #ff8a3d 70%); box-shadow: 0 0 14px 4px rgba(255, 160, 70, 0.55); opacity: 0;
+  animation: ph-farol 14s linear infinite; animation-delay: calc(var(--i) * -2.3s); }
+.ph-farol:nth-child(odd) { width: 10px; height: 13px; }
+@keyframes ph-farol { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 10% { opacity: 0.9; } 80% { opacity: 0.7; } 100% { opacity: 0; transform: translate3d(30px, -420px, 0); } }
+
+/* placa con el título */
+.ph-placa { position: relative; z-index: 6; display: grid; justify-items: center; width: max-content; max-width: calc(100% - 32px); margin: 18px auto 0; padding: 10px 34px 12px; border-radius: 10px; text-align: center;
+  background: linear-gradient(180deg, #1d2d6b, #0f1a45); box-shadow: inset 0 0 0 2px var(--pv-oro), inset 0 0 0 6px #0f1a45, inset 0 0 0 7px rgba(242, 193, 78, 0.6), 0 0 0 3px #5e0614, 0 12px 26px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 200, 110, 0.25);
+  animation: ph-placa 0.9s 0.2s var(--pv-rebote) both; }
+.con-puertas .ph-placa { animation-delay: 1.1s; }
+.ph-placa::before, .ph-placa::after { content: ""; position: absolute; top: -26px; width: 2px; height: 26px; background: linear-gradient(var(--pv-oro), #8a5a1e); }
+.ph-placa::before { left: 22%; } .ph-placa::after { right: 22%; }
+@keyframes ph-placa { from { opacity: 0; transform: translateY(-30px) rotate(-3deg); } 70% { transform: translateY(4px) rotate(1deg); } to { opacity: 1; transform: none; } }
+.ph-placa__ceja { display: inline-flex; align-items: center; gap: 8px; font: 800 11px/1 var(--pv-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--pv-oro); }
+.ph-panorama .ph-titulo { margin: 6px 0 0; font-size: clamp(24px, 3vw, 38px); }
+.ph-placa__zh { margin-top: 2px; font: 700 clamp(18px, 2vw, 24px) / 1.2 var(--pv-cali); letter-spacing: 0.35em; color: var(--pv-oro); }
+
+/* ciudad de templos */
+.ph-ciudad { position: relative; z-index: 3; height: clamp(250px, 25vw, 330px); margin-top: -10px; }
+.ph-templo { position: absolute; bottom: 0; left: var(--x); width: var(--w); padding: 0; border: 0; background: none; cursor: pointer; transform: translateX(-50%); z-index: var(--z, 2);
+  -webkit-tap-highlight-color: transparent; }
+.ph-templo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) brightness(var(--b, 0.85)); transform-origin: 50% 100%;
+  animation: ph-sube 1s var(--pv-rebote) both; animation-delay: calc(var(--d, 0) * 1s + 0.3s); transition: transform 0.35s var(--pv-rebote), filter 0.35s; }
+.con-puertas .ph-templo img { animation-delay: calc(var(--d, 0) * 1s + 1.2s); }
+@keyframes ph-sube { from { opacity: 0; transform: translateY(40%) scale(0.9); } to { opacity: 1; transform: none; } }
+.ph-templo:hover img, .ph-templo:focus-visible img { transform: translateY(-8px) scale(1.04); filter: drop-shadow(0 0 18px rgba(255, 210, 120, 0.7)) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.5)) brightness(1.08); }
+.ph-templo:focus-visible { outline: none; }
+.ph-templo.is-labios { --x: 50%; --w: 30%; --z: 5; --b: 1; --d: 0; bottom: -4%; }
+.ph-templo.is-bambu { --x: 32%; --w: 18%; --z: 4; --d: 0.18; bottom: 6%; }
+.ph-templo.is-trueno { --x: 68%; --w: 18%; --z: 4; --d: 0.24; bottom: 6%; }
+.ph-templo.is-campana { --x: 18%; --w: 15%; --z: 3; --d: 0.36; bottom: 12%; --b: 0.75; }
+.ph-templo.is-montana { --x: 83%; --w: 15%; --z: 3; --d: 0.42; bottom: 12%; --b: 0.75; }
+.ph-templo.is-linterna { --x: 6%; --w: 13%; --z: 2; --d: 0.5; bottom: 16%; --b: 0.65; }
+/* luz de la puerta del templo central */
+.ph-templo__puerta { position: absolute; left: 50%; bottom: 10%; width: 22%; height: 30%; margin-left: -11%; border-radius: 40% 40% 4px 4px; background: radial-gradient(ellipse at 50% 80%, rgba(255, 230, 160, 0.95), rgba(255, 170, 70, 0.4) 60%, transparent 75%); pointer-events: none; opacity: 0; }
+.ph-templo.is-centro .ph-templo__puerta { animation: ph-puerta 3.4s 1.4s ease-in-out infinite; }
+@keyframes ph-puerta { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+/* sello con el nombre de la sala, con aro de progreso (escuchadas) */
+.ph-templo__sello { position: absolute; left: 50%; bottom: -6px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 99px; transform: translateX(-50%); white-space: nowrap;
+  background: rgba(20, 4, 10, 0.82); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, 0.7); font: 700 12px var(--pv-cali); color: #fff3d6; opacity: 0; animation: pv-aparece 0.5s both; animation-delay: calc(var(--d, 0) * 1s + 1.1s); }
+.con-puertas .ph-templo__sello { animation-delay: calc(var(--d, 0) * 1s + 2s); }
+.ph-templo__sello i { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 900 13px/1 var(--pv-cali); font-style: normal; background: var(--sala); }
+.ph-templo__sello i::before { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: conic-gradient(var(--pv-oro) calc(var(--p) * 360deg), rgba(242, 193, 78, 0.25) 0); -webkit-mask: radial-gradient(circle, transparent 12px, #000 13px); mask: radial-gradient(circle, transparent 12px, #000 13px); }
+
+.ph-templo.is-labios .ph-templo__sello { bottom: 4%; font-size: 13.5px; }
+
+/* bruma */
+.ph-bruma { position: absolute; left: -10%; right: -10%; height: 70px; border-radius: 50%; pointer-events: none; z-index: 6; background: radial-gradient(ellipse at center, rgba(255, 220, 230, 0.32), transparent 70%); }
+.ph-bruma.is-a { bottom: -10px; animation: ph-bruma 16s ease-in-out infinite alternate; }
+.ph-bruma.is-b { bottom: 30px; z-index: 2; opacity: 0.7; animation: ph-bruma 22s ease-in-out infinite alternate-reverse; }
+@keyframes ph-bruma { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+
+/* Rey Mono sobre su nube, junto al templo */
+.ph-mono { position: absolute; right: 1%; bottom: 2%; z-index: 7; width: clamp(80px, 9vw, 120px); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5)); animation: pv-mono-entra 0.9s 1.4s var(--pv-rebote) both, pv-flotar 5s 2.4s ease-in-out infinite; }
+
+/* barra inferior */
+.ph-pie { position: relative; z-index: 8; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; padding: 14px 20px 16px; background: linear-gradient(180deg, rgba(40, 4, 12, 0.75), rgba(30, 3, 10, 0.95)); box-shadow: inset 0 1px 0 rgba(242, 193, 78, 0.6); }
+.ph-continuar { position: relative; overflow: hidden; padding: 11px 14px 11px 20px; font-size: 15px; }
+.ph-continuar::after { content: ""; position: absolute; inset: -40% auto -40% -40%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent); transform: translateX(-120%) skewX(-18deg); animation: ph-brillo 3.6s 2.5s ease-in-out infinite; }
+@keyframes ph-brillo { 0% { transform: translateX(-120%) skewX(-18deg); } 35%, 100% { transform: translateX(520%) skewX(-18deg); } }
+.ph-continuar__silaba { margin-left: 6px; padding: 3px 12px; border-radius: 99px; font: 900 17px/1.1 Georgia, serif; color: #fff3d6; background: linear-gradient(var(--pv-laca), var(--pv-laca-osc)); box-shadow: inset 0 0 0 1.5px var(--pv-oro); }
+.ph-progreso { display: grid; grid-template-columns: auto auto; gap: 4px 16px; font: 700 13.5px var(--pv-ui); color: #fbe6c4; }
+.ph-progreso b { font: 900 18px var(--pv-display); color: var(--pv-oro); }
+.ph-progreso i { display: inline-block; width: 9px; height: 9px; margin-right: 2px; border-radius: 50%; vertical-align: 1px; }
+.ph-progreso i.is-oro { background: var(--pv-oro); } .ph-progreso i.is-laca { background: #ff6b80; }
+.ph-progreso__barra { grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(242, 193, 78, 0.2); }
+.ph-progreso__barra::before, .ph-progreso__barra::after { content: ""; position: absolute; inset: 0; border-radius: inherit; transform-origin: left; transition: transform 1s var(--pv-ease); }
+.ph-progreso__barra::before { background: var(--pv-oro); transform: scaleX(var(--p)); }
+.ph-progreso__barra::after { background: #ff6b80; transform: scaleX(var(--d)); }
+.ph-pista { margin: 0; font-size: 12.5px; font-weight: 600; color: #f2d8a8; opacity: 0.85; }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 760px) {
+  .ph-placa { margin-top: 14px; padding: 6px 14px 8px; }
+  .ph-panorama .ph-titulo { font-size: 19px; padding-right: 0; }
+  .ph-placa__ceja { font-size: 9.5px; }
+  .ph-placa__zh { font-size: 15px; }
+  .ph-luna { width: 52px; height: 52px; right: 6%; top: 4%; }
+  .ph-ciudad { height: 200px; margin-top: 0; }
+  .ph-templo.is-labios { --w: 46%; }
+  .ph-templo.is-bambu { --x: 22%; --w: 30%; }
+  .ph-templo.is-trueno { --x: 78%; --w: 30%; }
+  .ph-templo.is-campana { --x: 12%; --w: 20%; bottom: 18%; }
+  .ph-templo.is-montana { --x: 88%; --w: 20%; bottom: 18%; }
+  .ph-templo.is-linterna { display: none; }
+  .ph-templo__sello small { display: none; }
+  .ph-templo__sello { padding-right: 3px; }
+  .ph-templo.is-labios .ph-templo__sello small { display: inline; }
+  .ph-templo.is-labios .ph-templo__sello { padding-right: 10px; }
+  .ph-mono { display: none; }
+  .ph-pie { padding: 12px 12px 14px; }
+  .ph-continuar { width: 100%; justify-content: center; }
+  .ph-progreso { font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-rayos, .ph-farol, .ph-bruma, .ph-continuar::after, .ph-templo__puerta { animation: none !important; }
+  .ph-farol { display: none; }
+  .ph-templo img, .ph-templo__sello, .ph-placa, .ph-mono { animation: none !important; opacity: 1; }
+}

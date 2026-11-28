@@ -1,0 +1,1521 @@
+/* Wukong Turbo Rush · 西游极速 — retos de vocabulario con estética imperial nocturna.
+   - Tarjeta del reto (caja de objetos): pergamino de laca roja con ejes dorados que se
+     despliega, sello rojo, medallones de jade, incienso que se consume, 对! / 错.
+   - Aviso de la puerta de palabras: estandarte que cae de una vara dorada.
+   Sobrescribe wukong.css con selectores propios (.wk-rt / .wk-av). No toca el transform
+   de .wk-reto-tarjeta ni de .wk-aviso: wukong-diseno.css los usa para escalar en pantalla
+   partida; aquí las animaciones usan translate/scale/rotate sueltos o elementos hijos. */
+
+.tkr {
+  --rt-oro: #f6c95b;
+  --rt-oro-claro: #fff3c4;
+  --rt-oro-osc: #9a6416;
+  --rt-laca: #b3122a;
+  --rt-laca-osc: #3d0711;
+  --rt-tinta: #1a0509;
+  --rt-jade: #17866d;
+  --rt-jade-claro: #6ff0c8;
+  --rt-jade-osc: #06332b;
+  --rt-cian: #37e3ff;
+  --rt-rosa: #ff4fd8;
+  --rt-kai: 'STKaiti', 'KaiTi', 'Kaiti SC', 'KaiTi_GB2312', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC',
+    'STSong', 'Noto Serif CJK SC', var(--wk-zh, sans-serif);
+  --rt-marco: linear-gradient(135deg, #fff3c4 0%, #f6c95b 20%, #9a6416 48%, #f6c95b 76%, #fff3c4 100%);
+  /* Esquina de nube (xiangyun) dorada */
+  --rt-esquina: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23f6c95b' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='3' d='M3 45V11a8 8 0 0 1 8-8h34'/%3E%3Cpath stroke-width='1.6' d='M9 45V16a7 7 0 0 1 7-7h29'/%3E%3Cpath stroke-width='2.6' d='M16 30c0-8 6-14 14-14 5 0 8 3 8 7s-3 6-6 6-5-2-5-4 2-3 3-3'/%3E%3Cpath stroke-width='2.2' d='M14 38c3 0 5-2 5-5'/%3E%3C/g%3E%3Ccircle cx='11' cy='11' r='3' fill='%23fff3c4'/%3E%3C/svg%3E");
+}
+
+/* ================================================================ TARJETA DEL RETO */
+.tkr .wk-rt .wk-reto-tarjeta {
+  position: relative;
+  --rt-mitad: min(30vw, 390px);
+  width: min(60vw, 780px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  text-align: center;
+  isolation: isolate;
+}
+
+/* Ejes del pergamino (rodillos dorados con remates de jade) */
+.tkr .wk-rt .wk-rt-eje {
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  width: 16px;
+  z-index: 3;
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, #5b3207 0%, #f6c95b 28%, #fff3c4 45%, #c98a22 70%, #5b3207 100%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.55),
+    0 0 14px rgba(246, 201, 91, 0.45);
+  pointer-events: none;
+}
+.tkr .wk-rt .wk-rt-eje::before,
+.tkr .wk-rt .wk-rt-eje::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  height: 14px;
+  border-radius: 7px;
+  background: radial-gradient(circle at 40% 35%, #b8ffe9 0%, var(--rt-jade-claro) 22%, var(--rt-jade) 55%, var(--rt-jade-osc) 100%);
+  box-shadow: 0 0 10px rgba(111, 240, 200, 0.6), inset 0 0 0 1.5px rgba(255, 243, 196, 0.7);
+}
+.tkr .wk-rt .wk-rt-eje::before {
+  top: -8px;
+}
+.tkr .wk-rt .wk-rt-eje::after {
+  bottom: -8px;
+}
+.tkr .wk-rt .wk-rt-eje.izq {
+  left: -9px;
+  animation: tkr-rt-eje-izq 0.52s cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+}
+.tkr .wk-rt .wk-rt-eje.der {
+  right: -9px;
+  animation: tkr-rt-eje-der 0.52s cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+}
+@keyframes tkr-rt-eje-izq {
+  from {
+    translate: calc(var(--rt-mitad) - 8px) 0;
+  }
+}
+@keyframes tkr-rt-eje-der {
+  from {
+    translate: calc(-1 * var(--rt-mitad) + 8px) 0;
+  }
+}
+
+/* El papel: laca roja nocturna con doble marco de oro */
+.tkr .wk-rt .wk-rt-papel {
+  position: relative;
+  z-index: 2;
+  padding: 16px 26px 20px;
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 92, 92, 0.28), transparent 60%),
+    radial-gradient(90% 60% at 50% 115%, rgba(55, 227, 255, 0.16), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #6e0c1c 0%, #470814 46%, #2a0510 100%);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    0 0 0 2px var(--rt-oro),
+    0 0 0 4px rgba(61, 7, 17, 0.95),
+    0 0 0 5px rgba(246, 201, 91, 0.55),
+    0 22px 60px rgba(0, 0, 0, 0.6),
+    0 0 46px rgba(246, 201, 91, 0.28),
+    inset 0 0 0 1px rgba(255, 243, 196, 0.25),
+    inset 0 0 40px rgba(0, 0, 0, 0.45);
+  clip-path: inset(-90px);
+  animation: tkr-rt-desplegar 0.52s cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+}
+@keyframes tkr-rt-desplegar {
+  from {
+    clip-path: inset(-90px 50% -90px 50%);
+  }
+  to {
+    clip-path: inset(-90px);
+  }
+}
+
+/* Decoración: esquinas de nube, brillo que recorre el marco */
+.tkr .wk-rt .wk-rt-deco {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  border: 1px solid rgba(246, 201, 91, 0.45);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.tkr .wk-rt .wk-rt-esq {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  background: var(--rt-esquina) center / contain no-repeat;
+  filter: drop-shadow(0 0 4px rgba(246, 201, 91, 0.55));
+}
+.tkr .wk-rt .wk-rt-esq.si {
+  left: 2px;
+  top: 2px;
+}
+.tkr .wk-rt .wk-rt-esq.sd {
+  right: 2px;
+  top: 2px;
+  transform: scaleX(-1);
+}
+.tkr .wk-rt .wk-rt-esq.ii {
+  left: 2px;
+  bottom: 2px;
+  transform: scaleY(-1);
+}
+.tkr .wk-rt .wk-rt-esq.id {
+  right: 2px;
+  bottom: 2px;
+  transform: scale(-1, -1);
+}
+.tkr .wk-rt .wk-rt-brillo {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -40%;
+  width: 28%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 243, 196, 0.06) 30%, rgba(255, 243, 196, 0.32) 50%, rgba(255, 243, 196, 0.06) 70%, transparent 100%);
+  transform: skewX(-18deg);
+  mix-blend-mode: screen;
+  animation: tkr-rt-brillo 3.2s ease-in-out 0.45s infinite;
+}
+@keyframes tkr-rt-brillo {
+  0% {
+    left: -40%;
+  }
+  45%,
+  100% {
+    left: 130%;
+  }
+}
+
+/* Cabecera: sello rojo + kicker */
+.tkr .wk-rt .wk-rt-cab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 2px 0 2px;
+}
+.tkr .wk-rt .wk-rt-sello {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 5px;
+  background: radial-gradient(circle at 35% 30%, #ff5a4f, #c4161c 55%, #7d0a10);
+  color: #fff3e6;
+  font: 900 19px/1 var(--rt-kai);
+  rotate: -8deg;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 220, 200, 0.75),
+    inset 0 0 0 4px #b0141b,
+    0 3px 8px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(255, 70, 70, 0.45);
+  animation: tkr-rt-sello 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) 0.28s both;
+}
+@keyframes tkr-rt-sello {
+  from {
+    scale: 2.4;
+    opacity: 0;
+  }
+}
+.tkr .wk-rt .wk-reto-kicker {
+  margin: 0;
+  font: 800 12.5px/1.2 var(--body), var(--wk-zh);
+  letter-spacing: 3px;
+  color: var(--rt-oro);
+  text-shadow: 0 0 10px rgba(246, 201, 91, 0.55), 0 1px 0 #2a0510;
+  white-space: nowrap;
+}
+.tkr .wk-rt .wk-reto-kicker::before,
+.tkr .wk-rt .wk-reto-kicker::after {
+  content: '◆';
+  font-size: 8px;
+  vertical-align: 2px;
+  margin: 0 8px;
+  color: var(--rt-jade-claro);
+  text-shadow: 0 0 8px var(--rt-jade-claro);
+}
+
+/* Palabra en caligrafía dorada */
+.tkr .wk-rt .wk-reto-palabra {
+  position: relative;
+  margin: 2px auto 0;
+  padding: 0 6px;
+  font: 900 clamp(42px, 9.5vw, 68px) / 1.12 var(--rt-kai);
+  letter-spacing: 0.04em;
+  color: var(--rt-oro-claro);
+  background: linear-gradient(180deg, #fffbe8 0%, #ffe08a 42%, #f0a92a 72%, #fff0b5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 3px 0 #4a0a12) drop-shadow(0 0 16px rgba(255, 196, 70, 0.55));
+  animation: tkr-rt-palabra 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 0.18s both;
+}
+@keyframes tkr-rt-palabra {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    translate: 0 8px;
+  }
+}
+
+/* Modo audio: botón de jade que late */
+.tkr .wk-rt .wk-reto-palabra.audio {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  margin: 8px auto 4px;
+  padding: 0;
+  border-radius: 50%;
+  font: 400 40px/1 var(--body);
+  -webkit-text-fill-color: currentColor;
+  color: #fff;
+  background: radial-gradient(circle at 38% 30%, #b8ffe9 0%, var(--rt-jade-claro) 18%, var(--rt-jade) 55%, var(--rt-jade-osc) 100%);
+  box-shadow:
+    0 0 0 3px var(--rt-oro),
+    0 0 0 6px rgba(61, 7, 17, 0.9),
+    0 0 26px rgba(111, 240, 200, 0.7);
+  filter: none;
+  font-size: 0;
+  cursor: pointer;
+  animation: tkr-rt-onda 1.3s ease-out infinite;
+}
+/* altavoz dibujado (el emoji 🔊 varía mucho entre sistemas) */
+.tkr .wk-rt .wk-reto-palabra.audio::before {
+  content: '';
+  width: 44px;
+  height: 44px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='%23fff'/%3E%3Cpath d='M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(6, 51, 43, 0.8));
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-reto-palabra.audio::before,
+.tkr .wk-rt .wk-reto-tarjeta.ko .wk-reto-palabra.audio::before {
+  display: none;
+}
+@keyframes tkr-rt-onda {
+  0% {
+    box-shadow:
+      0 0 0 3px var(--rt-oro),
+      0 0 0 6px rgba(61, 7, 17, 0.9),
+      0 0 0 6px rgba(111, 240, 200, 0.7),
+      0 0 26px rgba(111, 240, 200, 0.7);
+  }
+  100% {
+    box-shadow:
+      0 0 0 3px var(--rt-oro),
+      0 0 0 6px rgba(61, 7, 17, 0.9),
+      0 0 0 26px rgba(111, 240, 200, 0),
+      0 0 26px rgba(111, 240, 200, 0.7);
+  }
+}
+/* Tras responder en modo audio se muestra la palabra en chino: vuelve al estilo de texto */
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-reto-palabra.audio,
+.tkr .wk-rt .wk-reto-tarjeta.ko .wk-reto-palabra.audio {
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 2px auto 0;
+  padding: 0 6px;
+  border-radius: 0;
+  font: 900 clamp(42px, 9.5vw, 68px) / 1.12 var(--rt-kai);
+  -webkit-text-fill-color: transparent;
+  background: linear-gradient(180deg, #fffbe8 0%, #ffe08a 42%, #f0a92a 72%, #fff0b5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 0 #4a0a12) drop-shadow(0 0 16px rgba(255, 196, 70, 0.55));
+  animation: none;
+}
+
+.tkr .wk-rt .wk-reto-pista {
+  margin: 2px 0 12px;
+  font: 600 14px/1.35 var(--body), var(--wk-zh);
+  color: rgba(255, 236, 214, 0.86);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Opciones: medallones de jade con número en moneda de oro */
+.tkr .wk-rt .wk-reto-opciones {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.tkr .wk-rt .wk-reto-opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex: 1 1 140px;
+  max-width: 220px;
+  min-height: 56px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 999px;
+  border: 0;
+  color: #f3fffb;
+  font: 800 18px/1.15 var(--body);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(184, 255, 233, 0.35), transparent 55%),
+    linear-gradient(180deg, #1d9b7f 0%, #0f6a57 52%, #07392f 100%);
+  box-shadow:
+    inset 0 0 0 2px var(--rt-oro),
+    inset 0 0 0 4px rgba(6, 51, 43, 0.9),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.35),
+    0 6px 14px rgba(0, 0, 0, 0.45),
+    0 0 16px rgba(111, 240, 200, 0.25);
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    translate 0.14s,
+    scale 0.12s,
+    box-shadow 0.16s,
+    filter 0.16s;
+  animation: tkr-rt-opcion 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.tkr .wk-rt .wk-reto-opcion:nth-child(1) {
+  animation-delay: 0.26s;
+}
+.tkr .wk-rt .wk-reto-opcion:nth-child(2) {
+  animation-delay: 0.34s;
+}
+.tkr .wk-rt .wk-reto-opcion:nth-child(3) {
+  animation-delay: 0.42s;
+}
+@keyframes tkr-rt-opcion {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.8;
+  }
+}
+/* reflejo que barre el jade */
+.tkr .wk-rt .wk-reto-opcion::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  translate: -120% 0;
+  transition: translate 0.45s ease;
+}
+/* chispa al pulsar */
+.tkr .wk-rt .wk-reto-opcion::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fff3c4 30%, rgba(246, 201, 91, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.tkr .wk-rt .wk-reto-opcion:hover:not(:disabled) {
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(184, 255, 233, 0.5), transparent 55%),
+    linear-gradient(180deg, #22b391 0%, #127a63 52%, #084236 100%);
+  translate: 0 -3px;
+  box-shadow:
+    inset 0 0 0 2px var(--rt-oro-claro),
+    inset 0 0 0 4px rgba(6, 51, 43, 0.9),
+    inset 0 -6px 12px rgba(0, 0, 0, 0.3),
+    0 10px 18px rgba(0, 0, 0, 0.45),
+    0 0 26px rgba(111, 240, 200, 0.55);
+}
+.tkr .wk-rt .wk-reto-opcion:hover:not(:disabled)::before {
+  translate: 120% 0;
+}
+.tkr .wk-rt .wk-reto-opcion:active:not(:disabled) {
+  scale: 0.96;
+}
+.tkr .wk-rt .wk-reto-opcion:active:not(:disabled)::after {
+  animation: tkr-rt-chispa 0.4s ease-out;
+}
+.tkr .wk-rt .wk-reto-opcion:focus-visible {
+  outline: 3px solid var(--rt-cian);
+  outline-offset: 3px;
+}
+@keyframes tkr-rt-chispa {
+  0% {
+    opacity: 1;
+    scale: 0.5;
+  }
+  100% {
+    opacity: 0;
+    scale: 16;
+  }
+}
+.tkr .wk-rt .wk-rt-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font: 900 17px/1 var(--display, var(--body));
+  color: #4a1a04;
+  text-shadow: 0 1px 0 rgba(255, 243, 196, 0.8);
+  background: radial-gradient(circle at 35% 30%, #fffbe0 0%, #ffd66b 35%, #d1901f 72%, #8a5212 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(122, 70, 10, 0.75),
+    inset 0 0 0 4px rgba(255, 238, 170, 0.6),
+    0 2px 5px rgba(0, 0, 0, 0.5),
+    0 0 10px rgba(246, 201, 91, 0.6);
+}
+.tkr .wk-rt .wk-rt-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Respuesta correcta / elegida mal */
+.tkr .wk-rt .wk-reto-opcion.ok {
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.55), transparent 55%),
+    linear-gradient(180deg, #4dffc0 0%, #17b585 52%, #08684b 100%);
+  box-shadow:
+    inset 0 0 0 2px var(--rt-oro-claro),
+    inset 0 0 0 4px rgba(6, 51, 43, 0.6),
+    0 0 0 2px rgba(255, 243, 196, 0.8),
+    0 0 30px rgba(111, 240, 200, 0.9),
+    0 0 60px rgba(246, 201, 91, 0.5);
+  scale: 1.06;
+  animation: tkr-rt-latido 0.6s ease-out both;
+}
+.tkr .wk-rt .wk-reto-opcion.ok .wk-rt-num {
+  font-size: 0;
+}
+.tkr .wk-rt .wk-reto-opcion.ok .wk-rt-num::before {
+  content: '✓';
+  font: 900 20px/1 var(--body);
+}
+@keyframes tkr-rt-latido {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.14;
+  }
+  100% {
+    scale: 1.06;
+  }
+}
+.tkr .wk-rt .wk-reto-opcion.ko {
+  background: linear-gradient(180deg, #b3122a 0%, #7a0b1c 60%, #4a0612 100%);
+  box-shadow:
+    inset 0 0 0 2px #ff6b6b,
+    inset 0 0 0 4px rgba(40, 3, 9, 0.9),
+    0 0 24px rgba(255, 60, 80, 0.6);
+  animation: tkr-rt-sacudida 0.42s ease-out both;
+}
+.tkr .wk-rt .wk-reto-opcion.ko .wk-rt-txt {
+  opacity: 1;
+  color: #ffe3e3;
+  text-decoration: line-through 2px #ff8a8a;
+}
+.tkr .wk-rt .wk-reto-opcion.ko .wk-rt-num {
+  font-size: 0;
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #d0161e 60%, #6d070d);
+  box-shadow: inset 0 0 0 2px rgba(255, 210, 200, 0.7), 0 0 10px rgba(255, 60, 60, 0.7);
+  text-shadow: none;
+}
+.tkr .wk-rt .wk-reto-opcion.ko .wk-rt-num::before {
+  content: '✕';
+  font: 900 18px/1 var(--body);
+}
+.tkr .wk-rt .wk-reto-opcion:disabled {
+  cursor: default;
+}
+.tkr .wk-rt .wk-reto-opcion:disabled:not(.ok):not(.ko) {
+  filter: saturate(0.4) brightness(0.7);
+}
+
+/* Temporizador: varilla de incienso dorada que se consume, con brasa y humo */
+.tkr .wk-rt .wk-reto-tiempo {
+  position: relative;
+  margin: 16px 6px 2px;
+  height: 10px;
+  border-radius: 5px;
+  overflow: visible;
+  background: linear-gradient(180deg, #14030a, #2d0812);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(246, 201, 91, 0.45);
+}
+.tkr .wk-rt .wk-reto-tiempo::before {
+  /* pequeños remates del incensario */
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  width: 10px;
+  height: 14px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: var(--rt-marco);
+  box-shadow: 0 0 6px rgba(246, 201, 91, 0.6);
+}
+.tkr .wk-rt .wk-reto-tiempo-barra {
+  height: 100%;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(90deg, rgba(90, 40, 0, 0.35) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, #fff3c4 0%, #f6c95b 45%, #b5741a 100%);
+  box-shadow: 0 0 10px rgba(246, 201, 91, 0.7);
+  transform-origin: left center;
+}
+.tkr .wk-rt .wk-rt-brasa {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--wk-resto, 1) * 100%);
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #ffe9a0 22%, #ff9a2e 48%, rgba(255, 80, 20, 0) 72%);
+  filter: drop-shadow(0 0 6px #ff9a2e);
+  animation: tkr-rt-brasa 0.35s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.tkr .wk-rt .wk-rt-brasa::before,
+.tkr .wk-rt .wk-rt-brasa::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  bottom: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 236, 214, 0.5);
+  filter: blur(2px);
+  animation: tkr-rt-humo 1.4s ease-out infinite;
+}
+.tkr .wk-rt .wk-rt-brasa::after {
+  animation-delay: 0.7s;
+}
+@keyframes tkr-rt-brasa {
+  to {
+    scale: 1.25;
+    opacity: 0.85;
+  }
+}
+@keyframes tkr-rt-humo {
+  0% {
+    opacity: 0.7;
+    translate: 0 0;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 7px -24px;
+    scale: 2.6;
+  }
+}
+.tkr .wk-rt .wk-reto-tarjeta.prisa .wk-reto-tiempo-barra {
+  background:
+    repeating-linear-gradient(90deg, rgba(80, 0, 0, 0.35) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, #ffd0b0 0%, #ff6a3d 45%, #b3122a 100%);
+  box-shadow: 0 0 14px rgba(255, 80, 60, 0.9);
+  animation: tkr-rt-prisa 0.4s ease-in-out infinite alternate;
+}
+.tkr .wk-rt .wk-reto-tarjeta.prisa .wk-rt-brasa {
+  background: radial-gradient(circle, #fff 0%, #ffb0a0 22%, #ff3d2e 48%, rgba(255, 30, 20, 0) 72%);
+  filter: drop-shadow(0 0 8px #ff3d2e);
+}
+@keyframes tkr-rt-prisa {
+  to {
+    filter: brightness(1.45);
+  }
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-brasa,
+.tkr .wk-rt .wk-reto-tarjeta.ko .wk-rt-brasa {
+  display: none;
+}
+
+/* ---------------------------------------------------------- acierto: estallido dorado */
+.tkr .wk-rt .wk-rt-rayos {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 760px;
+  height: 760px;
+  margin: -380px 0 0 -380px;
+  z-index: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 107, 0.55) 0deg 5deg, rgba(255, 214, 107, 0) 5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%);
+  mask: radial-gradient(circle, #000 12%, transparent 62%);
+  opacity: 0;
+  pointer-events: none;
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-rayos {
+  animation:
+    tkr-rt-rayos 0.9s ease-out both,
+    tkr-rt-giro 6s linear infinite;
+}
+@keyframes tkr-rt-rayos {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.75;
+    scale: 1;
+  }
+}
+@keyframes tkr-rt-giro {
+  to {
+    rotate: 360deg;
+  }
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-papel {
+  box-shadow:
+    0 0 0 2px var(--rt-oro-claro),
+    0 0 0 4px rgba(61, 7, 17, 0.95),
+    0 0 0 6px var(--rt-oro),
+    0 22px 60px rgba(0, 0, 0, 0.6),
+    0 0 70px rgba(255, 214, 107, 0.75),
+    inset 0 0 0 1px rgba(255, 243, 196, 0.4),
+    inset 0 0 50px rgba(255, 190, 70, 0.25);
+}
+.tkr .wk-rt .wk-rt-chispas {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.tkr .wk-rt .wk-rt-chispas i {
+  position: absolute;
+  left: -3px;
+  top: -9px;
+  width: 6px;
+  height: 18px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fff, #ffd66b 40%, rgba(246, 150, 40, 0));
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(0);
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-chispas i {
+  animation: tkr-rt-chispas 0.8s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-chispas i:nth-child(even) {
+  animation-delay: 0.06s;
+  background: linear-gradient(180deg, #fff, var(--rt-jade-claro) 40%, rgba(55, 227, 255, 0));
+}
+@keyframes tkr-rt-chispas {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-20px) scaleY(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scaleY(0.4);
+  }
+}
+
+/* Veredicto: 对! en medalla de oro / 错 en sello rojo */
+.tkr .wk-rt .wk-rt-veredicto {
+  position: absolute;
+  right: -18px;
+  top: -24px;
+  z-index: 5;
+  display: none;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-veredicto,
+.tkr .wk-rt .wk-reto-tarjeta.ko .wk-rt-veredicto {
+  display: grid;
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-veredicto {
+  background: radial-gradient(circle at 35% 30%, #fffbe0 0%, #ffd66b 38%, #d1901f 74%, #7a4410 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(122, 70, 10, 0.8),
+    inset 0 0 0 6px rgba(255, 238, 170, 0.7),
+    0 6px 18px rgba(0, 0, 0, 0.5),
+    0 0 36px rgba(255, 214, 107, 0.95);
+  rotate: -10deg;
+  animation: tkr-rt-medalla 0.55s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-veredicto::before {
+  content: '对!';
+  font: 900 34px/1 var(--rt-kai);
+  color: #a3101f;
+  text-shadow: 0 1px 0 rgba(255, 243, 196, 0.8);
+}
+.tkr .wk-rt .wk-reto-tarjeta.ko .wk-rt-veredicto {
+  border-radius: 10px;
+  width: 74px;
+  height: 74px;
+  background: radial-gradient(circle at 35% 30%, #ff6a5a, #c4161c 55%, #6d070d);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 220, 200, 0.8),
+    inset 0 0 0 6px #a5121a,
+    0 6px 18px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(255, 50, 50, 0.7);
+  rotate: 12deg;
+  animation: tkr-rt-sellazo 0.38s cubic-bezier(0.5, 0, 0.6, 1.6) both;
+}
+.tkr .wk-rt .wk-reto-tarjeta.ko .wk-rt-veredicto::before {
+  content: '错';
+  font: 900 42px/1 var(--rt-kai);
+  color: #fff3e6;
+}
+@keyframes tkr-rt-medalla {
+  from {
+    opacity: 0;
+    scale: 0.2;
+    rotate: -120deg;
+  }
+}
+@keyframes tkr-rt-sellazo {
+  0% {
+    opacity: 0;
+    scale: 2.6;
+  }
+  70% {
+    opacity: 1;
+    scale: 0.92;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+/* fallo: sacudida + marco rojo */
+.tkr .wk-rt .wk-reto-tarjeta.ko .wk-rt-papel {
+  box-shadow:
+    0 0 0 2px #ff5a5a,
+    0 0 0 4px rgba(40, 3, 9, 0.95),
+    0 0 0 5px rgba(255, 90, 90, 0.5),
+    0 22px 60px rgba(0, 0, 0, 0.6),
+    0 0 50px rgba(255, 50, 70, 0.55),
+    inset 0 0 0 1px rgba(255, 160, 160, 0.3),
+    inset 0 0 60px rgba(0, 0, 0, 0.6);
+  animation: tkr-rt-sacudida 0.45s ease-out both;
+  clip-path: none;
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-papel {
+  clip-path: none;
+  animation: tkr-rt-salto 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes tkr-rt-sacudida {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  15% {
+    translate: -10px 0;
+  }
+  30% {
+    translate: 9px 0;
+  }
+  45% {
+    translate: -7px 0;
+  }
+  60% {
+    translate: 5px 0;
+  }
+  75% {
+    translate: -3px 0;
+  }
+}
+@keyframes tkr-rt-salto {
+  0% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.045;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-reto-pista {
+  color: #fff3c4;
+  font-weight: 800;
+}
+.tkr .wk-rt .wk-reto-tarjeta.ko .wk-reto-pista {
+  font-size: 16px;
+  color: #fff3c4;
+  font-weight: 800;
+}
+.tkr .wk-rt .wk-reto-pista b {
+  color: #f6c95b;
+  font-weight: 900;
+  text-shadow: 0 0 10px rgba(246, 201, 91, 0.55), 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.tkr .wk-rt .wk-reto-opciones .wk-reto-opcion.ok .wk-rt-num,
+.tkr .wk-rt .wk-reto-opciones .wk-reto-opcion.ko .wk-rt-num {
+  font-size: 0;
+}
+.tkr .wk-av .wk-aviso-hint > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Salida: el pergamino se pliega en vez de desaparecer de golpe */
+.tkr .wk-rt .wk-reto-tarjeta.saliendo {
+  animation: tkr-rt-plegar 0.22s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  pointer-events: none;
+}
+@keyframes tkr-rt-plegar {
+  to {
+    scale: 1 0.02;
+    opacity: 0;
+  }
+}
+
+/* ================================================================ AVISO DE PUERTA */
+.tkr .wk-aviso.wk-av {
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  min-width: 250px;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+}
+.tkr .wk-av .wk-av-vara {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: calc(100% + 34px);
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fff3c4 0%, #f6c95b 40%, #8a5212 100%);
+  box-shadow: 0 0 12px rgba(246, 201, 91, 0.55);
+  animation: tkr-av-vara 0.35s ease-out both;
+}
+.tkr .wk-av .wk-av-vara::before,
+.tkr .wk-av .wk-av-vara::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #b8ffe9 0%, var(--rt-jade-claro) 22%, var(--rt-jade) 58%, var(--rt-jade-osc) 100%);
+  box-shadow: 0 0 10px rgba(111, 240, 200, 0.75), inset 0 0 0 1.5px rgba(255, 243, 196, 0.7);
+}
+.tkr .wk-av .wk-av-vara::before {
+  left: -8px;
+}
+.tkr .wk-av .wk-av-vara::after {
+  right: -8px;
+}
+@keyframes tkr-av-vara {
+  from {
+    opacity: 0;
+    scale: 0.4 1;
+  }
+}
+
+/* La tela: laca roja con borde de oro y cola de golondrina */
+.tkr .wk-av .wk-av-tela {
+  --cola: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-top: -3px;
+  padding: 10px 26px calc(var(--cola) + 10px);
+  min-width: 100%;
+  box-sizing: border-box;
+  background: var(--rt-marco);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--cola)), 0 100%);
+  transform-origin: 50% 0;
+  animation:
+    tkr-av-caer 0.6s cubic-bezier(0.25, 1.3, 0.45, 1) both,
+    tkr-av-mecer 3.4s ease-in-out 0.6s infinite;
+}
+.tkr .wk-av .wk-av-tela::before {
+  content: '';
+  position: absolute;
+  inset: 0 3px 3px;
+  z-index: -1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--cola)), 0 100%);
+  background:
+    radial-gradient(110% 60% at 50% 0%, rgba(255, 110, 110, 0.32), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath d='M8 22c0-5 4-8 8-8 3 0 5 2 5 4s-2 3-3 3-2-1-2-2M30 12c0-4 3-7 7-7 3 0 5 2 5 4s-1 3-3 3-2-1-2-2' fill='none' stroke='%23f6c95b' stroke-opacity='.13' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 60px 30px,
+    linear-gradient(180deg, #8e0f22 0%, #5a0816 55%, #33040e 100%);
+}
+.tkr .wk-av .wk-av-tela::after {
+  /* línea interior de oro */
+  content: '';
+  position: absolute;
+  inset: 6px 9px calc(var(--cola) + 4px);
+  z-index: -1;
+  border: 1px solid rgba(246, 201, 91, 0.5);
+  border-radius: 2px;
+  pointer-events: none;
+}
+@keyframes tkr-av-caer {
+  0% {
+    opacity: 0;
+    scale: 1 0.1;
+    translate: 0 -24px;
+  }
+  60% {
+    opacity: 1;
+    scale: 1 1.06;
+  }
+  100% {
+    scale: 1 1;
+    translate: 0 0;
+  }
+}
+@keyframes tkr-av-mecer {
+  0%,
+  100% {
+    rotate: -0.8deg;
+  }
+  50% {
+    rotate: 0.8deg;
+  }
+}
+
+.tkr .wk-av .wk-aviso-kicker {
+  font: 800 11px/1.2 var(--body), var(--wk-zh);
+  letter-spacing: 2.5px;
+  color: var(--rt-oro);
+  text-shadow: 0 0 8px rgba(246, 201, 91, 0.5);
+  white-space: nowrap;
+}
+.tkr .wk-av .wk-aviso-zh {
+  position: relative;
+  padding: 0 4px;
+  font: 900 44px/1.08 var(--rt-kai);
+  letter-spacing: 0.05em;
+  color: var(--rt-oro-claro);
+  background: linear-gradient(180deg, #fffbe8 0%, #ffe08a 42%, #f0a92a 72%, #fff0b5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 #3d0711) drop-shadow(0 0 14px rgba(255, 196, 70, 0.6));
+  animation: tkr-av-palabra 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.28s both;
+}
+@keyframes tkr-av-palabra {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+.tkr .wk-av .wk-aviso-hint {
+  font: 700 11.5px/1.25 var(--body), var(--wk-zh);
+  color: rgba(255, 236, 214, 0.9);
+  white-space: nowrap;
+}
+.tkr .wk-av .wk-av-carriles {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+.tkr .wk-av .wk-av-carriles i {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font: 900 12px/1 var(--body);
+  font-style: normal;
+  color: var(--c);
+  text-shadow: 0 0 6px var(--c);
+}
+.tkr .wk-av .wk-av-carriles i::after {
+  content: '';
+  width: 34px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+
+/* Borlas que cuelgan de la vara */
+.tkr .wk-av .wk-av-borla {
+  position: absolute;
+  top: 6px;
+  z-index: 1;
+  width: 4px;
+  height: 46px;
+  background: linear-gradient(180deg, #f6c95b, #b3122a 70%);
+  transform-origin: 50% 0;
+  animation: tkr-av-borla 1.8s ease-in-out infinite;
+}
+.tkr .wk-av .wk-av-borla::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  bottom: -14px;
+  width: 14px;
+  height: 18px;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(180deg, #e8243c, #8a0b1c);
+  box-shadow: inset 0 3px 0 #f6c95b, 0 0 8px rgba(255, 60, 80, 0.5);
+}
+.tkr .wk-av .wk-av-borla.izq {
+  left: -12px;
+}
+.tkr .wk-av .wk-av-borla.der {
+  right: -12px;
+  animation-delay: -0.9s;
+}
+@keyframes tkr-av-borla {
+  0%,
+  100% {
+    rotate: 6deg;
+  }
+  50% {
+    rotate: -6deg;
+  }
+}
+
+/* Mensaje al cruzar la puerta (¡palabra! TURBO / palabra = 中文) */
+.tkr .wk-flash {
+  font-family: var(--body), var(--wk-zh);
+  letter-spacing: 0.02em;
+  border-radius: 10px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.tkr .wk-flash.ok {
+  color: #3d0711;
+  background: linear-gradient(180deg, #fff3c4 0%, #f6c95b 55%, #c98a22 100%);
+  box-shadow:
+    0 0 0 2px #fff3c4,
+    0 0 0 4px #7a1020,
+    0 0 50px rgba(255, 214, 107, 0.8);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.tkr .wk-flash.ko {
+  background: linear-gradient(180deg, #a3142a 0%, #5a0816 100%);
+  box-shadow:
+    0 0 0 2px #ff8a8a,
+    0 0 0 4px #33040e,
+    0 0 36px rgba(255, 50, 70, 0.55);
+}
+
+/* ================================================================ COLOCACIÓN
+   Petición del dueño: que el reto no tape el centro ni la pista. Escritorio: banda compacta
+   arriba (≤ ~22 % del alto), palabra a la izquierda y opciones en fila a la derecha. */
+.tkr .wk-rt .wk-rt-papel {
+  display: grid;
+  grid-template-columns: minmax(140px, auto) 1fr;
+  grid-template-areas:
+    'cab cab'
+    'pal opc'
+    'pis pis'
+    'tie tie';
+  column-gap: 18px;
+  align-items: center;
+  padding: 12px 22px 14px;
+}
+.tkr .wk-rt .wk-rt-cab {
+  grid-area: cab;
+}
+.tkr .wk-rt .wk-reto-palabra {
+  grid-area: pal;
+  margin: 0;
+  font-size: clamp(34px, 3.8vw, 54px);
+  white-space: nowrap;
+}
+.tkr .wk-rt .wk-reto-palabra.audio {
+  margin: 4px auto;
+  width: 72px;
+  height: 72px;
+}
+.tkr .wk-rt .wk-reto-pista {
+  grid-area: pis;
+  margin: 6px 0 0;
+}
+.tkr .wk-rt .wk-reto-opciones {
+  grid-area: opc;
+  flex-wrap: nowrap;
+}
+.tkr .wk-rt .wk-reto-opciones .wk-reto-opcion {
+  flex: 1 1 0;
+  max-width: none;
+  min-width: 0;
+  font-size: 16px;
+}
+.tkr .wk-rt .wk-reto-opciones .wk-rt-txt {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.tkr .wk-rt .wk-reto-opciones {
+  min-width: min(440px, 100%);
+}
+.tkr .wk-rt .wk-reto-tiempo {
+  grid-area: tie;
+  margin-top: 10px;
+}
+.tkr .wk-rt .wk-reto-tarjeta.ok .wk-reto-palabra.audio,
+.tkr .wk-rt .wk-reto-tarjeta.ko .wk-reto-palabra.audio {
+  margin: 0;
+  font-size: clamp(40px, 4.4vw, 60px);
+}
+.tkr .wk-rt .wk-rt-veredicto {
+  /* a la izquierda de la banda: a la derecha están vuelta y tiempo */
+  top: -8px;
+  right: auto;
+  left: -40px;
+}
+/* Un solo jugador: la banda va arriba, entre el objeto (izq.) y vuelta/tiempo (der.) */
+.tkr #ui > .wk-reto.wk-rt {
+  padding-top: calc(var(--hud-pad, 20px) + 4px);
+}
+.tkr #ui > .wk-reto.wk-rt .wk-reto-tarjeta {
+  width: clamp(440px, calc(100vw - 2 * (var(--hud-pad, 20px) + 250px)), 780px);
+  --rt-mitad: calc(clamp(440px, calc(100vw - 2 * (var(--hud-pad, 20px) + 250px)), 780px) / 2);
+}
+/* El mensaje al cruzar una puerta, más arriba (no encima del kart) */
+.tkr .wk-flash {
+  top: 24%;
+}
+
+/* ================================================================ PANTALLA PARTIDA */
+.tkr #ui.wk-split-2 .wk-cuadrante .wk-reto {
+  padding-top: 64px;
+}
+/* wukong-diseno.css escala con transform: scale(0.78); aquí 0.7 con el mismo origen */
+.tkr #ui.wk-split-2 .wk-cuadrante .wk-reto-tarjeta {
+  transform: scale(0.7);
+  transform-origin: top center;
+}
+.tkr #ui.wk-split-2 .wk-cuadrante .wk-reto-pista {
+  display: none;
+}
+.tkr #ui.wk-split-2 .wk-cuadrante .wk-reto-palabra:not(.audio) {
+  font-size: 48px;
+}
+.tkr #ui.wk-split-2 .wk-cuadrante .wk-reto-opciones {
+  margin-top: 8px;
+}
+/* 3 opciones en cuadrantes: rejilla de 3 columnas */
+.tkr .wk-cuadrante .wk-rt .wk-reto-opciones.tres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.tkr .wk-cuadrante .wk-rt .wk-reto-opciones.tres .wk-reto-opcion {
+  max-width: none;
+}
+
+/* Táctil: mientras hay un reto, el minimapa se aparta (sea cual sea su diseño) */
+.tkr #ui.tactil [class*='minimap'] {
+  transition: opacity 0.16s ease;
+}
+.tkr #ui.tactil:has(.wk-reto:not(.oculto)) [class*='minimap'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ================================================================ MÓVIL */
+@media (max-width: 700px) {
+  .tkr .wk-rt .wk-rt-papel {
+    padding: 10px 14px 12px;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'cab' 'pal' 'pis' 'opc' 'tie';
+  }
+  .tkr #ui > .wk-reto.wk-rt {
+    padding-top: calc(var(--hud-pad, 16px) + 96px);
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-tarjeta {
+    width: calc(100vw - 28px);
+    --rt-mitad: calc(50vw - 14px);
+  }
+  /* la pista solo sale con la corrección: menos alto */
+  .tkr .wk-rt .wk-reto-tarjeta:not(.ok):not(.ko) .wk-reto-pista {
+    display: none;
+  }
+  .tkr .wk-rt .wk-reto-tarjeta.ok .wk-reto-pista,
+  .tkr .wk-rt .wk-reto-tarjeta.ko .wk-reto-pista {
+    margin: 2px 0 6px;
+  }
+  .tkr .wk-rt .wk-reto-tiempo {
+    margin-top: 10px;
+  }
+  .tkr .wk-rt .wk-reto-opciones {
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .tkr .wk-rt .wk-reto-palabra.audio {
+    width: 62px;
+    height: 62px;
+  }
+  .tkr .wk-rt .wk-reto-palabra.audio::before {
+    width: 32px;
+    height: 32px;
+  }
+  /* táctil: el estandarte arriba (debajo de vuelta/tiempo); el minimapa se aparta mientras */
+  .tkr #ui.tactil > .wk-aviso.wk-av {
+    top: calc(var(--hud-pad, 16px) + 100px);
+    max-width: calc(100vw - 110px);
+  }
+  .tkr #ui.tactil:has(> .wk-aviso:not(.oculto)) [class*='minimap'] {
+    opacity: 0;
+  }
+  .tkr .wk-rt .wk-reto-palabra {
+    font-size: clamp(32px, 9.5vw, 50px);
+    text-wrap: balance;
+  }
+  .tkr .wk-rt .wk-reto-kicker {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+  }
+  .tkr .wk-rt .wk-reto-tarjeta.ko .wk-reto-pista {
+    font-size: 15px;
+  }
+  /* 3 opciones: rejilla de 3 columnas, texto en 2 líneas como máximo */
+  .tkr .wk-rt .wk-reto-opciones.tres {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .tkr .wk-rt .wk-reto-opciones.tres .wk-reto-opcion {
+    max-width: none;
+    min-height: 54px;
+    gap: 4px;
+    padding: 5px 7px 5px 5px;
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  .tkr .wk-rt .wk-reto-opciones.tres .wk-rt-num {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .tkr .wk-rt .wk-reto-opciones.tres .wk-rt-txt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: normal;
+    hyphens: auto;
+  }
+  .tkr .wk-rt .wk-reto-kicker::before,
+  .tkr .wk-rt .wk-reto-kicker::after {
+    margin: 0 5px;
+  }
+  .tkr .wk-rt .wk-reto-pista {
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+  .tkr .wk-rt .wk-reto-opciones {
+    gap: 7px;
+  }
+  .tkr .wk-rt .wk-reto-opcion {
+    flex: 1 1 92px;
+    min-height: 52px;
+    gap: 6px;
+    padding: 6px 10px 6px 6px;
+    font-size: 15px;
+  }
+  .tkr .wk-rt .wk-rt-num {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  .tkr .wk-rt .wk-rt-esq {
+    width: 24px;
+    height: 24px;
+  }
+  .tkr .wk-rt .wk-rt-veredicto {
+    left: auto;
+    right: -12px;
+    top: 30px;
+    scale: 0.72;
+  }
+  .tkr .wk-rt .wk-reto-palabra {
+    white-space: normal;
+  }
+  .tkr .wk-rt .wk-rt-rayos {
+    width: 520px;
+    height: 520px;
+    margin: -260px 0 0 -260px;
+  }
+  .tkr .wk-aviso.wk-av {
+    min-width: 0;
+    padding: 0;
+  }
+  .tkr .wk-av .wk-av-tela {
+    --cola: 12px;
+    padding: 7px 16px calc(var(--cola) + 7px);
+  }
+  .tkr .wk-av .wk-aviso-zh {
+    font-size: 32px;
+  }
+  .tkr .wk-av .wk-aviso-kicker {
+    font-size: 10px;
+    letter-spacing: 1.6px;
+  }
+  .tkr .wk-av .wk-aviso-hint {
+    font-size: 12px;
+    white-space: normal;
+  }
+  .tkr .wk-av .wk-av-borla {
+    height: 34px;
+  }
+}
+
+/* ================================================================ MÓVIL HORIZONTAL
+   Tarjeta estrecha en la columna izquierda, entre el objeto y los botones de abajo. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tkr #ui > .wk-reto.wk-rt {
+    justify-content: flex-start;
+    padding: calc(var(--hud-pad, 16px) + 94px) 0 0 calc(var(--hud-pad, 16px) + 2px);
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-tarjeta {
+    width: 224px;
+    --rt-mitad: 112px;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-rt-eje {
+    top: -6px;
+    bottom: -6px;
+    width: 12px;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-rt-papel {
+    padding: 8px 12px 9px;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'cab' 'pal' 'pis' 'opc' 'tie';
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-rt-cab {
+    display: none;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-kicker {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-kicker::before,
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-kicker::after {
+    display: none;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-palabra {
+    font-size: 26px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-palabra.audio {
+    width: 48px;
+    height: 48px;
+    margin: 2px auto;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-palabra.audio::before {
+    width: 26px;
+    height: 26px;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-tarjeta:not(.ko) .wk-reto-pista {
+    display: none; /* en horizontal solo se ve la corrección */
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-pista,
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-tarjeta.ko .wk-reto-pista {
+    font-size: 11px;
+    margin: 1px 0 4px;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-opciones,
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-opciones.tres {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-opcion,
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-opciones.tres .wk-reto-opcion {
+    min-height: 30px;
+    padding: 2px 10px 2px 4px;
+    font-size: 13px;
+    line-height: 1.1;
+    justify-content: flex-start;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-rt-num,
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-opciones.tres .wk-rt-num {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-reto-tiempo {
+    margin-top: 7px;
+    height: 8px;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-rt-esq {
+    width: 16px;
+    height: 16px;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-rt-veredicto {
+    top: -6px;
+    left: auto;
+    right: -22px;
+    scale: 0.6;
+  }
+  .tkr #ui > .wk-reto.wk-rt .wk-rt-rayos {
+    width: 420px;
+    height: 420px;
+    margin: -210px 0 0 -210px;
+  }
+  /* el aviso de puerta también a la izquierda, sin tapar la pista */
+  .tkr #ui > .wk-aviso.wk-av {
+    left: calc(var(--hud-pad, 16px) + 14px);
+    top: calc(var(--hud-pad, 16px) + 96px);
+    transform: none;
+    min-width: 0;
+    max-width: 230px;
+  }
+  .tkr #ui > .wk-aviso.wk-av .wk-av-tela {
+    --cola: 10px;
+    padding: 6px 12px calc(var(--cola) + 6px);
+  }
+  .tkr #ui > .wk-aviso.wk-av .wk-aviso-zh {
+    font-size: 28px;
+  }
+  .tkr #ui > .wk-aviso.wk-av .wk-aviso-kicker {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .tkr #ui > .wk-aviso.wk-av .wk-aviso-hint {
+    font-size: 10.5px;
+    white-space: normal;
+  }
+  .tkr #ui > .wk-aviso.wk-av .wk-av-borla {
+    height: 28px;
+  }
+}
+
+/* ================================================================ MENOS MOVIMIENTO */
+@media (prefers-reduced-motion: reduce) {
+  .tkr .wk-rt *,
+  .tkr .wk-rt *::before,
+  .tkr .wk-rt *::after,
+  .tkr .wk-av,
+  .tkr .wk-av *,
+  .tkr .wk-av *::before,
+  .tkr .wk-av *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+  .tkr .wk-rt .wk-rt-brillo,
+  .tkr .wk-rt .wk-rt-chispas,
+  .tkr .wk-rt .wk-rt-brasa::before,
+  .tkr .wk-rt .wk-rt-brasa::after {
+    display: none;
+  }
+  .tkr .wk-rt .wk-reto-tarjeta.ok .wk-rt-rayos {
+    animation: none;
+    opacity: 0.5;
+  }
+}

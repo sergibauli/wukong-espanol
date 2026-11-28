@@ -1,17 +1,10 @@
 /* ============================================================
    AI Español — overrides visuales v1 (cirugía CSS sobre el dist)
    Se carga desde index.html. Para actualizar: editar este fichero
-   y subir la versión del service worker (CACHE_NAME) en service-worker.js
+   (el service worker lo genera vite-plugin-pwa al compilar: no hay que subir versiones a mano)
    ============================================================ */
 
-/* ---------- 1. DASHBOARD: quitar el tutor IA de abajo, su input,
-       los cuadritos y el grid de 3 stats (solo en la página Dashboard) ---------- */
-body:has(.dashboard-stars) div:has(> .flex.items-center.gap-3.mb-6 .text-green-400),
-body:has(.dashboard-stars) .flex.justify-start,
-body:has(.dashboard-stars) .px-4.py-2\.5.rounded-2xl.rounded-bl-md,
-body:has(.dashboard-stars) .grid.grid-cols-3.gap-3.mb-5 {
-  display: none !important;
-}
+/* ---------- 1. (Quitado: ocultaba piezas del Dashboard antiguo con body:has(.dashboard-stars); esa clase ya no existe) ---------- */
 
 /* ---------- 2. MÓDULOS: pestañas de nivel más bonitas y táctiles ---------- */
 .mx-noscroll {
@@ -557,6 +550,13 @@ body .module-experience .module-tile > span:first-of-type + span { padding-right
    14. RONDA 6 — Global: nada se sale por la derecha en el móvil
    ============================================================ */
 html, body { overflow-x: clip; }
+/* Bloqueo de scroll de las capas a pantalla completa (diálogos, lecciones, historias…),
+   que ponen `body.style.overflow = "hidden"`. Con el `overflow-x: clip` de `html` ese
+   `hidden` ya no pasa a la ventana: `body` se volvía un contenedor de scroll quieto, el
+   menú lateral (sticky) se anclaba a él y la ventana seguía desplazándose, llevándose el
+   menú y dejando un hueco. Se bloquea la ventana (en `html`) y `body` no crea scroll. */
+html:has(> body[style*="overflow: hidden"]) { overflow: hidden; }
+body[style*="overflow: hidden"] { overflow: clip !important; }
 .mobile-nav-item[href="#/examenes"] { display: none !important; }
 
 /* ============================================================
@@ -734,3 +734,18 @@ html, body { overflow-x: clip; }
 .module-experience .flex.items-center.gap-4:has(> .w-14.h-14 + .flex-1) > .shrink-0:last-child { grid-area: tools; justify-self: end; }
 .module-experience .flex.items-center.gap-4:has(> .w-14.h-14 + .flex-1) h2 { font-size: 20px !important; line-height: 1.25 !important; }
 .module-experience .theory-card-preview { color: #b6bbd6 !important; font-size: 14px !important; }
+
+/* ===== Audio de los exámenes: aviso cuando un MP3 no carga o el navegador lo detiene (src/lib/audioExamen.jsx) */
+.aviso-audio-examen { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 10px 0; padding: 10px 14px; border: 1.5px solid #c8102e; border-radius: 12px; background: #fff4e8; color: #3b2416 !important; font-size: 13.5px; line-height: 1.4; }
+.aviso-audio-examen > span { flex: 1 1 180px; min-width: 0; }
+.aviso-audio-examen .zh { display: block; font-family: "STKaiti", "KaiTi", serif; color: #8f0c21 !important; }
+.aviso-audio-examen button { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 999px; background: linear-gradient(180deg, #c8102e, #8f0c21); color: #fff !important; font-weight: 800; cursor: pointer; }
+
+/* Indicador «Progreso guardado en tu cuenta» (components/ui/EstadoGuardado.jsx) */
+.estado-guardado { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 11.5px; line-height: 1.3; opacity: .78; color: inherit; }
+.estado-guardado svg { flex: none; }
+.estado-guardado.is-pendiente { opacity: 1; font-weight: 600; }
+.estado-guardado.is-sincronizando svg, .estado-guardado.is-pendiente-breve svg { animation: estado-guardado-gira 1.2s linear infinite; }
+@keyframes estado-guardado-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .estado-guardado svg { animation: none !important; } }
+.side-nav .estado-guardado { padding: 0 14px; }

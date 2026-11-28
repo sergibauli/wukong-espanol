@@ -1,0 +1,62 @@
+/* ===== v19 · Portada más viva: título palabra a palabra, panel con inclinación 3D y borde de luz, faroles, cifras que suben ===== */
+.pc { --px: 0; --py: 0; }
+/* título: cada palabra cae girando y un brillo recorre el oro */
+.pc-titulo { perspective: 900px; }
+.pc-titulo-es { background: none; -webkit-background-clip: border-box; background-clip: border-box; display: flex; flex-wrap: wrap; justify-content: inherit; gap: 0 0.28em; }
+.pc-palabra { display: inline-block; transform-origin: 50% 100%;
+  background: linear-gradient(100deg, #fffbea 0%, #ffe9a6 30%, #f2c14e 45%, #fffdf2 50%, #f2c14e 55%, #d9a032 75%, #ffe9a6 100%); background-size: 260% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: pc-palabra 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) backwards, pc-brillo 5.5s ease-in-out infinite; animation-delay: calc(0.35s + var(--i) * 0.14s), calc(1.6s + var(--i) * 0.16s); }
+.pc-titulo-zh { animation: pc-sube 0.9s 1.15s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.pc-sub { animation: pc-sube 0.9s 1.35s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.pc-intro-acciones { animation: pc-sube 0.9s 1.55s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+.pc-fondo-video { transform: scale(1.04) translate3d(calc(var(--px) * 12px), calc(var(--py) * 8px), 0); }
+
+/* panel de acceso: flota, se inclina con el ratón y lo rodea un filo de luz que gira */
+@property --pc-giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.pc-panel { transform: perspective(1100px) rotateY(calc(var(--px) * -7deg)) rotateX(calc(var(--py) * 5deg)) translateY(var(--pc-flota, 0px)); transform-style: preserve-3d; animation: pc-flota 6s ease-in-out infinite, pc-panel-entra 1s 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
+@property --pc-flota { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.pc-panel::before { content: ""; position: absolute; inset: -7px; z-index: -1; border-radius: 28px; padding: 4px; pointer-events: none;
+  background: conic-gradient(from var(--pc-giro), transparent 0 62%, #fff6c8 74%, #ffd35c 80%, #ff7a3d 86%, transparent 94%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; filter: drop-shadow(0 0 10px rgba(255, 200, 90, 0.9)); animation: pc-giro 4.5s linear infinite; }
+.pc-panel-sello { transform: translateZ(40px) rotate(8deg); }
+.pc-panel .pc-btn { transform: translateZ(24px); }
+
+
+/* sección «Dentro te espera» */
+.pc-mundo { position: relative; z-index: 2; padding: clamp(48px, 8vh, 90px) 16px clamp(40px, 7vh, 80px); text-align: center; overflow: hidden;
+  background: radial-gradient(90% 60% at 50% 100%, rgba(200, 16, 46, 0.5), transparent 70%), radial-gradient(60% 40% at 50% 0%, rgba(242, 193, 78, 0.16), transparent 70%), linear-gradient(180deg, #0b0a1e, #1d0f2e 55%, #3a0c18); }
+.pc-mundo::before { content: ""; position: absolute; left: -50%; right: -50%; bottom: -6%; height: 46%; pointer-events: none; transform-origin: 50% 0; transform: perspective(520px) rotateX(64deg);
+  background: linear-gradient(180deg, #0b0a1e 0%, transparent 40%), repeating-linear-gradient(90deg, rgba(242, 193, 78, 0.4) 0 2px, transparent 2px 84px), repeating-linear-gradient(0deg, rgba(242, 193, 78, 0.4) 0 2px, transparent 2px 84px); animation: pc-suelo 3.2s linear infinite; }
+.pc-mundo > * { position: relative; opacity: 0; transform: translateY(40px); transition: opacity 0.9s, transform 0.9s cubic-bezier(0.2, 1, 0.3, 1); }
+.pc-mundo > .v14-vista { opacity: 1; transform: none; }
+.pc-mundo-titulo { margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; font: 700 clamp(26px, 5vw, 46px)/1.1 var(--im-font-display, "Cinzel", Georgia, serif);
+  background: linear-gradient(180deg, #fffbea, #f2c14e 60%, #d9a032); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(90, 40, 8, 0.65)); }
+.pc-mundo-titulo span { font: 700 clamp(16px, 3vw, 22px)/1.2 STKaiti, KaiTi, serif; letter-spacing: 0.3em; color: #ffe0a3; -webkit-text-fill-color: #ffe0a3; }
+/* ventajas: tarjetas que se levantan */
+.pc-ventaja { transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.25s; }
+.pc-ventaja:hover { transform: perspective(700px) rotateX(6deg) translateY(-8px); }
+
+@keyframes pc-palabra { from { opacity: 0; transform: translateY(46px) rotateX(-85deg) scale(0.8); filter: blur(6px); } }
+@keyframes pc-brillo { 0%, 55% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+@keyframes pc-sube { from { opacity: 0; transform: translateY(24px); } }
+@keyframes pc-flota { 0%, 100% { --pc-flota: 0px; } 50% { --pc-flota: -10px; } }
+@keyframes pc-panel-entra { from { opacity: 0; transform: perspective(1100px) rotateY(-40deg) translateX(80px) scale(0.9); } }
+@keyframes pc-giro { to { --pc-giro: 360deg; } }
+@keyframes pc-suelo { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 84px, 0 84px; } }
+
+@media (max-width: 760px) {
+  .pc-panel { transform: none; animation: pc-sube 0.9s 0.6s backwards; }
+  .pc-intro, .pc-fondo-video { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-palabra, .pc-titulo-zh, .pc-sub, .pc-intro-acciones, .pc-panel, .pc-panel::before, .pc-mundo::before { animation: none !important; }
+  .pc-mundo > * { opacity: 1; transform: none; }
+}
+
+/* Rendimiento (sin cambio visual): las secciones bajo el pliegue no calculan estilo, pintura ni animaciones
+   mientras están fuera de pantalla. Ambas ya recortan o aíslan su contenido; la altura reservada se recuerda (auto). */
+.pc-mundo { content-visibility: auto; contain-intrinsic-size: auto 745px; }
+.pc-viaje { content-visibility: auto; contain-intrinsic-size: auto 1220px; }
+/* Capas decorativas del fondo: sin prueba de puntero (no tienen nada pulsable) */
+.pc-fondo-caja { pointer-events: none; }

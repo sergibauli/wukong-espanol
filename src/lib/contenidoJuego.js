@@ -1,27 +1,24 @@
-// Contenido de una unidad o de una de sus clases para los juegos (#/juegos/x?m=N&clase=K)
-import { ALL_MODULES } from "../data/modulos/index.js";
-import { moduloDeClase } from "./clases.js";
+// Contenido de la unidad completa (todas sus clases) para los juegos (#/juegos/x?m=N; ?clase=K se ignora)
+// Antes importaba ALL_MODULES: cualquier juego que usara este fichero (incluso solo por todasLasPalabras)
+// descargaba las 90 unidades completas (~700 KB gzip). Ahora se pide solo la unidad del juego (trozo
+// `unidad-NN` de scripts/vite-trozos-datos.mjs) y <ConUnidadJuego> (App.jsx) espera a tenerla antes de pintar.
+import { unidadJuego } from "./unidadJuego.js";
+export { unidadJuegoCargada, cargarUnidadJuego } from "./unidadJuego.js";
 
-// Lee ?m=N&clase=K de la ruta con HashRouter (#/juegos/x?m=8&clase=2)
-export function parametrosJuego() {
-  if (typeof window === "undefined") return { numero: null, clase: null };
-  const consulta = (window.location.hash.split("?")[1] || window.location.search.slice(1) || "").trim();
-  const params = new URLSearchParams(consulta);
-  const numero = Number(params.get("m")) || null;
-  const clase = params.get("clase");
-  return { numero, clase: clase && clase !== "unidad" ? Number(clase) || null : null };
-}
+// ?m=N y «todas las palabras» viven en vocabularioJuegos.js (datos ligeros); se reexportan aquí
+import { parametrosJuego } from "./vocabularioJuegos.js";
+export { parametrosJuego, todasLasPalabras } from "./vocabularioJuegos.js";
 
-export const moduloPorNumero = (numero) => ALL_MODULES.find((modulo) => modulo.numero === Number(numero)) || null;
+export const moduloPorNumero = (numero) => unidadJuego(numero);
 
-// Módulo (filtrado a la clase si se indica) con la misma forma que los datos originales
-export function contenidoJuego(numero = parametrosJuego().numero, clase = parametrosJuego().clase) {
+// Módulo completo con la misma forma que los datos originales (nunca se filtra a una clase)
+export function contenidoJuego(numero = parametrosJuego().numero) {
   const modulo = moduloPorNumero(numero);
   if (!modulo) return null;
-  const filtrado = clase ? moduloDeClase(modulo, clase) : modulo;
+  const filtrado = modulo;
   return {
     numero: modulo.numero,
-    clase: clase || null,
+    clase: null,
     titulo: modulo.titulo,
     tituloChino: modulo.tituloChino,
     nivel: modulo.nivel,
@@ -33,7 +30,3 @@ export function contenidoJuego(numero = parametrosJuego().numero, clase = parame
     ejercicios: filtrado.ejercicios || {},
   };
 }
-
-// Todas las palabras de todas las unidades (para juegos sin unidad elegida)
-export const todasLasPalabras = () =>
-  ALL_MODULES.flatMap((modulo) => (modulo.vocabulario || []).map((v) => ({ ...v, numero: modulo.numero }))).filter((v) => v?.espanol && v?.chino);

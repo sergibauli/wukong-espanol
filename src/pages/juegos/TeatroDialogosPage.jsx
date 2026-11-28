@@ -1,13 +1,13 @@
-// Teatro de diálogos · 对话剧场 — los diálogos de la clase en un escenario imperial: ordenar, elegir réplica y doblaje
+// Teatro de diálogos · 对话剧场 — los diálogos de la unidad en un escenario imperial: ordenar, elegir réplica y doblaje
 import * as React from "react";
 import { ArrowUpIcon, ArrowDownIcon, CheckIcon, MicIcon, Volume2Icon, PlayIcon, RotateCcwIcon, GripVerticalIcon, RepeatIcon, ListIcon, SkipForwardIcon } from "lucide-react";
 import { useSound } from "../../lib/sound.jsx";
 import { speak } from "../../components/lesson/fx.js";
 import { esMujer } from "../../lib/lessons.js";
 import { addXp } from "../../lib/gamification.js";
-import { contenidoJuego } from "../../lib/contenidoJuego.js";
 import { useContenidoJA, CabeceraJA, SelectorUnidadJA, chispasOro, barajar, reducido } from "./ja-comun.jsx";
 import "../../styles/v13-juegos-a.css";
+import "../../styles/movil-juegos.css";
 
 const MODOS = [
   { id: "ordenar", es: "Ordenar el guion", zh: "排列台词", desc: "Arrastra las líneas al orden correcto · 把台词拖到正确顺序" },
@@ -89,28 +89,26 @@ export default function TeatroDialogosPage() {
   if (!contenido)
     return (
       <div className="ja-raiz ja-teatro gm-no-adapt">
-        <CabeceraJA titulo="Teatro de diálogos" tituloZh="对话剧场" sello="剧" />
         <SelectorUnidadJA
           titulo="Teatro de diálogos"
           tituloZh="对话剧场"
           sello="剧"
-          descripcion="Sube al escenario con los diálogos de tu clase: ordena el guion, elige la réplica correcta o dobla a un personaje con tu voz. · 用课堂对话登上舞台：排列台词、选择回答，或用你的声音为角色配音。"
+          descripcion="Sube al escenario con los diálogos de la unidad: ordena el guion, elige la réplica correcta o dobla a un personaje con tu voz. · 用单元对话登上舞台：排列台词、选择回答，或用你的声音为角色配音。"
           onElegir={elegir}
         />
       </div>
     );
-  return <Teatro key={`${contenido.numero}-${contenido.clase}`} contenido={contenido} onCambiar={quitar} />;
+  return <Teatro key={contenido.numero} contenido={contenido} onCambiar={quitar} />;
 }
 
 function Teatro({ contenido, onCambiar }) {
   const sonido = useSound();
-  // Diálogos de la clase; si la clase no tiene, los de toda la unidad
-  const unidad = React.useMemo(() => contenidoJuego(contenido.numero, null), [contenido.numero]);
-  const deClase = contenido.dialogos.filter((d) => d?.lineas?.length >= 2);
-  const dialogos = deClase.length ? deClase : (unidad?.dialogos || []).filter((d) => d?.lineas?.length >= 2);
+  // Todos los diálogos de la unidad completa
+  const unidad = contenido;
+  const dialogos = React.useMemo(() => (unidad?.dialogos || []).filter((d) => d?.lineas?.length >= 2), [unidad]);
   const todasLasLineas = React.useMemo(() => (unidad?.dialogos || []).flatMap((d, i) => (d.lineas || []).map((l) => ({ ...l, dialogo: i }))), [unidad]);
 
-  const [indiceDialogo, setIndiceDialogo] = React.useState(0);
+  const [indiceDialogo, setIndiceDialogo] = React.useState(() => Math.floor(Math.random() * Math.max(1, dialogos.length)));
   const [modo, setModo] = React.useState("ordenar");
   const [fase, setFase] = React.useState("menu"); // menu | juego | final
   const [partida, setPartida] = React.useState(0);
@@ -174,7 +172,7 @@ function Teatro({ contenido, onCambiar }) {
       <div className="ja-raiz ja-teatro gm-no-adapt">
         <CabeceraJA titulo="Teatro de diálogos" tituloZh="对话剧场" sello="剧" contenido={contenido} onCambiar={onCambiar} />
         <div className="ja-vacio">
-          <img src="./mono/serio.png" alt="" aria-hidden="true" />
+          <img src="./mono/serio.webp" alt="" aria-hidden="true" />
           <p>Esta unidad no tiene diálogos. · 这个单元没有对话。</p>
           <button type="button" className="ja-boton ja-boton-oro" onClick={onCambiar}>
             Elegir otra unidad · 选择其他单元
@@ -255,7 +253,7 @@ function Teatro({ contenido, onCambiar }) {
 
         {fase === "final" && final && (
           <div className="ja-cartelera ja-final" role="dialog" aria-label="Resultado · 结果">
-            <img src={final.estrellas >= 2 ? "./mono/trofeo.png" : final.estrellas ? "./mono/feliz.png" : "./mono/serio.png"} alt="" aria-hidden="true" className="ja-final-mono" />
+            <img src={final.estrellas >= 2 ? "./mono/trofeo.webp" : final.estrellas ? "./mono/feliz.webp" : "./mono/serio.webp"} alt="" aria-hidden="true" className="ja-final-mono" />
             <h2>{final.estrellas >= 3 ? "¡Ovación! · 满堂喝彩！" : final.estrellas >= 2 ? "¡Bravo! · 太棒了！" : "¡Buen ensayo! · 不错的排练！"}</h2>
             <div className="ja-estrellas ja-estrellas-grandes" aria-label={`${final.estrellas} estrellas · 星`}>
               {[0, 1, 2].map((i) => (

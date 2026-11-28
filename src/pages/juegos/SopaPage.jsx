@@ -16,25 +16,30 @@ import {
   TargetIcon,
   TimerIcon,
 } from "lucide-react";
+import { SelectorTemaJuego, CintaTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import * as React from "react";
 import { Link } from "react-router";
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
 import { P } from "../../components/PostGameNav.jsx";
+import { Escena3D, BarraJuego, Placa, Boton3D, Resultado3D } from "../../components/juegos/Escena3D.jsx";
+import "../../styles/v17-ruleta.css";
+import "../../styles/v17-sopa.css";
+import "../../styles/movil-juegos.css";
 import { g as g_1, a as a_1 } from "../../lib/juegos-utils.js";
 const length_1 = 12;
 const n = [
-  "#00f0ff",
-  "#ff00aa",
-  "#ffd600",
-  "#39ff14",
-  "#ff6b35",
-  "#b829dd",
-  "#2080ff",
-  "#ff3f8f",
-  "#00f0ff",
-  "#ff8a2a",
-  "#46ff9a",
-  "#a855f7",
+  "#f2c14e",
+  "#e0283f",
+  "#f2c14e",
+  "#5fd08a",
+  "#d99a22",
+  "#a50f25",
+  "#f2c14e",
+  "#e0283f",
+  "#f2c14e",
+  "#d99a22",
+  "#5fd08a",
+  "#a50f25",
 ];
 function nt(espanol) {
   return espanol
@@ -105,16 +110,16 @@ function ot(a) {
 }
 function lt() {
   const a = [
-    "#ff00aa",
-    "#00d4ff",
-    "#ffd600",
-    "#39ff14",
-    "#ff6b35",
-    "#b829dd",
-    "#ff6ec7",
-    "#7b61ff",
-    "#ff3f8f",
-    "#00f0ff",
+    "#e0283f",
+    "#f2c14e",
+    "#f2c14e",
+    "#5fd08a",
+    "#d99a22",
+    "#a50f25",
+    "#e0283f",
+    "#a50f25",
+    "#e0283f",
+    "#f2c14e",
   ];
   const r = ["circle", "star", "square"];
   for (let g = 0; g < 200; g++) {
@@ -167,15 +172,15 @@ function GeComponent() {
   const aRef = React.useRef([]);
   if (aRef.current.length === 0) {
     const r = [
-      "#00d4ff",
-      "#ffd600",
-      "#ff00aa",
-      "#39ff14",
-      "#b829dd",
-      "#ff6b35",
-      "#00f0ff",
-      "#46ff9a",
-      "#a855f7",
+      "#f2c14e",
+      "#f2c14e",
+      "#e0283f",
+      "#5fd08a",
+      "#a50f25",
+      "#d99a22",
+      "#f2c14e",
+      "#5fd08a",
+      "#a50f25",
     ];
     for (let id = 0; id < 60; id++) {
       aRef.current.push({
@@ -262,13 +267,13 @@ function TeComponent() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at 30% 20%, rgba(32,128,255,.15) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, rgba(184,41,221,.12) 0%, transparent 50%), radial-gradient(ellipse at 50% 50%, rgba(255,0,170,.08) 0%, transparent 60%), radial-gradient(ellipse at 10% 90%, rgba(0,212,255,.1) 0%, transparent 50%)",
+            "radial-gradient(ellipse at 30% 20%, rgba(242,193,78,.15) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, rgba(165,15,37,.12) 0%, transparent 50%), radial-gradient(ellipse at 50% 50%, rgba(224,40,63,.08) 0%, transparent 60%), radial-gradient(ellipse at 10% 90%, rgba(242,193,78,.1) 0%, transparent 50%)",
         }}
       />
       <div
         className="absolute top-0 left-1/4 w-1 h-full opacity-15"
         style={{
-          background: "linear-gradient(180deg, transparent, #00d4ff, transparent)",
+          background: "linear-gradient(180deg, transparent, #f2c14e, transparent)",
           animation: "nebulaRay 8s ease-in-out infinite",
           filter: "blur(20px)",
         }}
@@ -276,7 +281,7 @@ function TeComponent() {
       <div
         className="absolute top-0 right-1/3 w-1 h-full opacity-15"
         style={{
-          background: "linear-gradient(180deg, transparent, #ff00aa, transparent)",
+          background: "linear-gradient(180deg, transparent, #e0283f, transparent)",
           animation: "nebulaRay 10s ease-in-out infinite 2s",
           filter: "blur(25px)",
         }}
@@ -284,7 +289,7 @@ function TeComponent() {
       <div
         className="absolute top-0 left-1/2 w-1 h-full opacity-10"
         style={{
-          background: "linear-gradient(180deg, transparent, #ffd600, transparent)",
+          background: "linear-gradient(180deg, transparent, #f2c14e, transparent)",
           animation: "nebulaRay 12s ease-in-out infinite 4s",
           filter: "blur(30px)",
         }}
@@ -292,7 +297,7 @@ function TeComponent() {
       <div
         className="absolute top-0 right-1/4 w-1 h-full opacity-10"
         style={{
-          background: "linear-gradient(180deg, transparent, #39ff14, transparent)",
+          background: "linear-gradient(180deg, transparent, #5fd08a, transparent)",
           animation: "nebulaRay 9s ease-in-out infinite 1s",
           filter: "blur(22px)",
         }}
@@ -318,16 +323,16 @@ function ItComponent({ mood, combo }) {
           : "M 18 26 Q 24 28 30 26";
   const fill =
     mood === "happy" || mood === "excited" || mood === "combo"
-      ? "rgba(255,105,180,0.7)"
-      : "rgba(255,105,180,0.15)";
+      ? "rgba(224,40,63,0.7)"
+      : "rgba(224,40,63,0.15)";
   const u =
     mood === "happy"
-      ? "#46ff9a"
+      ? "#5fd08a"
       : mood === "sad"
         ? "#ff4444"
         : mood === "excited" || mood === "combo"
-          ? "#ffd600"
-          : "#00d4ff";
+          ? "#f2c14e"
+          : "#f2c14e";
   const animation =
     mood === "excited" || mood === "combo"
       ? "mascotExcited 0.25s ease-in-out infinite"
@@ -347,10 +352,10 @@ function ItComponent({ mood, combo }) {
           <div
             className="absolute -top-12 left-1/2 -translate-x-1/2 whitespace-nowrap font-black text-lg px-3 py-1 rounded-full"
             style={{
-              background: "linear-gradient(135deg, #ff00aa, #ff6b35)",
+              background: "linear-gradient(135deg, #e0283f, #d99a22)",
               color: "#fff",
               textShadow: "0 0 10px #fff",
-              boxShadow: "0 0 20px #ff00aa80",
+              boxShadow: "0 0 20px #e0283f80",
               animation: "comboPop 0.5s ease-out",
             }}
           >
@@ -396,9 +401,9 @@ function ItComponent({ mood, combo }) {
             cx="24"
             cy="8"
             r="2"
-            fill="#ffd600"
+            fill="#f2c14e"
             style={{
-              filter: "drop-shadow(0 0 4px #ffd600)",
+              filter: "drop-shadow(0 0 4px #f2c14e)",
               animation:
                 mood === "excited" || mood === "combo" ? "starPulse 0.5s ease-in-out infinite" : "none",
             }}
@@ -442,8 +447,8 @@ function ItComponent({ mood, combo }) {
                 mood === "excited" || mood === "combo" ? "eyeBounce 0.5s ease-in-out infinite 0.1s" : "none",
             }}
           />
-          <circle cx="17" cy="24" r="2.5" fill="#1a1a2e" />
-          <circle cx="31" cy="24" r="2.5" fill="#1a1a2e" />
+          <circle cx="17" cy="24" r="2.5" fill="#2a160c" />
+          <circle cx="31" cy="24" r="2.5" fill="#2a160c" />
           <circle cx="18.2" cy="22.8" r="1" fill="white" opacity="0.9" />
           <circle cx="32.2" cy="22.8" r="1" fill="white" opacity="0.9" />
           <circle cx="15.8" cy="25.2" r="0.5" fill="white" opacity="0.6" />
@@ -457,7 +462,7 @@ function ItComponent({ mood, combo }) {
                 cx="4"
                 cy="12"
                 r="1.5"
-                fill="#ffd600"
+                fill="#f2c14e"
                 style={{
                   animation: "sparkle 0.5s ease-in-out infinite",
                 }}
@@ -466,7 +471,7 @@ function ItComponent({ mood, combo }) {
                 cx="44"
                 cy="8"
                 r="1"
-                fill="#ff00aa"
+                fill="#e0283f"
                 style={{
                   animation: "sparkle 0.7s ease-in-out infinite 0.2s",
                 }}
@@ -475,7 +480,7 @@ function ItComponent({ mood, combo }) {
                 cx="42"
                 cy="40"
                 r="1.5"
-                fill="#00d4ff"
+                fill="#f2c14e"
                 style={{
                   animation: "sparkle 0.6s ease-in-out infinite 0.4s",
                 }}
@@ -484,7 +489,7 @@ function ItComponent({ mood, combo }) {
                 cx="8"
                 cy="44"
                 r="1"
-                fill="#39ff14"
+                fill="#5fd08a"
                 style={{
                   animation: "sparkle 0.8s ease-in-out infinite 0.3s",
                 }}
@@ -493,11 +498,11 @@ function ItComponent({ mood, combo }) {
           )}
           {m && (
             <>
-              <circle cx="12" cy="28" r="1.5" fill="#00d4ff" opacity="0.8">
+              <circle cx="12" cy="28" r="1.5" fill="#f2c14e" opacity="0.8">
                 <animate attributeName="cy" from="28" to="38" dur="1s" repeatCount="indefinite" />
                 <animate attributeName="opacity" from="0.8" to="0" dur="1s" repeatCount="indefinite" />
               </circle>
-              <circle cx="36" cy="28" r="1.5" fill="#00d4ff" opacity="0.8">
+              <circle cx="36" cy="28" r="1.5" fill="#f2c14e" opacity="0.8">
                 <animate attributeName="cy" from="28" to="38" dur="1.2s" repeatCount="indefinite" />
                 <animate attributeName="opacity" from="0.8" to="0" dur="1.2s" repeatCount="indefinite" />
               </circle>
@@ -505,9 +510,9 @@ function ItComponent({ mood, combo }) {
           )}
           <defs>
             <linearGradient id="sopaGrad" x1="0" y1="0" x2="48" y2="48">
-              <stop offset="0%" stopColor="#2080ff" />
-              <stop offset="50%" stopColor="#b829dd" />
-              <stop offset="100%" stopColor="#ff00aa" />
+              <stop offset="0%" stopColor="#f2c14e" />
+              <stop offset="50%" stopColor="#a50f25" />
+              <stop offset="100%" stopColor="#e0283f" />
             </linearGradient>
           </defs>
         </svg>
@@ -556,7 +561,7 @@ function Ct1Component({ m: m_1, onClick }) {
       onMouseLeave={u}
       className="group rounded-xl p-5 text-left transition-all relative overflow-hidden"
       style={{
-        background: "linear-gradient(180deg, rgba(14,22,64,.6), rgba(5,8,27,.5))",
+        background: "linear-gradient(180deg, rgba(52,26,16,.6), rgba(30,14,8,.5))",
         border: `1px solid ${m_1.color}40`,
         transform: `perspective(600px) rotateX(${g.x}deg) rotateY(${g.y}deg) translateZ(15px)`,
         transformStyle: "preserve-3d",
@@ -633,7 +638,7 @@ function DtComponent({ seconds }) {
         viewBox="0 0 60 60"
         style={{
           transform: "rotate(-90deg)",
-          filter: "drop-shadow(0 0 4px #00d4ff)",
+          filter: "drop-shadow(0 0 4px #f2c14e)",
         }}
       >
         <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="3" />
@@ -642,14 +647,14 @@ function DtComponent({ seconds }) {
           cy="30"
           r="26"
           fill="none"
-          stroke="#00d4ff"
+          stroke="#f2c14e"
           strokeWidth="3"
           strokeDasharray={strokeDasharray}
           strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
           style={{
             transition: "stroke-dashoffset 1s linear",
-            filter: "drop-shadow(0 0 6px #00d4ff)",
+            filter: "drop-shadow(0 0 6px #f2c14e)",
           }}
         />
       </svg>
@@ -657,8 +662,8 @@ function DtComponent({ seconds }) {
         <span
           className="text-[10px] font-black"
           style={{
-            color: "#00d4ff",
-            textShadow: "0 0 8px #00d4ff",
+            color: "#f2c14e",
+            textShadow: "0 0 8px #f2c14e",
           }}
         >
           {h}
@@ -667,8 +672,8 @@ function DtComponent({ seconds }) {
       <div
         className="absolute inset-0 rounded-full pointer-events-none"
         style={{
-          border: "1px solid rgba(0,212,255,.15)",
-          boxShadow: "0 0 15px rgba(0,212,255,.1), inset 0 0 10px rgba(0,212,255,.05)",
+          border: "1px solid rgba(242,193,78,.15)",
+          boxShadow: "0 0 15px rgba(242,193,78,.1), inset 0 0 10px rgba(242,193,78,.05)",
           animation: "timerPulse 2s ease-in-out infinite",
         }}
       />
@@ -680,26 +685,26 @@ function FtComponent({ score }) {
     <div
       className="relative px-3 py-1.5 rounded-xl flex items-center gap-2"
       style={{
-        background: "linear-gradient(135deg, rgba(255,214,0,.12), rgba(255,107,53,.06))",
-        border: "1.5px solid rgba(255,214,0,.35)",
+        background: "linear-gradient(135deg, rgba(242,193,78,.12), rgba(217,154,34,.06))",
+        border: "1.5px solid rgba(242,193,78,.35)",
         transform: "perspective(600px) rotateX(5deg) translateZ(12px)",
         boxShadow:
-          "0 0 20px rgba(255,214,0,.2), 0 0 40px rgba(255,214,0,.1), inset 0 0 20px rgba(255,214,0,.05)",
+          "0 0 20px rgba(242,193,78,.2), 0 0 40px rgba(242,193,78,.1), inset 0 0 20px rgba(242,193,78,.05)",
         animation: "scoreFloat 3s ease-in-out infinite",
       }}
     >
       <ZapIcon
         size={14}
         style={{
-          color: "#ffd600",
-          filter: "drop-shadow(0 0 4px #ffd600)",
+          color: "#f2c14e",
+          filter: "drop-shadow(0 0 4px #f2c14e)",
         }}
       />
       <span
         className="text-sm font-black"
         style={{
-          color: "#ffd600",
-          textShadow: "0 0 8px rgba(255,214,0,.5), 0 0 16px rgba(255,214,0,.3)",
+          color: "#f2c14e",
+          textShadow: "0 0 8px rgba(242,193,78,.5), 0 0 16px rgba(242,193,78,.3)",
         }}
       >
         {score}
@@ -737,7 +742,7 @@ function Ie1Component({ icon, label, value, color, delay }) {
       onMouseLeave={N}
       className="rounded-xl p-4 text-center relative overflow-hidden group"
       style={{
-        background: "linear-gradient(180deg, rgba(14,22,64,.5), rgba(5,8,27,.3))",
+        background: "linear-gradient(180deg, rgba(52,26,16,.5), rgba(30,14,8,.3))",
         border: `1.5px solid ${color}30`,
         transform: `perspective(500px) rotateX(${y.x}deg) rotateY(${y.y}deg) translateZ(15px)`,
         transformStyle: "preserve-3d",
@@ -959,30 +964,8 @@ function CtComponent() {
     }
   }, [d, j, M, T, R, a]);
   const E = (t, s) => `${t},${s}`;
-  const ke = React.useCallback((t, s, o, l, x) => {
-    const f = [];
-    for (let c = 0; c < l; c++) {
-      const w = (Math.PI * 2 * c) / l + (Math.random() - 0.5) * 0.5;
-      const b = x === "explode" ? 3 + Math.random() * 8 : 2 + Math.random() * 5;
-      const size = x === "explode" ? 4 + Math.random() * 8 : 2 + Math.random() * 5;
-      const S = ["circle", "star", "square"];
-      f.push({
-        id: ++IeRef.current,
-        x: t,
-        y: s,
-        vx: Math.cos(w) * b,
-        vy: Math.sin(w) * b - (x === "explode" ? 4 : 2),
-        color: x === "error" ? "#ff4444" : o,
-        life: 1 + Math.random() * 0.8,
-        size,
-        text: x === "explode" && c < 3 ? ["★", "✦", "✨"][c] : undefined,
-        type: S[Math.floor(Math.random() * S.length)],
-        rotation: Math.random() * 360,
-        rotationSpeed: (Math.random() - 0.5) * 20,
-      });
-    }
-    setEe((c) => [...c, ...f]);
-  }, []);
+  // v17 · Sin partículas en el estado de React (re-pintaban el juego entero 60 veces por segundo)
+  const ke = React.useCallback(() => {}, []);
   const Se = (t, s, o) => {
     if (j || a !== "playing") {
       return;
@@ -1114,7 +1097,7 @@ function CtComponent() {
           text: `+${F}${X}`,
           x: v.left + v.width / 2,
           y: v.top,
-          color: f >= 3 ? "#ff00aa" : "#ffd600",
+          color: f >= 3 ? "#e0283f" : "#f2c14e",
         });
         setTimeout(() => setA_1(null), 1500);
       }
@@ -1165,12 +1148,12 @@ function CtComponent() {
     }
     if (x) {
       return {
-        background: "linear-gradient(135deg, rgba(0,212,255,.55), rgba(0,212,255,.25))",
-        border: "2.5px solid rgba(0,212,255,.95)",
-        color: "#00f0ff",
+        background: "linear-gradient(135deg, rgba(242,193,78,.55), rgba(242,193,78,.25))",
+        border: "2.5px solid rgba(242,193,78,.95)",
+        color: "#f2c14e",
         boxShadow:
-          "0 0 40px rgba(0,212,255,.8), 0 0 80px rgba(0,212,255,.5), 0 0 120px rgba(0,212,255,.2), inset 0 0 30px rgba(0,212,255,.35)",
-        textShadow: "0 0 20px rgba(0,212,255,.9), 0 0 40px rgba(0,212,255,.5)",
+          "0 0 40px rgba(242,193,78,.8), 0 0 80px rgba(242,193,78,.5), 0 0 120px rgba(242,193,78,.2), inset 0 0 30px rgba(242,193,78,.35)",
+        textShadow: "0 0 20px rgba(242,193,78,.9), 0 0 40px rgba(242,193,78,.5)",
         transform: f ? "scale(1.1) translateX(2px) translateZ(20px)" : "scale(1.22) translateZ(25px)",
         animation: f ? "cellShake 0.4s ease-in-out" : "cellSelectedPulse 1.5s ease-in-out infinite",
         transition: "all 0.15s ease",
@@ -1179,7 +1162,7 @@ function CtComponent() {
     return {
       background: "linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.02))",
       border: "1px solid rgba(255,255,255,.12)",
-      color: "rgba(207,216,255,.8)",
+      color: "rgba(255,236,200,.8)",
       boxShadow: "none",
       textShadow: "0 0 6px rgba(255,255,255,.2)",
       transform: "scale(1) translateZ(0)",
@@ -1210,968 +1193,171 @@ function CtComponent() {
   const qe = d.length > 0 ? (length / d.length) * 100 : 0;
   if (a === "select") {
     return (
-      <StarfieldBackground>
-        <GeComponent />
-        <TeComponent />
-        <div
-          className="max-w-5xl mx-auto px-4 py-6 min-h-screen relative z-10"
-          style={{
-            perspective: "1000px",
-          }}
+      <>
+        <SelectorTemaJuego juego="sopa" error={ve} onIniciar={(id) => { setVe(""); we(id); }} />
+      </>
+    );
+  }
+  // v17 · Sopa en 3D: fichas de marfil sobre una mesa de jade, trazo de laca al arrastrar y trazos de color en cada palabra encontrada
+  const SP_COLORES = ["#e8324c", "#1fa678", "#e9a520", "#3f7fe0", "#9b4fd8", "#ff7a3d", "#14a3b8", "#d6408f", "#7bb83a", "#c8961e"];
+  const colorDe = (i) => SP_COLORES[i % SP_COLORES.length];
+  const tiempo = `${Math.floor(M / 60)}:${String(M % 60).padStart(2, "0")}`;
+  const trazo = (celdas) => {
+    if (!celdas || celdas.length === 0) return null;
+    const [f1, c1] = celdas[0];
+    const [f2, c2] = celdas[celdas.length - 1];
+    return { x1: c1 + 0.5, y1: f1 + 0.5, x2: c2 + 0.5, y2: f2 + 0.5 };
+  };
+  const seleccion = trazo(m);
+  const alMover = (evento) => {
+    if (!C) return;
+    const el = document.elementFromPoint(evento.clientX, evento.clientY)?.closest?.("[data-celda]");
+    if (el) Ae(Number(el.dataset.f), Number(el.dataset.c));
+  };
+  if (j) {
+    return (
+      <Escena3D tema="sopa">
+        <CintaTemaJuego />
+        <BarraJuego titulo="Sopa de Letras" tituloZh="字母寻词" />
+        <Resultado3D
+          gano
+          sello="寻"
+          estrellas={M <= 90 ? 3 : M <= 180 ? 2 : 1}
+          titulo="¡Todas encontradas!"
+          tituloZh="全部找到了"
+          datos={[
+            { etiqueta: "Puntos · 得分", valor: T, tono: "rojo" },
+            { etiqueta: "Tiempo · 时间", valor: tiempo, tono: "jade" },
+            { etiqueta: "Mejor combo · 最佳连击", valor: `x${R}`, tono: "oro" },
+            { etiqueta: "Palabras · 单词", valor: d.length, tono: "tinta" },
+          ]}
+          acciones={
+            <>
+              <Boton3D tono="oro" onClick={onClick}>
+                <RotateCcwIcon size={18} /> Otra sopa · 再来一局
+              </Boton3D>
+              <Boton3D tono="rojo" onClick={() => setA("select")}>
+                <LayersIcon size={18} /> Otra unidad · 其他单元
+              </Boton3D>
+            </>
+          }
         >
-          <div className="flex items-center justify-between mb-8">
-            <Link
-              to="/juegos"
-              className="inline-flex items-center gap-2 text-white/50 hover:text-[#39ecff] transition-colors text-sm font-bold"
-            >
-              <ArrowLeftIcon size={16} /> Volver / 返回
-            </Link>
-          </div>
-          <div className="text-center mb-10">
-            <div
-              className="w-24 h-24 rounded-3xl flex items-center justify-center mx-auto mb-4 relative"
-              style={{
-                background: "linear-gradient(135deg,#2080ff,#b829dd)",
-                boxShadow: "0 0 60px rgba(32,128,255,0.4), 0 0 120px rgba(184,41,221,0.2)",
-                animation: "sopaFloat 3s ease-in-out infinite",
-              }}
-            >
-              <SparklesIcon
-                size={48}
-                className="text-white"
-                style={{
-                  filter: "drop-shadow(0 0 10px rgba(255,255,255,0.5))",
-                }}
-              />
-              <div
-                className="absolute -top-2 -right-2"
-                style={{
-                  animation: "sparkle 2s ease-in-out infinite",
-                }}
-              >
-                <StarIcon
-                  size={20}
-                  style={{
-                    color: "#ffd600",
-                    fill: "#ffd600",
-                  }}
-                />
-              </div>
-              <div
-                className="absolute -bottom-1 -left-1"
-                style={{
-                  animation: "sparkle 2s ease-in-out infinite 0.5s",
-                }}
-              >
-                <StarIcon
-                  size={14}
-                  style={{
-                    color: "#ff00aa",
-                    fill: "#ff00aa",
-                  }}
-                />
-              </div>
-            </div>
-            <h1
-              className="text-5xl md:text-7xl font-black mb-2"
-              style={{
-                background: "linear-gradient(135deg,#2080ff 0%,#b829dd 50%,#ff00aa 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                filter: "drop-shadow(0 0 40px rgba(32,128,255,.3))",
-                animation: "sopaTitlePulse 3s ease-in-out infinite alternate",
-              }}
-            >
-              Sopa de Letras
-            </h1>
-            <p className="text-white/50 text-lg font-medium">
-              Selecciona un módulo para jugar / 选择模块开始游戏
-            </p>
-            {ve && (
-              <div
-                className="mt-4 mx-auto max-w-lg p-4 rounded-xl text-sm font-bold"
-                style={{
-                  background: "rgba(255,68,68,.12)",
-                  border: "1px solid rgba(255,68,68,.3)",
-                  color: "#ff6b35",
-                }}
-              >
-                {ve}
-              </div>
-            )}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <button
-              onClick={() => {
-                setVe("");
-                we(null);
-              }}
-              className="group rounded-xl p-5 text-left transition-all relative overflow-hidden"
-              style={{
-                background: "linear-gradient(180deg, rgba(14,22,64,.6), rgba(5,8,27,.5))",
-                border: "1px solid rgba(255,0,170,.3)",
-                transform: "perspective(600px) translateZ(15px)",
-                transformStyle: "preserve-3d",
-                boxShadow: "0 15px 50px rgba(0,0,0,.4), 0 0 30px rgba(255,0,170,.15)",
-                transition: "transform 0.3s ease, box-shadow 0.3s ease",
-              }}
-            >
-              <div
-                className="absolute -inset-[1px] rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                style={{
-                  background: "linear-gradient(90deg, rgba(255,0,170,0), rgba(255,0,170), rgba(255,0,170,0))",
-                  backgroundSize: "200% 100%",
-                  animation: "borderRotate 2s linear infinite",
-                  zIndex: -1,
-                }}
-              />
-              <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center mb-3"
-                style={{
-                  background: "linear-gradient(135deg, #ff00aa, #b829dd)",
-                  transform: "translateZ(25px)",
-                  boxShadow: "0 0 20px rgba(255,0,170,0.4)",
-                }}
-              >
-                <LayersIcon size={24} className="text-white" />
-              </div>
-              <h3
-                className="text-white font-black text-base mb-1"
-                style={{
-                  transform: "translateZ(20px)",
-                }}
-              >
-                Todos los módulos
-              </h3>
-              <p
-                className="text-xs font-medium mb-1"
-                style={{
-                  color: "rgba(255,0,170,.7)",
-                  transform: "translateZ(15px)",
-                }}
-              >
-                所有模块
-              </p>
-              <p
-                className="text-xs font-medium text-white/40"
-                style={{
-                  transform: "translateZ(10px)",
-                }}
-              >
-                Mezcla todo el vocabulario
-              </p>
-            </button>
-            {De.map((m_1) => (
-              <Ct1Component
-                key={m_1.id}
-                m={m_1}
-                onClick={() => {
-                  setVe("");
-                  we(m_1.id);
-                }}
-              />
+          <div className="sp-repaso">
+            {d.map((palabra, i) => (
+              <span key={palabra.word} style={{ "--c": colorDe(i) }}>
+                <b>{palabra.word}</b> {palabra.meaning}
+              </span>
             ))}
           </div>
-          <style>{`
-            @keyframes borderRotate { 0%{background-position:0% 50%} 100%{background-position:200% 50%} }
-            @keyframes sopaFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
-            @keyframes sopaTitlePulse { from{filter:drop-shadow(0 0 40px rgba(32,128,255,.3)) brightness(1)} to{filter:drop-shadow(0 0 80px rgba(32,128,255,.5)) brightness(1.15)} }
-            @keyframes sparkle { 0%,100%{opacity:0.5; transform:scale(1)} 50%{opacity:1; transform:scale(1.3)} }
-          `}</style>
-        </div>
-      </StarfieldBackground>
+        </Resultado3D>
+        <P currentGameId="sopa" />
+      </Escena3D>
     );
   }
   return (
-    <StarfieldBackground>
-      <GeComponent />
-      <TeComponent />
-      <div
-        className={`max-w-5xl mx-auto px-4 py-6 min-h-screen relative z-10 ${Be ? "animate-screenShake" : ""}`}
-        onMouseUp={ne}
-        onMouseLeave={ne}
-        onMouseMove={Ne}
-        onTouchMove={Ne}
-        onTouchEnd={ne}
-        style={{
-          perspective: "1500px",
-        }}
-      >
-        <ItComponent mood={J} combo={L} />
-        {Ee && Z && (
-          <svg
-            className="fixed inset-0 pointer-events-none z-30"
-            style={{
-              width: "100%",
-              height: "100%",
-            }}
-          >
-            <defs>
-              <linearGradient id="selGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#00f0ff">
-                  <animate
-                    attributeName="stop-color"
-                    values="#00f0ff;#ff00aa;#ffd600;#00f0ff"
-                    dur="1.5s"
-                    repeatCount="indefinite"
-                  />
-                </stop>
-                <stop offset="100%" stopColor="#ff00aa">
-                  <animate
-                    attributeName="stop-color"
-                    values="#ff00aa;#ffd600;#00f0ff;#ff00aa"
-                    dur="1.5s"
-                    repeatCount="indefinite"
-                  />
-                </stop>
-              </linearGradient>
-              <filter id="selGlow">
-                <feGaussianBlur stdDeviation="8" result="coloredBlur" />
-                <feMerge>
-                  <feMergeNode in="coloredBlur" />
-                  <feMergeNode in="coloredBlur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-              <filter id="selGlowStrong">
-                <feGaussianBlur stdDeviation="12" result="coloredBlur" />
-                <feMerge>
-                  <feMergeNode in="coloredBlur" />
-                  <feMergeNode in="coloredBlur" />
-                  <feMergeNode in="coloredBlur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-            <line
-              x1={Z.startX}
-              y1={Z.startY}
-              x2={Z.endX}
-              y2={Z.endY}
-              stroke="url(#selGrad)"
-              strokeWidth="6"
-              strokeLinecap="round"
-              filter="url(#selGlowStrong)"
-              opacity="0.95"
-              style={{
-                animation: "linePulse 0.5s ease-in-out infinite alternate",
-              }}
-            />
-            <line
-              x1={Z.startX}
-              y1={Z.startY}
-              x2={Z.endX}
-              y2={Z.endY}
-              stroke="url(#selGrad)"
-              strokeWidth="3"
-              strokeLinecap="round"
-              filter="url(#selGlow)"
-              opacity="0.8"
-            />
-            <circle
-              cx={Z.startX}
-              cy={Z.startY}
-              r="12"
-              fill="#00f0ff"
-              filter="url(#selGlowStrong)"
-              opacity="0.9"
-            >
-              <animate attributeName="r" values="8;14;8" dur="0.6s" repeatCount="indefinite" />
-            </circle>
-            <circle cx={Z.endX} cy={Z.endY} r="10" fill="#ff00aa" filter="url(#selGlowStrong)" opacity="0.9">
-              <animate attributeName="r" values="6;12;6" dur="0.6s" repeatCount="indefinite" />
-            </circle>
-          </svg>
-        )}
-        <div className="fixed inset-0 pointer-events-none z-40 overflow-hidden">
-          {ee.map((t) => (
-            <div
-              key={t.id}
-              className="absolute font-black"
-              style={{
-                left: t.x,
-                top: t.y,
-                width: t.size,
-                height: t.size,
-                opacity: t.life,
-                transform: `rotate(${t.rotation}deg) scale(${t.life > 0.5 ? 1 : t.life * 2})`,
-                fontSize: t.size,
-                color: t.color,
-                textShadow: `0 0 ${t.size * 2}px ${t.color}, 0 0 ${t.size * 4}px ${t.color}80`,
-                pointerEvents: "none",
-              }}
-            >
-              {t.text || (t.type === "star" ? "★" : t.type === "square" ? "■" : "")}
-              {!t.text && t.type === "circle" && (
-                <div
-                  style={{
-                    width: t.size,
-                    height: t.size,
-                    borderRadius: "50%",
-                    background: t.color,
-                    boxShadow: `0 0 ${t.size * 2}px ${t.color}, 0 0 ${t.size * 4}px ${t.color}80`,
-                  }}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-        {L > 1 && (
-          <div className="fixed top-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none">
-            <div
-              className="flex items-center gap-2 px-4 py-2 rounded-full font-black text-lg"
-              style={{
-                background: "linear-gradient(135deg, #ff00aa30, #ff6b3530)",
-                border: "2px solid #ff00aabb",
-                color: "#ff00aa",
-                textShadow: "0 0 15px #ff00aa",
-                boxShadow: "0 0 30px #ff00aa60, 0 0 60px #ff00aa30",
-                animation: "comboBanner 0.5s ease-out",
-              }}
-            >
-              <FlameIcon
-                size={20}
-                style={{
-                  animation: "flameFlicker 0.3s ease-in-out infinite",
-                }}
-              />
-              {L}x COMBO<span className="text-sm opacity-70">+{Math.min(L, 10) * 50} pts</span>
-            </div>
-          </div>
-        )}
-        <div className="flex items-center justify-between mb-6">
-          <Link
-            to="/juegos"
-            className="inline-flex items-center gap-2 text-white/50 hover:text-[#39ecff] transition-colors text-sm font-bold"
-          >
-            <ArrowLeftIcon size={16} /> Volver / 返回
-          </Link>
-          <div className="flex items-center gap-2 flex-wrap justify-end">
-            <button
-              onClick={() => setA("select")}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all hover:scale-105"
-              style={{
-                background: "rgba(255,255,255,.06)",
-                border: "1px solid rgba(255,255,255,.12)",
-                color: "#fff",
-              }}
-            >
-              <LayersIcon size={12} /> Cambiar módulo / 切换模块
-            </button>
-            <div className="flex items-center gap-1.5">
-              <DtComponent seconds={M} />
-            </div>
-            <div className="flex items-center gap-1.5">
-              <FtComponent score={T} />
-            </div>
-            {R > 1 && (
-              <div
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-                style={{
-                  background: "rgba(255,0,170,.1)",
-                  border: "1px solid rgba(255,0,170,.2)",
-                  color: "#ff00aa",
-                  boxShadow: "0 0 10px rgba(255,0,170,.1)",
-                }}
-              >
-                <CrownIcon size={12} /> {R}x
-              </div>
-            )}
-            <button
-              onClick={onClick}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all hover:scale-105"
-              style={{
-                background: "rgba(255,255,255,.06)",
-                border: "1px solid rgba(255,255,255,.12)",
-                color: "#fff",
-              }}
-            >
-              <RotateCcwIcon size={12} />
-            </button>
-          </div>
-        </div>
-        <div
-          className="text-center mb-6"
-          style={{
-            transform: "translateZ(30px)",
-          }}
-        >
-          <h1
-            className="text-5xl md:text-6xl font-black mb-2"
-            style={{
-              background: "linear-gradient(135deg,#2080ff,#b829dd)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              filter: "drop-shadow(0 0 30px rgba(32,128,255,.3))",
-            }}
-          >
-            Sopa de Letras
-          </h1>
-          <p className="text-white/40 text-sm font-medium">Encuentra las palabras / 找出单词</p>
-        </div>
+    <Escena3D tema="sopa" suelo={false} className={`sp ${Be ? "rl--temblor" : ""}`}>
+      <CintaTemaJuego />
+      <BarraJuego titulo="Sopa de Letras" tituloZh="字母寻词">
+        <Placa icono={<AwardIcon size={16} />} valor={T} etiqueta="Puntos · 分" />
+        <Placa icono={<CheckIcon size={16} />} valor={`${length}/${d.length}`} etiqueta="Palabras · 词" tono="jade" />
+        <Placa icono={<FlameIcon size={16} />} valor={`x${Math.max(L, 1)}`} etiqueta="Combo · 连击" tono="rojo" pulso={L >= 2} />
+        <Placa icono={<TimerIcon size={16} />} valor={tiempo} etiqueta="Tiempo · 时间" tono="tinta" />
+        <button type="button" className="rl-accion" onClick={onClick} title="Nueva sopa · 重置" aria-label="Nueva sopa · 重置">
+          <RotateCcwIcon size={18} />
+        </button>
+        <button type="button" className="rl-accion" onClick={() => setA("select")} title="Cambiar unidad · 切换单元" aria-label="Cambiar unidad · 切换单元">
+          <LayersIcon size={18} />
+        </button>
+      </BarraJuego>
+
+      <div className="rl-avisos" aria-live="polite">
         {A && (
-          <div
-            className="fixed pointer-events-none z-[9998] font-black text-3xl -translate-x-1/2"
-            style={{
-              left: A.x,
-              top: A.y,
-              color: A.color,
-              textShadow: `0 0 20px ${A.color}, 0 0 40px ${A.color}80`,
-              animation: "floatScoreSopa 1.5s ease-out forwards",
-            }}
-          >
+          <p key={A.text + T} className={`rl-aviso ${L >= 3 ? "rl-aviso--racha" : "rl-aviso--multi"}`}>
             {A.text}
-          </div>
+          </p>
         )}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 flex justify-center">
-            <div
-              className="gm-scroll gm-sopa rounded-3xl p-4 md:p-5 select-none relative"
-              style={{
-                background: "linear-gradient(180deg, rgba(14,22,64,.8), rgba(5,8,27,.6))",
-                border: "2px solid transparent",
-                backgroundClip: "padding-box",
-                backdropFilter: "blur(20px)",
-                transform: "translateZ(20px) perspective(1500px) rotateX(8deg)",
-                boxShadow:
-                  "0 0 80px rgba(32,128,255,.3), 0 0 160px rgba(32,128,255,.15), 0 0 320px rgba(184,41,221,.1), inset 0 0 80px rgba(32,128,255,.08)",
-                transition: "transform 0.3s ease",
-                animation:
-                  "gridContainerFloat 6s ease-in-out infinite, gridContainerPulse 4s ease-in-out infinite",
-              }}
-            >
-              <div
-                className="absolute -inset-[2px] rounded-3xl -z-10 pointer-events-none"
-                style={{
-                  background: "linear-gradient(135deg, #2080ff, #b829dd, #ff00aa, #39ff14, #2080ff)",
-                  backgroundSize: "400% 400%",
-                  animation: "neonBorder 6s linear infinite",
-                  opacity: 0.7,
-                  filter: "blur(1px)",
-                }}
-              />
-              <div
-                className="absolute -inset-[2px] rounded-3xl -z-10 pointer-events-none"
-                style={{
-                  background: "linear-gradient(135deg, #2080ff, #b829dd, #ff00aa, #39ff14, #2080ff)",
-                  backgroundSize: "400% 400%",
-                  animation: "neonBorder 6s linear infinite",
-                  opacity: 0.4,
-                  filter: "blur(12px)",
-                }}
-              />
-              <div
-                className="absolute -inset-[2px] rounded-3xl -z-10 pointer-events-none"
-                style={{
-                  background: "linear-gradient(135deg, #2080ff, #b829dd, #ff00aa, #39ff14, #2080ff)",
-                  backgroundSize: "400% 400%",
-                  animation: "neonBorder 6s linear infinite",
-                  opacity: 0.2,
-                  filter: "blur(25px)",
-                }}
-              />
-              <div
-                ref={HRef}
-                className="grid gap-[4px]"
-                style={{
-                  gridTemplateColumns: `repeat(${length_1}, min(44px, 7.5vw))`,
-                  userSelect: "none",
-                  transform: "perspective(1000px) rotateX(2deg)",
-                  transformStyle: "preserve-3d",
-                }}
-              >
-                {u.map((t, s) =>
-                  t.map((o, l) => {
-                    const x = Oe(s, l);
-                    const f = Y.has(E(s, l));
-                    const c = m.some(([S, I]) => S === s && I === l);
-                    const w = W !== null && d[W]?.cells.some(([S, I]) => S === s && I === l) && !d[W]?.found;
-                    const b = U ? (s * length_1 + l) * 0.008 : 0;
-                    const F = me.has(E(s, l));
-                    return (
-                      <div
-                        key={`${s}-${l}`}
-                        onMouseDown={(S) => Se(s, l, S)}
-                        onMouseEnter={() => Ae(s, l)}
-                        onTouchStart={(S) => Se(s, l, S)}
-                        className={`gm-sopa-cell ${f ? "sel" : c ? "found" : ""} flex items-center justify-center font-bold text-sm transition-all duration-150 relative overflow-hidden group`}
-                        style={{
-                          width: "min(44px, 7.5vw)",
-                          height: "min(44px, 7.5vw)",
-                          borderRadius: "14px",
-                          ...x,
-                          cursor: "pointer",
-                          boxShadow: w
-                            ? `0 0 25px ${n[W % n.length]}aa, 0 0 50px ${n[W % n.length]}50`
-                            : x.boxShadow,
-                          border: w ? `2.5px dashed ${n[W % n.length]}aa` : x.border,
-                          color: w ? n[W % n.length] : x.color,
-                          opacity: U ? 0 : F ? 0.3 : 1,
-                          transform: U ? `scale(0) rotate(${Math.random() * 360}deg)` : x.transform,
-                          animation: U
-                            ? `gridEnter 0.5s ease ${b}s forwards`
-                            : x.animation || "letterFloat 3s ease-in-out infinite",
-                          animationDelay: U ? `${b}s` : `${(s + l) * 0.1}s`,
-                          fontWeight: f || c ? 900 : 700,
-                          fontSize: f || c ? "min(18px, 3.5vw)" : "min(16px, 3.2vw)",
-                          textShadow: f || c ? x.textShadow : "0 0 8px rgba(207,216,255,.3)",
-                          transformStyle: "preserve-3d",
-                        }}
-                      >
-                        <span
-                          style={{
-                            display: "inline-block",
-                            transform: f ? "translateZ(8px)" : "none",
-                            transition: "transform 0.2s ease",
-                          }}
-                        >
-                          {o}
-                        </span>
-                        {!f && !c && (
-                          <div
-                            className="absolute inset-0 rounded-[14px] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                            style={{
-                              background: "linear-gradient(135deg, rgba(0,212,255,.2), rgba(184,41,221,.15))",
-                              boxShadow: "0 0 25px rgba(0,212,255,.3), inset 0 0 15px rgba(0,212,255,.15)",
-                              transform: "translateZ(5px)",
-                            }}
-                          />
-                        )}
-                        {f && (
-                          <div
-                            className="absolute inset-0 rounded-[14px] pointer-events-none"
-                            style={{
-                              boxShadow: `inset 0 0 30px ${n[Y.get(E(s, l)) % n.length]}60`,
-                              animation: "cellPulse 1.5s ease-in-out infinite",
-                            }}
-                          />
-                        )}
-                        {f && !F && (
-                          <div
-                            className="absolute inset-0 rounded-[14px] pointer-events-none"
-                            style={{
-                              border: `1px solid ${n[Y.get(E(s, l)) % n.length]}60`,
-                              animation: "celebrationRing 1s ease-out forwards",
-                            }}
-                          />
-                        )}
-                        {f && !F && (
-                          <div
-                            className="absolute inset-0 rounded-[14px] pointer-events-none"
-                            style={{
-                              background: `radial-gradient(circle at center, ${n[Y.get(E(s, l)) % n.length]}20 0%, transparent 70%)`,
-                              animation: "cellDepthPulse 2s ease-in-out infinite",
-                            }}
-                          />
-                        )}
-                      </div>
-                    );
-                  }),
-                )}
-              </div>
-            </div>
-          </div>
+      </div>
+
+      <div className="sp-mesa">
+        <div className="sp-tablero-caja">
           <div
-            className="space-y-3"
-            style={{
-              transform: "translateZ(20px)",
-            }}
+            ref={HRef}
+            className={`sp-tablero ${C ? "sp-tablero--trazando" : ""}`}
+            onPointerMove={alMover}
+            onPointerUp={ne}
+            onPointerLeave={ne}
+            onPointerCancel={ne}
+            role="grid"
+            aria-label="Sopa de letras · 字母方阵"
           >
-            <div
-              className="rounded-2xl p-4 relative overflow-hidden"
-              style={{
-                background: "linear-gradient(180deg, rgba(14,22,64,.5), rgba(5,8,27,.35))",
-                border: "1px solid rgba(255,255,255,.08)",
-                backdropFilter: "blur(10px)",
-                boxShadow: "0 0 40px rgba(32,128,255,.15), 0 8px 32px rgba(0,0,0,.3)",
-              }}
-            >
-              <h3
-                className="text-sm font-black mb-3 flex items-center gap-2"
-                style={{
-                  color: "#2080ff",
-                  textShadow: "0 0 10px rgba(32,128,255,.3)",
-                }}
-              >
-                <EyeIcon size={14} /> Palabras / 单词{" "}
-                <span
-                  className="text-xs font-medium ml-auto"
-                  style={{
-                    color: "rgba(207,216,255,.4)",
-                  }}
-                >
-                  {length}/{d.length}
-                </span>
-              </h3>
-              <div className="space-y-2">
-                {d.map((t, s) => (
-                  <div
-                    key={t.word}
-                    className="flex items-center gap-2 p-2 rounded-xl transition-all relative overflow-hidden group word-card-3d"
-                    style={{
-                      background: t.found
-                        ? `linear-gradient(135deg, ${n[s % n.length]}22, ${n[s % n.length]}0c)`
-                        : "rgba(255,255,255,.02)",
-                      border: t.found
-                        ? `1.5px solid ${n[s % n.length]}60`
-                        : "1px solid rgba(255,255,255,.05)",
-                      transform: t.found ? "translateX(10px) scale(1.03)" : "translateX(0)",
-                      boxShadow: t.found
-                        ? `0 0 25px ${n[s % n.length]}50, 0 0 50px ${n[s % n.length]}25`
-                        : "none",
-                      animation: t.found ? `wordFound 0.6s ease ${s * 0.05}s both` : "none",
-                      transition: "all 0.3s ease",
+            <svg className="sp-trazos" viewBox={`0 0 ${length_1} ${length_1}`} aria-hidden="true">
+              {d.map((palabra, i) => {
+                if (!palabra.found) return null;
+                const t = trazo(palabra.cells);
+                return t && <line key={palabra.word} {...t} className="sp-trazo sp-trazo--hecho" style={{ "--c": colorDe(i) }} />;
+              })}
+              {W !== null && d[W] && !d[W].found && (() => {
+                const t = trazo(d[W].cells);
+                return t && <line {...t} className="sp-trazo sp-trazo--pista" />;
+              })()}
+              {seleccion && <line {...seleccion} className="sp-trazo sp-trazo--vivo" />}
+            </svg>
+            {u.map((fila, f) =>
+              fila.map((letra, c) => {
+                const clave = E(f, c);
+                const hallada = Y.has(clave);
+                const elegida = m.some(([ff, cc]) => ff === f && cc === c);
+                const mal = We.has(clave);
+                return (
+                  <span
+                    key={clave}
+                    data-celda=""
+                    data-f={f}
+                    data-c={c}
+                    className={`sp-ficha ${hallada ? "sp-ficha--hallada" : ""} ${elegida ? "sp-ficha--elegida" : ""} ${mal ? "sp-ficha--mal" : ""}`}
+                    style={{ "--i": (f * 7 + c * 3) % 23, "--c": hallada ? colorDe(Y.get(clave)) : undefined }}
+                    onPointerDown={(evento) => {
+                      evento.preventDefault();
+                      Se(f, c, evento);
                     }}
+                    role="gridcell"
                   >
-                    {t.found && (
-                      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl">
-                        <div
-                          className="absolute top-1/2 left-0 h-[2px] rounded-full"
-                          style={{
-                            background: n[s % n.length],
-                            width: "100%",
-                            transform: "translateY(-50%)",
-                            animation: "strikeThrough 0.4s ease forwards",
-                            boxShadow: `0 0 12px ${n[s % n.length]}, 0 0 24px ${n[s % n.length]}80`,
-                          }}
-                        />
-                      </div>
-                    )}
-                    <div
-                      className="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0"
-                      style={{
-                        background: t.found ? `${n[s % n.length]}35` : "rgba(255,255,255,.05)",
-                        color: t.found ? n[s % n.length] : "rgba(207,216,255,.3)",
-                        boxShadow: t.found ? `0 0 12px ${n[s % n.length]}50` : "none",
-                        transform: "translateZ(5px)",
-                      }}
-                    >
-                      {t.found ? <CheckIcon size={10} /> : s + 1}
-                    </div>
-                    <span
-                      className="text-sm font-bold relative"
-                      style={{
-                        color: t.found ? n[s % n.length] : "#fff",
-                        opacity: t.found ? 0.7 : 1,
-                        textShadow: t.found ? `0 0 15px ${n[s % n.length]}80` : "none",
-                      }}
-                    >
-                      {t.word}
-                    </span>
-                    <span
-                      className="text-xs ml-auto relative z-10"
-                      style={{
-                        color: "rgba(207,216,255,.4)",
-                      }}
-                    >
-                      {t.meaning}
-                    </span>
-                    {!t.found && (
-                      <button
-                        onClick={() => setW(W === s ? null : s)}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded"
-                        style={{
-                          color: W === s ? n[s % n.length] : "rgba(207,216,255,.3)",
-                        }}
-                      >
-                        <LightbulbIcon size={12} />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div
-              className="rounded-2xl p-4 text-center relative overflow-hidden"
-              style={{
-                background: "rgba(255,255,255,.03)",
-                border: "1px solid rgba(255,255,255,.06)",
-                backdropFilter: "blur(10px)",
-                boxShadow: "0 0 30px rgba(32,128,255,.12), 0 8px 32px rgba(0,0,0,.2)",
-              }}
-            >
-              <div
-                className="h-3 rounded-full overflow-hidden mb-2 relative"
-                style={{
-                  background: "rgba(255,255,255,.05)",
-                  boxShadow: "inset 0 0 5px rgba(0,0,0,.3)",
-                }}
-              >
-                <div
-                  className="h-full rounded-full transition-all duration-700 relative"
-                  style={{
-                    width: `${qe}%`,
-                    background: "linear-gradient(90deg, #2080ff, #b829dd, #ff00aa)",
-                    boxShadow: "0 0 20px rgba(32,128,255,.6), 0 0 40px rgba(184,41,221,.4)",
-                    animation: "progressGlow 2s ease-in-out infinite",
-                  }}
-                >
-                  <div
-                    className="absolute inset-0 rounded-full"
-                    style={{
-                      background: "linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent)",
-                      animation: "shimmer 2s linear infinite",
-                    }}
-                  />
-                  <div
-                    className="absolute right-0 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full"
-                    style={{
-                      background: "radial-gradient(circle, #fff, #ff00aa)",
-                      boxShadow: "0 0 15px #ff00aa, 0 0 30px #ff00aa80",
-                      animation: "tipSparkle 0.5s ease-in-out infinite alternate",
-                    }}
-                  />
-                </div>
-              </div>
-              <p
-                className="text-xs font-medium"
-                style={{
-                  color: "rgba(207,216,255,.4)",
-                }}
-              >
-                Progreso / 进度
-              </p>
-            </div>
-            <div
-              className="rounded-2xl p-3 flex items-center justify-between"
-              style={{
-                background: "rgba(255,255,255,.02)",
-                border: "1px solid rgba(255,255,255,.05)",
-                backdropFilter: "blur(10px)",
-                boxShadow: "0 0 20px rgba(32,128,255,.1), 0 4px 16px rgba(0,0,0,.2)",
-              }}
-            >
-              <div className="flex items-center gap-1.5">
-                <TargetIcon
-                  size={12}
-                  style={{
-                    color: "#00d4ff",
-                  }}
-                />
-                <span
-                  className="text-xs font-bold"
-                  style={{
-                    color: "#00d4ff",
-                  }}
-                >
-                  {length}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <FlameIcon
-                  size={12}
-                  style={{
-                    color: L > 1 ? "#ff00aa" : "rgba(207,216,255,.3)",
-                  }}
-                />
-                <span
-                  className="text-xs font-bold"
-                  style={{
-                    color: L > 1 ? "#ff00aa" : "rgba(207,216,255,.3)",
-                  }}
-                >
-                  {L}x
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <AwardIcon
-                  size={12}
-                  style={{
-                    color: R > 1 ? "#ffd600" : "rgba(207,216,255,.3)",
-                  }}
-                />
-                <span
-                  className="text-xs font-bold"
-                  style={{
-                    color: R > 1 ? "#ffd600" : "rgba(207,216,255,.3)",
-                  }}
-                >
-                  {R}x
-                </span>
-              </div>
-            </div>
+                    {letra}
+                  </span>
+                );
+              }),
+            )}
           </div>
         </div>
-        {j && (
-          <div
-            className="fixed inset-0 z-[100] flex items-center justify-center"
-            style={{
-              background: "rgba(3,4,17,.85)",
-              backdropFilter: "blur(20px)",
-              perspective: "1000px",
-            }}
-          >
-            <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-              {Array.from({
-                length: 30,
-              }).map((t, s) => (
-                <div
-                  key={s}
-                  className="absolute"
-                  style={{
-                    left: `${10 + Math.random() * 80}%`,
-                    top: `${10 + Math.random() * 80}%`,
-                    width: `${4 + Math.random() * 8}px`,
-                    height: `${4 + Math.random() * 8}px`,
-                    borderRadius: Math.random() > 0.5 ? "50%" : "2px",
-                    background: n[s % n.length],
-                    boxShadow: `0 0 10px ${n[s % n.length]}, 0 0 20px ${n[s % n.length]}80`,
-                    animation: `victoryParticle ${3 + Math.random() * 4}s ease-in-out infinite ${Math.random() * 2}s`,
-                    opacity: 0.6,
-                  }}
-                />
-              ))}
-            </div>
-            <div
-              className="text-center p-8 rounded-3xl relative overflow-hidden max-w-sm mx-4"
-              style={{
-                background: "linear-gradient(180deg, rgba(14,22,64,.8), rgba(5,8,27,.6))",
-                border: "2px solid rgba(32,128,255,.3)",
-                boxShadow:
-                  "0 0 80px rgba(32,128,255,.3), 0 0 160px rgba(32,128,255,.15), 0 0 300px rgba(184,41,221,.1)",
-                transform: "translateZ(60px)",
-                animation: "victoryBounce 1s ease-out",
-              }}
-            >
-              <div
-                className="absolute -inset-[2px] rounded-[26px] -z-10 opacity-60"
-                style={{
-                  background: "linear-gradient(135deg, #2080ff, #b829dd, #ff00aa)",
-                  filter: "blur(30px)",
-                  animation: "victoryGlow 2s ease-in-out infinite alternate",
-                }}
-              />
-              <TrophyIcon
-                size={56}
-                style={{
-                  color: "#ffd600",
-                  margin: "0 auto 16px",
-                  filter: "drop-shadow(0 0 20px rgba(255,214,0,.5))",
-                  animation: "trophySpin 3s ease-in-out infinite",
-                }}
-              />
-              <h2
-                className="text-4xl font-black mb-2"
-                style={{
-                  background: "linear-gradient(135deg, #2080ff, #b829dd, #ff00aa)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  filter: "drop-shadow(0 0 20px rgba(32,128,255,.3))",
-                }}
-              >
-                ¡Completado!
-              </h2>
-              <p className="text-white/50 text-sm mb-4">完成！找到所有单词</p>
-              <div className="grid grid-cols-3 gap-3 mb-6">
-                <Ie1Component
-                  icon={
-                    <TrophyIcon
-                      size={20}
-                      style={{
-                        color: "#ffd600",
-                        filter: "drop-shadow(0 0 4px #ffd600)",
-                      }}
-                    />
-                  }
-                  label="Score"
-                  value={String(T)}
-                  color="#ffd600"
-                  delay={0.2}
-                />
-                <Ie1Component
-                  icon={
-                    <TimerIcon
-                      size={20}
-                      style={{
-                        color: "#00d4ff",
-                        filter: "drop-shadow(0 0 4px #00d4ff)",
-                      }}
-                    />
-                  }
-                  label="Tiempo"
-                  value={`${Math.floor(M / 60)}:${String(M % 60).padStart(2, "0")}`}
-                  color="#00d4ff"
-                  delay={0.4}
-                />
-                <Ie1Component
-                  icon={
-                    <CrownIcon
-                      size={20}
-                      style={{
-                        color: "#ff00aa",
-                        filter: "drop-shadow(0 0 4px #ff00aa)",
-                      }}
-                    />
-                  }
-                  label="Combo"
-                  value={`${R}x`}
-                  color="#ff00aa"
-                  delay={0.6}
-                />
-              </div>
-              {R > 1 && (
-                <p
-                  className="text-sm font-bold mb-4"
-                  style={{
-                    color: "#ff00aa",
-                    textShadow: "0 0 15px rgba(255,0,170,.4)",
-                  }}
-                >
-                  Mejor combo: {R}x
-                </p>
-              )}
-              <button
-                onClick={onClick}
-                className="px-8 py-3 rounded-full text-white font-black transition-all hover:scale-105"
-                style={{
-                  background: "linear-gradient(135deg, #2080ff, #b829dd)",
-                  boxShadow: "0 0 30px rgba(32,128,255,.4), 0 0 60px rgba(184,41,221,.15)",
-                }}
-              >
-                Jugar de nuevo / 再玩一次
-              </button>
-              <P currentGameId="sopa" />
-            </div>
+
+        <aside className="sp-lista">
+          <p className="sp-lista__titulo">
+            <EyeIcon size={16} /> Encuentra · 找出单词 <b>{length}/{d.length}</b>
+          </p>
+          <div className="sp-progreso" aria-hidden="true">
+            <i style={{ width: `${qe}%` }} />
           </div>
-        )}
-        <style>{`
-          @keyframes floatScoreSopa { 0%{transform:translateY(0) scale(1) rotateY(0deg);opacity:1} 30%{transform:translateY(-20px) scale(1.3) rotateY(10deg);opacity:1} 100%{transform:translateY(-80px) scale(1.6) rotateY(-10deg);opacity:0} }
-          @keyframes borderRotate { 0%{background-position:0% 50%} 100%{background-position:200% 50%} }
-          @keyframes screenShake { 0%,100%{transform:translateX(0)} 10%{transform:translateX(-10px)} 20%{transform:translateX(10px)} 30%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 50%{transform:translateX(-5px)} 60%{transform:translateX(5px)} 70%{transform:translateX(-3px)} 80%{transform:translateX(3px)} 90%{transform:translateX(-1px)} }
-          @keyframes victoryBounce { 0%{transform:translateZ(60px) scale(0.8) rotateY(-10deg); opacity:0} 60%{transform:translateZ(60px) scale(1.02) rotateY(2deg); opacity:1} 100%{transform:translateZ(60px) scale(1) rotateY(0deg); opacity:1} }
-          @keyframes victoryGlow { from{opacity:.3} to{opacity:.7} }
-          @keyframes trophySpin { 0%,100%{transform:rotateY(0deg) scale(1)} 50%{transform:rotateY(25deg) scale(1.1)} }
-          @keyframes cellFoundGreen { 0%{transform:scale(0) rotate(-10deg) translateZ(0); opacity:0; background:linear-gradient(135deg, #10b981, #39ff14)} 50%{transform:scale(1.3) rotate(5deg) translateZ(40px); opacity:1; background:linear-gradient(135deg, #10b981, #39ff14)} 100%{transform:scale(1.2) rotate(0deg) translateZ(35px); opacity:1} }
-          @keyframes cellFoundColor { 0%{filter:brightness(1.5)} 100%{filter:brightness(1)} }
-          @keyframes cellDisappear { 0%{transform:scale(1.2) translateZ(35px); opacity:1} 50%{transform:scale(1.4) rotate(10deg) translateZ(20px); opacity:0.6} 100%{transform:scale(0.7) rotate(15deg) translateZ(5px); opacity:0.2} }
-          @keyframes cellGlow { 0%,100%{box-shadow:0 0 30px var(--cell-color, #00d4ff)aa, 0 0 60px var(--cell-color, #00d4ff)60} 50%{box-shadow:0 0 50px var(--cell-color, #00d4ff)cc, 0 0 100px var(--cell-color, #00d4ff)80} }
-          @keyframes cellPulse { 0%,100%{opacity:0.3} 50%{opacity:0.8} }
-          @keyframes cellDepthPulse { 0%,100%{opacity:0.3} 50%{opacity:0.6} }
-          @keyframes letterFloat { 0%,100%{transform:translateY(0) translateZ(0)} 50%{transform:translateY(-3px) translateZ(5px)} }
-          @keyframes wordFound { 0%{transform:translateX(0) scale(1)} 50%{transform:translateX(12px) scale(1.05)} 100%{transform:translateX(10px) scale(1.03)} }
-          @keyframes strikeThrough { 0%{width:0} 100%{width:100%} }
-          @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
-          @keyframes progressGlow { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.4)} }
-          @keyframes tipSparkle { 0%{transform:translateY(-50%) scale(1)} 100%{transform:translateY(-50%) scale(1.8)} }
-          @keyframes gridEnter { 0%{transform:scale(0) rotate(180deg); opacity:0} 60%{transform:scale(1.15) rotate(-10deg); opacity:1} 100%{transform:scale(1) rotate(0deg); opacity:1} }
-          @keyframes cellShake { 0%,100%{transform:translateX(0) scale(1.1) translateZ(20px)} 20%{transform:translateX(-6px) scale(1.1) translateZ(20px)} 40%{transform:translateX(6px) scale(1.1) translateZ(20px)} 60%{transform:translateX(-4px) scale(1.1) translateZ(20px)} 80%{transform:translateX(4px) scale(1.1) translateZ(20px)} }
-          @keyframes linePulse { 0%{stroke-width:3; opacity:0.7} 100%{stroke-width:6; opacity:1} }
-          @keyframes comboBanner { 0%{transform:translateX(-50%) scale(0)} 70%{transform:translateX(-50%) scale(1.1)} 100%{transform:translateX(-50%) scale(1)} }
-          @keyframes flameFlicker { 0%,100%{transform:scale(1) rotate(0deg)} 50%{transform:scale(1.2) rotate(5deg)} }
-          @keyframes neonBorder { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-          @keyframes celebrationRing { 0%{transform:scale(1); opacity:0.8} 100%{transform:scale(1.6); opacity:0} }
-          @keyframes gridContainerPulse { 0%,100%{box-shadow:0 0 80px rgba(32,128,255,.3), 0 0 160px rgba(32,128,255,.15), 0 0 320px rgba(184,41,221,.1), inset 0 0 80px rgba(32,128,255,.08)} 50%{box-shadow:0 0 100px rgba(32,128,255,.4), 0 0 200px rgba(32,128,255,.2), 0 0 400px rgba(184,41,221,.15), inset 0 0 100px rgba(32,128,255,.12)} }
-          @keyframes gridContainerFloat { 0%,100%{transform:translateZ(20px) perspective(1500px) rotateX(8deg)} 50%{transform:translateZ(20px) perspective(1500px) rotateX(6deg)} }
-          @keyframes timerPulse { 0%,100%{box-shadow:0 0 15px rgba(0,212,255,.1), inset 0 0 10px rgba(0,212,255,.05)} 50%{box-shadow:0 0 25px rgba(0,212,255,.2), inset 0 0 15px rgba(0,212,255,.1)} }
-          @keyframes statCardEnter { 0%{transform:perspective(500px) rotateX(0deg) rotateY(0deg) translateZ(-50px) scale(0.8); opacity:0} 100%{transform:perspective(500px) rotateX(0deg) rotateY(0deg) translateZ(15px) scale(1); opacity:1} }
-          @keyframes neonFlicker { 0%,100%{opacity:1} 50%{opacity:0.8} }
-          @keyframes cellSelectedPulse { 0%,100%{box-shadow:0 0 30px rgba(0,212,255,.5), 0 0 60px rgba(0,212,255,.3), inset 0 0 20px rgba(0,212,255,.2)} 50%{box-shadow:0 0 50px rgba(0,212,255,.7), 0 0 100px rgba(0,212,255,.4), inset 0 0 30px rgba(0,212,255,.3)} }
-          @keyframes scoreFloat { 0%,100%{transform:perspective(600px) rotateX(5deg) translateZ(12px) translateY(0)} 50%{transform:perspective(600px) rotateX(3deg) translateZ(15px) translateY(-3px)} }
-          @keyframes victoryParticle { 0%,100%{transform:translateY(0) rotate(0deg) scale(1); opacity:0.6} 50%{transform:translateY(-30px) rotate(180deg) scale(1.5); opacity:0.3} }
-          .animate-screenShake { animation: screenShake 0.5s ease-in-out; }
-        `}</style>
+          <ul>
+            {d.map((palabra, i) => (
+              <li key={palabra.word} className={`sp-tablilla ${palabra.found ? "sp-tablilla--hecha" : ""}`} style={{ "--c": colorDe(i), "--i": i }}>
+                <span className="sp-tablilla__zh">{palabra.meaning}</span>
+                <span className="sp-tablilla__es">{palabra.word}</span>
+                {palabra.found ? (
+                  <span className="sp-tablilla__sello" aria-label="Encontrada · 已找到" translate="no">
+                    得
+                  </span>
+                ) : (
+                  <button type="button" className={`sp-pista ${W === i ? "sp-pista--on" : ""}`} onClick={() => setW(W === i ? null : i)} aria-label={`Pista para ${palabra.word} · 提示`}>
+                    <LightbulbIcon size={16} />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="sp-ayuda">Arrastra sobre las letras en cualquier dirección · 在字母上拖动连线</p>
+        </aside>
       </div>
-    </StarfieldBackground>
+    </Escena3D>
   );
 }
 export { CtComponent as default };

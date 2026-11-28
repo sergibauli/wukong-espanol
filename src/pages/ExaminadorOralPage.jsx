@@ -7,6 +7,7 @@ import { CuotaIA } from "../components/ui/CuotaIA.jsx";
 import { speak, speakIA } from "../components/lesson/fx.js";
 import { deepseekFetch, isAIAvailable, usoConversacion } from "../lib/deepseekClient.js";
 import { u as useCorrection, C as CorrectionCard } from "../components/CorrectionDisplay.jsx";
+import "../styles/movil-recursos.css";
 
 const TASKS = {
   A1: {
@@ -397,11 +398,11 @@ export default function ExaminadorOralPage() {
     <LightShell>
       <div className="ui-page">
         <SectionHero
-          eyebrow="Examinador oral IA · AI口语考官"
-          title="Examen oral DELE"
-          titleZh="AI模拟DELE口语考试"
-          description="Practica la expresión e interacción orales del DELE con un examinador de IA: preparación cronometrada, monólogo, conversación y corrección."
-          descriptionZh="用AI考官练习DELE口语表达与互动：限时准备、独白、对话和批改。"
+          eyebrow="Examinador oral · 口语考官"
+          title="Examen oral"
+          titleZh="模拟口语考试"
+          description="Practica la expresión e interacción orales del examen con un examinador virtual: preparación cronometrada, monólogo, conversación y corrección."
+          descriptionZh="用模拟考官练习口语表达与互动：限时准备、独白、对话和批改。"
         />
         <ol className="oe-steps tp-eo-pasos" aria-label="Fases del examen · 考试阶段">
           {FASES.map((fase_, indice) => (
@@ -431,7 +432,7 @@ export default function ExaminadorOralPage() {
                 ))}
               </div>
               <div className="tp-eo-ficha">
-                <img src="./mono/serio.png" alt="" className="tp-eo-mono" />
+                <img src="./mono/serio.webp" alt="" className="tp-eo-mono" />
                 <div>
                   <p className="oe-task"><strong>{tareaExterna || task.tarea}</strong> · {task.zh}</p>
                   <ul className="tp-eo-datos">
@@ -505,7 +506,7 @@ export default function ExaminadorOralPage() {
               <h3>Conversación · 对话 ({idxPregunta + 1}/{task.preguntas})</h3>
               {preguntaActual && (
                 <div className="oe-q-row">
-                  <img className="oe-avatar" src="./mono/serio.png" alt="examinador" />
+                  <img className="oe-avatar" src="./mono/serio.webp" alt="examinador" />
                   <div className="oe-q">
                     <span>{preguntaActual}</span>
                     <button className="oe-replay" aria-label="Escuchar la pregunta · 再听一遍" onClick={() => speakIA(preguntaActual)}><Volume2Icon size={14} /></button>
@@ -533,7 +534,7 @@ export default function ExaminadorOralPage() {
                 <p className="tp-eo-estado" role="status"><span className="tp-eo-pincel" aria-hidden="true" /> Corrigiendo como un examinador… · 考官批改中…</p>
               )}
               {limitReached && (
-                <p className="tp-eo-estado error" role="alert">Has usado tus 5 consultas de IA de esta semana: se renuevan el lunes. Escucha tus grabaciones abajo. · 本周5次AI已用完，周一更新。可以先回听录音。</p>
+                <p className="tp-eo-estado error" role="alert">Has usado tus 5 consultas de esta semana: se renuevan el lunes. Escucha tus grabaciones abajo. · 本周5次已用完，周一更新。可以先回听录音。</p>
               )}
               {correccion && <CorrectionCard data={correccion} />}
               {audioMonologo && (

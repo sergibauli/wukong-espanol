@@ -1,0 +1,171 @@
+/* ===== usabilidad · auditoría 2026-11 (docs/AUDITORIA-USABILIDAD.md) ===== */
+/* Cambios localizados de usabilidad móvil. Se carga después de movil-marco.css. */
+
+/* ---------- Modo partida (móvil y tableta) ----------
+   Durante una partida (/juegos/<juego>, fuera de la pantalla de elegir unidad) la barra inferior
+   fija tapaba el teclado de la Ruleta, el botón «Repartir cartas» de la Brisca o los tableros de
+   Fichas del palacio. Se retira mientras se juega: cada juego tiene su botón «←» arriba y la barra
+   superior sigue visible. */
+@media (max-width: 1023px) {
+  html.en-juego:not(.hay-jeu) body .bottom-nav.in-barra,
+  html.en-juego:not(.hay-jeu) body .in-mas { display: none !important; }
+  html.en-juego:not(.hay-jeu) body .light-page main { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Objetivos táctiles de 44 px en partidas (teléfono) ---------- */
+@media (max-width: 1023px) {
+  .j3.j3.j3 .sp-pista { width: 44px; height: 44px; }
+  .scr2-oir.scr2-oir { min-width: 44px; min-height: 44px; }
+  .j3.j3 .uno-accion.uno-accion { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 1023px) {
+  .vm.vm .vm-volver, .vm.vm .vm-icono { min-width: 44px; min-height: 44px; }
+  .pb-barra .pb-volver, .pb-barra .pb-icono { min-width: 44px; min-height: 44px; }
+  .pb-oir.pb-oir { min-height: 44px; }
+}
+
+/* ---------- Brisca: «Repartir cartas» siempre a la vista en el teléfono ----------
+   En 360–390 px el abanico de cartas y las reglas empujaban el botón principal fuera de la pantalla. */
+@media (max-width: 600px) {
+  .bz-intro .bz-intro-texto .bz-boton--grande {
+    position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3;
+    box-shadow: 0 10px 24px rgba(30, 2, 6, 0.45);
+  }
+}
+
+/* `.app-stage` recortaba con overflow:hidden, que lo convierte en contenedor de scroll y anula todo
+   `position: sticky` dentro de los juegos. `clip` recorta igual sin crear contenedor de scroll
+   (ya se usaba así en los selectores de unidad: v14-fix-juegos.css). */
+.light-page .app-stage { overflow: clip; }
+
+/* Sin barra inferior en la partida, el Rey Mono y su bocadillo bajan al borde y dejan libres
+   los botones de acción (p. ej. «Comprobar» en Palabra desordenada). */
+@media (max-width: 1023px) {
+  html.en-juego:not(.hay-jeu) .jfx-mono { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Ruleta en el teléfono: rueda algo más pequeña para que el teclado quepa en la primera pantalla */
+@media (max-width: 600px) {
+  .rl-rueda.rl-rueda { --t: min(290px, 68vw, 30vh); }
+}
+
+/* ---------- Elegir unidad de un juego: más compacto en el teléfono ----------
+   La primera unidad quedaba a ~650 px (cabecera alta + puertas de 92 px + atajos + buscador):
+   había que desplazarse antes de poder jugar. Misma estética, menos altura. */
+@media (max-width: 600px) {
+  .jeu.jeu .jeu-hero { padding: 58px 14px 12px; border-radius: 18px; }
+  .jeu.jeu .jeu-hero__mono { width: 50px; top: 4px; right: 10px; }
+  .jeu.jeu .jeu-hero__glifo { font-size: 130px; }
+  .jeu.jeu .jeu-hero__txt { gap: 12px; align-items: center; }
+  .jeu.jeu .jeu-emblema { width: 54px; height: 54px; }
+  .jeu.jeu .jeu-emblema__sello { font-size: 27px; border-radius: 12px; }
+  .jeu.jeu .jeu-emblema__sello--largo { font-size: 19px; }
+  .jeu.jeu .jeu-hero__mundo { font-size: 11px; display: block; padding-right: 46px; }
+  .jeu.jeu .jeu-hero__txt h1 { font-size: 24px; line-height: 1.08; }
+  .jeu.jeu .jeu-hero__zh { font-size: 15px; margin-top: 1px; }
+  .jeu.jeu .jeu-hero__desc { font-size: 13px; line-height: 1.38; margin-top: 4px; }
+  .jeu.jeu .jeu-puertas { gap: 6px; margin-top: 10px; }
+  .jeu.jeu .jeu-puerta { min-height: 54px; gap: 2px; padding: 6px 2px; }
+  .jeu.jeu .jeu-puerta__moneda { display: none; }
+  .jeu.jeu .jeu-puerta__txt b { font-size: 17px; line-height: 1.05; }
+  .jeu.jeu .jeu-puerta__txt small { font-size: 10.5px; }
+  .jeu.jeu .jeu-barra { gap: 6px; margin-top: 10px; }
+  .jeu.jeu .jeu-atajo { min-height: 46px; padding: 5px 10px; }
+  .jeu.jeu .jeu-buscar { min-height: 44px; }
+  .jeu.jeu .jeu-paso { margin: 10px 0 8px; }
+  .jeu.jeu .jeu-tablilla { min-height: 76px; padding: 9px 12px; }
+  .jeu.jeu .jeu-tablilla__jugar { width: 40px; height: 40px; }
+}
+
+/* ---------- Diccionario: objetivos táctiles de 44 px en pantallas táctiles ----------
+   Índice A–Z (40 px en móvil, 34 px en tableta horizontal), estrella «Guardar en Memoria» (40/31 px),
+   «+N temas» (35 px) y buscador (42 px). La estrella conserva su tamaño visible: el resto es
+   borde transparente que solo amplía la zona de toque. */
+@media (pointer: coarse) {
+  .dz.dz .dz-abc { gap: 6px; }
+  .dz.dz .dz-abc button { min-width: 44px; height: 44px; }
+  .dz.dz .dz-ficha__fav { right: 2px; bottom: 2px; width: 44px; height: 44px; border: 8px solid transparent; background-clip: padding-box; }
+  .dz.dz .dz-tema-mas { min-height: 44px; }
+  .dz.dz .dz-sugerencias button { min-height: 44px; }
+  .dz.dz .dz-buscador__borrar { min-width: 44px; min-height: 44px; }
+  .dz.dz .dz-buscar, .dz.dz input[type="search"] { min-height: 44px; }
+}
+
+/* ---------- Barra superior móvil: 44 px de zona táctil ----------
+   Logo, marcador, idioma y «Salir» medían 40 px. Se amplía la zona táctil sin cambiar el aspecto:
+   el aumento sale del relleno de la barra (8 → 6 px arriba y abajo): la barra sigue midiendo 56 px. */
+@media (max-width: 1023px) {
+  html body .light-page .light-top { padding-top: 6px; padding-bottom: 6px; }
+  html body .light-page .light-top > .side-brand { min-width: 44px; min-height: 44px; justify-content: center; }
+  html body .light-page .light-top .game-stats { height: 44px; }
+  html body .light-page .light-top .sel-idioma-btn { min-height: 44px; }
+  html body .light-page .light-top .light-salir { min-width: 44px; min-height: 44px; }
+}
+
+/* Ruta en móvil: el panel lateral (racha, metas, logros: ~800 nodos) queda al final de una página de ~17 000 px.
+   El navegador no lo calcula ni lo pinta hasta que se acerca (igual que las unidades: v20-fluidez.css). */
+@media (max-width: 1023px) {
+  .ruta-layout > aside.ruta-side { content-visibility: auto; contain-intrinsic-size: auto 1480px; }
+}
+
+/* Elegir unidad: unidades que un juego no puede usar (p. ej. Pincel mágico sin palabras dibujables) */
+.jeu .jeu-tablilla.is-bloqueada { opacity: 0.55; filter: grayscale(0.6); cursor: not-allowed; }
+.jeu .jeu-tablilla.is-bloqueada .jeu-tablilla__jugar { display: none; }
+.jeu .jeu-tablilla__bloq { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #ffd76a; }
+.pm-modo:disabled { opacity: 0.5; filter: grayscale(0.5); cursor: not-allowed; }
+
+/* Durante una partida en el móvil, «Salir» (cerrar sesión) no está en la barra superior: ocupa la esquina donde
+   los juegos ponen «Pausa» o «Sonido», y un toque a destiempo cerraba la sesión. Fuera del juego sigue ahí. */
+@media (max-width: 1023px) {
+  html.en-juego:not(.hay-jeu) body .light-page .light-top .light-salir { display: none; }
+}
+
+/* ---------- Juegos 3D (Ruleta, Ahorcado, Kahoot, Memory, Sopa, Palabra desordenada, UNO): suelo sin repintar ----------
+   La cuadrícula del suelo avanzaba animando background-position en una capa enorme en perspectiva: el navegador la
+   repintaba entera en cada fotograma (con CPU ×4, 1,3 s de cada 3 s solo en pintar, con el juego parado).
+   Mismo aspecto: el fondo fijo se queda en .j3-suelo, la cuadrícula pasa a ::before y se mueve con transform
+   (lo hace la GPU) y el degradado del horizonte va encima en ::after. */
+.j3-suelo {
+  background: linear-gradient(180deg, #1c0610, var(--j3-suelo)) !important;
+  animation: none !important;
+  overflow: hidden;
+}
+.j3-suelo::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: -84px; bottom: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--j3-linea) 0 2px, transparent 2px 84px),
+    repeating-linear-gradient(0deg, var(--j3-linea) 0 2px, transparent 2px 84px);
+  animation: j3-avanzar-gpu 3.2s linear infinite;
+  will-change: transform;
+}
+.j3-suelo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 6, 20, 0.92) 0%, rgba(10, 6, 20, 0) 34%);
+  pointer-events: none;
+}
+@keyframes j3-avanzar-gpu { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 84px, 0); } }
+@media (prefers-reduced-motion: reduce) { .j3-suelo::before { animation: none; } }
+
+/* Barra de tiempo (Ruleta, Ahorcado): se encoge con transform (GPU) en vez de animar width (diseño en cada fotograma) */
+.rl-tiempo span i { width: 100%; transform-origin: 0 50%; transition: transform 1s linear, background 0.3s; will-change: transform; }
+
+/* ---------- Botón para empezar siempre a la vista ----------
+   Fichas del palacio: «Jugar» quedaba a ~1 500 px en el móvil y ~1 000 px en escritorio (debajo de las reglas, las
+   disposiciones y los tipos de pareja). Palacio de las palabras: «Entrar al palacio» a ~1 200 px en el móvil.
+   Ahora el botón acompaña abajo mientras se lee la introducción (sticky dentro de su bloque). */
+.mj-intro .mj-intro__acciones {
+  position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5;
+  padding: 10px 0 4px;
+  background: linear-gradient(180deg, transparent, rgba(253, 246, 227, 0.92) 30%);
+  border-radius: 14px;
+}
+@media (max-width: 1023px) {
+  .pdl-intro .pdl-intro__texto > .pdl-boton--grande {
+    position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5;
+    box-shadow: 0 10px 24px rgba(30, 2, 6, 0.45);
+  }
+}

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link, useSearchParams } from "react-router";
-import { BookOpenIcon, LockIcon, CheckIcon, StarIcon, XIcon, ChevronRightIcon } from "lucide-react";
+import { BookOpenIcon, LockIcon } from "lucide-react";
 import { LightShell } from "../components/layout/LightShell.jsx";
 import { Emoji3D } from "../components/ui/Emoji3D.jsx";
 import { GameStats, GoalRing } from "../components/ui/GameStats.jsx";
@@ -8,18 +8,37 @@ import { LessonPlayer } from "../components/lesson/LessonPlayer.jsx";
 import { useGame, BADGES, setDailyGoal } from "../lib/gamification.js";
 import { buildLesson, lessonId, LESSON_META, LESSONS_PER_MODULE } from "../lib/lessons.js";
 import { progresoUnidad, moduloDeClase, plusDeClase } from "../lib/clases.js";
-import { loadAllModules, loadModulePlus } from "../lib/examGenerator.js";
+import { getModuleProgress } from "../lib/progress.js";
+import { loadModule, loadModulePlus } from "../lib/examGenerator.js";
 import CATALOG from "../data/modulos/catalog.json";
 import STOPS from "../data/china-stops.json";
 import { Moneda, PanelJade } from "../../packages/imperial/src/index.js";
-import { MundoRuta, EscenaTramo } from "../components/ruta/MundoRuta.jsx";
+import { MundoRuta, momentoRuta } from "../components/ruta/MundoRuta.jsx";
+
 import { MonoViajero } from "../components/ruta/MonoViajero.jsx";
 import { Celebracion } from "../components/ruta/Celebracion.jsx";
 import { TransicionNivel } from "../components/ruta/TransicionNivel.jsx";
-import { ANCHO_CARRIL, FILA, ARRIBA, ENTRADA, puntosCamino, trazado, tramo, puntoCurva } from "../components/ruta/geometria.js";
+import { CabeceraRuta } from "../components/ruta/CabeceraRuta.jsx";
+import { SelloPasaporte, FiltroTinta, fechaSello } from "../components/ruta/SelloPasaporte.jsx";
+import { Pictograma, PaisajeBanda, paisajeDe } from "../components/ruta/paisajes.jsx";
+import { ANCHO_CARRIL, FILA, ajustarFila, ARRIBA, ENTRADA, puntosCamino, trazado, tramo, puntoCurva, formaDe } from "../components/ruta/geometria.js";
+import { Medallon, MarcaHecha, CofreImperial, GlifoClase } from "../components/ruta/Medallon.jsx";
+import { Recorrido, RecorridoDefs } from "../components/ruta/Recorrido.jsx";
+import { FichaClase } from "../components/ruta/FichaClase.jsx";
+import { TramoPintado } from "../components/ruta/TramoPintado.jsx";
+import { camaraBase, crearDirector, transformCartel, transformSuelo } from "../components/ruta/camara3d.js";
 import "../styles/v13-ruta-mundos.css";
 import "../styles/v14-ruta.css";
+import "../styles/v22-ruta.css";
+import "../styles/movil-ruta.css";
+import "../styles/v23-ruta-recorridos.css";
+import "../styles/v25-ruta.css";
+import "../styles/v26-ruta.css";
+import "../styles/v27-ruta-3d.css";
+// Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
+import "../styles/v12-clases.css";
 
+const BASE_URL = import.meta.env.BASE_URL || "./";
 const STOP = Object.fromEntries(STOPS.map((parada) => [parada.n, parada]));
 const REGION = { A1: ["Pekín y el norte", "北京与华北"], A2: ["La Ruta de la Seda", "丝绸之路"], B1: ["El este de China", "华东"], B2: ["El sur y el oeste", "西南与华南"] };
 
@@ -65,6 +84,39 @@ function conDemo(progreso, clasesDemo) {
   return { ...progreso, clases, completadas, completa: completadas === clases.length, siguiente: clases.find((clase) => !clase.completada) || null };
 }
 
+// v20 · El camino de cada unidad (escenario, monedas y viñetas: ~500 nodos animados) solo se construye cuando se acerca
+// a la pantalla; mientras tanto se reserva su altura exacta. La unidad actual y sus vecinas se construyen siempre.
+function CaminoPerezoso({ forzar, className, dataVin, style, children }) {
+  const ref = React.useRef(null);
+  const [ver, setVer] = React.useState(Boolean(forzar));
+  React.useEffect(() => {
+    if (forzar) setVer(true);
+  }, [forzar]);
+  React.useEffect(() => {
+    if (ver) return undefined;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setVer(true);
+      return undefined;
+    }
+    const ojo = new IntersectionObserver(
+      ([entrada]) => {
+        if (!entrada.isIntersecting) return;
+        ojo.disconnect();
+        React.startTransition(() => setVer(true));
+      },
+      { rootMargin: "900px 0px" },
+    );
+    ojo.observe(el);
+    return () => ojo.disconnect();
+  }, [ver]);
+  return (
+    <div ref={ref} className={className} data-vin={dataVin} style={style}>
+      {ver ? children : null}
+    </div>
+  );
+}
+
 export default function RutaPage() {
   const game = useGame();
   const [params, setParams] = useSearchParams();
@@ -72,6 +124,7 @@ export default function RutaPage() {
   const lv = LEVELS.find((nivel) => nivel.key === level) || LEVELS[0];
   const mods = CATALOG.filter((unidad) => unidad.nivel === lv.key);
   const esMovil = useEsMovil();
+  ajustarFila(esMovil);
   const [abierta, setAbierta] = React.useState(null); // parada con el popover abierto («unidad-clase»)
   const [negada, setNegada] = React.useState(null); // parada bloqueada que acaba de tocarse (vaivén)
   const [lesson, setLesson] = React.useState(null);
@@ -82,6 +135,9 @@ export default function RutaPage() {
   const [listo, setListo] = React.useState(false);
   const currentRef = React.useRef(null);
   const fiestaRef = React.useRef(null);
+  const mainRef = React.useRef(null);
+  const director = React.useRef(null);
+  const [inclinar, setInclinar] = React.useState(false); // inclinación del móvil (opcional)
   const [onboarded, setOnboarded] = React.useState(() => {
     try {
       const created = window.Clerk?.user?.createdAt ? new Date(window.Clerk.user.createdAt).getTime() : 0;
@@ -132,6 +188,11 @@ export default function RutaPage() {
       sessionStorage.setItem(claveVista(vista.nivel), vista.firma);
     } catch {}
   }, [vista, demo]);
+  // v25 · Un solo Rey Mono en pantalla: en la Ruta manda el viajero (el asistente flotante se oculta)
+  React.useEffect(() => {
+    document.body.classList.add("en-ruta");
+    return () => document.body.classList.remove("en-ruta");
+  }, []);
   React.useEffect(() => {
     const temporizador = setTimeout(() => setListo(true), 900);
     return () => clearTimeout(temporizador);
@@ -187,15 +248,76 @@ export default function RutaPage() {
   }, [listo, pedidoDemo]);
 
   React.useEffect(() => {
-    const temporizador = setTimeout(() => currentRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 400);
+    // v25 · Encuadre: el botón Empezar, la clase actual y el examen de la unidad a la vista sin hacer scroll
+    const encuadrar = () => {
+      const nodo = currentRef.current;
+      if (!nodo) return;
+      const movil = window.innerWidth <= 700;
+      // Arriba: pestañas de nivel + estandarte fijo de la unidad (móvil); abajo: barra inferior + 24 px
+      const tiras = movil ? document.querySelector(".rh-niveles") : null;
+      const pestanas = tiras ? (parseFloat(getComputedStyle(tiras).top) || 56) + tiras.offsetHeight : 0; // posición ya fijada
+      const estandarte = movil ? nodo.closest(".ruta-unit")?.querySelector(".ru-estandarte")?.offsetHeight || 80 : 0;
+      const arriba = movil ? pestanas + estandarte + 6 : 24;
+      const abajo = window.innerHeight - (window.innerWidth <= 1000 ? 96 + 24 : 16);
+      const rNodo = nodo.getBoundingClientRect();
+      const cofre = nodo.closest(".ruta-unit")?.querySelector(".rp-cofre");
+      const rCofre = cofre?.getBoundingClientRect();
+      // v27 · Medidas reales (el tablero está en perspectiva): del botón Empezar al cartel del premio del examen
+      const rEmpezar = nodo.querySelector(".rp-empezar")?.getBoundingClientRect();
+      const rPremio = cofre?.querySelector(".rp-cofre-premio, .rp-cofre-cartel")?.getBoundingClientRect();
+      const bloqueArriba = rEmpezar ? rEmpezar.top - 8 : rNodo.top - (movil ? 66 : 96);
+      const bloqueAbajo = rPremio ? rPremio.bottom + 10 : rCofre ? rCofre.bottom + (movil ? 44 : 56) : rNodo.bottom + 60;
+      const libre = abajo - arriba - (bloqueAbajo - bloqueArriba);
+      const delta = libre >= 0 ? bloqueArriba - arriba - libre * 0.45 : bloqueArriba - arriba;
+      let contenedor = nodo.parentElement;
+      while (contenedor && contenedor !== document.body) {
+        const estilo = getComputedStyle(contenedor);
+        if (/(auto|scroll)/.test(estilo.overflowY) && contenedor.scrollHeight > contenedor.clientHeight) break;
+        contenedor = contenedor.parentElement;
+      }
+      const destino = contenedor && contenedor !== document.body ? contenedor : window;
+      destino.scrollBy({ top: delta, behavior: sinMovimiento() ? "auto" : "smooth" });
+    };
+    // v27 · Se mide con los tableros en su postura de reposo y luego la cámara vuela: acercamiento a la clase actual
+    // al cargar, vuelo desde lo alto al cambiar de nivel
+    const temporizador = setTimeout(() => {
+      const dir = director.current;
+      if (dir) dir.medirEnReposo(encuadrar);
+      else encuadrar();
+      dir?.volar(nivelPrevio.current && nivelPrevio.current !== level ? "vuelo" : "acercar", currentRef.current);
+      nivelPrevio.current = level;
+    }, 400);
     return () => clearTimeout(temporizador);
   }, [level]);
+  const nivelPrevio = React.useRef(null);
+
+  // v27 · Director de la cámara 3D (una rAF para toda la página; duerme cuando no hay nada que mover)
+  React.useEffect(() => {
+    const dir = crearDirector(mainRef.current);
+    director.current = dir;
+    dir.sincronizar();
+    return () => {
+      dir.destruir();
+      director.current = null;
+    };
+  }, []);
+  React.useEffect(() => {
+    director.current?.sincronizar();
+  });
+  const alternarInclinacion = async () => {
+    const dir = director.current;
+    if (!dir) return;
+    if (inclinar) {
+      dir.desactivarInclinacion();
+      setInclinar(false);
+    } else setInclinar(await dir.activarInclinacion());
+  };
 
   // Popover: se cierra al tocar fuera o con Escape (y devuelve el foco a la moneda)
   React.useEffect(() => {
     if (!abierta) return undefined;
     const alTocar = (evento) => {
-      if (!evento.target.closest?.(".ruta-node-wrap.abierto")) setAbierta(null);
+      if (!evento.target.closest?.(".ruta-node-wrap.abierto, .rp-ficha")) setAbierta(null);
     };
     const alTeclear = (evento) => {
       if (evento.key !== "Escape") return;
@@ -204,18 +326,7 @@ export default function RutaPage() {
     };
     document.addEventListener("pointerdown", alTocar);
     document.addEventListener("keydown", alTeclear);
-    // Que el popover quede entero a la vista (por encima de la barra inferior del móvil)
-    const ajuste = setTimeout(() => {
-      const parada = document.querySelector(".ruta-node-wrap.abierto");
-      const pop = parada?.querySelector(".rp-pop");
-      if (!pop) return;
-      // Altura real del popover (su animación de entrada lo escala): parte de la caja de la parada
-      const abajo = parada.getBoundingClientRect().bottom + 40 + pop.offsetHeight;
-      const limite = window.innerHeight - (window.innerWidth <= 1000 ? 104 : 18);
-      if (abajo > limite) window.scrollBy({ top: abajo - limite, behavior: sinMovimiento() ? "auto" : "smooth" });
-    }, 40);
     return () => {
-      clearTimeout(ajuste);
       document.removeEventListener("pointerdown", alTocar);
       document.removeEventListener("keydown", alTeclear);
     };
@@ -229,8 +340,8 @@ export default function RutaPage() {
   // Lección `index` de la clase `clase`: solo con el contenido de esa clase
   const start = async (numero, clase, index) => {
     setLoading(true);
-    const [all, plus] = await Promise.all([loadAllModules(), loadModulePlus(numero)]);
-    const mod = moduloDeClase(all.find((unidad) => unidad.numero === numero), clase);
+    const [unidad, plus] = await Promise.all([loadModule(numero), loadModulePlus(numero)]);
+    const mod = moduloDeClase(unidad, clase);
     setLesson(buildLesson(mod, plusDeClase(plus, numero, clase), index, Date.now(), Boolean(game.lessons[lessonId(numero, index, clase)])));
     setLoading(false);
     setAbierta(null);
@@ -258,56 +369,53 @@ export default function RutaPage() {
     return { hechas: unidades.reduce((suma, progreso) => suma + progreso.completadas, 0), total: unidades.reduce((suma, progreso) => suma + progreso.total, 0) };
   };
   const nivelMarcado = transicion?.destino || lv.key;
-  const tamanoMono = esMovil ? 84 : 118;
+  const tamanoMono = esMovil ? 90 : 140;
+  // El nivel (map-XX) y el momento del día van en .ruta-main: el CSS los lee de ahí en vez de con :has()
+  const momento = momentoRuta();
+  const progresoModulos = getModuleProgress();
+  const anclaFicha = React.useCallback(() => document.querySelector(".ruta-node-wrap.abierto .rp-moneda"), []);
 
   return (
     <LightShell>
-      <div className="ruta-layout rt14">
-        <main className={`ruta-main map-${lv.key} mr-on`}>
-          <MundoRuta key={lv.key} nivel={lv.key} fiesta={Boolean(fiesta) && !fiesta.saltada} />
+      <div className="ruta-layout rt14 rt16 rt22">
+        <main ref={mainRef} className={`ruta-main map-${lv.key} mr-on r3-on`} data-momento={momento}>
+          <MundoRuta key={lv.key} nivel={lv.key} momento={momento} fiesta={Boolean(fiesta) && !fiesta.saltada} />
+          <RecorridoDefs />
           <TransicionNivel destino={transicion?.destino} clave={transicion?.clave} onCubre={irANivel} onFin={() => setTransicion(null)} />
-          <span className="ruta-dragon d1" aria-hidden="true" />
-          <span className="ruta-dragon d2" aria-hidden="true" />
-          <div className="ruta-region-title">
-            <span>
-              <b>{REGION[lv.key][0]}</b> <i>{REGION[lv.key][1]}</i>
-              <em>{modActual?.titulo.split(" - ")[0]}</em>
-              <small>Viaja parada a parada: cada unidad es un lugar de China · 每个单元都是中国的一站</small>
-            </span>
-          </div>
-          <nav className="rn-niveles" style={{ "--i": LEVELS.findIndex((nivel) => nivel.key === nivelMarcado) }} aria-label="Niveles · 级别">
-            <span className="rn-indicador" aria-hidden="true" />
-            {LEVELS.map((nivel) => {
-              const { hechas, total } = resumenNivel(nivel);
-              return (
-                <button key={nivel.key} type="button" className={`rn-nivel ${nivel.key === nivelMarcado ? "on" : ""}`} aria-pressed={nivel.key === nivelMarcado} onClick={() => cambiarNivel(nivel.key)}>
-                  <b>{nivel.key}</b>
-                  <em>{REGION[nivel.key][0]}</em>
-                  <span className="rn-barra" aria-hidden="true">
-                    <i style={{ transform: `scaleX(${total ? hechas / total : 0})` }} />
-                  </span>
-                  <small title="Clases hechas · 已完成课程">
-                    {hechas}/{total} <span>clases · 课</span>
-                  </small>
-                </button>
-              );
-            })}
-          </nav>
+          <CabeceraRuta
+            region={REGION[lv.key]}
+            tema={modActual?.titulo.split(" - ")[0]}
+            marcado={nivelMarcado}
+            onCambiar={cambiarNivel}
+            niveles={LEVELS.map((nivel) => ({ key: nivel.key, region: REGION[nivel.key][0], ...resumenNivel(nivel) }))}
+          />
 
+          {esMovil && typeof window !== "undefined" && "DeviceOrientationEvent" in window && (
+            <button type="button" className={`r3-inclinar ${inclinar ? "on" : ""}`} onClick={alternarInclinacion} aria-pressed={inclinar} title="Mover el mapa al inclinar el móvil · 倾斜手机看3D">
+              <span aria-hidden="true">3D</span> {inclinar ? "Inclinación activada" : "Inclinar el móvil"} <i translate="no">体感</i>
+            </button>
+          )}
           {mods.map((unidad, idx) => {
             const numero = unidad.numero;
+            const idxActual = Math.max(0, mods.findIndex((m) => current && current.startsWith(`${m.numero}-`)));
             const parada = STOP[numero];
             const prog = progresos[numero];
             const paradas = prog.total;
-            const pts = puntosCamino(idx, paradas);
+            const forma = formaDe(lv.key, idx);
+            const pts = puntosCamino(idx, paradas, forma);
             const alcanzada = unlocked(idx, 1);
             const alto = ARRIBA + paradas * FILA + 78;
+            const cam = camaraBase(alto, esMovil); // postura de reposo del tablero 3D (el director la anima)
+            const cartel = (x, y, alza = 0, extra = null) => ({ "data-gx": x, "data-gy": y, "data-alza": alza, style: { ...extra, transform: transformCartel(cam, x, y, "centro", alza) } });
             const enFiesta = fiesta?.numero === numero;
             // Durante el sello de la celebración el mapa enseña todavía el estado anterior
             const retenida = enFiesta && fiesta.fase !== "viaje";
             const iActual = prog.clases.findIndex((clase) => current === `${numero}-${clase.n}`);
             const oroHasta = Math.min(retenida ? fiesta.i : prog.completadas, paradas);
             const unidadGanada = prog.completa && !retenida;
+            // v26 · Examen: bloqueado (faltan clases) · abierto (todas hechas) · aprobado (examen de la unidad superado)
+            const examenAprobado = Boolean(progresoModulos[`modulo-${numero}`]?.completed) && !retenida;
+            const estadoExamen = examenAprobado ? "aprobado" : prog.completadas >= paradas && !retenida ? "abierto" : "bloqueado";
             // Dónde está el Rey Mono en esta unidad (−1 = no está aquí)
             let iMono = iActual;
             let monoSeVa = false;
@@ -323,20 +431,26 @@ export default function RutaPage() {
             const masDesviada = pts.reduce((mejor, punto) => (Math.abs(punto[0] - ANCHO_CARRIL / 2) > Math.abs(mejor[0] - ANCHO_CARRIL / 2) ? punto : mejor), pts[0]);
             const ladoVineta = masDesviada[0] > ANCHO_CARRIL / 2 ? "izq" : "der";
             const titulo = unidad.titulo.split(" - ")[0];
+            const paisaje = paisajeDe(parada);
+            // Clase que se desbloquea al terminar la celebración (candado que salta en pedazos)
+            const iDesbloquea = fiesta && fiesta.fase === "viaje" && !fiesta.saltada ? (enFiesta ? fiesta.i + 1 : fiesta.unidad && mods[idx - 1]?.numero === fiesta.numero ? 0 : -1) : -1;
             return (
-              <section key={numero} id={`ruta-u${numero}`} className={`ruta-unit ${unidadGanada ? "ganada" : ""} ${alcanzada ? "" : "lejana"}`}>
-                <header className="ru-estandarte" style={{ "--c": lv.color, "--d": lv.dark }}>
+              <section key={numero} id={`ruta-u${numero}`} className={`ruta-unit pz-${paisaje.tipo} ${unidadGanada ? "ganada" : ""} ${alcanzada ? "" : "lejana"} ${abierta?.startsWith(`${numero}-`) ? "ru-con-pop" : ""}`} style={{ "--pc": paisaje.c, "--pd": paisaje.d, "--ps": paisaje.suelo, "--pt": paisaje.tinta }}>
+                <header className="ru-estandarte" style={{ "--c": paisaje.c, "--d": paisaje.d }}>
+                  <span className="ru-paisaje" aria-hidden="true">
+                    <PaisajeBanda tipo={paisaje.tipo} semilla={numero} />
+                  </span>
                   <span className="ru-medallon">
                     <Moneda tamano={esMovil ? 46 : 68} tono="oro" brillo={alcanzada}>
-                      <Emoji3D emoji={parada?.emoji || unidad.icono} size={esMovil ? 22 : 34} />
+                      <Pictograma tipo={paisaje.tipo} tamano={esMovil ? 26 : 38} className="ru-pictograma" />
                     </Moneda>
                     <b className="ru-num" translate="no">
-                      {numero}
+                      U{numero}
                     </b>
                   </span>
                   <div className="ru-textos">
                     <span className="ru-lugar">
-                      <span translate="no">{parada?.ciudadZh}·{parada?.lugarZh}</span> {parada?.ciudad} · {parada?.lugar}
+                      <span translate="no">{parada?.lugarZh?.startsWith(parada?.ciudadZh || "\u0000") ? parada?.lugarZh : `${parada?.ciudadZh}·${parada?.lugarZh}`}</span> {parada?.ciudad} · {parada?.lugar}
                     </span>
                     <h2>
                       <small>
@@ -346,13 +460,14 @@ export default function RutaPage() {
                     </h2>
                   </div>
                   <span className="ru-clases" title={`${prog.completadas}/${prog.total} clases · 课`}>
-                    <span className="ru-pips" aria-hidden="true">
+                    <span className="ru-segmentos" aria-hidden="true">
                       {prog.clases.map((clase) => (
                         <i key={clase.n} className={clase.completada && !(retenida && clase.n === fiesta.n) ? "hecha" : ""} />
                       ))}
+                      <i className={`examen ${estadoExamen === "aprobado" ? "hecha" : ""}`} />
                     </span>
                     <b>
-                      {retenida ? Math.max(0, prog.completadas - 1) : prog.completadas}/{prog.total} <span>clases · 课</span>
+                      {retenida ? Math.max(0, prog.completadas - 1) : prog.completadas}/{prog.total} clases <span translate="no">课</span>
                     </b>
                   </span>
                   <span className="ru-sello" translate="no" aria-hidden="true">
@@ -365,35 +480,47 @@ export default function RutaPage() {
                     </span>
                   </Link>
                 </header>
-                <div className="ruta-camino-wrap" data-vin={ladoVineta} style={{ height: alto, "--vin-y": `${Math.max(20, masDesviada[1] - 70)}px` }}>
-                  <EscenaTramo nivel={lv.key} idx={idx} />
-                  <div className="ruta-camino" style={{ width: ANCHO_CARRIL, height: alto }}>
+                <CaminoPerezoso forzar={Math.abs(idx - idxActual) <= 1 || enFiesta} className="ruta-camino-wrap ru-terreno" dataVin={ladoVineta} style={{ height: alto, "--vin-y": `${Math.max(20, masDesviada[1] - 70)}px` }}>
+                  <span className="ru-marca-agua" aria-hidden="true">
+                    <Pictograma tipo={paisaje.tipo} tamano={260} />
+                    <b translate="no">{parada?.lugarZh}</b>
+                  </span>
+                  <div className={`ruta-camino r3-tablero rf-${forma.tipo}`} data-forma={forma.tipo} data-alto={alto} style={{ width: ANCHO_CARRIL, height: alto }}>
+                    {/* v27 · Suelo del tablero 3D: todo lo que va pintado en el plano (se inclina en perspectiva) */}
+                    <div className="r3-suelo" style={{ transform: transformSuelo(cam) }}>
+                    {/* v26 · Camino y terreno PINTADOS con el mismo pintor que el fondo (scripts/tramos-ruta.py) */}
+                    <TramoPintado src={`${BASE_URL}theme/ruta/tramos/${lv.key}-v${forma.variante}-p${Math.min(3, Math.max(2, paradas))}-f${FILA}.webp`} pts={pts} forma={forma} alto={alto} carril={ANCHO_CARRIL} />
+                    {/* Cuerpo ilustrado del recorrido: muralla, río con puente, tinta, escalinata o nubes (v24) */}
+                    <Recorrido forma={forma} pts={pts} hechas={oroHasta} alcanzada={alcanzada} alto={alto} soloBruma />
                     <svg className="ruta-carretera" width={ANCHO_CARRIL} height={alto} aria-hidden="true">
-                      <path className="borde" d={trazado(pts)} />
-                      <path className="piedra" d={trazado(pts)} />
                       {alcanzada && (
                         <>
-                          <path className="halo" d={trazado(pts, oroHasta)} />
-                          <path className="oro" d={trazado(pts, oroHasta)} />
-                          <path className="luz" d={trazado(pts, oroHasta)} />
+                          <path className="halo" d={trazado(pts, oroHasta, forma)} />
+                          <path className="oro" d={trazado(pts, oroHasta, forma)} />
+                          <path className="luz" d={trazado(pts, oroHasta, forma)} />
                         </>
                       )}
                       {/* Tramo recién ganado: se dibuja en oro una sola vez */}
                       {enFiesta && fiesta.fase === "trazo" && fiesta.i < paradas && (
                         <g className="rc-trazo">
-                          <path className="oro" pathLength="1" d={tramo(pts[fiesta.i], pts[fiesta.i + 1])} />
-                          <path className="luz" pathLength="1" d={tramo(pts[fiesta.i], pts[fiesta.i + 1])} />
+                          <path className="oro" pathLength="1" d={tramo(pts[fiesta.i], pts[fiesta.i + 1], forma)} />
+                          <path className="luz" pathLength="1" d={tramo(pts[fiesta.i], pts[fiesta.i + 1], forma)} />
                         </g>
                       )}
                     </svg>
                     {/* Destello que recorre el oro de vez en cuando y huellas que laten hacia la siguiente parada */}
-                    {alcanzada && (iActual >= 0 || idx === mods.indexOf(modActual) - 1) && <span className="rc-brillo-camino" style={{ offsetPath: `path("${trazado(pts, oroHasta)}")` }} aria-hidden="true" />}
+                    {alcanzada && (iActual >= 0 || idx === mods.indexOf(modActual) - 1) && <span className="rc-brillo-camino" style={{ offsetPath: `path("${trazado(pts, oroHasta, forma)}")` }} aria-hidden="true" />}
                     {iActual >= 0 &&
                       !retenida &&
                       [0.24, 0.42, 0.6, 0.78].map((t, k) => {
-                        const [x, y] = puntoCurva(pts[iActual], pts[iActual + 1], t);
-                        return <span key={t} className="rc-huella" style={{ left: x, top: y, "--k": k }} aria-hidden="true" />;
+                        const [x, y] = puntoCurva(pts[iActual], pts[iActual + 1], t, forma);
+                        return <span key={t} className="rc-huella" style={{ left: x, top: y, "--k": k, "--lado": x > ANCHO_CARRIL / 2 ? 1 : -1 }} aria-hidden="true" />;
                       })}
+                    {/* Sombras de contacto de lo que está de pie (medallones y pabellón): elipses en el suelo, opuestas a la luz */}
+                    {pts.map(([x, y], i) => (
+                      <span key={`s${i}`} className={`r3-sombra ${i === paradas ? "templo" : ""}`} style={{ left: x, top: y }} aria-hidden="true" />
+                    ))}
+                    </div>
                     {prog.clases.map((clase, i) => {
                       const clave = `${numero}-${clase.n}`;
                       const esLaDeFiesta = enFiesta && fiesta.n === clase.n;
@@ -403,28 +530,62 @@ export default function RutaPage() {
                       const estaAbierta = abierta === clave;
                       const siguiente = clase.lecciones.findIndex((hecha) => !hecha);
                       const estado = isDone ? "done" : isOpen ? "open" : "locked";
-                      const tamanoMoneda = (isCurrent ? 92 : 80) - (esMovil ? 10 : 0);
+                      const tamanoMoneda = Math.round(((isCurrent ? 104 : 86) - (esMovil ? 12 : 0)) * (estado === "locked" ? 0.76 : 1));
+                      const abrir = () => {
+                        if (!isOpen) setNegada(clave);
+                        setAbierta(estaAbierta ? null : clave);
+                      };
                       return (
                         <div
                           key={clave}
-                          className={`ruta-node-wrap rp-parada ${estado} ${isCurrent ? "actual" : ""} ${estaAbierta ? "abierto" : ""} ${esLaDeFiesta ? "rp-recien" : ""} ${negada === clave ? "rp-niega" : ""}`}
-                          style={{ left: pts[i][0], top: pts[i][1] }}
+                          className={`ruta-node-wrap rp-parada ${estado} ${isCurrent ? "actual" : ""} ${estaAbierta ? "abierto" : ""} ${esLaDeFiesta ? "rp-recien" : ""} ${esLaDeFiesta && fiesta.monedaHecha ? "rp-gira" : ""} ${negada === clave ? "rp-niega" : ""} ${iDesbloquea === i ? "rp-desbloquea" : ""}`}
+                          {...cartel(pts[i][0], pts[i][1], esMovil ? 8 : 10)}
                           ref={esLaDeFiesta ? fiestaRef : isCurrent ? currentRef : null}
                         >
                           {isCurrent && (
-                            <div className="rp-empezar">
-                              {clase.hechas ? "SEGUIR" : "EMPEZAR"} <span translate="no">{clase.hechas ? "继续" : "开始"}</span>
-                            </div>
+                            <button type="button" className="rp-empezar" onClick={abrir} tabIndex={-1} aria-hidden="true" style={{ "--dxe": `${ANCHO_CARRIL / 2 - pts[i][0]}px` }}>
+                              <span className="rp-emp-ala izq" />
+                              <span className="rp-emp-ala der" />
+                              <span className="rp-emp-luz" />
+                              <span className="rp-emp-play" />
+                              <span className="rp-emp-textos">
+                                <b>
+                                  {clase.hechas ? "Seguir" : "Empezar"} <span className="rp-emp-zh" translate="no">{clase.hechas ? "继续" : "开始"}</span>
+                                </b>
+                                <small>
+                                  {clase.hechas ? `${clase.hechas}/${LESSONS_PER_MODULE} lecciones` : `${LESSONS_PER_MODULE} lecciones`} · ~{clase.minutos || 50} min <i translate="no">{LESSONS_PER_MODULE}个小练习</i>
+                                </small>
+                              </span>
+                            </button>
+                          )}
+                          {isCurrent && (
+                            <span className="md-haz" aria-hidden="true" />
+                          )}
+                          {isCurrent && (
+                            <span className="md-aura" aria-hidden="true">
+                              <i />
+                              <i />
+                              <i />
+                              <i />
+                            </span>
                           )}
                           <span className="rp-peana" aria-hidden="true" />
                           <span className="rp-onda" aria-hidden="true" />
+                          {iDesbloquea === i && (
+                            <span className="rp-cadenas" aria-hidden="true">
+                              <i />
+                              <i />
+                              <b />
+                            </span>
+                          )}
+                          {estado === "locked" && <span className="rp-bruma" aria-hidden="true" />}
                           <button
                             type="button"
                             className={`path-node ${estado} ${isCurrent ? "current" : ""}`}
-                            onClick={() => {
-                              if (!isOpen) setNegada(clave);
-                              setAbierta(estaAbierta ? null : clave);
-                            }}
+                            onClick={abrir}
+                            onPointerMove={inclinarMoneda}
+                            onPointerLeave={soltarMoneda}
+                            onPointerDown={girarMoneda}
                             aria-expanded={estaAbierta}
                             aria-label={`Clase ${clase.n} de la unidad ${numero}${isDone ? ", completada" : isOpen ? "" : ", bloqueada"} · 第${clase.n}课`}
                           >
@@ -437,81 +598,99 @@ export default function RutaPage() {
                             )}
                             {isOpen && !isDone && <span className="ruta-clase-anillo" style={{ "--p": Math.round((clase.hechas / LESSONS_PER_MODULE) * 100) }} aria-hidden="true" />}
                             <span className="rp-moneda">
-                              <Moneda tamano={tamanoMoneda} tono={isDone ? "oro" : isCurrent ? "jade" : isOpen ? "oro" : "bronce"} brillo={isDone || isCurrent}>
-                                {isDone ? clase.nota === 100 ? <StarIcon size={26} fill="currentColor" /> : <CheckIcon size={28} strokeWidth={3.5} /> : isCurrent ? null : isOpen ? <Emoji3D emoji={i === 0 ? unidad.icono : LESSON_META[Math.min(i, 4)].emoji} size={32} /> : <LockIcon size={20} />}
-                              </Moneda>
-                              <span className="rp-brillo" aria-hidden="true" />
+                              <Medallon tamano={tamanoMoneda} estado={isDone ? "hecha" : isCurrent ? "actual" : isOpen ? "abierta" : "cerrada"}>
+                                <GlifoClase n={clase.n} estado={isDone ? "hecha" : isCurrent ? "actual" : isOpen ? "abierta" : "cerrada"} tamano={isCurrent ? (esMovil ? 44 : 52) : isOpen || isDone ? (esMovil ? 34 : 40) : esMovil ? 26 : 30} />
+                              </Medallon>
+                              {isDone && <MarcaHecha perfecta={clase.nota === 100} />}
+                              {esLaDeFiesta && fiesta.monedaHecha && !fiesta.saltada && (
+                                <span className="rp-sello-estampa" aria-hidden="true" translate="no">
+                                  成
+                                </span>
+                              )}
+                              {estado === "locked" && (
+                                <span className="md-candado" aria-hidden="true">
+                                  <LockIcon size={esMovil ? 11 : 13} strokeWidth={3} />
+                                </span>
+                              )}
                             </span>
-                            <span className="ruta-clase-sello" translate="no">
-                              第{clase.n}课
+                            <span className="ruta-clase-sello">
+                              Clase {clase.n} <i translate="no">第{clase.n}课</i>
                             </span>
                           </button>
                           {estaAbierta && (
-                            <div className={`rp-pop ${isOpen ? "" : "cerrada"}`} role="dialog" aria-label={`Clase ${clase.n} · 第${clase.n}课`} style={{ "--c": isOpen ? lv.color : "#5a4632", "--d": isOpen ? lv.dark : "#2b1d10", "--dx": `${ANCHO_CARRIL / 2 - pts[i][0]}px` }}>
-                              <header>
-                                <span className="rp-pop-sello" translate="no">
-                                  第{clase.n}课
-                                </span>
-                                <div>
-                                  <b>Clase {clase.n}</b>
-                                  <span>
-                                    {clase.titulo ? `${clase.titulo} · ` : ""}~{clase.minutos || 50} min · 分钟
-                                  </span>
-                                </div>
-                                <button type="button" className="rp-pop-cerrar" onClick={() => setAbierta(null)} aria-label="Cerrar · 关闭">
-                                  <XIcon size={18} />
-                                </button>
-                              </header>
-                              {isOpen ? (
-                                <>
-                                  <div className="rp-pop-lecciones">
-                                    {LESSON_META.map((meta, k) => {
-                                      const hecha = clase.lecciones[k];
-                                      const disponible = k === 0 || hecha || clase.lecciones[k - 1];
-                                      return (
-                                        <button key={meta.key} type="button" className={`rp-pop-leccion ${hecha ? "hecha" : ""} ${k === siguiente ? "siguiente" : ""}`} style={{ "--k": k }} disabled={loading || !disponible} onClick={() => start(numero, clase.n, k)}>
-                                          <i>{hecha ? <CheckIcon size={14} strokeWidth={4} /> : k + 1}</i>
-                                          <span>
-                                            {meta.es} <em>{meta.zh}</em>
-                                          </span>
-                                          <small>{hecha ? "otra vez · 再练" : k === siguiente ? "+10 XP" : disponible ? "" : <LockIcon size={13} />}</small>
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                  <Link className="rp-pop-abrir" style={{ "--k": LESSON_META.length }} to={`/modulos/modulo-${numero}?clase=${clase.n}`}>
-                                    Abrir la clase completa · 打开本课 <ChevronRightIcon size={16} />
-                                  </Link>
-                                </>
-                              ) : (
-                                <p className="rp-pop-aviso">
-                                  <LockIcon size={18} /> Termina la clase anterior para desbloquearla.
-                                  <span>完成上一课后解锁</span>
-                                </p>
-                              )}
-                            </div>
+                            <FichaClase
+                              ancla={anclaFicha}
+                              abierta={isOpen}
+                              nivel={lv.key}
+                              color={lv.color}
+                              oscuro={lv.dark}
+                              numero={numero}
+                              clase={clase}
+                              titulo={clase.titulo || titulo}
+                              lugar={parada?.ciudad || ""}
+                              paisaje={paisaje.tipo}
+                              siguiente={siguiente}
+                              cargando={loading}
+                              movil={esMovil}
+                              onEmpezar={(k) => start(numero, clase.n, k)}
+                              onCerrar={() => setAbierta(null)}
+                            />
                           )}
                         </div>
                       );
                     })}
                     <Link
                       to={`/modulos/modulo-${numero}?tab=examen&examen=unidad&clase=${paradas}`}
-                      className={`ruta-chest rp-cofre ${unidadGanada ? "ganado" : ""}`}
-                      style={{ left: pts[paradas][0], top: pts[paradas][1], "--orden": idx % 4 }}
+                      className={`ruta-chest rp-cofre ex-${estadoExamen} ${unidadGanada ? "ganado" : ""}`}
+                      {...cartel(pts[paradas][0], pts[paradas][1], 0, { "--orden": idx % 4 })}
                       title="Examen de la unidad · 单元考试"
-                      aria-label={`Examen de la unidad ${numero} · 单元考试`}
+                      aria-label={`Examen de la unidad ${numero}${estadoExamen === "bloqueado" ? ", bloqueado" : estadoExamen === "aprobado" ? ", aprobado" : ""} · 单元考试`}
                     >
-                      <span className="rp-peana" aria-hidden="true" />
-                      {unidadGanada && <span className="rp-rayos" aria-hidden="true" />}
+                      {estadoExamen === "abierto" && <span className="rp-rayos" aria-hidden="true" />}
                       <span className="rp-moneda">
-                        <Moneda tamano={esMovil ? 84 : 96} tono={unidadGanada ? "oro" : "bronce"} brillo={unidadGanada}>
-                          <Emoji3D emoji={unidadGanada ? "🏆" : "🎁"} size={esMovil ? 38 : 44} />
-                        </Moneda>
-                        <span className="rp-brillo" aria-hidden="true" />
+                        <span className={`rp-templo t-${lv.key}`} aria-hidden="true" />
+                        <span className="rp-templo-cofre">
+                          <CofreImperial abierto={estadoExamen !== "bloqueado"} tamano={esMovil ? 50 : 58} />
+                        </span>
+                        {estadoExamen === "bloqueado" && (
+                          <span className="rp-cadenas-ex" aria-hidden="true">
+                            <i />
+                            <i />
+                          </span>
+                        )}
+                        {estadoExamen === "aprobado" && (
+                          <span className="rp-estrellas" aria-hidden="true">
+                            <i />
+                            <i />
+                            <i />
+                          </span>
+                        )}
+                        {estadoExamen === "bloqueado" && (
+                          <span className="rp-cofre-candado" aria-hidden="true">
+                            <LockIcon size={esMovil ? 16 : 18} strokeWidth={2.6} />
+                          </span>
+                        )}
+                        {estadoExamen === "aprobado" && (
+                          <span className="rp-cofre-sello" aria-hidden="true" translate="no">
+                            成
+                          </span>
+                        )}
                       </span>
-                      <span className="ruta-clase-sello" translate="no">
-                        考试
+                      <span className="ruta-clase-sello rp-cofre-cartel">
+                        {estadoExamen === "aprobado" ? "Aprobado" : estadoExamen === "abierto" ? "¡A por el examen!" : "Examen"} <span translate="no">{estadoExamen === "aprobado" ? "通过" : estadoExamen === "abierto" ? "去考试" : "考试"}</span>
                       </span>
+                      {estadoExamen === "bloqueado" ? (
+                        <span className="rp-cofre-premio bloqueado">
+                          Completa las clases · {Math.min(prog.completadas, paradas)}/{paradas} <i translate="no">先完成本单元的课</i>
+                        </span>
+                      ) : estadoExamen === "abierto" ? (
+                        <span className="rp-cofre-premio" title="Al aprobar: sello del pasaporte · 通过后获得护照印章">
+                          <span className="rp-premio-sello" aria-hidden="true">
+                            <Pictograma tipo={paisaje.tipo} tamano={16} />
+                          </span>
+                          Gana el sello de {parada?.ciudad} <i translate="no">赢得印章</i>
+                        </span>
+                      ) : null}
                     </Link>
                     {iMono >= 0 && (
                       <MonoViajero
@@ -522,11 +701,13 @@ export default function RutaPage() {
                         salida={monoSeVa}
                         retraso={fiesta ? 0 : 700}
                         seguir={Boolean(fiesta)}
+                        forma={forma}
+                        reposoEn={iMono >= 0 && iMono < paradas && !monoSeVa ? reposoMono(pts[iMono], pts[iMono + 1], tamanoMono, esMovil) : null}
                         onLlegada={monoSeVa ? () => setFiesta((actual) => (actual ? { ...actual, monoSalio: true } : actual)) : undefined}
                       />
                     )}
                   </div>
-                </div>
+                </CaminoPerezoso>
               </section>
             );
           })}
@@ -550,7 +731,7 @@ export default function RutaPage() {
               </div>
               <div className="ui-row" style={{ gap: 6, marginTop: 8 }}>
                 {[20, 30, 50].map((meta) => (
-                  <button key={meta} className={`ui-chip ${game.goal === meta ? "is-on" : ""}`} onClick={() => setDailyGoal(meta)}>
+                  <button key={meta} type="button" aria-pressed={game.goal === meta} className={`ui-chip ${game.goal === meta ? "is-on" : ""}`} onClick={() => setDailyGoal(meta)}>
                     {meta} XP
                   </button>
                 ))}
@@ -561,16 +742,31 @@ export default function RutaPage() {
             <small className="ruta-jade-dato">
               {CATALOG.filter((unidad) => progresoDe(unidad.numero).completa).length}/{CATALOG.length} sellos · 印章
             </small>
-            <div className="ruta-stamps">
-              {mods.map((unidad) => {
-                const recienGanado = fiesta?.unidad && fiesta.numero === unidad.numero;
-                const conseguido = progresos[unidad.numero]?.completa && !(recienGanado && fiesta.fase === "sello");
-                return (
-                  <span key={unidad.numero} className={`ruta-stamp ${conseguido ? "got" : ""} ${recienGanado && conseguido ? "recien" : ""}`} title={`${STOP[unidad.numero]?.ciudad} · ${STOP[unidad.numero]?.lugar}`}>
-                    <Emoji3D emoji={STOP[unidad.numero]?.emoji || "🏯"} size={24} />
-                  </span>
-                );
-              })}
+            <FiltroTinta />
+            <div className="sp-pagina" data-nivel={lv.key}>
+              <span className="sp-pagina-cabecera" aria-hidden="true">
+                <b translate="no">入境 · 签证</b> Visado {lv.key} · {REGION[lv.key][0]}
+              </span>
+              <div className="sp-rejilla">
+                {(() => {
+                  const iSiguiente = mods.findIndex((unidad) => !progresos[unidad.numero]?.completa);
+                  return mods.map((unidad, k) => {
+                    const recienGanado = fiesta?.unidad && fiesta.numero === unidad.numero;
+                    const conseguido = progresos[unidad.numero]?.completa && !(recienGanado && fiesta.fase === "sello");
+                    return (
+                      <SelloPasaporte
+                        key={unidad.numero}
+                        numero={unidad.numero}
+                        parada={STOP[unidad.numero]}
+                        conseguido={conseguido}
+                        fecha={fechaSello(fechaUnidad(game.lessons, unidad.numero) || (conseguido ? Date.now() : 0))}
+                        recien={recienGanado && conseguido}
+                        siguiente={k === iSiguiente}
+                      />
+                    );
+                  });
+                })()}
+              </div>
             </div>
           </PanelJade>
           <PanelJade as="div" titulo="Desafíos del día" tituloZh="每日挑战">
@@ -631,6 +827,60 @@ export default function RutaPage() {
   );
 }
 
+// v27 · Rey Mono: siempre junto a la clase actual, en el lado CONTRARIO al que sigue el camino (nunca tapa la
+// siguiente parada ni el botón Empezar) y mirando a la moneda
+function reposoMono(actual, siguiente, tamano, movil) {
+  let lado = siguiente[0] < actual[0] - 4 ? 1 : siguiente[0] > actual[0] + 4 ? -1 : actual[0] > ANCHO_CARRIL / 2 ? 1 : -1;
+  const x = actual[0] + lado * tamano * 0.74;
+  // En el móvil no hay margen fuera del carril: si no cabe, se queda del lado de dentro, a la altura de la moneda
+  const holgura = movil ? 8 : 150;
+  if (x - tamano * 0.45 < -holgura || x + tamano * 0.45 > ANCHO_CARRIL + holgura) {
+    return [actual[0] - lado * tamano * 0.8, actual[1] + tamano * 0.42];
+  }
+  return [x, actual[1] + tamano * 0.1];
+}
+
+// v27 · Moneda 3D: se inclina hacia el puntero (con el reflejo siguiéndolo) y da una vuelta al pulsarla
+function monedaDe(evento) {
+  return sinMovimiento() ? null : evento.currentTarget.querySelector(".md3");
+}
+function inclinarMoneda(evento) {
+  const moneda = monedaDe(evento);
+  if (!moneda) return;
+  const caja = moneda.getBoundingClientRect();
+  const x = Math.max(0, Math.min(1, (evento.clientX - caja.left) / caja.width));
+  const y = Math.max(0, Math.min(1, (evento.clientY - caja.top) / caja.height));
+  moneda.style.setProperty("--ry", `${((x - 0.5) * 46).toFixed(1)}deg`);
+  moneda.style.setProperty("--rx", `${((0.5 - y) * 40).toFixed(1)}deg`);
+  moneda.style.setProperty("--mx", `${(x * 100).toFixed(0)}%`);
+  moneda.style.setProperty("--my", `${(y * 100).toFixed(0)}%`);
+  moneda.classList.add("md3-mira");
+}
+function soltarMoneda(evento) {
+  const moneda = monedaDe(evento);
+  if (!moneda) return;
+  moneda.classList.remove("md3-mira");
+  for (const v of ["--rx", "--ry", "--mx", "--my"]) moneda.style.removeProperty(v);
+}
+function girarMoneda(evento) {
+  const moneda = monedaDe(evento);
+  if (!moneda) return;
+  moneda.classList.remove("md3-gira");
+  void moneda.offsetWidth; // reinicia la animación
+  moneda.classList.add("md3-gira");
+  clearTimeout(moneda.__gira);
+  moneda.__gira = setTimeout(() => moneda.classList.remove("md3-gira"), 1000);
+}
+
+// Fecha (ms) de la última lección hecha de la unidad: la fecha del sello del pasaporte
+function fechaUnidad(lessons, numero) {
+  let ultima = 0;
+  for (const [id, dato] of Object.entries(lessons)) {
+    if ((id.startsWith(`m${numero}-l`) || id.startsWith(`m${numero}-c`)) && dato?.at) ultima = Math.max(ultima, new Date(dato.at).getTime() || 0);
+  }
+  return ultima;
+}
+
 function firstOpenLevel(lessons) {
   for (const l of LEVELS) {
     const mods = CATALOG.filter((m) => m.nivel === l.key);
@@ -641,7 +891,7 @@ function firstOpenLevel(lessons) {
 
 // Bienvenida de la primera vez (motivo, nivel y meta diaria), como en las apps de idiomas
 const REASONS = [
-  ["🎓", "Aprobar el DELE", "通过DELE考试"],
+  ["🎓", "Aprobar el examen", "通过考试"],
   ["💼", "Trabajo", "工作"],
   ["✈️", "Viajar", "旅行"],
   ["🏫", "Estudiar en España", "去西班牙留学"],
@@ -653,7 +903,7 @@ const START = [
   ["📖", "Conozco algunas palabras", "会一些单词", "A1"],
   ["💬", "Puedo tener conversaciones básicas", "能进行简单对话", "A2"],
   ["🗣️", "Hablo con soltura sobre muchos temas", "能流利交流", "B1"],
-  ["🏆", "Preparo el DELE B2", "准备DELE B2", "B2"],
+  ["🏆", "Preparo el B2", "准备B2", "B2"],
 ];
 const GOALS = [
   [10, "Casual · 5 min/día", "轻松"],
@@ -723,6 +973,18 @@ function Onboarding({ onDone }) {
         </div>
       </footer>
     </div>
+  );
+}
+
+// v25 · Icono propio del botón Empezar: pincel de caligrafía que traza hacia la derecha
+function PincelIcono() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M3 19.5c3.2.4 5.6-.6 7-2.6" fill="none" stroke="#8f0c21" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M9.6 16.4l3.2-4.4 2.6 2.1-3.6 4z" fill="#3b2416" />
+      <path d="M12.8 12l7.4-9 1.6 1.3-6.4 9.8z" fill="#8f0c21" />
+      <path d="M13.6 11.6l6.6-8" stroke="#f6d77e" strokeWidth=".9" strokeLinecap="round" />
+    </svg>
   );
 }
 

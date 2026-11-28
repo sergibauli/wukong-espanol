@@ -1,31 +1,41 @@
 import * as React from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { createPortal } from "react-dom";
 import { LogOutIcon, XIcon } from "lucide-react";
 import { NavIcon } from "../ui/NavIcon.jsx";
 import { GameStats } from "../ui/GameStats.jsx";
 import { SelectorIdioma } from "../ui/SelectorIdioma.jsx";
+import { EstadoGuardado } from "../ui/EstadoGuardado.jsx";
 import { useAppAuth } from "../../lib/auth.jsx";
 import { useGame } from "../../lib/gamification.js";
 import { getStreak } from "../../lib/streak.js";
 import { attachLightAdapter } from "./lightAdapter.js";
 import { Logo } from "../../../packages/imperial/src/index.js";
+import "../../styles/v16-shell.css";
+import "../../styles/v18-laca.css";
+import { FondoV18, AdornosBarra, Emblema } from "./DecoV18.jsx";
 import { precargar, precargarSecciones } from "../../lib/precarga.js";
+import { TarjetaInstalar } from "./AvisosApp.jsx";
+import "../../styles/v21-app.css";
+import "../../styles/v21-wukong.css";
 
 // Navegación de la experiencia de aprendizaje (tema claro, estilo app)
 const MAIN = [
   { to: "/ruta", icon: "ruta", es: "Aprender", zh: "学习" },
   { to: "/modulos", icon: "unidades", es: "Unidades", zh: "单元" },
-  { to: "/oficial", icon: "dele", es: "DELE", zh: "考试" },
-  { to: "/mi-dele", icon: "progreso", es: "Mi DELE", zh: "我的进度" },
+  // «Práctica» = exámenes por nivel; con doble clic (o doble toque) abre «Mi progreso» (/mi-dele, oculto en el menú)
+  { to: "/oficial", icon: "dele", es: "Práctica", zh: "练习" },
   { to: "/juegos", icon: "juegos", es: "Juegos", zh: "游戏" },
+  { to: "/tv", icon: "tv", es: "TV", zh: "电视" },
   { to: "/diccionarios", icon: "diccionario", es: "Diccionario", zh: "词典" },
   { to: "/pronunciacion", icon: "pronunciacion", es: "Pronunciación", zh: "发音" },
   { to: "/memoria", icon: "repaso", es: "Repaso", zh: "记忆" },
-  { to: "/tutor-voz", icon: "tutor", es: "Tutor IA", zh: "AI导师" },
+  { to: "/tutor-voz", icon: "tutor", es: "Tutor", zh: "导师" },
 ];
 // En móvil la barra inferior lleva las 5 primeras; el resto se abre con «Más»
 const MOVIL_FIJAS = MAIN.slice(0, 5);
+// Fuera del componente: el marco se vuelve a montar al cambiar de ruta y el primer clic no debe perderse
+let ultimoClicPractica = 0;
 const MOVIL_MAS = MAIN.slice(5);
 
 // Ficha de «hoy» en el menú lateral: racha y anillo del objetivo diario de XP
@@ -36,7 +46,7 @@ function FichaHoy() {
   const circunferencia = 2 * Math.PI * radio;
   const cumplido = juego.goalPct >= 100;
   return (
-    <Link to="/mi-dele" className={`in-hoy ${cumplido ? "is-cumplido" : ""}`} aria-label={`Hoy: ${juego.dailyXp} de ${juego.goal} XP, racha de ${racha} días`}>
+    <Link to="/mi-dele" className={`in-hoy ${cumplido ? "is-cumplido" : ""}`}>
       <span className="in-hoy__anillo" aria-hidden="true">
         <svg viewBox="0 0 48 48" width="48" height="48">
           <circle cx="24" cy="24" r={radio} className="in-hoy__fondo" />
@@ -94,6 +104,7 @@ function HojaMas({ abierta, onCerrar, activo }) {
             </Link>
           ))}
         </div>
+        <TarjetaInstalar />
         <span className="in-mas__rodillo abajo" aria-hidden="true" />
       </div>
     </div>
@@ -110,6 +121,15 @@ function skyNow() {
   return h >= 20 || h < 5 ? "noche" : (h >= 5 && h < 8) || (h >= 17 && h < 20) ? "amanecer" : "dia";
 }
 
+// Cerrar sesión obliga a volver a entrar con Clerk (lento desde China): nunca con un toque accidental
+const confirmarSalida = () => {
+  try {
+    return window.confirm("¿Cerrar sesión? · 确定要退出登录吗？");
+  } catch {
+    return true;
+  }
+};
+
 export function LightShell({ children, legacy = false, stage = false }) {
   React.useEffect(() => {
     const set = () => document.documentElement.setAttribute("data-cielo", skyNow());
@@ -125,22 +145,42 @@ export function LightShell({ children, legacy = false, stage = false }) {
   const cerrarMas = React.useCallback(() => setMasAbierto(false), []);
   React.useEffect(() => setMasAbierto(false), [pathname]);
   const adapt = legacy || ADAPT_ROUTES(pathname);
+  // .con-juego en .light-page = «contiene main.game-bg» (sustituye a .light-page:not(:has(main.game-bg)) del CSS)
+  const juego = pathname.startsWith("/juegos/");
+  // Modo partida: en móvil la barra inferior se retira mientras se juega (no en la elección de unidad, .jeu)
+  React.useEffect(() => {
+    document.documentElement.classList.toggle("en-juego", juego);
+    return () => document.documentElement.classList.remove("en-juego");
+  }, [juego]);
   React.useEffect(() => (adapt ? attachLightAdapter(mainRef.current) : undefined), [adapt, pathname]);
+  // Doble clic / doble toque en «Práctica» → «Mi progreso»
+  const navigate = useNavigate();
+  const alClicar = (to) => (e) => {
+    if (to !== "/oficial") return;
+    const ahora = Date.now();
+    if (ahora - ultimoClicPractica < 450) {
+      e.preventDefault();
+      ultimoClicPractica = 0;
+      navigate("/mi-dele");
+    } else ultimoClicPractica = ahora;
+  };
   const active = (to) =>
     pathname === to ||
     (to !== "/ruta" && pathname.startsWith(to)) ||
     (to === "/ruta" && pathname === "/dashboard") ||
-    (to === "/oficial" && /^\/examenes/.test(pathname));
+    (to === "/oficial" && /^\/(examenes|mi-dele)/.test(pathname));
   return (
-    <div className={`light-page ${legacy || adapt ? "light-legacy" : ""} ${stage ? "has-stage" : ""}`}>
+    <div className={`light-page v18 ${legacy || adapt ? "light-legacy" : ""} ${stage ? "has-stage" : ""} ${juego ? "con-juego" : ""}`}>
+      <span className="v18-fondo-base" aria-hidden="true" />
+      <FondoV18 />
       <div className="light-top">
-        <Link to="/ruta" className="side-brand" style={{ padding: 0 }} aria-label="AI Español">
+        <Link to="/ruta" className="side-brand" style={{ padding: 0 }} aria-label="Wukong Español">
           <Logo tamano={36} subtitulo={false} />
         </Link>
         <div className="light-top-der">
           <GameStats compact />
           <SelectorIdioma compacto />
-          <button type="button" className="light-salir" onClick={() => logout()} aria-label="Salir · 退出" title="Salir · 退出">
+          <button type="button" className="light-salir" onClick={() => confirmarSalida() && logout()} aria-label="Salir · 退出" title="Salir · 退出">
             <LogOutIcon size={18} strokeWidth={2.6} />
             <span>Salir</span>
           </button>
@@ -148,11 +188,18 @@ export function LightShell({ children, legacy = false, stage = false }) {
       </div>
       <div className="light-shell">
         <nav className="side-nav" aria-label="Navegación principal">
-          <Link to="/ruta" className="side-brand" aria-label="AI Español">
-            <Logo tamano={50} />
+          <AdornosBarra />
+          <Link to="/ruta" className="side-brand v18-marca" aria-label="Wukong Español · Inicio 首页">
+            <Emblema tamano={132} />
+            <span className="v21-nombre" translate="no">
+              <b>Wukong</b>
+              <span className="v21-nombre__cinta">
+                Español <i lang="zh-Hans">悟空西语</i>
+              </span>
+            </span>
           </Link>
-          {MAIN.map((m) => (
-            <Link key={m.to} to={m.to} className={`side-link ${active(m.to) ? "on" : ""}`} onPointerEnter={() => precargar(m.to)} onFocus={() => precargar(m.to)}>
+          {MAIN.map((m, indice) => (
+            <Link key={m.to} to={m.to} style={{ "--i": indice }} className={`side-link ${active(m.to) ? "on" : ""}`} onClick={alClicar(m.to)} title={m.to === "/oficial" ? "Doble clic: Mi progreso · 双击：我的进度" : undefined} aria-current={active(m.to) ? "page" : undefined} onPointerEnter={() => precargar(m.to)} onFocus={() => precargar(m.to)}>
               <NavIcon name={m.icon} size={38} />
               <span>
                 {m.es}
@@ -161,29 +208,41 @@ export function LightShell({ children, legacy = false, stage = false }) {
             </Link>
           ))}
           <FichaHoy />
+          <EstadoGuardado />
           <SelectorIdioma arriba />
-          <a href="#/" className="side-exit" onClick={(e) => (e.preventDefault(), logout())}>
+          <a href="#/" className="side-exit" onClick={(e) => (e.preventDefault(), confirmarSalida() && logout())}>
             Salir · 退出
           </a>
         </nav>
-        <main ref={mainRef} className={pathname.startsWith("/juegos/") ? "game-bg" : ""} style={{ minWidth: 0 }}>{stage ? <div className="app-stage">{children}</div> : children}</main>
+        <main key={pathname} ref={mainRef} className={`app-pantalla ${juego ? "game-bg" : ""}`} style={{ minWidth: 0 }}>{stage ? <div className="app-stage">{children}</div> : children}</main>
       </div>
       {createPortal(
         <>
           <nav className="bottom-nav in-barra" aria-label="Navegación móvil">
+            <span className="in-barra__marco" aria-hidden="true" />
             {MOVIL_FIJAS.map((m) => (
-              <Link key={m.to} to={m.to} className={active(m.to) ? "on" : ""} aria-current={active(m.to) ? "page" : undefined} onTouchStart={() => precargar(m.to)} onPointerEnter={() => precargar(m.to)}>
-                <NavIcon name={m.icon} size={30} />
-                <small>{m.es}</small>
+              <Link key={m.to} to={m.to} className={`${active(m.to) ? "on" : ""} ${m.to === "/oficial" ? "in-barra__centro" : ""}`} aria-current={active(m.to) ? "page" : undefined} onClick={alClicar(m.to)} onTouchStart={() => precargar(m.to)} onPointerEnter={() => precargar(m.to)}>
+                <span className="in-barra__ic">
+                  <NavIcon name={m.icon} size={30} />
+                </span>
+                <small>
+                  {m.es}
+                  <b lang="zh">{m.zh}</b>
+                </small>
               </Link>
             ))}
             <button type="button" className={`in-barra__mas ${MOVIL_MAS.some((m) => active(m.to)) ? "on" : ""}`} aria-haspopup="dialog" aria-expanded={masAbierto} onClick={() => setMasAbierto((v) => !v)}>
-              <span className="in-barra__puntos" aria-hidden="true">
-                <i />
-                <i />
-                <i />
+              <span className="in-barra__ic">
+                <span className="in-barra__puntos" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
               </span>
-              <small>Más · 更多</small>
+              <small>
+                Más
+                <b lang="zh">更多</b>
+              </small>
             </button>
           </nav>
           <HojaMas abierta={masAbierto} onCerrar={cerrarMas} activo={active} />
@@ -194,7 +253,7 @@ export function LightShell({ children, legacy = false, stage = false }) {
   );
 }
 
-export const LIGHT_ROUTES = (p) => ["/ruta", "/dashboard", "/mi-dele", "/diagnostico", "/examinador-oral", "/audicion", "/modulos", "/juegos", "/examenes/generador", "/oficial", "/tutor-voz", "/diccionarios", "/pronunciacion", "/examenes"].includes(p) || /^\/modulos\/[^/]+/.test(p) || NIVEL_DELE(p);
+export const LIGHT_ROUTES = (p) => ["/ruta", "/dashboard", "/mi-dele", "/diagnostico", "/examinador-oral", "/audicion", "/modulos", "/juegos", "/examenes/generador", "/oficial", "/tutor-voz", "/enjambre", "/diccionarios", "/pronunciacion", "/examenes", "/tv"].includes(p) || /^\/modulos\/[^/]+/.test(p) || NIVEL_DELE(p);
 
 // Páginas antiguas que se muestran dentro del marco claro con la capa de traducción de colores
 export const LEGACY_LIGHT = (p) => /^\/(gramatica|memoria|videos|consejos|ayudas|generador|examenes|examenes-nivel|oficial)(\/|$)/.test(p) && p !== "/oficial" && p !== "/examenes" && p !== "/examenes/generador" && !NIVEL_DELE(p);

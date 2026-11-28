@@ -1,5 +1,5 @@
-import { ALL_MODULES } from "../data/modulos/index.js";
-import { contenidoJuego, parametrosJuego } from "./contenidoJuego.js";
+// Solo metadatos + vocabulario de las unidades (no los módulos enteros): ver vocabularioJuegos.js
+import { UNIDADES_VOCABULARIO as ALL_MODULES } from "./vocabularioJuegos.js";
 export function g() {
   return ALL_MODULES.map((o) => ({
     id: o.id,
@@ -21,10 +21,8 @@ export function b(o) {
   if (!t || !t.vocabulario) {
     return [];
   }
-  // Si el juego se abrió desde una clase (?m=N&clase=K), solo las palabras de esa clase
-  const { numero, clase } = parametrosJuego();
-  const fuente = clase && numero === t.numero ? contenidoJuego(numero, clase)?.vocabulario || t.vocabulario : t.vocabulario;
-  return fuente
+  // Siempre el vocabulario de la unidad completa (aunque se llegue con ?clase=K)
+  return t.vocabulario
     .map((n) => ({
       espanol: n.espanol,
       chino: n.chino,
@@ -50,13 +48,20 @@ function a() {
   }
   return o;
 }
-function c(o) {
-  return (o ? b(o) : a()).filter((n) => {
-    const e = n.espanol.trim();
-    if (!e || e.length < 1 || e.includes(" ") || e.includes("-")) {
-      return false;
-    }
-    return e.length >= 1 && e.length <= 20;
+// Palabras para los juegos de letras: una sola palabra (sin espacios ni guiones) de hasta 20 caracteres.
+// Si una unidad tiene menos de 6 palabras sueltas se admiten también sus expresiones cortas
+// («buenos días»): los juegos quitan espacios y signos.
+const MINIMO_PALABRAS = 6;
+function palabrasParaJuego(moduloId) {
+  const lista = moduloId ? b(moduloId) : a();
+  const sueltas = lista.filter((palabra) => {
+    const texto = palabra.espanol.trim();
+    return texto.length >= 1 && texto.length <= 20 && !texto.includes(" ") && !texto.includes("-");
+  });
+  if (!moduloId || sueltas.length >= MINIMO_PALABRAS) return sueltas;
+  return lista.filter((palabra) => {
+    const texto = palabra.espanol.trim();
+    return texto.length >= 1 && texto.replace(/[^\p{L}]/gu, "").length <= 14;
   });
 }
-export { c as a, a as c };
+export { palabrasParaJuego as a, a as c };

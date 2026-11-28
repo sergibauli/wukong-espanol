@@ -1,24 +1,22 @@
-import {
-  ZapIcon,
-  BookOpenIcon,
-  Gamepad2Icon,
-  TrophyIcon,
-  SparklesIcon,
-  StarIcon,
-  HeartIcon,
-  ArrowLeftIcon,
-  RotateCcwIcon,
-  TimerIcon,
-  CrownIcon,
-  FlameIcon,
-} from "lucide-react";
+// Kahoot Quiz · 抢答竞赛 (v33): plató en 3D con focos, cuenta atrás 3·2·1, tablero que cae volteándose,
+// fichas que flotan, giran al acertar y caen al fallar, y la base común de efectos (JuegoFx):
+// cartel con el significado y audio, Rey Mono que reacciona y pantalla final con repaso.
+import { ZapIcon, TrophyIcon, RotateCcwIcon, TimerIcon, FlameIcon, LayersIcon, ArrowLeftIcon } from "lucide-react";
 import * as React from "react";
 import { Link } from "react-router";
-import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
-import { P as P_1 } from "../../components/PostGameNav.jsx";
 import { SoundToggles } from "../../components/SoundToggles.jsx";
+import { SelectorTemaJuego, CintaTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import { useSound } from "../../lib/sound.jsx";
-const Ha = {
+import { addXp } from "../../lib/gamification.js";
+import { Escena3D, BarraJuego, Placa } from "../../components/juegos/Escena3D.jsx";
+import { FocosEscenario, CuentaAtras, useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos } from "../../components/juegos/JuegoFx.jsx";
+import "../../styles/v17-kahoot.css";
+import "../../styles/v33-kahoot.css";
+import "../../styles/movil-juegos.css";
+// Kahoot solo usa el vocabulario de la unidad: datos ligeros
+import { vocabularioJuego as contenidoJuego, todasLasPalabras } from "../../lib/vocabularioJuegos.js";
+// Banco de preguntas por unidad (las unidades sin banco usan su vocabulario)
+const BANCO = {
   modulos: [
     {
       id: "modulo-1",
@@ -3683,7 +3681,8 @@ const Ha = {
       ],
     },
     {
-      id: "modulo-26",
+      // Banco de las emociones: es de la unidad 69 (antes estaba asignado por error a la 26 y, duplicado, a la 56)
+      id: "modulo-69",
       titulo: "Emociones y Sentimientos - ¿Cómo te sientes?",
       preguntas: [
         {
@@ -8187,152 +8186,6 @@ const Ha = {
       ],
     },
     {
-      id: "modulo-56",
-      titulo: "Emociones y Sentimientos - ¿Cómo te sientes?",
-      preguntas: [
-        {
-          id: 1,
-          tipo: "vocabulario",
-          preguntaChino: "快乐的",
-          correcta: "feliz",
-          incorrectas: ["triste", "enfadado", "cansado"],
-        },
-        {
-          id: 2,
-          tipo: "vocabulario",
-          preguntaChino: "悲伤的",
-          correcta: "triste",
-          incorrectas: ["feliz", "contento", "alegre"],
-        },
-        {
-          id: 3,
-          tipo: "vocabulario",
-          preguntaChino: "生气的",
-          correcta: "enfadado",
-          incorrectas: ["contento", "triste", "cansado"],
-        },
-        {
-          id: 4,
-          tipo: "vocabulario",
-          preguntaChino: "紧张的",
-          correcta: "nervioso",
-          incorrectas: ["tranquilo", "relajado", "contento"],
-        },
-        {
-          id: 5,
-          tipo: "vocabulario",
-          preguntaChino: "累的",
-          correcta: "cansado",
-          incorrectas: ["energético", "activo", "dinámico"],
-        },
-        {
-          id: 6,
-          tipo: "vocabulario",
-          preguntaChino: "担心的",
-          correcta: "preocupado",
-          incorrectas: ["tranquilo", "relajado", "contento"],
-        },
-        {
-          id: 7,
-          tipo: "vocabulario",
-          preguntaChino: "平静的",
-          correcta: "tranquilo",
-          incorrectas: ["nervioso", "estresado", "preocupado"],
-        },
-        {
-          id: 8,
-          tipo: "vocabulario",
-          preguntaChino: "放松的",
-          correcta: "relajado",
-          incorrectas: ["nervioso", "estresado", "preocupado"],
-        },
-        {
-          id: 9,
-          tipo: "vocabulario",
-          preguntaChino: "骄傲的",
-          correcta: "orgulloso",
-          incorrectas: ["avergonzado", "triste", "enfadado"],
-        },
-        {
-          id: 10,
-          tipo: "vocabulario",
-          preguntaChino: "害怕的",
-          correcta: "asustado",
-          incorrectas: ["valiente", "tranquilo", "feliz"],
-        },
-        {
-          id: 11,
-          tipo: "vocabulario",
-          preguntaChino: "无聊的",
-          correcta: "aburrido",
-          incorrectas: ["interesado", "ocupado", "activo"],
-        },
-        {
-          id: 12,
-          tipo: "vocabulario",
-          preguntaChino: "兴奋的",
-          correcta: "emocionado",
-          incorrectas: ["aburrido", "triste", "cansado"],
-        },
-        {
-          id: 13,
-          tipo: "vocabulario",
-          preguntaChino: "孤单的",
-          correcta: "solo",
-          incorrectas: ["acompañado", "feliz", "tranquilo"],
-        },
-        {
-          id: 14,
-          tipo: "teoria",
-          preguntaChino: "哪个是正面情绪？",
-          correcta: "feliz",
-          incorrectas: ["triste", "enfadado", "nervioso"],
-        },
-        {
-          id: 15,
-          tipo: "teoria",
-          preguntaChino: "'Estoy de mal humor'意思是",
-          correcta: "我心情不好",
-          incorrectas: ["我生病了", "我累了", "我饿了"],
-        },
-        {
-          id: 16,
-          tipo: "teoria",
-          preguntaChino: "如何问'你好吗？'",
-          correcta: "¿Cómo estás?",
-          incorrectas: ["¿Qué haces?", "¿Dónde vas?", "¿Cuándo vienes?"],
-        },
-        {
-          id: 17,
-          tipo: "teoria",
-          preguntaChino: "如何说'我害怕'？",
-          correcta: "Tengo miedo",
-          incorrectas: ["Tengo hambre", "Tengo sed", "Tengo sueño"],
-        },
-        {
-          id: 18,
-          tipo: "teoria",
-          preguntaChino: "如何说'我很兴奋'？",
-          correcta: "Estoy emocionado",
-          incorrectas: ["Estoy aburrido", "Estoy cansado", "Estoy triste"],
-        },
-        {
-          id: 19,
-          tipo: "vocabulario",
-          preguntaChino: "尴尬的",
-          correcta: "avergonzado",
-          incorrectas: ["orgulloso", "feliz", "tranquilo"],
-        },
-        {
-          id: 20,
-          tipo: "teoria",
-          preguntaChino: "如何说'别担心'？",
-          correcta: "No te preocupes",
-          incorrectas: ["No te enfades", "No te pongas triste", "No te asustes"],
-        },
-      ],
-    },
-    {
       id: "modulo-57",
       titulo: "El Hotel - Alojamiento y Reservas",
       preguntas: [
@@ -8930,1820 +8783,369 @@ const Ha = {
     },
   ],
 };
-const aa = [
-  {
-    color: "#ff3860",
-    label: "Rojo",
-    shadow: "rgba(255,56,96,0.6)",
-    glow: "rgba(255,56,96,0.25)",
-  },
-  {
-    color: "#2080ff",
-    label: "Azul",
-    shadow: "rgba(32,128,255,0.6)",
-    glow: "rgba(32,128,255,0.25)",
-  },
-  {
-    color: "#39ff14",
-    label: "Verde",
-    shadow: "rgba(57,255,20,0.6)",
-    glow: "rgba(57,255,20,0.25)",
-  },
-  {
-    color: "#ffd600",
-    label: "Amarillo",
-    shadow: "rgba(255,214,0,0.6)",
-    glow: "rgba(255,214,0,0.25)",
-  },
-];
-const KAHOOT_TILES = [["#d0343f", "#8f0c21", "#fff"], ["#2f6fd6", "#173f8a", "#fff"], ["#f2c14e", "#c8961e", "#3b2416"], ["#36a35a", "#1e6338", "#fff"]];
 
-function JComponent({ expression, bounce }) {
-  const c = React.useMemo(() => {
-    switch (expression) {
-      case "happy":
-      case "celebrating":
-        return (
-          <>
-            <path d="M22 28 Q30 38 38 28" stroke="#333" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-            <path d="M50 28 Q58 38 66 28" stroke="#333" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-          </>
-        );
-      case "sad":
-        return (
-          <>
-            <path d="M22 34 Q30 26 38 34" stroke="#333" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-            <path d="M50 34 Q58 26 66 34" stroke="#333" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-          </>
-        );
-      case "excited":
-      case "shocked":
-        return (
-          <>
-            <circle cx="30" cy="32" r="7" fill="#333" />
-            <circle cx="58" cy="32" r="7" fill="#333" />
-            <circle cx="32" cy="30" r="3" fill="white" />
-            <circle cx="60" cy="30" r="3" fill="white" />
-          </>
-        );
-      case "thinking":
-        return (
-          <>
-            <circle cx="30" cy="32" r="4" fill="#333" />
-            <circle cx="58" cy="32" r="4" fill="#333" />
-            <circle cx="31" cy="31" r="1.5" fill="white" />
-            <circle cx="59" cy="31" r="1.5" fill="white" />
-          </>
-        );
-      case "warning":
-        return (
-          <>
-            <ellipse cx="30" cy="32" rx="7" ry="9" fill="#333" />
-            <ellipse cx="58" cy="32" rx="7" ry="9" fill="#333" />
-            <circle cx="32" cy="30" r="3" fill="white" />
-            <circle cx="60" cy="30" r="3" fill="white" />
-          </>
-        );
-      default:
-        return (
-          <>
-            <circle cx="30" cy="32" r="5" fill="#333" />
-            <circle cx="58" cy="32" r="5" fill="#333" />
-            <circle cx="31" cy="30" r="2" fill="white" />
-            <circle cx="59" cy="30" r="2" fill="white" />
-          </>
-        );
-    }
-  }, [expression]);
-  const e = React.useMemo(() => {
-    switch (expression) {
-      case "happy":
-      case "excited":
-      case "celebrating":
-        return (
-          <path d="M34 44 Q44 56 54 44" stroke="#333" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-        );
-      case "shocked":
-        return <ellipse cx="44" cy="48" rx="4" ry="6" fill="#333" />;
-      case "sad":
-        return (
-          <path d="M36 50 Q44 42 52 50" stroke="#333" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-        );
-      case "thinking":
-        return <ellipse cx="44" cy="46" rx="3" ry="4" fill="#333" />;
-      case "warning":
-        return (
-          <path d="M38 50 Q44 46 50 50" stroke="#333" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-        );
-      default:
-        return (
-          <path d="M38 46 Q44 48 50 46" stroke="#333" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-        );
-    }
-  }, [expression]);
-  const d =
-    expression === "happy" ||
-    expression === "excited" ||
-    expression === "celebrating" ||
-    expression === "shocked" ||
-    expression === "warning" ? (
-      <>
-        <circle cx="22" cy="40" r="6" fill="#ff3860" opacity="0.35" />
-        <circle cx="66" cy="40" r="6" fill="#ff3860" opacity="0.35" />
-      </>
-    ) : null;
-  const l =
-    expression === "sad"
-      ? "#a0a8ff"
-      : expression === "celebrating"
-        ? "#ffd600"
-        : expression === "shocked"
-          ? "#ff7eb3"
-          : expression === "warning"
-            ? "#ff8c42"
-            : "#ff7eb3";
-  const S =
-    expression === "celebrating" || expression === "shocked" || expression === "warning"
-      ? "#ff3860"
-      : "#ff00aa";
-  return (
-    <div
-      className="fixed bottom-2 right-2 md:bottom-6 md:right-6 z-50 pointer-events-none"
-      style={{
-        animation: bounce ? "mascotSuperBounce 0.6s ease-in-out" : "mascotFloat 4s ease-in-out infinite",
-      }}
-    >
-      <svg width="160" height="160" viewBox="0 0 88 88" className="w-32 h-32 md:w-48 md:h-48 drop-shadow-2xl">
-        <defs>
-          <radialGradient id={`bodyGrad-${expression}`} cx="50%" cy="40%" r="60%">
-            <stop offset="0%" stopColor={l} />
-            <stop offset="100%" stopColor={S} />
-          </radialGradient>
-          <filter id="mascotGlow">
-            <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-            <feMerge>
-              <feMergeNode in="coloredBlur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <filter id="mascotShadow">
-            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="rgba(0,0,0,0.3)" />
-          </filter>
-        </defs>
-        <g
-          style={{
-            animation:
-              expression === "celebrating"
-                ? "mascotSpin 2s ease-in-out infinite"
-                : expression === "excited"
-                  ? "mascotWiggle 0.5s ease-in-out infinite"
-                  : expression === "warning"
-                    ? "mascotWarningShake 0.8s ease-in-out infinite"
-                    : undefined,
-          }}
-        >
-          <circle
-            cx="44"
-            cy="48"
-            r="36"
-            fill={`url(#bodyGrad-${expression})`}
-            filter="url(#mascotGlow)"
-            opacity="0.9"
-          />
-          <circle cx="44" cy="48" r="36" fill={`url(#bodyGrad-${expression})`} filter="url(#mascotShadow)" />
-          <ellipse
-            cx="24"
-            cy="18"
-            rx="10"
-            ry="14"
-            fill={`url(#bodyGrad-${expression})`}
-            transform="rotate(-20 24 18)"
-          />
-          <ellipse
-            cx="64"
-            cy="18"
-            rx="10"
-            ry="14"
-            fill={`url(#bodyGrad-${expression})`}
-            transform="rotate(20 64 18)"
-          />
-          {d}
-          {c}
-          {e}
-          {expression === "thinking" && (
-            <text
-              x="70"
-              y="18"
-              fontSize="16"
-              fill="#ffd600"
-              style={{
-                animation: "mascotQuestionBounce 1s ease-in-out infinite",
-              }}
-            >
-              ?
-            </text>
-          )}
-          {expression === "warning" && (
-            <>
-              <text
-                x="6"
-                y="22"
-                fontSize="14"
-                fill="#ff3860"
-                style={{
-                  animation: "starTwinkle 0.8s ease-in-out infinite",
-                }}
-              >
-                !
-              </text>
-              <text
-                x="72"
-                y="18"
-                fontSize="14"
-                fill="#ffd600"
-                style={{
-                  animation: "starTwinkle 1s ease-in-out infinite 0.2s",
-                }}
-              >
-                !
-              </text>
-            </>
-          )}
-          {expression === "celebrating" && (
-            <>
-              <text
-                x="6"
-                y="22"
-                fontSize="14"
-                fill="#ffd600"
-                style={{
-                  animation: "starTwinkle 0.8s ease-in-out infinite",
-                }}
-              >
-                ✦
-              </text>
-              <text
-                x="72"
-                y="18"
-                fontSize="14"
-                fill="#39ff14"
-                style={{
-                  animation: "starTwinkle 1s ease-in-out infinite 0.2s",
-                }}
-              >
-                ✦
-              </text>
-              <text
-                x="76"
-                y="52"
-                fontSize="12"
-                fill="#2080ff"
-                style={{
-                  animation: "starTwinkle 0.6s ease-in-out infinite 0.4s",
-                }}
-              >
-                ✦
-              </text>
-              <text
-                x="8"
-                y="55"
-                fontSize="10"
-                fill="#ff3860"
-                style={{
-                  animation: "starTwinkle 1.2s ease-in-out infinite 0.1s",
-                }}
-              >
-                ✦
-              </text>
-            </>
-          )}
-        </g>
-      </svg>
-    </div>
-  );
-}
-function Ya1Component({ active }) {
-  const t = React.useMemo(
-    () =>
-      Array.from({
-        length: typeof window !== "undefined" && window.innerWidth < 768 ? 38 : 78,
-      }).map((c, e) => ({
-        id: e,
-        left: Math.random() * 100,
-        delay: Math.random() * 2.5,
-        duration: 1.5 + Math.random() * 3,
-        color: aa[e % 4].color,
-        size: 4 + Math.random() * 14,
-        rotate: Math.random() * 360,
-        startX: Math.random() * 100,
-        endX: (Math.random() - 0.5) * 80,
-        shape: e % 3,
-      })),
-    [],
-  );
-  if (active) {
-    return (
-      <div className="kahoot-confetti fixed inset-0 pointer-events-none z-40 overflow-hidden">
-        {t.map((c) => (
-          <div
-            key={c.id}
-            className="absolute top-0"
-            style={{
-              left: `${c.startX}%`,
-              width: `${c.size}px`,
-              height: c.shape === 0 ? `${c.size}px` : `${c.size * 0.6}px`,
-              background: c.color,
-              animation: `confettiExplode ${c.duration}s ${c.delay}s ease-out forwards`,
-              transform: `rotate(${c.rotate}deg)`,
-              opacity: 0.9,
-              boxShadow: `0 0 ${c.size * 1.5}px ${c.color}, 0 0 ${c.size * 3}px ${c.color}`,
-              borderRadius: c.shape === 0 ? "50%" : c.shape === 1 ? "2px" : "0%",
-              clipPath:
-                c.shape === 2
-                  ? "polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)"
-                  : undefined,
-              "--end-x": `${c.endX}vw`,
-            }}
-          />
-        ))}
-      </div>
-    );
+const TIEMPO_PREGUNTA = 20;
+const FORMAS = ["triángulo", "rombo", "círculo", "cuadrado"];
+
+function barajar(lista) {
+  const copia = [...lista];
+  for (let k = copia.length - 1; k > 0; k--) {
+    const r = Math.floor(Math.random() * (k + 1));
+    [copia[k], copia[r]] = [copia[r], copia[k]];
   }
-  return null;
+  return copia;
 }
-function Component() {
-  const r = React.useMemo(
-    () =>
-      Array.from({
-        length: typeof window !== "undefined" && window.innerWidth < 768 ? 10 : 18,
-      }).map((t, c) => ({
-        id: c,
-        left: Math.random() * 100,
-        top: Math.random() * 100,
-        size: 2 + Math.random() * 4,
-        duration: 5 + Math.random() * 8,
-        delay: Math.random() * 6,
-        color: aa[c % 4].color,
-      })),
-    [],
-  );
-  return (
-    <div className="game-decorative-particles fixed inset-0 pointer-events-none z-0 overflow-hidden">
-      {r.map((t) => (
-        <div
-          key={t.id}
-          className="absolute rounded-full"
-          style={{
-            left: `${t.left}%`,
-            top: `${t.top}%`,
-            width: `${t.size}px`,
-            height: `${t.size}px`,
-            background: t.color,
-            boxShadow: `0 0 ${t.size * 10}px ${t.color}, 0 0 ${t.size * 20}px ${t.color}, 0 0 ${t.size * 30}px ${t.color}`,
-            animation: `particleFloat ${t.duration}s ${t.delay}s ease-in-out infinite`,
-            opacity: 0.7,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-function VaComponent({ color }) {
-  if (color) {
-    return (
-      <div
-        className="fixed inset-0 pointer-events-none z-30 animate-flash-overlay"
-        style={{
-          background: color,
-          mixBlendMode: "screen",
-        }}
-      />
-    );
-  }
-  return null;
-}
-function BaComponent({ won }) {
-  const t = ["#ffd600", "#39ff14", "#2080ff"];
-  const c = ["160px", "110px", "80px"];
-  return (
-    <div className="flex items-end gap-2 md:gap-4 mb-6 md:mb-10 w-full max-w-md justify-center">
-      {[1, 0, 2].map((e) => (
-        <div
-          key={e}
-          className="flex-1 flex flex-col items-center"
-          style={{
-            animation: `podiumBounce 0.8s ${e * 0.2}s cubic-bezier(0.34, 1.56, 0.64, 1) both`,
-          }}
-        >
-          <div
-            className="mb-2 text-2xl md:text-3xl"
-            style={{
-              animation: `trophyFloat 2s ${e * 0.2}s ease-in-out infinite`,
-              opacity: e === 0 ? 1 : 0.6,
-            }}
-          >
-            {e === 0 ? (
-              <CrownIcon
-                size={28}
-                style={{
-                  color: t[e],
-                  filter: `drop-shadow(0 0 10px ${t[e]})`,
-                }}
-              />
-            ) : e === 1 ? (
-              <StarIcon
-                size={24}
-                style={{
-                  color: t[e],
-                }}
-              />
-            ) : (
-              <HeartIcon
-                size={20}
-                style={{
-                  color: t[e],
-                }}
-              />
-            )}
-          </div>
-          <div
-            className="w-full rounded-t-xl md:rounded-t-2xl flex items-center justify-center relative overflow-hidden"
-            style={{
-              height: c[e],
-              background: `linear-gradient(180deg,${t[e]}33,${t[e]}11)`,
-              border: `2px solid ${t[e]}66`,
-              borderBottom: "none",
-              boxShadow: `0 0 40px ${t[e]}44, inset 0 0 30px ${t[e]}22`,
-              animation: e === 0 ? "podiumGlow 2s ease-in-out infinite alternate" : undefined,
-            }}
-          >
-            <span
-              className="text-3xl md:text-4xl font-black"
-              style={{
-                color: t[e],
-                textShadow: `0 0 20px ${t[e]}`,
-                animation: e === 0 ? "podiumShine 3s linear infinite" : undefined,
-              }}
-            >
-              {e === 0 ? "🥇" : e === 1 ? "🥈" : "🥉"}
-            </span>
-            <div
-              className="absolute bottom-0 left-0 right-0 h-1.5"
-              style={{
-                background: t[e],
-                boxShadow: `0 0 15px ${t[e]}`,
-              }}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-function IaComponent({ timeLeft, maxTime }) {
-  const c = (timeLeft / maxTime) * 100;
-  const e = timeLeft <= 3 ? "#ff3860" : timeLeft <= 6 ? "#ffd600" : "#39ff14";
-  const d = timeLeft <= 3 ? "timerPanicPulse" : timeLeft <= 6 ? "timerWarnPulse" : "timerNormalPulse";
-  const filter_1 =
-    timeLeft <= 3
-      ? "drop-shadow(0 0 20px #ff3860) drop-shadow(0 0 40px #ff3860) drop-shadow(0 0 60px #ff3860)"
-      : "none";
-  return (
-    <div className="flex flex-col items-center gap-3 mb-4 md:mb-6 w-full max-w-2xl mx-auto">
-      <div
-        className="w-full h-3 md:h-4 rounded-full overflow-hidden relative shadow-inner"
-        style={{
-          background: "rgba(255,255,255,0.08)",
-          boxShadow: "inset 0 0 15px rgba(0,0,0,0.5), 0 0 20px rgba(0,0,0,0.3)",
-        }}
-      >
-        <div
-          className="h-full rounded-full relative"
-          style={{
-            width: `${c}%`,
-            background: `linear-gradient(90deg,${e}88,${e})`,
-            boxShadow:
-              timeLeft <= 3
-                ? `0 0 30px ${e}, 0 0 60px ${e}, 0 0 100px ${e}88, inset 0 0 10px rgba(255,255,255,0.2)`
-                : `0 0 20px ${e}, 0 0 40px ${e}66`,
-            transition: "width 1s linear, background 0.3s ease, box-shadow 0.3s ease",
-            animation: `${d} 1s ease-in-out infinite`,
-          }}
-        >
-          <div
-            className="absolute inset-0 rounded-full"
-            style={{
-              background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent)",
-              animation: "shimmer 1.5s linear infinite",
-            }}
-          />
-        </div>
-      </div>
-      <div
-        className="relative w-24 h-24 md:w-28 md:h-28 flex items-center justify-center"
-        style={{
-          animation: `${d} 0.6s ease-in-out infinite`,
-          filter: filter_1,
-        }}
-      >
-        <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 80 80">
-          <defs>
-            <filter id="timerGlow">
-              <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-              <feMerge>
-                <feMergeNode in="coloredBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <circle cx="40" cy="40" r="34" stroke="rgba(255,255,255,0.06)" strokeWidth="5" fill="none" />
-          <circle
-            cx="40"
-            cy="40"
-            r="34"
-            stroke={e}
-            strokeWidth="5"
-            fill="none"
-            strokeDasharray={2 * Math.PI * 34}
-            strokeDashoffset={2 * Math.PI * 34 * (1 - timeLeft / maxTime)}
-            strokeLinecap="round"
-            filter="url(#timerGlow)"
-            style={{
-              transition: "stroke-dashoffset 1s linear, stroke 0.3s ease",
-              filter: `drop-shadow(0 0 10px ${e})`,
-            }}
-          />
-        </svg>
-        <div className="gm-timer-face flex flex-col items-center">
-          <span
-            className="text-3xl md:text-4xl font-black"
-            style={{
-              color: e,
-              textShadow:
-                timeLeft <= 3
-                  ? `0 0 20px ${e}, 0 0 40px ${e}, 0 0 80px ${e}, 0 0 120px ${e}88`
-                  : `0 0 20px ${e}, 0 0 40px ${e}66`,
-            }}
-          >
-            {timeLeft}
-          </span>
-          <span className="text-[10px] md:text-xs font-bold text-white/40 uppercase tracking-wider">seg</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-function XaComponent({ streak, multiplier }) {
-  if (streak < 2) {
-    return null;
-  }
-  const length = Math.min(streak, 5);
-  const e =
-    streak >= 5
-      ? Array.from({
-          length: 16,
-        }).map((d, id) => ({
-          id,
-          left: Math.random() * 100,
-          delay: Math.random() * 1.5,
-          size: 3 + Math.random() * 6,
-        }))
-      : [];
-  return (
-    <div className="text-center mb-4 animate-streak-enter relative">
-      <div
-        className="absolute -inset-[2px] rounded-full pointer-events-none opacity-100"
-        style={{
-          background: "linear-gradient(90deg, #ffd600, #ff3860, #ff00aa, #ffd600, #ff3860)",
-          backgroundSize: "200% 200%",
-          animation: "borderRotate 2s linear infinite",
-          zIndex: -1,
-        }}
-      />
-      <div
-        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm md:text-base font-black shadow-2xl border relative overflow-hidden"
-        style={{
-          background: "rgba(255,214,0,0.12)",
-          borderColor: "rgba(255,214,0,0.35)",
-          color: "#ffd600",
-          boxShadow: "0 0 30px rgba(255,214,0,0.3), 0 0 60px rgba(255,214,0,0.15)",
-          animation: "streakPulse 0.8s ease-in-out infinite, streakGlow 2s ease-in-out infinite alternate",
-        }}
-      >
-        {e.map((d) => (
-          <div
-            key={d.id}
-            className="absolute rounded-full pointer-events-none"
-            style={{
-              left: `${d.left}%`,
-              top: "50%",
-              width: `${d.size}px`,
-              height: `${d.size}px`,
-              background: "#ffd600",
-              boxShadow: "0 0 6px #ffd600, 0 0 12px #ffd600",
-              animation: `streakGoldConfetti 1.5s ${d.delay}s ease-out infinite`,
-              opacity: 0.8,
-            }}
-          />
-        ))}
-        <span className="flex items-center gap-0.5">
-          {Array.from({
-            length,
-          }).map((d, l) => (
-            <FlameIcon
-              key={l}
-              size={16}
-              className="inline-block"
-              style={{
-                animation: `flameFlicker 0.4s ${l * 0.1}s ease-in-out infinite alternate`,
-              }}
-            />
-          ))}
-        </span>
-        <span>
-          ¡Racha {streak}! 🔥 x{multiplier.toFixed(1)}
-        </span>
-        <span className="flex items-center gap-0.5">
-          {Array.from({
-            length,
-          }).map((d, l) => (
-            <FlameIcon
-              key={l}
-              size={16}
-              className="inline-block"
-              style={{
-                animation: `flameFlicker 0.4s ${l * 0.1 + 0.2}s ease-in-out infinite alternate`,
-              }}
-            />
-          ))}
-        </span>
-      </div>
-    </div>
-  );
-}
-function AComponent() {
-  const { playCorrect, playWrong, playWin, playLose, playClick } = useSound();
-  const [l, setL] = React.useState("select");
-  const [oa, setOa] = React.useState(null);
-  const [h, setH] = React.useState([]);
-  const [v, setV] = React.useState(0);
-  const [ia, setIa] = React.useState(0);
-  const [q, setQ] = React.useState(20);
-  const [w, setW] = React.useState(null);
-  const [g, setG] = React.useState(false);
-  const [y, setY] = React.useState(0);
-  const [k, setK] = React.useState(0);
-  const [ja, setJa] = React.useState(() => {
-    try {
-      return parseInt(localStorage.getItem("kahoot_beststreak") || "0");
-    } catch {
-      return 0;
-    }
+
+// Solo contenido de la unidad: en el banco fijo, algunas opciones incorrectas eran palabras de OTRAS unidades
+// («Por favor», de la U2, en la U1). Se cambian por expresiones de esta unidad con forma parecida (pregunta «¿…?» por
+// pregunta, número de palabras cercano). Las formas erróneas inventadas («Yo llamo») no son de ninguna unidad y se quedan.
+const normalizar = (t) =>
+  String(t ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[¿?¡!.,;:«»"()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+let palabrasDeTodas = null;
+function soloDeLaUnidad(preguntas, numero) {
+  const contenido = contenidoJuego(numero);
+  if (!contenido) return preguntas;
+  palabrasDeTodas ||= new Set(todasLasPalabras().map((v) => normalizar(v.espanol)));
+  const propias = [...new Map(contenido.vocabulario.filter((v) => v.espanol).map((v) => [normalizar(v.espanol), v])).entries()].map(([n, v]) => [n, v.espanol, String(v.chino || "").trim()]);
+  const deLaUnidad = new Set(propias.map(([n]) => n));
+  const palabrasEn = (t) => normalizar(t).split(" ").filter(Boolean).length;
+  return preguntas.map((p) => {
+    const ajena = (x) => palabrasDeTodas.has(normalizar(x)) && !deLaUnidad.has(normalizar(x));
+    if (!p.incorrectas?.some(ajena)) return p;
+    const usadas = new Set([normalizar(p.correcta), ...p.incorrectas.map(normalizar)]);
+    // Nunca un sinónimo de la respuesta: fuera las expresiones con la misma traducción que la pregunta
+    const zhPregunta = String(p.preguntaChino || "").trim();
+    const sinonimo = (zh) => !!zhPregunta && !!zh && (zh === zhPregunta || zh.includes(zhPregunta) || zhPregunta.includes(zh));
+    const incorrectas = p.incorrectas.map((x) => {
+      if (!ajena(x)) return x;
+      const pregunta = /^¿/.test(String(x).trim());
+      const candidatas = barajar(propias.filter(([n, , zh]) => !usadas.has(n) && !sinonimo(zh)))
+        .map(([n, texto]) => ({ n, texto, coste: (/^¿/.test(texto.trim()) === pregunta ? 0 : 3) + Math.abs(palabrasEn(texto) - palabrasEn(x)) }))
+        .sort((a, b) => a.coste - b.coste);
+      const elegida = candidatas[0];
+      if (!elegida) return x; // la unidad no tiene más expresiones: mejor la opción original que una pregunta con menos opciones
+      usadas.add(elegida.n);
+      return elegida.texto;
+    });
+    return { ...p, incorrectas };
   });
-  const [P, setP] = React.useState(1);
-  const [I, setI] = React.useState([]);
-  const [Sa, setSa] = React.useState(false);
-  const [ca, setCa] = React.useState("");
-  const [X, setX] = React.useState(null);
-  const [Ra, setRa] = React.useState(false);
-  const [color, setColor] = React.useState(null);
-  const [bounce, setBounce] = React.useState(false);
-  const [ua, setUa] = React.useState("idle");
-  const [da, setDa] = React.useState(null);
-  const GRef = React.useRef(20);
-  const jRef = React.useRef(null);
-  const Z = Ha.modulos || [];
-  const pa = React.useCallback(
-    (i) => {
+}
+
+function preguntasDeVocabulario(numero) {
+  const contenido = contenidoJuego(numero);
+  if (!contenido) return [];
+  const palabras = contenido.vocabulario.filter((v) => v.espanol && v.chino);
+  const distintas = (lista) => [...new Set(lista.map((v) => v.espanol))];
+  return barajar(palabras)
+    .slice(0, 20)
+    .map((palabra, indice) => {
+      // Distractores: otras palabras de la misma unidad
+      const incorrectas = barajar(distintas(palabras).filter((e) => e !== palabra.espanol)).slice(0, 3);
+      return { id: `v${indice}`, tipo: "vocabulario", preguntaChino: palabra.chino, correcta: palabra.espanol, incorrectas };
+    })
+    .filter((pregunta) => pregunta.incorrectas.length === 3);
+}
+
+export default function KahootPage() {
+  const { playCorrect, playWrong, playWin, playLose, playClick } = useSound();
+  const [fase, setFase] = React.useState("select"); // select | cuenta | playing | result
+  const [tema, setTema] = React.useState(null);
+  const [preguntas, setPreguntas] = React.useState([]);
+  const [indice, setIndice] = React.useState(0);
+  const [puntos, setPuntos] = React.useState(0);
+  const [segundos, setSegundos] = React.useState(TIEMPO_PREGUNTA);
+  const [elegida, setElegida] = React.useState(null);
+  const [respondida, setRespondida] = React.useState(false);
+  const [aciertos, setAciertos] = React.useState(0);
+  const [racha, setRacha] = React.useState(0);
+  const [mejorRacha, setMejorRacha] = React.useState(0);
+  const [multiplicador, setMultiplicador] = React.useState(1);
+  const [sumas, setSumas] = React.useState([]); // «+120» que suben
+  const [bonus, setBonus] = React.useState(null);
+  const [saliendo, setSaliendo] = React.useState(false);
+  const [respuestas, setRespuestas] = React.useState([]); // { es, zh, ok } para el repaso
+  const [error, setError] = React.useState("");
+  const segundosRef = React.useRef(TIEMPO_PREGUNTA);
+  const relojRef = React.useRef(null);
+  const tableroRef = React.useRef(null);
+  const fx = useJuegoFx({ inicio: ["¡Elige rápido la respuesta!", "快选答案！"] });
+  const modulos = BANCO.modulos || [];
+
+  const empezar = React.useCallback(
+    (idTema) => {
       playClick();
-      const s = Z.find((u) => u.id === i);
-      if (!s || !s.preguntas || s.preguntas.length === 0) {
-        setCa("Este módulo no tiene preguntas disponibles. Prueba con otro módulo.");
+      // Preguntas (siempre de la unidad completa, aunque llegue ?clase=K): unidad sin banco → con su vocabulario;
+      // unidad con banco → el banco; «Todas las unidades» → 20 preguntas mezcladas de todo el banco.
+      let elegidas;
+      if (idTema === null) {
+        elegidas = barajar(modulos.flatMap((modulo) => modulo.preguntas || [])).slice(0, 20);
+      } else {
+        const numero = Number(String(idTema).replace("modulo-", ""));
+        const banco = modulos.find((modulo) => modulo.id === idTema)?.preguntas || [];
+        elegidas = banco.length === 0 ? preguntasDeVocabulario(numero) : soloDeLaUnidad(banco, numero);
+      }
+      if (!elegidas || elegidas.length === 0) {
+        setError("Esta unidad no tiene preguntas disponibles. Prueba con otra unidad. · 这个单元没有题目，请换一个单元。");
         return;
       }
-      setCa("");
-      const o = (u) => {
-        const p = [...u];
-        for (let C = p.length - 1; C > 0; C--) {
-          const m = Math.floor(Math.random() * (C + 1));
-          [p[C], p[m]] = [p[m], p[C]];
-        }
-        return p;
-      };
-      const b = o(s.preguntas).map((u) => {
-        const allAnswers = o([u.correcta, ...u.incorrectas]);
-        return {
-          ...u,
-          allAnswers,
-        };
-      });
-      setH(b);
-      setOa(i);
-      setV(0);
-      setIa(0);
-      setY(0);
-      setQ(20);
-      setW(null);
-      setG(false);
-      setK(0);
-      setP(1);
-      setI([]);
-      setColor(null);
-      setDa(null);
-      setL("playing");
-      setUa("in");
-      setRa(false);
-      setTimeout(() => setRa(true), 80);
+      setError("");
+      setPreguntas(barajar(elegidas).map((p) => ({ ...p, opciones: barajar([p.correcta, ...p.incorrectas]) })));
+      setTema(idTema);
+      setIndice(0);
+      setPuntos(0);
+      setAciertos(0);
+      setSegundos(TIEMPO_PREGUNTA);
+      segundosRef.current = TIEMPO_PREGUNTA;
+      setElegida(null);
+      setRespondida(false);
+      setRacha(0);
+      setMejorRacha(0);
+      setMultiplicador(1);
+      setSumas([]);
+      setBonus(null);
+      setRespuestas([]);
+      setSaliendo(false);
+      setFase("cuenta");
     },
-    [Z, playClick],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [playClick],
   );
-  React.useEffect(() => {
-    if (!(l !== "playing" || g)) {
-      if (q <= 0) {
-        N(null);
-        return;
-      }
-      GRef.current = q;
-      jRef.current = setInterval(() => {
-        setQ((i) => {
-          GRef.current = i - 1;
-          if (i - 1 <= 0) {
-            if (jRef.current) {
-              clearInterval(jRef.current);
-            }
-            N(null);
-          }
-          return Math.max(0, i - 1);
-        });
-      }, 1000);
-      return () => {
-        if (jRef.current) {
-          clearInterval(jRef.current);
-        }
-      };
-    }
-  }, [l, g, v]);
-  React.useEffect(() => {
-    if (I.length === 0) {
-      return;
-    }
-    const i = setTimeout(() => setI([]), 1300);
-    return () => clearTimeout(i);
-  }, [I.length]);
-  const N = React.useCallback(
-    (i) => {
-      if (g) {
-        return;
-      }
-      const s = h[v];
-      if (!s) {
-        return;
-      }
-      const o = i === s.correcta;
-      setW(i);
-      setG(true);
-      setX(o);
-      if (jRef.current) {
-        clearInterval(jRef.current);
-      }
-      if (o) {
+
+  const pregunta = preguntas[indice];
+
+  const responder = React.useCallback(
+    (respuesta) => {
+      if (respondida || !pregunta) return;
+      const ok = respuesta === pregunta.correcta;
+      setElegida(respuesta);
+      setRespondida(true);
+      clearInterval(relojRef.current);
+      setRespuestas((r) => [...r, { es: pregunta.correcta, zh: pregunta.preguntaChino, ok }]);
+      if (ok) {
         playCorrect();
-        const b = GRef.current;
-        const u = Math.floor(b * 15);
-        const p = k * 10;
-        const m = 100 + u + p;
-        const U = Math.floor(m * P);
-        setIa((x) => x + U);
-        setY((x) => x + 1);
-        setK((x) => {
-          const ga = x + 1;
-          setJa((Da) => {
-            const ha = Math.max(Da, ga);
-            localStorage.setItem("kahoot_beststreak", String(ha));
-            return ha;
-          });
-          return ga;
-        });
-        setP((x) => Math.min(x + 0.5, 4));
-        setColor("rgba(57,255,20,0.2)");
-        setBounce(true);
-        setTimeout(() => setBounce(false), 600);
-        const text = u > 50 ? `+${U} Speed!` : `+${U}`;
-        setI((x) => [
-          ...x,
-          {
-            id: Date.now() + Math.random(),
-            text,
-            life: 1.5,
-            x: Math.random() * 40 - 20,
-          },
-        ]);
-        if (u > 50) {
-          setDa("¡Speed Bonus!");
-        }
-        setTimeout(() => setDa(null), 1200);
+        const rapidez = Math.floor(segundosRef.current * 15);
+        const ganados = Math.floor((100 + rapidez + racha * 10) * multiplicador);
+        const nuevaRacha = racha + 1;
+        setPuntos((x) => x + ganados);
+        setAciertos((x) => x + 1);
+        setRacha(nuevaRacha);
+        setMejorRacha((m) => Math.max(m, nuevaRacha));
+        try {
+          const guardada = parseInt(localStorage.getItem("kahoot_beststreak") || "0", 10);
+          if (nuevaRacha > guardada) localStorage.setItem("kahoot_beststreak", String(nuevaRacha));
+        } catch {}
+        setMultiplicador((x) => Math.min(x + 0.5, 4));
+        setSumas((x) => [...x, { id: Date.now() + Math.random(), texto: `+${ganados}`, dx: Math.random() * 40 - 20 }]);
+        if (rapidez > 50) setBonus("¡Rapidísimo! · 神速！");
+        setTimeout(() => setBonus(null), 1200);
+        // Estallido sobre la ficha correcta (ya pintada en verde en el siguiente fotograma)
+        requestAnimationFrame(() => fx.acierto({ es: pregunta.correcta, zh: pregunta.preguntaChino, desde: document.querySelector(".kq-ficha--bien") || tableroRef.current, racha: nuevaRacha }));
       } else {
         playWrong();
-        setK(0);
-        setP(1);
-        setSa(true);
-        setColor("rgba(255,56,96,0.25)");
-        setTimeout(() => {
-          setSa(false);
-        }, 500);
+        setRacha(0);
+        setMultiplicador(1);
+        fx.fallo({ es: pregunta.correcta, zh: pregunta.preguntaChino, nota: respuesta === null ? "¡Tiempo! La respuesta · 时间到！答案" : "La respuesta · 正确答案" });
       }
-      setTimeout(() => setColor(null), 350);
       setTimeout(() => {
-        if (v + 1 >= h.length) {
-          setL("result");
-          if (y + (o ? 1 : 0) > h.length / 2) {
-            playWin();
-          } else {
-            playLose();
-          }
+        if (indice + 1 >= preguntas.length) {
+          const totalAciertos = aciertos + (ok ? 1 : 0);
+          if (totalAciertos) addXp(totalAciertos * 2);
+          if (totalAciertos > preguntas.length / 2) playWin();
+          else playLose();
+          setFase("result");
         } else {
-          setUa("out");
+          setSaliendo(true);
           setTimeout(() => {
-            setV((b) => b + 1);
-            setQ(20);
-            GRef.current = 20;
-            setW(null);
-            setG(false);
-            setUa("in");
-            setRa(false);
-            setTimeout(() => setRa(true), 80);
-          }, 350);
+            setIndice((x) => x + 1);
+            setSegundos(TIEMPO_PREGUNTA);
+            segundosRef.current = TIEMPO_PREGUNTA;
+            setElegida(null);
+            setRespondida(false);
+            setSaliendo(false);
+          }, 380);
         }
-      }, 1800);
+      }, 2200);
     },
-    [g, h, v, k, P, y, playCorrect, playWrong, playWin, playLose],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [respondida, pregunta, racha, multiplicador, indice, preguntas.length, aciertos, playCorrect, playWrong, playWin, playLose],
   );
+  const responderRef = React.useRef(responder);
+  responderRef.current = responder;
+
+  // Reloj de cada pregunta
   React.useEffect(() => {
-    if (l !== "playing" || g) {
-      return;
-    }
-    const i = {
-      1: 0,
-      2: 1,
-      3: 2,
-      4: 3,
-      a: 0,
-      b: 1,
-      c: 2,
-      d: 3,
+    if (fase !== "playing" || respondida) return undefined;
+    relojRef.current = setInterval(() => {
+      setSegundos((s) => {
+        const quedan = Math.max(0, s - 1);
+        segundosRef.current = quedan;
+        if (quedan === 0) {
+          clearInterval(relojRef.current);
+          setTimeout(() => responderRef.current(null), 0);
+        }
+        return quedan;
+      });
+    }, 1000);
+    return () => clearInterval(relojRef.current);
+  }, [fase, respondida, indice]);
+
+  // Las sumas «+120» desaparecen solas
+  React.useEffect(() => {
+    if (!sumas.length) return undefined;
+    const t = setTimeout(() => setSumas([]), 1300);
+    return () => clearTimeout(t);
+  }, [sumas.length]);
+
+  // Teclado: 1–4 o A–D
+  React.useEffect(() => {
+    if (fase !== "playing" || respondida) return undefined;
+    const teclas = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 };
+    const alPulsar = (evento) => {
+      const n = teclas[evento.key.toLowerCase()];
+      if (n !== undefined && pregunta?.opciones?.[n]) responderRef.current(pregunta.opciones[n]);
     };
-    const s = (o) => {
-      const b = i[o.key.toLowerCase()];
-      if (b === undefined) {
-        return;
-      }
-      const u = h[v];
-      if (u?.allAnswers?.[b]) {
-        N(u.allAnswers[b]);
-      }
-    };
-    window.addEventListener("keydown", s);
-    return () => window.removeEventListener("keydown", s);
-  }, [l, g, v, h, N]);
-  const onClick = () => {
-    playClick();
-    setL("select");
-    setOa(null);
-    setH([]);
-    setV(0);
-    setIa(0);
-    setY(0);
-    setQ(20);
-    setW(null);
-    setG(false);
-    setK(0);
-    setP(1);
-    setI([]);
-    setX(null);
-    setColor(null);
-    setDa(null);
-    setUa("idle");
-  };
-  const expression = React.useMemo(() => {
-    if (l === "select") {
-      return "happy";
-    }
-    if (l === "result") {
-      if (y > h.length / 2) {
-        return "celebrating";
-      }
-      return "sad";
-    }
-    if (g) {
-      if (X) {
-        return "excited";
-      }
-      return "shocked";
-    }
-    if (q <= 3) {
-      return "warning";
-    }
-    if (k >= 3) {
-      return "excited";
-    }
-    return "neutral";
-  }, [l, g, X, q, y, h.length, k]);
-  const active = l === "result" && y > h.length / 2;
-  const O = `
-    @keyframes mascotFloat { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-10px) rotate(2deg)} }
-    @keyframes mascotSuperBounce { 0%{transform:translateY(0) scale(1)} 30%{transform:translateY(-20px) scale(1.1)} 60%{transform:translateY(5px) scale(0.95)} 100%{transform:translateY(0) scale(1)} }
-    @keyframes mascotSpin { 0%,100%{transform:rotate(0)} 50%{transform:rotate(10deg)} }
-    @keyframes mascotWiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-5deg)} 75%{transform:rotate(5deg)} }
-    @keyframes mascotWarningShake { 0%,100%{transform:translateX(0) rotate(0)} 20%{transform:translateX(-4px) rotate(-3deg)} 40%{transform:translateX(4px) rotate(3deg)} 60%{transform:translateX(-3px) rotate(-2deg)} 80%{transform:translateX(3px) rotate(2deg)} }
-    @keyframes mascotQuestionBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
-    @keyframes starTwinkle { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
-    @keyframes confettiExplode { 0%{transform:translateY(50vh) translateX(0) rotate(0);opacity:1} 100%{transform:translateY(-20vh) translateX(var(--end-x)) rotate(720deg);opacity:0} }
-    @keyframes particleFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-30px) scale(1.3)} }
-    @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
-    @keyframes timerNormalPulse { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.1)} }
-    @keyframes timerWarnPulse { 0%,100%{transform:scale(1);filter:brightness(1)} 50%{transform:scale(1.05);filter:brightness(1.2)} }
-    @keyframes timerPanicPulse { 0%,100%{transform:scale(1);filter:brightness(1)} 50%{transform:scale(1.2);filter:brightness(1.6);text-shadow:0 0 40px #ff3860,0 0 80px #ff3860,0 0 120px #ff3860} }
-    @keyframes streakPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
-    @keyframes streakGoldConfetti { 0%{transform:translateY(0) scale(1);opacity:0.8} 50%{transform:translateY(-20px) scale(1.2);opacity:1} 100%{transform:translateY(-40px) scale(0.8);opacity:0} }
-    @keyframes streakGlow { 0%{box-shadow:0 0 30px rgba(255,214,0,0.3),0 0 60px rgba(255,214,0,0.15)} 100%{box-shadow:0 0 50px rgba(255,214,0,0.5),0 0 100px rgba(255,214,0,0.25)} }
-    @keyframes flameFlicker { 0%{transform:scale(1) rotate(-5deg)} 100%{transform:scale(1.2) rotate(5deg)} }
-    @keyframes streak-enter { 0%{opacity:0;transform:translateY(-20px) scale(0.8)} 60%{opacity:1;transform:translateY(5px) scale(1.1)} 100%{transform:translateY(0) scale(1)} }
-    @keyframes question-enter { 0%{opacity:0;transform:translateY(40px) scale(0.95) rotateX(-5deg)} 60%{opacity:1;transform:translateY(-5px) scale(1.02) rotateX(2deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotateX(0)} }
-    @keyframes question-out { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-40px) scale(0.95) rotateX(5deg)} }
-    @keyframes cardEnter { 0%{opacity:0;transform:translateY(40px) scale(0.9)} 100%{opacity:1;transform:translateY(0) scale(1)} }
-    @keyframes card3DHover { 0%{transform:translateY(0) rotateX(0) rotateY(0)} 100%{transform:translateY(-8px) rotateX(4deg) rotateY(2deg)} }
-    @keyframes buttonAppear { 0%{opacity:0;transform:translateY(30px) scale(0.9)} 60%{opacity:1;transform:translateY(-3px) scale(1.02)} 100%{opacity:1;transform:translateY(0) scale(1)} }
-    @keyframes buttonPulse { 0%,100%{box-shadow:0 0 20px var(--shadow-color)33} 50%{box-shadow:0 0 40px var(--shadow-color)66,0 0 60px var(--shadow-color)33} }
-    @keyframes shakeScreen { 0%{transform:translate(0,0)} 10%{transform:translate(-8px,-4px)} 20%{transform:translate(8px,4px)} 30%{transform:translate(-6px,6px)} 40%{transform:translate(6px,-6px)} 50%{transform:translate(-4px,-2px)} 60%{transform:translate(4px,2px)} 70%{transform:translate(-2px,4px)} 80%{transform:translate(2px,-4px)} 90%{transform:translate(-1px,1px)} 100%{transform:translate(0,0)} }
-    @keyframes flash-overlay { 0%{opacity:0.6} 100%{opacity:0} }
-    @keyframes bounce-in { 0%{opacity:0;transform:scale(0.7)} 60%{opacity:1;transform:scale(1.15)} 100%{transform:scale(1)} }
-    @keyframes trophySpin { 0%,100%{transform:rotateY(0) scale(1)} 50%{transform:rotateY(180deg) scale(1.1)} }
-    @keyframes trophyFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    @keyframes podiumBounce { 0%{opacity:0;transform:translateY(60px) scale(0.8)} 60%{opacity:1;transform:translateY(-5px) scale(1.05)} 100%{opacity:1;transform:translateY(0) scale(1)} }
-    @keyframes podiumGlow { 0%{box-shadow:0 0 40px rgba(255,214,0,0.3)} 100%{box-shadow:0 0 80px rgba(255,214,0,0.6),0 0 120px rgba(255,214,0,0.3)} }
-    @keyframes podiumShine { 0%{filter:brightness(1)} 50%{filter:brightness(1.3)} 100%{filter:brightness(1)} }
-    @keyframes speedBonus { 0%{opacity:0;transform:translateY(20px) scale(0.8)} 20%{opacity:1;transform:translateY(-5px) scale(1.1)} 80%{opacity:1;transform:translateY(-5px) scale(1)} 100%{opacity:0;transform:translateY(-30px) scale(0.9)} }
-    @keyframes kahootFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
-    @keyframes kahootTitlePulse { from{filter:drop-shadow(0 0 50px rgba(255,56,96,0.5)) brightness(1)} to{filter:drop-shadow(0 0 100px rgba(255,56,96,0.7)) brightness(1.15)} }
-    @keyframes borderRotate { 0%{background-position:0% 50%} 100%{background-position:200% 50%} }
-    @keyframes shineRotate { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
-    @keyframes gradientBg { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-    @keyframes neonPulse { 0%,100%{opacity:0.7} 50%{opacity:1} }
-    @keyframes floating3D { 0%,100%{transform:translateY(0) translateZ(0) rotateX(0)} 50%{transform:translateY(-6px) translateZ(20px) rotateX(2deg)} }
-    @keyframes glowTextPulse { 0%,100%{text-shadow:0 0 20px var(--glow-color),0 0 40px var(--glow-color)66} 50%{text-shadow:0 0 30px var(--glow-color),0 0 60px var(--glow-color)88,0 0 90px var(--glow-color)44} }
-    @keyframes answerCorrectBurst { 0%{transform:scale(1) translateZ(0)} 30%{transform:scale(1.08) translateZ(60px)} 60%{transform:scale(1.04) translateZ(40px)} 100%{transform:scale(1.04) translateZ(40px)} }
-    @keyframes answerWrongShake { 0%{transform:translateX(0) translateZ(0)} 15%{transform:translateX(-8px) translateZ(0)} 30%{transform:translateX(8px) translateZ(0)} 45%{transform:translateX(-5px) translateZ(0)} 60%{transform:translateX(5px) translateZ(0)} 75%{transform:translateX(-2px) translateZ(0)} 100%{transform:translateX(0) translateZ(0)} }
-    @keyframes moduleCardGlow { 0%{box-shadow:0 0 20px rgba(255,56,96,0.15),0 10px 30px rgba(0,0,0,0.3)} 50%{box-shadow:0 0 40px rgba(255,56,96,0.3),0 15px 50px rgba(0,0,0,0.4)} 100%{box-shadow:0 0 20px rgba(255,56,96,0.15),0 10px 30px rgba(0,0,0,0.3)} }
-    @keyframes questionCardGlow { 0%{box-shadow:0 0 40px rgba(255,0,170,0.15),0 20px 60px rgba(0,0,0,0.4),inset 0 0 60px rgba(255,255,255,0.02)} 50%{box-shadow:0 0 70px rgba(255,0,170,0.25),0 25px 80px rgba(0,0,0,0.5),inset 0 0 80px rgba(255,255,255,0.04)} 100%{box-shadow:0 0 40px rgba(255,0,170,0.15),0 20px 60px rgba(0,0,0,0.4),inset 0 0 60px rgba(255,255,255,0.02)} }
-    @keyframes progressGlow { 0%{box-shadow:0 0 20px rgba(32,128,255,0.6),0 0 40px rgba(255,56,96,0.3)} 50%{box-shadow:0 0 35px rgba(32,128,255,0.8),0 0 70px rgba(255,56,96,0.5)} 100%{box-shadow:0 0 20px rgba(32,128,255,0.6),0 0 40px rgba(255,56,96,0.3)} }
-    @keyframes scoreFloat { 0%,100%{transform:translateY(0) translateZ(0)} 50%{transform:translateY(-4px) translateZ(15px)} }
-    @keyframes answerHoverGlow { 0%{box-shadow:0 0 20px var(--shadow-color)33,0 8px 20px rgba(0,0,0,0.2)} 50%{box-shadow:0 0 50px var(--shadow-color)66,0 0 80px var(--shadow-color)33,0 12px 40px rgba(0,0,0,0.3)} 100%{box-shadow:0 0 20px var(--shadow-color)33,0 8px 20px rgba(0,0,0,0.2)} }
-    @keyframes flipIn3D { 0%{opacity:0;transform:perspective(1000px) rotateY(-90deg) translateZ(-100px)} 60%{opacity:1;transform:perspective(1000px) rotateY(10deg) translateZ(20px)} 100%{opacity:1;transform:perspective(1000px) rotateY(0) translateZ(0)} }
-    @keyframes slideOut3D { 0%{opacity:1;transform:perspective(1000px) rotateX(0) translateZ(0)} 100%{opacity:0;transform:perspective(1000px) rotateX(15deg) translateZ(-200px) translateY(-60px)} }
-    @keyframes neonBorderSweep { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-    @keyframes correctAnswerGlow { 0%,100%{box-shadow:0 0 50px rgba(57,255,20,0.5),0 0 100px rgba(57,255,20,0.25),inset 0 0 30px rgba(57,255,20,0.1)} 50%{box-shadow:0 0 80px rgba(57,255,20,0.7),0 0 150px rgba(57,255,20,0.4),inset 0 0 50px rgba(57,255,20,0.2)} }
-    @keyframes wrongAnswerGlow { 0%,100%{box-shadow:0 0 30px rgba(255,56,96,0.4),0 0 60px rgba(255,56,96,0.2)} 50%{box-shadow:0 0 50px rgba(255,56,96,0.6),0 0 100px rgba(255,56,96,0.3)} }
-    @keyframes resultCardFloat { 0%,100%{transform:translateY(0) rotateX(0) rotateY(0)} 50%{transform:translateY(-8px) rotateX(3deg) rotateY(-2deg)} }
-    .animate-streak-enter { animation: streak-enter 0.5s ease-out both; }
-    .animate-question-enter { animation: question-enter 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-    .animate-question-out { animation: question-out 0.35s ease-in both; }
-    .animate-bounce-in { animation: bounce-in 0.5s ease-out both; }
-    .animate-flash-overlay { animation: flash-overlay 0.35s ease-out forwards; }
-    .animate-shake { animation: shakeScreen 0.5s ease-in-out both; }
-    .animate-flip-in-3d { animation: flipIn3D 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-    .animate-slide-out-3d { animation: slideOut3D 0.4s ease-in both; }
-  `;
-  if (l === "select") {
+    window.addEventListener("keydown", alPulsar);
+    return () => window.removeEventListener("keydown", alPulsar);
+  }, [fase, respondida, pregunta]);
+
+  // El Rey Mono avisa cuando queda poco tiempo
+  React.useEffect(() => {
+    if (fase === "playing" && !respondida && segundos === 5) fx.mono("guino", "¡Rápido, quedan 5 segundos!", "快！还有5秒！");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [segundos]);
+
+  if (fase === "select") {
     return (
-      <StarfieldBackground>
-        <Component />
-        <JComponent expression={expression} bounce={bounce} />
-        <div
-          className="max-w-6xl mx-auto px-4 py-6 md:py-8 min-h-screen relative z-10"
-          style={{
-            perspective: "1200px",
-          }}
-        >
-          <SoundToggles />
-          <Link
-            to="/juegos"
-            onClick={() => playClick()}
-            className="inline-flex items-center gap-2 text-white/60 hover:text-cyan-300 transition-colors mb-6 text-sm font-bold drop-shadow-lg hover:drop-shadow-cyan-400/50"
-          >
-            <ArrowLeftIcon size={18} /> Volver / 返回
-          </Link>
-          <div className="text-center mb-8 md:mb-12">
-            <div
-              className="w-20 h-20 md:w-24 md:h-24 rounded-3xl flex items-center justify-center mx-auto mb-4 relative"
-              style={{
-                background: "linear-gradient(135deg,#ff3860,#ff00aa)",
-                boxShadow: "0 0 50px rgba(255,56,96,0.5), 0 0 100px rgba(255,0,170,0.3)",
-                animation: "kahootFloat 3s ease-in-out infinite",
-              }}
-            >
-              <ZapIcon
-                size={44}
-                className="text-white drop-shadow-lg"
-                style={{
-                  animation: "trophyFloat 2s ease-in-out infinite",
-                }}
-              />
-              <div
-                className="absolute inset-0 rounded-3xl"
-                style={{
-                  background: "linear-gradient(135deg,transparent,rgba(255,255,255,0.2))",
-                  animation: "shineRotate 4s linear infinite",
-                }}
-              />
+      <>
+        <SoundToggles />
+        <SelectorTemaJuego juego="kahoot" error={error} onIniciar={empezar} />
+      </>
+    );
+  }
+
+  const total = preguntas.length;
+  const precision = total ? Math.round((aciertos / total) * 100) : 0;
+  const tiempoPct = Math.max(0, Math.min(100, (segundos / TIEMPO_PREGUNTA) * 100));
+  const tonoTiempo = segundos <= 3 ? "rojo" : segundos <= 6 ? "oro" : "jade";
+  const acerto = respondida && elegida === pregunta?.correcta;
+
+  return (
+    <Escena3D tema="kahoot" className={`kq3${racha >= 3 ? " kq3--fuego" : ""}${respondida ? (acerto ? " kq3--bien" : " kq3--mal") : ""}`} fondo={<FocosEscenario />}>
+      <CintaTemaJuego />
+      <SoundToggles />
+      <BarraJuego titulo="Kahoot Quiz" tituloZh="抢答竞赛" alVolver={() => playClick()}>
+        <Placa icono={<TrophyIcon size={16} />} valor={puntos} etiqueta="Puntos · 分" />
+        <Placa icono={<ZapIcon size={16} />} valor={`x${multiplicador.toFixed(1)}`} etiqueta="Bonus · 倍" tono="rojo" pulso={multiplicador >= 2} />
+        {racha >= 2 && <Placa icono={<FlameIcon size={16} />} valor={racha} etiqueta="Racha · 连击" tono="rojo" pulso />}
+        <Placa icono={<TimerIcon size={16} />} valor={`${Math.min(indice + 1, total)}/${total}`} etiqueta="Pregunta · 题" tono="tinta" />
+      </BarraJuego>
+
+      <div className="kq-progreso" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={indice} aria-label="Progreso · 进度">
+        {preguntas.map((_, n) => (
+          <i key={n} className={n < indice ? "kq-hecho" : n === indice ? "kq-actual" : ""} />
+        ))}
+      </div>
+
+      {pregunta && fase !== "cuenta" && (
+        <div className="kq-mesa kq3-mesa">
+          {!respondida && segundos <= 5 && segundos > 0 && (
+            <span className="kq3-ultimos" key={`u${segundos}`} aria-hidden="true">
+              {segundos}
+            </span>
+          )}
+          <div key={indice} ref={tableroRef} className={`kq-tablero kq3-tablero ${saliendo ? "kq-tablero--sale" : ""}`}>
+            <span className="kq-cuerda kq-cuerda--i" aria-hidden="true" />
+            <span className="kq-cuerda kq-cuerda--d" aria-hidden="true" />
+            <span className="kq3-fuego" aria-hidden="true" />
+            <div className={`kq-reloj kq-reloj--${tonoTiempo} kq3-reloj`} style={{ "--pct": `${tiempoPct}%` }} aria-label={`Quedan ${segundos} segundos · 剩余秒数`}>
+              <b key={segundos}>{segundos}</b>
             </div>
-            <h1
-              className="text-4xl md:text-7xl font-black mb-2 tracking-tight"
-              style={{
-                background: "linear-gradient(135deg,#ff3860 0%,#ff00aa 40%,#ffd600 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                filter: "drop-shadow(0 0 50px rgba(255,56,96,.5))",
-                animation: "kahootTitlePulse 3s ease-in-out infinite alternate",
-              }}
-            >
-              Kahoot Quiz
-            </h1>
-            <p className="text-white/50 text-base md:text-lg font-medium drop-shadow-sm">
-              Selecciona un módulo para comenzar / 选择模块开始
+            <p className="kq-etiqueta">¿Cómo se dice en español? · 西班牙语怎么说？</p>
+            <p className="kq-pregunta" lang="zh-CN">
+              {pregunta.preguntaChino}
             </p>
-            {ca && (
-              <div
-                className="mt-4 mx-auto max-w-lg p-4 rounded-xl text-sm font-bold animate-bounce-in"
-                style={{
-                  background: "rgba(255,68,68,.12)",
-                  border: "1px solid rgba(255,68,68,.4)",
-                  color: "#ff6b35",
-                  boxShadow: "0 0 20px rgba(255,68,68,.2)",
-                }}
-              >
-                {ca}
-              </div>
-            )}
+            <span className="kq-esquina kq-esquina--1" aria-hidden="true" />
+            <span className="kq-esquina kq-esquina--2" aria-hidden="true" />
+            <span className="kq-esquina kq-esquina--3" aria-hidden="true" />
+            <span className="kq-esquina kq-esquina--4" aria-hidden="true" />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
-            {Z.map((i, s) => (
-              <button
-                key={i.id}
-                onClick={() => pa(i.id)}
-                className="group relative rounded-2xl md:rounded-3xl p-5 md:p-6 text-left cursor-pointer block overflow-hidden transition-all duration-500"
-                style={{
-                  background: "linear-gradient(180deg,rgba(14,22,64,.65),rgba(5,8,27,.5))",
-                  border: "1px solid rgba(255,255,255,.14)",
-                  backdropFilter: "blur(14px)",
-                  transformStyle: "preserve-3d",
-                  animation: `cardEnter 0.6s ${s * 0.08}s ease-out both, moduleCardGlow 4s ease-in-out infinite`,
-                  transition:
-                    "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease, border-color 0.4s ease",
-                }}
-                onMouseEnter={(o) => {
-                  o.currentTarget.style.transform =
-                    "translateY(-14px) scale(1.04) rotateX(6deg) rotateY(3deg) translateZ(30px)";
-                  o.currentTarget.style.boxShadow =
-                    "0 0 60px rgba(255,56,96,.5),0 0 120px rgba(255,0,170,.25),0 25px 60px rgba(0,0,0,.5)";
-                  o.currentTarget.style.borderColor = "#ff3860cc";
-                }}
-                onMouseLeave={(o) => {
-                  o.currentTarget.style.transform = "";
-                  o.currentTarget.style.boxShadow = "";
-                  o.currentTarget.style.borderColor = "rgba(255,255,255,.14)";
-                }}
-              >
-                <div
-                  className="absolute -inset-[2px] rounded-[26px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                  style={{
-                    background: "linear-gradient(90deg, #ff386000, #ff3860, #ff00aa, #00d4ff, #ff386000)",
-                    backgroundSize: "200% 100%",
-                    animation: "borderRotate 3s linear infinite",
-                    zIndex: -1,
-                  }}
-                />
-                <div className="flex items-center gap-3 mb-3">
-                  <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-lg shadow-lg"
-                    style={{
-                      background: "rgba(255,0,170,.2)",
-                      boxShadow: "0 0 15px rgba(255,0,170,.3)",
-                      animation: "neonPulse 2s ease-in-out infinite",
-                    }}
-                  >
-                    <BookOpenIcon
-                      size={22}
-                      style={{
-                        color: "#ff00aa",
-                      }}
-                    />
-                  </div>
-                  <div>
-                    <p
-                      className="text-sm md:text-base font-black text-white drop-shadow-md"
-                      style={{
-                        textShadow: "0 0 10px rgba(255,255,255,.2)",
-                      }}
-                    >
-                      {i.titulo}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <p
-                    className="text-xs font-bold"
-                    style={{
-                      color: "rgba(207,216,255,.5)",
-                    }}
-                  >
-                    {i.preguntas?.length || 20} preguntas / 题
-                  </p>
-                  <Gamepad2Icon
-                    size={16}
-                    className="text-white/20 group-hover:text-white/60 transition-colors"
-                  />
-                </div>
-              </button>
+
+          <div className="kq-flotantes" aria-hidden="true">
+            {bonus && <span className="kq-bonus">{bonus}</span>}
+            {sumas.map((s) => (
+              <span key={s.id} className="kq-suma" style={{ "--dx": `${s.dx}px` }}>
+                {s.texto}
+              </span>
             ))}
           </div>
-          <style>{O}</style>
-        </div>
-      </StarfieldBackground>
-    );
-  }
-  if (l === "result") {
-    const won = y > h.length / 2;
-    const s = h.length > 0 ? Math.round((y / h.length) * 100) : 0;
-    return (
-      <StarfieldBackground>
-        <Component />
-        <JComponent expression={expression} bounce={bounce} />
-        <Ya1Component active={active} />
-        <div
-          className="max-w-2xl mx-auto px-4 py-6 md:py-8 min-h-screen flex flex-col items-center justify-center text-center relative z-10"
-          style={{
-            perspective: "1200px",
-          }}
-        >
-          <SoundToggles />
-          <div
-            className="w-24 h-24 md:w-32 md:h-32 rounded-full flex items-center justify-center mb-6 relative"
-            style={{
-              background: won
-                ? "linear-gradient(135deg,#ffd600,#ff3860)"
-                : "linear-gradient(135deg,#2080ff,#39ff14)",
-              boxShadow: won
-                ? "0 0 60px rgba(255,214,0,0.4), 0 0 120px rgba(255,56,96,0.2)"
-                : "0 0 60px rgba(32,128,255,0.4), 0 0 120px rgba(57,255,20,0.2)",
-              animation: "trophySpin 3s ease-in-out infinite",
-            }}
-          >
-            <TrophyIcon
-              size={52}
-              className="text-white drop-shadow-lg"
-              style={{
-                animation: "trophyFloat 2s ease-in-out infinite",
-              }}
-            />
-          </div>
-          <h1
-            className="text-4xl md:text-7xl font-black mb-2 tracking-tight animate-bounce-in"
-            style={{
-              background: won
-                ? "linear-gradient(135deg,#ffd600,#ff3860)"
-                : "linear-gradient(135deg,#2080ff,#39ff14)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              filter: won
-                ? "drop-shadow(0 0 40px rgba(255,214,0,.5))"
-                : "drop-shadow(0 0 40px rgba(57,255,20,.4))",
-            }}
-          >
-            ¡Resultados!
-          </h1>
-          <p className="text-white/50 mb-6 md:mb-8 font-medium">Resultados / 结果</p>
-          <BaComponent won={won} />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 w-full mb-8 md:mb-10 max-w-2xl">
-            <div
-              className="rounded-2xl md:rounded-3xl p-4 md:p-6 relative overflow-hidden group"
-              style={{
-                background: "linear-gradient(180deg,rgba(14,22,64,.6),rgba(5,8,27,.45))",
-                border: "1px solid rgba(255,255,255,.12)",
-                backdropFilter: "blur(14px)",
-                transformStyle: "preserve-3d",
-                animation: "cardEnter 0.5s 0.1s ease-out both, resultCardFloat 6s ease-in-out infinite",
-                transition: "transform 0.4s ease, box-shadow 0.4s ease",
-              }}
-              onMouseEnter={(o) => {
-                o.currentTarget.style.transform =
-                  "perspective(600px) rotateX(4deg) rotateY(-3deg) translateZ(20px) scale(1.03)";
-                o.currentTarget.style.boxShadow = "0 0 50px rgba(255,214,0,0.3),0 20px 60px rgba(0,0,0,0.5)";
-              }}
-              onMouseLeave={(o) => {
-                o.currentTarget.style.transform = "";
-                o.currentTarget.style.boxShadow = "";
-              }}
-            >
-              <div
-                className="absolute -inset-[1px] rounded-[18px] opacity-40 group-hover:opacity-60 transition-opacity"
-                style={{
-                  background: "linear-gradient(135deg,#ffd600,#ff3860)",
-                  filter: "blur(15px)",
-                  zIndex: -1,
-                }}
-              />
-              <p className="text-xs text-white/40 mb-1 font-bold">Score</p>
-              <p
-                className="text-3xl md:text-4xl font-black"
-                style={{
-                  color: "#ffd600",
-                  textShadow: "0 0 25px rgba(255,214,0,.6), 0 0 50px rgba(255,214,0,.3)",
-                }}
-              >
-                {ia}
-              </p>
-            </div>
-            <div
-              className="rounded-2xl md:rounded-3xl p-4 md:p-6 relative overflow-hidden group"
-              style={{
-                background: "linear-gradient(180deg,rgba(14,22,64,.6),rgba(5,8,27,.45))",
-                border: "1px solid rgba(255,255,255,.12)",
-                backdropFilter: "blur(14px)",
-                transformStyle: "preserve-3d",
-                animation: "cardEnter 0.5s 0.2s ease-out both, resultCardFloat 6s ease-in-out infinite 1s",
-                transition: "transform 0.4s ease, box-shadow 0.4s ease",
-              }}
-              onMouseEnter={(o) => {
-                o.currentTarget.style.transform =
-                  "perspective(600px) rotateX(4deg) rotateY(3deg) translateZ(20px) scale(1.03)";
-                o.currentTarget.style.boxShadow = "0 0 50px rgba(57,255,20,0.3),0 20px 60px rgba(0,0,0,0.5)";
-              }}
-              onMouseLeave={(o) => {
-                o.currentTarget.style.transform = "";
-                o.currentTarget.style.boxShadow = "";
-              }}
-            >
-              <div
-                className="absolute -inset-[1px] rounded-[18px] opacity-40 group-hover:opacity-60 transition-opacity"
-                style={{
-                  background: "linear-gradient(135deg,#39ff14,#00d4ff)",
-                  filter: "blur(15px)",
-                  zIndex: -1,
-                }}
-              />
-              <p className="text-xs text-white/40 mb-1 font-bold">Correctas</p>
-              <p
-                className="text-3xl md:text-4xl font-black"
-                style={{
-                  color: "#39ff14",
-                  textShadow: "0 0 25px rgba(57,255,20,.6), 0 0 50px rgba(57,255,20,.3)",
-                }}
-              >
-                {y}/{h.length}
-              </p>
-            </div>
-            <div
-              className="rounded-2xl md:rounded-3xl p-4 md:p-6 relative overflow-hidden group"
-              style={{
-                background: "linear-gradient(180deg,rgba(14,22,64,.6),rgba(5,8,27,.45))",
-                border: "1px solid rgba(255,255,255,.12)",
-                backdropFilter: "blur(14px)",
-                transformStyle: "preserve-3d",
-                animation: "cardEnter 0.5s 0.3s ease-out both, resultCardFloat 6s ease-in-out infinite 2s",
-                transition: "transform 0.4s ease, box-shadow 0.4s ease",
-              }}
-              onMouseEnter={(o) => {
-                o.currentTarget.style.transform =
-                  "perspective(600px) rotateX(4deg) rotateY(-3deg) translateZ(20px) scale(1.03)";
-                o.currentTarget.style.boxShadow = "0 0 50px rgba(255,56,96,0.3),0 20px 60px rgba(0,0,0,0.5)";
-              }}
-              onMouseLeave={(o) => {
-                o.currentTarget.style.transform = "";
-                o.currentTarget.style.boxShadow = "";
-              }}
-            >
-              <div
-                className="absolute -inset-[1px] rounded-[18px] opacity-40 group-hover:opacity-60 transition-opacity"
-                style={{
-                  background: "linear-gradient(135deg,#ff3860,#ff00aa)",
-                  filter: "blur(15px)",
-                  zIndex: -1,
-                }}
-              />
-              <p className="text-xs text-white/40 mb-1 font-bold">Precisión</p>
-              <p
-                className="text-3xl md:text-4xl font-black"
-                style={{
-                  color: "#ff3860",
-                  textShadow: "0 0 25px rgba(255,56,96,.5), 0 0 50px rgba(255,56,96,.3)",
-                }}
-              >
-                {s}%
-              </p>
-            </div>
-            <div
-              className="rounded-2xl md:rounded-3xl p-4 md:p-6 relative overflow-hidden group"
-              style={{
-                background: "linear-gradient(180deg,rgba(14,22,64,.6),rgba(5,8,27,.45))",
-                border: "1px solid rgba(255,255,255,.12)",
-                backdropFilter: "blur(14px)",
-                transformStyle: "preserve-3d",
-                animation: "cardEnter 0.5s 0.4s ease-out both, resultCardFloat 6s ease-in-out infinite 3s",
-                transition: "transform 0.4s ease, box-shadow 0.4s ease",
-              }}
-              onMouseEnter={(o) => {
-                o.currentTarget.style.transform =
-                  "perspective(600px) rotateX(4deg) rotateY(3deg) translateZ(20px) scale(1.03)";
-                o.currentTarget.style.boxShadow = "0 0 50px rgba(32,128,255,0.3),0 20px 60px rgba(0,0,0,0.5)";
-              }}
-              onMouseLeave={(o) => {
-                o.currentTarget.style.transform = "";
-                o.currentTarget.style.boxShadow = "";
-              }}
-            >
-              <div
-                className="absolute -inset-[1px] rounded-[18px] opacity-40 group-hover:opacity-60 transition-opacity"
-                style={{
-                  background: "linear-gradient(135deg,#2080ff,#ffd600)",
-                  filter: "blur(15px)",
-                  zIndex: -1,
-                }}
-              />
-              <p className="text-xs text-white/40 mb-1 font-bold">Mejor Racha</p>
-              <p
-                className="text-3xl md:text-4xl font-black"
-                style={{
-                  color: "#2080ff",
-                  textShadow: "0 0 25px rgba(32,128,255,.5), 0 0 50px rgba(32,128,255,.3)",
-                }}
-              >
-                {ja}
-              </p>
-            </div>
-          </div>
-          <div
-            className="flex gap-4 flex-wrap justify-center"
-            style={{
-              perspective: "800px",
-            }}
-          >
-            <button
-              onClick={onClick}
-              className="px-8 py-3 md:px-10 md:py-4 rounded-full text-white font-black text-sm md:text-base transition-all hover:scale-110 active:scale-95 hover:shadow-2xl"
-              style={{
-                background: "linear-gradient(135deg,#ff3860,#ff00aa)",
-                boxShadow: "0 0 40px rgba(255,56,96,0.5), 0 0 80px rgba(255,0,170,0.25)",
-                transformStyle: "preserve-3d",
-                transition: "transform 0.3s ease, box-shadow 0.3s ease",
-              }}
-              onMouseEnter={(o) => {
-                o.currentTarget.style.transform = "translateZ(30px) rotateX(5deg) scale(1.08)";
-                o.currentTarget.style.boxShadow =
-                  "0 0 60px rgba(255,56,96,0.7), 0 0 120px rgba(255,0,170,0.4)";
-              }}
-              onMouseLeave={(o) => {
-                o.currentTarget.style.transform = "";
-                o.currentTarget.style.boxShadow =
-                  "0 0 40px rgba(255,56,96,0.5), 0 0 80px rgba(255,0,170,0.25)";
-              }}
-            >
-              Otro módulo / 其他模块
-            </button>
-            <button
-              onClick={() => oa && pa(oa)}
-              className="px-8 py-3 md:px-10 md:py-4 rounded-full text-white font-black text-sm md:text-base transition-all hover:scale-110 active:scale-95 flex items-center gap-2 hover:shadow-2xl"
-              style={{
-                background: "linear-gradient(135deg,#2080ff,#00d4ff)",
-                boxShadow: "0 0 40px rgba(32,128,255,0.5), 0 0 80px rgba(0,212,255,0.25)",
-                transformStyle: "preserve-3d",
-                transition: "transform 0.3s ease, box-shadow 0.3s ease",
-              }}
-              onMouseEnter={(o) => {
-                o.currentTarget.style.transform = "translateZ(30px) rotateX(5deg) scale(1.08)";
-                o.currentTarget.style.boxShadow =
-                  "0 0 60px rgba(32,128,255,0.7), 0 0 120px rgba(0,212,255,0.4)";
-              }}
-              onMouseLeave={(o) => {
-                o.currentTarget.style.transform = "";
-                o.currentTarget.style.boxShadow =
-                  "0 0 40px rgba(32,128,255,0.5), 0 0 80px rgba(0,212,255,0.25)";
-              }}
-            >
-              <RotateCcwIcon size={18} /> Reintentar / 重试
-            </button>
-          </div>
-          <P_1 currentGameId="kahoot" />
-          <style>{O}</style>
-        </div>
-      </StarfieldBackground>
-    );
-  }
-  const f = h[v];
-  const Na = (v / h.length) * 100;
-  return (
-    <StarfieldBackground>
-      <Component />
-      <JComponent expression={expression} bounce={bounce} />
-      <Ya1Component active={!!(g && X)} />
-      <VaComponent color={color} />
-      <div
-        className={`max-w-4xl mx-auto px-3 md:px-4 py-6 md:py-8 min-h-screen relative z-10 transition-all duration-100 ${Sa ? "animate-shake" : ""}`}
-      >
-        <SoundToggles />
-        <div className="flex items-center justify-between mb-4 md:mb-6">
-          <Link
-            to="/juegos"
-            onClick={() => playClick()}
-            className="inline-flex items-center gap-2 text-white/60 hover:text-cyan-300 transition-colors text-sm font-bold drop-shadow-lg hover:drop-shadow-cyan-400/50"
-          >
-            <ArrowLeftIcon size={18} /> Volver / 返回
-          </Link>
-          <div className="flex items-center gap-2 md:gap-3">
-            <div
-              className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold shadow-lg transition-all hover:scale-105"
-              style={{
-                background: "rgba(255,214,0,.12)",
-                border: "1px solid rgba(255,214,0,.25)",
-                color: "#ffd600",
-                boxShadow: "0 0 15px rgba(255,214,0,.15), inset 0 0 10px rgba(255,214,0,.05)",
-                animation: "scoreFloat 3s ease-in-out infinite",
-                transformStyle: "preserve-3d",
-              }}
-            >
-              <TrophyIcon size={12} /> {ia}
-            </div>
-            <div
-              className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold shadow-lg transition-all hover:scale-105"
-              style={{
-                background: "rgba(255,0,170,.12)",
-                border: "1px solid rgba(255,0,170,.25)",
-                color: "#ff00aa",
-                boxShadow: "0 0 15px rgba(255,0,170,.15), inset 0 0 10px rgba(255,0,170,.05)",
-                animation: "scoreFloat 3s ease-in-out infinite 0.5s",
-                transformStyle: "preserve-3d",
-              }}
-            >
-              <ZapIcon size={12} /> x{P.toFixed(1)}
-            </div>
-            <div
-              className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold shadow-lg transition-all hover:scale-105"
-              style={{
-                background: "rgba(255,255,255,.06)",
-                border: "1px solid rgba(255,255,255,.12)",
-                color: "rgba(255,255,255,0.6)",
-                boxShadow: "0 0 15px rgba(255,255,255,.05)",
-                animation: "scoreFloat 3s ease-in-out infinite 1s",
-                transformStyle: "preserve-3d",
-              }}
-            >
-              <TimerIcon size={12} /> {v + 1}/{h.length}
-            </div>
-          </div>
-        </div>
-        <div
-          className="w-full h-2.5 md:h-3 rounded-full mb-4 md:mb-6 overflow-hidden relative shadow-inner"
-          style={{
-            background: "rgba(255,255,255,.06)",
-            boxShadow: "inset 0 0 10px rgba(0,0,0,0.3), 0 0 20px rgba(0,0,0,0.2)",
-          }}
-        >
-          <div
-            className="h-full rounded-full transition-all duration-700 relative"
-            style={{
-              width: `${Na}%`,
-              background: "linear-gradient(90deg,#ff3860,#ff00aa,#2080ff,#39ff14)",
-              boxShadow: "0 0 20px rgba(32,128,255,0.6), 0 0 40px rgba(255,56,96,0.3)",
-              animation: "progressGlow 3s ease-in-out infinite",
-            }}
-          >
-            <div
-              className="absolute inset-0 rounded-full"
-              style={{
-                background: "linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent)",
-                animation: "shimmer 2s linear infinite",
-              }}
-            />
-          </div>
-        </div>
-        <XaComponent streak={k} multiplier={P} />
-        <IaComponent timeLeft={q} maxTime={20} />
-        {da && (
-          <div className="fixed inset-0 pointer-events-none z-35 flex items-center justify-center">
-            <div
-              className="text-4xl md:text-6xl font-black animate-speed-bonus"
-              style={{
-                color: "#ffd600",
-                textShadow: "0 0 40px rgba(255,214,0,0.8), 0 0 80px rgba(255,214,0,0.5)",
-                WebkitTextStroke: "1px rgba(255,255,255,0.3)",
-              }}
-            >
-              {da}
-            </div>
-          </div>
-        )}
-        <div
-          className={`text-center mb-6 md:mb-8 ${ua === "in" ? "animate-question-enter" : ua === "out" ? "animate-question-out" : ""}`}
-        >
-          <div
-            className="relative inline-block mb-4 md:mb-6"
-            style={{
-              perspective: "800px",
-            }}
-          >
-            <div
-              className="absolute -inset-[3px] rounded-3xl pointer-events-none"
-              style={{
-                background: "linear-gradient(90deg, #ff3860, #ff00aa, #00d4ff, #39ff14, #ffd600, #ff3860)",
-                backgroundSize: "300% 300%",
-                animation: "borderRotate 4s linear infinite, neonPulse 2s ease-in-out infinite alternate",
-                zIndex: -1,
-                filter: "blur(2px)",
-              }}
-            />
-            <div
-              className="relative inline-block px-5 py-4 md:px-8 md:py-6 rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl z-10"
-              style={{
-                background: "linear-gradient(180deg,rgba(14,22,64,.85),rgba(5,8,27,.7))",
-                border: "1px solid rgba(255,255,255,.2)",
-                backdropFilter: "blur(20px) saturate(1.5)",
-                transformStyle: "preserve-3d",
-                boxShadow:
-                  "0 0 50px rgba(255,0,170,.2), 0 25px 80px rgba(0,0,0,.5), inset 0 0 80px rgba(255,255,255,.03)",
-                transition: "transform 0.15s ease-out, box-shadow 0.3s ease",
-                animation: "questionCardGlow 4s ease-in-out infinite",
-              }}
-              onMouseMove={(i) => {
-                const s = i.currentTarget.getBoundingClientRect();
-                const o = i.clientX - s.left;
-                const b = i.clientY - s.top;
-                const u = s.width / 2;
-                const p = s.height / 2;
-                const C = ((b - p) / p) * -12;
-                const m = ((o - u) / u) * 12;
-                i.currentTarget.style.transform = `perspective(800px) rotateX(${C}deg) rotateY(${m}deg) scale(1.03) translateZ(40px)`;
-                i.currentTarget.style.boxShadow =
-                  "0 0 70px rgba(255,0,170,.3), 0 30px 90px rgba(0,0,0,.6), inset 0 0 100px rgba(255,255,255,.05)";
-              }}
-              onMouseLeave={(i) => {
-                i.currentTarget.style.transform = "";
-                i.currentTarget.style.boxShadow = "";
-              }}
-            >
-              <div
-                className="absolute -inset-[1px] rounded-[18px] opacity-50"
-                style={{
-                  background: "linear-gradient(135deg,#ff3860,#2080ff,#00d4ff)",
-                  filter: "blur(15px)",
-                  zIndex: -1,
-                  animation: "neonPulse 3s ease-in-out infinite",
-                }}
-              />
-              <div
-                className="absolute top-0 left-0 right-0 h-0.5 opacity-80"
-                style={{
-                  background:
-                    "linear-gradient(90deg,transparent,#ff3860,#ff00aa,#00d4ff,#39ff14,transparent)",
-                  animation: "shimmer 3s linear infinite",
-                }}
-              />
-              <p
-                className="text-3xl md:text-5xl font-black text-white mb-2 md:mb-3 drop-shadow-xl"
-                style={{
-                  textShadow:
-                    "0 0 30px rgba(255,255,255,.4), 0 0 60px rgba(255,0,170,.3), 0 0 90px rgba(255,56,96,.15), 0 0 120px rgba(0,212,255,.1)",
-                }}
-              >
-                {f.preguntaChino}
-              </p>
-              <p className="text-xs md:text-sm text-white/40 font-medium">
-                Pregunta {v + 1} / 第 {v + 1} 题
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="relative h-10 mb-4 md:mb-6">
-          {I.map((i) => (
-            <div
-              key={i.id}
-              className="kahoot-floating-score absolute left-1/2 font-black text-2xl md:text-3xl pointer-events-none drop-shadow-xl"
-              style={{
-                color: "#ffd600",
-                textShadow: "0 0 25px rgba(255,214,0,.65)",
-                "--score-x": `${i.x}px`,
-              }}
-            >
-              {i.text}
-            </div>
-          ))}
-        </div>
-        <div
-          className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 max-w-3xl mx-auto"
-          style={{
-            perspective: "1200px",
-          }}
-        >
-          {f.allAnswers.map((i, s) => {
-            const o = aa[s];
-            // Fichas de respuesta lacadas y legibles (rojo, azul, oro, verde)
-            const k = KAHOOT_TILES[s % KAHOOT_TILES.length];
-            const b = i === f.correcta;
-            const u = w === i;
-            let p = {};
-            let C = "";
-            if (g) {
-              if (b) {
-                p = {
-                  background: "linear-gradient(180deg, #4cc76a, #23893f)",
-                  border: "3px solid #fff3c4",
-                  boxShadow: `0 0 50px ${o.shadow}, 0 0 100px ${o.glow}, 0 0 150px ${o.glow}88, inset 0 0 30px rgba(255,255,255,0.15)`,
-                  color: "#fff",
-                  transform: "scale(1.05) translateZ(60px)",
-                  animation:
-                    "answerCorrectBurst 0.6s ease-out forwards, correctAnswerGlow 2s ease-in-out infinite",
-                  "--shadow-color": o.shadow,
-                };
-                C = "animate-bounce-in";
-              } else if (u && !b) {
-                p = {
-                  background: "rgba(255,255,255,0.04)",
-                  border: `2px solid ${o.color}40`,
-                  color: `${o.color}60`,
-                  opacity: 0.5,
-                  transform: "scale(0.96) translateZ(0)",
-                  animation: "answerWrongShake 0.5s ease-in-out",
-                };
-              } else {
-                p = {
-                  background: "rgba(255,255,255,0.04)",
-                  border: `2px solid ${o.color}20`,
-                  color: `${o.color}40`,
-                  opacity: 0.4,
-                  transform: "scale(0.96) translateZ(0)",
-                };
-              }
-            } else {
-              p = {
-                background: `linear-gradient(180deg, ${k[0]}, ${k[1]})`,
-                border: "2px solid #f2c14e",
-                color: k[2],
-                textShadow: k[2] === "#fff" ? "0 1px 2px rgba(0,0,0,.45)" : "none",
-                boxShadow: "0 5px 0 rgba(0,0,0,.35), 0 0 14px rgba(242,193,78,.35)",
-                animation: `buttonAppear 0.5s ${s * 0.1}s ease-out both, answerHoverGlow 3s ease-in-out infinite`,
-                "--shadow-color": o.shadow,
-              };
-            }
-            return (
-              <div
-                key={i}
-                className="relative gm-no-adapt"
-                style={{
-                  perspective: "1000px",
-                }}
-              >
-                <div
-                  className="absolute -inset-[2px] rounded-2xl md:rounded-3xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  style={{
-                    background: `linear-gradient(90deg, ${o.color}, #ff00aa, #00d4ff, ${o.color})`,
-                    backgroundSize: "200% 200%",
-                    animation: "borderRotate 3s linear infinite",
-                    zIndex: -1,
-                    filter: "blur(1px)",
-                  }}
-                />
+
+          <div className={`kq-fichas kq3-fichas ${respondida ? "kq-fichas--resuelto" : ""}`}>
+            {pregunta.opciones.map((respuesta, n) => {
+              const esCorrecta = respuesta === pregunta.correcta;
+              const esElegida = elegida === respuesta;
+              const estado = !respondida ? "" : esCorrecta ? "kq-ficha--bien" : esElegida ? "kq-ficha--mal" : "kq-ficha--fuera";
+              return (
                 <button
-                  onClick={() => N(i)}
-                  disabled={g}
-                  className={`group relative rounded-2xl md:rounded-3xl p-5 md:p-6 text-base md:text-lg font-black transition-all duration-300 disabled:cursor-default flex items-center justify-center min-h-[72px] md:min-h-[88px] overflow-hidden w-full ${C}`}
-                  style={{
-                    ...p,
-                    transformStyle: "preserve-3d",
-                  }}
-                  onMouseEnter={(m) => {
-                    if (!g) {
-                      m.currentTarget.style.background = `${o.color}30`;
-                      m.currentTarget.style.boxShadow = `0 0 50px ${o.shadow}70, 0 0 90px ${o.shadow}40, 0 20px 50px ${o.shadow}30, 0 0 80px ${o.glow}50`;
-                      m.currentTarget.style.transform =
-                        "translateY(-8px) scale(1.05) translateZ(50px) rotateX(6deg) rotateY(3deg)";
-                      m.currentTarget.style.borderColor = `${o.color}ee`;
-                    }
-                  }}
-                  onMouseLeave={(m) => {
-                    if (!g) {
-                      m.currentTarget.style.background = `${o.color}18`;
-                      m.currentTarget.style.boxShadow = `0 0 18px ${o.shadow}25, 0 8px 20px rgba(0,0,0,0.2)`;
-                      m.currentTarget.style.transform = "";
-                      m.currentTarget.style.borderColor = `${o.color}50`;
-                    }
-                  }}
+                  key={`${indice}-${respuesta}`}
+                  type="button"
+                  className={`kq-ficha kq-ficha--${n % 4} kq3-ficha ${estado}`}
+                  style={{ "--n": n }}
+                  onClick={() => responder(respuesta)}
+                  disabled={respondida}
+                  aria-label={`${FORMAS[n % 4]}: ${respuesta}`}
                 >
-                  {!g && (
-                    <div
-                      className="absolute inset-0 rounded-2xl md:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                      style={{
-                        background: `linear-gradient(135deg,${o.color}00,${o.color}22)`,
-                      }}
-                    />
-                  )}
-                  {!g && (
-                    <div className="absolute inset-0 rounded-2xl md:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none overflow-hidden">
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent)",
-                          animation: "shimmer 2s linear infinite",
-                        }}
-                      />
-                    </div>
-                  )}
-                  <span
-                    className="absolute top-2 left-2 min-w-[22px] h-[22px] px-1 rounded-md flex items-center justify-center text-[11px] font-black"
-                    style={{
-                      background: "rgba(0,0,0,.45)",
-                      border: `1px solid ${o.color}70`,
-                      color: o.color,
-                      boxShadow: `0 2px 0 rgba(0,0,0,.5), 0 0 8px ${o.color}40`,
-                    }}
-                  >
-                    {s + 1}
-                  </span>
-                  <span
-                    className="drop-shadow-md relative z-10"
-                    style={{
-                      textShadow: `0 0 15px ${o.color}44`,
-                    }}
-                  >
-                    {i}
-                  </span>
-                  {g && b && (
-                    <span
-                      className="absolute top-2 right-3 text-xs md:text-sm font-black animate-bounce-in"
-                      style={{
-                        color: "#000",
-                        textShadow: "0 0 10px rgba(255,255,255,0.8)",
-                      }}
-                    >
-                      ✓
+                  <span className="kq-ficha__cara">
+                    <span className="kq-ficha__forma" aria-hidden="true">
+                      <i />
                     </span>
-                  )}
-                  {g && u && !b && (
-                    <span
-                      className="absolute top-2 right-3 text-xs md:text-sm font-black animate-bounce-in"
-                      style={{
-                        color: "#fff",
-                        textShadow: "0 0 10px rgba(255,56,96,0.8)",
-                      }}
-                    >
-                      ✗
-                    </span>
-                  )}
+                    <span className="kq-ficha__texto">{respuesta}</span>
+                    <kbd className="kq-ficha__tecla" aria-hidden="true">
+                      {respondida && esCorrecta ? "✓" : respondida && esElegida ? "✗" : n + 1}
+                    </kbd>
+                  </span>
+                  <span className="kq3-canto" aria-hidden="true" />
                 </button>
-              </div>
-            );
-          })}
-        </div>
-        {g && (
-          <div className="text-center mt-6 md:mt-8 animate-bounce-in">
-            <p
-              className="text-2xl md:text-4xl font-black drop-shadow-xl mb-1"
-              style={{
-                color: w === f.correcta ? "#39ff14" : "#ff3860",
-                textShadow:
-                  w === f.correcta
-                    ? "0 0 30px rgba(57,255,20,.8), 0 0 60px rgba(57,255,20,.5), 0 0 90px rgba(57,255,20,.3), 0 0 120px rgba(57,255,20,.2)"
-                    : "0 0 30px rgba(255,56,96,.8), 0 0 60px rgba(255,56,96,.5), 0 0 90px rgba(255,56,96,.3), 0 0 120px rgba(255,56,96,.2)",
-              }}
-            >
-              {w === f.correcta ? "¡Correcto! / 正确！ 🎉" : "¡Incorrecto! / 错误！ 💥"}
-            </p>
-            {w === f.correcta && (
-              <p
-                className="text-sm md:text-base font-bold text-white/60"
-                style={{
-                  animation: "trophyFloat 2s ease-in-out infinite",
-                }}
-              >
-                <SparklesIcon size={14} className="inline mr-1" /> ¡Sigue así!{" "}
-                <SparklesIcon size={14} className="inline ml-1" />
-              </p>
-            )}
-            {w !== f.correcta && (
-              <p className="text-sm md:text-base text-white/50 mt-2 font-medium">
-                Respuesta correcta:{" "}
-                <span
-                  className="text-white/90 font-bold"
-                  style={{
-                    textShadow: "0 0 15px rgba(57,255,20,0.6), 0 0 30px rgba(57,255,20,0.3)",
-                  }}
-                >
-                  {f.correcta}
-                </span>
-              </p>
-            )}
+              );
+            })}
           </div>
-        )}
-        <style>{O}</style>
-      </div>
-    </StarfieldBackground>
+        </div>
+      )}
+
+      {fase === "cuenta" && <CuentaAtras onFin={() => setFase("playing")} />}
+      <CapaJuegoFx fx={fx} conMono={fase !== "result"} />
+
+      {fase === "result" && (
+        <PantallaFinal
+          estrellas={estrellasPorAciertos(aciertos, total)}
+          sello="答"
+          titulo={aciertos > total / 2 ? "¡Victoria!" : undefined}
+          tituloZh={aciertos > total / 2 ? "胜利 · 太棒了" : undefined}
+          datos={[
+            { etiqueta: "Puntos · 得分", valor: puntos },
+            { etiqueta: "Aciertos · 答对", valor: `${aciertos}/${total}` },
+            { etiqueta: "Precisión · 正确率", valor: `${precision}%` },
+            { etiqueta: "Mejor racha · 最佳连击", valor: mejorRacha },
+          ]}
+          repaso={respuestas}
+          nota={aciertos ? `+${aciertos * 2} XP · 经验` : ""}
+        >
+          <BotonFx tono="oro" onClick={() => empezar(tema)}>
+            <RotateCcwIcon size={18} aria-hidden="true" /> Reintentar · 重试
+          </BotonFx>
+          <BotonFx tono="laca" onClick={() => setFase("select")}>
+            <LayersIcon size={18} aria-hidden="true" /> Otra unidad · 其他单元
+          </BotonFx>
+          <Link to="/juegos" className="jfx-boton jfx-boton--claro">
+            <ArrowLeftIcon size={18} aria-hidden="true" /> Juegos · 游戏
+          </Link>
+        </PantallaFinal>
+      )}
+    </Escena3D>
   );
 }
-export { AComponent as default };

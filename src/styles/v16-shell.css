@@ -1,0 +1,61 @@
+/* ===== v16 · Barra lateral y paneles como la maqueta «Pekín y el norte» (jade, oro y cristal) ===== */
+
+/* ---------- Barra lateral (todas las pantallas con LightShell) ---------- */
+.light-page .light-shell nav.side-nav {
+  position: sticky; isolation: isolate; z-index: 6;
+  background:
+    radial-gradient(90% 40% at 50% 8%, rgba(255, 228, 150, .28), transparent 70%),
+    radial-gradient(120% 60% at 10% 55%, rgba(255, 210, 120, .32), transparent 60%),
+    linear-gradient(180deg, #2f6a5c 0%, #5f7a52 22%, #b08a45 48%, #8f7a4a 66%, #3f6e5e 88%, #2b5f55 100%) !important;
+  border-right: 0 !important;
+  box-shadow: inset -2px 0 0 #f2c14e, inset -4px 0 0 #8a5a1e, inset -10px 0 18px rgba(255, 215, 120, .35), 8px 0 30px rgba(0, 0, 0, .35) !important;
+}
+/* Marco dorado interior con esquinas ornamentales (recortadas de la maqueta) */
+.light-page .light-shell nav.side-nav::before {
+  content: ""; position: absolute; inset: 8px 12px 8px 8px; z-index: -1; pointer-events: none;
+  border: 1.5px solid rgba(255, 226, 150, .85); border-radius: 6px;
+  box-shadow: inset 0 0 0 3px rgba(255, 226, 150, .18), 0 0 10px rgba(255, 210, 110, .35);
+}
+.light-page .light-shell nav.side-nav::after {
+  content: ""; position: absolute; inset: 4px 8px 4px 4px; z-index: -1; pointer-events: none;
+  background:
+    url("../../public/theme/barra-esquina.png") left top / 74px no-repeat;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 120, .6));
+}
+/* Botones: cristal con filete dorado; el activo, píldora de oro que brilla */
+.light-page .light-shell a.side-link {
+  background: linear-gradient(180deg, rgba(255, 248, 225, .2), rgba(255, 240, 200, .06)) !important;
+  border: 1.5px solid rgba(255, 226, 150, .7) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 12px rgba(40, 30, 10, .25) !important;
+  color: #fff6dc !important;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.light-page .light-shell a.side-link span { color: #fff6dc !important; text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 1px 2px rgba(60, 30, 0, .7); }
+.light-page .light-shell a.side-link small { color: #ffe6a8 !important; text-transform: none; letter-spacing: 0; }
+.light-page .light-shell a.side-link:hover { background: linear-gradient(180deg, rgba(255, 240, 190, .38), rgba(255, 220, 140, .16)) !important; }
+.light-page .light-shell a.side-link.on {
+  background: radial-gradient(120% 140% at 50% 0%, #fff6d0 0%, #f6d77e 40%, #d9a03a 100%) !important;
+  border-color: #fff3cf !important;
+  box-shadow: 0 0 0 1.5px #8a5a1e, 0 0 18px rgba(255, 214, 110, .9), 0 0 40px rgba(255, 200, 90, .45), inset 0 1px 0 #fff !important;
+}
+.light-page .light-shell a.side-link.on span { color: #5e0614 !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+.light-page .light-shell a.side-link.on small { color: #8f0c21 !important; }
+.light-page .light-shell nav.side-nav .in-hoy, .light-page .light-shell nav.side-nav .sel-idioma-btn {
+  background: rgba(30, 60, 50, .45) !important; border: 1.5px solid rgba(255, 226, 150, .7) !important; color: #fff6dc !important;
+}
+.light-page .light-shell .side-exit { color: #fff3cf !important; }
+
+/* ---------- Ruta: solo cambian los recuadros de la derecha (cristal dorado, como la maqueta); el centro queda como estaba ---------- */
+.rt16 .ruta-side > :not(.ruta-dragon) {
+  background: linear-gradient(165deg, rgba(255, 238, 205, .42), rgba(240, 190, 120, .2) 55%, rgba(170, 70, 40, .25)) !important;
+  border: 2px solid #f6d77e !important; border-radius: 26px !important;
+  box-shadow: 0 0 0 1.5px #8a5a1e, inset 0 0 0 6px rgba(255, 245, 215, .12), inset 0 0 0 7.5px rgba(246, 215, 126, .55), 0 0 30px rgba(255, 205, 110, .5), 0 18px 40px rgba(60, 10, 0, .4) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25);
+  color: #fff6dc !important; position: relative;
+}
+.rt16 .ruta-side > :not(.ruta-dragon)::before, .rt16 .ruta-side > :not(.ruta-dragon)::after { display: none !important; }
+.rt16 .ruta-side .im-jade__titulo, .rt16 .ruta-side h2, .rt16 .ruta-side h3 { font-family: var(--im-font-display, Georgia, serif) !important; letter-spacing: .02em; color: #fff3cf !important; text-shadow: 0 2px 0 rgba(94, 6, 20, .7), 0 0 14px rgba(255, 210, 120, .6) !important; }
+.rt16 .ruta-side b, .rt16 .ruta-side strong { color: #fff3cf !important; text-shadow: 0 1px 4px rgba(60, 20, 0, .7); }
+/* Sellos del pasaporte: todos con el mismo estilo de cristal y filete dorado */
+.rt16 .ruta-stamps > * { background: linear-gradient(180deg, rgba(255, 246, 220, .5), rgba(246, 215, 126, .25)) !important; border: 1.5px solid rgba(246, 215, 126, .9) !important; border-radius: 12px !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 6px rgba(80, 30, 0, .25) !important; }

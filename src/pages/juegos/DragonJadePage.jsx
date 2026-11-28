@@ -21,10 +21,12 @@ import {
   Sello,
   Volver,
   etiquetaContenido,
-  frasesDeClase,
+  frasesDeUnidad,
   palabrasDe,
 } from "./jbComun.jsx";
 import "../../styles/v13-juegos-b.css";
+import "../../styles/v17-dragon-escape.css";
+import "../../styles/movil-juegos.css";
 
 const ACIERTOS_POR_NIVEL = 5;
 const NIVELES_ANTES_DEL_JEFE = 3;
@@ -33,7 +35,8 @@ const VIDAS = 3;
 // ---------- Contenido ----------
 function construirPreguntas(c) {
   const vocab = (c.vocabulario || []).filter((v) => limpiar(v.espanol).length <= 26 && limpiar(v.chino));
-  const relleno = vocab.length < 8 ? barajar(todasLasPalabras().filter((v) => limpiar(v.espanol).length <= 18)).slice(0, 30) : [];
+  // Solo la unidad: otras unidades únicamente si la unidad no llega a 4 palabras (ninguna de las 90 está en ese caso)
+  const relleno = vocab.length < 4 ? barajar(todasLasPalabras().filter((v) => limpiar(v.espanol).length <= 18)).slice(0, 30) : [];
   const preguntas = vocab.map((v) => ({ tipo: "vocab", zh: limpiar(v.chino), es: limpiar(v.espanol) }));
   const huecos = [];
   for (const e of c.ejercicios?.completar || []) {
@@ -56,8 +59,8 @@ function construirPreguntas(c) {
   const lista = [...preguntas, ...barajar(huecos).slice(0, Math.max(3, Math.round(preguntas.length * 0.5)))];
   if (lista.length < 4) for (const v of relleno) lista.push({ tipo: "vocab", zh: limpiar(v.chino), es: limpiar(v.espanol) });
   const banco = [...new Set([...vocab, ...relleno].map((v) => limpiar(v.espanol)).concat(huecos.map((h) => h.es)))];
-  const frases = frasesDeClase(c, 3, 7);
-  const frase = frases.length ? frases[Math.floor(Math.random() * frases.length)] : frasesDeClase({ vocabulario: relleno }, 3, 7)[0] || { texto: "El dragón de jade vuela alto", zh: "玉龙高高飞翔" };
+  const frases = frasesDeUnidad(c, 3, 7);
+  const frase = frases.length ? frases[Math.floor(Math.random() * frases.length)] : frasesDeUnidad({ vocabulario: relleno }, 3, 7)[0] || { texto: "El dragón de jade vuela alto", zh: "玉龙高高飞翔" };
   return { preguntas: barajar(lista), banco, frase };
 }
 
@@ -694,7 +697,7 @@ export default function DragonJadePage() {
         descripcion="Guía al dragón y cómete las perlas con la palabra correcta · 引导玉龙吃掉正确的词语"
       />
     );
-  return <JuegoDragon key={`${contenido.numero}-${contenido.clase}`} contenido={contenido} />;
+  return <JuegoDragon key={contenido.numero} contenido={contenido} />;
 }
 
 function JuegoDragon({ contenido }) {
@@ -961,7 +964,8 @@ function JuegoDragon({ contenido }) {
     const redimensionar = () => {
       const r = zona.getBoundingClientRect();
       const s = S.current;
-      const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+      // en móvil/tableta, como mucho 2× (con 3× el lienzo pinta un 36 % más de píxeles sin diferencia visible)
+      const dpr = Math.min(window.innerWidth < 1024 ? 2 : 2.5, window.devicePixelRatio || 1);
       s.w = Math.max(280, r.width);
       s.h = Math.max(320, r.height);
       s.dpr = dpr;
@@ -1235,6 +1239,10 @@ function JuegoDragon({ contenido }) {
     const abajo = (e) => {
       const s = S.current;
       if (e.target?.tagName === "INPUT" || e.target?.tagName === "TEXTAREA") return;
+      // Con el juego en marcha (también en la cuenta atrás) las teclas de juego y el espacio no desplazan la página:
+      // si la página bajaba, el marcador quedaba bajo la barra superior y «Pausa» caía encima de «Salir».
+      const enPartida = s.fase !== "inicio" && s.fase !== "fin";
+      if (enPartida && (mapa[e.code] || e.code === "Space") && e.target?.tagName !== "BUTTON") e.preventDefault();
       if (mapa[e.code] && (s.fase === "jugando" || s.fase === "pausa")) {
         e.preventDefault();
         s.teclas.add(mapa[e.code]);
@@ -1436,7 +1444,7 @@ function JuegoDragon({ contenido }) {
         createPortal(
           <div className="jb-modal gm-no-adapt" role="dialog" aria-modal="true" aria-labelledby="jb-fin-titulo">
             <div className="jb-tarjeta jb-pergamino jb-fin">
-              <img className="jb-fin__mono" src={resultado.gana ? "./mono/trofeo.png" : "./mono/serio.png"} alt="Rey Mono · 美猴王" />
+              <img className="jb-fin__mono" src={resultado.gana ? "./mono/trofeo.webp" : "./mono/serio.webp"} alt="Rey Mono · 美猴王" />
               <Sello grande>{resultado.gana ? "通关" : "再来"}</Sello>
               <h2 id="jb-fin-titulo" className="jb-titulo jb-titulo--tinta">
                 {resultado.gana ? "¡Has vencido a la tormenta!" : "El dragón descansa"}
@@ -1477,7 +1485,7 @@ function JuegoDragon({ contenido }) {
                   <RotateCcwIcon size={20} aria-hidden="true" /> Otra vez · 再玩一次
                 </button>
                 <Link to="/juegos/dragon-jade" className="jb-boton jb-boton--linea" onClick={() => setFase("inicio")}>
-                  <LayersIcon size={18} aria-hidden="true" /> Otra clase · 换一课
+                  <LayersIcon size={18} aria-hidden="true" /> Otra unidad · 换一个单元
                 </Link>
                 <Link to="/juegos" className="jb-boton jb-boton--linea">
                   Juegos · 游戏

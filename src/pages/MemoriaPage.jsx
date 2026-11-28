@@ -3,8 +3,12 @@ import * as React from "react";
 import { Link } from "react-router";
 import { SectionHero } from "../components/ui/SectionHero.jsx";
 import { speak } from "../components/lesson/fx.js";
+import "../styles/v14-fix-recursos.css";
 import { useFavorites } from "../lib/favorites.js";
 import { getSrsStats, getDueSrsCards, getSrsCards, SRS_BOX_LABELS_ES, SRS_BOX_LABELS_ZH, removeSrsCard, reviewSrsCard, importSrsCards } from "../lib/srs.js";
+import "../styles/movil-recursos.css";
+// Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
+import "../styles/v12-juegos-dicc.css";
 
 // Repaso espaciado (cajas de Leitner: 1, 3, 7, 14 y 30 días) con la estética imperial
 function MemoriaPage() {
@@ -54,7 +58,7 @@ function MemoriaPage() {
   const porCaja = SRS_BOX_LABELS_ES.map((_, caja) => tarjetas.filter((t) => t.box === caja).length);
 
   return (
-    <div className="jd-legacy gm-no-adapt">
+    <div className="jd-legacy gm-no-adapt rx-page rx-hoja">
       <SectionHero
         eyebrow="Repaso inteligente · 记忆复习"
         title="Repaso espaciado"
@@ -126,7 +130,7 @@ function MemoriaPage() {
           </>
         ) : (
           <div className="jd-al-dia">
-            <img src={`./mono/${stats.total ? "trofeo" : "saluda"}.png`} alt="" />
+            <img src={`./mono/${stats.total ? "trofeo" : "saluda"}.webp`} alt="" />
             <div>
               <h2>{stats.total ? "¡Todo al día! · 全部复习完成！" : "Tu baúl de palabras está vacío · 还没有单词"}</h2>
               <p>

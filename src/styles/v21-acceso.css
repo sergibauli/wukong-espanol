@@ -1,0 +1,193 @@
+/* v21 · Formulario propio de acceso (Clerk por debajo, sin su ventana) */
+.v21-paso { animation: v21Entra 380ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes v21Entra { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.v21-paso h2 { text-align: center; }
+.v21-explica { margin: 0; display: grid; gap: 2px; text-align: center; font: 600 13.5px/1.5 var(--im-font-ui); color: #4a2e1c; }
+.v21-explica span { font-family: var(--im-font-zh, inherit); color: #8f0c21; }
+
+.v21-boton { width: 100%; }
+.v21-boton:disabled { cursor: wait; filter: saturate(.7) brightness(.95); transform: none; }
+
+.v21-fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
+.v21-fila .tp-btn-texto { min-height: 40px; font-size: 13px; }
+.v21-fila .tp-btn-texto:disabled { opacity: .55; cursor: wait; }
+
+/* Contraseña con ojo */
+.v21-clave { position: relative; display: block; }
+.v21-clave input { width: 100%; padding-right: 48px; }
+.v21-clave button { position: absolute; top: 50%; right: 6px; width: 38px; height: 38px; display: grid; place-items: center; transform: translateY(-50%);
+  border: 0; border-radius: 10px; background: none; color: #8a5a1c; cursor: pointer; }
+.v21-clave button:hover { background: rgba(200, 150, 30, .14); }
+.v21-clave button:focus-visible { outline: 3px solid #c8961e; outline-offset: 1px; }
+
+/* Sobre con sello que aparece al pedir el código */
+.v21-sobre { justify-self: center; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%;
+  color: #fff3d6; background: radial-gradient(circle at 35% 30%, #e0384c, #a5112a 60%, #6e0717);
+  box-shadow: 0 0 0 3px #f2c14e, 0 0 0 5px #6e0717, 0 0 28px rgba(242, 193, 78, .55);
+  animation: v21Sello 700ms cubic-bezier(.3, 1.6, .5, 1) both, v21Brilla 2.6s ease-in-out 700ms infinite; }
+@keyframes v21Sello { from { opacity: 0; transform: scale(.3) rotate(-25deg); } to { opacity: 1; transform: none; } }
+@keyframes v21Brilla { 50% { box-shadow: 0 0 0 3px #f2c14e, 0 0 0 5px #6e0717, 0 0 42px rgba(242, 193, 78, .85); } }
+
+/* Seis casillas del código */
+.v21-casillas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.tp-acceso-form .v21-casillas input { height: 56px; min-width: 0; padding: 0; text-align: center; font: 800 24px var(--im-font-ui); color: #6e0717;
+  border: 2px solid #d9ae4c; border-radius: 12px; background: linear-gradient(#fffdf6, #fbf1d8);
+  box-shadow: inset 0 2px 4px rgba(110, 66, 16, .12); transition: border-color .15s, transform .15s, box-shadow .15s;
+  animation: v21Casilla 420ms cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--i) * 55ms); }
+.tp-acceso-form .v21-casillas input:focus { outline: none; border-color: #a5112a; transform: translateY(-2px); box-shadow: 0 0 0 3px rgba(165, 17, 42, .18), 0 6px 12px rgba(110, 66, 16, .18); }
+.tp-acceso-form .v21-casillas input.llena { border-color: #c8961e; background: linear-gradient(#fff7e0, #f5dfa6); }
+@keyframes v21Casilla { from { opacity: 0; transform: translateY(12px) scale(.8); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 380px) {
+  .v21-casillas { gap: 5px; }
+  .tp-acceso-form .v21-casillas input { height: 48px; font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v21-paso, .v21-sobre, .tp-acceso-form .v21-casillas input { animation: none; }
+}
+
+/* ===== v21 · Pantalla de acceso «Cruza la puerta»: vídeo de la puerta celestial, rollo que se despliega, sello y Rey Mono que reacciona ===== */
+.v21 { --oro: #f2c14e; --oro-2: #c8961e; --laca: #c8102e; --laca-2: #8f0c21; --tinta: #3b2416; --kai: "STKaiti", "KaiTi", "Kaiti SC", "AR PL UKai CN", "Songti SC", "Noto Serif CJK SC", serif;
+  position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; isolation: isolate; background: #0d1a1c; color: #fff3d6; }
+
+/* Fondo */
+.v21-fondo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.v21-video { position: absolute; inset: -3%; width: 106%; height: 106%; transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px)) scale(1.02); }
+.v21-video :is(video, img) { width: 100%; height: 100%; object-fit: cover; }
+.v21-velo { position: absolute; inset: 0; background:
+  radial-gradient(ellipse 60% 55% at 50% 52%, rgba(10, 20, 22, .15), rgba(8, 14, 16, .72) 75%, rgba(5, 8, 10, .92)),
+  linear-gradient(rgba(8, 12, 14, .55), transparent 30%, transparent 70%, rgba(8, 12, 14, .7)); }
+.v21-rayos { position: absolute; left: 50%; top: 46%; width: 180vmax; height: 180vmax; translate: -50% -50%; opacity: .35; mix-blend-mode: screen;
+  background: repeating-conic-gradient(from 0deg, rgba(242, 193, 78, .32) 0deg 4deg, transparent 4deg 16deg);
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 45%); mask: radial-gradient(circle, #000 0, transparent 45%); animation: v21Gira 90s linear infinite; }
+@keyframes v21Gira { to { rotate: 360deg; } }
+.v21-nube { position: absolute; top: var(--y); left: 0; width: calc(200px * var(--s)); opacity: .55; filter: drop-shadow(0 0 12px rgba(242, 193, 78, .4));
+  animation: v21Nube var(--t) linear var(--d) infinite; }
+.v21-nube.n2, .v21-nube.n4 { animation-direction: reverse; opacity: .35; }
+@keyframes v21Nube { from { transform: translateX(-30vw); } to { transform: translateX(110vw); } }
+.v21-chispa { position: absolute; bottom: -10px; left: var(--x); width: var(--z); height: var(--z); border-radius: 50%; background: #ffe7a3;
+  box-shadow: 0 0 8px 2px rgba(242, 193, 78, .9); animation: v21Chispa var(--t) linear var(--d) infinite; }
+@keyframes v21Chispa { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(18px, -50vh); } 90% { opacity: .8; } 100% { transform: translate(-12px, -105vh); opacity: 0; } }
+.v21-dragon { position: absolute; right: -40px; top: 8%; width: min(34vw, 420px); opacity: .0; filter: drop-shadow(0 0 30px rgba(242, 193, 78, .6));
+  animation: v21Dragon 1.6s ease-out .9s forwards, v21Flota 7s ease-in-out 2.5s infinite; transform: translate(calc(var(--px, 0) * 22px), calc(var(--py, 0) * 16px)); }
+@keyframes v21Dragon { from { opacity: 0; translate: 80px 30px; } to { opacity: .5; translate: 0 0; } }
+@keyframes v21Flota { 50% { translate: 0 -18px; } }
+
+/* Escena */
+.v21-escena { min-height: 100vh; min-height: 100dvh; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 24px 16px 28px;
+  grid-template-areas: "cabecera" "mono" "rollo" "volver"; }
+.v21-cabecera { grid-area: cabecera; display: grid; justify-items: center; gap: 10px; text-align: center; animation: v21Baja 700ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes v21Baja { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: none; } }
+.v21-cabecera h1 { margin: 0; display: grid; gap: 2px; }
+.v21-titulo-es { font: 800 clamp(30px, 5vw, 52px)/1.05 var(--im-font-display, "Plus Jakarta Sans", sans-serif); letter-spacing: .01em;
+  background: linear-gradient(#fff8e0, #f2c14e 55%, #c8961e); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(90, 8, 20, .6)) drop-shadow(0 0 18px rgba(242, 193, 78, .35)); }
+.v21-titulo-zh { font: 700 clamp(17px, 2.2vw, 22px) var(--kai); letter-spacing: .3em; color: #ffe7a3; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
+
+/* Rey Mono */
+.v21-mono { grid-area: mono; position: relative; width: 150px; height: 168px; margin-bottom: -26px; z-index: 2; animation: v21MonoLlega 900ms cubic-bezier(.3, 1.5, .5, 1) .35s both; }
+@keyframes v21MonoLlega { from { opacity: 0; transform: translateY(40px) scale(.6); } to { opacity: 1; transform: none; } }
+.v21-mono-halo { position: absolute; left: 50%; top: 52%; width: 150px; height: 150px; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 231, 163, .75), rgba(242, 193, 78, .25) 45%, transparent 70%); animation: v21Late 3s ease-in-out infinite; }
+.v21-mono-anillo { position: absolute; left: 50%; top: 52%; width: 132px; height: 132px; translate: -50% -50%; border-radius: 50%;
+  border: 2px dashed rgba(242, 193, 78, .7); animation: v21Gira 24s linear infinite; }
+@keyframes v21Late { 50% { scale: 1.12; opacity: .8; } }
+.v21-mono-pose { position: absolute; left: 50%; bottom: 0; height: 168px; translate: -50% 0; opacity: 0; transform: scale(.85) translateY(8px);
+  transition: opacity .25s, transform .35s cubic-bezier(.3, 1.6, .5, 1); filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); user-select: none; }
+.v21-mono-pose.activa { opacity: 1; transform: none; animation: v21Respira 3.4s ease-in-out .4s infinite; }
+@keyframes v21Respira { 50% { transform: translateY(-5px); } }
+.v21-bocadillo { position: absolute; left: calc(100% - 8px); top: 10px; width: max-content; max-width: 170px; padding: 8px 12px; border-radius: 14px 14px 14px 4px;
+  display: grid; gap: 1px; font: 700 12.5px/1.3 var(--im-font-ui); color: var(--tinta); background: linear-gradient(#fffaf0, #f4e3bb);
+  box-shadow: 0 0 0 2px var(--oro-2), 0 6px 14px rgba(0, 0, 0, .35); animation: v21Bocadillo 400ms cubic-bezier(.3, 1.6, .5, 1) both; }
+.v21-bocadillo b { font: 700 12.5px var(--kai); color: var(--laca-2); }
+@keyframes v21Bocadillo { from { opacity: 0; transform: scale(.4) translate(-20px, 10px); } to { opacity: 1; transform: none; } }
+
+/* Rollo que se despliega: dos rodillos que se separan desde el centro y el papel que se descubre */
+.v21-rollo { grid-area: rollo; position: relative; width: min(100%, 470px); display: grid; grid-template-columns: 30px 1fr 30px; align-items: stretch;
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, .55)); }
+.v21-rodillo { position: relative; z-index: 2; width: 34px; height: calc(100% + 28px); margin: -14px -2px; object-fit: fill; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); }
+.v21-rodillo.izq { animation: v21RodIzq 1100ms cubic-bezier(.65, 0, .25, 1) .5s both; }
+.v21-rodillo.der { animation: v21RodDer 1100ms cubic-bezier(.65, 0, .25, 1) .5s both; transform: scaleX(-1); }
+@keyframes v21RodIzq { from { translate: calc(min(100vw - 32px, 470px) / 2 - 30px) 0; } to { translate: 0 0; } }
+@keyframes v21RodDer { from { translate: calc((min(100vw - 32px, 470px) / 2 - 30px) * -1) 0; } to { translate: 0 0; } }
+.v21-papel { position: relative; display: grid; gap: 12px; padding: 26px 22px 20px; color: var(--tinta);
+  background: url("../../public/theme/papel.jpg") center / cover, #f6ead0;
+  box-shadow: inset 0 0 0 6px rgba(246, 234, 208, .6), inset 0 0 0 7.5px var(--oro-2), inset 0 0 0 10px rgba(246, 234, 208, .6), inset 0 0 0 11px var(--oro-2), inset 0 0 40px rgba(120, 70, 20, .25);
+  animation: v21Despliega 1100ms cubic-bezier(.65, 0, .25, 1) .5s both; }
+@keyframes v21Despliega { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+.v21-sello { position: absolute; top: 14px; right: 16px; width: 46px; height: 46px; display: grid; place-content: center; gap: 0; border-radius: 8px;
+  font: 700 17px/1 var(--kai); color: #fff2e0; background: radial-gradient(circle at 30% 30%, #e0384c, var(--laca) 55%, var(--laca-2)); box-shadow: inset 0 0 0 2px rgba(255, 230, 200, .55), 0 3px 8px rgba(110, 7, 23, .45);
+  rotate: 8deg; animation: v21Estampa 520ms cubic-bezier(.3, 1.4, .5, 1) 1.55s both; }
+.v21-sello i { font-style: normal; display: block; text-align: center; }
+@keyframes v21Estampa { 0% { opacity: 0; transform: scale(2.6); } 60% { opacity: 1; transform: scale(.9); } 100% { opacity: 1; transform: none; } }
+.v21-titulo-form { margin: 0; display: grid; justify-items: center; gap: 2px; font: 800 24px var(--im-font-display, "Plus Jakarta Sans", sans-serif); color: var(--laca-2); }
+.v21-titulo-form small { font: 700 15px var(--kai); letter-spacing: .25em; color: #8a5a1c; }
+.v21-titulo-form::after { content: ""; width: 120px; height: 10px; margin-top: 4px;
+  background: linear-gradient(90deg, transparent, var(--oro-2) 20%, var(--oro-2) 80%, transparent) center 2px / 100% 1.5px no-repeat,
+              linear-gradient(90deg, transparent, var(--oro-2) 30%, var(--oro-2) 70%, transparent) center 6px / 70% 1.5px no-repeat; }
+.v21-seguro { margin: -6px 0 2px; display: inline-flex; justify-self: center; align-items: center; gap: 5px; font: 700 12px var(--im-font-ui); color: #2f6b45; }
+.v21-papel .tp-acceso-form label { color: #4a2e1c; }
+.v21-papel .tp-acceso-form input { background: rgba(255, 253, 246, .92); }
+.v21-papel .tp-acceso-form input:focus { outline: none; border-color: var(--laca); box-shadow: 0 0 0 3px rgba(200, 16, 46, .15); }
+.v21-papel .tp-btn-laca { position: relative; overflow: hidden; }
+.v21-papel .tp-btn-laca::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 240, 200, .55) 50%, transparent 65%);
+  transform: translateX(-120%); animation: v21Brillo 3.2s ease-in-out 2.4s infinite; }
+@keyframes v21Brillo { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+.v21-volver { grid-area: volver; margin-top: 18px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px;
+  font: 700 14px var(--im-font-ui); color: #ffe7a3; text-decoration: none; background: rgba(10, 18, 20, .45); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .45);
+  backdrop-filter: blur(4px); animation: v21Baja 600ms ease 1.6s both; }
+.v21-volver:hover { background: rgba(10, 18, 20, .65); color: #fff; }
+.v21-volver:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; }
+
+/* Escritorio: el Rey Mono a la izquierda, grande, junto al rollo */
+@media (min-width: 900px) and (min-height: 620px) {
+  .v21-escena { grid-template-columns: minmax(0, 380px) 470px; grid-template-areas: "cabecera rollo" "mono rollo" "volver rollo"; column-gap: clamp(30px, 6vw, 90px); align-items: center; justify-content: center; }
+  .v21-cabecera { justify-items: start; text-align: left; align-self: end; }
+  .v21-titulo-zh { letter-spacing: .4em; }
+  .v21-mono { width: 260px; height: 300px; margin: 10px 0 0 40px; justify-self: start; }
+  .v21-mono-halo { width: 270px; height: 270px; }
+  .v21-mono-anillo { width: 238px; height: 238px; }
+  .v21-mono-pose { height: 300px; }
+  .v21-bocadillo { max-width: 200px; font-size: 14px; } .v21-bocadillo b { font-size: 14px; }
+  .v21-volver { justify-self: start; align-self: start; }
+  .v21-rollo { width: 470px; }
+}
+@media (max-width: 899px) {
+  .v21-dragon { width: 46vw; right: -18vw; top: 2%; }
+  .v21-mono { translate: -50px 0; }
+  .v21-bocadillo { left: calc(100% - 22px); max-width: 150px; font-size: 11.5px; } .v21-bocadillo b { font-size: 11.5px; }
+}
+@media (max-width: 420px) {
+  .v21-escena { padding: 18px 12px 22px; }
+  .v21-rollo { grid-template-columns: 22px 1fr 22px; }
+  .v21-rodillo { width: 26px; }
+  .v21-papel { padding: 24px 16px 18px; }
+  .v21-sello { width: 38px; height: 38px; font-size: 14px; top: 10px; right: 10px; }
+}
+
+/* Al entrar: onda dorada, confeti y el rollo que se enrolla */
+.v21-estallido { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none; }
+.v21-onda { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8, #f2c14e 40%, rgba(242, 193, 78, 0) 70%); animation: v21Onda 1.4s cubic-bezier(.2, .7, .2, 1) both; }
+.v21-onda.o2 { animation-delay: .25s; background: radial-gradient(circle, rgba(255, 251, 232, .9), rgba(255, 243, 214, .95) 60%, #fff3d6 70%); }
+@keyframes v21Onda { from { scale: 0; opacity: 1; } to { scale: 240; opacity: 1; } }
+.v21-confeti { position: absolute; left: 50%; top: 50%; width: 10px; height: 16px; border-radius: 2px; background: var(--c);
+  animation: v21Confeti 1.1s cubic-bezier(.15, .8, .3, 1) both; }
+@keyframes v21Confeti { from { transform: rotate(var(--a)) translateY(0) rotate(0); opacity: 1; } to { transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(540deg); opacity: 0; } }
+.v21-bienvenida { position: relative; margin: 0; display: grid; justify-items: center; gap: 4px; font: 800 clamp(34px, 6vw, 60px) var(--im-font-display, sans-serif); color: var(--laca-2);
+  animation: v21Bienvenida 700ms cubic-bezier(.3, 1.6, .5, 1) .45s both; }
+.v21-bienvenida b { font: 700 clamp(20px, 3vw, 30px) var(--kai); letter-spacing: .3em; color: #8a5a1c; }
+@keyframes v21Bienvenida { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+.v21-triunfo .v21-papel { animation: v21Enrolla 600ms cubic-bezier(.65, 0, .25, 1) both; }
+.v21-triunfo .v21-rodillo.izq { animation: v21RodIzq 600ms cubic-bezier(.65, 0, .25, 1) reverse both; }
+.v21-triunfo .v21-rodillo.der { animation: v21RodDer 600ms cubic-bezier(.65, 0, .25, 1) reverse both; }
+@keyframes v21Enrolla { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 50% 0 50%); } }
+.v21-triunfo .v21-mono-pose.activa { animation: v21Salta 600ms cubic-bezier(.3, 1.6, .5, 1) 2; }
+@keyframes v21Salta { 50% { transform: translateY(-26px) scale(1.06); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v21 *, .v21 *::before, .v21 *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition: none !important; }
+  .v21-chispa, .v21-rayos, .v21-nube { display: none; }
+}

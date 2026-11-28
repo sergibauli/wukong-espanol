@@ -1,0 +1,264 @@
+/* ===== v23 · Ruta: recorridos temáticos por nivel y medallones de lección =====
+   Prefijos: rf- forma del recorrido (muralla, rio, pincel, escalinata, nubes) · md- medallones, sello y cofre ·
+   rp-emp- botón «Empezar · 开始». Componentes: components/ruta/geometria.js (formaDe) y components/ruta/Medallon.jsx.
+   Se anima casi solo transform y opacity; todo se para con prefers-reduced-motion. */
+
+/* ---------- Medallones ---------- */
+.md-medallon { position: relative; display: grid; place-items: center; width: var(--md); height: var(--md); flex: none; }
+.md-medallon > svg.md3-cara { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 0 rgba(90,50,10,.75)) drop-shadow(0 12px 10px rgba(30,10,0,.38)); transition: filter 260ms; }
+.md-hecha > svg.md3-cara { filter: drop-shadow(0 0 7px rgba(255,214,110,.9)) drop-shadow(0 4px 0 #7a4d12) drop-shadow(0 12px 10px rgba(30,10,0,.38)); }
+.md-actual > svg.md3-cara { filter: drop-shadow(0 0 10px rgba(140,255,190,.95)) drop-shadow(0 0 22px rgba(242,193,78,.75)) drop-shadow(0 5px 0 #6e4210) drop-shadow(0 14px 12px rgba(0,30,10,.4)); }
+.md-abierta > svg.md3-cara { filter: drop-shadow(0 0 6px rgba(255,120,110,.6)) drop-shadow(0 4px 0 #6e4210) drop-shadow(0 12px 10px rgba(30,10,0,.38)); }
+.md-cerrada > svg.md3-cara { filter: drop-shadow(0 4px 0 #2a1a0c) drop-shadow(0 10px 8px rgba(20,10,0,.4)); }
+.md-icono { position: relative; z-index: 1; display: grid; place-items: center; line-height: 1; }
+.md-hecha .md-icono { color: #8f0c21; filter: drop-shadow(0 1px 0 #fff6c8) drop-shadow(0 -1px 0 rgba(90,50,10,.35)); }
+.md-actual .md-icono { filter: drop-shadow(0 3px 2px rgba(0,40,20,.55)); animation: mdIcono 2.6s ease-in-out infinite; }
+@keyframes mdIcono { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.06); } }
+.md-abierta .md-icono { filter: drop-shadow(0 2px 2px rgba(60,0,10,.55)); }
+/* Destello que barre la cara: periódico en hechas y actual, rápido al pasar el ratón */
+.md-brillo { position: absolute; inset: 15%; z-index: 2; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.md-brillo::before { content: ""; position: absolute; top: -12%; bottom: -12%; left: 0; width: 42%; opacity: 0; background: linear-gradient(100deg, transparent, rgba(255,255,255,.6) 50%, transparent); transform: translateX(-170%) skewX(-18deg); }
+.md-hecha .md-brillo::before, .md-actual .md-brillo::before { animation: rpBrilloLento 5.5s linear infinite; }
+.md-actual .md-brillo::before { animation-duration: 3.4s; }
+.rt22 .path-node:not(.locked):is(:hover, :focus-visible) .md-brillo::before { animation: rpBrillo 650ms cubic-bezier(.2,.8,.3,1); }
+.rt22 .path-node:not(.locked):is(:hover, :focus-visible) .md-medallon > svg.md3-cara { filter: drop-shadow(0 0 10px rgba(255,226,140,1)) drop-shadow(0 0 22px rgba(242,193,78,.7)) drop-shadow(0 4px 0 #6e4210) drop-shadow(0 16px 12px rgba(30,10,0,.32)); }
+/* Pulsar: se hunde en la peana y rebota al soltar */
+.rt22 .ruta-camino .path-node:active .rp-moneda, .rt22 .ruta-camino .rp-cofre:active .rp-moneda { transform: translateY(4px) scale(.9) !important; transition-duration: 70ms; }
+.rt22 .ruta-camino .path-node:active ~ .rp-peana { transform: scale(.94); }
+.rt22 .path-node.locked:hover .md-medallon > svg.md3-cara { filter: drop-shadow(0 4px 0 #2a1a0c) drop-shadow(0 10px 8px rgba(20,10,0,.4)) brightness(1.06); }
+
+/* Sello rojo de clase hecha: se estampa al aparecer */
+.md-sello { position: absolute; z-index: 3; right: -12px; bottom: 2px; display: grid; place-items: center; width: 36px; height: 36px; rotate: -12deg; border-radius: 6px;
+  background: radial-gradient(circle at 30% 25%, #f0364c, #c8102e 55%, #8f0c21); box-shadow: inset 0 0 0 2px #8f0c21, inset 0 0 0 3.5px rgba(255,240,220,.85), 0 3px 6px rgba(60,0,10,.45);
+  clip-path: polygon(2% 4%, 30% 0, 62% 3%, 98% 0, 100% 34%, 97% 70%, 100% 97%, 66% 100%, 34% 97%, 0 100%, 3% 64%, 0 30%); animation: mdEstampa 520ms cubic-bezier(.3,1.5,.5,1) both; }
+.md-sello span { font: 700 22px/1 "STKaiti", "KaiTi", "Kaiti SC", serif; color: #fff6e6; text-shadow: 0 1px 0 rgba(90,0,10,.5); }
+.md-sello.perfecta { background: radial-gradient(circle at 30% 25%, #ff5a4a, #d3141f 55%, #8f0c21); }
+@keyframes mdEstampa { 0% { opacity: 0; transform: scale(2.3) rotate(-20deg); } 60% { opacity: 1; transform: scale(.88) rotate(3deg); } 100% { transform: none; } }
+
+/* Aura de la clase actual: rayos que giran y chispas en órbita */
+.md-aura { position: absolute; z-index: -1; left: 50%; top: 50%; width: 210px; height: 210px; margin: -105px 0 0 -105px; border-radius: 50%; pointer-events: none; }
+.md-aura::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255,236,160,.75) 0 5deg, transparent 5deg 18deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 30%, #000 42%, transparent 100%); mask-image: radial-gradient(closest-side, transparent 30%, #000 42%, transparent 100%); animation: rhGira 22s linear infinite; }
+.md-aura::after { content: ""; position: absolute; inset: 40px; border-radius: 50%; background: radial-gradient(closest-side, rgba(150,255,200,.55), rgba(255,226,140,.3) 60%, transparent); animation: rpRespira 2.6s ease-in-out infinite; }
+.md-aura i { position: absolute; inset: 22px; animation: rhGira 7s linear infinite; }
+.md-aura i::before { content: ""; position: absolute; left: 50%; top: 0; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, #ffe29a 45%, transparent 70%); box-shadow: 0 0 10px 3px rgba(255,220,120,.85); }
+.md-aura i:nth-child(2) { inset: 34px; animation-duration: 5.2s; animation-direction: reverse; }
+.md-aura i:nth-child(3) { inset: 14px; animation-duration: 9s; animation-delay: -3s; }
+.md-aura i:nth-child(4) { inset: 28px; animation-duration: 6.4s; animation-delay: -1.6s; animation-direction: reverse; }
+.md-aura i:nth-child(3)::before, .md-aura i:nth-child(4)::before { width: 6px; height: 6px; margin-left: -3px; }
+
+/* ---------- Cofre imperial del examen ---------- */
+.md-cofre { position: relative; display: block; width: var(--md); height: calc(var(--md) * 110 / 120); }
+.md-cofre > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 10px rgba(255,200,90,.65)) drop-shadow(0 5px 0 #3b0710) drop-shadow(0 14px 12px rgba(30,5,0,.4)); }
+.md-cofre-luz { transform-origin: 60px 52px; animation: mdLuz 2.4s ease-in-out infinite; }
+@keyframes mdLuz { 0%, 100% { opacity: .75; transform: scaleX(.92); } 50% { opacity: 1; transform: scaleX(1.06); } }
+.md-cofre:not(.abierto) .md-cofre-tapa { transform-origin: 60px 54px; transition: transform 320ms cubic-bezier(.3,1.5,.5,1); }
+.rt22 .rp-cofre:is(:hover, :focus-visible) .md-cofre:not(.abierto) .md-cofre-tapa { transform: translateY(-5px) rotate(-4deg); }
+.rt22 .ruta-camino .rp-cofre .ruta-clase-sello.rp-cofre-cartel { bottom: -16px; padding: 5px 12px; font: 800 12px/1 var(--rt-ui); letter-spacing: .08em; text-transform: uppercase; color: #fff3d6;
+  background: linear-gradient(180deg, #e0283f, #8f0c21); box-shadow: inset 0 0 0 1.5px #f6d77e, 0 0 0 1.5px #7a4d12, 0 4px 8px rgba(0,0,0,.45); }
+.rp-cofre-cartel span { margin-left: 4px; font: 700 14px "STKaiti", "KaiTi", serif; letter-spacing: 0; color: #ffe29a; }
+.rt22 .rp-cofre:not(.ganado) .rp-peana { box-shadow: inset 0 2px 0 rgba(255,255,255,.85), 0 2px 0 #f6d77e, 0 8px 0 #6b4a1e, 0 0 26px rgba(242,193,78,.65), 0 20px 18px rgba(25,12,0,.45) !important; }
+
+/* ---------- Botón «Empezar · 开始» ---------- */
+.rt22 .rp-parada .rp-empezar { display: flex; align-items: center; gap: 8px; margin-bottom: 26px; padding: 7px 20px 7px 7px; border-radius: 999px; cursor: pointer; pointer-events: auto; isolation: isolate;
+  color: #fff6dc; font: 900 16px/1 var(--rt-ui); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+  background: radial-gradient(120% 90% at 25% 0%, rgba(255,255,255,.4), transparent 55%), linear-gradient(170deg, #f0364c, #b0142c 50%, #6e0817);
+  border: 2.5px solid #f6d77e; box-shadow: 0 0 0 1.5px #7a4d12, inset 0 -3px 0 rgba(60,0,10,.35), 0 5px 0 #5e0614, 0 0 28px rgba(255,200,90,.85), 0 14px 20px rgba(60,5,10,.5);
+  animation: rpEmpBota 1.8s cubic-bezier(.45,0,.55,1) infinite; transition: scale 200ms cubic-bezier(.3,1.5,.5,1); -webkit-tap-highlight-color: transparent; }
+.rt22 .rp-parada .rp-empezar:hover { scale: 1.07; }
+.rt22 .rp-parada .rp-empezar:active { scale: .94; }
+.rt22 .rp-empezar b { font-weight: 900; text-shadow: 0 2px 0 rgba(60,0,10,.55); }
+.rp-emp-zh { padding-left: 9px; border-left: 1.5px solid rgba(246,215,126,.6); font: 700 20px/1 "STKaiti", "KaiTi", "Kaiti SC", serif; letter-spacing: .04em; color: #ffe29a; text-shadow: 0 2px 0 rgba(60,0,10,.6), 0 0 10px rgba(255,200,90,.6); }
+.rp-emp-play { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fffbe6, #f6d77e 45%, #c8961e 80%, #8a5a1e); box-shadow: inset 0 -2px 0 rgba(90,50,10,.4), 0 2px 4px rgba(60,0,10,.5); }
+.rp-emp-play::before { content: ""; width: 12px; height: 13px; margin-left: 3px; background: #8f0c21; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.rp-emp-luz { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.rp-emp-luz::before { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); transform: translateX(-150%) skewX(-20deg); animation: rpEmpLuz 2.8s ease-in-out infinite; }
+.rt22 .rp-parada .rp-empezar::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 14px; margin: -6px 0 0 -7px; rotate: 45deg; background: #7d0a1d; border: solid #f6d77e; border-width: 0 2.5px 2.5px 0; z-index: -2; }
+@keyframes rpEmpBota { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } 55% { transform: translateY(-9px); } }
+@keyframes rpEmpLuz { 0%, 30% { transform: translateX(-150%) skewX(-20deg); } 70%, 100% { transform: translateX(420%) skewX(-20deg); } }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 700px) {
+  .md-aura { width: 176px; height: 176px; margin: -88px 0 0 -88px; }
+  .md-sello { width: 30px; height: 30px; right: -9px; } .md-sello span { font-size: 18px; }
+  .rt22 .rp-parada .rp-empezar { margin-bottom: 28px; padding: 6px 16px 6px 6px; font-size: 14px; }
+  .rp-emp-play { width: 28px; height: 28px; } .rp-emp-zh { font-size: 18px; }
+  .md-medallon > svg.md3-cara, .md-cofre > svg { filter: drop-shadow(0 4px 0 rgba(90,50,10,.75)) drop-shadow(0 8px 6px rgba(30,10,0,.3)); }
+  .md-actual > svg.md3-cara { filter: drop-shadow(0 0 10px rgba(140,255,190,.95)) drop-shadow(0 5px 0 #6e4210); }
+  .md-hecha > svg.md3-cara { filter: drop-shadow(0 0 6px rgba(255,214,110,.9)) drop-shadow(0 4px 0 #7a4d12); }
+}
+
+/* ---------- Sin movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .md-actual .md-icono, .md-brillo::before, .md-sello, .md-aura::before, .md-aura::after, .md-aura i,
+  .md-cofre-luz, .rt22 .rp-parada .rp-empezar, .rp-emp-luz::before { animation: none !important; }
+  .md-cofre-tapa, .rt22 .rp-parada .rp-empezar { transition: none !important; }
+}
+.rt22 .rp-empezar > span { margin-left: 0; }
+
+
+/* Haz de luz sobre la clase actual */
+.md-haz { position: absolute; z-index: -2; left: 50%; bottom: 40%; width: 150px; height: 420px; margin-left: -75px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(255,240,190,.25) 40%, rgba(255,236,170,.65));
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  animation: mdHaz 4s ease-in-out infinite; }
+@keyframes mdHaz { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+.md-aura { width: 250px; height: 250px; margin: -125px 0 0 -125px; }
+@media (max-width: 700px) {
+  .md-haz { width: 120px; margin-left: -60px; height: 320px; }
+  .md-aura { width: 196px; height: 196px; margin: -98px 0 0 -98px; }
+}
+@media (prefers-reduced-motion: reduce) { .md-haz { animation: none !important; } }
+
+/* ===== v23.2 · Calidad: tinta con borde de pincel, templo ilustrado como meta de cada unidad ===== */
+/* Templo de la meta (ilustración propia en public/theme/templos) con el cofre del examen delante */
+.rt22 .ruta-camino .rp-cofre .rp-moneda { display: grid; place-items: end center; width: 190px; height: 150px; }
+.rp-templo { position: absolute; left: 50%; bottom: 8px; width: 190px; height: 140px; margin-left: -95px; background: center bottom / contain no-repeat;
+  filter: drop-shadow(0 0 14px rgba(255,214,120,.55)) drop-shadow(0 10px 10px rgba(30,10,0,.4)); }
+.rp-templo.t-A1 { background-image: url("../../public/theme/templos/montana.webp"); }
+.rp-templo.t-A2 { background-image: url("../../public/theme/templos/linterna.webp"); }
+.rp-templo.t-B1 { background-image: url("../../public/theme/templos/labios.webp"); }
+.rp-templo.t-B2 { background-image: url("../../public/theme/templos/bambu.webp"); }
+.rp-cofre:not(.ganado) .rp-templo { filter: saturate(.75) brightness(.95) drop-shadow(0 10px 10px rgba(30,10,0,.4)); }
+.rp-templo-cofre { position: relative; z-index: 1; margin-bottom: -6px; }
+.rt22 .ruta-camino .rp-cofre .rp-peana { width: 190px !important; margin-left: -95px !important; margin-top: 40px !important; height: 46px !important; }
+.rt22 .rp-cofre:is(:hover, :focus-visible) .rp-templo { filter: drop-shadow(0 0 22px rgba(255,214,120,.95)) drop-shadow(0 10px 10px rgba(30,10,0,.4)); }
+.rt22 .rp-cofre .rp-rayos { inset: -30px; }
+@media (max-width: 700px) {
+  .rt22 .ruta-camino .rp-cofre .rp-moneda { width: 160px; height: 126px; }
+  .rp-templo { width: 160px; height: 118px; margin-left: -80px; }
+  .rt22 .ruta-camino .rp-cofre .rp-peana { width: 160px !important; margin-left: -80px !important; }
+}
+
+
+/* ===== v24 · Recorrido ilustrado (components/ruta/Recorrido.jsx): muralla, río y puente, tinta, escalinata, nubes ===== */
+.r24-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.ruta-camino > svg.r24 { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+/* El cuerpo antiguo de trazos y las peanas CSS se sustituyen por el dibujo */
+.rt22 .ruta-camino .rp-parada .rp-peana, .rt22 .ruta-camino .rp-cofre .rp-peana { display: none; }
+.rt22 .ruta-camino .rp-bruma { display: none; }
+.r24-sombra { fill: rgba(35,22,8,.32); filter: url(#r24-desenfoque); }
+.r24-losa { stroke: none; }
+.r24-lit { filter: drop-shadow(0 0 3px rgba(255,214,120,.6)); }
+.r24-desgaste { fill: none; stroke: rgba(70,55,35,.08); }
+.r24-filo-luz { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1; }
+/* Río */
+.r24-hondo { fill: rgba(10,55,100,.28); filter: url(#r24-desenfoque); }
+.r24-juncos { fill: #7f9450; opacity: .55; }
+.r24-espuma { fill: none; stroke: rgba(255,255,255,.42); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 22 9 5 14; animation: r24Fluye 7s linear infinite; }
+.r24-destellos { fill: none; stroke: rgba(255,255,255,.6); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 3 46 8 60; animation: r24Fluye 5s linear infinite; }
+.r24-destellos.b { stroke-dasharray: 6 70 2 40; animation-duration: 6.5s; opacity: .7; }
+@keyframes r24Fluye { to { stroke-dashoffset: -260; } }
+.r24-sombra-agua { fill: rgba(8,40,70,.38); filter: url(#r24-desenfoque); }
+.r24-onda-pilote { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1; }
+.r24-anillo-agua { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; animation: r24Onda 3.6s ease-out infinite; }
+@keyframes r24Onda { from { transform: scale(.94); opacity: .9; } to { transform: scale(1.12); opacity: 0; } }
+.r24-farol { transform-box: view-box; animation: r24Mece 3.4s ease-in-out infinite; }
+.r24-farol-halo { fill: url(#r24-farol-luz); }
+@keyframes r24Mece { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+/* Tinta */
+.r24-aguada { fill: rgba(35,30,28,.10); filter: url(#r24-desenfoque); }
+.r24-tinta-borde { fill: rgba(30,26,24,.32); filter: url(#r24-sangrado); }
+.r24-tinta { fill: url(#r24-tinta-grad); filter: url(#r24-sangrado); }
+.r24-seco { fill: none; stroke: #ece5d6; stroke-opacity: .7; stroke-linecap: round; }
+.r24-tinta-brillo { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 60 30 120 40; }
+.r24-gota { fill: #1c1816; opacity: .75; }
+/* Escalinata */
+.r24-rampa-oro { fill: rgba(242,193,78,.42); mix-blend-mode: multiply; }
+/* Nubes */
+.r24-estela-halo { fill: none; stroke: rgba(255,232,160,.5); stroke-width: 18; stroke-linecap: round; filter: url(#r24-desenfoque); }
+.r24-estela { fill: none; stroke: #fff6d0; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: .1 13; filter: drop-shadow(0 0 3px rgba(242,193,78,.95)); }
+.r24-pasadera { transform-box: fill-box; }
+.r24-pasadera.lit { filter: drop-shadow(0 0 6px rgba(255,214,120,.9)); }
+.r24-nube-parada { filter: drop-shadow(0 6px 6px rgba(80,50,10,.25)); }
+/* Hilo de oro del progreso: más fino, como incrustación sobre el material */
+.rt22 .ruta-camino:not(.rf-nubes) .ruta-carretera .halo { opacity: .35; stroke-width: 26; }
+.rt22 .ruta-camino:not(.rf-nubes) .ruta-carretera .oro { stroke-width: 5; }
+.rt22 .ruta-camino:not(.rf-nubes) .ruta-carretera .luz { stroke-width: 1.8; }
+@media (max-width: 700px) {
+  .r24-sombra, .r24-hondo, .r24-sombra-agua, .r24-aguada, .r24-estela-halo { filter: none; opacity: .6; }
+  .r24-tinta, .r24-tinta-borde, .r24-lit, .r24-estela, .r24-pasadera.lit, .r24-nube-parada { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r24-espuma, .r24-destellos, .r24-anillo-agua, .r24-farol { animation: none !important; }
+}
+
+/* ===== v24 · Botón «Empezar · 开始»: placa lacada con marco de oro y volutas 如意 ===== */
+.rt22 .rp-parada .rp-empezar { position: relative; gap: 10px; margin-bottom: 30px; padding: 8px 22px 8px 8px; border-radius: 12px; border: 0;
+  font: 900 16px/1 var(--rt-ui); letter-spacing: .14em; color: #fff6dc;
+  background: radial-gradient(130% 80% at 30% -10%, rgba(255,255,255,.45), transparent 50%), linear-gradient(180deg, #f2384e 0%, #c8102e 42%, #8f0c21 78%, #5e0614 100%);
+  box-shadow: inset 0 0 0 2px #fff0b8, inset 0 0 0 3.5px #b07a1c, inset 0 0 0 5px rgba(255,230,160,.55), inset 0 -6px 10px rgba(60,0,10,.35),
+    0 0 0 2px #7a4d12, 0 0 0 4px #f2c14e, 0 0 0 5.5px #6e4210, 0 6px 0 3px #4a2a08, 0 0 34px rgba(255,200,90,.75), 0 18px 22px rgba(50,5,10,.55); }
+.rt22 .rp-empezar b { font-weight: 900; color: #fffaf0; text-shadow: 0 2px 0 rgba(70,0,12,.7), 0 0 12px rgba(255,214,120,.55); }
+.rp-emp-ala { position: absolute; top: 50%; width: 22px; height: 40px; margin-top: -20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff6d0'/%3E%3Cstop offset='.45' stop-color='%23f2c14e'/%3E%3Cstop offset='1' stop-color='%239a6416'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M28 7C15 1 3 5 3 14c0 6 6 8 9 5-7 3-11 9-8 15 3 7 12 9 24 6z' fill='url(%23g)' stroke='%236e4210' stroke-width='1.4'/%3E%3Cpath d='M13 20c-4-3-2-8 3-7M10 33c-1 4 3 7 7 4' fill='none' stroke='%236e4210' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='14' r='1.6' fill='%23fff6d0'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 2px 1px rgba(60,20,0,.5)); pointer-events: none; }
+.rp-emp-ala.izq { left: -24px; }
+.rp-emp-ala.der { right: -24px; transform: scaleX(-1); }
+.rp-emp-play { width: 34px; height: 34px; background: radial-gradient(circle at 34% 26%, #fffbe6 0, #f6d77e 30%, #c8961e 68%, #6e4210 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255,250,220,.9), inset 0 -3px 3px rgba(90,50,10,.45), 0 0 0 1.5px #7a4d12, 0 3px 5px rgba(60,0,10,.55); }
+.rp-emp-play::before { background: linear-gradient(180deg, #c8102e, #7d0a1d); }
+.rp-emp-zh { border-left: 1.5px solid rgba(255,226,154,.7); color: #ffe7a6; }
+.rt22 .rp-parada .rp-empezar::after { width: 16px; height: 16px; margin: -5px 0 0 -8px; background: linear-gradient(135deg, #fff3c4, #f2c14e 50%, #a8741e); border: 0; box-shadow: 0 0 0 1.5px #6e4210, 3px 3px 4px rgba(50,5,10,.45); }
+@media (max-width: 700px) {
+  .rt22 .rp-parada .rp-empezar { padding: 6px 16px 6px 6px; font-size: 14px; }
+  .rp-emp-ala { width: 18px; height: 32px; margin-top: -16px; } .rp-emp-ala.izq { left: -19px; } .rp-emp-ala.der { right: -19px; }
+  .rp-emp-play { width: 28px; height: 28px; }
+}
+
+/* ===== v24 · Clase actual: aura sin velo (deja ver la plataforma), cartel siempre por encima del Rey Mono ===== */
+.rt22 .ruta-camino .rp-parada.actual { z-index: 7; }
+.rt22 .rp-parada.actual .rp-energia::before { opacity: .35; inset: -6px; }
+.md-aura::after { inset: 70px; opacity: .55; }
+.md-aura::before { -webkit-mask-image: radial-gradient(closest-side, transparent 40%, #000 52%, transparent 92%); mask-image: radial-gradient(closest-side, transparent 40%, #000 52%, transparent 92%); opacity: .7; }
+.md-haz { height: 300px; bottom: 50%; opacity: .55; }
+@keyframes mdHaz { 0%, 100% { opacity: .38; } 50% { opacity: .6; } }
+
+/* ===== v24 · Estandarte: el monumento de la banda no se monta sobre el título ===== */
+.rt22 .ru-paisaje .ru-banda { transform: translateX(16%) scale(1.04); transform-origin: 50% 100%; }
+.rt22 .ru-paisaje::after { background: linear-gradient(90deg, color-mix(in srgb, var(--pd) 97%, transparent) 0%, color-mix(in srgb, var(--pd) 90%, transparent) 42%, color-mix(in srgb, var(--pd) 35%, transparent) 60%, transparent 72%, color-mix(in srgb, var(--pd) 55%, transparent) 100%), linear-gradient(180deg, rgba(255,255,255,.18), transparent 40%) !important; }
+@media (max-width: 700px) { .rt22 .ru-paisaje .ru-banda { transform: translateX(24%); } }
+.rt22 .ruta-camino.rf-escalinata .md-haz, .rt22 .ruta-camino.rf-pincel .md-haz { display: none; }
+.r24-escalinata { filter: drop-shadow(0 0 1px rgba(90,70,40,.35)); }
+@media (max-width: 700px) {
+  .rt22 .ru-paisaje::after { background: linear-gradient(90deg, color-mix(in srgb, var(--pd) 97%, transparent) 0%, color-mix(in srgb, var(--pd) 92%, transparent) 70%, color-mix(in srgb, var(--pd) 55%, transparent) 100%) !important; }
+}
+/* Etiqueta «第N课» algo mayor y con marco dorado para leerse sobre mármol, nieve o papel */
+.rt22 .ruta-camino .path-node .ruta-clase-sello { font-size: 15px; padding: 4px 10px; box-shadow: inset 0 0 0 1px rgba(255,233,168,.9), 0 0 0 1.5px #7a4d12, 0 3px 6px rgba(0,0,0,.45); }
+.rt22 .rp-parada.actual .md-aura::after { opacity: .35; }
+
+/* ===== v25 · Terreno bajo el camino, sombra proyectada, bruma de lo pendiente, primer plano ===== */
+.r25-proyectada { fill: rgba(40,50,90,.22); filter: url(#r24-desenfoque); }
+.r24-rio .r25-proyectada { fill: rgba(110,50,30,.2); }
+.r24-escalinata .r25-proyectada { fill: rgba(20,50,30,.28); }
+.r25-bruma { filter: url(#r24-desenfoque); pointer-events: none; }
+.r25-bruma-muralla { fill: rgba(236,240,247,.32); }
+.r25-bruma-rio { fill: rgba(250,220,175,.55); }
+.r25-bruma-pincel { fill: rgba(236,229,214,.32); }
+.r25-bruma-escalinata { fill: rgba(236,243,236,.42); }
+.r25-delante { filter: drop-shadow(0 2px 2px rgba(20,20,30,.25)); }
+@media (max-width: 700px) {
+  .r25-proyectada, .r25-bruma { filter: none; }
+  .r25-proyectada { opacity: .7; }
+  .r25-bruma { opacity: .85; }
+  .r25-delante { filter: none; }
+}
+/* El terreno lo dibuja el Recorrido: fuera los velos rectangulares heredados del tramo */
+.rt22 .ruta-main.mr-on .ruta-camino-wrap::before, .rt22 .ruta-main.mr-on .ruta-camino-wrap::after,
+.ruta-main.mr-on .ruta-camino-wrap.ru-terreno::before, .ruta-main.mr-on .ruta-camino-wrap::after { display: none !important; }
+/* v25 · Tinta B1: cuerpo translúcido, orla de tinta acumulada, 飞白 y pan de oro en lo recorrido */
+.r25-halo { opacity: .7; filter: url(#r24-desenfoque); }
+.r25-suelo-pincel .r25-halo { opacity: .45; }
+.r25-tinta-cuerpo { fill: rgba(28,24,22,.58); filter: url(#r24-sangrado); }
+.r25-tinta-nucleo { fill: rgba(10,8,8,.38); }
+.r25-tinta-orla { fill: none; stroke: rgba(12,10,9,.72); stroke-width: 2.4; stroke-linecap: round; }
+.r25-veta { fill: none; stroke: #efe6d2; stroke-opacity: .78; stroke-linecap: round; }
+.r25-oro { fill: #f6d77e; stroke: #b07a1c; stroke-width: .3; }
+.rt22 .ruta-camino.rf-pincel .ruta-carretera .halo { opacity: 0; }
+.rt22 .ruta-camino.rf-pincel .ruta-carretera .oro { stroke-width: 2.2; }
+.rt22 .ruta-camino.rf-pincel .ruta-carretera .luz { stroke-width: .8; }
+@media (max-width: 700px) { .r25-halo { filter: none; opacity: .35; } .r25-tinta-cuerpo { filter: none; } }
+.r25-tinta-boceto { fill: rgba(60,52,48,.16); }
+.r25-tinta-orla.boceto { stroke: rgba(40,34,30,.35); stroke-width: 1.2; stroke-dasharray: 3 5; }
+.r25-tinta-cuerpo { fill: rgba(20,17,15,.8); }
+.r25-tinta-nucleo { fill: rgba(5,4,4,.45); }
+.r25-bruma-pincel { fill: rgba(236,229,214,.12); }

@@ -40,7 +40,7 @@ export default function Login() {
       sello="入门"
       titulo="Bienvenido de nuevo"
       tituloZh="欢迎回来"
-      subtitulo="Prepara el DELE A1–B2 con el Rey Mono · 和美猴王一起备考DELE"
+      subtitulo="Aprende español con el Rey Mono · 和美猴王一起学西班牙语"
       pie={
         <Link to="/" className="tp-btn-texto tp-acceso-volver">
           <ArrowLeftIcon size={15} aria-hidden="true" /> Portada · 首页
@@ -85,7 +85,7 @@ export default function Login() {
             </button>
           )}
           <div className="tp-acceso-wechat">
-            <img src="./images/qr-wechat.png" alt="Código QR de WeChat · 微信二维码" onError={(e) => (e.currentTarget.style.display = "none")} />
+            <img src="./images/qr-wechat-240.webp" alt="Código QR de WeChat · 微信二维码" width="76" height="76" decoding="async" onError={(e) => (e.currentTarget.style.display = "none")} />
             <p>
               <MessageCircleIcon size={16} aria-hidden="true" />
               <span>

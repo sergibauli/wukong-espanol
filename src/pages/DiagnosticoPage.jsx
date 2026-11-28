@@ -7,6 +7,7 @@ import { loadAllModules } from "../lib/examGenerator.js";
 import { recordAnswer, setDele, LEVELS, SKILLS } from "../lib/progresoDele.js";
 import CATALOG from "../data/modulos/catalog.json";
 import { bancoNivel, registrarItem } from "../lib/banco.js";
+import "../styles/movil-dele.css";
 
 const nivelDe = (m) => m.nivel || CATALOG.find((c) => c.numero === m.numero)?.nivel;
 
@@ -145,7 +146,7 @@ export default function DiagnosticoPage() {
               </div>
               <div className="in-dg-hero__mono" aria-hidden="true">
                 <span className="in-dg-hero__rayos" />
-                <img src="./mono/saluda.png" alt="" />
+                <img src="./mono/saluda.webp" alt="" />
                 <img className="in-dg-hero__nube" src="./theme/nube-oro.png" alt="" />
               </div>
             </header>
@@ -184,7 +185,7 @@ export default function DiagnosticoPage() {
           <section className="in-papel in-dg-resultado" aria-live="polite">
             <div className="in-dg-resultado__escena" aria-hidden="true">
               <span className="in-dg-resultado__rayos" />
-              <img src="./mono/trofeo.png" alt="" />
+              <img src="./mono/trofeo.webp" alt="" />
             </div>
             <p className="in-dg-resultado__ceja">Resultado · 测试结果</p>
             <h1>
@@ -219,7 +220,7 @@ export default function DiagnosticoPage() {
                 <ArrowRightIcon size={22} strokeWidth={2.8} aria-hidden="true" />
               </button>
               <Link to="/mi-dele" className="in-boton-crema">
-                Ver mi panel DELE · 我的DELE
+                Ver mi panel · 我的进度
               </Link>
             </div>
           </section>

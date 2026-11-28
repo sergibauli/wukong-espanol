@@ -6,11 +6,13 @@ import { MascotProvider } from "./components/Mascot.jsx";
 import { useAppAuth, AuthProvider } from "./lib/auth.jsx";
 import { LanguageProvider } from "./lib/i18n.jsx";
 import { CampusProvider } from "./lib/campus.jsx";
-import MODULE_CATALOG from "./data/modulos/catalog.json";
-const MODULE_TITLES = Object.fromEntries(MODULE_CATALOG.map((m) => [m.numero, m.titulo]));
+import { iniciarSesionSync, primeraSincronizacion } from "./lib/syncProgreso.js";
 import { LIGHT_ROUTES, LEGACY_LIGHT, STAGE_ROUTES, LightShell } from "./components/layout/LightShell.jsx";
 import WelcomePage from "./pages/WelcomePage.jsx";
 import { SECCIONES } from "./lib/precarga.js";
+import { AvisoActualizacion } from "./components/layout/AvisosApp.jsx";
+import { GestorScroll } from "./components/layout/GestorScroll.jsx";
+import { unidadJuegoCargada, cargarUnidadJuego } from "./lib/unidadJuego.js";
 const Login = React.lazy(() => import("./pages/Login.jsx"));
 const SignInPage = React.lazy(() => import("./pages/SignInPage.jsx"));
 const DashboardPage = React.lazy(SECCIONES["/ruta"]);
@@ -23,24 +25,20 @@ const ExaminadorOralPage = React.lazy(() => import("./pages/ExaminadorOralPage.j
 const AudicionAcentosPage = React.lazy(() => import("./pages/AudicionAcentosPage.jsx"));
 const OficialNivelPage = React.lazy(() => import("./pages/dele/OficialNivelPage.jsx"));
 const OficialExamPage = React.lazy(() => import("./pages/dele/OficialExamPage.jsx"));
-const ModulosPage = React.lazy(() => import("./pages/ModulosPage.jsx"));
 const UnidadesPage = React.lazy(SECCIONES["/modulos"]);
-const PronunciacionPage = React.lazy(() => import("./pages/PronunciacionPage.jsx"));
 const PronunciacionNuevaPage = React.lazy(SECCIONES["/pronunciacion"]);
 const JuegosHubPage = React.lazy(SECCIONES["/juegos"]);
 const RuletaPage = React.lazy(() => import("./pages/juegos/RuletaPage.jsx"));
 const AhorcadoPage = React.lazy(() => import("./pages/juegos/AhorcadoPage.jsx"));
 const MemoryPage = React.lazy(() => import("./pages/juegos/MemoryPage.jsx"));
-const CrucigramaPage = React.lazy(() => import("./pages/juegos/CrucigramaPage.jsx"));
 const SopaPage = React.lazy(() => import("./pages/juegos/SopaPage.jsx"));
 const ScramblePage = React.lazy(() => import("./pages/juegos/ScramblePage.jsx"));
-const AudicionPage = React.lazy(() => import("./pages/AudicionPage.jsx"));
 const ConsejosPage = React.lazy(() => import("./pages/ConsejosPage.jsx"));
 const GramaticaPage = React.lazy(() => import("./pages/GramaticaPage.jsx"));
 const DiccionariosPage = React.lazy(SECCIONES["/diccionarios"]);
+const TvPage = React.lazy(SECCIONES["/tv"]);
 const ExamenesPage = React.lazy(() => import("./pages/dele/PracticaHubPage.jsx"));
 const AyudasPage = React.lazy(() => import("./pages/AyudasPage.jsx"));
-const KaraokePage = React.lazy(() => import("./pages/KaraokePage.jsx"));
 const MemoriaPage = React.lazy(SECCIONES["/memoria"]);
 const GeneradorPage = React.lazy(() => import("./pages/GeneradorPage.jsx"));
 const TutorVozPage = React.lazy(SECCIONES["/tutor-voz"]);
@@ -49,46 +47,15 @@ const EnjambrePage = React.lazy(() => import("./pages/juegos/EnjambrePage.jsx"))
 const ClasePage = React.lazy(() => import("./pages/ClasePage.jsx"));
 const PromoPage = React.lazy(() => import("./pages/PromoPage.jsx"));
 const KahootPage = React.lazy(() => import("./pages/juegos/KahootPage.jsx"));
-const FlashcardsPage = React.lazy(() => import("./pages/juegos/FlashcardsPage.jsx"));
-const TypingRacePage = React.lazy(() => import("./pages/juegos/TypingRacePage.jsx"));
-const WordSnakePage = React.lazy(() => import("./pages/juegos/WordSnakePage.jsx"));
-const VocabBlastPage = React.lazy(() => import("./pages/juegos/VocabBlastPage.jsx"));
-const WordQuizPage = React.lazy(() => import("./pages/juegos/WordQuizPage.jsx"));
-const FillBlanksPage = React.lazy(() => import("./pages/juegos/FillBlanksPage.jsx"));
-const WordPairsPage = React.lazy(() => import("./pages/juegos/WordPairsPage.jsx"));
-const WordTowerPage = React.lazy(() => import("./pages/juegos/WordTowerPage.jsx"));
-const SpellItPage = React.lazy(() => import("./pages/juegos/SpellItPage.jsx"));
-const WordMazePage = React.lazy(() => import("./pages/juegos/WordMazePage.jsx"));
-const WordDashPage = React.lazy(() => import("./pages/juegos/WordDashPage.jsx"));
-const WordPuzzlePage = React.lazy(() => import("./pages/juegos/WordPuzzlePage.jsx"));
-const WordDropPage = React.lazy(() => import("./pages/juegos/WordDropPage.jsx"));
-const WordRushPage = React.lazy(() => import("./pages/juegos/WordRushPage.jsx"));
-const WordPopPage = React.lazy(() => import("./pages/juegos/WordPopPage.jsx"));
-const WordOrbitPage = React.lazy(() => import("./pages/juegos/WordOrbitPage.jsx"));
-const WordFusionPage = React.lazy(() => import("./pages/juegos/WordFusionPage.jsx"));
-const WordGridPage = React.lazy(() => import("./pages/juegos/WordGridPage.jsx"));
-const WordStormPage = React.lazy(() => import("./pages/juegos/WordStormPage.jsx"));
-const WordStackPage = React.lazy(() => import("./pages/juegos/WordStackPage.jsx"));
-const WordCipherPage = React.lazy(() => import("./pages/juegos/WordCipherPage.jsx"));
-const WordTriviaPage = React.lazy(() => import("./pages/juegos/WordTriviaPage.jsx"));
-const WordPinballPage = React.lazy(() => import("./pages/juegos/WordPinballPage.jsx"));
-const WordTetrisPage = React.lazy(() => import("./pages/juegos/WordTetrisPage.jsx"));
-const WordPacManPage = React.lazy(() => import("./pages/juegos/WordPacManPage.jsx"));
-const WordShooterPage = React.lazy(() => import("./pages/juegos/WordShooterPage.jsx"));
-const WordMatch3DPage = React.lazy(() => import("./pages/juegos/WordMatch3DPage.jsx"));
-const WordRacerPage = React.lazy(() => import("./pages/juegos/WordRacerPage.jsx"));
-const WordDefenderPage = React.lazy(() => import("./pages/juegos/WordDefenderPage.jsx"));
-const WordSlingerPage = React.lazy(() => import("./pages/juegos/WordSlingerPage.jsx"));
-const WordNinjaPage = React.lazy(() => import("./pages/juegos/WordNinjaPage.jsx"));
-const WordQuestPage = React.lazy(() => import("./pages/juegos/WordQuestPage.jsx"));
-const WordArcherPage = React.lazy(() => import("./pages/juegos/WordArcherPage.jsx"));
-const WordCandyPage = React.lazy(() => import("./pages/juegos/WordCandyPage.jsx"));
-const ApalabradosPage = React.lazy(() => import("./pages/juegos/ApalabradosPage.jsx"));
-const WordChainPage = React.lazy(() => import("./pages/juegos/WordChainPage.jsx"));
-const TicTacToePage = React.lazy(() => import("./pages/juegos/TicTacToePage.jsx"));
+const PalacioPalabrasPage = React.lazy(() => import("./pages/juegos/PalacioPalabrasPage.jsx"));
 const UnoPage = React.lazy(() => import("./pages/juegos/UnoPage.jsx"));
 const DragonJadePage = React.lazy(() => import("./pages/juegos/DragonJadePage.jsx"));
-const EscapePalacioPage = React.lazy(() => import("./pages/juegos/EscapePalacioPage.jsx"));
+const MahjongPage = React.lazy(() => import("./pages/juegos/MahjongPage.jsx"));
+const BriscaPage = React.lazy(() => import("./pages/juegos/BriscaPage.jsx"));
+const ViajeMonoPage = React.lazy(() => import("./pages/juegos/ViajeMonoPage.jsx"));
+const PincelPage = React.lazy(() => import("./pages/juegos/PincelPage.jsx"));
+const PinballDragonPage = React.lazy(() => import("./pages/juegos/PinballDragonPage.jsx"));
+const TurboKartPage = React.lazy(() => import("./pages/juegos/TurboKartPage.jsx"));
 const MapaMentalPage = React.lazy(() => import("./pages/juegos/MapaMentalPage.jsx"));
 const TeatroDialogosPage = React.lazy(() => import("./pages/juegos/TeatroDialogosPage.jsx"));
 const ExamGeneratorPage = React.lazy(() => import("./pages/ExamGeneratorPage.jsx"));
@@ -119,6 +86,29 @@ function QuitaCargadorInicial() {
   }, []);
   return null;
 }
+// Juegos que leen la unidad completa (teoría, diálogos, ejercicios) con contenidoJuego(): antes de pintarlos
+// con ?m=N se descarga solo esa unidad (antes bajaban las 90 unidades al abrir el juego).
+const JUEGOS_UNIDAD_COMPLETA = /^\/juegos\/(brisca|dragon-jade|fichas-palacio|mapa-mental|palacio-palabras|pincel-magico|teatro|viaje-mono)\/?$/;
+function ConUnidadJuego({ children }) {
+  const { pathname, search } = useLocation();
+  const numero = JUEGOS_UNIDAD_COMPLETA.test(pathname) ? Number(new URLSearchParams(search).get("m")) || null : null;
+  const lista = !numero || unidadJuegoCargada(numero);
+  const [, refrescar] = React.useState(0);
+  React.useEffect(() => {
+    if (lista) return undefined;
+    let vigente = true;
+    cargarUnidadJuego(numero).then(() => vigente && refrescar((v) => v + 1));
+    return () => {
+      vigente = false;
+    };
+  }, [numero, lista]);
+  return lista ? children : <PageLoader />;
+}
+// El antiguo juego de tablero de letras ahora es «Palacio de las palabras» (conserva ?m=N)
+function RedirigePalacio() {
+  const { search } = useLocation();
+  return <Navigate to={`/juegos/palacio-palabras${search}`} replace />;
+}
 function RequireAuth({ children }) {
   const { isAuthenticated, isLoading } = useAppAuth();
   if (isLoading) return <PageLoader />;
@@ -127,95 +117,26 @@ function RequireAuth({ children }) {
   }
   return <Navigate to="/" replace />;
 }
+// Marco de las rutas de juego. El selector de temática (SelectorTemaJuego) ya arranca solo con ?m=N&clase=K.
 function PageTransition({ children }) {
-  const tRef = React.useRef(null);
-  // Desde una unidad (?m=N): pulsa sola la tarjeta del módulo en el menú del juego
-  React.useEffect(() => {
-    const m = Number(new URLSearchParams(window.location.hash.split("?")[1] || "").get("m"));
-    if (!m || !tRef.current) return;
-    const titulo = MODULE_TITLES[m];
-    if (!titulo) return;
-    let done = false;
-    const tryPick = () => {
-      if (done || !tRef.current) return;
-      const btn = [...tRef.current.querySelectorAll("button, [role=button], a")].find((b) => (b.textContent || "").includes(titulo));
-      if (btn) {
-        done = true;
-        btn.click();
-      }
-    };
-    const mo = new MutationObserver(tryPick);
-    mo.observe(tRef.current, { childList: true, subtree: true });
-    tryPick();
-    const t = setTimeout(() => mo.disconnect(), 8000);
-    return () => {
-      mo.disconnect();
-      clearTimeout(t);
-    };
-  }, []);
-  React.useEffect(() => {
-    const tRef_current = tRef.current;
-    if (!tRef_current) {
-      return;
-    }
-    let u = 0;
-    let s = 0;
-    const d = () => {
-      cancelAnimationFrame(u);
-      u = requestAnimationFrame(() => {
-        let v = 0;
-        tRef_current.querySelectorAll("button").forEach((f) => {
-          const E = (f.textContent || "").replace(/\s+/g, " ").trim();
-          if (/(palabras\s*\/\s*词|palabras\b|Todos los módulos|所有模块)/i.test(E)) {
-            f.classList.add("game-module-choice");
-            f.style.setProperty("--game-module-delay", `${(v++ % 12) * 70}ms`);
-          }
-        });
-      });
-    };
-    const m = () => {
-      const v = performance.now();
-      if (!(v - s < 600)) {
-        s = v;
-        d();
-      }
-    };
-    d();
-    const g = new MutationObserver(m);
-    g.observe(tRef_current, {
-      childList: true,
-      subtree: true,
-    });
-    return () => {
-      cancelAnimationFrame(u);
-      g.disconnect();
-    };
-  }, []);
   return (
     <MascotProvider>
-      <div ref={tRef} className="game-route-shell">
+      <div className="game-route-shell">
         {children}
       </div>
     </MascotProvider>
   );
 }
-const SWIPE_SECTIONS = [
-  "/dashboard",
-  "/examenes",
-  "/diccionarios",
-  "/modulos",
-  "/pronunciacion",
-  "/juegos",
-  "/consejos",
-  "/ayudas",
-];
+// Deslizar a izquierda/derecha recorre las secciones en el mismo orden que la barra inferior móvil
+const SWIPE_SECTIONS = ["/ruta", "/modulos", "/oficial", "/juegos", "/tv"];
+const SWIPE_ALIAS = { "/dashboard": "/ruta" };
 function SwipeNavigation() {
   const i = useLocation();
   const t = useNavigate();
   const cRef = React.useRef(null);
   const [u, setU] = React.useState(null);
   React.useEffect(() => {
-    const d = SWIPE_SECTIONS.indexOf(i.pathname);
+    const d = SWIPE_SECTIONS.indexOf(SWIPE_ALIAS[i.pathname] || i.pathname);
     if (d < 0) {
       return;
     }
@@ -226,9 +147,13 @@ function SwipeNavigation() {
       const v_target = v.target;
       if (
         v_target instanceof Element &&
-        v_target.closest("input,textarea,select,button,a,[data-no-section-swipe]")
+        v_target.closest("input,textarea,select,button,a,canvas,[data-no-section-swipe]")
       ) {
         return;
+      }
+      // Dentro de una fila que se desliza en horizontal (pestañas, carruseles) el gesto es de la fila
+      for (let el = v_target instanceof Element ? v_target : null; el && el !== document.body; el = el.parentElement) {
+        if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return;
       }
       const E = v.touches[0];
       cRef.current = {
@@ -298,8 +223,10 @@ function AppRoutes() {
   const u = pathname === "/login" || pathname === "/" || pathname === "/sign-in" || pathname.startsWith("/juegos") || light;
   return (
     <>
+      <GestorScroll />
       <CursorTrail />
       <SwipeNavigation />
+      <AvisoActualizacion />
       {isAuthenticated && !light && <TopNav />}
       <React.Suspense fallback={<PageLoader />}>
       <QuitaCargadorInicial />
@@ -432,11 +359,7 @@ function AppRoutes() {
           />
           <Route
             path="/pronunciacion/templo"
-            element={
-              <RequireAuth>
-                <PronunciacionPage />
-              </RequireAuth>
-            }
+            element={<Navigate to="/pronunciacion" replace />}
           />
           <Route
             path="/juegos"
@@ -488,7 +411,13 @@ function AppRoutes() {
             }
           />
           <Route path="/juegos/dragon-jade" element={<RequireAuth><DragonJadePage /></RequireAuth>} />
-          <Route path="/juegos/escape-palacio" element={<RequireAuth><EscapePalacioPage /></RequireAuth>} />
+          <Route path="/juegos/escape-palacio" element={<Navigate to="/juegos/turbo-kart" replace />} />
+          <Route path="/juegos/fichas-palacio" element={<RequireAuth><MahjongPage /></RequireAuth>} />
+          <Route path="/juegos/brisca" element={<RequireAuth><BriscaPage /></RequireAuth>} />
+          <Route path="/juegos/viaje-mono" element={<RequireAuth><ViajeMonoPage /></RequireAuth>} />
+          <Route path="/juegos/pincel-magico" element={<RequireAuth><PincelPage /></RequireAuth>} />
+          <Route path="/juegos/pinball-dragon" element={<RequireAuth><PinballDragonPage /></RequireAuth>} />
+          <Route path="/juegos/turbo-kart" element={<RequireAuth><TurboKartPage /></RequireAuth>} />
           <Route
             path="/juegos/scramble"
             element={
@@ -496,14 +425,6 @@ function AppRoutes() {
                 <PageTransition>
                   <ScramblePage />
                 </PageTransition>
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="/audicion"
-            element={
-              <RequireAuth>
-                <AudicionPage />
               </RequireAuth>
             }
           />
@@ -520,6 +441,14 @@ function AppRoutes() {
             element={
               <RequireAuth>
                 <GramaticaPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/tv"
+            element={
+              <RequireAuth>
+                <TvPage />
               </RequireAuth>
             }
           />
@@ -637,16 +566,8 @@ function AppRoutes() {
           <Route path="/juegos/word-quest" element={<Navigate to="/juegos" replace />} />
           <Route path="/juegos/word-archer" element={<Navigate to="/juegos" replace />} />
           <Route path="/juegos/word-candy" element={<Navigate to="/juegos" replace />} />
-          <Route
-            path="/juegos/apalabrados"
-            element={
-              <RequireAuth>
-                <PageTransition>
-                  <ApalabradosPage />
-                </PageTransition>
-              </RequireAuth>
-            }
-          />
+          <Route path="/juegos/palacio-palabras" element={<RequireAuth><PalacioPalabrasPage /></RequireAuth>} />
+          <Route path="/juegos/apalabrados" element={<RedirigePalacio />} />
           <Route path="/juegos/word-chain" element={<Navigate to="/juegos" replace />} />
           <Route path="/juegos/tic-tac-toe" element={<Navigate to="/juegos" replace />} />
           <Route
@@ -660,9 +581,11 @@ function AppRoutes() {
             }
           />
           <Route path="/" element={<WelcomePage />} />
+          {/* Enlace roto o antiguo: en vez de una pantalla vacía con el tema viejo, a «Aprender» (o a la portada sin sesión) */}
+          <Route path="*" element={<Navigate to="/ruta" replace />} />
         </Routes>
         );
-        return legacyLight ? <LightShell legacy>{routes}</LightShell> : stage ? <LightShell stage>{routes}</LightShell> : routes;
+        return legacyLight ? <LightShell legacy>{routes}</LightShell> : stage ? <LightShell stage><ConUnidadJuego>{routes}</ConUnidadJuego></LightShell> : routes;
       })()}
       </React.Suspense>
       <React.Suspense fallback={null}>
@@ -679,13 +602,38 @@ function AppRoutes() {
     </>
   );
 }
+// Progreso con la cuenta: al entrar (o cambiar de alumno) descarga y fusiona; si llegan datos o cambia
+// el alumno, vuelve a montar las páginas para que lean el progreso ya fusionado (solo pasa al entrar).
+function SincronizadorProgreso({ children }) {
+  const { user, isAdminLogin, getToken, isLoading } = useAppAuth();
+  const [version, setVersion] = React.useState(0);
+  const tokenRef = React.useRef(getToken);
+  tokenRef.current = getToken;
+  const userId = user?.id || null;
+  React.useEffect(() => {
+    if (isLoading) return undefined;
+    const esClerk = Boolean(userId && !isAdminLogin);
+    const cambio = iniciarSesionSync({ userId, esClerk, getToken: tokenRef.current ? () => tokenRef.current() : null });
+    if (cambio) setVersion((v) => v + 1);
+    let vigente = true;
+    primeraSincronizacion().then((llegaron) => {
+      if (vigente && llegaron) setVersion((v) => v + 1);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [userId, isAdminLogin, isLoading]);
+  return <React.Fragment key={version}>{children}</React.Fragment>;
+}
 function App() {
   return (
     <HashRouter>
       <AuthProvider>
         <LanguageProvider>
           <CampusProvider>
-            <AppRoutes />
+            <SincronizadorProgreso>
+              <AppRoutes />
+            </SincronizadorProgreso>
           </CampusProvider>
         </LanguageProvider>
       </AuthProvider>
@@ -776,10 +724,5 @@ class ErrorBoundary extends React.Component {
     }
     return this.props.children;
   }
-}
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-  });
 }
 export { ErrorBoundary, App };
