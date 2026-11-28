@@ -18,7 +18,7 @@ Ninguna ruta tiene scroll horizontal a 390 px. Los fallos, ordenados por impacto
 | 10 | Medio | `/juegos/mapa-mental` | Ramas verbos/sustantivos/adjetivos/expresiones deducidas por reglas: falla con palabras concretas. | D |
 | 11 | Bajo | Código muerto | Campus, Profesores, HomePage, ModulosPage y `pages/modulo/Modulo*.jsx` sin ruta propia. | E |
 | 12 | Bajo | `public/overrides.js`, `lightAdapter.js` | Parches DOM heredados que aún se cargan en cada página. | E |
-| 13 | Seguridad | `lib/auth.jsx`, claves DeepSeek | Admin `admin/314159` y clave de DeepSeek en el navegador (ver `ANALISIS.md`). | E |
+| 13 | Seguridad | `lib/auth.jsx`, claves DeepSeek | Admin `admin` local y clave de DeepSeek en el navegador (ver `ANALISIS.md`). | E |
 | 14 | Pendiente externo | Unidades 81–90 | Sin traducciones a los otros idiomas de ayuda ni audio del profesor: requieren las claves de DeepSeek y Fish Audio, que no hay en este entorno. **No se simula.** | — |
 
 Rutas que la otra sesión («Dirección de diseño») está rehaciendo y que no se tocan aquí: `/`, `/ruta`, portada, login.
@@ -28,7 +28,7 @@ Rutas que la otra sesión («Dirección de diseño») está rehaciendo y que no 
 Publicado en main: hallazgos 1–13 salvo el 13 (seguridad), que queda propuesto.
 
 Pendiente y anotado:
-- Seguridad: el acceso `admin/314159` y la bandera `dele_auth` en sessionStorage permiten entrar sin Clerk. Arreglo propuesto: quitar el login local y usar `publicMetadata.role = "admin"` de Clerk validado en el Worker. No se aplica para no cortar el acceso actual.
+- Seguridad: el acceso `admin` local y la bandera `dele_auth` en sessionStorage permiten entrar sin Clerk. Arreglo propuesto: quitar el login local y usar `publicMetadata.role = "admin"` de Clerk validado en el Worker. No se aplica para no cortar el acceso actual.
 - Clases con muy pocas palabras para algunos juegos (19 en Ruleta, 15 en Memory, U47 c2 en Kahoot): ampliar vocabulario.
 - Clases con todas las palabras del mismo tipo: el Mapa mental no ofrece «ramas»; propuesta: abrir en modo parejas.
 - U36 «Posición de los pronombres» sin explicación en chino; 155 audios del profesor y 141 de voz femenina por generar; unidades 81–90 sin traducciones ni audio (requieren DeepSeek y Fish Audio).

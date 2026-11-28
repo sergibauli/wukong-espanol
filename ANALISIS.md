@@ -19,7 +19,7 @@ Fecha: 23-10-2026. Base: código recuperado del build publicado (rama `main`).
 | # | Problema | Dónde | Acción |
 |---|---|---|---|
 | 1 | **2 claves de DeepSeek en el frontend**: `sk-be09…` (tutor, dashboard, corrección, tutor de voz) y `sk-01c4…` (generador IA). Cualquiera puede leerlas desde el navegador. | `lib/aiTutor.js`, `lib/ai-generator.js`, `components/CorrectionDisplay.jsx`, `pages/DashboardPage.jsx` | **Revocar las dos ya** en DeepSeek. *(Ya quitadas del código: ahora se leen de `VITE_DEEPSEEK_API_KEY`, pero siguen llegando al navegador; la solución definitiva es el proxy.)* Mover las llamadas a un proxy en el servidor (el Worker de la rama `v2` ya lo hace). |
-| 2 | **Admin con contraseña en el código**: usuario `admin`, contraseña `314159`. Da acceso completo durante 90 min. | `lib/auth.jsx` | Eliminarlo y usar roles de Clerk (`publicMetadata.role = "admin"`). |
+| 2 | **Admin con contraseña en el código**: usuario `admin` y contraseña de administración (desde v14 solo su huella PBKDF2 en `lib/claveDescargas.js`). Da acceso completo durante 90 min. | `lib/auth.jsx` | Eliminarlo y usar roles de Clerk (`publicMetadata.role = "admin"`). |
 | 3 | **Clerk en modo desarrollo** (`pk_test_…`): tiene límites, muestra avisos de desarrollo y no sirve para usuarios reales. | `main.jsx` | Crear la instancia de producción y leer la clave de `import.meta.env.VITE_CLERK_PUBLISHABLE_KEY`. |
 | 4 | El premium/paywall no existe en servidor: todo se guarda en `localStorage`, así que cualquiera puede desbloquearlo. | — | Guardar los permisos en el backend (KV/DB) y validarlos con el token de Clerk. |
 

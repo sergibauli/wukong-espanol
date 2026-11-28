@@ -28,3 +28,60 @@
 .ip-boton.secundario { background: linear-gradient(180deg, #fffaf0, #f3e3bf); border-color: #c8961e; box-shadow: inset 0 1px 0 #fff, 0 3px 0 #a07a2a, 0 6px 14px rgba(0, 0, 0, .18); }
 .v27-sala__txt .ip-boton-fila { position: relative; z-index: 2; display: flex !important; flex-flow: row wrap; }
 .v27-sala__txt .ip-boton-fila > .ip-boton { width: auto; }
+
+/* ===== Puerta de descarga con contraseña (PuertaDescarga.jsx) ===== */
+.pd-velo {
+  position: fixed; inset: 0; z-index: 2147483100; display: grid; place-items: center; padding: 16px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(58, 29, 22, .92), rgba(14, 8, 6, .94));
+  animation: pd-entra .22s ease-out;
+}
+.pd-caja {
+  position: relative; width: min(420px, 100%); display: flex; flex-direction: column; gap: 12px; padding: 30px 24px 22px;
+  background: #fbf1dc url("../../public/theme/papel.jpg") center / 420px; color: #3b2416; text-align: center;
+  border-radius: 16px; border: 3px double #c8961e; box-shadow: 0 0 0 2px #8f0c21, 0 24px 60px rgba(0, 0, 0, .6);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif; animation: pd-sube .3s cubic-bezier(.2, .9, .3, 1.2);
+}
+.pd-caja.pd-error { animation: pd-sacude .4s ease; }
+.pd-sello {
+  align-self: center; display: grid; place-items: center; width: 64px; height: 64px; margin-top: -2px; border-radius: 10px; transform: rotate(-6deg);
+  background: linear-gradient(160deg, #e0283f, #c8102e 50%, #8f0c21); color: #fff6dc; font: 40px/1 "STKaiti", "KaiTi", "Ma Shan Zheng", serif;
+  box-shadow: inset 0 0 0 3px rgba(242, 193, 78, .7), 0 6px 14px rgba(143, 12, 33, .45);
+}
+.pd-caja h2 { margin: 2px 0 0; font: 700 21px/1.2 "Cinzel", Georgia, serif; color: #8f0c21; }
+.pd-caja h2 [lang="zh-CN"] { display: block; font: 700 17px "STKaiti", "KaiTi", "Noto Serif SC", serif; color: #3b2416; }
+.pd-caja p { margin: 0; font-size: 14px; line-height: 1.5; color: #4a3220; }
+.pd-caja p [lang="zh-CN"] { display: block; margin-top: 3px; }
+.pd-campo {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 12px;
+  background: #fff; border: 2px solid #c8961e; color: #8f0c21;
+}
+.pd-campo:focus-within { border-color: #c8102e; box-shadow: 0 0 0 3px rgba(200, 16, 46, .2); }
+.pd-campo input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 700 20px/1 "JetBrains Mono", monospace; letter-spacing: .2em; color: #3b2416; }
+.pd-campo input::placeholder { font: 500 15px "Plus Jakarta Sans", sans-serif; letter-spacing: 0; color: #8a6a48; }
+.pd-aviso { min-height: 20px; font-weight: 800; color: #b00f28 !important; }
+.pd-boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 14px; cursor: pointer;
+  font: 800 16px "Plus Jakarta Sans", sans-serif; color: #fff6dc; background: linear-gradient(180deg, #e0283f, #c8102e 50%, #8f0c21);
+  border: 2px solid #5e0815; box-shadow: inset 0 0 0 2px rgba(242, 193, 78, .55), 0 4px 0 #4a0610;
+}
+.pd-boton:disabled { opacity: .55; cursor: not-allowed; }
+.pd-cerrar {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  background: #fff; border: 2px solid #c8961e; color: #8f0c21;
+}
+@keyframes pd-entra { from { opacity: 0; } }
+@keyframes pd-sube { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+@keyframes pd-sacude { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .pd-velo, .pd-caja, .pd-caja.pd-error { animation: none; } }
+@media print { .pd-velo { display: none !important; } }
+
+/* ===== Banda «Cuaderno de la unidad» (BotonCuaderno.jsx) ===== */
+.cu-banda { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 6px; padding: 12px 14px; border-radius: 16px;
+  background: linear-gradient(180deg, #fffaf0, #f6e7c8); border: 2px solid #c8961e; box-shadow: inset 0 0 0 2px #fff6dc; color: #3b2416; }
+.cu-banda-sello { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; transform: rotate(-5deg); background: #c8102e; color: #fff6dc; font: 26px/1 "STKaiti", "KaiTi", "Ma Shan Zheng", serif; box-shadow: inset 0 0 0 2px rgba(242, 193, 78, .7); flex: none; }
+.cu-banda-txt { flex: 1 1 200px; min-width: 0; }
+.cu-banda-txt b { display: block; font: 800 15px/1.25 "Plus Jakarta Sans", sans-serif; }
+.cu-banda-txt small { display: block; font-size: 13px; color: #5d4a33; line-height: 1.35; }
+.cu-banda .ip-boton { flex: none; }
+@media (max-width: 560px) { .cu-banda .ip-boton { flex: 1 1 100%; } }
+

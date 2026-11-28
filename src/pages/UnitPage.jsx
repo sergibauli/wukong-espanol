@@ -65,6 +65,7 @@ import "../styles/movil-unidades.css";
 const ModuloJuegos = React.lazy(() => import("./modulo/ModuloJuegos.jsx"));
 const ModuloExamen = React.lazy(() => import("./modulo/ModuloExamen.jsx"));
 import { BotonImprimir } from "../components/impresion/BotonImprimir.jsx";
+import { BandaCuaderno } from "../components/impresion/BotonCuaderno.jsx";
 import { fuenteExamenUnidad } from "../components/impresion/examenUnidad.js";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../styles/v12-clases.css";
@@ -352,6 +353,8 @@ export default function UnitPage() {
         <CabeceraUnidad meta={meta} parada={STOPS.find((x) => x.n === numero)} clase={clase} totalClases={clases.length} progreso={progreso} cta={cta} />
 
         <MapaClases progreso={progreso} actual={clase} onElegir={irAClase} onExamen={abrirExamen} info={info} />
+
+        <BandaCuaderno modulo={modCompleto} plus={plusCompleto} nivel={meta.nivel} clase={clase} varias={varias} />
 
         <nav className="ud-pestanas gm-no-adapt" id="u-pestanas" role="tablist" aria-label="Secciones de la clase">
           {PESTANAS.map((x) => (

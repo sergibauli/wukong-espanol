@@ -16,4 +16,5 @@ CLERK_ISSUER = "https://composed-kitten-70.clerk.accounts.dev"
 #   npx wrangler secret put ADMIN_EMAILS       → emails con acceso de administración, separados por comas
 #   npx wrangler secret put DEEPSEEK_API_KEY   → clave de DeepSeek para el tutor IA (proxy /ai/chat)
 #   npx wrangler secret put FISH_API_KEY       → clave de Fish Audio para la voz (proxy /ai/tts)
+#   npx wrangler secret put DOWNLOAD_PASSWORD  → contraseña de las descargas en PDF (exámenes y unidades)
 # Cuotas diarias de IA (opcional): AI_DAILY_USER = "200", AI_DAILY_ANON = "20"

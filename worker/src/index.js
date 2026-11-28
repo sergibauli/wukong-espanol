@@ -49,6 +49,7 @@ async function route(req, env, url) {
   if (path === "/campus/lead" && req.method === "POST") return createLead(req, env);
   if (path === "/ai/chat" && req.method === "POST") return aiChat(req, env);
   if (path === "/ai/tts" && req.method === "POST") return aiTts(req, env);
+  if (path === "/descargas/verificar" && req.method === "POST") return verificarDescarga(req, env);
 
   const token = await authenticate(req, env);
   if (!token) return fail(401, "Inicia sesión para continuar.");
@@ -87,6 +88,20 @@ async function route(req, env, url) {
   const result = OPS[op](db, me, body);
   await saveDb(env, db);
   return json({ ok: true, result: result ?? null });
+}
+
+// ---------- Contraseña de descargas (PDF de exámenes y unidades) ----------
+// La contraseña vive solo como secreto del Worker: npx wrangler secret put DOWNLOAD_PASSWORD
+async function verificarDescarga(req, env) {
+  if (!env.DOWNLOAD_PASSWORD) return fail(404, "Sin contraseña configurada");
+  const body = await req.json().catch(() => ({}));
+  const clave = String(body.clave || "").trim();
+  const [a, b] = await Promise.all([clave, env.DOWNLOAD_PASSWORD].map(async (t) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))));
+  let diferencia = 0;
+  for (let i = 0; i < a.length; i++) diferencia |= a[i] ^ b[i];
+  // Freno contra pruebas masivas
+  if (diferencia !== 0) await new Promise((r) => setTimeout(r, 800));
+  return diferencia === 0 ? json({ ok: true }) : fail(403, "Contraseña incorrecta");
 }
 
 // ---------- Autenticación (Clerk) ----------

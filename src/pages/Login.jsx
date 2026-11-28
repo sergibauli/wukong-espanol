@@ -25,10 +25,10 @@ export default function Login() {
     }
   }, [isAuthenticated, navegar]);
 
-  const enviarAdmin = (evento) => {
+  const enviarAdmin = async (evento) => {
     evento.preventDefault();
     setError("");
-    if (login(usuario, clave)) setEntrando(true);
+    if (await login(usuario, clave)) setEntrando(true);
     else {
       setError("Usuario o contraseña incorrectos · 用户名或密码错误");
       setIntentos((n) => n + 1); // vuelve a lanzar la sacudida del aviso

@@ -36,6 +36,7 @@ import { FileDownIcon } from "lucide-react";
 import { CuotaIA } from "../../components/ui/CuotaIA.jsx";
 import ImpresionExamen from "../../components/examen/ImpresionExamen.jsx";
 import { CapaImpresion } from "../../components/impresion/BotonImprimir.jsx";
+import { useDescargaProtegida } from "../../components/impresion/PuertaDescarga.jsx";
 import {
   PRUEBAS_SX,
   SalaHero,
@@ -1145,6 +1146,8 @@ function IaComponent() {
   // Vista previa del examen completo para imprimir (portada, pruebas, hoja de respuestas, solucionario)
   const [vistaImpresion, setVistaImpresion] = React.useState(null);
   const cerrarVistaImpresion = React.useCallback(() => setVistaImpresion(null), []);
+  // El PDF del examen corregido también pide la contraseña de descargas
+  const { pedir: pedirDescarga, puerta: puertaDescarga } = useDescargaProtegida();
   const hojaRef = React.useRef(null);
   const salaRef = React.useRef(null);
   const borradorListo = React.useRef(false);
@@ -2073,7 +2076,7 @@ function IaComponent() {
                     })}
                   </div>
                   <div className="sx-acciones">
-                    <button type="button" className="sx-btn sx-btn-laca" onClick={() => setImprimir("corregido")}>
+                    <button type="button" className="sx-btn sx-btn-laca" onClick={() => pedirDescarga(() => setImprimir("corregido"))}>
                       <FileDownIcon size={17} /> PDF corregido · <span className="sx-zh" lang="zh-CN">下载批改版</span>
                     </button>
                     <button type="button" className="sx-btn sx-btn-oro" onClick={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}>
@@ -2104,6 +2107,7 @@ function IaComponent() {
         {numPrueba !== "claves" && barraMovil()}
       </div>
       {vistaImpresion && <CapaImpresion fuente={vistaImpresion} onCerrar={cerrarVistaImpresion} />}
+      {puertaDescarga}
       {imprimir &&
         createPortal(
           <ImpresionExamen examen={examen} nivel={nivel} variante={imprimir} respuestas={j} textos={E} correccionesEsc={P} correccionesOral={K} temaOral={temaOral} puntuacion={puntuacion} />,

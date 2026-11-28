@@ -5,6 +5,7 @@ App web (PWA) para que estudiantes chinos aprendan español y preparen el DELE A
 ## Comandos
 - `npm install` · `npm run dev` (Vite, http://localhost:5173) · `npm run build` (sale en `dist/`)
 - Audios de exámenes: voces de España por examen → skill `voz` (sección «Audios de los exámenes»).
+- Cuaderno de la unidad en PDF: banda «Cuaderno de la unidad» en `UnitPage.jsx` → `components/impresion/BotonCuaderno.jsx` + `VistaCuaderno.jsx` (modelo en `cuadernoUnidad.js`, estilos `impresion-unidad.css`); toda la unidad o una clase. Las descargas en PDF (exámenes y cuadernos) piden contraseña (`PuertaDescarga.jsx`).
 - Clases (sesiones de 50–60 min dentro de cada unidad): `node scripts/build-clases.mjs` regenera `src/data/modulos/clases.json` (reparto determinista de teoría, vocabulario, diálogos, ejercicios y plus). Ejecútalo tras cambiar el contenido de una unidad o añadir unidades.
 - Juego «Palacio de las palabras» (`#/juegos/palacio-palabras`, antes Apalabrados; sin selector de unidad): acepta cualquier palabra de `public/palabras/es.txt.gz` (lista Letterpress CC0, ~590 000 formas; se carga al abrir el juego, Cache API; el Rey Mono busca en `src/lib/palacioMono.worker.js`). Regenerar: `node scripts/build-diccionario-palacio.mjs` (ver `public/palabras/README.md`). `node scripts/build-lexico-palacio.mjs` regenera `src/data/palacio-lexico.json` (traducciones al chino) tras cambiar unidades o diccionarios.
 - Deploy: cada push a `main` construye y publica en GitHub Pages (`.github/workflows/deploy.yml`). URL: https://sergibauli.github.io/wukong-espanol/
@@ -32,5 +33,5 @@ App web (PWA) para que estudiantes chinos aprendan español y preparen el DELE A
 
 ## Ojo
 - Código recuperado por descompilación: dentro de las páginas los nombres de variables son genéricos (`i`, `t`, `setU`). Renómbralos al tocar cada fichero.
-- Hay claves de DeepSeek y un admin (`admin/314159`) en el frontend: ver `ANALISIS.md`. No añadas más secretos al código; usa variables `VITE_*` y un backend/proxy.
+- Hay claves de DeepSeek y un admin local en el frontend: ver `ANALISIS.md`. La contraseña de administración y de descargas en PDF NUNCA va en texto plano: solo su huella PBKDF2 en `src/lib/claveDescargas.js` (nueva huella con `CLAVE=… node scripts/huella-clave.mjs`) y, en el Worker, el secreto `DOWNLOAD_PASSWORD`. No añadas más secretos al código; usa variables `VITE_*` y un backend/proxy.
 - Antes de dar algo por terminado: `npm run build` sin errores y prueba la ruta afectada en el navegador.

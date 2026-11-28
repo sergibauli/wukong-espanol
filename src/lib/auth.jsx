@@ -1,10 +1,10 @@
 import { useAuth, useUser } from "@clerk/clerk-react";
 import * as React from "react";
+import { comprobarClaveLocal } from "./claveDescargas.js";
 const AUTH_FLAG_KEY = "dele_auth";
 const AUTH_EXPIRY_KEY = "dele_expiry";
 const ADMIN_SESSION_MS = 5400 * 1000;
 const ADMIN_USER = "admin";
-const ADMIN_PASSWORD = "314159";
 const AuthContext = React.createContext({
   isAuthenticated: false,
   isLoading: true,
@@ -84,8 +84,9 @@ function AuthProvider({ children }) {
       name: "Admin",
     };
   }
-  const login = React.useCallback((P, H) => {
-    if (P.trim() === ADMIN_USER && H.trim() === ADMIN_PASSWORD) {
+  // La contraseña no está en el código: se compara su huella (claveDescargas.js). Devuelve una promesa.
+  const login = React.useCallback(async (usuario, clave) => {
+    if (String(usuario || "").trim() === ADMIN_USER && (await comprobarClaveLocal(clave))) {
       try {
         const Q = Date.now() + ADMIN_SESSION_MS;
         sessionStorage.setItem(AUTH_FLAG_KEY, "true");

@@ -58,7 +58,7 @@ Una clave nueva solo se sincroniza si se añade a `REGLAS` en `syncReglas.js`. E
 3. **Sin conexión**: lo pendiente se guarda en local. Se reintenta a los 5 s, 15 s, 60 s y 180 s, y también con el evento `online`. El indicador muestra «Sin conexión, se guardará luego · 离线，稍后保存».
 4. **Migración**: el progreso que ya hay en el navegador, sin dueño, lo adopta el primer alumno de Clerk que entra y se sube a su cuenta.
 5. **Varias cuentas en un navegador**: `ai-espanol:sync-meta.owner` guarda de quién es lo local. Si entra otro alumno, lo del anterior se aparta en `ai-espanol:sync-stash:<id>` (con lo que tuviera pendiente) y se carga lo del nuevo. Al volver el anterior, recupera lo suyo y lo pendiente se sube. Lo que se estudie sin sesión se queda con el último dueño.
-6. **Admin local (`admin/314159`) y sin `VITE_API_URL`**: no se hace ninguna petición y el indicador no aparece. El admin no adopta el progreso sin dueño.
+6. **Admin local (`admin` local) y sin `VITE_API_URL`**: no se hace ninguna petición y el indicador no aparece. El admin no adopta el progreso sin dueño.
 
 Límites: 300 KB por clave, 2 MB por alumno y 3000 claves.
 
