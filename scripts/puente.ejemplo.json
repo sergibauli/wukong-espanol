@@ -1,0 +1,28 @@
+{
+  "_nota": "Copia este fichero como puente.json (en ~/.claude/herramientas/). Las URL y tokens van en .env como variables; aquí solo ${NOMBRE}. Pide a Deister la URL del endpoint MCP y un token para un cliente que no sea Claude.",
+  "servidores": {
+    "pro": {
+      "url": "${AIRTOOL_PRO_URL}",
+      "headers": { "Authorization": "Bearer ${AIRTOOL_TOKEN}" },
+      "permitidas": [
+        "db_list", "db_table_list", "db_table_get", "db_table_stats", "db_table_where_used", "db_view_get",
+        "db_procedure_list", "db_procedure_get", "db_function_list", "db_function_get",
+        "db_trigger_list", "db_trigger_get", "db_sequence_list", "db_grep", "db_query"
+      ]
+    },
+    "pre": {
+      "url": "${AIRTOOL_PRE_URL}",
+      "headers": { "Authorization": "Bearer ${AIRTOOL_TOKEN}" },
+      "permitidas": [
+        "db_table_get", "db_procedure_get", "db_function_get", "db_trigger_get", "db_grep", "db_query",
+        "dev_changeset_list", "dev_changeset_get", "dev_changeset_diff", "dev_changeset_object_history",
+        "dev_schema_compare", "dev_server_function_get", "dev_server_module_get", "dev_dictionary_grep",
+        "obj_get", "obj_where_used", "qa_explain"
+      ]
+    },
+    "atlassian": {
+      "url": "${ATLASSIAN_MCP_URL}",
+      "headers": { "Authorization": "Bearer ${ATLASSIAN_MCP_TOKEN}" }
+    }
+  }
+}

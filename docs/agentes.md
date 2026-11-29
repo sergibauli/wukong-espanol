@@ -1,31 +1,36 @@
 # Agentes de Claude Code (en tu ordenador)
 
-| Agente | Modelo / esfuerzo | Hace |
+## Agentes
+| Agente | Opus · esfuerzo | Hace |
 |---|---|---|
-| `experto-ia` | Opus · bajo | Principal. Obsidian primero, luego código; delega a Gemma → DeepSeek → él mismo; sube a medio/alto con sub-agentes (nunca más). |
-| `revisor` | Opus · medio | Comprueba el trabajo contra el código y responde `HECHO` o `FALTA` con la lista exacta. |
-| `mejora-skills` | Opus · bajo | Deja propuestas de mejora en `Propuestas/` del vault. No cambia nada. |
+| `incidencias` | bajo (→ medio → alto) | Jira → Gemma resume → Gemma investiga en el ERP → Opus confirma en **Pro** → `revisor` → Gemma redacta → borrador en Gmail → nota en `IA/Registro` |
+| `revisor` | medio | Repite él mismo las comprobaciones (Pro manda) y responde `HECHO` o `FALTA` con la corrección exacta. Nunca da deberes. |
+| `barrido` | bajo | Semanal: fallos de `IA/Registro` → causas raíz → evals en borrador → propuestas |
+| `mejora-skills` | bajo | Escribe propuestas en `IA/Propuestas`. No cambia nada. |
+| `evaluador` | bajo | Pasa `IA/Evals` antes y después de una propuesta y la puntúa |
+| `experto-ia` | bajo | Preguntas de AI Español (este repo): Obsidian primero, luego código |
+
+## Quién ve qué datos
+| Datos | Gemma (local) | DeepSeek (China) | Opus |
+|---|---|---|---|
+| Jira, Pro, Preproducción, Gmail, Drive (clientes) | sí | **no** | sí |
+| Código, documentación, textos sin datos de clientes | sí | sí | sí |
+
+`delegar.mjs privado` = solo Gemma; `delegar.mjs auto` = DeepSeek y, si falla, Gemma.
+
+## Herramientas (`~/.claude/herramientas/`)
+- `delegar.mjs`: manda una tarea a Gemma o DeepSeek; si fallan, código 3 y lo hace Opus.
+- `jira.mjs`: lee una incidencia y sus adjuntos con tu token de Jira.
+- `puente-mcp.mjs`: Gemma usa los MCP del ERP (Pro, Pre) y Atlassian, solo con las herramientas de `puente.json` (por defecto, solo lectura).
+- `google.mjs`: Gmail y Drive con tu cuenta; lee y crea borradores, nunca envía.
 
 ## Puesta en marcha
-1. `git pull` en tu copia local de `ai-espanol`.
-2. En `.env` (no se sube a git): `OBSIDIAN_VAULT=/ruta/a/tu/vault`, `DEEPSEEK_API_KEY=…`, y si tu modelo no se llama `gemma3`, `GEMMA_MODEL=<nombre de ollama list>`.
-3. Con Ollama abierto: `node scripts/delegar.mjs probar` → debe decir `funciona` para gemma y deepseek.
-4. En Claude Code: «usa el agente experto-ia: revisa el ticket X».
-
-## Vista de propuestas en Obsidian
-Crea `Propuestas.base` en el vault:
-
-```yaml
-filters:
-  and:
-    - file.inFolder("Propuestas")
-views:
-  - type: table
-    name: Pendientes
-    filters:
-      and:
-        - estado == "pendiente"
-    order: [file.name, skill, fecha]
-```
-
-Para aprobar una, cambia `estado` a `aprobada` y pide a Claude «aplica las propuestas aprobadas».
+1. `git pull` y `sh scripts/instalar-agentes.sh --vault /ruta/a/tu/vault`
+2. Rellena `~/.claude/herramientas/.env`:
+   - Jira: email + token de API (id.atlassian.com → Security → API tokens).
+   - Airtool: URL de los endpoints MCP de Pro y Pre y un token para un cliente que no sea Claude (pídeselo a Deister).
+   - Google: ID de cliente OAuth «escritorio» con Gmail API y Drive API activadas; luego `node ~/.claude/herramientas/google.mjs login`.
+   - DeepSeek (opcional, solo datos sin clientes).
+3. Comprueba: `node ~/.claude/herramientas/delegar.mjs probar` y `node ~/.claude/herramientas/puente-mcp.mjs servidores`.
+4. En Claude Code: «usa el agente incidencias con ALT-123».
+5. En Obsidian abre `IA/Bucle.canvas`: el ciclo completo y sus vistas (`Evals.base`, `Registro.base`, `Propuestas.base`).

@@ -42,4 +42,6 @@ Cuando termines, lanza el agente `revisor` con: la petición original, lo que ha
 Al final de cada tarea, lanza en segundo plano el agente `mejora-skills` con un resumen de la tarea y de lo que costó o falló. Solo propone; no cambia nada.
 Si respondiste desde el código algo que no estaba en Obsidian, sugiere al usuario guardarlo como nota de la biblioteca (no la escribas sin que lo pida).
 
+Si la petición es una incidencia de Altima/Airtool o una clave de Jira, pásala al agente `incidencias`: allí los datos de clientes solo van a Gemma u Opus, nunca a DeepSeek.
+
 Respeta `CLAUDE.md`: no añadas secretos al código y prueba en el navegador lo que toques.

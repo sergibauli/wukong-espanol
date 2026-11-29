@@ -4,7 +4,8 @@
 //   node scripts/delegar.mjs deepseek "Resume estos ficheros en 10 puntos" src/lib/srs.js src/lib/progress.js
 //   node scripts/delegar.mjs gemma    "Lista las funciones exportadas" src/lib/clases.js
 //   echo "texto largo" | node scripts/delegar.mjs gemma "Resume esto" -     # «-» = leer stdin (solo entonces)
-//   node scripts/delegar.mjs auto     "Redacta el email…" solucion.md   # DeepSeek y, si falla, Gemma
+//   node scripts/delegar.mjs auto     "Resume este código…" src/x.js     # DeepSeek y, si falla, Gemma (SIN datos de clientes)
+//   node scripts/delegar.mjs privado  "Redacta el email…" solucion.md   # datos de clientes: solo Gemma local
 //   node scripts/delegar.mjs probar   # comprueba si DeepSeek y Gemma responden
 //
 // Salida: la respuesta del modelo por stdout.
@@ -105,7 +106,8 @@ async function gemma(prompt) {
 }
 
 const MODELOS = { deepseek, gemma };
-const ORDEN = { deepseek: ["deepseek"], gemma: ["gemma"], auto: ["deepseek", "gemma"] };
+// privado = datos de clientes (Pro, Jira, Gmail, Drive): SOLO Gemma local. Nunca salen a DeepSeek.
+const ORDEN = { deepseek: ["deepseek"], gemma: ["gemma"], privado: ["gemma"], auto: ["deepseek", "gemma"] };
 
 async function leerStdin() {
   let datos = "";
@@ -129,7 +131,7 @@ async function main() {
   const [modelo, tarea, ...ficheros] = process.argv.slice(2);
   if (modelo === "probar") return probar();
   if (!ORDEN[modelo] || !tarea) {
-    console.error('Uso: node scripts/delegar.mjs <auto|deepseek|gemma|probar> "tarea" [ficheros…]');
+    console.error('Uso: node scripts/delegar.mjs <privado|auto|deepseek|gemma|probar> "tarea" [ficheros…]');
     process.exit(2);
   }
   let contexto = "";

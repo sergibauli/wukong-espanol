@@ -1,0 +1,19 @@
+filters:
+  and:
+    - file.inFolder("IA/Evals")
+    - tipo == "eval"
+views:
+  - type: table
+    name: Activos
+    filters:
+      and:
+        - estado == "activo"
+    order: [clave, area, origen, fecha]
+    groupBy:
+      property: area
+  - type: table
+    name: Por confirmar
+    filters:
+      and:
+        - estado == "borrador"
+    order: [clave, origen, fecha]

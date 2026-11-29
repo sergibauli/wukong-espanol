@@ -1,0 +1,26 @@
+{
+  "nodes": [
+    {"id":"g1","type":"group","x":-40,"y":-80,"width":760,"height":620,"label":"Bucle interno: construir y probar (tu ordenador)"},
+    {"id":"g2","type":"group","x":860,"y":-80,"width":760,"height":620,"label":"Bucle externo: incidencias reales"},
+    {"id":"eval","type":"file","file":"IA/Evals.base","x":240,"y":-20,"width":220,"height":80,"color":"5"},
+    {"id":"off","type":"text","text":"**Evals offline**\nagente `evaluador`: pasa los casos y puntúa\n→ IA/Resultados","x":0,"y":180,"width":240,"height":120,"color":"4"},
+    {"id":"opt","type":"text","text":"**Optimizador**\nagente `mejora-skills`\n→ IA/Propuestas","x":240,"y":400,"width":220,"height":100,"color":"3"},
+    {"id":"cmp","type":"file","file":"IA/Propuestas.base","x":480,"y":180,"width":220,"height":120,"color":"1"},
+    {"id":"live","type":"text","text":"**Incidencias reales**\nagente `incidencias`\n(Jira → Gemma → Opus en Pro → revisor → borrador)","x":900,"y":180,"width":240,"height":140,"color":"5"},
+    {"id":"onl","type":"file","file":"IA/Registro.base","x":1140,"y":-20,"width":220,"height":80,"color":"6"},
+    {"id":"sweep","type":"text","text":"**Barrido semanal**\nagente `barrido`\n→ IA/Barridos","x":1380,"y":180,"width":220,"height":100,"color":"4"},
+    {"id":"root","type":"text","text":"**Causa raíz**\nagrupa fallos con pruebas","x":1140,"y":400,"width":220,"height":100,"color":"3"}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"eval","toNode":"off","toEnd":"arrow"},
+    {"id":"e2","fromNode":"off","toNode":"opt","toEnd":"arrow"},
+    {"id":"e3","fromNode":"opt","toNode":"cmp","toEnd":"arrow"},
+    {"id":"e4","fromNode":"cmp","toNode":"eval","toEnd":"arrow","label":"nuevos casos"},
+    {"id":"e5","fromNode":"cmp","toNode":"live","toEnd":"arrow","label":"aprobar → instalar-agentes.sh"},
+    {"id":"e6","fromNode":"live","toNode":"onl","toEnd":"arrow","label":"veredicto del revisor"},
+    {"id":"e7","fromNode":"onl","toNode":"sweep","toEnd":"arrow"},
+    {"id":"e8","fromNode":"sweep","toNode":"root","toEnd":"arrow"},
+    {"id":"e9","fromNode":"root","toNode":"opt","toEnd":"arrow","label":"causas, pruebas y trazas"},
+    {"id":"e10","fromNode":"onl","toNode":"eval","toEnd":"arrow","label":"casos fallidos → evals"}
+  ]
+}

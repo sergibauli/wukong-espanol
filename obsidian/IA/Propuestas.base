@@ -1,0 +1,25 @@
+filters:
+  and:
+    - file.inFolder("IA/Propuestas")
+    - tipo == "propuesta"
+formulas:
+  mejora: 'if(puntos_despues && puntos_antes, puntos_despues - puntos_antes, "")'
+views:
+  - type: table
+    name: Pendientes
+    filters:
+      and:
+        - estado == "pendiente"
+    order: [fecha, skill, file.name]
+  - type: table
+    name: Evaluadas
+    filters:
+      and:
+        - estado == "evaluada"
+    order: [fecha, skill, puntos_antes, puntos_despues, formula.mejora]
+  - type: table
+    name: Aplicadas
+    filters:
+      and:
+        - estado == "aplicada"
+    order: [fecha, skill]

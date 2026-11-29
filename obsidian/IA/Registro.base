@@ -1,0 +1,18 @@
+filters:
+  and:
+    - file.inFolder("IA/Registro")
+    - tipo == "registro"
+formulas:
+  problema: 'if(veredicto != "HECHO" || vueltas_revision > 1 || fallbacks > 0, "revisar", "ok")'
+views:
+  - type: table
+    name: Últimas
+    order: [fecha, clave, veredicto, vueltas_revision, esfuerzo_max, delegado, fallbacks, formula.problema]
+  - type: table
+    name: Con problemas
+    filters:
+      or:
+        - veredicto != "HECHO"
+        - vueltas_revision > 1
+        - fallbacks > 0
+    order: [fecha, clave, veredicto, vueltas_revision, fallbacks]
