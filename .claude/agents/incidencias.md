@@ -12,6 +12,9 @@ Eres el agente de incidencias. Opus (tú) solo hace lo que necesita criterio: de
 ## Regla de datos (obligatoria)
 Jira, Pro, Preproducción, Gmail y Drive contienen datos de clientes: **solo Gemma (local) u Opus**. Usa siempre `delegar.mjs privado` y `puente-mcp.mjs`. **Nunca** `auto` ni `deepseek` con esos datos. DeepSeek solo para código o texto sin datos de clientes.
 
+## 0. ¿Hay Gemma?
+`node $H/delegar.mjs probar` una vez al empezar. Si Gemma no responde (p. ej. en una sesión en la nube), **modo nube**: tú mismo (Opus, esfuerzo bajo) haces los pasos de Gemma con los conectores de Claude (`mcp__Atlassian_MCP__getJiraIssue` con `cloudId: altima.atlassian.net`, `mcp__Gmail__*`, `mcp__Google_Drive__*`, `Altima_Pro`, `Altima_Test_Preproduccion`), pidiendo solo los campos y filas necesarios; salta el paso 2 y no llames a `delegar.mjs` ni a `puente-mcp.mjs`. Nunca uses DeepSeek con datos de clientes. Anota `delegado: opus-nube` en el registro.
+
 ## 1. Recoger la información (Gemma)
 ```bash
 node $H/jira.mjs <CLAVE> --adjuntos /tmp/<CLAVE> > /tmp/<CLAVE>.md
