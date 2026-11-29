@@ -3,7 +3,8 @@
 //
 //   node scripts/delegar.mjs deepseek "Resume estos ficheros en 10 puntos" src/lib/srs.js src/lib/progress.js
 //   node scripts/delegar.mjs gemma    "Lista las funciones exportadas" src/lib/clases.js
-//   echo "texto largo" | node scripts/delegar.mjs gemma "Resume esto"
+//   echo "texto largo" | node scripts/delegar.mjs gemma "Resume esto" -     # «-» = leer stdin (solo entonces)
+//   node scripts/delegar.mjs auto     "Redacta el email…" solucion.md   # DeepSeek y, si falla, Gemma
 //   node scripts/delegar.mjs probar   # comprueba si DeepSeek y Gemma responden
 //
 // Salida: la respuesta del modelo por stdout.
@@ -20,15 +21,18 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { homedir } from "node:os";
 
-const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const aqui = dirname(fileURLToPath(import.meta.url));
 
+// .env del repo, junto al script, o en ~/.claude/herramientas (instalación para todos los proyectos)
 function cargarEnv() {
-  const fichero = resolve(raiz, ".env");
-  if (!existsSync(fichero)) return;
-  for (const linea of readFileSync(fichero, "utf8").split("\n")) {
-    const m = linea.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-    if (m && !process.env[m[1]] && m[2]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  for (const fichero of [resolve(aqui, "..", ".env"), resolve(aqui, ".env"), resolve(homedir(), ".claude", "herramientas", ".env")]) {
+    if (!existsSync(fichero)) continue;
+    for (const linea of readFileSync(fichero, "utf8").split("\n")) {
+      const m = linea.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+      if (m && !process.env[m[1]] && m[2]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+    }
   }
 }
 cargarEnv();
@@ -101,9 +105,9 @@ async function gemma(prompt) {
 }
 
 const MODELOS = { deepseek, gemma };
+const ORDEN = { deepseek: ["deepseek"], gemma: ["gemma"], auto: ["deepseek", "gemma"] };
 
 async function leerStdin() {
-  if (process.stdin.isTTY) return "";
   let datos = "";
   for await (const trozo of process.stdin) datos += trozo;
   return datos;
@@ -124,26 +128,34 @@ async function probar() {
 async function main() {
   const [modelo, tarea, ...ficheros] = process.argv.slice(2);
   if (modelo === "probar") return probar();
-  if (!MODELOS[modelo] || !tarea) {
-    console.error('Uso: node scripts/delegar.mjs <deepseek|gemma|probar> "tarea" [ficheros…]');
+  if (!ORDEN[modelo] || !tarea) {
+    console.error('Uso: node scripts/delegar.mjs <auto|deepseek|gemma|probar> "tarea" [ficheros…]');
     process.exit(2);
   }
   let contexto = "";
   for (const f of ficheros) {
+    if (f === "-") continue;
     const ruta = resolve(process.cwd(), f);
     if (!existsSync(ruta)) fallback(`no existe el fichero ${f}`);
     contexto += `\n\n=== ${f} ===\n${readFileSync(ruta, "utf8")}`;
   }
-  const entrada = await leerStdin();
+  const entrada = ficheros.includes("-") ? await leerStdin() : "";
   if (entrada) contexto += `\n\n=== entrada ===\n${entrada}`;
   if (contexto.length > MAX_CHARS) fallback(`contexto demasiado grande (${contexto.length} caracteres); trocéalo`);
 
   const prompt = contexto ? `${tarea}\n\nMaterial:${contexto}` : tarea;
-  try {
-    process.stdout.write((await MODELOS[modelo](prompt)) + "\n");
-  } catch (e) {
-    fallback(`${modelo} no disponible: ${e.name === "AbortError" ? "tiempo agotado" : e.cause?.code || e.message}`);
+  const fallos = [];
+  for (const nombre of ORDEN[modelo]) {
+    try {
+      const texto = await MODELOS[nombre](prompt);
+      if (fallos.length) process.stderr.write(`AVISO: ${fallos.join("; ")} → lo hizo ${nombre}\n`);
+      process.stdout.write(texto + "\n");
+      return;
+    } catch (e) {
+      fallos.push(`${nombre}: ${e.name === "AbortError" ? "tiempo agotado" : e.cause?.code || e.message}`);
+    }
   }
+  fallback(`no disponible (${fallos.join("; ")})`);
 }
 
 main();
