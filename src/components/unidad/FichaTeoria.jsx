@@ -9,6 +9,8 @@ import { speak } from "../lesson/fx.js";
 import { analizarTeoria, emparejar, terminosAudibles } from "./teoria.js";
 import { GuiaBloques, NUM_ZH, tieneVocab } from "./GuiaBloques.jsx";
 import { Esquinas } from "./CabeceraUnidad.jsx";
+import { useLanguage } from "../../lib/i18n.jsx";
+import { teoriaTraducida } from "../../lib/traductorDom.js";
 
 // Los bloques de la ficha aparecen uno a uno al entrar en pantalla (sin JS o con «reducir movimiento» se ven tal cual)
 function useRevelar(ref, clave) {
@@ -47,7 +49,21 @@ export function FichaTeoria({ teoria, todas = teoria, numero }) {
       return new Set();
     }
   });
-  const t = teoria[sel];
+  // Con otro idioma de ayuda (inglés, francés…) la columna de ayuda usa la teoría ya traducida de la unidad
+  // (public/i18n/<idioma>/m<N>.json → teoria), que sigue la misma estructura que el español; sin ella, el chino.
+  const { ayuda } = useLanguage();
+  const [traducida, setTraducida] = React.useState(null);
+  React.useEffect(() => {
+    let vigente = true;
+    setTraducida(null);
+    if (ayuda && ayuda !== "zh") teoriaTraducida(ayuda, numero).then((d) => vigente && setTraducida(d));
+    return () => {
+      vigente = false;
+    };
+  }, [ayuda, numero]);
+  const original = teoria[sel];
+  const tr = original && traducida?.[original.id];
+  const t = React.useMemo(() => (original && tr?.descripcion ? { ...original, descripcionChino: tr.descripcion, tituloChino: tr.titulo || original.tituloChino } : original), [original, tr]);
   const refFicha = React.useRef(null);
   useRevelar(refFicha, t);
   const bloques = React.useMemo(() => (t ? emparejar(analizarTeoria(t.descripcion), analizarTeoria(t.descripcionChino)) : []), [t]);
@@ -87,7 +103,7 @@ export function FichaTeoria({ teoria, todas = teoria, numero }) {
               </span>
               <span className="ud-tb-txt">
                 <b>{x.titulo}</b>
-                <small>{x.tituloChino}</small>
+                <small>{traducida?.[x.id]?.titulo || x.tituloChino}</small>
               </span>
             </button>
           ))}
@@ -121,13 +137,13 @@ export function FichaTeoria({ teoria, todas = teoria, numero }) {
             <small>{visto ? "Leído" : "Marcar"}</small>
           </button>
         </header>
-        <p className="gx-aviso" translate="no">
-          <span className="gx-aviso-ico" aria-hidden="true">
+        <p className="gx-aviso">
+          <span className="gx-aviso-ico" aria-hidden="true" translate="no">
             <i>Es</i>
-            <i>中</i>
+            <i>{ayuda && ayuda !== "zh" ? ayuda.toUpperCase() : "中"}</i>
           </span>
-          Toca para escuchar · doble toque para ver en chino
-          <span lang="zh"> · 点击听发音，双击看中文</span>
+          <span translate="no">Toca para escuchar · doble toque para ver la traducción</span>
+          <span lang="zh"> · 点击听发音，双击看翻译</span>
         </p>
 
         <div className="ud-ficha-cuerpo gx-cuerpo">

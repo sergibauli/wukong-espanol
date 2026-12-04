@@ -79,7 +79,7 @@ export function Volteable({ es, zh, as: Etiqueta = "div", cara = "", className =
       tabIndex={0}
       role="button"
       aria-pressed={girado}
-      title="Doble clic: chino · 双击查看中文"
+      title="Doble clic: traducción · 双击查看翻译"
       {...resto}
     >
       <span className="vt-giro">
