@@ -186,3 +186,17 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
 .lp-root .lp-close.lp-close { width: 44px; height: 44px; }
 .lp-root .ej-oir, .lp-root .ej-gong__btn { min-width: 44px; min-height: 44px; }
 .lp-root .ej-pista-btn { min-height: 44px; }
+
+/* Sala de examen y Mi progreso en pantallas táctiles: navegación entre preguntas, tamaño de letra y filtros a 44 px */
+@media (pointer: coarse) {
+  .sx.sx .sx-dot { min-width: 44px; min-height: 44px; }
+  .sx .sx-hoja-tools button { min-width: 44px; min-height: 44px; }
+}
+@media (pointer: coarse) {
+  .in-md-filtros button { min-height: 44px; }
+}
+@media (pointer: coarse) {
+  .sx-incienso > button { min-width: 44px; min-height: 44px; }
+  .sx [role=radiogroup] > button[role=radio] { min-height: 44px; }
+  .xm-root button.p-3, main button.p-3[aria-label^="Escuchar"] { min-width: 44px; min-height: 44px; }
+}

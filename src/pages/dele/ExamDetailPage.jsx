@@ -2346,6 +2346,7 @@ function WaComponent() {
                           </div>
                           <button
                             onClick={() => q(t.word)}
+                            aria-label={`Escuchar · 听: ${t.word}`}
                             className="p-3 rounded-xl transition-all hover:scale-110 opacity-60 hover:opacity-100"
                             style={{
                               background: `${l}20`,
