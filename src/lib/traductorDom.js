@@ -1,6 +1,6 @@
 // Cambia el chino que muestra la web por el idioma de apoyo elegido (inglés, francés, ruso…).
 // Las páginas siguen escribiendo sus textos en español + chino; aquí se sustituyen los trozos en chino del DOM usando
-// los diccionarios generados por scripts/traducir.mjs (public/i18n/<idioma>/ui.json y m<N>.json por unidad).
+// los diccionarios generados por scripts/traducir.mjs (public/i18n/<idioma>/ui.json, contenido.json y m<N>.json por unidad).
 // Lo que no esté en el diccionario se queda en chino. Al volver al chino se restauran los textos originales.
 import { segmentosZh, tieneChino } from "./segmentosZh.js";
 
@@ -140,7 +140,7 @@ function crearTraductor(lang) {
     if (cargados.has(fichero)) return;
     cargados.add(fichero);
     const d = await cargarI18n(lang, fichero);
-    const entradas = fichero === "ui" ? d : d?.dict;
+    const entradas = fichero === "ui" || fichero === "contenido" ? d : d?.dict;
     if (!entradas || parado) return;
     for (const [k, v] of Object.entries(entradas)) if (!dic.has(k)) dic.set(k, v);
     programar(document.body);
@@ -150,7 +150,8 @@ function crearTraductor(lang) {
     if (m) cargar(`m${m[1]}`);
   };
 
-  cargar("ui").then(porRuta);
+  // Interfaz primero; después los datos de las secciones (exámenes, gramática, TV…) y la unidad abierta
+  cargar("ui").then(() => (porRuta(), cargar("contenido")));
   window.addEventListener("hashchange", porRuta);
   obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS });
 

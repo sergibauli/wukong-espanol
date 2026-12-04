@@ -2,10 +2,15 @@
 //
 //   node scripts/traducir.mjs                    # todos los idiomas, todo lo que falte
 //   node scripts/traducir.mjs --langs en,fr      # solo esos idiomas
-//   node scripts/traducir.mjs --solo ui          # solo la interfaz (ui) o un módulo (m12)
+//   node scripts/traducir.mjs --solo ui          # solo la interfaz (ui), los datos de las secciones (contenido) o un módulo (m12)
+//   node scripts/traducir.mjs --exportar DIR     # sin DeepSeek: escribe en DIR/<idioma>/ lo que falta por traducir
+//   node scripts/traducir.mjs --importar DIR     # mezcla DIR/<idioma>/*.hecho.json (mismas claves, valores traducidos)
 //
 // Salida en public/i18n/<idioma>/:
-//   ui.json   { "<trozo en chino>": "<traducción>" }  textos de la interfaz (src/pages, src/components, App.jsx)
+//   ui.json   { "<trozo en chino>": "<traducción>" }  textos de la interfaz (src/pages, src/components, src/lib, src/juegos3d,
+//             App.jsx) y el catálogo de unidades (títulos que se ven fuera de cada unidad)
+//   contenido.json  igual, para los datos de las secciones (exámenes, gramática, TV, pronunciación, bancos…; no los
+//             diccionarios ni el léxico del Palacio, que son el propio contenido bilingüe)
 //   m<N>.json { dict: {…}, teoria: { <id>: { titulo, descripcion, ejemplos: [] } } }  contenido del módulo N
 // Es reanudable: solo traduce lo que aún no está en los ficheros. Llama a ds.py con la entrada cerrada.
 import fs from "node:fs";
@@ -26,6 +31,8 @@ const arg = (n) => {
 };
 const langs = (arg("--langs") || Object.keys(IDIOMAS).join(",")).split(",");
 const solo = arg("--solo");
+const exportar = arg("--exportar");
+const importar = arg("--importar");
 const PARALELO = Number(arg("--workers") || 16);
 const TROZO_UI = 120;
 
@@ -104,7 +111,7 @@ function recorrer(dir, set) {
   for (const f of fs.readdirSync(dir)) {
     const p = path.join(dir, f);
     if (fs.statSync(p).isDirectory()) recorrer(p, set);
-    else if (/\.jsx?$/.test(f)) trozosDeCodigo(fs.readFileSync(p, "utf8"), set);
+    else if (/\.(jsx?|tsx?)$/.test(f)) trozosDeCodigo(fs.readFileSync(p, "utf8"), set);
     else if (/\.json$/.test(f)) trozosDeDatos(leer(p, null), set);
   }
 }
@@ -114,14 +121,31 @@ const ui = new Set();
 recorrer(path.join(RAIZ, "src/pages"), ui);
 recorrer(path.join(RAIZ, "src/components"), ui);
 recorrer(path.join(RAIZ, "src/lib"), ui);
-for (const f of ["china-stops.json", "requisitos-dele.json"]) trozosDeDatos(leer(path.join(RAIZ, "src/data", f), null), ui);
+recorrer(path.join(RAIZ, "src/juegos3d"), ui);
+for (const f of ["china-stops.json", "requisitos-dele.json", "modulos/catalog.json"]) trozosDeDatos(leer(path.join(RAIZ, "src/data", f), null), ui);
 trozosDeCodigo(fs.readFileSync(path.join(RAIZ, "src/App.jsx"), "utf8"), ui);
 
+// Datos de las secciones (todo src/data salvo las unidades, que van por módulo, y el contenido bilingüe en sí)
+const contenido = new Set();
+const NO_CONTENIDO = new Set(["modulos", "plus", "stories", "diccionarios", "palacio-lexico.json", "china-stops.json", "requisitos-dele.json"]);
+(function datos(dir) {
+  for (const f of fs.readdirSync(dir)) {
+    if (NO_CONTENIDO.has(f)) continue;
+    const p = path.join(dir, f);
+    if (fs.statSync(p).isDirectory()) datos(p);
+    else if (/\.json$/.test(f)) trozosDeDatos(leer(p, null), contenido);
+    else if (/\.js$/.test(f)) trozosDeCodigo(fs.readFileSync(p, "utf8"), contenido);
+  }
+})(path.join(RAIZ, "src/data"));
+for (const t of ui) contenido.delete(t);
+
+// Todas las unidades (modulos-01-20.js … y las que se añadan: 81-85, 86-90…)
 const ALL_MODULES = [];
-for (const r of ["01-20", "21-40", "41-60", "61-80"]) {
-  const mod = await import(path.join(RAIZ, `src/data/modulos/modulos-${r}.js`));
+for (const f of fs.readdirSync(path.join(RAIZ, "src/data/modulos")).filter((f) => /^modulos-\d+-\d+\.js$/.test(f)).sort()) {
+  const mod = await import(path.join(RAIZ, "src/data/modulos", f));
   ALL_MODULES.push(...Object.values(mod).find(Array.isArray));
 }
+ALL_MODULES.sort((a, b) => a.numero - b.numero);
 const modulos = ALL_MODULES.map((m) => {
   const n = m.numero;
   const set = new Set();
@@ -172,13 +196,61 @@ async function traducirTeoria(lang, mod, fichero) {
   return { datos, faltan: faltan.length };
 }
 
-console.log(`UI: ${ui.size} trozos · módulos: ${modulos.length} · idiomas: ${langs.join(", ")}`);
+// --- Exportar lo pendiente / importar traducciones hechas fuera (sin DeepSeek)
+// Antes de exportar se reaprovecha lo ya traducido en cualquier diccionario del mismo idioma (p. ej. el título de una
+// unidad está en m<N>.json y hace falta también en ui.json para verlo en las listas).
+if (exportar || importar) {
+  const ficheros = [["ui", [...ui]], ["contenido", [...contenido]], ...modulos.map((m) => [`m${m.n}`, m.trozos])];
+  for (const lang of langs) {
+    const dirLang = path.join(SALIDA, lang);
+    const conocido = new Map();
+    for (const f of fs.existsSync(dirLang) ? fs.readdirSync(dirLang) : []) {
+      const d = leer(path.join(dirLang, f), {});
+      for (const [k, v] of Object.entries(f.startsWith("m") ? d.dict || {} : d)) if (typeof v === "string") conocido.set(k, v);
+    }
+    let pendientes = 0;
+    for (const [nombre, lista] of ficheros) {
+      const f = path.join(dirLang, `${nombre}.json`);
+      const datos = leer(f, {});
+      const dict = nombre.startsWith("m") ? (datos.dict ||= {}) : datos;
+      let reusados = 0;
+      for (const t of lista) if (!(t in dict) && conocido.has(t)) (dict[t] = conocido.get(t)), reusados++;
+      if (importar) {
+        const hecho = leer(path.join(importar, lang, `${nombre}.hecho.json`), null);
+        if (hecho) {
+          for (const [k, v] of Object.entries(hecho.trozos || {})) if (typeof v === "string" && v.trim() && lista.includes(k)) dict[k] = v.trim();
+          if (nombre.startsWith("m"))
+            for (const [id, b] of Object.entries(hecho.teoria || {}))
+              if (b && typeof b.descripcion === "string") (datos.teoria ||= {})[id] = { titulo: b.titulo || "", descripcion: b.descripcion, ejemplos: Array.isArray(b.ejemplos) ? b.ejemplos : [] };
+        }
+      }
+      if (reusados || importar) guardar(f, datos);
+      if (exportar) {
+        const faltan = lista.filter((t) => !(t in dict));
+        const mod = nombre.startsWith("m") ? modulos.find((m) => `m${m.n}` === nombre) : null;
+        const teoria = mod ? mod.teoria.filter((b) => !datos.teoria?.[b.id]) : [];
+        if (faltan.length || teoria.length) {
+          guardar(path.join(exportar, lang, `${nombre}.json`), { idioma: IDIOMAS[lang], trozos: Object.fromEntries(faltan.map((t) => [t, ""])), teoria: Object.fromEntries(teoria.map((b) => [b.id, { titulo: b.titulo, descripcion: b.descripcion, ejemplos: b.ejemplos }])) });
+          pendientes += faltan.length + teoria.length;
+        }
+      }
+    }
+    console.log(`[${lang}] ${exportar ? `pendientes: ${pendientes}` : "importado"}`);
+  }
+  process.exit(0);
+}
+
+console.log(`UI: ${ui.size} trozos · contenido: ${contenido.size} · módulos: ${modulos.length} · idiomas: ${langs.join(", ")}`);
 const t0 = Date.now();
 await Promise.all(
   langs.map(async (lang) => {
     if (!solo || solo === "ui") {
       const n = await traducirTrozos(lang, [...ui], path.join(SALIDA, lang, "ui.json"));
       console.log(`[${lang}] ui: ${n} nuevos`);
+    }
+    if (!solo || solo === "contenido") {
+      const n = await traducirTrozos(lang, [...contenido], path.join(SALIDA, lang, "contenido.json"));
+      console.log(`[${lang}] contenido: ${n} nuevos`);
     }
     for (const mod of modulos) {
       if (solo && solo !== `m${mod.n}`) continue;
