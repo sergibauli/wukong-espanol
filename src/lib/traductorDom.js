@@ -7,6 +7,7 @@ import { segmentosZh, tieneChino } from "./segmentosZh.js";
 const BASE = `${import.meta.env.BASE_URL || "./"}i18n/`;
 const ATRIBUTOS = ["title", "placeholder", "aria-label"];
 const SALTAR = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE", "NOSCRIPT"]);
+const CAMPOS = new Set(["INPUT", "TEXTAREA"]);
 
 const cacheFicheros = new Map();
 export function cargarI18n(lang, fichero) {
@@ -101,10 +102,18 @@ function crearTraductor(lang) {
   const recorrer = (raiz) => {
     if (!raiz) return;
     if (raiz.nodeType === 3) return tratarTexto(raiz);
-    if (raiz.nodeType !== 1 || SALTAR.has(raiz.tagName) || raiz.closest?.("[translate=no],[data-sin-traducir]")) return;
+    if (raiz.nodeType !== 1 || raiz.closest?.("[translate=no],[data-sin-traducir]")) return;
+    // Campos de texto: no se toca lo que escribe el alumno, pero sí su placeholder, title y aria-label
+    if (CAMPOS.has(raiz.tagName)) return tratarAttrs(raiz);
+    if (SALTAR.has(raiz.tagName)) return;
     tratarAttrs(raiz);
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
-      acceptNode: (n) => (n.nodeType === 1 && (SALTAR.has(n.tagName) || n.hasAttribute("translate") || n.hasAttribute("data-sin-traducir")) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      acceptNode: (n) => {
+        if (n.nodeType !== 1) return NodeFilter.FILTER_ACCEPT;
+        if (n.hasAttribute("translate") || n.hasAttribute("data-sin-traducir")) return NodeFilter.FILTER_REJECT;
+        if (CAMPOS.has(n.tagName)) return tratarAttrs(n), NodeFilter.FILTER_REJECT;
+        return SALTAR.has(n.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      },
     });
     let n;
     while ((n = w.nextNode())) n.nodeType === 3 ? tratarTexto(n) : tratarAttrs(n);
