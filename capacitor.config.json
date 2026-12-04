@@ -1,15 +1,31 @@
 {
   "appId": "com.aiespanol.app",
-  "appName": "AI Español",
+  "appName": "Wukong Español",
   "webDir": "android-web",
   "server": {
     "url": "https://sergibauli.github.io/wukong-espanol/",
     "androidScheme": "https",
-    "allowNavigation": ["sergibauli.github.io", "*.clerk.accounts.dev", "*.clerk.com", "ai-espanol-campus.sergibaulis.workers.dev"]
+    "allowNavigation": [
+      "sergibauli.github.io",
+      "*.clerk.accounts.dev",
+      "*.clerk.com",
+      "ai-espanol-campus.sergibaulis.workers.dev"
+    ]
   },
-  "android": { "backgroundColor": "#0e1a33" },
+  "android": {
+    "backgroundColor": "#8f0c21"
+  },
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 1800, "backgroundColor": "#0e1a33", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
-    "StatusBar": { "backgroundColor": "#8f0c21", "style": "DARK" }
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "backgroundColor": "#8f0c21",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "backgroundColor": "#6f0918",
+      "style": "DARK",
+      "overlaysWebView": false
+    }
   }
 }

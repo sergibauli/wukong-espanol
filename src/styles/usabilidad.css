@@ -169,3 +169,6 @@
     box-shadow: 0 10px 24px rgba(30, 2, 6, 0.45);
   }
 }
+
+/* Tarjeta «App para Android»: el enlace de descarga se ve y se toca como el botón de instalar */
+a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; }

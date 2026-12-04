@@ -31,6 +31,13 @@ jobs:
           # Opcionales: URL del Worker del campus y clave pk_live de Clerk (Settings → Variables → Actions)
           VITE_API_URL: ${{ vars.VITE_API_URL }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
+      # APK de la app Android (lo compila android.yml): se sirve desde la web, mismo dominio que la app
+      - name: Añadir el APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist/app
+          gh release download android --pattern WukongEspanol.apk --dir dist/app --clobber || echo "::warning::Aún no hay APK en la release «android»"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

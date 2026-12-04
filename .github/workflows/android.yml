@@ -1,0 +1,76 @@
+name: App Android (APK)
+
+# Compila la app Android (Capacitor) y la deja en la release «android» del repositorio.
+# La web (deploy.yml) copia ese APK en /app/WukongEspanol.apk, así se descarga del mismo dominio que la app.
+# La app abre la web publicada: solo hace falta recompilar si cambia android/, capacitor.config.json o android-web/.
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "capacitor.config.json", "android-web/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npx cap sync android
+      # Firma: con los secretos ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD
+      # se firma siempre con la misma clave (los móviles pueden actualizar sin desinstalar).
+      - name: Compilar APK
+        working-directory: android
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/wukong.jks"
+            ./gradlew --no-daemon assembleRelease \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/wukong.jks" \
+              -Pandroid.injected.signing.store.password="$KS_PASS" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASS"
+            cp app/build/outputs/apk/release/app-release.apk ../WukongEspanol.apk
+          else
+            echo "::warning::Sin clave de firma: APK de depuración (para actualizar habrá que desinstalar la anterior)"
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../WukongEspanol.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WukongEspanol-apk
+          path: WukongEspanol.apk
+      - name: Publicar en la release «android»
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android >/dev/null 2>&1 || gh release create android --title "App Android" --notes "APK de Wukong Español (se actualiza sola al cambiar android/)." --latest=false
+          gh release upload android WukongEspanol.apk --clobber
+      # La web se vuelve a publicar para servir el APK nuevo en /app/WukongEspanol.apk
+      - name: Republicar la web
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

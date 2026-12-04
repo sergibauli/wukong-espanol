@@ -29,7 +29,7 @@ npm run build    # genera dist/ (base relativa, válido para /ai-espanol/)
 | `src/pages/juegos/` | 47 juegos |
 | `src/pages/dele/` | Exámenes de práctica y exámenes oficiales DELE A1–B2 |
 | `src/data/` | 60 módulos, exámenes, 80 modelos oficiales, diccionarios ES–ZH, canciones, gramática |
-| `public/` | manifest, service worker, icono, vídeo de la mascota, APK, `overrides.js` |
+| `public/` | manifest, service worker, icono, vídeo de la mascota, `overrides.js` (el APK de Android lo compila `.github/workflows/android.yml` y se sirve en `app/WukongEspanol.apk`) |
 
 ## Notas sobre la recuperación
 

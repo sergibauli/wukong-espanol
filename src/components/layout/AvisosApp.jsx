@@ -25,11 +25,38 @@ export function AvisoActualizacion() {
 }
 
 const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+const esAndroid = () => /android/i.test(navigator.userAgent);
+// Dentro de la app Android (Capacitor) no se ofrece instalar nada
+export const esAppNativa = () => !!window.Capacitor?.isNativePlatform?.();
+
+// Android: descarga directa del APK (en China el navegador de WeChat y muchos móviles sin Google Play no ofrecen
+// «Añadir a pantalla de inicio»). Lo compila .github/workflows/android.yml y la web lo sirve en ./app/.
+function TarjetaApk() {
+  return (
+    <div className="app-instalar">
+      <span className="app-instalar__icono" aria-hidden="true">
+        <img src="./icons/icon-192.png" alt="" width="44" height="44" />
+      </span>
+      <span className="app-instalar__texto">
+        <b>
+          App para Android <span lang="zh">安卓应用</span>
+        </b>
+        <small>Descárgala e instálala (APK) · 下载并安装</small>
+      </span>
+      <a className="app-instalar__boton" href="./app/WukongEspanol.apk" download="WukongEspanol.apk">
+        <DownloadIcon size={16} strokeWidth={2.6} aria-hidden="true" />
+        APK
+      </a>
+    </div>
+  );
+}
 
 // Tarjeta «Instalar la app» de la hoja «Más»: Android/escritorio con el aviso del navegador; iPhone con instrucciones
 export function TarjetaInstalar() {
   const { instalar } = useEstadoApp();
   const [verAyuda, setVerAyuda] = React.useState(false);
+  if (esAppNativa()) return null;
+  if (esAndroid() && !instalar && !esInstalada()) return <TarjetaApk />;
   if (esInstalada() || (!instalar && !esIOS())) return null;
   return (
     <div className="app-instalar">
