@@ -172,3 +172,17 @@
 
 /* Tarjeta «App para Android»: el enlace de descarga se ve y se toca como el botón de instalar */
 a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; }
+
+/* ---------- Teclado del móvil abierto (html.escribiendo, appNativo.js) ----------
+   Con interactive-widget=resizes-content la página se encoge sobre el teclado: la barra inferior y el Rey Mono
+   flotante se apartan para dejar sitio al campo y a su botón. */
+@media (max-width: 1023px) {
+  html.escribiendo body .bottom-nav.in-barra,
+  html.escribiendo body .mf { display: none !important; }
+  html.escribiendo body .light-page main { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+
+/* Lección: «Salir» (42 px) y «Escuchar» de las preguntas (39–40 px) a 44 px de zona táctil */
+.lp-root .lp-close.lp-close { width: 44px; height: 44px; }
+.lp-root .ej-oir, .lp-root .ej-gong__btn { min-width: 44px; min-height: 44px; }
+.lp-root .ej-pista-btn { min-height: 44px; }

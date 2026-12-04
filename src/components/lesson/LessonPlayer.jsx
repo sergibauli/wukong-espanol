@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useCapaAtras } from "../../lib/capaAtras.js";
 import { createPortal } from "react-dom";
 import { XIcon, HeartIcon, Volume2Icon, SnailIcon, CheckIcon, ZapIcon, TargetIcon, ClockIcon, MicIcon } from "lucide-react";
 import { MonoNube } from "../../../packages/imperial/src/index.js";
@@ -613,6 +614,15 @@ export function LessonPlayer({ lesson, onClose }) {
   const raiz = React.useRef(null);
   useModalAccesible(raiz);
 
+  // Salir a medias (✕ o «atrás» del móvil) pide confirmación: un toque sin querer perdía la lección.
+  const salir = () => {
+    if (result) return onClose(result), true;
+    if (pos > 0 && !window.confirm("¿Salir de la lección? Perderás lo que llevas.\n要退出本课吗？当前进度将不会保存。")) return false;
+    onClose(null);
+    return true;
+  };
+  useCapaAtras(true, salir);
+
   React.useEffect(() => {
     // Con la página arriba, el menú lateral se ve entero junto a la lección; al cerrar se vuelve donde estaba
     const y = window.scrollY;
@@ -787,7 +797,7 @@ export function LessonPlayer({ lesson, onClose }) {
     <div className={`lp-root ${!result && ["dialog", "tip"].includes(step?.type) ? "lp-fondo-pergamino" : "lp-fondo-paisaje"} lp-paso-${result ? "fin" : step?.type} ${cerrando ? "pg-cierra" : ""}`} ref={raiz} role="dialog" aria-modal="true" aria-label={lesson.es}>
       {!(!result && ["dialog", "tip"].includes(step?.type)) && <FondoCielo />}
       <header className="lp-top">
-        <button className="lp-close" onClick={() => onClose(null)} aria-label="Salir">
+        <button className="lp-close" onClick={salir} aria-label="Salir · 退出">
           <XIcon size={22} />
         </button>
         <div className="lp-bar-wrap">

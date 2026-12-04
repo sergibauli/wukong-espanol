@@ -16,6 +16,7 @@ import "../../styles/v18-laca.css";
 import { FondoV18, AdornosBarra, Emblema } from "./DecoV18.jsx";
 import { precargar, precargarSecciones } from "../../lib/precarga.js";
 import { TarjetaInstalar } from "./AvisosApp.jsx";
+import { useCapaAtras } from "../../lib/capaAtras.js";
 import "../../styles/v21-app.css";
 import "../../styles/v21-wukong.css";
 
@@ -72,6 +73,7 @@ function FichaHoy() {
 // Hoja «Más · 更多» de la barra inferior móvil
 function HojaMas({ abierta, onCerrar, activo }) {
   const ref = React.useRef(null);
+  useCapaAtras(abierta, onCerrar); // «atrás» del móvil cierra la hoja en vez de cambiar de sección
   React.useEffect(() => {
     if (!abierta) return;
     const teclado = (e) => e.key === "Escape" && onCerrar();

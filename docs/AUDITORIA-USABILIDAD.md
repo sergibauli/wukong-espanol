@@ -100,6 +100,19 @@ Prueba de estrés: 12–25 s por juego de toques, teclas y gestos al azar sobre 
 
 Resultado de la prueba de estrés tras los cambios: **0 errores de JavaScript, 0 salidas inesperadas y 0 desbordes** en los 17 juegos en móvil y escritorio. Navegación (unidades → unidad → juego → atrás ×2 → barra → juego → elegir unidad → atrás ×2 → ruta inventada): todo vuelve a la pantalla y posición correctas, sin pantallas vacías.
 
+## Bloque 8 · lección, «atrás» y teclado del móvil (04-12-2026)
+
+| # | Gravedad | Hallazgo | Corrección |
+|---|---|---|---|
+| L1 | **Alta** | «Atrás» del móvil (y el botón del sistema en la app Android) con una lección abierta: no cerraba la lección, sacaba de la unidad y se perdía la lección. Con la hoja «Más» abierta cambiaba de sección. | `src/lib/capaAtras.js` (`useCapaAtras`): al abrir una capa se añade una entrada al historial con la misma URL; «atrás» la cierra. Aplicado a la lección, la hoja «Más» y la ficha de clase de la ruta. `GestorScroll` no mueve el scroll en esas entradas. Probado: atrás cierra la lección y la página sigue en la misma posición. |
+| L2 | Media | Salir de una lección a medias (✕) borraba el progreso sin avisar. | Con algún paso hecho, ✕ o «atrás» piden confirmación («¿Salir de la lección?»). En el primer paso o al terminar, sin preguntar. |
+| L3 | Media | Teclado del móvil: Chrome Android por defecto lo pone encima de la página; los botones fijos abajo («Comprobar», «Enviar») quedaban tapados al escribir (Pincel, expresión escrita, tutor). | `interactive-widget=resizes-content` en el viewport; mientras se escribe (`html.escribiendo`) la barra inferior y el Rey Mono flotante se apartan y el campo se centra si quedó tapado. En la app Android, `adjustResize` (rama `claude/android-teclado`, se publica junto con la firma del APK). |
+| L4 | Baja | Lección: «Salir» 42 px, «Escuchar» 39–40 px, «Pista» 29 px de alto. | 44 px. |
+| L5 | Info | Examen oficial: «atrás» sale del examen, pero las respuestas se guardan como borrador y se recuperan al volver. | Correcto. |
+| L6 | Info | Servidor de desarrollo: se caía (ENOSPC) por vigilar las copias de trabajo de agentes y los audios. | `server.watch.ignored` en `vite.config.js`. |
+
+Lección completa recorrida en 390×844: sin desbordes, sin botones fuera de pantalla, sin errores.
+
 ## Antes / después
 
 | | Antes | Después |

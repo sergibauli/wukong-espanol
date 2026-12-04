@@ -52,4 +52,7 @@ export default defineConfig({
   build: { chunkSizeWarningLimit: 4000 },
   // Workers como módulos ES (el del Rey Mono en «Palacio de las palabras» importa el léxico bajo demanda)
   worker: { format: 'es' },
+  // En desarrollo no se vigilan las copias de trabajo de agentes (.claude/worktrees), el vídeo promocional ni los
+  // audios (cientos de MB): agotaban el límite de vigilancia de ficheros del sistema y el servidor se caía (ENOSPC)
+  server: { watch: { ignored: ['**/.claude/**', '**/promo-douyin/**', '**/public/audio/**', '**/public/video/**'] } },
 });

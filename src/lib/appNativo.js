@@ -76,6 +76,23 @@ export function iniciarAppNativo() {
     { passive: true, capture: true },
   );
 
+  // Escribiendo con el teclado del móvil (html.escribiendo): la barra inferior y el Rey Mono flotante se apartan
+  // para que el campo y su botón («Comprobar», «Enviar») queden a la vista sobre el teclado (usabilidad.css).
+  const esCampo = (el) => el?.matches?.("textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]), [contenteditable=true]");
+  document.addEventListener("focusin", (e) => {
+    if (!esTactil() || !esCampo(e.target)) return;
+    raiz.classList.add("escribiendo");
+    // Tras abrirse el teclado (la página se encoge), el campo se centra si quedó tapado
+    setTimeout(() => {
+      if (document.activeElement !== e.target) return;
+      const r = e.target.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 8 || r.top < 56) e.target.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 350);
+  });
+  document.addEventListener("focusout", (e) => {
+    if (esCampo(e.target)) setTimeout(() => !esCampo(document.activeElement) && raiz.classList.remove("escribiendo"), 120);
+  });
+
   // Dirección de la transición: «atrás» (gesto o botón del sistema) entra desde la izquierda
   let temporizador;
   window.addEventListener("popstate", () => {

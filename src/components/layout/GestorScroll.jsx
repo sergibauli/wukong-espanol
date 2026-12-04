@@ -40,7 +40,12 @@ export function GestorScroll() {
     };
   }, [clave]);
 
+  // Abrir y cerrar capas (lección, hoja «Más»…) mete y saca entradas del historial con la misma pantalla
+  // (src/lib/capaAtras.js): ahí no se toca el scroll, solo al cambiar de pantalla de verdad.
+  const ultima = React.useRef(null);
   React.useLayoutEffect(() => {
+    if (ultima.current === clave) return undefined;
+    ultima.current = clave;
     if (tipo !== "POP") {
       window.scrollTo(0, 0);
       return undefined;
