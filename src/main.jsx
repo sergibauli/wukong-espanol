@@ -21,6 +21,7 @@ import "./styles/movil-marco.css";
 import "./styles/usabilidad.css";
 import { iniciarFluidez } from "./lib/fluidez.js";
 import { iniciarAppNativo } from "./lib/appNativo.js";
+import { iniciarCapacitor } from "./lib/capacitorNativo.js";
 import { iniciarClasesRaiz } from "./lib/clasesRaiz.js";
 import { iniciarPrecargaLcp } from "./lib/precargaLcp.js";
 // En producción define VITE_CLERK_PUBLISHABLE_KEY (pk_live_…); la clave de desarrollo queda como respaldo
@@ -29,6 +30,8 @@ iniciarPrecargaLcp();
 iniciarFluidez();
 iniciarClasesRaiz();
 iniciarAppNativo();
+// App Android (Capacitor): atrás, vibración, teclado, pantalla de bienvenida y barra de estado
+iniciarCapacitor();
 const ev = document.getElementById("root");
 if (!ev) {
   document.body.innerHTML =

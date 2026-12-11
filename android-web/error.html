@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#6f0918">
+<title>Wukong Español</title>
+<!-- Pantalla local de la app Android: se ve cuando la web publicada no carga (sin conexión o error del servidor).
+     La abre Capacitor (server.errorPath en capacitor.config.json); index.html es la misma pantalla. -->
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column; min-height: 100vh;
+    background: #8f0c21; color: #fff3d6;
+    font-family: system-ui, -apple-system, "Roboto", "PingFang SC", "Noto Sans SC", sans-serif;
+    -webkit-user-select: none; user-select: none; overscroll-behavior: none;
+  }
+  header {
+    height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 12px;
+    background: #6f0918; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  }
+  header .sello {
+    width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+    background: #f2c14e; color: #6f0918; font-weight: 900; font-size: 19px;
+  }
+  header b { font-size: 18px; font-weight: 700; letter-spacing: .2px; }
+  main {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    background: radial-gradient(circle at 50% 30%, #b0142c 0%, #8f0c21 55%, #5a0612 100%);
+  }
+  .icono {
+    width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255, 243, 214, .1); border: 2px solid rgba(242, 193, 78, .5); margin-bottom: 20px;
+  }
+  .icono svg { width: 48px; height: 48px; stroke: #f2c14e; }
+  h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #f2c14e; }
+  p { margin: 0; line-height: 1.5; opacity: .9; font-size: 15px; }
+  .zh { opacity: .75; font-size: 14px; margin-top: 2px; }
+  button {
+    margin-top: 28px; min-width: 200px; min-height: 48px; padding: 12px 28px; border: 0; border-radius: 24px;
+    background: #f2c14e; color: #5a0612; font: inherit; font-weight: 800; font-size: 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.3); transition: transform .12s, opacity .12s;
+  }
+  button:active { transform: scale(.96); opacity: .85; }
+  button[disabled] { opacity: .6; }
+  .estado { margin-top: 14px; min-height: 20px; font-size: 13px; opacity: .7; }
+  footer { padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); text-align: center; font-size: 12px; opacity: .55; }
+</style>
+</head>
+<body>
+  <header><span class="sello" translate="no">悟</span><b>Wukong Español</b></header>
+  <main>
+    <div class="icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/>
+        <path d="M19 12.86a10 10 0 0 0-2-1.43"/><path d="M2 8.82a15 15 0 0 1 4.18-2.65"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/>
+        <path d="m2 2 20 20"/>
+      </svg>
+    </div>
+    <h1>Sin conexión · 无网络连接</h1>
+    <p>Conéctate a internet y vuelve a intentarlo.</p>
+    <p class="zh">请连接网络后重试。</p>
+    <button id="reintentar" type="button">Reintentar · 重试</button>
+    <div class="estado" id="estado" aria-live="polite"></div>
+  </main>
+  <footer>悟空西语 · Wukong Español</footer>
+<script>
+  (function () {
+    var WEB = "https://sergibauli.github.io/wukong-espanol/";
+    var boton = document.getElementById("reintentar");
+    var estado = document.getElementById("estado");
+    function reintentar() {
+      boton.disabled = true;
+      estado.textContent = "Conectando… · 正在连接…";
+      location.href = WEB;
+      setTimeout(function () { boton.disabled = false; estado.textContent = ""; }, 6000);
+    }
+    boton.addEventListener("click", reintentar);
+    // Vuelve sola en cuanto hay red
+    window.addEventListener("online", reintentar);
+    // Esta pantalla se ve antes que la web: sin la web, nadie quita la pantalla de bienvenida
+    try {
+      var P = window.Capacitor && window.Capacitor.Plugins;
+      if (P && P.SplashScreen) P.SplashScreen.hide();
+      if (P && P.StatusBar) { P.StatusBar.setBackgroundColor({ color: "#6f0918" }); P.StatusBar.setStyle({ style: "DARK" }); }
+      // Atrás en esta pantalla: salir de la app
+      if (P && P.App) P.App.addListener("backButton", function () { P.App.exitApp(); });
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>

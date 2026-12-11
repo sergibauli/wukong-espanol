@@ -1,6 +1,7 @@
 // v21 · Sensación de app nativa: vibración al tocar, dirección de las transiciones,
 // aviso de nueva versión (service worker) e instalación en la pantalla de inicio.
 import * as React from "react";
+import { vibrarNativo } from "./capacitorNativo.js";
 
 const html = () => document.documentElement;
 const esTactil = () => window.matchMedia?.("(pointer: coarse)").matches;
@@ -10,6 +11,8 @@ export const esInstalada = () => window.matchMedia?.("(display-mode: standalone)
 const PATRONES = { toque: 8, ok: [12, 40, 18], error: [40, 60, 40] };
 export function vibrar(tipo = "toque") {
   try {
+    // En la app Android, el motor háptico del móvil (más fino que navigator.vibrate)
+    if (vibrarNativo(tipo)) return;
     if (esTactil() && navigator.vibrate) navigator.vibrate(PATRONES[tipo] ?? PATRONES.toque);
   } catch {}
 }

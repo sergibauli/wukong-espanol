@@ -10,7 +10,8 @@
       "*.clerk.accounts.dev",
       "*.clerk.com",
       "ai-espanol-campus.sergibaulis.workers.dev"
-    ]
+    ],
+    "errorPath": "error.html"
   },
   "android": {
     "backgroundColor": "#8f0c21"
@@ -20,12 +21,18 @@
       "launchShowDuration": 1500,
       "backgroundColor": "#8f0c21",
       "showSpinner": false,
-      "androidScaleType": "CENTER_CROP"
+      "androidScaleType": "CENTER_CROP",
+      "launchAutoHide": false,
+      "launchFadeOutDuration": 250
     },
     "StatusBar": {
       "backgroundColor": "#6f0918",
       "style": "DARK",
       "overlaysWebView": false
+    },
+    "Keyboard": {
+      "resize": "native",
+      "resizeOnFullScreen": true
     }
   }
 }
