@@ -8,6 +8,17 @@
 import * as React from "react";
 
 let contador = 0;
+// «Atrás» que lanzamos nosotros al cerrar una capa por su botón: no debe cerrar la capa que se abre a la vez
+// (p. ej. la ficha de la clase se cierra y en el mismo instante se abre la lección: su popstate llegaba tarde
+// y cerraba la lección recién abierta). Un único oyente, registrado antes que los de las capas, lo marca.
+let atrasPropios = 0;
+let popPropio = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => {
+    popPropio = atrasPropios > 0;
+    if (popPropio) atrasPropios--;
+  });
+}
 
 export function useCapaAtras(abierta, cerrar) {
   const cerrarRef = React.useRef(cerrar);
@@ -19,6 +30,7 @@ export function useCapaAtras(abierta, cerrar) {
     poner();
     let cerradaPorAtras = false;
     const alVolver = () => {
+      if (popPropio) return; // es el «atrás» con el que otra capa quitó su entrada
       if (window.history.state?.capa === marca) return; // se ha vuelto a esta misma capa (adelante)
       if (cerrarRef.current() === false) poner();
       else cerradaPorAtras = true;
@@ -27,7 +39,10 @@ export function useCapaAtras(abierta, cerrar) {
     return () => {
       window.removeEventListener("popstate", alVolver);
       // Cerrada por su botón: se quita la entrada que pusimos (si seguimos en ella; si se navegó a otra pantalla, no)
-      if (!cerradaPorAtras && window.history.state?.capa === marca) window.history.back();
+      if (!cerradaPorAtras && window.history.state?.capa === marca) {
+        atrasPropios++;
+        window.history.back();
+      }
     };
   }, [abierta]);
 }
