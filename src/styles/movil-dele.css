@@ -289,3 +289,10 @@
   .unit-page:has(> .dele-levels) .imperial-skills { margin: 10px 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .unit-page:has(> .dele-levels) .imperial-skills > span { flex: none; }
 }
+
+/* 10 · Tableta horizontal (≥1024 px y táctil): el mapa de modelos usaba puntos de 24×22 px,
+   imposibles de acertar con el dedo. Solo con puntero grueso: el escritorio con ratón no cambia. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .dx .dx-mapa { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
+  .dx .dx-punto { height: 40px; font-size: 12px; }
+}
