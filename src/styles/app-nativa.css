@@ -1,0 +1,487 @@
+/* ===== App nativa · aspecto de app de verdad en el teléfono =====
+   html.app-nativa = dentro del APK (capacitorNativo.js) o forzado con localStorage.forzar_nativa / ?nativa=1.
+   html.es-app     = PWA instalada (sin barra del navegador): comparte la barra de app y la barra de pestañas.
+   Solo afecta a pantallas de teléfono y tableta (≤1023 px), salvo lo que no se ve en escritorio.
+   Se carga la última (main.jsx): las reglas van con html.app-nativa delante para ganar a las capas anteriores. */
+
+/* Elementos nuevos de la barra superior: fuera de la app se quedan ocultos (la web en el móvil no cambia) */
+.light-top .light-atras,
+.light-top .light-marca,
+.light-top .light-titulo,
+.in-mas__asa,
+.carga-esqueleto { display: none; }
+
+/* ---------- Sin rastros de web ---------- */
+html.app-nativa {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  /* sin zoom por doble toque en ninguna parte (los juegos con touch-action: none siguen igual) */
+  touch-action: manipulation;
+}
+html.app-nativa body { overscroll-behavior: none; touch-action: manipulation; }
+html.app-nativa *,
+html.app-nativa *::before,
+html.app-nativa *::after { scrollbar-width: none; }
+html.app-nativa ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* La interfaz no se selecciona ni abre el menú de «copiar / abrir enlace» al mantener pulsado;
+   el texto de lecciones, diccionario y campos sigue siendo seleccionable */
+html.app-nativa :is(button, a, [role="button"], [role="tab"], label, summary, nav, .light-top, .bottom-nav, .in-mas, .in-barra__ic, img, svg) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html.app-nativa :is(input, textarea, select, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+html.app-nativa img { -webkit-user-drag: none; }
+/* Sin anillo de foco al tocar; con teclado (focus-visible) sigue apareciendo */
+html.app-nativa :focus:not(:focus-visible) { outline: none !important; }
+/* Nada que instalar ni descargar dentro de la app */
+html.app-nativa .app-instalar { display: none !important; }
+
+/* ---------- Pulsación táctil en botones, tarjetas y filas ----------
+   `scale` (propiedad independiente) se suma al transform que ya tenga cada elemento: no lo pisa */
+html.app-nativa :is(button, a[class], [role="button"], summary, .in-mas__item, .app-vibra):not(:disabled):not(.bottom-nav a):not(.in-barra__mas):active {
+  scale: 0.97;
+  filter: brightness(0.94);
+}
+/* el «hundido» antiguo (transform: scale(.96)) no se suma al nuevo */
+html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):active:not(:disabled) { transform: none; }
+
+@media (max-width: 1023px) {
+  html.app-nativa body { font-size: 16px; line-height: 1.5; }
+  html.app-nativa body .light-page { min-height: 100vh; min-height: 100dvh; }
+
+  /* ---------- Barra de app (56 px + muesca) ---------- */
+  :is(html.app-nativa, html.es-app) body .light-page .light-top {
+    position: sticky;
+    top: 0;
+    z-index: 60 !important;
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: calc(56px + env(safe-area-inset-top));
+    height: calc(56px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) calc(8px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left)) !important;
+    border: 0 !important;
+    background:
+      radial-gradient(120% 180% at 15% -80%, rgba(255, 196, 110, 0.28), transparent 60%),
+      linear-gradient(180deg, #a10f27, #800a1e) !important;
+    box-shadow: inset 0 -1px 0 rgba(242, 193, 78, 0.75), 0 2px 12px rgba(40, 4, 10, 0.32) !important;
+  }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top > .side-brand {
+    flex: 0 0 auto;
+    min-width: 40px;
+    min-height: 40px;
+  }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-marca {
+    display: grid;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: 2px;
+    line-height: 1;
+    color: #fff3d6;
+  }
+  .light-top .light-marca b {
+    font: 700 18px/1 "Cinzel", "Source Serif 4", serif;
+    letter-spacing: 0.06em;
+    color: #ffe08a;
+    text-shadow: 0 1px 0 rgba(60, 4, 12, 0.6);
+    white-space: nowrap;
+  }
+  .light-top .light-marca small {
+    margin-top: 3px;
+    font: 700 10px/1 "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif;
+    letter-spacing: 0.04em;
+    color: rgba(255, 243, 214, 0.78);
+    white-space: nowrap;
+  }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-top-der {
+    margin-left: auto;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top .side-brand .im-logo__texto { display: none; }
+  :is(html.app-nativa, html.es-app) body .light-page.v18 .light-top .game-stats {
+    height: 36px !important;
+    padding: 0 10px;
+    gap: 8px;
+    background: #fff6df !important;
+    border: 1px solid #e3b955 !important;
+    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(40, 4, 10, 0.3);
+  }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top .sel-idioma-btn { height: 36px; min-height: 36px; padding: 0 9px; }
+  /* cerrar sesión: dentro de la hoja «Más», no en la barra */
+  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-salir { display: none !important; }
+
+  /* Pantallas interiores: «←» + título; sin logotipo ni marcador */
+  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top { padding-left: calc(4px + env(safe-area-inset-left)) !important; }
+  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top > .side-brand,
+  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top .light-marca,
+  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top .game-stats { display: none !important; }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-atras {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff3d6;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-atras:active { background: rgba(255, 236, 190, 0.2); scale: 0.94; }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-titulo {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.15;
+  }
+  .light-top .light-titulo b {
+    overflow: hidden;
+    font: 700 18px/1.2 "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif;
+    color: #fff;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .light-top .light-titulo small {
+    overflow: hidden;
+    font: 600 12px/1.2 "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    color: #ffe08a;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* la barra ya tiene «←»: fuera las píldoras «volver» repetidas de cada cabecera (y «Inicio» en las pestañas) */
+  :is(html.app-nativa, html.es-app) body .light-page :is(.ud-volver, .dx-volver, .jh-volver, .sh-back, .pv-volver, .jeu-volver, .v14j-volver) { display: none !important; }
+  /* sin esa píldora, la cabecera de «elegir unidad» de los juegos no necesita el hueco de arriba */
+  :is(html.app-nativa, html.es-app) body .light-page .jeu.jeu .jeu-hero { padding-top: 16px; }
+
+  /* ---------- Barra de pestañas (64 px + zona del gesto) ---------- */
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    box-sizing: border-box;
+    height: calc(64px + env(safe-area-inset-bottom));
+    min-height: 0;
+    gap: 0;
+    align-items: stretch;
+    overflow: visible;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: linear-gradient(180deg, #870b22, #6c0818) !important;
+    box-shadow: inset 0 1px 0 rgba(242, 193, 78, 0.6), 0 -6px 18px rgba(40, 4, 10, 0.22) !important;
+  }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__marco { display: none; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin: 0;
+    padding: 6px 0 5px;
+    border-radius: 0;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: 0;
+    transform: none !important;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a::after,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas::after { display: none !important; }
+  /* píldora del icono (Material 3): aparece al activarse */
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__ic,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro .in-barra__ic {
+    position: relative;
+    isolation: isolate;
+    width: 60px;
+    height: 32px;
+    margin: 0;
+    border-radius: 16px;
+    background: none;
+    box-shadow: none;
+    filter: none;
+    transform: none !important;
+    animation: none !important;
+    transition: scale 120ms ease;
+  }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__ic::before,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on .in-barra__ic::before,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas.on .in-barra__ic::before,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro.on .in-barra__ic::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 228, 150, 0.34), rgba(242, 193, 78, 0.2));
+    box-shadow: inset 0 0 0 1px rgba(255, 224, 138, 0.55);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease;
+    animation: none !important;
+  }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on .in-barra__ic::before,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas.on .in-barra__ic::before,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro.on .in-barra__ic::before { opacity: 1; transform: none; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a:active .in-barra__ic,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas:active .in-barra__ic { scale: 0.9; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .nav-ic,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro .nav-ic,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__puntos { width: 26px; height: 26px; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__puntos { gap: 2px; box-shadow: 0 0 0 1.5px #8f5a1e; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__puntos i { width: 4px; height: 4px; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a:not(.on) .nav-ic,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas:not(.on) .in-barra__puntos { opacity: 0.82; }
+  /* etiquetas: español arriba, chino debajo */
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a small,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas small,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on small,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro.on small {
+    display: flex;
+    flex-direction: column;
+    align-items: center !important;
+    max-width: 100%;
+    margin: 0;
+    font: 600 11.5px/1.1 "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif;
+    letter-spacing: 0;
+    color: rgba(255, 243, 214, 0.8);
+    text-shadow: none;
+    white-space: nowrap;
+  }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra small b {
+    font: 600 10px/1.15 "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    color: rgba(242, 193, 78, 0.78);
+  }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on small,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas.on small { color: #fff; font-weight: 800; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on small b,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas.on small b { color: #ffe08a; font-weight: 700; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a:focus-visible,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas:focus-visible { outline: 2px solid #ffe08a; outline-offset: -4px; border-radius: 12px; }
+
+  /* el contenido termina por encima de la barra; el Rey Mono flotante, justo encima */
+  :is(html.app-nativa, html.es-app) body .light-page main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  :is(html.app-nativa, html.es-app) .mf { bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+  /* ---------- Hoja «Más»: hoja inferior nativa ---------- */
+  :is(html.app-nativa, html.es-app) .in-mas { z-index: 400; }
+  :is(html.app-nativa, html.es-app) .in-mas__velo {
+    background: rgba(20, 4, 8, 0.48);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: nat-velo 200ms ease both;
+  }
+  :is(html.app-nativa, html.es-app) .in-mas__hoja {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: 560px;
+    max-height: 86dvh;
+    margin: 0 auto;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    border-radius: 26px 26px 0 0;
+    background: linear-gradient(180deg, #fffaf0, #f6ead0);
+    box-shadow: 0 -12px 40px rgba(30, 2, 6, 0.4), inset 0 1px 0 #fff;
+    transform-origin: bottom center;
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: nat-hoja 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  :is(html.app-nativa, html.es-app) .in-mas__rodillo { display: none; }
+  :is(html.app-nativa, html.es-app) .in-mas__asa {
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: 4px auto 12px;
+    border-radius: 3px;
+    background: rgba(74, 7, 18, 0.25);
+  }
+  :is(html.app-nativa, html.es-app) .in-mas__cab { margin-bottom: 14px; }
+  :is(html.app-nativa, html.es-app) .in-mas__cerrar {
+    width: 40px;
+    height: 40px;
+    color: #6b0a1c;
+    background: rgba(143, 12, 33, 0.08);
+    box-shadow: none;
+  }
+  :is(html.app-nativa, html.es-app) .in-mas__item {
+    min-height: 64px;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(143, 90, 30, 0.22), 0 2px 6px rgba(60, 20, 0, 0.08);
+  }
+  :is(html.app-nativa, html.es-app) .in-mas__item.on { background: #fff3d1; box-shadow: 0 0 0 2px #c8961e; }
+  :is(html.app-nativa, html.es-app) .in-mas__item:active { transform: none; }
+}
+
+/* «Cerrar sesión» al pie de la hoja «Más» (móvil) */
+.in-mas__salir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 10px;
+  border: 0;
+  border-top: 1px solid rgba(143, 90, 30, 0.25);
+  background: none;
+  color: #8f0c21;
+  font: 700 14px "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif;
+  cursor: pointer;
+}
+.in-mas__salir span { font-weight: 600; opacity: 0.8; }
+
+/* ---------- Teléfono en horizontal y tableta (768–1023 px): carril lateral en vez de pestañas abajo ---------- */
+@media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra {
+    top: 0 !important;
+    bottom: 0 !important;
+    right: auto !important;
+    width: calc(84px + env(safe-area-inset-left));
+    height: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+    box-shadow: inset -1px 0 0 rgba(242, 193, 78, 0.6), 6px 0 18px rgba(40, 4, 10, 0.2) !important;
+  }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas {
+    flex: 0 0 auto;
+    min-height: 56px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 0;
+  }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra small b { display: none; }
+  :is(html.app-nativa, html.es-app) body .light-page { padding-left: calc(84px + env(safe-area-inset-left)); }
+  :is(html.app-nativa, html.es-app) body .light-page main { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top { padding-left: 12px !important; }
+  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top { padding-left: 4px !important; }
+  :is(html.app-nativa, html.es-app) .mf { bottom: calc(10px + env(safe-area-inset-bottom)); }
+  /* hoja «Más» desde el carril: centrada, más baja */
+  :is(html.app-nativa, html.es-app) .in-mas__hoja { left: calc(84px + env(safe-area-inset-left)); max-height: 92dvh; }
+  :is(html.app-nativa, html.es-app) .in-mas__rejilla { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra { gap: 0; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a,
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas { min-height: 52px; }
+  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__ic { height: 30px; }
+  :is(html.app-nativa, html.es-app) body .light-page .light-top { height: calc(52px + env(safe-area-inset-top)); min-height: 0; }
+}
+/* el carril se aparta igual que la barra mientras se juega o se escribe */
+@media (max-width: 1023px) {
+  html.en-juego:not(.hay-jeu) body .light-page,
+  html.escribiendo body .light-page { padding-left: 0 !important; }
+}
+
+/* ---------- Transiciones entre pantallas: ≤220 ms, solo transform y opacidad ----------
+   Adelante entra desde la derecha; «atrás» desde la izquierda; cambiar de pestaña, fundido */
+@media (max-width: 1023px) {
+  :is(html.app-nativa, html.es-app) .light-shell > main.app-pantalla { animation: nat-entra 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  :is(html.app-nativa, html.es-app)[data-nav="atras"] .light-shell > main.app-pantalla { animation-name: nat-entra-atras; }
+  :is(html.app-nativa, html.es-app)[data-nav="pestana"] .light-shell > main.app-pantalla { animation-name: nat-fundido; animation-duration: 180ms; }
+}
+@keyframes nat-entra { from { opacity: 0; transform: translate3d(36px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes nat-entra-atras { from { opacity: 0; transform: translate3d(-36px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes nat-fundido { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nat-hoja { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes nat-velo { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Carga de una sección: esqueleto en vez de moneda que gira ---------- */
+@media (max-width: 1023px) {
+  :is(html.app-nativa, html.es-app) .carga-seccion {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    min-height: 0;
+    background: radial-gradient(120% 60% at 50% 0%, #a3122c, #6e0819 70%);
+  }
+  :is(html.app-nativa, html.es-app) .carga-seccion > :not(.carga-esqueleto) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  :is(html.app-nativa, html.es-app) .carga-esqueleto {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: calc(56px + env(safe-area-inset-top) + 16px) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+    box-sizing: border-box;
+  }
+  :is(html.app-nativa, html.es-app) .carga-esqueleto::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: calc(56px + env(safe-area-inset-top));
+    background: linear-gradient(180deg, #a10f27, #800a1e);
+    box-shadow: inset 0 -1px 0 rgba(242, 193, 78, 0.75);
+  }
+  :is(html.app-nativa, html.es-app) .carga-esqueleto::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(64px + env(safe-area-inset-bottom));
+    background: rgba(118, 9, 28, 0.96);
+    box-shadow: inset 0 1px 0 rgba(242, 193, 78, 0.6);
+  }
+  :is(html.app-nativa, html.es-app) .carga-esqueleto > i {
+    display: block;
+    flex: 0 0 auto;
+    height: 96px;
+    border-radius: 20px;
+    background: linear-gradient(100deg, rgba(255, 240, 205, 0.1) 30%, rgba(255, 240, 205, 0.24) 50%, rgba(255, 240, 205, 0.1) 70%) 0 0 / 300% 100%;
+    animation: nat-brillo 1.3s linear infinite;
+  }
+  :is(html.app-nativa, html.es-app) .carga-esqueleto > i:first-child { height: 180px; border-radius: 24px; }
+  :is(html.app-nativa, html.es-app) .carga-esqueleto > i:nth-child(2) { height: 22px; width: 55%; border-radius: 11px; }
+}
+@media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  :is(html.app-nativa, html.es-app) .carga-esqueleto { padding-left: calc(84px + 16px + env(safe-area-inset-left)); }
+  :is(html.app-nativa, html.es-app) .carga-esqueleto::after { top: 0; right: auto; height: auto; width: calc(84px + env(safe-area-inset-left)); }
+}
+@keyframes nat-brillo { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(html.app-nativa, html.es-app) .light-shell > main.app-pantalla,
+  :is(html.app-nativa, html.es-app) .in-mas__hoja,
+  :is(html.app-nativa, html.es-app) .in-mas__velo,
+  :is(html.app-nativa, html.es-app) .carga-esqueleto > i { animation: none !important; }
+}
