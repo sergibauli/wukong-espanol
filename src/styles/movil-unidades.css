@@ -80,6 +80,21 @@
 @media (max-width: 1023px) and (max-height: 500px) {
   .ud .ud-hero { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
 }
+/* Horizontal: placa más baja (353 → ~230 px), medallón y Rey Mono más pequeños, faroles fuera */
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  .ud .ud-hero { padding-top: 14px; padding-bottom: 14px; }
+  .ud .ud-hero-placa { padding: 14px 22px 14px; max-width: 470px; }
+  .ud .ud-hero-placa .ud-esq, .ud .ud-farol { display: none; }
+  .ud .ud-hero-chips { gap: 4px; }
+  .ud .ud-hero-zh { margin: 0 0 4px; font-size: 17px; }
+  .ud .ud-hero-acciones { margin-top: 6px; }
+  .ud .ud-hero-medalla { width: 150px; height: 150px; margin-right: 0; }
+  .ud .ud-hero-medalla > * { scale: 0.64; }
+  .ud .ud-hero-jinete { scale: 0.7; transform-origin: 50% 100%; }
+  /* Unidades: cabecera y franja del mundo más bajas */
+  .u19 .u19-cab { padding-top: 6px; padding-bottom: 6px; }
+  .u19 .u19-mundo { min-height: 0; max-height: 150px; }
+}
 
 /* Teléfono estrecho (360px): la cabecera de Unidades (título + contador) se salía por la derecha y arrastraba buscador y niveles */
 @media (max-width: 400px) {
