@@ -71,6 +71,14 @@ function PageLoader() {
     <div className="carga-seccion" role="status" aria-live="polite">
       <span className="carga-seccion__moneda" />
       <span>Cargando · 加载中…</span>
+      {/* En la app (app-nativa.css): esqueleto de la pantalla en vez de la moneda que gira */}
+      <span className="carga-esqueleto" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
     </div>
   );
 }

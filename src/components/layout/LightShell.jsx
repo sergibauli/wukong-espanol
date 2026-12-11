@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { createPortal } from "react-dom";
-import { LogOutIcon, XIcon } from "lucide-react";
+import { ArrowLeftIcon, LogOutIcon, XIcon } from "lucide-react";
 import { NavIcon } from "../ui/NavIcon.jsx";
 import { GameStats } from "../ui/GameStats.jsx";
 import { SelectorIdioma } from "../ui/SelectorIdioma.jsx";
@@ -20,6 +20,70 @@ import { useCapaAtras } from "../../lib/capaAtras.js";
 import "../../styles/v21-app.css";
 import "../../styles/v21-wukong.css";
 
+// ---- Barra de app nativa (html.app-nativa / app instalada): secciones raíz con la marca, el resto con «←» y título ----
+const RAICES = new Set(["/ruta", "/dashboard", "/modulos", "/oficial", "/juegos", "/tv", "/diccionarios", "/pronunciacion", "/memoria", "/tutor-voz"]);
+const esRaiz = (p) => RAICES.has(p.replace(/\/+$/, "") || "/");
+// Pantalla a la que lleva «←» cuando no hay historial (se entró por un enlace directo o al abrir la app)
+function rutaPadre(p) {
+  if (/^\/modulos\/./.test(p)) return "/modulos";
+  if (/^\/juegos\/./.test(p)) return "/juegos";
+  if (/^\/(oficial|examenes|examenes-nivel|mi-dele|diagnostico|examinador-oral)(\/|$)/.test(p)) return "/oficial";
+  if (/^\/pronunciacion\/./.test(p)) return "/pronunciacion";
+  return "/ruta";
+}
+const TITULOS = [
+  [/^\/modulos\/modulo-(\d+)/, (m) => [`Unidad ${m[1]}`, `第${m[1]}单元`]],
+  [/^\/oficial\/(a1|a2|b1|b2)\/?$/i, (m) => [`DELE ${m[1].toUpperCase()}`, "考试"]],
+  [/^\/mi-dele/, () => ["Mi progreso", "我的进度"]],
+  [/^\/diagnostico/, () => ["Prueba de nivel", "水平测试"]],
+  [/^\/examinador-oral/, () => ["Examinador oral", "口语考官"]],
+  [/^\/audicion/, () => ["Audición", "听力"]],
+  [/^\/examenes\/generador/, () => ["Generador de exámenes", "出题"]],
+  [/^\/(examenes|examenes-nivel|oficial)/, () => ["Exámenes", "考试"]],
+  [/^\/gramatica/, () => ["Gramática", "语法"]],
+  [/^\/(videos|consejos|ayudas|generador)/, () => ["Recursos", "资源"]],
+  [/^\/pronunciacion\//, () => ["Pronunciación", "发音"]],
+  [/^\/enjambre/, () => ["Enjambre", "词群"]],
+];
+function tituloDeRuta(p) {
+  for (const [re, fn] of TITULOS) {
+    const m = p.match(re);
+    if (m) return fn(m);
+  }
+  return null;
+}
+// Sin título conocido (p. ej. cada juego): el primer encabezado de la pantalla, sin la parte en chino
+function useTituloPantalla(pathname, mainRef) {
+  const fijo = tituloDeRuta(pathname);
+  const [leido, setLeido] = React.useState(null);
+  React.useEffect(() => {
+    setLeido(null);
+    if (fijo || esRaiz(pathname)) return undefined;
+    const main = mainRef.current;
+    if (!main) return undefined;
+    const leer = () => {
+      const h = main.querySelector("h1, h2");
+      const texto = h?.textContent?.replace(/\s+/g, " ").trim();
+      if (texto) {
+        setLeido(texto.slice(0, 60));
+        return true;
+      }
+      return false;
+    };
+    if (leer()) return undefined;
+    const obs = new MutationObserver(() => leer() && obs.disconnect());
+    obs.observe(main, { childList: true, subtree: true });
+    const fin = setTimeout(() => obs.disconnect(), 4000);
+    return () => {
+      obs.disconnect();
+      clearTimeout(fin);
+    };
+  }, [pathname, fijo, mainRef]);
+  if (fijo) return fijo;
+  if (leido) return [leido, ""];
+  return /^\/juegos\//.test(pathname) ? ["Juego", "游戏"] : ["Wukong Español", "悟空西语"];
+}
+
 // Navegación de la experiencia de aprendizaje (tema claro, estilo app)
 const MAIN = [
   { to: "/ruta", icon: "ruta", es: "Aprender", zh: "学习" },
@@ -37,6 +101,7 @@ const MAIN = [
 const MOVIL_FIJAS = MAIN.slice(0, 5);
 // Fuera del componente: el marco se vuelve a montar al cambiar de ruta y el primer clic no debe perderse
 let ultimoClicPractica = 0;
+let temporizadorPestana = 0;
 const MOVIL_MAS = MAIN.slice(5);
 
 // Ficha de «hoy» en el menú lateral: racha y anillo del objetivo diario de XP
@@ -71,22 +136,62 @@ function FichaHoy() {
 }
 
 // Hoja «Más · 更多» de la barra inferior móvil
-function HojaMas({ abierta, onCerrar, activo }) {
+function HojaMas({ abierta, onCerrar, activo, onSalir }) {
   const ref = React.useRef(null);
+  // Deslizar hacia abajo cierra la hoja (como una hoja inferior nativa); solo desde arriba del todo
+  const arrastre = React.useRef(null);
+  const alEmpezar = (e) => {
+    const hoja = ref.current;
+    if (!hoja || (e.pointerType === "mouse" && e.button !== 0) || hoja.scrollTop > 0) return;
+    if (e.target.closest("a, button") && !e.target.closest(".in-mas__asa")) {
+      arrastre.current = { y: e.clientY, id: e.pointerId, enlace: true, dy: 0 };
+      return;
+    }
+    arrastre.current = { y: e.clientY, id: e.pointerId, dy: 0 };
+  };
+  const alMover = (e) => {
+    const a = arrastre.current;
+    if (!a || a.id !== e.pointerId) return;
+    a.dy = Math.max(0, e.clientY - a.y);
+    if (a.enlace && a.dy < 12) return;
+    if (!a.captura) {
+      a.captura = true;
+      try {
+        ref.current.setPointerCapture(e.pointerId);
+      } catch {}
+    }
+    ref.current.style.transition = "none";
+    ref.current.style.transform = `translate3d(0, ${a.dy}px, 0)`;
+  };
+  const alSoltar = (e) => {
+    const a = arrastre.current;
+    arrastre.current = null;
+    const hoja = ref.current;
+    if (!a || !hoja || !a.captura) return;
+    hoja.style.transition = "";
+    if (a.dy > Math.min(120, hoja.offsetHeight * 0.3)) onCerrar();
+    else hoja.style.transform = "";
+    // el toque que arrastró un enlace no debe abrirlo
+    if (a.enlace) e.preventDefault();
+  };
   useCapaAtras(abierta, onCerrar); // «atrás» del móvil cierra la hoja en vez de cambiar de sección
   React.useEffect(() => {
     if (!abierta) return;
     const teclado = (e) => e.key === "Escape" && onCerrar();
     document.addEventListener("keydown", teclado);
-    ref.current?.querySelector("a")?.focus();
+    const hoja = ref.current;
+    // Si cabe entera, el dedo arrastra la hoja (deslizar abajo cierra); si no, desplaza su contenido
+    if (hoja) hoja.style.touchAction = hoja.scrollHeight > hoja.clientHeight + 2 ? "pan-y" : "none";
+    if (!window.matchMedia?.("(pointer: coarse)").matches) hoja?.querySelector("a")?.focus();
     return () => document.removeEventListener("keydown", teclado);
   }, [abierta, onCerrar]);
   if (!abierta) return null;
   return (
     <div className="in-mas" role="dialog" aria-modal="true" aria-label="Más secciones · 更多">
       <button type="button" className="in-mas__velo" aria-label="Cerrar · 关闭" onClick={onCerrar} />
-      <div className="in-mas__hoja" ref={ref}>
+      <div className="in-mas__hoja" ref={ref} onPointerDown={alEmpezar} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar}>
         <span className="in-mas__rodillo" aria-hidden="true" />
+        <span className="in-mas__asa" aria-hidden="true" />
         <div className="in-mas__cab">
           <b>
             Más secciones <span lang="zh">更多</span>
@@ -107,6 +212,10 @@ function HojaMas({ abierta, onCerrar, activo }) {
           ))}
         </div>
         <TarjetaInstalar />
+        <button type="button" className="in-mas__salir" onClick={onSalir}>
+          <LogOutIcon size={18} strokeWidth={2.4} aria-hidden="true" />
+          Cerrar sesión <span lang="zh">退出登录</span>
+        </button>
         <span className="in-mas__rodillo abajo" aria-hidden="true" />
       </div>
     </div>
@@ -158,6 +267,13 @@ export function LightShell({ children, legacy = false, stage = false }) {
   // Doble clic / doble toque en «Práctica» → «Mi progreso»
   const navigate = useNavigate();
   const alClicar = (to) => (e) => {
+    // Cambiar de pestaña: fundido, no deslizamiento (app-nativa.css)
+    if (e.currentTarget.closest?.(".bottom-nav")) {
+      const raizHtml = document.documentElement;
+      raizHtml.dataset.nav = "pestana";
+      clearTimeout(temporizadorPestana);
+      temporizadorPestana = setTimeout(() => raizHtml.dataset.nav === "pestana" && delete raizHtml.dataset.nav, 600);
+    }
     if (to !== "/oficial") return;
     const ahora = Date.now();
     if (ahora - ultimoClicPractica < 450) {
@@ -166,23 +282,51 @@ export function LightShell({ children, legacy = false, stage = false }) {
       navigate("/mi-dele");
     } else ultimoClicPractica = ahora;
   };
+  // Barra de app: «←» vuelve atrás en el historial; si se entró directamente, a la sección madre
+  const raiz = esRaiz(pathname);
+  const [tituloEs, tituloZh] = useTituloPantalla(pathname, mainRef);
+  const volver = () => {
+    // React Router guarda la posición en el historial (idx): 0 = primera pantalla de la app (sin «atrás» propio)
+    if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
+    else {
+      document.documentElement.dataset.nav = "atras";
+      setTimeout(() => delete document.documentElement.dataset.nav, 600);
+      navigate(rutaPadre(pathname), { replace: true });
+    }
+  };
+  const salir = () => confirmarSalida() && logout();
   const active = (to) =>
     pathname === to ||
     (to !== "/ruta" && pathname.startsWith(to)) ||
     (to === "/ruta" && pathname === "/dashboard") ||
     (to === "/oficial" && /^\/(examenes|mi-dele)/.test(pathname));
   return (
-    <div className={`light-page v18 ${legacy || adapt ? "light-legacy" : ""} ${stage ? "has-stage" : ""} ${juego ? "con-juego" : ""}`}>
+    <div className={`light-page v18 ${legacy || adapt ? "light-legacy" : ""} ${stage ? "has-stage" : ""} ${juego ? "con-juego" : ""} ${raiz ? "es-raiz" : "es-subpagina"}`}>
       <span className="v18-fondo-base" aria-hidden="true" />
       <FondoV18 />
       <div className="light-top">
+        {!raiz && (
+          <button type="button" className="light-atras" onClick={volver} aria-label="Atrás · 返回">
+            <ArrowLeftIcon size={24} strokeWidth={2.4} aria-hidden="true" />
+          </button>
+        )}
         <Link to="/ruta" className="side-brand" style={{ padding: 0 }} aria-label="Wukong Español">
           <Logo tamano={36} subtitulo={false} />
         </Link>
+        <span className="light-marca" translate="no" aria-hidden="true">
+          <b>Wukong</b>
+          <small>Español · 悟空西语</small>
+        </span>
+        {!raiz && (
+          <span className="light-titulo" aria-live="polite">
+            <b>{tituloEs}</b>
+            {tituloZh && <small lang="zh">{tituloZh}</small>}
+          </span>
+        )}
         <div className="light-top-der">
           <GameStats compact />
           <SelectorIdioma compacto />
-          <button type="button" className="light-salir" onClick={() => confirmarSalida() && logout()} aria-label="Salir · 退出" title="Salir · 退出">
+          <button type="button" className="light-salir" onClick={salir} aria-label="Salir · 退出" title="Salir · 退出">
             <LogOutIcon size={18} strokeWidth={2.6} />
             <span>Salir</span>
           </button>
@@ -247,7 +391,7 @@ export function LightShell({ children, legacy = false, stage = false }) {
               </small>
             </button>
           </nav>
-          <HojaMas abierta={masAbierto} onCerrar={cerrarMas} activo={active} />
+          <HojaMas abierta={masAbierto} onCerrar={cerrarMas} activo={active} onSalir={salir} />
         </>,
         document.body,
       )}
