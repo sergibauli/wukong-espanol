@@ -151,3 +151,8 @@ Publicado en `main`: bloque 1 (21-11-2026) bloque 2 (elegir unidad compacto + pr
 
 1. **CSS inicial (161 KB gzip, bloqueante)**: mover las hojas de cada sección a su página diferida reduciría la primera carga a la mitad, pero cambia el orden de la cascada y obliga a revisar todas las pantallas. Propuesta: hacerlo por secciones (TV, Diccionario, Pronunciación primero), con capturas antes/después.
 2. Si se quiere aligerar más la ruta en móviles modestos: menos decoración animada por unidad (decisión de diseño).
+
+## Bloque 9 · App Android con aspecto nativo (v2.1)
+- Capa nativa (`src/lib/capacitorNativo.js`): botón «atrás» del sistema (cierra capas, vuelve, «pulsa otra vez para salir» en inicio), vibración háptica, teclado (`html.escribiendo`, `--teclado`), bienvenida oculta al pintar, barra de estado oculta en juegos, pantalla «Sin conexión» propia (`android-web/error.html`), texto sin zoom del sistema (`MainActivity`), `adjustResize`.
+- Interfaz de app (`src/styles/app-nativa.css`, `html.app-nativa` en el APK y `html.es-app` en la PWA instalada; probar en escritorio con `?nativa=1`): barra superior con «←» y título, pestañas tipo Material 3, carril lateral en horizontal y tableta, hoja «Más» nativa, esqueleto de carga, transiciones entre pantallas, sin selección, rebote ni barras de desplazamiento.
+- Adaptación por secciones (móvil tumbado 844×390, tableta 768/1024): cabeceras compactas, lección y ejercicios en dos columnas, marcador de juegos en una franja. Escritorio sin cambios (diferencia de píxeles 0).
