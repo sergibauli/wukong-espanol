@@ -25,6 +25,8 @@ import CATALOG from "../data/modulos/catalog.json";
 import STOPS from "../data/china-stops.json";
 import "../styles/v22-volteo.css";
 import { CabeceraUnidad, MapaClases } from "../components/unidad/CabeceraUnidad.jsx";
+import { esModoApp } from "../lib/modoApp.js";
+import { UnidadCabeceraApp } from "../components/pantallas-app/UnidadCabeceraApp.jsx";
 import { FichaTeoria } from "../components/unidad/FichaTeoria.jsx";
 import { useModalAccesible } from "../lib/useModalAccesible.js";
 import { PalabrasUnidad } from "../components/unidad/PalabrasUnidad.jsx";
@@ -350,9 +352,15 @@ export default function UnitPage() {
           <ArrowLeftIcon size={16} /> Unidades {meta.nivel} · <span lang="zh">单元</span>
         </Link>
 
-        <CabeceraUnidad meta={meta} parada={STOPS.find((x) => x.n === numero)} clase={clase} totalClases={clases.length} progreso={progreso} cta={cta} />
+        {esModoApp() ? (
+          <UnidadCabeceraApp meta={meta} progreso={progreso} clase={clase} info={info} cta={cta} onElegir={irAClase} onExamen={abrirExamen} />
+        ) : (
+          <>
+            <CabeceraUnidad meta={meta} parada={STOPS.find((x) => x.n === numero)} clase={clase} totalClases={clases.length} progreso={progreso} cta={cta} />
 
-        <MapaClases progreso={progreso} actual={clase} onElegir={irAClase} onExamen={abrirExamen} info={info} />
+            <MapaClases progreso={progreso} actual={clase} onElegir={irAClase} onExamen={abrirExamen} info={info} />
+          </>
+        )}
 
         <BandaCuaderno modulo={modCompleto} plus={plusCompleto} nivel={meta.nivel} clase={clase} varias={varias} />
 
