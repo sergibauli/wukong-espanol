@@ -7,6 +7,8 @@ import "../../styles/dele-portada.css";
 import { ESCENAS } from "../../components/dele/EscenasNivel.jsx";
 import { ParticulasNivel } from "../../components/ui/ParticulasNivel.jsx";
 import "../../styles/movil-dele.css";
+import { esModoApp } from "../../lib/modoApp.js";
+import { DeleHubApp } from "../../components/pantallas-app/DeleApp.jsx";
 // Solo cuenta los simulacros nuevos por el nombre del archivo (A1-21.json…), sin descargar su contenido
 const NUEVOS = { A1: [], A2: [], B1: [], B2: [] };
 for (const ruta of Object.keys(import.meta.glob("../../data/oficial/nuevos/*.json"))) NUEVOS[ruta.split("/").pop().slice(0, 2)]?.push(ruta);
@@ -114,6 +116,13 @@ export default function OficialHubPage() {
   const mediaTotal = hechosTotal ? Math.round(sumaTotal / hechosTotal) : null;
   const base = import.meta.env.BASE_URL;
   const paso = React.useMemo(() => siguientePaso(progreso), [progreso]);
+
+  if (esModoApp())
+    return (
+      <LightShell>
+        <DeleHubApp niveles={NIVELES} nuevos={NUEVOS} progreso={progreso} paso={paso} total={TOTAL} hechosTotal={hechosTotal} mediaTotal={mediaTotal} modos={MODOS} />
+      </LightShell>
+    );
 
   return (
     <LightShell>
