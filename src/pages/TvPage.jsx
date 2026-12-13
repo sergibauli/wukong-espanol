@@ -1,9 +1,16 @@
 import * as React from "react";
 import { PlayIcon, CheckIcon, Volume2Icon, RotateCcwIcon, XIcon, ClapperboardIcon, SparklesIcon, LockIcon, TvIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { SERIES } from "../data/tv.js";
+import { SERIES as SERIES_DATOS } from "../data/tv.js";
+import { urlMedia } from "../lib/rutaMedia.js";
 import { speak } from "../components/lesson/fx.js";
 import "../styles/tv.css";
 import "../styles/movil-recursos.css";
+
+// En la app Android los episodios no van en el APK: urlMedia los pide a la web publicada
+const SERIES = SERIES_DATOS.map((serie) => ({
+  ...serie,
+  episodios: serie.episodios.map((ep) => ({ ...ep, video: urlMedia(ep.video), poster: urlMedia(ep.poster) })),
+}));
 
 // TV · 电视 v3: escenario imperial en 3D. El televisor (con grosor real, faroles y columnas en primer plano) flota sobre un suelo
 // en perspectiva y se inclina siguiendo al ratón; los episodios van en un carrusel 3D («coverflow») bajo la pantalla.

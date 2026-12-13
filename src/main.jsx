@@ -51,8 +51,14 @@ if (!ev) {
       <ClerkProvider
         publishableKey={CLERK_PUBLISHABLE_KEY}
         localization={esES}
-        // Sin registro libre: se oculta «¿No tienes cuenta? Regístrate» en el inicio de sesión
-        appearance={{ elements: { footerAction: { display: "none" } } }}
+        // Sin registro libre: se oculta «¿No tienes cuenta? Regístrate» en el inicio de sesión.
+        // En la app Android (VITE_APP) solo correo y contraseña: los botones de Google/Apple… llevarían a
+        // una página de OAuth que Google bloquea dentro de una WebView y que Capacitor abriría fuera de la app.
+        appearance={{
+          elements: import.meta.env.VITE_APP
+            ? { footerAction: { display: "none" }, socialButtonsRoot: { display: "none" }, socialButtons: { display: "none" }, dividerRow: { display: "none" } }
+            : { footerAction: { display: "none" } },
+        }}
         afterSignOutUrl={`${location.origin + location.pathname}#/`}
         signInForceRedirectUrl={`${location.origin + location.pathname}#/dashboard`}
         signUpForceRedirectUrl={`${location.origin + location.pathname}#/dashboard`}

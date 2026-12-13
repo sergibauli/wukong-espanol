@@ -7,6 +7,7 @@ import { generateExam, SKILLS, encodeExamConfig, decodeExamConfig, loadExamHisto
 import { getModuleProgress } from "../lib/progress.js";
 import { useCampus } from "../lib/campus.jsx";
 import CATALOG from "../data/modulos/catalog.json";
+import { urlPublica } from "../lib/rutaMedia.js";
 import "../styles/movil-dele.css";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../styles/v12-examenes.css";
@@ -82,7 +83,7 @@ export default function ExamGeneratorPage() {
   };
 
   const copyLink = (cfg) => {
-    const url = `${location.origin}${location.pathname}#/examenes/generador?c=${encodeExamConfig(cfg)}`;
+    const url = urlPublica(`#/examenes/generador?c=${encodeExamConfig(cfg)}`);
     navigator.clipboard?.writeText(url);
     setCopied("link");
     setTimeout(() => setCopied(""), 2000);

@@ -44,15 +44,25 @@ function encodedDeepseekKey() {
 }
 
 // base relativa: la app se sirve en https://sergibauli.github.io/wukong-espanol/ (HashRouter)
-export default defineConfig({
+// `npm run build:app` (vite build --mode app): la app Android (Capacitor) con el código dentro del APK.
+// Sale en dist-app/, sin service worker (todo es local) y sin copiar public/: scripts/copiar-publico-app.mjs
+// copia solo lo ligero; audios, TV y el vídeo promocional se piden a la web (src/lib/rutaMedia.js).
+export default defineConfig(({ mode }) => {
+  const app = mode === 'app';
+  if (app) process.env.VITE_APP = '1';
+  return {
   base: './',
-  plugins: [purgaTailwind(), react(), pwa, trozosDatos(), precargaSecciones()],
+  plugins: [purgaTailwind(), react(), ...(app ? [] : [pwa]), trozosDatos(), precargaSecciones()],
   // Con el Worker (VITE_API_URL) la clave de DeepSeek no se incrusta en la web
-  define: { __DS_KEY__: JSON.stringify(process.env.VITE_API_URL ? "" : encodedDeepseekKey()) },
-  build: { chunkSizeWarningLimit: 4000 },
+  define: {
+    __DS_KEY__: JSON.stringify(process.env.VITE_API_URL ? "" : encodedDeepseekKey()),
+    'import.meta.env.VITE_APP': JSON.stringify(app ? '1' : ''),
+  },
+  build: { chunkSizeWarningLimit: 4000, ...(app ? { outDir: 'dist-app', copyPublicDir: false } : {}) },
   // Workers como módulos ES (el del Rey Mono en «Palacio de las palabras» importa el léxico bajo demanda)
   worker: { format: 'es' },
   // En desarrollo no se vigilan las copias de trabajo de agentes (.claude/worktrees), el vídeo promocional ni los
   // audios (cientos de MB): agotaban el límite de vigilancia de ficheros del sistema y el servidor se caía (ENOSPC)
   server: { watch: { ignored: ['**/.claude/**', '**/promo-douyin/**', '**/public/audio/**', '**/public/video/**'] } },
+  };
 });

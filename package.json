@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:app": "vite build --mode app && node scripts/copiar-publico-app.mjs",
+    "android:sync": "npm run build:app && npx cap sync android",
     "preview": "vite preview",
     "test:sync": "node scripts/test-sync.mjs"
   },
@@ -16,6 +18,10 @@
     "@capacitor/core": "^7.6.10",
     "@capacitor/haptics": "^7.0.5",
     "@capacitor/keyboard": "^7.0.6",
+    "@capacitor/local-notifications": "^7.0.7",
+    "@capacitor/network": "^7.0.4",
+    "@capacitor/preferences": "^7.0.4",
+    "@capacitor/share": "^7.0.4",
     "@capacitor/splash-screen": "^7.0.5",
     "@capacitor/status-bar": "^7.0.6",
     "@clerk/clerk-react": "5.61.9",

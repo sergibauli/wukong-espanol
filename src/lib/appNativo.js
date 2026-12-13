@@ -45,6 +45,15 @@ export const cerrarAvisoActualizacion = () => {
 
 function registrarServiceWorker() {
   if (!("serviceWorker" in navigator) || import.meta.env.DEV) return;
+  // App Android con el código dentro del APK: no hay service worker (todo es local). Si quedó uno de cuando
+  // el APK abría la web publicada en el mismo origen, se da de baja para que no sirva una versión vieja.
+  if (import.meta.env.VITE_APP) {
+    navigator.serviceWorker
+      .getRegistrations?.()
+      .then((registros) => registros.forEach((r) => r.unregister().catch(() => {})))
+      .catch(() => {});
+    return;
+  }
   // Si ya había una versión controlando la página, el cambio de controlador significa «hay versión nueva»
   const habiaControlador = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange", () => {

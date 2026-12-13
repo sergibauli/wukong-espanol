@@ -16,7 +16,15 @@
     </style>
 
 
+    <!-- Bienvenida (androidx.core:core-splashscreen, la instala el plugin SplashScreen de Capacitor):
+         en Android 12+ el sistema pinta el fondo rojo laca con la cara del Rey Mono (splash_icon, 288 dp con el
+         icono en el círculo central); en versiones anteriores la librería imita lo mismo. @drawable/splash queda
+         de respaldo. La quita la web al pintar la primera pantalla (capacitorNativo.js). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="windowSplashScreenAnimationDuration">300</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:background">@drawable/splash</item>
     </style>
 </resources>

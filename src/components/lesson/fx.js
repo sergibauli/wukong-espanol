@@ -1,3 +1,4 @@
+import { urlMedia } from "../../lib/rutaMedia.js";
 // Efectos de las lecciones: sonidos sintetizados (sin ficheros), voz en español y confeti.
 
 let ctx = null;
@@ -172,7 +173,7 @@ function reproducir(text, rate, voice, onEnd) {
       const turno = ++turnoMp3;
       current = a;
       a.onended = done;
-      a.src = `./audio/${key}.mp3`;
+      a.src = urlMedia(`./audio/${key}.mp3`);
       a.defaultPlaybackRate = a.playbackRate = rate < 0.7 ? 0.75 : 1;
       // Si el navegador bloquea el audio (p. ej. iPhone tras usar el micrófono), usa la voz del sistema
       // (AbortError = otra frase ha ocupado el reproductor: no es un fallo)

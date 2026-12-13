@@ -6,6 +6,7 @@
 // se rechazaba en silencio (NotAllowedError → voz del navegador, que tampoco suena fuera del gesto).
 // Aquí hay UN solo elemento <audio>: se desbloquea en el primer toque y luego solo se le cambia el `src`.
 import React from "react";
+import { urlMedia } from "./rutaMedia.js";
 
 // WAV de 0,01 s en silencio (16 kHz, 160 muestras a cero) para desbloquear el elemento dentro del toque
 const SILENCIO =
@@ -139,7 +140,9 @@ export function esperarAudioExamen(ms) {
 // Reproduce un MP3 en el elemento único. Resuelve "fin" o "parado".
 // Si falla (red, fichero, bloqueo del navegador) reintenta una vez y luego muestra el aviso
 // (estado.fallo) y espera a que el alumno pulse «Reintentar» o pare el audio.
-export function tocarAudioExamen(url, { ritmo = 1, alAvanzar } = {}) {
+export function tocarAudioExamen(ruta, { ritmo = 1, alAvanzar } = {}) {
+  // En la app Android los MP3 se piden a la web publicada (no van en el APK)
+  const url = urlMedia(ruta);
   const audio = elementoAudioExamen();
   if (!audio) return Promise.resolve("parado");
   const numero = sesion;

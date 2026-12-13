@@ -1,17 +1,15 @@
 {
   "appId": "com.aiespanol.app",
   "appName": "Wukong Español",
-  "webDir": "android-web",
+  "webDir": "dist-app",
   "server": {
-    "url": "https://sergibauli.github.io/wukong-espanol/",
     "androidScheme": "https",
     "allowNavigation": [
       "sergibauli.github.io",
       "*.clerk.accounts.dev",
       "*.clerk.com",
       "ai-espanol-campus.sergibaulis.workers.dev"
-    ],
-    "errorPath": "error.html"
+    ]
   },
   "android": {
     "backgroundColor": "#8f0c21"
@@ -33,6 +31,10 @@
     "Keyboard": {
       "resize": "native",
       "resizeOnFullScreen": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_wukong",
+      "iconColor": "#8f0c21"
     }
   }
 }

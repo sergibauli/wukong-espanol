@@ -1,8 +1,9 @@
 import { DownloadIcon } from "lucide-react";
 import * as React from "react";
+import { urlMedia } from "../lib/rutaMedia.js";
 
 // Vídeo promocional para Douyin (vertical 1080×1920, se genera en promo-douyin/ de la rama claude/promo-douyin)
-const VIDEO = "./video/promo-douyin.mp4";
+const VIDEO = urlMedia("./video/promo-douyin.mp4");
 
 export default function PromoPage() {
   return (
@@ -15,7 +16,7 @@ export default function PromoPage() {
         </h1>
         <video
           src={VIDEO}
-          poster="./video/promo-douyin.jpg"
+          poster={urlMedia("./video/promo-douyin.jpg")}
           controls
           playsInline
           preload="metadata"
