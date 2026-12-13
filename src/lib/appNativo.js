@@ -9,8 +9,11 @@ export const esInstalada = () => window.matchMedia?.("(display-mode: standalone)
 
 // Patrones cortos: un toque suave, acierto y fallo
 const PATRONES = { toque: 8, ok: [12, 40, 18], error: [40, 60, 40] };
+// Ajustes · Vibración (#/ajustes): "0" la apaga en toda la app
+export const CLAVE_VIBRACION = "ajuste_vibracion";
 export function vibrar(tipo = "toque") {
   try {
+    if (localStorage.getItem(CLAVE_VIBRACION) === "0") return;
     // En la app Android, el motor háptico del móvil (más fino que navigator.vibrate)
     if (vibrarNativo(tipo)) return;
     if (esTactil() && navigator.vibrate) navigator.vibrate(PATRONES[tipo] ?? PATRONES.toque);
@@ -67,6 +70,11 @@ export function iniciarAppNativo() {
   const raiz = html();
   if (esInstalada()) raiz.classList.add("es-app");
   if (esTactil()) raiz.classList.add("es-tactil");
+  // Los juegos que llaman a navigator.vibrate directamente también respetan Ajustes · Vibración
+  try {
+    const original = navigator.vibrate?.bind(navigator);
+    if (original) navigator.vibrate = (patron) => (localStorage.getItem(CLAVE_VIBRACION) === "0" ? false : original(patron));
+  } catch {}
 
   // Vibración suave al pulsar la barra inferior, botones y enlaces con aspecto de botón
   document.addEventListener(

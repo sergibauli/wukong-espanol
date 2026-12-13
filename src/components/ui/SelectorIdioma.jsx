@@ -1,11 +1,17 @@
 import * as React from "react";
 import { LanguagesIcon, CheckIcon } from "lucide-react";
 import { IDIOMAS_AYUDA, useLanguage } from "../../lib/i18n.jsx";
+import { esModoApp } from "../app/HojaInferior.jsx";
+import { HojaIdioma } from "../app/HojaIdioma.jsx";
 
 // Elige el idioma en el que salen las ayudas y traducciones (el español no cambia)
 export function SelectorIdioma({ compacto = false, arriba = false }) {
   const { ayuda, setAyuda } = useLanguage();
   const [abierto, setAbierto] = React.useState(false);
+  // En modo app (teléfono o tableta): hoja inferior con lista de opciones en vez del desplegable
+  const [hoja, setHoja] = React.useState(false);
+  const cerrarHoja = React.useCallback(() => setHoja(false), []);
+  const conHoja = () => esModoApp() && !!window.matchMedia?.("(max-width: 1023px)").matches;
   const ref = React.useRef(null);
   const actual = IDIOMAS_AYUDA.find((l) => l.code === ayuda) || IDIOMAS_AYUDA[0];
   React.useEffect(() => {
@@ -18,7 +24,7 @@ export function SelectorIdioma({ compacto = false, arriba = false }) {
   }, [abierto]);
   return (
     <div className={`sel-idioma ${compacto ? "compacto" : ""} ${arriba ? "arriba" : ""}`} ref={ref} translate="no">
-      <button type="button" className="sel-idioma-btn" onClick={() => setAbierto((v) => !v)} aria-haspopup="listbox" aria-expanded={abierto} title="Idioma de ayuda">
+      <button type="button" className="sel-idioma-btn" onClick={() => (conHoja() ? setHoja(true) : setAbierto((v) => !v))} aria-haspopup="listbox" aria-expanded={abierto} title="Idioma de ayuda">
         <span className="sel-idioma-bandera">{actual.bandera}</span>
         {!compacto && <span className="sel-idioma-nombre">{actual.nombre}</span>}
         <LanguagesIcon size={15} strokeWidth={2.4} />
@@ -45,6 +51,7 @@ export function SelectorIdioma({ compacto = false, arriba = false }) {
           ))}
         </div>
       )}
+      <HojaIdioma abierta={hoja} onCerrar={cerrarHoja} />
     </div>
   );
 }

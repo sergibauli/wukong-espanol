@@ -1,0 +1,59 @@
+/* Ajustes · 设置 (#/ajustes): secciones de listas Material 3 sobre papel, con la laca de la app */
+.aj-pantalla {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+  font-family: var(--m3-fuente);
+  color: var(--m3-tinta);
+}
+.aj-seccion { margin: 0 0 20px; }
+.aj-seccion__titulo {
+  margin: 0 0 8px;
+  padding: 0 16px;
+  font: 700 14px/20px var(--m3-fuente);
+  letter-spacing: 0.02em;
+  color: #ffe08a;
+  text-shadow: 0 1px 0 rgba(40, 4, 10, 0.5);
+}
+.aj-seccion__titulo span { font-weight: 600; opacity: 0.85; margin-left: 4px; }
+.aj-tarjeta {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--m3-papel);
+  box-shadow: inset 0 0 0 1px rgba(242, 193, 78, 0.55), 0 2px 8px rgba(30, 2, 6, 0.22);
+}
+.aj-tarjeta > .m3-fila + .m3-fila::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 72px;
+  right: 0;
+  height: 1px;
+  background: var(--m3-linea);
+}
+.aj-avatar {
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #a3122c, var(--m3-laca-osc));
+  box-shadow: inset 0 0 0 2px var(--m3-oro);
+  color: var(--m3-oro-claro);
+  font: 800 18px/1 "Cinzel", serif;
+}
+.aj-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.aj-nota { font-weight: 500; color: var(--m3-tinta-2); }
+.aj-hora.apagada { opacity: 0.5; }
+.aj-hora__campo {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(120, 72, 30, 0.4);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--m3-tinta);
+  font: 700 16px/1 var(--m3-fuente);
+}
+.aj-hora__campo:focus { outline: 2px solid var(--m3-laca); outline-offset: 0; border-color: transparent; }
+.aj-pie { margin: 8px 0 0; text-align: center; font: 600 12px/1.4 var(--m3-fuente); color: rgba(255, 240, 214, 0.7); }
+.aj-dialogo { margin: 0; padding: 0 24px 8px; font: 500 15px/1.5 var(--m3-fuente); color: var(--m3-tinta-2); }
+.aj-dialogo__botones { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px 8px; }

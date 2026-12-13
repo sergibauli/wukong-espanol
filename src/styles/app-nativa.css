@@ -485,3 +485,504 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   :is(html.app-nativa, html.es-app) .in-mas__velo,
   :is(html.app-nativa, html.es-app) .carga-esqueleto > i { animation: none !important; }
 }
+
+/* =====================================================================================================
+   Componentes de app (Material 3 con laca, oro y tinta) · src/components/app/
+   Las piezas nuevas (hojas, filas, interruptores, snackbar) tienen estilo siempre, porque solo existen
+   donde se usan; la barra de navegación, el FAB, el menú ⋮ y «tirar para recargar» solo se ven con
+   html.app-nativa en teléfono y tableta. La web normal no cambia.
+   ===================================================================================================== */
+:root {
+  --m3-laca: #8f0c21;
+  --m3-laca-osc: #6f0918;
+  --m3-laca-elev: #74091a;
+  --m3-oro: #f2c14e;
+  --m3-oro-claro: #ffe08a;
+  --m3-oro-cont: #ffe3a3;
+  --m3-tinta: #2b1a16;
+  --m3-tinta-2: #6a5249;
+  --m3-papel: #fffaf2;
+  --m3-papel-2: #f7ecd6;
+  --m3-linea: rgba(120, 72, 30, 0.18);
+  --m3-fuente: "Plus Jakarta Sans", system-ui, -apple-system, Roboto, "PingFang SC", "Noto Sans SC", sans-serif;
+  --m3-curva: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-nav,
+.m3-fab,
+.m3-recarga,
+.light-top .light-menu { display: none; }
+
+/* ---------- Iconos ---------- */
+.ic-m3 { display: block; flex: 0 0 auto; }
+
+/* ---------- Onda al tocar (ondaTactil.js) ---------- */
+.m3-onda-caja {
+  position: fixed;
+  z-index: 2147482000;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.m3-onda {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(143, 12, 33, 0.2) 0%, rgba(143, 12, 33, 0.14) 60%, rgba(143, 12, 33, 0) 72%);
+  transform: scale(0.12);
+  opacity: 1;
+  animation: m3-onda-crece 420ms var(--m3-curva) forwards;
+}
+.m3-onda-caja.clara .m3-onda { background: radial-gradient(circle, rgba(255, 236, 190, 0.3) 0%, rgba(255, 236, 190, 0.2) 60%, rgba(255, 236, 190, 0) 72%); }
+.m3-onda-caja.fuera { opacity: 0; transition: opacity 320ms ease 60ms; }
+@keyframes m3-onda-crece { to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .m3-onda-caja { display: none; } }
+
+/* ---------- Hoja inferior ---------- */
+.m3-hoja { position: fixed; inset: 0; z-index: 2147481000; font-family: var(--m3-fuente); }
+.m3-hoja__velo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: rgba(24, 4, 8, 0.5);
+  cursor: default;
+  animation: nat-velo 220ms ease both;
+}
+.m3-hoja__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  max-height: min(88dvh, 88vh);
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border-radius: 28px 28px 0 0;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(255, 224, 138, 0.28), transparent 60%),
+    var(--m3-papel);
+  box-shadow: 0 -1px 0 rgba(242, 193, 78, 0.7), 0 -10px 36px rgba(30, 2, 6, 0.36);
+  color: var(--m3-tinta);
+  touch-action: none;
+  transition: transform 240ms var(--m3-curva);
+  animation: m3-hoja-entra 300ms var(--m3-curva) both;
+}
+.m3-hoja.saliendo .m3-hoja__panel { animation: none; transform: translate3d(0, 100%, 0) !important; transition: transform 200ms cubic-bezier(0.3, 0, 0.8, 0.15); }
+.m3-hoja.saliendo .m3-hoja__velo { opacity: 0; transition: opacity 200ms ease; animation: none; }
+@keyframes m3-hoja-entra { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+.m3-hoja__asa {
+  flex: 0 0 auto;
+  display: block;
+  width: 32px;
+  height: 4px;
+  margin: 16px auto 8px;
+  border-radius: 2px;
+  background: rgba(74, 7, 18, 0.32);
+}
+.m3-hoja__cab { flex: 0 0 auto; display: grid; gap: 2px; padding: 6px 24px 12px; }
+.m3-hoja__cab b { font: 700 20px/1.25 var(--m3-fuente); color: var(--m3-tinta); }
+.m3-hoja__cab small { font: 600 13px/1.3 "PingFang SC", "Noto Sans SC", var(--m3-fuente); color: var(--m3-laca); letter-spacing: 0.04em; }
+.m3-hoja__cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 12px; touch-action: pan-y; }
+@media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  html.app-nativa .m3-hoja__panel { left: calc(84px + env(safe-area-inset-left)); }
+}
+
+/* ---------- Listas (56 / 72 dp) ---------- */
+.m3-lista { display: flex; flex-direction: column; }
+.m3-fila {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 24px 8px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--m3-tinta);
+  font: 500 16px/1.35 var(--m3-fuente);
+  text-align: left;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.m3-fila.dos-lineas { min-height: 72px; }
+.m3-fila.pulsable, label.m3-fila { cursor: pointer; }
+.m3-fila.pulsable:hover { background: rgba(143, 12, 33, 0.05); }
+.m3-fila.pulsable:focus-visible { outline: 2px solid var(--m3-laca); outline-offset: -2px; }
+.m3-fila__icono {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  color: var(--m3-laca);
+}
+.m3-fila__texto { display: grid; flex: 1 1 auto; min-width: 0; gap: 2px; }
+.m3-fila__titulo { overflow: hidden; font: 600 16px/1.3 var(--m3-fuente); color: var(--m3-tinta); text-overflow: ellipsis; }
+.m3-fila__sub { font: 500 13.5px/1.35 var(--m3-fuente); color: var(--m3-tinta-2); }
+.m3-fila__final { display: flex; align-items: center; flex: 0 0 auto; color: var(--m3-tinta-2); }
+.m3-fila.activa { background: rgba(242, 193, 78, 0.22); }
+.m3-fila.activa .m3-fila__titulo { color: var(--m3-laca); font-weight: 800; }
+.m3-fila.peligro .m3-fila__icono, .m3-fila.peligro .m3-fila__titulo { color: #b3261e; }
+.m3-hoja .m3-fila { padding-left: 20px; }
+.m3-divisor { height: 1px; margin: 8px 16px; background: var(--m3-linea); }
+.m3-bandera { font-size: 24px; line-height: 1; }
+
+/* Botón de opción (radio) */
+.m3-radio {
+  display: block;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--m3-tinta-2);
+  border-radius: 50%;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.m3-radio.on { border-color: var(--m3-laca); box-shadow: inset 0 0 0 3px var(--m3-papel), inset 0 0 0 10px var(--m3-laca); }
+
+/* Interruptor (pista 52×32, mango 16 → 24 dp con ✓) */
+.m3-interruptor {
+  position: relative;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #8b7266;
+  border-radius: 16px;
+  background: #efe2cf;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.m3-interruptor::before { content: ""; position: absolute; inset: -8px; } /* zona táctil de 48 dp */
+.m3-interruptor__mango {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #8b7266;
+  color: transparent;
+  transform: translateY(-50%);
+  transition: left 220ms var(--m3-curva), width 220ms var(--m3-curva), height 220ms var(--m3-curva), background-color 200ms ease, color 200ms ease;
+}
+.m3-interruptor__mango svg { width: 16px; height: 16px; }
+.m3-interruptor:active .m3-interruptor__mango { width: 28px; height: 28px; left: 0; }
+.m3-interruptor.on { border-color: var(--m3-laca); background: var(--m3-laca); }
+.m3-interruptor.on .m3-interruptor__mango { left: 22px; width: 24px; height: 24px; background: var(--m3-oro-claro); color: var(--m3-laca); }
+.m3-interruptor.on:active .m3-interruptor__mango { left: 20px; width: 28px; height: 28px; }
+.m3-interruptor:focus-visible { outline: 2px solid var(--m3-laca); outline-offset: 3px; }
+.m3-interruptor:disabled { opacity: 0.38; cursor: default; }
+
+/* Botones de texto y rellenos */
+.m3-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 20px;
+  font: 700 14px/1 var(--m3-fuente);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+.m3-boton.texto { background: transparent; color: var(--m3-laca); }
+.m3-boton.relleno { background: var(--m3-laca); color: #fff; box-shadow: 0 1px 2px rgba(60, 4, 12, 0.3); }
+.m3-boton { position: relative; }
+.m3-boton::before { content: ""; position: absolute; inset: -4px 0; } /* 48 dp */
+
+/* ---------- Snackbar (4 s, encima de la barra de navegación) ---------- */
+.m3-snackbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 2147481500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 24px));
+  min-height: 48px;
+  padding: 6px 8px 6px 16px;
+  border-radius: 6px;
+  background: #322522;
+  box-shadow: 0 4px 12px rgba(20, 4, 6, 0.36), inset 0 -2px 0 rgba(242, 193, 78, 0.55);
+  color: #f8efe6;
+  font: 500 14px/1.4 var(--m3-fuente);
+  transform: translate(-50%, 0);
+  animation: m3-snack-entra 220ms var(--m3-curva) both;
+}
+.m3-snackbar__texto { flex: 1 1 auto; padding: 8px 8px 8px 0; }
+.m3-snackbar__accion {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--m3-oro-claro);
+  font: 800 14px/1 var(--m3-fuente);
+  cursor: pointer;
+}
+.m3-snackbar.saliendo { opacity: 0; transition: opacity 160ms ease; }
+@keyframes m3-snack-entra { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (max-width: 1023px) {
+  html.app-nativa .m3-snackbar { bottom: calc(80px + 12px + env(safe-area-inset-bottom)); }
+  html.app-nativa:is(.en-juego:not(.hay-jeu), .lp-abierta, .escribiendo) .m3-snackbar { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  html.app-nativa .m3-snackbar { bottom: calc(16px + env(safe-area-inset-bottom)); left: calc(50% + 42px); }
+}
+
+/* ===== Solo en modo app (teléfono y tableta) ===== */
+@media (max-width: 1023px) {
+  /* La barra de pestañas imperial y su hoja «Más» se sustituyen por las de Material 3 */
+  html.app-nativa body .bottom-nav.in-barra,
+  html.app-nativa body .in-mas { display: none !important; }
+
+  /* ---------- Barra superior: 64 dp, elevación tonal al desplazar ---------- */
+  html.app-nativa body .light-page .light-top {
+    height: calc(64px + env(safe-area-inset-top));
+    min-height: calc(64px + env(safe-area-inset-top));
+    gap: 4px;
+    padding-right: calc(4px + env(safe-area-inset-right)) !important;
+    background: var(--m3-laca) !important;
+    box-shadow: inset 0 -1px 0 rgba(242, 193, 78, 0.38) !important;
+    transition: background-color 200ms ease, box-shadow 200ms ease;
+  }
+  html.app-nativa.barra-elevada body .light-page .light-top {
+    background: var(--m3-laca-elev) !important;
+    box-shadow: inset 0 -1px 0 rgba(242, 193, 78, 0.8), 0 2px 6px rgba(30, 2, 6, 0.28), 0 6px 18px rgba(30, 2, 6, 0.18) !important;
+  }
+  /* El idioma de ayuda pasa al menú ⋮ (hoja inferior); el marcador queda junto a la marca */
+  html.app-nativa body .light-page .light-top .sel-idioma { display: none !important; }
+  html.app-nativa body .light-page .light-top .light-top-der { gap: 2px; }
+  html.app-nativa body .light-page .light-top .light-menu,
+  html.app-nativa body .light-page .light-top .light-atras {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff3d6;
+    cursor: pointer;
+  }
+  html.app-nativa body .light-page .light-top .light-menu:active { background: rgba(255, 236, 190, 0.16); }
+  html.app-nativa body .light-page.es-subpagina .light-top .light-titulo { padding-left: 4px; }
+  html.app-nativa .light-top .light-titulo b { font: 600 20px/1.2 var(--m3-fuente); letter-spacing: 0; }
+  html.app-nativa .light-top .light-titulo small { font-size: 12.5px; }
+  html.app-nativa body .light-page.es-subpagina .light-top .light-top-der { margin-left: 0; }
+
+  /* ---------- Barra de navegación (80 dp + gesto) ---------- */
+  html.app-nativa .m3-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    height: calc(80px + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background:
+      linear-gradient(180deg, rgba(255, 220, 150, 0.08), transparent 40%),
+      var(--m3-laca-osc);
+    box-shadow: inset 0 1px 0 rgba(242, 193, 78, 0.55), 0 -4px 16px rgba(30, 2, 6, 0.22);
+    font-family: var(--m3-fuente);
+  }
+  html.app-nativa .m3-nav__destino {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    min-width: 48px;
+    margin: 0;
+    padding: 12px 0 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 240, 214, 0.78);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.app-nativa .m3-nav__pildora {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 32px;
+    border-radius: 16px;
+    isolation: isolate;
+  }
+  html.app-nativa .m3-nav__pildora::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #ffe9b0, var(--m3-oro));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 3px rgba(30, 2, 6, 0.35);
+    opacity: 0;
+    transform: scaleX(0.32);
+    transition: transform 260ms var(--m3-curva), opacity 120ms ease;
+  }
+  html.app-nativa .m3-nav__destino:active .m3-nav__pildora::before { opacity: 0.22; transform: none; }
+  html.app-nativa .m3-nav__destino.on .m3-nav__pildora::before { opacity: 1; transform: none; }
+  html.app-nativa .m3-nav__destino.on .m3-nav__pildora { color: var(--m3-laca-osc); }
+  html.app-nativa .m3-nav__etiqueta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 100%;
+    font: 600 12px/14px var(--m3-fuente);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  html.app-nativa .m3-nav__etiqueta small {
+    font: 500 10px/12px "PingFang SC", "Noto Sans SC", var(--m3-fuente);
+    letter-spacing: 0.06em;
+    color: rgba(242, 193, 78, 0.72);
+  }
+  html.app-nativa .m3-nav__destino.on { color: #fff; }
+  html.app-nativa .m3-nav__destino.on .m3-nav__etiqueta { font-weight: 800; }
+  html.app-nativa .m3-nav__destino.on .m3-nav__etiqueta small { color: var(--m3-oro-claro); font-weight: 700; }
+  html.app-nativa .m3-nav__destino:focus-visible { outline: none; }
+  html.app-nativa .m3-nav__destino:focus-visible .m3-nav__pildora { outline: 2px solid var(--m3-oro-claro); outline-offset: 2px; }
+  html.app-nativa:is(.en-juego:not(.hay-jeu), .escribiendo, .lp-abierta) .m3-nav { display: none; }
+
+  /* el contenido termina encima de la barra */
+  html.app-nativa body .light-page main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  html.app-nativa .mf { bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+  /* ---------- FAB extendido «Continuar» (Inicio y Unidades) ---------- */
+  html.app-nativa .m3-fab {
+    position: fixed;
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(80px + 16px + env(safe-area-inset-bottom));
+    z-index: 65;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 20px 0 16px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffe7a8, var(--m3-oro) 70%, #e0a634);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(143, 90, 30, 0.35), 0 3px 6px rgba(30, 2, 6, 0.3), 0 8px 20px rgba(30, 2, 6, 0.24);
+    color: var(--m3-laca-osc);
+    font: 800 15px/1 var(--m3-fuente);
+    cursor: pointer;
+    transition: transform 250ms var(--m3-curva), opacity 200ms ease;
+    animation: m3-fab-entra 320ms var(--m3-curva) both;
+  }
+  html.app-nativa .m3-fab .ic-m3 { width: 24px; height: 24px; }
+  html.app-nativa .m3-fab__texto { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  html.app-nativa .m3-fab__texto small { font: 700 13px/1 "PingFang SC", "Noto Sans SC", var(--m3-fuente); color: #8f0c21; }
+  html.app-nativa.scroll-bajando .m3-fab { transform: translate3d(0, calc(100% + 120px), 0); opacity: 0; pointer-events: none; }
+  html.app-nativa:is(.en-juego:not(.hay-jeu), .escribiendo, .lp-abierta, .hoja-abierta) .m3-fab { display: none; }
+  /* el Rey Mono flotante no se monta encima del FAB */
+  html.app-nativa:has(.m3-fab) .mf { bottom: calc(80px + 84px + env(safe-area-inset-bottom)); }
+
+  /* ---------- Tirar para recargar ---------- */
+  html.app-nativa .m3-recarga {
+    position: fixed;
+    left: 50%;
+    top: calc(64px + env(safe-area-inset-top));
+    z-index: 59;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-top: -40px;
+    border-radius: 50%;
+    background: var(--m3-papel);
+    box-shadow: 0 0 0 1px rgba(242, 193, 78, 0.6), 0 2px 6px rgba(30, 2, 6, 0.3);
+    color: var(--m3-laca);
+    opacity: 0;
+    transform: translate3d(-50%, -8px, 0);
+    pointer-events: none;
+    --progreso: 0;
+  }
+  html.app-nativa .m3-recarga svg { display: block; }
+  html.app-nativa .m3-recarga__arco {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: calc(var(--progreso) * 80) 100;
+    transform: rotate(-90deg);
+    transform-origin: 20px 20px;
+  }
+  html.app-nativa .m3-recarga__punta { fill: currentColor; opacity: var(--progreso); }
+  html.app-nativa .m3-recarga.listo { background: var(--m3-oro-cont); }
+  html.app-nativa .m3-recarga.girando svg { animation: m3-gira 0.9s linear infinite; }
+  html.app-nativa .m3-recarga.girando .m3-recarga__arco { stroke-dasharray: 60 100; }
+  html.app-nativa .m3-recarga.girando .m3-recarga__punta { opacity: 0; }
+}
+@keyframes m3-gira { to { transform: rotate(360deg); } }
+@keyframes m3-fab-entra { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* ---------- Teléfono en horizontal y tableta: carril de navegación (80 dp) ---------- */
+@media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  html.app-nativa .m3-nav {
+    top: 0;
+    right: auto;
+    width: calc(84px + env(safe-area-inset-left));
+    height: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-shadow: inset -1px 0 0 rgba(242, 193, 78, 0.55), 4px 0 16px rgba(30, 2, 6, 0.2);
+  }
+  html.app-nativa .m3-nav__destino { flex: 0 0 auto; min-height: 56px; padding: 0; }
+  html.app-nativa .m3-nav__pildora { width: 56px; }
+  html.app-nativa .m3-nav__etiqueta small { display: none; }
+  html.app-nativa body .light-page main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  html.app-nativa .m3-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  html.app-nativa .mf, html.app-nativa:has(.m3-fab) .mf { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  html.app-nativa .m3-recarga { left: calc(50% + 42px); }
+}
+@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  html.app-nativa .m3-nav { gap: 0; }
+  html.app-nativa .m3-nav__destino { min-height: 52px; }
+  html.app-nativa body .light-page .light-top { height: calc(56px + env(safe-area-inset-top)); min-height: 0; }
+  html.app-nativa .m3-recarga { top: calc(56px + env(safe-area-inset-top)); }
+}
+
+/* esqueleto de carga con las medidas de Material 3 (barra de 64 dp, navegación de 80 dp) */
+@media (max-width: 1023px) {
+  html.app-nativa .carga-esqueleto { padding-top: calc(64px + env(safe-area-inset-top) + 16px); }
+  html.app-nativa .carga-esqueleto::before { height: calc(64px + env(safe-area-inset-top)); background: var(--m3-laca); }
+  html.app-nativa .carga-esqueleto::after { height: calc(80px + env(safe-area-inset-bottom)); background: var(--m3-laca-osc); }
+}
+@media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
+  html.app-nativa .carga-esqueleto::after { height: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-hoja__panel, .m3-hoja__velo, .m3-snackbar, html.app-nativa .m3-fab { animation: none !important; }
+  .m3-hoja__panel, .m3-interruptor__mango, html.app-nativa .m3-fab { transition: none !important; }
+}

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { createPortal } from "react-dom";
-import { ArrowLeftIcon, LogOutIcon, XIcon } from "lucide-react";
+import { LogOutIcon, XIcon } from "lucide-react";
 import { NavIcon } from "../ui/NavIcon.jsx";
 import { GameStats } from "../ui/GameStats.jsx";
 import { SelectorIdioma } from "../ui/SelectorIdioma.jsx";
@@ -19,6 +19,10 @@ import { TarjetaInstalar } from "./AvisosApp.jsx";
 import { useCapaAtras } from "../../lib/capaAtras.js";
 import "../../styles/v21-app.css";
 import "../../styles/v21-wukong.css";
+import { IconoMaterial } from "../app/IconoMaterial.jsx";
+import { BarraNavegacionApp, HojaMasApp, MenuDesbordamiento, TirarParaRecargar, BotonContinuar, SECCIONES_MAS, useElevacionBarra } from "../app/CapaApp.jsx";
+import { SnackbarApp } from "../app/Snackbar.jsx";
+import { iniciarOndaTactil } from "../app/ondaTactil.js";
 
 // ---- Barra de app nativa (html.app-nativa / app instalada): secciones raíz con la marca, el resto con «←» y título ----
 const RAICES = new Set(["/ruta", "/dashboard", "/modulos", "/oficial", "/juegos", "/tv", "/diccionarios", "/pronunciacion", "/memoria", "/tutor-voz"]);
@@ -44,6 +48,7 @@ const TITULOS = [
   [/^\/(videos|consejos|ayudas|generador)/, () => ["Recursos", "资源"]],
   [/^\/pronunciacion\//, () => ["Pronunciación", "发音"]],
   [/^\/enjambre/, () => ["Enjambre", "词群"]],
+  [/^\/ajustes/, () => ["Ajustes", "设置"]],
 ];
 function tituloDeRuta(p) {
   for (const [re, fn] of TITULOS) {
@@ -254,7 +259,12 @@ export function LightShell({ children, legacy = false, stage = false }) {
   const mainRef = React.useRef(null);
   const [masAbierto, setMasAbierto] = React.useState(false);
   const cerrarMas = React.useCallback(() => setMasAbierto(false), []);
-  React.useEffect(() => setMasAbierto(false), [pathname]);
+  // Modo app (html.app-nativa): barra de navegación y hoja «Más» de Material 3
+  const [masAppAbierto, setMasAppAbierto] = React.useState(false);
+  const cerrarMasApp = React.useCallback(() => setMasAppAbierto(false), []);
+  React.useEffect(() => (setMasAbierto(false), setMasAppAbierto(false)), [pathname]);
+  React.useEffect(iniciarOndaTactil, []);
+  useElevacionBarra();
   const adapt = legacy || ADAPT_ROUTES(pathname);
   // .con-juego en .light-page = «contiene main.game-bg» (sustituye a .light-page:not(:has(main.game-bg)) del CSS)
   const juego = pathname.startsWith("/juegos/");
@@ -268,7 +278,7 @@ export function LightShell({ children, legacy = false, stage = false }) {
   const navigate = useNavigate();
   const alClicar = (to) => (e) => {
     // Cambiar de pestaña: fundido, no deslizamiento (app-nativa.css)
-    if (e.currentTarget.closest?.(".bottom-nav")) {
+    if (e.currentTarget.closest?.(".bottom-nav, .m3-nav")) {
       const raizHtml = document.documentElement;
       raizHtml.dataset.nav = "pestana";
       clearTimeout(temporizadorPestana);
@@ -307,7 +317,7 @@ export function LightShell({ children, legacy = false, stage = false }) {
       <div className="light-top">
         {!raiz && (
           <button type="button" className="light-atras" onClick={volver} aria-label="Atrás · 返回">
-            <ArrowLeftIcon size={24} strokeWidth={2.4} aria-hidden="true" />
+            <IconoMaterial nombre="arrow_back" tamano={24} />
           </button>
         )}
         <Link to="/ruta" className="side-brand" style={{ padding: 0 }} aria-label="Wukong Español">
@@ -330,6 +340,7 @@ export function LightShell({ children, legacy = false, stage = false }) {
             <LogOutIcon size={18} strokeWidth={2.6} />
             <span>Salir</span>
           </button>
+          <MenuDesbordamiento />
         </div>
       </div>
       <div className="light-shell">
@@ -392,6 +403,11 @@ export function LightShell({ children, legacy = false, stage = false }) {
             </button>
           </nav>
           <HojaMas abierta={masAbierto} onCerrar={cerrarMas} activo={active} onSalir={salir} />
+          <BarraNavegacionApp activo={active} masActivo={masAppAbierto || SECCIONES_MAS.some((m) => m.to !== "/mi-dele" && active(m.to)) || active("/ajustes")} onMas={() => setMasAppAbierto(true)} onPestana={alClicar} />
+          <HojaMasApp abierta={masAppAbierto} onCerrar={cerrarMasApp} activo={active} onSalir={salir} />
+          <TirarParaRecargar />
+          <BotonContinuar />
+          <SnackbarApp />
         </>,
         document.body,
       )}
@@ -399,7 +415,7 @@ export function LightShell({ children, legacy = false, stage = false }) {
   );
 }
 
-export const LIGHT_ROUTES = (p) => ["/ruta", "/dashboard", "/mi-dele", "/diagnostico", "/examinador-oral", "/audicion", "/modulos", "/juegos", "/examenes/generador", "/oficial", "/tutor-voz", "/enjambre", "/diccionarios", "/pronunciacion", "/examenes", "/tv"].includes(p) || /^\/modulos\/[^/]+/.test(p) || NIVEL_DELE(p);
+export const LIGHT_ROUTES = (p) => ["/ruta", "/dashboard", "/mi-dele", "/diagnostico", "/examinador-oral", "/audicion", "/modulos", "/juegos", "/examenes/generador", "/oficial", "/tutor-voz", "/enjambre", "/diccionarios", "/pronunciacion", "/examenes", "/tv", "/ajustes"].includes(p) || /^\/modulos\/[^/]+/.test(p) || NIVEL_DELE(p);
 
 // Páginas antiguas que se muestran dentro del marco claro con la capa de traducción de colores
 export const LEGACY_LIGHT = (p) => /^\/(gramatica|memoria|videos|consejos|ayudas|generador|examenes|examenes-nivel|oficial)(\/|$)/.test(p) && p !== "/oficial" && p !== "/examenes" && p !== "/examenes/generador" && !NIVEL_DELE(p);

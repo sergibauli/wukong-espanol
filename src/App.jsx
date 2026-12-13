@@ -62,6 +62,7 @@ const ExamGeneratorPage = React.lazy(() => import("./pages/ExamGeneratorPage.jsx
 const RutaPage = React.lazy(SECCIONES["/ruta"]);
 
 const UnitPage = React.lazy(() => import("./pages/UnitPage.jsx"));
+const AjustesPage = React.lazy(() => import("./pages/AjustesPage.jsx"));
 // Paneles flotantes: se cargan aparte, cuando hacen falta, para que la primera pantalla pese menos
 const FavoritesPanel = React.lazy(() => import("./components/FavoritesPanel.jsx").then((m) => ({ default: m.FavoritesPanel })));
 const Pizarra = React.lazy(() => import("./components/Pizarra.jsx").then((m) => ({ default: m.Pizarra })));
@@ -585,6 +586,14 @@ function AppRoutes() {
                 <PageTransition>
                   <UnoPage />
                 </PageTransition>
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/ajustes"
+            element={
+              <RequireAuth>
+                <AjustesPage />
               </RequireAuth>
             }
           />
