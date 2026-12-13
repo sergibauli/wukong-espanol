@@ -10,6 +10,8 @@ import { useGame } from "../lib/gamification.js";
 import { progresoUnidad } from "../lib/clases.js";
 import { temaDeUnidad } from "../lib/temasUnidad.js";
 import CATALOG from "../data/modulos/catalog.json";
+import { esModoApp } from "../lib/modoApp.js";
+import { UnidadesApp } from "../components/pantallas-app/UnidadesApp.jsx";
 import "../styles/v19-unidades.css";
 import "../styles/movil-unidades.css";
 import "../styles/v31-fluidez-unidad.css";
@@ -193,6 +195,14 @@ export default function UnidadesPage() {
       ))}
     </div>
   );
+
+  // En la app: lista nativa agrupada por nivel (la web no cambia)
+  if (esModoApp())
+    return (
+      <LightShell>
+        <UnidadesApp resumen={resumen} progresos={progresos} completadas={completadas} total={CATALOG.length} />
+      </LightShell>
+    );
 
   return (
     <LightShell>

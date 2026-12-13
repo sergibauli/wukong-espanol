@@ -21,6 +21,8 @@ import "./styles/movil-marco.css";
 import "./styles/usabilidad.css";
 // La última: aspecto de app nativa (APK y app instalada)
 import "./styles/app-nativa.css";
+// Contenido de las pantallas clave rediseñado para la app (solo html.app-nativa)
+import "./styles/app-pantallas.css";
 import { iniciarFluidez } from "./lib/fluidez.js";
 import { iniciarAppNativo } from "./lib/appNativo.js";
 import { iniciarCapacitor } from "./lib/capacitorNativo.js";

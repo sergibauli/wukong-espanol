@@ -1,0 +1,338 @@
+/* ===== Pantallas de la app (html.app-nativa) · contenido rediseñado para el teléfono =====
+   La barra de app, las pestañas y las hojas son de app-nativa.css; aquí va lo de DENTRO de cada pantalla.
+   Todas las reglas van bajo html.app-nativa: la web (escritorio y móvil) no cambia.
+   Piezas comunes con prefijo ap- (componentes en components/pantallas-app/):
+     ap-superficie (fondo de papel), ap-titulo-l (title-large 22), ap-chip, ap-chips, ap-buscar (campo M3),
+     ap-barra (progreso lineal), ap-continuar (tarjeta «Continuar»), ap-seg (botones segmentados), ap-tarjeta.
+   Pantallas: apr- Ruta (Inicio) · apu- Unidades · apm- Unidad · apj- Juegos · apd- DELE · lp- Lección. */
+
+html.app-nativa {
+  --ap-laca: #8f0c21;
+  --ap-laca-2: #a10f27;
+  --ap-laca-osc: #5e0714;
+  --ap-oro: #f2c14e;
+  --ap-oro-2: #ffe08a;
+  --ap-oro-osc: #a8740f;
+  --ap-tinta: #2b1810;
+  --ap-tinta-2: #6b4f3a;
+  --ap-papel: #fbf4e6;
+  --ap-papel-2: #f3e7cf;
+  --ap-carta: #fffdf8;
+  --ap-borde: rgba(143, 90, 30, 0.2);
+  --ap-sombra: 0 1px 2px rgba(60, 20, 0, 0.08), 0 2px 8px rgba(60, 20, 0, 0.06);
+  --ap-sombra-2: 0 2px 4px rgba(60, 20, 0, 0.1), 0 8px 24px rgba(60, 20, 0, 0.12);
+  --ap-verde: #1f8a4c;
+  --ap-rojo: #c62828;
+  --ap-sans: "Plus Jakarta Sans", system-ui, "PingFang SC", "Noto Sans SC", sans-serif;
+  --ap-zh: "PingFang SC", "Noto Sans SC", "Plus Jakarta Sans", system-ui, sans-serif;
+  --ap-barra-alto: calc(56px + env(safe-area-inset-top));
+}
+
+/* ---------- Fondo de papel en las pantallas rediseñadas (sin la laca con motivos detrás) ---------- */
+html.app-nativa:has(.ap-superficie),
+html.app-nativa body:has(.ap-superficie) { background: var(--ap-papel) !important; }
+html.app-nativa body:has(.ap-superficie)::before,
+html.app-nativa body:has(.ap-superficie)::after,
+html.app-nativa body:has(.ap-superficie) :is(.v18-fondo-base, .v18-fondo) { display: none !important; }
+html.app-nativa body:has(.ap-superficie) .light-page { background: transparent !important; }
+html.app-nativa body:has(.ap-superficie) .light-page::before,
+html.app-nativa body:has(.ap-superficie) .light-page::after { display: none !important; }
+html.app-nativa .ap-superficie {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 0 24px;
+  color: var(--ap-tinta);
+  font-family: var(--ap-sans);
+}
+html.app-nativa .ap-superficie *,
+html.app-nativa .ap-superficie *::before,
+html.app-nativa .ap-superficie *::after { box-sizing: border-box; }
+
+/* ---------- Tipografía (escala Material 3) ---------- */
+html.app-nativa .ap-titulo-l {
+  margin: 0;
+  font: 700 22px/28px var(--ap-sans);
+  letter-spacing: 0;
+  color: var(--ap-tinta);
+}
+html.app-nativa .ap-titulo-l span[lang="zh"] { margin-left: 6px; font: 600 18px/28px var(--ap-zh); color: var(--ap-laca); }
+html.app-nativa .ap-titulo-m { margin: 0; font: 600 16px/24px var(--ap-sans); color: var(--ap-tinta); }
+html.app-nativa .ap-etiqueta { font: 600 12px/16px var(--ap-sans); letter-spacing: 0.04em; color: var(--ap-tinta-2); }
+
+/* ---------- Chips ---------- */
+html.app-nativa .ap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ap-borde);
+  border-radius: 8px;
+  background: var(--ap-carta);
+  color: var(--ap-tinta);
+  font: 600 13px/1 var(--ap-sans);
+  white-space: nowrap;
+}
+html.app-nativa .ap-chip--tono { border-color: transparent; background: #f6e3b3; color: #6b4300; }
+html.app-nativa .ap-chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 2px 16px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+html.app-nativa .ap-chips::-webkit-scrollbar { display: none; }
+html.app-nativa .ap-chip--filtro {
+  height: 40px;
+  min-width: 72px;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+html.app-nativa .ap-chip--filtro b { font: 800 15px/1 var(--ap-sans); }
+html.app-nativa .ap-chip--filtro small { font: 600 12px/1 var(--ap-sans); color: var(--ap-tinta-2); }
+html.app-nativa .ap-chip--filtro.on { border-color: var(--ap-laca); background: var(--ap-laca); color: #fff; }
+html.app-nativa .ap-chip--filtro.on small { color: var(--ap-oro-2); }
+
+/* ---------- Campo de búsqueda (M3, 56 dp) ---------- */
+html.app-nativa .ap-buscar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 6px 0 16px;
+  border-radius: 26px;
+  background: var(--ap-papel-2);
+  color: var(--ap-tinta-2);
+  cursor: text;
+}
+html.app-nativa .ap-buscar:focus-within { background: #fff; box-shadow: 0 0 0 2px var(--ap-laca); }
+html.app-nativa .ap-buscar input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ap-tinta);
+  font: 500 16px/1 var(--ap-sans);
+  -webkit-appearance: none;
+  appearance: none;
+}
+html.app-nativa .ap-buscar input::placeholder { color: #8d7663; }
+html.app-nativa .ap-buscar input::-webkit-search-cancel-button { display: none; }
+html.app-nativa .ap-buscar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ap-tinta-2);
+}
+
+/* ---------- Progreso lineal ---------- */
+html.app-nativa .ap-barra {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(143, 90, 30, 0.16);
+}
+html.app-nativa .ap-barra > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--ap-laca-2), #d33a2c);
+  transition: width 300ms ease;
+}
+html.app-nativa .ap-barra--clara { background: rgba(255, 240, 205, 0.28); }
+html.app-nativa .ap-barra--clara > i { background: linear-gradient(90deg, var(--ap-oro), var(--ap-oro-2)); }
+
+/* ---------- Tarjeta «Continuar» (héroe) ---------- */
+html.app-nativa .ap-continuar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% - 32px);
+  min-height: 88px;
+  margin: 12px 16px 4px;
+  padding: 14px 14px 14px 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 210, 120, 0.28), transparent 55%),
+    linear-gradient(135deg, var(--ap-laca-2), var(--ap-laca-osc));
+  box-shadow: var(--ap-sombra-2), inset 0 0 0 1px rgba(242, 193, 78, 0.45);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+html.app-nativa .ap-continuar__icono {
+  display: grid;
+  place-items: center;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--t2, #ffd36e), var(--t1, #b7791f));
+  box-shadow: inset 0 0 0 2px rgba(255, 236, 190, 0.6);
+}
+html.app-nativa .ap-continuar__icono img { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3)) !important; }
+html.app-nativa .ap-continuar__txt { display: grid; flex: 1 1 auto; gap: 4px; min-width: 0; }
+html.app-nativa .ap-continuar__txt small { font: 700 12px/16px var(--ap-sans); letter-spacing: 0.04em; color: var(--ap-oro-2); }
+html.app-nativa .ap-continuar__txt b {
+  overflow: hidden;
+  font: 700 18px/24px var(--ap-sans);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html.app-nativa .ap-continuar__txt .ap-barra { margin-top: 4px; }
+html.app-nativa .ap-continuar__play {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--ap-oro-2), var(--ap-oro));
+  color: var(--ap-laca-osc);
+  box-shadow: 0 2px 6px rgba(40, 4, 10, 0.4);
+}
+html.app-nativa .ap-continuar__play svg { margin-left: 2px; }
+
+html.app-nativa .ap-vacio { margin: 32px 16px; text-align: center; font: 500 15px/1.5 var(--ap-sans); color: var(--ap-tinta-2); }
+
+/* ===================================================================================
+   Unidades (#/modulos)
+   =================================================================================== */
+html.app-nativa .apu-cab { display: grid; gap: 12px; padding: 16px 16px 8px; }
+html.app-nativa .apu-cab__fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html.app-nativa .apu-grupo { margin-top: 12px; scroll-margin-top: var(--ap-barra-alto); }
+html.app-nativa .apu-grupo__cab {
+  position: sticky;
+  top: var(--ap-barra-alto);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 16px;
+  background: rgba(251, 244, 230, 0.96);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 0 var(--ap-borde);
+  font: 600 14px/20px var(--ap-sans);
+  color: var(--ap-tinta);
+}
+html.app-nativa .apu-grupo__sello {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ap-laca);
+  color: var(--ap-oro-2);
+  font: 700 16px/1 var(--ap-zh);
+}
+html.app-nativa .apu-grupo[data-nivel="A1"] .apu-grupo__sello { background: #1f8a4c; }
+html.app-nativa .apu-grupo[data-nivel="A2"] .apu-grupo__sello { background: #d4581b; }
+html.app-nativa .apu-grupo[data-nivel="B1"] .apu-grupo__sello { background: #2f5fb3; }
+html.app-nativa .apu-grupo[data-nivel="B2"] .apu-grupo__sello { background: #7a3fd0; }
+html.app-nativa .apu-grupo__txt { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html.app-nativa .apu-grupo__txt b { font-weight: 800; }
+html.app-nativa .apu-grupo__txt span { color: var(--ap-laca); font-family: var(--ap-zh); }
+html.app-nativa .apu-grupo__cab em { font: 700 13px/1 var(--ap-sans); font-style: normal; color: var(--ap-tinta-2); }
+
+html.app-nativa .apu-lista {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px 4px;
+  list-style: none;
+}
+html.app-nativa .apu-fila {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 80px;
+  padding: 12px 8px 12px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ap-carta);
+  box-shadow: var(--ap-sombra), inset 0 0 0 1px var(--ap-borde);
+  color: var(--ap-tinta);
+  text-align: left;
+  cursor: pointer;
+}
+html.app-nativa .apu-fila.is-siguiente { box-shadow: var(--ap-sombra-2), inset 0 0 0 2px var(--ap-oro); background: #fff8e6; }
+html.app-nativa .apu-insignia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--t2), var(--t1));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15);
+}
+html.app-nativa .apu-insignia img { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)) !important; }
+html.app-nativa .apu-insignia b {
+  position: absolute;
+  left: -4px;
+  bottom: -4px;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--ap-tinta);
+  color: #fff;
+  font: 800 11px/20px var(--ap-sans);
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--ap-carta);
+}
+html.app-nativa .apu-ok {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ap-verde);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--ap-carta);
+}
+html.app-nativa .apu-texto { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
+html.app-nativa .apu-titulo,
+html.app-nativa .apu-zh { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html.app-nativa .apu-titulo { font: 600 16px/22px var(--ap-sans); }
+html.app-nativa .apu-zh { font: 500 14px/20px var(--ap-zh); color: var(--ap-laca); }
+html.app-nativa .apu-prog { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+html.app-nativa .apu-prog .ap-barra { flex: 1 1 auto; height: 4px; }
+html.app-nativa .apu-prog small { flex: 0 0 auto; font: 600 12px/16px var(--ap-sans); color: var(--ap-tinta-2); }
+html.app-nativa .apu-prog em { font-style: normal; color: var(--ap-laca); font-weight: 700; }
+html.app-nativa .apu-fila.is-hecha .ap-barra > i { background: var(--ap-verde); }
+html.app-nativa .apu-fila.is-nueva .ap-barra > i { min-width: 0; }
+html.app-nativa .apu-chevron { flex: 0 0 auto; color: #b09477; }
+
+/* Tableta: dos columnas de filas */
+@media (min-width: 700px) {
+  html.app-nativa .apu-lista { grid-template-columns: 1fr 1fr; }
+}
