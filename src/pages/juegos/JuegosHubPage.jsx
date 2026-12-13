@@ -30,6 +30,8 @@ import { flushSync } from "react-dom";
 import { Link, useNavigate } from "react-router";
 import { LightShell } from "../../components/layout/LightShell.jsx";
 import { Portada } from "./PortadasJuegos.jsx";
+import { esModoApp } from "../../lib/modoApp.js";
+import { JuegosApp } from "../../components/pantallas-app/JuegosApp.jsx";
 import "../../styles/juegos-hub.css";
 import "../../styles/movil-juegos.css";
 import "../../styles/turbo-portada.css";
@@ -579,6 +581,29 @@ function JuegosHubPage() {
     setDado(true);
     window.setTimeout(() => navigate(game.path), 550);
   };
+
+  // En la app: tienda de juegos (carrusel de destacados y rejilla); la web no cambia
+  if (esModoApp()) {
+    const enApp = GAMES.filter((game) => (category === "todos" || game.category === category) && (!normalizedQuery || normalize(searchText(game)).includes(normalizedQuery)));
+    return (
+      <LightShell>
+        <JuegosApp
+          games={enApp}
+          categorias={CATEGORIAS}
+          contar={countOf}
+          categoria={category}
+          onCategoria={setCategory}
+          query={query}
+          onQuery={setQuery}
+          featured={featured}
+          recent={recent}
+          tonos={TONOS}
+          onJugar={(game) => rememberGame(game.id)}
+          onAzar={partidaRapida}
+        />
+      </LightShell>
+    );
+  }
 
   return (
     <LightShell>
