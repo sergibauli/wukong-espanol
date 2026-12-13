@@ -986,3 +986,9 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   .m3-hoja__panel, .m3-hoja__velo, .m3-snackbar, html.app-nativa .m3-fab { animation: none !important; }
   .m3-hoja__panel, .m3-interruptor__mango, html.app-nativa .m3-fab { transition: none !important; }
 }
+
+/* Rey Mono flotante en la app: más pequeño (tamaño de FAB) para no tapar listas ni campos */
+@media (max-width: 1023px) {
+  html.app-nativa .mf { scale: .72; transform-origin: 100% 100%; }
+  html.app-nativa .mf-bocadillo { scale: 1.2; transform-origin: 100% 100%; }
+}

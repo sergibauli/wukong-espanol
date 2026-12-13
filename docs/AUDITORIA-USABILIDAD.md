@@ -156,3 +156,9 @@ Publicado en `main`: bloque 1 (21-11-2026) bloque 2 (elegir unidad compacto + pr
 - Capa nativa (`src/lib/capacitorNativo.js`): botón «atrás» del sistema (cierra capas, vuelve, «pulsa otra vez para salir» en inicio), vibración háptica, teclado (`html.escribiendo`, `--teclado`), bienvenida oculta al pintar, barra de estado oculta en juegos, pantalla «Sin conexión» propia (`android-web/error.html`), texto sin zoom del sistema (`MainActivity`), `adjustResize`.
 - Interfaz de app (`src/styles/app-nativa.css`, `html.app-nativa` en el APK y `html.es-app` en la PWA instalada; probar en escritorio con `?nativa=1`): barra superior con «←» y título, pestañas tipo Material 3, carril lateral en horizontal y tableta, hoja «Más» nativa, esqueleto de carga, transiciones entre pantallas, sin selección, rebote ni barras de desplazamiento.
 - Adaptación por secciones (móvil tumbado 844×390, tableta 768/1024): cabeceras compactas, lección y ejercicios en dos columnas, marcador de juegos en una franja. Escritorio sin cambios (diferencia de píxeles 0).
+
+## Bloque 10 · Modo app Material 3 (solo dentro del APK, `html.app-nativa`)
+- Barra inferior y superior Material 3 con iconos SVG propios (`src/components/app/`), hojas inferiores, ripple, snackbar, tirar para recargar, botón «Continuar», pantalla `#/ajustes`.
+- Inicio, Unidades, unidad, lección, Juegos y DELE con diseño propio de app (`src/styles/app-pantallas.css`, `src/components/pantallas-app/`). Web de escritorio y móvil sin cambios.
+- Corregido: empezar una lección desde la ficha de la clase la cerraba al instante (`capaAtras.js`).
+- El APK sigue cargando la web publicada (empaquetado local preparado aparte, sin activar).
