@@ -27,6 +27,8 @@ import { Recorrido, RecorridoDefs } from "../components/ruta/Recorrido.jsx";
 import { FichaClase } from "../components/ruta/FichaClase.jsx";
 import { TramoPintado } from "../components/ruta/TramoPintado.jsx";
 import { camaraBase, crearDirector, transformCartel, transformSuelo } from "../components/ruta/camara3d.js";
+import { esModoApp } from "../lib/modoApp.js";
+import { RutaCabeceraApp } from "../components/pantallas-app/RutaCabeceraApp.jsx";
 import "../styles/v13-ruta-mundos.css";
 import "../styles/v14-ruta.css";
 import "../styles/v22-ruta.css";
@@ -251,7 +253,8 @@ export default function RutaPage() {
     // v25 · Encuadre: el botón Empezar, la clase actual y el examen de la unidad a la vista sin hacer scroll
     const encuadrar = () => {
       const nodo = currentRef.current;
-      if (!nodo) return;
+      // En la app la tarjeta «Continuar» ya lleva a la clase actual: la pantalla se queda arriba
+      if (!nodo || esModoApp()) return;
       const movil = window.innerWidth <= 700;
       // Arriba: pestañas de nivel + estandarte fijo de la unidad (móvil); abajo: barra inferior + 24 px
       const tiras = movil ? document.querySelector(".rh-niveles") : null;
@@ -373,6 +376,15 @@ export default function RutaPage() {
   // El nivel (map-XX) y el momento del día van en .ruta-main: el CSS los lee de ahí en vez de con :has()
   const momento = momentoRuta();
   const progresoModulos = getModuleProgress();
+  // En la app: cabecera compacta con la clase en curso (la web sigue con la cabecera de los dragones)
+  const modoApp = esModoApp();
+  const claseActual = (() => {
+    if (!current) return null;
+    const [numero, n] = current.split("-").map(Number);
+    const unidad = mods.find((m) => m.numero === numero);
+    const clase = progresos[numero]?.clases.find((c) => c.n === n);
+    return unidad && clase ? { numero, clase, titulo: unidad.titulo.split(" - ")[0], total: LESSONS_PER_MODULE } : null;
+  })();
   const anclaFicha = React.useCallback(() => document.querySelector(".ruta-node-wrap.abierto .rp-moneda"), []);
 
   return (
@@ -382,6 +394,18 @@ export default function RutaPage() {
           <MundoRuta key={lv.key} nivel={lv.key} momento={momento} fiesta={Boolean(fiesta) && !fiesta.saltada} />
           <RecorridoDefs />
           <TransicionNivel destino={transicion?.destino} clave={transicion?.clave} onCubre={irANivel} onFin={() => setTransicion(null)} />
+          {modoApp ? (
+            <RutaCabeceraApp
+              game={game}
+              region={REGION[lv.key]}
+              marcado={nivelMarcado}
+              onCambiar={cambiarNivel}
+              niveles={LEVELS.map((nivel) => ({ key: nivel.key, ...resumenNivel(nivel) }))}
+              actual={claseActual}
+              cargando={loading}
+              onContinuar={() => claseActual && start(claseActual.numero, claseActual.clase.n, Math.max(0, claseActual.clase.lecciones.findIndex((hecha) => !hecha)))}
+            />
+          ) : (
           <CabeceraRuta
             region={REGION[lv.key]}
             tema={modActual?.titulo.split(" - ")[0]}
@@ -389,8 +413,9 @@ export default function RutaPage() {
             onCambiar={cambiarNivel}
             niveles={LEVELS.map((nivel) => ({ key: nivel.key, region: REGION[nivel.key][0], ...resumenNivel(nivel) }))}
           />
+          )}
 
-          {esMovil && typeof window !== "undefined" && "DeviceOrientationEvent" in window && (
+          {!modoApp && esMovil && typeof window !== "undefined" && "DeviceOrientationEvent" in window && (
             <button type="button" className={`r3-inclinar ${inclinar ? "on" : ""}`} onClick={alternarInclinacion} aria-pressed={inclinar} title="Mover el mapa al inclinar el móvil · 倾斜手机看3D">
               <span aria-hidden="true">3D</span> {inclinar ? "Inclinación activada" : "Inclinar el móvil"} <i translate="no">体感</i>
             </button>
