@@ -11,6 +11,8 @@ import { EscenaCarta } from "../../components/dele/EscenaCarta.jsx";
 import { TITULOS, ambitoDe } from "../../data/oficial/titulos.js";
 import "../../styles/dele-nivel-v2.css";
 import "../../styles/movil-dele.css";
+import { esModoApp } from "../../lib/modoApp.js";
+import { DeleNivelApp } from "../../components/pantallas-app/DeleApp.jsx";
 
 // Cada nivel DELE es un mundo distinto del viaje: jardín de bambú (A1), festival de linternas (A2),
 // montañas de tinta (B1) y Ciudad Prohibida (B2). Mismo contenido, escenario, tarjetas y animaciones propias.
@@ -148,6 +150,36 @@ function OficialNivelPage() {
       setTimeout(ir, 60);
     } else ir();
   };
+
+  if (esModoApp())
+    return (
+      <LightShell>
+        <DeleNivelApp
+          nivel={nivel}
+          cfg={cfg}
+          niveles={NIVELES}
+          iconos={ICONOS_PARTE}
+          filas={filas}
+          hechos={hechos.length}
+          media={media}
+          mejor={mejor}
+          pct={pct}
+          cargando={cargando}
+          mostrados={mostrados}
+          filtros={FILTROS}
+          filtro={filtro}
+          onFiltro={setFiltro}
+          busca={busca}
+          onBusca={setBusca}
+          destacado={destacado}
+          sorpresa={sorpresa}
+          titulos={TITULOS}
+          ambitoDe={ambitoDe}
+          totalMin={totalMin}
+          t={t}
+        />
+      </LightShell>
+    );
 
   return (
     <LightShell>
