@@ -6,6 +6,7 @@ import { LightShell } from "../components/layout/LightShell.jsx";
 import { LessonPlayer } from "../components/lesson/LessonPlayer.jsx";
 import { getDele, setDele, predict, skillStats, errorNotebook, markReviewed, weekKey, monthKey, LEVELS, SKILLS } from "../lib/progresoDele.js";
 import "../styles/movil-dele.css";
+import { esModoApp } from "../lib/modoApp.js";
 
 const RUTAS = { "/ruta": "Ruta", "/modulos": "Unidades", "/examenes": "Ejercicios de examen", "/oficial": "Práctica", "/juegos": "Juegos", "/pronunciacion": "Pronunciación", "/diccionarios": "Diccionario", "/mi-dele": "Cuaderno de errores", "/examinador-oral": "Examinador oral", "/audicion": "Audición con acentos" };
 const DIAS = ["Lunes · 周一", "Martes · 周二", "Miércoles · 周三", "Jueves · 周四", "Viernes · 周五", "Sábado · 周六", "Domingo · 周日"];
@@ -134,7 +135,7 @@ export default function MiDelePage() {
 
   return (
     <LightShell>
-      <div className="ui-page in-md gm-no-adapt">
+      <div className={`ui-page in-md gm-no-adapt${esModoApp() ? " ap-superficie apmd" : ""}`}>
         {/* ---------- Héroe lacado: probabilidad de APTO y la tarea de hoy ---------- */}
         <header className="in-md-hero">
           <span className="in-md-hero__dragon" aria-hidden="true" />
