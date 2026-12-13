@@ -39,7 +39,7 @@ export function RutaCabeceraApp({ game, niveles, marcado, onCambiar, actual, car
 
       <div className="apr-meta" role="img" aria-label={`Meta diaria ${game.dailyXp}/${game.goal} XP`}>
         <span className="apr-meta__txt">
-          Meta diaria · <span lang="zh">每日目标</span>
+          Meta diaria<span lang="zh"> · 每日目标</span>
         </span>
         <span className="ap-barra apr-meta__barra" aria-hidden="true">
           <i style={{ width: `${pctMeta}%` }} />
