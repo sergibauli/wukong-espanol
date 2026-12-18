@@ -1,0 +1,2393 @@
+{
+  "nivel": "A1",
+  "modelo": 24,
+  "codigo": "A1-24",
+  "titulo": "DELE A1 · Simulacro nuevo 24",
+  "temaCentral": "La Navidad",
+  "ambito": "personal",
+  "matriz": {
+    "generosLectura": [
+      "nota personal",
+      "aviso",
+      "folleto",
+      "programa de actividades"
+    ],
+    "tiposAudio": [
+      "diálogo breve de 2-3 turnos",
+      "mensaje de contestador",
+      "monólogo de experiencias",
+      "conversación informal"
+    ],
+    "variedadesAudio": [
+      "España"
+    ],
+    "situacionEscrita": "Usted estudia español en Salamanca y quiere apuntarse a la cena de Navidad que organiza la universidad para los estudiantes extranjeros. Rellene el formulario de inscripción.",
+    "temaOral": "La Nochebuena",
+    "fotoOral": null
+  },
+  "pruebas": [
+    {
+      "prueba": 1,
+      "nombre": "Comprensión de lectura",
+      "duracion": 45,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Mensaje nuevo · Asunto: La Navidad en mi familia",
+          "instrucciones": "Usted va a leer un texto. A continuación, tiene que leer las preguntas (de la 1 a la 5) y seleccionar la opción correcta (A, B o C).\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "nota personal",
+          "subgenero": "presentación",
+          "ambito": "personal",
+          "subtema": "cómo celebra la Navidad una familia de Valencia",
+          "texto": "Querida Mei:\n\n¿Qué tal estás? Te escribo desde Valencia porque ya es Navidad y quiero contarte cómo celebramos estas fiestas en mi familia. El día veinticuatro por la noche es Nochebuena y cenamos todos juntos en casa de mis abuelos. Mi abuela hace una sopa de pescado y mi padre compra el turrón en una tienda del barrio. Después de la cena, mis primos cantan villancicos y mi abuelo toca la guitarra. Los regalos no llegan en Nochebuena, sino el día seis de enero, con los Reyes Magos. Por eso mis hermanos pequeños escriben una carta a los Reyes y la dejan en el buzón de la plaza. Este año yo quiero un libro de cocina china. ¿Cómo celebran la Navidad en tu ciudad? Escríbeme pronto y cuéntame.\n\nUn abrazo,\nNuria",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 131,
+          "material": null,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Dónde vive Nuria?",
+              "opciones": [
+                "En Madrid.",
+                "En Valencia.",
+                "En Sevilla."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Te escribo desde Valencia porque ya es Navidad y quiero contarte cómo celebramos estas fiestas en mi familia.»",
+              "fraseSoporte": "Te escribo desde Valencia porque ya es Navidad y quiero contarte cómo celebramos estas fiestas en mi familia."
+            },
+            {
+              "num": 2,
+              "enunciado": "¿Dónde cenan en Nochebuena?",
+              "opciones": [
+                "En un restaurante del centro.",
+                "En casa de sus primos.",
+                "En casa de sus abuelos."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «El día veinticuatro por la noche es Nochebuena y cenamos todos juntos en casa de mis abuelos.»",
+              "fraseSoporte": "El día veinticuatro por la noche es Nochebuena y cenamos todos juntos en casa de mis abuelos."
+            },
+            {
+              "num": 3,
+              "enunciado": "¿Qué compra el padre de Nuria en una tienda del barrio?",
+              "opciones": [
+                "El turrón.",
+                "La sopa de pescado.",
+                "Los regalos."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Mi abuela hace una sopa de pescado y mi padre compra el turrón en una tienda del barrio.»",
+              "fraseSoporte": "Mi abuela hace una sopa de pescado y mi padre compra el turrón en una tienda del barrio."
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Cuándo llegan los regalos?",
+              "opciones": [
+                "El día veinticuatro.",
+                "El día seis de enero.",
+                "El día veinticinco."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Los regalos no llegan en Nochebuena, sino el día seis de enero, con los Reyes Magos.»",
+              "fraseSoporte": "Los regalos no llegan en Nochebuena, sino el día seis de enero, con los Reyes Magos."
+            },
+            {
+              "num": 5,
+              "enunciado": "¿Qué regalo quiere Nuria este año?",
+              "opciones": [
+                "Un libro de cocina china.",
+                "Una guitarra.",
+                "Un viaje a China."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Este año yo quiero un libro de cocina china.»",
+              "fraseSoporte": "Este año yo quiero un libro de cocina china."
+            }
+          ],
+          "atomoId": "A1-L1-024"
+        },
+        {
+          "num": 2,
+          "titulo": "Mensajes y avisos de Navidad",
+          "instrucciones": "Usted va a leer unos textos. Tiene que relacionar los textos (A - I) con las frases (de la 1 a la 6). Seleccione seis.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "genero": "aviso",
+          "subgenero": "nota de agenda",
+          "ambito": "publico",
+          "subtema": "avisos, notas y carteles sobre la Navidad en la ciudad",
+          "texto": "Ejercicio de relacionar: nueve mensajes breves (A-I) y seis enunciados sobre la Navidad en mi ciudad.",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 16,
+          "material": {
+            "tipo": "relacionar",
+            "bloques": [
+              {
+                "letra": "A",
+                "titulo": "Mercadillo de Navidad",
+                "texto": "El mercadillo de Navidad abre en la plaza Mayor hasta el cinco de enero. Hay adornos, dulces y regalos, y la entrada es gratis."
+              },
+              {
+                "letra": "B",
+                "titulo": "Cabalgata de Reyes",
+                "texto": "La cabalgata de los Reyes Magos sale el cinco de enero a las seis de la tarde. Los niños reciben caramelos y el desfile termina en el ayuntamiento."
+              },
+              {
+                "letra": "C",
+                "titulo": "Sorteo de Navidad",
+                "texto": "El gran sorteo de Navidad es el veintidós de diciembre por la mañana. Los décimos se compran en las tiendas del sorteo y cuestan veinte euros."
+              },
+              {
+                "letra": "D",
+                "titulo": "Pista de hielo",
+                "texto": "La pista de hielo del parque está abierta todos los días, de las diez de la mañana a las nueve de la noche. Se pueden alquilar los patines por tres euros."
+              },
+              {
+                "letra": "E",
+                "titulo": "Concierto de villancicos",
+                "texto": "El coro del colegio canta villancicos el viernes a las siete en el teatro San Roque. Después hay chocolate caliente para todos."
+              },
+              {
+                "letra": "F",
+                "titulo": "Horario del supermercado",
+                "texto": "El veinticuatro de diciembre, Nochebuena, el supermercado cierra a las cuatro de la tarde. En Navidad y en Año Nuevo está cerrado todo el día."
+              },
+              {
+                "letra": "G",
+                "titulo": "Taller de adornos",
+                "texto": "En la biblioteca hay un taller para hacer adornos de Navidad con papel. Los niños de seis a diez años pueden venir el sábado por la mañana."
+              },
+              {
+                "letra": "H",
+                "titulo": "Tienda de juguetes",
+                "texto": "La tienda Juguetilandia tiene ofertas de Navidad en trenes, muñecas y juegos de mesa. Hay un descuento del veinte por ciento hasta el día veinte."
+              },
+              {
+                "letra": "I",
+                "titulo": "Autobuses de fiesta",
+                "texto": "Durante las fiestas hay un autobús al centro cada diez minutos. El último sale a las once de la noche."
+              }
+            ],
+            "enunciados": [
+              "Quiero comprar un décimo para el sorteo del veintidós de diciembre.",
+              "Busco un sitio para patinar con mis hijos y alquilar patines.",
+              "Mi hijo de ocho años quiere hacer adornos con papel el sábado.",
+              "Necesito comprar comida el día veinticuatro por la tarde.",
+              "Quiero ver a los Reyes Magos y coger caramelos con mis hijos.",
+              "Me gustan los villancicos y quiero ir a un concierto el viernes."
+            ],
+            "fragmentos": [],
+            "sobrantes": 3
+          },
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Quiero comprar un décimo para el sorteo del veintidós de diciembre.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 2,
+              "justificacion": "El anuncio C (Sorteo de Navidad) dice: «El gran sorteo de Navidad es el veintidós de diciembre por la mañana. Los décimos se compran en las tiendas del sorteo y cuestan veinte euros.»",
+              "fraseSoporte": "El gran sorteo de Navidad es el veintidós de diciembre por la mañana. Los décimos se compran en las tiendas del sorteo y cuestan veinte euros."
+            },
+            {
+              "num": 2,
+              "enunciado": "Busco un sitio para patinar con mis hijos y alquilar patines.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 3,
+              "justificacion": "El anuncio D (Pista de hielo) dice: «La pista de hielo del parque está abierta todos los días, de las diez de la mañana a las nueve de la noche. Se pueden alquilar los patines por tres euros.»",
+              "fraseSoporte": "La pista de hielo del parque está abierta todos los días, de las diez de la mañana a las nueve de la noche. Se pueden alquilar los patines por tres euros."
+            },
+            {
+              "num": 3,
+              "enunciado": "Mi hijo de ocho años quiere hacer adornos con papel el sábado.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 6,
+              "justificacion": "El anuncio G (Taller de adornos) dice: «En la biblioteca hay un taller para hacer adornos de Navidad con papel. Los niños de seis a diez años pueden venir el sábado por la mañana.»",
+              "fraseSoporte": "En la biblioteca hay un taller para hacer adornos de Navidad con papel. Los niños de seis a diez años pueden venir el sábado por la mañana."
+            },
+            {
+              "num": 4,
+              "enunciado": "Necesito comprar comida el día veinticuatro por la tarde.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 5,
+              "justificacion": "El anuncio F (Horario del supermercado) dice: «El veinticuatro de diciembre, Nochebuena, el supermercado cierra a las cuatro de la tarde. En Navidad y en Año Nuevo está cerrado todo el día.»",
+              "fraseSoporte": "El veinticuatro de diciembre, Nochebuena, el supermercado cierra a las cuatro de la tarde. En Navidad y en Año Nuevo está cerrado todo el día."
+            },
+            {
+              "num": 5,
+              "enunciado": "Quiero ver a los Reyes Magos y coger caramelos con mis hijos.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 1,
+              "justificacion": "El anuncio B (Cabalgata de Reyes) dice: «La cabalgata de los Reyes Magos sale el cinco de enero a las seis de la tarde. Los niños reciben caramelos y el desfile termina en el ayuntamiento.»",
+              "fraseSoporte": "La cabalgata de los Reyes Magos sale el cinco de enero a las seis de la tarde. Los niños reciben caramelos y el desfile termina en el ayuntamiento."
+            },
+            {
+              "num": 6,
+              "enunciado": "Me gustan los villancicos y quiero ir a un concierto el viernes.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 4,
+              "justificacion": "El anuncio E (Concierto de villancicos) dice: «El coro del colegio canta villancicos el viernes a las siete en el teatro San Roque. Después hay chocolate caliente para todos.»",
+              "fraseSoporte": "El coro del colegio canta villancicos el viernes a las siete en el teatro San Roque. Después hay chocolate caliente para todos."
+            }
+          ],
+          "atomoId": "A1-L2-024"
+        },
+        {
+          "num": 3,
+          "titulo": "Compras y servicios de Navidad",
+          "instrucciones": "Usted va a leer unos anuncios. Tiene que relacionarlos (A - I) con las declaraciones (de la 1 a la 6). Seleccione seis.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "genero": "folleto",
+          "subgenero": "servicios de Navidad",
+          "ambito": "publico",
+          "subtema": "compras, viajes y servicios para las fiestas de Navidad",
+          "texto": null,
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 196,
+          "material": {
+            "tipo": "relacionar",
+            "bloques": [
+              {
+                "letra": "A",
+                "titulo": "Dulces Hogar",
+                "texto": "Hacemos turrones y polvorones por encargo. Puedes recoger tu pedido el veintitrés de diciembre por la tarde."
+              },
+              {
+                "letra": "B",
+                "titulo": "Verde Luz",
+                "texto": "Vendemos árboles de Navidad grandes y pequeños, luces y bolas de colores. Llevamos el árbol a tu casa si compras más de cincuenta euros."
+              },
+              {
+                "letra": "C",
+                "titulo": "Cestas de Navidad",
+                "texto": "Hacemos cestas con jamón, queso, vino y turrón para regalar a la familia o a los compañeros de trabajo. Las llevamos a la oficina."
+              },
+              {
+                "letra": "D",
+                "titulo": "Viajes Nieve y Sol",
+                "texto": "Paquetes para pasar las vacaciones de Navidad en la montaña. Incluyen hotel, comidas y clases de esquí para niños y adultos."
+              },
+              {
+                "letra": "E",
+                "titulo": "Disfraces Fiesta",
+                "texto": "Tenemos trajes de Papá Noel, de rey mago y de elfo para fiestas de colegio y de empresa. Los puedes recoger el mismo día."
+              },
+              {
+                "letra": "F",
+                "titulo": "Postal Express",
+                "texto": "Tarjetas y postales de Navidad con tu foto. Las hacemos en una hora y las enviamos por correo a otro país."
+              },
+              {
+                "letra": "G",
+                "titulo": "Restaurante La Plaza",
+                "texto": "Menú especial de Nochebuena y de Nochevieja para grupos grandes. Hay que reservar mesa por teléfono antes del veinte de diciembre."
+              },
+              {
+                "letra": "H",
+                "titulo": "Vacaciones divertidas",
+                "texto": "Cuidamos a los niños de tres a ocho años durante las vacaciones de Navidad, de nueve a una. Hacemos juegos y dibujos."
+              },
+              {
+                "letra": "I",
+                "titulo": "Plantas Rosa",
+                "texto": "Coronas, plantas y centros de mesa para decorar la casa en Nochebuena. Abrimos hasta las ocho de la tarde en estos días."
+              }
+            ],
+            "enunciados": [
+              "Quiero decorar mi salón y necesito un árbol con luces.",
+              "Mis hijos no tienen colegio en vacaciones y yo trabajo por la mañana.",
+              "Quiero enviar una felicitación con una foto a mis tíos de Argentina.",
+              "Somos veinte personas y queremos cenar fuera en Nochebuena.",
+              "Quiero regalar una cesta con jamón y vino a mis compañeros de oficina.",
+              "Mi hijo hace de rey mago en la fiesta del colegio y necesita un traje."
+            ],
+            "fragmentos": [],
+            "sobrantes": 3
+          },
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Declaración 1: «Quiero decorar mi salón y necesito un árbol con luces.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 1,
+              "justificacion": "El anuncio B (Verde Luz) dice: «Vendemos árboles de Navidad grandes y pequeños, luces y bolas de colores. Llevamos el árbol a tu casa si compras más de cincuenta euros.»",
+              "fraseSoporte": "Vendemos árboles de Navidad grandes y pequeños, luces y bolas de colores. Llevamos el árbol a tu casa si compras más de cincuenta euros."
+            },
+            {
+              "num": 2,
+              "enunciado": "Declaración 2: «Mis hijos no tienen colegio en vacaciones y yo trabajo por la mañana.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 7,
+              "justificacion": "El anuncio H (Vacaciones divertidas) dice: «Cuidamos a los niños de tres a ocho años durante las vacaciones de Navidad, de nueve a una. Hacemos juegos y dibujos.»",
+              "fraseSoporte": "Cuidamos a los niños de tres a ocho años durante las vacaciones de Navidad, de nueve a una. Hacemos juegos y dibujos."
+            },
+            {
+              "num": 3,
+              "enunciado": "Declaración 3: «Quiero enviar una felicitación con una foto a mis tíos de Argentina.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 5,
+              "justificacion": "El anuncio F (Postal Express) dice: «Tarjetas y postales de Navidad con tu foto. Las hacemos en una hora y las enviamos por correo a otro país.»",
+              "fraseSoporte": "Tarjetas y postales de Navidad con tu foto. Las hacemos en una hora y las enviamos por correo a otro país."
+            },
+            {
+              "num": 4,
+              "enunciado": "Declaración 4: «Somos veinte personas y queremos cenar fuera en Nochebuena.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 6,
+              "justificacion": "El anuncio G (Restaurante La Plaza) dice: «Menú especial de Nochebuena y de Nochevieja para grupos grandes. Hay que reservar mesa por teléfono antes del veinte de diciembre.»",
+              "fraseSoporte": "Menú especial de Nochebuena y de Nochevieja para grupos grandes. Hay que reservar mesa por teléfono antes del veinte de diciembre."
+            },
+            {
+              "num": 5,
+              "enunciado": "Declaración 5: «Quiero regalar una cesta con jamón y vino a mis compañeros de oficina.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 2,
+              "justificacion": "El anuncio C (Cestas de Navidad) dice: «Hacemos cestas con jamón, queso, vino y turrón para regalar a la familia o a los compañeros de trabajo. Las llevamos a la oficina.»",
+              "fraseSoporte": "Hacemos cestas con jamón, queso, vino y turrón para regalar a la familia o a los compañeros de trabajo. Las llevamos a la oficina."
+            },
+            {
+              "num": 6,
+              "enunciado": "Declaración 6: «Mi hijo hace de rey mago en la fiesta del colegio y necesita un traje.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 4,
+              "justificacion": "El anuncio E (Disfraces Fiesta) dice: «Tenemos trajes de Papá Noel, de rey mago y de elfo para fiestas de colegio y de empresa. Los puedes recoger el mismo día.»",
+              "fraseSoporte": "Tenemos trajes de Papá Noel, de rey mago y de elfo para fiestas de colegio y de empresa. Los puedes recoger el mismo día."
+            }
+          ],
+          "atomoId": "A1-L3-024"
+        },
+        {
+          "num": 4,
+          "titulo": "Ayuntamiento de Salamanca · Navidad en el centro",
+          "instrucciones": "Usted va a leer la información de unas actividades. A continuación, tiene que leer las preguntas (de la 1 a la 8) y seleccionar la opción correcta (A, B o C).\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "folleto",
+          "subgenero": "programa de actividades",
+          "ambito": "publico",
+          "subtema": "actividades de Navidad en el centro de una ciudad",
+          "texto": "El Ayuntamiento de Salamanca presenta las actividades de Navidad en el centro de la ciudad. El mercadillo de la plaza Mayor abre todos los días del quince de diciembre al seis de enero, de once de la mañana a nueve de la noche. Allí puedes comprar adornos, dulces y regalos hechos a mano. El sábado veintiuno hay un concierto de villancicos en el teatro a las siete de la tarde, y la entrada es gratis. El veinticuatro de diciembre no hay mercadillo por la tarde, porque es Nochebuena y todas las familias cenan en casa. El día treinta y uno, la gente come las doce uvas en la plaza Mayor para recibir el Año Nuevo, y la fiesta empieza a medianoche. El cinco de enero llegan los Reyes Magos en la cabalgata, que sale a las seis de la tarde del parque y termina en la plaza. Los niños pueden dejar su carta en el buzón real, que está en la oficina de turismo. Para ir al centro en estos días, puede usar los autobuses 4 y 7, que pasan cada diez minutos. Para más información, llame al teléfono 923 456 789.",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 192,
+          "material": null,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "El mercadillo de la plaza Mayor abre…",
+              "opciones": [
+                "del quince de diciembre al seis de enero.",
+                "del veinticuatro al treinta y uno de diciembre.",
+                "solo el sábado veintiuno."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «El mercadillo de la plaza Mayor abre todos los días del quince de diciembre al seis de enero, de once de la mañana a nueve de la noche.»",
+              "fraseSoporte": "El mercadillo de la plaza Mayor abre todos los días del quince de diciembre al seis de enero, de once de la mañana a nueve de la noche."
+            },
+            {
+              "num": 2,
+              "enunciado": "En el mercadillo se pueden comprar…",
+              "opciones": [
+                "coches y ropa.",
+                "adornos, dulces y regalos hechos a mano.",
+                "libros y teléfonos."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Allí puedes comprar adornos, dulces y regalos hechos a mano.»",
+              "fraseSoporte": "Allí puedes comprar adornos, dulces y regalos hechos a mano."
+            },
+            {
+              "num": 3,
+              "enunciado": "El concierto de villancicos es…",
+              "opciones": [
+                "el domingo a las nueve de la noche.",
+                "el veinticuatro por la mañana.",
+                "el sábado veintiuno a las siete de la tarde."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «El sábado veintiuno hay un concierto de villancicos en el teatro a las siete de la tarde, y la entrada es gratis.»",
+              "fraseSoporte": "El sábado veintiuno hay un concierto de villancicos en el teatro a las siete de la tarde, y la entrada es gratis."
+            },
+            {
+              "num": 4,
+              "enunciado": "La entrada al concierto…",
+              "opciones": [
+                "cuesta cinco euros.",
+                "es gratis.",
+                "cuesta diez euros."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «El sábado veintiuno hay un concierto de villancicos en el teatro a las siete de la tarde, y la entrada es gratis.»",
+              "fraseSoporte": "El sábado veintiuno hay un concierto de villancicos en el teatro a las siete de la tarde, y la entrada es gratis."
+            },
+            {
+              "num": 5,
+              "enunciado": "El veinticuatro de diciembre…",
+              "opciones": [
+                "no hay mercadillo por la tarde.",
+                "hay un concierto en la plaza.",
+                "llegan los Reyes Magos."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «El veinticuatro de diciembre no hay mercadillo por la tarde, porque es Nochebuena y todas las familias cenan en casa.»",
+              "fraseSoporte": "El veinticuatro de diciembre no hay mercadillo por la tarde, porque es Nochebuena y todas las familias cenan en casa."
+            },
+            {
+              "num": 6,
+              "enunciado": "El día treinta y uno, a medianoche, la gente…",
+              "opciones": [
+                "cena en el mercadillo.",
+                "va a la oficina de turismo.",
+                "come las doce uvas en la plaza Mayor."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «El día treinta y uno, la gente come las doce uvas en la plaza Mayor para recibir el Año Nuevo, y la fiesta empieza a medianoche.»",
+              "fraseSoporte": "El día treinta y uno, la gente come las doce uvas en la plaza Mayor para recibir el Año Nuevo, y la fiesta empieza a medianoche."
+            },
+            {
+              "num": 7,
+              "enunciado": "La cabalgata de los Reyes Magos sale…",
+              "opciones": [
+                "de la plaza Mayor a las seis.",
+                "del parque a las seis de la tarde.",
+                "del teatro a las siete."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «El cinco de enero llegan los Reyes Magos en la cabalgata, que sale a las seis de la tarde del parque y termina en la plaza.»",
+              "fraseSoporte": "El cinco de enero llegan los Reyes Magos en la cabalgata, que sale a las seis de la tarde del parque y termina en la plaza."
+            },
+            {
+              "num": 8,
+              "enunciado": "Los autobuses 4 y 7 pasan cada…",
+              "opciones": [
+                "cinco minutos.",
+                "veinte minutos.",
+                "diez minutos."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Para ir al centro en estos días, puede usar los autobuses 4 y 7, que pasan cada diez minutos.»",
+              "fraseSoporte": "Para ir al centro en estos días, puede usar los autobuses 4 y 7, que pasan cada diez minutos."
+            }
+          ],
+          "atomoId": "A1-L4-024"
+        }
+      ]
+    },
+    {
+      "prueba": 2,
+      "nombre": "Comprensión auditiva",
+      "duracion": 25,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar cinco conversaciones. Hablan dos personas. Las conversaciones se repiten dos veces. Hay una pregunta y tres imágenes (A, B y C) para cada conversación. Usted tiene que seleccionar la imagen que responde a la pregunta.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "tipoAudio": "diálogo breve de 2-3 turnos",
+          "subgenero": "Navidad: cenas, regalos y vacaciones",
+          "genero": "diálogo breve de 2-3 turnos",
+          "ambito": "público",
+          "subtema": "la cena de Nochebuena, los regalos y las vacaciones de Navidad",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 31 años, España] ¿A qué hora cenáis en Nochebuena en tu casa? [VOZ 2 - hombre, 40 años, España] Cenamos a las nueve y media, pero llegamos a las ocho para ayudar a mi madre. [VOZ 1 - mujer, 31 años, España] Entonces yo llego a las ocho y cuarto, y te ayudo también.\n[pausa 2 s]\n[AUDIO 2] [VOZ 1 - hombre, 28 años, España] Buenos días, busco un regalo para mi hermana pequeña. Tiene siete años. [VOZ 2 - mujer, 45 años, España] Tenemos muñecas, juegos de mesa y trenes. ¿Qué le gusta más? [VOZ 1 - hombre, 28 años, España] Mi hermana ya tiene muchas muñecas. Quiero el juego de mesa, por favor.\n[pausa 2 s]\n[AUDIO 3] [VOZ 1 - mujer, 22 años, España] Perdone, ¿cuánto cuesta esta caja de turrón? [VOZ 2 - hombre, 50 años, España] Cuesta cuatro euros, pero tres cajas cuestan diez euros. [VOZ 1 - mujer, 22 años, España] Entonces compro tres cajas, por favor.\n[pausa 2 s]\n[AUDIO 4] [VOZ 1 - mujer, 35 años, España] Oye, Gonzalo, ¿qué haces en las vacaciones de Navidad? [VOZ 2 - hombre, 36 años, España] Voy a Sevilla con mi familia y vuelvo el cinco de enero. [VOZ 1 - mujer, 35 años, España] ¡Qué bien! Yo me quedo en casa y descanso.\n[pausa 2 s]\n[AUDIO 5] [VOZ 1 - hombre, 19 años, España] Abuela, ¿qué vamos a cenar en Nochebuena? [VOZ 2 - mujer, 62 años, España] Vamos a comer sopa y cordero, y de postre hay un pastel de chocolate. [VOZ 1 - hombre, 19 años, España] ¡Qué rico! Yo traigo el pan y la bebida.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 37,
+              "duracionS": 22,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 31 años, España] ¿A qué hora cenáis en Nochebuena en tu casa? [VOZ 2 - hombre, 40 años, España] Cenamos a las nueve y media, pero llegamos a las ocho para ayudar a mi madre. [VOZ 1 - mujer, 31 años, España] Entonces yo llego a las ocho y cuarto, y te ayudo también."
+            },
+            {
+              "n": 2,
+              "palabras": 36,
+              "duracionS": 22,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - hombre, 28 años, España] Buenos días, busco un regalo para mi hermana pequeña. Tiene siete años. [VOZ 2 - mujer, 45 años, España] Tenemos muñecas, juegos de mesa y trenes. ¿Qué le gusta más? [VOZ 1 - hombre, 28 años, España] Mi hermana ya tiene muchas muñecas. Quiero el juego de mesa, por favor."
+            },
+            {
+              "n": 3,
+              "palabras": 22,
+              "duracionS": 13,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 22 años, España] Perdone, ¿cuánto cuesta esta caja de turrón? [VOZ 2 - hombre, 50 años, España] Cuesta cuatro euros, pero tres cajas cuestan diez euros. [VOZ 1 - mujer, 22 años, España] Entonces compro tres cajas, por favor."
+            },
+            {
+              "n": 4,
+              "palabras": 30,
+              "duracionS": 18,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 35 años, España] Oye, Gonzalo, ¿qué haces en las vacaciones de Navidad? [VOZ 2 - hombre, 36 años, España] Voy a Sevilla con mi familia y vuelvo el cinco de enero. [VOZ 1 - mujer, 35 años, España] ¡Qué bien! Yo me quedo en casa y descanso."
+            },
+            {
+              "n": 5,
+              "palabras": 30,
+              "duracionS": 18,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - hombre, 19 años, España] Abuela, ¿qué vamos a cenar en Nochebuena? [VOZ 2 - mujer, 62 años, España] Vamos a comer sopa y cordero, y de postre hay un pastel de chocolate. [VOZ 1 - hombre, 19 años, España] ¡Qué rico! Yo traigo el pan y la bebida."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 93,
+            "hablantes": 2,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "31",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "40",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "sobrantes": 0,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Diálogo 1: ¿A qué hora cenan en Nochebuena?",
+              "opciones": [
+                "A las ocho.",
+                "A las nueve y media.",
+                "A las once."
+              ],
+              "correcta": 1,
+              "justificacion": "El audio dice: «Cenamos a las nueve y media, pero llegamos a las ocho para ayudar a mi madre.»",
+              "fraseSoporte": "Cenamos a las nueve y media, pero llegamos a las ocho para ayudar a mi madre."
+            },
+            {
+              "num": 2,
+              "enunciado": "Diálogo 2: ¿Qué regalo compra el hombre?",
+              "opciones": [
+                "Un tren.",
+                "Una muñeca.",
+                "Un juego de mesa."
+              ],
+              "correcta": 2,
+              "justificacion": "El audio dice: «Quiero el juego de mesa, por favor.»",
+              "fraseSoporte": "Quiero el juego de mesa, por favor."
+            },
+            {
+              "num": 3,
+              "enunciado": "Diálogo 3: ¿Cuánto cuestan tres cajas de turrón?",
+              "opciones": [
+                "Diez euros.",
+                "Cuatro euros.",
+                "Doce euros."
+              ],
+              "correcta": 0,
+              "justificacion": "El audio dice: «Cuesta cuatro euros, pero tres cajas cuestan diez euros.»",
+              "fraseSoporte": "Cuesta cuatro euros, pero tres cajas cuestan diez euros."
+            },
+            {
+              "num": 4,
+              "enunciado": "Diálogo 4: ¿Cuándo vuelve Gonzalo a casa?",
+              "opciones": [
+                "El veinticinco de diciembre.",
+                "El cinco de enero.",
+                "El seis de enero."
+              ],
+              "correcta": 1,
+              "justificacion": "El audio dice: «Voy a Sevilla con mi familia y vuelvo el cinco de enero.»",
+              "fraseSoporte": "Voy a Sevilla con mi familia y vuelvo el cinco de enero."
+            },
+            {
+              "num": 5,
+              "enunciado": "Diálogo 5: ¿Qué hay de postre en Nochebuena?",
+              "opciones": [
+                "Fruta.",
+                "Sopa.",
+                "Un pastel de chocolate."
+              ],
+              "correcta": 2,
+              "justificacion": "El audio dice: «Vamos a comer sopa y cordero, y de postre hay un pastel de chocolate.»",
+              "fraseSoporte": "Vamos a comer sopa y cordero, y de postre hay un pastel de chocolate."
+            }
+          ],
+          "atomoId": "A1-A1-024"
+        },
+        {
+          "num": 2,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar cinco mensajes. Cada mensaje se repite dos veces. Tiene que relacionar las imágenes (de la A a la H) con los mensajes (del 1 al 5). Hay ocho imágenes. Seleccione cinco.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "tipoAudio": "mensaje de contestador",
+          "subgenero": "mensaje de contestador",
+          "genero": "mensaje de contestador",
+          "ambito": "publico",
+          "subtema": "mensajes sobre la Navidad: adornos, cabalgata, cena, regalos y Nochevieja",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 30 años, España] Hola, soy Alba. Mañana voy al mercadillo de Navidad a comprar adornos para el árbol. ¿Vienes conmigo?\n[pausa 2 s]\n[AUDIO 2] [VOZ 2 - hombre, 37 años, España] Habla Rubén. El sábado a las seis hay una cabalgata de Reyes Magos en el centro. Los niños reciben caramelos.\n[pausa 2 s]\n[AUDIO 3] [VOZ 3 - mujer, 58 años, España] Soy tu tía Rosario. Para Nochebuena preparo sopa y cordero. Tú trae el turrón, por favor.\n[pausa 2 s]\n[AUDIO 4] [VOZ 4 - hombre, 44 años, España] Buenas tardes, soy Joaquín, de la tienda de juguetes. Su patinete rojo ya está en la tienda. Puede recogerlo hasta las ocho.\n[pausa 2 s]\n[AUDIO 5] [VOZ 5 - mujer, 25 años, España] Hola, soy Leire. El treinta y uno vamos a tomar las doce uvas en casa de Pablo. Llevo yo las uvas.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 17,
+              "duracionS": 10,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 30 años, España] Hola, soy Alba. Mañana voy al mercadillo de Navidad a comprar adornos para el árbol. ¿Vienes conmigo?"
+            },
+            {
+              "n": 2,
+              "palabras": 20,
+              "duracionS": 12,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 2 - hombre, 37 años, España] Habla Rubén. El sábado a las seis hay una cabalgata de Reyes Magos en el centro. Los niños reciben caramelos."
+            },
+            {
+              "n": 3,
+              "palabras": 16,
+              "duracionS": 10,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 3 - mujer, 58 años, España] Soy tu tía Rosario. Para Nochebuena preparo sopa y cordero. Tú trae el turrón, por favor."
+            },
+            {
+              "n": 4,
+              "palabras": 22,
+              "duracionS": 13,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 4 - hombre, 44 años, España] Buenas tardes, soy Joaquín, de la tienda de juguetes. Su patinete rojo ya está en la tienda. Puede recogerlo hasta las ocho."
+            },
+            {
+              "n": 5,
+              "palabras": 21,
+              "duracionS": 13,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 5 - mujer, 25 años, España] Hola, soy Leire. El treinta y uno vamos a tomar las doce uvas en casa de Pablo. Llevo yo las uvas."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 58,
+            "hablantes": 5,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "30",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "37",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "58",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "44",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "25",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "parejas": [
+            {
+              "enunciado": "Un coro de niños que canta villancicos",
+              "corresponde": "A"
+            },
+            {
+              "enunciado": "Una fiesta de Nochevieja con las doce uvas",
+              "corresponde": "B"
+            },
+            {
+              "enunciado": "Un patinete rojo de regalo en una tienda",
+              "corresponde": "C"
+            },
+            {
+              "enunciado": "Un viaje en tren a la montaña con nieve",
+              "corresponde": "D"
+            },
+            {
+              "enunciado": "Unos adornos de Navidad para el árbol",
+              "corresponde": "E"
+            },
+            {
+              "enunciado": "Una carta para los Reyes Magos en un buzón",
+              "corresponde": "F"
+            },
+            {
+              "enunciado": "Una cabalgata con Reyes Magos y caramelos",
+              "corresponde": "G"
+            },
+            {
+              "enunciado": "Una cena familiar con sopa, cordero y turrón",
+              "corresponde": "H"
+            }
+          ],
+          "sobrantes": 3,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Mensaje 1: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 4,
+              "justificacion": "El audio dice: «Mañana voy al mercadillo de Navidad a comprar adornos para el árbol.»",
+              "fraseSoporte": "Mañana voy al mercadillo de Navidad a comprar adornos para el árbol.",
+              "correctaTexto": "E"
+            },
+            {
+              "num": 2,
+              "enunciado": "Mensaje 2: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 6,
+              "justificacion": "El audio dice: «El sábado a las seis hay una cabalgata de Reyes Magos en el centro.»",
+              "fraseSoporte": "El sábado a las seis hay una cabalgata de Reyes Magos en el centro.",
+              "correctaTexto": "G"
+            },
+            {
+              "num": 3,
+              "enunciado": "Mensaje 3: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 7,
+              "justificacion": "El audio dice: «Para Nochebuena preparo sopa y cordero. Tú trae el turrón, por favor.»",
+              "fraseSoporte": "Para Nochebuena preparo sopa y cordero. Tú trae el turrón, por favor.",
+              "correctaTexto": "H"
+            },
+            {
+              "num": 4,
+              "enunciado": "Mensaje 4: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 2,
+              "justificacion": "El audio dice: «Su patinete rojo ya está en la tienda.»",
+              "fraseSoporte": "Su patinete rojo ya está en la tienda.",
+              "correctaTexto": "C"
+            },
+            {
+              "num": 5,
+              "enunciado": "Mensaje 5: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 1,
+              "justificacion": "El audio dice: «El treinta y uno vamos a tomar las doce uvas en casa de Pablo.»",
+              "fraseSoporte": "El treinta y uno vamos a tomar las doce uvas en casa de Pablo.",
+              "correctaTexto": "B"
+            }
+          ],
+          "atomoId": "A1-A2-024"
+        },
+        {
+          "num": 3,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar a una persona que habla de algunos aspectos de su vida. La información se repite dos veces. Usted tiene que relacionar los números (del 1 al 8) con las letras (de la A a la K). Hay once letras. Seleccione ocho.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "tipoAudio": "monólogo de experiencias",
+          "subgenero": "la Navidad en una familia de Burgos",
+          "genero": "monólogo de experiencias",
+          "ambito": "público",
+          "subtema": "cómo celebra la Navidad una mujer con su familia",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 36 años, España] Me llamo Irene Salazar, tengo treinta y seis años y vivo en Burgos. Trabajo en una tienda de juguetes y en Navidad trabajo mucho.\n[pausa 2 s]\n[AUDIO 2] [VOZ 1 - mujer, 36 años, España] En Nochebuena cenamos en casa de mis padres. Somos doce personas, porque vienen mis hermanos y mis tíos.\n[pausa 2 s]\n[AUDIO 3] [VOZ 1 - mujer, 36 años, España] Mi madre hace sopa de pescado y cordero asado. De postre siempre hay turrón y fruta.\n[pausa 2 s]\n[AUDIO 4] [VOZ 1 - mujer, 36 años, España] Después de cenar, toda la familia canta villancicos. Mi hijo toca el tambor y mi padre canta muy fuerte.\n[pausa 2 s]\n[AUDIO 5] [VOZ 1 - mujer, 36 años, España] El día veinticinco comemos en casa y descansamos. No salimos, porque hace mucho frío en Burgos.\n[pausa 2 s]\n[AUDIO 6] [VOZ 1 - mujer, 36 años, España] En Nochevieja voy con mis amigos a la plaza y tomamos las doce uvas a medianoche. Después bailamos hasta las cuatro.\n[pausa 2 s]\n[AUDIO 7] [VOZ 1 - mujer, 36 años, España] El cinco de enero vamos a ver la cabalgata de los Reyes Magos. Mi hijo Bruno quiere un balón de fútbol de regalo.\n[pausa 2 s]\n[AUDIO 8] [VOZ 1 - mujer, 36 años, España] A mí me gusta mucho la Navidad porque toda la familia está junta, pero no me gusta comprar regalos en el centro por la gente.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 24,
+              "duracionS": 14,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 36 años, España] Me llamo Irene Salazar, tengo treinta y seis años y vivo en Burgos. Trabajo en una tienda de juguetes y en Navidad trabajo mucho."
+            },
+            {
+              "n": 2,
+              "palabras": 18,
+              "duracionS": 11,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 36 años, España] En Nochebuena cenamos en casa de mis padres. Somos doce personas, porque vienen mis hermanos y mis tíos."
+            },
+            {
+              "n": 3,
+              "palabras": 16,
+              "duracionS": 10,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 36 años, España] Mi madre hace sopa de pescado y cordero asado. De postre siempre hay turrón y fruta."
+            },
+            {
+              "n": 4,
+              "palabras": 19,
+              "duracionS": 11,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 36 años, España] Después de cenar, toda la familia canta villancicos. Mi hijo toca el tambor y mi padre canta muy fuerte."
+            },
+            {
+              "n": 5,
+              "palabras": 16,
+              "duracionS": 10,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 36 años, España] El día veinticinco comemos en casa y descansamos. No salimos, porque hace mucho frío en Burgos."
+            },
+            {
+              "n": 6,
+              "palabras": 21,
+              "duracionS": 13,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 36 años, España] En Nochevieja voy con mis amigos a la plaza y tomamos las doce uvas a medianoche. Después bailamos hasta las cuatro."
+            },
+            {
+              "n": 7,
+              "palabras": 23,
+              "duracionS": 14,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 36 años, España] El cinco de enero vamos a ver la cabalgata de los Reyes Magos. Mi hijo Bruno quiere un balón de fútbol de regalo."
+            },
+            {
+              "n": 8,
+              "palabras": 25,
+              "duracionS": 15,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 36 años, España] A mí me gusta mucho la Navidad porque toda la familia está junta, pero no me gusta comprar regalos en el centro por la gente."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 98,
+            "hablantes": 1,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "36",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "parejas": [
+            {
+              "enunciado": "Cantan villancicos",
+              "corresponde": "A"
+            },
+            {
+              "enunciado": "Un balón de fútbol",
+              "corresponde": "B"
+            },
+            {
+              "enunciado": "Esquiar en la nieve",
+              "corresponde": "C"
+            },
+            {
+              "enunciado": "En una tienda de juguetes",
+              "corresponde": "D"
+            },
+            {
+              "enunciado": "Con sus padres, sus hermanos y sus tíos",
+              "corresponde": "E"
+            },
+            {
+              "enunciado": "Come en casa y descansa",
+              "corresponde": "F"
+            },
+            {
+              "enunciado": "Un jersey de lana",
+              "corresponde": "G"
+            },
+            {
+              "enunciado": "Turrón y fruta",
+              "corresponde": "H"
+            },
+            {
+              "enunciado": "Comprar regalos en el centro",
+              "corresponde": "I"
+            },
+            {
+              "enunciado": "En la plaza con sus amigos",
+              "corresponde": "J"
+            },
+            {
+              "enunciado": "Cena en un restaurante",
+              "corresponde": "K"
+            }
+          ],
+          "sobrantes": 3,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Enunciado 1: Dónde trabaja Irene",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 3,
+              "justificacion": "El audio dice: «Trabajo en una tienda de juguetes y en Navidad trabajo mucho.»",
+              "fraseSoporte": "Trabajo en una tienda de juguetes y en Navidad trabajo mucho."
+            },
+            {
+              "num": 2,
+              "enunciado": "Enunciado 2: Con quién cena en Nochebuena",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 4,
+              "justificacion": "El audio dice: «Somos doce personas, porque vienen mis hermanos y mis tíos.»",
+              "fraseSoporte": "Somos doce personas, porque vienen mis hermanos y mis tíos."
+            },
+            {
+              "num": 3,
+              "enunciado": "Enunciado 3: Qué hay de postre en Nochebuena",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 7,
+              "justificacion": "El audio dice: «De postre siempre hay turrón y fruta.»",
+              "fraseSoporte": "De postre siempre hay turrón y fruta."
+            },
+            {
+              "num": 4,
+              "enunciado": "Enunciado 4: Qué hace la familia después de cenar",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 0,
+              "justificacion": "El audio dice: «Después de cenar, toda la familia canta villancicos.»",
+              "fraseSoporte": "Después de cenar, toda la familia canta villancicos."
+            },
+            {
+              "num": 5,
+              "enunciado": "Enunciado 5: Qué hace el día veinticinco",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 5,
+              "justificacion": "El audio dice: «El día veinticinco comemos en casa y descansamos.»",
+              "fraseSoporte": "El día veinticinco comemos en casa y descansamos."
+            },
+            {
+              "num": 6,
+              "enunciado": "Enunciado 6: Dónde toma las doce uvas",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 9,
+              "justificacion": "El audio dice: «En Nochevieja voy con mis amigos a la plaza y tomamos las doce uvas a medianoche.»",
+              "fraseSoporte": "En Nochevieja voy con mis amigos a la plaza y tomamos las doce uvas a medianoche."
+            },
+            {
+              "num": 7,
+              "enunciado": "Enunciado 7: Qué regalo quiere su hijo",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 1,
+              "justificacion": "El audio dice: «Mi hijo Bruno quiere un balón de fútbol de regalo.»",
+              "fraseSoporte": "Mi hijo Bruno quiere un balón de fútbol de regalo."
+            },
+            {
+              "num": 8,
+              "enunciado": "Enunciado 8: Qué no le gusta de la Navidad",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 8,
+              "justificacion": "El audio dice: «no me gusta comprar regalos en el centro por la gente.»",
+              "fraseSoporte": "no me gusta comprar regalos en el centro por la gente."
+            }
+          ],
+          "atomoId": "A1-A3-024"
+        },
+        {
+          "num": 4,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar una conversación. Va a escuchar la conversación dos veces. Usted tiene 7 frases que no están completas. Tiene que leer las frases y seleccionar una opción del cuadro (de la A a la I) para completarlas.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "tipoAudio": "conversación informal",
+          "subgenero": "planes y regalos para las vacaciones de Navidad",
+          "genero": "conversación informal",
+          "ambito": "público",
+          "subtema": "vacaciones, regalos y roscón de Reyes",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 27 años, España] Hola, Telmo, ¿qué vas a hacer en las vacaciones de Navidad? [VOZ 2 - hombre, 31 años, España] Voy a ir a Granada con mi familia. Salimos el veintitrés de diciembre en coche y volvemos el dos de enero. [VOZ 1 - mujer, 27 años, España] ¡Qué bien! Yo me quedo en Madrid y voy a cenar con mis padres en Nochebuena. [VOZ 2 - hombre, 31 años, España] ¿Y ya tienes los regalos? Yo no tengo ninguno todavía y mañana voy al centro comercial. [VOZ 1 - mujer, 27 años, España] Yo ya tengo casi todo. Para mi padre compro una bufanda, y para mi madre, un libro de cocina. [VOZ 2 - hombre, 31 años, España] Para mi hermana voy a comprar un perfume y para mis sobrinos, unos juguetes. ¿Qué regalo quieres tú, Berta? [VOZ 1 - mujer, 27 años, España] Yo quiero unas zapatillas deportivas, pero mis padres no lo saben. [VOZ 2 - hombre, 31 años, España] Seguro que te las regalan. ¿Y el día de Reyes qué haces? [VOZ 1 - mujer, 27 años, España] Mi abuela hace un roscón grande y toda la familia come en su casa. En el roscón hay una sorpresa pequeña. [VOZ 2 - hombre, 31 años, España] ¡Qué divertido! En Granada también comemos roscón, pero lo compramos en una tienda. [VOZ 1 - mujer, 27 años, España] Entonces, ¡feliz Navidad, Telmo! [VOZ 2 - hombre, 31 años, España] ¡Feliz Navidad, Berta, y buen viaje!",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 169,
+              "duracionS": 101,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 27 años, España] Hola, Telmo, ¿qué vas a hacer en las vacaciones de Navidad? [VOZ 2 - hombre, 31 años, España] Voy a ir a Granada con mi familia. Salimos el veintitrés de diciembre en coche y volvemos el dos de enero. [VOZ 1 - mujer, 27 años, España] ¡Qué bien! Yo me quedo en Madrid y voy a cenar con mis padres en Nochebuena. [VOZ 2 - hombre, 31 años, España] ¿Y ya tienes los regalos? Yo no tengo ninguno todavía y mañana voy al centro comercial. [VOZ 1 - mujer, 27 años, España] Yo ya tengo casi todo. Para mi padre compro una bufanda, y para mi madre, un libro de cocina. [VOZ 2 - hombre, 31 años, España] Para mi hermana voy a comprar un perfume y para mis sobrinos, unos juguetes. ¿Qué regalo quieres tú, Berta? [VOZ 1 - mujer, 27 años, España] Yo quiero unas zapatillas deportivas, pero mis padres no lo saben. [VOZ 2 - hombre, 31 años, España] Seguro que te las regalan. ¿Y el día de Reyes qué haces? [VOZ 1 - mujer, 27 años, España] Mi abuela hace un roscón grande y toda la familia come en su casa. En el roscón hay una sorpresa pequeña. [VOZ 2 - hombre, 31 años, España] ¡Qué divertido! En Granada también comemos roscón, pero lo compramos en una tienda. [VOZ 1 - mujer, 27 años, España] Entonces, ¡feliz Navidad, Telmo! [VOZ 2 - hombre, 31 años, España] ¡Feliz Navidad, Berta, y buen viaje!"
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 101,
+            "hablantes": 2,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "27",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "31",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "sobrantes": 0,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Adónde va Telmo en las vacaciones de Navidad?",
+              "opciones": [
+                "A Madrid.",
+                "A Sevilla.",
+                "A Granada."
+              ],
+              "correcta": 2,
+              "justificacion": "El audio dice: «Voy a ir a Granada con mi familia.»",
+              "fraseSoporte": "Voy a ir a Granada con mi familia."
+            },
+            {
+              "num": 2,
+              "enunciado": "¿Cuándo vuelve Telmo a casa?",
+              "opciones": [
+                "El dos de enero.",
+                "El veintitrés de diciembre.",
+                "El seis de enero."
+              ],
+              "correcta": 0,
+              "justificacion": "El audio dice: «Salimos el veintitrés de diciembre en coche y volvemos el dos de enero.»",
+              "fraseSoporte": "Salimos el veintitrés de diciembre en coche y volvemos el dos de enero."
+            },
+            {
+              "num": 3,
+              "enunciado": "¿Qué compra Berta para su padre?",
+              "opciones": [
+                "Un libro de cocina.",
+                "Una bufanda.",
+                "Unas zapatillas."
+              ],
+              "correcta": 1,
+              "justificacion": "El audio dice: «Para mi padre compro una bufanda, y para mi madre, un libro de cocina.»",
+              "fraseSoporte": "Para mi padre compro una bufanda, y para mi madre, un libro de cocina."
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Para quién va a comprar Telmo un perfume?",
+              "opciones": [
+                "Para su hermana.",
+                "Para su madre.",
+                "Para sus sobrinos."
+              ],
+              "correcta": 0,
+              "justificacion": "El audio dice: «Para mi hermana voy a comprar un perfume y para mis sobrinos, unos juguetes.»",
+              "fraseSoporte": "Para mi hermana voy a comprar un perfume y para mis sobrinos, unos juguetes."
+            },
+            {
+              "num": 5,
+              "enunciado": "¿Qué regalo quiere Berta?",
+              "opciones": [
+                "Un perfume.",
+                "Un libro de cocina.",
+                "Unas zapatillas deportivas."
+              ],
+              "correcta": 2,
+              "justificacion": "El audio dice: «Yo quiero unas zapatillas deportivas, pero mis padres no lo saben.»",
+              "fraseSoporte": "Yo quiero unas zapatillas deportivas, pero mis padres no lo saben."
+            },
+            {
+              "num": 6,
+              "enunciado": "¿Dónde come Berta el día de Reyes?",
+              "opciones": [
+                "En un restaurante.",
+                "En casa de su abuela.",
+                "En casa de Telmo."
+              ],
+              "correcta": 1,
+              "justificacion": "El audio dice: «Mi abuela hace un roscón grande y toda la familia come en su casa.»",
+              "fraseSoporte": "Mi abuela hace un roscón grande y toda la familia come en su casa."
+            },
+            {
+              "num": 7,
+              "enunciado": "¿Dónde compran el roscón en Granada?",
+              "opciones": [
+                "En casa de la abuela.",
+                "En el supermercado.",
+                "En una tienda."
+              ],
+              "correcta": 2,
+              "justificacion": "El audio dice: «En Granada también comemos roscón, pero lo compramos en una tienda.»",
+              "fraseSoporte": "En Granada también comemos roscón, pero lo compramos en una tienda."
+            }
+          ],
+          "atomoId": "A1-A4-024"
+        }
+      ]
+    },
+    {
+      "prueba": 3,
+      "nombre": "Expresión e interacción escritas",
+      "duracion": 25,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Interacción escrita",
+          "tipo": "interacción escrita",
+          "genero": "formulario",
+          "subgenero": "inscripción en una cena de Navidad",
+          "ambito": "publico",
+          "subtema": "apuntarse a la cena de Navidad para estudiantes extranjeros",
+          "situacion": "Usted estudia español en Salamanca y quiere apuntarse a la cena de Navidad que organiza la universidad para los estudiantes extranjeros. Rellene el formulario de inscripción.",
+          "destinatario": "La Universidad de Salamanca.",
+          "proposito": "Inscribirse en la cena de Navidad con los datos personales y de la cena.",
+          "instrucciones": "",
+          "puntosGuia": [
+            "Nombre y apellidos",
+            "País de origen",
+            "Teléfono",
+            "Número de personas",
+            "Comida o bebida que va a llevar",
+            "Comida especial (vegetariano / sin alcohol / ninguna)"
+          ],
+          "minPalabras": 15,
+          "maxPalabras": 25,
+          "material": {
+            "tipo": "texto",
+            "contenido": "CENA DE NAVIDAD PARA ESTUDIANTES\nFormulario de inscripción.\nNombre y apellidos: ______\nPaís de origen: ______\nTeléfono: ______\nNúmero de personas: ______\nComida o bebida que va a llevar: ______\nComida especial (vegetariano / sin alcohol / ninguna): ______",
+            "palabras": 37,
+            "guionAudio": null
+          },
+          "modeloRespuesta": "Nombre: Li Wei\nPaís: China\nTeléfono: 612 345 678\nPersonas: dos\nLlevo: dulces chinos\nComida especial: vegetariano.",
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Rellena el formulario de la cena de Navidad con todos los datos que se piden: nombre, país, teléfono, personas, lo que lleva y la comida especial."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La inscripción no se puede tramitar porque faltan datos o el formulario se rellena con información ajena a la cena."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia y cohesión",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Contesta en el orden del formulario y los datos son coherentes: el número de personas encaja con lo que va a llevar."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Sus respuestas se contradicen o aparecen en campos que no les corresponden."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección gramatical y léxica",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Escribe correctamente estructuras mínimas (me llamo, soy de China, llevo dulces) con errores leves que no afectan a la inscripción."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Confunde números, nombres o formas verbales, o usa palabras de otra lengua, y la universidad no entiende los datos."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico de la Navidad y de la cena (cena, dulces, bebida, vegetariano, personas) para completar el formulario."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No puede nombrar qué lleva ni su comida especial: el vocabulario es insuficiente."
+                }
+              ]
+            }
+          ],
+          "atomoId": "A1-E1-024"
+        },
+        {
+          "num": 2,
+          "titulo": "Expresión escrita",
+          "tipo": "interacción escrita",
+          "genero": "mensaje",
+          "subgenero": "felicitación de Navidad",
+          "ambito": "personal",
+          "subtema": "contestar a un amigo y felicitarle la Navidad",
+          "situacion": "Su amiga Claudia le ha escrito un mensaje para preguntarle qué va a hacer en Navidad. Usted quiere contestarle, felicitarla y contarle sus planes.",
+          "destinatario": "Su amiga Claudia.",
+          "proposito": "Felicitar la Navidad, contar qué hace en Nochebuena y qué regalo va a hacer o recibir.",
+          "instrucciones": "",
+          "puntosGuia": [
+            "Saludar",
+            "Felicitar la Navidad",
+            "Decir qué hace en Nochebuena",
+            "Contar qué regalo va a hacer o recibir",
+            "Despedirse"
+          ],
+          "minPalabras": 30,
+          "maxPalabras": 40,
+          "material": {
+            "tipo": "texto",
+            "contenido": "¡Hola! Ya es Navidad. ¿Qué vas a hacer en Nochebuena? ¿Con quién? ¿Qué regalos vas a hacer? Cuéntame. Un beso, Claudia.",
+            "palabras": 22,
+            "guionAudio": null
+          },
+          "modeloRespuesta": "Hola, Claudia:\n¡Feliz Navidad! En Nochebuena ceno con mis amigos chinos en mi piso. Cocinamos dumplings y comemos turrón. Voy a regalar a mi madre un pañuelo y quiero un libro de España. Un beso, Wei.",
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Contesta a Claudia: la felicita, dice qué hace en Nochebuena y habla de un regalo, con la extensión pedida."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No contesta a las preguntas o el mensaje no es una felicitación de Navidad."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia y cohesión",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Ordena el mensaje (saludo, felicitación, planes, regalo y despedida) y une ideas con y, pero, porque."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Las ideas están desordenadas o sin conectores y no se entiende qué hace en Navidad."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección gramatical y léxica",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa el presente y ir a + infinitivo (ceno con amigos, voy a regalar) con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de verbos o de concordancia dificultan entender los planes."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico de la Navidad (Nochebuena, regalo, cena, familia, turrón, feliz Navidad)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "El léxico es muy escaso y repite siempre las mismas palabras."
+                }
+              ]
+            }
+          ],
+          "atomoId": "A1-E2-024"
+        }
+      ]
+    },
+    {
+      "prueba": 4,
+      "nombre": "Expresión e interacción orales",
+      "duracion": 10,
+      "preparacion": 10,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Presentación personal",
+          "tiempo": "1-2 min",
+          "genero": "presentación personal",
+          "subgenero": "la Navidad en mi familia",
+          "ambito": "personal",
+          "subtema": "",
+          "instrucciones": "Usted está en una cena de Navidad en casa de una amiga española y conoce a otros invitados. Preséntese y cuénteles cómo celebra la Navidad en su familia durante uno o dos minutos.",
+          "opciones": [],
+          "propuestas": [],
+          "puntosGuia": [
+            "Su nombre y su edad",
+            "Su país y su ciudad",
+            "Con quién celebra la Navidad",
+            "Qué comida come en esas fiestas",
+            "Qué regalos hace o recibe",
+            "Cuánto tiempo lleva en España"
+          ],
+          "foto": null,
+          "cuadernilloCandidato": "LÁMINA · TAREA 1: PRESENTACIÓN PERSONAL\nEstá en una cena de Navidad en casa de una amiga y conoce a otros invitados. Preséntese (1-2 minutos) con estas ideas:\n• Me llamo... y tengo... años.\n• Soy de... Vivo en...\n• En Navidad estoy con...\n• Comemos...\n• Mis regalos...\nPuede tomar notas durante la preparación.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Contacto inicial",
+                "tiempo": "1 min",
+                "queHace": "Saluda como invitado y hace preguntas sencillas sobre la cena para crear confianza.",
+                "preguntas": [
+                  "Hola, ¿qué tal? ¿Es usted amigo de Marta?",
+                  "¿Le gusta la cena?",
+                  "¿Cómo se llama?"
+                ]
+              },
+              {
+                "fase": "Tarea 1 · monólogo",
+                "tiempo": "1-2 min",
+                "queHace": "Pide la presentación y escucha sin interrumpir; anota datos para la escala.",
+                "preguntas": [
+                  "Cuénteme, preséntese un poco, por favor.",
+                  "Hable de cómo celebra la Navidad su familia."
+                ]
+              },
+              {
+                "fase": "Cierre de la tarea",
+                "tiempo": "30 s",
+                "queHace": "Comenta algo positivo y anuncia el siguiente paso.",
+                "preguntas": [
+                  "Muy bien, gracias.",
+                  "¿Le gusta la Navidad en España?"
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Con quién celebra la Navidad?",
+              "¿Qué come en Nochebuena?",
+              "¿Hace regalos?",
+              "¿Desde cuándo vive en España?",
+              "¿Puede repetir el nombre de su ciudad?"
+            ],
+            "siSeBloquea": "El entrevistador usa preguntas de sí/no («¿Celebra la Navidad con su familia?») para desbloquear, señala un punto de la lámina y da tiempo. Si el candidato se queda callado más de diez segundos, reformula con palabras más fáciles y acepta respuestas de una o dos palabras.",
+            "tiempos": "1-2 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se presenta ante los invitados: da sus datos y cuenta cómo celebra la Navidad (con quién, qué comida, qué regalos)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No habla de la Navidad ni de su familia o se limita a decir su nombre."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sostiene uno o dos minutos de presentación con pausas cortas, sin abandonar el turno."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Se bloquea, deja frases sin terminar o espera en silencio a que el entrevistador lo ayude."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se entienden los datos (edad, ciudad, comida) pese al acento extranjero."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La articulación confusa impide entender con quién celebra la Navidad o qué come."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Produce oraciones sencillas correctas (celebro la Navidad con, comemos, mi madre prepara) con algún error leve."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de concordancia o de verbos, o el uso de otra lengua, dificultan comprender lo que dice."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico de la Navidad y la familia (Nochebuena, cena, regalo, familia, turrón, abuelos) para cubrir los puntos."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para hablar de la comida o los regalos: deja los puntos sin tratar."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Presenta primero su identidad y después la Navidad, en un orden que el oyente puede seguir."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Mezcla identidad, comida y regalos sin orden ni conectores."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "Buenas noches. Me llamo Li Wei y tengo veinticinco años. Soy de China, de la ciudad de Nanjing. En Navidad estoy en Salamanca con mis amigos. Cenamos en mi piso: comemos dumplings, jamón y turrón. Hacemos pequeños regalos y cantamos. Vivo en España desde septiembre.",
+          "atomoId": "A1-O1-024"
+        },
+        {
+          "num": 2,
+          "titulo": "Exposición de un tema",
+          "tiempo": "2-3 min",
+          "genero": "exposición de un tema",
+          "subgenero": "la Nochebuena",
+          "ambito": "personal",
+          "subtema": "",
+          "instrucciones": "Elija tres de las cinco opciones de la lámina y hable durante dos o tres minutos de la Nochebuena. El entrevistador no interviene.",
+          "opciones": [
+            "¿Dónde pasa la Nochebuena?",
+            "¿Con quién cena?",
+            "¿Qué comida prepara o come?",
+            "¿Qué regalos hace o recibe?",
+            "¿Qué le gusta hacer en estas fiestas?"
+          ],
+          "propuestas": [],
+          "puntosGuia": [
+            "Dónde pasa la Nochebuena",
+            "Con quién cena",
+            "Qué comida prepara o come",
+            "Qué regalos hace o recibe",
+            "Qué le gusta hacer en estas fiestas"
+          ],
+          "foto": null,
+          "cuadernilloCandidato": "LÁMINA · TAREA 2: EXPOSICIÓN DE UN TEMA\nTema: LA NOCHEBUENA (2-3 minutos). Elija TRES de estas cinco opciones:\n1. Paso la Nochebuena en...\n2. Ceno con...\n3. Comemos...\n4. Los regalos...\n5. En estas fiestas me gusta...\nPuede tomar notas durante la preparación.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura de la tarea",
+                "tiempo": "30 s",
+                "queHace": "Presenta el tema de la lámina y confirma que el candidato ha elegido tres opciones.",
+                "preguntas": [
+                  "Hable ahora de la Nochebuena, por favor.",
+                  "Elija tres opciones. Tiene dos o tres minutos."
+                ]
+              },
+              {
+                "fase": "Exposición",
+                "tiempo": "2-3 min",
+                "queHace": "No interviene; anota qué opciones trata y cómo se expresa.",
+                "preguntas": []
+              },
+              {
+                "fase": "Cierre de la tarea",
+                "tiempo": "30 s",
+                "queHace": "Da las gracias y enlaza con la conversación posterior.",
+                "preguntas": [
+                  "Muy bien, gracias.",
+                  "Seguimos hablando."
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Dónde cena en Nochebuena?",
+              "¿Quién prepara la cena?",
+              "¿Qué postre come?",
+              "¿Qué regalo le gusta recibir?",
+              "¿Puede repetir, por favor?"
+            ],
+            "siSeBloquea": "El entrevistador usa preguntas simples («¿Con quién cena?») y lee una opción de la lámina. Si el candidato no responde, reduce la pregunta a una elección simple y espera sin responder por él.",
+            "tiempos": "2-3 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Habla de la Nochebuena con al menos tres opciones de la lámina (lugar, personas, comida, regalos o gustos) y datos concretos."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No concreta ninguna opción de la Nochebuena o se limita a una frase general."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Habla dos o tres minutos con ritmo constante y pausas breves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Responde con dos frases y se detiene, o repite lo mismo hasta agotar el tiempo."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se entienden las comidas, las personas y los regalos que menciona, con acento extranjero."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La pronunciación confusa impide entender qué cena o con quién."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Emplea correctamente el presente (cenamos, mi madre cocina, recibo un libro) con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de verbos o de concordancia dificultan seguir lo que cuenta."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico de la Nochebuena (cena, regalo, familia, turrón, postre, villancico) para las opciones elegidas."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para describir su Nochebuena: la exposición no cubre tres opciones."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sigue un orden claro (dónde, con quién, qué comen) y enlaza con y, después y también."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Enumera datos sin orden ni conectores y no se puede seguir la exposición."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "En Nochebuena ceno en casa de mi amiga Marta. Estamos ocho personas. Comemos sopa, cordero y turrón de postre. Mi regalo es un libro y yo regalo dulces de China. Me gusta cantar villancicos con todos.",
+          "atomoId": "A1-O2-024"
+        },
+        {
+          "num": 3,
+          "titulo": "Conversación con el entrevistador",
+          "tiempo": "3-4 min",
+          "genero": "conversación",
+          "subgenero": "preguntas sobre la Navidad y las tradiciones",
+          "ambito": "público",
+          "subtema": "",
+          "instrucciones": "El entrevistador le hará preguntas sobre la Navidad en su país y en España. Después, usted hará dos preguntas al entrevistador sobre el mismo tema. Puede usar sus notas.",
+          "opciones": [],
+          "propuestas": [],
+          "puntosGuia": [
+            "Responder a las preguntas con frases completas",
+            "Dar detalles (fechas, comidas, regalos)",
+            "Hacer dos preguntas al entrevistador",
+            "Despedirse con una fórmula de cortesía"
+          ],
+          "foto": null,
+          "cuadernilloCandidato": "LÁMINA · TAREA 3: CONVERSACIÓN (3-4 minutos)\nEl entrevistador le hará preguntas sobre la Navidad. Ejemplos:\n• ¿Se celebra la Navidad en su país?\n• ¿Qué comida preparan en estas fechas?\n• ¿Qué regalos hace usted?\nDespués, FORMULE DOS PREGUNTAS. Ideas:\n• ¿Y usted? ¿Con quién celebra la Nochebuena?\n• ¿Qué come usted el día de Reyes?\nPuede anotar sus dos preguntas durante la preparación.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura de la conversación",
+                "tiempo": "30 s",
+                "queHace": "Inicia el intercambio con una pregunta general sobre la Navidad para dar confianza.",
+                "preguntas": [
+                  "Ya es Navidad. ¿Le gusta esta época del año?",
+                  "¿Se celebra la Navidad en su país?"
+                ]
+              },
+              {
+                "fase": "Preguntas del entrevistador",
+                "tiempo": "2 min",
+                "queHace": "Pide detalles concretos sobre fechas, comidas y regalos, y da tiempo para responder.",
+                "preguntas": [
+                  "¿Qué comida preparan en estas fechas?",
+                  "¿Qué regalos hace usted?",
+                  "¿Qué hace el día de Año Nuevo?",
+                  "¿Conoce la fiesta de los Reyes Magos?"
+                ]
+              },
+              {
+                "fase": "Preguntas del candidato",
+                "tiempo": "1 min",
+                "queHace": "Cede el turno al candidato para sus dos preguntas y responde con naturalidad.",
+                "preguntas": [
+                  "Ahora pregúnteme usted algo sobre la Navidad.",
+                  "¿Qué quiere saber?"
+                ]
+              },
+              {
+                "fase": "Cierre",
+                "tiempo": "30 s",
+                "queHace": "Agradece el intercambio y cierra la prueba.",
+                "preguntas": [
+                  "Gracias, muy interesante.",
+                  "Feliz Navidad y hasta luego."
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Puede repetir?",
+              "¿Y en su ciudad?",
+              "¿Cenan en familia?",
+              "¿Qué regalo quiere recibir?",
+              "¿Le gustan los dulces de Navidad?"
+            ],
+            "siSeBloquea": "El entrevistador usa preguntas de sí/no sobre la Navidad y pide una palabra o una frase. Si el candidato no responde, cambia a otra pregunta fácil y retoma después; si no hace sus preguntas, se lo recuerda señalando la lámina.",
+            "tiempos": "3-4 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Responde sobre la Navidad en su país y en España con datos concretos y formula dos preguntas al entrevistador sobre el mismo tema."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No da información sobre la Navidad o no formula preguntas, y la interacción queda incompleta."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sostiene el intercambio tres o cuatro minutos con respuestas ágiles y turnos bien gestionados."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Responde con monosílabos, necesita ayuda constante o deja silencios largos."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se entienden las fechas, las comidas y los regalos, pese al acento extranjero."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La pronunciación impide entender qué comida o qué fechas menciona."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente el presente y las expresiones de tiempo y lugar (el veinticuatro cenamos, en mi país comemos) con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Errores de tiempos o de preposiciones dificultan comprender la información."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico de la Navidad (Nochebuena, regalo, cena, Reyes Magos, turrón, villancico) para responder y preguntar."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras de Navidad: las respuestas quedan muy limitadas."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sus respuestas se ajustan a la pregunta y sus dos preguntas mantienen el hilo del tema de la Navidad."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Contesta con información ajena a la pregunta o formula preguntas sin relación con el tema."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "—¿Se celebra la Navidad en su país?\n—En China hay poca Navidad, pero en las ciudades hay luces y regalos.\n—¿Y qué hace usted en esas fechas?\n—Voy a cenar con mis amigos y como dulces.\n—Ahora pregúnteme usted.\n—¿Y usted? ¿Con quién celebra la Nochebuena? ¿Qué come el día de Reyes?",
+          "atomoId": "A1-O3-024"
+        }
+      ]
+    }
+  ],
+  "claves": {
+    "lectura": [
+      {
+        "tarea": 1,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Te escribo desde Valencia porque ya es Navidad y quiero contarte cómo celebramos estas fiestas en mi familia.»",
+            "fraseSoporte": "Te escribo desde Valencia porque ya es Navidad y quiero contarte cómo celebramos estas fiestas en mi familia."
+          },
+          {
+            "num": 2,
+            "correcta": 2,
+            "justificacion": "El texto dice: «El día veinticuatro por la noche es Nochebuena y cenamos todos juntos en casa de mis abuelos.»",
+            "fraseSoporte": "El día veinticuatro por la noche es Nochebuena y cenamos todos juntos en casa de mis abuelos."
+          },
+          {
+            "num": 3,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Mi abuela hace una sopa de pescado y mi padre compra el turrón en una tienda del barrio.»",
+            "fraseSoporte": "Mi abuela hace una sopa de pescado y mi padre compra el turrón en una tienda del barrio."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Los regalos no llegan en Nochebuena, sino el día seis de enero, con los Reyes Magos.»",
+            "fraseSoporte": "Los regalos no llegan en Nochebuena, sino el día seis de enero, con los Reyes Magos."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Este año yo quiero un libro de cocina china.»",
+            "fraseSoporte": "Este año yo quiero un libro de cocina china."
+          }
+        ]
+      },
+      {
+        "tarea": 2,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 2,
+            "justificacion": "El anuncio C (Sorteo de Navidad) dice: «El gran sorteo de Navidad es el veintidós de diciembre por la mañana. Los décimos se compran en las tiendas del sorteo y cuestan veinte euros.»",
+            "fraseSoporte": "El gran sorteo de Navidad es el veintidós de diciembre por la mañana. Los décimos se compran en las tiendas del sorteo y cuestan veinte euros."
+          },
+          {
+            "num": 2,
+            "correcta": 3,
+            "justificacion": "El anuncio D (Pista de hielo) dice: «La pista de hielo del parque está abierta todos los días, de las diez de la mañana a las nueve de la noche. Se pueden alquilar los patines por tres euros.»",
+            "fraseSoporte": "La pista de hielo del parque está abierta todos los días, de las diez de la mañana a las nueve de la noche. Se pueden alquilar los patines por tres euros."
+          },
+          {
+            "num": 3,
+            "correcta": 6,
+            "justificacion": "El anuncio G (Taller de adornos) dice: «En la biblioteca hay un taller para hacer adornos de Navidad con papel. Los niños de seis a diez años pueden venir el sábado por la mañana.»",
+            "fraseSoporte": "En la biblioteca hay un taller para hacer adornos de Navidad con papel. Los niños de seis a diez años pueden venir el sábado por la mañana."
+          },
+          {
+            "num": 4,
+            "correcta": 5,
+            "justificacion": "El anuncio F (Horario del supermercado) dice: «El veinticuatro de diciembre, Nochebuena, el supermercado cierra a las cuatro de la tarde. En Navidad y en Año Nuevo está cerrado todo el día.»",
+            "fraseSoporte": "El veinticuatro de diciembre, Nochebuena, el supermercado cierra a las cuatro de la tarde. En Navidad y en Año Nuevo está cerrado todo el día."
+          },
+          {
+            "num": 5,
+            "correcta": 1,
+            "justificacion": "El anuncio B (Cabalgata de Reyes) dice: «La cabalgata de los Reyes Magos sale el cinco de enero a las seis de la tarde. Los niños reciben caramelos y el desfile termina en el ayuntamiento.»",
+            "fraseSoporte": "La cabalgata de los Reyes Magos sale el cinco de enero a las seis de la tarde. Los niños reciben caramelos y el desfile termina en el ayuntamiento."
+          },
+          {
+            "num": 6,
+            "correcta": 4,
+            "justificacion": "El anuncio E (Concierto de villancicos) dice: «El coro del colegio canta villancicos el viernes a las siete en el teatro San Roque. Después hay chocolate caliente para todos.»",
+            "fraseSoporte": "El coro del colegio canta villancicos el viernes a las siete en el teatro San Roque. Después hay chocolate caliente para todos."
+          }
+        ]
+      },
+      {
+        "tarea": 3,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El anuncio B (Verde Luz) dice: «Vendemos árboles de Navidad grandes y pequeños, luces y bolas de colores. Llevamos el árbol a tu casa si compras más de cincuenta euros.»",
+            "fraseSoporte": "Vendemos árboles de Navidad grandes y pequeños, luces y bolas de colores. Llevamos el árbol a tu casa si compras más de cincuenta euros."
+          },
+          {
+            "num": 2,
+            "correcta": 7,
+            "justificacion": "El anuncio H (Vacaciones divertidas) dice: «Cuidamos a los niños de tres a ocho años durante las vacaciones de Navidad, de nueve a una. Hacemos juegos y dibujos.»",
+            "fraseSoporte": "Cuidamos a los niños de tres a ocho años durante las vacaciones de Navidad, de nueve a una. Hacemos juegos y dibujos."
+          },
+          {
+            "num": 3,
+            "correcta": 5,
+            "justificacion": "El anuncio F (Postal Express) dice: «Tarjetas y postales de Navidad con tu foto. Las hacemos en una hora y las enviamos por correo a otro país.»",
+            "fraseSoporte": "Tarjetas y postales de Navidad con tu foto. Las hacemos en una hora y las enviamos por correo a otro país."
+          },
+          {
+            "num": 4,
+            "correcta": 6,
+            "justificacion": "El anuncio G (Restaurante La Plaza) dice: «Menú especial de Nochebuena y de Nochevieja para grupos grandes. Hay que reservar mesa por teléfono antes del veinte de diciembre.»",
+            "fraseSoporte": "Menú especial de Nochebuena y de Nochevieja para grupos grandes. Hay que reservar mesa por teléfono antes del veinte de diciembre."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "El anuncio C (Cestas de Navidad) dice: «Hacemos cestas con jamón, queso, vino y turrón para regalar a la familia o a los compañeros de trabajo. Las llevamos a la oficina.»",
+            "fraseSoporte": "Hacemos cestas con jamón, queso, vino y turrón para regalar a la familia o a los compañeros de trabajo. Las llevamos a la oficina."
+          },
+          {
+            "num": 6,
+            "correcta": 4,
+            "justificacion": "El anuncio E (Disfraces Fiesta) dice: «Tenemos trajes de Papá Noel, de rey mago y de elfo para fiestas de colegio y de empresa. Los puedes recoger el mismo día.»",
+            "fraseSoporte": "Tenemos trajes de Papá Noel, de rey mago y de elfo para fiestas de colegio y de empresa. Los puedes recoger el mismo día."
+          }
+        ]
+      },
+      {
+        "tarea": 4,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 0,
+            "justificacion": "El texto dice: «El mercadillo de la plaza Mayor abre todos los días del quince de diciembre al seis de enero, de once de la mañana a nueve de la noche.»",
+            "fraseSoporte": "El mercadillo de la plaza Mayor abre todos los días del quince de diciembre al seis de enero, de once de la mañana a nueve de la noche."
+          },
+          {
+            "num": 2,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Allí puedes comprar adornos, dulces y regalos hechos a mano.»",
+            "fraseSoporte": "Allí puedes comprar adornos, dulces y regalos hechos a mano."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «El sábado veintiuno hay un concierto de villancicos en el teatro a las siete de la tarde, y la entrada es gratis.»",
+            "fraseSoporte": "El sábado veintiuno hay un concierto de villancicos en el teatro a las siete de la tarde, y la entrada es gratis."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El texto dice: «El sábado veintiuno hay un concierto de villancicos en el teatro a las siete de la tarde, y la entrada es gratis.»",
+            "fraseSoporte": "El sábado veintiuno hay un concierto de villancicos en el teatro a las siete de la tarde, y la entrada es gratis."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "El texto dice: «El veinticuatro de diciembre no hay mercadillo por la tarde, porque es Nochebuena y todas las familias cenan en casa.»",
+            "fraseSoporte": "El veinticuatro de diciembre no hay mercadillo por la tarde, porque es Nochebuena y todas las familias cenan en casa."
+          },
+          {
+            "num": 6,
+            "correcta": 2,
+            "justificacion": "El texto dice: «El día treinta y uno, la gente come las doce uvas en la plaza Mayor para recibir el Año Nuevo, y la fiesta empieza a medianoche.»",
+            "fraseSoporte": "El día treinta y uno, la gente come las doce uvas en la plaza Mayor para recibir el Año Nuevo, y la fiesta empieza a medianoche."
+          },
+          {
+            "num": 7,
+            "correcta": 1,
+            "justificacion": "El texto dice: «El cinco de enero llegan los Reyes Magos en la cabalgata, que sale a las seis de la tarde del parque y termina en la plaza.»",
+            "fraseSoporte": "El cinco de enero llegan los Reyes Magos en la cabalgata, que sale a las seis de la tarde del parque y termina en la plaza."
+          },
+          {
+            "num": 8,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Para ir al centro en estos días, puede usar los autobuses 4 y 7, que pasan cada diez minutos.»",
+            "fraseSoporte": "Para ir al centro en estos días, puede usar los autobuses 4 y 7, que pasan cada diez minutos."
+          }
+        ]
+      }
+    ],
+    "auditiva": [
+      {
+        "tarea": 1,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El audio dice: «Cenamos a las nueve y media, pero llegamos a las ocho para ayudar a mi madre.»",
+            "fraseSoporte": "Cenamos a las nueve y media, pero llegamos a las ocho para ayudar a mi madre."
+          },
+          {
+            "num": 2,
+            "correcta": 2,
+            "justificacion": "El audio dice: «Quiero el juego de mesa, por favor.»",
+            "fraseSoporte": "Quiero el juego de mesa, por favor."
+          },
+          {
+            "num": 3,
+            "correcta": 0,
+            "justificacion": "El audio dice: «Cuesta cuatro euros, pero tres cajas cuestan diez euros.»",
+            "fraseSoporte": "Cuesta cuatro euros, pero tres cajas cuestan diez euros."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El audio dice: «Voy a Sevilla con mi familia y vuelvo el cinco de enero.»",
+            "fraseSoporte": "Voy a Sevilla con mi familia y vuelvo el cinco de enero."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "El audio dice: «Vamos a comer sopa y cordero, y de postre hay un pastel de chocolate.»",
+            "fraseSoporte": "Vamos a comer sopa y cordero, y de postre hay un pastel de chocolate."
+          }
+        ]
+      },
+      {
+        "tarea": 2,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 4,
+            "justificacion": "El audio dice: «Mañana voy al mercadillo de Navidad a comprar adornos para el árbol.»",
+            "fraseSoporte": "Mañana voy al mercadillo de Navidad a comprar adornos para el árbol."
+          },
+          {
+            "num": 2,
+            "correcta": 6,
+            "justificacion": "El audio dice: «El sábado a las seis hay una cabalgata de Reyes Magos en el centro.»",
+            "fraseSoporte": "El sábado a las seis hay una cabalgata de Reyes Magos en el centro."
+          },
+          {
+            "num": 3,
+            "correcta": 7,
+            "justificacion": "El audio dice: «Para Nochebuena preparo sopa y cordero. Tú trae el turrón, por favor.»",
+            "fraseSoporte": "Para Nochebuena preparo sopa y cordero. Tú trae el turrón, por favor."
+          },
+          {
+            "num": 4,
+            "correcta": 2,
+            "justificacion": "El audio dice: «Su patinete rojo ya está en la tienda.»",
+            "fraseSoporte": "Su patinete rojo ya está en la tienda."
+          },
+          {
+            "num": 5,
+            "correcta": 1,
+            "justificacion": "El audio dice: «El treinta y uno vamos a tomar las doce uvas en casa de Pablo.»",
+            "fraseSoporte": "El treinta y uno vamos a tomar las doce uvas en casa de Pablo."
+          }
+        ]
+      },
+      {
+        "tarea": 3,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 3,
+            "justificacion": "El audio dice: «Trabajo en una tienda de juguetes y en Navidad trabajo mucho.»",
+            "fraseSoporte": "Trabajo en una tienda de juguetes y en Navidad trabajo mucho."
+          },
+          {
+            "num": 2,
+            "correcta": 4,
+            "justificacion": "El audio dice: «Somos doce personas, porque vienen mis hermanos y mis tíos.»",
+            "fraseSoporte": "Somos doce personas, porque vienen mis hermanos y mis tíos."
+          },
+          {
+            "num": 3,
+            "correcta": 7,
+            "justificacion": "El audio dice: «De postre siempre hay turrón y fruta.»",
+            "fraseSoporte": "De postre siempre hay turrón y fruta."
+          },
+          {
+            "num": 4,
+            "correcta": 0,
+            "justificacion": "El audio dice: «Después de cenar, toda la familia canta villancicos.»",
+            "fraseSoporte": "Después de cenar, toda la familia canta villancicos."
+          },
+          {
+            "num": 5,
+            "correcta": 5,
+            "justificacion": "El audio dice: «El día veinticinco comemos en casa y descansamos.»",
+            "fraseSoporte": "El día veinticinco comemos en casa y descansamos."
+          },
+          {
+            "num": 6,
+            "correcta": 9,
+            "justificacion": "El audio dice: «En Nochevieja voy con mis amigos a la plaza y tomamos las doce uvas a medianoche.»",
+            "fraseSoporte": "En Nochevieja voy con mis amigos a la plaza y tomamos las doce uvas a medianoche."
+          },
+          {
+            "num": 7,
+            "correcta": 1,
+            "justificacion": "El audio dice: «Mi hijo Bruno quiere un balón de fútbol de regalo.»",
+            "fraseSoporte": "Mi hijo Bruno quiere un balón de fútbol de regalo."
+          },
+          {
+            "num": 8,
+            "correcta": 8,
+            "justificacion": "El audio dice: «no me gusta comprar regalos en el centro por la gente.»",
+            "fraseSoporte": "no me gusta comprar regalos en el centro por la gente."
+          }
+        ]
+      },
+      {
+        "tarea": 4,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 2,
+            "justificacion": "El audio dice: «Voy a ir a Granada con mi familia.»",
+            "fraseSoporte": "Voy a ir a Granada con mi familia."
+          },
+          {
+            "num": 2,
+            "correcta": 0,
+            "justificacion": "El audio dice: «Salimos el veintitrés de diciembre en coche y volvemos el dos de enero.»",
+            "fraseSoporte": "Salimos el veintitrés de diciembre en coche y volvemos el dos de enero."
+          },
+          {
+            "num": 3,
+            "correcta": 1,
+            "justificacion": "El audio dice: «Para mi padre compro una bufanda, y para mi madre, un libro de cocina.»",
+            "fraseSoporte": "Para mi padre compro una bufanda, y para mi madre, un libro de cocina."
+          },
+          {
+            "num": 4,
+            "correcta": 0,
+            "justificacion": "El audio dice: «Para mi hermana voy a comprar un perfume y para mis sobrinos, unos juguetes.»",
+            "fraseSoporte": "Para mi hermana voy a comprar un perfume y para mis sobrinos, unos juguetes."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "El audio dice: «Yo quiero unas zapatillas deportivas, pero mis padres no lo saben.»",
+            "fraseSoporte": "Yo quiero unas zapatillas deportivas, pero mis padres no lo saben."
+          },
+          {
+            "num": 6,
+            "correcta": 1,
+            "justificacion": "El audio dice: «Mi abuela hace un roscón grande y toda la familia come en su casa.»",
+            "fraseSoporte": "Mi abuela hace un roscón grande y toda la familia come en su casa."
+          },
+          {
+            "num": 7,
+            "correcta": 2,
+            "justificacion": "El audio dice: «En Granada también comemos roscón, pero lo compramos en una tienda.»",
+            "fraseSoporte": "En Granada también comemos roscón, pero lo compramos en una tienda."
+          }
+        ]
+      }
+    ]
+  },
+  "evaluacion": {
+    "grupo1": {
+      "pruebas": [
+        1,
+        3
+      ],
+      "max": 50,
+      "minimo": 30
+    },
+    "grupo2": {
+      "pruebas": [
+        2,
+        4
+      ],
+      "max": 50,
+      "minimo": 30
+    },
+    "total": 100,
+    "criterio": "APTO si ≥30,00 puntos en cada grupo"
+  },
+  "nuevo": true,
+  "fecha": "2026-12-18",
+  "generadoCon": "plantilla A1-02",
+  "avisosExaminador": [],
+  "rondas": 1
+}
