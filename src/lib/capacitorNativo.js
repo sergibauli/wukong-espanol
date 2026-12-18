@@ -5,8 +5,8 @@
 // tener alguno de los plugins.
 //
 // Qué hace (solo dentro de la app; en la web no hace nada):
-// - html.app-nativa para los estilos de app (también con ?nativa=1 o localStorage.forzar_nativa = "1",
-//   para probarlo en el navegador del ordenador; ?nativa=0 lo quita).
+// - html.app-nativa para los estilos de app (también en la web instalada o en un teléfono; ?nativa=1 / ?nativa=0 lo fuerzan,
+//   y se recuerda en este dispositivo).
 // - Botón «atrás» de Android: cierra la capa abierta o vuelve atrás; en la pantalla de inicio,
 //   «Pulsa otra vez para salir» y la segunda pulsación en 2 s cierra la app.
 // - Vibración con el motor háptico del móvil (vibrarNativo), teclado (html.escribiendo y --teclado),
@@ -64,8 +64,21 @@ function pideModoNativa() {
     const consulta = `${location.search}&${location.hash.split("?")[1] || ""}`;
     const valor = new URLSearchParams(consulta.replace(/^\?/, "")).get("nativa");
     if (valor === "1") localStorage.setItem("forzar_nativa", "1");
-    if (valor === "0") localStorage.removeItem("forzar_nativa");
-    return localStorage.getItem("forzar_nativa") === "1";
+    if (valor === "0") localStorage.setItem("forzar_nativa", "0");
+    const forzado = localStorage.getItem("forzar_nativa");
+    if (forzado === "1") return true;
+    if (forzado === "0") return false; // ?nativa=0 vuelve a la web clásica en este dispositivo
+  } catch {}
+  return webComoApp();
+}
+
+// La web también se muestra como app: instalada en la pantalla de inicio (PWA) o en el navegador de un teléfono.
+// Tabletas (lado corto ≥ 768 px) y ordenadores siguen con la web clásica.
+function webComoApp() {
+  try {
+    const instalada = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
+    const telefono = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 768;
+    return instalada || telefono;
   } catch {
     return false;
   }
