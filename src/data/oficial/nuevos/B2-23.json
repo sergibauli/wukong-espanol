@@ -1,0 +1,2553 @@
+{
+ "nivel": "B2",
+ "modelo": 23,
+ "codigo": "B2-23",
+ "titulo": "DELE B2 · Simulacro nuevo 23",
+ "temaCentral": "La emancipación juvenil y el acceso a la vivienda",
+ "ambito": "publico",
+ "matriz": {
+  "generosLectura": [
+   "texto expositivo",
+   "texto expositivo personal",
+   "noticia",
+   "biografía"
+  ],
+  "tiposAudio": [
+   "conversación informal",
+   "conversación informal",
+   "entrevista radiofónica",
+   "monólogo de valoración",
+   "conferencia"
+  ],
+  "variedadesAudio": [
+   "España",
+   "Colombia",
+   "Uruguay"
+  ],
+  "situacionEscrita": "Ha escuchado en la radio que el ayuntamiento de Puerto de la Vega reducirá en un tercio las ayudas al alquiler joven el próximo año para destinar ese dinero a una zona comercial. Usted es portavoz de la asociación de jóvenes inquilinos del municipio y escribe una carta a la concejalía de vivienda. Cuenta con el apoyo de Samuel Peñalver Cano y de Aitana Ferrer Luna, y con el local de la librería Tinta Viva.",
+  "temaOral": "Valoración de propuestas: ayudas para emanciparse",
+  "fotoOral": "[FOTOGRAFÍA 1: Cuatro jóvenes preparando la cena en la cocina de un piso compartido, con una lista de tareas en la nevera y una pizarra de turnos de limpieza] [FOTOGRAFÍA 2: Un padre y su hijo cargando cajas en una furgoneta frente a un portal, mientras la madre observa desde la puerta y una vecina se despide]"
+ },
+ "pruebas": [
+  {
+   "prueba": 1,
+   "nombre": "Comprensión de lectura",
+   "duracion": 70,
+   "tareas": [
+    {
+     "num": 1,
+     "titulo": "La edad de irse de casa",
+     "instrucciones": "Usted va a leer un texto. Después, debe contestar a las preguntas (1-6). Seleccione la opción correcta (a / b / c).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "opcion_multiple",
+     "genero": "texto expositivo",
+     "subgenero": "texto sociológico",
+     "ambito": "publico",
+     "subtema": "por qué los jóvenes tardan cada vez más en independizarse",
+     "texto": "Durante décadas se dio por sentado que la juventud terminaba el día en que uno se marchaba de la casa familiar. Hoy esa frontera se ha desplazado tanto que, en España, la edad media de emancipación supera los treinta años. En otros países del sur de Europa la cifra no es muy distinta. Los medios suelen explicarlo con una palabra, comodidad, que la sociología considera un diagnóstico perezoso. Quien ha estudiado el fenómeno sabe que casi nadie renuncia a su autonomía por gusto, sino porque las cuentas no salen.\n\nEl alquiler medio de un piso pequeño en una gran ciudad absorbe ya más de la mitad de un salario de entrada. Además, los contratos temporales dificultan que un banco conceda una hipoteca o que un propietario acepte a un inquilino sin avalista. A esto se suma una paradoja que los especialistas llaman la trampa de la estabilidad. Para conseguir un empleo estable se necesita experiencia; para conseguir experiencia hay que moverse hacia donde está el trabajo, y moverse cuesta justo lo que el sueldo no permite. El resultado es una generación que retrasa decisiones, desde tener hijos hasta cambiar de ciudad, no porque no quiera, sino porque no puede.\n\nConviene, sin embargo, no caer en el catastrofismo. La convivencia prolongada con los padres tiene también una cara que rara vez aparece en las estadísticas. Muchas familias la viven sin conflicto y como una forma de solidaridad entre generaciones. Además, buena parte de los jóvenes que siguen en casa aportan dinero a la economía doméstica o cuidan de sus abuelos. La socióloga Marta Lozano Prieto, autora de un estudio reciente, lo resume así: «No estamos ante una generación que se queda en casa. Estamos ante una generación que posterga una salida que desea y que, cuando llega, se produce de forma más abrupta».\n\nLo que preocupa a los expertos no es tanto la edad como la desigualdad. Quienes cuentan con ayuda familiar para el depósito de un alquiler o la entrada de un piso se emancipan antes y con mejores condiciones. Los demás dependen de compartir vivienda o de volver a casa tras un fracaso laboral. Las políticas públicas, del bono de alquiler a la construcción de vivienda protegida, han demostrado hasta ahora un alcance limitado, entre otras razones porque llegan tarde y a pocos. La pregunta de fondo, concluye Lozano, no es cuándo se marchan los jóvenes, sino qué margen real tienen para decidirlo.",
+     "tituloTexto": null,
+     "fuente": null,
+     "palabras": 404,
+     "material": {
+      "tipo": "opcion_multiple",
+      "bloques": [],
+      "enunciados": [],
+      "fragmentos": [],
+      "sobrantes": 0
+     },
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Según el texto, ¿cómo se explica con frecuencia que los jóvenes sigan en casa de sus padres?",
+       "opciones": [
+        "Por su desinterés por vivir de forma autónoma, algo que los estudios confirman.",
+        "Por su gusto por lo cómodo, una justificación que los especialistas juzgan superficial.",
+        "Por la tradición familiar, que según los expertos pesa más que el dinero."
+       ],
+       "correcta": 1,
+       "justificacion": "Los medios hablan de comodidad, pero la sociología descarta esa explicación por simplista.",
+       "fraseSoporte": "Los medios suelen explicarlo con una palabra, comodidad, que la sociología considera un diagnóstico perezoso"
+      },
+      {
+       "num": 2,
+       "enunciado": "¿En qué consiste la llamada «trampa de la estabilidad»?",
+       "opciones": [
+        "En que acceder a un empleo seguro exige una movilidad que el salario inicial no permite costear.",
+        "En que los contratos estables impiden cambiar de ciudad cuando surge una oportunidad.",
+        "En que los bancos solo conceden hipotecas a quienes ya tienen vivienda propia."
+       ],
+       "correcta": 0,
+       "justificacion": "Para lograr estabilidad hace falta experiencia, y esta obliga a desplazarse, algo que el sueldo no cubre.",
+       "fraseSoporte": "Para conseguir un empleo estable se necesita experiencia; para conseguir experiencia hay que moverse hacia donde está el trabajo, y moverse cuesta justo lo que el sueldo no permite"
+      },
+      {
+       "num": 3,
+       "enunciado": "¿Qué matiz introduce el tercer párrafo?",
+       "opciones": [
+        "Que la mayoría de los jóvenes prefiere quedarse con su familia por razones económicas.",
+        "Que los padres suelen oponerse a que sus hijos se marchen antes de los treinta años.",
+        "Que muchas familias viven la convivencia sin conflicto, como una forma de apoyo entre generaciones."
+       ],
+       "correcta": 2,
+       "justificacion": "El texto matiza el catastrofismo: para muchas familias la convivencia es una forma de apoyo mutuo.",
+       "fraseSoporte": "Muchas familias la viven sin conflicto y como una forma de solidaridad entre generaciones"
+      },
+      {
+       "num": 4,
+       "enunciado": "La cita de Marta Lozano Prieto sugiere que los jóvenes",
+       "opciones": [
+        "son una generación que pospone una salida que sí desea, aunque luego se produzca de golpe.",
+        "han renunciado a la independencia y se resignan a vivir con sus padres.",
+        "salen de casa pronto, pero vuelven con rapidez tras un fracaso laboral."
+       ],
+       "correcta": 0,
+       "justificacion": "Lozano defiende que no es una renuncia, sino un aplazamiento forzoso de algo que sí quieren.",
+       "fraseSoporte": "Estamos ante una generación que posterga una salida que desea"
+      },
+      {
+       "num": 5,
+       "enunciado": "¿Qué es lo que más inquieta a los especialistas?",
+       "opciones": [
+        "Que cada vez menos jóvenes quieran tener hijos o cambiar de ciudad.",
+        "Que las familias pierdan su capacidad de ayudar económicamente a sus hijos.",
+        "Que quienes disponen de apoyo económico de sus padres se independizan antes y en mejores condiciones."
+       ],
+       "correcta": 2,
+       "justificacion": "Los expertos temen la desigualdad: quien tiene apoyo familiar se independiza antes y en mejores condiciones.",
+       "fraseSoporte": "Quienes cuentan con ayuda familiar para el depósito de un alquiler o la entrada de un piso se emancipan antes y con mejores condiciones"
+      },
+      {
+       "num": 6,
+       "enunciado": "¿Qué valoración hace el texto de las políticas públicas?",
+       "opciones": [
+        "Han tenido un alcance limitado, pues no llegan a suficientes jóvenes ni a tiempo.",
+        "Han resuelto el problema en las grandes ciudades, pero no en los pueblos.",
+        "Han fracasado porque los jóvenes no conocen las ayudas disponibles."
+       ],
+       "correcta": 0,
+       "justificacion": "El texto las considera de alcance limitado porque llegan tarde y a pocas personas.",
+       "fraseSoporte": "han demostrado hasta ahora un alcance limitado, entre otras razones porque llegan tarde y a pocos"
+      }
+     ],
+     "atomoId": "B2-L1-023"
+    },
+    {
+     "num": 2,
+     "titulo": "Cuatro maneras de vivir la emancipación",
+     "instrucciones": "Usted va a leer cuatro textos. Relacione las preguntas (1-10) con los textos (A, B, C y D).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "relacionar",
+     "genero": "texto expositivo personal",
+     "subgenero": "testimonios",
+     "ambito": "publico",
+     "subtema": "cuatro personas hablan de cómo la vivienda condiciona la emancipación",
+     "texto": null,
+     "tituloTexto": null,
+     "fuente": null,
+     "palabras": null,
+     "material": {
+      "tipo": "relacionar",
+      "bloques": [
+       {
+        "letra": "A",
+        "titulo": "La joven que comparte piso",
+        "texto": "Me llamo Noelia Ferrer, tengo veintisiete años, soy diseñadora gráfica y llevo cuatro años compartiendo piso con tres personas. Al principio lo vi como algo provisional, pero ya he dejado de mirarlo así. Pago una habitación que se come más de la mitad de mi sueldo y, cuando hice números, comprendí que vivir sola equivalía a no ahorrar nada durante diez años. Lo curioso es que la convivencia me ha enseñado más de lo que esperaba: a negociar, a repartir gastos y a no vivir como una tragedia personal una discusión por la factura de la luz. Eso sí, si tuviera un contrato indefinido, me plantearía pedir una hipoteca; el problema es que mi sector funciona por proyectos y los proyectos terminan."
+       },
+       {
+        "letra": "B",
+        "titulo": "El padre de un hijo que no se va",
+        "texto": "Mi hijo tiene veintinueve años, un máster y un trabajo a media jornada, y vive con nosotros. Al principio me costaba aceptarlo, porque yo me marché de casa a los veinte y me parecía lo normal. Después entendí que comparar es injusto: mi primer alquiler costaba un tercio de mi sueldo y el suyo costaría el doble. Ahora no me inquieta que viva con nosotros, sino que acabe resignándose. Hemos pactado que aporte una cantidad mensual simbólica y que cada seis meses revisemos el plan: si surge una oferta de trabajo en otra ciudad, nadie va a retenerlo. Reconozco, eso sí, que a su madre le gustaría tenerlo cerca para siempre. Me llamo Alberto Sanz y soy ingeniero."
+       },
+       {
+        "letra": "C",
+        "titulo": "La propietaria de dos pisos",
+        "texto": "Soy propietaria de dos pisos que heredé de mis padres y los alquilo con contratos de cinco años. Me molesta que se nos presente a todos los caseros como especuladores, porque yo cobro menos que la media y, aun así, he tenido dos inquilinos que dejaron de pagar durante meses. Recuperar la vivienda por la vía judicial me llevó casi un año. Por eso entiendo que muchos propietarios prefieran no alquilar a jóvenes con sueldos precarios, aunque me parezca injusto. Si el Estado garantizara los cobros, alquilaría sin dudar a cualquiera; mientras tanto, pido avales, y sé que con eso excluyo a quien no tiene a nadie detrás. Me llamo Gloria Mena."
+       },
+       {
+        "letra": "D",
+        "titulo": "El concejal de vivienda",
+        "texto": "Soy Ismael Roca, concejal de vivienda de un municipio de cien mil habitantes. Hemos puesto en marcha un programa de vivienda protegida en suelo público, y el primer error que cometimos fue creer que bastaba con construir. Las listas de espera se llenaron de gente que cumplía los requisitos de ingresos, pero no los de arraigo, y muchos pisos tardaron en adjudicarse. Hoy damos prioridad a quienes ya viven o trabajan en el municipio y limitamos la reventa durante quince años para evitar el negocio. No pretendemos resolver el problema solos: sin una regulación del alquiler a escala nacional, lo que hagamos en un barrio será una gota en el océano. Aun así, cada familia que consigue una llave es una prueba de que se puede."
+       }
+      ],
+      "enunciados": [
+       "Teme que ciertas garantías dejen fuera a los inquilinos con menos recursos.",
+       "Comprobó al hacer cuentas que vivir sin compañeros le impediría ahorrar.",
+       "Admite que el planteamiento inicial de un programa público era erróneo.",
+       "Está dispuesto a que su familiar se marche si encuentra un buen empleo fuera.",
+       "Lamenta la espera judicial que sufrió para recuperar algo suyo.",
+       "Pone como condición para endeudarse tener una situación laboral estable.",
+       "Entiende mejor la situación de su hijo al comparar su juventud con la actual.",
+       "Valora lo que ha aprendido compartiendo casa con otras personas.",
+       "Considera que las medidas de un solo ayuntamiento no bastan sin una ley general.",
+       "Rechaza que se la tache de aprovechada por el simple hecho de alquilar."
+      ],
+      "fragmentos": [],
+      "sobrantes": 0
+     },
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Teme que ciertas garantías dejen fuera a los inquilinos con menos recursos.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 2,
+       "justificacion": "Gloria Mena admite que sus avales dejan fuera a quien no tiene respaldo familiar.",
+       "fraseSoporte": "pido avales, y sé que con eso excluyo a quien no tiene a nadie detrás"
+      },
+      {
+       "num": 2,
+       "enunciado": "Comprobó al hacer cuentas que vivir sin compañeros le impediría ahorrar.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 0,
+       "justificacion": "Noelia comprendió que vivir sola le impediría ahorrar durante años.",
+       "fraseSoporte": "vivir sola equivalía a no ahorrar nada durante diez años"
+      },
+      {
+       "num": 3,
+       "enunciado": "Admite que el planteamiento inicial de un programa público era erróneo.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 3,
+       "justificacion": "El concejal reconoce que su primer error fue pensar que bastaba con construir.",
+       "fraseSoporte": "el primer error que cometimos fue creer que bastaba con construir"
+      },
+      {
+       "num": 4,
+       "enunciado": "Está dispuesto a que su familiar se marche si encuentra un buen empleo fuera.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 1,
+       "justificacion": "Alberto Sanz dice que nadie retendrá a su hijo si surge trabajo en otra ciudad.",
+       "fraseSoporte": "si surge una oferta de trabajo en otra ciudad, nadie va a retenerlo"
+      },
+      {
+       "num": 5,
+       "enunciado": "Lamenta la espera judicial que sufrió para recuperar algo suyo.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 2,
+       "justificacion": "Gloria Mena cuenta que recuperar su vivienda por la vía judicial le llevó casi un año.",
+       "fraseSoporte": "Recuperar la vivienda por la vía judicial me llevó casi un año"
+      },
+      {
+       "num": 6,
+       "enunciado": "Pone como condición para endeudarse tener una situación laboral estable.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 0,
+       "justificacion": "Noelia solo se plantearía una hipoteca con un contrato indefinido.",
+       "fraseSoporte": "si tuviera un contrato indefinido, me plantearía pedir una hipoteca"
+      },
+      {
+       "num": 7,
+       "enunciado": "Entiende mejor la situación de su hijo al comparar su juventud con la actual.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 1,
+       "justificacion": "Alberto Sanz entiende que comparar su alquiler con el de su hijo es injusto.",
+       "fraseSoporte": "comparar es injusto: mi primer alquiler costaba un tercio de mi sueldo y el suyo costaría el doble"
+      },
+      {
+       "num": 8,
+       "enunciado": "Valora lo que ha aprendido compartiendo casa con otras personas.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 0,
+       "justificacion": "Noelia afirma que la convivencia le ha enseñado más de lo esperado.",
+       "fraseSoporte": "la convivencia me ha enseñado más de lo que esperaba"
+      },
+      {
+       "num": 9,
+       "enunciado": "Considera que las medidas de un solo ayuntamiento no bastan sin una ley general.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 3,
+       "justificacion": "El concejal sostiene que sin regulación nacional lo local es insuficiente.",
+       "fraseSoporte": "sin una regulación del alquiler a escala nacional, lo que hagamos en un barrio será una gota en el océano"
+      },
+      {
+       "num": 10,
+       "enunciado": "Rechaza que se la tache de aprovechada por el simple hecho de alquilar.",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "correcta": 2,
+       "justificacion": "Gloria Mena rechaza que se presente a todos los caseros como especuladores.",
+       "fraseSoporte": "Me molesta que se nos presente a todos los caseros como especuladores"
+      }
+     ],
+     "atomoId": "B2-L2-023"
+    },
+    {
+     "num": 3,
+     "titulo": "Un edificio para todas las edades",
+     "instrucciones": "Lea el siguiente texto, del que se han extraído seis fragmentos. A continuación lea los ocho fragmentos propuestos (A-H) y decida en qué lugar del texto (1-6) hay que colocar cada uno de ellos. HAY DOS FRAGMENTOS QUE NO TIENE QUE ELEGIR.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "fragmentos",
+     "genero": "noticia",
+     "subgenero": "noticia de sociedad",
+     "ambito": "publico",
+     "subtema": "un edificio donde conviven jóvenes y mayores a cambio de un alquiler reducido",
+     "texto": "El edificio de la calle Ruzafa número 14, en Valencia, abrió ayer sus puertas con un proyecto poco habitual. Son treinta viviendas pequeñas en las que conviven jóvenes de entre dieciocho y treinta años y personas mayores de sesenta y cinco. La iniciativa, promovida por el ayuntamiento y una cooperativa de vecinos, busca responder a dos problemas que rara vez se plantean juntos. Uno es la dificultad de los jóvenes para pagar un alquiler; el otro, la soledad de quienes viven solos en pisos demasiado grandes. ______\n\nLos inquilinos pagan un precio muy inferior al del mercado, pero a cambio firman un compromiso: dedicar al menos tres horas semanales a actividades comunes, desde cuidar el huerto de la azotea hasta ayudar con las gestiones digitales de sus vecinos mayores. «No es una obra de caridad, es un intercambio», insiste Elvira Casas Mora, arquitecta del proyecto. ______ Los espacios compartidos, como la cocina de la planta baja o la sala de lectura, se han diseñado para que nadie quede obligado a participar. Aun así, resulta difícil no cruzarse con los demás.\n\nLa experiencia no es nueva: en ciudades como Ámsterdam o Lisboa, algunas residencias de ancianos han ofrecido habitaciones a estudiantes a cambio de compañía, con resultados desiguales. ______ En Valencia, los promotores han querido evitar esos problemas con una selección cuidadosa. Cada candidato pasa una entrevista y una semana de convivencia de prueba.\n\nLos críticos del modelo señalan que treinta viviendas son una gota en un mar de demanda. Temen que el proyecto se convierta en un escaparate sin impacto real. ______ Los defensores responden que un edificio no va a resolver el problema de la vivienda, pero sí puede demostrar que existen fórmulas distintas al alquiler tradicional. Rubén Tello, de veintiséis años, es uno de los primeros inquilinos. Llegó desde Albacete para trabajar como técnico de sonido y, tras varios años de pisos compartidos, asegura que lo que más valora es la tranquilidad. «Hoy mi vecina de enfrente me ha preguntado si había comido, y hacía años que nadie lo hacía», cuenta entre risas. ______\n\nEl ayuntamiento prevé abrir otros dos edificios similares dentro de dos años si los resultados de la primera evaluación son positivos. Mientras tanto, la lista de espera ya supera las cuatrocientas solicitudes. ______",
+     "tituloTexto": null,
+     "fuente": null,
+     "palabras": 379,
+     "material": {
+      "tipo": "fragmentos",
+      "bloques": [],
+      "enunciados": [],
+      "fragmentos": [
+       {
+        "letra": "A",
+        "texto": "Otros expertos advierten de que, sin una financiación pública estable, la fórmula sería imposible de repetir a gran escala."
+       },
+       {
+        "letra": "B",
+        "texto": "Los jóvenes no pagan alquiler alguno y, a cambio, deben cuidar a los mayores durante todo el día."
+       },
+       {
+        "letra": "C",
+        "texto": "Tanta demanda confirma que existe una necesidad que el mercado no cubre, aunque no garantiza por sí sola el éxito del modelo."
+       },
+       {
+        "letra": "D",
+        "texto": "Según ella, la fórmula solo funciona si ambas partes ganan algo concreto y lo saben desde el principio."
+       },
+       {
+        "letra": "E",
+        "texto": "Los promotores esperan que la convivencia, y no solo el precio, acabe siendo la razón por la que alguien decida vivir allí."
+       },
+       {
+        "letra": "F",
+        "texto": "Ese gesto tan pequeño resume lo que los promotores quieren conseguir: que vivir cerca vuelva a significar interesarse por el otro."
+       },
+       {
+        "letra": "G",
+        "texto": "Algunos de esos proyectos fracasaron porque cada parte esperaba algo distinto de la otra y nadie lo había hablado antes."
+       },
+       {
+        "letra": "H",
+        "texto": "Los mayores han rechazado la idea y la mayoría de ellos ha decidido abandonar el edificio durante el primer mes."
+       }
+      ],
+      "sobrantes": 0
+     },
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Hueco 1: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 4,
+       "justificacion": "El fragmento E encaja porque completa la presentación del proyecto: los promotores quieren que la convivencia, y no solo el precio, sea el motivo para vivir allí.",
+       "fraseSoporte": "Los promotores esperan que la convivencia, y no solo el precio, acabe siendo la razón por la que alguien decida vivir allí."
+      },
+      {
+       "num": 2,
+       "enunciado": "Hueco 2: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 3,
+       "justificacion": "El fragmento D encaja porque recoge la explicación de la arquitecta tras su frase sobre el intercambio: ambas partes deben ganar algo concreto.",
+       "fraseSoporte": "Según ella, la fórmula solo funciona si ambas partes ganan algo concreto y lo saben desde el principio."
+      },
+      {
+       "num": 3,
+       "enunciado": "Hueco 3: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 6,
+       "justificacion": "El fragmento G encaja porque explica por qué fracasaron algunas experiencias anteriores y enlaza con «esos problemas» de la frase siguiente.",
+       "fraseSoporte": "Algunos de esos proyectos fracasaron porque cada parte esperaba algo distinto de la otra y nadie lo había hablado antes."
+      },
+      {
+       "num": 4,
+       "enunciado": "Hueco 4: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 0,
+       "justificacion": "El fragmento A encaja porque añade otra crítica de los expertos, sobre la financiación, antes de que respondan los defensores.",
+       "fraseSoporte": "Otros expertos advierten de que, sin una financiación pública estable, la fórmula sería imposible de repetir a gran escala."
+      },
+      {
+       "num": 5,
+       "enunciado": "Hueco 5: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 5,
+       "justificacion": "El fragmento F encaja porque interpreta la anécdota de la vecina que pregunta si ha comido, que resume el objetivo del proyecto.",
+       "fraseSoporte": "Ese gesto tan pequeño resume lo que los promotores quieren conseguir: que vivir cerca vuelva a significar interesarse por el otro."
+      },
+      {
+       "num": 6,
+       "enunciado": "Hueco 6: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 2,
+       "justificacion": "El fragmento C encaja porque cierra el texto con la lectura de la lista de espera: la demanda confirma una necesidad no cubierta.",
+       "fraseSoporte": "Tanta demanda confirma que existe una necesidad que el mercado no cubre, aunque no garantiza por sí sola el éxito del modelo."
+      }
+     ],
+     "atomoId": "B2-L3-023"
+    },
+    {
+     "num": 4,
+     "titulo": "Alquilar o comprar: un dilema generacional",
+     "instrucciones": "Lea el texto y rellene los huecos (1-14) con la opción correcta (a / b / c).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "huecos",
+     "genero": "texto expositivo",
+     "subgenero": "ensayo divulgativo",
+     "ambito": "publico",
+     "subtema": "el debate entre alquilar y comprar vivienda entre los jóvenes",
+     "texto": "Hace treinta años, la mayoría de los jóvenes [1] que lo normal era comprar casa, y cuanto antes, mejor. La vivienda en propiedad era el símbolo de haber llegado a la madurez. El alquiler, en cambio, era un trámite incómodo [2] el que se pasaba mientras se ahorraba para la entrada. Hoy esa lógica se [3] invertido, y el debate ya no gira en torno a qué conviene más, sino a qué es posible.\n\nMuchos jóvenes que, [4] cuenten con ingresos estables, no pueden acceder a una hipoteca. Los bancos exigen un ahorro previo equivalente a un veinte por ciento del precio. Los asesores financieros llevan años advirtiendo de que un esfuerzo superior al treinta por ciento de los ingresos pone en riesgo cualquier presupuesto familiar. Quien lo consigue sin ayuda familiar [5] considerado una excepción. Por eso, cuando se les pregunta qué preferirían, la respuesta mayoritaria sigue siendo la propiedad, aunque muchos son conscientes [6] que no la alcanzarán a corto plazo.\n\nEl alquiler, sin embargo, tampoco ofrece [7] tranquilidad. Los contratos son cada vez más cortos y los propietarios [8] subir la renta con más libertad que en el pasado. Si la oferta de pisos [9] mayor, los precios no habrían subido tanto, sostienen los economistas, pero construir [10] años, y la demanda no espera. Entre tanto, muchos inquilinos aceptan condiciones que en otro momento habrían rechazado, por temor a quedarse sin casa.\n\nAlgunos países han optado por modelos intermedios. En Alemania, [11] el alquiler representa más de la mitad del mercado, la estabilidad contractual es la norma. Vivir de alquiler toda la vida no se considera un fracaso. Las encuestas confirman el contraste: más de la mitad de los menores de treinta y cinco años de nuestro país se ha planteado marcharse de su ciudad por motivos de vivienda. Los expertos insisten en que, [12] replicar ese sistema, no basta con copiar las leyes. Hace falta una cultura de confianza entre inquilinos y propietarios, algo que [13] décadas de trabajo.\n\nMientras tanto, los jóvenes improvisan: hay quien comparte piso hasta los cuarenta, quien vuelve a casa de sus padres o quien se muda a un pueblo [14] escapar de los precios de la ciudad. Ninguna de esas soluciones es ideal, pero todas muestran que la generación que hoy tiene treinta años ha aprendido a adaptarse más rápido que las instituciones que debían ayudarla.",
+     "tituloTexto": null,
+     "fuente": null,
+     "palabras": 382,
+     "material": {
+      "tipo": "huecos",
+      "bloques": [],
+      "enunciados": [],
+      "fragmentos": [],
+      "sobrantes": 0
+     },
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Hueco [1]",
+       "opciones": [
+        "pensaban",
+        "pensaran",
+        "pensarían"
+       ],
+       "correcta": 0,
+       "justificacion": "Descripción habitual en el pasado: pretérito imperfecto de indicativo.",
+       "fraseSoporte": "Hace treinta años, la mayoría de los jóvenes pensaban que lo normal era comprar casa, y cuanto antes, mejor."
+      },
+      {
+       "num": 2,
+       "enunciado": "Hueco [2]",
+       "opciones": [
+        "con",
+        "por",
+        "en"
+       ],
+       "correcta": 1,
+       "justificacion": "El verbo «pasar» se construye con «por»: pasar por un trámite.",
+       "fraseSoporte": "El alquiler, en cambio, era un trámite incómodo por el que se pasaba mientras se ahorraba para la entrada."
+      },
+      {
+       "num": 3,
+       "enunciado": "Hueco [3]",
+       "opciones": [
+        "había",
+        "ha",
+        "habría"
+       ],
+       "correcta": 1,
+       "justificacion": "Con «hoy» se usa el pretérito perfecto: «se ha invertido».",
+       "fraseSoporte": "Hoy esa lógica se ha invertido, y el debate ya no gira en torno a qué conviene más."
+      },
+      {
+       "num": 4,
+       "enunciado": "Hueco [4]",
+       "opciones": [
+        "aunque",
+        "porque",
+        "de modo que"
+       ],
+       "correcta": 0,
+       "justificacion": "Concesiva con subjuntivo: «aunque cuenten».",
+       "fraseSoporte": "Muchos jóvenes que, aunque cuenten con ingresos estables, no pueden acceder a una hipoteca"
+      },
+      {
+       "num": 5,
+       "enunciado": "Hueco [5]",
+       "opciones": [
+        "está",
+        "es",
+        "fue"
+       ],
+       "correcta": 1,
+       "justificacion": "Pasiva con «ser» en presente: «es considerado».",
+       "fraseSoporte": "Quien lo consigue sin ayuda familiar es considerado una excepción."
+      },
+      {
+       "num": 6,
+       "enunciado": "Hueco [6]",
+       "opciones": [
+        "de",
+        "en",
+        "a"
+       ],
+       "correcta": 0,
+       "justificacion": "«Ser consciente de» exige la preposición «de».",
+       "fraseSoporte": "aunque muchos son conscientes de que no la alcanzarán a corto plazo."
+      },
+      {
+       "num": 7,
+       "enunciado": "Hueco [7]",
+       "opciones": [
+        "mucho",
+        "bastantes",
+        "demasiada"
+       ],
+       "correcta": 2,
+       "justificacion": "«Tranquilidad» es femenino singular: «demasiada».",
+       "fraseSoporte": "El alquiler, sin embargo, tampoco ofrece demasiada tranquilidad."
+      },
+      {
+       "num": 8,
+       "enunciado": "Hueco [8]",
+       "opciones": [
+        "puedan",
+        "podían",
+        "pueden"
+       ],
+       "correcta": 2,
+       "justificacion": "Se expresa un hecho actual: presente de indicativo.",
+       "fraseSoporte": "los propietarios pueden subir la renta con más libertad que en el pasado."
+      },
+      {
+       "num": 9,
+       "enunciado": "Hueco [9]",
+       "opciones": [
+        "hubiera sido",
+        "había sido",
+        "habría sido"
+       ],
+       "correcta": 0,
+       "justificacion": "Condicional irreal de pasado: «si + pluscuamperfecto de subjuntivo, habrían + participio».",
+       "fraseSoporte": "Si la oferta de pisos hubiera sido mayor, los precios no habrían subido tanto"
+      },
+      {
+       "num": 10,
+       "enunciado": "Hueco [10]",
+       "opciones": [
+        "dura",
+        "lleva",
+        "pasa"
+       ],
+       "correcta": 1,
+       "justificacion": "La expresión correcta es «llevar años» para indicar la duración de una acción.",
+       "fraseSoporte": "pero construir lleva años, y la demanda no espera."
+      },
+      {
+       "num": 11,
+       "enunciado": "Hueco [11]",
+       "opciones": [
+        "cuyo",
+        "que",
+        "donde"
+       ],
+       "correcta": 2,
+       "justificacion": "Relativo de lugar: «donde».",
+       "fraseSoporte": "En Alemania, donde el alquiler representa más de la mitad del mercado"
+      },
+      {
+       "num": 12,
+       "enunciado": "Hueco [12]",
+       "opciones": [
+        "para",
+        "por",
+        "sin"
+       ],
+       "correcta": 0,
+       "justificacion": "Finalidad con infinitivo: «para replicar».",
+       "fraseSoporte": "Los expertos insisten en que, para replicar ese sistema, no basta con copiar las leyes"
+      },
+      {
+       "num": 13,
+       "enunciado": "Hueco [13]",
+       "opciones": [
+        "exigen",
+        "exige",
+        "exigiendo"
+       ],
+       "correcta": 1,
+       "justificacion": "El antecedente es «algo», singular: «exige».",
+       "fraseSoporte": "Hace falta una cultura de confianza entre inquilinos y propietarios, algo que exige décadas de trabajo."
+      },
+      {
+       "num": 14,
+       "enunciado": "Hueco [14]",
+       "opciones": [
+        "para",
+        "sin",
+        "tras"
+       ],
+       "correcta": 0,
+       "justificacion": "Finalidad: «para escapar».",
+       "fraseSoporte": "quien se muda a un pueblo para escapar de los precios de la ciudad."
+      }
+     ],
+     "atomoId": "B2-L4-023"
+    }
+   ]
+  },
+  {
+   "prueba": 2,
+   "nombre": "Comprensión auditiva",
+   "duracion": 40,
+   "tareas": [
+    {
+     "num": 1,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar seis conversaciones breves. Escuchará cada conversación dos veces. Después debe contestar a las preguntas (1-6). Seleccione la opción correcta (a / b / c).\n\nAhora tiene 30 segundos para leer las preguntas.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "opcion_multiple",
+     "tipoAudio": "conversación informal",
+     "subgenero": "conversaciones sobre vivienda",
+     "genero": "conversación informal",
+     "ambito": "personal",
+     "subtema": "seis conversaciones breves sobre problemas de vivienda de personas jóvenes",
+     "guion": "[AUDIO 1] [VOZ 1 - mujer, 34 años, España] Me han subido el alquiler un quince por ciento y no sé si renovar el contrato o buscar otro piso. [VOZ 2 - hombre, 47 años, España] Antes de decidir, pide que te lo pongan por escrito y compara con otros pisos del barrio: a veces la subida se puede negociar si ven que estás dispuesta a irte.\n[pausa 2 s]\n[AUDIO 2] [VOZ 1 - mujer, 34 años, España] Mi hermana ha vuelto a casa de mis padres después de separarse y están todos algo tensos. [VOZ 2 - hombre, 47 años, España] Es lógico, pero si pactáis desde el principio unas normas claras y un plazo, como el reparto de tareas o una fecha de revisión, la convivencia suele ir mejor.\n[pausa 2 s]\n[AUDIO 3] [VOZ 1 - mujer, 34 años, España] He visto un piso precioso, pero el casero me pide tres meses de fianza por adelantado. [VOZ 2 - hombre, 47 años, España] Eso me parece excesivo; yo no lo aceptaría sin consultarlo antes en la oficina de consumo, donde te dirán si es habitual o abusivo.\n[pausa 2 s]\n[AUDIO 4] [VOZ 1 - mujer, 34 años, España] Estoy pensando en irme a vivir a un pueblo y teletrabajar, aunque me da miedo aburrirme. [VOZ 2 - hombre, 47 años, España] Yo lo hice hace dos años y lo que más eché de menos no fue la ciudad, sino la gente; apúntate a alguna asociación antes de irte.\n[pausa 2 s]\n[AUDIO 5] [VOZ 1 - mujer, 34 años, España] ¿Has visto la noticia? Van a construir doscientas viviendas protegidas en el antiguo cuartel. [VOZ 2 - hombre, 47 años, España] Sí, pero mira los requisitos: hay que llevar empadronado cinco años, y casi ninguno de mis amigos lo cumple.\n[pausa 2 s]\n[AUDIO 6] [VOZ 1 - mujer, 34 años, España] Mis padres quieren darme dinero para la entrada de un piso, pero me siento incómoda aceptándolo. [VOZ 2 - hombre, 47 años, España] Te entiendo, pero piénsalo como un adelanto de herencia y déjalo por escrito: así evitáis malentendidos entre vosotros.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 51,
+       "duracionS": 22,
+       "variedad": "España",
+       "numHablantes": 2,
+       "transcripcion": "[VOZ 1 - mujer, 34 años, España] Me han subido el alquiler un quince por ciento y no sé si renovar el contrato o buscar otro piso. [VOZ 2 - hombre, 47 años, España] Antes de decidir, pide que te lo pongan por escrito y compara con otros pisos del barrio: a veces la subida se puede negociar si ven que estás dispuesta a irte."
+      },
+      {
+       "n": 2,
+       "palabras": 46,
+       "duracionS": 20,
+       "variedad": "España",
+       "numHablantes": 2,
+       "transcripcion": "[VOZ 1 - mujer, 34 años, España] Mi hermana ha vuelto a casa de mis padres después de separarse y están todos algo tensos. [VOZ 2 - hombre, 47 años, España] Es lógico, pero si pactáis desde el principio unas normas claras y un plazo, como el reparto de tareas o una fecha de revisión, la convivencia suele ir mejor."
+      },
+      {
+       "n": 3,
+       "palabras": 40,
+       "duracionS": 17,
+       "variedad": "España",
+       "numHablantes": 2,
+       "transcripcion": "[VOZ 1 - mujer, 34 años, España] He visto un piso precioso, pero el casero me pide tres meses de fianza por adelantado. [VOZ 2 - hombre, 47 años, España] Eso me parece excesivo; yo no lo aceptaría sin consultarlo antes en la oficina de consumo, donde te dirán si es habitual o abusivo."
+      },
+      {
+       "n": 4,
+       "palabras": 43,
+       "duracionS": 18,
+       "variedad": "España",
+       "numHablantes": 2,
+       "transcripcion": "[VOZ 1 - mujer, 34 años, España] Estoy pensando en irme a vivir a un pueblo y teletrabajar, aunque me da miedo aburrirme. [VOZ 2 - hombre, 47 años, España] Yo lo hice hace dos años y lo que más eché de menos no fue la ciudad, sino la gente; apúntate a alguna asociación antes de irte."
+      },
+      {
+       "n": 5,
+       "palabras": 33,
+       "duracionS": 14,
+       "variedad": "España",
+       "numHablantes": 2,
+       "transcripcion": "[VOZ 1 - mujer, 34 años, España] ¿Has visto la noticia? Van a construir doscientas viviendas protegidas en el antiguo cuartel. [VOZ 2 - hombre, 47 años, España] Sí, pero mira los requisitos: hay que llevar empadronado cinco años, y casi ninguno de mis amigos lo cumple."
+      },
+      {
+       "n": 6,
+       "palabras": 34,
+       "duracionS": 15,
+       "variedad": "España",
+       "numHablantes": 2,
+       "transcripcion": "[VOZ 1 - mujer, 34 años, España] Mis padres quieren darme dinero para la entrada de un piso, pero me siento incómoda aceptándolo. [VOZ 2 - hombre, 47 años, España] Te entiendo, pero piénsalo como un adelanto de herencia y déjalo por escrito: así evitáis malentendidos entre vosotros."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 106,
+      "hablantes": 2,
+      "voces": [
+       {
+        "genero": "mujer",
+        "edad": "34",
+        "variedad": "España"
+       },
+       {
+        "genero": "hombre",
+        "edad": "47",
+        "variedad": "España"
+       }
+      ],
+      "variedad": "España",
+      "registro": "informal",
+      "ruidoFondo": "ninguno",
+      "reproducciones": 2
+     },
+     "sobrantes": 0,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Conversación 1: ¿Qué le aconseja el hombre a la mujer?",
+       "opciones": [
+        "Pedir la subida por escrito y comparar con otros pisos del barrio.",
+        "Aceptar la subida para evitar problemas con el casero.",
+        "Marcharse a otra ciudad con precios más bajos."
+       ],
+       "correcta": 0,
+       "justificacion": "Le aconseja pedir la subida por escrito, comparar y negociar.",
+       "fraseSoporte": "pide que te lo pongan por escrito y compara con otros pisos del barrio"
+      },
+      {
+       "num": 2,
+       "enunciado": "Conversación 2: ¿Qué sugiere el hombre para la familia de la mujer?",
+       "opciones": [
+        "Que su hermana busque trabajo cuanto antes.",
+        "Que sus padres alquilen una habitación.",
+        "Que acuerden normas y un plazo para convivir."
+       ],
+       "correcta": 2,
+       "justificacion": "Propone pactar normas y un plazo desde el principio.",
+       "fraseSoporte": "si pactáis desde el principio unas normas claras y un plazo"
+      },
+      {
+       "num": 3,
+       "enunciado": "Conversación 3: ¿Qué opina el hombre sobre la fianza que pide el casero?",
+       "opciones": [
+        "Que es lo habitual en el mercado actual.",
+        "Que parece excesiva y conviene consultarla antes de aceptar.",
+        "Que debería pagarla el propietario del piso."
+       ],
+       "correcta": 1,
+       "justificacion": "Considera excesiva la fianza y recomienda consultar antes de aceptar.",
+       "fraseSoporte": "Eso me parece excesivo; yo no lo aceptaría sin consultarlo antes en la oficina de consumo"
+      },
+      {
+       "num": 4,
+       "enunciado": "Conversación 4: ¿Qué es lo que más echó de menos el hombre al irse a un pueblo?",
+       "opciones": [
+        "Más que la ciudad, la gente que dejó atrás.",
+        "Los servicios de una gran ciudad.",
+        "El ritmo de su antiguo trabajo."
+       ],
+       "correcta": 0,
+       "justificacion": "Echó de menos a la gente, no la ciudad.",
+       "fraseSoporte": "lo que más eché de menos no fue la ciudad, sino la gente"
+      },
+      {
+       "num": 5,
+       "enunciado": "Conversación 5: ¿Por qué se muestra escéptico el hombre ante el proyecto de viviendas?",
+       "opciones": [
+        "Porque las viviendas serán demasiado caras.",
+        "Porque casi ninguno de sus amigos cumple el requisito de residencia.",
+        "Porque el proyecto aún no cuenta con financiación."
+       ],
+       "correcta": 1,
+       "justificacion": "Duda porque casi nadie de su entorno lleva cinco años empadronado.",
+       "fraseSoporte": "hay que llevar empadronado cinco años, y casi ninguno de mis amigos lo cumple"
+      },
+      {
+       "num": 6,
+       "enunciado": "Conversación 6: ¿Qué recomienda el hombre a la mujer?",
+       "opciones": [
+        "Rechazar el dinero para no depender de sus padres.",
+        "Pedir una hipoteca para no deber nada a la familia.",
+        "Aceptar la ayuda y dejar el acuerdo por escrito."
+       ],
+       "correcta": 2,
+       "justificacion": "Le propone verlo como un adelanto de herencia y ponerlo por escrito.",
+       "fraseSoporte": "piénsalo como un adelanto de herencia y déjalo por escrito"
+      }
+     ],
+     "atomoId": "B2-A1-023"
+    },
+    {
+     "num": 2,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar una conversación entre dos personas. Indique si las ideas (1-6) las expresa la primera persona (A), la segunda (B) o ninguno de los dos (C). Escuchará la conversación dos veces.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "relacionar",
+     "tipoAudio": "conversación informal",
+     "subgenero": "decidir si comprar o alquilar",
+     "genero": "conversación informal",
+     "ambito": "personal",
+     "subtema": "dos amigos hablan de comprar un apartamento o seguir de alquiler",
+     "guion": "[AUDIO 1] [ruido de fondo: cafetería] [VOZ 1 - hombre, 36 años, Colombia] Paola, Lucía y yo hemos visto un apartamento en Chapinero que nos gusta, pero me da vértigo firmar una hipoteca a treinta años. [VOZ 2 - mujer, 31 años, Colombia] Es normal, es la decisión financiera más grande de tu vida. ¿Cuánto os piden de cuota inicial? [VOZ 1 - hombre, 36 años, Colombia] Un treinta por ciento, que tenemos ahorrado a medias con ayuda de mis suegros. Lo que me preocupa es la cuota mensual, porque casi equivale a lo que pagamos ahora de arriendo. [VOZ 2 - mujer, 31 años, Colombia] Entonces ya estáis pagando lo mismo, solo que ahora no construís patrimonio. Yo en tu lugar lo vería así, aunque debo decirte que yo prefiero alquilar: me da libertad para cambiar de ciudad si surge una oportunidad. [VOZ 1 - hombre, 36 años, Colombia] Ya, pero tú no piensas en tener hijos pronto. Nosotros sí, y mudarnos cada dos años con un bebé no me atrae nada. [VOZ 2 - mujer, 31 años, Colombia] Eso es un buen argumento. ¿Habéis mirado si el edificio tiene problemas? Mi primo compró uno y descubrió después que la fachada necesitaba una reparación carísima. [VOZ 1 - hombre, 36 años, Colombia] Ese es el punto: Lucía quiere que contratemos a un perito, pero yo creo que es gastar dinero sin necesidad. [VOZ 2 - mujer, 31 años, Colombia] Contrátalo. Cuesta una fracción de lo que puedes perder, y además te sirve para negociar el precio. [VOZ 1 - hombre, 36 años, Colombia] Tienes razón, se lo diré esta noche. Y tú, ¿has pensado en comprar algún día? [VOZ 2 - mujer, 31 años, Colombia] Sí, quizá cuando tenga un trabajo fijo; ahora mismo prefiero no comprometerme con nada. [VOZ 1 - hombre, 36 años, Colombia] Pues cuando lo hagas, te acompaño yo al notario, que ya tendré experiencia. [VOZ 2 - mujer, 31 años, Colombia] Trato hecho. Y cuéntame cómo te va con el perito.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 247,
+       "duracionS": 106,
+       "variedad": "Colombia",
+       "numHablantes": 2,
+       "transcripcion": "[ruido de fondo: cafetería] [VOZ 1 - hombre, 36 años, Colombia] Paola, Lucía y yo hemos visto un apartamento en Chapinero que nos gusta, pero me da vértigo firmar una hipoteca a treinta años. [VOZ 2 - mujer, 31 años, Colombia] Es normal, es la decisión financiera más grande de tu vida. ¿Cuánto os piden de cuota inicial? [VOZ 1 - hombre, 36 años, Colombia] Un treinta por ciento, que tenemos ahorrado a medias con ayuda de mis suegros. Lo que me preocupa es la cuota mensual, porque casi equivale a lo que pagamos ahora de arriendo. [VOZ 2 - mujer, 31 años, Colombia] Entonces ya estáis pagando lo mismo, solo que ahora no construís patrimonio. Yo en tu lugar lo vería así, aunque debo decirte que yo prefiero alquilar: me da libertad para cambiar de ciudad si surge una oportunidad. [VOZ 1 - hombre, 36 años, Colombia] Ya, pero tú no piensas en tener hijos pronto. Nosotros sí, y mudarnos cada dos años con un bebé no me atrae nada. [VOZ 2 - mujer, 31 años, Colombia] Eso es un buen argumento. ¿Habéis mirado si el edificio tiene problemas? Mi primo compró uno y descubrió después que la fachada necesitaba una reparación carísima. [VOZ 1 - hombre, 36 años, Colombia] Ese es el punto: Lucía quiere que contratemos a un perito, pero yo creo que es gastar dinero sin necesidad. [VOZ 2 - mujer, 31 años, Colombia] Contrátalo. Cuesta una fracción de lo que puedes perder, y además te sirve para negociar el precio. [VOZ 1 - hombre, 36 años, Colombia] Tienes razón, se lo diré esta noche. Y tú, ¿has pensado en comprar algún día? [VOZ 2 - mujer, 31 años, Colombia] Sí, quizá cuando tenga un trabajo fijo; ahora mismo prefiero no comprometerme con nada. [VOZ 1 - hombre, 36 años, Colombia] Pues cuando lo hagas, te acompaño yo al notario, que ya tendré experiencia. [VOZ 2 - mujer, 31 años, Colombia] Trato hecho. Y cuéntame cómo te va con el perito."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 106,
+      "hablantes": 2,
+      "voces": [
+       {
+        "genero": "hombre",
+        "edad": "36",
+        "variedad": "Colombia"
+       },
+       {
+        "genero": "mujer",
+        "edad": "31",
+        "variedad": "Colombia"
+       }
+      ],
+      "variedad": "Colombia",
+      "registro": "informal",
+      "ruidoFondo": "cafetería",
+      "reproducciones": 2
+     },
+     "sobrantes": 0,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "¿Quién teme comprometerse con una hipoteca a muy largo plazo?",
+       "opciones": [
+        "Mujer.",
+        "Hombre.",
+        "Ninguno de los dos."
+       ],
+       "correcta": 1,
+       "justificacion": "El hombre confiesa su vértigo ante una hipoteca de treinta años.",
+       "fraseSoporte": "me da vértigo firmar una hipoteca a treinta años"
+      },
+      {
+       "num": 2,
+       "enunciado": "¿Quién prefiere alquilar para tener libertad de movimiento?",
+       "opciones": [
+        "Ninguno de los dos.",
+        "Mujer.",
+        "Hombre."
+       ],
+       "correcta": 1,
+       "justificacion": "La mujer prefiere alquilar por la libertad de cambiar de ciudad.",
+       "fraseSoporte": "yo prefiero alquilar: me da libertad para cambiar de ciudad si surge una oportunidad"
+      },
+      {
+       "num": 3,
+       "enunciado": "¿Quién piensa tener hijos en poco tiempo?",
+       "opciones": [
+        "Ninguno de los dos.",
+        "Hombre.",
+        "Mujer."
+       ],
+       "correcta": 1,
+       "justificacion": "El hombre indica que su pareja y él sí piensan en tener hijos pronto.",
+       "fraseSoporte": "tú no piensas en tener hijos pronto. Nosotros sí"
+      },
+      {
+       "num": 4,
+       "enunciado": "¿Quién cuenta el caso de un familiar con un problema en un edificio?",
+       "opciones": [
+        "Hombre.",
+        "Mujer.",
+        "Ninguno de los dos."
+       ],
+       "correcta": 1,
+       "justificacion": "La mujer cuenta lo que le pasó a su primo con la fachada.",
+       "fraseSoporte": "Mi primo compró uno y descubrió después que la fachada necesitaba una reparación carísima"
+      },
+      {
+       "num": 5,
+       "enunciado": "¿Quién duda de que merezca la pena pagar a un perito?",
+       "opciones": [
+        "Hombre.",
+        "Ninguno de los dos.",
+        "Mujer."
+       ],
+       "correcta": 0,
+       "justificacion": "El hombre cree que contratar un perito es un gasto innecesario.",
+       "fraseSoporte": "yo creo que es gastar dinero sin necesidad"
+      },
+      {
+       "num": 6,
+       "enunciado": "¿Quién ha firmado ya un contrato de compra?",
+       "opciones": [
+        "Mujer.",
+        "Ninguno de los dos.",
+        "Hombre."
+       ],
+       "correcta": 1,
+       "justificacion": "Ninguno ha firmado: el hombre aún duda y la mujer prefiere alquilar.",
+       "fraseSoporte": "me da vértigo firmar una hipoteca a treinta años"
+      }
+     ],
+     "atomoId": "B2-A2-023",
+     "parejas": [
+      {
+       "enunciado": "¿Quién teme comprometerse con una hipoteca a muy largo plazo?",
+       "corresponde": "Hombre."
+      },
+      {
+       "enunciado": "¿Quién prefiere alquilar para tener libertad de movimiento?",
+       "corresponde": "Mujer."
+      },
+      {
+       "enunciado": "¿Quién piensa tener hijos en poco tiempo?",
+       "corresponde": "Hombre."
+      },
+      {
+       "enunciado": "¿Quién cuenta el caso de un familiar con un problema en un edificio?",
+       "corresponde": "Mujer."
+      },
+      {
+       "enunciado": "¿Quién duda de que merezca la pena pagar a un perito?",
+       "corresponde": "Hombre."
+      },
+      {
+       "enunciado": "¿Quién ha firmado ya un contrato de compra?",
+       "corresponde": "Ninguno de los dos."
+      }
+     ]
+    },
+    {
+     "num": 3,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar una entrevista. Escuchará la entrevista dos veces. Después debe contestar a las preguntas (1-6). Seleccione la opción correcta (a / b / c).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "opcion_multiple",
+     "tipoAudio": "entrevista radiofónica",
+     "subgenero": "entrevista a un urbanista",
+     "genero": "entrevista radiofónica",
+     "ambito": "publico",
+     "subtema": "un urbanista explica por qué a los jóvenes les cuesta acceder a una vivienda",
+     "guion": "[AUDIO 1] [ruido de fondo: estudio de radio] [VOZ 1 - mujer, 41 años, Uruguay] Buenos días. Hoy nos acompaña Santiago Vidal, urbanista e investigador, que acaba de publicar un informe sobre el acceso de los jóvenes a la vivienda en América Latina y en España. Santiago, ¿cuál es la principal conclusión? [VOZ 2 - hombre, 56 años, Uruguay] Que el problema no es tanto la falta de casas como la falta de casas asequibles en los lugares donde está el trabajo. En muchas ciudades hay miles de viviendas vacías, pero están lejos de los centros de empleo o son demasiado caras para un sueldo de entrada. [VOZ 1 - mujer, 41 años, Uruguay] ¿Eso significa que construir más no es la solución? [VOZ 2 - hombre, 56 años, Uruguay] Construir más ayuda, pero solo si se construye lo que hace falta y donde hace falta. Durante años se levantaron barrios enteros en las afueras que luego quedaron medio vacíos, porque la gente no quiere vivir a dos horas del trabajo. Hay que reutilizar lo que ya existe: edificios de oficinas que han perdido uso, locales comerciales, viviendas deterioradas. [VOZ 1 - mujer, 41 años, Uruguay] El alquiler es otro de los grandes temas. ¿Qué papel juega? [VOZ 2 - hombre, 56 años, Uruguay] Un papel creciente, sobre todo entre los jóvenes, pero en la región el mercado del alquiler está poco regulado y eso genera inseguridad. Un contrato corto y sin garantías convierte la vivienda en una fuente de ansiedad permanente. En Uruguay se han ensayado fórmulas de garantía pública del alquiler que han dado buenos resultados, aunque todavía a pequeña escala. [VOZ 1 - mujer, 41 años, Uruguay] Se habla mucho de limitar los precios. ¿Funciona? [VOZ 2 - hombre, 56 años, Uruguay] Los topes de precio alivian a corto plazo, pero si no se acompañan de más oferta pueden reducir la cantidad de viviendas en alquiler, porque algunos propietarios prefieren vender o dejar el piso vacío. Lo que sí funciona, según nuestro estudio, es combinar un control razonable con incentivos fiscales para quien alquila a precio moderado y con estabilidad. [VOZ 1 - mujer, 41 años, Uruguay] ¿Y qué pueden hacer los propios jóvenes? [VOZ 2 - hombre, 56 años, Uruguay] Organizarse. Las cooperativas de vivienda, donde los socios construyen y gestionan juntos un edificio, han demostrado ser una vía eficaz en Uruguay desde hace más de cincuenta años. Reducen costes y evitan la especulación, pero exigen tiempo y compromiso, y no todo el mundo está dispuesto a eso. [VOZ 1 - mujer, 41 años, Uruguay] Para terminar, ¿es usted optimista? [VOZ 2 - hombre, 56 años, Uruguay] Moderadamente. Veo más conciencia que hace una década y algunas experiencias que funcionan, pero el reto exige continuidad política, y eso es lo que más suele faltar. [VOZ 1 - mujer, 41 años, Uruguay] Muchas gracias, Santiago, por acompañarnos esta mañana.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 383,
+       "duracionS": 165,
+       "variedad": "Uruguay",
+       "numHablantes": 2,
+       "transcripcion": "[ruido de fondo: estudio de radio] [VOZ 1 - mujer, 41 años, Uruguay] Buenos días. Hoy nos acompaña Santiago Vidal, urbanista e investigador, que acaba de publicar un informe sobre el acceso de los jóvenes a la vivienda en América Latina y en España. Santiago, ¿cuál es la principal conclusión? [VOZ 2 - hombre, 56 años, Uruguay] Que el problema no es tanto la falta de casas como la falta de casas asequibles en los lugares donde está el trabajo. En muchas ciudades hay miles de viviendas vacías, pero están lejos de los centros de empleo o son demasiado caras para un sueldo de entrada. [VOZ 1 - mujer, 41 años, Uruguay] ¿Eso significa que construir más no es la solución? [VOZ 2 - hombre, 56 años, Uruguay] Construir más ayuda, pero solo si se construye lo que hace falta y donde hace falta. Durante años se levantaron barrios enteros en las afueras que luego quedaron medio vacíos, porque la gente no quiere vivir a dos horas del trabajo. Hay que reutilizar lo que ya existe: edificios de oficinas que han perdido uso, locales comerciales, viviendas deterioradas. [VOZ 1 - mujer, 41 años, Uruguay] El alquiler es otro de los grandes temas. ¿Qué papel juega? [VOZ 2 - hombre, 56 años, Uruguay] Un papel creciente, sobre todo entre los jóvenes, pero en la región el mercado del alquiler está poco regulado y eso genera inseguridad. Un contrato corto y sin garantías convierte la vivienda en una fuente de ansiedad permanente. En Uruguay se han ensayado fórmulas de garantía pública del alquiler que han dado buenos resultados, aunque todavía a pequeña escala. [VOZ 1 - mujer, 41 años, Uruguay] Se habla mucho de limitar los precios. ¿Funciona? [VOZ 2 - hombre, 56 años, Uruguay] Los topes de precio alivian a corto plazo, pero si no se acompañan de más oferta pueden reducir la cantidad de viviendas en alquiler, porque algunos propietarios prefieren vender o dejar el piso vacío. Lo que sí funciona, según nuestro estudio, es combinar un control razonable con incentivos fiscales para quien alquila a precio moderado y con estabilidad. [VOZ 1 - mujer, 41 años, Uruguay] ¿Y qué pueden hacer los propios jóvenes? [VOZ 2 - hombre, 56 años, Uruguay] Organizarse. Las cooperativas de vivienda, donde los socios construyen y gestionan juntos un edificio, han demostrado ser una vía eficaz en Uruguay desde hace más de cincuenta años. Reducen costes y evitan la especulación, pero exigen tiempo y compromiso, y no todo el mundo está dispuesto a eso. [VOZ 1 - mujer, 41 años, Uruguay] Para terminar, ¿es usted optimista? [VOZ 2 - hombre, 56 años, Uruguay] Moderadamente. Veo más conciencia que hace una década y algunas experiencias que funcionan, pero el reto exige continuidad política, y eso es lo que más suele faltar. [VOZ 1 - mujer, 41 años, Uruguay] Muchas gracias, Santiago, por acompañarnos esta mañana."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 165,
+      "hablantes": 2,
+      "voces": [
+       {
+        "genero": "mujer",
+        "edad": "41",
+        "variedad": "Uruguay"
+       },
+       {
+        "genero": "hombre",
+        "edad": "56",
+        "variedad": "Uruguay"
+       }
+      ],
+      "variedad": "Uruguay",
+      "registro": "formal",
+      "ruidoFondo": "estudio de radio",
+      "reproducciones": 2
+     },
+     "sobrantes": 0,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "¿Cuál es la principal conclusión del informe?",
+       "opciones": [
+        "Que faltan viviendas nuevas en todas las ciudades.",
+        "Que faltan viviendas asequibles en los lugares donde está el trabajo.",
+        "Que los jóvenes prefieren vivir lejos del centro."
+       ],
+       "correcta": 1,
+       "justificacion": "El problema es la falta de viviendas asequibles cerca del empleo, no su número.",
+       "fraseSoporte": "el problema no es tanto la falta de casas como la falta de casas asequibles en los lugares donde está el trabajo"
+      },
+      {
+       "num": 2,
+       "enunciado": "¿Qué propone el experto respecto a los edificios ya existentes?",
+       "opciones": [
+        "Demolerlos para construir barrios nuevos.",
+        "Venderlos a los inquilinos que ya viven en ellos.",
+        "Reutilizarlos para convertirlos en viviendas."
+       ],
+       "correcta": 2,
+       "justificacion": "Defiende dar uso residencial a oficinas, locales y viviendas deterioradas.",
+       "fraseSoporte": "Hay que reutilizar lo que ya existe: edificios de oficinas que han perdido uso, locales comerciales, viviendas deterioradas."
+      },
+      {
+       "num": 3,
+       "enunciado": "¿Por qué considera problemático el mercado del alquiler en la región?",
+       "opciones": [
+        "Porque la escasa regulación genera inseguridad en los inquilinos.",
+        "Porque los jóvenes no quieren alquilar y prefieren comprar.",
+        "Porque los contratos son demasiado largos."
+       ],
+       "correcta": 0,
+       "justificacion": "La falta de regulación crea inseguridad en quienes alquilan.",
+       "fraseSoporte": "el mercado del alquiler está poco regulado y eso genera inseguridad"
+      },
+      {
+       "num": 4,
+       "enunciado": "¿Qué riesgo señala el experto sobre los topes de precio?",
+       "opciones": [
+        "Que los propietarios suban los precios de las viviendas nuevas.",
+        "Que, sin más oferta, reduzcan los pisos disponibles para alquilar.",
+        "Que los jóvenes dejen de buscar vivienda en las afueras."
+       ],
+       "correcta": 1,
+       "justificacion": "Sin más oferta, algunos propietarios sacan sus pisos del alquiler.",
+       "fraseSoporte": "si no se acompañan de más oferta pueden reducir la cantidad de viviendas en alquiler"
+      },
+      {
+       "num": 5,
+       "enunciado": "¿Qué dice el experto sobre las cooperativas de vivienda?",
+       "opciones": [
+        "Que abaratan y evitan la especulación, pero exigen dedicación a sus socios.",
+        "Que son una fórmula reciente y aún no se ha probado su eficacia.",
+        "Que solo funcionan en países con mucho suelo público."
+       ],
+       "correcta": 0,
+       "justificacion": "Ventaja: costes y especulación; inconveniente: tiempo y compromiso.",
+       "fraseSoporte": "Reducen costes y evitan la especulación, pero exigen tiempo y compromiso"
+      },
+      {
+       "num": 6,
+       "enunciado": "¿Cómo se muestra el experto ante el futuro?",
+       "opciones": [
+        "Muy pesimista, porque no ve ningún avance.",
+        "Totalmente confiado en las medidas actuales.",
+        "Moderadamente esperanzado, aunque teme que falte continuidad política."
+       ],
+       "correcta": 2,
+       "justificacion": "Ve avances, pero advierte de que falta continuidad política.",
+       "fraseSoporte": "Veo más conciencia que hace una década y algunas experiencias que funcionan, pero el reto exige continuidad política"
+      }
+     ],
+     "atomoId": "B2-A3-023"
+    },
+    {
+     "num": 4,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar seis monólogos o conversaciones breves. Escuchará cada uno dos veces. Relacione a cada hablante (1-6) con el enunciado que le corresponda, de los nueve disponibles (A-I).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "relacionar",
+     "tipoAudio": "monólogo de valoración",
+     "subgenero": "reflexiones sobre la vivienda",
+     "genero": "monólogo de valoración",
+     "ambito": "personal",
+     "subtema": "seis personas cuentan cómo viven la dificultad de acceder a una vivienda",
+     "guion": "[AUDIO 1] [VOZ 1 - mujer, 27 años, España] Me independicé a los veintitrés con un contrato de prácticas y el casero me exigió un aval que mis padres no podían dar. Al final firmó mi tía, y desde entonces siento que debo demostrar a toda la familia que ha valido la pena. Más que una casa, tengo una responsabilidad.\n[pausa 2 s]\n[AUDIO 2] [VOZ 2 - hombre, 35 años, Colombia] Vivo en un barrio que hace diez años era barato y hoy está lleno de cafeterías y pisos turísticos. Mis vecinos de toda la vida se han ido porque no podían pagar la subida. No estoy en contra de que venga gente nueva, pero me duele ver cómo cambia el lugar donde crecí.\n[pausa 2 s]\n[AUDIO 3] [VOZ 3 - mujer, 50 años, Uruguay] Formo parte de una cooperativa de vivienda desde hace quince años. Construimos nosotros mismos el edificio, los fines de semana, con ayuda de un arquitecto. Fue duro, pero hoy pagamos una cuota que no sube con el mercado y conozco a todos mis vecinos por su nombre.\n[pausa 2 s]\n[AUDIO 4] [VOZ 4 - hombre, 62 años, España] Mi hijo vive conmigo a sus treinta y un años y no me parece una tragedia, pero sí una señal de que algo falla. Yo a su edad ya tenía dos hijos y una hipoteca. Lo que más me inquieta es que él ya ha dejado de proyectar a largo plazo.\n[pausa 2 s]\n[AUDIO 5] [VOZ 5 - mujer, 41 años, Colombia] Trabajo en una inmobiliaria y veo cada semana a jóvenes que visitan veinte pisos y no consiguen ninguno. Cuando por fin encuentran uno aceptable, ya lo han alquilado. Les aconsejo que decidan rápido y lleven toda la documentación preparada desde el primer día.\n[pausa 2 s]\n[AUDIO 6] [VOZ 6 - hombre, 33 años, Uruguay] Compartí piso con cinco personas durante siete años y, aunque ahorré, ahora me cuesta adaptarme a vivir solo. Echo de menos el ruido, las cenas improvisadas y hasta las discusiones por la limpieza. A veces pienso que me emancipé de los gastos, pero no de la compañía.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 51,
+       "duracionS": 22,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 1 - mujer, 27 años, España] Me independicé a los veintitrés con un contrato de prácticas y el casero me exigió un aval que mis padres no podían dar. Al final firmó mi tía, y desde entonces siento que debo demostrar a toda la familia que ha valido la pena. Más que una casa, tengo una responsabilidad."
+      },
+      {
+       "n": 2,
+       "palabras": 53,
+       "duracionS": 23,
+       "variedad": "Colombia",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 2 - hombre, 35 años, Colombia] Vivo en un barrio que hace diez años era barato y hoy está lleno de cafeterías y pisos turísticos. Mis vecinos de toda la vida se han ido porque no podían pagar la subida. No estoy en contra de que venga gente nueva, pero me duele ver cómo cambia el lugar donde crecí."
+      },
+      {
+       "n": 3,
+       "palabras": 47,
+       "duracionS": 20,
+       "variedad": "Uruguay",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 3 - mujer, 50 años, Uruguay] Formo parte de una cooperativa de vivienda desde hace quince años. Construimos nosotros mismos el edificio, los fines de semana, con ayuda de un arquitecto. Fue duro, pero hoy pagamos una cuota que no sube con el mercado y conozco a todos mis vecinos por su nombre."
+      },
+      {
+       "n": 4,
+       "palabras": 51,
+       "duracionS": 22,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 4 - hombre, 62 años, España] Mi hijo vive conmigo a sus treinta y un años y no me parece una tragedia, pero sí una señal de que algo falla. Yo a su edad ya tenía dos hijos y una hipoteca. Lo que más me inquieta es que él ya ha dejado de proyectar a largo plazo."
+      },
+      {
+       "n": 5,
+       "palabras": 43,
+       "duracionS": 18,
+       "variedad": "Colombia",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 5 - mujer, 41 años, Colombia] Trabajo en una inmobiliaria y veo cada semana a jóvenes que visitan veinte pisos y no consiguen ninguno. Cuando por fin encuentran uno aceptable, ya lo han alquilado. Les aconsejo que decidan rápido y lleven toda la documentación preparada desde el primer día."
+      },
+      {
+       "n": 6,
+       "palabras": 47,
+       "duracionS": 20,
+       "variedad": "Uruguay",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 6 - hombre, 33 años, Uruguay] Compartí piso con cinco personas durante siete años y, aunque ahorré, ahora me cuesta adaptarme a vivir solo. Echo de menos el ruido, las cenas improvisadas y hasta las discusiones por la limpieza. A veces pienso que me emancipé de los gastos, pero no de la compañía."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 125,
+      "hablantes": 6,
+      "voces": [
+       {
+        "genero": "mujer",
+        "edad": "27",
+        "variedad": "España"
+       },
+       {
+        "genero": "hombre",
+        "edad": "35",
+        "variedad": "Colombia"
+       },
+       {
+        "genero": "mujer",
+        "edad": "50",
+        "variedad": "Uruguay"
+       },
+       {
+        "genero": "hombre",
+        "edad": "62",
+        "variedad": "España"
+       },
+       {
+        "genero": "mujer",
+        "edad": "41",
+        "variedad": "Colombia"
+       },
+       {
+        "genero": "hombre",
+        "edad": "33",
+        "variedad": "Uruguay"
+       }
+      ],
+      "variedad": "mixta",
+      "registro": "informal",
+      "ruidoFondo": "ninguno",
+      "reproducciones": 2
+     },
+     "parejas": [
+      {
+       "enunciado": "Echa de menos la convivencia de los pisos compartidos",
+       "corresponde": "A"
+      },
+      {
+       "enunciado": "Aconseja a los jóvenes que actúen con rapidez al buscar piso",
+       "corresponde": "B"
+      },
+      {
+       "enunciado": "Lamenta que su barrio haya cambiado por la subida de precios",
+       "corresponde": "C"
+      },
+      {
+       "enunciado": "Se siente en deuda con su familia por el apoyo recibido",
+       "corresponde": "D"
+      },
+      {
+       "enunciado": "Le preocupa que su hijo no pueda proyectar su futuro",
+       "corresponde": "E"
+      },
+      {
+       "enunciado": "Valora la estabilidad que le da vivir en una cooperativa",
+       "corresponde": "F"
+      }
+     ],
+     "sobrantes": 3,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Audio 1: ¿con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 3,
+       "justificacion": "Siente que debe devolver a su familia el esfuerzo de firmar el aval (enunciado D).",
+       "fraseSoporte": "siento que debo demostrar a toda la familia que ha valido la pena"
+      },
+      {
+       "num": 2,
+       "enunciado": "Audio 2: ¿con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 2,
+       "justificacion": "Sus vecinos se han marchado por la subida de precios y le duele el cambio del barrio (enunciado C).",
+       "fraseSoporte": "Mis vecinos de toda la vida se han ido porque no podían pagar la subida"
+      },
+      {
+       "num": 3,
+       "enunciado": "Audio 3: ¿con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 5,
+       "justificacion": "Disfruta de una cuota estable y de buena relación con los vecinos de la cooperativa (enunciado F).",
+       "fraseSoporte": "pagamos una cuota que no sube con el mercado y conozco a todos mis vecinos por su nombre"
+      },
+      {
+       "num": 4,
+       "enunciado": "Audio 4: ¿con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 4,
+       "justificacion": "Le inquieta que su hijo haya dejado de hacer planes a largo plazo (enunciado E).",
+       "fraseSoporte": "él ya ha dejado de proyectar a largo plazo"
+      },
+      {
+       "num": 5,
+       "enunciado": "Audio 5: ¿con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 1,
+       "justificacion": "Aconseja decidir rápido y tener lista la documentación (enunciado B).",
+       "fraseSoporte": "Les aconsejo que decidan rápido y lleven toda la documentación preparada desde el primer día"
+      },
+      {
+       "num": 6,
+       "enunciado": "Audio 6: ¿con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 0,
+       "justificacion": "Echa de menos el ruido y la compañía de sus antiguos compañeros de piso (enunciado A).",
+       "fraseSoporte": "Echo de menos el ruido, las cenas improvisadas y hasta las discusiones por la limpieza"
+      }
+     ],
+     "atomoId": "B2-A4-023"
+    },
+    {
+     "num": 5,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar un monólogo. Escuchará el monólogo dos veces. Después debe contestar a las preguntas (1-6). Seleccione la opción correcta (a / b / c).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "opcion_multiple",
+     "tipoAudio": "conferencia",
+     "subgenero": "ponencia sobre juventud y vivienda",
+     "genero": "conferencia",
+     "ambito": "publico",
+     "subtema": "tres mitos sobre la emancipación juvenil",
+     "guion": "[AUDIO 1] [ruido de fondo: auditorio] [VOZ 1 - hombre, 49 años, España] Buenos días a todos y gracias por venir. Mi intervención de hoy se titula «Tres mitos sobre la emancipación juvenil» y pretende cuestionar algunas ideas que se repiten tanto en la prensa como en las conversaciones familiares. [pausa breve] El primer mito sostiene que los jóvenes de hoy no quieren comprometerse. Los datos de nuestra encuesta, realizada a casi tres mil personas de entre veinte y treinta y cinco años, muestran justo lo contrario: ocho de cada diez desean independizarse en los próximos dos años, y la mitad de ellos ya ha mirado pisos. Lo que ocurre es que la oferta no se ajusta a lo que pueden pagar. Quien trabaja en una gran ciudad destina de media el cuarenta y cinco por ciento de sus ingresos a la vivienda, cuando los economistas recomiendan no superar el treinta. [pausa breve] El segundo mito afirma que quedarse en casa de los padres es una decisión cómoda. Conviene matizar. Muchos de los jóvenes que viven con su familia cuentan que han renunciado a oportunidades: han rechazado empleos en otras provincias, han pospuesto la maternidad o han abandonado estudios. Es decir, la comodidad aparente esconde costes que no aparecen en las estadísticas. [pausa breve] El tercer mito, quizá el más extendido, dice que la solución es única: o comprar o alquilar. En realidad, lo que necesitamos es una variedad de fórmulas, como el alquiler con opción a compra, las cooperativas o la vivienda compartida, y que cada joven pueda elegir según su momento vital. Hay países donde la mitad de la población vive de alquiler toda la vida sin sentir que ha fracasado; lo importante es que el contrato sea estable y el precio, razonable. [pausa breve] Quisiera terminar con una reflexión. A menudo se dice que la vivienda es un problema de los jóvenes, y yo creo que es un problema de todos: cuando una sociedad no puede ofrecer un techo a quien empieza, lo que se resiente es la capacidad de esa sociedad para renovarse. Las empresas no encuentran talento dispuesto a mudarse, los pueblos pierden población y los mayores se quedan sin quien los cuide. Por eso, más que una cuestión de generaciones, es una cuestión de futuro compartido. Muchas gracias.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 363,
+       "duracionS": 156,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[ruido de fondo: auditorio] [VOZ 1 - hombre, 49 años, España] Buenos días a todos y gracias por venir. Mi intervención de hoy se titula «Tres mitos sobre la emancipación juvenil» y pretende cuestionar algunas ideas que se repiten tanto en la prensa como en las conversaciones familiares. [pausa breve] El primer mito sostiene que los jóvenes de hoy no quieren comprometerse. Los datos de nuestra encuesta, realizada a casi tres mil personas de entre veinte y treinta y cinco años, muestran justo lo contrario: ocho de cada diez desean independizarse en los próximos dos años, y la mitad de ellos ya ha mirado pisos. Lo que ocurre es que la oferta no se ajusta a lo que pueden pagar. Quien trabaja en una gran ciudad destina de media el cuarenta y cinco por ciento de sus ingresos a la vivienda, cuando los economistas recomiendan no superar el treinta. [pausa breve] El segundo mito afirma que quedarse en casa de los padres es una decisión cómoda. Conviene matizar. Muchos de los jóvenes que viven con su familia cuentan que han renunciado a oportunidades: han rechazado empleos en otras provincias, han pospuesto la maternidad o han abandonado estudios. Es decir, la comodidad aparente esconde costes que no aparecen en las estadísticas. [pausa breve] El tercer mito, quizá el más extendido, dice que la solución es única: o comprar o alquilar. En realidad, lo que necesitamos es una variedad de fórmulas, como el alquiler con opción a compra, las cooperativas o la vivienda compartida, y que cada joven pueda elegir según su momento vital. Hay países donde la mitad de la población vive de alquiler toda la vida sin sentir que ha fracasado; lo importante es que el contrato sea estable y el precio, razonable. [pausa breve] Quisiera terminar con una reflexión. A menudo se dice que la vivienda es un problema de los jóvenes, y yo creo que es un problema de todos: cuando una sociedad no puede ofrecer un techo a quien empieza, lo que se resiente es la capacidad de esa sociedad para renovarse. Las empresas no encuentran talento dispuesto a mudarse, los pueblos pierden población y los mayores se quedan sin quien los cuide. Por eso, más que una cuestión de generaciones, es una cuestión de futuro compartido. Muchas gracias."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 156,
+      "hablantes": 1,
+      "voces": [
+       {
+        "genero": "hombre",
+        "edad": "49",
+        "variedad": "España"
+       }
+      ],
+      "variedad": "España",
+      "registro": "formal",
+      "ruidoFondo": "auditorio",
+      "reproducciones": 2
+     },
+     "sobrantes": 0,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "¿Cuál es el propósito de la ponencia?",
+       "opciones": [
+        "Presentar los resultados de un estudio sobre el precio de las viviendas.",
+        "Cuestionar algunas ideas muy repetidas en la prensa y en las conversaciones sobre la emancipación.",
+        "Proponer una nueva ley de alquiler para menores de treinta y cinco años."
+       ],
+       "correcta": 1,
+       "justificacion": "La ponencia busca cuestionar tópicos repetidos sobre la emancipación.",
+       "fraseSoporte": "pretende cuestionar algunas ideas que se repiten tanto en la prensa como en las conversaciones familiares"
+      },
+      {
+       "num": 2,
+       "enunciado": "¿Qué muestra la encuesta sobre el primer mito?",
+       "opciones": [
+        "Que ocho de cada diez quieren independizarse pronto, aunque la oferta no se ajusta a lo que pueden pagar.",
+        "Que los jóvenes prefieren seguir en casa para ahorrar durante más tiempo.",
+        "Que casi nadie ha comenzado todavía a buscar vivienda."
+       ],
+       "correcta": 0,
+       "justificacion": "Los datos contradicen la idea de que los jóvenes no quieran comprometerse.",
+       "fraseSoporte": "ocho de cada diez desean independizarse en los próximos dos años"
+      },
+      {
+       "num": 3,
+       "enunciado": "¿Qué sugiere el ponente sobre el gasto en vivienda de los jóvenes de gran ciudad?",
+       "opciones": [
+        "Que es más bajo que el de generaciones anteriores.",
+        "Que se acerca al límite que recomiendan los expertos.",
+        "Que supera con claridad lo que los economistas consideran razonable."
+       ],
+       "correcta": 2,
+       "justificacion": "Gastan un 45 % cuando lo aconsejable es no pasar del 30 %.",
+       "fraseSoporte": "destina de media el cuarenta y cinco por ciento de sus ingresos a la vivienda, cuando los economistas recomiendan no superar el treinta"
+      },
+      {
+       "num": 4,
+       "enunciado": "Respecto al segundo mito, el ponente sostiene que",
+       "opciones": [
+        "quedarse en casa de los padres supone renuncias que las estadísticas no reflejan.",
+        "los jóvenes prefieren vivir con su familia por motivos afectivos.",
+        "las oportunidades laborales no dependen del lugar de residencia."
+       ],
+       "correcta": 0,
+       "justificacion": "Vivir con los padres parece cómodo pero implica renuncias poco visibles.",
+       "fraseSoporte": "la comodidad aparente esconde costes que no aparecen en las estadísticas"
+      },
+      {
+       "num": 5,
+       "enunciado": "¿Qué defiende el ponente en relación con el tercer mito?",
+       "opciones": [
+        "Que comprar sigue siendo la mejor opción a largo plazo.",
+        "Que conviene disponer de distintas fórmulas para que cada joven elija la suya.",
+        "Que el alquiler debería sustituir a la propiedad en todos los países."
+       ],
+       "correcta": 1,
+       "justificacion": "Reclama una variedad de fórmulas entre las que cada joven pueda elegir.",
+       "fraseSoporte": "lo que necesitamos es una variedad de fórmulas, como el alquiler con opción a compra, las cooperativas o la vivienda compartida, y que cada joven pueda elegir según su momento vital"
+      },
+      {
+       "num": 6,
+       "enunciado": "¿Por qué considera que la vivienda afecta a toda la sociedad?",
+       "opciones": [
+        "Porque las empresas ya no contratan a personas jóvenes.",
+        "Porque, sin techo para quien empieza, la sociedad pierde capacidad de renovarse.",
+        "Porque los mayores necesitan que los jóvenes vivan con ellos."
+       ],
+       "correcta": 1,
+       "justificacion": "Sin vivienda para quien empieza, la sociedad no se renueva.",
+       "fraseSoporte": "cuando una sociedad no puede ofrecer un techo a quien empieza, lo que se resiente es la capacidad de esa sociedad para renovarse"
+      }
+     ],
+     "atomoId": "B2-A5-023"
+    }
+   ]
+  },
+  {
+   "prueba": 3,
+   "nombre": "Expresión e interacción escritas",
+   "duracion": 80,
+   "tareas": [
+    {
+     "num": 1,
+     "titulo": "Interacción escrita",
+     "tipo": "interaccion_escrita",
+     "genero": "carta formal",
+     "subgenero": "carta de protesta",
+     "ambito": "publico",
+     "subtema": "protesta por el recorte de las ayudas al alquiler joven",
+     "situacion": "Ha escuchado en la radio que el ayuntamiento de Puerto de la Vega reducirá en un tercio las ayudas al alquiler joven el próximo año para destinar ese dinero a una zona comercial. Usted es portavoz de la asociación de jóvenes inquilinos del municipio y escribe una carta a la concejalía de vivienda. Cuenta con el apoyo de Samuel Peñalver Cano y de Aitana Ferrer Luna, y con el local de la librería Tinta Viva.",
+     "destinatario": "Concejalía de Vivienda del Ayuntamiento de Puerto de la Vega",
+     "proposito": "Mostrar su desacuerdo con el recorte, explicar cómo afectará a los jóvenes y proponer alternativas",
+     "instrucciones": "",
+     "puntosGuia": [
+      "Resuma lo que ha escuchado sobre el recorte y sus motivos",
+      "Explique cómo afectará a los jóvenes inquilinos del municipio",
+      "Cuestione la prioridad de la zona comercial y el argumento de los precios",
+      "Proponga una alternativa y solicite una reunión antes de aprobar el presupuesto"
+     ],
+     "minPalabras": 150,
+     "maxPalabras": 180,
+     "material": {
+      "tipo": "audio",
+      "contenido": "[VOZ 1 - mujer, 36 años, España] Informativo de mediodía. El ayuntamiento de Puerto de la Vega ha anunciado que el próximo año reducirá en un tercio las ayudas al alquiler para menores de treinta y cinco años. [VOZ 2 - hombre, 48 años, España] El dinero liberado se destinará a la construcción de una zona comercial junto a la estación, que, según el gobierno municipal, creará trescientos empleos. [VOZ 1] Actualmente reciben la ayuda unas mil doscientas personas, que cobran una media de doscientos euros al mes. [VOZ 2] La concejala de Hacienda ha defendido el recorte con el argumento de que las ayudas no han reducido los precios y de que benefician sobre todo a los propietarios. [VOZ 1] Las asociaciones de inquilinos han reaccionado con preocupación y aseguran que muchos jóvenes tendrán que volver a casa de sus padres o compartir habitación. [VOZ 2] La oposición ha pedido una reunión urgente y recuerda que el programa se creó hace seis años con el apoyo de todos los grupos. [VOZ 1] El ayuntamiento ha señalado que escuchará a los colectivos afectados, aunque no ha previsto modificar la cifra final antes de aprobar el presupuesto.",
+      "palabras": 196,
+      "guionAudio": null
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Protesta con argumentos desarrollados contra el recorte, explica sus efectos concretos y propone alternativas, manteniendo el registro formal."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Se limita a quejarse sin argumentar ni proponer nada, o mezcla registros formales e informales."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Organiza el texto en partes claras y enlaza las ideas con conectores adecuados al nivel y al género."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Ideas desordenadas, sin conectores ni estructura, que dificultan seguir el texto."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección gramatical y léxica",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Controla el subjuntivo, la concordancia temporal y las estructuras complejas; los errores son escasos y no sistemáticos."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Los errores gramaticales frecuentes dificultan la comprensión de partes del texto."
+        }
+       ]
+      },
+      {
+       "criterio": "alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Emplea léxico preciso sobre vivienda y política municipal (ayuda, alquiler, inquilino, partida, presupuesto, recorte) y matiza sus opiniones."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Repite las mismas palabras y no dispone de vocabulario para argumentar sobre el problema."
+        }
+       ]
+      }
+     ],
+     "modeloRespuesta": "Estimados señores:\n\nMe dirijo a ustedes como portavoz de la asociación de jóvenes inquilinos de Puerto de la Vega, tras conocer por la radio que el ayuntamiento reducirá en un tercio las ayudas al alquiler para menores de treinta y cinco años.\n\nEntendemos que el municipio necesita crear empleo, pero no compartimos la decisión de sacrificar un programa que beneficia a más de mil doscientas personas para financiar una zona comercial. Una ayuda de doscientos euros mensuales puede marcar la diferencia entre conservar un piso y volver a casa de los padres; recortarla empuja a muchos jóvenes a compartir habitación o a abandonar la ciudad, y con ellos se irá también el talento que se dice querer atraer.\n\nRespecto al argumento de que las ayudas encarecen los alquileres, nos gustaría conocer los datos que lo respaldan, porque nuestra experiencia es que los precios suben con o sin subvención.\n\nProponemos mantener el programa, vincularlo a límites de precio y financiar la zona comercial con otras partidas. Solicitamos, además, una reunión con la concejalía antes de que se apruebe el presupuesto.\n\nAtentamente,\nDaniela Pardo Ruiz",
+     "atomoId": "B2-E1-023"
+    },
+    {
+     "num": 2,
+     "titulo": "Expresión escrita",
+     "tipo": "expresion_escrita",
+     "genero": "artículo de opinión",
+     "subgenero": "artículo a partir de datos",
+     "ambito": "publico",
+     "subtema": "análisis de datos sobre la edad de emancipación y el esfuerzo de alquiler",
+     "situacion": "La revista digital de una asociación de jóvenes profesionales de Puerto de la Vega publica cada mes un artículo de opinión. Usted, Nerea Quirós Bernal, colabora con una pieza sobre vivienda y jóvenes.",
+     "destinatario": "Los lectores de la revista digital de la asociación de jóvenes profesionales",
+     "proposito": "Analizar los datos o argumentar una postura, y proponer una medida concreta",
+     "instrucciones": "",
+     "puntosGuia": [
+      "Describa la evolución que muestran los datos",
+      "Explique dos posibles causas de esa evolución",
+      "Valore las consecuencias para los jóvenes y para el municipio",
+      "Proponga una medida y cierre con una postura clara"
+     ],
+     "minPalabras": 150,
+     "maxPalabras": 180,
+     "material": {
+      "tipo": "texto",
+      "contenido": "Opción A: Analice la evolución que muestra la tabla sobre la edad media de emancipación y el esfuerzo de alquiler en el municipio. Edad media de emancipación: 2005, 27,4 años; 2010, 28,1; 2015, 29,3; 2020, 30,2; 2024, 30,9. Porcentaje del salario medio de un menor de treinta años que se destina a alquilar un piso de un dormitorio: 2005, 38 %; 2015, 47 %; 2024, 61 %.\nFuente: observatorio municipal de la vivienda, informe de 2024. Los datos se refieren a jóvenes con empleo y excluyen a quienes viven en viviendas cedidas por familiares.\n\nOpción B: Escriba un artículo de opinión sobre si el acceso a la vivienda debería tratarse como un derecho y no como un bien de mercado. Puede referirse a la experiencia de otros países, al papel de los ayuntamientos o a alternativas como las cooperativas o la vivienda protegida. Defienda su postura con argumentos y ejemplos concretos. Elija la opción que desee.",
+      "palabras": 156,
+      "guionAudio": null
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Analiza la evolución de los datos con cifras exactas, explica causas y consecuencias y defiende una postura con una propuesta concreta."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Repite las cifras sin interpretarlas o expone opiniones generales sin relacionarlas con los datos."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Organiza el texto en partes claras y enlaza las ideas con conectores adecuados al nivel y al género."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Ideas desordenadas, sin conectores ni estructura, que dificultan seguir el texto."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección gramatical y léxica",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Controla el subjuntivo, la concordancia temporal y las estructuras complejas; los errores son escasos y no sistemáticos."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Los errores gramaticales frecuentes dificultan la comprensión de partes del texto."
+        }
+       ]
+      },
+      {
+       "criterio": "alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Maneja léxico de datos y vivienda (evolución, esfuerzo, subida, precariedad, vivienda protegida) con precisión y variedad."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "No dispone de vocabulario para describir tendencias ni para argumentar sobre vivienda."
+        }
+       ]
+      }
+     ],
+     "modeloRespuesta": "Los datos del observatorio municipal dibujan una tendencia clara: entre 2005 y 2024, la edad media de emancipación ha pasado de 27,4 a 30,9 años, mientras que el esfuerzo de alquiler ha crecido del 38 % al 61 % del salario medio de un menor de treinta años. Es decir, casi tres años y medio más de espera y veintitrés puntos más de gasto.\n\nDos causas explican, a mi juicio, esta evolución. Por un lado, la subida de los precios, que ha superado con creces la de los sueldos; por otro, la precariedad laboral, que impide ahorrar para una entrada o ofrecer garantías a un propietario.\n\nLas consecuencias no afectan solo a los jóvenes. Un municipio que no ofrece vivienda asequible pierde población activa, comercio y natalidad, y acaba envejeciendo. Por eso creo que el ayuntamiento debería destinar suelo público a vivienda de alquiler protegido y estudiar fórmulas de garantía para los inquilinos. Los datos no justifican el pesimismo, pero tampoco permiten esperar: cada año de retraso se paga después con intereses.",
+     "atomoId": "B2-E2-023"
+    }
+   ]
+  },
+  {
+   "prueba": 4,
+   "nombre": "Expresión e interacción orales",
+   "duracion": 20,
+   "preparacion": 20,
+   "tareas": [
+    {
+     "num": 1,
+     "titulo": "Valoración de propuestas: ayudas para emanciparse",
+     "tiempo": "6-7 min",
+     "genero": "valoración de propuestas",
+     "subgenero": "políticas de vivienda joven",
+     "ambito": "publico",
+     "subtema": "medidas para facilitar la emancipación de los jóvenes",
+     "instrucciones": "Elija la opción que prefiera y prepare una exposición de seis a siete minutos. Tiene que valorar las propuestas distinguiendo las que ayudan a corto plazo de las que resuelven el problema de fondo, y después conversar con el entrevistador sobre el tema.",
+     "opciones": [
+      "Opción A: Un ayuntamiento quiere ayudar a los jóvenes de su ciudad a independizarse con un paquete de medidas",
+      "Opción B: Una gran empresa quiere ofrecer vivienda a sus empleados menores de treinta años para atraer talento"
+     ],
+     "propuestas": [
+      "Bono de alquiler de doscientos euros mensuales para menores de treinta y cinco años",
+      "Construcción de vivienda protegida en solares públicos",
+      "Límite a la subida anual de los alquileres",
+      "Avales públicos para que los jóvenes accedan a una hipoteca",
+      "Ventajas fiscales para los propietarios que alquilen a precio moderado",
+      "Obligación de alquilar las viviendas vacías de los grandes propietarios"
+     ],
+     "puntosGuia": [
+      "Qué problema concreto resolvería cada medida",
+      "Qué medidas ayudan a corto plazo y cuáles al largo plazo",
+      "Quién saldría ganando y quién perdiendo con cada una",
+      "Qué efectos no deseados podrían tener",
+      "Con qué dos medidas se quedaría y por qué"
+     ],
+     "foto": null,
+     "cuadernilloCandidato": "LÁMINA · B2 · TAREA 1: VALORACIÓN DE PROPUESTAS (6-7 minutos)\nSITUACIÓN: En Puerto de la Vega, la concejala de vivienda, Helena Marcos Gil, ha reunido a representantes de los jóvenes, de los propietarios y de la construcción para estudiar un paquete de medidas. El economista Lucas Arroyo Vidal advierte de que algunas medidas encarecen los precios, y la asociación Techo Joven, representada por Marina Cobos Rey, pide resultados rápidos.\nOPCIÓN A: ayudas del ayuntamiento a los jóvenes.\nOPCIÓN B: vivienda de empresa para jóvenes empleados.\nPROPUESTAS:\n1. Bono de alquiler.\n2. Vivienda protegida en suelo público.\n3. Límite a la subida de los alquileres.\n4. Avales públicos para hipotecas.\n5. Ventajas fiscales para propietarios.\n6. Alquiler obligatorio de pisos vacíos.\nSepare las medidas que alivian el problema de las que lo resuelven.",
+     "entrevistador": {
+      "fases": [
+       {
+        "fase": "Apertura",
+        "tiempo": "30 s",
+        "queHace": "Confirma la opción escogida y avisa de que primero se valoran las propuestas y después se dialoga. [pausa breve]",
+        "preguntas": [
+         "¿Ha elegido ya?",
+         "¿Quiere empezar por las ayudas inmediatas?"
+        ]
+       },
+       {
+        "fase": "Intervención y conversación",
+        "tiempo": "6-7 min",
+        "queHace": "Pregunta por las propuestas no comentadas, pide ejemplos de otros países y plantea la tensión entre ayudar hoy y no encarecer mañana.",
+        "preguntas": [
+         "¿Qué pasaría con los precios si todos recibieran el bono?",
+         "¿Quién debería construir las viviendas protegidas?",
+         "¿Es justo limitar lo que cobra un propietario?",
+         "¿Qué haría con los pisos vacíos?",
+         "¿Funcionaría en su país?"
+        ]
+       },
+       {
+        "fase": "Cierre",
+        "tiempo": "30 s",
+        "queHace": "Solicita una conclusión con dos medidas imprescindibles y cierra la tarea. [pausa breve]",
+        "preguntas": [
+         "¿Con qué dos medidas se quedaría?"
+        ]
+       }
+      ],
+      "preguntasApoyo": [
+       "¿Conoce a alguien que haya recibido una ayuda al alquiler?",
+       "¿Qué medida le parece más injusta?",
+       "¿Qué pasaría si se limitaran los precios sin construir más?",
+       "¿Quién debería pagar estas medidas?",
+       "¿Cómo se evita que el dinero acabe en manos de los propietarios?"
+      ],
+      "siSeBloquea": "Si el candidato se queda parado, el entrevistador le pide valorar únicamente el bono de alquiler y guarda silencio. No resuelve la duda ni da argumentos por él; si el silencio sigue, le pregunta qué haría él si tuviera que decidir con un presupuesto limitado.",
+      "tiempos": "Tarea 1: 6-7 min"
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Valora las propuestas distinguiendo el alivio inmediato de las soluciones de fondo, argumenta con ejemplos y llega a una conclusión razonada."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Enumera las propuestas sin valorarlas ni relacionarlas con el problema de la vivienda."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Organiza el texto en partes claras y enlaza las ideas con conectores adecuados al nivel y al género."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Ideas desordenadas, sin conectores ni estructura, que dificultan seguir el texto."
+        }
+       ]
+      },
+      {
+       "criterio": "fluidez",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Mantiene el discurso con continuidad y un ritmo estable, con pausas naturales y sin bloqueos que interrumpan la comunicación."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Hace pausas largas, deja frases sin terminar y necesita la ayuda constante del entrevistador."
+        }
+       ]
+      },
+      {
+       "criterio": "pronunciación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Se le entiende sin esfuerzo: articula con claridad y la entonación acompaña lo que dice, aunque conserve algún rasgo de acento extranjero."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "La pronunciación o el ritmo dificultan la comprensión de partes importantes de la intervención."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa con corrección el subjuntivo y los tiempos del pasado; los errores son escasos y no sistemáticos."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Errores frecuentes en tiempos verbales y concordancias que entorpecen la comunicación."
+        }
+       ]
+      },
+      {
+       "criterio": "alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa léxico preciso de política de vivienda (bono, aval, vivienda protegida, tope, oferta, especulación) y matiza sus opiniones."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Vocabulario limitado y repetitivo; no matiza ni da ejemplos."
+        }
+       ]
+      }
+     ],
+     "ejemploEsperado": "He escogido la opción A, porque una investigación con historiales médicos puede mejorar tratamientos que hoy no funcionan, pero en este asunto la confianza se gana con garantías. La que considero irrenunciable es el consentimiento informado y revocable: participar debe ser una decisión libre y reversible. La anonimización previa es la segunda garantía imprescindible, porque si los datos llegan con nombres, ningún otro control sirve. También me parece necesario el comité ético con vecinos, aunque sus decisiones deberían publicarse para que no se quede en un trámite. Prohibir la venta de datos a empresas me parece evidente y no entiendo que no esté ya prohibido. El derecho a saber quién usa la información es difícil de aplicar en la práctica, pero es la base para poder reclamar. Publicar los resultados en abierto me parece bien, siempre que se expliquen con claridad. Si alguien no quiere participar, su decisión debe respetarse sin consecuencias en su atención.",
+     "atomoId": "B2-O1-023"
+    },
+    {
+     "num": 2,
+     "titulo": "Describir dos escenas de convivencia",
+     "tiempo": "5-6 min",
+     "genero": "descripción de una situación imaginada",
+     "subgenero": "situación de convivencia",
+     "ambito": "personal",
+     "subtema": "vivir con compañeros o dejar la casa familiar",
+     "instrucciones": "Fíjese en las dos imágenes y seleccione una. Explique qué está ocurriendo, cómo se organiza la convivencia que se ve y qué consecuencias puede tener para esas personas. Luego conversará sobre las ventajas y los inconvenientes de las distintas formas de vivir en la juventud.",
+     "opciones": [
+      "Opción A: [FOTOGRAFÍA 1: Cuatro jóvenes preparan la cena en la cocina pequeña de un piso compartido: uno corta verduras, otra remueve una olla y una tercera consulta una lista de tareas pegada en la nevera con imanes. En la mesa hay platos desparejados y una pizarra con los turnos de limpieza]",
+      "Opción B: [FOTOGRAFÍA 2: Un padre y su hijo de unos treinta años cargan cajas en una furgoneta frente a un portal; la madre los observa desde la puerta con los brazos cruzados y una vecina se despide con la mano. Sobre una de las cajas se ve un cactus y un cartel que dice «Cocina»]"
+     ],
+     "propuestas": [],
+     "puntosGuia": [
+      "qué está ocurriendo y quiénes son las personas",
+      "cómo se organizan o se reparten las tareas",
+      "qué sienten probablemente los protagonistas",
+      "qué ventajas e inconvenientes tiene esa forma de vivir",
+      "qué consejo daría a quien se encuentra en esa situación"
+     ],
+     "foto": "[FOTOGRAFÍA 1: Cuatro jóvenes preparando la cena en la cocina de un piso compartido, con una lista de tareas en la nevera y una pizarra de turnos de limpieza] [FOTOGRAFÍA 2: Un padre y su hijo cargando cajas en una furgoneta frente a un portal, mientras la madre observa desde la puerta y una vecina se despide]",
+     "cuadernilloCandidato": "Preparación (20 minutos): elija una imagen, apunte quiénes son y qué ocurre, dos ventajas y dos inconvenientes de esa forma de vivir, y lo que sentirían los protagonistas. Anote ideas cortas y una pregunta que le haría a una de las personas de la imagen.",
+     "entrevistador": {
+      "fases": [
+       {
+        "fase": "Apertura",
+        "tiempo": "30 s",
+        "queHace": "confirma la elección y pide describir la escena",
+        "preguntas": [
+         "¿Qué fotografía ha seleccionado?",
+         "¿Qué están haciendo esas personas?"
+        ]
+       },
+       {
+        "fase": "Descripción y valoración",
+        "tiempo": "3 min",
+        "queHace": "escucha y después plantea las cuestiones sobre la convivencia",
+        "preguntas": [
+         "¿Qué creen que sienten los protagonistas?",
+         "¿Cómo se evitan los conflictos en un piso compartido?",
+         "¿Cuándo es buen momento para marcharse de casa?"
+        ]
+       },
+       {
+        "fase": "Cierre",
+        "tiempo": "1,5 min",
+        "queHace": "pide una conclusión razonada",
+        "preguntas": [
+         "¿Qué fórmula elegiría usted a esa edad?"
+        ]
+       }
+      ],
+      "preguntasApoyo": [
+       "¿Quiénes cree que son las personas de la imagen?",
+       "¿Cómo reparten las tareas?",
+       "¿Qué tiene de bueno y de malo vivir con amigos?",
+       "¿Qué emociones se ven en la escena?",
+       "¿Qué le preguntaría a uno de ellos?"
+      ],
+      "siSeBloquea": "Anímele a describir primero el lugar y después a las personas. No le anticipe las ventajas ni los inconvenientes de cada forma de vivir.",
+      "tiempos": "5-6 min"
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Describe la escena elegida, interpreta lo que sienten los protagonistas y valora ventajas e inconvenientes de esa forma de vivir con ejemplos."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Enumera lo que ve sin interpretar la situación ni relacionarla con la emancipación."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Organiza el texto en partes claras y enlaza las ideas con conectores adecuados al nivel y al género."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Ideas desordenadas, sin conectores ni estructura, que dificultan seguir el texto."
+        }
+       ]
+      },
+      {
+       "criterio": "fluidez",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Mantiene el discurso con continuidad y un ritmo estable, con pausas naturales y sin bloqueos que interrumpan la comunicación."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Hace pausas largas, deja frases sin terminar y necesita la ayuda constante del entrevistador."
+        }
+       ]
+      },
+      {
+       "criterio": "pronunciación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Se le entiende sin esfuerzo: articula con claridad y la entonación acompaña lo que dice, aunque conserve algún rasgo de acento extranjero."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "La pronunciación o el ritmo dificultan la comprensión de partes importantes de la intervención."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa con corrección el subjuntivo y los tiempos del pasado; los errores son escasos y no sistemáticos."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Errores frecuentes en tiempos verbales y concordancias que entorpecen la comunicación."
+        }
+       ]
+      },
+      {
+       "criterio": "alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa léxico preciso sobre convivencia y vivienda (reparto de tareas, turnos, gastos, intimidad, mudanza) y matiza lo que dice."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Vocabulario limitado; no encuentra palabras para describir la escena ni para valorar la convivencia."
+        }
+       ]
+      }
+     ],
+     "ejemploEsperado": "He elegido la fotografía A. Iraya Borrás Toledo anota datos en una libreta y Tarsila Vargas Millán sujeta un aparato pequeño en el balcón de su casa, en La Vega del Molino de Alfaro; en el salón hay cajas etiquetadas de El Almendro con muestras. Lo interesante es que son vecinos, no técnicos, y por eso hay que explicarles muy bien qué se mide y qué se hará con esos datos. Yo participaría si me lo contaran antes y pudiera retirarme cuando quisiera; lo que no aceptaría es que mi nombre apareciera en un informe sin avisarme.",
+     "atomoId": "B2-O2-023"
+    },
+    {
+     "num": 3,
+     "titulo": "Comentar dos encuestas sobre jóvenes y vivienda",
+     "tiempo": "3-4 min",
+     "genero": "opinión sobre datos de una encuesta",
+     "subgenero": "datos sobre emancipación",
+     "ambito": "publico",
+     "subtema": "datos sobre cuándo y por qué se independizan los jóvenes",
+     "instrucciones": "Escoja un tema y comente las cifras: qué muestran sobre la emancipación de los jóvenes, por qué ocurre y qué se debería hacer. Dé su opinión y diga qué dato le parece más preocupante.",
+     "opciones": [
+      "Opción A: Encuesta del observatorio juvenil de Puerto de la Vega, elaborada por Beatriz Olmo Serrano con la colaboración de Fermín Valle Ortiz y de la asociación Techo Joven — [ENCUESTA 1: la edad ideal para independizarse es de 25 años; la edad real media es de 30; el 62 % cree que no podrá independizarse en los próximos dos años]",
+      "Opción B: Encuesta sobre los motivos para seguir en casa de los padres — [ENCUESTA 2: el 58 % no puede pagar un alquiler; el 21 % prefiere ahorrar para comprar; el 11 % está cómodo; el 10 % señala otros motivos]"
+     ],
+     "propuestas": [],
+     "puntosGuia": [
+      "qué revelan los datos sobre la diferencia entre el deseo y la realidad",
+      "por qué se retrasa la salida de casa",
+      "qué medidas serían más eficaces",
+      "qué debería hacer cada generación",
+      "qué cifra le parece más preocupante"
+     ],
+     "foto": "[ENCUESTA 1: edad ideal 25 años, edad real 30, 62 % no podrá en dos años] [ENCUESTA 2: 58 % no puede pagar, 21 % ahorra para comprar, 11 % cómodo, 10 % otros]",
+     "cuadernilloCandidato": "Preparación (20 minutos): elija la encuesta, anote la cifra clave, dos explicaciones de lo que muestra y una medida; añada una duda sobre la muestra. Apunte palabras, no frases completas.",
+     "entrevistador": {
+      "fases": [
+       {
+        "fase": "Apertura",
+        "tiempo": "20 s",
+        "queHace": "comprueba el asunto y pide el primer dato",
+        "preguntas": [
+         "¿Qué encuesta ha escogido?",
+         "¿Qué dato le ha llamado la atención?"
+        ]
+       },
+       {
+        "fase": "Comentario",
+        "tiempo": "2 min",
+        "queHace": "escucha y pregunta por las causas y las medidas",
+        "preguntas": [
+         "¿A qué se debe esa diferencia?",
+         "¿Qué medida sería más eficaz?",
+         "¿Cree que la situación mejorará?"
+        ]
+       },
+       {
+        "fase": "Cierre",
+        "tiempo": "1 min",
+        "queHace": "pide la conclusión y cierra",
+        "preguntas": [
+         "¿Qué conclusión saca?"
+        ]
+       }
+      ],
+      "preguntasApoyo": [
+       "¿Le sorprende la edad real de emancipación?",
+       "¿Quién debería resolver el problema, las familias o las instituciones?",
+       "¿Qué diferencia hay entre no querer y no poder irse?",
+       "¿Qué le parecería a un joven de hace treinta años?",
+       "¿Qué le pediría al ayuntamiento?"
+      ],
+      "siSeBloquea": "Pídale explicar la diferencia entre las dos cifras principales de la encuesta. No le dé las causas ni la medida.",
+      "tiempos": "3-4 min"
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Comenta las cifras con exactitud, explica lo que revelan, propone medidas y señala el dato más preocupante."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Repite las cifras sin interpretarlas o habla de vivienda sin referirse a los datos."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Organiza el texto en partes claras y enlaza las ideas con conectores adecuados al nivel y al género."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Ideas desordenadas, sin conectores ni estructura, que dificultan seguir el texto."
+        }
+       ]
+      },
+      {
+       "criterio": "fluidez",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Mantiene el discurso con continuidad y un ritmo estable, con pausas naturales y sin bloqueos que interrumpan la comunicación."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Hace pausas largas, deja frases sin terminar y necesita la ayuda constante del entrevistador."
+        }
+       ]
+      },
+      {
+       "criterio": "pronunciación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Se le entiende sin esfuerzo: articula con claridad y la entonación acompaña lo que dice, aunque conserve algún rasgo de acento extranjero."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "La pronunciación o el ritmo dificultan la comprensión de partes importantes de la intervención."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa con corrección el subjuntivo y los tiempos del pasado; los errores son escasos y no sistemáticos."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Errores frecuentes en tiempos verbales y concordancias que entorpecen la comunicación."
+        }
+       ]
+      },
+      {
+       "criterio": "alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa léxico preciso para hablar de datos y vivienda (porcentaje, mayoría, brecha, alquiler asequible, ahorrar) y matiza."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Vocabulario limitado e impreciso para expresar proporciones y tendencias."
+        }
+       ]
+      }
+     ],
+     "ejemploEsperado": "He elegido la encuesta B. Me parece muy razonable que el 54 % ceda sus datos para un estudio médico y que el 37 % lo haga solo si no llevan su nombre: la gente no se niega a ayudar, pide garantías. El 9 % que nunca los cedería también tiene sentido, porque una parte de la población ya ha tenido malas experiencias con sus datos. La medida es sencilla: explicar en una página qué se va a hacer, quién lo verá y cómo se borra, y que esa página se entienda sin ser médico. La cifra más delicada es la del 28 % que dejaría un tratamiento por algo leído en redes.",
+     "atomoId": "B2-O3-023"
+    }
+   ]
+  }
+ ],
+ "claves": {
+  "lectura": [
+   {
+    "tarea": 1,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "Los medios hablan de comodidad, pero la sociología descarta esa explicación por simplista.",
+      "fraseSoporte": "Los medios suelen explicarlo con una palabra, comodidad, que la sociología considera un diagnóstico perezoso"
+     },
+     {
+      "num": 2,
+      "correcta": 0,
+      "justificacion": "Para lograr estabilidad hace falta experiencia, y esta obliga a desplazarse, algo que el sueldo no cubre.",
+      "fraseSoporte": "Para conseguir un empleo estable se necesita experiencia; para conseguir experiencia hay que moverse hacia donde está el trabajo, y moverse cuesta justo lo que el sueldo no permite"
+     },
+     {
+      "num": 3,
+      "correcta": 2,
+      "justificacion": "El texto matiza el catastrofismo: para muchas familias la convivencia es una forma de apoyo mutuo.",
+      "fraseSoporte": "Muchas familias la viven sin conflicto y como una forma de solidaridad entre generaciones"
+     },
+     {
+      "num": 4,
+      "correcta": 0,
+      "justificacion": "Lozano defiende que no es una renuncia, sino un aplazamiento forzoso de algo que sí quieren.",
+      "fraseSoporte": "Estamos ante una generación que posterga una salida que desea"
+     },
+     {
+      "num": 5,
+      "correcta": 2,
+      "justificacion": "Los expertos temen la desigualdad: quien tiene apoyo familiar se independiza antes y en mejores condiciones.",
+      "fraseSoporte": "Quienes cuentan con ayuda familiar para el depósito de un alquiler o la entrada de un piso se emancipan antes y con mejores condiciones"
+     },
+     {
+      "num": 6,
+      "correcta": 0,
+      "justificacion": "El texto las considera de alcance limitado porque llegan tarde y a pocas personas.",
+      "fraseSoporte": "han demostrado hasta ahora un alcance limitado, entre otras razones porque llegan tarde y a pocos"
+     }
+    ]
+   },
+   {
+    "tarea": 2,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 2,
+      "justificacion": "Gloria Mena admite que sus avales dejan fuera a quien no tiene respaldo familiar.",
+      "fraseSoporte": "pido avales, y sé que con eso excluyo a quien no tiene a nadie detrás"
+     },
+     {
+      "num": 2,
+      "correcta": 0,
+      "justificacion": "Noelia comprendió que vivir sola le impediría ahorrar durante años.",
+      "fraseSoporte": "vivir sola equivalía a no ahorrar nada durante diez años"
+     },
+     {
+      "num": 3,
+      "correcta": 3,
+      "justificacion": "El concejal reconoce que su primer error fue pensar que bastaba con construir.",
+      "fraseSoporte": "el primer error que cometimos fue creer que bastaba con construir"
+     },
+     {
+      "num": 4,
+      "correcta": 1,
+      "justificacion": "Alberto Sanz dice que nadie retendrá a su hijo si surge trabajo en otra ciudad.",
+      "fraseSoporte": "si surge una oferta de trabajo en otra ciudad, nadie va a retenerlo"
+     },
+     {
+      "num": 5,
+      "correcta": 2,
+      "justificacion": "Gloria Mena cuenta que recuperar su vivienda por la vía judicial le llevó casi un año.",
+      "fraseSoporte": "Recuperar la vivienda por la vía judicial me llevó casi un año"
+     },
+     {
+      "num": 6,
+      "correcta": 0,
+      "justificacion": "Noelia solo se plantearía una hipoteca con un contrato indefinido.",
+      "fraseSoporte": "si tuviera un contrato indefinido, me plantearía pedir una hipoteca"
+     },
+     {
+      "num": 7,
+      "correcta": 1,
+      "justificacion": "Alberto Sanz entiende que comparar su alquiler con el de su hijo es injusto.",
+      "fraseSoporte": "comparar es injusto: mi primer alquiler costaba un tercio de mi sueldo y el suyo costaría el doble"
+     },
+     {
+      "num": 8,
+      "correcta": 0,
+      "justificacion": "Noelia afirma que la convivencia le ha enseñado más de lo esperado.",
+      "fraseSoporte": "la convivencia me ha enseñado más de lo que esperaba"
+     },
+     {
+      "num": 9,
+      "correcta": 3,
+      "justificacion": "El concejal sostiene que sin regulación nacional lo local es insuficiente.",
+      "fraseSoporte": "sin una regulación del alquiler a escala nacional, lo que hagamos en un barrio será una gota en el océano"
+     },
+     {
+      "num": 10,
+      "correcta": 2,
+      "justificacion": "Gloria Mena rechaza que se presente a todos los caseros como especuladores.",
+      "fraseSoporte": "Me molesta que se nos presente a todos los caseros como especuladores"
+     }
+    ]
+   },
+   {
+    "tarea": 3,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 4,
+      "justificacion": "El fragmento E encaja porque completa la presentación del proyecto: los promotores quieren que la convivencia, y no solo el precio, sea el motivo para vivir allí.",
+      "fraseSoporte": "Los promotores esperan que la convivencia, y no solo el precio, acabe siendo la razón por la que alguien decida vivir allí."
+     },
+     {
+      "num": 2,
+      "correcta": 3,
+      "justificacion": "El fragmento D encaja porque recoge la explicación de la arquitecta tras su frase sobre el intercambio: ambas partes deben ganar algo concreto.",
+      "fraseSoporte": "Según ella, la fórmula solo funciona si ambas partes ganan algo concreto y lo saben desde el principio."
+     },
+     {
+      "num": 3,
+      "correcta": 6,
+      "justificacion": "El fragmento G encaja porque explica por qué fracasaron algunas experiencias anteriores y enlaza con «esos problemas» de la frase siguiente.",
+      "fraseSoporte": "Algunos de esos proyectos fracasaron porque cada parte esperaba algo distinto de la otra y nadie lo había hablado antes."
+     },
+     {
+      "num": 4,
+      "correcta": 0,
+      "justificacion": "El fragmento A encaja porque añade otra crítica de los expertos, sobre la financiación, antes de que respondan los defensores.",
+      "fraseSoporte": "Otros expertos advierten de que, sin una financiación pública estable, la fórmula sería imposible de repetir a gran escala."
+     },
+     {
+      "num": 5,
+      "correcta": 5,
+      "justificacion": "El fragmento F encaja porque interpreta la anécdota de la vecina que pregunta si ha comido, que resume el objetivo del proyecto.",
+      "fraseSoporte": "Ese gesto tan pequeño resume lo que los promotores quieren conseguir: que vivir cerca vuelva a significar interesarse por el otro."
+     },
+     {
+      "num": 6,
+      "correcta": 2,
+      "justificacion": "El fragmento C encaja porque cierra el texto con la lectura de la lista de espera: la demanda confirma una necesidad no cubierta.",
+      "fraseSoporte": "Tanta demanda confirma que existe una necesidad que el mercado no cubre, aunque no garantiza por sí sola el éxito del modelo."
+     }
+    ]
+   },
+   {
+    "tarea": 4,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 0,
+      "justificacion": "Descripción habitual en el pasado: pretérito imperfecto de indicativo.",
+      "fraseSoporte": "Hace treinta años, la mayoría de los jóvenes pensaban que lo normal era comprar casa, y cuanto antes, mejor."
+     },
+     {
+      "num": 2,
+      "correcta": 1,
+      "justificacion": "El verbo «pasar» se construye con «por»: pasar por un trámite.",
+      "fraseSoporte": "El alquiler, en cambio, era un trámite incómodo por el que se pasaba mientras se ahorraba para la entrada."
+     },
+     {
+      "num": 3,
+      "correcta": 1,
+      "justificacion": "Con «hoy» se usa el pretérito perfecto: «se ha invertido».",
+      "fraseSoporte": "Hoy esa lógica se ha invertido, y el debate ya no gira en torno a qué conviene más."
+     },
+     {
+      "num": 4,
+      "correcta": 0,
+      "justificacion": "Concesiva con subjuntivo: «aunque cuenten».",
+      "fraseSoporte": "Muchos jóvenes que, aunque cuenten con ingresos estables, no pueden acceder a una hipoteca"
+     },
+     {
+      "num": 5,
+      "correcta": 1,
+      "justificacion": "Pasiva con «ser» en presente: «es considerado».",
+      "fraseSoporte": "Quien lo consigue sin ayuda familiar es considerado una excepción."
+     },
+     {
+      "num": 6,
+      "correcta": 0,
+      "justificacion": "«Ser consciente de» exige la preposición «de».",
+      "fraseSoporte": "aunque muchos son conscientes de que no la alcanzarán a corto plazo."
+     },
+     {
+      "num": 7,
+      "correcta": 2,
+      "justificacion": "«Tranquilidad» es femenino singular: «demasiada».",
+      "fraseSoporte": "El alquiler, sin embargo, tampoco ofrece demasiada tranquilidad."
+     },
+     {
+      "num": 8,
+      "correcta": 2,
+      "justificacion": "Se expresa un hecho actual: presente de indicativo.",
+      "fraseSoporte": "los propietarios pueden subir la renta con más libertad que en el pasado."
+     },
+     {
+      "num": 9,
+      "correcta": 0,
+      "justificacion": "Condicional irreal de pasado: «si + pluscuamperfecto de subjuntivo, habrían + participio».",
+      "fraseSoporte": "Si la oferta de pisos hubiera sido mayor, los precios no habrían subido tanto"
+     },
+     {
+      "num": 10,
+      "correcta": 1,
+      "justificacion": "La expresión correcta es «llevar años» para indicar la duración de una acción.",
+      "fraseSoporte": "pero construir lleva años, y la demanda no espera."
+     },
+     {
+      "num": 11,
+      "correcta": 2,
+      "justificacion": "Relativo de lugar: «donde».",
+      "fraseSoporte": "En Alemania, donde el alquiler representa más de la mitad del mercado"
+     },
+     {
+      "num": 12,
+      "correcta": 0,
+      "justificacion": "Finalidad con infinitivo: «para replicar».",
+      "fraseSoporte": "Los expertos insisten en que, para replicar ese sistema, no basta con copiar las leyes"
+     },
+     {
+      "num": 13,
+      "correcta": 1,
+      "justificacion": "El antecedente es «algo», singular: «exige».",
+      "fraseSoporte": "Hace falta una cultura de confianza entre inquilinos y propietarios, algo que exige décadas de trabajo."
+     },
+     {
+      "num": 14,
+      "correcta": 0,
+      "justificacion": "Finalidad: «para escapar».",
+      "fraseSoporte": "quien se muda a un pueblo para escapar de los precios de la ciudad."
+     }
+    ]
+   }
+  ],
+  "auditiva": [
+   {
+    "tarea": 1,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 0,
+      "justificacion": "Le aconseja pedir la subida por escrito, comparar y negociar.",
+      "fraseSoporte": "pide que te lo pongan por escrito y compara con otros pisos del barrio"
+     },
+     {
+      "num": 2,
+      "correcta": 2,
+      "justificacion": "Propone pactar normas y un plazo desde el principio.",
+      "fraseSoporte": "si pactáis desde el principio unas normas claras y un plazo"
+     },
+     {
+      "num": 3,
+      "correcta": 1,
+      "justificacion": "Considera excesiva la fianza y recomienda consultar antes de aceptar.",
+      "fraseSoporte": "Eso me parece excesivo; yo no lo aceptaría sin consultarlo antes en la oficina de consumo"
+     },
+     {
+      "num": 4,
+      "correcta": 0,
+      "justificacion": "Echó de menos a la gente, no la ciudad.",
+      "fraseSoporte": "lo que más eché de menos no fue la ciudad, sino la gente"
+     },
+     {
+      "num": 5,
+      "correcta": 1,
+      "justificacion": "Duda porque casi nadie de su entorno lleva cinco años empadronado.",
+      "fraseSoporte": "hay que llevar empadronado cinco años, y casi ninguno de mis amigos lo cumple"
+     },
+     {
+      "num": 6,
+      "correcta": 2,
+      "justificacion": "Le propone verlo como un adelanto de herencia y ponerlo por escrito.",
+      "fraseSoporte": "piénsalo como un adelanto de herencia y déjalo por escrito"
+     }
+    ]
+   },
+   {
+    "tarea": 2,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "El hombre confiesa su vértigo ante una hipoteca de treinta años.",
+      "fraseSoporte": "me da vértigo firmar una hipoteca a treinta años"
+     },
+     {
+      "num": 2,
+      "correcta": 1,
+      "justificacion": "La mujer prefiere alquilar por la libertad de cambiar de ciudad.",
+      "fraseSoporte": "yo prefiero alquilar: me da libertad para cambiar de ciudad si surge una oportunidad"
+     },
+     {
+      "num": 3,
+      "correcta": 1,
+      "justificacion": "El hombre indica que su pareja y él sí piensan en tener hijos pronto.",
+      "fraseSoporte": "tú no piensas en tener hijos pronto. Nosotros sí"
+     },
+     {
+      "num": 4,
+      "correcta": 1,
+      "justificacion": "La mujer cuenta lo que le pasó a su primo con la fachada.",
+      "fraseSoporte": "Mi primo compró uno y descubrió después que la fachada necesitaba una reparación carísima"
+     },
+     {
+      "num": 5,
+      "correcta": 0,
+      "justificacion": "El hombre cree que contratar un perito es un gasto innecesario.",
+      "fraseSoporte": "yo creo que es gastar dinero sin necesidad"
+     },
+     {
+      "num": 6,
+      "correcta": 1,
+      "justificacion": "Ninguno ha firmado: el hombre aún duda y la mujer prefiere alquilar.",
+      "fraseSoporte": "me da vértigo firmar una hipoteca a treinta años"
+     }
+    ]
+   },
+   {
+    "tarea": 3,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "El problema es la falta de viviendas asequibles cerca del empleo, no su número.",
+      "fraseSoporte": "el problema no es tanto la falta de casas como la falta de casas asequibles en los lugares donde está el trabajo"
+     },
+     {
+      "num": 2,
+      "correcta": 2,
+      "justificacion": "Defiende dar uso residencial a oficinas, locales y viviendas deterioradas.",
+      "fraseSoporte": "Hay que reutilizar lo que ya existe: edificios de oficinas que han perdido uso, locales comerciales, viviendas deterioradas."
+     },
+     {
+      "num": 3,
+      "correcta": 0,
+      "justificacion": "La falta de regulación crea inseguridad en quienes alquilan.",
+      "fraseSoporte": "el mercado del alquiler está poco regulado y eso genera inseguridad"
+     },
+     {
+      "num": 4,
+      "correcta": 1,
+      "justificacion": "Sin más oferta, algunos propietarios sacan sus pisos del alquiler.",
+      "fraseSoporte": "si no se acompañan de más oferta pueden reducir la cantidad de viviendas en alquiler"
+     },
+     {
+      "num": 5,
+      "correcta": 0,
+      "justificacion": "Ventaja: costes y especulación; inconveniente: tiempo y compromiso.",
+      "fraseSoporte": "Reducen costes y evitan la especulación, pero exigen tiempo y compromiso"
+     },
+     {
+      "num": 6,
+      "correcta": 2,
+      "justificacion": "Ve avances, pero advierte de que falta continuidad política.",
+      "fraseSoporte": "Veo más conciencia que hace una década y algunas experiencias que funcionan, pero el reto exige continuidad política"
+     }
+    ]
+   },
+   {
+    "tarea": 4,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 3,
+      "justificacion": "Siente que debe devolver a su familia el esfuerzo de firmar el aval (enunciado D).",
+      "fraseSoporte": "siento que debo demostrar a toda la familia que ha valido la pena"
+     },
+     {
+      "num": 2,
+      "correcta": 2,
+      "justificacion": "Sus vecinos se han marchado por la subida de precios y le duele el cambio del barrio (enunciado C).",
+      "fraseSoporte": "Mis vecinos de toda la vida se han ido porque no podían pagar la subida"
+     },
+     {
+      "num": 3,
+      "correcta": 5,
+      "justificacion": "Disfruta de una cuota estable y de buena relación con los vecinos de la cooperativa (enunciado F).",
+      "fraseSoporte": "pagamos una cuota que no sube con el mercado y conozco a todos mis vecinos por su nombre"
+     },
+     {
+      "num": 4,
+      "correcta": 4,
+      "justificacion": "Le inquieta que su hijo haya dejado de hacer planes a largo plazo (enunciado E).",
+      "fraseSoporte": "él ya ha dejado de proyectar a largo plazo"
+     },
+     {
+      "num": 5,
+      "correcta": 1,
+      "justificacion": "Aconseja decidir rápido y tener lista la documentación (enunciado B).",
+      "fraseSoporte": "Les aconsejo que decidan rápido y lleven toda la documentación preparada desde el primer día"
+     },
+     {
+      "num": 6,
+      "correcta": 0,
+      "justificacion": "Echa de menos el ruido y la compañía de sus antiguos compañeros de piso (enunciado A).",
+      "fraseSoporte": "Echo de menos el ruido, las cenas improvisadas y hasta las discusiones por la limpieza"
+     }
+    ]
+   },
+   {
+    "tarea": 5,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "La ponencia busca cuestionar tópicos repetidos sobre la emancipación.",
+      "fraseSoporte": "pretende cuestionar algunas ideas que se repiten tanto en la prensa como en las conversaciones familiares"
+     },
+     {
+      "num": 2,
+      "correcta": 0,
+      "justificacion": "Los datos contradicen la idea de que los jóvenes no quieran comprometerse.",
+      "fraseSoporte": "ocho de cada diez desean independizarse en los próximos dos años"
+     },
+     {
+      "num": 3,
+      "correcta": 2,
+      "justificacion": "Gastan un 45 % cuando lo aconsejable es no pasar del 30 %.",
+      "fraseSoporte": "destina de media el cuarenta y cinco por ciento de sus ingresos a la vivienda, cuando los economistas recomiendan no superar el treinta"
+     },
+     {
+      "num": 4,
+      "correcta": 0,
+      "justificacion": "Vivir con los padres parece cómodo pero implica renuncias poco visibles.",
+      "fraseSoporte": "la comodidad aparente esconde costes que no aparecen en las estadísticas"
+     },
+     {
+      "num": 5,
+      "correcta": 1,
+      "justificacion": "Reclama una variedad de fórmulas entre las que cada joven pueda elegir.",
+      "fraseSoporte": "lo que necesitamos es una variedad de fórmulas, como el alquiler con opción a compra, las cooperativas o la vivienda compartida, y que cada joven pueda elegir según su momento vital"
+     },
+     {
+      "num": 6,
+      "correcta": 1,
+      "justificacion": "Sin vivienda para quien empieza, la sociedad no se renueva.",
+      "fraseSoporte": "cuando una sociedad no puede ofrecer un techo a quien empieza, lo que se resiente es la capacidad de esa sociedad para renovarse"
+     }
+    ]
+   }
+  ]
+ },
+ "evaluacion": {
+  "grupo1": {
+   "pruebas": [
+    1,
+    3
+   ],
+   "max": 50,
+   "minimo": 30
+  },
+  "grupo2": {
+   "pruebas": [
+    2,
+    4
+   ],
+   "max": 50,
+   "minimo": 30
+  },
+  "total": 100,
+  "criterio": "APTO si ≥30,00 puntos en cada grupo"
+ },
+ "nuevo": true,
+ "fecha": "2026-12-18",
+ "generadoCon": "plantilla B2-12",
+ "avisosExaminador": [],
+ "rondas": 1
+}

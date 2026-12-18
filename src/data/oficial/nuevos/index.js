@@ -10,7 +10,9 @@ import m7 from "./B2-22.json";
 import m8 from "./A1-24.json";
 import m9 from "./A1-23.json";
 import m10 from "./A2-24.json";
+import m11 from "./B1-22.json";
+import m12 from "./B2-23.json";
 
-const todos = [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10];
+const todos = [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12];
 export const NUEVOS = { A1: [], A2: [], B1: [], B2: [] };
 for (const m of todos) NUEVOS[m.nivel].push(m);

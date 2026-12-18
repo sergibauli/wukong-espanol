@@ -1,0 +1,2653 @@
+{
+ "nivel": "B1",
+ "modelo": 22,
+ "codigo": "B1-22",
+ "titulo": "DELE B1 · Simulacro nuevo 22",
+ "temaCentral": "Un curso de idiomas en el extranjero",
+ "ambito": "educativo",
+ "matriz": {
+  "generosLectura": [
+   "aviso",
+   "texto informativo",
+   "guía de viaje",
+   "instrucciones",
+   "carta formal"
+  ],
+  "tiposAudio": [
+   "aviso",
+   "monólogo de experiencias",
+   "programa informativo",
+   "monólogo de experiencias",
+   "conversación informal"
+  ],
+  "variedadesAudio": [
+   "España",
+   "Colombia"
+  ],
+  "situacionEscrita": "La escuela de idiomas Lengua Viva de Granada ofrece cinco plazas con descuento para su curso intensivo de agosto. Usted quiere estudiar español allí y escribe a la responsable de admisiones, Sara Quintana.",
+  "temaOral": "Monólogo: aprender un idioma lejos de casa",
+  "fotoOral": "[FOTOGRAFÍA A: Aula luminosa de una escuela de idiomas con una pizarra blanca al fondo. Siete estudiantes de edades distintas están sentados en semicírculo; una profesora joven señala una frase escrita en la pizarra y un chico levanta la mano para preguntar. Sobre las mesas hay cuadernos, diccionarios y tazas de café. En la pared cuelga un mapamundi con chinchetas de colores y un cartel que dice 'Hoy: hablamos en español'.]\n[FOTOGRAFÍA B: Callejuela estrecha de un barrio antiguo con casas blancas y macetas en las ventanas. Un grupo de estudiantes con mochilas sigue a un guía que lleva una banderita roja; una chica fotografía una fuente y un joven consulta un plano de papel. Al fondo se ve una torre de iglesia y una terraza con mesas donde varias personas toman un café. Es una mañana soleada.]"
+ },
+ "pruebas": [
+  {
+   "prueba": 1,
+   "nombre": "Comprensión de lectura",
+   "duracion": 70,
+   "tareas": [
+    {
+     "num": 1,
+     "titulo": "Servicios de la escuela de idiomas Lengua Viva",
+     "instrucciones": "Usted va a leer nueve textos breves. Relacione seis de ellos con las seis declaraciones (de la 1 a la 6). HAY TRES TEXTOS QUE NO DEBE RELACIONAR.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "relacionar",
+     "genero": "aviso",
+     "subgenero": "aviso de escuela de idiomas",
+     "ambito": "educativo",
+     "subtema": "actividades y servicios de una escuela de idiomas en Granada",
+     "texto": null,
+     "tituloTexto": null,
+     "fuente": null,
+     "palabras": 421,
+     "material": {
+      "tipo": "relacionar",
+      "bloques": [
+       {
+        "letra": "A",
+        "titulo": "Clases de conversación",
+        "texto": "Las clases de conversación se celebran los martes y los jueves por la tarde en grupos de ocho personas. Cada sesión se dedica a un tema distinto, como el trabajo, los viajes o la comida, y la profesora corrige los errores al final. Es necesario tener al menos un nivel A2 para apuntarse."
+       },
+       {
+        "letra": "B",
+        "titulo": "Alojamiento con familias",
+        "texto": "La escuela ofrece alojamiento en casas de familias de la ciudad, con desayuno y cena incluidos. Los estudiantes tienen habitación individual y pueden usar la cocina los fines de semana. Hay que solicitarlo con un mes de antelación porque las plazas se agotan pronto."
+       },
+       {
+        "letra": "C",
+        "titulo": "Excursiones del sábado",
+        "texto": "Cada sábado se organiza una excursión para conocer los alrededores de Granada. Se sale a las nueve de la mañana desde la puerta de la escuela y se vuelve a la hora de cenar. El precio incluye el autobús y la entrada a los monumentos, pero no la comida."
+       },
+       {
+        "letra": "D",
+        "titulo": "Biblioteca y aula de estudio",
+        "texto": "La biblioteca de la escuela tiene libros graduados, películas subtituladas y ordenadores con programas para practicar la gramática. Está abierta de lunes a viernes hasta las ocho de la tarde. Los alumnos pueden llevarse a casa dos libros durante una semana sin pagar nada."
+       },
+       {
+        "letra": "E",
+        "titulo": "Preparación del examen DELE",
+        "texto": "La escuela prepara para los exámenes DELE de todos los niveles con un curso intensivo de seis semanas. Se hacen simulacros cada viernes y los profesores revisan los resultados con cada alumno. La matrícula del examen no está incluida y se paga aparte en la secretaría."
+       },
+       {
+        "letra": "F",
+        "titulo": "Intercambio de idiomas",
+        "texto": "Los miércoles por la noche se reúnen en la cafetería de la escuela estudiantes extranjeros y jóvenes de Granada que quieren practicar otros idiomas. Se habla media hora en español y media hora en la otra lengua. No hace falta apuntarse: basta con llegar a las siete y media."
+       },
+       {
+        "letra": "G",
+        "titulo": "Curso para mayores de cincuenta años",
+        "texto": "Hay un grupo especial para mayores de cincuenta años, con un ritmo más tranquilo y mucho trabajo oral. Las clases son por la mañana, de diez a doce, y se pasa la tarde libre para pasear o visitar museos. El grupo tiene un máximo de diez personas."
+       },
+       {
+        "letra": "H",
+        "titulo": "Tutorías individuales",
+        "texto": "Quien necesite ayuda con la pronunciación o con un problema concreto puede reservar una tutoría individual de media hora. Se pide cita en la secretaría y el precio es de doce euros. Las tutorías se dan por las mañanas, antes del comienzo de las clases."
+       },
+       {
+        "letra": "I",
+        "titulo": "Campamento para adolescentes",
+        "texto": "En julio y agosto la escuela organiza un campamento para adolescentes de catorce a diecisiete años. Por las mañanas tienen clase de español y por las tardes practican deporte, teatro o cocina. Los monitores viven con ellos y hablan español durante todo el día."
+       }
+      ],
+      "enunciados": [
+       "Quiero practicar español con gente de la ciudad y no me apetece pagar ni inscribirme.",
+       "Tengo cincuenta y ocho años y prefiero estudiar a un ritmo tranquilo y tener las tardes libres.",
+       "Mi hija de dieciséis años quiere mejorar su español este verano y también hacer deporte.",
+       "Me cuesta pronunciar la erre y quiero practicarla a solas con un profesor.",
+       "Quiero conocer sitios cercanos un fin de semana, aunque la comida tengo que pagarla yo.",
+       "No quiero vivir en un piso con otros estudiantes; prefiero una familia que me prepare la cena."
+      ],
+      "fragmentos": [],
+      "sobrantes": 3
+     },
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Declaración 1: «Quiero practicar español con gente de la ciudad y no me apetece pagar ni inscribirme.»",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 5,
+       "justificacion": "El intercambio de los miércoles es abierto: no hay que inscribirse ni pagar para participar.",
+       "fraseSoporte": "No hace falta apuntarse: basta con llegar a las siete y media."
+      },
+      {
+       "num": 2,
+       "enunciado": "Declaración 2: «Tengo cincuenta y ocho años y prefiero estudiar a un ritmo tranquilo y tener las tardes libres.»",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 6,
+       "justificacion": "El grupo para mayores tiene clases solo por la mañana y deja la tarde libre con un ritmo más tranquilo.",
+       "fraseSoporte": "Las clases son por la mañana, de diez a doce, y se pasa la tarde libre para pasear o visitar museos."
+      },
+      {
+       "num": 3,
+       "enunciado": "Declaración 3: «Mi hija de dieciséis años quiere mejorar su español este verano y también hacer deporte.»",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 8,
+       "justificacion": "El campamento es para adolescentes de catorce a diecisiete años e incluye clase de español y deporte.",
+       "fraseSoporte": "En julio y agosto la escuela organiza un campamento para adolescentes de catorce a diecisiete años."
+      },
+      {
+       "num": 4,
+       "enunciado": "Declaración 4: «Me cuesta pronunciar la erre y quiero practicarla a solas con un profesor.»",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 7,
+       "justificacion": "Las tutorías individuales sirven para trabajar la pronunciación con un profesor a solas.",
+       "fraseSoporte": "Quien necesite ayuda con la pronunciación o con un problema concreto puede reservar una tutoría individual de media hora."
+      },
+      {
+       "num": 5,
+       "enunciado": "Declaración 5: «Quiero conocer sitios cercanos un fin de semana, aunque la comida tengo que pagarla yo.»",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 2,
+       "justificacion": "La excursión del sábado cubre el transporte y las entradas, pero la comida corre por cuenta del alumno.",
+       "fraseSoporte": "El precio incluye el autobús y la entrada a los monumentos, pero no la comida."
+      },
+      {
+       "num": 6,
+       "enunciado": "Declaración 6: «No quiero vivir en un piso con otros estudiantes; prefiero una familia que me prepare la cena.»",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 1,
+       "justificacion": "El alojamiento con familias incluye desayuno y cena, a diferencia de un piso compartido.",
+       "fraseSoporte": "La escuela ofrece alojamiento en casas de familias de la ciudad, con desayuno y cena incluidos."
+      }
+     ],
+     "atomoId": "B1-L1-022"
+    },
+    {
+     "num": 2,
+     "titulo": "Seis semanas para aprender a vivir en español",
+     "instrucciones": "Usted va a leer un texto. Después, debe contestar a las preguntas (de la 1 a la 6). Seleccione la respuesta correcta (a / b / c).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "opcion_multiple",
+     "genero": "reportaje",
+     "subgenero": "reportaje divulgativo",
+     "ambito": "educativo",
+     "subtema": "una escuela de idiomas de Granada y la experiencia de sus alumnos",
+     "texto": "Cada verano, cuando las calles de Granada se llenan de turistas, la escuela de idiomas Lengua Viva recibe a más de trescientos estudiantes llegados de cuarenta países. Fundada en 1998 por la profesora Amparo Quintero, empezó con tres aulas y un único grupo de alemanes que habían oído hablar de la ciudad por un programa de televisión. Hoy ocupa un antiguo convento del barrio del Albaicín, con patio, biblioteca y una cafetería donde, según la directora, «se aprende más español que en cualquier libro».\n\nEl curso más popular dura seis semanas y combina cuatro horas de clase por la mañana con actividades por la tarde. La mayoría de los alumnos se aloja en casas de familias granadinas. Remedios Palacios, que lleva diez años acogiendo estudiantes, explica que el primer día suele ser el más difícil: «Llegan cansados y casi no se atreven a hablar. Yo les pongo la mesa, les pregunto por su viaje y poco a poco se relajan. A la semana ya discutimos de fútbol».\n\nNo todo resulta tan sencillo. Lars Eriksson, un ingeniero sueco de treinta y cuatro años, había estudiado español durante dos años en su país y creía que podría entenderlo todo. «En clase entendía perfectamente a mi profesora, pero en el mercado nadie hablaba como ella. Todos hablaban muy deprisa y se comían las eses», recuerda entre risas. Para mejorar, se apuntó al intercambio de idiomas de los miércoles, donde conoció a Paloma, una estudiante de Medicina que quería practicar sueco.\n\nOtro de los problemas es el alojamiento. En julio y agosto faltan habitaciones y muchos alumnos tienen que buscar pisos compartidos, que son más baratos pero menos útiles para practicar. Por eso la escuela recomienda reservar con tiempo y, siempre que sea posible, elegir una familia. «Si alguien quiere avanzar rápido, que viva con españoles», aconseja el jefe de estudios, Rodrigo Salas.\n\nLas excursiones también forman parte del aprendizaje. Los sábados los grupos visitan pueblos de la Alpujarra o las playas de la costa, y los profesores aprovechan el viaje para hablar de la historia, la comida o las fiestas de cada lugar. Aiko Tanaka, una estudiante japonesa de veintidós años, asegura que lo que más le gustó fue una visita a un pueblo donde una anciana la invitó a probar un guiso casero: «No entendí la mitad de lo que decía, pero nunca olvidaré aquella tarde».\n\nAl terminar el curso, cada alumno recibe un diploma y una evaluación de su nivel. Muchos deciden quedarse unas semanas más, y algunos incluso vuelven al año siguiente. Amparo Quintero, que sigue visitando las clases cada mañana, resume así el secreto de la escuela: «Aquí no enseñamos solo gramática. Enseñamos a perderle el miedo a equivocarse».",
+     "tituloTexto": null,
+     "fuente": null,
+     "palabras": 450,
+     "material": null,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "¿Cómo empezó la escuela Lengua Viva?",
+       "opciones": [
+        "Con trescientos alumnos de cuarenta países.",
+        "Con pocas aulas y un solo grupo de estudiantes extranjeros.",
+        "Con un curso de seis semanas para profesores."
+       ],
+       "correcta": 1,
+       "justificacion": "La escuela nació con tres aulas y un único grupo de estudiantes alemanes.",
+       "fraseSoporte": "empezó con tres aulas y un único grupo de alemanes que habían oído hablar de la ciudad por un programa de televisión"
+      },
+      {
+       "num": 2,
+       "enunciado": "Según Remedios, ¿cómo son los primeros días de los estudiantes?",
+       "opciones": [
+        "Se atreven a hablar con la familia desde el principio.",
+        "Discuten con la familia sobre fútbol el primer día.",
+        "Les cuesta hablar porque llegan cansados."
+       ],
+       "correcta": 2,
+       "justificacion": "Remedios explica que al llegar están cansados y casi no se atreven a hablar; lo del fútbol llega una semana después.",
+       "fraseSoporte": "Llegan cansados y casi no se atreven a hablar."
+      },
+      {
+       "num": 3,
+       "enunciado": "¿Qué le sorprendió a Lars cuando llegó a Granada?",
+       "opciones": [
+        "Que la gente hablaba mucho más deprisa que su profesora.",
+        "Que su profesora hablaba demasiado deprisa.",
+        "Que no podía entender los libros de clase."
+       ],
+       "correcta": 0,
+       "justificacion": "Lars entendía a su profesora, pero en la calle la gente hablaba rápido y de otra manera.",
+       "fraseSoporte": "En clase entendía perfectamente a mi profesora, pero en el mercado nadie hablaba como ella."
+      },
+      {
+       "num": 4,
+       "enunciado": "¿Por qué recomienda la escuela reservar alojamiento con tiempo?",
+       "opciones": [
+        "Porque las familias dan prioridad a quien reserva antes.",
+        "Porque los pisos compartidos son más caros que las familias.",
+        "Porque en verano faltan habitaciones y los pisos compartidos ayudan menos a practicar."
+       ],
+       "correcta": 2,
+       "justificacion": "Faltan habitaciones en verano y los pisos compartidos, aunque baratos, sirven menos para practicar.",
+       "fraseSoporte": "En julio y agosto faltan habitaciones y muchos alumnos tienen que buscar pisos compartidos, que son más baratos pero menos útiles para practicar."
+      },
+      {
+       "num": 5,
+       "enunciado": "¿Qué hacen los profesores durante las excursiones del sábado?",
+       "opciones": [
+        "Corrigen ejercicios de gramática en el autobús.",
+        "Aprovechan el viaje para hablar de la cultura y las costumbres de cada lugar.",
+        "Dejan que los alumnos viajen solos para practicar."
+       ],
+       "correcta": 1,
+       "justificacion": "Hablan de historia, comida y fiestas del lugar visitado.",
+       "fraseSoporte": "los profesores aprovechan el viaje para hablar de la historia, la comida o las fiestas de cada lugar"
+      },
+      {
+       "num": 6,
+       "enunciado": "¿Qué quiere decir la directora con su última frase?",
+       "opciones": [
+        "Que los alumnos se atrevan a hablar aunque cometan errores.",
+        "Que los alumnos dominen la gramática antes de viajar.",
+        "Que los alumnos consigan un diploma reconocido."
+       ],
+       "correcta": 0,
+       "justificacion": "Para la directora lo esencial no es solo la gramática, sino atreverse a hablar sin miedo al error.",
+       "fraseSoporte": "Aquí no enseñamos solo gramática. Enseñamos a perderle el miedo a equivocarse"
+      }
+     ],
+     "atomoId": "B1-L2-022"
+    },
+    {
+     "num": 3,
+     "titulo": "Tres alumnos cuentan su experiencia",
+     "instrucciones": "Usted va a leer tres textos. Relacione las preguntas (de la 1 a la 6) con los textos (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "relacionar",
+     "genero": "diario",
+     "subgenero": "textos personales",
+     "ambito": "educativo",
+     "subtema": "tres alumnos que estudian un idioma en el extranjero",
+     "texto": null,
+     "tituloTexto": null,
+     "fuente": null,
+     "palabras": null,
+     "material": {
+      "tipo": "relacionar",
+      "bloques": [
+       {
+        "letra": "A",
+        "titulo": "Una primera semana intensa",
+        "texto": "Hoy hace una semana que llegué a Granada y todavía me parece un sueño. La familia que me acoge es muy amable, pero los primeros días me sentí muy insegura, porque hablaban tan rápido que no entendía casi nada y solo sonreía. Lo que más me sorprendió fue la hora de la comida: aquí se almuerza a las tres y se cena casi a las diez, y a mí me daba un hambre terrible. Anoche, por fin, entendí una broma de Remedios y me reí a carcajadas con toda la mesa."
+       },
+       {
+        "letra": "B",
+        "titulo": "Una decisión de última hora",
+        "texto": "Durante meses dudé entre estudiar español en Granada o en Buenos Aires, porque en las dos ciudades había escuelas muy buenas. Al final me decidí por España, sobre todo porque el billete de avión a Argentina costaba el doble y no podía permitirme gastar tanto. Además, mi jefe me había dicho que, si volvía con buen nivel, podría ocuparme de los clientes latinoamericanos del banco. Ahora creo que acerté: ya he conocido a gente de todo el mundo y el mes que viene me examinaré del DELE B1, aunque estoy un poco nervioso."
+       },
+       {
+        "letra": "C",
+        "titulo": "Volver a ser estudiante",
+        "texto": "Soy profesora de química y llevaba veinte años sin sentarme en un pupitre. Cuando me matriculé en el curso intensivo de verano, mis hijos se rieron de mí, pero ahora entiendo mucho mejor a mis alumnos: sé lo que se siente cuando uno no encuentra la palabra y los demás esperan. Mis compañeros de clase tienen veinte o veinticinco años y al principio me daba vergüenza, pero ahora disfruto de su energía y ellos me tratan como a una más. Esta experiencia va a cambiar mi forma de dar clase cuando regrese en septiembre."
+       }
+      ],
+      "enunciados": [
+       "Estuvo indeciso entre dos ciudades de países distintos.",
+       "Dice que estudiar de nuevo le ha servido para comprender mejor a sus propios alumnos.",
+       "Se sintió insegura al principio porque no comprendía a la familia que la acoge.",
+       "Se llevó una sorpresa con los horarios de las comidas.",
+       "Le gusta compartir la clase con gente mucho más joven que ella.",
+       "Eligió el destino más barato para poder pagar el viaje."
+      ],
+      "fragmentos": [],
+      "sobrantes": 0
+     },
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Estuvo indeciso entre dos ciudades de países distintos.",
+       "opciones": [
+        "A",
+        "B",
+        "C"
+       ],
+       "correcta": 1,
+       "justificacion": "El autor del texto B dudó durante meses entre Granada y Buenos Aires.",
+       "fraseSoporte": "Durante meses dudé entre estudiar español en Granada o en Buenos Aires"
+      },
+      {
+       "num": 2,
+       "enunciado": "Dice que estudiar de nuevo le ha servido para comprender mejor a sus propios alumnos.",
+       "opciones": [
+        "A",
+        "B",
+        "C"
+       ],
+       "correcta": 2,
+       "justificacion": "La profesora del texto C comprende mejor a sus alumnos desde que estudia de nuevo.",
+       "fraseSoporte": "ahora entiendo mucho mejor a mis alumnos"
+      },
+      {
+       "num": 3,
+       "enunciado": "Se sintió insegura al principio porque no comprendía a la familia que la acoge.",
+       "opciones": [
+        "A",
+        "B",
+        "C"
+       ],
+       "correcta": 0,
+       "justificacion": "La narradora del texto A se sintió insegura porque no entendía a la familia.",
+       "fraseSoporte": "los primeros días me sentí muy insegura, porque hablaban tan rápido que no entendía casi nada"
+      },
+      {
+       "num": 4,
+       "enunciado": "Se llevó una sorpresa con los horarios de las comidas.",
+       "opciones": [
+        "A",
+        "B",
+        "C"
+       ],
+       "correcta": 0,
+       "justificacion": "La narradora del texto A se sorprendió con la hora de almorzar y cenar.",
+       "fraseSoporte": "Lo que más me sorprendió fue la hora de la comida: aquí se almuerza a las tres y se cena casi a las diez"
+      },
+      {
+       "num": 5,
+       "enunciado": "Le gusta compartir la clase con gente mucho más joven que ella.",
+       "opciones": [
+        "A",
+        "B",
+        "C"
+       ],
+       "correcta": 2,
+       "justificacion": "La profesora del texto C disfruta de la energía de sus compañeros jóvenes.",
+       "fraseSoporte": "ahora disfruto de su energía y ellos me tratan como a una más"
+      },
+      {
+       "num": 6,
+       "enunciado": "Eligió el destino más barato para poder pagar el viaje.",
+       "opciones": [
+        "A",
+        "B",
+        "C"
+       ],
+       "correcta": 1,
+       "justificacion": "El autor del texto B eligió España porque el viaje a Argentina costaba el doble.",
+       "fraseSoporte": "el billete de avión a Argentina costaba el doble y no podía permitirme gastar tanto"
+      }
+     ],
+     "atomoId": "B1-L3-022"
+    },
+    {
+     "num": 4,
+     "titulo": "Primeros pasos para estudiar en el extranjero",
+     "instrucciones": "Lea el siguiente texto, del que se han extraído seis fragmentos. A continuación lea los ocho fragmentos propuestos (A-H) y decida en qué lugar del texto (1-6) hay que colocar cada uno de ellos. HAY DOS FRAGMENTOS QUE NO TIENE QUE ELEGIR.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "fragmentos",
+     "genero": "instrucciones",
+     "subgenero": "guía práctica",
+     "ambito": "educativo",
+     "subtema": "guía para preparar la llegada a una ciudad donde se va a estudiar un idioma",
+     "texto": "Llegar a una ciudad nueva para estudiar un idioma es emocionante, pero conviene preparar algunas cosas antes de salir de casa. Estos consejos, recogidos por los profesores de la escuela a partir de la experiencia de cientos de alumnos, pueden ahorrarle más de un disgusto. Lo primero es comprobar que el pasaporte tiene una validez de al menos seis meses, porque algunas compañías aéreas no dejan embarcar a quien no cumple ese requisito. ______\n\nEl segundo paso es el alojamiento. Si prefiere una familia, rellene el formulario de la escuela con sus gustos y sus horarios, y avise de cualquier alergia o dieta especial. Las familias suelen preparar las comidas con antelación y agradecen saberlo todo desde el principio. Es buena idea llevar un pequeño regalo típico de su país, como un dulce o un objeto de artesanía. ______\n\nOtro asunto importante es el dinero. Aunque se puede pagar con tarjeta casi en todas partes, en los mercados y en los autobuses se utiliza todavía el efectivo. Avise a su banco de que va a viajar, para que no le bloqueen la tarjeta al ver pagos en otro país. ______\n\nEn cuanto al teléfono, la mejor opción suele ser comprar una tarjeta local en cuanto llegue, porque sale más barata que pagar el servicio de itinerancia. La mayoría de las tiendas piden el pasaporte para activarla, así que no lo guarde en la maleta facturada. Descargue también un mapa de la ciudad que funcione sin conexión. ______\n\nEl primer día de clase se hace una prueba de nivel para colocar a cada alumno en el grupo adecuado. No se asuste si algunas preguntas le parecen difíciles: lo importante es que el profesor sepa dónde está usted. ______ Lleve un cuaderno y un bolígrafo, aunque después use el ordenador, porque a muchos estudiantes les ayuda escribir a mano las palabras nuevas.\n\nPor último, no se encierre en su habitación. Hable con sus compañeros, apúntese a las actividades de la tarde y pregunte siempre que tenga dudas, aunque le dé vergüenza. ______ Y recuerde que equivocarse es la mejor manera de aprender.",
+     "tituloTexto": null,
+     "fuente": null,
+     "palabras": 350,
+     "material": {
+      "tipo": "fragmentos",
+      "bloques": [],
+      "enunciados": [],
+      "fragmentos": [
+       {
+        "letra": "A",
+        "texto": "Además, conviene llevar algo de dinero en efectivo para los primeros días, hasta que encuentre un cajero de su banco."
+       },
+       {
+        "letra": "B",
+        "texto": "Los museos de la ciudad ofrecen entrada gratuita a los estudiantes menores de veinticinco años."
+       },
+       {
+        "letra": "C",
+        "texto": "Los resultados se conocen al terminar la mañana y el grupo puede cambiarse durante la primera semana si no le conviene."
+       },
+       {
+        "letra": "D",
+        "texto": "Si le falta menos tiempo, solicite uno nuevo con antelación, porque en algunos países renovarlo lleva varias semanas."
+       },
+       {
+        "letra": "E",
+        "texto": "Muchos alumnos cuentan que las mejores conversaciones las tuvieron en la cafetería o en el autobús, no en el aula."
+       },
+       {
+        "letra": "F",
+        "texto": "El curso termina con un examen oficial que se paga en la secretaría de la escuela."
+       },
+       {
+        "letra": "G",
+        "texto": "Ese detalle ayuda a romper el hielo en la primera cena y facilita que la familia le reciba con cariño."
+       },
+       {
+        "letra": "H",
+        "texto": "Así podrá orientarse sin gastar datos cuando se pierda por las calles del centro, algo que seguramente le ocurrirá."
+       }
+      ],
+      "sobrantes": 2
+     },
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Hueco 1: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 3,
+       "justificacion": "El fragmento D encaja porque completa la idea del pasaporte: si no tiene la validez necesaria, hay que renovarlo con tiempo.",
+       "fraseSoporte": "Si le falta menos tiempo, solicite uno nuevo con antelación, porque en algunos países renovarlo lleva varias semanas."
+      },
+      {
+       "num": 2,
+       "enunciado": "Hueco 2: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 6,
+       "justificacion": "El fragmento G encaja porque se refiere al regalo que se menciona justo antes y explica para qué sirve en la primera cena.",
+       "fraseSoporte": "Ese detalle ayuda a romper el hielo en la primera cena y facilita que la familia le reciba con cariño."
+      },
+      {
+       "num": 3,
+       "enunciado": "Hueco 3: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 0,
+       "justificacion": "El fragmento A encaja porque añade otra recomendación sobre el dinero, después de hablar de la tarjeta y del banco.",
+       "fraseSoporte": "Además, conviene llevar algo de dinero en efectivo para los primeros días, hasta que encuentre un cajero de su banco."
+      },
+      {
+       "num": 4,
+       "enunciado": "Hueco 4: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 7,
+       "justificacion": "El fragmento H encaja porque enlaza con el mapa descargado sin conexión: sirve para orientarse sin gastar datos.",
+       "fraseSoporte": "Así podrá orientarse sin gastar datos cuando se pierda por las calles del centro, algo que seguramente le ocurrirá."
+      },
+      {
+       "num": 5,
+       "enunciado": "Hueco 5: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 2,
+       "justificacion": "El fragmento C encaja porque habla de los resultados de la prueba de nivel que se acaba de describir.",
+       "fraseSoporte": "Los resultados se conocen al terminar la mañana y el grupo puede cambiarse durante la primera semana si no le conviene."
+      },
+      {
+       "num": 6,
+       "enunciado": "Hueco 6: ¿qué fragmento completa el texto?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+       ],
+       "correcta": 4,
+       "justificacion": "El fragmento E encaja porque cierra el consejo de hablar con los compañeros con un ejemplo de conversaciones fuera del aula.",
+       "fraseSoporte": "Muchos alumnos cuentan que las mejores conversaciones las tuvieron en la cafetería o en el autobús, no en el aula."
+      }
+     ],
+     "atomoId": "B1-L4-022"
+    },
+    {
+     "num": 5,
+     "titulo": "Carta a la directora: un grupo con demasiados alumnos",
+     "instrucciones": "Lea el siguiente texto, en el que se han suprimido seis palabras o expresiones. Para cada espacio (1-6) elija la opción (a / b / c) que complete correctamente el texto.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "huecos",
+     "genero": "carta formal",
+     "subgenero": "carta de queja",
+     "ambito": "educativo",
+     "subtema": "petición de cambio de grupo en una escuela de idiomas",
+     "texto": "Estimada directora:\n\nMe llamo Valentina Roldán y soy alumna del curso intensivo de julio. Le escribo [1] mi grupo, el B1.2, tiene demasiados estudiantes y no puedo participar en las actividades como me gustaría. Todos los días tenemos clase [2] las nueve y las doce, y la profesora apenas dispone de tiempo para corregirnos a todos.\n\nEntiendo que en verano llegan muchos alumnos a la escuela, pero creo que la dirección [3] contratar a otro profesor. Mientras tanto, le ruego que me [4] al grupo de la tarde, que tiene menos gente y un horario que también me conviene. Si no [5] posible, le pediría la devolución de una parte de la matrícula, porque no estoy aprendiendo todo lo que esperaba.\n\nQuedo a la espera de su respuesta y [6] de antemano su atención. Estoy segura de que entre las dos encontraremos una buena solución.\n\nAtentamente,\nValentina Roldán",
+     "tituloTexto": null,
+     "fuente": null,
+     "palabras": 142,
+     "material": {
+      "tipo": "huecos",
+      "bloques": [],
+      "enunciados": [],
+      "fragmentos": [],
+      "sobrantes": 0
+     },
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Hueco [1]",
+       "opciones": [
+        "por qué",
+        "porque",
+        "porqué"
+       ],
+       "correcta": 1,
+       "justificacion": "Introduce la causa de la carta: «porque». «Por qué» es interrogativo y «porqué» es un sustantivo.",
+       "fraseSoporte": "Le escribo porque mi grupo, el B1.2, tiene demasiados estudiantes"
+      },
+      {
+       "num": 2,
+       "enunciado": "Hueco [2]",
+       "opciones": [
+        "desde",
+        "durante",
+        "entre"
+       ],
+       "correcta": 2,
+       "justificacion": "Para marcar el inicio y el final de un horario se usa «entre… y…».",
+       "fraseSoporte": "Todos los días tenemos clase entre las nueve y las doce"
+      },
+      {
+       "num": 3,
+       "enunciado": "Hueco [3]",
+       "opciones": [
+        "debe de",
+        "debería",
+        "debiendo"
+       ],
+       "correcta": 1,
+       "justificacion": "Para dar un consejo o una sugerencia con cortesía se usa el condicional.",
+       "fraseSoporte": "creo que la dirección debería contratar a otro profesor"
+      },
+      {
+       "num": 4,
+       "enunciado": "Hueco [4]",
+       "opciones": [
+        "cambie",
+        "cambia",
+        "cambiará"
+       ],
+       "correcta": 0,
+       "justificacion": "Tras «le ruego que» se usa presente de subjuntivo.",
+       "fraseSoporte": "le ruego que me cambie al grupo de la tarde"
+      },
+      {
+       "num": 5,
+       "enunciado": "Hueco [5]",
+       "opciones": [
+        "sea",
+        "será",
+        "es"
+       ],
+       "correcta": 2,
+       "justificacion": "Tras «si» condicional real se usa indicativo en presente: «si no es posible».",
+       "fraseSoporte": "Si no es posible, le pediría la devolución de una parte de la matrícula"
+      },
+      {
+       "num": 6,
+       "enunciado": "Hueco [6]",
+       "opciones": [
+        "agradezco",
+        "agradecer",
+        "agradeciendo"
+       ],
+       "correcta": 0,
+       "justificacion": "Coordina con «quedo» un verbo en presente de indicativo: «agradezco».",
+       "fraseSoporte": "Quedo a la espera de su respuesta y agradezco de antemano su atención"
+      }
+     ],
+     "atomoId": "B1-L5-022"
+    }
+   ]
+  },
+  {
+   "prueba": 2,
+   "nombre": "Comprensión auditiva",
+   "duracion": 40,
+   "tareas": [
+    {
+     "num": 1,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar seis mensajes breves. Escuchará cada mensaje dos veces. Después debe contestar a las preguntas (1-6). Seleccione la opción correcta (a / b / c).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "opcion_multiple",
+     "tipoAudio": "aviso",
+     "subgenero": "avisos de una escuela de idiomas",
+     "genero": "aviso",
+     "ambito": "educativo",
+     "subtema": "avisos y mensajes de una escuela de idiomas de Granada",
+     "guion": "[AUDIO 1] [VOZ 1 - mujer, 41 años, España] Atención, estudiantes del curso intensivo. Les informamos de que mañana las clases empezarán a las diez y no a las nueve, porque los profesores tienen una reunión. La prueba de nivel para los alumnos nuevos se hará en el aula tres, ya que la biblioteca está cerrada por obras. Gracias por su comprensión.\n[pausa 2 s]\n[AUDIO 2] [VOZ 2 - hombre, 35 años, España] Buenas tardes, le llamamos de la secretaría de la escuela. Su matrícula para el curso de agosto ya está confirmada, pero todavía falta que nos envíe una copia de su pasaporte. Puede traerla en persona o mandarla por correo electrónico antes del viernes. Si tiene alguna duda, pregunte por Mercedes.\n[pausa 2 s]\n[AUDIO 3] [VOZ 3 - mujer, 28 años, España] Este jueves la cafetería de la escuela organiza una cena internacional. Cada participante debe preparar un plato típico de su país y traer la receta escrita en español. Habrá música en directo desde las nueve y se regalará un libro de cocina al plato más original. Las plazas son limitadas.\n[pausa 2 s]\n[AUDIO 4] [VOZ 4 - hombre, 52 años, España] Recordamos a los alumnos que la excursión a la Alpujarra del sábado sale a las ocho y media de la plaza Nueva, y no de la puerta de la escuela como otras veces. Hace falta llevar calzado cómodo y una botella de agua. Si llueve, la excursión se aplaza al domingo y se avisará por mensaje.\n[pausa 2 s]\n[AUDIO 5] [VOZ 5 - mujer, 46 años, España] La biblioteca de la escuela informa de que a partir del lunes se podrán sacar tres libros en lugar de dos, durante diez días. Para renovar un préstamo ya no es necesario venir en persona: basta con mandar un mensaje desde el móvil. Los libros que no se devuelvan a tiempo tendrán una pequeña multa de cincuenta céntimos al día.\n[pausa 2 s]\n[AUDIO 6] [VOZ 6 - hombre, 30 años, España] Hola, soy Gabriel Ibarra, de alojamiento de la escuela. Nos ha surgido un problema con su habitación: la señora Pilar tiene que viajar y no podrá recibirle hasta el domingo. Le hemos buscado otra familia muy cerca, en la calle Gracia, y le llevarán la maleta en taxi. Llámeme si prefiere esperar.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 53,
+       "duracionS": 23,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 1 - mujer, 41 años, España] Atención, estudiantes del curso intensivo. Les informamos de que mañana las clases empezarán a las diez y no a las nueve, porque los profesores tienen una reunión. La prueba de nivel para los alumnos nuevos se hará en el aula tres, ya que la biblioteca está cerrada por obras. Gracias por su comprensión."
+      },
+      {
+       "n": 2,
+       "palabras": 50,
+       "duracionS": 22,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 2 - hombre, 35 años, España] Buenas tardes, le llamamos de la secretaría de la escuela. Su matrícula para el curso de agosto ya está confirmada, pero todavía falta que nos envíe una copia de su pasaporte. Puede traerla en persona o mandarla por correo electrónico antes del viernes. Si tiene alguna duda, pregunte por Mercedes."
+      },
+      {
+       "n": 3,
+       "palabras": 50,
+       "duracionS": 22,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 3 - mujer, 28 años, España] Este jueves la cafetería de la escuela organiza una cena internacional. Cada participante debe preparar un plato típico de su país y traer la receta escrita en español. Habrá música en directo desde las nueve y se regalará un libro de cocina al plato más original. Las plazas son limitadas."
+      },
+      {
+       "n": 4,
+       "palabras": 56,
+       "duracionS": 24,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 4 - hombre, 52 años, España] Recordamos a los alumnos que la excursión a la Alpujarra del sábado sale a las ocho y media de la plaza Nueva, y no de la puerta de la escuela como otras veces. Hace falta llevar calzado cómodo y una botella de agua. Si llueve, la excursión se aplaza al domingo y se avisará por mensaje."
+      },
+      {
+       "n": 5,
+       "palabras": 60,
+       "duracionS": 26,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 5 - mujer, 46 años, España] La biblioteca de la escuela informa de que a partir del lunes se podrán sacar tres libros en lugar de dos, durante diez días. Para renovar un préstamo ya no es necesario venir en persona: basta con mandar un mensaje desde el móvil. Los libros que no se devuelvan a tiempo tendrán una pequeña multa de cincuenta céntimos al día."
+      },
+      {
+       "n": 6,
+       "palabras": 52,
+       "duracionS": 22,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 6 - hombre, 30 años, España] Hola, soy Gabriel Ibarra, de alojamiento de la escuela. Nos ha surgido un problema con su habitación: la señora Pilar tiene que viajar y no podrá recibirle hasta el domingo. Le hemos buscado otra familia muy cerca, en la calle Gracia, y le llevarán la maleta en taxi. Llámeme si prefiere esperar."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 139,
+      "hablantes": 6,
+      "voces": [
+       {
+        "genero": "mujer",
+        "edad": "41",
+        "variedad": "España"
+       },
+       {
+        "genero": "hombre",
+        "edad": "35",
+        "variedad": "España"
+       },
+       {
+        "genero": "mujer",
+        "edad": "28",
+        "variedad": "España"
+       },
+       {
+        "genero": "hombre",
+        "edad": "52",
+        "variedad": "España"
+       },
+       {
+        "genero": "mujer",
+        "edad": "46",
+        "variedad": "España"
+       },
+       {
+        "genero": "hombre",
+        "edad": "30",
+        "variedad": "España"
+       }
+      ],
+      "variedad": "España",
+      "registro": "formal",
+      "ruidoFondo": "ninguno",
+      "reproducciones": 2
+     },
+     "sobrantes": 0,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "¿Por qué cambia mañana el horario de las clases?",
+       "opciones": [
+        "Porque la biblioteca está en obras.",
+        "Porque los profesores tienen una reunión.",
+        "Porque hay una prueba de nivel."
+       ],
+       "correcta": 1,
+       "justificacion": "Las clases empiezan más tarde porque los profesores tienen una reunión.",
+       "fraseSoporte": "mañana las clases empezarán a las diez y no a las nueve, porque los profesores tienen una reunión"
+      },
+      {
+       "num": 2,
+       "enunciado": "¿Qué tiene que hacer la persona que escucha el mensaje?",
+       "opciones": [
+        "Entregar una copia de su pasaporte.",
+        "Pagar la matrícula del curso de agosto.",
+        "Llamar a Mercedes para confirmar la plaza."
+       ],
+       "correcta": 0,
+       "justificacion": "La matrícula ya está confirmada; solo falta la copia del pasaporte.",
+       "fraseSoporte": "todavía falta que nos envíe una copia de su pasaporte"
+      },
+      {
+       "num": 3,
+       "enunciado": "¿Qué tienen que llevar los participantes de la cena?",
+       "opciones": [
+        "Un libro de cocina.",
+        "Un instrumento musical.",
+        "Un plato típico y su receta escrita en español."
+       ],
+       "correcta": 2,
+       "justificacion": "Cada participante prepara un plato de su país y trae la receta en español.",
+       "fraseSoporte": "Cada participante debe preparar un plato típico de su país y traer la receta escrita en español"
+      },
+      {
+       "num": 4,
+       "enunciado": "¿Qué ocurrirá si el sábado llueve?",
+       "opciones": [
+        "Se cancelará la excursión definitivamente.",
+        "Se hará al día siguiente.",
+        "Cambiará el lugar de salida."
+       ],
+       "correcta": 1,
+       "justificacion": "La excursión se aplaza al domingo, es decir, al día siguiente.",
+       "fraseSoporte": "Si llueve, la excursión se aplaza al domingo"
+      },
+      {
+       "num": 5,
+       "enunciado": "¿Qué novedad hay en el servicio de préstamo de la biblioteca?",
+       "opciones": [
+        "Se pueden renovar los libros con un mensaje de móvil.",
+        "Ya no hay multas por devolver tarde.",
+        "Los libros se pueden tener un mes."
+       ],
+       "correcta": 0,
+       "justificacion": "Para renovar un préstamo basta con un mensaje desde el móvil.",
+       "fraseSoporte": "Para renovar un préstamo ya no es necesario venir en persona: basta con mandar un mensaje desde el móvil."
+      },
+      {
+       "num": 6,
+       "enunciado": "¿Qué solución propone Gabriel Ibarra?",
+       "opciones": [
+        "Esperar en la escuela hasta el domingo.",
+        "Alquilar un piso cerca de la calle Gracia.",
+        "Alojarse con otra familia cercana."
+       ],
+       "correcta": 2,
+       "justificacion": "Le ofrecen otra familia muy cerca de la anterior.",
+       "fraseSoporte": "Le hemos buscado otra familia muy cerca, en la calle Gracia"
+      }
+     ],
+     "atomoId": "B1-A1-022"
+    },
+    {
+     "num": 2,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar un monólogo. Escuchará el monólogo dos veces. Después debe contestar a las preguntas (1-6). Seleccione la opción correcta (a / b / c).\n\nAhora tiene 30 segundos para leer las preguntas.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "opcion_multiple",
+     "tipoAudio": "monólogo de experiencias",
+     "subgenero": "una estancia para aprender inglés",
+     "genero": "monólogo de experiencias",
+     "ambito": "personal",
+     "subtema": "tres meses en Dublín para aprender inglés",
+     "guion": "[AUDIO 1] [VOZ 1 - hombre, 38 años, Colombia] Me llamo Mauricio y soy de Bucaramanga. Hace dos años tomé una decisión que cambió mi vida: dejé mi trabajo en un banco y me fui tres meses a Dublín para aprender inglés. Llevaba años diciendo que lo necesitaba para ascender, pero siempre encontraba una excusa. Un día mi jefa me dijo que, si no mejoraba mi nivel, no me darían el puesto de responsable, y entonces ya no pude seguir esperando. Hablé con mi familia, pedí unas vacaciones sin sueldo y busqué una escuela que tuviera clases por la mañana y alojamiento con una familia. [pausa breve] Llegué a Irlanda en enero, con un frío que no había sentido nunca, y las primeras semanas fueron muy duras. Había estudiado inglés en el colegio, pero no entendía nada: la gente hablaba muy rápido y con un acento que no se parecía al de mis profesores. Me alojé con una señora mayor, Maureen, que me ayudó muchísimo. Cada noche cenábamos juntos y ella me corregía con muchísima paciencia, aunque yo cometía los mismos errores una y otra vez. Los domingos, además, me llevaba al mercado y me obligaba a pedir todo en inglés. [pausa breve] Lo que más me costó fue perder el miedo a hablar. En mi clase había estudiantes de Brasil, de Japón y de Italia, y todos teníamos el mismo problema, así que acabamos haciendo un trato: los viernes salíamos a cenar y solo se podía hablar en inglés. El que decía una palabra en su idioma pagaba el postre. Yo pagué muchísimos postres, pero fue la mejor clase de todo el curso, porque nadie se reía de nadie y todos aprendíamos de los errores de los demás. [pausa breve] Al final del tercer mes hice un examen oficial y saqué un B2, mucho más de lo que esperaba. Cuando volví a Colombia, mi jefa casi no me reconoció y me ofreció el puesto, aunque yo ya había decidido cambiar de empresa y ahora trabajo en una compañía de turismo. Si tuviera que hacerlo otra vez, me quedaría seis meses en lugar de tres, porque justo cuando empezaba a sentirme cómodo se acabó el curso. Lo que sí he conservado es la costumbre de leer en inglés cada noche, aunque sean solo diez minutos. [pausa breve] Les recomiendo a todos que se vayan, aunque sea poco tiempo. Hay que organizarse bien y ahorrar, pero se aprende mucho más que en cualquier clase, y además se conoce a gente que luego se convierte en amiga para toda la vida.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 412,
+       "duracionS": 177,
+       "variedad": "Colombia",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 1 - hombre, 38 años, Colombia] Me llamo Mauricio y soy de Bucaramanga. Hace dos años tomé una decisión que cambió mi vida: dejé mi trabajo en un banco y me fui tres meses a Dublín para aprender inglés. Llevaba años diciendo que lo necesitaba para ascender, pero siempre encontraba una excusa. Un día mi jefa me dijo que, si no mejoraba mi nivel, no me darían el puesto de responsable, y entonces ya no pude seguir esperando. Hablé con mi familia, pedí unas vacaciones sin sueldo y busqué una escuela que tuviera clases por la mañana y alojamiento con una familia. [pausa breve] Llegué a Irlanda en enero, con un frío que no había sentido nunca, y las primeras semanas fueron muy duras. Había estudiado inglés en el colegio, pero no entendía nada: la gente hablaba muy rápido y con un acento que no se parecía al de mis profesores. Me alojé con una señora mayor, Maureen, que me ayudó muchísimo. Cada noche cenábamos juntos y ella me corregía con muchísima paciencia, aunque yo cometía los mismos errores una y otra vez. Los domingos, además, me llevaba al mercado y me obligaba a pedir todo en inglés. [pausa breve] Lo que más me costó fue perder el miedo a hablar. En mi clase había estudiantes de Brasil, de Japón y de Italia, y todos teníamos el mismo problema, así que acabamos haciendo un trato: los viernes salíamos a cenar y solo se podía hablar en inglés. El que decía una palabra en su idioma pagaba el postre. Yo pagué muchísimos postres, pero fue la mejor clase de todo el curso, porque nadie se reía de nadie y todos aprendíamos de los errores de los demás. [pausa breve] Al final del tercer mes hice un examen oficial y saqué un B2, mucho más de lo que esperaba. Cuando volví a Colombia, mi jefa casi no me reconoció y me ofreció el puesto, aunque yo ya había decidido cambiar de empresa y ahora trabajo en una compañía de turismo. Si tuviera que hacerlo otra vez, me quedaría seis meses en lugar de tres, porque justo cuando empezaba a sentirme cómodo se acabó el curso. Lo que sí he conservado es la costumbre de leer en inglés cada noche, aunque sean solo diez minutos. [pausa breve] Les recomiendo a todos que se vayan, aunque sea poco tiempo. Hay que organizarse bien y ahorrar, pero se aprende mucho más que en cualquier clase, y además se conoce a gente que luego se convierte en amiga para toda la vida."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 177,
+      "hablantes": 1,
+      "voces": [
+       {
+        "genero": "hombre",
+        "edad": "38",
+        "variedad": "Colombia"
+       }
+      ],
+      "variedad": "Colombia",
+      "registro": "informal",
+      "ruidoFondo": "ninguno",
+      "reproducciones": 2
+     },
+     "sobrantes": 0,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "¿Por qué decidió Mauricio irse a Dublín?",
+       "opciones": [
+        "Porque le habían ofrecido una beca en una escuela.",
+        "Porque su jefa le exigió mejorar su nivel para ascender.",
+        "Porque quería cambiar de trabajo y de ciudad."
+       ],
+       "correcta": 1,
+       "justificacion": "Su jefa le advirtió de que sin mejor nivel no obtendría el puesto de responsable.",
+       "fraseSoporte": "Un día mi jefa me dijo que, si no mejoraba mi nivel, no me darían el puesto de responsable"
+      },
+      {
+       "num": 2,
+       "enunciado": "¿Qué le resultó difícil al llegar a Irlanda?",
+       "opciones": [
+        "La comida de la familia con la que vivía.",
+        "El tipo de clases que le asignaron en la escuela.",
+        "Comprender a la gente, que hablaba rápido y con un acento nuevo."
+       ],
+       "correcta": 2,
+       "justificacion": "Le costó entender a los irlandeses por la rapidez y el acento.",
+       "fraseSoporte": "la gente hablaba muy rápido y con un acento que no se parecía al de mis profesores"
+      },
+      {
+       "num": 3,
+       "enunciado": "¿Cómo le ayudó Maureen?",
+       "opciones": [
+        "Corrigiéndole con paciencia durante las cenas.",
+        "Presentándole a sus compañeros de clase.",
+        "Buscándole un trabajo temporal."
+       ],
+       "correcta": 0,
+       "justificacion": "Maureen le corregía con paciencia cada noche mientras cenaban.",
+       "fraseSoporte": "ella me corregía con muchísima paciencia"
+      },
+      {
+       "num": 4,
+       "enunciado": "¿En qué consistía el trato de los viernes?",
+       "opciones": [
+        "En preparar comidas de cada país para el grupo.",
+        "En cenar juntos hablando solo en inglés, y quien no lo hacía pagaba.",
+        "En repasar la gramática antes de un examen."
+       ],
+       "correcta": 1,
+       "justificacion": "Cenaban hablando solo inglés y el que usaba su idioma pagaba el postre.",
+       "fraseSoporte": "los viernes salíamos a cenar y solo se podía hablar en inglés"
+      },
+      {
+       "num": 5,
+       "enunciado": "¿Qué hizo Mauricio al volver a Colombia?",
+       "opciones": [
+        "Aceptó el puesto de responsable en el banco.",
+        "Se quedó sin trabajo durante varios meses.",
+        "Rechazó el ascenso y empezó a trabajar en otra empresa."
+       ],
+       "correcta": 2,
+       "justificacion": "Su jefa le ofreció el puesto, pero él ya había decidido cambiar de empresa.",
+       "fraseSoporte": "me ofreció el puesto, aunque yo ya había decidido cambiar de empresa"
+      },
+      {
+       "num": 6,
+       "enunciado": "¿Qué haría Mauricio si repitiera la experiencia?",
+       "opciones": [
+        "Se quedaría más tiempo en el extranjero.",
+        "Estudiaría otro idioma.",
+        "Buscaría un alojamiento distinto."
+       ],
+       "correcta": 0,
+       "justificacion": "Se quedaría seis meses en vez de tres.",
+       "fraseSoporte": "me quedaría seis meses en lugar de tres"
+      }
+     ],
+     "atomoId": "B1-A2-022"
+    },
+    {
+     "num": 3,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar seis noticias. Escuchará cada noticia dos veces. Después debe contestar a las preguntas (1-6). Seleccione la opción correcta (a / b / c).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "opcion_multiple",
+     "tipoAudio": "programa informativo",
+     "subgenero": "noticias de educación",
+     "genero": "programa informativo",
+     "ambito": "educativo",
+     "subtema": "noticias sobre estudiantes, becas e idiomas en Colombia",
+     "guion": "[AUDIO 1] [ruido de fondo: estudio de radio] [VOZ 1 - mujer, 40 años, Colombia] Buenas tardes. Estos son los titulares de Educación y Cultura. Más de doce mil estudiantes extranjeros han llegado este año a Colombia para aprender español, un veinte por ciento más que el año pasado. Las escuelas de Medellín y Cartagena son las más solicitadas, y los responsables atribuyen el aumento a los precios bajos y al buen clima. [pausa breve] El Ministerio de Educación ha anunciado un programa de becas para que cien jóvenes colombianos puedan estudiar un idioma en el extranjero durante el verano. Las solicitudes se presentarán por internet hasta el quince de marzo y se valorará tanto el expediente académico como la situación económica de la familia. [pausa breve] Una aplicación para aprender idiomas desarrollada en Bogotá ya cuenta con dos millones de usuarios. Su creador, un ingeniero de veintiocho años, explica que el secreto está en lecciones de cinco minutos y en la posibilidad de hablar con otros usuarios por vídeo. [pausa breve] La Biblioteca Pública de Cali ha abierto un aula gratuita de conversación en inglés y francés, que funciona los sábados por la mañana. Los voluntarios son estudiantes universitarios y personas jubiladas que han vivido en el extranjero. Ya hay lista de espera para el segundo trimestre y los organizadores buscan más voluntarios que hablen alemán o italiano. [pausa breve] Un estudio de la Universidad de los Andes concluye que los niños que aprenden un segundo idioma antes de los diez años obtienen mejores notas en matemáticas. Los investigadores recomiendan empezar con juegos y canciones, y no con ejercicios de gramática, para que los pequeños no pierdan el interés ni se sientan examinados. Los autores del trabajo han seguido durante cuatro años a más de ochocientos alumnos de colegios públicos y privados. [pausa breve] Y terminamos con una curiosidad: el pueblo de Barichara organizará en octubre un festival de lenguas, con cuentacuentos en seis idiomas y un mercado de libros usados. Se espera la visita de unas cinco mil personas durante el fin de semana y los vecinos ya preparan alojamiento en sus casas para los participantes que lleguen de fuera.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 337,
+       "duracionS": 145,
+       "variedad": "Colombia",
+       "numHablantes": 1,
+       "transcripcion": "[ruido de fondo: estudio de radio] [VOZ 1 - mujer, 40 años, Colombia] Buenas tardes. Estos son los titulares de Educación y Cultura. Más de doce mil estudiantes extranjeros han llegado este año a Colombia para aprender español, un veinte por ciento más que el año pasado. Las escuelas de Medellín y Cartagena son las más solicitadas, y los responsables atribuyen el aumento a los precios bajos y al buen clima. [pausa breve] El Ministerio de Educación ha anunciado un programa de becas para que cien jóvenes colombianos puedan estudiar un idioma en el extranjero durante el verano. Las solicitudes se presentarán por internet hasta el quince de marzo y se valorará tanto el expediente académico como la situación económica de la familia. [pausa breve] Una aplicación para aprender idiomas desarrollada en Bogotá ya cuenta con dos millones de usuarios. Su creador, un ingeniero de veintiocho años, explica que el secreto está en lecciones de cinco minutos y en la posibilidad de hablar con otros usuarios por vídeo. [pausa breve] La Biblioteca Pública de Cali ha abierto un aula gratuita de conversación en inglés y francés, que funciona los sábados por la mañana. Los voluntarios son estudiantes universitarios y personas jubiladas que han vivido en el extranjero. Ya hay lista de espera para el segundo trimestre y los organizadores buscan más voluntarios que hablen alemán o italiano. [pausa breve] Un estudio de la Universidad de los Andes concluye que los niños que aprenden un segundo idioma antes de los diez años obtienen mejores notas en matemáticas. Los investigadores recomiendan empezar con juegos y canciones, y no con ejercicios de gramática, para que los pequeños no pierdan el interés ni se sientan examinados. Los autores del trabajo han seguido durante cuatro años a más de ochocientos alumnos de colegios públicos y privados. [pausa breve] Y terminamos con una curiosidad: el pueblo de Barichara organizará en octubre un festival de lenguas, con cuentacuentos en seis idiomas y un mercado de libros usados. Se espera la visita de unas cinco mil personas durante el fin de semana y los vecinos ya preparan alojamiento en sus casas para los participantes que lleguen de fuera."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 145,
+      "hablantes": 1,
+      "voces": [
+       {
+        "genero": "mujer",
+        "edad": "40",
+        "variedad": "Colombia"
+       }
+      ],
+      "variedad": "Colombia",
+      "registro": "formal",
+      "ruidoFondo": "estudio de radio",
+      "reproducciones": 2
+     },
+     "sobrantes": 0,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "¿A qué atribuyen los responsables el aumento de estudiantes extranjeros?",
+       "opciones": [
+        "A los precios bajos y al buen clima.",
+        "A las nuevas becas del Gobierno.",
+        "A la publicidad en las redes sociales."
+       ],
+       "correcta": 0,
+       "justificacion": "Los responsables mencionan los precios bajos y el clima.",
+       "fraseSoporte": "los responsables atribuyen el aumento a los precios bajos y al buen clima"
+      },
+      {
+       "num": 2,
+       "enunciado": "¿Qué se tendrá en cuenta para conceder las becas?",
+       "opciones": [
+        "Solo las notas de cada solicitante.",
+        "La experiencia previa en el extranjero y la edad.",
+        "El expediente y la situación económica de la familia."
+       ],
+       "correcta": 2,
+       "justificacion": "Se valoran el expediente académico y la situación económica de la familia.",
+       "fraseSoporte": "se valorará tanto el expediente académico como la situación económica de la familia"
+      },
+      {
+       "num": 3,
+       "enunciado": "¿Cuál es el secreto de la aplicación, según su creador?",
+       "opciones": [
+        "Un precio muy bajo para todos los usuarios.",
+        "Lecciones muy breves y la posibilidad de hablar con otros usuarios.",
+        "Un sistema de exámenes semanales."
+       ],
+       "correcta": 1,
+       "justificacion": "Lecciones de cinco minutos y conversación por vídeo con otros usuarios.",
+       "fraseSoporte": "el secreto está en lecciones de cinco minutos y en la posibilidad de hablar con otros usuarios por vídeo"
+      },
+      {
+       "num": 4,
+       "enunciado": "¿Quién da las clases del aula de la biblioteca de Cali?",
+       "opciones": [
+        "Profesores contratados por la universidad.",
+        "Escritores que presentan sus libros.",
+        "Voluntarios jóvenes y mayores con experiencia en otros países."
+       ],
+       "correcta": 2,
+       "justificacion": "Los voluntarios son estudiantes y jubilados que han vivido fuera.",
+       "fraseSoporte": "Los voluntarios son estudiantes universitarios y personas jubiladas que han vivido en el extranjero"
+      },
+      {
+       "num": 5,
+       "enunciado": "¿Qué recomienda el estudio para enseñar un segundo idioma a los niños?",
+       "opciones": [
+        "Empezar con juegos y canciones.",
+        "Practicar la gramática desde el primer día.",
+        "Esperar a que cumplan diez años."
+       ],
+       "correcta": 0,
+       "justificacion": "Recomiendan juegos y canciones en lugar de ejercicios de gramática.",
+       "fraseSoporte": "Los investigadores recomiendan empezar con juegos y canciones"
+      },
+      {
+       "num": 6,
+       "enunciado": "¿Qué habrá en el festival de Barichara?",
+       "opciones": [
+        "Clases gratuitas de inglés y francés.",
+        "Cuentacuentos en varios idiomas y un mercado de libros.",
+        "Un concurso de escritura para niños."
+       ],
+       "correcta": 1,
+       "justificacion": "El festival incluye cuentacuentos en seis idiomas y un mercado de libros usados.",
+       "fraseSoporte": "con cuentacuentos en seis idiomas y un mercado de libros usados"
+      }
+     ],
+     "atomoId": "B1-A3-022"
+    },
+    {
+     "num": 4,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar seis monólogos o conversaciones breves. Escuchará cada uno dos veces. Relacione a cada hablante (1-6) con el enunciado que le corresponda, de los nueve disponibles (A-I).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "relacionar",
+     "tipoAudio": "monólogo de experiencias",
+     "subgenero": "experiencias aprendiendo idiomas",
+     "genero": "monólogo de experiencias",
+     "ambito": "educativo",
+     "subtema": "seis personas cuentan cómo aprendieron un idioma fuera de su país",
+     "guion": "[AUDIO 1] [VOZ 1 - hombre, 29 años, Colombia] Siempre me ha dado miedo el alemán, pero me fui a Berlín dos meses con lo que había ahorrado. No podía pagar más, así que elegí el curso más corto que había. Aprendí lo básico y logré hacerme entender en las tiendas, aunque ahora me gustaría haberme quedado más tiempo.\n[pausa 2 s]\n[AUDIO 2] [VOZ 2 - mujer, 33 años, España] Cuando llegué a Londres a los veintidós años mi inglés era pésimo. Me alojé con una familia con tres niños y, hablando con ellos cada tarde, aprendí más que en dos años de academia. Todavía hablo con la madre por teléfono todos los domingos.\n[pausa 2 s]\n[AUDIO 3] [VOZ 3 - hombre, 45 años, España] Fui a Francia con diecinueve años para aprender el idioma y, cuando terminé, un compañero me pidió ayuda con las lecciones. Me di cuenta de que explicar me gustaba más que estudiar. Hoy llevo veinte años dando clase de francés en un instituto.\n[pausa 2 s]\n[AUDIO 4] [VOZ 4 - mujer, 36 años, Colombia] Me fui a estudiar a Canadá y los dos primeros meses solo pensaba en mi casa. Echaba de menos a mi madre, la comida y hasta el ruido de la calle. Lloraba casi cada noche, pero poco a poco hice amigas y empecé a disfrutar de aquella ciudad.\n[pausa 2 s]\n[AUDIO 5] [VOZ 5 - hombre, 24 años, España] Antes de irme a Italia, practiqué durante medio año con una aplicación en el móvil. Dedicaba veinte minutos cada mañana en el metro. Cuando llegué, entendí lo básico desde el primer día y no me sentí perdido ni un momento.\n[pausa 2 s]\n[AUDIO 6] [VOZ 6 - mujer, 58 años, Colombia] Empecé a estudiar inglés cuando mis hijos se fueron de casa, con cincuenta y cinco años. Ahora pienso que debí hacerlo mucho antes, porque habría viajado más y no habría dependido de nadie para entender una carta. Nunca es tarde, pero es mejor no esperar tanto.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 50,
+       "duracionS": 22,
+       "variedad": "Colombia",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 1 - hombre, 29 años, Colombia] Siempre me ha dado miedo el alemán, pero me fui a Berlín dos meses con lo que había ahorrado. No podía pagar más, así que elegí el curso más corto que había. Aprendí lo básico y logré hacerme entender en las tiendas, aunque ahora me gustaría haberme quedado más tiempo."
+      },
+      {
+       "n": 2,
+       "palabras": 44,
+       "duracionS": 19,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 2 - mujer, 33 años, España] Cuando llegué a Londres a los veintidós años mi inglés era pésimo. Me alojé con una familia con tres niños y, hablando con ellos cada tarde, aprendí más que en dos años de academia. Todavía hablo con la madre por teléfono todos los domingos."
+      },
+      {
+       "n": 3,
+       "palabras": 43,
+       "duracionS": 18,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 3 - hombre, 45 años, España] Fui a Francia con diecinueve años para aprender el idioma y, cuando terminé, un compañero me pidió ayuda con las lecciones. Me di cuenta de que explicar me gustaba más que estudiar. Hoy llevo veinte años dando clase de francés en un instituto."
+      },
+      {
+       "n": 4,
+       "palabras": 48,
+       "duracionS": 21,
+       "variedad": "Colombia",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 4 - mujer, 36 años, Colombia] Me fui a estudiar a Canadá y los dos primeros meses solo pensaba en mi casa. Echaba de menos a mi madre, la comida y hasta el ruido de la calle. Lloraba casi cada noche, pero poco a poco hice amigas y empecé a disfrutar de aquella ciudad."
+      },
+      {
+       "n": 5,
+       "palabras": 40,
+       "duracionS": 17,
+       "variedad": "España",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 5 - hombre, 24 años, España] Antes de irme a Italia, practiqué durante medio año con una aplicación en el móvil. Dedicaba veinte minutos cada mañana en el metro. Cuando llegué, entendí lo básico desde el primer día y no me sentí perdido ni un momento."
+      },
+      {
+       "n": 6,
+       "palabras": 46,
+       "duracionS": 20,
+       "variedad": "Colombia",
+       "numHablantes": 1,
+       "transcripcion": "[VOZ 6 - mujer, 58 años, Colombia] Empecé a estudiar inglés cuando mis hijos se fueron de casa, con cincuenta y cinco años. Ahora pienso que debí hacerlo mucho antes, porque habría viajado más y no habría dependido de nadie para entender una carta. Nunca es tarde, pero es mejor no esperar tanto."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 117,
+      "hablantes": 6,
+      "voces": [
+       {
+        "genero": "hombre",
+        "edad": "29",
+        "variedad": "Colombia"
+       },
+       {
+        "genero": "mujer",
+        "edad": "33",
+        "variedad": "España"
+       },
+       {
+        "genero": "hombre",
+        "edad": "45",
+        "variedad": "España"
+       },
+       {
+        "genero": "mujer",
+        "edad": "36",
+        "variedad": "Colombia"
+       },
+       {
+        "genero": "hombre",
+        "edad": "24",
+        "variedad": "España"
+       },
+       {
+        "genero": "mujer",
+        "edad": "58",
+        "variedad": "Colombia"
+       }
+      ],
+      "variedad": "mixta",
+      "registro": "informal",
+      "ruidoFondo": "ninguno",
+      "reproducciones": 2
+     },
+     "parejas": [
+      {
+       "enunciado": "Aprendió un idioma gracias a una familia de acogida",
+       "corresponde": "A"
+      },
+      {
+       "enunciado": "Lamenta haber empezado a estudiar tan tarde",
+       "corresponde": "B"
+      },
+      {
+       "enunciado": "Eligió un curso corto porque tenía poco dinero",
+       "corresponde": "C"
+      },
+      {
+       "enunciado": "Descubrió que le gustaba enseñar idiomas",
+       "corresponde": "D"
+      },
+      {
+       "enunciado": "Practicó con una aplicación antes de viajar",
+       "corresponde": "E"
+      },
+      {
+       "enunciado": "Sufrió porque echaba de menos su país",
+       "corresponde": "F"
+      }
+     ],
+     "sobrantes": 3,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "Audio 1: ¿Con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 2,
+       "justificacion": "Eligió el curso más corto porque no podía pagar más (enunciado C).",
+       "fraseSoporte": "No podía pagar más, así que elegí el curso más corto que había"
+      },
+      {
+       "num": 2,
+       "enunciado": "Audio 2: ¿Con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 0,
+       "justificacion": "Se alojó con una familia y aprendió hablando con los niños (enunciado A).",
+       "fraseSoporte": "Me alojé con una familia con tres niños"
+      },
+      {
+       "num": 3,
+       "enunciado": "Audio 3: ¿Con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 3,
+       "justificacion": "Descubrió que explicar le gustaba más que estudiar y hoy es profesor (enunciado D).",
+       "fraseSoporte": "Me di cuenta de que explicar me gustaba más que estudiar"
+      },
+      {
+       "num": 4,
+       "enunciado": "Audio 4: ¿Con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 5,
+       "justificacion": "Echaba de menos a su familia y su ciudad y lloraba por las noches (enunciado F).",
+       "fraseSoporte": "Echaba de menos a mi madre, la comida y hasta el ruido de la calle"
+      },
+      {
+       "num": 5,
+       "enunciado": "Audio 5: ¿Con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 4,
+       "justificacion": "Estudió seis meses con una aplicación antes de irse a Italia (enunciado E).",
+       "fraseSoporte": "practiqué durante medio año con una aplicación en el móvil"
+      },
+      {
+       "num": 6,
+       "enunciado": "Audio 6: ¿Con qué enunciado corresponde?",
+       "opciones": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "I"
+       ],
+       "correcta": 1,
+       "justificacion": "Piensa que debió empezar mucho antes de los cincuenta y cinco años (enunciado B).",
+       "fraseSoporte": "Ahora pienso que debí hacerlo mucho antes"
+      }
+     ],
+     "atomoId": "B1-A4-022"
+    },
+    {
+     "num": 5,
+     "titulo": "",
+     "instrucciones": "Usted va a escuchar una conversación entre dos personas. Indique si los enunciados (1-6) se refieren a la primera persona (A), a la segunda (B) o a ninguno de los dos (C). Escuchará la conversación dos veces.\n\nAhora tiene 25 segundos para leer los enunciados.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+     "tipo": "relacionar",
+     "tipoAudio": "conversación informal",
+     "subgenero": "elegir un curso en el extranjero",
+     "genero": "conversación informal",
+     "ambito": "personal",
+     "subtema": "dos amigos hablan de cómo preparar un curso de inglés en el extranjero",
+     "guion": "[AUDIO 1] [ruido de fondo: ambiente de cafetería] [VOZ 1 - hombre, 33 años, España] Camila, por fin me he decidido: este verano quiero irme un mes a Malta para mejorar mi inglés. Ahora tengo que elegir escuela y no sé por dónde empezar. [VOZ 2 - mujer, 29 años, Colombia] ¡Qué buena idea! Yo pasé tres meses en Toronto hace cuatro años y fue lo mejor que he hecho nunca. ¿Has mirado cuánto cuesta? [VOZ 1 - hombre, 33 años, España] Sí, y me ha asustado un poco. Entre el curso, el alojamiento y el viaje, casi se me va el sueldo de dos meses. No sé si me lo puedo permitir. [VOZ 2 - mujer, 29 años, Colombia] Hombre, siempre se puede ahorrar en algo. Por ejemplo, yo me alojé con una familia y salió mucho más barato que un hotel. Además, practicas el idioma a todas horas. [VOZ 1 - hombre, 33 años, España] Eso me parece muy bien. Aunque la verdad es que me daría más tranquilidad ir con un amigo, por si nos perdemos o nos sentimos solos. Ya se lo he propuesto a Dani. [VOZ 2 - mujer, 29 años, Colombia] Ve con quien quieras, pero ojo con una cosa: si vais juntos, acabaréis hablando español todo el rato. A mí me pasó con una compañera y perdí medio mes. [VOZ 1 - hombre, 33 años, España] Tienes razón. Entonces nos apuntaremos a grupos distintos y quedaremos solo los fines de semana. [VOZ 2 - mujer, 29 años, Colombia] Perfecto. Y otra cosa: pregunta si la escuela tiene actividades por las tardes, porque al principio sales agotado de clase y lo mejor es hacer planes con los demás. [VOZ 1 - hombre, 33 años, España] Lo miraré esta noche. ¿Me puedes pasar el nombre de la escuela donde estuviste tú? [VOZ 2 - mujer, 29 años, Colombia] Claro, te mando el enlace ahora mismo y también las fotos del viaje. Te van a encantar. [VOZ 1 - hombre, 33 años, España] Gracias, Camila. Te llamo cuando lo tenga todo claro. [VOZ 2 - mujer, 29 años, Colombia] Y cuando vuelvas, me lo cuentas todo con detalle.",
+     "clips": [
+      {
+       "n": 1,
+       "palabras": 270,
+       "duracionS": 116,
+       "variedad": "mixta",
+       "numHablantes": 2,
+       "transcripcion": "[ruido de fondo: ambiente de cafetería] [VOZ 1 - hombre, 33 años, España] Camila, por fin me he decidido: este verano quiero irme un mes a Malta para mejorar mi inglés. Ahora tengo que elegir escuela y no sé por dónde empezar. [VOZ 2 - mujer, 29 años, Colombia] ¡Qué buena idea! Yo pasé tres meses en Toronto hace cuatro años y fue lo mejor que he hecho nunca. ¿Has mirado cuánto cuesta? [VOZ 1 - hombre, 33 años, España] Sí, y me ha asustado un poco. Entre el curso, el alojamiento y el viaje, casi se me va el sueldo de dos meses. No sé si me lo puedo permitir. [VOZ 2 - mujer, 29 años, Colombia] Hombre, siempre se puede ahorrar en algo. Por ejemplo, yo me alojé con una familia y salió mucho más barato que un hotel. Además, practicas el idioma a todas horas. [VOZ 1 - hombre, 33 años, España] Eso me parece muy bien. Aunque la verdad es que me daría más tranquilidad ir con un amigo, por si nos perdemos o nos sentimos solos. Ya se lo he propuesto a Dani. [VOZ 2 - mujer, 29 años, Colombia] Ve con quien quieras, pero ojo con una cosa: si vais juntos, acabaréis hablando español todo el rato. A mí me pasó con una compañera y perdí medio mes. [VOZ 1 - hombre, 33 años, España] Tienes razón. Entonces nos apuntaremos a grupos distintos y quedaremos solo los fines de semana. [VOZ 2 - mujer, 29 años, Colombia] Perfecto. Y otra cosa: pregunta si la escuela tiene actividades por las tardes, porque al principio sales agotado de clase y lo mejor es hacer planes con los demás. [VOZ 1 - hombre, 33 años, España] Lo miraré esta noche. ¿Me puedes pasar el nombre de la escuela donde estuviste tú? [VOZ 2 - mujer, 29 años, Colombia] Claro, te mando el enlace ahora mismo y también las fotos del viaje. Te van a encantar. [VOZ 1 - hombre, 33 años, España] Gracias, Camila. Te llamo cuando lo tenga todo claro. [VOZ 2 - mujer, 29 años, Colombia] Y cuando vuelvas, me lo cuentas todo con detalle."
+      }
+     ],
+     "fichaTecnica": {
+      "duracion": 116,
+      "hablantes": 2,
+      "voces": [
+       {
+        "genero": "hombre",
+        "edad": "33",
+        "variedad": "España"
+       },
+       {
+        "genero": "mujer",
+        "edad": "29",
+        "variedad": "Colombia"
+       }
+      ],
+      "variedad": "mixta",
+      "registro": "informal",
+      "ruidoFondo": "ambiente de cafetería",
+      "reproducciones": 2
+     },
+     "parejas": [
+      {
+       "enunciado": "¿Quién piensa irse a estudiar un idioma este verano?",
+       "corresponde": "Hombre."
+      },
+      {
+       "enunciado": "¿Quién ya estudió un idioma en otro país?",
+       "corresponde": "Mujer."
+      },
+      {
+       "enunciado": "¿Quién aconseja alojarse con una familia?",
+       "corresponde": "Mujer."
+      },
+      {
+       "enunciado": "¿Quién duda porque el curso es caro?",
+       "corresponde": "Hombre."
+      },
+      {
+       "enunciado": "¿Quién prefiere ir acompañado de un amigo?",
+       "corresponde": "Hombre."
+      },
+      {
+       "enunciado": "¿Quién ha reservado ya el alojamiento?",
+       "corresponde": "Ninguno de los dos."
+      }
+     ],
+     "sobrantes": 0,
+     "items": [
+      {
+       "num": 1,
+       "enunciado": "¿Quién piensa irse a estudiar un idioma este verano?",
+       "opciones": [
+        "Mujer.",
+        "Hombre.",
+        "Ninguno de los dos."
+       ],
+       "correcta": 1,
+       "justificacion": "El hombre anuncia que se va un mes a Malta a estudiar inglés.",
+       "fraseSoporte": "este verano quiero irme un mes a Malta para mejorar mi inglés"
+      },
+      {
+       "num": 2,
+       "enunciado": "¿Quién ya estudió un idioma en otro país?",
+       "opciones": [
+        "Ninguno de los dos.",
+        "Mujer.",
+        "Hombre."
+       ],
+       "correcta": 1,
+       "justificacion": "La mujer estuvo tres meses en Toronto.",
+       "fraseSoporte": "Yo pasé tres meses en Toronto hace cuatro años"
+      },
+      {
+       "num": 3,
+       "enunciado": "¿Quién aconseja alojarse con una familia?",
+       "opciones": [
+        "Hombre.",
+        "Mujer.",
+        "Ninguno de los dos."
+       ],
+       "correcta": 1,
+       "justificacion": "La mujer recomienda la familia porque es más barata y se practica más.",
+       "fraseSoporte": "yo me alojé con una familia y salió mucho más barato que un hotel"
+      },
+      {
+       "num": 4,
+       "enunciado": "¿Quién duda porque el curso es caro?",
+       "opciones": [
+        "Ninguno de los dos.",
+        "Hombre.",
+        "Mujer."
+       ],
+       "correcta": 1,
+       "justificacion": "El hombre teme no poder pagar el viaje y el curso.",
+       "fraseSoporte": "casi se me va el sueldo de dos meses. No sé si me lo puedo permitir"
+      },
+      {
+       "num": 5,
+       "enunciado": "¿Quién prefiere ir acompañado de un amigo?",
+       "opciones": [
+        "Hombre.",
+        "Ninguno de los dos.",
+        "Mujer."
+       ],
+       "correcta": 0,
+       "justificacion": "El hombre se sentiría más tranquilo viajando con un amigo.",
+       "fraseSoporte": "me daría más tranquilidad ir con un amigo"
+      },
+      {
+       "num": 6,
+       "enunciado": "¿Quién ha reservado ya el alojamiento?",
+       "opciones": [
+        "Mujer.",
+        "Ninguno de los dos.",
+        "Hombre."
+       ],
+       "correcta": 1,
+       "justificacion": "El hombre aún tiene que elegir escuela, así que no hay nada reservado.",
+       "fraseSoporte": "Ahora tengo que elegir escuela y no sé por dónde empezar"
+      }
+     ],
+     "atomoId": "B1-A5-022"
+    }
+   ]
+  },
+  {
+   "prueba": 3,
+   "nombre": "Expresión e interacción escritas",
+   "duracion": 60,
+   "tareas": [
+    {
+     "num": 1,
+     "titulo": "Interacción escrita",
+     "tipo": "interacción escrita",
+     "genero": "correo electrónico",
+     "subgenero": "solicitud de una plaza",
+     "ambito": "educativo",
+     "subtema": "solicitar una plaza con descuento en un curso de idiomas",
+     "situacion": "La escuela de idiomas Lengua Viva de Granada ofrece cinco plazas con descuento para su curso intensivo de agosto. Usted quiere estudiar español allí y escribe a la responsable de admisiones, Sara Quintana.",
+     "destinatario": "Sara Quintana, responsable de admisiones de la escuela Lengua Viva",
+     "proposito": "Solicitar una de las plazas, presentarse y preguntar por el alojamiento, el horario y el descuento.",
+     "instrucciones": "",
+     "puntosGuia": [
+      "Saludar y mencionar el anuncio",
+      "Presentarse y explicar por qué quiere aprender español",
+      "Decir qué nivel tiene y cuándo podría viajar",
+      "Preguntar por el alojamiento y el descuento",
+      "Despedirse y pedir una respuesta"
+     ],
+     "minPalabras": 100,
+     "maxPalabras": 120,
+     "material": {
+      "tipo": "texto",
+      "contenido": "La escuela de idiomas Lengua Viva de Granada ofrece cinco plazas con un descuento del treinta por ciento para su curso intensivo de agosto. El curso dura cuatro semanas, con clases por la mañana de lunes a viernes y actividades culturales por la tarde. Pueden solicitarlo personas mayores de dieciocho años con un nivel mínimo A2. Si te interesa, escribe a admisiones, cuéntanos quién eres y por qué quieres aprender español. El plazo termina el día quince.",
+      "palabras": 77,
+      "guionAudio": null
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Solicita la plaza, se presenta con su motivo y su nivel, y pregunta por el alojamiento y el descuento."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Pide información general sin solicitar la plaza ni explicar por qué quiere estudiar en la escuela."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Organiza el texto en partes claras y enlaza las ideas con conectores adecuados al nivel y al género."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Ideas desordenadas, sin conectores ni estructura, que dificultan seguir el texto."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección gramatical y léxica",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Controla los tiempos verbales, la concordancia y las estructuras habituales; los errores no impiden la comprensión."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Los errores gramaticales frecuentes dificultan la comprensión de partes del texto."
+        }
+       ]
+      },
+      {
+       "criterio": "alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Cuenta con léxico de cursos y viajes (plaza, matrícula, nivel, alojamiento, descuento, horario)."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "No dispone de palabras para presentarse ni para preguntar por las condiciones del curso."
+        }
+       ]
+      }
+     ],
+     "modeloRespuesta": "Estimada Sra. Quintana:\nHe visto el anuncio de las plazas con descuento para el curso de agosto y me gustaría solicitar una. Me llamo Li Wei, tengo veinticinco años y trabajo en una agencia de viajes en Shanghái. Estudio español desde hace dos años y tengo un nivel B1, pero necesito practicar para atender mejor a los clientes hispanohablantes. Podría viajar a partir del uno de agosto. ¿Me podría decir si la escuela ayuda a buscar alojamiento con una familia y cuánto costaría con el descuento? También quisiera saber si el horario permite hacer excursiones los fines de semana. Muchas gracias de antemano.\nUn saludo,\nLi Wei",
+     "atomoId": "B1-E1-022"
+    },
+    {
+     "num": 2,
+     "titulo": "Expresión escrita",
+     "tipo": "expresión escrita",
+     "genero": "artículo de opinión",
+     "subgenero": "texto de opinión personal",
+     "ambito": "educativo",
+     "subtema": "aprender un idioma en el extranjero o en el propio país",
+     "situacion": "La revista de la escuela donde estudia español en Granada publica cada mes textos de sus alumnos. Usted, Hugo Barrera, quiere participar con un texto sobre cómo se aprende mejor un idioma.",
+     "destinatario": "Los lectores de la revista de la escuela",
+     "proposito": "Opinar sobre las ventajas de estudiar un idioma en el extranjero, contar una experiencia y dar un consejo.",
+     "instrucciones": "",
+     "puntosGuia": [
+      "Presentar el tema y su postura principal",
+      "Explicar una ventaja de estudiar en el extranjero",
+      "Contar un problema o una anécdota concreta",
+      "Comparar con aprender en el propio país",
+      "Cerrar con un consejo para otros estudiantes"
+     ],
+     "minPalabras": 130,
+     "maxPalabras": 150,
+     "material": {
+      "tipo": "texto",
+      "contenido": "Opción A: Escribe un artículo de opinión sobre si se aprende mejor un idioma en el extranjero o en tu propio país. Opción B: Cuenta una experiencia (un viaje, una estancia o una clase) en la que aprendiste mucho de otra lengua o cultura. Elige la opción con la que te sientas más cómodo.",
+      "palabras": 54,
+      "guionAudio": null
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Escribe un texto de opinión o una experiencia sobre aprender idiomas, con ejemplos y un consejo final."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Se limita a describir su ciudad o su escuela sin opinar sobre cómo se aprende un idioma."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Organiza el texto en partes claras y enlaza las ideas con conectores adecuados al nivel y al género."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Ideas desordenadas, sin conectores ni estructura, que dificultan seguir el texto."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección gramatical y léxica",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Controla los tiempos verbales, la concordancia y las estructuras habituales; los errores no impiden la comprensión."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Los errores gramaticales frecuentes dificultan la comprensión de partes del texto."
+        }
+       ]
+      },
+      {
+       "criterio": "alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Maneja léxico de estudio y viajes (clase, nivel, acento, alojamiento, practicar, equivocarse)."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "No dispone de vocabulario para comparar formas de estudiar ni para contar la experiencia."
+        }
+       ]
+      }
+     ],
+     "modeloRespuesta": "Cuando decidí estudiar español, mis amigos me dijeron que podía hacerlo en Shanghái con un buen profesor, pero yo quería probar otra cosa. Creo que se aprende más en el extranjero, sobre todo porque tienes que usar el idioma para todo: pedir un café, preguntar una calle o hablar con la familia. En primer lugar, escuchas español real, no el de los ejercicios. Sin embargo, al principio es duro: el primer día no entendí a la señora del supermercado y me puse muy nervioso. En mi país practicaba menos, aunque me sentía más tranquilo. Por eso pienso que lo mejor es combinar las dos cosas: estudiar bien la gramática en casa y después viajar para perderle el miedo a hablar. Mi consejo es que no esperéis a hablar perfecto para viajar, porque nadie lo habla.",
+     "atomoId": "B1-E2-022"
+    }
+   ]
+  },
+  {
+   "prueba": 4,
+   "nombre": "Expresión e interacción orales",
+   "duracion": 15,
+   "preparacion": 15,
+   "tareas": [
+    {
+     "num": 1,
+     "titulo": "Monólogo: aprender un idioma lejos de casa",
+     "tiempo": "2-3 min",
+     "genero": "exposición de un tema",
+     "subgenero": "una experiencia de estudio",
+     "ambito": "educativo",
+     "subtema": "contar una experiencia con el aprendizaje de un idioma",
+     "instrucciones": "Tome uno de los dos enunciados y prepare una intervención de dos a tres minutos. Cuente dónde y cómo aprendió o le gustaría aprender un idioma, qué dificultades encontró o espera encontrar y qué consejo daría a otros. Los detalles concretos valen más que las ideas abstractas.",
+     "opciones": [
+      "Tema A: Una experiencia aprendiendo un idioma",
+      "Tema B: Un viaje de estudios que le gustaría hacer"
+     ],
+     "propuestas": [],
+     "puntosGuia": [
+      "Qué idioma aprendió o querría aprender y por qué",
+      "Dónde y con quién lo estudió o lo estudiaría",
+      "Qué dificultades encontró o imagina que encontraría",
+      "Qué ventajas tiene aprender un idioma fuera de casa",
+      "Qué consejo daría a quien empieza"
+     ],
+     "foto": null,
+     "cuadernilloCandidato": "LÁMINA · B1 · TAREA 1: MONÓLOGO (2-3 minutos)\nTome uno de los dos enunciados y prepare su intervención.\nTEMA A: UNA EXPERIENCIA APRENDIENDO UN IDIOMA\n• ¿Qué idioma aprendió y por qué lo eligió?\n• ¿Dónde y con quién estudió?\n• ¿Qué fue lo más difícil?\n• ¿Qué le ayudó más a mejorar?\nTEMA B: UN VIAJE DE ESTUDIOS QUE LE GUSTARÍA HACER\n• ¿A qué país iría y qué idioma estudiaría?\n• ¿Cómo sería su día a día allí?\n• ¿Qué problemas imagina?\n• ¿Qué esperaría aprender?\nDispone de dos o tres minutos para hablar.",
+     "entrevistador": {
+      "fases": [
+       {
+        "fase": "Apertura",
+        "tiempo": "20 s",
+        "queHace": "Pregunta qué enunciado ha escogido el candidato y le señala que dispone de dos o tres minutos. [pausa breve]",
+        "preguntas": [
+         "¿Qué tema prefiere?",
+         "Cuando esté listo, comience."
+        ]
+       },
+       {
+        "fase": "Exposición",
+        "tiempo": "2-3 min",
+        "queHace": "No interrumpe ni asiente; se limita a tomar nota de los puntos que el candidato no cubre.",
+        "preguntas": []
+       },
+       {
+        "fase": "Cierre",
+        "tiempo": "30 s",
+        "queHace": "Formula una pregunta final sobre su relación con los idiomas y cierra la intervención. [pausa breve]",
+        "preguntas": [
+         "¿Qué idioma le gustaría aprender después?",
+         "¿Cree que es mejor estudiar solo o en grupo?"
+        ]
+       }
+      ],
+      "preguntasApoyo": [
+       "¿Cuánto tiempo estudió o estudiaría?",
+       "¿Con quién practicó más?",
+       "¿Qué le resultó más difícil: hablar o entender?",
+       "¿Qué consejo le dio alguien?"
+      ],
+      "siSeBloquea": "Se le propone describir un día cualquiera de clase, desde que llega hasta que termina. Si sigue sin hablar, se le ofrece una pregunta de apoyo muy concreta y se le concede tiempo para mirar la lámina.",
+      "tiempos": "Tarea 1: 2-3 min"
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Cuenta una experiencia concreta con el idioma, las dificultades y lo que le ayudó, sin desviarse del enunciado."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Habla de idiomas en general sin contar ninguna experiencia propia ni explicar las dificultades."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Presenta el motivo y el contexto, después las dificultades y por último el consejo, con conectores de causa, contraste y consecuencia."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Salta de una idea a otra sin orden y no se sabe cuándo ocurre lo que cuenta."
+        }
+       ]
+      },
+      {
+       "criterio": "fluidez",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Mantiene el discurso con continuidad y un ritmo estable, con pausas naturales y sin bloqueos que interrumpan la comunicación."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Hace pausas largas, deja frases sin terminar y necesita la ayuda constante del entrevistador."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección y alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa los pasados y el condicional con corrección razonable y un léxico de estudio variado (clase, nivel, pronunciación, practicar)."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Los errores en los pasados y la falta de vocabulario impiden contar lo que vivió."
+        }
+       ]
+      },
+      {
+       "criterio": "pronunciación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Se le entiende sin esfuerzo: articula con claridad y la entonación acompaña lo que dice, aunque conserve algún rasgo de acento extranjero."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "La pronunciación o el ritmo dificultan la comprensión de partes importantes de la intervención."
+        }
+       ]
+      }
+     ],
+     "ejemploEsperado": "Hace cinco años tuve que elegir entre seguir en Villa Nueva del Camino de Vargas, donde tenía mi casa y mis amigos, o trasladarme a otra ciudad por un puesto mejor en Pimentón Especias Cerdá. Las dos opciones me gustaban: una era tranquila y conocida, la otra pagaba bastante más y me ofrecía formación. Hablé con José Falcón Millán, mi antiguo jefe, que me dijo una cosa que no he olvidado: que el sueldo se recupera, pero el tiempo no. Dudé tres semanas y al final acepté el traslado. Perdí las cenas de los jueves y a mi grupo de siempre, y los primeros meses estuve bastante solo. Hoy creo que acerté, aunque si me hubieran dicho que iba a costarme tanto adaptarme, quizá lo habría pensado dos veces más.",
+     "atomoId": "B1-O1-022"
+    },
+    {
+     "num": 2,
+     "titulo": "Conversación: estudiar idiomas",
+     "tiempo": "3-4 min",
+     "genero": "conversación",
+     "subgenero": "conversación sobre el estudio",
+     "ambito": "educativo",
+     "subtema": "cómo estudia idiomas y cómo ha cambiado la forma de aprenderlos",
+     "instrucciones": "Hablaremos tres o cuatro minutos sobre su experiencia con los idiomas. Me interesan los detalles concretos de cómo estudia y su opinión sobre las formas de aprender.",
+     "opciones": [],
+     "propuestas": [],
+     "puntosGuia": [
+      "Qué idiomas habla o estudia y desde cuándo",
+      "Cómo estudia: clases, aplicaciones, series, conversación",
+      "Qué dificultad tiene para aprender",
+      "Qué ha cambiado en la forma de aprender idiomas",
+      "Qué le diría a alguien que quiere empezar"
+     ],
+     "foto": null,
+     "cuadernilloCandidato": "LÁMINA · B1 · TAREA 2: CONVERSACIÓN (3-4 minutos)\nLa conversación continúa el tema de la tarea 1, centrada en la forma de estudiar idiomas.\n• Piense en lo que hace cada semana para practicar.\n• Prepare algo que le ayude y algo que le dificulte.\n• Sus notas anteriores siguen valiendo.",
+     "entrevistador": {
+      "fases": [
+       {
+        "fase": "Apertura",
+        "tiempo": "20 s",
+        "queHace": "Centra la charla en la forma de estudiar del candidato y le pide que piense en su rutina semanal. [pausa breve]",
+        "preguntas": [
+         "¿Cómo estudia usted español?",
+         "¿Cuántas horas dedica a la semana?"
+        ]
+       },
+       {
+        "fase": "Conversación",
+        "tiempo": "3 min",
+        "queHace": "Pide descripciones de su método, compara el pasado con el presente y pregunta por lo que cambiaría.",
+        "preguntas": [
+         "¿Qué hace para practicar fuera de clase?",
+         "¿Cómo estudiaba hace unos años?",
+         "¿Qué le resulta más difícil?",
+         "¿Usa aplicaciones o ve series?",
+         "¿Le ayuda hablar con nativos?",
+         "¿Qué cambiaría de su método?"
+        ]
+       },
+       {
+        "fase": "Cierre",
+        "tiempo": "30 s",
+        "queHace": "Termina con una pregunta sobre el futuro y cierra la tarea. [pausa breve]",
+        "preguntas": [
+         "¿Para qué le servirá el español en el futuro?"
+        ]
+       }
+      ],
+      "preguntasApoyo": [
+       "¿Estudia mejor por la mañana o por la tarde?",
+       "¿Prefiere estudiar solo o con compañeros?",
+       "¿Ha viajado a un país donde se hable español?",
+       "¿Qué palabra o frase le cuesta más recordar?"
+      ],
+      "siSeBloquea": "Si el candidato no responde, el entrevistador le pide describir su última clase de español. Después retoma la pregunta sobre lo que cambiaría de su método.",
+      "tiempos": "Tarea 2: 3-4 min"
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Describe cómo estudia, qué le resulta difícil y qué ha cambiado, con ejemplos concretos de su experiencia."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Dice que estudiar es importante sin describir su método ni dar ningún ejemplo propio."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Ordena la descripción de su rutina y contrasta el antes y el ahora con marcadores como antes, ahora y por eso."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Mezcla métodos y problemas sin orden y no se entiende cómo estudia."
+        }
+       ]
+      },
+      {
+       "criterio": "fluidez",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Mantiene el discurso con continuidad y un ritmo estable, con pausas naturales y sin bloqueos que interrumpan la comunicación."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Hace pausas largas, deja frases sin terminar y necesita la ayuda constante del entrevistador."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección y alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa con corrección el presente, los pasados y las comparaciones, y dispone de léxico para hablar de estudio."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Errores en los tiempos verbales o falta de palabras para describir cómo estudia."
+        }
+       ]
+      },
+      {
+       "criterio": "pronunciación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Se le entiende sin esfuerzo: articula con claridad y la entonación acompaña lo que dice, aunque conserve algún rasgo de acento extranjero."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "La pronunciación o el ritmo dificultan la comprensión de partes importantes de la intervención."
+        }
+       ]
+      }
+     ],
+     "ejemploEsperado": "Me llamo Clara Vázquez Torres y voy al trabajo andando, porque vivo a veinte minutos del centro de Campo Alegre de Vega. Antes iba en coche, pero tardaba lo mismo y llegaba de mal humor por los atascos de la avenida. Aquí hay autobús cada quince minutos y desde el año pasado hay un carril para bicicletas en la calle larga, aunque termina justo donde empieza la cuesta. Lo que peor está es el aparcamiento: mi vecina Selva Lasa tarda media hora en encontrar sitio cuando vuelve de trabajar. Yo pediría dos cosas al ayuntamiento: que el carril llegue hasta el mercado y que pongan más marquesinas, porque cuando llueve no hay dónde guarecerse. Felisa Plaza Gaya, que trabaja en Nube Norte Uribe conmigo, viene en bicicleta todo el año y dice que es lo mejor que ha hecho. Dentro de diez años me imagino con menos coches y más gente caminando, si arreglan las aceras, que ahora están llenas de socavones.",
+     "atomoId": "B1-O2-022"
+    },
+    {
+     "num": 3,
+     "titulo": "Descripción de una fotografía: estudiar un idioma",
+     "tiempo": "2-3 min",
+     "genero": "descripción de fotografía",
+     "subgenero": "escena de estudio",
+     "ambito": "educativo",
+     "subtema": "describir un aula de idiomas y una excursión de estudiantes",
+     "instrucciones": "Seleccione una de las dos fotografías y descríbala durante dos o tres minutos. Explique dónde se desarrolla la escena, quiénes aparecen, qué hacen y qué detalles le llaman la atención. Luego conteste a las preguntas del entrevistador. Se valorará el orden de la descripción y el uso de un léxico preciso.",
+     "opciones": [
+      "Fotografía A: Un aula de una escuela de idiomas con estudiantes de varios países",
+      "Fotografía B: Una excursión de estudiantes por las calles de un barrio antiguo"
+     ],
+     "propuestas": [],
+     "puntosGuia": [
+      "Dónde está tomada la imagen y cómo es ese lugar",
+      "Quiénes aparecen y qué están haciendo",
+      "Qué objetos o detalles ayudan a entender la escena",
+      "Qué ventajas tiene aprender un idioma así",
+      "Si le gustaría participar en una actividad como esa y por qué"
+     ],
+     "foto": "[FOTOGRAFÍA A: Aula luminosa de una escuela de idiomas con una pizarra blanca al fondo. Siete estudiantes de edades distintas están sentados en semicírculo; una profesora joven señala una frase escrita en la pizarra y un chico levanta la mano para preguntar. Sobre las mesas hay cuadernos, diccionarios y tazas de café. En la pared cuelga un mapamundi con chinchetas de colores y un cartel que dice 'Hoy: hablamos en español'.]\n[FOTOGRAFÍA B: Callejuela estrecha de un barrio antiguo con casas blancas y macetas en las ventanas. Un grupo de estudiantes con mochilas sigue a un guía que lleva una banderita roja; una chica fotografía una fuente y un joven consulta un plano de papel. Al fondo se ve una torre de iglesia y una terraza con mesas donde varias personas toman un café. Es una mañana soleada.]",
+     "cuadernilloCandidato": "LÁMINA · B1 · TAREA 3: DESCRIPCIÓN DE UNA FOTOGRAFÍA (2-3 minutos)\nEscoja una de las dos imágenes y descríbala.\nFOTOGRAFÍA A: EL AULA DE IDIOMAS\n• ¿Cómo es el aula y qué hay en las paredes?\n• ¿Qué hacen los estudiantes y la profesora?\n• ¿Qué objetos se ven sobre las mesas?\n• ¿Ha estudiado alguna vez en una clase así?\nFOTOGRAFÍA B: LA EXCURSIÓN POR EL BARRIO\n• ¿Cómo es la calle y qué hay alrededor?\n• ¿Qué hace cada persona del grupo?\n• ¿Qué se ve al fondo?\n• ¿Le gustaría hacer una visita así? ¿Por qué?\nDespués de la descripción, responderá a las preguntas del entrevistador.",
+     "entrevistador": {
+      "fases": [
+       {
+        "fase": "Apertura",
+        "tiempo": "20 s",
+        "queHace": "Saluda, presenta la lámina y confirma la fotografía elegida. [pausa breve]",
+        "preguntas": [
+         "¿Cuál de las dos imágenes ha escogido?",
+         "Cuando quiera, puede comenzar."
+        ]
+       },
+       {
+        "fase": "Descripción",
+        "tiempo": "2-3 min",
+        "queHace": "Escucha sin interrumpir y toma nota de lo que el candidato no menciona.",
+        "preguntas": []
+       },
+       {
+        "fase": "Cierre",
+        "tiempo": "30 s",
+        "queHace": "Pregunta por la experiencia del candidato con los idiomas y los viajes. [pausa breve]",
+        "preguntas": [
+         "¿Ha estudiado alguna vez en una escuela así?",
+         "¿Qué actividades le ayudan más a aprender?",
+         "¿Le gustaría viajar para estudiar?"
+        ]
+       }
+      ],
+      "preguntasApoyo": [
+       "¿Cuántas personas aparecen?",
+       "¿Qué lleva cada una en las manos?",
+       "¿Qué se ve al fondo?",
+       "¿Qué ambiente tiene la escena?",
+       "¿Qué le parece la actividad?"
+      ],
+      "siSeBloquea": "Se le anima a empezar por el lugar («Dígame primero dónde están esas personas») y se le recuerda que puede consultar la lámina. Si el bloqueo se mantiene, se le pregunta por un objeto concreto de la imagen.",
+      "tiempos": "2-3 min"
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Describe el aula o la excursión elegida con el lugar, las personas, las acciones y los detalles, y opina sobre aprender así."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Nombra objetos sin describir la imagen o habla de los idiomas en abstracto."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Describe del conjunto a los detalles y enlaza las ideas con conectores de lugar (al fondo, junto a, en el centro)."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Ideas desordenadas que impiden imaginar la escena."
+        }
+       ]
+      },
+      {
+       "criterio": "fluidez",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Mantiene el discurso con continuidad y un ritmo estable, con pausas naturales y sin bloqueos que interrumpan la comunicación."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Hace pausas largas, deja frases sin terminar y necesita la ayuda constante del entrevistador."
+        }
+       ]
+      },
+      {
+       "criterio": "pronunciación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Se le entiende sin esfuerzo: articula con claridad y la entonación acompaña lo que dice, aunque conserve algún rasgo de acento extranjero."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "La pronunciación o el ritmo dificultan la comprensión de partes importantes de la intervención."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa el presente, el gerundio y las preposiciones de lugar con corrección."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Errores frecuentes con ser, estar y hay, o con las preposiciones de lugar."
+        }
+       ]
+      },
+      {
+       "criterio": "alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Usa léxico variado sobre la escuela, la clase y la ciudad (pizarra, semicírculo, diccionario, guía, plano, terraza)."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Vocabulario limitado, con repeticiones y palabras genéricas como «cosa» o «gente»."
+        }
+       ]
+      }
+     ],
+     "ejemploEsperado": "He escogido la fotografía B. Es una avenida con el carril bici pintado de verde y una fila de bicicletas de alquiler ancladas a una base. Un joven desancla una con el móvil en la mano y una señora guarda la suya en el mismo sitio. Junto a la parada hay un panel con un plano de la ciudad, una papelera y un semáforo; al fondo se ven edificios de oficinas y un autobús circulando. El suelo está seco y hay bastante sombra, así que parece una mañana agradable. Este servicio me parece muy útil para trayectos cortos, porque no contaminas y llegas antes que en coche, aunque en mi ciudad faltan carriles y a veces da miedo circular entre el tráfico.",
+     "atomoId": "B1-O3-022"
+    },
+    {
+     "num": 4,
+     "titulo": "Diálogo simulado: matricularse en una escuela de idiomas",
+     "tiempo": "2-3 min",
+     "genero": "diálogo en situación simulada",
+     "subgenero": "secretaría de una escuela",
+     "ambito": "educativo",
+     "subtema": "informarse y matricularse en un curso de español en Granada",
+     "instrucciones": "Usted quiere estudiar español un mes en una escuela de idiomas de Granada y va a la secretaría. Le atiende Marcos Peña. Pregunte por el curso, el horario, el alojamiento y el precio. El entrevistador hace el papel del secretario.",
+     "opciones": [],
+     "propuestas": [],
+     "puntosGuia": [
+      "Explicar qué quiere estudiar y qué nivel tiene",
+      "Preguntar por los horarios y la duración del curso",
+      "Informarse del alojamiento y de las comidas",
+      "Preguntar por el precio, los descuentos y la forma de pago",
+      "Decidir qué curso elige y pedir la ficha de matrícula"
+     ],
+     "foto": "[IMAGEN DE PARTIDA] Se parte de la escena de la tarea 3 de este modelo: el aula de una escuela de idiomas y el cartel de bienvenida.",
+     "cuadernilloCandidato": "LÁMINA · B1 · TAREA 4: DIÁLOGO EN SITUACIÓN SIMULADA (2-3 minutos)\nSITUACIÓN: Quiere pasar un mes en Granada para mejorar su español. Llega a la secretaría de la escuela Lengua Viva un lunes por la mañana. Tiene un nivel B1 y solo puede estudiar en agosto.\nSU PAPEL: candidato que quiere matricularse.\nPAPEL DEL ENTREVISTADOR: Marcos Peña, secretario de la escuela.\n• Explique qué nivel tiene y cuándo quiere venir.\n• Pregunte por horarios y duración del curso.\n• Infórmese del alojamiento y de si hay comidas.\n• Pregunte el precio y si hay descuento.\nAnote los precios y las fechas durante la preparación.",
+     "entrevistador": {
+      "fases": [
+       {
+        "fase": "Apertura",
+        "tiempo": "30 s",
+        "queHace": "Entrega la tarjeta, lee la situación y comprueba que el candidato sabe qué debe preguntar. [pausa breve]",
+        "preguntas": [
+         "¿Ha entendido lo que necesita?",
+         "¿Empezamos ya?"
+        ]
+       },
+       {
+        "fase": "Simulación",
+        "tiempo": "2-3 min",
+        "queHace": "Interpreta a Marcos: ofrece un curso intensivo de cuatro semanas por la mañana, explica que el alojamiento con familia incluye desayuno y cena, informa del precio y del descuento para quien se matricula antes de junio.",
+        "preguntas": []
+       },
+       {
+        "fase": "Cierre",
+        "tiempo": "30 s",
+        "queHace": "Resume la opción elegida, entrega la ficha de matrícula y explica cómo se paga. [pausa breve]",
+        "preguntas": [
+         "¿Le doy la ficha ahora?",
+         "¿Prefiere pagar con tarjeta o por transferencia?"
+        ]
+       }
+      ],
+      "preguntasApoyo": [
+       "¿Qué nivel de español tiene?",
+       "¿Prefiere clases por la mañana o por la tarde?",
+       "¿Quiere vivir con una familia o en un piso compartido?",
+       "¿Cuántas semanas puede quedarse?",
+       "¿Tiene alguna alergia o dieta especial?"
+      ],
+      "siSeBloquea": "Si el candidato no sabe qué preguntar, Marcos le presenta primero el curso intensivo y le pregunta si le conviene el horario. Si no pregunta por el alojamiento, el secretario lo menciona. No organiza todo el plan sin que el candidato lo pida.",
+      "tiempos": "2-3 min"
+     },
+     "rubrica": [
+      {
+       "criterio": "adecuación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Pide información sobre curso, horario, alojamiento y precio, y elige una opción viable de acuerdo con su situación."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Pregunta cosas sueltas sin explicar su nivel ni sus fechas y no llega a decidir nada."
+        }
+       ]
+      },
+      {
+       "criterio": "coherencia y cohesión",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Organiza las preguntas por temas (curso, alojamiento, precio) y usa conectores de finalidad y condición."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Pregunta de forma desordenada y el secretario no sabe qué debe priorizar."
+        }
+       ]
+      },
+      {
+       "criterio": "fluidez",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Mantiene el discurso con continuidad y un ritmo estable, con pausas naturales y sin bloqueos que interrumpan la comunicación."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Hace pausas largas, deja frases sin terminar y necesita la ayuda constante del entrevistador."
+        }
+       ]
+      },
+      {
+       "criterio": "pronunciación",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Se le entiende sin esfuerzo: articula con claridad y la entonación acompaña lo que dice, aunque conserve algún rasgo de acento extranjero."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "La pronunciación o el ritmo dificultan la comprensión de partes importantes de la intervención."
+        }
+       ]
+      },
+      {
+       "criterio": "corrección",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Formula bien las preguntas y usa con pocos errores el presente, los cuantificadores y las perífrasis."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Errores sistemáticos en las preguntas que dificultan obtener la información."
+        }
+       ]
+      },
+      {
+       "criterio": "alcance",
+       "bandas": [
+        {
+         "banda": "Apto",
+         "descriptor": "Emplea léxico variado de matrícula, horarios, alojamiento y pagos (ficha, descuento, transferencia, plazo)."
+        },
+        {
+         "banda": "No apto",
+         "descriptor": "Vocabulario escaso: no sabe nombrar la matrícula, el horario ni el descuento."
+        }
+       ]
+      }
+     ],
+     "ejemploEsperado": "Buenos días. Mis padres vienen el viernes a pasar cuatro días y quiero prepararles algo tranquilo. Mi padre camina despacio y lleva bastón, así que necesito rutas cortas, sin escaleras y con bancos para descansar. ¿Qué me recomienda? También me interesa saber si hay autobús urbano hasta el centro histórico y cada cuánto pasa, porque ellos no traen coche. ¿Hay descuento para mayores de sesenta y cinco años y hay que reservar las visitas guiadas con antelación? Si puede, deme un plano donde estén marcadas las paradas y los sitios donde sentarse.",
+     "atomoId": "B1-O4-022"
+    }
+   ]
+  }
+ ],
+ "claves": {
+  "lectura": [
+   {
+    "tarea": 1,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 5,
+      "justificacion": "El intercambio de los miércoles es abierto: no hay que inscribirse ni pagar para participar.",
+      "fraseSoporte": "No hace falta apuntarse: basta con llegar a las siete y media."
+     },
+     {
+      "num": 2,
+      "correcta": 6,
+      "justificacion": "El grupo para mayores tiene clases solo por la mañana y deja la tarde libre con un ritmo más tranquilo.",
+      "fraseSoporte": "Las clases son por la mañana, de diez a doce, y se pasa la tarde libre para pasear o visitar museos."
+     },
+     {
+      "num": 3,
+      "correcta": 8,
+      "justificacion": "El campamento es para adolescentes de catorce a diecisiete años e incluye clase de español y deporte.",
+      "fraseSoporte": "En julio y agosto la escuela organiza un campamento para adolescentes de catorce a diecisiete años."
+     },
+     {
+      "num": 4,
+      "correcta": 7,
+      "justificacion": "Las tutorías individuales sirven para trabajar la pronunciación con un profesor a solas.",
+      "fraseSoporte": "Quien necesite ayuda con la pronunciación o con un problema concreto puede reservar una tutoría individual de media hora."
+     },
+     {
+      "num": 5,
+      "correcta": 2,
+      "justificacion": "La excursión del sábado cubre el transporte y las entradas, pero la comida corre por cuenta del alumno.",
+      "fraseSoporte": "El precio incluye el autobús y la entrada a los monumentos, pero no la comida."
+     },
+     {
+      "num": 6,
+      "correcta": 1,
+      "justificacion": "El alojamiento con familias incluye desayuno y cena, a diferencia de un piso compartido.",
+      "fraseSoporte": "La escuela ofrece alojamiento en casas de familias de la ciudad, con desayuno y cena incluidos."
+     }
+    ]
+   },
+   {
+    "tarea": 2,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "La escuela nació con tres aulas y un único grupo de estudiantes alemanes.",
+      "fraseSoporte": "empezó con tres aulas y un único grupo de alemanes que habían oído hablar de la ciudad por un programa de televisión"
+     },
+     {
+      "num": 2,
+      "correcta": 2,
+      "justificacion": "Remedios explica que al llegar están cansados y casi no se atreven a hablar; lo del fútbol llega una semana después.",
+      "fraseSoporte": "Llegan cansados y casi no se atreven a hablar."
+     },
+     {
+      "num": 3,
+      "correcta": 0,
+      "justificacion": "Lars entendía a su profesora, pero en la calle la gente hablaba rápido y de otra manera.",
+      "fraseSoporte": "En clase entendía perfectamente a mi profesora, pero en el mercado nadie hablaba como ella."
+     },
+     {
+      "num": 4,
+      "correcta": 2,
+      "justificacion": "Faltan habitaciones en verano y los pisos compartidos, aunque baratos, sirven menos para practicar.",
+      "fraseSoporte": "En julio y agosto faltan habitaciones y muchos alumnos tienen que buscar pisos compartidos, que son más baratos pero menos útiles para practicar."
+     },
+     {
+      "num": 5,
+      "correcta": 1,
+      "justificacion": "Hablan de historia, comida y fiestas del lugar visitado.",
+      "fraseSoporte": "los profesores aprovechan el viaje para hablar de la historia, la comida o las fiestas de cada lugar"
+     },
+     {
+      "num": 6,
+      "correcta": 0,
+      "justificacion": "Para la directora lo esencial no es solo la gramática, sino atreverse a hablar sin miedo al error.",
+      "fraseSoporte": "Aquí no enseñamos solo gramática. Enseñamos a perderle el miedo a equivocarse"
+     }
+    ]
+   },
+   {
+    "tarea": 3,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "El autor del texto B dudó durante meses entre Granada y Buenos Aires.",
+      "fraseSoporte": "Durante meses dudé entre estudiar español en Granada o en Buenos Aires"
+     },
+     {
+      "num": 2,
+      "correcta": 2,
+      "justificacion": "La profesora del texto C comprende mejor a sus alumnos desde que estudia de nuevo.",
+      "fraseSoporte": "ahora entiendo mucho mejor a mis alumnos"
+     },
+     {
+      "num": 3,
+      "correcta": 0,
+      "justificacion": "La narradora del texto A se sintió insegura porque no entendía a la familia.",
+      "fraseSoporte": "los primeros días me sentí muy insegura, porque hablaban tan rápido que no entendía casi nada"
+     },
+     {
+      "num": 4,
+      "correcta": 0,
+      "justificacion": "La narradora del texto A se sorprendió con la hora de almorzar y cenar.",
+      "fraseSoporte": "Lo que más me sorprendió fue la hora de la comida: aquí se almuerza a las tres y se cena casi a las diez"
+     },
+     {
+      "num": 5,
+      "correcta": 2,
+      "justificacion": "La profesora del texto C disfruta de la energía de sus compañeros jóvenes.",
+      "fraseSoporte": "ahora disfruto de su energía y ellos me tratan como a una más"
+     },
+     {
+      "num": 6,
+      "correcta": 1,
+      "justificacion": "El autor del texto B eligió España porque el viaje a Argentina costaba el doble.",
+      "fraseSoporte": "el billete de avión a Argentina costaba el doble y no podía permitirme gastar tanto"
+     }
+    ]
+   },
+   {
+    "tarea": 4,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 3,
+      "justificacion": "El fragmento D encaja porque completa la idea del pasaporte: si no tiene la validez necesaria, hay que renovarlo con tiempo.",
+      "fraseSoporte": "Si le falta menos tiempo, solicite uno nuevo con antelación, porque en algunos países renovarlo lleva varias semanas."
+     },
+     {
+      "num": 2,
+      "correcta": 6,
+      "justificacion": "El fragmento G encaja porque se refiere al regalo que se menciona justo antes y explica para qué sirve en la primera cena.",
+      "fraseSoporte": "Ese detalle ayuda a romper el hielo en la primera cena y facilita que la familia le reciba con cariño."
+     },
+     {
+      "num": 3,
+      "correcta": 0,
+      "justificacion": "El fragmento A encaja porque añade otra recomendación sobre el dinero, después de hablar de la tarjeta y del banco.",
+      "fraseSoporte": "Además, conviene llevar algo de dinero en efectivo para los primeros días, hasta que encuentre un cajero de su banco."
+     },
+     {
+      "num": 4,
+      "correcta": 7,
+      "justificacion": "El fragmento H encaja porque enlaza con el mapa descargado sin conexión: sirve para orientarse sin gastar datos.",
+      "fraseSoporte": "Así podrá orientarse sin gastar datos cuando se pierda por las calles del centro, algo que seguramente le ocurrirá."
+     },
+     {
+      "num": 5,
+      "correcta": 2,
+      "justificacion": "El fragmento C encaja porque habla de los resultados de la prueba de nivel que se acaba de describir.",
+      "fraseSoporte": "Los resultados se conocen al terminar la mañana y el grupo puede cambiarse durante la primera semana si no le conviene."
+     },
+     {
+      "num": 6,
+      "correcta": 4,
+      "justificacion": "El fragmento E encaja porque cierra el consejo de hablar con los compañeros con un ejemplo de conversaciones fuera del aula.",
+      "fraseSoporte": "Muchos alumnos cuentan que las mejores conversaciones las tuvieron en la cafetería o en el autobús, no en el aula."
+     }
+    ]
+   },
+   {
+    "tarea": 5,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "Introduce la causa de la carta: «porque». «Por qué» es interrogativo y «porqué» es un sustantivo.",
+      "fraseSoporte": "Le escribo porque mi grupo, el B1.2, tiene demasiados estudiantes"
+     },
+     {
+      "num": 2,
+      "correcta": 2,
+      "justificacion": "Para marcar el inicio y el final de un horario se usa «entre… y…».",
+      "fraseSoporte": "Todos los días tenemos clase entre las nueve y las doce"
+     },
+     {
+      "num": 3,
+      "correcta": 1,
+      "justificacion": "Para dar un consejo o una sugerencia con cortesía se usa el condicional.",
+      "fraseSoporte": "creo que la dirección debería contratar a otro profesor"
+     },
+     {
+      "num": 4,
+      "correcta": 0,
+      "justificacion": "Tras «le ruego que» se usa presente de subjuntivo.",
+      "fraseSoporte": "le ruego que me cambie al grupo de la tarde"
+     },
+     {
+      "num": 5,
+      "correcta": 2,
+      "justificacion": "Tras «si» condicional real se usa indicativo en presente: «si no es posible».",
+      "fraseSoporte": "Si no es posible, le pediría la devolución de una parte de la matrícula"
+     },
+     {
+      "num": 6,
+      "correcta": 0,
+      "justificacion": "Coordina con «quedo» un verbo en presente de indicativo: «agradezco».",
+      "fraseSoporte": "Quedo a la espera de su respuesta y agradezco de antemano su atención"
+     }
+    ]
+   }
+  ],
+  "auditiva": [
+   {
+    "tarea": 1,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "Las clases empiezan más tarde porque los profesores tienen una reunión.",
+      "fraseSoporte": "mañana las clases empezarán a las diez y no a las nueve, porque los profesores tienen una reunión"
+     },
+     {
+      "num": 2,
+      "correcta": 0,
+      "justificacion": "La matrícula ya está confirmada; solo falta la copia del pasaporte.",
+      "fraseSoporte": "todavía falta que nos envíe una copia de su pasaporte"
+     },
+     {
+      "num": 3,
+      "correcta": 2,
+      "justificacion": "Cada participante prepara un plato de su país y trae la receta en español.",
+      "fraseSoporte": "Cada participante debe preparar un plato típico de su país y traer la receta escrita en español"
+     },
+     {
+      "num": 4,
+      "correcta": 1,
+      "justificacion": "La excursión se aplaza al domingo, es decir, al día siguiente.",
+      "fraseSoporte": "Si llueve, la excursión se aplaza al domingo"
+     },
+     {
+      "num": 5,
+      "correcta": 0,
+      "justificacion": "Para renovar un préstamo basta con un mensaje desde el móvil.",
+      "fraseSoporte": "Para renovar un préstamo ya no es necesario venir en persona: basta con mandar un mensaje desde el móvil."
+     },
+     {
+      "num": 6,
+      "correcta": 2,
+      "justificacion": "Le ofrecen otra familia muy cerca de la anterior.",
+      "fraseSoporte": "Le hemos buscado otra familia muy cerca, en la calle Gracia"
+     }
+    ]
+   },
+   {
+    "tarea": 2,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "Su jefa le advirtió de que sin mejor nivel no obtendría el puesto de responsable.",
+      "fraseSoporte": "Un día mi jefa me dijo que, si no mejoraba mi nivel, no me darían el puesto de responsable"
+     },
+     {
+      "num": 2,
+      "correcta": 2,
+      "justificacion": "Le costó entender a los irlandeses por la rapidez y el acento.",
+      "fraseSoporte": "la gente hablaba muy rápido y con un acento que no se parecía al de mis profesores"
+     },
+     {
+      "num": 3,
+      "correcta": 0,
+      "justificacion": "Maureen le corregía con paciencia cada noche mientras cenaban.",
+      "fraseSoporte": "ella me corregía con muchísima paciencia"
+     },
+     {
+      "num": 4,
+      "correcta": 1,
+      "justificacion": "Cenaban hablando solo inglés y el que usaba su idioma pagaba el postre.",
+      "fraseSoporte": "los viernes salíamos a cenar y solo se podía hablar en inglés"
+     },
+     {
+      "num": 5,
+      "correcta": 2,
+      "justificacion": "Su jefa le ofreció el puesto, pero él ya había decidido cambiar de empresa.",
+      "fraseSoporte": "me ofreció el puesto, aunque yo ya había decidido cambiar de empresa"
+     },
+     {
+      "num": 6,
+      "correcta": 0,
+      "justificacion": "Se quedaría seis meses en vez de tres.",
+      "fraseSoporte": "me quedaría seis meses en lugar de tres"
+     }
+    ]
+   },
+   {
+    "tarea": 3,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 0,
+      "justificacion": "Los responsables mencionan los precios bajos y el clima.",
+      "fraseSoporte": "los responsables atribuyen el aumento a los precios bajos y al buen clima"
+     },
+     {
+      "num": 2,
+      "correcta": 2,
+      "justificacion": "Se valoran el expediente académico y la situación económica de la familia.",
+      "fraseSoporte": "se valorará tanto el expediente académico como la situación económica de la familia"
+     },
+     {
+      "num": 3,
+      "correcta": 1,
+      "justificacion": "Lecciones de cinco minutos y conversación por vídeo con otros usuarios.",
+      "fraseSoporte": "el secreto está en lecciones de cinco minutos y en la posibilidad de hablar con otros usuarios por vídeo"
+     },
+     {
+      "num": 4,
+      "correcta": 2,
+      "justificacion": "Los voluntarios son estudiantes y jubilados que han vivido fuera.",
+      "fraseSoporte": "Los voluntarios son estudiantes universitarios y personas jubiladas que han vivido en el extranjero"
+     },
+     {
+      "num": 5,
+      "correcta": 0,
+      "justificacion": "Recomiendan juegos y canciones en lugar de ejercicios de gramática.",
+      "fraseSoporte": "Los investigadores recomiendan empezar con juegos y canciones"
+     },
+     {
+      "num": 6,
+      "correcta": 1,
+      "justificacion": "El festival incluye cuentacuentos en seis idiomas y un mercado de libros usados.",
+      "fraseSoporte": "con cuentacuentos en seis idiomas y un mercado de libros usados"
+     }
+    ]
+   },
+   {
+    "tarea": 4,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 2,
+      "justificacion": "Eligió el curso más corto porque no podía pagar más (enunciado C).",
+      "fraseSoporte": "No podía pagar más, así que elegí el curso más corto que había"
+     },
+     {
+      "num": 2,
+      "correcta": 0,
+      "justificacion": "Se alojó con una familia y aprendió hablando con los niños (enunciado A).",
+      "fraseSoporte": "Me alojé con una familia con tres niños"
+     },
+     {
+      "num": 3,
+      "correcta": 3,
+      "justificacion": "Descubrió que explicar le gustaba más que estudiar y hoy es profesor (enunciado D).",
+      "fraseSoporte": "Me di cuenta de que explicar me gustaba más que estudiar"
+     },
+     {
+      "num": 4,
+      "correcta": 5,
+      "justificacion": "Echaba de menos a su familia y su ciudad y lloraba por las noches (enunciado F).",
+      "fraseSoporte": "Echaba de menos a mi madre, la comida y hasta el ruido de la calle"
+     },
+     {
+      "num": 5,
+      "correcta": 4,
+      "justificacion": "Estudió seis meses con una aplicación antes de irse a Italia (enunciado E).",
+      "fraseSoporte": "practiqué durante medio año con una aplicación en el móvil"
+     },
+     {
+      "num": 6,
+      "correcta": 1,
+      "justificacion": "Piensa que debió empezar mucho antes de los cincuenta y cinco años (enunciado B).",
+      "fraseSoporte": "Ahora pienso que debí hacerlo mucho antes"
+     }
+    ]
+   },
+   {
+    "tarea": 5,
+    "items": [
+     {
+      "num": 1,
+      "correcta": 1,
+      "justificacion": "El hombre anuncia que se va un mes a Malta a estudiar inglés.",
+      "fraseSoporte": "este verano quiero irme un mes a Malta para mejorar mi inglés"
+     },
+     {
+      "num": 2,
+      "correcta": 1,
+      "justificacion": "La mujer estuvo tres meses en Toronto.",
+      "fraseSoporte": "Yo pasé tres meses en Toronto hace cuatro años"
+     },
+     {
+      "num": 3,
+      "correcta": 1,
+      "justificacion": "La mujer recomienda la familia porque es más barata y se practica más.",
+      "fraseSoporte": "yo me alojé con una familia y salió mucho más barato que un hotel"
+     },
+     {
+      "num": 4,
+      "correcta": 1,
+      "justificacion": "El hombre teme no poder pagar el viaje y el curso.",
+      "fraseSoporte": "casi se me va el sueldo de dos meses. No sé si me lo puedo permitir"
+     },
+     {
+      "num": 5,
+      "correcta": 0,
+      "justificacion": "El hombre se sentiría más tranquilo viajando con un amigo.",
+      "fraseSoporte": "me daría más tranquilidad ir con un amigo"
+     },
+     {
+      "num": 6,
+      "correcta": 1,
+      "justificacion": "El hombre aún tiene que elegir escuela, así que no hay nada reservado.",
+      "fraseSoporte": "Ahora tengo que elegir escuela y no sé por dónde empezar"
+     }
+    ]
+   }
+  ]
+ },
+ "evaluacion": {
+  "grupo1": {
+   "pruebas": [
+    1,
+    3
+   ],
+   "max": 50,
+   "minimo": 30
+  },
+  "grupo2": {
+   "pruebas": [
+    2,
+    4
+   ],
+   "max": 50,
+   "minimo": 30
+  },
+  "total": 100,
+  "criterio": "APTO si ≥30,00 puntos en cada grupo"
+ },
+ "nuevo": true,
+ "fecha": "2026-12-18",
+ "generadoCon": "plantilla B1-13",
+ "avisosExaminador": [],
+ "rondas": 1
+}
