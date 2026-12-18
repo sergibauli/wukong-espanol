@@ -1,0 +1,2393 @@
+{
+  "nivel": "A1",
+  "modelo": 23,
+  "codigo": "A1-23",
+  "titulo": "DELE A1 · Simulacro nuevo 23",
+  "temaCentral": "La biblioteca de mi barrio",
+  "ambito": "académico",
+  "matriz": {
+    "generosLectura": [
+      "nota personal",
+      "aviso",
+      "folleto",
+      "programa de actividades"
+    ],
+    "tiposAudio": [
+      "diálogo breve de 2-3 turnos",
+      "mensaje de contestador",
+      "monólogo de experiencias",
+      "conversación informal"
+    ],
+    "variedadesAudio": [
+      "España"
+    ],
+    "situacionEscrita": "Usted va a estudiar español en Salamanca y quiere hacerse socio de la biblioteca del barrio de San Isidro. La bibliotecaria le da este formulario para pedir el carné.",
+    "temaOral": "Estudiar y leer",
+    "fotoOral": null
+  },
+  "pruebas": [
+    {
+      "prueba": 1,
+      "nombre": "Comprensión de lectura",
+      "duracion": 45,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Mensaje nuevo · Asunto: Mi biblioteca nueva",
+          "instrucciones": "Usted va a leer un texto. A continuación, tiene que leer las preguntas (de la 1 a la 5) y seleccionar la opción correcta (A, B o C).\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "nota personal",
+          "subgenero": "presentación",
+          "ambito": "personal",
+          "subtema": "la biblioteca del barrio y las horas de estudio",
+          "texto": "Querida Lola:\n\n¿Cómo estás? Te escribo porque ahora voy a la biblioteca de mi barrio casi todos los días y quiero contarte algunas cosas.\n\nLa biblioteca está en la calle del Río, a diez minutos de mi casa, y es muy grande y muy bonita. Abre de lunes a viernes, de nueve de la mañana a ocho de la tarde, y los sábados solo por la mañana. Los domingos está cerrada. Para sacar libros necesitas un carné, y yo tengo el carné desde el primer día porque es gratis y solo tienes que enseñar tu documento.\n\nEstudio allí por las tardes con mi amiga Mireia, porque en casa hay mucho ruido. La biblioteca tiene una sala de lectura muy tranquila y una sala pequeña para los niños. Me gusta mucho porque tiene internet gratis y un café barato donde tomamos un té.\n\nEscríbeme pronto y cuéntame cómo estás. Si vienes a Salamanca, vamos juntas.\n\nUn abrazo,\nCelia",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 157,
+          "material": null,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Dónde está la biblioteca?",
+              "opciones": [
+                "En el centro de Salamanca.",
+                "En la calle del Río.",
+                "Al lado de la casa de Lola."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «La biblioteca está en la calle del Río, a diez minutos de mi casa, y es muy grande y muy bonita.»",
+              "fraseSoporte": "La biblioteca está en la calle del Río, a diez minutos de mi casa, y es muy grande y muy bonita."
+            },
+            {
+              "num": 2,
+              "enunciado": "¿A qué hora cierra la biblioteca de lunes a viernes?",
+              "opciones": [
+                "A las ocho de la tarde.",
+                "A las nueve de la mañana.",
+                "A las doce de la mañana."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Abre de lunes a viernes, de nueve de la mañana a ocho de la tarde, y los sábados solo por la mañana.»",
+              "fraseSoporte": "Abre de lunes a viernes, de nueve de la mañana a ocho de la tarde, y los sábados solo por la mañana."
+            },
+            {
+              "num": 3,
+              "enunciado": "Para sacar libros, ¿qué necesita una persona?",
+              "opciones": [
+                "Una tarjeta de crédito.",
+                "Un permiso de sus padres.",
+                "Un carné."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Para sacar libros necesitas un carné, y yo tengo el carné desde el primer día porque es gratis y solo tienes que enseñar tu documento.»",
+              "fraseSoporte": "Para sacar libros necesitas un carné, y yo tengo el carné desde el primer día porque es gratis y solo tienes que enseñar tu documento."
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Con quién estudia Celia en la biblioteca?",
+              "opciones": [
+                "Con su hermana Lola.",
+                "Con su amiga Mireia.",
+                "Con sus padres."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Estudio allí por las tardes con mi amiga Mireia, porque en casa hay mucho ruido.»",
+              "fraseSoporte": "Estudio allí por las tardes con mi amiga Mireia, porque en casa hay mucho ruido."
+            },
+            {
+              "num": 5,
+              "enunciado": "¿Qué hay gratis en la biblioteca?",
+              "opciones": [
+                "Internet.",
+                "Un café.",
+                "Una sala para dormir."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Me gusta mucho porque tiene internet gratis y un café barato donde tomamos un té.»",
+              "fraseSoporte": "Me gusta mucho porque tiene internet gratis y un café barato donde tomamos un té."
+            }
+          ],
+          "atomoId": "A1-L1-002"
+        },
+        {
+          "num": 2,
+          "titulo": "Mensajes y avisos de la biblioteca",
+          "instrucciones": "Usted va a leer unos textos. Tiene que relacionar los textos (A - I) con las frases (de la 1 a la 6). Seleccione seis.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "genero": "aviso",
+          "subgenero": "nota de agenda",
+          "ambito": "académico",
+          "subtema": "avisos, notas y carteles sobre la biblioteca del barrio",
+          "texto": "Ejercicio de relacionar: nueve mensajes breves (A-I) y seis enunciados sobre la biblioteca de mi barrio.",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 16,
+          "material": {
+            "tipo": "relacionar",
+            "bloques": [
+              {
+                "letra": "A",
+                "titulo": "Horario de verano",
+                "texto": "En julio y agosto la biblioteca abre solo por la mañana, de nueve a dos. Por la tarde está cerrada y los sábados también."
+              },
+              {
+                "letra": "B",
+                "titulo": "Carné nuevo",
+                "texto": "Para hacer el carné de la biblioteca necesita su documento y una foto pequeña. El carné es gratis y se hace en cinco minutos."
+              },
+              {
+                "letra": "C",
+                "titulo": "Libros prestados",
+                "texto": "Los libros se devuelven en quince días. Si necesita más tiempo, puede llamar por teléfono o pasar por la entrada y hablar con nosotros."
+              },
+              {
+                "letra": "D",
+                "titulo": "Sala infantil",
+                "texto": "La sala infantil tiene cuentos para niños de tres a siete años. Los sábados, a las once, una profesora lee un cuento y los niños dibujan."
+              },
+              {
+                "letra": "E",
+                "titulo": "Ordenadores",
+                "texto": "Hay seis ordenadores en la planta baja. Cada persona puede usarlos una hora al día y es gratis, pero hay que pedir la clave."
+              },
+              {
+                "letra": "F",
+                "titulo": "Silencio",
+                "texto": "En la sala de lectura no se puede hablar por teléfono ni comer. La zona de café está en la entrada y abre todo el día."
+              },
+              {
+                "letra": "G",
+                "titulo": "Taquillas",
+                "texto": "Deje su mochila en las taquillas de la entrada. Necesita una moneda de un euro, que luego recupera cuando abre la taquilla."
+              },
+              {
+                "letra": "H",
+                "titulo": "Clase de inglés",
+                "texto": "El martes y el jueves hay clase de conversación en inglés en la sala dos, de seis a siete de la tarde. La clase es gratis."
+              },
+              {
+                "letra": "I",
+                "titulo": "Objeto perdido",
+                "texto": "Hemos encontrado un paraguas azul en la sala de lectura. Si es suyo, pregunte en la entrada, a la derecha, y diga cómo es."
+              }
+            ],
+            "enunciados": [
+              "Necesito más días para leer un libro que tengo en casa.",
+              "Mi hija tiene cinco años y le gustan los cuentos.",
+              "Quiero dejar mi mochila antes de entrar a estudiar.",
+              "Quiero saber a qué hora abre la biblioteca en agosto.",
+              "Quiero sacar el carné para llevar libros a casa.",
+              "Necesito mirar mi correo en un ordenador de la biblioteca."
+            ],
+            "fragmentos": [],
+            "sobrantes": 3
+          },
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Necesito más días para leer un libro que tengo en casa.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 2,
+              "justificacion": "Es el texto C («Libros prestados»): Los libros se devuelven en quince días. Si necesita más tiempo, puede llamar por teléfono o pasar por la entrada y hablar con nosotros.",
+              "fraseSoporte": "Los libros se devuelven en quince días. Si necesita más tiempo, puede llamar por teléfono o pasar por la entrada y hablar con nosotros."
+            },
+            {
+              "num": 2,
+              "enunciado": "Mi hija tiene cinco años y le gustan los cuentos.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 3,
+              "justificacion": "Es el texto D («Sala infantil»): La sala infantil tiene cuentos para niños de tres a siete años. Los sábados, a las once, una profesora lee un cuento y los niños dibujan.",
+              "fraseSoporte": "La sala infantil tiene cuentos para niños de tres a siete años. Los sábados, a las once, una profesora lee un cuento y los niños dibujan."
+            },
+            {
+              "num": 3,
+              "enunciado": "Quiero dejar mi mochila antes de entrar a estudiar.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 6,
+              "justificacion": "Es el texto G («Taquillas»): Deje su mochila en las taquillas de la entrada. Necesita una moneda de un euro, que luego recupera cuando abre la taquilla.",
+              "fraseSoporte": "Deje su mochila en las taquillas de la entrada. Necesita una moneda de un euro, que luego recupera cuando abre la taquilla."
+            },
+            {
+              "num": 4,
+              "enunciado": "Quiero saber a qué hora abre la biblioteca en agosto.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 0,
+              "justificacion": "Es el texto A («Horario de verano»): En julio y agosto la biblioteca abre solo por la mañana, de nueve a dos. Por la tarde está cerrada y los sábados también.",
+              "fraseSoporte": "En julio y agosto la biblioteca abre solo por la mañana, de nueve a dos. Por la tarde está cerrada y los sábados también."
+            },
+            {
+              "num": 5,
+              "enunciado": "Quiero sacar el carné para llevar libros a casa.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 1,
+              "justificacion": "Es el texto B («Carné nuevo»): Para hacer el carné de la biblioteca necesita su documento y una foto pequeña. El carné es gratis y se hace en cinco minutos.",
+              "fraseSoporte": "Para hacer el carné de la biblioteca necesita su documento y una foto pequeña. El carné es gratis y se hace en cinco minutos."
+            },
+            {
+              "num": 6,
+              "enunciado": "Necesito mirar mi correo en un ordenador de la biblioteca.",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 4,
+              "justificacion": "Es el texto E («Ordenadores»): Hay seis ordenadores en la planta baja. Cada persona puede usarlos una hora al día y es gratis, pero hay que pedir la clave.",
+              "fraseSoporte": "Hay seis ordenadores en la planta baja. Cada persona puede usarlos una hora al día y es gratis, pero hay que pedir la clave."
+            }
+          ],
+          "atomoId": "A1-L2-002"
+        },
+        {
+          "type": "json_object",
+          "num": 3,
+          "titulo": "Servicios y actividades para estudiar",
+          "instrucciones": "Usted va a leer unos anuncios. Tiene que relacionarlos (A - I) con las declaraciones (de la 1 a la 6). Seleccione seis.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "genero": "folleto",
+          "subgenero": "servicios para estudiantes",
+          "ambito": "académico",
+          "subtema": "tiendas, cursos y servicios del barrio para estudiar",
+          "texto": null,
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 224,
+          "material": {
+            "tipo": "relacionar",
+            "bloques": [
+              {
+                "letra": "A",
+                "titulo": "Librería El Cuaderno",
+                "texto": "Libros nuevos y usados para todas las edades. Los alumnos pagan un diez por ciento menos con su carné de la escuela, y los lunes hay ofertas."
+              },
+              {
+                "letra": "B",
+                "titulo": "Papelería Lápiz",
+                "texto": "Lápices, cuadernos, mochilas y material de oficina. Hacemos fotocopias en color y en blanco y negro desde cinco céntimos. Abrimos todos los días."
+              },
+              {
+                "letra": "C",
+                "titulo": "Academia Sol",
+                "texto": "Clases de español, inglés y francés para adultos. Hay grupos por la mañana y por la tarde, con profesores nativos y material gratis."
+              },
+              {
+                "letra": "D",
+                "titulo": "Cafetería Estudio",
+                "texto": "Café, té y bocadillos baratos. Abrimos hasta las once de la noche y tenemos internet gratis para los alumnos y mesas grandes para trabajar en grupo."
+              },
+              {
+                "letra": "E",
+                "titulo": "Taller de lectura",
+                "texto": "Un grupo de personas lee un libro cada mes y habla de él. Nos vemos los viernes a las siete en la biblioteca, en la sala dos."
+              },
+              {
+                "letra": "F",
+                "titulo": "Clases de apoyo",
+                "texto": "Maestros jóvenes ayudan a niños de primaria con las matemáticas y la lengua. Las clases son por la tarde en casa del alumno, y el primer día es gratis."
+              },
+              {
+                "letra": "G",
+                "titulo": "Cine club",
+                "texto": "Cada jueves ponemos una película antigua en la sala del barrio. La entrada es libre y después hablamos de la película con una bebida."
+              },
+              {
+                "letra": "H",
+                "titulo": "Residencia Norte",
+                "texto": "Cuartos para una persona, cerca de la universidad. El precio incluye agua, luz e internet, y hay cocina para todos."
+              },
+              {
+                "letra": "I",
+                "titulo": "Cursos de informática",
+                "texto": "Aprende a usar el ordenador, el correo e internet en cuatro semanas. Los cursos son para personas mayores y empiezan en octubre, con grupos pequeños."
+              }
+            ],
+            "enunciados": [
+              "Busco un sitio barato para tomar algo y estudiar por la noche.",
+              "Quiero aprender a escribir correos con el ordenador.",
+              "Mi hijo tiene problemas con las matemáticas.",
+              "Necesito hacer copias de unos papeles para la clase.",
+              "Quiero aprender un idioma por las tardes.",
+              "Me gusta leer y quiero hablar de libros con otras personas."
+            ],
+            "fragmentos": [],
+            "sobrantes": 3
+          },
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Declaración 1: «Busco un sitio barato para tomar algo y estudiar por la noche.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 3,
+              "justificacion": "Es el texto D («Cafetería Estudio»): Café, té y bocadillos baratos. Abrimos hasta las once de la noche y tenemos internet gratis para los alumnos y mesas grandes para trabajar en grupo.",
+              "fraseSoporte": "Café, té y bocadillos baratos. Abrimos hasta las once de la noche y tenemos internet gratis para los alumnos y mesas grandes para trabajar en grupo."
+            },
+            {
+              "num": 2,
+              "enunciado": "Declaración 2: «Quiero aprender a escribir correos con el ordenador.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 8,
+              "justificacion": "Es el texto I («Cursos de informática»): Aprende a usar el ordenador, el correo e internet en cuatro semanas. Los cursos son para personas mayores y empiezan en octubre, con grupos pequeños.",
+              "fraseSoporte": "Aprende a usar el ordenador, el correo e internet en cuatro semanas. Los cursos son para personas mayores y empiezan en octubre, con grupos pequeños."
+            },
+            {
+              "num": 3,
+              "enunciado": "Declaración 3: «Mi hijo tiene problemas con las matemáticas.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 5,
+              "justificacion": "Es el texto F («Clases de apoyo»): Maestros jóvenes ayudan a niños de primaria con las matemáticas y la lengua. Las clases son por la tarde en casa del alumno, y el primer día es gratis.",
+              "fraseSoporte": "Maestros jóvenes ayudan a niños de primaria con las matemáticas y la lengua. Las clases son por la tarde en casa del alumno, y el primer día es gratis."
+            },
+            {
+              "num": 4,
+              "enunciado": "Declaración 4: «Necesito hacer copias de unos papeles para la clase.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 1,
+              "justificacion": "Es el texto B («Papelería Lápiz»): Lápices, cuadernos, mochilas y material de oficina. Hacemos fotocopias en color y en blanco y negro desde cinco céntimos. Abrimos todos los días.",
+              "fraseSoporte": "Lápices, cuadernos, mochilas y material de oficina. Hacemos fotocopias en color y en blanco y negro desde cinco céntimos. Abrimos todos los días."
+            },
+            {
+              "num": 5,
+              "enunciado": "Declaración 5: «Quiero aprender un idioma por las tardes.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 2,
+              "justificacion": "Es el texto C («Academia Sol»): Clases de español, inglés y francés para adultos. Hay grupos por la mañana y por la tarde, con profesores nativos y material gratis.",
+              "fraseSoporte": "Clases de español, inglés y francés para adultos. Hay grupos por la mañana y por la tarde, con profesores nativos y material gratis."
+            },
+            {
+              "num": 6,
+              "enunciado": "Declaración 6: «Me gusta leer y quiero hablar de libros con otras personas.»",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I"
+              ],
+              "correcta": 4,
+              "justificacion": "Es el texto E («Taller de lectura»): Un grupo de personas lee un libro cada mes y habla de él. Nos vemos los viernes a las siete en la biblioteca, en la sala dos.",
+              "fraseSoporte": "Un grupo de personas lee un libro cada mes y habla de él. Nos vemos los viernes a las siete en la biblioteca, en la sala dos."
+            }
+          ],
+          "atomoId": "A1-L3-103"
+        },
+        {
+          "num": 4,
+          "titulo": "Biblioteca de San Isidro · Programa de octubre",
+          "instrucciones": "Usted va a leer la información de unas actividades. A continuación, tiene que leer las preguntas (de la 1 a la 8) y seleccionar la opción correcta (A, B o C).\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "programa de actividades",
+          "subgenero": "actividades de la biblioteca",
+          "ambito": "académico",
+          "subtema": "actividades gratis de la biblioteca durante un mes",
+          "texto": "La biblioteca de San Isidro tiene un programa de actividades para todo el mes de octubre. Todas las actividades son gratis, pero hay que apuntarse en el mostrador.\n\nLos lunes, a las cinco de la tarde, hay un taller de lectura para niños de seis a diez años. Los martes, a las siete, un grupo de adultos habla de un libro en la sala dos. Los miércoles hay clase de español para personas de otros países, de seis a ocho de la tarde. Los jueves la biblioteca ofrece un curso de ordenadores para personas mayores con la profesora Mireia. Los viernes por la tarde ponemos una película en la sala grande y todos pueden traer algo de comer. Puede venir con su familia y con sus amigos.\n\nEl sábado quince de octubre es la fiesta de los libros. Hay un mercadillo de libros usados y cada libro cuesta un euro. También hay música y chocolate caliente para los niños.\n\nLa biblioteca abre de lunes a viernes, de nueve a ocho, y el sábado de nueve a dos. Para saber más, llame al teléfono 923 456 789.",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 186,
+          "material": null,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "El programa de actividades es para…",
+              "opciones": [
+                "todo el mes de octubre.",
+                "todo el año.",
+                "las vacaciones de verano."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «La biblioteca de San Isidro tiene un programa de actividades para todo el mes de octubre.»",
+              "fraseSoporte": "La biblioteca de San Isidro tiene un programa de actividades para todo el mes de octubre."
+            },
+            {
+              "num": 2,
+              "enunciado": "Para participar en las actividades, hay que…",
+              "opciones": [
+                "pagar un euro.",
+                "apuntarse en el mostrador.",
+                "traer el carné de estudiante."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Todas las actividades son gratis, pero hay que apuntarse en el mostrador.»",
+              "fraseSoporte": "Todas las actividades son gratis, pero hay que apuntarse en el mostrador."
+            },
+            {
+              "num": 3,
+              "enunciado": "El taller de lectura es para niños de…",
+              "opciones": [
+                "tres a cinco años.",
+                "once a catorce años.",
+                "seis a diez años."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Los lunes, a las cinco de la tarde, hay un taller de lectura para niños de seis a diez años.»",
+              "fraseSoporte": "Los lunes, a las cinco de la tarde, hay un taller de lectura para niños de seis a diez años."
+            },
+            {
+              "num": 4,
+              "enunciado": "La clase de español es…",
+              "opciones": [
+                "los martes.",
+                "los miércoles.",
+                "los viernes."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Los miércoles hay clase de español para personas de otros países, de seis a ocho de la tarde.»",
+              "fraseSoporte": "Los miércoles hay clase de español para personas de otros países, de seis a ocho de la tarde."
+            },
+            {
+              "num": 5,
+              "enunciado": "El curso de ordenadores es para…",
+              "opciones": [
+                "personas mayores.",
+                "niños pequeños.",
+                "estudiantes de otros países."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Los jueves la biblioteca ofrece un curso de ordenadores para personas mayores con la profesora Mireia.»",
+              "fraseSoporte": "Los jueves la biblioteca ofrece un curso de ordenadores para personas mayores con la profesora Mireia."
+            },
+            {
+              "num": 6,
+              "enunciado": "Los viernes por la tarde, la biblioteca…",
+              "opciones": [
+                "tiene un curso de ordenadores.",
+                "abre solo por la mañana.",
+                "pone una película."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Los viernes por la tarde ponemos una película en la sala grande y todos pueden traer algo de comer. Puede venir con su familia y con sus amigos.»",
+              "fraseSoporte": "Los viernes por la tarde ponemos una película en la sala grande y todos pueden traer algo de comer. Puede venir con su familia y con sus amigos."
+            },
+            {
+              "num": 7,
+              "enunciado": "En la fiesta de los libros, cada libro usado cuesta…",
+              "opciones": [
+                "dos euros.",
+                "un euro.",
+                "cinco euros."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Hay un mercadillo de libros usados y cada libro cuesta un euro.»",
+              "fraseSoporte": "Hay un mercadillo de libros usados y cada libro cuesta un euro."
+            },
+            {
+              "num": 8,
+              "enunciado": "El sábado la biblioteca abre…",
+              "opciones": [
+                "de nueve a dos.",
+                "de nueve a ocho.",
+                "todo el día."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «La biblioteca abre de lunes a viernes, de nueve a ocho, y el sábado de nueve a dos.»",
+              "fraseSoporte": "La biblioteca abre de lunes a viernes, de nueve a ocho, y el sábado de nueve a dos."
+            }
+          ],
+          "atomoId": "A1-L4-102"
+        }
+      ]
+    },
+    {
+      "prueba": 2,
+      "nombre": "Comprensión auditiva",
+      "duracion": 25,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar cinco conversaciones. Hablan dos personas. Las conversaciones se repiten dos veces. Hay una pregunta y tres imágenes (A, B y C) para cada conversación. Usted tiene que seleccionar la imagen que responde a la pregunta.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "tipoAudio": "diálogo breve de 2-3 turnos",
+          "subgenero": "preguntas en la biblioteca",
+          "genero": "diálogo breve de 2-3 turnos",
+          "ambito": "académico",
+          "subtema": "carné, horarios, préstamo, plantas y ordenadores de la biblioteca",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 28 años, España] Buenos días. Quiero hacer el carné de la biblioteca. ¿Qué necesito? [VOZ 2 - hombre, 40 años, España] Necesita su documento y una foto pequeña. El carné es gratis. [VOZ 1 - mujer, 28 años, España] Perfecto, tengo la foto en el bolso.\n[pausa 2 s]\n[AUDIO 2] [VOZ 1 - mujer, 28 años, España] Perdone, ¿a qué hora cierra hoy la biblioteca? [VOZ 2 - hombre, 40 años, España] Hoy es viernes y cerramos a las ocho de la tarde. [VOZ 1 - mujer, 28 años, España] Entonces tengo tiempo, ahora son las seis y media.\n[pausa 2 s]\n[AUDIO 3] [VOZ 1 - mujer, 28 años, España] ¿Cuántos libros puedo llevar a casa? [VOZ 2 - hombre, 40 años, España] Puede llevar cinco libros durante quince días. [VOZ 1 - mujer, 28 años, España] ¿Y también puedo llevar una película? [VOZ 2 - hombre, 40 años, España] Sí, una película por persona.\n[pausa 2 s]\n[AUDIO 4] [VOZ 1 - mujer, 28 años, España] Disculpe, ¿dónde están los libros de cocina? [VOZ 2 - hombre, 40 años, España] Están en la segunda planta, al lado de la sala de lectura. [VOZ 1 - mujer, 28 años, España] ¿Y los cuentos para niños? [VOZ 2 - hombre, 40 años, España] Los cuentos están en la planta baja, a la derecha.\n[pausa 2 s]\n[AUDIO 5] [VOZ 1 - mujer, 28 años, España] ¿Puedo usar un ordenador? Necesito escribir un correo. [VOZ 2 - hombre, 40 años, España] Sí, hay seis ordenadores, pero solo puede usar uno durante una hora. [VOZ 1 - mujer, 28 años, España] ¿Es gratis? [VOZ 2 - hombre, 40 años, España] Sí, es gratis. Tiene que pedir la clave en el mostrador.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 29,
+              "duracionS": 17,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 28 años, España] Buenos días. Quiero hacer el carné de la biblioteca. ¿Qué necesito? [VOZ 2 - hombre, 40 años, España] Necesita su documento y una foto pequeña. El carné es gratis. [VOZ 1 - mujer, 28 años, España] Perfecto, tengo la foto en el bolso."
+            },
+            {
+              "n": 2,
+              "palabras": 28,
+              "duracionS": 17,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 28 años, España] Perdone, ¿a qué hora cierra hoy la biblioteca? [VOZ 2 - hombre, 40 años, España] Hoy es viernes y cerramos a las ocho de la tarde. [VOZ 1 - mujer, 28 años, España] Entonces tengo tiempo, ahora son las seis y media."
+            },
+            {
+              "n": 3,
+              "palabras": 24,
+              "duracionS": 14,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 28 años, España] ¿Cuántos libros puedo llevar a casa? [VOZ 2 - hombre, 40 años, España] Puede llevar cinco libros durante quince días. [VOZ 1 - mujer, 28 años, España] ¿Y también puedo llevar una película? [VOZ 2 - hombre, 40 años, España] Sí, una película por persona."
+            },
+            {
+              "n": 4,
+              "palabras": 34,
+              "duracionS": 20,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 28 años, España] Disculpe, ¿dónde están los libros de cocina? [VOZ 2 - hombre, 40 años, España] Están en la segunda planta, al lado de la sala de lectura. [VOZ 1 - mujer, 28 años, España] ¿Y los cuentos para niños? [VOZ 2 - hombre, 40 años, España] Los cuentos están en la planta baja, a la derecha."
+            },
+            {
+              "n": 5,
+              "palabras": 33,
+              "duracionS": 20,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 28 años, España] ¿Puedo usar un ordenador? Necesito escribir un correo. [VOZ 2 - hombre, 40 años, España] Sí, hay seis ordenadores, pero solo puede usar uno durante una hora. [VOZ 1 - mujer, 28 años, España] ¿Es gratis? [VOZ 2 - hombre, 40 años, España] Sí, es gratis. Tiene que pedir la clave en el mostrador."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 88,
+            "hablantes": 2,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "28",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "40",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "sobrantes": 0,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Diálogo 1: ¿Qué necesita la mujer para hacer el carné?",
+              "opciones": [
+                "Su documento y una foto.",
+                "Su documento y diez euros.",
+                "Una foto y una carta del colegio."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Necesita su documento y una foto pequeña.»",
+              "fraseSoporte": "Necesita su documento y una foto pequeña."
+            },
+            {
+              "num": 2,
+              "enunciado": "Diálogo 2: ¿A qué hora cierra hoy la biblioteca?",
+              "opciones": [
+                "A las seis y media.",
+                "A las ocho.",
+                "A las nueve."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Hoy es viernes y cerramos a las ocho de la tarde.»",
+              "fraseSoporte": "Hoy es viernes y cerramos a las ocho de la tarde."
+            },
+            {
+              "num": 3,
+              "enunciado": "Diálogo 3: ¿Cuántos libros puede llevar a casa la mujer?",
+              "opciones": [
+                "Dos.",
+                "Quince.",
+                "Cinco."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Puede llevar cinco libros durante quince días.»",
+              "fraseSoporte": "Puede llevar cinco libros durante quince días."
+            },
+            {
+              "num": 4,
+              "enunciado": "Diálogo 4: ¿Dónde están los libros de cocina?",
+              "opciones": [
+                "En la segunda planta.",
+                "En la planta baja, a la derecha.",
+                "Al lado de la entrada."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Están en la segunda planta, al lado de la sala de lectura.»",
+              "fraseSoporte": "Están en la segunda planta, al lado de la sala de lectura."
+            },
+            {
+              "num": 5,
+              "enunciado": "Diálogo 5: ¿Cuánto tiempo puede usar el ordenador la mujer?",
+              "opciones": [
+                "Dos horas.",
+                "Una hora.",
+                "Media hora."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Sí, hay seis ordenadores, pero solo puede usar uno durante una hora.»",
+              "fraseSoporte": "Sí, hay seis ordenadores, pero solo puede usar uno durante una hora."
+            }
+          ],
+          "atomoId": "A1-A1-002"
+        },
+        {
+          "num": 2,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar cinco mensajes. Cada mensaje se repite dos veces. Tiene que relacionar las imágenes (de la A a la H) con los mensajes (del 1 al 5). Hay ocho imágenes. Seleccione cinco.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "tipoAudio": "mensaje de contestador",
+          "subgenero": "mensaje de contestador",
+          "genero": "mensaje de contestador",
+          "ambito": "académico",
+          "subtema": "mensajes de amigos y de la bibliotecaria",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 32 años, España] Hola, soy Lola. Mañana vamos a estudiar en la biblioteca a las cuatro, en la sala de lectura. Trae tu carné.\n[pausa 2 s]\n[AUDIO 2] [VOZ 2 - hombre, 36 años, España] Buenas tardes, soy Óscar. Tengo un libro de cocina en casa y lo devuelvo el sábado por la mañana.\n[pausa 2 s]\n[AUDIO 3] [VOZ 3 - mujer, 45 años, España] Hola, soy la bibliotecaria. El ordenador de la sala dos no funciona. Puede usar los ordenadores de la planta baja.\n[pausa 2 s]\n[AUDIO 4] [VOZ 4 - hombre, 50 años, España] Soy Ernesto. Hay un taller de lectura para niños el lunes a las cinco. Mi hija quiere ir.\n[pausa 2 s]\n[AUDIO 5] [VOZ 5 - mujer, 27 años, España] Soy Mireia. No encuentro mi mochila azul. Creo que está en la biblioteca, al lado de la puerta.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 21,
+              "duracionS": 13,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 32 años, España] Hola, soy Lola. Mañana vamos a estudiar en la biblioteca a las cuatro, en la sala de lectura. Trae tu carné."
+            },
+            {
+              "n": 2,
+              "palabras": 19,
+              "duracionS": 11,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 2 - hombre, 36 años, España] Buenas tardes, soy Óscar. Tengo un libro de cocina en casa y lo devuelvo el sábado por la mañana."
+            },
+            {
+              "n": 3,
+              "palabras": 20,
+              "duracionS": 12,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 3 - mujer, 45 años, España] Hola, soy la bibliotecaria. El ordenador de la sala dos no funciona. Puede usar los ordenadores de la planta baja."
+            },
+            {
+              "n": 4,
+              "palabras": 18,
+              "duracionS": 11,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 4 - hombre, 50 años, España] Soy Ernesto. Hay un taller de lectura para niños el lunes a las cinco. Mi hija quiere ir."
+            },
+            {
+              "n": 5,
+              "palabras": 18,
+              "duracionS": 11,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 5 - mujer, 27 años, España] Soy Mireia. No encuentro mi mochila azul. Creo que está en la biblioteca, al lado de la puerta."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 58,
+            "hablantes": 5,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "32",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "36",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "45",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "50",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "27",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "parejas": [
+            {
+              "enunciado": "Una mochila azul al lado de la puerta",
+              "corresponde": "A"
+            },
+            {
+              "enunciado": "Una biblioteca cerrada por vacaciones",
+              "corresponde": "B"
+            },
+            {
+              "enunciado": "Un taller de lectura para niños el lunes",
+              "corresponde": "C"
+            },
+            {
+              "enunciado": "Dos amigas que estudian en la sala de lectura",
+              "corresponde": "D"
+            },
+            {
+              "enunciado": "Un ordenador que no funciona",
+              "corresponde": "E"
+            },
+            {
+              "enunciado": "Un cine con una película antigua en el barrio",
+              "corresponde": "F"
+            },
+            {
+              "enunciado": "Una fiesta con música en la biblioteca",
+              "corresponde": "G"
+            },
+            {
+              "enunciado": "Un libro de cocina que se devuelve el sábado",
+              "corresponde": "H"
+            }
+          ],
+          "sobrantes": 3,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Mensaje 1: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 3,
+              "justificacion": "Mañana vamos a estudiar en la biblioteca a las cuatro, en la sala de lectura.",
+              "fraseSoporte": "Mañana vamos a estudiar en la biblioteca a las cuatro, en la sala de lectura.",
+              "correctaTexto": "D"
+            },
+            {
+              "num": 2,
+              "enunciado": "Mensaje 2: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 7,
+              "justificacion": "Tengo un libro de cocina en casa y lo devuelvo el sábado por la mañana.",
+              "fraseSoporte": "Tengo un libro de cocina en casa y lo devuelvo el sábado por la mañana.",
+              "correctaTexto": "H"
+            },
+            {
+              "num": 3,
+              "enunciado": "Mensaje 3: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 4,
+              "justificacion": "El ordenador de la sala dos no funciona.",
+              "fraseSoporte": "El ordenador de la sala dos no funciona.",
+              "correctaTexto": "E"
+            },
+            {
+              "num": 4,
+              "enunciado": "Mensaje 4: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 2,
+              "justificacion": "Hay un taller de lectura para niños el lunes a las cinco.",
+              "fraseSoporte": "Hay un taller de lectura para niños el lunes a las cinco.",
+              "correctaTexto": "C"
+            },
+            {
+              "num": 5,
+              "enunciado": "Mensaje 5: ¿Con qué imagen corresponde?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H"
+              ],
+              "correcta": 0,
+              "justificacion": "Creo que está en la biblioteca, al lado de la puerta.",
+              "fraseSoporte": "Creo que está en la biblioteca, al lado de la puerta.",
+              "correctaTexto": "A"
+            }
+          ],
+          "atomoId": "A1-A2-002"
+        },
+        {
+          "num": 3,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar a una persona que habla de algunos aspectos de su vida. La información se repite dos veces. Usted tiene que relacionar los números (del 1 al 8) con las letras (de la A a la K). Hay once letras. Seleccione ocho.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "tipoAudio": "monólogo de experiencias",
+          "subgenero": "monólogo de experiencias",
+          "genero": "monólogo de experiencias",
+          "ambito": "académico",
+          "subtema": "un estudiante habla de cómo usa la biblioteca de su barrio",
+          "guion": "[AUDIO 1] [VOZ 1 - hombre, 22 años, España] Me llamo Gael Ortega y tengo veintidós años. Estudio Historia en la universidad y casi todas las tardes voy a la biblioteca de mi barrio porque\n[pausa 2 s]\n[AUDIO 2] [VOZ 1 - hombre, 22 años, España] La biblioteca está cerca de mi casa. Es una calle bonita y muy tranquila. Casi siempre voy andando y tardo cinco minutos, pero cuando llueve\n[pausa 2 s]\n[AUDIO 3] [VOZ 1 - hombre, 22 años, España] Mi sitio favorito está al lado de la ventana de la sala de lectura. Desde allí\n[pausa 2 s]\n[AUDIO 4] [VOZ 1 - hombre, 22 años, España] Casi siempre estudio con mi amiga Mireia. Ella necesita libros de arte y yo busco\n[pausa 2 s]\n[AUDIO 5] [VOZ 1 - hombre, 22 años, España] A las seis tomamos un café en la cafetería de la entrada. El café es barato, pero el bocadillo\n[pausa 2 s]\n[AUDIO 6] [VOZ 1 - hombre, 22 años, España] Los viernes la biblioteca cierra a las ocho. Después de estudiar, mis amigos y yo casi siempre\n[pausa 2 s]\n[AUDIO 7] [VOZ 1 - hombre, 22 años, España] En la biblioteca hay una norma muy clara: no se puede comer en la sala y tampoco se puede\n[pausa 2 s]\n[AUDIO 8] [VOZ 1 - hombre, 22 años, España] En general, me gusta mucho esta biblioteca porque las personas que trabajan allí son muy amables y siempre me",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 26,
+              "duracionS": 16,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 22 años, España] Me llamo Gael Ortega y tengo veintidós años. Estudio Historia en la universidad y casi todas las tardes voy a la biblioteca de mi barrio porque"
+            },
+            {
+              "n": 2,
+              "palabras": 25,
+              "duracionS": 15,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 22 años, España] La biblioteca está cerca de mi casa. Es una calle bonita y muy tranquila. Casi siempre voy andando y tardo cinco minutos, pero cuando llueve"
+            },
+            {
+              "n": 3,
+              "palabras": 16,
+              "duracionS": 10,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 22 años, España] Mi sitio favorito está al lado de la ventana de la sala de lectura. Desde allí"
+            },
+            {
+              "n": 4,
+              "palabras": 15,
+              "duracionS": 9,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 22 años, España] Casi siempre estudio con mi amiga Mireia. Ella necesita libros de arte y yo busco"
+            },
+            {
+              "n": 5,
+              "palabras": 19,
+              "duracionS": 11,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 22 años, España] A las seis tomamos un café en la cafetería de la entrada. El café es barato, pero el bocadillo"
+            },
+            {
+              "n": 6,
+              "palabras": 17,
+              "duracionS": 10,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 22 años, España] Los viernes la biblioteca cierra a las ocho. Después de estudiar, mis amigos y yo casi siempre"
+            },
+            {
+              "n": 7,
+              "palabras": 19,
+              "duracionS": 11,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 22 años, España] En la biblioteca hay una norma muy clara: no se puede comer en la sala y tampoco se puede"
+            },
+            {
+              "n": 8,
+              "palabras": 19,
+              "duracionS": 11,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 22 años, España] En general, me gusta mucho esta biblioteca porque las personas que trabajan allí son muy amables y siempre me"
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 93,
+            "hablantes": 1,
+            "voces": [
+              {
+                "genero": "hombre",
+                "edad": "22",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "parejas": [
+            {
+              "enunciado": "veo el parque y los árboles",
+              "corresponde": "A"
+            },
+            {
+              "enunciado": "hablar por teléfono",
+              "corresponde": "B"
+            },
+            {
+              "enunciado": "libros de historia y mapas",
+              "corresponde": "C"
+            },
+            {
+              "enunciado": "dos entradas para el teatro",
+              "corresponde": "D"
+            },
+            {
+              "enunciado": "en mi casa hay mucho ruido",
+              "corresponde": "E"
+            },
+            {
+              "enunciado": "cuesta tres euros",
+              "corresponde": "F"
+            },
+            {
+              "enunciado": "mucho dinero para el viaje",
+              "corresponde": "G"
+            },
+            {
+              "enunciado": "voy en autobús",
+              "corresponde": "H"
+            },
+            {
+              "enunciado": "con una mochila verde y un paraguas",
+              "corresponde": "I"
+            },
+            {
+              "enunciado": "vamos al cine del barrio",
+              "corresponde": "J"
+            },
+            {
+              "enunciado": "ayudan a buscar libros",
+              "corresponde": "K"
+            }
+          ],
+          "sobrantes": 3,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Enunciado 1: ¿Con qué continuación termina?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 4,
+              "justificacion": "Estudio Historia en la universidad y casi todas las tardes voy a la biblioteca de mi barrio porque en mi casa hay mucho ruido.",
+              "fraseSoporte": "Me llamo Gael Ortega y tengo veintidós años. Estudio Historia en la universidad y casi todas las tardes voy a la biblioteca de mi barrio porque"
+            },
+            {
+              "num": 2,
+              "enunciado": "Enunciado 2: ¿Con qué continuación termina?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 7,
+              "justificacion": "Casi siempre voy andando y tardo cinco minutos, pero cuando llueve voy en autobús.",
+              "fraseSoporte": "La biblioteca está cerca de mi casa. Es una calle bonita y muy tranquila. Casi siempre voy andando y tardo cinco minutos, pero cuando llueve"
+            },
+            {
+              "num": 3,
+              "enunciado": "Enunciado 3: ¿Con qué continuación termina?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 0,
+              "justificacion": "Desde allí veo el parque y los árboles.",
+              "fraseSoporte": "Mi sitio favorito está al lado de la ventana de la sala de lectura. Desde allí"
+            },
+            {
+              "num": 4,
+              "enunciado": "Enunciado 4: ¿Con qué continuación termina?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 2,
+              "justificacion": "Ella necesita libros de arte y yo busco libros de historia y mapas.",
+              "fraseSoporte": "Casi siempre estudio con mi amiga Mireia. Ella necesita libros de arte y yo busco"
+            },
+            {
+              "num": 5,
+              "enunciado": "Enunciado 5: ¿Con qué continuación termina?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 5,
+              "justificacion": "El café es barato, pero el bocadillo cuesta tres euros.",
+              "fraseSoporte": "A las seis tomamos un café en la cafetería de la entrada. El café es barato, pero el bocadillo"
+            },
+            {
+              "num": 6,
+              "enunciado": "Enunciado 6: ¿Con qué continuación termina?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 9,
+              "justificacion": "Después de estudiar, mis amigos y yo casi siempre vamos al cine del barrio.",
+              "fraseSoporte": "Los viernes la biblioteca cierra a las ocho. Después de estudiar, mis amigos y yo casi siempre"
+            },
+            {
+              "num": 7,
+              "enunciado": "Enunciado 7: ¿Con qué continuación termina?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 1,
+              "justificacion": "En la biblioteca hay una norma muy clara: no se puede comer en la sala y tampoco se puede hablar por teléfono.",
+              "fraseSoporte": "En la biblioteca hay una norma muy clara: no se puede comer en la sala y tampoco se puede"
+            },
+            {
+              "num": 8,
+              "enunciado": "Enunciado 8: ¿Con qué continuación termina?",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J",
+                "K"
+              ],
+              "correcta": 10,
+              "justificacion": "En general, me gusta mucho esta biblioteca porque las personas que trabajan allí son muy amables y siempre me ayudan a buscar libros.",
+              "fraseSoporte": "En general, me gusta mucho esta biblioteca porque las personas que trabajan allí son muy amables y siempre me"
+            }
+          ],
+          "atomoId": "A1-A3-003"
+        },
+        {
+          "num": 4,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar una conversación. Va a escuchar la conversación dos veces. Usted tiene 7 frases que no están completas. Tiene que leer las frases y seleccionar una opción del cuadro (de la A a la I) para completarlas.\n\nTiene que marcar las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "tipoAudio": "conversación informal",
+          "subgenero": "conversación informal",
+          "genero": "conversación informal",
+          "ambito": "académico",
+          "subtema": "dos amigos preparan un examen en la biblioteca",
+          "guion": "[AUDIO 1] [VOZ 1 - hombre, 22 años, España] Hola, Mireia. Mañana tengo un examen de inglés y quiero estudiar en la biblioteca de San Isidro. ¿Tú vas mucho? [VOZ 2 - mujer, 25 años, España] Sí, voy casi todos los días por la tarde. [VOZ 1 - hombre, 22 años, España] ¿Hasta qué hora está abierta los sábados? [VOZ 2 - mujer, 25 años, España] Los sábados cierra a las dos de la tarde, pero entre semana abre hasta las ocho. [VOZ 1 - hombre, 22 años, España] Entonces voy mañana a las cuatro. ¿Necesito el carné para entrar? [VOZ 2 - mujer, 25 años, España] No, para entrar no. Solo necesitas el carné para llevar libros a casa, y para eso tienes que traer tu documento. [VOZ 1 - hombre, 22 años, España] ¿Y puedo usar mi ordenador? [VOZ 2 - mujer, 25 años, España] Sí, puedes usar tu ordenador y también hay internet gratis, pero la clave está en el mostrador. [VOZ 1 - hombre, 22 años, España] ¿Hay cafetería? Yo siempre tengo hambre cuando estudio. [VOZ 2 - mujer, 25 años, España] Hay una cafetería pequeña en la entrada, pero no se puede comer en la sala. Yo siempre tomo un café a las seis. [VOZ 1 - hombre, 22 años, España] Muy bien. ¿Cómo llego desde mi casa? Vivo cerca de la plaza Mayor. [VOZ 2 - mujer, 25 años, España] Desde la plaza Mayor toma el autobús número cuatro y baja en la tercera parada. La biblioteca está al lado de una farmacia. [VOZ 1 - hombre, 22 años, España] Perfecto. ¿Quieres venir conmigo mañana? [VOZ 2 - mujer, 25 años, España] Sí, mañana no tengo clase por la tarde. Nos vemos a las cuatro en la puerta.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 194,
+              "duracionS": 116,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - hombre, 22 años, España] Hola, Mireia. Mañana tengo un examen de inglés y quiero estudiar en la biblioteca de San Isidro. ¿Tú vas mucho? [VOZ 2 - mujer, 25 años, España] Sí, voy casi todos los días por la tarde. [VOZ 1 - hombre, 22 años, España] ¿Hasta qué hora está abierta los sábados? [VOZ 2 - mujer, 25 años, España] Los sábados cierra a las dos de la tarde, pero entre semana abre hasta las ocho. [VOZ 1 - hombre, 22 años, España] Entonces voy mañana a las cuatro. ¿Necesito el carné para entrar? [VOZ 2 - mujer, 25 años, España] No, para entrar no. Solo necesitas el carné para llevar libros a casa, y para eso tienes que traer tu documento. [VOZ 1 - hombre, 22 años, España] ¿Y puedo usar mi ordenador? [VOZ 2 - mujer, 25 años, España] Sí, puedes usar tu ordenador y también hay internet gratis, pero la clave está en el mostrador. [VOZ 1 - hombre, 22 años, España] ¿Hay cafetería? Yo siempre tengo hambre cuando estudio. [VOZ 2 - mujer, 25 años, España] Hay una cafetería pequeña en la entrada, pero no se puede comer en la sala. Yo siempre tomo un café a las seis. [VOZ 1 - hombre, 22 años, España] Muy bien. ¿Cómo llego desde mi casa? Vivo cerca de la plaza Mayor. [VOZ 2 - mujer, 25 años, España] Desde la plaza Mayor toma el autobús número cuatro y baja en la tercera parada. La biblioteca está al lado de una farmacia. [VOZ 1 - hombre, 22 años, España] Perfecto. ¿Quieres venir conmigo mañana? [VOZ 2 - mujer, 25 años, España] Sí, mañana no tengo clase por la tarde. Nos vemos a las cuatro en la puerta."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 116,
+            "hablantes": 2,
+            "voces": [
+              {
+                "genero": "hombre",
+                "edad": "22",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "25",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "sobrantes": 2,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Qué examen tiene mañana el hombre?",
+              "opciones": [
+                "De inglés.",
+                "De historia.",
+                "De matemáticas."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Mañana tengo un examen de inglés y quiero estudiar en la biblioteca de San Isidro.»",
+              "fraseSoporte": "Mañana tengo un examen de inglés y quiero estudiar en la biblioteca de San Isidro."
+            },
+            {
+              "num": 2,
+              "enunciado": "¿A qué hora cierra la biblioteca los sábados?",
+              "opciones": [
+                "A las ocho.",
+                "A las dos de la tarde.",
+                "A las seis."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Los sábados cierra a las dos de la tarde, pero entre semana abre hasta las ocho.»",
+              "fraseSoporte": "Los sábados cierra a las dos de la tarde, pero entre semana abre hasta las ocho."
+            },
+            {
+              "num": 3,
+              "enunciado": "¿Para qué necesita el hombre el carné?",
+              "opciones": [
+                "Para entrar en la biblioteca.",
+                "Para usar internet.",
+                "Para llevar libros a casa."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Solo necesitas el carné para llevar libros a casa, y para eso tienes que traer tu documento.»",
+              "fraseSoporte": "Solo necesitas el carné para llevar libros a casa, y para eso tienes que traer tu documento."
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Dónde está la clave de internet?",
+              "opciones": [
+                "En el carné.",
+                "En el mostrador.",
+                "En la cafetería."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Sí, puedes usar tu ordenador y también hay internet gratis, pero la clave está en el mostrador.»",
+              "fraseSoporte": "Sí, puedes usar tu ordenador y también hay internet gratis, pero la clave está en el mostrador."
+            },
+            {
+              "num": 5,
+              "enunciado": "¿A qué hora toma Mireia un café?",
+              "opciones": [
+                "A las cuatro.",
+                "A las ocho.",
+                "A las seis."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Yo siempre tomo un café a las seis.»",
+              "fraseSoporte": "Yo siempre tomo un café a las seis."
+            },
+            {
+              "num": 6,
+              "enunciado": "¿Dónde baja el hombre del autobús?",
+              "opciones": [
+                "En la tercera parada.",
+                "En la plaza Mayor.",
+                "En la cuarta parada."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Desde la plaza Mayor toma el autobús número cuatro y baja en la tercera parada.»",
+              "fraseSoporte": "Desde la plaza Mayor toma el autobús número cuatro y baja en la tercera parada."
+            },
+            {
+              "num": 7,
+              "enunciado": "¿A qué hora se ven mañana?",
+              "opciones": [
+                "A las seis.",
+                "A las cuatro.",
+                "A las dos."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Sí, mañana no tengo clase por la tarde. Nos vemos a las cuatro en la puerta.»",
+              "fraseSoporte": "Sí, mañana no tengo clase por la tarde. Nos vemos a las cuatro en la puerta."
+            }
+          ],
+          "atomoId": "A1-A4-002"
+        }
+      ]
+    },
+    {
+      "prueba": 3,
+      "nombre": "Expresión e interacción escritas",
+      "duracion": 25,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Interacción escrita",
+          "tipo": "interacción escrita",
+          "genero": "formulario",
+          "subgenero": "solicitud de carné de la biblioteca",
+          "ambito": "académico",
+          "subtema": "hacerse socio de la biblioteca del barrio",
+          "situacion": "Usted va a estudiar español en Salamanca y quiere hacerse socio de la biblioteca del barrio de San Isidro. La bibliotecaria le da este formulario para pedir el carné.",
+          "destinatario": "La biblioteca de San Isidro.",
+          "proposito": "Solicitar el carné de socio de la biblioteca con los datos personales y de estudio.",
+          "instrucciones": "",
+          "puntosGuia": [
+            "Nombre y apellidos",
+            "País",
+            "Teléfono",
+            "Dirección",
+            "Estudios o trabajo",
+            "Tipo de libros que le gustan"
+          ],
+          "minPalabras": 15,
+          "maxPalabras": 25,
+          "material": {
+            "tipo": "texto",
+            "contenido": "BIBLIOTECA DE SAN ISIDRO\nSolicitud del carné de socio.\nNombre y apellidos: ______\nPaís: ______\nTeléfono: ______\nDirección: ______\nEstudios o trabajo: ______\nTipo de libros que le gustan: ______",
+            "palabras": 30,
+            "guionAudio": null
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Solicita el carné con todos los datos que pide la biblioteca: nombre, país, teléfono, dirección, estudios o trabajo y gustos de lectura."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La solicitud no se puede tramitar porque faltan el nombre, el teléfono o la dirección, o el formulario se rellena con datos que no corresponden a cada campo."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia y cohesión",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Contesta en el orden del formulario y cada dato está en su campo: la dirección es una dirección y los libros son tipos de libros."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Pone datos en campos que no les corresponden (el teléfono en la dirección) o sus respuestas se contradicen."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección gramatical y léxica",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Escribe correctamente datos y estructuras mínimas (me llamo Wang Li, estudio español, me gustan las novelas) con errores leves que no afectan a la solicitud."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Confunde números, nombres o formas verbales y usa palabras de otra lengua, por lo que la biblioteca no puede localizar al socio."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico de los estudios y la lectura (estudiante, español, novelas, cuentos, calle, número) para completar el formulario."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No sabe decir sus estudios ni los libros que le gustan: deja campos vacíos o responde con palabras sueltas."
+                }
+              ]
+            }
+          ],
+          "modeloRespuesta": "Nombre: Wang Li\nPaís: China\nTeléfono: 612 345 678\nDirección: calle del Río, 12\nEstudios: español\nLibros: novelas y cuentos.",
+          "atomoId": "A1-E1-002"
+        },
+        {
+          "num": 2,
+          "titulo": "Expresión escrita",
+          "tipo": "interacción escrita",
+          "genero": "mensaje",
+          "subgenero": "mensaje a un amigo",
+          "ambito": "académico",
+          "subtema": "quedar con un amigo para estudiar en la biblioteca",
+          "situacion": "Su amigo Leandro tiene un examen esta semana y quiere estudiar con usted. Le ha escrito un mensaje para preguntarle por la biblioteca de su barrio. Usted quiere contestarle y quedar con él.",
+          "destinatario": "Su amigo Leandro.",
+          "proposito": "Contestar al mensaje diciendo cuándo va a la biblioteca, qué va a estudiar y proponer un café después.",
+          "instrucciones": "",
+          "puntosGuia": [
+            "Saludar",
+            "Decir qué día y a qué hora puede ir a la biblioteca",
+            "Decir qué va a estudiar o a leer",
+            "Proponer tomar un café después",
+            "Despedirse"
+          ],
+          "minPalabras": 30,
+          "maxPalabras": 40,
+          "material": {
+            "tipo": "texto",
+            "contenido": "¡Hola! Esta semana tengo un examen y necesito estudiar. ¿Vamos a la biblioteca de tu barrio? ¿Cuándo puedes? Un abrazo, Leandro.",
+            "palabras": 21,
+            "guionAudio": null
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Contesta a Leandro diciendo qué día y a qué hora va a la biblioteca, qué va a estudiar o leer, y propone tomar un café, como pide la tarea."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No contesta a la pregunta de Leandro (cuándo puede ir) o escribe un texto genérico sin relación con el mensaje recibido."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia y cohesión",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Ordena el mensaje con saludo, día y hora, actividad, propuesta de café y despedida, y enlaza las frases con y, pero y después."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Presenta las ideas desordenadas y sin conexión, sin saludo ni despedida, y no se entiende el plan."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección gramatical y léxica",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente el presente y ir a + infinitivo (vamos el miércoles, voy a estudiar, tomamos un café) con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Errores de concordancia, de verbos o palabras de otra lengua impiden entender cuándo van a quedar."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Dispone del léxico de la biblioteca y del estudio (biblioteca, estudiar, examen, café, tarde, miércoles) para las 30-40 palabras exigidas."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para decir el día, la hora o qué va a estudiar: el texto queda muy por debajo de la extensión."
+                }
+              ]
+            }
+          ],
+          "modeloRespuesta": "Hola, Leandro:\nSí, vamos a la biblioteca el miércoles a las cuatro. Yo voy a estudiar español y tú puedes estudiar historia. Después tomamos un café en la cafetería de la entrada. Un abrazo, Wang.",
+          "atomoId": "A1-E2-002"
+        }
+      ]
+    },
+    {
+      "prueba": 4,
+      "nombre": "Expresión e interacción orales",
+      "duracion": 10,
+      "preparacion": 10,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Presentación personal",
+          "tiempo": "1-2 min",
+          "genero": "presentación personal",
+          "subgenero": "estudios y lecturas",
+          "ambito": "académico",
+          "subtema": "",
+          "instrucciones": "Usted va a la biblioteca del barrio para hacerse socio y la bibliotecaria le saluda en el mostrador. Preséntese y cuéntele quién es y por qué quiere usar la biblioteca durante uno o dos minutos.",
+          "opciones": [],
+          "propuestas": [],
+          "puntosGuia": [
+            "Su nombre y su edad",
+            "Su país y su ciudad",
+            "Qué estudia o en qué trabaja",
+            "Dónde vive y cómo va a la biblioteca",
+            "Qué le gusta leer",
+            "Por qué quiere hacerse socio"
+          ],
+          "foto": null,
+          "cuadernilloCandidato": "LÁMINA · TAREA 1: PRESENTACIÓN PERSONAL\nUsted está en el mostrador de la biblioteca del barrio. Preséntese (1-2 minutos) con estas ideas:\n• Me llamo... y tengo... años.\n• Soy de... Vivo en...\n• Estudio / Trabajo...\n• Me gusta leer...\n• Quiero ser socio porque...\nPuede tomar notas durante la preparación.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Contacto inicial",
+                "tiempo": "1 min",
+                "queHace": "Saluda como bibliotecaria y pregunta si es la primera vez que viene a la biblioteca.",
+                "preguntas": [
+                  "Buenos días, ¿qué tal? ¿Es la primera vez que viene?",
+                  "¿Quiere hacerse socio de la biblioteca?",
+                  "¿Cómo se llama?"
+                ]
+              },
+              {
+                "fase": "Tarea 1 · monólogo",
+                "tiempo": "1-2 min",
+                "queHace": "Pide la presentación y escucha sin interrumpir; anota datos para la escala.",
+                "preguntas": [
+                  "Cuénteme, preséntese un poco, por favor.",
+                  "Hable de sus estudios y de sus libros."
+                ]
+              },
+              {
+                "fase": "Cierre de la tarea",
+                "tiempo": "30 s",
+                "queHace": "Comenta algo positivo de lo escuchado y anuncia el siguiente paso.",
+                "preguntas": [
+                  "Muy bien, gracias.",
+                  "¿Le gusta el barrio?"
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Cuántos años tiene?",
+              "¿Estudia o trabaja?",
+              "¿Vive cerca de la biblioteca?",
+              "¿Qué libros le gustan?",
+              "¿Puede repetir el nombre de su ciudad?"
+            ],
+            "siSeBloquea": "El entrevistador usa preguntas de sí/no (\"¿Estudia español?\") para desbloquear, señala un punto concreto de la lámina y da tiempo. Si el candidato se queda callado más de diez segundos, reformula la pregunta con palabras más fáciles y acepta respuestas de una o dos palabras para que continúe.",
+            "tiempos": "1-2 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se presenta en el mostrador de la biblioteca: da sus datos, cuenta qué estudia o en qué trabaja y explica por qué quiere hacerse socio."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No explica qué estudia ni por qué quiere el carné, o se limita a decir su nombre sin responder a la situación planteada."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sostiene uno o dos minutos de presentación con pausas cortas para pensar palabras, sin abandonar el turno."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Se bloquea, deja frases sin terminar o espera en silencio a que el entrevistador lo saque del apuro."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se comprenden sus datos (nombre, edad, ciudad, estudios) pese al acento extranjero."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La articulación confusa impide entender su nombre, su edad o qué estudia."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Produce oraciones sencillas correctas con ser, tener y el presente (soy de China, tengo veinte años, estudio español) con algún error leve."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de concordancia y de verbos o el uso de otra lengua dificultan la comprensión de lo que dice sobre sus estudios."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico de los estudios y la lectura (estudiar, libro, novela, biblioteca, universidad, carné) para cubrir los puntos."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para decir qué estudia ni qué le gusta leer: deja los puntos sin tratar."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Presenta primero su identidad y después sus estudios y sus gustos de lectura, en un orden que el oyente puede seguir sin esfuerzo."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Mezcla identidad, estudios y lectura sin orden ni conectores, lo que hace difícil seguir la presentación."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "Buenos días. Me llamo Wang Li y tengo veintitrés años. Soy de China, de la ciudad de Nanjing. Vivo en Salamanca, cerca de la biblioteca. Estudio español en una escuela y por la tarde estudio en casa, pero hay mucho ruido. Me gusta leer novelas y cuentos. Quiero ser socio porque el carné es gratis.",
+          "atomoId": "A1-O1-002"
+        },
+        {
+          "num": 2,
+          "titulo": "Exposición de un tema",
+          "tiempo": "2-3 min",
+          "genero": "exposición de un tema",
+          "subgenero": "estudiar y leer",
+          "ambito": "académico",
+          "subtema": "",
+          "instrucciones": "Elija tres de las cinco opciones de la lámina y hable durante dos o tres minutos de cómo estudia o lee usted. El entrevistador no interviene.",
+          "opciones": [
+            "¿Dónde estudia o lee normalmente?",
+            "¿A qué hora estudia o lee?",
+            "¿Qué libros o revistas le gustan?",
+            "¿Con quién estudia o lee?",
+            "¿Qué hace después de estudiar?"
+          ],
+          "propuestas": [],
+          "puntosGuia": [
+            "Dónde estudia o lee normalmente",
+            "A qué hora estudia o lee",
+            "Qué libros o revistas le gustan",
+            "Con quién estudia o lee",
+            "Qué hace después de estudiar"
+          ],
+          "foto": null,
+          "cuadernilloCandidato": "LÁMINA · TAREA 2: EXPOSICIÓN DE UN TEMA\nTema: ESTUDIAR Y LEER (2-3 minutos). Elija TRES de estas cinco opciones:\n1. Estudio / Leo en...\n2. Estudio / Leo a las...\n3. Me gustan los libros de...\n4. Estudio / Leo con...\n5. Después de estudiar...\nPuede tomar notas durante la preparación.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura de la tarea",
+                "tiempo": "30 s",
+                "queHace": "Presenta el tema de la lámina y confirma que el candidato ha elegido tres opciones.",
+                "preguntas": [
+                  "Hable ahora de cómo estudia o lee, por favor.",
+                  "Elija tres opciones. Tiene dos o tres minutos."
+                ]
+              },
+              {
+                "fase": "Exposición",
+                "tiempo": "2-3 min",
+                "queHace": "No interviene; anota qué opciones trata y cómo se expresa.",
+                "preguntas": []
+              },
+              {
+                "fase": "Cierre de la tarea",
+                "tiempo": "30 s",
+                "queHace": "Da las gracias y enlaza con la conversación posterior.",
+                "preguntas": [
+                  "Muy bien, gracias.",
+                  "Seguimos hablando."
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Estudia en casa o en la biblioteca?",
+              "¿Estudia por la mañana o por la tarde?",
+              "¿Qué libros le gustan?",
+              "¿Estudia solo o con amigos?",
+              "¿Puede repetir, por favor?"
+            ],
+            "siSeBloquea": "El entrevistador usa preguntas de elección simple (\"¿En casa o en la biblioteca?\") y lee una opción de la lámina. Si el candidato no responde, reduce la pregunta a una elección y espera sin responder por él.",
+            "tiempos": "2-3 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Expone cómo estudia o lee con al menos tres opciones de la lámina (lugar, hora, libros, compañía o después) y datos concretos."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No concreta ninguna de las opciones o se limita a una frase general sin tratar el tema."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Habla dos o tres minutos con un ritmo constante y pausas breves, sin silencios prolongados."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Responde con dos o tres frases y se detiene, o repite lo mismo hasta agotar el tiempo."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se entienden los lugares, las horas y los libros que menciona, con acento extranjero y algún fallo."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La pronunciación confusa impide entender dónde o cuándo estudia."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Emplea correctamente el presente y los verbos de actividad (estudio en casa, leo por la noche, me gustan las novelas) con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de concordancia y de verbos, o el uso de otra lengua, dificultan seguir lo que cuenta."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico del estudio y la lectura (libro, novela, biblioteca, sala, tarde, amigo) para las opciones elegidas."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para describir cómo estudia: la exposición no cubre tres opciones."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sigue un orden claro (dónde, cuándo, qué, con quién) y enlaza con y, pero, porque y después."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Enumera datos sin orden ni conectores, lo que impide seguir la exposición."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "Voy a hablar de cómo estudio. Normalmente estudio en la biblioteca de mi barrio, porque en casa hay mucho ruido. Voy por la tarde, a las cuatro. Estudio con mi amiga Mireia y después tomamos un café. Me gustan los libros de historia y también las novelas.",
+          "atomoId": "A1-O2-002"
+        },
+        {
+          "num": 3,
+          "titulo": "Conversación con el entrevistador",
+          "tiempo": "3-4 min",
+          "genero": "conversación",
+          "subgenero": "hábitos de lectura y biblioteca",
+          "ambito": "académico",
+          "subtema": "",
+          "instrucciones": "El entrevistador le hará preguntas sobre sus estudios, sus libros y la biblioteca. Después, usted hará dos preguntas al entrevistador sobre el mismo tema. Puede usar sus notas.",
+          "opciones": [],
+          "propuestas": [],
+          "puntosGuia": [
+            "Responder a las preguntas con frases completas",
+            "Dar detalles (lugares, horas, tipos de libros)",
+            "Hacer dos preguntas al entrevistador",
+            "Despedirse con una fórmula de cortesía"
+          ],
+          "foto": null,
+          "cuadernilloCandidato": "LÁMINA · TAREA 3: CONVERSACIÓN (3-4 minutos)\nEl entrevistador le hará preguntas sobre sus estudios, sus libros y la biblioteca. Ejemplos:\n• ¿Va a la biblioteca? ¿Cuándo?\n• ¿Qué libros le gustan?\n• ¿Dónde estudia mejor, en casa o en la biblioteca?\nDespués, FORMULE DOS PREGUNTAS. Ideas:\n• ¿Y usted? ¿Lee mucho?\n• ¿A qué hora abre la biblioteca?\nPuede anotar sus dos preguntas durante la preparación.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura de la conversación",
+                "tiempo": "30 s",
+                "queHace": "Inicia el intercambio con una pregunta general sobre los estudios para dar confianza.",
+                "preguntas": [
+                  "Hábleme un poco de sus estudios. ¿Qué estudia?",
+                  "¿Dónde estudia normalmente?"
+                ]
+              },
+              {
+                "fase": "Preguntas del entrevistador",
+                "tiempo": "2 min",
+                "queHace": "Pide detalles concretos sobre la biblioteca y las lecturas, y da tiempo para responder.",
+                "preguntas": [
+                  "¿Va a la biblioteca? ¿Cuándo?",
+                  "¿Qué libros le gustan?",
+                  "¿Estudia solo o con amigos?",
+                  "¿Usa el ordenador de la biblioteca?"
+                ]
+              },
+              {
+                "fase": "Preguntas del candidato",
+                "tiempo": "1 min",
+                "queHace": "Cede el turno al candidato para sus dos preguntas y responde con naturalidad.",
+                "preguntas": [
+                  "Ahora pregúnteme usted algo sobre mis lecturas o la biblioteca.",
+                  "¿Qué quiere saber?"
+                ]
+              },
+              {
+                "fase": "Cierre",
+                "tiempo": "30 s",
+                "queHace": "Agradece el intercambio y cierra la prueba.",
+                "preguntas": [
+                  "Gracias, muy interesante.",
+                  "Hasta luego."
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Puede repetir?",
+              "¿Y los sábados?",
+              "¿Estudia en casa o en la biblioteca?",
+              "¿Qué libro lee ahora?",
+              "¿Le gusta la biblioteca de su barrio?"
+            ],
+            "siSeBloquea": "El entrevistador usa preguntas de sí/no sobre la biblioteca y los libros y pide una palabra o una frase. Si el candidato no responde, cambia a otra pregunta fácil y retoma después; si no hace sus preguntas, se lo recuerda señalando la lámina.",
+            "tiempos": "3-4 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Responde sobre sus estudios, sus libros y la biblioteca con datos concretos y formula dos preguntas al entrevistador sobre el mismo tema."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No da información sobre sus estudios o sus libros, o no formula preguntas, con lo que la interacción queda incompleta."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sostiene el intercambio tres o cuatro minutos con respuestas ágiles y turnos bien gestionados."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Responde con monosílabos, necesita ayuda constante o deja silencios largos."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se entienden los lugares, las horas y los títulos o tipos de libros, pese al acento extranjero."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La pronunciación impide entender a qué hora va a la biblioteca o qué libros lee."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente el presente y las preposiciones de lugar y tiempo (voy a la biblioteca, estudio por la tarde, leo en casa) con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Errores de tiempos o de preposiciones dificultan comprender la información sobre sus estudios y sus lecturas."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico de los estudios y la biblioteca (libro, novela, sala, carné, estudiar, leer) para responder y preguntar."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras de estudio ni de lectura: las respuestas quedan muy limitadas."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sus respuestas se ajustan a la pregunta y sus dos preguntas mantienen el hilo del tema de la biblioteca y la lectura."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Contesta con información ajena a la pregunta o formula preguntas sin relación con el tema."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "—¿Va a la biblioteca?\n—Sí, voy los martes y los jueves por la tarde.\n—¿Qué libros le gustan?\n—Me gustan las novelas y los libros de historia. Estudio con mi amiga y después tomamos un café.\n—Ahora pregúnteme usted.\n—¿Y usted lee mucho? ¿A qué hora abre la biblioteca los sábados?",
+          "atomoId": "A1-O3-002"
+        }
+      ]
+    }
+  ],
+  "claves": {
+    "lectura": [
+      {
+        "tarea": 1,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El texto dice: «La biblioteca está en la calle del Río, a diez minutos de mi casa, y es muy grande y muy bonita.»",
+            "fraseSoporte": "La biblioteca está en la calle del Río, a diez minutos de mi casa, y es muy grande y muy bonita."
+          },
+          {
+            "num": 2,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Abre de lunes a viernes, de nueve de la mañana a ocho de la tarde, y los sábados solo por la mañana.»",
+            "fraseSoporte": "Abre de lunes a viernes, de nueve de la mañana a ocho de la tarde, y los sábados solo por la mañana."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Para sacar libros necesitas un carné, y yo tengo el carné desde el primer día porque es gratis y solo tienes que enseñar tu documento.»",
+            "fraseSoporte": "Para sacar libros necesitas un carné, y yo tengo el carné desde el primer día porque es gratis y solo tienes que enseñar tu documento."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Estudio allí por las tardes con mi amiga Mireia, porque en casa hay mucho ruido.»",
+            "fraseSoporte": "Estudio allí por las tardes con mi amiga Mireia, porque en casa hay mucho ruido."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Me gusta mucho porque tiene internet gratis y un café barato donde tomamos un té.»",
+            "fraseSoporte": "Me gusta mucho porque tiene internet gratis y un café barato donde tomamos un té."
+          }
+        ]
+      },
+      {
+        "tarea": 2,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 2,
+            "justificacion": "Es el texto C («Libros prestados»): Los libros se devuelven en quince días. Si necesita más tiempo, puede llamar por teléfono o pasar por la entrada y hablar con nosotros.",
+            "fraseSoporte": "Los libros se devuelven en quince días. Si necesita más tiempo, puede llamar por teléfono o pasar por la entrada y hablar con nosotros."
+          },
+          {
+            "num": 2,
+            "correcta": 3,
+            "justificacion": "Es el texto D («Sala infantil»): La sala infantil tiene cuentos para niños de tres a siete años. Los sábados, a las once, una profesora lee un cuento y los niños dibujan.",
+            "fraseSoporte": "La sala infantil tiene cuentos para niños de tres a siete años. Los sábados, a las once, una profesora lee un cuento y los niños dibujan."
+          },
+          {
+            "num": 3,
+            "correcta": 6,
+            "justificacion": "Es el texto G («Taquillas»): Deje su mochila en las taquillas de la entrada. Necesita una moneda de un euro, que luego recupera cuando abre la taquilla.",
+            "fraseSoporte": "Deje su mochila en las taquillas de la entrada. Necesita una moneda de un euro, que luego recupera cuando abre la taquilla."
+          },
+          {
+            "num": 4,
+            "correcta": 0,
+            "justificacion": "Es el texto A («Horario de verano»): En julio y agosto la biblioteca abre solo por la mañana, de nueve a dos. Por la tarde está cerrada y los sábados también.",
+            "fraseSoporte": "En julio y agosto la biblioteca abre solo por la mañana, de nueve a dos. Por la tarde está cerrada y los sábados también."
+          },
+          {
+            "num": 5,
+            "correcta": 1,
+            "justificacion": "Es el texto B («Carné nuevo»): Para hacer el carné de la biblioteca necesita su documento y una foto pequeña. El carné es gratis y se hace en cinco minutos.",
+            "fraseSoporte": "Para hacer el carné de la biblioteca necesita su documento y una foto pequeña. El carné es gratis y se hace en cinco minutos."
+          },
+          {
+            "num": 6,
+            "correcta": 4,
+            "justificacion": "Es el texto E («Ordenadores»): Hay seis ordenadores en la planta baja. Cada persona puede usarlos una hora al día y es gratis, pero hay que pedir la clave.",
+            "fraseSoporte": "Hay seis ordenadores en la planta baja. Cada persona puede usarlos una hora al día y es gratis, pero hay que pedir la clave."
+          }
+        ]
+      },
+      {
+        "tarea": 3,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 3,
+            "justificacion": "Es el texto D («Cafetería Estudio»): Café, té y bocadillos baratos. Abrimos hasta las once de la noche y tenemos internet gratis para los alumnos y mesas grandes para trabajar en grupo.",
+            "fraseSoporte": "Café, té y bocadillos baratos. Abrimos hasta las once de la noche y tenemos internet gratis para los alumnos y mesas grandes para trabajar en grupo."
+          },
+          {
+            "num": 2,
+            "correcta": 8,
+            "justificacion": "Es el texto I («Cursos de informática»): Aprende a usar el ordenador, el correo e internet en cuatro semanas. Los cursos son para personas mayores y empiezan en octubre, con grupos pequeños.",
+            "fraseSoporte": "Aprende a usar el ordenador, el correo e internet en cuatro semanas. Los cursos son para personas mayores y empiezan en octubre, con grupos pequeños."
+          },
+          {
+            "num": 3,
+            "correcta": 5,
+            "justificacion": "Es el texto F («Clases de apoyo»): Maestros jóvenes ayudan a niños de primaria con las matemáticas y la lengua. Las clases son por la tarde en casa del alumno, y el primer día es gratis.",
+            "fraseSoporte": "Maestros jóvenes ayudan a niños de primaria con las matemáticas y la lengua. Las clases son por la tarde en casa del alumno, y el primer día es gratis."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "Es el texto B («Papelería Lápiz»): Lápices, cuadernos, mochilas y material de oficina. Hacemos fotocopias en color y en blanco y negro desde cinco céntimos. Abrimos todos los días.",
+            "fraseSoporte": "Lápices, cuadernos, mochilas y material de oficina. Hacemos fotocopias en color y en blanco y negro desde cinco céntimos. Abrimos todos los días."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "Es el texto C («Academia Sol»): Clases de español, inglés y francés para adultos. Hay grupos por la mañana y por la tarde, con profesores nativos y material gratis.",
+            "fraseSoporte": "Clases de español, inglés y francés para adultos. Hay grupos por la mañana y por la tarde, con profesores nativos y material gratis."
+          },
+          {
+            "num": 6,
+            "correcta": 4,
+            "justificacion": "Es el texto E («Taller de lectura»): Un grupo de personas lee un libro cada mes y habla de él. Nos vemos los viernes a las siete en la biblioteca, en la sala dos.",
+            "fraseSoporte": "Un grupo de personas lee un libro cada mes y habla de él. Nos vemos los viernes a las siete en la biblioteca, en la sala dos."
+          }
+        ]
+      },
+      {
+        "tarea": 4,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 0,
+            "justificacion": "El texto dice: «La biblioteca de San Isidro tiene un programa de actividades para todo el mes de octubre.»",
+            "fraseSoporte": "La biblioteca de San Isidro tiene un programa de actividades para todo el mes de octubre."
+          },
+          {
+            "num": 2,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Todas las actividades son gratis, pero hay que apuntarse en el mostrador.»",
+            "fraseSoporte": "Todas las actividades son gratis, pero hay que apuntarse en el mostrador."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Los lunes, a las cinco de la tarde, hay un taller de lectura para niños de seis a diez años.»",
+            "fraseSoporte": "Los lunes, a las cinco de la tarde, hay un taller de lectura para niños de seis a diez años."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Los miércoles hay clase de español para personas de otros países, de seis a ocho de la tarde.»",
+            "fraseSoporte": "Los miércoles hay clase de español para personas de otros países, de seis a ocho de la tarde."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Los jueves la biblioteca ofrece un curso de ordenadores para personas mayores con la profesora Mireia.»",
+            "fraseSoporte": "Los jueves la biblioteca ofrece un curso de ordenadores para personas mayores con la profesora Mireia."
+          },
+          {
+            "num": 6,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Los viernes por la tarde ponemos una película en la sala grande y todos pueden traer algo de comer. Puede venir con su familia y con sus amigos.»",
+            "fraseSoporte": "Los viernes por la tarde ponemos una película en la sala grande y todos pueden traer algo de comer. Puede venir con su familia y con sus amigos."
+          },
+          {
+            "num": 7,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Hay un mercadillo de libros usados y cada libro cuesta un euro.»",
+            "fraseSoporte": "Hay un mercadillo de libros usados y cada libro cuesta un euro."
+          },
+          {
+            "num": 8,
+            "correcta": 0,
+            "justificacion": "El texto dice: «La biblioteca abre de lunes a viernes, de nueve a ocho, y el sábado de nueve a dos.»",
+            "fraseSoporte": "La biblioteca abre de lunes a viernes, de nueve a ocho, y el sábado de nueve a dos."
+          }
+        ]
+      }
+    ],
+    "auditiva": [
+      {
+        "tarea": 1,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Necesita su documento y una foto pequeña.»",
+            "fraseSoporte": "Necesita su documento y una foto pequeña."
+          },
+          {
+            "num": 2,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Hoy es viernes y cerramos a las ocho de la tarde.»",
+            "fraseSoporte": "Hoy es viernes y cerramos a las ocho de la tarde."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Puede llevar cinco libros durante quince días.»",
+            "fraseSoporte": "Puede llevar cinco libros durante quince días."
+          },
+          {
+            "num": 4,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Están en la segunda planta, al lado de la sala de lectura.»",
+            "fraseSoporte": "Están en la segunda planta, al lado de la sala de lectura."
+          },
+          {
+            "num": 5,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Sí, hay seis ordenadores, pero solo puede usar uno durante una hora.»",
+            "fraseSoporte": "Sí, hay seis ordenadores, pero solo puede usar uno durante una hora."
+          }
+        ]
+      },
+      {
+        "tarea": 2,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 3,
+            "justificacion": "Mañana vamos a estudiar en la biblioteca a las cuatro, en la sala de lectura.",
+            "fraseSoporte": "Mañana vamos a estudiar en la biblioteca a las cuatro, en la sala de lectura."
+          },
+          {
+            "num": 2,
+            "correcta": 7,
+            "justificacion": "Tengo un libro de cocina en casa y lo devuelvo el sábado por la mañana.",
+            "fraseSoporte": "Tengo un libro de cocina en casa y lo devuelvo el sábado por la mañana."
+          },
+          {
+            "num": 3,
+            "correcta": 4,
+            "justificacion": "El ordenador de la sala dos no funciona.",
+            "fraseSoporte": "El ordenador de la sala dos no funciona."
+          },
+          {
+            "num": 4,
+            "correcta": 2,
+            "justificacion": "Hay un taller de lectura para niños el lunes a las cinco.",
+            "fraseSoporte": "Hay un taller de lectura para niños el lunes a las cinco."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "Creo que está en la biblioteca, al lado de la puerta.",
+            "fraseSoporte": "Creo que está en la biblioteca, al lado de la puerta."
+          }
+        ]
+      },
+      {
+        "tarea": 3,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 4,
+            "justificacion": "Estudio Historia en la universidad y casi todas las tardes voy a la biblioteca de mi barrio porque en mi casa hay mucho ruido.",
+            "fraseSoporte": "Me llamo Gael Ortega y tengo veintidós años. Estudio Historia en la universidad y casi todas las tardes voy a la biblioteca de mi barrio porque"
+          },
+          {
+            "num": 2,
+            "correcta": 7,
+            "justificacion": "Casi siempre voy andando y tardo cinco minutos, pero cuando llueve voy en autobús.",
+            "fraseSoporte": "La biblioteca está cerca de mi casa. Es una calle bonita y muy tranquila. Casi siempre voy andando y tardo cinco minutos, pero cuando llueve"
+          },
+          {
+            "num": 3,
+            "correcta": 0,
+            "justificacion": "Desde allí veo el parque y los árboles.",
+            "fraseSoporte": "Mi sitio favorito está al lado de la ventana de la sala de lectura. Desde allí"
+          },
+          {
+            "num": 4,
+            "correcta": 2,
+            "justificacion": "Ella necesita libros de arte y yo busco libros de historia y mapas.",
+            "fraseSoporte": "Casi siempre estudio con mi amiga Mireia. Ella necesita libros de arte y yo busco"
+          },
+          {
+            "num": 5,
+            "correcta": 5,
+            "justificacion": "El café es barato, pero el bocadillo cuesta tres euros.",
+            "fraseSoporte": "A las seis tomamos un café en la cafetería de la entrada. El café es barato, pero el bocadillo"
+          },
+          {
+            "num": 6,
+            "correcta": 9,
+            "justificacion": "Después de estudiar, mis amigos y yo casi siempre vamos al cine del barrio.",
+            "fraseSoporte": "Los viernes la biblioteca cierra a las ocho. Después de estudiar, mis amigos y yo casi siempre"
+          },
+          {
+            "num": 7,
+            "correcta": 1,
+            "justificacion": "En la biblioteca hay una norma muy clara: no se puede comer en la sala y tampoco se puede hablar por teléfono.",
+            "fraseSoporte": "En la biblioteca hay una norma muy clara: no se puede comer en la sala y tampoco se puede"
+          },
+          {
+            "num": 8,
+            "correcta": 10,
+            "justificacion": "En general, me gusta mucho esta biblioteca porque las personas que trabajan allí son muy amables y siempre me ayudan a buscar libros.",
+            "fraseSoporte": "En general, me gusta mucho esta biblioteca porque las personas que trabajan allí son muy amables y siempre me"
+          }
+        ]
+      },
+      {
+        "tarea": 4,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Mañana tengo un examen de inglés y quiero estudiar en la biblioteca de San Isidro.»",
+            "fraseSoporte": "Mañana tengo un examen de inglés y quiero estudiar en la biblioteca de San Isidro."
+          },
+          {
+            "num": 2,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Los sábados cierra a las dos de la tarde, pero entre semana abre hasta las ocho.»",
+            "fraseSoporte": "Los sábados cierra a las dos de la tarde, pero entre semana abre hasta las ocho."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Solo necesitas el carné para llevar libros a casa, y para eso tienes que traer tu documento.»",
+            "fraseSoporte": "Solo necesitas el carné para llevar libros a casa, y para eso tienes que traer tu documento."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Sí, puedes usar tu ordenador y también hay internet gratis, pero la clave está en el mostrador.»",
+            "fraseSoporte": "Sí, puedes usar tu ordenador y también hay internet gratis, pero la clave está en el mostrador."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Yo siempre tomo un café a las seis.»",
+            "fraseSoporte": "Yo siempre tomo un café a las seis."
+          },
+          {
+            "num": 6,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Desde la plaza Mayor toma el autobús número cuatro y baja en la tercera parada.»",
+            "fraseSoporte": "Desde la plaza Mayor toma el autobús número cuatro y baja en la tercera parada."
+          },
+          {
+            "num": 7,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Sí, mañana no tengo clase por la tarde. Nos vemos a las cuatro en la puerta.»",
+            "fraseSoporte": "Sí, mañana no tengo clase por la tarde. Nos vemos a las cuatro en la puerta."
+          }
+        ]
+      }
+    ]
+  },
+  "evaluacion": {
+    "grupo1": {
+      "pruebas": [
+        1,
+        3
+      ],
+      "max": 50,
+      "minimo": 30
+    },
+    "grupo2": {
+      "pruebas": [
+        2,
+        4
+      ],
+      "max": 50,
+      "minimo": 30
+    },
+    "total": 100,
+    "criterio": "APTO si ≥30,00 puntos en cada grupo"
+  },
+  "nuevo": true,
+  "fecha": "2026-12-18",
+  "generadoCon": "plantilla A1-02",
+  "rondas": 1
+}

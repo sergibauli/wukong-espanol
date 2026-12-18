@@ -1,0 +1,2173 @@
+{
+  "nivel": "A2",
+  "modelo": 24,
+  "codigo": "A2-24",
+  "titulo": "DELE A2 · Simulacro nuevo 24",
+  "temaCentral": "Un huerto urbano en el barrio",
+  "ambito": "público",
+  "matriz": {
+    "generosLectura": [
+      "correo electrónico",
+      "textos breves",
+      "opiniones",
+      "noticia"
+    ],
+    "tiposAudio": [
+      "conversación informal",
+      "titular radiofónico",
+      "conversación informal",
+      "mensaje de contestador"
+    ],
+    "variedadesAudio": [
+      "España"
+    ],
+    "situacionEscrita": "Su vecino Fidel le ha enviado un mensaje para invitarle a un taller de abono en el huerto urbano del barrio. Usted quiere contestarle.",
+    "temaOral": "Monólogo: mi relación con las plantas y la naturaleza",
+    "fotoOral": "[FOTOGRAFÍA 24: un huerto urbano en un barrio de una ciudad; cuatro personas trabajan en parcelas pequeñas; una mujer mayor riega tomates con una regadera, un hombre joven cava la tierra con una pala y dos niños recogen lechugas en un cesto; hay un depósito de agua, un cartel de madera con el nombre del huerto y, al fondo, edificios altos]"
+  },
+  "pruebas": [
+    {
+      "prueba": 1,
+      "nombre": "Comprensión de lectura",
+      "duracion": 60,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Mensaje nuevo · Asunto: Una parcela en el huerto del barrio",
+          "instrucciones": "Usted va a leer un texto. A continuación, conteste a las preguntas (de la 1 a la 5). Seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "correo electrónico",
+          "subgenero": "petición de información",
+          "ambito": "público",
+          "subtema": "apuntarse a una parcela en el huerto urbano del barrio",
+          "texto": "Estimados señores de la Asociación Huerto La Florida:\n\nMe llamo Elvira Campos y vivo en el barrio desde hace dos años. Ayer pasé por delante del huerto y vi que había mucha gente trabajando en las parcelas. Me gustó tanto que quiero apuntarme y tener una parcela pequeña para cultivar verduras. Trabajo en una tienda del centro y siempre llego a casa muy cansada, y creo que pasar tiempo en un huerto me va a ayudar a descansar.\n\nLes escribo porque tengo algunas dudas. Primero, quiero saber cuánto cuesta una parcela al año, porque ahora trabajo solo por las mañanas y no tengo mucho dinero. Mi vecina Irma me dijo que cuesta treinta euros, pero no estoy segura. Segundo, nunca he trabajado en un huerto y no sé casi nada de plantas. ¿Hay alguna persona encargada de enseñar a los socios nuevos durante los primeros días? También quiero saber si tengo que traer mis herramientas o si el huerto las presta. Por último, necesito conocer el horario, porque yo puedo ir por las tardes, después de las tres, y los sábados por la mañana.\n\nUn amigo mío, Fidel, tiene una parcela desde el año pasado y me ha contado que se aprende mucho. Dice que los domingos todos comen juntos con las verduras que cultivan. Me parece una idea muy buena para conocer a los vecinos y hacer amigos.\n\nSi necesitan algún documento, puedo llevarlo a la asociación esta semana. Muchas gracias por su atención y espero su respuesta.\n\nUn saludo,\nElvira Campos",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 253,
+          "material": null,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Por qué quiere Elvira apuntarse al huerto?",
+              "opciones": [
+                "Porque vio a mucha gente trabajando y le gustó.",
+                "Porque su vecina Irma se lo pidió.",
+                "Porque necesita verduras baratas."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Ayer pasé por delante del huerto y vi que había mucha gente trabajando en las parcelas. Me gustó tanto que quiero apuntarme y tener una parcela pequeña para cultivar verduras.»",
+              "fraseSoporte": "Ayer pasé por delante del huerto y vi que había mucha gente trabajando en las parcelas. Me gustó tanto que quiero apuntarme y tener una parcela pequeña para cultivar verduras."
+            },
+            {
+              "num": 2,
+              "enunciado": "¿Por qué le preocupa a Elvira el precio de la parcela?",
+              "opciones": [
+                "Porque la parcela cuesta treinta euros al mes.",
+                "Porque ahora trabaja solo por las mañanas y no tiene mucho dinero.",
+                "Porque su amigo Fidel pagó mucho el año pasado."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Primero, quiero saber cuánto cuesta una parcela al año, porque ahora trabajo solo por las mañanas y no tengo mucho dinero.»",
+              "fraseSoporte": "Primero, quiero saber cuánto cuesta una parcela al año, porque ahora trabajo solo por las mañanas y no tengo mucho dinero."
+            },
+            {
+              "num": 3,
+              "enunciado": "¿Qué necesita Elvira durante los primeros días?",
+              "opciones": [
+                "Un horario de mañana.",
+                "Una parcela más grande.",
+                "Una persona encargada de enseñar a los socios nuevos."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «¿Hay alguna persona encargada de enseñar a los socios nuevos durante los primeros días?»",
+              "fraseSoporte": "¿Hay alguna persona encargada de enseñar a los socios nuevos durante los primeros días?"
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Cuándo puede ir Elvira al huerto?",
+              "opciones": [
+                "Por las tardes, después de las tres, y los sábados por la mañana.",
+                "Por las mañanas, antes de las tres, y los domingos.",
+                "Todos los días por la noche."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Yo puedo ir por las tardes, después de las tres, y los sábados por la mañana.»",
+              "fraseSoporte": "Yo puedo ir por las tardes, después de las tres, y los sábados por la mañana."
+            },
+            {
+              "num": 5,
+              "enunciado": "¿Qué le ha contado Fidel a Elvira?",
+              "opciones": [
+                "Que el huerto cierra los domingos.",
+                "Que los socios comen juntos los domingos con lo que cultivan.",
+                "Que hay que traer una comida cada día."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Dice que los domingos todos comen juntos con las verduras que cultivan.»",
+              "fraseSoporte": "Dice que los domingos todos comen juntos con las verduras que cultivan."
+            }
+          ],
+          "atomoId": "A2-L1-013"
+        },
+        {
+          "num": 2,
+          "titulo": "Ocho textos breves",
+          "instrucciones": "Usted va a leer ocho textos. A continuación, responda a las preguntas (de la 1 a la 8). Seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "textos breves",
+          "subgenero": "carteles, notas y avisos del huerto",
+          "ambito": "público",
+          "subtema": "carteles, notas, recetas y avisos del huerto urbano",
+          "texto": "Texto 1 (Cartel de entrada): HUERTO LA FLORIDA, abierto a todos los vecinos. Puede visitar el huerto de lunes a sábado, de diez de la mañana a siete de la tarde. Los domingos solo entran los socios, pero la visita es gratuita y no hace falta pedir cita. Si viene con niños, tiene que estar con ellos todo el tiempo, y los socios pueden entrar con sus familias y sus amigos.\n\nTexto 2 (Nota en el tablón): Hola a todos, soy Fidel, el de la parcela 12. Ayer llovió mucho y no pude regar ni recoger los tomates. Esta semana estoy fuera por trabajo. ¿Alguien puede pasar por mi parcela el jueves o el viernes? A cambio, os doy tomates y lechugas, y también un poco de albahaca. Mi teléfono está en la lista de socios.\n\nTexto 3 (Receta del mes): Ensalada del huerto: necesita dos tomates, una lechuga, un pepino y media cebolla. Corte las verduras en trozos y póngalas en un plato grande con aceite, sal y un poco de limón. No ponga vinagre, porque cambia el sabor de los tomates. Puede comer la ensalada con pan, con huevo cocido o con atún. Es una receta fácil y muy fresca para los días de calor.\n\nTexto 4 (Talleres de primavera): Los martes aprendemos a preparar la tierra, de cinco a seis. Los jueves aprendemos a plantar semillas, de cinco a seis y media. Los sábados, de diez a doce, aprendemos a cuidar las plantas sin productos químicos. Los talleres son gratis para los socios, pero las personas que no son socias pagan tres euros por taller. Todos los talleres los explica un socio veterano.\n\nTexto 5 (Normas del huerto): Cada persona cuida solo su parcela y no se pueden usar productos químicos. El agua es de todos, así que hay que cerrar el grifo cuando se termina. Si no viene al huerto durante un mes, la asociación puede dar su parcela a otra persona. Los perros pueden entrar, pero tienen que ir con correa. Gracias por cuidar el huerto entre todos.\n\nTexto 6 (Mensaje de Biel): Hola, Yolanda, gracias por tu mensaje. El sábado no puedo ir al taller porque tengo que llevar a mi hijo al médico a las diez. Si guardas unas semillas de albahaca para mí, el domingo paso por el huerto y te las pago. Dile a los demás que lo siento. Un abrazo, Biel.\n\nTexto 7 (Noticia del barrio): El ayuntamiento de Valencia ha dado permiso para ampliar el huerto con veinte parcelas nuevas. Van a estar listas en septiembre, aunque hasta ahora solo había treinta y cinco. Las personas interesadas pueden apuntarse en la lista de espera de la asociación, donde ya hay más de cuarenta personas esperando. La noticia ha gustado mucho a todos los vecinos del barrio.\n\nTexto 8 (Aviso para los socios): Esta semana no hay agua en el huerto por una avería. Mañana por la mañana viene un fontanero a arreglarla. Mientras tanto, los socios pueden traer agua de casa o usar la fuente de la plaza. Si necesitan regar mucho, deben avisar a Efrén por teléfono. Gracias por su paciencia.",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 523,
+          "material": {
+            "tipo": "opcion_multiple",
+            "bloques": [],
+            "enunciados": [],
+            "fragmentos": [],
+            "sobrantes": 0
+          },
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Texto 1: ¿Quiénes pueden entrar en el huerto los domingos?",
+              "opciones": [
+                "Todos los vecinos del barrio.",
+                "Solo los socios.",
+                "Las familias con niños."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Los domingos solo entran los socios»",
+              "fraseSoporte": "Los domingos solo entran los socios"
+            },
+            {
+              "num": 2,
+              "enunciado": "Texto 2: ¿Qué necesita Fidel?",
+              "opciones": [
+                "Ayuda con su parcela el jueves o el viernes.",
+                "Tomates y lechugas para la semana.",
+                "Una regadera nueva para su parcela."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Esta semana estoy fuera por trabajo. ¿Alguien puede pasar por mi parcela el jueves o el viernes?»",
+              "fraseSoporte": "Esta semana estoy fuera por trabajo. ¿Alguien puede pasar por mi parcela el jueves o el viernes?"
+            },
+            {
+              "num": 3,
+              "enunciado": "Texto 3: ¿Qué no hay que poner en la ensalada?",
+              "opciones": [
+                "Aceite y sal.",
+                "Limón.",
+                "Vinagre."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «No ponga vinagre, porque cambia el sabor de los tomates»",
+              "fraseSoporte": "No ponga vinagre, porque cambia el sabor de los tomates"
+            },
+            {
+              "num": 4,
+              "enunciado": "Texto 4: ¿Cuánto pagan las personas que no son socias?",
+              "opciones": [
+                "Tres euros por taller.",
+                "Treinta euros al mes.",
+                "Nada, porque es gratis."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «las personas que no son socias pagan tres euros por taller»",
+              "fraseSoporte": "las personas que no son socias pagan tres euros por taller"
+            },
+            {
+              "num": 5,
+              "enunciado": "Texto 5: ¿Qué puede pasar si un socio no va al huerto durante un mes?",
+              "opciones": [
+                "Tiene que pagar una multa.",
+                "Puede perder su parcela.",
+                "El huerto cierra su parcela hasta el invierno."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Si no viene al huerto durante un mes, la asociación puede dar su parcela a otra persona»",
+              "fraseSoporte": "Si no viene al huerto durante un mes, la asociación puede dar su parcela a otra persona"
+            },
+            {
+              "num": 6,
+              "enunciado": "Texto 6: ¿Por qué no puede ir Biel al taller?",
+              "opciones": [
+                "Porque trabaja el sábado por la mañana.",
+                "Porque está enfermo.",
+                "Porque tiene que llevar a su hijo al médico."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «El sábado no puedo ir al taller porque tengo que llevar a mi hijo al médico a las diez»",
+              "fraseSoporte": "El sábado no puedo ir al taller porque tengo que llevar a mi hijo al médico a las diez"
+            },
+            {
+              "num": 7,
+              "enunciado": "Texto 7: ¿Cuántas parcelas había hasta ahora?",
+              "opciones": [
+                "Veinte.",
+                "Treinta y cinco.",
+                "Cuarenta."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «hasta ahora solo había treinta y cinco»",
+              "fraseSoporte": "hasta ahora solo había treinta y cinco"
+            },
+            {
+              "num": 8,
+              "enunciado": "Texto 8: ¿Qué pueden hacer los socios mientras no hay agua?",
+              "opciones": [
+                "Usar la fuente de la plaza.",
+                "Esperar al fontanero en el huerto.",
+                "Regar con agua de lluvia."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «los socios pueden traer agua de casa o usar la fuente de la plaza»",
+              "fraseSoporte": "los socios pueden traer agua de casa o usar la fuente de la plaza"
+            }
+          ],
+          "atomoId": "A2-L2-013"
+        },
+        {
+          "num": 3,
+          "titulo": "Tres personas hablan del huerto",
+          "instrucciones": "Usted va a leer tres textos. Relacione las preguntas (de la 1 a la 6) con los textos (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "genero": "opiniones",
+          "subgenero": "testimonios de socios",
+          "ambito": "público",
+          "subtema": "tres socios cuentan cómo usan su parcela",
+          "texto": null,
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": null,
+          "material": {
+            "tipo": "relacionar",
+            "bloques": [
+              {
+                "letra": "A",
+                "titulo": "Irma, jubilada",
+                "texto": "Soy Irma, tengo sesenta y tres años y estoy jubilada. Empecé en el huerto hace tres años y voy todos los días antes de desayunar, porque por la mañana hace menos calor y las plantas están más frescas. Mis abuelos tenían un huerto en un pueblo de Teruel y de niña aprendí con ellos a plantar tomates y pimientos. Ahora colaboro con la asociación: los jueves ayudo a los socios nuevos a preparar la tierra y a elegir las semillas más fáciles. Para mí, el huerto es la mejor manera de empezar el día con energía. Lo que más me gusta es llevar verduras a mi hija, que vive en Madrid, cuando la visito en tren."
+              },
+              {
+                "letra": "B",
+                "titulo": "Efrén, padre de familia",
+                "texto": "Me llamo Efrén y trabajo en una oficina, así que solo puedo ir al huerto los fines de semana. Vengo siempre con mis dos hijos, y a los niños les encanta regar y buscar caracoles. Es una forma muy buena de pasar el sábado sin pantallas. Mis hijos ya conocen los nombres de casi todas las verduras. En verano el calor es un problema, porque mi parcela no tiene sombra y por eso llegamos temprano. Con lo que cultivamos hago ensaladas y mermeladas, y las regalo a mis vecinos de escalera. Mi mujer no viene mucho porque trabaja los sábados, pero los domingos prepara la comida con lo que recogemos."
+              },
+              {
+                "letra": "C",
+                "titulo": "Aroa, estudiante",
+                "texto": "Soy Aroa, estudio cocina y tengo una parcela pequeña con una compañera de clase. Llevamos un año y ya sabemos plantar casi todo. Mi compañera va sola al huerto los sábados, y yo voy los miércoles y los viernes por la tarde, porque los fines de semana prefiero descansar y estudiar. Voy dos tardes por semana, después de las clases. Lo mejor es usar las verduras en la escuela, porque cocinamos platos nuevos para los profesores. El año que viene quiero preparar un curso de cocina con productos del huerto para los vecinos del barrio. Mi compañera piensa que es una idea muy buena."
+              }
+            ],
+            "enunciados": [],
+            "fragmentos": [],
+            "sobrantes": 0
+          },
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Va al huerto todos los días antes de desayunar.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 0,
+              "justificacion": "Es el texto A («Irma, jubilada»): voy todos los días antes de desayunar, porque por la mañana hace menos calor y las plantas están más frescas.",
+              "fraseSoporte": "voy todos los días antes de desayunar, porque por la mañana hace menos calor y las plantas están más frescas."
+            },
+            {
+              "num": 2,
+              "enunciado": "Va al huerto con sus hijos los fines de semana.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 1,
+              "justificacion": "Es el texto B («Efrén, padre de familia»): Vengo siempre con mis dos hijos, y a los niños les encanta regar y buscar caracoles.",
+              "fraseSoporte": "Vengo siempre con mis dos hijos, y a los niños les encanta regar y buscar caracoles."
+            },
+            {
+              "num": 3,
+              "enunciado": "Comparte su parcela con otra persona.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 2,
+              "justificacion": "Es el texto C («Aroa, estudiante»): Soy Aroa, estudio cocina y tengo una parcela pequeña con una compañera de clase.",
+              "fraseSoporte": "Soy Aroa, estudio cocina y tengo una parcela pequeña con una compañera de clase."
+            },
+            {
+              "num": 4,
+              "enunciado": "Aprendió a cultivar cuando era niña.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 0,
+              "justificacion": "Es el texto A («Irma, jubilada»): Mis abuelos tenían un huerto en un pueblo de Teruel y de niña aprendí con ellos a plantar tomates y pimientos.",
+              "fraseSoporte": "Mis abuelos tenían un huerto en un pueblo de Teruel y de niña aprendí con ellos a plantar tomates y pimientos."
+            },
+            {
+              "num": 5,
+              "enunciado": "Quiere organizar un curso para los vecinos del barrio.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 2,
+              "justificacion": "Es el texto C («Aroa, estudiante»): El año que viene quiero preparar un curso de cocina con productos del huerto para los vecinos del barrio.",
+              "fraseSoporte": "El año que viene quiero preparar un curso de cocina con productos del huerto para los vecinos del barrio."
+            },
+            {
+              "num": 6,
+              "enunciado": "Regala lo que cultiva a las personas que viven en su edificio.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 1,
+              "justificacion": "Es el texto B («Efrén, padre de familia»): Con lo que cultivamos hago ensaladas y mermeladas, y las regalo a mis vecinos de escalera.",
+              "fraseSoporte": "Con lo que cultivamos hago ensaladas y mermeladas, y las regalo a mis vecinos de escalera."
+            }
+          ],
+          "atomoId": "A2-L3-013"
+        },
+        {
+          "num": 4,
+          "titulo": "Un solar vacío se convierte en el huerto de todos",
+          "instrucciones": "Usted va a leer un texto. A continuación, conteste a las preguntas (de la 1 a la 6). Seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "noticia",
+          "subgenero": "reportaje de barrio",
+          "ambito": "público",
+          "subtema": "historia de un huerto urbano creado por los vecinos",
+          "texto": "Hace cuatro años, en el barrio de La Florida había un solar vacío y lleno de basura. Estaba al lado del colegio, y los padres se quejaban porque los niños tenían que pasar por allí todos los días. Muchos vecinos pensaban que era un lugar feo y peligroso, pero nadie hacía nada para cambiarlo.\n\nUn día, una profesora jubilada llamada Yolanda Ferrer propuso en una reunión de vecinos plantar verduras en ese terreno. Al principio casi nadie la creyó. Sin embargo, tres semanas después ya había quince personas limpiando el solar con guantes y bolsas. Trabajaron todos los fines de semana durante un mes y llenaron más de cuarenta bolsas de basura.\n\nEl ayuntamiento dio permiso para usar el terreno durante cinco años. Los vecinos compraron tierra, semillas y mangueras con el dinero de una fiesta que organizaron en la plaza. Primero hicieron doce parcelas pequeñas y un depósito para recoger el agua de la lluvia. Las primeras verduras llegaron en verano: tomates, pimientos y lechugas que se repartieron entre todos. Hoy hay treinta y cinco parcelas y más de cien socios, y cada año entra gente nueva. Todos los socios participan en el cuidado de las zonas comunes, como los caminos y el depósito de agua.\n\n«Lo más difícil fue encontrar agua para las plantas», cuenta Yolanda. «En el solar no había ninguna fuente cerca y al final decidimos instalar un depósito en el tejado de un edificio. Pero lo mejor es que ahora los vecinos se conocen. Antes yo no sabía ni cómo se llamaba la persona que vivía encima de mi casa».\n\nEl huerto no solo produce verduras. Cada sábado hay un taller para los niños del colegio cercano, y los jueves los socios más veteranos enseñan a los nuevos cómo preparar la tierra. Una vez al mes se hace una comida en la que cada persona lleva un plato preparado con productos del huerto. Además, una parte de las verduras se regala a un comedor social del barrio. Cada octubre organizan también una fiesta con música y una comida para todos los vecinos.\n\nEl próximo año el huerto quiere crecer con veinte parcelas más. Para ayudar con las nuevas parcelas, la asociación necesita voluntarios. Las personas interesadas pueden pasar por el huerto cualquier sábado por la mañana, a partir de las diez.",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 386,
+          "material": null,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Cómo era el solar hace cuatro años?",
+              "opciones": [
+                "Era un parque con muchos árboles.",
+                "Estaba vacío y lleno de basura.",
+                "Era un aparcamiento muy grande."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Hace cuatro años, en el barrio de La Florida había un solar vacío y lleno de basura»",
+              "fraseSoporte": "Hace cuatro años, en el barrio de La Florida había un solar vacío y lleno de basura"
+            },
+            {
+              "num": 2,
+              "enunciado": "¿Quién propuso plantar verduras en el solar?",
+              "opciones": [
+                "Una profesora jubilada.",
+                "Un grupo de niños del colegio.",
+                "El ayuntamiento del barrio."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Un día, una profesora jubilada llamada Yolanda Ferrer propuso en una reunión de vecinos plantar verduras en ese terreno»",
+              "fraseSoporte": "Un día, una profesora jubilada llamada Yolanda Ferrer propuso en una reunión de vecinos plantar verduras en ese terreno"
+            },
+            {
+              "num": 3,
+              "enunciado": "¿Cómo consiguieron los vecinos el dinero para la tierra y las semillas?",
+              "opciones": [
+                "Pidieron un préstamo al banco.",
+                "Cada socio pagó cien euros.",
+                "Organizaron una fiesta en la plaza."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Los vecinos compraron tierra, semillas y mangueras con el dinero de una fiesta que organizaron en la plaza»",
+              "fraseSoporte": "Los vecinos compraron tierra, semillas y mangueras con el dinero de una fiesta que organizaron en la plaza"
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Qué fue lo más difícil, según Yolanda?",
+              "opciones": [
+                "Convencer a los vecinos mayores.",
+                "Encontrar agua para las plantas.",
+                "Limpiar toda la basura del solar."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Lo más difícil fue encontrar agua para las plantas»",
+              "fraseSoporte": "Lo más difícil fue encontrar agua para las plantas"
+            },
+            {
+              "num": 5,
+              "enunciado": "¿Qué hacen los jueves en el huerto?",
+              "opciones": [
+                "Los socios veteranos enseñan a los nuevos.",
+                "Los niños del colegio plantan verduras.",
+                "Los vecinos hacen una comida juntos."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «los jueves los socios más veteranos enseñan a los nuevos cómo preparar la tierra»",
+              "fraseSoporte": "los jueves los socios más veteranos enseñan a los nuevos cómo preparar la tierra"
+            },
+            {
+              "num": 6,
+              "enunciado": "¿Para qué necesita voluntarios la asociación?",
+              "opciones": [
+                "Para vender verduras en la plaza.",
+                "Para llevar las verduras al comedor social.",
+                "Para ayudar con las parcelas nuevas."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Para ayudar con las nuevas parcelas, la asociación necesita voluntarios»",
+              "fraseSoporte": "Para ayudar con las nuevas parcelas, la asociación necesita voluntarios"
+            }
+          ],
+          "atomoId": "A2-L4-013"
+        }
+      ]
+    },
+    {
+      "prueba": 2,
+      "nombre": "Comprensión auditiva",
+      "duracion": 40,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar seis conversaciones. Escuchará cada conversación dos veces. Después, tiene que contestar a las preguntas (de la 1 a la 6). Seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "tipoAudio": "conversación informal",
+          "subgenero": "charlas entre socios del huerto",
+          "genero": "conversación informal",
+          "ambito": "público",
+          "subtema": "seis conversaciones entre vecinos sobre el huerto urbano",
+          "guion": "[AUDIO 1] [ruido de fondo: ambiente de huerto] [VOZ 1 - mujer, 34 años, España] ¿Ya has conseguido una parcela en el huerto? [VOZ 2 - hombre, 45 años, España] Todavía no, estoy en la lista de espera desde marzo. [VOZ 1 - mujer, 34 años, España] Pues yo tuve suerte: me llamaron la semana pasada. [pausa breve] [VOZ 2 - hombre, 45 años, España] ¡Qué envidia! Creo que voy a tener que esperar hasta septiembre.\n[pausa 2 s]\n[AUDIO 2] [ruido de fondo: ambiente de huerto] [VOZ 1 - mujer, 34 años, España] Oye, ¿sabes por qué las lechugas de mi parcela están tan pequeñas? [VOZ 2 - hombre, 45 años, España] Quizá les falta agua. ¿Las riegas por la mañana o por la tarde? [VOZ 1 - mujer, 34 años, España] Por la tarde, cuando vuelvo del trabajo. [pausa breve] [VOZ 2 - hombre, 45 años, España] Pues mejor riégalas por la mañana temprano, porque con el sol de la tarde el agua desaparece muy rápido.\n[pausa 2 s]\n[AUDIO 3] [ruido de fondo: ambiente de huerto] [VOZ 1 - mujer, 34 años, España] ¿Qué vas a hacer con tantos tomates? [VOZ 2 - hombre, 45 años, España] Voy a preparar salsa para todo el invierno. Mi madre me ha enseñado la receta. [VOZ 1 - mujer, 34 años, España] ¿Y la vendes? [pausa breve] [VOZ 2 - hombre, 45 años, España] No, la regalo a la familia. Si quieres, te doy un bote.\n[pausa 2 s]\n[AUDIO 4] [ruido de fondo: ambiente de huerto] [VOZ 1 - mujer, 34 años, España] Mañana hay un taller de abono en el huerto, ¿vienes? [VOZ 2 - hombre, 45 años, España] No puedo, tengo que acompañar a mi hija al dentista. [VOZ 1 - mujer, 34 años, España] Qué pena. Es a las seis y dura una hora. [pausa breve] [VOZ 2 - hombre, 45 años, España] Si luego me cuentas qué explican, me ayudas mucho.\n[pausa 2 s]\n[AUDIO 5] [ruido de fondo: ambiente de huerto] [VOZ 1 - mujer, 34 años, España] ¿Cuánto pagas tú por la parcela? [VOZ 2 - hombre, 45 años, España] Veinticinco euros al año, pero los socios jubilados pagan la mitad. [VOZ 1 - mujer, 34 años, España] ¿Y las herramientas? [pausa breve] [VOZ 2 - hombre, 45 años, España] Las pone la asociación, solo tienes que traer guantes.\n[pausa 2 s]\n[AUDIO 6] [ruido de fondo: ambiente de huerto] [VOZ 1 - mujer, 34 años, España] Mañana viene la televisión local al huerto. [VOZ 2 - hombre, 45 años, España] ¿Sí? ¿A qué hora? [VOZ 1 - mujer, 34 años, España] A las once. Quieren hablar con Yolanda y con algunos socios. [pausa breve] [VOZ 2 - hombre, 45 años, España] Entonces voy a llegar un poco antes para ayudar a preparar todo.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 38,
+              "duracionS": 23,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 34 años, España] ¿Ya has conseguido una parcela en el huerto? [VOZ 2 - hombre, 45 años, España] Todavía no, estoy en la lista de espera desde marzo. [VOZ 1 - mujer, 34 años, España] Pues yo tuve suerte: me llamaron la semana pasada. [pausa breve] [VOZ 2 - hombre, 45 años, España] ¡Qué envidia! Creo que voy a tener que esperar hasta septiembre."
+            },
+            {
+              "n": 2,
+              "palabras": 51,
+              "duracionS": 31,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 34 años, España] Oye, ¿sabes por qué las lechugas de mi parcela están tan pequeñas? [VOZ 2 - hombre, 45 años, España] Quizá les falta agua. ¿Las riegas por la mañana o por la tarde? [VOZ 1 - mujer, 34 años, España] Por la tarde, cuando vuelvo del trabajo. [pausa breve] [VOZ 2 - hombre, 45 años, España] Pues mejor riégalas por la mañana temprano, porque con el sol de la tarde el agua desaparece muy rápido."
+            },
+            {
+              "n": 3,
+              "palabras": 37,
+              "duracionS": 22,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 34 años, España] ¿Qué vas a hacer con tantos tomates? [VOZ 2 - hombre, 45 años, España] Voy a preparar salsa para todo el invierno. Mi madre me ha enseñado la receta. [VOZ 1 - mujer, 34 años, España] ¿Y la vendes? [pausa breve] [VOZ 2 - hombre, 45 años, España] No, la regalo a la familia. Si quieres, te doy un bote."
+            },
+            {
+              "n": 4,
+              "palabras": 39,
+              "duracionS": 23,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 34 años, España] Mañana hay un taller de abono en el huerto, ¿vienes? [VOZ 2 - hombre, 45 años, España] No puedo, tengo que acompañar a mi hija al dentista. [VOZ 1 - mujer, 34 años, España] Qué pena. Es a las seis y dura una hora. [pausa breve] [VOZ 2 - hombre, 45 años, España] Si luego me cuentas qué explican, me ayudas mucho."
+            },
+            {
+              "n": 5,
+              "palabras": 29,
+              "duracionS": 17,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 34 años, España] ¿Cuánto pagas tú por la parcela? [VOZ 2 - hombre, 45 años, España] Veinticinco euros al año, pero los socios jubilados pagan la mitad. [VOZ 1 - mujer, 34 años, España] ¿Y las herramientas? [pausa breve] [VOZ 2 - hombre, 45 años, España] Las pone la asociación, solo tienes que traer guantes."
+            },
+            {
+              "n": 6,
+              "palabras": 34,
+              "duracionS": 20,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 34 años, España] Mañana viene la televisión local al huerto. [VOZ 2 - hombre, 45 años, España] ¿Sí? ¿A qué hora? [VOZ 1 - mujer, 34 años, España] A las once. Quieren hablar con Yolanda y con algunos socios. [pausa breve] [VOZ 2 - hombre, 45 años, España] Entonces voy a llegar un poco antes para ayudar a preparar todo."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 136,
+            "hablantes": 2,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "34",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "45",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ambiente de huerto",
+            "reproducciones": 2
+          },
+          "sobrantes": 0,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Conversación 1: ¿Desde cuándo espera una parcela el hombre?",
+              "opciones": [
+                "Desde marzo.",
+                "Desde septiembre.",
+                "Desde la semana pasada."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Todavía no, estoy en la lista de espera desde marzo.»",
+              "fraseSoporte": "Todavía no, estoy en la lista de espera desde marzo."
+            },
+            {
+              "num": 2,
+              "enunciado": "Conversación 2: ¿Qué le recomienda el hombre a la mujer?",
+              "opciones": [
+                "Regar las lechugas por la tarde.",
+                "Comprar lechugas más grandes.",
+                "Regar las lechugas por la mañana temprano."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Pues mejor riégalas por la mañana temprano, porque con el sol de la tarde el agua desaparece muy rápido.»",
+              "fraseSoporte": "Pues mejor riégalas por la mañana temprano, porque con el sol de la tarde el agua desaparece muy rápido."
+            },
+            {
+              "num": 3,
+              "enunciado": "Conversación 3: ¿Qué va a hacer el hombre con los tomates?",
+              "opciones": [
+                "Venderlos en el mercado.",
+                "Preparar salsa para el invierno.",
+                "Plantarlos otra vez."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Voy a preparar salsa para todo el invierno.»",
+              "fraseSoporte": "Voy a preparar salsa para todo el invierno."
+            },
+            {
+              "num": 4,
+              "enunciado": "Conversación 4: ¿Por qué no puede ir el hombre al taller?",
+              "opciones": [
+                "Porque trabaja hasta tarde.",
+                "Porque está enfermo.",
+                "Porque tiene que acompañar a su hija al dentista."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «No puedo, tengo que acompañar a mi hija al dentista.»",
+              "fraseSoporte": "No puedo, tengo que acompañar a mi hija al dentista."
+            },
+            {
+              "num": 5,
+              "enunciado": "Conversación 5: ¿Qué tiene que llevar cada socio al huerto?",
+              "opciones": [
+                "Guantes.",
+                "Una pala.",
+                "Una manguera."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Las pone la asociación, solo tienes que traer guantes.»",
+              "fraseSoporte": "Las pone la asociación, solo tienes que traer guantes."
+            },
+            {
+              "num": 6,
+              "enunciado": "Conversación 6: ¿A quién quiere entrevistar la televisión?",
+              "opciones": [
+                "A todos los vecinos.",
+                "A Yolanda y a algunos socios.",
+                "Solo a los niños del colegio."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Quieren hablar con Yolanda y con algunos socios.»",
+              "fraseSoporte": "Quieren hablar con Yolanda y con algunos socios."
+            }
+          ],
+          "atomoId": "A2-A1-013"
+        },
+        {
+          "num": 2,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar seis anuncios o fragmentos de un programa de radio y tiene que responder a seis preguntas. Cada audición se repite dos veces. Lea las preguntas (de la 1 a la 6) y seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "tipoAudio": "titular radiofónico",
+          "subgenero": "anuncios de una radio local",
+          "genero": "titular radiofónico",
+          "ambito": "público",
+          "subtema": "seis avisos de la radio del barrio",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 45 años, España] Este sábado el huerto de La Florida abre sus puertas a todos los vecinos. [VOZ 1 - mujer, 45 años, España] Hay visitas guiadas a las diez y a las doce, y los niños pueden plantar su primera semilla. [VOZ 1 - mujer, 45 años, España] La entrada es libre y no hace falta apuntarse antes. [pausa breve] [VOZ 1 - mujer, 45 años, España] Se recomienda llevar ropa cómoda.\n[pausa 2 s]\n[AUDIO 2] [VOZ 1 - mujer, 45 años, España] Atención, vecinos: el martes se corta el agua en las calles cercanas a la plaza por una obra. [VOZ 1 - mujer, 45 años, España] El huerto tampoco va a tener agua ese día. [VOZ 1 - mujer, 45 años, España] Por eso los socios deben regar el lunes por la tarde. [pausa breve] [VOZ 1 - mujer, 45 años, España] El ayuntamiento pide disculpas por las molestias.\n[pausa 2 s]\n[AUDIO 3] [VOZ 1 - mujer, 45 años, España] Este es el tiempo para mañana: por la mañana, cielo despejado y mucho sol. [VOZ 1 - mujer, 45 años, España] Por la tarde va a llover con fuerza en toda la ciudad. [VOZ 1 - mujer, 45 años, España] Las temperaturas bajan y no pasan de doce grados. [pausa breve] [VOZ 1 - mujer, 45 años, España] Lleve paraguas si sale de casa.\n[pausa 2 s]\n[AUDIO 4] [VOZ 1 - mujer, 45 años, España] La asociación del huerto busca voluntarios para repartir verduras en el comedor social del barrio. [VOZ 1 - mujer, 45 años, España] El reparto es los miércoles, de cuatro a seis de la tarde. [VOZ 1 - mujer, 45 años, España] Las personas interesadas pueden llamar al 963 120 450. [pausa breve] [VOZ 1 - mujer, 45 años, España] También pueden escribir un mensaje a la asociación.\n[pausa 2 s]\n[AUDIO 5] [VOZ 1 - mujer, 45 años, España] Un vecino ha encontrado unas llaves con una zanahoria de plástico cerca de la entrada del huerto. [VOZ 1 - mujer, 45 años, España] Si son suyas, puede recogerlas en la cafetería de la esquina. [VOZ 1 - mujer, 45 años, España] La cafetería abre todos los días a partir de las siete. [pausa breve] [VOZ 1 - mujer, 45 años, España] Hay que decir cómo es el llavero.\n[pausa 2 s]\n[AUDIO 6] [VOZ 1 - mujer, 45 años, España] Esta tarde el colegio San Vicente celebra una fiesta de la fruta y la verdura. [VOZ 1 - mujer, 45 años, España] Los niños han preparado un mercado con productos del huerto y venden zumos a un euro. [VOZ 1 - mujer, 45 años, España] Todo el dinero es para comprar libros nuevos para la biblioteca del colegio. [pausa breve] [VOZ 1 - mujer, 45 años, España] La fiesta empieza a las cinco.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 47,
+              "duracionS": 28,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 45 años, España] Este sábado el huerto de La Florida abre sus puertas a todos los vecinos. [VOZ 1 - mujer, 45 años, España] Hay visitas guiadas a las diez y a las doce, y los niños pueden plantar su primera semilla. [VOZ 1 - mujer, 45 años, España] La entrada es libre y no hace falta apuntarse antes. [pausa breve] [VOZ 1 - mujer, 45 años, España] Se recomienda llevar ropa cómoda."
+            },
+            {
+              "n": 2,
+              "palabras": 45,
+              "duracionS": 27,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 45 años, España] Atención, vecinos: el martes se corta el agua en las calles cercanas a la plaza por una obra. [VOZ 1 - mujer, 45 años, España] El huerto tampoco va a tener agua ese día. [VOZ 1 - mujer, 45 años, España] Por eso los socios deben regar el lunes por la tarde. [pausa breve] [VOZ 1 - mujer, 45 años, España] El ayuntamiento pide disculpas por las molestias."
+            },
+            {
+              "n": 3,
+              "palabras": 41,
+              "duracionS": 25,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 45 años, España] Este es el tiempo para mañana: por la mañana, cielo despejado y mucho sol. [VOZ 1 - mujer, 45 años, España] Por la tarde va a llover con fuerza en toda la ciudad. [VOZ 1 - mujer, 45 años, España] Las temperaturas bajan y no pasan de doce grados. [pausa breve] [VOZ 1 - mujer, 45 años, España] Lleve paraguas si sale de casa."
+            },
+            {
+              "n": 4,
+              "palabras": 44,
+              "duracionS": 26,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 45 años, España] La asociación del huerto busca voluntarios para repartir verduras en el comedor social del barrio. [VOZ 1 - mujer, 45 años, España] El reparto es los miércoles, de cuatro a seis de la tarde. [VOZ 1 - mujer, 45 años, España] Las personas interesadas pueden llamar al 963 120 450. [pausa breve] [VOZ 1 - mujer, 45 años, España] También pueden escribir un mensaje a la asociación."
+            },
+            {
+              "n": 5,
+              "palabras": 46,
+              "duracionS": 28,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 45 años, España] Un vecino ha encontrado unas llaves con una zanahoria de plástico cerca de la entrada del huerto. [VOZ 1 - mujer, 45 años, España] Si son suyas, puede recogerlas en la cafetería de la esquina. [VOZ 1 - mujer, 45 años, España] La cafetería abre todos los días a partir de las siete. [pausa breve] [VOZ 1 - mujer, 45 años, España] Hay que decir cómo es el llavero."
+            },
+            {
+              "n": 6,
+              "palabras": 50,
+              "duracionS": 30,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 45 años, España] Esta tarde el colegio San Vicente celebra una fiesta de la fruta y la verdura. [VOZ 1 - mujer, 45 años, España] Los niños han preparado un mercado con productos del huerto y venden zumos a un euro. [VOZ 1 - mujer, 45 años, España] Todo el dinero es para comprar libros nuevos para la biblioteca del colegio. [pausa breve] [VOZ 1 - mujer, 45 años, España] La fiesta empieza a las cinco."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 164,
+            "hablantes": 1,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "45",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "formal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "sobrantes": 0,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Mensaje 1: ¿A qué hora son las visitas guiadas?",
+              "opciones": [
+                "A las diez y a las doce.",
+                "A las doce y a las cuatro.",
+                "Solo a las diez."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Hay visitas guiadas a las diez y a las doce, y los niños pueden plantar su primera semilla.»",
+              "fraseSoporte": "Hay visitas guiadas a las diez y a las doce, y los niños pueden plantar su primera semilla."
+            },
+            {
+              "num": 2,
+              "enunciado": "Mensaje 2: ¿Cuándo deben regar los socios?",
+              "opciones": [
+                "El martes por la mañana.",
+                "El lunes por la tarde.",
+                "El miércoles por la noche."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Por eso los socios deben regar el lunes por la tarde.»",
+              "fraseSoporte": "Por eso los socios deben regar el lunes por la tarde."
+            },
+            {
+              "num": 3,
+              "enunciado": "Mensaje 3: ¿Qué tiempo va a hacer mañana por la tarde?",
+              "opciones": [
+                "Va a hacer mucho sol.",
+                "Va a nevar en la ciudad.",
+                "Va a llover con fuerza."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Por la tarde va a llover con fuerza en toda la ciudad.»",
+              "fraseSoporte": "Por la tarde va a llover con fuerza en toda la ciudad."
+            },
+            {
+              "num": 4,
+              "enunciado": "Mensaje 4: ¿Qué día es el reparto de verduras?",
+              "opciones": [
+                "Los miércoles.",
+                "Los sábados.",
+                "Los viernes."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «El reparto es los miércoles, de cuatro a seis de la tarde.»",
+              "fraseSoporte": "El reparto es los miércoles, de cuatro a seis de la tarde."
+            },
+            {
+              "num": 5,
+              "enunciado": "Mensaje 5: ¿Dónde puede recoger sus llaves el dueño?",
+              "opciones": [
+                "En la oficina de la asociación.",
+                "En la cafetería de la esquina.",
+                "En la entrada del huerto."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Si son suyas, puede recogerlas en la cafetería de la esquina.»",
+              "fraseSoporte": "Si son suyas, puede recogerlas en la cafetería de la esquina."
+            },
+            {
+              "num": 6,
+              "enunciado": "Mensaje 6: ¿Para qué es el dinero de la fiesta?",
+              "opciones": [
+                "Para comprar libros nuevos.",
+                "Para pagar el huerto.",
+                "Para comprar zumos."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Todo el dinero es para comprar libros nuevos para la biblioteca del colegio.»",
+              "fraseSoporte": "Todo el dinero es para comprar libros nuevos para la biblioteca del colegio."
+            }
+          ],
+          "atomoId": "A2-A2-013"
+        },
+        {
+          "num": 3,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar una conversación entre dos personas. Indique si los enunciados (del 1 al 6) se refieren a la primera persona (A), a la segunda (B) o a ninguno de los dos (C). Escuchará la conversación dos veces.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "tipoAudio": "conversación informal",
+          "subgenero": "noticias personales",
+          "genero": "conversación informal",
+          "ambito": "público",
+          "subtema": "dos socios del huerto hablan de sus planes del fin de semana",
+          "guion": "[AUDIO 1] [ruido de fondo: ambiente de cafetería] [VOZ 1 - mujer, 36 años, España] Hola, Nacho, ¿qué tal? Hace tiempo que no te veo por el huerto. [VOZ 2 - hombre, 33 años, España] Hola, Amaya. He estado muy ocupado en el trabajo, pero este sábado voy a ir a regar mi parcela. Tengo tomates y pimientos, y los tomates están enormes. [VOZ 1 - mujer, 36 años, España] ¡Qué bien! Yo todavía estoy empezando. Tengo la parcela desde hace solo dos meses y he plantado sobre todo flores, porque me gustan mucho los colores. [VOZ 2 - hombre, 33 años, España] Yo tengo la parcela desde hace dos años. Al principio no sabía nada y se me murieron muchas plantas. [VOZ 1 - mujer, 36 años, España] A mí también me pasó con unas lechugas. ¿Tú vas a ir al taller del domingo? Es sobre cómo hacer abono con restos de comida. [VOZ 2 - hombre, 33 años, España] Me interesa mucho, pero no puedo. El domingo tengo que visitar a mi madre, que vive en Alicante. ¿Y tú? [VOZ 1 - mujer, 36 años, España] Yo sí voy. Voy a llevar a mis dos hijos, porque en el taller hay una actividad para niños con lombrices. [VOZ 2 - hombre, 33 años, España] Qué divertido. Oye, ¿y el sábado por la mañana no vienes? Vamos a limpiar los caminos entre las parcelas. [pausa breve] [VOZ 1 - mujer, 36 años, España] No puedo, trabajo hasta las dos. Pero por la tarde puedo pasar un rato y ayudar con el riego. [VOZ 2 - hombre, 33 años, España] Perfecto. Yo llego a las diez y me quedo hasta las cinco, así que nos vemos allí. [VOZ 1 - mujer, 36 años, España] Genial. Por cierto, Yolanda me ha dicho que van a poner un banco nuevo para descansar. [VOZ 2 - hombre, 33 años, España] Ya era hora, porque ahora solo hay una piedra grande donde sentarse. Hasta el sábado, entonces.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 239,
+              "duracionS": 143,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 36 años, España] Hola, Nacho, ¿qué tal? Hace tiempo que no te veo por el huerto. [VOZ 2 - hombre, 33 años, España] Hola, Amaya. He estado muy ocupado en el trabajo, pero este sábado voy a ir a regar mi parcela. Tengo tomates y pimientos, y los tomates están enormes. [VOZ 1 - mujer, 36 años, España] ¡Qué bien! Yo todavía estoy empezando. Tengo la parcela desde hace solo dos meses y he plantado sobre todo flores, porque me gustan mucho los colores. [VOZ 2 - hombre, 33 años, España] Yo tengo la parcela desde hace dos años. Al principio no sabía nada y se me murieron muchas plantas. [VOZ 1 - mujer, 36 años, España] A mí también me pasó con unas lechugas. ¿Tú vas a ir al taller del domingo? Es sobre cómo hacer abono con restos de comida. [VOZ 2 - hombre, 33 años, España] Me interesa mucho, pero no puedo. El domingo tengo que visitar a mi madre, que vive en Alicante. ¿Y tú? [VOZ 1 - mujer, 36 años, España] Yo sí voy. Voy a llevar a mis dos hijos, porque en el taller hay una actividad para niños con lombrices. [VOZ 2 - hombre, 33 años, España] Qué divertido. Oye, ¿y el sábado por la mañana no vienes? Vamos a limpiar los caminos entre las parcelas. [pausa breve] [VOZ 1 - mujer, 36 años, España] No puedo, trabajo hasta las dos. Pero por la tarde puedo pasar un rato y ayudar con el riego. [VOZ 2 - hombre, 33 años, España] Perfecto. Yo llego a las diez y me quedo hasta las cinco, así que nos vemos allí. [VOZ 1 - mujer, 36 años, España] Genial. Por cierto, Yolanda me ha dicho que van a poner un banco nuevo para descansar. [VOZ 2 - hombre, 33 años, España] Ya era hora, porque ahora solo hay una piedra grande donde sentarse. Hasta el sábado, entonces."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 143,
+            "hablantes": 2,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "36",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "33",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ambiente de cafetería",
+            "reproducciones": 2
+          },
+          "parejas": [
+            {
+              "enunciado": "¿Quién tiene una parcela desde hace dos años?",
+              "corresponde": "Hombre."
+            },
+            {
+              "enunciado": "¿Quién ha plantado sobre todo flores?",
+              "corresponde": "Mujer."
+            },
+            {
+              "enunciado": "¿Quién va a visitar a su madre el domingo?",
+              "corresponde": "Hombre."
+            },
+            {
+              "enunciado": "¿Quién va a llevar a sus hijos al taller?",
+              "corresponde": "Mujer."
+            },
+            {
+              "enunciado": "¿Quién trabaja hasta las dos el sábado?",
+              "corresponde": "Mujer."
+            },
+            {
+              "enunciado": "¿Quién habla del precio de la parcela?",
+              "corresponde": "Ninguno de los dos."
+            }
+          ],
+          "sobrantes": 0,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Quién tiene una parcela desde hace dos años?",
+              "opciones": [
+                "Hombre.",
+                "Mujer.",
+                "Ninguno de los dos."
+              ],
+              "correcta": 0,
+              "justificacion": "El hombre dice: «Yo tengo la parcela desde hace dos años.»",
+              "fraseSoporte": "Yo tengo la parcela desde hace dos años."
+            },
+            {
+              "num": 2,
+              "enunciado": "¿Quién ha plantado sobre todo flores?",
+              "opciones": [
+                "Ninguno de los dos.",
+                "Mujer.",
+                "Hombre."
+              ],
+              "correcta": 1,
+              "justificacion": "La mujer dice: «he plantado sobre todo flores, porque me gustan mucho los colores.»",
+              "fraseSoporte": "he plantado sobre todo flores, porque me gustan mucho los colores."
+            },
+            {
+              "num": 3,
+              "enunciado": "¿Quién va a visitar a su madre el domingo?",
+              "opciones": [
+                "Mujer.",
+                "Hombre.",
+                "Ninguno de los dos."
+              ],
+              "correcta": 1,
+              "justificacion": "El hombre dice: «El domingo tengo que visitar a mi madre, que vive en Alicante.»",
+              "fraseSoporte": "El domingo tengo que visitar a mi madre, que vive en Alicante."
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Quién va a llevar a sus hijos al taller?",
+              "opciones": [
+                "Hombre.",
+                "Ninguno de los dos.",
+                "Mujer."
+              ],
+              "correcta": 2,
+              "justificacion": "La mujer dice: «Voy a llevar a mis dos hijos, porque en el taller hay una actividad para niños con lombrices.»",
+              "fraseSoporte": "Voy a llevar a mis dos hijos, porque en el taller hay una actividad para niños con lombrices."
+            },
+            {
+              "num": 5,
+              "enunciado": "¿Quién trabaja hasta las dos el sábado?",
+              "opciones": [
+                "Ninguno de los dos.",
+                "Hombre.",
+                "Mujer."
+              ],
+              "correcta": 2,
+              "justificacion": "La mujer dice: «No puedo, trabajo hasta las dos.»",
+              "fraseSoporte": "No puedo, trabajo hasta las dos."
+            },
+            {
+              "num": 6,
+              "enunciado": "¿Quién habla del precio de la parcela?",
+              "opciones": [
+                "Ninguno de los dos.",
+                "Mujer.",
+                "Hombre."
+              ],
+              "correcta": 0,
+              "justificacion": "En la conversación nadie menciona el precio de la parcela.",
+              "fraseSoporte": "En la conversación nadie habla del precio de la parcela."
+            }
+          ],
+          "atomoId": "A2-A3-014"
+        },
+        {
+          "num": 4,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar siete mensajes. Cada mensaje se repite dos veces. Seleccione el enunciado (de la A a la J) que corresponde a cada mensaje (del 1 al 7). Hay diez enunciados. Seleccione siete.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "tipoAudio": "mensaje de contestador",
+          "subgenero": "mensajes de contestador",
+          "genero": "mensaje de contestador",
+          "ambito": "público",
+          "subtema": "siete mensajes de voz de personas relacionadas con el huerto",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 35 años, España] Hola, soy Yolanda, de la asociación del huerto. [VOZ 1 - mujer, 35 años, España] Te llamo para decirte que ya hay una parcela libre. [VOZ 1 - mujer, 35 años, España] Tienes que pasar por el local de la asociación antes del viernes con tu documento de identidad. [pausa breve] [VOZ 1 - mujer, 35 años, España] Si no, la damos a la siguiente persona de la lista.\n[pausa 2 s]\n[AUDIO 2] [VOZ 2 - hombre, 28 años, España] Hola, Biel, soy Nacho. [VOZ 2 - hombre, 28 años, España] Mañana hemos quedado para plantar los tomates a las nueve, pero ha llovido toda la noche y la tierra está muy mojada. [VOZ 2 - hombre, 28 años, España] Mejor lo dejamos para el domingo. [pausa breve] [VOZ 2 - hombre, 28 años, España] Dime si puedes.\n[pausa 2 s]\n[AUDIO 3] [VOZ 3 - mujer, 50 años, España] Buenas tardes, le llamo de la tienda Verde Vida. [VOZ 3 - mujer, 50 años, España] Las semillas de albahaca que encargó ya han llegado. [VOZ 3 - mujer, 50 años, España] Puede recogerlas hasta el sábado a las ocho de la tarde. [pausa breve] [VOZ 3 - mujer, 50 años, España] La tienda cierra los domingos.\n[pausa 2 s]\n[AUDIO 4] [VOZ 4 - hombre, 60 años, España] Hola a todos, soy Fidel. [VOZ 4 - hombre, 60 años, España] Os recuerdo que el sábado hay comida en el huerto. [VOZ 4 - hombre, 60 años, España] Cada uno trae un plato y algo de beber, y yo hago una tortilla. [pausa breve] [VOZ 4 - hombre, 60 años, España] Si queréis venir con vuestra familia, no hay problema.\n[pausa 2 s]\n[AUDIO 5] [VOZ 5 - mujer, 29 años, España] Hola, Elvira, soy Olivia. [VOZ 5 - mujer, 29 años, España] Esta semana no puedo ir a regar tu parcela porque tengo gripe y estoy en la cama. [VOZ 5 - mujer, 29 años, España] Perdona las molestias. [pausa breve] [VOZ 5 - mujer, 29 años, España] Pídele el favor a otra persona del huerto, por favor.\n[pausa 2 s]\n[AUDIO 6] [VOZ 6 - hombre, 40 años, España] Buenos días, soy el técnico del ayuntamiento. [VOZ 6 - hombre, 40 años, España] Mañana a las diez voy a revisar el depósito de agua del huerto. [VOZ 6 - hombre, 40 años, España] Tiene que haber alguien en la puerta a esa hora para abrirme. [pausa breve] [VOZ 6 - hombre, 40 años, España] Mi teléfono es el 600 111 222.\n[pausa 2 s]\n[AUDIO 7] [VOZ 7 - mujer, 38 años, España] Hola, soy Alma. [VOZ 7 - mujer, 38 años, España] Tengo dos entradas gratis para la feria de productos del campo del domingo, pero no puedo ir porque trabajo. [VOZ 7 - mujer, 38 años, España] ¿Quieres ir tú con tu hermana? [pausa breve] [VOZ 7 - mujer, 38 años, España] La feria abre a las once.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 46,
+              "duracionS": 28,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 35 años, España] Hola, soy Yolanda, de la asociación del huerto. [VOZ 1 - mujer, 35 años, España] Te llamo para decirte que ya hay una parcela libre. [VOZ 1 - mujer, 35 años, España] Tienes que pasar por el local de la asociación antes del viernes con tu documento de identidad. [pausa breve] [VOZ 1 - mujer, 35 años, España] Si no, la damos a la siguiente persona de la lista."
+            },
+            {
+              "n": 2,
+              "palabras": 35,
+              "duracionS": 21,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 2 - hombre, 28 años, España] Hola, Biel, soy Nacho. [VOZ 2 - hombre, 28 años, España] Mañana hemos quedado para plantar los tomates a las nueve, pero ha llovido toda la noche y la tierra está muy mojada. [VOZ 2 - hombre, 28 años, España] Mejor lo dejamos para el domingo. [pausa breve] [VOZ 2 - hombre, 28 años, España] Dime si puedes."
+            },
+            {
+              "n": 3,
+              "palabras": 34,
+              "duracionS": 20,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 3 - mujer, 50 años, España] Buenas tardes, le llamo de la tienda Verde Vida. [VOZ 3 - mujer, 50 años, España] Las semillas de albahaca que encargó ya han llegado. [VOZ 3 - mujer, 50 años, España] Puede recogerlas hasta el sábado a las ocho de la tarde. [pausa breve] [VOZ 3 - mujer, 50 años, España] La tienda cierra los domingos."
+            },
+            {
+              "n": 4,
+              "palabras": 38,
+              "duracionS": 23,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 4 - hombre, 60 años, España] Hola a todos, soy Fidel. [VOZ 4 - hombre, 60 años, España] Os recuerdo que el sábado hay comida en el huerto. [VOZ 4 - hombre, 60 años, España] Cada uno trae un plato y algo de beber, y yo hago una tortilla. [pausa breve] [VOZ 4 - hombre, 60 años, España] Si queréis venir con vuestra familia, no hay problema."
+            },
+            {
+              "n": 5,
+              "palabras": 34,
+              "duracionS": 20,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 5 - mujer, 29 años, España] Hola, Elvira, soy Olivia. [VOZ 5 - mujer, 29 años, España] Esta semana no puedo ir a regar tu parcela porque tengo gripe y estoy en la cama. [VOZ 5 - mujer, 29 años, España] Perdona las molestias. [pausa breve] [VOZ 5 - mujer, 29 años, España] Pídele el favor a otra persona del huerto, por favor."
+            },
+            {
+              "n": 6,
+              "palabras": 39,
+              "duracionS": 23,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 6 - hombre, 40 años, España] Buenos días, soy el técnico del ayuntamiento. [VOZ 6 - hombre, 40 años, España] Mañana a las diez voy a revisar el depósito de agua del huerto. [VOZ 6 - hombre, 40 años, España] Tiene que haber alguien en la puerta a esa hora para abrirme. [pausa breve] [VOZ 6 - hombre, 40 años, España] Mi teléfono es el 600 111 222."
+            },
+            {
+              "n": 7,
+              "palabras": 34,
+              "duracionS": 20,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 7 - mujer, 38 años, España] Hola, soy Alma. [VOZ 7 - mujer, 38 años, España] Tengo dos entradas gratis para la feria de productos del campo del domingo, pero no puedo ir porque trabajo. [VOZ 7 - mujer, 38 años, España] ¿Quieres ir tú con tu hermana? [pausa breve] [VOZ 7 - mujer, 38 años, España] La feria abre a las once."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 155,
+            "hablantes": 7,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "35",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "28",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "50",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "60",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "29",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "40",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "38",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "formal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "parejas": [
+            {
+              "enunciado": "Una persona explica que está enferma y no puede hacer un favor",
+              "corresponde": "A"
+            },
+            {
+              "enunciado": "Una persona pide ayuda para mover unas macetas pesadas",
+              "corresponde": "B"
+            },
+            {
+              "enunciado": "Una tienda avisa de que ya se puede recoger un pedido",
+              "corresponde": "C"
+            },
+            {
+              "enunciado": "Una persona ofrece unas entradas gratis para una feria",
+              "corresponde": "D"
+            },
+            {
+              "enunciado": "Una asociación avisa de que ya hay una parcela libre",
+              "corresponde": "E"
+            },
+            {
+              "enunciado": "El ayuntamiento anuncia que cierra el huerto en agosto",
+              "corresponde": "F"
+            },
+            {
+              "enunciado": "Se recuerda una comida con los vecinos",
+              "corresponde": "G"
+            },
+            {
+              "enunciado": "Un técnico va a revisar el depósito de agua",
+              "corresponde": "H"
+            },
+            {
+              "enunciado": "Se cambia el día de una actividad por el mal tiempo",
+              "corresponde": "I"
+            },
+            {
+              "enunciado": "Un taller para niños cambia de hora",
+              "corresponde": "J"
+            }
+          ],
+          "sobrantes": 3,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Mensaje 1",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 4,
+              "justificacion": "La asociación avisa de que ya hay una parcela libre.",
+              "fraseSoporte": "Te llamo para decirte que ya hay una parcela libre."
+            },
+            {
+              "num": 2,
+              "enunciado": "Mensaje 2",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 8,
+              "justificacion": "El plan de plantar los tomates pasa al domingo porque ha llovido.",
+              "fraseSoporte": "Mejor lo dejamos para el domingo."
+            },
+            {
+              "num": 3,
+              "enunciado": "Mensaje 3",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 2,
+              "justificacion": "La tienda avisa de que las semillas ya se pueden recoger.",
+              "fraseSoporte": "Las semillas de albahaca que encargó ya han llegado."
+            },
+            {
+              "num": 4,
+              "enunciado": "Mensaje 4",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 6,
+              "justificacion": "Se recuerda la comida del sábado en el huerto.",
+              "fraseSoporte": "Os recuerdo que el sábado hay comida en el huerto."
+            },
+            {
+              "num": 5,
+              "enunciado": "Mensaje 5",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 0,
+              "justificacion": "Olivia no puede regar la parcela porque está enferma.",
+              "fraseSoporte": "Esta semana no puedo ir a regar tu parcela porque tengo gripe y estoy en la cama."
+            },
+            {
+              "num": 6,
+              "enunciado": "Mensaje 6",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 7,
+              "justificacion": "Un técnico va a revisar el depósito de agua.",
+              "fraseSoporte": "Mañana a las diez voy a revisar el depósito de agua del huerto."
+            },
+            {
+              "num": 7,
+              "enunciado": "Mensaje 7",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 3,
+              "justificacion": "Alma ofrece dos entradas gratis para la feria.",
+              "fraseSoporte": "Tengo dos entradas gratis para la feria de productos del campo del domingo, pero no puedo ir porque trabajo."
+            }
+          ],
+          "atomoId": "A2-A4-013"
+        }
+      ]
+    },
+    {
+      "prueba": 3,
+      "nombre": "Expresión e interacción escritas",
+      "duracion": 45,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Interacción escrita",
+          "tipo": "interacción escrita",
+          "genero": "mensaje",
+          "subgenero": "respuesta a una invitación",
+          "ambito": "público",
+          "subtema": "invitación a un taller de abono en el huerto del barrio",
+          "situacion": "Su vecino Fidel le ha enviado un mensaje para invitarle a un taller de abono en el huerto urbano del barrio. Usted quiere contestarle.",
+          "destinatario": "Su vecino Fidel.",
+          "proposito": "Responder a la invitación, explicar si puede ir y pedir información sobre el taller.",
+          "instrucciones": "",
+          "puntosGuia": [
+            "Agradecer la invitación",
+            "Decir si puede ir y explicar por qué",
+            "Preguntar qué tiene que llevar",
+            "Proponer ir juntos al huerto",
+            "Despedirse"
+          ],
+          "minPalabras": 60,
+          "maxPalabras": 70,
+          "material": {
+            "tipo": "texto",
+            "contenido": "Hola, vecino: El sábado 14 hacemos en el huerto un taller para aprender a hacer abono con restos de comida. Empieza a las diez y dura dos horas. Es gratis, pero hay que apuntarse antes del jueves. ¿Quieres venir? Yo voy en bicicleta desde la plaza. Un abrazo, Fidel.",
+            "palabras": 49,
+            "guionAudio": null
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Agradece la invitación, dice si puede ir y por qué, pregunta qué tiene que llevar y propone ir juntos al huerto."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No dice si puede asistir al taller o no pregunta nada sobre lo que tiene que llevar, o no propone ir juntos."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia y cohesión",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Organiza el mensaje con saludo, agradecimiento, respuesta, pregunta, propuesta y despedida; usa conectores como pero, porque, así que."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "El mensaje no tiene orden lógico ni conectores, y falta alguna parte importante."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección gramatical y léxica",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente el presente, ir a + infinitivo y las formas de pedir y proponer (¿puedo...?, ¿quedamos...?), con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Confunde los tiempos verbales o comete errores de concordancia que dificultan entender si puede ir o no."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Utiliza léxico de actividades y del barrio (taller, huerto, sábado, apuntarse, quedar, llevar) para expresar la respuesta y las preguntas."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra las palabras necesarias para explicar por qué no puede ir ni para preguntar qué tiene que llevar."
+                }
+              ]
+            }
+          ],
+          "modeloRespuesta": "Hola, Fidel:\nMuchas gracias por la invitación. Me gusta mucho la idea, pero el sábado por la mañana tengo que acompañar a mi madre al médico y no puedo llegar a las diez. ¿Puedo ir más tarde? Quiero apuntarme y también saber qué tengo que llevar. ¿Necesito guantes? Si vas en bicicleta, podemos quedar en la plaza y ir juntos. Un abrazo, Li Wei.",
+          "atomoId": "A2-E1-013"
+        },
+        {
+          "num": 2,
+          "titulo": "Expresión escrita",
+          "tipo": "expresión escrita",
+          "genero": "texto biográfico",
+          "subgenero": "la historia de una vecina",
+          "ambito": "público",
+          "subtema": "biografía de la fundadora de un huerto urbano",
+          "situacion": "En esta tarea se ofrecen dos opciones y usted elige una: escribir un texto biográfico o narrativo sobre una experiencia pasada.",
+          "destinatario": "Los lectores del boletín del barrio.",
+          "proposito": "Escribir entre 70 y 80 palabras con la biografía de una persona y la creación del huerto.",
+          "instrucciones": "",
+          "puntosGuia": [
+            "Decir quién es y dónde nació",
+            "Contar qué estudió y en qué trabajó",
+            "Explicar qué propuso a los vecinos y cómo empezó",
+            "Describir cómo es el huerto hoy",
+            "Terminar con una valoración de la persona"
+          ],
+          "minPalabras": 70,
+          "maxPalabras": 80,
+          "material": {
+            "tipo": "grafico",
+            "contenido": "Opción A: Cuente la primera vez que usted cultivó una planta o visitó un huerto: dónde fue y qué hizo.\nOpción B: Escriba la biografía de Yolanda con estos datos y la foto.\n[FOTOGRAFÍA 25: una mujer mayor con sombrero de paja sonríe en un huerto, con una regadera en la mano, entre filas de lechugas].\nDatos: Yolanda Ferrer. nació en Teruel. estudió Biología y fue profesora durante treinta años. propuso a los vecinos plantar verduras en un solar vacío. hoy el huerto tiene treinta y cinco parcelas.",
+            "palabras": 88,
+            "guionAudio": null
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Escribe la biografía de Yolanda con los datos del estímulo (origen, estudios, profesión, propuesta de los vecinos y huerto actual) y añade una valoración final."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No utiliza los datos ni ordena la vida de la persona, o se olvida de la creación del huerto que pide el estímulo."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia y cohesión",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sigue el orden cronológico (nació, estudió, fue profesora, propuso, hoy) con conectores como de joven, después, al final y ahora."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Presenta los datos sin orden cronológico ni conectores, de modo que la biografía no se sigue."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección gramatical y léxica",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Combina el pretérito indefinido y el imperfecto correctamente (nació, estudió, propuso, había un solar) con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Confunde los tiempos del pasado o comete errores de concordancia que dificultan seguir la biografía."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico del trabajo y del huerto (profesora, solar, parcela, vecinos, verduras, huerto) para las 70-80 palabras."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para hablar del huerto ni de la profesión: el texto queda por debajo de la extensión exigida."
+                }
+              ]
+            }
+          ],
+          "modeloRespuesta": "Yolanda Ferrer nació en Teruel, en un pueblo pequeño. Estudió Biología y fue profesora de un instituto durante treinta años. Cuando se jubiló, vio un solar vacío y lleno de basura en su barrio. Entonces propuso a sus vecinos plantar verduras allí. Al principio casi nadie la creyó, pero después muchas personas ayudaron. Hoy el huerto tiene treinta y cinco parcelas y los vecinos se conocen mucho mejor. Yolanda es una mujer muy valiente.",
+          "atomoId": "A2-E2-013"
+        }
+      ]
+    },
+    {
+      "prueba": 4,
+      "nombre": "Expresión e interacción orales",
+      "duracion": 12,
+      "preparacion": 12,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Monólogo: mi relación con las plantas y la naturaleza",
+          "tiempo": "2-3 min",
+          "genero": "exposición de un tema",
+          "subgenero": "las plantas y la naturaleza en mi vida",
+          "ambito": "público",
+          "subtema": "",
+          "instrucciones": "Elija el tema A o el tema B y desarrolle su monólogo durante dos o tres minutos. Trate los puntos que aparecen en la lámina, sin ayuda del entrevistador.",
+          "opciones": [
+            "Tema A: Las plantas y la naturaleza en mi vida",
+            "Tema B: Cómo cuido mi barrio y mi ciudad"
+          ],
+          "propuestas": [],
+          "puntosGuia": [
+            "Qué plantas o espacios verdes hay en su casa o en su barrio",
+            "Quién los cuida y cada cuánto",
+            "Qué hace usted para cuidar la naturaleza",
+            "Qué actividad al aire libre le gusta más",
+            "Qué le gustaría cambiar en su barrio"
+          ],
+          "foto": null,
+          "cuadernilloCandidato": "LÁMINA · A2 · TAREA 1: MONÓLOGO (2-3 minutos)\nElija un tema y prepare un plan breve.\nTEMA A: LAS PLANTAS Y LA NATURALEZA EN MI VIDA\n• ¿Qué plantas o parques hay en su casa o en su barrio?\n• ¿Quién los cuida?\n• ¿Qué hace usted para cuidar la naturaleza?\n• ¿Qué actividad al aire libre le gusta más?\n• ¿Qué le gustaría cambiar?\nTEMA B: CÓMO CUIDO MI BARRIO Y MI CIUDAD\n• ¿Cómo es su barrio?\n• ¿Qué lugares verdes hay?\n• ¿Qué hace usted para mantenerlo limpio?\n• ¿Con quién colabora?\n• ¿Qué le gustaría mejorar?\nPuede escribir un esquema breve.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura",
+                "tiempo": "20 s",
+                "queHace": "Presenta los dos temas disponibles y concede al candidato el tiempo que necesite para elegir. [pausa breve]",
+                "preguntas": [
+                  "¿Cuál de los temas prefiere?",
+                  "Cuando esté listo, empiece."
+                ]
+              },
+              {
+                "fase": "Monólogo",
+                "tiempo": "2-3 min",
+                "queHace": "Cronometra en silencio y va marcando en su hoja los puntos de la lámina que el candidato ya ha cubierto.",
+                "preguntas": []
+              },
+              {
+                "fase": "Cierre",
+                "tiempo": "20 s",
+                "queHace": "Da por terminado el monólogo con un gesto amable y enlaza con la fase siguiente.",
+                "preguntas": [
+                  "Bien, ya está esta parte.",
+                  "Continuamos con la prueba."
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Tiene plantas en casa?",
+              "¿Hay algún parque cerca de su casa?",
+              "¿Quién riega las plantas?",
+              "Un poco más despacio.",
+              "¿Qué hace los fines de semana al aire libre?"
+            ],
+            "siSeBloquea": "Cuando el candidato se detiene, el entrevistador le pregunta si tiene plantas en casa o si hay un parque cerca y espera. Si el silencio continúa, lee despacio los tres primeros puntos de la lámina y le da tiempo adicional.",
+            "tiempos": "2-3 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Habla de las plantas o del cuidado de su barrio con los cinco puntos de la lámina: espacios verdes, quién los cuida, qué hace, su actividad favorita y qué cambiaría."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Solo nombra algún lugar o planta sin explicar quién lo cuida ni qué hace usted."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Mantiene el turno durante dos o tres minutos seguidos, con titubeos que no impiden entenderlo."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Le cuesta enlazar dos frases y necesita que el entrevistador le rescate con preguntas."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se comprenden los nombres de plantas y lugares (parque, jardín, huerto, flores) y las acciones, pese a su acento extranjero."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La articulación impide saber qué plantas tiene o qué hace para cuidar la naturaleza."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente el presente y los verbos de hábitos (riego, cuido, me gusta, voy) y los comparativos básicos, con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de verbos y de concordancia dificultan entender quién cuida las plantas y con qué frecuencia."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Dispone de léxico de la naturaleza y del barrio (planta, flores, parque, jardín, regar, basura, limpio)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras de plantas, lugares verdes o de limpieza: el monólogo queda muy limitado."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Ordena el monólogo (qué hay, quién lo cuida, qué hace, qué le gusta, qué cambiaría) y enlaza con porque, pero y también."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Enumera ideas sueltas sin orden ni conectores y no se puede seguir el hilo."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "Voy a hablar del tema A. En mi casa tengo cuatro plantas en el balcón y también unas flores pequeñas. Las riego yo dos veces por semana, y mi compañera de piso me ayuda los domingos. Para cuidar la naturaleza, separo la basura y no uso bolsas de plástico. Lo que más me gusta es caminar por el parque los sábados. Me gustaría tener más árboles en mi calle, porque en verano hace mucho calor.",
+          "atomoId": "A2-O1-013"
+        },
+        {
+          "num": 2,
+          "titulo": "Descripción de una fotografía: el huerto urbano del barrio",
+          "tiempo": "2-3 min",
+          "genero": "descripción de fotografía",
+          "subgenero": "el huerto urbano",
+          "ambito": "público",
+          "subtema": "",
+          "instrucciones": "Describa la fotografía del huerto urbano durante dos o tres minutos. Hable de las personas, de lo que están haciendo, de las plantas y del lugar. El entrevistador permanecerá en silencio.",
+          "opciones": [],
+          "propuestas": [],
+          "puntosGuia": [
+            "Quiénes están en el huerto y qué edad tienen",
+            "Qué hace cada persona",
+            "Qué plantas, herramientas y objetos hay",
+            "Cómo es el lugar y qué se ve al fondo",
+            "Qué le sugiere la escena"
+          ],
+          "foto": "[FOTOGRAFÍA 24: un huerto urbano en un barrio de una ciudad; cuatro personas trabajan en parcelas pequeñas; una mujer mayor riega tomates con una regadera, un hombre joven cava la tierra con una pala y dos niños recogen lechugas en un cesto; hay un depósito de agua, un cartel de madera con el nombre del huerto y, al fondo, edificios altos]",
+          "cuadernilloCandidato": "LÁMINA · A2 · TAREA 2: DESCRIPCIÓN DE UNA FOTOGRAFÍA (2-3 minutos)\nObserve el huerto y prepare lo que va a contar.\n• ¿Quiénes están? ¿Qué edad tienen?\n• ¿Qué hace cada persona?\n• ¿Qué plantas y herramientas hay?\n• ¿Cómo es el lugar?\n• ¿Qué le sugiere la escena?\nPuede escribir un esquema corto.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura",
+                "tiempo": "20 s",
+                "queHace": "Coloca la imagen delante del candidato y le concede unos segundos para mirarla antes de empezar. [pausa breve]",
+                "preguntas": [
+                  "Observe la escena.",
+                  "Puede comenzar ya."
+                ]
+              },
+              {
+                "fase": "Monólogo",
+                "tiempo": "2-3 min",
+                "queHace": "Escucha con atención sin intervenir y anota las personas, las plantas y las acciones que el candidato menciona.",
+                "preguntas": []
+              },
+              {
+                "fase": "Cierre",
+                "tiempo": "20 s",
+                "queHace": "Indica el final del tiempo y recoge la fotografía con una frase cordial.",
+                "preguntas": [
+                  "Se ha terminado el tiempo, gracias.",
+                  "Seguimos."
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Cuántas personas hay en el huerto?",
+              "¿Qué hace la mujer mayor?",
+              "¿Qué hacen los niños?",
+              "Puede repetir, por favor.",
+              "¿Qué se ve al fondo?"
+            ],
+            "siSeBloquea": "Si el candidato se queda parado, el entrevistador le pide describir a la mujer mayor. Cuando sigue sin hablar, lee las dos primeras pautas de la lámina y espera sin completar sus frases.",
+            "tiempos": "2-3 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Describe el huerto con las personas, las acciones, las plantas y el entorno, y añade una interpretación de la escena."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Habla del huerto en general sin mencionar a las personas ni lo que están haciendo."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Mantiene el turno durante los dos o tres minutos con un ritmo estable y sin cortes largos."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Produce frases sueltas y luego calla hasta que el entrevistador le ayuda."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se entienden las plantas y las acciones que menciona (tomates, lechugas, regadera, pala) pese a su acento."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Su forma de articular impide identificar las plantas ni lo que hacen las personas."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente estar + gerundio y los plurales (está regando, unos niños, las lechugas)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de número y de conjugación dificultan seguir la descripción del huerto."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Cuenta con vocabulario de huerto y plantas (regadera, pala, tomates, lechugas, cesto, depósito, parcela)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para nombrar las plantas ni los objetos: la descripción queda muy corta."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Ordena la descripción de lo general a lo particular (lugar, personas, acciones, fondo) con conectores como a la izquierda, al fondo y también."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Salta de un detalle a otro sin orden y no se entiende qué parte de la imagen describe."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "Veo un huerto en una ciudad. Hay cuatro personas. A la izquierda, una mujer mayor está regando unos tomates con una regadera. En el centro, un hombre joven está cavando la tierra con una pala. A la derecha, dos niños están recogiendo lechugas y las ponen en un cesto. Hay un depósito de agua y un cartel de madera con el nombre del huerto. Al fondo se ven edificios altos. Me parece una escena muy tranquila y los vecinos parecen contentos.",
+          "atomoId": "A2-O2-014"
+        },
+        {
+          "num": 3,
+          "titulo": "Diálogo simulado: pedir una parcela en el huerto",
+          "tiempo": "3-4 min",
+          "genero": "diálogo en situación simulada",
+          "subgenero": "pedir información en la asociación del huerto",
+          "ambito": "público",
+          "subtema": "",
+          "instrucciones": "Usted quiere tener una parcela en el huerto urbano de la fotografía de la tarea 2. Habla con Yolanda, la coordinadora de la asociación. Pídale información sobre la parcela, el precio y lo que tiene que llevar. Tiene tres o cuatro minutos; el entrevistador hace el papel de Yolanda.",
+          "opciones": [],
+          "propuestas": [],
+          "puntosGuia": [
+            "Explicar por qué quiere una parcela",
+            "Preguntar el precio y el horario",
+            "Preguntar qué tiene que llevar",
+            "Decir qué verduras quiere cultivar",
+            "Agradecer y despedirse"
+          ],
+          "foto": "[FOTOGRAFÍA 24: un huerto urbano en un barrio de una ciudad; cuatro personas trabajan en parcelas pequeñas; una mujer mayor riega tomates con una regadera, un hombre joven cava la tierra con una pala y dos niños recogen lechugas en un cesto; hay un depósito de agua, un cartel de madera con el nombre del huerto y, al fondo, edificios altos]",
+          "cuadernilloCandidato": "LÁMINA · A2 · TAREA 3: DIÁLOGO EN SITUACIÓN SIMULADA (3-4 minutos)\nSITUACIÓN: Usted quiere una parcela en el huerto urbano de su barrio. Habla con la coordinadora de la asociación.\nSU PAPEL: vecino interesado en una parcela.\nPAPEL DEL ENTREVISTADOR: Yolanda, coordinadora de la asociación.\n• Explique por qué quiere una parcela.\n• Pregunte el precio y el horario.\n• Pregunte qué tiene que llevar.\n• Diga qué verduras quiere plantar.\nPiense qué necesita saber de verdad.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura",
+                "tiempo": "30 s",
+                "queHace": "Lee la situación y señala el huerto de la fotografía. [pausa breve] Le da un minuto para ordenar sus preguntas.",
+                "preguntas": [
+                  "¿Ha entendido la situación?",
+                  "¿Empezamos ya?"
+                ]
+              },
+              {
+                "fase": "Simulación",
+                "tiempo": "2-3 min",
+                "queHace": "Interpreta a Yolanda: escucha las peticiones, pregunta detalles prácticos (cuándo puede ir, qué quiere plantar) y responde con naturalidad.",
+                "preguntas": [
+                  "¿Por qué quiere una parcela?",
+                  "¿Qué verduras quiere plantar?",
+                  "¿Ha trabajado antes en un huerto?"
+                ]
+              },
+              {
+                "fase": "Cierre",
+                "tiempo": "30 s",
+                "queHace": "Acepta el agradecimiento del candidato y concreta cuándo puede empezar. [pausa breve]",
+                "preguntas": [
+                  "Puede empezar el sábado por la mañana.",
+                  "¿Se lo apunto en la lista?"
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "La parcela cuesta veinticinco euros al año.",
+              "El huerto abre de lunes a sábado.",
+              "Tiene que traer guantes.",
+              "¿Necesita algo más?",
+              "Perdone, ¿cómo dice?"
+            ],
+            "siSeBloquea": "Si el candidato se pierde con las preguntas, Yolanda le pregunta una por una qué necesita saber. Si no sabe cómo preguntar el precio, le propone dos opciones para que elija. Nunca ofrece información que el candidato no ha pedido.",
+            "tiempos": "3-4 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Explica por qué quiere la parcela, pregunta el precio, el horario y lo que tiene que llevar, y dice qué quiere cultivar."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Menciona el huerto pero no pide información concreta ni explica qué necesita."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Mantiene el diálogo durante los tres o cuatro minutos y responde a las preguntas de Yolanda."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Deja las preguntas a medias y responde solo con sí o no."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se entienden las preguntas sobre el precio, el horario y las verduras pese a su acento extranjero."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No se entiende qué pregunta sobre el precio o el horario."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente el presente, ir a + infinitivo y las fórmulas de pedir información (¿cuánto cuesta?, ¿qué tengo que llevar?, quiero plantar)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de tiempos y de estructuras de pregunta impiden entender qué quiere saber."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Tiene léxico del huerto y de las gestiones (parcela, precio, horario, herramientas, verduras, apuntarse)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para preguntar por el precio ni para nombrar las verduras que quiere cultivar."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Ordena el diálogo (saludo, motivo, preguntas, verduras, despedida) y responde a lo que pregunta Yolanda."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Contesta con información ajena a las preguntas o no despide ni agradece."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "—Hola, Yolanda. Me llamo Li Wei y quiero una parcela en el huerto. —Hola. ¿Por qué quieres una parcela? —Porque me gusta cocinar y quiero cultivar mis verduras. ¿Cuánto cuesta una parcela? —Veinticinco euros al año. —¿Cuál es el horario? —El huerto abre de lunes a sábado. —¿Qué tengo que llevar? —Solo guantes. —Quiero plantar tomates y lechugas. Muchas gracias por todo, Yolanda. Hasta pronto.",
+          "atomoId": "A2-O3-013"
+        }
+      ]
+    }
+  ],
+  "claves": {
+    "lectura": [
+      {
+        "tarea": 1,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Ayer pasé por delante del huerto y vi que había mucha gente trabajando en las parcelas. Me gustó tanto que quiero apuntarme y tener una parcela pequeña para cultivar verduras.»",
+            "fraseSoporte": "Ayer pasé por delante del huerto y vi que había mucha gente trabajando en las parcelas. Me gustó tanto que quiero apuntarme y tener una parcela pequeña para cultivar verduras."
+          },
+          {
+            "num": 2,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Primero, quiero saber cuánto cuesta una parcela al año, porque ahora trabajo solo por las mañanas y no tengo mucho dinero.»",
+            "fraseSoporte": "Primero, quiero saber cuánto cuesta una parcela al año, porque ahora trabajo solo por las mañanas y no tengo mucho dinero."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «¿Hay alguna persona encargada de enseñar a los socios nuevos durante los primeros días?»",
+            "fraseSoporte": "¿Hay alguna persona encargada de enseñar a los socios nuevos durante los primeros días?"
+          },
+          {
+            "num": 4,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Yo puedo ir por las tardes, después de las tres, y los sábados por la mañana.»",
+            "fraseSoporte": "Yo puedo ir por las tardes, después de las tres, y los sábados por la mañana."
+          },
+          {
+            "num": 5,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Dice que los domingos todos comen juntos con las verduras que cultivan.»",
+            "fraseSoporte": "Dice que los domingos todos comen juntos con las verduras que cultivan."
+          }
+        ]
+      },
+      {
+        "tarea": 2,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Los domingos solo entran los socios»",
+            "fraseSoporte": "Los domingos solo entran los socios"
+          },
+          {
+            "num": 2,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Esta semana estoy fuera por trabajo. ¿Alguien puede pasar por mi parcela el jueves o el viernes?»",
+            "fraseSoporte": "Esta semana estoy fuera por trabajo. ¿Alguien puede pasar por mi parcela el jueves o el viernes?"
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «No ponga vinagre, porque cambia el sabor de los tomates»",
+            "fraseSoporte": "No ponga vinagre, porque cambia el sabor de los tomates"
+          },
+          {
+            "num": 4,
+            "correcta": 0,
+            "justificacion": "El texto dice: «las personas que no son socias pagan tres euros por taller»",
+            "fraseSoporte": "las personas que no son socias pagan tres euros por taller"
+          },
+          {
+            "num": 5,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Si no viene al huerto durante un mes, la asociación puede dar su parcela a otra persona»",
+            "fraseSoporte": "Si no viene al huerto durante un mes, la asociación puede dar su parcela a otra persona"
+          },
+          {
+            "num": 6,
+            "correcta": 2,
+            "justificacion": "El texto dice: «El sábado no puedo ir al taller porque tengo que llevar a mi hijo al médico a las diez»",
+            "fraseSoporte": "El sábado no puedo ir al taller porque tengo que llevar a mi hijo al médico a las diez"
+          },
+          {
+            "num": 7,
+            "correcta": 1,
+            "justificacion": "El texto dice: «hasta ahora solo había treinta y cinco»",
+            "fraseSoporte": "hasta ahora solo había treinta y cinco"
+          },
+          {
+            "num": 8,
+            "correcta": 0,
+            "justificacion": "El texto dice: «los socios pueden traer agua de casa o usar la fuente de la plaza»",
+            "fraseSoporte": "los socios pueden traer agua de casa o usar la fuente de la plaza"
+          }
+        ]
+      },
+      {
+        "tarea": 3,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 0,
+            "justificacion": "Es el texto A («Irma, jubilada»): voy todos los días antes de desayunar, porque por la mañana hace menos calor y las plantas están más frescas.",
+            "fraseSoporte": "voy todos los días antes de desayunar, porque por la mañana hace menos calor y las plantas están más frescas."
+          },
+          {
+            "num": 2,
+            "correcta": 1,
+            "justificacion": "Es el texto B («Efrén, padre de familia»): Vengo siempre con mis dos hijos, y a los niños les encanta regar y buscar caracoles.",
+            "fraseSoporte": "Vengo siempre con mis dos hijos, y a los niños les encanta regar y buscar caracoles."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "Es el texto C («Aroa, estudiante»): Soy Aroa, estudio cocina y tengo una parcela pequeña con una compañera de clase.",
+            "fraseSoporte": "Soy Aroa, estudio cocina y tengo una parcela pequeña con una compañera de clase."
+          },
+          {
+            "num": 4,
+            "correcta": 0,
+            "justificacion": "Es el texto A («Irma, jubilada»): Mis abuelos tenían un huerto en un pueblo de Teruel y de niña aprendí con ellos a plantar tomates y pimientos.",
+            "fraseSoporte": "Mis abuelos tenían un huerto en un pueblo de Teruel y de niña aprendí con ellos a plantar tomates y pimientos."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "Es el texto C («Aroa, estudiante»): El año que viene quiero preparar un curso de cocina con productos del huerto para los vecinos del barrio.",
+            "fraseSoporte": "El año que viene quiero preparar un curso de cocina con productos del huerto para los vecinos del barrio."
+          },
+          {
+            "num": 6,
+            "correcta": 1,
+            "justificacion": "Es el texto B («Efrén, padre de familia»): Con lo que cultivamos hago ensaladas y mermeladas, y las regalo a mis vecinos de escalera.",
+            "fraseSoporte": "Con lo que cultivamos hago ensaladas y mermeladas, y las regalo a mis vecinos de escalera."
+          }
+        ]
+      },
+      {
+        "tarea": 4,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Hace cuatro años, en el barrio de La Florida había un solar vacío y lleno de basura»",
+            "fraseSoporte": "Hace cuatro años, en el barrio de La Florida había un solar vacío y lleno de basura"
+          },
+          {
+            "num": 2,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Un día, una profesora jubilada llamada Yolanda Ferrer propuso en una reunión de vecinos plantar verduras en ese terreno»",
+            "fraseSoporte": "Un día, una profesora jubilada llamada Yolanda Ferrer propuso en una reunión de vecinos plantar verduras en ese terreno"
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Los vecinos compraron tierra, semillas y mangueras con el dinero de una fiesta que organizaron en la plaza»",
+            "fraseSoporte": "Los vecinos compraron tierra, semillas y mangueras con el dinero de una fiesta que organizaron en la plaza"
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Lo más difícil fue encontrar agua para las plantas»",
+            "fraseSoporte": "Lo más difícil fue encontrar agua para las plantas"
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "El texto dice: «los jueves los socios más veteranos enseñan a los nuevos cómo preparar la tierra»",
+            "fraseSoporte": "los jueves los socios más veteranos enseñan a los nuevos cómo preparar la tierra"
+          },
+          {
+            "num": 6,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Para ayudar con las nuevas parcelas, la asociación necesita voluntarios»",
+            "fraseSoporte": "Para ayudar con las nuevas parcelas, la asociación necesita voluntarios"
+          }
+        ]
+      }
+    ],
+    "auditiva": [
+      {
+        "tarea": 1,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Todavía no, estoy en la lista de espera desde marzo.»",
+            "fraseSoporte": "Todavía no, estoy en la lista de espera desde marzo."
+          },
+          {
+            "num": 2,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Pues mejor riégalas por la mañana temprano, porque con el sol de la tarde el agua desaparece muy rápido.»",
+            "fraseSoporte": "Pues mejor riégalas por la mañana temprano, porque con el sol de la tarde el agua desaparece muy rápido."
+          },
+          {
+            "num": 3,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Voy a preparar salsa para todo el invierno.»",
+            "fraseSoporte": "Voy a preparar salsa para todo el invierno."
+          },
+          {
+            "num": 4,
+            "correcta": 2,
+            "justificacion": "El texto dice: «No puedo, tengo que acompañar a mi hija al dentista.»",
+            "fraseSoporte": "No puedo, tengo que acompañar a mi hija al dentista."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Las pone la asociación, solo tienes que traer guantes.»",
+            "fraseSoporte": "Las pone la asociación, solo tienes que traer guantes."
+          },
+          {
+            "num": 6,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Quieren hablar con Yolanda y con algunos socios.»",
+            "fraseSoporte": "Quieren hablar con Yolanda y con algunos socios."
+          }
+        ]
+      },
+      {
+        "tarea": 2,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Hay visitas guiadas a las diez y a las doce, y los niños pueden plantar su primera semilla.»",
+            "fraseSoporte": "Hay visitas guiadas a las diez y a las doce, y los niños pueden plantar su primera semilla."
+          },
+          {
+            "num": 2,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Por eso los socios deben regar el lunes por la tarde.»",
+            "fraseSoporte": "Por eso los socios deben regar el lunes por la tarde."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Por la tarde va a llover con fuerza en toda la ciudad.»",
+            "fraseSoporte": "Por la tarde va a llover con fuerza en toda la ciudad."
+          },
+          {
+            "num": 4,
+            "correcta": 0,
+            "justificacion": "El texto dice: «El reparto es los miércoles, de cuatro a seis de la tarde.»",
+            "fraseSoporte": "El reparto es los miércoles, de cuatro a seis de la tarde."
+          },
+          {
+            "num": 5,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Si son suyas, puede recogerlas en la cafetería de la esquina.»",
+            "fraseSoporte": "Si son suyas, puede recogerlas en la cafetería de la esquina."
+          },
+          {
+            "num": 6,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Todo el dinero es para comprar libros nuevos para la biblioteca del colegio.»",
+            "fraseSoporte": "Todo el dinero es para comprar libros nuevos para la biblioteca del colegio."
+          }
+        ]
+      },
+      {
+        "tarea": 3,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 0,
+            "justificacion": "El hombre dice: «Yo tengo la parcela desde hace dos años.»",
+            "fraseSoporte": "Yo tengo la parcela desde hace dos años."
+          },
+          {
+            "num": 2,
+            "correcta": 1,
+            "justificacion": "La mujer dice: «he plantado sobre todo flores, porque me gustan mucho los colores.»",
+            "fraseSoporte": "he plantado sobre todo flores, porque me gustan mucho los colores."
+          },
+          {
+            "num": 3,
+            "correcta": 1,
+            "justificacion": "El hombre dice: «El domingo tengo que visitar a mi madre, que vive en Alicante.»",
+            "fraseSoporte": "El domingo tengo que visitar a mi madre, que vive en Alicante."
+          },
+          {
+            "num": 4,
+            "correcta": 2,
+            "justificacion": "La mujer dice: «Voy a llevar a mis dos hijos, porque en el taller hay una actividad para niños con lombrices.»",
+            "fraseSoporte": "Voy a llevar a mis dos hijos, porque en el taller hay una actividad para niños con lombrices."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "La mujer dice: «No puedo, trabajo hasta las dos.»",
+            "fraseSoporte": "No puedo, trabajo hasta las dos."
+          },
+          {
+            "num": 6,
+            "correcta": 0,
+            "justificacion": "En la conversación nadie menciona el precio de la parcela.",
+            "fraseSoporte": "En la conversación nadie habla del precio de la parcela."
+          }
+        ]
+      },
+      {
+        "tarea": 4,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 4,
+            "justificacion": "La asociación avisa de que ya hay una parcela libre.",
+            "fraseSoporte": "Te llamo para decirte que ya hay una parcela libre."
+          },
+          {
+            "num": 2,
+            "correcta": 8,
+            "justificacion": "El plan de plantar los tomates pasa al domingo porque ha llovido.",
+            "fraseSoporte": "Mejor lo dejamos para el domingo."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "La tienda avisa de que las semillas ya se pueden recoger.",
+            "fraseSoporte": "Las semillas de albahaca que encargó ya han llegado."
+          },
+          {
+            "num": 4,
+            "correcta": 6,
+            "justificacion": "Se recuerda la comida del sábado en el huerto.",
+            "fraseSoporte": "Os recuerdo que el sábado hay comida en el huerto."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "Olivia no puede regar la parcela porque está enferma.",
+            "fraseSoporte": "Esta semana no puedo ir a regar tu parcela porque tengo gripe y estoy en la cama."
+          },
+          {
+            "num": 6,
+            "correcta": 7,
+            "justificacion": "Un técnico va a revisar el depósito de agua.",
+            "fraseSoporte": "Mañana a las diez voy a revisar el depósito de agua del huerto."
+          },
+          {
+            "num": 7,
+            "correcta": 3,
+            "justificacion": "Alma ofrece dos entradas gratis para la feria.",
+            "fraseSoporte": "Tengo dos entradas gratis para la feria de productos del campo del domingo, pero no puedo ir porque trabajo."
+          }
+        ]
+      }
+    ]
+  },
+  "evaluacion": {
+    "grupo1": {
+      "pruebas": [
+        1,
+        3
+      ],
+      "max": 50,
+      "minimo": 30
+    },
+    "grupo2": {
+      "pruebas": [
+        2,
+        4
+      ],
+      "max": 50,
+      "minimo": 30
+    },
+    "total": 100,
+    "criterio": "APTO si ≥30,00 puntos en cada grupo"
+  },
+  "nuevo": true,
+  "fecha": "2026-12-18",
+  "generadoCon": "plantilla A2-13",
+  "rondas": 1
+}
