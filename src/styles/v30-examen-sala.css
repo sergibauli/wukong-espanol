@@ -1,0 +1,107 @@
+/* ===== v30 · Sala de examen: hoja de trabajo (prefijo exs-, y repaso de las tarjetas sx-) =====
+   El papel manda: tarjetas planas, un solo filete, sellos y brillos solo donde informan. */
+.sx {
+  --exs-papel: #fffdf6; --exs-filete: #dfc68f; --exs-tinta: #2e1a10; --exs-tinta-2: #5a3d26;
+  --exs-laca: #a3122a; --exs-jade: #1d6b3a; --exs-error: #b3261e;
+}
+
+/* Barra de la tarea, pegada arriba */
+.exs-tira {
+  position: sticky; top: calc(var(--exs-top, 0px) + 6px); z-index: 25; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  margin: 0 0 16px; padding: 8px 10px; border-radius: 14px; background: #fff8e6; border: 1px solid var(--exs-filete); box-shadow: 0 8px 16px -12px #3b1c0899;
+}
+.exs-puntos { display: flex; flex-wrap: wrap; gap: 6px; }
+.exs-punto {
+  width: 40px; height: 40px; padding: 0; border-radius: 10px; border: 1.5px solid #cdb27a; background: #fff; color: var(--exs-tinta); cursor: pointer;
+  font: 700 15px "Plus Jakarta Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+.exs-punto:hover { border-color: var(--exs-laca); }
+.exs-punto[data-estado="r"] { background: #f7dc93; border-color: #b8860b; }
+.exs-punto[data-estado="ok"] { background: var(--exs-jade); border-color: var(--exs-jade); color: #fff; }
+.exs-punto[data-estado="ko"] { background: var(--exs-error); border-color: var(--exs-error); color: #fff; text-decoration: line-through; text-decoration-thickness: 2px; }
+.exs-punto[aria-current] { box-shadow: 0 0 0 2px #fff8e6, 0 0 0 4px var(--exs-laca); }
+.exs-punto:focus-visible { outline: 3px solid var(--exs-laca); outline-offset: 3px; }
+.exs-cuenta { margin: 0; font-size: 14px; font-weight: 600; color: var(--exs-tinta-2); }
+.exs-cuenta b { font-size: 17px; font-weight: 800; color: var(--exs-tinta); font-variant-numeric: tabular-nums; }
+.exs-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.exs-acciones .sx-btn { min-height: 44px; }
+
+/* Tarjeta de pregunta */
+.sx .sx-q {
+  border-radius: 16px; padding: 16px; background: var(--exs-papel); border: 1px solid var(--exs-filete); box-shadow: 0 2px 0 #ead7a8;
+  scroll-margin-top: calc(var(--exs-top, 0px) + var(--exs-tira, 68px) + 18px); transition: border-color .2s, box-shadow .2s; outline: none;
+}
+.sx .sx-q.cur { border-color: #b8860b; box-shadow: 0 0 0 2px #e6b84a; }
+.sx .sx-q.okc { border-color: var(--exs-jade); box-shadow: 0 0 0 1px var(--exs-jade); }
+.sx .sx-q.koc { border-color: var(--exs-error); box-shadow: 0 0 0 1px var(--exs-error); }
+.sx .sx-num { width: 34px; height: 34px; border-radius: 8px; transform: none; background: var(--exs-laca); box-shadow: inset 0 0 0 1.5px #f2c14e; font: 800 16px "Plus Jakarta Sans", system-ui, sans-serif; }
+.sx .sx-enun { margin-top: 5px; font-weight: 700; font-size: 17px; line-height: 1.4; color: var(--exs-tinta); }
+.sx .sx-opts { gap: 8px; margin-top: 12px; }
+.sx .sx-opt { min-height: 48px; padding: 6px 12px 6px 8px; border-radius: 12px; font: 500 16px/1.4 "Plus Jakarta Sans", system-ui, sans-serif; background: #fff; box-shadow: inset 0 0 0 1px #dccba2; }
+.sx .sx-opt:not(:disabled):hover { transform: none; background: #fff7e2; box-shadow: inset 0 0 0 1.5px #b8860b; }
+.sx .sx-opt .l { width: 32px; height: 32px; font: 800 14px "Plus Jakarta Sans", system-ui, sans-serif; color: var(--exs-tinta); background: #f6ead0; box-shadow: none; }
+.sx .sx-opt.pick { background: #fff0c9; box-shadow: inset 0 0 0 2px var(--exs-laca); font-weight: 600; }
+.sx .sx-opt.pick .l { background: var(--exs-laca); color: #fff; box-shadow: none; }
+.sx .sx-opt.ok { background: #e6f4e6; box-shadow: inset 0 0 0 2px var(--exs-jade); }
+.sx .sx-opt.ok .l { background: var(--exs-jade); color: #fff; box-shadow: none; }
+.sx .sx-opt.ko { background: #fdeae5; box-shadow: inset 0 0 0 2px var(--exs-error); animation: none; }
+.sx .sx-opt.ko .l { background: var(--exs-error); color: #fff; box-shadow: none; }
+.sx .sx-opt.dim { opacity: 1; color: #6b5a47; background: transparent; }
+.sx .sx-opt:focus-visible { outline: 3px solid var(--exs-laca); outline-offset: 2px; }
+.sx .sx-opt.ok .tag { background: var(--exs-jade); } .sx .sx-opt.ko .tag { background: var(--exs-error); }
+.sx .sx-opts.letras .sx-opt { min-width: 48px; padding: 6px; }
+.sx .sx-opts.letras .sx-opt.dim .l { opacity: .6; }
+.sx-elegida { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: var(--exs-tinta); }
+.sx-elegida b { color: var(--exs-laca); margin-right: 4px; }
+@media (max-width: 1023px) {
+  .sx .sx-opts.con-texto .sx-opt:has(.tx) { width: 100%; justify-content: flex-start; padding: 6px 12px 6px 8px; font-size: 15px; }
+  .sx-opts.con-texto + .sx-elegida { display: none; }
+}
+/* Corrección: el sello informa sin tapar el enunciado; sin chispas, manchas ni mascota */
+.sx .sx-chispas, .sx .sx-tinta, .sx .sx-monito { display: none; }
+.sx .sx-estampa { right: 12px; top: 12px; width: 44px; height: 44px; font-size: 26px; border-radius: 9px; transform: rotate(6deg); box-shadow: none; animation: none; }
+.sx .sx-estampa::before { inset: 3px; border-width: 1px; border-radius: 7px; }
+.sx .sx-estampa small { display: none; }
+.sx .sx-estampa.ok { background: var(--exs-jade); } .sx .sx-estampa.ko { background: var(--exs-error); } .sx .sx-estampa.nada { background: #6b4a2b; font-size: 22px; }
+.sx .sx-expl { padding: 12px 14px; border-radius: 12px; background: #eef7ec; box-shadow: none; border-left: 4px solid var(--exs-jade); }
+.sx .sx-expl.ko { background: #fdf0ec; border-left-color: var(--exs-error); }
+.sx .sx-expl.nada { background: #fbf3df; border-left-color: #8a6a3a; }
+.sx .sx-expl-k { font-size: 14.5px; font-weight: 800; letter-spacing: 0; text-transform: none; }
+.sx .sx-expl p { padding-right: 0; font-size: 15px; } .sx .sx-expl blockquote { margin-right: 0; font-size: 15.5px; } .sx .sx-acc { padding-right: 0; }
+.sx .sx-pista { font-size: 13px; font-weight: 600; color: var(--exs-tinta-2); }
+.sx .sx-q .sx-btn { min-height: 44px; }
+.sx .sx-qgrid { gap: 16px; } .sx .sx-qs { gap: 16px; }
+
+/* Botones más sobrios dentro de la hoja */
+.sx-sala .sx-btn { box-shadow: none; border: 1px solid transparent; }
+.sx-sala .sx-btn-papel { background: #fffdf6; border-color: #c9a75f; box-shadow: none; }
+.sx-sala .sx-btn-papel:not(:disabled):hover { background: #fff3d2; }
+.sx-sala .sx-btn-laca { background: var(--exs-laca); border-color: #7d0a1c; }
+.sx-sala .sx-btn-laca:not(:disabled)::after { content: none; }
+.sx-sala .sx-btn-oro { background: #f2c14e; border-color: #b8860b; }
+.sx-sala .sx-btn:focus-visible { outline: 3px solid var(--exs-laca); outline-offset: 2px; }
+
+@media (min-width: 1024px) {
+  .sx .sx-split .sx-rollo { top: calc(var(--exs-top, 0px) + var(--exs-tira, 68px) + 14px); }
+  .sx .sx-split .sx-hoja { max-height: calc(100dvh - var(--exs-top, 0px) - var(--exs-tira, 68px) - 70px); }
+}
+@media (max-width: 1023px) {
+  .sx .sx-qgrid { grid-template-columns: minmax(0, 1fr); }
+  /* En móvil y tableta vertical arriba solo se pega el reproductor (o nada): la barra se va con la página */
+  .exs-tira { position: static; }
+  .exs-acciones { margin-left: 0; }
+  .sx .sx-q { scroll-margin-top: calc(var(--exs-top, 56px) + 130px); }
+}
+@media (max-width: 600px) {
+  .exs-punto { width: 44px; height: 44px; }
+  .exs-acciones, .exs-acciones .sx-btn { flex: 1 1 100%; }
+  .sx .sx-q { padding: 14px 12px; }
+}
+
+/* Durante el examen, fuera lo que flota encima de la hoja: mascota, nieve y guirnalda (vuelven al salir) */
+html.hay-sx-bnav .mf, html.hay-sx-bnav .nv-nieve, html.hay-sx-bnav .nv-guirnalda { display: none !important; }
+/* En móvil la barra de la app deja sitio a la del examen (también con la barra «nativa» de pantallas táctiles) */
+@media (max-width: 760px) {
+  html.hay-sx-bnav.hay-sx-bnav > body .bottom-nav.in-barra, html.hay-sx-bnav.hay-sx-bnav > body .in-mas, html.hay-sx-bnav.hay-sx-bnav > body > .m3-nav { display: none !important; }
+  .sx .sx-bnav { background: #5c0714; box-shadow: 0 0 0 1px #c8961e, 0 8px 18px -6px #2a0408; }
+}

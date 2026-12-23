@@ -11,6 +11,7 @@ import {
   RotateCcwIcon,
 } from "lucide-react";
 import "../../styles/sala-examen.css";
+import "../../styles/v30-examen-sala.css";
 
 // Sala imperial de examen: piezas de interfaz comunes a las pruebas DELE (modelo oficial y práctica).
 const BASE = import.meta.env.BASE_URL;
@@ -299,6 +300,45 @@ export function TableroJade({ grupos, actual, onIr, modoExamen, titulo = "Tabler
   );
 }
 
+/** Barra de la tarea, pegada arriba: ir a cada pregunta, avance de la prueba y acciones (children) */
+export function TiraPreguntas({ items, actual, onIr, hechas, total, corregida, children }) {
+  // Su alto (una o dos filas) coloca lo que va pegado debajo: texto de lectura, reproductor o enunciados
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const tira = ref.current;
+    if (!tira || typeof ResizeObserver === "undefined") return;
+    const observador = new ResizeObserver(() => tira.closest(".sx")?.style.setProperty("--exs-tira", `${tira.offsetHeight + 6}px`));
+    observador.observe(tira);
+    return () => observador.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="exs-tira gm-no-adapt">
+      <nav className="exs-puntos" aria-label="Preguntas de la tarea · 本项题目">
+        {items.map((it) => (
+          <button
+            key={it.key}
+            type="button"
+            className="exs-punto"
+            data-estado={it.estado || "pendiente"}
+            aria-current={actual === it.key ? "step" : undefined}
+            onClick={() => onIr(it.key)}
+            aria-label={`Pregunta ${it.num}: ${{ ok: "correcta · 正确", ko: "incorrecta · 错误", r: "respondida · 已答" }[it.estado] || "sin responder · 未答"}`}
+          >
+            {it.num}
+          </button>
+        ))}
+      </nav>
+      <p className="exs-cuenta">
+        <b>
+          {hechas}/{total}
+        </b>{" "}
+        {corregida ? "aciertos" : "respondidas"} <span lang="zh-CN">{corregida ? "答对" : "已答"}</span>
+      </p>
+      <div className="exs-acciones">{children}</div>
+    </div>
+  );
+}
+
 /** Explicación en chino a partir de plantilla (las justificaciones de los modelos solo están en español) */
 export function explicacionZh(item, valor) {
   const L = etiquetaOpcion(item, item.correcta);
@@ -335,7 +375,7 @@ function ManchaTinta() {
  * Pregunta de opción múltiple con corrección individual.
  * revelada: se muestra la corrección (por «Comprobar», por corregir la prueba o por ver las claves).
  */
-export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, onComprobar, onReintentar, onVerTexto, actual, onFoco }) {
+export function PreguntaSX({ id, item, audio, textosLetras, valor, onSelect, revelada, modoExamen, onComprobar, onReintentar, onVerTexto, actual, onFoco }) {
   const [verFrase, setVerFrase] = React.useState(false);
   const letras = soloLetras(item.opciones);
   // En las tareas de relacionar, las letras se muestran en orden alfabético (el valor sigue siendo el índice original)
@@ -402,7 +442,8 @@ export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, on
           {item.enunciado}
         </p>
       </div>
-      <div className={`sx-opts ${letras ? "letras" : ""}`} role="radiogroup" aria-label={`Opciones de la pregunta ${item.num}`}>
+      {audio}
+      <div className={`sx-opts ${letras ? "letras" : ""} ${letras && textosLetras ? "con-texto" : ""}`} role="radiogroup" aria-label={`Opciones de la pregunta ${item.num}`}>
         {orden.map((i) => {
           const opcion = item.opciones[i];
           const c = clase(i);
@@ -421,11 +462,17 @@ export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, on
             >
               <span className="l">{letras ? String(opcion).trim() : letra(i)}</span>
               {!letras && <span>{opcion}</span>}
+              {letras && textosLetras?.[String(opcion).trim()] && <span className="tx">{textosLetras[String(opcion).trim()]}</span>}
               {tag && !letras && <span className="tag">{tag}</span>}
             </button>
           );
         })}
       </div>
+      {letras && respondida && textosLetras?.[String(item.opciones[valor]).trim()] && (
+        <p className="sx-elegida">
+          <b>{String(item.opciones[valor]).trim()}</b> {textosLetras[String(item.opciones[valor]).trim()]}
+        </p>
+      )}
       {revelada ? (
         <div className={`sx-expl ${acierto ? "" : fallo ? "ko" : "nada"}`} data-clave={item.num}>
           <div className="sx-expl-k">
@@ -455,7 +502,7 @@ export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, on
                   if (!hallada) setVerFrase((v) => !v);
                 }}
               >
-                <EyeIcon size={15} /> Ver en el texto · <span className="sx-zh" lang="zh-CN">在原文中查看</span>
+                <EyeIcon size={15} /> {onVerTexto ? "Ver en el texto" : "Ver la frase"} · <span className="sx-zh" lang="zh-CN">{onVerTexto ? "在原文中查看" : "查看原句"}</span>
               </button>
             )}
             {!acierto && onReintentar && (
