@@ -128,6 +128,9 @@ function AvisoNavidad({ onCerrar, onQuitar }) {
           <Link to="/oficial/A1/25" onClick={onCerrar}>
             👑 A1 · Nochevieja y Reyes
           </Link>
+          <Link to="/oficial/A2/25" onClick={onCerrar}>
+            ✨ A2 · La Navidad en España
+          </Link>
         </div>
       </div>
       <button type="button" className="nv-aviso-nieve" onClick={onQuitar} title="Quitar la decoración de Navidad · 关闭圣诞装饰">

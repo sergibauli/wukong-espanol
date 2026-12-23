@@ -1,0 +1,2174 @@
+{
+  "nivel": "A2",
+  "modelo": 25,
+  "codigo": "A2-25",
+  "titulo": "DELE A2 · Simulacro nuevo 25",
+  "temaCentral": "La Navidad en España",
+  "ambito": "personal",
+  "matriz": {
+    "generosLectura": [
+      "correo electrónico",
+      "textos breves",
+      "opiniones",
+      "noticia"
+    ],
+    "tiposAudio": [
+      "conversación informal",
+      "anuncio publicitario",
+      "conversación informal",
+      "mensaje de contestador"
+    ],
+    "variedadesAudio": [
+      "España"
+    ],
+    "situacionEscrita": "Marisa, una compañera de su empresa, ha escrito un correo a todo el equipo para organizar la cena de Navidad. Usted quiere contestarle.",
+    "temaOral": "Monólogo: una fiesta de invierno de mi país",
+    "fotoOral": "[FOTOGRAFÍA 25: el mercadillo de Navidad de la Plaza Mayor de Madrid por la tarde; hay puestos de madera con figuras de belén y adornos rojos y dorados; una familia con dos niños mira las figuras, un vendedor con gorro de lana enseña una figura a una señora mayor y una pareja joven come churros; hay luces de colores y un gran árbol de Navidad iluminado; al fondo se ven los edificios de la plaza y mucha gente con abrigos y bufandas]"
+  },
+  "pruebas": [
+    {
+      "prueba": 1,
+      "nombre": "Comprensión de lectura",
+      "duracion": 60,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Mensaje nuevo · Asunto: ¡Vente a Asturias por Navidad!",
+          "instrucciones": "Usted va a leer un texto. A continuación, conteste a las preguntas (de la 1 a la 5). Seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "correo electrónico",
+          "subgenero": "invitación a un amigo",
+          "ambito": "personal",
+          "subtema": "una amiga invita a una estudiante china a pasar la Navidad en su pueblo",
+          "texto": "Querida Wang Fang:\n\n¿Qué tal van tus clases en la universidad? Yo estoy muy contenta porque el viernes termino de trabajar y vuelvo a casa por Navidad, como todos los años. Te escribo porque sé que este año no puedes viajar a China y quiero invitarte a pasar las fiestas con mi familia en Cangas de Onís, mi pueblo de Asturias.\n\nYa he mirado el viaje. Los billetes de tren desde Madrid están agotados desde noviembre, así que vamos a ir en autobús. Sale de la estación de Méndez Álvaro el 22 de diciembre a las ocho de la mañana y llega a Oviedo por la tarde. Allí nos recoge mi hermano Pablo con su coche.\n\nEn mi familia la noche más importante es la Nochebuena. Todos cenamos en casa de mis abuelos, que viven en una casa grande cerca del río. Normalmente somos más de veinte personas y la cena dura hasta las doce. Después mi abuelo saca la gaita y cantamos villancicos hasta muy tarde. El día de Navidad comemos otra vez juntos, pero más tranquilos.\n\nEn diciembre hace mucho frío en el pueblo y a veces nieva, así que trae ropa de abrigo y unas botas buenas. No necesitas traer regalos para nadie, de verdad. Mi madre solo tiene un deseo: dice que quiere aprender a hacer jiaozi, esas empanadillas chinas que preparaste en tu cumpleaños.\n\nContéstame pronto, porque tengo que comprar tu billete esta semana.\n\nUn abrazo muy fuerte,\nCarmen",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 244,
+          "material": null,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Para qué escribe Carmen a Wang Fang?",
+              "opciones": [
+                "Para preguntarle por sus clases en la universidad.",
+                "Para invitarla a pasar las fiestas con su familia.",
+                "Para contarle que este año no puede viajar a China."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Te escribo porque sé que este año no puedes viajar a China y quiero invitarte a pasar las fiestas con mi familia en Cangas de Onís, mi pueblo de Asturias.»",
+              "fraseSoporte": "Te escribo porque sé que este año no puedes viajar a China y quiero invitarte a pasar las fiestas con mi familia en Cangas de Onís, mi pueblo de Asturias."
+            },
+            {
+              "num": 2,
+              "enunciado": "¿Cómo van a viajar desde Madrid?",
+              "opciones": [
+                "En tren.",
+                "En el coche de Pablo.",
+                "En autobús."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Los billetes de tren desde Madrid están agotados desde noviembre, así que vamos a ir en autobús.»",
+              "fraseSoporte": "Los billetes de tren desde Madrid están agotados desde noviembre, así que vamos a ir en autobús."
+            },
+            {
+              "num": 3,
+              "enunciado": "¿Dónde cena la familia de Carmen en Nochebuena?",
+              "opciones": [
+                "En casa de los abuelos.",
+                "En un restaurante cerca del río.",
+                "En casa de su hermano Pablo."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Todos cenamos en casa de mis abuelos, que viven en una casa grande cerca del río.»",
+              "fraseSoporte": "Todos cenamos en casa de mis abuelos, que viven en una casa grande cerca del río."
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Qué tiene que llevar Wang Fang al pueblo?",
+              "opciones": [
+                "Regalos para toda la familia.",
+                "Ropa de abrigo y unas botas buenas.",
+                "Comida china para la cena."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «En diciembre hace mucho frío en el pueblo y a veces nieva, así que trae ropa de abrigo y unas botas buenas.»",
+              "fraseSoporte": "En diciembre hace mucho frío en el pueblo y a veces nieva, así que trae ropa de abrigo y unas botas buenas."
+            },
+            {
+              "num": 5,
+              "enunciado": "¿Qué quiere hacer la madre de Carmen?",
+              "opciones": [
+                "Recibir un regalo de China.",
+                "Cantar villancicos con Wang Fang.",
+                "Aprender a hacer jiaozi."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Mi madre solo tiene un deseo: dice que quiere aprender a hacer jiaozi, esas empanadillas chinas que preparaste en tu cumpleaños.»",
+              "fraseSoporte": "Mi madre solo tiene un deseo: dice que quiere aprender a hacer jiaozi, esas empanadillas chinas que preparaste en tu cumpleaños."
+            }
+          ],
+          "atomoId": "A2-L1-025"
+        },
+        {
+          "num": 2,
+          "titulo": "Ocho textos breves",
+          "instrucciones": "Usted va a leer ocho textos. A continuación, responda a las preguntas (de la 1 a la 8). Seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "textos breves",
+          "subgenero": "carteles, notas, anuncios y mensajes de Navidad",
+          "ambito": "público",
+          "subtema": "compras, horarios y actividades de Navidad en Madrid",
+          "texto": "Texto 1 (Cartel del mercadillo): MERCADILLO DE NAVIDAD DE LA PLAZA MAYOR. Del 27 de noviembre al 31 de diciembre. Más de cien puestos con figuras de belén, adornos para el árbol, gorros y dulces típicos. Abierto todos los días de diez de la mañana a diez de la noche, pero el 24 y el 31 de diciembre cerramos a las cuatro de la tarde. Para llegar, lo más cómodo es el metro: la parada de Sol está a cinco minutos andando.\n\nTexto 2 (Nota en el portal): Vecinos del número 14: este año queremos poner otra vez un belén en el portal, como hacíamos hace años. Si tenéis figuras viejas en casa y ya no las usáis, podéis dejarlas en una caja junto al ascensor antes del día 10. El sábado 12 por la tarde vamos a montarlo entre todos. Después, mi mujer y yo os invitamos a chocolate con churros en el bajo B. Andrés.\n\nTexto 3 (Anuncio de una tienda): JUGUETES LA PEONZA. Este año, haga sus compras de Navidad sin colas. Si compra en nuestra página web antes del 15 de diciembre, le llevamos los regalos a casa gratis. En la tienda envolvemos los regalos con papel de Navidad sin coste. Y si a los niños no les gusta un juguete, pueden cambiarlo hasta el 31 de enero, siempre con el tique de compra.\n\nTexto 4 (Mensaje de móvil): Mamá, ya estoy en la estación de Chamartín, pero mi tren a León sale con una hora de retraso por la nieve. Voy a llegar a las once y no a las diez, como te dije. No hace falta ir a buscarme a la estación, porque voy a coger un taxi. Guardadme un poco de cena, por favor, que no he comido nada desde el mediodía. Besos, Rocío.\n\nTexto 5 (Aviso de la asociación de vecinos): DESAYUNO SOLIDARIO. El domingo 21 de diciembre, la asociación de vecinos de Lavapiés organiza un desayuno en la plaza para recoger juguetes para los niños del barrio. La entrada es un juguete sin usar o un paquete de comida. Necesitamos voluntarios para preparar las mesas a las ocho de la mañana. Más información en el local de la asociación, en la calle Argumosa, número once.\n\nTexto 6 (Cartel en un horno): HORNO LA ESPIGA. Ya puede encargar su turrón casero y sus polvorones para las fiestas. Los encargos se hacen en la tienda o por teléfono, y se recogen a partir del 20 de diciembre. Este año no tenemos mazapán, porque la persona que lo prepara está enferma. Los domingos abrimos solo por la mañana. ¡Felices fiestas a todos nuestros clientes!\n\nTexto 7 (Correo de la empresa): Querido equipo: la cena de Navidad de la empresa es el viernes 19 en el restaurante El Encinar, a las nueve de la noche. Este año también vamos a hacer el amigo invisible, pero sin regalos caros: cada persona tiene que traer un regalo de menos de diez euros. Por favor, confirmad vuestra asistencia a Marisa antes del lunes. ¡Os esperamos a todos! La dirección.\n\nTexto 8 (Aviso del metro): METRO DE MADRID INFORMA. En Navidad, la estación de Sol tiene muchísima gente por las luces y el mercadillo. Por eso, los sábados de diciembre los trenes de la línea 1 no paran en Sol de seis de la tarde a once de la noche. Los viajeros pueden bajar en Tirso de Molina o en Gran Vía y caminar unos diez minutos hasta la plaza.",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 581,
+          "material": {
+            "tipo": "opcion_multiple",
+            "bloques": [],
+            "enunciados": [],
+            "fragmentos": [],
+            "sobrantes": 0
+          },
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Texto 1: ¿A qué hora cierra el mercadillo el 24 de diciembre?",
+              "opciones": [
+                "A las diez de la noche.",
+                "A las cuatro de la tarde.",
+                "A las diez de la mañana."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «el 24 y el 31 de diciembre cerramos a las cuatro de la tarde»",
+              "fraseSoporte": "el 24 y el 31 de diciembre cerramos a las cuatro de la tarde"
+            },
+            {
+              "num": 2,
+              "enunciado": "Texto 2: ¿Qué pide Andrés a los vecinos?",
+              "opciones": [
+                "Dejar las figuras viejas en una caja.",
+                "Comprar figuras nuevas en el mercadillo.",
+                "Pagar el chocolate con churros del sábado."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Si tenéis figuras viejas en casa y ya no las usáis, podéis dejarlas en una caja junto al ascensor antes del día 10.»",
+              "fraseSoporte": "Si tenéis figuras viejas en casa y ya no las usáis, podéis dejarlas en una caja junto al ascensor antes del día 10."
+            },
+            {
+              "num": 3,
+              "enunciado": "Texto 3: ¿Qué ofrece la tienda a quien compra en la web antes del 15?",
+              "opciones": [
+                "Cambiar los juguetes sin el tique.",
+                "Un descuento en todos los juguetes.",
+                "Llevar los regalos a casa gratis."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Si compra en nuestra página web antes del 15 de diciembre, le llevamos los regalos a casa gratis.»",
+              "fraseSoporte": "Si compra en nuestra página web antes del 15 de diciembre, le llevamos los regalos a casa gratis."
+            },
+            {
+              "num": 4,
+              "enunciado": "Texto 4: ¿Qué pide Rocío a su familia?",
+              "opciones": [
+                "Ir a buscarla a la estación.",
+                "Esperarla para cenar a las diez.",
+                "Guardarle un poco de cena."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Guardadme un poco de cena, por favor, que no he comido nada desde el mediodía.»",
+              "fraseSoporte": "Guardadme un poco de cena, por favor, que no he comido nada desde el mediodía."
+            },
+            {
+              "num": 5,
+              "enunciado": "Texto 5: ¿Qué hay que llevar para entrar al desayuno?",
+              "opciones": [
+                "Un juguete sin usar o un paquete de comida.",
+                "Una mesa para la plaza.",
+                "Dinero para los niños del barrio."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «La entrada es un juguete sin usar o un paquete de comida.»",
+              "fraseSoporte": "La entrada es un juguete sin usar o un paquete de comida."
+            },
+            {
+              "num": 6,
+              "enunciado": "Texto 6: ¿Qué dulce no vende el horno este año?",
+              "opciones": [
+                "Turrón.",
+                "Mazapán.",
+                "Polvorones."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Este año no tenemos mazapán, porque la persona que lo prepara está enferma.»",
+              "fraseSoporte": "Este año no tenemos mazapán, porque la persona que lo prepara está enferma."
+            },
+            {
+              "num": 7,
+              "enunciado": "Texto 7: ¿Cómo tiene que ser el regalo del amigo invisible?",
+              "opciones": [
+                "Un regalo caro.",
+                "Un regalo de menos de diez euros.",
+                "Un regalo para Marisa."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «cada persona tiene que traer un regalo de menos de diez euros»",
+              "fraseSoporte": "cada persona tiene que traer un regalo de menos de diez euros"
+            },
+            {
+              "num": 8,
+              "enunciado": "Texto 8: ¿Qué pueden hacer los viajeros de la línea 1 los sábados por la tarde?",
+              "opciones": [
+                "Bajar en Tirso de Molina o en Gran Vía.",
+                "Esperar el tren en la estación de Sol.",
+                "Coger un autobús gratis hasta la plaza."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Los viajeros pueden bajar en Tirso de Molina o en Gran Vía y caminar unos diez minutos hasta la plaza.»",
+              "fraseSoporte": "Los viajeros pueden bajar en Tirso de Molina o en Gran Vía y caminar unos diez minutos hasta la plaza."
+            }
+          ],
+          "atomoId": "A2-L2-025"
+        },
+        {
+          "num": 3,
+          "titulo": "Tres personas cuentan su Navidad pasada",
+          "instrucciones": "Usted va a leer tres textos. Relacione las preguntas (de la 1 a la 6) con los textos (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "genero": "opiniones",
+          "subgenero": "testimonios personales",
+          "ambito": "personal",
+          "subtema": "tres personas cuentan cómo pasaron la Navidad del año pasado",
+          "texto": null,
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": null,
+          "material": {
+            "tipo": "relacionar",
+            "bloques": [
+              {
+                "letra": "A",
+                "titulo": "Isabel, enfermera",
+                "texto": "Me llamo Isabel y soy enfermera en un hospital de Zaragoza. La Navidad pasada me tocó trabajar la noche del 24 de diciembre, desde las diez de la noche hasta las ocho de la mañana. Al principio estaba bastante triste, pero al final fue una noche bonita. Mis compañeros y yo cenamos juntos en la sala de descanso con tortilla, jamón y turrón. A medianoche, la familia de un paciente nos trajo una caja de bombones y una tarjeta para darnos las gracias. Por la mañana volví a casa, dormí varias horas y después comí con mis padres y mi hermano. Este año no trabajo en Nochebuena."
+              },
+              {
+                "letra": "B",
+                "titulo": "Chen Hao, estudiante",
+                "texto": "Soy Chen Hao, soy de Hangzhou y estudio Turismo en Granada. El año pasado fue mi primera Navidad en España. Mi compañero de piso, Javier, me invitó a pasar las fiestas con sus padres en un pueblo de Jaén. Su madre cocinó muchísimo y me enseñó a hacer pestiños, un dulce típico de la zona. Lo que más me sorprendió fue la hora de la cena de Nochebuena: empezamos a cenar casi a las diez de la noche. Después, los primos de Javier tocaron la zambomba y cantamos villancicos. Yo no conocía la letra, pero me divertí muchísimo. Antes de volver a Granada, compré un décimo con la familia, pero no nos tocó nada."
+              },
+              {
+                "letra": "C",
+                "titulo": "Rosario, abuela",
+                "texto": "Me llamo Rosario, tengo setenta y dos años y vivo en Valladolid. La Navidad pasada vinieron a mi casa mis cuatro hijos con sus familias: en total éramos diecinueve personas. Yo preparé cordero asado y sopa de marisco, como hacía mi madre. Unos días antes, mis nueve nietos montaron conmigo el belén en el salón, con un río de papel de plata y casitas de corcho. Fue precioso, pero también muy cansado, porque mi piso es pequeño y no teníamos sillas para todos. Por eso este año vamos a celebrar la Nochebuena en casa de mi hija Elena, que tiene un chalé con jardín. Yo solamente voy a preparar el postre."
+              }
+            ],
+            "enunciados": [],
+            "fragmentos": [],
+            "sobrantes": 0
+          },
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Pasó las fiestas con la familia de un compañero.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 1,
+              "justificacion": "Es el texto B («Chen Hao, estudiante»): Mi compañero de piso, Javier, me invitó a pasar las fiestas con sus padres en un pueblo de Jaén.",
+              "fraseSoporte": "Mi compañero de piso, Javier, me invitó a pasar las fiestas con sus padres en un pueblo de Jaén."
+            },
+            {
+              "num": 2,
+              "enunciado": "Trabajó la noche del 24 de diciembre.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 0,
+              "justificacion": "Es el texto A («Isabel, enfermera»): La Navidad pasada me tocó trabajar la noche del 24 de diciembre, desde las diez de la noche hasta las ocho de la mañana.",
+              "fraseSoporte": "La Navidad pasada me tocó trabajar la noche del 24 de diciembre, desde las diez de la noche hasta las ocho de la mañana."
+            },
+            {
+              "num": 3,
+              "enunciado": "Montó el belén con sus nietos.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 2,
+              "justificacion": "Es el texto C («Rosario, abuela»): Unos días antes, mis nueve nietos montaron conmigo el belén en el salón, con un río de papel de plata y casitas de corcho.",
+              "fraseSoporte": "Unos días antes, mis nueve nietos montaron conmigo el belén en el salón, con un río de papel de plata y casitas de corcho."
+            },
+            {
+              "num": 4,
+              "enunciado": "Este año va a celebrar la Nochebuena en otra casa.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 2,
+              "justificacion": "Es el texto C («Rosario, abuela»): Por eso este año vamos a celebrar la Nochebuena en casa de mi hija Elena, que tiene un chalé con jardín.",
+              "fraseSoporte": "Por eso este año vamos a celebrar la Nochebuena en casa de mi hija Elena, que tiene un chalé con jardín."
+            },
+            {
+              "num": 5,
+              "enunciado": "Recibió un regalo de unas personas que no eran de su familia.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 0,
+              "justificacion": "Es el texto A («Isabel, enfermera»): A medianoche, la familia de un paciente nos trajo una caja de bombones y una tarjeta para darnos las gracias.",
+              "fraseSoporte": "A medianoche, la familia de un paciente nos trajo una caja de bombones y una tarjeta para darnos las gracias."
+            },
+            {
+              "num": 6,
+              "enunciado": "Le sorprendió la hora de la cena.",
+              "opciones": [
+                "A",
+                "B",
+                "C"
+              ],
+              "correcta": 1,
+              "justificacion": "Es el texto B («Chen Hao, estudiante»): Lo que más me sorprendió fue la hora de la cena de Nochebuena: empezamos a cenar casi a las diez de la noche.",
+              "fraseSoporte": "Lo que más me sorprendió fue la hora de la cena de Nochebuena: empezamos a cenar casi a las diez de la noche."
+            }
+          ],
+          "atomoId": "A2-L3-025"
+        },
+        {
+          "num": 4,
+          "titulo": "Los niños que cantan el Gordo",
+          "instrucciones": "Usted va a leer un texto. A continuación, conteste a las preguntas (de la 1 a la 6). Seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "genero": "noticia",
+          "subgenero": "reportaje de sociedad",
+          "ambito": "público",
+          "subtema": "el sorteo de la Lotería de Navidad y los niños de San Ildefonso",
+          "texto": "Cada 22 de diciembre, millones de españoles se levantan temprano para escuchar el sorteo de la Lotería de Navidad. Para muchas familias, este día marca el principio de las fiestas. El sorteo se celebra en el Teatro Real de Madrid, empieza a las nueve de la mañana y dura casi cuatro horas.\n\nLos protagonistas son los niños y niñas del Colegio de San Ildefonso, un colegio de Madrid con casi quinientos años de historia. Desde hace más de dos siglos, sus alumnos cantan los números y los premios con una música muy especial que todos los españoles reconocen. Antes del sorteo practican durante semanas en el colegio, porque no es fácil cantar sin equivocarse delante de las cámaras. Para ellos es un día muy importante y sus familias los miran con orgullo desde el teatro o desde casa.\n\nEl premio más famoso se llama «el Gordo». Cada billete se divide en diez partes, que se llaman décimos. Un décimo cuesta veinte euros y, si tiene el número del Gordo, su dueño gana cuatrocientos mil euros. Mucha gente no compra los décimos sola: los comparte con sus compañeros de trabajo, con los amigos del bar o con toda la familia.\n\nEn las semanas anteriores, hay colas enormes en algunas administraciones de lotería. La más conocida es Doña Manolita, en el centro de Madrid, donde la gente espera a veces más de dos horas en la calle. «Vengo todos los años con mi hermana, aunque nunca nos ha tocado nada», cuenta Rafael, un jubilado de Toledo.\n\nCuando sale el Gordo, la televisión enseña imágenes de personas que celebran el premio con botellas de cava delante de la administración que lo vendió. Pero la mayoría de los españoles no gana nada. Por eso el 22 de diciembre también se conoce como el Día de la Salud: después del sorteo, muchas personas dicen con una sonrisa que lo importante es tener salud.",
+          "tituloTexto": null,
+          "fuente": null,
+          "palabras": 318,
+          "material": null,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Dónde se celebra el sorteo?",
+              "opciones": [
+                "En el Colegio de San Ildefonso.",
+                "En el Teatro Real de Madrid.",
+                "En la administración Doña Manolita."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «El sorteo se celebra en el Teatro Real de Madrid, empieza a las nueve de la mañana y dura casi cuatro horas.»",
+              "fraseSoporte": "El sorteo se celebra en el Teatro Real de Madrid, empieza a las nueve de la mañana y dura casi cuatro horas."
+            },
+            {
+              "num": 2,
+              "enunciado": "¿Qué hacen los alumnos del Colegio de San Ildefonso?",
+              "opciones": [
+                "Venden décimos en el centro de Madrid.",
+                "Organizan el sorteo con la televisión.",
+                "Cantan los números y los premios."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Desde hace más de dos siglos, sus alumnos cantan los números y los premios con una música muy especial que todos los españoles reconocen.»",
+              "fraseSoporte": "Desde hace más de dos siglos, sus alumnos cantan los números y los premios con una música muy especial que todos los españoles reconocen."
+            },
+            {
+              "num": 3,
+              "enunciado": "¿Por qué practican los niños durante semanas?",
+              "opciones": [
+                "Porque no es fácil cantar sin equivocarse.",
+                "Porque el sorteo dura cuatro horas.",
+                "Porque tienen un examen en el colegio."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Antes del sorteo practican durante semanas en el colegio, porque no es fácil cantar sin equivocarse delante de las cámaras.»",
+              "fraseSoporte": "Antes del sorteo practican durante semanas en el colegio, porque no es fácil cantar sin equivocarse delante de las cámaras."
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Cuánto gana una persona con un décimo del Gordo?",
+              "opciones": [
+                "Veinte euros.",
+                "Cuatro millones de euros.",
+                "Cuatrocientos mil euros."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Un décimo cuesta veinte euros y, si tiene el número del Gordo, su dueño gana cuatrocientos mil euros.»",
+              "fraseSoporte": "Un décimo cuesta veinte euros y, si tiene el número del Gordo, su dueño gana cuatrocientos mil euros."
+            },
+            {
+              "num": 5,
+              "enunciado": "¿Qué pasa en Doña Manolita antes del sorteo?",
+              "opciones": [
+                "Los niños cantan los números.",
+                "La gente espera más de dos horas en la calle.",
+                "Regalan cava a todos los clientes."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «La más conocida es Doña Manolita, en el centro de Madrid, donde la gente espera a veces más de dos horas en la calle.»",
+              "fraseSoporte": "La más conocida es Doña Manolita, en el centro de Madrid, donde la gente espera a veces más de dos horas en la calle."
+            },
+            {
+              "num": 6,
+              "enunciado": "¿Por qué el 22 de diciembre se llama también el Día de la Salud?",
+              "opciones": [
+                "Porque la mayoría de los españoles no gana nada.",
+                "Porque los hospitales reciben un premio.",
+                "Porque mucha gente celebra el premio con cava."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «Pero la mayoría de los españoles no gana nada. Por eso el 22 de diciembre también se conoce como el Día de la Salud»",
+              "fraseSoporte": "Pero la mayoría de los españoles no gana nada. Por eso el 22 de diciembre también se conoce como el Día de la Salud"
+            }
+          ],
+          "atomoId": "A2-L4-025"
+        }
+      ]
+    },
+    {
+      "prueba": 2,
+      "nombre": "Comprensión auditiva",
+      "duracion": 40,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar seis conversaciones. Escuchará cada conversación dos veces. Después, tiene que contestar a las preguntas (de la 1 a la 6). Seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "tipoAudio": "conversación informal",
+          "subgenero": "conversaciones entre amigos y familiares",
+          "genero": "conversación informal",
+          "ambito": "personal",
+          "subtema": "seis conversaciones sobre regalos, viajes, lotería, cena y planes de Navidad",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 33 años, España] ¿Ya has comprado los regalos de Navidad para tu familia? [VOZ 2 - hombre, 42 años, España] Casi todos. Solamente me falta el regalo de mi suegra, y todavía no sé qué regalarle. [VOZ 1 - mujer, 33 años, España] ¿Por qué no le compras una novela? A tu suegra le encanta leer. [pausa breve] [VOZ 2 - hombre, 42 años, España] Buena idea. Esta tarde voy a buscar una en el centro comercial.\n[pausa 2 s]\n[AUDIO 2] [VOZ 2 - hombre, 42 años, España] ¿Al final viajáis en coche a Soria para celebrar la Nochebuena? [VOZ 1 - mujer, 33 años, España] No, han anunciado en la televisión que va a nevar muchísimo en la carretera. Vamos a viajar en tren. [VOZ 2 - hombre, 42 años, España] Entonces compra los billetes rápidamente, porque en estas fechas se terminan enseguida. [pausa breve] [VOZ 1 - mujer, 33 años, España] Ya los tengo. Salimos el día veintitrés a las nueve de la mañana.\n[pausa 2 s]\n[AUDIO 3] [VOZ 1 - mujer, 33 años, España] Oye, Luis, ¿has comprado lotería con los compañeros de la oficina? [VOZ 2 - hombre, 42 años, España] Sí, una participación de cinco euros. ¿Y tú? [VOZ 1 - mujer, 33 años, España] Yo he comprado un décimo con mi hermana en una administración de la Gran Vía. [pausa breve] [VOZ 2 - hombre, 42 años, España] Pues si nos toca el Gordo, invito a toda la oficina a cenar.\n[pausa 2 s]\n[AUDIO 4] [VOZ 2 - hombre, 42 años, España] ¿Qué vais a cenar en Nochebuena? [VOZ 1 - mujer, 33 años, España] Normalmente mi madre prepara pescado al horno, pero este año cocino yo y voy a preparar cordero asado. [VOZ 2 - hombre, 42 años, España] ¿Cordero? ¡Qué delicioso! [pausa breve] [VOZ 1 - mujer, 33 años, España] Sí, y de postre, turrón, como siempre. Lo compra mi tía en Jijona, en Alicante.\n[pausa 2 s]\n[AUDIO 5] [VOZ 1 - mujer, 33 años, España] ¿Quedamos el sábado para visitar el mercadillo de la Plaza Mayor? [VOZ 2 - hombre, 42 años, España] Perfecto. ¿A qué hora? [VOZ 1 - mujer, 33 años, España] A las seis, cuando ya están encendidas las luces. ¿Nos encontramos en la salida del metro de Sol? [pausa breve] [VOZ 2 - hombre, 42 años, España] Mejor delante de la estatua del caballo, en la misma plaza. En Sol siempre hay muchísima gente. [VOZ 1 - mujer, 33 años, España] De acuerdo. Entonces, hasta el sábado.\n[pausa 2 s]\n[AUDIO 6] [VOZ 2 - hombre, 42 años, España] Mañana es el festival de Navidad del colegio de los niños. ¿Puedes venir? [VOZ 1 - mujer, 33 años, España] ¿A qué hora empieza? [VOZ 2 - hombre, 42 años, España] A las cinco. Nuestro hijo canta dos villancicos con su clase y toca la pandereta. [pausa breve] [VOZ 1 - mujer, 33 años, España] Salgo de trabajar a las cuatro y media, así que llego justo. Guárdame un asiento, por favor.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 51,
+              "duracionS": 31,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 33 años, España] ¿Ya has comprado los regalos de Navidad para tu familia? [VOZ 2 - hombre, 42 años, España] Casi todos. Solamente me falta el regalo de mi suegra, y todavía no sé qué regalarle. [VOZ 1 - mujer, 33 años, España] ¿Por qué no le compras una novela? A tu suegra le encanta leer. [pausa breve] [VOZ 2 - hombre, 42 años, España] Buena idea. Esta tarde voy a buscar una en el centro comercial."
+            },
+            {
+              "n": 2,
+              "palabras": 55,
+              "duracionS": 33,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 2 - hombre, 42 años, España] ¿Al final viajáis en coche a Soria para celebrar la Nochebuena? [VOZ 1 - mujer, 33 años, España] No, han anunciado en la televisión que va a nevar muchísimo en la carretera. Vamos a viajar en tren. [VOZ 2 - hombre, 42 años, España] Entonces compra los billetes rápidamente, porque en estas fechas se terminan enseguida. [pausa breve] [VOZ 1 - mujer, 33 años, España] Ya los tengo. Salimos el día veintitrés a las nueve de la mañana."
+            },
+            {
+              "n": 3,
+              "palabras": 47,
+              "duracionS": 28,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 33 años, España] Oye, Luis, ¿has comprado lotería con los compañeros de la oficina? [VOZ 2 - hombre, 42 años, España] Sí, una participación de cinco euros. ¿Y tú? [VOZ 1 - mujer, 33 años, España] Yo he comprado un décimo con mi hermana en una administración de la Gran Vía. [pausa breve] [VOZ 2 - hombre, 42 años, España] Pues si nos toca el Gordo, invito a toda la oficina a cenar."
+            },
+            {
+              "n": 4,
+              "palabras": 42,
+              "duracionS": 25,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 2 - hombre, 42 años, España] ¿Qué vais a cenar en Nochebuena? [VOZ 1 - mujer, 33 años, España] Normalmente mi madre prepara pescado al horno, pero este año cocino yo y voy a preparar cordero asado. [VOZ 2 - hombre, 42 años, España] ¿Cordero? ¡Qué delicioso! [pausa breve] [VOZ 1 - mujer, 33 años, España] Sí, y de postre, turrón, como siempre. Lo compra mi tía en Jijona, en Alicante."
+            },
+            {
+              "n": 5,
+              "palabras": 56,
+              "duracionS": 34,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - mujer, 33 años, España] ¿Quedamos el sábado para visitar el mercadillo de la Plaza Mayor? [VOZ 2 - hombre, 42 años, España] Perfecto. ¿A qué hora? [VOZ 1 - mujer, 33 años, España] A las seis, cuando ya están encendidas las luces. ¿Nos encontramos en la salida del metro de Sol? [pausa breve] [VOZ 2 - hombre, 42 años, España] Mejor delante de la estatua del caballo, en la misma plaza. En Sol siempre hay muchísima gente. [VOZ 1 - mujer, 33 años, España] De acuerdo. Entonces, hasta el sábado."
+            },
+            {
+              "n": 6,
+              "palabras": 49,
+              "duracionS": 29,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 2 - hombre, 42 años, España] Mañana es el festival de Navidad del colegio de los niños. ¿Puedes venir? [VOZ 1 - mujer, 33 años, España] ¿A qué hora empieza? [VOZ 2 - hombre, 42 años, España] A las cinco. Nuestro hijo canta dos villancicos con su clase y toca la pandereta. [pausa breve] [VOZ 1 - mujer, 33 años, España] Salgo de trabajar a las cuatro y media, así que llego justo. Guárdame un asiento, por favor."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 180,
+            "hablantes": 2,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "33",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "42",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "sobrantes": 0,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Conversación 1: ¿Qué regalo le falta comprar al hombre?",
+              "opciones": [
+                "El de su mujer.",
+                "El de su suegra.",
+                "El de su madre."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Casi todos. Solamente me falta el regalo de mi suegra, y todavía no sé qué regalarle.»",
+              "fraseSoporte": "Casi todos. Solamente me falta el regalo de mi suegra, y todavía no sé qué regalarle."
+            },
+            {
+              "num": 2,
+              "enunciado": "Conversación 2: ¿Cómo va a viajar la mujer a Soria?",
+              "opciones": [
+                "En tren.",
+                "En coche.",
+                "En autobús."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «No, han anunciado en la televisión que va a nevar muchísimo en la carretera. Vamos a viajar en tren.»",
+              "fraseSoporte": "No, han anunciado en la televisión que va a nevar muchísimo en la carretera. Vamos a viajar en tren."
+            },
+            {
+              "num": 3,
+              "enunciado": "Conversación 3: ¿Con quién ha comprado el décimo la mujer?",
+              "opciones": [
+                "Con Luis.",
+                "Con sus compañeros de la oficina.",
+                "Con su hermana."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Yo he comprado un décimo con mi hermana en una administración de la Gran Vía.»",
+              "fraseSoporte": "Yo he comprado un décimo con mi hermana en una administración de la Gran Vía."
+            },
+            {
+              "num": 4,
+              "enunciado": "Conversación 4: ¿Qué va a preparar la mujer para la cena de Nochebuena?",
+              "opciones": [
+                "Pescado al horno.",
+                "Cordero asado.",
+                "Turrón casero."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Normalmente mi madre prepara pescado al horno, pero este año cocino yo y voy a preparar cordero asado.»",
+              "fraseSoporte": "Normalmente mi madre prepara pescado al horno, pero este año cocino yo y voy a preparar cordero asado."
+            },
+            {
+              "num": 5,
+              "enunciado": "Conversación 5: ¿Dónde van a encontrarse el sábado?",
+              "opciones": [
+                "En la salida del metro de Sol.",
+                "En una cafetería de la plaza.",
+                "Delante de la estatua del caballo."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Mejor delante de la estatua del caballo, en la misma plaza. En Sol siempre hay muchísima gente.»",
+              "fraseSoporte": "Mejor delante de la estatua del caballo, en la misma plaza. En Sol siempre hay muchísima gente."
+            },
+            {
+              "num": 6,
+              "enunciado": "Conversación 6: ¿Qué va a hacer el hijo en el festival?",
+              "opciones": [
+                "Canta dos villancicos y toca la pandereta.",
+                "Baila con los niños de su clase.",
+                "Toca la guitarra con su profesor."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «A las cinco. Nuestro hijo canta dos villancicos con su clase y toca la pandereta.»",
+              "fraseSoporte": "A las cinco. Nuestro hijo canta dos villancicos con su clase y toca la pandereta."
+            }
+          ],
+          "atomoId": "A2-A1-025"
+        },
+        {
+          "num": 2,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar seis anuncios o fragmentos de un programa de radio y tiene que responder a seis preguntas. Cada audición se repite dos veces. Lea las preguntas (de la 1 a la 6) y seleccione la opción correcta (A, B o C).\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "opcion_multiple",
+          "tipoAudio": "anuncio publicitario",
+          "subgenero": "anuncios de una radio local en Navidad",
+          "genero": "anuncio publicitario",
+          "ambito": "público",
+          "subtema": "seis anuncios de la radio sobre actividades, compras y el tiempo en Navidad",
+          "guion": "[AUDIO 1] [ruido de fondo: música navideña suave] [VOZ 1 - hombre, 47 años, España] Este año, la Comunidad de Madrid presenta un gran belén en la Real Casa de Correos, en la Puerta del Sol. [VOZ 1 - hombre, 47 años, España] Tiene más de doscientas figuras fabricadas a mano y está abierto de diez de la mañana a nueve de la noche. [VOZ 1 - hombre, 47 años, España] La entrada es gratuita, pero muchos días hay que esperar en la cola. [pausa breve] [VOZ 1 - hombre, 47 años, España] El veinticinco de diciembre, día de Navidad, está cerrado.\n[pausa 2 s]\n[AUDIO 2] [ruido de fondo: música navideña suave] [VOZ 1 - hombre, 47 años, España] Llega la Navidad a Almacenes Ruiz. [VOZ 1 - hombre, 47 años, España] Este fin de semana, en la planta de juguetes, los niños pueden hacerse una fotografía gratis con Papá Noel y escribir su carta. [VOZ 1 - hombre, 47 años, España] Además, todos los abrigos y chaquetas tienen un treinta por ciento de descuento. [pausa breve] [VOZ 1 - hombre, 47 años, España] El domingo abrimos de diez de la mañana a nueve de la noche.\n[pausa 2 s]\n[AUDIO 3] [ruido de fondo: música navideña suave] [VOZ 1 - hombre, 47 años, España] La previsión del tiempo para el fin de semana: el sábado va a hacer muchísimo frío en el centro de la península, con temperaturas de dos grados bajo cero por la mañana. [VOZ 1 - hombre, 47 años, España] En la sierra de Madrid va a nevar desde el sábado por la noche. [VOZ 1 - hombre, 47 años, España] El domingo aparece el sol, pero continúa el frío. [pausa breve] [VOZ 1 - hombre, 47 años, España] Si viaja por carretera, lleve cadenas en el coche.\n[pausa 2 s]\n[AUDIO 4] [ruido de fondo: música navideña suave] [VOZ 1 - hombre, 47 años, España] El coro de la parroquia de San Ginés ofrece un concierto de villancicos tradicionales el viernes diecinueve a las ocho de la tarde. [VOZ 1 - hombre, 47 años, España] Cantan niños y mayores del barrio. [VOZ 1 - hombre, 47 años, España] La entrada cuesta cinco euros y todo el dinero es para el banco de alimentos. [pausa breve] [VOZ 1 - hombre, 47 años, España] Las entradas se compran directamente en la puerta de la iglesia.\n[pausa 2 s]\n[AUDIO 5] [ruido de fondo: música navideña suave] [VOZ 1 - hombre, 47 años, España] Atención: este domingo, la administración de lotería de la calle Mayor abre también por la tarde, de cinco a nueve. [VOZ 1 - hombre, 47 años, España] Así puede comprar los últimos décimos para el sorteo extraordinario de Navidad. [VOZ 1 - hombre, 47 años, España] Recuerde que no se pueden reservar décimos por teléfono. [pausa breve] [VOZ 1 - hombre, 47 años, España] Le esperamos.\n[pausa 2 s]\n[AUDIO 6] [ruido de fondo: música navideña suave] [VOZ 1 - hombre, 47 años, España] Desde el sábado, la plaza de Colón tiene una pista de hielo para toda la familia. [VOZ 1 - hombre, 47 años, España] Está abierta hasta el seis de enero, todos los días, de once de la mañana a once de la noche. [VOZ 1 - hombre, 47 años, España] La entrada cuesta seis euros con los patines incluidos, y los niños menores de seis años no pagan. [pausa breve] [VOZ 1 - hombre, 47 años, España] Es obligatorio patinar con guantes.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 64,
+              "duracionS": 38,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 47 años, España] Este año, la Comunidad de Madrid presenta un gran belén en la Real Casa de Correos, en la Puerta del Sol. [VOZ 1 - hombre, 47 años, España] Tiene más de doscientas figuras fabricadas a mano y está abierto de diez de la mañana a nueve de la noche. [VOZ 1 - hombre, 47 años, España] La entrada es gratuita, pero muchos días hay que esperar en la cola. [pausa breve] [VOZ 1 - hombre, 47 años, España] El veinticinco de diciembre, día de Navidad, está cerrado."
+            },
+            {
+              "n": 2,
+              "palabras": 55,
+              "duracionS": 33,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 47 años, España] Llega la Navidad a Almacenes Ruiz. [VOZ 1 - hombre, 47 años, España] Este fin de semana, en la planta de juguetes, los niños pueden hacerse una fotografía gratis con Papá Noel y escribir su carta. [VOZ 1 - hombre, 47 años, España] Además, todos los abrigos y chaquetas tienen un treinta por ciento de descuento. [pausa breve] [VOZ 1 - hombre, 47 años, España] El domingo abrimos de diez de la mañana a nueve de la noche."
+            },
+            {
+              "n": 3,
+              "palabras": 64,
+              "duracionS": 38,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 47 años, España] La previsión del tiempo para el fin de semana: el sábado va a hacer muchísimo frío en el centro de la península, con temperaturas de dos grados bajo cero por la mañana. [VOZ 1 - hombre, 47 años, España] En la sierra de Madrid va a nevar desde el sábado por la noche. [VOZ 1 - hombre, 47 años, España] El domingo aparece el sol, pero continúa el frío. [pausa breve] [VOZ 1 - hombre, 47 años, España] Si viaja por carretera, lleve cadenas en el coche."
+            },
+            {
+              "n": 4,
+              "palabras": 55,
+              "duracionS": 33,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 47 años, España] El coro de la parroquia de San Ginés ofrece un concierto de villancicos tradicionales el viernes diecinueve a las ocho de la tarde. [VOZ 1 - hombre, 47 años, España] Cantan niños y mayores del barrio. [VOZ 1 - hombre, 47 años, España] La entrada cuesta cinco euros y todo el dinero es para el banco de alimentos. [pausa breve] [VOZ 1 - hombre, 47 años, España] Las entradas se compran directamente en la puerta de la iglesia."
+            },
+            {
+              "n": 5,
+              "palabras": 43,
+              "duracionS": 26,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 47 años, España] Atención: este domingo, la administración de lotería de la calle Mayor abre también por la tarde, de cinco a nueve. [VOZ 1 - hombre, 47 años, España] Así puede comprar los últimos décimos para el sorteo extraordinario de Navidad. [VOZ 1 - hombre, 47 años, España] Recuerde que no se pueden reservar décimos por teléfono. [pausa breve] [VOZ 1 - hombre, 47 años, España] Le esperamos."
+            },
+            {
+              "n": 6,
+              "palabras": 59,
+              "duracionS": 35,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - hombre, 47 años, España] Desde el sábado, la plaza de Colón tiene una pista de hielo para toda la familia. [VOZ 1 - hombre, 47 años, España] Está abierta hasta el seis de enero, todos los días, de once de la mañana a once de la noche. [VOZ 1 - hombre, 47 años, España] La entrada cuesta seis euros con los patines incluidos, y los niños menores de seis años no pagan. [pausa breve] [VOZ 1 - hombre, 47 años, España] Es obligatorio patinar con guantes."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 203,
+            "hablantes": 1,
+            "voces": [
+              {
+                "genero": "hombre",
+                "edad": "47",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "formal",
+            "ruidoFondo": "música navideña suave",
+            "reproducciones": 2
+          },
+          "sobrantes": 0,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Mensaje 1: ¿Qué día está cerrado el belén?",
+              "opciones": [
+                "El día de Nochebuena.",
+                "El último día del año.",
+                "El día de Navidad."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «El veinticinco de diciembre, día de Navidad, está cerrado.»",
+              "fraseSoporte": "El veinticinco de diciembre, día de Navidad, está cerrado."
+            },
+            {
+              "num": 2,
+              "enunciado": "Mensaje 2: ¿Qué tiene descuento este fin de semana?",
+              "opciones": [
+                "Los juguetes.",
+                "Los abrigos y chaquetas.",
+                "Las fotografías con Papá Noel."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «Además, todos los abrigos y chaquetas tienen un treinta por ciento de descuento.»",
+              "fraseSoporte": "Además, todos los abrigos y chaquetas tienen un treinta por ciento de descuento."
+            },
+            {
+              "num": 3,
+              "enunciado": "Mensaje 3: ¿Cuándo va a nevar en la sierra de Madrid?",
+              "opciones": [
+                "Desde el sábado por la noche.",
+                "El domingo por la mañana.",
+                "Durante toda la semana."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «En la sierra de Madrid va a nevar desde el sábado por la noche.»",
+              "fraseSoporte": "En la sierra de Madrid va a nevar desde el sábado por la noche."
+            },
+            {
+              "num": 4,
+              "enunciado": "Mensaje 4: ¿Para qué es el dinero de las entradas?",
+              "opciones": [
+                "Para el coro de niños.",
+                "Para el banco de alimentos.",
+                "Para arreglar la iglesia."
+              ],
+              "correcta": 1,
+              "justificacion": "El texto dice: «La entrada cuesta cinco euros y todo el dinero es para el banco de alimentos.»",
+              "fraseSoporte": "La entrada cuesta cinco euros y todo el dinero es para el banco de alimentos."
+            },
+            {
+              "num": 5,
+              "enunciado": "Mensaje 5: ¿Qué no se puede hacer en la administración?",
+              "opciones": [
+                "Comprar décimos el domingo por la tarde.",
+                "Comprar los últimos décimos.",
+                "Reservar décimos por teléfono."
+              ],
+              "correcta": 2,
+              "justificacion": "El texto dice: «Recuerde que no se pueden reservar décimos por teléfono.»",
+              "fraseSoporte": "Recuerde que no se pueden reservar décimos por teléfono."
+            },
+            {
+              "num": 6,
+              "enunciado": "Mensaje 6: ¿Quién no paga en la pista de hielo?",
+              "opciones": [
+                "Los niños menores de seis años.",
+                "Las personas con patines propios.",
+                "Los mayores de sesenta y cinco años."
+              ],
+              "correcta": 0,
+              "justificacion": "El texto dice: «La entrada cuesta seis euros con los patines incluidos, y los niños menores de seis años no pagan.»",
+              "fraseSoporte": "La entrada cuesta seis euros con los patines incluidos, y los niños menores de seis años no pagan."
+            }
+          ],
+          "atomoId": "A2-A2-025"
+        },
+        {
+          "num": 3,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar una conversación entre dos personas. Indique si los enunciados (del 1 al 6) se refieren a la primera persona (A), a la segunda (B) o a ninguno de los dos (C). Escuchará la conversación dos veces.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "tipoAudio": "conversación informal",
+          "subgenero": "noticias personales",
+          "genero": "conversación informal",
+          "ambito": "personal",
+          "subtema": "dos compañeros de trabajo hablan de la Navidad pasada y de sus planes",
+          "guion": "[AUDIO 1] [ruido de fondo: ambiente de cafetería] [VOZ 1 - hombre, 38 años, España] Hola, Marta. ¿Ya tienes planes para estas Navidades? [VOZ 2 - mujer, 35 años, España] Hola, Íñigo. Sí, este año vuelvo a Galicia, a casa de mis padres. El año pasado no pude ir porque trabajé hasta el día veinticuatro y me quedé aquí en Madrid. [VOZ 1 - hombre, 38 años, España] ¿Y qué hiciste aquí sola? [VOZ 2 - mujer, 35 años, España] Cené con unas amigas extranjeras en mi piso. Cada una preparó un plato típico de su país: una chica era mexicana, otra italiana... Fue muy divertido, la verdad. [VOZ 1 - hombre, 38 años, España] Qué bien. Yo el año pasado viajé a Sevilla con mi mujer, a casa de mis suegros. Allí hacía muchísimo calor para ser diciembre: comimos en la terraza en manga corta. [VOZ 2 - mujer, 35 años, España] ¡Qué envidia! En Galicia siempre llueve en Navidad. ¿Y este año repites? [VOZ 1 - hombre, 38 años, España] No, este año nos toca a nosotros. Vienen mis suegros a Madrid y yo voy a cocinar la cena de Nochebuena. Estoy bastante nervioso, porque nunca he cocinado para tantas personas. [VOZ 2 - mujer, 35 años, España] Seguro que te sale estupendamente. ¿Qué vas a preparar? [VOZ 1 - hombre, 38 años, España] Una sopa de pescado y un pavo al horno. Mi madre me ha enviado su receta. [VOZ 2 - mujer, 35 años, España] Yo no cocino nada. En casa de mis padres cocina mi abuela, y no permite entrar a nadie en la cocina. Por cierto, ¿has comprado ya los regalos? [pausa breve] [VOZ 1 - hombre, 38 años, España] Todavía no. Siempre los compro el último día, y después no encuentro nada interesante. [VOZ 2 - mujer, 35 años, España] Yo los compré todos por internet en noviembre. Este año no quiero hacer colas en las tiendas. [VOZ 1 - hombre, 38 años, España] Eres muy organizada. Oye, ¿y vas a ver las luces del centro antes de marcharte? [VOZ 2 - mujer, 35 años, España] Sí, el jueves voy con mi sobrino. Le encantan, y después vamos a tomar chocolate con churros.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 262,
+              "duracionS": 157,
+              "variedad": "España",
+              "numHablantes": 2,
+              "transcripcion": "[VOZ 1 - hombre, 38 años, España] Hola, Marta. ¿Ya tienes planes para estas Navidades? [VOZ 2 - mujer, 35 años, España] Hola, Íñigo. Sí, este año vuelvo a Galicia, a casa de mis padres. El año pasado no pude ir porque trabajé hasta el día veinticuatro y me quedé aquí en Madrid. [VOZ 1 - hombre, 38 años, España] ¿Y qué hiciste aquí sola? [VOZ 2 - mujer, 35 años, España] Cené con unas amigas extranjeras en mi piso. Cada una preparó un plato típico de su país: una chica era mexicana, otra italiana... Fue muy divertido, la verdad. [VOZ 1 - hombre, 38 años, España] Qué bien. Yo el año pasado viajé a Sevilla con mi mujer, a casa de mis suegros. Allí hacía muchísimo calor para ser diciembre: comimos en la terraza en manga corta. [VOZ 2 - mujer, 35 años, España] ¡Qué envidia! En Galicia siempre llueve en Navidad. ¿Y este año repites? [VOZ 1 - hombre, 38 años, España] No, este año nos toca a nosotros. Vienen mis suegros a Madrid y yo voy a cocinar la cena de Nochebuena. Estoy bastante nervioso, porque nunca he cocinado para tantas personas. [VOZ 2 - mujer, 35 años, España] Seguro que te sale estupendamente. ¿Qué vas a preparar? [VOZ 1 - hombre, 38 años, España] Una sopa de pescado y un pavo al horno. Mi madre me ha enviado su receta. [VOZ 2 - mujer, 35 años, España] Yo no cocino nada. En casa de mis padres cocina mi abuela, y no permite entrar a nadie en la cocina. Por cierto, ¿has comprado ya los regalos? [pausa breve] [VOZ 1 - hombre, 38 años, España] Todavía no. Siempre los compro el último día, y después no encuentro nada interesante. [VOZ 2 - mujer, 35 años, España] Yo los compré todos por internet en noviembre. Este año no quiero hacer colas en las tiendas. [VOZ 1 - hombre, 38 años, España] Eres muy organizada. Oye, ¿y vas a ver las luces del centro antes de marcharte? [VOZ 2 - mujer, 35 años, España] Sí, el jueves voy con mi sobrino. Le encantan, y después vamos a tomar chocolate con churros."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 157,
+            "hablantes": 2,
+            "voces": [
+              {
+                "genero": "hombre",
+                "edad": "38",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "35",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ambiente de cafetería",
+            "reproducciones": 2
+          },
+          "parejas": [
+            {
+              "enunciado": "¿Quién pasó la Navidad pasada en Madrid?",
+              "corresponde": "Mujer."
+            },
+            {
+              "enunciado": "¿Quién comió en una terraza el año pasado?",
+              "corresponde": "Hombre."
+            },
+            {
+              "enunciado": "¿Quién va a cocinar la cena de Nochebuena este año?",
+              "corresponde": "Hombre."
+            },
+            {
+              "enunciado": "¿Quién ha comprado ya los regalos?",
+              "corresponde": "Mujer."
+            },
+            {
+              "enunciado": "¿Quién va a ver las luces del centro con un familiar?",
+              "corresponde": "Mujer."
+            },
+            {
+              "enunciado": "¿Quién ha comprado lotería este año?",
+              "corresponde": "Ninguno de los dos."
+            }
+          ],
+          "sobrantes": 0,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "¿Quién pasó la Navidad pasada en Madrid?",
+              "opciones": [
+                "Hombre.",
+                "Mujer.",
+                "Ninguno de los dos."
+              ],
+              "correcta": 1,
+              "justificacion": "La mujer dice: «El año pasado no pude ir porque trabajé hasta el día veinticuatro y me quedé aquí en Madrid.»",
+              "fraseSoporte": "El año pasado no pude ir porque trabajé hasta el día veinticuatro y me quedé aquí en Madrid."
+            },
+            {
+              "num": 2,
+              "enunciado": "¿Quién comió en una terraza el año pasado?",
+              "opciones": [
+                "Hombre.",
+                "Ninguno de los dos.",
+                "Mujer."
+              ],
+              "correcta": 0,
+              "justificacion": "El hombre dice: «Allí hacía muchísimo calor para ser diciembre: comimos en la terraza en manga corta.»",
+              "fraseSoporte": "Allí hacía muchísimo calor para ser diciembre: comimos en la terraza en manga corta."
+            },
+            {
+              "num": 3,
+              "enunciado": "¿Quién va a cocinar la cena de Nochebuena este año?",
+              "opciones": [
+                "Mujer.",
+                "Ninguno de los dos.",
+                "Hombre."
+              ],
+              "correcta": 2,
+              "justificacion": "El hombre dice: «Vienen mis suegros a Madrid y yo voy a cocinar la cena de Nochebuena.»",
+              "fraseSoporte": "Vienen mis suegros a Madrid y yo voy a cocinar la cena de Nochebuena."
+            },
+            {
+              "num": 4,
+              "enunciado": "¿Quién ha comprado ya los regalos?",
+              "opciones": [
+                "Ninguno de los dos.",
+                "Hombre.",
+                "Mujer."
+              ],
+              "correcta": 2,
+              "justificacion": "La mujer dice: «Yo los compré todos por internet en noviembre.»",
+              "fraseSoporte": "Yo los compré todos por internet en noviembre."
+            },
+            {
+              "num": 5,
+              "enunciado": "¿Quién va a ver las luces del centro con un familiar?",
+              "opciones": [
+                "Mujer.",
+                "Hombre.",
+                "Ninguno de los dos."
+              ],
+              "correcta": 0,
+              "justificacion": "La mujer dice: «Sí, el jueves voy con mi sobrino.»",
+              "fraseSoporte": "Sí, el jueves voy con mi sobrino."
+            },
+            {
+              "num": 6,
+              "enunciado": "¿Quién ha comprado lotería este año?",
+              "opciones": [
+                "Hombre.",
+                "Ninguno de los dos.",
+                "Mujer."
+              ],
+              "correcta": 1,
+              "justificacion": "En la conversación nadie habla de la lotería.",
+              "fraseSoporte": "En la conversación nadie habla de la lotería."
+            }
+          ],
+          "atomoId": "A2-A3-025"
+        },
+        {
+          "num": 4,
+          "titulo": "",
+          "instrucciones": "Usted va a escuchar siete mensajes. Cada mensaje se repite dos veces. Seleccione el enunciado (de la A a la J) que corresponde a cada mensaje (del 1 al 7). Hay diez enunciados. Seleccione siete.\n\nMarque las opciones elegidas en la Hoja de respuestas.",
+          "tipo": "relacionar",
+          "tipoAudio": "mensaje de contestador",
+          "subgenero": "mensajes de contestador",
+          "genero": "mensaje de contestador",
+          "ambito": "personal",
+          "subtema": "siete mensajes de voz de familiares, amigos, vecinos y tiendas en Navidad",
+          "guion": "[AUDIO 1] [VOZ 1 - mujer, 52 años, España] Hola, Beatriz, soy tu tía Pilar. [VOZ 1 - mujer, 52 años, España] Este año la cena de Nochebuena no es en casa de la abuela, es en mi casa, porque tengo un comedor más grande. [VOZ 1 - mujer, 52 años, España] La abuela está completamente de acuerdo. [pausa breve] [VOZ 1 - mujer, 52 años, España] Venid a las nueve, ¿vale?\n[pausa 2 s]\n[AUDIO 2] [VOZ 2 - hombre, 30 años, España] Hola, Daniel, soy Hugo. [VOZ 2 - hombre, 30 años, España] Tengo un problema: no encuentro el décimo de lotería que compramos juntos en el bar. [VOZ 2 - hombre, 30 años, España] Lo he buscado por toda la casa y no aparece. [pausa breve] [VOZ 2 - hombre, 30 años, España] ¿Tú tienes una fotografía del número? Llámame, por favor.\n[pausa 2 s]\n[AUDIO 3] [VOZ 3 - mujer, 41 años, España] Buenos días, le llamamos de la tienda Mundo Juguete. [VOZ 3 - mujer, 41 años, España] La bicicleta que encargó para su hijo ya ha llegado. [pausa breve] [VOZ 3 - mujer, 41 años, España] Puede recogerla hasta el día veinticuatro a las dos de la tarde.\n[pausa 2 s]\n[AUDIO 4] [VOZ 4 - hombre, 66 años, España] Hola, hija, soy papá. [VOZ 4 - hombre, 66 años, España] Ya estoy en la estación de autobuses, pero el autobús va a llegar una hora tarde por la niebla. [pausa breve] [VOZ 4 - hombre, 66 años, España] No me esperéis para comer; empezad sin mí.\n[pausa 2 s]\n[AUDIO 5] [VOZ 5 - mujer, 27 años, España] Hola, Jorge, soy Nuria. [VOZ 5 - mujer, 27 años, España] Mañana por la tarde voy al mercadillo de la Plaza Mayor a comprar unas figuras nuevas para el belén. [VOZ 5 - mujer, 27 años, España] ¿Te vienes conmigo? [pausa breve] [VOZ 5 - mujer, 27 años, España] Después podemos tomar un chocolate caliente.\n[pausa 2 s]\n[AUDIO 6] [VOZ 6 - hombre, 49 años, España] Buenas tardes, soy Ramón, el presidente de la comunidad de vecinos. [VOZ 6 - hombre, 49 años, España] El sábado a las doce vamos a decorar el árbol de Navidad del portal. [pausa breve] [VOZ 6 - hombre, 49 años, España] Si tiene en casa adornos navideños que ya no utiliza, puede traerlos.\n[pausa 2 s]\n[AUDIO 7] [VOZ 7 - mujer, 24 años, España] Hola, soy Yang Li, tu compañera de clase. [VOZ 7 - mujer, 24 años, España] El viernes no voy a ir a la fiesta de Navidad de la academia, porque tengo fiebre y estoy en la cama. [pausa breve] [VOZ 7 - mujer, 24 años, España] ¿Puedes llevar tú el regalo para la profesora? [VOZ 7 - mujer, 24 años, España] Te lo entrego mañana en el metro.",
+          "clips": [
+            {
+              "n": 1,
+              "palabras": 40,
+              "duracionS": 24,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 1 - mujer, 52 años, España] Hola, Beatriz, soy tu tía Pilar. [VOZ 1 - mujer, 52 años, España] Este año la cena de Nochebuena no es en casa de la abuela, es en mi casa, porque tengo un comedor más grande. [VOZ 1 - mujer, 52 años, España] La abuela está completamente de acuerdo. [pausa breve] [VOZ 1 - mujer, 52 años, España] Venid a las nueve, ¿vale?"
+            },
+            {
+              "n": 2,
+              "palabras": 38,
+              "duracionS": 23,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 2 - hombre, 30 años, España] Hola, Daniel, soy Hugo. [VOZ 2 - hombre, 30 años, España] Tengo un problema: no encuentro el décimo de lotería que compramos juntos en el bar. [VOZ 2 - hombre, 30 años, España] Lo he buscado por toda la casa y no aparece. [pausa breve] [VOZ 2 - hombre, 30 años, España] ¿Tú tienes una fotografía del número? Llámame, por favor."
+            },
+            {
+              "n": 3,
+              "palabras": 31,
+              "duracionS": 19,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 3 - mujer, 41 años, España] Buenos días, le llamamos de la tienda Mundo Juguete. [VOZ 3 - mujer, 41 años, España] La bicicleta que encargó para su hijo ya ha llegado. [pausa breve] [VOZ 3 - mujer, 41 años, España] Puede recogerla hasta el día veinticuatro a las dos de la tarde."
+            },
+            {
+              "n": 4,
+              "palabras": 31,
+              "duracionS": 19,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 4 - hombre, 66 años, España] Hola, hija, soy papá. [VOZ 4 - hombre, 66 años, España] Ya estoy en la estación de autobuses, pero el autobús va a llegar una hora tarde por la niebla. [pausa breve] [VOZ 4 - hombre, 66 años, España] No me esperéis para comer; empezad sin mí."
+            },
+            {
+              "n": 5,
+              "palabras": 32,
+              "duracionS": 19,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 5 - mujer, 27 años, España] Hola, Jorge, soy Nuria. [VOZ 5 - mujer, 27 años, España] Mañana por la tarde voy al mercadillo de la Plaza Mayor a comprar unas figuras nuevas para el belén. [VOZ 5 - mujer, 27 años, España] ¿Te vienes conmigo? [pausa breve] [VOZ 5 - mujer, 27 años, España] Después podemos tomar un chocolate caliente."
+            },
+            {
+              "n": 6,
+              "palabras": 37,
+              "duracionS": 22,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 6 - hombre, 49 años, España] Buenas tardes, soy Ramón, el presidente de la comunidad de vecinos. [VOZ 6 - hombre, 49 años, España] El sábado a las doce vamos a decorar el árbol de Navidad del portal. [pausa breve] [VOZ 6 - hombre, 49 años, España] Si tiene en casa adornos navideños que ya no utiliza, puede traerlos."
+            },
+            {
+              "n": 7,
+              "palabras": 45,
+              "duracionS": 27,
+              "variedad": "España",
+              "numHablantes": 1,
+              "transcripcion": "[VOZ 7 - mujer, 24 años, España] Hola, soy Yang Li, tu compañera de clase. [VOZ 7 - mujer, 24 años, España] El viernes no voy a ir a la fiesta de Navidad de la academia, porque tengo fiebre y estoy en la cama. [pausa breve] [VOZ 7 - mujer, 24 años, España] ¿Puedes llevar tú el regalo para la profesora? [VOZ 7 - mujer, 24 años, España] Te lo entrego mañana en el metro."
+            }
+          ],
+          "fichaTecnica": {
+            "duracion": 153,
+            "hablantes": 7,
+            "voces": [
+              {
+                "genero": "mujer",
+                "edad": "52",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "30",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "41",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "66",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "27",
+                "variedad": "España"
+              },
+              {
+                "genero": "hombre",
+                "edad": "49",
+                "variedad": "España"
+              },
+              {
+                "genero": "mujer",
+                "edad": "24",
+                "variedad": "España"
+              }
+            ],
+            "variedad": "España",
+            "registro": "informal",
+            "ruidoFondo": "ninguno",
+            "reproducciones": 2
+          },
+          "parejas": [
+            {
+              "enunciado": "Una persona avisa de que va a llegar tarde",
+              "corresponde": "A"
+            },
+            {
+              "enunciado": "Una tienda ofrece descuentos en juguetes",
+              "corresponde": "B"
+            },
+            {
+              "enunciado": "Un vecino pide adornos para el portal",
+              "corresponde": "C"
+            },
+            {
+              "enunciado": "Se cambia el lugar de una cena familiar",
+              "corresponde": "D"
+            },
+            {
+              "enunciado": "Una persona ha ganado un premio de la lotería",
+              "corresponde": "E"
+            },
+            {
+              "enunciado": "Alguien propone ir juntos a comprar",
+              "corresponde": "F"
+            },
+            {
+              "enunciado": "Una persona enferma pide un favor",
+              "corresponde": "G"
+            },
+            {
+              "enunciado": "Una tienda avisa de que un pedido ya ha llegado",
+              "corresponde": "H"
+            },
+            {
+              "enunciado": "Un viaje se cancela por la nieve",
+              "corresponde": "I"
+            },
+            {
+              "enunciado": "Una persona no encuentra un décimo de lotería",
+              "corresponde": "J"
+            }
+          ],
+          "sobrantes": 3,
+          "items": [
+            {
+              "num": 1,
+              "enunciado": "Mensaje 1",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 3,
+              "justificacion": "La tía Pilar cambia la cena de Nochebuena de la casa de la abuela a su casa.",
+              "fraseSoporte": "Este año la cena de Nochebuena no es en casa de la abuela, es en mi casa, porque tengo un comedor más grande."
+            },
+            {
+              "num": 2,
+              "enunciado": "Mensaje 2",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 9,
+              "justificacion": "Hugo no encuentra el décimo que compraron juntos.",
+              "fraseSoporte": "Tengo un problema: no encuentro el décimo de lotería que compramos juntos en el bar."
+            },
+            {
+              "num": 3,
+              "enunciado": "Mensaje 3",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 7,
+              "justificacion": "La tienda avisa de que la bicicleta encargada ya ha llegado.",
+              "fraseSoporte": "La bicicleta que encargó para su hijo ya ha llegado."
+            },
+            {
+              "num": 4,
+              "enunciado": "Mensaje 4",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 0,
+              "justificacion": "El padre avisa de que su autobús llega una hora tarde.",
+              "fraseSoporte": "Ya estoy en la estación de autobuses, pero el autobús va a llegar una hora tarde por la niebla."
+            },
+            {
+              "num": 5,
+              "enunciado": "Mensaje 5",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 5,
+              "justificacion": "Nuria invita a Jorge a ir con ella al mercadillo a comprar figuras.",
+              "fraseSoporte": "Mañana por la tarde voy al mercadillo de la Plaza Mayor a comprar unas figuras nuevas para el belén. ¿Te vienes conmigo?"
+            },
+            {
+              "num": 6,
+              "enunciado": "Mensaje 6",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 2,
+              "justificacion": "El presidente de la comunidad pide adornos para el árbol del portal.",
+              "fraseSoporte": "Si tiene en casa adornos navideños que ya no utiliza, puede traerlos."
+            },
+            {
+              "num": 7,
+              "enunciado": "Mensaje 7",
+              "opciones": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "H",
+                "I",
+                "J"
+              ],
+              "correcta": 6,
+              "justificacion": "Yang Li está enferma y pide a su compañera que lleve el regalo de la profesora.",
+              "fraseSoporte": "¿Puedes llevar tú el regalo para la profesora?"
+            }
+          ],
+          "atomoId": "A2-A4-025"
+        }
+      ]
+    },
+    {
+      "prueba": 3,
+      "nombre": "Expresión e interacción escritas",
+      "duracion": 45,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Interacción escrita",
+          "tipo": "interacción escrita",
+          "genero": "correo electrónico",
+          "subgenero": "respuesta a un correo de trabajo",
+          "ambito": "profesional",
+          "subtema": "organizar la cena de Navidad de la empresa",
+          "situacion": "Marisa, una compañera de su empresa, ha escrito un correo a todo el equipo para organizar la cena de Navidad. Usted quiere contestarle.",
+          "destinatario": "Su compañera Marisa.",
+          "proposito": "Confirmar si va a la cena, informar sobre lo que come y proponer una idea para el amigo invisible.",
+          "instrucciones": "",
+          "puntosGuia": [
+            "Saludar y confirmar si va a ir a la cena",
+            "Decir si hay algún alimento que no come",
+            "Proponer una idea para el amigo invisible",
+            "Preguntar algo sobre la cena (dirección, hora de salida, precio…)",
+            "Despedirse"
+          ],
+          "minPalabras": 60,
+          "maxPalabras": 70,
+          "material": {
+            "tipo": "texto",
+            "contenido": "Hola a todos: Este año la cena de Navidad de la empresa es el viernes 19 de diciembre en el restaurante El Encinar, a las nueve de la noche. Necesito saber quién viene y si alguien no come carne o pescado. También vamos a hacer el amigo invisible. ¿Tenéis alguna idea para los regalos? Contestadme antes del lunes. Gracias, Marisa.",
+            "palabras": 60,
+            "guionAudio": null
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Confirma si va a la cena, dice qué no come, propone una idea para el amigo invisible y hace una pregunta sobre la cena, con un registro adecuado para una compañera de trabajo."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No dice si va a la cena o no responde a lo que pide Marisa (comida y amigo invisible)."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia y cohesión",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Organiza el correo con saludo, confirmación, información, propuesta, pregunta y despedida; usa conectores como pero, porque, también y además."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "El correo no tiene orden lógico ni conectores, y falta alguna parte importante."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección gramatical y léxica",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente el presente, ir a + infinitivo y las fórmulas para proponer y preguntar (¿qué os parece…?, ¿podemos…?, ¿a qué hora…?), con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Confunde los tiempos verbales o comete errores de concordancia que dificultan entender si va a ir a la cena."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Utiliza léxico de comidas, celebraciones y regalos (cena, restaurante, carne, pescado, amigo invisible, regalo, precio) para tratar todos los puntos."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra las palabras necesarias para explicar qué no come ni para proponer una idea para los regalos."
+                }
+              ]
+            }
+          ],
+          "modeloRespuesta": "Hola, Marisa:\nGracias por organizar la cena. Sí, voy a ir el viernes 19 con mucho gusto. Yo como de todo, pero no tomo marisco porque tengo alergia. Para el amigo invisible, propongo regalar algo típico de nuestra ciudad, como un libro o un dulce, de menos de diez euros. ¿Qué os parece? Además, ¿sabes si el restaurante está cerca del metro? Un saludo y hasta mañana,\nLin Yu",
+          "atomoId": "A2-E1-025"
+        },
+        {
+          "num": 2,
+          "titulo": "Expresión escrita",
+          "tipo": "expresión escrita",
+          "genero": "texto narrativo",
+          "subgenero": "contar unas fiestas pasadas",
+          "ambito": "personal",
+          "subtema": "cómo pasó la Navidad o el fin de año del año pasado",
+          "situacion": "En esta tarea se ofrecen dos opciones y usted elige una: escribir un texto narrativo sobre una experiencia pasada o una noticia breve para el boletín del barrio.",
+          "destinatario": "Los lectores de un blog de estudiantes de español.",
+          "proposito": "Escribir entre 70 y 80 palabras para contar cómo pasó las fiestas del año pasado o la noticia del premio en el pueblo.",
+          "instrucciones": "",
+          "puntosGuia": [
+            "Decir dónde y con quién pasó las fiestas",
+            "Contar qué comieron en la cena más importante",
+            "Explicar qué regalos dio o recibió",
+            "Describir cómo era el lugar y qué tiempo hacía",
+            "Decir qué fue lo mejor y por qué"
+          ],
+          "minPalabras": 70,
+          "maxPalabras": 80,
+          "material": {
+            "tipo": "grafico",
+            "contenido": "Opción A: Cuente cómo pasó usted la Navidad o las fiestas de fin de año del año pasado: dónde estuvo, con quién y qué hizo.\nOpción B: Escriba una noticia para el boletín del barrio con estos datos y la foto.\n[FOTOGRAFÍA 26: un grupo de vecinos de todas las edades celebra en la puerta de un bar de pueblo; un hombre mayor con delantal levanta una botella de cava y una mujer joven enseña un décimo de lotería].\nDatos: el bar de Tomás, en un pueblo pequeño de Teruel. los vecinos compraron allí sus décimos de Navidad. el 22 de diciembre salió el Gordo en el bar. Tomás regaló cava a todo el pueblo. con el dinero, muchos vecinos van a arreglar sus casas.",
+            "palabras": 88,
+            "guionAudio": null
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Cuenta dónde y con quién pasó las fiestas, qué comieron, qué regalos hubo, cómo era el lugar y qué fue lo mejor (o redacta la noticia con todos los datos del estímulo)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Habla de la Navidad en general, en presente, sin contar una experiencia concreta del pasado o sin usar los datos de la opción elegida."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia y cohesión",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Sigue el orden de los hechos con conectores temporales y causales (primero, después, por la noche, al final, porque, por eso)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Presenta ideas sueltas sin orden temporal ni conectores, de modo que no se sigue la historia."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección gramatical y léxica",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Combina el pretérito indefinido para las acciones (fui, cenamos, me regalaron) y el imperfecto para describir (hacía frío, había mucha gente), con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Confunde los tiempos del pasado o comete errores de concordancia que dificultan seguir la narración."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Maneja el léxico de la Navidad (cena de Nochebuena, turrón, villancicos, regalos, belén, décimo) para escribir las 70-80 palabras."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para hablar de las comidas, los regalos o las celebraciones: el texto queda por debajo de la extensión exigida."
+                }
+              ]
+            }
+          ],
+          "modeloRespuesta": "El año pasado pasé la Navidad en Madrid con mi compañera de piso, Lucía, y su familia. En Nochebuena cenamos en casa de sus padres: primero tomamos sopa de pescado, después cordero y, al final, turrón y polvorones. Hacía mucho frío, pero la casa estaba llena de luces y había un belén muy bonito. Yo regalé té chino a todos y ellos me regalaron una bufanda roja. Lo mejor fue cantar villancicos con los abuelos: me sentí como en casa.",
+          "atomoId": "A2-E2-025"
+        }
+      ]
+    },
+    {
+      "prueba": 4,
+      "nombre": "Expresión e interacción orales",
+      "duracion": 12,
+      "preparacion": 12,
+      "tareas": [
+        {
+          "num": 1,
+          "titulo": "Monólogo: una fiesta de invierno de mi país",
+          "tiempo": "2-3 min",
+          "genero": "exposición de un tema",
+          "subgenero": "una fiesta de invierno de mi país",
+          "ambito": "personal",
+          "subtema": "",
+          "instrucciones": "Elija el tema A o el tema B y desarrolle su monólogo durante dos o tres minutos. Trate los puntos que aparecen en la lámina, sin ayuda del entrevistador.",
+          "opciones": [
+            "Tema A: Una fiesta de invierno de mi país",
+            "Tema B: Los regalos en mi vida"
+          ],
+          "propuestas": [],
+          "puntosGuia": [
+            "Cómo se llama la fiesta y cuándo se celebra",
+            "Con quién la celebra normalmente",
+            "Qué se come ese día",
+            "Qué hace la gente (adornos, regalos, música)",
+            "Qué diferencias hay con la Navidad en España"
+          ],
+          "foto": null,
+          "cuadernilloCandidato": "LÁMINA · A2 · TAREA 1: MONÓLOGO (2-3 minutos)\nElija un tema y prepare un plan breve.\nTEMA A: UNA FIESTA DE INVIERNO DE MI PAÍS\n• ¿Cómo se llama y cuándo es?\n• ¿Con quién la celebra?\n• ¿Qué se come?\n• ¿Qué hace la gente?\n• ¿Qué diferencias hay con la Navidad en España?\nTEMA B: LOS REGALOS EN MI VIDA\n• ¿Cuándo hace regalos?\n• ¿A quién?\n• ¿Qué regalo recuerda más?\n• ¿Dónde compra los regalos?\n• ¿Prefiere dar o recibir regalos? ¿Por qué?\nPuede escribir un esquema breve.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura",
+                "tiempo": "20 s",
+                "queHace": "Presenta los dos temas disponibles y concede al candidato el tiempo que necesite para elegir. [pausa breve]",
+                "preguntas": [
+                  "¿Cuál de los temas prefiere?",
+                  "Cuando esté listo, empiece."
+                ]
+              },
+              {
+                "fase": "Monólogo",
+                "tiempo": "2-3 min",
+                "queHace": "Cronometra en silencio y va marcando en su hoja los puntos de la lámina que el candidato ya ha cubierto.",
+                "preguntas": []
+              },
+              {
+                "fase": "Cierre",
+                "tiempo": "20 s",
+                "queHace": "Da por terminado el monólogo con un gesto amable y enlaza con la fase siguiente.",
+                "preguntas": [
+                  "Muy bien, ya está esta parte.",
+                  "Continuamos con la prueba."
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Cuándo es esa fiesta?",
+              "¿Con quién la celebra usted?",
+              "¿Qué comen ese día?",
+              "Un poco más despacio, por favor.",
+              "¿Hay regalos en esa fiesta?"
+            ],
+            "siSeBloquea": "Cuando el candidato se detiene, el entrevistador le pregunta cómo se llama la fiesta o qué comen ese día y espera. Si el silencio continúa, lee despacio los tres primeros puntos de la lámina y le da tiempo adicional.",
+            "tiempos": "2-3 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Habla de la fiesta de invierno de su país (o de los regalos) con los cinco puntos de la lámina: nombre y fecha, con quién, comidas, costumbres y diferencias con la Navidad en España."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Solo dice el nombre de la fiesta sin explicar con quién la celebra ni qué hace la gente."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Mantiene el turno durante dos o tres minutos seguidos, con titubeos que no impiden entenderlo."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Le cuesta enlazar dos frases y necesita que el entrevistador le rescate con preguntas."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se comprenden los nombres de las comidas, las fechas y las costumbres (cena, familia, regalos, fuegos artificiales) pese a su acento extranjero."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "La articulación impide saber qué fiesta describe o qué hace la gente ese día."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente el presente habitual (celebramos, comemos, la gente pone) y los comparativos (más grande que, igual que), con errores leves."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de verbos y de concordancia dificultan entender cómo se celebra la fiesta."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Dispone de léxico de fiestas y comidas (cena, familia, adornos, regalos, fuegos artificiales, villancicos, turrón)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para nombrar las comidas ni las costumbres: el monólogo queda muy limitado."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Ordena el monólogo (qué fiesta es, con quién, qué comen, qué hacen, diferencias) y enlaza con porque, pero, también y en cambio."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Enumera ideas sueltas sin orden ni conectores y no se puede seguir el hilo."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "Voy a hablar del tema A. En China, la fiesta de invierno más importante es la Fiesta de la Primavera, el Año Nuevo chino. Es en enero o en febrero. Normalmente la celebro con mis padres y mis abuelos en Chengdu. La noche antes comemos jiaozi y pescado, porque el pescado trae suerte. La gente pone adornos rojos en las puertas y los mayores dan sobres rojos con dinero a los niños. En España, en cambio, la cena es el 24 de diciembre y la gente canta villancicos.",
+          "atomoId": "A2-O1-025"
+        },
+        {
+          "num": 2,
+          "titulo": "Descripción de una fotografía: un mercadillo de Navidad",
+          "tiempo": "2-3 min",
+          "genero": "descripción de fotografía",
+          "subgenero": "el mercadillo de Navidad",
+          "ambito": "público",
+          "subtema": "",
+          "instrucciones": "Describa la fotografía del mercadillo de Navidad durante dos o tres minutos. Hable de las personas, de lo que están haciendo, de los puestos y del lugar. El entrevistador permanecerá en silencio.",
+          "opciones": [],
+          "propuestas": [],
+          "puntosGuia": [
+            "Quiénes están en el mercadillo y cómo son",
+            "Qué hace cada persona",
+            "Qué se vende en los puestos",
+            "Cómo es la plaza y qué tiempo parece hacer",
+            "Qué le sugiere la escena"
+          ],
+          "foto": "[FOTOGRAFÍA 25: el mercadillo de Navidad de la Plaza Mayor de Madrid por la tarde; hay puestos de madera con figuras de belén y adornos rojos y dorados; una familia con dos niños mira las figuras, un vendedor con gorro de lana enseña una figura a una señora mayor y una pareja joven come churros; hay luces de colores y un gran árbol de Navidad iluminado; al fondo se ven los edificios de la plaza y mucha gente con abrigos y bufandas]",
+          "cuadernilloCandidato": "LÁMINA · A2 · TAREA 2: DESCRIPCIÓN DE UNA FOTOGRAFÍA (2-3 minutos)\nObserve el mercadillo y prepare lo que va a contar.\n• ¿Quiénes están? ¿Cómo son?\n• ¿Qué hace cada persona?\n• ¿Qué se vende en los puestos?\n• ¿Cómo es la plaza? ¿Qué tiempo hace?\n• ¿Qué le sugiere la escena?\nPuede escribir un esquema corto.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura",
+                "tiempo": "20 s",
+                "queHace": "Coloca la imagen delante del candidato y le concede unos segundos para mirarla antes de empezar. [pausa breve]",
+                "preguntas": [
+                  "Observe la escena.",
+                  "Puede comenzar ya."
+                ]
+              },
+              {
+                "fase": "Monólogo",
+                "tiempo": "2-3 min",
+                "queHace": "Escucha con atención sin intervenir y anota las personas, los objetos y las acciones que el candidato menciona.",
+                "preguntas": []
+              },
+              {
+                "fase": "Cierre",
+                "tiempo": "20 s",
+                "queHace": "Indica el final del tiempo y recoge la fotografía con una frase cordial.",
+                "preguntas": [
+                  "Se ha terminado el tiempo, gracias.",
+                  "Seguimos."
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "¿Cuántas personas ve?",
+              "¿Qué hace la familia?",
+              "¿Qué enseña el vendedor?",
+              "Puede repetir, por favor.",
+              "¿Qué hay al fondo de la plaza?"
+            ],
+            "siSeBloquea": "Si el candidato se queda parado, el entrevistador le pide describir a la familia con los niños. Cuando sigue sin hablar, lee las dos primeras pautas de la lámina y espera sin completar sus frases.",
+            "tiempos": "2-3 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Describe el mercadillo con las personas, las acciones, los puestos y el entorno, y añade una interpretación de la escena."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Habla de la Navidad en general sin describir a las personas ni lo que están haciendo."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Mantiene el turno durante los dos o tres minutos con un ritmo estable y sin cortes largos."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Produce frases sueltas y luego calla hasta que el entrevistador le ayuda."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se entienden los objetos y las acciones que menciona (figuras, adornos, árbol, churros, luces) pese a su acento."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Su forma de articular impide identificar los objetos ni lo que hacen las personas."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente estar + gerundio, hay y los plurales (están mirando, hay unos puestos, las figuras)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de número y de conjugación dificultan seguir la descripción."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Cuenta con vocabulario de la Navidad y de la ropa de invierno (puesto, figura, belén, adornos, árbol, luces, gorro, bufanda, abrigo)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para nombrar los objetos ni la ropa: la descripción queda muy corta."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Ordena la descripción de lo general a lo particular (lugar, personas, acciones, fondo) con conectores como a la izquierda, en el centro, al fondo y también."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Salta de un detalle a otro sin orden y no se entiende qué parte de la imagen describe."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "En la foto veo un mercadillo de Navidad en la Plaza Mayor de Madrid. Es por la tarde y hay mucha gente con abrigos y bufandas, así que creo que hace frío. A la izquierda, una familia con dos niños está mirando las figuras del belén. En el centro, un vendedor con gorro de lana le enseña una figura a una señora mayor. A la derecha, una pareja joven está comiendo churros. Hay luces de colores y un árbol muy grande. Me parece una escena muy alegre.",
+          "atomoId": "A2-O2-025"
+        },
+        {
+          "num": 3,
+          "titulo": "Diálogo simulado: comprar figuras en un puesto del mercadillo",
+          "tiempo": "3-4 min",
+          "genero": "diálogo en situación simulada",
+          "subgenero": "comprar en un puesto del mercadillo de Navidad",
+          "ambito": "público",
+          "subtema": "",
+          "instrucciones": "Usted está en el mercadillo de Navidad de la fotografía de la tarea 2 y quiere comprar unas figuras para un belén. Habla con el vendedor del puesto. Pregúntele por las figuras, los precios y la forma de pago. Tiene tres o cuatro minutos; el entrevistador hace el papel del vendedor.",
+          "opciones": [],
+          "propuestas": [],
+          "puntosGuia": [
+            "Saludar y decir qué busca",
+            "Preguntar el precio de dos figuras",
+            "Comparar los precios y elegir una",
+            "Preguntar si se puede pagar con tarjeta",
+            "Agradecer y despedirse"
+          ],
+          "foto": "[FOTOGRAFÍA 25: el mercadillo de Navidad de la Plaza Mayor de Madrid por la tarde; hay puestos de madera con figuras de belén y adornos rojos y dorados; una familia con dos niños mira las figuras, un vendedor con gorro de lana enseña una figura a una señora mayor y una pareja joven come churros; hay luces de colores y un gran árbol de Navidad iluminado; al fondo se ven los edificios de la plaza y mucha gente con abrigos y bufandas]",
+          "cuadernilloCandidato": "LÁMINA · A2 · TAREA 3: DIÁLOGO EN SITUACIÓN SIMULADA (3-4 minutos)\nSITUACIÓN: Usted está en el mercadillo de Navidad de la Plaza Mayor y quiere comprar figuras para un belén. Habla con el vendedor de un puesto.\nSU PAPEL: cliente del mercadillo.\nPAPEL DEL ENTREVISTADOR: vendedor del puesto.\n• Diga qué busca.\n• Pregunte el precio de dos figuras.\n• Compare los precios y elija una.\n• Pregunte si puede pagar con tarjeta.\nPiense qué necesita saber de verdad.",
+          "entrevistador": {
+            "fases": [
+              {
+                "fase": "Apertura",
+                "tiempo": "30 s",
+                "queHace": "Lee la situación y señala el puesto de la fotografía. [pausa breve] Le da un minuto para ordenar sus preguntas.",
+                "preguntas": [
+                  "¿Ha entendido la situación?",
+                  "¿Empezamos ya?"
+                ]
+              },
+              {
+                "fase": "Simulación",
+                "tiempo": "2-3 min",
+                "queHace": "Interpreta al vendedor: escucha lo que busca, enseña dos figuras de precio distinto, pregunta para quién es el belén y responde con naturalidad.",
+                "preguntas": [
+                  "¿Qué figuras busca?",
+                  "¿Es para su casa o para regalar?",
+                  "¿Prefiere la grande o la pequeña?"
+                ]
+              },
+              {
+                "fase": "Cierre",
+                "tiempo": "30 s",
+                "queHace": "Cobra la figura, la envuelve y acepta el agradecimiento del candidato. [pausa breve]",
+                "preguntas": [
+                  "Aquí tiene, bien envuelta.",
+                  "¡Felices fiestas!"
+                ]
+              }
+            ],
+            "preguntasApoyo": [
+              "Esta figura grande cuesta quince euros.",
+              "La pequeña cuesta ocho euros.",
+              "Sí, aceptamos tarjeta.",
+              "¿Necesita algo más?",
+              "Perdone, ¿cómo dice?"
+            ],
+            "siSeBloquea": "Si el candidato se pierde, el vendedor le pregunta qué figuras busca y le enseña dos para que elija. Si no sabe preguntar el precio, le propone dos opciones para que elija. Nunca ofrece información que el candidato no ha pedido.",
+            "tiempos": "3-4 min"
+          },
+          "rubrica": [
+            {
+              "criterio": "adecuación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Dice qué busca, pregunta el precio de dos figuras, compara y elige, y pregunta por la forma de pago."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Saluda pero no pide información concreta ni llega a elegir una figura."
+                }
+              ]
+            },
+            {
+              "criterio": "fluidez",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Mantiene el diálogo durante los tres o cuatro minutos y responde a las preguntas del vendedor."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Deja las preguntas a medias y responde solo con sí o no."
+                }
+              ]
+            },
+            {
+              "criterio": "pronunciación",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Se entienden los precios, los números y las preguntas sobre las figuras pese a su acento extranjero."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No se entiende qué figura pide ni qué precio pregunta."
+                }
+              ]
+            },
+            {
+              "criterio": "corrección",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Usa correctamente los demostrativos, los comparativos y las fórmulas de compra (¿cuánto cuesta esta?, esa es más barata, me llevo la pequeña, ¿puedo pagar con tarjeta?)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Los errores de estructura de pregunta y de concordancia impiden entender qué quiere comprar."
+                }
+              ]
+            },
+            {
+              "criterio": "alcance",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Tiene léxico de compras y de la Navidad (figura, belén, precio, euros, tarjeta, efectivo, envolver, regalo)."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "No encuentra palabras para preguntar el precio ni para nombrar lo que busca."
+                }
+              ]
+            },
+            {
+              "criterio": "coherencia",
+              "bandas": [
+                {
+                  "banda": "Apto",
+                  "descriptor": "Ordena el diálogo (saludo, petición, precios, elección, pago, despedida) y responde a lo que pregunta el vendedor."
+                },
+                {
+                  "banda": "No apto",
+                  "descriptor": "Contesta con información ajena a las preguntas o no se despide ni da las gracias."
+                }
+              ]
+            }
+          ],
+          "ejemploEsperado": "—Buenas tardes. Busco unas figuras para el belén de mi casa. —Muy bien. ¿Qué figuras quiere? —Una de un pastor. ¿Cuánto cuesta esta grande? —Quince euros. —¿Y esa pequeña? —Ocho euros. —La grande es más bonita, pero es más cara. Me llevo la pequeña. ¿Puedo pagar con tarjeta? —Sí, claro. ¿Se la envuelvo? —Sí, por favor, es para un regalo. Muchas gracias. ¡Felices fiestas!",
+          "atomoId": "A2-O3-025"
+        }
+      ]
+    }
+  ],
+  "claves": {
+    "lectura": [
+      {
+        "tarea": 1,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Te escribo porque sé que este año no puedes viajar a China y quiero invitarte a pasar las fiestas con mi familia en Cangas de Onís, mi pueblo de Asturias.»",
+            "fraseSoporte": "Te escribo porque sé que este año no puedes viajar a China y quiero invitarte a pasar las fiestas con mi familia en Cangas de Onís, mi pueblo de Asturias."
+          },
+          {
+            "num": 2,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Los billetes de tren desde Madrid están agotados desde noviembre, así que vamos a ir en autobús.»",
+            "fraseSoporte": "Los billetes de tren desde Madrid están agotados desde noviembre, así que vamos a ir en autobús."
+          },
+          {
+            "num": 3,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Todos cenamos en casa de mis abuelos, que viven en una casa grande cerca del río.»",
+            "fraseSoporte": "Todos cenamos en casa de mis abuelos, que viven en una casa grande cerca del río."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El texto dice: «En diciembre hace mucho frío en el pueblo y a veces nieva, así que trae ropa de abrigo y unas botas buenas.»",
+            "fraseSoporte": "En diciembre hace mucho frío en el pueblo y a veces nieva, así que trae ropa de abrigo y unas botas buenas."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Mi madre solo tiene un deseo: dice que quiere aprender a hacer jiaozi, esas empanadillas chinas que preparaste en tu cumpleaños.»",
+            "fraseSoporte": "Mi madre solo tiene un deseo: dice que quiere aprender a hacer jiaozi, esas empanadillas chinas que preparaste en tu cumpleaños."
+          }
+        ]
+      },
+      {
+        "tarea": 2,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El texto dice: «el 24 y el 31 de diciembre cerramos a las cuatro de la tarde»",
+            "fraseSoporte": "el 24 y el 31 de diciembre cerramos a las cuatro de la tarde"
+          },
+          {
+            "num": 2,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Si tenéis figuras viejas en casa y ya no las usáis, podéis dejarlas en una caja junto al ascensor antes del día 10.»",
+            "fraseSoporte": "Si tenéis figuras viejas en casa y ya no las usáis, podéis dejarlas en una caja junto al ascensor antes del día 10."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Si compra en nuestra página web antes del 15 de diciembre, le llevamos los regalos a casa gratis.»",
+            "fraseSoporte": "Si compra en nuestra página web antes del 15 de diciembre, le llevamos los regalos a casa gratis."
+          },
+          {
+            "num": 4,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Guardadme un poco de cena, por favor, que no he comido nada desde el mediodía.»",
+            "fraseSoporte": "Guardadme un poco de cena, por favor, que no he comido nada desde el mediodía."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "El texto dice: «La entrada es un juguete sin usar o un paquete de comida.»",
+            "fraseSoporte": "La entrada es un juguete sin usar o un paquete de comida."
+          },
+          {
+            "num": 6,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Este año no tenemos mazapán, porque la persona que lo prepara está enferma.»",
+            "fraseSoporte": "Este año no tenemos mazapán, porque la persona que lo prepara está enferma."
+          },
+          {
+            "num": 7,
+            "correcta": 1,
+            "justificacion": "El texto dice: «cada persona tiene que traer un regalo de menos de diez euros»",
+            "fraseSoporte": "cada persona tiene que traer un regalo de menos de diez euros"
+          },
+          {
+            "num": 8,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Los viajeros pueden bajar en Tirso de Molina o en Gran Vía y caminar unos diez minutos hasta la plaza.»",
+            "fraseSoporte": "Los viajeros pueden bajar en Tirso de Molina o en Gran Vía y caminar unos diez minutos hasta la plaza."
+          }
+        ]
+      },
+      {
+        "tarea": 3,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "Es el texto B («Chen Hao, estudiante»): Mi compañero de piso, Javier, me invitó a pasar las fiestas con sus padres en un pueblo de Jaén.",
+            "fraseSoporte": "Mi compañero de piso, Javier, me invitó a pasar las fiestas con sus padres en un pueblo de Jaén."
+          },
+          {
+            "num": 2,
+            "correcta": 0,
+            "justificacion": "Es el texto A («Isabel, enfermera»): La Navidad pasada me tocó trabajar la noche del 24 de diciembre, desde las diez de la noche hasta las ocho de la mañana.",
+            "fraseSoporte": "La Navidad pasada me tocó trabajar la noche del 24 de diciembre, desde las diez de la noche hasta las ocho de la mañana."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "Es el texto C («Rosario, abuela»): Unos días antes, mis nueve nietos montaron conmigo el belén en el salón, con un río de papel de plata y casitas de corcho.",
+            "fraseSoporte": "Unos días antes, mis nueve nietos montaron conmigo el belén en el salón, con un río de papel de plata y casitas de corcho."
+          },
+          {
+            "num": 4,
+            "correcta": 2,
+            "justificacion": "Es el texto C («Rosario, abuela»): Por eso este año vamos a celebrar la Nochebuena en casa de mi hija Elena, que tiene un chalé con jardín.",
+            "fraseSoporte": "Por eso este año vamos a celebrar la Nochebuena en casa de mi hija Elena, que tiene un chalé con jardín."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "Es el texto A («Isabel, enfermera»): A medianoche, la familia de un paciente nos trajo una caja de bombones y una tarjeta para darnos las gracias.",
+            "fraseSoporte": "A medianoche, la familia de un paciente nos trajo una caja de bombones y una tarjeta para darnos las gracias."
+          },
+          {
+            "num": 6,
+            "correcta": 1,
+            "justificacion": "Es el texto B («Chen Hao, estudiante»): Lo que más me sorprendió fue la hora de la cena de Nochebuena: empezamos a cenar casi a las diez de la noche.",
+            "fraseSoporte": "Lo que más me sorprendió fue la hora de la cena de Nochebuena: empezamos a cenar casi a las diez de la noche."
+          }
+        ]
+      },
+      {
+        "tarea": 4,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El texto dice: «El sorteo se celebra en el Teatro Real de Madrid, empieza a las nueve de la mañana y dura casi cuatro horas.»",
+            "fraseSoporte": "El sorteo se celebra en el Teatro Real de Madrid, empieza a las nueve de la mañana y dura casi cuatro horas."
+          },
+          {
+            "num": 2,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Desde hace más de dos siglos, sus alumnos cantan los números y los premios con una música muy especial que todos los españoles reconocen.»",
+            "fraseSoporte": "Desde hace más de dos siglos, sus alumnos cantan los números y los premios con una música muy especial que todos los españoles reconocen."
+          },
+          {
+            "num": 3,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Antes del sorteo practican durante semanas en el colegio, porque no es fácil cantar sin equivocarse delante de las cámaras.»",
+            "fraseSoporte": "Antes del sorteo practican durante semanas en el colegio, porque no es fácil cantar sin equivocarse delante de las cámaras."
+          },
+          {
+            "num": 4,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Un décimo cuesta veinte euros y, si tiene el número del Gordo, su dueño gana cuatrocientos mil euros.»",
+            "fraseSoporte": "Un décimo cuesta veinte euros y, si tiene el número del Gordo, su dueño gana cuatrocientos mil euros."
+          },
+          {
+            "num": 5,
+            "correcta": 1,
+            "justificacion": "El texto dice: «La más conocida es Doña Manolita, en el centro de Madrid, donde la gente espera a veces más de dos horas en la calle.»",
+            "fraseSoporte": "La más conocida es Doña Manolita, en el centro de Madrid, donde la gente espera a veces más de dos horas en la calle."
+          },
+          {
+            "num": 6,
+            "correcta": 0,
+            "justificacion": "El texto dice: «Pero la mayoría de los españoles no gana nada. Por eso el 22 de diciembre también se conoce como el Día de la Salud»",
+            "fraseSoporte": "Pero la mayoría de los españoles no gana nada. Por eso el 22 de diciembre también se conoce como el Día de la Salud"
+          }
+        ]
+      }
+    ],
+    "auditiva": [
+      {
+        "tarea": 1,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Casi todos. Solamente me falta el regalo de mi suegra, y todavía no sé qué regalarle.»",
+            "fraseSoporte": "Casi todos. Solamente me falta el regalo de mi suegra, y todavía no sé qué regalarle."
+          },
+          {
+            "num": 2,
+            "correcta": 0,
+            "justificacion": "El texto dice: «No, han anunciado en la televisión que va a nevar muchísimo en la carretera. Vamos a viajar en tren.»",
+            "fraseSoporte": "No, han anunciado en la televisión que va a nevar muchísimo en la carretera. Vamos a viajar en tren."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Yo he comprado un décimo con mi hermana en una administración de la Gran Vía.»",
+            "fraseSoporte": "Yo he comprado un décimo con mi hermana en una administración de la Gran Vía."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Normalmente mi madre prepara pescado al horno, pero este año cocino yo y voy a preparar cordero asado.»",
+            "fraseSoporte": "Normalmente mi madre prepara pescado al horno, pero este año cocino yo y voy a preparar cordero asado."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Mejor delante de la estatua del caballo, en la misma plaza. En Sol siempre hay muchísima gente.»",
+            "fraseSoporte": "Mejor delante de la estatua del caballo, en la misma plaza. En Sol siempre hay muchísima gente."
+          },
+          {
+            "num": 6,
+            "correcta": 0,
+            "justificacion": "El texto dice: «A las cinco. Nuestro hijo canta dos villancicos con su clase y toca la pandereta.»",
+            "fraseSoporte": "A las cinco. Nuestro hijo canta dos villancicos con su clase y toca la pandereta."
+          }
+        ]
+      },
+      {
+        "tarea": 2,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 2,
+            "justificacion": "El texto dice: «El veinticinco de diciembre, día de Navidad, está cerrado.»",
+            "fraseSoporte": "El veinticinco de diciembre, día de Navidad, está cerrado."
+          },
+          {
+            "num": 2,
+            "correcta": 1,
+            "justificacion": "El texto dice: «Además, todos los abrigos y chaquetas tienen un treinta por ciento de descuento.»",
+            "fraseSoporte": "Además, todos los abrigos y chaquetas tienen un treinta por ciento de descuento."
+          },
+          {
+            "num": 3,
+            "correcta": 0,
+            "justificacion": "El texto dice: «En la sierra de Madrid va a nevar desde el sábado por la noche.»",
+            "fraseSoporte": "En la sierra de Madrid va a nevar desde el sábado por la noche."
+          },
+          {
+            "num": 4,
+            "correcta": 1,
+            "justificacion": "El texto dice: «La entrada cuesta cinco euros y todo el dinero es para el banco de alimentos.»",
+            "fraseSoporte": "La entrada cuesta cinco euros y todo el dinero es para el banco de alimentos."
+          },
+          {
+            "num": 5,
+            "correcta": 2,
+            "justificacion": "El texto dice: «Recuerde que no se pueden reservar décimos por teléfono.»",
+            "fraseSoporte": "Recuerde que no se pueden reservar décimos por teléfono."
+          },
+          {
+            "num": 6,
+            "correcta": 0,
+            "justificacion": "El texto dice: «La entrada cuesta seis euros con los patines incluidos, y los niños menores de seis años no pagan.»",
+            "fraseSoporte": "La entrada cuesta seis euros con los patines incluidos, y los niños menores de seis años no pagan."
+          }
+        ]
+      },
+      {
+        "tarea": 3,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 1,
+            "justificacion": "La mujer dice: «El año pasado no pude ir porque trabajé hasta el día veinticuatro y me quedé aquí en Madrid.»",
+            "fraseSoporte": "El año pasado no pude ir porque trabajé hasta el día veinticuatro y me quedé aquí en Madrid."
+          },
+          {
+            "num": 2,
+            "correcta": 0,
+            "justificacion": "El hombre dice: «Allí hacía muchísimo calor para ser diciembre: comimos en la terraza en manga corta.»",
+            "fraseSoporte": "Allí hacía muchísimo calor para ser diciembre: comimos en la terraza en manga corta."
+          },
+          {
+            "num": 3,
+            "correcta": 2,
+            "justificacion": "El hombre dice: «Vienen mis suegros a Madrid y yo voy a cocinar la cena de Nochebuena.»",
+            "fraseSoporte": "Vienen mis suegros a Madrid y yo voy a cocinar la cena de Nochebuena."
+          },
+          {
+            "num": 4,
+            "correcta": 2,
+            "justificacion": "La mujer dice: «Yo los compré todos por internet en noviembre.»",
+            "fraseSoporte": "Yo los compré todos por internet en noviembre."
+          },
+          {
+            "num": 5,
+            "correcta": 0,
+            "justificacion": "La mujer dice: «Sí, el jueves voy con mi sobrino.»",
+            "fraseSoporte": "Sí, el jueves voy con mi sobrino."
+          },
+          {
+            "num": 6,
+            "correcta": 1,
+            "justificacion": "En la conversación nadie habla de la lotería.",
+            "fraseSoporte": "En la conversación nadie habla de la lotería."
+          }
+        ]
+      },
+      {
+        "tarea": 4,
+        "items": [
+          {
+            "num": 1,
+            "correcta": 3,
+            "justificacion": "La tía Pilar cambia la cena de Nochebuena de la casa de la abuela a su casa.",
+            "fraseSoporte": "Este año la cena de Nochebuena no es en casa de la abuela, es en mi casa, porque tengo un comedor más grande."
+          },
+          {
+            "num": 2,
+            "correcta": 9,
+            "justificacion": "Hugo no encuentra el décimo que compraron juntos.",
+            "fraseSoporte": "Tengo un problema: no encuentro el décimo de lotería que compramos juntos en el bar."
+          },
+          {
+            "num": 3,
+            "correcta": 7,
+            "justificacion": "La tienda avisa de que la bicicleta encargada ya ha llegado.",
+            "fraseSoporte": "La bicicleta que encargó para su hijo ya ha llegado."
+          },
+          {
+            "num": 4,
+            "correcta": 0,
+            "justificacion": "El padre avisa de que su autobús llega una hora tarde.",
+            "fraseSoporte": "Ya estoy en la estación de autobuses, pero el autobús va a llegar una hora tarde por la niebla."
+          },
+          {
+            "num": 5,
+            "correcta": 5,
+            "justificacion": "Nuria invita a Jorge a ir con ella al mercadillo a comprar figuras.",
+            "fraseSoporte": "Mañana por la tarde voy al mercadillo de la Plaza Mayor a comprar unas figuras nuevas para el belén. ¿Te vienes conmigo?"
+          },
+          {
+            "num": 6,
+            "correcta": 2,
+            "justificacion": "El presidente de la comunidad pide adornos para el árbol del portal.",
+            "fraseSoporte": "Si tiene en casa adornos navideños que ya no utiliza, puede traerlos."
+          },
+          {
+            "num": 7,
+            "correcta": 6,
+            "justificacion": "Yang Li está enferma y pide a su compañera que lleve el regalo de la profesora.",
+            "fraseSoporte": "¿Puedes llevar tú el regalo para la profesora?"
+          }
+        ]
+      }
+    ]
+  },
+  "evaluacion": {
+    "grupo1": {
+      "pruebas": [
+        1,
+        3
+      ],
+      "max": 50,
+      "minimo": 30
+    },
+    "grupo2": {
+      "pruebas": [
+        2,
+        4
+      ],
+      "max": 50,
+      "minimo": 30
+    },
+    "total": 100,
+    "criterio": "APTO si ≥30,00 puntos en cada grupo"
+  },
+  "nuevo": true,
+  "fecha": "2026-12-23",
+  "generadoCon": "Claude (redacción y revisión manual)",
+  "avisosExaminador": [],
+  "rondas": 1
+}
