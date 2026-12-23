@@ -1,4 +1,5 @@
 import * as React from "react";
+import { DecoracionNavidad } from "./components/navidad/Navidad.jsx";
 import { Navigate, useLocation, useNavigate, Routes, Route, HashRouter } from "react-router";
 import { CursorTrail } from "./components/fx/CursorTrail.jsx";
 import { TopNav } from "./components/layout/TopNav.jsx";
@@ -650,6 +651,7 @@ function App() {
           <CampusProvider>
             <SincronizadorProgreso>
               <AppRoutes />
+              <DecoracionNavidad />
             </SincronizadorProgreso>
           </CampusProvider>
         </LanguageProvider>
