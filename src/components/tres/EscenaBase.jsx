@@ -24,7 +24,7 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
       canvas, ctx: canvas.getContext("2d"), motor, quieto, visible: false, sucia: true, escena: null, camara: null,
       paso: () => false,
       alPasar: (d) => refPasar.current?.(d),
-      repintar() { this.sucia = true; motor.pedir(); },
+      repintar() { this.sucia = true; motor.seguir(performance.now()); },
       get muerta() { return muerta; },
     };
     refVista.current = vista;
@@ -49,7 +49,7 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
 
     const ro = new ResizeObserver(medir);
     ro.observe(caja);
-    const io = new IntersectionObserver(([e]) => { vista.visible = e.isIntersecting; if (e.isIntersecting) vista.repintar(); }, { rootMargin: "40px" });
+    const io = new IntersectionObserver(([e]) => { vista.visible = e.isIntersecting; if (e.isIntersecting) { vista.sucia = true; motor.pedir(); } }, { rootMargin: "40px" });
 
     // --- entrada: puntero y arrastre ---
     let ini = null, movido = false;
@@ -141,7 +141,9 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
 
   const firma = JSON.stringify(valores);
   React.useEffect(() => {
-    refVista.current?.alCambiar?.(ultimos.current);
+    const vista = refVista.current;
+    vista?.alCambiar?.(ultimos.current);
+    if (vista?.lista) vista.motor.pedir(); // la respuesta a un cambio, a toda velocidad
   }, [firma]);
 
   return <canvas ref={refCanvas} className="tres-lienzo" aria-hidden="true" />;

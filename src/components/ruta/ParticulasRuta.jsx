@@ -1,4 +1,5 @@
 import * as React from "react";
+import { pedirLatido, soltarLatido } from "../../lib/latido.js";
 
 /*
   v25 · Partículas del fondo de la Ruta en un solo <canvas> ligero (sin DOM por partícula):
@@ -222,7 +223,7 @@ export function ParticulasRuta({ nivel }) {
     let raf = 0;
     let antes = performance.now();
     let acumulado = 0;
-    const intervalo = movil ? 1 / 30 : 1 / 60;
+    const intervalo = movil ? 1 / 40 : 1 / 60;
     const bucle = (ahora) => {
       raf = 0;
       if (!visible || document.hidden) return;
@@ -233,12 +234,13 @@ export function ParticulasRuta({ nivel }) {
         paso(ctx, items, w, h, acumulado, ahora / 1000);
         acumulado = 0;
       }
-      raf = requestAnimationFrame(bucle);
+      pedir();
     };
+    const pedir = () => (movil ? ((raf = 1), pedirLatido(bucle)) : (raf = requestAnimationFrame(bucle)));
     const arrancar = () => {
       if (raf || !visible || document.hidden) return;
       antes = performance.now();
-      raf = requestAnimationFrame(bucle);
+      pedir();
     };
     const ojo = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; arrancar(); }) : null;
     ojo?.observe(canvas);
@@ -248,6 +250,7 @@ export function ParticulasRuta({ nivel }) {
     arrancar();
     return () => {
       cancelAnimationFrame(raf);
+      soltarLatido(bucle);
       ojo?.disconnect();
       ro?.disconnect();
       document.removeEventListener("visibilitychange", arrancar);

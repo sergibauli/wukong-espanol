@@ -2,6 +2,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router";
 import { XIcon, SnowflakeIcon } from "lucide-react";
+import { esMovilLigero, pedirLatido, soltarLatido } from "../../lib/latido.js";
 import { useMarcoApp, useRanura } from "../layout/marco.js";
 import "../../styles/navidad.css";
 
@@ -65,10 +66,13 @@ function Nieve() {
     const mover = (e) => Object.assign(mano, { x: e.clientX, y: e.clientY, hasta: performance.now() + 700 });
     window.addEventListener("pointermove", mover, { passive: true });
     window.addEventListener("pointerdown", mover, { passive: true });
+    const ligero = esMovilLigero();
+    const pedir = () => (ligero ? pedirLatido(pintar) : (marco = requestAnimationFrame(pintar)));
+    const parar = () => (cancelAnimationFrame(marco), soltarLatido(pintar));
     let marco = 0;
     let ultimo = performance.now();
     const pintar = (ahora) => {
-      const dt = Math.min(50, ahora - ultimo) / 16.7;
+      const dt = Math.min(ligero ? 120 : 50, ahora - ultimo) / 16.7;
       ultimo = ahora;
       ctx.clearRect(0, 0, ancho, alto);
       for (const c of copos) {
@@ -89,19 +93,19 @@ function Nieve() {
         ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      marco = requestAnimationFrame(pintar);
+      pedir();
     };
     const visibilidad = () => {
-      cancelAnimationFrame(marco);
+      parar();
       if (!document.hidden) {
         ultimo = performance.now();
-        marco = requestAnimationFrame(pintar);
+        pedir();
       }
     };
     document.addEventListener("visibilitychange", visibilidad);
-    marco = requestAnimationFrame(pintar);
+    pedir();
     return () => {
-      cancelAnimationFrame(marco);
+      parar();
       window.removeEventListener("resize", ajustar);
       window.removeEventListener("pointermove", mover);
       window.removeEventListener("pointerdown", mover);

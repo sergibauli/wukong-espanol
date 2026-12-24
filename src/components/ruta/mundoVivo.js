@@ -5,6 +5,9 @@
 //   3. La frontera: tinta que se diluye como en agua. Se copia a un lienzo 2D que baja con la página (no baila al hacer scroll).
 // Nubes y tinta se calculan a baja resolución con un ruido ya preparado: sirve para teléfonos modestos.
 
+import { esMovilLigero, pedirLatido, soltarLatido } from "../../lib/latido.js";
+import { pedirPrograma, programasListos } from "../../lib/webglSuave.js";
+
 const ALTA = `#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n`;
 const VERT = `attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 
@@ -161,30 +164,19 @@ const RUTAS = {
   ],
 };
 
-export function iniciarMundoVivo({ cielo, nivel, noche = false, borde, urlDragon, alIrLento }) {
+export async function iniciarMundoVivo({ cielo, nivel, noche = false, borde, urlDragon, alIrLento }) {
   const gl = cielo.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "low-power" });
   if (!gl) return null;
   const compilar = (v, f) => {
-    const pr = gl.createProgram();
-    for (const [tipo, txt] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) {
-      const sh = gl.createShader(tipo);
-      gl.shaderSource(sh, txt);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(sh));
-      gl.attachShader(pr, sh);
-    }
-    gl.bindAttribLocation(pr, 0, "p");
-    gl.bindAttribLocation(pr, 1, "l");
-    gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(pr));
-    const u = {};
-    return { usar: () => gl.useProgram(pr), u: (n) => (u[n] !== undefined ? u[n] : (u[n] = gl.getUniformLocation(pr, n))) };
+    const pr = pedirPrograma(gl, v, f, { p: 0, l: 1 }), u = {};
+    return { pr, usar: () => gl.useProgram(pr), u: (n) => (u[n] !== undefined ? u[n] : (u[n] = gl.getUniformLocation(pr, n))) };
   };
   const tono = TONOS[nivel] || TONOS.A1;
   const apaga = (c) => (noche && nivel !== "B1" ? c.map((v, i) => v * (i === 2 ? NOCHE + 0.16 : NOCHE)) : c);
   const movil = window.matchMedia("(max-width: 767px)").matches;
   const NIEBLA = 0.3;
   const progs = { nubes: compilar(VERT, NUBES), tinta: compilar(VERT, TINTA), copia: compilar(VERT, COPIA), dragon: compilar(VDRAG, FDRAG) };
+  await programasListos(gl, Object.values(progs).map((x) => x.pr));
   const textura = (filtro, repite) => {
     const x = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, x);
@@ -477,26 +469,35 @@ export function iniciarMundoVivo({ cielo, nivel, noche = false, borde, urlDragon
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     pintarDragon(t, dt, frente);
   };
+  const movilLigero = esMovilLigero();
+  let atascos = 0;
+  const pedir = (calma) => (calma ? pedirLatido(bucle) : (raf = requestAnimationFrame(bucle)));
   const bucle = (ahora) => {
     raf = 0;
     if (muerto || !visible || document.hidden) return;
-    raf = requestAnimationFrame(bucle);
+    // En el móvil, 60 imágenes por segundo solo mientras vuela el dragón; las nubes solas van con el reloj de los adornos
+    const calma = movilLigero && (sinDragon || !piezas || pausa > 0) && dedo.f < 0.03;
+    pedir(calma);
     const ms = ahora - antes;
     if (ms < 10) return; // pantallas de 120 Hz: basta con 60
     antes = ahora;
-    if (ms > 400) return;
+    if (ms > 400) {
+      if (++atascos > 6) alIrLento?.(); // ni tres imágenes por segundo seguidas: no se insiste
+      return;
+    }
+    atascos = 0;
     suave += (Math.min(50, ms) - suave) * 0.12; // el vuelo no hereda los tirones de un fotograma suelto
     const dt = suave / 1000;
     // Seguro: por debajo de unas 40 imágenes por segundo sostenidas el dragón no vuela; por debajo de 20 se retira todo
-    lentos = suave > 25 ? lentos + 1 : Math.max(0, lentos - 1);
+    lentos = suave > (calma ? 46 : 25) ? lentos + 1 : Math.max(0, lentos - 1);
     if (alIrLento && lentos > 50) {
       if (suave > 48) { alIrLento(); return; }
-      if (!sinDragon) { sinDragon = true; ruta = null; }
+      if (!calma && !sinDragon) { sinDragon = true; ruta = null; }
     }
     reloj += dt;
     cuadroNuevo(reloj + 40, dt);
   };
-  const arrancar = () => { if (!raf && !muerto && visible && !document.hidden) raf = requestAnimationFrame(bucle); };
+  const arrancar = () => { if (!raf && !muerto && visible && !document.hidden) (soltarLatido(bucle), (raf = requestAnimationFrame(bucle))); };
   gl.enableVertexAttribArray(0);
   gl.clearColor(0, 0, 0, 0);
   medir();
@@ -521,6 +522,7 @@ export function iniciarMundoVivo({ cielo, nivel, noche = false, borde, urlDragon
     parar() {
       muerto = true;
       cancelAnimationFrame(raf);
+      soltarLatido(bucle);
       ojoTam.disconnect();
       ojo.disconnect();
       window.removeEventListener("pointermove", alMover);

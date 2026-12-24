@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useLocation } from "react-router";
+import { entranElementos } from "../../lib/movilLigero.js";
 function CursorTrail() {
   const i = useLocation();
   React.useEffect(() => {
@@ -26,8 +27,8 @@ function CursorTrail() {
     s();
     // Agrupado por frame: el observador de todo el body no debe recorrer el DOM en cada cambio
     let pendiente = 0;
-    const d = new MutationObserver(() => {
-      if (!pendiente) pendiente = requestAnimationFrame(() => { pendiente = 0; s(); });
+    const d = new MutationObserver((r) => {
+      if (!pendiente && entranElementos(r)) pendiente = requestAnimationFrame(() => { pendiente = 0; s(); });
     });
     d.observe(document.body, {
       childList: true,

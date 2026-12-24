@@ -3,6 +3,9 @@
 // Un solo lienzo WebGL para toda la app (el marco se vuelve a montar en cada pantalla): se mueve de sitio, no se crea otro.
 // Sin WebGL, con movimiento reducido o si el equipo no puede con él, queda el fondo de laca de siempre (v18-laca.css).
 
+import { pedirLatido, soltarLatido } from "../../lib/latido.js";
+import { pedirPrograma, programasListos } from "../../lib/webglSuave.js";
+
 const VERTICE = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const PIXEL = `precision highp float;
 uniform vec2 uTam; uniform float uEsc, uT, uBaja, uViento; uniform vec3 uLuz; uniform vec3 uOnda[4];
@@ -117,46 +120,43 @@ const BASE = ["#40070f", "#7e1420", "#e0603f"];
 // Pantallas que tapan el fondo con su propio paisaje: ahí no se gasta nada
 const TAPADO = /^\/($|sign-in|ruta|diccionarios|pronunciacion|oficial\/[^/]+\/[^/]+|juegos\/[^/]+)/;
 
-let seda = null;
+let seda = null; // null: sin pedir · "viene": preparándose · false: aquí no se puede
 
-function crear() {
+async function crear() {
   const lienzo = document.createElement("canvas");
   lienzo.className = "v34-seda";
   const gl = lienzo.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: false });
   if (!gl) return null;
   const U = {};
   let prog;
-  const montar = () => {
-    const parte = (tipo, txt) => { const s = gl.createShader(tipo); gl.shaderSource(s, txt); gl.compileShader(s); return s; };
-    prog = gl.createProgram();
-    gl.attachShader(prog, parte(gl.VERTEX_SHADER, VERTICE));
-    gl.attachShader(prog, parte(gl.FRAGMENT_SHADER, PIXEL));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+  let dibujo = null;
+  const montar = async () => {
+    prog = pedirPrograma(gl, VERTICE, PIXEL);
+    await programasListos(gl, [prog]);
+    dibujo ||= tejido();
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(gl.getAttribLocation(prog, "a"));
     gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, tejido());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, dibujo);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     for (const n of ["uTam", "uEsc", "uT", "uBaja", "uViento", "uLuz", "uOnda", "uHondo", "uSeda", "uBrillo"]) U[n] = gl.getUniformLocation(prog, n);
-    return true;
   };
-  if (!montar()) return null;
+  await montar();
 
   const ondas = [];
   let luz = { x: innerWidth * 0.7, y: innerHeight * 0.3, z: 0 }, meta = { ...luz };
   let tinte = BASE.map(rgb), destino = tinte, casa = null, activa = false, perdido = false;
-  let cuadro = 0, antes = 0, pintada = false, t = Math.random() * 90, calidad = Math.min(1, devicePixelRatio), cada = 32, lentos = 0, vistos = 0;
+  let antes = 0, luzX = "", pintada = false, t = Math.random() * 90, calidad = Math.min(1, devicePixelRatio), cada = 32, lentos = 0, vistos = 0;
   let baja = scrollY, viento = 0, calma = 0;
 
   const pintar = (ahora) => {
-    cuadro = requestAnimationFrame(pintar);
+    pedirLatido(pintar);
     const paso = ahora - antes;
-    if (paso < cada) return;
+    if (paso < cada - 4) return;
     antes = ahora;
     const w = lienzo.clientWidth, h = lienzo.clientHeight;
     if (!w || !h) return; // oculto por otra capa
@@ -200,13 +200,14 @@ function crear() {
     gl.uniform3fv(U.uBrillo, tinte[2]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // las nubes del fondo acompañan un poco a la luz
-    casa?.style.setProperty("--seda-x", ((luz.x / w - 0.5) * luz.z).toFixed(3));
+    const x = ((luz.x / w - 0.5) * luz.z).toFixed(2);
+    if (x !== luzX) casa?.style.setProperty("--seda-x", (luzX = x));
     if (!pintada && vistos > 1) (pintada = true), casa?.classList.add("con-seda"), document.documentElement.classList.add("hay-seda");
   };
-  const parar = () => { cancelAnimationFrame(cuadro); cuadro = 0; };
+  const parar = () => soltarLatido(pintar);
   const andar = () => {
     parar();
-    if (activa && casa && !document.hidden && !perdido) (antes = performance.now()), (vistos = 0), (cuadro = requestAnimationFrame(pintar));
+    if (activa && casa && !document.hidden && !perdido) (antes = performance.now()), (vistos = 0), pedirLatido(pintar);
   };
   const alumbrar = (e) => {
     meta = { x: e.clientX, y: e.clientY, z: 1 };
@@ -222,11 +223,12 @@ function crear() {
   addEventListener("pointerdown", tocar, { passive: true });
   document.addEventListener("visibilitychange", andar);
   lienzo.addEventListener("webglcontextlost", (e) => (e.preventDefault(), (perdido = true), (pintada = false), parar(), casa?.classList.remove("con-seda"), document.documentElement.classList.remove("hay-seda")));
-  lienzo.addEventListener("webglcontextrestored", () => ((perdido = !montar()), (lienzo.width = 1), andar()));
+  lienzo.addEventListener("webglcontextrestored", () => montar().then(() => ((perdido = false), (lienzo.width = 1), andar()), () => {}));
 
   return {
     poner(caja, ruta) {
       casa = caja;
+      luzX = "";
       activa = !TAPADO.test(ruta);
       destino = (TINTES.find(([re]) => re.test(ruta))?.[1] || BASE).map(rgb);
       if (lienzo.parentElement !== caja) caja.prepend(lienzo);
@@ -239,17 +241,20 @@ function crear() {
   };
 }
 
+let sitio = null; // [caja, ruta] que la espera
+
 /** Pone la seda en la caja del fondo (FondoV18). Devuelve cómo quitarla. */
 export function ponerSeda(caja, ruta) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-  if (seda === null) {
-    try {
-      seda = crear() || false;
-    } catch {
-      seda = false;
-    }
+  if (seda === false || matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+  sitio = [caja, ruta];
+  // En las pantallas que la tapan no se prepara: allí solo costaría tiempo de carga
+  if (seda === null && !TAPADO.test(ruta)) {
+    seda = "viene";
+    crear().then((s) => { seda = s || false; }, () => { seda = false; }).then(() => seda && sitio && seda.poner(...sitio));
   }
-  if (!seda) return undefined;
-  seda.poner(caja, ruta);
-  return () => seda.quitar(caja);
+  if (seda?.poner) seda.poner(caja, ruta);
+  return () => {
+    if (sitio?.[0] === caja) sitio = null;
+    seda?.quitar?.(caja);
+  };
 }

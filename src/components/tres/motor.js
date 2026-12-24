@@ -5,6 +5,7 @@ import {
   ACESFilmicToneMapping, BackSide, BoxGeometry, Color, Mesh, MeshBasicMaterial, PCFShadowMap, PMREMGenerator,
   PlaneGeometry, Scene, SphereGeometry, SRGBColorSpace, WebGLRenderer,
 } from "three";
+import { esMovilLigero, pedirLatido, soltarLatido } from "../../lib/latido.js";
 
 // Estudio de fotografía de joyería: sala oscura y cálida con ventanas de luz. El oro solo parece oro si refleja contraste.
 function escenaEstudio() {
@@ -38,6 +39,8 @@ class Motor {
     this.canvas = document.createElement("canvas");
     this.renderer = new WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true, powerPreference: "low-power" });
     const r = this.renderer;
+    // Pedir el registro de cada sombreador obliga a esperar a la gráfica (hasta 1 s en un móvil): solo al desarrollar
+    r.debug.checkShaderErrors = Boolean(import.meta.env.DEV);
     r.outputColorSpace = SRGBColorSpace;
     r.toneMapping = ACESFilmicToneMapping;
     r.toneMappingExposure = 1.05;
@@ -54,6 +57,8 @@ class Motor {
     this.msCpu = 0;
     this.cuadro = 0;
     this.antes = 0;
+    this.toque = 0;
+    this.ligero = esMovilLigero();
     this.entorno();
     this.alPerder = (e) => { e.preventDefault(); this.perdido = true; };
     this.alVolver = () => {
@@ -79,7 +84,21 @@ class Motor {
 
   poner(v) { this.vistas.add(v); v.escena.environment = this.rtEntorno.texture; }
   quitar(v) { this.vistas.delete(v); }
-  pedir() { if (!this.cuadro && !this.perdido && !document.hidden) this.cuadro = requestAnimationFrame(this.latido); }
+  // Alguien lo pide (entrada, puntero, cambio de valores): a toda velocidad durante un rato
+  pedir() {
+    this.toque = performance.now();
+    this.seguir(this.toque);
+  }
+  // Siguiente fotograma. En reposo (4 s sin que nadie lo toque), en el móvil y donde pintar cuesta más de medio fotograma,
+  // va con el reloj común de los adornos
+  seguir(t) {
+    if (this.cuadro || this.perdido || document.hidden) return;
+    if (t - this.toque > 4000 && (this.ligero || this.msCpu > 9)) pedirLatido(this.latido);
+    else {
+      soltarLatido(this.latido);
+      this.cuadro = requestAnimationFrame(this.latido);
+    }
+  }
 
   latido = (t) => {
     this.cuadro = 0;
@@ -95,7 +114,7 @@ class Motor {
       sigue = sigue || vivo;
     }
     this.antes = sigue ? t : 0;
-    if (sigue) this.pedir();
+    if (sigue) this.seguir(t);
   };
 
   pintar(v) {
@@ -122,6 +141,7 @@ class Motor {
 
   destruir() {
     cancelAnimationFrame(this.cuadro);
+    soltarLatido(this.latido);
     document.removeEventListener("visibilitychange", this.alOcultar);
     this.canvas.removeEventListener("webglcontextlost", this.alPerder);
     this.canvas.removeEventListener("webglcontextrestored", this.alVolver);
