@@ -10,3 +10,5 @@
 - El tesoro está fuera de la hoja: solo se agarra por su `<b>` central, para no tapar los botones, y sube con el texto (`--baja`).
 - Búsqueda: `segura` dice si la primera palabra se puede abrir sola; si no, el alumno elige en «Quizá buscabas». Géneros que los textos no aclaran: lista `A_MANO` de `build-diccionario-extras.mjs` («el/f» = femenina con «el»).
 - No hay datos de conjugación en los diccionarios: la ficha no la enseña.
+
+Pendiente (parado por el usuario el 24-dic-2026): `mundos.py` con `B1-alto` (los pinos y la barca nuevos solo están en la imagen ancha) y `peana` a calidad final (ahora va la de prueba); revisión visual independiente de la entrada; las 180 palabras de `A_MANO` (género) las debe mirar un profesor.

@@ -158,7 +158,12 @@ function Escena({ mundo, alto, nueva }) {
 }
 
 /** Al cambiar de nivel, el mundo nuevo se abre en círculo desde la puerta de luna. */
-export const Mundo = React.memo(function Mundo({ mundo, alto }) {
+// Móvil tumbado: imagen ancha, aunque la pantalla se ordene como en vertical
+const TUMBADO = window.matchMedia("(min-width: 600px) and (min-aspect-ratio: 6/5)");
+const oirGiro = (f) => (TUMBADO.addEventListener?.("change", f), () => TUMBADO.removeEventListener?.("change", f));
+
+export const Mundo = React.memo(function Mundo({ mundo, alto: vertical }) {
+  const alto = !React.useSyncExternalStore(oirGiro, () => TUMBADO.matches) && vertical;
   const [capas, setCapas] = React.useState([mundo]), ultima = capas[capas.length - 1];
   React.useEffect(() => {
     if (mundo !== ultima) {
@@ -173,7 +178,7 @@ export const Mundo = React.memo(function Mundo({ mundo, alto }) {
   }, [mundo, ultima, capas.length]);
   return (
     <div className="bt34-mundo" aria-hidden="true">
-      {capas.map((k, i) => <Escena key={k} mundo={k} alto={alto} nueva={i > 0} />)}
+      {capas.map((k, i) => <Escena key={k + alto} mundo={k} alto={alto} nueva={i > 0} />)}
       <Vida mundo={ultima} />
     </div>
   );

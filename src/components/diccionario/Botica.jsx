@@ -200,7 +200,7 @@ export function Botica({ favoritos }) {
     armario.current?.asomar(e.id);
     if (conVoz) sonar(e);
   };
-  const buscar = (t) => cambiar({ q: t, p: "", ...(t && !q ? { tema: "" } : {}) });
+  const buscar = (t) => cambiar({ q: t, p: "", ...(t && !q ? { tema: "" } : {}) }, !!t && !q); // la primera letra deja un paso: «atrás» vuelve de donde se partió
   const abrirTema = React.useCallback(
     (t) => cambiar({ tema: t, q: "", p: "", ...(nivel && !entradas.some((e) => e.sitios.has(`${nivel}|${t}`)) ? { nivel: "" } : {}) }, true),
     [cambiar, nivel, entradas],
@@ -351,7 +351,7 @@ export function Botica({ favoritos }) {
         <Armario
           ref={armario} clave={clave} bloques={bloques} modo={modo} abierta={abierta?.id} esGuardada={isFavorite} q={buscando ? qLenta : ""} onAbrir={abrir} onTema={abrirTema}
           indice={!buscando && !tema && vista === "az"}
-          vacio={nada && <Vacio {...{ q: qLenta, buscando, falta, fallo, nivel, vista, tema }} onBuscar={(t) => (buscar(t), movil || campo.current?.focus())} onTodo={() => cambiar({ nivel: "" })} onTemas={() => cambiar({ vista: "", tema: "", nivel: "" })} />}
+          vacio={nada && <Vacio {...{ q: qLenta, buscando, falta, fallo, nivel, vista, tema }} onBuscar={(t) => (buscar(t), movil || campo.current?.focus())} onTodo={() => cambiar({ nivel: "" })} onTemas={() => cambiar({ vista: "temas", tema: "", nivel: "" })} />}
         >
           <div className="bt34-cornisa">
             {buscando ? (
@@ -365,7 +365,7 @@ export function Botica({ favoritos }) {
             ) : (
               <div className="bt34-vistas" role="group" aria-label="Qué ver · 查看">
                 {VISTAS.map(([v, es, zh]) => (
-                  <button key={v} type="button" aria-pressed={vista === v || (!v && vista === "temas")} onClick={() => cambiar({ vista: v, tema: "", p: "", ...(v ? {} : { nivel: "" }) })} aria-label={`${es} · ${zh}`}>
+                  <button key={v} type="button" aria-pressed={vista === v || (!v && vista === "temas")} onClick={() => cambiar({ vista: v || (vista === "temas" && !tema && !nivel ? "" : "temas"), tema: "", p: "", ...(v ? {} : { nivel: "" }) }, true)} aria-label={`${es} · ${zh}`}>
                     {v === "guardadas" && <HeartIcon size={17} fill={favorites.length ? "currentColor" : "none"} aria-hidden="true" />}
                     <span>{es}</span> <Zh>{zh}</Zh>
                     {v === "guardadas" && favorites.length > 0 && <b>{favorites.length}</b>}
