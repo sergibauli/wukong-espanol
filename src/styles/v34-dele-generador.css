@@ -203,6 +203,10 @@
 
 /* PC estrecho y tableta tumbada: panel de unos 400 px */
 @media (min-width: 1024px) and (max-width: 1279px) {
+  .de34-agitar { top: 8px; right: 10px; }
+  .de34-cuenta { top: 8px; left: 18px; right: 12px; display: flex; flex-wrap: wrap; gap: 0 11px; }
+  .de34-cuenta > p:first-child { display: flex; align-items: baseline; gap: 7px; flex-basis: 100%; margin: 0; }
+  .de34-cuenta__n { gap: 4px; font-size: 14px; }
   .de34-niveles button { display: grid; justify-items: center; align-content: center; gap: 0; line-height: 1.2; }
   .de34-largo { display: none; }
   .de34-breve { display: block; }

@@ -1,7 +1,7 @@
 // v34 · Sinan (司南): la cuchara de magnetita sobre la placa de adivino (式盘) de bronce. Cielo redondo, tierra cuadrada.
 // Anillos de dentro a fuera: ocho trigramas, 24 montañas, los cuatro niveles incrustados en oro y las 28 casas lunares.
 // Ejes: y arriba, z hacia quien mira. Ángulo 0 = el mango señala al fondo (A1) y crece en el sentido del reloj.
-// valores: { modo: "libre" | "test" | "fin", nivel: 0–3 | null, alLlegar }
+// valores: { modo: "libre" | "fin", nivel: 0–3 | null, alLlegar }
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, Group, LatheGeometry, Mesh, MeshBasicMaterial,
   MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Points, PointsMaterial, Raycaster, RingGeometry,
@@ -10,7 +10,7 @@ import {
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { muelle, suave, tramo } from "./motor.js";
-import { alfaDe, desenfocar, lienzo, normales, respiro, ruido, textura } from "./relieve.js";
+import { alfaDe, desenfocar, lienzo, normales, respiro, textura } from "./relieve.js";
 
 const KAI = '"Kaiti SC","STKaiti","KaiTi","Noto Serif SC","Songti SC","SimSun",serif';
 const NIVELES = [["A1", "入门级", "#12905a"], ["A2", "基础级", "#e2590c"], ["B1", "进阶级", "#2a62c4"], ["B2", "高阶级", "#7d38bf"]];
@@ -28,25 +28,31 @@ const vuelta = (a) => a - TAU * Math.round(a / TAU); // a (−π, π]
 const smin = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - h * h * k * 0.25; };
 const smax = (a, b, k) => -smin(-a, -b, k);
 const elipsoide = (x, y, z, a, b, c) => {
-  const k0 = Math.hypot(x / a, y / b, z / c), k1 = Math.hypot(x / (a * a), y / (b * b), z / (c * c));
+  const k0 = Math.sqrt((x / a) ** 2 + (y / b) ** 2 + (z / c) ** 2), k1 = Math.sqrt((x / (a * a)) ** 2 + (y / (b * b)) ** 2 + (z / (c * c)) ** 2);
   return k1 < 1e-6 ? -b : (k0 * (k0 - 1)) / k1;
 };
-const MANGO = 1.27;
-const ejeMango = (x) => { const s = Math.max(0, (x - 0.36) / 0.91); return 0.315 + 0.02 * s + 0.115 * s * s; };
-const anchoMango = (x) => { const s = lim((x - 0.36) / 0.91, 0, 1); return 0.185 * (1 - s) ** 2.2 + 0.062 + 0.034 * suave((s - 0.62) / 0.38); };
-const grosorMango = (x) => { const s = lim((x - 0.36) / 0.91, 0, 1); return 0.078 - 0.036 * s; };
+const MANGO = 1, LARGO = MANGO - 0.36; // acaba antes de las piedras: visto en perspectiva no tapa ningún rótulo
+const ejeMango = (x) => { const s = Math.max(0, (x - 0.36) / LARGO); return 0.315 + 0.02 * s + 0.075 * s * s; };
+const anchoMango = (x) => { const s = lim((x - 0.36) / LARGO, 0, 1); return 0.185 * (1 - s) ** 2.2 + 0.062 + 0.034 * suave((s - 0.62) / 0.38); };
+const grosorMango = (x) => { const s = lim((x - 0.36) / LARGO, 0, 1); return 0.078 - 0.036 * s; };
 function cuchara(x, y, z) {
   const cazo = smax(elipsoide(x, y - 0.42, z, 0.57, 0.42, 0.52), y - 0.385 - 0.02 * x, 0.045);
+  const hueco = -elipsoide(x, y - 0.452, z, 0.5, 0.36, 0.452);
+  if (0.34 - x > 0.15 + cazo) return smax(cazo, hueco, 0.055); // lejos del mango no hace falta calcularlo
   const w = anchoMango(x), h = grosorMango(x), u = Math.abs(z / w), v = Math.abs((y - ejeMango(x)) / h);
   let m = ((u ** 2.6 + v ** 2.6) ** (1 / 2.6) - 1) * Math.min(w, h);
   m = smax(m, x - MANGO + 0.35 * u * u * 0.1, 0.07);
   m = smax(m, 0.34 - x, 0.05);
-  return smax(smin(cazo, m, 0.15), -elipsoide(x, y - 0.452, z, 0.5, 0.36, 0.452), 0.055);
+  return smax(smin(cazo, m, 0.15), hueco, 0.055);
 }
 function mallaCuchara() { // «surface nets»: una malla regular que se ajusta después a la superficie exacta
-  const c = 0.021, x0 = -0.64, y0 = -0.03, z0 = -0.58, nx = Math.ceil(1.98 / c), ny = Math.ceil(0.56 / c), nz = Math.ceil(1.16 / c);
+  const c = 0.0225, x0 = -0.64, y0 = -0.03, z0 = -0.58, nx = Math.ceil((MANGO + 0.71) / c), ny = Math.ceil(0.56 / c), nz = Math.ceil(1.16 / c);
   const f = new Float32Array(nx * ny * nz), id = (i, j, k) => (k * ny + j) * nx + i;
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) f[id(i, j, k)] = cuchara(x0 + i * c, y0 + j * c, z0 + k * c);
+  // por bloques de 4³: los que quedan lejos de la superficie se rellenan con el valor de su centro
+  for (let K = 0; K < nz; K += 4) for (let J = 0; J < ny; J += 4) for (let I = 0; I < nx; I += 4) {
+    const v = cuchara(x0 + (I + 1.5) * c, y0 + (J + 1.5) * c, z0 + (K + 1.5) * c), lejos = Math.abs(v) > c * 6;
+    for (let k = K; k < Math.min(nz, K + 4); k++) for (let j = J; j < Math.min(ny, J + 4); j++) for (let i = I; i < Math.min(nx, I + 4); i++) f[id(i, j, k)] = lejos ? v : cuchara(x0 + i * c, y0 + j * c, z0 + k * c);
+  }
   const celda = new Int32Array(f.length).fill(-1), pos = [], ix = [];
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
     let n = 0, sx = 0, sy = 0, sz = 0;
@@ -65,11 +71,15 @@ function mallaCuchara() { // «surface nets»: una malla regular que se ajusta d
     if (p !== f[id(i, j, k + 1)] < 0) cara(celda[id(i - 1, j - 1, k)], celda[id(i, j - 1, k)], celda[id(i, j, k)], celda[id(i - 1, j, k)], p);
   }
   const N = pos.length / 3, P = new Float32Array(pos), Q = new Float32Array(N * 3), U = new Float32Array(N * 2), C = new Float32Array(N * 3), e = 0.004;
-  const grad = (x, y, z) => { const a = cuchara(x + e, y, z) - cuchara(x - e, y, z), b = cuchara(x, y + e, z) - cuchara(x, y - e, z), d = cuchara(x, y, z + e) - cuchara(x, y, z - e), l = Math.hypot(a, b, d) || 1; return [a / l, b / l, d / l, l / (2 * e)]; };
+  const g = [0, 0, 0, 0];
+  const grad = (x, y, z) => { // cuatro muestras en tetraedro
+    const p = cuchara(x + e, y - e, z - e), q = cuchara(x - e, y - e, z + e), r = cuchara(x - e, y + e, z - e), t = cuchara(x + e, y + e, z + e);
+    const a = p - q - r + t, b = r + t - p - q, d = q + t - p - r, l = Math.sqrt(a * a + b * b + d * d) || 1; g[0] = a / l; g[1] = b / l; g[2] = d / l; g[3] = l / (4 * e);
+  };
   for (let i = 0; i < N; i++) {
-    let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], g;
-    for (let r = 0; r < 2; r++) { g = grad(x, y, z); const d = lim(cuchara(x, y, z) / Math.max(0.3, g[3]), -c, c); x -= g[0] * d; y -= g[1] * d; z -= g[2] * d; }
-    g = grad(x, y, z);
+    let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+    grad(x, y, z); const d = lim(cuchara(x, y, z) / Math.max(0.3, g[3]), -c, c); x -= g[0] * d; y -= g[1] * d; z -= g[2] * d;
+    grad(x, y, z);
     P.set([x, y, z], i * 3); Q.set([g[0], g[1], g[2]], i * 3); U.set([x * 0.8 + 0.5, z * 0.8 + 0.5 + y * 0.6], i * 2);
     // vetas pardas de la magnetita y el borde del cazo, más gastado
     const veta = Math.pow(0.5 + 0.5 * Math.sin(x * 7 + z * 11 + Math.sin(x * 13 - y * 9) * 1.7 + Math.sin(z * 19) * 0.6), 5), roce = Math.max(0, 1 - Math.abs(y - 0.385) * 26) * 0.5;
@@ -145,27 +155,48 @@ function dibujarTierra(S) { // esquinas: bandas y el lazo de nubes en cada una
   return { oro, hueco };
 }
 /** Bronce viejo: brillante donde roza la mano, verdín en lo hondo, oro embutido que ha perdido algún trocito. */
+/** Como `ruido` de relieve.js (mismos valores), pero interpolando la rejilla una vez por fila: cuatro veces menos cuentas. */
+function ruidoFilas(N, celdas, semilla, octavas) {
+  const o = new Float32Array(N * N), sx = new Float32Array(N), x0 = new Int32Array(N);
+  let amp = 0.5, total = 0, s = semilla * 7919 + 13;
+  const az = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let k = 0; k < octavas; k++, amp /= 2) {
+    const c = celdas << k, g = Float32Array.from({ length: c * c }, az), fila = new Float32Array(c + 1);
+    for (let x = 0; x < N; x++) { const f = (x / N) * c, t = f - (x0[x] = Math.floor(f)); sx[x] = t * t * (3 - 2 * t); }
+    for (let y = 0; y < N; y++) {
+      const a = x0[y] * c, b = ((x0[y] + 1) % c) * c, q = y * N;
+      for (let j = 0; j < c; j++) fila[j] = g[a + j] + (g[b + j] - g[a + j]) * sx[y];
+      fila[c] = fila[0];
+      for (let x = 0; x < N; x++) { const j = x0[x]; o[q + x] += amp * (fila[j] + (fila[j + 1] - fila[j]) * sx[x]); }
+    }
+    total += amp;
+  }
+  for (let i = 0; i < o.length; i++) o[i] /= total;
+  return o;
+}
 let manchas = null; // el mismo ruido sirve para las dos placas
 function bronce({ oro, hueco }, S, desvio, { cielo = false, limpio = 0 } = {}) {
   const NM = 512;
-  manchas ||= [ruido(NM, NM, 4, 11, 4), ruido(NM, NM, 14, 16, 4)];
+  manchas ||= [ruidoFilas(NM, 4, 11, 4), ruidoFilas(NM, 14, 16, 4)];
   const A = alfaDe(oro), B = alfaDe(hueco), hondo = desenfocar(B, S, S, 3, 1), Q = S >> 2, chico = lienzo(Q), [n1, n2] = manchas, esc = NM / S;
   chico.getContext("2d").drawImage(oro, 0, 0, Q, Q);
   const halo = desenfocar(alfaDe(chico), Q, Q, 4, 2); // cerco oscuro del oro, a un cuarto de resolución
-  const  c = new Uint8Array(S * S * 4), r = new Uint8Array(S * S * 4), alt = new Float32Array(S * S), m = S / 2, U = S / (RD * 2);
+  const c = new Uint8Array(S * S * 4), H = S >> 1, r = new Uint8Array(H * H * 4), alt = new Float32Array(S * S), m = S / 2, U = S / (RD * 2);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const rr = (x - m) * (x - m) + (y - m) * (y - m);
+    if (cielo && rr > (m + 24) * (m + 24)) continue; // fuera del disco no se ve
     const i = y * S + x, k = i * 4, q = (((y * esc) | 0) * NM + ((x * esc + desvio) | 0)) % (NM * NM), v = n1[q], w = n2[q], g = (Math.imul(Math.imul(x + 57, 374761393) ^ Math.imul(y + 91, 668265263), 1274126177) >>> 15) & 255;
     let roce = limpio, fino = 0;
-    if (cielo) { const d = Math.hypot(x - m, y - m) / U; roce = 1 - lim((d - 0.72) / 0.1, 0, 1); if (roce > 0) fino = roce * (0.5 + 0.5 * Math.sin(d * 640 + v * 9)) * 0.1; }
+    if (cielo) { const d = Math.sqrt(rr) / U; roce = 1 - lim((d - 0.72) / 0.1, 0, 1); if (roce > 0) fino = roce * (0.5 + 0.5 * Math.sin(d * 640 + v * 9)) * 0.1; }
     const cerco = halo[(y >> 2) * Q + (x >> 2)], oroVivo = A[i] * (w + v * 0.4 > 0.36 || cielo ? 1 : 0.25), ver = lim((v * 0.75 + w * 0.5 - 0.6 + hondo[i] * 0.42) * 4.2 - cerco * 2.4, 0, 1) * (1 - roce * 0.93) * (1 - oroVivo), sombra = 1 - 0.62 * B[i] * (1 - 0.35 * ver), t = (0.66 + w * 0.42) * sombra * (1 - Math.min(0.42, cerco * 0.9)) * (0.93 + g / 1800);
     let R = mez(mez(122, 206, roce) * t, 34 + w * 44, ver * 0.86), G = mez(mez(90, 154, roce) * t, 78 + w * 58, ver * 0.86), Z = mez(mez(56, 88, roce) * t, 66 + w * 48, ver * 0.86);
     if (B[i] > 0.1) { const s = 1 - 0.55 * B[i]; R *= s; G *= s; Z *= s; }
     if (oroVivo > 0) { const s = 0.92 + w * 0.14; R = mez(R, 255 * s, oroVivo); G = mez(G, 200 * s, oroVivo); Z = mez(Z, 98 * s, oroVivo); }
     c[k] = Math.min(255, R); c[k + 1] = Math.min(255, G); c[k + 2] = Math.min(255, Z); c[k + 3] = 255;
-    r[k + 1] = 255 * lim(mez(mez(0.42, 0.2, roce) + w * 0.12, 0.84, ver) * (1 - oroVivo) + oroVivo * (0.24 + w * 0.1), 0, 1); r[k + 2] = 255 * mez(mez(1, 0.18, ver), 0.62, oroVivo); r[k + 3] = 255;
+    if (!((x | y) & 1)) { const k = ((y >> 1) * H + (x >> 1)) * 4; r[k + 1] = 255 * lim(mez(mez(0.42, 0.2, roce) + w * 0.12, 0.84, ver) * (1 - oroVivo) + oroVivo * (0.24 + w * 0.1), 0, 1); r[k + 2] = 255 * mez(mez(1, 0.18, ver), 0.62, oroVivo); r[k + 3] = 255; } // brillo y metal, a media resolución
     alt[i] = -hondo[i] * 4.2 + A[i] * 1.2 + ver * w * 1.1 + w * 0.5 + (g / 255) * 0.05 + fino;
   }
-  const rug = textura(r, S, S);
+  const rug = textura(r, H, H);
   return { map: textura(c, S, S, { srgb: true, aniso: 8 }), roughnessMap: rug, metalnessMap: rug, normalMap: textura(normales(alt, S, S, 0.75), S, S, { aniso: 8 }), metalness: 1, roughness: 1 };
 }
 const deLienzo = (w, h, f) => { const c = lienzo(w, h); f(c.getContext("2d"), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -204,9 +235,9 @@ export default async function crearSinan(vista, ini) {
     for (const g of gTierra.groups) if (g.materialIndex !== 2) for (let i = g.start; i < g.start + g.count; i++) { const k = gTierra.index ? gTierra.index.getX(i) : i; u.setXY(k, (Math.abs(n.getX(k)) > 0.7 ? p.getZ(k) : p.getX(k)) / (LADO * 2) + 0.5, lim((p.getY(k) + 0.075) / 0.15, 0.01, 0.99)); }
   }
   malla(gTierra, [mCanto, mCanto, mTierra, mLiso, mCanto, mCanto]).position.y = -0.17;
-  malla(new RoundedBoxGeometry(LADO * 1.93, 0.07, LADO * 1.93, 2, 0.03), mLiso).position.y = -0.295;
+  malla(new RoundedBoxGeometry(LADO * 1.93, 0.07, LADO * 1.93, 2, 0.03), mLiso, mundo, false).position.y = -0.295;
   const patas = []; for (const a of [-1, 1]) for (const b of [-1, 1]) patas.push(new LatheGeometry([[0.001, 0], [0.1, 0], [0.13, 0.03], [0.115, 0.07], [0.09, 0.09], [0.15, 0.14], [0.001, 0.15]].map((v) => new Vector2(...v)), 16).translate(a * 1.86, -0.43, b * 1.86));
-  malla(mergeGeometries(patas), mLiso);
+  malla(mergeGeometries(patas), mLiso, mundo, false);
 
   /* --- el cielo: disco torneado con sus molduras --- */
   const dibujo = dibujarCielo(1024);
@@ -227,11 +258,11 @@ export default async function crearSinan(vista, ini) {
   const gemas = NIVELES.map(([, , c], i) => { const m = new MeshPhysicalMaterial({ color: c, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, emissive: c, emissiveIntensity: 0.15 }); malla(gGema, m, mundo, false).position.set(dirDe(i)[0] * RG, 0.02, dirDe(i)[1] * RG); return m; });
 
   // luz de cada rumbo: el rótulo al rojo y un velo sobre su cuarto de anillo
-  const tLuz = deLienzo(1024, 1024, (x, S) => {
+  const tLuz = deLienzo(512, 512, (x, S) => {
     const U = S / (RD * 2), c = S / 2, g = x.createRadialGradient(c, c, 1.28 * U, c, c, 1.96 * U);
     g.addColorStop(0, "rgba(255,146,34,.54)"); g.addColorStop(0.55, "rgba(255,134,28,.33)"); g.addColorStop(1, "rgba(255,120,20,.12)");
     x.fillStyle = "#000"; x.fillRect(0, 0, S, S); x.fillStyle = g; x.fillRect(0, 0, S, S);
-    x.shadowColor = "rgba(255,150,40,.9)"; x.shadowBlur = 22; x.fillStyle = "#a5701c"; rotulos(x, U, c);
+    x.shadowColor = "rgba(255,150,40,.9)"; x.shadowBlur = 11; x.fillStyle = "#a5701c"; rotulos(x, U, c);
   });
   const velos = NIVELES.map((_, i) => {
     const g = new RingGeometry(1.292, 1.93, 40, 1, Math.PI / 2 - (i * TAU) / 4 - TAU / 8, TAU / 4).rotateX(-Math.PI / 2), m = new MeshBasicMaterial({ map: tLuz, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false });
@@ -244,7 +275,7 @@ export default async function crearSinan(vista, ini) {
   /* --- la cuchara --- */
   const giro = new Group(), balancin = new Group(), CURVA = 0.72; // se mece sobre el centro de curvatura del cazo
   balancin.position.y = CURVA; giro.position.y = 0.002; mundo.add(giro); giro.add(balancin);
-  const rr = ruido(256, 256, 5, 21, 5), rb = new Uint8Array(256 * 256 * 4); for (let i = 0; i < rr.length; i++) rb.set([0, 255 * (0.62 + 0.38 * rr[i]), 255, 255], i * 4);
+  const rr = ruidoFilas(256, 5, 21, 5), rb = new Uint8Array(256 * 256 * 4); for (let i = 0; i < rr.length; i++) rb.set([0, 255 * (0.62 + 0.38 * rr[i]), 255, 255], i * 4);
   const mIman = new MeshPhysicalMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.42, roughnessMap: textura(rb, 256, 256, { repetir: true }), clearcoat: 1, clearcoatRoughness: 0.09, envMapIntensity: 1.5 });
   malla(mallaCuchara(), mIman, balancin).position.y = -CURVA;
   malla(hiloMango(), new MeshStandardMaterial({ color: "#ffc858", metalness: 0.8, roughness: 0.32, side: 2, emissive: "#c07a14", emissiveIntensity: 0.55 }), balancin, false).position.y = -CURVA;
@@ -258,8 +289,9 @@ export default async function crearSinan(vista, ini) {
   nCh.visible = false; nCh.frustumCulled = false; mundo.add(nCh);
 
   /* ---------- estado ---------- */
-  let modo = ini.modo, nivel = ini.nivel, a = nivel == null ? Math.PI / 4 : (nivel * TAU) / 4, w = 0, meta = a, fase = 0, cogida = false, agarre = 0, golpe = 9, avisar = ini.alLlegar, cerca = 0, px = 0, py = 0, antes = performance.now(), wAntes = 0, primera = true;
-  const incX = { x: 0, v: 0 }, incZ = { x: 0, v: 0 }, orb = { x: 0, v: 0 }, alz = { x: 0, v: 0 }, elev = { x: modo === "test" ? 1 : 0, v: 0 }, noche = { x: modo === "fin" ? 1 : 0, v: 0 }, luz = NIVELES.map(() => ({ x: 0, v: 0 }));
+  const rumbo = (n) => (n == null ? -TAU / 8 : (n * TAU) / 4); // sin nivel, sobre la linde del final y el principio (B2 | A1)
+  let modo = ini.modo, nivel = ini.nivel, a = rumbo(nivel), w = 0, meta = a, fase = 0, cogida = false, agarre = 0, golpe = 9, avisar = ini.alLlegar, cerca = 0, px = 0, py = 0, antes = performance.now(), wAntes = 0, primera = true;
+  const incX = { x: 0, v: 0 }, incZ = { x: 0, v: 0 }, orb = { x: 0, v: 0 }, alz = { x: 0, v: 0 }, noche = { x: modo === "fin" ? 1 : 0, v: 0 }, luz = NIVELES.map(() => ({ x: 0, v: 0 }));
   const C = 1.62; // freno del giro final
 
   // el dedo, sobre el plano del disco
@@ -271,7 +303,7 @@ export default async function crearSinan(vista, ini) {
   const dir = new Vector3(), lat = new Vector3(), sub = new Vector3(), q = new Vector3();
   const puntos = []; for (const x of [-1, 1]) for (const z of [-1, 1]) for (const y of [-0.42, -0.07]) puntos.push([x * (LADO + 0.03), y, z * (LADO + 0.03)]);
   const encuadre = () => {
-    const e = mez(0.93, 1.12, elev.x) + alz.x, tan = Math.tan((camara.fov * Math.PI) / 360) * MARGEN, tx = tan * camara.aspect;
+    const e = 0.93 + alz.x, tan = Math.tan((camara.fov * Math.PI) / 360) * MARGEN, tx = tan * camara.aspect;
     dir.set(0, Math.sin(e), Math.cos(e)); lat.set(1, 0, 0); sub.crossVectors(dir, lat);
     let d = 0, c0 = 0; // dos pasadas: centrar en vertical y alejarse lo justo
     for (let r = 0; r < 3; r++) {
@@ -305,10 +337,10 @@ export default async function crearSinan(vista, ini) {
     actualizar(v) {
       avisar = v.alLlegar;
       const cambia = v.modo !== modo;
-      nivel = v.nivel; modo = v.modo; meta = nivel == null ? 0 : (nivel * TAU) / 4;
+      nivel = v.nivel; modo = v.modo; meta = rumbo(nivel);
       if (quieto || (primera && modo === "fin")) {
-        a = nivel == null ? Math.PI / 4 : meta; w = 0; fase = 0; elev.x = modo === "test" ? 1 : 0; noche.x = modo === "fin" ? 1 : 0;
-        luz.forEach((l, i) => { l.x = i === nivel ? (modo === "fin" ? 1 : modo === "test" ? 0.3 : 0.55) : 0; });
+        a = meta; w = 0; fase = 0; noche.x = modo === "fin" ? 1 : 0;
+        luz.forEach((l, i) => { l.x = i === nivel ? (modo === "fin" ? 1 : 0.55) : 0; });
         poner(); encuadre();
       } else if (primera) { // al llegar aún viene meciéndose
         if (modo === "libre") { a -= 0.9; w = 2.6; incZ.v = 0.8; }
@@ -320,13 +352,13 @@ export default async function crearSinan(vista, ini) {
     },
     puntero(x, y) { px = lim(x, -1, 1); py = lim(y, -1, 1); },
     arrastre(f, dx, dy, dt) {
-      if (modo === "test" || (modo === "fin" && fase)) return;
+      if (modo === "fin" && fase) return;
       if (f === "inicio") { cogida = true; px = py = 0; w = 0; const g = anguloDedo(); agarre = g == null ? 0 : a - g; incZ.v += 0.7; }
       else if (f === "mueve" && cogida) { const g = anguloDedo(); if (g == null) return; const d = vuelta(g + agarre - a); a += d; w = mez(w, lim((d / dt) * 1000, -26, 26), 0.35); agarre = vuelta(a - g); cerca = performance.now(); }
       else if (f === "fin") { cogida = false; if (performance.now() - cerca > 90) w = 0; }
     },
     pulsar() { if (!quieto) tocar((Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 3.5)); },
-    tecla(k) { if (modo === "test" || (k !== "ArrowLeft" && k !== "ArrowRight")) return false; tocar(k === "ArrowRight" ? 4 : -4); return true; },
+    tecla(k) { if (k !== "ArrowLeft" && k !== "ArrowRight") return false; tocar(k === "ArrowRight" ? 4 : -4); return true; },
     paso(dt) {
       if (quieto) { poner(); encuadre(); return false; }
       const t = performance.now(); // reloj real: en un móvil lento se saltan fotogramas, no se alarga la ceremonia
@@ -337,21 +369,20 @@ export default async function crearSinan(vista, ini) {
       if (!cogida) for (let i = 0; i < n; i++) {
         let f;
         if (modo === "fin" && fase === 1) { f = -C * w; if (meta - a < 0.62) fase = 2; }
-        else if (modo === "fin" || modo === "test") { const s = vuelta(meta - a); f = (modo === "fin" ? 105 : 46) * s - (modo === "fin" ? 7.5 : 8) * w; }
-        else if (nivel != null) f = 13 * Math.sin(meta - a) - 1.15 * w - Math.sign(w) * 0.1; // la aguja vuelve a su nivel
-        else f = -1.7 * Math.sin(4 * (a - Math.PI / 4)) - 0.85 * w - Math.sign(w) * 0.1; // sin nivel: se queda entre dos
+        else if (modo === "fin") f = 105 * vuelta(meta - a) - 7.5 * w;
+        else f = 13 * Math.sin(meta - a) - 1.15 * w - Math.sign(w) * 0.1; // la aguja vuelve a su sitio
         w += f * h; a += w * h;
         if (fase === 2 && Math.abs(vuelta(meta - a)) < 0.03) { fase = 0; caer(); }
       }
-      const reposo = modo === "libre" && nivel == null ? Math.abs(Math.sin(2 * (a - Math.PI / 4))) < 0.08 : Math.abs(vuelta(meta - a)) < 0.012;
-      if (!cogida && !fase && reposo && Math.abs(w) < 0.045) { w = 0; if (modo !== "libre" || nivel != null) a = meta; } else vivo = true;
+      const reposo = Math.abs(vuelta(meta - a)) < 0.012;
+      if (!cogida && !fase && reposo && Math.abs(w) < 0.045) { w = 0; a = meta; } else vivo = true;
       // el cazo cabecea con cada cambio de ritmo
       incX.v += lim(w - wAntes, -3, 3) * 0.055; wAntes = w;
       vivo = muelle(incZ, Math.min(0.05, Math.abs(w) * 0.003), dt, 95, 4.2) || vivo;
       vivo = muelle(incX, lim(w, -20, 20) * 0.0035, dt, 80, 4) || vivo;
       incZ.x = lim(incZ.x, -0.13, 0.13); incX.x = lim(incX.x, -0.13, 0.13);
       // al pasar por delante, cada rumbo se enciende un instante
-      const pasa = Math.min(1, Math.abs(w) / 2.5) * (modo === "fin" ? 0.75 : 0.5), quietud = modo === "fin" ? (fase ? 0 : 1) : modo === "test" ? 0.3 : nivel == null ? 0 : 0.55 * (1 - Math.min(1, Math.abs(w) / 3));
+      const pasa = Math.min(1, Math.abs(w) / 2.5) * (modo === "fin" ? 0.75 : 0.5), quietud = modo === "fin" ? (fase ? 0 : 1) : nivel == null ? 0 : 0.55 * (1 - Math.min(1, Math.abs(w) / 3));
       luz.forEach((l, i) => { const c = Math.max(0, Math.cos(a - (i * TAU) / 4)) ** 6; const m = Math.max(c * pasa, i === nivel ? quietud : 0); vivo = muelle(l, m, dt, m > l.x ? 150 : 45, m > l.x ? 21 : 13) || vivo; });
       if (golpe < 1.5) {
         if (golpe < 0.85 && golpe + dt >= 0.85) avisar?.(); // se deja ver el golpe antes de sacar el resultado
@@ -361,9 +392,8 @@ export default async function crearSinan(vista, ini) {
         chispas.forEach((c, i) => { c.vy -= 5.6 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; if (c.y < 0.03) { c.y = 0.03; c.vy *= -0.3; c.vx *= 0.5; c.vz *= 0.5; } pCh.set([c.x, c.y, c.z], i * 3); });
         gCh.attributes.position.needsUpdate = true;
       } else { onda.visible = nCh.visible = false; }
-      vivo = muelle(orb, modo === "test" ? 0 : px * 0.16, dt, 40, 10) || vivo;
-      vivo = muelle(alz, modo === "test" ? 0 : py * -0.07, dt, 40, 10) || vivo;
-      vivo = muelle(elev, modo === "test" ? 1 : 0, dt, 60, 14) || vivo;
+      vivo = muelle(orb, px * 0.16, dt, 40, 10) || vivo;
+      vivo = muelle(alz, py * -0.07, dt, 40, 10) || vivo;
       vivo = muelle(noche, modo === "fin" ? 1 : 0, dt, 14, 7.5) || vivo;
       poner(); encuadre();
       return vivo;

@@ -4,6 +4,7 @@ import * as React from "react";
 import { Link } from "react-router";
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon, ShuffleIcon, XIcon } from "lucide-react";
 import { ESCENAS } from "./EscenasNivel.jsx";
+import { PINTURAS } from "./PinturasBiombo.jsx";
 import { Emblema } from "./EmblemasModelo.jsx";
 import { RolloExamen } from "./RolloExamen.jsx";
 import { FilaNavidad } from "./FilaNavidad.jsx";
@@ -31,7 +32,7 @@ function Tablilla({ fila, info, elegida, toca, onElegir }) {
   const nota = r ? r.total || 0 : null;
   const estado = r ? `hecho, ${nota} %` : toca ? "te toca" : m.nuevo ? "nuevo" : "sin hacer";
   return (
-    <button type="button" id={`de34o-t-${m.id}`} data-id={m.id} className={`de34o-tab ${r ? "hecha" : toca ? "toca" : ""}`} aria-pressed={elegida} aria-label={`Modelo ${m.id}: ${info?.es || m.tema}, ${estado} · 第${m.id}套${info?.zh ? `：${info.zh}` : ""}`} onClick={() => onElegir(m.id)}>
+    <button type="button" id={`de34o-t-${m.id}`} data-id={m.id} className={`de34o-tab ${r ? "hecha" : toca ? "toca" : m.nuevo ? "es-nuevo" : ""}`} aria-pressed={elegida} aria-label={`Modelo ${m.id}: ${info?.es || m.tema}, ${estado} · 第${m.id}套${info?.zh ? `：${info.zh}` : ""}`} onClick={() => onElegir(m.id)}>
       <b className="de34o-tab__n">{num2(m.id)}</b>
       <Emblema e={info?.e} size={34} />
       <span className="de34o-tab__t">{info?.es || m.tema}</span>
@@ -56,6 +57,7 @@ function Tablilla({ fila, info, elegida, toca, onElegir }) {
 
 export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media, mejor, cargando, mostrados, filtros, filtro, onFiltro, busca, onBusca, elegido, onElegir, titulos, ambitoDe }) {
   const Escena = ESCENAS[nivel];
+  const Cerca = { A1: PINTURAS.A1, A2: PINTURAS.A2 }[nivel]; // de la pintura del biombo solo se ve el primer plano (.p3), a los dos lados del rollo
   const inclinacion = useInclinacion();
   const [cerrado, setCerrado] = React.useState(false);
   const tira = React.useRef(null);
@@ -120,6 +122,12 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
             <div className="de34o-mundo" aria-hidden="true">
               <Escena />
             </div>
+            {Cerca && (
+              <div className="de34o-cerca" aria-hidden="true">
+                <Cerca />
+                <Cerca />
+              </div>
+            )}
             <p className="de34o-marcador">
               <b>
                 {hechos}/{filas.length || "…"}
@@ -230,7 +238,7 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
                       <span>{cfg.partes[n][1].replace("′", " min")}</span>
                       <small>
                         {p.tareas ? `${p.tareas} ${p.tareas === 1 ? "tarea" : "tareas"}` : ""}
-                        {p.preguntas ? <i>, {p.preguntas} preguntas</i> : null}
+                        {p.preguntas ? <i>, {p.preguntas} preg.</i> : null}
                       </small>
                     </li>
                   );

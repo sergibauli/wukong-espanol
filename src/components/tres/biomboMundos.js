@@ -253,7 +253,6 @@ const MUNDOS = {
     return v;
   },
 };
-export { MUNDOS };
 export const mundo = (nivel, luces) => MUNDOS[nivel](luces);
 
 const CIELO = {

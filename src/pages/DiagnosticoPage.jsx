@@ -8,7 +8,7 @@ import { recordAnswer, getDele, setDele, LEVELS, SKILLS } from "../lib/progresoD
 import CATALOG from "../data/modulos/catalog.json";
 import { bancoNivel, registrarItem } from "../lib/banco.js";
 import { useCapaAtras } from "../lib/capaAtras.js";
-import { BrujulaNivel, NOMBRE_NIVEL } from "../components/dele/BrujulaNivel.jsx";
+import { BrujulaNivel, NOMBRE_NIVEL, SelloNivel } from "../components/dele/BrujulaNivel.jsx";
 import "../styles/v34-dele-diagnostico.css";
 
 const nivelDe = (m) => m.nivel || CATALOG.find((c) => c.numero === m.numero)?.nivel;
@@ -66,6 +66,7 @@ export default function DiagnosticoPage() {
   const sonando = React.useRef(false);
   const relojes = React.useRef([]);
   const refBrujula = React.useRef(null);
+  const refSello = React.useRef(null);
   const cajaAntes = React.useRef(null);
   const refTitulo = React.useRef(null);
 
@@ -119,10 +120,10 @@ export default function DiagnosticoPage() {
   const fase = terminado ? (clavada ? "fin" : "gira") : enMarcha ? "test" : "portada";
   const enPausa = fase === "portada" && pregunta != null;
 
-  // La brújula es siempre la misma: al cambiar de fase viaja de su sitio anterior al nuevo
-  const medirBrujula = () => { cajaAntes.current = refBrujula.current?.getBoundingClientRect(); };
+  // La brújula viaja de su sitio anterior al nuevo; durante las preguntas la releva el sello dibujado (el lienzo 3D no se pinta)
+  const medirBrujula = () => { cajaAntes.current = (refSello.current || refBrujula.current)?.getBoundingClientRect(); };
   React.useLayoutEffect(() => {
-    const a = cajaAntes.current, nodo = refBrujula.current;
+    const a = cajaAntes.current, nodo = refSello.current || refBrujula.current;
     cajaAntes.current = null;
     window.scrollTo({ top: 0, behavior: "instant" });
     if (!a || !nodo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -168,7 +169,7 @@ export default function DiagnosticoPage() {
     return () => window.removeEventListener("keydown", alPulsar);
   });
 
-  const nivelBrujula = fase === "portada" ? previo?.nivel : fase === "test" ? LEVELS[pregunta.li] : global;
+  const nivelBrujula = terminado ? global : previo?.nivel;
   const minimo = resultado && Math.min(...Object.values(resultado));
   const flojas = resultado && new Set(Object.values(resultado)).size > 1 ? PLAN.filter((d) => resultado[d] === minimo) : [];
 
@@ -176,7 +177,7 @@ export default function DiagnosticoPage() {
     <LightShell>
       <div className="de34d" data-fase={fase}>
         <div className="de34d-obj" ref={refBrujula}>
-          <BrujulaNivel nivel={LEVELS.includes(nivelBrujula) ? nivelBrujula : null} modo={fase === "portada" ? "libre" : fase === "test" ? "test" : "fin"} alLlegar={() => { medirBrujula(); setClavada(true); }} />
+          <BrujulaNivel nivel={LEVELS.includes(nivelBrujula) ? nivelBrujula : null} modo={terminado ? "fin" : "libre"} alLlegar={() => { medirBrujula(); setClavada(true); }} />
         </div>
 
         {fase === "portada" && (
@@ -214,6 +215,7 @@ export default function DiagnosticoPage() {
         {fase === "test" && (
           <>
             <header className="de34d-cab" key="cab">
+              <div ref={refSello}><SelloNivel nivel={LEVELS[pregunta.li]} /></div>
               <div className="de34d-cab__datos">
                 <p className="de34d-num"><b>{historial.length + 1}</b>/{TOTAL}</p>
                 <p className="de34d-destreza">
@@ -226,7 +228,7 @@ export default function DiagnosticoPage() {
                 <button type="button" className="de34d-salir" onClick={salir} aria-label="Pausar y salir · 暂停并退出"><XIcon size={22} aria-hidden="true" /></button>
               </div>
               <ol className="de34d-pasos" aria-label={`Pregunta ${historial.length + 1} de ${TOTAL} · 第${historial.length + 1}题，共${TOTAL}题`}>
-                {Array.from({ length: TOTAL }, (_, i) => <li key={i} className={historial[i] ? (historial[i].ok ? "ok" : "mal") : i === historial.length ? "on" : ""} />)}
+                {Array.from({ length: TOTAL }, (_, i) => <li key={i} className={i < historial.length ? "hecha" : i === historial.length ? "on" : ""} />)}
               </ol>
             </header>
             <section className="de34d-papel de34d-pregunta" aria-labelledby="de34d-enunciado" key="pregunta">

@@ -703,7 +703,7 @@ export default async function crearPalillos(vista) {
       const [bw, bh, ox, oy, cw, ch] = caja;
       corto = bw / bh > 1.05;
       // lo que tiene que caber en la caja (unidades): alto y ancho
-      const alto = 3.42, ancho = bw < 400 ? 1.5 : 1.9, d = 9.4;
+      const alto = 3.42, ancho = bw < 400 ? 1.8 : 1.9, d = 9.4;
       const visto = Math.max(alto, (ancho * bh) / bw);
       baja = (visto - alto) * 0.2; // si sobra alto, el tubo se queda más cerca del pie
       camara.aspect = bw / bh;
