@@ -1,6 +1,6 @@
 // v34 · Piezas de la mesa de escritura: hanzi pintado, papel del modelo, bandeja de conectores y consejos.
 import * as React from "react";
-import { CheckIcon, CopyIcon, SearchIcon, XIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, CopyIcon, SearchIcon, XIcon } from "lucide-react";
 import { sinMovimiento } from "../comun.jsx";
 import { vibrar } from "../../../lib/appNativo.js";
 import { pintarHanzi } from "./hanzi.js";
@@ -98,7 +98,7 @@ export const filtrar = (tipo, nivel, busqueda) => tipo.categories
   .filter((c) => c.items.length > 0);
 
 /** Lista por funciones arriba y, abajo, la ficha completa del conector elegido. */
-export function Conectores({ tipo, modelo, elegido, onElegir, filtros, onVer }) {
+export function Conectores({ tipo, modelo, elegido, onElegir, filtros, fichaAbierta, onFicha, onVer }) {
   const { nivel, setNivel, busqueda, setBusqueda, limpiar } = filtros;
   const lista = React.useRef(null);
   const categorias = React.useMemo(() => filtrar(tipo, nivel, busqueda), [tipo, nivel, busqueda]);
@@ -158,18 +158,21 @@ export function Conectores({ tipo, modelo, elegido, onElegir, filtros, onVer }) 
         </div>
       )}
       {ficha && (
-        <section className="re34-ayudas__ficha" key={ficha.word} aria-label={`${ficha.word} · 详解`} aria-live="polite">
+        <section className={`re34-ayudas__ficha ${fichaAbierta ? "" : "plegada"}`} key={ficha.word} aria-label={`${ficha.word} · 详解`} aria-live="polite">
           <header>
-            <h3>{ficha.word}</h3><small>{ficha.level}</small>
+            <h3>{ficha.word}</h3>
             {ficha.neutral && <p className="re34-ayudas__neutral">≈ {ficha.neutral}</p>}
-            <Copiar className="re34-ayudas__copia" texto={ficha.word} etiqueta={`Copiar «${ficha.word}» · 复制连接词`}>Copiar <span lang="zh">复制</span></Copiar>
+            {fichaAbierta && <Copiar className="re34-ayudas__copia" texto={ficha.word} etiqueta={`Copiar «${ficha.word}» · 复制连接词`}>Copiar <span lang="zh">复制</span></Copiar>}
+            <button type="button" className="re34-ayudas__plegar" aria-expanded={fichaAbierta} aria-label={fichaAbierta ? "Plegar la ficha · 收起详解" : undefined} onClick={() => onFicha(!fichaAbierta)}>{!fichaAbierta && <>Ver ejemplo <span lang="zh">看例句</span></>}<ChevronDownIcon size={20} aria-hidden="true" /></button>
           </header>
-          <p className="re34-ayudas__funcion">{ficha.function} <span lang="zh">{ficha.functionCn}</span></p>
+          {fichaAbierta && <>
+          <p className="re34-ayudas__funcion"><small>{ficha.level}</small> {ficha.function} <span lang="zh">{ficha.functionCn}</span></p>
           <blockquote>“{ficha.example}” <span lang="zh">{ficha.exampleCn}</span></blockquote>
           <div className="re34-ayudas__acciones">
             <Copiar className="re34-principal" texto={ficha.example} etiqueta="Copiar la frase de ejemplo · 复制例句">Copiar frase <span lang="zh">复制例句</span></Copiar>
             {onVer && modelo.enTexto.has(ficha.word) && <button type="button" className="re34-ayudas__ver" onClick={() => onVer(ficha.word)}>Ver en el texto <span lang="zh">在文中查看</span></button>}
           </div>
+          </>}
         </section>
       )}
     </div>

@@ -20,7 +20,8 @@ const Nube = () => (
   </svg>
 );
 
-function Canal({ video, conPais }) {
+// el primer canal de la elección lleva el único botón dorado de la pantalla: ver vídeos es lo principal
+function Canal({ video, conPais, primero }) {
   return (
     <li className="re34-videos__canal">
       <span className="re34-videos__nivel" data-nivel={video.nivel}>{video.nivel}</span>
@@ -29,7 +30,7 @@ function Canal({ video, conPais }) {
         <p className="re34-videos__quien">{video.canal} · {video.tema}{conPais && <> · {video.acento} <span lang="zh">{ACENTO_ZH[video.acento]}</span></>}</p>
         <p className="re34-videos__oiras">{video.descripcion}</p>
         <div className="re34-videos__ir">
-          <a className="re34-videos__ver" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(video.query)}`} target="_blank" rel="noreferrer" aria-label={`Ver vídeos de ${video.canal}: ${video.titulo} · 看视频`}>
+          <a className={`re34-videos__ver ${primero ? "re34-principal" : ""}`} href={`https://www.youtube.com/results?search_query=${encodeURIComponent(video.query)}`} target="_blank" rel="noreferrer" aria-label={`Ver vídeos de ${video.canal}: ${video.titulo} · 看视频`}>
             <PlayIcon size={17} fill="currentColor" aria-hidden="true" /> Ver vídeos <span lang="zh">看视频</span>
           </a>
           {video.canalHandle && (
@@ -77,12 +78,12 @@ function VideosPage() {
       <section className="re34-videos__escenario" ref={escenario} aria-label="Elige un acento en el globo · 在地球仪上选择口音">
         <header className="re34-videos__titulo">
           <h1>El salto en la nube <span lang="zh">筋斗云</span></h1>
-          <p>Toca un farolillo y escucha su acento <span lang="zh">点灯笼，听口音</span></p>
+          <p>Toca un farolillo y elige un acento <span lang="zh">点灯笼，选口音</span></p>
         </header>
         <Objeto
           Pieza={Globo} clase="globo" className="re34-videos__globo" valores={{ pais: acento, activos }} onPasar={pasar}
           onPulsar={(e) => { if (e.detail === 0) ir(siguiente); }}
-          alternativa={<GloboPlano pais={acento} />}
+          alternativa={<GloboPlano pais={acento} activos={activos} />}
           etiqueta={`Globo de acentos: ${acento === "Todos" ? "todos los países" : acento}. Flechas para cambiar de país · 口音地球仪：${ACENTO_ZH[acento]}，用方向键切换国家`}
         />
         <div className="re34-videos__paises" ref={muelle} role="group" aria-label="Acento · 口音" data-sin-volver>
@@ -109,7 +110,7 @@ function VideosPage() {
         </header>
         <div className="re34-videos__lista" ref={lista} tabIndex={-1}>
           {n > 0 ? (
-            <ul key={`${acento}|${nivel}`}>{filtrados.map((v) => <Canal key={v.id} video={v} conPais={acento === "Todos"} />)}</ul>
+            <ul key={`${acento}|${nivel}`}>{filtrados.map((v, i) => <Canal key={v.id} video={v} primero={!i} conPais={acento === "Todos"} />)}</ul>
           ) : (
             <div className="re34-videos__vacio" role="status">
               <Nube />
@@ -120,7 +121,7 @@ function VideosPage() {
         </div>
         <footer className="re34-videos__pie">
           {siguiente && (
-            <button type="button" className="re34-principal" onClick={() => ir(siguiente, true)}>
+            <button type="button" className="re34-videos__salto" onClick={() => ir(siguiente, true)}>
               <Nube /> {siguiente === "Varios" ? "Saltar a varios acentos" : `Saltar a ${siguiente}`} <span lang="zh">飞往{siguiente === "Varios" ? "多种口音" : ACENTO_ZH[siguiente]}</span>
             </button>
           )}

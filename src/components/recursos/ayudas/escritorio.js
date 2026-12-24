@@ -9,7 +9,9 @@ import { muelle, suave, tramo } from "../../tres/motor.js";
 import { alfaDe, desenfocar, lienzo, normales, respiro, ruido, textura } from "../../tres/relieve.js";
 import { HANZI, pisada, recorrido } from "./hanzi.js";
 
-const PAPEL = 2.0, CAJA = 1.36, TINTERO = [1.86, -0.12], POZO = [1.86, 0.14], LARGO = 0.34; // LARGO: cerdas
+import { ALZA, CAJA, encuadrar, GIRO_PAPEL, INCLINA, LARGO, PAPEL, REPOSO as DESCANSO, TINTERO, VISION } from "./encuadre.js";
+
+const POZO = [1.86, 0.14];
 const vRep = new Vector3();
 const V = (x, y, z) => new Vector3(x, y, z);
 
@@ -49,7 +51,7 @@ const rect = (s, x, y, w, h, r) => { s.moveTo(x + r, y); s.lineTo(x + w - r, y);
 
 export default async function crearEscritorio(vista, ini) {
   const quieto = vista.quieto, S = (vista.px || 400) > 420 ? 1024 : 512;
-  const escena = new Scene(), camara = new PerspectiveCamera(26, 2, 0.1, 30);
+  const escena = new Scene(), camara = new PerspectiveCamera(VISION, 2, 0.1, 30);
   escena.environmentIntensity = 0.5;
   const sol = new DirectionalLight("#ffe9c8", 2.9);
   sol.position.set(-2.8, 4.6, -1.6);
@@ -92,7 +94,7 @@ export default async function crearEscritorio(vista, ini) {
   for (let i = 0; i < pp.count; i++) { const x = pp.getX(i) / (PAPEL / 2), z = pp.getZ(i) / (PAPEL / 2); pp.setY(i, 0.01 + 0.13 * Math.max(0, (x + z - 1.5) / 0.5) ** 2 + 0.09 * Math.max(0, (-x + z - 1.6) / 0.4) ** 2 + 0.004 * Math.sin(x * 6 + z * 4)); }
   gp.computeVertexNormals();
   const papel = new Mesh(gp, new MeshPhysicalMaterial({ map: tTinta, roughnessMap: tMoja, roughness: 1, metalness: 0, envMapIntensity: 1.35, side: 2 }));
-  papel.rotation.y = 0.035;
+  papel.rotation.y = GIRO_PAPEL;
   sombra(papel); mesa.add(papel);
   // segundo pliego debajo, girado: el papel no es una pegatina
   const otro = new Mesh(new PlaneGeometry(PAPEL * 1.02, PAPEL * 1.02).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: "#e9d6ab", roughness: 0.95 }));
@@ -203,8 +205,8 @@ export default async function crearEscritorio(vista, ini) {
   await respiro();
 
   // --- escritura ---
-  const xP = (x) => (x / 100 - 0.5) * CAJA, REPOSO = V(0.92, 0.42, 0.62);
-  let guion = [], total = 0, reloj = -1, hecho = 0, actual = null, cola = false, humedo = 0, onda = -1, goteo = 0, primera = true, tiempo = 0, hayPuntero = false, quietud = 0;
+  const xP = (x) => (x / 100 - 0.5) * CAJA, REPOSO = V(...DESCANSO);
+  let guion = [], total = 0, reloj = -1, hecho = 0, actual = null, humedo = 0, onda = -1, goteo = 0, primera = true, tiempo = 0, hayPuntero = false, quietud = 0;
   const p = REPOSO.clone(), vel = V(0, 0, 0), meta = REPOSO.clone(), incl = { x: { x: 0, v: 0 }, z: { x: 0, v: 0 } }, prieta = { x: 0, v: 0 }, dob = V(0, 0, 0), pun = { x: 0, y: 0 }, cam = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } }, prev = V(0, 0, 0);
   let distancia = 6;
 
@@ -251,7 +253,7 @@ export default async function crearEscritorio(vista, ini) {
     pon(0.55, REPOSO.x, REPOSO.y, REPOSO.z);
     total = t; reloj = 0; hecho = 1; uCerda.tinta.value = Math.min(uCerda.tinta.value, 0.2);
   }
-  const deGolpe = (c) => { papelLimpio(); for (const q of HANZI[c]) { const r = recorrido(q, 24); r.forEach((a, i) => estampar(a, i / r.length)); } tTinta.needsUpdate = tMoja.needsUpdate = true; };
+  const deGolpe = (c) => { papelLimpio(); for (const q of HANZI[c]) { const r = recorrido(q, 24); r.forEach((a, i) => estampar(a, i / r.length)); } xm.globalAlpha = 0.85; xm.fillStyle = "#fff"; xm.fillRect(0, 0, S / 2, S / 2); xm.globalAlpha = 1; /* ya seco */ tTinta.needsUpdate = tMoja.needsUpdate = true; };
   const empezar = () => { papelLimpio(); escribir(actual); quietud = 0; };
 
   function colocar(dt) {
@@ -259,13 +261,13 @@ export default async function crearEscritorio(vista, ini) {
     const ax = Math.max(-0.42, Math.min(0.42, vel.x * 0.11)), az = Math.max(-0.42, Math.min(0.42, vel.z * 0.11));
     if (dt) { muelle(incl.x, az, dt, 60, 9); muelle(incl.z, -ax, dt, 60, 9); }
     pincel.position.copy(p);
-    pincel.rotation.set(-0.3 + incl.x.x * -0.9, 0, -0.34 - incl.z.x * -0.9, "XYZ");
+    pincel.rotation.set(INCLINA[0] + incl.x.x * -0.9, 0, INCLINA[1] - incl.z.x * -0.9, "XYZ");
     const g = Math.max(0, prieta.x) / 10, cede = g * 0.1;
     pincel.position.y -= cede * 0.75;
     uCerda.aplasta.value = cede;
     if (dt) { const l = Math.hypot(vel.x, vel.z) || 1, f = Math.min(1, l / 0.5) * cede * 1.5; dob.lerp(tmp.set((-vel.x / l) * f, 0, (-vel.z / l) * f), Math.min(1, dt * 16)); }
     uCerda.doblez.value.copy(dob);
-    const e = 0.92 - cam.y.x * 0.05, a = cam.x.x * 0.09;
+    const e = ALZA - cam.y.x * 0.05, a = cam.x.x * 0.09;
     camara.position.set(Math.sin(a) * Math.cos(e) * distancia + 0.1, Math.sin(e) * distancia, Math.cos(a) * Math.cos(e) * distancia + 0.06);
     camara.lookAt(0.1 + corre, 0.05, 0.06);
   }
@@ -275,29 +277,26 @@ export default async function crearEscritorio(vista, ini) {
   return {
     escena, camara,
     redim(W, H) {
-      const asp = W / H, tg = Math.tan((13 * Math.PI) / 180);
-      // apaisado: se ven los cuatro tesoros; estrecho: papel, pincel y tintero
-      distancia = Math.max(1.98 / tg / 2 + 0.55, (asp > 1.9 ? 4.9 : 3.9) / 2 / tg / asp); corre = asp > 1.9 ? 0 : 0.4;
+      ({ distancia, corre } = encuadrar(W, H)); // el mismo que la mesa plana
       colocar(0);
     },
     actualizar(v) {
       quietud = 0;
       if (primera) {
         primera = false; actual = v.hanzi;
-        if (!actual) { uCerda.tinta.value = 0.15; colocar(0); return; }
-        if (quieto || v.escrito) { deGolpe(actual); uCerda.tinta.value = 0.5; } else cola = true;
+        // al llegar, el hanzi ya está escrito, como en la mesa plana: nunca un papel en blanco esperando
+        deGolpe(actual); uCerda.tinta.value = 0.5;
         colocar(0); vista.repintar(); return;
       }
       if (v.hanzi !== actual) {
         actual = v.hanzi;
-        if (!actual) { reloj = -1; papelLimpio(); } else if (quieto) deGolpe(actual); else empezar();
+        if (quieto) deGolpe(actual); else empezar();
       }
       vista.repintar();
     },
-    despues() { if (cola) { cola = false; empezar(); } },
     puntero(x, y) { pun.x = Math.max(-1, Math.min(1, x)); pun.y = Math.max(-1, Math.min(1, y)); hayPuntero = !!(x || y); quietud = 0; },
     arrastre(fase, dx, dy, dt, ancho) { quietud = 0; if (fase === "mueve") { hayPuntero = true; pun.x = Math.max(-1, Math.min(1, pun.x + (dx / ancho) * 2)); pun.y = Math.max(-1, Math.min(1, pun.y + dy / 150)); } else if (fase === "fin") hayPuntero = false; },
-    pulsar() { if (!actual) return; if (quieto) { deGolpe(actual); vista.repintar(); } else empezar(); },
+    pulsar() { if (quieto) { deGolpe(actual); vista.repintar(); } else empezar(); },
     paso(dt) {
       if (quieto) { colocar(0); return false; }
       tiempo += dt; prev.copy(p);

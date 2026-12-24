@@ -11,11 +11,11 @@ html body .light-page.light-legacy main > .re34-ayudas { background: none !impor
 
 /* --- la mesa --- */
 .re34-ayudas__mesa { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 20px; overflow: hidden; isolation: isolate; background: #35100d; box-shadow: 0 20px 50px rgba(16, 0, 4, .45); }
-.re34-ayudas__mesa h1 { position: absolute; z-index: 2; left: 20px; top: 14px; font: 700 22px/1.25 Cinzel, "Songti SC", "Noto Serif SC", serif; color: #ffe6ae; background: none; text-shadow: 0 2px 8px #1b0503, 0 0 22px #1b0503; pointer-events: none; }
+.re34-ayudas__mesa h1 { flex: none; padding: 9px 20px 8px; font: 700 21px/1.25 Cinzel, "Songti SC", "Noto Serif SC", serif; color: #ffe6ae; background: #22080a; box-shadow: 0 1px 0 var(--hilo); }
 .re34-ayudas__mesa h1 span { font: 600 18px/1 var(--kai); color: var(--oro); white-space: nowrap; }
 .tres-escritorio { flex: 1; min-height: 0; touch-action: pan-y; }
 .tres-escritorio:focus-visible { outline-offset: -4px; }
-.re34-ayudas__plano { display: grid; place-items: center; width: 190px; height: 190px; border-radius: 4px; color: #17120f; background: linear-gradient(90deg, transparent calc(50% - .5px), rgba(178, 30, 38, .35) 0 calc(50% + .5px), transparent 0), linear-gradient(transparent calc(50% - .5px), rgba(178, 30, 38, .35) 0 calc(50% + .5px), transparent 0), #fbf0d6; box-shadow: inset 0 0 0 10px #fbf0d6, inset 0 0 0 11.5px #b21e26, 0 10px 24px rgba(0, 0, 0, .5); }
+.re34-ayudas__plano, .re34-ayudas__plano svg { display: block; width: 100%; height: 100%; }
 .re34-ayudas__hanzi { display: block; }
 .re34-ayudas__tipos { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 5px; background: #22080a; box-shadow: inset 0 1px 0 var(--hilo); }
 .re34-ayudas__tipos button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; padding: 3px 7px; border: 0; border-radius: 12px; background: none; color: var(--claro); text-align: left; cursor: pointer; transition: background .16s, color .16s, transform .14s var(--curva); }
@@ -99,9 +99,18 @@ html body .light-page.light-legacy main > .re34-ayudas { background: none !impor
 .re34-ayudas__lista [aria-pressed="true"] { background: color-mix(in srgb, var(--parte) 13%, #fff3d6); box-shadow: inset 4px 0 0 var(--parte); }
 @media (hover: hover) { .re34-ayudas__lista li button:not([aria-pressed="true"]):hover { background: rgba(107, 74, 48, .08); } }
 .re34-ayudas__ficha { flex: none; padding: 12px 18px 16px; border-top: 1px solid var(--hilo-papel); background: #fffaf0; box-shadow: 0 -12px 24px rgba(90, 50, 20, .1); }
-.re34-ayudas__ficha header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; min-height: 44px; padding-right: 104px; }
+.re34-ayudas__ficha header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; min-height: 44px; padding-right: 134px; }
 .re34-ayudas__ficha h3 { font: 700 20px/1.25 var(--lectura); color: var(--laca); }
-.re34-ayudas__ficha .re34-ayudas__copia { position: absolute; right: -10px; top: 0; }
+.re34-ayudas__ficha .re34-ayudas__copia { position: absolute; right: 34px; top: 0; padding: 0 8px; }
+.re34-ayudas__plegar { position: absolute; right: -10px; top: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--laca); font-size: 14px; font-weight: 700; cursor: pointer; }
+.re34-ayudas__plegar:active { background: rgba(143, 12, 33, .1); }
+.re34-ayudas__plegar span { font-weight: 500; }
+.re34-ayudas__plegar svg { transition: rotate .24s var(--curva); }
+.re34-ayudas__plegar[aria-expanded="false"] svg { rotate: 180deg; }
+.re34-ayudas__ficha.plegada { padding-block: 6px; }
+.re34-ayudas__ficha.plegada header { flex-wrap: nowrap; padding-right: 162px; }
+.re34-ayudas__ficha.plegada h3 { overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.re34-ayudas__ficha.plegada .re34-ayudas__neutral { display: none; }
 .re34-ayudas__neutral { font-size: 14px; color: var(--tinta-2); }
 .re34-ayudas__funcion { font-size: 14px; line-height: 1.45; color: var(--tinta); }
 .re34-ayudas__funcion span, .re34-ayudas__ficha blockquote span { color: var(--tinta-2); }
@@ -153,13 +162,14 @@ html body .light-page.light-legacy main > .re34-ayudas { background: none !impor
 @media (max-width: 767px) {
   html body .light-page.light-legacy main > .re34-ayudas { margin: 8px 12px 0; }
   .re34-ayudas { gap: 10px; }
-  .re34-ayudas__mesa h1 { left: 14px; top: 9px; font-size: 16px; }
+  .re34-ayudas__mesa h1 { padding: 9px 14px 8px; font-size: 14.5px; white-space: nowrap; }
   .re34-ayudas__mesa h1 span { font-size: 15px; }
   .re34-ayudas__escena { flex: none; height: clamp(190px, 30dvh, 270px); }
   .en-modelo .re34-ayudas__tipos { display: flex; overflow-x: auto; scrollbar-width: none; }
   .en-modelo .re34-ayudas__tipos button { flex: none; min-height: 50px; padding: 4px 11px 4px 6px; }
   .en-lista .re34-ayudas__mesa { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
-  .en-lista .re34-ayudas__escena { border-radius: 18px; overflow: hidden; background: #35100d; }
+  .en-lista .re34-ayudas__mesa h1 { border-radius: 18px 18px 0 0; }
+  .en-lista .re34-ayudas__escena { border-radius: 0 0 18px 18px; overflow: hidden; background: #35100d; }
   .en-lista .re34-ayudas__tipos { grid-template-columns: 1fr 1fr; gap: 9px; padding: 0; background: none; box-shadow: none; }
   .en-lista .re34-ayudas__tipos p { grid-column: 1 / -1; padding: 13px 4px 3px; font-size: 18px; font-weight: 700; color: var(--claro); }
   .en-lista .re34-ayudas__tipos p span { font-size: 15px; font-weight: 500; color: var(--suave); }

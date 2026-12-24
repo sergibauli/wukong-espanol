@@ -6,15 +6,13 @@ import {
 } from "three";
 import { muelle, suave, tramo } from "../../tres/motor.js";
 import { lienzo, respiro } from "../../tres/relieve.js";
+import { ALZA, ATLANTICO, encuadrar, mira, VISION } from "./encuadre.js";
 import { PAISES } from "./tierras.js";
 import { pintarBronce, pintarGlobo, pintarLimbo } from "./globoTexturas.js";
 import { anillo, banda, dragon, farol, nube, unir, voluta } from "./piezasArmilla.js";
 
 const G = Math.PI / 180, NOMBRES = Object.keys(PAISES), VUELO = 1.45, DURA = 2;
 const punto = ([lon, lat], r = 1) => new Vector3(Math.cos(lat * G) * Math.cos(lon * G) * r, Math.sin(lat * G) * r, -Math.cos(lat * G) * Math.sin(lon * G) * r);
-const ATLANTICO = [-44, 12];
-/** Giro del globo que pone un punto delante, algo por encima del centro. */
-const mira = ([lon, lat]) => ({ y: -(lon + 90) * G, x: (lat - 22) * 0.72 * G });
 const sitio = (p) => (PAISES[p] ? PAISES[p].faro : ATLANTICO);
 
 function halo() {
@@ -27,7 +25,7 @@ function halo() {
 export default async function crearGlobo(vista, ini) {
   const quieto = vista.quieto, grande = (vista.px || 600) > 640;
   await document.fonts?.ready;
-  const escena = new Scene(), camara = new PerspectiveCamera(24, 1, 0.1, 40);
+  const escena = new Scene(), camara = new PerspectiveCamera(VISION, 1, 0.1, 40);
   escena.environmentIntensity = 0.62;
   const sol = new DirectionalLight("#ffeccb", 2.5);
   sol.position.set(-2.3, 6.4, 3.8);
@@ -184,7 +182,7 @@ export default async function crearGlobo(vista, ini) {
   let pais = ini.pais, activos = ini.activos || {}, desde = ini.pais, salto = -1, primera = true, tiempo = 0, cogido = false, impulso = 0, corta = false;
   const rotY = { x: 0, v: 0 }, rotX = { x: 0, v: 0 }, meta = { x: 0, y: 0 }, a1 = { x: 0, v: 0 }, a2 = { x: 0, v: 0 }, a1m = { x: 0 }, a2m = { x: 0 };
   const cx = { x: 0, v: 0 }, cy = { x: 0, v: 0 }, aplasta = { x: 1, v: 0 }, luzP = { x: 0, v: 0 }, ladeo = { x: 0, v: 0 }, zoom = { x: 1, v: 0 }, pos = new Vector3(), previa = new Vector3(), tmp = new Vector3(), qt = new Quaternion();
-  let quietud = 0, px = 0, py = 0, onT = -1, toque = null, encuadre = { d: 11, y: -0.18 };
+  let quietud = 0, vaiven = 0, px = 0, py = 0, onT = -1, toque = null, encuadre = { d: 11, y: -0.18 }, suelto = 0;
   const REPOSO1 = 0.62, REPOSO2 = -0.5;
   const indice = (p) => NOMBRES.indexOf(p) + 1;
   // dónde se posa la nube: junto al farolillo; sin país concreto, sobre el Atlántico
@@ -199,6 +197,7 @@ export default async function crearGlobo(vista, ini) {
     out.set(0, 0, 0).addScaledVector(a, Math.sin((1 - t) * w) / s).addScaledVector(b, Math.sin(t * w) / s).normalize();
     return out.multiplyScalar(1.16 + Math.sin(t * Math.PI) * Math.min(0.62, 0.2 + w * 0.42));
   };
+  const cercania = () => (PAISES[pais] && !encuadre.corto ? 0.94 : 1);
   const cerca = (de, a) => a + Math.round((de - a) / (Math.PI * 2)) * Math.PI * 2;
   const mirar = (p) => { const m = mira(sitio(p)); meta.x = m.x; meta.y = cerca(rotY.x, m.y); };
   const encendido = (f) => (!activos[f.n] ? 0 : pais === f.n ? 1 : PAISES[pais] ? 0.3 : 0.62);
@@ -281,7 +280,7 @@ export default async function crearGlobo(vista, ini) {
     nimbo.scale.set(T * est * (1 + Math.min(0.3, impulso * 0.3)), T * aplasta.x, T * est);
     nimbo.children.forEach((c, i) => { if (i < 2) c.rotation.z = ladeo.x * (cara ? -1 : 1); });
 
-    const e = 0.235 - cy.x * 0.12, a = cx.x * 0.2, d = encuadre.d;
+    const e = ALZA - cy.x * 0.12, a = cx.x * 0.2, d = encuadre.d;
     // al despegar la cámara se retira un poco; al llegar, se acerca al país
     const lej = d * zoom.x;
     camara.position.set(Math.sin(a) * Math.cos(e) * lej, encuadre.y + Math.sin(e) * lej, Math.cos(a) * Math.cos(e) * lej);
@@ -295,10 +294,9 @@ export default async function crearGlobo(vista, ini) {
     escena, camara,
     fuera() { boton.removeEventListener("pointerdown", alBajar); },
     redim(W, H) {
-      // cabe el instrumento entero; en una caja apaisada (móvil) se acerca al globo y la peana queda cortada por el borde
-      const asp = W / H, corto = asp > 1.12;
-      const alto = corto ? 3.5 : 4.35, ancho = 4.1, tg = Math.tan((24 * G) / 2);
-      encuadre = { d: Math.max(alto / 2 / tg, ancho / 2 / tg / asp) + 0.9, y: corto ? 0.06 : -0.18 };
+      encuadre = encuadrar(W, H); // el mismo que la versión plana
+      if (encuadre.lado) camara.setViewOffset(W, H, -encuadre.lado, 0, W, H); else camara.clearViewOffset();
+      zoom.x = cercania();
       colocar(0);
     },
     actualizar(v) {
@@ -307,7 +305,9 @@ export default async function crearGlobo(vista, ini) {
       if (primera) {
         primera = false; pais = desde = v.pais; const m = mira(sitio(pais)); meta.x = m.x; meta.y = m.y;
         asentar();
-        if (!quieto) { rotY.x = meta.y - 2.6; rotX.x = meta.x + 0.3; a1.x = -2.4; a2.x = 2.8; for (const f of faros) f.fuego.x = 0; }
+        // arranca ya en su sitio, tal como lo deja la versión plana; solo se acomodan los anillos
+        if (!quieto) { a1.v = 1.1; a2.v = -1.4; }
+        zoom.x = cercania(); colocar(0);
         return;
       }
       if (v.pais !== pais) saltar(v.pais); else if (quieto) asentar();
@@ -320,7 +320,7 @@ export default async function crearGlobo(vista, ini) {
         const k = 3.4 / Math.min(ancho, 620), g = dx * k;
         rotY.x += g; rotY.v = rotY.v * 0.6 + (g / Math.max(8, dt)) * 1000 * 0.4;
         rotX.x = Math.max(-1.1, Math.min(0.9, rotX.x + dy * k * 0.6));
-        a1.x += g * 0.25; corta = true;
+        a1.x += g * 0.25; corta = true; suelto = 0;
       } else { cogido = false; meta.y = rotY.x + rotY.v * 0.55; meta.x = rotX.x * 0.8; a1m.x = Math.round(a1.x / (Math.PI * 2)) * Math.PI * 2; }
     },
     pulsar() {
@@ -344,11 +344,14 @@ export default async function crearGlobo(vista, ini) {
         // giro con masa: la nube sale primero, el globo tarda en arrancar y se pasa un poco al frenar
         const arranca = salto >= 0 ? suave(tramo(salto, 0.6, 1.5)) : 1;
         muelle(rotY, meta.y, dt, 15 * arranca + 0.01, 6.2); muelle(rotX, meta.x, dt, 15 * arranca + 0.01, 6.6);
-        if (!PAISES[pais] && salto < 0 && !corta) meta.y = mira(ATLANTICO).y + Math.sin(tiempo * 0.22) * 0.12 + Math.round((rotY.x - mira(ATLANTICO).y) / (Math.PI * 2)) * Math.PI * 2;
+        if (!PAISES[pais] && salto < 0 && !corta) meta.x = mira(ATLANTICO).x, meta.y = mira(ATLANTICO).y + Math.sin(vaiven) * 0.12 + Math.round((rotY.x - mira(ATLANTICO).y) / (Math.PI * 2)) * Math.PI * 2;
       }
+      if (!PAISES[pais] && salto < 0 && !corta && !cogido) vaiven += dt * 0.22;
+      // si se ha girado a mano, al rato vuelve a su sitio: los farolillos no se quedan nunca a la espalda
+      if (corta && !cogido && salto < 0 && (suelto += dt) > 4) { corta = false; vaiven = 0; mirar(pais); }
       muelle(a1, a1m.x, dt, 6.5, 3.6); muelle(a2, a2m.x, dt, 4.6, 2.9);
       muelle(cx, px, dt, 40, 10); muelle(cy, py, dt, 40, 10); muelle(aplasta, 1, dt, 130, 9);
-      muelle(zoom, salto >= 0 ? 1.05 : PAISES[pais] ? 0.94 : 1, dt, 16, 7);
+      muelle(zoom, salto >= 0 ? 1.05 : cercania(), dt, 16, 7);
       if (salto >= 0) {
         const antes = salto; salto += dt; impulso = Math.sin(tramo(salto, 0.24, VUELO) * Math.PI);
         if (antes < 0.24 && salto >= 0.24) aplasta.v += 7;
