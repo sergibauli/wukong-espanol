@@ -2,14 +2,31 @@
 
 App web (PWA) para que estudiantes chinos aprendan español y preparen el DELE A1–B2. Explicaciones en español + chino simplificado.
 
+## Qué leer según la tarea (no leas todo)
+| Tarea | Lee |
+|---|---|
+| Cambiar el aspecto de una pantalla | skill `diseno-wukong` |
+| Comprobar un cambio en el navegador | skill `probar-wukong` |
+| Publicar en la web | skill `desplegar` |
+| Dónde está cada dato, formatos y trampas | skill `ai-espanol-contexto` |
+| Contenido de unidades · exámenes nuevos · voces · revisar datos | skills `generador-unidad` · `generador-examenes-dele` · `voz` · `validador-contenido` |
+
+Fichas por sección, en `.claude/skills/ai-espanol-contexto/references/`. Abre solo la de la sección que vayas a tocar:
+- `dele.md`: exámenes oficiales y de práctica, sala nueva, audio que se ilumina.
+- `impresion.md`: PDF de exámenes, cuadernos y deberes.
+- `unidades.md`: unidades, clases y guía.
+- `pronunciacion.md`: el valle del eco, letras talladas, mapa de sonidos y micrófono.
+- `juegos.md`: centro de juegos, Palacio de las palabras, portadas.
+- `diccionario.md`: la botica (búsqueda, ficha, figuritas de los temas y su arte en Blender).
+- `marco-y-3d.md`: menú, barra, portada, acceso, bienvenida, esperas y piezas 3D.
+- `idiomas-ia-y-progreso.md`: traducciones, límite de IA, progreso en la cuenta.
+
+Al terminar un cambio que otro necesite conocer, actualiza la ficha de su sección, no este fichero. Aquí solo va lo que vale para todo.
+
 ## Comandos
 - `npm install` · `npm run dev` (Vite, http://localhost:5173) · `npm run build` (sale en `dist/`)
-- Audios de exámenes: voces de España por examen → skill `voz` (sección «Audios de los exámenes»).
-- Cuaderno de la unidad en PDF: banda «Cuaderno de la unidad» en `UnitPage.jsx` → `components/impresion/BotonCuaderno.jsx` + `VistaCuaderno.jsx` (modelo en `cuadernoUnidad.js`, estilos `impresion-unidad.css`); toda la unidad o una clase. Las descargas en PDF (exámenes y cuadernos) piden contraseña (`PuertaDescarga.jsx`).
-- Clases (sesiones de 50–60 min dentro de cada unidad): `node scripts/build-clases.mjs` regenera `src/data/modulos/clases.json` (reparto determinista de teoría, vocabulario, diálogos, ejercicios y plus). Ejecútalo tras cambiar el contenido de una unidad o añadir unidades.
-- Juego «Palacio de las palabras» (`#/juegos/palacio-palabras`, antes Apalabrados; sin selector de unidad): acepta cualquier palabra de `public/palabras/es.txt.gz` (lista Letterpress CC0, ~590 000 formas; se carga al abrir el juego, Cache API; el Rey Mono busca en `src/lib/palacioMono.worker.js`). Regenerar: `node scripts/build-diccionario-palacio.mjs` (ver `public/palabras/README.md`). `node scripts/build-lexico-palacio.mjs` regenera `src/data/palacio-lexico.json` (traducciones al chino) tras cambiar unidades o diccionarios.
+- Sin login, solo en local: `VITE_SIN_CLERK=1 npx vite --port 5190 --host 127.0.0.1`. Progreso y sincronización: `npm run test:sync`.
 - Deploy: cada push a `main` construye y publica en GitHub Pages (`.github/workflows/deploy.yml`). URL: https://sergibauli.github.io/wukong-espanol/
-
 - Vídeo promocional de Douyin: proyecto aparte en `promo-douyin/` (Three.js + Chromium + ffmpeg). Cómo continuarlo en `promo-douyin/README.md`.
 
 ## Arquitectura
@@ -19,30 +36,11 @@ App web (PWA) para que estudiantes chinos aprendan español y preparen el DELE A
 - `src/data/`: contenido (80 módulos + `plus/` con lectura, errores típicos y banco de examen por módulo; `modulos/catalog.json` = índice ligero, se regenera con `node scripts/build-catalog.mjs`; exámenes, 80 modelos oficiales DELE, diccionarios ES–ZH). Son ficheros grandes: no los leas enteros, busca con grep.
 - `src/pages/` (juegos en `juegos/`, DELE en `dele/`, pestañas de módulo en `modulo/`).
 - Estilos: `src/styles/app.css` es Tailwind 3 **ya compilado** (no hay config de Tailwind; solo funcionan las clases que ya existen en ese CSS). Al compilar, `scripts/vite-purga-tailwind.mjs` quita de él las reglas cuyas clases no aparecen en `src/` (246 → 58 KB); si formas una clase por partes en tiempo de ejecución, añádela a `SIEMPRE`. Fuentes (Cinzel, Unbounded, Plus Jakarta Sans, JetBrains Mono, Source Serif 4) servidas desde `public/fuentes/` (Google Fonts no carga en China). `src/styles/overrides.css` = ajustes de diseño. `public/overrides.js` = parches DOM heredados (a eliminar).
-- Clases: `src/lib/clases.js` (`clasesDe`, `moduloDeClase(mod, n)` = mismo módulo filtrado a la clase n, `plusDeClase`, `progresoUnidad`). Unidad `#/modulos/modulo-N?clase=K`; progreso por clase en `dele_class_progress` (`modulo-N#cK`); la clase 1 usa los ids de lección de siempre (`mN-lI`), las demás `mN-cK-lI`.
-- Guía de la unidad: `components/unidad/salas/SalaGuia.jsx` (lectura seguida, índice y marcas de leído), `teoria.js` (texto → bloques), `GuiaBloques.jsx` (fichas), `Portada.jsx` (rótulo, capítulos y final) y `Mundo.jsx` (paisaje del nivel por capas; `--s` = avance de la lectura). Estilos en `v34-unidades-teoria.css`. Solo se ve español; el chino sale con doble toque o «Traducción».
-- Persistencia: progreso en `localStorage` (claves `dele_*`) **y en la cuenta**: `src/lib/syncProgreso.js` intercepta localStorage y sincroniza con el Worker (`GET/PUT /progress`); qué claves y cómo se fusionan en `src/lib/syncReglas.js` y `docs/sincronizacion-progreso.md`. Una clave de progreso nueva hay que añadirla a `REGLAS`. Pruebas: `npm run test:sync`. Campus (clases, deberes, roles) en `src/lib/campus.jsx` → Worker `worker/` (KV + Clerk); sin `VITE_API_URL` va en modo demo local.
-- Sala de examen (oficiales, práctica): piezas en `src/components/examen/` (`SalaExamen`, `MaterialLectura`, `AudioPregunta`, `PracticaExamen`) y estilos `src/styles/v30-examen-*.css` (`--exs-top` = alto de la barra de la app). Un solo reproductor, `src/lib/reproductorExamen.js` (por encima de `audioExamen.jsx`); qué audio va con qué pregunta lo decide `src/lib/audioPreguntas.js`: si los datos no lo dejan claro, el audio se muestra para el grupo, nunca se adivina. `ExamRunner` (unidad, generados, deberes) solo comparte el aspecto.
-- Texto del audio que se ilumina (exámenes oficiales y de práctica): `components/examen/TranscripcionViva.jsx` (aspecto) + `lib/transcripcionViva.js` (lógica); tiempos por palabra en `public/audio/dele-tiempos/`, que genera `scripts/tiempos-voces-dele.mjs` a partir de los MP3 (repetir tras cambiar audios). En modo examen no se abre hasta entregar.
-- Tareas de relacionar de la auditiva: el texto de las opciones y la clave salen de `src/data/oficial/enunciados.json` (correctos por audio + sobrantes), que `scripts/enunciados-dele.mjs` aplica al compilar sobre los modelos originales. Tras tocarlo: `node scripts/verificar-enunciados-dele.mjs`.
-- Juegos de palabras: piezas comunes en `src/components/juegos/` (`ElegirUnidadJuego` = antesala, `HojaUnidades`, `MarcoPartida` con `enPausa()` para parar relojes, `PantallaFinal` en `JuegoFx.jsx`, `PabellonJuegos` = centro de juegos) y estilos `src/styles/v34-juegos-palabras-*.css` (prefijo `jp34-`). El objeto 3D de cada juego se registra en `PIEZAS` de `components/juegos/tres/index.jsx`; sin entrada propia sale el sello genérico.
-- Espera de las piezas 3D: `<Objeto espera="nombre">` (o una función `({ w, h, quieto }) => ({ nombre, alto, dx, dy, capa }) | null`, como en `components/dele/esperasDele.jsx` y, para las demás secciones, `components/tres/esperasSecciones.jsx`) enseña la foto de la propia pieza (`public/theme/esperas/`) mientras se construye y sin WebGL; sin `espera`, sale la `alternativa` de siempre. Registrar una pieza: añádela a `ESCENAS` en `scripts/esperas-3d/escenas.js`, genera su foto y pasa `espera`.
-- Si cambias el 3D, la cámara o los valores iniciales de una pieza con foto: `NODE_PATH=$(npm root -g) node scripts/esperas-3d.mjs [prefijo]` (`biombo`, `rollo`, `palillos`, `sinan`, `pabellon`, `cerrojo`, `bolsa`, `horno`, `globo`, `escritorio`, `tomo`, `radio`, `boca`, `mascara`, `sello`, `medalla`; necesita Playwright). La sala de examen espera con `components/examen/EsperaSala.jsx`, calcada de la cabecera y la hoja reales.
-- Impresión de exámenes: `src/components/impresion/` (`BotonImprimir` «Imprimir / PDF · 打印 / PDF» → `VistaImpresion` con opciones; `modeloImpresion.js` convierte modelos de nivel, exámenes generados/de unidad y de práctica a un documento común; `paginaImpresion.jsx` = `@page` A4 con cabecera y pie). Estilos en `src/styles/impresion.css`.
-- PC, Mac y tableta (≥ 768 px, fuera de `html.app-nativa`): guía de diseño en `docs/diseno-escritorio.md`. Marco en `components/layout/` (`MarcoLateral`, `MarcoBarra`, `PaletaComandos` Ctrl/⌘+K; variables `--wk-lateral`, `--wk-barra`), pantallas en `components/{ruta,unidades,unidad,herramientas,progreso,dele}/*Escritorio*` y `styles/v30-*.css`; objetos 3D con Three.js en `components/tres/` (`MedallonUnidad`, `SelloApto`, `LibroDiccionario`). El teléfono conserva su propio marcado.
-- Marco v34 (`styles/v34-marco-app.css`, prefijo `mk34-`): `NubeKinton.jsx` = indicador de sección que vuela con el icono dentro (busca `[data-mk34-activo="1"]` y `[data-mk34-pie]`), compartido por menú lateral y barra móvil; `Marcador.jsx` = racha/XP/vidas y anillo de la meta; ventana de la meta en `MarcoLateral.jsx` (`--p` = avance de hoy). Cambios de pantalla: `src/lib/transicionPantallas.js` + `RouterApp.jsx`.
-- Portada y acceso: escena 3D en CSS `components/portada/EscenaPuerta.jsx` (capas en `public/theme/puerta/`, estilos `v34-marco-{puerta,portada,acceso}.css`). `cruzar()` nunca bloquea: si la escena no ha cargado o hay movimiento reducido, resuelve al momento. `scripts/calidad/capturas.cjs` abre sesión, así que no sirve para `/`, `/login` ni `/sign-in`.
-- Bienvenida de las cuentas nuevas (< 30 min): `components/bienvenida/` (`Bienvenida.jsx` = preguntas, `EscenaViaje.jsx` = capas de los mundos de la Ruta en CSS 3D, `Pasaporte.jsx`), diferida desde `RutaPage.jsx`; estilos `v34-marco-bienvenida.css`. Para verla en local: `window.Clerk={user:{createdAt:new Date().toISOString()}}` antes de cargar y sin `ai-espanol:onboarded`.
-- Diseño v3: clases `ui-*` de `src/styles/modern.css` para pantallas nuevas (Inicio, Campus, Generador de exámenes, Profesores).
-
-## Idiomas de ayuda e IA (v11)
-- El alumno elige el idioma de ayuda (中文, English, Français, Deutsch, Nederlands, Русский, 日本語) con `SelectorIdioma` (menú lateral, barra superior en móvil y portada). `src/lib/i18n.jsx` guarda `ayuda`; `src/lib/traductorDom.js` sustituye en el DOM los trozos en chino por ese idioma con los diccionarios `public/i18n/<idioma>/ui.json` (interfaz y títulos de unidades), `contenido.json` (datos de las secciones: exámenes, gramática, TV…) y `m<N>.json` (por unidad, con la teoría completa traducida). Lo que no está en el diccionario se queda en chino; los textos decorativos llevan `translate="no"`.
-- Tras añadir o cambiar textos en chino: `node scripts/traducir.mjs` (DeepSeek, reanudable, solo traduce lo que falta). Sin DeepSeek: `--exportar DIR` deja lo pendiente en JSON y `--importar DIR` mezcla los `*.hecho.json` traducidos.
-- En la guía de cada unidad, el botón «Traducción» muestra la explicación completa debajo, en el idioma de ayuda (`TraduccionGuia` en `UnitPage.jsx`).
-- IA limitada a 5 usos por semana y alumno (`LIMITE_SEMANAL` en `deepseekClient.js`, `AI_WEEKLY` en el Worker). Una conversación con el tutor o el examinador cuenta como un uso (`usoConversacion`); el plan semanal automático de Mi DELE no cuenta. `CuotaIA` muestra lo que queda.
-- DELE por nivel (`/oficial/A1…B2`): cada nivel es un mundo (bambú, linternas, tinta, Ciudad Prohibida) con escenario SVG (`components/dele/EscenasNivel.jsx`), partículas (`ParticulasNivel`) y tarjetas propias (`styles/dele-niveles.css`). Unidades usa los mismos mundos.
 
 ## Ojo
 - Código recuperado por descompilación: dentro de las páginas los nombres de variables son genéricos (`i`, `t`, `setU`). Renómbralos al tocar cada fichero.
 - Hay claves de DeepSeek y un admin local en el frontend: ver `ANALISIS.md`. La contraseña de administración y de descargas en PDF NUNCA va en texto plano: solo su huella PBKDF2 en `src/lib/claveDescargas.js` (nueva huella con `CLAVE=… node scripts/huella-clave.mjs`) y, en el Worker, el secreto `DOWNLOAD_PASSWORD`. No añadas más secretos al código; usa variables `VITE_*` y un backend/proxy.
+- Puede haber otras sesiones trabajando a la vez: antes de publicar, `git fetch` y une `origin/main`. Nunca `push --force`.
+- No cambies nombres ni forma de las claves `dele_*` de localStorage: ahí está el progreso de los alumnos.
+- No gastes IA real en pruebas ni lances `scripts/traducir.mjs` (de pago) sin que el usuario lo pida.
 - Antes de dar algo por terminado: `npm run build` sin errores y prueba la ruta afectada en el navegador.

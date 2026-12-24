@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon, ShuffleIcon, XIcon } from "lucide-react";
 import { Emblema } from "./EmblemasModelo.jsx";
 import { RolloExamen } from "./RolloExamen.jsx";
-import { useInclinacion } from "../progreso/comun.jsx";
+import { PaisajeNivel } from "./PaisajeNivel.jsx";
 
 const num2 = (n) => String(n).padStart(2, "0");
 const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,8 +57,6 @@ function Tablilla({ fila, info, elegida, toca, navidad, onElegir }) {
 }
 
 export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media, mejor, cargando, mostrados, filtros, filtro, onFiltro, busca, onBusca, elegido, onElegir, titulos, ambitoDe, navidenos }) {
-  const mundo = `${import.meta.env.BASE_URL}theme/mundos/${nivel.toLowerCase()}`; // se generan con scripts/mundos-nivel/render.cjs
-  const inclinacion = useInclinacion();
   const [cerrado, setCerrado] = React.useState(false);
   const tira = React.useRef(null);
   const mesa = React.useRef(null);
@@ -118,9 +116,8 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
         </nav>
 
         <section className="de34o-mesa" ref={mesa} aria-busy={cargando}>
-          <div className="de34o-esc" {...inclinacion}>
-            <img key={nivel} className="de34o-mundo" src={`${mundo}-fondo.webp`} alt="" decoding="async" fetchPriority="high" onLoad={(e) => e.currentTarget.animate?.({ opacity: [0, 1] }, sinMovimiento() ? 0 : 250)} />
-            <img className="de34o-mundo cerca" src={`${mundo}-cerca.webp`} alt="" decoding="async" />
+          <div className="de34o-esc">
+            <PaisajeNivel key={nivel} nivel={nivel} />
             <p className="de34o-marcador">
               <b>
                 {hechos}/{filas.length || "…"}

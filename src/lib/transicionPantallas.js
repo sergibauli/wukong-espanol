@@ -50,10 +50,10 @@ function decidir(antes, ahora, accion, delta) {
   return ["abre", r];
 }
 
-// Espera (muy poco) a que la pantalla sustituya al esqueleto: si ya estaba descargada, se entra directamente en ella
+// Espera (muy poco) a que la pantalla sustituya a la espera: si ya estaba descargada, se entra directamente en ella
 const contenidoListo = () =>
   new Promise((listo) => {
-    const falta = () => document.querySelector("main .carga-seccion");
+    const falta = () => document.querySelector("main .mk34-espera");
     if (!falta()) return listo();
     const fin = () => (ojo.disconnect(), clearTimeout(tope), listo());
     const ojo = new MutationObserver(() => !falta() && fin());

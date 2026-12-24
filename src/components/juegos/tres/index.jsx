@@ -22,6 +22,15 @@ const PIEZAS = {
   mapa: pieza(() => import("./mapa.js")),
   uno: pieza(() => import("../../../pages/juegos/uno/unoObjeto.js")),
   pinball: pieza(() => import("../../../pages/juegos/pinballObjeto.js")),
+  // del centro de juegos (catalogo.js reúne los siete y los dados)
+  "palacio-palabras": pieza(() => import("./catalogo.js").then((m) => ({ default: m.PALACIO }))),
+  "dragon-jade": pieza(() => import("./catalogo.js").then((m) => ({ default: m.DRAGON }))),
+  "turbo-kart": pieza(() => import("./catalogo.js").then((m) => ({ default: m.KART }))),
+  "fichas-palacio": pieza(() => import("./catalogo.js").then((m) => ({ default: m.FICHAS }))),
+  "brisca": pieza(() => import("./catalogo.js").then((m) => ({ default: m.BRISCA }))),
+  "viaje-mono": pieza(() => import("./catalogo.js").then((m) => ({ default: m.VIAJE }))),
+  "pincel-magico": pieza(() => import("./catalogo.js").then((m) => ({ default: m.PINCEL }))),
+  dados: pieza(() => import("./catalogo.js").then((m) => ({ default: m.DADOS }))),
   sello: pieza(() => import("./sello.js")), // genérico: ficha lacada con el carácter del juego
 };
 

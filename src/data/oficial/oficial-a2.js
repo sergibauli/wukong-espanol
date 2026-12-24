@@ -66,7 +66,7 @@ Marque las opciones elegidas en la Hoja de respuestas.`,
               {
                 num: 3,
                 enunciado: "¿Qué incluye el precio del alquiler?",
-                opciones: ["No incluye la calefacción.", "Incluye la luz y el agua.", "Incluye el garaje."],
+                opciones: ["No incluye la calefacción.", "Incluye la luz y el agua.", "Incluye los muebles."],
                 correcta: 0,
                 justificacion: "El texto indica que el alquiler no incluye la calefacción.",
                 fraseSoporte:

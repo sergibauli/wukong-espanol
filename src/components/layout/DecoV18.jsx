@@ -1,4 +1,6 @@
 import * as React from "react";
+import { useLocation } from "react-router";
+import { ponerSeda } from "./sedaViva.js";
 
 // v18 · Piezas decorativas dibujadas a mano en SVG (nubes de buen augurio, emblema, ruyi, esquinas).
 // Todo es decorativo: aria-hidden y translate="no" para que el traductor DOM no lo toque.
@@ -132,10 +134,13 @@ const BOKEH = [
   [70, 8, 3, -6], [90, 54, 3, -2], [30, 54, 2.5, -9], [61, 36, 2.5, -4],
 ];
 
-// Fondo fijo de toda la web: laca roja con greca, bruma, bokeh dorado y nubes en las esquinas inferiores
+// Fondo fijo de toda la web: seda viva (sedaViva.js) y nubes en las esquinas inferiores. La laca con greca es su reserva.
 export function FondoV18() {
+  const caja = React.useRef(null);
+  const { pathname } = useLocation();
+  React.useLayoutEffect(() => ponerSeda(caja.current, pathname), [pathname]);
   return (
-    <div className="v18-fondo" aria-hidden="true" translate="no">
+    <div ref={caja} className="v18-fondo" aria-hidden="true" translate="no">
       <span className="v18-fondo__greca" />
       <span className="v18-fondo__luz" />
       <Nube className="v18-fondo__alta v18-fondo__alta--1" />

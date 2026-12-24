@@ -326,15 +326,15 @@ const DUR = 2.7; // presentación: la cabeza de jade, entera, se abre y enseña 
 export default async function crearBoca(vista, ini) {
   const quieto = vista.quieto, grande = (vista.px || 400) > 520, escena = new Scene(), camara = new PerspectiveCamera(20, 1.2, 1, 400);
   escena.environmentIntensity = 0.62;
-  const sol = new DirectionalLight("#fff1da", 2.5);
+  const sol = new DirectionalLight("#ffe2b4", 3.1);
   sol.position.set(16, 26, 30);
   sol.target.position.set(4, 1, 0);
   sol.castShadow = true;
   sol.shadow.mapSize.set(1024, 1024);
   Object.assign(sol.shadow.camera, { left: -14, right: 14, top: 17, bottom: -15, near: 8, far: 75 });
   sol.shadow.radius = 4; sol.shadow.bias = -0.001; sol.shadow.normalBias = 0.05;
-  const contra = new DirectionalLight("#9fd8ff", 0.9);
-  contra.position.set(-20, 6, -18);
+  const contra = new DirectionalLight("#ffb45e", 4.2);
+  contra.position.set(22, 12, -20);
   const garganta = new PointLight("#ff9a3c", 0, 12, 1.6), punto = new PointLight("#ffc766", 0, 7, 1.7);
   const giro = new Group(), busto = new Group();
   giro.add(busto);
@@ -405,7 +405,7 @@ export default async function crearBoca(vista, ini) {
   await respiro();
   const dB = corteBoca(grande ? 896 : 640);
   await respiro();
-  const mCorte = (d) => new MeshPhysicalMaterial({ map: d.map, roughnessMap: d.orm, metalnessMap: d.orm, roughness: 1, metalness: 1, bumpMap: d.rel, bumpScale: 1.4, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.8 });
+  const mCorte = (d) => new MeshPhysicalMaterial({ map: d.map, roughnessMap: d.orm, metalnessMap: d.orm, roughness: 1, metalness: 1, bumpMap: d.rel, color: "#dfe3cb", bumpScale: 2.4, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.8 });
   const union = (...trozos) => {
     const p = [], c = [], cerca = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.02;
     for (const [pts, h] of trozos) for (const q of pts) { if (p.length && cerca(p[p.length - 1], q)) { if (h) c[c.length - 1] = h; continue; } p.push(q); c.push(h || 0); }
@@ -502,8 +502,6 @@ export default async function crearBoca(vista, ini) {
 
   // --- peana ---
   const torno = (p, mat) => { const x = new Mesh(new LatheGeometry(p.map((v) => new Vector2(...v)).reverse(), 56), mat); x.scale.x = 1.12; x.position.x = -1.3; x.receiveShadow = true; return x; };
-  busto.add(torno([[0, -12.35], [5.9, -12.35], [6.15, -12.5], [6.15, -12.85], [5.9, -13.0], [0, -13.0]], mOro));
-  busto.add(torno([[0, -13.0], [6.6, -13.0], [7.0, -13.25], [6.7, -13.7], [6.3, -14.2], [6.9, -14.7], [7.6, -15.0], [7.7, -15.6], [0, -15.6]], laca("#2b0d0c", { roughness: 0.3, clearcoat: 0.9 })));
 
   // --- contacto y aire ---
   const brillo = new Sprite(new SpriteMaterial({ map: halo(), blending: AdditiveBlending, depthTest: false, depthWrite: false, transparent: true, opacity: 0 })), aire = aireNuevo();
@@ -653,14 +651,14 @@ export default async function crearBoca(vista, ini) {
 
   function encuadrar() {
     // lo que hay que ver, en unidades: el busto entero o de la nariz a la garganta, con sitio para el aire
-    const A = { x: 4.2, y: 2.2, w: 27, h: 36.5 }, busto = v.plano === "busto", C = busto ? { x: 7.6, y: 1.6, w: 27.5, h: 28.5 } : { x: 9.0, y: 0.2, w: 21, h: 17.6 } /* la cara acaba antes del 64 % del ancho: el resto es de la sílaba */;
+    const A = { x: 4.2, y: 2.2, w: 27, h: 36.5 }, busto = v.plano === "busto", C = busto ? { x: 7.6, y: 1.6, w: 27.5, h: 28.5 } : { x: 6.4, y: 0.6, w: 17.5, h: 17.5 };
     const alto = (q) => Math.max(q.h, q.w / asp), e = suave(tramo(entra, 1.15, 2.6)), z = zoom.x * 0.85, tan = Math.tan((camara.fov * Math.PI) / 360);
     const h = mezcla(alto(A), alto(C), e) * (1 - (busto ? 0.42 : 0.3) * zoom.x), cx = mezcla(mezcla(A.x, C.x, e), foco[0], z), cy = mezcla(mezcla(A.y, C.y, e), foco[1], z), D = h / 2 / tan, al = 0.1 + alza.x;
     camara.position.set(cx, cy + Math.sin(al) * D, Math.cos(al) * D);
     camara.lookAt(cx, cy, 0);
     aire.m.uniforms.px.value = (vista.canvas.height || 300) / (2 * tan);
   }
-  const girar = () => { giro.rotation.y = mezcla(-1.02, -0.24, suave(tramo(entra, 0.35, 1.7))) + yaw.x + vuelta.x; };
+  const girar = () => { giro.rotation.y = mezcla(-1.02, -0.40, suave(tramo(entra, 0.35, 1.7))) + yaw.x + vuelta.x; };
 
   avanzar(1);
   moldear(true);
@@ -739,7 +737,7 @@ export default async function crearBoca(vista, ini) {
       }
       luzG += (amp * (modo === "voz" ? 0.5 + voz : 1) - luzG) * Math.min(1, dt * 14);
       garganta.intensity = luzG * 46; garganta.position.set(0.3, -5.2, 1.9);
-      const toca = f.toca, luz = !toca ? 0 : modo === "reposo" ? 0.55 : act && !e.antes ? (f.aire === "vibra" || f.aire === "toque" ? e.golpe ** 3 : e.cerrado || f.aire !== "cierre" ? 1 : 0.1) : 0;
+      const toca = f.toca, luz = !toca ? 0 : modo === "reposo" ? 0.9 : act && !e.antes ? (f.aire === "vibra" || f.aire === "toque" ? e.golpe ** 3 : e.cerrado || f.aire !== "cierre" ? 1 : 0.1) : 0;
       if (Math.abs(luz - luzP) > 0.01) { luzP += (luz - luzP) * (quieto ? 1 : Math.min(1, dt * 18)); vivo = vivo || !quieto; } else luzP = luz;
       if (toca) { brillo.position.set(toca[0], toca[1], 0.5); punto.position.set(toca[0], toca[1], 1.3); }
       const tam = (1.5 + 0.8 * luzP) * (1 - 0.25 * zoom.x);

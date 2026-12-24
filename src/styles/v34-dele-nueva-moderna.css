@@ -1,0 +1,76 @@
+/* ===== v34 · Botones modernos y fondo vivo de la sala DELE (prefijo de34n-) =====
+   Capa por encima de v34-dele-nueva-{sala,oral}.css: el arte (pergamino, gong, espejo, tablero) no cambia; los mandos
+   pasan de madera pintada a cristal. Se dobla .de34n para mandar siempre, sin depender del orden de carga. */
+.de34n { --ac: #f5a3ff; --ac1: #a23fd6; --ac2: #6f1fa8; --vidrio: #1c0b26; --muelle: cubic-bezier(.3, 1.5, .5, 1); }
+.de34n[data-nivel="A1"] { --ac: #7df0b5; --ac1: #128a5f; --ac2: #086043; --vidrio: #0b2114; }
+.de34n[data-nivel="B1"] { --ac: #86dcff; --ac1: #1f74c4; --ac2: #124a8c; --vidrio: #0a2029; }
+.de34n[data-nivel="B2"] { --ac: #ffb09f; --ac1: #cf2f43; --ac2: #951327; --vidrio: #260a16; }
+
+/* Fondo: un poco más grande que la pantalla para poder moverse */
+.de34n.de34n > .de34n-fondo { inset: -10px -18px; will-change: translate; }
+.de34n-clima { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Mandos de cristal */
+.de34n.de34n :is(.de34n-lac, .de34n-entregar, .de34n-sigue, .de34n-desenrollar, .de34n-mandos .exa-vel, .de34n-panel .exa-vel) {
+  position: relative; color: #fff; border: 1px solid #ffffff38; border-image: none; border-radius: 16px;
+  background: radial-gradient(circle 90px at var(--lx, 50%) var(--ly, -60px), #ffffff2e, #fff0), linear-gradient(180deg, #ffffff24, #ffffff0a), color-mix(in srgb, var(--vidrio) 84%, #0000);
+  box-shadow: inset 0 1px 0 #ffffff40, 0 6px 18px #0006; text-shadow: none; transition: transform .28s var(--muelle), box-shadow .2s, border-color .2s, filter .2s;
+}
+.de34n.de34n :is(.de34n-lac.oro, .de34n-entregar[data-oro]) {
+  color: #2b1200; border-color: #fff3c4; overflow: hidden;
+  background: radial-gradient(circle 110px at var(--lx, 50%) var(--ly, -60px), #ffffffa0, #fff0), linear-gradient(135deg, #ffe9a3, #ffc23d 48%, #ff9d2e);
+  box-shadow: inset 0 1px 0 #fffbe6, 0 8px 26px #ff9d2e73;
+}
+.de34n.de34n :is(.de34n-lac.oro, .de34n-entregar[data-oro])::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, #fff0 42%, #ffffffb0 50%, #fff0 58%); transform: translateX(-110%); animation: de34n-destello 5.5s 1.2s ease-in-out infinite; pointer-events: none; }
+@keyframes de34n-destello { 0%, 72% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
+@media (hover: hover) { .de34n.de34n :is(.de34n-lac, .de34n-entregar, .de34n-sigue, .de34n-desenrollar, .exa-vel):not(:disabled):hover { filter: none; transform: translateY(-2px); border-color: #ffffff80; box-shadow: inset 0 1px 0 #ffffff59, 0 12px 28px #0008; } }
+@media (hover: hover) { .de34n.de34n :is(.de34n-lac.oro, .de34n-entregar[data-oro]):not(:disabled):hover { box-shadow: inset 0 1px 0 #fffbe6, 0 12px 34px #ff9d2ea6; } }
+.de34n.de34n :is(.de34n-lac, .de34n-entregar, .de34n-sigue, .de34n-desenrollar, .exa-vel, .de34n-op, .de34no-cajon, .de34no-tema):not(:disabled):active { transform: scale(.96); transition-duration: .08s; }
+.de34n.de34n :is(.de34n-lac, .de34n-entregar):disabled { opacity: 1; color: #ffffff8c; background: color-mix(in srgb, var(--vidrio) 72%, #0000); border-color: #ffffff1f; box-shadow: none; }
+.de34n.de34n :is(.de34n-menu, .de34n-reloj, .de34n-salir) { border-radius: 14px; transition: background .2s; }
+
+/* Pestañas de las pruebas: la activa, en su cápsula */
+.de34n.de34n .de34n-pruebas button { border-radius: 14px; transition: background .2s; }
+.de34n.de34n .de34n-pruebas button[aria-current] { background: linear-gradient(180deg, #ffffff30, #ffffff12); box-shadow: inset 0 0 0 1px #ffffff40; }
+
+/* Respuestas: tarjetas limpias; la elegida se llena del color del nivel */
+.de34n.de34n .de34n-op { color: #1d1222; transition: transform .28s var(--muelle); }
+.de34n.de34n :is(.de34n-op, .de34no-tema)::before {
+  border: 1px solid #fff; border-image: none; border-radius: 18px; filter: none; transition: background .2s, box-shadow .2s;
+  background: radial-gradient(circle 130px at var(--lx, 50%) var(--ly, -80px), #ffffff, #fff0), linear-gradient(180deg, #fffdf9, #f3e8da); box-shadow: 0 8px 22px #0000006b;
+}
+.de34n.de34n .de34n-opciones .de34n-op::after, .de34n.de34n .de34n-nudo { display: none; }
+.de34n.de34n :is(.de34n-op, .de34no-tema) b { color: #fff; font-family: var(--ui); font-weight: 780; border-radius: 14px; background: linear-gradient(145deg, var(--ac1), var(--ac2)); box-shadow: inset 0 1px 0 #ffffff59, 0 3px 8px #0000004d; }
+@media (hover: hover) { .de34n.de34n .de34n-op:not(:disabled):hover { transform: translateY(-2px); } }
+@media (hover: hover) { .de34n.de34n .de34n-op:not(:disabled):not([data-c="elegida"]):hover::before { box-shadow: 0 0 0 2px var(--ac), 0 14px 30px #0008; } }
+.de34n.de34n :is(.de34n-op[data-c="elegida"], .de34no-tema[aria-pressed="true"]) { color: #fff; }
+.de34n.de34n :is(.de34n-op[data-c="elegida"], .de34no-tema[aria-pressed="true"])::before { filter: none; border-color: var(--ac); background: linear-gradient(120deg, var(--ac1), var(--ac2)); box-shadow: 0 0 0 2px var(--ac), 0 0 30px color-mix(in srgb, var(--ac) 55%, #0000), 0 10px 24px #0007; }
+.de34n.de34n :is(.de34n-op[data-c="elegida"], .de34no-tema[aria-pressed="true"]) b { color: var(--ac2); background: #fff; }
+.de34n.de34n .de34n-sello { display: grid; place-items: center; width: 34px; right: 14px; font: 700 18px/1 var(--ui); color: var(--ac2); background: #fff; border-radius: 50%; }
+.de34n.de34n .de34n-op:is([data-c="ok"], [data-c="ko"]) { color: #fff; }
+.de34n.de34n .de34n-op[data-c="ok"]::before { background: linear-gradient(120deg, #15803d, #0d5c2b); border-color: #8af0ae; box-shadow: 0 0 0 2px #8af0ae, 0 8px 22px #0006; }
+.de34n.de34n .de34n-op[data-c="ko"]::before { background: linear-gradient(120deg, #c4202f, #8f0f1c); border-color: #ffb3ae; box-shadow: 0 0 0 2px #ffb3ae, 0 8px 22px #0006; }
+.de34n.de34n .de34n-op[data-c="ok"] b { color: #0d5c2b; background: #fff; } .de34n.de34n .de34n-op[data-c="ko"] b { color: #8f0f1c; background: #fff; }
+.de34n.de34n .de34n-op[data-c="resto"]::before { filter: none; background: #ded3c8; box-shadow: none; }
+.de34n.de34n .de34n-op em { color: #4a3a4e; } .de34n.de34n .de34n-op:is([data-c="ok"], [data-c="ko"]) em { color: #fff; }
+
+.de34n.de34n :is(.de34n-opciones, .de34n-col)::before { display: none; } /* las cuerdas colgaban las tablillas */
+.de34n.de34n .de34n-op[data-c="elegida"]:not(:active) { transform: none; }
+@media (hover: none) { .de34n.de34n .de34n-op:not(:active):hover { transform: none; } }
+
+/* Panel y hoja de respuestas */
+.de34n.de34n :is(.de34n-panel, .de34n-atril)::before { border: 1px solid #ffffff2e; border-image: none; border-radius: 22px; filter: none; background: linear-gradient(180deg, #ffffff1a, #ffffff05), color-mix(in srgb, var(--vidrio) 88%, #0000); box-shadow: inset 0 1px 0 #ffffff33, 0 14px 34px #0007; }
+.de34n.de34n .de34n-ficha::before { background: #ffffff14; box-shadow: inset 0 0 0 1.5px #ffffff4d; transition: background .2s, box-shadow .2s, transform .28s var(--muelle); }
+.de34n.de34n .de34n-ficha { color: #fff; } @media (hover: hover) { .de34n.de34n .de34n-ficha:hover::before { background: #ffffff33; transform: scale(1.08); } }
+.de34n.de34n .de34n-ficha[data-estado] { color: #fff; font-family: var(--ui); } .de34n.de34n .de34n-ficha[data-estado] small { color: #fff; }
+.de34n.de34n .de34n-ficha[data-estado]::before { width: 38px; height: 38px; margin: -19px; filter: none; opacity: 1; background: linear-gradient(145deg, var(--ac1), var(--ac2)); box-shadow: inset 0 1px 0 #ffffff66, 0 3px 10px #0006; }
+.de34n.de34n .de34n-ficha[aria-current]::after { border: 2.5px solid #ffd76a; box-shadow: 0 0 16px #ffc23d8c; }
+
+/* Oral: tareas y material */
+.de34n.de34n :is(.de34no-cajon, .de34no-pestanas button, .de34no-hacer, .de34no-rato)::before { border: 1px solid #ffffff33; border-image: none; border-radius: 16px; filter: none; background: radial-gradient(circle 90px at var(--lx, 50%) var(--ly, -60px), #ffffff2e, #fff0), linear-gradient(180deg, #ffffff1f, #ffffff08), color-mix(in srgb, var(--vidrio) 90%, #0000); box-shadow: inset 0 1px 0 #ffffff38, 0 6px 16px #0006; transition: box-shadow .2s; }
+.de34n.de34n .de34no-cajon::after { display: none; }
+.de34n.de34n .de34no-cajon { transition: transform .28s var(--muelle); } @media (hover: hover) { .de34n.de34n .de34no-cajon:not(:disabled):hover { transform: translateY(-3px); } }
+.de34n.de34n :is(.de34no-cajon, .de34no-pestanas button)[aria-current]::before { filter: none; border-color: var(--ac); background: linear-gradient(135deg, var(--ac1), var(--ac2)); box-shadow: inset 0 1px 0 #ffffff66, 0 0 24px color-mix(in srgb, var(--ac) 45%, #0000); }
+.de34n.de34n :is(.de34no-cajon, .de34no-pestanas button)[aria-current] { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { .de34n-clima, .de34n.de34n :is(.de34n-lac.oro, .de34n-entregar[data-oro])::after { display: none; } }

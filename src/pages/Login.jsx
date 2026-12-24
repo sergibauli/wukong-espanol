@@ -2,6 +2,7 @@ import { LogInIcon, KeyRoundIcon, MessageCircleIcon, ArrowLeftIcon, LoaderCircle
 import * as React from "react";
 import { useNavigate, Link } from "react-router";
 import { useAppAuth } from "../lib/auth.jsx";
+import { precargar } from "../lib/precarga.js";
 import { precargarAcceso } from "../components/portada/EscenaPuerta.jsx";
 import { EscenaAcceso } from "../components/portada/EscenaAcceso.jsx";
 
@@ -27,6 +28,7 @@ export default function Login() {
   React.useEffect(() => {
     if (isAuthenticated) {
       setEntrando(true);
+      precargar("/ruta");
       const espera = setTimeout(() => navegar("/dashboard"), 300);
       return () => clearTimeout(espera);
     }

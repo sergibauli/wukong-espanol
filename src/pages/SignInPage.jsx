@@ -2,11 +2,15 @@ import { useAuth } from "@clerk/clerk-react";
 import { ArrowLeftIcon, ShieldCheckIcon } from "lucide-react";
 import * as React from "react";
 import { useNavigate, useLocation, Link } from "react-router";
-import { Logo } from "../../packages/imperial/src/index.js";
 import { FormularioAcceso } from "../components/portada/FormularioAcceso.jsx";
-import { MundoDetras } from "../components/portada/EscenaPuerta.jsx";
-import { prefiereQuietud } from "../components/portada/vida.js";
+import { MundoHondo, mundoDeLaHora } from "../components/portada/MundoHondo.jsx";
+import { mundoHondo } from "../components/portada/mundoHondo.js";
+import { prefiereQuietud, useClaseHtml } from "../components/portada/vida.js";
+import { precargar } from "../lib/precarga.js";
+import { MUNDOS } from "../components/portada/mundosPuerta.js";
+import "../../packages/imperial/src/tokens.css"; // tipografías (--im-font-*)
 import "../styles/v21-acceso.css";
+import "../styles/v34-marco-entrar.css";
 
 // Sin ClerkProvider (pruebas locales) los hooks de Clerk lanzan: se trata como «no ha entrado»
 function useAuthSeguro() {
@@ -17,28 +21,17 @@ function useAuthSeguro() {
   }
 }
 
-// Pose del Rey Mono según lo que hace el alumno
-const POSES = {
-  saluda: { img: "trofeo", es: "¡Hola! Entra con tu cuenta", zh: "你好！请登录" },
-  serio: { img: "serio", es: "No miro, ¡palabra de mono!", zh: "我不看，保证！" },
-  poder: { img: "poder", es: "Escribe el código mágico", zh: "输入神奇验证码" },
-  guino: { img: "guino", es: "¡Uy! Prueba otra vez", zh: "哎呀！再试一次" },
-  trofeo: { img: "trofeo", es: "¡Bienvenido!", zh: "欢迎回来！" },
-};
-
-
 export default function SignInPage() {
   const { isSignedIn, isLoaded } = useAuthSeguro();
   const navegar = useNavigate();
-  // Viene de cruzar la puerta en la portada: la luz se disipa y aparece el mundo del otro lado
-  const [llega] = React.useState(useLocation().state?.cruce === true && !prefiereQuietud());
+  useClaseHtml("pc-html");
+  // Viene de cruzar la puerta en la portada: el paisaje es el mismo y sigue vivo; el formulario aparece encima
+  const { state } = useLocation();
+  const [mundo] = React.useState(() => (MUNDOS[state?.mundo] ? state.mundo : mundoDeLaHora()));
   const entrandoRef = React.useRef(false);
-  const [vuela, setVuela] = React.useState(llega); // el Rey Mono del cruce llega volando y despliega el pergamino
-  const [pose, setPose] = React.useState("saluda");
   const [paso, setPaso] = React.useState("datos");
   const [triunfo, setTriunfo] = React.useState(false);
   const refPapel = React.useRef(null);
-  const refVuelta = React.useRef(0);
 
   // Ya tenía sesión al llegar: directo a la app (sin celebración)
   React.useEffect(() => {
@@ -50,93 +43,60 @@ export default function SignInPage() {
       if (sessionStorage.getItem("dele_auth") === "true" && caduca && Date.now() < Number(caduca)) navegar("/dashboard");
     } catch {}
   }, [navegar]);
-  React.useEffect(() => () => clearTimeout(refVuelta.current), []);
 
-  const poseBase = (p) => (p === "codigo" ? "poder" : "saluda");
-  const avisar = React.useCallback(
-    (evento) => {
-      clearTimeout(refVuelta.current);
-      if (evento.startsWith("paso:")) {
-        const nuevo = evento.slice(5);
-        setPaso(nuevo);
-        setPose(poseBase(nuevo));
-      } else if (evento === "clave:dentro") setPose("serio");
-      else if (evento === "clave:fuera") setPose((p) => (p === "serio" ? "saluda" : p));
-      else if (evento === "error") {
-        setPose("guino");
-        // Sacudida del pergamino sin volver a montar el formulario (no se pierde lo escrito)
-        if (!prefiereQuietud()) refPapel.current?.animate?.([{ transform: "none" }, { transform: "translateX(-8px) rotate(-.5deg)" }, { transform: "translateX(8px) rotate(.5deg)" }, { transform: "translateX(-5px)" }, { transform: "none" }], { duration: 420, easing: "ease-out" });
-        refVuelta.current = setTimeout(() => setPose((p) => (p === "guino" ? poseBase(paso) : p)), 1800);
-      } else if (evento === "entrando") {
-        entrandoRef.current = true;
-        setPose("trofeo");
-      }
-    },
-    [paso],
-  );
+  const avisar = React.useCallback((evento) => {
+    if (evento.startsWith("paso:")) setPaso(evento.slice(5));
+    else if (evento === "clave:dentro") {
+      precargar("/ruta"); // baja mientras escribe: al entrar ya está lista
+      mundoHondo()?.deEspaldas(true); // el Rey Mono no mira
+    } else if (evento === "clave:fuera") mundoHondo()?.deEspaldas(false);
+    else if (evento === "error") {
+      // Sacudida del panel sin volver a montar el formulario (no se pierde lo escrito)
+      if (!prefiereQuietud()) refPapel.current?.animate?.([{ translate: "0" }, { translate: "-8px" }, { translate: "7px" }, { translate: "-4px" }, { translate: "0" }], { duration: 420, easing: "ease-out" });
+    } else if (evento === "entrando") {
+      entrandoRef.current = true;
+      precargar("/ruta");
+    }
+  }, []);
   const alEntrar = () => {
     setTriunfo(true);
+    mundoHondo()?.despegar();
     setTimeout(() => navegar("/dashboard"), prefiereQuietud() ? 200 : 1500);
   };
 
-  const datosPose = POSES[pose];
+  const recupera = paso === "olvido" || paso === "nueva";
   return (
-    <div className={`v21 ${llega ? "v21-llega" : ""} ${triunfo ? "v21-triunfo" : ""} ${vuela ? "mk34-llegada" : ""}`}>
-      <MundoDetras llega={llega} />
+    <div className={`v21 ${triunfo ? "v21-triunfo" : ""}`} data-mundo={mundo}>
+      <MundoHondo mundo={mundo} vista="acceso" />
 
-      <main className="v21-escena">
-        <header className="v21-cabecera">
-          <Logo tono="oscuro" tamano={40} />
-          <h1>
-            <span className="v21-titulo-es">Bienvenido de nuevo</span>
-            <span className="v21-titulo-zh" lang="zh-Hans">欢迎回来</span>
+      <Link to="/" className="mk34-en-volver">
+        <ArrowLeftIcon size={20} aria-hidden="true" /> <span>Portada · 首页</span>
+      </Link>
+
+      <main ref={refPapel} className="v21-papel mk34-en" aria-labelledby="mk34-en-titulo">
+        <div className="mk34-en-dentro">
+          <p className="mk34-en-marca" translate="no">
+            Wukong <span>Español · 悟空西语</span>
+          </p>
+          <h1 id="mk34-en-titulo">
+            {paso === "codigo" ? "Verificación" : recupera ? "Recuperar acceso" : "Bienvenido de nuevo"}
+            <span lang="zh-Hans">{paso === "codigo" ? "身份验证" : recupera ? "找回账号" : "欢迎回来"}</span>
           </h1>
-        </header>
-
-        <div className="v21-mono" aria-live="polite">
-          <span className="v21-mono-halo" aria-hidden="true" />
-          <img className="v21-mono-nube" src="./theme/puerta/nube.webp" alt="" aria-hidden="true" />
-          {Object.entries(POSES).map(([clave, p]) => (
-            <img key={clave} className={`v21-mono-pose ${p.img} ${pose === clave ? "activa" : ""}`} src={`./mono/${p.img}.webp`} alt="" draggable="false" aria-hidden="true" />
-          ))}
-          {vuela && <img className="mk34-vuelo" src="./theme/puerta/mono.webp" alt="" aria-hidden="true" onAnimationEnd={() => setVuela(false)} />}
-          <span key={pose} className="v21-bocadillo" translate="no">
-            {datosPose.es}
-            <b lang="zh-Hans">{datosPose.zh}</b>
-          </span>
-        </div>
-
-        <section className="v21-rollo" aria-labelledby="v21-titulo-form">
-          <img className="v21-rodillo izq" src="./theme/rodillo.webp" alt="" aria-hidden="true" />
-          <div ref={refPapel} className="v21-papel">
-            <span className="v21-sello" aria-hidden="true" translate="no">
-              <i>登</i>
-              <i>录</i>
-            </span>
-            <h2 id="v21-titulo-form" className="v21-titulo-form">
-              {paso === "codigo" ? "Verificación" : paso === "olvido" || paso === "nueva" ? "Recuperar acceso" : "Iniciar sesión"}
-              <small lang="zh-Hans">{paso === "codigo" ? "身份验证" : paso === "olvido" || paso === "nueva" ? "找回账号" : "学员登录"}</small>
-            </h2>
-            <p className="v21-seguro">
-              <ShieldCheckIcon size={14} aria-hidden="true" /> Cuenta de tu academia · 学校账号
+          <FormularioAcceso alEntrar={alEntrar} avisar={avisar} />
+          {paso === "datos" && (
+            <p className="mk34-en-nota">
+              <ShieldCheckIcon size={22} aria-hidden="true" />
+              <span>
+                Usa la cuenta que te dio tu academia
+                <span lang="zh-Hans">请使用学校为你开通的账号</span>
+              </span>
             </p>
-            <FormularioAcceso alEntrar={alEntrar} avisar={avisar} />
-          </div>
-          <img className="v21-rodillo der" src="./theme/rodillo.webp" alt="" aria-hidden="true" />
-        </section>
-
-        <Link to="/" className="v21-volver">
-          <ArrowLeftIcon size={15} aria-hidden="true" /> <span>Portada · 首页</span>
-        </Link>
+          )}
+        </div>
       </main>
 
       {triunfo && (
         <div className="v21-estallido" aria-hidden="true">
-          <span className="v21-onda" />
-          <span className="v21-onda o2" />
-          {Array.from({ length: 24 }, (_, i) => (
-            <span key={i} className="v21-confeti" style={{ "--a": `${i * 15}deg`, "--r": `${38 + (i % 4) * 9}vmin`, "--c": i % 3 ? "#f2c14e" : "#c8102e" }} />
-          ))}
           <p className="v21-bienvenida">
             ¡Bienvenido!
             <b lang="zh-Hans">欢迎回来</b>
