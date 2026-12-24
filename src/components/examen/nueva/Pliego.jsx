@@ -89,6 +89,8 @@ export function Pliego({ tarea, breve, zoom, setZoom, hojaRef, huecos, actual, o
   const consigna = String(tarea.instrucciones || "").replace(/\s*\n\s*/g, " ").trim();
   const enunciados = tarea.tipo !== "relacionar" && m.enunciados?.length > 0 ? m.enunciados : null;
   const relleno = /^Ejercicio de relacionar\b/.test(tarea.texto || ""); // resumen técnico del modelo, no es un texto para leer
+  // Letra capital, solo si empieza con un párrafo de verdad (no con «Querida Idoia:»)
+  const capital = String(parrafosDele(breve?.texto || (relleno ? "" : tarea.texto) || "")[0]?.texto || "").length > 70;
   return (
     <Rollo
       hojaRef={hojaRef}
@@ -111,7 +113,7 @@ export function Pliego({ tarea, breve, zoom, setZoom, hojaRef, huecos, actual, o
         </>
       }
     >
-      <div className="de34n-texto" lang="es" style={{ "--z": zoom }}>
+      <div className="de34n-texto" data-capital={capital || undefined} lang="es" style={{ "--z": zoom }}>
         <div className="de34n-consigna">
           <p>{consigna}</p>
           <span className="de34n-tamano">

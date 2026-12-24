@@ -1198,6 +1198,8 @@ function IaComponent() {
     if (i !== undefined && !revelada) {
       e.preventDefault();
       elegir(i);
+      // El foco pasa a la opción: así Intro comprueba, y no repite el último botón pulsado
+      document.querySelector(`.de34n-op[data-opcion="${i}"]`)?.focus({ preventScroll: true });
     }
   };
   // Escritura
@@ -1275,7 +1277,7 @@ function IaComponent() {
             </>
           )}
           {(numPrueba === 4 || numPrueba === "claves") && (
-            <div className="light-page de34n-clasica" ref={clasicaRef} tabIndex={0} role="region" aria-label={cfgPrueba.titulo}>
+            <div className="light-page light-legacy de34n-clasica" ref={clasicaRef} tabIndex={0} role="region" aria-label={cfgPrueba.titulo}>
               <div className="sx de34s">
                 <div key={`${b}-${idxTarea}`} className="sx-sala">
           {numPrueba === 4 && tabsTareas}
@@ -1573,7 +1575,7 @@ function IaComponent() {
         {tareaActual?.modeloRespuesta && <TextoDele texto={tareaActual.modeloRespuesta} variante="compacto" />}
       </HojaInferior>
       <HojaInferior abierta={hoja === "correccion"} onCerrar={cerrarHoja} titulo="Corrección" subtitulo="批改结果" className="de34s-hoja de34n-hoja-ancha">
-        {claveEsc && P[claveEsc] ? <div className="sx sx-veredicto"><C_2 data={P[claveEsc]} /></div> : <p className="de34s-hoja-texto">No se ha podido corregir. Tu texto sigue guardado. <span lang="zh-CN">批改未成功，作文已保存。</span></p>}
+        {claveEsc && P[claveEsc] ? <div className="light-page light-legacy" style={{ display: "contents" }}><div className="sx sx-veredicto"><C_2 data={P[claveEsc]} /></div></div> : <p className="de34s-hoja-texto">No se ha podido corregir. Tu texto sigue guardado. <span lang="zh-CN">批改未成功，作文已保存。</span></p>}
         {claveEsc && (
           <div className="de34s-hoja-acciones">
             <button type="button" className="sx-btn sx-btn-laca" onClick={corregirEsc} disabled={isCorrecting || !textoEsc.trim()}>

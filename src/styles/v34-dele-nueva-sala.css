@@ -2,6 +2,7 @@
    Componentes en src/components/examen/nueva/. El arte (imágenes y colores de cada nivel) está en v34-dele-nueva-arte.css.
    Tres repartos: ancha (texto a la izquierda, pregunta a la derecha), tableta de pie y teléfono (texto arriba, pregunta abajo). */
 html.de34n-abierta, html.de34n-abierta body { overflow: hidden; }
+html.de34n-abierta.de34n-abierta.de34n-abierta > body :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important; }
 .de34n {
   --ui: "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; --libro: "Source Serif 4", Georgia, "Songti SC", "Noto Serif SC", serif;
   --tinta: #22130c; --tinta2: #55301a; --crema: #fbeed3; --oro: #f6cf83; --rojo: #a8161f; --entra: cubic-bezier(.16, .9, .24, 1);
@@ -12,11 +13,12 @@ html.de34n-abierta, html.de34n-abierta body { overflow: hidden; }
 }
 .de34n *, .de34n *::before, .de34n *::after { box-sizing: border-box; }
 .de34n > *, .de34n-escena > * { min-width: 0; }
-.de34n button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.de34n button:disabled { cursor: default; }
+/* Oral y Nota (.de34n-clasica) conservan sus propios botones y títulos */
+:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar) button, button.de34n-pide { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar) button:disabled { cursor: default; }
 .de34n :is(button, a, [tabindex]):focus-visible { outline: 3px solid #ffd98a; outline-offset: 2px; }
 .de34n-papel :is(button, a, textarea, [tabindex]):focus-visible, .de34n-papel [tabindex]:focus-visible { outline-color: #8a0d18; outline-offset: -2px; }
-.de34n :is(h1, h2, h3, p, ol) { margin: 0; }
+:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar) :is(h1, h2, h3, p, ol) { margin: 0; }
 .de34n [lang="zh-CN"] { font-weight: 450; }
 .de34n svg { flex: none; }
 .de34n-fondo { position: absolute; inset: 0; background: var(--sala-velo), var(--sala-fondo) var(--sala-fondo-sitio) / cover, var(--sala-seda); }
@@ -78,7 +80,8 @@ html.de34n-abierta, html.de34n-abierta body { overflow: hidden; }
 .de34n-texto h2 { margin: 0 0 14px; font: 680 1.5em/1.2 var(--libro); color: var(--tinta); text-wrap: balance; }
 .de34n .de34n-texto .td :is(p, li, div, span), .de34n .de34n-texto .td { font-size: inherit !important; line-height: inherit !important; font-family: inherit; color: var(--tinta); }
 .de34n-texto .td { margin: 0; padding: 0; background: none; border: 0; } .de34n-texto .td p { margin: 0 0 .72em; padding: 0; text-wrap: pretty; text-indent: 0; }
-.de34n .de34n-texto .td.td-lectura > .td-p:first-child::first-letter {
+.de34n .de34n-texto:not([data-capital]) .td.td-lectura > .td-p:first-child::first-letter { all: unset; }
+.de34n .de34n-texto[data-capital] .td.td-lectura > .td-p:first-child::first-letter {
   float: left; margin: .1em .22em 0 0; padding: .1em .2em .12em; border-radius: 5px; font: 700 2.5em/1 var(--libro); color: #ffe2a4; -webkit-text-fill-color: #ffe2a4; background: radial-gradient(circle at 30% 20%, #c4262b, #86121a); box-shadow: 0 0 0 2px #d9a24a, 0 2px 6px #5a2a1066;
 }
 .de34n-paisaje { display: block; margin: 20px -20px -30px; aspect-ratio: 1000 / 273; background: var(--sala-paisaje) 50% 100% / 100% 100%; pointer-events: none; }
@@ -270,6 +273,9 @@ html.de34n-abierta, html.de34n-abierta body { overflow: hidden; }
 
 /* Hojas (HojaInferior) */
 .de34n-lista-pruebas { display: grid; gap: 10px; } .de34n-lista-pruebas .de34s-btn { min-height: 54px; justify-content: flex-start; font-size: 17px; gap: 9px; } .de34n-lista-pruebas .de34s-btn[aria-current] { background: #fff0c9; border-color: #a3122a; } .de34n-lista-pruebas svg { margin-left: auto; color: #1d6b3a; }
+/* La corrección de la IA se hizo para fondo oscuro: aquí, tinta que se lea sobre crema */
+.de34n-hoja-ancha .sx-veredicto { margin-top: 0; }
+.de34n-hoja-ancha .sx-veredicto.sx-veredicto.sx-veredicto { & [class*="text-white"]:not(button, button *) { color: #4a2c1a !important; } & :is([class*="text-emerald"], [class*="text-green"]) { color: #14653a !important; } & :is([class*="text-red"], [class*="text-rose"]) { color: #a8161f !important; } & :is([class*="text-amber"], [class*="text-yellow"]) { color: #7a4a08 !important; } }
 .de34n-hoja-encargo { --oro: #f6cf83; --crema: #fbeed3; --u: 1px; --sala-tablero: linear-gradient(#4a1512, #330d0d); --ui: "Plus Jakarta Sans", system-ui, sans-serif; } .de34n-hoja-encargo .de34n-tablero::before { border: 0; border-radius: 12px; inset: 0; background: linear-gradient(#4a1512, #330d0d); filter: none; box-shadow: inset 0 0 0 1.5px #c98d45; } .de34n-hoja-encargo .de34n-tablero { padding-inline: 18px; }
 
 /* ===== Anchos y altos intermedios ===== */
@@ -308,6 +314,7 @@ html.de34n-abierta, html.de34n-abierta body { overflow: hidden; }
   .de34n[data-prueba="3"][data-teclado] .de34n-col { display: none; }
 }
 /* Con el teclado abierto queda lo de escribir: el texto, las letras y la cuenta de palabras */
+.de34n.de34n[data-teclado] { grid-template-rows: minmax(0, 1fr) auto; }
 .de34n[data-teclado] :is(.de34n-viga, .de34n-pulgar, .de34n-pide, .de34n-regla, .de34n-palabras > button) { display: none; }
 .de34n[data-teclado] .de34n-escena { padding-top: 6px; padding-bottom: 0; } .de34n[data-teclado] .de34n-rollo { margin: 16px 0 14px; min-height: 0; } .de34n[data-teclado] .de34n-escribe { padding-block: 8px 12px; } .de34n[data-teclado] .de34n-escribe-cab { display: none; }
 .de34n[data-teclado] .de34n-palabras { height: 40px; } .de34n[data-teclado] .de34n-num br { display: none; } .de34n[data-teclado] .de34n-num b { font-size: 24px; } .de34n[data-teclado] .de34n-acentos { flex-wrap: nowrap; }
@@ -349,6 +356,8 @@ html.de34n-abierta, html.de34n-abierta body { overflow: hidden; }
 }
 /* Teléfono tumbado */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .de34n-salir span, .de34n-pasos .negra span { display: none; } .de34n-salir { justify-content: center; padding: 0; } .de34n .de34n-pasos .de34n-lac { padding: 0 11px; font-size: 15px; } .de34n .de34n-pruebas button { padding: 0 8px; }
+  .de34n-consigna p { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .de34n-viga { height: 50px; } .de34n-atril { height: 54px; } .de34n-escena { padding-block: 4px; gap: 0 44px; } .de34n-grupo-t { display: none; } .de34n .de34n-gong { width: min(38vh, 100%); margin-top: 0; } .de34n-oido { gap: 6px; } .de34n-seguido { display: none; } .de34n-mandos { flex-wrap: wrap; } .de34n-tablero { min-height: 0; } .de34n-escribe { padding-block: 8px; } .de34n-pasos { padding-top: 6px; } .de34n .de34n-atril .de34n-grupo:not([data-activa="true"]) { display: none; } .de34n-rollo { margin: 12px 0 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .de34n *, .de34n *::before, .de34n *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; } }
