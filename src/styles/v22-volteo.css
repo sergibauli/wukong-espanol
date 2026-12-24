@@ -189,14 +189,14 @@ html body .light-page .unit-page .gd--volteo .gd-head h3.vt > .vt-giro > .vt-zh 
 html body .light-page .unit-page .gd-visto::after { content: none !important; }
 
 /* Cabecera de la unidad, clases y objetivo: la cara china es una placa de oro compacta */
-html body .light-page .unit-page :is(.unit-titulo-vt, .unit-sub-vt, .cls-tarjeta b.vt, .cls-objetivo p.vt) { display: block; }
-html body .light-page .unit-page :is(.unit-titulo-vt, .unit-sub-vt, .cls-tarjeta b.vt, .cls-objetivo p.vt) > .vt-giro > .vt-zh {
+html body .light-page .unit-page :is(.cls-tarjeta b.vt, .cls-objetivo p.vt) { display: block; }
+html body .light-page .unit-page :is(.cls-tarjeta b.vt, .cls-objetivo p.vt) > .vt-giro > .vt-zh {
   padding: 4px 40px 4px 12px !important; border-radius: 10px !important; color: #8f0c21 !important; text-shadow: none;
   background: linear-gradient(180deg, #fff3c4, #f2c14e 60%, #d9a52e) !important; border: 1.5px solid #fff3d6 !important;
   box-shadow: 0 8px 18px rgba(60, 5, 15, .3) !important;
 }
-html body .light-page .unit-page :is(.unit-titulo-vt, .unit-sub-vt, .cls-tarjeta b.vt, .cls-objetivo p.vt) > .vt-giro > .vt-zh::after { display: none; }
-html body .light-page .unit-page :is(.unit-titulo-vt, .unit-sub-vt, .cls-tarjeta b.vt, .cls-objetivo p.vt) .vt-sello { top: 50%; margin-top: -13px; right: 8px; color: #fff3d6 !important; background: #c8102e; box-shadow: 0 0 0 1.5px #fff3d6; }
+html body .light-page .unit-page :is(.cls-tarjeta b.vt, .cls-objetivo p.vt) > .vt-giro > .vt-zh::after { display: none; }
+html body .light-page .unit-page :is(.cls-tarjeta b.vt, .cls-objetivo p.vt) .vt-sello { top: 50%; margin-top: -13px; right: 8px; color: #fff3d6 !important; background: #c8102e; box-shadow: 0 0 0 1.5px #fff3d6; }
 html body .light-page .unit-page .cls-tarjeta b.vt > .vt-giro > .vt-zh { font-size: 15px; padding: 2px 34px 2px 8px !important; }
 html body .light-page .unit-page .cls-tarjeta b.vt .vt-sello { width: 20px; height: 20px; font-size: 12px; margin-top: -10px; }
 
@@ -227,20 +227,6 @@ html body .light-page .unit-page .cls-tarjeta b.vt .vt-sello { width: 20px; heig
 .vt:not(.vt--girado) > .vt-giro > .vt-zh, .vt.vt--girado > .vt-giro > .vt-es { visibility: hidden; transition: visibility 0s .42s; }
 
 /* Título de la cabecera: el degradado dorado (background-clip: text) va en la cara española, no en el h1 */
-html body .light-page .unit-page .unit-hero .unit-hero-text h1.unit-titulo-vt {
-  background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
-  -webkit-text-fill-color: initial !important; color: inherit; filter: none;
-}
-html body .light-page .unit-page .unit-hero .unit-titulo-vt > .vt-giro > .vt-es {
-  background: linear-gradient(180deg, #fff6c8, #f6d77e 45%, #d9a43a 75%, #b97a1c) !important;
-  -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important;
-  filter: drop-shadow(0 3px 0 rgba(90, 10, 20, .55));
-}
-html body .light-page .unit-page .unit-hero .unit-titulo-vt > .vt-giro > .vt-es::before { display: none; }
-html body .light-page .unit-page .unit-hero .unit-titulo-vt > .vt-giro > .vt-zh { -webkit-text-fill-color: #8f0c21 !important; font-size: .78em !important; width: fit-content; margin: 0 auto !important; }
-html body .light-page .unit-page .unit-hero .unit-titulo-vt > .vt-giro { justify-items: center; }
-html body .light-page .unit-page .unit-hero .unit-sub-vt > .vt-giro { justify-items: center; }
-html body .light-page .unit-page .unit-hero .unit-sub-vt > .vt-giro > .vt-zh { width: fit-content; margin: 0 auto !important; }
 
 /* Cinta dorada china: hueco para el sello */
 html body .light-page .unit-page .gd--volteo h4.vt > .vt-giro > .gd-h.vt-zh { padding-right: 66px !important; }

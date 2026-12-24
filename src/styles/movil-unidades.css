@@ -1,65 +1,23 @@
 /* ===== móvil · unidades ===== */
-/* Adaptación móvil y tableta (<1024px) de Unidades (#/modulos), la unidad por dentro (#/modulos/modulo-N)
+/* Adaptación móvil y tableta (<1024px) de la unidad por dentro (#/modulos/modulo-N)
    y los ejercicios (LessonPlayer). Solo tamaños, espaciado y animaciones: el diseño es el mismo. */
 
 @media (max-width: 1023px) {
-  /* ---------- Lista de unidades ---------- */
-  /* El buscador con letra <16px hace zoom en iOS al enfocarlo */
-  .u19-buscar input { font-size: 16px; }
-  .u19-contador small { font-size: 12px; }
-  .u19-nivel em { font-size: 12px; }
-  .u19-mundo__txt small { font-size: 12px; }
-  .u19-mundo__seguir small { font-size: 12px; }
-  .u19-cinta { font-size: 12px; }
-  .u19-nivel__txt small { font-size: 12px; }
-  .u19-pips small { font-size: 12px; }
-  /* Animaciones que repintan sin parar: bambú del escenario SVG, reflejo del mundo y reflejo de cada unidad completada
-     (con muchas completadas eran decenas de capas con mix-blend-mode). Quedan quietas; el borde giratorio de «siguiente» se mantiene. */
-  .u19-mundo .dn-bambu { animation: none; }
-  .u19-mundo::after { animation: none; opacity: 0; }
-  .u19-carta.is-completada .u19-carta__cuerpo::after { animation: none; opacity: 0; }
-
   /* ---------- Unidad: puertas de entrada ---------- */
   /* En móvil la ceremonia dura ~1 s (antes 2,3 s tapando toda la cabecera) y deja de atrapar los toques al terminar */
-  .ud .ud-puertas { animation: ud-movil-puertas-fuera 0s 1.1s forwards; }
-  .ud .ud-puerta.izq, .ud .ud-puerta.der { animation-duration: 0.85s; animation-delay: 0.2s; }
-  .ud .ud-puertas-sello { animation-duration: 0.35s; animation-delay: 0.1s; }
 
   /* ---------- Unidad: animaciones que repintan en cada fotograma ---------- */
   /* Se quedan quietas en móvil (el aspecto es el mismo): brillo del título y de los títulos de la guía
      (background-position bajo background-clip:text con drop-shadow), camino del mapa, latido con filter,
      bambú del escenario SVG (las transformaciones dentro de un SVG no van por GPU) y nube que anima «left». */
-  .ud .ud-hero-h1.vt-es, .ud .ud-hero-h1.vt-solo, .ud .ud-ficha-h3 { animation: none; }
-  .ud .ud-ruta::before { animation: none; }
-  .ud .ud-btn-laca { animation: none; }
-  .ud .ud-hero-escena .dn-bambu { animation: none; }
-  .ud .ud-nube { left: 0; animation-name: ud-movil-nube; }
   /* La mitad de las partículas que caen en la cabecera */
-  .ud .ud-hero .dn-particulas span:nth-child(2n) { display: none; }
 
   /* ---------- Unidad: cabecera, mapa y objetivo ---------- */
-  .ud .ud-volver { min-height: 44px; padding: 8px 16px 8px 12px; }
-  .ud .ud-parada-txt small { font-size: 12px; }
-  .ud .ud-parada-datos { font-size: 12.5px; }
-  .ud .ud-aqui em { font-size: 12px; }
-  .ud .ud-objetivo small { font-size: 12px; }
 
   /* ---------- Unidad: pestañas ---------- */
   /* Columnas a la medida de cada nombre: «Lecciones» y «Diálogos» ya no se cortan con «…» */
-  .ud .ud-pestanas { grid-template-columns: repeat(6, auto); }
-  .ud .ud-pestanas button { min-width: 44px; min-height: 48px; }
-  .ud .ud-pestana-txt { min-width: auto; }
-  .ud .ud-pestana-txt b { font-size: 12px; overflow: visible; text-overflow: clip; white-space: nowrap; }
 
   /* ---------- Unidad: contenido de las pestañas ---------- */
-  .ud .ud-ficha-titulos small { font-size: 12px; }
-  .ud .ud-sello-visto small { font-size: 12px; }
-  .ud .ud-escucha-btn { min-height: 44px; }
-  .ud .ud-pie-btn { min-height: 44px; }
-  .ud .ud-interruptor { min-height: 44px; }
-  .ud .ud-dorso-ej { min-height: 44px; }
-  .ud .ud-palabra-sello { font-size: 12px; }
-  .ud .ud-palabra-pista { font-size: 12px; }
   .ud .td-estado { font-size: 12px; }
   .ud .td-lugar { font-size: 12px; }
   .ud .v27-sala__txt small { font-size: 12px; }
@@ -73,50 +31,14 @@
 }
 
 /* Tableta: la portada de la unidad ocupaba 620px casi vacíos; más baja, el mapa y las pestañas asoman en la primera pantalla */
-@media (min-width: 701px) and (max-width: 1023px) {
-  .ud .ud-hero { min-height: min(52vh, 520px); padding: 36px 40px 32px; }
-}
 /* Horizontal (móvil tumbado): la portada no pide más alto que la pantalla */
-@media (max-width: 1023px) and (max-height: 500px) {
-  .ud .ud-hero { min-height: 0; padding-top: 24px; padding-bottom: 24px; }
-}
 /* Horizontal: placa más baja (353 → ~230 px), medallón y Rey Mono más pequeños, faroles fuera */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .ud .ud-hero { padding-top: 14px; padding-bottom: 14px; }
-  .ud .ud-hero-placa { padding: 14px 22px 14px; max-width: 470px; }
-  .ud .ud-hero-placa .ud-esq, .ud .ud-farol { display: none; }
-  .ud .ud-hero-chips { gap: 4px; }
-  .ud .ud-hero-zh { margin: 0 0 4px; font-size: 17px; }
-  .ud .ud-hero-acciones { margin-top: 6px; }
-  .ud .ud-hero-medalla { width: 150px; height: 150px; margin-right: 0; }
-  .ud .ud-hero-medalla > * { scale: 0.64; }
-  .ud .ud-hero-jinete { scale: 0.7; transform-origin: 50% 100%; }
-  /* Unidades: cabecera y franja del mundo más bajas */
-  .u19 .u19-cab { padding-top: 6px; padding-bottom: 6px; }
-  .u19 .u19-mundo { min-height: 0; max-height: 150px; }
-}
 
 /* Teléfono estrecho (360px): la cabecera de Unidades (título + contador) se salía por la derecha y arrastraba buscador y niveles */
-@media (max-width: 400px) {
-  .u19-cab { grid-template-columns: minmax(0, 1fr) auto; }
-  .u19-titulo { min-width: 0; gap: 8px; }
-  .u19-titulo h1 { font-size: 19px; letter-spacing: 0.02em; }
-  .u19-contador small { max-width: 84px; }
-}
 
 /* Teléfono: las seis pestañas caben en una fila (también en 360px) */
-@media (max-width: 600px) {
-  .ud .ud-pestanas { gap: 2px; }
-  .ud .ud-pestanas button { padding-inline: 0; }
-  .ud .ud-pestana-txt b { letter-spacing: -0.015em; }
-}
 
 /* La portada se aleja al bajar: en móvil sin desenfoque (filter: blur en un bloque grande cuesta fotogramas al hacer scroll) */
-@supports (animation-timeline: view()) {
-  @media (max-width: 1023px) {
-    .ud .ud-hero { animation-name: ud-movil-alejar; }
-  }
-}
 
 /* Teclado virtual abierto (pantalla baja): el pie de los ejercicios ocupa menos para que se vean el campo y «Comprobar» */
 @media (max-width: 1023px) and (max-height: 600px) {
@@ -125,25 +47,10 @@
   .lp-root .lp-main { scroll-padding-bottom: 96px; }
 }
 
-@keyframes ud-movil-puertas-fuera { to { visibility: hidden; pointer-events: none; } }
-@keyframes ud-movil-alejar { to { transform: scale(0.92) translateY(40px); opacity: 0.35; } }
-@keyframes ud-movil-nube { from { transform: translateX(-220px); } to { transform: translateX(110vw); } }
-
 /* Guía en tableta vertical (761–1023 px): el índice de bambú se quedaba como carril horizontal
    encajado en la columna izquierda de 210 px y, al bajar, la columna quedaba vacía. Índice
    vertical y fijo (sticky) a la izquierda, como en el escritorio. */
-@media (min-width: 761px) and (max-width: 1023px) and (min-height: 501px) {
-  .ud .ud-guia { grid-template-columns: 196px minmax(0, 1fr); gap: 14px; }
-  .ud .ud-indice { position: sticky; top: 148px; display: grid; overflow: visible; padding: 0; scroll-snap-type: none; }
-  .ud .ud-indice-tit { display: block; }
-  .ud .ud-tablilla-bambu { max-width: none; }
-  /* overflow:hidden en .ud convertía la página en contenedor de scroll y anulaba el sticky; clip recorta igual */
-  html body .light-page .unit-page.ud { overflow: clip; }
-}
 /* Móvil tumbado: la guía a una columna, índice en carril horizontal encima de la ficha */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .ud .ud-guia { grid-template-columns: minmax(0, 1fr); }
-}
 
 /* Lección con el móvil tumbado (844×390): entre la barra de progreso y «Entendido» quedaban ~230 px
    y la tarjeta de palabra nueva (534 px de alto) quedaba tapada por el botón. Cabecera y pie más bajos,
