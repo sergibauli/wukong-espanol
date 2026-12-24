@@ -151,7 +151,10 @@ def p_carpa():
         for k in range(7): v = d*alto*(1-.1*k)-t*largo*(k/6.); curva([tuple(p-t*.09*k+d*.2), tuple(p-t*.09*k+d*.2+v*.6), tuple(p-t*.09*k+d*.2+v)], .05, l)
     aleta(.62, (0, 1), .4, .42); aleta(.72, (1, -.4), .5, .36); aleta(.72, (-1, -.4), .5, .36)
     p0 = eje(0); t0 = (eje(.02)-eje(0)).normalized()
-    for k in range(-5, 6): v = -t0+Vector((0, 0, k*.2)); curva([tuple(p0), tuple(p0+v*.35), tuple(p0+v*.7+Vector((0, 0, k*.03)))], .06, l)
+    # cola de velo: dos lóbulos que se abren hacia el lado, de cara a quien mira
+    for k in range(-9, 10):
+        u = k/9; L = .62+.5*abs(u)**1.3; d = Vector((.95-.15*abs(u), -.22, .12+1.05*u)).normalized(); w = Vector((0, .05*math.sin(k*1.9), -.10*L))
+        curva(suave([(*(p0+t0*.06), ), tuple(p0+d*L*.35), tuple(p0+d*L*.7+w*.4), tuple(p0+d*L+w)], 6), .062*(1-.25*abs(u)), mj if k % 3 else l)
     h = eje(.93); t = (eje(.95)-eje(.91)).normalized(); s = t.cross(Vector((0, 0, 1))).normalized()
     for z in (1, -1): q = h+s*.26*z+Vector((0, 0, .1)); bola(*q, .085, l); bola(*(q+s*.05*z), .055, liso('#0b0a10', .05))
     for r in (1.2, .8): toro(0, 0, -1.28, r, .06, jade('#14467e', '#3f7fc0', '#d5e6f5'), (0, 0, 0))
@@ -204,7 +207,7 @@ def p_sello():
     for k in range(11): a = -.4+k*.42; bola(-.3+.1*math.cos(a), .32*math.cos(a), .55+.34*math.sin(a), .13, l)
     for y in (1, -1):
         bola(-.68, y*.17, .6, .07, l); giro([(0, 0), (.08, .02), (.05, .2), (0, .24)], j, (-.36, y*.22, .78), 20); cil(-.4, y*.22, -.08, .13, .5, j, 'Z', .04); bola(-.5, y*.22, -.28, .15, j, (1.3, 1, .7)); bola(.4, y*.3, -.1, .24, j)
-    curva([(.5, 0, .2), (.78, 0, .5), (.62, 0, .85), (.4, 0, .75)], .1, l); bola(-.75, -.32, -.18, .15, l)
+    curva(suave([(.5, 0, .15), (.82, 0, .38), (.86, 0, .72), (.62, 0, .98), (.40, 0, .86), (.44, 0, .66), (.58, 0, .70)], 9), .085, l); bola(.58, 0, .72, .12, l); bola(-.75, -.32, -.18, .15, l)
 def p_balanza():
     l = oro(); peana(-1.2, .75); giro([(0, -1.2), (.22, -1.2), (.1, -1.0), (.06, -.6), (.11, -.1), (.06, .3), (.05, .95), (.12, 1.05), (0, 1.25)], l); g = nuevos(lambda: (curva([(-1.15, 0, .82), (-.6, 0, .93), (0, 0, .86), (.6, 0, .93), (1.15, 0, .82)], .05, l), bola(1.15, 0, .82, .07, l), bola(-1.15, 0, .82, .07, l), bola(0, -.02, .9, .14, jade()))); gira(g, .09, 'Y', (0, 0, .88))
     for s, z in ((1, .72), (-1, .92)):
