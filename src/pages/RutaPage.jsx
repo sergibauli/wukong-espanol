@@ -44,6 +44,9 @@ import { PanelViaje } from "../components/ruta/PanelViaje.jsx";
 import { useAmplio } from "../components/camino/util.jsx";
 import "../styles/v30-camino.css";
 
+// Solo la descargan las cuentas nuevas; si no llega, se entra directamente en la Ruta
+const Bienvenida = React.lazy(() => import("../components/bienvenida/Bienvenida.jsx").catch(() => ({ default: () => null })));
+
 const BASE_URL = import.meta.env.BASE_URL || "./";
 const STOP = Object.fromEntries(STOPS.map((parada) => [parada.n, parada]));
 const REGION = { A1: ["Pekín y el norte", "北京与华北"], A2: ["La Ruta de la Seda", "丝绸之路"], B1: ["El este de China", "华东"], B2: ["El sur y el oeste", "西南与华南"] };
@@ -904,7 +907,11 @@ export default function RutaPage() {
           saliendo={fiesta.fase === "viaje"}
         />
       )}
-      {!onboarded && <Onboarding onDone={(nivel) => { setOnboarded(true); setParams({ nivel }); }} />}
+      {!onboarded && (
+        <React.Suspense fallback={<div style={{ position: "fixed", inset: 0, zIndex: 900, background: "#46504c" }} />}>
+          <Bienvenida onDone={(nivel) => { setOnboarded(true); setParams({ nivel }); }} />
+        </React.Suspense>
+      )}
       {lesson && <LessonPlayer lesson={lesson} onClose={() => setLesson(null)} />}
     </LightShell>
   );
@@ -970,93 +977,6 @@ function firstOpenLevel(lessons) {
     if (mods.some((m) => !progresoUnidad(m.numero, lessons).completa)) return l.key;
   }
   return "A1";
-}
-
-// Bienvenida de la primera vez (motivo, nivel y meta diaria), como en las apps de idiomas
-const REASONS = [
-  ["🎓", "Aprobar el examen", "通过考试"],
-  ["💼", "Trabajo", "工作"],
-  ["✈️", "Viajar", "旅行"],
-  ["🏫", "Estudiar en España", "去西班牙留学"],
-  ["🎵", "Cultura y ocio", "文化娱乐"],
-  ["🧠", "Ejercitar la mente", "锻炼大脑"],
-];
-const START = [
-  ["🌱", "Empiezo de cero", "零基础", "A1"],
-  ["📖", "Conozco algunas palabras", "会一些单词", "A1"],
-  ["💬", "Puedo tener conversaciones básicas", "能进行简单对话", "A2"],
-  ["🗣️", "Hablo con soltura sobre muchos temas", "能流利交流", "B1"],
-  ["🏆", "Preparo el B2", "准备B2", "B2"],
-];
-const GOALS = [
-  [10, "Casual · 5 min/día", "轻松"],
-  [20, "Normal · 10 min/día", "普通"],
-  [30, "Serio · 15 min/día", "认真"],
-  [50, "Intenso · 20 min/día", "高强度"],
-];
-
-function Onboarding({ onDone }) {
-  const [step, setStep] = React.useState(0);
-  const [pick, setPick] = React.useState(null);
-  const [level, setLevel] = React.useState("A1");
-  const questions = [
-    ["¿Para qué aprendes español?", "你为什么学西班牙语？"],
-    ["¿Cuánto español sabes?", "你的西班牙语水平如何？"],
-    ["¿Cuál es tu meta diaria?", "你的每日目标是什么？"],
-  ];
-  const opts = step === 0 ? REASONS : step === 1 ? START : GOALS;
-  const next = () => {
-    if (step === 1) setLevel(START[pick][3]);
-    if (step === 2) {
-      setDailyGoal(GOALS[pick][0]);
-      try {
-        localStorage.setItem("ai-espanol:onboarded", "1");
-      } catch {}
-      return onDone(level);
-    }
-    setStep((s) => s + 1);
-    setPick(null);
-  };
-  return (
-    <div className="onb">
-      <header className="lp-top">
-        <div className="lp-bar" style={{ background: "#e5e5e5" }}>
-          <i style={{ width: `${((step + 1) / 3) * 100}%` }} />
-        </div>
-      </header>
-      <main className="onb-main">
-        <div className="onb-q">
-          <img src="./mono-face.webp" alt="" className="mono-big e3d-float" style={{ width: 120, height: 120 }} />
-          <div className="lp-char-bubble" style={{ fontSize: 20 }}>
-            <span>
-              {questions[step][0]}
-              <br />
-              <small style={{ color: "#777", fontWeight: 600 }}>{questions[step][1]}</small>
-            </span>
-          </div>
-        </div>
-        <div className={`onb-opts ${step === 0 ? "grid2" : ""}`}>
-          {opts.map((o, i) => (
-            <button key={i} className={`lp-option ${pick === i ? "picked" : ""}`} style={{ background: pick === i ? "#ddf4ff" : "#fff", borderColor: pick === i ? "#84d8ff" : "#e5e5e5", color: "#4b4b4b" }} onClick={() => setPick(i)}>
-              {typeof o[0] === "number" ? <Emoji3D emoji={["🌱", "🔥", "⚡", "🚀"][i]} size={36} /> : <Emoji3D emoji={o[0]} size={36} />}
-              <span>
-                {o[1]}
-                <br />
-                <small style={{ color: "#777", fontWeight: 600 }}>{o[2]}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-      </main>
-      <footer className="lp-foot" style={{ background: "#fff", borderColor: "#e5e5e5" }}>
-        <div className="lp-foot-inner">
-          <button className="lp-btn" disabled={pick === null} onClick={next} style={pick === null ? { "--c": "#e5e5e5", "--d": "#cecece", color: "#afafaf" } : undefined}>
-            Continuar · 继续
-          </button>
-        </div>
-      </footer>
-    </div>
-  );
 }
 
 // v25 · Icono propio del botón Empezar: pincel de caligrafía que traza hacia la derecha
