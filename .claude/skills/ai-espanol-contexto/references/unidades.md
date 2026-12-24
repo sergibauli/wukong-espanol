@@ -11,5 +11,6 @@
 - La escena usa el motor único (`tres/EscenaBase.jsx`). Los botones de países (`data-pais`) y planetas (`data-planeta`) son DOM: la escena solo los coloca y los oculta tras el horizonte. Lo que React le pide entra en `valores`: `vuelo` cambia para ir a la unidad elegida, `sistema` para salir a los cuatro planetas, `zoom` con + y −.
 - Quien no tiene progreso empieza en el sistema; los demás aterrizan donde lo dejaron. Sin WebGL, o si fallan los mapas, sale la lista (la misma que con el botón «Lista»).
 - El área del planeta lleva `data-no-section-swipe`: sin eso, pellizcar en el móvil cambia de sección (App.jsx).
+- El fondo está en `cielo.js` (nebulosa del color de cada nivel, galaxia, fugaces, faroles, pétalos, nieve; estelas al volar). Queda siempre detrás de los planetas. Sin personajes: el dragón 3D que hubo se quitó porque al usuario le pareció infantil.
 - **Arte** en `public/theme/islas/`: `N.webp` (símbolo grande, sirve para la portada de la unidad), `N-mini.webp`, y por planeta color, costa y países. Se hace con `scripts/unidades-arte/`: `islas.py` + `temas.py` (Blender, una función por unidad), `planetas.py` y `publicar.py`, que también escribe `paises.js` (sitio de cada país; no lo edites a mano).
 - Una unidad nueva necesita su función en `temas.py` y rehacer el planeta de su nivel.
