@@ -337,9 +337,12 @@ export class Montana {
   async colgar() {
     const p = this.pendiente; if (!p) return;
     this.pendiente = null; p.fijo = true;
-    const s = Math.min(39, this.fichas[p.i].s), q = sitio(s), otros = this.pergaminos.filter((o) => o !== p && o.fijo && Math.abs(o.s - s) < 0.5).length, y = q.y + 1.62 + otros * 0.56, libreAlto = s > 31 ? CIMA.y + 0.5 : 99;
-    p.s = s; const Y = Math.min(y, libreAlto), r = Math.max(pared(s, Y - q.y), q.r - 0.7) + 0.2, a = p.g.position.clone(), b = P(q.fi, r, Y, new Vector3()), giro = q.fi + Math.PI / 2;
-    await this.mesa.paso(480, (t) => { const k = suave(t); p.g.position.lerpVectors(a, b, k); p.g.position.y += Math.sin(Math.PI * k) * 0.35; p.g.rotation.y = giro; });
+    const s = Math.min(39, this.fichas[p.i].s), q = sitio(s), cerca = this.pergaminos.filter((o) => o !== p && o.fijo && Math.abs(o.s - s) < 1.3);
+    // Vecinos: tres alturas; si ya están las tres ocupadas, deja sitio el más antiguo
+    if (cerca.length > 2) { const v = cerca.shift(); this.mesa.mundo.remove(v.g); this.pergaminos.splice(this.pergaminos.indexOf(v), 1); }
+    const piso = [0, 1, 2].find((n) => !cerca.some((o) => o.piso === n)) ?? 0, y = q.y + 1.5 + piso * 0.44, libreAlto = s > 31 ? CIMA.y + 0.5 : 99;
+    p.s = s; p.piso = piso; const Y = Math.min(y, libreAlto), r = Math.max(pared(s, Y - q.y), q.r - 0.7) + 0.2, a = p.g.position.clone(), b = P(q.fi, r, Y, new Vector3()), giro = q.fi + Math.PI / 2;
+    await this.mesa.paso(480, (t) => { const k = suave(t); p.g.position.lerpVectors(a, b, k); p.g.position.y += Math.sin(Math.PI * k) * 0.35; p.g.rotation.y = giro; p.g.scale.setScalar(1 - 0.24 * k); });
     p.luz.material.opacity = 0.28;
     this.chispas(b, { n: 14, fuerza: 1, sube: 0.7, vida: 0.8 });
   }

@@ -159,6 +159,7 @@ export function crearPreguntas(c, plus) {
     if (!p.opciones.some((o) => sinAcentos(o) === sinAcentos(p.correcta))) return;
     // Lo que se guarda en el pergamino y en el repaso final: la palabra de la unidad o, si no hay, la respuesta en español
     p.palabra ||= { es: tieneChino(p.correcta) ? p.audio || "" : p.correcta, zh: "" };
+    if (!p.audio && /_{2,}/.test(p.es) && !tieneChino(p.correcta)) p.repaso ||= { es: limpiar(p.es.replace(/_{2,}/, p.correcta)), zh: p.palabra.zh };
     p.repaso ||= { es: p.audio || (tieneChino(p.correcta) ? p.es : p.correcta), zh: p.palabra.zh };
     p.clave = sinAcentos(`${p.tipo}|${p.es}|${p.correcta}`);
     (grupos[p.tipo] ||= []).push(p);

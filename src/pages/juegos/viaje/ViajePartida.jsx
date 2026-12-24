@@ -5,7 +5,7 @@ import { HelpCircleIcon, Dice5Icon } from "lucide-react";
 import { useSound } from "../../../lib/sound.jsx";
 import { speak, stopSpeak } from "../../../components/lesson/fx.js";
 import { addXp } from "../../../lib/gamification.js";
-import { leerNumero, guardarNumero, sinAcentos } from "../jbComun.jsx";
+import { leerNumero, guardarNumero, sinAcentos, tieneChino } from "../jbComun.jsx";
 import { MarcoPartida, BotonMarco, Dato, HojaPartida } from "../tablero/MarcoPartida.jsx";
 import { META, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
 import { Cielo } from "./Cielo.jsx";
@@ -116,7 +116,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       if (es && es.length <= 26) { j.pergaminos.push({ es, zh }); j.lleva = true; e.pergamino(j.id, es, zh); } else e.destello(j.pos, "#ffe28a", 18);
     } else {
       j.fallos++; j.racha = 0; e.arder(j.id, 0);
-      if (q.p.repaso.es && !j.repaso.some((r) => r.es === q.p.repaso.es)) j.repaso.push(q.p.repaso);
+      if (q.p.repaso.es && !tieneChino(q.p.repaso.es) && !j.repaso.some((r) => r.es === q.p.repaso.es)) j.repaso.push(q.p.repaso);
       sonido.current.playWrong?.();
       if (q.p.audio) setTimeout(() => id === partida.current && speak(q.p.audio, 0.85), 500);
     }
