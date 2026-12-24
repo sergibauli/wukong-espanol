@@ -1,0 +1,99 @@
+// v34 · Viaje del Rey Mono · lo que se lee: la pregunta, el turno del Rey Mono y el final con las palabras que repasar.
+import * as React from "react";
+import { CheckIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
+import { speak } from "../../../components/lesson/fx.js";
+import { sinAcentos } from "../jbComun.jsx";
+import { BotonPartida } from "../tablero/MarcoPartida.jsx";
+import { META, ETIQUETA } from "../viajeLogica.js";
+
+const MOTIVO = {
+  tirar: null,
+  pozo: ["Acierta para salir del pozo", "答对才能出井"],
+  linterna: ["Acierta otra y tiras otra vez", "再答对一题就再掷一次"],
+  laberinto: ["Acierta para encontrar la salida", "答对才能找到出口"],
+};
+const CLAVE = new Set(["elegir", "vf", "completar", "frase"]); // en estas la pregunta de verdad (o media) va en la línea china
+const FALLO = { tirar: ["Pasa el turno", "换人"], pozo: ["Sigues en el pozo", "还在井里"], linterna: ["Seguir", "继续"], laberinto: ["Seguir", "继续"] };
+
+export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
+  const { p, jugador, motivo, elegida, ok } = q, hecha = elegida != null, m = MOTIVO[motivo], titulo = React.useRef(null);
+  const cortas = p.opciones.every((o) => o.length <= 14);
+  React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
+  const opciones = p.opciones.map((o, i) => ({ o, i, bien: sinAcentos(o) === sinAcentos(p.correcta) })).filter((x) => !hecha || x.bien || x.o === elegida);
+  return (
+    <section className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
+      <p className="vj-q__tipo">
+        <span className="vj-sello" translate="no" aria-hidden="true">{p.sello}</span>
+        <span>{m ? <><b>{m[0]}</b> {m[1]}</> : ETIQUETA[p.tipo]}</span>
+        {varios && <span className="vj-q__quien"><span className={`vj-punto es-${jugador.color}`} />{jugador.nombre}</span>}
+      </p>
+      <h2 ref={titulo} tabIndex={-1} className={p.es.length > 60 ? "es-largo" : ""}>
+        {p.es}
+        {p.audio && !p.escuchar && (p.tipo === "traducir" || hecha) && <button type="button" className="vj-oir" onClick={() => speak(p.audio, 0.85)} aria-label="Escuchar · 听"><Volume2Icon size={20} aria-hidden="true" /></button>}
+      </h2>
+      {p.zh && (!hecha || CLAVE.has(p.tipo)) && <p className={`vj-q__zh${CLAVE.has(p.tipo) && /elige|verdad|cuál/i.test(p.es) ? " es-clave" : ""}`}>{p.zh}</p>}
+      {p.escuchar && <button type="button" className="vj-escucha" onClick={() => speak(p.audio, 0.85)}><Volume2Icon size={26} aria-hidden="true" /> Escuchar <span>再听一遍</span></button>}
+      <div className={`vj-q__ops${hecha ? "" : cortas ? " es-dos" : p.opciones.every((o) => o.length <= 30) ? " es-medias" : ""}`}>
+        {opciones.map(({ o, i, bien }) => (
+          <button key={o + i} type="button" className={hecha ? (bien ? "es-bien" : "es-mal") : ""} disabled={hecha} onClick={() => onResponder(o)}>
+            <i aria-hidden="true">{hecha ? bien ? <CheckIcon size={20} /> : <XIcon size={20} /> : "ABCD"[i]}</i>
+            <span>{o}</span>
+          </button>
+        ))}
+      </div>
+      {hecha && (
+        <div className="vj-q__pie" role="alert">
+          <p lang="zh-CN"><b>{ok ? "¡Correcto! 答对了！" : "正确答案："}{!ok && <span lang="es">{p.correcta}</span>}</b> {p.explicacion}</p>
+          {tirar || (!ok && <BotonPartida tono="papel" autoFocus onClick={onSeguir}>{FALLO[motivo][0]} · {FALLO[motivo][1]}</BotonPartida>)}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const DICE = {
+  piensa: ["El Rey Mono piensa…", "美猴王在思考……", "serio"],
+  acierta: ["«¡Esta me la sé!»", "“这题我会！”", "poder"],
+  falla: ["«Uy… no me acuerdo»", "“哎呀……我忘了”", "guino"],
+};
+export function MonoPiensa({ mono }) {
+  const [es, zh, pose] = DICE[mono.fase];
+  return (
+    <section className={`vj-mono es-${mono.fase}`} role="status">
+      <img src={`./mono/${pose}.webp`} alt="" />
+      <p>{es}<span>{zh}</span></p>
+    </section>
+  );
+}
+
+function Palabra({ es, zh }) {
+  return <li><button type="button" onClick={() => speak(es, 0.85)} aria-label={`Escuchar ${es}`}><Volume2Icon size={18} aria-hidden="true" /><span>{es}{zh && <small>{zh}</small>}</span></button></li>;
+}
+
+export function Final({ f, jugadores, onOtra, onUnidad, onSalir }) {
+  const titulo = React.useRef(null);
+  React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
+  const [es, zh] = f.ganaHumano ? [f.contra ? "¡Has llegado al Templo del Oeste!" : `¡${f.ganador.nombre} llega al Templo del Oeste!`, "到达西天，取得真经！"] : [`Te faltaron ${f.faltaron} ${f.faltaron === 1 ? "casilla" : "casillas"}`, `美猴王先到了，你只差${f.faltaron}格！`];
+  return (
+    <section className={`vj-final${f.ganaHumano ? " es-gana" : ""}`} aria-label="Final · 结束">
+      <div className="vj-final__cabeza">
+        <img src={`./mono/${f.ganaHumano ? "trofeo" : "guino"}.webp`} alt="" />
+        <h2 ref={titulo} tabIndex={-1}>{es}<span>{zh}</span></h2>
+      </div>
+      {!f.contra && <ol className="vj-final__podio">{[...jugadores].sort((a, b) => b.pos - a.pos).map((j) => <li key={j.id}><span className={`vj-punto es-${j.color}`} />{j.nombre}<b>{j.pos >= META ? "Templo · 终点" : j.pos}</b></li>)}</ol>}
+      <p className="vj-final__datos">
+        <span><b>{f.aciertos}</b> aciertos 答对</span><span><b>{f.fallos}</b> fallos 答错</span><span><b>{f.mejor}</b> mejor racha 连对</span><span className="es-xp"><b>+{f.xp}</b> XP</span>
+      </p>
+      {(f.nuevoRecord || f.subeNivel) && <p className="vj-final__record">{f.nuevoRecord && "¡Récord de aciertos en esta unidad! 本单元新纪录！"} {f.subeNivel && "¡Subes de nivel! 升级了！"}</p>}
+      <div className="vj-final__listas">
+        {f.repaso.length > 0 && <div className="es-repaso"><h3>Para repasar <span>要复习</span></h3><ul>{f.repaso.map((r) => <Palabra key={r.es} {...r} />)}</ul></div>}
+        {f.pergaminos.length > 0 && <div><h3>Tus pergaminos <span>你赢得的词</span></h3><ul>{f.pergaminos.map((r) => <Palabra key={r.es} {...r} />)}</ul></div>}
+      </div>
+      <div className="vj-final__botones">
+        <BotonPartida tono="oro" onClick={onOtra}><RotateCcwIcon size={20} aria-hidden="true" /> {f.ganaHumano ? "Otra subida · 再来一局" : "Revancha · 再战一局"}</BotonPartida>
+        <BotonPartida tono="papel" onClick={onUnidad}>Otra unidad · 换单元</BotonPartida>
+        <BotonPartida tono="hueco" onClick={onSalir}>Juegos · 游戏</BotonPartida>
+      </div>
+    </section>
+  );
+}

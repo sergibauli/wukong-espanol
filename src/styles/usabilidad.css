@@ -17,7 +17,6 @@
   .j3.j3 .uno-accion.uno-accion { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 }
 @media (max-width: 1023px) {
-  .vm.vm .vm-volver, .vm.vm .vm-icono { min-width: 44px; min-height: 44px; }
   .pb-barra .pb-volver, .pb-barra .pb-icono { min-width: 44px; min-height: 44px; }
   .pb-oir.pb-oir { min-height: 44px; }
 }

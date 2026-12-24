@@ -62,6 +62,9 @@ const RAZONES = {
  * - `juego`: { titulo, tituloZh, sello (texto o nodo), desc, descZh, clave?, objeto? }
  *     · clave: objeto 3D propio (ruleta, ahorcado, memory…); sin ella sale la tablilla lacada con el `sello`
  *     · objeto: nodo que sustituye al objeto 3D (portada propia de un juego)
+ *     · mundo: escena propia a pantalla completa (sustituye a la puerta de la luna, la pared y el objeto). La composición de cada
+ *       juego se da en su CSS con `.jp34-ante--propia[data-juego="…"]`; debe verse y reconocerse también mientras carga
+ *     · extra: nodo sobre el botón «Jugar» (p. ej. elegir modo)
  * - `onElegir(numero)`: jugar con esa unidad · `onTodas()` (opcional): jugar con todas
  * - `unidadActual` (opcional): unidad que llega en la ruta · `error` (opcional): aviso bilingüe ya montado
  * - `volver`: ruta del botón volver · `bloqueadas` (opcional): Map número → { es, zh } que este juego no puede usar
@@ -114,7 +117,7 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
   const cerrarHoja = React.useCallback(() => setHoja(false), []);
 
   return (
-    <div className={`jeu jp34-ante gm-no-adapt${saliendo ? " is-saliendo" : ""}`} data-nivel={nivel} data-juego={juego.clave || "comun"}>
+    <div className={`jeu jp34-ante gm-no-adapt${juego.mundo ? " jp34-ante--propia" : ""}${saliendo ? " is-saliendo" : ""}`} data-nivel={nivel} data-juego={juego.clave || "comun"}>
       <header className="jp34-ante__barra">
         <Link to={volver} className="jp34-redondo" aria-label="Volver a juegos · 返回游戏">
           <ArrowLeftIcon size={22} aria-hidden="true" />
@@ -124,7 +127,7 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
         </button>
       </header>
 
-      <div className="jp34-ante__escena">
+      {juego.mundo ? <div className="jp34-ante__mundo">{juego.mundo}</div> : <div className="jp34-ante__escena">
         <div className="jp34-luna" aria-hidden="true">
           <div className="jp34-luna__vista" key={nivel}>
             <Escena />
@@ -137,7 +140,7 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
               alternativa={<span className="jp34-ante__sello" translate="no">{juego.sello}</span>} />
           )}
         </div>
-      </div>
+      </div>}
 
       <div className="jp34-ante__datos">
         <div className="jp34-ante__titulo">
@@ -173,6 +176,7 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
           </p>
         )}
 
+        {juego.extra}
         <div className="jp34-ante__acciones">
           <button type="button" ref={jugarRef} className="jp34-jugar" onClick={jugar}>
             <PlayIcon size={24} fill="currentColor" aria-hidden="true" />
