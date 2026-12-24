@@ -14,3 +14,4 @@
 - Se para con la pestaña oculta, baja calidad y ritmo si el equipo va lento, y no arranca con movimiento reducido o sin WebGL: queda la laca con greca de siempre.
 - `html.hay-seda` indica que funciona. Una escena nueva con fondo oscuro liso debe ser un velo translúcido (lista al principio de `v18-laca.css`), no un color opaco, para que se vea la seda.
 - La nieve de Navidad (`navidad/Navidad.jsx`) se aparta del puntero.
+- **Ruta, mundo vivo (v35)**: `components/ruta/mundoVivo.js` pinta en un solo lienzo WebGL (sin Three) el dragón que persigue la perla, el mar de nubes y la tinta de la frontera. Las piezas del dragón salen de `scripts/ruta/dragon.py`. No arranca con «reducir movimiento», ahorro de datos o equipo lento, y el dragón se retira solo si no llega a unas 40 imágenes por segundo. Para verlo sin tarjeta gráfica: `#/ruta?vivo=1&nivel=B1`; `__mundoVivo.ir(px, ruta)` lo coloca en un punto del recorrido.
