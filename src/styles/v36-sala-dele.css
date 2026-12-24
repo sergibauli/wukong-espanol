@@ -1,0 +1,83 @@
+/* ===== v36 · Sala de los exámenes oficiales: lo añadido sobre v34-dele-nueva-* =====
+   Prefijo pr36-. Lo usan components/examen/nueva/{Marco,Pregunta,Edicto,Plan}.jsx. */
+
+/* La sala no se desplaza nunca: con «hidden», el foco o un enlace podían correrla unos píxeles y cortar la viga */
+.de34n { overflow: clip; }
+
+/* ---------- el modo, a la vista en la viga ---------- */
+.de34n .de34n-viga .pr36-modo { display: flex; align-items: center; gap: 8px; min-height: 48px; max-width: 100%; padding: 3px 10px 3px 12px; border-radius: 13px; text-align: left; background: #ffffff14; box-shadow: inset 0 0 0 1px #f2c87866; transition: background .2s; }
+.pr36-modo > span:first-child { min-width: 0; } .pr36-modo > svg { flex: none; color: #f6cf83; }
+@media (hover: hover) { .de34n .de34n-viga .pr36-modo:hover { background: #ffffff29; } }
+.de34n-viga .de34n-que:has(.pr36-modo) { padding-left: 8px; }
+
+/* ---------- la pregunta no se va al bajar por las opciones ni al comprobar ---------- */
+.de34n .de34n-col-corre > .de34n-tablero { position: sticky; top: -2px; z-index: 3; flex: none; }
+.de34n:not([data-prueba="3"]) .de34n-tablero:has(+ [data-muchas="true"]), .de34n .de34n-tablero[data-revelada] { min-height: 0; padding-block: 16px 20px; }
+.de34n .de34n-op[data-c="resto"] { display: none; }
+/* los botones del porqué, en una fila */
+.de34n .de34n-porque > div { flex-wrap: nowrap; gap: 6px; margin-top: 7px; } .de34n .de34n-porque > div button { flex: 1 1 auto; justify-content: center; padding-inline: 8px; font-size: 14px; line-height: 1.15; } .de34n .de34n-porque > div button { display: grid; grid-template-columns: auto auto; gap: 0 7px; justify-content: center; align-content: center; text-align: left; } .de34n-porque > div button svg { grid-row: 1 / 3; align-self: center; } .de34n-porque > div button [lang] { grid-column: 2; grid-row: 2; } .de34n-porque > div button:has(svg:last-child) [lang] { grid-column: 1; }
+/* sigue por debajo: se desvanece en vez de cortarse */
+.de34n-col-corre[data-mas] { -webkit-mask-image: linear-gradient(#000 calc(100% - 46px), #0003); mask-image: linear-gradient(#000 calc(100% - 46px), #0003); }
+
+/* encargo de la escritura: los puntos que hay que cubrir, más arriba */
+.de34n .de34n-encargo { gap: 10px; } .de34n .de34n-encargo .de34n-tablero { position: relative; top: 0; padding-block: 18px 22px; } .de34n .de34n-encargo .de34n-puntos { gap: 6px; } .de34n .de34n-encargo .de34n-puntos button { min-height: 46px; padding-block: 5px 6px; }
+
+/* ---------- nota: qué te conviene ahora ---------- */
+.pr36-plan { position: relative; z-index: 2; margin: 0 calc(var(--u) * 34) calc(var(--u) * 12); }
+.pr36-plan h3 { margin: 0 0 8px; font: 700 max(19px, calc(var(--u) * 21))/1.2 var(--libro); color: #fff0cf; } .pr36-plan h3 [lang] { font: 600 max(15px, calc(var(--u) * 15.5))/1.2 var(--ui); color: var(--miel, #f0d3a0); }
+.pr36-plan ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pr36-plan li { display: grid; }
+.de34n .pr36-plan li > * { display: flex; align-items: center; gap: 13px; min-height: 76px; padding: 10px 16px 10px 12px; border-radius: 16px; text-align: left; text-decoration: none; font: 500 15px/1.35 var(--ui); color: #2a1206; background: linear-gradient(178deg, #fffaf0, #f8ebcf); box-shadow: inset 0 1.5px 0 #fff, 0 8px 18px #0007; }
+.de34n .pr36-plan li > :is(a, button) { transition: transform .25s var(--muelle, ease), box-shadow .2s; }
+@media (hover: hover) { .de34n .pr36-plan li > :is(a, button):hover { transform: translateY(-3px); box-shadow: inset 0 1.5px 0 #fff, 0 0 0 2px #ffc94f, 0 14px 26px #0009; } }
+.pr36-plan i { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; font: 700 24px/1 var(--ui); color: #fff3d6; background: linear-gradient(145deg, #c4262b, #7a0d15); box-shadow: inset 0 0 0 1.5px #f2c87899; }
+.pr36-plan li > div i { background: linear-gradient(145deg, #1f8a4c, #0b4a27); }
+.pr36-plan li span { flex: 1; min-width: 0; } .pr36-plan b { font-size: 16.5px; font-weight: 740; } .pr36-plan small { display: block; margin-top: 1px; font-size: 14.5px; color: #6b3d1c; } .pr36-plan li svg { flex: none; color: #8c0d15; }
+
+/* La nota sale a la vez en todas partes: con el sello, no antes en la tarjeta de abajo */
+[data-entra] :is(.de34nn-cifra, .de34nn-edicto h2, .de34nn-rotulo > b, .de34nn-rotulo > span, .de34nn-puntos, .de34nn-pie, .pr36-plan) { animation: pr36-nota .35s 1.4s ease-out backwards; }
+@keyframes pr36-nota { from { opacity: 0; } }
+
+/* tableta tumbada: una tarea por línea, sin fichas sueltas en una segunda fila */
+@media (min-aspect-ratio: 1/1) and (min-width: 900px) and (max-width: 1240px) and (min-height: 521px) {
+  .de34nn-prueba .de34nn-tareas, .de34nn-prueba .de34nn-tareas[data-larga] { display: grid; grid-template-columns: 1fr; gap: 0; } .de34nn-tareas > div { display: flex; align-items: center; gap: 8px; } .de34nn-tareas > div > p { flex: none; display: block; width: 74px; line-height: 1.25; } .de34nn-tareas > div > p b { display: block; }
+  .de34n .pr36-plan { margin-top: 10px; }
+  .de34n-que-pc small i { display: inline; } .pr36-modo .de34n-que-n, .pr36-modo .de34n-que-pc small i [lang] { display: none; } .pr36-modo .de34n-que-pc small i { font-size: 14px; }
+}
+/* tableta de pie */
+@media (max-aspect-ratio: 1/1) and (min-width: 700px) {
+  .pr36-modo .de34n-que-pc small { display: block; } .pr36-modo .de34n-que-pc small i { display: inline; font-size: 14px; } .pr36-modo .de34n-que-n, .pr36-modo .de34n-que-pc small i [lang] { display: none; } .de34n .de34n-viga .pr36-modo { padding-inline: 9px 6px; gap: 4px; }
+  .pr36-plan { margin: 18px 40px 0; } .pr36-plan ul { grid-template-columns: 1fr; }
+}
+/* teléfono */
+@media (max-width: 699px) and (max-aspect-ratio: 1/1) {
+  .de34n .de34n-viga .pr36-modo { min-height: 46px; padding: 2px 6px 2px 9px; } .de34n-viga .de34n-que:has(.pr36-modo) { padding-left: 0; } .pr36-modo .de34n-que-movil :is(b, small) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pr36-plan { margin: 18px 14px 0; } .pr36-plan ul { grid-template-columns: 1fr; }
+  .de34n .de34n-tablero:has(+ [data-muchas="true"]), .de34n .de34n-tablero[data-revelada] { padding-block: 8px 11px; }
+  /* modo Examen, auditiva: el aviso en una línea y el gong entero */
+  .pr36-cerrado > span:first-child { display: none; } .de34n .pr36-cerrado { padding: 3px 10px; font-size: 14px; line-height: 1.3; } .de34n .de34n-oido[data-texto="false"]:has(.pr36-cerrado) .de34n-gong { max-width: calc(100cqh - 132px); }
+  /* comprobada: pregunta, tu respuesta, la buena y el porqué, todo a la vista */
+  .de34n:not([data-largo]):has(.de34n-porque) .de34n-col { max-height: 74%; } .de34n .de34n-porque { margin-top: 9px; padding: 9px 12px; } .de34n-porque p { margin-top: 3px; line-height: 1.35; } .de34n:has(.de34n-porque) .de34n-opciones { --paso: 6px; margin-top: 7px; }
+  .de34n:not([data-largo]):not([data-prueba="3"]) .de34n-rollo { min-height: 176px; } .de34n:not([data-largo]):has(.de34n-porque) .de34n-rollo { min-height: 120px; }
+  .de34nn-cual [lang] { display: block; } [data-nota] .de34nn-edicto .de34nn-pie { margin-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .de34n .pr36-plan li > * { transition: none; } }
+/* teléfono bajo (360 × 640): los mandos caben en una fila y el gong se ve entero */
+@media (max-width: 699px) and (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .de34n .pr36-cerrado { display: none; } .de34n .de34n-oido[data-texto="false"]:has(.pr36-cerrado) .de34n-gong { max-width: calc(100cqh - 92px); } .de34n .de34n-oido { gap: 5px; } .de34n .de34n-mandos { gap: 4px; } .de34n .de34n-estado { padding-inline: 7px; } .de34n .de34n-mandos .de34n-lac, .de34n .de34n-mandos .exa-vel { padding-inline: 6px; min-width: 44px; font-size: 14px; }
+  .de34n:not([data-largo]):has(.de34n-porque) .de34n-col { max-height: 62%; } .de34n:has(.de34n-porque) .de34n-oido[data-texto="false"] .de34n-gong { max-width: 72px; } .de34n:has(.de34n-porque) .de34n-rollo { min-height: 96px; } .de34n .de34n-col-corre > .de34n-tablero { position: relative; top: 0; }
+  .de34n-op[data-c="ko"] span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .de34n .de34n-tablero { min-height: 0; padding-block: 6px 9px; } .de34n .de34n-tablero h2 { font-size: 18px; } .de34n .de34n-opciones { --paso: 6px; margin-top: 8px; } .de34n .de34n-opciones .de34n-op { padding-right: 14px; font-size: 15.5px; } .de34n .de34n-opciones .de34n-op:is([data-c="elegida"], [data-c="ok"], [data-c="ko"]) { padding-right: 46px; }
+}
+/* teléfono tumbado: apenas hay alto, así que la pregunta corre con sus opciones */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .de34n .de34n-col-corre > .de34n-tablero { position: relative; top: 0; padding: 5px 20px 9px; } .de34n .de34n-tablero h2 { font-size: 17px; line-height: 1.2; } .de34n .de34n-tablero small { min-height: 24px; } .de34n .de34n-opciones { --paso: 6px; margin-top: 7px; } .de34n .de34n-opciones .de34n-op { min-height: 44px; padding-block: 4px; font-size: 15.5px; } .de34n .de34n-op b { width: 34px; height: 34px; }
+  .pr36-modo .de34n-que-n, .pr36-modo .de34n-que-pc small i [lang] { display: none; } .pr36-modo .de34n-que-pc small i { display: inline; font-size: 14px; } .de34n .de34n-viga .pr36-modo { min-height: 44px; }
+  .de34n .de34n-pruebas button { padding-inline: 5px; } .de34n .de34n-viga .pr36-modo { padding-inline: 8px 5px; gap: 3px; } .de34n .de34n-viga .de34n-entregar [lang] { display: none; }
+  .de34n .de34n-pasos .de34n-sig.negra { flex: 0 0 auto; width: auto; } .de34n .de34n-pasos .de34n-sig.negra > span { display: flex; } .de34n .de34n-pasos .de34n-comp { flex: 1 1 auto; }
+  .de34n:has(.de34n-porque) .de34n-atril { display: none; } .de34n .de34n-tablero[data-revelada] small { display: none; } .de34n .de34n-porque { margin-top: 7px; padding: 7px 11px; } .de34n-op[data-c="ko"] span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pr36-plan ul { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .de34n[data-prueba="3"] .de34n-acentos { flex-wrap: nowrap; gap: 3px; padding-top: 4px; } .de34n[data-prueba="3"] .de34n-acentos button { flex: 1 1 0; min-width: 0; width: auto; }
+  .de34n[data-prueba="3"] .de34n-conectores, .de34n[data-prueba="3"] .de34n-lado { display: none; } .de34n[data-prueba="3"] .de34n-escribe { padding-block: 0; } .de34n[data-prueba="3"] .de34n-escribe-cab { min-height: 0; } .de34n[data-prueba="3"] .de34n-corre { inset-block: 14px 12px; }
+  .pr36-cerrado > span:first-child { display: none; } .de34n .pr36-cerrado { padding: 2px 10px; font-size: 14px; } .de34n .de34n-oido:has(.pr36-cerrado) .de34n-ver { display: none; }
+}

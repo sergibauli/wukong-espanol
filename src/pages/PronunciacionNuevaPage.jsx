@@ -7,6 +7,7 @@ import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, ChevronDownIcon, LogOutIco
 import { HojaInferior } from "../components/app/HojaInferior.jsx";
 import { Boca3D } from "../components/voz/Boca3D.jsx";
 import { decodificar } from "../components/voz/pulso.js";
+import { Repisa } from "../components/pron/valle/Repisa.jsx";
 import { useModo } from "../components/voz/useAltoUtil.js";
 import { escribiendo } from "../components/herramientas/comun.jsx";
 import { sfx, urlVoz } from "../components/lesson/fx.js";
@@ -98,7 +99,8 @@ export default function PronunciacionNuevaPage() {
   const [oidas, oir] = useConjunto(CLAVES.oidas), [dominadas, dominar] = useConjunto(CLAVES.dominadas), [perfectas, perfecta] = useConjunto(CLAVES.perfectas), [, visitar] = useConjunto(CLAVES.visitadas), [propias, apropiar, desapropiar] = useConjunto(PROPIAS);
   const [yaEntro] = React.useState(() => entrado);
   React.useEffect(() => void (entrado = true), []);
-  const [hoja, setHoja] = React.useState(""); // "" | "sonidos" | "material"
+  const [hoja, setHoja] = React.useState(() => (pedidaEn(params) ? "" : "sonidos")); // "" | "sonidos" | "material" · se entra por el mapa, salvo con un sonido en la dirección
+  const [portada, setPortada] = React.useState(hoja === "sonidos"); // el mapa es la entrada: aún no se ha elegido sonido, y cerrarlo es salir
   const [momento, setMomento] = React.useState("fin");
   const [extra, setExtra] = React.useState(null); // palabra o frase elegida en «Más palabras»
   const [indice, setIndice] = React.useState(0);
@@ -109,7 +111,7 @@ export default function PronunciacionNuevaPage() {
   const [escuchado, setEscuchado] = React.useState(false), [comparado, setComparado] = React.useState(false), [fiesta, setFiesta] = React.useState(0), [mudo, setMudo] = React.useState(false);
   const [cumbre, setCumbre] = React.useState(false);
   const [quieto] = React.useState(quieta);
-  const voz = useVoz(), audioMio = React.useRef(null), altavoz = React.useRef(null), pasa = React.useRef(0), serie = React.useRef(0), raiz = React.useRef(null), pista = React.useRef(null), mando = React.useRef({});
+  const voz = useVoz(), audioMio = React.useRef(null), altavoz = React.useRef(null), pasa = React.useRef(0), serie = React.useRef(0), raiz = React.useRef(null), mando = React.useRef({});
 
   const pasos = React.useMemo(() => { const p = pasosDe(silaba); return extra && !p.some((x) => x.es === extra.es) ? [...p, extra] : p; }, [silaba, extra]);
   const paso = pasos[Math.min(indice, pasos.length - 1)], total = pasos.length;
@@ -242,8 +244,17 @@ export default function PronunciacionNuevaPage() {
     const texto = pasos[i]?.es;
     if (sonar && texto) setTimeout(() => oirModelo(0.85, texto), 60);
   };
+  // Una palabra o frase cualquiera del material: si no es un paso de la sílaba, se añade al final
+  const practicar = (item, kind) => {
+    const i = pasos.findIndex((p) => p.es === item.es), hueco = pasosDe(silaba).length;
+    if (i < 0) setExtra({ kind, ...item });
+    limpiar();
+    setIndice(i < 0 ? hueco : i);
+    setTimeout(() => oirModelo(0.85, item.es), 60);
+  };
   const elegir = (f, s) => {
     limpiar();
+    setPortada(false);
     setExtra(null);
     setIndice(0);
     setResultados({});
@@ -287,6 +298,8 @@ export default function PronunciacionNuevaPage() {
   const fin = React.useRef(null);
   const avanzar = (r = resultados) => {
     if (indice + 1 < total) return irA(indice + 1);
+    const falta = pasos[indice] === extra ? pasos.findIndex((p) => p !== extra && r[p.es] === undefined) : -1; // de una palabra elegida aparte se vuelve al recorrido
+    if (falta >= 0) return irA(falta);
     const v = pasos.map((p) => r[p.es]), bien = v.filter(Boolean).length, seguras = v.filter((x) => x === true || x === "micro").length;
     limpiar();
     if (bien / total >= 0.7) {
@@ -309,11 +322,12 @@ export default function PronunciacionNuevaPage() {
     if (app) app.inert = true;
     return () => { html.classList.remove("ve35-abierta"); if (app) app.inert = false; };
   }, []);
+  React.useEffect(() => { if (portada) import("../components/voz/3d/ObjetoBoca.jsx").catch(() => {}); }, []); // mientras se elige en el mapa, la cabeza se va descargando
   const atajos = React.useRef(null);
   atajos.current = (e) => {
     if (hoja || escribiendo(e) || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     const enBoton = e.target.closest?.("button, a"), k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    const accion = { l: () => escuchar(0.55), g: hablar, c: () => comparar(), "/": () => abrir("sonidos"), ...(enBoton ? {} : { " ": () => escuchar(), Enter: hablar, ArrowRight: () => !cumbre && avanzar(), ArrowLeft: () => indice && irA(indice - 1) }) }[k];
+    const accion = { l: () => escuchar(0.55), g: hablar, c: () => comparar(), "/": () => abrir("sonidos"), ArrowRight: () => !cumbre && avanzar(), ArrowLeft: () => indice && irA(indice - 1), ...(enBoton ? {} : { " ": () => escuchar(), Enter: hablar }) }[k];
     if (!accion) return;
     e.preventDefault();
     accion();
@@ -323,27 +337,23 @@ export default function PronunciacionNuevaPage() {
     window.addEventListener("keydown", f);
     return () => window.removeEventListener("keydown", f);
   }, []);
-  // El paso actual, siempre a la vista en su tira
-  React.useLayoutEffect(() => {
-    const t = pista.current, b = t?.querySelector("[aria-current]");
-    if (b) t.scrollTo({ left: b.offsetLeft - t.clientWidth / 2 + b.offsetWidth / 2, behavior: quieto ? "auto" : "smooth" });
-  }, [indice, silaba]);
 
   const micro = hayMicro(), tono = fiesta || oido?.ok ? "bien" : resultado?.logro ? "logro" : resultado?.tono || "", hecho = !!mia || resultados[paso.es];
   // un solo botón de oro: lo que toca ahora
   const toca = ocupado ? "hablar" : cumbre ? "" : !escuchado && !mia && !mic.aviso ? "escuchar" : !mia ? "hablar" : tono === "bien" ? "seguir" : resultado?.tono === "arregla" && comparado ? "hablar" : comparado ? "decidir" : "comparar";
   const salir = () => { callar(); if (window.history.state?.idx > 0) ir(-1); else ir("/ruta"); };
+  const cerrarMapa = () => { setHoja(""); if (portada) setTimeout(salir, 350); }; // la hoja quita antes su entrada del historial
   const escuchadas = UNICAS.filter((s) => oidas.has(s)).length, totalDominadas = UNICAS.filter((s) => dominadas.has(s)).length;
   const suelto = paso.kind !== "silaba" && !cumbre; // al final vuelve la sílaba, tallada
 
   return createPortal(
-    <div ref={raiz} className={`ve35 gm-no-adapt es-${cumbre ? "silaba" : paso.kind}${grabando ? " is-grabando" : ""}${hoja === "sonidos" ? " en-mapa" : ""}${cumbre ? " es-final" : ""}${cumbre && aciertos / total >= 0.7 ? " es-noche" : ""}`} data-modo={modo} data-tono={tono || undefined}>
+    <div ref={raiz} className={`ve35 gm-no-adapt es-${cumbre ? "silaba" : paso.kind}${grabando ? " is-grabando" : ""}${hoja === "sonidos" || portada ? " en-mapa" : ""}${cumbre ? " es-final" : ""}${cumbre && aciertos / total >= 0.7 ? " es-noche" : ""}`} data-modo={modo} data-tono={tono || undefined}>
       <div className="ve35-cielo" aria-hidden="true" />
       <header className="ve35-viga">
         <button type="button" className="ve35-salir" onClick={salir} aria-label="Salir · 退出"><LogOutIcon size={21} aria-hidden="true" /> {!movil && <span>Salir <Zh>退出</Zh></span>}</button>
         <h1>{movil ? "Pronunciación" : "El valle del eco"} <Zh>{movil ? "发音" : "回音谷"}</Zh></h1>
-        <button type="button" className="ve35-elige" onClick={() => abrir("sonidos")} aria-haspopup="dialog" aria-label={`Sonido ${letraDe(familia)}. Elegir otro · 选择发音`}>
-          <b translate="no">{letraDe(familia)}</b> <span>{movil ? "" : "Mapa de sonidos "}<Zh>地图</Zh></span> <ChevronDownIcon size={18} aria-hidden="true" />
+        <button type="button" className="ve35-elige" onClick={() => abrir("sonidos")} aria-haspopup="dialog" aria-label={`Mapa de sonidos. Ahora: ${letraDe(familia)} · 发音地图`}>
+          <b translate="no">{letraDe(familia)}</b> <span>{movil ? "Mapa" : <>Mapa de sonidos <Zh>地图</Zh></>}</span> <ChevronDownIcon size={18} aria-hidden="true" />
         </button>
         <div className="ve35-silabas" role="group" aria-label={`Sílabas de ${familia.titulo} · 音节`} onKeyDown={conFlechas}>
           {familia.silabas.map((s) => (
@@ -355,9 +365,9 @@ export default function PronunciacionNuevaPage() {
       </header>
 
       <main className="ve35-valle">
-        <Escena modelo={modelo} mia={mia?.analisis || null} suena={suena} audioMio={audioMio} grabando={grabando} vivo={mic.vivo} tono={tono} senal={resultado?.senal} golpes={/^r/.test(familia.id)} una={paso.kind === "silaba" && !/^r/.test(familia.id)} quieto={quieto} luces={totalDominadas} mapa={hoja === "sonidos"} cumbre={cumbre && aciertos / total >= 0.7} fuegos={dichos.current.size >= total / 2} pie={`Montañas de voz. ${modelo ? "La línea de oro es el modelo." : ""} ${mia ? "La roca es tu voz." : ""} · 声音山脉`} />
+        <Escena modelo={modelo} mia={mia?.analisis || null} suena={suena} audioMio={audioMio} grabando={grabando} vivo={mic.vivo} tono={tono} senal={resultado?.senal} golpes={/^r/.test(familia.id)} una={paso.kind === "silaba" && !/^r/.test(familia.id)} quieto={quieto} luces={totalDominadas} mapa={hoja === "sonidos" || portada} cumbre={cumbre && aciertos / total >= 0.7} fuegos={dichos.current.size >= total / 2} pie={`Montañas de voz. ${modelo ? "La línea de oro es el modelo." : ""} ${mia ? "La roca es tu voz." : ""} · 声音山脉`} />
         <div className="ve35-cabeza">
-          <Boca3D familia={familia.id} silaba={silaba.s} texto={voz.texto} toma={voz.toma} plano={modo === "pc" ? "busto" : "boca"} entrada={yaEntro ? "nada" : undefined} onPulsar={verBoca} onSilaba={(d) => { const n = familia.silabas.length; elegir(familia, familia.silabas[(lugar + d + n) % n]); }} onMomento={setMomento} />
+          {!portada && <Boca3D familia={familia.id} silaba={silaba.s} texto={voz.texto} toma={voz.toma} plano={modo === "pc" ? "busto" : "boca"} entrada={yaEntro ? "nada" : undefined} onPulsar={verBoca} onSilaba={(d) => { const n = familia.silabas.length; elegir(familia, familia.silabas[(lugar + d + n) % n]); }} onMomento={setMomento} />}
         </div>
         <div className={`ve35-letra en-${momento}`}>
           {suelto ? (
@@ -383,13 +393,6 @@ export default function PronunciacionNuevaPage() {
       </main>
 
       <footer className="ve35-mesa">
-        <nav className="ve35-pasos" ref={pista} aria-label="Pasos de la sílaba · 练习步骤" onKeyDown={conFlechas}>
-          {pasos.map((p, i) => (
-            <button key={p.es} type="button" aria-current={i === indice ? "step" : undefined} data-hecho={[true, "micro"].includes(resultados[p.es]) ? "bien" : resultados[p.es] === "yo" ? "yo" : resultados[p.es] === false ? "mal" : undefined} onClick={() => irA(i)} aria-label={`${i + 1} de ${total}: ${p.es}`}>
-              <i aria-hidden="true">{i + 1}</i><span lang="es" translate="no">{p.es}</span>
-            </button>
-          ))}
-        </nav>
         <div className="ve35-manos">
           <div className="ve35-grupo">
             <button type="button" className={`ve35-placa${toca === "escuchar" ? " is-oro" : ""}`} disabled={ocupado} onClick={() => escuchar()}>
@@ -417,20 +420,14 @@ export default function PronunciacionNuevaPage() {
             <span><b>{hecho ? "Siguiente" : "Saltar"}</b> <Zh>{hecho ? "下一个" : "跳过"}</Zh></span> <ArrowRightIcon size={20} aria-hidden="true" />
           </button>
         </div>
+        <Repisa silaba={silaba} paso={paso} resultados={resultados} quieto={quieto} onElegir={practicar} />
       </footer>
 
-      <HojaInferior className="vz34-pr mp35-hoja" abierta={hoja === "sonidos"} onCerrar={() => setHoja("")} etiqueta="El mapa de los sonidos · 发音地图">
-        <Tablero familia={familia} silaba={silaba} oidas={oidas} dominadas={dominadas} elegir={elegir} todas={TODAS} volver={() => setHoja("")} />
+      <HojaInferior className="vz34-pr mp35-hoja" abierta={hoja === "sonidos"} onCerrar={cerrarMapa} etiqueta="El mapa de los sonidos · 发音地图">
+        <Tablero familia={familia} silaba={silaba} oidas={oidas} dominadas={dominadas} elegir={elegir} todas={TODAS} volver={cerrarMapa} portada={portada} />
       </HojaInferior>
       <HojaInferior className="vz34-pr vz34-pr-hoja ve35-hoja" abierta={hoja === "material"} onCerrar={() => setHoja("")} titulo={`Más con «${silaba.s}»`} subtitulo="单词 · 句子 · 短文">
-        <Material familia={familia} silaba={silaba} voz={voz} perfectas={perfectas} conConsejo onPracticar={(item, kind) => {
-          setHoja("");
-          const i = pasos.findIndex((p) => p.es === item.es), hueco = pasosDe(silaba).length;
-          if (i < 0) setExtra({ kind, ...item });
-          limpiar();
-          setIndice(i < 0 ? hueco : i);
-          setTimeout(() => oirModelo(0.85, item.es), 60);
-        }} />
+        <Material familia={familia} silaba={silaba} voz={voz} perfectas={perfectas} conConsejo onPracticar={(item, kind) => (setHoja(""), practicar(item, kind))} />
       </HojaInferior>
     </div>,
     document.body,

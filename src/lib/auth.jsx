@@ -1,5 +1,6 @@
 import { useAuth, useUser } from "@clerk/clerk-react";
 import * as React from "react";
+import { avisarCambioIA } from "./apiIA.js";
 import { comprobarClaveLocal } from "./claveDescargas.js";
 const AUTH_FLAG_KEY = "dele_auth";
 const AUTH_EXPIRY_KEY = "dele_expiry";
@@ -53,6 +54,8 @@ function AuthProvider({ children }) {
       setT(false);
     }
   }, []);
+  // La API IA va en la cuenta: al entrar, salir o cambiarla en otro sitio, las pantallas la vuelven a leer
+  React.useEffect(() => void avisarCambioIA(), [g]);
   const j = m === true;
   const _ =
     t === true ||

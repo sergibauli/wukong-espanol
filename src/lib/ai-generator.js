@@ -37,7 +37,6 @@ async function d(t, e, max_tokens = 8000) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "deepseek-chat",
       messages: [
         {
           role: "system",

@@ -29,12 +29,52 @@ export function tipoLista(b, enEjemplos) {
   return "regla";
 }
 
-// En pantallas anchas las tarjetas van lado a lado: de dos en dos o de tres en tres, según cuántas son y lo que dicen
-export function columnas(items, corto) {
-  const n = items.length;
-  if (n < 2) return 1;
-  // Una palabra larga («Muchísimas») necesita una tarjeta más ancha
-  const palabra = Math.max(...items.map((x) => Math.max(...limpio(x.term).split(/[\s/]+/).map((w) => w.length))));
-  const largo = corto ? Math.max(...items.map((x) => limpio(x.raw ?? x.term).length + (x.sub || []).join("").length)) : 0;
-  return largo > corto * 1.9 ? 1 : n === 2 || n === 4 || largo > corto || (corto && palabra > 9) || palabra > 13 ? 2 : 3;
+export const HAN = /\p{Script=Han}/u;
+// Para comparar frases: sin signos, espacios ni mayúsculas
+export const desnudo = (s) => limpio(s).replace(/[«»"“”\s.,;¡!¿?]/g, "").toLowerCase();
+// Rótulos que ordenan la hoja («Ejemplos», «Para preguntar», «11 al 15»): no son español para decir, no llevan altavoz
+export const esRotulo = (s) => /^(ejemplos?|(in)?correcto|\d+ al \d+|para (preguntar|pedir|responder|contestar|saludar|despedirse|expresar|hablar|decir|dar|presentar(se)?)\b[^.:;¿?¡!,]*)$/i.test(limpio(s).trim());
+export const sinParentesis = (s) => limpio(s).replace(/\s*[（(][^）)]*[）)]\s*/g, " ").trim();
+export const clave = (s) =>
+  sinParentesis(s)
+    .toLowerCase()
+    .replace(/[«»"“”.,;:!?¡¿…]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+// «Mascotas comunes» en vez de «MASCOTAS COMUNES»
+const PROPIOS = /(?<![\p{L}])(españa|méxico|argentina|colombia|perú|china|madrid|barcelona|sevilla|pekín|américa|europa|navidad)(?![\p{L}])/gu;
+export const frase = (s) => {
+  const t = limpio(s);
+  const sinNotas = t.replace(/\([^)]*\)/g, "");
+  return t.length > 3 && sinNotas === sinNotas.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(sinNotas) ? t.charAt(0) + t.slice(1).toLowerCase().replace(PROPIOS, (n) => n[0].toUpperCase() + n.slice(1)).replace(/-[aei]r(?!\p{L})/gu, (x) => x.toUpperCase()) : t;
+};
+
+
+// Traducción de un punto chino: «perro = 狗» → 狗 · «ladrar（狗）= 叫» → 叫（狗） · «我希望…» → tal cual
+function traducir(zi) {
+  const raw = limpio(zi?.raw ?? (zi ? (zi.def ? `${zi.term} = ${zi.def}` : zi.term) : ""));
+  if (!raw || !HAN.test(raw)) return { k: "", tr: "" };
+  const m = raw.match(/^(.*?)\s*[=＝→]\s*(.*)$/u);
+  if (m && HAN.test(m[2]) && !HAN.test(sinParentesis(m[1]))) {
+    const nota = (m[1].match(/[（(]([^）)]*\p{Script=Han}[^）)]*)[）)]/u) || [])[1];
+    return { k: clave(m[1]), tr: nota && !m[2].includes(nota) ? `${m[2]}（${nota}）` : m[2] };
+  }
+  const lat = raw.match(/^([A-Za-zÁÉÍÓÚÑÜáéíóúñü¿¡'\s/,-]{2,}?)\s*[（(:：]?\s*(\p{Script=Han}.*)$/u);
+  // «Voseo：在…» o «perro 狗»: la palabra y su explicación. «-AR动词…», «usted 按照 él…»: una frase entera
+  const suelta = lat && (/^\s*[（(:：]/.test(raw.slice(lat[1].length)) || (/^\s/.test(raw.slice(lat[1].length)) && lat[2].length <= 12 && !/[a-z]/i.test(lat[2])));
+  if (suelta && /[a-z]/i.test(lat[1])) return { k: clave(lat[1]), tr: lat[2].replace(/[）)]$/, ""), raw };
+  return { k: "", tr: raw };
+}
+export function traducciones(esItems = [], zhItems = []) {
+  const zs = zhItems.map(traducir);
+  const mapa = new Map(zs.filter((z) => z.k).reverse().map((z) => [z.k, z.tr]));
+  // Si la línea china empieza por otra palabra («PayPal提供…», «-AR动词»), esa palabra es parte de la frase: va entera
+  return esItems.map((x, i) => (zs[i]?.k && [clave(x.raw ?? x.term), clave(x.term)].includes(zs[i].k) && zs[i].tr) || mapa.get(clave(x.raw ?? x.term)) || mapa.get(clave(x.term)) || (zs[i] && (!zs[i].k || zhItems.length === esItems.length) ? zs[i].raw || zs[i].tr : ""));
+}
+
+// «VERBOS -ER: quita la -ER, añade -E» → título y regla
+export function partirTitulo(t) {
+  const m = limpio(t).match(/^([^:]{3,44}):\s+(.{4,})$/);
+  // «Verbos regulares (ej: HABLAR)»: los dos puntos de dentro del paréntesis no separan nada
+  return m && !/\([^)]*$/.test(m[1]) ? [frase(m[1]), m[2].charAt(0).toUpperCase() + m[2].slice(1)] : [frase(t), null];
 }

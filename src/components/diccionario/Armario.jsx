@@ -1,10 +1,11 @@
 import * as React from "react";
 import { HeartIcon } from "lucide-react";
 import { PiezaFoto } from "./Pieza.jsx";
+import { sinMovimiento } from "../herramientas/comun.jsx";
 import { trozo } from "../../lib/buscadorDiccionario.js";
 import { temaZh } from "../../lib/temasDiccionario.js";
 
-// El armario de cajones (百子柜). Solo se pintan las baldas que se ven: hay 3600 palabras.
+// Las palabras cuelgan como tablillas de los deseos (许愿牌), una fila por cordón. Solo se pintan las baldas que se ven: hay 3600 palabras.
 // filas de entrada: [{ titulo: [es, zh], nota? }, { cajones: [entrada…] }, { temas: [{ tema, niveles, n }…] }, { ancho: nodo, alto }]
 const ALFABETO = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
 const ALTO_TITULO = 50;
@@ -30,16 +31,15 @@ const Marca = ({ texto, q }) => {
 };
 const tamano = (t) => (t.length > 22 ? "s" : t.length > 13 || t.split(" ").some((p) => p.length > 12) ? "m" : undefined);
 
-const Cajon = React.memo(function Cajon({ e, abierto, guardada, q, onAbrir }) {
+const Cajon = React.memo(function Cajon({ e, i, abierto, guardada, q, onAbrir }) {
   return (
-    <button type="button" className="bt34-cajon" data-k={e.k || undefined} data-id={e.id} aria-current={abierto || undefined} onClick={(ev) => onAbrir(e, ev.currentTarget)}>
-      <span className="bt34-hueco" aria-hidden="true" />
+    <button type="button" className="bt34-cajon" style={{ "--i": i }} data-k={e.k || undefined} data-id={e.id} aria-current={abierto || undefined} onClick={(ev) => onAbrir(e, ev.currentTarget)}>
       <span className="bt34-frente">
         <span className="bt34-etiqueta" data-t={tamano(e.es)}>
           <b><Marca texto={e.es} q={q} /></b>
           <span lang="zh-CN"><Marca texto={e.zhs.slice(0, 2).join("；")} q={q} /></span>
         </span>
-        <i className="bt34-tirador" aria-hidden="true" />
+        <i className="bt34-borla" aria-hidden="true" />
         <small className="bt34-nivel" data-nivel={e.k} translate="no">{e.k}</small>
         {guardada && <HeartIcon className="bt34-cajon__cor" size={16} fill="currentColor" aria-label="Guardada · 已收藏" />}
       </span>
@@ -47,16 +47,15 @@ const Cajon = React.memo(function Cajon({ e, abierto, guardada, q, onAbrir }) {
   );
 });
 
-function CajonTema({ t, onTema }) {
+function CajonTema({ t, i, onTema }) {
   return (
-    <button type="button" className="bt34-cajon is-tema" data-k={t.k} onClick={(ev) => onTema(t.tema, ev.currentTarget)}>
+    <button type="button" className="bt34-cajon is-tema" style={{ "--i": i }} data-k={t.k} onClick={(ev) => onTema(t.tema, ev.currentTarget)}>
       <span className="bt34-frente">
         <span className="bt34-nicho"><PiezaFoto tema={t.tema} /></span>
         <span className="bt34-etiqueta">
           <span lang="zh-CN">{temaZh(t.tema) || t.tema}</span>
           <b>{t.tema}</b>
         </span>
-        <i className="bt34-tirador" aria-hidden="true" />
         <small className="bt34-cuantas">{t.n}<span className="bt34-oculto"> palabras · 个单词</span></small>
       </span>
     </button>
@@ -69,7 +68,7 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
   const [arriba, setArriba] = React.useState(0);
   const [lupa, setLupa] = React.useState("");
   const cols = Math.max(2, Math.min(5, Math.floor(medida.w / (modo === "movil" ? 160 : 205))));
-  const { filas, alto } = React.useMemo(() => baldas(bloques, cols, modo === "movil" ? 106 : 112, modo === "movil" ? 186 : 194), [bloques, cols, modo]);
+  const { filas, alto } = React.useMemo(() => baldas(bloques, cols, modo === "movil" ? 122 : 142, modo === "movil" ? 196 : 226), [bloques, cols, modo]);
 
   React.useLayoutEffect(() => {
     const n = caja.current, medir = () => setMedida((m) => (m.w === n.clientWidth && m.h === n.clientHeight ? m : { w: n.clientWidth, h: n.clientHeight }));
@@ -88,6 +87,27 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
     caja.current.scrollTop = y;
     setArriba(y);
   }, [clave]);
+
+  // Al pasar la lista, las tablillas se balancean con el tirón y se paran solas
+  const vaiven = React.useRef({ y: 0, v: 0, a: 0, marco: 0 });
+  const tirar = (y) => {
+    const s = vaiven.current;
+    s.v += Math.max(-9, Math.min(9, (y - s.y) * 0.16));
+    s.y = y;
+    if (s.marco || sinMovimiento()) return;
+    let antes = performance.now();
+    const paso = (ya) => {
+      const dt = Math.min(0.04, Math.max(0.001, (ya - antes) / 1000));
+      antes = ya;
+      s.v += (-90 * s.a - 5 * s.v) * dt;
+      s.a = Math.max(-26, Math.min(26, s.a + s.v * dt * 6));
+      const quieto = Math.abs(s.a) < 0.15 && Math.abs(s.v) < 0.4;
+      caja.current?.style.setProperty("--tiron", quieto ? "0deg" : `${s.a.toFixed(2)}deg`);
+      s.marco = quieto || !caja.current ? ((s.a = s.v = 0), 0) : requestAnimationFrame(paso);
+    };
+    s.marco = requestAnimationFrame(paso);
+  };
+  React.useEffect(() => () => cancelAnimationFrame(vaiven.current.marco), []);
 
   const filaDe = (id) => filas.find((f) => f.tipo === "palabras" && f.lista.some((e) => e.id === id));
   const irA = (f, centrar) => {
@@ -143,6 +163,7 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
           const y = ev.currentTarget.scrollTop;
           memoria.current.set(clave, y);
           setArriba(y);
+          tirar(y);
         }}
       >
         {!vacio && <div key={clave.startsWith("q:") ? "q" : clave} className="bt34-fondo-armario" style={{ height: alto, "--cols": cols }}>
@@ -155,11 +176,11 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
               <div key={`n${f.y}`} className="bt34-balda is-nodo" style={{ top: f.y, height: f.mundo ? 96 : f.alto }}>{f.nodo}</div>
             ) : (
               <div key={f.clave} className="bt34-balda" style={{ top: f.y, height: f.mundo ? 96 : f.alto }}>
-                {f.lista.map((x) =>
+                {f.lista.map((x, i) =>
                   f.tipo === "temas" ? (
-                    <CajonTema key={x.tema} t={x} onTema={onTema} />
+                    <CajonTema key={x.tema} t={x} i={i + f.desde / cols} onTema={onTema} />
                   ) : (
-                    <Cajon key={x.id} e={x} abierto={x.id === abierta} guardada={esGuardada(x.es)} q={q} onAbrir={onAbrir} />
+                    <Cajon key={x.id} e={x} i={i + (f.desde / cols) % 7} abierto={x.id === abierta} guardada={esGuardada(x.es)} q={q} onAbrir={onAbrir} />
                   ),
                 )}
               </div>

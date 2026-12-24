@@ -43,11 +43,13 @@ export function Tablilla({ familia, silaba, paso, momento, aviso, resultado, oid
       </Marco>
     );
   }
+  const yaBien = sinVoz && <button type="button" className="ve35-boton" onClick={onBien}><ThumbsUpIcon size={18} aria-hidden="true" /> Ya lo he dicho bien <Zh>我说对了</Zh></button>;
+  if (paso.kind !== "silaba") return yaBien ? <Marco clase="is-corta" llave="ya">{yaBien}</Marco> : null; // las palabras están en la repisa: el valle queda libre
   const vocal = VOCALES[partes(silaba.s)[1].slice(-1).normalize("NFD")[0]], enVocal = (momento === "vocal" || !a.c.length) && vocal, truco = trucoDe(familia, silaba.s);
   const [lugar, modo] = enVocal ? [vocal, a.c.length ? ["El aire sale libre", "气流畅通"] : a.modo] : [a.lugar, a.modo], vibra = enVocal || sonora(familia.id);
   return (
     <Marco clase="is-boca" llave={`boca${paso.es}`}>
-      <h2>{paso.kind === "silaba" ? <span>Di solo «{silaba.s}» <Zh>只说“{silaba.s}”</Zh></span> : paso.kind === "palabra" ? <span>Di la palabra <Zh>说这个词</Zh></span> : <span>Di la frase <Zh>说这句话</Zh></span>}</h2>
+      <h2><span>Di solo «{silaba.s}» <Zh>只说“{silaba.s}”</Zh></span></h2>
       <ul>
         <li><i className="ve35-punto" aria-hidden="true" /><span>{lugar[0]} <Zh>{lugar[1]}</Zh></span></li>
         <li><i className="ve35-soplo" aria-hidden="true" /><span>{modo[0][0].toUpperCase() + modo[0].slice(1)} <Zh>{modo[1]}</Zh></span></li>
@@ -60,7 +62,7 @@ export function Tablilla({ familia, silaba, paso, momento, aviso, resultado, oid
         <p>{(truco || [familia.pista])[0]}</p>
         <p lang="zh-Hans">{truco ? truco[1] : familia.consejoZh}</p>
       </div>
-      {sinVoz && <button type="button" className="ve35-boton" onClick={onBien}><ThumbsUpIcon size={18} aria-hidden="true" /> Ya lo he dicho bien <Zh>我说对了</Zh></button>}
+      {yaBien}
     </Marco>
   );
 }

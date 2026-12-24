@@ -3,12 +3,12 @@ import { construirPrompt, contarPalabras, aplicarPenalizaciones } from "../lib/c
 import { AwardIcon, LightbulbIcon, StarIcon, FileTextIcon, CircleAlertIcon } from "lucide-react";
 import * as React from "react";
 import { deepseekFetch } from "../lib/deepseekClient.js";
-import { CuotaIA } from "./ui/CuotaIA.jsx";
+import { esFalloApi } from "../lib/apiIA.js";
+import { EstadoIA } from "./ui/EstadoIA.jsx";
 const k = 10000;
 const x = "dele_tokens_used";
 const h = "dele_tokens_date";
 const T = "https://api.deepseek.com/chat/completions";
-const model = "deepseek-chat";
 function R() {
   const t = new Date().toDateString();
   if (localStorage.getItem(h) !== t) {
@@ -28,8 +28,8 @@ function useO() {
   };
 }
 // Si la IA falla no se inventa una nota: se muestra «no corregido»
-function D(t, a) {
-  return { fallo: true, mensaje: a || "无法连接到批改服务，请稍后再试。", nivelCERL: t || "A2" };
+function D(t, a, codigo) {
+  return { fallo: true, codigo, mensaje: a || "无法连接到批改服务，请稍后再试。", nivelCERL: t || "A2" };
 }
 function L(t) {
   const a = t.indexOf("{");
@@ -61,7 +61,6 @@ export function u() {
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              model,
               messages: [
                 {
                   role: "system",
@@ -78,7 +77,7 @@ export function u() {
           });
           if (!c.ok) {
             const e = await c.json().catch(() => ({}));
-            throw new Error(e.error?.message || `API error ${c.status}`);
+            throw Object.assign(new Error(e.error?.message || `API error ${c.status}`), { codigo: e.error?.code });
           }
           const u = (await c.json())?.choices?.[0]?.message?.content;
           if (!u) {
@@ -127,7 +126,7 @@ export function u() {
           setIsCorrecting(false);
           const c = error instanceof Error ? error.message : "Unknown error";
           return {
-            data: D(l, `批改服务暂时不可用 (${c})`),
+            data: esFalloApi(error?.codigo) ? D(l, c, error.codigo) : D(l, `批改服务暂时不可用 (${c})`),
           };
         }
       },
@@ -156,7 +155,7 @@ function Reescritura({ data }) {
           <button className="wel-btn red" onClick={() => setOpen(true)}>
             ✍️ Reescribir con la corrección · 根据批改重写
           </button>
-          <CuotaIA className="corr-cuota" />
+          <EstadoIA className="corr-cuota" />
         </>
       ) : (
         <>
@@ -203,8 +202,8 @@ function MComponent({ data }) {
       <div className="corr-fallo">
         <b>No se ha podido corregir · 暂时无法批改</b>
         <p>{data.mensaje}</p>
-        <small>No se ha puesto ninguna nota. Inténtalo de nuevo en unos minutos. · 未给出分数，请稍后重试。</small>
-        <CuotaIA />
+        {!esFalloApi(data.codigo) && <small>No se ha puesto ninguna nota. Inténtalo de nuevo en unos minutos. · 未给出分数，请稍后重试。</small>}
+        <EstadoIA />
       </div>
     );
   const data_puntuacion = data.puntuacion;

@@ -1,15 +1,12 @@
 // v34 · La clase es una sesión guiada: un pabellón con seis salas (学 词 课 话 练 考). La unidad es una pantalla de inicio
 // y cada sala se abre a pantalla completa cruzando su puerta, en todos los tamaños.
-import "../styles/v22-volteo.css";
-import "../styles/v30-guia.css";
 import "../styles/v14-fix-juegos.css";
 import "../styles/v12-clases.css";
 import "../styles/v34-unidades-unidad.css";
+import "../styles/v36-unidades-lago.css";
 import "../styles/v34-unidades-salas.css";
-import "../styles/v34-unidades-teoria.css";
-import "../styles/v34-unidades-fichas.css";
+import "../styles/v34-unidades-guia.css";
 import "../styles/v34-unidades-escena.css";
-import "../styles/v34-unidades-escenas.css";
 import * as React from "react";
 import { useParams, useSearchParams } from "react-router";
 import { createPortal } from "react-dom";
@@ -28,6 +25,8 @@ import { useAmplio } from "../components/camino/util.jsx";
 import { BandaCuaderno } from "../components/impresion/BotonCuaderno.jsx";
 import { HojaInferior } from "../components/app/HojaInferior.jsx";
 import { PortadaClase } from "../components/unidad/PortadaClase.jsx";
+import { Lago } from "../components/unidad/lago/Lago.jsx";
+import { Isla } from "../components/unidad/lago/Isla.jsx";
 import { Fachada } from "../components/unidad/Fachada.jsx";
 import { SalaCapa } from "../components/unidad/Sala.jsx";
 import { MasUnidad } from "../components/unidad/MasUnidad.jsx";
@@ -169,8 +168,8 @@ function Unidad({ numero, meta }) {
   const firma = JSON.stringify(estados);
   const estadosEstables = React.useMemo(() => estados, [firma]);
 
-  // ---- El sello recién ganado: se estampa en su puerta y una gota de oro sube al medallón ----
-  const refMedallon = React.useRef(null);
+  // ---- El sello recién ganado: se estampa en su puerta y una gota de oro sube al sol de la cabecera ----
+  const refSol = React.useRef(null);
   const antes = React.useRef(null);
   const [recien, setRecien] = React.useState(null);
   const [late, setLate] = React.useState(0);
@@ -195,7 +194,7 @@ function Unidad({ numero, meta }) {
     const desde = document.querySelector(`#tab-${nuevo || "lecciones"} .un34u-vano`);
     const t = setTimeout(() => {
       if (!sube) return setPct(progreso.pct);
-      volarOro(desde, refMedallon.current).then(() => {
+      volarOro(desde, refSol.current).then(() => {
         if (!vivo) return;
         setPct(progreso.pct);
         setLate((n) => n + 1);
@@ -288,7 +287,7 @@ function Unidad({ numero, meta }) {
     <p className="un34u-vacio">Cargando… · 加载中</p>
   ) : sala === "guia" ? (
     mod.teoria?.length ? (
-      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
+      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} titulo={meta.titulo.split(" - ")[0]} tituloZh={meta.tituloChino?.split(" - ")[0]} clase={clase} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
     ) : (
       <>
         <p className="un34u-vacio">Esta clase no tiene teoría nueva · 本课没有新语法</p>
@@ -342,15 +341,18 @@ function Unidad({ numero, meta }) {
       info={info}
       cta={cta}
       enFinal={sala === "examen" && modoExamen === "unidad"}
-      refMedallon={refMedallon}
+      refSol={refSol}
       late={late}
       onElegir={irAClase}
       onFinal={abrirFinal}
       hoja={!amplio}
     />
   );
+  // Encendidos: el pabellón que toca ahora y, más bajo, los terminados
+  const ahora = !estado.completada && nextIdx >= 0 ? "lecciones" : null;
+  const luces = SALAS.map((s) => (s.id === ahora ? 1 : estadosEstables[s.id]?.hecho ? 0.55 : 0)).join();
   const fachada = (
-    <Fachada nivel={meta.nivel} estados={estadosEstables} toca={!estado.completada && nextIdx >= 0 ? "lecciones" : null} recien={recien} onEntrar={entrar} />
+    <Fachada estados={estadosEstables} toca={ahora} recien={recien} onEntrar={entrar} />
   );
   const secundario = (
     <MasUnidad
@@ -373,28 +375,22 @@ function Unidad({ numero, meta }) {
   return (
     <LightShell>
       <div className={`un34u un34u-pagina gm-no-adapt ${amplio ? "amplia" : "movil"}`} data-nivel={meta.nivel}>
+        <div className="un34p-escena es-entrada" data-nivel={meta.nivel}>
+          <Lago nivel={meta.nivel} luces={luces} tapado={!!sala} />
+          <Isla unidad={numero} />
+          {portada}
+          {fachada}
+        </div>
         {amplio ? (
-          <>
-            <div className="un34u-escenario">
-              {portada}
-              {fachada}
-            </div>
-            {secundario}
-          </>
+          secundario
         ) : (
-          <>
-            <div className="un34u-escenario">
-              {portada}
-              {fachada}
-            </div>
-            <button type="button" className="un34u-masboton" onClick={() => setMas(true)} aria-haspopup="dialog">
-              <MoreHorizontalIcon size={22} aria-hidden="true" /> Cuaderno y más · <span lang="zh">学习册与更多</span>
-            </button>
-          </>
+          <button type="button" className="un34u-masboton" onClick={() => setMas(true)} aria-haspopup="dialog">
+            <MoreHorizontalIcon size={22} aria-hidden="true" /> Cuaderno y más · <span lang="zh">学习册与更多</span>
+          </button>
         )}
       </div>
       {sala && (
-        <SalaCapa sala={sala} origen={origen} estados={estados} ancha={amplio} onCambiar={cambiar} rectDe={(id) => document.querySelector(`#tab-${id} .un34u-vano`)?.getBoundingClientRect() || null} onCerrada={() => setSala(null)}>
+        <SalaCapa sala={sala} nivel={meta.nivel} tapada={Boolean(lesson || dialog || playStory)} origen={origen} estados={estados} ancha={amplio} onCambiar={cambiar} rectDe={(id) => document.querySelector(`#tab-${id} .un34u-vano`)?.getBoundingClientRect() || null} onCerrada={() => setSala(null)}>
           {contenido}
         </SalaCapa>
       )}

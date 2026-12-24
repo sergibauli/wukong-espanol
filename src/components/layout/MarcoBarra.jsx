@@ -3,7 +3,7 @@ import { IconoMarco } from "./IconosMarco.jsx";
 import { alternarPlegado, esMac, Ranura } from "./marco.js";
 import { EstadoGuardado } from "../ui/EstadoGuardado.jsx";
 import { Guirnalda } from "../navidad/Guirnalda.jsx";
-import { Marcador } from "./Marcador.jsx";
+import { BotonApiIA } from "../ui/EstadoIA.jsx";
 
 export function MarcoBarra({ titulo, raiz, onVolver, plegado, onBuscar }) {
   const [es, zh] = titulo;
@@ -46,7 +46,7 @@ export function MarcoBarra({ titulo, raiz, onVolver, plegado, onBuscar }) {
         <Ranura nombre="temporada" />
         <Ranura nombre="mono" />
         <EstadoGuardado />
-        <Marcador />
+        <BotonApiIA />
       </div>
       <Guirnalda />
     </header>

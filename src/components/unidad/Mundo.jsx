@@ -89,8 +89,6 @@ export const Escena = React.memo(function Escena({ nivel, guion }) {
   return (
     <div className="un34m" data-nivel={n} aria-hidden="true">
       <canvas className="un34m-lienzo" ref={lienzo} />
-      <i className="un34m-cine" />
-      <i className="un34m-cine un34m-cine--b" />
     </div>
   );
 });

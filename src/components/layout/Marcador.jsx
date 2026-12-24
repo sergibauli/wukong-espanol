@@ -1,11 +1,7 @@
-// Racha, XP y vidas como fichas, y el anillo de la meta de hoy. Los usan la barra superior (PC, tableta y móvil),
-// el menú lateral y la hoja «Más». Todo sale de useGame() y getStreak().
+// Racha, XP y vidas como fichas (hoja «Más») y el anillo de la meta de hoy (también en el menú lateral).
 import * as React from "react";
-import { Link } from "react-router";
 import { IconoMarco } from "./IconosMarco.jsx";
 import { useGame } from "../../lib/gamification.js";
-import { getStreak } from "../../lib/streak.js";
-import { precargar } from "../../lib/precarga.js";
 
 const corto = (n) => (n >= 10000 ? `${(Math.floor(n / 100) / 10).toLocaleString("es-ES")}k` : n);
 
@@ -34,18 +30,6 @@ export function Ficha({ clase, icono, valor, titulo, tamano = 20, children }) {
       <b translate="no">{corto(valor)}</b>
       {children}
     </span>
-  );
-}
-
-export function Marcador({ tamano = 20 }) {
-  const g = useGame();
-  const racha = getStreak();
-  return (
-    <Link to="/mi-dele" className="wkm-marcador" aria-label={`Racha ${racha}, ${g.xp} XP, ${g.hearts} vidas · 连续天数 ${racha}, 经验 ${g.xp}, 生命 ${g.hearts}`} onPointerEnter={() => precargar("/mi-dele")}>
-      <Ficha clase="racha" icono="racha" valor={racha} titulo="Racha · 连续天数" tamano={tamano} />
-      <Ficha clase="xp" icono="xp" valor={g.xp} titulo={`Nivel ${g.level}: ${g.into}/${g.need} XP`} tamano={tamano} />
-      <Ficha clase="vidas" icono="vidas" valor={g.hearts} titulo="Vidas · 生命" tamano={tamano} />
-    </Link>
   );
 }
 

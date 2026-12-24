@@ -18,7 +18,7 @@ import * as React from "react";
 import TextoDele from "../../components/dele/TextoDele.jsx";
 import { createPortal } from "react-dom";
 import { FileDownIcon } from "lucide-react";
-import { CuotaIA } from "../../components/ui/CuotaIA.jsx";
+import { EstadoIA } from "../../components/ui/EstadoIA.jsx";
 import ImpresionExamen from "../../components/examen/ImpresionExamen.jsx";
 import { CapaImpresion } from "../../components/impresion/BotonImprimir.jsx";
 import { useDescargaProtegida } from "../../components/impresion/PuertaDescarga.jsx";
@@ -27,7 +27,7 @@ import {
   resaltarFrase,
 } from "../../components/examen/SalaExamen.jsx";
 import { AvisoBorrar, AvisoPendientes, MapaPreguntas } from "../../components/examen/MapaSala.jsx";
-import { Atril, BarraPulgar, CapaSala, Viga } from "../../components/examen/nueva/Marco.jsx";
+import { Atril, BarraPulgar, CapaSala, Viga, useSigueAbajo } from "../../components/examen/nueva/Marco.jsx";
 import { Perla, useSalaAncha } from "../../components/examen/nueva/Perla.jsx";
 import { PanelLectura, Pliego, verEnRollo } from "../../components/examen/nueva/Pliego.jsx";
 import { Pregunta, esDeLetras, letraDe, ordenDe } from "../../components/examen/nueva/Pregunta.jsx";
@@ -1021,7 +1021,9 @@ function IaComponent() {
   // El dorado es de «Siguiente»; con todo contestado y sin entregar, pasa a «Entregar / Corregir»
   const contestadas = todasPreguntas.filter((p) => j[p.key] !== undefined).length;
   const completa = todasPreguntas.length > 0 && contestadas === todasPreguntas.length && !corregida;
-  if (completa ? proxima : !proxima && !corregida) siguiente.madera = true;
+  // En práctica, con una opción elegida y sin comprobar, lo que toca es comprobarla
+  const tocaComprobar = !!item && !modoExamen && !revelada && j[claveActual] !== undefined && !completa;
+  if (completa ? proxima : (!proxima && !corregida) || tocaComprobar) siguiente.madera = true;
   // Progreso: la perla del pergamino (y, sin pergamino, el hilo de la viga). En escritura, palabras de la tarea frente al mínimo pedido.
   const progreso =
     numPrueba <= 2
@@ -1081,6 +1083,7 @@ function IaComponent() {
       onConsigna={() => setHoja("consigna")}
       anterior={anterior}
       siguiente={siguiente}
+      tocaComprobar={tocaComprobar}
     />
   );
   // Teclado: A, B, C… o 1, 2, 3… eligen; Intro comprueba; las flechas cambian de pregunta
@@ -1149,7 +1152,7 @@ function IaComponent() {
   return (
     <>
       <CapaSala nivel={nivel} prueba={numPrueba} raiz={salaRef} data-largo={numPrueba === 1 && largo ? "" : undefined} data-texto={numPrueba === 2 && textoAudio && (!modoExamen || O) ? "" : undefined} data-entrada="lista" data-nota={numPrueba === "claves" ? estadoNota(apto) : undefined} style={{ "--avance": Math.round((progreso || 0) * 100) / 100 }}>
-        <Viga nivel={nivel} modelo={examen.modelo} volverA={`/oficial/${nivel}`} modo={modo} prueba={numPrueba} tarea={tareaActual ? idxTarea + 1 : 0} tareas={tareasActuales.length} pruebas={pruebasCabecera} onPrueba={cambiarPrueba} reloj={reloj} accion={accion} onMenu={() => setHoja("opciones")} />
+        <Viga nivel={nivel} modelo={examen.modelo} volverA={`/oficial/${nivel}`} modo={modo} prueba={numPrueba} tarea={tareaActual ? idxTarea + 1 : 0} tareas={tareasActuales.length} pruebas={pruebasCabecera} onPrueba={cambiarPrueba} reloj={reloj} accion={accion} onMenu={() => setHoja("opciones")} onModo={() => setHoja("opciones")} />
         <main className="de34n-escena">
           {numPrueba === 1 && item && (
             <>
@@ -1199,12 +1202,13 @@ function IaComponent() {
               {perla}
               </div>
               <section className="de34n-col" aria-label="Qué tienes que escribir · 写作要求">
-                <div key={claveEsc} className="de34n-col-corre">{encargo}</div>
+                <ColumnaSigue key={claveEsc}>{encargo}</ColumnaSigue>
               </section>
             </>
           )}
           {numPrueba === "claves" && (
             <NotaEdicto
+              nivel={nivel}
               key={`${pLect}|${pAud}|${pEsc}|${pOral}`}
               raiz={clasicaRef}
               pruebas={[1, 2, 3, 4].map((num) => {
@@ -1317,7 +1321,9 @@ function IaComponent() {
             item
               ? modoExamen || corregida || (proxima && todasPreguntas.every((p) => j[p.key] !== undefined)) // todo contestado: a la vista, corregir
                 ? proxima ? { ...accion, manda: completa } : null
-                : { es: "Comprobar", zh: "检查", fin: revelada || j[claveActual] === undefined, onClick: comprobar }
+                : revelada
+                  ? null // ya comprobada: «Siguiente» se queda con todo el ancho
+                  : { es: "Comprobar", zh: "检查", fin: j[claveActual] === undefined, manda: tocaComprobar, onClick: comprobar }
               : claveEsc
                 ? P[claveEsc] && !isCorrecting
                   ? { es: "Corrección", zh: "批改结果", onClick: () => setHoja("correccion") }
@@ -1355,7 +1361,7 @@ function IaComponent() {
             <button key={id} type="button" className="de34s-btn" onClick={() => setHoja(id)}>{es} <span lang="zh-CN">{zh}</span></button>
           ))}
         </div>
-        <CuotaIA />
+        <EstadoIA />
       </HojaInferior>
       <HojaInferior abierta={hoja === "cuadernillo"} onCerrar={cerrarHoja} titulo="Cuadernillo del candidato" subtitulo="考生手册" className="de34s-hoja de34n-hoja-ancha">
         {tareaActual?.cuadernilloCandidato && <TextoDele texto={tareaActual.cuadernilloCandidato} variante="compacto" />}
@@ -1426,6 +1432,11 @@ function IaComponent() {
         )}
     </>
   );
+}
+function ColumnaSigue({ children }) {
+  const caja = React.useRef(null);
+  useSigueAbajo(caja);
+  return <div ref={caja} className="de34n-col-corre">{children}</div>;
 }
 const NOMBRES_AUDIO = { grupo: ["Audio de la tarea", "本项音频"] };
 const nombreAudio = (segmentos) => (i) => (segmentos.length === 1 ? NOMBRES_AUDIO.grupo : [`Audio ${segmentos[i]?.numero || i + 1}`, `第${segmentos[i]?.numero || i + 1}段音频`]);
