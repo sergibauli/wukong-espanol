@@ -8,7 +8,7 @@
 .un34t-sala { flex: 1; min-height: 0; display: flex; }
 .un34t-guia { display: none; }
 .un34t-marco { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; }
-.un34t-lectura { container: un34sala / inline-size; flex: 1; min-width: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c8961e transparent; background: #fff8e8; }
+.un34t-lectura { container: un34sala / inline-size; flex: 1; min-width: 0; overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none; scrollbar-width: thin; scrollbar-color: #c8961e transparent; background: #fff8e8; }
 .un34u .un34t-lectura:focus-visible { outline: 3px solid var(--oro-d); outline-offset: -4px; box-shadow: none; }
 .un34t-lectura .un34u-gesto { margin: 16px 16px 0; }
 .un34t-punto { padding-bottom: 26px; }
@@ -253,3 +253,12 @@
 
 .un34t-color { flex: none; width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 38%), radial-gradient(circle at 62% 74%, rgba(20, 3, 8, .28), rgba(20, 3, 8, 0) 58%), var(--tono); box-shadow: inset 0 0 0 1px rgba(60, 30, 10, .2), 0 7px 12px rgba(60, 30, 10, .24); }
 .placas .un34t-color { width: 36px; height: 36px; }
+
+/* Ficha sin definición: el rótulo la llena entera */
+.un34t-usos .un34t-uso__in:has(> span:empty) { padding-bottom: 0; }
+.un34t-usos .un34t-uso__in > span:empty { display: none; }
+.un34t-usos .un34t-uso__in > b:has(+ span:empty) { display: grid; align-content: center; height: 100%; margin: 0; }
+
+/* Una tabla ancha se desliza de lado; sus palabras no se parten */
+.un34t-cap .gx-tabla :is(th, td), .un34t-cap .gx-tabla :is(th, td) * { overflow-wrap: normal; word-break: normal; hyphens: none; }
+@container un34sala (max-width: 619.9px) { .ud .un34t-cap .gx-tabla :is(th, td), .un34t-lectura.ud .gx-tabla :is(th, td) { min-width: 84px; padding-inline: 10px; } }
