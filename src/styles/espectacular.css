@@ -57,7 +57,6 @@
 .cuota-ia-perlas i.on { background: radial-gradient(circle at 35% 30%, #fff3cf, #f2c14e 55%, #c8901e); box-shadow: 0 0 6px rgba(242,193,78,.8); }
 .cuota-ia.agotada { background: linear-gradient(135deg, #8f0c21, #5e0614); }
 .corr-cuota { margin-left: 10px; vertical-align: middle; }
-.oe-cuota { margin-bottom: 14px; }
 
 /* ---------- Unidades (/modulos): el viaje por niveles ---------- */
 .un { max-width: 1160px; margin: 0 auto; padding: 14px 18px 120px; font-family: var(--im-font-ui); }

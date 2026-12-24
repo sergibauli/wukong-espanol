@@ -30,7 +30,8 @@ export default function precargaSecciones() {
       const mapa = {};
       for (const [, ruta, rel] of secciones) {
         const id = resolve('src', rel);
-        const pagina = chunks.find((c) => c.facadeModuleId === id);
+        // Si otra sección comparte trozos con la página, Vite la mete en un trozo sin «fachada»: se busca por contenido
+        const pagina = chunks.find((c) => c.facadeModuleId === id) || chunks.find((c) => c.moduleIds?.includes(id));
         if (!pagina) continue;
         const js = new Set();
         recorrer(pagina.fileName, js);

@@ -79,15 +79,6 @@
    Índice A–Z (40 px en móvil, 34 px en tableta horizontal), estrella «Guardar en Memoria» (40/31 px),
    «+N temas» (35 px) y buscador (42 px). La estrella conserva su tamaño visible: el resto es
    borde transparente que solo amplía la zona de toque. */
-@media (pointer: coarse) {
-  .dz.dz .dz-abc { gap: 6px; }
-  .dz.dz .dz-abc button { min-width: 44px; height: 44px; }
-  .dz.dz .dz-ficha__fav { right: 2px; bottom: 2px; width: 44px; height: 44px; border: 8px solid transparent; background-clip: padding-box; }
-  .dz.dz .dz-tema-mas { min-height: 44px; }
-  .dz.dz .dz-sugerencias button { min-height: 44px; }
-  .dz.dz .dz-buscador__borrar { min-width: 44px; min-height: 44px; }
-  .dz.dz .dz-buscar, .dz.dz input[type="search"] { min-height: 44px; }
-}
 
 /* Ruta en móvil: el panel lateral (racha, metas, logros: ~800 nodos) queda al final de una página de ~17 000 px.
    El navegador no lo calcula ni lo pinta hasta que se acerca (igual que las unidades: v20-fluidez.css). */
@@ -159,8 +150,6 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
 }
 
 /* Lección: «Salir» (42 px) y «Escuchar» de las preguntas (39–40 px) a 44 px de zona táctil */
-.lp-root .ej-oir, .lp-root .ej-gong__btn { min-width: 44px; min-height: 44px; }
-.lp-root .ej-pista-btn { min-height: 44px; }
 
 /* Sala de examen y Mi progreso en pantallas táctiles: navegación entre preguntas, tamaño de letra y filtros a 44 px */
 @media (pointer: coarse) {

@@ -23,8 +23,6 @@
   .ud .v27-sala__txt small { font-size: 12px; }
 
   /* ---------- Ejercicios (LessonPlayer) ---------- */
-  .lp-root .ej-gong__lento { min-height: 40px; }
-  .lp-root .ej-mono__bocadillo .ej-oir { width: 40px; height: 40px; }
 }
 
 /* Tableta: la portada de la unidad ocupaba 620px casi vacíos; más baja, el mapa y las pestañas asoman en la primera pantalla */
@@ -50,19 +48,10 @@
 /* Lección con el móvil tumbado (844×390): entre la barra de progreso y «Entendido» quedaban ~230 px
    y la tarjeta de palabra nueva (534 px de alto) quedaba tapada por el botón. Cabecera y pie más bajos,
    y la tarjeta de palabra en dos columnas (emoji a la izquierda, palabra y botones a la derecha). */
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  .lp-root .ej-cabecera { margin-bottom: 2px; scale: 0.85; }
-}
 /* Ejercicios de la lección con el móvil tumbado: enunciado a la izquierda, respuestas a la derecha
    (antes, pregunta arriba y opciones debajo del botón «Comprobar», fuera de la pantalla). */
 @media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
   .lp-root .pg-rollo:has(.ej) { margin-top: 10px; }
-  .lp-root .ej:not(.ej--match) { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); grid-auto-flow: row dense; column-gap: 18px; row-gap: 8px; align-items: start; }
-  .lp-root .ej:not(.ej--match) > * { grid-column: 1; min-width: 0; }
-  .lp-root .ej:not(.ej--match) > :is(.ej-opciones, .ej-sellos, .ej-cartas, .ej-escribir, .ej-teclado, .ej-tablero, .ej-fichas) { grid-column: 2; grid-row: span 3; margin-top: 0; }
-  .lp-root .ej:not(.ej--match) > .ej-cabecera { justify-self: start; }
-  .lp-root .ej .ej-enunciado { margin: 0; }
-  .lp-root .ej .ej-enunciado__es { font-size: 20px; }
-  .lp-root .ej .ej-mono__medallon { width: 56px; height: 56px; }
-  .lp-root .ej-opciones { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .lp-root .ej { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); grid-auto-flow: row dense; column-gap: 18px; row-gap: 8px; align-items: start; }
+  .lp-root .ej > * { grid-column: 1; min-width: 0; }
 }
