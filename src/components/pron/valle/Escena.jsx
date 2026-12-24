@@ -71,7 +71,7 @@ export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, sen
           // la sílaba late con la voz y la luz sale de la boca
           const raiz = c.closest(".ve35"), latido = Math.round(m.nivel * 20) / 20;
           if (raiz && latido !== e.latido) (e.latido = latido), raiz.style.setProperty("--voz", latido);
-          if (nivel > 0.15 && (golpe.current -= dt) < 0) { golpe.current = 0.07; const b = raiz?.querySelector(".ve35-cabeza")?.getBoundingClientRect(), r0 = hondo.current.getBoundingClientRect(); if (b?.width) m.soplar(b.left - r0.left + b.width * 0.93, b.top - r0.top + b.height * 0.6, cual, Math.min(0.97, t / total), nivel); }
+          if (nivel > 0.15 && (golpe.current -= dt) < 0) { golpe.current = 0.07; const b = raiz?.querySelector(".ve35-cabeza")?.getBoundingClientRect(), r0 = hondo.current.getBoundingClientRect(); if (b?.width) m.soplar(b.left - r0.left + b.width * 0.57, b.top - r0.top + b.height * 0.58, cual, Math.min(0.97, t / total), nivel); }
           if (m.medirRitmo(real) && !import.meta.env.DEV) setPlano(true);
           W = caja.w; H = caja.h;
           const [px, py] = m.enPantalla(cual, vuela ? Math.min(0.97, t / total) : 0.93);
