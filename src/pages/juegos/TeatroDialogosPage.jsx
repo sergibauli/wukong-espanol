@@ -93,7 +93,7 @@ export default function TeatroDialogosPage() {
           titulo="Teatro de diálogos"
           tituloZh="对话剧场"
           sello="剧"
-          descripcion="Sube al escenario con los diálogos de la unidad: ordena el guion, elige la réplica correcta o dobla a un personaje con tu voz. · 用单元对话登上舞台：排列台词、选择回答，或用你的声音为角色配音。"
+          descripcion="Ordena el guion, elige la réplica o pon tu voz a un personaje. · 排列台词、选择回答，或为角色配音。"
           onElegir={elegir}
         />
       </div>

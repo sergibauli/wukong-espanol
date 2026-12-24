@@ -168,7 +168,7 @@ main.game-bg button.la-paper [class*="rounded"]:has(> svg.lucide:only-child) {
 .light-page .ui-card.is-hero .ui-icon { border-radius: 50% !important; background: radial-gradient(circle at 35% 30%, #fff6dc, #f2c14e 60%, #c8961e) !important; color: #8f0c21 !important; box-shadow: 0 0 0 3px #8f5a1e, 0 0 18px rgba(242,193,78,.6) !important; }
 
 /* Títulos de juego: dorado con contorno marrón */
-main.game-bg h1 {
+main.game-bg h1:not(.jp34-h1) {
   background: linear-gradient(180deg, #fff6d0 0%, #f7d27a 45%, #d39a2c 56%, #f2c14e 100%) !important;
   -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important;
   filter: drop-shadow(1px 0 0 #6b3a12) drop-shadow(-1px 0 0 #6b3a12) drop-shadow(0 1px 0 #6b3a12) drop-shadow(0 -1px 0 #6b3a12) drop-shadow(0 3px 0 #3a1c06) drop-shadow(0 0 16px rgba(242,193,78,.5)) !important;
