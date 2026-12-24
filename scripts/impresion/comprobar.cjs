@@ -99,6 +99,7 @@ function revisar() {
           await p.evaluate(() => { const l = [...document.querySelectorAll(".ip-grupo .ip-opt:not(.cab) input")]; [0, Math.floor(l.length / 2), l.length - 1].forEach((i) => l[i].click()); });
         }
         await p.waitForSelector(".hp-pagina", { timeout: 30000 });
+        await p.evaluate(() => document.fonts.ready.then(() => 0)); // con letras lentas, revisar cuando ya han llegado
         await p.waitForTimeout(900);
         const { total, fallos } = await p.evaluate(revisar);
         if (FOTO) await p.screenshot({ path: `${DIR || "."}/${texto}.png` });
