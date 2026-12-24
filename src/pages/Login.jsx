@@ -2,8 +2,6 @@ import { LogInIcon, KeyRoundIcon, MessageCircleIcon, ArrowLeftIcon, LoaderCircle
 import * as React from "react";
 import { useNavigate, Link } from "react-router";
 import { useAppAuth } from "../lib/auth.jsx";
-import { precargar } from "../lib/precarga.js";
-import { precargarAcceso } from "../components/portada/EscenaPuerta.jsx";
 import { EscenaAcceso } from "../components/portada/EscenaAcceso.jsx";
 
 // Acceso: solo se inicia sesión con una cuenta dada por la academia (no hay registro libre).
@@ -17,18 +15,11 @@ export default function Login() {
   const [error, setError] = React.useState("");
   const [intentos, setIntentos] = React.useState(0);
   const [entrando, setEntrando] = React.useState(false);
-  // Cruza la puerta y pasa al formulario (al momento si la escena no ha cargado)
-  const refEscena = React.useRef(null);
-  const irAlFormulario = () => {
-    precargarAcceso();
-    (refEscena.current?.cruzar() ?? Promise.resolve()).then(() => navegar("/sign-in", { state: { cruce: true } }));
-  };
   const verAdmin = /admin/i.test(location.hash);
 
   React.useEffect(() => {
     if (isAuthenticated) {
       setEntrando(true);
-      precargar("/ruta");
       const espera = setTimeout(() => navegar("/dashboard"), 300);
       return () => clearTimeout(espera);
     }
@@ -46,12 +37,10 @@ export default function Login() {
 
   return (
     <EscenaAcceso
-      ref={refEscena}
       sello="入门"
       titulo="Bienvenido de nuevo"
       tituloZh="欢迎回来"
-      subtitulo="Aprende español con el Rey Mono"
-      subtituloZh="和美猴王一起学西班牙语"
+      subtitulo="Aprende español con el Rey Mono · 和美猴王一起学西班牙语"
       pie={
         <Link to="/" className="tp-btn-texto tp-acceso-volver">
           <ArrowLeftIcon size={15} aria-hidden="true" /> Portada · 首页
@@ -87,7 +76,7 @@ export default function Login() {
         </form>
       ) : (
         <div className="tp-acceso-acciones">
-          <button type="button" className="tp-btn-laca" onClick={irAlFormulario} onPointerEnter={precargarAcceso}>
+          <button type="button" className="tp-btn-laca" onClick={() => navegar("/sign-in")}>
             <LogInIcon size={20} aria-hidden="true" /> Iniciar sesión · 登录
           </button>
           {verAdmin && (
@@ -96,7 +85,7 @@ export default function Login() {
             </button>
           )}
           <div className="tp-acceso-wechat">
-            <img src="./images/qr-wechat-codigo.png" alt="Código QR de WeChat · 微信二维码" width="104" height="104" decoding="async" onError={(e) => (e.currentTarget.style.display = "none")} />
+            <img src="./images/qr-wechat-240.webp" alt="Código QR de WeChat · 微信二维码" width="76" height="76" decoding="async" onError={(e) => (e.currentTarget.style.display = "none")} />
             <p>
               <MessageCircleIcon size={16} aria-hidden="true" />
               <span>
