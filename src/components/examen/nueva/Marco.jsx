@@ -84,9 +84,10 @@ function Incienso({ restantes, total, enMarcha, onToggle, etiqueta }) {
   );
 }
 
-/** Cabecera: salir, qué examen es, las cinco pestañas, el tiempo, la acción principal y «···». */
-export function Viga({ nivel, modelo, volverA, modo, prueba, tarea, tareas, pruebas, onPrueba, reloj, accion, onMenu }) {
-  const c = PRUEBAS_SX[prueba];
+/** Cabecera: salir, qué examen es, las cinco pestañas, el tiempo, la acción principal y «···».
+    nombres: { id: { es, zh, glifo } } y rotulo: [título, detalle, detalle en el teléfono], si no es un modelo oficial. */
+export function Viga({ nivel, modelo, volverA, modo, prueba, tarea, tareas, pruebas, onPrueba, reloj, accion, onMenu, nombres = PRUEBAS_SX, rotulo }) {
+  const c = nombres[prueba];
   const nombreModo = modo === "examen" ? ["Examen", "模考"] : ["Práctica", "练习"];
   return (
     <header className="de34n-viga">
@@ -96,18 +97,18 @@ export function Viga({ nivel, modelo, volverA, modo, prueba, tarea, tareas, prue
       </Link>
       <h1 className="de34n-que">
         <span className="de34n-que-pc">
-          <b>DELE {nivel}</b>
-          <small>Modelo {modelo} <i>· {nombreModo[0]} <Zh>{nombreModo[1]}</Zh></i></small>
+          <b>{rotulo ? rotulo[0] : `DELE ${nivel}`}</b>
+          <small>{rotulo ? rotulo[1] : <>Modelo {modelo} <i>· {nombreModo[0]} <Zh>{nombreModo[1]}</Zh></i></>}</small>
         </span>
         <span className="de34n-que-movil">
           <b>{c.es} <Zh>{c.zh}</Zh></b>
-          <small>{nivel} · {nombreModo[0]}{tarea ? ` · Tarea ${tarea} de ${tareas}` : ""}</small>
+          <small>{rotulo ? rotulo[2] : `${nivel} · ${nombreModo[0]}${tarea ? ` · Tarea ${tarea} de ${tareas}` : ""}`}</small>
         </span>
       </h1>
       <nav className="de34n-pruebas" aria-label="Pruebas del examen · 考试科目">
         {pruebas.map((p) => (
           <button key={p.id} type="button" aria-current={p.id === prueba ? "page" : undefined} onClick={() => onPrueba(p.id)}>
-            <span>{PRUEBAS_SX[p.id].es}{p.hecho && <CheckIcon size={15} strokeWidth={3.2} aria-label="hecha · 已完成" />}</span> <Zh>{PRUEBAS_SX[p.id].zh}</Zh>
+            <span>{nombres[p.id].es}{p.hecho && <CheckIcon size={15} strokeWidth={3.2} aria-label="hecha · 已完成" />}</span> <Zh>{nombres[p.id].zh}</Zh>
           </button>
         ))}
       </nav>
@@ -169,11 +170,11 @@ export function Atril({ tareas, activa, actual, hechas, total, corregida, onIr, 
 }
 
 /** Teléfono: junto al pulgar, cambiar de prueba, volver, seguir y la acción dorada. */
-export function BarraPulgar({ prueba, onPruebas, onMaterial, anterior, principal, oro }) {
+export function BarraPulgar({ prueba, onPruebas, onMaterial, anterior, principal, oro, nombres = PRUEBAS_SX }) {
   return (
     <nav className="de34n-pulgar" aria-label="Acciones · 操作">
       <button type="button" className="de34n-lac negra de34n-p1" onClick={onPruebas} aria-haspopup="dialog" aria-label="Cambiar de prueba · 切换科目">
-        <b lang="zh-CN" translate="no">{PRUEBAS_SX[prueba].glifo}</b>Prueba
+        <b lang="zh-CN" translate="no">{nombres[prueba].glifo}</b>Prueba
       </button>
       {onMaterial && <button type="button" className="de34n-lac negra de34n-pm" onClick={onMaterial} aria-haspopup="dialog"><span>Material <Zh>资料</Zh></span></button>}
       {anterior && (

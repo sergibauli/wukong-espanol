@@ -1,0 +1,50 @@
+/* v36 · Entrada a la práctica (#/examenes y #/examenes-nivel/:nivel): el paisaje de cada nivel y lo que lleva hecho el alumno.
+   Se carga después de v34-dele-rollos.css. */
+.de34-raiz [data-nivel="A1"] { --vista: url(/theme/sala/a1/paisaje.webp); } .de34-raiz [data-nivel="A2"] { --vista: url(/theme/sala/a2/paisaje.webp); } .de34-raiz [data-nivel="B1"] { --vista: url(/theme/sala/b1/paisaje.webp); } .de34-raiz [data-nivel="B2"] { --vista: url(/theme/sala/b2/paisaje.webp); }
+.pr36-ahora *, .pr36-consejo * { box-sizing: border-box; }
+/* --- ventanas --- */
+.de34-hub .de34-nicho { background: linear-gradient(#0000 60%, #00000059), var(--vista) 62% 40% / auto 112% no-repeat var(--seda-o); box-shadow: inset 0 0 0 3px #7a4a18, inset 0 0 0 4px #f0c76a, inset 0 16px 26px -8px #000c, 0 0 0 1px #9b6f22; transition: background-size .7s cubic-bezier(.2, .8, .2, 1); }
+.de34-hub .de34-nicho[data-nivel="A1"] { background-position: 36% 40%; } .de34-hub .de34-nicho[data-nivel="B1"] { background-position: 30% 40%; }
+@media (hover: hover) { .de34-hub .de34-nicho:hover { background-size: auto 122%; } }
+.de34-hub .de34-nicho__placa small { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; width: calc(100% - 22px); font: 650 14px/1.2 var(--ui); color: #fff6df; white-space: nowrap; }
+.de34-nicho__placa small > i { position: relative; flex: 1; display: block !important; height: 7px; border-radius: 4px; background: #0006; overflow: hidden; } .de34-nicho__placa small > i::before, .de34-nicho__placa small > i::after { content: ""; position: absolute; inset: 0; transform-origin: 0 0; border-radius: 4px; }
+.de34-nicho__placa small > i::before { background: #ffe29a80; transform: scaleX(var(--e)); } .de34-nicho__placa small > i::after { background: #ffe29a; transform: scaleX(var(--v)); }
+/* --- lo que toca --- */
+.pr36-ahora { display: flex; align-items: center; gap: 12px 26px; padding: 12px 18px; border-radius: 16px; color: #3b2416; background: linear-gradient(#fffaf0, #f8e8c6); box-shadow: inset 0 0 0 1.5px #d9a648, 0 16px 28px -18px #100002; }
+.pr36-ahora__que { flex: 1 1 0; min-width: 0; } .de34-hub .pr36-ahora h2 { margin: 0 0 2px; font: 700 22px/1.25 "Source Serif 4", Georgia, serif; color: #7d0c18; } .pr36-ahora h2 span { font: 600 17px/1.3 var(--ui); }
+.de34-hub .pr36-ahora p { font: 550 15px/1.4 var(--ui); color: #5a3a24; } .pr36-floja b { color: #a8161f; }
+.de34-hub .pr36-ahora ul { display: flex; gap: 6px; }
+.pr36-ahora li > * { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 88px; padding: 4px 6px 7px; border-radius: 12px; color: inherit; text-decoration: none; text-align: center; } .pr36-ahora li > a:hover { background: #7a1a100f; } .pr36-ahora li > a:active { transform: scale(.97); }
+.pr36-ahora li .pr36-objeto { width: 50px; } .pr36-ahora li b { font: 700 14px/1.25 var(--ui); } .pr36-ahora li b span { display: block; font-weight: 550; }
+.pr36-ahora > .de34-abrir { flex: none; }
+.pr36-objeto { display: block; height: auto; aspect-ratio: 1; object-fit: contain; }
+.pr36-tramo { display: block; width: 100%; max-width: 74px; height: 6px; margin-top: 3px; border-radius: 3px; background: #7a4a1c33; overflow: hidden; } .pr36-tramo::after { content: ""; display: block; height: 100%; border-radius: 3px; background: var(--seda, #a83509); transform-origin: 0 0; transform: scaleX(var(--v)); } .pr36-tramo[data-estado="hecha"]::after { background: #1d6b3a; }
+.de34-hub .pr36-ahora a:focus-visible { outline: 3px solid #8f0c21; outline-offset: 2px; }
+
+/* --- la mesa del nivel --- */
+.de34-nivel .de34-tapete { background: radial-gradient(70% 70% at 50% 46%, #0000 40%, #0000008c), var(--vista) 50% 42% / cover no-repeat var(--seda-o); }
+.de34-nivel .de34-tapete::before { border-color: #f0c76a99; outline-color: #f0c76a4d; }
+.de34-nivel .de34-tapete .de34-rollo:focus-visible { outline-color: #ffe29a; }
+.de34-nivel .pr36-ficha .de34-titulo h1 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 10px; font: 700 clamp(21px, 1.8vw, 28px)/1.22 "Source Serif 4", Georgia, serif; color: #3b2416; white-space: normal; } .pr36-ficha .de34-titulo h1 > span[lang] { font: 550 .7em/1.3 var(--ui); color: #6a4a34; } .pr36-ficha .de34-titulo__n { flex-basis: 100%; margin: 0; font: 700 15px/1.4 var(--ui); }
+.de34-nivel .pr36-ficha .de34-partes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.de34-nivel .pr36-ficha .de34-partes li a { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 0; height: 100%; margin: 0; padding: 6px 4px 9px; text-align: center; background: #fffaf0; box-shadow: inset 0 0 0 1px #d9b47a; } .de34-nivel .pr36-ficha .de34-partes li a:hover { background: #fff; box-shadow: inset 0 0 0 1.5px var(--seda); }
+.pr36-ficha .de34-partes .pr36-objeto { grid-row: auto; width: 44px; } .pr36-ficha .de34-partes b { font-size: 15px; } .pr36-ficha .de34-partes small { grid-column: 1; font-size: 14px; white-space: nowrap; } .pr36-ficha .de34-partes .pr36-hecho { display: flex; align-items: center; gap: 4px; font-weight: 700; color: var(--seda-o); } .pr36-ficha .de34-partes [data-estado="hecha"] .pr36-hecho { color: #14532d; } .pr36-hecho svg { color: inherit !important; }
+.pr36-ficha .pr36-tramo { width: 72%; } .pr36-ficha [data-estado="nada"] > .pr36-tramo { visibility: hidden; }
+/* --- lacre de cada rollo y consejo --- */
+.pr36-lacre { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; border-radius: 50%; } .de34-lomo .pr36-lacre[data-estado="hecha"] { color: #fff; background: #1d7a42; box-shadow: 0 0 0 1.5px #ffe29a; } .pr36-lacre[data-estado="medias"] { background: conic-gradient(#ffe29a 50%, #0006 0); box-shadow: 0 0 0 1.5px #ffe29a; }
+.pr36-consejo { display: grid; gap: 4px; padding: 6px 12px; border-radius: 10px; color: #ffe9c4; background: #0000003d; box-shadow: inset 0 0 0 1px #f2c14e47; font: 550 15px/1.4 var(--ui); } .pr36-consejo p b { color: #ffd98a; }
+.pr36-consejo button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; font: 700 15px/1.3 var(--ui); color: #ffe29a; cursor: pointer; text-align: left; } .pr36-consejo button svg { margin-left: auto; }
+
+@media (min-width: 640px) { .de34-hub .de34-nicho__placa { height: 88px; padding-block: 8px; row-gap: 0; } .de34-hub .de34-nicho .tres-lienzo { height: calc(100% - 88px); } .de34-hub .de34-nicho .tres-espera { bottom: 88px; } }
+@media (max-width: 1279px) {
+  .pr36-ahora { flex-wrap: wrap; } .de34-hub .pr36-ahora ul { order: 3; flex: 1 1 100%; justify-content: space-between; }
+}
+@media (max-width: 1100px) { .pr36-hub__larga { display: none; } }
+@media (max-width: 639px) {
+  .de34-hub { height: auto; min-height: 0; grid-template-rows: auto clamp(290px, 41dvh, 440px) auto; } .de34-hub .pr36-ahora { padding: 12px 14px; } .de34-hub .pr36-ahora h2 { font-size: 20px; } .pr36-ahora > .de34-abrir { flex: 1 1 100%; order: 2; } .pr36-ahora__que { flex-basis: 100%; }
+  .de34-hub .pr36-ahora ul { gap: 0; } .pr36-ahora li { flex: 1 1 0; min-width: 0; } .pr36-ahora li > * { min-width: 0; padding-inline: 1px; } .pr36-ahora li b { font-size: 13px; letter-spacing: -.02em; } .pr36-ahora li .pr36-objeto { width: 44px; }
+  .de34-hub .de34-nicho__placa small { grid-column: 1 / -1; width: calc(100% - 10px); font-size: 13px; justify-content: center; } .de34-nicho__placa small > i { display: none !important; } .de34-hub .de34-nicho__placa:has(small) em { display: none; } .de34-hub .de34-nicho__placa:has(small) { height: 74px; grid-template-columns: 1fr; }
+  .de34-nivel .pr36-ficha .de34-titulo h1 { font-size: 20px; } .de34-nivel .pr36-ficha .de34-partes { gap: 4px; } .de34-nivel .pr36-ficha .de34-partes li a { min-width: 0; padding: 5px 1px 6px; } .de34-nivel .pr36-ficha .de34-partes b { font-size: 13px; } .pr36-ficha .de34-partes .pr36-objeto { width: 38px; } .pr36-ficha .de34-partes small { font-size: 13px; letter-spacing: -.02em; } .de34-nivel .pr36-ficha .de34-partes { grid-template-columns: 1.24fr 1fr 1fr 1.02fr .84fr; } .pr36-ficha .de34-partes small:not(.pr36-hecho) i { display: none !important; } .pr36-ficha .de34-partes b { letter-spacing: -.03em; } .pr36-ficha .de34-partes b span { display: block; }
+  .de34-nivel .pr36-ficha .pr36-tramo { width: 80%; }
+}
+@media (min-width: 640px) and (max-width: 1279px) { .de34-nivel .pr36-ficha .de34-partes b span { display: block; } .de34-nivel .pr36-ficha .de34-partes small span { display: none; } .de34-hub .de34-nicho__placa em > span { display: none; } .pr36-hub__larga { display: none; } }
