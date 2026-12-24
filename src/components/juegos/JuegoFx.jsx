@@ -4,7 +4,7 @@
 //  - useJuegoFx(): acierto (estallido dorado + cartel con el significado + audio + Rey Mono contento),
 //    fallo (temblor + cartel con la respuesta + Rey Mono serio) y frases del Rey Mono.
 //  - CapaJuegoFx: pinta cartel, estallido y Rey Mono en un portal (fuera de .app-stage, que tiene transform).
-//  - PantallaFinal: estrellas, datos de la partida y repaso de las palabras con audio.
+//  - PantallaFinal: medalla 3D, estrellas, datos de la partida y repaso de las palabras con audio.
 // Todo respeta prefers-reduced-motion (sin estallidos, sin confeti, sin temblores).
 import * as React from "react";
 import { createPortal } from "react-dom";
@@ -12,7 +12,9 @@ import { CheckIcon, XIcon, Volume2Icon, StarIcon } from "lucide-react";
 import { ESCENAS } from "../dele/EscenasNivel.jsx";
 import { ParticulasNivel } from "../ui/ParticulasNivel.jsx";
 import { speak, confetti } from "../lesson/fx.js";
+import { ObjetoJuego } from "./tres/index.jsx";
 import "../../styles/juego-fx.css";
+import "../../styles/v34-juegos-palabras-final.css";
 
 export const sinMovimiento = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -282,84 +284,113 @@ export function BotonFx({ tono = "oro", className = "", children, ...resto }) {
   );
 }
 
-const POSE_FINAL = ["serio", "guino", "feliz", "trofeo"];
 const TITULO_FINAL = [
   ["¡A practicar más!", "再练练吧！"],
   ["¡Buen comienzo!", "好的开始！"],
   ["¡Muy bien hecho!", "做得很好！"],
   ["¡Perfecto!", "完美通关！"],
 ];
+const POSE_FINAL = ["serio", "guino", "feliz", "trofeo"];
+
+/** Número que sube hasta su valor (los textos como «7/10» o «0:42» se muestran tal cual) */
+function Contador({ valor }) {
+  const esNumero = typeof valor === "number" && isFinite(valor);
+  const [n, setN] = React.useState(esNumero && !sinMovimiento() ? 0 : valor);
+  React.useEffect(() => {
+    if (!esNumero || sinMovimiento()) return setN(valor);
+    let id = 0;
+    const t0 = performance.now() + 450;
+    const paso = (t) => {
+      const q = Math.max(0, Math.min(1, (t - t0) / 900));
+      setN(Math.round(valor * (1 - (1 - q) ** 3)));
+      if (q < 1) id = requestAnimationFrame(paso);
+    };
+    id = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(id);
+  }, [valor, esNumero]);
+  return n;
+}
 
 /**
- * Pantalla final común.
+ * Pantalla final común: la medalla (tablilla 3D con el carácter de la partida) cae y gira, estrellas, datos que suben
+ * y repaso con audio. Hoja a pantalla completa en el teléfono; dos columnas (premio | repaso) desde 900 px.
  * - estrellas: 0–3 · datos: [{ etiqueta, valor }] · repaso: [{ es, zh, ok }]
- * - sello: carácter del medallón · titulo/tituloZh opcionales (si no, según las estrellas)
- * - children: botones (BotonFx)
+ * - sello: carácter de la medalla · titulo/tituloZh opcionales (si no, según las estrellas)
+ * - children: botones (BotonFx); el primero es la acción principal y se queda siempre a la vista
  */
 export function PantallaFinal({ estrellas = 0, sello = "胜", titulo, tituloZh, datos = [], repaso = [], nota, children }) {
   const n = Math.max(0, Math.min(3, estrellas));
   const [t, tz] = titulo ? [titulo, tituloZh] : TITULO_FINAL[n];
   const botonesRef = React.useRef(null);
+  const dialogoRef = React.useRef(null);
   React.useEffect(() => {
     if (n === 3 && !sinMovimiento()) confetti({ count: 120, duration: 2400 });
   }, [n]);
   // Foco en el primer botón sin desplazar la tarjeta (en móvil, autoFocus la bajaba y escondía las estrellas)
   React.useEffect(() => {
+    const antes = document.activeElement;
     botonesRef.current?.querySelector("button, a")?.focus({ preventScroll: true });
+    return () => antes?.isConnected && antes.focus?.({ preventScroll: true });
   }, []);
+  const teclas = (e) => {
+    if (e.key !== "Tab") return;
+    const f = [...dialogoRef.current.querySelectorAll("button:not(:disabled), a[href]")];
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey ? i <= 0 : i === f.length - 1) {
+      e.preventDefault();
+      f[e.shiftKey ? f.length - 1 : 0]?.focus();
+    }
+  };
   const fallos = repaso.filter((x) => !x.ok).length;
   return createPortal(
-    <div className={`jfx-modal gm-no-adapt${sinMovimiento() ? " is-reducido" : ""}`} role="dialog" aria-modal="true" aria-labelledby="jfx-fin-titulo">
-      <div className={`jfx-fin jfx-fin--${n}`}>
-        <span className="jfx-fin__rayos" aria-hidden="true" />
-        <img className="jfx-fin__mono" src={`./mono/${POSE_FINAL[n]}.webp`} alt="" aria-hidden="true" />
-        <span className="jfx-fin__sello" aria-hidden="true" translate="no">
-          {sello}
-        </span>
-        <h2 id="jfx-fin-titulo" className="jfx-fin__titulo">
-          {t}
-          <span translate="no">{tz}</span>
-        </h2>
-        <div className="jfx-estrellas" aria-label={`${n} de 3 estrellas · ${n} 颗星`}>
-          {[0, 1, 2].map((i) => (
-            <StarIcon key={i} size={46} className={i < n ? "is-llena" : ""} style={{ "--i": i }} aria-hidden="true" />
-          ))}
-        </div>
-        {datos.length > 0 && (
-          <div className="jfx-datos">
-            {datos.map((d) => (
-              <div key={d.etiqueta}>
-                <small>{d.etiqueta}</small>
-                <strong>{d.valor}</strong>
-              </div>
+    <div className={`jp34-fin jp34-fin--${n} gm-no-adapt`} role="dialog" aria-modal="true" aria-labelledby="jp34-fin-titulo" ref={dialogoRef} onKeyDown={teclas}>
+      <div className={`jp34-fin__hoja${repaso.length ? "" : " jp34-fin__hoja--corta"}`}>
+        <section className="jp34-fin__premio">
+          <div className="jp34-fin__medalla">
+            <span className="jp34-fin__rayos" aria-hidden="true" />
+            <ObjetoJuego juego="sello" valores={{ modo: "demo", texto: sello }} etiqueta="Medalla de la partida: tócala para girarla · 本局奖牌，点击旋转" alternativa={<span className="jp34-fin__sello" translate="no">{sello}</span>} />
+            <img src={`./mono/${POSE_FINAL[n]}.webp`} alt="" aria-hidden="true" />
+          </div>
+          <div className="jp34-fin__estrellas" role="img" aria-label={`${n} de 3 estrellas · ${n} 颗星`}>
+            {[0, 1, 2].map((i) => (
+              <StarIcon key={i} className={i < n ? "is-llena" : ""} style={{ "--i": i }} aria-hidden="true" />
             ))}
           </div>
-        )}
-        {nota && <p className="jfx-fin__nota">{nota}</p>}
+          <h2 id="jp34-fin-titulo">
+            {t} <span translate="no">{tz}</span>
+          </h2>
+          {datos.length > 0 && (
+            <dl className="jp34-fin__datos">
+              {datos.map((d) => (
+                <div key={d.etiqueta}>
+                  <dt>{d.etiqueta}</dt>
+                  <dd><Contador valor={d.valor} /></dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {nota && <p className="jp34-fin__nota">{nota}</p>}
+        </section>
         {repaso.length > 0 && (
-          <details className="jfx-repaso" open>
-            <summary>
-              Repaso de palabras · 单词复习 <span>{fallos ? `${fallos} para repasar · 待复习` : "todo bien · 全对"}</span>
-            </summary>
+          <section className="jp34-fin__repaso">
+            <h3>
+              Palabras de la partida · 本局单词 <span>{fallos ? `${fallos} para repasar · ${fallos} 个待复习` : "Todo bien · 全对"}</span>
+            </h3>
             <ul>
               {[...repaso].sort((a, b) => Number(a.ok) - Number(b.ok)).map((x, i) => (
-                <li key={`${x.es}-${i}`} className={x.ok ? "is-ok" : "is-mal"}>
-                  <span className="jfx-repaso__marca" aria-label={x.ok ? "Bien · 对" : "Repasar · 复习"}>
-                    {x.ok ? <CheckIcon size={14} /> : <XIcon size={14} />}
-                  </span>
-                  <b lang="es">{x.es}</b>
-                  <i lang="zh-CN" translate="no">
-                    {x.zh}
-                  </i>
-                  <button type="button" onClick={() => speak(x.es, 0.85)} aria-label={`Escuchar · 听: ${x.es}`}>
-                    <Volume2Icon size={16} aria-hidden="true" />
+                <li key={`${x.es}-${i}`}>
+                  <button type="button" className={x.ok ? "is-ok" : "is-mal"} onClick={() => speak(x.es, 0.85)} aria-label={`${x.es}, ${x.zh}. ${x.ok ? "Bien · 对" : "Repasar · 复习"}. Escuchar · 听`}>
+                    <span className="jp34-fin__marca" aria-hidden="true">{x.ok ? <CheckIcon size={16} strokeWidth={3} /> : <XIcon size={16} strokeWidth={3} />}</span>
+                    <b lang="es">{x.es}</b>
+                    <i lang="zh-CN" translate="no">{x.zh}</i>
+                    <Volume2Icon size={18} aria-hidden="true" />
                   </button>
                 </li>
               ))}
             </ul>
-          </details>
+          </section>
         )}
-        <div className="jfx-fin__botones" ref={botonesRef}>
+        <div className="jp34-fin__botones" ref={botonesRef}>
           {children}
         </div>
       </div>

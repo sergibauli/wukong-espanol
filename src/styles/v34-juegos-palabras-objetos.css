@@ -1,0 +1,3 @@
+/* v34 · Objetos 3D de los juegos de palabras: el tamaño lo pone quien los coloca */
+.jp34-obj { width: 100%; height: 100%; border-radius: 24px; }
+.jp34-obj:focus-visible { outline-offset: -4px; }

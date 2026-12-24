@@ -135,5 +135,6 @@ export function CabeceraJA({ titulo, tituloZh, sello, contenido, onCambiar, chil
 
 /** Selector de unidad (nivel → unidad): los juegos usan siempre la unidad completa */
 export function SelectorUnidadJA({ titulo, tituloZh, sello, descripcion, onElegir }) {
-  return <ElegirUnidadJuego juego={{ titulo, tituloZh, sello, desc: descripcion }} onElegir={onElegir} />;
+  const [desc, descZh] = descripcion.split(" · ");
+  return <ElegirUnidadJuego juego={{ clave: sello === "剧" ? "teatro" : "mapa", titulo, tituloZh, sello, desc, descZh }} onElegir={onElegir} />;
 }

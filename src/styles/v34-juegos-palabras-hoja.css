@@ -1,0 +1,55 @@
+/* v34 · Hoja «Elige la unidad» de los juegos (sobre components/app/HojaInferior) */
+.jp34-hoja { font-family: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; }
+.jp34-hoja .m3-hoja__panel { height: min(86dvh, 760px); background: #fbf1dc; }
+.jp34-hoja .m3-hoja__asa { width: 44px; margin: 10px auto 4px; }
+.jp34-hoja .m3-hoja__cuerpo { padding: 0; }
+.jp34-hoja__fijo { position: sticky; top: 0; z-index: 2; display: grid; gap: 10px; padding: 4px 16px 12px; background: #fbf1dc; box-shadow: 0 1px 0 rgba(143, 12, 33, 0.14); }
+.jp34-hoja__cab { display: flex; align-items: center; justify-content: space-between; }
+.jp34-hoja h2 { margin: 0; font-size: 20px; font-weight: 800; color: #3b2416; }
+.jp34-hoja h2 span { margin-left: 4px; font-size: 16px; font-weight: 600; color: #8f0c21; }
+.jp34-hoja__cerrar { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; border-radius: 50%; background: none; color: #3b2416; cursor: pointer; }
+.jp34-hoja__cerrar:hover { background: rgba(143, 12, 33, 0.08); }
+.jp34-buscar { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px 0 14px; border-radius: 12px; background: #fffaf0; color: #7a4a22; box-shadow: inset 0 0 0 1px rgba(122, 74, 34, 0.35); }
+.jp34-buscar:focus-within { box-shadow: inset 0 0 0 2px #8f0c21; }
+.jp34-buscar input { flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: 0; background: none; font: 500 16px/1.2 "Plus Jakarta Sans", "PingFang SC", sans-serif; color: #3b2416; }
+.jp34-buscar input::placeholder { color: #7a5a3c; opacity: 1; }
+.jp34-buscar button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.jp34-niveles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: #f0dfba; }
+.jp34-niveles button { min-height: 46px; padding: 2px; border: 0; border-radius: 11px; background: none; color: #5a3a20; font: 500 13px/1.2 inherit; font-family: inherit; cursor: pointer; transition: background 160ms ease, color 160ms ease; }
+.jp34-niveles b { display: block; font-size: 16px; line-height: 1.2; }
+.jp34-niveles button:hover { background: rgba(255, 255, 255, 0.5); }
+.jp34-niveles button[aria-pressed="true"] { color: #fff; background: #1d6339; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.jp34-niveles button[data-nivel="A2"][aria-pressed="true"] { background: #a63c0a; }
+.jp34-niveles button[data-nivel="B1"][aria-pressed="true"] { background: #1e3f8a; }
+.jp34-niveles button[data-nivel="B2"][aria-pressed="true"] { background: #5b2a9d; }
+.jp34-lista { list-style: none; margin: 0; padding: 6px 8px calc(20px + env(safe-area-inset-bottom)); }
+.jp34-fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 8px 12px; border: 0; border-radius: 14px; background: none; text-align: left; font: inherit; color: #3b2416; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 66px; }
+.jp34-fila:hover { background: rgba(200, 150, 30, 0.14); }
+.jp34-fila:active { background: rgba(200, 150, 30, 0.26); }
+.jp34-fila[aria-current] { background: #fff; box-shadow: inset 0 0 0 2px #8f0c21; }
+.jp34-hoja :is(button):focus-visible { outline: 3px solid #8f0c21; outline-offset: -3px; }
+/* el borde del sello es el progreso de la unidad */
+.jp34-fila__sello { --c: #1d6339; position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font: 700 17px/1 "Cinzel", serif; color: var(--c); background: radial-gradient(closest-side, #fffaf0 86%, transparent 88%), conic-gradient(var(--c) calc(var(--pct, 0) * 1%), #e2cda0 0); }
+.jp34-fila[data-nivel="A2"] .jp34-fila__sello { --c: #a63c0a; }
+.jp34-fila[data-nivel="B1"] .jp34-fila__sello { --c: #1e3f8a; }
+.jp34-fila[data-nivel="B2"] .jp34-fila__sello { --c: #5b2a9d; }
+.jp34-fila--todas .jp34-fila__sello { color: #fff4d2; background: linear-gradient(155deg, #d8203a, #8f0c21); }
+.jp34-fila__txt { display: grid; min-width: 0; }
+.jp34-fila__txt b { font-size: 16px; line-height: 1.3; font-weight: 700; }
+.jp34-fila__txt i { font-style: normal; font-size: 14px; line-height: 1.35; color: #7a3a24; }
+.jp34-fila__txt em { font-style: normal; font-size: 13px; color: #8f0c21; }
+.jp34-fila small { font-size: 13px; font-weight: 700; color: #1d6339; }
+.jp34-fila__si { color: #8f0c21; }
+.jp34-fila:disabled { cursor: not-allowed; }
+.jp34-fila:disabled > :not(.jp34-fila__txt), .jp34-fila:disabled :is(b, i) { opacity: 0.6; }
+.jp34-vacio { margin: 24px 16px; text-align: center; color: #5a3a20; }
+
+/* tableta y PC: panel lateral */
+@media (min-width: 768px) {
+  .jp34-hoja .m3-hoja__panel.m3-hoja__panel { left: auto; right: 12px; top: 12px; bottom: 12px; width: 440px; height: auto; max-height: none; margin: 0; border-radius: 24px; animation-name: jp34-panel; animation-duration: 280ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .jp34-hoja.saliendo .m3-hoja__panel.m3-hoja__panel { transform: translate3d(calc(100% + 12px), 0, 0) !important; }
+  .jp34-hoja .m3-hoja__asa { display: none; }
+  .jp34-hoja__fijo { padding: 16px 20px 14px; }
+  .jp34-lista { padding: 8px 12px 20px; }
+}
+@keyframes jp34-panel { from { transform: translate3d(calc(100% + 12px), 0, 0); } to { transform: none; } }
