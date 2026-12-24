@@ -1,0 +1,18 @@
+/* v34 · El Rey Mono en la barra (todos los tamaños). Medidas de escritorio: v30-marco.css */
+.light-top .wkm-ranura { position: relative; display: inline-flex; flex: none; }
+.light-top .wkm-mono { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.light-top .wkm-mono img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #8f0c21; box-shadow: 0 0 0 1.5px #f2c14e, 0 2px 6px rgba(0, 0, 0, .35); transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
+.light-top .wkm-mono:active img { transform: scale(.88); }
+.light-top .wkm-mono:focus-visible { outline: 3px solid #fff3cf; outline-offset: -1px; }
+.light-top .wkm-saludo { display: none; }
+/* Teléfonos estrechos: el sello ya dice la marca; el sitio es para los botones */
+@media (max-width: 384px) { html body .light-page.es-raiz .light-top .light-marca { display: none; } }
+
+/* Primera vez de la sesión: asoma por el borde de su moneda y mira a los lados */
+.wkm-mono.un34-asoma img { animation: un34Asoma 1.5s 1.2s cubic-bezier(.2, .8, .2, 1) 1 both; }
+@keyframes un34Asoma { 0% { transform: none; } 25% { transform: scale(1.16) rotate(-10deg); } 50% { transform: scale(1.16) rotate(9deg); } 72% { transform: scale(1.08) rotate(-4deg); } 100% { transform: none; } }
+
+.un34-consejo { margin: 0 0 0 38px; padding: 0 2px; font: 600 14px/1.5 var(--im-font-ui, system-ui); color: #3b2416; }
+.un34-consejo b { display: block; font-size: 13px; color: #8f0c21; }
+
+@media (prefers-reduced-motion: reduce) { .wkm-mono.un34-asoma img { animation: none; } .light-top .wkm-mono img { transition: none; } }

@@ -14,7 +14,10 @@ const TAMANOS = { pc: [1440, 900, false], tableta: [820, 1180, true], movil: [39
 (async () => {
   const nav = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
   let mal = 0;
-  for (const [nombre, ruta] of rutas) for (const [t, [width, height, tactil]] of Object.entries(TAMANOS)) {
+  const cola = rutas.flatMap(([nombre, ruta]) => Object.entries(TAMANOS).map(([t, m]) => [nombre, ruta, t, m]));
+  // Tres a la vez: con más, el 3D por software se ahoga y las capturas salen a medio pintar
+  const obrero = async () => { while (cola.length) {
+    const [nombre, ruta, t, [width, height, tactil]] = cola.shift();
     const ctx = await nav.newContext({ viewport: { width, height }, hasTouch: tactil, isMobile: tactil });
     // Sesión de pruebas local, como en el resto de scripts (el servidor va con VITE_SIN_CLERK=1)
     await ctx.addInitScript(() => { sessionStorage.setItem("dele_auth", "true"); sessionStorage.setItem("dele_expiry", String(Date.now() + 3600e3)); });
@@ -43,7 +46,8 @@ const TAMANOS = { pc: [1440, 900, false], tableta: [820, 1180, true], movil: [39
       console.log(`${ok ? "ok " : "MAL"} ${nombre} ${t}: alto ${d.alto} · desborde ${d.desborde} · letra<13px ${d.letra} · táctil<44px ${d.chicos}${errores.length ? " · ERRORES " + errores.join(" | ") : ""}`);
     } catch (e) { mal++; console.log(`MAL ${nombre} ${t}: ${e.message.slice(0, 160)}`); }
     await ctx.close();
-  }
+  } };
+  await Promise.all([obrero(), obrero(), obrero()]);
   await nav.close();
   process.exit(mal ? 1 : 0);
 })();

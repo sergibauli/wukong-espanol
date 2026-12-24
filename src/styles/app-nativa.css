@@ -280,7 +280,6 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
 
   /* el contenido termina por encima de la barra; el Rey Mono flotante, justo encima */
   :is(html.app-nativa, html.es-app) body .light-page main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  :is(html.app-nativa, html.es-app) .mf { bottom: calc(72px + env(safe-area-inset-bottom)); }
 
   /* ---------- Hoja «Más»: hoja inferior nativa ---------- */
   :is(html.app-nativa, html.es-app) .in-mas { z-index: 400; }
@@ -382,7 +381,6 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   :is(html.app-nativa, html.es-app) body .light-page main { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   :is(html.app-nativa, html.es-app) body .light-page .light-top { padding-left: 12px !important; }
   :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top { padding-left: 4px !important; }
-  :is(html.app-nativa, html.es-app) .mf { bottom: calc(10px + env(safe-area-inset-bottom)); }
   /* hoja «Más» desde el carril: centrada, más baja */
   :is(html.app-nativa, html.es-app) .in-mas__hoja { left: calc(84px + env(safe-area-inset-left)); max-height: 92dvh; }
   :is(html.app-nativa, html.es-app) .in-mas__rejilla { grid-template-columns: repeat(4, 1fr); }
@@ -400,89 +398,12 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   html.escribiendo body .light-page { padding-left: 0 !important; }
 }
 
-/* ---------- Transiciones entre pantallas: ≤220 ms, solo transform y opacidad ----------
-   Adelante entra desde la derecha; «atrás» desde la izquierda; cambiar de pestaña, fundido */
-@media (max-width: 1023px) {
-  :is(html.app-nativa, html.es-app) .light-shell > main.app-pantalla { animation: nat-entra 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  :is(html.app-nativa, html.es-app)[data-nav="atras"] .light-shell > main.app-pantalla { animation-name: nat-entra-atras; }
-  :is(html.app-nativa, html.es-app)[data-nav="pestana"] .light-shell > main.app-pantalla { animation-name: nat-fundido; animation-duration: 180ms; }
-}
-@keyframes nat-entra { from { opacity: 0; transform: translate3d(36px, 0, 0); } to { opacity: 1; transform: none; } }
-@keyframes nat-entra-atras { from { opacity: 0; transform: translate3d(-36px, 0, 0); } to { opacity: 1; transform: none; } }
-@keyframes nat-fundido { from { opacity: 0; } to { opacity: 1; } }
 @keyframes nat-hoja { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
 @keyframes nat-velo { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---------- Carga de una sección: esqueleto en vez de moneda que gira ---------- */
-@media (max-width: 1023px) {
-  :is(html.app-nativa, html.es-app) .carga-seccion {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    display: block;
-    min-height: 0;
-    background: radial-gradient(120% 60% at 50% 0%, #a3122c, #6e0819 70%);
-  }
-  :is(html.app-nativa, html.es-app) .carga-seccion > :not(.carga-esqueleto) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  :is(html.app-nativa, html.es-app) .carga-esqueleto {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    height: 100%;
-    padding: calc(56px + env(safe-area-inset-top) + 16px) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
-    box-sizing: border-box;
-  }
-  :is(html.app-nativa, html.es-app) .carga-esqueleto::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: calc(56px + env(safe-area-inset-top));
-    background: linear-gradient(180deg, #a10f27, #800a1e);
-    box-shadow: inset 0 -1px 0 rgba(242, 193, 78, 0.75);
-  }
-  :is(html.app-nativa, html.es-app) .carga-esqueleto::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(64px + env(safe-area-inset-bottom));
-    background: rgba(118, 9, 28, 0.96);
-    box-shadow: inset 0 1px 0 rgba(242, 193, 78, 0.6);
-  }
-  :is(html.app-nativa, html.es-app) .carga-esqueleto > i {
-    display: block;
-    flex: 0 0 auto;
-    height: 96px;
-    border-radius: 20px;
-    background: linear-gradient(100deg, rgba(255, 240, 205, 0.1) 30%, rgba(255, 240, 205, 0.24) 50%, rgba(255, 240, 205, 0.1) 70%) 0 0 / 300% 100%;
-    animation: nat-brillo 1.3s linear infinite;
-  }
-  :is(html.app-nativa, html.es-app) .carga-esqueleto > i:first-child { height: 180px; border-radius: 24px; }
-  :is(html.app-nativa, html.es-app) .carga-esqueleto > i:nth-child(2) { height: 22px; width: 55%; border-radius: 11px; }
-}
-@media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  :is(html.app-nativa, html.es-app) .carga-esqueleto { padding-left: calc(84px + 16px + env(safe-area-inset-left)); }
-  :is(html.app-nativa, html.es-app) .carga-esqueleto::after { top: 0; right: auto; height: auto; width: calc(84px + env(safe-area-inset-left)); }
-}
-@keyframes nat-brillo { from { background-position: 100% 0; } to { background-position: 0 0; } }
-
 @media (prefers-reduced-motion: reduce) {
-  :is(html.app-nativa, html.es-app) .light-shell > main.app-pantalla,
   :is(html.app-nativa, html.es-app) .in-mas__hoja,
-  :is(html.app-nativa, html.es-app) .in-mas__velo,
-  :is(html.app-nativa, html.es-app) .carga-esqueleto > i { animation: none !important; }
+  :is(html.app-nativa, html.es-app) .in-mas__velo { animation: none !important; }
 }
 
 /* =====================================================================================================
@@ -873,7 +794,6 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
 
   /* el contenido termina encima de la barra */
   html.app-nativa body .light-page main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  html.app-nativa .mf { bottom: calc(88px + env(safe-area-inset-bottom)); }
 
   /* ---------- FAB extendido «Continuar» (Inicio y Unidades) ---------- */
   html.app-nativa .m3-fab {
@@ -902,7 +822,6 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   html.app-nativa.scroll-bajando .m3-fab { transform: translate3d(0, calc(100% + 120px), 0); opacity: 0; pointer-events: none; }
   html.app-nativa:is(.en-juego:not(.hay-jeu), .escribiendo, .lp-abierta, .hoja-abierta) .m3-fab { display: none; }
   /* el Rey Mono flotante no se monta encima del FAB */
-  html.app-nativa:has(.m3-fab) .mf { bottom: calc(80px + 84px + env(safe-area-inset-bottom)); }
 
   /* ---------- Tirar para recargar ---------- */
   html.app-nativa .m3-recarga {
@@ -961,7 +880,6 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   html.app-nativa .m3-nav__etiqueta small { display: none; }
   html.app-nativa body .light-page main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
   html.app-nativa .m3-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
-  html.app-nativa .mf, html.app-nativa:has(.m3-fab) .mf { bottom: calc(84px + env(safe-area-inset-bottom)); }
   html.app-nativa .m3-recarga { left: calc(50% + 42px); }
 }
 @media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
@@ -971,23 +889,8 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   html.app-nativa .m3-recarga { top: calc(56px + env(safe-area-inset-top)); }
 }
 
-/* esqueleto de carga con las medidas de Material 3 (barra de 64 dp, navegación de 80 dp) */
-@media (max-width: 1023px) {
-  html.app-nativa .carga-esqueleto { padding-top: calc(64px + env(safe-area-inset-top) + 16px); }
-  html.app-nativa .carga-esqueleto::before { height: calc(64px + env(safe-area-inset-top)); background: var(--m3-laca); }
-  html.app-nativa .carga-esqueleto::after { height: calc(80px + env(safe-area-inset-bottom)); background: var(--m3-laca-osc); }
-}
-@media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  html.app-nativa .carga-esqueleto::after { height: auto; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .m3-hoja__panel, .m3-hoja__velo, .m3-snackbar, html.app-nativa .m3-fab { animation: none !important; }
   .m3-hoja__panel, .m3-interruptor__mango, html.app-nativa .m3-fab { transition: none !important; }
 }
 
-/* Rey Mono flotante en la app: más pequeño (tamaño de FAB) para no tapar listas ni campos */
-@media (max-width: 1023px) {
-  html.app-nativa .mf { scale: .72; transform-origin: 100% 100%; }
-  html.app-nativa .mf-bocadillo { scale: 1.2; transform-origin: 100% 100%; }
-}

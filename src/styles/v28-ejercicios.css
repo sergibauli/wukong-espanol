@@ -3,7 +3,7 @@
    seguía animándose y el menú lateral recalculaba su backdrop-filter en cada fotograma. Se dejan de pintar mientras
    `html.lp-abierta` (lo pone LessonPlayer). El menú lateral sigue visible en escritorio. */
 html.lp-abierta .app-pantalla { content-visibility: hidden; }
-html.lp-abierta :is(.v18-fondo, .mf) { display: none !important; }
+html.lp-abierta .v18-fondo { display: none !important; }
 html.lp-abierta .light-page::before { animation: none; }
 html.lp-abierta .side-nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.lp-abierta .side-nav *, html.lp-abierta .side-nav *::before, html.lp-abierta .side-nav *::after { animation-play-state: paused !important; }
