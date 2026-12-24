@@ -25,7 +25,7 @@
 /* La pantalla de detrás no se pinta ni se anima mientras hay una lección o una escena abierta */
 html.lp-abierta .app-pantalla { content-visibility: hidden; }
 html.lp-abierta .light-page::before { animation: none; }
-html.lp-abierta .v18-fondo { display: none; }
+html.lp-abierta :is(.v18-fondo, .nv-nieve) { display: none; }
 html.lp-abierta .side-nav *, html.lp-abierta .side-nav *::before, html.lp-abierta .side-nav *::after { animation-play-state: paused; }
 
 /* ---------- Mesa de laca ---------- */

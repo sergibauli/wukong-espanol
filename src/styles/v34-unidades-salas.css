@@ -3,6 +3,8 @@
 /* ---------- Caja, escena y barra ---------- */
 .un34u-sala { position: relative; isolation: isolate; overflow: hidden; background: var(--muro); }
 .un34u.un34u-sala--capa { position: fixed; inset: 0; z-index: 100; min-height: 0; padding: 0; background: var(--muro); display: flex; flex-direction: column; overscroll-behavior: contain; }
+html.sala-abierta .un34u-pagina { visibility: hidden; }
+html.sala-abierta :is(.v18-fondo, .nv-nieve) { display: none; }
 .un34u-escena { position: absolute; z-index: 0; aspect-ratio: 400 / 420; transform-origin: 50% 50%; pointer-events: none; }
 .un34u-sala--capa .un34u-escena { width: max(100%, 402px); left: 50%; margin-left: calc(max(100%, 402px) / -2); top: calc(max(100vw, 402px) * -.3); }
 .un34u-plano { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -135,7 +137,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .un34u-lumbre { animation: un34u-lumbre 3.4s ease-in-out infinite; }
   .un34u-hoja-tendida { animation: un34u-tendida 4.6s ease-in-out infinite; }
-  .un34u-humo { stroke-dasharray: 60 90; animation: un34u-humo 5s linear infinite; }
+  .un34u-humo { stroke-dasharray: 60 90; animation: un34u-humo 5s steps(75) infinite; } /* 15 pasos por segundo: el trazo se repinta entero en cada uno */
   @keyframes un34u-lumbre { 50% { opacity: .66; } }
   @keyframes un34u-tendida { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(2deg); } }
   @keyframes un34u-humo { from { stroke-dashoffset: 150; } to { stroke-dashoffset: 0; } }
