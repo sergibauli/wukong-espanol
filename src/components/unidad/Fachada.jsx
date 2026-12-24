@@ -50,7 +50,19 @@ function Tejado({ nivel }) {
   );
 }
 
-function Puerta({ s, i, e = {}, toca, recien, onEntrar }) {
+// Los seis interiores son ~2.100 trazos: puestos de golpe, el móvil se quedaba parado al abrir la unidad.
+// Entran de uno en uno, en fotogramas seguidos; mientras, se ve la luz de la sala.
+function usePorTurnos(total) {
+  const [listas, setListas] = React.useState(1);
+  React.useEffect(() => {
+    if (listas >= total) return undefined;
+    const t = setTimeout(() => setListas((n) => n + 1), 24);
+    return () => clearTimeout(t);
+  }, [listas, total]);
+  return listas;
+}
+
+const Puerta = React.memo(function Puerta({ s, i, e = {}, toca, recien, conEscena, onEntrar }) {
   const clases = ["un34u-puerta", toca && "toca", e.hecho && "sellada", recien && "recien"].filter(Boolean).join(" ");
   return (
     <button
@@ -63,7 +75,7 @@ function Puerta({ s, i, e = {}, toca, recien, onEntrar }) {
       onClick={(ev) => onEntrar(s.id, ev.currentTarget.querySelector(".un34u-vano"))}
     >
       <span className="un34u-vano" aria-hidden="true">
-        <EscenaSala sala={s.id} id="v" />
+        {conEscena && <EscenaSala sala={s.id} id="v" />}
         <i className="un34u-vano__luz" />
         <Hojas />
         {e.hecho && (
@@ -86,16 +98,17 @@ function Puerta({ s, i, e = {}, toca, recien, onEntrar }) {
       </span>
     </button>
   );
-}
+});
 
 /** Seis salas a la vista: cada puerta está abierta y enseña su interior. Al pulsarla se entra a pantalla completa. */
 export const Fachada = React.memo(function Fachada({ nivel, estados, toca, recien, onEntrar }) {
+  const listas = usePorTurnos(SALAS.length);
   return (
     <div className="un34u-fachada" data-nivel={nivel} id="u-pestanas">
       <Tejado nivel={nivel} />
       <div className="un34u-puertas" role="group" aria-label="Salas de la clase · 本课六个环节">
         {SALAS.map((s, i) => (
-          <Puerta key={s.id} s={s} i={i} e={estados[s.id]} toca={toca === s.id} recien={recien === s.id} onEntrar={onEntrar} />
+          <Puerta key={s.id} s={s} i={i} e={estados[s.id]} toca={toca === s.id} recien={recien === s.id} conEscena={i < listas} onEntrar={onEntrar} />
         ))}
       </div>
     </div>
