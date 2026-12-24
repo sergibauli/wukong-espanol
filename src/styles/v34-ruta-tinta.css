@@ -24,7 +24,7 @@
 .ruta-unit.lejana :is(.ru-sol, .ru-nubes), html.app-nativa .ruta-unit :is(.ru-sol, .ru-nubes) { animation: none !important; }
 
 /* ---------- Estandarte: vista del lugar, en color si ya se ha llegado y en tinta sobre papel si no ---------- */
-.ru-estandarte .ru-paisaje .rt34-vista { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--corte, 50%) 72%; -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 62%); mask-image: linear-gradient(90deg, transparent 22%, #000 62%); }
+.ru-estandarte .ru-paisaje .rt34-vista { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--corte, 50%) 72%; -webkit-mask-image: linear-gradient(90deg, transparent 24%, #000 46%, #000 58%, transparent 76%); mask-image: linear-gradient(90deg, transparent 24%, #000 46%, #000 58%, transparent 76%); }
 .ru-estandarte .ru-paisaje > svg { display: none; }
 html .cam-ruta.rt22 .lejana .ru-estandarte, html .rt22 .ruta-main.mr-on .ruta-unit.lejana .ru-estandarte { background: linear-gradient(180deg, #f8f0de, #ecdfc4) !important; box-shadow: inset 0 0 0 1.5px #8c7658, 0 8px 18px rgba(40, 26, 14, .28) !important; }
 .lejana .ru-estandarte .ru-textos, .lejana .ru-estandarte .ru-textos * { color: #33241c !important; text-shadow: none !important; }
@@ -42,9 +42,16 @@ html .cam-ruta.rt22 .lejana .ru-estandarte .ru-guia, html .rt22 .lejana .ru-esta
 .rp-cofre.ex-bloqueado .rp-cofre-cartel { color: #f8ecd2 !important; background: #46362d !important; box-shadow: inset 0 0 0 1px #a58d68 !important; }
 
 /* ---------- Tu mapa en color (panel del día) ---------- */
-.rt34-mapa { position: relative; margin: 0; height: 132px; overflow: hidden; border-radius: 20px 20px 0 0; background: #f3e9d4; }
+.rt34-mapa { position: relative; margin: 0; height: 116px; overflow: hidden; border-radius: 20px 20px 0 0; background: #f3e9d4; }
 .rt34-mapa img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .rt34-mapa .color { -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--pct) - 2%), transparent calc(var(--pct) + 7%)); mask-image: linear-gradient(100deg, #000 calc(var(--pct) - 2%), transparent calc(var(--pct) + 7%)); }
 .rt34-mapa figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 20px; color: #33241c; background: rgba(251, 241, 220, .93); font: 700 14px/1.3 var(--cam-ui, var(--rt34-ui, system-ui)); }
 .rt34-mapa figcaption span { font-weight: 600; }
 .rt34-mapa figcaption em { font-style: normal; white-space: nowrap; }
+.rt34-mapa::after { content: ""; position: absolute; top: 0; bottom: 34px; left: var(--pct); width: 3px; margin-left: 1px; rotate: 6deg; border-radius: 3px; background: linear-gradient(#ffe7a3, #d9951f); box-shadow: 0 0 0 1px rgba(80, 40, 6, .5), 0 0 10px rgba(255, 207, 96, .9); }
+/* A sangre el lienzo es más alto que la ventana: se encuadra por el horizonte, no por el suelo */
+.rt34-papel__fijo { container-type: inline-size; }
+@media (min-width: 1024px) {
+  .cam-ruta .mr28 .mr-lienzo, .rt34-papel__lienzo { bottom: min(0px, calc((100vh - 140cqw) * .42)); }
+}
+.ruta-unit:not(.ganada) .rt34-lam.nube { filter: grayscale(1) sepia(.15); }

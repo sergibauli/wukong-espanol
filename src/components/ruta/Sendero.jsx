@@ -134,11 +134,18 @@ export const Sendero = React.memo(function Sendero({ nivel, idx = 0, pts, forma,
           <stop offset=".55" stopColor={c.cara} />
           <stop offset="1" stopColor={c.oscuro} />
         </radialGradient>
+        {!tinta && iActual >= 0 && (
+          <clipPath id={`${uid}c`}>
+            <rect x="-400" y="-600" width={ANCHO_CARRIL + 800} height={pts[iActual][1] + 704} />
+          </clipPath>
+        )}
       </defs>
       <g className="rt34-trazos">
         {/* Penumbra que hunde el paisaje alrededor del camino, y talud de nieve, arena, agua o musgo */}
+        <g clipPath={!tinta && iActual >= 0 ? `url(#${uid}c)` : undefined}>
         {[208, 188, 170, 153, 137, 122, 108].map((w) => <path key={w} d={g.eje} stroke={c.penumbra} strokeWidth={w} strokeOpacity={tinta || nv === "A2" ? 0.024 : 0.044} />)}
         {[[88, 0.12], [80, 0.16], [72, 0.22], [64, 0.34]].map(([w, o]) => <path key={w} d={g.eje} stroke={w < 70 ? c.taludLuz : c.talud} strokeWidth={w} strokeOpacity={o} />)}
+        </g>
         {/* Sombra proyectada y pared con grosor */}
         <path d={g.eje} stroke={c.penumbra} strokeWidth="50" strokeOpacity=".3" transform={`translate(${c.dx * 1.6} ${ALTO_CALZADA + 8})`} />
         <path d={g.eje} stroke={c.penumbra} strokeWidth="48" strokeOpacity=".45" transform={`translate(${c.dx * 0.7} ${ALTO_CALZADA + 3})`} />
@@ -202,6 +209,18 @@ export const Sendero = React.memo(function Sendero({ nivel, idx = 0, pts, forma,
       {/* Segunda grada de la explanada, donde se asienta el pabellón */}
       <ellipse cx={ex} cy={eyc - 1} rx={erx - 40} ry={ery - 28} fill={c.pared} />
       <ellipse cx={ex} cy={eyc - 9} rx={erx - 40} ry={ery - 28} fill={`url(#${uid}p)`} stroke={c.bordillo} strokeWidth="2.6" />
+      {/* Más allá del frente del pincel el camino también está en tinta: la fusión solo quita el color de lo ya pintado */}
+      {!tinta && iActual >= 0 && (
+        <g className="rt34-destenido" clipPath={`url(#${uid}t)`}>
+          <clipPath id={`${uid}t`}>
+            <rect x="-400" y={pts[iActual][1] + 104} width={ANCHO_CARRIL + 800} height={alto + 400} />
+          </clipPath>
+          <path d={g.eje} fill="none" stroke="#8d8a86" strokeWidth="48" />
+          <path d={g.eje} fill="none" stroke="#8d8a86" strokeWidth="48" transform={`translate(0 ${ALTO_CALZADA})`} />
+          <path d={g.discos(1) + g.deExamen(1)} fill="#8d8a86" />
+          <path d={g.discos(1) + g.deExamen(1)} fill="#8d8a86" transform="translate(0 17)" />
+        </g>
+      )}
       {oro && <path className="rt34-aro" d={pts.slice(0, Math.min(hechas + 1, g.ultimo)).map(([x, y], i) => elipse(x, y + 22, (i === iActual ? 60 : 51) - 11, (i === iActual ? 57 : 48) - 11)).join("") + (todo ? elipse(ex, eyc, 114, 64) : "")} fill="none" stroke="#e8ad34" strokeWidth="4" />}
     </svg>
   );

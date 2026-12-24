@@ -41,7 +41,7 @@ function useEstrecho() {
   return estrecho;
 }
 
-export function TramoPintado({ src, pts, forma, alto, carril }) {
+export function TramoPintado({ src, pts, forma, alto, carril, corte }) {
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const k = useEstrecho() ? 0.6 : 1;
   const x0 = carril / 2 - ANCHO_IMG / 2;
@@ -50,7 +50,7 @@ export function TramoPintado({ src, pts, forma, alto, carril }) {
   const camino = `M${carril / 2} ${ARRIBA_IMG - 30} L${carril / 2} 0 ${trazado(pts, ultimo, forma).replace(/^M[^C]*/, "")}`;
   const [ex, ey] = pts[ultimo];
   return (
-    <svg className="ru-tramo-svg" width={ANCHO_IMG} height={h} viewBox={`${x0} ${ARRIBA_IMG} ${ANCHO_IMG} ${h}`} style={{ left: x0, top: ARRIBA_IMG }} aria-hidden="true">
+    <svg className="ru-tramo-svg" width={ANCHO_IMG} height={h} viewBox={`${x0} ${ARRIBA_IMG} ${ANCHO_IMG} ${h}`} style={{ left: x0, top: ARRIBA_IMG, clipPath: corte ? `inset(0 0 ${h - corte + ARRIBA_IMG}px 0)` : undefined }} aria-hidden="true">
       <defs>
         <mask id={`${uid}m`} maskUnits="userSpaceOnUse" x={x0} y={ARRIBA_IMG} width={ANCHO_IMG} height={h}>
           {BANDAS.map(([anchoBase, op]) => { const ancho = anchoBase * k; return (

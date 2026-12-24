@@ -123,9 +123,9 @@ for k in range(74):  # cerdas: cada una con su altura, grosor, carga de tinta y 
     grosor = azar.uniform(0.8, 4.6)
     carga = np.convolve(azar.random(FW + 160), np.ones(161) / 161, "valid")[:FW]
     carga = np.convolve(np.pad(carga, 40, "edge"), np.ones(81) / 81, "valid")
-    carga = np.clip((carga - 0.5) * azar.uniform(14, 30) + azar.uniform(0.25, 0.75), 0, 1)
-    tinta_a = np.maximum(tinta_a, np.clip(grosor + 0.7 - np.abs(y - centro), 0, 1) * carga * azar.uniform(0.55, 1))
-for _ in range(210):  # salpicaduras
+    carga = np.clip((carga - 0.5) * azar.uniform(14, 30) + azar.uniform(0.55, 1.1), 0, 1)
+    tinta_a = np.maximum(tinta_a, np.clip(grosor + 0.7 - np.abs(y - centro), 0, 1) * carga * azar.uniform(0.8, 1))
+for _ in range(70):  # salpicaduras
     cx, cy, r = azar.uniform(0, FW), 118 + azar.normal(0, 52), azar.exponential(2.1) + 0.8
     d = np.hypot(x - cx, (y - cy) * azar.uniform(0.8, 1.3))
     tinta_a = np.maximum(tinta_a, np.clip(r + 0.6 - d, 0, 1) * 0.9)

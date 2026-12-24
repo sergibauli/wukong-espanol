@@ -19,7 +19,7 @@ import { Celebracion } from "../components/ruta/Celebracion.jsx";
 import { TransicionNivel } from "../components/ruta/TransicionNivel.jsx";
 import { fechaSello } from "../components/ruta/SelloPasaporte.jsx";
 import { Pictograma, PaisajeBanda, paisajeDe } from "../components/ruta/paisajes.jsx";
-import { ANCHO_CARRIL, FILA, ajustarFila, ARRIBA, ENTRADA, puntosCamino, trazado, formaDe } from "../components/ruta/geometria.js";
+import { ANCHO_CARRIL, FILA, ajustarFila, ARRIBA, AIRE_EXAMEN, ENTRADA, puntosCamino, trazado, formaDe } from "../components/ruta/geometria.js";
 import { Medallon, MarcaHecha, CofreImperial, GlifoClase } from "../components/ruta/Medallon.jsx";
 import { Recorrido, RecorridoDefs } from "../components/ruta/Recorrido.jsx";
 import { FichaClase } from "../components/ruta/FichaClase.jsx";
@@ -504,7 +504,7 @@ export default function RutaPage() {
             const forma = formaDe(lv.key, idx);
             const pts = puntosCamino(idx, paradas, forma);
             const alcanzada = unlocked(idx, 1);
-            const alto = ARRIBA + paradas * FILA + 78;
+            const alto = ARRIBA + paradas * FILA + AIRE_EXAMEN + 78;
             const vista = alcanzada ? "color" : "tinta";
             const cam = camaraBase(alto, esMovil); // postura de reposo del tablero 3D (el director la anima)
             const cartel = (x, y, alza = 0, extra = null) => ({ "data-gx": x, "data-gy": y, "data-alza": alza, style: { ...extra, transform: transformCartel(cam, x, y, "centro", alza) } });
@@ -591,7 +591,7 @@ export default function RutaPage() {
                     {/* v27 · Suelo del tablero 3D: todo lo que va pintado en el plano (se inclina en perspectiva) */}
                     <div className="r3-suelo" style={{ transform: transformSuelo(cam) }}>
                     {/* v26 · Camino y terreno PINTADOS con el mismo pintor que el fondo (scripts/tramos-ruta.py) */}
-                    <TramoPintado src={`${BASE_URL}theme/ruta/tramos/${lv.key}-v${forma.variante}-p${Math.min(3, Math.max(2, paradas))}-f${FILA}.webp`} pts={pts} forma={forma} alto={alto} carril={ANCHO_CARRIL} />
+                    <TramoPintado src={`${BASE_URL}theme/ruta/tramos/${lv.key}-v${forma.variante}-p${Math.min(3, Math.max(2, paradas))}-f${FILA}.webp`} pts={pts} forma={forma} alto={alto} carril={ANCHO_CARRIL} corte={alcanzada && iActual >= 0 ? pts[iActual][1] + 104 : 0} />
                     {/* Cuerpo ilustrado del recorrido: muralla, río con puente, tinta, escalinata o nubes (v24) */}
                     <Recorrido forma={forma} pts={pts} hechas={oroHasta} alcanzada={alcanzada} alto={alto} soloBruma />
                     <Sendero nivel={lv.key} idx={idx} pts={pts} forma={forma} alto={alto} hechas={oroHasta} alcanzada={alcanzada} iActual={iActual} trazando={enFiesta && fiesta.fase === "trazo" ? fiesta.i : -1} />
@@ -611,7 +611,7 @@ export default function RutaPage() {
                       const estaAbierta = abierta === clave;
                       const siguiente = clase.lecciones.findIndex((hecha) => !hecha);
                       const estado = isDone ? "done" : isOpen ? "open" : "locked";
-                      const tamanoMoneda = Math.round(((isCurrent ? 104 : 86) - (esMovil ? 12 : 0)) * (estado === "locked" ? 0.76 : 1));
+                      const tamanoMoneda = Math.round(((isCurrent ? 112 : 86) - (esMovil ? 12 : 0)) * (estado === "locked" ? 0.76 : 1));
                       const abrir = () => {
                         if (!isOpen) setNegada(clave);
                         setAbierta(estaAbierta ? null : clave);

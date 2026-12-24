@@ -99,3 +99,5 @@ html .rt22 .ruta-main.mr-on .ruta-unit:not(:first-of-type), html .cam-ruta.rt22 
 }
 @keyframes rt34Px { from { transform: translate3d(0, var(--vel), 0); } to { transform: translate3d(0, calc(var(--vel) * -1), 0); } }
 @media (prefers-reduced-motion: reduce) { .rt34-nuevo path { animation: none; stroke-dashoffset: 0; } }
+
+.rt34-destenido { mix-blend-mode: saturation; }

@@ -14,6 +14,8 @@ export function ajustarFila(movil) {
   FILA = movil ? 120 : 150;
 }
 export const ARRIBA = 150;
+/** Aire de más entre la última clase y el examen: el tejado no pisa la clase ni su rótulo */
+export const AIRE_EXAMEN = 46;
 const CENTRO = ANCHO_CARRIL / 2;
 
 // v26 · Una sola gramática de camino por nivel, sacada del propio paisaje, y 3 variantes de composición (idx % 3):
@@ -47,7 +49,7 @@ export function puntosCamino(idx, paradas, forma) {
   return Array.from({ length: paradas + 1 }, (_, i) => {
     // El examen (última) siempre en el eje: es la meta de la unidad
     const dx = i === paradas ? 0 : pasos[i % pasos.length];
-    return [CENTRO + dx, ARRIBA + i * FILA];
+    return [CENTRO + dx, ARRIBA + i * FILA + (i === paradas ? AIRE_EXAMEN : 0)];
   });
 }
 

@@ -195,3 +195,12 @@ html:not(.app-nativa) .rt34-muelle { --rt34-pie: 92px; }
 .rt34-cartel em { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 5px; font: 800 14px/1.2 var(--rt34-ui); color: #a50f28; }
 .rt34-cartel em i { font-style: normal; font-weight: 600; }
 .rt34-cartel em svg { rotate: -90deg; }
+
+/* Pantallas anchas: el mapa va a sangre y la hoja del día flota encima */
+@media (min-width: 1024px) {
+  html body .light-page .cam-ruta.ruta-layout { grid-template-columns: minmax(0, 1fr) var(--rt34-hoja, 348px); justify-content: stretch; }
+  html body .light-page .cam-ruta .ruta-main.mr-on { grid-column: 1 / -1; grid-row: 1; padding: 0 var(--rt34-hoja, 348px) 48px 0 !important; box-shadow: none !important; }
+  .cam-ruta .cam-panel { grid-column: 2; grid-row: 1; z-index: 12; background: none; box-shadow: none; }
+  .cam-ruta .cam-hoja { box-shadow: 0 0 0 1.5px rgba(200, 150, 30, .55), 0 4px 12px rgba(24, 6, 10, .32); }
+}
+@media (min-width: 1600px) { .cam-ruta { --rt34-hoja: 372px; } }
