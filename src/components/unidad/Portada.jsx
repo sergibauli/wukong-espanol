@@ -30,7 +30,8 @@ export function portadaDe(l) {
     [titulo, regla] = partirTitulo(cab[0].text);
     zh = cab[1]?.text;
   }
-  entrada();
+  // En los demás capítulos la frase de entrada se queda en el texto: ahí no hay portada que la diga
+  if (l.primera) entrada();
   const b = resto.find(([x]) => x.type !== "h")?.[0];
   const aviso = AVISOS[b?.type];
   if (!titulo && !l.primera && aviso) titulo = b.titulo ? frase(b.titulo) : aviso;

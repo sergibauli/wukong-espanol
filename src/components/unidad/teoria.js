@@ -16,6 +16,11 @@ export function separar(texto) {
   const cita = texto.match(/^["«“]([^"»”]{2,42})["»”]\s*(?:[=→:]\s*)?([^\s,;.)].{5,})$/);
   if (cita) return { term: cita[1].trim(), def: cita[2].charAt(0).toUpperCase() + cita[2].slice(1), cita: true };
   const m = texto.match(/^(.{1,60}?)\s(?:=|→|⇒)\s(.+)$/) || texto.match(/^(.{1,40}?)\s[–-]\s(.+)$/) || texto.match(/^([^:：]{2,36})[:：]\s(.+)$/);
+  // «El siglo veinte (no "el vigésimo siglo")»: la aclaración es el cuerpo de la ficha, entera
+  const nota = texto.match(/^([^()（）=→≠:]{2,45}?)\s+\((no\s.{6,})\)$/i);
+  if (nota) return { term: nota[1], def: nota[2].charAt(0).toUpperCase() + nota[2].slice(1) };
+  // Un guion dentro de un paréntesis no separa nada
+  if (m && (m[1].match(/[(（]/g) || []).length > (m[1].match(/[)）]/g) || []).length) return { term: texto, def: "" };
   return m ? { term: m[1].trim(), def: m[2].trim() } : { term: texto, def: "" };
 }
 const esPar = (l) => /^.{1,40}?\s(=|→)\s.+$/.test(l) && l.length <= 90;
@@ -108,7 +113,19 @@ export function analizarTeoria(texto) {
     bloques.push({ type: "p", text: l });
     cerrar();
   }
+  for (const b of bloques) if (b.lines) b.lines = b.lines.flatMap(partirAviso);
   return bloques;
+}
+
+// «✗ Quizás que venga. ✓ Quizás venga. Después de «quizás» no se pone «que».» → mal, bien y por qué, cada cosa en su línea
+function partirAviso(linea) {
+  return linea
+    .split(/\s*(?=[✗✓]\s)/)
+    .filter(Boolean)
+    .flatMap((l) => {
+      const m = l[0] === "✓" && l.match(/^(.+?[.!?…»)]+(?:\s\/\s.+?[.!?…»)]+)*)\s+(?=[A-ZÁÉÍÓÚÑ¿«])(.+)$/);
+      return m ? [m[1], m[2]] : [l];
+    });
 }
 
 /** Empareja cada bloque español con el bloque chino del mismo tipo y orden */
@@ -124,10 +141,10 @@ export function emparejar(es, zh) {
 // quiere, su traducción. Se reconocen por letras y finales que el español no tiene.
 const LETRAS_INGLESAS = /w|k(?!g|m)|th|sh|gh|ck|ph|tt|ff|ss|pp|mm|dd|bb|zz|[aeo]ys?$|(?<!^)[bcfghmptvj]$|[^aeiouáéíóú]y$|tion|sion$|[rtnl]ed$|ings?$|[ptcklmdbg]s$/i;
 const PALABRAS_INGLESAS = /^(red|blue|sky|light|tan|brown|hair|dark|skin|to|of|the|and|for|from|at|by|in|on|it|last|next|times?|day|month|year|he|she|his|hers|you|menu|extra|more|best|doctorate|clothes|online|bone|place|store|nurse|house|room|table|chair|plane|train|bike|bread|rice|wine|cheese|fire|water|price|cheap|name|age|people|smile|nose|face|leg|arm|hand|eyes?|exact|location|gas|meat|cured|global|circular|economy|there|this|every|each|good|palm|easter|monday|friday|sunday|april|awards|championship|spanish|only|christmas|eve|take|use|buy|create[dr]?|follow|account|describe|yourself|passport|control|security|check|movie|original|version|large|degrees|games|current|present|language|university|virtual|reality|success|pregnant|remember|disappointment|festival|film|false|friends|sports|season|ticket)$/i;
-const FRASES_INGLESAS = /^(principal \/ director|(secondary school \/ )?high school( \/ sixth form)?|doctorate \/ phd|once a \w+|individual sports|internet vocabulary|hispanic day|april fools)$/i;
+const FRASES_INGLESAS = /^(his\/hers\/yours.*|(nosotros - )?"?let's not"?|informal plural - spain|principal \/ director|(secondary school \/ )?high school( \/ sixth form)?|doctorate \/ phd|once a \w+|individual sports|internet vocabulary|hispanic day|april fools)$/i;
 // Con una sola de estas palabras ya es español («red social», «pared con pared», «ciento once»)
 const SENAL_ESPANOLA = /(^|[^a-z])(de|del|la|el|los|las|con|en|para|por|un|una|se|al|que|es|y|o|once|social|km|kg|pm|am|https?|pared|informal|formal)(?![a-z])/i;
-const NEUTRAS = /^(hay|muy|soy|doy|voy|estoy|ley|rey|hoy|usted|internet|club|zoom|whatsapp)$/i;
+const NEUTRAS = /^(hay|muy|soy|doy|voy|estoy|ley|rey|hoy|usted|internet|club|zoom|whatsapp|croac)$/i;
 export function enIngles(texto) {
   const t = String(texto || "").replace(/^[¡¿\s]+/, "").trim();
   if (FRASES_INGLESAS.test(t)) return true;
@@ -141,8 +158,9 @@ export function enIngles(texto) {
 }
 const quitarParentesis = (t) => t.replace(/\s*\(([^()]+)\)/g, (todo, dentro) => (enIngles(dentro) ? "" : todo));
 
-/** La teoría en español sin sus glosas en inglés. */
-export function soloEspanol(bloques) {
+/** La teoría en español, sin glosas en inglés ni traducciones al chino («habitación = 房间»: esa sale al pedirla). */
+export function soloEspanol(original) {
+  const bloques = original.map((b) => (b.items ? { ...b, items: b.items.map((x) => (/[\u3400-\u9fff]/.test(x.def) ? { ...x, def: "", raw: x.term } : x)) } : b));
   // Los «falsos amigos» comparan las dos lenguas: ahí el inglés es la lección
   if (/falsos? amigos?|\binglés\b|\bingleses?\b/i.test(JSON.stringify(bloques))) return bloques;
   return bloques.map((b) => {

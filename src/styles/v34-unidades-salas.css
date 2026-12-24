@@ -169,6 +169,7 @@
 .un34u .un34u-indice button { flex: 1 1 0; display: flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 4px 10px 4px 5px; border: 0; border-radius: 12px; cursor: pointer; text-align: left; color: var(--tinta-2); background: rgba(110, 66, 16, .09); transition: flex-grow 280ms var(--curva), background 200ms; }
 .un34u .un34u-indice button span { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; font: 700 18px/1 var(--kai); color: var(--laca); background: #fff6e0; box-shadow: inset 0 0 0 1.5px var(--oro-d); }
 .un34u .un34u-indice button b { overflow: hidden; font-weight: 700; font-size: 14px; line-height: 1.25; padding-bottom: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+@media (max-width: 1023px) { .un34u .un34u-indice button:not([aria-current]) { flex: none; } .un34u .un34u-indice button:not([aria-current]) b { display: none; } }
 .un34u .un34u-indice button[aria-current] { flex-grow: 2.6; color: var(--laca); background: #fff3d2; box-shadow: inset 0 0 0 1.5px var(--oro-d); }
 .un34u .un34u-indice button[aria-current] span { color: #ffe9b0; background: linear-gradient(150deg, #d8243c, var(--laca)); }
 @container un34sala (max-width: 620px) {
