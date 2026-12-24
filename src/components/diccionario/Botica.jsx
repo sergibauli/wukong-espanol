@@ -207,6 +207,15 @@ export function Botica({ favoritos }) {
   );
   const alternar = (e) => (isFavorite(e.es) ? removeFavorite(e.es) : addFavorite(e.es, e.zhs[0], `Diccionario ${e.k}`, e.k));
 
+  /* ---- con teclado: al cerrar la ficha o abrir un tema, el foco no se pierde ---- */
+  const ultimaFicha = React.useRef("");
+  React.useEffect(() => {
+    const huerfano = () => !document.activeElement || document.activeElement === document.body, antes = ultimaFicha.current;
+    ultimaFicha.current = movil && elegida ? elegida.id : "";
+    if (antes && !ultimaFicha.current && huerfano()) document.querySelector(`.bt34-cajon[data-id="${CSS.escape(antes)}"]`)?.focus({ preventScroll: true });
+    else if (tema && !elegida && huerfano()) document.querySelector(".bt34-migas")?.focus({ preventScroll: true });
+  }, [movil, elegida, tema]);
+
   /* ---- la hoja del móvil nace en el cajón tocado ---- */
   React.useLayoutEffect(() => {
     const n = panel.current;
@@ -228,6 +237,7 @@ export function Botica({ favoritos }) {
       if (movil && elegida) cerrarFicha();
       else if (q) (buscar(""), campo.current?.focus());
       else if (tema) window.history.back();
+      else if (vista) cambiar({ vista: "", nivel: "" }, true);
       return;
     }
     if (escribiendo(ev) && !(movil && elegida)) return;

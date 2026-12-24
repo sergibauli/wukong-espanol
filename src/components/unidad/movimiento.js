@@ -220,7 +220,7 @@ export function useMovimiento(rollo, guion, clave, alTerminar) {
             if (x.matches(VIVAS)) {
               // La portada empieza su secuencia cuando se la ve, no cuando se cargó
               if (x.matches(".un34t-fin")) cerrarPabellon(x);
-              x.getAnimations?.({ subtree: true }).forEach((a) => a.animationName && (a.currentTime = 0));
+              x.getAnimations?.({ subtree: true }).forEach((a) => a.animationName && a.timeline === document.timeline && (a.currentTime = 0));
               return;
             }
             const abre = x.matches(".un34t-telon") && TELONES[[...x.classList].find((c) => TELONES[c])];

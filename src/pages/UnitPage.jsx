@@ -9,6 +9,7 @@ import "../styles/v34-unidades-salas.css";
 import "../styles/v34-unidades-teoria.css";
 import "../styles/v34-unidades-fichas.css";
 import "../styles/v34-unidades-escena.css";
+import "../styles/v34-unidades-escenas.css";
 import * as React from "react";
 import { useParams, useSearchParams } from "react-router";
 import { createPortal } from "react-dom";
