@@ -594,7 +594,7 @@ export default async function crearPabellonUnidad(vista, ini) {
   const base = new Color();
 
   const colocar = () => {
-    const s = quieto ? 0 : 1, abre = Math.max(0, hoja.x), pr = Math.max(0, premio.x);
+    const s = quieto ? 0 : vida, abre = Math.max(0, hoja.x), pr = Math.max(0, premio.x);
     mundo.rotation.set(cab.x, giro.x, 0);
     mundo.scale.set(1 - bote.x * 0.3, 1 + bote.x, 1 - bote.x * 0.3);
     mundo.updateMatrixWorld();
@@ -654,6 +654,12 @@ export default async function crearPabellonUnidad(vista, ini) {
     for (const k in gP.attributes) gP.attributes[k].needsUpdate = true;
   };
 
+  // Sin nada que contar, el pabellón se duerme a los 4 s (la brisa amaina antes) y no gasta: lo despiertan el puntero,
+  // un toque o cualquier cambio de la unidad
+  const DESPIERTO = 4000;
+  let vida = 1, hasta = performance.now() + DESPIERTO;
+  const despertar = () => { hasta = performance.now() + DESPIERTO; };
+
   return {
     escena, camara,
     redim: encuadrar,
@@ -672,14 +678,18 @@ export default async function crearPabellonUnidad(vista, ini) {
       }
       if (anima) { const i = hechas - 1; prende = { i, t: primera ? -0.5 : 0, dado: false }; fogonazo = 0; luz[i].x = luz[i].v = 0; } else if (hechas < antesH) { prende = null; fogonazo = 0; }
       pintada = false;
+      despertar();
       colocar();
       vista.repintar();
     },
-    puntero(x, y) { ix = Math.max(-1, Math.min(1, x)) * 0.16; iy = Math.max(-1, Math.min(1, y)) * 0.05; },
-    pulsar() { if (quieto) return; bote.v = -0.5; revuelo = 1; vaiven.forEach((w, i) => { w.w += i % 2 ? 1.6 : -1.6; }); },
+    puntero(x, y) { despertar(); ix = Math.max(-1, Math.min(1, x)) * 0.16; iy = Math.max(-1, Math.min(1, y)) * 0.05; },
+    pulsar() { if (quieto) return; despertar(); bote.v = -0.5; revuelo = 1; vaiven.forEach((w, i) => { w.w += i % 2 ? 1.6 : -1.6; }); },
     paso() {
       if (quieto) { const s = !pintada; pintada = true; return s; }
       const ahora = performance.now(), activo = prende || revuelo > 0.05 || Math.abs(giro.v) > 0.05 || Math.abs(hoja.v) > 0.05;
+      if (activo) despertar();
+      if (ahora > hasta) { antes = 0; return false; }
+      vida = Math.min(1, (hasta - ahora) / 900);
       if (antes && ahora - antes < (activo ? 5 : 29)) { vista.motor.pedir(); return false; } // en reposo, 30 por segundo
       const dt = antes ? Math.min(0.1, (ahora - antes) / 1000) : 1 / 60;
       antes = ahora; t += dt;

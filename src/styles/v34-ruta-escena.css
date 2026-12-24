@@ -71,3 +71,5 @@
   .cam-ruta.cam-ruta .ru-estandarte .ru-guia > span { display: inline; }
 }
 @media (min-width: 1100px) { .cam-ruta .rt34-cartel { --pico: 116px; max-width: 236px; } }
+/* La nube baja de la costura no pasa por delante del rótulo del examen */
+@media (min-width: 1100px) { .pb-izq .rt34-lam.nube.izq, .pb-der .rt34-lam.nube.der { display: none; } }
