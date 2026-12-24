@@ -1134,9 +1134,7 @@ const SILABAS = {
       ["chemise", "chemise/衬衫"],
       ["cherubín", "cherubín/小天使"],
       ["chequear", "chequear/检查"],
-      ["chetado", "chetado/肌肉发达的"],
       ["cheque en blanco", "cheque en blanco/空白支票"],
-      ["cheviotte", "cheviotte/切维厄特呢"],
       ["chelín", "chelín/先令"],
       ["checa", "checa/捷克女人"],
     ],
@@ -1194,16 +1192,16 @@ const SILABAS = {
         ch: "我应该检查轮胎气压。",
       },
       {
-        es: "El culturista está muy chetado.",
-        ch: "那个健美运动员肌肉很发达。",
+        es: "El chef cocina muy bien.",
+        ch: "这位厨师做菜很好吃。",
       },
       {
         es: "El jefe me dio un cheque en blanco.",
         ch: "老板给了我一张空白支票。",
       },
       {
-        es: "El traje es de cheviotte.",
-        ch: "这套西装是切维厄特呢的。",
+        es: "Pago con un cheque.",
+        ch: "我用支票付款。",
       },
       {
         es: "El chelín era la moneda de Inglaterra.",
@@ -1815,7 +1813,7 @@ const SILABAS = {
         ch: "我奶奶在她的厨房里教我做饭。她是一位出色的厨师。她总是给我好的建议，我们一起准备美味的菜肴，比如海鲜饭。",
       },
       {
-        es: "El domigo fui a un concierto con mi hermano. La música era increíble y el ambiente estaba lleno de energía. Después, corrimos hacia el coche porque empezó a llover.",
+        es: "El domingo fui a un concierto con mi hermano. La música era increíble y el ambiente estaba lleno de energía. Después, corrimos hacia el coche porque empezó a llover.",
         ch: "周日我和哥哥去听了一场音乐会。音乐令人难以置信，气氛充满了能量。之后，我们跑向汽车因为开始下雨了。",
       },
       {
@@ -5077,7 +5075,7 @@ const SILABAS = {
       ["jota aragonesa", "jota aragonesa/阿拉贡霍塔舞"],
       ["jovial", "jovial/愉快的"],
       ["joyería", "joyería/珠宝店"],
-      ["jovenaz", "jovenaz/年轻气盛的"],
+      ["jovencito", "jovencito/小伙子"],
       ["jocoso", "jocoso/诙谐的"],
       ["jodido", "jodido/糟糕的"],
       ["joe", "joe/天哪"],
@@ -5125,8 +5123,8 @@ const SILABAS = {
         ch: "我在珠宝店买了一个戒指。",
       },
       {
-        es: "El jovenaz actuó sin pensar.",
-        ch: "那个年轻气盛的人没想就行动了。",
+        es: "El jovencito actuó sin pensar.",
+        ch: "那个小伙子没想就行动了。",
       },
       {
         es: "El payaso era muy jocoso.",
@@ -5163,8 +5161,8 @@ const SILABAS = {
         ch: "桌游很有趣。上周末我和朋友们玩了一个策略游戏。我那个非常诙谐的朋友让我们整个游戏过程中都在笑。那是一个难忘的日子。",
       },
       {
-        es: 'El jovenaz no midió las consecuencias de sus actos. Actuó sin pensar y ahora está en un problema jodido. Su abuelo, un hombre sabio, le dijo: "Joe, hijo, la paciencia es una joya que debes aprender a valorar".',
-        ch: '那个年轻气盛的人没有衡量自己行为的后果。他没想就行动了，现在陷入了糟糕的麻烦中。他智慧的爷爷对他说："天哪，孩子，耐心是一颗你必须学会珍惜的珠宝。"',
+        es: 'El jovencito no midió las consecuencias de sus actos. Actuó sin pensar y ahora está en un problema gordo. Su abuelo, un hombre sabio, le dijo: "Joe, hijo, la paciencia es una joya que debes aprender a valorar".',
+        ch: '那个小伙子没有衡量自己行为的后果。他没想就行动了，现在陷入了糟糕的麻烦中。他智慧的爷爷对他说："天哪，孩子，耐心是一颗你必须学会珍惜的珠宝。"',
       },
     ],
   },
@@ -8757,7 +8755,7 @@ const SILABAS = {
         ch: "我手上有一道擦伤。",
       },
       {
-        es: "No rozes la pared con la bicicleta.",
+        es: "No roces la pared con la bicicleta.",
         ch: "别用自行车擦过墙壁。",
       },
       {
@@ -8791,7 +8789,7 @@ const SILABAS = {
         ch: "我父亲打鼾很大声，我睡不着。我每个月在购物中心买衣服。岩石是一种令人印象深刻的地质构造。他的面孔因失去而反映出悲伤。地球每24小时绕轴旋转。",
       },
       {
-        es: "La rotonda está en el cruce de dos avenidas. La rotura del hueso fue grave, lleva yeso. Tengo una roza en la mano por cortar madera. No rozes la pared con la bicicleta o la rayarás. El ratón es un roedor pequeño y rápido.",
+        es: "La rotonda está en el cruce de dos avenidas. La rotura del hueso fue grave, lleva yeso. Tengo una roza en la mano por cortar madera. No roces la pared con la bicicleta o la rayarás. El ratón es un roedor pequeño y rápido.",
         ch: "环岛在两条大道的十字路口。骨头的破裂很严重，打着石膏。我砍木头时手上有一道擦伤。别用自行车擦过墙壁，你会划伤它的。老鼠是一种小而快的啮齿动物。",
       },
       {
@@ -8937,7 +8935,7 @@ const SILABAS = {
       ["corriente", "corriente/电流"],
       ["erecto", "erecto/直立的"],
       ["ferretería", "ferretería/五金店"],
-      ["garrete", "garrete/阁楼"],
+      ["carretera", "carretera/公路"],
       ["morrillo", "morrillo/颈背"],
       ["perrera", "perrera/狗收容所"],
       ["serreta", "serreta/小锯"],
@@ -8982,8 +8980,8 @@ const SILABAS = {
         ch: "我在五金店买工具。",
       },
       {
-        es: "Vivo en un garrete con vistas.",
-        ch: "我住在一个有风景的阁楼里。",
+        es: "La carretera es larga.",
+        ch: "这条公路很长。",
       },
       {
         es: "El morrillo del toro es fuerte.",
@@ -9044,8 +9042,8 @@ const SILABAS = {
         ch: "我喜欢早餐前早上跑步。埃菲尔铁塔在全世界都有名。我看到的事故是可怕的，幸好没什么严重的。牛车把干草拉到马厩。",
       },
       {
-        es: "La corriente eléctrica es peligrosa si no se maneja bien. El soldado se mantuvo erecto durante todo el desfile. Compro herramientas en la ferretería de mi barrio. Vivo en un garrete con vistas a la ciudad. El morrillo del toro es muy fuerte.",
-        ch: "电流如果不小心处理很危险。士兵在整个游行中保持直立的姿势。我在我街区的五金店买工具。我住在一个能看到城市风景的阁楼里。公牛的颈背很强壮。",
+        es: "La corriente eléctrica es peligrosa si no se maneja bien. El soldado se mantuvo erecto durante todo el desfile. Compro herramientas en la ferretería de mi barrio. La carretera de la costa es larga. El morrillo del toro es muy fuerte.",
+        ch: "电流如果不小心处理很危险。士兵在整个游行中保持直立的姿势。我在我街区的五金店买工具。海边的公路很长。公牛的颈背很强壮。",
       },
       {
         es: "Adopté un perro de la perrera municipal. Uso la serreta para cortar madera fina. El terremoto destruyó la ciudad antigua. El torreón del castillo es la parte más alta. El corredor ganó la maratón con récord.",
@@ -9066,11 +9064,10 @@ const SILABAS = {
       ["arriba", "arriba/上面"],
       ["carrito", "carrito/小车"],
       ["corriente", "corriente/普通的"],
-      ["guarrión", "guarrión/哨兵"],
+      ["gorrión", "gorrión/麻雀"],
       ["Marruecos", "Marruecos/摩洛哥"],
       ["perrito", "perrito/小狗"],
-      ["zarri", "zarri/粗鲁的人"],
-      ["zarrijo", "zarrijo/车轮匠"],
+      ["barrio", "barrio/街区"],
       ["carricoche", "carricoche/马车"],
       ["cerril", "cerril/粗野的"],
       ["churri", "churri/亲爱的"],
@@ -9095,8 +9092,8 @@ const SILABAS = {
         ch: "他是一个普通的正常人。",
       },
       {
-        es: "El guarrión vigila la muralla.",
-        ch: "哨兵守卫着城墙。",
+        es: "El gorrión canta.",
+        ch: "麻雀在唱歌。",
       },
       {
         es: "Marruecos es un país africano.",
@@ -9107,12 +9104,12 @@ const SILABAS = {
         ch: "我的小狗在公园里玩。",
       },
       {
-        es: "Es un zarri, no le hagas caso.",
-        ch: "他是个粗鲁的人，别理他。",
+        es: "Vivo en un barrio tranquilo.",
+        ch: "我住在一个安静的街区。",
       },
       {
-        es: "El zarrijo arregla las ruedas.",
-        ch: "车轮匠修理轮子。",
+        es: "La corriente del río es fuerte.",
+        ch: "这条河的水流很急。",
       },
       {
         es: "El carricoche es tirado por caballos.",
@@ -9153,12 +9150,12 @@ const SILABAS = {
     ],
     textos: [
       {
-        es: "Mira hacia arriba, está el sol brillando en el cielo. El niño empuja su carrito lleno de juguetes. Es una persona corriente y normal, sin pretensiones. El guarrión vigila la muralla del castillo medieval.",
-        ch: "往上面看，是太阳在天空中闪耀。孩子推着他装满玩具的小车。他是一个普通的正常人，没有架子。哨兵守卫着中世纪城堡的城墙。",
+        es: "Mira hacia arriba, está el sol brillando en el cielo. El niño empuja su carrito lleno de juguetes. Es una persona corriente y normal, sin pretensiones. El gorrión canta en la muralla del castillo.",
+        ch: "往上面看，是太阳在天空中闪耀。孩子推着他装满玩具的小车。他是一个普通的正常人，没有架子。麻雀在城堡的城墙上唱歌。",
       },
       {
-        es: "Marruecos es un país africano lleno de cultura y colores. Mi perrito juega en el parque cada tarde. Es un zarri, no le hagas caso cuando grite. El zarrijo arregla las ruedas de los carruajes antiguos.",
-        ch: "摩洛哥是一个充满文化和色彩的非洲国家。我的小狗每天下午在公园里玩。他是个粗鲁的人，他喊叫时别理他。车轮匠修理古代马车的轮子。",
+        es: "Marruecos es un país africano lleno de cultura y colores. Mi perrito juega en el parque cada tarde. Vivo en un barrio tranquilo. La corriente del río es fuerte en primavera.",
+        ch: "摩洛哥是一个充满文化和色彩的非洲国家。我的小狗每天下午在公园里玩。我住在一个安静的街区。春天河里的水流很急。",
       },
       {
         es: "El carricoche es tirado por caballos en las fiestas. Su carácter es cerril y difícil de cambiar. Hola, churri, ¿cómo estás hoy? Te he extrañado. Envío mi currículum a la empresa para optar al puesto.",
@@ -9181,9 +9178,7 @@ const SILABAS = {
       ["zorro", "zorro/狐狸"],
       ["burro", "burro/驴"],
       ["arroyo", "arroyo/小溪"],
-      ["carrorro", "carrorro/破车"],
       ["curro", "curro/工作"],
-      ["durro", "durro/顽固的人"],
       ["garrobo", "garrobo/鬣蜥"],
       ["guarro", "guarro/猪"],
       ["jorro", "jorro/大罐"],
@@ -9217,16 +9212,16 @@ const SILABAS = {
         ch: "小溪清澈地流下。",
       },
       {
-        es: "Ese carrorro no arranca.",
-        ch: "那辆破车发动不了。",
+        es: "Ese carro no arranca.",
+        ch: "那辆车发动不了。",
       },
       {
         es: "Busco un curro nuevo.",
         ch: "我找一份新工作。",
       },
       {
-        es: "Es un durro, no cambia de idea.",
-        ch: "他是个顽固的人，不改变主意。",
+        es: "El burro come hierba.",
+        ch: "驴在吃草。",
       },
       {
         es: "El garrobo toma sol.",
@@ -9275,8 +9270,8 @@ const SILABAS = {
         ch: "我的狗看到陌生人时叫很多。马车把货物运到市场。狐狸很狡猾，躲在森林里。驴耐心地驮重物。小溪从山上清澈地流下。",
       },
       {
-        es: "Ese carrorro no arranca porque es muy viejo. Busco un curro nuevo en la ciudad. Es un durro, no cambia de idea por mucho que le insistas. El garrobo toma sol en las rocas del jardín. El guarro está en el barro revolcándose.",
-        ch: "那辆破车发动不了因为它太旧了。我在城里找一份新工作。他是个顽固的人，不管你多坚持他也不改变主意。鬣蜥在花园的岩石上晒太阳。猪在泥里打滚。",
+        es: "Ese carro no arranca porque es muy viejo. Busco un curro nuevo en la ciudad. El burro come hierba al lado del camino. El garrobo toma sol en las rocas del jardín. El guarro está en el barro revolcándose.",
+        ch: "那辆车发动不了因为它太旧了。我在城里找一份新工作。驴在路边吃草。鬣蜥在花园的岩石上晒太阳。猪在泥里打滚。",
       },
       {
         es: "El jorro está lleno de vino tinto. Se golpeó en el morro con la puerta al abrir. Mi parroquia celebra misa todos los domingos. El perro guía ayuda al ciego a cruzar la calle. El porrón es típico de Cataluña para beber vino.",
@@ -10714,7 +10709,6 @@ const SILABAS = {
       ["turbante", "turbante/头巾"],
       ["turbo", "turbo/涡轮"],
       ["turbio", "turbio/浑浊的"],
-      ["turense", "turense/图伦人"],
       ["turiferario", "turiferario/提香炉者"],
       ["turismo rural", "turismo rural/乡村旅游"],
       ["turbopropulsor", "turbopropulsor/涡轮螺旋桨发动机"],
@@ -10783,8 +10777,8 @@ const SILABAS = {
         ch: "水是浑浊的。",
       },
       {
-        es: "Mi amigo es turense.",
-        ch: "我的朋友是图伦人。",
+        es: "Mi amigo es turista.",
+        ch: "我的朋友是游客。",
       },
       {
         es: "El turiferario inciensa la iglesia.",
@@ -10821,8 +10815,8 @@ const SILABAS = {
         ch: "他梳一个很高的发型，看起来像个古老发型。泥炭在一些国家用作燃料。印度人头上戴传统的头巾。跑车有一个非常强大的涡轮发动机。暴风雨后河水是浑浊的。",
       },
       {
-        es: "Mi amigo es turense, de la ciudad de Turén. El turiferario inciensa la iglesia durante la misa. El turismo rural está de moda para escapar de la ciudad. El turbopropulsor es eficiente para vuelos cortos. La turbulencia del avión me asustó un poco.",
-        ch: "我的朋友是图伦人，来自图伦市。提香炉者在弥撒期间给教堂熏香。乡村旅游正流行以逃离城市。涡轮螺旋桨发动机对于短途飞行很高效。飞机的湍流有点吓到我了。",
+        es: "Mi amigo es turista y viene de Pekín. El turiferario inciensa la iglesia durante la misa. El turismo rural está de moda para escapar de la ciudad. El turbopropulsor es eficiente para vuelos cortos. La turbulencia del avión me asustó un poco.",
+        ch: "我的朋友是游客，来自北京。提香炉者在弥撒期间给教堂熏香。乡村旅游正流行以逃离城市。涡轮螺旋桨发动机对于短途飞行很高效。飞机的湍流有点吓到我了。",
       },
       {
         es: "Trabajo en el turno de noche en el hospital. Turbo, túnel, turista... palabras que empiezan por tu. La tumba del faraón es un misterio. El turquesa es mi color favorito. Tu ayuda es importante para mí.",
@@ -11363,7 +11357,7 @@ const SILABAS = {
         ch: "他是善变的，每天都改变主意。狗呕吐了食物因为它坏了。狼饿的时候是贪婪的。投票将在明天在学校进行。我周五和朋友们去电影院。",
       },
       {
-        es: "El agua al desaguar formó un vóxtice. Volar, volcán, volumen... palabras que empiezan por vo. La vocación se descubre con el tiempo. El volante de mi coche es de cuero. Votar es un derecho y un deber.",
+        es: "El agua al desaguar formó un vórtice. Volar, volcán, volumen... palabras que empiezan por vo. La vocación se descubre con el tiempo. El volante de mi coche es de cuero. Votar es un derecho y un deber.",
         ch: "排水时水形成了一个漩涡。Volar, volcán, volumen...以vo开头的单词。职业是随时间发现的。我车的方向盘是皮质的。投票是一种权利和义务。",
       },
     ],
@@ -11378,7 +11372,6 @@ const SILABAS = {
       ["vulva", "vulva/外阴"],
       ["vuelco", "vuelco/翻倒"],
       ["vuelto", "vuelto/找零"],
-      ["vueltear", "vueltear/翻转"],
       ["vulcanología", "vulcanología/火山学"],
       ["vulpeja", "vulpeja/母狐狸"],
       ["vulnerar", "vulnerar/侵犯"],
@@ -11416,8 +11409,8 @@ const SILABAS = {
         ch: "我把找零放在口袋里。",
       },
       {
-        es: "Voy a vueltear la tortilla.",
-        ch: "我要翻转玉米饼。",
+        es: "Voy a dar la vuelta a la tortilla.",
+        ch: "我要把土豆饼翻面。",
       },
       {
         es: "La vulcanología estudia volcanes.",
@@ -11450,8 +11443,8 @@ const SILABAS = {
         ch: "我的航班早上八点起飞。晚饭前我在公园里转一圈。他的语言很粗俗，我不喜欢。孩子们是脆弱的，必须保护他们。巫毒是一种有古老仪式的宗教。",
       },
       {
-        es: "El coche dio un vuelco en la carretera. Guardo el vuelto en el bolsillo para usarlo después. Voy a vueltear la tortilla para que se cocine bien. La vulcanología estudia los volcanes y sus erupciones. La vulpeja cuida a sus crías con mucho cariño.",
-        ch: "汽车在公路上翻倒了。我把找零放在口袋里以后用。我要翻转玉米饼让它熟透。火山学研究火山及其喷发。母狐狸非常慈爱地照顾它的幼崽。",
+        es: "El coche dio un vuelco en la carretera. Guardo el vuelto en el bolsillo para usarlo después. Voy a dar la vuelta a la tortilla para que se cocine bien. La vulcanología estudia los volcanes y sus erupciones. La vulpeja cuida a sus crías con mucho cariño.",
+        ch: "汽车在公路上翻倒了。我把找零放在口袋里以后用。我要把土豆饼翻面，让它熟透。火山学研究火山及其喷发。母狐狸非常慈爱地照顾它的幼崽。",
       },
       {
         es: "No vulneres sus derechos humanos bajo ningún concepto. El vulnerario que me dio el médico curó la herida rápido. Prefiero el vuelo nocturno porque duermo en el avión. Soñé con dar la vuelta al mundo en barco. Vuelo, vuelta, vulgar... palabras con vu.",
@@ -11716,11 +11709,8 @@ const SILABAS = {
       ["zinc", "zinc/锌"],
       ["zip", "zip/拉链"],
       ["zirconio", "zirconio/锆"],
-      ["zizania", "zizania/毒麦"],
       ["zíngaro", "zíngaro/吉普赛人"],
-      ["ziquiera", "ziquiera/哪怕一点点"],
       ["zirconita", "zirconita/立方氧化锆"],
-      ["zizanear", "zizanear/挑拨"],
       ["zócalo", "zócalo/踢脚板"],
     ],
     frases: [
@@ -11741,24 +11731,16 @@ const SILABAS = {
         ch: "锆是一种金属。",
       },
       {
-        es: "La zizania es una mala hierba.",
-        ch: "毒麦是一种杂草。",
-      },
-      {
         es: "Los zíngaros son nómadas.",
         ch: "吉普赛人是游牧民族。",
       },
       {
-        es: "No tengo ziquiera un euro.",
-        ch: "我连哪怕一点点一欧元都没有。",
+        es: "El zinc es un metal.",
+        ch: "锌是一种金属。",
       },
       {
         es: "La zirconita imita al diamante.",
         ch: "立方氧化锆模仿钻石。",
-      },
-      {
-        es: "No zizanees entre ellos.",
-        ch: "不要在他们之间挑拨。",
       },
       {
         es: "El zócalo está sucio.",
@@ -11767,24 +11749,24 @@ const SILABAS = {
     ],
     textos: [
       {
-        es: "El camino hace zigzag en la montaña para subir más fácil. El zinc protege el metal del óxido y la corrosión. Cierro la cremallera de la chaqueta con el zip. El zirconio es un metal resistente al calor. La zizania es una mala hierba en los cultivos.",
-        ch: "山上的道路呈之字形以便更容易攀登。锌保护金属免受生锈和腐蚀。我用拉链拉上夹克的拉链。锆是一种耐热的金属。毒麦是作物中的一种杂草。",
+        es: "El camino hace zigzag en la montaña para subir más fácil. El zinc protege el metal del óxido y la corrosión. Cierro la cremallera de la chaqueta con el zip. El zirconio es un metal resistente al calor.",
+        ch: "山上的道路呈之字形以便更容易攀登。锌保护金属免受生锈和腐蚀。我用拉链拉上夹克的拉链。锆是一种耐热的金属。",
       },
       {
-        es: "Los zíngaros son nómadas que viajan por Europa. No tengo ziquiera un euro para comprar pan. La zirconita es una piedra sintética que imita al diamante. No zizanees entre ellos, no crees conflictos. El zócalo de la habitación es de madera blanca.",
-        ch: "吉普赛人是游牧民族，在欧洲旅行。我连哪怕一点点一欧元买面包都没有。立方氧化锆是一种模仿钻石的合成宝石。不要在他们之间挑拨，不要制造冲突。房间的踢脚板是白色的木头。",
+        es: "Los zíngaros son nómadas que viajan por Europa. La zirconita es una piedra sintética que imita al diamante. El zócalo de la habitación es de madera blanca.",
+        ch: "吉普赛人是游牧民族，在欧洲旅行。立方氧化锆是一种模仿钻石的合成宝石。房间的踢脚板是白色的木头。",
       },
       {
-        es: "Zigzag, zinc, zip... palabras que empiezan por zi. El zirconio se usa en joyería. La zizania arruina las cosechas. El zíngaro toca la guitarra. La zirconita es más barata que el diamante.",
-        ch: "Zigzag, zinc, zip...以zi开头的单词。锆用于珠宝。毒麦毁坏收成。吉普赛人弹吉他。立方氧化锆比钻石便宜。",
+        es: "Zigzag, zinc, zip... palabras que empiezan por zi. El zirconio se usa en joyería. El zíngaro toca la guitarra. La zirconita es más barata que el diamante.",
+        ch: "Zigzag, zinc, zip...以zi开头的单词。锆用于珠宝。吉普赛人弹吉他。立方氧化锆比钻石便宜。",
       },
       {
-        es: "El camino en zigzag es más seguro. El zinc es un mineral esencial. El zip de mi mochilla se rompió. El zirconio es muy resistente. No seas malo, no zizanees.",
-        ch: "之字形的道路更安全。锌是一种必需的矿物。我背包的拉链坏了。锆非常耐用。别做坏人，别挑拨。",
+        es: "El camino en zigzag es más seguro. El zinc es un mineral esencial. El zip de mi mochila se rompió. El zirconio es muy resistente.",
+        ch: "之字形的道路更安全。锌是一种必需的矿物。我背包的拉链坏了。锆非常耐用。",
       },
       {
-        es: "Los zíngaros tienen una cultura rica. Ziquiera un poco de ayuda sería bueno. La zirconita brilla como un diamante. El zócalo necesita limpieza. Cada letra tiene su sonido.",
-        ch: "吉普赛人有丰富的文化。哪怕是哪怕一点点帮助也是好的。立方氧化锆像钻石一样闪耀。踢脚板需要清洁。每个字母都有自己的声音。",
+        es: "Los zíngaros tienen una cultura rica. La zirconita brilla como un diamante. El zócalo necesita limpieza. Cada letra tiene su sonido.",
+        ch: "吉普赛人有丰富的文化。立方氧化锆像钻石一样闪耀。踢脚板需要清洁。每个字母都有自己的声音。",
       },
     ],
   },
@@ -11996,10 +11978,7 @@ const SILABAS = {
       ["derruir", "derruir/拆除"],
       ["herrumbre", "herrumbre/铁锈"],
       ["carrusel", "carrusel/旋转木马"],
-      ["parrulla", "parrulla/闲聊"],
-      ["surrugueño", "surrugueño/黝黑的"],
-      ["perruco", "perruco/小狗"],
-      ["torruño", "torruño/小块土地"],
+      ["verruga", "verruga/疣"],
       ["currículo", "currículo/简历"],
       ["garrucho", "garrucho/钩子"],
       ["terruño", "terruño/故土"],
@@ -12068,20 +12047,20 @@ const SILABAS = {
         ch: "孩子们骑旋转木马。",
       },
       {
-        es: "Deja la parrulla y trabaja.",
-        ch: "别闲聊了，工作吧。",
+        es: "Tiene una arruga en la frente.",
+        ch: "他额头上有一道皱纹。",
       },
       {
-        es: "Tiene la piel surrugueña por el sol.",
-        ch: "他的皮肤因太阳而黝黑。",
+        es: "Mi vecino es marrueco.",
+        ch: "我的邻居是摩洛哥人。",
       },
       {
-        es: "Mi perruco juega todo el día.",
-        ch: "我的小狗整天玩。",
+        es: "Tengo una verruga en la mano.",
+        ch: "我手上有一个疣。",
       },
       {
-        es: "Compró un torruño para construir.",
-        ch: "他买了一块小块土地来建造。",
+        es: "Vuelve cada año a su terruño.",
+        ch: "他每年都回故土。",
       },
       {
         es: "Mi currículo está actualizado.",
@@ -12118,8 +12097,8 @@ const SILABAS = {
         ch: "政府中的腐败是一个非常严重的社会弊病。由马拉动的马车是一种古老的交通工具。他们要拆除旧楼来建一个公园。铁锈覆盖着我留在花园里的工具。孩子们骑旋转木马玩得很开心。",
       },
       {
-        es: "Deja la parrulla y ponte a trabajar de una vez. Tiene la piel surrugueña por tantas horas bajo el sol. Mi perruco juega todo el día en el jardín. Compró un torruño en la montaña para construir una cabaña. Mi currículo vitae está actualizado y listo para enviar.",
-        ch: "别闲聊了，立刻开始工作。他因为在阳光下太长时间而皮肤黝黑。我的小狗整天在花园里玩。他在山上买了一块小块土地来建一个小屋。我的简历是最新的，准备好了发送。",
+        es: "Tiene una arruga en la frente. Mi vecino es marrueco y muy simpático. Tengo una verruga en la mano. Vuelve cada año a su terruño, en la montaña. Mi currículo vitae está actualizado y listo para enviar.",
+        ch: "他额头上有一道皱纹。我的邻居是摩洛哥人，人很好。我手上有一个疣。他每年都回到山里的故土。我的简历是最新的，准备好了发送。",
       },
       {
         es: "El garrucho de metal cuelga de la pared de la cocina. Amo el terruño donde nací y crecí. La zarzuela es un género musical y teatral español. Mi amigo es marrueco, de Casablanca. Arruinar, arrullar, arruga... palabras con rru.",

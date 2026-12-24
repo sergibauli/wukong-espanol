@@ -5,5 +5,5 @@
 - Al dominar una sílaba (`cumbre`) anochece: `uNoche` en `mundo.js` y `.es-noche` en el CSS. La cabeza (`voz/3d/boca.js`) se abre como una estatua solo la primera vez que se entra.
 - `Sonidos.jsx` + `v35-mapa-sonidos.css`: el mapa de los sonidos, una isla por sala de `salas.js`. Con el mapa abierto, `.en-mapa` esconde los mandos y la cámara sube.
 - Vocales: familia propia en `datos.js`, audio sacado de «sa, se, si, so, su» con `scripts/vocales-pron.py`. Las claves guardadas no cambian.
-- Arte: `scripts/valle-arte/LEEME.md`. Palabras dudosas pendientes de que decida el usuario: `docs/pronunciacion-palabras-por-cambiar.md`.
+- Arte: `scripts/valle-arte/LEEME.md`. Las palabras inexistentes o mal escritas ya están corregidas en los datos (24-dic-2026); `existe()` queda como red de seguridad.
 - Pruebas: en DEV, `window.__valle` y `window.__roto`. Si el servidor de Vite ya estaba abierto al añadir archivos a `public/`, reinícialo.
