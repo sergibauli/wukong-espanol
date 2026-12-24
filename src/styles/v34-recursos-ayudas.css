@@ -1,0 +1,186 @@
+/* v34 · Ayudas: «Los cuatro tesoros del estudio». La mesa con el pincel, el modelo en papel de carta y la bandeja de herramientas. */
+/* parchment.css empapela con !important todo hijo directo de <main>; aquí se ve la laca del marco */
+html body .light-page.light-legacy main > .re34-ayudas { background: none !important; box-shadow: none !important; border: 0 !important; margin: 16px 24px 0; }
+.re34-ayudas { display: grid; gap: 14px; }
+.re34-ayudas, .re34-ayudas-hoja { --p0: #8f0c21; --p1: #1d6339; --p2: #8a4b06; --p3: #17536f; --p4: #6a3580; }
+:is(.re34-ayudas, .re34-ayudas-hoja) [data-parte="0"] { --parte: var(--p0); }
+:is(.re34-ayudas, .re34-ayudas-hoja) [data-parte="1"] { --parte: var(--p1); }
+:is(.re34-ayudas, .re34-ayudas-hoja) [data-parte="2"] { --parte: var(--p2); }
+:is(.re34-ayudas, .re34-ayudas-hoja) [data-parte="3"] { --parte: var(--p3); }
+:is(.re34-ayudas, .re34-ayudas-hoja) [data-parte="4"] { --parte: var(--p4); }
+
+/* --- la mesa --- */
+.re34-ayudas__mesa { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 20px; overflow: hidden; isolation: isolate; background: #35100d; box-shadow: 0 20px 50px rgba(16, 0, 4, .45); }
+.re34-ayudas__mesa h1 { position: absolute; z-index: 2; left: 20px; top: 14px; font: 700 22px/1.25 Cinzel, "Songti SC", "Noto Serif SC", serif; color: #ffe6ae; background: none; text-shadow: 0 2px 8px #1b0503, 0 0 22px #1b0503; pointer-events: none; }
+.re34-ayudas__mesa h1 span { font: 600 18px/1 var(--kai); color: var(--oro); white-space: nowrap; }
+.tres-escritorio { flex: 1; min-height: 0; touch-action: pan-y; }
+.tres-escritorio:focus-visible { outline-offset: -4px; }
+.re34-ayudas__plano { display: grid; place-items: center; width: 190px; height: 190px; border-radius: 4px; color: #17120f; background: linear-gradient(90deg, transparent calc(50% - .5px), rgba(178, 30, 38, .35) 0 calc(50% + .5px), transparent 0), linear-gradient(transparent calc(50% - .5px), rgba(178, 30, 38, .35) 0 calc(50% + .5px), transparent 0), #fbf0d6; box-shadow: inset 0 0 0 10px #fbf0d6, inset 0 0 0 11.5px #b21e26, 0 10px 24px rgba(0, 0, 0, .5); }
+.re34-ayudas__hanzi { display: block; }
+.re34-ayudas__tipos { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 5px; background: #22080a; box-shadow: inset 0 1px 0 var(--hilo); }
+.re34-ayudas__tipos button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 48px; padding: 3px 7px; border: 0; border-radius: 12px; background: none; color: var(--claro); text-align: left; cursor: pointer; transition: background .16s, color .16s, transform .14s var(--curva); }
+.re34-ayudas__tipos button:active { transform: scale(.96); }
+.re34-ayudas__tipos b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+.re34-ayudas__tipos small { font-size: 13px; line-height: 1.25; color: var(--suave); }
+.re34-ayudas__tipos .re34-ayudas__hanzi { flex: none; padding: 1px; border-radius: 6px; color: #17120f; background: #f6e7c6; }
+.re34-ayudas__tipos [aria-pressed="true"] { background: rgba(242, 193, 78, .2); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .65); }
+@media (hover: hover) { .re34-ayudas__tipos button:hover:not([aria-pressed="true"]) { background: rgba(242, 193, 78, .09); } }
+
+/* --- el papel de carta --- */
+.re34-ayudas__papel { position: relative; min-width: 0; min-height: 0; animation: re34-ayudas-pliego .3s var(--curva); }
+@keyframes re34-ayudas-pliego { from { opacity: 0; transform: translateY(16px); } }
+.re34-ayudas__carta { padding: 20px 26px 26px; color: var(--tinta); border-radius: 20px; box-shadow: 0 20px 50px rgba(16, 0, 4, .45);
+  background: linear-gradient(90deg, transparent 176px, rgba(143, 12, 33, .28) 176px 177px, transparent 177px) local, linear-gradient(180deg, #fdf6e6, var(--papel) 40%, #f6e8ca); }
+.re34-ayudas__carta:focus-visible { outline-offset: -3px; }
+.re34-ayudas__carta > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-left: 168px; padding-bottom: 12px; }
+.re34-ayudas__rotulo { font-size: 13px; font-weight: 600; color: var(--laca); }
+.re34-ayudas__carta h2 { font: 700 23px/1.25 var(--lectura); color: var(--tinta); background: none; text-wrap: balance; }
+.re34-ayudas__carta h2 span { font: 500 16px/1.4 var(--letra); color: var(--tinta-2); white-space: nowrap; }
+.re34-ayudas__copia { display: inline-flex; flex: none; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--laca); font-size: 14px; font-weight: 700; cursor: pointer; transition: background .16s, transform .14s; }
+.re34-ayudas__copia:active { transform: scale(.95); }
+.re34-ayudas__copia span span { font-weight: 500; }
+.re34-ayudas__copia.copiado { color: var(--jade); }
+@media (hover: hover) { .re34-ayudas__copia:hover { background: rgba(143, 12, 33, .08); } }
+.re34-ayudas__texto > section { display: grid; grid-template-columns: 136px 1fr; gap: 32px; margin-bottom: 10px; }
+.re34-ayudas__margen { padding-top: 4px !important; font-size: 13px; font-weight: 700; line-height: 1.35; text-align: right; color: var(--parte); }
+.re34-ayudas__margen span { display: block; font-weight: 500; color: var(--tinta-2); }
+.re34-ayudas__prosa { font: 400 18px/1.7 var(--lectura); color: #2e1b10; text-wrap: pretty; user-select: text; -webkit-user-select: text; }
+.re34-ayudas__prosa :is(button, mark) { display: inline; margin: 0 -2px; padding: 3px 2px; border: 0; border-radius: 4px; font-family: var(--lectura); font-size: 1em; font-weight: 600; line-height: inherit; color: var(--parte, var(--laca)); background: linear-gradient(color-mix(in srgb, var(--parte, #8f0c21) 45%, transparent), color-mix(in srgb, var(--parte, #8f0c21) 45%, transparent)) 0 calc(100% - 3px) / 100% 2px no-repeat; text-align: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.re34-ayudas__prosa button { position: relative; cursor: pointer; transition: background-color .16s, color .16s; }
+.re34-ayudas__prosa button::after { content: ""; position: absolute; inset: -7px -3px; }
+.re34-ayudas__prosa mark { background-image: linear-gradient(90deg, rgba(107, 74, 48, .5) 50%, transparent 0); background-size: 6px 2px; background-repeat: repeat-x; color: var(--tinta); }
+.re34-ayudas__prosa button[aria-pressed="true"] { color: #fff6e0; background-color: var(--parte, var(--laca)); background-image: none; }
+@media (hover: hover) { .re34-ayudas__prosa button:not([aria-pressed="true"]):hover { background-color: color-mix(in srgb, var(--parte) 13%, transparent); } }
+.re34-ayudas__prosa .destello { animation: re34-ayudas-tinta .7s var(--curva); }
+@keyframes re34-ayudas-tinta { 0% { background-size: 0 100%; box-shadow: 0 0 0 0 rgba(242, 193, 78, .9); } 40% { box-shadow: 0 0 0 7px rgba(242, 193, 78, .5); } 100% { box-shadow: 0 0 0 16px rgba(242, 193, 78, 0); } }
+.re34-ayudas__trad, .re34-ayudas__usados { margin: 18px 0 0 168px; padding-top: 14px; border-top: 1px solid var(--hilo-papel); }
+.re34-ayudas__carta h3 { margin-bottom: 6px; font: 700 14px/1.4 var(--letra); color: var(--laca); }
+.re34-ayudas__trad p { font-size: 16px; line-height: 1.85; color: #4a3020; user-select: text; -webkit-user-select: text; }
+.re34-ayudas__usados ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.re34-ayudas__usados :is(button, span):not([lang]) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; border: 1px solid var(--hilo-papel); border-radius: 10px; background: rgba(255, 252, 240, .7); color: var(--tinta); font-size: 14px; font-weight: 600; }
+.re34-ayudas__usados li span { border-style: dashed; font-weight: 500; }
+.re34-ayudas__usados button { cursor: pointer; transition: transform .14s, background .16s; }
+.re34-ayudas__usados button:active { transform: scale(.96); }
+.re34-ayudas__usados [aria-pressed="true"] { color: #fff6e0; background: var(--laca); }
+
+/* --- la bandeja --- */
+.re34-ayudas__bandeja { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-radius: 20px; color: var(--tinta); background: linear-gradient(180deg, #fdf6e6, var(--papel) 40%, #f6e8ca); box-shadow: 0 20px 50px rgba(16, 0, 4, .45); }
+.re34-ayudas__pestanas { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--noche-2); }
+.re34-ayudas__pestanas button { min-height: 52px; padding: 0 8px; border: 0; border-radius: 14px 14px 0 0; background: none; color: var(--suave); font-size: 15px; font-weight: 700; cursor: pointer; transition: background .16s, color .16s; }
+.re34-ayudas__pestanas span { font-weight: 500; }
+.re34-ayudas__pestanas small { font-size: 13px; opacity: .85; }
+.re34-ayudas__pestanas [aria-selected="true"] { color: var(--laca); background: #fdf6e6; }
+.re34-ayudas__panel { display: flex; flex-direction: column; flex: 1; min-height: 0; animation: re34-ayudas-pliego .28s var(--curva); }
+.re34-ayudas__conectores { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.re34-ayudas__filtros { padding: 14px 16px 8px; }
+.re34-ayudas__buscar { display: flex; align-items: center; gap: 8px; min-height: 46px; padding-left: 12px; border-radius: 12px; color: var(--tinta-2); background: #fffaf0; box-shadow: inset 0 0 0 1px var(--hilo-papel); }
+.re34-ayudas__buscar:focus-within { box-shadow: inset 0 0 0 2px var(--laca); }
+.re34-ayudas__buscar input { flex: 1; min-width: 0; height: 46px; border: 0; outline: none !important; background: none; box-shadow: none; color: var(--tinta); font-size: 16px; }
+.re34 .re34-ayudas__buscar input[type="search"]::placeholder { color: #75563d !important; opacity: 1; font-size: 15px; }
+.re34-ayudas__buscar input::-webkit-search-cancel-button { display: none; }
+.re34-ayudas__buscar button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
+.re34-ayudas__niveles { display: grid; grid-template-columns: 1.7fr repeat(4, 1fr); margin-top: 8px; padding: 3px; border-radius: 12px; background: rgba(107, 74, 48, .13); }
+.re34-ayudas__niveles button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 10px; background: none; color: var(--tinta); font-size: 15px; font-weight: 700; cursor: pointer; transition: background .16s, color .16s, transform .14s; }
+.re34-ayudas__niveles button:active { transform: scale(.96); }
+.re34-ayudas__niveles button { white-space: nowrap; letter-spacing: -.01em; }
+.re34-ayudas__niveles span { font-weight: 500; }
+.re34-ayudas__niveles [aria-pressed="true"] { background: var(--laca); color: #fff4da; }
+.re34-ayudas__cuenta { margin-top: 8px !important; font-size: 13px; color: var(--tinta-2); }
+.re34-ayudas__lista { position: relative; flex: 1; min-height: 120px; padding: 0 10px 10px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(143, 12, 33, .35) transparent; }
+.re34-ayudas__lista h3 { position: sticky; top: 0; z-index: 1; padding: 8px 8px 6px; font: 700 14px/1.35 var(--letra); color: var(--parte); background: #fbf2de; box-shadow: 0 1px 0 var(--hilo-papel); }
+.re34-ayudas__lista h3 span { font-weight: 500; color: var(--tinta-2); }
+.re34-ayudas__lista li button { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; width: 100%; min-height: 52px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--tinta); text-align: left; cursor: pointer; transition: background .16s, transform .14s var(--curva); }
+.re34-ayudas__lista li button:active { transform: scale(.985); }
+.re34-ayudas__lista b { font: 600 17px/1.3 var(--lectura); }
+.re34-ayudas :is(.re34-ayudas__lista small, .re34-ayudas__ficha small), .re34-ayudas-hoja :is(.re34-ayudas__lista small, .re34-ayudas__ficha small) { align-self: center; justify-self: end; padding: 1px 7px; border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--tinta-2); background: rgba(107, 74, 48, .13); }
+.re34-ayudas__lista li button > span { font-size: 14px; line-height: 1.4; color: var(--tinta-2); }
+.re34-ayudas__lista i { align-self: end; font-style: normal; font-size: 13px; font-weight: 600; color: var(--parte); white-space: nowrap; }
+.re34-ayudas__lista i span { font-weight: 500; }
+.re34-ayudas__lista [aria-pressed="true"] { background: color-mix(in srgb, var(--parte) 13%, #fff3d6); box-shadow: inset 4px 0 0 var(--parte); }
+@media (hover: hover) { .re34-ayudas__lista li button:not([aria-pressed="true"]):hover { background: rgba(107, 74, 48, .08); } }
+.re34-ayudas__ficha { flex: none; padding: 12px 18px 16px; border-top: 1px solid var(--hilo-papel); background: #fffaf0; box-shadow: 0 -12px 24px rgba(90, 50, 20, .1); }
+.re34-ayudas__ficha header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; min-height: 44px; padding-right: 104px; }
+.re34-ayudas__ficha h3 { font: 700 20px/1.25 var(--lectura); color: var(--laca); }
+.re34-ayudas__ficha .re34-ayudas__copia { position: absolute; right: -10px; top: 0; }
+.re34-ayudas__neutral { font-size: 14px; color: var(--tinta-2); }
+.re34-ayudas__funcion { font-size: 14px; line-height: 1.45; color: var(--tinta); }
+.re34-ayudas__funcion span, .re34-ayudas__ficha blockquote span { color: var(--tinta-2); }
+.re34-ayudas__ficha blockquote { margin: 8px 0 12px; font: italic 400 17px/1.45 var(--lectura); color: #2e1b10; user-select: text; -webkit-user-select: text; }
+.re34-ayudas__ficha blockquote span { display: block; font: 400 14px/1.5 var(--letra); }
+.re34-ayudas__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.re34-ayudas__acciones .re34-principal { flex: 1; min-height: 46px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+.re34-ayudas__ver { flex: 1; min-height: 46px; padding: 0 12px; border: 1.5px solid var(--laca); border-radius: 12px; background: none; color: var(--laca); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.re34-ayudas__ver span { font-weight: 500; }
+.re34-ayudas__vacio { flex: 1; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 40px 24px; text-align: center; color: var(--tinta-2); }
+.re34-ayudas__vacio :is(b, p > span) { display: block; }
+.re34-ayudas__vacio b { font-size: 17px; color: var(--tinta); }
+.re34-ayudas__vacio button { min-height: 44px; padding: 0 18px; border: 1.5px solid var(--laca); border-radius: 10px; background: none; color: var(--laca); font-size: 15px; font-weight: 700; cursor: pointer; }
+.re34-ayudas__consejos { flex: 1; padding: 8px 22px 22px !important; overflow: auto; counter-reset: c; }
+.re34-ayudas__consejos li { position: relative; padding: 18px 0 18px 46px; border-bottom: 1px solid var(--hilo-papel); counter-increment: c; }
+.re34-ayudas__consejos li:last-child { border: 0; }
+.re34-ayudas__consejos li::before { content: counter(c); position: absolute; left: 0; top: 16px; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font: 700 16px/1 Cinzel, serif; color: #fff1d0; background: var(--laca); }
+.re34-ayudas__consejos p { font: 500 17px/1.5 var(--lectura); color: #2e1b10; text-wrap: pretty; }
+.re34-ayudas__consejos p[lang] { margin-top: 4px; font: 400 15px/1.6 var(--letra); color: var(--tinta-2); }
+
+/* PC: mesa y papel a la izquierda, bandeja a la derecha. Tableta: mesa arriba, papel y bandeja debajo */
+@media (min-width: 768px) {
+  .re34-ayudas { height: calc(var(--alto) - 16px); min-height: 620px; }
+  .re34-ayudas__carta { height: 100%; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(143, 12, 33, .35) transparent; }
+}
+@media (min-width: 1024px) {
+  .re34-ayudas { grid-template: minmax(300px, 47%) minmax(0, 1fr) / minmax(0, 1fr) minmax(350px, 390px); gap: 14px 18px; }
+  .re34-ayudas__mesa { grid-area: 1 / 1; }
+  .re34-ayudas__papel { grid-area: 2 / 1; }
+  .re34-ayudas__bandeja { grid-area: 1 / 2 / 3 / 3; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .re34-ayudas { grid-template: minmax(0, .54fr) minmax(0, 1fr) / minmax(0, 1.08fr) minmax(0, 1fr); }
+  .re34-ayudas__mesa { grid-area: 1 / 1 / 2 / 3; }
+  .re34-ayudas__pestanas small { display: none; }
+  .re34-ayudas__carta { padding: 18px 20px 24px; }
+  .re34-ayudas__niveles { grid-template-columns: 1.9fr repeat(4, 1fr); }
+  .re34-ayudas__niveles button { font-size: 14px; }
+  .re34-ayudas__carta h2 { font-size: 21px; }
+}
+/* En columna estrecha la función va encima de cada parte, no al margen */
+@media (max-width: 1023px) {
+  .re34-ayudas__carta { background: linear-gradient(180deg, #fdf6e6, var(--papel) 40%, #f6e8ca); }
+  .re34-ayudas__carta > header, .re34-ayudas__trad, .re34-ayudas__usados { margin-left: 0; }
+  .re34-ayudas__texto > section { display: block; margin-bottom: 14px; padding-left: 13px; border-left: 3px solid color-mix(in srgb, var(--parte, #6b4a30) 55%, transparent); }
+  .re34-ayudas__margen { padding: 0 0 2px !important; text-align: left; }
+  .re34-ayudas__margen span { display: inline; }
+}
+@media (max-width: 767px) {
+  html body .light-page.light-legacy main > .re34-ayudas { margin: 8px 12px 0; }
+  .re34-ayudas { gap: 10px; }
+  .re34-ayudas__mesa h1 { left: 14px; top: 9px; font-size: 16px; }
+  .re34-ayudas__mesa h1 span { font-size: 15px; }
+  .re34-ayudas__escena { flex: none; height: clamp(190px, 30dvh, 270px); }
+  .en-modelo .re34-ayudas__tipos { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .en-modelo .re34-ayudas__tipos button { flex: none; min-height: 50px; padding: 4px 11px 4px 6px; }
+  .en-lista .re34-ayudas__mesa { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+  .en-lista .re34-ayudas__escena { border-radius: 18px; overflow: hidden; background: #35100d; }
+  .en-lista .re34-ayudas__tipos { grid-template-columns: 1fr 1fr; gap: 9px; padding: 0; background: none; box-shadow: none; }
+  .en-lista .re34-ayudas__tipos p { grid-column: 1 / -1; padding: 13px 4px 3px; font-size: 18px; font-weight: 700; color: var(--claro); }
+  .en-lista .re34-ayudas__tipos p span { font-size: 15px; font-weight: 500; color: var(--suave); }
+  .en-lista .re34-ayudas__tipos button { gap: 6px; min-height: 92px; padding: 8px; color: var(--tinta); border-radius: 14px; background: linear-gradient(160deg, #fdf6e6, #f3e2bd); box-shadow: 0 8px 18px rgba(20, 0, 4, .35); }
+  .en-lista .re34-ayudas__tipos .re34-ayudas__hanzi { background: none; }
+  .en-lista .re34-ayudas__tipos b { font-size: 14px; }
+  .en-lista .re34-ayudas__tipos small { color: var(--tinta-2); }
+  .re34-ayudas__carta { padding: 14px 16px 20px; border-radius: 18px; }
+  .re34-ayudas__carta h2 { font-size: 20px; }
+  .re34-ayudas__carta h2 span { font-size: 15px; }
+  .re34-ayudas__prosa { font-size: 17.5px; }
+  .re34-ayudas__barra { position: sticky; z-index: 5; bottom: calc(69px + 18px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 4px; padding: 5px; border-radius: 17px; background: #2b070d; box-shadow: inset 0 0 0 1px var(--hilo), 0 12px 28px rgba(16, 0, 4, .55); }
+  .re34-ayudas__barra button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 54px; padding: 0 4px; border: 0; border-radius: 12px; background: none; color: var(--claro); font-size: 14px; font-weight: 700; cursor: pointer; transition: background .16s, transform .14s var(--curva); }
+  .re34-ayudas__barra button:active { transform: scale(.95); background: rgba(242, 193, 78, .16); }
+  .re34-ayudas__barra svg { flex: none; color: var(--oro); }
+  .re34-ayudas__barra small { display: block; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--suave); }
+  .re34-ayudas__barra span { line-height: 1.2; text-align: left; }
+  .re34-ayudas__barra .es-central { background: var(--laca); }
+}
+.re34-ayudas-hoja.es-alta .re34-hoja__caja { height: 86dvh; }
+.re34-ayudas-hoja.es-alta .re34-hoja__cuerpo { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0; overflow: hidden; }
+.re34-ayudas-hoja.es-alta .re34-ayudas__filtros { padding-top: 2px; }
+.re34-ayudas-hoja .re34-ayudas__ficha { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.re34-ayudas-hoja .re34-ayudas__consejos { padding: 0 !important; }
