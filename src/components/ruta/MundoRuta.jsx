@@ -191,7 +191,12 @@ export function TintaRuta({ nivel, unidad, siguiente, clave }) {
       </div>
       <i className="rt34-papel__color" style={{ height: y ?? 0 }} />
       <i className="rt34-papel__resto" style={{ top: y ?? 0 }} />
-      {y != null && <span className="rt34-papel__borde" style={{ transform: `translateY(${y}px)`, backgroundImage: `url("${recurso("tinta-frente.webp")}"), linear-gradient(180deg, rgba(246, 231, 199, 0) 34%, rgba(246, 231, 199, .8) 52%, rgba(246, 231, 199, 0))` }} />}
+      {y != null && (
+        <span className="rt34-papel__borde" style={{ transform: `translateY(${y}px)` }}>
+          <i style={{ backgroundImage: `url("${recurso("tinta-frente.webp")}"), linear-gradient(180deg, rgba(246, 231, 199, 0) 34%, rgba(246, 231, 199, .8) 52%, rgba(246, 231, 199, 0))` }} />
+          <canvas />
+        </span>
+      )}
     </div>
   );
 }

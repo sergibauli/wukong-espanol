@@ -6,9 +6,10 @@
 .rt34-papel__lienzo { position: absolute; left: 50%; bottom: 0; width: max(100%, 71.43vh); aspect-ratio: 1000 / 1400; translate: -50% 0; }
 .rt34-papel__lienzo img { position: absolute; left: -5%; top: 0; width: 110%; height: 110%; max-width: none; will-change: transform; transform: translate3d(calc(var(--cam-x, 0) * var(--pz) * -44px), calc(var(--cam-y, 0) * var(--pz) * -22px), 0); }
 /* El frente del pincel: brochazo con salpicaduras e hilo de oro sobre una veladura de papel húmedo */
-.rt34-papel__borde { position: absolute; left: 0; right: 0; top: -118px; height: 236px; transition: transform 1500ms cubic-bezier(.22, .7, .2, 1);
-  background-position: 50% 50%, 0 0; background-size: 1800px 100%, 100% 100%; background-repeat: repeat-x, no-repeat; /* las imágenes van en línea: en una variable se resolverían contra /assets/ */ }
-@media (max-width: 767px) { .rt34-papel__borde { top: -78px; height: 156px; background-size: 1200px 100%, auto; } }
+.rt34-papel__borde { position: absolute; left: 0; right: 0; top: -138px; height: 276px; transition: transform 1500ms cubic-bezier(.22, .7, .2, 1); }
+.rt34-papel__borde > i { position: absolute; inset: 0;
+  background-position: 50% 50%, 0 0; background-size: 1600px 100%, 100% 100%; background-repeat: repeat-x, no-repeat; /* las imágenes van en línea: en una variable se resolverían contra /assets/ */ }
+@media (max-width: 767px) { .rt34-papel__borde { top: -78px; height: 156px; } .rt34-papel__borde > i { background-size: 1100px 100%, auto; } }
 @media (prefers-reduced-motion: reduce) {
   .rt34-papel__hoja, .rt34-papel__borde { transition: none; }
 }
