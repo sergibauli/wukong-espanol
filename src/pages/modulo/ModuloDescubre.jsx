@@ -156,7 +156,7 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
   React.useEffect(() => {
     if (plusClase) return;
     setPlusUnidad(undefined);
-    loadModulePlus(numero).then(setPlusUnidad);
+    loadModulePlus(numero).then(setPlusUnidad, () => setPlusUnidad(null));
   }, [numero, plusClase]);
   const plus = plusClase || plusUnidad;
 
