@@ -42,22 +42,14 @@ export function portadaDe(l) {
   return { titulo: titulo || l.t.titulo, zh: titulo ? zh : l.t.tituloChino, regla, dice, tipo, resto };
 }
 
-/** En pantallas anchas el mundo del nivel llena la sala entera y cambia de luz según lo que se explica. */
-export function Escena({ nivel, tipo }) {
-  return (
-    <div className="un34t-escena" data-tipo={tipo} aria-hidden="true">
-      <img src={`./theme/mundos/${nivel}-fondo.webp`} alt="" />
-      <img src={`./theme/mundos/${nivel}-cerca.webp`} alt="" />
-    </div>
-  );
-}
-
-/** Portada de un punto de gramática, dentro del pergamino: título y lo que Wukong dice para empezar. */
-export function Portada({ t, dice, tipo, n, nivel }) {
+/** Portada de un punto: su título en un rótulo de laca que cuelga delante del mundo del nivel, y Wukong que lo presenta. */
+export function Portada({ t, dice, tipo, n }) {
   return (
     <header className="un34t-portada" data-tipo={tipo} data-doble="">
-      <img className="un34t-portada__mundo" src={`./theme/mundos/${nivel}-fondo.webp`} alt="" aria-hidden="true" />
-      <div className="un34t-portada__txt">
+      <div className="un34t-rotulo">
+        <span className="un34t-rotulo__esquinas" aria-hidden="true">
+          <i /><i /><i /><i />
+        </span>
         {n !== null && <p className="un34t-portada__punto">Punto {n + 1}</p>}
         <h3>{t.titulo}</h3>
         {t.tituloChino && (
@@ -65,15 +57,47 @@ export function Portada({ t, dice, tipo, n, nivel }) {
             {limpio(t.tituloChino)}
           </p>
         )}
-        {dice && <Volteable as="p" cara="un34t-portada__dice" es={<Rico t={dice.es} />} zh={dice.zh ? limpio(dice.zh) : null} />}
       </div>
-      <img className="un34t-portada__mono" src="./theme/bienvenida/mono.webp" alt="" aria-hidden="true" />
+      <div className="un34t-presenta">
+        <Volteable as="p" cara="un34t-portada__dice" es={<Rico t={(dice?.es || "¡Vamos a verlo juntos!").replace(/(\p{L})\/(?=\p{L})/gu, "$1/\u200b")} />} zh={dice ? (dice.zh ? limpio(dice.zh) : null) : "我们一起来看看吧！"} />
+        <img className="un34t-portada__mono" src="./theme/bienvenida/mono.webp" alt="" aria-hidden="true" />
+      </div>
     </header>
   );
 }
 
+// Quién acompaña a cada capítulo, según lo que se va a leer
+const PAREJAS = [["chico", "rosa"], ["estudiante", "senora"], ["senor", "azul"], ["vendedor", "dependienta"]];
+export const parejaDe = (semilla) => PAREJAS[semilla % PAREJAS.length];
+function Acompanante({ tipo, semilla }) {
+  const pj = (x) => <img key={x} src={`./dialogo/pj-${x}.webp`} alt="" loading="lazy" />;
+  if (tipo === "frases") return parejaDe(semilla).map(pj);
+  if (["conj", "table", "cambio", "pares"].includes(tipo)) return <img className="dragon" src="./theme/dragon-luz.webp" alt="" loading="lazy" />;
+  if (["vocab", "error", "tip", "note"].includes(tipo)) return <img className="mono" src={`./mono/${{ vocab: "guino", error: "serio" }[tipo] || "poder"}.webp`} alt="" loading="lazy" />;
+  return pj("maestro");
+}
+
+/** Final de la guía: el pabellón del nivel abre sus puertas a la sala siguiente. */
+export function FinGuia({ nivel, siguiente }) {
+  return (
+    <footer className="un34t-fin" data-doble="">
+      <img src={`./theme/ruta/pabellones/${nivel.toUpperCase()}-abierto.webp`} alt="" aria-hidden="true" loading="lazy" />
+      <div className="un34t-rotulo">
+        <span className="un34t-rotulo__esquinas" aria-hidden="true">
+          <i /><i /><i /><i />
+        </span>
+        <h3>¡Explicación completa!</h3>
+        <p>Ahora te espera la siguiente sala: {siguiente.es}</p>
+        <p className="zhx" lang="zh">
+          讲解完成！下一站：{siguiente.zh}
+        </p>
+      </div>
+    </footer>
+  );
+}
+
 /** Título de un capítulo: número, nombre y, si la hay, la regla en una línea. */
-export function CabeceraCapitulo({ p, n, titulo }) {
+export function CabeceraCapitulo({ p, n, titulo, semilla }) {
   if (!titulo && !p.regla) return null;
   return (
     <header className="un34t-cap__cab" data-doble="">
@@ -93,6 +117,9 @@ export function CabeceraCapitulo({ p, n, titulo }) {
           </p>
         )}
       </div>
+      <span className="un34t-cap__quien" data-tipo={p.tipo} aria-hidden="true">
+        <Acompanante tipo={p.tipo} semilla={semilla} />
+      </span>
     </header>
   );
 }
@@ -101,6 +128,7 @@ export function CabeceraCapitulo({ p, n, titulo }) {
 export function Guia({ caps, actual, onIr }) {
   return (
     <aside className="un34t-guia" aria-label="Índice del punto · 本节目录">
+      <div className="un34t-guia__tabla">
       <h3>{actual.t.titulo}</h3>
       {caps.length > 1 && (
         <ol>
@@ -114,6 +142,7 @@ export function Guia({ caps, actual, onIr }) {
           ))}
         </ol>
       )}
+      </div>
       <img src="./theme/bienvenida/mono.webp" alt="" aria-hidden="true" />
     </aside>
   );

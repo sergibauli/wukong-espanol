@@ -7,7 +7,8 @@ import { CheckIcon, ChevronDownIcon, PointerIcon } from "lucide-react";
 import { analizarTeoria, emparejar, soloEspanol } from "../teoria.js";
 import { EJEMPLOS } from "../teoria-tipos.js";
 import { Bocadillo, GuiaBloques, NUM_ZH } from "../GuiaBloques.jsx";
-import { CabeceraCapitulo, Escena, Guia, Portada, portadaDe } from "../Portada.jsx";
+import { CabeceraCapitulo, FinGuia, Guia, Portada, parejaDe, portadaDe } from "../Portada.jsx";
+import { Escena } from "../Mundo.jsx";
 import { useLanguage } from "../../../lib/i18n.jsx";
 import { teoriaTraducida } from "../../../lib/traductorDom.js";
 import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
@@ -35,12 +36,14 @@ function capitulosDe(original, punto, tr) {
   return lista.map((l, i) => ({ ...l, p: portadaDe(l), id: `${punto}-${i}`, num: i, ultima: i === lista.length - 1 }));
 }
 
+const cara = (c, k) => `url("${new URL(`./dialogo/cara-${parejaDe(c.punto + c.num)[k]}.webp`, document.baseURI).href}")`;
+
 const Capitulo = React.memo(function Capitulo({ c }) {
   const { p } = c;
   return (
     <section className="un34t-cap" data-cap={c.id} data-tipo={p.tipo} aria-label={p.titulo}>
-      <CabeceraCapitulo p={p} n={c.num} titulo={p.titulo === c.t.titulo ? null : p.titulo} />
-      <div className="gx-cuerpo" lang="es">
+      <CabeceraCapitulo p={p} n={c.num} titulo={p.titulo === c.t.titulo ? null : p.titulo} semilla={c.punto + c.num} />
+      <div className="gx-cuerpo" lang="es" style={{ "--cara-a": cara(c, 0), "--cara-b": cara(c, 1) }}>
         {p.resto.length > 0 && <GuiaBloques bloques={p.resto} seccion={-1} enEjemplos={p.tipo === "frases"} />}
         {c.ejemplos?.length > 0 && (
           <div className="gx-grid un34t-dialogo">
@@ -71,6 +74,7 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
   const [k, setK] = React.useState(0); // capítulo que se está leyendo
   const [fin, setFin] = React.useState(false);
   const hilo = React.useRef(null);
+  const escena = React.useRef(null);
   const ancla = React.useRef(null); // lo primero que se ve, y a qué altura
   const verZh = useVerTraduccion();
   const vistos = React.useRef(new Set()); // bloques que se han tenido delante
@@ -91,9 +95,14 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
     const visible = [...el.querySelectorAll(".un34t-portada, .un34t-cap__cab, .gx-cuerpo > *")].find((x) => x.getBoundingClientRect().bottom > marco.top + 24);
     ancla.current = visible ? { visible, y: visible.getBoundingClientRect().top } : null;
     const abajo = el.scrollHeight - el.clientHeight - el.scrollTop < 6;
+    const s = el.scrollHeight > el.clientHeight ? Math.min(1, el.scrollTop / (el.scrollHeight - el.clientHeight)) : 1;
+    escena.current?.style.setProperty("--s", s.toFixed(3));
+    // Con la portada fuera de la vista, Wukong se pasa a la columna del índice
+    const portada = [...el.querySelectorAll(".un34t-portada")].some((x) => x.getBoundingClientRect().bottom > marco.top + 120 && x.getBoundingClientRect().top < marco.bottom - 120);
+    el.closest(".un34t-sala").toggleAttribute("data-leyendo", !portada);
     setFin(abajo);
     setK(abajo ? lista.length - 1 : n);
-    if (hilo.current) hilo.current.style.transform = `scaleX(${el.scrollHeight > el.clientHeight ? Math.min(1, el.scrollTop / (el.scrollHeight - el.clientHeight)) : 1})`;
+    if (hilo.current) hilo.current.style.transform = `scaleX(${s})`;
     if (saltando.current) return;
     lista.forEach((x, i) => {
       [...x.querySelector(".gx-cuerpo").children].forEach((b, j) => {
@@ -175,7 +184,7 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
   const leido = actual && leidos.has(actual.id);
   return (
     <>
-      <Escena nivel={nivel} tipo={c?.p.tipo || ""} />
+      <Escena nivel={nivel} ref={escena} />
       <div className="un34u-guia__cab">
         {teoria.length > 1 ? (
           <div className="un34u-indice" role="group" aria-label="Puntos de gramática · 语法点">
@@ -209,7 +218,8 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
               const suyos = caps.filter((x) => x.punto === i);
               return (
                 <article key={t.id || i} className="un34t-punto">
-                  <Portada t={suyos[0]?.t || t} dice={suyos[0]?.p.dice} tipo={suyos[0]?.p.tipo} n={teoria.length > 1 ? i : null} nivel={nivel} />
+                  <Portada t={suyos[0]?.t || t} dice={suyos[0]?.p.dice} tipo={suyos[0]?.p.tipo} n={teoria.length > 1 ? i : null} />
+                  <div className="un34t-papel">
                   {i === 0 && (
                     <p className="un34u-gesto">
                       <PointerIcon size={18} aria-hidden="true" />
@@ -221,9 +231,11 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
                   {suyos.map((x) => (
                     <Capitulo key={x.id} c={x} />
                   ))}
+                  </div>
                 </article>
               );
             })}
+            <FinGuia nivel={nivel} siguiente={siguiente} />
           </div>
         </div>
       </div>

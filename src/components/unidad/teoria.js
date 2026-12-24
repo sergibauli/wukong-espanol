@@ -15,7 +15,8 @@ export function separar(texto) {
   // «"Buenos días" se usa hasta las 12:00» → la expresión y, aparte, cuándo se usa
   const cita = texto.match(/^["«“]([^"»”]{2,42})["»”]\s*(?:[=→:]\s*)?([^\s,;.)].{5,})$/);
   if (cita) return { term: cita[1].trim(), def: cita[2].charAt(0).toUpperCase() + cita[2].slice(1), cita: true };
-  const m = texto.match(/^(.{1,60}?)\s(?:=|→|⇒)\s(.+)$/) || texto.match(/^(.{1,40}?)\s[–-]\s(.+)$/) || texto.match(/^([^:：]{2,36})[:：]\s(.+)$/);
+  // «Irregulares: leer → leyendo, dormir → durmiendo»: el rótulo va hasta los dos puntos
+  const m = texto.match(/^([^:：=→⇒]{5,40})[:：]\s([^'"«“¿].*\s(?:=|→|⇒)\s.+)$/) || texto.match(/^(.{1,60}?)\s(?:=|→|⇒)\s(.+)$/) || texto.match(/^(.{1,40}?)\s[–-]\s(.+)$/) || texto.match(/^([^:：]{2,36})[:：]\s(.+)$/);
   // «El siglo veinte (no "el vigésimo siglo")»: la aclaración es el cuerpo de la ficha, entera
   const nota = texto.match(/^([^()（）=→≠:]{2,45}?)\s+\((no\s.{6,})\)$/i);
   if (nota) return { term: nota[1], def: nota[2].charAt(0).toUpperCase() + nota[2].slice(1) };
@@ -23,7 +24,7 @@ export function separar(texto) {
   if (m && (m[1].match(/[(（]/g) || []).length > (m[1].match(/[)）]/g) || []).length) return { term: texto, def: "" };
   return m ? { term: m[1].trim(), def: m[2].trim() } : { term: texto, def: "" };
 }
-const esPar = (l) => /^.{1,40}?\s(=|→)\s.+$/.test(l) && l.length <= 90;
+const esPar = (l) => /^[^:：]{1,40}?\s(=|→)\s.+$/.test(l) && l.length <= 90;
 const limpiarTitulo = (l) => l.replace(EMOJI_INICIAL, "").replace(/[:：]\s*$/, "").trim();
 
 export function analizarTeoria(texto) {
