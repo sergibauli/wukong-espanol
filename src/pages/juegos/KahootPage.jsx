@@ -1,18 +1,17 @@
-// Kahoot Quiz · 抢答竞赛 (v33): plató en 3D con focos, cuenta atrás 3·2·1, tablero que cae volteándose,
-// fichas que flotan, giran al acertar y caen al fallar, y la base común de efectos (JuegoFx):
-// cartel con el significado y audio, Rey Mono que reacciona y pantalla final con repaso.
-import { ZapIcon, TrophyIcon, RotateCcwIcon, TimerIcon, FlameIcon, LayersIcon, ArrowLeftIcon } from "lucide-react";
+// Kahoot Quiz · 抢答竞赛 (v34): concurso de palacio. El gong 3D preside la escena y suena con cada acierto; la pregunta va en
+// pergamino y las cuatro respuestas son pulsadores de esmalte (los mismos del atril del gong). Marco común: MarcoPartida.
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, FlagIcon, FlameIcon, HashIcon, LayersIcon, RotateCcwIcon, XIcon, ZapIcon, ChevronsUpIcon } from "lucide-react";
 import * as React from "react";
 import { Link } from "react-router";
-import { SoundToggles } from "../../components/SoundToggles.jsx";
-import { SelectorTemaJuego, CintaTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
+import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import { useSound } from "../../lib/sound.jsx";
 import { addXp } from "../../lib/gamification.js";
-import { Escena3D, BarraJuego, Placa } from "../../components/juegos/Escena3D.jsx";
-import { FocosEscenario, CuentaAtras, useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos } from "../../components/juegos/JuegoFx.jsx";
-import "../../styles/v17-kahoot.css";
-import "../../styles/v33-kahoot.css";
-import "../../styles/movil-juegos.css";
+import { speak } from "../../components/lesson/fx.js";
+import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
+import { ObjetoJuego } from "../../components/juegos/tres/index.jsx";
+import { CuentaAtras, useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
+import "../../styles/v34-juegos-palabras-letras.css";
+import "../../styles/v34-juegos-palabras-concurso.css";
 // Kahoot solo usa el vocabulario de la unidad: datos ligeros
 import { vocabularioJuego as contenidoJuego, todasLasPalabras } from "../../lib/vocabularioJuegos.js";
 // Banco de preguntas por unidad (las unidades sin banco usan su vocabulario)
@@ -8786,6 +8785,29 @@ const BANCO = {
 
 const TIEMPO_PREGUNTA = 20;
 const FORMAS = ["triángulo", "rombo", "círculo", "cuadrado"];
+const DIBUJOS = ["M20 6 36 34H4Z", "M20 3 37 20 20 37 3 20Z", "M20 4a16 16 0 1 0 .01 0Z", "M6 6H34V34H6Z"];
+const Forma = ({ n }) => <svg className="jp34-pulsador__forma" viewBox="0 0 40 40" aria-hidden="true"><path d={DIBUJOS[n]} strokeLinejoin="round" /></svg>;
+
+/** Los puntos ganados suben desde la respuesta hasta el marcador */
+function subirPuntos(texto, desde) {
+  const hasta = document.querySelector(".jp34-hud__marcador dd");
+  if (sinMovimiento() || !desde || !hasta) return;
+  const a = desde.getBoundingClientRect(), b = hasta.getBoundingClientRect(), el = document.createElement("span");
+  el.className = "jp34-kq-suma";
+  el.textContent = texto;
+  el.setAttribute("aria-hidden", "true");
+  document.body.appendChild(el);
+  const x = a.left + a.width / 2, y = a.top + a.height / 2, X = b.left + b.width / 2, Y = b.top + b.height / 2, c = "translate(-50%, -50%)";
+  el.animate(
+    [
+      { transform: `translate(${x}px, ${y}px) ${c} scale(0.3)`, opacity: 0 },
+      { transform: `translate(${x}px, ${y - 50}px) ${c} scale(1.25)`, opacity: 1, offset: 0.2 },
+      { transform: `translate(${x}px, ${y - 62}px) ${c} scale(1.1)`, opacity: 1, offset: 0.55, easing: "cubic-bezier(.6,0,.8,.5)" },
+      { transform: `translate(${X}px, ${Y}px) ${c} scale(0.45)`, opacity: 0.9 },
+    ],
+    { duration: 1250, easing: "cubic-bezier(.2,.9,.3,1)" },
+  ).onfinish = () => el.remove();
+}
 
 function barajar(lista) {
   const copia = [...lista];
@@ -8866,14 +8888,14 @@ export default function KahootPage() {
   const [racha, setRacha] = React.useState(0);
   const [mejorRacha, setMejorRacha] = React.useState(0);
   const [multiplicador, setMultiplicador] = React.useState(1);
-  const [sumas, setSumas] = React.useState([]); // «+120» que suben
-  const [bonus, setBonus] = React.useState(null);
+  const [ganados, setGanados] = React.useState(null); // { puntos, rapido } de la última respuesta
+  const [golpes, setGolpes] = React.useState(0); // cada golpe hace sonar el gong 3D
   const [saliendo, setSaliendo] = React.useState(false);
   const [respuestas, setRespuestas] = React.useState([]); // { es, zh, ok } para el repaso
   const [error, setError] = React.useState("");
   const segundosRef = React.useRef(TIEMPO_PREGUNTA);
   const relojRef = React.useRef(null);
-  const tableroRef = React.useRef(null);
+  const esperaRef = React.useRef([]); // pasos pendientes tras responder
   const fx = useJuegoFx({ inicio: ["¡Elige rápido la respuesta!", "快选答案！"] });
   const modulos = BANCO.modulos || [];
 
@@ -8891,6 +8913,7 @@ export default function KahootPage() {
         elegidas = banco.length === 0 ? preguntasDeVocabulario(numero) : soloDeLaUnidad(banco, numero);
       }
       if (!elegidas || elegidas.length === 0) {
+        setFase("select");
         setError("Esta unidad no tiene preguntas disponibles. Prueba con otra unidad. · 这个单元没有题目，请换一个单元。");
         return;
       }
@@ -8907,8 +8930,9 @@ export default function KahootPage() {
       setRacha(0);
       setMejorRacha(0);
       setMultiplicador(1);
-      setSumas([]);
-      setBonus(null);
+      setGanados(null);
+      esperaRef.current.forEach(clearTimeout);
+      esperaRef.current = [];
       setRespuestas([]);
       setSaliendo(false);
       setFase("cuenta");
@@ -8918,6 +8942,17 @@ export default function KahootPage() {
   );
 
   const pregunta = preguntas[indice];
+
+  const acabar = (totalAciertos) => {
+    esperaRef.current.forEach(clearTimeout);
+    clearInterval(relojRef.current);
+    if (totalAciertos) addXp(totalAciertos * 2);
+    if (totalAciertos > preguntas.length / 2) playWin();
+    else playLose();
+    setFase("result");
+  };
+  React.useEffect(() => () => esperaRef.current.forEach(clearTimeout), []);
+  const siguienteUnidad = useSiguienteUnidad(empezar);
 
   const responder = React.useCallback(
     (respuesta) => {
@@ -8941,36 +8976,38 @@ export default function KahootPage() {
           if (nuevaRacha > guardada) localStorage.setItem("kahoot_beststreak", String(nuevaRacha));
         } catch {}
         setMultiplicador((x) => Math.min(x + 0.5, 4));
-        setSumas((x) => [...x, { id: Date.now() + Math.random(), texto: `+${ganados}`, dx: Math.random() * 40 - 20 }]);
-        if (rapidez > 50) setBonus("¡Rapidísimo! · 神速！");
-        setTimeout(() => setBonus(null), 1200);
-        // Estallido sobre la ficha correcta (ya pintada en verde en el siguiente fotograma)
-        requestAnimationFrame(() => fx.acierto({ es: pregunta.correcta, zh: pregunta.preguntaChino, desde: document.querySelector(".kq-ficha--bien") || tableroRef.current, racha: nuevaRacha }));
+        setGanados({ puntos: ganados, rapido: rapidez > 200 });
+        setGolpes((g) => g + 1);
+        // Estallido sobre el pulsador acertado (ya encendido en el siguiente fotograma)
+        requestAnimationFrame(() => {
+          const boton = document.querySelector(".jp34-pulsador.is-bien");
+          fx.acierto({ decir: false, desde: boton, racha: nuevaRacha });
+          subirPuntos(`+${ganados}`, boton);
+        });
       } else {
         playWrong();
         setRacha(0);
         setMultiplicador(1);
-        fx.fallo({ es: pregunta.correcta, zh: pregunta.preguntaChino, nota: respuesta === null ? "¡Tiempo! La respuesta · 时间到！答案" : "La respuesta · 正确答案" });
+        setGanados(null);
+        fx.fallo({});
       }
-      setTimeout(() => {
+      const luego = (fn, ms) => esperaRef.current.push(setTimeout(fn, ms));
+      luego(() => speak(pregunta.correcta, 0.9), 650);
+      luego(() => {
         if (indice + 1 >= preguntas.length) {
-          const totalAciertos = aciertos + (ok ? 1 : 0);
-          if (totalAciertos) addXp(totalAciertos * 2);
-          if (totalAciertos > preguntas.length / 2) playWin();
-          else playLose();
-          setFase("result");
+          acabar(aciertos + (ok ? 1 : 0));
         } else {
           setSaliendo(true);
-          setTimeout(() => {
+          luego(() => {
             setIndice((x) => x + 1);
             setSegundos(TIEMPO_PREGUNTA);
             segundosRef.current = TIEMPO_PREGUNTA;
             setElegida(null);
             setRespondida(false);
             setSaliendo(false);
-          }, 380);
+          }, 260);
         }
-      }, 2200);
+      }, 2400);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [respondida, pregunta, racha, multiplicador, indice, preguntas.length, aciertos, playCorrect, playWrong, playWin, playLose],
@@ -8982,6 +9019,7 @@ export default function KahootPage() {
   React.useEffect(() => {
     if (fase !== "playing" || respondida) return undefined;
     relojRef.current = setInterval(() => {
+      if (enPausa()) return;
       setSegundos((s) => {
         const quedan = Math.max(0, s - 1);
         segundosRef.current = quedan;
@@ -8995,18 +9033,12 @@ export default function KahootPage() {
     return () => clearInterval(relojRef.current);
   }, [fase, respondida, indice]);
 
-  // Las sumas «+120» desaparecen solas
-  React.useEffect(() => {
-    if (!sumas.length) return undefined;
-    const t = setTimeout(() => setSumas([]), 1300);
-    return () => clearTimeout(t);
-  }, [sumas.length]);
-
   // Teclado: 1–4 o A–D
   React.useEffect(() => {
     if (fase !== "playing" || respondida) return undefined;
     const teclas = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 };
     const alPulsar = (evento) => {
+      if (enPausa() || evento.ctrlKey || evento.metaKey || evento.altKey) return;
       const n = teclas[evento.key.toLowerCase()];
       if (n !== undefined && pregunta?.opciones?.[n]) responderRef.current(pregunta.opciones[n]);
     };
@@ -9014,102 +9046,86 @@ export default function KahootPage() {
     return () => window.removeEventListener("keydown", alPulsar);
   }, [fase, respondida, pregunta]);
 
-  // El Rey Mono avisa cuando queda poco tiempo
-  React.useEffect(() => {
-    if (fase === "playing" && !respondida && segundos === 5) fx.mono("guino", "¡Rápido, quedan 5 segundos!", "快！还有5秒！");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [segundos]);
-
   if (fase === "select") {
-    return (
-      <>
-        <SoundToggles />
-        <SelectorTemaJuego juego="kahoot" error={error} onIniciar={empezar} />
-      </>
-    );
+    return <SelectorTemaJuego juego="kahoot" error={error} onIniciar={empezar} />;
   }
 
   const total = preguntas.length;
-  const precision = total ? Math.round((aciertos / total) * 100) : 0;
-  const tiempoPct = Math.max(0, Math.min(100, (segundos / TIEMPO_PREGUNTA) * 100));
-  const tonoTiempo = segundos <= 3 ? "rojo" : segundos <= 6 ? "oro" : "jade";
+  const precision = respuestas.length ? Math.round((aciertos / respuestas.length) * 100) : 0;
   const acerto = respondida && elegida === pregunta?.correcta;
+  const cuenta = fase === "cuenta";
+  const cual = (texto) => (respondida && texto !== null ? pregunta.opciones.indexOf(texto) : null);
+  const prisa = fase === "playing" && !respondida && segundos <= 5;
+  const estado = cuenta ? "cuenta" : !respondida ? "abierta" : acerto ? "bien" : "mal";
 
   return (
-    <Escena3D tema="kahoot" className={`kq3${racha >= 3 ? " kq3--fuego" : ""}${respondida ? (acerto ? " kq3--bien" : " kq3--mal") : ""}`} fondo={<FocosEscenario />}>
-      <CintaTemaJuego />
-      <SoundToggles />
-      <BarraJuego titulo="Kahoot Quiz" tituloZh="抢答竞赛" alVolver={() => playClick()}>
-        <Placa icono={<TrophyIcon size={16} />} valor={puntos} etiqueta="Puntos · 分" />
-        <Placa icono={<ZapIcon size={16} />} valor={`x${multiplicador.toFixed(1)}`} etiqueta="Bonus · 倍" tono="rojo" pulso={multiplicador >= 2} />
-        {racha >= 2 && <Placa icono={<FlameIcon size={16} />} valor={racha} etiqueta="Racha · 连击" tono="rojo" pulso />}
-        <Placa icono={<TimerIcon size={16} />} valor={`${Math.min(indice + 1, total)}/${total}`} etiqueta="Pregunta · 题" tono="tinta" />
-      </BarraJuego>
+    <MarcoPartida
+      juego="kahoot"
+      titulo="Kahoot Quiz"
+      tituloZh="抢答竞赛"
+      onUnidad={empezar}
+      progreso={total ? respuestas.length / total : 0}
+      fondo={<div className={`jp34-plato is-${estado}${prisa ? " is-prisa" : ""}`}><i /><i /><b /></div>}
+      marcador={[
+        { icono: <ZapIcon size={17} />, valor: puntos, es: "Puntos", zh: "分" },
+        { icono: <ChevronsUpIcon size={17} />, valor: `x${multiplicador.toFixed(1)}`, es: "Bonus", zh: "倍", tono: "jade", pulso: multiplicador >= 2 },
+        { icono: <FlameIcon size={17} />, valor: racha, es: "Racha", zh: "连击", tono: "rojo", pulso: racha >= 3 },
+        { icono: <HashIcon size={17} />, valor: `${Math.min(indice + 1, total)}/${total}`, es: "Pregunta", zh: "题", tono: "tinta" },
+      ]}
+      acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: () => acabar(aciertos), disabled: fase !== "playing", confirmar: true }]}
+    >
+      {pregunta && (
+        <div className="jp34-kq" data-estado={estado}>
+          <div className="jp34-kq__gong">
+            <ObjetoJuego juego="kahoot" valores={{ modo: "juego", golpes, luz: cual(pregunta.correcta), toque: cual(elegida) }} etiqueta="Gong del concurso: suena con cada acierto · 答对就敲响的锣" />
+            {prisa && segundos > 0 && <span className="jp34-kq__ultimos" key={segundos} aria-hidden="true">{segundos}</span>}
+          </div>
 
-      <div className="kq-progreso" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={indice} aria-label="Progreso · 进度">
-        {preguntas.map((_, n) => (
-          <i key={n} className={n < indice ? "kq-hecho" : n === indice ? "kq-actual" : ""} />
-        ))}
-      </div>
-
-      {pregunta && fase !== "cuenta" && (
-        <div className="kq-mesa kq3-mesa">
-          {!respondida && segundos <= 5 && segundos > 0 && (
-            <span className="kq3-ultimos" key={`u${segundos}`} aria-hidden="true">
-              {segundos}
-            </span>
-          )}
-          <div key={indice} ref={tableroRef} className={`kq-tablero kq3-tablero ${saliendo ? "kq-tablero--sale" : ""}`}>
-            <span className="kq-cuerda kq-cuerda--i" aria-hidden="true" />
-            <span className="kq-cuerda kq-cuerda--d" aria-hidden="true" />
-            <span className="kq3-fuego" aria-hidden="true" />
-            <div className={`kq-reloj kq-reloj--${tonoTiempo} kq3-reloj`} style={{ "--pct": `${tiempoPct}%` }} aria-label={`Quedan ${segundos} segundos · 剩余秒数`}>
-              <b key={segundos}>{segundos}</b>
+          <div className={`jp34-kq__pregunta${saliendo ? " is-fuera" : ""}`} key={cuenta ? "cuenta" : indice}>
+            <div className={`jp34-kq__reloj${prisa ? " is-prisa" : ""}`} style={{ "--q": cuenta ? 1 : segundos / TIEMPO_PREGUNTA }} role="timer" aria-label={`Quedan ${segundos} segundos · 还剩 ${segundos} 秒`}>
+              {respondida ? (acerto ? <CheckIcon size={34} strokeWidth={3.4} aria-hidden="true" /> : <XIcon size={34} strokeWidth={3.4} aria-hidden="true" />) : <b key={segundos}>{segundos}</b>}
             </div>
-            <p className="kq-etiqueta">¿Cómo se dice en español? · 西班牙语怎么说？</p>
-            <p className="kq-pregunta" lang="zh-CN">
-              {pregunta.preguntaChino}
-            </p>
-            <span className="kq-esquina kq-esquina--1" aria-hidden="true" />
-            <span className="kq-esquina kq-esquina--2" aria-hidden="true" />
-            <span className="kq-esquina kq-esquina--3" aria-hidden="true" />
-            <span className="kq-esquina kq-esquina--4" aria-hidden="true" />
+            <div className="jp34-pista__papel" aria-live="polite">
+              {cuenta ? (
+                <>
+                  <small>Elige la respuesta correcta; cuanto antes, más puntos</small>
+                  <strong style={{ "--largo": 8 }}>选对答案，越快分越高</strong>
+                </>
+              ) : respondida ? (
+                <div className="jp34-kq__solucion">
+                  <small>{elegida === null ? "¡Tiempo! La respuesta es · 时间到！答案是" : acerto ? (ganados?.rapido ? "¡Rapidísimo! · 神速！" : "¡Correcto! · 答对了！") : "La respuesta es · 正确答案"}</small>
+                  <strong lang="es" style={{ "--largo": Math.max(pregunta.correcta.length * 0.62, ...pregunta.correcta.split(" ").map((x) => x.length)) }}>{pregunta.correcta}</strong>
+                  <span lang="zh-CN">{pregunta.preguntaChino}</span>
+                </div>
+              ) : (
+                <>
+                  <small>{pregunta.tipo === "teoria" ? "Elige la respuesta · 请选择答案" : "¿Cómo se dice en español? · 西班牙语怎么说？"}</small>
+                  <strong lang="zh-CN" style={{ "--largo": pregunta.preguntaChino.length }}>{pregunta.preguntaChino}</strong>
+                </>
+              )}
+            </div>
           </div>
 
-          <div className="kq-flotantes" aria-hidden="true">
-            {bonus && <span className="kq-bonus">{bonus}</span>}
-            {sumas.map((s) => (
-              <span key={s.id} className="kq-suma" style={{ "--dx": `${s.dx}px` }}>
-                {s.texto}
-              </span>
-            ))}
-          </div>
-
-          <div className={`kq-fichas kq3-fichas ${respondida ? "kq-fichas--resuelto" : ""}`}>
+          <div className={`jp34-kq__pulsadores${saliendo ? " is-fuera" : ""}`} key={cuenta ? "vacios" : `r${indice}`}>
             {pregunta.opciones.map((respuesta, n) => {
-              const esCorrecta = respuesta === pregunta.correcta;
-              const esElegida = elegida === respuesta;
-              const estado = !respondida ? "" : esCorrecta ? "kq-ficha--bien" : esElegida ? "kq-ficha--mal" : "kq-ficha--fuera";
+              const bien = respondida && respuesta === pregunta.correcta;
+              const mal = respondida && !bien && elegida === respuesta;
               return (
                 <button
-                  key={`${indice}-${respuesta}`}
+                  key={respuesta}
                   type="button"
-                  className={`kq-ficha kq-ficha--${n % 4} kq3-ficha ${estado}`}
-                  style={{ "--n": n }}
+                  className={`jp34-pulsador${bien ? " is-bien" : mal ? " is-mal" : respondida ? " is-apagado" : ""}`}
+                  data-n={n % 4}
+                  style={{ "--i": n, "--largo": Math.max(10, respuesta.length, ...respuesta.split(" ").map((x) => x.length * 1.5)) }}
                   onClick={() => responder(respuesta)}
-                  disabled={respondida}
-                  aria-label={`${FORMAS[n % 4]}: ${respuesta}`}
+                  disabled={cuenta || respondida}
+                  aria-label={cuenta ? FORMAS[n % 4] : `${n + 1}, ${FORMAS[n % 4]}: ${respuesta}${bien ? ". Correcta · 正确" : mal ? ". Incorrecta · 错误" : ""}`}
                 >
-                  <span className="kq-ficha__cara">
-                    <span className="kq-ficha__forma" aria-hidden="true">
-                      <i />
-                    </span>
-                    <span className="kq-ficha__texto">{respuesta}</span>
-                    <kbd className="kq-ficha__tecla" aria-hidden="true">
-                      {respondida && esCorrecta ? "✓" : respondida && esElegida ? "✗" : n + 1}
-                    </kbd>
+                  <span className="jp34-pulsador__cara">
+                    {bien ? <CheckIcon className="jp34-pulsador__forma is-marca" strokeWidth={4} aria-hidden="true" /> : mal ? <XIcon className="jp34-pulsador__forma is-marca" strokeWidth={4} aria-hidden="true" /> : <Forma n={n % 4} />}
+                    {!cuenta && <span className="jp34-pulsador__texto" lang="es">{respuesta}</span>}
+                    {!cuenta && !respondida && <kbd aria-hidden="true">{n + 1}</kbd>}
                   </span>
-                  <span className="kq3-canto" aria-hidden="true" />
                 </button>
               );
             })}
@@ -9117,8 +9133,15 @@ export default function KahootPage() {
         </div>
       )}
 
-      {fase === "cuenta" && <CuentaAtras onFin={() => setFase("playing")} />}
-      <CapaJuegoFx fx={fx} conMono={fase !== "result"} />
+      {cuenta && (
+        <CuentaAtras
+          onFin={() => {
+            setGolpes((g) => g + 1);
+            setFase("playing");
+          }}
+        />
+      )}
+      <CapaJuegoFx fx={fx} conMono={false} />
 
       {fase === "result" && (
         <PantallaFinal
@@ -9130,15 +9153,20 @@ export default function KahootPage() {
             { etiqueta: "Puntos · 得分", valor: puntos },
             { etiqueta: "Aciertos · 答对", valor: `${aciertos}/${total}` },
             { etiqueta: "Precisión · 正确率", valor: `${precision}%` },
-            { etiqueta: "Mejor racha · 最佳连击", valor: mejorRacha },
+            { etiqueta: "Racha · 连击", valor: mejorRacha },
           ]}
-          repaso={respuestas}
+          repaso={[...respuestas, ...preguntas.slice(respuestas.length).map((p) => ({ es: p.correcta, zh: p.preguntaChino, sinJugar: true }))]}
           nota={aciertos ? `+${aciertos * 2} XP · 经验` : ""}
         >
           <BotonFx tono="oro" onClick={() => empezar(tema)}>
             <RotateCcwIcon size={18} aria-hidden="true" /> Reintentar · 重试
           </BotonFx>
-          <BotonFx tono="laca" onClick={() => setFase("select")}>
+          {siguienteUnidad && (
+            <BotonFx tono="laca" onClick={siguienteUnidad.jugar}>
+              <ArrowRightIcon size={18} aria-hidden="true" /> Unidad {siguienteUnidad.numero} · 下一单元
+            </BotonFx>
+          )}
+          <BotonFx tono="claro" onClick={() => setFase("select")}>
             <LayersIcon size={18} aria-hidden="true" /> Otra unidad · 其他单元
           </BotonFx>
           <Link to="/juegos" className="jfx-boton jfx-boton--claro">
@@ -9146,6 +9174,6 @@ export default function KahootPage() {
           </Link>
         </PantallaFinal>
       )}
-    </Escena3D>
+    </MarcoPartida>
   );
 }

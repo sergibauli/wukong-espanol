@@ -14,7 +14,6 @@
 
 /* ---------- Objetivos táctiles de 44 px en partidas (teléfono) ---------- */
 @media (max-width: 1023px) {
-  .j3.j3.j3 .sp-pista { width: 44px; height: 44px; }
   .scr2-oir.scr2-oir { min-width: 44px; min-height: 44px; }
   .j3.j3 .uno-accion.uno-accion { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 }

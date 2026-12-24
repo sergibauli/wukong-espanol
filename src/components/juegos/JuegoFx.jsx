@@ -318,7 +318,7 @@ function Contador({ valor }) {
  * - sello: carácter de la medalla · titulo/tituloZh opcionales (si no, según las estrellas)
  * - children: botones (BotonFx); el primero es la acción principal y se queda siempre a la vista
  */
-export function PantallaFinal({ estrellas = 0, sello = "胜", titulo, tituloZh, datos = [], repaso = [], nota, children }) {
+export function PantallaFinal({ estrellas = 0, sello = "胜", titulo, tituloZh, datos = [], repaso = [], repasoTitulo = "Palabras de la partida · 本局单词", nota, children }) {
   const n = Math.max(0, Math.min(3, estrellas));
   const [t, tz] = titulo ? [titulo, tituloZh] : TITULO_FINAL[n];
   const botonesRef = React.useRef(null);
@@ -379,7 +379,7 @@ export function PantallaFinal({ estrellas = 0, sello = "胜", titulo, tituloZh, 
         {repaso.length > 0 && (
           <section className="jp34-fin__repaso">
             <h3>
-              Palabras de la partida · 本局单词 {resumen.map((r) => <span key={r}>{r}</span>)}
+              {repasoTitulo} {resumen.map((r) => <span key={r}>{r}</span>)}
             </h3>
             <ul>
               {[...repaso].sort((a, b) => orden[tipo(a)] - orden[tipo(b)]).map((x, i) => (

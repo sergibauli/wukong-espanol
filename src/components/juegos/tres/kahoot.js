@@ -1,5 +1,6 @@
 // v34 · Concurso de palacio: gong de bronce batido en su bastidor lacado, maza y cuatro pulsadores (triángulo, rombo, círculo, cuadrado).
-// valores: { modo }. pulsar(): la maza golpea, el gong vibra y se mece, salen ondas de luz y los botones se encienden en cadena.
+// valores: { modo, golpes, luz, toque }. En modo «juego»: cada vez que sube `golpes`, suena el gong; `luz` = pulsador encendido y `toque` = pulsador hundido (0–3 o null).
+// pulsar(): la maza golpea, el gong vibra y se mece, salen ondas de luz y los botones se encienden en cadena.
 import { AdditiveBlending, CatmullRomCurve3, CircleGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Quaternion, Scene, ShaderMaterial, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { suave, tramo } from "../../tres/motor.js";
@@ -181,15 +182,21 @@ export default async function crear(vista) {
   poner(0);
 
   const m = mano({ topeY: 0.55, topeX: 0.12, ix: 0.22, iy: 0.06 }), P = { x: 0, v: 0 }, col2 = { x: 0, v: 0 };
-  let t = 0, golpe = -1, dado = false, vib = 0, prox = 0.9, cual = 0;
+  let t = 0, golpe = -1, dado = false, vib = 0, prox = 0.9, cual = 0, juego = false, golpes = 0, luz = null, toque = null;
   const orden = [0, 2, 1, 3, 2, 0, 3, 1];
   return {
     escena, camara,
     redim(w, h) { encuadrar(camara, w, h, { cajas: [[-1.78, 1.78, 1.5, 3.02, -0.1, 0.1], [-0.4, 0.4, 3, 3.3, -0.05, 0.05], [-1.4, 1.4, 0, 0.5, -0.65, 1.1]], giros: [-0.26, 0, 0.18], alza: 0.17, lleno: 0.93 }); },
-    actualizar() {},
+    actualizar(v, primera) {
+      juego = v.modo === "juego"; luz = v.luz ?? null; toque = v.toque ?? null;
+      if (!primera && (v.golpes || 0) > golpes && !quieto) { golpe = 0.24; dado = false; } // sin el arranque de la maza: suena a los 0,4 s
+      golpes = v.golpes || 0;
+      if (quieto && juego) { botones.forEach((b, i) => { b.mat.emissiveIntensity = i === luz ? 0.75 : 0.05; b.g.position.z = i === toque ? -0.05 : 0.02; }); vista.repintar(); }
+    },
     puntero: m.puntero, arrastre: m.arrastre,
     pulsar() {
       vista.alPasar({ tipo: "gong" });
+      if (quieto && juego) return;
       if (quieto) { botones.forEach((b) => { b.mat.emissiveIntensity = b.mat.emissiveIntensity > 0.2 ? 0.05 : 0.55; }); vista.repintar(); return; }
       if (golpe >= 0 && golpe < 1.1) return;
       golpe = 0; dado = false;
@@ -202,18 +209,19 @@ export default async function crear(vista) {
         golpe += dt;
         if (!dado && golpe >= 0.66) { dado = true; P.v = -1.7; vib = 1; u.uT.value = 0; onda.visible = true; cual = 0; }
         poner(Math.min(1.75, golpe));
-        botones.forEach((b, i) => { const q = golpe - 0.74 - i * 0.13; b.meta = (q > 0 && q < 0.3) || (q > 0.95 - i * 0.13 && q < 1.75 - i * 0.13) ? 1 : 0; });
+        if (!juego) botones.forEach((b, i) => { const q = golpe - 0.74 - i * 0.13; b.meta = (q > 0 && q < 0.3) || (q > 0.95 - i * 0.13 && q < 1.75 - i * 0.13) ? 1 : 0; });
         if (golpe > 2.7) { golpe = -1; prox = t + 1.4; }
-      } else if (t > prox) { // calentamiento: un botón cada vez
+      } else if (!juego && t > prox) { // calentamiento: un botón cada vez
         const b = botones[orden[cual++ % 8]]; botones.forEach((q) => { q.meta = 0; }); b.meta = 1; b.hasta = t + 0.75; prox = t + 1.7;
       }
-      if (golpe < 0) for (const b of botones) if (b.meta && t > b.hasta) b.meta = 0;
+      if (juego) botones.forEach((b, i) => { b.meta = i === luz || i === toque ? 1 : 0; });
+      else if (golpe < 0) for (const b of botones) if (b.meta && t > b.hasta) b.meta = 0;
       // péndulo real: g/L y rozamiento
       const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
       for (let i = 0; i < n; i++) {
         P.v += (-9 * Math.sin(P.x - 0.012 * Math.sin(t * 1.3)) - 0.75 * P.v) * h; P.x += P.v * h;
         col2.v += (-40 * col2.x - 2.4 * col2.v) * h; col2.x += col2.v * h;
-        for (const b of botones) { b.v += (-420 * (b.x - b.meta) - 24 * b.v) * h; b.x += b.v * h; b.luz += (b.meta - b.luz) * Math.min(1, h * (b.meta ? 22 : 5)); }
+        for (const b of botones) { b.v += (-420 * (b.x - b.meta) - 24 * b.v) * h; b.x += b.v * h; const l = juego ? Number(botones[luz] === b) : b.meta; b.luz += (l - b.luz) * Math.min(1, h * (l ? 22 : 5)); }
       }
       if (golpe >= 0.66 && golpe - dt < 0.66) col2.v = 5;
       pend.rotation.x = P.x + (vib > 0.02 ? Math.sin(t * 95) * 0.006 * vib : 0);

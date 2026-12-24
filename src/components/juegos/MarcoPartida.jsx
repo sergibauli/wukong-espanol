@@ -19,9 +19,10 @@ export const enPausa = () => document.hidden || document.documentElement.classLi
  * - acciones con `confirmar: true` preguntan antes («Terminar la partida» no se pierde por un toque)
  * - onUnidad(id | null): empieza otra partida con `modulo-N` (null = todas); el marco ya actualiza la ruta (?m=N)
  * - marcador: de 2 a 4 datos · progreso: 0–1, hilo de oro bajo la barra · fondo: capa detrás del juego
+ * - soloUnidad: el juego necesita una unidad (la hoja no ofrece «Mezclar todas»)
  * El contenido va en .jp34-partida__campo (rejilla que llena lo que queda de pantalla; sin scroll en los tamaños habituales).
  */
-export function MarcoPartida({ juego, titulo, tituloZh, marcador = [], progreso = null, acciones = [], onUnidad, fondo = null, className = "", children, ...resto }) {
+export function MarcoPartida({ juego, titulo, tituloZh, marcador = [], progreso = null, acciones = [], onUnidad, fondo = null, soloUnidad = false, className = "", children, ...resto }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { soundEnabled, toggleSound, playClick } = useSound();
@@ -85,7 +86,7 @@ export function MarcoPartida({ juego, titulo, tituloZh, marcador = [], progreso 
         {progreso !== null && <span className="jp34-hud__hilo" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, progreso))})` }} /></span>}
       </header>
       <div className="jp34-partida__campo">{children}</div>
-      {onUnidad && <HojaUnidades abierta={hoja} onCerrar={cerrar} actual={numero} onElegir={cambiar} onTodas={() => cambiar(null)} />}
+      {onUnidad && <HojaUnidades abierta={hoja} onCerrar={cerrar} actual={numero} onElegir={cambiar} onTodas={soloUnidad ? undefined : () => cambiar(null)} />}
       {duda && <Confirmar accion={duda} onCerrar={() => setDuda(null)} />}
     </div>
   );
