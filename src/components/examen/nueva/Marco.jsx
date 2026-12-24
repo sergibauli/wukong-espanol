@@ -5,6 +5,8 @@ import { Link } from "react-router";
 import { PRUEBAS_SX, formatoReloj } from "../SalaExamen.jsx";
 import "../../../styles/v34-dele-nueva-arte.css";
 import "../../../styles/v34-dele-nueva-sala.css";
+import "../../../styles/v34-dele-nueva-moderna.css";
+import { Ambiente } from "./Ambiente.jsx";
 
 // Marco de la sala nueva de los exámenes oficiales: ocupa la pantalla entera, por encima de la app.
 // Viga (cabecera), atril (hoja de respuestas) y barra del pulgar (teléfono). La lógica está en OficialExamPage.jsx.
@@ -47,7 +49,7 @@ export function CapaSala({ nivel, prueba, children, raiz, ...resto }) {
   }, [ref]);
   return createPortal(
     <div ref={ref} className="de34n gm-no-adapt" data-nivel={nivel} data-prueba={prueba} {...resto}>
-      <div className="de34n-fondo" aria-hidden="true" />
+      <Ambiente nivel={nivel} />
       {children}
     </div>,
     document.body,
