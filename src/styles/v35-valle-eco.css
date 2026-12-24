@@ -1,0 +1,188 @@
+/* ===== v35 · Pronunciación: El valle del eco =====
+   Pantalla completa en un portal. Debajo de cada imagen hay un color: todo se lee aunque no cargue ninguna. */
+html.ve35-abierta, html.ve35-abierta body { overflow: hidden; }
+html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important; }
+.ve35 {
+  --noche: #0c2a2a; --laca: #10302d; --oro: #ffcf5c; --claro: #fff6e2; --suave: #cfe0d6; --tinta: #14292b; --bien: #9be8a6; --mal: #ffb39c;
+  --curva: cubic-bezier(.2, .8, .2, 1);
+  --letra: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --lectura: "Source Serif 4", Georgia, "Songti SC", "Noto Serif SC", serif;
+  position: fixed; inset: 0; z-index: 100; display: grid; grid-template: "viga" auto "valle" minmax(0, 1fr) "mesa" auto / minmax(0, 1fr); overflow: clip;
+  color: var(--claro); background: #6f9aa2; font: 500 15px/1.42 var(--letra); -webkit-user-select: none; user-select: none; isolation: isolate;
+}
+.ve35 *, .ve35 *::before, .ve35 *::after { box-sizing: border-box; letter-spacing: 0; -webkit-tap-highlight-color: transparent; }
+:where(.ve35) :where(h1, h2, p, ul) { margin: 0; padding: 0; list-style: none; text-transform: none; background: none; }
+:where(.ve35) :where(button:not(.tres)) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: 700 15px/1.2 var(--letra); cursor: pointer; }
+.ve35 button:disabled { cursor: default; }
+.ve35 button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #8f0c21; }
+.ve35 [lang="zh-Hans"] { font-weight: 500; white-space: nowrap; }
+.ve35 p[lang="zh-Hans"], .ve35-tablilla p [lang="zh-Hans"] { white-space: normal; }
+
+.ve35-cielo { position: absolute; inset: 0; z-index: -1; background: linear-gradient(#8fb0b4, #e9cdb4 44%, #a9c3c8 60%, #4f8791) ; }
+.ve35-cielo::before { content: ""; position: absolute; inset: -2%; background: url("/theme/valle/fondo.webp") 50% 40% / cover; animation: ve35-respira 46s ease-in-out infinite alternate; }
+@keyframes ve35-respira { to { transform: scale(1.045) translate3d(-.8%, .6%, 0); } }
+
+/* ---------- Viga ---------- */
+.ve35-viga { grid-area: viga; position: relative; z-index: 3; display: flex; align-items: center; gap: 16px; min-height: 64px; padding: max(8px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 8px max(20px, env(safe-area-inset-left)); background: linear-gradient(#173f3b, var(--noche)); box-shadow: inset 0 -2px 0 #b98a3c, 0 8px 24px rgba(4, 26, 30, .4); }
+.ve35-viga h1 { font: 700 21px/1.1 "Cinzel", Georgia, serif; color: var(--oro); white-space: nowrap; }
+.ve35-viga h1 span { font: 600 16px/1 var(--letra); color: var(--suave); }
+.ve35-viga > button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; border-radius: 10px; background: rgba(255, 246, 226, .1); white-space: nowrap; transition: background-color .15s; }
+.ve35-viga > button span span { color: var(--suave); }
+.ve35-viga > button:hover { background: rgba(255, 246, 226, .2); }
+.ve35-viga .ve35-elige { margin-left: 8px; background: var(--claro); color: var(--tinta); }
+.ve35-viga .ve35-elige:hover { background: #fff; }
+.ve35-viga .ve35-elige span span, .ve35-viga .ve35-elige span { color: #47605c; }
+.ve35-elige b { font: 700 23px/1 var(--lectura); color: #8f0c21; }
+.ve35-silabas { display: flex; gap: 4px; }
+.ve35-silabas button { position: relative; min-width: 52px; height: 46px; padding: 0 8px 3px; border-radius: 10px; font: 600 21px/1 var(--lectura); color: var(--claro); }
+.ve35-silabas button:hover { background: rgba(255, 246, 226, .12); }
+.ve35-silabas button::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; border: 1.5px solid rgba(207, 224, 214, .6); }
+.ve35-silabas [data-estado="oida"]::after { background: var(--suave); border-color: var(--suave); }
+.ve35-silabas [data-estado="dominada"]::after { width: 18px; margin-left: -9px; border-radius: 3px; background: var(--oro); border-color: var(--oro); }
+.ve35-silabas [aria-current] { color: #2b1a06; background: var(--oro); }
+.ve35-silabas [aria-current]:hover { background: var(--oro); }
+.ve35-silabas [aria-current]::after { border-color: #6b4310; background: #6b4310; }
+.ve35-cuenta { margin-left: auto; font-size: 14px; line-height: 1.35; text-align: right; white-space: nowrap; }
+.ve35-cuenta b { color: var(--oro); } .ve35-cuenta span { color: var(--suave); }
+.ve35:not([data-modo="pc"]) .ve35-mas { margin-left: auto; }
+
+/* ---------- Valle ---------- */
+.ve35-valle { grid-area: valle; position: relative; container-type: size; min-width: 0; }
+.ve35-cabeza { position: absolute; left: 0; bottom: -10px; width: 43cqw; height: calc(100% + 26px); }
+.ve35-cabeza .tres-boca { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; background: none; }
+.ve35-cabeza .vz34-pr-perfil { width: 100%; height: 100%; opacity: 0; } .ve35-cabeza .fallo .vz34-pr-perfil { opacity: 1; }
+
+.ve35-montes { position: absolute; left: 36cqw; right: 0; top: 40cqh; bottom: -34px; pointer-events: none; }
+.ve35-montes canvas { width: 100%; height: 100%; display: block; }
+.ve35-mono { position: absolute; left: -34px; top: -78px; width: 68px; will-change: transform; }
+.ve35-mono img { position: relative; display: block; width: 100%; filter: drop-shadow(0 3px 5px rgba(8, 34, 40, .4)); }
+.ve35-mono i { position: absolute; left: -22px; bottom: -14px; width: 112px; height: 40px; background: url("/theme/puerta/nube.webp") center / contain no-repeat; }
+.ve35-bruma { position: absolute; inset: auto 0 -20px; height: 90px; background: url("/theme/puerta/nube.webp") 0 60% / 420px auto repeat-x; opacity: .5; -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }
+
+.ve35-letra { position: absolute; left: 37cqw; width: 32cqw; top: 1cqh; height: 40cqh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; pointer-events: none; color: var(--tinta); }
+.ve35-letra::before { content: ""; position: absolute; inset: -4% -6%; z-index: -1; background: radial-gradient(closest-side, rgba(255, 247, 230, .88), rgba(255, 244, 222, .55) 55%, transparent); }
+.ve35-letra h2 { font: 700 min(20cqw, 36cqh, calc(26cqw / var(--l, 2)))/1 var(--lectura); color: inherit; animation: ve35-llega .3s var(--curva); }
+.es-palabra .ve35-letra h2, .es-frase .ve35-letra h2 { font-size: clamp(26px, calc(50cqw / var(--n)), 17cqh); line-height: 1.14; overflow-wrap: anywhere; text-wrap: balance; }
+.ve35-letra h2 :is(i, em) { display: inline-block; font-style: normal; transition: color .16s, transform .24s var(--curva), opacity .16s; }
+.ve35-letra h2 .is-muda { opacity: .45; text-decoration: line-through; text-decoration-thickness: 4px; }
+.ve35-letra :is(mark, h2 b, h2 strong) { color: #a30f26; background: none; }
+.ve35-letra:is(.en-contacto, .en-suelta) h2 i { color: #a30f26; } .ve35-letra:is(.en-contacto, .en-lento) h2 em { opacity: .4; }
+.ve35-letra.en-vocal h2 em { color: #a30f26; transform: scale(1.06); } .ve35-letra.en-vocal h2 i { opacity: .6; }
+.ve35-letra p { font-size: 20px; font-weight: 600; color: #23413f; }
+.ve35-letra .vz34-pr-sello { --viva: #c8102e; --curva: cubic-bezier(.2, .8, .2, 1); position: absolute; right: 4%; top: 12%; }
+@keyframes ve35-llega { from { opacity: 0; transform: translateY(16px) scale(.92); } }
+
+.ve35-leyenda { position: absolute; right: 22px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; font-weight: 700; }
+.ve35-leyenda > span { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 99px; background: rgba(10, 38, 40, .86); }
+.ve35-leyenda > span::before { content: ""; width: 18px; height: 4px; border-radius: 2px; background: var(--oro); }
+.ve35-leyenda .is-mia::before { height: 11px; border-radius: 6px 6px 1px 1px; background: linear-gradient(#ffecbe 20%, #7d9668 21%); }
+.ve35-leyenda .is-soplo::before { background: #ff6a4d; }
+
+/* ---------- Tablilla ---------- */
+.ve35-tablilla { position: absolute; z-index: 2; right: 22px; top: 26px; width: 25.5cqw; min-width: 320px; max-width: 420px; padding: 24px 26px 22px; background: linear-gradient(var(--laca), var(--laca)) center / calc(100% - 14px) calc(100% - 14px) no-repeat; border: 0 solid; border-image: url("/theme/valle/tabla.webp") 64 fill / 30px; filter: drop-shadow(0 14px 22px rgba(4, 30, 34, .45)); -webkit-user-select: text; user-select: text; }
+.ve35:not([data-modo="movil"]) .ve35-tablilla::before { content: ""; position: absolute; left: 24px; right: 24px; top: -40px; height: 48px; border: solid #8a1420; border-width: 0 5px; }
+.ve35-tablilla__dentro { display: grid; gap: 10px; animation: ve35-cuelga .5s var(--curva); }
+@keyframes ve35-cuelga { from { opacity: 0; transform: translateY(-8px); } }
+.ve35-tablilla h2 { display: flex; align-items: flex-start; gap: 9px; font: 700 20px/1.25 var(--letra); color: var(--oro); }
+.ve35-tablilla h2 svg { flex: none; margin-top: 1px; }
+.ve35-tablilla h2 span span { font-size: 16px; color: inherit; white-space: normal; }
+.ve35-tablilla:not(.is-boca) h2 span span { display: block; margin-top: 2px; }
+.ve35-tablilla.is-bien h2 { color: var(--bien); } .ve35-tablilla:is(.is-arregla, .is-aviso) h2 { color: var(--mal); }
+.ve35-tablilla li { display: flex; align-items: flex-start; gap: 10px; padding: 3px 0; font-weight: 600; }
+.ve35-tablilla li > span > span, .ve35-tablilla p [lang], .ve35-tablilla p[lang] { color: var(--suave); }
+.ve35-tablilla li > :first-child { flex: none; width: 22px; margin-top: 5px; }
+.ve35-punto { height: 11px; border-radius: 50%; background: radial-gradient(circle, #fff1c0 20%, #ffb53c 60%, transparent 62%) center / 11px no-repeat; }
+.ve35-soplo { height: 11px; background: linear-gradient(#bfe6ff, #bfe6ff) 0 1px / 16px 2px no-repeat, linear-gradient(#bfe6ff, #bfe6ff) 4px 5px / 18px 2px no-repeat, linear-gradient(#bfe6ff, #bfe6ff) 0 9px / 12px 2px no-repeat; }
+.ve35-tablilla li svg { fill: none; stroke: var(--oro); stroke-width: 2.2; stroke-linecap: round; } .ve35-tablilla .is-muda svg { stroke: #a9c4dc; }
+.ve35-como { padding: 10px 12px; border-radius: 8px; background: rgba(255, 246, 226, .1); }
+.ve35-como p:first-child { font-size: 16px; font-weight: 700; color: #fff; }
+.ve35-cifra { font-weight: 600; }
+.ve35-oido { padding-top: 8px; border-top: 1px solid rgba(255, 207, 92, .35); font-weight: 600; } .ve35-oido.is-ok { color: var(--bien); }
+.ve35-fila { display: flex; flex-wrap: wrap; gap: 8px; }
+.ve35-fila:empty { display: none; }
+.ve35-boton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 6px 14px !important; border-radius: 9px; background: rgba(255, 246, 226, .16) !important; transition: background-color .15s; }
+.ve35-boton:hover { background: rgba(255, 246, 226, .28) !important; }
+.ve35-boton.is-oro { background: var(--oro) !important; color: #2b1a06; } .ve35-boton.is-oro span { color: #5a3b0c; }
+
+/* ---------- Mesa ---------- */
+.ve35-mesa { grid-area: mesa; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; padding: 12px max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: linear-gradient(#173f3b, #0a2323); box-shadow: inset 0 2px 0 #b98a3c, 0 -8px 26px rgba(4, 26, 30, .4); }
+.ve35-manos { display: flex; align-items: center; gap: 16px; }
+.ve35-grupo { display: grid; gap: 6px; justify-items: stretch; width: 190px; }
+.ve35-placa { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; padding: 6px 18px !important; background: linear-gradient(var(--fondo, var(--laca)), var(--fondo, var(--laca))) center / calc(100% - 8px) calc(100% - 8px) no-repeat !important; border: 0 solid; border-image: url("/theme/valle/boton.webp") 40 fill / 18px; text-align: left; transition: transform .14s, filter .14s; }
+.ve35-placa b { display: block; font-size: 17px; } .ve35-placa span span { color: var(--suave); }
+.ve35-placa:hover:not(:disabled) { filter: brightness(1.18); } .ve35-placa:active:not(:disabled) { transform: translateY(2px); }
+.ve35-placa.is-oro { color: #2b1a06; --fondo: #dcae66; border-image-source: url("/theme/valle/laton.webp"); } .ve35-placa.is-oro span span { color: #4c3108; }
+.ve35-placa.is-oro:hover:not(:disabled) { filter: brightness(1.07); }
+.ve35-chica { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 44px; padding: 0 12px !important; border-radius: 9px; }
+.ve35-chica span span { color: var(--suave); } .ve35-chica:hover:not(:disabled) { background: rgba(255, 246, 226, .12); }
+.ve35 :is(.ve35-placa, .ve35-chica):disabled > * { opacity: .5; }
+.ve35-tambor { position: relative; display: grid; justify-items: center; gap: 5px; width: 170px; margin-top: -66px !important; }
+.ve35-tambor i { display: grid; place-items: center; width: 122px; height: 122px; border-radius: 50%; color: #7d0f1a; background: url("/theme/valle/tambor.webp") center / 100% no-repeat, radial-gradient(#f3dcb0 58%, #9c1420 60%); filter: drop-shadow(0 8px 12px rgba(2, 18, 20, .6)); transition: transform .14s var(--curva), filter .14s; }
+.ve35-tambor:hover:not(:disabled) i { transform: scale(1.04); } .ve35-tambor:active:not(:disabled) i { transform: scale(.94); }
+.ve35-tambor:disabled i { filter: saturate(.4) brightness(.8); }
+.ve35-tambor > span { font-weight: 700; white-space: nowrap; } .ve35-tambor > span b { font-size: 17px; } .ve35-tambor > span span { color: var(--suave); }
+.ve35-tambor.is-toca::before { content: ""; position: absolute; left: 50%; top: 0; width: 122px; height: 122px; margin-left: -61px; border-radius: 50%; border: 4px solid var(--oro); animation: ve35-onda 1.7s ease-out infinite; }
+.is-grabando .ve35-tambor.is-toca::before { border-color: #ff5a3c; animation-duration: .9s; }
+.is-grabando .ve35-tambor i { color: #c8102e; }
+@keyframes ve35-onda { from { transform: scale(.98); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+
+.ve35-pasos { position: relative; display: flex; gap: 6px; overflow-x: auto; padding: 6px 4px; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.ve35-pasos::-webkit-scrollbar { display: none; }
+.ve35-pasos button { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 46px; max-width: 210px; padding: 0 12px 0 8px; border-radius: 99px; background: rgba(255, 246, 226, .1); }
+.ve35-pasos button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 17px/1.2 var(--lectura); }
+.ve35-pasos i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 700 14px/1 var(--letra); background: rgba(255, 246, 226, .18); }
+.ve35-pasos [aria-current] { background: var(--claro); color: var(--tinta); }
+.ve35-pasos [aria-current] i { background: #cfd8cc; }
+.ve35-pasos [data-hecho="bien"] i { background: #2f8f52; color: #fff; } .ve35-pasos [data-hecho="yo"] i { background: none; color: inherit; box-shadow: inset 0 0 0 2px #5fbf7d; } .ve35-pasos [data-hecho="mal"] i { background: #c8452b; color: #fff; }
+.ve35-seguir { display: flex; justify-content: flex-end; align-items: center; gap: 8px; } .ve35-seguir .ve35-placa { min-width: 168px; }
+
+/* ---------- Tableta ---------- */
+.ve35[data-modo="tableta"] .ve35-viga { flex-wrap: wrap; gap: 8px 12px; }
+.ve35[data-modo="tableta"] .ve35-mesa { grid-template: "pasos seguir" auto "manos manos" auto / minmax(0, 1fr) auto; gap: 8px 14px; }
+.ve35:not([data-modo="pc"]) .ve35-pasos { grid-area: pasos; } .ve35:not([data-modo="pc"]) .ve35-seguir { grid-area: seguir; } .ve35:not([data-modo="pc"]) .ve35-manos { grid-area: manos; justify-content: center; }
+.ve35:not([data-modo="pc"]) .ve35-tambor { margin-top: 0 !important; }
+@media (orientation: portrait) {
+  .ve35[data-modo="tableta"] .ve35-cabeza { left: -2cqw; top: 0; bottom: auto; width: 56cqw; height: 44cqh; }
+  .ve35[data-modo="tableta"] .ve35-letra { left: 50cqw; width: 48cqw; top: 6cqh; height: 32cqh; }
+  .ve35[data-modo="tableta"] .ve35-montes { left: 0; top: 38cqh; bottom: 30cqh; }
+  .ve35[data-modo="tableta"] .ve35-leyenda { left: 20px; right: auto; bottom: 31cqh; }
+  .ve35[data-modo="tableta"] .ve35-tablilla { left: 20px; right: 20px; top: auto; bottom: 14px; width: auto; max-width: none; max-height: 29cqh; overflow-y: auto; }
+  .ve35[data-modo="tableta"] .is-boca .ve35-tablilla__dentro { grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; } .ve35[data-modo="tableta"] .is-boca h2 { grid-column: 1 / -1; }
+  .ve35[data-modo="tableta"] .ve35-tablilla::before { display: none; }
+}
+
+/* ---------- Teléfono ---------- */
+.ve35[data-modo="movil"] { font-size: 15px; }
+.ve35[data-modo="movil"] .ve35-cielo::before { background-image: url("/theme/valle/fondo-movil.webp"); }
+.ve35[data-modo="movil"] .ve35-viga { flex-wrap: wrap; gap: 4px 8px; min-height: 0; padding: max(6px, env(safe-area-inset-top)) 10px 6px; }
+.ve35[data-modo="movil"] .ve35-viga > button { min-width: 44px; min-height: 44px; padding: 0 11px; }
+.ve35[data-modo="movil"] .ve35-viga h1 { order: 1; font-size: 17px; } .ve35[data-modo="movil"] .ve35-viga h1 span { font-size: 14px; }
+.ve35[data-modo="movil"] .ve35-mas { order: 2; }
+.ve35[data-modo="movil"] .ve35-elige { order: 3; margin-left: 0; }
+.ve35[data-modo="movil"] .ve35-silabas { order: 4; flex: 1; min-width: 0; justify-content: space-between; } .ve35[data-modo="movil"] .ve35-silabas button { flex: 1; min-width: 44px; padding: 0 2px 3px; font-size: 19px; }
+.ve35[data-modo="movil"] .ve35-cabeza { left: -4cqw; top: 0; bottom: auto; width: 62cqw; height: 40cqh; }
+.ve35:not([data-modo="pc"]) .ve35-cabeza { -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); }
+.ve35[data-modo="movil"] .ve35-letra { left: 53cqw; width: 45cqw; top: 1cqh; height: 34cqh; }
+.ve35[data-modo="movil"] .ve35-letra h2 { font-size: min(27cqw, 26cqh, calc(38cqw / var(--l, 2))); }
+.ve35[data-modo="movil"]:is(.es-palabra, .es-frase) .ve35-letra h2 { font-size: clamp(21px, calc(76cqw / var(--n)), 13cqh); }
+.ve35[data-modo="movil"] .ve35-letra p { font-size: 16px; }
+.ve35[data-modo="movil"] .ve35-montes { left: 0; top: 29cqh; bottom: 37cqh; }
+.ve35[data-modo="movil"] .ve35-mono { left: -24px; top: -54px; width: 48px; } .ve35[data-modo="movil"] .ve35-mono i { left: -14px; bottom: -9px; width: 76px; height: 28px; }
+.ve35[data-modo="movil"] .ve35-leyenda { left: 10px; right: auto; bottom: 38cqh; font-size: 13px; } .ve35[data-modo="movil"] .ve35-leyenda > span { padding: 2px 8px; }
+.ve35[data-modo="movil"] .ve35-tablilla { left: 8px; right: 8px; top: 62.5cqh; width: auto; min-width: 0; max-width: none; max-height: calc(37.5cqh - 6px); overflow-y: auto; padding: 13px 16px 14px; border-image-width: 20px; }
+.ve35[data-modo="movil"] .ve35-tablilla__dentro { gap: 6px; } .ve35[data-modo="movil"] .ve35-tablilla h2 { font-size: 17px; } .ve35[data-modo="movil"] .ve35-tablilla h2 span span { font-size: 15px; }
+.ve35[data-modo="movil"] .ve35-tablilla ul { order: 3; display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 14px; } .ve35[data-modo="movil"] .ve35-tablilla li { padding: 0; gap: 6px; } .ve35[data-modo="movil"] .ve35-tablilla li > :first-child { margin-top: 4px; } .ve35[data-modo="movil"] .ve35-como { padding: 6px 10px; } .ve35[data-modo="movil"] .ve35-como p:first-child { font-size: 15px; }
+.ve35[data-modo="movil"] .ve35-mesa { grid-template: "manos" auto "pasos" auto / minmax(0, 1fr); gap: 4px; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); }
+.ve35[data-modo="movil"] .ve35-pasos { display: none; }
+.ve35[data-modo="movil"] .ve35-seguir { grid-area: pasos; justify-content: space-between; }
+.ve35[data-modo="movil"] .ve35-manos { gap: 6px; justify-content: space-between; } .ve35[data-modo="movil"] .ve35-grupo { flex: 1; width: auto; min-width: 0; gap: 2px; }
+.ve35[data-modo="movil"] .ve35-placa { gap: 6px; min-height: 54px; padding: 4px 8px !important; } .ve35[data-modo="movil"] .ve35-placa b { font-size: 15px; white-space: nowrap; } .ve35[data-modo="movil"] .ve35-manos .ve35-placa > svg { display: none; } .ve35[data-modo="movil"] .ve35-manos .ve35-placa { text-align: center; } .ve35[data-modo="movil"] .ve35-chica { padding: 0 4px !important; white-space: nowrap; }
+.ve35[data-modo="movil"] .ve35-tambor { width: 112px; margin-top: -10px !important; gap: 1px; } .ve35[data-modo="movil"] .ve35-tambor i { width: 96px; height: 96px; }
+.ve35[data-modo="movil"] .ve35-tambor.is-toca::before { width: 96px; height: 96px; margin-left: -48px; } .ve35[data-modo="movil"] .ve35-tambor > span { font-size: 13px; line-height: 1.15; } .ve35[data-modo="movil"] .ve35-tambor > span b { display: block; font-size: 15px; }
+.ve35[data-modo="movil"] :is(.ve35-cifra, .ve35-boton.is-ver) { display: none; } /* en el teléfono el soplo ya se ve en rojo y la cabeza se toca para ver la boca */
+.ve35-donde { display: none; }
+.ve35[data-modo="movil"] .ve35-donde { flex: 1; display: block; min-width: 0; text-align: center; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ve35-donde b { color: var(--oro); }
+.ve35[data-modo="movil"] .ve35-seguir .ve35-placa { min-width: 128px; min-height: 46px; } .ve35[data-modo="movil"] .ve35-seguir .ve35-placa b { display: inline; }
+
+.ve35 .is-cumbre .ve35-tablilla__dentro { animation-duration: .8s; }
+@media (prefers-reduced-motion: reduce) { .ve35, .ve35 *, .ve35 *::before, .ve35 *::after { animation: none !important; transition: none !important; } }

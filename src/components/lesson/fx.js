@@ -128,6 +128,9 @@ export function audioProgress() {
 // El <audio> de la última frase (o null): para leer su posición y su onda. No lo pares desde fuera, usa stopSpeak()
 export const audioActual = () => current;
 
+// Dirección del MP3 pregrabado de un texto (voz del profesor), o null si se dice con la voz del sistema
+export const urlVoz = (text) => cargarIndices().then(() => { const k = fnv(String(text || "").trim()); return AUDIO?.has(k) || AUDIO_F?.has(k) ? `./audio/${k}.mp3` : null; });
+
 // Corta lo que esté sonando (y resuelve las promesas pendientes de speakWait)
 export function stopSpeak() {
   try {

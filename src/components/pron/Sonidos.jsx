@@ -1,4 +1,4 @@
-// Elegir el sonido: tira horizontal en el teléfono y tablero completo (con buscador y filtro) en tableta, PC y en la hoja.
+// Elegir el sonido: tablero completo con buscador y filtro, dentro de la hoja.
 import * as React from "react";
 import { SearchIcon, XIcon } from "lucide-react";
 import { SALAS } from "./salas.js";
@@ -32,27 +32,6 @@ function Tecla({ f, activa, oidas, onClick }) {
         </i>
       )}
     </button>
-  );
-}
-
-export function Tira({ familia, oidas, elegir, alBuscar }) {
-  const tira = React.useRef(null);
-  // La tecla elegida, siempre a la vista
-  React.useLayoutEffect(() => {
-    const t = tira.current, b = t?.querySelector("[aria-current]");
-    if (b) t.scrollTo({ left: b.offsetLeft - t.clientWidth / 2 + b.offsetWidth / 2 });
-  }, [familia]);
-  return (
-    <div className="vz34-pr-tira">
-      <button type="button" className="vz34-pr-lupa" onClick={alBuscar} aria-label="Todos los sonidos y buscar · 全部发音与搜索">
-        <SearchIcon size={21} aria-hidden="true" />
-      </button>
-      <div ref={tira} role="group" aria-label="Sonidos · 发音" onKeyDown={conFlechas}>
-        {EN_ORDEN.map((f) => (
-          <Tecla key={f.id} f={f} activa={f === familia} oidas={oidas} onClick={() => f !== familia && elegir(f, f.silabas[0])} />
-        ))}
-      </div>
-    </div>
   );
 }
 
