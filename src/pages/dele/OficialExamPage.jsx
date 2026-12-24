@@ -1127,7 +1127,7 @@ function IaComponent() {
   const escritoBastante = progreso === null ? !!textoEsc.trim() : progreso >= 1;
   const otraTarea = idxTarea < tareasActuales.length - 1 ? { es: `Tarea ${idxTarea + 2}`, zh: `任务${idxTarea + 2}`, onClick: () => cambiarTarea(idxTarea + 1) } : numPrueba === 3 ? { es: "Oral", zh: "口语", onClick: () => cambiarPrueba(4) } : { es: "Ver la nota", zh: "成绩", onClick: () => cambiarPrueba("claves") };
   const tareaPrevia = { fin: idxTarea === 0, onClick: () => cambiarTarea(idxTarea - 1) };
-  const oralPorCorregir = !!claveOral && de !== claveOral && !!textoOral.trim() && !K[claveOral]; // ya ha hablado: lo dorado es corregir
+  const oralPorCorregir = !!claveOral && de !== claveOral && !!textoOral.trim() && (!K[claveOral] || !!K[claveOral].fallo); // ya ha hablado: lo dorado es corregir
   const encargo = claveEsc && (
     <Encargo
       tarea={tareaActual}
@@ -1247,7 +1247,7 @@ function IaComponent() {
               key={claveOral}
               tarea={tareaActual}
               tareas={tareasActuales.map((t) => {
-                const hecha = !!K[`oral-${t.num}`];
+                const hecha = !!K[`oral-${t.num}`] && !K[`oral-${t.num}`].fallo;
                 return { num: t.num, titulo: t.titulo, hecha, estado: hecha ? ["Hecha", "已批改"] : (E[`oral-${t.num}`] || "").trim() ? ["Sin corregir", "待批改"] : ["Pendiente", "未做"] };
               })}
               activa={idxTarea}
@@ -1271,7 +1271,7 @@ function IaComponent() {
               examinador={`#/examinador-oral?nivel=${encodeURIComponent(nivel || "")}&tema=${encodeURIComponent(tareaActual.titulo || "")}&tarea=${encodeURIComponent(tareaActual.instrucciones || "")}`}
               corrigiendo={isCorrecting}
               onCorregir={corregirTexto}
-              corregida={!!K[claveOral]}
+              corregida={!!K[claveOral] && !K[claveOral].fallo}
             >
               {!tareaActual.foto && tareaActual.escena && <TsComponent escena={tareaActual.escena} semilla={(examen.modelo || 0) + tareaActual.num} />}
             </Oral>

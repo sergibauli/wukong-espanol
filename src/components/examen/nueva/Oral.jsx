@@ -109,7 +109,7 @@ function Luz({ texto, ondas }) {
       });
     };
     relieve.onload = () => quieto && pintar(performance.now());
-    relieve.src = recurso("theme/sala/comun/espejo-luz.webp");
+    relieve.src = recurso(`theme/sala/comun/espejo-luz${Math.min(window.innerWidth, window.innerHeight) < 600 ? "-movil" : ""}.webp`);
     pintar(performance.now());
     return () => {
       relieve.onload = null;
