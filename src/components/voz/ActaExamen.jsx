@@ -2,9 +2,9 @@
 // CorrectionCard (que es de fondo oscuro y la usan otras pantallas); aquí en tinta sobre papel y con el sello del veredicto.
 import * as React from "react";
 import { CheckIcon, LoaderIcon, MinusIcon, PenLineIcon, XIcon } from "lucide-react";
-import { CuotaIA } from "../ui/CuotaIA.jsx";
+import { EstadoIA } from "../ui/EstadoIA.jsx";
 import { u as useCorrection } from "../CorrectionDisplay.jsx";
-import { esLimite } from "./limiteIA.js";
+import { esFalloApi } from "../../lib/apiIA.js";
 
 const lista = (l) => (Array.isArray(l) ? l : []);
 const nota03 = (c) => Math.max(0, Math.min(3, Number(c.nota) || 0));
@@ -133,7 +133,7 @@ function Reescribir({ data }) {
   const errores = lista(data.errores), arreglados = errores.filter((e) => e.original && e.original !== "—" && !texto.includes(e.original)).length;
   const enviar = async () => {
     const r = await correctText(texto, ...data.args);
-    setNuevo(r?.data || { fallo: true, mensaje: "", limite: !!r?.limitReached });
+    setNuevo(r?.data || { fallo: true, mensaje: "" });
   };
   if (!abierto)
     return (
@@ -144,7 +144,7 @@ function Reescribir({ data }) {
             Reescribir con la corrección <span lang="zh">根据批改重写</span>
           </span>
         </button>
-        <CuotaIA variante="linea" className="vz34-e-cuota" />
+        <EstadoIA className="vz34-e-cuota" />
       </div>
     );
   return (
@@ -169,8 +169,7 @@ function Reescribir({ data }) {
       <div role="status">
         {nuevo?.fallo && (
           <p>
-            {nuevo.limite || esLimite(nuevo) ? "No quedan consultas esta semana: se renuevan el lunes." : "No se ha podido corregir."}{" "}
-            <span lang="zh">{nuevo.limite || esLimite(nuevo) ? "本周次数已用完，周一更新" : "暂时无法批改"}</span>
+            {esFalloApi(nuevo.codigo) ? nuevo.mensaje : <>No se ha podido corregir. <span lang="zh">暂时无法批改</span></>}
           </p>
         )}
         {nuevo && !nuevo.fallo && (

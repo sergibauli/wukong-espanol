@@ -139,7 +139,7 @@ export const Sendero = React.memo(function Sendero({ nivel, idx = 0, pts, forma,
       <g className="rt34-trazos">
         {/* Penumbra que hunde el paisaje alrededor del camino, y talud de nieve, arena, agua o musgo */}
         <g>
-        {[208, 188, 170, 153, 137, 122, 108].map((w) => <path key={w} d={g.eje} stroke={c.penumbra} strokeWidth={w} strokeOpacity={tinta || nv === "A2" ? 0.024 : 0.044} />)}
+        {!tinta && [208, 188, 170, 153, 137, 122, 108].map((w) => <path key={w} d={g.eje} stroke={c.penumbra} strokeWidth={w} strokeOpacity={tinta || nv === "A2" ? 0.024 : 0.044} />)}
         {[[88, 0.12], [80, 0.16], [72, 0.22], [64, 0.34]].map(([w, o]) => <path key={w} d={g.eje} stroke={w < 70 ? c.taludLuz : c.talud} strokeWidth={w} strokeOpacity={o} />)}
         </g>
         {/* Sombra proyectada y pared con grosor */}

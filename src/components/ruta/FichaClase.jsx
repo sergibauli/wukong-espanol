@@ -17,8 +17,8 @@ import { Pictograma } from "./paisajes.jsx";
 const BASE = new URL(import.meta.env.BASE_URL || "./", document.baseURI).href;
 const ICONOS = ["词", "汇", "法", "句", "复"];
 
-export function FichaClase({ ancla, abierta, nivel, color, oscuro, numero, clase, titulo, lugar, paisaje, siguiente, cargando, movil, onEmpezar, onCerrar }) {
-  useCapaAtras(abierta, onCerrar); // «atrás» del móvil cierra la ficha de la clase
+export function FichaClase({ ancla, nivel, color, oscuro, numero, clase, titulo, lugar, paisaje, siguiente, cargando, movil, onEmpezar, onCerrar }) {
+  useCapaAtras(true, onCerrar); // «atrás» del móvil cierra la ficha de la clase
   const ref = React.useRef(null);
   const [pos, setPos] = React.useState(null);
 
@@ -70,11 +70,11 @@ export function FichaClase({ ancla, abierta, nivel, color, oscuro, numero, clase
       {movil && <div className="rf-velo" aria-hidden="true" onClick={onCerrar} />}
       <div
         ref={ref}
-        className={`rp-ficha rf-${nivel} ${abierta ? "" : "cerrada"} ${movil ? "hoja" : pos?.derecha === false ? "a-izq" : "a-der"}`}
+        className={`rp-ficha rf-${nivel} ${movil ? "hoja" : pos?.derecha === false ? "a-izq" : "a-der"}`}
         role="dialog"
         aria-modal={movil ? "true" : undefined}
         aria-label={`Clase ${clase.n} · 第${clase.n}课`}
-        style={{ ...estiloPos, "--c": abierta ? color : "#5a4632", "--d": abierta ? oscuro : "#2b1d10", "--fondo": `url("${BASE}theme/ruta/fondo-${nivel}-lejos.webp")` }}
+        style={{ ...estiloPos, "--c": color, "--d": oscuro, "--fondo": `url("${BASE}theme/ruta/fondo-${nivel}-lejos.webp")` }}
       >
         <span className="rf-flecha" aria-hidden="true" />
         {movil && <span className="rf-asa" aria-hidden="true" />}
@@ -101,8 +101,6 @@ export function FichaClase({ ancla, abierta, nivel, color, oscuro, numero, clase
           </button>
         </header>
 
-        {abierta ? (
-          <>
             <div className="rf-progreso" aria-label={`${hechas}/${LESSONS_PER_MODULE} lecciones hechas · 已完成`}>
               <span className="rf-barra">
                 <i style={{ width: `${pct}%` }} />
@@ -159,19 +157,6 @@ export function FichaClase({ ancla, abierta, nivel, color, oscuro, numero, clase
                 Abrir la clase completa · 打开本课 <ChevronRightIcon size={16} />
               </Link>
             </div>
-          </>
-        ) : (
-          <div className="rf-bloqueo">
-            <span className="rf-candado" aria-hidden="true">
-              <LockIcon size={30} strokeWidth={2.4} />
-            </span>
-            <p>
-              <b>Clase bloqueada</b>
-              {clase.n > 1 ? `Termina la clase ${clase.n - 1} para abrirla.` : "Termina la unidad anterior para abrirla."}
-              <span translate="no">{clase.n > 1 ? `完成第${clase.n - 1}课后解锁` : "完成上一单元后解锁"}</span>
-            </p>
-          </div>
-        )}
       </div>
     </>
   );

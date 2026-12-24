@@ -15,8 +15,8 @@ vec2 masa(vec2 q,float mar,vec2 px){
   vec2 w=vec2(n(q*.55+vec2(t*.0035,0.)),n(q*.55+vec2(.37,t*.003)))-.5;
   float a=n(q+w*.34+vec2(t*.0060,0.));
   float b=n(q*2.7+w*.6-vec2(t*.011,.2));
-  float c=texture2D(ruido,q*4.6-vec2(t*.014,0.)+w).g;
-  float d=a*.60+b*.26+(1.-c)*.20;
+  float c=n(q*5.9+w*.9+vec2(t*.016,.4));
+  float d=a*.60+b*.27+c*.13+.035;
   return vec2(smoothstep(.0,.24,d-.84+mar*.50),d);
 }
 void main(){
@@ -32,9 +32,9 @@ void main(){
   vec2 md=masa(q,m,px);float d=md.x;
   vec2 dl=normalize(sol*tam-px)*.024;
   float rel=md.y-masa(q+vec2(dl.x,dl.y*1.55),m,px).y;       // relieve hacia la luz
-  float cara=clamp(.60+rel*3.4+(md.y-.55)*.55,0.,1.);
+  float cara=clamp(.56+rel*2.5+(md.y-.55)*.40,0.,1.);
   vec3 c=mix(sombra,luz,smoothstep(.05,.95,cara));
-  c+=brillo*smoothstep(.72,1.,cara)*.55;
+  c+=brillo*smoothstep(.70,1.,cara)*.20;                 // borde al sol, sin quemar
   c+=brillo*hueco*.35*d;
   float fin=1.-smoothstep(suelo-34.,suelo+58.,px.y+(n(q*1.7)-.5)*90.);
   float al=d*fin*fuerza*smoothstep(.0,.35,mar)*.95;
@@ -162,7 +162,7 @@ const RUTAS = {
 };
 
 export function iniciarMundoVivo({ cielo, nivel, noche = false, borde, urlDragon, alIrLento }) {
-  const gl = cielo.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: "low-power" });
+  const gl = cielo.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
   if (!gl) return null;
   const compilar = (v, f) => {
     const pr = gl.createProgram();
@@ -217,14 +217,15 @@ export function iniciarMundoVivo({ cielo, nivel, noche = false, borde, urlDragon
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  let vez = 0, lentos = 0, suave = 16.7, sinDragon = false;
+  let vez = 0, lentos = 0, suave = 16.7, sinDragon = false, nitidez = 1; // nitidez baja un escalón antes de retirar nada
   let W = 0, H = 0, dpr = 1, fw = 0, fh = 0, muerto = false, raf = 0, antes = 0, reloj = 0, visible = true;
+  let scrollAntes = window.scrollY;
   const dedo = { x: -999, y: -999, mx: -999, my: -999, f: 0, mf: 0 };
   const medir = () => {
     const c = cielo.parentElement;
     W = c.clientWidth;
     H = c.clientHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, movil ? 2 : 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, movil ? 1.6 : 1.25) * nitidez;
     cielo.width = Math.round(W * dpr);
     cielo.height = Math.round(H * dpr);
     fw = Math.max(2, Math.round(W * NIEBLA));
@@ -421,7 +422,9 @@ export function iniciarMundoVivo({ cielo, nivel, noche = false, borde, urlDragon
     if (!vivo) return;
     // 1 · Tinta de la frontera → se pinta aquí y se copia a su lienzo
     vez++;
-    if (tela && vez % 4 === 1 && caja.bottom > mio.top && caja.top < mio.bottom) {
+    const parado = Math.abs(window.scrollY - scrollAntes) < 2; // al desplazarse, la tinta espera: copiar el lienzo quita fluidez
+    scrollAntes = window.scrollY;
+    if (tela && (parado || !el.classList.contains("vivo")) && vez % 4 === 1 && caja.bottom > mio.top && caja.top < mio.bottom) {
       const esc = movil ? 1 : 0.75, tw = Math.min(cielo.width, Math.round(caja.width * esc)), th = Math.min(cielo.height, Math.round(caja.height * esc));
       if (tela.width !== tw || tela.height !== th) { tela.width = tw; tela.height = th; }
       gl.viewport(0, 0, tw, th);
@@ -487,11 +490,14 @@ export function iniciarMundoVivo({ cielo, nivel, noche = false, borde, urlDragon
     if (ms > 400) return;
     suave += (Math.min(50, ms) - suave) * 0.12; // el vuelo no hereda los tirones de un fotograma suelto
     const dt = suave / 1000;
-    // Seguro: por debajo de unas 40 imágenes por segundo sostenidas el dragón no vuela; por debajo de 20 se retira todo
-    lentos = suave > 25 ? lentos + 1 : Math.max(0, lentos - 1);
-    if (alIrLento && lentos > 50) {
-      if (suave > 48) { alIrLento(); return; }
-      if (!sinDragon) { sinDragon = true; ruta = null; }
+    // Seguro: por debajo de unas 50 imágenes por segundo sostenidas baja la nitidez, luego se va el dragón y luego todo;
+    // por debajo de 30 se retira todo de una vez
+    lentos = suave > 20.5 ? lentos + 1 : Math.max(0, lentos - 1);
+    if (alIrLento && lentos > 40) {
+      if (suave > 34 || sinDragon) { alIrLento(); return; }
+      lentos = 0;
+      if (nitidez === 1) { nitidez = 0.66; medir(); }
+      else { sinDragon = true; ruta = null; }
     }
     reloj += dt;
     cuadroNuevo(reloj + 40, dt);

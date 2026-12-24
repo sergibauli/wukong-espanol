@@ -16,7 +16,8 @@ import { u as useCorreccion, C as Correccion } from "../../components/Correction
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
 import { HojaInferior } from "../../components/app/HojaInferior.jsx";
 import { CapaImpresion } from "../../components/impresion/BotonImprimir.jsx";
-import { CuotaIA, diasParaRenovar, useCuotaIA } from "../../components/ui/CuotaIA.jsx";
+import { hayIA, pedirApiIA } from "../../lib/apiIA.js";
+import { EstadoIA } from "../../components/ui/EstadoIA.jsx";
 import { EsperaSala } from "../../components/examen/EsperaSala.jsx";
 import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
 import { AvisoBorrar, AvisoPendientes, MapaPreguntas } from "../../components/examen/MapaSala.jsx";
@@ -140,7 +141,6 @@ function SalaPractica({ examen, nivel, onDeCero }) {
   const ancha = useSalaAncha();
   const rep = useReproductorExamen();
   const { correctText, isCorrecting } = useCorreccion();
-  const cuota = useCuotaIA();
   const [ficha, setFicha] = React.useState(() => ({ s: nuevaSemilla(), ...(leerFicha(nivel, idFicha(examen)) || {}) }));
   const [consulta, setConsulta] = useSearchParams();
   const existe = {
@@ -153,7 +153,7 @@ function SalaPractica({ examen, nivel, onDeCero }) {
   const p = seccionDe(pedida) ? pedida : seccionDe(guardada) ? guardada : "vocabulario";
   const seccion = existe[seccionDe(p)] === false ? "vocabulario" : seccionDe(p);
 
-  const [hoja, setHoja] = React.useState(null); // "mapa" | "aviso" | "opciones" | "pruebas" | "encargo" | "correccion" | "dictado" | "conectores" | "limite"
+  const [hoja, setHoja] = React.useState(null); // "mapa" | "aviso" | "opciones" | "pruebas" | "encargo" | "correccion" | "dictado" | "conectores"
   const cerrarHoja = React.useCallback(() => setHoja(null), []);
   const [borrar, setBorrar] = React.useState(null);
   const cerrarBorrar = React.useCallback(() => setBorrar(null), []);
@@ -392,7 +392,7 @@ function SalaPractica({ examen, nivel, onDeCero }) {
   const correccion = claveTexto && ficha.corr?.[claveTexto];
   const corregirTexto = async () => {
     if (!texto.trim() || isCorrecting) return;
-    if (!cuota.restantes) return setHoja("limite");
+    if (!hayIA()) return pedirApiIA("sin_api");
     const clave = claveTexto;
     const [tipo, tarea, contexto] = {
       escA: ["escritura", enunciado(opcion), { nivel, puntosGuia: puntosEsc, minPalabras: minimo, maxPalabras: maximo }],
@@ -402,7 +402,6 @@ function SalaPractica({ examen, nivel, onDeCero }) {
     }[{ escB: "escA", mono1: "mono0" }[clave] || clave];
     setFallo(false);
     const r = await correctText(texto, tipo, nivel, tarea, contexto);
-    if (r.limitReached) return setHoja("limite");
     const datos = r.data ?? null;
     setFallo(!datos || !!datos.fallo);
     if (datos && !datos.fallo) cambiar((f) => ({ corr: { ...f.corr, [clave]: datos }, nota: typeof datos.puntuacion === "number" ? { ...f.nota, [clave]: datos.puntuacion } : f.nota || {} }));
@@ -654,10 +653,6 @@ function SalaPractica({ examen, nivel, onDeCero }) {
       <HojaInferior abierta={hoja === "conectores"} onCerrar={cerrarHoja} titulo="Conectores para tu monólogo" subtitulo="连接词" className="de34s-hoja"><Frases frases={mono?.connectors} /></HojaInferior>
       <HojaInferior abierta={hoja === "dictado"} onCerrar={cerrarHoja} titulo="Dictado" subtitulo="听写" className="de34s-hoja de34n-hoja-ancha">
         {examen.listening && <Dictado texto={examen.listening.transcription} />}
-      </HojaInferior>
-      <HojaInferior abierta={hoja === "limite"} onCerrar={cerrarHoja} titulo="Has usado tus correcciones" subtitulo="批改次数已用完" className="de34s-hoja">
-        <p className="de34s-hoja-texto">Tu texto está guardado. Tendrás más correcciones en {diasParaRenovar(cuota)} {diasParaRenovar(cuota) === 1 ? "día" : "días"}. <Zh>内容已保存，{diasParaRenovar(cuota)}天后可再次批改。</Zh></p>
-        <CuotaIA />
       </HojaInferior>
       <HojaInferior abierta={hoja === "correccion"} onCerrar={cerrarHoja} titulo="Corrección" subtitulo="批改结果" className="de34s-hoja de34n-hoja-ancha">
         {fallo && <p className="de34s-hoja-texto">No se ha podido corregir. Tu texto sigue guardado. <Zh>批改未成功，内容已保存。</Zh></p>}

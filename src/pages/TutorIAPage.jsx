@@ -1,13 +1,14 @@
 // Tutor de voz (#/tutor-voz): se conversa con la máscara del Rey Mono. Misma pantalla en móvil, tableta y ordenador;
 // la conversación es un guion de teatro en papel y la máscara escucha, piensa y habla de verdad (components/voz).
 import * as React from "react";
-import { HourglassIcon, KeyboardIcon, MicIcon, PenLineIcon, PlusIcon, RefreshCwIcon, ScrollTextIcon, SendIcon, SquareIcon, Volume2Icon, WifiOffIcon, XIcon } from "lucide-react";
+import { KeyRoundIcon, KeyboardIcon, MicIcon, PenLineIcon, PlusIcon, RefreshCwIcon, ScrollTextIcon, SendIcon, SquareIcon, Volume2Icon, WifiOffIcon, XIcon } from "lucide-react";
 import { LightShell } from "../components/layout/LightShell.jsx";
 import { HojaInferior } from "../components/app/HojaInferior.jsx";
 import { Interlocutor, RotuloEstado, trocear } from "../components/voz/Interlocutor.jsx";
 import { useAltoUtil, useModo } from "../components/voz/useAltoUtil.js";
-import { deepseekFetch, usoConversacion } from "../lib/deepseekClient.js";
-import { CuotaIA, useCuotaIA, diasParaRenovar } from "../components/ui/CuotaIA.jsx";
+import { deepseekFetch } from "../lib/deepseekClient.js";
+import { esFalloApi, FALLOS_API } from "../lib/apiIA.js";
+import { EstadoIA, useIA } from "../components/ui/EstadoIA.jsx";
 import { historyWindow } from "../lib/historial.js";
 import { addXp } from "../lib/gamification.js";
 import { useAppAuth } from "../lib/auth.jsx";
@@ -102,7 +103,7 @@ export default function TutorIAPage() {
   const [hoja, setHoja] = React.useState(false);
   const raiz = React.useRef(null), listaRef = React.useRef(null), ultimoRef = React.useRef(null), campo = React.useRef(null), recRef = React.useRef(null);
   const conversacionN = React.useRef(0); // una respuesta que llega tarde no entra en una conversación nueva
-  const cuota = useCuotaIA();
+  const conIA = useIA();
   useAltoUtil(raiz);
 
   React.useEffect(() => () => {
@@ -152,15 +153,14 @@ export default function TutorIAPage() {
     setBusy(true);
     try {
       const res = await deepseekFetch("", {
-        uso: usoConversacion("tutor-ia"),
         method: "POST",
         body: JSON.stringify({ messages: [{ role: "system", content: systemPrompt(level) }, ...historyWindow(conversacion)], temperature: 0.7, max_tokens: 400 }),
       });
       const data = await res.json().catch(() => ({}));
       const reply = data?.choices?.[0]?.message?.content?.trim();
       if (!res.ok || !reply) {
-        const limite = res.status === 429 || data?.error?.code === "limite_semanal";
-        anadir({ role: "error", tipo: limite ? "limite" : "fallo" });
+        const codigo = data?.error?.code;
+        anadir({ role: "error", tipo: esFalloApi(codigo) ? codigo : "fallo" });
         return;
       }
       if (turno !== conversacionN.current) return;
@@ -239,7 +239,6 @@ export default function TutorIAPage() {
   };
 
   const vacia = msgs.length === 1 && !busy;
-  const agotada = cuota.restantes === 0;
   const talking = hablando !== null;
   const estado = listening ? "escucha" : busy ? "piensa" : talking ? "habla" : "turno";
   const iUltimo = msgs.reduce((u, m, i) => (m.role === "assistant" ? i : u), 0);
@@ -249,7 +248,7 @@ export default function TutorIAPage() {
     <ul className="vz34-t-temas" aria-label="Practica un tema · 选择话题">
       {TOPICS.map(([rotulo, es, zh, prompt]) => (
         <li key={es}>
-          <button type="button" onClick={() => send(prompt)} disabled={busy || agotada} aria-label={`${es} · ${zh}`}>
+          <button type="button" onClick={() => send(prompt)} disabled={busy} aria-label={`${es} · ${zh}`}>
             <b lang="zh" aria-hidden="true" translate="no">{[...rotulo].map((c) => <i key={c}>{c}</i>)}</b>
             <span>{es}</span>
           </button>
@@ -303,7 +302,7 @@ export default function TutorIAPage() {
           <div className="vz34-t-guion" ref={listaRef} aria-live="polite" tabIndex={0} role="log" aria-label="Mensajes · 消息">
             {msgs.map((m, i) =>
               m.role === "error" ? (
-                <ErrorTutor key={i} nodo={i === msgs.length - 1 ? ultimoRef : null} tipo={m.tipo} dias={diasParaRenovar(cuota)} onReintentar={reintentar} />
+                <ErrorTutor key={i} nodo={i === msgs.length - 1 ? ultimoRef : null} tipo={m.tipo} onReintentar={reintentar} />
               ) : (
                 <Replica key={i} m={m} ultima={i === iUltimo} nodo={i === msgs.length - 1 ? ultimoRef : null} palabra={hablando === i ? palabra : -1}
                   sonando={hablando === i} onOir={() => (hablando === i ? callar() : decir(m.content, i))} />
@@ -317,20 +316,20 @@ export default function TutorIAPage() {
                 <ul>
                   {SUGERENCIAS.map(([es, zh]) => (
                     <li key={es}>
-                      <button type="button" onClick={() => send(es)} disabled={agotada}>
+                      <button type="button" onClick={() => send(es)}>
                         {es} <span lang="zh">{zh}</span>
                       </button>
                     </li>
                   ))}
                 </ul>
-                {modo !== "pc" && !agotada && (
+                {modo !== "pc" && (
                   <button type="button" className="vz34-t-cartel" onClick={() => setHoja(true)}>
                     <ScrollTextIcon size={20} aria-hidden="true" /> Elige un tema del cartel <span lang="zh">选择话题</span>
                   </button>
                 )}
-                {agotada && (
+                {!conIA && (
                   <p className="vz34-t-agotada">
-                    Esta semana ya no quedan consultas al tutor. <span lang="zh">本周导师次数已用完</span>
+                    {FALLOS_API.sin_api.es} <span lang="zh">{FALLOS_API.sin_api.zh}</span>
                   </p>
                 )}
               </div>
@@ -386,7 +385,7 @@ export default function TutorIAPage() {
           <button type="submit" className="vz34-t-enviar" disabled={!input.trim() || busy || listening} aria-label="Enviar · 发送" title="Enviar · 发送">
             <SendIcon size={20} />
           </button>
-          <CuotaIA variante="linea" className="vz34-t-cuota" />
+          <EstadoIA className="vz34-t-cuota" />
         </form>
 
         <HojaInferior abierta={hoja} onCerrar={cerrarHoja} titulo="Practica un tema" subtitulo="选择话题" className="vz34-hoja gm-no-adapt">
@@ -442,31 +441,25 @@ function Telon() {
   );
 }
 
-// Aviso dentro del guion cuando la IA no contesta: sin conexión, fallo del servicio o cuota semanal agotada
-function ErrorTutor({ nodo, tipo, dias, onReintentar }) {
-  const limite = tipo === "limite";
+// Aviso dentro del guion cuando la IA no contesta: sin conexión, fallo del servicio o algo que arreglar en su API IA
+function ErrorTutor({ nodo, tipo, onReintentar }) {
+  const api = FALLOS_API[tipo];
   return (
-    <div ref={nodo} className={`vz34-t-error ${limite ? "limite" : ""}`} role="alert">
-      {limite ? <HourglassIcon size={22} aria-hidden="true" /> : <WifiOffIcon size={22} aria-hidden="true" />}
+    <div ref={nodo} className={`vz34-t-error ${api ? "limite" : ""}`} role="alert">
+      {api ? <KeyRoundIcon size={22} aria-hidden="true" /> : <WifiOffIcon size={22} aria-hidden="true" />}
       <div>
         <b>
-          {limite ? "Has usado tus 5 consultas al tutor de esta semana" : tipo === "red" ? "No hay conexión con Rey Mono" : "Rey Mono no ha podido contestar"}{" "}
-          <span lang="zh">{limite ? "本周5次导师次数已用完" : tipo === "red" ? "网络连接失败" : "导师暂时无法回答"}</span>
+          {api ? api.es : tipo === "red" ? "No hay conexión con Rey Mono" : "Rey Mono no ha podido contestar"}{" "}
+          <span lang="zh">{api ? api.zh : tipo === "red" ? "网络连接失败" : "导师暂时无法回答"}</span>
         </b>
-        {limite ? (
+        {!api && (
           <p>
-            Se renuevan el lunes (en {dias} día{dias > 1 ? "s" : ""}). Mientras, repasa con las unidades y los juegos. <span lang="zh">周一更新（{dias}天后）。在此之前可以用单元和游戏复习。</span>
+            Comprueba tu conexión e inténtalo otra vez. <span lang="zh">请检查网络后重试。</span>
           </p>
-        ) : (
-          <>
-            <p>
-              Comprueba tu conexión e inténtalo otra vez. No se gasta otra consulta. <span lang="zh">请检查网络后重试，不会多扣次数。</span>
-            </p>
-            <button type="button" onClick={onReintentar}>
-              <RefreshCwIcon size={16} aria-hidden="true" /> Reintentar <span lang="zh">重试</span>
-            </button>
-          </>
         )}
+        <button type="button" onClick={onReintentar}>
+          <RefreshCwIcon size={16} aria-hidden="true" /> Reintentar <span lang="zh">重试</span>
+        </button>
       </div>
     </div>
   );

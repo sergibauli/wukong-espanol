@@ -1,6 +1,7 @@
 # Arte de la botica de palabras (diccionario). Uso: python3 scripts/botica-arte/botica.py SALIDA pieza [pieza…] [--rapido]
 # Piezas: cajon-A1…B2 cajon-ebano (frentes de laca, un color por nivel) · abierto-A1…B2 · etiqueta placa anilla armario papel laton
 #         mortero tarro fondo · cielo aro rama farol (la puerta de luna, por capas) · pincel
+#         tablilla-A1…B2 borla (cada palabra del diccionario)
 # Necesita `pip install bpy`. Salen en PNG; scripts/botica-arte/publicar.sh los pasa a WebP en public/theme/botica/.
 import bpy, sys, math, random, os
 from mathutils import Vector
@@ -421,5 +422,36 @@ def puerta():
     for s in (1, -1): bola(1.75+s*.14, -.5, .16, .06, liso('#140a08', .1)); voluta(1.75+s*.3, -.22, .3, .16, s, l, .2)
     toro(1.75, -.5, -.42, .42, .065, l)
     orto(5, 700, 1260); saca('puerta', 64, .45)
-F = {'puerta': puerta, **{'cajon-'+k: (lambda k=k: cajon(k)) for k in (*LACA, 'ebano')}, **{'abierto-'+k: (lambda k=k: abierto(k)) for k in LACA}, 'etiqueta': etiqueta, 'placa': placa, 'anilla': anilla, 'armario': armario, 'papel': hojapapel, 'laton': placaBoton, 'mortero': mortero, 'tarro': tarro, 'fondo': interior, **{'cielo-'+k: (lambda k=k: cielo(k)) for k in MUNDOS}, 'aro': aro, 'rama': rama, 'farol': farol3, 'pincel': pincel}
+PIEDRA = {'A1': ('#04422a', '#17875a', '#b4eccb'), 'A2': ('#5c060b', '#b5181d', '#ff9f7a'), 'B1': ('#081f5c', '#1d55b8', '#e9d08a'), 'B2': ('#260a52', '#6428b4', '#efd2ff')}
+def piedra(k):
+    # jade, ágata, lapislázuli o amatista: vetas claras, pulida y algo translúcida
+    a, b, c = PIEDRA[k]; m = M('piedra'); r = m.ruido(m.pos((1, 1, 1.4)), 1.5, 8, 1.6, .6); v = m.ruido(m.pos((1, 1, 1), (3, 1, 7)), 3.2, 6, 2.2, .7)
+    f = m.n('MixRGB', {0: m.rampa(v, [(.56, '#000000'), (.64, '#8a8a8a')]), 1: m.rampa(r, [(.32, a), (.62, b)]), 2: srgb(c)}).outputs[0]
+    m.n('OutputMaterial', {0: m.n('BsdfPrincipled', {'Base Color': f, 'Roughness': .14, 'Coat Weight': 1., 'Coat Roughness': .03, 'Subsurface Weight': .12}).outputs[0]}); return m.m
+def silueta(W, H, r, nube=0, n=10):
+    # placa de esquinas hundidas (海棠) y, arriba, una cabeza de ruyi
+    q = []
+    for cx, cz, a0 in ((W, H, 270), (-W, H, 0), (-W, -H, 90), (W, -H, 180)):
+        q += [(cx+r*math.cos(math.radians(a0-90*i/n)), cz+r*math.sin(math.radians(a0-90*i/n))) for i in range(n+1)]
+        if cz > 0 and cx > 0 and nube: q += [(nube*(1-2*i/24), H+nube*.42*math.sin(math.pi*i/24)**.75) for i in range(25)]
+    return q
+def losa(ps, y, gr, mat, bis=.05):
+    c = D.curves.new('losa', 'CURVE'); c.dimensions = '2D'; c.fill_mode = 'BOTH'; c.extrude = gr; c.bevel_depth = bis; c.bevel_resolution = 5; s = c.splines.new('POLY'); s.points.add(len(ps)-1); s.use_cyclic_u = True
+    for q, (x, z) in zip(s.points, ps): q.co = (x, z, 0, 1)
+    o = D.objects.new('losa', c); C.collection.objects.link(o); o.rotation_euler = (math.pi/2, 0, 0); o.location = (0, y, 0); c.materials.append(mat); return o
+def tablilla(k):
+    # tablilla de los deseos (许愿牌): cada palabra cuelga de una; el centro claro es para el texto
+    nueva(); luces(); luz('AREA', (-2, -6, 6), 260, '#fff4e0', 3); l = laton(.16); W, H = 2.0, 1.0
+    p = silueta(W, H, .30, .52); losa(p, 0, .10, piedra(k)); curva([(x, -.17, z) for x, z in p]+[(p[0][0], -.17, p[0][1])], .042, l)
+    m = M('nacar'); r = m.ruido(m.pos((1, 1, 1)), 2.2, 6, .8); m.n('OutputMaterial', {0: m.n('BsdfPrincipled', {'Base Color': m.rampa(r, [(.3, '#fbeccb'), (.7, '#fffaec')]), 'Roughness': .34, 'Coat Weight': .35}).outputs[0]})
+    i = [(x, z+.10) for x, z in silueta(W-.20, H-.27, .22)]; losa(i, -.10, .06, m.m, .03); curva([(x, -.21, z) for x, z in i]+[(i[0][0], -.21, i[0][1])], .026, l)
+    for s in (1, -1): voluta(s*.28, -.2, -.845, .17, s, l, .13); voluta(s*.98, -.2, -.845, .13, -s, l, .13); bola(s*1.86, -.18, -.10, .05, l)
+    bola(0, -.2, -.85, .085, l); toro(0, -.18, 1.06, .085, .032, l); orto(4.3, 640, 372, (0, -20, .08), (0, 0, .08)); saca('tablilla-'+k, 64, .2, 'Standard')
+def borla():
+    nueva(); luces(); l = laton(.16); random.seed(3); ro = [liso(c, .45) for c in ('#c3141c', '#e23a30', '#96101a')]
+    curva([(0, 0, 3), (0, 0, 1.9)], .06, ro[0]); bola(0, 0, 1.72, .26, piedra('A1')); toro(0, 0, 1.44, .15, .06, l, (0, 0, 0)); bola(0, 0, 1.22, .27, ro[0], (1, 1, 1.1)); toro(0, 0, 1.0, .25, .06, l, (0, 0, 0))
+    for i in range(150):
+        a, q = random.uniform(0, 6.28), math.sqrt(random.random()); x, y = math.cos(a)*q, math.sin(a)*q; b = -2.7+random.uniform(-.1, .12); curva([(x*.22, y*.22, 1.0), (x*.36, y*.36, .3), (x*.42, y*.42, -1.2), (x*.5+.04*math.sin(i), y*.5, b)], .024, ro[i % 3])
+    orto(1.5, 150, 600); saca('borla', 64, .5, 'Standard')
+F = {**{'tablilla-'+k: (lambda k=k: tablilla(k)) for k in PIEDRA}, 'borla': borla, 'puerta': puerta, **{'cajon-'+k: (lambda k=k: cajon(k)) for k in (*LACA, 'ebano')}, **{'abierto-'+k: (lambda k=k: abierto(k)) for k in LACA}, 'etiqueta': etiqueta, 'placa': placa, 'anilla': anilla, 'armario': armario, 'papel': hojapapel, 'laton': placaBoton, 'mortero': mortero, 'tarro': tarro, 'fondo': interior, **{'cielo-'+k: (lambda k=k: cielo(k)) for k in MUNDOS}, 'aro': aro, 'rama': rama, 'farol': farol3, 'pincel': pincel}
 for p in PIEZAS: F[p]()

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ArrowRightIcon, CheckIcon, LoaderCircleIcon, MicIcon, PauseIcon, PlayIcon, SparklesIcon, SquareIcon } from "lucide-react";
 import { formatoReloj, recurso, reducirMovimiento } from "../SalaExamen.jsx";
-import { diasParaRenovar, useCuotaIA } from "../../ui/CuotaIA.jsx";
+import { EstadoIA } from "../../ui/EstadoIA.jsx";
 import { Zh } from "./Marco.jsx";
 import "../../../styles/v34-dele-nueva-oral.css";
 
@@ -290,17 +290,6 @@ function LoQueDices({ texto, onTexto, palabras, grabando, aviso }) {
   );
 }
 
-function Cuota() {
-  const cuota = useCuotaIA();
-  const dias = diasParaRenovar(cuota);
-  return (
-    <p className="de34no-cuota" role="status">
-      {Array.from({ length: cuota.limite }, (_x, i) => <i key={i} data-gastada={i >= cuota.restantes || undefined} aria-hidden="true" />)}
-      <span>{cuota.restantes ? <>{cuota.restantes} de {cuota.limite} usos <Zh>本周可用</Zh></> : <>Sin usos: vuelven en {dias} {dias === 1 ? "día" : "días"} <Zh>{dias}天后更新</Zh></>}</span>
-    </p>
-  );
-}
-
 /** Lo que se abre de los cajones: solo sale lo que la tarea trae */
 export const cajonesDe = (t, conRubrica) =>
   [
@@ -399,7 +388,7 @@ export function Oral({ tarea, tareas, activa, onTarea, prep, onPrep, segundos, g
               <span>{corrigiendo ? "Corrigiendo…" : corregida ? "Otra vez" : "Corregir"} <Zh>{corrigiendo ? "批改中" : corregida ? "重新批改" : "批改"}</Zh></span>
             </button>
           </div>
-          <Cuota />
+          <EstadoIA />
         </div>
       </div>
     </div>

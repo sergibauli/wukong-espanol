@@ -9,7 +9,7 @@
 .de34n.de34n[data-comprobar] .de34n-comp { color: #2b1200; border-color: #fff3c4; background: linear-gradient(135deg, #ffe9a3, #ffc23d 48%, #ff9d2e); box-shadow: inset 0 1px 0 #fffbe6, 0 8px 26px #ff9d2e73; }
 /* Los pasos llegan hasta el borde de la columna */
 .de34n[data-practica] .de34n-pasos > :last-child { flex: 1 1 auto; }
-.de34n[data-practica] .de34n-ayudas .cuota-ia *, .de34n[data-practica] .de34n-ayudas > :first-child * { font-size: 14px !important; }
+.de34n[data-practica] .de34n-ayudas > :first-child * { font-size: 14px !important; }
 .de34n[data-practica] .de34n-encargo .de34n-tablero > p:first-child { font: 660 max(21px, var(--u) * 25)/1.2 var(--libro); color: #fff4dd; margin-bottom: 4px; }
 /* Riel: las fichas de una sección, centradas */
 .pr36-riel .de34n-tira { justify-content: safe center; }
