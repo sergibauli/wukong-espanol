@@ -22,6 +22,7 @@ import {
   ImageIcon,
   UserCheckIcon,
 } from "lucide-react";
+import { EsperaSala } from "../../components/examen/EsperaSala.jsx";
 import * as React from "react";
 import { MaterialLectura, tieneMaterial } from "../../components/examen/MaterialLectura.jsx";
 import TextoDele from "../../components/dele/TextoDele.jsx";
@@ -886,19 +887,7 @@ function IaComponent() {
       document.body.classList.remove("sx-imprimiendo");
     };
   }, [imprimir]);
-  if (cargando) {
-    return (
-      <StarfieldBackground>
-        <div className="ofx-estado gm-no-adapt" role="status" aria-live="polite">
-          <div className="ofx-estado-card">
-            <span className="ofx-spinner" aria-hidden="true" />
-            <p className="ofx-estado-es">Cargando el modelo oficial…</p>
-            <p className="ofx-estado-zh" lang="zh-CN">正在加载官方试卷…</p>
-          </div>
-        </div>
-      </StarfieldBackground>
-    );
-  }
+  if (cargando) return <EsperaSala tipo="oficial" nivel={nivel} numero={examId} />;
   if (!examen) {
     return (
       <StarfieldBackground>

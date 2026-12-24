@@ -32,7 +32,6 @@
 .de34-tubo .tres-lienzo { inset: 0 auto auto -20px; width: calc(150% + 20px); height: calc(100dvh - var(--wk-barra, 0px) - 20px); }
 /* al volcarse, el tubo se funde en los bordes del lienzo */
 .vuela .de34-tubo .tres-lienzo { mask: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent) intersect, linear-gradient(#000 calc(100% - 72px), transparent calc(100% - 4px)); }
-.de34-svg { width: min(74%, 330px); height: 84%; }
 .de34-cuenta { position: absolute; left: 24px; top: 18px; display: grid; gap: 3px; pointer-events: none; }
 .de34-cuenta > p:first-child { display: grid; margin-bottom: 4px; }
 .de34-cuenta__n { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }

@@ -2,6 +2,7 @@
 import * as React from "react";
 import { BookOpenIcon, PenLineIcon, HeadphonesIcon, MicIcon, CheckIcon } from "lucide-react";
 import { Objeto } from "../tres/index.jsx";
+import { esperaPabellon } from "../dele/esperasDele.jsx";
 import { ORDEN, EJES, MARCA, PIE, altura, tejado } from "./pabellonReglas.js";
 
 export const ICONO = { lectura: BookOpenIcon, audicion: HeadphonesIcon, escritura: PenLineIcon, oral: MicIcon };
@@ -9,7 +10,7 @@ export const NOMBRE = { lectura: ["Lectura", "阅读"], audicion: ["Audición", 
 export const coma = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
 const Pieza = React.lazy(() => import("../tres/ObjetoPabellon.jsx"));
 
-// Mientras carga el 3D o si no hay WebGL: el mismo pabellón, con los mismos datos, dibujado plano
+// Solo si no hay WebGL: el pabellón con las notas del alumno, dibujado plano. Mientras carga el 3D no sale (ver esperasDele.jsx)
 function PabellonPlano({ notas, apto, elegida }) {
   const t = tejado(notas, apto), E = 50, X = (x) => 243 + x * E, Y = (y) => 268 - y * E;
   const giro = (-Math.atan(t.b) * 180) / Math.PI;
@@ -87,6 +88,7 @@ export function PabellonApto({ nivel, prevision, elegida, elegir, className = ""
         className="de34p-obj"
         etiqueta={etiqueta}
         valores={{ notas, apto, elegida: n, nivel, avisar }}
+        espera={esperaPabellon(notas, n)}
         alternativa={<PabellonPlano notas={notas} apto={apto} elegida={n} />}
         onPasar={(d) => elegir(ORDEN[(n + d + 4) % 4 || 0])}
         onPulsar={(e) => {

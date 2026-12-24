@@ -11,6 +11,7 @@ import { iniciarSesionSync, primeraSincronizacion } from "./lib/syncProgreso.js"
 import { LIGHT_ROUTES, LEGACY_LIGHT, STAGE_ROUTES, LightShell } from "./components/layout/LightShell.jsx";
 import WelcomePage from "./pages/WelcomePage.jsx";
 import { SECCIONES } from "./lib/precarga.js";
+import { EsperaSala, salaDeRuta } from "./components/examen/EsperaSala.jsx";
 import { AvisoActualizacion } from "./components/layout/AvisosApp.jsx";
 import { RouterApp } from "./components/layout/RouterApp.jsx";
 import { GestorScroll } from "./components/layout/GestorScroll.jsx";
@@ -70,6 +71,8 @@ const FavoritesPanel = React.lazy(() => import("./components/FavoritesPanel.jsx"
 const Pizarra = React.lazy(() => import("./components/Pizarra.jsx").then((m) => ({ default: m.Pizarra })));
 const TutorChat = React.lazy(() => import("./components/TutorChat.jsx").then((m) => ({ default: m.TutorChat })));
 function PageLoader() {
+  const sala = salaDeRuta(useLocation().pathname); // la sala de examen espera con su propia hoja
+  if (sala) return <EsperaSala tipo={sala[0]} nivel={sala[1]} numero={sala[2]} />;
   return (
     <div className="carga-seccion" role="status" aria-live="polite">
       <span className="carga-seccion__moneda" />
