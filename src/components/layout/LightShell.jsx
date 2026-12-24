@@ -1,25 +1,19 @@
 import * as React from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { createPortal } from "react-dom";
-import { LogOutIcon, XIcon } from "lucide-react";
 import { NavIcon } from "../ui/NavIcon.jsx";
-import { GameStats } from "../ui/GameStats.jsx";
 import { SelectorIdioma } from "../ui/SelectorIdioma.jsx";
 import { EstadoGuardado } from "../ui/EstadoGuardado.jsx";
 import { useAppAuth } from "../../lib/auth.jsx";
 import { useGame } from "../../lib/gamification.js";
 import { getStreak } from "../../lib/streak.js";
 import { attachLightAdapter } from "./lightAdapter.js";
-import { Logo } from "../../../packages/imperial/src/index.js";
 import "../../styles/v16-shell.css";
 import "../../styles/v18-laca.css";
 import { FondoV18, AdornosBarra, Emblema } from "./DecoV18.jsx";
 import { precargar, precargarSecciones } from "../../lib/precarga.js";
-import { TarjetaInstalar } from "./AvisosApp.jsx";
-import { useCapaAtras } from "../../lib/capaAtras.js";
 import "../../styles/v21-app.css";
 import "../../styles/v21-wukong.css";
-import { IconoMaterial } from "../app/IconoMaterial.jsx";
 import { BarraNavegacionApp, HojaMasApp, MenuDesbordamiento, TirarParaRecargar, BotonContinuar, SECCIONES_MAS, useElevacionBarra } from "../app/CapaApp.jsx";
 import { SnackbarApp } from "../app/Snackbar.jsx";
 import { iniciarOndaTactil } from "../app/ondaTactil.js";
@@ -27,8 +21,11 @@ import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado, Ranura } from 
 import { TITULO_RAIZ } from "./destinos.js";
 import { MarcoLateral } from "./MarcoLateral.jsx";
 import { MarcoBarra } from "./MarcoBarra.jsx";
+import { Marcador, SelloMarca } from "./Marcador.jsx";
+import { DefsMarco, IconoMarco } from "./IconosMarco.jsx";
 import { Guirnalda } from "../navidad/Guirnalda.jsx";
 import "../../styles/v30-marco.css";
+import "../../styles/v34-marco-app.css";
 
 // Buscador rápido: se descarga al abrirlo (o en reposo al acercar el ratón), con el índice de unidades
 const cargarPaleta = () => import("./PaletaComandos.jsx");
@@ -117,12 +114,9 @@ const MAIN = [
   { to: "/memoria", icon: "repaso", es: "Repaso", zh: "记忆" },
   { to: "/tutor-voz", icon: "tutor", es: "Tutor", zh: "导师" },
 ];
-// En móvil la barra inferior lleva las 5 primeras; el resto se abre con «Más»
-const MOVIL_FIJAS = MAIN.slice(0, 5);
 // Fuera del componente: el marco se vuelve a montar al cambiar de ruta y el primer clic no debe perderse
 let ultimoClicPractica = 0;
 let temporizadorPestana = 0;
-const MOVIL_MAS = MAIN.slice(5);
 
 // Ficha de «hoy» en el menú lateral: racha y anillo del objetivo diario de XP
 function FichaHoy() {
@@ -152,93 +146,6 @@ function FichaHoy() {
         </small>
       </span>
     </Link>
-  );
-}
-
-// Hoja «Más · 更多» de la barra inferior móvil
-function HojaMas({ abierta, onCerrar, activo, onSalir }) {
-  const ref = React.useRef(null);
-  // Deslizar hacia abajo cierra la hoja (como una hoja inferior nativa); solo desde arriba del todo
-  const arrastre = React.useRef(null);
-  const alEmpezar = (e) => {
-    const hoja = ref.current;
-    if (!hoja || (e.pointerType === "mouse" && e.button !== 0) || hoja.scrollTop > 0) return;
-    if (e.target.closest("a, button") && !e.target.closest(".in-mas__asa")) {
-      arrastre.current = { y: e.clientY, id: e.pointerId, enlace: true, dy: 0 };
-      return;
-    }
-    arrastre.current = { y: e.clientY, id: e.pointerId, dy: 0 };
-  };
-  const alMover = (e) => {
-    const a = arrastre.current;
-    if (!a || a.id !== e.pointerId) return;
-    a.dy = Math.max(0, e.clientY - a.y);
-    if (a.enlace && a.dy < 12) return;
-    if (!a.captura) {
-      a.captura = true;
-      try {
-        ref.current.setPointerCapture(e.pointerId);
-      } catch {}
-    }
-    ref.current.style.transition = "none";
-    ref.current.style.transform = `translate3d(0, ${a.dy}px, 0)`;
-  };
-  const alSoltar = (e) => {
-    const a = arrastre.current;
-    arrastre.current = null;
-    const hoja = ref.current;
-    if (!a || !hoja || !a.captura) return;
-    hoja.style.transition = "";
-    if (a.dy > Math.min(120, hoja.offsetHeight * 0.3)) onCerrar();
-    else hoja.style.transform = "";
-    // el toque que arrastró un enlace no debe abrirlo
-    if (a.enlace) e.preventDefault();
-  };
-  useCapaAtras(abierta, onCerrar); // «atrás» del móvil cierra la hoja en vez de cambiar de sección
-  React.useEffect(() => {
-    if (!abierta) return;
-    const teclado = (e) => e.key === "Escape" && onCerrar();
-    document.addEventListener("keydown", teclado);
-    const hoja = ref.current;
-    // Si cabe entera, el dedo arrastra la hoja (deslizar abajo cierra); si no, desplaza su contenido
-    if (hoja) hoja.style.touchAction = hoja.scrollHeight > hoja.clientHeight + 2 ? "pan-y" : "none";
-    if (!window.matchMedia?.("(pointer: coarse)").matches) hoja?.querySelector("a")?.focus();
-    return () => document.removeEventListener("keydown", teclado);
-  }, [abierta, onCerrar]);
-  if (!abierta) return null;
-  return (
-    <div className="in-mas" role="dialog" aria-modal="true" aria-label="Más secciones · 更多">
-      <button type="button" className="in-mas__velo" aria-label="Cerrar · 关闭" onClick={onCerrar} />
-      <div className="in-mas__hoja" ref={ref} onPointerDown={alEmpezar} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar}>
-        <span className="in-mas__rodillo" aria-hidden="true" />
-        <span className="in-mas__asa" aria-hidden="true" />
-        <div className="in-mas__cab">
-          <b>
-            Más secciones <span lang="zh">更多</span>
-          </b>
-          <button type="button" className="in-mas__cerrar" onClick={onCerrar} aria-label="Cerrar · 关闭">
-            <XIcon size={20} strokeWidth={2.6} />
-          </button>
-        </div>
-        <div className="in-mas__rejilla">
-          {MOVIL_MAS.map((m) => (
-            <Link key={m.to} to={m.to} className={`in-mas__item ${activo(m.to) ? "on" : ""}`} onClick={onCerrar} onTouchStart={() => precargar(m.to)}>
-              <NavIcon name={m.icon} size={40} />
-              <span>
-                {m.es}
-                <small>{m.zh}</small>
-              </span>
-            </Link>
-          ))}
-        </div>
-        <TarjetaInstalar />
-        <button type="button" className="in-mas__salir" onClick={onSalir}>
-          <LogOutIcon size={18} strokeWidth={2.4} aria-hidden="true" />
-          Cerrar sesión <span lang="zh">退出登录</span>
-        </button>
-        <span className="in-mas__rodillo abajo" aria-hidden="true" />
-      </div>
-    </div>
   );
 }
 
@@ -278,12 +185,9 @@ function Marco({ children, legacy = false, stage = false }) {
   const { logout } = useAppAuth();
   React.useEffect(precargarSecciones, []);
   const mainRef = React.useRef(null);
-  const [masAbierto, setMasAbierto] = React.useState(false);
-  const cerrarMas = React.useCallback(() => setMasAbierto(false), []);
-  // Modo app (html.app-nativa): barra de navegación y hoja «Más» de Material 3
   const [masAppAbierto, setMasAppAbierto] = React.useState(false);
   const cerrarMasApp = React.useCallback(() => setMasAppAbierto(false), []);
-  React.useEffect(() => (setMasAbierto(false), setMasAppAbierto(false)), [pathname]);
+  React.useEffect(() => setMasAppAbierto(false), [pathname]);
   React.useEffect(iniciarOndaTactil, []);
   useElevacionBarra();
   const adapt = legacy || ADAPT_ROUTES(pathname);
@@ -367,36 +271,33 @@ function Marco({ children, legacy = false, stage = false }) {
     <div className={`light-page v18 ${legacy || adapt ? "light-legacy" : ""} ${stage ? "has-stage" : ""} ${juego ? "con-juego" : ""} ${raiz ? "es-raiz" : "es-subpagina"}`}>
       <span className="v18-fondo-base" aria-hidden="true" />
       <FondoV18 />
+      <DefsMarco />
       {!marcoApp && (
       <div className="light-top">
         {!raiz && (
           <button type="button" className="light-atras" onClick={volver} aria-label="Atrás · 返回">
-            <IconoMaterial nombre="arrow_back" tamano={24} />
+            <IconoMarco nombre="atras" tamano={24} />
           </button>
         )}
-        <Link to="/ruta" className="side-brand" style={{ padding: 0 }} aria-label="Wukong Español">
-          <Logo tamano={36} subtitulo={false} />
-        </Link>
-        <span className="light-marca" translate="no" aria-hidden="true">
-          <b>Wukong</b>
-          <small>Español · 悟空西语</small>
-        </span>
-        {!raiz && (
-          <span className="light-titulo" aria-live="polite">
+        {raiz ? (
+          <Link to="/ruta" className="mk34-marca" aria-label="Wukong Español · Inicio 首页">
+            <SelloMarca />
+            <span className="mk34-marca__nombre" translate="no">
+              <b>Wukong</b>
+              <small>
+                <span>Español</span> <i lang="zh-Hans">悟空西语</i>
+              </small>
+            </span>
+          </Link>
+        ) : (
+          <p className="light-titulo" aria-live="polite">
             <b>{tituloEs}</b>
             {tituloZh && <small lang="zh">{tituloZh}</small>}
-          </span>
+          </p>
         )}
-        <div className="light-top-der">
-          <GameStats compact />
-          <SelectorIdioma compacto />
-          <button type="button" className="light-salir" onClick={salir} aria-label="Salir · 退出" title="Salir · 退出">
-            <LogOutIcon size={18} strokeWidth={2.6} />
-            <span>Salir</span>
-          </button>
-          <Ranura nombre="mono" />
-          <MenuDesbordamiento />
-        </div>
+        {raiz && <Marcador tamano={18} />}
+        <Ranura nombre="mono" />
+        <MenuDesbordamiento />
         <Guirnalda />
       </div>
       )}
@@ -436,48 +337,18 @@ function Marco({ children, legacy = false, stage = false }) {
           <DentroDelMarco.Provider value={true}>{stage ? <div className="app-stage">{children}</div> : children}</DentroDelMarco.Provider>
         </main>
       </div>
+      {paleta && (
+        <React.Suspense fallback={null}>
+          <PaletaComandos onCerrar={cerrarPaleta} />
+        </React.Suspense>
+      )}
       {createPortal(
         marcoApp ? (
-        <>
-          {paleta && (
-            <React.Suspense fallback={null}>
-              <PaletaComandos onCerrar={cerrarPaleta} />
-            </React.Suspense>
-          )}
           <SnackbarApp />
-        </>
         ) : (
         <>
-          <nav className="bottom-nav in-barra" aria-label="Navegación móvil">
-            <span className="in-barra__marco" aria-hidden="true" />
-            {MOVIL_FIJAS.map((m) => (
-              <Link key={m.to} to={m.to} className={`${active(m.to) ? "on" : ""} ${m.to === "/oficial" ? "in-barra__centro" : ""}`} aria-current={active(m.to) ? "page" : undefined} onClick={alClicar(m.to)} onTouchStart={() => precargar(m.to)} onPointerEnter={() => precargar(m.to)}>
-                <span className="in-barra__ic">
-                  <NavIcon name={m.icon} size={30} />
-                </span>
-                <small>
-                  {m.es}
-                  <b lang="zh">{m.zh}</b>
-                </small>
-              </Link>
-            ))}
-            <button type="button" className={`in-barra__mas ${MOVIL_MAS.some((m) => active(m.to)) ? "on" : ""}`} aria-haspopup="dialog" aria-expanded={masAbierto} onClick={() => setMasAbierto((v) => !v)}>
-              <span className="in-barra__ic">
-                <span className="in-barra__puntos" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </span>
-              <small>
-                Más
-                <b lang="zh">更多</b>
-              </small>
-            </button>
-          </nav>
-          <HojaMas abierta={masAbierto} onCerrar={cerrarMas} activo={active} onSalir={salir} />
-          <BarraNavegacionApp activo={active} masActivo={masAppAbierto || SECCIONES_MAS.some((m) => m.to !== "/mi-dele" && active(m.to)) || active("/ajustes")} onMas={() => setMasAppAbierto(true)} onPestana={alClicar} />
-          <HojaMasApp abierta={masAppAbierto} onCerrar={cerrarMasApp} activo={active} onSalir={salir} />
+          <BarraNavegacionApp activo={active} masAbierto={masAppAbierto} masActivo={SECCIONES_MAS.some((m) => m.to !== "/mi-dele" && active(m.to)) || active("/ajustes")} onMas={() => setMasAppAbierto(true)} onPestana={alClicar} />
+          <HojaMasApp abierta={masAppAbierto} onCerrar={cerrarMasApp} activo={active} onSalir={salir} onBuscar={() => setPaleta(true)} />
           <TirarParaRecargar />
           <BotonContinuar />
           <SnackbarApp />

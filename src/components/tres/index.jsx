@@ -35,7 +35,6 @@ class Red extends React.Component {
   render() { return this.state.roto ? null : this.props.children; }
 }
 
-/** Pieza base: nodo accesible + carga diferida + alternativa. Para objetos nuevos: <Objeto Pieza={React.lazy(…)} clase="x" valores={…} alternativa={…} etiqueta="…" /> */
 export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, valores, onPulsar, onPasar, id }) {
   const raiz = React.useRef(null);
   const mando = React.useRef(null);
@@ -52,17 +51,6 @@ export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqu
 
   const alFallar = React.useCallback(() => setEstado("fallo"), []);
   const alListo = React.useCallback(() => setEstado("listo"), []);
-  // La alternativa se queda debajo hasta que el lienzo ha terminado de aparecer: sin hueco vacío entre una y otro
-  const [relevo, setRelevo] = React.useState(false);
-  React.useEffect(() => {
-    if (estado !== "listo") { setRelevo(false); return undefined; }
-    const lienzo = raiz.current.querySelector(".tres-lienzo");
-    const fin = () => setRelevo(true);
-    if (quieto || !lienzo) { fin(); return undefined; }
-    lienzo.addEventListener("transitionend", fin, { once: true });
-    const tope = setTimeout(fin, 3000);
-    return () => { lienzo.removeEventListener("transitionend", fin); clearTimeout(tope); };
-  }, [estado, quieto]);
   return (
     <button
       type="button"
@@ -78,7 +66,7 @@ export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqu
         if (mando.current?.tecla(e.key)) e.preventDefault();
       }}
     >
-      {alternativa && !relevo && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
+      {alternativa && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
       {cerca && estado !== "fallo" && (
         <Red alFallar={alFallar}>
           <React.Suspense fallback={null}>
