@@ -1,6 +1,5 @@
 import {
   MicIcon,
-  BookOpenIcon,
   SparklesIcon,
   GraduationCapIcon,
   ChevronRightIcon,
@@ -8,8 +7,6 @@ import {
   TriangleAlertIcon,
   ArrowLeftIcon,
   ClockIcon,
-  PenToolIcon,
-  HeadphonesIcon,
   KeyRoundIcon,
   LoaderCircleIcon,
   TargetIcon,
@@ -24,7 +21,6 @@ import {
 } from "lucide-react";
 import { EsperaSala } from "../../components/examen/EsperaSala.jsx";
 import * as React from "react";
-import { MaterialLectura, tieneMaterial } from "../../components/examen/MaterialLectura.jsx";
 import TextoDele from "../../components/dele/TextoDele.jsx";
 import { createPortal } from "react-dom";
 import { FileDownIcon } from "lucide-react";
@@ -32,24 +28,14 @@ import { CuotaIA } from "../../components/ui/CuotaIA.jsx";
 import ImpresionExamen from "../../components/examen/ImpresionExamen.jsx";
 import { CapaImpresion } from "../../components/impresion/BotonImprimir.jsx";
 import { useDescargaProtegida } from "../../components/impresion/PuertaDescarga.jsx";
-import {
-  PRUEBAS_SX,
-  MarcoExamen,
-  Donde,
-  TareasTabs,
-  Instrucciones,
-  TiraPreguntas,
-  useAltoBarraApp,
-  PreguntaSX,
-  Reloj,
-  OndasCirculares,
-  PincelPalabras,
-  resaltarFrase,
-  reducirMovimiento,
-  formatoReloj,
-  recurso,
-} from "../../components/examen/SalaExamen.jsx";
-import { AvisoBorrar, AvisoPendientes, BotonMapa, MapaPreguntas, llevarAPregunta, usePreguntaALaVista } from "../../components/examen/MapaSala.jsx";
+import { PRUEBAS_SX, TareasTabs, Instrucciones, OndasCirculares, resaltarFrase, formatoReloj, recurso } from "../../components/examen/SalaExamen.jsx";
+import { AvisoBorrar, AvisoPendientes, MapaPreguntas } from "../../components/examen/MapaSala.jsx";
+import { Atril, BarraPulgar, CapaSala, Viga } from "../../components/examen/nueva/Marco.jsx";
+import { Perla, useSalaAncha } from "../../components/examen/nueva/Perla.jsx";
+import { PanelLectura, Pliego, verEnRollo } from "../../components/examen/nueva/Pliego.jsx";
+import { Pregunta, esDeLetras, letraDe, ordenDe } from "../../components/examen/nueva/Pregunta.jsx";
+import { Gong, PergaminoVivo } from "../../components/examen/nueva/Gong.jsx";
+import { Encargo, PanelEscritura, PergaminoEscrito, ReglaPalabras } from "../../components/examen/nueva/Escribania.jsx";
 import { ResultadoOficial } from "../../components/examen/ResultadoSala.jsx";
 import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
 import { HojaInferior } from "../../components/app/HojaInferior.jsx";
@@ -58,9 +44,9 @@ import { claveOficial } from "../../lib/vocesDele.js";
 import { cargarVocesDele } from "../../lib/vocesDeleApp.js";
 import { textosPorPregunta } from "../../lib/textosBreves.js";
 import { audiosDeGuion, audiosDeTarea, enunciadosRelacionar } from "../../lib/audioPreguntas.js";
-import { useReproductorExamen } from "../../lib/reproductorExamen.js";
-import { BotonSeguido, MiniReproductor, ReproductorAudio, ReproductorPartes } from "../../components/examen/AudioPregunta.jsx";
-import { TextoCerrado, TranscripcionViva } from "../../components/examen/TranscripcionViva.jsx";
+import { useDatoReproductor, useReproductorExamen } from "../../lib/reproductorExamen.js";
+import { BotonSeguido, ReproductorAudio, ReproductorPartes } from "../../components/examen/AudioPregunta.jsx";
+import { TranscripcionViva } from "../../components/examen/TranscripcionViva.jsx";
 import { useOlvidarTextoAlSalir } from "../../lib/transcripcionViva.js";
 import { useParams } from "react-router";
 import { u as u_1, C as C_2 } from "../../components/CorrectionDisplay.jsx";
@@ -112,12 +98,6 @@ function fuentesDeSala(maximo = 1500) {
     intentar();
   });
 }
-const $s = {
-  1: BookOpenIcon,
-  2: HeadphonesIcon,
-  3: PenToolIcon,
-  4: MicIcon,
-};
 // Barajado de opciones estable por examen (semilla = nivel + modelo) para poder guardar y continuar
 function zs(t) {
   let semilla = 0;
@@ -531,6 +511,7 @@ function IaComponent() {
   // Un solo motor de audio para toda la sala: cada pregunta (o grupo) muestra su reproductor
   const rep = useReproductorExamen();
   useOlvidarTextoAlSalir();
+  const ancha = useSalaAncha();
   React.useEffect(() => {
     let activo = true;
     setCargando(true);
@@ -751,7 +732,6 @@ function IaComponent() {
   const cerrarBorrar = React.useCallback(() => setBorrar(null), []);
   // El sello cae al corregir; si se vuelve luego a la nota, el papel ya está sellado
   const [estampar, setEstampar] = React.useState(null); // null | "corregir" | "tiempo"
-  const saltando = React.useRef(0);
   const cerrarVistaImpresion = React.useCallback(() => setVistaImpresion(null), []);
   // El PDF del examen corregido también pide la contraseña de descargas
   const { pedir: pedirDescarga, puerta: puertaDescarga } = useDescargaProtegida();
@@ -759,16 +739,18 @@ function IaComponent() {
   const salaRef = React.useRef(null);
   const borradorListo = React.useRef(false);
   const porGuardar = React.useRef(null); // guarda el borrador pendiente
-  useAltoBarraApp(salaRef, examen);
-  usePreguntaALaVista(salaRef, !!examen && (b === "p1" || b === "p2"), setActual, saltando);
-  // Con la cabecera fuera de la vista, la barra de la tarea enseña también dónde estás y el reloj
+  // Sala nueva: texto de lectura desenrollado (teléfono), texto del audio abierto y audio elegido a mano
+  const [largo, setLargo] = React.useState(false);
+  const [textoAudio, setTextoAudio] = React.useState(false);
+  const clasicaRef = React.useRef(null); // Oral y Nota: su hoja se desplaza dentro de la sala
+  const teclasRef = React.useRef(null);
   React.useEffect(() => {
-    const marco = salaRef.current?.querySelector(".exs-marco");
-    if (!marco || typeof IntersectionObserver === "undefined") return undefined;
-    const ojo = new IntersectionObserver(([e]) => salaRef.current?.toggleAttribute("data-sin-cabecera", !e.isIntersecting));
-    ojo.observe(marco);
-    return () => ojo.disconnect();
-  }, [examen]);
+    const alPulsar = (e) => teclasRef.current?.(e);
+    window.addEventListener("keydown", alPulsar);
+    return () => window.removeEventListener("keydown", alPulsar);
+  }, []);
+  const tareasAudio = (examen && c_2(examen, 2)?.tareas) || [];
+  const audio = useAudioTarea(tareasAudio[Math.min(tareaIdx.p2 || 0, Math.max(0, tareasAudio.length - 1))], examen ? claveOficial(examen.nivel || nivel, examen.modelo) : "", modo === "examen" && !O);
   const claveBorrador = examen ? `dele_oficial_borrador_${nivel}_${examen.modelo}` : null;
   // Cargar el borrador guardado (guardar y continuar)
   React.useEffect(() => {
@@ -847,7 +829,7 @@ function IaComponent() {
   // El resultado empieza arriba del todo: se ve entero el sello (la hoja, al cerrarse, puede devolver la página a donde estaba)
   React.useEffect(() => {
     if (b !== "claves" || !estampar) return undefined;
-    const arriba = () => window.scrollTo(0, 0);
+    const arriba = () => clasicaRef.current?.scrollTo(0, 0);
     arriba();
     const temporizador = window.setTimeout(arriba, 280);
     return () => window.clearTimeout(temporizador);
@@ -926,26 +908,11 @@ function IaComponent() {
     if (reveladaItem(key, num)) return valor === undefined ? "" : valor === it.correcta ? "ok" : "ko";
     return valor === undefined ? "" : "r";
   };
-  const progresoPrueba = (num) => {
-    const ts = c_2(examen, num)?.tareas || [];
-    if (num <= 2) {
-      const claves = ts.flatMap((t) => clavesDe(num, t));
-      return claves.length ? claves.filter((k) => j[k] !== undefined).length / claves.length : 0;
-    }
-    if (num === 3) return ts.length ? ts.filter((t) => d(E[`esc-${t.num}`]) >= (t.minPalabras || 1)).length / ts.length : 0;
-    return ts.length ? ts.filter((t) => (E[`oral-${t.num}`] || "").trim()).length / ts.length : 0;
-  };
   const pruebaHecha = (num) => {
     if (num <= 2) return corregidaPrueba(num);
     const ts = c_2(examen, num)?.tareas || [];
     const res = num === 3 ? P : K;
     return ts.length > 0 && ts.every((t) => res[`${num === 3 ? "esc" : "oral"}-${t.num}`]);
-  };
-  const subir = () => {
-    const destino = salaRef.current?.querySelector(".exs-pruebas");
-    // Solo si las pestañas ya han salido por arriba: si se ven, la página no se mueve
-    if (!destino || destino.getBoundingClientRect().top >= (parseFloat(salaRef.current.style.getPropertyValue("--exs-top")) || 0) + (window.innerWidth < 1024 ? 64 : 0)) return;
-    destino.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "start" });
   };
   const cambiarPrueba = (id) => {
     rep.parar();
@@ -954,14 +921,16 @@ function IaComponent() {
     if (id !== "claves") setEstampar(null);
     setB(id === "claves" ? "claves" : `p${id}`);
     setActual(null);
-    subir();
+    setLargo(false);
+    clasicaRef.current?.scrollTo(0, 0);
   };
   const cambiarTarea = (indice) => {
     rep.parar();
     if (CSS?.highlights) CSS.highlights.delete("sx-frase");
     setTareaIdx((t) => ({ ...t, [b]: indice }));
     setActual(null);
-    window.setTimeout(() => salaRef.current?.querySelector(".sx-sala")?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "start" }), 30);
+    setLargo(false);
+    clasicaRef.current?.scrollTo(0, 0);
   };
   const cambiarModo = (m) => {
     if (m === modo) return;
@@ -970,34 +939,20 @@ function IaComponent() {
     setModo(m);
   };
   const irAPregunta = (key) => {
-    const conHoja = hoja !== null;
     setHoja(null);
     setEstampar(null);
-    saltando.current = Date.now() + 300;
+    setLargo(false);
+    if (CSS?.highlights) CSS.highlights.delete("sx-frase");
     const [, num, tnum] = key.match(/^p(\d+)-(\d+)-/) || [];
-    const pr = c_2(examen, Number(num));
-    const indice = Math.max(0, (pr?.tareas || []).findIndex((t) => String(t.num) === tnum));
+    const indice = Math.max(0, (c_2(examen, Number(num))?.tareas || []).findIndex((t) => String(t.num) === tnum));
     if (b !== `p${num}` || indice !== idxTarea) rep.parar();
     if (b !== `p${num}`) setB(`p${num}`);
     setTareaIdx((t) => ({ ...t, [`p${num}`]: indice }));
     setActual(key);
-    window.setTimeout(() => {
-      saltando.current = Date.now();
-      llevarAPregunta(document.getElementById(`q-${key}`));
-    }, conHoja ? 260 : 60); // la hoja quita su entrada del historial al cerrarse: se salta después
   };
-  const navTeclas = (ev) => {
-    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
-    const actualQ = ev.target.closest?.(".sx-q");
-    if (!actualQ) return;
-    const todas = [...(salaRef.current?.querySelectorAll(".sx-sala .sx-q") || [])];
-    const siguiente = todas[todas.indexOf(actualQ) + (ev.key === "ArrowDown" ? 1 : -1)];
-    if (siguiente) {
-      ev.preventDefault();
-      saltando.current = Date.now();
-      llevarAPregunta(siguiente);
-    }
-  };
+  // Una pregunta cada vez: la que se ha pedido o, al llegar a la tarea, la primera sin contestar
+  const clavesTarea = numPrueba <= 2 && tareaActual ? clavesDe(numPrueba, tareaActual) : [];
+  const claveActual = clavesTarea.includes(actual) ? actual : clavesTarea.find((k) => j[k] === undefined) || clavesTarea[0];
   // Preguntas de una prueba por tareas, con su estado: mapa, avisos, «siguiente» y resultado
   const tareasDe = (num) =>
     (c_2(examen, num)?.tareas || []).filter((t) => (t.items || []).length).map((t) => ({
@@ -1005,16 +960,16 @@ function IaComponent() {
       preguntas: t.items.map((it) => {
         const key = `p${num}-${t.num}-${it.num}`;
         const estado = corregidaPrueba(num) && j[key] === undefined ? "nada" : estadoItem(key, num, it);
-        return { key, num: it.num, tarea: t.num, estado };
+        return { key, num: it.num, tarea: t.num, estado, letra: j[key] === undefined ? null : letraDe(it, j[key]) };
       }),
     }));
   // La siguiente desde donde está el alumno, dando la vuelta: sin contestar o, ya corregida, con fallo
   const siguienteDe = (num) => {
     const todas = tareasDe(num).flatMap((t) => t.preguntas);
     const busca = corregidaPrueba(num) ? (p) => p.estado !== "ok" : (p) => !p.estado;
-    const desde = Math.max(todas.findIndex((p) => p.key === actual), -1);
+    const desde = Math.max(todas.findIndex((p) => p.key === claveActual), -1);
     const inicio = desde >= 0 ? desde + 1 : Math.max(0, todas.findIndex((p) => p.tarea === tareaActual?.num));
-    return [...todas.slice(inicio), ...todas.slice(0, inicio)].find((p) => busca(p) && p.key !== actual) || todas.find(busca);
+    return [...todas.slice(inicio), ...todas.slice(0, inicio)].find((p) => busca(p) && p.key !== claveActual) || todas.find(busca);
   };
   const corregir = (num) => {
     setHoja(null);
@@ -1086,80 +1041,11 @@ function IaComponent() {
   const puntuacion = { pLect, pAud, pEsc, pOral, grupo1, grupo2, apto, minimo };
   const tiempoTotal = pruebaActual?.duracion ? pruebaActual.duracion * 60 : 0;
   const reloj =
-    b === "p4" && te?.preparacion ? (
-      <Reloj
-        modo={modo}
-        restantes={prep.restantes}
-        total={te.preparacion * 60}
-        enMarcha={prep.enMarcha}
-        etiqueta={["Preparación", "准备"]}
-        onToggle={() => setPrep((pr) => ({ ...pr, enMarcha: !pr.enMarcha && pr.restantes > 0 }))}
-        onReset={() => setPrep({ restantes: te.preparacion * 60, enMarcha: false })}
-      />
-    ) : tiempoTotal ? (
-      <Reloj
-        modo={modo}
-        restantes={tiempos[b] ?? tiempoTotal}
-        total={tiempoTotal}
-        enMarcha={relojEnMarcha}
-        onToggle={modoExamen ? undefined : () => setRelojEnMarcha((v) => !v)}
-        onReset={modoExamen ? undefined : () => setTiempos((t) => ({ ...t, [b]: tiempoTotal }))}
-      />
-    ) : null;
-  const preguntas = (num, tarea, { audioDe, textosLetras } = {}) => {
-    const breves = textosPorPregunta(tarea);
-    return (tarea.items || []).map((it, posicion) => {
-      const key = `p${num}-${tarea.num}-${it.num}`;
-      const revelada = reveladaItem(key, num);
-      return (
-        <PreguntaSX
-          key={key}
-          id={`q-${key}`}
-          item={it}
-          texto={breves?.[posicion]}
-          textosLetras={textosLetras}
-          audio={audioDe?.(posicion)}
-          valor={j[key]}
-          onSelect={(v) => {
-            if (revelada) return;
-            q(key, v);
-            setActual(key);
-          }}
-          revelada={revelada}
-          modoExamen={modoExamen}
-          actual={actual === key}
-          onFoco={() => setActual(key)}
-          onComprobar={() => setComprobadas((c) => ({ ...c, [key]: true }))}
-          onReintentar={
-            !modoExamen && !corregidaPrueba(num) && !U
-              ? () => {
-                  setComprobadas((c) => {
-                    const x = { ...c };
-                    delete x[key];
-                    return x;
-                  });
-                  setJ((v) => {
-                    const x = { ...v };
-                    delete x[key];
-                    return x;
-                  });
-                }
-              : undefined
-          }
-          onVerTexto={num === 1 && tieneMaterial(tarea) ? (frase) => resaltarFrase(hojaRef.current, frase) : undefined}
-        />
-      );
-    });
-  };
-  const quedan = tiempos[b] ?? tiempoTotal;
-  const miniReloj = tiempoTotal && b !== "p4" && !corregidaPrueba(numPrueba) && (
-    <span className="exs-mini-reloj" aria-hidden="true">
-      <ClockIcon size={16} /> {formatoReloj(quedan)}
-    </span>
-  );
-  const numActual = actual && tareaActual?.items?.find((it) => `p${numPrueba}-${tareaActual.num}-${it.num}` === actual)?.num;
-  const donde = pruebaActual && tareaActual ? <Donde tarea={idxTarea + 1} de={tareasActuales.length} pregunta={numActual} /> : null;
-  const nombreSiguiente = (p) => (p.tarea === tareaActual?.num ? [`Pregunta ${p.num}`, `第${p.num}题`] : [`Tarea ${p.tarea}, pregunta ${p.num}`, `任务${p.tarea}第${p.num}题`]);
+    b === "p4" && te?.preparacion
+      ? { restantes: prep.restantes, total: te.preparacion * 60, enMarcha: prep.enMarcha, etiqueta: ["preparación", "准备"], onToggle: () => setPrep((pr) => ({ ...pr, enMarcha: !pr.enMarcha && pr.restantes > 0 })) }
+      : tiempoTotal
+        ? { restantes: tiempos[b] ?? tiempoTotal, total: tiempoTotal, enMarcha: relojEnMarcha, onToggle: modoExamen ? undefined : () => setRelojEnMarcha((v) => !v) }
+        : null;
   const botonClaves = (num) =>
     (!modoExamen || corregidaPrueba(num)) && (
       <button type="button" className="sx-btn sx-btn-papel sx-btn-sm de34s-claves" aria-pressed={U} onClick={() => setU_1((v) => !v)}>
@@ -1172,46 +1058,6 @@ function IaComponent() {
         <RotateCcwIcon size={16} /> Rehacer · <span className="sx-zh" lang="zh-CN">重做</span>
       </button>
     );
-  // Barra pegada arriba: preguntas de la tarea (saltar a cada una), avance y corrección
-  const barraAcciones = (num) => {
-    const res = num === 1 ? Q : W;
-    const ts = c_2(examen, num)?.tareas || [];
-    const respondidas = ts.flatMap((t) => clavesDe(num, t)).filter((k) => j[k] !== undefined).length;
-    const corregida = corregidaPrueba(num);
-    const sig = siguienteDe(num);
-    return (
-      <TiraPreguntas
-        donde={donde}
-        reloj={miniReloj}
-        onMapa={() => setHoja("mapa")}
-        actual={actual}
-        onIr={irAPregunta}
-        items={(tareaActual?.items || []).map((it) => {
-          const key = `p${num}-${tareaActual.num}-${it.num}`;
-          return { key, num: it.num, estado: estadoItem(key, num, it) };
-        })}
-        hechas={corregida ? res.bien : respondidas}
-        total={res.total}
-        corregida={corregida}
-      >
-        {botonClaves(num)}
-        {sig && (
-          <button type="button" className={`sx-btn sx-btn-sm ${corregida ? "sx-btn-papel" : "sx-btn-laca"}`} onClick={() => irAPregunta(sig.key)}>
-            {corregida ? "Siguiente fallo · 下一错题" : nombreSiguiente(sig).join(" · ")} <ArrowRightIcon size={16} />
-          </button>
-        )}
-        {corregida ? (
-          <button type="button" className="sx-btn sx-btn-oro sx-btn-sm" onClick={() => cambiarPrueba("claves")}>
-            <GraduationCapIcon size={16} /> Ver la nota · <span className="sx-zh" lang="zh-CN">查看成绩</span>
-          </button>
-        ) : (
-          <button type="button" className={`sx-btn sx-btn-sm ${sig ? "sx-btn-papel" : "sx-btn-laca"}`} onClick={() => entregar(num)}>
-            <CircleCheckIcon size={16} /> {modoExamen ? "Entregar · 交卷" : "Corregir · 批改"}
-          </button>
-        )}
-      </TiraPreguntas>
-    );
-  };
   const pieTareas = () => {
     const orden = ["p1", "p2", "p3", "p4", "claves"];
     const siguientePrueba = orden[orden.indexOf(b) + 1];
@@ -1238,59 +1084,6 @@ function IaComponent() {
       </div>
     );
   };
-  // Móvil y tableta: mapa a la izquierda y, junto al pulgar, lo que toca hacer ahora
-  const barraMovil = () => {
-    const hayMasTareas = idxTarea < tareasActuales.length - 1;
-    const boton = (etiqueta, zh, onClick, Icono, clase = "sx-btn-laca") => (
-      <button type="button" className={`sx-btn ${clase}`} onClick={onClick}>
-        {etiqueta} <span lang="zh-CN">{zh}</span> {Icono && <Icono size={18} />}
-      </button>
-    );
-    if (numPrueba <= 2) {
-      const corregida = corregidaPrueba(numPrueba);
-      const todas = tareasDe(numPrueba).flatMap((t) => t.preguntas);
-      const sig = siguienteDe(numPrueba);
-      const porComprobar = actual && j[actual] !== undefined && !modoExamen && !U && !comprobadas[actual] && !corregida;
-      return (
-        <div className="sx-bnav de34s-barra gm-no-adapt">
-          <BotonMapa hechas={todas.filter((p) => (corregida ? p.estado === "ok" : p.estado)).length} total={todas.length} accion={!corregida && sig ? (modoExamen ? ["Entregar", "交卷"] : ["Corregir", "批改"]) : null} onClick={() => setHoja("mapa")} />
-          {corregida ? (
-            <>
-              {sig && boton("Fallo", "下一错题", () => irAPregunta(sig.key), ArrowRightIcon, "sx-btn-papel")}
-              {boton("Ver la nota", "成绩", () => cambiarPrueba("claves"))}
-            </>
-          ) : porComprobar ? (
-            <>
-              {boton("Comprobar", "检查", () => setComprobadas((c) => ({ ...c, [actual]: true })), undefined, "sx-btn-papel")}
-              {sig ? boton("Siguiente", "下一题", () => irAPregunta(sig.key), ArrowRightIcon) : boton("Corregir", "批改", () => entregar(numPrueba))}
-            </>
-          ) : sig ? (
-            boton(...nombreSiguiente(sig), () => irAPregunta(sig.key), ArrowRightIcon)
-          ) : (
-            boton(modoExamen ? "Entregar" : "Corregir", modoExamen ? "交卷" : "批改", () => entregar(numPrueba))
-          )}
-        </div>
-      );
-    }
-    const vacia = !(E[`${numPrueba === 3 ? "esc" : "oral"}-${tareaActual?.num}`] || "").trim();
-    const irATrabajo = () => {
-      const zona = salaRef.current?.querySelector(numPrueba === 3 ? ".sx-lienzo" : ".sx-estudio");
-      zona?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "start" });
-      if (numPrueba === 3) zona?.querySelector("textarea")?.focus({ preventScroll: true });
-    };
-    const seguir = hayMasTareas ? [`Tarea ${idxTarea + 2}`, `任务${idxTarea + 2}`, () => cambiarTarea(idxTarea + 1)] : numPrueba === 3 ? ["Oral", "口语", () => cambiarPrueba(4)] : ["Ver la nota", "成绩", () => cambiarPrueba("claves")];
-    return (
-      <div className="sx-bnav de34s-barra gm-no-adapt">
-        {idxTarea > 0 && (
-          <button type="button" className="sx-btn sx-btn-papel mini" aria-label="Tarea anterior · 上一项" onClick={() => cambiarTarea(idxTarea - 1)}>
-            <ArrowLeftIcon size={18} />
-          </button>
-        )}
-        {vacia && boton(numPrueba === 3 ? "Escribir" : "Hablar", numPrueba === 3 ? "写作" : "开口说", irATrabajo)}
-        {boton(...seguir, ArrowRightIcon, vacia ? "sx-btn-papel" : "sx-btn-laca")}
-      </div>
-    );
-  };
   const tabsTareas = (
     <TareasTabs
       activa={idxTarea}
@@ -1305,173 +1098,214 @@ function IaComponent() {
       }))}
     />
   );
+  // ===== Sala nueva: una pregunta cada vez
+  const tareasHoja = numPrueba <= 2 ? tareasDe(numPrueba) : [];
+  const todasPreguntas = tareasHoja.flatMap((t) => t.preguntas);
+  const corregida = corregidaPrueba(numPrueba);
+  const posicion = Math.max(0, clavesTarea.indexOf(claveActual));
+  const item = numPrueba <= 2 ? tareaActual?.items?.[posicion] : null;
+  const revelada = !!item && reveladaItem(claveActual, numPrueba);
+  const elegir = (i) => {
+    if (!item || revelada) return;
+    q(claveActual, i);
+    setActual(claveActual);
+  };
+  const comprobar = () => {
+    if (!item || revelada || modoExamen || j[claveActual] === undefined) return;
+    setActual(claveActual);
+    setComprobadas((c) => ({ ...c, [claveActual]: true }));
+  };
+  const lugar = todasPreguntas.findIndex((p) => p.key === claveActual);
+  const previa = todasPreguntas[lugar - 1];
+  const proxima = todasPreguntas[lugar + 1];
+  const nombreEntrega = modoExamen ? ["Entregar", "交卷"] : ["Corregir", "批改"];
+  const anterior = { fin: !previa, onClick: () => previa && irAPregunta(previa.key) };
+  const siguiente = proxima
+    ? { es: proxima.tarea === tareaActual?.num ? "Siguiente" : `Tarea ${proxima.tarea}`, zh: proxima.tarea === tareaActual?.num ? "下一题" : `任务${proxima.tarea}`, onClick: () => irAPregunta(proxima.key) }
+    : corregida
+      ? { es: "Ver la nota", zh: "成绩", onClick: () => cambiarPrueba("claves") }
+      : { es: nombreEntrega[0], zh: nombreEntrega[1], onClick: () => entregar(numPrueba) };
+  // El dorado es de «Siguiente»; con todo contestado y sin entregar, pasa a «Entregar / Corregir»
+  const contestadas = todasPreguntas.filter((p) => j[p.key] !== undefined).length;
+  const completa = todasPreguntas.length > 0 && contestadas === todasPreguntas.length && !corregida;
+  if (completa ? proxima : !proxima && !corregida) siguiente.madera = true;
+  // Progreso: la perla del pergamino (y, sin pergamino, el hilo de la viga). En escritura, palabras de la tarea frente al mínimo pedido.
+  const progreso =
+    numPrueba <= 2
+      ? contestadas / Math.max(1, todasPreguntas.length)
+      : numPrueba === 3
+        ? tareaActual?.minPalabras
+          ? Math.min(1, Math.floor((d(E[`esc-${tareaActual.num}`] || "") / tareaActual.minPalabras) * 12) / 12) // a saltos: no baila con cada palabra
+          : null
+        : null;
+  const reintentar =
+    !modoExamen && !corregida && !U
+      ? () => {
+          const sin = (obj) => Object.fromEntries(Object.entries(obj).filter(([k]) => k !== claveActual));
+          setActual(claveActual);
+          setComprobadas(sin);
+          setJ(sin);
+        }
+      : undefined;
+  const otroFallo = corregida ? siguienteDe(numPrueba) : null;
+  // En las tareas en que cada letra se usa una sola vez, dónde está puesta ya cada una
+  const deLetras = esDeLetras(item);
+  const usadas = {};
+  if (deLetras && item.opciones.length > tareaActual.items.length) {
+    tareaActual.items.forEach((it, i) => {
+      if (clavesTarea[i] !== claveActual && j[clavesTarea[i]] !== undefined) usadas[letraDe(it, j[clavesTarea[i]])] = it.num;
+    });
+  }
+  const conHuecos = numPrueba === 1 && ["huecos", "fragmentos"].includes(tareaActual?.tipo) && !!tareaActual.texto;
+  const fragmentos = numPrueba === 1 && deLetras && tareaActual.material?.fragmentos?.length ? Object.fromEntries(tareaActual.material.fragmentos.map((fr) => [fr.letra, fr.texto])) : null;
+  const breve = numPrueba === 1 && tareaActual ? textosPorPregunta(tareaActual)?.[posicion] : null;
+  const elegirLetra = (L) => elegir(item.opciones.findIndex((op) => String(op).trim() === L));
+  const pregunta = item && (
+    <Pregunta
+      key={claveActual}
+      item={item}
+      num={posicion + 1}
+      de={clavesTarea.length}
+      tarea={idxTarea + 1}
+      valor={j[claveActual]}
+      revelada={revelada}
+      modoExamen={modoExamen}
+      textos={numPrueba === 2 ? audio.textos : fragmentos}
+      usadas={usadas}
+      falta={
+        numPrueba === 2 && deLetras && !audio.textos ? (
+          <>Este modelo no trae el texto de las opciones. <span lang="zh-CN">本卷缺少各选项的文字。</span></>
+        ) : null
+      }
+      onElegir={(i) => {
+        elegir(i);
+        if (numPrueba === 1 && deLetras && !fragmentos) verEnRollo(hojaRef.current, hojaRef.current?.querySelector(`[data-letra="${letraDe(item, i)}"]`));
+      }}
+      onComprobar={comprobar}
+      onReintentar={reintentar}
+      onVerTexto={numPrueba === 1 && !conHuecos ? (frase) => resaltarFrase(hojaRef.current, frase) : undefined}
+      onSiguienteFallo={otroFallo && otroFallo.key !== claveActual ? () => irAPregunta(otroFallo.key) : undefined}
+      onConsigna={() => setHoja("consigna")}
+      anterior={anterior}
+      siguiente={siguiente}
+    />
+  );
+  // Teclado: A, B, C… o 1, 2, 3… eligen; Intro comprueba; las flechas cambian de pregunta
+  teclasRef.current = (e) => {
+    if (!item || hoja || borrar || vistaImpresion || imprimir || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("textarea, input, [role=dialog]")) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      const otra = e.key === "ArrowRight" ? proxima : previa;
+      if (otra) {
+        e.preventDefault();
+        irAPregunta(otra.key);
+      }
+      return;
+    }
+    if (e.key === "Enter" && !e.target.closest?.("button:not([role=radio]), a")) {
+      if (j[claveActual] === undefined) return;
+      e.preventDefault();
+      comprobar();
+      return;
+    }
+    const orden = ordenDe(item);
+    const k = e.key.toUpperCase();
+    const i = /^[1-9]$/.test(k) ? orden[Number(k) - 1] : orden.find((o) => letraDe(item, o) === k);
+    if (i !== undefined && !revelada) {
+      e.preventDefault();
+      elegir(i);
+      // El foco pasa a la opción: así Intro comprueba, y no repite el último botón pulsado
+      document.querySelector(`.de34n-op[data-opcion="${i}"]`)?.focus({ preventScroll: true });
+    }
+  };
+  // Escritura
+  const claveEsc = numPrueba === 3 && tareaActual ? `esc-${tareaActual.num}` : null;
+  const textoEsc = (claveEsc && E[claveEsc]) || "";
+  const corregirEsc = async () => {
+    await Ce(claveEsc, textoEsc, "escritura", tareaActual);
+    setHoja((h) => h || "correccion");
+  };
+  const escritoBastante = progreso === null ? !!textoEsc.trim() : progreso >= 1;
+  const otraTarea = idxTarea < tareasActuales.length - 1 ? { es: `Tarea ${idxTarea + 2}`, zh: `任务${idxTarea + 2}`, onClick: () => cambiarTarea(idxTarea + 1) } : numPrueba === 3 ? { es: "Oral", zh: "口语", onClick: () => cambiarPrueba(4) } : { es: "Ver la nota", zh: "成绩", onClick: () => cambiarPrueba("claves") };
+  const tareaPrevia = { fin: idxTarea === 0, onClick: () => cambiarTarea(idxTarea - 1) };
+  const encargo = claveEsc && (
+    <Encargo
+      tarea={tareaActual}
+      marcados={(i) => !!guia[`${claveEsc}-${i}`]}
+      onMarcar={(i) => setGuia((g0) => ({ ...g0, [`${claveEsc}-${i}`]: !g0[`${claveEsc}-${i}`] }))}
+      audio={tareaActual.material?.guionAudio ? <AudioSuelto rep={rep} id={`p3-${tareaActual.num}`} guion={tareaActual.material.guionAudio} examenClave={claveOficial(examen.nivel || nivel, examen.modelo)} /> : null}
+      onRubrica={f(tareaActual.rubrica) ? () => setHoja("rubrica") : undefined}
+      onModelo={tareaActual.modeloRespuesta ? () => setHoja("modelo") : undefined}
+    />
+  );
+  const accion =
+    numPrueba <= 2
+      ? corregida
+        ? { es: "Ver la nota", zh: "成绩", onClick: () => cambiarPrueba("claves") }
+        : { es: nombreEntrega[0], zh: nombreEntrega[1], oro: completa, onClick: () => entregar(numPrueba) }
+      : null;
+  const perla = <Perla key={`perla-${numPrueba}`} progreso={progreso} />;
+  const pruebasCabecera = [...examen.pruebas.map((pr) => ({ id: pr.prueba, hecho: pruebaHecha(pr.prueba) })), { id: "claves", hecho: apto === true }];
   return (
-    <StarfieldBackground>
-      <div className="sx de34s" ref={salaRef} onKeyDown={navTeclas}>
-        <MarcoExamen
-          prueba={numPrueba}
-          codigo={`${nivel} · ${String(examen.modelo).padStart(2, "0")}`}
-          tema={examen.temaCentral}
-          volverA={`/oficial/${nivel}`}
-          modo={modo}
-          onModo={cambiarModo}
-          reloj={reloj}
-          onPdf={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}
-          onPrueba={cambiarPrueba}
-          donde={donde}
-          onOpciones={() => setHoja("opciones")}
-          pruebas={[
-            ...examen.pruebas.map((pr) => ({ id: pr.prueba, min: pr.duracion, progreso: progresoPrueba(pr.prueba), hecho: pruebaHecha(pr.prueba) })),
-            { id: "claves", progreso: [1, 2, 3, 4].filter(pruebaHecha).length / 4, hecho: apto === true },
-          ]}
-        />
-        <div key={`${b}-${idxTarea}`} className="sx-sala">
-          {numPrueba !== "claves" && tabsTareas}
-          {(numPrueba === 1 || numPrueba === 2) && tareaActual && (
+    <>
+      <CapaSala nivel={nivel} prueba={numPrueba} raiz={salaRef} data-largo={numPrueba === 1 && largo ? "" : undefined} data-texto={numPrueba === 2 && textoAudio && (!modoExamen || O) ? "" : undefined} data-entrada="lista" style={{ "--avance": Math.round((progreso || 0) * 100) / 100 }}>
+        <Viga nivel={nivel} modelo={examen.modelo} volverA={`/oficial/${nivel}`} modo={modo} prueba={numPrueba} tarea={tareaActual ? idxTarea + 1 : 0} tareas={tareasActuales.length} pruebas={pruebasCabecera} onPrueba={cambiarPrueba} reloj={reloj} accion={accion} onMenu={() => setHoja("opciones")} />
+        <main className="de34n-escena">
+          {numPrueba === 1 && item && (
             <>
-              {barraAcciones(numPrueba)}
-              <Instrucciones sello={cfgPrueba.glifo} texto={tareaActual.instrucciones} />
-              {numPrueba === 1 ? (
-                tieneMaterial(tareaActual) ? (
-                  <div className="sx-split">
-                    <MaterialLectura tarea={tareaActual} zoom={zoom} setZoom={setZoom} hojaRef={hojaRef} />
-                    <div className="sx-qs">{preguntas(1, tareaActual)}</div>
-                  </div>
-                ) : (
-                  <div className="sx-qs sx-unacol">{preguntas(1, tareaActual)}</div>
-                )
-              ) : (
-                <TareaAuditiva
-                  key={`audio-${tareaActual.num}`}
-                  rep={rep}
-                  tarea={tareaActual}
-                  examenClave={claveOficial(examen.nivel || nivel, examen.modelo)}
-                  modoExamen={modoExamen && !O}
-                  preguntas={(opciones) => preguntas(2, tareaActual, opciones)}
-                />
-              )}
-              {pieTareas()}
+              {ancha && <PanelLectura zoom={zoom} setZoom={setZoom} onConsigna={() => setHoja("consigna")} />}
+              <div className="de34n-centro">
+              <Pliego
+                key={`${tareaActual.num}${breve ? `-${posicion}` : ""}`}
+                tarea={tareaActual}
+                breve={breve}
+                zoom={zoom}
+                setZoom={setZoom}
+                hojaRef={hojaRef}
+                actual={claveActual}
+                onIr={irAPregunta}
+                largo={largo}
+                setLargo={setLargo}
+                huecos={conHuecos ? tareaActual.items.map((it, i) => ({ key: clavesTarea[i], num: it.num, estado: estadoItem(clavesTarea[i], 1, it), puesto: j[clavesTarea[i]] === undefined ? "" : fragmentos ? letraDe(it, j[clavesTarea[i]]) : it.opciones[j[clavesTarea[i]]] })) : null}
+                letras={deLetras && !fragmentos ? { onElegir: revelada ? undefined : elegirLetra, elegida: j[claveActual] === undefined ? null : letraDe(item, j[claveActual]), correcta: revelada ? letraDe(item, item.correcta) : null, usadas } : null}
+              />
+              {perla}
+              </div>
+              {pregunta}
             </>
           )}
-          {numPrueba === 3 && tareaActual && (() => {
-            const a = tareaActual;
-            const o = `esc-${a.num}`;
-            const palabras = d(E[o]);
-            const mat = a.material;
-            return (
-              <>
-                <Instrucciones sello="写" texto={a.instrucciones || a.titulo} zh="写下你的回答，然后点击“批改”。每次批改计入每周5次额度。" />
-                <div className="sx-escritorio">
-                  <div className="sx-encargo">
-                    {(a.situacion || a.destinatario || a.proposito) && (
-                      <div className="sx-cartela">
-                        {a.situacion && (
-                          <div>
-                            <div className="k">Situación · <span lang="zh-CN">情境</span></div>
-                            <p>{a.situacion}</p>
-                          </div>
-                        )}
-                        {a.destinatario && (
-                          <div>
-                            <div className="k">Para · <span lang="zh-CN">收件人</span></div>
-                            <p>{a.destinatario}</p>
-                          </div>
-                        )}
-                        {a.proposito && (
-                          <div>
-                            <div className="k">Propósito · <span lang="zh-CN">目的</span></div>
-                            <p>{a.proposito}</p>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    {mat && (mat.contenido || mat.guionAudio) && (
-                      <div className="sx-sobre">
-                        <div className="sx-sobre-de">
-                          {mat.tipo === "audio" ? "Estímulo oral · 听力材料" : "Texto de partida · 阅读材料"}
-                          {mat.palabras ? ` · ${mat.palabras} palabras` : ""}
-                        </div>
-                        {mat.contenido && <TextoDele texto={mat.contenido} variante={mat.tipo === "audio" ? "guion" : "compacto"} />}
-                        {mat.guionAudio && (
-                          <AudioSuelto rep={rep} id={`p3-${a.num}`} guion={mat.guionAudio} examenClave={claveOficial(examen.nivel || nivel, examen.modelo)} />
-                        )}
-                      </div>
-                    )}
-                    {(a.puntosGuia || []).length > 0 && (
-                      <div className="sx-bambu">
-                        <div className="sx-bambu-k">
-                          <span>
-                            Puntos guía · <span lang="zh-CN">写作要点</span>
-                          </span>
-                          <span>
-                            {a.puntosGuia.filter((_x, i) => guia[`${o}-${i}`]).length} / {a.puntosGuia.length}
-                          </span>
-                        </div>
-                        {a.puntosGuia.map((pg, i) => (
-                          <button key={i} type="button" className="sx-slip" aria-pressed={!!guia[`${o}-${i}`]} onClick={() => setGuia((g0) => ({ ...g0, [`${o}-${i}`]: !g0[`${o}-${i}`] }))}>
-                            <span className="sl">{guia[`${o}-${i}`] ? "✓" : ""}</span>
-                            <span className="tx">{pg}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <div className="sx-lienzo">
-                      <div className="sx-lienzo-cab">
-                        <span>
-                          Tu respuesta · <span lang="zh-CN">你的作文</span>
-                        </span>
-                        <span>Se guarda solo · 自动保存</span>
-                      </div>
-                      <textarea
-                        className="sx-renglones"
-                        value={E[o] || ""}
-                        onChange={(ev) => setE((le) => ({ ...le, [o]: ev.target.value }))}
-                        placeholder="Escribe aquí tu texto en español… · 在此用西班牙语写作…"
-                        aria-label={`Tu respuesta a la tarea ${a.num} · 你的作文`}
-                        spellCheck={false}
-                      />
-                      <PincelPalabras palabras={palabras} minimo={a.minPalabras} maximo={a.maxPalabras} />
-                      <div className="sx-iabar">
-                        <CuotaIA />
-                        <button type="button" className="sx-btn sx-btn-laca" onClick={() => Ce(o, E[o] || "", "escritura", a)} disabled={isCorrecting || !(E[o] || "").trim()}>
-                          {isCorrecting ? <LoaderCircleIcon size={16} className="animate-spin" /> : <SparklesIcon size={16} />}
-                          {isCorrecting ? "Corrigiendo… · 批改中" : "Corregir · 批改"}
-                        </button>
-                      </div>
-                    </div>
-                    {P[o] && (
-                      <div className="sx-veredicto">
-                        <C_2 data={P[o]} />
-                      </div>
-                    )}
-                  </div>
-                </div>
-                {f(a.rubrica) && (
-                  <details className="sx-plegable">
-                    <summary>
-                      <TargetIcon size={16} /> Rúbrica de evaluación · <span lang="zh-CN">评分标准</span>
-                    </summary>
-                    <div>
-                      <VeComponent rubrica={a.rubrica || []} color={p.glow} />
-                    </div>
-                  </details>
-                )}
-                {a.modeloRespuesta && (
-                  <details className="sx-plegable">
-                    <summary>
-                      <GraduationCapIcon size={16} /> Modelo de respuesta · <span lang="zh-CN">参考范文</span>
-                    </summary>
-                    <div>
-                      <TextoDele texto={a.modeloRespuesta} variante="compacto" />
-                    </div>
-                  </details>
-                )}
-                {pieTareas()}
-              </>
-            );
-          })()}
+          {numPrueba === 2 && item && (
+            <Auditiva key={tareaActual.num} rep={rep} audio={audio} posicion={posicion} onPosicion={(i) => clavesTarea[i] && irAPregunta(clavesTarea[i])} texto={textoAudio} setTexto={setTextoAudio} cerrado={modoExamen && !O} perla={perla}>
+              {pregunta}
+            </Auditiva>
+          )}
+          {claveEsc && (
+            <>
+              {ancha && <PanelEscritura onRubrica={f(tareaActual.rubrica) ? () => setHoja("rubrica") : undefined} onModelo={tareaActual.modeloRespuesta ? () => setHoja("modelo") : undefined} />}
+              <div className="de34n-centro">
+              <PergaminoEscrito
+                key={claveEsc}
+                tareas={tareasActuales.map((t) => ({ num: t.num, hecha: !!P[`esc-${t.num}`] }))}
+                activa={idxTarea}
+                onTarea={cambiarTarea}
+                valor={textoEsc}
+                onValor={(v) => setE((le) => ({ ...le, [claveEsc]: v }))}
+                etiqueta={`Tu respuesta a la tarea ${tareaActual.num} · 你的作文`}
+                onEncargo={() => setHoja("encargo")}
+                puntos={(tareaActual.puntosGuia || []).length}
+                hechos={(tareaActual.puntosGuia || []).filter((_x, i) => guia[`${claveEsc}-${i}`]).length}
+              />
+              {perla}
+              </div>
+              <section className="de34n-col" aria-label="Qué tienes que escribir · 写作要求">
+                <div key={claveEsc} className="de34n-col-corre">{encargo}</div>
+              </section>
+            </>
+          )}
+          {(numPrueba === 4 || numPrueba === "claves") && (
+            <div className="light-page light-legacy de34n-clasica" ref={clasicaRef} tabIndex={0} role="region" aria-label={cfgPrueba.titulo}>
+              <div className="sx de34s">
+                <div key={`${b}-${idxTarea}`} className="sx-sala">
+          {numPrueba === 4 && tabsTareas}
           {numPrueba === 4 && tareaActual && (() => {
             const a = tareaActual;
             const o = `oral-${a.num}`;
@@ -1692,12 +1526,91 @@ function IaComponent() {
               </div>
             </>
           )}
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+        {numPrueba <= 2 && (
+          <Atril
+            tareas={tareasHoja}
+            activa={tareaActual?.num}
+            actual={claveActual}
+            hechas={todasPreguntas.filter((p) => (corregida ? p.estado === "ok" : p.estado)).length}
+            total={todasPreguntas.length}
+            corregida={corregida}
+            onIr={irAPregunta}
+            onTarea={(num) => cambiarTarea(tareasActuales.findIndex((t) => t.num === num))}
+            onHoja={() => setHoja("mapa")}
+          />
+        )}
+        {claveEsc && (
+          <ReglaPalabras palabras={d(textoEsc)} minimo={tareaActual.minPalabras} maximo={tareaActual.maxPalabras}>
+            {P[claveEsc] && (
+              <button type="button" className="de34n-lac negra" onClick={() => setHoja("correccion")}>
+                <span>Ver corrección <span lang="zh-CN">批改结果</span></span>
+              </button>
+            )}
+            <button type="button" className={`de34n-lac de34n-corr ${escritoBastante ? "oro" : "negra"}`} onClick={corregirEsc} disabled={isCorrecting || !textoEsc.trim()}>
+              {isCorrecting ? <LoaderCircleIcon size={19} className="animate-spin" /> : <SparklesIcon size={19} />}
+              <span>{isCorrecting ? "Corrigiendo…" : "Corregir"} <span lang="zh-CN">{isCorrecting ? "批改中" : "批改"}</span></span>
+            </button>
+            <button type="button" className={`de34n-lac de34n-sig ${escritoBastante ? "negra" : "oro"}`} onClick={otraTarea.onClick}>
+              <span>{otraTarea.es} <span lang="zh-CN">{otraTarea.zh}</span></span> <ArrowRightIcon size={19} />
+            </button>
+          </ReglaPalabras>
+        )}
+        <BarraPulgar
+          prueba={numPrueba}
+          onPruebas={() => setHoja("pruebas")}
+          anterior={item ? anterior : numPrueba === 4 || claveEsc ? tareaPrevia : null}
+          principal={item ? siguiente : numPrueba === "claves" ? null : otraTarea}
+          oro={
+            item
+              ? modoExamen || corregida || (proxima && todasPreguntas.every((p) => j[p.key] !== undefined)) // todo contestado: a la vista, corregir
+                ? proxima ? { ...accion, manda: completa } : null
+                : { es: "Comprobar", zh: "检查", fin: revelada || j[claveActual] === undefined, onClick: comprobar }
+              : claveEsc
+                ? P[claveEsc] && !isCorrecting
+                  ? { es: "Corrección", zh: "批改结果", onClick: () => setHoja("correccion") }
+                  : { es: isCorrecting ? "Corrigiendo" : "Corregir", zh: isCorrecting ? "批改中" : "批改", fin: isCorrecting || !textoEsc.trim(), manda: escritoBastante, onClick: corregirEsc }
+                : null
+          }
+        />
+      </CapaSala>
+      <HojaInferior abierta={hoja === "pruebas"} onCerrar={cerrarHoja} titulo="Cambiar de prueba" subtitulo="切换科目" className="de34s-hoja">
+        <div className="de34n-lista-pruebas">
+          {pruebasCabecera.map((pr) => (
+            <button key={pr.id} type="button" className="de34s-btn" aria-current={pr.id === numPrueba ? "page" : undefined} onClick={() => { setHoja(null); cambiarPrueba(pr.id); }}>
+              {PRUEBAS_SX[pr.id].es} <span lang="zh-CN">{PRUEBAS_SX[pr.id].zh}</span> {pr.hecho && <CircleCheckIcon size={18} />}
+            </button>
+          ))}
         </div>
-        {numPrueba !== "claves" && barraMovil()}
-        <MiniReproductor rep={rep} />
-      </div>
+      </HojaInferior>
+      <HojaInferior abierta={hoja === "consigna"} onCerrar={cerrarHoja} titulo={`Tarea ${idxTarea + 1}${tareaActual?.titulo ? ` · ${tareaActual.titulo}` : ""}`} subtitulo="答题说明" className="de34s-hoja">
+        <p className="de34s-hoja-texto" style={{ whiteSpace: "pre-line" }}>{tareaActual?.instrucciones}</p>
+      </HojaInferior>
+      <HojaInferior abierta={hoja === "encargo"} onCerrar={cerrarHoja} titulo="Qué tienes que escribir" subtitulo="写作要求" className="de34s-hoja de34n-hoja-encargo">
+        {encargo}
+      </HojaInferior>
+      <HojaInferior abierta={hoja === "rubrica"} onCerrar={cerrarHoja} titulo="Rúbrica de evaluación" subtitulo="评分标准" className="de34s-hoja de34n-hoja-ancha">
+        <VeComponent rubrica={tareaActual?.rubrica || []} color={p.glow} />
+      </HojaInferior>
+      <HojaInferior abierta={hoja === "modelo"} onCerrar={cerrarHoja} titulo="Modelo de respuesta" subtitulo="参考范文" className="de34s-hoja de34n-hoja-ancha">
+        {tareaActual?.modeloRespuesta && <TextoDele texto={tareaActual.modeloRespuesta} variante="compacto" />}
+      </HojaInferior>
+      <HojaInferior abierta={hoja === "correccion"} onCerrar={cerrarHoja} titulo="Corrección" subtitulo="批改结果" className="de34s-hoja de34n-hoja-ancha">
+        {claveEsc && P[claveEsc] ? <div className="light-page light-legacy" style={{ display: "contents" }}><div className="sx sx-veredicto"><C_2 data={P[claveEsc]} /></div></div> : <p className="de34s-hoja-texto">No se ha podido corregir. Tu texto sigue guardado. <span lang="zh-CN">批改未成功，作文已保存。</span></p>}
+        {claveEsc && (
+          <div className="de34s-hoja-acciones">
+            <button type="button" className="sx-btn sx-btn-laca" onClick={corregirEsc} disabled={isCorrecting || !textoEsc.trim()}>
+              {isCorrecting ? <LoaderCircleIcon size={16} className="animate-spin" /> : <SparklesIcon size={16} />} {isCorrecting ? "Corrigiendo… · 批改中" : "Corregir otra vez · 重新批改"}
+            </button>
+          </div>
+        )}
+      </HojaInferior>
       {numPrueba <= 2 && (
-        <MapaPreguntas abierta={hoja === "mapa"} onCerrar={cerrarHoja} titulo={cfgPrueba.titulo} tituloZh={cfgPrueba.tituloZh} tareas={tareasDe(numPrueba)} actual={actual} corregida={corregidaPrueba(numPrueba)} onIr={irAPregunta}>
+        <MapaPreguntas abierta={hoja === "mapa"} onCerrar={cerrarHoja} titulo={cfgPrueba.titulo} tituloZh={cfgPrueba.tituloZh} tareas={tareasDe(numPrueba)} actual={claveActual} corregida={corregidaPrueba(numPrueba)} onIr={irAPregunta}>
           {!corregidaPrueba(numPrueba) && (
             <button type="button" className="sx-btn sx-btn-laca sx-btn-sm" onClick={() => entregar(numPrueba)}>
               <CircleCheckIcon size={16} /> {modoExamen ? "Entregar · 交卷" : "Corregir · 批改"}
@@ -1726,6 +1639,12 @@ function IaComponent() {
               <ClockIcon size={16} /> Reiniciar el reloj · 重置计时
             </button>
           )}
+          {!modoExamen && b === "p4" && te?.preparacion > 0 && (
+            <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" onClick={() => { setPrep({ restantes: te.preparacion * 60, enMarcha: false }); setHoja(null); }}>
+              <ClockIcon size={16} /> Reiniciar la preparación · 重置准备时间
+            </button>
+          )}
+          {numPrueba === 2 && audio.porPregunta && <BotonSeguido rep={rep} pista={audio.pista} />}
           <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" onClick={() => { setHoja(null); setVistaImpresion({ tipo: "oficial", examen, nivel }); }}>
             <FileDownIcon size={16} /> Imprimir / PDF · 打印
           </button>
@@ -1738,106 +1657,60 @@ function IaComponent() {
           <ImpresionExamen examen={examen} nivel={nivel} variante={imprimir} respuestas={j} textos={E} correccionesEsc={P} correccionesOral={K} temaOral={temaOral} puntuacion={puntuacion} />,
           document.body,
         )}
-    </StarfieldBackground>
+    </>
   );
 }
 const NOMBRES_AUDIO = { grupo: ["Audio de la tarea", "本项音频"] };
 const nombreAudio = (segmentos) => (i) => (segmentos.length === 1 ? NOMBRES_AUDIO.grupo : [`Audio ${segmentos[i]?.numero || i + 1}`, `第${segmentos[i]?.numero || i + 1}段音频`]);
 
-// Tarea de la prueba auditiva: el audio va dentro de cada pregunta cuando es suyo; si un audio sirve para varias
-// preguntas (o no consta cuál es de cada una), el reproductor se queda fijo a la vista mientras se responden.
-function TareaAuditiva({ rep, tarea, examenClave, modoExamen, preguntas }) {
-  const { modo, segmentos } = React.useMemo(() => audiosDeTarea(tarea), [tarea]);
-  const enunciados = React.useMemo(() => enunciadosRelacionar(tarea), [tarea]);
-  const pista = React.useMemo(() => ({ id: `p2-${tarea.num}`, segmentos, examenClave, modoExamen, nombre: nombreAudio(segmentos) }), [tarea, segmentos, examenClave, modoExamen]);
+// Los audios de la tarea que se ve. porPregunta: cada pregunta tiene el suyo; si uno sirve para varias (o no consta cuál es
+// de cada una), se queda el mismo mientras se responden.
+function useAudioTarea(tarea, examenClave, modoExamen) {
   React.useEffect(() => {
     cargarVocesDele(); // el índice de voces ya está listo al primer toque
   }, []);
-  const conLetras = (tarea.items || []).some((it) => o(it.opciones));
-  const textosLetras = enunciados.length ? Object.fromEntries(enunciados.map((en) => [en.letra, en.texto])) : null;
-  const bloques = tarea.material?.bloques || [];
-  if (!segmentos.length) {
+  return React.useMemo(() => {
+    const { modo, segmentos } = tarea ? audiosDeTarea(tarea) : { modo: "grupo", segmentos: [] };
+    const letras = tarea ? enunciadosRelacionar(tarea).map((en) => [en.letra, en.texto]) : [];
+    const bloques = (tarea?.material?.bloques || []).map((bl) => [bl.letra, [bl.titulo, bl.texto].filter(Boolean).join(". ")]);
+    return {
+      porPregunta: modo === "pregunta" && segmentos.length > 1,
+      partes: modo === "fijo" && segmentos.length > 1,
+      textos: letras.length ? Object.fromEntries(letras) : bloques.length ? Object.fromEntries(bloques) : null,
+      pista: { id: `p2-${tarea?.num}`, segmentos, examenClave, modoExamen, nombre: nombreAudio(segmentos) },
+    };
+  }, [tarea, examenClave, modoExamen]);
+}
+
+// Gong, pergamino con el texto del audio y pregunta
+function Auditiva({ rep, audio, posicion, onPosicion, texto, setTexto, cerrado, perla, children }) {
+  const { pista, porPregunta, partes } = audio;
+  const [parte, setParte] = React.useState(0);
+  const indice = porPregunta ? posicion : partes ? Math.min(parte, pista.segmentos.length - 1) : 0;
+  // «Todo seguido»: al cambiar de audio pasa a su pregunta. Con las partes, se enseña la que suena.
+  const suena = useDatoReproductor(rep, (e) => (e.pista?.id === pista.id && (partes || (porPregunta && e.seguido)) ? e.indice : -1));
+  const ir = React.useRef(null);
+  ir.current = partes ? setParte : onPosicion;
+  React.useEffect(() => {
+    if (suena >= 0) ir.current(suena);
+  }, [suena]);
+  const abierto = texto && !cerrado;
+  if (!pista.segmentos.length) {
     return (
       <>
-        <Instrucciones sello="!" texto="Este modelo no incluye el guion de audio." zh="该模型未包含音频脚本。" />
-        <div className="sx-qgrid">{preguntas({ textosLetras })}</div>
+        <p className="de34n-oido de34n-aviso">Este modelo no incluye el guion de audio. <span lang="zh-CN">该模型未包含音频脚本。</span></p>
+        {children}
       </>
     );
   }
-  const porPregunta = modo === "pregunta";
-  const lateral = !porPregunta || enunciados.length > 0 || bloques.length > 0;
-  const tarjetas = preguntas({
-    textosLetras,
-    audioDe: porPregunta
-      ? (i) => (
-          <>
-            <ReproductorAudio rep={rep} pista={pista} indice={i} />
-            {/* En modo examen, hasta entregar, el texto está cerrado: se explica una vez en la cabecera */}
-            {!modoExamen && <TranscripcionViva rep={rep} pista={pista} indice={i} />}
-          </>
-        )
-      : undefined,
-  });
   return (
     <>
-      {porPregunta && (
-        <div className="exa-cabecera">
-          <p>
-            Cada pregunta tiene su audio. <span lang="zh-CN">每道题都有自己的音频。</span>
-          </p>
-          <BotonSeguido rep={rep} pista={pista} />
-          {modoExamen && <TextoCerrado />}
-        </div>
-      )}
-      {conLetras && !enunciados.length && (
-        <p className="exa-falta">
-          Este modelo no trae el texto de los enunciados. Escucha los mensajes y mira la solución con «Comprobar».
-          <span lang="zh-CN">本卷缺少各选项的文字。请先听录音，再点“检查”查看答案。</span>
-        </p>
-      )}
-      <div className={lateral ? `exa-mesa ${porPregunta ? "exa-mesa-lista" : "exa-mesa-audio"}` : ""}>
-        {lateral && (
-          <aside className="exa-lado" aria-label={porPregunta ? "Enunciados para relacionar · 配对选项" : "Audio de la tarea · 本项音频"}>
-            {!porPregunta && (
-              <div className="exa-fijo">
-                {segmentos.length > 1 ? <ReproductorPartes rep={rep} pista={pista} /> : <ReproductorAudio rep={rep} pista={pista} variante="grupo" />}
-              </div>
-            )}
-            {!porPregunta && <TranscripcionViva rep={rep} pista={pista} indice={segmentos.length > 1 ? undefined : 0} cerrado={modoExamen} />}
-            {!porPregunta && (
-              <p className="exa-nota">
-                {segmentos.length > 1 ? "Escucha las partes y responde a todas las preguntas." : `Un solo audio para las ${(tarea.items || []).length} preguntas.`}
-                <span lang="zh-CN">{segmentos.length > 1 ? "请听各段音频并回答所有问题。" : `${(tarea.items || []).length} 道题共用一段音频。`}</span>
-              </p>
-            )}
-            {enunciados.length > 0 && (
-              <div className="exa-enunciados">
-                <h3>
-                  Enunciados <span lang="zh-CN">选项</span>
-                </h3>
-                <ul>
-                  {enunciados.map((en) => (
-                    <li key={en.letra}>
-                      <b>{en.letra}</b>
-                      <span>{en.texto}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {bloques.map((bl) => (
-              <div key={bl.letra} className="sx-bloque">
-                <div className="sx-bloque-cab">
-                  <span className="sx-letra">{bl.letra}</span>
-                  {bl.titulo}
-                </div>
-                <TextoDele texto={bl.texto} variante="compacto" />
-              </div>
-            ))}
-          </aside>
-        )}
-        <div className={lateral ? "sx-qs" : "sx-qgrid"}>{tarjetas}</div>
+      <Gong rep={rep} pista={pista} indice={indice} partes={partes} setParte={setParte} cerrado={cerrado} texto={abierto} setTexto={setTexto} onIrAudio={(i) => ir.current(i)} seguido={porPregunta && <BotonSeguido rep={rep} pista={pista} />} />
+      <div className="de34n-centro">
+        {abierto && <PergaminoVivo key={`${pista.id}:${indice}`} rep={rep} pista={pista} indice={indice} />}
+        {abierto && perla}
       </div>
+      {children}
     </>
   );
 }
