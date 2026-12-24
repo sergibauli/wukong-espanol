@@ -14,9 +14,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { aplicarEnunciados } from "./enunciados-dele.mjs";
 
 const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const DIR_OFICIAL = path.join(RAIZ, "src/data/oficial");
+const ENUNCIADOS = path.join(DIR_OFICIAL, "enunciados.json");
 const DIR_NUEVOS = path.join(DIR_OFICIAL, "nuevos");
 const DIR_MODULOS = path.join(RAIZ, "src/data/modulos");
 const LOADER = path.join(RAIZ, "src/lib/oficial-loader.js");
@@ -64,6 +66,8 @@ export default function trozosDatos() {
     if (cacheOficial) return cacheOficial;
     const { normalizarModelo, resumenModelo } = await importar(LOADER);
     const porNivel = {};
+    vigilados.add(ENUNCIADOS);
+    const enunciados = fs.existsSync(ENUNCIADOS) ? JSON.parse(fs.readFileSync(ENUNCIADOS, "utf8")) : {};
     for (const nivel of NIVELES) {
       const fichero = path.join(DIR_OFICIAL, `oficial-${nivel.toLowerCase()}.js`);
       vigilados.add(fichero);
@@ -78,7 +82,8 @@ export default function trozosDatos() {
         .filter((m) => m?.nivel === nivel);
       const modelos = new Map(); // número de modelo → examen original (el primero que aparezca, como hacía .find)
       const resumen = [];
-      for (const bruto of [...base, ...nuevos]) {
+      for (const original of [...base, ...nuevos]) {
+        const bruto = aplicarEnunciados(original, enunciados);
         const normal = normalizarModelo(bruto, nivel);
         resumen.push(resumenModelo(normal));
         if (Number.isFinite(normal.modelo) && !modelos.has(normal.modelo)) modelos.set(normal.modelo, bruto);
