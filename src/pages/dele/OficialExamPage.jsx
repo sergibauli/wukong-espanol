@@ -18,7 +18,7 @@ import * as React from "react";
 import TextoDele from "../../components/dele/TextoDele.jsx";
 import { createPortal } from "react-dom";
 import { FileDownIcon } from "lucide-react";
-import { CuotaIA } from "../../components/ui/CuotaIA.jsx";
+import { EstadoIA } from "../../components/ui/EstadoIA.jsx";
 import ImpresionExamen from "../../components/examen/ImpresionExamen.jsx";
 import { CapaImpresion } from "../../components/impresion/BotonImprimir.jsx";
 import { useDescargaProtegida } from "../../components/impresion/PuertaDescarga.jsx";
@@ -1361,7 +1361,7 @@ function IaComponent() {
             <button key={id} type="button" className="de34s-btn" onClick={() => setHoja(id)}>{es} <span lang="zh-CN">{zh}</span></button>
           ))}
         </div>
-        <CuotaIA />
+        <EstadoIA />
       </HojaInferior>
       <HojaInferior abierta={hoja === "cuadernillo"} onCerrar={cerrarHoja} titulo="Cuadernillo del candidato" subtitulo="考生手册" className="de34s-hoja de34n-hoja-ancha">
         {tareaActual?.cuadernilloCandidato && <TextoDele texto={tareaActual.cuadernilloCandidato} variante="compacto" />}

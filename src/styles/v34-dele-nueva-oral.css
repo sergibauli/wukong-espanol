@@ -92,8 +92,6 @@
 .de34no-cajoncitos { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 8); margin-left: calc(var(--u) * 12); }
 .de34n .de34no-cajoncitos .de34no-cajon { padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 15); display: flex; flex-direction: column; justify-content: center; } .de34no-cajoncitos .de34no-cajon::after { display: none; } .de34no-cajoncitos .de34no-cajon b { font-size: max(15px, calc(var(--u) * 15.5)); font-weight: 700; } .de34no-cajoncitos .de34no-cajon::before { border-image-width: calc(var(--u) * 13); }
 .de34no-manda { display: grid; align-content: center; justify-items: stretch; gap: calc(var(--u) * 9); margin-left: calc(var(--u) * 18); }
-.de34no-manda .de34no-cuota { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: max(14px, calc(var(--u) * 15)); color: var(--miel); }
-.de34no-cuota i { width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8dc, #f1c057 55%, #a8651a); box-shadow: 0 1px 2px #000a; } .de34no-cuota i[data-gastada] { background: none; box-shadow: inset 0 0 0 1.5px #d9a55c; }
 
 
 /* lo que no estaba en la lámina */
@@ -107,7 +105,6 @@ textarea.de34no-corre { width: auto; height: auto; padding: calc(var(--u) * 16) 
 textarea.de34no-corre::placeholder { color: #5d3a20; opacity: 1; font-style: italic; }
 .de34no-aviso { position: absolute; z-index: 2; left: calc(var(--u) * 20); right: calc(var(--u) * 20); bottom: calc(var(--u) * 18); padding: 8px 10px; border-radius: 8px; background: #7d0c18; color: #fff6e4; font: 600 14px/1.35 var(--ui); }
 .de34no-manda > div { display: flex; gap: 8px; } .de34no-manda .de34n-lac { flex: 1; padding: 0 10px; }
-.de34no-cuota { white-space: nowrap; }
 .de34no-cajones[style*="--tareas: 4"] > .de34no-cajon { padding-inline: calc(var(--u) * 12) 0; } .de34no-cajones[style*="--tareas: 4"] em { font-size: 14px; gap: 4px; letter-spacing: -.02em; } .de34no-dicho textarea.de34no-corre { -webkit-mask-image: linear-gradient(#0000 2px, #000 14px calc(100% - 16px), #0000); mask-image: linear-gradient(#0000 2px, #000 14px calc(100% - 16px), #0000); }
 .de34no-pestanas:has(:nth-child(4)) button { letter-spacing: -.03em; }
 /* color de base: todo se lee aunque una imagen no llegue */
@@ -180,7 +177,7 @@ textarea.de34no-corre::placeholder { color: #5d3a20; opacity: 1; font-style: ita
   .de34no-incienso .de34no-olla { left: 2px; top: auto; bottom: 26px; } .de34no-varilla, .de34no-brasa { bottom: 82px; height: 80px; } .de34no-humo { display: none; }
   .de34no-examinador { left: auto; right: 6px; top: auto; bottom: 68px; width: 108px; height: 170px; } .de34no-examinador .de34no-mono { --u: .36px; left: 6px; } .de34no-examinador .de34no-hacer { left: 0; right: 0; bottom: 0; min-height: 60px; padding: 0 6px; justify-content: center; text-align: center; font-size: 14px; line-height: 1.15; } .de34no-hacer > svg { display: none; } .de34no-examinador .de34no-hacer small { font-size: 14px; }
   .de34no-cajones { display: flex; height: 48px; bottom: 6px; padding: 0 12px; gap: 6px; } .de34n .de34no-cajon.de34no-cajon { min-width: 0; min-height: 46px; padding: 0 9px; justify-content: center; white-space: nowrap; } .de34no-cajon.de34no-cajon b { font-size: 14px; } .de34no-cajon::after, .de34no-cajon [lang], .de34no-cajon em { display: none; } .de34no-cajon[aria-current] { transform: none; }
-  .de34no-cajoncitos { grid-template-columns: none; grid-auto-flow: column; gap: 6px; margin: 0; } .de34no-manda { flex: 1; margin: 0; } .de34no-manda .de34no-cuota { display: none; } .de34n .de34no-manda .de34n-lac { min-height: 46px; font-size: 14px; padding: 0 8px; white-space: nowrap; } .de34no-manda svg { display: none; }
+  .de34no-cajoncitos { grid-template-columns: none; grid-auto-flow: column; gap: 6px; margin: 0; } .de34no-manda { flex: 1; margin: 0; } .de34no-manda .ia37-estado { display: none; } .de34n .de34no-manda .de34n-lac { min-height: 46px; font-size: 14px; padding: 0 8px; white-space: nowrap; } .de34no-manda svg { display: none; }
 }
 
 /* ===== Hojas con contenido heredado (corrección, rúbrica y guion): papel y tinta, en vez de sus verdes y amarillos claros ===== */
