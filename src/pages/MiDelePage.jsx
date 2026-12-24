@@ -88,8 +88,9 @@ export default function MiDelePage() {
   const repaso = leccion && (
     <LessonPlayer
       lesson={leccion}
-      onClose={() => {
-        leccion.steps.forEach((paso) => markReviewed(paso._t));
+      onClose={(resultado) => {
+        // Si se sale a medias (null), esos errores siguen pendientes
+        if (resultado) leccion.steps.forEach((paso) => markReviewed(paso._t));
         setLeccion(null);
         setDatos(getDele());
       }}

@@ -50,7 +50,7 @@ const repasar = (p, raiz, tactil) => p.evaluate(([raiz, tactil]) => {
     if (!visible(e)) continue;
     const r = e.getBoundingClientRect(), n = nombre(e) || e.placeholder || e.querySelector("img[alt]")?.alt || (e.labels?.length ? "x" : "");
     if (!n) muy.add(`sin nombre: ${e.className}`);
-    if (tactil && !e.matches(".un34-tecla") /* 10 letras en 390 px: 31×53, como el teclado del teléfono */ && !/^(checkbox|radio)$/.test(e.type) && (r.height < 43.5 || r.width < 43.5) && getComputedStyle(e).display !== "inline") muy.add(`táctil ${Math.round(r.width)}×${Math.round(r.height)}: ${n} .${String(e.className).split(" ")[0]}`);
+    if (tactil && !e.matches(".un34g-voz") /* 34 px a la vista, 44 al tocar: lleva un ::after más ancho */ && !e.matches(".un34-tecla") /* 10 letras en 390 px: 31×53, como el teclado del teléfono */ && !/^(checkbox|radio)$/.test(e.type) && (r.height < 43.5 || r.width < 43.5) && getComputedStyle(e).display !== "inline") muy.add(`táctil ${Math.round(r.width)}×${Math.round(r.height)}: ${n} .${String(e.className).split(" ")[0]}`);
     if (r.right > innerWidth + 2 && !e.closest("[class*=carril], [class*=fila]") && getComputedStyle(e.parentElement).overflowX === "visible") muy.add(`se sale por la derecha: ${n}`);
   }
   const w = document.createTreeWalker(caja, NodeFilter.SHOW_TEXT);
