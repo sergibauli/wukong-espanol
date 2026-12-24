@@ -2,7 +2,7 @@
    ÚNICO sitio del arte: cambiar una pieza es cambiar su imagen en public/theme/sala/<nivel>/ (o comun/) y su variable aquí.
    Las imágenes salen de scripts/sala-piezas.py (px css = px del fichero / 2); los cortes en 9 trozos van en
    v34-dele-nueva-sala.css junto a cada border-image. El dragón se importa en components/examen/nueva/Dragon.jsx.
-   Para dar a A1, B1 o B2 su fondo definitivo: public/theme/sala/<nivel>/fondo.webp y fondo-movil.webp, y su --sala-fondo. */
+   Para dar a B1 o B2 su fondo definitivo: public/theme/sala/<nivel>/fondo.webp y fondo-movil.webp, y su --sala-fondo. */
 :is(.de34n, .esn) {
   --sala-fondo: url("../../public/theme/sala/a2/fondo.webp"); --sala-fondo-movil: var(--sala-fondo);
   --sala-fondo-sitio: 62% 20%; --sala-fondo-movil-sitio: 50% 50%;
@@ -26,10 +26,10 @@
   --sala-seda: #1a0a1c; /* lo que se ve antes de que llegue el fondo */
 }
 :is(.de34n, .esn)[data-nivel="A1"] {
-  --sala-fondo: url("../../public/theme/mundos/a1-fondo.webp"); --sala-fondo-sitio: 50% 40%; --sala-fondo-movil-sitio: 74% 50%; --sala-seda: #7fae7d;
+  --sala-fondo: url("../../public/theme/sala/a1/fondo.webp"); --sala-fondo-movil: url("../../public/theme/sala/a1/fondo-movil.webp"); --sala-fondo-sitio: 50% 40%; --sala-fondo-movil-sitio: 50% 50%; --sala-seda: #2c4a26;
   --sala-viga: url("../../public/theme/sala/a1/viga.webp"); --sala-viga-movil: url("../../public/theme/sala/a1/viga-movil.webp"); --sala-mesa: url("../../public/theme/sala/a1/mesa.webp");
-  --sala-madera: linear-gradient(180deg, #1d4632, #14382a 58%, #0c261c); --sala-honda: #061510; --sala-filete: #d9b25c;
-  --sala-velo: linear-gradient(180deg, #0c261c59, #0c261c12 34%, #0c261c59);
+  --sala-madera: linear-gradient(180deg, #2b4a22, #1f3a19 58%, #12260f); --sala-honda: #0a1607; --sala-filete: #d9b25c;
+  --sala-velo: linear-gradient(180deg, #12240e4d, #12240e0d 34%, #12240e4d);
 }
 :is(.de34n, .esn)[data-nivel="A2"] { --sala-fondo-movil: url("../../public/theme/sala/a2/fondo-movil.webp"); }
 :is(.de34n, .esn)[data-nivel="B1"] {

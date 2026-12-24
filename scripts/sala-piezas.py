@@ -118,7 +118,7 @@ def tine(m, tono, sat, luz):
 
 viga = abre("viga").crop((0, 0, 2880, 171))
 mesa = abre("mesa")
-for nivel, t in {"a1": (108, 0.8, 0.85), "a2": None, "b1": (141, 0.75, 0.95), "b2": (243, 0.85, 0.95)}.items():
+for nivel, t in {"a1": (72, 0.72, 0.85), "a2": None, "b1": (141, 0.75, 0.95), "b2": (243, 0.85, 0.95)}.items():
     v, s = (viga, mesa) if t is None else (tine(viga, *t), tine(mesa, *t))
     guarda(v.crop((0, 0, 2856, 171)).resize((2142, 128), Image.LANCZOS), f"{nivel}/viga", 62)
     guarda(v.crop((0, 0, 986, 171)), f"{nivel}/viga-movil", 55)
