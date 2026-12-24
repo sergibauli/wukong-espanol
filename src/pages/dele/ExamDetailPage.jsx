@@ -495,9 +495,9 @@ function SalaPractica({ examen, nivel, onDeCero }) {
   const rEje = paso && ficha.eje?.[paso.clave];
   const orillaIA = { es: isCorrecting ? "Corrigiendo" : correccion ? "Corrección" : "Corregir", zh: isCorrecting ? "批改中" : correccion ? "批改结果" : "批改", fin: isCorrecting || !texto.trim(), manda: !correccion && (seccion === "monologo" ? !!texto.trim() && !grabando : bastante), onClick: correccion ? () => setHoja("correccion") : corregirTexto };
   const oro = esTest
-    ? { es: "Comprobar", zh: "检查", fin: !porComprobar, manda: porComprobar, onClick: comprobar }
+    ? revelada ? null : { es: "Comprobar", zh: "检查", fin: !porComprobar, manda: porComprobar, onClick: comprobar }
     : seccion === "ejercicios" && paso
-      ? { es: "Comprobar", zh: "检查", fin: !!rEje?.c || !contestado(paso, rEje?.v), manda: !rEje?.c && contestado(paso, rEje?.v), onClick: () => comprobarEje(paso) }
+      ? rEje?.c ? null : { es: "Comprobar", zh: "检查", fin: !contestado(paso, rEje?.v), manda: contestado(paso, rEje?.v), onClick: () => comprobarEje(paso) }
       : claveTexto
         ? orillaIA
         : null;

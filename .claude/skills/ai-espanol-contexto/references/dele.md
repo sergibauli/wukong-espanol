@@ -11,3 +11,9 @@
 ## Paisajes de los niveles (entrada y mesa de modelos)
 - Las cuatro puertas (`tres/biombo.js`) y la mesa (`components/dele/PaisajeNivel.jsx`) enseñan los mismos fondos 3D que la sala de examen. Se sacan todos con `python3 scripts/sala-arte/paisajes.py` (`sala/<nivel>/paisaje.webp`, `agua.webp` y `sala/comun/puertas.webp`): si cambia un fondo, vuelve a lanzarlo y después `node scripts/esperas-3d.mjs biombo`.
 - El clima (faroles, luciérnagas, chispas, bruma, grullas) es `useClima` de `examen/nueva/Ambiente.jsx`, compartido con la sala. Las grullas no salen en el examen, para no distraer.
+
+## Sala de examen: lo añadido en v36
+- `styles/v36-sala-dele.css` lo importa `nueva/Marco.jsx`: vale para la sala oficial y para la de práctica. Tras tocarlo, mira las dos.
+- `Viga` con `onModo`: el rótulo es el botón que abre Práctica/Examen. `Pregunta` con `tocaComprobar`: lo dorado es «Comprobar»; al comprobar, la columna vuelve arriba y las opciones que no cuentan se ocultan.
+- `useSigueAbajo` (Marco) pone `data-mas` en una columna que sigue por debajo, para desvanecer el borde.
+- `nueva/Plan.jsx`, «Qué te conviene ahora» del resultado: solo datos de ese examen. Con un no apto mira únicamente los grupos que no llegan a 30; «N aciertos más» sale solo si las preguntas bastan en todos ellos. El simulacro que recomienda es el primero del nivel con esa destreza sin terminar.

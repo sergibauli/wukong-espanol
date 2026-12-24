@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, EyeIcon, InfoIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import { explicacionZh, etiquetaOpcion, letra } from "../SalaExamen.jsx";
-import { Zh } from "./Marco.jsx";
+import { Zh, useSigueAbajo } from "./Marco.jsx";
 
 export const esDeLetras = (item) => (item?.opciones || []).length > 1 && item.opciones.every((v) => /^[A-L]$/.test(String(v).trim()));
 /** Letra que se ve de una opción: la suya en las tareas de relacionar, A/B/C en las demás */
@@ -17,26 +17,30 @@ export const ordenDe = (item) => {
  * textos: { letra: texto } si las letras tienen texto propio (enunciados de la auditiva, fragmentos); sin él, y si la
  * pregunta es de letras, salen como teclas y sus textos están en el pergamino.
  */
-export function Pregunta({ item, num, de, tarea, valor, revelada, modoExamen, textos, usadas, falta, onElegir, onComprobar, onReintentar, onVerTexto, onVerGuion, onSiguienteFallo, onConsigna, anterior, siguiente }) {
+export function Pregunta({ item, num, de, tarea, valor, revelada, modoExamen, textos, usadas, falta, onElegir, onComprobar, onReintentar, onVerTexto, onVerGuion, onSiguienteFallo, onConsigna, anterior, siguiente, tocaComprobar }) {
   const [frase, setFrase] = React.useState(false);
   const [sello, setSello] = React.useState(null); // la opción recién elegida: ahí cae el sello
   const caja = React.useRef(null);
+  useSigueAbajo(caja, revelada);
   const letras = esDeLetras(item);
   const teclas = letras && !textos;
   const respondida = valor !== undefined && valor !== null;
   const acierto = revelada && valor === item.correcta;
   const enunciado = String(item.enunciado || "");
-  // Al comprobar, la explicación queda a la vista dentro de la columna
+  // Al comprobar, la columna vuelve arriba: pregunta, tu respuesta, la buena y, debajo, el porqué. El foco no se pierde con la opción apagada
   const antes = React.useRef(revelada);
   React.useEffect(() => {
-    if (revelada && !antes.current) caja.current?.querySelector(".de34n-porque")?.scrollIntoView({ block: "nearest", behavior: "auto" });
+    if (revelada && !antes.current && caja.current) {
+      caja.current.scrollTop = 0;
+      if (document.activeElement === document.body || caja.current.contains(document.activeElement)) caja.current.querySelector("h2")?.focus({ preventScroll: true });
+    }
     antes.current = revelada;
   }, [revelada]);
   const clase = (i) => (!revelada ? (valor === i ? "elegida" : undefined) : i === item.correcta ? "ok" : i === valor ? "ko" : "resto");
   return (
     <section className="de34n-col" aria-label={`Pregunta ${item.num}`}>
       <div className="de34n-col-corre" ref={caja}>
-        <div className="de34n-tablero" data-largo={enunciado.length > 75 ? (enunciado.length > 120 ? 2 : 1) : undefined}>
+        <div className="de34n-tablero" data-revelada={revelada || undefined} data-largo={enunciado.length > 75 ? (enunciado.length > 120 ? 2 : 1) : undefined}>
           <small>
             {tarea ? `Tarea ${tarea} · ` : ""}Pregunta {num} de {de} <Zh>第{num}题</Zh>
             {onConsigna && (
@@ -104,7 +108,7 @@ export function Pregunta({ item, num, de, tarea, valor, revelada, modoExamen, te
           <ArrowLeftIcon size={20} aria-hidden="true" /> <span>Anterior</span>
         </button>
         {!modoExamen && !revelada && (
-          <button type="button" className="de34n-lac negra de34n-comp" disabled={!respondida} onClick={onComprobar}>
+          <button type="button" className={`de34n-lac de34n-comp ${tocaComprobar ? "oro" : "negra"}`} disabled={!respondida} onClick={onComprobar}>
             <span>Comprobar <Zh>检查</Zh></span>
           </button>
         )}

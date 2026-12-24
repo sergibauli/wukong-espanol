@@ -86,7 +86,7 @@ export function Gong({ rep, pista, indice, partes, setParte, cerrado, texto, set
           ))}
         </div>
       )}
-      {cerrado && <p className="de34n-aviso">El texto se abre al entregar: ahora te daría las respuestas. <Zh>交卷后可看原文。</Zh></p>}
+      {cerrado && <p className="de34n-aviso pr36-cerrado">El texto se abre al entregar<span>: ahora te daría las respuestas</span>. <Zh>交卷后可看原文。</Zh></p>}
       {otro >= 0 && (
         <p className="de34n-otro" role="status">
           <button type="button" onClick={() => onIrAudio(otro)}>Suena el audio {pista.segmentos[otro]?.numero || otro + 1} <Zh>正在播放第{otro + 1}段</Zh></button>
