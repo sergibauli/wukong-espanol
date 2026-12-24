@@ -338,7 +338,7 @@ export default function MapaMentalPage() {
           titulo="Mapa mental"
           tituloZh="思维导图"
           sello="图"
-          descripcion="Elige una unidad: ordena su vocabulario en ramas, une español y chino o crea tu propio mapa. · 选择单元：把词汇分到分支、连接中西文，或创作你自己的导图。"
+          descripcion="Cuelga cada palabra de su rama, une español y chino o crea tu propio mapa. · 把词语挂到对应的分支，连接中西文，或自己画导图。"
           onElegir={elegir}
         />
       </div>
