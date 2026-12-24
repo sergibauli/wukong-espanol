@@ -15,11 +15,11 @@ html.de34n-abierta.de34n-abierta.de34n-abierta > body :is(.bottom-nav, .in-mas, 
 .de34n *, .de34n *::before, .de34n *::after { box-sizing: border-box; }
 .de34n > *, .de34n-escena > * { min-width: 0; }
 /* Oral y Nota (.de34n-clasica) conservan sus propios botones y títulos */
-:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar) button, button.de34n-pide { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar) button:disabled { cursor: default; }
+:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar, .de34nn-pagina, .de34no-sala) button, button.de34n-pide { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar, .de34nn-pagina, .de34no-sala) button:disabled { cursor: default; }
 .de34n :is(button, a, [tabindex]):focus-visible { outline: 3px solid #ffd98a; outline-offset: 2px; }
 .de34n-papel :is(button, a, textarea, [tabindex]):focus-visible, .de34n-papel [tabindex]:focus-visible { outline-color: #8a0d18; outline-offset: -2px; }
-:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar) :is(h1, h2, h3, p, ol) { margin: 0; }
+:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar, .de34nn-pagina, .de34no-sala) :is(h1, h2, h3, p, ol) { margin: 0; }
 .de34n [lang="zh-CN"] { font-weight: 450; }
 .de34n svg { flex: none; }
 .de34n-fondo { position: absolute; inset: 0; background: var(--sala-velo), var(--sala-mesa) 50% 100% / 100% calc(max(100vw / 1440, 100vh / 900) * 230) no-repeat, var(--sala-fondo) var(--sala-fondo-sitio) / cover, var(--sala-seda); }

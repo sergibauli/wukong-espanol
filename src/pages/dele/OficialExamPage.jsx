@@ -14,6 +14,7 @@ import {
   EyeOffIcon,
   CircleCheckIcon,
   RotateCcwIcon,
+  Trash2Icon,
   ArrowRightIcon,
   ClipboardListIcon,
   ImageIcon,
@@ -36,7 +37,7 @@ import { PanelLectura, Pliego, verEnRollo } from "../../components/examen/nueva/
 import { Pregunta, esDeLetras, letraDe, ordenDe } from "../../components/examen/nueva/Pregunta.jsx";
 import { Gong, PergaminoVivo } from "../../components/examen/nueva/Gong.jsx";
 import { Encargo, PanelEscritura, PergaminoEscrito, ReglaPalabras } from "../../components/examen/nueva/Escribania.jsx";
-import { ResultadoOficial } from "../../components/examen/ResultadoSala.jsx";
+import { NotaEdicto, estadoNota } from "../../components/examen/nueva/Edicto.jsx";
 import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
 import { HojaInferior } from "../../components/app/HojaInferior.jsx";
 import "../../styles/v14-fix-examenes.css";
@@ -652,6 +653,7 @@ function IaComponent() {
         ...I,
         [a]: w.data ?? null,
       }));
+      if (typeof w.data?.puntuacion === "number") setEstampar("corregir"); // la nota ha cambiado: el sello espera en «Nota»
     },
     [correctText, nivel],
   );
@@ -742,7 +744,7 @@ function IaComponent() {
   // Sala nueva: texto de lectura desenrollado (teléfono), texto del audio abierto y audio elegido a mano
   const [largo, setLargo] = React.useState(false);
   const [textoAudio, setTextoAudio] = React.useState(false);
-  const clasicaRef = React.useRef(null); // Oral y Nota: su hoja se desplaza dentro de la sala
+  const clasicaRef = React.useRef(null); // Oral y Nota: se desplazan dentro de la sala
   const teclasRef = React.useRef(null);
   React.useEffect(() => {
     const alPulsar = (e) => teclasRef.current?.(e);
@@ -1247,7 +1249,7 @@ function IaComponent() {
   const pruebasCabecera = [...examen.pruebas.map((pr) => ({ id: pr.prueba, hecho: pruebaHecha(pr.prueba) })), { id: "claves", hecho: apto === true }];
   return (
     <>
-      <CapaSala nivel={nivel} prueba={numPrueba} raiz={salaRef} data-largo={numPrueba === 1 && largo ? "" : undefined} data-texto={numPrueba === 2 && textoAudio && (!modoExamen || O) ? "" : undefined} data-entrada="lista" style={{ "--avance": Math.round((progreso || 0) * 100) / 100 }}>
+      <CapaSala nivel={nivel} prueba={numPrueba} raiz={salaRef} data-largo={numPrueba === 1 && largo ? "" : undefined} data-texto={numPrueba === 2 && textoAudio && (!modoExamen || O) ? "" : undefined} data-entrada="lista" data-nota={numPrueba === "claves" ? estadoNota(apto) : undefined} style={{ "--avance": Math.round((progreso || 0) * 100) / 100 }}>
         <Viga nivel={nivel} modelo={examen.modelo} volverA={`/oficial/${nivel}`} modo={modo} prueba={numPrueba} tarea={tareaActual ? idxTarea + 1 : 0} tareas={tareasActuales.length} pruebas={pruebasCabecera} onPrueba={cambiarPrueba} reloj={reloj} accion={accion} onMenu={() => setHoja("opciones")} />
         <main className="de34n-escena">
           {numPrueba === 1 && item && (
@@ -1301,7 +1303,47 @@ function IaComponent() {
               </section>
             </>
           )}
-          {(numPrueba === 4 || numPrueba === "claves") && (
+          {numPrueba === "claves" && (
+            <NotaEdicto
+              key={`${pLect}|${pAud}|${pEsc}|${pOral}`}
+              raiz={clasicaRef}
+              pruebas={[1, 2, 3, 4].map((num) => {
+                if (num <= 2) {
+                  const res = num === 1 ? Q : W;
+                  const tareas = tareasDe(num);
+                  return { num, puntos: num === 1 ? pLect : pAud, bien: res.bien, total: res.total, respondidas: tareas.flatMap((t) => t.preguntas).filter((x) => x.estado).length, tareas };
+                }
+                const ts = c_2(examen, num)?.tareas || [];
+                const prefijo = num === 3 ? "esc" : "oral";
+                const corregidas = ts.filter((t) => (num === 3 ? P : K)[`${prefijo}-${t.num}`]).length;
+                const puntos = num === 3 ? pEsc : pOral;
+                return { num, puntos, total: ts.length, corregidas, parcial: puntos !== null && !pruebaHecha(num), respondidas: ts.filter((t) => (E[`${prefijo}-${t.num}`] || "").trim()).length };
+              })}
+              grupo1={grupo1}
+              grupo2={grupo2}
+              minimo={minimo}
+              apto={apto}
+              entrar={estampar !== null}
+              porTiempo={estampar === "tiempo"}
+              onIr={irAPregunta}
+              onPrueba={cambiarPrueba}
+              otroModelo={`/oficial/${nivel}`}
+              onRepetir={empezarDeNuevo}
+              onFallos={() => irAPregunta(clavesFalladas()[0])}
+              masas={[
+                (N || O) && clavesFalladas().length > 0 && { es: "Repetir fallos", zh: "重做错题", Icono: RotateCcwIcon, onClick: repetirFallos },
+                { es: "PDF corregido", zh: "下载批改版", Icono: FileDownIcon, onClick: () => pedirDescarga(() => setImprimir("corregido")) },
+                { es: "Imprimir / PDF", zh: "打印", Icono: FileDownIcon, onClick: () => setVistaImpresion({ tipo: "oficial", examen, nivel }) },
+                apto === null && { es: "Empezar de cero", zh: "全部重来", Icono: Trash2Icon, onClick: empezarDeNuevo },
+              ]}
+            >
+              <div className="sx-claves de34nn-claves">
+                <UeComponent titulo="Claves de lectura · 阅读答案" claves={examen.claves?.lectura || []} tareas={ee?.tareas || []} />
+                <UeComponent titulo="Claves de auditiva · 听力答案" claves={examen.claves?.auditiva || qs(examen, 2)} tareas={se?.tareas || []} />
+              </div>
+            </NotaEdicto>
+          )}
+          {numPrueba === 4 && (
             <div className="light-page light-legacy de34n-clasica" ref={clasicaRef} tabIndex={0} role="region" aria-label={cfgPrueba.titulo}>
               <div className="sx de34s">
                 <div key={`${b}-${idxTarea}`} className="sx-sala">
@@ -1474,58 +1516,6 @@ function IaComponent() {
               </>
             );
           })()}
-          {numPrueba === "claves" && (
-            <>
-              <ResultadoOficial
-                pruebas={[1, 2, 3, 4].map((num) => {
-                  if (num <= 2) {
-                    const res = num === 1 ? Q : W;
-                    const tareas = tareasDe(num);
-                    return { num, puntos: num === 1 ? pLect : pAud, bien: res.bien, total: res.total, respondidas: tareas.flatMap((t) => t.preguntas).filter((x) => x.estado).length, tareas };
-                  }
-                  const ts = c_2(examen, num)?.tareas || [];
-                  const prefijo = num === 3 ? "esc" : "oral";
-                  const corregidas = ts.filter((t) => (num === 3 ? P : K)[`${prefijo}-${t.num}`]).length;
-                  const puntos = num === 3 ? pEsc : pOral;
-                  return { num, puntos, total: ts.length, corregidas, parcial: puntos !== null && !pruebaHecha(num), respondidas: ts.filter((t) => (E[`${prefijo}-${t.num}`] || "").trim()).length };
-                })}
-                grupo1={grupo1}
-                grupo2={grupo2}
-                minimo={minimo}
-                apto={apto}
-                estampar={estampar !== null}
-                porTiempo={estampar === "tiempo"}
-                onIr={irAPregunta}
-                onPrueba={cambiarPrueba}
-                otroModelo={`/oficial/${nivel}`}
-                onRepetir={empezarDeNuevo}
-                onFallos={() => irAPregunta(clavesFalladas()[0])}
-              >
-                <div className="exs-nota-acciones">
-                  {(N || O) && clavesFalladas().length > 0 && (
-                    <button type="button" className="sx-btn sx-btn-papel" onClick={repetirFallos}>
-                      <RotateCcwIcon size={16} /> Repetir fallos · <span className="sx-zh" lang="zh-CN">重做错题</span>
-                    </button>
-                  )}
-                  <button type="button" className="sx-btn sx-btn-papel" onClick={() => pedirDescarga(() => setImprimir("corregido"))}>
-                    <FileDownIcon size={17} /> PDF corregido · <span className="sx-zh" lang="zh-CN">下载批改版</span>
-                  </button>
-                  <button type="button" className="sx-btn sx-btn-papel" onClick={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}>
-                    <FileDownIcon size={17} /> Imprimir / PDF · <span className="sx-zh" lang="zh-CN">打印 / PDF</span>
-                  </button>
-                  {apto === null && (
-                    <button type="button" className="sx-btn sx-btn-papel" onClick={empezarDeNuevo}>
-                      <RotateCcwIcon size={16} /> Empezar de cero · <span className="sx-zh" lang="zh-CN">全部重来</span>
-                    </button>
-                  )}
-                </div>
-              </ResultadoOficial>
-              <div className="sx-claves">
-                <UeComponent titulo="Claves de lectura · 阅读答案" claves={examen.claves?.lectura || []} tareas={ee?.tareas || []} />
-                <UeComponent titulo="Claves de auditiva · 听力答案" claves={examen.claves?.auditiva || qs(examen, 2)} tareas={se?.tareas || []} />
-              </div>
-            </>
-          )}
                 </div>
               </div>
             </div>
