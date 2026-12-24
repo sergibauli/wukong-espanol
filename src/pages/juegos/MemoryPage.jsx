@@ -28,7 +28,7 @@ const reloj = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 // Guiones blandos entre sílabas: en una carta estrecha «Encantado» parte como «Encan-tado»
 const V = "aeiouáéíóúü", C = "bcdfghjklmnñpqrstvwxyz";
-const silabas = (t) => t.replace(new RegExp(`([${V}][${C}]?)(?=(?:[bcdfgkpt][rl]|ch|ll|rr|qu|[${C}])[${V}])`, "gi"), (m, a, i) => (/\S{7,}/.test(t.slice(Math.max(0, t.lastIndexOf(" ", i) + 1)).split(" ")[0]) && i - t.lastIndexOf(" ", i) > 1 ? `${a}\u00AD` : a));
+const silabas = (t) => t.replace(new RegExp(`([${V}][${C}]??)(?=(?:[bcdfgkpt][rl]|ch|ll|rr|qu|[${C}])[${V}])`, "gi"), (m, a, i) => (/\S{7,}/.test(t.slice(Math.max(0, t.lastIndexOf(" ", i) + 1)).split(" ")[0]) && i - t.lastIndexOf(" ", i) > 1 ? `${a}\u00AD` : a));
 
 const Carta = React.memo(function Carta({ carta, indice, estado, tiembla, onLevantar }) {
   const vista = estado !== "oculta";
