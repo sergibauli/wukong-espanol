@@ -7,7 +7,7 @@ import { speakWait, stopSpeak } from "../lesson/fx.js";
 import { useModo } from "../voz/useAltoUtil.js";
 import { escribiendo, sinMovimiento } from "../herramientas/comun.jsx";
 import { Armario } from "./Armario.jsx";
-import { Ficha } from "./Ficha.jsx";
+import { Ficha, soloArticulo } from "./Ficha.jsx";
 import { PiezaFoto, fotoDe } from "./Pieza.jsx";
 import { Paisaje, Vida, estela } from "./Vida.jsx";
 import { NIVELES, cargarDiccionario, useDiccionario } from "./datos.js";
@@ -103,12 +103,12 @@ const Luna = React.memo(function Luna({ mundo }) {
 });
 
 /** Wukong trae el tesoro del cajón tocado al mostrador, con una estela de oro. Solo adorno: el texto de la ficha ya está puesto. */
-function vuela(desde, hasta, tema) {
+function vuela(desde, hasta, tema, es) {
   if (!desde || !hasta || sinMovimiento() || !desde.animate) return;
   const a = desde.getBoundingClientRect(), b = hasta.getBoundingClientRect(), n = document.createElement("i");
   n.className = "bt34-vuelo";
   Object.assign(n.style, { left: `${a.left + a.width / 2 - 70}px`, top: `${a.top + a.height / 2 - 60}px` });
-  if (tema) n.append(Object.assign(new Image(), { src: fotoDe(tema), alt: "", onerror: (ev) => ev.target.remove() }));
+  if (tema) n.append(Object.assign(new Image(), { src: fotoDe(tema, es), alt: "", onerror: (ev) => ev.target.remove() }));
   const caja = hasta.closest(".bt34");
   caja.append(n);
   const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height * 0.5 - a.top - a.height / 2;
@@ -164,10 +164,10 @@ export function Botica({ favoritos }) {
     return delNivel;
   }, [hallado, tema, delTema, vista, guardadas, delNivel]);
   const elegida = p ? porId.get(p) || guardadas.find((e) => e.id === p) : null;
-  const abierta = elegida || (movil ? null : hallado ? lista[0] : dia);
+  const abierta = elegida || (movil ? null : hallado ? (hallado.segura ? lista[0] : null) : dia);
   const enLista = abierta ? lista.findIndex((e) => e.id === abierta.id) : -1;
   // Si la palabra no está en la lista (se llegó por una relacionada), se pasa por orden alfabético
-  const orden = enLista >= 0 ? lista : entradas;
+  const orden = enLista >= 0 || !abierta ? lista : entradas;
   const sitio = enLista >= 0 ? enLista : abierta ? entradas.findIndex((e) => e.id === abierta.id) : -1;
 
   const turno = React.useRef(0);
@@ -184,7 +184,7 @@ export function Botica({ favoritos }) {
       origen.current = desde || null;
       if (desde) campo.current?.blur();
       cambiar({ p: e.id }, movil ? "ficha" : false);
-      if (!movil) vuela(desde, panel.current, e.usos[0]?.tema);
+      if (!movil) vuela(desde, panel.current, e.usos[0]?.tema, e.es);
       else if (!sinMovimiento()) setTimeout(() => { const caja = document.querySelector(".bt34"); if (caja?.querySelector(".bt34-tesoro")) estela(caja, null, 0); }, 620);
       sonar(e);
     },
@@ -199,7 +199,10 @@ export function Botica({ favoritos }) {
     if (conVoz) sonar(e);
   };
   const buscar = (t) => cambiar({ q: t, p: "", ...(t && !q ? { tema: "" } : {}) });
-  const abrirTema = React.useCallback((t) => cambiar({ tema: t, q: "", p: "" }, true), [cambiar]);
+  const abrirTema = React.useCallback(
+    (t) => cambiar({ tema: t, q: "", p: "", ...(nivel && !entradas.some((e) => e.sitios.has(`${nivel}|${t}`)) ? { nivel: "" } : {}) }, true),
+    [cambiar, nivel, entradas],
+  );
   const alternar = (e) => (isFavorite(e.es) ? removeFavorite(e.es) : addFavorite(e.es, e.zhs[0], `Diccionario ${e.k}`, e.k));
 
   /* ---- la hoja del móvil nace en el cajón tocado ---- */
@@ -246,7 +249,7 @@ export function Botica({ favoritos }) {
   const bloques = React.useMemo(() => {
     if (hallado) {
       const b = [{ clave: "d", palabras: hallado.directas }];
-      if (hallado.parecidas.length) b.push({ titulo: ["Quizá buscabas", "你是不是想找"] }, { clave: "p", palabras: hallado.parecidas });
+      if (hallado.parecidas.length) b.push({ titulo: hallado.directas.length ? ["Quizá buscabas", "你是不是想找"] : ["No está tal cual. Quizá buscabas", "没有这个词，你是不是想找"] }, { clave: "p", palabras: hallado.parecidas });
       if (hallado.enEjemplos.length) b.push({ titulo: ["Sale en estos ejemplos", "出现在这些例句中"] }, { clave: "e", palabras: hallado.enEjemplos });
       // Con pocos resultados se enseñan también los cajones de al lado
       const primera = hallado.directas[0] || hallado.parecidas[0], todos = [...hallado.directas, ...hallado.parecidas, ...hallado.enEjemplos];
@@ -324,12 +327,12 @@ export function Botica({ favoritos }) {
         <Armario
           ref={armario} clave={clave} bloques={bloques} modo={modo} abierta={abierta?.id} esGuardada={isFavorite} q={buscando ? qLenta : ""} onAbrir={abrir} onTema={abrirTema}
           indice={!buscando && !tema && vista === "az"}
-          vacio={nada && <Vacio {...{ q: qLenta, buscando, falta, fallo, nivel, vista }} onBuscar={(t) => (buscar(t), movil || campo.current?.focus())} onTodo={() => cambiar({ nivel: "" })} onTemas={() => cambiar({ vista: "" })} />}
+          vacio={nada && <Vacio {...{ q: qLenta, buscando, falta, fallo, nivel, vista, tema }} onBuscar={(t) => (buscar(t), movil || campo.current?.focus())} onTodo={() => cambiar({ nivel: "" })} onTemas={() => cambiar({ vista: "", tema: "", nivel: "" })} />}
         >
           <div className="bt34-cornisa">
             {buscando ? (
               <p className="bt34-cuenta" aria-live="polite">
-                <b>{lista.length}</b> {lista.length === 1 ? "palabra" : "palabras"} <Zh>个单词</Zh>
+                <b>{hallado?.directas.length ?? 0}</b> {hallado?.directas.length === 1 ? "palabra" : "palabras"} <Zh>个单词</Zh>
               </p>
             ) : tema ? (
               <button type="button" className="bt34-migas" onClick={() => (window.history.state?.usr ? window.history.back() : cambiar({ tema: "" }))} aria-label={`Volver a los temas · 返回主题. ${tema}`}>
@@ -381,17 +384,17 @@ function PalabraDelDia({ e, articulo, onAbrir }) {
     <button type="button" className="bt34-hoy" data-mundo={e.k || "A2"} onClick={(ev) => onAbrir(e, ev.currentTarget)}>
       <Vida mundo={e.k || "A2"} />
       <i className="bt34-farol" aria-hidden="true" />
-      <PiezaFoto tema={e.usos[0].tema} />
+      <PiezaFoto es={e.es} tema={e.usos[0].tema} />
       <span className="bt34-hoy__papel">
       <small>Palabra del día <Zh>每日一词</Zh></small>
-      <b>{articulo && <i>{articulo} </i>}{e.es}</b>
+      <b>{articulo && <i>{soloArticulo(articulo)} </i>}{e.es}</b>
       <Zh>{e.zhs[0]}</Zh>
       </span>
     </button>
   );
 }
 
-function Vacio({ q, buscando, falta, fallo, nivel, vista, onBuscar, onTodo, onTemas }) {
+function Vacio({ q, buscando, falta, fallo, nivel, vista, tema, onBuscar, onTodo, onTemas }) {
   if (fallo && falta && !(vista === "guardadas" && !buscando))
     return (
       <div className="bt34-vacio" role="status">
@@ -401,6 +404,13 @@ function Vacio({ q, buscando, falta, fallo, nivel, vista, onBuscar, onTodo, onTe
     );
   if (falta && (buscando || vista !== "guardadas"))
     return <div className="bt34-vacio" role="status"><p>Abriendo los cajones… <Zh>正在打开抽屉…</Zh></p></div>;
+  if (!buscando && tema)
+    return (
+      <div className="bt34-vacio" role="status">
+        <p>Este tema no tiene palabras de {nivel}. <Zh>该主题没有这个级别的单词。</Zh></p>
+        <button type="button" className="bt34-oro" onClick={onTodo}>Ver todos los niveles <Zh>查看全部级别</Zh></button>
+      </div>
+    );
   if (!buscando)
     return (
       <div className="bt34-vacio">

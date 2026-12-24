@@ -10,17 +10,24 @@ const PIEZAS = [
   [/deporte/i, "balon"], [/derecho/i, "balanza"], [/ciencia|tecnología/i, "esfera"], [/filosof|psicolog|misterio/i, "espejo"], [/arte|cultura/i, "colores"],
   [/profesion|política|sociedad/i, "sello"], [/escuela|estudio|educaci|literatura/i, "libro"],
 ];
+// Palabras que piden otra figurita que la de su tema («enfermero» está en Familia, pero es de medicina)
+const PALABRAS = [
+  [/^(enfermer|médic|doctor|dentist|cirujan|farmac|hospital|medicin|medicament|ambulanci|pacient|vacun|receta médica)/i, "calabaza"], [/^(cociner|camarer|té$|café)/i, "tetera"],
+  [/^(fútbol|futbol|balón|pelota)/i, "balon"], [/^(profesor|maestr|alumn|estudiant|bibliotec|libro)/i, "libro"], [/^(juez|abogad)/i, "balanza"],
+  [/^(pintor|pintura|dibuj)/i, "colores"], [/^(dinero|banco$|moneda)/i, "monedas"], [/^(barco|marinero|puerto)/i, "junco"], [/^(templo|pagoda)/i, "pagoda"],
+];
+const piezaPalabra = (es, tema) => PALABRAS.find(([re]) => re.test(es))?.[1] || piezaDe(tema);
 export const piezaDe = (tema) => (tema && PIEZAS.find(([re]) => re.test(tema))?.[1]) || "campana";
 const VISTAS = 36, LADO = 6;
 const foto = (n) => `./theme/botica/piezas/${n}.webp`;
-export const fotoDe = (tema) => foto(piezaDe(tema));
+export const fotoDe = (tema, es = "") => foto(piezaPalabra(es, tema));
 
 /** Figurita quieta, para los cajones de temas. */
-export const PiezaFoto = ({ tema }) => <img className="bt34-pieza" src={foto(piezaDe(tema))} alt="" aria-hidden="true" draggable="false" loading="lazy" onError={(ev) => (ev.currentTarget.style.visibility = "hidden")} />;
+export const PiezaFoto = ({ tema, es }) => <img className="bt34-pieza" src={fotoDe(tema, es)} alt="" aria-hidden="true" draggable="false" loading="lazy" onError={(ev) => (ev.currentTarget.style.visibility = "hidden")} />;
 
 /** Figurita que da una vuelta al salir del cajón; se puede girar con el dedo o el ratón. */
-export function PiezaViva({ tema }) {
-  const n = piezaDe(tema), caja = React.useRef(null), mando = React.useRef({});
+export function PiezaViva({ tema, es, papel }) {
+  const n = piezaPalabra(es, tema), caja = React.useRef(null), mando = React.useRef({});
   // Si lo trae Wukong volando, aparece cuando él llega (se decide al nacer para que no se repita la entrada)
   React.useLayoutEffect(() => {
     const t = caja.current.parentElement;
@@ -61,27 +68,32 @@ export function PiezaViva({ tema }) {
   return (
     <div
       className="bt34-tesoro" aria-hidden="true"
+      onWheel={(ev) => papel.current?.scrollBy(0, ev.deltaY)}
       onPointerDown={(ev) => {
         const m = mando.current;
-        if (!m.lista) return;
         ev.currentTarget.setPointerCapture?.(ev.pointerId);
         cancelAnimationFrame(m.marco);
-        m.x = ev.clientX; m.de = m.vista; m.movido = false;
+        m.x = ev.clientX; m.y = ev.clientY; m.eje = ""; m.de = m.vista; m.movido = false;
       }}
       onPointerMove={(ev) => {
         const m = mando.current;
         if (m.x == null) return;
-        if (Math.abs(ev.clientX - m.x) > 4) m.movido = true;
+        const dx = Math.abs(ev.clientX - m.x), dy = Math.abs(ev.clientY - m.y);
+        if (!m.eje && Math.max(dx, dy) > 5) (m.movido = true, m.eje = dx > dy ? "x" : "y");
+        // En vertical, el dedo mueve la hoja, como en el resto del papel
+        if (m.eje === "y") return void (papel.current?.scrollBy(0, m.y - ev.clientY), (m.y = ev.clientY));
+        if (!m.lista || m.eje !== "x") return;
         m.pon(m.de + (ev.clientX - m.x) / 5);
       }}
       onPointerUp={() => {
         const m = mando.current;
-        if (m.x != null && !m.movido && !sinMovimiento()) m.gira();
+        if (m.x != null && m.lista && !m.movido && !sinMovimiento()) m.gira();
         m.x = null;
       }}
       onPointerCancel={() => (mando.current.x = null)}
     >
       <i ref={caja} style={{ backgroundImage: `url("${foto(n)}")` }} />
+      <b />
     </div>
   );
 }

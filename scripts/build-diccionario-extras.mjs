@@ -1,6 +1,6 @@
 // Datos de apoyo del diccionario, sacados solo de lo que ya hay en el proyecto:
 //  - artículo (género y número): del artículo que acompaña a la palabra en los ejemplos del diccionario y en las lecciones. Si no hay
-//    pruebas claras, la palabra se queda sin género (la ficha no lo enseña). No se rellena nada a mano.
+//    pruebas claras, la palabra se queda sin género (la ficha no lo enseña). Lo único puesto a mano es A_MANO.
 //  - pinyin sin tonos de cada traducción, para poder buscar «nihao» o «nh».
 // Uso: node scripts/build-diccionario-extras.mjs [--ver]   → src/data/diccionarios/extras.json
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -46,6 +46,22 @@ for (const w of todas) {
   else if (m >= f * 12) genero[k] = EL;
   else if (f >= m * 12) genero[k] = LA;
 }
+
+// Nombres de A1 y A2 que los textos no dejan claros (solo salen en plural, con «mi»… o acaban como un verbo). Revisados a mano.
+const A_MANO = {
+  el: "nombre señor abuelo tío primo esposo novio viudo gemelo jabón gel cojín pollo marisco calamar color bronce raya:la tono arcoíris estampado pantalón suéter collar cuero poliéster párpado labio pulgar anular talón músculo riñón amanecer bochorno freno mosquito cangrejo maestro ingeniero albañil bar alérgeno rotulador ocio videojuego wifi minibar buffet check-in check-out almacén país idioma viajero aspecto cumpleaños corte masaje máster alquiler sello desacuerdo buscador streaming alioli vinagre mejillón pincho churro cava temor enfado cariño residuo envase ciudadano refugiado voluntario voleibol desorden blog podcast meme complemento textil biocombustible coral cimiento ventanal diputado mito pirata zodiaco monopatín peaje",
+  la: "señora señorita tía prima compañera mujer sábana pera mandarina fresa zanahoria espinaca prenda corbata ceja pestaña uña pierna estrella llovizna farola vía serpiente mosca hormiga alumna goma promoción bandera obligación sugerencia apariencia altura complexión vitamina electricidad app gamba albóndiga croqueta felicidad envidia decepción vergüenza preocupación compasión deforestación titulación fraternidad prestación conspiración superstición caravana",
+  los: "gemelos guantes",
+  las: "medias chanclas",
+  "el / la": "adolescente joven artista policía colega guía espectador:el",
+  "el/f": "agua aula", // femeninas con «el» por empezar en a tónica
+};
+const ENTRADAS = new Set(todas.map((w) => w.es.toLowerCase()));
+for (const [art, lista] of Object.entries(A_MANO))
+  for (const x of lista.split(" ")) {
+    const [k, otro] = x.split(":");
+    if (ENTRADAS.has(k)) genero[k] = otro || art;
+  }
 
 const py = {};
 for (const w of todas) if (!py[w.zh]) py[w.zh] = pinyin(w.zh, { toneType: "none", type: "array", nonZh: "removed", v: true }).join(" ").trim().toLowerCase();

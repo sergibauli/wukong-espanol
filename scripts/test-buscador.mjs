@@ -35,6 +35,11 @@ prueba("despierto", "enEjemplos", "despertarse");
 prueba("xqzwk", "directas", null);
 prueba("(((", "directas", null);
 prueba("c", "directas", "casa");
+for (const [q, x] of [["lüyou", "turismo"], ["lvse", "verde"], ["luse", "verde"], ["nüren", "mujer"], ["nuer", "hija"]]) prueba(q, "directas", x);
+prueba("tren", "parecidas", "entrenar");
+for (const [q, si] of [["pero", 0], ["soy", 0], ["voy", 0], ["porque", 0], ["muy", 0], ["perro", 1], ["ola", 1], ["nihao", 1], ["花园", 1], ["cas", 1]])
+  if (buscarPalabras(entradas, q, pinyin).segura !== !!si) (mal++, console.log(`MAL «${q}» segura debe ser ${!!si}`));
+for (const e of entradas) if (e.usos.some((u, i) => e.usos.some((x, j) => i !== j && x.zh === u.zh))) (mal++, console.log("MAL acepción repetida", e.es));
 if (es(buscarPalabras(entradas, "ola", pinyin).directas, 1)[0] !== "hola") (mal++, console.log("MAL «ola» no da hola la primera"));
 if (es(buscarPalabras(entradas, "casa", pinyin).directas, 1)[0] !== "casa") (mal++, console.log("MAL «casa» no sale la primera"));
 console.log(mal ? `${mal} fallos` : "todo bien");

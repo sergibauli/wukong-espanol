@@ -37,6 +37,21 @@ const sonido = (n) => n.replace(/h/g, "").replace(/v/g, "b").replace(/ll/g, "y")
 
 const NIVELES = ["A1", "A2", "B1", "B2"];
 
+export const partesZh = (zh) => zh.split(/\s*[/；]\s*/).filter(Boolean);
+/** «房子» no es otra acepción si ya está «房子/家»: sus notas y ejemplos pasan a la que la contiene. */
+function juntaUsos(usos) {
+  const quedan = [];
+  for (const u of usos) {
+    const p = partesZh(u.zh), otra = usos.find((x) => x !== u && !x.ido && partesZh(x.zh).length > p.length && p.every((y) => partesZh(x.zh).includes(y)));
+    if (!otra) { quedan.push(u); continue; }
+    u.ido = true;
+    otra.notas.push(...u.notas.filter((x) => !otra.notas.includes(x)));
+    otra.ejemplos.push(...u.ejemplos.filter((x) => !otra.ejemplos.some((y) => y.es === x.es)));
+    if (NIVELES.indexOf(u.k) < NIVELES.indexOf(otra.k)) otra.k = u.k;
+  }
+  return quedan;
+}
+
 /**
  * Junta las palabras de los tomos: una entrada por palabra, con sus acepciones (una por traducción distinta).
  * tomos: [["A1", [{ es, zh, explanation, theme, exampleEs, exampleZh }]], …] del nivel más bajo al más alto.
@@ -59,6 +74,7 @@ export function reunir(tomos) {
       if (w.explanation && w.explanation !== w.zh && !u.notas.includes(w.explanation)) u.notas.push(w.explanation);
       if (w.exampleEs && !u.ejemplos.some((x) => x.es === w.exampleEs)) u.ejemplos.push({ es: w.exampleEs, zh: w.exampleZh });
     }
+  for (const e of mapa.values()) if (e.usos.length > 1) e.usos = juntaUsos(e.usos);
   return [...mapa.values()];
 }
 
@@ -72,22 +88,24 @@ function pinyinDe(e, pinyin) {
 }
 
 /**
- * Busca en `entradas`. Devuelve { directas, parecidas, enEjemplos }:
+ * Busca en `entradas`. Devuelve { directas, segura, parecidas, enEjemplos }:
  * - directas: coinciden en español, chino o pinyin, de mejor a peor
- * - parecidas: solo si no hay ninguna directa por el principio («quizá buscabas»)
+ * - segura: la primera directa responde de verdad a lo escrito (se puede abrir sola)
+ * - parecidas: erratas y palabras que lo llevan dentro («quizá buscabas»)
  * - enEjemplos: la forma escrita sale en su frase de ejemplo («hablo» → hablar)
  */
 export function buscarPalabras(entradas, consulta, pinyin) {
   const q = limpia(consulta);
-  const vacio = { directas: [], parecidas: [], enEjemplos: [] };
+  const vacio = { directas: [], segura: false, parecidas: [], enEjemplos: [] };
   if (!q) return vacio;
   const enChino = HANZI.test(consulta);
   const qZh = consulta.replace(/\s/g, "");
   const qBase = sinArticulo(q) || q;
-  // ü se teclea «v» o «u»
-  const qPy = q.replace(/[\s']/g, "");
+  // ü se teclea «ü», «v» o «u»
+  const qPy = sinTildes(consulta.toLowerCase().normalize("NFC").replace(/[üǖǘǚǜ]/g, "v")).replace(/[\s']/g, ""), conV = qPy.includes("v");
+  const soloPinyin = /^[ln]v/.test(qPy); // ninguna palabra española empieza así
   const hayPinyin = !enChino && !!pinyin && /^[a-z]+$/.test(qPy) && qPy.length > 1;
-  const directas = [];
+  const directas = [], dentro = [];
   const son = qBase.length > 2 ? sonido(qBase) : "";
   for (const e of entradas) {
     let r = 99;
@@ -95,27 +113,31 @@ export function buscarPalabras(entradas, consulta, pinyin) {
       for (const zh of e.zhs) r = Math.min(r, zh === qZh ? 0 : zh.startsWith(qZh) ? 1 : zh.includes(qZh) ? 2 : 99);
       if (r === 99 && e.usos.some((u) => u.notas.some((x) => x.includes(qZh)))) r = 6;
     } else {
-      if (e.n === q || e.base === qBase) r = 0;
+      if (soloPinyin) r = 99;
+      else if (e.n === q || e.base === qBase) r = 0;
       else if (e.base.startsWith(qBase)) r = 1;
       else if (e.n.startsWith(q)) r = 1.5;
       else if (e.n.includes(` ${qBase}`)) r = 3;
       else if (q.length > 2 && e.n.includes(qBase)) r = 5;
-      if (r > 1 && son && (e.son ??= sonido(e.base)) === son) r = 0.8; // «ola» → hola
+      if (r > 1 && son && !soloPinyin && (e.son ??= sonido(e.base)) === son) r = 0.8; // «ola» → hola
       if (r > 0.5 && hayPinyin)
-        for (const [todo, ini] of pinyinDe(e, pinyin)) {
+        for (const [t, ini] of pinyinDe(e, pinyin)) {
+          const todo = conV ? t : t.replace(/v/g, "u");
           if (todo === qPy) r = Math.min(r, 0.5);
-          else if (qPy.length > 2 && todo.startsWith(qPy)) r = Math.min(r, 2);
+          else if ((qPy.length > 2 || soloPinyin) && todo.startsWith(qPy)) r = Math.min(r, 2);
           else if (ini.length > 1 && ini === qPy) r = Math.min(r, 4);
           else if (qPy.length > 4 && todo.includes(qPy)) r = Math.min(r, 5);
         }
     }
-    if (r < 99) directas.push([r, (enChino ? e.zhs[0].length : e.n.length) + NIVELES.indexOf(e.k) * 2, e]);
+    if (r < 99) (r === 5 && !enChino ? dentro : directas).push([r, (enChino ? e.zhs[0].length : e.n.length) + NIVELES.indexOf(e.k) * 2, e]);
   }
-  directas.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const res = { ...vacio, directas: directas.map((x) => x[2]) };
+  const orden = (a, b) => a[0] - b[0] || a[1] - b[1];
+  directas.sort(orden);
+  const mejor = directas[0]?.[0] ?? 99;
+  const res = { ...vacio, directas: directas.map((x) => x[2]), segura: enChino ? mejor < 99 : mejor < 2 || mejor === 3 || (mejor === 2 && (qPy.length > 3 || soloPinyin)) };
   if (enChino) return res;
 
-  const flojas = !directas.length || directas[0][0] > 2;
+  const flojas = mejor > 2 && !soloPinyin;
   if (flojas && qBase.length > 2) {
     const max = qBase.length > 7 ? 2 : 1, ya = new Set(res.directas);
     const cerca = [];
@@ -131,6 +153,8 @@ export function buscarPalabras(entradas, consulta, pinyin) {
     }
     res.parecidas = cerca.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 12).map((x) => x[2]);
   }
+  const vistas = new Set(res.parecidas);
+  res.parecidas.push(...dentro.sort(orden).map((x) => x[2]).filter((e) => !vistas.has(e)).slice(0, 12));
   if (flojas && !qBase.includes(" ") && qBase.length > 2) {
     const ya = new Set([...res.directas, ...res.parecidas]);
     const palabra = new RegExp(`(?<![\\p{L}])${qBase.replace(/[^\p{L}\d-]/gu, "")}(?![\\p{L}])`, "u");

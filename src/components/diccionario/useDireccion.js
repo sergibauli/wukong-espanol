@@ -18,7 +18,7 @@ const ENTRADA = "bt34:entrada";
 export function useDireccion() {
   const location = useLocation(), navigate = useNavigate(), tipo = useNavigationType();
   const [estado, setEstado] = React.useState(() => leer(location.search));
-  const vivo = React.useRef(estado), reloj = React.useRef(0), clave = React.useRef(location.key);
+  const vivo = React.useRef(estado), reloj = React.useRef(0), clave = React.useRef(location.key + location.search);
 
   // Dónde se entró al diccionario, para que «Salir» vuelva a la pantalla de antes aunque se hayan abierto muchas palabras
   React.useEffect(() => {
@@ -32,14 +32,15 @@ export function useDireccion() {
 
   // Atrás y adelante
   React.useEffect(() => {
-    if (clave.current === location.key) return;
-    clave.current = location.key;
+    const k = location.key + location.search;
+    if (clave.current === k) return;
+    clave.current = k;
     clearTimeout(reloj.current);
     // la barra de direcciones va por delante del router: lo tecleado se guarda sin pasar por él
     const h = window.location.hash, i = h.indexOf("?");
     vivo.current = leer(i < 0 ? "" : h.slice(i));
     setEstado(vivo.current);
-  }, [location.key]);
+  }, [location.key, location.search]);
 
   const apuntar = () => {
     clearTimeout(reloj.current);

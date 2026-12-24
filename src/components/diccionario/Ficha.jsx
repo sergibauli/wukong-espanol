@@ -1,13 +1,16 @@
 import * as React from "react";
 import { ChevronLeftIcon, ChevronRightIcon, HeartIcon, SnailIcon, Volume2Icon } from "lucide-react";
 import { temaZh } from "../../lib/temasDiccionario.js";
+import { partesZh } from "../../lib/buscadorDiccionario.js";
 import { useLanguage } from "../../lib/i18n.jsx";
 import { PiezaViva } from "./Pieza.jsx";
 import { sinMovimiento } from "../herramientas/comun.jsx";
 
 const Zh = ({ children, ...r }) => <span lang="zh-CN" {...r}>{children}</span>;
 const GENERO = { m: ["masculino", "阳性"], f: ["femenino", "阴性"], mf: ["masculino y femenino", "阳性/阴性"] };
-const generoDe = (a) => (a.includes("/") ? "mf" : a[1] === "a" ? "f" : "m");
+// «el/f»: femenina con «el» (el agua, el aula)
+export const soloArticulo = (a) => a.replace("/f", "");
+const generoDe = (a) => (a === "el/f" ? "f" : a.includes("/") ? "mf" : a[1] === "a" ? "f" : "m");
 
 const HANZI = /^\p{Script=Han}{1,6}$/u;
 
@@ -41,25 +44,28 @@ const TRAZO = 520, ESPERA = 420;
 
 /** La hoja de la palabra: sale del cajón abierto. Los textos están desde el primer fotograma; lo que se mueve es la hoja. */
 export function Ficha({ e, articulo, guardada, sonando, dia, conEsta, delTema, onSonar, onGuardar, onPalabra, onTema, onPaso, hayAntes, hayDespues }) {
-  const papel = React.useRef(null);
+  const papel = React.useRef(null), ficha = React.useRef(null);
+  // La figurita vive fuera de la hoja (asoma por el borde): sube y se desvanece con el texto
+  const baja = () => ficha.current?.style.setProperty("--baja", Math.min(160, papel.current?.scrollTop || 0));
   const enChino = (useLanguage().ayuda || "zh") === "zh"; // con otro idioma de ayuda, la traducción va en texto corrido
   React.useLayoutEffect(() => {
     if (papel.current) papel.current.scrollTop = 0;
+    baja();
   }, [e.id]);
   const plural = articulo?.endsWith("s");
   const g = articulo && GENERO[generoDe(articulo)];
   const varios = e.usos.length > 1;
-  const tema = e.usos[0].tema;
+  const tema = e.usos[0].tema, calcadas = new Set();
   return (
-    <article className="bt34-ficha" data-k={e.k || undefined} data-pieza={tema ? "" : undefined} aria-label={`${e.es} · ${e.zhs.join("；")}`}>
-      {tema && <PiezaViva key={`p${e.id}`} tema={tema} />}
+    <article ref={ficha} className="bt34-ficha" data-k={e.k || undefined} data-pieza={tema ? "" : undefined} aria-label={`${e.es} · ${e.zhs.join("；")}`}>
+      {tema && <PiezaViva key={`p${e.id}`} tema={tema} es={e.es} papel={papel} />}
       <i className="bt34-destello" key={`d${e.id}`} aria-hidden="true" />
       <div className="bt34-hoja" key={e.id}>
-        <div className="bt34-papel" ref={papel} tabIndex={-1}>
+        <div className="bt34-papel" ref={papel} tabIndex={-1} onScroll={baja}>
           <header className="bt34-cab">
             {dia && <p className="bt34-dia">Palabra del día <Zh>每日一词</Zh></p>}
             <h2 data-t={e.es.length > 24 ? "s" : e.es.length > 13 ? "m" : undefined}>
-              {articulo && <span className="bt34-art" data-g={generoDe(articulo)}>{articulo} </span>}
+              {articulo && <span className="bt34-art" data-g={generoDe(articulo)}>{soloArticulo(articulo)} </span>}
               {e.es}
             </h2>
             <p className="bt34-datos">
@@ -82,7 +88,9 @@ export function Ficha({ e, articulo, guardada, sonando, dia, conEsta, delTema, o
           <ol className="bt34-usos" data-varios={varios || undefined}>
             {e.usos.map((u, n) => {
               // «朋友/男性朋友»: la primera va en cuadrícula y las demás, al lado
-              const [primera, ...otras] = u.zh.split(/\s*[/；]\s*/), calco = enChino && HANZI.test(primera);
+              const partes = partesZh(u.zh), nuevas = partes.filter((x) => !calcadas.has(x)), primera = nuevas[0] || partes[0], otras = partes.filter((x) => x !== primera && !calcadas.has(x));
+              const calco = enChino && nuevas.length > 0 && HANZI.test(primera); // un carácter ya calcado arriba no se repite en cuadrícula
+              calcadas.add(primera);
               return (
               <li key={u.zh}>
                 <p className="bt34-zh" data-calco={calco || undefined}>{!calco && <Zh>{u.zh}</Zh>}{varios && u.k && <span className="bt34-nivel" data-nivel={u.k} translate="no">{u.k}</span>}</p>
