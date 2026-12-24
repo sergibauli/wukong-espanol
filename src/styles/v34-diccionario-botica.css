@@ -148,7 +148,7 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
 .bt34-papel :is(button):focus-visible { outline-color: #8a0d18; }
 .bt34-hoja::after { content: ""; position: absolute; inset: 15px 17px 0; border: 1.5px solid #b1392b66; border-bottom: 0; box-shadow: inset 0 0 0 3px #f1e0b800, inset 0 0 0 4px #b1392b33; pointer-events: none; }
 .bt34-cab { position: relative; } .bt34-ficha[data-pieza] .bt34-cab { padding-right: clamp(88px, 25cqw, 142px); min-height: 118px; }
-.bt34-mandos button { min-width: 0; } .bt34-mandos button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; line-height: 1.15; } .bt34-mandos [lang] { display: block; font-size: 14px; }
+.bt34-mandos button { min-width: 0; } .bt34 .bt34-mandos > button { flex: 1 1 auto; padding: 0 clamp(4px, 1.6cqw, 12px); gap: clamp(4px, 1.4cqw, 9px); } .bt34 .bt34-mandos > button:first-child { flex-grow: 1.6; } .bt34-mandos button > span { text-align: left; line-height: 1.15; } .bt34-mandos [lang] { display: block; font-size: 14px; }
 .bt34-dia { font-weight: 700; color: var(--rojo); margin-bottom: 4px !important; }
 .bt34-cab h2 { font: 700 46px/1.06 var(--libro); letter-spacing: -.02em; overflow-wrap: anywhere; } .bt34-cab h2[data-t="m"] { font-size: 36px; } .bt34-cab h2[data-t="s"] { font-size: 29px; }
 .bt34-art { font-weight: 500; } .bt34-art[data-g="m"] { color: #1d5273; } .bt34-art[data-g="f"] { color: #a01a17; } .bt34-art[data-g="mf"] { color: #6a3b86; }
@@ -189,7 +189,7 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
 /* Frente del cajón abierto, por delante de la hoja: sus tiradores pasan de palabra */
 .bt34-abierto { position: absolute; left: 50%; bottom: -6px; width: var(--cajon); aspect-ratio: 5 / 2; margin-left: calc(var(--cajon) / -2); pointer-events: none; }
 .bt34-abierto::before { content: ""; position: absolute; inset: 0; background: var(--arte) 50% 100% / 100% 100% no-repeat; clip-path: inset(54.5% 0 0); }
-.bt34-abierto::after { content: ""; position: absolute; z-index: -1; inset: 57% 1.5% 2%; background: linear-gradient(var(--k1), var(--k2)); border-radius: 6px; } .bt34-abierto > span { background: var(--papel); }
+.bt34-abierto::after { content: ""; position: absolute; z-index: -1; inset: 57% 1.5% 12%; background: linear-gradient(var(--k1), var(--k2)); border-radius: 6px; } .bt34-abierto > span { background: var(--papel); }
 .bt34-abierto > * { position: absolute; top: 71%; translate: -50% -50%; } .bt34-abierto > span { left: 50%; max-width: 29%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 clamp(14px, calc(var(--cajon) * .03), 19px)/1.2 var(--libro); color: var(--tinta); }
 .bt34 .bt34-abierto button { left: 16.5%; width: 58px; height: 58px; display: grid; place-items: center; pointer-events: auto; color: #331803; background: radial-gradient(circle at 34% 26%, #fff0bd, #edc168 34%, #b27a2b 72%, #7a4a14); box-shadow: inset 0 0 0 3px #8f5c1d, inset 0 0 0 5px #ffe3a0aa, 0 5px 7px #000a; border-radius: 50%; } .bt34 .bt34-abierto button:last-child { left: 83.5%; }
 .bt34-abierto button:disabled { opacity: 0; } .bt34-abierto button:not(:disabled):active { scale: .93; }

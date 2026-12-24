@@ -1,6 +1,6 @@
 # Tesoros de los temas del diccionario: figuritas de jade, oro y porcelana que giran al abrir una palabra.
 # Uso: python3 scripts/botica-arte/piezas.py SALIDA pieza [pieza…] [--rapido]   («todas» = la lista entera)
-# Saca SALIDA/NOMBRE/00.png… (36 giros de 10°); publicar-piezas.sh los monta en public/theme/botica/piezas/.
+# Saca SALIDA/NOMBRE/00.png… (36 giros de 10°); publicar-piezas.py los monta en public/theme/botica/piezas/.
 import sys, os, math, random
 ARG = [a for a in sys.argv[1:] if a != '--rapido']; RAPIDO = '--rapido' in sys.argv
 sys.argv = [sys.argv[0], ARG[0]]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
