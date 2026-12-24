@@ -57,7 +57,7 @@ export function disponer({ W, H, nMano, nRival }) {
     d.abanico = { x: d.mono.x, ancho: bajo ? 150 : 330 };
     d.placa = bajo ? { x: 160, y: 6, w: 170 } : { x: W / 2 + d.mono.h * 0.5 + (ancha ? 70 : 50), y: 14, w: Math.min(320, W * 0.27) };
     const xp = d.descarte.x + d.wc * (bajo ? 0.75 : 0.95);
-    d.palabra = bajo ? { x: xp, y: suelo - 104, w: Math.min(320, W - xp - 20), h: 84 } : { x: xp, y: cy - 60, w: Math.min(350, W * 0.85 - xp), h: 120 };
+    d.palabra = bajo ? { x: xp, y: suelo - 104, w: Math.min(320, W - xp - 20), h: 84 } : { x: xp, y: cy - 60, w: Math.min(350, W * 0.838 - xp), h: 120 };
     d.color = bajo ? null : { x: d.descarte.x, y: cy + d.wc * 0.86 };
     d.lista = W >= 1280 ? { x: W * 0.19, y: cy - 112, w: d.mazo.x - d.wc * 0.72 - W * 0.19, h: 224 } : null;
     d.mesa = { arriba: bajo ? 44 : d.mono.h * 0.9, abajo: bajo ? -20 : 26, lados: bajo ? -20 : 16, inclinacion: bajo ? 20 : 31 };

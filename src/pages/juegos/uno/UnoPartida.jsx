@@ -241,8 +241,8 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     const corre = Math.max(0, sello.x - palabra.x + (sello.gran * (grande ? 1.12 : 1)) / 2 + 8 - texto.x);
     // Alto de lo que se ve al despertar (sin la línea del autor, que espera a la tarjeta)
     const autorAlto = palabra.h > 90 ? 20 : 0, alto = lineas * letra * 1.1 + (d.pieza && d.W >= 600 ? 28 : 23);
-    const e = Math.max(1, Math.min(grande ? 1.75 : 1.5, (palabra.w - texto.x - corre - 4) / (lineas > 1 ? texto.w : Math.max(largo * letra, (cima.translation || "").length * 18)), (palabra.h + 22) / alto));
-    return { "--letra": `${letra}px`, "--sello": `${sello.s}px`, "--texto": `${texto.x}px`, "--e": e, "--corre": `${corre}px`, "--cy": `${-autorAlto * e * 0.5 - (d.pieza ? Math.max(0, (alto * e - palabra.h) / 2 + 8) : 0)}px`, "--dx": `${descarte.x - wc * 0.35 - palabra.x - texto.x}px`, "--dy": `${descarte.y + wc * 0.3 - palabra.y - palabra.h / 2}px` };
+    const e = Math.max(1, Math.min(grande ? 1.75 : 1.5, (palabra.w - texto.x - corre - 4) / (lineas > 1 ? texto.w : Math.max(largo * letra, (cima.translation || "").length * 18)), (palabra.h + (d.pieza ? 2 : 22)) / alto));
+    return { "--letra": `${letra}px`, "--sello": `${sello.s}px`, "--texto": `${texto.x}px`, "--e": e, "--corre": `${corre}px`, "--cy": `${-autorAlto * e * 0.5 - (d.pieza ? Math.max(0, (alto * e - palabra.h) / 2 + 4) : 0)}px`, "--dx": `${descarte.x - wc * 0.35 - palabra.x - texto.x}px`, "--dy": `${descarte.y + wc * 0.3 - palabra.y - palabra.h / 2}px` };
   }, [d, cima, grande]);
   const autor = s.tipo === "juega" ? (s.quien === YO ? ["Tú", "你"] : ["Rey Mono", "美猴王"]) : null;
 
@@ -435,7 +435,7 @@ function HojaFinal({ estado, oir, mudo, alRepetir, alCambiar, alSalir }) {
           <dl>
             <div><dd>{estado.turnos}</dd><dt>Turnos <span>回合</span></dt></div>
             <div><dd>{estado.vistas.length}</dd><dt>Palabras <span>单词</span></dt></div>
-            <div><dd>100</dd><dt>{gana ? "Puntos" : "Puntos del Mono"} <span>{gana ? "得分" : "美猴王得分"}</span></dt></div>
+            <div><dd>100</dd><dt>{gana ? "Puntos" : "Puntos del Mono"} <span>{gana ? "得分" : "猴王得分"}</span></dt></div>
           </dl>
         </div>
       </div>

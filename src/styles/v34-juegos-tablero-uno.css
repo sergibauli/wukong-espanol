@@ -82,8 +82,9 @@
 .es-nueva > .jt34-uno-texto small { animation: jt34UnoMomLuego 1.52s linear backwards; }
 .es-nueva > .jt34-uno-texto b { animation: jt34UnoMomTinta 1.52s linear backwards; }
 .es-nueva > .jt34-uno-texto > span { animation: jt34UnoMomTinta2 1.52s linear backwards; }
-@keyframes jt34UnoMomPapel { 0% { opacity: 1; } 8%, 79.9% { opacity: 0; transform: none; animation-timing-function: step-end; } 80% { opacity: 1; transform: scale(.95, .84); animation-timing-function: cubic-bezier(.2, 1.6, .4, 1); } 92% { opacity: 1; transform: none; } }
-@keyframes jt34UnoMomSello { 0% { opacity: 1; } 8%, 79.9% { opacity: 0; animation-timing-function: step-end; } 80% { opacity: 1; transform: scale(1.2); } 90% { opacity: 1; transform: none; } }
+/* `visibility` obliga a animar papel y sello en el mismo hilo que la tinta: así cambian en el mismo fotograma aunque el equipo vaya lento */
+@keyframes jt34UnoMomPapel { 0% { opacity: 1; visibility: visible; } 8%, 79.9% { opacity: 0; visibility: hidden; transform: none; animation-timing-function: step-end; } 80% { opacity: 1; visibility: visible; transform: scale(.95, .84); animation-timing-function: cubic-bezier(.2, 1.6, .4, 1); } 92% { opacity: 1; transform: none; } }
+@keyframes jt34UnoMomSello { 0% { opacity: 1; visibility: visible; } 8%, 79.9% { opacity: 0; visibility: hidden; animation-timing-function: step-end; } 80% { opacity: 1; visibility: visible; transform: scale(1.1); } 90% { opacity: 1; transform: none; } }
 @keyframes jt34UnoMomLuego { 0%, 84% { opacity: 0; } 94% { opacity: 1; } }
 @keyframes jt34UnoMomTexto {
   0%, 27% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); animation-timing-function: cubic-bezier(.2, 1.1, .4, 1); }
@@ -97,7 +98,7 @@
 .jt34-uno-velo { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; animation: jt34UnoMomVelo 1.52s linear; background: radial-gradient(var(--rx) var(--ry) at var(--x) var(--y), rgba(14, 2, 6, 0) 62%, rgba(14, 2, 6, .58) 100%); }
 @keyframes jt34UnoMomVelo { 0%, 24% { opacity: 0; } 38%, 76% { opacity: 1; } 96% { opacity: 0; } }
 
-.jt34-uno-lista { position: absolute; box-sizing: border-box; color: #fff3d6; }
+.jt34-uno-lista { position: absolute; box-sizing: border-box; color: #fff3d6; transition: color .3s .5s; }
 .jt34-uno-lista h2 { margin: 0 0 6px; padding-bottom: 6px; font-size: 17px; font-weight: 800; border-bottom: 1.5px solid var(--palo); }
 .jt34-uno-lista h2 span { font-size: 15px; font-weight: 500; }
 .jt34-uno-lista ul { margin: 0; padding: 0; list-style: none; }
@@ -177,7 +178,7 @@
 .jt34-uno-estrellas .es-llena { color: #ffe9ad; fill: #f2c14e; animation: jt34UnoEstrella .5s calc(.25s + var(--i) * .16s) cubic-bezier(.2, 1.7, .4, 1) backwards; }
 @keyframes jt34UnoEstrella { from { opacity: 0; transform: scale(.2) rotate(-60deg); } }
 .jt34-uno-honor dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 28px; margin: 0; }
-.jt34-uno-honor dl > div { display: grid; align-content: start; } .jt34-uno-honor dt span { display: inline-block; }
+.jt34-uno-honor dl > div { display: grid; align-content: start; } .jt34-uno-honor dt span { display: inline-block; white-space: nowrap; }
 .jt34-uno-honor dd { grid-row: 1; margin: 0; font: 800 32px/1.1 Cinzel, serif; color: #ffdf8a; } .jt34-uno-honor dt { font-size: 15px; font-weight: 600; }
 /* El chino de los botones va entero, nunca partido */
 .jt34-uno-final > footer i { font-style: normal; white-space: nowrap; } .jt34-uno-final > footer span { line-height: 1.25; }

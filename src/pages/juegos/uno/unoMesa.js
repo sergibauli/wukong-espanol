@@ -314,6 +314,8 @@ export class MesaUno {
     // Brota en la carta y va a la zona de la palabra, donde acaba siendo el sello de la tarjeta
     const inc = m.cam.inc, { sello } = this.d, ANCHO = 0.9;
     const meta = this.frente({ x: sello.x, y: sello.y, w: (sello.gran * (grande ? 1.12 : 1)) / ANCHO }, 0, 0.8), fin = (sello.s * 0.6) / (sello.gran * (grande ? 1.12 : 1));
+    // En vertical la carta queda al otro lado del texto: el motivo brota ya en su zona, para no cruzarlo
+    const origen = this.d.pieza ? this.suelo(sello.x, sello.y) : donde;
     this.relieve.rotation.set(0, 0, 0);
     m.paso(1150, (t) => {
       if (turno !== this.turnoDespertar) return;
@@ -321,7 +323,7 @@ export class MesaUno {
       const brota = 1 + 2.2 * Math.pow(sale - 1, 3) + 1.2 * Math.pow(sale - 1, 2);
       const e = Math.max(0.0001, brota * meta.e * (1 + (fin - 1) * seVa * seVa * (3 - 2 * seVa)));
       this.relieve.visible = t > 0 && t < 0.86;
-      this.relieve.position.set(donde.x + (meta.x - donde.x) * va, base + (meta.y - base) * va, donde.z + (meta.z - donde.z) * va);
+      this.relieve.position.set(origen.x + (meta.x - origen.x) * va, base + (meta.y - base) * va, origen.z + (meta.z - origen.z) * va);
       // Nace tumbado sobre la carta y se incorpora hacia el jugador
       malla.rotation.x = -Math.PI / 2 + inc * brota;
       this.vida(malla, color, t, e);
@@ -347,7 +349,7 @@ export class MesaUno {
   vida(malla, color, t, e) {
     if (color === "red") { malla.scale.set(e * (1 + Math.sin(t * 38) * 0.05), e * (1 + Math.sin(t * 31 + 1) * 0.09), e); malla.rotation.z = Math.sin(t * 24) * 0.06; }
     else if (color === "green") { malla.scale.set(e, e * Math.min(1.08, 0.25 + t * 2.6), e); malla.rotation.z = Math.sin(t * 9) * 0.05; }
-    else if (color === "blue") { malla.scale.setScalar(e); malla.position.x = (-1 + Math.min(1, t * 2.4)) * 0.3; malla.rotation.z = 0.2 * Math.cos(t * 8) * Math.max(0, 1 - t * 1.4); }
+    else if (color === "blue") { malla.scale.setScalar(e); malla.position.x = (-1 + Math.min(1, t * 2.4)) * 0.12; malla.rotation.z = 0.2 * Math.cos(t * 8) * Math.max(0, 1 - t * 1.4); }
     else { malla.scale.setScalar(e); malla.rotation.z = -Math.min(1, t / 0.8) * (Math.PI / 3) * 2; }
   }
 
