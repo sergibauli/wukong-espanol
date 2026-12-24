@@ -288,3 +288,4 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 @container (min-aspect-ratio: 1/1) { .ve35[data-modo="movil"] .ve35-cabeza { left: 16px; top: 14px; width: min(27cqw, 78cqh); height: auto; } }
 .ve35[data-modo="movil"] .ve35-montes { top: 33cqh; } .ve35[data-modo="tableta"] .ve35-montes { top: 45cqh; }
 @container (min-aspect-ratio: 1/1) { .ve35[data-modo="movil"] .ve35-montes { top: 40cqh; } }
+.ve35[data-modo="pc"] .is-cumbre .ve35-boton { flex: 1 1 auto; padding-inline: 10px; font-size: 15px; } .ve35[data-modo="pc"] .is-cumbre .ve35-boton span { font-size: 13px; }
