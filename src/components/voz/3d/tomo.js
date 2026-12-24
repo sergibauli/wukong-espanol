@@ -144,10 +144,11 @@ function baseEs(x, A, B, p, d) {
   x.fillStyle = "#fff3dc"; x.textAlign = "center"; x.font = `700 ${s * 0.74}px ${KAI}`; x.fillText(han, sx + s / 2, sy + s * 0.77);
   x.textAlign = "right"; x.fillStyle = color; x.font = `800 ${A * 0.055}px ${SANS}`; x.fillText(p.nivel || "", sx - A * 0.024, sy + s * 0.7);
   if (p.tipo) {
-    let q = A * 0.052; const max = sx - A * 0.13 - A * 0.13;
-    x.textAlign = "left"; x.fillStyle = "#5c0613"; x.font = `700 ${q}px ${SANS}`;
-    const w = x.measureText(p.tipo).width; if (w > max) x.font = `700 ${Math.max(A * 0.038, (q * max) / w)}px ${SANS}`;
+    let q = A * 0.057; const max = sx - A * 0.13 - A * 0.13;
+    x.textAlign = "left"; x.fillStyle = "#3f040c"; x.font = `700 ${q}px ${SANS}`;
+    const w = x.measureText(p.tipo).width; if (w > max) x.font = `700 ${Math.max(A * 0.042, (q * max) / w)}px ${SANS}`;
     x.fillText(p.tipo, d.mx, sy + s * 0.7);
+    x.strokeStyle = x.fillStyle; x.lineWidth = A * 0.0032; x.strokeText(p.tipo, d.mx, sy + s * 0.7); // los trazos finos no llegan a 4,5:1 en pantalla
   }
   x.strokeStyle = ROJO + ".55)"; x.lineWidth = A * 0.004; x.beginPath(); x.moveTo(d.mx, d.regla); x.lineTo(d.mx + d.ancho, d.regla); x.stroke();
   d.items.filter((i) => i.q !== "palabra").forEach((i) => escribir(x, i));

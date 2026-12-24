@@ -186,8 +186,10 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 @media (max-width: 1400px) {
   .vz34-dicc[data-modo="pc"] { grid-template-columns: minmax(230px, 1fr) minmax(300px, 350px) auto; }
   .vz34-dicc[data-modo="pc"] .vz34-niveles small { display: none; }
-  .vz34-dicc[data-modo="pc"] .vz34-ficha { grid-template-columns: auto 166px minmax(0, 1fr); gap: 0 18px; }
-  .vz34-dicc[data-modo="pc"] :is(.vz34-oro, .vz34-linea) { padding: 0 11px; gap: 7px; }
+  .vz34-dicc[data-modo="pc"] .vz34-ficha { grid-template-columns: auto 160px minmax(0, 1fr); gap: 0 16px; }
+  .vz34-dicc[data-modo="pc"] .vz34-familia ul { gap: 0 14px; }
+  .vz34-dicc[data-modo="pc"] .vz34-ficha__mandos { gap: 6px; }
+  .vz34-dicc[data-modo="pc"] :is(.vz34-oro, .vz34-linea) { padding: 0 9px; gap: 6px; font-size: 14px; }
 }
 @media (max-width: 1279px) {
   .vz34-dicc[data-modo="pc"] { grid-template-columns: minmax(190px, 1fr) minmax(300px, 330px) auto; gap: 0 10px; padding: 26px 26px 12px; }
@@ -199,7 +201,9 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 /* Tableta: el libro a todo lo ancho; debajo, mandos, familia y las palabras en dos columnas */
 .vz34-dicc[data-modo="tableta"] .vz34-ficha { grid-area: ficha; display: flex; flex-direction: column; gap: 10px; padding: 8px 0 4px; }
 .vz34-dicc[data-modo="tableta"] .vz34-oro { flex: 1; }
+/* el rótulo va en la misma línea: si ocupara otra, el índice de letras se movería al elegir palabra */
 .vz34-dicc[data-modo="tableta"] .vz34-ficha__explica { min-height: 26px; }
+.vz34-dicc[data-modo="tableta"] .vz34-ficha__explica small { display: inline; margin-right: 8px; }
 .vz34-dicc[data-modo="tableta"] .vz34-familia { border-top: 1px solid var(--hilo); padding-top: 10px; }
 .vz34-dicc[data-modo="tableta"] .vz34-familia ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; height: 88px; overflow: hidden; }
 .vz34-dicc[data-modo="tableta"] .vz34-familia button { height: 44px; padding: 0; align-items: center; white-space: nowrap; overflow: hidden; }
@@ -259,8 +263,10 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 /* tumbado: libro a la izquierda y ficha a la derecha */
 @media (max-height: 599px) and (min-width: 600px) {
   .vz34-dhoja .m3-hoja__panel { max-width: none; height: calc(100dvh - 20px); }
-  .vz34-interior { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
-  .vz34-dhoja .vz34-mesa { position: sticky; top: 0; height: calc(100dvh - 20px); border-radius: 28px 0 0 0; }
+  .vz34-interior { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: start; }
+  .vz34-dhoja .vz34-linea:not(.is-cor) svg { display: none; }
+  .vz34-dhoja .vz34-ficha { grid-area: 1 / 2; }
+  .vz34-dhoja .vz34-mesa { grid-area: 1 / 1; position: sticky; top: 0; height: calc(100dvh - 20px); border-radius: 28px 0 0 0; }
   .vz34-dhoja .vz34-ficha { padding-top: 12px; }
   .vz34-dhoja .vz34-ficha header { padding-right: 50px; }
 }
