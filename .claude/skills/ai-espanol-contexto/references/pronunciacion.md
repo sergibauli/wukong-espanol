@@ -12,3 +12,6 @@
 - Las letras se balancean, nunca dan la vuelta: del revés, una «b» se lee «d».
 - Tableta y móvil: la boca va en un medallón (`.ve35-cabeza` redonda, plano «boca» en `boca.js`).
 - Fuegos artificiales solo si al menos la mitad de los pasos se dijeron al micrófono (`dichos`).
+- Se entra por el mapa (`portada`): sin `?f=` en la dirección, el mapa se abre solo y cerrarlo sale de la sección. Con `?f=…&s=…` se va directo a la sílaba.
+- La repisa (`valle/Repisa.jsx`), siempre visible abajo: todas las palabras y frases de la sílaba en fichas de color que se deslizan; tocar una la practica. Con palabras y frases no hay tablilla de consejo: solo resultados y avisos.
+- El mapa enseña todas las sílabas, una fila por sonido, con un color por parte de la boca.

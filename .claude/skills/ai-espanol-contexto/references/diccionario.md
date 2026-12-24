@@ -12,3 +12,6 @@
 - No hay datos de conjugación en los diccionarios: la ficha no la enseña.
 
 Pendiente: los géneros puestos a mano (`A_MANO`, unas 180 palabras) los debe mirar un profesor.
+
+## Tablillas de los deseos (许愿牌)
+Las listas ya no son un armario: cada palabra es una tablilla colgada (`Armario.jsx`, bloque «Tablillas de los deseos» al final del CSS). La piedra depende del nivel (`tablilla-A1…B2.webp`, `borla.webp`; se generan con `botica.py` y `publicar.sh`). Las clases siguen llamándose `bt34-cajon`/`bt34-frente`. `--tiron` (grados) lo mueve el desplazamiento de la lista; con movimiento reducido no cambia. Los temas usan la misma placa con la figurita encima.

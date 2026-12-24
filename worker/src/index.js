@@ -3,8 +3,7 @@
 // - El rol se decide AQUÍ, nunca en el navegador: ADMIN_EMAILS → admin; email en profesores → teacher; resto → student.
 // - Cada rol recibe solo sus datos: el alumno sus clases/deberes/entregas, el profesor los suyos, admin todo.
 // Almacenamiento: KV (binding CAMPUS), un documento JSON "db" + caché de emails por usuario.
-// - Proxy de IA (/ai/chat): la clave de DeepSeek vive aquí como secreto y nunca llega al navegador.
-// Secretos: CLERK_SECRET_KEY, ADMIN_EMAILS, DEEPSEEK_API_KEY. Variables: ver wrangler.toml.
+// Secretos: CLERK_SECRET_KEY, ADMIN_EMAILS. Variables: ver wrangler.toml.
 
 import { validarParche, MAX_DOC, VERSION_DOC } from "../../src/lib/syncReglas.js";
 
@@ -47,7 +46,6 @@ async function route(req, env, url) {
     return json({ teachers: db.teachers.map(publicTeacher) });
   }
   if (path === "/campus/lead" && req.method === "POST") return createLead(req, env);
-  if (path === "/ai/chat" && req.method === "POST") return aiChat(req, env);
   if (path === "/ai/tts" && req.method === "POST") return aiTts(req, env);
   if (path === "/descargas/verificar" && req.method === "POST") return verificarDescarga(req, env);
 
@@ -357,60 +355,6 @@ const OPS = {
     return upsert(db.leads, { id: b.id, estado: str(b.estado, 20) }, "l");
   },
 };
-
-// ---------- Proxy de DeepSeek ----------
-// Lunes de la semana actual en hora de China (UTC+8), igual que src/lib/deepseekClient.js
-function semanaActual(ahora = Date.now()) {
-  const d = new Date(ahora + 8 * 36e5);
-  const dia = (d.getUTCDay() + 6) % 7;
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dia)).toISOString().slice(0, 10);
-}
-// Cuota diaria: usuarios con sesión de Clerk AI_DAILY_USER (200), visitantes sin sesión AI_DAILY_ANON (20) por IP.
-async function aiChat(req, env) {
-  if (!env.DEEPSEEK_API_KEY) return fail(503, "IA no configurada");
-  const token = await authenticate(req, env).catch(() => null);
-  const who = token ? `u:${token.sub}` : `ip:${req.headers.get("cf-connecting-ip") || "anon"}`;
-  const limit = Number(token ? env.AI_DAILY_USER || 200 : env.AI_DAILY_ANON || 20);
-  const key = `ai:${who}:${new Date().toISOString().slice(0, 10)}`;
-  const used = Number(await env.CAMPUS.get(key)) || 0;
-  if (used >= limit) return fail(429, "Has llegado al límite diario de IA. Vuelve mañana. 今天的AI次数已用完。");
-  const b = await req.json().catch(() => ({}));
-  // Límite semanal (AI_WEEKLY, 5): cuenta usos distintos (una conversación entera comparte el mismo `uso`)
-  const semanal = Number(env.AI_WEEKLY || 5);
-  const kSemana = `aiw:${who}:${semanaActual()}`;
-  const usos = JSON.parse((await env.CAMPUS.get(kSemana)) || "[]");
-  const uso = str(b.uso || `x${Date.now()}`, 40);
-  // El plan semanal automático no gasta consultas del alumno, pero tiene su propio tope (3 por semana)
-  if (uso === "plan-semanal") {
-    const kPlan = `aiw-plan:${who}:${semanaActual()}`;
-    const n = Number(await env.CAMPUS.get(kPlan)) || 0;
-    if (n >= 3) return fail(429, "Plan semanal ya generado.");
-    await env.CAMPUS.put(kPlan, String(n + 1), { expirationTtl: 8 * 86400 });
-  } else if (!usos.includes(uso)) {
-    if (usos.length >= semanal) return fail(429, `Has usado tus ${semanal} consultas de IA de esta semana. Se renuevan el lunes. 本周${semanal}次AI已用完，周一更新。`);
-    usos.push(uso);
-    await env.CAMPUS.put(kSemana, JSON.stringify(usos), { expirationTtl: 8 * 86400 });
-  }
-  // Historial: los mensajes de sistema iniciales y, como mucho, los 12 últimos de la conversación
-  const todos = Array.isArray(b.messages) ? b.messages.map((m) => ({ role: ["system", "user", "assistant"].includes(m.role) ? m.role : "user", content: str(m.content, 12000) })) : [];
-  const nSistema = todos.findIndex((m) => m.role !== "system");
-  const messages = nSistema < 0 ? todos : [...todos.slice(0, nSistema), ...todos.slice(nSistema).slice(-12)];
-  if (!messages.length) return fail(400, "Faltan mensajes.");
-  await env.CAMPUS.put(key, String(used + 1), { expirationTtl: 172800 });
-  const r = await fetch("https://api.deepseek.com/chat/completions", {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${env.DEEPSEEK_API_KEY}` },
-    body: JSON.stringify({
-      model: "deepseek-chat",
-      messages,
-      temperature: Math.min(1.5, Math.max(0, Number(b.temperature ?? 0.7))),
-      // Tope alto solo si se pide (generador de exámenes): con 2000 el JSON largo salía cortado y se repetía la llamada
-      max_tokens: Math.min(8000, Math.max(64, Number(b.max_tokens) || 1200)),
-      ...(b.response_format?.type === "json_object" ? { response_format: { type: "json_object" } } : {}),
-    }),
-  });
-  return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json" } });
-}
 
 // Formulario público: limitado por IP para evitar spam
 async function createLead(req, env) {

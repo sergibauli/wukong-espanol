@@ -1,4 +1,4 @@
-// v34 · La forja: horno 3D, puesto de mando, cuota de IA e historial.
+// v34 · La forja: horno 3D, puesto de mando, estado de la IA e historial.
 import { ArrowRightIcon, CheckIcon, HistoryIcon, PanelRightCloseIcon, SaveIcon, ShuffleIcon, Trash2Icon, ZapIcon } from "lucide-react";
 import * as React from "react";
 import { Link } from "react-router";
@@ -6,7 +6,7 @@ import CATALOGO from "../../../data/modulos/catalog.json";
 import { BotonImprimir } from "../../impresion/BotonImprimir.jsx";
 import { Objeto } from "../../tres/index.jsx";
 import { esperaHorno } from "../../tres/esperasSecciones.jsx";
-import { diasParaRenovar, useCuotaIA } from "../../ui/CuotaIA.jsx";
+import { EstadoIA } from "../../ui/EstadoIA.jsx";
 import { Hoja, useAncho } from "../comun.jsx";
 import { INTENTOS, NIVELES } from "./logica.js";
 import { TAREAS } from "./tareas.js";
@@ -71,19 +71,6 @@ function Sugerencias({ nivel, tema, alElegir }) {
         ))}
       </div>
     </div>
-  );
-}
-
-function Cuota() {
-  const c = useCuotaIA(), dias = diasParaRenovar(c), nada = c.restantes === 0;
-  return (
-    <p className={`re34-gen__cuota ${nada ? "is-nada" : ""}`} role="status">
-      <span className="re34-gen__brasas" aria-hidden="true">{Array.from({ length: c.limite }, (_, i) => <i key={i} className={i < c.restantes ? "on" : ""} />)}</span>
-      <span>
-        {nada ? "Sin usos de IA esta semana" : `${c.restantes} de ${c.limite} usos de IA`} <span lang="zh">{nada ? "本周AI已用完" : `本周还剩${c.restantes}次`}</span>
-        <small>{nada ? `vuelven en ${dias} día${dias > 1 ? "s" : ""}` : `se renuevan en ${dias} día${dias > 1 ? "s" : ""}`} <span lang="zh">{dias}天后更新</span></small>
-      </span>
-    </p>
   );
 }
 
@@ -206,7 +193,7 @@ export function Forja({ tema, setTema, nivel, setNivel, forja, historial, abrirG
           </form>
         )}
         <footer className="re34-gen__pie">
-          <Cuota />
+          <EstadoIA />
           <Link className="re34-gen__auto" to="/examenes/generador"><ZapIcon size={17} aria-hidden="true" /> <span>Generador automático, al instante <span lang="zh">自动出题</span></span></Link>
         </footer>
       </section>

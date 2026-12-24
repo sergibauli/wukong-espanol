@@ -20,6 +20,11 @@ const tocaMarca = (n) => n.nodeType === 1 && (n.matches(SELECTOR) || (n.firstEle
 export function iniciarClasesRaiz() {
   if (typeof document === "undefined" || !document.body) return;
   actualizar();
+  // `hay-tope`: una capa ha bloqueado el desplazamiento con body.style.overflow. Como html:has(> body[style*=…]) obligaba
+  // a recalcular los estilos cada vez que algo, en cualquier parte de la app, cambiaba un style (30 veces por segundo con la seda).
+  const tope = () => document.documentElement.classList.toggle("hay-tope", document.body.style.overflow === "hidden");
+  tope();
+  new MutationObserver(tope).observe(document.body, { attributes: true, attributeFilter: ["style"] });
   new MutationObserver((registros) => {
     for (const r of registros) {
       if (r.type === "attributes") {

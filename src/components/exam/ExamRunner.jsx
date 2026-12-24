@@ -201,6 +201,7 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
   const finishedRef = React.useRef(false);
   const rootRef = React.useRef(null);
   const questionRef = React.useRef(null);
+  const navRef = React.useRef(null);
   // Alto de la barra de la app: la del examen se pega justo debajo
   useAltoBarraApp(rootRef, exam);
 
@@ -228,6 +229,14 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
   React.useEffect(() => {
     if (!result) onAvance?.({ answers, current, secondsLeft });
   }, [answers, current, secondsLeft, result]);
+
+  // En el móvil la tira de números se desliza sola: la pregunta en curso queda siempre a la vista
+  React.useEffect(() => {
+    const tira = navRef.current, punto = tira?.querySelector(".is-current");
+    if (!punto || tira.scrollWidth <= tira.clientWidth) return;
+    const a = tira.getBoundingClientRect(), b = punto.getBoundingClientRect();
+    tira.scrollTo({ left: tira.scrollLeft + b.left - a.left - (a.width - b.width) / 2, behavior: suave() });
+  }, [current, result]);
 
   const question = items[current];
   const answeredCount = items.filter((item) => hasAnswer(answers[item.id])).length;
@@ -353,7 +362,7 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
         </div>
       )}
 
-      <nav className="xm-nav no-print" aria-label="Preguntas · 题目">
+      <nav ref={navRef} className="xm-nav no-print" aria-label="Preguntas · 题目">
         {items.map((item, index) => {
           const value = answers[item.id];
           let cls = "xm-dot";

@@ -1,15 +1,12 @@
 // v34 · La clase es una sesión guiada: un pabellón con seis salas (学 词 课 话 练 考). La unidad es una pantalla de inicio
 // y cada sala se abre a pantalla completa cruzando su puerta, en todos los tamaños.
-import "../styles/v22-volteo.css";
-import "../styles/v30-guia.css";
 import "../styles/v14-fix-juegos.css";
 import "../styles/v12-clases.css";
 import "../styles/v34-unidades-unidad.css";
+import "../styles/v36-unidades-lago.css";
 import "../styles/v34-unidades-salas.css";
-import "../styles/v34-unidades-teoria.css";
-import "../styles/v34-unidades-fichas.css";
+import "../styles/v34-unidades-guia.css";
 import "../styles/v34-unidades-escena.css";
-import "../styles/v34-unidades-escenas.css";
 import * as React from "react";
 import { useParams, useSearchParams } from "react-router";
 import { createPortal } from "react-dom";
@@ -28,6 +25,8 @@ import { useAmplio } from "../components/camino/util.jsx";
 import { BandaCuaderno } from "../components/impresion/BotonCuaderno.jsx";
 import { HojaInferior } from "../components/app/HojaInferior.jsx";
 import { PortadaClase } from "../components/unidad/PortadaClase.jsx";
+import { Lago } from "../components/unidad/lago/Lago.jsx";
+import { Isla } from "../components/unidad/lago/Isla.jsx";
 import { Fachada } from "../components/unidad/Fachada.jsx";
 import { SalaCapa } from "../components/unidad/Sala.jsx";
 import { MasUnidad } from "../components/unidad/MasUnidad.jsx";
@@ -40,6 +39,7 @@ import { SalaDialogos } from "../components/unidad/salas/SalaDialogos.jsx";
 import { SalaPractica } from "../components/unidad/salas/SalaPractica.jsx";
 import { SalaExamen } from "../components/unidad/salas/SalaExamen.jsx";
 import { PieSala } from "../components/unidad/salas/PieSala.jsx";
+import { conReintento } from "../lib/perezosa.js";
 import CATALOG from "../data/modulos/catalog.json";
 import STOPS from "../data/china-stops.json";
 
@@ -118,14 +118,21 @@ function Unidad({ numero, meta }) {
   const mod = React.useMemo(() => moduloDeClase(modCompleto, clase), [modCompleto, clase]);
   const plus = React.useMemo(() => plusDeClase(plusCompleto, numero, clase), [plusCompleto, numero, clase]);
   const [leidos, marcarLeido] = useLeidos(numero, modCompleto?.teoria);
+  // Si el contenido no llega (red mala), se dice y se puede volver a pedir, en vez de quedarse en «Cargando…»
+  const [sinContenido, setSinContenido] = React.useState(false);
+  const cargarUnidad = () => {
+    setSinContenido(false);
+    conReintento(() => loadModule(numero)).then((m) => (m ? setModCompleto(m) : setSinContenido(true)), () => setSinContenido(true));
+  };
 
   React.useEffect(() => {
     markModuleVisited(`modulo-${numero}`);
     window.scrollTo(0, 0);
-    loadModule(numero).then(setModCompleto);
-    loadModulePlus(numero).then(setPlusCompleto);
+    cargarUnidad();
+    // Sin la ampliación o sin la historia la clase se puede hacer igual
+    conReintento(() => loadModulePlus(numero)).then(setPlusCompleto, () => {});
     const load = STORIES[`../data/stories/modulo-${numero}.json`];
-    load ? load().then((s) => setStory({ ...s, modulo: numero })) : setStory(null);
+    load ? conReintento(load).then((s) => setStory({ ...s, modulo: numero })).catch(() => setStory(null)) : setStory(null);
     // Registra como hechas las clases cuyas 5 lecciones ya estaban hechas (p. ej. las de antes de existir las clases)
     clases.forEach((c) => sincronizarClase(numero, c.n, getGame().lessons));
   }, [numero]);
@@ -169,8 +176,8 @@ function Unidad({ numero, meta }) {
   const firma = JSON.stringify(estados);
   const estadosEstables = React.useMemo(() => estados, [firma]);
 
-  // ---- El sello recién ganado: se estampa en su puerta y una gota de oro sube al medallón ----
-  const refMedallon = React.useRef(null);
+  // ---- El sello recién ganado: se estampa en su puerta y una gota de oro sube al sol de la cabecera ----
+  const refSol = React.useRef(null);
   const antes = React.useRef(null);
   const [recien, setRecien] = React.useState(null);
   const [late, setLate] = React.useState(0);
@@ -195,7 +202,7 @@ function Unidad({ numero, meta }) {
     const desde = document.querySelector(`#tab-${nuevo || "lecciones"} .un34u-vano`);
     const t = setTimeout(() => {
       if (!sube) return setPct(progreso.pct);
-      volarOro(desde, refMedallon.current).then(() => {
+      volarOro(desde, refSol.current).then(() => {
         if (!vivo) return;
         setPct(progreso.pct);
         setLate((n) => n + 1);
@@ -272,7 +279,9 @@ function Unidad({ numero, meta }) {
   };
 
   // Botón principal: la lección que toca o, si la clase está hecha, la clase siguiente
-  const cta = !mod
+  const cta = sinContenido
+    ? { texto: "Sin conexión: reintentar", zh: "加载失败，点击重试", accion: cargarUnidad }
+    : !mod
     ? { texto: "Cargando…", zh: "加载中", accion: null }
     : nextIdx >= 0 && !estado.completada
       ? { texto: `${nextIdx === 0 ? "Empezar" : "Continuar"}: ${LESSON_META[nextIdx].es}`, zh: `${nextIdx === 0 ? "开始" : "继续"}：${LESSON_META[nextIdx].zh}`, accion: () => abrirLeccion(nextIdx) }
@@ -284,11 +293,19 @@ function Unidad({ numero, meta }) {
   const proxima = SALAS[indice + 1];
   const siguiente = proxima ? { es: proxima.es, zh: proxima.zh, ir: () => entrar(proxima.id, null) } : null;
 
-  const contenido = !sala ? null : !mod ? (
+  const contenido = !sala ? null : sinContenido ? (
+    <p className="un34u-vacio" role="alert">
+      No se ha podido descargar la unidad · 单元加载失败
+      <br />
+      <button type="button" className="un34u-btn" onClick={cargarUnidad}>
+        <b>Reintentar · 重试</b>
+      </button>
+    </p>
+  ) : !mod ? (
     <p className="un34u-vacio">Cargando… · 加载中</p>
   ) : sala === "guia" ? (
     mod.teoria?.length ? (
-      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
+      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} titulo={meta.titulo.split(" - ")[0]} tituloZh={meta.tituloChino?.split(" - ")[0]} clase={clase} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
     ) : (
       <>
         <p className="un34u-vacio">Esta clase no tiene teoría nueva · 本课没有新语法</p>
@@ -322,9 +339,13 @@ function Unidad({ numero, meta }) {
       onPracticar={() => setLesson(buildPractice(mod, tipos))}
       onReto={async () => {
         setReto(true);
-        const nuevo = await buildAIChallenge(mod);
-        setReto(false);
-        setLesson(nuevo);
+        try {
+          setLesson(await buildAIChallenge(mod));
+        } catch {
+          setLesson(buildPractice(mod, tipos)); // sin red: práctica normal en vez de un botón que no responde
+        } finally {
+          setReto(false);
+        }
       }}
       siguiente={siguiente}
     />
@@ -342,15 +363,18 @@ function Unidad({ numero, meta }) {
       info={info}
       cta={cta}
       enFinal={sala === "examen" && modoExamen === "unidad"}
-      refMedallon={refMedallon}
+      refSol={refSol}
       late={late}
       onElegir={irAClase}
       onFinal={abrirFinal}
       hoja={!amplio}
     />
   );
+  // Encendidos: el pabellón que toca ahora y, más bajo, los terminados
+  const ahora = !estado.completada && nextIdx >= 0 ? "lecciones" : null;
+  const luces = SALAS.map((s) => (s.id === ahora ? 1 : estadosEstables[s.id]?.hecho ? 0.55 : 0)).join();
   const fachada = (
-    <Fachada nivel={meta.nivel} estados={estadosEstables} toca={!estado.completada && nextIdx >= 0 ? "lecciones" : null} recien={recien} onEntrar={entrar} />
+    <Fachada estados={estadosEstables} toca={ahora} recien={recien} onEntrar={entrar} />
   );
   const secundario = (
     <MasUnidad
@@ -373,24 +397,18 @@ function Unidad({ numero, meta }) {
   return (
     <LightShell>
       <div className={`un34u un34u-pagina gm-no-adapt ${amplio ? "amplia" : "movil"}`} data-nivel={meta.nivel}>
+        <div className="un34p-escena es-entrada" data-nivel={meta.nivel}>
+          <Lago nivel={meta.nivel} luces={luces} tapado={!!sala} />
+          <Isla unidad={numero} />
+          {portada}
+          {fachada}
+        </div>
         {amplio ? (
-          <>
-            <div className="un34u-escenario">
-              {portada}
-              {fachada}
-            </div>
-            {secundario}
-          </>
+          secundario
         ) : (
-          <>
-            <div className="un34u-escenario">
-              {portada}
-              {fachada}
-            </div>
-            <button type="button" className="un34u-masboton" onClick={() => setMas(true)} aria-haspopup="dialog">
-              <MoreHorizontalIcon size={22} aria-hidden="true" /> Cuaderno y más · <span lang="zh">学习册与更多</span>
-            </button>
-          </>
+          <button type="button" className="un34u-masboton" onClick={() => setMas(true)} aria-haspopup="dialog">
+            <MoreHorizontalIcon size={22} aria-hidden="true" /> Cuaderno y más · <span lang="zh">学习册与更多</span>
+          </button>
         )}
       </div>
       {sala && (

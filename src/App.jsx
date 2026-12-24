@@ -3,6 +3,7 @@ import { DecoracionNavidad } from "./components/navidad/Navidad.jsx";
 import { Navigate, useLocation, useNavigate, Routes, Route } from "react-router";
 import { CursorTrail } from "./components/fx/CursorTrail.jsx";
 import { MascotProvider } from "./components/Mascot.jsx";
+import { alPedirApiIA } from "./lib/apiIA.js";
 import { useAppAuth, AuthProvider } from "./lib/auth.jsx";
 import { LanguageProvider } from "./lib/i18n.jsx";
 import { CampusProvider } from "./lib/campus.jsx";
@@ -17,6 +18,7 @@ import { AvisoActualizacion } from "./components/layout/AvisosApp.jsx";
 import { RouterApp } from "./components/layout/RouterApp.jsx";
 import { GestorScroll } from "./components/layout/GestorScroll.jsx";
 import { unidadJuegoCargada, cargarUnidadJuego } from "./lib/unidadJuego.js";
+const VentanaApiIA = perezosa(() => import("./components/ui/VentanaApiIA.jsx"));
 const Login = perezosa(() => import("./pages/Login.jsx"));
 const SignInPage = perezosa(() => import("./pages/SignInPage.jsx"));
 const DashboardPage = perezosa(SECCIONES["/ruta"]);
@@ -234,6 +236,19 @@ function SwipeNavigation() {
   }
   return null;
 }
+// Ventana «API IA» (la clave de DeepSeek del alumno): se descarga la primera vez que se pide
+function ApiIA() {
+  const [peticion, setPeticion] = React.useState(null); // { n, motivo, abierta }
+  React.useEffect(() => alPedirApiIA((motivo) => setPeticion((p) => ({ n: (p?.n || 0) + (p?.abierta ? 0 : 1), motivo, abierta: true }))), []);
+  const cerrar = React.useCallback(() => setPeticion((p) => p && { ...p, abierta: false }), []);
+  return (
+    peticion && (
+      <React.Suspense fallback={null}>
+        <VentanaApiIA key={peticion.n} abierta={peticion.abierta} motivo={peticion.motivo} onCerrar={cerrar} />
+      </React.Suspense>
+    )
+  );
+}
 function AppRoutes() {
   const { isAuthenticated } = useAppAuth();
   const pathname = useLocation().pathname;
@@ -250,7 +265,7 @@ function AppRoutes() {
   const stage = isAuthenticated && STAGE_ROUTES(pathname);
   const light = LIGHT_ROUTES(pathname) || legacyLight || stage;
   const conMarco = isAuthenticated && light;
-  const u = pathname === "/login" || pathname === "/" || pathname === "/sign-in" || pathname.startsWith("/juegos") || light;
+  const u = pathname === "/login" || pathname === "/" || pathname === "/sign-in" || pathname === "/clase" || pathname.startsWith("/juegos") || light;
   return (
     <>
       <GestorScroll />
@@ -640,14 +655,13 @@ function AppRoutes() {
           {!u && <FavoritesPanel />}
         </Barrera>
       </React.Suspense>
+      {isAuthenticated && <ApiIA />}
       {isAuthenticated && !pathname.startsWith("/juegos") && pathname !== "/tutor-voz" && !PUERTA.test(pathname) && (
-        <div className={pathname === "/dashboard" ? "dashboard-ai-mobile-hidden" : ""}>
-          <React.Suspense fallback={null}>
+                  <React.Suspense fallback={null}>
             <Barrera muda clave={pathname}>
               <TutorChat />
             </Barrera>
           </React.Suspense>
-        </div>
       )}
     </>
   );

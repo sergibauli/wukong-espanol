@@ -2,6 +2,8 @@
    Componentes en src/components/examen/nueva/. El arte (imágenes y colores de cada nivel) está en v34-dele-nueva-arte.css.
    Tres repartos: ancha (texto a la izquierda, pregunta a la derecha), tableta de pie y teléfono (texto arriba, pregunta abajo). */
 html.de34n-abierta, html.de34n-abierta body { overflow: hidden; }
+/* La página que queda debajo no se ve: ni se calcula ni se anima (bombillas, seda, nubes, menú) */
+html.de34n-abierta #root { content-visibility: hidden; } html.de34n-abierta :is(.v34-seda, .nv-nieve) { display: none !important; }
 html.de34n-abierta.de34n-abierta.de34n-abierta > body :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important; }
 .de34n {
   --ui: "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; --libro: "Source Serif 4", Georgia, "Songti SC", "Noto Serif SC", serif;

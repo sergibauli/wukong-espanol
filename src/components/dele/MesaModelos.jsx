@@ -56,7 +56,7 @@ function Tablilla({ fila, info, elegida, toca, navidad, onElegir }) {
   );
 }
 
-export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media, mejor, cargando, mostrados, filtros, filtro, onFiltro, busca, onBusca, elegido, onElegir, titulos, ambitoDe, navidenos }) {
+export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media, mejor, cargando, onReintentar, mostrados, filtros, filtro, onFiltro, busca, onBusca, elegido, onElegir, titulos, ambitoDe, navidenos }) {
   const [cerrado, setCerrado] = React.useState(false);
   const tira = React.useRef(null);
   const mesa = React.useRef(null);
@@ -278,6 +278,15 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
               {Array.from({ length: 14 }, (_, n) => (
                 <span key={n} className="de34o-tab hueco" />
               ))}
+            </div>
+          ) : onReintentar ? (
+            <div className="de34o-vacio" role="alert">
+              <p>
+                No se han podido cargar los modelos. Revisa la conexión. <span lang="zh">模拟题加载失败，请检查网络。</span>
+              </p>
+              <button type="button" onClick={onReintentar}>
+                Reintentar <span lang="zh">重试</span>
+              </button>
             </div>
           ) : !mostrados.length ? (
             <div className="de34o-vacio" role="status">

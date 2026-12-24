@@ -87,7 +87,6 @@
     .mr-lejos { animation: mrPx1 linear both; animation-timeline: --mrRuta; animation-range: contain 0% contain 100%; }
     .mr-medio, .mr-px2 { animation: mrPx2 linear both; animation-timeline: --mrRuta; animation-range: contain 0% contain 100%; }
     .mr-cerca, .mr-px3 { animation: mrPx3 linear both; animation-timeline: --mrRuta; animation-range: contain 0% contain 100%; }
-    .mr-cielo { animation: mrPxCielo linear both; animation-timeline: --mrRuta; animation-range: contain 0% contain 100%; }
     .mr-vineta { animation: mrPxVin linear both; animation-timeline: view(); animation-range: cover; }
     .mr-vineta.der { --py: 46px; }
   }
@@ -95,7 +94,6 @@
 @keyframes mrPx1 { to { translate: 0 -34px; } }
 @keyframes mrPx2 { to { translate: 0 -60px; } }
 @keyframes mrPx3 { to { translate: 0 -90px; } }
-@keyframes mrPxCielo { to { filter: brightness(.94) saturate(1.12); } }
 @keyframes mrPxVin { from { translate: 0 var(--py, 28px); } to { translate: 0 calc(var(--py, 28px) * -1); } }
 
 /* ---------- Legibilidad del camino sobre cada mundo ---------- */

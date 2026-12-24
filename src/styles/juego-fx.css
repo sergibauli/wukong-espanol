@@ -737,8 +737,3 @@
 }
 
 /* En móvil, Kahoot y Ruleta llenan la pantalla de botones: el aviso lo da el cartel, sin Rey Mono encima */
-@media (max-width: 760px) {
-  body:has(.rl3) .jfx-mono {
-    display: none;
-  }
-}

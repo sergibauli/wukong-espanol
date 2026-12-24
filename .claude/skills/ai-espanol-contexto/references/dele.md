@@ -17,3 +17,9 @@
 - `Viga` con `onModo`: el rótulo es el botón que abre Práctica/Examen. `Pregunta` con `tocaComprobar`: lo dorado es «Comprobar»; al comprobar, la columna vuelve arriba y las opciones que no cuentan se ocultan.
 - `useSigueAbajo` (Marco) pone `data-mas` en una columna que sigue por debajo, para desvanecer el borde.
 - `nueva/Plan.jsx`, «Qué te conviene ahora» del resultado: solo datos de ese examen. Con un no apto mira únicamente los grupos que no llegan a 30; «N aciertos más» sale solo si las preguntas bastan en todos ellos. El simulacro que recomienda es el primero del nivel con esa destreza sin terminar.
+
+## Rendimiento y clases (v37)
+- Con la sala abierta (`html.de34n-abierta`) la página de debajo no se pinta (`content-visibility: hidden` en `#root`, sin seda ni nieve). La capa se quita en un `useLayoutEffect`: si no, al salir se ve un fotograma vacío.
+- `useClima` va a 30 imágenes por segundo con `setTimeout` + `requestAnimationFrame`; pedir un fotograma cada vez y saltarse la mitad cuesta casi lo mismo que pintarlos todos.
+- Nada de `:has(…[style*=…])`: cada cambio de estilo en línea (la seda, 30 veces por segundo) obligaba a recalcular toda la página. Las clases de raíz `hay-*` las pone `lib/clasesRaiz.js`.
+- Las hojas de una pantalla siguen cargadas al pasar a otra: `.de34-…` es de las listas de práctica y `.de34g-…` del generador. Repetir un nombre rompe la segunda pantalla solo si se visitó la primera.

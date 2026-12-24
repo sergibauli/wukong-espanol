@@ -2,7 +2,7 @@ import * as React from "react";
 import { CheckIcon, ChevronRightIcon, GraduationCapIcon, TargetIcon } from "lucide-react";
 import { useParams } from "react-router";
 import TextoDele from "../../dele/TextoDele.jsx";
-import { CuotaIA } from "../../ui/CuotaIA.jsx";
+import { EstadoIA } from "../../ui/EstadoIA.jsx";
 import { ReyMono, Rollo, Zh } from "./Marco.jsx";
 import "../../../styles/v34-dele-nueva-vida.css";
 
@@ -63,7 +63,7 @@ export function Encargo({ tarea, marcados, onMarcar, audio, onRubrica, onModelo 
         </div>
       )}
       <div className="de34n-ayudas">
-        <CuotaIA />
+        <EstadoIA />
         {onRubrica && <button type="button" className="de34n-ayudas-b" onClick={onRubrica}><TargetIcon size={17} aria-hidden="true" /> Rúbrica <Zh>评分标准</Zh></button>}
         {onModelo && <button type="button" className="de34n-ayudas-b" onClick={onModelo}><GraduationCapIcon size={17} aria-hidden="true" /> Modelo de respuesta <Zh>参考范文</Zh></button>}
       </div>

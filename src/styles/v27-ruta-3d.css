@@ -116,7 +116,6 @@
 .rp-ficha.a-izq { transform-origin: 100% var(--flecha, 50%); animation-name: rfEntraIzq; }
 @keyframes rfEntra { from { opacity: 0; transform: perspective(1000px) rotateY(-70deg) translateX(-24px) scale(.86); } to { opacity: 1; transform: none; } }
 @keyframes rfEntraIzq { from { opacity: 0; transform: perspective(1000px) rotateY(70deg) translateX(24px) scale(.86); } to { opacity: 1; transform: none; } }
-.rp-ficha.cerrada { filter: saturate(.55); }
 .rf-flecha { position: absolute; top: var(--flecha, 50%); left: -11px; width: 20px; height: 20px; margin-top: -10px; rotate: 45deg; background: var(--d); box-shadow: -2px 2px 0 0 #f6d77e, -4px 4px 0 0 #c8961e; }
 .a-izq > .rf-flecha { left: auto; right: -11px; box-shadow: 2px -2px 0 0 #f6d77e, 4px -4px 0 0 #c8961e; }
 .rf-cab { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: 118px; padding: 16px 46px 14px 16px; overflow: hidden; border-radius: 18px 18px 0 0; isolation: isolate; }
@@ -175,12 +174,7 @@
 .rf-cta.repaso .rf-cta-play svg { margin-left: 0; }
 .rf-abrir { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; border-radius: 10px; font: 800 13.5px/1.2 var(--im-font-ui, system-ui); color: #f6d77e; text-decoration: none; box-shadow: inset 0 0 0 1px rgba(246,215,126,.4); }
 .rf-abrir:hover { background: rgba(255,255,255,.08); color: #fff3c4; }
-.rf-bloqueo { display: flex; align-items: center; gap: 14px; padding: 16px 18px 20px; }
-.rf-candado { flex: none; display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; color: #3a2410; background: radial-gradient(circle at 35% 28%, #fff3c4, #d9a43a 60%, #8a5a1e); box-shadow: 0 0 0 2.5px #6e4210, 0 5px 0 #3a2410, 0 8px 14px rgba(0,0,0,.45); animation: rfCandado 2.4s ease-in-out infinite; }
 @keyframes rfCandado { 0%, 100% { rotate: 0deg; } 8% { rotate: -10deg; } 16% { rotate: 8deg; } 24% { rotate: 0deg; } }
-.rf-bloqueo p { margin: 0; font: 700 14px/1.35 var(--im-font-ui, system-ui); color: #fff1cc; }
-.rf-bloqueo p b { display: block; font: 700 19px/1.15 var(--im-font-display, Georgia, serif); color: #fffaf0; margin-bottom: 3px; }
-.rf-bloqueo p span { display: block; margin-top: 4px; font: 700 14.5px "STKaiti", "KaiTi", serif; color: #f6d77e; }
 /* Móvil: hoja inferior a todo el ancho, con velo; tapa la barra inferior */
 .rf-velo { position: fixed; inset: 0; z-index: 1299; background: rgba(12,6,0,.5); animation: rfVelo 260ms ease-out both; }
 @keyframes rfVelo { from { opacity: 0; } }

@@ -99,29 +99,7 @@
   .tp-portada .wel2-panel, .tp-panel-sello, .tp-farol, .tp-portada .wel2-tarjetas .im-jade { animation: none; }
 }
 
-/* ============================================================
-   2 · CUOTA DE IA (CuotaIA): compacta y en panel
-   ============================================================ */
-.tp-cuota-monedas i { width: 12px; height: 12px; }
-.tp-cuota-monedas i:not(.on) { background: rgba(8,17,31,.55); box-shadow: inset 0 0 0 1.5px rgba(242,193,78,.55); }
-.cuota-ia.tp-cuota-compacta { min-height: 32px; color: #fff3d6; }
-.cuota-ia.tp-cuota-compacta small { color: #f6d77e; }
-.tp-cuota { position: relative; width: 100%; display: grid; gap: 8px; padding: 12px 14px 11px; border-radius: 16px; color: #fff3d6;
-  background: linear-gradient(160deg, rgba(29,55,104,.92), rgba(14,26,51,.95)); box-shadow: inset 0 0 0 1.5px rgba(242,193,78,.8), inset 0 0 0 4px rgba(14,26,51,.9), inset 0 0 0 5px rgba(242,193,78,.35), 0 6px 16px rgba(0,0,0,.3); }
-.tp-cuota-cab { display: flex; align-items: center; gap: 8px; }
-.tp-cuota-cab > svg { flex: none; color: #f2c14e; }
-.tp-cuota-tit { flex: 1; display: grid; font: 800 13.5px/1.15 var(--im-font-ui); color: #fff3d6; text-align: left; }
-.tp-cuota-tit small { font: 600 11.5px var(--im-font-zh); color: #f6d77e; }
-.tp-cuota-num { font: 700 15px var(--im-font-display); color: #f6d77e; }
-.tp-cuota-num b { font-size: 26px; color: #ffe39a; text-shadow: 0 0 10px rgba(242,193,78,.5); }
-.tp-cuota .tp-cuota-monedas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.tp-cuota .tp-cuota-monedas i { width: auto; height: 10px; border-radius: 99px; }
-.tp-cuota .tp-cuota-monedas i.on { background: linear-gradient(#fff3cf, #f2c14e 55%, #c8901e); box-shadow: 0 0 8px rgba(242,193,78,.7), inset 0 -1px 0 #8a5a1e; }
-.tp-cuota-pie { margin: 0; font: 600 11.5px/1.4 var(--im-font-ui); color: #f3e3bd; text-align: left; }
-.tp-cuota-pie b { color: #ffb3b3; }
-.tp-cuota.agotada { background: linear-gradient(160deg, #8f0c21, #5e0614); }
-.tp-cuota.agotada .tp-cuota-num b { color: #fff3d6; text-shadow: none; }
-.tp-cuota.agotada .tp-cuota-pie b { color: #fff3cf; }
+
 
 /* ============================================================
    3 · TUTOR IA (TutorIAPage)
@@ -258,14 +236,14 @@
 .tp-girando { animation: tpGira 1s linear infinite; }
 .tp-acceso-clerk { width: 100%; display: grid; justify-items: center; }
 /* Invitación a clase */
-.tp-clase .tp-panel-ceja { margin-top: 4px; }
+.tp-clase .tp-panel-ceja { margin-top: 4px; font-size: 13px; letter-spacing: .04em; }
 .tp-clase h1 { font-size: clamp(24px, 5.5vw, 30px); }
 .tp-clase-datos { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 10px; text-align: left; }
 .tp-clase-datos li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: rgba(255,250,236,.8); box-shadow: inset 0 0 0 1.5px #d9ae4c; min-width: 0; }
 .tp-clase-datos li > span:last-child { display: grid; min-width: 0; }
-.tp-clase-datos small { font: 700 12px var(--im-font-ui); color: #6b4a2e; }
+.tp-clase-datos small { font: 700 13px var(--im-font-ui); color: #6b4a2e; }
 .tp-clase-datos b { font: 800 16px var(--im-font-ui); color: #2b190e; }
-.tp-clase-datos a { font: 700 14px var(--im-font-ui); color: #8f0c21; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-clase-datos a { display: block; font: 700 15px/44px var(--im-font-ui); margin-bottom: -10px; color: #8f0c21; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tp-clase-deberes { white-space: pre-line; font-weight: 600 !important; font-size: 14px !important; }
 .tp-clase-ic { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: #5e0614; background: radial-gradient(circle at 35% 30%, #fff3cf, #f2c14e 55%, #c8901e); box-shadow: 0 0 0 1.5px #8a5a1e; }
 .tp-clase-botones { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

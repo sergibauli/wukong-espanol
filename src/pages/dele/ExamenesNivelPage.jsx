@@ -284,6 +284,7 @@ export default function ExamenesNivelPage() {
   const nivel = level?.toUpperCase() || "A2";
   const config = NIVELES[nivel];
   const [estado, setEstado] = React.useState({ nivel: null, lista: [], fallo: false });
+  const [intento, setIntento] = React.useState(0);
   const [cerrado, setCerrado] = React.useState(false);
   const mesa = React.useRef(null);
 
@@ -297,7 +298,7 @@ export default function ExamenesNivelPage() {
         if (!cancelado) setEstado({ nivel, lista: [], fallo: true });
       });
     return () => { cancelado = true; };
-  }, [nivel, config]);
+  }, [nivel, config, intento]);
 
   const cargando = estado.nivel !== nivel;
   const lista = React.useMemo(
@@ -366,7 +367,13 @@ export default function ExamenesNivelPage() {
         </nav>
         {cargando && <Aviso papel="status" es="Cargando los simulacros…" zh="正在加载考试…" />}
         {!cargando && !examen && (
-          <Aviso papel={estado.fallo ? "alert" : "status"} es={estado.fallo ? "No se pudieron cargar los exámenes" : "No hay exámenes disponibles para este nivel"} zh={estado.fallo ? "考试加载失败，请稍后重试" : "此级别暂无考试"} />
+          <Aviso papel={estado.fallo ? "alert" : "status"} es={estado.fallo ? "No se pudieron cargar los exámenes" : "No hay exámenes disponibles para este nivel"} zh={estado.fallo ? "考试加载失败，请稍后重试" : "此级别暂无考试"}>
+            {estado.fallo && (
+              <button type="button" className="de34-abrir" onClick={() => (setEstado({ nivel: null, lista: [], fallo: false }), setIntento((v) => v + 1))}>
+                Reintentar <span lang="zh">重试</span>
+              </button>
+            )}
+          </Aviso>
         )}
         {examen && (
           <>

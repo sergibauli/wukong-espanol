@@ -1,683 +1,516 @@
-// v30 · Contenido de la Guía con jerarquía de estudio. Cada bloque de teoría se clasifica y se pinta a su manera:
-//   vocabulario → platos de porcelana con dibujo, o fichas de mahjong · «comer → ¡Come!» → de la seda a la laca, con lo que cambia marcado
-//   «"Buenos días" se usa…» y «término: definición» → rollo colgado: la expresión en seda y debajo su uso
-//   frases/ejemplos → bocadillos con audio · conjugaciones «hable, hables…» → botica, un cajón por persona
-//   listas numeradas → escalera · resto → tablillas de bambú atadas, con las expresiones citadas resaltadas
-//   tablas → celosía con greca · notas/errores/consejos → placas de laca «Ojo · 注意»
-// La traducción china sale del texto chino de la teoría («perro = 狗»). Doble toque → cara china (Volteable).
+// v34 · Los bloques de la guía, en formato de consulta: filas que se comparan, listas compactas y recuadros discretos.
+//   defs → tabla «expresión · cuándo se usa» · frases → lista en dos columnas · vocab → fichas pequeñas con dibujo
+//   cambio → «hablar → ¡Habla!» en columnas · conj → una celda por persona · pasos, reglas, pares y tablas
+// data-voz = lo que se oye al tocar · data-doble = lo que descubre su traducción (.zhx) con doble toque (ver SalaGuia y Traduccion.jsx).
+// Cada bloque lleva data-bloque: de ellos depende qué se ha leído.
 import * as React from "react";
-import { ArrowRightIcon, CheckIcon, LightbulbIcon, TriangleAlertIcon, Volume2Icon } from "lucide-react";
-import { Volteable } from "../ui/Volteable.jsx";
-import { speak } from "../lesson/fx.js";
+import { ArrowRightIcon, CheckIcon, LightbulbIcon, TriangleAlertIcon, Volume2Icon, XIcon } from "lucide-react";
 import { Emoji3D } from "../ui/Emoji3D.jsx";
+import { useVerTraduccion } from "./Traduccion.jsx";
 import { emojiDe } from "./emojiPalabra.js";
-import { columnas, EJEMPLOS, esConj, limpio, tipoLista } from "./teoria-tipos.js";
+import { partirRegla } from "./escenas/cambios.js";
+import { HAN, esConj, limpio, sinParentesis, desnudo } from "./teoria-tipos.js";
 
-const HAN = /\p{Script=Han}/u;
 const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu;
-export const NUM_ZH = ["壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖", "拾", "拾壹", "拾贰", "拾叁", "拾肆", "拾伍"];
+// Las barras («adjetivo/adverbio») dejan partir la línea; las terminaciones («-AR») no se separan de su guion
+const barras = (s) => s.replace(/(\p{L}{3})\/(?=\p{L}{3})/gu, "$1/\u200b").replace(/(^|[\s(/])-(?=\p{L})/gu, "$1-\u2060");
+const larga = (s) => Math.max(0, ...barras(limpio(s)).split(/[\s\u200b]+/).map((w) => w.length));
+// Lo que ocupa la palabra más larga, en negrita de 17 px
+const pide = (s) => Math.max(0, ...barras(limpio(s)).split(/[\s\u200b]+/).map((w) => [...w].reduce((n, c) => n + (/[ijlí.,'!¡]/.test(c) ? 5.4 : /[ftr\/-]/.test(c) ? 7.4 : /[mwMWÑ]/.test(c) ? 16 : /\p{Lu}/u.test(c) ? 12.6 : 10.5), 0)));
+const largo = (x) => limpio(x.raw ?? x.term).length;
 
-// Las barras («adjetivo/adverbio») dejan partir la línea
-export const barras = (s) => s.replace(/(\p{L})\/(?=\p{L})/gu, "$1/\u200b");
-// La palabra más larga de un texto, para dar a la letra el tamaño que la deja entera
-const larga = (s) => Math.max(...s.split(/[\s/]+/).map((w) => w.length));
-
-// Texto con **negritas** y pronunciación «(VEIN-te)» resaltadas (sin emojis)
+/** Texto con **negritas**, pronunciación «(VEIN-te)» y expresiones citadas, que se oyen al tocarlas. */
 export function Rico({ t }) {
-  const partes = barras(String(t ?? "").replace(EMOJI, ""))
-    .split(/(\*\*[^*]+\*\*|«[^»]+»|"[^"]+"|“[^”]+”|\([A-Za-zÁÉÍÓÚÑáéíóúñ-]*[A-ZÁÉÍÓÚÑ]{2,}[A-Za-zÁÉÍÓÚÑáéíóúñ-]*\))/g);
-  return partes.map((p, i) =>
-    /^\*\*.+\*\*$/.test(p) ? (
-      <strong key={i} className="ud-marca">
-        {p.slice(2, -2)}
-      </strong>
-    ) : /^[«"“].+[»"”]$/.test(p) ? (
-      <q key={i} className="un34t-cita">
-        {p.slice(1, -1)}
-      </q>
-    ) : /^\(.*-.*\)$|^\([A-ZÁÉÍÓÚÑ-]+\)$/.test(p) ? (
-      <span key={i} className="ud-pron">
-        {p}
-      </span>
-    ) : (
-      <React.Fragment key={i}>{p}</React.Fragment>
-    ),
-  );
+  return barras(String(t ?? "").replace(EMOJI, ""))
+    .split(/(\*\*[^*]+\*\*|«[^»]+»|"[^"]+"|“[^”]+”|\([A-Za-zÁÉÍÓÚÑáéíóúñ-]*[A-ZÁÉÍÓÚÑ]{2,}[A-Za-zÁÉÍÓÚÑáéíóúñ-]*\))/g)
+    .map((p, i) =>
+      /^\*\*.+\*\*$/.test(p) ? (
+        <strong key={i}>{p.slice(2, -2)}</strong>
+      ) : /^[«"“].+[»"”]$/.test(p) ? (
+        <q key={i} data-voz={p.slice(1, -1).replace(/[\u200b\u2060]/g, "")}>
+          {p.slice(1, -1)}
+        </q>
+      ) : /^\(.*-.*\)$|^\([A-ZÁÉÍÓÚÑ-]+\)$/.test(p) ? (
+        <span key={i} className="un34g-pron">
+          {p}
+        </span>
+      ) : (
+        <React.Fragment key={i}>{p}</React.Fragment>
+      ),
+    );
 }
 
-export { limpio };
-const sinParentesis = (s) => limpio(s).replace(/\s*[（(][^）)]*[）)]\s*/g, " ").trim();
-const clave = (s) =>
-  sinParentesis(s)
-    .toLowerCase()
-    .replace(/[«»"“”.,;:!?¡¿…]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-// «Mascotas comunes» en vez de «MASCOTAS COMUNES»
-const PROPIOS = /(?<![\p{L}])(españa|méxico|argentina|colombia|perú|china|madrid|barcelona|sevilla|pekín|américa|europa|navidad)(?![\p{L}])/gu;
-export const frase = (s) => {
-  const t = limpio(s);
-  const sinNotas = t.replace(/\([^)]*\)/g, "");
-  return t.length > 3 && sinNotas === sinNotas.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(sinNotas) ? t.charAt(0) + t.slice(1).toLowerCase().replace(PROPIOS, (n) => n[0].toUpperCase() + n.slice(1)) : t;
-};
-
-// Traducción de un punto chino: «perro = 狗» → 狗 · «ladrar（狗）= 叫» → 叫（狗） · «我希望…» → tal cual
-function traducir(zi) {
-  const raw = limpio(zi?.raw ?? (zi ? (zi.def ? `${zi.term} = ${zi.def}` : zi.term) : ""));
-  if (!raw || !HAN.test(raw)) return { k: "", tr: "" };
-  const m = raw.match(/^(.*?)\s*[=＝→]\s*(.*)$/u);
-  if (m && HAN.test(m[2]) && !HAN.test(sinParentesis(m[1]))) {
-    const nota = (m[1].match(/[（(]([^）)]*\p{Script=Han}[^）)]*)[）)]/u) || [])[1];
-    return { k: clave(m[1]), tr: nota && !m[2].includes(nota) ? `${m[2]}（${nota}）` : m[2] };
-  }
-  const lat = raw.match(/^([A-Za-zÁÉÍÓÚÑÜáéíóúñü¿¡'\s/,-]{2,}?)\s*[（(:：]?\s*(\p{Script=Han}.*)$/u);
-  if (lat && /[a-z]/i.test(lat[1])) return { k: clave(lat[1]), tr: lat[2].replace(/[）)]$/, "") };
-  return { k: "", tr: raw };
-}
-export function traducciones(esItems = [], zhItems = []) {
-  const zs = zhItems.map(traducir);
-  const mapa = new Map(zs.filter((z) => z.k).map((z) => [z.k, z.tr]));
-  return esItems.map((x, i) => mapa.get(clave(x.raw ?? x.term)) || mapa.get(clave(x.term)) || (zs[i] && (!zs[i].k || zhItems.length === esItems.length) ? zs[i].tr : ""));
-}
-
-const PERSONAS = ["yo", "tú", "él / ella / usted", "nosotros", "vosotros", "ellos / ustedes"];
-
-// ---------- Piezas ----------
-function Altavoz() {
-  return (
-    <span className="gx-altavoz" aria-hidden="true">
-      <Volume2Icon size={16} strokeWidth={2.4} />
+export const Zh = ({ t }) =>
+  t ? (
+    <span className="zhx" lang="zh">
+      {t}
     </span>
+  ) : null;
+
+const Voz = ({ t }) => (
+  <button type="button" className="un34g-voz" aria-label={`Escuchar: ${t}`}>
+    <Volume2Icon size={18} strokeWidth={2.3} aria-hidden="true" />
+  </button>
+);
+
+// Las frases de debajo de una línea: con su traducción se sabe que son español para decir, y se oyen al tocarlas
+const Sub = ({ x, zh }) =>
+  x?.length > 0 && (
+    <ul className="un34g-subs">
+      {x.map((s, k) => (
+        <li key={k} data-voz={zh?.[k] ? sinParentesis(s) : undefined}>
+          <Rico t={s} />
+          <Zh t={zh?.[k]} />
+        </li>
+      ))}
+    </ul>
+  );
+
+// ---------- Expresión · cuándo se usa ----------
+// «Lo hago por ti. / Gracias por venir.» y «Son las tres. Hoy es lunes.» → cada frase en su renglón
+function renglones(def) {
+  const barra = def.split(/\s+\/\s+/);
+  if (barra.length > 1 && barra.every((x) => /\s/.test(x.trim()))) return barra;
+  const puntos = def.match(/[^.!?]+[.!?]+(?=\s|$)/g) || [];
+  return puntos.length > 1 && puntos.length < 6 && puntos.join("").length >= def.length - 1 && puntos.every((x) => x.length < 48) ? puntos.map((x) => x.trim()) : null;
+}
+const Uso = ({ t, cita }) => {
+  const lineas = t && !cita ? renglones(t) : null;
+  if (!lineas) return <Rico t={t} />;
+  return lineas.map((l) => (
+    <span key={l} className="un34g-renglon" data-voz={sinParentesis(l)}>
+      <Rico t={l} />
+    </span>
+  ));
+};
+
+function Definiciones({ items, cita }) {
+  // Sin definición, lo que lleva entre paréntesis («coloquial, España») es la explicación
+  const filas = items.map((x) => {
+    const nota = !x.def && !x.sub && x.term.match(/^([^()]{2,}?)\s+\(([^()]{4,})\)$/);
+    return nota ? { ...x, term: nota[1], def: nota[2].charAt(0).toUpperCase() + nota[2].slice(1) } : x;
+  });
+  // La misma expresión explicada en otra lista con nombre propio («Tabla de frecuencia») tiene su columna
+  const rotulo = filas.flatMap((x) => x.extra).find((e) => e.rotulo)?.rotulo;
+  const soloExtra = rotulo && filas.every((x) => !x.def);
+  const cortas = !rotulo && !cita && filas.length >= 6 && filas.every((x) => !x.sub && !x.extra.length && larga(x.term) <= 13 && x.term.length <= 24 && x.def.length <= 34);
+  return (
+    <div className="un34g-defs" data-cols={rotulo && !soloExtra ? 3 : 2} data-doble-col={cortas || undefined} data-largas={filas.some((x) => x.term.length > 44) || undefined}>
+      {(cita || rotulo) && (
+        <div className="un34g-defs__cab" aria-hidden="true">
+          <span>
+            {cita ? "Expresión" : "Término"} <i lang="zh">{cita ? "表达" : "词语"}</i>
+          </span>
+          {!soloExtra && (
+            <span>
+              {cita ? "Cuándo se usa" : "Explicación"} <i lang="zh">{cita ? "用法" : "解释"}</i>
+            </span>
+          )}
+          {rotulo && (
+            <span>
+              {rotulo.es} <i lang="zh">{rotulo.zh}</i>
+            </span>
+          )}
+        </div>
+      )}
+      {filas.map((x, i) => {
+        const propias = x.extra.filter((e) => !e.rotulo);
+        const otras = x.extra.filter((e) => e.rotulo);
+        const voz = sinParentesis(x.term).replace(/\s*[+[].*$/, "");
+        return (
+          <div key={i} className="un34g-def" data-fila="" data-doble="" data-voz={voz}>
+            <b className="un34g-termino">
+              {x.n && <i className="un34g-num">{x.n}</i>}
+              <span>
+                <Rico t={x.term} />
+                {soloExtra && <Zh t={otras.some((e) => e.tr === x.tr) ? "" : x.tr} />}
+              </span>
+            </b>
+            {!soloExtra && (
+              <span className="un34g-uso">
+                {x.def && <Uso t={x.def} cita={x.cita} />}
+                <Sub x={x.sub} zh={x.subZh} />
+                <Zh t={x.tr} />
+                {propias.map((e, k) => (
+                  <span key={k} className="un34g-mas">
+                    <Rico t={e.es} />
+                    <Sub x={e.sub} zh={e.subZh} />
+                    <Zh t={e.tr} />
+                  </span>
+                ))}
+              </span>
+            )}
+            {rotulo && (
+              <span className="un34g-uso un34g-tercera" data-rotulo={otras.length && !soloExtra ? rotulo.es : undefined}>
+                {otras.map((e, k) => (
+                  <React.Fragment key={k}>
+                    <Rico t={e.es} />
+                    <Sub x={e.sub} zh={e.subZh} />
+                    <Zh t={e.tr} />
+                  </React.Fragment>
+                ))}
+              </span>
+            )}
+            <Voz t={voz} />
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
-// «cansado/a», «terraza / balcón»: vale el dibujo de cualquiera de sus formas
-const dibujoDe = (x, zh) => {
-  const w = sinParentesis(x.term);
-  for (const v of [w, ...w.split(/\s+\/\s+/), w.replace(/\/\p{L}+/gu, "")]) if (emojiDe(v, zh)) return emojiDe(v, zh);
-  return null;
-};
+// ---------- Ejemplos: lista compacta, en dos columnas si caben ----------
+function Frases({ items }) {
+  return (
+    <ul className="un34g-frases" data-dos={(items.length > 1 && items.every((x) => largo(x) <= 74)) || undefined}>
+      {items.map((x, i) => {
+        const texto = limpio(x.raw ?? x.term);
+        const [, dicho, nota] = texto.match(/^(.*\S)\s*[（(]([^）)]{3,})[）)]$/) || [null, texto, ""];
+        const entera = /^[«"“][^»"”]*[»"”]$/.test(dicho) ? dicho.slice(1, -1) : dicho;
+        const voz = entera.replace(/\s*[（(][^）)]*[）)]/g, "");
+        return (
+          <li key={i} data-fila="" data-doble="" data-voz={voz}>
+            <Voz t={voz} />
+            <span>
+              <Rico t={entera} />
+              {nota && <em> ({nota})</em>}
+              <Zh t={x.tr} />
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
+// ---------- Palabras sueltas ----------
 // Un color se enseña con su color
 const COLORES = { rojo: "#d8232f", azul: "#1f5fd0", verde: "#2a9d4a", amarillo: "#f8cf1c", negro: "#1d1b20", blanco: "#ffffff", naranja: "#f5821f", rosa: "#f58bb0", morado: "#7b3fb5", marrón: "#7a4a26", gris: "#8d9199", celeste: "#7cc8f2", turquesa: "#1fbfb8", beige: "#e6d3ae", dorado: "#d9a521", plateado: "#c3c8cf", violeta: "#8a4fc9", fucsia: "#d4148a", burdeos: "#6b1230", caqui: "#a39a62", mostaza: "#d2a01c", granate: "#7a1428", lila: "#b795dd" };
 const colorDe = (x) => COLORES[sinParentesis(x.term).toLowerCase().split(/\s*\/\s*/)[0]];
-
-function FichaVocab({ x, tr, i, placa }) {
-  const color = colorDe(x);
-  const palabra = sinParentesis(x.term);
-  const notas = [...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => m[1]).filter((n) => n.toLowerCase() !== palabra.toLowerCase());
-  const emoji = dibujoDe(x, tr);
+// Las que faltan en el diccionario de dibujos y dejaban el grupo cojo
+const DIBUJOS = { dormir: "😴", bostezar: "🥱", corbata: "👔", "gafas de ver": "👓", monedero: "👛", kimono: "👘", "brócoli": "🥦", espinacas: "🥬", harina: "🌾", "ver la televisión": "📺", "cafetería": "☕", bar: "🍺", "la catedral": "⛪", "la fuente": "⛲", "bañera": "🛁", ayuntamiento: "🏛️", "el ayuntamiento": "🏛️", "la estación de tren": "🚉", "la estación de metro": "🚇", "la parada de autobús": "🚏", tienda: "🏪", "WiFi gratis": "📶", "caja fuerte": "🔒", "sala de embarque": "🛫", "pista de aterrizaje": "🛬", "control de pasaportes": "🛂", DNI: "🪪", "farmacéutico": "💊", "centro de salud": "🏥", "pastelería": "🍰", apartamento: "🏢", "la carta de vinos": "🍷" };
+// «cansado/a», «terraza / balcón»: vale el dibujo de cualquiera de sus formas
+const dibujoDe = (x) => {
+  const w = sinParentesis(x.term);
+  for (const v of [w, ...w.split(/\s+\/\s+/), w.replace(/\/\p{L}+/gu, "")]) {
+    const e = DIBUJOS[v] || emojiDe(v, x.tr);
+    if (e) return e;
+  }
+  return null;
+};
+function Palabras({ items }) {
+  // El dibujo solo ayuda si lo llevan casi todas
+  const conDibujo = items.filter((x) => colorDe(x) || dibujoDe(x)).length >= items.length * 0.6;
+  // La columna, lo justo para que no se parta ni se salga la palabra más larga
+  const palabra = Math.max(...items.map((x) => Math.max(pide(sinParentesis(x.term)), ...[...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => pide(m[1]) * 0.92), pide(x.def) * 0.92)));
+  const ancho = Math.max(150, items.some((x) => sinParentesis(x.term).length > 22) ? 225 : 0, Math.ceil(palabra) + (conDibujo ? 66 : 47));
   return (
-    <Volteable
-      cara="un34t-ficha"
-      style={{ "--i": i }}
-      onToque={() => speak(palabra)}
-      aria-label={`${palabra}. Toca para escuchar`}
-      es={
-        <span className="un34t-ficha__in">
-          {color ? <i className="un34t-color" style={{ "--tono": color }} aria-hidden="true" /> : emoji ? <Emoji3D emoji={emoji} size={placa ? 44 : 96} /> : !placa && <i className="un34t-inicial" aria-hidden="true" translate="no">{palabra.replace(/^[¡¿]/, "").charAt(0)}</i>}
-          <span className="un34t-ficha__txt">
-            <b>{palabra}</b>
-            {notas.map((n) => (
-              <em key={n}>{n}</em>
-            ))}
-            {x.def && limpio(x.def).toLowerCase() !== palabra.toLowerCase() && <em>{limpio(x.def)}</em>}
-            {tr && (
-              <small className="zhx" lang="zh">
-                {tr}
-              </small>
-            )}
-          </span>
-        </span>
-      }
-      zh={tr ? <span className="un34t-ficha__in">{tr}</span> : null}
-    />
-  );
-}
-
-// Frase o ejemplo: un bocadillo, como lo diría alguien
-/** Conversación: en pantallas anchas, los dos personajes en pie a los lados; en las demás, su cara junto a cada frase. */
-export function Dialogo({ children }) {
-  return (
-    <div className="un34t-escenario" data-n={Math.min(3, React.Children.count(children))}>
-      <i className="un34t-actor a" aria-hidden="true" />
-      <div className="gx-grid un34t-dialogo">{children}</div>
-      <i className="un34t-actor b" aria-hidden="true" />
+    <div className="un34g-vocab" style={{ "--l": `${ancho}px` }}>
+      {items.map((x, i) => {
+        const palabra = sinParentesis(x.term);
+        const notas = [...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => m[1]).filter((n) => n.toLowerCase() !== palabra.toLowerCase());
+        if (x.def && limpio(x.def).toLowerCase() !== palabra.toLowerCase()) notas.push(limpio(x.def));
+        const color = colorDe(x);
+        const emoji = !color && dibujoDe(x);
+        return (
+          <button key={i} type="button" data-fila="" data-doble="" data-voz={palabra} aria-label={`${[palabra, ...notas].join(", ")}. Toca para escuchar`}>
+            {conDibujo && (color ? <i className="un34g-color" style={{ background: color }} aria-hidden="true" /> : emoji ? <Emoji3D emoji={emoji} size={34} style={{ filter: "none" }} /> : <i className="un34g-sello" aria-hidden="true">{palabra.replace(/^(el|la|los|las)\s+/i, "").charAt(0).toUpperCase()}</i>)}
+            <span>
+              <b>{barras(palabra)}</b>
+              {notas.map((n) => (
+                <em key={n}>{barras(n)}</em>
+              ))}
+              <Zh t={x.tr} />
+            </span>
+            {!conDibujo && <Volume2Icon className="un34g-eco" size={15} strokeWidth={2.4} aria-hidden="true" />}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-export function Bocadillo({ texto, tr, i }) {
-  const [, dicho, nota] = texto.match(/^(.*\S)\s*[（(]([^）)]{3,})[）)]$/) || [null, texto, ""];
-  const entera = /^[«"“][^»"”]*[»"”]$/.test(dicho) ? dicho.slice(1, -1) : dicho;
-  return (
-    <Volteable
-      cara="un34t-dice"
-      className={i % 2 ? "un34t-otro" : ""}
-      style={{ "--i": i }}
-      onToque={() => speak(entera.replace(/\s*[（(][^）)]*[）)]/g, ""))}
-      es={
-        <span className="un34t-dice__in">
-          <span>
-            <b>
-              <Rico t={entera} />
-            </b>
-            {nota && <em>{nota}</em>}
-            {tr && (
-              <small className="zhx" lang="zh">
-                {tr}
-              </small>
-            )}
-          </span>
-          <Altavoz />
-        </span>
-      }
-      zh={tr ? <span className="un34t-dice__in">{tr}</span> : null}
-    />
-  );
-}
-
-// «comer → ¡Come!»: lo que se conserva en tinta y lo que cambia en rojo
+// ---------- «comer → ¡Come!»: lo que se va, tachado; lo que cambia, en rojo ----------
 const base = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-function Cambio({ x, tr, z, i }) {
-  const de = limpio(x.term);
-  const a = limpio(x.def);
-  const [, ini, letras, fin] = a.match(/^([¡¿"«]*)(.*?)([!?."»]*)$/);
-  let n = 0;
-  while (n < de.length && n < letras.length && base(de[n]) === base(letras[n])) n++;
-  const suelta = /\s/.test(de) || n < 2;
+function Cambios({ items }) {
   return (
-    <Volteable
-      cara="un34t-cambio"
-      style={{ "--i": i, "--c": Math.max(de.length, a.length), "--w": Math.max(larga(de), larga(a)) }}
-      onToque={() => speak(a)}
-      aria-label={`${de} → ${a}. Toca para escuchar`}
-      es={
-        <span className="un34t-cambio__in">
-          <span className="un34t-de">
-            {suelta ? (
-              de
-            ) : (
-              <>
-                {de.slice(0, n)}
-                <s>{de.slice(n)}</s>
-              </>
-            )}
-          </span>
-          <span className="un34t-moneda" aria-hidden="true">
-            <ArrowRightIcon size={22} strokeWidth={3} />
-          </span>
-          <b>
-            {suelta ? (
-              a
-            ) : (
-              <>
-                {ini}
-                {letras.slice(0, n)}
-                <i>{letras.slice(n)}</i>
-                {fin}
-              </>
-            )}
-          </b>
-          {tr && (
-            <small className="zhx" lang="zh">
-              {tr}
-            </small>
-          )}
-        </span>
-      }
-      zh={tr || z ? <span className="un34t-cambio__in">{tr || limpio(z.raw ?? z.term)}</span> : null}
-    />
-  );
-}
-
-function TiraConj({ x, tr }) {
-  const formas = limpio(x.raw ?? x.term).split(/\s*,\s*/);
-  const seis = formas.length === 6;
-  const term = formas.every((f) => f.startsWith("-"));
-  return (
-    <div className={`gx-conj ${term ? "terminaciones" : ""}`} data-doble="" style={{ "--c": Math.max(...formas.map((f) => f.length)) }}>
-      {formas.map((f, k) => (
-        <button key={k} type="button" className="gx-conj-celda" style={{ "--i": k }} onClick={() => !term && speak(f)} tabIndex={term ? -1 : 0}>
-          {seis && <small>{PERSONAS[k]}</small>}
-          <b>{term ? f : <ResaltaFinal f={f} />}</b>
-        </button>
-      ))}
-      {tr && HAN.test(tr) && !esConj(tr) && <span className="gx-conj-tr zhx" lang="zh">{tr}</span>}
+    <div className="un34g-cambios" data-largas={items.some((x) => limpio(x.term).length + limpio(x.def).length > 27) || undefined}>
+      {items.map((x, i) => {
+        const de = limpio(x.term);
+        const a = limpio(x.def);
+        const [, ini, letras, fin] = a.match(/^([¡¿"«]*(?:no\s)?)(.*?)([!?."»]*)$/i);
+        let n = 0;
+        while (n < de.length && n < letras.length && base(de[n]) === base(letras[n])) n++;
+        const suelta = /\s/.test(de) || n < 2;
+        return (
+          <button key={i} type="button" data-fila="" data-doble="" data-voz={a} aria-label={`${de} → ${a}. Toca para escuchar`}>
+            <span className="un34g-de">
+              {suelta ? de : de.slice(0, n)}
+              {!suelta && <s>{de.slice(n)}</s>}
+            </span>
+            <ArrowRightIcon size={16} strokeWidth={3} aria-label="→" />
+            <b>
+              {suelta ? a : (
+                <>
+                  {ini}
+                  {letras.slice(0, n)}
+                  <i>{letras.slice(n)}</i>
+                  {fin}
+                </>
+              )}
+            </b>
+            <Volume2Icon className="un34g-eco" size={15} strokeWidth={2.4} aria-hidden="true" />
+            <Zh t={x.tr} />
+          </button>
+        );
+      })}
     </div>
   );
 }
+
+// ---------- Conjugación: una celda por persona ----------
+const PERSONAS = ["yo", "tú", "él / ella / usted", "nosotros", "vosotros", "ellos / ustedes"];
 // «hablemos» → habl + emos (la terminación en rojo) cuando la raíz es común
-function ResaltaFinal({ f }) {
+function Terminacion({ f }) {
   const m = f.match(/^(.*?)(as|es|is|a|e|o|amos|emos|imos|áis|éis|ís|an|en|é|ó|aste|iste|aron|ieron|aba|ía|ará|erá|irá|aría|ería|iría)$/i);
   if (!m || m[1].length < 2) return f;
   return (
     <>
       {m[1]}
-      <span className="ud-term">{m[2]}</span>
+      <i>{m[2]}</i>
     </>
   );
 }
-
-function Paso({ x, z, n }) {
-  // «Título: explicación» y «un ejemplo / otro ejemplo»: el título en grande y cada ejemplo en su renglón
-  const [, titulo, resto] = String(x.raw ?? x.term).match(/^([^:"«“]{3,60}):\s(.+)$/) || [null, "", String(x.raw ?? x.term)];
-  const lineas = titulo ? renglones(resto) : null;
+function Conjugacion({ x }) {
+  const formas = limpio(x.raw ?? x.term).split(/\s*,\s*/);
+  const term = formas.every((f) => f.startsWith("-"));
   return (
-    <Volteable
-      cara="gx-paso"
-      style={{ "--i": n }}
-      es={
-        <span className="gx-in">
-          <span className="gx-paso-n" translate="no" aria-hidden="true">
-            {n + 1}
-          </span>
-          <span className="gx-paso-txt">
-            {titulo && (
-              <b className="un34t-paso__tit">
-                <Rico t={titulo} />
-              </b>
-            )}
-            {lineas ? (
-              lineas.map((l) => (
-                <span key={l} className="un34t-renglon">
-                  <Rico t={l} />
-                </span>
-              ))
-            ) : (
-              <Rico t={resto} />
-            )}
-            {x.sub?.length > 0 && (
-              <ul className="ud-sub">
-                {x.sub.map((s, k) => (
-                  <li key={k}>
-                    <Rico t={s} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </span>
-        </span>
-      }
-      zh={z ? <span className="gx-paso-txt">{limpio(z.raw ?? z.term)}</span> : null}
-    />
-  );
-}
-
-// «Lo hago por ti. / Gracias por venir.» y «Son las tres. Hoy es lunes.» → cada frase en su renglón
-function renglones(def) {
-  const barra = def.split(/\s+\/\s+/);
-  if (barra.length > 1 && barra.every((x) => /\s/.test(x.trim()))) return barra;
-  if (/^[A-ZÁÉÍÓÚÑ¿¡][^.!?]*[.!?]$/.test(def) && def.length < 48) return [def];
-  const puntos = def.match(/[^.!?]+[.!?]+(?=\s|$)/g) || [];
-  return puntos.length > 1 && puntos.length < 6 && puntos.join("").length >= def.length - 1 && puntos.every((x) => x.length < 48) ? puntos.map((x) => x.trim()) : null;
-}
-
-function Definicion({ x: item, tr, z, i }) {
-  // Sin definición, lo que lleva entre paréntesis («coloquial, España») es lo que va debajo
-  const nota = !item.def && !item.sub && item.term.match(/^([^()]{2,}?)\s+\(([^()]{4,})\)$/);
-  const x = nota ? { ...item, term: nota[1], def: nota[2].charAt(0).toUpperCase() + nota[2].slice(1) } : item;
-  const lineas = x.def && !item.cita ? renglones(x.def) : null;
-  const tocada = React.useRef(null); // el renglón que se acaba de tocar es el que suena
-  return (
-    <Volteable
-      cara="un34t-uso"
-      style={{ "--i": i, "--p": larga(limpio(x.term)) }}
-      onToque={() => {
-        speak(tocada.current || sinParentesis(x.term).replace(/\s*[+[].*$/, ""));
-        tocada.current = null;
-      }}
-      es={
-        <span className="un34t-uso__in">
-          <i className="un34t-varilla" aria-hidden="true" />
-          <b>
-            <Rico t={x.term} />
-          </b>
-          <span>
-            {lineas
-              ? lineas.map((l) => (
-                  <span key={l} className="un34t-renglon" onPointerDown={() => (tocada.current = sinParentesis(l))}>
-                    <span>
-                      <Rico t={l} />
-                    </span>
-                    <Altavoz />
-                  </span>
-                ))
-              : x.def && <Rico t={x.def} />}
-            {x.sub?.length > 0 && (
-              <ul className="ud-sub">
-                {x.sub.map((s, k) => (
-                  <li key={k}>
-                    <Rico t={s} />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {tr && x.def && !HAN.test(x.def) && <small className="zhx" lang="zh">{tr}</small>}
-          </span>
-          <i className="un34t-varilla" aria-hidden="true" />
-        </span>
-      }
-      zh={z ? <span className="un34t-uso__in">{limpio(z.raw ?? z.term)}</span> : null}
-    />
-  );
-}
-
-// Una regla que cita varias expresiones: la idea arriba y cada expresión en su ficha, para oírla
-function ReglaConFichas({ texto, z }) {
-  const partes = texto.split(/([«"“][^»"”]+[»"”])/);
-  const citas = partes.filter((_, k) => k % 2);
-  const final = partes.at(-1).replace(/^[\s.,;:]+/, "");
-  return (
-    <div className="un34t-familia">
-      <Volteable cara="un34t-familia__idea" es={<Rico t={`${partes[0].trim().replace(/[:,]$/, "")}${/[.!?]$/.test(partes[0].trim()) ? "" : "…"}`} />} zh={z ? limpio(z.raw ?? z.term) : null} />
-      <div className="un34t-familia__fichas">
-        {citas.map((c) => (
-          <button key={c} type="button" onClick={() => speak(c.slice(1, -1))}>
-            {c.slice(1, -1)} <Volume2Icon size={17} aria-hidden="true" />
-          </button>
-        ))}
-      </div>
-      {final.length > 3 && <p>{final}</p>}
+    <div className="un34g-conj" data-doble="" data-n={formas.length}>
+      {formas.map((f, k) => (
+        <button key={k} type="button" data-voz={term ? undefined : f} tabIndex={term ? -1 : 0}>
+          {formas.length === 6 && <small>{PERSONAS[k]}</small>}
+          <b>{term ? <i>{f}</i> : <Terminacion f={f} />}</b>
+        </button>
+      ))}
+      <Zh t={x.tr && HAN.test(x.tr) && !esConj(x.tr) ? x.tr : ""} />
     </div>
   );
 }
 
-function Vineta({ x, z }) {
-  const entero = limpio(x.raw ?? x.term);
-  if (!x.sub && (entero.match(/[«"“][^»"”]+[»"”]/g) || []).length >= 3 && !/^[«"“]/.test(entero)) return <ReglaConFichas texto={entero} z={z} />;
+// ---------- Pasos y reglas ----------
+function Pasos({ items }) {
   return (
-    <Volteable
-      cara="un34t-regla"
-      es={
-        <span className="un34t-regla__in">
-          {x.def ? (
-            <>
-              <b>
-                <Rico t={x.term} />
-              </b>{" "}
-              <span>
+    <ol className="un34g-pasos" data-cortos={(items.length > 4 && items.every((x) => largo(x) <= 30 && !x.sub)) || undefined}>
+      {items.map((x, i) => {
+        const [, titulo, resto] = String(x.raw ?? x.term).match(/^([^:"«“]{3,60}):\s(.+)$/) || [null, "", String(x.raw ?? x.term)];
+        return (
+          <li key={i} data-doble="">
+            <i className="un34g-num">{x.n || i + 1}</i>
+            <span>
+              {titulo && (
+                <>
+                  <b>
+                    <Rico t={titulo} />:
+                  </b>{" "}
+                </>
+              )}
+              {titulo ? <Uso t={resto} /> : <Rico t={resto} />}
+              <Sub x={x.sub} zh={x.subZh} />
+              <Zh t={x.tr} />
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+// Lo que une el término y su explicación, tal como está escrito («:», «=», «→»)
+const nexo = ({ raw = "", term, def }) => {
+  const i = raw.indexOf(term) + term.length;
+  const j = raw.lastIndexOf(def);
+  return raw.includes(term) && j > i ? raw.slice(i, j).replace(/^\s*:/, ":") : " ";
+};
+function Reglas({ items }) {
+  return (
+    <ul className="un34g-reglas" data-dos={(items.length > 3 && items.every((x) => largo(x) <= 40 && !x.sub)) || undefined}>
+      {items.map((x, i) => (
+        <li key={i} data-doble="">
+          <span>
+            {x.def ? (
+              <>
+                <b>
+                  <Rico t={x.term} />
+                </b>
+                {nexo(x)}
                 <Rico t={x.def} />
-              </span>
-            </>
-          ) : (
+              </>
+            ) : (
+              <Rico t={x.raw ?? x.term} />
+            )}
+            <Sub x={x.sub} zh={x.subZh} />
+            <Zh t={x.tr} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+function Pares({ items }) {
+  const l = Math.max(...items.map((x) => larga(x.term) * 9.6 + 40 + Math.max(larga(x.def) * 9.6, Math.min(150, limpio(x.def).length * 8.6))));
+  return (
+    <div className="un34g-pares" style={{ "--l": `${Math.ceil(Math.min(340, Math.max(150, l)))}px` }}>
+      {items.map((x, i) => (
+        <div key={i} data-doble="" data-fila="" data-voz={x.def && !HAN.test(x.def) ? sinParentesis(x.def) : sinParentesis(x.term)}>
+          <b>
             <Rico t={x.term} />
+          </b>
+          {(x.def || x.tr) && (
+            <span>
+              <Rico t={x.def} />
+              <Zh t={x.tr && x.tr !== x.def ? x.tr : ""} />
+            </span>
           )}
-          {x.sub?.length > 0 && (
-            <ul className="ud-sub">
-              {x.sub.map((s, k) => (
-                <li key={k}>
-                  <Rico t={s} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </span>
-      }
-      zh={z ? <span className="un34t-regla__in">{limpio(z.raw ?? z.term)}</span> : null}
-    />
+        </div>
+      ))}
+    </div>
   );
 }
 
-// Celda de tabla: terminaciones «-amos» y negritas en rojo; «¡Haz!», que es lo que se aprende, en grande
-const Celda = ({ c }) => (/^¡[^!\s]+!$/.test(limpio(c)) ? <b className="un34t-estrella">{limpio(c)}</b> : /^-[a-záéíóúñ]+$/i.test(c) ? <span className="ud-term">{c}</span> : <Rico t={c} />);
-export function TablaConj({ filas }) {
-  if (!filas?.length) return null;
+// ---------- Tablas ----------
+// Terminaciones «-amos» en rojo; «¡Haz!», que es lo que se aprende, destacada
+const Celda = ({ c }) => (/^¡[^!\s]+!$/.test(limpio(c)) ? <b className="un34g-forma">{limpio(c)}</b> : /^-[a-záéíóúñ]+$/i.test(c) ? <i className="un34g-forma">{c}</i> : <Rico t={c} />);
+function Tabla({ filas, zh, ejemplos }) {
   const [cab, ...cuerpo] = filas;
-  // Una tabla con mucho texto no cabe en ninguna pantalla: cada fila pasa a ser una ficha
-  const ancho = cab.reduce((suma, _, i) => suma + Math.max(...filas.map((r) => (r[i] || "").length)), 0);
-  if (cab.length > 3 && ancho > 90)
-    return (
-      <div className="un34t-filas">
-        {cuerpo.map((r, k) => (
-          <dl key={k}>
-            {r.map((c, n) => (
-              <div key={n}>
-                <dt>
-                  <Rico t={cab[n]} />
-                </dt>
-                <dd>
-                  <Celda c={c} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ))}
-      </div>
-    );
+  const ZH = zh?.length === filas.length && zh.every((r, i) => r.length === filas[i].length) ? zh : null;
+  const tr = (i, j) => (ZH && HAN.test(ZH[i][j]) && limpio(ZH[i][j]) !== limpio(filas[i][j]) ? limpio(ZH[i][j]) : "");
   // En el teléfono, la que no cabe se apila: una ficha por fila, cada celda con su rótulo
-  const apilada = cab.reduce((suma, _, i) => suma + Math.max(92, ...filas.map((r) => 20 + larga(limpio(r[i]).replace(/\p{Script=Han}/gu, " ")) * 9.3)), 0) > 300;
+  const apila = cab.reduce((suma, _, i) => suma + Math.max(64, ...filas.map((r) => 27 + larga(r[i]) * 9.6)), 0) > 330 || cab.length > 4;
+  const deFrases = cab.map((c) => /ejemplo|frase/i.test(c));
   return (
-    <div className={`ud-tabla-marco gx-tabla-marco ${apilada ? "un34t-apilada" : ""}`}>
-      <table className="ud-tabla gx-tabla">
+    <div className="un34g-tabla" data-apila={apila || undefined} data-cols={cab.length}>
+      <table>
         <thead>
           <tr>
-            {cab.map((c, i) => (
-              <th key={i}>
+            {cab.map((c, j) => (
+              <th key={j} data-doble="">
                 <Rico t={c} />
+                <Zh t={tr(0, j)} />
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {cuerpo.map((r, k) => (
-            <tr key={k}>
-              {r.map((c, n) =>
-                n === 0 ? (
-                  <th key={n} scope="row">
-                    <Rico t={c} />
-                  </th>
-                ) : (
-                  <td key={n} data-rotulo={limpio(cab[n])}>
+          {cuerpo.map((r, i) => (
+            <tr key={i} data-doble="">
+              {r.map((c, j) => {
+                const C = j ? "td" : "th";
+                const voz = !/[+…]|\.\.\.|^[-–\d\s%]*$|^-/.test(c) && c.length < 90 ? sinParentesis(c) : undefined;
+                return (
+                  <C key={j} scope={j ? undefined : "row"} data-rotulo={j ? limpio(cab[j]) : undefined} data-voz={voz} data-frase={(deFrases[j] && voz) || undefined}>
                     <Celda c={c} />
-                  </td>
-                ),
-              )}
+                    <Zh t={tr(i + 1, j) || ejemplos?.get(desnudo(c))} />
+                  </C>
+                );
+              })}
             </tr>
           ))}
         </tbody>
       </table>
+      {!ZH && zh && <ZhPie lineas={zh.map((r) => r.join(" · "))} />}
     </div>
   );
 }
-
-function Pares({ items, trs }) {
-  // Lo que pide la pareja más ancha: su etiqueta y la palabra más larga de su papel
-  const pide = Math.max(...items.map((x) => Math.max(84, 32 + Math.min(120, larga(limpio(x.term)) * 20.4)) + 38 + larga(limpio(x.def).replace(/\p{Script=Han}/gu, " ")) * 13));
+// Traducción que no casa línea a línea: entera, al pie
+function ZhPie({ lineas }) {
+  const on = useVerTraduccion();
   return (
-    <div className="gx-pares" style={{ "--l": Math.ceil(pide) }}>
-      {items.map((x, i) => (
-        <div key={i} className={`gx-par ${x.def ? "" : "solo"}`} style={{ "--i": i, "--c": larga(limpio(x.term)) }}>
-          <b>
-            <Rico t={x.term} />
-          </b>
-          {x.def && (
-            <span>
-              <Rico t={x.def} />
-              {trs?.[i] && !HAN.test(x.def) && <small className="zhx" lang="zh">{trs[i]}</small>}
-            </span>
-          )}
-        </div>
-      ))}
-    </div>
+    <details key={on} className="un34g-pie" open={on}>
+      <summary>
+        Traducción <i lang="zh">翻译</i>
+      </summary>
+      <ul lang="zh">
+        {lineas.map((l, i) => (
+          <li key={i}>{l}</li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
-// «VERBOS -ER: quita la -ER, añade -E» → título y regla
-export function partirTitulo(t) {
-  const m = limpio(t).match(/^([^:]{3,44}):\s+(.{4,})$/);
-  // «Verbos regulares (ej: HABLAR)»: los dos puntos de dentro del paréntesis no separan nada
-  return m && !/\([^)]*$/.test(m[1]) ? [frase(m[1]), m[2].charAt(0).toUpperCase() + m[2].slice(1)] : [frase(t), null];
-}
-function Titulo({ t }) {
-  const [titulo, regla] = partirTitulo(t);
-  return (
-    <>
-      <Rico t={titulo} />
-      {regla && (
-        <em>
-          <Rico t={regla} />
-        </em>
-      )}
-    </>
-  );
-}
-
-const TABLILLA = {
+// ---------- Avisos ----------
+const AVISO = {
   note: { es: "Ojo", zh: "注意", Icono: LightbulbIcon },
   tip: { es: "Consejo", zh: "小贴士", Icono: CheckIcon },
   error: { es: "Error típico", zh: "常见错误", Icono: TriangleAlertIcon },
 };
-
-// ---------- Bloque ----------
-function Bloque({ b, z, ctx }) {
-  if (b.type === "h") {
-    const ejemplos = EJEMPLOS.test(b.text);
-    if (ejemplos)
-      return (
-        <h5 className="gx-sub-ej" data-doble="">
-          <span>
-            {frase(b.text)}
-            <span className="zhx" lang="zh">
-              {" · "}
-              {z?.text && !/[A-Za-z]/.test(z.text) ? limpio(z.text) : "例句"}
-            </span>
-          </span>
-        </h5>
-      );
-    if (b.nivel === 1)
-      return (
-        <Volteable
-          as="h4"
-          cara="gx-sec"
-          es={
-            <span className="gx-in">
-              <span className="gx-sec-sello" translate="no" aria-hidden="true">
-                {NUM_ZH[ctx.seccion] || ctx.seccion + 1}
-              </span>
-              <span className="gx-sec-txt">
-                <Titulo t={b.text} />
-                {z?.text && <small className="zhx" lang="zh">{limpio(z.text)}</small>}
-              </span>
-            </span>
-          }
-          zh={z?.text ? <span className="gx-sec-txt">{limpio(z.text)}</span> : null}
-        />
-      );
-    return (
-      <Volteable
-        as="h5"
-        cara="gx-h2"
-        es={
-          <span className="gx-h2-in">
-            <Rico t={frase(b.text)} />
-          </span>
-        }
-        zh={z?.text ? <span className="gx-h2-in">{limpio(z.text)}</span> : null}
-      />
-    );
-  }
-  if (b.type === "p")
-    return <Volteable cara={`gx-p ${ctx.primerP ? "gx-intro" : ""}`} es={<Rico t={b.text} />} zh={z?.text ? limpio(z.text) : null} />;
-  if (b.type === "table") return <Volteable cara="gx-tabla-cara" es={<TablaConj filas={b.rows} />} zh={z?.rows ? <TablaConj filas={z.rows} /> : null} />;
-  if (b.type === "pares") {
-    const trs = traducciones(b.items, z?.items);
-    return <Volteable cara="gx-pares-cara" es={<Pares items={b.items} trs={trs} />} zh={z?.items ? <Pares items={z.items} /> : null} />;
-  }
-  if (b.type === "list") {
-    const propio = b.tipo || tipoLista(b, ctx.enEjemplos);
-    // Una lista de palabras sueltas («comer», «beber») no es una conversación
-    const tipo = propio === "frases" && b.items.every((x) => /^\p{L}+$/u.test(limpio(x.raw ?? x.term))) ? "vocab" : propio;
-    const trs = traducciones(b.items, z?.items);
-    const zi = (k) => z?.items?.[k] || null;
-    if (tipo === "vocab") {
-      // Con dibujo para casi todas, láminas ilustradas; si no, placas con la palabra en grande
-      const placa = b.items.filter((x) => colorDe(x) || dibujoDe(x)).length < b.items.length * 0.6;
-      return (
-        <div className={`gx-grid un34t-fichas ${placa ? "placas" : ""}`}>
-          {b.items.map((x, k) => (
-            <FichaVocab key={k} x={x} tr={trs[k]} i={k} placa={placa} />
-          ))}
-        </div>
-      );
-    }
-    if (tipo === "frases")
-      return (
-        <Dialogo>
-          {b.items.map((x, k) => (
-            <Bocadillo key={k} texto={limpio(x.raw ?? x.term)} tr={trs[k]} i={(b.inicio || 0) + k} />
-          ))}
-        </Dialogo>
-      );
-    if (tipo === "conj")
-      return (
-        <div className="gx-grid gx-conjs">
-          {b.items.map((x, k) => (
-            <TiraConj key={k} x={x} tr={trs[k]} />
-          ))}
-        </div>
-      );
-    if (tipo === "cambio")
-      return (
-        <div className="gx-grid un34t-cambios" data-n={columnas(b.items, 0)}>
-          {b.items.map((x, k) => (
-            <Cambio key={k} x={x} tr={trs[k]} z={zi(k)} i={k} />
-          ))}
-        </div>
-      );
-    if (tipo === "pasos")
-      return (
-        <ol className="gx-grid gx-pasos">
-          {b.items.map((x, k) => (
-            <li key={k} style={{ "--i": Math.min(k, 6) }}>
-              <Paso x={x} z={zi(k)} n={x.n ? x.n - 1 : (b.inicio || 0) + k} />
-            </li>
-          ))}
-        </ol>
-      );
-    if (tipo === "defs")
-      return (
-        <div className="gx-grid un34t-usos" data-n={columnas(b.items, 90)}>
-          {b.items.map((x, k) => (
-            <Definicion key={k} x={x} tr={trs[k]} z={zi(k)} i={k} />
-          ))}
-        </div>
-      );
-    return (
-      <div className="gx-grid un34t-reglas">
-        {b.items.map((x, k) => (
-          <Vineta key={k} x={x} z={zi(k)} />
-        ))}
-      </div>
-    );
-  }
-  const t = TABLILLA[b.type];
-  // Si la traducción no va línea a línea, entera con la última
-  const zhDe = (k) => limpio(z?.lines?.length === b.lines.length ? z.lines[k] : k === b.lines.length - 1 ? (z?.lines || []).join(" ") : "") || null;
+function Rotulo({ clase, titulo, zh }) {
+  const A = AVISO[clase];
   return (
-    <aside className={`un34t-aviso ${b.type}`}>
-      <span className="un34t-aviso__icono" aria-hidden="true">
-        <t.Icono size={26} strokeWidth={2.3} />
-      </span>
-      {!b.titulado && <p className="un34t-aviso__tit">{b.titulo ? frase(b.titulo) : t.es}</p>}
-      {b.lines.map((n, k) => (
-        <Volteable key={k} cara={`un34t-aviso__linea ${n[0] === "✓" ? "bien" : n[0] === "✗" ? "mal" : ""}`} es={<Rico t={n} />} zh={zhDe(k)} />
-      ))}
+    <h5>
+      <A.Icono size={18} strokeWidth={2.5} aria-hidden="true" />
+      <span>{titulo || A.es}</span> <i lang="zh">{titulo ? zh : A.zh}</i>
+    </h5>
+  );
+}
+function Aviso({ b }) {
+  return (
+    <aside className={`un34g-aviso ${b.clase}`} data-bloque="">
+      <Rotulo clase={b.clase} titulo={b.titulo} zh={b.zh} />
+      {b.lineas.map(({ es: l, zh: z }, k) => {
+        const signo = /^[✓✗]/.test(l) && l[0];
+        const texto = signo ? l.replace(/^[✓✗]\s*/, "") : l;
+        return (
+          <p key={k} className={signo === "✓" ? "bien" : signo ? "mal" : undefined} data-doble="" data-voz={signo === "✓" ? sinParentesis(texto) : undefined}>
+            {signo && (signo === "✓" ? <CheckIcon size={17} strokeWidth={3.2} aria-label="Bien:" /> : <XIcon size={17} strokeWidth={3.2} aria-label="Mal:" />)}
+            <span>
+              <Rico t={texto} />
+              <Zh t={z} />
+            </span>
+          </p>
+        );
+      })}
     </aside>
   );
 }
 
-// `seccion` y `enEjemplos`: por dónde va la numeración cuando se pinta solo un capítulo
-export function GuiaBloques({ bloques, seccion: desde = -1, enEjemplos: ej = false }) {
-  let seccion = desde;
-  let enEjemplos = ej;
-  const primerP = desde > 0 ? -1 : bloques.findIndex(([b]) => b.type === "p" && b.text.length > 50);
-  return bloques.map(([b, z], i) => {
-    if (b.type === "h") {
-      enEjemplos = EJEMPLOS.test(b.text);
-      if (b.nivel === 1 && !enEjemplos) seccion++;
-    } else if (["note", "tip", "error"].includes(b.type)) enEjemplos = false;
-    const ctx = { seccion: Math.max(0, seccion), enEjemplos, primerP: i === primerP };
-    return <Bloque key={i} b={b} z={z} ctx={ctx} />;
+/** «Quita la -AR, añade -A» y «verbo IR + a + infinitivo»: lo que se quita, lo que se pone y con qué se une. */
+export function Formula({ t }) {
+  if (/-\p{Lu}/u.test(t)) return partirRegla(t).map(({ x, tipo }, i) => (tipo ? <b key={i} className={tipo}>{barras(x)}</b> : <React.Fragment key={i}>{x}</React.Fragment>));
+  return t.split(/(\s\+\s)/).map((x, i) => (i % 2 ? <i key={i}>{x}</i> : <Rico key={i} t={x} />));
+}
+
+const PIEZAS = { defs: Definiciones, frases: Frases, vocab: Palabras, cambio: Cambios, pasos: Pasos, regla: Reglas, pares: Pares };
+
+export function GuiaBloques({ bloques }) {
+  return bloques.map((b, i) => {
+    if (b.tipo === "sub")
+      return (
+        <h5 key={i} className="un34g-sub" data-bloque="" data-doble="">
+          <Rico t={b.es} />
+          <Zh t={b.zh} />
+        </h5>
+      );
+    if (b.tipo === "p")
+      return (
+        <p key={i} className="un34g-p" data-bloque="" data-doble="">
+          <Rico t={b.es} />
+          <Zh t={b.zh} />
+        </p>
+      );
+    if (b.tipo === "aviso") return <Aviso key={i} b={b} />;
+    if (b.tipo === "recuadro")
+      return (
+        <aside key={i} className="un34g-aviso note">
+          <Rotulo clase="note" titulo={b.titulo} zh={b.zh} />
+          <GuiaBloques bloques={b.bloques} />
+        </aside>
+      );
+    const Pieza = PIEZAS[b.tipo];
+    return (
+      <div key={i} className="un34g-bloque" data-bloque="">
+        {b.tipo === "tabla" ? <Tabla filas={b.filas} zh={b.zh} ejemplos={b.ejemplos} /> : b.tipo === "conj" ? b.items.map((x, k) => <Conjugacion key={k} x={x} />) : <Pieza items={b.items} cita={b.cita} />}
+        {b.zhPie && <ZhPie lineas={b.zhPie} />}
+      </div>
+    );
   });
 }

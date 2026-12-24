@@ -12,6 +12,7 @@ import { loadModule, loadModulePlus } from "../lib/examGenerator.js";
 import CATALOG from "../data/modulos/catalog.json";
 import STOPS from "../data/china-stops.json";
 import { Moneda } from "../../packages/imperial/src/index.js";
+import { AvisoCerrado, Paso } from "../components/ruta/AvisoCerrado.jsx";
 import { MundoVivo } from "../components/ruta/MundoVivo.jsx";
 import { MundoRuta, TintaRuta, momentoRuta } from "../components/ruta/MundoRuta.jsx";
 
@@ -25,7 +26,7 @@ import { Medallon, MarcaHecha, GlifoClase } from "../components/ruta/Medallon.js
 import { Recorrido, RecorridoDefs } from "../components/ruta/Recorrido.jsx";
 import { FichaClase } from "../components/ruta/FichaClase.jsx";
 import { TramoPintado } from "../components/ruta/TramoPintado.jsx";
-import { camaraBase, crearDirector, transformCartel, transformSuelo } from "../components/ruta/camara3d.js";
+import { camaraBase, crearDirector, proyectar, transformCartel, transformSuelo } from "../components/ruta/camara3d.js";
 import { BarraApp, MuelleApp, HojaDia, IndiceParadas, VolverAClase, CartelClase } from "../components/ruta/AppRuta.jsx";
 import "../styles/v13-ruta-mundos.css";
 import "../styles/v14-ruta.css";
@@ -200,6 +201,7 @@ export default function RutaPage() {
   ajustarFila(esMovil || bajo ? 120 : estrecha ? 192 : 150, esMovil ? 58 : estrecha && !bajo ? 48 : 46, estrecha ? 152 : medio ? 258 : 284, medio);
   const [abierta, setAbierta] = React.useState(null); // parada con el popover abierto («unidad-clase»)
   const [negada, setNegada] = React.useState(null); // parada bloqueada que acaba de tocarse (vaivén)
+  const [aviso, setAviso] = React.useState(null); // { tipo, n, numero, vez } qué falta para abrir lo bloqueado
   const [lesson, setLesson] = React.useState(null);
   const [loading, setLoading] = React.useState(false);
   const [demo, setDemo] = React.useState(null); // { numero, clases: [n…] }
@@ -428,6 +430,13 @@ export default function RutaPage() {
     const temporizador = setTimeout(() => setNegada(null), 620);
     return () => clearTimeout(temporizador);
   }, [negada]);
+  // Lo bloqueado no se abre: se sacude y un aviso dice qué falta
+  const negar = (clave, tipo, n, numero) => {
+    setAbierta(null);
+    setNegada(clave);
+    setAviso((previo) => ({ tipo, n, numero, vez: (previo?.vez || 0) + 1 }));
+  };
+  const cerrarAviso = React.useCallback(() => setAviso(null), []);
 
   // Lección `index` de la clase `clase`: solo con el contenido de esa clase
   // Lo que se acaba de aprender: las primeras palabras de la clase, para el rollo de la celebración
@@ -550,6 +559,7 @@ export default function RutaPage() {
             const alcanzada = unlocked(idx, 1);
             const alto = ARRIBA + paradas * (escena ? filaAncha(paradas) : FILA) + AIRE_EXAMEN + 78;
             const vista = alcanzada ? "color" : "tinta";
+            const accesible = alcanzada || prog.clases.some((clase) => clase.hechas || clase.completada) || Boolean(progresoModulos[`modulo-${numero}`]?.completed);
             const cam = camaraBase(alto, esMovil); // postura de reposo del tablero 3D (el director la anima)
             const cartel = (x, y, alza = 0, extra = null) => ({ "data-gx": x, "data-gy": y, "data-alza": alza, style: { ...extra, transform: transformCartel(cam, x, y, "centro", alza) } });
             const enFiesta = fiesta?.numero === numero;
@@ -618,12 +628,18 @@ export default function RutaPage() {
                   <span className="ru-sello" translate="no" aria-hidden="true">
                     {parada?.ciudadZh?.slice(0, 2)}
                   </span>
-                  <Link to={`/modulos/modulo-${numero}`} className="ru-guia" title="Teoría, vocabulario, diálogos y juegos de la unidad · 单元指南" aria-label={`Guía de la unidad ${numero} · 单元指南`}>
-                    <BookOpenIcon size={20} />
+                  <Paso
+                    to={accesible ? `/modulos/modulo-${numero}` : null}
+                    onNegado={() => negar(`${numero}-guia`, "unidad", 0, numero)}
+                    className={`ru-guia ${accesible ? "" : "cerrada"} ${negada === `${numero}-guia` ? "rt35-niega" : ""}`}
+                    title={accesible ? "Teoría, vocabulario, diálogos y juegos de la unidad · 单元指南" : "Unidad bloqueada · 单元未解锁"}
+                    aria-label={`Guía de la unidad ${numero}${accesible ? "" : ", bloqueada"} · 单元指南`}
+                  >
+                    {accesible ? <BookOpenIcon size={20} /> : <LockIcon size={18} strokeWidth={2.6} />}
                     <span>
                       Guía <i>指南</i>
                     </span>
-                  </Link>
+                  </Paso>
                 </header>
                 <CaminoPerezoso forzar={Math.abs(idx - idxActual) <= 1 || enFiesta} className="ruta-camino-wrap ru-terreno" dataVin={ladoVineta} style={{ height: alto, "--vin-y": `${Math.max(20, masDesviada[1] - 70)}px` }}>
                   <span className="ru-marca-agua" aria-hidden="true">
@@ -633,8 +649,8 @@ export default function RutaPage() {
                   <div className={`ruta-camino r3-tablero rf-${forma.tipo}`} data-forma={forma.tipo} data-alto={alto} style={{ width: ANCHO_CARRIL, height: alto }}>
                     {/* v27 · Suelo del tablero 3D: todo lo que va pintado en el plano (se inclina en perspectiva) */}
                     <div className="r3-suelo" style={{ transform: transformSuelo(cam) }}>
-                    {/* v26 · Camino y terreno PINTADOS con el mismo pintor que el fondo (scripts/tramos-ruta.py) */}
-                    <TramoPintado src={`${BASE_URL}theme/ruta/tramos/${lv.key}-v${forma.variante}-p${Math.min(3, Math.max(2, paradas))}-f${FILA}.webp`} pts={pts} forma={forma} alto={alto} carril={ANCHO_CARRIL} corte={alcanzada && iActual >= 0 ? pts[iActual][1] + 104 : 0} />
+                    {/* v26 · Camino y terreno PINTADOS con el mismo pintor que el fondo (scripts/tramos-ruta.py). Solo hay láminas de fila 120 y 150: la tableta vertical (192) va sin ellas */}
+                    {FILA <= 150 && <TramoPintado src={`${BASE_URL}theme/ruta/tramos/${lv.key}-v${forma.variante}-p${Math.min(3, Math.max(2, paradas))}-f${FILA}.webp`} pts={pts} forma={forma} alto={alto} carril={ANCHO_CARRIL} corte={alcanzada && iActual >= 0 ? pts[iActual][1] + 104 : 0} />}
                     {/* Cuerpo ilustrado del recorrido: muralla, río con puente, tinta, escalinata o nubes (v24) */}
                     <Recorrido forma={forma} pts={pts} hechas={oroHasta} alcanzada={alcanzada} alto={alto} soloBruma />
                     <Sendero nivel={lv.key} idx={idx} pts={pts} forma={forma} alto={alto} hechas={oroHasta} alcanzada={alcanzada} iActual={iActual} trazando={enFiesta && fiesta.fase === "trazo" ? fiesta.i : -1} />
@@ -645,6 +661,9 @@ export default function RutaPage() {
                       <span key={`s${i}`} className={`r3-sombra ${i === paradas ? "templo" : ""}`} style={{ left: x, top: y }} aria-hidden="true" />
                     ))}
                     </div>
+                    {/* Banco de bruma en las costuras (cada unidad recorta su mitad): el camino sale de la niebla y vuelve a ella */}
+                    {escena && idx > 0 && <span className="rt35-costura" style={{ left: proyectar(cam, entradaDe(forma)[0], -40).x }} aria-hidden="true" />}
+                    {escena && idx < mods.length - 1 && <span className="rt35-costura fin" style={{ left: proyectar(cam, pts[paradas][0], alto + 30).x }} aria-hidden="true" />}
                     {/* Un árbol por clase, del lado de fuera: florece al completarla */}
                     {prog.clases.map((clase, i) => {
                       const fuera = escena ? -ladoDe(idx) * (i ? 1 : -1) : pts[i][0] > ANCHO_CARRIL / 2 ? 1 : -1;
@@ -666,7 +685,7 @@ export default function RutaPage() {
                       const estado = isDone ? "done" : isOpen ? "open" : "locked";
                       const tamanoMoneda = Math.round(((isCurrent ? 112 : 86) - (esMovil ? 12 : 0)) * (estado === "locked" ? 0.76 : 1));
                       const abrir = () => {
-                        if (!isOpen) setNegada(clave);
+                        if (!isOpen) return negar(clave, "clase", clase.n, numero);
                         setAbierta(estaAbierta ? null : clave);
                       };
                       return (
@@ -705,7 +724,8 @@ export default function RutaPage() {
                             onPointerMove={inclinarMoneda}
                             onPointerLeave={soltarMoneda}
                             onPointerDown={girarMoneda}
-                            aria-expanded={estaAbierta}
+                            aria-expanded={isOpen ? estaAbierta : undefined}
+                            aria-disabled={isOpen ? undefined : true}
                             aria-label={`Clase ${clase.n} de la unidad ${numero}${isDone ? ", completada" : isOpen ? "" : ", bloqueada"} · 第${clase.n}课`}
                           >
                             {isCurrent && (
@@ -751,10 +771,9 @@ export default function RutaPage() {
                               Clase {clase.n} <i translate="no">第{clase.n}课</i>
                             </span>
                           </button>
-                          {estaAbierta && (
+                          {estaAbierta && isOpen && (
                             <FichaClase
                               ancla={anclaFicha}
-                              abierta={isOpen}
                               nivel={lv.key}
                               color={lv.color}
                               oscuro={lv.dark}
@@ -773,9 +792,10 @@ export default function RutaPage() {
                         </div>
                       );
                     })}
-                    <Link
-                      to={`/modulos/modulo-${numero}?tab=examen&examen=unidad&clase=${paradas}`}
-                      className={`ruta-chest rp-cofre ex-${estadoExamen} ${unidadGanada ? "ganado" : ""}`}
+                    <Paso
+                      to={estadoExamen === "bloqueado" ? null : `/modulos/modulo-${numero}?tab=examen&examen=unidad&clase=${paradas}`}
+                      onNegado={() => negar(`${numero}-examen`, "examen", 0, numero)}
+                      className={`ruta-chest rp-cofre ex-${estadoExamen} ${unidadGanada ? "ganado" : ""} ${negada === `${numero}-examen` ? "rp-niega" : ""}`}
                       {...cartel(pts[paradas][0], pts[paradas][1], 0, { "--orden": idx % 4 })}
                       title="Examen de la unidad · 单元考试"
                       aria-label={`Examen de la unidad ${numero}${estadoExamen === "bloqueado" ? ", bloqueado" : estadoExamen === "aprobado" ? ", aprobado" : ""} · 单元考试`}
@@ -804,7 +824,7 @@ export default function RutaPage() {
                           Pon a prueba la unidad <i translate="no">检验本单元</i>
                         </span>
                       ) : null}
-                    </Link>
+                    </Paso>
                     {iMono >= 0 && (
                       <MonoViajero
                         desde={iMono > 0 && !monoSeVa ? pts[iMono - 1] : entradaDe(forma)}
@@ -879,6 +899,7 @@ export default function RutaPage() {
           <Bienvenida onDone={(nivel) => { setOnboarded(true); setParams({ nivel }); }} />
         </React.Suspense>
       )}
+      <AvisoCerrado aviso={aviso} onCerrar={cerrarAviso} onIr={claseActual ? () => { cerrarAviso(); irAUnidad(claseActual.numero); } : null} />
       {lesson && <LessonPlayer lesson={lesson} onClose={() => setLesson(null)} />}
     </LightShell>
   );

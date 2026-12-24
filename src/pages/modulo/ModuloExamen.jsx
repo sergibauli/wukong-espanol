@@ -6,6 +6,7 @@ import { ExamRunner } from "../../components/exam/ExamRunner.jsx";
 import { generateExam, saveExamResult } from "../../lib/examGenerator.js";
 import { recordModuleScore, completeModule, recordClassScore, completeClass } from "../../lib/progress.js";
 import { clasesDe } from "../../lib/clases.js";
+import { conReintento } from "../../lib/perezosa.js";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../../styles/v12-clases.css";
 
@@ -63,11 +64,17 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
       seed: Math.floor(Math.random() * 1e9),
     });
   };
+  const [fallo, setFallo] = React.useState(false);
   const empezar = async () => {
     setCargando(true);
     A_MEDIAS.delete(claveIntento);
     setMedias(null);
-    setExam(await generar());
+    setFallo(false);
+    try {
+      setExam(await conReintento(generar));
+    } catch {
+      setFallo(true); // sin red: se avisa y el botón vuelve a servir (se quedaba en «Generando…»)
+    }
     setCargando(false);
   };
   // Datos de la portada impresa
@@ -209,6 +216,11 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
           </button>
         ))}
       </div>
+      {fallo && (
+        <p className="un34u-pista" role="alert">
+          <b>No se ha podido preparar el examen.</b> Comprueba la conexión y vuelve a pulsar «Empezar» · <span lang="zh">试卷加载失败，请检查网络后重试</span>
+        </p>
+      )}
       <Link className="un34u-enlace" to="/examenes/generador">
         <Wand2Icon size={18} aria-hidden="true" /> Examen de varios módulos · 多单元
       </Link>

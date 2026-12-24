@@ -137,8 +137,6 @@ export function MundoRuta({ nivel, momento: momentoProp, fiesta: fiestaProp = fa
 // Una lámina por nivel (scripts/mundos/tinta.py) recortada por la frontera: el scroll no repinta nada.
 // `unidad` = id de la sección de la unidad en curso: hasta su final (pabellón incluido) todo está a color. Al superarla,
 // la celebración avisa con «rt34-color» y el color baja hasta el final de la siguiente.
-const BORDE = Array.from({ length: 41 }, (_, i) => [i * 2.5, Math.round(16 * Math.sin(i * 1.7) + 11 * Math.sin(i * 0.63 + 1) + 7 * Math.sin(i * 4.1))]);
-const recorte = (y) => `polygon(${BORDE.map(([x, d]) => `${x}% ${Math.round(y + d)}px`).join(",")},100% 100%,0 100%)`;
 
 export function TintaRuta({ nivel, unidad, siguiente, clave }) {
   const nv = MUNDOS[nivel] ? nivel : "A1";
@@ -181,12 +179,15 @@ export function TintaRuta({ nivel, unidad, siguiente, clave }) {
   }, [y]);
   return (
     <div ref={ref} className="rt34-papel" aria-hidden="true">
-      <div className="rt34-papel__hoja" style={y == null ? { visibility: "hidden" } : { clipPath: recorte(y) }}>
+      {/* Recorte recto con overflow (barato): el corte lo tapa la franja de tinta. __alto conserva la caja entera para el sticky */}
+      <div className="rt34-papel__hoja" style={y == null ? { visibility: "hidden" } : { top: y }}>
+        <div className="rt34-papel__alto" style={{ top: -(y ?? 0) }}>
         <div className="rt34-papel__fijo">
           <div className="rt34-papel__lienzo">
             <img src={recurso(`tinta-${nv}-fondo.webp`)} alt="" decoding="async" draggable="false" style={{ "--pz": 0.25 }} />
             <img src={recurso(`tinta-${nv}-cerca.webp`)} alt="" decoding="async" draggable="false" style={{ "--pz": 0.75 }} />
           </div>
+        </div>
         </div>
       </div>
       <i className="rt34-papel__color" style={{ height: y ?? 0 }} />

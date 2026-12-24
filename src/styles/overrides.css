@@ -39,19 +39,6 @@
 }
 
 /* ---------- 3. MÓDULOS: tarjetas de tema más espectaculares ---------- */
-a:has(.mx-tile-num), button:has(.mx-tile-num) {
-  border-radius: 1.25rem;
-  transition: transform .28s cubic-bezier(.2,1.2,.4,1), box-shadow .28s, filter .28s;
-  will-change: transform;
-}
-a:has(.mx-tile-num):hover, button:has(.mx-tile-num):hover {
-  transform: translateY(-5px) scale(1.015);
-  box-shadow: 0 18px 44px -12px rgba(0,0,0,.65), 0 0 32px -6px rgba(255,138,42,.35);
-  filter: saturate(1.15);
-}
-a:has(.mx-tile-num):active, button:has(.mx-tile-num):active {
-  transform: translateY(-1px) scale(.99);
-}
 .mx-tile-title {
   letter-spacing: -.01em;
 }
@@ -112,7 +99,7 @@ a:hover .mx-tile-icon, button:hover .mx-tile-icon {
 :focus-visible { outline: 2px solid rgba(255,138,42,.7); outline-offset: 2px; border-radius: .5rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  a:has(.mx-tile-num), .exam-mission-card, .exam-level-selector-card, .mx-tile-icon { transition: none !important; animation: none !important; }
+  .exam-mission-card, .exam-level-selector-card, .mx-tile-icon { transition: none !important; animation: none !important; }
   .mx-tile-bar .block.h-full { animation: none; }
 }
 
@@ -312,15 +299,6 @@ a:hover .mx-tile-icon, button:hover .mx-tile-icon {
 }
 
 /* ---------- 9c. Menú de módulos: tarjetas limpias y legibles ---------- */
-a:has(.mx-tile-num), button:has(.mx-tile-num) {
-  background: rgba(9,13,28,.72) !important;
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 1.1rem;
-}
-a:has(.mx-tile-num):hover, button:has(.mx-tile-num):hover {
-  border-color: rgba(255,138,42,.45);
-  box-shadow: 0 14px 34px -12px rgba(0,0,0,.7), 0 0 26px -8px rgba(255,138,42,.3);
-}
 .mx-tile-title {
   font-size: clamp(.92rem, 2.8vw, 1.08rem) !important;
   line-height: 1.28;
@@ -329,22 +307,11 @@ a:has(.mx-tile-num):hover, button:has(.mx-tile-num):hover {
 .mx-tile-num { font-size: 1rem !important; }
 .mx-tile-lv { font-size: .62rem !important; }
 
-@media (prefers-reduced-motion: reduce) {
-  a:has(.mx-tile-num), button:has(.mx-tile-num) { transition: none !important; }
-}
-
 /* ============================================================
    10. RONDA 4 — Menú de módulos con el diseño "Módulos → DELE"
    (tarjetas grandes de 2 columnas en móvil, número gigante,
    progreso visible y glow del nivel)
    ============================================================ */
-body .module-experience .grid:has(> .module-tile) {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-}
-@media (min-width: 640px)  { body .module-experience .grid:has(> .module-tile) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
-@media (min-width: 960px)  { body .module-experience .grid:has(> .module-tile) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; } }
-@media (min-width: 1280px) { body .module-experience .grid:has(> .module-tile) { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
 
 body .module-experience .module-tile {
   min-height: 168px !important;
@@ -555,7 +522,7 @@ html, body { overflow-x: clip; }
    `hidden` ya no pasa a la ventana: `body` se volvía un contenedor de scroll quieto, el
    menú lateral (sticky) se anclaba a él y la ventana seguía desplazándose, llevándose el
    menú y dejando un hueco. Se bloquea la ventana (en `html`) y `body` no crea scroll. */
-html:has(> body[style*="overflow: hidden"]) { overflow: hidden; }
+html.hay-tope { overflow: hidden; } /* la pone lib/clasesRaiz.js */
 body[style*="overflow: hidden"] { overflow: clip !important; }
 .mobile-nav-item[href="#/examenes"] { display: none !important; }
 
@@ -682,17 +649,8 @@ body[style*="overflow: hidden"] { overflow: clip !important; }
 .module-experience .vocab-card h3 { font-family: Unbounded, 'Plus Jakarta Sans', sans-serif; font-size: 21px !important; line-height: 1.2 !important; letter-spacing: -.01em; }
 .module-experience .vocab-card button.w-11 { width: 40px !important; height: 40px !important; }
 .module-experience .vocab-card button.w-11:hover { border-color: var(--card-color) !important; color: var(--card-color); }
-@media (min-width: 700px) {
-  .module-experience div:has(> .vocab-card) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .module-experience div:has(> .vocab-card) > * { margin: 0 !important; }
-}
 
 /* Ejercicios: tipos en carrusel, tarjetas limpias, botón principal claro */
-.module-experience div.flex.flex-wrap.gap-3.justify-center.mb-8:has(> .premium-tab) {
-  flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; gap: 8px !important;
-  margin-bottom: 18px !important; padding: 4px 2px 8px; scrollbar-width: none;
-}
-.module-experience div.flex.flex-wrap.gap-3.justify-center.mb-8:has(> .premium-tab)::-webkit-scrollbar { display: none; }
 .module-experience .premium-tab {
   flex: 0 0 auto; height: 42px; padding: 0 16px !important; font-size: 14px !important; border-radius: 999px !important;
   background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.14) !important; color: #d5d9ee !important;
@@ -722,17 +680,6 @@ body[style*="overflow: hidden"] { overflow: clip !important; }
 .cinematic-login p.text-sm.font-medium.mb-8 { display: none !important; }
 .module-experience .max-w-6xl.mx-auto.px-4.py-6 { padding-top: 6px !important; }
 .module-experience div.flex.flex-col.md\:flex-row.md\:items-center.gap-5 > button { line-height: 1.2 !important; font-size: 12.5px !important; }
-.module-experience .flex.items-center.gap-4:has(> .w-14.h-14 + .flex-1) {
-  display: grid !important;
-  grid-template-columns: auto 1fr;
-  grid-template-areas: "num tools" "body body";
-  gap: 12px !important;
-  align-items: center;
-}
-.module-experience .flex.items-center.gap-4:has(> .w-14.h-14 + .flex-1) > .w-14 { grid-area: num; width: 46px !important; height: 46px !important; border-radius: 14px !important; }
-.module-experience .flex.items-center.gap-4:has(> .w-14.h-14 + .flex-1) > .flex-1 { grid-area: body; }
-.module-experience .flex.items-center.gap-4:has(> .w-14.h-14 + .flex-1) > .shrink-0:last-child { grid-area: tools; justify-self: end; }
-.module-experience .flex.items-center.gap-4:has(> .w-14.h-14 + .flex-1) h2 { font-size: 20px !important; line-height: 1.25 !important; }
 .module-experience .theory-card-preview { color: #b6bbd6 !important; font-size: 14px !important; }
 
 /* ===== Audio de los exámenes: aviso cuando un MP3 no carga o el navegador lo detiene (src/lib/audioExamen.jsx) */

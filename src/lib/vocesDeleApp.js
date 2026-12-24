@@ -9,7 +9,10 @@ export const cargarVocesDele = () =>
     import("../data/reparto-dele.json").then((modulo) => modulo.default || modulo),
   ])
     .then(([claves, repartos]) => ({ claves, repartos }))
-    .catch(() => ({ claves: new Set(), repartos: {} })));
+    .catch(() => {
+      carga = null; // sin red: se reintenta la próxima vez
+      return { claves: new Set(), repartos: {} };
+    }));
 
 export const urlVozDele = (clave) => `${import.meta.env.BASE_URL || "./"}audio/dele/${clave}.mp3`;
 

@@ -24,8 +24,10 @@
 
 /* La pantalla de detrás no se pinta ni se anima mientras hay una lección o una escena abierta */
 html.lp-abierta .app-pantalla { content-visibility: hidden; }
+/* Abierta desde una sala, la tapa entera: dejaba su lateral cortado a la vista, y pulsarlo cambiaba de sala a media lección */
+html.lp-abierta.sala-abierta .lp-root { left: 0; }
 html.lp-abierta .light-page::before { animation: none; }
-html.lp-abierta .v18-fondo { display: none; }
+html.lp-abierta :is(.v18-fondo, .nv-nieve, .nv-guirnalda) { display: none; }
 html.lp-abierta .side-nav *, html.lp-abierta .side-nav *::before, html.lp-abierta .side-nav *::after { animation-play-state: paused; }
 
 /* ---------- Mesa de laca ---------- */

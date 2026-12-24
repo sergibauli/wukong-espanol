@@ -27,7 +27,10 @@ export function MundoVivo({ nivel, momento, calma }) {
           alIrLento: forzado ? null : () => { noPuede = true; setLento(true); },
         });
         if (fuera) mando?.parar();
-        else if (forzado) window.__mundoVivo = mando;
+        else {
+          ref.current.closest(".ruta-main")?.classList.toggle("rt35-nubes", Boolean(mando)); // sobran las tiras de niebla pintadas
+          if (forzado) window.__mundoVivo = mando;
+        }
       } catch (e) {
         if (fuera) return;
         ref.current?.replaceChildren();
@@ -38,6 +41,7 @@ export function MundoVivo({ nivel, momento, calma }) {
       fuera = true;
       clearTimeout(reloj);
       mando?.parar();
+      caja?.closest(".ruta-main")?.classList.remove("rt35-nubes");
       caja?.replaceChildren();
     };
   }, [nivel, momento, apagado, forzado]);

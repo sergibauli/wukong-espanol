@@ -2,7 +2,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router";
 import { XIcon, SnowflakeIcon } from "lucide-react";
-import { esMovilLigero, pedirLatido, soltarLatido } from "../../lib/latido.js";
+import { pedirLatido, soltarLatido } from "../../lib/latido.js";
 import { useMarcoApp, useRanura } from "../layout/marco.js";
 import "../../styles/navidad.css";
 
@@ -66,13 +66,14 @@ function Nieve() {
     const mover = (e) => Object.assign(mano, { x: e.clientX, y: e.clientY, hasta: performance.now() + 700 });
     window.addEventListener("pointermove", mover, { passive: true });
     window.addEventListener("pointerdown", mover, { passive: true });
-    const ligero = esMovilLigero();
-    const pedir = () => (ligero ? pedirLatido(pintar) : (marco = requestAnimationFrame(pintar)));
-    const parar = () => (cancelAnimationFrame(marco), soltarLatido(pintar));
-    let marco = 0;
+    let espera = 0;
     let ultimo = performance.now();
+    // Con el reloj común de los adornos (unas 30 imágenes por segundo): así la página entera no se compone a 60.
+    // Tapada (sala de examen, ventana de una lección) no pinta: solo mira de vez en cuando si vuelve a verse.
+    const parar = () => (clearTimeout(espera), soltarLatido(pintar));
     const pintar = (ahora) => {
-      const dt = Math.min(ligero ? 120 : 50, ahora - ultimo) / 16.7;
+      if (!lienzo.clientWidth) return void (espera = setTimeout(() => pedirLatido(pintar), 600));
+      const dt = Math.min(120, ahora - ultimo) / 16.7;
       ultimo = ahora;
       ctx.clearRect(0, 0, ancho, alto);
       for (const c of copos) {
@@ -93,17 +94,17 @@ function Nieve() {
         ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      pedir();
+      pedirLatido(pintar);
     };
     const visibilidad = () => {
       parar();
       if (!document.hidden) {
         ultimo = performance.now();
-        pedir();
+        pedirLatido(pintar);
       }
     };
     document.addEventListener("visibilitychange", visibilidad);
-    pedir();
+    pedirLatido(pintar);
     return () => {
       parar();
       window.removeEventListener("resize", ajustar);

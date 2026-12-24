@@ -1,8 +1,8 @@
 import * as React from "react";
 import { LightShell } from "../components/layout/LightShell.jsx";
-import { Sistema } from "../components/unidades/Sistema.jsx";
+import { ListaUnidades } from "../components/unidades/ListaUnidades.jsx";
 import { useGame } from "../lib/gamification.js";
-import { progresoUnidad } from "../lib/clases.js";
+import { leerProgreso, progresoUnidad } from "../lib/clases.js";
 // Ajustes de la unidad y de la lección en pantallas pequeñas: llegaban con esta página y siguen llegando con ella
 import "../styles/movil-unidades.css";
 import "../styles/v31-fluidez-unidad.css";
@@ -34,7 +34,10 @@ export default function UnidadesPage() {
     } catch {}
   };
 
-  const progresos = React.useMemo(() => new Map(CATALOG.map((m) => [m.numero, progresoUnidad(m.numero, game.lessons)])), [game.lessons]);
+  const progresos = React.useMemo(() => {
+    const guardado = leerProgreso();
+    return new Map(CATALOG.map((m) => [m.numero, progresoUnidad(m.numero, game.lessons, guardado)]));
+  }, [game.lessons]);
   const resumen = React.useMemo(
     () =>
       LEVELS.map((L) => {
@@ -46,7 +49,7 @@ export default function UnidadesPage() {
   );
   return (
     <LightShell>
-      <Sistema resumen={resumen} progresos={progresos} completadas={resumen.reduce((t, L) => t + L.hechas, 0)} total={CATALOG.length} nivel={nivel} onNivel={elegirNivel} norm={norm} />
+      <ListaUnidades resumen={resumen} progresos={progresos} completadas={resumen.reduce((t, L) => t + L.hechas, 0)} total={CATALOG.length} nivel={nivel} onNivel={elegirNivel} norm={norm} />
     </LightShell>
   );
 }

@@ -112,14 +112,7 @@
    5 · Práctica por destrezas (#/examenes) y lista por nivel (#/examenes-nivel/A1)
    --------------------------------------------------------------------------------------------- */
 @media (max-width: 600px) {
-  .unit-page:has(> .dele-levels) .imperial-hero { padding: 18px 16px; gap: 10px; }
-  .unit-page:has(> .dele-levels) .imperial-hero h1 { font-size: 22px; line-height: 1.15; margin: 4px 0 0; }
-  .unit-page:has(> .dele-levels) .imperial-hero-art img { width: 60px !important; height: 60px !important; }
   /* Las cuatro destrezas en una rejilla de 2×2 en vez de cuatro filas */
-  .unit-page:has(> .dele-levels) .imperial-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
-  .unit-page:has(> .dele-levels) .imperial-skills span { min-width: 0; padding: 6px 10px; font-size: 13.5px; }
-  .unit-page:has(> .dele-levels) .imperial-skills span > img { width: 26px !important; height: 26px !important; flex: none; }
-  .unit-page:has(> .dele-levels) .imperial-skills span > span { font-size: 21px !important; flex: none; }
 
   .xn .xn-hero { padding: 14px 14px 16px; gap: 8px; }
   .xn .xn-hero-sello { width: 64px; height: 64px; }
@@ -245,12 +238,6 @@
   .xm-gen .xm-gen-actions .xm-btn { flex: none; }
 
   /* Práctica por destrezas (#/examenes): título de 28 px, sin párrafo; destrezas en una fila */
-  .unit-page:has(> .dele-levels) .imperial-hero { padding: 14px 20px; }
-  .unit-page:has(> .dele-levels) .imperial-hero h1 { font-size: 28px; line-height: 1.1; margin: 2px 0; }
-  .unit-page:has(> .dele-levels) .imperial-hero p { display: none; }
-  .unit-page:has(> .dele-levels) .imperial-hero-art img { width: 64px !important; height: 64px !important; }
-  .unit-page:has(> .dele-levels) .imperial-skills { margin: 10px 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .unit-page:has(> .dele-levels) .imperial-skills > span { flex: none; }
 }
 
 /* 10 · Tableta horizontal (≥1024 px y táctil): el mapa de modelos usaba puntos de 24×22 px,

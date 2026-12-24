@@ -18,7 +18,8 @@ import * as React from "react";
 import TextoDele from "../../components/dele/TextoDele.jsx";
 import { createPortal } from "react-dom";
 import { FileDownIcon } from "lucide-react";
-import { CuotaIA } from "../../components/ui/CuotaIA.jsx";
+import { useDictado } from "../../components/examen/taller/Habla.jsx";
+import { EstadoIA } from "../../components/ui/EstadoIA.jsx";
 import ImpresionExamen from "../../components/examen/ImpresionExamen.jsx";
 import { CapaImpresion } from "../../components/impresion/BotonImprimir.jsx";
 import { useDescargaProtegida } from "../../components/impresion/PuertaDescarga.jsx";
@@ -438,8 +439,6 @@ function IaComponent() {
   const [E, setE] = React.useState({});
   const [P, setP] = React.useState({});
   const [K, setK] = React.useState({});
-  const [de, setDe] = React.useState(null);
-  const GRef = React.useRef(null);
   // Un solo motor de audio para toda la sala: cada pregunta (o grupo) muestra su reproductor
   const rep = useReproductorExamen();
   useOlvidarTextoAlSalir();
@@ -470,6 +469,7 @@ function IaComponent() {
         if (!activo) return;
         if (modelo && Array.isArray(modelo.pruebas)) {
           setExamen(zs(modelo));
+          sessionStorage.setItem(`de34o-modelo-${String(nivel).toUpperCase()}`, numeroModelo); // al salir, la lista se abre por este
         } else {
           setFallo("no-encontrado");
         }
@@ -588,61 +588,12 @@ function IaComponent() {
     },
     [correctText, nivel],
   );
-  const es = React.useCallback(
-    (a) => {
-      const o = window;
-      const h = o.SpeechRecognition || o.webkitSpeechRecognition;
-      if (!h) {
-        alert(t_1("Tu navegador no soporta reconocimiento de voz.", "你的浏览器不支持语音识别。"));
-        return;
-      }
-      try {
-        GRef.current?.stop();
-      } catch {}
-      const m = new h();
-      m.lang = "es-ES";
-      m.continuous = true;
-      m.interimResults = true;
-      m.maxAlternatives = 1;
-      let $ = "";
-      m.onresult = (w) => {
-        let I = "";
-        for (let L = w.resultIndex; L < w.results.length; L++) {
-          if (w.results[L].isFinal) {
-            $ += `${w.results[L][0].transcript} `;
-          } else {
-            I += w.results[L][0].transcript;
-          }
-        }
-        setE((L) => ({
-          ...L,
-          [a]: $ + I,
-        }));
-      };
-      m.onerror = () => setDe(null);
-      m.onend = () => {
-        setDe(null);
-        setE((w) => ({
-          ...w,
-          [a]: $.trim(),
-        }));
-      };
-      m.start();
-      GRef.current = m;
-      setDe(a);
-      setE((w) => ({
-        ...w,
-        [a]: "",
-      }));
-    },
-    [t_1],
-  );
-  const ss = React.useCallback(() => {
-    try {
-      GRef.current?.stop();
-    } catch {}
-    setDe(null);
-  }, []);
+  // El micrófono se cierra al cambiar de tarea o de prueba y al salir del examen (useDictado)
+  const { grabando: de, empezar: empezarDictado, parar: ss } = useDictado((clave, texto) => setE((v) => ({ ...v, [clave]: texto })));
+  const es = (clave) => {
+    if (!empezarDictado(clave)) return alert(t_1("Tu navegador no soporta reconocimiento de voz.", "你的浏览器不支持语音识别。"));
+    setE((v) => ({ ...v, [clave]: "" }));
+  };
   // ===== Sala imperial: modo, corrección por pregunta, borrador guardado, temporizadores e impresión
   const [modo, setModo] = React.useState("practica");
   const [comprobadas, setComprobadas] = React.useState({});
@@ -693,23 +644,24 @@ function IaComponent() {
     try {
       guardado = JSON.parse(localStorage.getItem(claveBorrador) || "null");
     } catch {}
+    const ficha = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {}); // un borrador estropeado no impide abrir el examen
     const base = {};
     (examen.pruebas || []).forEach((pr) => {
       if (pr.duracion) base[`p${pr.prueba}`] = pr.duracion * 60;
     });
-    setJ(guardado?.j || {});
-    setComprobadas(guardado?.comprobadas || {});
-    setE(guardado?.E || {});
-    setP(guardado?.P || {});
-    setK(guardado?.K || {});
+    setJ(ficha(guardado?.j));
+    setComprobadas(ficha(guardado?.comprobadas));
+    setE(ficha(guardado?.E));
+    setP(ficha(guardado?.P));
+    setK(ficha(guardado?.K));
     setN_1(!!guardado?.N);
     setO(!!guardado?.O);
     setModo(guardado?.modo === "examen" ? "examen" : "practica");
-    setTiempos({ ...base, ...(guardado?.tiempos || {}) });
-    setGuia(guardado?.guia || {});
-    setTemaOral(guardado?.temaOral || {});
-    setTareaIdx(guardado?.tareaIdx || {});
-    if (guardado?.b) setB(guardado.b);
+    setTiempos({ ...base, ...ficha(guardado?.tiempos) });
+    setGuia(ficha(guardado?.guia));
+    setTemaOral(ficha(guardado?.temaOral));
+    setTareaIdx(ficha(guardado?.tareaIdx));
+    if (/^(p[1-4]|claves)$/.test(guardado?.b)) setB(guardado.b);
     setPrep({ restantes: (c_2(examen, 4)?.preparacion || 0) * 60, enMarcha: false });
     borradorListo.current = true;
   }, [examen, claveBorrador]);
@@ -859,6 +811,7 @@ function IaComponent() {
   };
   const cambiarTarea = (indice) => {
     rep.parar();
+    ss();
     if (CSS?.highlights) CSS.highlights.delete("sx-frase");
     setTareaIdx((t) => ({ ...t, [b]: indice }));
     setActual(null);
@@ -1361,7 +1314,7 @@ function IaComponent() {
             <button key={id} type="button" className="de34s-btn" onClick={() => setHoja(id)}>{es} <span lang="zh-CN">{zh}</span></button>
           ))}
         </div>
-        <CuotaIA />
+        <EstadoIA />
       </HojaInferior>
       <HojaInferior abierta={hoja === "cuadernillo"} onCerrar={cerrarHoja} titulo="Cuadernillo del candidato" subtitulo="考生手册" className="de34s-hoja de34n-hoja-ancha">
         {tareaActual?.cuadernilloCandidato && <TextoDele texto={tareaActual.cuadernilloCandidato} variante="compacto" />}
