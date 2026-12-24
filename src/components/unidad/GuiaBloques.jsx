@@ -15,6 +15,8 @@ const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu;
 // Las barras («adjetivo/adverbio») dejan partir la línea; las terminaciones («-AR») no se separan de su guion
 const barras = (s) => s.replace(/(\p{L}{3})\/(?=\p{L}{3})/gu, "$1/\u200b").replace(/(^|[\s(/])-(?=\p{L})/gu, "$1-\u2060");
 const larga = (s) => Math.max(0, ...barras(limpio(s)).split(/[\s\u200b]+/).map((w) => w.length));
+// Lo que ocupa la palabra más larga, en negrita de 17 px
+const pide = (s) => Math.max(0, ...barras(limpio(s)).split(/[\s\u200b]+/).map((w) => [...w].reduce((n, c) => n + (/[ijlí.,'!¡]/.test(c) ? 5.4 : /[ftr\/-]/.test(c) ? 7.4 : /[mwMWÑ]/.test(c) ? 16 : /\p{Lu}/u.test(c) ? 12.6 : 10.5), 0)));
 const largo = (x) => limpio(x.raw ?? x.term).length;
 
 /** Texto con **negritas**, pronunciación «(VEIN-te)» y expresiones citadas, que se oyen al tocarlas. */
@@ -139,7 +141,7 @@ function Definiciones({ items, cita }) {
               </span>
             )}
             {rotulo && (
-              <span className="un34g-uso un34g-tercera" data-rotulo={otras.length ? rotulo.es : undefined}>
+              <span className="un34g-uso un34g-tercera" data-rotulo={otras.length && !soloExtra ? rotulo.es : undefined}>
                 {otras.map((e, k) => (
                   <React.Fragment key={k}>
                     <Rico t={e.es} />
@@ -185,9 +187,9 @@ function Frases({ items }) {
 // Un color se enseña con su color
 const COLORES = { rojo: "#d8232f", azul: "#1f5fd0", verde: "#2a9d4a", amarillo: "#f8cf1c", negro: "#1d1b20", blanco: "#ffffff", naranja: "#f5821f", rosa: "#f58bb0", morado: "#7b3fb5", marrón: "#7a4a26", gris: "#8d9199", celeste: "#7cc8f2", turquesa: "#1fbfb8", beige: "#e6d3ae", dorado: "#d9a521", plateado: "#c3c8cf", violeta: "#8a4fc9", fucsia: "#d4148a", burdeos: "#6b1230", caqui: "#a39a62", mostaza: "#d2a01c", granate: "#7a1428", lila: "#b795dd" };
 const colorDe = (x) => COLORES[sinParentesis(x.term).toLowerCase().split(/\s*\/\s*/)[0]];
-// «cansado/a», «terraza / balcón»: vale el dibujo de cualquiera de sus formas
 // Las que faltan en el diccionario de dibujos y dejaban el grupo cojo
 const DIBUJOS = { dormir: "😴", bostezar: "🥱", corbata: "👔", "gafas de ver": "👓", monedero: "👛", kimono: "👘", "brócoli": "🥦", espinacas: "🥬", harina: "🌾", "ver la televisión": "📺", "cafetería": "☕", bar: "🍺", "la catedral": "⛪", "la fuente": "⛲", "bañera": "🛁", ayuntamiento: "🏛️", "el ayuntamiento": "🏛️", "la estación de tren": "🚉", "la estación de metro": "🚇", "la parada de autobús": "🚏", tienda: "🏪", "WiFi gratis": "📶", "caja fuerte": "🔒", "sala de embarque": "🛫", "pista de aterrizaje": "🛬", "control de pasaportes": "🛂", DNI: "🪪", "farmacéutico": "💊", "centro de salud": "🏥", "pastelería": "🍰", apartamento: "🏢", "la carta de vinos": "🍷" };
+// «cansado/a», «terraza / balcón»: vale el dibujo de cualquiera de sus formas
 const dibujoDe = (x) => {
   const w = sinParentesis(x.term);
   for (const v of [w, ...w.split(/\s+\/\s+/), w.replace(/\/\p{L}+/gu, "")]) {
@@ -200,8 +202,8 @@ function Palabras({ items }) {
   // El dibujo solo ayuda si lo llevan casi todas
   const conDibujo = items.filter((x) => colorDe(x) || dibujoDe(x)).length >= items.length * 0.6;
   // La columna, lo justo para que no se parta ni se salga la palabra más larga
-  const palabra = Math.max(...items.map((x) => Math.max(larga(sinParentesis(x.term)) * 10.8, ...[...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => larga(m[1]) * 9.2), larga(limpio(x.def)) * 9.2)));
-  const ancho = Math.max(150, items.some((x) => sinParentesis(x.term).length > 22) ? 225 : 0, Math.ceil(palabra) + (conDibujo ? 60 : 44));
+  const palabra = Math.max(...items.map((x) => Math.max(pide(sinParentesis(x.term)), ...[...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => pide(m[1]) * 0.92), pide(x.def) * 0.92)));
+  const ancho = Math.max(150, items.some((x) => sinParentesis(x.term).length > 22) ? 225 : 0, Math.ceil(palabra) + (conDibujo ? 66 : 47));
   return (
     <div className="un34g-vocab" style={{ "--l": `${ancho}px` }}>
       {items.map((x, i) => {

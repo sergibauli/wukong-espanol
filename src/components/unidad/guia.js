@@ -121,8 +121,8 @@ export function puntoDe(original, n, tr) {
   // La idea del punto: su primera frase, o el rótulo que la dice («En español usamos diferentes saludos según el momento del día:»)
   let idea = null;
   const [p0, p1] = partes;
-  if (p1 && (p0.b.type === "p" || (p0.b.type === "h" && p0.b.nivel === 2 && (p0.b.text.length > 32 || (p0.b.text.length > 24 && p1.b.type === "h"))))) {
-    idea = { es: p0.b.text, zh: limpio(p0.z?.text) };
+  if (p1 && (p0.b.type === "p" || (p0.b.type === "h" && p0.b.nivel === 2 && (p0.b.text.length > 32 || p1.b.type === "h")))) {
+    if (desnudo(p0.b.text) !== desnudo(t.titulo)) idea = { es: p0.b.text, zh: limpio(p0.z?.text) };
     partes.shift();
   }
 
@@ -159,6 +159,8 @@ export function puntoDe(original, n, tr) {
       const s = secciones.at(-1);
       const cierre = [];
       while (s && s.bloques.length > 1 && s.bloques.at(-1).tipo === "aviso" && s.bloques.at(-1).clase !== "note") cierre.unshift(s.bloques.pop());
+      // con su rótulo, si lo tenía
+      if (cierre.length && s.bloques.length > 1 && s.bloques.at(-1).tipo === "sub") cierre.unshift(s.bloques.pop());
       secciones.push({ titulo: "Ejemplos", zh: "例句", bloques: [{ tipo: "frases", items: nuevos }, ...cierre] });
     }
   }
