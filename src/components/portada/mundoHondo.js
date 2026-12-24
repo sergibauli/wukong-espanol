@@ -39,6 +39,10 @@ float capa(sampler2D m, vec2 q, float n){ return texture(m,vec2(clamp(q.x,.002,.
 vec2 mirar(sampler2D m, vec2 uv, vec2 v, out float d){
   float paso=1./float(PASOS), h=1., antes=1., dAntes=0.; vec2 q=uv-v*(1.-D0); d=capa(m,q,0.);
   for(int i=0;i<PASOS;i++){ if(d>=h) break; antes=h; dAntes=d; h-=paso; q=uv-v*(h-D0); d=capa(m,q,0.); }
+  if(d-dAntes>.1){ // un borde: o se mueve con lo de delante o se ve lo de detrás; nada de estirar los píxeles entre los dos
+    vec2 q1=uv-v*(d-D0); float d1=min(capa(m,q1+vec2(.003,0),0.),capa(m,q1-vec2(.003,0),0.)); if(d1>d-.07){ d=d1; return q1; }
+    q1=uv-v*(dAntes-D0); d=min(capa(m,q1,0.),dAntes+.05); return q1;
+  }
   float e=d-h, f=antes-dAntes; float k=clamp(e/max(1e-4,e+f),0.,1.);
   h=mix(h,antes,k); q=uv-v*(h-D0); d=capa(m,q,0.); return q;
 }
@@ -71,7 +75,7 @@ vec3 escena(sampler2D im, sampler2D ma, vec4 k, vec4 nie, vec4 sol, vec2 lod, ve
   }
   vec3 c=pintura(im,q,lod.x,b);
   // cielo: las nubes corren (dos copias que se relevan), menos el sol y la luna
-  float ci=(1.-smoothstep(.03,.1,d))*smoothstep(.11,.2,length((q-sol.xy)*vec2(1.6,1.)));
+  float ci=(1.-smoothstep(.03,.1,d))*smoothstep(uVert>.5?.25:.11,uVert>.5?.34:.2,length((q-sol.xy)*vec2(1.6,1.)));
   if(ci>.01){
     float f1=fract(uT*.045), f2=fract(uT*.045+.5); vec2 co=vec2(-.075,.006*sin(q.x*9.));
     vec2 a1=q+co*(f1-.5), a2=q+co*(f2-.5);
@@ -123,20 +127,20 @@ vec3 aire(vec3 c, vec2 p, vec2 asp, float d, vec4 vida, vec3 luz){
   }
   return c;
 }
-// Bandada de grullas que cruza el valle por detrás de los montes cercanos
+// Bandada que cruza el valle por detrás de los montes cercanos
 vec3 grullas(vec3 c, vec2 p, vec2 asp, float d, float luz, vec3 nie){
   if(luz<=0.||d>.42) return c;
   float ciclo=uT/24., paso=fract(ciclo), fila=floor(ciclo);
   for(int i=0;i<6;i++){
     float fi=float(i), k=ceil(fi/2.)*(mod(fi,2.)<.5?1.:-1.);
     vec2 pos=vec2(1.2-paso*1.55+abs(k)*.034/asp.x*1.6,(uVert>.5?.2:.17)+azar(vec2(fila,3.))*.1+k*.021-paso*.05+sin(uT*.8+fi)*.005)-uCam*(.25-D0);
-    float tam=.03*(1.-.05*fi); vec2 l=(p-pos)*asp/tam; if(abs(l.x)>1.3||abs(l.y)>1.3) continue;
-    float al=sin(uT*4.6+fi*1.3), x=abs(l.x*.6+l.y*.12), px=1.6/(tam*uTam.y);
-    float cu=length(vec2(max(abs(l.x)-.62,0.),l.y+.04*l.x))-.052*(1.-.55*abs(l.x)); // cuello, cuerpo y patas
-    vec2 w=vec2(l.x-.06,l.y); float env=w.y*-sign(al+.001); // las alas suben y bajan
-    float an=.3*(1.-clamp(env/ (abs(al)*.95+.08),0.,1.)); float alas=max(abs(w.x+env*.25)-an*.75,max(-env,env-(abs(al)*.95+.08)));
-    float m=1.-smoothstep(-px,px,min(cu,alas));
-    c=mix(c,mix(mix(vec3(.1,.1,.14),vec3(1.),luz)*(.9+.1*al),nie,.2),m*.95);
+    float tam=.021*(1.-.07*fi); vec2 l=(p-pos)*asp/tam; if(abs(l.x)>1.3||abs(l.y)>1.3) continue;
+    // dos trazos de pincel que baten: el ala se dobla por la mitad y se afina en la punta
+    float al=sin(uT*(3.4+.3*mod(fi,3.))+fi*1.3), x=abs(l.x), px=1.8/(tam*uTam.y);
+    float y=l.y+.1*al+(.62*al+.12)*x*(1.-.62*x)*1.3-.16*x*x, gr=.085*(1.-smoothstep(.15,1.,x))+.012;
+    float m=(1.-smoothstep(gr-px,gr+px,abs(y)))*(1.-smoothstep(.96,1.,x));
+    m=max(m,1.-smoothstep(1.-px*8.,1.+px*8.,length(vec2(l.x/.13,(l.y+.1*al)/.1))));
+    c=mix(c,mix(mix(vec3(.92,.84,.8),vec3(.13,.15,.2),luz),nie,.28),m*.8);
   }
   return c;
 }
