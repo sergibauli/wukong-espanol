@@ -62,7 +62,6 @@ function Pronunciar({ texto, level, onExito, onEstado, pequeno = false }) {
   const escuchar = () => {
     if (estado === "escucha") return;
     stopSpeak();
-    speechSynthesis?.cancel?.();
     const r = new SR();
     rec.current = r;
     r.lang = "es-ES";
@@ -81,7 +80,11 @@ function Pronunciar({ texto, level, onExito, onEstado, pequeno = false }) {
       recordAnswer({ skill: "oral", level, ok, src: "pronunciación", error: ok ? undefined : { prompt: texto, given: alts[0], correct: texto, speak: texto, type: "speak" } });
       if (ok) onExito?.();
     };
-    r.start();
+    try {
+      r.start();
+    } catch {
+      setEstado("listo"); // micrófono ocupado o sin permiso
+    }
   };
   return (
     <span className={`un34-pron is-${estado} ${pequeno ? "es-peq" : ""}`}>

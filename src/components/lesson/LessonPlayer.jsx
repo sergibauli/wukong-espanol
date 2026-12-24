@@ -2,7 +2,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { XIcon, HeartIcon, CheckIcon } from "lucide-react";
 import { MonoNube } from "../../../packages/imperial/src/index.js";
-import { sfx, confetti } from "./fx.js";
+import { sfx, confetti, stopSpeak } from "./fx.js";
 import { addXp, loseHeart, refillHearts, getGame } from "../../lib/gamification.js";
 import { recordAnswer } from "../../lib/progresoDele.js";
 import { useCapaAtras } from "../../lib/capaAtras.js";
@@ -78,7 +78,7 @@ export function LessonPlayer({ lesson, onClose }) {
       document.documentElement.classList.remove("lp-abierta");
       document.body.style.overflow = "";
       window.scrollTo(0, y);
-      speechSynthesis?.cancel?.();
+      stopSpeak(); // también el MP3 del profesor: al salir seguía hablando
     };
   }, []);
 
@@ -314,6 +314,8 @@ export function LessonPlayer({ lesson, onClose }) {
                   setQueue(lesson.steps.map((_, i) => i));
                   setPos(0);
                   setMistakes(0);
+                  retried.clear();
+                  setRacha(0);
                   setFeedback(null);
                   setValue(undefined);
                   setCuentas([]);
