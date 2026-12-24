@@ -14,7 +14,7 @@ const PIXEL = `#version 300 es
 precision highp float;
 out vec4 sale;
 uniform vec2 uTam, uCam; uniform float uT, uZ, uMezcla, uNublo, uLuz, uVert;
-uniform sampler2D uImA, uMaA, uImB, uMaB, uMono;
+uniform sampler2D uImA, uMaA, uImB, uMaB, uPose, uVuela, uNube;
 uniform vec4 uKA, uKB;           // recorte de la pintura: escala.xy, centro.zw
 uniform vec4 uNieA, uNieB;       // niebla: color y cantidad
 uniform vec4 uSolA, uSolB;       // sol: sitio.xy, rayos, brillo del agua
@@ -22,7 +22,11 @@ uniform vec2 uLodA, uLodB;       // nivel de detalle y horizonte de la niebla
 uniform vec2 uOri;               // de dónde nace la mancha de tinta
 uniform vec4 uVidaA, uVidaB;     // qué vuela por el aire (0 hojas, 1 pétalos, 2 chispas, 3 farolillos), viento en las ramas, cantidad, luz de las grullas
 uniform vec4 uBarcaA, uBarcaB;   // lo que se mece en el agua: centro.xy, radio.zw
-uniform vec4 uM, uM2;            // Rey Mono: sitio.xy, tamaño, profundidad · giro, vuelta (1 frente, -1 espalda), opacidad, espejo
+uniform vec4 uM, uM2;            // Rey Mono: pies.xy, alto, profundidad · giro, aplastado, opacidad, reflejo
+uniform vec4 uQ;                 // lámina (0 de pie, 1 volando), fotograma, el siguiente, cuánto de cada uno
+uniform vec4 uQ2;                // espejo (1, -1), ancho de la nube, cuánto se hunde, inclinación de la nube
+uniform vec4 uEst[15];           // estela: sitio.xy, grueso, profundidad
+uniform vec4 uDest, uAro;        // destello: sitio.xy, fuerza · aro de nubes al posarse: sitio.xy, avance, tamaño
 uniform vec3 uGota[4];
 const float D0=.45;
 
@@ -136,6 +140,41 @@ vec3 grullas(vec3 c, vec2 p, vec2 asp, float d, float luz, vec3 nie){
   }
   return c;
 }
+vec4 fotograma(vec2 l, float n){
+  vec2 reja=uQ.x<.5?vec2(8,5):vec2(7,5); vec2 c=clamp(l,.004,.996);
+  vec2 uv=(vec2(mod(n,reja.x),floor(n/reja.x))+c)/reja, t=vec2(uQ.x<.5?textureSize(uPose,0):textureSize(uVuela,0));
+  float lod=clamp(log2(t.y/reja.y/(uM.z*uTam.y)),0.,3.);
+  return uQ.x<.5?textureLod(uPose,uv,lod):textureLod(uVuela,uv,lod);
+}
+// l: respecto a los pies, en altos del mono (y hacia arriba es negativa)
+vec4 elMono(vec2 l){
+  l.x*=uQ2.x; vec2 c=uQ.x<.5?vec2(l.x*CELDA_P.x+.5,l.y*CELDA_P.y+CELDA_P.z):vec2(l.x*CELDA_V.x+.5,l.y*CELDA_V.y+CELDA_V.z);
+  if(c.x<0.||c.x>1.||c.y<0.||c.y>1.) return vec4(0);
+  vec4 m=fotograma(c,uQ.y); if(uQ.w>.01) m=mix(m,fotograma(c,uQ.z),uQ.w); return m;
+}
+// La nube dorada: la misma pintura, con los bordes siempre rizándose
+vec4 laNube(vec2 l, float frente){
+  l.y-=uQ2.z; float s=sin(uQ2.w),k=cos(uQ2.w); l=mat2(k,-s,s,k)*l; l.x*=uQ2.x;
+  vec2 q=l/vec2(uQ2.y,uQ2.y*.3); if(abs(q.x)>.62||abs(q.y)>.8) return vec4(0);
+  q+=(vec2(ruido(q*vec2(5.,3.)+vec2(uT*.9,0.)),ruido(q*vec2(6.,3.)+vec2(uT*1.1,7.)))-.5)*vec2(.05,.13); q.y*=1.+.05*sin(uT*2.1+q.x*5.);
+  vec2 c=q+.5; float halo=exp(-dot(q*vec2(1.7,1.5),q*vec2(1.7,1.5))*2.6)*.3;
+  vec4 m=c.x<0.||c.x>1.||c.y<0.||c.y>1.?vec4(0):textureLod(uNube,c,clamp(log2(900./(uQ2.y*uM.z*uTam.y)),0.,5.));
+  if(frente>0.) return m*smoothstep(.02,.2,q.y+.04*sin(q.x*19.));
+  return vec4(m.rgb+vec3(1.,.66,.24)*halo*(1.-m.a),m.a);
+}
+// Estela de luz y nube por donde ha pasado
+vec3 estela(vec3 c, vec2 p, vec2 asp, float d){
+  float cerca=9., t=0., gr=0., z=0.;
+  for(int i=0;i<14;i++){
+    vec4 a=uEst[i], b=uEst[i+1]; if(b.z<=0.) break;
+    vec2 pa=(p-a.xy)*asp, ba=(b.xy-a.xy)*asp; float h=clamp(dot(pa,ba)/max(1e-6,dot(ba,ba)),0.,1.), g=mix(a.z,b.z,h);
+    float e=length(pa-ba*h)/max(g,1e-4); if(e<cerca){ cerca=e; t=(float(i)+h)/14.; gr=g; z=mix(a.w,b.w,h); }
+  }
+  if(cerca>3.) return c;
+  float ve=smoothstep(-.03,.04,z-d)*(1.-t), hilo=ruido(vec2(t*26.+uT*5.,cerca*3.)), nu=smoothstep(1.25,.1,cerca+hilo*.55);
+  c=mix(c,vec3(1.,.88,.58),nu*ve*.72);
+  return c+vec3(1.,.7,.28)*(exp(-cerca*cerca*1.6)*.42+exp(-cerca*cerca*26.)*.8)*ve;
+}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uTam.y-gl_FragCoord.y)/uTam, asp=vec2(uTam.x/uTam.y,1.);
   float lado=uVert>.5?smoothstep(.34,.62,p.y):1.-smoothstep(.22,.6,p.x), b=lado*uNublo*4.6;
@@ -145,19 +184,29 @@ void main(){
   if(!cambia||u<.0){ c=escena(uImA,uMaA,uKA,uNieA,uSolA,uLodA,uVidaA,uBarcaA,p,b,d,ag); }
   else { c=escena(uImB,uMaB,uKB,uNieB,uSolB,uLodB,uVidaB,uBarcaB,p,b,d,ag); nie=uNieB; vida=uVidaB; }
   c=grullas(c,p,asp,d,vida.w,nie.rgb);
-  // Rey Mono
+  // Rey Mono: estela, nube, él, y el borde de la nube por delante de los pies
+  if(uEst[1].z>0.) c=estela(c,p,asp,d);
   vec2 pm=uM.xy-uCam*(uM.w-D0);
+  if(uAro.z>0.&&uAro.z<1.){ // al posarse, la nube salpica
+    vec2 l=(p-uAro.xy+uCam*(uM.w-D0))*asp/uAro.w; l.y*=2.7; float a=atan(l.y,l.x), rr=.25+.95*(1.-pow(1.-uAro.z,3.)), an=.1+.17*uAro.z;
+    float m=smoothstep(an,0.,abs(length(l)-rr)-an*(ruido(vec2(cos(a),sin(a))*4.+uT*.6)-.35)*1.6);
+    c=mix(c,vec3(1.,.9,.66),m*.8*(1.-uAro.z)*(1.-uAro.z*.4));
+  }
   float cs=cos(uM2.x), sn=sin(uM2.x);
   for(int i=0;i<2;i++){
     vec2 pp=p; float f=uM2.z;
-    if(i==0){ if(ag<.05||uM2.w<=0.) continue; float yw=pm.y+uM.z*.62; if(p.y<yw) continue; pp.y=2.*yw-p.y; pp.x+=(ruido(vec2(p.x*20.,p.y*130.)+uT*1.4)-.5)*.02; f*=uM2.w*ag*exp(-(p.y-yw)*3.5); }
-    vec2 l=(pp-pm)*asp; l=mat2(cs,-sn,sn,cs)*l/uM.z; float an=max(.12,abs(uM2.y)); l.x/=an;
-    if(abs(l.x)<.5&&abs(l.y)<.5){
-      vec4 m=textureLod(uMono,vec2((l.x+.5)*.5+(uM2.y<0.?.5:0.),l.y+.5),max(0.,log2(640./(uM.z*uTam.y))));
-      float ve=i==0?1.:smoothstep(-.015,.03,uM.w-d);
-      vec3 luz=mix(m.rgb,nie.rgb*m.a,clamp((1.-uM.w)*.7,0.,.6)); luz*=mix(vec3(1.),nie.rgb*1.25,.16);
-      c=mix(c,c*(1.-m.a)+luz,ve*f);
-    }
+    if(i==0){ if(ag<.05||uM2.w<=0.) continue; float yw=pm.y+uM.z*.42; if(p.y<yw) continue; pp.y=2.*yw-p.y; pp.x+=(ruido(vec2(p.x*20.,p.y*130.)+uT*1.4)-.5)*.02; f*=uM2.w*ag*exp(-(p.y-yw)*3.5); }
+    vec2 l0=(pp-pm)*asp/uM.z; if(f<=0.||abs(l0.x)>1.7||abs(l0.y)>1.7) continue;
+    vec2 l=mat2(cs,-sn,sn,cs)*(l0+vec2(0.,.45))-vec2(0.,.45); vec2 lm=vec2(l.x*uM2.y,l.y/uM2.y);
+    float ve=(i==0?1.:smoothstep(-.015,.03,uM.w-d))*f, le=clamp((1.-uM.w)*.7,0.,.6);
+    vec4 n=laNube(l,0.), m=elMono(lm), n2=laNube(l,1.);
+    m.rgb*=mix(vec3(1.),nie.rgb*1.25,.13);
+    vec3 v=c*(1.-n.a)+n.rgb; v=v*(1.-m.a)+m.rgb; v=v*(1.-n2.a)+n2.rgb;
+    c=mix(c,mix(v,mix(v,nie.rgb,le),max(max(n.a,m.a),n2.a)),ve);
+  }
+  if(uDest.z>0.){ // destello donde desaparece o de donde llega
+    vec2 l=(p-uDest.xy)*asp; float r=length(l), g=uDest.z;
+    c+=vec3(1.,.82,.5)*(exp(-r*r*900.)*2.2+exp(-r*22.)*.55+(exp(-abs(l.x)*9.)*exp(-l.y*l.y*90000./(1.+g*8.))+exp(-abs(l.y)*16.)*exp(-l.x*l.x*90000./(1.+g*8.)))*1.3)*g;
   }
   c=mix(c,aire(c,p,asp,d,vida,nie.rgb),1.-lado*.55);
   if(cambia){ // borde de la mancha: tinta fuera, brasa dentro
@@ -170,12 +219,17 @@ void main(){
   sale=vec4(c,1.);
 }`;
 
+// Láminas del Rey Mono (public/theme/hondo/mono-*.webp): altos del mono que caben en una celda (x, y) y dónde pisa
+const CELDA_P = "vec3(1./1.4, 1./1.65, .86)", CELDA_V = "vec3(1./1.75, 1./1.75, .74)";
+const GIRO = 27, POSES = 39; // de pie: 0–26 gira el bastón, 27–38 respira
+const LLEGA = 14, SEVA = 21; // volando: 0–13 llega de frente, 14–34 se da la vuelta y se aleja
+
 const suave = (t) => t * t * (3 - 2 * t);
 const mezclar = (a, b, t) => a + (b - a) * t;
 
 function programa(gl, pasos) {
   const p = gl.createProgram();
-  for (const [tipo, texto] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, PIXEL.replaceAll("PASOS", String(pasos))]]) {
+  for (const [tipo, texto] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, PIXEL.replaceAll("PASOS", String(pasos)).replaceAll("CELDA_P", CELDA_P).replaceAll("CELDA_V", CELDA_V)]]) {
     const s = gl.createShader(tipo);
     gl.shaderSource(s, texto);
     gl.compileShader(s);
@@ -208,7 +262,7 @@ function crear() {
   gl.bindAttribLocation(prog, 0, "a");
   gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
   const u = new Proxy({}, { get: (o, k) => (o[k] ??= gl.getUniformLocation(prog, k)) });
-  ["uImA", "uMaA", "uImB", "uMaB", "uMono"].forEach((n, i) => gl.uniform1i(u[n], i));
+  ["uImA", "uMaA", "uImB", "uMaB", "uPose", "uVuela", "uNube"].forEach((n, i) => gl.uniform1i(u[n], i));
 
   const textura = (img, mip) => {
     const t = gl.createTexture();
@@ -224,7 +278,8 @@ function crear() {
 
   // --- mundos cargados (como mucho tres en la tarjeta gráfica)
   const guardados = new Map();
-  let vertical = false, mono = null;
+  let vertical = false;
+  const mono = {};
   const pedirMundo = (clave) => {
     const id = clave + (vertical ? "-m" : "");
     if (guardados.has(id)) return guardados.get(id).promesa;
@@ -258,8 +313,10 @@ function crear() {
   const raton = { x: 0, y: 0, dx: 0, dy: 0 };
   const gotas = Array.from({ length: 4 }, () => [0, 0, -1]);
   let gota = 0, ultimaGota = 0;
-  // Vuelo del Rey Mono: reposo · ida (hacia el fondo) · lejos · vuelta
-  const vuelo = { fase: "lejos", t: 0, x: 0.6, y: 0.4, giro: 1, inclina: 0 };
+  // Vuelo del Rey Mono: reposo · ida (toma impulso y se aleja) · lejos · vuelta (llega, frena y se posa)
+  const vuelo = { fase: "lejos", t: 0, x: 0.6, y: 0.4, giro: 9, vuelta: 0 };
+  const rastro = Array.from({ length: 15 }, () => [0, 0, 0, 0]);
+  let destello = [0, 0, 0], aro = [0, 0, 0, 0.2], pulso = 0;
 
   const medir = () => {
     if (!caja) return;
@@ -293,6 +350,12 @@ function crear() {
     return [Math.min(0.95, Math.max(0.05, (x - cx) / kx + 0.5)), Math.min(0.9, Math.max(0.08, (y - cy) / ky + 0.5))];
   };
 
+  // Dónde pisa el Rey Mono en este mundo
+  const posada = (m) => {
+    const [x, y, s] = m.vista.mono[escenaVista === "acceso" ? 1 : 0];
+    return { x, y: y + s * 0.34 };
+  };
+
   const ponerMundo = (letra, m) => {
     const k = recorte(m), v = m.vista;
     gl.uniform4f(u[`uK${letra}`], ...k);
@@ -321,34 +384,105 @@ function crear() {
 
     // --- Rey Mono
     const m = proximo && mezcla > 0.4 ? proximo : actual;
-    const lejos = enPantalla(m, m.vista.sol);
-    const [rx, ry, rs] = m.vista.mono[acceso ? 1 : 0];
+    const lejos = enPantalla(m, m.vista.sol), marco = lienzo.width / lienzo.height;
+    const [rx, ry0, rs] = m.vista.mono[acceso ? 1 : 0], ry = ry0 + rs * 0.34;
+    const alto = rs * 0.82;
     vuelo.x += (rx - vuelo.x) * k * 0.6;
     vuelo.y += (ry - vuelo.y) * k * 0.6;
-    vuelo.t += dt;
-    let x = vuelo.x + raton.x * 0.018 + (quieto ? 0 : Math.sin(reloj * 0.43) * 0.012), y = vuelo.y + raton.y * 0.014 + (quieto ? 0 : Math.sin(reloj * 0.9) * 0.012), s = rs, d = 0.86, op = 1, cara = espalda ? -1 : 1;
-    let gira = -raton.x * 0.07 + (quieto ? 0 : Math.sin(reloj * 0.7) * 0.03);
-    if (vuelo.fase === "ida") {
-      const t = Math.min(1, vuelo.t / 0.95), e = t * t * (2.2 - 1.2 * t);
-      x = mezclar(x, lejos[0], e) + Math.sin(e * Math.PI) * 0.11;
-      y = mezclar(y, lejos[1], e) - Math.sin(e * Math.PI) * 0.1;
-      s = mezclar(s, 0.02, e ** 0.75);
-      d = mezclar(d, 0.16, e);
-      gira += Math.sin(e * Math.PI) * 0.5;
-      op = 1 - Math.max(0, (t - 0.9) / 0.1);
-      cara = -1;
+    const listo = mono.pose && mono.vuela && mono.nube;
+    if (listo || vuelo.fase === "ida") vuelo.t += dt;
+    const flota = quieto ? 0 : Math.sin(reloj * 1.15);
+    const cx = vuelo.x + raton.x * 0.018 + (quieto ? 0 : Math.sin(reloj * 0.43) * 0.01), cy = vuelo.y + raton.y * 0.014 + flota * 0.009;
+    let x = cx, y = cy, s = alto, d = 0.86, op = 1, gira = -raton.x * 0.05 + (quieto ? 0 : Math.sin(reloj * 0.7) * 0.018);
+    let aplasta = 1 + flota * 0.008, lamina = 0, foto = POSES - 1, foto2 = foto, entre = 0, espejo = 1, ancho = 1.42, hunde = 0.05, ladea = 0, volando = false;
+    if (vuelo.fase === "reposo") {
+      vuelo.giro += dt;
+      if (vuelo.giro > 13 && !espalda) vuelo.giro = 0; // de vez en cuando vuelve a lucirse con el bastón
+      const n = vuelo.giro * 15;
+      if (quieto) foto = foto2 = GIRO + 4;
+      else if (n < GIRO) foto = foto2 = Math.floor(n);
+      else {
+        const v = (n / 15 - GIRO / 15) * 2.4, pares = POSES - GIRO - 1, q = pares - Math.abs((v % (pares * 2)) - pares);
+        foto = GIRO + Math.floor(q);
+        foto2 = Math.min(POSES - 1, foto + 1);
+        entre = suave(q % 1);
+      }
+      // Al posarse, rebota y se asienta
+      const b = vuelo.t;
+      if (!quieto) aplasta *= 1 - 0.17 * Math.exp(-b * 5.5) * Math.cos(b * 15);
+      if (!quieto) y += 0.03 * Math.exp(-b * 5) * Math.sin(b * 13);
+      // Se da la vuelta de verdad: se agacha y gira sobre la nube
+      vuelo.vuelta = quieto ? Number(espalda) : Math.max(0, Math.min(1, vuelo.vuelta + (espalda ? dt : -dt) / 0.55));
+      if (vuelo.vuelta > 0) {
+        lamina = 1;
+        foto = foto2 = LLEGA + Math.round(vuelo.vuelta * (SEVA - 5));
+        entre = 0;
+        aplasta *= 1 - 0.1 * Math.sin(vuelo.vuelta * Math.PI);
+        ancho = mezclar(1.5, 1.05, vuelo.vuelta);
+        vuelo.giro = 1.9;
+      }
+    } else if (vuelo.fase === "ida") {
+      const t = Math.min(1, vuelo.t / 1.25), a = 0.17;
+      espejo = lejos[0] < cx - 0.02 ? -1 : 1;
+      if (t < a) { // coge impulso
+        const e = Math.sin((t / a) * Math.PI * 0.5);
+        aplasta = 1 - 0.2 * e;
+        y += 0.02 * e;
+        ancho = 1.42 + 0.22 * e;
+        foto = foto2 = GIRO;
+      } else { // y sale: primero hacia quien mira, luego se pierde al fondo
+        const v = (t - a) / (1 - a), e = v * v * (1.75 - 0.75 * v), arco = Math.sin(Math.min(1, v * 1.15) * Math.PI);
+        const p1 = [cx + espejo * 0.2 / Math.max(1, marco), cy + 0.13], p2 = [lejos[0] + espejo * 0.16, lejos[1] + 0.1], q = 1 - e;
+        x = q ** 3 * cx + 3 * q * q * e * p1[0] + 3 * q * e * e * p2[0] + e ** 3 * lejos[0];
+        y = q ** 3 * cy + 3 * q * q * e * p1[1] + 3 * q * e * e * p2[1] + e ** 3 * lejos[1];
+        s = alto * (1 + 0.2 * Math.sin(Math.min(1, v * 2.6) * Math.PI)) * (1 - e) ** 0.8 + 0.008;
+        d = mezclar(0.93, 0.2, e);
+        lamina = 1;
+        foto = foto2 = LLEGA + Math.min(SEVA - 1, Math.floor(v * 1.5 * SEVA));
+        gira = -espejo * 0.3 * arco;
+        ladea = gira * 0.35;
+        aplasta = 1 + 0.12 * Math.exp(-v * 9);
+        ancho = mezclar(1.65, 1.05, Math.min(1, v * 1.6));
+        hunde = 0.03;
+        op = 1 - Math.max(0, (v - 0.94) / 0.06);
+        volando = true;
+        if (v > 0.9) destello = [lejos[0], lejos[1], 1];
+      }
     } else if (vuelo.fase === "lejos") op = 0;
     else if (vuelo.fase === "vuelta") {
-      const t = Math.min(1, vuelo.t / 1.35), e = 1 - (1 - t) ** 3;
-      x = mezclar(lejos[0], x, e) - Math.sin(e * Math.PI) * 0.13;
-      y = mezclar(lejos[1], y, e) + Math.sin(e * Math.PI) * 0.09;
-      s = mezclar(0.02, s, e ** 1.5);
-      d = mezclar(0.16, d, e);
-      gira -= Math.sin(e * Math.PI) * 0.35;
-      op = Math.min(1, t * 8);
-      if (t === 1) vuelo.fase = "reposo";
+      const t = Math.max(0, Math.min(1, vuelo.t / 1.5)), e = 1 - (1 - t) ** 2.3;
+      espejo = lejos[0] < cx ? -1 : 1; // la lámina mira a la izquierda
+      const p1 = [lejos[0] + espejo * 0.22, lejos[1] + 0.02], p2 = [cx + espejo * 0.3 / Math.max(1, marco), cy + 0.1], q = 1 - e;
+      x = q ** 3 * lejos[0] + 3 * q * q * e * p1[0] + 3 * q * e * e * p2[0] + e ** 3 * cx;
+      y = q ** 3 * lejos[1] + 3 * q * q * e * p1[1] + 3 * q * e * e * p2[1] + e ** 3 * cy;
+      s = mezclar(0.01, alto, e ** 1.7) * (1 + 0.14 * Math.sin(e ** 3 * Math.PI));
+      d = mezclar(0.2, 0.93, e);
+      lamina = 1;
+      foto = foto2 = Math.min(LLEGA - 1, Math.floor(t * 1.12 * LLEGA));
+      gira = espejo * 0.24 * Math.sin(e * Math.PI) - espejo * 0.16 * Math.sin(Math.max(0, t - 0.7) / 0.3 * Math.PI); // frena echándose atrás
+      ladea = gira * 0.35;
+      ancho = 1.5;
+      hunde = 0.03;
+      op = vuelo.t < 0 ? 0 : Math.min(1, t * 9);
+      volando = vuelo.t > 0;
+      if (vuelo.t > -0.12 && t < 0.06) destello = [lejos[0], lejos[1], 1];
+      if (t === 1) {
+        Object.assign(vuelo, { fase: "reposo", t: 0, giro: 0, vuelta: 0 });
+        aro = [x, y + 0.02, 0.001, alto * 0.95];
+        volando = false;
+      }
     }
-    vuelo.giro += (cara - vuelo.giro) * (quieto ? 1 : 1 - Math.exp(-dt * 11));
+    if (!listo) op = 0;
+    destello[2] *= Math.exp(-dt * 4.2);
+    if (destello[2] < 0.01) destello[2] = 0;
+    if (aro[2]) aro[2] = aro[2] + dt / 0.85 >= 1 ? 0 : aro[2] + dt / 0.85;
+    // Estela: el rastro nace en la nube y se deshace solo
+    pulso += dt;
+    if (volando && listo) {
+      if (pulso > 0.042) { rastro.pop(); rastro.unshift([x, y, 0, d]); pulso = 0; }
+      rastro[0] = [x, y + s * 0.05, s * 0.13, d];
+    } else if (pulso > 0.042 && rastro[0][2] > 0) pulso = 0;
+    for (const p of rastro) if (p[2]) p[2] = p[2] < 0.0006 ? 0 : p[2] * Math.exp(-dt * (volando ? 0.9 : 4.5));
 
     // --- mancha de tinta
     if (proximo && vuelo.fase === "lejos" && !mezcla) {
@@ -357,7 +491,7 @@ function crear() {
     }
     if (mezcla) {
       mezcla = Math.min(1, mezcla + dt / 1.7);
-      if (mezcla > 0.42 && vuelo.fase === "lejos") Object.assign(vuelo, { fase: "vuelta", t: 0, x: proximo.vista.mono[acceso ? 1 : 0][0], y: proximo.vista.mono[acceso ? 1 : 0][1] });
+      if (mezcla > 0.42 && vuelo.fase === "lejos") Object.assign(vuelo, { fase: "vuelta", t: 0, ...posada(proximo) });
       if (mezcla === 1) {
         actual = proximo;
         proximo = null;
@@ -381,12 +515,19 @@ function crear() {
     gl.uniform1f(u.uMezcla, mezcla && suave(mezcla * 0.86 + 0.14 * mezcla));
     gl.uniform2f(u.uOri, ...origen);
     gl.uniform4f(u.uM, x, y, s, d);
-    gl.uniform4f(u.uM2, gira, vuelo.giro, mono ? op : 0, vuelo.fase === "reposo" ? m.vista.reflejo || 0 : 0);
+    gl.uniform4f(u.uM2, gira, aplasta, op, vuelo.fase === "reposo" ? m.vista.reflejo || 0 : 0);
+    gl.uniform4f(u.uQ, lamina, foto, foto2, entre);
+    gl.uniform4f(u.uQ2, espejo, ancho, hunde, ladea);
+    gl.uniform4fv(u.uEst, rastro.flat());
+    gl.uniform4f(u.uDest, ...destello, 0);
+    gl.uniform4f(u.uAro, ...aro);
     gl.uniform3fv(u.uGota, gotas.flat());
     ponerMundo("A", actual);
     ponerMundo("B", proximo || actual);
-    gl.activeTexture(gl.TEXTURE4);
-    gl.bindTexture(gl.TEXTURE_2D, mono);
+    [mono.pose, mono.vuela, mono.nube].forEach((t, i) => {
+      gl.activeTexture(gl.TEXTURE4 + i);
+      gl.bindTexture(gl.TEXTURE_2D, t || null);
+    });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -428,7 +569,7 @@ function crear() {
         actual = m;
         proximo = null;
         mezcla = 0;
-        Object.assign(vuelo, { fase: quieto || deGolpe ? "reposo" : "vuelta", t: -0.5, x: m.vista.mono[escenaVista === "acceso" ? 1 : 0][0], y: m.vista.mono[escenaVista === "acceso" ? 1 : 0][1] });
+        Object.assign(vuelo, { fase: quieto || deGolpe ? "reposo" : "vuelta", t: -0.5, ...posada(m) });
         lienzo.classList.add("lista");
         limpiar();
         return andar();
@@ -436,7 +577,7 @@ function crear() {
       if (mezcla || m === actual) return; // al acabar la mancha en curso se atiende lo último pedido
       proximo = m;
       Object.assign(vuelo, { fase: "ida", t: 0 });
-      setTimeout(() => vuelo.fase === "ida" && !alAcabar && (vuelo.fase = "lejos"), 950);
+      setTimeout(() => vuelo.fase === "ida" && !alAcabar && (vuelo.fase = "lejos"), 1250);
     }, () => {});
   }
 
@@ -446,6 +587,9 @@ function crear() {
     if (e.pointerType === "mouse" && performance.now() - ultimaGota > 420) soltar(e);
   };
   const soltar = (e) => {
+    // Al tocarlo, gira el bastón
+    const px = e.clientX / innerWidth - vuelo.x, py = e.clientY / innerHeight - vuelo.y;
+    if (e.type === "pointerdown" && vuelo.fase === "reposo" && vuelo.giro > 2 && Math.abs(px) < 0.09 && py < 0.05 && py > -0.32) Object.assign(vuelo, { giro: 0, t: 0 });
     ultimaGota = performance.now();
     gotas[gota++ % 4] = [e.clientX / innerWidth, e.clientY / innerHeight, 0];
   };
@@ -461,7 +605,7 @@ function crear() {
     lienzo.remove();
     unico = null; // la próxima pantalla lo vuelve a crear; mientras, la pintura fija
   });
-  cargar(`${RUTA}hondo/mono.webp`).then((i) => { mono = textura(i, "mono"); if (quieto) andar(); }, () => {});
+  for (const n of ["nube", "vuela", "pose"]) cargar(`${RUTA}hondo/mono-${n}.webp`).then((i) => { mono[n] = textura(i, "mono"); if (quieto) andar(); }, () => {});
 
   return {
     montar(sitio, mundo, vista) {
