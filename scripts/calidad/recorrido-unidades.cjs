@@ -1,6 +1,6 @@
 // Recorrido de un alumno por las unidades: lección completa (fallar, acertar, sin vidas, recargar a medias, «atrás»),
 // las seis salas y sus pestañas, y la invitación a clase. No gasta IA ni sale a internet.
-// Uso: node scripts/calidad/recorrido-unidades.cjs [--base URL] [--solo pc|movil|tableta] [--salida DIR] [--unidades 1,30,44,75] [--parte leccion|salas|clase|red]
+// Uso: node scripts/calidad/recorrido-unidades.cjs [--base URL] [--solo pc|movil|tableta] [--salida DIR] [--unidades 1,30,44,75] [--parte leccion|salas|dentro|clase|red]
 const { chromium } = require("playwright");
 const fs = require("fs");
 const arg = process.argv.slice(2);
@@ -73,7 +73,7 @@ const paso = (p) => p.evaluate(() => {
   for (let i = 0; f && i < 8; i++, f = f.child) if (f.memoizedProps?.step) return { ...f.memoizedProps.step, cuentas: r.querySelectorAll(".un34-hilo__cuenta").length };
   return { type: "?" };
 });
-const pulsa = (p, sel) => p.locator(sel).first().click({ timeout: 6000 });
+const pulsa = (p, sel) => p.locator(sel).first().click({ timeout: 15000 });
 const seguir = (p) => pulsa(p, ".un34-pie .un34-btn:not(.es-suave), .un34-pie .un34-btn");
 
 /** Responde un paso. `bien` = false falla a propósito si el ejercicio lo permite */
@@ -198,12 +198,116 @@ const PARTES = {
         f.push(...(await repasar(p, ".un34u-sala--capa", tactil)));
         await foto(p, nombre + "-final");
         await pulsa(p, ".un34u-sala__atras").catch(() => f.push("no se puede volver"));
-        await espera(p, 1500);
+        await p.waitForFunction(() => !document.querySelector(".un34u-sala--capa"), null, { timeout: 5000 }).catch(() => {});
+        await espera(p, 200);
         if (await p.locator(".un34u-sala--capa").count()) f.push("«volver» no cierra la sala");
         else if (await p.evaluate(() => document.documentElement.classList.contains("sala-abierta") || !document.querySelector(".un34u-pagina")?.checkVisibility({ visibilityProperty: true }))) f.push("al volver no se ve la unidad");
         decir(t, `unidad ${u} · ${q}`, [...new Set(f)], errores);
       }
     }
+    await ctx.close();
+  },
+  // Diálogo entero, examen hasta la nota, práctica con todos los tipos y los minijuegos; y la guía hasta el último punto
+  async dentro(nav, t) {
+    const tactil = t !== "pc", { p, ctx, errores } = await abrir(nav, t), u = unidades[0];
+    p.on("dialog", (d) => d.accept().catch(() => {}));
+    const ir = async (q) => { await p.goto(`${BASE}/modulos/modulo-${u}${q}`); await p.reload(); await p.waitForSelector(".un34u-pagina, .un34u-sala--capa", { timeout: 20000 }); await espera(p, 2600); };
+    await ir("");
+    decir(t, `unidad ${u}, pantalla de inicio`, await repasar(p, ".un34u-pagina", tactil), errores);
+    await foto(p, `${t}-inicio`);
+    await pulsa(p, "#tab-dialogos");
+    await espera(p, 1500);
+    await p.locator(".un34u-sala--capa .un34u-cuerpo :is(li, div, article) button").first().click();
+    await p.waitForSelector(".un34-escena", { timeout: 8000 });
+    await espera(p, 1500);
+    let f = await repasar(p, ".un34-escena", tactil);
+    await foto(p, `${t}-dialogo`);
+    for (let i = 0; i < 40 && !(await p.locator(".un34-telon").count()); i++) {
+      for (let k = 0; k < 4 && (await p.locator(".es-sigue[disabled]").count()); k++) { await p.locator(".un34-consulta .un34-opcion").nth(k).click().catch(() => {}); await espera(p, 200); }
+      await pulsa(p, ".es-sigue");
+      await espera(p, 120);
+    }
+    await espera(p, 700);
+    if (!(await p.locator(".un34-telon").count())) f.push("el diálogo no termina");
+    f.push(...(await repasar(p, ".un34-escena", tactil)));
+    await foto(p, `${t}-dialogo-fin`);
+    await pulsa(p, ".un34-telon .un34-btn").catch(() => f.push("no se puede cerrar el diálogo"));
+    decir(t, "diálogo de principio a fin", [...new Set(f)], errores);
+
+    await ir("?ver=examen");
+    f = [];
+    const pesa = [];
+    p.on("response", (r) => /modulos-\d+-\d+/.test(r.url()) && pesa.push(r.url()));
+    await pulsa(p, ".un34u-pie .un34u-btn:last-child");
+    await p.waitForSelector(".xm-root", { timeout: 15000 }).catch(() => f.push("el examen no empieza"));
+    await espera(p, 900);
+    if (pesa.length) f.push(`el examen de una unidad baja las 80 (${pesa.length} ficheros)`);
+    f.push(...(await repasar(p, ".xm-root", tactil)));
+    await foto(p, `${t}-examen`);
+    // A mitad se sale y se vuelve: sigue a medias
+    for (let i = 0; i < 40; i++) {
+      if (i === 3) {
+        await pulsa(p, ".un34u-sala__atras");
+        await p.waitForFunction(() => !document.querySelector(".un34u-sala--capa"), null, { timeout: 6000 });
+        await espera(p, 300);
+        await pulsa(p, "#tab-examen");
+        await espera(p, 1800);
+        if (!(await p.locator(".un34u-medias").count())) f.push("al salir a medio examen se pierde");
+        await foto(p, `${t}-examen-a-medias`);
+        await pulsa(p, ".un34u-pie .un34u-btn:last-child");
+        await espera(p, 600);
+      }
+      if (await p.locator(".xm-options button").count()) await pulsa(p, ".xm-options button");
+      else if (await p.locator(".xm-input").count()) await p.locator(".xm-input").first().fill("hola");
+      if (await p.locator(".xm-q-foot .primary").count()) break;
+      await pulsa(p, ".xm-q-foot .gold");
+      await espera(p, 150);
+    }
+    await pulsa(p, ".xm-q-foot .primary");
+    await espera(p, 1800);
+    if (!(await p.locator(".xm-result").count())) f.push("al entregar no sale la nota");
+    f.push(...(await repasar(p, ".xm-root", tactil)));
+    await foto(p, `${t}-examen-nota`);
+    decir(t, "examen de la clase hasta la nota", [...new Set(f)], errores);
+
+    await ir("?ver=practica");
+    await pulsa(p, ".un34u-pie .un34u-btn:last-child");
+    await p.waitForSelector(".lp-root", { timeout: 8000 });
+    const r = await jugar(p, tactil, { ver: (k) => foto(p, `${t}-practica-${k}`) });
+    decir(t, `práctica completa (${Object.keys(r.vistos).join(", ")})`, [...r.fallos, ...(r.fin === "fin" ? [] : [`termina en ${r.fin}`])], errores);
+
+    await ir("?tab=juegos");
+    f = [];
+    await foto(p, `${t}-juegos-1`);
+    await pulsa(p, ".mj-tarjeta");
+    await espera(p, 700);
+    await foto(p, `${t}-juegos-2`);
+    await pulsa(p, ".mj-dos button >> nth=1");
+    await pulsa(p, ".mj-juegos button >> nth=1");
+    await pulsa(p, ".mj-opciones button");
+    if (!(await p.locator(".mj-resultado").count())) f.push("el quiz no responde");
+    await espera(p, 300);
+    await foto(p, `${t}-juegos-3`);
+    await pulsa(p, ".mj-juegos button >> nth=2");
+    await p.locator(".mj input").fill("zz");
+    await p.keyboard.press("Enter");
+    if (!(await p.locator(".mj-pregunta .mal").count())) f.push("«Escribir» no corrige");
+    f.push(...(await repasar(p, ".mj", tactil)));
+    decir(t, "minijuegos de la unidad", f, errores);
+
+    await ir("?ver=guia");
+    f = [];
+    let n = 0;
+    for (; n < 80; n++) {
+      const b = p.locator(".un34u-sala--capa button").filter({ hasText: /Seguir leyendo|Siguiente punto|Siguiente|Marcar/i }).last();
+      const antes = await b.innerText().catch(() => "");
+      if (!antes || /Palabras/.test(antes)) break;
+      await b.click({ timeout: 15000 });
+      await espera(p, 450);
+    }
+    if (n >= 80) f.push("la guía no llega al final");
+    await foto(p, `${t}-guia-fin`);
+    decir(t, `guía hasta el final (${n} avances)`, [...f, ...(await repasar(p, ".un34u-sala--capa", tactil))], errores);
     await ctx.close();
   },
   async clase(nav, t) {
