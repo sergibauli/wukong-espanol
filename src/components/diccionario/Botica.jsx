@@ -48,6 +48,19 @@ function Capa({ modo, children, ...resto }) {
       document.removeEventListener("focusout", luego);
     };
   }, []);
+  // La escena acompaña al ratón: cada capa se mueve según lo lejos que está
+  React.useEffect(() => {
+    if (sinMovimiento() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let marco = 0, x = 0, y = 0;
+    const pinta = () => ((marco = 0), ref.current?.style.setProperty("--mx", x.toFixed(3)), ref.current?.style.setProperty("--my", y.toFixed(3)));
+    const mueve = (ev) => {
+      x = (ev.clientX / window.innerWidth) * 2 - 1;
+      y = (ev.clientY / window.innerHeight) * 2 - 1;
+      marco ||= requestAnimationFrame(pinta);
+    };
+    window.addEventListener("pointermove", mueve, { passive: true });
+    return () => (window.removeEventListener("pointermove", mueve), cancelAnimationFrame(marco));
+  }, []);
   return createPortal(
     <div ref={ref} className="bt34 gm-no-adapt" data-modo={modo} {...resto}>
       <div className="bt34-escena" aria-hidden="true" />
@@ -57,21 +70,35 @@ function Capa({ modo, children, ...resto }) {
   );
 }
 
-/** Un papel vuela del cajón tocado a la hoja. Solo adorno: el texto de la ficha ya está puesto. */
+/** La puerta de luna tras la hoja: noche, montes y pagoda, con el ciruelo y los faroles por delante. Solo adorno. */
+const Luna = React.memo(function Luna() {
+  return (
+    <div className="bt34-luna" aria-hidden="true">
+      <div className="bt34-luna__vano"><i /></div>
+      <i className="bt34-luna__aro" />
+      <i className="bt34-luna__rama" />
+      <i className="bt34-farol" /><i className="bt34-farol" />
+      {[...Array(9)].map((_, i) => <i key={i} className="bt34-petalo" style={{ "--p": i }} />)}
+    </div>
+  );
+});
+
+/** Wukong trae la hoja del cajón tocado al mostrador. Solo adorno: el texto de la ficha ya está puesto. */
 function vuela(desde, hasta) {
   if (!desde || !hasta || sinMovimiento() || !desde.animate) return;
   const a = desde.getBoundingClientRect(), b = hasta.getBoundingClientRect(), n = document.createElement("i");
   n.className = "bt34-vuelo";
-  Object.assign(n.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height * 0.7}px` });
+  Object.assign(n.style, { left: `${a.left + a.width / 2 - 70}px`, top: `${a.top + a.height / 2 - 60}px` });
   hasta.closest(".bt34").append(n);
   const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height * 0.5 - a.top - a.height / 2;
   const v = n.animate(
     [
-      { transform: "perspective(900px) translate(0,0) rotateX(60deg) scale(.7)", opacity: 0.95 },
-      { transform: `perspective(900px) translate(${dx * 0.35}px, ${dy * 0.35 - 70}px) rotateX(14deg) rotateZ(-5deg) scale(1.15)`, opacity: 1, offset: 0.45 },
-      { transform: `perspective(900px) translate(${dx}px, ${dy}px) rotateZ(0) scale(${Math.min(2, b.width / a.width)})`, opacity: 0 },
+      { transform: "scale(.45) rotate(-8deg)", opacity: 0 },
+      { transform: `translate(${dx * 0.12}px, ${dy * 0.1 - 46}px) scale(1.05) rotate(-4deg)`, opacity: 1, offset: 0.22 },
+      { transform: `translate(${dx * 0.62}px, ${b.top - a.top + 6}px) scale(1.25) rotate(3deg)`, opacity: 1, offset: 0.66 },
+      { transform: `translate(${dx + b.width * 0.42}px, ${b.top - a.top - 30}px) scale(.6) rotate(8deg)`, opacity: 0 },
     ],
-    { duration: 460, easing: "cubic-bezier(.3,.1,.2,1)" },
+    { duration: 900, easing: "cubic-bezier(.35,.1,.4,1)" },
   );
   v.onfinish = v.oncancel = () => n.remove();
 }
@@ -204,7 +231,7 @@ export function Botica({ favoritos }) {
     if (tema) return [{ clave: "t", palabras: delTema }];
     if (vista === "az") return [{ clave: "az", palabras: delNivel }];
     if (vista === "guardadas") return [{ clave: "g", palabras: guardadas }];
-    const b = conDia ? [{ nodo: <PalabraDelDia e={dia} articulo={extras?.articulo[dia.id]} onAbrir={abrir} />, alto: 124 }] : [];
+    const b = conDia ? [{ nodo: <PalabraDelDia e={dia} articulo={extras?.articulo[dia.id]} onAbrir={abrir} />, alto: 190 }] : [];
     for (const k of NIVELES) {
       const suyos = temas.filter((t) => t.k === k);
       if (suyos.length) b.push({ titulo: NOMBRE_NIVEL[k] }, { clave: k, temas: suyos });
@@ -302,7 +329,7 @@ export function Botica({ favoritos }) {
             )}
           </div>
         </Armario>
-        {!movil && <div ref={panel} className="bt34-mostrador">{ficha}</div>}
+        {!movil && <div ref={panel} className="bt34-mostrador"><Luna />{ficha || <span className="bt34-bodegon" aria-hidden="true" />}</div>}
       </main>
       {fallo && !nada && (
         <p className="bt34-aviso" role="status">
@@ -312,6 +339,7 @@ export function Botica({ favoritos }) {
       )}
       {encima && (
         <div ref={panel} className="bt34-encima" role="dialog" aria-modal="true" tabIndex={-1} aria-label={`${abierta.es} · ${abierta.zhs[0]}`}>
+          <Luna />
           <button type="button" className="bt34-cerrar" onClick={cerrarFicha}><ArrowLeftIcon size={24} aria-hidden="true" /> <span>Volver <Zh>返回</Zh></span></button>
           {ficha}
         </div>
@@ -323,9 +351,12 @@ export function Botica({ favoritos }) {
 function PalabraDelDia({ e, articulo, onAbrir }) {
   return (
     <button type="button" className="bt34-hoy" onClick={(ev) => onAbrir(e, ev.currentTarget)}>
+      <i className="bt34-farol" aria-hidden="true" />
+      <span className="bt34-hoy__papel">
       <small>Palabra del día <Zh>每日一词</Zh></small>
       <b>{articulo && <i>{articulo} </i>}{e.es}</b>
       <Zh>{e.zhs[0]}</Zh>
+      </span>
     </button>
   );
 }

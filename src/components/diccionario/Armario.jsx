@@ -28,9 +28,9 @@ const Marca = ({ texto, q }) => {
 };
 const tamano = (t) => (t.length > 22 ? "s" : t.length > 13 || t.split(" ").some((p) => p.length > 12) ? "m" : undefined);
 
-const Cajon = React.memo(function Cajon({ e, veta, abierto, guardada, q, onAbrir }) {
+const Cajon = React.memo(function Cajon({ e, abierto, guardada, q, onAbrir }) {
   return (
-    <button type="button" className="bt34-cajon" data-veta={veta} data-id={e.id} aria-current={abierto || undefined} onClick={(ev) => onAbrir(e, ev.currentTarget)}>
+    <button type="button" className="bt34-cajon" data-k={e.k || undefined} data-id={e.id} aria-current={abierto || undefined} onClick={(ev) => onAbrir(e, ev.currentTarget)}>
       <span className="bt34-hueco" aria-hidden="true" />
       <span className="bt34-frente">
         <span className="bt34-etiqueta" data-t={tamano(e.es)}>
@@ -45,9 +45,9 @@ const Cajon = React.memo(function Cajon({ e, veta, abierto, guardada, q, onAbrir
   );
 });
 
-function CajonTema({ t, veta, onTema }) {
+function CajonTema({ t, onTema }) {
   return (
-    <button type="button" className="bt34-cajon is-tema" data-veta={veta} onClick={(ev) => onTema(t.tema, ev.currentTarget)}>
+    <button type="button" className="bt34-cajon is-tema" data-k={t.k} onClick={(ev) => onTema(t.tema, ev.currentTarget)}>
       <span className="bt34-frente">
         <span className="bt34-etiqueta">
           <span lang="zh-CN">{temaZh(t.tema) || t.tema}</span>
@@ -66,7 +66,7 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
   const [arriba, setArriba] = React.useState(0);
   const [lupa, setLupa] = React.useState("");
   const cols = Math.max(2, Math.min(5, Math.floor(medida.w / (modo === "movil" ? 160 : 205))));
-  const { filas, alto } = React.useMemo(() => baldas(bloques, cols, modo === "movil" ? 104 : 108, modo === "movil" ? 116 : 122), [bloques, cols, modo]);
+  const { filas, alto } = React.useMemo(() => baldas(bloques, cols, modo === "movil" ? 106 : 112, modo === "movil" ? 126 : 130), [bloques, cols, modo]);
 
   React.useLayoutEffect(() => {
     const n = caja.current, medir = () => setMedida((m) => (m.w === n.clientWidth && m.h === n.clientHeight ? m : { w: n.clientWidth, h: n.clientHeight }));
@@ -127,6 +127,7 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
     aLetra(hay[Math.max(0, Math.min(hay.length - 1, hay.indexOf(letraVista) + n))]);
   };
 
+  const salto = Math.max(1, Math.ceil((27 * 17) / Math.max(1, medida.h))); // armario bajo: una letra de cada dos o tres
   const visibles = filas.filter((f) => f.y + f.alto > arriba - 240 && f.y < arriba + medida.h + 240);
   return (
     <section className="bt34-armario" data-indice={indice && letras.size > 3 ? "" : undefined} aria-label="Cajones de palabras · 单词抽屉">
@@ -141,7 +142,7 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
           setArriba(y);
         }}
       >
-        <div key={clave.startsWith("q:") ? "q" : clave} className="bt34-fondo-armario" style={{ height: alto, "--cols": cols }}>
+        {!vacio && <div key={clave.startsWith("q:") ? "q" : clave} className="bt34-fondo-armario" style={{ height: alto, "--cols": cols }}>
           {visibles.map((f) =>
             f.titulo ? (
               <h3 key={`t${f.y}`} className="bt34-rotulo" style={{ top: f.y, height: f.alto }}>
@@ -151,25 +152,26 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
               <div key={`n${f.y}`} className="bt34-balda is-nodo" style={{ top: f.y, height: f.alto }}>{f.nodo}</div>
             ) : (
               <div key={f.clave} className="bt34-balda" style={{ top: f.y, height: f.alto }}>
-                {f.lista.map((x, i) =>
+                {f.lista.map((x) =>
                   f.tipo === "temas" ? (
-                    <CajonTema key={x.tema} t={x} veta={((f.desde + i) * 7) % 3} onTema={onTema} />
+                    <CajonTema key={x.tema} t={x} onTema={onTema} />
                   ) : (
-                    <Cajon key={x.id} e={x} veta={(x.id.length + x.id.charCodeAt(0)) % 3} abierto={x.id === abierta} guardada={esGuardada(x.es)} q={q} onAbrir={onAbrir} />
+                    <Cajon key={x.id} e={x} abierto={x.id === abierta} guardada={esGuardada(x.es)} q={q} onAbrir={onAbrir} />
                   ),
                 )}
               </div>
             ),
           )}
-          {!vacio && alto < medida.h && <div className="bt34-relleno" style={{ top: alto }} aria-hidden="true" />}
-        </div>
+          {alto < medida.h && <div className="bt34-relleno" style={{ top: alto }} aria-hidden="true" />}
+        </div>}
         {vacio}
       </div>
       {indice && letras.size > 3 && (
         <div className="bt34-abc" role="slider" tabIndex={0} aria-orientation="vertical" aria-label="Letra · 字母" aria-valuemin={1} aria-valuemax={27} aria-valuenow={ALFABETO.indexOf(letraVista) + 1} aria-valuetext={letraVista} translate="no" onKeyDown={teclaIndice} onPointerDown={recorrer} onPointerMove={recorrer} onPointerUp={() => setLupa("")} onPointerCancel={() => setLupa("")}>
-          {ALFABETO.map((l) => (
-            <span key={l} data-on={l === letraVista || undefined} data-nada={!letras.has(l) || undefined}>{l}</span>
-          ))}
+          {ALFABETO.filter((_, i) => i % salto === 0).map((l) => {
+            const suyas = ALFABETO.slice(ALFABETO.indexOf(l), ALFABETO.indexOf(l) + salto);
+            return <span key={l} data-on={suyas.includes(letraVista) || undefined} data-nada={!suyas.some((x) => letras.has(x)) || undefined}>{suyas.includes(letraVista) ? letraVista : l}</span>;
+          })}
         </div>
       )}
       {lupa && <b className="bt34-lupa" aria-hidden="true" translate="no">{lupa}</b>}

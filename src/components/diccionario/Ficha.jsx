@@ -1,14 +1,47 @@
 import * as React from "react";
 import { ChevronLeftIcon, ChevronRightIcon, HeartIcon, SnailIcon, Volume2Icon } from "lucide-react";
 import { temaZh } from "../../lib/temasDiccionario.js";
+import { useLanguage } from "../../lib/i18n.jsx";
+import { sinMovimiento } from "../herramientas/comun.jsx";
 
 const Zh = ({ children, ...r }) => <span lang="zh-CN" {...r}>{children}</span>;
 const GENERO = { m: ["masculino", "阳性"], f: ["femenino", "阴性"], mf: ["masculino y femenino", "阳性/阴性"] };
 const generoDe = (a) => (a.includes("/") ? "mf" : a[1] === "a" ? "f" : "m");
 
+const HANZI = /^\p{Script=Han}{1,6}$/u;
+
+/** La traducción en cuadrícula: el carácter está impreso en rojo desde el primer momento y el pincel lo repasa en negro (描红). */
+function Calco({ zh, escribe }) {
+  const caja = React.useRef(null), pincel = React.useRef(null);
+  const letras = [...zh];
+  React.useEffect(() => {
+    const n = pincel.current, c = caja.current;
+    if (!n || !c || sinMovimiento() || !n.animate) return;
+    const pasos = [], casillas = [...c.querySelectorAll("span")], total = casillas.length;
+    casillas.forEach((k, i) => {
+      const { offsetLeft: x, offsetTop: y, offsetWidth: w } = k;
+      [[0.2, 0.22], [0.78, 0.26], [0.26, 0.5], [0.8, 0.52], [0.3, 0.8], [0.84, 0.82]].forEach(([a, b], j) => pasos.push({ transform: `translate(${x + w * a}px, ${y + w * b}px) rotate(${j % 2 ? 7 : -5}deg)`, offset: 0.08 + ((i + j / 6) / total) * 0.84 }));
+    });
+    const [p0, p1] = [pasos[0], pasos.at(-1)];
+    const v = n.animate(
+      [{ transform: `${p0.transform} translate(90px, -80px)`, opacity: 0, offset: 0 }, ...pasos.map((p) => ({ ...p, opacity: 1 })), { transform: `${p1.transform} translate(110px, -70px)`, opacity: 0, offset: 1 }],
+      { duration: (TRAZO * total) / 0.84, delay: ESPERA - (0.08 * TRAZO * total) / 0.84, fill: "both" },
+    );
+    return () => v.cancel();
+  }, [zh]);
+  return (
+    <p className="bt34-calco" ref={caja} lang="zh-CN" translate="no" role="img" aria-label={zh} data-escribe={escribe || undefined} style={{ "--n": letras.length, "--trazo": `${TRAZO}ms`, "--espera": `${ESPERA}ms` }}>
+      {letras.map((c, i) => <span key={i} data-c={c} style={{ "--i": i }}>{c}</span>)}
+      {escribe && <i ref={pincel} className="bt34-pincel" />}
+    </p>
+  );
+}
+const TRAZO = 520, ESPERA = 420;
+
 /** La hoja de la palabra: sale del cajón abierto. Los textos están desde el primer fotograma; lo que se mueve es la hoja. */
 export function Ficha({ e, articulo, guardada, sonando, dia, conEsta, delTema, onSonar, onGuardar, onPalabra, onTema, onPaso, hayAntes, hayDespues }) {
   const papel = React.useRef(null);
+  const enChino = (useLanguage().ayuda || "zh") === "zh"; // con otro idioma de ayuda, la traducción va en texto corrido
   React.useLayoutEffect(() => {
     if (papel.current) papel.current.scrollTop = 0;
   }, [e.id]);
@@ -17,7 +50,8 @@ export function Ficha({ e, articulo, guardada, sonando, dia, conEsta, delTema, o
   const varios = e.usos.length > 1;
   const tema = e.usos[0].tema;
   return (
-    <article className="bt34-ficha" aria-label={`${e.es} · ${e.zhs.join("；")}`}>
+    <article className="bt34-ficha" data-k={e.k || undefined} aria-label={`${e.es} · ${e.zhs.join("；")}`}>
+      <i className="bt34-destello" key={`d${e.id}`} aria-hidden="true" />
       <div className="bt34-hoja" key={e.id}>
         <div className="bt34-papel" ref={papel} tabIndex={-1}>
           <header className="bt34-cab">
@@ -44,9 +78,13 @@ export function Ficha({ e, articulo, guardada, sonando, dia, conEsta, delTema, o
             </button>
           </div>
           <ol className="bt34-usos" data-varios={varios || undefined}>
-            {e.usos.map((u) => (
+            {e.usos.map((u, n) => {
+              // «朋友/男性朋友»: la primera va en cuadrícula y las demás, al lado
+              const [primera, ...otras] = u.zh.split(/\s*[/；]\s*/), calco = enChino && HANZI.test(primera);
+              return (
               <li key={u.zh}>
-                <p className="bt34-zh"><Zh>{u.zh}</Zh>{varios && u.k && <span className="bt34-nivel" data-nivel={u.k} translate="no">{u.k}</span>}</p>
+                <p className="bt34-zh" data-calco={calco || undefined}>{!calco && <Zh>{u.zh}</Zh>}{varios && u.k && <span className="bt34-nivel" data-nivel={u.k} translate="no">{u.k}</span>}</p>
+                {calco && <div className="bt34-muestra"><Calco zh={primera} escribe={n === 0} />{otras.length > 0 && <Zh>/ {otras.join(" / ")}</Zh>}</div>}
                 {u.notas.length > 0 && <p className="bt34-nota"><Zh>{u.notas.join("；")}</Zh></p>}
                 {u.ejemplos.map((x) => (
                   <button key={x.es} type="button" className="bt34-ejemplo" data-suena={sonando === x.es || undefined} onClick={() => onSonar(x.es)} aria-label={`Escuchar el ejemplo · 听例句: ${x.es}`}>
@@ -55,7 +93,8 @@ export function Ficha({ e, articulo, guardada, sonando, dia, conEsta, delTema, o
                   </button>
                 ))}
               </li>
-            ))}
+              );
+            })}
           </ol>
           {conEsta.length > 0 && <Familia titulo={["Con esta palabra", "含有这个词"]} lista={conEsta} onPalabra={onPalabra} />}
           {delTema.length > 0 && <Familia titulo={[tema, temaZh(tema)]} lista={delTema} onPalabra={onPalabra} onTema={() => onTema(tema)} />}
