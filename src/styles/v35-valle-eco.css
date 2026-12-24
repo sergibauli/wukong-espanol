@@ -54,14 +54,18 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 
 .ve35-montes { position: absolute; left: 36cqw; right: 12cqw; top: 43cqh; bottom: -34px; pointer-events: none; }
 .ve35-montes canvas { width: 100%; height: 100%; display: block; }
+.ve35-mundo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .8s; pointer-events: none; }
+.con-mundo .ve35-mundo { opacity: 1; }
+.con-mundo .ve35-montes:not(.is-mono) { visibility: hidden; }
+.ve35-montes.is-mono { z-index: 1; }
 .ve35-mono { position: absolute; left: -34px; top: -78px; width: 68px; will-change: transform; }
 .ve35-mono img { position: relative; display: block; width: 100%; filter: drop-shadow(0 3px 5px rgba(8, 34, 40, .4)); }
 .ve35-mono i { position: absolute; left: -22px; bottom: -14px; width: 112px; height: 40px; background: url("/theme/puerta/nube.webp") center / contain no-repeat; }
 .ve35-bruma { position: absolute; inset: auto 0 -20px; height: 90px; background: url("/theme/puerta/nube.webp") 0 60% / 420px auto repeat-x; opacity: .5; -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }
 
-.ve35-letra { position: absolute; left: 37cqw; width: 32cqw; top: 1cqh; height: 40cqh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; pointer-events: none; color: var(--tinta); }
+.ve35-letra { position: absolute; isolation: isolate; left: 37cqw; width: 32cqw; top: 1cqh; height: 40cqh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; pointer-events: none; color: var(--tinta); }
 .ve35-letra::before { content: ""; position: absolute; inset: -4% -6%; z-index: -1; background: radial-gradient(closest-side, rgba(255, 247, 230, .88), rgba(255, 244, 222, .55) 55%, transparent); }
-.ve35-letra h2 { font: 700 min(20cqw, 36cqh, calc(26cqw / var(--l, 2)))/1 var(--lectura); color: inherit; animation: ve35-llega .3s var(--curva); }
+.ve35-letra h2 { font: 700 min(20cqw, 36cqh, calc(26cqw / var(--l, 2)))/1 var(--lectura); color: inherit; animation: ve35-llega .75s var(--curva); }
 .es-palabra .ve35-letra h2, .es-frase .ve35-letra h2 { font-size: clamp(26px, calc(50cqw / var(--n)), 17cqh); line-height: 1.14; overflow-wrap: anywhere; text-wrap: balance; }
 .ve35-letra h2 :is(i, em) { display: inline-block; font-style: normal; transition: color .16s, transform .24s var(--curva), opacity .16s; }
 .ve35-letra h2 .is-muda { opacity: .45; text-decoration: line-through; text-decoration-thickness: 4px; }
@@ -70,7 +74,7 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 .ve35-letra.en-vocal h2 em { color: #a30f26; transform: scale(1.06); } .ve35-letra.en-vocal h2 i { opacity: .6; }
 .ve35-letra p { font-size: 20px; font-weight: 600; color: #23413f; }
 .ve35-letra .vz34-pr-sello { --viva: #c8102e; --curva: cubic-bezier(.2, .8, .2, 1); position: absolute; right: 4%; top: 12%; }
-@keyframes ve35-llega { from { opacity: 0; transform: translateY(16px) scale(.92); } }
+@keyframes ve35-llega { from { opacity: 0; clip-path: inset(-20% 100% -20% -10%); transform: translateY(10px) scale(.94); filter: blur(5px); } 35% { opacity: 1; } to { clip-path: inset(-20% -10% -20% -10%); } }
 
 .ve35-leyenda { position: absolute; right: 22px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; font-weight: 700; }
 .ve35-leyenda > span { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 99px; background: rgba(10, 38, 40, .86); }
@@ -78,9 +82,23 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 .ve35-leyenda .is-mia::before { height: 11px; border-radius: 6px 6px 1px 1px; background: linear-gradient(#ffecbe 20%, #7d9668 21%); }
 .ve35-leyenda .is-soplo::before { background: #ff6a4d; }
 
+/* ---------- Movimiento ---------- */
+.ve35-mono img { transform-origin: 50% 60%; }
+.ve35-mono.is-fiesta img { animation: ve35-voltereta 1.15s .35s cubic-bezier(.4, 0, .2, 1); }
+.ve35-mono.is-atento img { animation: ve35-niega .6s .4s; }
+@keyframes ve35-voltereta { 0% { transform: none; } 18% { transform: translateY(12px) scale(1.06, .92); } 60% { transform: translateY(-92px) rotate(-360deg) scale(1.12); } 100% { transform: rotate(-360deg); } }
+@keyframes ve35-niega { 25% { transform: rotate(-11deg); } 50% { transform: rotate(9deg); } 75% { transform: rotate(-6deg); } }
+/* la sílaba llega como una pincelada y late con la voz */
+.ve35-letra h2 { scale: calc(1 + var(--voz, 0) * .07); text-shadow: 0 0 calc(var(--voz, 0) * 34px) rgba(255, 190, 70, calc(var(--voz, 0) * .95)); transition: scale .09s linear; }
+.ve35-viga { animation: ve35-baja .7s var(--curva) both; } .ve35-mesa { animation: ve35-sube .7s .1s var(--curva) both; }
+@keyframes ve35-baja { from { transform: translateY(-100%); } } @keyframes ve35-sube { from { transform: translateY(100%); } }
+.ve35-cabeza { animation: ve35-asoma 1.3s .15s var(--curva) both; } @keyframes ve35-asoma { from { transform: translateX(-60%); opacity: 0; } }
+
 /* ---------- Tablilla ---------- */
 .ve35-tablilla { position: absolute; z-index: 2; right: 22px; top: 26px; width: 25.5cqw; min-width: 320px; max-width: 420px; padding: 24px 26px 22px; background: linear-gradient(var(--laca), var(--laca)) center / calc(100% - 14px) calc(100% - 14px) no-repeat; border: 0 solid; border-image: url("/theme/valle/tabla.webp") 64 fill / 30px; filter: drop-shadow(0 14px 22px rgba(4, 30, 34, .45)); -webkit-user-select: text; user-select: text; }
 .ve35:not([data-modo="movil"]) .ve35-tablilla::before { content: ""; position: absolute; left: 24px; right: 24px; top: -40px; height: 48px; border: solid #8a1420; border-width: 0 5px; }
+.ve35:not([data-modo="movil"]) .ve35-tablilla { transform-origin: 50% -40px; animation: ve35-columpio 1.5s .5s var(--curva) both; }
+@keyframes ve35-columpio { 0% { transform: translateY(-130%) rotate(-3deg); } 45% { transform: translateY(0) rotate(2.4deg); } 70% { transform: rotate(-1.3deg); } 88% { transform: rotate(.5deg); } 100% { transform: none; } }
 .ve35-tablilla__dentro { display: grid; gap: 10px; animation: ve35-cuelga .5s var(--curva); }
 @keyframes ve35-cuelga { from { opacity: 0; transform: translateY(-8px); } }
 .ve35-tablilla h2 { display: flex; align-items: flex-start; gap: 9px; font: 700 20px/1.25 var(--letra); color: var(--oro); }

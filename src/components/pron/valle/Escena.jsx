@@ -1,15 +1,49 @@
-// El valle: las montañas de la voz del profesor (línea de oro) y las del alumno (roca), con el Rey Mono volando sobre la que suena.
+// El valle: el mundo en 3D (mundo.js) y el Rey Mono volando sobre la voz que suena.
+// Sin WebGL, con movimiento reducido o en un equipo muy lento, las mismas montañas en un lienzo plano (montes.js).
 import * as React from "react";
 import { leerPulso } from "../../voz/pulso.js";
 import { enVivo, fotos, pintar } from "./montes.js";
 import { POR_S } from "../analisis.js";
 
+const MARGEN = 0.045;
+const conMargen = (o) => o && { ...o, a: o.a - MARGEN * POR_S, dura: o.dura + MARGEN };
+
 /**
  * modelo / mia: { voz, aire, a, b, dura, largo } o null · suena: "" | "modelo" | "mia" · audioMio: ref del <audio> propio
- * grabando + vivo: puntos en directo · tono: "bien" | "arregla" | "oido" | "" · senal: qué se marca
+ * grabando + vivo: puntos en directo · tono: "bien" | "arregla" | "oido" | "" · senal: qué se marca · cumbre: sílaba dominada
  */
-export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, senal, golpes, quieto, pie }) {
-  const lienzo = React.useRef(null), mono = React.useRef(null), brote = React.useRef({ de: null, t: 0 }), pos = React.useRef({ x: 0.9, y: null });
+export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, senal, golpes, quieto, cumbre, pie }) {
+  const lienzo = React.useRef(null), hondo = React.useRef(null), mono = React.useRef(null), brote = React.useRef({ de: null, t: 0 }), pos = React.useRef({ x: null, y: null, g: 0 }), mundo = React.useRef(null), ahora_ = React.useRef({}), golpe = React.useRef(0);
+  const [plano, setPlano] = React.useState(quieto);
+  const bmodelo = React.useMemo(() => conMargen(modelo), [modelo]), bmia = React.useMemo(() => conMargen(mia), [mia]);
+  ahora_.current = { latido: ahora_.current.latido, modelo: bmodelo, mia: bmia, suena, grabando, tono, senal, golpes };
+
+  // el mundo 3D se baja aparte: mientras llega, el lienzo plano ya funciona
+  React.useEffect(() => {
+    if (quieto) return undefined;
+    let vivoAqui = true;
+    import("./mundo.js").then(({ Mundo }) => {
+      if (!vivoAqui || !hondo.current) return;
+      try {
+        mundo.current = new Mundo(hondo.current, { movil: matchMedia("(pointer: coarse)").matches, alListo: () => vivoAqui && hondo.current?.parentElement?.classList.add("con-mundo") });
+        if (import.meta.env.DEV) window.__valle = mundo.current;
+      } catch { setPlano(true); }
+    }).catch(() => vivoAqui && setPlano(true));
+    const c = hondo.current, perdido = (e) => { e.preventDefault(); if (vivoAqui) setPlano(true); };
+    c?.addEventListener("webglcontextlost", perdido);
+    return () => { vivoAqui = false; c?.removeEventListener("webglcontextlost", perdido); mundo.current?.destruir(); mundo.current = null; };
+  }, [quieto]);
+  React.useEffect(() => { if (plano) (mundo.current?.destruir(), (mundo.current = null), hondo.current?.parentElement?.classList.remove("con-mundo")); }, [plano]);
+
+  // qué celebra el valle
+  React.useEffect(() => { mundo.current?.cambiar(); }, [modelo]);
+  React.useEffect(() => {
+    if (!mia || !tono) return undefined;
+    const id = setTimeout(() => { if (tono === "bien") mundo.current?.celebrar(); else if (tono === "arregla") mundo.current?.tropezar(); }, 420);
+    return () => clearTimeout(id);
+  }, [mia, tono]);
+  React.useEffect(() => { if (cumbre) mundo.current?.celebrar(true); }, [cumbre]);
+
   React.useEffect(() => {
     const c = lienzo.current;
     let raf = 0, antes = performance.now(), parado = false;
@@ -17,24 +51,44 @@ export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, sen
     const cuadro = (ahora) => {
       raf = 0;
       if (parado) return;
-      const dt = Math.min(0.1, (ahora - antes) / 1000);
+      // mientras se graba manda el micrófono: si el equipo va justo, se pinta la mitad
+      if (grabando && mundo.current?.lento > 24 && ahora - antes < 30 + mundo.current.lento) return void (raf = requestAnimationFrame(cuadro));
+      const real = ahora - antes, dt = Math.min(0.1, real / 1000), e = ahora_.current;
       antes = ahora;
-      const directo = grabando ? enVivo(vivo.current) : null, suya = directo || mia, margen = 0.045;
-      const total = Math.max((modelo?.dura || 0) * (directo ? 1.15 : 1), suya?.dura || 0, 0.42) + margen * 2;
-      const conMargen = (o) => o && { ...o, a: o.a - margen * POR_S, dura: o.dura + margen };
+      const directo = grabando ? enVivo(vivo.current) : null, suya = directo ? conMargen(directo) : e.mia;
+      const total = Math.max((modelo?.dura || 0) * (directo ? 1.15 : 1), (directo || mia)?.dura || 0, 0.42) + MARGEN * 2;
       const pulso = suena === "modelo" ? leerPulso() : null;
-      const am = pulso && modelo && pulso.avance !== null ? pulso.avance * modelo.largo - modelo.a / POR_S + margen : null;
-      const au = suena === "mia" && audioMio.current && mia ? audioMio.current.currentTime - mia.a / POR_S + margen : null;
-      if (brote.current.de === mia && mia) brote.current.t += dt;
-      const crece = tono === "bien" && brote.current.de === mia ? (quieto ? 1 : Math.min(1, brote.current.t / 1.3)) : 0;
-      const r = pintar(c, { modelo: conMargen(modelo), mia: conMargen(suya), total, avanceModelo: am, avanceMia: au, brote: crece, golpes, senal, mal: tono === "arregla", t: ahora / 1000, quieto });
-      if (r && mono.current) {
-        const t = directo ? Math.min(total, directo.dura + margen) : au ?? am, cual = directo || au !== null ? "mia" : "modelo", p = pos.current;
-        const mx = t === null || t === undefined || t < 0 ? 0.93 : Math.min(0.97, t / total), my = t === null || t === undefined || t < 0 ? r.H * (r.W > 700 ? 0.5 : 0.36) : Math.min(r.H * 0.7, r.cima(cual, t)) - 6;
-        const k = p.y === null || quieto ? 1 : 1 - Math.exp(-dt * (t === null ? 4 : 13));
-        p.x += (mx - p.x) * k; p.y = p.y === null ? my : p.y + (my - p.y) * k;
-        const vaiven = quieto ? 0 : Math.sin(ahora / 620) * 4;
-        mono.current.style.transform = `translate3d(${(p.x * r.W).toFixed(1)}px, ${(p.y + vaiven).toFixed(1)}px, 0)`;
+      const am = pulso && modelo && pulso.avance !== null ? pulso.avance * modelo.largo - modelo.a / POR_S + MARGEN : null;
+      const au = suena === "mia" && audioMio.current && mia ? audioMio.current.currentTime - mia.a / POR_S + MARGEN : null;
+      const cual = directo || au !== null ? 1 : 0, t = directo ? Math.min(total, directo.dura + MARGEN) : au ?? am, vuela = t !== null && t >= 0, m = mundo.current;
+      let W, H, mx, my;
+      if (m && !plano) {
+        const caja = { x: c.parentElement.offsetLeft, y: c.parentElement.offsetTop, w: c.clientWidth, h: c.clientHeight };
+        if (m.medir(caja)) {
+          const p = vivo.current?.puntos, ult = directo && p?.length ? Math.min(1, p[p.length - 1].fuerza / Math.max(0.09, vivo.current.pico)) : 0;
+          const o = cual ? mia : modelo, nivel = directo ? ult : vuela && o ? o.voz[Math.round(o.a + (t - MARGEN) * POR_S)] || 0 : 0;
+          m.cuadro(dt, { modelo: e.modelo, mia: suya, total, am, au, directo: !!directo, animo: tono === "bien" ? 1 : tono === "arregla" ? -0.8 : 0, golpes, nivel });
+          // la sílaba late con la voz y la luz sale de la boca
+          const raiz = c.closest(".ve35"), latido = Math.round(m.nivel * 20) / 20;
+          if (raiz && latido !== e.latido) (e.latido = latido), raiz.style.setProperty("--voz", latido);
+          if (nivel > 0.15 && (golpe.current -= dt) < 0) { golpe.current = 0.07; const b = raiz?.querySelector(".ve35-cabeza")?.getBoundingClientRect(), r0 = hondo.current.getBoundingClientRect(); if (b?.width) m.soplar(b.left - r0.left + b.width * 0.93, b.top - r0.top + b.height * 0.6, cual, Math.min(0.97, t / total), nivel); }
+          if (m.medirRitmo(real) && !import.meta.env.DEV) setPlano(true);
+          W = caja.w; H = caja.h;
+          const [px, py] = m.enPantalla(cual, vuela ? Math.min(0.97, t / total) : 0.93);
+          mx = px - caja.x; my = vuela ? py - caja.y - 6 : H * (W > 700 ? 0.5 : 0.36);
+        }
+      } else {
+        if (brote.current.de === mia && mia) brote.current.t += dt;
+        const crece = tono === "bien" && brote.current.de === mia ? (quieto ? 1 : Math.min(1, brote.current.t / 1.3)) : 0;
+        const r = pintar(c, { modelo: e.modelo, mia: suya, total, avanceModelo: am, avanceMia: au, brote: crece, golpes, senal, mal: tono === "arregla", t: ahora / 1000, quieto });
+        if (r) { W = r.W; H = r.H; mx = (vuela ? Math.min(0.97, t / total) : 0.93) * W; my = vuela ? Math.min(H * 0.7, r.cima(cual ? "mia" : "modelo", t)) - 6 : H * (W > 700 ? 0.5 : 0.36); }
+      }
+      if (W && mono.current) {
+        const p = pos.current, k = p.y === null || quieto ? 1 : 1 - Math.exp(-dt * (vuela ? 13 : 3.2)), x0 = p.x ?? mx;
+        p.x = x0 + (mx - x0) * k; p.y = p.y === null ? my : p.y + (my - p.y) * k;
+        const vx = (p.x - x0) / Math.max(dt, 0.008); p.g += (Math.max(-26, Math.min(26, vx * 0.05)) - p.g) * (1 - Math.exp(-dt * 7)); // se inclina al volar
+        const vaiven = quieto ? 0 : Math.sin(ahora / 620) * 5;
+        mono.current.style.transform = `translate3d(${p.x.toFixed(1)}px, ${(p.y + vaiven).toFixed(1)}px, 0) rotate(${p.g.toFixed(1)}deg)`;
       }
       if (!quieto || directo || suena) raf = requestAnimationFrame(cuadro);
     };
@@ -46,12 +100,17 @@ export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, sen
     todas.forEach((i) => i.addEventListener("load", sigue));
     document.addEventListener("visibilitychange", alOcultar);
     return () => { parado = true; cancelAnimationFrame(raf); ro.disconnect(); todas.forEach((i) => i.removeEventListener("load", sigue)); document.removeEventListener("visibilitychange", alOcultar); };
-  }, [modelo, mia, suena, grabando, tono, senal, golpes, quieto]);
+  }, [modelo, mia, suena, grabando, tono, senal, golpes, quieto, plano]);
   return (
-    <div className="ve35-montes">
-      <canvas ref={lienzo} role="img" aria-label={pie} />
-      <div className="ve35-mono" ref={mono} aria-hidden="true"><i /><img src="./theme/bienvenida/mono.webp" alt="" draggable="false" /></div>
-      <i className="ve35-bruma" aria-hidden="true" />
-    </div>
+    <>
+      {!plano && <canvas className="ve35-mundo" ref={hondo} aria-hidden="true" />}
+      <div className="ve35-montes">
+        <canvas ref={lienzo} role="img" aria-label={pie} />
+        <i className="ve35-bruma" aria-hidden="true" />
+      </div>
+      <div className="ve35-montes is-mono" aria-hidden="true">
+        <div className={`ve35-mono${tono === "bien" || cumbre ? " is-fiesta" : tono === "arregla" ? " is-atento" : ""}`} ref={mono}><i /><img key={tono === "bien" || cumbre ? "f" : "n"} src="./theme/bienvenida/mono.webp" alt="" draggable="false" /></div>
+      </div>
+    </>
   );
 }

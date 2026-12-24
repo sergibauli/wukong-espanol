@@ -16,14 +16,14 @@ const en = (v, k) => { const i = Math.floor(k), f = k - i; return (v[i] || 0) * 
 const R = 4;
 const extremo = (v, f) => v.map((_, i) => { let x = v[i]; for (let j = Math.max(0, i - R); j <= Math.min(v.length - 1, i + R); j++) x = f(x, v[j]); return x; });
 const rellenos = new WeakMap();
-function sinHuecos(o) {
+export function sinHuecos(o) {
   let r = rellenos.get(o.voz);
   if (!r) { const voz = extremo(extremo(o.voz, Math.max), Math.min); rellenos.set(o.voz, (r = { voz, aire: o.aire.map((a, i) => (voz[i] > 0.12 ? 0 : a)) })); }
   return { ...o, ...r };
 }
 
 /** Altura 0–1 de la montaña en cada una de n columnas. */
-function perfil(o, n, total, detalle) {
+export function perfil(o, n, total, detalle) {
   const h = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const t = (i / n) * total, k = o.a + t * POR_S;

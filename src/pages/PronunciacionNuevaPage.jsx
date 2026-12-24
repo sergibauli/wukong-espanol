@@ -319,10 +319,10 @@ export default function PronunciacionNuevaPage() {
       </header>
 
       <main className="ve35-valle">
+        <Escena modelo={modelo} mia={mia?.analisis || null} suena={suena} audioMio={audioMio} grabando={grabando} vivo={mic.vivo} tono={tono} senal={resultado?.senal} golpes={/^r/.test(familia.id)} quieto={quieto} cumbre={cumbre && aciertos / total >= 0.7} pie={`Montañas de voz. ${modelo ? "La línea de oro es el modelo." : ""} ${mia ? "La roca es tu voz." : ""} · 声音山脉`} />
         <div className="ve35-cabeza">
           <Boca3D familia={familia.id} silaba={silaba.s} texto={voz.texto} toma={voz.toma} plano={modo === "pc" ? "busto" : "boca"} entrada="nada" onPulsar={verBoca} onSilaba={(d) => { const n = familia.silabas.length; elegir(familia, familia.silabas[(lugar + d + n) % n]); }} onMomento={setMomento} />
         </div>
-        <Escena modelo={modelo} mia={mia?.analisis || null} suena={suena} audioMio={audioMio} grabando={grabando} vivo={mic.vivo} tono={tono} senal={resultado?.senal} golpes={/^r/.test(familia.id)} quieto={quieto} pie={`Montañas de voz. ${modelo ? "La línea de oro es el modelo." : ""} ${mia ? "La roca es tu voz." : ""} · 声音山脉`} />
         <div className={`ve35-letra en-${momento}`}>
           {suelto ? (
             <h2 key={paso.es} style={{ "--n": Math.max(5, paso.es.length) }} lang="es" translate="no"><Resaltar texto={paso.kind === "palabra" ? cortable(paso.es) : paso.es} silaba={silaba.s} /></h2>

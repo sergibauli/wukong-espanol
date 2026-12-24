@@ -8,6 +8,30 @@ const CALLADO = 0.75, TOPE = 12; // s
 const PROCESO = `registerProcessor("ve35-mic", class extends AudioWorkletProcessor { process(e) { const c = e[0][0]; if (c) this.port.postMessage(c.slice(0)); return true; } });`;
 
 /**
+ * ¿Se ha perdido sonido por el camino? (equipo ahogado). Dos señales: huecos de cero exacto en medio de la voz,
+ * y que el reloj haya corrido más que el sonido recibido. Con sonido perdido no se juzga: se pide repetir.
+ */
+function perdido(todo, hz, llegadas) {
+  let huecos = 0;
+  for (let i = 0; i < todo.length; ) {
+    if (todo[i] !== 0) { i++; continue; }
+    let j = i;
+    while (j < todo.length && todo[j] === 0) j++;
+    if (j - i >= 120 && j - i < hz * 0.5) {
+      const pico = (a, b) => { let m = 0; for (let k = Math.max(0, a); k < Math.min(todo.length, b); k++) m = Math.max(m, Math.abs(todo[k])); return m; };
+      if (pico(i - 90, i) > 0.03 && pico(j, j + 90) > 0.03) huecos += (j - i) / hz;
+    }
+    i = j;
+  }
+  // retraso mínimo de los trozos al principio y al final: si crece, faltan trozos
+  const n = llegadas.length, corte = llegadas[n - 1]?.[0] ?? 0, min = (f) => llegadas.reduce((m, [ms, s]) => (f(ms) ? Math.min(m, ms / 1000 - s) : m), Infinity), a = min((ms) => ms < llegadas[0][0] + 500), b = min((ms) => ms > corte - 700);
+  // ya se hablaba cuando se abrió el micrófono: falta el principio, que es justo lo que se juzga
+  const nivel = (x, y) => { let m = 0; for (let k = Math.max(0, x | 0); k < Math.min(todo.length, y | 0); k++) m = Math.max(m, Math.abs(todo[k])); return m; };
+  const inicio = nivel(hz * 0.005, hz * 0.05), antes = inicio > 0.02 && inicio > nivel(0, todo.length) * 0.15 && inicio > nivel(todo.length - hz * 0.25, todo.length) * 2.5;
+  return { huecos, faltan: Math.max(0, b - a), antes };
+}
+
+/**
  * { fase: "lista"|"pidiendo"|"grabando"|"pensando", aviso, vivo (ref: { t, puntos: [{ t, fuerza, sonora }] }), grabar(esperado s), parar, cancelar }
  * onLista({ url, analisis, dura }) al terminar.
  */
@@ -44,11 +68,15 @@ export function useGrabadora(onLista) {
     // el último trozo todavía viene de camino
     setTimeout(() => {
       const todo = juntar(x.trozos), hz = x.ctx.sampleRate;
+      const roto = perdido(todo, hz, x.llegadas || [[0, 0]]);
+      if (import.meta.env.DEV) (window.__roto = roto);
       cerrar();
       if (!montada.current) return;
       const analisis = analizar(bajar(todo, hz));
       setFase("lista");
       if (!analisis) return setAviso({ tipo: "nada", es: "No se ha oído nada. Acércate al micrófono y dilo más fuerte.", zh: "没有录到声音，请靠近麦克风，大声一点。" });
+      if (roto.antes) return setAviso({ tipo: "nada", es: "Has empezado un poco pronto. Espera a ver «Te escucho» y dilo.", zh: "说得早了一点。等看到“正在听”再说。" });
+      if (roto.huecos > 0.02 || roto.faltan > 0.06) return setAviso({ tipo: "nada", es: "El sonido se ha cortado y así no puedo juzgarlo. Dilo otra vez.", zh: "声音断断续续，没法判断，请再说一次。" });
       listo.current?.({ url: URL.createObjectURL(aWav(todo, hz)), analisis });
     }, 90);
   };
@@ -66,7 +94,7 @@ export function useGrabadora(onLista) {
       x.flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
       if (g.current !== x) return x.flujo.getTracks().forEach((t) => t.stop());
       await x.ctx.resume?.();
-      const fuente = x.ctx.createMediaStreamSource(x.flujo), mudo = x.ctx.createGain(), entra = (c) => x.trozos.push(c);
+      const fuente = x.ctx.createMediaStreamSource(x.flujo), mudo = x.ctx.createGain(), entra = (c) => { x.trozos.push(c); x.n = (x.n || 0) + c.length; (x.llegadas ??= []).push([performance.now(), x.n / x.ctx.sampleRate]); };
       mudo.gain.value = 0;
       try {
         if (!x.ctx.audioWorklet) throw new Error("antiguo");
