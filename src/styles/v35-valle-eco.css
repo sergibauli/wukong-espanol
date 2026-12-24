@@ -245,3 +245,20 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 /* una vocal sola: más grande, porque no tiene astas */
 .ve35-letra h2.es-vocal { font-size: min(29cqw, 52cqh); line-height: .8; margin-top: -.22em; }
 .ve35[data-modo="movil"] .ve35-letra h2.es-vocal { font-size: min(44cqw, 38cqh); }
+/* final de la sílaba en el móvil: los dos botones en una fila, sin tener que bajar */
+.ve35[data-modo="movil"] .is-cumbre .ve35-fila { flex-wrap: nowrap; gap: 8px; } .ve35[data-modo="movil"] .is-cumbre .ve35-boton { flex: 1 1 auto; padding-inline: 9px; font-size: 14px; } .ve35[data-modo="movil"] .is-cumbre .ve35-boton span { font-size: 13px; }
+
+/* A sangre: con el valle en 3D listo, las barras dejan de ser barras y los mandos flotan sobre las nubes */
+.ve35-valle { z-index: 1; }
+.ve35:has(.ve35-mundo.is-listo) .ve35-viga { background: linear-gradient(rgba(6, 28, 31, .88), rgba(6, 28, 31, .58) 62%, transparent); box-shadow: none; }
+.ve35:has(.ve35-mundo.is-listo) .ve35-mesa { background: linear-gradient(transparent, rgba(8, 40, 44, .55) 34%, rgba(5, 26, 29, .9)); box-shadow: none; }
+.ve35:has(.ve35-mundo.is-listo) .ve35-viga > button:not(.ve35-elige) { background: rgba(8, 36, 39, .62); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 78, .45); }
+/* la estatua sale de las nubes */
+.ve35-cabeza { -webkit-mask: linear-gradient(#000 80%, transparent 99%); mask: linear-gradient(#000 80%, transparent 99%); filter: drop-shadow(10px 6px 18px rgba(10, 34, 38, .38)); }
+.ve35[data-modo="pc"] .ve35-cabeza { top: -64px; bottom: auto; width: 45cqw; height: calc(100% + 130px); }
+/* noche de fiesta al dominar la sílaba */
+.ve35-cabeza { transition: filter 1.4s; }
+.ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-cabeza { filter: brightness(.62) saturate(.8) hue-rotate(12deg) drop-shadow(0 0 22px rgba(130, 170, 255, .45)); }
+.ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-letra { color: #ffe9b8; } .ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-letra p { color: #fff3d6; } .ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-letra :is(mark, h2 b, h2 strong) { color: #ffc23f; }
+.ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-letra::before { background: radial-gradient(closest-side, rgba(6, 20, 48, .7), rgba(6, 20, 48, .35) 60%, transparent); }
+@container (max-height: 400px) { .ve35[data-modo="movil"] .is-cumbre p + p { display: none; } .ve35[data-modo="movil"] .is-cumbre h2 span span { display: inline; } }

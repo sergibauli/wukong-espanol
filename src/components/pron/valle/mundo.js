@@ -32,7 +32,7 @@ function hacerRuido(L = 256) {
 }
 
 const FONDO_F = `
-uniform sampler2D uFoto, uHondo, uRuido; uniform vec4 uCubre; uniform vec2 uMira, uSol; uniform float uT, uZoom, uAlfa, uBrillo, uNivel, uAnimo, uRazon; uniform vec4 uCaida[3]; varying vec2 vUv;
+uniform sampler2D uFoto, uHondo, uRuido; uniform vec4 uCubre; uniform vec2 uMira, uSol; uniform float uT, uZoom, uAlfa, uBrillo, uNivel, uAnimo, uRazon, uNoche; uniform vec2 uFaro; uniform vec4 uCaida[3]; varying vec2 vUv;
 // banco de nubes que cruza a una distancia: lo que está más cerca que él lo tapa
 float banco(vec2 q, float hondo, float corte, float y, float grosor, float vel, vec2 esc, float s) {
   float x = q.x * esc.x - uT * vel + s, n = texture2D(uRuido, vec2(x, q.y * esc.y + s * .7)).r * .62 + texture2D(uRuido, vec2(x * 2.3 - uT * vel * .6, q.y * esc.y * 2.1 + uT * .006)).g * .38;
@@ -66,6 +66,13 @@ void main() {
   col += vec3(1., .74, .42) * (rayo * (.46 + .16 * sin(uT * .5) + uBrillo * .95) + exp(-r * 7.) * (.10 + .3 * uNivel + .55 * uBrillo));
   float g = dot(col, vec3(.3, .55, .15));
   col = mix(col, mix(vec3(g), col, .55) * vec3(.74, .86, .98), max(0., -uAnimo));
+  // noche: luna fría, estrellas y roca azul; el sol se vuelve luna
+  if (uNoche > .001) {
+    float l = dot(col, vec3(.3, .55, .15)); vec3 no = mix(vec3(.012, .035, .085), vec3(.20, .32, .52), smoothstep(.12, 1., l)) * (.55 + .45 * l); no = mix(no, vec3(.030, .055, .135) + vec3(.05, .07, .13) * smoothstep(1., .45, q.y), cielo * smoothstep(.06, .10, r));
+    vec2 ce = vUv * vec2(uRazon, 1.) * 46., ci = floor(ce), cf = fract(ce) - .5; float az = fract(sin(dot(ci, vec2(127.1, 311.7))) * 43758.5); no += vec3(.9, .95, 1.) * step(.86, az) * smoothstep(.13, .0, length(cf + vec2(az - .93, fract(az * 71.) - .5) * .7)) * (.55 + .45 * sin(uT * (1.5 + az * 3.) + az * 40.)) * cielo * smoothstep(.09, .16, r);
+    no += vec3(.62, .74, .95) * (exp(-r * 5.) * .38 + rayo * .12); no = mix(no, vec3(.93, .96, 1.) * (.86 + .14 * texture2D(uRuido, s * 4.).r), (1. - smoothstep(.052, .060, r)) * cielo);
+    vec2 fa = (q - uFaro) * vec2(uRazon, 1.); float ventana = smoothstep(.80, .95, dot(texture2D(uFoto, q).rgb, vec3(.333))) * smoothstep(.045, .03, length(fa)); no += vec3(1., .5, .16) * exp(-length(fa) * 22.) * .5; no = mix(no, vec3(1., .62, .22), ventana); col = mix(col, no, uNoche);
+  }
   gl_FragColor = vec4(col, uAlfa);
 }`;
 
@@ -258,18 +265,19 @@ export class Mundo {
     this.datos = new Uint16Array(N * 4); this.pf = new DataTexture(this.datos, N, 1, RGBAFormat, HalfFloatType); this.pf.magFilter = this.pf.minFilter = LinearFilter; this.pf.needsUpdate = true;
     this.basura.push(ruido, this.pf);
     this.act = [0, 1, 2, 3].map(() => new Float32Array(N)); this.meta = [0, 1, 2, 3].map(() => new Float32Array(N)); this.desde = [0, 0];
-    const u = (this.u = { uT: { value: 0 }, uRuido: { value: ruido }, uPerfil: { value: this.pf }, uCaja: { value: new Vector4() }, uNivel: { value: 0 }, uAnimo: { value: 0 }, uFrente: { value: 0 }, uPantalla: { value: new Vector2(1, 1) }, uMal: { value: 0 }, uTramo: { value: new Vector2(0, 1) } });
+    const u = (this.u = { uT: { value: 0 }, uRuido: { value: ruido }, uPerfil: { value: this.pf }, uCaja: { value: new Vector4() }, uNivel: { value: 0 }, uAnimo: { value: 0 }, uFrente: { value: 0 }, uPantalla: { value: new Vector2(1, 1) }, uMal: { value: 0 }, uTramo: { value: new Vector2(0, 1) }, uNoche: { value: 0 } });
     const pieza = (geo, vert, frag, mas, orden, op = {}) => { const m = new Mesh(geo, new ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: { ...u, ...mas }, transparent: true, depthWrite: false, ...op })); m.renderOrder = orden; m.frustumCulled = false; this.escena.add(m); return m; };
+    const deNoche = (f) => `uniform float uNoche;\n${f.slice(0, f.lastIndexOf("}"))} gl_FragColor.rgb *= mix(vec3(1.), vec3(.24, .36, .62), uNoche); }`;
     const PLANO = "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
-    this.fondo = pieza(new PlaneGeometry(2, 2), "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1., 1.); }", FONDO_F, { uFoto: { value: null }, uHondo: { value: null }, uCubre: { value: new Vector4(0.5, 0.5, 1, 1) }, uMira: { value: new Vector2() }, uSol: { value: new Vector2() }, uZoom: { value: 1 }, uAlfa: { value: 0 }, uBrillo: { value: 0 }, uRazon: { value: 1.6 }, uCaida: { value: [new Vector4(), new Vector4(), new Vector4()] } }, 0, { depthTest: false });
+    this.fondo = pieza(new PlaneGeometry(2, 2), "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1., 1.); }", FONDO_F, { uFoto: { value: null }, uHondo: { value: null }, uCubre: { value: new Vector4(0.5, 0.5, 1, 1) }, uMira: { value: new Vector2() }, uSol: { value: new Vector2() }, uZoom: { value: 1 }, uAlfa: { value: 0 }, uBrillo: { value: 0 }, uRazon: { value: 1.6 }, uFaro: { value: new Vector2() }, uCaida: { value: [new Vector4(), new Vector4(), new Vector4()] } }, 0, { depthTest: false });
     this.fondo.visible = false;
     const malla = new PlaneGeometry(1, 1, movil ? 200 : 255, movil ? 34 : 48), lin = new BufferGeometry(), lp = [], ll = [], li = [];
     for (let i = 0; i < N * 2; i++) { const x = i / (N * 2 - 1); lp.push(x, 0, 0, x, 0, 0); ll.push(-1, 1); if (i) li.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }
     lin.setAttribute("position", new BufferAttribute(new Float32Array(lp), 3)); lin.setAttribute("lado", new BufferAttribute(new Float32Array(ll), 1)); lin.setIndex(li);
-    this.uEncaja = { value: 0 }; const monte = (canal, orden) => pieza(malla, MONTE_V, MONTE_F, { uRoca: { value: roca }, uCanal: { value: canal }, uHondoZ: { value: 1.7 }, uAv: { value: -1 }, uOla: { value: 9 }, uHay: { value: 1 }, uEncaja: this.uEncaja } , orden, { side: DoubleSide, depthWrite: true });
+    this.uEncaja = { value: 0 }; const monte = (canal, orden) => pieza(malla, MONTE_V, deNoche(MONTE_F), { uRoca: { value: roca }, uCanal: { value: canal }, uHondoZ: { value: 1.7 }, uAv: { value: -1 }, uOla: { value: 9 }, uHay: { value: 1 }, uEncaja: this.uEncaja } , orden, { side: DoubleSide, depthWrite: true });
     const linea = (canal, orden, g) => pieza(lin, LINEA_V, LINEA_F, { uCanal: { value: canal }, uGrueso: { value: g }, uTraza: { value: 0 }, uAv: { value: -1 }, uHay: { value: 1 } }, orden, { depthTest: false, side: DoubleSide });
     this.mModelo = monte(0, 2); this.mMia = monte(1, 4); const kz = (D + 2.4) / D; this.mModelo.position.z = -2.4; this.mModelo.scale.set(kz, kz, 1); this.mMia.onBeforeRender = (q) => q.clearDepth(); this.lMia = linea(1, 5, 7); this.lModelo = linea(0, 7, 13);
-    const nube = (z, orden, esc, vel, sem, alfa, borde) => { const m = pieza(new PlaneGeometry(1, 1), PLANO, NUBE_F, { uEsc: { value: new Vector2(...esc) }, uVel: { value: vel }, uSem: { value: sem }, uAlfa: { value: alfa }, uBorde: { value: borde } }, orden, { depthTest: false }); m.position.z = z; return m; };
+    const nube = (z, orden, esc, vel, sem, alfa, borde) => { const m = pieza(new PlaneGeometry(1, 1), PLANO, deNoche(NUBE_F), { uEsc: { value: new Vector2(...esc) }, uVel: { value: vel }, uSem: { value: sem }, uAlfa: { value: alfa }, uBorde: { value: borde } }, orden, { depthTest: false }); m.position.z = z; return m; };
     this.nubes = [nube(-0.9, 3, [0.62, 0.2], 0.006, 0.13, 0.7, 0.46), nube(1.5, 8, [0.5, 0.2], 0.010, 0.51, 0.94, 0.45), nube(3.2, 10, [0.36, 0.17], 0.017, 0.83, 0.92, 0.2)];
     if (movil) this.nubes[0].visible = false; // una capa menos que pintar
     // viento
@@ -284,7 +292,7 @@ export class Mundo {
     const g = geoGrulla(), gg = new InstancedBufferGeometry(); this.ng = 13;
     gg.setAttribute("position", new BufferAttribute(new Float32Array(g.p), 3)); gg.setAttribute("ala", new BufferAttribute(new Float32Array(g.ala), 1)); gg.setAttribute("tinta", new BufferAttribute(new Float32Array(g.ti), 1)); gg.instanceCount = this.ng;
     this.gd = new InstancedBufferAttribute(new Float32Array(this.ng * 4), 4).setUsage(DynamicDrawUsage); this.gv = new InstancedBufferAttribute(new Float32Array(this.ng * 4), 4).setUsage(DynamicDrawUsage); gg.setAttribute("donde", this.gd); gg.setAttribute("vuelo", this.gv);
-    this.grullas = pieza(gg, GRULLA_V, GRULLA_F, {}, 1, { side: DoubleSide, transparent: true, depthTest: false }); this.salen = Array.from({ length: 8 }, () => null);
+    this.grullas = pieza(gg, GRULLA_V, deNoche(GRULLA_F), {}, 1, { side: DoubleSide, transparent: true, depthTest: false }); this.salen = Array.from({ length: 8 }, () => null);
     // faroles del cielo: uno por sílaba dominada; el último sube desde la cima
     this.nf = 114; const gf = inst(this.nf), sf = new Float32Array(this.nf * 4); for (let i = 0; i < this.nf; i++) sf.set([az(i * 9.1 + 3), az(i * 4.3 + 8), az(i * 2.7 + 1), i], i * 4);
     gf.setAttribute("s", new InstancedBufferAttribute(sf, 4)); gf.instanceCount = 0; this.faroles = pieza(gf, FAROL_V, FAROL_F, { uSube: { value: 1 }, uAncho: { value: 16 } }, 1, { depthTest: false });
@@ -304,7 +312,7 @@ export class Mundo {
       const alto = W / H < 0.9, f = this.fondo.material.uniforms;
       if (this.alto !== alto) {
         this.alto = alto; for (const x of [f.uFoto.value, f.uHondo.value]) if (x) (x.dispose(), this.basura.splice(this.basura.indexOf(x), 1)); const n = alto ? "-movil" : ""; let quedan = 2; const ya = () => { if (!--quedan) (this.fondo.visible = true), (this.listo = true), (this.entra = 0), this.alListo?.(); };
-        f.uFoto.value = this.foto(`./theme/valle/fondo${n}.webp`, ya); f.uHondo.value = this.foto(`./theme/valle/hondo${n}.webp`, ya); (alto ? [[0.3, 0.61, 0.375, 0.02], [0.86, 0.5, 0.325, 0.016], [0, 0, 0, 0]] : [[0.396, 0.575, 0.41, 0.0085], [0.734, 0.575, 0.34, 0.0085], [0.905, 0.86, 0.15, 0.014]]).forEach((w, i) => f.uCaida.value[i].set(...w)); f.uSol.value.set(alto ? 0.815 : 0.655, 1 - (alto ? 0.304 : 0.266));
+        f.uFoto.value = this.foto(`./theme/valle/fondo${n}.webp`, ya); f.uHondo.value = this.foto(`./theme/valle/hondo${n}.webp`, ya); (alto ? [[0.3, 0.61, 0.375, 0.02], [0.86, 0.5, 0.325, 0.016], [0, 0, 0, 0]] : [[0.396, 0.575, 0.41, 0.0085], [0.734, 0.575, 0.34, 0.0085], [0.905, 0.86, 0.15, 0.014]]).forEach((w, i) => f.uCaida.value[i].set(...w)); f.uFaro.value.set(alto ? 0.857 : 0.722, alto ? 0.54 : 0.615); f.uSol.value.set(alto ? 0.815 : 0.655, 1 - (alto ? 0.304 : 0.266));
       }
       const ri = alto ? 960 / 2080 : 1.6, rl = W / H, k = 0.93; f.uRazon.value = ri;
       const sx = Math.min(1, rl / ri) * k, sy = Math.min(1, ri / rl) * k; f.uCubre.value.set(0.5, 0.5 + (1 - sy) * (alto ? 0.12 : 0.02), sx, sy);
@@ -396,6 +404,13 @@ export class Mundo {
     }
     // hojas doradas y pétalos que cruzan con el viento
     if ((this.hojas = (this.hojas || 0) - dt) < 0) { this.hojas = 0.32 + Math.random() * 0.5; const an = (10 * this.W) / this.H, c = [[0.98, 0.74, 0.26], [0.96, 0.52, 0.50], [1, 0.86, 0.78], [0.80, 0.34, 0.16]][Math.floor(Math.random() * 4)]; this.lanzar(this.cosas, -an * (0.3 + Math.random() * 0.35), Math.random() * 7 - 1.5, Math.random() * 3 - 1.5, 5 + Math.random() * 6, 1.4 + Math.random() * 1.6, 0, 6 + Math.random() * 3, ...c, 0.95, 0.055 + Math.random() * 0.06, 1); }
+    // sílaba dominada: anochece, y sobre el valle estallan los fuegos artificiales
+    const no = (u.uNoche.value += ((e.noche && !e.mapa ? 1 : 0) - u.uNoche.value) * k(1.5)); if (no < 0.004 && !e.noche) u.uNoche.value = 0;
+    if (e.noche && !e.mapa && no > 0.6 && (this.traca = (this.traca || 0) - dt) < 0) {
+      this.traca = 0.55 + Math.random() * 0.7; const an = (10 * this.W) / this.H, X = (Math.random() - 0.35) * an * 0.7, Y = 1.4 + Math.random() * 2.8, C = [[1, 0.72, 0.26], [1, 0.30, 0.28], [0.36, 1, 0.72], [0.62, 0.60, 1], [1, 0.55, 0.85]][Math.floor(Math.random() * 5)], fz = 4.4 + Math.random() * 3, m = this.alto ? 46 : 84;
+      for (let i = 0; i < m; i++) { const a = i * 2.39996, q = Math.sqrt(1 - ((i + 0.5) / m * 2 - 1) ** 2), f = fz * (i % 5 ? 1 : 0.55); this.lanzar(this.luces, X, Y, -1, Math.cos(a) * q * f, ((i + 0.5) / m * 2 - 1) * f + 0.7, Math.sin(a) * q * f, 1.5 + Math.random() * 0.9, ...(i % 5 ? C : [1, 0.95, 0.8]), 1, 0.12 + Math.random() * 0.1, 0); }
+      this.lanzar(this.luces, X, Y, -1, 0, 0, 0, 0.45, ...C, 0.8, 2.6, 0);
+    }
     // con el mapa abierto la cámara sube y se quedan solo el valle y sus nubes
     this.vuelo = (this.vuelo || 0) + ((e.mapa ? 1 : 0) - (this.vuelo || 0)) * k(1.9); for (const m of [this.mModelo, this.mMia, this.lModelo, this.lMia]) m.visible = !e.mapa;
     for (const b of [this.luces, this.cosas]) if (b.toca) { b.toca = false; for (const a in b.at) b.at[a].needsUpdate = true; }

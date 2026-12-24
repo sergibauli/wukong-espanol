@@ -37,6 +37,15 @@ export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, sen
   }, [quieto]);
   React.useEffect(() => { if (plano) (mundo.current?.destruir(), (mundo.current = null)); }, [plano]);
 
+  // el paisaje llega hasta los bordes: pasa por debajo de la cabecera y de los mandos
+  React.useEffect(() => {
+    const fx = hondo.current, valle = fx?.closest(".ve35-valle"), raiz = fx?.closest(".ve35");
+    if (!raiz) return undefined;
+    const pon = () => { const a = raiz.getBoundingClientRect(), b = valle.getBoundingClientRect(); fx.style.top = `${a.top - b.top}px`; fx.style.height = `${a.height}px`; };
+    pon(); const ro = new ResizeObserver(pon); ro.observe(raiz); ro.observe(valle);
+    return () => ro.disconnect();
+  }, [plano]);
+
   // qué celebra el valle
   React.useEffect(() => { mundo.current?.cambiar(); }, [modelo]);
   React.useEffect(() => {
@@ -69,11 +78,11 @@ export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, sen
       const cual = directo || au !== null ? 1 : 0, t = directo ? Math.min(total, directo.dura + MARGEN) : au ?? am, vuela = t !== null && t >= 0, m = mundo.current;
       let W, H, mx, my;
       if (m && !plano && (m.listo || (m.medir({ x: 0, y: 0, w: 9, h: 9 }), false))) {
-        const caja = { x: c.parentElement.offsetLeft, y: c.parentElement.offsetTop, w: c.clientWidth, h: c.clientHeight };
+        const sitio = c.parentElement, fx = hondo.current, caja = { x: sitio.offsetLeft - fx.offsetLeft, y: sitio.offsetTop - fx.offsetTop, w: c.clientWidth, h: c.clientHeight };
         if (m.medir(caja)) {
           const p = vivo.current?.puntos, ult = directo && p?.length ? Math.min(1, p[p.length - 1].fuerza / Math.max(0.09, vivo.current.pico)) : 0;
           const o = cual ? mia : modelo, nivel = directo ? ult : vuela && o ? o.voz[Math.round(o.a + (t - MARGEN) * POR_S)] || 0 : 0;
-          m.cuadro(dt, { modelo: e.modelo, mia: suya, total, am, au, directo: !!directo, luces, animo: tono === "bien" ? 1 : tono === "logro" ? 0.4 : tono === "arregla" ? -0.8 : 0, golpes, una, nivel, mapa: e.mapa, rotulo: c.closest(".ve35")?.querySelector(".ve35-letra") });
+          m.cuadro(dt, { modelo: e.modelo, mia: suya, total, am, au, directo: !!directo, luces, animo: tono === "bien" ? 1 : tono === "logro" ? 0.4 : tono === "arregla" ? -0.8 : 0, golpes, una, nivel, mapa: e.mapa, noche: !!cumbre, rotulo: c.closest(".ve35")?.querySelector(".ve35-letra") });
           // la sílaba late con la voz y la luz sale de la boca
           const raiz = c.closest(".ve35"), latido = Math.round(m.nivel * 20) / 20;
           if (raiz && latido !== e.latido) (e.latido = latido), raiz.style.setProperty("--voz", latido);

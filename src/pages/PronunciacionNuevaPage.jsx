@@ -86,6 +86,7 @@ function useModelo(texto) {
   return modelo;
 }
 
+let entrado = false; // la cabeza se abre como una estatua solo la primera vez que se entra
 export default function PronunciacionNuevaPage() {
   const [params, setParams] = useSearchParams(), ir = useNavigate(), modo = useModo(), movil = modo === "movil";
   // Sin sonido en la dirección se propone el siguiente por descubrir
@@ -95,6 +96,8 @@ export default function PronunciacionNuevaPage() {
   });
   const { familia, silaba } = elegida;
   const [oidas, oir] = useConjunto(CLAVES.oidas), [dominadas, dominar] = useConjunto(CLAVES.dominadas), [perfectas, perfecta] = useConjunto(CLAVES.perfectas), [, visitar] = useConjunto(CLAVES.visitadas), [propias, apropiar, desapropiar] = useConjunto(PROPIAS);
+  const [yaEntro] = React.useState(() => entrado);
+  React.useEffect(() => void (entrado = true), []);
   const [hoja, setHoja] = React.useState(""); // "" | "sonidos" | "material"
   const [momento, setMomento] = React.useState("fin");
   const [extra, setExtra] = React.useState(null); // palabra o frase elegida en «Más palabras»
@@ -332,13 +335,13 @@ export default function PronunciacionNuevaPage() {
   const suelto = paso.kind !== "silaba";
 
   return createPortal(
-    <div ref={raiz} className={`ve35 gm-no-adapt es-${paso.kind}${grabando ? " is-grabando" : ""}${hoja === "sonidos" ? " en-mapa" : ""}`} data-modo={modo} data-tono={tono || undefined}>
+    <div ref={raiz} className={`ve35 gm-no-adapt es-${paso.kind}${grabando ? " is-grabando" : ""}${hoja === "sonidos" ? " en-mapa" : ""}${cumbre && aciertos / total >= 0.7 ? " es-noche" : ""}`} data-modo={modo} data-tono={tono || undefined}>
       <div className="ve35-cielo" aria-hidden="true" />
       <header className="ve35-viga">
         <button type="button" className="ve35-salir" onClick={salir} aria-label="Salir · 退出"><LogOutIcon size={21} aria-hidden="true" /> {!movil && <span>Salir <Zh>退出</Zh></span>}</button>
         <h1>{movil ? "Pronunciación" : "El valle del eco"} <Zh>{movil ? "发音" : "回音谷"}</Zh></h1>
         <button type="button" className="ve35-elige" onClick={() => abrir("sonidos")} aria-haspopup="dialog" aria-label={`Sonido ${letraDe(familia)}. Elegir otro · 选择发音`}>
-          <b translate="no">{letraDe(familia)}</b> <span>{movil ? "Mapa " : "Mapa de sonidos "}<Zh>选音</Zh></span> <ChevronDownIcon size={18} aria-hidden="true" />
+          <b translate="no">{letraDe(familia)}</b> <span>{movil ? "" : "Mapa de sonidos "}<Zh>地图</Zh></span> <ChevronDownIcon size={18} aria-hidden="true" />
         </button>
         <div className="ve35-silabas" role="group" aria-label={`Sílabas de ${familia.titulo} · 音节`} onKeyDown={conFlechas}>
           {familia.silabas.map((s) => (
@@ -352,7 +355,7 @@ export default function PronunciacionNuevaPage() {
       <main className="ve35-valle">
         <Escena modelo={modelo} mia={mia?.analisis || null} suena={suena} audioMio={audioMio} grabando={grabando} vivo={mic.vivo} tono={tono} senal={resultado?.senal} golpes={/^r/.test(familia.id)} una={paso.kind === "silaba" && !/^r/.test(familia.id)} quieto={quieto} luces={totalDominadas} mapa={hoja === "sonidos"} cumbre={cumbre && aciertos / total >= 0.7} pie={`Montañas de voz. ${modelo ? "La línea de oro es el modelo." : ""} ${mia ? "La roca es tu voz." : ""} · 声音山脉`} />
         <div className="ve35-cabeza">
-          <Boca3D familia={familia.id} silaba={silaba.s} texto={voz.texto} toma={voz.toma} plano={modo === "pc" ? "busto" : "boca"} entrada="nada" onPulsar={verBoca} onSilaba={(d) => { const n = familia.silabas.length; elegir(familia, familia.silabas[(lugar + d + n) % n]); }} onMomento={setMomento} />
+          <Boca3D familia={familia.id} silaba={silaba.s} texto={voz.texto} toma={voz.toma} plano={modo === "pc" ? "busto" : "boca"} entrada={yaEntro ? "nada" : undefined} onPulsar={verBoca} onSilaba={(d) => { const n = familia.silabas.length; elegir(familia, familia.silabas[(lugar + d + n) % n]); }} onMomento={setMomento} />
         </div>
         <div className={`ve35-letra en-${momento}`}>
           {suelto ? (

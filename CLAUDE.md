@@ -15,6 +15,7 @@ Fichas por sección, en `.claude/skills/ai-espanol-contexto/references/`. Abre s
 - `dele.md`: exámenes oficiales y de práctica, sala nueva, audio que se ilumina.
 - `impresion.md`: PDF de exámenes, cuadernos y deberes.
 - `unidades.md`: unidades, clases y guía.
+- `pronunciacion.md`: el valle del eco, letras talladas, mapa de sonidos y micrófono.
 - `juegos.md`: centro de juegos, Palacio de las palabras, portadas.
 - `marco-y-3d.md`: menú, barra, portada, acceso, bienvenida, esperas y piezas 3D.
 - `idiomas-ia-y-progreso.md`: traducciones, límite de IA, progreso en la cuenta.
