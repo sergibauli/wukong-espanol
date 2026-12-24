@@ -1,7 +1,7 @@
 // v34 · Los medallones: todas las unidades del nivel a la vista, en filas al pie del muro. El oro dice cómo va cada una.
 import * as React from "react";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import { quieto } from "./Diorama.jsx";
+import { quieto } from "./Puerta.jsx";
 import { Miniatura } from "./Miniatura.jsx";
 import { partes } from "./partes.js";
 
@@ -58,7 +58,7 @@ export function Sendero({ L, progresos, luzDe, pctDe, elegida, toca, late, refLi
   };
 
   return (
-    <div className="un34p-sendero" ref={refLista} onKeyDown={alTeclear} role="group" aria-label={`Unidades de ${L.lv} · ${L.lv} 单元`} style={{ "--cols": cols, "--lado": `${lado}px`, "--letra": `${!chico && W / cols > 96 ? 15 : 14}px` }}>
+    <div className="un34p-sendero" ref={refLista} onKeyDown={alTeclear} role="group" aria-label={`Unidades de ${L.lv} · ${L.lv} 单元`} style={{ "--cols": cols, "--lado": `${lado}px`, "--letra": `${chico ? 13.5 : W / cols > 96 ? 15 : 14}px` }}>
       {W > 0 &&
         filas.map((fila, f) => (
           <div className="un34p-fila" key={`${L.lv}${f}`}>

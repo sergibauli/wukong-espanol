@@ -6,7 +6,8 @@ import { ChevronLeftIcon, ChevronRightIcon, SearchIcon } from "lucide-react";
 import { HojaInferior } from "../app/HojaInferior.jsx";
 import { useAmplio } from "../camino/util.jsx";
 import { Buscador } from "./Buscador.jsx";
-import { Diorama, quieto } from "./Diorama.jsx";
+import { Lago } from "./Lago.jsx";
+import { Puerta, quieto } from "./Puerta.jsx";
 import { FichaUnidad } from "./FichaUnidad.jsx";
 import { Sendero } from "./Sendero.jsx";
 import { partes } from "./partes.js";
@@ -167,6 +168,7 @@ export function ListaUnidades({ resumen, progresos, completadas, total, nivel, o
 
   return (
     <div className={`un34p ${activo.hechas >= activo.total ? "is-completo" : ""}`} data-nivel={nivel} ref={raiz}>
+      <Lago nivel={nivel} avance={indice / Math.max(1, activo.todas.length - 1)} />
       <header className="un34p-cab">
         <h1>
           Unidades <span lang="zh">单元</span>
@@ -180,6 +182,7 @@ export function ListaUnidades({ resumen, progresos, completadas, total, nivel, o
         <nav className="un34p-niveles" aria-label="Nivel · 级别">
           {resumen.map((L) => (
             <button key={L.lv} type="button" data-nivel={L.lv} aria-pressed={L.lv === nivel} onClick={() => cambiarNivel(L.lv)} aria-label={`${L.lv}, ${L.es} · ${L.zh}: ${L.hechas} de ${L.total} unidades`}>
+              <img src={`${import.meta.env.BASE_URL}theme/botica/mundos/${L.lv}-mini.webp`} alt="" width="44" height="44" draggable="false" />
               <b translate="no">{L.lv}</b>
               <span translate="no">
                 {L.hechas}/{L.total}
@@ -200,7 +203,7 @@ export function ListaUnidades({ resumen, progresos, completadas, total, nivel, o
       </header>
 
       <section className={`un34p-escena es-lista ${luciendo ? "luce" : ""}`} aria-label={`${activo.mundo} · ${activo.mundoZh}`}>
-        <Diorama unidad={m.numero} nivel={nivel} />
+        <Puerta unidad={m.numero} />
         <span className="un34p-hueco" data-hueco="" />
         <FichaUnidad m={m} prog={progresos.get(m.numero)} toca={toca === m.numero} aprobado={aprobados.has(m.numero)} proxima={proxima} onAbrir={abrir} />
         <p className="un34p-logro" role="status">

@@ -28,7 +28,8 @@ import { useAmplio } from "../components/camino/util.jsx";
 import { BandaCuaderno } from "../components/impresion/BotonCuaderno.jsx";
 import { HojaInferior } from "../components/app/HojaInferior.jsx";
 import { PortadaClase } from "../components/unidad/PortadaClase.jsx";
-import { Diorama } from "../components/unidades/Diorama.jsx";
+import { Lago } from "../components/unidades/Lago.jsx";
+import { Puerta } from "../components/unidades/Puerta.jsx";
 import { Fachada } from "../components/unidad/Fachada.jsx";
 import { SalaCapa } from "../components/unidad/Sala.jsx";
 import { MasUnidad } from "../components/unidad/MasUnidad.jsx";
@@ -333,6 +334,8 @@ function Unidad({ numero, meta }) {
     <SalaExamen clasesHechas={progreso.completadas >= progreso.total} mod={mod} plus={plus} numero={numero} clase={clase} varias={varias} titulo={info?.titulo} parte={parte} setParte={setParte} modoInicial={modoExamen} cuaderno={<BandaCuaderno modulo={modCompleto} plus={plusCompleto} nivel={meta.nivel} clase={clase} varias={varias} />} />
   );
 
+  const delNivel = CATALOG.filter((m) => m.nivel === meta.nivel);
+  const avance = delNivel.findIndex((m) => m.numero === numero) / (delNivel.length - 1);
   const portada = (
     <PortadaClase
       meta={meta}
@@ -350,8 +353,11 @@ function Unidad({ numero, meta }) {
       hoja={!amplio}
     />
   );
+  // Encendidos: el pabellón que toca ahora y, más bajo, los terminados
+  const ahora = !estado.completada && nextIdx >= 0 ? "lecciones" : null;
+  const luces = SALAS.map((s) => (s.id === ahora ? 1 : estadosEstables[s.id]?.hecho ? 0.55 : 0)).join();
   const fachada = (
-    <Fachada estados={estadosEstables} toca={!estado.completada && nextIdx >= 0 ? "lecciones" : null} recien={recien} onEntrar={entrar} />
+    <Fachada estados={estadosEstables} toca={ahora} recien={recien} onEntrar={entrar} />
   );
   const secundario = (
     <MasUnidad
@@ -375,7 +381,8 @@ function Unidad({ numero, meta }) {
     <LightShell>
       <div className={`un34u un34u-pagina gm-no-adapt ${amplio ? "amplia" : "movil"}`} data-nivel={meta.nivel}>
         <div className="un34p-escena es-entrada" data-nivel={meta.nivel}>
-          <Diorama unidad={numero} nivel={meta.nivel} dentro />
+          <Lago nivel={meta.nivel} avance={avance} dentro luces={luces} />
+          <Puerta unidad={numero} dentro />
           {portada}
           <span className="un34p-hueco" data-hueco="" />
           {fachada}
