@@ -1,6 +1,6 @@
 import * as React from "react";
 import { DecoracionNavidad } from "./components/navidad/Navidad.jsx";
-import { Navigate, useLocation, useNavigate, Routes, Route, HashRouter } from "react-router";
+import { Navigate, useLocation, useNavigate, Routes, Route } from "react-router";
 import { CursorTrail } from "./components/fx/CursorTrail.jsx";
 import { TopNav } from "./components/layout/TopNav.jsx";
 import { MascotProvider } from "./components/Mascot.jsx";
@@ -12,6 +12,7 @@ import { LIGHT_ROUTES, LEGACY_LIGHT, STAGE_ROUTES, LightShell } from "./componen
 import WelcomePage from "./pages/WelcomePage.jsx";
 import { SECCIONES } from "./lib/precarga.js";
 import { AvisoActualizacion } from "./components/layout/AvisosApp.jsx";
+import { RouterApp } from "./components/layout/RouterApp.jsx";
 import { GestorScroll } from "./components/layout/GestorScroll.jsx";
 import { unidadJuegoCargada, cargarUnidadJuego } from "./lib/unidadJuego.js";
 const Login = React.lazy(() => import("./pages/Login.jsx"));
@@ -230,6 +231,7 @@ function AppRoutes() {
   const legacyLight = isAuthenticated && LEGACY_LIGHT(pathname);
   const stage = isAuthenticated && STAGE_ROUTES(pathname);
   const light = LIGHT_ROUTES(pathname) || legacyLight || stage;
+  const conMarco = isAuthenticated && light;
   const u = pathname === "/login" || pathname === "/" || pathname === "/sign-in" || pathname.startsWith("/juegos") || light;
   return (
     <>
@@ -603,7 +605,16 @@ function AppRoutes() {
           <Route path="*" element={<Navigate to="/ruta" replace />} />
         </Routes>
         );
-        return legacyLight ? <LightShell legacy>{routes}</LightShell> : stage ? <LightShell stage><ConUnidadJuego>{routes}</ConUnidadJuego></LightShell> : routes;
+        if (!conMarco) return routes;
+        // El marco se monta una sola vez y sigue en pantalla mientras llega la sección: solo cambia el contenido.
+        // Las páginas que se envuelven en <LightShell> se pintan tal cual dentro de él (LightShell lo detecta).
+        return (
+          <LightShell legacy={legacyLight} stage={stage}>
+            <React.Suspense fallback={<PageLoader />}>
+              {stage ? <ConUnidadJuego>{routes}</ConUnidadJuego> : routes}
+            </React.Suspense>
+          </LightShell>
+        );
       })()}
       </React.Suspense>
       <React.Suspense fallback={null}>
@@ -645,7 +656,7 @@ function SincronizadorProgreso({ children }) {
 }
 function App() {
   return (
-    <HashRouter>
+    <RouterApp>
       <AuthProvider>
         <LanguageProvider>
           <CampusProvider>
@@ -656,7 +667,7 @@ function App() {
           </CampusProvider>
         </LanguageProvider>
       </AuthProvider>
-    </HashRouter>
+    </RouterApp>
   );
 }
 class ErrorBoundary extends React.Component {
