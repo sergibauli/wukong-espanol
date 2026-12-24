@@ -1,2 +1,2 @@
-// v34 · Unidades cuya guía se cuenta con escenas (palabras gigantes y papel recortado). Las demás siguen con GuiaBloques.
-export const CON_ESCENAS = new Set([44]);
+// v34 · Unidades cuya guía abre con una palabra de oro en 3D en la cabecera.
+export const CON_PALABRA = new Set([44]);

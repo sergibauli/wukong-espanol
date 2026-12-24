@@ -1,15 +1,11 @@
 // v34 · La clase es una sesión guiada: un pabellón con seis salas (学 词 课 话 练 考). La unidad es una pantalla de inicio
 // y cada sala se abre a pantalla completa cruzando su puerta, en todos los tamaños.
-import "../styles/v22-volteo.css";
-import "../styles/v30-guia.css";
 import "../styles/v14-fix-juegos.css";
 import "../styles/v12-clases.css";
 import "../styles/v34-unidades-unidad.css";
 import "../styles/v34-unidades-salas.css";
-import "../styles/v34-unidades-teoria.css";
-import "../styles/v34-unidades-fichas.css";
+import "../styles/v34-unidades-guia.css";
 import "../styles/v34-unidades-escena.css";
-import "../styles/v34-unidades-escenas.css";
 import * as React from "react";
 import { useParams, useSearchParams } from "react-router";
 import { createPortal } from "react-dom";
@@ -288,7 +284,7 @@ function Unidad({ numero, meta }) {
     <p className="un34u-vacio">Cargando… · 加载中</p>
   ) : sala === "guia" ? (
     mod.teoria?.length ? (
-      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
+      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} titulo={meta.titulo.split(" - ")[0]} tituloZh={meta.tituloChino?.split(" - ")[0]} clase={clase} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
     ) : (
       <>
         <p className="un34u-vacio">Esta clase no tiene teoría nueva · 本课没有新语法</p>
