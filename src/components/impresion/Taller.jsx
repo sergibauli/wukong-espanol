@@ -99,7 +99,7 @@ function CabSoluciones({ nota }) {
   );
 }
 
-function useAlturas(ref, dependencias) {
+function useAlturas(ref, dependencias, listo) {
   const [alturas, setAlturas] = React.useState(null);
   const medir = React.useCallback(() => {
     const raiz = ref.current;
@@ -125,19 +125,22 @@ function useAlturas(ref, dependencias) {
     for (const hijo of raiz.children) obs.observe(hijo);
     let vivo = true;
     fuentesListas().then(() => vivo && medir());
+    document.fonts?.addEventListener?.("loadingdone", medir);
     return () => {
       vivo = false;
       obs.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", medir);
     };
-  }, [ref, medir]);
+    // «listo»: el examen puede llegar después de abrir la ventana, y hasta entonces no hay nada que observar
+  }, [ref, medir, listo]);
   return alturas;
 }
 
-function fuentesListas() {
+function fuentesListas(limite = 4000) {
   if (!document.fonts?.load) return Promise.resolve();
   const pedir = ['400 16px "Source Serif 4"', '700 16px "Source Serif 4"', '500 16px "Plus Jakarta Sans"', '700 16px "Plus Jakarta Sans"', '700 16px "Cinzel"'].map((f) => document.fonts.load(f, "aá").catch(() => null));
   pedir.push(document.fonts.load('400 16px "WK Pincel"', "悟空").catch(() => null));
-  return Promise.race([Promise.all(pedir).then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 4000))]);
+  return Promise.race([Promise.all(pedir).then(() => document.fonts.ready), new Promise((r) => setTimeout(r, limite))]);
 }
 
 function CabDeberes({ libro, datos, lista }) {
@@ -267,7 +270,7 @@ export default function Taller({ libro, error, opciones, cambiar, opcionesPosibl
     if (!libro) return [];
     return [libro.indice, ...libro.grupos.flatMap((g) => [g.apertura, ...g.unidades]), ...libro.finales, ...(deberes && cabDeberes ? [cabDeberes] : [])].filter(Boolean);
   }, [libro, deberes, cabDeberes]);
-  const alturas = useAlturas(medidorRef, [unidadesMedidas, opciones.zh, tinta]);
+  const alturas = useAlturas(medidorRef, [unidadesMedidas, opciones.zh, tinta], Boolean(libro));
 
   const { hojas, paginaDe } = React.useMemo(() => {
     const vacio = { hojas: [], paginaDe: new Map() };
@@ -332,7 +335,7 @@ export default function Taller({ libro, error, opciones, cambiar, opcionesPosibl
   const imprimir = async () => {
     setPreparando(true);
     try {
-      await fuentesListas();
+      await fuentesListas(15000); // con red lenta, mejor esperar que imprimir con otra letra
       const fotos = [...(mesaRef.current?.querySelectorAll("img") || [])];
       await Promise.race([Promise.all(fotos.map((f) => f.decode().catch(() => null))), new Promise((r) => setTimeout(r, 15000))]);
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
