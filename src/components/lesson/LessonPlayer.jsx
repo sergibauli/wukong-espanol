@@ -207,7 +207,7 @@ export function LessonPlayer({ lesson, onClose }) {
       <h2>
         Te has quedado sin vidas <span lang="zh">生命值用完了</span>
       </h2>
-      <p>Las vidas se recargan solas (una cada 30 min). También puedes repetir la lección desde el principio con las vidas llenas.</p>
+      <p>Las vidas se recargan solas (una cada 30 min). También puedes repetir la lección desde el principio con las vidas llenas. <span lang="zh">生命值每30分钟自动恢复一点；也可以补满生命，从头再学。</span></p>
     </div>
   ) : step.type === "learn" ? (
     <Learn key={pos} step={step} level={nivel} onNext={next} />
@@ -319,7 +319,7 @@ export function LessonPlayer({ lesson, onClose }) {
                   setGanadas([]);
                 }}
               >
-                Repetir con vidas llenas
+                <span>Repetir con vidas llenas <span lang="zh">补满生命重新开始</span></span>
               </button>
             </div>
           ) : feedback || TEACH.has(step.type) ? (
