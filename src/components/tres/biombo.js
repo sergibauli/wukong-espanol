@@ -1,15 +1,15 @@
 // v34 · Las cuatro puertas: biombo lacado de cuatro hojas, una por nivel. Cada hoja es una puerta de celosía con ventana de luna
-// y, detrás, un diorama con profundidad (biomboMundos.js). La elegida se adelanta, abre sus dos batientes y enciende su mundo.
+// y, detrás, el mundo pintado de ese nivel (el mismo de la mesa y de la sala de examen), con perspectiva de ventana. La elegida se adelanta, abre sus dos batientes y enciende su mundo.
 // Los clavos del zócalo son los modelos de examen de ese nivel: de oro los hechos, de bronce apagado los que faltan.
 // valores: { elegido: 0-3, entrar: bool, datos: [{ nivel, zh, mundoZh, hechos, total }], mapa: { current } }
 import {
   AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial,
-  MeshStandardMaterial, Path, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene, ShadowMaterial, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
+  MeshStandardMaterial, Path, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene, ShadowMaterial, Shape, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2, Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { muelle, suave } from "./motor.js";
 import { lienzo, respiro } from "./relieve.js";
-import { HUECO, ORO, caja, cielo, mundo, pieza, recorte } from "./biomboMundos.js";
+import { HUECO, ORO, caja, pieza, recorte } from "./biomboMundos.js";
 
 const KAI = '"Kaiti SC","STKaiti","KaiTi","Noto Serif SC","Songti SC","SimSun",serif';
 const W = 1.24, H = 2.36, ZOC = 0.13, BASE = 0.62; // ancho y alto de la hoja, inicio del zócalo y del hueco
@@ -17,7 +17,24 @@ const PLIEGUE = 1.04, ALA = (W / 2) * (1 + Math.cos(PLIEGUE)) + 0.03; // en pant
 const GIRO = 0.17, PASO = W * Math.cos(GIRO) + 0.012, LUNA = 0.42, CY = HUECO.al / 2;
 const LACA = { A1: ["#0f4a35", "#0a3022"], A2: ["#8a1712", "#5d0c10"], B1: ["#14305f", "#0c1d40"], B2: ["#45186b", "#290c47"] };
 
-const PARED = { A1: ["#2f7a4c", "#c79a62"], A2: ["#5a1432", "#2a0d3c"], B1: ["#5d8698", "#8aa3ae"], B2: ["#6a2f66", "#1f0f45"] };
+const FONDO = 0.12; // grosor del marco hasta el paisaje
+const PUERTAS = `${import.meta.env.BASE_URL}theme/sala/comun/puertas.webp`; // scripts/sala-arte/paisajes.py
+
+/** El paisaje se ve lejos aunque esté pegado al marco: cada píxel mira según el ángulo de la cámara, y el marco le echa sombra. */
+function ventana(map, x, y) {
+  const m = new MeshBasicMaterial({ map, toneMapped: false }); // los colores de la pintura, tal cual
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uSitio = { value: new Vector2(x, y) };
+    s.vertexShader = "varying vec3 vMira;\nvarying vec2 vHueco;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvMira = position - (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;\nvHueco = uv;");
+    s.fragmentShader = "varying vec3 vMira;\nvarying vec2 vHueco;\nuniform vec2 uSitio;\n" + s.fragmentShader.replace("#include <map_fragment>", `
+      vec2 q = 0.5 + (vHueco - 0.5) * 0.8 + clamp(vMira.xy / max(0.2, -vMira.z) * vec2(0.34, 0.3), -0.098, 0.098);
+      diffuseColor *= texture2D(map, uSitio + clamp(q, 0.003, 0.997) * 0.5);
+      vec2 b = min(vHueco, 1.0 - vHueco);
+      diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(0.0, 0.11, b.x) * smoothstep(0.0, 0.09, b.y));`);
+  };
+  m.customProgramCacheKey = () => "biombo-ventana";
+  return m;
+}
 
 // Material único por hoja: el metal, la aspereza y la luz van por vértice; uLuz atenúa el mundo y uFuego enciende faroles y ventanas
 function esmalte(luz) {
@@ -46,7 +63,7 @@ function abombar(g, cx, cy, k = 0.33) {
   for (let i = 0; i < p.count; i++) if (n.getZ(i) > 0.8) { v.set(n.getX(i) + (p.getX(i) - cx) * k, n.getY(i) + (p.getY(i) - cy) * k * 0.55, n.getZ(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
   return g;
 }
-/** Armazón: largueros, zócalo, dintel con copete, herrajes, caja del diorama y clavos. Coordenadas con y = 0 en el suelo. */
+/** Armazón: largueros, zócalo, dintel con copete, herrajes, jambas y clavos. Coordenadas con y = 0 en el suelo. */
 function armazon({ nivel, hechos, total }) {
   const [c1, c2] = LACA[nivel], v = [], laca = (g, a = "#5c0a14", b = "#2a0308") => v.push(abombar(pieza(g, b, { c2: a, rough: 0.2 }), 0, H / 2)), oro = (g, r = 0.27) => v.push(pieza(g, "#c98a2e", { c2: "#ffd987", metal: 1, rough: r }));
   // marco de una pieza con tres vanos y copete curvo
@@ -59,10 +76,10 @@ function armazon({ nivel, hechos, total }) {
   oro(recorte(aro(-hx - 0.012, BASE - 0.012, hx + 0.012, BASE + HUECO.al + 0.012, 0.014, 0.01), 0.032, 0.012, 0.003));
   oro(recorte(aro(-hx - 0.006, ZOC + 0.024, hx + 0.006, BASE - 0.044, 0.01, 0.01), 0.032, 0.01, 0.003));
   oro(recorte(aro(-0.41, H - 0.32, 0.41, H - 0.12, 0.014, 0.035), 0.032, 0.012, 0.003));
-  // caja: paredes, suelo y techo inclinados hacia dentro
-  const pared = (w, h, x, y, ry, rx) => v.push(pieza(new PlaneGeometry(w, h).rotateY(ry).rotateX(rx).translate(x, y, -HUECO.fondo / 2), PARED[nivel][0], { c2: PARED[nivel][1], rough: 0.5, mundo: 1 }));
-  for (const s of [-1, 1]) pared(HUECO.fondo * 1.02, HUECO.al + 0.02, s * (hx - 0.035), BASE + CY, -s * (Math.PI / 2 - 0.13), 0);
-  pared(HUECO.an, HUECO.fondo, 0, BASE, 0, -Math.PI / 2); pared(HUECO.an, HUECO.fondo, 0, BASE + HUECO.al, 0, Math.PI / 2);
+  // jambas: el canto del hueco
+  const jamba = (g) => v.push(pieza(g, c2, { c2: c1, rough: 0.35, mundo: 0.4 }));
+  for (const l of [-1, 1]) jamba(new PlaneGeometry(FONDO, HUECO.al).rotateY((-l * Math.PI) / 2).translate(l * hx, BASE + CY, -FONDO / 2));
+  for (const l of [-1, 1]) jamba(new PlaneGeometry(HUECO.an, FONDO).rotateX((l * Math.PI) / 2).translate(0, BASE + (l > 0 ? HUECO.al : 0), -FONDO / 2));
   // cantoneras con remate de nube, y botón del copete
   for (const sx of [-1, 1]) for (const [y, sy] of [[0.12, 1], [H - 0.13, -1]]) {
     const s = new Shape(), l = 0.15; s.moveTo(0, 0); s.lineTo(l, 0); s.absarc(l, 0.024, 0.024, -Math.PI / 2, Math.PI / 2); s.lineTo(0.048, 0.048); s.lineTo(0.048, l); s.absarc(0.024, l, 0.024, 0, Math.PI); s.closePath();
@@ -134,10 +151,10 @@ function batiente(nivel, lado) {
 // la cámara solo pinta la talla y la luz solo la silueta, sin llamadas de más.
 const silueta = (v) => mergeGeometries(v.map((g) => pieza(g, "#000")));
 function sombraArmazon() {
-  const hx = HUECO.an / 2, a = W / 2, f = HUECO.fondo;
+  const hx = HUECO.an / 2, a = W / 2;
   const v = [caja(a - hx, H - 0.16, 0.12, -(a + hx) / 2, (H - 0.06) / 2, 0.015), caja(a - hx, H - 0.16, 0.12, (a + hx) / 2, (H - 0.06) / 2, 0.015), caja(HUECO.an, BASE - 0.1, 0.1, 0, (BASE + 0.1) / 2, 0), caja(W - 0.1, H - 0.06 - BASE - HUECO.al, 0.12, 0, (H - 0.06 + BASE + HUECO.al) / 2, 0.015)];
-  for (const s of [-1, 1]) v.push(new PlaneGeometry(f, HUECO.al).rotateY(Math.PI / 2 - s * 0.13).translate(s * (hx - 0.035), BASE + CY, -f / 2), caja(0.13, 0.075, 0.115, s * (a - 0.064), 0.036, -0.006));
-  v.push(new PlaneGeometry(HUECO.an, f).rotateX(Math.PI / 2).translate(0, BASE + HUECO.al, -f / 2), new PlaneGeometry(HUECO.an, f).rotateX(-Math.PI / 2).translate(0, BASE, -f / 2));
+  for (const l of [-1, 1]) v.push(caja(0.13, 0.075, 0.115, l * (a - 0.064), 0.036, -0.006));
+  v.push(new PlaneGeometry(HUECO.an, HUECO.al).translate(0, BASE + CY, -FONDO));
   return silueta(v);
 }
 function sombraBatiente(nivel, lado) {
@@ -208,33 +225,26 @@ export default async function crearBiombo(vista, ini) {
   [[0, 1], [0.18, 0.62], [0.42, 0.24], [0.7, 0.06], [1, 0]].forEach(([o, a]) => gr.addColorStop(o, `rgba(255,255,255,${a})`)); xr.fillStyle = gr; xr.fillRect(0, 0, 128, 128);
   const tHalo = new CanvasTexture(cr);
 
-  const cvC = lienzo(1024), xc = cvC.getContext("2d"); datos.forEach((d, i) => cielo(xc, (i % 2) * 512, ((i / 2) | 0) * 512, 512, d.nivel));
-  const tCielo = new CanvasTexture(cvC); tCielo.colorSpace = SRGBColorSpace;
+  const tMundo = await new TextureLoader().loadAsync(PUERTAS); tMundo.colorSpace = SRGBColorSpace; tMundo.anisotropy = 4; tMundo.generateMipmaps = true;
   const mRot = rotulos(datos);
   await respiro();
 
   const hojas = [];
   for (let i = 0; i < N; i++) {
-    const d = datos[i], raiz = new Group(), luces = [], u = { mundo: { value: 0.6 }, fuego: { value: 0.6 }, todo: { value: 1 } }, mat = esmalte(u);
-    const piezas = armazon(d), md = mundo(d.nivel, luces);
-    for (const g of md) piezas.push(g.translate(0, BASE, 0));
+    const d = datos[i], raiz = new Group(), u = { mundo: { value: 0.6 }, fuego: { value: 0.6 }, todo: { value: 1 } }, mat = esmalte(u);
+    const piezas = armazon(d);
     raiz.add(conSombra(sinReves(mergeGeometries(piezas)), sombraArmazon(), mat));
     piezas.forEach((g) => g.dispose());
-    const cu = i % 2, cv = 1 - ((i / 2) | 0), mCielo = new MeshBasicMaterial({ map: tCielo });
-    const fondo = new Mesh(uvDe(new PlaneGeometry(1.0, HUECO.al), cu * 0.5 + 0.002, cv * 0.5 + 0.002, cu * 0.5 + 0.498, cv * 0.5 + 0.498), mCielo); fondo.position.set(0, BASE + CY, -HUECO.fondo + 0.005); raiz.add(fondo);
+    const cu = i % 2, orden = ["A1", "A2", "B1", "B2"].indexOf(d.nivel), mCielo = ventana(tMundo, (orden % 2) * 0.5, orden < 2 ? 0.5 : 0);
+    const fondo = new Mesh(new PlaneGeometry(HUECO.an, HUECO.al), mCielo); fondo.position.set(0, BASE + CY, -FONDO); raiz.add(fondo);
     const y1 = 1 - ((i / 2) | 0) * 0.5, rot = mergeGeometries([
       uvDe(new PlaneGeometry(HUECO.an + 0.02, 0.44).translate(0, (ZOC + 0.03 + BASE - 0.05) / 2, 0.0), cu * 0.5, y1 - 200 / 1024, cu * 0.5 + 0.5, y1),
       uvDe(new PlaneGeometry(0.82, 0.2).translate(0, H - 0.22, 0.0), cu * 0.5, y1 - 340 / 1024, cu * 0.5 + 0.5, y1 - 222 / 1024)]);
     const mTabla = mRot.clone(), tabla = new Mesh(rot, mTabla); tabla.receiveShadow = true; raiz.add(tabla);
-    // halos: todos en una malla
-    const ph = [], ch = [], uh = []; const cc = new Color();
-    for (const [x, y, z, s, c, f] of luces) { cc.set(c).multiplyScalar(f); for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { ph.push(Math.max(-0.56, Math.min(0.56, x + (a - 0.5) * s)), BASE + Math.max(0, Math.min(HUECO.al, y + (b - 0.5) * s)), z); const pX = ph[ph.length - 3], pY = ph[ph.length - 2] - BASE; uh.push((pX - x) / s + 0.5, (pY - y) / s + 0.5); ch.push(cc.r, cc.g, cc.b); } }
-    const gH = new PlaneGeometry(1, 1); gH.setIndex(null); gH.setAttribute("position", new Float32BufferAttribute(ph, 3)); gH.setAttribute("uv", new Float32BufferAttribute(uh, 2)); gH.setAttribute("color", new Float32BufferAttribute(ch, 3)); gH.deleteAttribute("normal");
-    const mHalo = new MeshBasicMaterial({ map: tHalo, vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false }), halo = new Mesh(gH, mHalo); raiz.add(halo);
     const puertas = [-1, 1].map((l) => { const q = conSombra(batiente(d.nivel, l), sombraBatiente(d.nivel, l), mat); q.position.set(l * HUECO.an / 2, BASE, 0.012); raiz.add(q); return q; });
     raiz.position.x = (i - (N - 1) / 2) * PASO;
     biombo.add(raiz);
-    hojas.push({ raiz, puertas, u, mCielo, mHalo, mTabla, abre: { x: 0, v: 0 }, sale: { x: 0, v: 0 }, i, x: raiz.position.x });
+    hojas.push({ raiz, puertas, u, mCielo, mTabla, abre: { x: 0, v: 0 }, sale: { x: 0, v: 0 }, i, x: raiz.position.x });
     await respiro();
   }
   const charco = new Mesh(new PlaneGeometry(2.1, 1.5).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: tHalo, color: "#ff9a4a", transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0 })); charco.position.y = 0.004; escena.add(charco);
@@ -269,7 +279,7 @@ export default async function crearBiombo(vista, ini) {
       if (todas) { h.mTabla.color.setScalar(1); h.mTabla.envMapIntensity = 1; }
       h.u.todo.value = brillo;
       h.puertas[0].rotation.y = -a * 1.92; h.puertas[1].rotation.y = a * 1.92;
-      const l = Math.max(0, Math.min(1, a * 1.1)); h.u.mundo.value = 0.62 + 0.55 * l; h.u.fuego.value = 0.62 + 0.75 * l; h.mCielo.color.setScalar((0.62 + 0.42 * l) * brillo); h.mHalo.opacity = (0.35 + 0.65 * l) * brillo;
+      const l = Math.max(0, Math.min(1, a * 1.1)); h.u.mundo.value = 0.62 + 0.55 * l; h.u.fuego.value = 0.62 + 0.75 * l; h.mCielo.color.setScalar((0.78 + 0.22 * l) * brillo);
       if (h.i === meta.elegido) mx = h;
     }
     charco.position.x = mx.raiz.position.x; charco.position.z = 1.0; charco.material.opacity = 0.34 * Math.max(0, mx.abre.x);
