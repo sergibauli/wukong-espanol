@@ -9,7 +9,7 @@ const Zh = ({ children }) => <span lang="zh-Hans">{children}</span>;
 // Lo que hace la boca en cada vocal (la segunda mitad de la sílaba)
 const VOCALES = { a: ["Boca muy abierta, lengua baja", "口张大，舌放低"], e: ["Boca a medias, lengua delante", "口半开，舌靠前"], i: ["Labios estirados, lengua alta", "嘴角拉开，舌抬高"], o: ["Labios redondos", "双唇收圆"], u: ["Labios redondos hacia delante", "双唇收圆前突"] };
 
-export function Tablilla({ familia, silaba, momento, aviso, resultado, oido, repasar, onBoca, onBien, onEntiende, onOtraVoz }) {
+export function Tablilla({ familia, silaba, momento, aviso, resultado, oido, repasar, sinVoz, onBoca, onBien, onEntiende }) {
   const r = resultado, a = ARTICULACION[familia.id];
   if (aviso)
     return (
@@ -58,6 +58,7 @@ export function Tablilla({ familia, silaba, momento, aviso, resultado, oido, rep
         <p>{(truco || [familia.pista])[0]}</p>
         <p lang="zh-Hans">{truco ? truco[1] : familia.consejoZh}</p>
       </div>
+      {sinVoz && <button type="button" className="ve35-boton" onClick={onBien}><ThumbsUpIcon size={18} aria-hidden="true" /> Ya lo he dicho bien <Zh>我说对了</Zh></button>}
     </Marco>
   );
 }
@@ -66,7 +67,7 @@ export function Tablilla({ familia, silaba, momento, aviso, resultado, oido, rep
 export function Cumbre({ silaba, aciertos, total, dominada, propia, siguiente, onSiguiente, onRepetir }) {
   return (
     <Marco clase="is-cumbre" llave="cumbre">
-      <h2><MountainIcon size={23} aria-hidden="true" /> <span>{dominada ? `«${silaba.s}» es tuya` : "Has llegado a la cima"} <Zh>{dominada ? "音节已掌握" : "练习完成"}</Zh></span></h2>
+      <h2><MountainIcon size={23} aria-hidden="true" /> <span>{dominada ? `«${silaba.s}» es tuya` : "Fin de la sílaba"} <Zh>{dominada ? "音节已掌握" : "练习完成"}</Zh></span></h2>
       <p><b>{aciertos} de {total}</b> {propia ? <>bien, según tú <Zh>自评</Zh></> : <>bien dichas <Zh>说对了</Zh></>}</p>
       {!dominada && <p>Con 7 de cada 10 queda dominada. <Zh>达到70%即可掌握</Zh></p>}
       <div className="ve35-fila">

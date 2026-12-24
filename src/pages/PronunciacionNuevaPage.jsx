@@ -128,6 +128,8 @@ export default function PronunciacionNuevaPage() {
     if (d.tono === "bien") sfx("ok");
     if (d.tono === "arregla") anotar(paso.es, false);
   });
+  const [negado, setNegado] = React.useState(false); // sin permiso o sin micrófono: el alumno se evalúa solo
+  React.useEffect(() => { if (mic.aviso) setNegado(mic.aviso.tipo !== "nada"); }, [mic.aviso]);
   const grabando = mic.fase === "grabando", ocupado = mic.fase !== "lista";
   React.useEffect(() => () => mia && URL.revokeObjectURL(mia.url), [mia]);
 
@@ -340,7 +342,7 @@ export default function PronunciacionNuevaPage() {
         {cumbre ? (
           <Cumbre silaba={silaba} aciertos={aciertos} total={total} dominada={aciertos / total >= 0.7} propia={reconocidos < aciertos} siguiente={proxima.silaba.s} onSiguiente={() => elegir(proxima.familia, proxima.silaba)} onRepetir={() => (setResultados({}), irA(0))} />
         ) : (
-          <Tablilla familia={familia} silaba={silaba} momento={momento} aviso={mic.aviso || (!micro ? { tipo: "sin", es: "Este navegador no da acceso al micrófono. Escucha y repite en voz alta.", zh: "此浏览器无法使用麦克风，请听后大声跟读。" } : null)} resultado={ocupado ? null : resultado} oido={oido} repasar={resultados[paso.es] === true} onBoca={verBoca} onBien={marcarBien} onEntiende={hayReconocimiento() && !reconoceALaVez() && !oido ? seMeEntiende : null} />
+          <Tablilla familia={familia} silaba={silaba} momento={momento} aviso={mic.aviso} sinVoz={!micro || negado} resultado={ocupado ? null : resultado} oido={oido} repasar={resultados[paso.es] === true} onBoca={verBoca} onBien={marcarBien} onEntiende={hayReconocimiento() && !reconoceALaVez() && !oido ? seMeEntiende : null} />
         )}
       </main>
 
