@@ -1,0 +1,138 @@
+/* v34 · Sopa de letras: fichas de marfil en marco de laca con cantoneras de oro; las halladas se esmaltan y, al final, mosaico */
+.jp34-partida[data-juego="sopa"] .jp34-partida__campo { container-type: size; padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right)); }
+.jp34-sopa { --aro: 13px; --lado: min(100cqw, 100cqh - 250px); --ficha: calc((var(--lado) - 2 * var(--aro)) / var(--n)); display: grid; grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; gap: 12px; min-height: 0; padding-top: 6px; }
+.jp34-sopa > * { box-sizing: border-box; }
+
+/* marco */
+.jp34-sopa__marco { position: relative; width: var(--lado); height: var(--lado); padding: var(--aro); border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 190, 170, 0.55), transparent 22%, transparent 74%, rgba(255, 150, 130, 0.22)), linear-gradient(180deg, #c4163a, #8f0c21 45%, #5e0716);
+  box-shadow: inset 0 0 0 1.5px #e9bb55, inset 0 2px 3px 1.5px rgba(255, 225, 200, 0.55), 0 7px 0 #45050f, 0 22px 34px rgba(0, 0, 0, 0.5); }
+.jp34-sopa__canto { position: absolute; z-index: 2; width: 46px; height: 46px; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5)); }
+.jp34-sopa__canto--1 { left: -4px; top: -4px; }
+.jp34-sopa__canto--2 { right: -4px; top: -4px; transform: scaleX(-1); }
+.jp34-sopa__canto--3 { right: -4px; bottom: -4px; transform: scale(-1); }
+.jp34-sopa__canto--4 { left: -4px; bottom: -4px; transform: scaleY(-1); }
+.jp34-sopa__tablero { position: relative; display: grid; grid-template-rows: repeat(var(--n), minmax(0, 1fr)); width: 100%; height: 100%; border-radius: 6px; touch-action: none; cursor: pointer; outline: none;
+  background: #06221f; box-shadow: 0 0 0 2px #d9a63c, 0 0 0 3px #4a0711, inset 0 4px 10px #000; }
+.jp34-sopa__tablero:focus-visible { box-shadow: 0 0 0 4px #ffe08a, inset 0 4px 10px #000; }
+.jp34-sopa__fila { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); min-height: 0; }
+
+/* fichas */
+.jp34-sopa__fila span { display: grid; padding: 1.5px; min-width: 0; perspective: 320px; }
+.jp34-sopa__fila i, .jp34-sopa-vuela { position: relative; display: grid; place-items: center; border-radius: 18%; font: 800 calc(var(--ficha) * 0.56) / 1 Cinzel, serif; color: #3a1a10; text-shadow: 0 1px 0 #fff;
+  background: radial-gradient(110% 80% at 28% 12%, #fffef9, transparent 62%), linear-gradient(180deg, #fbf0d6, #eed9ae); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 #c9a765, inset 0 0 0 0.5px #b9995a, 0 2px 3px rgba(0, 0, 0, 0.6); transition: transform 130ms ease, background 130ms ease; }
+.jp34-sopa__fila .is-elegida i { transform: translateY(-2px) scale(1.06); color: #6b0a1d; background: radial-gradient(110% 80% at 30% 10%, #fffbe4, transparent 65%), linear-gradient(180deg, #ffe48a, #eeb43a); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 #a87416, 0 5px 8px rgba(0, 0, 0, 0.6); }
+.jp34-sopa__fila .is-cursor i { box-shadow: 0 0 0 3px #ffe08a, 0 0 0 5px #8f0c21; z-index: 2; }
+.jp34-sopa__fila .is-hallada i, .jp34-sopa-vuela { color: #fff8e6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55); background: radial-gradient(100% 70% at 30% 6%, rgba(255, 255, 255, 0.45), transparent 60%), linear-gradient(135deg, var(--c2, var(--c)) 50%, var(--c) 50%); box-shadow: inset 0 0 0 1.5px #f0cb6a, inset 0 -3px 0 1px rgba(0, 0, 0, 0.3), 0 2px 3px rgba(0, 0, 0, 0.6); }
+.jp34-sopa__fila .is-hallada i { animation: jp34-esmalta 620ms calc(var(--i) * 60ms) cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+.jp34-sopa-vuela { font: 800 20px/1 Cinzel, serif; position: fixed; z-index: 60; pointer-events: none; will-change: transform; }
+@keyframes jp34-esmalta {
+  0% { transform: none; filter: brightness(1.3) saturate(0.4); }
+  40% { transform: translateY(-34%) scale(1.2) rotateY(180deg); filter: brightness(1.8); }
+  75% { transform: translateY(4%) scale(0.98) rotateY(360deg); }
+  100% { transform: rotateY(360deg); filter: none; }
+}
+.jp34-sopa__fila .is-elegida.is-hallada i { transform: scale(1.06); filter: brightness(1.25); animation: none; }
+.jp34-sopa__fila .is-pista:not(.is-hallada) i { box-shadow: inset 0 0 0 2px #1d6f4a, inset 0 -3px 0 #c9a765; animation: jp34-indica 1.5s calc(var(--i) * 90ms) ease-in-out infinite; }
+@keyframes jp34-indica { 28% { transform: translateY(-3px); background: #bfe8cd; box-shadow: inset 0 0 0 2.5px #1d6f4a, 0 5px 8px rgba(0, 0, 0, 0.5); } }
+.jp34-sopa__fila .is-mal i { color: #fff; text-shadow: none; background: linear-gradient(180deg, #d9304a, #930d26); box-shadow: inset 0 -3px 0 #5e0716, 0 2px 3px rgba(0, 0, 0, 0.6); animation: jp34-tiembla 380ms ease; }
+
+/* trazos */
+.jp34-sopa__trazos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.jp34-sopa__vivo { fill: none; stroke: #ffe07a; stroke-width: 0.09; filter: drop-shadow(0 0 0.1px #ffb52e) drop-shadow(0 0 0.22px #ffa51e); }
+.jp34-sopa__hecho { fill: none; stroke: #ffdf8a; stroke-width: 0.06; animation: jp34-aparece 420ms 320ms ease backwards; transition: opacity 300ms ease; }
+@keyframes jp34-aparece { from { opacity: 0; } }
+
+/* mosaico: cada ficha se da la vuelta desde la última palabra y enseña su trozo del dibujo; las halladas conservan su letra en oro */
+.is-mosaico .jp34-sopa__hecho { opacity: 0; }
+.is-mosaico .jp34-sopa__fila span { padding: 0.5px; }
+.is-mosaico .jp34-sopa__fila span i { transform-style: preserve-3d; transform: rotateY(180deg); animation: jp34-voltea 900ms calc(var(--d) * 95ms) cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+.is-mosaico .jp34-sopa__fila i::after { content: ""; position: absolute; inset: 0; border-radius: 12%; transform: rotateY(180deg) translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.28), transparent 38%), var(--dibujo) var(--x) var(--y) / calc(var(--n) * 100%) no-repeat, radial-gradient(circle, #fff0ae, #f4b93a 24%, #c8102e 58%, #6b0a1d) var(--x) var(--y) / calc(var(--n) * 100%) calc(var(--n) * 100%); box-shadow: inset 0 0 0 0.7px rgba(255, 224, 138, 0.55); }
+.is-mosaico .jp34-sopa__fila .is-hallada i::before { content: attr(data-l); position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; border-radius: 12%; color: #fff3c6; text-shadow: 0 0 6px #3a0a12, 0 1px 3px #3a0a12, 0 0 2px #3a0a12; box-shadow: inset 0 0 0 2px #ffe08a; transform: rotateY(180deg) translateZ(2px); backface-visibility: hidden; -webkit-backface-visibility: hidden; animation: jp34-aparece 700ms 2500ms ease reverse both; }
+@keyframes jp34-voltea { from { transform: rotateY(0); } 50% { transform: translateZ(26px) rotateY(90deg); } to { transform: rotateY(180deg); } }
+
+/* visor: letras del trazo, palabra hallada o ayuda */
+.jp34-sopa__visor { display: grid; place-items: center; width: min(100%, 640px); height: 46px; padding: 0 14px; border-radius: 12px; color: #fff6e0; background: rgba(0, 0, 0, 0.34); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(255, 233, 176, 0.2); overflow: hidden; }
+.jp34-sopa__visor p { display: flex; align-items: center; justify-content: center; gap: 4px 12px; margin: 0; font-size: 16px; line-height: 1.25; animation: jp34-sube 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.jp34-sopa__visor b { font-size: 20px; font-weight: 800; white-space: nowrap; }
+.jp34-sopa__visor .jp34-sopa__trazando { font: 800 24px/1 Cinzel, serif; letter-spacing: 0.14em; margin-right: -0.14em; color: #ffe08a; }
+.jp34-sopa__visor .jp34-sopa__ayuda { flex-wrap: wrap; gap: 0 10px; font-size: 14px; }
+.jp34-sopa__ayuda span { color: #f2d48a; }
+.jp34-sopa__visor em { flex: none; font-style: normal; font-size: 20px; font-weight: 800; color: #ffe08a; }
+.jp34-sopa__visor em small { font-size: 15px; color: #fff6e0; }
+.jp34-sopa__visor.is-bien { background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 45%), var(--c); box-shadow: inset 0 0 0 1.5px #f0cb6a, 0 4px 10px rgba(0, 0, 0, 0.35); }
+.jp34-sopa__visor.is-mal { background: #6b0a1d; box-shadow: inset 0 0 0 1.5px #ff9c8c; animation: jp34-tiembla 380ms ease; }
+.jp34-sopa__visor.is-mal span { font-size: 14px; }
+
+/* lista en papel, con borde de laca */
+.jp34-sopa__lista { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(44px, 1fr); width: min(100%, 780px); max-height: 280px; min-height: 0; margin: 0; padding: 5px 8px; list-style: none; border-radius: 10px; color: #3b1a10;
+  background: radial-gradient(100% 90% at 50% 0, #fffaf0, transparent 75%), #f6e8c9; box-shadow: inset 0 0 0 2px #f6e8c9, inset 0 0 0 3.5px rgba(179, 18, 47, 0.5), 0 10px 20px rgba(0, 0, 0, 0.4); }
+.jp34-sopa__lista li { display: grid; min-width: 0; border-bottom: 1px solid rgba(143, 80, 30, 0.22); }
+.jp34-sopa__lista button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; width: 100%; min-width: 0; padding: 0 9px 0 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.jp34-sopa__lista button > span { display: grid; min-width: 0; }
+.jp34-sopa__lista b { justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 1.25; font-weight: 800; background: linear-gradient(var(--c), var(--c)) 0 56% / 0 2.5px no-repeat; transition: background-size 420ms cubic-bezier(0.5, 0, 0.2, 1); }
+.jp34-sopa__lista small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 1.3; color: #6d4a22; }
+.jp34-sopa__lista svg { color: #8a5a14; }
+.jp34-sopa__lista button:hover { background: rgba(200, 150, 30, 0.16); }
+.jp34-sopa__lista button:active { background: rgba(200, 150, 30, 0.32); }
+.jp34-sopa__lista button[aria-pressed="true"] { background: #d3ecd9; }
+.jp34-sopa__lista button[aria-pressed="true"] svg { color: #1d6339; fill: #ffd252; }
+.jp34-partida .jp34-sopa__lista button:focus-visible { outline-color: #8f0c21; outline-offset: -3px; }
+.jp34-sopa__lista .is-hecha button { color: var(--c); animation: jp34-recibe 420ms ease; }
+@keyframes jp34-recibe { 0% { background: #ffe08a; } 40% { transform: scale(1.04); } }
+.jp34-sopa__lista .is-hecha b { background-size: 100% 2.5px; }
+.jp34-sopa__lista .is-hecha svg { color: var(--c); }
+@media (max-width: 767px), (orientation: landscape) and (max-height: 520px) {
+  .jp34-sopa__lista li:nth-last-child(-n + 2) { border-bottom: 0; }
+  .jp34-sopa__lista li:nth-child(odd) { border-right: 1px solid rgba(143, 80, 30, 0.22); }
+}
+
+@media (max-width: 767px) and (max-height: 720px) and (orientation: portrait) {
+  .jp34-sopa { --lado: min(100cqw, 100cqh - 236px); gap: 8px; padding-top: 2px; }
+  .jp34-sopa__visor { height: 38px; }
+  .jp34-sopa__lista { padding-block: 2px; }
+  .jp34-sopa__lista b { font-size: 15px; }
+  .jp34-sopa__lista small { font-size: 13px; line-height: 1.15; }
+}
+@media (min-width: 768px) and (min-height: 521px) {
+  .jp34-partida[data-juego="sopa"] .jp34-partida__campo { padding-inline: 20px; }
+  .jp34-sopa { --aro: 20px; --lado: min(100cqw, 100cqh - 256px); gap: 18px; }
+  .jp34-sopa__canto { width: 72px; height: 72px; }
+  .jp34-sopa__fila span { padding: 2.5px; }
+  .jp34-sopa__visor { height: 60px; }
+  .jp34-sopa__visor p { font-size: 19px; }
+  .jp34-sopa__visor b { font-size: 26px; }
+  .jp34-sopa__visor .jp34-sopa__trazando { font-size: 32px; }
+  .jp34-sopa__visor .jp34-sopa__ayuda { font-size: 17px; }
+  .jp34-sopa__visor em { font-size: 26px; }
+  .jp34-sopa__visor.is-mal span { font-size: 17px; }
+  .jp34-sopa__lista b { font-size: 18px; }
+  .jp34-sopa__lista small { font-size: 16px; }
+}
+@media (min-width: 768px) and (orientation: portrait) {
+  .jp34-sopa__lista { grid-template-columns: repeat(4, 1fr); padding: 8px 12px; max-height: 240px; }
+  .jp34-sopa__lista li:not(:nth-child(4n)) { border-right: 1px solid rgba(143, 80, 30, 0.22); }
+  .jp34-sopa__lista li:nth-last-child(-n + 4) { border-bottom: 0; }
+}
+/* apaisado: tablero a la izquierda, visor y lista a la derecha */
+@media (min-width: 768px) and (min-height: 521px) and (orientation: landscape) {
+  .jp34-sopa { --lado: min(58cqw, 100cqh - 14px); grid-template: auto minmax(0, 1fr) / auto minmax(0, 420px); justify-content: center; align-content: center; gap: 20px 40px; }
+  .jp34-sopa__marco { grid-row: 1 / -1; }
+  .jp34-sopa__visor { width: 100%; height: 76px; margin-top: 0; }
+  .jp34-sopa__visor .jp34-sopa__ayuda { flex-direction: column; }
+  .jp34-sopa__lista { grid-template-columns: 1fr; grid-auto-rows: clamp(44px, (100cqh - 130px) / 8, 78px); align-self: start; width: 100%; max-height: none; }
+  .jp34-sopa__lista li:last-child { border-bottom: 0; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .jp34-sopa { --aro: 10px; --lado: min(56cqw, 100cqh - 10px); grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 8px 14px; padding-top: 0; }
+  .jp34-sopa__marco { grid-row: 1 / -1; }
+  .jp34-sopa__canto { width: 34px; height: 34px; }
+  .jp34-sopa__fila span { padding: 1px; }
+  .jp34-sopa__visor { height: 42px; }
+  .jp34-sopa__visor .jp34-sopa__ayuda { font-size: 13px; }
+  .jp34-sopa__visor b { font-size: 18px; }
+  .jp34-sopa__lista { padding: 4px 8px; }
+  .jp34-sopa__lista b { font-size: 15px; }
+  .jp34-sopa__lista small { font-size: 13px; }
+}

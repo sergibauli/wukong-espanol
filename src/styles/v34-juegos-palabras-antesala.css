@@ -172,6 +172,3 @@ main.game-bg .jp34-ante .jp34-unidad__sello { color: #fff4d2; }
   .jp34-luna__vista { animation: none; }
   .jp34-ante * { transition: none !important; }
 }
-/* Mapa mental y Teatro envuelven la antesala en su propio marco: aquí no pinta nada */
-html.jp34-antesala .ja-raiz { padding: 0; margin: 0; max-width: none; min-height: 0; background: none; border: 0; }
-html.jp34-antesala .ja-raiz::before, html.jp34-antesala .ja-raiz::after { content: none; }

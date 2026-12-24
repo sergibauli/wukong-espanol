@@ -1,36 +1,24 @@
-// Mapa mental · 思维导图 — lienzo SVG con zoom, ramas de la unidad y fichas de vocabulario que se unen con flechas
+// Mapa mental · 思维导图 (v34): un árbol en maceta que crece. Dos retos (colgar cada palabra de su rama, unir español y chino)
+// y un lienzo libre con zoom, ramas y fichas donde el alumno dibuja su propio mapa y lo guarda como imagen.
 import * as React from "react";
 import { createPortal } from "react-dom";
-import {
-  CheckIcon,
-  PlusIcon,
-  MinusIcon,
-  LocateFixedIcon,
-  Trash2Icon,
-  DownloadIcon,
-  RotateCcwIcon,
-  ShuffleIcon,
-  PencilIcon,
-  XIcon,
-  Volume2Icon,
-  ChevronUpIcon,
-  ChevronDownIcon,
-} from "lucide-react";
+import { ArrowRightIcon, CheckIcon, PlusIcon, MinusIcon, LocateFixedIcon, Trash2Icon, DownloadIcon, RotateCcwIcon, ShuffleIcon, PencilIcon, XIcon, ChevronUpIcon, ChevronDownIcon, LeafIcon } from "lucide-react";
 import { useSound } from "../../lib/sound.jsx";
 import { speak } from "../../components/lesson/fx.js";
 import { addXp } from "../../lib/gamification.js";
-import { useContenidoJA, CabeceraJA, SelectorUnidadJA, chispasOro, barajar, reducido } from "./ja-comun.jsx";
+import { useContenidoJA, SelectorUnidadJA, chispasOro, barajar, reducido } from "./ja-comun.jsx";
 import { categoriaPorReglas, claveCategoria } from "../../lib/categoriaReglas.js";
 import CATEGORIAS_REVISADAS from "../../data/categorias-palabras.json";
-import "../../styles/v13-juegos-a.css";
-import "../../styles/v32-mapa.css";
-import { FondoMundo, useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, MonoReactivo } from "../../components/juegos/JuegoFx.jsx";
-import "../../styles/movil-juegos.css";
+import { MarcoPartida, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
+import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx } from "../../components/juegos/JuegoFx.jsx";
+import { Arbol, Paisaje, TintesMapa, cinta } from "../../components/juegos/ArbolMapa.jsx";
+import "../../styles/v34-juegos-palabras-letras.css";
+import "../../styles/v34-juegos-palabras-mapa.css";
 
 // ---------- Colores imperiales de los nodos ----------
 const COLORES = {
   laca: { fill: "#c8102e", stroke: "#f2c14e", text: "#fff8e7", sub: "#ffe08a", nombre: "Laca · 漆红" },
-  jade: { fill: "#1f6f5c", stroke: "#f2c14e", text: "#f3fff9", sub: "#d5f5e6", nombre: "Jade · 玉" },
+  jade: { fill: "#1d6339", stroke: "#f2c14e", text: "#f3fff9", sub: "#d5f5e6", nombre: "Jade · 玉" },
   oro: { fill: "#f2c14e", stroke: "#8f0c21", text: "#3b2416", sub: "#8f0c21", nombre: "Oro · 金" },
   tinta: { fill: "#3b2416", stroke: "#c8961e", text: "#fbf1d9", sub: "#f2c14e", nombre: "Tinta · 墨" },
   papel: { fill: "#fbf3df", stroke: "#c8961e", text: "#3b2416", sub: "#8f0c21", nombre: "Papel · 纸" },
@@ -102,62 +90,20 @@ function categoria(palabra) {
   return CATEGORIAS_REVISADAS[claveCategoria(palabra)] || categoriaPorReglas(palabra);
 }
 
-// ---------- Construcción de los mapas ----------
+// ---------- Mapa libre: disposición inicial y guardado ----------
 let contador = 0;
 const nuevoId = (p = "n") => `${p}${Date.now().toString(36)}${(contador++).toString(36)}`;
-const radial = (n, radio, inicio = -Math.PI / 2, fx = null) =>
-  Array.from({ length: n }, (_, i) => {
-    const angulo = n === 2 ? (i === 0 ? Math.PI : 0) : inicio + (Math.PI * 2 * i) / n;
-    return { x: Math.round(Math.cos(angulo) * radio * (fx ?? (n === 2 ? 0.95 : 1.25))), y: Math.round(Math.sin(angulo) * radio) };
-  });
-
-function mapaRamas(contenido, estrecho) {
-  const total = estrecho ? 6 : 8;
-  const porCategoria = {};
-  for (const palabra of contenido.vocabulario) (porCategoria[categoria(palabra)] ||= []).push(palabra);
-  const cats = Object.keys(CATEGORIAS).filter((c) => porCategoria[c]?.length);
-  // Ronda equilibrada: se reparte entre las categorías presentes
-  const elegidas = [];
-  const colas = cats.map((c) => barajar(porCategoria[c]));
-  for (let i = 0; elegidas.length < total && colas.some((q) => q.length); i++) {
-    const q = colas[i % colas.length];
-    if (q.length) elegidas.push(q.pop());
-  }
-  const radio = estrecho ? 150 : 210;
-  // En móvil, con dos ramas, una arriba y otra abajo (las palabras se colocan a su derecha)
-  const inicio = cats.length === 4 ? -Math.PI * 0.75 : -Math.PI / 2;
-  const posiciones = estrecho ? (cats.length === 2 ? [{ x: -40, y: -150 }, { x: -40, y: 150 }] : radial(cats.length, 140, inicio, 0.8)) : radial(cats.length, radio, inicio);
-  const nodos = [
-    { id: "centro", tipo: "centro", texto: contenido.titulo, sub: contenido.tituloChino, x: 0, y: 0, color: "laca", fijo: true },
-    ...cats.map((c, i) => ({ id: `rama-${c}`, tipo: "rama", texto: CATEGORIAS[c].es, sub: CATEGORIAS[c].zh, cat: c, x: posiciones[i].x, y: posiciones[i].y, color: COLORES_RAMA[i % 4] })),
-  ];
-  const aristas = cats.map((c) => ({ id: `fija-${c}`, de: "centro", a: `rama-${c}`, fija: true }));
-  const fichas = barajar(elegidas).map((palabra, i) => ({ id: `f${i}`, texto: palabra.espanol, sub: palabra.chino, cat: categoria(palabra), tipo: "palabra", habla: palabra.espanol }));
-  return { nodos, aristas, fichas, cats };
-}
-
-function mapaPares(contenido, estrecho) {
-  const total = estrecho ? 6 : 8;
-  const elegidas = barajar(contenido.vocabulario).slice(0, total);
-  const sepY = estrecho ? 62 : 74;
-  const altoTotal = (elegidas.length - 1) * sepY;
-  const xEs = estrecho ? -85 : -40;
-  const nodos = [
-    { id: "centro", tipo: "centro", texto: contenido.titulo, sub: contenido.tituloChino, x: estrecho ? 0 : -330, y: estrecho ? -altoTotal / 2 - 90 : 0, color: "laca", fijo: true },
-    ...elegidas.map((v, i) => ({ id: `es${i}`, tipo: "palabra", texto: v.espanol, sub: "", par: i, x: xEs, y: -altoTotal / 2 + i * sepY, color: "papel", habla: v.espanol })),
-  ];
-  const aristas = estrecho ? [] : elegidas.map((_, i) => ({ id: `fija-${i}`, de: "centro", a: `es${i}`, fija: true }));
-  const fichas = barajar(elegidas.map((v, i) => ({ id: `z${i}`, texto: v.chino, sub: "", par: i, tipo: "zh" })));
-  return { nodos, aristas, fichas };
-}
-
-function mapaLibreInicial(contenido) {
+/** Primer mapa: el título de la unidad en la base y un tema a cada lado, como un árbol. En el teléfono, dos columnas estrechas. */
+function mapaLibreInicial(contenido, estrecho) {
   const teoria = contenido.teoria.slice(0, 6);
-  const posiciones = radial(Math.max(teoria.length, 1), 200);
+  const filas = Math.ceil(teoria.length / 2);
   return {
     nodos: [
       { id: "centro", tipo: "centro", texto: contenido.titulo, sub: contenido.tituloChino, x: 0, y: 0, color: "laca" },
-      ...teoria.map((t, i) => ({ id: `t${i}`, tipo: "rama", texto: t.titulo, sub: t.tituloChino, x: posiciones[i].x, y: posiciones[i].y, color: COLORES_RAMA[i % 4] })),
+      ...teoria.map((t, i) => {
+        const fila = Math.floor(i / 2), lado = i % 2 ? 1 : -1;
+        return { id: `t${i}`, tipo: "rama", texto: t.titulo, sub: t.tituloChino, x: lado * (estrecho ? 104 : 330 - Math.abs(fila - (filas - 1) / 2) * 60), y: -(estrecho ? 122 : 84) - fila * (estrecho ? 108 : 104), color: COLORES_RAMA[i % 4] };
+      }),
     ],
     aristas: teoria.map((_, i) => ({ id: `a${i}`, de: "centro", a: `t${i}` })),
   };
@@ -179,8 +125,12 @@ function curva(a, b) {
   const c2 = b.eje === "x" ? { x: b.x + b.s * distancia, y: b.y } : b.eje === "y" ? { x: b.x, y: b.y + b.s * distancia } : b;
   return `M${a.x.toFixed(1)},${a.y.toFixed(1)} C${c1.x.toFixed(1)},${c1.y.toFixed(1)} ${c2.x.toFixed(1)},${c2.y.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
 }
-function rutaArista(origen, destino) {
-  return curva(lado(origen, destino), lado(destino, origen));
+/** Los cuatro puntos de la rama entre dos nodos */
+function puntosRama(origen, destino) {
+  const a = lado(origen, destino), b = lado(destino, origen);
+  const q = Math.max(30, Math.hypot(b.x - a.x, b.y - a.y) * 0.45);
+  const c = (n) => (n.eje === "x" ? [n.x + n.s * q, n.y] : [n.x, n.y + n.s * q]);
+  return [[a.x, a.y], c(a), c(b), [b.x, b.y]];
 }
 function nodoEn(nodos, p) {
   for (let i = nodos.length - 1; i >= 0; i--) {
@@ -222,62 +172,39 @@ function limites(nodos) {
   return { x0, y0, x1, y1 };
 }
 
-// ---------- Nodo SVG ----------
-const NodoSVG = React.memo(function NodoSVG({ nodo, seleccionado, estado, sacudir, conAsa }) {
+// ---------- Nodo SVG: placa esmaltada con filo de oro ----------
+const NodoSVG = React.memo(function NodoSVG({ nodo, seleccionado }) {
   const g = geometria(nodo);
   const c = COLORES[nodo.color] || COLORES.papel;
   const e = g.e;
-  const esCentro = nodo.tipo === "centro";
+  const caja = { x: -g.w / 2, y: -g.h / 2, width: g.w, height: g.h, rx: e.rx };
   const altoTexto = g.lineasEs.length * e.lh + g.lineasZh.length * e.lz;
   let y = -altoTexto / 2 + e.lh * 0.72;
-  const trazo = estado === "ok" ? "#f2c14e" : estado === "bad" ? "#c8102e" : c.stroke;
   return (
-    <g data-nodo={nodo.id} transform={`translate(${nodo.x},${nodo.y})`} className="ja-nodo">
-      <g className={`ja-nodo-cuerpo${seleccionado ? " is-sel" : ""}${estado ? ` is-${estado}` : ""}${sacudir ? " ja-sacude" : ""}`} key={sacudir || "q"}>
-        <rect x={-g.w / 2 + 3} y={-g.h / 2 + 5} width={g.w} height={g.h} rx={e.rx} fill="rgba(59,36,22,.28)" />
-        {seleccionado && <rect className="ja-sel-aro ja-solo-pantalla" x={-g.w / 2 - 6} y={-g.h / 2 - 6} width={g.w + 12} height={g.h + 12} rx={e.rx + 6} fill="none" />}
-        <rect x={-g.w / 2} y={-g.h / 2} width={g.w} height={g.h} rx={e.rx} fill={esCentro ? "url(#ja-grad-laca)" : c.fill} stroke={trazo} strokeWidth={esCentro ? 4 : estado ? 3.5 : 2.5} />
-        <rect x={-g.w / 2 + 4.5} y={-g.h / 2 + 4.5} width={g.w - 9} height={g.h - 9} rx={Math.max(4, e.rx - 4)} fill="none" stroke={c.stroke} strokeOpacity={esCentro ? 0.75 : 0.45} strokeWidth="1" />
-        {esCentro && (
-          <g className="ja-solo-pantalla" fill="#f2c14e">
-            <path d={`M${-g.w / 2 + 12},${-g.h / 2 + 12} l8,0 l-8,8 z`} />
-            <path d={`M${g.w / 2 - 12},${-g.h / 2 + 12} l-8,0 l8,8 z`} />
-            <path d={`M${-g.w / 2 + 12},${g.h / 2 - 12} l8,0 l-8,-8 z`} />
-            <path d={`M${g.w / 2 - 12},${g.h / 2 - 12} l-8,0 l8,-8 z`} />
-          </g>
-        )}
+    <g data-nodo={nodo.id} transform={`translate(${nodo.x},${nodo.y})`} className="jp34-nodo">
+      <g className={nodo.nuevo ? "jp34-nodo__cuerpo is-nuevo" : "jp34-nodo__cuerpo"}>
+        <rect {...caja} y={caja.y + 5} fill="#2a1208" fillOpacity="0.45" />
+        {seleccionado && <rect className="jp34-nodo__aro jp34-solo-pantalla" x={caja.x - 6} y={caja.y - 6} width={g.w + 12} height={g.h + 12} rx={e.rx + 6} fill="none" />}
+        <rect {...caja} fill={c.fill} />
+        <rect {...caja} fill="url(#jp34-n-luz)" stroke="url(#jp34-m-oro)" strokeWidth={nodo.tipo === "centro" ? 4 : 2.6} />
+        <rect x={caja.x + 5} y={caja.y + 5} width={g.w - 10} height={g.h - 10} rx={Math.max(4, e.rx - 5)} fill="none" stroke={c.stroke} strokeOpacity="0.4" />
         {g.lineasEs.map((l, i) => {
           const yy = y;
           y += e.lh;
-          return (
-            <text key={`e${i}`} x="0" y={yy} textAnchor="middle" fill={esCentro ? "#fff8e7" : c.text} style={{ font: e.es }}>
-              {l}
-            </text>
-          );
+          return <text key={`e${i}`} x="0" y={yy} textAnchor="middle" fill={c.text} style={{ font: e.es }}>{l}</text>;
         })}
         {g.lineasZh.map((l, i) => {
           const yy = y - e.lh + e.lz;
           y += e.lz;
-          return (
-            <text key={`z${i}`} x="0" y={yy} textAnchor="middle" fill={esCentro ? "#ffe08a" : c.sub} style={{ font: e.zh }}>
-              {l}
-            </text>
-          );
+          return <text key={`z${i}`} x="0" y={yy} textAnchor="middle" fill={c.sub} style={{ font: e.zh }}>{l}</text>;
         })}
-        {estado === "ok" && (
-          <g transform={`translate(${-g.w / 2},${-g.h / 2})`} className="ja-solo-pantalla">
-            <circle r="11" fill="#f2c14e" stroke="#8f0c21" strokeWidth="2" />
-            <path d="M-5,0 l3.5,4 l6.5,-7" fill="none" stroke="#8f0c21" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-        )}
       </g>
-      {conAsa && (
-        <g data-asa={nodo.id} className="ja-asa ja-solo-pantalla" transform={`translate(${g.w / 2},0)`}>
-          <circle r="22" fill="transparent" />
-          <circle className="ja-asa-punto" r="9" fill="#f2c14e" stroke="#8f0c21" strokeWidth="2.5" />
-          <path d="M-3.5,0 h7 M0,-3.5 v7" stroke="#8f0c21" strokeWidth="2" strokeLinecap="round" />
-        </g>
-      )}
+      {/* yema: se arrastra hasta otro nodo para hacer crecer una rama */}
+      <g data-asa={nodo.id} className="jp34-asa jp34-solo-pantalla" transform={`translate(${g.w / 2},0)`}>
+        <circle r="24" fill="transparent" />
+        <circle r="10" fill="#2f9a5e" stroke="#ffe08a" strokeWidth="2.5" />
+        <path d="M-4,0 h8 M0,-4 v8" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
     </g>
   );
 });
@@ -289,32 +216,33 @@ function ModalTexto({ inicial, onGuardar, onCerrar }) {
   const ref = React.useRef(null);
   React.useEffect(() => ref.current?.focus(), []);
   return createPortal(
-    <div className="ja-modal-fondo gm-no-adapt" onClick={onCerrar}>
+    <div className="jp34-modal gm-no-adapt" onClick={onCerrar}>
       <form
-        className="ja-modal"
+        className="jp34-modal__hoja"
         role="dialog"
         aria-modal="true"
         aria-label="Nodo de texto · 文本节点"
+        onKeyDown={(e) => e.key === "Escape" && onCerrar()}
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault();
           if (texto.trim()) onGuardar(texto.trim(), sub.trim());
         }}
       >
-        <button type="button" className="ja-modal-cerrar" onClick={onCerrar} aria-label="Cerrar · 关闭">
+        <button type="button" className="jp34-modal__cerrar" onClick={onCerrar} aria-label="Cerrar · 关闭">
           <XIcon size={20} />
         </button>
-        <p className="ja-modal-kicker">{inicial ? "Editar nodo · 编辑节点" : "Nuevo nodo · 新节点"}</p>
-        <label className="ja-campo">
+        <p className="jp34-modal__titulo">{inicial ? "Editar nodo · 编辑节点" : "Nuevo nodo · 新节点"}</p>
+        <label className="jp34-campo">
           <span>Texto en español · 西班牙语</span>
           <input ref={ref} value={texto} maxLength={80} onChange={(e) => setTexto(e.target.value)} placeholder="p. ej. Profesiones" />
         </label>
-        <label className="ja-campo">
+        <label className="jp34-campo">
           <span>Nota en chino (opcional) · 中文备注（可选）</span>
           <input value={sub} maxLength={40} onChange={(e) => setSub(e.target.value)} placeholder="例如：职业" />
         </label>
-        <button type="submit" className="ja-boton ja-boton-oro" disabled={!texto.trim()}>
-          <CheckIcon size={18} /> Guardar · 保存
+        <button type="submit" className="jp34-accion" disabled={!texto.trim()}>
+          <CheckIcon size={20} aria-hidden="true" /><span>Guardar · 保存</span>
         </button>
       </form>
     </div>,
@@ -324,130 +252,359 @@ function ModalTexto({ inicial, onGuardar, onCerrar }) {
 
 // ---------- Página ----------
 const MODOS = [
-  { id: "ramas", es: "Reto: ramas", zh: "分类挑战" },
-  { id: "pares", es: "Reto: parejas", zh: "中西配对" },
-  { id: "libre", es: "Mapa libre", zh: "自由创作" },
+  { id: "ramas", es: "Ramas", zh: "分类" },
+  { id: "pares", es: "Parejas", zh: "配对" },
+  { id: "libre", es: "Mi mapa", zh: "创作" },
 ];
 
 export default function MapaMentalPage() {
   const { contenido, elegir, quitar } = useContenidoJA();
   if (!contenido)
     return (
-      <div className="ja-raiz ja-mapa gm-no-adapt">
-        <SelectorUnidadJA
-          titulo="Mapa mental"
-          tituloZh="思维导图"
-          sello="图"
-          descripcion="Cuelga cada palabra de su rama, une español y chino o crea tu propio mapa. · 把词语挂到对应的分支，连接中西文，或自己画导图。"
-          onElegir={elegir}
-        />
-      </div>
+      <SelectorUnidadJA
+        titulo="Mapa mental"
+        tituloZh="思维导图"
+        sello="图"
+        descripcion="Cuelga cada palabra de su rama, une español y chino o crea tu propio mapa. · 把词语挂到对应的分支，连接中西文，或自己画导图。"
+        onElegir={elegir}
+      />
     );
   return <MapaMental key={contenido.numero} contenido={contenido} onCambiar={quitar} />;
 }
 
 function MapaMental({ contenido, onCambiar }) {
-  const { playCorrect, playWrong, playWin, playClick } = useSound();
-  const lienzoRef = React.useRef(null);
-  const svgRef = React.useRef(null);
-  const [tam, setTam] = React.useState({ w: 800, h: 520 });
-  const [medido, setMedido] = React.useState(false);
-  const estrecho = tam.w < 600;
   const hayCategorias = React.useMemo(() => new Set(contenido.vocabulario.map(categoria)).size >= 2, [contenido]);
   const [modo, setModo] = React.useState(hayCategorias ? "ramas" : "pares");
-  const [mapa, setMapa] = React.useState({ nodos: [], aristas: [] });
-  const [fichas, setFichas] = React.useState([]);
-  const [vista, setVista] = React.useState({ x: 400, y: 260, k: 1 });
-  const [sel, setSel] = React.useState(null); // {tipo:'nodo'|'arista', id}
-  const [cable, setCable] = React.useState(null); // conexión en curso {de, x, y}
-  const [fantasma, setFantasma] = React.useState(null); // ficha arrastrada {ficha, x, y}
-  const [resultado, setResultado] = React.useState(null);
-  const [sacudidas, setSacudidas] = React.useState({});
-  const [cajonAbierto, setCajonAbierto] = React.useState(true);
-  const [modal, setModal] = React.useState(null); // {inicial?, idEditar?}
   const [ronda, setRonda] = React.useState(0);
-  const premiados = React.useRef(new Set());
-  // Ronda: palabras falladas alguna vez y comprobaciones con errores (para las estrellas y el repaso)
-  const falladas = React.useRef(new Set());
-  const comprobacionesMal = React.useRef(0);
-  const [fin, setFin] = React.useState(null);
-  const fx = useJuegoFx({ inicio: ["¡Ordena las palabras en el mapa!", "把词语放到导图上！"] });
-  const vistaRef = React.useRef(vista);
-  vistaRef.current = vista;
-  const mapaRef = React.useRef(mapa);
-  mapaRef.current = mapa;
-  const libre = modo === "libre";
+  const [marco, setMarco] = React.useState({}); // marcador, progreso y acciones que pone cada modo
+  const { playClick } = useSound();
+  const comun = { contenido, ponerMarco: setMarco, onRonda: () => setRonda((r) => r + 1) };
+  return (
+    <MarcoPartida juego="mapa" titulo="Mapa mental" tituloZh="思维导图" onUnidad={() => {}} soloUnidad data-modo={modo} {...marco} fondo={<Paisaje />}>
+      <div className="jp34-mapa">
+        <div className="jp34-modos" role="group" aria-label="Modo · 模式">
+          {MODOS.filter((m) => m.id !== "ramas" || hayCategorias).map((m) => (
+            <button key={m.id} type="button" aria-pressed={modo === m.id} onClick={() => (playClick(), setMarco({}), setModo(m.id))}><b>{m.es}</b> <i lang="zh">{m.zh}</i></button>
+          ))}
+        </div>
+        {modo === "libre" ? <MapaLibre key={ronda} {...comun} /> : <Reto key={`${modo}${ronda}`} modo={modo} {...comun} onCambiar={onCambiar} />}
+      </div>
+    </MarcoPartida>
+  );
+}
 
-  // Tamaño del lienzo
+/** Tamaño de un elemento, al día */
+function useMedida() {
+  const ref = React.useRef(null);
+  const [tam, setTam] = React.useState(null);
   React.useLayoutEffect(() => {
-    const el = lienzoRef.current;
-    if (!el) return;
-    const medir = () => {
-      setTam({ w: el.clientWidth || 800, h: el.clientHeight || 520 });
-      setMedido(true);
-    };
+    const el = ref.current;
+    const medir = () => setTam({ w: el.clientWidth || 390, h: el.clientHeight || 400 });
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  return [ref, tam];
+}
 
+// ---------- Retos: colgar cada ficha de su rama ----------
+const ESMALTES = ["#b3122f", "#1d4a86", "#7a2a7e", "#94570a"];
+
+function prepararReto(contenido, modo) {
+  const total = window.innerWidth < 700 || window.innerHeight < 520 ? 6 : 8;
+  if (modo === "pares") {
+    const elegidas = barajar(contenido.vocabulario).slice(0, total);
+    return {
+      ramas: elegidas.map((v, i) => ({ id: `r${i}`, es: v.espanol, zh: "", clave: v.chino, cupo: 1 })),
+      fichas: barajar(elegidas.map((v, i) => ({ id: `z${i}`, texto: v.chino, lengua: "zh", clave: v.chino, es: v.espanol, zh: v.chino }))),
+    };
+  }
+  const porCategoria = {};
+  for (const palabra of contenido.vocabulario) (porCategoria[categoria(palabra)] ||= []).push(palabra);
+  const cats = Object.keys(CATEGORIAS).filter((c) => porCategoria[c]?.length);
+  // Ronda equilibrada: se reparte entre las categorías presentes
+  const elegidas = [];
+  const tope = window.innerHeight < 520 ? 4 : 5; // por rama, para que el racimo quepa entero
+  const colas = cats.map((c) => barajar(porCategoria[c]).slice(0, tope));
+  for (let i = 0; elegidas.length < total && colas.some((q) => q.length); i++) {
+    const q = colas[i % colas.length];
+    if (q.length) elegidas.push(q.pop());
+  }
+  return {
+    ramas: cats.map((c, i) => ({ id: `r${i}`, es: CATEGORIAS[c].es, zh: CATEGORIAS[c].zh, clave: c, cupo: elegidas.filter((p) => categoria(p) === c).length, esmalte: ESMALTES[i % 4] })),
+    fichas: barajar(elegidas).map((p, i) => ({ id: `f${i}`, texto: p.espanol, lengua: "es", clave: categoria(p), es: p.espanol, zh: p.chino })),
+  };
+}
+
+/** Sitio de cada rótulo en el hueco del árbol: en el teléfono, dos columnas; en ancho, en abanico */
+function repartir(n, { w, h }, porRama) {
+  const ancho = w >= 620;
+  const cols = ancho ? (n <= 4 ? n : Math.ceil(n / 2)) : 2;
+  const filas = Math.ceil(n / cols);
+  const margen = h < 330 ? 26 : ancho ? 66 : 46;
+  const util = h - margen - 8;
+  return Array.from({ length: n }, (_, i) => {
+    const fila = Math.floor(i / cols);
+    const enFila = fila === filas - 1 ? n - fila * cols : cols;
+    const col = i - fila * cols;
+    const centro = (enFila - 1) / 2;
+    const cae = ancho ? (Math.abs(col - centro) / Math.max(1, centro)) * (filas > 1 ? 34 : Math.min(120, h * 0.2)) : (col % 2) * Math.min(24, h * 0.04);
+    const colAncho = (w - 8) / cols;
+    const x = enFila === 1 && !ancho ? w * 0.27 : w / 2 + (col - centro) * colAncho;
+    return { x, y: margen + (util / filas) * fila + cae, ancho: Math.min(colAncho - 8, porRama === 1 ? 210 : 230) };
+  });
+}
+
+function Reto({ contenido, modo, ponerMarco, onRonda, onCambiar }) {
+  const { playCorrect, playWrong, playWin, playClick } = useSound();
+  const [{ ramas, fichas }] = React.useState(() => prepararReto(contenido, modo));
+  const [colgadas, setColgadas] = React.useState({}); // ficha → rama
+  const [elegida, setElegida] = React.useState(fichas[0]?.id);
+  const [falladas, setFalladas] = React.useState(() => new Set());
+  const [errores, setErrores] = React.useState(0);
+  const [racha, setRacha] = React.useState(0);
+  const [aviso, setAviso] = React.useState(null); // { bien, texto, zh }
+  const [mal, setMal] = React.useState(null); // { rama, n }
+  const [pulso, setPulso] = React.useState(null);
+  const [fantasma, setFantasma] = React.useState(null);
+  const [sobre, setSobre] = React.useState(null);
+  const [fin, setFin] = React.useState(false);
+  const [florido, setFlorido] = React.useState(false);
+  const [visto, setVisto] = React.useState(false); // ya vio el resultado: contempla su árbol
+  const [zonaRef, tam] = useMedida();
+  const relojes = React.useRef([]);
+  const luego = (ms, fn) => relojes.current.push(setTimeout(fn, ms));
+  React.useEffect(() => () => relojes.current.forEach(clearTimeout), []);
+  const fx = useJuegoFx({ inicio: ["", ""] });
+  const siguienteUnidad = useSiguienteUnidad(() => {});
+  const total = fichas.length;
+  const hechas = Object.keys(colgadas).length;
+  const libres = fichas.filter((f) => !colgadas[f.id]);
+  const activa = libres.find((f) => f.id === elegida) || libres[0];
+
+  React.useEffect(() => {
+    ponerMarco({
+      progreso: total ? hechas / total : 0,
+      marcador: [
+        { icono: <LeafIcon size={17} />, valor: `${hechas}/${total}`, es: "Palabras", zh: "词语", tono: "jade" },
+        { icono: <XIcon size={17} strokeWidth={3} />, valor: errores, es: "Fallos", zh: "错误", tono: "rojo" },
+      ],
+      acciones: [{ icono: <ShuffleIcon size={20} />, es: "Otras palabras", zh: "换一批词", onClick: () => (playClick(), onRonda()), disabled: florido && !visto }],
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hechas, errores, total, florido, visto, ponerMarco]);
+
+  const sitios = React.useMemo(() => (tam ? repartir(ramas.length, tam, ramas[0]?.cupo || 1) : []), [tam, ramas]);
+  const vista = ramas.map((r, i) => ({ ...r, ...sitios[i], hechas: Object.values(colgadas).filter((x) => x === r.id).length }));
+
+  const colgar = (ficha, idRama, desde) => {
+    if (!ficha || florido) return;
+    // si esa rama ya está llena y hay otra gemela con hueco (dos palabras con la misma traducción), va a la gemela
+    const tocada = ramas.find((r) => r.id === idRama);
+    const cabe = (r) => Object.values(colgadas).filter((x) => x === r.id).length < r.cupo;
+    const rama = tocada && !cabe(tocada) ? ramas.find((r) => r.clave === tocada.clave && cabe(r)) || tocada : tocada;
+    if (!rama || colgadas[ficha.id]) return;
+    if (rama.clave === ficha.clave) {
+      const nuevas = { ...colgadas, [ficha.id]: rama.id };
+      const completo = Object.keys(nuevas).length === total;
+      setColgadas(nuevas);
+      setPulso({ id: rama.id, n: Object.keys(nuevas).length });
+      setRacha((x) => x + 1);
+      setAviso({ bien: true, texto: ficha.es, zh: ficha.zh });
+      setElegida(libres.find((f) => f.id !== ficha.id)?.id);
+      playCorrect();
+      fx.acierto({ decir: false, desde, racha: racha + 1 });
+      speak(ficha.es, 0.9, "m");
+      addXp(completo ? 12 : 2); // 2 por palabra y 10 más al completar el árbol
+      if (completo) {
+        // El árbol entero florece antes de la pantalla final
+        luego(reducido() ? 50 : 900, () => {
+          setFlorido(true);
+          playWin();
+          fx.mono("trofeo");
+          const r = zonaRef.current?.getBoundingClientRect();
+          if (r) [0.25, 0.75, 0.5].forEach((x, i) => luego(i * 220, () => chispasOro(r.left + r.width * x, r.top + r.height * (0.25 + i * 0.1), 30)));
+        });
+        luego(reducido() ? 100 : 3500, () => setFin(true));
+      }
+    } else {
+      playWrong();
+      fx.fallo({});
+      setRacha(0);
+      setErrores((n) => n + 1);
+      setFalladas((s) => new Set(s).add(ficha.id));
+      setElegida(ficha.id);
+      setMal({ rama: rama.id, n: Date.now() });
+      setAviso(modo === "pares" ? { texto: `«${rama.es}» no es ${ficha.texto}`, zh: "不是一对，再试试" } : { texto: `«${ficha.texto}» no va en ${rama.es}`, zh: `不属于${rama.zh}` });
+    }
+  };
+
+  const elegir = (f) => {
+    setElegida(f.id);
+    setAviso(null);
+    if (f.lengua === "es") speak(f.texto, 0.9, "m");
+    else playClick();
+  };
+  // Tocar elige la ficha; arrastrarla hasta una rama la cuelga
+  const pulsar = (e, f) => {
+    if (e.button) return;
+    const inicio = { x: e.clientX, y: e.clientY };
+    let arrastra = false;
+    const ramaEn = (ev) => document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.("[data-rama]")?.dataset.rama || null;
+    const mover = (ev) => {
+      if (!arrastra && Math.hypot(ev.clientX - inicio.x, ev.clientY - inicio.y) > 8) {
+        arrastra = true;
+        setElegida(f.id);
+        setAviso(null);
+      }
+      if (arrastra) {
+        setFantasma({ f, x: ev.clientX, y: ev.clientY });
+        setSobre(ramaEn(ev));
+      }
+    };
+    const soltar = (ev) => {
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
+      setFantasma(null);
+      setSobre(null);
+      if (arrastra && ev.type === "pointerup") {
+        const r = ramaEn(ev);
+        if (r) colgar(f, r, { x: ev.clientX, y: ev.clientY });
+        // el clic que sigue a un arrastre no cuenta
+        const tragar = (c) => c.stopPropagation();
+        window.addEventListener("click", tragar, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener("click", tragar, true), 60);
+      }
+    };
+    window.addEventListener("pointermove", mover);
+    window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
+  };
+
+  const estrellas = Math.max(1, 3 - falladas.size);
+  return (
+    <>
+      <div className="jp34-bosque" ref={zonaRef} data-modo={modo} data-florido={florido || undefined}>
+        {tam && <Arbol w={tam.w} h={tam.h} ramas={vista} avance={total ? hechas / total : 0} pulso={pulso} florido={florido} />}
+        {tam && vista.map((r) => {
+          const suyas = fichas.filter((f) => colgadas[f.id] === r.id);
+          return (
+            <div key={r.id} data-rama={r.id} className={`jp34-rama${sobre === r.id ? " is-sobre" : ""}`} style={{ left: r.x, top: r.y, width: r.ancho, "--c": r.esmalte }} onClick={(e) => !e.target.closest("[data-colgada]") && colgar(activa, r.id, e.target)}>
+              <button key={mal?.rama === r.id ? mal.n : "q"} type="button" className={`jp34-rama__placa${mal?.rama === r.id ? " jp34-tiembla" : ""}`} data-largo={r.es.length > 15 || undefined}>
+                <b lang="es">{r.es}</b>{r.zh && <i lang="zh">{r.zh}</i>}
+              </button>
+              <ul>
+                {suyas.map((f) => (
+                  <li key={f.id}>
+                    <button type="button" data-colgada className="jp34-jade" onClick={() => speak(f.es, 0.85, "m")} aria-label={`${f.es}, ${f.zh}. Escuchar · 听`}>
+                      {modo === "ramas" && <b lang="es">{f.es}</b>}<i lang="zh">{f.zh}</i>
+                    </button>
+                  </li>
+                ))}
+                {Array.from({ length: r.cupo - suyas.length }, (_, i) => <li key={`h${i}`} className="is-hueco" aria-hidden="true"><span /></li>)}
+              </ul>
+            </div>
+          );
+        })}
+        {florido && !visto && <div className="jp34-petalos" aria-hidden="true">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ "--x": (i * 37) % 100, "--i": i, "--t": 2.4 + (i % 5) * 0.35 }} />)}</div>}
+      </div>
+
+      <div className="jp34-bandeja">
+        <div className="jp34-bandeja__aviso" data-tono={aviso ? (aviso.bien ? "bien" : "mal") : undefined} aria-live="polite">
+          <img key={fx.estado.mono.id} src={`./mono/${fx.estado.mono.pose}.webp`} alt="" aria-hidden="true" />
+          {florido ? <p><b>¡Tu árbol ha florecido!</b> <span lang="zh">你的树开花了！</span></p>
+            : aviso ? <p><b>{aviso.texto}</b> <span lang="zh">{aviso.zh}</span></p>
+              : modo === "ramas" ? <p>Cuelga <b>{activa?.texto}</b> en su rama <span lang="zh">把词语挂到对应的树枝</span></p>
+                : <p>Cuelga <b lang="zh">{activa?.texto}</b> en su palabra <span lang="zh">挂到对应的西语词</span></p>}
+        </div>
+        {visto ? <button type="button" className="jp34-accion" onClick={onRonda}><ShuffleIcon size={20} aria-hidden="true" /><span>Otra ronda · 再来一轮</span></button> : <div className="jp34-bandeja__fichas" role="group" aria-label="Fichas · 词卡">
+          {fichas.map((f, i) => (
+            <button key={f.id} type="button" className={`jp34-ficha${fantasma?.f.id === f.id ? " is-fuera" : ""}`} data-usada={!!colgadas[f.id] || undefined} disabled={!!colgadas[f.id]} aria-pressed={activa?.id === f.id} style={{ "--i": i }} onPointerDown={(e) => pulsar(e, f)} onClick={() => elegir(f)}>
+              <span lang={f.lengua}>{f.texto}</span>
+            </button>
+          ))}
+        </div>}
+      </div>
+
+      {fantasma && createPortal(<div className="jp34-fantasma" style={{ transform: `translate(${fantasma.x}px, ${fantasma.y}px)` }} aria-hidden="true"><span>{fantasma.f.texto}</span></div>, document.body)}
+      <CapaJuegoFx fx={fx} conMono={false} />
+      {fin && (
+        <PantallaFinal
+          estrellas={estrellas}
+          sello="图"
+          titulo={estrellas === 3 ? "¡Árbol perfecto!" : "¡Árbol completo!"}
+          tituloZh={estrellas === 3 ? "完美的导图！" : "导图完成了！"}
+          datos={[
+            { etiqueta: "Palabras · 词语", valor: total },
+            { etiqueta: "Fallos · 错误", valor: errores },
+            { etiqueta: "XP · 经验", valor: total * 2 + 10 },
+          ]}
+          repaso={fichas.map((f) => ({ es: f.es, zh: f.zh, ok: !falladas.has(f.id), conFallos: falladas.has(f.id) }))}
+        >
+          <BotonFx tono="oro" onClick={onRonda}><ShuffleIcon size={18} aria-hidden="true" /> Otra ronda · 再来一轮</BotonFx>
+          {siguienteUnidad && <BotonFx tono="laca" onClick={siguienteUnidad.jugar}><ArrowRightIcon size={18} aria-hidden="true" /> Unidad {siguienteUnidad.numero} · 下一单元</BotonFx>}
+          <BotonFx tono="claro" onClick={() => (setFin(false), setVisto(true))}><CheckIcon size={18} aria-hidden="true" /> Ver mi árbol · 看我的树</BotonFx>
+          <BotonFx tono="claro" onClick={onCambiar}>Otra unidad · 其他单元</BotonFx>
+        </PantallaFinal>
+      )}
+    </>
+  );
+}
+
+// ---------- Mapa libre: lienzo con zoom, ramas que se tienden de un nodo a otro y todas las palabras de la unidad ----------
+function MapaLibre({ contenido, ponerMarco, onRonda }) {
+  const { playCorrect, playWrong, playClick } = useSound();
+  const svgRef = React.useRef(null);
+  const [lienzoRef, medida] = useMedida();
+  const tam = medida || { w: 390, h: 500 };
+  const [mapa, setMapa] = React.useState({ nodos: [], aristas: [] });
+  const [fichas, setFichas] = React.useState([]);
+  const [vista, setVista] = React.useState({ x: 200, y: 400, k: 1 });
+  const [sel, setSel] = React.useState(null); // {tipo:'nodo'|'arista', id}
+  const [cable, setCable] = React.useState(null); // rama en curso {de, x, y}
+  const [fantasma, setFantasma] = React.useState(null); // ficha arrastrada {ficha, x, y}
+  const [cajonAbierto, setCajonAbierto] = React.useState(true);
+  const [modal, setModal] = React.useState(null); // {inicial?, idEditar?}
+  const vistaRef = React.useRef(vista);
+  vistaRef.current = vista;
+  const mapaRef = React.useRef(mapa);
+  mapaRef.current = mapa;
+
+  // Encuadra el mapa; en mapas muy grandes no baja del tamaño en que se lee
   const encuadrar = React.useCallback((nodos, w = tam.w, h = tam.h) => {
     const b = limites(nodos);
-    const margen = 40;
-    const k = Math.max(0.35, Math.min(w < 600 ? 1.25 : 1.55, (w - margen) / (b.x1 - b.x0 || 1), (h - margen) / (b.y1 - b.y0 || 1)));
+    const k = Math.max(w < 600 ? 0.62 : 0.5, Math.min(w < 600 ? 1.2 : 1.6, (w - 28) / (b.x1 - b.x0 || 1), (h - 40) / (b.y1 - b.y0 || 1)));
     setVista({ k, x: w / 2 - ((b.x0 + b.x1) / 2) * k, y: h / 2 - ((b.y0 + b.y1) / 2) * k });
   }, [tam.w, tam.h]);
 
-  // Construir el mapa al cambiar de modo o de ronda
+  // Carga el mapa guardado o el primero
+  const medido = !!medida;
   React.useEffect(() => {
     if (!medido) return;
-    setSel(null);
-    setResultado(null);
-    setSacudidas({});
-    setFin(null);
-    premiados.current = new Set();
-    falladas.current = new Set();
-    comprobacionesMal.current = 0;
-    if (modo === "libre") {
-      let guardado = null;
-      try {
-        guardado = JSON.parse(localStorage.getItem(claveLibre(contenido)) || "null");
-      } catch {}
-      const base = guardado?.nodos?.length ? guardado : mapaLibreInicial(contenido);
-      setMapa({ nodos: base.nodos, aristas: base.aristas || [] });
-      const usados = new Set(base.nodos.map((n) => n.vocab).filter(Boolean));
-      setFichas(contenido.vocabulario.map((v, i) => ({ id: `v${i}`, texto: v.espanol, sub: v.chino, tipo: "palabra", habla: v.espanol })).filter((f) => !usados.has(f.texto)));
-      encuadrar(base.nodos);
-    } else {
-      const construido = modo === "ramas" ? mapaRamas(contenido, estrecho) : mapaPares(contenido, estrecho);
-      setMapa({ nodos: construido.nodos, aristas: construido.aristas });
-      setFichas(construido.fichas);
-      // Deja sitio a las fichas que se van a colocar
-      const extra =
-        modo === "pares"
-          ? [{ ...construido.nodos[1], id: "x", x: estrecho ? 85 : 200, tipo: "zh", texto: "某某某" }]
-          : construido.nodos
-              .filter((n) => n.tipo === "rama" && !estrecho)
-              .map((n) => {
-                const dir = Math.abs(n.x) < 60 ? 1 : Math.sign(n.x);
-                return { id: "x", tipo: "palabra", texto: "xxxxxxxxxx", x: n.x + dir * (geometria(n).w / 2 + 120), y: n.y };
-              });
-      encuadrar([...construido.nodos, ...extra]);
-    }
+    let guardado = null;
+    try {
+      guardado = JSON.parse(localStorage.getItem(claveLibre(contenido)) || "null");
+    } catch {}
+    const base = guardado?.nodos?.length ? guardado : mapaLibreInicial(contenido, tam.w < 600);
+    setMapa({ nodos: base.nodos, aristas: base.aristas || [] });
+    const usados = new Set(base.nodos.map((n) => n.vocab).filter(Boolean));
+    setFichas(contenido.vocabulario.map((v, i) => ({ id: `v${i}`, texto: v.espanol, sub: v.chino, tipo: "palabra", habla: v.espanol })).filter((f) => !usados.has(f.texto)));
+    encuadrar(base.nodos);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modo, ronda, contenido, medido]);
+  }, [contenido, medido]);
 
   // Guardar el mapa libre
   React.useEffect(() => {
-    if (!libre || !mapa.nodos.length) return;
+    if (!mapa.nodos.length) return undefined;
     const t = setTimeout(() => {
       try {
         localStorage.setItem(claveLibre(contenido), JSON.stringify(mapa));
       } catch {}
     }, 300);
     return () => clearTimeout(t);
-  }, [mapa, libre, contenido]);
+  }, [mapa, contenido]);
 
   const aMundo = React.useCallback((cx, cy) => {
     const r = svgRef.current.getBoundingClientRect();
@@ -460,14 +617,11 @@ function MapaMental({ contenido, onCambiar }) {
     return { x: r.left + v.x + p.x * v.k, y: r.top + v.y + p.y * v.k };
   }, []);
 
-  const marcarCambio = () => setResultado((r) => (r ? { ...r, viejo: true } : r));
-
   const conectar = React.useCallback((de, a) => {
     if (!de || !a || de === a) return false;
     const { aristas } = mapaRef.current;
     if (aristas.some((x) => (x.de === de && x.a === a) || (x.de === a && x.a === de))) return false;
     setMapa((m) => ({ ...m, aristas: [...m.aristas, { id: nuevoId("a"), de, a, nueva: true }] }));
-    marcarCambio();
     return true;
   }, []);
 
@@ -560,11 +714,10 @@ function MapaMental({ contenido, onCambiar }) {
         const n = mapaRef.current.nodos.find((x) => x.id === g.id);
         if (n?.habla) speak(n.habla, 0.9, "m");
         else playClick?.();
-        if (n?.habla && modo !== "pares" && (n.zh || n.sub)) fx.cartel({ es: n.texto, zh: n.zh || n.sub, nota: "Palabra · 词语" });
         const ahora = Date.now();
-        if (libre && g.id === ultimoToque.current.id && ahora - ultimoToque.current.t < 380) setModal({ idEditar: g.id, inicial: n });
+        if (g.id === ultimoToque.current.id && ahora - ultimoToque.current.t < 380) setModal({ idEditar: g.id, inicial: n });
         ultimoToque.current = { id: g.id, t: ahora };
-      } else if (!g.fijo) marcarCambio();
+      }
     } else if (g.tipo === "toque-arista") {
       if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 8) setSel({ tipo: "arista", id: g.id });
     } else if (g.tipo === "pan" && !g.movido) setSel(null);
@@ -618,67 +771,50 @@ function MapaMental({ contenido, onCambiar }) {
     [tam.w, tam.h],
   );
 
-  // ---------- Fichas de la paleta ----------
-  const colocarFicha = React.useCallback(
-    (ficha, punto, nodoDestino) => {
-      const destino = nodoDestino && (libre || (modo === "ramas" ? nodoDestino.tipo === "rama" : nodoDestino.id.startsWith("es"))) ? nodoDestino : null;
-      let pos = punto;
-      if (destino) {
-        // Encima de un nodo (o con un nodo seleccionado): se coloca a su lado y se une
-        const g = geometria(destino);
-        const fuera = modo === "pares" || Math.abs(destino.x) < 60 ? 1 : Math.sign(destino.x);
-        const hermanos = mapaRef.current.aristas.filter((a) => !a.fija && (a.de === destino.id || a.a === destino.id)).length;
-        const propia = geometria({ tipo: ficha.tipo, texto: ficha.texto, sub: libre ? ficha.sub : "" });
-        pos = { x: destino.x + fuera * (g.w / 2 + 46 + propia.w / 2), y: destino.y + (modo === "pares" ? 0 : (hermanos % 4) * (propia.h + 8) - (propia.h + 8)) };
-      } else if (!pos) {
-        const v = vistaRef.current;
-        pos = { x: (tam.w / 2 - v.x) / v.k + Math.random() * 80 - 40, y: (tam.h / 2 - v.y) / v.k + Math.random() * 80 - 40 };
-      }
-      const geoFicha = geometria({ tipo: ficha.tipo, texto: ficha.texto, sub: libre ? ficha.sub : "" });
-      pos = huecoLibre(pos, geoFicha, mapaRef.current.nodos);
-      asegurarVisible(pos, geoFicha);
-      const nodo = { id: nuevoId("p"), tipo: ficha.tipo, texto: ficha.texto, sub: libre || modo === "ramas" ? "" : ficha.sub, x: Math.round(pos.x), y: Math.round(pos.y), color: modo === "pares" ? "jade" : "papel", cat: ficha.cat, par: ficha.par, habla: ficha.habla, zh: ficha.tipo === "zh" ? "" : ficha.sub, vocab: libre ? ficha.texto : undefined, nuevo: true };
-      if (libre) nodo.sub = ficha.sub;
-      setMapa((m) => ({ ...m, nodos: [...m.nodos, nodo] }));
-      setFichas((f) => f.filter((x) => x.id !== ficha.id));
-      if (destino) setTimeout(() => conectar(destino.id, nodo.id), 0);
-      marcarCambio();
-      if (ficha.habla) speak(ficha.habla, 0.9, "m");
-      else playClick?.();
-      // En «ramas» y «libre» se enseña el significado; en «parejas» sería dar la respuesta
-      if (modo !== "pares" && ficha.habla) fx.cartel({ es: ficha.texto, zh: ficha.sub, nota: "Palabra · 词语" });
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tam.w, tam.h, modo, libre, conectar, playClick, asegurarVisible],
-  );
+  // ---------- Fichas ----------
+  const colocarFicha = (ficha, punto, destino) => {
+    const geoFicha = geometria({ tipo: ficha.tipo, texto: ficha.texto, sub: ficha.sub });
+    let pos = punto;
+    if (destino) {
+      // Encima de un nodo (o con un nodo seleccionado): se coloca a su lado y se une
+      const fuera = Math.abs(destino.x) < 60 ? 1 : Math.sign(destino.x);
+      const hermanos = mapaRef.current.aristas.filter((a) => a.de === destino.id || a.a === destino.id).length;
+      pos = { x: destino.x + fuera * (geometria(destino).w / 2 + 46 + geoFicha.w / 2), y: destino.y + (hermanos % 4) * (geoFicha.h + 8) - (geoFicha.h + 8) };
+    } else if (!pos) {
+      const v = vistaRef.current;
+      pos = { x: (tam.w / 2 - v.x) / v.k + Math.random() * 80 - 40, y: (tam.h / 2 - v.y) / v.k + Math.random() * 80 - 40 };
+    }
+    pos = huecoLibre(pos, geoFicha, mapaRef.current.nodos);
+    asegurarVisible(pos, geoFicha);
+    const nodo = { id: nuevoId("p"), tipo: ficha.tipo, texto: ficha.texto, sub: ficha.sub, x: Math.round(pos.x), y: Math.round(pos.y), color: "papel", habla: ficha.habla, vocab: ficha.texto, nuevo: true };
+    setMapa((m) => ({ ...m, nodos: [...m.nodos, nodo] }));
+    setFichas((f) => f.filter((x) => x.id !== ficha.id));
+    if (destino) setTimeout(() => conectar(destino.id, nodo.id), 0);
+    speak(ficha.habla, 0.9, "m");
+  };
+  const nodoElegido = () => (sel?.tipo === "nodo" ? mapaRef.current.nodos.find((n) => n.id === sel.id) : null);
 
   const pulsarFicha = (e, ficha) => {
-    if (e.button !== undefined && e.button !== 0) return;
+    if (e.button) return;
     const inicio = { x: e.clientX, y: e.clientY };
     let arrastrando = false;
     const mover = (ev) => {
-      if (!arrastrando && Math.hypot(ev.clientX - inicio.x, ev.clientY - inicio.y) > 7) arrastrando = true;
-      if (arrastrando) {
-        ev.preventDefault();
-        setFantasma({ ficha, x: ev.clientX, y: ev.clientY });
-      }
+      if (Math.hypot(ev.clientX - inicio.x, ev.clientY - inicio.y) > 7) arrastrando = true;
+      if (arrastrando) setFantasma({ ficha, x: ev.clientX, y: ev.clientY });
     };
     const soltar = (ev) => {
       window.removeEventListener("pointermove", mover);
       window.removeEventListener("pointerup", soltar);
       window.removeEventListener("pointercancel", soltar);
       setFantasma(null);
-      if (!arrastrando) {
-        const seleccionado = sel?.tipo === "nodo" ? mapaRef.current.nodos.find((n) => n.id === sel.id) : null;
-        colocarFicha(ficha, null, seleccionado);
-        return;
-      }
+      if (ev.type === "pointercancel") return; // el dedo estaba deslizando la fila
+      if (!arrastrando) return colocarFicha(ficha, null, nodoElegido());
       const r = svgRef.current.getBoundingClientRect();
       if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
       const p = aMundo(ev.clientX, ev.clientY);
       colocarFicha(ficha, p, nodoEn(mapaRef.current.nodos, p));
     };
-    window.addEventListener("pointermove", mover, { passive: false });
+    window.addEventListener("pointermove", mover);
     window.addEventListener("pointerup", soltar);
     window.addEventListener("pointercancel", soltar);
   };
@@ -686,22 +822,17 @@ function MapaMental({ contenido, onCambiar }) {
   // ---------- Acciones ----------
   const borrar = React.useCallback(() => {
     if (!sel) return;
-    if (sel.tipo === "arista") {
-      const a = mapaRef.current.aristas.find((x) => x.id === sel.id);
-      if (!a || a.fija) return;
-      setMapa((m) => ({ ...m, aristas: m.aristas.filter((x) => x.id !== sel.id) }));
-    } else {
+    if (sel.tipo === "arista") setMapa((m) => ({ ...m, aristas: m.aristas.filter((x) => x.id !== sel.id) }));
+    else {
       const n = mapaRef.current.nodos.find((x) => x.id === sel.id);
-      if (!n || n.fijo || (!libre && !n.id.startsWith("p"))) return;
-      if (libre && n.tipo === "centro") return;
+      if (!n || n.tipo === "centro") return;
       setMapa((m) => ({ nodos: m.nodos.filter((x) => x.id !== n.id), aristas: m.aristas.filter((a) => a.de !== n.id && a.a !== n.id) }));
-      // La ficha vuelve a la paleta
-      if (n.id.startsWith("p") && (n.vocab || !libre)) setFichas((f) => [{ id: nuevoId("f"), texto: n.texto, sub: libre ? n.sub : n.tipo === "zh" ? "" : n.sub, tipo: n.tipo, cat: n.cat, par: n.par, habla: n.habla }, ...f]);
+      // La palabra vuelve a la bandeja
+      if (n.vocab) setFichas((f) => [{ id: nuevoId("f"), texto: n.texto, sub: n.sub, tipo: n.tipo, habla: n.habla }, ...f]);
     }
     setSel(null);
-    marcarCambio();
     playClick?.();
-  }, [sel, libre, playClick]);
+  }, [sel, playClick]);
 
   React.useEffect(() => {
     const tecla = (e) => {
@@ -723,8 +854,11 @@ function MapaMental({ contenido, onCambiar }) {
     if (modal?.idEditar) setMapa((m) => ({ ...m, nodos: m.nodos.map((n) => (n.id === modal.idEditar ? { ...n, texto, sub } : n)) }));
     else {
       const v = vistaRef.current;
-      const base = sel?.tipo === "nodo" ? mapaRef.current.nodos.find((n) => n.id === sel.id) : null;
-      const nodo = { id: nuevoId("p"), tipo: "libre", texto, sub, x: Math.round(base ? base.x + geometria(base).w / 2 + 120 : (tam.w / 2 - v.x) / v.k), y: Math.round(base ? base.y + 40 : (tam.h / 2 - v.y) / v.k + 60), color: "jade", nuevo: true };
+      const base = nodoElegido();
+      const geo = geometria({ tipo: "libre", texto, sub });
+      const pos = huecoLibre({ x: base ? base.x + geometria(base).w / 2 + 120 : (tam.w / 2 - v.x) / v.k, y: base ? base.y + 40 : (tam.h / 2 - v.y) / v.k + 60 }, geo, mapaRef.current.nodos);
+      asegurarVisible(pos, geo);
+      const nodo = { id: nuevoId("p"), tipo: "libre", texto, sub, x: Math.round(pos.x), y: Math.round(pos.y), color: "jade", nuevo: true };
       setMapa((m) => ({ ...m, nodos: [...m.nodos, nodo] }));
       if (base) setTimeout(() => conectar(base.id, nodo.id), 0);
       setSel({ tipo: "nodo", id: nodo.id });
@@ -737,86 +871,7 @@ function MapaMental({ contenido, onCambiar }) {
     try {
       localStorage.removeItem(claveLibre(contenido));
     } catch {}
-    setRonda((r) => r + 1);
-  };
-
-  // ---------- Comprobar el reto ----------
-  const comprobar = () => {
-    const { nodos, aristas } = mapaRef.current;
-    const porId = Object.fromEntries(nodos.map((n) => [n.id, n]));
-    const estadoArista = {};
-    const estadoNodo = {};
-    let aciertos = 0;
-    const colocados = nodos.filter((n) => n.id.startsWith("p"));
-    for (const n of colocados) {
-      const unidas = aristas.filter((a) => !a.fija && (a.de === n.id || a.a === n.id)).map((a) => ({ a, otro: porId[a.de === n.id ? a.a : a.de] }));
-      let bien = false;
-      let mal = false;
-      for (const { a, otro } of unidas) {
-        if (!otro) continue;
-        const correcta = modo === "ramas" ? otro.tipo === "rama" && otro.cat === n.cat : otro.par === n.par && otro.id !== n.id && otro.tipo !== "centro";
-        const relevante = modo === "ramas" ? otro.tipo === "rama" || otro.tipo === "palabra" : otro.tipo === "palabra" || otro.tipo === "zh";
-        if (!relevante) continue;
-        estadoArista[a.id] = correcta ? "ok" : "bad";
-        if (correcta) bien = true;
-        else mal = true;
-      }
-      const ok = bien && !mal;
-      estadoNodo[n.id] = ok ? "ok" : unidas.length ? "bad" : "bad";
-      if (ok) {
-        aciertos++;
-        if (modo === "pares") {
-          const es = nodos.find((x) => x.par === n.par && x.id.startsWith("es"));
-          if (es) estadoNodo[es.id] = "ok";
-        }
-      }
-    }
-    const total = colocados.length + fichas.length;
-    const nuevos = colocados.filter((n) => estadoNodo[n.id] === "ok" && !premiados.current.has(n.texto));
-    nuevos.forEach((n) => premiados.current.add(n.texto));
-    const completo = aciertos === total && total > 0;
-    let xp = nuevos.length * 2;
-    if (completo && !premiados.current.has("__bono")) {
-      premiados.current.add("__bono");
-      xp += 10;
-    }
-    if (xp) addXp(xp);
-    colocados.filter((n) => estadoNodo[n.id] !== "ok").forEach((n) => falladas.current.add(n.texto));
-    const estrellas = completo ? Math.max(1, 3 - comprobacionesMal.current) : aciertos / total >= 0.6 ? 2 : aciertos > 0 ? 1 : 0;
-    if (!completo) comprobacionesMal.current++;
-    const marca = Date.now();
-    setSacudidas(Object.fromEntries([...Object.entries(estadoNodo), ...Object.entries(estadoArista)].filter(([, v]) => v === "bad").map(([k]) => [k, marca])));
-    setResultado({ aciertos, total, xp, estrellas, completo, faltan: fichas.length, estadoArista, estadoNodo });
-    setSel(null);
-    if (completo) {
-      playWin?.();
-      fx.acierto({ desde: lienzoRef.current, decir: false });
-      fx.mono("trofeo", "¡Mapa perfecto!", "完美的导图！");
-      // Repaso de la ronda: cada palabra colocada con su traducción
-      const repaso = colocados.map((n) => {
-        if (n.tipo === "zh") {
-          const es = nodos.find((x) => x.par === n.par && x.id.startsWith("es"));
-          return { es: es?.texto || "", zh: n.texto, ok: !falladas.current.has(n.texto) };
-        }
-        return { es: n.texto, zh: n.zh || "", ok: !falladas.current.has(n.texto) };
-      });
-      setTimeout(() => setFin({ estrellas, xp, total, repaso, intentos: comprobacionesMal.current + 1 }), reducido() ? 0 : 900);
-      colocados.slice(0, 10).forEach((n, i) => setTimeout(() => {
-        const p = aPantalla(n);
-        chispasOro(p.x, p.y, 22);
-      }, i * 90));
-    } else if (aciertos) {
-      playCorrect?.();
-      fx.mono(aciertos / total >= 0.6 ? "guino" : "feliz", `¡${aciertos} de ${total} bien! Corrige las rojas.`, `对了 ${aciertos}/${total} 个！改正红色的。`);
-      colocados.filter((n) => estadoNodo[n.id] === "ok").slice(0, 6).forEach((n) => {
-        const p = aPantalla(n);
-        chispasOro(p.x, p.y, 14);
-      });
-      setTimeout(() => playWrong?.(), 350);
-    } else {
-      playWrong?.();
-      fx.fallo({});
-    }
+    onRonda();
   };
 
   // ---------- Exportar PNG ----------
@@ -824,7 +879,7 @@ function MapaMental({ contenido, onCambiar }) {
     const svg = svgRef.current;
     if (!svg) return;
     const copia = svg.cloneNode(true);
-    copia.querySelectorAll(".ja-solo-pantalla").forEach((el) => el.remove());
+    copia.querySelectorAll(".jp34-solo-pantalla").forEach((el) => el.remove());
     const capa = copia.querySelector("[data-capa]");
     const b = limites(mapaRef.current.nodos);
     const m = 40;
@@ -875,266 +930,85 @@ function MapaMental({ contenido, onCambiar }) {
     }
   };
 
+  const accionesRef = React.useRef({});
+  accionesRef.current = { exportar, reiniciarLibre };
+  React.useEffect(() => {
+    ponerMarco({
+      acciones: [
+        { icono: <DownloadIcon size={20} />, es: "Guardar como imagen", zh: "导出图片", onClick: () => accionesRef.current.exportar() },
+        { icono: <RotateCcwIcon size={20} />, es: "Empezar de nuevo", zh: "重置", onClick: () => accionesRef.current.reiniciarLibre() },
+      ],
+    });
+  }, [ponerMarco]);
+
   // ---------- Render ----------
   const porId = React.useMemo(() => Object.fromEntries(mapa.nodos.map((n) => [n.id, n])), [mapa.nodos]);
   const origenCable = cable ? porId[cable.de] : null;
-  const estadoA = resultado && !resultado.viejo ? resultado.estadoArista : {};
-  const estadoN = resultado && !resultado.viejo ? resultado.estadoNodo : {};
   const nodoSel = sel?.tipo === "nodo" ? porId[sel.id] : null;
-  const puedeBorrar = sel && (sel.tipo === "arista" ? !mapa.aristas.find((a) => a.id === sel.id)?.fija : nodoSel && !nodoSel.fijo && nodoSel.tipo !== "centro" && (libre || nodoSel.id.startsWith("p")));
-  const instrucciones = {
-    ramas: ["Arrastra cada palabra junto a su rama gramatical y únela con una flecha.", "把每个词拖到正确的词类分支旁，并用箭头连接。"],
-    pares: ["Arrastra cada ficha china junto a su palabra española y únelas.", "把每个中文卡片拖到对应的西班牙语单词旁并连线。"],
-    libre: ["Crea tu propio mapa: añade palabras y notas, colorea, mueve y une con flechas.", "创作你自己的导图：添加词语和笔记，上色、移动并连线。"],
-  }[modo];
+  const puedeBorrar = sel && (sel.tipo === "arista" || (nodoSel && nodoSel.tipo !== "centro"));
 
   return (
-    <div className="ja-raiz ja-mapa mm2 gm-no-adapt">
-      <FondoMundo nivel={contenido.nivel} />
-      <CabeceraJA titulo="Mapa mental" tituloZh="思维导图" sello="图" contenido={contenido} onCambiar={onCambiar} />
-
-      <div className="ja-modos" role="tablist" aria-label="Modo · 模式">
-        {MODOS.filter((m) => m.id !== "ramas" || hayCategorias).map((m) => (
-          <button key={m.id} type="button" role="tab" aria-selected={modo === m.id} className={`ja-modo${modo === m.id ? " is-on" : ""}`} onClick={() => setModo(m.id)}>
-            <b>{m.es}</b>
-            <small>{m.zh}</small>
-          </button>
-        ))}
-      </div>
-
-      <p className="ja-instruccion">
-        <span>{instrucciones[0]}</span>
-        <span lang="zh">{instrucciones[1]}</span>
-      </p>
-
-      <div className={`ja-mesa${cajonAbierto ? " cajon-abierto" : ""}`}>
-        <div className="ja-lienzo" ref={lienzoRef}>
-          <span className="mm2-marca" aria-hidden="true" translate="no">
-            图
-          </span>
-          <svg
-            ref={svgRef}
-            className={`ja-svg${cable ? " is-cableando" : ""}`}
-            width={tam.w}
-            height={tam.h}
-            onPointerDown={alPulsar}
-            onPointerMove={alMover}
-            onPointerUp={alSoltar}
-            onPointerCancel={alSoltar}
-            role="application"
-            aria-label="Lienzo del mapa mental · 思维导图画布"
-          >
-            <defs>
-              <pattern id="ja-puntos" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform={`translate(${vista.x},${vista.y}) scale(${vista.k})`}>
-                <circle cx="14" cy="14" r="1.4" fill="#8a6a3f" fillOpacity=".35" />
-              </pattern>
-              <radialGradient id="ja-grad-laca" cx="50%" cy="35%" r="75%">
-                <stop offset="0" stopColor="#e2283f" />
-                <stop offset=".6" stopColor="#c8102e" />
-                <stop offset="1" stopColor="#8f0c21" />
-              </radialGradient>
-              <marker id="ja-flecha" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-                <path d="M1,1 L11,6 L1,11 L4,6 z" fill="#8a5a2b" />
-              </marker>
-              <marker id="ja-flecha-ok" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-                <path d="M1,1 L11,6 L1,11 L4,6 z" fill="#c8961e" />
-              </marker>
-              <marker id="ja-flecha-bad" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-                <path d="M1,1 L11,6 L1,11 L4,6 z" fill="#c8102e" />
-              </marker>
-            </defs>
-            <rect data-fondo="" className="mm2-fondo-svg" x="0" y="0" width={tam.w} height={tam.h} fill="#f6ead0" />
-            <rect className="ja-solo-pantalla" x="0" y="0" width={tam.w} height={tam.h} fill="url(#ja-puntos)" />
-            <g data-capa="" transform={`translate(${vista.x},${vista.y}) scale(${vista.k})`}>
-              {mapa.aristas.map((a) => {
-                const de = porId[a.de];
-                const hacia = porId[a.a];
-                if (!de || !hacia) return null;
-                const d = rutaArista(de, hacia);
-                const est = estadoA[a.id];
-                const elegida = sel?.tipo === "arista" && sel.id === a.id;
-                return (
-                  <g key={a.id} data-arista={a.id} className={`ja-arista${est ? ` is-${est}` : ""}${elegida ? " is-sel" : ""}${a.fija ? " is-fija" : ""}`}>
-                    <path className="ja-solo-pantalla" d={d} stroke="transparent" strokeWidth="18" fill="none" />
-                    {elegida && <path className="ja-solo-pantalla ja-arista-halo" d={d} fill="none" />}
-                    <path
-                      key={est && sacudidas[a.id] ? sacudidas[a.id] : "l"}
-                      className={`ja-arista-linea${a.nueva ? " is-nueva" : ""}${est === "bad" ? " ja-sacude" : ""}`}
-                      d={d}
-                      fill="none"
-                      stroke={est === "ok" ? "#c8961e" : est === "bad" ? "#c8102e" : a.fija ? "#b0894f" : "#8a5a2b"}
-                      strokeWidth={est ? 4 : a.fija ? 3 : 2.6}
-                      strokeDasharray={a.fija ? "2 7" : undefined}
-                      strokeLinecap="round"
-                      markerEnd={a.fija ? undefined : `url(#ja-flecha${est ? `-${est}` : ""})`}
-                      pathLength={a.nueva && !a.fija ? 1 : undefined}
-                    />
-                  </g>
-                );
-              })}
-              {origenCable && (
-                <path className="ja-cable ja-solo-pantalla" d={curva(lado(origenCable, cable), { x: cable.x, y: cable.y, eje: "p" })} fill="none" stroke="#c8102e" strokeWidth="3" strokeDasharray="7 6" markerEnd="url(#ja-flecha-bad)" />
-              )}
-              {mapa.nodos.map((n) => (
-                <NodoSVG key={n.id} nodo={n} seleccionado={sel?.tipo === "nodo" && sel.id === n.id} estado={estadoN[n.id]} sacudir={estadoN[n.id] === "bad" ? sacudidas[n.id] : 0} conAsa={libre || n.tipo !== "centro"} />
-              ))}
-            </g>
-          </svg>
-
-          {/* El Rey Mono vive en la esquina del pergamino para no tapar las fichas */}
-          {!fin && (
-            <div className="mm2-mono">
-              <MonoReactivo mono={fx.estado.mono} />
-            </div>
-          )}
-
-          <div className="ja-zoom" role="group" aria-label="Zoom">
-            <button type="button" onClick={() => zoom(1.2)} aria-label="Acercar · 放大" title="Acercar · 放大">
-              <PlusIcon size={20} />
-            </button>
-            <button type="button" onClick={() => zoom(1 / 1.2)} aria-label="Alejar · 缩小" title="Alejar · 缩小">
-              <MinusIcon size={20} />
-            </button>
-            <button type="button" onClick={() => encuadrar(mapa.nodos)} aria-label="Centrar · 居中" title="Centrar · 居中">
-              <LocateFixedIcon size={20} />
-            </button>
-          </div>
-
-          {resultado && !resultado.viejo && !fin && (
-            <div className={`ja-resultado${resultado.completo ? " is-completo" : ""}`} role="status">
-              <img src={resultado.completo ? "./mono/trofeo.webp" : resultado.aciertos ? "./mono/feliz.webp" : "./mono/serio.webp"} alt="" aria-hidden="true" />
-              <div>
-                <div className="ja-estrellas" aria-label={`${resultado.estrellas} estrellas`}>
-                  {[0, 1, 2].map((i) => (
-                    <span key={i} className={i < resultado.estrellas ? "is-on" : ""} style={{ animationDelay: `${i * 0.15}s` }}>
-                      ★
-                    </span>
-                  ))}
-                </div>
-                <b>
-                  {resultado.aciertos}/{resultado.total} correctas · 正确
-                </b>
-                <small>
-                  {resultado.completo ? "¡Mapa perfecto! · 完美！" : resultado.faltan ? `Faltan ${resultado.faltan} fichas · 还剩 ${resultado.faltan} 个` : "Corrige las rojas · 改正红色的连线"}
-                  {resultado.xp ? ` · +${resultado.xp} XP` : ""}
-                </small>
-              </div>
-              {resultado.completo && (
-                <button type="button" className="ja-boton ja-boton-oro" onClick={() => setRonda((r) => r + 1)}>
-                  <ShuffleIcon size={18} /> Otra ronda · 再来
-                </button>
-              )}
-            </div>
-          )}
+    <>
+      <div className="jp34-lienzo" ref={lienzoRef}>
+        <svg ref={svgRef} className={cable ? "is-cableando" : undefined} width={tam.w} height={tam.h} onPointerDown={alPulsar} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar} role="application" aria-label="Lienzo del mapa mental · 思维导图画布">
+          <TintesMapa />
+          <defs>
+            <pattern id="jp34-n-seda" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform={`translate(${vista.x},${vista.y}) scale(${vista.k})`}><path d="M22 4 L40 22 L22 40 L4 22Z M22 14 L30 22 L22 30 L14 22Z" fill="none" stroke="#a9834a" strokeOpacity="0.17" /></pattern>
+            <linearGradient id="jp34-n-luz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.28" /><stop offset="0.45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.22" /></linearGradient>
+          </defs>
+          <rect data-fondo="" x="0" y="0" width={tam.w} height={tam.h} fill="#f3e4c1" />
+          <rect className="jp34-solo-pantalla" x="0" y="0" width={tam.w} height={tam.h} fill="url(#jp34-n-seda)" />
+          <g data-capa="" transform={`translate(${vista.x},${vista.y}) scale(${vista.k})`}>
+            {mapa.aristas.map((a) => {
+              const de = porId[a.de], hacia = porId[a.a];
+              if (!de || !hacia) return null;
+              const p = puntosRama(de, hacia);
+              const elegida = sel?.tipo === "arista" && sel.id === a.id;
+              return (
+                <g key={a.id} data-arista={a.id} className="jp34-tallo">
+                  <path className="jp34-solo-pantalla" d={cinta(p, 30, 30, 0)} fill="transparent" />
+                  {elegida && <path className="jp34-solo-pantalla" d={cinta(p, 24, 14, 0)} fill="#ffcf4a" />}
+                  <path d={cinta(p, de.tipo === "centro" ? 17 : 10, de.tipo === "centro" ? 7 : 5)} fill="url(#jp34-m-rama)" stroke="#3a1a0a" strokeWidth="1" />
+                </g>
+              );
+            })}
+            {origenCable && <path className="jp34-solo-pantalla" d={curva(lado(origenCable, cable), { x: cable.x, y: cable.y, eje: "p" })} fill="none" stroke="#2f9a5e" strokeWidth="6" strokeDasharray="2 12" strokeLinecap="round" />}
+            {mapa.nodos.map((n) => <NodoSVG key={n.id} nodo={n} seleccionado={sel?.tipo === "nodo" && sel.id === n.id} />)}
+          </g>
+        </svg>
+        <div className="jp34-zoom" role="group" aria-label="Zoom · 缩放">
+          <button type="button" onClick={() => zoom(1.2)} aria-label="Acercar · 放大"><PlusIcon size={22} aria-hidden="true" /></button>
+          <button type="button" onClick={() => zoom(1 / 1.2)} aria-label="Alejar · 缩小"><MinusIcon size={22} aria-hidden="true" /></button>
+          <button type="button" onClick={() => encuadrar(mapa.nodos)} aria-label="Centrar · 居中"><LocateFixedIcon size={22} aria-hidden="true" /></button>
         </div>
-
-        <aside className="ja-paleta" aria-label="Fichas · 词卡">
-          <button type="button" className="ja-paleta-asa" onClick={() => setCajonAbierto((a) => !a)} aria-expanded={cajonAbierto}>
-            {cajonAbierto ? <ChevronDownIcon size={18} /> : <ChevronUpIcon size={18} />}
-            <span>
-              Fichas · 词卡 <em>{fichas.length}</em>
-            </span>
-          </button>
-          <div className="ja-paleta-cuerpo">
-            <div className="ja-herramientas">
-              {libre ? (
-                <>
-                  <button type="button" className="ja-herr" onClick={() => setModal({})} title="Añadir nodo · 添加节点">
-                    <PlusIcon size={18} /> <span>Nodo · 节点</span>
-                  </button>
-                  <button type="button" className="ja-herr" disabled={!nodoSel} onClick={() => setModal({ idEditar: nodoSel.id, inicial: nodoSel })} title="Editar · 编辑">
-                    <PencilIcon size={18} /> <span>Editar · 编辑</span>
-                  </button>
-                  <div className="ja-colores" role="group" aria-label="Color · 颜色">
-                    {["laca", "jade", "oro", "tinta", "papel"].map((c) => (
-                      <button key={c} type="button" className={`ja-color ja-color-${c}${nodoSel?.color === c ? " is-on" : ""}`} disabled={!nodoSel || nodoSel.tipo === "centro"} onClick={() => pintar(c)} title={COLORES[c].nombre} aria-label={COLORES[c].nombre} />
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <button type="button" className="ja-boton ja-boton-laca ja-comprobar" onClick={comprobar} disabled={mapa.nodos.every((n) => !n.id.startsWith("p"))}>
-                    <CheckIcon size={20} /> Comprobar · 检查
-                  </button>
-                  <button type="button" className="ja-herr" onClick={() => setRonda((r) => r + 1)} title="Nueva ronda · 新一轮">
-                    <ShuffleIcon size={18} /> <span>Nueva · 新一轮</span>
-                  </button>
-                </>
-              )}
-              <button type="button" className="ja-herr" disabled={!puedeBorrar} onClick={borrar} title="Borrar selección · 删除所选">
-                <Trash2Icon size={18} /> <span>Borrar · 删除</span>
-              </button>
-              {libre && (
-                <>
-                  <button type="button" className="ja-herr" onClick={exportar} title="Exportar PNG · 导出图片">
-                    <DownloadIcon size={18} /> <span>PNG · 导出图片</span>
-                  </button>
-                  <button type="button" className="ja-herr" onClick={reiniciarLibre} title="Reiniciar · 重置">
-                    <RotateCcwIcon size={18} /> <span>Reiniciar · 重置</span>
-                  </button>
-                </>
-              )}
-            </div>
-            <div className="ja-fichas">
-              {fichas.length === 0 && <p className="ja-fichas-vacio">{libre ? "¡Todas las palabras están en tu mapa! · 所有词语都在导图上了！" : "Todas colocadas: pulsa «Comprobar». · 全部放好了：点击「检查」。"}</p>}
-              {fichas.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={`ja-ficha ja-ficha-${f.tipo}${fantasma?.ficha.id === f.id ? " is-fuera" : ""}`}
-                  onPointerDown={(e) => pulsarFicha(e, f)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      colocarFicha(f, null, sel?.tipo === "nodo" ? porId[sel.id] : null);
-                    }
-                  }}
-                  title="Arrastra al lienzo o toca para colocar · 拖到画布或点击放置"
-                >
-                  <b lang={f.tipo === "zh" ? "zh" : "es"}>{f.texto}</b>
-                  {f.sub && libre && <small lang="zh">{f.sub}</small>}
-                  {f.habla && <Volume2Icon size={14} aria-hidden="true" className="ja-ficha-voz" />}
-                </button>
-              ))}
-            </div>
-          </div>
-        </aside>
       </div>
 
-      {fantasma &&
-        createPortal(
-          <div className="ja-fantasma gm-no-adapt" style={{ transform: `translate(${fantasma.x}px, ${fantasma.y}px)` }} aria-hidden="true">
-            <b>{fantasma.ficha.texto}</b>
-          </div>,
-          document.body,
+      <div className="jp34-bandeja jp34-bandeja--libre">
+        <div className="jp34-herramientas" data-nodo={(nodoSel && nodoSel.tipo !== "centro") || undefined}>
+          <button type="button" className="jp34-herramienta" onClick={() => setModal({})}><PlusIcon size={20} strokeWidth={3} aria-hidden="true" /><span>Idea · 想法</span></button>
+          {nodoSel && <button type="button" className="jp34-herramienta" onClick={() => setModal({ idEditar: nodoSel.id, inicial: nodoSel })} aria-label="Editar · 编辑"><PencilIcon size={20} aria-hidden="true" /></button>}
+          {puedeBorrar && <button type="button" className="jp34-herramienta" onClick={borrar} aria-label="Borrar · 删除"><Trash2Icon size={20} aria-hidden="true" /></button>}
+          {nodoSel && nodoSel.tipo !== "centro" ? (
+            <div className="jp34-colores" role="group" aria-label="Color · 颜色">
+              {Object.entries(COLORES).map(([c, v]) => <button key={c} type="button" aria-pressed={nodoSel.color === c} onClick={() => pintar(c)} aria-label={v.nombre}><span style={{ background: v.fill }} /></button>)}
+            </div>
+          ) : !sel && <p>Toca una palabra para añadirla <span lang="zh">点词语添加</span></p>}
+          <button type="button" className="jp34-herramienta jp34-herramienta--cajon" onClick={() => setCajonAbierto((a) => !a)} aria-expanded={cajonAbierto} aria-label={`Palabras · 词语 (${fichas.length})`}><b>{fichas.length}</b>{cajonAbierto ? <ChevronDownIcon size={20} aria-hidden="true" /> : <ChevronUpIcon size={20} aria-hidden="true" />}</button>
+        </div>
+        {cajonAbierto && (
+          <div className="jp34-bandeja__fichas" role="group" aria-label="Palabras · 词语">
+            {fichas.length === 0 && <p>¡Todas las palabras están en tu mapa! · 所有词语都在导图上了！</p>}
+            {fichas.map((f) => (
+              <button key={f.id} type="button" className={`jp34-ficha${fantasma?.ficha.id === f.id ? " is-fuera" : ""}`} onPointerDown={(e) => pulsarFicha(e, f)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); colocarFicha(f, null, nodoElegido()); } }}>
+                <span lang="es">{f.texto}<small lang="zh">{f.sub}</small></span>
+              </button>
+            ))}
+          </div>
         )}
+      </div>
+
+      {fantasma && createPortal(<div className="jp34-fantasma" style={{ transform: `translate(${fantasma.x}px, ${fantasma.y}px)` }} aria-hidden="true"><span>{fantasma.ficha.texto}</span></div>, document.body)}
       {modal && <ModalTexto inicial={modal.inicial} onGuardar={guardarModal} onCerrar={() => setModal(null)} />}
-      <CapaJuegoFx fx={fx} conMono={false} />
-      {fin && (
-        <PantallaFinal
-          estrellas={fin.estrellas}
-          sello="图"
-          titulo={fin.estrellas === 3 ? "¡Mapa perfecto!" : "¡Mapa completo!"}
-          tituloZh={fin.estrellas === 3 ? "完美的导图！" : "导图完成了！"}
-          datos={[
-            { etiqueta: "Palabras · 词语", valor: fin.total },
-            { etiqueta: "Intentos · 尝试", valor: fin.intentos },
-            { etiqueta: "XP · 经验", valor: `+${fin.xp}` },
-          ]}
-          repaso={fin.repaso}
-        >
-          <BotonFx tono="oro" onClick={() => setRonda((r) => r + 1)}>
-            <ShuffleIcon size={18} aria-hidden="true" /> Otra ronda · 再来一轮
-          </BotonFx>
-          <BotonFx tono="laca" onClick={() => setFin(null)}>
-            <CheckIcon size={18} aria-hidden="true" /> Ver mi mapa · 看我的导图
-          </BotonFx>
-          <BotonFx tono="claro" onClick={onCambiar}>
-            Otra unidad · 其他单元
-          </BotonFx>
-        </PantallaFinal>
-      )}
-    </div>
+    </>
   );
 }
-

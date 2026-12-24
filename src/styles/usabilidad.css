@@ -13,7 +13,6 @@
 
 /* ---------- Objetivos táctiles de 44 px en partidas (teléfono) ---------- */
 @media (max-width: 1023px) {
-  .j3.j3.j3 .sp-pista { width: 44px; height: 44px; }
   .scr2-oir.scr2-oir { min-width: 44px; min-height: 44px; }
   .j3.j3 .uno-accion.uno-accion { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 }
@@ -175,7 +174,6 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
   .dx-buscar.dx-buscar input { min-height: 0; }
   .dx-sorpresa.dx-sorpresa { min-width: 44px; }
   main input[type="search"], main input[placeholder^="Buscar"] { min-height: 44px; }
-  .ud-btn-laca.ud-btn-laca { min-height: 44px; }
 }
 
 /* ---------- Elegir unidad de un juego · móvil en horizontal (844×390) ----------

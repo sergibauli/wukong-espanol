@@ -14,10 +14,10 @@
   from { stroke-dashoffset: 0; }
   to { stroke-dashoffset: 110; }
 }
-.jh-card:hover .jh-poster--turbo-kart .jh-tk-kart {
+.jp34-hueco.is-on .jh-poster--turbo-kart .jh-tk-kart {
   transform: translateX(10px);
 }
 @media (prefers-reduced-motion: reduce) {
   .jh-poster--turbo-kart .jh-tk-lineas line { animation: none; }
-  .jh-card:hover .jh-poster--turbo-kart .jh-tk-kart { transform: none; }
+  .jp34-hueco.is-on .jh-poster--turbo-kart .jh-tk-kart { transform: none; }
 }

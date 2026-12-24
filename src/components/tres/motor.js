@@ -84,7 +84,9 @@ class Motor {
   latido = (t) => {
     this.cuadro = 0;
     if (this.perdido || document.hidden) return;
-    const dt = this.antes ? Math.min(0.05, (t - this.antes) / 1000) : 1 / 60;
+    // Tiempo real: en un equipo lento se saltan fotogramas, no se alarga la animación. Tope de 0,2 s, que evita el brinco
+    // al volver a la pestaña y mantiene estables las escenas que suman velocidad × dt sin partir el paso.
+    const dt = this.antes ? Math.min(0.2, (t - this.antes) / 1000) : 1 / 60;
     let sigue = false;
     for (const v of this.vistas) {
       if (!v.visible) continue;
