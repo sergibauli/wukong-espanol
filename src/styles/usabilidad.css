@@ -159,9 +159,6 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
 }
 
 /* Lección: «Salir» (42 px) y «Escuchar» de las preguntas (39–40 px) a 44 px de zona táctil */
-.lp-root .lp-close.lp-close { width: 44px; height: 44px; }
-.lp-root .ej-oir, .lp-root .ej-gong__btn { min-width: 44px; min-height: 44px; }
-.lp-root .ej-pista-btn { min-height: 44px; }
 
 /* Sala de examen y Mi progreso en pantallas táctiles: navegación entre preguntas, tamaño de letra y filtros a 44 px */
 @media (pointer: coarse) {
