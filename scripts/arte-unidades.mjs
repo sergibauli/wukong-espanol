@@ -1,9 +1,9 @@
-// Imágenes de Unidades (lista y entrada): objetos con volumen, puerta de luna, muro de laca, medallones y edificios, hechos una vez con
-// Three.js y guardados en public/theme/unidades/. En la app no hay WebGL: solo estas imágenes, que se mueven con transform.
+// La puerta de luna, sus hojas y los medallones de Unidades, hechos una vez con Three.js y guardados en public/theme/unidades/.
+// (El lago, el puente, la nube y los tesoros salen de Blender: scripts/unidades-arte/.)
 //   NODE_PATH=$(npm root -g) node scripts/arte-unidades.mjs              todas
-//   node scripts/arte-unidades.mjs piezas/avion mini/27 edificios          las que empiecen así     --faltan  solo las que no existen
+//   node scripts/arte-unidades.mjs mini/27 puerta                         las que empiecen así     --faltan  solo las que no existen
 //   --url=http://127.0.0.1:5173  usa un Vite ya en marcha (si no, abre uno)
-// Al tocar piezas.js, gestos.js o composiciones.js, repítelo para lo que haya cambiado. El taller está en scripts/arte-unidades/.
+// Al tocar piezas.js o composiciones.js, repítelo para lo que haya cambiado. El taller está en scripts/arte-unidades/.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -11,6 +11,7 @@ import { join, resolve } from "node:path";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const args = process.argv.slice(2), filtros = args.filter((a) => !a.startsWith("--"));
+if (!filtros.length) filtros.push("puerta", "hoja", "aro", "mini/");
 const raiz = resolve(import.meta.dirname, ".."), destino = join(raiz, "public/theme/unidades");
 let base = args.find((a) => a.startsWith("--url="))?.slice(6), servidor;
 if (!base) {
@@ -20,7 +21,7 @@ if (!base) {
   base = servidor.resolvedUrls.local[0];
 }
 base = base.replace(/\/$/, "");
-for (const d of ["piezas", "mini", "personajes", "edificios"]) mkdirSync(join(destino, d), { recursive: true });
+for (const d of ["mini"]) mkdirSync(join(destino, d), { recursive: true });
 const nav = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
 const p = await nav.newPage();
 p.on("pageerror", (e) => console.log("ERR", e.message));

@@ -2,7 +2,7 @@
 // de oro en el contorno) y hace el marco de la puerta de luna, sus hojas, el muro y los edificios. Se usa solo desde scripts/arte-unidades.mjs.
 import * as T from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import { COLOR, PIEZAS } from "/src/components/unidades/piezas.js";
+import { COLOR, PIEZAS } from "./piezas.js";
 
 const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 R.toneMapping = T.ACESFilmicToneMapping;

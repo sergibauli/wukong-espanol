@@ -15,12 +15,21 @@ def rayos(im, luz, k):
     a = np.asarray(im).astype('f4')/255; h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w].astype('f4'); dx, dy = (x/w-luz[0])*w/h, y/h-luz[1]; d = np.hypot(dx, dy); an = np.arctan2(dy, dx)
     r = sum(m*np.sin(an*f+q) for f, q, m in ((9, .4, .5), (17, 2.1, .35), (29, 4.2, .25), (5, 1.1, .4))); r = np.clip(r*.6+.15, 0, 1)**1.3*np.clip(1-np.exp(-(d/.10)**2), 0, 1)*np.exp(-d*2.1); c = np.array({'A1': (1, .93, .66), 'A2': (.8, .72, 1), 'B1': (1, 1, 1), 'B2': (1, .74, .4)}[k[:2]], 'f4'); f = {'A1': .30, 'A2': .14, 'B1': .22, 'B2': .30}[k[:2]]
     g = r[..., None]*c*f; return Image.fromarray((np.clip(1-(1-a)*(1-g), 0, 1)*255+.5).astype('u1'))
+def horizonte(im, mapa, hor):
+    # donde el agua lejana toca el cielo, una franja de bruma tapa la raya
+    import numpy as np
+    a = np.asarray(im).astype('f4'); h, w = a.shape[:2]; m = np.asarray(mapa.resize((w, h), Image.LANCZOS)).astype('f4')/255; libre = np.clip(np.maximum(m[..., 2], m[..., 1]), 0, 1); libre = np.asarray(Image.fromarray((libre*255).astype('u1')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))).astype('f4')/255
+    y0 = int(hor*h)+(24 if h > w else 28); f = lambda q: np.median(a[q][libre[q] > .9], axis=0) if (libre[q] > .9).sum() > 6 else None; c1, c2 = f(y0-26), f(y0+26)
+    if c1 is None or c2 is None: return im
+    y = np.arange(h)[:, None]; g = np.exp(-((y-y0)/20.)**2)*.96; g = g*libre; c = (c1+c2)/2; return Image.fromarray(np.clip(a*(1-g[..., None])+c*g[..., None], 0, 255).astype('u1'))
 J = json.load(open(A+'/sitios.json')) if os.path.exists(A+'/sitios.json') else {}
 for k in sys.argv[2:] or [n+s for n in ('A1', 'A2', 'B1', 'B2') for s in ('', '-alto')]:
     f = f'{E}/lago-{k}.png'
     if not os.path.exists(f): print('falta', f); continue
-    T = (840, 1400) if 'alto' in k else (1600, 900); b0 = Image.open(f).convert('RGB').resize(T, Image.LANCZOS); P = json.load(open(f'{E}/pos-{k}.json')); limpio = realza(b0); im = rayos(limpio, P['luz'], k); print(guarda(im, f'{A}/{k}.webp', 128))
+    T = (840, 1400) if 'alto' in k else (1600, 900); P = json.load(open(f'{E}/pos-{k}.json')); b0 = horizonte(Image.open(f).convert('RGB').resize(T, Image.LANCZOS), Image.open(f'{E}/mapa-{k}.png').convert('RGB'), P['orilla']); limpio = realza(b0); im = rayos(limpio, P['luz'], k); print(guarda(im, f'{A}/{k}.webp', 128))
     if os.path.exists(f'{E}/luces-{k}.png'):
-        lu = realza(Image.open(f'{E}/luces-{k}.png').convert('RGB').resize(T, Image.LANCZOS)); d = ImageChops.subtract(lu, limpio).point(lambda v: max(0, (v-4)*255//251)); print(guarda(d, f'{A}/{k}-luces.webp', 45, 74))
+        import numpy as np
+        L = lambda i: np.asarray(i).astype('f4')/255; a_, b_ = L(b0)**2.2, L(Image.open(f'{E}/luces-{k}.png').convert('RGB').resize(T, Image.BICUBIC))**2.2; lu = realza(Image.fromarray((np.clip(a_+b_, 0, 1)**(1/2.2)*255+.5).astype('u1'))); d = ImageChops.subtract(lu, limpio).point(lambda v: max(0, (v-3)*255//252)); print(guarda(d, f'{A}/{k}-luces.webp', 45, 74))
+        ImageChops.add(im, d).save(f'{E}/encendido-{k}.jpg', quality=88)
     r, g, b = Image.open(f'{E}/mapa-{k}.png').convert('RGB').resize(T, Image.LANCZOS).split(); r = r.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(2.2)); g = g.filter(ImageFilter.MinFilter(7)); print(guarda(Image.merge('RGB', (r, g, b)), f'{A}/{k}-mapa.webp', 40, 62)); J[k] = P
 json.dump(J, open(A+'/sitios.json', 'w'), ensure_ascii=False, indent=1)

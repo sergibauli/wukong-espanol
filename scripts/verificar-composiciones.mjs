@@ -1,8 +1,8 @@
 // Comprueba los dioramas de las unidades: están las del catálogo, sus piezas existen y no hay dos dioramas iguales.
 //   node scripts/verificar-composiciones.mjs
 import fs from "node:fs";
-import { COMPOSICIONES } from "../src/components/unidades/composiciones.js";
-import { PIEZAS, pieza } from "../src/components/unidades/piezas.js";
+import { COMPOSICIONES } from "./arte-unidades/composiciones.js";
+import { PIEZAS, pieza } from "./arte-unidades/piezas.js";
 const catalogo = JSON.parse(fs.readFileSync(new URL("../src/data/modulos/catalog.json", import.meta.url)));
 const fallos = [], vistos = new Map(), usadas = new Set();
 const LUGARES = ["patio", "campo", "ciudad", "mar", "sala", "teatro", "cielo"];

@@ -1,6 +1,6 @@
 # El lago de los seis pabellones: una sola escena por nivel, vista desde dentro de la unidad.
 # Uso: python lago.py SALIDA A1 [A1-alto …] [--rapido] [--escala=50] [--muestras=N] [--sin-luces] [--solo-mapa]
-# Saca lago-K.png (todo con luz tenue), mapa-K.png, luces-K.png (la misma toma con los seis encendidos) y pos-K.json. publicar-lago.py hace los WebP.
+# Saca lago-K.png (todo con luz tenue), mapa-K.png, luces-K.png (solo la luz de dentro de los seis, sobre negro) y pos-K.json. publicar-lago.py hace los WebP.
 import sys, os, json, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pabellones import *
 from bpy_extras.object_utils import world_to_camera_view as wcv
@@ -20,7 +20,7 @@ def lago(cod):
     cielo(k, P, alto, G); nieve = k == 'B1'; mm = {}
     # luces: sol del nivel por detrás, que perfila los tejados, y una clave cálida de frente a la izquierda
     c, f, desde = P['sol']; sol(c, f*.95, desde); sol(*{'A1': ('#fff1cf', 2.7, (-9, -6, 8)), 'A2': ('#aeb4ff', 1.5, (5, -9, 8)), 'B1': ('#fff6ea', 2.3, (-6, -9, 8)), 'B2': ('#ffb489', 2.3, (-7, -9, 7))}[k])
-    agua(P); ax, az = P['ax_'], P['astro'][2]; b = sol(P['astro'][0], {'A1': 5, 'A2': 2.2, 'B1': 4, 'B2': 5}[k], (ax, 1, az), .09); b.diffuse_factor = 0; b.specular_factor = 1; b.use_shadow = False
+    agua(P); ax, az = P['ax_'], P['astro'][2]; b = sol(P['astro'][0], {'A1': 1.3, 'A2': .8, 'B1': 1., 'B2': 1.4}[k], (ax, 1, az), .09); b.diffuse_factor = 0; b.specular_factor = 1; b.use_shadow = False; col = D.collections.new('solo_agua'); col.objects.link(D.objects['agua_lago']); D.objects[b.name].light_linking.receiver_collection = col
     R = roca(P, nieve); e = .55 if alto else 1.
     for x, y, h, r_, p, an in MONTES: cerro(x*e, y+(14 if alto else 0), h*(1.35 if alto else 1.), r_*(.62 if alto else 1), p, an, R)
     def mat(q):
@@ -30,7 +30,7 @@ def lago(cod):
     for i, ((x, y, es), (n, f_)) in enumerate(zip(G['isl'], LISTA)):
         with L.en(x, y, 0, giro_isla(x, y, G)*.45, es): f_(L)
         PO.append((x, y, es))
-        lz = luz('POINT', (x, y-1.55*es, 1.35*es), 1, '#ffb860', .5); lz.name = f'foco{i+1}'; lz.data.use_shadow = True
+        lz = luz('POINT', (x, y-1.55*es, 1.35*es), 1, '#ffb860', .5); lz.name = f'foco{i+1}'; lz.visible_glossy = False
         verde(L, i, x, y, es, k, P)
     I = [Vector((x, y)) for x, y, _ in PO]; pares = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)]
     for a, b in pares: puente(L, I[a], I[b], PO[a][2], PO[b][2], alto)
@@ -42,7 +42,7 @@ def lago(cod):
     s.cycles.adaptive_threshold = .03; s.cycles.max_bounces = 5; s.cycles.transparent_max_bounces = 4; s.render.use_persistent_data = True; C.view_layer.update(); s.view_settings.view_transform = 'Standard'; s.view_settings.look = 'None'; s.view_settings.exposure = .06
     s.render.resolution_percentage = int(OP.get('escala', 100)); s.cycles.samples = int(OP.get('muestras', 40)); s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGB'
     def tenue(i, v):
-        m = mm[f'luz:{i}']; [setattr(n.inputs[1], 'default_value', DIA[k]*v) for n in m.node_tree.nodes if n.type == 'EMISSION' and n.name.startswith('viva')]; D.objects[f'foco{i}'].data.energy = {'A1': 14, 'A2': 34, 'B1': 22, 'B2': 26}[k]*(1 if v == 1 else 9)*PO[i-1][2]**2
+        m = mm[f'luz:{i}']; [setattr(n.inputs[1], 'default_value', DIA[k]*v) for n in m.node_tree.nodes if n.type == 'EMISSION' and n.name.startswith('viva')]; D.objects[f'foco{i}'].data.energy = {'A1': 14, 'A2': 34, 'B1': 22, 'B2': 26}[k]*(1 if v == 1 else 3.2)*PO[i-1][2]**2
     def foto(n, caja_=None):
         t = time.time(); s.render.use_border = bool(caja_); s.render.use_crop_to_border = False
         if caja_: s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = caja_[0], caja_[2], 1-caja_[3], 1-caja_[1]
@@ -57,7 +57,15 @@ def lago(cod):
     json.dump(J, open(os.path.join(ARG[0], f'pos-{cod}.json'), 'w'), indent=1)
     if 'solo-mapa' not in OP: foto('lago-'+cod)
     if 'sin-luces' not in OP and 'solo-mapa' not in OP:
-        [tenue(i, 3.) for i in range(1, 7)]; foto('luces-'+cod); [tenue(i, 1) for i in range(1, 7)]
+        # solo la luz de dentro: sin cielo, sin sol y sin niebla; se suma a la escena al publicar
+        [tenue(i, .8) for i in range(1, 7)]
+        for q in D.lights:
+            if q.type != 'POINT': q.energy = 0
+        for q in D.materials:
+            for n in q.node_tree.nodes:
+                if n.name.startswith('bruma'): n.inputs[1].default_value = 0
+        tw = s.world.node_tree; so = [n for n in tw.nodes if n.type == 'OUTPUT_WORLD'][0]; tw.links.remove(so.inputs[0].links[0]); ex, n0 = s.view_settings.exposure, s.cycles.samples; s.view_settings.exposure = 0; s.cycles.samples = max(8, n0*2//3); s.render.resolution_percentage = s.render.resolution_percentage*6//10
+        foto('luces-'+cod); s.render.resolution_percentage = int(OP.get('escala', 100)); s.view_settings.exposure = ex; s.cycles.samples = n0
     # mapa de Mundo.jsx: R profundidad · G agua · B cielo
     s.render.use_border = False; m = M('mapa'); dz = m.n('CameraData').outputs['View Z Depth']; alt_ = m.n('SeparateXYZ', {0: m.n('NewGeometry').outputs['Position']}).outputs[2]
     prf = m.mate('SUBTRACT', 1, m.n('Math', {0: m.mate('DIVIDE', dz, -24 if not alto else -15)}, operation='EXPONENT').outputs[0]); ag = m.mate('LESS_THAN', m.mate('ABSOLUTE', alt_, 0), .012)
@@ -65,34 +73,34 @@ def lago(cod):
     t = s.world.node_tree; t.nodes.clear(); bg = t.nodes.new('ShaderNodeBackground'); bg.inputs[0].default_value = (1, 0, 1, 1); t.links.new(bg.outputs[0], t.nodes.new('ShaderNodeOutputWorld').inputs[0])
     s.cycles.use_denoising = False; s.render.dither_intensity = 0; s.view_settings.view_transform = 'Raw'; s.view_settings.exposure = 0; s.cycles.samples = 8; foto('mapa-'+cod)
 # montes: x, y, alto, radio, forma (2 = cono suave, 4 = cúpula ancha), anchura; a la izquierda, bajos y lejanos, para dejar cielo al texto
-MONTES = [(-33, 34, 8.5, 6.5, 3.6, 1.5), (-20, 47, 6.2, 5.6, 3., 1.7), (-10.5, 40, 4.2, 3.6, 3.4, 1.5), (24, 32, 13.5, 4.6, 3.2, 1.05), (31, 40, 18, 6.8, 2.7, 1.2), (12.8, 48, 8.2, 5.2, 3.8, 1.35), (40, 30, 11, 6, 3.6, 1.3),
-          (-46, 70, 15, 9, 3., 1.5), (-29, 78, 11.5, 7.5, 3.8, 1.3), (-6, 72, 7.2, 7, 3.2, 1.8), (6, 84, 12.5, 5.4, 2.6, 1.05), (27, 76, 21, 6.4, 3., 1.), (47, 72, 24, 9, 2.6, 1.3), (17.5, 95, 14, 8, 3.8, 1.4),
-          (-20, 118, 15, 12, 3.2, 1.6), (-52, 125, 24, 12, 2.6, 1.3), (-3, 130, 17, 9, 3., 1.2), (33, 125, 29, 11, 3.2, 1.1), (58, 130, 34, 13, 2.8, 1.3), (12, 140, 12, 16, 3.4, 1.9)]
+MONTES = [(-34, 34, 9.5, 4.6, 3.2, 1.2), (-25.5, 44, 7.0, 3.6, 2.8, 1.25), (-15, 50, 8.6, 3.4, 2.6, 1.), (-5.5, 46, 5.2, 2.9, 3.2, 1.2), (24, 32, 12.5, 4.0, 2.8, 1.), (31, 40, 18, 5.6, 2.5, 1.1), (13.2, 48, 8.8, 3.6, 3., 1.1), (40, 30, 11, 5, 3., 1.2),
+          (-47, 70, 17, 7, 2.6, 1.2), (-33, 78, 12, 5.2, 3., 1.1), (-22, 84, 9, 5, 2.6, 1.3), (-7, 72, 8.4, 4.4, 2.8, 1.3), (4.5, 84, 13.5, 4.6, 2.5, 1.), (27, 76, 21, 5.6, 2.7, 1.), (47, 72, 24, 8, 2.5, 1.1), (18, 95, 13, 6, 3., 1.2),
+          (-24, 118, 17, 7.5, 2.7, 1.2), (-54, 125, 25, 10, 2.5, 1.2), (-4, 130, 16, 7.5, 2.8, 1.1), (35, 125, 29, 9, 2.8, 1.), (60, 130, 34, 11, 2.6, 1.1), (13, 140, 19, 9, 3., 1.2)]
 def cerro(x, y, h, r, p, an, mat):
     # monte kárstico: cuerpo principal y un hombro, con paredes verticales, grietas y cima redonda
     R = random.Random(int(x*7+y*3)); k0 = R.uniform(0, 90)
     for q, (dx, hh, rr_) in enumerate(((0, 1, 1), (R.choice((-1, 1))*R.uniform(.75, 1.15), R.uniform(.42, .7), R.uniform(.55, .8)))):
         na, nz = 120, 80; vs, fs = [], []; H, W = h*hh, r*rr_
         for j in range(nz+1):
-            t = j/nz; perf = (1-t**p)**.55*(1+.28*(1-t)**5)
+            t = j/nz; perf = (1-t**p)**.6*(1+.45*(1-t)**5)
             for i in range(na):
                 a = 2*math.pi*i/na; d = Vector((math.cos(a)*1.2+k0+q*9, math.sin(a)*1.2+k0*.5, t*H/W*.8)); k = 1+.42*N.noise(d*.9)+.24*N.noise(d*2.3)+.10*N.noise(Vector((d.x*6, d.y*6, d.z*1.6)))+.05*N.noise(d*13)
-                vs.append((x+dx*r*an+math.cos(a)*W*an*perf*k+H*.10*N.noise(Vector((k0+q, t*1.4, 0))), y+math.sin(a)*W*perf*k, -.5+t*H*(1+.14*N.noise(d*1.3))))
+                vs.append((x+dx*r*an+math.cos(a)*W*an*perf*k+H*.10*N.noise(Vector((k0+q, t*1.4, 0))), y+math.sin(a)*W*perf*k, -.5+t*H*(1+.14*N.noise(d*1.3)*(1-t**6))))
         for j in range(nz): fs += [(j*na+i, j*na+(i+1) % na, (j+1)*na+(i+1) % na, (j+1)*na+i) for i in range(na)]
         malla('cerro', vs, fs, mat)
 def giro_isla(x, y, G): return -math.atan2(x-G['cam'][0], y-G['cam'][1])  # un poco de cara a quien mira
 def sol(c, f, desde, a=.05):
-    l = D.lights.new('sol', 'SUN'); l.color = srgb(c)[:3]; l.energy = f; l.angle = a; o = D.objects.new('sol', l); C.collection.objects.link(o); o.rotation_euler = (-Vector(desde)).to_track_quat('-Z', 'Y').to_euler(); return l
+    l = D.lights.new('sol', 'SUN'); l.color = srgb(c)[:3]; l.energy = f; l.angle = a; o = D.objects.new(l.name, l); C.collection.objects.link(o); o.rotation_euler = (-Vector(desde)).to_track_quat('-Z', 'Y').to_euler(); return l
 def cielo(k, P, alto, G):
     s = C.scene; w = D.worlds.new('c'); s.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); m = M.__new__(M); m.m, m.t = w, t
     d = m.n('TexCoord').outputs['Generated']; z = m.n('SeparateXYZ', {0: d}).outputs[2]; ast, ax, az, ar, af = P['astro']
-    ax, az = {'A1': (.13, .165), 'A2': (.25, .19), 'B1': (.24, .17), 'B2': (.1, .1)}[k]
+    ax, az = {'A1': (.13, .165), 'A2': (.25, .165), 'B1': (.24, .17), 'B2': (.1, .1)}[k]
     if alto: ax *= .55; az = az*.8
     P['ax_'] = ax; P['astro'] = (ast, ax, az, ar, af); v = Vector((ax, 1, az)).normalized(); ar *= .72
     ang = m.n('Math', {0: m.n('VectorMath', {0: d, 1: tuple(v)}, operation='DOT_PRODUCT').outputs['Value']}, operation='ARCCOSINE').outputs[0]
     nub = m.ruido(m.n('Mapping', {0: d, 'Scale': (1.6, 1.6, 9)}).outputs[0], 2.6, 8, .6, .6); col = m.rampa(m.mate('ADD', m.mate('MULTIPLY', z, .95), .5), P['cie'])
     fn = m.n('Clamp', {0: m.mate('MULTIPLY', m.mate('SUBTRACT', nub, .5), 2.6)}).outputs[0]; col = m.n('MixRGB', {0: m.mate('MULTIPLY', fn, .62), 1: col, 2: srgb(P['nie'][0])}).outputs[0]
-    hal = m.mate('POWER', m.n('Clamp', {0: m.mate('SUBTRACT', 1, m.mate('DIVIDE', ang, ar*8))}).outputs[0], 2.4); col = m.n('MixRGB', {0: m.mate('MULTIPLY', hal, .85), 1: col, 2: srgb(ast)}).outputs[0]
+    hal = m.mate('POWER', m.n('Clamp', {0: m.mate('SUBTRACT', 1, m.mate('DIVIDE', ang, ar*{'A1': 8, 'A2': 4.2, 'B1': 8, 'B2': 4.5}[k]))}).outputs[0], 2.4); col = m.n('MixRGB', {0: m.mate('MULTIPLY', hal, .85 if k in ('A1', 'B1') else .6), 1: col, 2: srgb(ast)}).outputs[0]
     dis = m.n('Clamp', {0: m.mate('MULTIPLY', m.mate('SUBTRACT', ar, ang), 260)}).outputs[0]
     if k == 'A2': lunar = m.ruido(d, 16, 6, .4); tint = m.rampa(lunar, [(.38, '#e6bf86'), (.55, '#ffeec2'), (.7, '#fffbe8')]); est = m.n('TexVoronoi', {'Vector': d, 'Scale': 95}).outputs[0]; col = m.n('MixRGB', {0: m.n('Clamp', {0: m.mate('MULTIPLY', m.mate('SUBTRACT', .085, est), 14)}).outputs[0], 1: col, 2: (1, .95, .85, 1)}).outputs[0]
     else: tint = srgb(ast)
@@ -101,11 +109,12 @@ def niebla(m, sh, P):
     c = m.n('CameraData').outputs['View Z Depth']; z = m.n('SeparateXYZ', {0: m.n('NewGeometry').outputs['Position']}).outputs[2]; cc = m.mate('MAXIMUM', m.mate('SUBTRACT', c, 46), 0)
     d = m.mate('SUBTRACT', 1, m.n('Math', {0: m.mate('DIVIDE', cc, -P['nie'][1]*.42)}, operation='EXPONENT').outputs[0]); b = m.mate('MULTIPLY', m.n('Math', {0: m.mate('DIVIDE', z, -1.6)}, operation='EXPONENT').outputs[0], m.n('Clamp', {0: m.mate('DIVIDE', m.mate('SUBTRACT', c, 50), 50)}).outputs[0])
     f = m.n('Clamp', {0: m.mate('MAXIMUM', d, m.mate('MULTIPLY', b, .85))}).outputs[0]
-    m.n('OutputMaterial', {0: m.n('MixShader', {0: f, 1: sh, 2: m.n('Emission', {0: srgb(P['nie'][0]), 1: P['cielof']}).outputs[0]}).outputs[0]}); return m.m
+    m.n('OutputMaterial', {0: m.n('MixShader', {0: f, 1: sh, 2: bruma(m, P)}).outputs[0]}); return m.m
+def bruma(m, P): e = m.n('Emission', {0: srgb(P['nie'][0]), 1: P['cielof']}); e.name = 'bruma'; return e.outputs[0]
 import base; base.nublar = niebla
 def agua(P):
     m = M('agua'); g = m.n('NewGeometry').outputs['Position']; r = m.ruido(m.n('Mapping', {0: g, 'Scale': (.7, 2.2, 1)}).outputs[0], 1.7, 5, .4, .5); q = m.ruido(g, .16, 3)
-    sh = bsdf(m, Base_Color=srgb(P['agua']), Roughness=.03, Metallic=.45, IOR=1.33, Specular_IOR_Level=1., Normal=m.bump(m.mate('MULTIPLY', r, q), .16, .09)); O.mesh.primitive_plane_add(size=500, location=(0, 180, 0)); pon(niebla(m, sh, P))
+    sh = bsdf(m, Base_Color=srgb(P['agua']), Roughness=.03, Metallic=.45, IOR=1.33, Specular_IOR_Level=1., Normal=m.bump(m.mate('MULTIPLY', r, q), .16, .09)); O.mesh.primitive_plane_add(size=500, location=(0, 180, 0)); C.object.name = 'agua_lago'; pon(niebla(m, sh, P))
 def hacer(q, k, P, nieve):
     # el material de cada clave; en B1 la nieve se posa en lo que mira hacia arriba
     m = M(q); g = m.n('NewGeometry'); p = g.outputs['Position']; cont = {'BLEND': 1}

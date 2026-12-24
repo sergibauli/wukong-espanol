@@ -2,8 +2,8 @@
 // `agua`: hasta dónde (de 0 a 1, desde arriba) asoman los barcos y lo que flota; `pie`: cuánto se hunde en la nube lo demás. `lado`: tamaño.
 const BOTICA = `${import.meta.env.BASE_URL}theme/botica/piezas/`;
 const PIEZAS = {
-  campana: { pie: 0.12, lado: 1.02 }, junco: { agua: 0.84, lado: 1.26 }, globo: { lado: 1 }, abaco: { lado: 0.98 }, casa: { agua: 0.9, lado: 1.1 }, pagoda: { agua: 0.95, lado: 1.1 }, colores: {}, corazon: {}, sello: {}, monedas: {},
-  sol: {}, carpa: { agua: 0.86, lado: 1.1 }, loto: { agua: 0.82, lado: 1.15 }, tetera: {}, calabaza: {}, abanico: {}, balon: {}, balanza: {}, esfera: {}, espejo: {}, molinillo: {}, libro: {},
+  campana: { pie: 0.12, lado: 1.02 }, junco: { agua: 0.77, lado: 1.26 }, globo: { lado: 1 }, abaco: { lado: 0.98 }, casa: { agua: 0.9, lado: 1.1 }, pagoda: { agua: 0.95, lado: 1.1 }, colores: {}, corazon: {}, sello: {}, monedas: {},
+  sol: {}, carpa: { agua: 0.68, lado: 1.1 }, loto: { agua: 0.7, lado: 1.15 }, tetera: {}, calabaza: {}, abanico: {}, balon: {}, balanza: {}, esfera: {}, espejo: {}, molinillo: {}, libro: {},
 };
 const DE = {
   campana: [1, 3, 36, 50, 64, 79, 84, 87], loto: [2, 51, 69, 89], abaco: [4, 5, 12, 90], globo: [6, 22, 40, 82], casa: [7, 15, 35, 57, 68], sello: [8, 37, 61, 62, 80], esfera: [9, 11, 28, 34, 43, 54, 58, 72], sol: [10, 21, 46, 47, 85],

@@ -1,8 +1,8 @@
 // Lo que corre en el navegador para scripts/arte-unidades.mjs: qué hay que hacer y cómo se hace cada cosa.
-import { composicion, COMPOSICIONES } from "/src/components/unidades/composiciones.js";
-import { anchoPieza, CAJA, CAJA_PJ, despiece, nombrePieza, PERSONAJES } from "/src/components/unidades/arte.js";
-import { MANOS } from "/src/components/unidades/gestos.js";
-import { pieza as figuras } from "/src/components/unidades/piezas.js";
+import { composicion, COMPOSICIONES } from "./composiciones.js";
+import { anchoPieza, CAJA, CAJA_PJ, despiece, nombrePieza, PERSONAJES } from "./caja.js";
+import { MANOS } from "./gestos.js";
+import { pieza as figuras } from "./piezas.js";
 import { pieza } from "./taller.js";
 import { aro, edificio, EDIFICIOS, farolillo, hoja, muro, puerta } from "./obra.js";
 

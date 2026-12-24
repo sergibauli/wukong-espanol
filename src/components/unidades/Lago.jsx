@@ -18,7 +18,7 @@ const NIVEL = {
   B2: { espejo: 1, luz: [0.5, 0.37], luzAlto: [0.5, 0.4], color: [1, 0.78, 0.36], niebla: [1, 0.62, 0.5], viento: 0, rayos: 0.7 },
 };
 // El sol o la luna del lago de los pabellones (ancha y alta)
-const ASTRO = { A1: [[0.63, 0.127], [0.594, 0.116]], A2: [[0.75, 0.1], [0.66, 0.08]], B1: [[0.74, 0.12], [0.65, 0.09]], B2: [[0.6, 0.24], [0.58, 0.16]] };
+const ASTRO = { A1: [[0.63, 0.127], [0.594, 0.116]], A2: [[0.75, 0.127], [0.68, 0.116]], B1: [[0.74, 0.118], [0.673, 0.113]], B2: [[0.6, 0.242], [0.58, 0.16]] };
 const VERT = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
 const FRAG = `precision highp float;
 varying vec2 v;uniform sampler2D img,mapa,halo,puerta,muelle,luces;uniform vec2 vista,centro,raton,luz,tam;uniform vec3 color,niebla,hora,golpe;uniform vec4 cp,cm,pab[6];uniform float t,viento,rayos,prop,espejo,suelo,honda,ori,bruma,on[6];
@@ -53,12 +53,12 @@ void main(){
     // reflejo: la puerta y el puente, del revés y rotos por las ondas, solo cerca del pie; y la espuma donde el mármol toca el agua
     if(hay>0.&&px.y>cm.y+cm.w*.6){
       float dx=abs(px.x-cm.x-cm.z*.5)/cm.z,pie=suelo+cm.w*.117*smoothstep(.15,.09,dx),ba=px.y-pie;
-      float k=smoothstep(.34,.02,ba/cp.w)*smoothstep(.17,.34,(px.x-cm.x)/cm.z),am=2.+ba*.07;
+      float se=smoothstep(.2,.36,(px.x-cm.x)/cm.z),k=smoothstep(.34,.02,ba/cp.w)*se,am=2.+ba*.07;
       vec2 mp=vec2(px.x+((a-.5)*2.2+(b-.5)*1.4+o*.8)*am,pie*2.-px.y+(b-.5+o*.5)*am*1.5);
       vec4 R=trozo(puerta,cp,mp),T=trozo(muelle,cm,mp);if(mp.y>pie)R=T=vec4(0.);
       agua=agua*(1.-R.a*.7*k)+R.rgb*.6*k;agua=agua*(1.-T.a*.62*k)+T.rgb*vec3(.5,.56,.52)*k;
       float bo=0.;for(int i=1;i<4;i++)bo+=trozo(muelle,cm,px-vec2(0.,float(i)*3.4+a*4.)).a*(1.-float(i)*.24);
-      agua=mix(agua,vec3(1.,1.,.96),clamp(bo*.5*smoothstep(.25,.75,n(vec2(px.x*.11+t*.5,px.y*.25-t*.7))+.25),0.,.85));
+      agua=mix(agua,vec3(1.,1.,.96),clamp(bo*.5*smoothstep(.25,.75,n(vec2(px.x*.11+t*.5,px.y*.25-t*.7))+.25),0.,.85)*se*(1.-trozo(muelle,cm,px).a));
     }
   }
   if(ma<1.){

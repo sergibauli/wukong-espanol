@@ -11,7 +11,7 @@ def del_diccionario():
     # las piezas que ya existen, leídas del guion de la botica
     for r in (AQUI+'/../botica-arte/piezas.py', AQUI+'/../../../wt-m/scripts/botica-arte/piezas.py'):
         if os.path.exists(r):
-            t = open(r).read(); t = t[t.index('def jade('):t.index('TODAS =')]; g = dict(globals()); exec(compile(t, r, 'exec'), g); return {k: v for k, v in g.items() if k.startswith('p_') and k not in globals()}
+            t = open(r).read(); t = t[t.index('def jade('):t.index('TODAS =')]; g = dict(globals()); exec(compile(t, r, 'exec'), g); g['peana'] = lambda *a, **k: None; return {k: v for k, v in g.items() if k.startswith('p_') and k not in globals()}
     return {}
 VIEJOS = del_diccionario()
 GIRO0 = dict(autobus=-32, sillon=-24, casco=-28, regalo=-24, fuente=0, reloj=-10, meses=-10, cien=-16, dialogos=-10, cuenco=0, medalla=-8, hotel=-26, maleta=-20, megafono=-20, calendario=-18, portatil=-24, television=-20, carrito=-28, maletin=-22, bolsa=-22, botiquin=-22, cubo=-26, dado=-30)

@@ -1,5 +1,5 @@
 // v34 · Cabecera de la clase, en palabras: qué unidad es, sus clases, el objetivo y el único botón lleno: lo que toca ahora.
-// Es una placa de laca sobre el mundo de la unidad (components/unidades/Diorama.jsx), en teléfono y en PC/tableta.
+// Las palabras van directas sobre el lago (components/unidades/Lago.jsx), en teléfono y en PC/tableta.
 import * as React from "react";
 import { useDobleToque, useVerTraduccion } from "./Traduccion.jsx";
 import { PlayIcon, CheckIcon, ChevronRightIcon } from "lucide-react";
