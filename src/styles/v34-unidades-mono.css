@@ -14,5 +14,6 @@
 
 .un34-consejo { margin: 0 0 0 38px; padding: 0 2px; font: 600 14px/1.5 var(--im-font-ui, system-ui); color: #3b2416; }
 .un34-consejo b { display: block; font-size: 13px; color: #8f0c21; }
+.un34-consejo > span { display: block; font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) { .wkm-mono.un34-asoma img { animation: none; } .light-top .wkm-mono img { transition: none; } }
