@@ -9,11 +9,9 @@ import {
   MicIcon,
   LightbulbIcon,
   ZapIcon,
-  StarIcon,
   CircleQuestionMarkIcon,
   AwardIcon,
   ChevronRightIcon,
-  TrophyIcon,
   CameraIcon,
   LayersIcon,
   RepeatIcon,
@@ -33,8 +31,6 @@ import {
   KeyboardIcon,
   ChevronLeftIcon,
   ArrowLeftRightIcon,
-  TrendingUpIcon,
-  CrownIcon,
 } from "lucide-react";
 import * as React from "react";
 import { useParams, useSearchParams, Link } from "react-router";
@@ -43,12 +39,14 @@ import { u, C as C_1 } from "../../components/CorrectionDisplay.jsx";
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
 import { GRAMMAR_TOPICS } from "../../data/gramatica.js";
 import { a, l as listaExamenes } from "../../lib/exams-loader.js";
-import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
 import { useLanguage } from "../../lib/i18n.jsx";
 import "../../data/generated-content.js";
 import "../../styles/v14-fix-examenes.css";
 import { MarcoPractica, useAltoBarraApp } from "../../components/examen/SalaExamen.jsx";
 import { AudicionPractica, LecturaPractica } from "../../components/examen/PracticaExamen.jsx";
+import { ResultadoPractica } from "../../components/examen/ResultadoSala.jsx";
+import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
+import { llevarAPregunta } from "../../components/examen/MapaSala.jsx";
 import { clavePractica } from "../../lib/vocesDele.js";
 import {
   pararAudioExamen,
@@ -56,7 +54,6 @@ import {
 import "../../styles/movil-dele.css";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../../styles/v12-examenes.css";
-const examenesDe = (nivel) => listaExamenes(nivel).then((lista) => lista.map((e) => ({ id: e.id, tema: e.theme || e.title })));
 function BsComponent({ onClose }) {
   return (
     <div
@@ -1146,54 +1143,24 @@ function OComponent({ children, className = "" }) {
 function Ue1Component({ children, className = "" }) {
   return <div className={`relative exs-tarjeta ${className}`}>{children}</div>;
 }
-function FtComponent({ show }) {
-  if (!show) {
-    return null;
-  }
-  const c = Array.from(
-    {
-      length: 30,
-    },
-    (s, id) => ({
-      id,
-      x: Math.random() * 300 - 150,
-      y: Math.random() * -250 - 50,
-      rot: Math.random() * 720,
-      color: ["#8f0c21", "#6b4a2b", "#8a5a1a", "#2e6b3f", "#a8741e", "#8f0c21"][id % 6],
-      size: 5 + Math.random() * 10,
-      delay: Math.random() * 0.25,
-      shape: id % 3 === 0 ? "50%" : id % 3 === 1 ? "2px" : "0px",
-    }),
-  );
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden z-50">
-      {c.map((s) => (
-        <div
-          key={s.id}
-          className="absolute left-1/2 top-1/2"
-          style={{
-            width: s.size,
-            height: s.size,
-            background: s.color,
-            borderRadius: s.shape,
-            animation: `confettiFly 0.9s ease-out ${s.delay}s forwards`,
-            transform: `translate(-50%, -50%) rotate(${s.rot}deg)`,
-            boxShadow: `0 0 10px ${s.color}`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
+const examenesDe = (nivel) => listaExamenes(nivel).then((lista) => lista.map((e) => ({ id: e.id, tema: e.theme || e.title })));
 function WaComponent() {
   const { level, examId } = useParams();
   const { t: t_1 } = useLanguage();
   const { correctText, isCorrecting, remainingTokens } = u();
   const C = remainingTokens === 0;
   const [h, setH] = React.useState(false);
-  // ?p=lectura abre directamente esa prueba (enlaces de la estantería de rollos)
-  const [consulta] = useSearchParams();
-  const [j, setJ] = React.useState(() => (Ne.includes(consulta.get("p")) ? consulta.get("p") : "vocabulario"));
+  // La sección abierta es la de la dirección (?p=lectura): enlaces, «atrás» y pestañas dicen siempre lo mismo
+  const [consulta, setConsulta] = useSearchParams();
+  const j = Ne.includes(consulta.get("p")) ? consulta.get("p") : "vocabulario";
+  const setJ = (p) => {
+    setTs(false);
+    setConsulta((antes) => {
+      const nueva = new URLSearchParams(antes);
+      nueva.set("p", p);
+      return nueva;
+    }, { replace: true });
+  };
   const [z, setZ] = React.useState({});
   const [A, setA] = React.useState({});
   const [B, setB] = React.useState(false);
@@ -1215,7 +1182,6 @@ function WaComponent() {
   const [es, setEs] = React.useState(false);
   const [tt, setTt] = React.useState(null);
   const [ts, setTs] = React.useState(false);
-  const [Be, setBe] = React.useState([]);
   const [at, setAt] = React.useState(() => Math.floor(Math.random() * 10000));
   const [vt, setVt] = React.useState(false);
   const [_s, set_s] = React.useState({
@@ -1245,6 +1211,10 @@ function WaComponent() {
     let t = false;
     setNs(true);
     setIs(false);
+    setZ({});
+    setA({});
+    setY({});
+    set$(false);
     a(De, Number(examId))
       .then((a) => {
         if (!t) {
@@ -1386,90 +1356,43 @@ function WaComponent() {
       setJ(Ne[Ve - 1]);
     }
   };
-  const ps = () => {
-    const t = [];
-    const a = n?.reading?.questions?.filter((p) => z[p.id] === p.correctAnswer).length || 0;
-    const x = n?.reading?.questions?.length || 1;
-    t.push({
-      name: "Lectura / 阅读",
-      score: Math.round((a / x) * 100),
-      icon: FileTextIcon,
-      color: "xd-tinta",
-    });
-    const l = n?.listening?.questions?.filter((p) => Y[p.id] === p.correctAnswer).length || 0;
-    const d = n?.listening?.questions?.length || 1;
-    t.push({
-      name: "Audicion / 听力",
-      score: Math.round((l / d) * 100),
-      icon: HeadphonesIcon,
-      color: "xd-ok",
-    });
-    t.push({
-      name: "Escritura / 写作",
-      score: Ke?.puntuacion || 0,
-      icon: PenToolIcon,
-      color: "xd-laca",
-    });
-    t.push({
-      name: "Monologo / 独白",
-      score: qe?.puntuacion || 0,
-      icon: MicIcon,
-      color: "xd-laca",
-    });
-    t.push({
-      name: "Interaccion / 互动",
-      score: tt?.puntuacion || 0,
-      icon: MessageCircleIcon,
-      color: "xd-tinta",
-    });
-    setBe(t);
-    setTs(true);
+  // Al cambiar de sección (también desde la dirección) se calla el audio y se cierra el resultado
+  React.useEffect(() => {
+    setTs(false);
+    return ie;
+  }, [j]);
+  const nota = (preguntas, dadas) => {
+    const contestadas = (preguntas || []).some((p) => dadas[p.id] !== undefined);
+    return contestadas ? Math.round((preguntas.filter((p) => dadas[p.id] === p.correctAnswer).length / preguntas.length) * 100) : null;
   };
-  const U = Be.length > 0 ? Math.round(Be.reduce((acc, item) => acc + item.score, 0) / Be.length) : 0;
-  const ge = (t) => {
-    if (t >= 90) {
-      return {
-        label: "Sobresaliente",
-        labelCn: "优秀",
-        color: "xd-oro",
-        bg: "from-yellow-500/20 to-amber-500/10",
-        border: "border-yellow-500/20",
-      };
-    }
-    if (t >= 75) {
-      return {
-        label: "Notable",
-        labelCn: "良好",
-        color: "xd-ok",
-        bg: "from-emerald-500/20 to-green-500/10",
-        border: "border-emerald-500/20",
-      };
-    }
-    if (t >= 60) {
-      return {
-        label: "Aprobado",
-        labelCn: "及格",
-        color: "xd-tinta",
-        bg: "from-blue-500/20 to-cyan-500/10",
-        border: "border-blue-500/20",
-      };
-    }
-    if (t >= 40) {
-      return {
-        label: "En progreso",
-        labelCn: "进行中",
-        color: "xd-oro",
-        bg: "from-orange-500/20 to-amber-500/10",
-        border: "border-orange-500/20",
-      };
-    }
-    return {
-      label: "Necesita practica",
-      labelCn: "需练习",
-      color: "xd-mal",
-      bg: "from-red-500/20 to-pink-500/10",
-      border: "border-red-500/20",
+  const casillas = (preguntas, dadas) => (preguntas || []).map((p, i) => ({ key: String(p.id), num: i + 1, estado: dadas[p.id] === undefined ? "nada" : dadas[p.id] === p.correctAnswer ? "ok" : "ko" }));
+  // Sin hacer = sin nota: no cuenta como un cero
+  const partes = ts
+    ? [
+        { id: "lectura", nota: nota(n?.reading?.questions, z), preguntas: casillas(n?.reading?.questions, z) },
+        { id: "audicion", nota: nota(n?.listening?.questions, Y), preguntas: casillas(n?.listening?.questions, Y) },
+        { id: "escritura", nota: Ke?.puntuacion ?? null },
+        { id: "monologo", nota: qe?.puntuacion ?? null },
+        { id: "interaccion", nota: tt?.puntuacion ?? null },
+      ].map((p) => ({ ...p, es: It[p.id].label.split(" · ")[0], zh: It[p.id].label.split(" · ")[1] }))
+    : [];
+  const verResultado = () => {
+    ie();
+    setTs(true);
+    window.scrollTo(0, 0);
+  };
+  const irAFallo = (seccion, clave) => {
+    if (seccion === "lectura") setA((v) => ({ ...v, [clave]: true }));
+    else set$(true);
+    setJ(seccion);
+    // La sección se pinta después del cambio de dirección: se espera a que esté la pregunta (1 s como mucho)
+    let intentos = 0;
+    const saltar = () => {
+      const el = document.getElementById(`${seccion === "lectura" ? "lec" : "aud"}-${clave}`);
+      if (!el) return ++intentos < 20 && window.setTimeout(saltar, 50);
+      llevarAPregunta(el, true);
     };
+    window.setTimeout(saltar, 60);
   };
   if (ns) {
     return (
@@ -1517,12 +1440,12 @@ function WaComponent() {
       `,
           }}
         />
-        <div className="sx" ref={salaRef}>
+        <div className="sx de34s" ref={salaRef}>
           <MarcoPractica
             codigo={n.id >= 1000 ? `${n.level} · Propio ${n.id - 999}` : `${n.level} · ${n.id}`}
             tema={n.theme}
             volverA={`/examenes-nivel/${De}`}
-            activa={j}
+            activa={ts ? null : j}
             onSeccion={setJ}
             secciones={Ne.map((id) => {
               const [es, zh] = It[id].label.split(" · ");
@@ -1532,6 +1455,10 @@ function WaComponent() {
             <BotonImprimir fuente={{ tipo: "practica", examen: n }} compacto etiqueta="PDF" />
           </MarcoPractica>
           <div className="sx-sala">
+          {ts ? (
+            <ResultadoPractica partes={partes} onParte={setJ} onIr={irAFallo} />
+          ) : (
+          <>
           {j === "lectura" && n.reading && (
             <>
               <LecturaPractica
@@ -1547,6 +1474,7 @@ function WaComponent() {
                   setZ({});
                   setA({});
                 }}
+                onSiguiente={onNext}
               />
               <Re1Component onNext={onNext} onPrev={onPrev} />
             </>
@@ -2933,7 +2861,7 @@ function WaComponent() {
               </OComponent>
               <div className="flex flex-col items-center gap-4 pt-6 pb-8">
                 <button
-                  onClick={ps}
+                  onClick={verResultado}
                   className="relative flex items-center gap-3 px-10 py-4 rounded-2xl font-bold text-lg transition-all hover:scale-105 overflow-hidden"
                   style={{
                     background: "linear-gradient(135deg, rgba(138,90,26,0.2), rgba(168,116,30,0.2))",
@@ -2959,186 +2887,10 @@ function WaComponent() {
             </WComponent>
           )}
           </div>
+          </>
+          )}
           </div>
         </div>
-        {ts && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            style={{
-              perspective: "1600px",
-            }}
-          >
-            <div className="absolute inset-0 bg-black/85 backdrop-blur-md" onClick={() => setTs(false)} />
-            <div
-              className="relative w-full max-w-2xl rounded-3xl border overflow-hidden"
-              style={{
-                background: "linear-gradient(135deg, #6b4a2b, #6b4a2b)",
-                borderColor: "rgba(138,90,26,0.2)",
-                boxShadow: "0 0 60px rgba(138,90,26,0.15), 0 40px 100px rgba(0,0,0,0.5)",
-                animation: "modalRiseIn 0.55s cubic-bezier(0.2,0.9,0.25,1)",
-              }}
-            >
-              <div
-                className="absolute top-0 left-0 right-0 h-1.5"
-                style={{
-                  background: "linear-gradient(90deg, #8a5a1a, #8a5a1a, #a8741e)",
-                }}
-              />
-              <div
-                className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl"
-                style={{
-                  background: "rgba(138,90,26,0.08)",
-                }}
-              />
-              <div
-                className="absolute -bottom-20 -left-20 w-40 h-40 rounded-full blur-3xl"
-                style={{
-                  background: "rgba(168,116,30,0.06)",
-                }}
-              />
-              <button
-                onClick={() => setTs(false)}
-                className="absolute top-4 right-4 p-2 rounded-xl transition-all hover:scale-110 z-10"
-                style={{
-                  background: "rgba(255,255,255,0.05)",
-                  color: "rgba(255,255,255,0.4)",
-                }}
-              >
-                <XIcon size={18} />
-              </button>
-              <div className="p-8 pt-10 text-center relative">
-                <FtComponent show={U >= 60} />
-                <div
-                  className="relative w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-5"
-                  style={{
-                    perspective: "600px",
-                  }}
-                >
-                  <div
-                    className="absolute -inset-2 rounded-full border pointer-events-none"
-                    style={{
-                      borderColor: "rgba(138,90,26,0.25)",
-                      animation: "ringOrbit 6s linear infinite",
-                    }}
-                  />
-                  <div
-                    className="relative w-full h-full rounded-full flex items-center justify-center"
-                    style={{
-                      background: "linear-gradient(135deg, rgba(138,90,26,0.2), rgba(168,116,30,0.1))",
-                      border: "2px solid rgba(138,90,26,0.3)",
-                      boxShadow: "0 0 40px rgba(138,90,26,0.15)",
-                      animation: "trophySpinIn 0.9s cubic-bezier(0.2,0.9,0.25,1)",
-                    }}
-                  >
-                    <TrophyIcon size={40} className="xd-oro" />
-                    <div
-                      className="absolute inset-0 rounded-full animate-pulse opacity-20"
-                      style={{
-                        boxShadow: "0 0 30px rgba(138,90,26,0.4)",
-                      }}
-                    />
-                  </div>
-                </div>
-                <h2 className="text-3xl font-bold text-white mb-1">
-                  {t_1("Certificado de Practica", "练习证书")}
-                </h2>
-                <p className="text-white/35 text-sm mb-2">
-                  {n.level} - {n.theme}
-                </p>
-                <div
-                  className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-xs font-mono mb-6"
-                  style={{
-                    background: "rgba(138,90,26,0.1)",
-                    border: "1px solid rgba(138,90,26,0.2)",
-                    color: "#8a5a1a",
-                  }}
-                >
-                  <StarIcon size={10} /> {t_1("Evaluacion completada", "评估已完成")}
-                </div>
-                <div
-                  className="inline-flex items-center gap-4 px-8 py-5 rounded-2xl mb-6"
-                  style={{
-                    background: `linear-gradient(135deg, ${ge(U).bg.split(" ")[0].replace("from-", "").replace("/20", "/15")}, rgba(255,255,255,0.02))`,
-                    border: `1px solid ${ge(U).border.replace("border-", "").replace("/20", "/15")}`,
-                  }}
-                >
-                  <div className="text-left">
-                    <p className="text-white/35 text-xs">
-                      {t_1("Calificacion Global", "总分")}
-                    </p>
-                    <p className={`text-5xl font-bold ${ge(U).color}`}>
-                      {U}
-                      <span className="text-xl text-white/25">/100</span>
-                    </p>
-                  </div>
-                  <div className="h-12 w-px bg-white/10" />
-                  <div className="text-left">
-                    <p className={`text-lg font-bold ${ge(U).color}`}>{ge(U).label}</p>
-                    <p className="text-white/25 text-xs">{ge(U).labelCn}</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-                  {Be.map((t, a) => (
-                    <div
-                      key={a}
-                      className="rounded-xl p-4 transition-all hover:-translate-y-0.5"
-                      style={{
-                        background: "rgba(255,255,255,0.03)",
-                        border: "1px solid rgba(255,255,255,0.06)",
-                        animation: `modalRiseIn 0.5s cubic-bezier(0.2,0.9,0.25,1) ${0.15 + a * 0.07}s backwards`,
-                      }}
-                    >
-                      <t.icon size={18} className={`${t.color} mx-auto mb-2`} />
-                      <p className="text-white/50 text-xs mb-1">{t.name}</p>
-                      <div className="flex items-center justify-center gap-1">
-                        <span className={`text-xl font-bold ${t.color}`}>{t.score}</span>
-                        <span className="text-white/15 text-xs">/100</span>
-                      </div>
-                      <div className="h-1.5 bg-white/5 rounded-full overflow-hidden mt-2">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            width: `${t.score}%`,
-                            background:
-                              t.score >= 75
-                                ? "#2e6b3f"
-                                : t.score >= 60
-                                  ? "#6b4a2b"
-                                  : t.score >= 40
-                                    ? "#a8741e"
-                                    : "#c8102e",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div
-                  className="rounded-xl p-4"
-                  style={{
-                    background: "rgba(255,255,255,0.03)",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                  }}
-                >
-                  <div className="flex items-center gap-2 justify-center mb-2">
-                    <CrownIcon size={16} className="xd-oro" />
-                    <TrendingUpIcon size={16} className="xd-ok" />
-                  </div>
-                  <p className="text-white/45 text-sm">
-                    {U >= 75
-                      ? t_1("Excelente trabajo! Estas muy preparado.", "出色的工作！你已经非常准备好了。")
-                      : U >= 60
-                        ? t_1("Buen progreso! Sigue practicando.", "不错的进步！继续练习。")
-                        : t_1(
-                            "No te rindas! La practica constante te llevara al exito.",
-                            "不要放弃！坚持练习会带你走向成功。",
-                          )}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
         {h && <BsComponent onClose={() => setH(false)} />}
       </StarfieldBackground>
     )

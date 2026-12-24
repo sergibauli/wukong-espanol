@@ -117,8 +117,6 @@
 .sx-sellito { position: absolute; top: -8px; transform: translateX(-50%); font: 800 10px var(--sx-ui); color: #fff; background: var(--sx-laca); padding: 2px 5px; border-radius: 4px; box-shadow: 0 2px 0 #5c0714; }
 
 
-.sx-confeti i { position: absolute; width: 8px; height: 14px; border-radius: 2px; opacity: .85; animation: sx-cae 2.6s ease-in both; }
-@keyframes sx-cae { from { transform: translateY(-120px) rotate(0); opacity: 0; } 20% { opacity: .9; } }
 .sx-claves { margin-top: 22px; }
 
 /* ===== Barra inferior móvil */

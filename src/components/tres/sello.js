@@ -73,7 +73,7 @@ function carasTalladas(S, base, texto) {
   return [textura(col, S, H, { srgb: true }), textura(orm, S, H), textura(normales(alt, S, H), S, H)];
 }
 
-function pintarPapel(x, W, H, { grano, sello, apto, giro }) {
+function pintarPapel(x, W, H, { grano, sello, apto, giro, dorado, firme }) {
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.globalAlpha = 1;
   x.drawImage(grano, 0, 0);
@@ -93,7 +93,7 @@ function pintarPapel(x, W, H, { grano, sello, apto, giro }) {
     return;
   }
   const c = lienzo(Math.ceil(w), Math.ceil(h)), y = c.getContext("2d");
-  y.fillStyle = y.strokeStyle = "#b8141f";
+  y.fillStyle = y.strokeStyle = dorado ? "#b07a08" : "#b8141f";
   const g = u * 0.036;
   y.lineWidth = g * 1.25;
   y.lineJoin = "round";
@@ -102,7 +102,7 @@ function pintarPapel(x, W, H, { grano, sello, apto, giro }) {
   // el cinabrio nunca agarra igual en todo el papel
   const d = y.getImageData(0, 0, c.width, c.height), r = ruido(c.width, c.height, 9, 21 + Math.round(giro * 100), 5);
   for (let i = 0; i < r.length; i++) {
-    const f = suave((r[i] - 0.27) / 0.16) * (0.82 + 0.3 * r[i]);
+    const f = firme ? 0.84 + 0.3 * r[i] : suave((r[i] - 0.27) / 0.16) * (0.82 + 0.3 * r[i]); // firme: trazos enteros, solo cambia el tono
     d.data[i * 4 + 3] *= Math.min(1, f);
   }
   y.putImageData(d, 0, 0);
@@ -253,11 +253,11 @@ export default async function crearSello(vista, ini) {
   eje.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   mesa.add(sello);
 
-  let texto = null, apto = false, hayDatos = false, anim = -1, sellado = false, giroSello = -0.05, golpe = false, primera = true;
+  let texto = null, apto = false, hayDatos = false, anim = -1, sellado = false, dorado = false, firme = false, giroSello = -0.05, golpe = false, primera = true;
   const orb = { x: 0, v: 0 }, alz = { x: 0, v: 0 };
   let ix = 0, iy = 0, cogida = false;
 
-  const tinta = () => { pintarPapel(xp, W, H, { grano, sello: sellado, apto: apto && hayDatos, giro: giroSello }); tp.needsUpdate = true; };
+  const tinta = () => { pintarPapel(xp, W, H, { grano, sello: sellado, apto: apto && hayDatos, giro: giroSello, dorado, firme }); tp.needsUpdate = true; };
   const tallar = () => {
     for (const k of ["map", "roughnessMap", "normalMap"]) mFrente[k]?.dispose();
     const [m, o, n] = carasTalladas(S, base, texto);
@@ -286,7 +286,10 @@ export default async function crearSello(vista, ini) {
       const n = v.probabilidad;
       hayDatos = typeof n === "number" && isFinite(n);
       apto = hayDatos && n >= v.umbral;
-      const t = hayDatos ? `${Math.round(Math.max(0, Math.min(100, n)))}%` : "?";
+      dorado = !!v.dorado;
+      firme = !!v.texto;
+      // texto: lo que se talla en lugar del porcentaje (la nota de un examen: «10/25»)
+      const t = v.texto ? v.texto : hayDatos ? `${Math.round(Math.max(0, Math.min(100, n)))}%` : "?";
       if (t !== texto) { texto = t; tallar(); }
       if (primera) { sellado = !!v.estampado; primera = false; }
       tinta();
