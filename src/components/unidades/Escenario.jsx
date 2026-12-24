@@ -80,7 +80,7 @@ export function Escenario({ nivel, lista, indice, pctDe, onElegir, puertas, entr
       if (Math.abs(d) > 3.4) return void (el.style.visibility = "hidden");
       el.style.visibility = "";
       el.style.transform = `perspective(900px) translate3d(${(d * paso - s * lejos * paso * 0.4).toFixed(2)}px, ${(a * paso * 0.1).toFixed(2)}px, 0) rotateY(${(-s * a * 38).toFixed(1)}deg) scale(${(1 - 0.4 * a - 0.12 * Math.min(1, lejos)).toFixed(3)})`;
-      el.style.opacity = String(1 - 0.42 * Math.min(1, lejos));
+      el.style.setProperty("--op", String(1 - 0.42 * Math.min(1, lejos)));
       el.style.zIndex = String(20 - Math.round(Math.abs(d) * 2));
     });
     // los planos del mundo se separan al pasar de una medalla a otra

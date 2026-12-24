@@ -12,6 +12,7 @@ import "../../styles/v34-unidades-gabinete.css";
 // al completar la unidad, se acuña y vuela a su hueco. Una sola pantalla para teléfono, tableta y ordenador.
 const CLAVE_ELEGIDA = "ai-espanol:unidad-elegida";
 const CLAVE_VISTAS = "ai-espanol:medallas-vistas"; // progreso que ya se enseñó en cada medalla (solo este aparato)
+const CLAVE_APROBADOS = "ai-espanol:unidades-aprobadas"; // examen de unidad superado (solo este aparato)
 export const partes = (m) => ({ titulo: m.titulo.split(" - ")[0], sub: m.titulo.split(" - ")[1] || "", zh: m.tituloChino.split(/ - |\s*——\s*/)[0] });
 const contar = (c) => Object.values(c.ejercicios || {}).reduce((t, l) => t + l.length, 0);
 const leer = (almacen, clave) => {
@@ -31,9 +32,13 @@ let yaEntro = false; // la entrada solo se ve una vez por visita
 let saliDe = 0; // unidad que se abrió desde aquí: al volver, el foco vuelve a su medalla
 
 // Nota del examen de unidad entera ya guardada en el historial (ModuloExamen da la unidad por superada con 80 o más)
+// El historial solo conserva los 50 últimos exámenes: lo aprobado se apunta aparte para no volver a pedirlo.
 const examenesAprobados = () => {
-  const h = leer(localStorage, "ai-espanol:exam-history");
-  return new Set((Array.isArray(h) ? h : []).filter((e) => e?.nota >= 80 && e.config?.modulos?.length === 1 && !e.config.clase).map((e) => Number(e.config.modulos[0])));
+  const h = leer(localStorage, "ai-espanol:exam-history"), antes = leer(localStorage, CLAVE_APROBADOS);
+  const previos = Array.isArray(antes) ? antes : [];
+  const todos = new Set([...previos, ...(Array.isArray(h) ? h : []).filter((e) => e?.nota >= 80 && e.config?.modulos?.length === 1 && !e.config.clase).map((e) => Number(e.config.modulos[0]))]);
+  if (todos.size > previos.length) guardar(localStorage, CLAVE_APROBADOS, [...todos]);
+  return todos;
 };
 // Numeración seguida desde la primera; lo que salta de número es la ampliación del nivel
 const enGrupos = (todas) => {
@@ -257,9 +262,14 @@ export function Gabinete({ resumen, progresos, completadas, total, nivel, onNive
   const aLaVista = (L) => {
     const i = Math.max(0, L.todas.findIndex((u) => u.numero === (elegidas[L.lv] || L.siguiente?.numero)));
     const una = (u, n, prisa) => ({ unidad: u.numero, nivel: L.lv, pct: enHueco(u.numero), n, prisa });
-    return [...L.todas.slice(Math.max(0, i - 2), i + 3).map((u) => una(u, GRANDE, -1)), ...L.todas.slice(0, amplio ? undefined : 6).map((u, j) => una(u, NICHO, j))];
+    // la del centro entra en bruto si el oro se le va a verter delante del alumno
+    const bruto = vierteAlEntrar(L.todas[i].numero) ? [{ ...una(L.todas[i], GRANDE, -2), pct: 0 }] : [];
+    return [...bruto, ...L.todas.slice(Math.max(0, i - 2), i + 3).map((u) => una(u, GRANDE, -1)), ...L.todas.slice(0, amplio ? undefined : 6).map((u, j) => una(u, NICHO, j))];
   };
   const [entrada] = React.useState(() => !yaEntro && !quieto());
+  // El oro solo se vierte en la primera medalla que se ve y si está a medias: las completas salen ya doradas
+  const [primera] = React.useState(m.numero);
+  const vierteAlEntrar = (n) => entrada && n === primera && !momento && pctReal(n) > 0 && !progresos.get(n).completa;
   const [puertas, setPuertas] = React.useState(entrada ? "cerradas" : "abiertas");
   const [destino, setDestino] = React.useState(null);
   const cambio = React.useRef(0);
@@ -406,6 +416,7 @@ export function Gabinete({ resumen, progresos, completadas, total, nivel, onNive
     huecos[j].scrollIntoView({ block: "nearest" });
     elegir(Number(huecos[j].dataset.numero));
   };
+  const lupa = React.useRef(null);
   const cerrar = React.useCallback(() => (setBuscando(false), setTexto("")), []);
   const desdeBusqueda = (n) => {
     cerrar();
@@ -432,7 +443,7 @@ export function Gabinete({ resumen, progresos, completadas, total, nivel, onNive
         {amplio ? (
           buscador
         ) : (
-          <button type="button" className="un34-lupa" onClick={() => setBuscando(true)} aria-label="Buscar unidad · 搜索单元">
+          <button type="button" className="un34-lupa" ref={lupa} onClick={() => setBuscando(true)} aria-label="Buscar unidad · 搜索单元">
             <SearchIcon size={23} strokeWidth={2.4} aria-hidden="true" />
           </button>
         )}
@@ -459,7 +470,7 @@ export function Gabinete({ resumen, progresos, completadas, total, nivel, onNive
           pctDe={enHueco}
           onElegir={elegir}
           puertas={puertas}
-          entrada={entrada && pctReal(m.numero) > 0 && !momento}
+          entrada={vierteAlEntrar(m.numero)}
           momento={momento?.numero === m.numero && momento.fase !== "fin" ? momento : null}
           onListo3d={alListo3d}
           onGolpe={alGolpe}
@@ -533,7 +544,7 @@ export function Gabinete({ resumen, progresos, completadas, total, nivel, onNive
       </section>
 
       {!amplio && (
-        <HojaInferior abierta={buscando} onCerrar={cerrar} titulo="Buscar unidad" subtitulo="搜索单元" className="un34-hoja-busca">
+        <HojaInferior abierta={buscando} onCerrar={() => (cerrar(), setTimeout(() => lupa.current?.focus({ preventScroll: true }), 60))} titulo="Buscar unidad" subtitulo="搜索单元" className="un34-hoja-busca">
           {buscador}
         </HojaInferior>
       )}
