@@ -10,12 +10,13 @@
 export const ANCHO_CARRIL = 300;
 export let FILA = 150;
 /** v25 · En móvil las paradas van algo más juntas para que la clase actual y el examen quepan sin hacer scroll */
-export function ajustarFila(movil) {
+export function ajustarFila(movil, aire = 46) {
   FILA = movil ? 120 : 150;
+  AIRE_EXAMEN = aire;
 }
 export const ARRIBA = 150;
 /** Aire de más entre la última clase y el examen: el tejado no pisa la clase ni su rótulo */
-export const AIRE_EXAMEN = 46;
+export let AIRE_EXAMEN = 46;
 const CENTRO = ANCHO_CARRIL / 2;
 
 // v26 · Una sola gramática de camino por nivel, sacada del propio paisaje, y 3 variantes de composición (idx % 3):
@@ -60,7 +61,7 @@ export const ladoDe = (idx) => (idx % 2 ? -1 : 1);
 export function puntosAnchos(idx, paradas) {
   const s = ladoDe(idx);
   return Array.from({ length: paradas + 1 }, (_, i) => {
-    const dx = i === paradas ? s * LADO_PABELLON : -s * (paradas > 2 ? [30, 214, 70] : [44, 196])[Math.min(i, paradas > 2 ? 2 : 1)];
+    const dx = i === paradas ? s * LADO_PABELLON : -s * (paradas > 2 ? [-14, 150, 40] : [-16, 138])[Math.min(i, paradas > 2 ? 2 : 1)];
     return [CENTRO + dx, ARRIBA + i * FILA + (i === paradas ? AIRE_EXAMEN : 0)];
   });
 }

@@ -67,15 +67,14 @@ const TIEMPOS_FIESTA = { clase: { moneda: 380, trazo: 1500, viaje: 2900, fin: 58
 const sinMovimiento = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // v34 · Escenario ancho (ordenador y tableta en horizontal): el camino cruza el mapa y el pabellón manda a un lado
-function useEscena() {
-  const consulta = "(min-width: 1024px)";
+function useConsulta(consulta) {
   const [ancha, setAncha] = React.useState(() => window.matchMedia?.(consulta).matches || false);
   React.useEffect(() => {
     const mq = window.matchMedia?.(consulta);
     const cambia = () => setAncha(mq.matches);
     mq?.addEventListener("change", cambia);
     return () => mq?.removeEventListener("change", cambia);
-  }, []);
+  }, [consulta]);
   return ancha;
 }
 
@@ -178,8 +177,9 @@ export default function RutaPage() {
   const esMovil = useEsMovil();
   const calma = useCalma();
   const amplio = useAmplio(); // tableta y ordenador: barra fija sobre el mapa + panel de viaje
-  const escena = useEscena() && amplio;
-  ajustarFila(esMovil);
+  const escena = useConsulta("(min-width: 1100px)") && amplio;
+  const bajo = useConsulta("(min-width: 1100px) and (max-height: 859px)"); // portátil: paradas más juntas, unidad entera a la vista
+  ajustarFila(esMovil || bajo, amplio && !escena ? 128 : esMovil ? 58 : 46);
   const [abierta, setAbierta] = React.useState(null); // parada con el popover abierto («unidad-clase»)
   const [negada, setNegada] = React.useState(null); // parada bloqueada que acaba de tocarse (vaivén)
   const [lesson, setLesson] = React.useState(null);
@@ -284,6 +284,7 @@ export default function RutaPage() {
       setTimeout(() => cambiar({ monedaHecha: true }), t.moneda),
       setTimeout(() => cambiar({ fase: "trazo" }), t.trazo),
       setTimeout(() => cambiar({ fase: "viaje" }), t.viaje),
+      setTimeout(() => cambiar({ posado: true }), t.viaje + 900), // el sello ya se ha ido a su sitio
       setTimeout(acabar, t.fin),
     ];
     // Se salta tocando o con una tecla (sin bloquear lo que se toque)
@@ -320,7 +321,7 @@ export default function RutaPage() {
       const unidad = nodo.closest(".ruta-unit");
       const placa = unidad.querySelector(".ru-estandarte");
       // En el teléfono lo fijo es la barra de niveles; en pantallas anchas, la placa de la unidad se pega debajo
-      const techo = techoRuta(placa);
+      const techo = techoRuta(placa) - (escena ? 20 : 0);
       const muelle = document.querySelector(".cam-muelle, .rt34-muelle");
       const suelo = window.innerHeight - (muelle?.offsetHeight ? window.innerHeight - muelle.getBoundingClientRect().top + 8 : 16);
       const rN = nodo.getBoundingClientRect();
@@ -331,8 +332,8 @@ export default function RutaPage() {
       const final = (unidad.querySelector(".rp-cofre-premio, .rp-cofre-cartel")?.getBoundingClientRect().bottom ?? 0) - aUnidad;
       const falta = final + 48 - suelo;
       // En el teléfono la placa se va con el mapa: o se ve entera o no se ve, nunca a medio cortar
-      const aire = Math.max(0, amplio ? Math.min(falta, primera - techo - placa.offsetHeight - 26) : falta > 0 ? Math.min(Math.max(falta, placa.offsetHeight + 26), primera - techo - 12) : 0);
-      const destinoY = cabe ? aUnidad + aire : (rN.top + rN.bottom) / 2 - (techo + (amplio ? placa.offsetHeight : 0) + suelo) / 2;
+      const aire = Math.max(0, amplio ? Math.min(falta, primera - techo - (escena ? 0 : placa.offsetHeight) - 26) : falta > 0 ? Math.min(Math.max(falta, placa.offsetHeight + 26), primera - techo - 12) : 0);
+      const destinoY = cabe ? aUnidad + aire : (rN.top + rN.bottom) / 2 - (techo + (amplio && !escena ? placa.offsetHeight : 0) + suelo) / 2;
       if (suave || Math.abs(destinoY) > 12) window.scrollBy({ top: destinoY, behavior: suave && !sinMovimiento() ? "smooth" : "instant" });
     };
     encuadrarRef.current = encuadrar;
@@ -361,7 +362,7 @@ export default function RutaPage() {
       retoques.forEach(clearTimeout);
       gestos.forEach((g) => window.removeEventListener(g, tomar));
     };
-  }, [level]);
+  }, [level, escena, bajo]);
   const nivelPrevio = React.useRef(null);
 
   // v27 · Director de la cámara 3D (una rAF para toda la página; duerme cuando no hay nada que mover)
@@ -478,7 +479,7 @@ export default function RutaPage() {
   const momento = momentoRuta();
   const progresoModulos = getModuleProgress();
   // Mientras se celebra, el mapa y el muelle siguen en la clase recién hecha: no se anuncia la siguiente antes de tiempo
-  const retenido = fiesta && fiesta.fase !== "viaje";
+  const retenido = fiesta && !fiesta.saltada && !fiesta.posado;
   const celebra = retenido ? { numero: fiesta.numero, n: fiesta.n } : null;
   const unidadColor = fiesta?.unidad ? fiesta.numero : current ? modActual.numero : mods[mods.length - 1].numero;
   const claseActual = (() => {
@@ -628,11 +629,11 @@ export default function RutaPage() {
                     </div>
                     {/* Un árbol por clase, del lado de fuera: florece al completarla */}
                     {prog.clases.map((clase, i) => {
-                      const fuera = escena ? -ladoDe(idx) * (i ? 1 : -1) : pts[i][0] > ANCHO_CARRIL / 2 ? 1 : -1;
+                      const fuera = escena ? -ladoDe(idx) * (i === 1 ? 1 : -1) : pts[i][0] > ANCHO_CARRIL / 2 ? 1 : -1;
                       const hecha = clase.completada && !(enFiesta && fiesta.n === clase.n && retenida);
                       return (
-                        <span key={`arbol${clase.n}`} className="rt34-arbol-sitio" {...cartel(pts[i][0] + fuera * (escena ? 246 : esMovil ? 72 : 118), pts[i][1] - (escena ? 6 : 18), escena ? 40 : 26)} aria-hidden="true">
-                          <ArbolClase nivel={lv.key} florido={hecha} brota={hecha && enFiesta && fiesta.n === clase.n} ancho={escena ? 190 : esMovil ? 96 : 140} espejo={fuera < 0} />
+                        <span key={`arbol${clase.n}`} className="rt34-arbol-sitio" {...cartel(pts[i][0] + fuera * (escena ? (i === 1 ? 246 : 132) : esMovil ? 72 : 118), pts[i][1] - (escena ? 0 : 18), escena ? 40 : 26)} aria-hidden="true">
+                          <ArbolClase nivel={lv.key} florido={hecha} brota={hecha && enFiesta && fiesta.n === clase.n} ancho={escena ? (i === 1 ? 190 : 160) : esMovil ? 96 : 140} espejo={fuera < 0} />
                         </span>
                       );
                     })}

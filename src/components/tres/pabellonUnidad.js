@@ -6,7 +6,7 @@
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, CustomBlending, CylinderGeometry, DirectionalLight,
   DynamicDrawUsage, ExtrudeGeometry, Float32BufferAttribute, Group, InstancedBufferAttribute, InstancedMesh, LatheGeometry, Matrix4, Mesh,
-  MeshBasicMaterial, MeshStandardMaterial, OneFactor, PerspectiveCamera, PlaneGeometry, Points, Scene, ShaderMaterial, Shape, SphereGeometry,
+  MeshBasicMaterial, MeshStandardMaterial, OneFactor, PerspectiveCamera, PlaneGeometry, Points, RepeatWrapping, Scene, ShaderMaterial, Shape, SphereGeometry,
   SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, Vector4,
 } from "three";
 import { muelle, suave, tramo } from "./motor.js";
@@ -66,7 +66,7 @@ const tubo = (pts, r, n = 14, k = 6) => new TubeGeometry(new CatmullRomCurve3(pt
 
 /* ---------- tejados ---------- */
 // m va de 0 (arriba) a 1 (alero). El de abajo es un faldón alrededor del cuello; el de arriba, a cuatro aguas con hastial (歇山)
-const BAJO = { W: 2.24, D: 1.86, y: 2.44, H: 0.72, L: 0.4, IX: 1.12, IZ: 0.74 };
+const BAJO = { W: 2.24, D: 1.86, y: 2.44, H: 0.8, L: 0.4, IX: 1.12, IZ: 0.74 };
 const ALTO = { W: 1.72, D: 1.38, y: 3.74, H: 1.12, L: 0.4, G: 0.92, m0: 0.52 };
 for (const T of [BAJO, ALTO]) {
   const { W, D, H, L, G, m0, IX, IZ } = T;
@@ -167,7 +167,7 @@ function hacerTejado(o, T, P) {
 
 function cumbrera(o, P) { // cumbrera combada, hastiales y las dos acroteras (鸱吻)
   const { G, D, m0 } = ALTO, oro = lin(ORO), lomo = lin(P.lomo), yc = ALTO.p(0, 0).y;
-  const X = G + 0.1, arco = (x) => yc + 0.1 + 0.07 * (x / X) ** 2;
+  const X = G + 0.1, arco = (x) => yc + 0.07 + 0.07 * (x / X) ** 2;
   for (const [i, x] of pasos(-X, X, 12).entries()) if (i < 12) {
     const w = (2 * X) / 12, a = x + w / 2, rz = Math.atan2(arco(x + w) - arco(x), w);
     o.caja(w * 1.02, 0.17, 0.12, a, arco(a), 0, lomo, [0.22, 0.2], 0, rz);
@@ -203,7 +203,7 @@ function terraza(o, P) {
   o.mas(new CylinderGeometry(RT + 0.07, RT + 0.07, 0.01, 56).translate(0, Y0 - 0.005, 0), s, S);
   o.mas(new BoxGeometry(3.3, 0.07, 2.5).translate(0, Y0 + 0.02, 0), cl, [0.8, 0]);
   // escalinata con sus dos guardas inclinadas
-  const N = 5, h = Y0 / N, f = 0.17, z0 = RT - 0.04, an = 1.12;
+  const N = 5, h = Y0 / N, f = 0.14, z0 = RT - 0.04, an = 1.12;
   for (let i = 0; i < N; i++) {
     const y = Y0 - h * (i + 1), z = z0 + f * (i + 1);
     o.caja(an, y + h, f, 0, (y + h) / 2, z - f / 2, mezcla(s, [0, 0, 0], 0.12), [0.8, 0]);
@@ -226,7 +226,7 @@ function terraza(o, P) {
     o.caja(l, 0.13, 0.04, (x + x2) / 2, Y0 + 0.09, (z + z2) / 2, s, [0.8, 0], ry);
   }
 }
-const COLX = [-1.45, -0.6, 0.6, 1.45], COLZ = 1.08;
+const COLX = [-1.45, -0.7, 0.7, 1.45], COLZ = 1.08;
 function cuerpo(o, P) {
   const laca = lin(P.laca), mad = lin(P.madera), muro = lin(P.muro), zoc = lin(P.zocalo), oro = lin(ORO), L = [0.24, 0], M = [0.5, 0], y1 = 2.26, pie = P.encalado ? 1.0 : 0.88;
   const columna = (x, z, r, a, b) => {
@@ -257,7 +257,7 @@ function cuerpo(o, P) {
   o.caja(2.14, 0.95, 1.4, 0, 3.42, 0, muro, M);
   for (const x of [-1.07, -0.45, 0.45, 1.07]) for (const s of [-1, 1]) o.mas(new CylinderGeometry(0.06, 0.06, 0.9, 10, 1, true).translate(x, 3.4, s * 0.71), laca, L);
   o.caja(2.28, 0.05, 1.54, 0, 3.26, 0, mad, L);
-  for (const m of [-1, 1]) for (const s of [-1, 1]) o.caja(0.4, 0.24, 0.03, m * 0.76, 3.41, s * 0.715, P.encalado ? mad : lin(P.cenefa[1]), [0.4, 0]);
+  if (!P.encalado) for (const m of [-1, 1]) for (const s of [-1, 1]) o.caja(0.4, 0.24, 0.03, m * 0.76, 3.41, s * 0.715, lin(P.cenefa[1]), [0.4, 0]);
 
   // dougong simplificado: basa, dos brazos cruzados y sus dados
   const c1 = lin(P.cenefa[0]), c2 = lin(P.cenefa[1]), D = [0.45, 0];
@@ -274,8 +274,8 @@ function cuerpo(o, P) {
     for (let i = 0; i < n; i++) { const x = -W + (2 * W * i) / (n - 1); mensula(x, y, Z, 0, e, i); mensula(x, y, -Z, Math.PI, e, i); }
     for (let i = 1; i < k - 1; i++) { const q = -Z + (2 * Z * i) / (k - 1); mensula(W, y, q, Math.PI / 2, e, i); mensula(-W, y, q, -Math.PI / 2, e, i); }
   };
-  fila(1.45, COLZ, 2.47, 9, 7, 1.1);
-  fila(1.1, 0.72, 3.79, 7, 5, 0.95);
+  fila(1.45, COLZ, 2.47, 9, 7, 0.76);
+  fila(1.1, 0.72, 3.73, 7, 5, 0.7);
 }
 
 /* ---------- pintura ---------- */
@@ -287,7 +287,7 @@ function celosia(P) {
   y.fillStyle = "#000"; y.fillRect(0, 0, w, h);
   const paño = (px, py, pw, ph, cols) => {
     const g = x.createLinearGradient(0, py, 0, py + ph);
-    g.addColorStop(0, "#4f4234"); g.addColorStop(1, "#8c7656");
+    g.addColorStop(0, "#3a3029"); g.addColorStop(1, "#6b5a43");
     x.fillStyle = g; x.fillRect(px, py, pw, ph);
     const k = y.createLinearGradient(0, py, 0, py + ph);
     k.addColorStop(0, "#ff9a30"); k.addColorStop(0.55, "#ffd070"); k.addColorStop(1, "#ff9c34");
@@ -392,7 +392,7 @@ ${obra ? `if (vMat.x > .75) { // piedra: grano y juntas de sillería
     if (vNl.y > .7) { float f = abs(fract(r / .36) - .5) * 2.; ju = max(ju, smoothstep(.9, 1., f)); }
     diffuseColor.rgb *= (.88 + .2 * azarPu(vec2(floor(a * N + k * .5), k))) * (1. - .42 * ju); } }` : ""}`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\n${obra ? "roughnessFactor = vMat.x;" : ""}`)
-      .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\n${obra ? "metalnessFactor = vMat.y;" : ""}`)
+      .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>\n${obra ? "metalnessFactor = vMat.y * .7;" : ""}`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${tipo === "celosia" ? "totalEmissiveRadiance *= vLuz;" : ""}`)
       .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
 { float so = solPu(vP), oc = ocluye(vP, normalize(vNl)); vec3 nN = normalize(vNl);
@@ -401,14 +401,14 @@ ${obra ? `if (vMat.x > .75) { // piedra: grano y juntas de sillería
   float papel = vMat.z;
   if (papel > .5) { // seda del farol: apagada, roja y mate; encendida, centro casi blanco y borde naranja
     float c = max(0., dot(normalize(normal), normalize(vViewPosition)));
-    totalEmissiveRadiance += vLuz * mix(vec3(.62, .03, .004), vec3(1.5, .5, .07), pow(c, 2.2)) * (1. - .25 * smoothstep(.1, .24, abs(vP.y - ${n3(2.03)}))); }
+    totalEmissiveRadiance += vLuz * mix(vec3(.5, .012, .0), vec3(1.25, .3, .02), pow(c, 2.6)) * (1. - .25 * smoothstep(.1, .24, abs(vP.y - ${n3(2.03)}))); }
   else totalEmissiveRadiance += (diffuseColor.rgb * .9 + .012) * calor(vP, nN) * (1. + vMat.y * .5); }`);
   };
   mat.customProgramCacheKey = () => `pabellonUnidad-${tipo}`;
   return mat;
 }
 
-const REPARTO = { 1: [0], 2: [-1.03, 1.03], 3: [-1.28, 0, 1.28], 4: [-1.68, -0.84, 0.84, 1.68] };
+const REPARTO = { 1: [0], 2: [-1.03, 1.03], 3: [-1.28, 0, 1.28], 4: [-1.74, -1.0, 1.0, 1.74] };
 const ZF = 1.6, YF = 2.39; // enganche de los faroles bajo el alero
 const NP = 172, HALOS = 6, POLVO = 34, CHISPAS = 54; // puntos de luz: halos, polvo, chispas y fuegos
 
@@ -420,7 +420,7 @@ export default async function crearPabellonUnidad(vista, ini) {
   const escena = new Scene(), mundo = new Group(), camara = new PerspectiveCamera(20, 1.095, 2, 50);
   escena.add(mundo);
   escena.environmentIntensity = 0.95;
-  const sol = new DirectionalLight("#ffe6bd", 3.6);
+  const sol = new DirectionalLight("#ffe6bd", 3.2);
   sol.position.copy(SOL).multiplyScalar(10);
   mundo.add(sol, sol.target);
   const u = { uInv: { value: new Matrix4() }, uFoco: { value: Array.from({ length: 5 }, () => new Vector4()) } };
@@ -446,17 +446,17 @@ export default async function crearPabellonUnidad(vista, ini) {
   const gViga = viga.geometria();
   gViga.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
   const tViga = vigaPintada(P);
-  tViga.wrapS = 1000;
+  tViga.wrapS = RepeatWrapping;
   malla(gViga, pintado(new MeshStandardMaterial({ map: tViga, roughness: 0.42, metalness: 0.15, side: 2 }), u, "liso"));
 
   // placa 匾额, inclinada hacia quien mira
   const marco = new Obra(), oro = lin(ORO);
   for (const s of [-1, 1]) { marco.caja(0.78, 0.075, 0.1, 0, s * 0.35, 0, oro, [0.28, 1]); marco.caja(0.075, 0.78, 0.1, s * 0.35, 0, 0, oro, [0.28, 1]); }
   const letrero = new Group();
-  letrero.position.set(0, 3.39, 0.98); letrero.rotation.x = 0.16;
+  letrero.position.set(0, 3.33, 1.05); letrero.rotation.x = 0.1;
   mundo.add(letrero);
   malla(marco.geometria(), mObra, letrero);
-  malla(new PlaneGeometry(0.66, 0.66).translate(0, 0, 0.02), new MeshStandardMaterial({ map: placa(P), roughness: 0.4, emissive: "#ffffff", emissiveIntensity: 0.35 }), letrero);
+  malla(new PlaneGeometry(0.66, 0.66).translate(0, 0, 0.02), new MeshStandardMaterial({ map: placa(P), roughness: 0.4, emissive: "#ffffff", emissiveIntensity: 0.45 }), letrero);
   letrero.children[1].material.emissiveMap = letrero.children[1].material.map;
 
   /* --- celosías y puertas --- */
@@ -465,7 +465,7 @@ export default async function crearPabellonUnidad(vista, ini) {
   const gCel = new BufferGeometry(), cp = [], cn = [], cu = [], ci = [], duenos = [];
   const cercano = (x) => xs.reduce((m, v, i) => (Math.abs(v - x) < Math.abs(xs[m] - x) ? i : m), 0);
   const y0 = P.encalado ? 1.03 : 0.91, y1 = P.encalado ? 2.0 : 2.105;
-  const ventana = (x, z, ry, w = 0.375) => {
+  const ventana = (x, z, ry, w = P.encalado ? 0.29 : 0.375) => {
     const g = new PlaneGeometry(w, y1 - y0).rotateY(ry).translate(x, (y0 + y1) / 2, z), b = cp.length / 3;
     cp.push(...g.attributes.position.array); cn.push(...g.attributes.normal.array);
     for (let i = 0; i < 4; i++) cu.push(0.55 + 0.4 * g.attributes.uv.getX(i), 0.03 + 0.94 * g.attributes.uv.getY(i));
@@ -506,7 +506,7 @@ export default async function crearPabellonUnidad(vista, ini) {
 
   // interior dorado
   const cInt = lienzo(128), xi = cInt.getContext("2d"), gi = xi.createRadialGradient(64, 74, 4, 64, 70, 84);
-  gi.addColorStop(0, "#fffbe0"); gi.addColorStop(0.35, "#ffe08a"); gi.addColorStop(0.75, "#f79a26"); gi.addColorStop(1, "#9a3a08");
+  gi.addColorStop(0, "#ffe9a6"); gi.addColorStop(0.35, "#ffc65a"); gi.addColorStop(0.75, "#e87f18"); gi.addColorStop(1, "#9a3a08");
   xi.fillStyle = gi; xi.fillRect(0, 0, 128, 128);
   const dentro = malla(new PlaneGeometry(1.5, 1.8), new MeshBasicMaterial({ map: mapa(cInt), toneMapped: false }));
   dentro.position.set(0, 1.38, PUERTA.z - 0.5);
@@ -538,10 +538,10 @@ export default async function crearPabellonUnidad(vista, ini) {
   // haz: láminas cada vez mayores que salen de la puerta, más el charco de luz en suelo y peldaños
   const hp = [], hu = [], ha = [], hi = [];
   const lamina = (v, a) => { const n = hp.length / 3; hp.push(...v.flat()); hu.push(0, 0, 1, 0, 1, 1, 0, 1); ha.push(...a); hi.push(n, n + 1, n + 2, n, n + 2, n + 3); };
-  for (let i = 0; i < 9; i++) { const k = i / 8, z = PUERTA.z + 0.06 + k * 1.75, w = 0.5 + k * 0.62, y = Y0 + 1.6 + k * 0.1, a = 0.3 * (1 - k) ** 1.3 + 0.02; lamina([[-w, Y0 - 0.1, z], [w, Y0 - 0.1, z], [w, y, z], [-w, y, z]], [a, a, a, a]); }
-  const e5 = RT + 0.81;
-  lamina([[-1.05, Y0 + 0.075, RT], [1.05, Y0 + 0.075, RT], [0.5, Y0 + 0.075, PUERTA.z], [-0.5, Y0 + 0.075, PUERTA.z]], [0.75, 0.75, 1.5, 1.5]);
-  lamina([[-0.72, 0.09, e5], [0.72, 0.09, e5], [0.72, Y0 + 0.08, RT], [-0.72, Y0 + 0.08, RT]], [0.12, 0.12, 0.6, 0.6]);
+  for (let i = 0; i < 9; i++) { const k = i / 8, z = PUERTA.z + 0.06 + k * 1.75, w = 0.5 + k * 0.62, y = Y0 + 1.6 + k * 0.1, a = 0.11 * (1 - k) ** 1.3 + 0.02; lamina([[-w, Y0 - 0.1, z], [w, Y0 - 0.1, z], [w, y, z], [-w, y, z]], [a, a, a, a]); }
+  const e5 = RT + 0.66;
+  lamina([[-1.05, Y0 + 0.075, RT], [1.05, Y0 + 0.075, RT], [0.5, Y0 + 0.075, PUERTA.z], [-0.5, Y0 + 0.075, PUERTA.z]], [0.35, 0.35, 0.8, 0.8]);
+  lamina([[-0.72, 0.09, e5], [0.72, 0.09, e5], [0.72, Y0 + 0.08, RT], [-0.72, Y0 + 0.08, RT]], [0.05, 0.05, 0.36, 0.36]);
   const gHaz = new BufferGeometry();
   gHaz.setAttribute("position", new Float32BufferAttribute(hp, 3)); gHaz.setAttribute("uv", new Float32BufferAttribute(hu, 2)); gHaz.setAttribute("aA", new Float32BufferAttribute(ha, 1)); gHaz.setIndex(hi);
   const haz = malla(gHaz, aditivo({
@@ -566,22 +566,22 @@ export default async function crearPabellonUnidad(vista, ini) {
 
   // apoyo en el suelo y estrella del aprobado
   const cS = lienzo(128), xS = cS.getContext("2d"), gS = xS.createRadialGradient(64, 64, 20, 64, 64, 64);
-  gS.addColorStop(0, "rgba(24,14,10,.85)"); gS.addColorStop(0.62, "rgba(24,14,10,.6)"); gS.addColorStop(1, "rgba(24,14,10,0)");
+  gS.addColorStop(0, "rgba(24,14,10,.7)"); gS.addColorStop(0.62, "rgba(24,14,10,.42)"); gS.addColorStop(1, "rgba(24,14,10,0)");
   xS.fillStyle = gS; xS.fillRect(0, 0, 128, 128);
-  const sombra = malla(new PlaneGeometry(6.2, 6.4).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: mapa(cS), transparent: true, depthWrite: false, toneMapped: false }));
-  sombra.position.set(0.12, 0.002, 0.15); sombra.renderOrder = -1;
+  const sombra = malla(new PlaneGeometry(5.7, 5.9).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: mapa(cS), transparent: true, depthWrite: false, toneMapped: false }));
+  sombra.position.set(0.1, 0.002, 0.05); sombra.renderOrder = -1;
   const es = new Shape();
-  for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU, r = i % 2 ? 0.145 : 0.32; es[i ? "lineTo" : "moveTo"](Math.sin(a) * r, Math.cos(a) * r); }
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU, r = i % 2 ? 0.13 : 0.285; es[i ? "lineTo" : "moveTo"](Math.sin(a) * r, Math.cos(a) * r); }
   const st = new Obra().mas(new ExtrudeGeometry(es, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelOffset: -0.05, bevelSegments: 1 }).translate(0, 0, -0.015), lin("#ffc540"), [0.24, 0.9]);
   const estrella = malla(st.geometria(), new MeshStandardMaterial({ vertexColors: true, metalness: 0.9, roughness: 0.24, emissive: "#ff9a10", emissiveIntensity: 0.35, envMapIntensity: 1.4 }));
-  const YE = 5.72;
-  estrella.position.set(0, YE, 0);
+  const YE = 5.4;
+  estrella.position.set(0, YE, 0.16);
 
   /* --- encuadre --- */
   const encuadrar = (W, H) => {
-    const as = W / H, tan = Math.tan((camara.fov * Math.PI) / 360), alto = 3.3 * Math.max(1, 1.08 / as), d = alto / tan, el = 0.17, gi2 = 0.36;
-    camara.position.set(Math.sin(gi2) * Math.cos(el) * d, 2.86 + Math.sin(el) * d, Math.cos(gi2) * Math.cos(el) * d);
-    camara.lookAt(0, 2.86, 0);
+    const as = W / H, tan = Math.tan((camara.fov * Math.PI) / 360), alto = 3.42 * Math.max(1, 1.08 / as), d = alto / tan, el = 0.17, gi2 = 0.3;
+    camara.position.set(-0.11 + Math.sin(gi2) * Math.cos(el) * d, 2.44 + Math.sin(el) * d, Math.cos(gi2) * Math.cos(el) * d);
+    camara.lookAt(-0.11, 2.44, 0);
     uEsc.value = H / (2 * tan);
   };
   encuadrar(1095, 1000);
@@ -626,7 +626,7 @@ export default async function crearPabellonUnidad(vista, ini) {
     puntas.forEach((p, i) => { campanas.setMatrixAt(i, M.makeRotationZ(s * Math.sin(t * 2.2 + i * 1.3) * (0.16 + revuelo * 0.5)).multiply(M2.makeRotationX(s * Math.sin(t * 1.7 + i) * 0.12)).setPosition(p)); });
     campanas.instanceMatrix.needsUpdate = true;
 
-    punto(4, 0, Y0 + 0.75, PUERTA.z + 0.35, 2.3, 1, 0.7, 0.28, abre * 0.24 * vivo);
+    punto(4, 0, Y0 + 0.75, PUERTA.z + 0.35, 2.3, 1, 0.7, 0.28, abre * 0.15 * vivo);
     estrella.visible = pr > 0.01;
     estrella.scale.setScalar(Math.max(0.001, pr));
     estrella.rotation.y = 0.3 + (quieto ? 0 : Math.sin(t * 0.9) * 0.55 + (1 - Math.min(1, pr)) * 5);
@@ -639,8 +639,8 @@ export default async function crearPabellonUnidad(vista, ini) {
     const c0 = HALOS + POLVO;
     for (let i = 0; i < CHISPAS; i++) {
       if (!prende || prende.t < 0.38 || prende.t > 1.5) { pc[(c0 + i) * 4 + 3] = 0; continue; }
-      const q = prende.t - 0.38, a = azar(i + 300) * TAU, e = (azar(i + 400) - 0.25) * 1.5, ve = 0.5 + azar(i + 500) * 1.1, r = (ve * (1 - Math.exp(-3.2 * q))) / 2, vida = 0.55 + azar(i + 600) * 0.5;
-      punto(c0 + i, xs[prende.i] + Math.cos(a) * r * 1.1, YF - 0.36 + e * r * 1.3 - 0.55 * q * q, ZF + 0.15 + Math.sin(a) * r, 0.05 + 0.07 * azar(i + 20), 1, 0.8, 0.36, Math.max(0, 1 - q / vida) * 1.2);
+      const q = prende.t - 0.38, a = azar(i + 300) * TAU, e = (azar(i + 400) - 0.25) * 1.5, ve = 0.8 + azar(i + 500) * 1.5, r = (ve * (1 - Math.exp(-3.2 * q))) / 2, vida = 0.55 + azar(i + 600) * 0.5;
+      punto(c0 + i, xs[prende.i] + Math.cos(a) * r * 1.1, YF - 0.36 + e * r * 1.3 - 0.55 * q * q, ZF + 0.15 + Math.sin(a) * r, 0.08 + 0.09 * azar(i + 20), 1, 0.8, 0.36, Math.max(0, 1 - q / vida) * 1.2);
     }
     const f0 = c0 + CHISPAS, porFuego = (NP - f0) / 3;
     for (let k = 0; k < 3; k++) { // fuegos discretos a los lados de la cumbrera
@@ -648,7 +648,7 @@ export default async function crearPabellonUnidad(vista, ini) {
       base.setHSL([0.12, 0.02, 0.1][(k + n) % 3], 1, 0.66);
       for (let i = 0; i < porFuego; i++) {
         const a = (i / porFuego) * TAU + k, r = 0.5 * (1 - Math.exp(-3 * q)) * (i % 2 ? 1 : 0.62);
-        punto(f0 + k * porFuego + i, cx + Math.cos(a) * r, cy + Math.sin(a) * r - 0.12 * q * q, -0.4, 0.075, base.r, base.g, base.b, Math.min(1, pr) * Math.max(0, 1 - q / 1.5) * 0.95);
+        punto(f0 + k * porFuego + i, cx + Math.cos(a) * r, cy + Math.sin(a) * r - 0.12 * q * q, -0.4, 0.1, base.r, base.g, base.b, Math.min(1, pr) * Math.max(0, 1 - q / 1.5) * 0.95);
       }
     }
     for (const k in gP.attributes) gP.attributes[k].needsUpdate = true;
@@ -657,6 +657,7 @@ export default async function crearPabellonUnidad(vista, ini) {
   return {
     escena, camara,
     redim: encuadrar,
+    fuera() { faroles.dispose(); campanas.dispose(); },
     actualizar(v, primera) {
       const antesH = hechas, viejo = contador;
       hechas = Math.max(0, Math.min(total, v.hechas || 0));

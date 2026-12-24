@@ -40,14 +40,25 @@ export const Pabellon = React.memo(function Pabellon({ nivel, clases, hechas, es
     };
   }, [vivo]);
   const alFallar = React.useCallback(() => setFallo(true), []);
-  const alListo = React.useCallback(() => requestAnimationFrame(() => setListo(true)), []);
+  // «Listo» solo cuando el lienzo tiene píxeles: hasta entonces se queda el retrato
+  const alListo = React.useCallback(() => {
+    let intentos = 0;
+    const mirar = () => {
+      const c = raiz.current?.querySelector("canvas");
+      if (!c) return;
+      const visto = c.width > 1 && [0.45, 0.55, 0.65].some((v) => c.getContext("2d").getImageData(c.width >> 1, Math.round(c.height * v), 1, 1).data[3] > 200);
+      if (visto) setListo(true);
+      else if (++intentos < 80) setTimeout(mirar, 150);
+    };
+    mirar();
+  }, []);
   return (
     <span ref={raiz} className={`rt34-pabellon ${listo && !fallo ? "listo" : ""}`} aria-hidden="true">
       <img src={`${BASE}${nivel}-${estado === "bloqueado" ? "cerrado" : "abierto"}.webp`} alt="" decoding="async" loading="lazy" draggable="false" />
       {cerca && !fallo && (
         <Red alFallar={alFallar}>
           <React.Suspense fallback={null}>
-            <Pieza valores={{ nivel, clases, hechas, estado, enciende }} raiz={raiz} mando={mando} quieto={quieto || calma} alListo={alListo} alFallar={alFallar} />
+            <Pieza key={`${nivel}-${clases}`} valores={{ nivel, clases, hechas, estado, enciende }} raiz={raiz} mando={mando} quieto={quieto || calma} alListo={alListo} alFallar={alFallar} />
           </React.Suspense>
         </Red>
       )}

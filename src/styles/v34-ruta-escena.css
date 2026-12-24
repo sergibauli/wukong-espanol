@@ -2,16 +2,17 @@
    cruza el mapa con la placa de la unidad colgada a un lado ===== */
 
 /* ---------- Pabellón ---------- */
-.rt34-pabellon { --pb: 250px; position: absolute; left: 50%; bottom: -8px; width: var(--pb); aspect-ratio: 460 / 420; margin-left: calc(var(--pb) / -2); pointer-events: none; }
+.rt34-pabellon { --pb: 214px; position: absolute; left: 50%; bottom: -8px; width: var(--pb); aspect-ratio: 460 / 420; margin-left: calc(var(--pb) / -2); pointer-events: none; }
 .rt34-pabellon > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; transition: opacity 300ms; }
 .rt34-pabellon.listo > img { opacity: 0; }
-.rt34-pabellon > .tres-lienzo { inset: 0; width: 100%; height: 100%; max-width: none; }
+.rt34-pabellon > .tres-lienzo { inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity 300ms; }
+.rt34-pabellon.listo > .tres-lienzo { opacity: 1; }
 .lejana .rt34-pabellon > img { filter: grayscale(1) sepia(.35) contrast(1.05) brightness(1.08); }
 .rt22 .ruta-main .rp-cofre .rp-moneda { min-width: 60px; min-height: 76px; }
 @media (min-width: 768px) { .rt34-pabellon { --pb: 330px; } }
 
 /* ---------- Árbol de cada clase ---------- */
-.rt34-arbol-sitio { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+.rt34-arbol-sitio { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; }
 .rt34-arbol { position: relative; display: block; aspect-ratio: 420 / 440; transform-origin: 50% 96%; }
 .rt34-arbol > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .rt34-arbol::before { content: ""; position: absolute; left: 24%; right: 24%; bottom: -2%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 12, 24, .42), transparent); }
@@ -24,21 +25,21 @@
 @keyframes rt34Petalo { 12% { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), 150px) rotate(320deg); } }
 
 /* ---------- Muelle: en el ordenador, del ancho justo y centrado ---------- */
-@media (min-width: 1024px) {
+@media (min-width: 1100px) {
   .cam-ruta .cam-panel { width: min(760px, 100% - 40px); margin-inline: auto; }
   .cam-ruta .cam-hoja { max-height: calc(100vh - 260px); box-shadow: 0 0 0 1.5px rgba(200, 150, 30, .6), 0 18px 44px rgba(24, 4, 8, .5); }
   html body .light-page .cam-ruta .ruta-main.mr-on { padding-bottom: 120px !important; }
 }
 
 /* ---------- Pantallas anchas ---------- */
-@media (min-width: 1024px) {
+@media (min-width: 1100px) {
   .rt34-pabellon { --pb: clamp(430px, 40vw, 580px); bottom: -22px; }
   /* La placa cuelga a un lado y no gasta alto: el camino pasa entero de una unidad a otra */
   html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit .ru-estandarte {
-    width: 318px; min-height: 0; height: 154px; margin: 18px 0 -172px 26px; padding: 14px 16px 12px !important; border-radius: 16px;
+    width: 292px; min-height: 0; height: 154px; margin: 18px 0 -172px 20px; padding: 14px 16px 12px !important; border-radius: 16px;
     grid-template-columns: auto minmax(0, 1fr) !important; grid-template-rows: 1fr auto; gap: 8px 14px; align-items: center; top: calc(var(--cam-techo) + 90px);
   }
-  html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit.pb-izq .ru-estandarte { margin-left: auto; margin-right: 26px; }
+  html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit.pb-izq .ru-estandarte { margin-left: auto; margin-right: 20px; }
   .cam-ruta .ru-estandarte .ru-medallon { grid-area: 1 / 1; }
   .cam-ruta .ru-estandarte .ru-textos { grid-area: 1 / 2; min-width: 0; text-align: left; }
   html .cam-ruta.rt22 .ru-estandarte h2 .ru-titulo { display: block; font-size: 20px !important; }
@@ -65,7 +66,8 @@
 @media (prefers-reduced-motion: reduce) {
   .rt34-arbol.brota .flor, .rt34-arbol .petalos i { animation: none; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 1100px) {
   html .cam-ruta.rt22 .ru-estandarte .ru-guia { min-width: 0; padding: 0 14px; }
   .cam-ruta.cam-ruta .ru-estandarte .ru-guia > span { display: inline; }
 }
+@media (min-width: 1100px) { .cam-ruta .rt34-cartel { --pico: 116px; max-width: 236px; } }
