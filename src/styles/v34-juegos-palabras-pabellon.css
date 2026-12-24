@@ -1,4 +1,4 @@
-/* v34 · Pabellón de juegos: la puerta de la luna, cuyas hojas se abren sobre el juego elegido, y el mueble de laca con todo el catálogo */
+/* v34 · Pabellón de juegos: cartel grande con el juego elegido en su paisaje y cartelera con todos (prefijo jp34-). */
 .jp34-hub {
   --oro: #f2c14e; --claro: #ffe9b0; --suave: #e6c99a; --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
   box-sizing: border-box; container-type: inline-size; color: #fff6e0;
@@ -10,52 +10,26 @@
 .jp34-kai { font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif; }
 
 /* ---------- Escenario ---------- */
-.jp34-esc {
-  --luz: #b0263f; --pared: #560d20; --hondo: #21050c;
-  position: relative; isolation: isolate; display: grid; overflow: hidden;
-  background: radial-gradient(70% 55% at 50% 38%, color-mix(in srgb, var(--luz) 85%, transparent), transparent 78%), linear-gradient(180deg, var(--pared), var(--hondo) 92%);
-}
-.jp34-esc.es-jade { --luz: #1f7f5c; --pared: #0d4030; --hondo: #041610; }
-.jp34-esc.es-noche { --luz: #3562b4; --pared: #162a5c; --hondo: #070d22; }
-.jp34-esc.es-bronce { --luz: #b87a30; --pared: #573310; --hondo: #1e0f04; }
-.jp34-esc::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.07; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23ffe9b0' stroke-width='1.5'%3E%3Cpath d='M28 0v14M28 42v14M0 28h14M42 28h14M14 14h28v28H14zM21 21h14v14H21zM0 0l14 14M56 0L42 14M0 56l14-14M56 56L42 42'/%3E%3C/svg%3E");
-  mask-image: linear-gradient(180deg, #000, transparent 80%);
-}
-.jp34-puerta { position: relative; min-height: 0; container-type: size; }
-.jp34-puerta__aro {
-  --d: min(88cqw, 90cqh);
-  position: absolute; left: 50%; top: 50%; width: var(--d); height: var(--d); translate: -50% -50%; border-radius: 50%; perspective: calc(var(--d) * 2.2);
-  background: conic-gradient(from 210deg, #7a5410, #f6d987 12%, #b27c1c 26%, #ffedb8 40%, #96660f 55%, #f2c14e 70%, #7a5410 84%, #e9c266 94%, #7a5410);
-  box-shadow: 0 0 0 calc(var(--d) * 0.035) color-mix(in srgb, var(--pared) 65%, #000), 0 0 0 calc(var(--d) * 0.042) rgba(242, 193, 78, 0.45), 0 24px 60px rgba(0, 0, 0, 0.55);
-}
-.jp34-puerta__vista { position: absolute; inset: calc(var(--d) * 0.016); border-radius: 50%; overflow: hidden; isolation: isolate; background: var(--hondo); }
-.jp34-puerta__vista > svg, .jp34-puerta__portada, .jp34-puerta__portada .jh-poster, .jp34-puerta__portada svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.es-propio .jp34-puerta__vista::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 2, 6, 0.12) 40%, color-mix(in srgb, var(--hondo) 75%, transparent)); }
-.jp34-puerta__aro::after { content: ""; position: absolute; inset: calc(var(--d) * 0.016); border-radius: 50%; pointer-events: none; box-shadow: inset 0 calc(var(--d) * 0.03) calc(var(--d) * 0.07) rgba(0, 0, 0, 0.7); }
-/* con objeto propio la portada solo es el plan B (sin WebGL); los demás juegos la llevan siempre */
-.es-propio:has(.jp34-obj:not(.fallo)) .jp34-puerta__portada { visibility: hidden; }
-.jp34-cubierta { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-
-/* las hojas: cerradas mientras no haya objeto; al estar listo giran hacia dentro sobre sus goznes */
-.jp34-hoja-puerta { position: absolute; z-index: 1; top: calc(var(--d) * 0.016); height: calc(var(--d) * 0.968); width: calc(var(--d) * 0.484); transition: transform 260ms cubic-bezier(0.5, 0, 0.9, 0.6), visibility 0s; }
-.jp34-hoja-puerta.es-izq { left: calc(var(--d) * 0.016); transform-origin: 0 50%; }
-.jp34-hoja-puerta.es-der { right: calc(var(--d) * 0.016); transform-origin: 100% 50%; }
-.jp34-puerta:has(.listo, .fallo) .jp34-hoja-puerta { visibility: hidden; transition: transform 900ms cubic-bezier(0.3, 0.05, 0.2, 1), visibility 0s 900ms; }
-.jp34-puerta:has(.listo, .fallo) .es-izq { transform: rotateY(96deg); }
-.jp34-puerta:has(.listo, .fallo) .es-der { transform: rotateY(-96deg); }
-.jp34-puerta__luz { position: absolute; inset: calc(var(--d) * 0.016); border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff3c4, rgba(255, 205, 100, 0.55) 35%, transparent 70%); pointer-events: none; }
-.jp34-puerta:has(.listo) .jp34-puerta__luz { animation: jp34-destella 1200ms ease-out both; }
+.jp34-esc, .jp34-hueco { --luz: #b0263f; --pared: #560d20; --hondo: #21050c; }
+.jp34-esc { position: relative; isolation: isolate; display: grid; overflow: hidden; background: linear-gradient(180deg, var(--pared), var(--hondo)); }
+:is(.jp34-esc, .jp34-hueco).es-jade { --luz: #1f7f5c; --pared: #0d4030; --hondo: #041610; }
+:is(.jp34-esc, .jp34-hueco).es-noche { --luz: #3562b4; --pared: #162a5c; --hondo: #070d22; }
+:is(.jp34-esc, .jp34-hueco).es-bronce { --luz: #b87a30; --pared: #573310; --hondo: #1e0f04; }
+.jp34-paisaje { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.jp34-esc > .jp34-paisaje { object-position: 50% 58%; animation: jp34-llega 700ms ease-out both; }
+/* velo del color del juego: da contraste al texto y deja limpio el paisaje */
+.jp34-esc::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--hondo) 94%, transparent) 12%, color-mix(in srgb, var(--hondo) 74%, transparent) 38%, transparent 68%), linear-gradient(0deg, color-mix(in srgb, var(--hondo) 70%, transparent), transparent 40%); }
+@keyframes jp34-llega { from { opacity: 0; transform: scale(1.06); } }
 @keyframes jp34-texto { from { opacity: 0; translate: 0 14px; } }
-@keyframes jp34-destella { 0% { opacity: 0.95; transform: scale(0.12, 1); } 45% { opacity: 0.85; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes jp34-sale { from { opacity: 0; transform: scale(0.86); } }
 
-.jp34-puerta__objeto { position: absolute; inset: 0; z-index: 2; }
-.jp34-puerta__objeto > .tres { width: 100%; height: 100%; }
-.jp34-puerta__objeto > .listo { animation: jp34-sale 900ms cubic-bezier(0.25, 1.2, 0.4, 1) 180ms both; }
-@keyframes jp34-sale { from { opacity: 0; transform: scale(0.72); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
-/* la ficha lacada se queda a un lado, al pie: la portada es la que cuenta el juego */
-.es-ficha .jp34-puerta__objeto { inset: auto auto 0 50%; width: min(44cqw, 46cqh); height: min(44cqw, 46cqh); translate: 12% 4%; }
+.jp34-vitrina { position: relative; min-width: 0; min-height: 0; }
+.jp34-vitrina::before { content: ""; position: absolute; inset: -6% 0; background: radial-gradient(closest-side, rgba(255, 236, 180, 0.5), transparent); }
+.jp34-cubierta { display: block; max-width: none; object-fit: contain; }
+.jp34-vitrina > .jp34-cubierta { position: absolute; inset: 4% 0; width: 100%; height: 92%; animation: jp34-sale 420ms var(--curva) both; transition: opacity 300ms ease; }
+.jp34-vitrina > .tres { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 300ms ease; }
+.jp34-vitrina > .listo { opacity: 1; }
+.jp34-vitrina:has(> .listo:not(.fallo)) > .jp34-cubierta { opacity: 0; }
 
 .jp34-esc__datos { position: relative; z-index: 3; display: grid; justify-items: center; text-align: center; min-width: 0; }
 .jp34-esc__texto { animation: jp34-texto 320ms var(--curva) both; }
@@ -81,7 +55,7 @@
   background: linear-gradient(180deg, #d8203a, #8f0c21); box-shadow: inset 0 0 0 2px rgba(255, 224, 138, 0.6), 0 5px 0 #4a0410, 0 14px 26px rgba(0, 0, 0, 0.42); transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
 }
 .jp34-esc__azar:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px rgba(255, 224, 138, 0.6), 0 1px 0 #4a0410; }
-.is-tirando svg, .is-tirando .jp34-dado { animation: jp34-rueda 550ms cubic-bezier(0.3, 0.6, 0.4, 1) both; }
+.is-tirando svg, .jp34-hueco.is-tirando > .jp34-cubierta { animation: jp34-rueda 550ms cubic-bezier(0.3, 0.6, 0.4, 1) both; }
 @keyframes jp34-rueda { 50% { transform: translateY(-14px) rotate(320deg); } to { transform: rotate(720deg); } }
 
 /* ---------- Mueble de laca (多宝格) ---------- */
@@ -103,42 +77,33 @@
 .jp34-hub .jp34-buscar input:focus-visible { outline: 0; }
 .jp34-buscar input::placeholder { color: #7a5a44; opacity: 1; }
 .jp34-buscar button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; color: #6b4a30; background: none; cursor: pointer; }
-.jp34-mueble__huecos {
-  display: grid; grid-template-columns: repeat(var(--col, 2), minmax(0, 1fr)); gap: 0 10px; padding: 10px 12px 12px; border-radius: 16px;
-  background: linear-gradient(180deg, #2c060d, #1b0307); box-shadow: inset 0 0 0 2px #c8961e, inset 0 0 0 5px #4a0b17, inset 0 0 0 6px rgba(242, 193, 78, 0.45), inset 0 14px 30px rgba(0, 0, 0, 0.6), 0 16px 34px rgba(20, 0, 4, 0.45);
+.jp34-mueble__huecos { display: grid; grid-template-columns: repeat(var(--col, 2), minmax(0, 1fr)); grid-auto-rows: var(--fila, 124px); gap: 12px; }
+/* cartel: paisaje al fondo, objeto a la derecha y título al pie sobre un velo del color del juego */
+.jp34-hueco {
+  position: relative; display: block; min-width: 0; padding: 0; border: 0; border-radius: 16px; overflow: hidden; isolation: isolate; container-type: size; font-family: inherit; text-align: left; text-decoration: none; color: #fff6e0; cursor: pointer;
+  background: var(--pared); box-shadow: 0 8px 18px rgba(20, 0, 4, 0.42); -webkit-tap-highlight-color: transparent; transition: transform 240ms var(--curva), box-shadow 240ms ease;
 }
-.jp34-hueco { position: relative; display: grid; grid-template-rows: auto 1fr; min-width: 0; padding: 0; border: 0; background: none; font-family: inherit; text-align: left; text-decoration: none; color: #fff0d0; cursor: pointer; outline-offset: -2px !important; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
-.jp34-hueco__nicho {
-  --e: 9px; position: relative; display: block; height: var(--nicho, 100px); overflow: hidden; transition: transform 240ms var(--curva);
-  mask: radial-gradient(circle var(--e) at 0 0, #0000 97%, #000) 0 0 / 51% 51% no-repeat, radial-gradient(circle var(--e) at 100% 0, #0000 97%, #000) 100% 0 / 51% 51% no-repeat, linear-gradient(#000 0 0) 0 100% / 100% 51% no-repeat;
-}
-.jp34-hueco__nicho .jh-poster, .jp34-hueco__nicho svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.jp34-hueco__nicho::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 9px 14px rgba(10, 0, 4, 0.55), inset 0 -8px 12px rgba(10, 0, 4, 0.45); transition: box-shadow 240ms ease, background 240ms ease; }
-/* la balda: canto de madera lacada con filo de oro */
-.jp34-hueco__balda {
-  position: relative; display: grid; align-content: start; min-height: 50px; margin: 0 -5px; padding: 8px 9px 9px;
-  background: linear-gradient(180deg, #8a1a2a 0 4px, #5a101d 5px, transparent 26px); border-top: 2px solid #e0a93a;
-}
-.jp34-hueco__balda b { font-size: 14.5px; font-weight: 700; line-height: 1.22; text-wrap: balance; }
-.jp34-hueco__balda small { font-size: 13px; line-height: 1.35; color: var(--suave); }
-.jp34-hueco:active .jp34-hueco__nicho { transform: scale(0.97); }
-.jp34-hueco.is-on .jp34-hueco__nicho::after { background: radial-gradient(90% 70% at 50% 0, rgba(255, 226, 140, 0.5), transparent); box-shadow: inset 0 0 0 3px #ffd766, inset 0 0 18px rgba(255, 215, 110, 0.6); }
-.jp34-hueco.is-on .jp34-hueco__balda { border-color: #ffe9a6; background: linear-gradient(180deg, #e9b53f 0 4px, #8a1a2a 5px, transparent 34px); }
+.jp34-hueco > .jp34-paisaje { transition: transform 500ms var(--curva); }
+.jp34-hueco > .jp34-cubierta { position: absolute; right: max(2px, calc((100cqw - 100cqh) * 0.08)); top: 2cqh; width: 78cqh; height: 78cqh; transform-origin: 50% 80%; transition: transform 320ms var(--curva); }
+.jp34-hueco::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(8deg, var(--hondo) 12%, color-mix(in srgb, var(--hondo) 90%, transparent) 32%, color-mix(in srgb, var(--hondo) 48%, transparent) 50%, transparent 68%); }
+.jp34-hueco::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 228, 160, 0.45), inset 0 1px 0 rgba(255, 244, 210, 0.5); pointer-events: none; transition: box-shadow 240ms ease; }
+.jp34-hueco__pie { position: absolute; inset: auto 0 0; z-index: 2; display: grid; padding: 0 10px 8px 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 10px var(--hondo); }
+.jp34-hueco__pie b { max-width: 9.5em; font: 800 16px/1.1 "Cinzel", "Times New Roman", serif; font-size: clamp(14.5px, 8.4cqw, 21px); text-wrap: balance; }
+.jp34-hueco__pie small { margin-top: 2px; font-size: 13px; line-height: 1.3; font-weight: 600; color: #ffdf9a; }
+.jp34-hueco:active { transform: scale(0.97); }
+.jp34-hueco.is-on { box-shadow: 0 10px 26px rgba(20, 0, 4, 0.5), 0 0 24px rgba(255, 206, 96, 0.5); }
+.jp34-hueco.is-on::after { box-shadow: inset 0 0 0 3px #ffd766, inset 0 0 18px rgba(255, 215, 110, 0.45); }
+.jp34-hueco.is-on > .jp34-cubierta { transform: scale(1.08); }
 .jp34-hueco.is-on b { color: #ffe08a; }
-
-/* hueco de los dados */
-.jp34-hueco.es-azar .jp34-hueco__nicho { background: radial-gradient(80% 90% at 50% 20%, #a4182f, #3a0610); }
-.jp34-dado { position: absolute; left: calc(50% - 54px); top: calc(50% - 24px); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; width: 52px; height: 52px; padding: 7px; border-radius: 12px; rotate: -12deg; background: linear-gradient(150deg, #fffdf4, #ecd9ae); box-shadow: inset -3px -4px 6px rgba(140, 90, 30, 0.4), 0 8px 12px rgba(0, 0, 0, 0.5); }
-.jp34-dado.es-b { left: calc(50% + 4px); top: calc(50% - 14px); width: 44px; height: 44px; rotate: 16deg; }
-.jp34-dado i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff5a6a, #a30d22); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
-.jp34-dado.es-b i { width: 8px; height: 8px; }
 
 .jp34-sinjuegos { display: grid; justify-items: center; gap: 16px; padding: 48px 20px; text-align: center; font-size: 17px; }
 .jp34-sinjuegos p span { display: block; font-size: 15px; color: var(--suave); }
 .jp34-sinjuegos button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 14px; font: 700 16px/1 inherit; font-family: inherit; font-size: 16px; font-weight: 700; color: #4a0712; background: linear-gradient(180deg, #ffe9a6, #e9b53f); cursor: pointer; }
 
 @media (hover: hover) {
-  .jp34-hueco:hover .jp34-hueco__nicho { transform: translateY(-3px); }
+  .jp34-hueco:hover { transform: translateY(-3px); }
+  .jp34-hueco:hover > .jp34-cubierta { transform: scale(1.08); }
+  .jp34-hueco:hover > .jp34-paisaje { transform: scale(1.07); }
   .jp34-esc__jugar:hover, .jp34-esc__azar:hover, .jp34-tablillas button:hover { filter: brightness(1.08); }
 }
 
@@ -146,16 +111,17 @@
 .jp34-hub.es-app { min-height: 100%; padding-bottom: 20px; background: linear-gradient(180deg, #3a0a14, #21050c); }
 .light-page main.app-pantalla:has(> .jp34-hub.es-app) { background: #21050c; }
 .es-app .jp34-desliza { --dx: 0px; touch-action: pan-y; user-select: none; }
-/* destacado compacto: objeto a la izquierda, nombre a la derecha y «Jugar» debajo; así el catálogo asoma en la primera pantalla */
-.es-app .jp34-esc { grid-template: minmax(0, 1fr) auto / minmax(0, 0.95fr) minmax(0, 1fr); column-gap: 14px; height: clamp(272px, 37dvh, 330px); padding: 6px 16px 0; }
+/* destacado: nombre a la izquierda, objeto a la derecha y «Jugar» debajo; el catálogo asoma en la primera pantalla */
+.es-app .jp34-esc { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 4px; height: clamp(280px, 38dvh, 340px); padding: 8px 16px 0; }
+.es-app .jp34-esc::before { background: linear-gradient(100deg, color-mix(in srgb, var(--hondo) 90%, transparent) 10%, color-mix(in srgb, var(--hondo) 62%, transparent) 42%, transparent 70%), linear-gradient(0deg, #21050c, color-mix(in srgb, var(--hondo) 60%, transparent) 26%, transparent 48%); }
 .es-app .jp34-esc__datos { display: contents; }
-.es-app .jp34-esc__texto { align-self: center; min-width: 0; text-align: left; }
-.es-app .jp34-esc h2 { font-size: clamp(20px, 6cqw, 27px); }
+.es-app .jp34-vitrina { grid-area: 1 / 2; margin-right: -8px; }
+.es-app .jp34-esc__texto { grid-area: 1 / 1; align-self: center; min-width: 0; text-align: left; }
+.es-app .jp34-esc h2 { font-size: clamp(20px, 5.8cqw, 28px); }
 .es-app .jp34-esc__zh { font-size: 16px; text-indent: 0; }
-.es-app .jp34-puerta { margin: 0 -8px 0 -12px; }
-.es-app .jp34-puerta__objeto { pointer-events: none; }
-.es-app :is(.jp34-puerta__objeto, .jp34-esc__texto) { transform: translateX(var(--dx)); transition: transform 260ms var(--curva); }
-.es-app .is-corriendo :is(.jp34-puerta__objeto, .jp34-esc__texto) { transition: none; animation: none; }
+.es-app .jp34-vitrina > .tres { pointer-events: none; }
+.es-app :is(.jp34-vitrina, .jp34-esc__texto) { transform: translateX(var(--dx)); transition: transform 260ms var(--curva); }
+.es-app .is-corriendo :is(.jp34-vitrina, .jp34-esc__texto) { transition: none; animation: none; }
 .es-app .jp34-esc__desc { display: none; }
 .es-app .jp34-esc__meta { justify-content: flex-start; }
 /* junto al objeto solo caben nivel y duración; la destreza y los jugadores se ven en PC y tableta */
@@ -179,66 +145,61 @@
 .es-app .jp34-buscar:is(:focus-within, :has(input:not(:placeholder-shown))) + .jp34-tablillas { display: none; }
 .es-app .jp34-tablillas { flex: 1; padding: 2px 12px 4px 0; overflow-x: auto; scrollbar-width: none; }
 .es-app .jp34-tablillas::-webkit-scrollbar { display: none; }
-.es-app .jp34-mueble__huecos { --col: 3; --nicho: clamp(70px, 20cqw, 110px); gap: 0 8px; padding: 10px 10px 8px; }
-.es-app .jp34-hueco__balda { min-height: 0; padding: 7px 6px 8px; }
-.es-app .jp34-hueco__balda b { font-size: 13.5px; }
+.es-app .jp34-mueble__huecos { --col: 2; --fila: clamp(112px, 33cqw, 150px); gap: 10px; }
 @container (min-width: 620px) {
-  .es-app .jp34-mueble__huecos { --col: 4; --nicho: 100px; }
+  .es-app .jp34-mueble__huecos { --col: 4; --fila: 118px; }
   .es-app .es-azar { grid-column: span 3; }
 }
-/* teléfono apaisado: puerta a la izquierda, decisión a la derecha */
+/* teléfono apaisado */
 @media (max-height: 520px) and (orientation: landscape) {
-  .es-app .jp34-esc { grid-template: minmax(0, 1fr) auto 44px / minmax(0, 0.8fr) minmax(300px, 1fr); height: clamp(216px, calc(100dvh - 150px), 300px); }
-  .es-app .jp34-puerta { grid-row: 1 / -1; margin: 0 0 6px; }
-  .es-app :is(.jp34-esc__acciones, .jp34-puntos) { grid-column: 2; }
-  .es-app .jp34-esc h2 { font-size: 24px; }
+  .es-app .jp34-esc { grid-template: minmax(0, 1fr) auto 44px / minmax(300px, 1fr) minmax(0, 0.9fr); height: clamp(216px, calc(100dvh - 150px), 300px); }
+  .es-app .jp34-vitrina { grid-area: 1 / 2 / -1 / 3; margin: 0 0 6px; }
+  .es-app :is(.jp34-esc__acciones, .jp34-puntos) { grid-column: 1; }
+  .es-app .jp34-esc h2 { font-size: 26px; }
   .es-app .jp34-esc__acciones { margin-top: 4px; }
   .es-app .jp34-esc__jugar, .es-app .jp34-esc__azar { min-height: 48px; height: 48px; }
 }
 
 /* ---------- PC y tableta ---------- */
-.jp34-hub.es-consola { --alto: calc(100dvh - var(--wk-barra, 0px) - 56px); max-width: 1680px; margin: 0 auto; padding: 16px 20px; user-select: none; }
-.es-consola .jp34-esc { border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(242, 193, 78, 0.35), 0 18px 40px rgba(20, 0, 4, 0.45); }
-.es-consola .jp34-puerta__objeto { cursor: grab; }
-.es-consola .jp34-hub__dos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.es-consola .jp34-esc { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); height: clamp(340px, calc(var(--alto) - 760px), 460px); padding-right: 28px; align-items: stretch; }
-.es-consola .jp34-esc__datos { align-content: center; justify-items: start; text-align: left; gap: 18px; }
-.es-consola .jp34-esc h2 { font-size: 38px; }
-.es-consola .jp34-esc__zh { font-size: 20px; text-indent: 0; }
-.es-consola .jp34-esc__meta { justify-content: flex-start; margin-top: 10px; }
-.es-consola .jp34-mueble__cab { flex-wrap: wrap; margin-bottom: 12px; }
-.es-consola .jp34-buscar { flex: 1 1 190px; } /* si no cabe entero junto a los filtros, ocupa su propia fila */
-.es-consola .jp34-mueble__huecos { --col: 5; --nicho: 84px; }
+.jp34-hub.es-consola { --alto: calc(100dvh - var(--wk-barra, 0px) - 32px); --cartel: clamp(204px, calc(var(--alto) * 0.42), 440px); max-width: 1680px; margin: 0 auto; padding: 16px 20px; user-select: none; }
+.es-consola .jp34-esc { grid-template: minmax(0, 1fr) / minmax(0, 1.45fr) minmax(0, 1fr); height: var(--cartel); border-radius: 22px; box-shadow: 0 18px 40px rgba(20, 0, 4, 0.45); }
+.es-consola .jp34-esc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(255, 224, 150, 0.5), inset 0 1px 0 rgba(255, 244, 210, 0.5); pointer-events: none; }
+.es-consola .jp34-vitrina { grid-area: 1 / 2; margin: 6px 0; }
+.es-consola .jp34-vitrina > .tres { cursor: grab; }
+.es-consola .jp34-esc__datos { grid-area: 1 / 1; align-content: center; justify-items: start; gap: clamp(8px, calc(var(--cartel) * 0.05), 24px); padding: 0 0 0 clamp(22px, 3.4cqw, 52px); text-align: left; }
+.es-consola .jp34-esc h2 { font-size: min(clamp(30px, calc(var(--cartel) * 0.145), 60px), 4.5cqw); line-height: 1.02; }
+.es-consola .jp34-esc__motivo:empty { display: none; }
+.es-consola .jp34-esc__zh { font-size: clamp(17px, calc(var(--cartel) * 0.062), 25px); text-indent: 0; }
+.es-consola .jp34-esc__meta { justify-content: flex-start; }
+.es-consola .jp34-esc__acciones { max-width: 340px; }
+.es-consola .jp34-mueble { margin-top: 14px; }
+.es-consola .jp34-mueble__cab { margin-bottom: 12px; }
+.es-consola .jp34-mueble__cab { flex-wrap: wrap; }
+.es-consola .jp34-buscar { flex: 1 1 170px; max-width: 320px; margin-left: auto; }
+.es-consola .jp34-mueble__huecos { --col: 4; --fila: 128px; }
 .es-consola .es-azar { grid-column: span 3; }
-@container (min-width: 860px) {
-  .es-consola .jp34-hub__dos { grid-template-columns: minmax(310px, 0.6fr) minmax(0, 1fr); align-items: start; }
-  .es-consola .jp34-esc { position: sticky; top: calc(var(--wk-barra, 0px) + 16px); grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: var(--alto); min-height: 480px; max-height: 1000px; padding: 10px 28px 28px; }
-  .es-consola .jp34-mueble__huecos { --nicho: clamp(76px, calc((var(--alto) - 84px) / 4 - 74px), 150px); }
-  .es-consola .jp34-puerta { margin: 0 -20px; }
-  .es-consola .jp34-esc__datos { justify-items: center; text-align: center; gap: 20px; }
-  .es-consola .jp34-esc__meta { justify-content: center; }
-  .es-consola .jp34-esc h2 { font-size: clamp(30px, 3.4cqw, 46px); }
-  .es-consola .jp34-esc__zh { text-indent: 0.14em; }
-}
 @container (max-width: 859px) {
-  .es-consola .jp34-tablillas button { padding-inline: 7px; }
+  .es-consola .jp34-esc h2 { font-size: clamp(30px, 5cqw, 40px); }
+  .es-consola .jp34-esc__desc span { display: none; }
 }
-@container (min-width: 860px) and (max-width: 1100px) {
-  .es-consola .jp34-tablillas { gap: 3px; }
-  .es-consola .jp34-tablillas button { padding: 4px 5px; }
-  .es-consola .jp34-buscar { flex-basis: 128px; max-width: none; padding-left: 10px; }
-  .es-consola .jp34-hub__dos { gap: 14px; }
+/* con sitio, seis por fila: los 17 juegos y los dados, en tres filas exactas que llenan la ventana */
+@container (min-width: 860px) {
+  .es-consola .jp34-mueble__huecos { --col: 6; --fila: clamp(88px, calc((var(--alto) - var(--cartel) - 122px) / 3), 210px); }
+  .es-consola .es-azar { grid-column: auto; }
+}
+@media (orientation: portrait) { .jp34-hub.es-consola { --cartel: clamp(240px, calc(var(--alto) * 0.33), 400px); } }
+@media (max-height: 760px) {
+  .jp34-hub.es-consola { --cartel: clamp(176px, calc(var(--alto) * 0.33), 240px); }
+  .es-consola .jp34-esc__desc span, .es-consola .jp34-esc__motivo { display: none; }
+  .es-consola .jp34-esc__desc { margin-top: 3px; font-size: 15px; line-height: 1.3; max-width: 60ch; }
+  .es-consola .jp34-esc__datos { gap: 10px; }
+  .es-consola .jp34-esc h2 { font-size: clamp(25px, calc(var(--cartel) * 0.14), 32px); }
+  .es-consola .jp34-esc__zh { font-size: 16px; }
+  .es-consola .jp34-esc__jugar, .es-consola .jp34-esc__azar { min-height: 50px; height: 50px; }
 }
 
-/* pantalla baja: seis por fila, para ver los 17 juegos sin bajar */
-@media (max-height: 760px) {
-  @container (min-width: 860px) {
-    .es-consola .jp34-esc { min-height: 420px; }
-    .es-consola .jp34-mueble__huecos { --col: 6; --nicho: clamp(56px, calc((var(--alto) - 84px) / 3 - 76px), 110px); gap: 0 8px; }
-    .es-consola .jp34-hueco__balda { padding-inline: 6px; }
-    .es-consola .jp34-hueco__balda b { font-size: 13.5px; }
-    .es-consola .es-azar { grid-column: auto; }
-  }
+@media (max-height: 690px) {
+  .es-consola .jp34-esc__desc { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
