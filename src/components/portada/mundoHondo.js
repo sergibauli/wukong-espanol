@@ -6,6 +6,8 @@
 // Sin WebGL2 se queda la pintura fija que pone MundoHondo.jsx; con movimiento reducido se dibuja un solo fotograma.
 import { prefiereQuietud } from "./vida.js";
 import { MUNDOS } from "./mundosPuerta.js";
+import { esMovilLigero, pedirLatido, soltarLatido } from "../../lib/latido.js";
+import { cargarTextura, pedirPrograma, programasListos } from "../../lib/webglSuave.js";
 
 const RUTA = `${import.meta.env.BASE_URL}theme/`;
 const VERTICE = `#version 300 es
@@ -238,25 +240,7 @@ const LLEGA = 14, SEVA = 21; // volando: 0–13 llega de frente, 14–34 se da l
 const suave = (t) => t * t * (3 - 2 * t);
 const mezclar = (a, b, t) => a + (b - a) * t;
 
-function programa(gl, pasos) {
-  const p = gl.createProgram();
-  for (const [tipo, texto] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, PIXEL.replaceAll("PASOS", String(pasos)).replaceAll("CELDA_P", CELDA_P).replaceAll("CELDA_V", CELDA_V)]]) {
-    const s = gl.createShader(tipo);
-    gl.shaderSource(s, texto);
-    gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    gl.attachShader(p, s);
-  }
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-  return p;
-}
-
-const cargar = (src) => {
-  const i = new Image();
-  i.src = src;
-  return i.decode().then(() => i);
-};
+const pixel = (pasos) => PIXEL.replaceAll("PASOS", String(pasos)).replaceAll("CELDA_P", CELDA_P).replaceAll("CELDA_V", CELDA_V);
 
 function crear() {
   const lienzo = document.createElement("canvas");
@@ -265,25 +249,38 @@ function crear() {
   if (!gl) return null;
   const quieto = prefiereQuietud();
   const pequeno = Math.min(innerWidth, innerHeight) < 600;
-  const prog = programa(gl, pequeno ? 14 : 22);
-  gl.useProgram(prog);
+  // El sombreador es largo: se compila mientras la página se pinta y, hasta que está, se ve la pintura fija
+  const prog = pedirPrograma(gl, VERTICE, pixel(pequeno ? 14 : 22), { a: 0 });
+  let compilado = false;
+  programasListos(gl, [prog]).then(
+    () => {
+      gl.useProgram(prog);
+      ["uImA", "uMaA", "uImB", "uMaB", "uPose", "uVuela", "uNube", "uTrA", "uTrB"].forEach((n, i) => gl.uniform1i(u[n], i));
+      compilado = true;
+      andar();
+    },
+    (e) => {
+      console.warn("Mundo de la portada sin WebGL:", e.message);
+      lienzo.remove();
+      unico = false;
+    },
+  );
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
-  gl.bindAttribLocation(prog, 0, "a");
-  gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const u = new Proxy({}, { get: (o, k) => (o[k] ??= gl.getUniformLocation(prog, k)) });
-  ["uImA", "uMaA", "uImB", "uMaB", "uPose", "uVuela", "uNube", "uTrA", "uTrB"].forEach((n, i) => gl.uniform1i(u[n], i));
 
   const textura = (img, mip) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, mip === "mono");
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, mip === "mono"); // solo cuenta si `img` es una <img>
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+    img.close?.();
     return t;
   };
 
@@ -295,12 +292,12 @@ function crear() {
     const id = clave + (vertical ? "-m" : "");
     if (guardados.has(id)) return guardados.get(id).promesa;
     const m = { id, clave, lista: false };
-    m.promesa = Promise.all([cargar(pinturaDe(clave, vertical)), cargar(`${RUTA}hondo/${id}.webp`), cargar(`${RUTA}hondo/${id}-tras.webp`)]).then(([im, ma, tr]) => {
+    m.promesa = Promise.all([cargarTextura(pinturaDe(clave, vertical)), cargarTextura(`${RUTA}hondo/${id}.webp`), cargarTextura(`${RUTA}hondo/${id}-tras.webp`)]).then(([im, ma, tr]) => {
+      m.ancho = im.naturalWidth || im.width; // antes de subirla: después ya no tiene medidas
+      m.alto = im.naturalHeight || im.height;
       m.im = textura(im, true);
       m.ma = textura(ma);
       m.tr = textura(tr, true);
-      m.ancho = im.naturalWidth;
-      m.alto = im.naturalHeight;
       m.vista = MUNDOS[clave][vertical ? "movil" : "pc"].hondo;
       m.lista = true;
       return m;
@@ -320,6 +317,7 @@ function crear() {
     }
   };
 
+  let lucida = false, tranquilo = false;
   let caja = null, cuadro = 0, antes = 0, reloj = 8, escala = 1, lentos = [];
   let actual = null, proximo = null, pedido = "", escenaVista = "portada", turno = 0;
   let mezcla = 0, origen = [0.6, 0.35], luz = 0, nublo = 0, zoom = 0.02, espalda = false, alAcabar = null;
@@ -387,7 +385,7 @@ function crear() {
   };
 
   function dibujar(dt) {
-    if (!actual) return;
+    if (!actual || !compilado) return;
     const k = quieto ? 1 : 1 - Math.exp(-dt * 3.2);
     raton.x += (raton.dx - raton.x) * k;
     raton.y += (raton.dy - raton.y) * k;
@@ -544,12 +542,17 @@ function crear() {
       gl.bindTexture(gl.TEXTURE_2D, t || null);
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!lucida) (lucida = true), lienzo.classList.add("lista");
   }
 
   const paso = (ahora) => {
-    cuadro = requestAnimationFrame(paso);
-    const dt = Math.min(0.06, (ahora - antes) / 1000 || 0.016);
-    if (antes && ahora - antes < 400) lentos.push(ahora - antes);
+    // En el móvil, con el mono posado y sin tocar nada, basta el ritmo de los adornos (30); los vuelos y el dedo, a 60
+    const calma = ligero && vuelo.fase === "reposo" && vuelo.t > 1.5 && !mezcla && !proximo && !alAcabar && ahora - ultimaGota > 2500;
+    if (calma) pedirLatido(paso);
+    else cuadro = requestAnimationFrame(paso);
+    const dt = Math.min(tranquilo ? 0.12 : 0.06, (ahora - antes) / 1000 || 0.016);
+    if (calma !== tranquilo) (tranquilo = calma), (lentos = []);
+    else if (antes && ahora - antes < 400) lentos.push(ahora - antes);
     antes = ahora;
     reloj += dt;
     for (const g of gotas) if (g[2] >= 0) g[2] = g[2] + dt > 3.5 ? -1 : g[2] + dt;
@@ -557,7 +560,7 @@ function crear() {
     if (lentos.length >= 24) {
       const media = lentos.reduce((a, b) => a + b) / lentos.length;
       lentos = [];
-      if (media > 23 && escala > 0.45) {
+      if (media > (tranquilo ? 48 : 23) && escala > 0.45) {
         escala = Math.max(0.45, escala * 0.8);
         medir();
       }
@@ -565,10 +568,12 @@ function crear() {
     dibujar(dt);
   };
   const pintarUno = () => requestAnimationFrame(() => dibujar(0));
+  const ligero = esMovilLigero();
+  const parar = () => (cancelAnimationFrame(cuadro), soltarLatido(paso));
   const andar = () => {
-    cancelAnimationFrame(cuadro);
+    parar();
     cuadro = antes = 0;
-    if (!caja || !actual || document.hidden) return;
+    if (!caja || !actual || !compilado || document.hidden) return;
     if (quieto) pintarUno();
     else cuadro = requestAnimationFrame(paso);
   };
@@ -585,7 +590,6 @@ function crear() {
         proximo = null;
         mezcla = 0;
         Object.assign(vuelo, { fase: quieto || deGolpe ? "reposo" : "vuelta", t: -0.5, ...posada(m) });
-        lienzo.classList.add("lista");
         limpiar();
         return andar();
       }
@@ -616,11 +620,11 @@ function crear() {
   const oyentes = [["pointermove", mover], ["pointerdown", soltar], ["deviceorientation", inclinar]];
 
   lienzo.addEventListener("webglcontextlost", () => {
-    cancelAnimationFrame(cuadro);
+    parar();
     lienzo.remove();
     unico = null; // la próxima pantalla lo vuelve a crear; mientras, la pintura fija
   });
-  for (const n of ["nube", "vuela", "pose"]) cargar(`${RUTA}hondo/mono-${n}.webp`).then((i) => { mono[n] = textura(i, "mono"); if (quieto) andar(); }, () => {});
+  for (const n of ["nube", "vuela", "pose"]) cargarTextura(`${RUTA}hondo/mono-${n}.webp`, true).then((i) => { mono[n] = textura(i, "mono"); if (quieto) andar(); }, () => {});
 
   return {
     montar(sitio, mundo, vista) {
@@ -641,7 +645,7 @@ function crear() {
         if (caja !== sitio) return;
         caja = null;
         observador.disconnect();
-        cancelAnimationFrame(cuadro);
+        parar();
         document.removeEventListener("visibilitychange", andar);
         for (const [n, f] of oyentes) removeEventListener(n, f);
       };

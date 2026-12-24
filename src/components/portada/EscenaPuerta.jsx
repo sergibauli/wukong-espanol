@@ -38,11 +38,16 @@ function Grullas() {
   return (
     <span className="mk34-grullas">
       {[0, 1, 2, 3, 4].map((i) => (
-        <svg key={i} viewBox="-20 -12 40 24" style={{ "--i": i }}>
-          <path className="ala" d="M0 0C-5-6-11-8-19-6-13-4-8-1-2 3Z" />
-          <path className="ala der" d="M0 0C5-6 11-8 19-6 13-4 8-1 2 3Z" />
-          <path d="M-9 5C-5 2-1-1 3-1 6-2 9-4 13-3 10-2 8 0 5 2 1 4-4 5-9 5Z" />
-        </svg>
+        <i key={i} style={{ "--i": i }}>
+          {/* Las alas, en su propio svg: animar un trozo de dentro obligaba a rehacer la página 60 veces por segundo */}
+          <svg className="alas" viewBox="-20 -12 40 24">
+            <path d="M0 0C-5-6-11-8-19-6-13-4-8-1-2 3Z" />
+            <path d="M0 0C5-6 11-8 19-6 13-4 8-1 2 3Z" />
+          </svg>
+          <svg viewBox="-20 -12 40 24">
+            <path d="M-9 5C-5 2-1-1 3-1 6-2 9-4 13-3 10-2 8 0 5 2 1 4-4 5-9 5Z" />
+          </svg>
+        </i>
       ))}
     </span>
   );

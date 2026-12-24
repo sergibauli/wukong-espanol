@@ -112,9 +112,37 @@ function RedirigePalacio() {
   const { search } = useLocation();
   return <Navigate to={`/juegos/palacio-palabras${search}`} replace />;
 }
+// Mientras se comprueba la sesión. Si el servicio de cuentas no llega (redes de China), a los 12 s se dice y se ofrece
+// salida en vez de «Cargando» para siempre; si llega más tarde, la pantalla se abre sola.
+function EsperaSesion() {
+  const [tarda, setTarda] = React.useState(false);
+  React.useEffect(() => {
+    const reloj = setTimeout(() => setTarda(true), 12000);
+    return () => clearTimeout(reloj);
+  }, []);
+  if (!tarda) return <Espera />;
+  return (
+    <div className="wk-barrera" role="alert">
+      <img src="./theme/espera-mono.webp" alt="" width="104" height="104" />
+      <h1>No hemos podido comprobar tu sesión</h1>
+      <p lang="zh-CN">无法验证登录状态，请检查网络</p>
+      <p>
+        Tu progreso está guardado. <span lang="zh-CN">你的学习进度已保存。</span>
+      </p>
+      <div className="wk-barrera__botones">
+        <button type="button" onClick={() => location.reload()}>
+          Reintentar · <span lang="zh-CN">重试</span>
+        </button>
+        <a href="#/">
+          Ir a la portada · <span lang="zh-CN">返回首页</span>
+        </a>
+      </div>
+    </div>
+  );
+}
 function RequireAuth({ children }) {
   const { isAuthenticated, isLoading } = useAppAuth();
-  if (isLoading) return <Espera />;
+  if (isLoading) return <EsperaSesion />;
   if (isAuthenticated) {
     return <>{children}</>;
   }

@@ -36,6 +36,9 @@ export function useMarcoApp() {
 // Tableta vertical: el menú es siempre un carril de iconos
 export const useSoloCarril = () => usarMedia("(max-width: 1023px)");
 
+// Hasta 1000 px, el marco del teléfono no enseña el menú lateral (modern.css) ni la mitad de las nubes (v18-laca.css)
+export const useEstrecha = () => usarMedia("(max-width: 1000px)");
+
 // ---- Menú plegado ----
 let plegado = (() => {
   try {

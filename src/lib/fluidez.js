@@ -3,7 +3,7 @@
 //    así al soltar ya está descargada y el cambio de pantalla es inmediato.
 // 2) Detiene las animaciones infinitas cuando la pestaña no se ve.
 import { precargar } from "./precarga.js";
-import { iniciarMovilLigero } from "./movilLigero.js";
+import { entranElementos, iniciarMovilLigero } from "./movilLigero.js";
 
 const PAGINAS = [
   [/^\/modulos\/modulo-(\d+)/, (m) => [import("../pages/UnitPage.jsx"), import("./examGenerator.js").then((g) => g.loadModule(Number(m[1])))]],
@@ -84,8 +84,8 @@ function pausarFueraDePantalla() {
     });
   };
   let pendiente = 0;
-  new MutationObserver(() => {
-    if (!pendiente) pendiente = setTimeout(buscar, 150);
+  new MutationObserver((r) => {
+    if (!pendiente && entranElementos(r)) pendiente = setTimeout(buscar, 150);
   }).observe(document.body, { childList: true, subtree: true });
   buscar();
 }
