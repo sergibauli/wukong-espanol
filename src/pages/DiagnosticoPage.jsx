@@ -1,14 +1,15 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router";
-import { Volume2Icon, LanguagesIcon, PuzzleIcon, HeadphonesIcon, ArrowRightIcon, CheckIcon, XIcon } from "lucide-react";
+import { Volume2Icon, LanguagesIcon, PuzzleIcon, HeadphonesIcon, ArrowRightIcon, CheckIcon, XIcon, RotateCcwIcon } from "lucide-react";
 import { LightShell } from "../components/layout/LightShell.jsx";
-import { speak } from "../components/lesson/fx.js";
+import { speak, stopSpeak } from "../components/lesson/fx.js";
 import { loadAllModules } from "../lib/examGenerator.js";
-import { recordAnswer, setDele, LEVELS, SKILLS } from "../lib/progresoDele.js";
+import { recordAnswer, getDele, setDele, LEVELS, SKILLS } from "../lib/progresoDele.js";
 import CATALOG from "../data/modulos/catalog.json";
 import { bancoNivel, registrarItem } from "../lib/banco.js";
-import "../styles/movil-dele.css";
-import { useEscritorio, Zh } from "../components/progreso/comun.jsx";
+import { useCapaAtras } from "../lib/capaAtras.js";
+import { BrujulaNivel, NOMBRE_NIVEL, SelloNivel } from "../components/dele/BrujulaNivel.jsx";
+import "../styles/v34-dele-diagnostico.css";
 
 const nivelDe = (m) => m.nivel || CATALOG.find((c) => c.numero === m.numero)?.nivel;
 
@@ -47,45 +48,43 @@ function makeItem(pools, skill, li) {
 }
 
 const ICONO = { vocabulario: LanguagesIcon, gramatica: PuzzleIcon, audicion: HeadphonesIcon };
+const CORTO = { vocabulario: ["Vocabulario", "词汇"], gramatica: ["Gramática", "语法"], audicion: ["Audición", "听力"] };
 const LETRAS = ["A", "B", "C", "D", "E"];
-
-// Escalera A1 → B2 con la posición actual de cada destreza (o la del nivel de la pregunta)
-function Escalera({ actual }) {
-  return (
-    <ol className="in-dg-escalera" aria-label={`Nivel de la pregunta: ${LEVELS[actual]}`}>
-      {LEVELS.map((codigo, indice) => (
-        <li key={codigo} className={indice === actual ? "on" : indice < actual ? "pasado" : ""} style={{ "--i": indice }}>
-          {codigo}
-        </li>
-      ))}
-    </ol>
-  );
-}
+const INICIO = { vocabulario: 1, gramatica: 1, audicion: 1 };
+const Zh = ({ children }) => <span lang="zh">{children}</span>;
 
 export default function DiagnosticoPage() {
   const navigate = useNavigate();
-  const escritorio = useEscritorio();
   const [pools, setPools] = React.useState(null);
-  const [posicion, setPosicion] = React.useState({ vocabulario: 1, gramatica: 1, audicion: 1 });
+  const [previo] = React.useState(() => getDele().diag || null);
+  const [posicion, setPosicion] = React.useState(INICIO);
   const [historial, setHistorial] = React.useState([]);
   const [pregunta, setPregunta] = React.useState(null);
   const [elegida, setElegida] = React.useState(null);
-  const [empezado, setEmpezado] = React.useState(false);
+  const [enMarcha, setEnMarcha] = React.useState(false); // false = portada (también con el test en pausa)
+  const [clavada, setClavada] = React.useState(false); // la brújula ya ha señalado el resultado
+  const sonando = React.useRef(false);
+  const relojes = React.useRef([]);
+  const refBrujula = React.useRef(null);
+  const refSello = React.useRef(null);
+  const cajaAntes = React.useRef(null);
+  const refTitulo = React.useRef(null);
 
   React.useEffect(() => {
     loadAllModules().then(buildPools).then(setPools);
   }, []);
-  const siguiente = React.useCallback(
-    (nuevaPosicion, nuevoHistorial) => {
-      if (nuevoHistorial.length >= TOTAL) return setPregunta(null);
-      const destreza = PLAN[nuevoHistorial.length % PLAN.length];
-      const nueva = makeItem(pools, destreza, nuevaPosicion[destreza]);
-      setPregunta(nueva);
-      setElegida(null);
-      if (nueva.speak) setTimeout(() => speak(nueva.speak, 0.85), 300);
-    },
-    [pools],
-  );
+  React.useEffect(() => () => { relojes.current.forEach(clearTimeout); sonando.current && stopSpeak(); }, []);
+  const luego = (fn, ms) => relojes.current.push(setTimeout(fn, ms));
+  const oir = (texto, ms = 0) => luego(() => sonando.current && speak(texto, 0.85), ms);
+
+  const siguiente = (nuevaPosicion, nuevoHistorial) => {
+    if (nuevoHistorial.length >= TOTAL) return setPregunta(null);
+    const destreza = PLAN[nuevoHistorial.length % PLAN.length];
+    const nueva = makeItem(pools, destreza, nuevaPosicion[destreza]);
+    setPregunta(nueva);
+    setElegida(null);
+    if (nueva.speak) oir(nueva.speak, 300);
+  };
 
   const responder = (indice) => {
     if (elegida != null) return;
@@ -95,7 +94,8 @@ export default function DiagnosticoPage() {
     recordAnswer({ skill: pregunta.skill, level: LEVELS[pregunta.li], ok: acierto, src: "diagnóstico", error: { prompt: pregunta.prompt, given: pregunta.options[indice], correct: pregunta.options[pregunta.answer], options: pregunta.options, answer: pregunta.answer, speak: pregunta.speak, type: pregunta.speak ? "listen" : "choice" } });
     const nuevoHistorial = [...historial, { skill: pregunta.skill, li: pregunta.li, ok: acierto }];
     const nuevaPosicion = { ...posicion, [pregunta.skill]: Math.max(0, Math.min(3, posicion[pregunta.skill] + (acierto ? 1 : -1))) };
-    setTimeout(() => {
+    luego(() => {
+      medirBrujula();
       setHistorial(nuevoHistorial);
       setPosicion(nuevaPosicion);
       siguiente(nuevaPosicion, nuevoHistorial);
@@ -110,218 +110,192 @@ export default function DiagnosticoPage() {
     const mejor = nivelesAcertados.length ? Math.max(...nivelesAcertados) : 0;
     return Math.round((mejor + posicion[destreza]) / 2 - (nivelesAcertados.length ? 0 : 0.5) + 0.01);
   };
-  const terminado = empezado && historial.length >= TOTAL;
+  const terminado = historial.length >= TOTAL;
   const resultado = terminado ? Object.fromEntries(PLAN.map((destreza) => [destreza, Math.max(0, Math.min(3, estimar(destreza)))])) : null;
   const global = resultado ? LEVELS[Math.round(Object.values(resultado).sort((a, b) => a - b)[1])] : null;
   React.useEffect(() => {
     if (terminado) setDele({ diag: { t: Date.now(), nivel: global, destrezas: Object.fromEntries(Object.entries(resultado).map(([clave, valor]) => [clave, LEVELS[valor]])) } });
   }, [terminado]);
-  const empezar = () => (setEmpezado(true), siguiente(posicion, []));
+
+  const fase = terminado ? (clavada ? "fin" : "gira") : enMarcha ? "test" : "portada";
+  const enPausa = fase === "portada" && pregunta != null;
+
+  // La brújula viaja de su sitio anterior al nuevo; durante las preguntas la releva el sello dibujado (el lienzo 3D no se pinta)
+  const medirBrujula = () => { cajaAntes.current = (refSello.current || refBrujula.current)?.getBoundingClientRect(); };
+  React.useLayoutEffect(() => {
+    const a = cajaAntes.current, nodo = refSello.current || refBrujula.current;
+    cajaAntes.current = null;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (!a || !nodo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const b = nodo.getBoundingClientRect(), e = a.height / b.height;
+    nodo.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${e})` }, { transform: "none" }], { duration: fase === "gira" ? 620 : 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }, [fase]);
+  React.useEffect(() => {
+    if (fase === "test" || fase === "fin") refTitulo.current?.focus({ preventScroll: true });
+  }, [fase, historial.length]);
+
+  const empezar = () => {
+    medirBrujula();
+    sonando.current = true;
+    setClavada(false);
+    setPosicion(INICIO);
+    setHistorial([]);
+    setEnMarcha(true);
+    siguiente(INICIO, []);
+  };
+  const continuar = () => {
+    medirBrujula();
+    sonando.current = true;
+    setEnMarcha(true);
+    if (pregunta.speak && elegida == null) oir(pregunta.speak, 300);
+  };
+  const salir = () => {
+    medirBrujula();
+    sonando.current = false;
+    stopSpeak();
+    setEnMarcha(false);
+  };
+  useCapaAtras(fase === "test", salir); // «atrás» vuelve a la portada con el test en pausa
+
+  // A–D o 1–4 para responder con el teclado
+  React.useEffect(() => {
+    if (fase !== "test") return undefined;
+    const alPulsar = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.("input, textarea, [role=dialog]")) return;
+      const i = "1234".includes(e.key) ? +e.key - 1 : LETRAS.indexOf(e.key.toUpperCase());
+      if (i >= 0 && i < pregunta.options.length) { e.preventDefault(); responder(i); }
+    };
+    window.addEventListener("keydown", alPulsar);
+    return () => window.removeEventListener("keydown", alPulsar);
+  });
+
+  const nivelBrujula = terminado ? global : previo?.nivel;
+  const minimo = resultado && Math.min(...Object.values(resultado));
+  const flojas = resultado && new Set(Object.values(resultado)).size > 1 ? PLAN.filter((d) => resultado[d] === minimo) : [];
 
   return (
     <LightShell>
-      <div className={`ui-page in-dg gm-no-adapt${escritorio ? " v3p-dg" : ""}`}>
-        {!empezado && escritorio ? (
-          <section className="v3p-inicio">
-            <div className="v3p-inicio__txt">
-              <h1>¿Cuál es tu nivel?</h1>
-              <p className="v3p-inicio__zh" lang="zh">
-                5分钟测出你的西班牙语水平
-              </p>
-              <p>
-                15 preguntas que se adaptan a ti: si aciertas, la siguiente es más difícil; si fallas, más fácil. Al final sabrás tu nivel y por dónde empezar.
-                <Zh>题目会根据你的回答自动调整难度，最后给出各项能力的水平和学习起点。</Zh>
-              </p>
-              <button type="button" className="v3p-btn oro" disabled={!pools} onClick={empezar}>
-                {pools ? "Empezar el diagnóstico" : "Preparando preguntas…"} <Zh>{pools ? "开始测试" : "准备中…"}</Zh>
-                <ArrowRightIcon size={19} aria-hidden="true" />
+      <div className="de34d" data-fase={fase} data-dentro={pregunta || terminado ? "" : undefined}>
+        <div className="de34d-obj" ref={refBrujula}>
+          <BrujulaNivel nivel={LEVELS.includes(nivelBrujula) ? nivelBrujula : null} modo={terminado ? "fin" : "libre"} alLlegar={() => { medirBrujula(); setClavada(true); }} />
+        </div>
+
+        {fase === "portada" && (
+          <section className="de34d-portada" key="portada">
+            <h1>¿Cuál es tu nivel?</h1>
+            <p className="de34d-sub" lang="zh">5分钟测出你的西班牙语水平</p>
+            <p className="de34d-linea">
+              {previo ? <>Tu último resultado fue {previo.nivel}. Repetirlo son unos 5 minutos. <Zh>你上次的水平：{previo.nivel}</Zh></> : <>15 preguntas que se adaptan a ti, unos 5 minutos. <Zh>15道题，难度自动调整</Zh></>}
+            </p>
+            <button type="button" className="de34d-lleno" disabled={!pools} onClick={enPausa ? continuar : empezar}>
+              {!pools ? <>Preparando preguntas… <Zh>准备中…</Zh></> : enPausa ? <>Continuar en la {historial.length + 1} de {TOTAL} <Zh>继续测试</Zh></> : <>Empezar el diagnóstico <Zh>开始测试</Zh></>}
+              <ArrowRightIcon size={20} strokeWidth={2.6} aria-hidden="true" />
+            </button>
+            {enPausa && (
+              <button type="button" className="de34d-texto" onClick={empezar}>
+                <RotateCcwIcon size={17} aria-hidden="true" /> Empezar de nuevo <Zh>重新开始</Zh>
               </button>
-              <ul>
-                {PLAN.map((destreza) => {
-                  const Icono = ICONO[destreza];
-                  return (
-                    <li key={destreza}>
-                      <Icono size={20} aria-hidden="true" />
-                      <span>
-                        {SKILLS[destreza].es} <Zh>{SKILLS[destreza].zh}</Zh>
-                      </span>
-                      <small>5 preguntas</small>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-            <div className="v3p-inicio__mono" aria-hidden="true">
-              <div>
-                <img src="./mono/saluda.webp" alt="" />
-                <img className="nube" src="./theme/nube-oro.png" alt="" />
-              </div>
-              <Escalera actual={1} />
-            </div>
+            )}
+            <ul className="de34d-destrezas">
+              {PLAN.map((destreza) => {
+                const Icono = ICONO[destreza], nivel = previo?.destrezas?.[destreza];
+                return (
+                  <li key={destreza}>
+                    <Icono size={22} aria-hidden="true" />
+                    <b>{CORTO[destreza][0]}</b>
+                    <Zh>{CORTO[destreza][1]}</Zh>
+                    <small>{nivel ? <strong>{nivel}</strong> : <>5 preguntas</>}</small>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
-        ) : !empezado ? (
+        )}
+
+        {fase === "test" && (
           <>
-            <header className="in-md-hero in-dg-hero">
-              <span className="in-md-hero__dragon" aria-hidden="true" />
-              <span className="in-md-hero__sello" aria-hidden="true" translate="no">
-                测
-              </span>
-              <div className="in-md-hero__texto">
-                <p className="in-ceja">
-                  Diagnóstico <span lang="zh">· 水平测试</span>
+            <header className="de34d-cab" key="cab">
+              <div ref={refSello}><SelloNivel nivel={LEVELS[pregunta.li]} /></div>
+              <div className="de34d-cab__datos">
+                <p className="de34d-num"><b>{historial.length + 1}</b>/{TOTAL}</p>
+                <p className="de34d-destreza">
+                  {React.createElement(ICONO[pregunta.skill], { size: 18, "aria-hidden": true })}
+                  {CORTO[pregunta.skill][0]} <Zh>{CORTO[pregunta.skill][1]}</Zh>
                 </p>
-                <h1>¿Cuál es tu nivel?</h1>
-                <p className="in-md-hero__zh" lang="zh">
-                  5分钟测出你的西班牙语水平
-                </p>
-                <p className="in-md-hero__desc">
-                  15 preguntas que se adaptan a ti: si aciertas, sube la dificultad; si fallas, baja. Al final te decimos tu nivel por destreza y por dónde empezar.
-                  <small lang="zh">题目会根据你的回答自动调整难度，最后给出各项能力的水平和学习起点。</small>
-                </p>
-                <button type="button" className="in-boton-oro in-dg-cta" disabled={!pools} onClick={empezar}>
-                  <span className="in-boton-oro__et">{pools ? "5 minutos · 5分钟" : "Un momento · 请稍等"}</span>
-                  <span className="in-boton-oro__txt">{pools ? "Empezar el diagnóstico · 开始测试" : "Preparando preguntas… · 准备中…"}</span>
-                  <ArrowRightIcon size={22} strokeWidth={2.8} aria-hidden="true" />
-                </button>
+                <p className="de34d-dificultad">Nivel de la pregunta <Zh>题目难度</Zh> <b translate="no">{LEVELS[pregunta.li]}</b></p>
+                <button type="button" className="de34d-salir" onClick={salir} aria-label="Pausar y salir · 暂停并退出"><XIcon size={22} aria-hidden="true" /></button>
               </div>
-              <div className="in-dg-hero__mono" aria-hidden="true">
-                <span className="in-dg-hero__rayos" />
-                <img src="./mono/saluda.webp" alt="" />
-                <img className="in-dg-hero__nube" src="./theme/nube-oro.png" alt="" />
-              </div>
+              <ol className="de34d-pasos" aria-label={`Pregunta ${historial.length + 1} de ${TOTAL} · 第${historial.length + 1}题，共${TOTAL}题`}>
+                {Array.from({ length: TOTAL }, (_, i) => <li key={i} className={i < historial.length ? "hecha" : i === historial.length ? "on" : ""} />)}
+              </ol>
             </header>
-            <section className="in-md-bloque in-dg-como" aria-labelledby="in-dg-como-t">
-              <h2 className="in-titulo" id="in-dg-como-t">
-                <span>Cómo funciona</span> <small lang="zh">测试说明</small>
-              </h2>
-              <div className="in-dg-pasos">
-                {PLAN.map((destreza) => {
-                  const Icono = ICONO[destreza];
+            <section className="de34d-papel de34d-pregunta" aria-labelledby="de34d-enunciado" key="pregunta">
+              <div className="de34d-enun" key={`e${historial.length}`}>
+                <h2 id="de34d-enunciado" ref={refTitulo} tabIndex={-1}>{pregunta.speak ? "Escucha y elige lo que oyes" : pregunta.prompt}</h2>
+                {(pregunta.speak || pregunta.promptZh) && <p lang="zh">{pregunta.speak ? "听音选择" : pregunta.promptZh}</p>}
+                {pregunta.speak && (
+                  <button type="button" className="de34d-oir" onClick={() => speak(pregunta.speak, 0.85)}>
+                    <span aria-hidden="true"><Volume2Icon size={30} strokeWidth={2.2} /></span>
+                    Escuchar otra vez <Zh>再听</Zh>
+                  </button>
+                )}
+              </div>
+              <div className="de34d-opciones" style={{ "--n": pregunta.options.length }} key={`o${historial.length}`}>
+                {pregunta.options.map((opcion, i) => {
+                  const estado = elegida == null ? "" : i === pregunta.answer ? "ok" : i === elegida ? "mal" : "off";
                   return (
-                    <article key={destreza} className="in-dg-paso">
-                      <span className="in-medallon" aria-hidden="true">
-                        <Icono size={22} strokeWidth={2.4} />
-                      </span>
-                      <h3>
-                        {SKILLS[destreza].es}
-                        <small lang="zh">{SKILLS[destreza].zh}</small>
-                      </h3>
-                      <p>5 preguntas · 5道题</p>
-                    </article>
+                    <button key={i} type="button" className={estado} onClick={() => responder(i)} disabled={elegida != null} aria-label={`${LETRAS[i]}: ${opcion}`}>
+                      <span className="de34d-letra" aria-hidden="true">{estado === "ok" ? <CheckIcon size={20} strokeWidth={3} /> : estado === "mal" ? <XIcon size={20} strokeWidth={3} /> : LETRAS[i]}</span>
+                      <span>{opcion}</span>
+                    </button>
                   );
                 })}
-                <article className="in-dg-paso in-dg-paso--escalera">
-                  <h3>
-                    Se adapta a ti
-                    <small lang="zh">难度自动调整</small>
-                  </h3>
-                  <Escalera actual={1} />
-                  <p>Aciertas → sube · 答对升级 · Fallas → baja · 答错降级</p>
-                </article>
               </div>
+              <p className="de34d-sr" aria-live="assertive">
+                {elegida == null ? "" : elegida === pregunta.answer ? "¡Correcto! · 正确" : `Incorrecto. La respuesta es ${pregunta.options[pregunta.answer]}`}
+              </p>
             </section>
           </>
-        ) : terminado ? (
-          <section className="in-papel in-dg-resultado" aria-live="polite">
-            <div className="in-dg-resultado__escena" aria-hidden="true">
-              <span className="in-dg-resultado__rayos" />
-              <img src="./mono/trofeo.webp" alt="" />
-            </div>
-            <p className="in-dg-resultado__ceja">Resultado · 测试结果</p>
-            <h1>
-              Tu nivel <span lang="zh">你的水平</span>
-            </h1>
-            <span className="in-dg-resultado__sello" translate="no">
-              {global}
-            </span>
-            <div className="in-dg-destrezas">
-              {PLAN.map((destreza, indice) => {
+        )}
+
+        {fase === "gira" && <p className="de34d-espera" role="status" key="espera">Buscando tu nivel… <Zh>正在确定你的水平…</Zh></p>}
+
+        {fase === "fin" && (
+          <section className="de34d-papel de34d-fin" aria-labelledby="de34d-tu" key="fin">
+            <header>
+              <h1 id="de34d-tu" ref={refTitulo} tabIndex={-1}>
+                <small>Tu nivel <Zh>你的水平</Zh></small>
+                <b translate="no">{global}</b>
+                <span>{NOMBRE_NIVEL[global][0]} <Zh>{NOMBRE_NIVEL[global][1]}</Zh></span>
+              </h1>
+            </header>
+            <ul className="de34d-desglose">
+              {PLAN.map((destreza) => {
                 const Icono = ICONO[destreza];
                 return (
-                  <div key={destreza} className="in-dg-destreza" style={{ "--i": indice }}>
-                    <span className="in-medallon" aria-hidden="true">
-                      <Icono size={20} strokeWidth={2.4} />
-                    </span>
-                    <span>
-                      {SKILLS[destreza].es}
-                      <small lang="zh">{SKILLS[destreza].zh}</small>
-                    </span>
+                  <li key={destreza}>
+                    <Icono size={22} aria-hidden="true" />
+                    <span>{SKILLS[destreza].es} <Zh>{SKILLS[destreza].zh}</Zh></span>
+                    <i aria-hidden="true">{LEVELS.map((n, i) => <em key={n} className={i <= resultado[destreza] ? "on" : ""} />)}</i>
                     <b>{LEVELS[resultado[destreza]]}</b>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
-            <div className="in-dg-acciones">
-              <button type="button" className="in-boton-oro" onClick={() => navigate(`/ruta?nivel=${global}`)}>
-                <span className="in-boton-oro__et">Tu ruta · 你的路线</span>
-                <span className="in-boton-oro__txt">
-                  Empezar en {global} · 从{global}开始
-                </span>
-                <ArrowRightIcon size={22} strokeWidth={2.8} aria-hidden="true" />
+            </ul>
+            <div className="de34d-acciones">
+              <h2>Por dónde empezar <Zh>从这里开始</Zh></h2>
+              {flojas.length === 0 ? <p>Tus tres destrezas están en {global}: sigue las unidades de este nivel en orden. <Zh>三项能力都在{global}，按顺序学习本级单元</Zh></p> : <p>Refuerza primero: {flojas.map((d) => CORTO[d][0].toLowerCase()).join(" y ")}. <Zh>先加强：{flojas.map((d) => CORTO[d][1]).join("、")}</Zh></p>}
+              <button type="button" className="de34d-lleno" onClick={() => navigate(`/ruta?nivel=${global}`)}>
+                Empezar en {global} <Zh>从{global}开始</Zh>
+                <ArrowRightIcon size={20} strokeWidth={2.6} aria-hidden="true" />
               </button>
-              <Link to="/mi-dele" className="in-boton-crema">
-                Ver mi panel · 我的进度
-              </Link>
+              <div>
+                <Link to="/mi-dele" className="de34d-texto">Ver mi panel <Zh>我的进度</Zh></Link>
+                <button type="button" className="de34d-texto" onClick={empezar}><RotateCcwIcon size={17} aria-hidden="true" /> Repetir <Zh>重测</Zh></button>
+              </div>
             </div>
           </section>
-        ) : pregunta ? (
-          <section className="in-papel in-dg-pregunta" aria-labelledby="in-dg-enunciado">
-            <div className="in-dg-cab">
-              <p className="in-dg-cab__titulo">
-                Diagnóstico <span lang="zh">· 水平测试</span>
-              </p>
-              <ol className="in-dg-cuentas" aria-label={`Pregunta ${historial.length + 1} de ${TOTAL}`}>
-                {Array.from({ length: TOTAL }, (_, indice) => {
-                  const hecho = historial[indice];
-                  return <li key={indice} className={hecho ? (hecho.ok ? "ok" : "mal") : indice === historial.length ? "actual" : ""} />;
-                })}
-              </ol>
-            </div>
-            <div className="in-dg-meta">
-              <span className="in-dg-meta__num">
-                {historial.length + 1}
-                <small>/{TOTAL}</small>
-              </span>
-              <span className="in-dg-meta__destreza">
-                {React.createElement(ICONO[pregunta.skill], { size: 16, strokeWidth: 2.6, "aria-hidden": true })}
-                {SKILLS[pregunta.skill].es} · {SKILLS[pregunta.skill].zh}
-              </span>
-              <Escalera actual={pregunta.li} />
-            </div>
-            <h2 id="in-dg-enunciado" className="in-dg-enunciado">
-              {pregunta.prompt}
-            </h2>
-            {pregunta.promptZh && (
-              <p className="in-dg-zh" lang="zh">
-                {pregunta.promptZh}
-              </p>
-            )}
-            {pregunta.speak && (
-              <button type="button" className="in-dg-sonido" onClick={() => speak(pregunta.speak, 0.85)}>
-                <span aria-hidden="true">
-                  <Volume2Icon size={26} strokeWidth={2.4} />
-                </span>
-                Escuchar otra vez · 再听
-              </button>
-            )}
-            <div className="in-dg-opciones" key={historial.length}>
-              {pregunta.options.map((opcion, indice) => {
-                const estado = elegida == null ? "" : indice === pregunta.answer ? "ok" : indice === elegida ? "mal" : "off";
-                return (
-                  <button key={indice} type="button" className={`in-dg-opcion ${estado}`} style={{ "--i": indice }} onClick={() => responder(indice)} disabled={elegida != null} aria-label={`${LETRAS[indice]}: ${opcion}`}>
-                    <span className="in-dg-opcion__letra" aria-hidden="true">
-                      {estado === "ok" ? <CheckIcon size={18} strokeWidth={3} /> : estado === "mal" ? <XIcon size={18} strokeWidth={3} /> : LETRAS[indice]}
-                    </span>
-                    <span className="in-dg-opcion__txt">{opcion}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="in-sr" aria-live="assertive">
-              {elegida == null ? "" : elegida === pregunta.answer ? "¡Correcto! · 正确" : `Incorrecto. La respuesta es ${pregunta.options[pregunta.answer]}`}
-            </p>
-          </section>
-        ) : null}
+        )}
       </div>
     </LightShell>
   );
