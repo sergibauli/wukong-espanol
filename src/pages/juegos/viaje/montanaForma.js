@@ -181,8 +181,8 @@ export function levantar(mundo, { movil }) {
   const n = movil ? 230 : 320, blanco = new Color("#fff");
   // Pared entre vuelta y vuelta, falda hasta el prado
   const irregular = (i, j, k) => azarFijo(i * 1.7 + k, j * 2.3) - 0.5; // vértices movidos: facetas desiguales
-  const nr = 170, tiembla = (u, v, n1, m1) => { const i = Math.round(u * n1), j = Math.round(v * m1); return i % n1 && j % m1 ? [u + (irregular(i, j, 0) * 0.8) / n1, v + (irregular(i, j, 5) * 0.7) / m1] : [u, v]; };
-  pon(manto(nr, 7, (u0, v0) => { const [u, v] = tiembla(u0, v0, nr, 7), g = u * GFIN, q = paredDe(g, v); return { p: P(FI0 + g, q.r, q.y), c: tonoRoca(v, q.q).clone(), u: [(g / TAU) * 9, q.y * 0.24] }; }), mRoca);
+  const nr = 250, tiembla = (u, v, n1, m1) => { const i = Math.round(u * n1), j = Math.round(v * m1); return i % n1 && j % m1 ? [u + (irregular(i, j, 0) * 0.8) / n1, v + (irregular(i, j, 5) * 0.7) / m1] : [u, v]; };
+  pon(manto(nr, 11, (u0, v0) => { const [u, v] = tiembla(u0, v0, nr, 11), g = u * GFIN, q = paredDe(g, v); return { p: P(FI0 + g, q.r, q.y), c: tonoRoca(v, q.q).clone(), u: [(g / TAU) * 9, q.y * 0.24] }; }), mRoca);
   pon(manto(72, 7, (u0, v0) => {
     const [u, v] = tiembla(u0, v0, 72, 7), g = u * TAU, y1 = altoDe(g), y = mezcla(-0.1, y1 - 0.02, v), q = roca(FI0 + g, y), k = Math.sin(Math.PI * v) ** 0.7 * Math.min(1, y1 * 0.7);
     return { p: P(FI0 + g, radioDe(g) + ANCHO + (y1 - y) * 0.135 + (q - 0.55) * 0.7 * k, y), c: tonoRoca(mezcla(1, v, Math.min(1, y1 / 1.5)) * 0.95, q).clone(), u: [(g / TAU) * 9, y * 0.24] };
@@ -238,6 +238,15 @@ export function levantar(mundo, { movil }) {
     if (r() < 0.35) l.push(...enSitio(ADORNOS.melocoton(), a, R, 0, s)); else l.push(...enSitio(pino(s * 1.1), a, R, 0));
   }
   for (const a of [-0.42]) l.push(...enSitio(ADORNOS.melocoton(), FI0 + a, 7.7, 0, 1.35));
+  // Prado vivo: matas, flores, piedras y una charca al pie de la cascada
+  const z = azar(23), FLOR = ["#fff6e2", "#ffd35e", "#ff9fb4", "#e9566f"];
+  for (let i = 0; i < (movil ? 90 : 130); i++) {
+    const a = z() * TAU, R = 6.15 + z() * 2.1, q = z(), s = 0.7 + z() * 0.7;
+    if (R > orilla(a) - 0.25) continue;
+    if (q < 0.5) l.push(...enSitio([-0.35, 0, 0.38].map((k) => pieza(new ConeGeometry(0.03, 0.24, 4), k ? "#4f9a3c" : "#8cc75a", [k * 0.14, 0.09, 0], [0, 0, -k])), a, R, 0, s));
+    else if (q < 0.88) l.push(...enSitio([0, 1, 2].flatMap((k) => { const x = Math.cos(k * 2.1) * 0.13, y = Math.sin(k * 2.1) * 0.13; return [pieza(new SphereGeometry(0.052, 7, 5), FLOR[(i + (k > 1)) % 4], [x, 0.1, y], [0, 0, 0], [1, 0.55, 1]), pieza(new SphereGeometry(0.02, 5, 4), "#e89a1e", [x, 0.128, y])]; }), a, R, 0, s));
+    else l.push(...enSitio([pieza(new IcosahedronGeometry(0.17, 0), "#b9ad97", [0, 0.05, 0], [q * 9, i, 0], [1.2, 0.7, 1]), pieza(new IcosahedronGeometry(0.1, 0), "#8f9a94", [0.19, 0.03, 0.06], [i, q, 0])], a, R, 0, s));
+  }
   const T = sitio(META); l.push(...enSitio(templo(), T.fi, -0.55, CIMA.y));
   pon(juntar(l), mPieza);
   const mFarol = new MeshStandardMaterial({ color: "#e8263a", emissive: "#ff5a1e", emissiveIntensity: 1.1, roughness: 0.6 });

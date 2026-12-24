@@ -8,6 +8,7 @@ import { Mesa3D } from "../tablero/mesa3d.js";
 import { azar, escribir, laca, oro, textura } from "../tablero/materiales.js";
 import { META } from "../viajeLogica.js";
 import { CIMA, P, TAU, juntar, levantar, pared, pieza, sitio } from "./montanaForma.js";
+import { reyMono } from "./mono.js";
 
 const COLOR = { jade: "#2c9a63", oro: "#e8b13a", laca: "#cf2338", lapis: "#2f62c9" };
 const lim = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -26,22 +27,6 @@ const texNube = (oros) => texBlanda((x, w, h) => {
   for (const [a, c, r] of b) { const g = x.createRadialGradient(a * w - r * w * 0.2, c * h - r * w * 0.35, 0, a * w, c * h, r * w * 0.62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.7, oros ? "rgba(255,238,200,.96)" : "rgba(238,246,255,.8)"); g.addColorStop(1, "rgba(230,240,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); }
   if (oros) { x.strokeStyle = "rgba(214,150,40,.85)"; x.lineWidth = w * 0.012; x.lineCap = "round"; for (const [a, c, r, s] of [[0.4, 0.62, 0.1, 1], [0.64, 0.64, 0.085, -1], [0.22, 0.72, 0.05, 1]]) { x.beginPath(); for (let i = 0; i <= 40; i++) { const q = i / 40, k = r * w * (1 - q * 0.8), t = Math.PI * 0.6 + s * q * 9; x[i ? "lineTo" : "moveTo"](a * w + Math.cos(t) * k, c * h + Math.sin(t) * k); } x.stroke(); } }
 }, 256, 160);
-
-/** Imagen sin el aire de alrededor: así la figura pisa la peana. */
-async function recortar(ruta) {
-  try {
-    const i = new Image(); i.src = ruta; await i.decode();
-    const w = i.naturalWidth, h = i.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h;
-    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(i, 0, 0);
-    const d = x.getImageData(0, 0, w, h).data; let a = w, b = 0, e = h, f = 0;
-    for (let y = 0; y < h; y += 2) for (let k = 0; k < w; k += 2) if (d[(y * w + k) * 4 + 3] > 120) { a = Math.min(a, k); b = Math.max(b, k); e = Math.min(e, y); f = Math.max(f, y); }
-    const R = [a, e, b - a + 1, f - e + 1], t = texBlanda((q, W, H) => q.drawImage(i, ...R, 0, 0, W, H), Math.round((512 * R[2]) / R[3]), 512);
-    t.anisotropy = 4;
-    // Silueta engordada en crema: el canto de una figura de papel troquelado
-    const B = 13, W = t.image.width, H = 512; t.silueta = texBlanda((q, w2, h2) => { for (let k = 0; k < 24; k++) q.drawImage(t.image, B + Math.cos((k / 24) * TAU) * B * 0.85, B + Math.sin((k / 24) * TAU) * B * 0.85, W, H); q.globalCompositeOperation = "source-in"; q.fillStyle = "#fff0c4"; q.fillRect(0, 0, w2, h2); }, W + B * 2, H + B * 2);
-    return t;
-  } catch { return null; }
-}
 
 const CARAS_DADO = [3, 4, 5, 2, 1, 6]; // orden de los grupos de la caja: +x −x +y −y +z −z
 const NORMALES = { 3: [1, 0, 0], 4: [-1, 0, 0], 5: [0, 1, 0], 2: [0, -1, 0], 1: [0, 0, 1], 6: [0, 0, -1] };
@@ -69,7 +54,7 @@ export class Montana {
     this.aro.rotation.x = -Math.PI / 2; m.mundo.add(this.aro);
     m.escena.add(m.camara);
     this.crearDado();
-    this.cargarMono();
+   
     this.libre = {};
     this.meta = null;
     this.general(true);
@@ -108,7 +93,7 @@ export class Montana {
     } else {
       const s = this.modo.tipo === "ficha" ? this.fichas[this.modo.i]?.s ?? 0 : this.modo.s, q = sitio(s), c = this.modo.cerca, alto = s / META;
       meta = s >= 39.2 ? { fi: q.fi - 0.1, r: 0.4, y: CIMA.y + 0.9, d: lejos(5.4, 5), inc: 0.34 }
-        : { fi: q.fi + 0.16, r: q.r * 0.94, y: q.y + 0.75, d: lejos(8 - c * 3, 6.4 - c * 2), inc: 0.44 - alto * 0.06 };
+        : { fi: q.fi + 0.16, r: q.r * 0.94, y: q.y + (H > W && lh > H * 0.75 ? 1.7 : 0.75), d: lejos(8 - c * 3, 6.4 - c * 2), inc: 0.44 - alto * 0.06 };
     }
     meta.ox = (der - izq) / 2; meta.oy = (abajo - arriba) / 2;
     this.meta = meta;
@@ -134,16 +119,9 @@ export class Montana {
   arrastrar(dx) { this.arrastreFi = (this.arrastreFi || 0) - dx * 0.006; this.ponerCamara(); this.mesa.pedir(); }
 
   // ---------- fichas ----------
-  cargarMono() {
-    this.poses = {};
-    for (const p of ["feliz", "guino", "poder", "serio", "trofeo"]) recortar(`${this.base}mono/${p}.webp`).then((t) => { if (!t || this.mesa.muerta) return; this.poses[p] = t; for (const f of this.fichas) if (f.mono) this.pose(this.fichas.indexOf(f), f.pose); this.mesa.pedir(); });
-  }
   pose(i, nombre) {
     const f = this.fichas[i]; if (!f?.mono) return;
-    f.pose = nombre; const t = this.poses[nombre] || this.poses.feliz; if (!t) return;
-    const an = 1.62 * (t.image.width / t.image.height);
-    for (const o of f.figura.children) if (o.userData.cromo) { const cara = o.userData.cara, m = cara ? t : t.silueta, k = cara ? 1 : 538 / 512; o.material.map = o.material.emissiveMap = m; o.material.needsUpdate = true; o.scale.set(cara ? an : an * ((t.image.width + 26) / t.image.width), 1.62 * k, 1); o.visible = true; }
-    this.mesa.pedir();
+    f.pose = nombre; f.mono.pose(nombre); this.mesa.pedir();
   }
   ponerFichas(jugadores) {
     for (const f of this.fichas) this.mesa.mundo.remove(f.g);
@@ -151,8 +129,9 @@ export class Montana {
       const g = new Group(), figura = new Group(), color = COLOR[j.color]; g.add(figura);
       const peana = new Mesh(new LatheGeometry([[0, 0.09], [0.24, 0.09], [0.3, 0.05], [0.3, 0], [0, 0]].map(([a, b]) => new Vector2(a, b)).reverse(), 36), oro()); peana.castShadow = true;
       figura.add(peana);
-      if (j.cpu) {
-        for (let k = 0; k < 2; k++) { const o = new Mesh(new PlaneGeometry(1, 1), new MeshStandardMaterial({ alphaTest: 0.45, side: DoubleSide, color: "#fff", roughness: 0.7, emissive: "#ffffff", emissiveIntensity: k ? 0.42 : 0.3, envMapIntensity: 0.6 })); o.position.set(0, 0.87, k * 0.03 + 0.04); o.userData.cromo = true; o.userData.cara = !!k; o.visible = false; o.castShadow = !!k; figura.add(o); }
+      const mono = j.cpu ? reyMono() : null;
+      if (mono) {
+        mono.g.position.y = 0.02; mono.g.scale.setScalar(1.06); figura.add(mono.g);
       } else {
         // Caminante con sombrero de paja (斗笠), capa de su color y bastón de peregrino
         const mCapa = laca(color, { roughness: 0.38 }), torno = (p, m, n = 40) => { const o = new Mesh(new LatheGeometry(p.map(([a, b]) => new Vector2(a, b)).reverse(), n), m); o.castShadow = true; figura.add(o); return o; };
@@ -175,7 +154,7 @@ export class Montana {
       const luz = new Sprite(new SpriteMaterial({ map: this.tHalo, color: "#ffcf5a", transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false })); luz.scale.setScalar(2.6); luz.position.set(0, 0.75, -0.2); g.add(luz);
       const burbuja = new Mesh(new SphereGeometry(0.86, 32, 20), new MeshPhysicalMaterial({ color: "#ffd0dc", transparent: true, opacity: 0.2, roughness: 0.05, clearcoat: 1, emissive: "#ff8fb0", emissiveIntensity: 0.18, depthWrite: false })); burbuja.position.y = 0.75; burbuja.visible = false; g.add(burbuja);
       this.mesa.mundo.add(g);
-      return { g, figura, luz, burbuja, mono: !!j.cpu, pose: "feliz", s: j.pos || 0, lado: 0, hop: 0, hunde: 0, color };
+      return { g, figura, luz, burbuja, mono, pose: "feliz", s: j.pos || 0, lado: 0, hop: 0, hunde: 0, color };
     });
     this.fichas.forEach((f, i) => { if (f.mono) this.pose(i, "feliz"); });
     this.repartir(true);
@@ -194,7 +173,7 @@ export class Montana {
       if (f.libre) continue;
       const q = sitio(f.s), pegado = Math.abs(f.lado) > 0.05 ? 0.12 : 0;
       P(q.fi + f.lado / q.r, q.r + pegado, q.y + 0.1 + f.hop - f.hunde, f.g.position);
-      f.g.rotation.y = (f.mono && this.cam ? this.cam.fi + (this.arrastreFi || 0) : q.fi) + Math.PI / 2 + (f.giro || 0); // el Rey Mono es un recorte: siempre de cara
+      f.g.rotation.y = q.fi + Math.PI / 2 + (f.giro || 0);
     }
   }
   /** Salta casilla a casilla. `alPisar(n, i)` al posarse en cada una. */
@@ -324,7 +303,7 @@ export class Montana {
   // ---------- pergaminos: las palabras acertadas ----------
   /** Un pergamino se abre sobre la ficha con la palabra; luego viaja con ella hasta donde caiga. */
   pergamino(i, es, zh) {
-    const W = 512, H = 176, g = new Group(), hoja = new Mesh(new PlaneGeometry(1, 0.46, 12, 1), new MeshStandardMaterial({ roughness: 0.8, emissive: "#ffffff", emissiveIntensity: 0.55, envMapIntensity: 0.3, map: textura(W, H, (x) => {
+    const larga = es.length > 24, W = larga ? 720 : 512, H = 176, ancho = larga ? 2 : 1.42, g = new Group(), hoja = new Mesh(new PlaneGeometry(1, 0.46, 12, 1), new MeshStandardMaterial({ roughness: 0.8, emissive: "#ffffff", emissiveIntensity: 0.55, envMapIntensity: 0.3, map: textura(W, H, (x) => {
       const b = x.createLinearGradient(0, 0, 0, H); b.addColorStop(0, "#fff7de"); b.addColorStop(1, "#f3dda6"); x.fillStyle = b; x.fillRect(0, 0, W, H);
       x.fillStyle = "#c8961e"; x.fillRect(0, 0, W, 9); x.fillRect(0, H - 9, W, 9);
       x.fillStyle = "#8f0c21"; escribir(x, es, { x: W / 2, y: zh ? H * 0.4 : H * 0.5, ancho: W - 50, alto: zh ? H * 0.52 : H * 0.8, max: 78, min: 26, peso: 800 });
@@ -336,7 +315,7 @@ export class Montana {
     const mRodillo = laca("#b4142c"), lados = [-1, 1].map((s) => { const r = new Group(), a = new Mesh(new CylinderGeometry(0.05, 0.05, 0.52, 14), mRodillo), b = new Mesh(juntar([0.29, -0.29].map((y) => pieza(new SphereGeometry(0.06, 12, 8), "#f0bb4a", [0, y, 0]))), this.mPomo ||= new MeshStandardMaterial({ vertexColors: true, metalness: 0.8, roughness: 0.3 })); a.castShadow = true; r.add(a, b); r.userData.s = s; g.add(r); return r; });
     const luz = new Sprite(new SpriteMaterial({ map: this.tHalo, color: "#ffcf5a", transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false })); luz.scale.set(3.6, 2.2, 1); luz.position.z = -0.15;
     hoja.castShadow = true; g.add(luz, hoja); this.mesa.mundo.add(g);
-    const p = { g, hoja, luz, grande, i, es, zh, abre: (k) => { const an = 0.06 + 1.42 * k; hoja.scale.x = an; for (const r of lados) r.position.x = (r.userData.s * an) / 2; } };
+    const p = { g, hoja, luz, grande, i, es, zh, abre: (k) => { const an = 0.06 + ancho * k; hoja.scale.x = an; for (const r of lados) r.position.x = (r.userData.s * an) / 2; } };
     p.abre(0); g.scale.setScalar(0.001); this.pendiente = p; this.pergaminos.push(p);
     this.llevar();
     const f = this.fichas[i]; if (f) this.chispas(new Vector3(f.g.position.x, f.g.position.y + 1.95, f.g.position.z), { n: 18, fuerza: 1.5, sube: 1 });
@@ -347,7 +326,8 @@ export class Montana {
   llevar() {
     const p = this.pendiente; if (!p || p.fijo) return;
     const f = this.fichas[p.i]; if (!f) return;
-    p.g.position.set(f.g.position.x, f.g.position.y + (f.mono ? 2.05 : 1.9) + (p.grande - 1) * 0.25 + Math.sin(this.t * 2.4) * 0.05, f.g.position.z); p.g.rotation.y = f.g.rotation.y;
+    const a = this.cam?.fi ?? 0; // un poco hacia la cámara: ninguna ficha tapa la palabra
+    p.g.position.set(f.g.position.x + Math.cos(a) * 0.42, f.g.position.y + (f.mono ? 2.05 : 1.9) + (p.grande - 1) * 0.25 + Math.sin(this.t * 2.4) * 0.05, f.g.position.z - Math.sin(a) * 0.42); p.g.rotation.y = f.g.rotation.y - (f.giro || 0); // aunque la ficha dé vueltas, la palabra sigue de frente
   }
   /** Lo cuelga en la pared, sobre la casilla: ahí se queda toda la partida. */
   async colgar() {
@@ -409,6 +389,7 @@ export class Montana {
     for (let k = 0; k < 4; k++) setTimeout(() => !this.mesa.muerta && this.chispas(c, { n: 30, color: ["#ffd15a", "#ff7a7a", "#8fe0b0", "#9fc8ff"][k], fuerza: 3.6, sube: 3.4, vida: 1.5, tam: 0.24 }), k * 260);
     if (this.fichas[i]?.mono) this.pose(i, "trofeo");
     await this.mesa.paso(1300, () => {});
+    for (const p of this.pergaminos) if (p.fijo) { const e = p.g.scale.x; this.mesa.paso(700, (k) => { p.g.scale.setScalar(e + (1.35 - e) * suave(k)); }); } // de lejos se tienen que leer
     this.general();
     this.gira = 0.16;
   }

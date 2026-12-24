@@ -73,7 +73,7 @@ function Palabra({ es, zh }) {
 export function Final({ f, jugadores, onOtra, onUnidad, onSalir }) {
   const titulo = React.useRef(null);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
-  const [es, zh] = f.ganaHumano ? [f.contra ? "¡Has llegado al Templo del Oeste!" : `¡${f.ganador.nombre} llega al Templo del Oeste!`, "到达西天，取得真经！"] : [`Te faltaron ${f.faltaron} ${f.faltaron === 1 ? "casilla" : "casillas"}`, `美猴王先到了，你只差${f.faltaron}格！`];
+  const [es, zh] = f.ganaHumano ? [f.contra ? "¡Has llegado al Templo del Oeste!" : `¡${f.ganador.nombre} llega al Templo del Oeste!`, "到达西天，取得真经！"] : [f.faltaron === 1 ? "Te faltó 1 casilla" : `Te faltaron ${f.faltaron} casillas`, `美猴王先到了，你只差${f.faltaron}格！`];
   return (
     <section className={`vj-final${f.ganaHumano ? " es-gana" : ""}`} aria-label="Final · 结束">
       <div className="vj-final__cabeza">

@@ -56,7 +56,7 @@
 .vj-espera p { margin: 0; padding: 8px 18px; border-radius: 99px; font-size: 16px; font-weight: 700; color: #fff6e0; background: rgba(9, 18, 46, .8); }
 
 .vj-via { position: absolute; z-index: 3; top: 10px; left: 12px; right: calc(12px + var(--der, 0px)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 260px); justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.vj-via li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 6px 12px 8px; border-radius: 14px; color: #fdf3da; background: rgba(9, 18, 46, .72); transition: background .2s, box-shadow .2s; }
+.vj-via li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 6px 12px 8px; border-radius: 14px; color: #fdf3da; background: rgba(9, 18, 46, .9); transition: background .2s, box-shadow .2s; }
 .vj-via li.es-turno { background: rgba(9, 18, 46, .94); box-shadow: 0 0 0 2px #ffd465; }
 .vj-via__nombre { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vj-via__nombre img { width: 22px; height: 24px; object-fit: contain; }
@@ -127,7 +127,7 @@
 .vj-final ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .vj-final li button { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 5px 14px 5px 11px; border: 0; border-radius: 12px; cursor: pointer; text-align: left; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; color: #2c160c; background: #fff; box-shadow: inset 0 0 0 1.5px #d3b277; } .vj-final li svg { flex: none; color: #1f5f8f; }
 .vj-final li small { display: block; font-size: 14px; font-weight: 500; color: #75481a; } .vj-final .es-repaso li button { box-shadow: inset 0 0 0 2px #c23a45; }
-.vj-final__botones { position: sticky; bottom: -16px; display: flex; flex-wrap: wrap; gap: 10px; margin: 0 -16px -16px; padding: 12px 16px 18px; background: linear-gradient(transparent, #f8ebce 24%); } .vj-final__botones .jt34-boton { flex: 1 1 130px; padding-inline: 12px; font-size: 15px; } .vj-final__botones .jt34-boton--oro { flex-basis: 100%; min-height: 56px; font-size: 18px; }
+.vj-final__botones { position: sticky; bottom: -16px; display: flex; flex-wrap: wrap; gap: 10px; margin: 0 -16px -16px; padding: 12px 16px 18px; background: linear-gradient(rgba(248, 235, 206, 0), #f8ebce 12px); } .vj-final__botones .jt34-boton { flex: 1 1 130px; padding-inline: 12px; font-size: 15px; } .vj-final__botones .jt34-boton--oro { flex-basis: 100%; min-height: 56px; font-size: 18px; }
 
 .vj-final h2:focus-visible { outline: 0 !important; box-shadow: none !important; }
 @media (max-width: 767px) { .vj-final__cabeza img { width: 58px; height: 65px; } .vj-final__cabeza { gap: 10px; } .vj-final h2 { font-size: 22px; } .vj-final__botones .jt34-boton--oro { min-height: 50px; } }
@@ -151,8 +151,9 @@
   .vj-q__zh.es-clave { font-size: 16px; }
   .vj-q__ops.es-medias { grid-template-columns: 1fr 1fr; } .vj-q__ops.es-medias button { font-size: 14px; padding: 5px 8px 5px 6px; gap: 7px; } .vj-q__ops i { width: 28px; height: 28px; } .vj-q__pie { gap: 8px; }
   .vj-mono img { width: 60px; height: 66px; } .vj-mono p { font-size: 18px; } .vj-final h2 { font-size: 21px; } .vj-final__cabeza img { width: 56px; height: 62px; } .vj-final { gap: 10px; }
+  .vj-final__datos { gap: 2px 10px; font-size: 13px; } .vj-final__datos b { font-size: 16px; } .vj-final__record { font-size: 13px; } .vj-final { gap: 7px; } .vj-final h3 { font-size: 14px; margin-bottom: 5px; } .vj-final li button { min-height: 44px; padding: 3px 10px 3px 8px; font-size: 14px; } .vj-final li small { font-size: 13px; } .vj-final__cabeza img { width: 44px; height: 50px; }
   .vj-final__botones { bottom: -12px; margin: 0 -14px -12px; padding: 8px 14px 12px; } .vj-final__botones .jt34-boton { flex: 1 1 0; min-height: 46px; padding: 6px; font-size: 13px; line-height: 1.2; word-break: keep-all; text-wrap: balance; } .vj-final__botones .jt34-boton--oro { flex: 1.7 1 0; min-height: 46px; font-size: 15px; }
-  .vj-via { top: 6px; } .vj-via li { padding: 4px 10px 6px; } .vj-aviso { top: 62px; padding: 8px 14px 8px 10px; } .vj-aviso .vj-sello { width: 42px; height: 42px; font-size: 27px; } .vj-aviso p { font-size: 16px; } .vj-aviso p span { font-size: 14px; }
+  .vj-via { top: 6px; } .vj-via li { padding: 4px 10px 6px; } .vj-aviso { top: auto; bottom: 10px; padding: 8px 14px 8px 10px; } .vj-aviso .vj-sello { width: 42px; height: 42px; font-size: 27px; } .vj-aviso p { font-size: 16px; } .vj-aviso p span { font-size: 14px; }
 }
 
 .vj-reglas { display: grid; gap: 10px; margin: 0 0 16px; padding-left: 22px; } .vj-reglas span, .vj-leyenda p span { display: block; font-size: 15px; color: #75481a; }

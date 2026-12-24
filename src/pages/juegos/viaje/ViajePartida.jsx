@@ -43,7 +43,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const alSeguir = (m) => {
       cielo.current?.style.setProperty("--alt", m.altura.toFixed(3));
       const s = st.current, c = cuenta.current, d = dado.current;
-      if (c && s?.paso) { const q = m.dondeFicha(s.turno, m.pendiente ? 2.3 + m.pendiente.grande * 0.35 : 2); if (q) c.style.transform = `translate(${q.x}px, ${Math.max(q.y, (via.current?.offsetTop + via.current?.offsetHeight || 0) + 50)}px) translate(-50%, -100%)`; }
+      if (c && s?.paso) { // sobre el pergamino; si ahí no cabe (móvil tumbado), al lado de la ficha
+        const q = m.dondeFicha(s.turno, m.pendiente ? 2.3 + m.pendiente.grande * 0.35 : 2), tope = (via.current ? via.current.offsetTop + via.current.offsetHeight : 0) + 44, l = q && q.y < tope && m.dondeFicha(s.turno, 0.7);
+        if (q) c.style.transform = l ? `translate(${l.x + 34}px, ${l.y}px) translate(0, -50%)` : `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`;
+      }
       if (cifra.current && m.pxDado) { const q = m.dondeDado(); cifra.current.style.transform = `translate(${q.x}px, ${q.y - q.px * 0.8}px) translate(-50%, -100%)`; }
       if (d) { const q = m.dondeDado(), l = q.px * 1.7; d.style.cssText = `width:${l}px;height:${l}px;transform:translate(${q.x - l / 2}px, ${q.y - l / 2}px)`; }
     };
@@ -113,7 +116,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       if (q.p.audio) speak(q.p.audio, 0.9);
       e.arder(j.id, Math.min(1, j.racha / 4));
       const { es, zh } = q.p.palabra;
-      if (es && es.length <= 26) { j.pergaminos.push({ es, zh }); j.lleva = true; e.pergamino(j.id, es, zh); } else e.destello(j.pos, "#ffe28a", 18);
+      if (es && es.length <= 48) { j.pergaminos.push({ es, zh }); j.lleva = true; e.pergamino(j.id, es, zh); } else e.destello(j.pos, "#ffe28a", 18);
     } else {
       j.fallos++; j.racha = 0; e.arder(j.id, 0);
       if (q.p.repaso.es && !tieneChino(q.p.repaso.es) && !j.repaso.some((r) => r.es === q.p.repaso.es)) j.repaso.push(q.p.repaso);
