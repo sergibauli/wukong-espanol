@@ -27,6 +27,7 @@ function p(i, id) {
     }));
   return {
     id,
+    origen: i.id, // el id propio: el número cambia al crear o borrar otros
     level: i.level,
     theme: i.theme || e.theme || "Tema generado",
     vocabulary: (e.vocabulary || []).map((t) => ({
