@@ -1,0 +1,362 @@
+import * as React from "react";
+import { createPortal } from "react-dom";
+import { ArrowLeftIcon, HeartIcon, LogOutIcon, SearchIcon, XIcon } from "lucide-react";
+import { buscarPalabras, inicialDe } from "../../lib/buscadorDiccionario.js";
+import { temaZh } from "../../lib/temasDiccionario.js";
+import { speakWait, stopSpeak } from "../lesson/fx.js";
+import { useModo } from "../voz/useAltoUtil.js";
+import { escribiendo, sinMovimiento } from "../herramientas/comun.jsx";
+import { Armario } from "./Armario.jsx";
+import { Ficha } from "./Ficha.jsx";
+import { NIVELES, cargarDiccionario, useDiccionario } from "./datos.js";
+import { useDireccion } from "./useDireccion.js";
+
+// Diccionario: una botica tradicional china (百子柜). Cada palabra es un cajón; al abrirlo sale la hoja con la ficha.
+// PC: armario a la izquierda y hoja a la derecha · tableta: armario arriba y hoja abajo · móvil: armario y hoja encima.
+// Mandan los datos: el resultado se pinta al teclear y la animación va aparte, encima, sin retrasarlo.
+const Zh = ({ children }) => <span lang="zh-CN">{children}</span>;
+const VISTAS = [["", "Temas", "主题"], ["az", "A–Z", "全部"], ["guardadas", "Guardadas", "收藏"]];
+const ENSAYOS = ["hola", "familia", "comer", "viaje", "salud"];
+const NOMBRE_NIVEL = { A1: ["Nivel A1", "入门"], A2: ["Nivel A2", "基础"], B1: ["Nivel B1", "进阶"], B2: ["Nivel B2", "高级"] };
+
+/** Capa a pantalla completa por encima de la app; con el teclado del móvil abierto mide solo lo que se ve. */
+function Capa({ modo, children, ...resto }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const html = document.documentElement, app = document.getElementById("root"), vista = window.visualViewport;
+    html.classList.add("bt34-abierta");
+    if (app) app.inert = true;
+    const medir = () => {
+      const el = ref.current;
+      if (!el || !vista) return;
+      const teclado = document.activeElement?.matches?.(".bt34 input") && window.matchMedia("(pointer: coarse)").matches && vista.height < window.screen.height * 0.72;
+      el.toggleAttribute("data-teclado", !!teclado);
+      el.style.setProperty("--alto-visto", teclado ? `${Math.round(vista.height)}px` : "100dvh");
+      el.style.setProperty("--arriba-visto", teclado ? `${Math.round(vista.offsetTop)}px` : "0px");
+    };
+    const luego = () => setTimeout(medir, 60);
+    vista?.addEventListener("resize", medir);
+    vista?.addEventListener("scroll", medir);
+    document.addEventListener("focusin", luego);
+    document.addEventListener("focusout", luego);
+    return () => {
+      html.classList.remove("bt34-abierta");
+      if (app) app.inert = false;
+      vista?.removeEventListener("resize", medir);
+      vista?.removeEventListener("scroll", medir);
+      document.removeEventListener("focusin", luego);
+      document.removeEventListener("focusout", luego);
+    };
+  }, []);
+  return createPortal(
+    <div ref={ref} className="bt34 gm-no-adapt" data-modo={modo} {...resto}>
+      <div className="bt34-escena" aria-hidden="true" />
+      {children}
+    </div>,
+    document.body,
+  );
+}
+
+/** Un papel vuela del cajón tocado a la hoja. Solo adorno: el texto de la ficha ya está puesto. */
+function vuela(desde, hasta) {
+  if (!desde || !hasta || sinMovimiento() || !desde.animate) return;
+  const a = desde.getBoundingClientRect(), b = hasta.getBoundingClientRect(), n = document.createElement("i");
+  n.className = "bt34-vuelo";
+  Object.assign(n.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height * 0.7}px` });
+  hasta.closest(".bt34").append(n);
+  const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height * 0.5 - a.top - a.height / 2;
+  const v = n.animate(
+    [
+      { transform: "perspective(900px) translate(0,0) rotateX(60deg) scale(.7)", opacity: 0.95 },
+      { transform: `perspective(900px) translate(${dx * 0.35}px, ${dy * 0.35 - 70}px) rotateX(14deg) rotateZ(-5deg) scale(1.15)`, opacity: 1, offset: 0.45 },
+      { transform: `perspective(900px) translate(${dx}px, ${dy}px) rotateZ(0) scale(${Math.min(2, b.width / a.width)})`, opacity: 0 },
+    ],
+    { duration: 460, easing: "cubic-bezier(.3,.1,.2,1)" },
+  );
+  v.onfinish = v.oncancel = () => n.remove();
+}
+
+export function Botica({ favoritos }) {
+  const { favorites, addFavorite, removeFavorite, isFavorite } = favoritos;
+  const modo = useModo(), movil = modo === "movil";
+  const { entradas, temas: todosTemas, porId, extras, dia, falta, fallo } = useDiccionario();
+  const { estado, cambiar, cerrarFicha, salir } = useDireccion();
+  const { q, vista, nivel, tema, p } = estado;
+  const campo = React.useRef(null), armario = React.useRef(null), panel = React.useRef(null);
+  const [sonando, setSonando] = React.useState("");
+  const origen = React.useRef(null);
+
+  /* ---- qué cajones hay ---- */
+  const delNivel = React.useMemo(() => (nivel ? entradas.filter((e) => e.niveles.has(nivel)) : entradas), [entradas, nivel]);
+  const qLenta = React.useDeferredValue(q);
+  const buscando = !!qLenta.trim();
+  const hallado = React.useMemo(() => (buscando ? buscarPalabras(delNivel, qLenta, extras?.pinyin) : null), [delNivel, qLenta, buscando, extras]);
+  const enTema = React.useCallback((e, t) => (nivel ? e.sitios.has(`${nivel}|${t}`) : e.temas.has(t)), [nivel]);
+  const temas = React.useMemo(
+    () => todosTemas.filter((t) => !nivel || t.niveles.includes(nivel)).map((t) => ({ tema: t.tema, k: nivel || t.niveles[0], n: delNivel.reduce((n, e) => n + enTema(e, t.tema), 0) })),
+    [todosTemas, delNivel, nivel, enTema],
+  );
+  const guardadas = React.useMemo(
+    () => [...favorites].reverse().map((f) => porId.get(f.word.trim().toLowerCase()) || { id: f.word.trim().toLowerCase(), es: f.word, n: "", base: "", ini: inicialDe(f.word), k: NIVELES.includes(f.level) ? f.level : "", niveles: new Set(), temas: new Set(), sitios: new Set(), zhs: [f.chinese || ""], usos: [{ zh: f.chinese || "", notas: [], ejemplos: [] }] }),
+    [favorites, porId],
+  );
+  const delTema = React.useMemo(() => (tema ? delNivel.filter((e) => enTema(e, tema)) : []), [delNivel, tema, enTema]);
+
+  /* ---- palabra abierta ---- */
+  const lista = React.useMemo(() => {
+    if (hallado) return [...hallado.directas, ...hallado.parecidas, ...hallado.enEjemplos];
+    if (tema) return delTema;
+    if (vista === "guardadas") return guardadas;
+    return delNivel;
+  }, [hallado, tema, delTema, vista, guardadas, delNivel]);
+  const elegida = p ? porId.get(p) || guardadas.find((e) => e.id === p) : null;
+  const abierta = elegida || (movil ? null : hallado ? lista[0] : dia);
+  const enLista = abierta ? lista.findIndex((e) => e.id === abierta.id) : -1;
+  // Si la palabra no está en la lista (se llegó por una relacionada), se pasa por orden alfabético
+  const orden = enLista >= 0 ? lista : entradas;
+  const sitio = enLista >= 0 ? enLista : abierta ? entradas.findIndex((e) => e.id === abierta.id) : -1;
+
+  const turno = React.useRef(0);
+  const sonar = React.useCallback((e, que = "palabra") => {
+    if (!e) return;
+    const t = ++turno.current;
+    setSonando(que);
+    speakWait(que === "palabra" || que === "lento" ? e.es : que, que === "lento" ? 0.6 : 0.9).finally(() => t === turno.current && setSonando(""));
+  }, []);
+  React.useEffect(() => () => stopSpeak(), []);
+
+  const abrir = React.useCallback(
+    (e, desde) => {
+      origen.current = desde || null;
+      if (desde) campo.current?.blur();
+      cambiar({ p: e.id }, movil ? "ficha" : false);
+      if (!movil) vuela(desde, panel.current);
+      sonar(e);
+    },
+    [cambiar, movil, sonar],
+  );
+  const irARelacionada = (e) => (cambiar({ p: e.id }, "ficha"), sonar(e));
+  const pasar = (n, conVoz = true) => {
+    const e = orden[sitio + n];
+    if (!e) return;
+    cambiar({ p: e.id });
+    armario.current?.asomar(e.id);
+    if (conVoz) sonar(e);
+  };
+  const buscar = (t) => cambiar({ q: t, p: "", ...(t && !q ? { tema: "" } : {}) });
+  const abrirTema = React.useCallback((t) => cambiar({ tema: t, q: "", p: "" }, true), [cambiar]);
+  const alternar = (e) => (isFavorite(e.es) ? removeFavorite(e.es) : addFavorite(e.es, e.zhs[0], `Diccionario ${e.k}`, e.k));
+
+  /* ---- la hoja del móvil nace en el cajón tocado ---- */
+  React.useLayoutEffect(() => {
+    const n = panel.current;
+    if (!movil || !elegida || !n) return;
+    const r = origen.current?.getBoundingClientRect();
+    if (r && !sinMovimiento() && n.animate) {
+      n.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
+      n.animate([{ transform: "scale(.35)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.16,.9,.24,1)" });
+    }
+    origen.current = null;
+    n.focus({ preventScroll: true });
+  }, [movil, !!elegida]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ---- teclado ---- */
+  const teclas = React.useRef(null);
+  teclas.current = (ev) => {
+    if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.key === "Escape") {
+      if (movil && elegida) cerrarFicha();
+      else if (q) (buscar(""), campo.current?.focus());
+      else if (tema) window.history.back();
+      return;
+    }
+    if (escribiendo(ev) && !(movil && elegida)) return;
+    if (ev.target.closest?.("[role=slider], [role=radiogroup]")) return;
+    if (ev.key === "/") (ev.preventDefault(), campo.current?.focus(), campo.current?.select());
+    else if (abierta && ev.key === "ArrowRight") (ev.preventDefault(), pasar(1));
+    else if (abierta && ev.key === "ArrowLeft") (ev.preventDefault(), pasar(-1));
+  };
+  React.useEffect(() => {
+    const f = (ev) => teclas.current(ev);
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, []);
+  // PC: se puede escribir nada más entrar
+  React.useEffect(() => {
+    if (window.matchMedia?.("(pointer: fine)").matches && !p) campo.current?.focus({ preventScroll: true });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ---- bloques del armario ---- */
+  const conDia = movil && dia && !buscando && !tema && !vista && !nivel;
+  const bloques = React.useMemo(() => {
+    if (hallado) {
+      const b = [{ clave: "d", palabras: hallado.directas }];
+      if (hallado.parecidas.length) b.push({ titulo: ["Quizá buscabas", "你是不是想找"] }, { clave: "p", palabras: hallado.parecidas });
+      if (hallado.enEjemplos.length) b.push({ titulo: ["Sale en estos ejemplos", "出现在这些例句中"] }, { clave: "e", palabras: hallado.enEjemplos });
+      // Con pocos resultados se enseñan también los cajones de al lado
+      const primera = hallado.directas[0] || hallado.parecidas[0], todos = [...hallado.directas, ...hallado.parecidas, ...hallado.enEjemplos];
+      if (primera && todos.length <= 9) {
+        const i = delNivel.indexOf(primera), ya = new Set(todos);
+        b.push({ titulo: ["Al lado en el diccionario", "邻近单词"] }, { clave: "v", palabras: delNivel.slice(Math.max(0, i - 8), i + 9).filter((e) => !ya.has(e)).slice(0, 12) });
+      }
+      return b;
+    }
+    if (tema) return [{ clave: "t", palabras: delTema }];
+    if (vista === "az") return [{ clave: "az", palabras: delNivel }];
+    if (vista === "guardadas") return [{ clave: "g", palabras: guardadas }];
+    const b = conDia ? [{ nodo: <PalabraDelDia e={dia} articulo={extras?.articulo[dia.id]} onAbrir={abrir} />, alto: 124 }] : [];
+    for (const k of NIVELES) {
+      const suyos = temas.filter((t) => t.k === k);
+      if (suyos.length) b.push({ titulo: NOMBRE_NIVEL[k] }, { clave: k, temas: suyos });
+    }
+    return b;
+  }, [hallado, tema, delTema, vista, delNivel, guardadas, temas, conDia, dia, extras, abrir]);
+  const clave = buscando ? `q:${qLenta}` : `${vista}|${nivel}|${tema}`;
+  const nada = !lista.length;
+
+  /* ---- relacionadas ---- */
+  const conEsta = React.useMemo(() => {
+    if (!abierta || abierta.base.length < 3) return [];
+    const re = new RegExp(`(^| )${abierta.base.replace(/[^\p{L}\d ]/gu, ".")}s?( |$)`, "u");
+    return entradas.filter((e) => e !== abierta && e.n.includes(abierta.base) && re.test(e.n)).slice(0, 6);
+  }, [abierta, entradas]);
+  const parientes = React.useMemo(() => {
+    const t = abierta?.usos[0].tema;
+    if (!t) return [];
+    const mismas = entradas.filter((e) => e.temas.has(t)), i = mismas.indexOf(abierta);
+    const ya = new Set(conEsta);
+    return Array.from({ length: mismas.length - 1 }, (_, n) => mismas[(i + 1 + n) % mismas.length]).filter((e) => !ya.has(e)).slice(0, movil ? 6 : 8);
+  }, [abierta, entradas, conEsta, movil]);
+
+  const ficha = abierta && (
+    <Ficha
+      e={abierta} articulo={extras?.articulo[abierta.id]} dia={!p && !buscando} guardada={isFavorite(abierta.es)} sonando={sonando}
+      conEsta={conEsta} delTema={parientes} onSonar={(que) => sonar(abierta, que)} onGuardar={() => alternar(abierta)}
+      onPalabra={irARelacionada} onTema={abrirTema} onPaso={pasar} hayAntes={sitio > 0} hayDespues={sitio >= 0 && sitio < orden.length - 1}
+    />
+  );
+  const encima = movil && !!elegida;
+
+  return (
+    <Capa modo={modo} data-ficha={encima || undefined}>
+      <header className="bt34-letrero" inert={encima || undefined}>
+        <button type="button" className="bt34-salir" onClick={salir} aria-label="Salir del diccionario · 退出词典">
+          {movil ? <ArrowLeftIcon size={24} aria-hidden="true" /> : <LogOutIcon size={21} aria-hidden="true" />}
+          <span>Salir <Zh>退出</Zh></span>
+        </button>
+        <h1>Diccionario <Zh>词典</Zh></h1>
+        <label className="bt34-buscar">
+          <SearchIcon size={23} aria-hidden="true" />
+          <input
+            ref={campo} type="search" value={q} onChange={(ev) => buscar(ev.target.value)}
+            onKeyDown={(ev) => {
+              if (ev.nativeEvent.isComposing) return;
+              if (ev.key === "ArrowDown") (ev.preventDefault(), !movil && pasar(1, false));
+              else if (ev.key === "ArrowUp") (ev.preventDefault(), !movil && pasar(-1, false));
+              else if (ev.key === "Enter") {
+                ev.preventDefault();
+                if (movil) (ev.currentTarget.blur(), buscando && lista[0] && abrir(lista[0], armario.current?.sitio(lista[0].id)));
+                else sonar(abierta);
+              }
+            }}
+            placeholder="Español, 中文 o pinyin" aria-label="Buscar en español, chino o pinyin · 输入西语、中文或拼音" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="search"
+          />
+          {q && <button type="button" onClick={() => (buscar(""), campo.current?.focus())} aria-label="Borrar · 清除"><XIcon size={22} aria-hidden="true" /></button>}
+        </label>
+      </header>
+
+      <main className="bt34-tienda" inert={encima || undefined}>
+        <Armario
+          ref={armario} clave={clave} bloques={bloques} modo={modo} abierta={abierta?.id} esGuardada={isFavorite} q={buscando ? qLenta : ""} onAbrir={abrir} onTema={abrirTema}
+          indice={!buscando && !tema && vista === "az"}
+          vacio={nada && <Vacio {...{ q: qLenta, buscando, falta, fallo, nivel, vista }} onBuscar={(t) => (buscar(t), movil || campo.current?.focus())} onTodo={() => cambiar({ nivel: "" })} onTemas={() => cambiar({ vista: "" })} />}
+        >
+          <div className="bt34-cornisa">
+            {buscando ? (
+              <p className="bt34-cuenta" aria-live="polite">
+                <b>{lista.length}</b> {lista.length === 1 ? "palabra" : "palabras"} <Zh>个单词</Zh>
+              </p>
+            ) : tema ? (
+              <button type="button" className="bt34-migas" onClick={() => (window.history.state?.usr ? window.history.back() : cambiar({ tema: "" }))} aria-label={`Volver a los temas · 返回主题. ${tema}`}>
+                <ArrowLeftIcon size={20} aria-hidden="true" /> <span>{tema} <Zh>{temaZh(tema)}</Zh></span>
+              </button>
+            ) : (
+              <div className="bt34-vistas" role="group" aria-label="Qué ver · 查看">
+                {VISTAS.map(([v, es, zh]) => (
+                  <button key={v} type="button" aria-pressed={vista === v} onClick={() => cambiar({ vista: v, tema: "" })} aria-label={`${es} · ${zh}`}>
+                    {v === "guardadas" && <HeartIcon size={17} fill={favorites.length ? "currentColor" : "none"} aria-hidden="true" />}
+                    <span>{es}</span> <Zh>{zh}</Zh>
+                    {v === "guardadas" && favorites.length > 0 && <b>{favorites.length}</b>}
+                  </button>
+                ))}
+              </div>
+            )}
+            {!(vista === "guardadas" && !buscando) && (
+              <label className="bt34-elige-nivel" data-on={nivel || undefined}>
+                <span aria-hidden="true">{nivel || <>Nivel <Zh>级别</Zh></>}</span>
+                <select value={nivel} onChange={(ev) => cambiar({ nivel: ev.target.value })} aria-label="Nivel · 级别">
+                  <option value="">Todos los niveles · 全部级别</option>
+                  {NIVELES.map((k) => <option key={k} value={k}>{k}</option>)}
+                </select>
+              </label>
+            )}
+          </div>
+        </Armario>
+        {!movil && <div ref={panel} className="bt34-mostrador">{ficha}</div>}
+      </main>
+      {fallo && !nada && (
+        <p className="bt34-aviso" role="status">
+          Faltan cajones por cargar. <Zh>部分词条未加载。</Zh>
+          <button type="button" onClick={cargarDiccionario}>Reintentar <Zh>重试</Zh></button>
+        </p>
+      )}
+      {encima && (
+        <div ref={panel} className="bt34-encima" role="dialog" aria-modal="true" tabIndex={-1} aria-label={`${abierta.es} · ${abierta.zhs[0]}`}>
+          <button type="button" className="bt34-cerrar" onClick={cerrarFicha}><ArrowLeftIcon size={24} aria-hidden="true" /> <span>Volver <Zh>返回</Zh></span></button>
+          {ficha}
+        </div>
+      )}
+    </Capa>
+  );
+}
+
+function PalabraDelDia({ e, articulo, onAbrir }) {
+  return (
+    <button type="button" className="bt34-hoy" onClick={(ev) => onAbrir(e, ev.currentTarget)}>
+      <small>Palabra del día <Zh>每日一词</Zh></small>
+      <b>{articulo && <i>{articulo} </i>}{e.es}</b>
+      <Zh>{e.zhs[0]}</Zh>
+    </button>
+  );
+}
+
+function Vacio({ q, buscando, falta, fallo, nivel, vista, onBuscar, onTodo, onTemas }) {
+  if (fallo && falta && !(vista === "guardadas" && !buscando))
+    return (
+      <div className="bt34-vacio" role="status">
+        <p>No se ha podido abrir el diccionario. Comprueba la conexión. <Zh>词典加载失败，请检查网络。</Zh></p>
+        <button type="button" className="bt34-oro" onClick={cargarDiccionario}>Reintentar <Zh>重试</Zh></button>
+      </div>
+    );
+  if (falta && (buscando || vista !== "guardadas"))
+    return <div className="bt34-vacio" role="status"><p>Abriendo los cajones… <Zh>正在打开抽屉…</Zh></p></div>;
+  if (!buscando)
+    return (
+      <div className="bt34-vacio">
+        <img src="./theme/sala/comun/mono.webp" alt="" />
+        <p>Aún no has guardado palabras. Pulsa «Guardar» en una ficha y su cajón aparecerá aquí. <Zh>还没有收藏单词。在词条上点“收藏”，它的抽屉就会出现在这里。</Zh></p>
+        <button type="button" className="bt34-oro" onClick={onTemas}>Ver los temas <Zh>浏览主题</Zh></button>
+      </div>
+    );
+  return (
+    <div className="bt34-vacio" role="status">
+      <img src="./theme/sala/comun/mono.webp" alt="" />
+      <p>No hay ningún cajón con «{q.trim()}». Prueba con menos letras o en chino. <Zh>没有找到这个词。试试更短的词或中文。</Zh></p>
+      {nivel ? (
+        <button type="button" className="bt34-oro" onClick={onTodo}>Buscar en todos los niveles <Zh>搜索全部级别</Zh></button>
+      ) : (
+        <div className="bt34-ensayos">{ENSAYOS.map((t) => <button key={t} type="button" onClick={() => onBuscar(t)}>{t}</button>)}</div>
+      )}
+    </div>
+  );
+}
