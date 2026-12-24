@@ -155,7 +155,7 @@ export function Portada({ nivel, tipo, tipoZh, rotulo, titulo, subtitulo, datos,
         <div className="hp-paisaje">
           <img src={paisaje} alt="" aria-hidden="true" />
         </div>
-        <img className="hp-portada-dragon" src={`${ARTE}dragon${tinta ? "-tinta" : ""}.webp`} alt="" aria-hidden="true" />
+        <Greca />
         <div className="hp-rotulo" translate="no" aria-hidden="true">
           <span className={vertical.length > 9 ? "largo" : ""}>{vertical}</span>
           <Sello>{sello}</Sello>

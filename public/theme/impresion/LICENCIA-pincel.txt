@@ -1,0 +1,2 @@
+pincel.woff2 es un recorte de «Ma Shan Zheng», Copyright 2018 The Ma Shan Zheng Project Authors,
+publicada con la SIL Open Font License 1.1 (https://openfontlicense.org). Generada con scripts/impresion/fuente.py.

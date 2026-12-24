@@ -1,6 +1,6 @@
 """Arte de la impresión (cuadernos, exámenes y deberes): public/theme/impresion/.
 
-    python3 scripts/impresion/arte.py FONDO_A2 [DRAGON]
+    python3 scripts/impresion/arte.py FONDO_A2
 
 Sale de los fondos de la sala de examen (public/theme/sala/<nivel>/fondo.webp). El del A2 lleva ahí la mesa negra,
 así que se le pasa aparte el fondo limpio (misma escena que scripts/sala-arte/referencia-A2.jpg).
@@ -99,11 +99,3 @@ for nombre, color in (("sello", (178, 24, 28)), ("sello-tinta", (40, 40, 40))):
     s[..., :3] = color
     s[..., 3] = (alfa * 255).astype("uint8")
     Image.fromarray(s).resize((300, 300), Image.LANCZOS).save(f"{SAL}{nombre}.webp", quality=88)
-
-if len(sys.argv) > 2:
-    d = Image.open(sys.argv[2]).convert("RGBA")
-    d = d.crop(d.getbbox())
-    d.save(f"{SAL}dragon.webp", quality=86)
-    g = np.asarray(d.convert("LA"), float)
-    g[..., 0] = 255 - (255 - g[..., 0]) * 0.55
-    Image.fromarray(g.astype("uint8"), "LA").convert("RGBA").save(f"{SAL}dragon-tinta.webp", quality=80)
