@@ -102,6 +102,7 @@ function lineasDe(c, texto, ancho) {
   lineas.push(linea);
   return lineas;
 }
+const viuda = (lineas) => lineas.length > 1 && lineas.some((l) => l.length === 1);
 const RENGLON = 1.05; // interlínea de la palabra impresa
 /**
  * Reparte la palabra en su banda, en uno, dos o tres renglones y siempre entera: la letra más grande que quepa. Si a la
@@ -115,7 +116,8 @@ function componer(c, texto, y, ancho, alto, max, min, suelo) {
   };
   const buscar = () => {
     let m;
-    for (let z = max; z >= min; z -= 1) { m = medir(z, 1, ancho * 0.94); if (m.cabe && !m.partida && (m.lineas.length < 3 || z > min * 1.08)) return m; } // con aire a los lados; tres renglones, solo si ganan letra
+    // con aire a los lados; tres renglones solo si en dos no llega a la mínima, y sin dejar una letra sola («Te presento / a»)
+    for (const tope of [2, 3]) for (let z = max; z >= min; z -= 1) { m = medir(z, 1, ancho * 0.94); if (m.cabe && !m.partida && m.lineas.length <= tope && !viuda(m.lineas)) return m; }
     for (let e = 1; e >= ESTRECHA; e -= 0.02) { m = medir(min, e); if (m.cabe && !m.partida) return m; }
     for (let z = min; z >= suelo; z -= 1) { m = medir(z, ESTRECHA); if (m.cabe && !m.partida) return m; }
     for (let z = min; z >= suelo * 0.8; z -= 1) { m = medir(z, 1); if (m.cabe) return m; }
