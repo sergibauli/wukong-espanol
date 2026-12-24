@@ -28,7 +28,7 @@ export const JUEGOS_CLASICOS = {
   scramble: { titulo: "Palabra Desordenada", tituloZh: "单词重组", sello: "序", Icono: ShuffleIcon, desc: "Ordena las letras y forma la palabra correcta.", descZh: "把字母排好，拼出正确的单词。" },
   kahoot: { titulo: "Kahoot Quiz", tituloZh: "抢答竞赛", sello: "答", Icono: ZapIcon, desc: "Responde rápido: cuanto antes aciertes, más puntos.", descZh: "快速作答，越快得分越高。" },
   apalabrados: { titulo: "Apalabrados", tituloZh: "拼字棋盘", sello: "字", Icono: HashIcon, desc: "Coloca fichas en el tablero y forma palabras en español.", descZh: "在棋盘上摆放字母，组成西班牙语单词。" },
-  uno: { titulo: "UNO", tituloZh: "UNO 卡牌", sello: "牌", Icono: CrownIcon, desc: "El clásico de cartas: acierta la palabra para poder jugar tu carta.", descZh: "经典卡牌游戏：答对单词才能出牌。" },
+  uno: { titulo: "UNO", tituloZh: "UNO 卡牌", sello: "牌", Icono: CrownIcon, desc: "Juega una carta del mismo color, número o signo y aprende su palabra.", descZh: "打出同色、同数或同符号的牌，边玩边学单词。" },
 };
 
 
