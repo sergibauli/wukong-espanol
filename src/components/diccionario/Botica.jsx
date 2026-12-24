@@ -21,7 +21,7 @@ const ENSAYOS = ["hola", "familia", "comer", "viaje", "salud"];
 const NOMBRE_NIVEL = { A1: ["Nivel A1", "入门"], A2: ["Nivel A2", "基础"], B1: ["Nivel B1", "进阶"], B2: ["Nivel B2", "高级"] };
 
 /** Capa a pantalla completa por encima de la app; con el teclado del móvil abierto mide solo lo que se ve. */
-function Capa({ modo, children, ...resto }) {
+function Capa({ modo, cierra, children, ...resto }) {
   const ref = React.useRef(null);
   React.useEffect(() => {
     const html = document.documentElement, app = document.getElementById("root"), vista = window.visualViewport;
@@ -66,7 +66,7 @@ function Capa({ modo, children, ...resto }) {
     <div ref={ref} className="bt34 gm-no-adapt" data-modo={modo} {...resto}>
       <div className="bt34-escena" aria-hidden="true" />
       {children}
-      <Puertas />
+      <Puertas cierra={cierra} />
     </div>,
     document.body,
   );
@@ -74,7 +74,7 @@ function Capa({ modo, children, ...resto }) {
 
 /** Las puertas de la botica se abren la primera vez que se entra. No tapan el teclado: al tocar o escribir, desaparecen. */
 let abiertas = false;
-function Puertas() {
+function Puertas({ cierra }) {
   const [ver, setVer] = React.useState(() => !abiertas && !sinMovimiento());
   React.useEffect(() => {
     abiertas = true;
@@ -84,6 +84,7 @@ function Puertas() {
     window.addEventListener("pointerdown", fuera);
     return () => (clearTimeout(t), window.removeEventListener("keydown", fuera), window.removeEventListener("pointerdown", fuera));
   }, [ver]);
+  if (cierra && !sinMovimiento()) return <div className="bt34-puertas is-cierra" aria-hidden="true"><i /><i /></div>;
   return ver ? <div className="bt34-puertas" aria-hidden="true"><b /><i /><i /></div> : null;
 }
 
@@ -128,6 +129,7 @@ export function Botica({ favoritos }) {
   const { q, vista, nivel, tema, p } = estado;
   const campo = React.useRef(null), armario = React.useRef(null), panel = React.useRef(null);
   const [sonando, setSonando] = React.useState("");
+  const [saliendo, setSaliendo] = React.useState(false); // las puertas se cierran mientras carga la pantalla a la que se vuelve
   const origen = React.useRef(null);
 
   /* ---- qué cajones hay ---- */
@@ -282,9 +284,9 @@ export function Botica({ favoritos }) {
   const encima = movil && !!elegida;
 
   return (
-    <Capa modo={modo} data-ficha={encima || undefined}>
+    <Capa modo={modo} cierra={saliendo} data-ficha={encima || undefined}>
       <header className="bt34-letrero" inert={encima || undefined}>
-        <button type="button" className="bt34-salir" onClick={salir} aria-label="Salir del diccionario · 退出词典">
+        <button type="button" className="bt34-salir" onClick={() => (setSaliendo(true), salir())} aria-label="Salir del diccionario · 退出词典">
           {movil ? <ArrowLeftIcon size={24} aria-hidden="true" /> : <LogOutIcon size={21} aria-hidden="true" />}
           <span>Salir <Zh>退出</Zh></span>
         </button>

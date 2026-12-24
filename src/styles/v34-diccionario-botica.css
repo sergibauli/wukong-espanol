@@ -132,6 +132,7 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
 .bt34-puertas i::before { content: ""; position: absolute; inset: 0; background: url("../../public/theme/botica/puerta.webp") 100% 50% / cover, linear-gradient(90deg, #5a0c0a, #8d1813); }
 .bt34-puertas i + i { left: auto; right: 0; transform-origin: 100% 50%; animation-name: bt34-abre-d; } .bt34-puertas i + i::before { transform: scaleX(-1); }
 .bt34-puertas b { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 30%, #ffdf97 50%, transparent 70%); animation: bt34-rendija 1.35s .12s ease-out both; }
+.bt34-puertas.is-cierra { pointer-events: auto; } .bt34-puertas.is-cierra i { animation-duration: .42s; animation-delay: 0s; animation-direction: reverse; animation-timing-function: cubic-bezier(.5, 0, .7, .2); }
 @keyframes bt34-abre { to { transform: rotateY(-100deg); } } @keyframes bt34-abre-d { to { transform: rotateY(100deg); } } @keyframes bt34-rendija { 0% { opacity: 1; } 30% { opacity: .85; } 100% { opacity: 0; } }
 
 /* ---------- Mostrador: la hoja sale del cajón ---------- */
@@ -147,7 +148,7 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
 .bt34-papel :is(button):focus-visible { outline-color: #8a0d18; }
 .bt34-hoja::after { content: ""; position: absolute; inset: 15px 17px 0; border: 1.5px solid #b1392b66; border-bottom: 0; box-shadow: inset 0 0 0 3px #f1e0b800, inset 0 0 0 4px #b1392b33; pointer-events: none; }
 .bt34-cab { position: relative; } .bt34-ficha[data-pieza] .bt34-cab { padding-right: clamp(88px, 25cqw, 142px); min-height: 118px; }
-.bt34-mandos button > span { text-align: left; line-height: 1.15; } .bt34-mandos [lang] { display: block; font-size: 14px; }
+.bt34-mandos button { min-width: 0; } .bt34-mandos button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; line-height: 1.15; } .bt34-mandos [lang] { display: block; font-size: 14px; }
 .bt34-dia { font-weight: 700; color: var(--rojo); margin-bottom: 4px !important; }
 .bt34-cab h2 { font: 700 46px/1.06 var(--libro); letter-spacing: -.02em; overflow-wrap: anywhere; } .bt34-cab h2[data-t="m"] { font-size: 36px; } .bt34-cab h2[data-t="s"] { font-size: 29px; }
 .bt34-art { font-weight: 500; } .bt34-art[data-g="m"] { color: #1d5273; } .bt34-art[data-g="f"] { color: #a01a17; } .bt34-art[data-g="mf"] { color: #6a3b86; }
@@ -188,6 +189,7 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
 /* Frente del cajón abierto, por delante de la hoja: sus tiradores pasan de palabra */
 .bt34-abierto { position: absolute; left: 50%; bottom: -6px; width: var(--cajon); aspect-ratio: 5 / 2; margin-left: calc(var(--cajon) / -2); pointer-events: none; }
 .bt34-abierto::before { content: ""; position: absolute; inset: 0; background: var(--arte) 50% 100% / 100% 100% no-repeat; clip-path: inset(54.5% 0 0); }
+.bt34-abierto::after { content: ""; position: absolute; z-index: -1; inset: 57% 1.5% 2%; background: linear-gradient(var(--k1), var(--k2)); border-radius: 6px; } .bt34-abierto > span { background: var(--papel); }
 .bt34-abierto > * { position: absolute; top: 71%; translate: -50% -50%; } .bt34-abierto > span { left: 50%; max-width: 29%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 clamp(14px, calc(var(--cajon) * .03), 19px)/1.2 var(--libro); color: var(--tinta); }
 .bt34 .bt34-abierto button { left: 16.5%; width: 58px; height: 58px; display: grid; place-items: center; pointer-events: auto; color: #331803; background: radial-gradient(circle at 34% 26%, #fff0bd, #edc168 34%, #b27a2b 72%, #7a4a14); box-shadow: inset 0 0 0 3px #8f5c1d, inset 0 0 0 5px #ffe3a0aa, 0 5px 7px #000a; border-radius: 50%; } .bt34 .bt34-abierto button:last-child { left: 83.5%; }
 .bt34-abierto button:disabled { opacity: 0; } .bt34-abierto button:not(:disabled):active { scale: .93; }
@@ -228,7 +230,7 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
 .bt34-encima .bt34-luna { --d: 150cqw; top: 40cqw; } .bt34-encima .bt34-farol { right: 22%; top: 6%; width: 11%; } .bt34-encima > :not(.bt34-luna) { position: relative; z-index: 2; }
 .bt34 .bt34-cerrar { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 10px; font-weight: 700; color: #fff3d6; text-shadow: 0 1px 4px #000; border-radius: 10px; }
 .bt34-encima .bt34-ficha { width: 100%; --cajon: 108vw; margin-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); } .bt34-encima .bt34-hoja { inset: 26px 2px calc(var(--cajon) * .175 + env(safe-area-inset-bottom, 0px)); } .bt34-encima :is(.bt34-ficha::before, .bt34-abierto) { bottom: env(safe-area-inset-bottom, 0px); }
-.bt34-encima .bt34-papel { padding: 26px 26px 44px; } .bt34-encima .bt34-mandos { gap: 6px; } .bt34 .bt34-encima :is(.bt34-oro, .bt34-llano) { gap: 6px; padding: 0 5px; font-size: 15px; } .bt34-encima .bt34-cab h2 { font-size: 38px; } .bt34-encima .bt34-cab h2[data-t="m"] { font-size: 30px; } .bt34-encima .bt34-cab h2[data-t="s"] { font-size: 25px; } .bt34-encima .bt34-mandos button { font-size: 15px; line-height: 1.15; } .bt34-encima .bt34-guardar { gap: 5px; padding: 0 5px; }
+.bt34-encima .bt34-papel { padding: 26px 26px 44px; } .bt34-encima .bt34-mandos { gap: 6px; } .bt34 .bt34-encima :is(.bt34-oro, .bt34-llano) { gap: 6px; padding: 0 5px; font-size: 15px; } .bt34-encima .bt34-cab h2 { font-size: 38px; } .bt34-encima .bt34-cab h2[data-t="m"] { font-size: 30px; } .bt34-encima .bt34-cab h2[data-t="s"] { font-size: 25px; } .bt34-encima .bt34-mandos button { font-size: 15px; line-height: 1.15; } .bt34-encima .bt34-guardar { gap: 5px; padding: 0 5px; } .bt34-encima .bt34-ficha[data-pieza] .bt34-cab { min-height: 96px; }
 .bt34-encima .bt34-familia ul { grid-template-columns: 1fr 1fr; } .bt34-encima .bt34-abierto button { width: 54px; height: 54px; }
 
 @media (prefers-reduced-motion: reduce) { .bt34 *, .bt34 *::before, .bt34 *::after { animation: none !important; transition: none !important; } }
