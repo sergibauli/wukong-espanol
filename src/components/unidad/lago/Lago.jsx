@@ -118,12 +118,12 @@ function Escena({ nivel, alto, luces, tapado }) {
     return () => ro.disconnect();
   }, []);
   React.useEffect(() => {
-    const el = ref.current, escena = el.closest(".un34p-escena"), gl = el.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
+    const el = ref.current, escena = el.closest(".un34p-escena, .un34u-sala"), gl = el.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) return undefined;
     const quieta = sinMovimiento(), yo = mando.current, prende = [0, 0, 0, 0, 0, 0];
     let vivo = true, visto = true, marco = 0, antes = 0, t = 20, calidad = 1, lentos = 0, vistos = 0, golpe = [0, 0, -1];
     // Tocar el agua la agita
-    const toca = (e) => { if (e.target.closest("a, button, input, .un34p-isla")) return; const r = el.getBoundingClientRect(); golpe = [e.clientX - r.left, e.clientY - r.top, 0]; };
+    const toca = (e) => { if (e.target.closest("a, button, input, .un34p-isla")) return; const r = el.getBoundingClientRect(), z = el.clientWidth / r.width; golpe = [(e.clientX - r.left) * z, (e.clientY - r.top) * z, 0]; };
     escena.addEventListener("click", toca);
     const io = new IntersectionObserver(([e]) => (visto = e.isIntersecting));
     io.observe(el);
@@ -188,6 +188,35 @@ export const Lago = React.memo(function Lago({ nivel, luces, tapado }) {
       <Escena key={`${nivel}${alto}`} nivel={nivel} alto={alto} luces={luces} tapado={tapado} />
       {!tapado && <Vida mundo={nivel} />}
       <i className="un34p-lago__velo" />
+    </div>
+  );
+});
+
+const ORDEN = Object.keys(LUGARES.ancho).slice(1);
+/** El fondo de una sala: el mismo lago, con la cámara cerca de su pabellón, que es el único encendido. Nada nuevo que descargar.
+    En PC el pabellón queda en la columna izquierda, encima de la lista de salas; los de la mitad derecha del lago se ven en espejo para que siempre haya agua detrás del contenido. */
+export const LagoSala = React.memo(function LagoSala({ nivel, sala, tapado }) {
+  const alto = React.useSyncExternalStore(oirAncho, () => ESTRECHA.matches), ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current, pon = () => {
+      const W = el.clientWidth, H = el.clientHeight, { h } = encaja(W, H), [x, y, w, a] = LUGARES[alto ? "alto" : "ancho"][sala].caja;
+      if (!W) return;
+      const espejo = !alto && x + w / 2 > 50, cx = (espejo ? 100 - x - w / 2 : x + w / 2) / 100, z = alto ? 1.7 : 1.9;
+      const sitio = alto ? [W < 700 ? W * 0.68 : W * 0.5, 112] : [W * 0.125, H * 0.35];
+      const tx = Math.min(0, Math.max(W - W * z, sitio[0] - cx * W * z)), ty = sitio[1] - (H - h + ((y + a / 2) / 100) * h) * z;
+      el.firstChild.style.transform = `translate(${tx + (espejo ? W * z : 0)}px, ${ty}px) scale(${espejo ? -z : z}, ${z})`;
+    };
+    pon();
+    const ro = new ResizeObserver(pon);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [sala, alto]);
+  return (
+    <div className="un34u-escena es-lago" ref={ref} aria-hidden="true" translate="no">
+      <div className="un34p-lago">
+        <Escena key={`${nivel}${alto}`} nivel={nivel} alto={alto} luces={ORDEN.map((x) => (x === sala ? 1 : 0)).join()} tapado={tapado} />
+      </div>
+      {!tapado && <Vida mundo={nivel} />}
     </div>
   );
 });

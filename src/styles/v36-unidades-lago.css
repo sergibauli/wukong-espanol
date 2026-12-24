@@ -11,9 +11,9 @@
   --curva: cubic-bezier(.2, .8, .2, 1);
   position: relative; isolation: isolate; display: flex; flex-direction: column; font-family: var(--ui); color: var(--marfil);
 }
-.un34p-escena[data-nivel="A2"] { --claro: #ffd9a0; --noche: #160833; }
-.un34p-escena[data-nivel="B1"] { --claro: #dff0ff; --noche: #0a1f42; }
-.un34p-escena[data-nivel="B2"] { --claro: #ffc987; --noche: #30060f; }
+:is(.un34p-escena, .un34u-sala)[data-nivel="A2"] { --claro: #ffd9a0; --noche: #160833; }
+:is(.un34p-escena, .un34u-sala)[data-nivel="B1"] { --claro: #dff0ff; --noche: #0a1f42; }
+:is(.un34p-escena, .un34u-sala)[data-nivel="B2"] { --claro: #ffc987; --noche: #30060f; }
 .un34p-escena :is(p, h1) { margin: 0; padding: 0; }
 .un34p-escena button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .un34p-escena button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #26040b; }

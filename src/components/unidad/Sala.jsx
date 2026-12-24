@@ -8,6 +8,7 @@ import { ArrowLeftIcon, CheckIcon } from "lucide-react";
 import { useCapaAtras } from "../../lib/capaAtras.js";
 import { useModalAccesible } from "../../lib/useModalAccesible.js";
 import { EscenaSala } from "./EscenasSala.jsx";
+import { LagoSala } from "./lago/Lago.jsx";
 import { Hojas } from "./Fachada.jsx";
 import { cruzarPuerta } from "./entrarSala.js";
 import { useDobleToque, useVerTraduccion } from "./Traduccion.jsx";
@@ -39,7 +40,6 @@ function Interior({ s, hecho, alSalir, directorio, children }) {
   const doble = useDobleToque();
   return (
     <>
-      <EscenaSala sala={s.id} />
       <span className="un34u-sala__velo" aria-hidden="true" />
       <header className="un34u-sala__barra">
         <button type="button" className="un34u-sala__atras" onClick={alSalir} aria-label="Volver a la clase · 返回">
@@ -71,7 +71,7 @@ function Interior({ s, hecho, alSalir, directorio, children }) {
 }
 
 /** `origen` = rect del vano por el que se entra (null si se llega por enlace o desde otra sala). */
-export function SalaCapa({ sala, origen, estados, ancha, rectDe, onCambiar, onCerrada, children }) {
+export function SalaCapa({ sala, origen, estados, ancha, nivel, tapada, rectDe, onCambiar, onCerrada, children }) {
   const s = salaDe(sala);
   const verTraduccion = useVerTraduccion();
   const raiz = React.useRef(null);
@@ -95,7 +95,8 @@ export function SalaCapa({ sala, origen, estados, ancha, rectDe, onCambiar, onCe
   // `light-page`: el papel de las salas usa los estilos de contenido de la app; fuera del marco tapa también la navegación
   return createPortal(
     <div className="light-page" style={{ display: "contents" }}>
-    <div ref={raiz} className={`un34u un34u-sala un34u-sala--capa gm-no-adapt ${ancha ? "un34u-sala--ancha" : ""} ${verTraduccion ? "con-zh" : ""}`} data-sala={sala} style={{ "--muro": s.muro, "--luz": s.luz }} role="dialog" aria-modal="true" aria-label={`${s.es} · ${s.zh}`}>
+    <div ref={raiz} className={`un34u un34u-sala un34u-sala--capa gm-no-adapt ${ancha ? "un34u-sala--ancha" : ""} ${verTraduccion ? "con-zh" : ""}`} data-sala={sala} data-nivel={nivel} style={{ "--muro": s.muro, "--luz": s.luz }} role="dialog" aria-modal="true" aria-label={`${s.es} · ${s.zh}`}>
+      {sala === "guia" ? <EscenaSala /> : <LagoSala nivel={nivel} sala={sala} tapado={tapada} />}
       <Interior key={sala} s={s} hecho={estados[sala].hecho} alSalir={salir} directorio={ancha && <Directorio sala={sala} estados={estados} onCambiar={onCambiar} />}>
         {children}
       </Interior>

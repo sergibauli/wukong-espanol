@@ -390,3 +390,33 @@
   .un34u.un34u-sala--capa .un34u-escalinata ol { grid-auto-rows: 76px; align-content: start; gap: 4px; }
   .un34u.un34u-sala--capa .un34u-tipos button { grid-template-columns: 34px minmax(0, 1fr); }
 }
+
+/* ---------- El lago de fondo (todas menos la guía): el contenido flota sobre él en tarjetas; lo que es para leer conserva su hoja ---------- */
+.un34u-sala { --noche: #04241c; }
+.un34u.un34u-sala--capa .un34u-escena.es-lago { inset: 0; width: auto; height: auto; margin: 0; aspect-ratio: auto; overflow: hidden; background: var(--noche); }
+.un34u-escena.es-lago .un34p-lago { transform-origin: 0 0; overflow: visible; }
+/* Bajo la orilla el agua se hace de noche: ahí van las tarjetas y el pie */
+.un34u-escena.es-lago .un34p-lago::after { content: ""; position: absolute; z-index: 2; inset: 60% 0 -60%; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--noche) 72%, transparent) 20%, var(--noche) 37%); }
+.un34u-escena.es-lago > .bt34-vida { position: absolute; inset: 0; width: 100%; height: 100%; }
+.un34u.un34u-sala--capa .un34u-escena.es-lago ~ .un34u-sala__velo { inset: 0 0 auto; width: auto; height: 170px; background: linear-gradient(180deg, color-mix(in srgb, var(--noche) 90%, transparent), color-mix(in srgb, var(--noche) 55%, transparent) 50%, transparent); }
+.un34u-escena.es-lago ~ .un34u-directorio button:not([aria-current]) { background: color-mix(in srgb, var(--noche) 80%, transparent); }
+/* La hoja de leer y escribir deja ver el lago alrededor */
+@media (min-width: 1024px) { .un34u-sala--ancha .un34u-escena.es-lago ~ .un34u-sala__papel { margin: 16px 18px 16px 4px; border-radius: 24px; overflow: hidden; } }
+.un34u.un34u-sala .un34u-escena.es-lago ~ .un34u-sala__papel:has(> :is(.un34u-palabras, .un34u-escalinata, .un34u-cartelera, .un34u-ejercicios, .un34u-partida, .un34u-vacio), .un34u-prueba, .un34u-medias) {
+  margin: 0; background: none; box-shadow: none; border-radius: 0;
+  & .un34u-pie { background: linear-gradient(180deg, color-mix(in srgb, var(--noche) 70%, transparent), color-mix(in srgb, var(--noche) 92%, transparent)); box-shadow: 0 -1px 0 rgba(255, 214, 120, .5); }
+  & .un34u-pie__centro, & .un34u-pie__centro i { color: #fff4dc; }
+  & :is(.un34u-gesto, .un34u-pista, .un34u-enlace) { width: fit-content; padding: 8px 14px; border-radius: 12px; color: #fff4dc; background: color-mix(in srgb, var(--noche) 78%, transparent); box-shadow: inset 0 0 0 1px rgba(255, 214, 120, .4); }
+  & :is(.un34u-gesto, .un34u-pista) :is(b, svg) { color: #ffd98a; }
+  & :is(.un34u-tipos, .un34u-prueba__largo) button[aria-pressed="false"], & .un34u-prueba__tipos button[aria-checked="false"] { background: #ecdcb8; }
+  & .un34u-seg { background: color-mix(in srgb, var(--noche) 80%, transparent); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 78, .6); }
+  & .un34u-seg button[aria-pressed="false"], & .un34u-seg button[aria-pressed="false"] small { color: #ffe8c4; }
+  & .un34u-vacio { place-self: center; flex: none; margin: auto; padding: 14px 22px; border-radius: 14px; color: #fff4dc; background: color-mix(in srgb, var(--noche) 78%, transparent); }
+  /* Escalones de laca con canto de oro */
+  & .un34u-escalinata li::after { background: linear-gradient(180deg, #ffeeb4 0 3px, #f2c14e 3px 9px, #8a5a12 9px 11px, transparent 11px), radial-gradient(90% 60px at 50% 11px, rgba(255, 190, 110, .5), transparent), repeating-linear-gradient(90deg, rgba(40, 0, 8, .2) 0 2px, transparent 2px 26px), linear-gradient(90deg, #5e0715, #a81a32 22%, #a81a32 78%, #5e0715); box-shadow: 0 18px 30px -10px rgba(0, 0, 0, .7); }
+  & .un34u-escalinata li:is(.toca, .hecha)::after { background: linear-gradient(180deg, #fff6d0 0 3px, #ffd76e 3px 11px, #8a5a12 11px 13px, transparent 13px), radial-gradient(90% 90px at 50% 13px, rgba(255, 214, 120, .85), transparent), repeating-linear-gradient(90deg, rgba(40, 0, 8, .2) 0 2px, transparent 2px 26px), linear-gradient(90deg, #8f0c21, #d8243c 22%, #d8243c 78%, #8f0c21); }
+  & .un34u-lista button { background: #fffaf0; }
+  & .un34u-lista .on button { background: #ffe9b4; }
+  & .un34u-escalinata li:not(.toca) > button { background: linear-gradient(180deg, #fffdf6, #fbeccb); box-shadow: inset 0 0 0 1.5px var(--oro-d), 0 10px 20px -8px rgba(0, 0, 0, .6); }
+  & .un34u-escalinata li.toca > button { background: linear-gradient(180deg, #fff8e0, #ffe2a0); box-shadow: inset 0 0 0 3px var(--viva), 0 0 34px 2px rgba(255, 205, 100, .75); }
+}

@@ -390,7 +390,7 @@ function Unidad({ numero, meta }) {
         )}
       </div>
       {sala && (
-        <SalaCapa sala={sala} origen={origen} estados={estados} ancha={amplio} onCambiar={cambiar} rectDe={(id) => document.querySelector(`#tab-${id} .un34u-vano`)?.getBoundingClientRect() || null} onCerrada={() => setSala(null)}>
+        <SalaCapa sala={sala} nivel={meta.nivel} tapada={Boolean(lesson || dialog || playStory)} origen={origen} estados={estados} ancha={amplio} onCambiar={cambiar} rectDe={(id) => document.querySelector(`#tab-${id} .un34u-vano`)?.getBoundingClientRect() || null} onCerrada={() => setSala(null)}>
           {contenido}
         </SalaCapa>
       )}

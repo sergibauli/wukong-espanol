@@ -24,3 +24,7 @@
 - Todas las frases de diálogo tienen MP3 menos las de huecos (`_____`) y «...». Para las nuevas, `scripts/voces-locales/`: `kok.py` (Kokoro), `vcb.py` (la pasa a la voz del profesor con Chatterbox, desde un `ref.wav` de sus propios audios), `rev.py` (transcribe y compara) y `mp3.py` (48 kbps mono, volumen igualado, índices).
 - Frases muy cortas («¿Y tú?») salen comidas: genéralas dentro de otra más larga y corta por el silencio.
 - Guía: unos 4.900 textos no tienen grabación (2.213 con altavoz) y los lee la voz del navegador. `esRotulo` quita el altavoz a los rótulos.
+
+## Fondo de las salas
+- Todas menos la guía llevan el lago del nivel (`LagoSala`, en `lago/Lago.jsx`): misma imagen y mismo lienzo que la entrada, con la cámara cerca del pabellón de la sala, el único encendido. En PC los pabellones de la derecha se ven en espejo. Se para si hay una lección o un diálogo encima (`tapada`) y queda quieto con movimiento reducido.
+- El papel (`.un34u-sala__papel`) es transparente cuando dentro hay tarjetas (lista en `:has(...)`, al final de `v34-unidades-salas.css`); lo de leer y escribir (Producción, Frases, En papel, examen en marcha) conserva la hoja clara. Si añades una vista de tarjetas, ponla en esa lista; el texto suelto sobre el lago necesita placa oscura.
