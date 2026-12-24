@@ -1,250 +1,41 @@
 import * as React from "react";
 import { Navigate, useNavigate } from "react-router";
 import { useAppAuth } from "../lib/auth.jsx";
-import { Logo } from "../../packages/imperial/src/index.js";
 import { SelectorIdioma } from "../components/ui/SelectorIdioma.jsx";
 import { EscenaPuerta, precargarAcceso } from "../components/portada/EscenaPuerta.jsx";
-import { VideoEscena } from "../components/portada/VideoEscena.jsx";
-import { EscenaMundo } from "../components/portada/EscenasMundo.jsx";
-import { useEntradaAlVer, prefiereQuietud } from "../components/portada/vida.js";
-import {
-  LogInIcon,
-  MessageCircleIcon,
-  ChevronDownIcon,
-  ScrollTextIcon,
-  LandmarkIcon,
-  SparklesIcon,
-  Gamepad2Icon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  BookOpenIcon,
-  MicIcon,
-  BotIcon,
-  MapIcon,
-} from "lucide-react";
-import "../styles/v15-portada.css";
-import "../styles/v19-portada.css";
-import "../styles/v20-mundos.css";
+import { MUNDOS, miniatura, prepararMundo } from "../components/portada/mundosPuerta.js";
+import { prefiereQuietud, useClaseHtml } from "../components/portada/vida.js";
+import { LogInIcon, MessageCircleIcon, ScrollTextIcon, MicIcon, SparklesIcon, Gamepad2Icon, XIcon } from "lucide-react";
+import "../../packages/imperial/src/tokens.css"; // tipografías (--im-font-*)
 import "../styles/v21-wukong.css";
 import "../styles/v34-marco-portada.css";
 
+// Portada pública, de una sola pantalla: la puerta celestial se abre al mundo que se elige (aprender, escuchar, hablar, jugar) y, al entrar, la
+// cámara la cruza hasta el formulario (#/sign-in). No hay registro libre: las cuentas las da la academia.
 
-// Vuelo entre montañas, ríos y pagodas hasta los dragones: se enseña entero, en un rollo 16:9 que nunca recorta el cuadro
-const VUELO = [
-  { consulta: "", src: "./video/portada-vuelo.mp4", poster: "./video/portada-vuelo.jpg", fin: 14.85 },
+const DENTRO = [
+  { Icono: ScrollTextIcon, es: "90 unidades explicadas en chino", zh: "90个单元，全部中文讲解" },
+  { Icono: MicIcon, es: "Pronunciación con voz real", zh: "真人发音练习" },
+  { Icono: SparklesIcon, es: "Tutor que conversa y te corrige", zh: "导师陪你对话并纠错" },
+  { Icono: Gamepad2Icon, es: "Juegos para repasar cada día", zh: "每天边玩边复习" },
 ];
+const CLAVES = Object.keys(MUNDOS);
 
-const VENTAJAS = [
-  {
-    Icono: ScrollTextIcon,
-    cifra: "90",
-    es: "unidades del A1 al B2",
-    zh: "90个单元，从A1到B2",
-    detalle: "Clases de 50 minutos con teoría explicada en chino.",
-    detalleZh: "每课50分钟，中文讲解语法。",
-  },
-  {
-    Icono: LandmarkIcon,
-    cifra: "80",
-    es: "modelos de examen",
-    zh: "80套模拟真题",
-    detalle: "Con el formato y el tiempo del examen real.",
-    detalleZh: "与真实考试相同的题型和时间。",
-  },
-  {
-    Icono: SparklesIcon,
-    cifra: "24h",
-    es: "tutor que te corrige",
-    zh: "导师批改纠错",
-    detalle: "Conversa y escribe; te explica cada error.",
-    detalleZh: "对话与写作，逐条讲解错误。",
-  },
-  {
-    Icono: Gamepad2Icon,
-    cifra: "游",
-    es: "juegos para repasar",
-    zh: "游戏化复习",
-    detalle: "Vocabulario y verbos jugando cada día.",
-    detalleZh: "每天边玩边记单词和动词。",
-  },
-];
-
-// Marca <html> mientras se ve la portada (fondo oscuro y sin hueco de barra inferior). Sustituye a html:has(.pc) /
-// body:has(.pc), que obligaban a revalidar todo el documento con cada nodo insertado, también fuera de la portada.
-function useClaseHtmlPortada(activa) {
-  React.useLayoutEffect(() => {
-    if (!activa) return;
-    const html = document.documentElement;
-    html.classList.add("pc-html");
-    return () => html.classList.remove("pc-html");
-  }, [activa]);
-}
-
-function NotaWeChat({ conQr = true }) {
-  return (
-    <div className="pc-wechat">
-      {conQr && (
-        <span className="pc-qr">
-          <img
-            src="./images/qr-wechat-codigo.png"
-            alt="Código QR de WeChat · 微信二维码"
-            loading="lazy"
-            decoding="async"
-            onError={(evento) => (evento.currentTarget.parentElement.style.display = "none")}
-          />
-        </span>
-      )}
-      <p>
-        <MessageCircleIcon size={18} strokeWidth={2.4} aria-hidden="true" />
-        <span>
-          ¿Aún no tienes cuenta? Pídela por WeChat a tu academia.
-          <b>还没有账号？请通过微信联系我们开通。</b>
-        </span>
-      </p>
-    </div>
-  );
-}
-
-// v20 · Lo que hay dentro: seis mundos en un anillo 3D, cada uno con su color, su medallón y su escena animada.
-// Gira solo (se detiene al tocarlo), se puede girar a mano o con las flechas, y el halo de la sala toma el color del mundo activo.
-const MUNDOS = [
-  { tema: "ruta", tono: "#e0a63a", Icono: MapIcon, sello: "路", es: "Ruta por China", zh: "中国之旅", detalle: "Avanza de Pekín a la Ruta de la Seda, clase a clase.", detalleZh: "从北京到丝绸之路，一课一课前进。" },
-  { tema: "unidades", tono: "#e8283f", Icono: BookOpenIcon, sello: "课", es: "90 unidades", zh: "90个单元", detalle: "Teoría, vocabulario, diálogos y ejercicios del A1 al B2.", detalleZh: "语法、词汇、对话和练习，A1到B2。" },
-  { tema: "juegos", tono: "#22c38e", Icono: Gamepad2Icon, sello: "玩", es: "Juegos en 3D", zh: "3D游戏", detalle: "Kahoot, UNO, ruleta, memory… para repasar jugando.", detalleZh: "抢答、UNO、轮盘、记忆配对，边玩边复习。" },
-  { tema: "dele", tono: "#f2c14e", Icono: LandmarkIcon, sello: "考", es: "Práctica", zh: "练习", detalle: "80 modelos de examen con corrección y nota.", detalleZh: "80套模拟真题，自动批改评分。" },
-  { tema: "pronunciacion", tono: "#4f7dff", Icono: MicIcon, sello: "音", es: "Pronunciación", zh: "发音", detalle: "Sílabas, palabras y frases con voz real.", detalleZh: "音节、单词和句子，真人发音。" },
-  { tema: "tutor", tono: "#b25cff", Icono: BotIcon, sello: "师", es: "Tutor", zh: "导师", detalle: "Pregunta en chino y practica la conversación.", detalleZh: "用中文提问，练习口语对话。" },
-];
-function Carrusel3D() {
-  const [paso, setPaso] = React.useState(0);
-  const [pausa, setPausa] = React.useState(false);
-  const arrastre = React.useRef(null);
-  // Solo gira solo mientras se ve: fuera de pantalla no re-renderiza ni lanza transiciones cada 4,2 s
-  const refAnillo = React.useRef(null);
-  const [enVista, setEnVista] = React.useState(false);
+// Hasta que se toca algo, la puerta enseña sola los cuatro mundos, una vez
+function usePaseo(activo, elegir) {
   React.useEffect(() => {
-    const anillo = refAnillo.current;
-    if (!anillo || typeof IntersectionObserver === "undefined") return setEnVista(true);
-    const observador = new IntersectionObserver((entradas) => setEnVista(entradas.some((e) => e.isIntersecting)));
-    observador.observe(anillo);
-    return () => observador.disconnect();
-  }, []);
-  React.useEffect(() => {
-    if (pausa || !enVista || prefiereQuietud()) return;
-    const reloj = setInterval(() => setPaso((n) => n + 1), 4200);
+    if (!activo || prefiereQuietud() || navigator.connection?.saveData) return;
+    let i = 0;
+    const reloj = setInterval(() => {
+      if (document.hidden) return;
+      elegir(CLAVES[i++]);
+      if (i === CLAVES.length) clearInterval(reloj);
+    }, 8000);
     return () => clearInterval(reloj);
-  }, [pausa, enVista]);
-  const total = MUNDOS.length;
-  const activo = ((paso % total) + total) % total;
-  const irA = (indice) => setPaso((n) => n + ((((indice - activo) % total) + total + Math.floor(total / 2)) % total) - Math.floor(total / 2));
-  return (
-    <div
-      ref={refAnillo}
-      className="pc-anillo"
-      style={{ "--tono": MUNDOS[activo].tono }}
-      onPointerEnter={(evento) => evento.pointerType === "mouse" && setPausa(true)}
-      onPointerLeave={() => { setPausa(false); arrastre.current = null; }}
-      onPointerDown={(evento) => { arrastre.current = evento.clientX; setPausa(true); }}
-      onPointerUp={(evento) => {
-        if (arrastre.current === null) return;
-        const dx = evento.clientX - arrastre.current;
-        arrastre.current = null;
-        if (Math.abs(dx) > 40) setPaso((n) => n + (dx < 0 ? 1 : -1));
-      }}
-      onKeyDown={(evento) => {
-        if (evento.key === "ArrowRight") setPaso((n) => n + 1);
-        if (evento.key === "ArrowLeft") setPaso((n) => n - 1);
-      }}
-    >
-      <div className="pc-anillo-escena">
-        <span className="pc-anillo-aura" aria-hidden="true" />
-        <span className="pc-anillo-halo" aria-hidden="true" />
-        <div className="pc-anillo-vuelo">
-          <div className="pc-anillo-giro" style={{ "--giro": `${-paso * (360 / total)}deg` }}>
-            {MUNDOS.map(({ tema, Icono, sello, es, zh, detalle, detalleZh }, indice) => (
-              <article
-                key={es}
-                className={`pc-carta pc-carta--${tema} ${indice === activo ? "activa" : ""}`}
-                style={{ "--a": `${indice * (360 / total)}deg` }}
-                aria-hidden={indice !== activo}
-                onClick={() => indice !== activo && irA(indice)}
-              >
-                <EscenaMundo tema={tema} />
-                <span className="pc-carta-sello" aria-hidden="true" translate="no">{sello}</span>
-                <span className="pc-carta-medallon" aria-hidden="true">
-                  <Icono size={30} strokeWidth={2.2} />
-                </span>
-                <h3>
-                  {es}
-                  <small lang="zh-Hans">{zh}</small>
-                </h3>
-                <p>
-                  {detalle}
-                  <small lang="zh-Hans">{detalleZh}</small>
-                </p>
-                <span className="pc-carta-destello" aria-hidden="true" />
-                <span className="pc-carta-velo" aria-hidden="true" />
-              </article>
-            ))}
-          </div>
-        </div>
-        <span className="pc-anillo-suelo" aria-hidden="true" />
-      </div>
-      <div className="pc-anillo-mandos">
-        <button type="button" onClick={() => setPaso((n) => n - 1)} aria-label="Anterior · 上一个">
-          <ChevronLeftIcon size={22} strokeWidth={2.6} />
-        </button>
-        <span>
-          {MUNDOS.map((mundo, indice) => (
-            <button
-              type="button"
-              key={mundo.es}
-              className={indice === activo ? "activo" : ""}
-              style={{ "--tono-punto": mundo.tono }}
-              onClick={() => irA(indice)}
-              aria-label={`${mundo.es} · ${mundo.zh}`}
-              aria-current={indice === activo}
-            />
-          ))}
-        </span>
-        <button type="button" onClick={() => setPaso((n) => n + 1)} aria-label="Siguiente · 下一个">
-          <ChevronRightIcon size={22} strokeWidth={2.6} />
-        </button>
-      </div>
-    </div>
-  );
+  }, [activo, elegir]);
 }
 
-// Cifra que sube desde cero cuando entra en pantalla
-function Cifra({ valor }) {
-  const numero = parseInt(valor, 10);
-  const resto = String(valor).replace(/^\d+/, "");
-  const [visto, setVisto] = React.useState(Number.isNaN(numero) ? valor : prefiereQuietud() ? numero : 0);
-  const ref = React.useRef(null);
-  React.useEffect(() => {
-    if (Number.isNaN(numero) || prefiereQuietud() || !ref.current) return;
-    let cuadro = 0;
-    const ojo = new IntersectionObserver(([entrada]) => {
-      if (!entrada.isIntersecting) return;
-      ojo.disconnect();
-      const inicio = performance.now();
-      const subir = (ahora) => {
-        const t = Math.min(1, (ahora - inicio) / 1400);
-        setVisto(Math.round(numero * (1 - (1 - t) ** 3)));
-        if (t < 1) cuadro = requestAnimationFrame(subir);
-      };
-      cuadro = requestAnimationFrame(subir);
-    }, { threshold: 0.6 });
-    ojo.observe(ref.current);
-    return () => { ojo.disconnect(); cancelAnimationFrame(cuadro); };
-  }, [numero]);
-  return <span ref={ref}>{Number.isNaN(numero) ? valor : `${visto}${resto}`}</span>;
-}
-
-// Portada pública: la puerta celestial en relieve. Al bajar, la cámara cruza el arco y al otro lado espera el panel de acceso;
-// al pulsar «Iniciar sesión» se cruza de golpe hasta el formulario (#/sign-in).
-// Solo se inicia sesión: las cuentas las da la academia (no hay registro libre).
-// Marca grande de la portada: «Wukong» en oro con destello, bastón dorado (金箍棒) que se despliega y sello 悟空.
+// Marca grande: «Wukong» en oro, el bastón que se despliega y el sello 悟空
 function MarcaWukong() {
   return (
     <div className="mw" translate="no" role="img" aria-label="Wukong Español · 悟空西语">
@@ -275,192 +66,147 @@ function MarcaWukong() {
   );
 }
 
+// Hoja «¿Sin cuenta?»: el código de WeChat de la academia y lo que incluye la cuenta
+const HojaCuenta = React.forwardRef(function HojaCuenta(_, ref) {
+  return (
+    <dialog ref={ref} className="pc-hoja" aria-labelledby="pc-hoja-titulo" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
+      <div className="pc-hoja-cuerpo">
+        <button type="button" className="pc-hoja-cerrar" onClick={() => ref.current.close()} aria-label="Cerrar · 关闭">
+          <XIcon size={22} aria-hidden="true" />
+        </button>
+        <h2 id="pc-hoja-titulo">
+          Pide tu cuenta
+          <span lang="zh-Hans">申请账号</span>
+        </h2>
+        <div className="pc-hoja-qr">
+          <img src="./images/qr-wechat-codigo.png" alt="Código QR de WeChat · 微信二维码" width="176" height="176" decoding="async" />
+          <p>
+            Tu academia te la da por WeChat. Escanea el código o guarda la imagen y ábrela en WeChat.
+            <span lang="zh-Hans">请通过微信联系学校开通：扫描二维码，或保存图片后在微信中识别。</span>
+          </p>
+        </div>
+        <ul>
+          {DENTRO.map(({ Icono, es, zh }) => (
+            <li key={es}>
+              <i aria-hidden="true"><Icono size={20} strokeWidth={2.2} /></i>
+              <p>
+                {es}
+                <span lang="zh-Hans">{zh}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </dialog>
+  );
+});
+
 export default function WelcomePage() {
   const { isAuthenticated, isLoading } = useAppAuth();
   const navegar = useNavigate();
   const refEscena = React.useRef(null);
   const refIntro = React.useRef(null);
-  const refSombra = React.useRef(null);
-  const refBarra = React.useRef(null);
+  const refHoja = React.useRef(null);
   const entrando = React.useRef(false);
-  const refViaje = React.useRef(null);
-  useEntradaAlVer(refViaje);
-  const refMundo = React.useRef(null);
-  useEntradaAlVer(refMundo);
+  const [mundo, setMundo] = React.useState("");
+  const [paseo, setPaseo] = React.useState(true);
   const redirige = !isLoading && isAuthenticated;
-  useClaseHtmlPortada(!redirige);
+  useClaseHtml("pc-html", !redirige);
+  usePaseo(paseo && !redirige, setMundo);
 
   if (redirige) return <Navigate to="/ruta" replace />;
 
-  // El texto se aparta mientras la cámara avanza hacia la puerta; el logo aparece arriba cuando el rótulo ya no está
+  // El texto se aparta mientras la cámara avanza hacia la puerta
   const alAvanzar = (a) => {
     const intro = refIntro.current;
     if (!intro) return;
     const queda = Math.max(0, 1 - a / 0.42);
     intro.style.opacity = queda.toFixed(3);
-    intro.style.transform = a ? `translateY(${(-a * 90).toFixed(1)}px) scale(${(1 + a * 0.12).toFixed(3)})` : "";
+    intro.style.transform = a ? `scale(${(1 + a * 0.12).toFixed(3)})` : "";
     intro.style.visibility = queda === 0 ? "hidden" : "";
-    if (refSombra.current) refSombra.current.style.opacity = Math.max(0, 1 - a / 0.8).toFixed(3);
-    refBarra.current?.classList.toggle("con-logo", a > 0.45 && !entrando.current); // al entrar no asoma: la pantalla cambia enseguida
   };
-  // Formulario propio (#/sign-in) en lugar de la ventana de Clerk. Cruza la puerta y entra; si la escena no ha cargado, entra ya.
-  const signIn = () => {
+  // Cruza la puerta y entra; si la escena no ha cargado, entra ya
+  const entrar = () => {
     if (entrando.current) return;
     entrando.current = true;
+    setPaseo(false);
     precargarAcceso();
-    const desdeArriba = window.scrollY < window.innerHeight * 0.6;
-    const cruce = desdeArriba && refEscena.current ? refEscena.current.cruzar() : Promise.resolve();
-    cruce.then(() => {
+    (refEscena.current?.cruzar() ?? Promise.resolve()).then(() => {
       entrando.current = false;
-      navegar("/sign-in", { state: { cruce: desdeArriba } });
+      navegar("/sign-in", { state: { cruce: true, mundo } });
     });
   };
-  const verAcceso = () => {
-    const panel = document.getElementById("pc-acceso");
-    const quieto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    panel?.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "center" });
+  const elegir = (clave) => {
+    setPaseo(false);
+    setMundo(clave);
   };
+  const activo = MUNDOS[mundo];
 
   return (
-    <div className="pc">
-      <section className="pc-apertura" aria-labelledby="pc-titulo">
-        <div className="pc-escena">
-        <EscenaPuerta ref={refEscena} conScroll alAvanzar={alAvanzar} />
-        <span ref={refSombra} className="pc-sombra" aria-hidden="true" />
-
-        <header ref={refBarra} className="pc-barra">
-          <Logo tono="oscuro" tamano={40} />
+    <main className="pc" data-mundo={mundo || undefined}>
+      <EscenaPuerta ref={refEscena} mundo={mundo} alAvanzar={alAvanzar} />
+      <div ref={refIntro} className="pc-capa">
+        <span className="pc-sombra" aria-hidden="true" />
+        <div className="pc-idioma">
           <SelectorIdioma />
-        </header>
-
-        <div ref={refIntro} className="pc-intro">
-          <MarcaWukong />
-          <h1 id="pc-titulo" className="pc-titulo">
-            <span className="pc-titulo-es" aria-label="Cruza la puerta del español">
-              {"Cruza la puerta del español".split(" ").map((palabra, indice) => (
-                <span key={indice} className="pc-palabra" style={{ "--i": indice }} aria-hidden="true">
-                  {palabra}
-                </span>
-              ))}
-            </span>
-            <span className="pc-titulo-zh" lang="zh-Hans">
-              跨进西班牙语之门
-            </span>
+        </div>
+        <MarcaWukong />
+        <div className="pc-abajo">
+          <h1 className="pc-titulo">
+            Cruza la puerta del español
+            <span lang="zh-Hans">跨进西班牙语之门</span>
           </h1>
           <p className="pc-sub">
-            Lecciones cortas, historias con voces reales, juegos y práctica, todo explicado en chino.
-            <span lang="zh-Hans">短课、真人语音故事、游戏和练习，全部中文讲解。</span>
+            Aprende, practica y habla a tu ritmo, con todo explicado en chino.
+            <span lang="zh-Hans">按自己的节奏学、练、说，全部中文讲解。</span>
           </p>
-          <div className="pc-intro-acciones">
-            <button type="button" className="pc-btn pc-btn-laca" onClick={signIn} onPointerEnter={precargarAcceso} onFocus={precargarAcceso}>
-              <LogInIcon size={20} strokeWidth={2.6} aria-hidden="true" />
+          <div className="pc-mundos" role="group" aria-label="Mira qué hay tras la puerta · 看看门后的世界">
+            {CLAVES.map((clave) => {
+              const m = MUNDOS[clave];
+              return (
+                <button
+                  key={clave}
+                  type="button"
+                  className="pc-mundo"
+                  style={{ "--tono": m.tono, backgroundImage: `url(${miniatura(clave)})` }}
+                  aria-pressed={clave === mundo}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && prepararMundo(clave)}
+                  onClick={() => elegir(clave)}
+                >
+                  <b>
+                    {m.es}
+                    <span lang="zh-Hans">{m.zh}</span>
+                  </b>
+                </button>
+              );
+            })}
+          </div>
+          <p key={mundo} className="pc-lema">
+            {activo ? (
+              <>
+                <b>{activo.lema}</b>
+                <span lang="zh-Hans">{activo.lemaZh}</span>
+              </>
+            ) : (
+              <>
+                <b>Toca y mira qué hay tras la puerta</b>
+                <span lang="zh-Hans">点一点，看看门后的世界</span>
+              </>
+            )}
+          </p>
+          <div className="pc-acciones">
+            <button type="button" className="pc-btn pc-btn-entrar" onClick={entrar} onPointerEnter={precargarAcceso} onFocus={precargarAcceso}>
+              <LogInIcon size={21} strokeWidth={2.6} aria-hidden="true" />
               Iniciar sesión · 登录
             </button>
-            <button type="button" className="pc-btn pc-btn-velo" onClick={verAcceso}>
+            <button type="button" className="pc-btn pc-btn-cristal" onClick={() => { setPaseo(false); refHoja.current.showModal(); }}>
               <MessageCircleIcon size={18} strokeWidth={2.4} aria-hidden="true" />
               ¿Sin cuenta? · 没有账号？
             </button>
           </div>
-          <span className="pc-baja" aria-hidden="true">
-            <ChevronDownIcon size={22} strokeWidth={2.4} />
-          </span>
         </div>
-        </div>
-
-        <div id="pc-acceso" className="pc-panel" role="region" aria-labelledby="pc-acceso-titulo">
-          <span className="pc-panel-marco" aria-hidden="true" />
-          <span className="pc-panel-sello" aria-hidden="true" translate="no">
-            <i>登</i>
-            <i>录</i>
-          </span>
-          <p className="pc-panel-ceja">
-            Acceso de alumnos · <span lang="zh-Hans">学员入口</span>
-          </p>
-          <h2 id="pc-acceso-titulo" className="pc-panel-titulo">
-            Iniciar sesión
-            <span lang="zh-Hans">登录</span>
-          </h2>
-          <p className="pc-panel-texto">
-            Entra con la cuenta que te ha dado tu academia y sigue aprendiendo español.
-            <span lang="zh-Hans">使用学校为你开通的账号登录，继续学习西班牙语。</span>
-          </p>
-          <button type="button" className="pc-btn pc-btn-laca pc-btn-ancho" onClick={signIn}>
-            <LogInIcon size={20} strokeWidth={2.6} aria-hidden="true" />
-            Iniciar sesión · 登录
-          </button>
-          <span className="pc-filete" aria-hidden="true" />
-          <NotaWeChat />
-        </div>
-      </section>
-
-      <section ref={refMundo} className="pc-mundo" aria-labelledby="pc-mundo-titulo">
-        <header className="pc-viaje-cabecera">
-          <p className="pc-ceja">
-            <i aria-hidden="true" />
-            <span>Dentro te espera</span>
-            <span lang="zh-Hans">里面有什么</span>
-            <i aria-hidden="true" />
-          </p>
-          <h2 id="pc-mundo-titulo" className="pc-mundo-titulo">
-            Un palacio entero para aprender
-            <span lang="zh-Hans">一整座学习的宫殿</span>
-          </h2>
-        </header>
-        <Carrusel3D />
-      </section>
-
-      <section ref={refViaje} className="pc-viaje" aria-labelledby="pc-viaje-titulo">
-        <span className="pc-viaje-nubes" aria-hidden="true" />
-        <header className="pc-viaje-cabecera">
-          <p className="pc-ceja pc-ceja-oscura">
-            <i aria-hidden="true" />
-            <span>Tu viaje</span>
-            <span lang="zh-Hans">你的旅程</span>
-            <i aria-hidden="true" />
-          </p>
-          <h2 id="pc-viaje-titulo" className="pc-viaje-titulo">
-            Del primer «hola» al examen
-            <span lang="zh-Hans">从第一句“你好”到考试</span>
-          </h2>
-        </header>
-        <div className="pc-rollo">
-          <span className="pc-rollo-vara arriba" aria-hidden="true" />
-          <div className="pc-rollo-lienzo">
-            <VideoEscena variantes={VUELO} alVer className="pc-rollo-video" />
-          </div>
-          <span className="pc-rollo-vara abajo" aria-hidden="true" />
-        </div>
-        <ul className="pc-ventajas">
-          {VENTAJAS.map(({ Icono, cifra, es, zh, detalle, detalleZh }, indice) => (
-            <li key={es} className="pc-ventaja" style={{ "--i": indice }}>
-              <span className="pc-ventaja-moneda" aria-hidden="true">
-                <Icono size={22} strokeWidth={2.2} />
-              </span>
-              <b className="pc-ventaja-cifra" translate="no">
-                <Cifra valor={cifra} />
-              </b>
-              <span className="pc-ventaja-titulo">
-                {es}
-                <small lang="zh-Hans">{zh}</small>
-              </span>
-              <span className="pc-ventaja-detalle">
-                {detalle}
-                <small lang="zh-Hans">{detalleZh}</small>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="pc-cierre">
-          <button type="button" className="pc-btn pc-btn-laca" onClick={signIn}>
-            <LogInIcon size={20} strokeWidth={2.6} aria-hidden="true" />
-            Iniciar sesión · 登录
-          </button>
-          <NotaWeChat conQr={false} />
-        </div>
-        <p className="pc-pie">
-          Wukong Español · <span lang="zh-Hans">西班牙语学习</span>
-        </p>
-      </section>
-    </div>
+      </div>
+      <HojaCuenta ref={refHoja} />
+    </main>
   );
 }
