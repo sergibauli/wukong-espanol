@@ -59,12 +59,6 @@
   .jb-selector.jb-selector .jb-sub { margin-top: 2px; font-size: 14px; line-height: 1.4; }
   .jb-selector.jb-selector .jb-selector__panel { padding: 16px 14px; }
 
-  /* === Selector de Mapa mental y Teatro de diálogos === */
-  .ja-selector.ja-selector .ja-selector-hero { margin-bottom: 12px; padding: 14px 14px 12px; }
-  .ja-selector.ja-selector .ja-selector-hero .ja-sello-grande { width: 56px; height: 56px; font-size: 34px; border-radius: 10px; }
-  .ja-selector.ja-selector .ja-selector-hero h2 { margin-top: 6px; font-size: 22px; }
-  .ja-selector.ja-selector .ja-selector-zh { margin: 0 0 4px; font-size: 18px; }
-  .ja-selector.ja-selector .ja-selector-desc { font-size: 14px; line-height: 1.45; }
 }
 
 /* === Partidas con el móvil tumbado (844×390) ===
