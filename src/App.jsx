@@ -222,7 +222,7 @@ function AppRoutes() {
   const stage = isAuthenticated && STAGE_ROUTES(pathname);
   const light = LIGHT_ROUTES(pathname) || legacyLight || stage;
   const conMarco = isAuthenticated && light;
-  const u = pathname === "/login" || pathname === "/" || pathname === "/sign-in" || pathname.startsWith("/juegos") || light;
+  const u = pathname === "/login" || pathname === "/" || pathname === "/sign-in" || pathname === "/clase" || pathname.startsWith("/juegos") || light;
   return (
     <>
       <GestorScroll />

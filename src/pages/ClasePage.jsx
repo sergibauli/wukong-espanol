@@ -6,7 +6,8 @@ import { f as leerInvitacion, g as enlaceRespuesta } from "../data/clases.js";
 // Invitación a una clase (enlace que el profesor envía al alumno): pergamino con los datos y la respuesta por email
 function ClasePage() {
   const [params] = useSearchParams();
-  const clase = leerInvitacion(params.get("d") || "");
+  // el código va en base64 y su «+» llega como espacio: sin devolverlo, una invitación buena salía como «no válida»
+  const clase = leerInvitacion((params.get("d") || "").replace(/ /g, "+"));
   const [respuesta, setRespuesta] = React.useState(null);
   if (!clase) {
     return (
