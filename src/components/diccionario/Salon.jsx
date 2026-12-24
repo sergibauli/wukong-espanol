@@ -19,7 +19,7 @@ export function Salon({ k, temas, dia, articulo, guardadas, onNivel, onTema, onD
   const coloca = React.useCallback(() => {
     const g = giro.current, caja = corro.current;
     if (!caja || !total) return;
-    const W = caja.clientWidth, H = caja.clientHeight, movil = W < 600, Rx = movil ? W * 0.62 : Math.min(W * 0.42, H * 1.05);
+    const W = caja.clientWidth, H = caja.clientHeight, movil = W < 600, Rx = movil ? W * 0.62 : W < H * 1.5 ? W * 0.6 : Math.min(W * 0.42, H * 1.05); // en vertical, los vecinos asoman por los lados y no detrás del central
     [...caja.children].forEach((n, i) => {
       let d = vuelta(i - g.pos, total);
       if (d > total / 2) d -= total;
