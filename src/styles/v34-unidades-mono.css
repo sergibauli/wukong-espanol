@@ -5,8 +5,8 @@
 .light-top .wkm-mono:active img { transform: scale(.88); }
 .light-top .wkm-mono:focus-visible { outline: 3px solid #fff3cf; outline-offset: -1px; }
 .light-top .wkm-saludo { display: none; }
-/* Teléfonos estrechos: el sello ya dice la marca; el sitio es para los botones */
-@media (max-width: 384px) { html body .light-page.es-raiz .light-top .light-marca { display: none; } }
+/* Teléfonos: el sello ya dice la marca; el sitio es para los botones (con XP de 3 o más cifras no cabe el nombre) */
+@media (max-width: 429px) { html body .light-page.es-raiz .light-top .light-marca { display: none; } }
 
 /* Primera vez de la sesión: asoma por el borde de su moneda y mira a los lados */
 .wkm-mono.un34-asoma img { animation: un34Asoma 1.5s 1.2s cubic-bezier(.2, .8, .2, 1) 1 both; }
