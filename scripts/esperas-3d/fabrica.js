@@ -5,14 +5,14 @@ import { ESCENAS } from "./escenas.js";
 
 export async function pintar(nombre) {
   const e = ESCENAS.find((x) => x.nombre === nombre);
-  const { modulo, valores, quieto = false, caja: [w, h], lienzo = 1, sangrado = 0, escala = 1, calidad = 0.8, pasos = 1, anclas } = e;
+  const { modulo, valores, quieto = false, caja: [w, h], lienzo = 1, sangrado = 0, sangradoY = 0, css = "", escala = 1, calidad = 0.8, pasos = 1, anclas } = e;
   const crear = (await import(/* @vite-ignore */ modulo)).default;
   await document.fonts.load('700 60px "Kaiti SC"', "竹林春晓元宵灯会水墨山河紫禁之巅入门基础进阶高阶级试卷金榜题名贡院合").catch(() => {});
   // el DOM que esperan las piezas: su caja .tres y, dentro, el lienzo (a veces mayor que la caja)
   const caja = document.createElement("div"), canvas = document.createElement("canvas"), cw = w * lienzo, ch = h * lienzo;
   caja.className = "tres";
   caja.style.cssText = `position:relative;width:${w}px;height:${h}px`;
-  canvas.style.cssText = `position:absolute;left:${(w - cw) / 2}px;top:${(h - ch) / 2}px;width:${cw}px;height:${ch}px`;
+  canvas.style.cssText = `position:absolute;left:${(w - cw) / 2}px;top:${(h - ch) / 2}px;width:${cw}px;height:${ch}px;${css}`;
   caja.append(canvas); document.body.append(caja);
   canvas.width = Math.round(cw * escala); canvas.height = Math.round(ch * escala);
   const motor = tomarMotor();
@@ -20,10 +20,10 @@ export async function pintar(nombre) {
   const pieza = await crear(vista, valores);
   Object.assign(vista, { escena: pieza.escena, camara: pieza.camara });
   motor.poner(vista);
-  const W = canvas.width, H = canvas.height, borde = Math.round(W * sangrado);
+  const W = canvas.width, H = canvas.height, borde = Math.round(W * sangrado), bordeY = Math.round(H * sangradoY);
   pieza.camara.aspect = W / H;
   pieza.redim?.(W, H);
-  if (borde) { pieza.camara.setViewOffset(W, H, -borde, 0, W + 2 * borde, H); canvas.width = W + 2 * borde; }
+  if (borde || bordeY) { pieza.camara.setViewOffset(W, H, -borde, -bordeY, W + 2 * borde, H + 2 * bordeY); canvas.width = W + 2 * borde; canvas.height = H + 2 * bordeY; }
   pieza.camara.updateProjectionMatrix();
   pieza.actualizar(valores, true);
   await motor.renderer.compileAsync(pieza.escena, pieza.camara);

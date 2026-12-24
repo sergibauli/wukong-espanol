@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ChevronRightIcon, ExternalLinkIcon, PlayIcon } from "lucide-react";
 import { Objeto } from "../components/tres/index.jsx";
+import { esperaGlobo } from "../components/tres/esperasSecciones.jsx";
 import { sinMovimiento } from "../components/recursos/comun.jsx";
 import { VIDEOS } from "../components/recursos/videos/canales.js";
 import { GloboPlano } from "../components/recursos/videos/GloboPlano.jsx";
@@ -92,7 +93,7 @@ function VideosPage() {
         <Objeto
           Pieza={Globo} clase="globo" className="re34-videos__globo" valores={{ pais: acento, activos }} onPasar={pasar}
           onPulsar={(e) => { if (e.detail === 0) ir(siguiente); }}
-          alternativa={<GloboPlano pais={acento} activos={activos} />}
+          espera={esperaGlobo} alternativa={<GloboPlano pais={acento} activos={activos} />}
           etiqueta={`Globo de acentos: ${acento === "Todos" ? "todos los países" : acento}. Flechas para cambiar de país · 口音地球仪：${ACENTO_ZH[acento]}，用方向键切换国家`}
         />
         <div className="re34-videos__muelle" data-mas={quedan || undefined}>

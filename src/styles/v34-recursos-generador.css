@@ -16,7 +16,7 @@
   background: radial-gradient(46% 52% at 29% 60%, rgba(255, 122, 36, .38), rgba(214, 62, 14, .16) 48%, transparent 72%); }
 .re34-gen__escena { position: relative; grid-column: 1; min-width: 0; }
 .re34-gen .tres-re34-horno { position: absolute; inset: 0; height: 100%; border-radius: 0; cursor: grab; }
-.re34-gen .tres-re34-horno .tres-lienzo { left: -12%; width: 124%; height: 110%; -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 88%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 88%, transparent); mask-composite: intersect; }
+.re34-gen .tres-re34-horno :is(.tres-lienzo, .tres-espera) { left: -12%; width: 124%; height: 110%; -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 88%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(#000 88%, transparent); mask-composite: intersect; }
 .re34-gen .tres-re34-horno:active { cursor: grabbing; }
 .re34-gen .tres-re34-horno:focus-visible { outline-offset: -6px; border-radius: 18px; }
 .re34-gen__plano { width: min(72%, 420px); height: auto; }

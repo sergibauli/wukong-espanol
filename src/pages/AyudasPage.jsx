@@ -3,7 +3,7 @@ import { LanguagesIcon, LightbulbIcon, LinkIcon } from "lucide-react";
 import { Objeto } from "../components/tres/index.jsx";
 import { Hoja, sinMovimiento, useAncho, useGestoVolver, usePila } from "../components/recursos/comun.jsx";
 import { TIPOS_TEXTO } from "../components/recursos/ayudas/datos.js";
-import { MesaPlana } from "../components/recursos/ayudas/MesaPlana.jsx";
+import { esperaMesa, MesaPlana } from "../components/recursos/ayudas/MesaPlana.jsx";
 import { leerModelo } from "../components/recursos/ayudas/enlaces.js";
 import { Carta, Conectores, Consejos, FichaRapida, Hanzi } from "../components/recursos/ayudas/piezas.jsx";
 import "../styles/v34-recursos-ayudas.css";
@@ -90,7 +90,7 @@ function AyudasPage() {
         </header>
         <Objeto
           Pieza={Escritorio} clase="escritorio" className="re34-ayudas__escena" valores={{ frase, hanzi }} onPasar={pasar}
-          alternativa={<MesaPlana frase={frase} hanzi={hanzi} />}
+          espera={esperaMesa(frase, hanzi)} alternativa={<MesaPlana frase={frase} hanzi={hanzi} />}
           etiqueta={`El pincel escribe «${frase}». Púlsalo para repetirlo · 毛笔书写西语“${frase}”，点击重写`}
         />
         <div className="re34-ayudas__tipos" ref={tira} data-sin-volver role="group" aria-label="Tipo de texto · 文本类型">

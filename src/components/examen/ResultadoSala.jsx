@@ -2,6 +2,7 @@ import * as React from "react";
 import { ArrowRightIcon, CheckIcon, RotateCcwIcon, SearchCheckIcon } from "lucide-react";
 import { Link } from "react-router";
 import { Objeto } from "../tres/index.jsx";
+import { esperaSello } from "../tres/esperasSecciones.jsx";
 import { PRUEBAS_SX, reducirMovimiento } from "./SalaExamen.jsx";
 import { CasillaPregunta } from "./MapaSala.jsx";
 import { SelloFijo } from "./SelloFijo.jsx";
@@ -44,6 +45,7 @@ function SelloNota({ texto, leido, apto, caer, onGolpe, onFallo }) {
         clase="sello"
         valores={{ probabilidad: apto ? 100 : 0, umbral: 100, estampado: !caer, texto, dorado: apto }}
         etiqueta={`Sello con tu nota: ${leido}. ${apto ? "Apto · 合格" : "Sigue así · 加油"}. Pulsa para volver a estamparlo · 点击再次盖章`}
+        espera={esperaSello(texto, apto, !caer)}
         alternativa={<SelloFijo texto={texto} apto={apto} sellado={!caer} />}
       />
     </div>

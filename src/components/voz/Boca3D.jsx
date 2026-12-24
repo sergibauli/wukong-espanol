@@ -1,6 +1,7 @@
 // v34 · La cabeza que enseña el sonido: busto de jade cortado por la mitad (escena en 3d/boca.js, posturas en pron/articulacion.js).
 import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
+import { esperaBoca } from "../tres/esperasSecciones.jsx";
 import { ARTICULACION, dibujo, sonidosDeSilaba } from "../pron/articulacion.js";
 
 const Pieza = React.lazy(() => import("./3d/ObjetoBoca.jsx"));
@@ -22,6 +23,7 @@ export function Boca3D({ familia, silaba, texto = "", toma = 0, corrido = false,
       onPulsar={onPulsar}
       onPasar={(d) => (typeof d === "number" ? onSilaba?.(d) : onMomento?.(d.momento))}
       etiqueta={`Corte de la cabeza: así se coloca la boca para «${silaba}». Escuchar · 头部剖面：${silaba} 的发音口型，点击听`}
+      espera={esperaBoca(familia, plano, entrada)}
       alternativa={<Perfil familia={familia} silaba={silaba} suena={texto === silaba} />}
     />
   );

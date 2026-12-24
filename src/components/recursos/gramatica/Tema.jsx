@@ -2,6 +2,7 @@
 import * as React from "react";
 import { ChevronLeftIcon, ChevronRightIcon, ListIcon } from "lucide-react";
 import { Objeto } from "../../tres/index.jsx";
+import { esperaCerrojo } from "../../tres/esperasSecciones.jsx";
 import { useLanguage } from "../../../lib/i18n.jsx";
 import { sinMovimiento, useGestoVolver } from "../comun.jsx";
 import { ESQUEMAS } from "./esquemas.js";
@@ -17,7 +18,7 @@ export function Cerrojo({ tema, nivel, resuelto, accion, className }) {
   return (
     <Objeto Pieza={PiezaCerrojo} clase="cerrojo" className={className} valores={{ tema: tema.id, nivel, hanzi: e.hanzi, partes: e.partes, resuelto: !!resuelto, accion }}
       etiqueta={`Cerrojo de Lu Ban de «${tema.title}», nivel ${nivel}: ${resuelto ? "cerrado" : "falta encajar la llave"}. Pulsa para abrirlo en piezas · 鲁班锁：${resuelto ? "已合上" : "还差一根"}，点击拆开`}
-      alternativa={<CerrojoPlano hanzi={e.hanzi} resuelto={resuelto} />} />
+      espera={esperaCerrojo(nivel, !!resuelto, e.hanzi, e.partes)} alternativa={<CerrojoPlano hanzi={e.hanzi} resuelto={resuelto} />} />
   );
 }
 
