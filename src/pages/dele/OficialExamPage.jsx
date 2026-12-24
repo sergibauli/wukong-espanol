@@ -1672,7 +1672,7 @@ function TareaAuditiva({ rep, tarea, examenClave, modoExamen, transcripcionLibre
             {!porPregunta && (
               <p className="exa-nota">
                 {segmentos.length > 1 ? "Escucha las partes y responde a todas las preguntas." : `Un solo audio para las ${(tarea.items || []).length} preguntas.`}
-                <span lang="zh-CN">{segmentos.length > 1 ? "请听各段音频并回答所有问题。" : `${(tarea.items || []).length}道题共用一段音频。`}</span>
+                <span lang="zh-CN">{segmentos.length > 1 ? "请听各段音频并回答所有问题。" : `${(tarea.items || []).length} 道题共用一段音频。`}</span>
               </p>
             )}
             {enunciados.length > 0 && (

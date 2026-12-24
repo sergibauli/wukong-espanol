@@ -38,7 +38,7 @@ function Progreso({ rep, activo }) {
 }
 
 function Escuchas({ veces, modoExamen }) {
-  const texto = modoExamen ? `${Math.min(veces, ESCUCHAS_EXAMEN)} de ${ESCUCHAS_EXAMEN} escuchas · 已听${veces}/${ESCUCHAS_EXAMEN}遍` : `Escuchado ${veces} ${veces === 1 ? "vez" : "veces"} · 已听${veces}遍`;
+  const texto = modoExamen ? `${Math.min(veces, ESCUCHAS_EXAMEN)} de ${ESCUCHAS_EXAMEN} escuchas · 已听 ${veces}/${ESCUCHAS_EXAMEN} 遍` : `Escuchado ${veces} ${veces === 1 ? "vez" : "veces"} · 已听 ${veces} 遍`;
   return (
     <span className="exa-veces" title={texto}>
       <span className="exa-farol" data-on={veces >= 1} aria-hidden="true" />
@@ -223,7 +223,7 @@ export function MiniReproductor({ rep }) {
       <button type="button" className="exa-play" onClick={() => (pausado ? reanudarAudioExamen() : pausarAudioExamen())} aria-label={pausado ? "Seguir · 继续" : "Pausar · 暂停"}>
         {pausado ? <PlayIcon size={19} fill="currentColor" /> : <PauseIcon size={19} fill="currentColor" />}
       </button>
-      <button type="button" className="exa-mini-ir" onClick={() => (origenDe(id, indice)?.closest(".sx-q") || origenDe(id, indice))?.scrollIntoView({ behavior: irSuave(), block: "center" })} aria-label={`Ir a ${es} · 回到${zh}`}>
+      <button type="button" className="exa-mini-ir" onClick={() => (origenDe(id, indice)?.closest(".sx-q") || origenDe(id, indice))?.scrollIntoView({ behavior: irSuave(), block: "center" })} aria-label={`Ir a ${es} · 回到 ${zh}`}>
         <span className="exa-nombre">
           <b>{es}</b> <span lang="zh-CN">{zh}</span>
           {fuera === "arriba" ? <ArrowUpIcon size={15} aria-hidden="true" /> : <ArrowDownIcon size={15} aria-hidden="true" />}

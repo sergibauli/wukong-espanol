@@ -179,7 +179,7 @@ export function AudicionPractica({ audicion, claveVoces, respuestas, corregida, 
             <ReproductorAudio rep={rep} pista={pista} variante="grupo" />
           </div>
           <p className="exa-nota">
-            Un solo audio para las {preguntas.length} preguntas.<span lang="zh-CN">{preguntas.length}道题共用一段音频。</span>
+            Un solo audio para las {preguntas.length} preguntas.<span lang="zh-CN">{preguntas.length} 道题共用一段音频。</span>
           </p>
           <div className="exa-ayudas">
             <TranscripcionFrases rep={rep} pista={pista} />

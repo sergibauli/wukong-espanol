@@ -20,7 +20,7 @@
 .xm-root .xm-timer.is-urgent { background: #fff3d6; color: #8f0c21; box-shadow: none; animation: none; } .xm-root .xm-timer.is-urgent small { color: #8f0c21; }
 .xm-root .xm-bar-label { font: 600 14px var(--rn-ui); color: #f3dcae; } .xm-root .xm-bar-label b { font: 800 17px var(--rn-ui); font-variant-numeric: tabular-nums; }
 .xm-root .xm-rail { height: 6px; background: #ffffff33; box-shadow: none; } .xm-root .xm-rail i { background: #f2c14e; box-shadow: none; } .xm-root .xm-rail em { display: none; }
-.xm-root .xm-bar .xm-submit { background: #f2c14e !important; border-color: #f2c14e !important; color: #3f0610 !important; }
+.xm-root .xm-bar .xm-btn.xm-submit, .xm-root .xm-bar .xm-btn.xm-submit:hover:not(:disabled) { background: #f2c14e !important; border-color: #f2c14e !important; color: #3f0610 !important; }
 .xm-root .xm-bar .ip-boton { min-height: 46px; border: 0; border-radius: 12px; background: #ffffff1a; box-shadow: none; color: #fff3d6; font: 700 14px var(--rn-ui); }
 
 /* Preguntas */
