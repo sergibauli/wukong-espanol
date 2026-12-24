@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router";
 import { BookOpenIcon, LockIcon } from "lucide-react";
 import { LightShell } from "../components/layout/LightShell.jsx";
@@ -977,7 +978,8 @@ function Onboarding({ onDone }) {
     setStep((s) => s + 1);
     setPick(null);
   };
-  return (
+  // En el body: dentro de la página, la barra inferior y el «Continuar» de la Ruta tapaban su botón
+  return createPortal(
     <div className="onb">
       <header className="lp-top">
         <div className="lp-bar" style={{ background: "#e5e5e5" }}>
@@ -1015,7 +1017,8 @@ function Onboarding({ onDone }) {
           </button>
         </div>
       </footer>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

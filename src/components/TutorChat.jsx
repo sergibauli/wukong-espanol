@@ -11,6 +11,7 @@ import {
 import { deepseekFetch, usoConversacion } from "../lib/deepseekClient.js";
 import { CuotaIA } from "./ui/CuotaIA.jsx";
 import { MonoFlotante } from "./MonoFlotante.jsx";
+import "../styles/v34-voz-tutor.css";
 
 // Retrato del Rey Mono: el vídeo solo se descarga mientras habla; en reposo basta su cara
 function TutorAvatar({ size, talking }) {
@@ -267,7 +268,7 @@ function TutorChat() {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Escribe en español o 中文…"
+              placeholder="Español o 中文…"
               aria-label="Tu pregunta · 你的问题"
               disabled={pensando}
             />

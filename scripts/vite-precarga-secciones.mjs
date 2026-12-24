@@ -9,7 +9,10 @@ export default function precargaSecciones() {
   return {
     name: 'precarga-secciones',
     apply: 'build',
-    generateBundle(_, bundle) {
+    // Después de Vite: en su propio generateBundle quita los trozos JS que solo llevan CSS y pasa ese CSS a quien
+    // los importa. Antes de eso, la lista incluía ficheros .js que no llegan a publicarse (404 en cada visita).
+    enforce: 'post',
+    generateBundle: { order: 'post', handler(_, bundle) {
       const fuente = readFileSync(resolve('src/lib/precarga.js'), 'utf8');
       const secciones = [...fuente.matchAll(/"(\/[^"]+)":\s*\(\)\s*=>\s*import\("\.\.\/([^"]+)"\)/g)];
       const chunks = Object.values(bundle).filter((f) => f.type === 'chunk');
@@ -20,13 +23,15 @@ export default function precargaSecciones() {
         if (vistos.has(nombre)) return;
         vistos.add(nombre);
         const c = porFichero.get(nombre);
-        if (c) for (const i of c.imports) recorrer(i, vistos);
+        if (!c) return void vistos.delete(nombre);
+        for (const i of c.imports) recorrer(i, vistos);
       };
       for (const c of chunks) if (c.isEntry) recorrer(c.fileName, deEntrada);
       const mapa = {};
       for (const [, ruta, rel] of secciones) {
         const id = resolve('src', rel);
-        const pagina = chunks.find((c) => c.facadeModuleId === id);
+        // Si otra sección comparte trozos con la página, Vite la mete en un trozo sin «fachada»: se busca por contenido
+        const pagina = chunks.find((c) => c.facadeModuleId === id) || chunks.find((c) => c.moduleIds?.includes(id));
         if (!pagina) continue;
         const js = new Set();
         recorrer(pagina.fileName, js);
@@ -39,6 +44,6 @@ export default function precargaSecciones() {
         mapa[ruta] = [...urls];
       }
       this.emitFile({ type: 'asset', fileName: 'precarga.json', source: JSON.stringify(mapa) });
-    },
+    } },
   };
 }

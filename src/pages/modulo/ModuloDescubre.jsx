@@ -149,7 +149,9 @@ function Gaps({ huecos }) {
 }
 
 // plusClase: contenido extra ya filtrado para la clase actual (lo pasa UnitPage); si no llega, se carga el de toda la unidad
+// Una parte a la vez: se eligen en la fila de arriba, en vez de una columna sin fin
 export default function ModuloDescubre({ numero, showChinese, plus: plusClase }) {
+  const [elegida, setElegida] = React.useState(null);
   const [plusUnidad, setPlusUnidad] = React.useState(undefined);
   React.useEffect(() => {
     if (plusClase) return;
@@ -161,9 +163,28 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
   if (plus === undefined) return <div className="ui-empty">Cargando… · 加载中…</div>;
   if (!plus) return <div className="ui-empty">Contenido extra próximamente. · 即将推出</div>;
 
+  const partes = [
+    plus.lectura && { id: "lectura", es: "Lectura", zh: "阅读" },
+    plus.frases?.length > 0 && { id: "frases", es: "Frases", zh: "句子" },
+    plus.errores?.length > 0 && { id: "errores", es: "Errores", zh: "常见错误" },
+    plus.huecos?.length > 0 && { id: "huecos", es: "Completa", zh: "填空" },
+    plus.cultura && { id: "cultura", es: "Cultura", zh: "文化" },
+    plus.pronunciacion && { id: "pronunciacion", es: "Pronunciación", zh: "发音" },
+    (plus.objetivos?.length > 0 || plus.reto) && { id: "objetivos", es: "Objetivos", zh: "目标" },
+  ].filter(Boolean);
+  const parte = partes.some((x) => x.id === elegida) ? elegida : partes[0]?.id;
+
   return (
     <div className="un-lc gm-no-adapt">
-      {plus.objetivos?.length > 0 && (
+      <nav className="un-lc-partes" aria-label="Lectura y cultura · 阅读与文化">
+        {partes.map((x) => (
+          <button key={x.id} type="button" aria-pressed={x.id === parte} onClick={() => setElegida(x.id)}>
+            {x.es} <span lang="zh">{x.zh}</span>
+          </button>
+        ))}
+      </nav>
+
+      {parte === "objetivos" && plus.objetivos?.length > 0 && (
         <Section icon={TargetIcon} title="Al terminar este módulo podrás…" zh="学完本模块，你将能够……" tono="jade">
           <ul className="un-lc-objetivos">
             {plus.objetivos.map((obj, idx) => (
@@ -179,13 +200,13 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
         </Section>
       )}
 
-      {plus.lectura && (
+      {parte === "lectura" && (
         <Section icon={BookOpenIcon} title="Lectura · comprensión" zh="阅读理解">
           <Reading lectura={plus.lectura} showChinese={showChinese} />
         </Section>
       )}
 
-      {plus.errores?.length > 0 && (
+      {parte === "errores" && (
         <Section icon={AlertTriangleIcon} title="Errores típicos de sinohablantes" zh="中国学生常见错误">
           <div className="un-lc-errores">
             {plus.errores.map((err, idx) => (
@@ -206,7 +227,7 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
         </Section>
       )}
 
-      {plus.frases?.length > 0 && (
+      {parte === "frases" && (
         <Section icon={MessageSquareQuoteIcon} title="Frases para la vida real" zh="实用句子" tono="oro">
           <div className="un-lc-frases">
             {plus.frases.map((frase, idx) => (
@@ -223,8 +244,7 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
         </Section>
       )}
 
-      <div className="un-lc-dos">
-        {plus.cultura && (
+        {parte === "cultura" && (
           <Section icon={GlobeIcon} title={plus.cultura.titulo} zh={plus.cultura.tituloZh} tono="jade">
             <p className="un-lc-parrafo">{plus.cultura.texto}</p>
             {showChinese && <p className="un-lc-parrafo un-lc-zh">{plus.cultura.textoZh}</p>}
@@ -236,7 +256,7 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
             )}
           </Section>
         )}
-        {plus.pronunciacion && (
+        {parte === "pronunciacion" && (
           <Section icon={Volume2Icon} title={`Pronunciación: ${plus.pronunciacion.foco}`} zh="发音重点" tono="oro">
             <p className="un-lc-parrafo">{plus.pronunciacion.consejoZh}</p>
             <div className="un-lc-palabras">
@@ -248,15 +268,14 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
             </div>
           </Section>
         )}
-      </div>
 
-      {plus.huecos?.length > 0 && (
+      {parte === "huecos" && (
         <Section icon={TargetIcon} title="Completa las frases" zh="填空练习">
           <Gaps huecos={plus.huecos} />
         </Section>
       )}
 
-      {plus.reto && (
+      {parte === "objetivos" && plus.reto && (
         <section className="un-lc-reto">
           <span className="un-lc-reto-sello" aria-hidden="true" translate="no">挑战</span>
           <div>
