@@ -18,7 +18,7 @@ import { MonoViajero } from "../components/ruta/MonoViajero.jsx";
 import { Celebracion } from "../components/ruta/Celebracion.jsx";
 import { TransicionNivel } from "../components/ruta/TransicionNivel.jsx";
 import { fechaSello } from "../components/ruta/SelloPasaporte.jsx";
-import { Pictograma, PaisajeBanda, paisajeDe } from "../components/ruta/paisajes.jsx";
+import { Pictograma, paisajeDe } from "../components/ruta/paisajes.jsx";
 import { ANCHO_CARRIL, FILA, ajustarFila, ARRIBA, AIRE_EXAMEN, entradaDe, puntosCamino, puntosAnchos, entradaAncha, ladoDe, filaAncha, trazado, formaDe } from "../components/ruta/geometria.js";
 import { Medallon, MarcaHecha, GlifoClase } from "../components/ruta/Medallon.jsx";
 import { Recorrido, RecorridoDefs } from "../components/ruta/Recorrido.jsx";
@@ -571,7 +571,6 @@ export default function RutaPage() {
               <section key={numero} id={`ruta-u${numero}`} className={`ruta-unit pz-${paisaje.tipo} ${unidadGanada ? "ganada" : ""} ${alcanzada && !(fiesta?.unidad && !enFiesta && fiesta.fase === "sello" && mods[idx - 1]?.numero === fiesta.numero) ? "" : "lejana"} ${escena ? (ladoDe(idx) > 0 ? "pb-der" : "pb-izq") : ""} ${abierta?.startsWith(`${numero}-`) ? "ru-con-pop" : ""}`} style={{ "--pc": paisaje.c, "--pd": paisaje.d, "--ps": paisaje.suelo, "--pt": paisaje.tinta, ...(amplio ? { containIntrinsicBlockSize: `auto ${alto + 174}px` } : null) }}>
                 <header className="ru-estandarte" style={{ "--c": paisaje.c, "--d": paisaje.d }}>
                   <span className="ru-paisaje" aria-hidden="true">
-                    <PaisajeBanda tipo={paisaje.tipo} semilla={numero} />
                     <img className="rt34-vista" src={`${BASE_URL}theme/ruta/mundo/mini-${lv.key}-${vista}.webp`} alt="" loading="lazy" decoding="async" style={{ "--corte": `${(numero * 37) % 100}%` }} />
                   </span>
                   <span className="ru-medallon">
