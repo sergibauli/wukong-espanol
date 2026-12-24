@@ -143,20 +143,8 @@
 }
 
 /* Escritorio ancho: el mapa no se estira más allá de su pintura */
-@media (min-width: 1700px) {
-  html body .light-page .cam-ruta.ruta-layout { grid-template-columns: minmax(0, 1180px) 372px; justify-content: center; }
-}
-
-/* Portátil bajo: el panel cabe sin desplazarse */
-@media (min-width: 1024px) and (max-height: 860px) {
-  .cam-panel { padding: 12px 14px; }
-  .cam-hoja > section { padding: 13px 18px; }
-  .cam-retos li { padding: 3px 0; }
-  .cam-pasos { margin-top: 10px; }
-}
-
-/* Tableta vertical: el mapa ocupa todo y el panel se pliega en un muelle al pie, al alcance del pulgar */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* El mapa ocupa todo y el panel se pliega en un muelle al pie, al alcance del pulgar */
+@media (min-width: 768px) {
   html body .light-page .cam-ruta.ruta-layout { display: block; }
   .cam-barra h1 span { display: block; }
   .cam-barra nav button { min-width: 92px; }

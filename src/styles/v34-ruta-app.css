@@ -63,7 +63,7 @@ html:is(.lp-abierta, .en-juego:not(.hay-jeu)) .rt34-muelle { display: none; }
 .rt34-volver button:active { transform: scale(.95); }
 .rt34-volver span { font: 800 15px/1.1 var(--rt34-ui); }
 .rt34-volver small { margin-left: 3px; font: 600 14px/1.1 var(--rt34-ui); }
-@media (max-width: 1023px) { .rt34-volver { --rt34-fondo: 104px; } }
+.rt34-volver { --rt34-fondo: 112px; }
 
 /* ---------- Cartel de la clase en curso (sobre su medallón) ---------- */
 .rt34-cartel { position: absolute; z-index: 3; --pico: 58px; bottom: calc(100% + 26px); display: grid; justify-items: center; gap: 1px; box-sizing: border-box; width: max-content; max-width: min(236px, calc(50vw - var(--fuera, 0px) + var(--pico) - 10px)); padding: 9px 16px 10px; border: 0; border-radius: 14px; color: #3b2416; text-align: center; cursor: pointer; background: #fbf1dc; box-shadow: 0 0 0 1.5px #c8961e, 0 5px 0 0 #8a5a1e, 0 14px 22px rgba(18, 8, 4, .38); transition: transform 180ms var(--rt34-curva); }
@@ -196,11 +196,3 @@ html:not(.app-nativa) .rt34-muelle { --rt34-pie: 92px; }
 .rt34-cartel em i { font-style: normal; font-weight: 600; }
 .rt34-cartel em svg { rotate: -90deg; }
 
-/* Pantallas anchas: el mapa va a sangre y la hoja del día flota encima */
-@media (min-width: 1024px) {
-  html body .light-page .cam-ruta.ruta-layout { grid-template-columns: minmax(0, 1fr) var(--rt34-hoja, 348px); justify-content: stretch; }
-  html body .light-page .cam-ruta .ruta-main.mr-on { grid-column: 1 / -1; grid-row: 1; padding: 0 var(--rt34-hoja, 348px) 48px 0 !important; box-shadow: none !important; }
-  .cam-ruta .cam-panel { grid-column: 2; grid-row: 1; z-index: 12; background: none; box-shadow: none; }
-  .cam-ruta .cam-hoja { box-shadow: 0 0 0 1.5px rgba(200, 150, 30, .55), 0 4px 12px rgba(24, 6, 10, .32); }
-}
-@media (min-width: 1600px) { .cam-ruta { --rt34-hoja: 372px; } }

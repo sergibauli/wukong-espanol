@@ -53,6 +53,20 @@ export function puntosCamino(idx, paradas, forma) {
   });
 }
 
+/** v34 · Pantallas anchas: el camino cruza el escenario y acaba en el pabellón, a un lado. Los lados se alternan y cada
+ *  unidad entra por donde salió la anterior, así el camino es continuo. */
+const LADO_PABELLON = 262;
+export const ladoDe = (idx) => (idx % 2 ? -1 : 1);
+export function puntosAnchos(idx, paradas) {
+  const s = ladoDe(idx);
+  return Array.from({ length: paradas + 1 }, (_, i) => {
+    const dx = i === paradas ? s * LADO_PABELLON : -s * (paradas > 2 ? [30, 214, 70] : [44, 196])[Math.min(i, paradas > 2 ? 2 : 1)];
+    return [CENTRO + dx, ARRIBA + i * FILA + (i === paradas ? AIRE_EXAMEN : 0)];
+  });
+}
+export const entradaAncha = (idx) => [CENTRO + (idx ? ladoDe(idx - 1) * LADO_PABELLON : 0), 0];
+export const entradaDe = (forma) => forma?.entrada || ENTRADA;
+
 /** Entrada del camino de cada unidad (arriba, bajo el estandarte) */
 export const ENTRADA = [CENTRO, 0];
 
@@ -87,7 +101,7 @@ export const curva = (desde, hasta, forma) => {
 export const tramo = (desde, hasta, forma) => `M${desde[0]} ${desde[1]} ${curva(desde, hasta, forma)}`;
 /** Trazado desde la entrada hasta la parada `hasta` */
 export const trazado = (pts, hasta = pts.length - 1, forma) => {
-  let d = tramo(ENTRADA, pts[0], forma);
+  let d = tramo(entradaDe(forma), pts[0], forma);
   for (let i = 1; i <= hasta; i++) d += ` ${curva(pts[i - 1], pts[i], forma)}`;
   return d;
 };
@@ -105,7 +119,7 @@ export function puntoCurva(desde, hasta, t, forma) {
  *  `seg` = 0 en la entrada, i en el tramo pts[i-1] → pts[i] (así «seg <= hechas» = tramo ya recorrido). */
 export function muestrear(pts, forma, paso = 8) {
   const finos = [];
-  const tramos = [[ENTRADA, pts[0]], ...pts.slice(1).map((p, i) => [pts[i], p])];
+  const tramos = [[entradaDe(forma), pts[0]], ...pts.slice(1).map((p, i) => [pts[i], p])];
   tramos.forEach(([a, b], seg) => {
     const n = 48;
     for (let k = seg ? 1 : 0; k <= n; k++) finos.push({ p: puntoCurva(a, b, k / n, forma), seg: k === 0 ? seg : seg });

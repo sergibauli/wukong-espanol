@@ -47,7 +47,8 @@ export function TramoPintado({ src, pts, forma, alto, carril, corte }) {
   const x0 = carril / 2 - ANCHO_IMG / 2;
   const h = alto + 220;
   const ultimo = pts.length - 1;
-  const camino = `M${carril / 2} ${ARRIBA_IMG - 30} L${carril / 2} 0 ${trazado(pts, ultimo, forma).replace(/^M[^C]*/, "")}`;
+  const xe = forma?.entrada?.[0] ?? carril / 2;
+  const camino = `M${xe} ${ARRIBA_IMG - 30} L${xe} 0 ${trazado(pts, ultimo, forma).replace(/^M[^C]*/, "")}`;
   const [ex, ey] = pts[ultimo];
   return (
     <svg className="ru-tramo-svg" width={ANCHO_IMG} height={h} viewBox={`${x0} ${ARRIBA_IMG} ${ANCHO_IMG} ${h}`} style={{ left: x0, top: ARRIBA_IMG, maskImage: corte ? `linear-gradient(#000 ${corte - ARRIBA_IMG - 90}px, transparent ${corte - ARRIBA_IMG + 6}px)` : undefined }} aria-hidden="true">

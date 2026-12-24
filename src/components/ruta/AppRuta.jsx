@@ -65,7 +65,7 @@ function useDonde(objetivo, clave) {
 }
 const Flecha = ({ donde, tamano }) => (donde < 0 ? <ArrowUpIcon size={tamano} strokeWidth={3} aria-hidden="true" /> : <ArrowDownIcon size={tamano} strokeWidth={3} aria-hidden="true" />);
 
-export function MuelleApp({ actual, cargando, onEmpezar, onDia, game, objetivo, clave, onVolver }) {
+export function MuelleApp({ celebra, actual, cargando, onEmpezar, onDia, game, objetivo, clave, onVolver }) {
   const donde = useDonde(objetivo, clave);
   // En <body>: dentro de la página quedaría por debajo de la barra inferior y sujeto a sus transformaciones
   return createPortal(
@@ -75,7 +75,14 @@ export function MuelleApp({ actual, cargando, onEmpezar, onDia, game, objetivo, 
           <ChevronUpIcon size={20} strokeWidth={3} aria-hidden="true" />
         </Aro>
       </button>
-      {actual ? (
+      {celebra ? (
+        <p>
+          <b>¡Clase completada!</b>
+          <small>
+            Unidad {celebra.numero}, clase {celebra.n} <span lang="zh">第{celebra.n}课完成</span>
+          </small>
+        </p>
+      ) : actual ? (
         <>
           <button type="button" className="rt34-muelle__clase" onClick={onVolver}>
             <b>{actual.clase.titulo || actual.titulo}</b>
@@ -85,7 +92,7 @@ export function MuelleApp({ actual, cargando, onEmpezar, onDia, game, objetivo, 
               </small>
             ) : (
               <small>
-                U{actual.numero} · Clase {actual.clase.n} <span lang="zh">第{actual.clase.n}课</span> · {actual.clase.hechas}/{actual.total}
+                {actual.clase.hechas}/{actual.total} · Unidad {actual.numero}: {actual.titulo}
               </small>
             )}
           </button>

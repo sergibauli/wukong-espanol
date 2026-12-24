@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ANCHO_CARRIL, ENTRADA, puntoCurva, trazado, tramo, muestrear, paralela, azar } from "./geometria.js";
+import { ANCHO_CARRIL, entradaDe, puntoCurva, trazado, tramo, muestrear, paralela, azar } from "./geometria.js";
 import { laminasPrimerPlano } from "./primerPlano.js";
 
 /*
@@ -10,7 +10,6 @@ import { laminasPrimerPlano } from "./primerPlano.js";
   incrustación de oro (recorrido) o rombos (pendiente) · plazoletas con canto bajo cada parada · explanada del examen.
   Todo son trazos de la misma curva: menos de 60 nodos por unidad, sin filtros ni animaciones (salvo el tramo recién ganado).
 */
-const MITAD = ANCHO_CARRIL / 2;
 const ARRIBA = -430; // el camino nace detrás del estandarte
 const ABAJO = 135; // y sale por debajo de la caja, hacia la unidad siguiente
 const ALTO_CALZADA = 15;
@@ -34,16 +33,17 @@ const elipse = (x, y, rx, ry) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 
 
 /* Trazado desde detrás del estandarte hasta la parada `hasta`, con la esquina de la entrada redondeada */
 function entrada(pts, forma) {
-  const [ax, ay] = puntoCurva(ENTRADA, pts[0], 0.36, forma);
+  const [ax, ay] = puntoCurva(entradaDe(forma), pts[0], 0.36, forma);
   return forma.curva === "recta" ? { y: -50, x: ax, fin: ay } : null;
 }
 function hastaParada(pts, hasta, forma) {
   const d = trazado(pts, hasta, forma);
+  const x0 = entradaDe(forma)[0];
   const e = entrada(pts, forma);
-  if (!e) return `M${MITAD} ${ARRIBA}L${MITAD} 0 ${d.replace(/^M\S+ \S+ /, "")}`;
+  if (!e) return `M${x0} ${ARRIBA}L${x0} 0 ${d.replace(/^M\S+ \S+ /, "")}`;
   // recta: se sustituye el primer tramo por una curva suave más la recta que queda
   const resto = d.replace(/^M\S+ \S+ C\S+ \S+ \S+ \S+ \S+ \S+/, "");
-  return `M${MITAD} ${ARRIBA}L${MITAD} ${e.y}Q${MITAD} 0 ${n1(e.x)} ${n1(e.fin)}L${pts[0][0]} ${pts[0][1]}${resto}`;
+  return `M${x0} ${ARRIBA}L${x0} ${e.y}Q${x0} 0 ${n1(e.x)} ${n1(e.fin)}L${pts[0][0]} ${pts[0][1]}${resto}`;
 }
 
 function construir(pts, forma, alto, nivel, iActual) {
@@ -52,9 +52,10 @@ function construir(pts, forma, alto, nivel, iActual) {
   const fin = alto + ABAJO;
   const eje = `${hastaParada(pts, ultimo, forma)}L${ex} ${fin}`;
   // Muestras de todo el recorrido, con las dos prolongaciones rectas
-  const recta = (y0, y1, seg) => {
+  const x0 = entradaDe(forma)[0];
+  const recta = (y0, y1, seg, x) => {
     const out = [];
-    for (let y = y0; y < y1; y += 5) out.push({ x: MITAD, y, nx: 1, ny: 0, seg });
+    for (let y = y0; y < y1; y += 5) out.push({ x, y, nx: 1, ny: 0, seg });
     return out;
   };
   const e = entrada(pts, forma);
@@ -62,14 +63,14 @@ function construir(pts, forma, alto, nivel, iActual) {
   if (e) {
     for (let k = 0; k <= 20; k++) {
       const t = k / 20;
-      const x = (1 - t) ** 2 * MITAD + 2 * t * (1 - t) * MITAD + t * t * e.x;
+      const x = (1 - t) ** 2 * x0 + 2 * t * (1 - t) * x0 + t * t * e.x;
       const y = (1 - t) ** 2 * e.y + t * t * e.fin;
-      const a = Math.atan2(2 * (1 - t) * -e.y + 2 * t * e.fin, 2 * t * (e.x - MITAD));
+      const a = Math.atan2(2 * (1 - t) * -e.y + 2 * t * e.fin, 2 * t * (e.x - x0));
       codo.push({ x, y, nx: Math.sin(a), ny: -Math.cos(a), seg: 0 });
     }
   }
   const cuerpo = muestrear(pts, forma, 5).filter((q) => !e || q.y > e.fin + 4);
-  const m = [...recta(ARRIBA, e ? e.y : 0, -1), ...codo, ...cuerpo, ...recta(ey + 5, fin, ultimo + 1)];
+  const m = [...recta(ARRIBA, e ? e.y : 0, -1, x0), ...codo, ...cuerpo, ...recta(ey + 5, fin, ultimo + 1, ex)];
   const en = (q, d) => `${n1(q.x + q.nx * d)} ${n1(q.y + q.ny * d)}`;
 
   // Losas: dos hiladas a los lados del canal (B2: peldaños enteros), con juntas y tono propio
@@ -123,7 +124,7 @@ export const Sendero = React.memo(function Sendero({ nivel, idx = 0, pts, forma,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const g = React.useMemo(() => construir(pts, forma, alto, nv, iActual), [firma, forma.tipo, forma.variante, alto, nv, iActual]);
   const todo = hechas >= g.ultimo;
-  const oro = alcanzada ? `${hastaParada(pts, Math.min(hechas, g.ultimo), forma)}${todo ? `L${MITAD} ${g.fin}` : ""}` : "";
+  const oro = alcanzada ? `${hastaParada(pts, Math.min(hechas, g.ultimo), forma)}${todo ? `L${pts[g.ultimo][0]} ${g.fin}` : ""}` : "";
   const nuevo = trazando >= 0 && trazando < g.ultimo ? tramo(pts[trazando], pts[trazando + 1], forma) : "";
   const [ex, eyc, erx, ery] = g.examen;
   return (
@@ -134,15 +135,10 @@ export const Sendero = React.memo(function Sendero({ nivel, idx = 0, pts, forma,
           <stop offset=".55" stopColor={c.cara} />
           <stop offset="1" stopColor={c.oscuro} />
         </radialGradient>
-        {!tinta && iActual >= 0 && (
-          <clipPath id={`${uid}c`}>
-            <rect x="-400" y="-600" width={ANCHO_CARRIL + 800} height={pts[iActual][1] + 704} />
-          </clipPath>
-        )}
       </defs>
       <g className="rt34-trazos">
         {/* Penumbra que hunde el paisaje alrededor del camino, y talud de nieve, arena, agua o musgo */}
-        <g clipPath={!tinta && iActual >= 0 ? `url(#${uid}c)` : undefined}>
+        <g>
         {[208, 188, 170, 153, 137, 122, 108].map((w) => <path key={w} d={g.eje} stroke={c.penumbra} strokeWidth={w} strokeOpacity={tinta || nv === "A2" ? 0.024 : 0.044} />)}
         {[[88, 0.12], [80, 0.16], [72, 0.22], [64, 0.34]].map(([w, o]) => <path key={w} d={g.eje} stroke={w < 70 ? c.taludLuz : c.talud} strokeWidth={w} strokeOpacity={o} />)}
         </g>
@@ -209,18 +205,6 @@ export const Sendero = React.memo(function Sendero({ nivel, idx = 0, pts, forma,
       {/* Segunda grada de la explanada, donde se asienta el pabellón */}
       <ellipse cx={ex} cy={eyc - 1} rx={erx - 40} ry={ery - 28} fill={c.pared} />
       <ellipse cx={ex} cy={eyc - 9} rx={erx - 40} ry={ery - 28} fill={`url(#${uid}p)`} stroke={c.bordillo} strokeWidth="2.6" />
-      {/* Más allá del frente del pincel el camino también está en tinta: la fusión solo quita el color de lo ya pintado */}
-      {!tinta && iActual >= 0 && (
-        <g className="rt34-destenido" clipPath={`url(#${uid}t)`}>
-          <clipPath id={`${uid}t`}>
-            <rect x="-400" y={pts[iActual][1] + 104} width={ANCHO_CARRIL + 800} height={alto + 400} />
-          </clipPath>
-          <path d={g.eje} fill="none" stroke="#8d8a86" strokeWidth="48" />
-          <path d={g.eje} fill="none" stroke="#8d8a86" strokeWidth="48" transform={`translate(0 ${ALTO_CALZADA})`} />
-          <path d={g.discos(1) + g.deExamen(1)} fill="#8d8a86" />
-          <path d={g.discos(1) + g.deExamen(1)} fill="#8d8a86" transform="translate(0 17)" />
-        </g>
-      )}
       {oro && <path className="rt34-aro" d={pts.slice(0, Math.min(hechas + 1, g.ultimo)).map(([x, y], i) => elipse(x, y + 22, (i === iActual ? 60 : 51) - 11, (i === iActual ? 57 : 48) - 11)).join("") + (todo ? elipse(ex, eyc, 114, 64) : "")} fill="none" stroke="#e8ad34" strokeWidth="4" />}
     </svg>
   );

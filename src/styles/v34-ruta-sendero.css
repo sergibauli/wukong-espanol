@@ -61,7 +61,6 @@ html .rt22 .ruta-main.mr-on .ruta-unit:not(:first-of-type), html .cam-ruta.rt22 
 }
 
 /* Examen: el pabellón conserva color aunque esté cerrado y pisa la explanada (sin niebla que lo despegue) */
-.rt22 .ruta-main .rp-cofre.ex-bloqueado .rp-templo { filter: grayscale(1) sepia(.22) brightness(1.1) contrast(.95) drop-shadow(0 6px 3px rgba(20, 10, 24, .4)) !important; }
 .rt22 .ruta-main .rp-cofre.ex-bloqueado .rp-cofre-cartel { filter: none; }
 .rt22 .ruta-main .ruta-camino .rp-cofre .rp-moneda::after { content: none; }
 
@@ -72,8 +71,6 @@ html .rt22 .ruta-main.mr-on .ruta-unit:not(:first-of-type), html .cam-ruta.rt22 
 .rt22 .ruta-unit.lejana .ruta-camino .path-node.locked .md-candado { color: #1a1613; background: #f8f2e4; box-shadow: 0 0 0 2px #1a1613, 0 3px 4px rgba(26, 22, 19, .4); }
 .rt22 .ruta-main .ruta-unit.lejana .ruta-camino .path-node.locked .ruta-clase-sello { color: #1f1a16 !important; background: linear-gradient(180deg, #fdf9ef, #ece2cd) !important; box-shadow: 0 0 0 1.6px #2a2420, 0 4px 7px rgba(26, 22, 19, .3) !important; }
 .rt22 .ruta-main .ruta-unit.lejana .ruta-camino .path-node.locked .ruta-clase-sello i { color: #9c1c12 !important; }
-.rt22 .ruta-main .ruta-unit.lejana .rp-cofre .rp-templo { filter: grayscale(1) sepia(.18) contrast(1.18) brightness(1.04) drop-shadow(0 5px 3px rgba(26, 22, 19, .4)) !important; }
-.rt22 .ruta-unit.lejana .rp-cofre :is(.md-cofre > svg, .rp-cadenas-ex, .rp-cofre-candado) { filter: grayscale(1) sepia(.18); }
 .rt22 .ruta-main .ruta-unit.lejana .ruta-camino .rp-cofre .ruta-clase-sello.rp-cofre-cartel { color: #fdf9ef !important; background: linear-gradient(180deg, #423932, #1f1a16) !important; box-shadow: 0 0 0 1.6px #f3ead6, 0 0 0 3px #1f1a16, 0 4px 7px rgba(26, 22, 19, .35) !important; }
 .rt22 .ruta-unit.lejana .rp-cofre-cartel span { color: #f2dfc0 !important; }
 .rt22 .ruta-main .ruta-unit.lejana .rp-cofre-premio.bloqueado { color: #1f1a16 !important; background: linear-gradient(180deg, #fdf9ef, #ece2cd) !important; box-shadow: 0 0 0 1.5px #2a2420, 0 3px 6px rgba(26, 22, 19, .3) !important; }
@@ -99,5 +96,3 @@ html .rt22 .ruta-main.mr-on .ruta-unit:not(:first-of-type), html .cam-ruta.rt22 
 }
 @keyframes rt34Px { from { transform: translate3d(0, var(--vel), 0); } to { transform: translate3d(0, calc(var(--vel) * -1), 0); } }
 @media (prefers-reduced-motion: reduce) { .rt34-nuevo path { animation: none; stroke-dashoffset: 0; } }
-
-.rt34-destenido { mix-blend-mode: saturation; }

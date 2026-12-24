@@ -19,8 +19,8 @@ import { Celebracion } from "../components/ruta/Celebracion.jsx";
 import { TransicionNivel } from "../components/ruta/TransicionNivel.jsx";
 import { fechaSello } from "../components/ruta/SelloPasaporte.jsx";
 import { Pictograma, PaisajeBanda, paisajeDe } from "../components/ruta/paisajes.jsx";
-import { ANCHO_CARRIL, FILA, ajustarFila, ARRIBA, AIRE_EXAMEN, ENTRADA, puntosCamino, trazado, formaDe } from "../components/ruta/geometria.js";
-import { Medallon, MarcaHecha, CofreImperial, GlifoClase } from "../components/ruta/Medallon.jsx";
+import { ANCHO_CARRIL, FILA, ajustarFila, ARRIBA, AIRE_EXAMEN, entradaDe, puntosCamino, puntosAnchos, entradaAncha, ladoDe, trazado, formaDe } from "../components/ruta/geometria.js";
+import { Medallon, MarcaHecha, GlifoClase } from "../components/ruta/Medallon.jsx";
 import { Recorrido, RecorridoDefs } from "../components/ruta/Recorrido.jsx";
 import { FichaClase } from "../components/ruta/FichaClase.jsx";
 import { TramoPintado } from "../components/ruta/TramoPintado.jsx";
@@ -42,11 +42,14 @@ import { useAmplio } from "../components/camino/util.jsx";
 import "../styles/v30-camino.css";
 import { Sendero, PrimerPlano } from "../components/ruta/Sendero.jsx";
 import { NodoActual3D } from "../components/ruta/NodoActual3D.jsx";
+import { ArbolClase } from "../components/ruta/ArbolClase.jsx";
+import { Pabellon } from "../components/ruta/Pabellon.jsx";
 import "../styles/v34-ruta-sendero.css";
 import "../styles/v34-ruta-nodo.css";
 import "../styles/v34-ruta-vida.css";
 import "../styles/v34-ruta-app.css";
 import "../styles/v34-ruta-tinta.css";
+import "../styles/v34-ruta-escena.css";
 
 const BASE_URL = import.meta.env.BASE_URL || "./";
 const STOP = Object.fromEntries(STOPS.map((parada) => [parada.n, parada]));
@@ -62,6 +65,19 @@ const POSES_MONO = ["saluda", "poder", "feliz", "guino"];
 // Tiempos de la celebración (ms desde que empieza): moneda → trazo dorado → viaja el mono → fin
 const TIEMPOS_FIESTA = { clase: { moneda: 380, trazo: 1500, viaje: 2900, fin: 5800 }, unidad: { moneda: 380, trazo: 1100, viaje: 3700, fin: 6400 } };
 const sinMovimiento = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+// v34 · Escenario ancho (ordenador y tableta en horizontal): el camino cruza el mapa y el pabellón manda a un lado
+function useEscena() {
+  const consulta = "(min-width: 1024px)";
+  const [ancha, setAncha] = React.useState(() => window.matchMedia?.(consulta).matches || false);
+  React.useEffect(() => {
+    const mq = window.matchMedia?.(consulta);
+    const cambia = () => setAncha(mq.matches);
+    mq?.addEventListener("change", cambia);
+    return () => mq?.removeEventListener("change", cambia);
+  }, []);
+  return ancha;
+}
 
 // ¿Pantalla de móvil? (para el tamaño del mono y de las monedas)
 function useEsMovil() {
@@ -162,6 +178,7 @@ export default function RutaPage() {
   const esMovil = useEsMovil();
   const calma = useCalma();
   const amplio = useAmplio(); // tableta y ordenador: barra fija sobre el mapa + panel de viaje
+  const escena = useEscena() && amplio;
   ajustarFila(esMovil);
   const [abierta, setAbierta] = React.useState(null); // parada con el popover abierto («unidad-clase»)
   const [negada, setNegada] = React.useState(null); // parada bloqueada que acaba de tocarse (vaivén)
@@ -439,7 +456,8 @@ export default function RutaPage() {
   const modActual = mods.find((unidad) => current?.startsWith(`${unidad.numero}-`)) || mods[0];
   const resumenNivel = (nivel) => {
     const unidades = CATALOG.filter((unidad) => unidad.nivel === nivel.key).map((unidad) => (nivel.key === lv.key ? progresos[unidad.numero] : progresoUnidad(unidad.numero, game.lessons)));
-    return { hechas: unidades.reduce((suma, progreso) => suma + progreso.completadas, 0), total: unidades.reduce((suma, progreso) => suma + progreso.total, 0) };
+    const porEnsenar = nivel.key === lv.key && fiesta && fiesta.fase !== "viaje" ? 1 : 0;
+    return { hechas: Math.max(0, unidades.reduce((suma, progreso) => suma + progreso.completadas, 0) - porEnsenar), total: unidades.reduce((suma, progreso) => suma + progreso.total, 0) };
   };
   // Salto a una unidad (índice y «Mi clase»): los tramos lejanos tienen el alto reservado, así que se corrige al llegar
   const irAUnidad = (numero) => {
@@ -459,6 +477,10 @@ export default function RutaPage() {
   // El nivel (map-XX) y el momento del día van en .ruta-main: el CSS los lee de ahí en vez de con :has()
   const momento = momentoRuta();
   const progresoModulos = getModuleProgress();
+  // Mientras se celebra, el mapa y el muelle siguen en la clase recién hecha: no se anuncia la siguiente antes de tiempo
+  const retenido = fiesta && fiesta.fase !== "viaje";
+  const celebra = retenido ? { numero: fiesta.numero, n: fiesta.n } : null;
+  const unidadColor = fiesta?.unidad ? fiesta.numero : current ? modActual.numero : mods[mods.length - 1].numero;
   const claseActual = (() => {
     if (!current) return null;
     const [numero, n] = current.split("-").map(Number);
@@ -488,7 +510,7 @@ export default function RutaPage() {
       <div className={`ruta-layout rt14 rt16 rt22 ${amplio ? "cam-ruta" : ""}`}>
         <main ref={mainRef} className={`ruta-main map-${lv.key} mr-on r3-on ${calma ? "rt34-calma" : ""}`} data-momento={momento}>
           <MundoRuta key={lv.key} nivel={lv.key} momento={momento} fiesta={Boolean(fiesta) && !fiesta.saltada} />
-          <TintaRuta key={`tinta-${lv.key}`} nivel={lv.key} ancla={fiesta ? fiestaRef : currentRef} clave={`${current}|${loading}`} />
+          <TintaRuta key={`tinta-${lv.key}`} nivel={lv.key} unidad={`ruta-u${unidadColor}`} siguiente={fiesta?.unidad ? `ruta-u${mods[mods.findIndex((m) => m.numero === fiesta.numero) + 1]?.numero}` : ""} clave={`${unidadColor}|${loading}|${escena}`} />
           <RecorridoDefs />
           <TransicionNivel destino={transicion?.destino} clave={transicion?.clave} onCubre={irANivel} onFin={() => setTransicion(null)} />
           {amplio ? (
@@ -503,8 +525,8 @@ export default function RutaPage() {
             const parada = STOP[numero];
             const prog = progresos[numero];
             const paradas = prog.total;
-            const forma = formaDe(lv.key, idx);
-            const pts = puntosCamino(idx, paradas, forma);
+            const forma = escena ? { ...formaDe(lv.key, idx), entrada: entradaAncha(idx) } : formaDe(lv.key, idx);
+            const pts = escena ? puntosAnchos(idx, paradas) : puntosCamino(idx, paradas, forma);
             const alcanzada = unlocked(idx, 1);
             const alto = ARRIBA + paradas * FILA + AIRE_EXAMEN + 78;
             const vista = alcanzada ? "color" : "tinta";
@@ -538,7 +560,7 @@ export default function RutaPage() {
             // Clase que se desbloquea al terminar la celebración (candado que salta en pedazos)
             const iDesbloquea = fiesta && fiesta.fase === "viaje" && !fiesta.saltada ? (enFiesta ? fiesta.i + 1 : fiesta.unidad && mods[idx - 1]?.numero === fiesta.numero ? 0 : -1) : -1;
             return (
-              <section key={numero} id={`ruta-u${numero}`} className={`ruta-unit pz-${paisaje.tipo} ${unidadGanada ? "ganada" : ""} ${alcanzada ? "" : "lejana"} ${abierta?.startsWith(`${numero}-`) ? "ru-con-pop" : ""}`} style={{ "--pc": paisaje.c, "--pd": paisaje.d, "--ps": paisaje.suelo, "--pt": paisaje.tinta, ...(amplio ? { containIntrinsicBlockSize: `auto ${alto + 174}px` } : null) }}>
+              <section key={numero} id={`ruta-u${numero}`} className={`ruta-unit pz-${paisaje.tipo} ${unidadGanada ? "ganada" : ""} ${alcanzada && !(fiesta?.unidad && !enFiesta && fiesta.fase === "sello" && mods[idx - 1]?.numero === fiesta.numero) ? "" : "lejana"} ${escena ? (ladoDe(idx) > 0 ? "pb-der" : "pb-izq") : ""} ${abierta?.startsWith(`${numero}-`) ? "ru-con-pop" : ""}`} style={{ "--pc": paisaje.c, "--pd": paisaje.d, "--ps": paisaje.suelo, "--pt": paisaje.tinta, ...(amplio ? { containIntrinsicBlockSize: `auto ${alto + 174}px` } : null) }}>
                 <header className="ru-estandarte" style={{ "--c": paisaje.c, "--d": paisaje.d }}>
                   <span className="ru-paisaje" aria-hidden="true">
                     <PaisajeBanda tipo={paisaje.tipo} semilla={numero} />
@@ -604,6 +626,16 @@ export default function RutaPage() {
                       <span key={`s${i}`} className={`r3-sombra ${i === paradas ? "templo" : ""}`} style={{ left: x, top: y }} aria-hidden="true" />
                     ))}
                     </div>
+                    {/* Un árbol por clase, del lado de fuera: florece al completarla */}
+                    {prog.clases.map((clase, i) => {
+                      const fuera = escena ? -ladoDe(idx) * (i ? 1 : -1) : pts[i][0] > ANCHO_CARRIL / 2 ? 1 : -1;
+                      const hecha = clase.completada && !(enFiesta && fiesta.n === clase.n && retenida);
+                      return (
+                        <span key={`arbol${clase.n}`} className="rt34-arbol-sitio" {...cartel(pts[i][0] + fuera * (escena ? 246 : esMovil ? 72 : 118), pts[i][1] - (escena ? 6 : 18), escena ? 40 : 26)} aria-hidden="true">
+                          <ArbolClase nivel={lv.key} florido={hecha} brota={hecha && enFiesta && fiesta.n === clase.n} ancho={escena ? 190 : esMovil ? 96 : 140} espejo={fuera < 0} />
+                        </span>
+                      );
+                    })}
                     {prog.clases.map((clase, i) => {
                       const clave = `${numero}-${clase.n}`;
                       const esLaDeFiesta = enFiesta && fiesta.n === clase.n;
@@ -731,33 +763,7 @@ export default function RutaPage() {
                     >
                       {estadoExamen === "abierto" && <span className="rp-rayos" aria-hidden="true" />}
                       <span className="rp-moneda">
-                        <span className={`rp-templo t-${lv.key}`} aria-hidden="true" />
-                        <span className="rp-templo-cofre">
-                          <CofreImperial abierto={estadoExamen !== "bloqueado"} tamano={esMovil ? 50 : 58} />
-                        </span>
-                        {estadoExamen === "bloqueado" && (
-                          <span className="rp-cadenas-ex" aria-hidden="true">
-                            <i />
-                            <i />
-                          </span>
-                        )}
-                        {estadoExamen === "aprobado" && (
-                          <span className="rp-estrellas" aria-hidden="true">
-                            <i />
-                            <i />
-                            <i />
-                          </span>
-                        )}
-                        {estadoExamen === "bloqueado" && (
-                          <span className="rp-cofre-candado" aria-hidden="true">
-                            <LockIcon size={esMovil ? 16 : 18} strokeWidth={2.6} />
-                          </span>
-                        )}
-                        {estadoExamen === "aprobado" && (
-                          <span className="rp-cofre-sello" aria-hidden="true" translate="no">
-                            成
-                          </span>
-                        )}
+                        <Pabellon nivel={lv.key} clases={paradas} hechas={retenida ? fiesta.i : Math.min(prog.completadas, paradas)} estado={estadoExamen} vivo={iActual >= 0 || enFiesta} calma={calma} />
                       </span>
                       <span className="ruta-clase-sello rp-cofre-cartel">
                         {estadoExamen === "aprobado" ? "Aprobado" : estadoExamen === "abierto" ? "¡A por el examen!" : "Examen"} <span translate="no">{estadoExamen === "aprobado" ? "通过" : estadoExamen === "abierto" ? "去考试" : "考试"}</span>
@@ -777,7 +783,7 @@ export default function RutaPage() {
                     </Link>
                     {iMono >= 0 && (
                       <MonoViajero
-                        desde={iMono > 0 && !monoSeVa ? pts[iMono - 1] : ENTRADA}
+                        desde={iMono > 0 && !monoSeVa ? pts[iMono - 1] : entradaDe(forma)}
                         hasta={pts[iMono]}
                         pose={POSES_MONO[idx % POSES_MONO.length]}
                         tamano={tamanoMono}
@@ -785,7 +791,7 @@ export default function RutaPage() {
                         retraso={fiesta ? 0 : 700}
                         seguir={Boolean(fiesta)}
                         forma={forma}
-                        reposoEn={iMono >= 0 && iMono < paradas && !monoSeVa ? reposoMono(pts[iMono], pts[iMono + 1], tamanoMono, esMovil) : null}
+                        reposoEn={iMono >= 0 && iMono < paradas && !monoSeVa ? reposoMono(pts[iMono], pts[iMono + 1], tamanoMono, esMovil, escena) : null}
                         onLlegada={monoSeVa ? () => setFiesta((actual) => (actual ? { ...actual, monoSalio: true } : actual)) : undefined}
                       />
                     )}
@@ -800,8 +806,7 @@ export default function RutaPage() {
 
         {amplio ? (
           <PanelViaje
-            clasesHechas={resumenNivel(lv).hechas}
-            clasesTotal={resumenNivel(lv).total}
+            celebra={celebra}
             nivel={lv.key}
             region={REGION[lv.key]}
             game={game}
@@ -815,7 +820,7 @@ export default function RutaPage() {
           />
         ) : (
           <>
-            <MuelleApp objetivo={currentRef} clave={`${lv.key}|${current}`} onVolver={() => irAUnidad(modActual.numero)} game={game} actual={claseActual} cargando={loading} onDia={() => setHoja("dia")} onEmpezar={() => start(claseActual.numero, claseActual.clase.n, Math.max(0, claseActual.clase.lecciones.findIndex((hecha) => !hecha)))} />
+            <MuelleApp celebra={celebra} objetivo={currentRef} clave={`${lv.key}|${current}`} onVolver={() => irAUnidad(modActual.numero)} game={game} actual={claseActual} cargando={loading} onDia={() => setHoja("dia")} onEmpezar={() => start(claseActual.numero, claseActual.clase.n, Math.max(0, claseActual.clase.lecciones.findIndex((hecha) => !hecha)))} />
             <HojaDia abierta={hoja === "dia"} onCerrar={cerrarHoja} inclinar={inclinar} onInclinar={alternarInclinacion} game={game} region={REGION[lv.key]} retos={dailyQuests(game)} sellos={hoja === "dia" ? sellosDelNivel() : []} sellosGanados={CATALOG.filter((unidad) => progresoDe(unidad.numero).completa).length} totalSellos={CATALOG.length} />
           </>
         )}
@@ -858,7 +863,9 @@ function techoRuta(placa) {
 
 // v27 · Rey Mono: siempre junto a la clase actual, en el lado CONTRARIO al que sigue el camino (nunca tapa la
 // siguiente parada ni el botón Empezar) y mirando a la moneda
-function reposoMono(actual, siguiente, tamano, movil) {
+function reposoMono(actual, siguiente, tamano, movil, escena) {
+  // En el escenario ancho hay sitio de sobra: el mono espera delante, del lado de fuera del camino
+  if (escena) return [actual[0] - Math.sign(siguiente[0] - actual[0] || 1) * tamano * 0.82, actual[1] + tamano * 0.14];
   let lado = siguiente[0] < actual[0] - 4 ? 1 : siguiente[0] > actual[0] + 4 ? -1 : actual[0] > ANCHO_CARRIL / 2 ? 1 : -1;
   const x = actual[0] + lado * tamano * 0.74;
   // En el móvil no hay margen fuera del carril: si no cabe, se queda del lado de dentro, a la altura de la moneda

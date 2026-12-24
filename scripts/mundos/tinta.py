@@ -11,7 +11,7 @@ from PIL import Image
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 MUNDO = RAIZ / "public/theme/ruta/mundo"
 W, H = 1100, 1540
-PAPEL, TINTA, CINABRIO = np.array([243, 233, 212.0]), np.array([38, 33, 36.0]), np.array([176, 42, 34.0])
+PAPEL, TINTA, CINABRIO = np.array([246, 231, 199.0]), np.array([52, 36, 30.0]), np.array([190, 46, 30.0])
 azar = np.random.default_rng(8)
 
 
@@ -36,6 +36,7 @@ def ruido(r):
 
 
 GRANO, AGUA = ruido(1.1), ruido(26) * 0.6 + ruido(70) * 0.4
+TEMBLOR = ruido(5) * 0.6 + ruido(14) * 0.4  # el borde de cada aguada no es limpio
 
 
 def lienzo(capa):
@@ -61,10 +62,20 @@ def entintar(rgba, lejania, cielo=False):
     aguada = np.clip(1 - suave(lleno, 1.6), 0, 1) ** 1.35
     aguada = np.clip(aguada - 0.5 * suave(aguada, 34), 0, 1)  # las masas grandes (agua, orillas) quedan en aguada clara
     borde = np.clip((a - suave(a, 3)) * 2.2, 0, 1)
-    v = aguada * 0.62 + trazo * 0.75 + borde * 0.5
+    # Pintada, no filtrada: cuatro aguadas superpuestas con el borde temblón y más cargado donde se seca el agua
+    tono = np.clip(suave(aguada, 2.2) + TEMBLOR * 0.13, 0, 1)
+    pintada = np.zeros_like(tono)
+    for corte, carga in ((0.07, 0.13), (0.2, 0.17), (0.36, 0.2), (0.55, 0.24)):
+        mancha = np.clip((tono - corte) * 26, 0, 1)
+        orla = np.clip(mancha - suave(mancha, 3.2), 0, 1)
+        pintada += carga * mancha * (0.82 + 0.5 * AGUA) + orla * 0.2
+    seco = np.clip(0.72 + GRANO * 1.1 + AGUA * 0.5, 0.15, 1)  # pincel seco: el trazo se rompe
+    v = pintada + np.clip(trazo * 1.15, 0, 1) * 0.72 * seco + borde * 0.55 * seco
     v = np.clip(np.minimum(v, 0.86) * (1 + AGUA * 0.7 + GRANO * 0.12), 0, 1) * (1 - 0.72 * lejania)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     rojo = suave(np.clip((r - np.maximum(g, b) * 1.45) / 70, 0, 1) * (r > 85), 0.9) * (1 - lejania * 0.6) * np.clip(0.66 + AGUA * 0.75 + GRANO * 0.22, 0.25, 0.92)
+    # Bermellón solo como acento: los muros y tejados grandes quedan en tinta
+    rojo = rojo * np.clip(1.25 - suave(rojo, 16) * 4.2, 0, 1)
     color = PAPEL * (1 - v[..., None]) + TINTA * v[..., None]
     sello = CINABRIO * (1 - 0.45 * v[..., None])
     return color * (1 - rojo[..., None]) + sello * rojo[..., None], a
@@ -91,6 +102,12 @@ for nivel, mundo in json.loads((RAIZ / "src/components/ruta/mundos.json").read_t
     fondo = [c for c in mundo["capas"] if c["z"] < 0.55]
     cerca = [c for c in mundo["capas"] if c["z"] >= 0.55 and c["id"] != "marco"]
     rgb, _ = lamina(fondo)
+    # Sol de bermellón en el cielo y fibras del papel de arroz
+    yy, xx = np.mgrid[0:H, 0:W]
+    sol = np.clip(74 + TEMBLOR * 5 - np.hypot(xx - W * mundo["luz"]["x"] / 100, yy - max(150, H * mundo["luz"]["y"] / 100)), 0, 1) * np.clip(0.74 + AGUA * 0.5 + GRANO * 0.35, 0.3, 0.95)
+    claro_cielo = np.clip((rgb.mean(axis=2) - 176) / 40, 0, 1)
+    rgb = rgb * (1 - (sol * claro_cielo)[..., None]) + CINABRIO * (sol * claro_cielo)[..., None]
+    rgb = rgb * (1 - np.clip(GRANO, 0, 1) * 0.05)[..., None]
     Image.fromarray(rgb.clip(0, 255).astype("uint8")).save(MUNDO / f"tinta-{nivel}-fondo.webp", quality=74, method=6)
     rgb, a = lamina(cerca)
     Image.fromarray(np.dstack([rgb, a * 255]).clip(0, 255).astype("uint8")).save(MUNDO / f"tinta-{nivel}-cerca.webp", quality=72, method=6, alpha_quality=80)
