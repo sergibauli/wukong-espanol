@@ -9,6 +9,7 @@ import CATALOG from "../data/modulos/catalog.json";
 import { bancoNivel, registrarItem } from "../lib/banco.js";
 import { useCapaAtras } from "../lib/capaAtras.js";
 import { BrujulaNivel, NOMBRE_NIVEL, SelloNivel } from "../components/dele/BrujulaNivel.jsx";
+import { conReintento } from "../lib/perezosa.js";
 import "../styles/v34-dele-diagnostico.css";
 
 const nivelDe = (m) => m.nivel || CATALOG.find((c) => c.numero === m.numero)?.nivel;
@@ -51,14 +52,33 @@ const ICONO = { vocabulario: LanguagesIcon, gramatica: PuzzleIcon, audicion: Hea
 const CORTO = { vocabulario: ["Vocabulario", "词汇"], gramatica: ["Gramática", "语法"], audicion: ["Audición", "听力"] };
 const LETRAS = ["A", "B", "C", "D", "E"];
 const INICIO = { vocabulario: 1, gramatica: 1, audicion: 1 };
+// El test a medias de esta pestaña: si se recarga la página, se sigue por la misma pregunta
+const A_MEDIAS = "wk_diagnostico_a_medias";
+function leerAMedias() {
+  try {
+    const g = JSON.parse(sessionStorage.getItem(A_MEDIAS));
+    const bien = Array.isArray(g?.historial) && g.historial.length < TOTAL && g.historial.every((x) => PLAN.includes(x?.skill) && x.li in LEVELS) && PLAN.every((d) => g.posicion?.[d] in LEVELS);
+    return bien ? g : null;
+  } catch {
+    return null;
+  }
+}
+function guardarAMedias(g) {
+  try {
+    if (g) sessionStorage.setItem(A_MEDIAS, JSON.stringify(g));
+    else sessionStorage.removeItem(A_MEDIAS);
+  } catch {}
+}
 const Zh = ({ children }) => <span lang="zh">{children}</span>;
 
 export default function DiagnosticoPage() {
   const navigate = useNavigate();
   const [pools, setPools] = React.useState(null);
   const [previo] = React.useState(() => getDele().diag || null);
-  const [posicion, setPosicion] = React.useState(INICIO);
-  const [historial, setHistorial] = React.useState([]);
+  const [sinRed, setSinRed] = React.useState(false); // no han llegado las preguntas
+  const [guardado] = React.useState(leerAMedias);
+  const [posicion, setPosicion] = React.useState(guardado?.posicion || INICIO);
+  const [historial, setHistorial] = React.useState(guardado?.historial || []);
   const [pregunta, setPregunta] = React.useState(null);
   const [elegida, setElegida] = React.useState(null);
   const [enMarcha, setEnMarcha] = React.useState(false); // false = portada (también con el test en pausa)
@@ -70,9 +90,16 @@ export default function DiagnosticoPage() {
   const cajaAntes = React.useRef(null);
   const refTitulo = React.useRef(null);
 
-  React.useEffect(() => {
-    loadAllModules().then(buildPools).then(setPools);
+  const vivo = React.useRef(true);
+  const cargar = React.useCallback(() => {
+    setSinRed(false);
+    conReintento(() => loadAllModules().then(buildPools)).then((p) => vivo.current && setPools(p), () => vivo.current && setSinRed(true));
   }, []);
+  React.useEffect(() => {
+    vivo.current = true;
+    cargar();
+    return () => { vivo.current = false; };
+  }, [cargar]);
   React.useEffect(() => () => { relojes.current.forEach(clearTimeout); sonando.current && stopSpeak(); }, []);
   const luego = (fn, ms) => relojes.current.push(setTimeout(fn, ms));
   const oir = (texto, ms = 0) => luego(() => sonando.current && speak(texto, 0.85), ms);
@@ -86,6 +113,12 @@ export default function DiagnosticoPage() {
     if (nueva.speak) oir(nueva.speak, 300);
   };
 
+  // Test recuperado tras recargar: queda en pausa en la portada, con la pregunta que tocaba
+  React.useEffect(() => {
+    if (pools && guardado?.historial.length && !pregunta && !enMarcha) siguiente(posicion, historial);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pools]);
+
   const responder = (indice) => {
     if (elegida != null) return;
     setElegida(indice);
@@ -94,6 +127,7 @@ export default function DiagnosticoPage() {
     recordAnswer({ skill: pregunta.skill, level: LEVELS[pregunta.li], ok: acierto, src: "diagnóstico", error: { prompt: pregunta.prompt, given: pregunta.options[indice], correct: pregunta.options[pregunta.answer], options: pregunta.options, answer: pregunta.answer, speak: pregunta.speak, type: pregunta.speak ? "listen" : "choice" } });
     const nuevoHistorial = [...historial, { skill: pregunta.skill, li: pregunta.li, ok: acierto }];
     const nuevaPosicion = { ...posicion, [pregunta.skill]: Math.max(0, Math.min(3, posicion[pregunta.skill] + (acierto ? 1 : -1))) };
+    guardarAMedias(nuevoHistorial.length < TOTAL ? { historial: nuevoHistorial, posicion: nuevaPosicion } : null);
     luego(() => {
       medirBrujula();
       setHistorial(nuevoHistorial);
@@ -138,6 +172,7 @@ export default function DiagnosticoPage() {
     medirBrujula();
     sonando.current = true;
     setClavada(false);
+    guardarAMedias(null);
     setPosicion(INICIO);
     setHistorial([]);
     setEnMarcha(true);
@@ -187,8 +222,8 @@ export default function DiagnosticoPage() {
             <p className="de34d-linea">
               {previo ? <>Tu último resultado fue {previo.nivel}. Repetirlo son unos 5 minutos. <Zh>你上次的水平：{previo.nivel}</Zh></> : <>15 preguntas que se adaptan a ti, unos 5 minutos. <Zh>15道题，难度自动调整</Zh></>}
             </p>
-            <button type="button" className="de34d-lleno" disabled={!pools} onClick={enPausa ? continuar : empezar}>
-              {!pools ? <>Preparando preguntas… <Zh>准备中…</Zh></> : enPausa ? <>Continuar en la {historial.length + 1} de {TOTAL} <Zh>继续测试</Zh></> : <>Empezar el diagnóstico <Zh>开始测试</Zh></>}
+            <button type="button" className="de34d-lleno" disabled={!pools && !sinRed} onClick={sinRed ? cargar : enPausa ? continuar : empezar}>
+              {sinRed ? <>Sin conexión: reintentar <Zh>网络断开，点击重试</Zh></> : !pools ? <>Preparando preguntas… <Zh>准备中…</Zh></> : enPausa ? <>Continuar en la {historial.length + 1} de {TOTAL} <Zh>继续测试</Zh></> : <>Empezar el diagnóstico <Zh>开始测试</Zh></>}
               <ArrowRightIcon size={20} strokeWidth={2.6} aria-hidden="true" />
             </button>
             {enPausa && (
