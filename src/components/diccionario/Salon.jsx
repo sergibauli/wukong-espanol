@@ -115,6 +115,8 @@ export function Salon({ k, temas, dia, articulo, guardadas, onNivel, onTema, onD
       >
         <i className="bt34-portal" aria-hidden="true"><i /><b /></i>
         <i className="bt34-foco" aria-hidden="true" />
+        <i className="bt34-ondas" aria-hidden="true"><i /><i /><i /></i>
+        <i className="bt34-peana is-reflejo" aria-hidden="true" />
         <i className="bt34-peana" aria-hidden="true" />
         <div ref={corro} className="bt34-corro" key={k}>
           {temas.map((t, i) => {
@@ -162,6 +164,7 @@ export function Salon({ k, temas, dia, articulo, guardadas, onNivel, onTema, onD
           <button type="button" onClick={() => onVista("guardadas")}><HeartIcon size={20} fill={guardadas ? "currentColor" : "none"} aria-hidden="true" /><span>Guardadas <Zh>收藏</Zh></span>{guardadas > 0 && <u>{guardadas}</u>}</button>
         </div>
       </div>
+      {(k === "A2" || k === "B2") && <i className="bt34-primer" aria-hidden="true"><i />{[...Array(8)].map((_, i) => <b key={i} style={{ "--p": i }} />)}</i>}
     </main>
   );
 }

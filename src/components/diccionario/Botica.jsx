@@ -144,7 +144,7 @@ export function Botica({ favoritos }) {
 
   /* ---- qué cajones hay ---- */
   const delNivel = React.useMemo(() => (nivel ? entradas.filter((e) => e.niveles.has(nivel)) : entradas), [entradas, nivel]);
-  const qLenta = React.useDeferredValue(q);
+  const qDetras = React.useDeferredValue(q), qLenta = q && !qDetras ? q : qDetras; // la primera letra, sin espera: se pasa del salón a los resultados
   const buscando = !!qLenta.trim();
   const hallado = React.useMemo(() => (buscando ? buscarPalabras(delNivel, qLenta, extras?.pinyin) : null), [delNivel, qLenta, buscando, extras]);
   const enTema = React.useCallback((e, t) => (nivel ? e.sitios.has(`${nivel}|${t}`) : e.temas.has(t)), [nivel]);
@@ -294,7 +294,7 @@ export function Botica({ favoritos }) {
       onPalabra={irARelacionada} onTema={abrirTema} onPaso={pasar} hayAntes={sitio > 0} hayDespues={sitio >= 0 && sitio < orden.length - 1}
     />
   );
-  const hogar = !q && !vista && !nivel && !tema && !p && !falta, kSalon = nivelSalon || dia?.k || "A1";
+  const hogar = !q && !vista && !nivel && !tema && !p && !(falta && fallo), kSalon = nivelSalon || dia?.k || "A1";
   const temasSalon = React.useMemo(
     () => {
       const l = todosTemas.filter((t) => t.niveles.includes(kSalon)).map((t) => ({ tema: t.tema, n: entradas.reduce((n, e) => n + e.temas.has(t.tema), 0) }));
@@ -302,6 +302,10 @@ export function Botica({ favoritos }) {
       for (let i = 1; i < l.length; i++) {
         const j = l.findIndex((t, x) => x > i && piezaDe(t.tema) !== piezaDe(l[i - 1].tema));
         if (piezaDe(l[i].tema) === piezaDe(l[i - 1].tema) && j > 0) l.splice(i, 0, l.splice(j, 1)[0]);
+      }
+      if (l.length > 4 && piezaDe(l[0].tema) === piezaDe(l.at(-1).tema)) {
+        const u = piezaDe(l[0].tema), j = l.findIndex((t, x) => x > 1 && x < l.length - 1 && piezaDe(t.tema) !== u && piezaDe(l[x - 1].tema) !== u);
+        if (j > 0) l.splice(j, 0, l.pop());
       }
       return l;
     },
