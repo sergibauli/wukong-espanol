@@ -38,6 +38,18 @@ html[data-cielo] body .light-page.v18:not(.con-juego) {
   }
 }
 .v18-fondo { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+/* La seda viva (components/layout/sedaViva.js) entra con un fundido y retira la greca, los puntos y el velo de la laca */
+.v34-seda { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s ease-out; }
+.con-seda .v34-seda { opacity: 1; }
+.con-seda :is(.v18-fondo__greca, .v18-bokeh, .v18-fondo__luz) { display: none; }
+.light-page.v18:has(> .con-seda)::before { display: none; }
+.con-seda .v18-nube { translate: calc(var(--seda-x, 0) * -26px) 0; }
+.con-seda .v18-nube:nth-of-type(even) { translate: calc(var(--seda-x, 0) * -44px) 0; }
+/* Escenarios que eran un panel oscuro liso: un velo, para que la seda se mueva detrás de la pieza */
+html.hay-seda body .light-page :is(.re34-con, .re34-tv, .re34-gen:not(.re34-gx), .de34o-sala, .de34d, .vz34-au-sala, .de34p-escena, .vz34-t.pc) {
+  background: radial-gradient(70% 70% at 50% 46%, rgba(34, 4, 11, .06), rgba(24, 3, 8, .46)) !important; }
+html.hay-seda .light-page:has(:is(.re34-con, .re34-tv, .re34-gen, .vz34-au-sala)) .v18-nube { display: none; } /* ahí caerían bajo el texto */
+html.hay-seda .re34-con canvas { mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(#000 90%, transparent); mask-composite: intersect; }
 .v18-fondo__greca { position: absolute; inset: 0; background: var(--v18-greca) 0 0 / 72px 72px;
   -webkit-mask-image: radial-gradient(120% 90% at 50% 40%, #000 30%, rgba(0, 0, 0, .35) 100%); mask-image: radial-gradient(120% 90% at 50% 40%, #000 30%, rgba(0, 0, 0, .35) 100%); }
 .v18-fondo__luz { position: absolute; left: 250px; right: 0; top: 0; height: 3px;
