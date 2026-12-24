@@ -10,12 +10,39 @@ export function tieneMaterial(tarea) {
 export function MaterialLectura({ tarea, zoom, setZoom, hojaRef }) {
   // En móvil y tableta vertical el texto se queda pegado arriba, a media altura, con las preguntas debajo
   const [alto, setAlto] = React.useState("medio"); // "plegado" | "medio" | "completo"
+  // A media altura, la hoja termina al pie de una línea entera, nunca a mitad de renglón
+  const hoja = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const el = hoja.current;
+    if (!el) return undefined;
+    const ajustar = () => {
+      el.style.maxHeight = "";
+      if (alto !== "medio" || el.scrollHeight <= el.clientHeight + 4 || !window.matchMedia("(max-width: 1023px)").matches) return;
+      const arriba = el.getBoundingClientRect().top - el.scrollTop;
+      const tope = el.clientHeight - 10;
+      let pie = 0;
+      const textos = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const rango = document.createRange();
+      while (textos.nextNode()) {
+        if (!textos.currentNode.data.trim() || textos.currentNode.parentElement.closest(".sx-hoja-cab")) continue;
+        rango.selectNodeContents(textos.currentNode);
+        const lineas = [...rango.getClientRects()].map((r) => r.bottom - arriba);
+        pie = Math.max(pie, ...lineas.filter((y) => y <= tope));
+        if (lineas.some((y) => y > tope)) break;
+      }
+      if (pie > 120) el.style.maxHeight = `${Math.round(pie + 10)}px`;
+    };
+    ajustar();
+    document.fonts?.ready.then(() => hoja.current === el && ajustar());
+    window.addEventListener("resize", ajustar);
+    return () => window.removeEventListener("resize", ajustar);
+  }, [alto, zoom, tarea]);
   const m = tarea.material;
   const hayEnunciados = m?.enunciados?.length > 0 && tarea.tipo !== "relacionar";
   if (!tieneMaterial(tarea)) return null;
   return (
     <div className="sx-rollo gm-no-adapt" data-alto={alto}>
-      <div className="sx-hoja" ref={hojaRef} style={{ "--sx-zoom": zoom }}>
+      <div className="sx-hoja" ref={(el) => { hoja.current = el; if (hojaRef) hojaRef.current = el; }} style={{ "--sx-zoom": zoom }}>
         <div className="sx-hoja-cab">
           <span>
             {tarea.genero || "Texto"} · <span lang="zh-CN">原文</span>
