@@ -35,7 +35,8 @@ class Red extends React.Component {
   render() { return this.state.roto ? null : this.props.children; }
 }
 
-function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, valores, onPulsar, onPasar, id }) {
+/** Pieza base: nodo accesible + carga diferida + alternativa. Para objetos nuevos: <Objeto Pieza={React.lazy(…)} clase="x" valores={…} alternativa={…} etiqueta="…" /> */
+export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, valores, onPulsar, onPasar, id }) {
   const raiz = React.useRef(null);
   const mando = React.useRef(null);
   const quieto = useQuieto();
