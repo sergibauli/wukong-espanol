@@ -293,7 +293,7 @@ export function Botica({ favoritos }) {
       onPalabra={irARelacionada} onTema={abrirTema} onPaso={pasar} hayAntes={sitio > 0} hayDespues={sitio >= 0 && sitio < orden.length - 1}
     />
   );
-  const encima = movil && !!elegida, mundo = abierta?.k || nivel || "A2";
+  const encima = movil && !!elegida, mundo = (!p && !buscando && nivel) || abierta?.k || nivel || "A2";
 
   return (
     <Capa modo={modo} cierra={saliendo} data-ficha={encima || undefined} data-mundo={mundo}>
