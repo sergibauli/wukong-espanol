@@ -370,7 +370,7 @@ export class EscenaMahjong {
   pieza(id) { return this.piezas[this.indice.get(id)]; }
 
   /** Altura de descanso: las libres asoman, la elegida se levanta y las señaladas un poco. */
-  altura(p) { return p.reposo.y + (this.elegida === p.fid ? 0.62 : this.senaladas?.includes(p.fid) ? 0.24 : p.metaLuz ? LIBRE : 0); }
+  altura(p) { return p.reposo.y + (this.elegida === p.fid ? (this.med.chica ? 0.4 : 0.62) : this.senaladas?.includes(p.fid) ? 0.24 : p.metaLuz ? LIBRE : 0); }
 
   situar(libres, elegida, senaladas, deGolpe = false) {
     this.elegida = elegida;
@@ -442,17 +442,45 @@ export class EscenaMahjong {
     return v.multiplyScalar((y - o.y) / v.y).add(o);
   }
 
-  /** Dónde se funden y a qué tamaño: cerca de las dos fichas, pero siempre enteras dentro de la zona visible. */
+  /**
+   * Dónde se funden y a qué tamaño: enteras dentro de la zona visible y en el claro de la mesa más cercano, para no tapar
+   * las palabras que quedan. Si no hay claro para la pieza grande, prueba con una más pequeña.
+   */
   encuentro(posA, posB) {
     const M = this.mesa, l = this.libre, aire = 8, alto = Math.max(M.cam.d * 0.14, this.med.capas * G + 1.3);
     const x0 = (l.izq || 0) + aire, x1 = M.w - (l.der || 0) - aire, y0 = (l.arriba || 0) + aire, y1 = M.h - (l.abajo || 0) - aire;
-    const S = Math.min(152, (x1 - x0) * 0.26, ((y1 - y0) * 0.36) / this.r);
-    const a = M.aPantalla(posA.x, posA.y, posA.z), b = M.aPantalla(posB.x, posB.y, posB.z);
-    // Media anchura de las dos fichas separadas y media altura, con el rebote del choque incluido
-    const mx = Math.min(S * 1.55, (x1 - x0) / 2), my = Math.min(S * this.r * 0.66, (y1 - y0) / 2), entre = (v, i, s) => Math.max(i, Math.min(s, v));
-    const sx = entre(mezcla((x0 + x1) / 2, (a.x + b.x) / 2, 0.6), x0 + mx, x1 - mx), sy = entre(mezcla((y0 + y1) / 2, (a.y + b.y) / 2, 0.6), y0 + my, y1 - my);
-    const medio = this.enAltura(sx, sy, alto), u = M.aPantalla(medio.x + 0.5, alto, medio.z).x - M.aPantalla(medio.x - 0.5, alto, medio.z).x;
-    return { medio, grande: S / u };
+    const mayor = Math.min(152, (x1 - x0) * 0.26, ((y1 - y0) * 0.36) / this.r), menor = Math.min(mayor, Math.max(this.pxFicha * 1.1, mayor * 0.5));
+    const a = M.aPantalla(posA.x, posA.y, posA.z), b = M.aPantalla(posB.x, posB.y, posB.z), entre = (v, i, s) => Math.max(i, Math.min(s, v));
+    const quedan = this.piezas.filter((p) => p.viva).map((p) => this.cajas?.get(p.fid)).filter(Boolean);
+    const tapa = (x, y, mx, my) => quedan.reduce((t, c) => t + Math.max(0, Math.min(x + mx, c.x + c.w) - Math.max(x - mx, c.x)) * Math.max(0, Math.min(y + my, c.y + c.h) - Math.max(y - my, c.y)), 0);
+    let mejor = null;
+    for (const S of [1, 0.7, 0.35, 0].map((k) => mezcla(menor, mayor, k))) {
+      // Media anchura de las dos fichas separadas y media altura, con el rebote del choque incluido
+      const mx = Math.min(S * 1.55, (x1 - x0) / 2), my = Math.min(S * this.r * 0.66, (y1 - y0) / 2), area = S * S * this.r;
+      const cx = entre((a.x + b.x) / 2, x0 + mx, x1 - mx), cy = entre((a.y + b.y) / 2, y0 + my, y1 - my), sitios = [[cx, cy]];
+      for (let i = 0; i <= 12; i++) for (let j = 0; j <= 16; j++) sitios.push([mezcla(x0 + mx, x1 - mx, i / 12), mezcla(y0 + my, y1 - my, j / 16)]);
+      for (const [x, y] of sitios) {
+        // Pesa sobre todo lo que tapa la pieza ya fundida (es lo que más dura); luego el choque, el viaje y el tamaño
+        const coste = (tapa(x, y, S * 0.54, S * this.r * 0.56) * 6 + tapa(x, y, S * 1.45, S * this.r * 0.55) * 2) / area + Math.hypot(x - cx, y - cy) / (x1 - x0 + y1 - y0) + (mayor - S) / mayor;
+        if (!mejor || coste < mejor.coste) mejor = { x, y, S, coste };
+      }
+    }
+    const medio = this.enAltura(mejor.x, mejor.y, alto), u = M.aPantalla(medio.x + 0.5, alto, medio.z).x - M.aPantalla(medio.x - 0.5, alto, medio.z).x;
+    return { medio, grande: mejor.S / u };
+  }
+
+  /** Una pieza alzada se ve más grande y más afuera: si se sale de la zona visible, se arrima hacia dentro. */
+  contener(p) {
+    const M = this.mesa, l = this.libre, e = p.scale.x, sube = G * e * p.gr;
+    for (let i = 0; i < 2; i++) {
+      // Se mide en la cara de arriba, que por estar más cerca de la cámara es la que más ocupa
+      const { x, y, z } = p.position, s = M.aPantalla(x, y + sube, z), u = M.aPantalla(x + 0.5, y + sube, z).x - M.aPantalla(x - 0.5, y + sube, z).x;
+      const hx = u * e * 0.52, hy = u * e * (this.r * 0.52 + 0.08);
+      const cx = Math.max((l.izq || 0) + hx, Math.min(M.w - (l.der || 0) - hx, s.x)), cy = Math.max((l.arriba || 0) + hy, Math.min(M.h - (l.abajo || 0) - hy, s.y));
+      if (cx === s.x && cy === s.y) return;
+      p.position.x += (cx - s.x) / u;
+      p.position.z += (cy - s.y) / u;
+    }
   }
 
   /** La pieza que aún estaba en el aire se va deprisa a la bandeja: nunca hay dos grandes a la vez. */
@@ -468,6 +496,7 @@ export class EscenaMahjong {
         p.position.y = mezcla(pos.y, fin.y, t * t * t);
         p.quaternion.slerpQuaternions(q, meta, k);
         p.scale.setScalar(mezcla(e, escala, k));
+        if (t < 1) this.contener(p);
         if (t >= 1) p.ocupada = false;
       }
     });
@@ -514,6 +543,7 @@ export class EscenaMahjong {
           p.metaTinta = k5 > 0.3 ? 0 : 1;
           p.metaGr = mezcla(0.5, gr, k5);
         }
+        if (t < 1) this.contener(p);
       });
     }).then(() => {
       if (this.enVuelo === vuelo) this.enVuelo = null;
@@ -652,6 +682,7 @@ export class EscenaMahjong {
       const xs = q.map((v) => v.x), ys = q.map((v) => v.y), x0 = Math.min(...xs), y0 = Math.min(...ys);
       cajas.set(p.fid, { x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0 });
     }
+    this.cajas = cajas;
     // Extremo libre de la bandeja del móvil: ahí va el contador del montoncito
     const b = this.med.bandeja, fin = this.huecos.monton && this.mesa.aPantalla(b.x + (this.med.lateral ? 0 : b.ancho / 2), 0, b.z + (this.med.lateral ? b.fondo / 2 : 0));
     this.alColocar(cajas, fin && { x: fin.x, y: fin.y, lateral: this.med.lateral });

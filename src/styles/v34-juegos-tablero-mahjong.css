@@ -10,7 +10,7 @@
 .jt34-mahjong-ficha { position: absolute; top: 0; left: 0; margin: 0; padding: 0; border: 0; border-radius: 12%; background: none; cursor: default; touch-action: manipulation; }
 .jt34-mahjong-ficha.es-libre { cursor: pointer; }
 .jt34 .jt34-mahjong-ficha:focus-visible { outline: 4px solid #ffe28a; outline-offset: 0; box-shadow: 0 0 0 7px rgba(60, 4, 12, .75); }
-@media (hover: hover) { .jt34-mahjong-ficha.es-libre:hover { box-shadow: inset 0 0 0 2px rgba(240, 178, 60, .95); } }
+@media (hover: hover) { .jt34-mahjong-ficha.es-libre:hover { background: rgba(255, 205, 96, .16); } }
 .jt34-mahjong-monton { position: absolute; margin: 0; padding-right: 10px; translate: -100% -50%; white-space: nowrap; pointer-events: none; font-size: 14px; font-weight: 700; color: #bfe8cd; } .jt34-mahjong-monton b { font-size: 18px; color: #fff3d0; }
 .jt34-mahjong-monton.es-lateral { padding: 0 0 4px; translate: -50% -100%; font-size: 13px; line-height: 1.1; text-align: center; white-space: normal; width: 40px; } .jt34-mahjong-monton.es-lateral b { display: block; }
 .jt34-mahjong-flecha { position: absolute; left: 50%; bottom: calc(100% + 14px); width: 34px; margin-left: -17px; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); animation: jt34MjFlecha .9s ease-in-out infinite alternate; }

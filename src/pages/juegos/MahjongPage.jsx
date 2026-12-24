@@ -257,18 +257,25 @@ function JuegoMahjong({ contenido }) {
       datos = { fin, total, estrellas, nuevoRecord, xp, mejor: nuevoRecord ? Math.round(total) : mejor };
     }
     setFase("fin");
-    // La última pareja se funde, el jade rehace la disposición y entonces sale la hoja
-    programar(() => {
+    // La última pareja se funde, el jade rehace la disposición y entonces sale la hoja. En un aparato lento se espera
+    // (como mucho 4 s más) a que termine cada paso, para que la hoja no tape la figura a medio formar.
+    const trasMesa = (ocupada, fn, ms, resto = 4000) => programar(() => {
+      const escena = tablero.current?.escena;
+      if (resto > 0 && escena && ocupada(escena)) trasMesa(ocupada, fn, 120, resto - 120);
+      else fn();
+    }, ms);
+    trasMesa((e) => e.enVuelo, () => {
       setFormada(true);
       decirFijo("trofeo", "¡Palacio de jade!", "玉宫落成！");
       setUltima(null);
+      trasMesa((e) => e.mesa.movs.size > 0, terminar, conMesa ? (partida.tutorial ? 1400 : 2000) : 700);
     }, conMesa ? 1300 : 0);
-    programar(() => {
+    const terminar = () => {
       soundEnabled && playWin();
       if (!reducido && !partida.tutorial) confetti({ count: 90 });
       setResultado(datos);
       setFase("final");
-    }, conMesa ? (partida.tutorial ? 2700 : 3300) : 700);
+    };
   }, [vivas.length, posibles.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retirar = (a, b) => {

@@ -76,7 +76,9 @@ export function ajustar(c, texto, { ancho, alto, min, chino }) {
   };
   // Los textos muy cortos («你呢？», «¿Y tú?») van en una línea aunque la letra baje un escalón
   const corto = [...texto].length <= (chino ? 3 : 6), pasos = ESCALONES[chino ? "zh" : "es"].map((k) => cabe(min * k, 1, false)).filter(Boolean);
-  if (pasos.length) return (corto && pasos.find((r) => r.lineas.length === 1)) || pasos[0];
+  // …y el chino de hasta seis caracteres, en dos: «很高兴认识你» no se trocea en tres
+  const lineas = corto ? 1 : chino && [...texto].length <= 6 ? 2 : 9;
+  if (pasos.length) return pasos.find((r) => r.lineas.length <= lineas) || pasos[0];
   for (const [e, guion] of [[0.93, false], [1, true], [0.93, true], [0.86, false], [0.86, true], [0.8, false], [0.8, true], [0.75, true]]) { const r = cabe(min, e, guion); if (r) return r; }
   for (let px = min; px > min * 0.4; px -= Math.max(0.5, min / 26)) { const r = cabe(px, 0.8, true); if (r) return r; }
   return { px: min, lineas: [texto], estrecho: 0.6, fuente: fuente(min), alto: min };

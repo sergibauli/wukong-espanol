@@ -323,7 +323,7 @@ export function elegirParejas(c, n, rnd = Math.random, extra = [], cabeTexto = (
   let todas = candidatas(c);
   const cabe = ({ t, lang }) => cabeTexto(t, lang);
   const cortas = todas.filter((p) => cabe(p.a) && cabe(p.b));
-  if (cortas.length >= n * 0.7) todas = cortas;
+  if (cortas.length >= n * 0.5) todas = cortas;
   const porTipo = (k) => barajar(todas.filter((p) => p.kind === k), rnd);
   const tope = { conj: 4, art: 3, qa: 3, rel: 3 };
   const gram = [];

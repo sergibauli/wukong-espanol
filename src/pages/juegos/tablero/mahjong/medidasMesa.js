@@ -46,7 +46,7 @@ export function medirMesa(posiciones, ancho, alto) {
 }
 
 /** Letra más pequeña permitida (px de pantalla) según lo que mide la ficha. */
-export const letraMinima = (pxFicha, chica) => Math.max(chica ? (pxFicha < 64 ? 14 : 15) : 16, pxFicha * 0.16);
+export const letraMinima = (pxFicha, chica) => Math.max(chica ? (pxFicha < 64 ? 13.5 : 15) : 16, pxFicha * 0.16);
 
 /** Huecos de la bandeja: rejilla con la pieza más grande que deja sitio a todas las parejas; en el móvil, montoncitos de cinco. */
 export function huecosBandeja({ ancho, fondo }, r, total, monton = false) {
