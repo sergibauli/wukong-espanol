@@ -34,7 +34,7 @@
 .rt34-mono-juego, .rt34-mono-cabeza { display: block; position: absolute; inset: 0; }
 .rt34-mono-figura canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .rt34-mono-juego.entra { z-index: 2; animation: rt34-funde 150ms ease-out; }
-.rt34-mono-juego.sale { opacity: 0; transition: opacity 1ms linear 150ms; }
+.rt34-mono-juego.sale { opacity: 0; }
 @keyframes rt34-funde { from { opacity: 0; } }
 /* Parpadeo irregular: uno suelto y, más tarde, uno doble */
 .rt34-mono-figura .rt34-mono-parpados { opacity: 0; animation: rt34-parpadeo 6.7s step-end infinite 1.2s; }

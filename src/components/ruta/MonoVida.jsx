@@ -29,8 +29,15 @@ export function FiguraMono({ pose = "saluda", className = "" }) {
         copiar(cabeza.children[1], figura.parpados);
         cabeza.style.transformOrigin = figura.cuello;
         nuevo.className = `rt34-mono-juego ${activo.current < 0 ? "fija" : "entra"}`;
-        if (activo.current >= 0) juegos[activo.current].className = "rt34-mono-juego sale";
+        const viejo = juegos[activo.current];
         activo.current = siguiente;
+        if (!viejo) return;
+        // La pose vieja se queda debajo hasta que la nueva ha entrado del todo: con prisa o sin ella, nunca falta el mono
+        viejo.className = "rt34-mono-juego fija";
+        const retirar = () => activo.current === siguiente && (viejo.className = "rt34-mono-juego sale");
+        const entrada = nuevo.getAnimations()[0];
+        if (entrada) entrada.finished.then(retirar, () => {});
+        else retirar();
       })
       .catch(() => {});
     return () => (vale = false);
