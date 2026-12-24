@@ -1,0 +1,182 @@
+/* ---------- Fichas: claras, grandes y con luz propia ---------- */
+.un34t-cap { --tinta: #22183c; --suave: #5b5078; --sombra: 0 14px 30px rgba(5, 2, 20, .38); }
+.un34t-cap .gx-cuerpo b { overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 11 5 4; }
+.un34u .ud .un34t-cita { quotes: none; padding: 1px 6px; border-radius: 7px; font-weight: 800; color: #a50d27; background: #ffe9ec; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.un34u .ud .gx-altavoz { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; background: linear-gradient(160deg, #ff8f3c, #e0243f); box-shadow: 0 4px 9px rgba(200, 30, 50, .32); }
+
+/* La cara que no se ve no puede alargar la página */
+.un34t-lectura .vt:not(.vt--girado) > .vt-giro > .vt-zh, .un34t-lectura .vt.vt--girado > .vt-giro > .vt-es { max-height: 100%; overflow: clip; }
+
+/* Texto seguido, apartados y piezas sueltas */
+.un34u .ud .un34t-cap .gx-p { padding: 16px 20px; border-radius: 20px; font: 600 18px/1.6 var(--ui-font, system-ui); color: var(--tinta); background: #fff; box-shadow: var(--sombra); }
+.un34u .ud .un34t-cap .gx-sec { border: 0; padding: 0; }
+.un34u .ud .un34t-cap .gx-sec-txt { font: 800 24px/1.2 var(--ui-font, system-ui); color: #fff; text-shadow: 0 2px 12px rgba(5, 2, 20, .75); }
+.un34u .ud .un34t-cap .gx-sec-txt small { font-size: 16px; color: #ffdf94; }
+.un34u .ud .gx-sec-txt em { width: fit-content; margin-top: 8px; padding: 6px 14px; border-radius: 12px; font: 800 17px/1.35 var(--ui-font, system-ui); text-shadow: none; color: #4a0713; background: linear-gradient(180deg, #fff3c4, #ffc94f); }
+.un34u .ud .un34t-cap .gx-h2 { margin-top: 8px; font: 800 21px/1.3 var(--ui-font, system-ui); color: #ffe7a6; text-shadow: 0 2px 10px rgba(5, 2, 20, .8); }
+.un34u .ud .un34t-cap .gx-h2 .un34t-cita { text-shadow: none; }
+.un34u .ud .un34t-cap .gx-sub-ej { font-size: 14px; letter-spacing: .06em; }
+.un34u .ud .un34t-cap .gx-sub-ej > span { padding: 8px 16px; color: #4a0713; background: #ffd873; box-shadow: none; }
+.un34t-cap .gx-conjs, .un34t-cap .gx-conj { gap: 9px; }
+.ud .un34t-cap .gx-conj { padding: 12px; border-radius: 22px; background: #fff; box-shadow: var(--sombra); }
+.ud .un34t-cap .gx-conj-celda { padding: 12px 5px; border-radius: 14px; background: #eef2ff; box-shadow: none; }
+.ud .un34t-cap .gx-conj-celda small { font-size: 13.5px; color: var(--suave); }
+.ud .un34t-cap .gx-conj-celda b { font: 800 19px/1.15 var(--ui-font, system-ui); color: #21489a; }
+.ud .un34t-cap .gx-tabla { font-size: 17.5px; }
+.ud .un34t-cap .gx-tabla-marco { border-radius: 20px; box-shadow: var(--sombra); }
+.ud .un34t-cap .gx-tabla thead th { font-size: 15px; letter-spacing: 0; text-transform: none; background: linear-gradient(120deg, #2f5fd0, #1b2f7c); }
+.ud .un34t-cap .gx-tabla :is(td, tbody th) { padding: 13px 16px; color: var(--tinta); background: #fff; }
+.ud .un34t-cap .gx-tabla tbody tr:nth-child(even) > * { background: #eef2ff; }
+.un34t-cap .gx-tabla :is(th, td), .un34t-cap .gx-tabla :is(th, td) * { overflow-wrap: normal; word-break: normal; hyphens: none; }
+@container un34sala (max-width: 619.9px) { .ud .un34t-cap .gx-tabla :is(th, td, tbody th) { min-width: 84px; padding: 10px; } .ud .un34t-cap .gx-conj { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ud .un34t-cap .gx-pares { gap: 11px; }
+.ud .un34t-cap .gx-par { padding: 11px 16px 11px 11px; border-radius: 18px; font-size: 19px; background: #fff; box-shadow: var(--sombra); }
+.ud .un34t-cap .gx-par > b { border-radius: 12px; }
+.ud .un34t-cap .gx-paso { padding: 12px 18px 12px 12px; border-radius: 20px; background: #fff; box-shadow: var(--sombra); }
+.ud .un34t-cap .gx-paso-txt { font-size: 18px; color: var(--tinta); }
+.ud .un34t-cap .gx-pasos::before { display: none; }
+
+/* Una idea con varias expresiones: cada una es una ficha que se oye */
+.un34t-familia { display: grid; gap: 14px; padding: 20px; border-radius: 24px; background: #fff; box-shadow: var(--sombra); }
+.un34t-familia .un34t-familia__idea { font: 700 20px/1.4 var(--ui-font, system-ui); color: var(--tinta); }
+.un34t-familia__fichas { display: flex; flex-wrap: wrap; gap: 11px; }
+.un34u .un34t-familia__fichas button { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 9px 18px; border: 0; border-radius: 26px; cursor: pointer; font: 800 18px/1.2 var(--ui-font, system-ui); text-align: left; color: #fff; background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 70%, #14020a)); box-shadow: 0 5px 12px rgba(30, 10, 40, .28); }
+.un34u .un34t-familia__fichas svg { flex: none; color: #ffdf94; }
+.un34u .un34t-familia > p { font-size: 17px; line-height: 1.5; color: var(--suave); }
+
+/* ---------- Palabras: el dibujo en grande sobre su color ---------- */
+.un34t-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; }
+.un34t-fichas > * { --a: #ffe3c2; --b: #ffb86b; }
+.un34t-fichas > :nth-child(5n + 2) { --a: #d6f5e3; --b: #6fd6a3; }
+.un34t-fichas > :nth-child(5n + 3) { --a: #dbe9ff; --b: #86b3ff; }
+.un34t-fichas > :nth-child(5n + 4) { --a: #ffdbe7; --b: #ff92b4; }
+.un34t-fichas > :nth-child(5n) { --a: #ebdfff; --b: #b694ff; }
+.un34t-fichas .un34t-ficha { min-height: 176px; border-radius: 26px; background: radial-gradient(circle at 50% 34%, #fff 0, transparent 46%), linear-gradient(170deg, var(--a), var(--b)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .9), var(--sombra); }
+.un34t-fichas .un34t-ficha__in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 176px; padding: 12px 8px; text-align: center; }
+.un34t-ficha__in > img { filter: drop-shadow(0 8px 8px rgba(40, 15, 60, .28)); animation: un34-flota 3.4s calc(var(--i, 0) * -.6s) ease-in-out infinite alternate; }
+.un34t-fichas .un34t-ficha__in b { font: 800 18.5px/1.15 var(--ui-font, system-ui); color: var(--tinta); text-wrap: balance; }
+.un34t-fichas .un34t-ficha__in em { font: 600 14.5px/1.3 var(--ui-font, system-ui); color: #463b63; }
+.un34t-fichas .un34t-ficha__in small { font-weight: 700; font-size: 15.5px; line-height: 1.25; color: #8f0c21; }
+.un34t-fichas .vt-zh .un34t-ficha__in { font-size: 25px; font-weight: 700; color: var(--tinta); }
+.un34t-ficha__txt { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.un34t-fichas.placas { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 11px; }
+.un34t-fichas.placas .un34t-ficha, .un34t-fichas.placas .un34t-ficha__in { min-height: 80px; }
+.un34t-fichas.placas .un34t-ficha { border-radius: 20px; background: linear-gradient(170deg, #fff, var(--a)); }
+.un34t-fichas.placas .un34t-ficha__in { padding: 12px; }
+.un34t-color { flex: none; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 38%), radial-gradient(circle at 62% 74%, rgba(20, 3, 8, .28), rgba(20, 3, 8, 0) 58%), var(--tono); box-shadow: inset 0 0 0 1px rgba(60, 30, 10, .2), 0 9px 14px rgba(40, 15, 60, .28); }
+.placas .un34t-color { width: 40px; height: 40px; }
+
+/* ---------- Cambios: hablar pierde su final y aparece ¡Habla! ---------- */
+.un34t-cambios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.un34t-cambios .un34t-cambio { border-radius: 24px; background: #fff; box-shadow: var(--sombra); }
+.un34t-cambios .un34t-cambio__in { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 136px; padding: 14px 10px 16px; text-align: center; }
+.un34t-cambios .un34t-de { padding: 5px 16px; border-radius: 20px; font: 700 18px/1.25 var(--ui-font, system-ui); color: #21489a; background: #e5edff; }
+.un34t-cambios .un34t-de s { display: inline-block; text-decoration: none; color: #e0243f; }
+.un34t-cambios svg { width: 24px; height: 24px; rotate: 90deg; color: #ff8f3c; }
+.un34t-cambios b { font: 800 27px/1.15 var(--ui-font, system-ui); letter-spacing: -.01em; color: var(--tinta); }
+.un34t-cambios b i { font-style: normal; color: #e0243f; }
+.un34t-cambios small { font-weight: 700; font-size: 16px; color: #a50d27; }
+.un34t-cambios .vt-zh .un34t-cambio__in { font-size: 22px; }
+
+/* ---------- Expresiones y usos: rótulo de color y, debajo, cada frase en su renglón ---------- */
+.un34t-usos { display: grid; gap: 14px; }
+.un34t-usos > * { --c: #d3203c; --c2: #8c0b4a; }
+.un34t-usos > :nth-child(4n + 2) { --c: #0a8a63; --c2: #045062; }
+.un34t-usos > :nth-child(4n + 3) { --c: #2f62d9; --c2: #3a1f9c; }
+.un34t-usos > :nth-child(4n) { --c: #c25a08; --c2: #9a1b2d; }
+.un34t-usos .un34t-uso { overflow: hidden; border-radius: 24px; background: #fff; box-shadow: var(--sombra); }
+.un34t-usos .un34t-uso__in { display: block; padding-bottom: 14px; font: 600 18px/1.5 var(--ui-font, system-ui); color: var(--tinta); }
+.un34t-usos .un34t-uso__in > b { display: block; margin-bottom: 12px; padding: 14px 20px; font: 800 22px/1.22 var(--ui-font, system-ui); letter-spacing: -.01em; color: #fff; background: radial-gradient(90% 200% at 0 0, rgba(255, 255, 255, .3), transparent 55%), linear-gradient(115deg, var(--c), var(--c2)); text-wrap: balance; }
+.un34u .ud .un34t-usos .un34t-uso__in > b .un34t-cita { padding: 0; color: #fff; background: none; }
+.un34t-usos .un34t-uso__in > span { display: block; padding: 0 20px; }
+.un34t-usos .un34t-renglon { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; }
+.un34t-usos .un34t-renglon + .un34t-renglon { border-top: 1.5px dashed #ddd6ee; }
+.un34t-usos small { display: block; margin-top: 4px; font-weight: 700; font-size: 16px; line-height: 1.4; color: #a50d27; }
+.un34t-usos .vt-zh .un34t-uso__in { display: grid; place-items: center; min-height: 100px; padding: 14px 18px; font-size: 20px; text-align: center; }
+.un34t-usos .un34t-uso__in:has(> span:empty) { padding-bottom: 0; }
+.un34t-usos .un34t-uso__in > span:empty { display: none; }
+.un34t-usos .un34t-uso__in > b:has(+ span:empty) { display: grid; align-content: center; height: 100%; margin: 0; }
+
+/* ---------- Conversación ---------- */
+.un34t-escenario { display: flex; align-items: flex-end; gap: 10px; }
+.un34t-actor { display: none; }
+.un34t-dialogo { flex: 1; min-width: 0; display: grid; gap: 14px; }
+.un34t-dialogo > * { position: relative; width: fit-content; max-width: 96%; padding-left: 62px; }
+.un34t-dialogo > .un34t-otro { justify-self: end; padding: 0 62px 0 0; }
+.un34t-dialogo > *::before { content: ""; position: absolute; left: 0; bottom: 0; width: 52px; height: 52px; border-radius: 50%; background: var(--cara-a) 50% 50% / cover, #f7e6c4; box-shadow: 0 0 0 3px #ffd873, 0 6px 14px rgba(5, 2, 20, .4); }
+.un34t-dialogo > .un34t-otro::before { left: auto; right: 0; background-image: var(--cara-b); }
+.un34t-dialogo .un34t-dice { border-radius: 24px 24px 24px 6px; background: #fff; box-shadow: var(--sombra); }
+.un34t-dialogo .un34t-otro .un34t-dice { border-radius: 24px 24px 6px 24px; background: linear-gradient(150deg, #d5ffe6, #a4efc9); }
+.un34t-dialogo .un34t-dice__in { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 12px 13px 12px 20px; }
+.un34t-dialogo b { font: 700 18px/1.4 var(--ui-font, system-ui); color: var(--tinta); }
+.un34t-dialogo em { display: block; font: 600 15px/1.35 var(--ui-font, system-ui); color: var(--suave); }
+.un34t-dialogo small { display: block; margin-top: 3px; font-weight: 700; font-size: 16px; line-height: 1.4; color: #a50d27; }
+.un34t-dialogo .vt-zh .un34t-dice__in { font-size: 20px; }
+
+/* ---------- Reglas ---------- */
+.un34t-reglas { display: grid; gap: 12px; }
+.un34t-reglas .un34t-regla__in { position: relative; display: block; padding: 15px 20px 15px 54px; border-radius: 20px; font: 600 18px/1.55 var(--ui-font, system-ui); color: var(--tinta); background: #fff; box-shadow: var(--sombra); }
+.un34t-reglas .un34t-regla__in::before { content: ""; position: absolute; left: 22px; top: 23px; width: 13px; height: 13px; border-radius: 4px; transform: rotate(45deg); background: linear-gradient(135deg, #ffc94f, #e0243f); }
+.un34t-reglas .un34t-regla__in > b { font-weight: 800; color: #a50d27; }
+.un34t-reglas .vt-zh .un34t-regla__in { box-shadow: none; }
+
+/* ---------- Avisos ---------- */
+.un34t-aviso { --t: #b06a00; --f: #fff3cf; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; padding: 18px; border-radius: 24px; background: var(--f); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--t) 34%, #fff), var(--sombra); }
+.un34t-aviso.error { --t: #cf1734; --f: #ffeaec; }
+.un34t-aviso.tip { --t: #0a7a56; --f: #e3faee; }
+.un34t-aviso__icono { grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 15px; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--t) 80%, #fff), var(--t)); box-shadow: 0 5px 10px color-mix(in srgb, var(--t) 40%, transparent); }
+.un34u .un34t-aviso__tit { align-self: center; font-weight: 800; font-size: 20px; line-height: 1.3; color: var(--t); }
+.un34t-aviso > .vt, .un34t-aviso > .vt-solo { grid-column: 2; }
+.un34t-aviso .un34t-aviso__linea { font: 600 17.5px/1.55 var(--ui-font, system-ui); color: var(--tinta); }
+.un34u .ud .un34t-aviso__linea:is(.bien, .mal) { padding: 9px 14px; border-radius: 13px; font-weight: 700; }
+.un34u .ud .un34t-aviso__linea.bien { color: #0b5b3b; background: #d3f6e1; }
+.un34u .ud .un34t-aviso__linea.mal { color: #a50d27; background: #ffd3d9; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+
+/* Tabla con mucho texto: una ficha por fila */
+.un34t-filas { display: grid; gap: 16px; }
+.un34t-filas dl { margin: 0; overflow: hidden; border-radius: 24px; background: #fff; box-shadow: var(--sombra); }
+.un34t-filas dl > div { padding: 11px 20px; }
+.un34t-filas dt { font: 700 14.5px/1.3 var(--ui-font, system-ui); color: #2f62d9; }
+.un34t-filas dd { margin: 1px 0 0; font: 700 18px/1.4 var(--ui-font, system-ui); color: var(--tinta); }
+.un34t-filas dl > div:first-child { display: flex; align-items: baseline; gap: 8px; background: linear-gradient(115deg, #2f62d9, #3a1f9c); }
+.un34t-filas dl > div:first-child :is(dt, dd) { font: 800 22px/1.2 var(--ui-font, system-ui); color: #fff; }
+
+@media (hover: hover) {
+  .un34t-cap :is(.un34t-fichas, .un34t-usos, .un34t-cambios) .vt { transition: translate 260ms cubic-bezier(.3, 1.6, .5, 1), rotate 260ms; }
+  .un34t-cap :is(.un34t-fichas, .un34t-usos, .un34t-cambios) .vt:hover { translate: 0 -8px; rotate: -.6deg; }
+}
+
+/* ---------- Pantallas anchas ---------- */
+@container un34sala (max-width: 619.9px) {
+  .un34t-fichas:not(.placas) { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .un34t-fichas:not(.placas) :is(.un34t-ficha, .un34t-ficha__in) { min-height: 140px; }
+  .un34t-fichas .un34t-ficha { border-radius: 20px; }
+  .un34t-fichas .un34t-ficha__in b { font-size: 16.5px; }
+}
+@container un34sala (min-width: 620px) {
+  .un34t-usos:is([data-n="2"], [data-n="3"]), .un34t-cambios:is([data-n="2"], [data-n="3"]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+  [data-n="2"] > * { width: calc((100% - 18px) / 2); }
+  [data-n="3"] > * { width: calc((100% - 36px) / 3); }
+  @container un34sala (max-width: 719.9px) { [data-n="3"] > * { width: calc((100% - 18px) / 2); } }
+  .un34t-usos[data-n]:not([data-n="1"]) :is(.vt-giro, .un34t-uso, .un34t-uso__in), .un34t-cambios[data-n]:not([data-n="1"]) :is(.vt-giro, .un34t-cambio, .un34t-cambio__in) { height: 100%; }
+  .un34t-cambios b { font-size: 31px; }
+  .un34t-fichas { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+  .un34t-fichas > * { width: 158px; }
+  .un34t-fichas.placas > * { flex: 0 1 auto; width: auto; min-width: 150px; max-width: 100%; }
+  .un34t-fichas.placas .un34t-ficha__in { padding-inline: 22px; }
+  .un34t-fichas.placas .un34t-ficha__in:has(img) { flex-direction: row; gap: 12px; text-align: left; }
+  .un34t-fichas.placas img + .un34t-ficha__txt { align-items: flex-start; }
+  .un34t-dialogo { gap: 18px; }
+  .un34t-dialogo b { font-size: 20px; }
+  .un34t-filas dl { display: grid; grid-template-columns: 1fr 1fr; }
+  .un34t-filas dl > div:first-child { grid-column: 1 / -1; }
+}
+/* Los dos personajes, en pie, acompañan la conversación mientras se lee */
+@container un34sala (min-width: 780px) {
+  .un34t-actor { flex: none; position: sticky; bottom: 0; display: block; width: 128px; height: 320px; background: var(--pj-a) 50% 100% / contain no-repeat; filter: drop-shadow(0 14px 16px rgba(5, 2, 20, .5)); }
+  .un34t-actor.b { background-image: var(--pj-b); }
+  .un34t-dialogo { align-self: center; padding-bottom: 40px; }
+  .un34t-dialogo > *, .un34t-dialogo > .un34t-otro { padding: 0; }
+  .un34t-dialogo > *::before { display: none; }
+}
+@container un34sala (min-width: 1040px) { .un34t-actor { width: 150px; height: 360px; } }

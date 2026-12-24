@@ -1,0 +1,53 @@
+/* Las piezas entran en escena al llegar a ellas (donde el navegador lo sabe hacer; si no, están puestas) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .un34t-cap__cab { animation: un34-llega linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .un34t-actor { animation: un34-asoma linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    .un34t-cap :is(.un34t-fichas, .un34t-usos, .un34t-cambios, .un34t-dialogo) > * { animation: un34-pieza linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+    .un34t-dialogo > .un34t-otro { --dx: 12px; }
+    .un34t-dialogo > * { --dx: -12px; }
+  }
+}
+@keyframes un34-llega { from { transform: perspective(900px) translateY(40px) rotateX(-24deg); opacity: .2; } }
+@keyframes un34-asoma { from { transform: translateY(60px); opacity: 0; } }
+@keyframes un34-pieza { from { transform: perspective(700px) translate(var(--dx, 0), 34px) rotateX(-30deg) scale(.9); opacity: .1; } }
+
+/* ---------- El mundo por capas (Mundo.jsx) ---------- */
+.un34m { container-type: size; position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
+.un34m::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28, 4, 8, .62), transparent 22%, transparent 74%, rgba(28, 4, 8, .6)); }
+/* Al leer anochece: el paisaje se oscurece y las fichas brillan */
+.un34m::before { content: ""; position: absolute; z-index: 1; inset: 0; opacity: .12; background: linear-gradient(180deg, var(--noche), color-mix(in srgb, var(--noche) 62%, transparent) 50%, color-mix(in srgb, var(--noche) 78%, transparent)); transition: opacity 900ms ease; }
+.un34m[data-leyendo]::before { opacity: 1; }
+.un34m { --noche: #0c1f4d; }
+.un34m[data-nivel="A2"] { --noche: #431035; }
+.un34m[data-nivel="B1"] { --noche: #0b0c36; }
+.un34m[data-nivel="B2"] { --noche: #04342f; }
+.un34m-escena { position: absolute; top: 0; left: 50%; width: max(100cqw, 172cqh); height: 100%; margin-left: calc(max(100cqw, 172cqh) / -2); }
+.un34m-escena img { position: absolute; display: block; }
+.un34m-cielo { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.un34m-capa { left: -3%; width: 106%; transform: translate(calc(var(--mx, 0) * var(--z) * -9%), calc(var(--my, 0) * var(--z) * -7%)) scale(calc(1 + var(--s, 0) * var(--z))); transform-origin: 50% 30%; }
+.un34m-aire { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; }
+.un34m-nube { width: 26%; top: 6%; animation: un34-nube 70s linear infinite; }
+.un34m-nube.nube1 { width: 34%; top: 17%; animation-duration: 105s; animation-delay: -60s; }
+@keyframes un34-nube { from { left: -36%; } to { left: 104%; } }
+.un34m-vuela { position: absolute; width: 7%; aspect-ratio: 120 / 70; top: 24%; animation: un34-vuela 34s linear infinite; }
+.un34m-vuela.un34m-b { width: 4.6%; top: 16%; animation-duration: 46s; animation-delay: -19s; }
+.un34m-vuela img { inset: 0; width: 100%; animation: un34-ala 900ms steps(1) infinite; }
+.un34m-vuela img + img { animation-delay: -450ms; }
+@keyframes un34-vuela { from { left: 106%; } to { left: -12%; transform: translateY(-9cqh); } }
+@keyframes un34-ala { 0% { opacity: 1; } 50% { opacity: 0; } }
+.un34m-cuelga { top: -3%; left: 31%; width: 9%; transform-origin: 50% 0; animation: un34-cuelga 4.5s ease-in-out infinite alternate; }
+.un34m-cuelga.un34m-b { left: 91%; width: 7%; animation-delay: -2s; }
+@keyframes un34-cuelga { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.un34m-planta { bottom: -3%; width: 26%; transform-origin: 50% 100%; animation: un34-cuelga 7s ease-in-out infinite alternate; }
+.un34m-planta.un34m-der { right: 1%; }
+.un34m-planta.un34m-izq { left: 25%; width: 15%; }
+.un34m-rama { top: -4%; left: 24%; width: 19%; transform-origin: 50% 0; animation: un34-cuelga 8s ease-in-out infinite alternate; }
+.un34m-navega { top: 71%; width: 19%; animation: un34-navega 60s linear infinite alternate; }
+@keyframes un34-navega { from { left: 30%; } to { left: 74%; } }
+.un34m-camina { top: 60%; width: 24%; animation: un34-camina 90s linear infinite; }
+@keyframes un34-camina { from { left: -26%; } to { left: 104%; } }
+@media (prefers-reduced-motion: reduce) {
+  .un34m *, .un34t-rotulo, .un34t-presenta > *, .un34t-portada__mono, .un34t-ficha__in > img { animation: none; }
+  .un34m::before { transition: none; }
+}

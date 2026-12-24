@@ -132,6 +132,17 @@ function FichaVocab({ x, tr, i, placa }) {
 }
 
 // Frase o ejemplo: un bocadillo, como lo diría alguien
+/** Conversación: en pantallas anchas, los dos personajes en pie a los lados; en las demás, su cara junto a cada frase. */
+export function Dialogo({ children }) {
+  return (
+    <div className="un34t-escenario">
+      <i className="un34t-actor a" aria-hidden="true" />
+      <div className="gx-grid un34t-dialogo">{children}</div>
+      <i className="un34t-actor b" aria-hidden="true" />
+    </div>
+  );
+}
+
 export function Bocadillo({ texto, tr, i }) {
   const [, dicho, nota] = texto.match(/^(.*\S)\s*[（(]([^）)]{3,})[）)]$/) || [null, texto, ""];
   const entera = /^[«"“][^»"”]*[»"”]$/.test(dicho) ? dicho.slice(1, -1) : dicho;
@@ -271,22 +282,45 @@ function Paso({ x, z, n }) {
   );
 }
 
+// «Lo hago por ti. / Gracias por venir.» y «Son las tres. Hoy es lunes.» → cada frase en su renglón
+function renglones(def) {
+  const barra = def.split(/\s+\/\s+/);
+  if (barra.length > 1 && barra.every((x) => /\s/.test(x.trim()))) return barra;
+  if (/^[A-ZÁÉÍÓÚÑ¿¡][^.!?]*[.!?]$/.test(def) && def.length < 48) return [def];
+  const puntos = def.match(/[^.!?]+[.!?]+(?=\s|$)/g) || [];
+  return puntos.length > 1 && puntos.length < 6 && puntos.join("").length >= def.length - 1 && puntos.every((x) => x.length < 48) ? puntos.map((x) => x.trim()) : null;
+}
+
 function Definicion({ x: item, tr, z, i }) {
   // Sin definición, lo que lleva entre paréntesis («coloquial, España») es lo que va debajo
   const nota = !item.def && !item.sub && item.term.match(/^([^()]{2,}?)\s+\(([^()]{4,})\)$/);
   const x = nota ? { ...item, term: nota[1], def: nota[2].charAt(0).toUpperCase() + nota[2].slice(1) } : item;
+  const lineas = x.def && !item.cita ? renglones(x.def) : null;
+  const tocada = React.useRef(null); // el renglón que se acaba de tocar es el que suena
   return (
     <Volteable
       cara="un34t-uso"
       style={{ "--i": i }}
-      onToque={() => speak(sinParentesis(x.term).replace(/\s*[+[].*$/, ""))}
+      onToque={() => {
+        speak(tocada.current || sinParentesis(x.term).replace(/\s*[+[].*$/, ""));
+        tocada.current = null;
+      }}
       es={
         <span className="un34t-uso__in">
           <b>
             <Rico t={x.term} />
           </b>
           <span>
-            {x.def && <Rico t={x.def} />}
+            {lineas
+              ? lineas.map((l) => (
+                  <span key={l} className="un34t-renglon" onPointerDown={() => (tocada.current = sinParentesis(l))}>
+                    <span>
+                      <Rico t={l} />
+                    </span>
+                    <Altavoz />
+                  </span>
+                ))
+              : x.def && <Rico t={x.def} />}
             {x.sub?.length > 0 && (
               <ul className="ud-sub">
                 {x.sub.map((s, k) => (
@@ -366,6 +400,27 @@ const Celda = ({ c }) => (/^-[a-záéíóúñ]+$/i.test(c) ? <span className="ud
 export function TablaConj({ filas }) {
   if (!filas?.length) return null;
   const [cab, ...cuerpo] = filas;
+  // Una tabla con mucho texto no cabe en ninguna pantalla: cada fila pasa a ser una ficha
+  const ancho = cab.reduce((suma, _, i) => suma + Math.max(...filas.map((r) => (r[i] || "").length)), 0);
+  if (cab.length > 3 && ancho > 90)
+    return (
+      <div className="un34t-filas">
+        {cuerpo.map((r, k) => (
+          <dl key={k}>
+            {r.map((c, n) => (
+              <div key={n}>
+                <dt>
+                  <Rico t={cab[n]} />
+                </dt>
+                <dd>
+                  <Celda c={c} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ))}
+      </div>
+    );
   return (
     <div className="ud-tabla-marco gx-tabla-marco">
       <table className="ud-tabla gx-tabla">
@@ -501,7 +556,9 @@ function Bloque({ b, z, ctx }) {
     return <Volteable cara="gx-pares-cara" es={<Pares items={b.items} trs={trs} />} zh={z?.items ? <Pares items={z.items} /> : null} />;
   }
   if (b.type === "list") {
-    const tipo = b.tipo || tipoLista(b, ctx.enEjemplos);
+    const propio = b.tipo || tipoLista(b, ctx.enEjemplos);
+    // Una lista de palabras sueltas («comer», «beber») no es una conversación
+    const tipo = propio === "frases" && b.items.every((x) => /^\p{L}+$/u.test(limpio(x.raw ?? x.term))) ? "vocab" : propio;
     const trs = traducciones(b.items, z?.items);
     const zi = (k) => z?.items?.[k] || null;
     if (tipo === "vocab") {
@@ -517,11 +574,11 @@ function Bloque({ b, z, ctx }) {
     }
     if (tipo === "frases")
       return (
-        <div className="gx-grid un34t-dialogo">
+        <Dialogo>
           {b.items.map((x, k) => (
             <Bocadillo key={k} texto={limpio(x.raw ?? x.term)} tr={trs[k]} i={(b.inicio || 0) + k} />
           ))}
-        </div>
+        </Dialogo>
       );
     if (tipo === "conj")
       return (

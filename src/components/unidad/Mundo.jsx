@@ -1,6 +1,7 @@
 // v34 · El mundo del nivel, por capas, detrás de la guía: invierno en Pekín, atardecer en el desierto, Shanghái de noche
 // y los ríos de Guilin. La cámara entra en el paisaje a medida que se lee (--s, de 0 a 1, lo pone SalaGuia).
 import * as React from "react";
+import { Aire } from "./Aire.jsx";
 
 // [capa, alto a la que empieza (% del alto), cuánto se acerca al leer]
 const CAPAS = {
@@ -41,6 +42,7 @@ export const Escena = React.memo(function Escena({ nivel, ref }) {
           ),
         )}
       </div>
+      <Aire nivel={n} />
     </div>
   );
 });

@@ -6,7 +6,7 @@ import * as React from "react";
 import { CheckIcon, ChevronDownIcon, PointerIcon } from "lucide-react";
 import { analizarTeoria, emparejar, soloEspanol } from "../teoria.js";
 import { EJEMPLOS } from "../teoria-tipos.js";
-import { Bocadillo, GuiaBloques, NUM_ZH } from "../GuiaBloques.jsx";
+import { Bocadillo, Dialogo, GuiaBloques, NUM_ZH } from "../GuiaBloques.jsx";
 import { CabeceraCapitulo, FinGuia, Guia, Portada, parejaDe, portadaDe } from "../Portada.jsx";
 import { Escena } from "../Mundo.jsx";
 import { useLanguage } from "../../../lib/i18n.jsx";
@@ -36,21 +36,21 @@ function capitulosDe(original, punto, tr) {
   return lista.map((l, i) => ({ ...l, p: portadaDe(l), id: `${punto}-${i}`, num: i, ultima: i === lista.length - 1 }));
 }
 
-const cara = (c, k) => `url("${new URL(`./dialogo/cara-${parejaDe(c.punto + c.num)[k]}.webp`, document.baseURI).href}")`;
+const cara = (c, k, tipo = "cara") => `url("${new URL(`./dialogo/${tipo}-${parejaDe(c.punto + c.num)[k]}.webp`, document.baseURI).href}")`;
 
 const Capitulo = React.memo(function Capitulo({ c }) {
   const { p } = c;
   return (
     <section className="un34t-cap" data-cap={c.id} data-tipo={p.tipo} aria-label={p.titulo}>
       <CabeceraCapitulo p={p} n={c.num} titulo={p.titulo === c.t.titulo ? null : p.titulo} semilla={c.punto + c.num} />
-      <div className="gx-cuerpo" lang="es" style={{ "--cara-a": cara(c, 0), "--cara-b": cara(c, 1) }}>
+      <div className="gx-cuerpo" lang="es" style={{ "--cara-a": cara(c, 0), "--cara-b": cara(c, 1), "--pj-a": cara(c, 0, "pj"), "--pj-b": cara(c, 1, "pj") }}>
         {p.resto.length > 0 && <GuiaBloques bloques={p.resto} seccion={-1} enEjemplos={p.tipo === "frases"} />}
         {c.ejemplos?.length > 0 && (
-          <div className="gx-grid un34t-dialogo">
+          <Dialogo>
             {c.ejemplos.map((e, i) => (
               <Bocadillo key={i} texto={e.espanol} tr={e.chino} i={i} />
             ))}
-          </div>
+          </Dialogo>
         )}
       </div>
     </section>
@@ -100,6 +100,7 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
     // Con la portada fuera de la vista, Wukong se pasa a la columna del índice
     const portada = [...el.querySelectorAll(".un34t-portada")].some((x) => x.getBoundingClientRect().bottom > marco.top + 120 && x.getBoundingClientRect().top < marco.bottom - 120);
     el.closest(".un34t-sala").toggleAttribute("data-leyendo", !portada);
+    escena.current?.toggleAttribute("data-leyendo", !portada && !abajo);
     setFin(abajo);
     setK(abajo ? lista.length - 1 : n);
     if (hilo.current) hilo.current.style.transform = `scaleX(${s})`;
