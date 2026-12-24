@@ -17,14 +17,14 @@ const base = process.argv[2] || "http://127.0.0.1:5200/#";
     return { p, aviso, veces, cargas, texto: (await p.locator("main").last().innerText().catch(() => "")).length };
   };
   await Promise.all([
-    abrir("/memoria", /\/MemoriaPage-[^/]+\.js/, (n) => n === 1).then((a) => di(!a.aviso && a.texto > 50 && a.cargas === 1, `corte suelto: se reintenta (${a.veces} peticiones)`)),
+    abrir("/memoria", /\/MemoriaPage-[^/]+\.js/, (n) => n === 1).then((a) => di(!a.aviso && a.veces > 1 && a.texto > 50 && a.cargas === 1, `corte suelto: se reintenta (${a.veces} peticiones)`)),
     abrir("/tv", /\/TvPage-[^/]+\.js/, () => true, 30000).then(async (a) => {
       di(a.aviso === 1 && a.cargas === 2, `fichero perdido: recarga una vez y avisa (${a.cargas} cargas, aviso ${a.aviso})`);
       di((await a.p.locator("nav, aside").count()) > 0, "el menú sigue en pantalla");
       await a.p.evaluate(() => (location.hash = "#/consejos")); await a.p.waitForTimeout(3000);
       di(!(await a.p.locator(".wk-barrera").count()), "al cambiar de sección desaparece el aviso");
     }),
-    abrir("/consejos", /\/ObjetoBolsa-[^/]+\.js/, () => true).then((a) => di(!a.aviso && a.texto > 50, "sin el adorno 3D la pantalla se ve igual")),
+    abrir("/consejos", /\/ObjetoBolsa-[^/]+\.js/, () => true).then((a) => di(!a.aviso && a.veces > 0 && a.texto > 50, "sin el adorno 3D la pantalla se ve igual")),
   ]);
   await nav.close(); process.exit(mal ? 1 : 0);
 })();
