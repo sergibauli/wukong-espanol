@@ -1,0 +1,121 @@
+/* v34 · Vídeos: «El salto en la nube». Escenario oscuro con la esfera armilar y, al lado, la hoja de canales. */
+/* parchment.css empapela con !important todo hijo directo de <main>; aquí se ve la laca del marco */
+html body .light-page.light-legacy main > .re34-videos { background: none !important; box-shadow: none !important; border: 0 !important; margin: 16px 24px 0; }
+.re34-videos { display: grid; gap: 16px; }
+.re34-videos__escenario { position: relative; min-width: 0; isolation: isolate; }
+/* carta celeste apenas grabada detrás del instrumento */
+.re34-videos__escenario::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 46%; width: min(118%, 900px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 176, 84, .2), rgba(255, 120, 60, .07) 38%, transparent 60%), repeating-radial-gradient(circle, transparent 0 58px, rgba(242, 193, 78, .1) 58px 59px), repeating-conic-gradient(rgba(242, 193, 78, .11) 0 .22deg, transparent .22deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 35%, transparent 70%); mask: radial-gradient(circle, #000 35%, transparent 70%); }
+.re34-videos__titulo { position: relative; z-index: 2; pointer-events: none; }
+.re34-videos__titulo h1 { font: 700 26px/1.2 Cinzel, "Songti SC", "Noto Serif SC", serif; color: #ffe6ae; background: none; text-shadow: 0 2px 10px rgba(20, 0, 4, .6); }
+.re34-videos__titulo h1 span { font: 600 20px/1 var(--kai); color: var(--oro); white-space: nowrap; }
+.re34-videos__titulo p { margin-top: 4px; font-size: 14px; color: var(--suave); text-shadow: 0 1px 6px rgba(20, 0, 4, .8); }
+.re34-videos__titulo p span { white-space: nowrap; }
+.tres-globo { cursor: grab; touch-action: pan-y; border-radius: 24px; }
+.tres-globo:active { cursor: grabbing; }
+.re34-videos__plano { width: 100%; height: 100%; }
+.tres-globo:not(.fallo) .re34-videos__plano { opacity: .55; }
+
+.re34-videos__paises { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 5px; border-radius: 16px; background: rgba(30, 3, 9, .72); box-shadow: inset 0 0 0 1px var(--hilo); }
+.re34-videos__paises button { position: relative; display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; column-gap: 7px; min-height: 56px; padding: 6px 8px; border: 0; border-radius: 11px; background: none; color: var(--claro); cursor: pointer; transition: background .16s, transform .14s var(--curva); }
+.re34-videos__paises button:active { transform: scale(.96); }
+.re34-videos__paises b { font-size: 15px; font-weight: 700; line-height: 1.25; text-align: left; }
+.re34-videos__paises small { grid-column: 2; font-size: 13px; line-height: 1.3; color: var(--suave); text-align: left; white-space: nowrap; }
+.re34-videos__paises i { align-self: center; grid-row: span 2; width: 14px; height: 15px; border-radius: 45%; background: linear-gradient(90deg, #6f0a13, #c4172a 50%, #6f0a13); box-shadow: 0 -2px 0 -0.5px var(--oro-osc), 0 2px 0 -0.5px var(--oro-osc); transition: background .3s, box-shadow .3s; }
+.re34-videos__paises [aria-pressed="true"] { background: rgba(242, 193, 78, .17); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .6); }
+.re34-videos__paises [aria-pressed="true"] i { background: linear-gradient(90deg, #ff7a24, #ffd873 50%, #ff7a24); box-shadow: 0 -2px 0 -0.5px var(--oro), 0 2px 0 -0.5px var(--oro), 0 0 14px 4px rgba(255, 138, 44, .65); }
+.re34-videos__paises [data-vacio] i { background: #4a2a2c; }
+.re34-videos__paises [data-vacio] b { color: var(--suave); font-weight: 500; }
+
+.re34-videos__panel { min-width: 0; color: var(--tinta); background: linear-gradient(180deg, #fdf6e6, var(--papel) 30%, #f6e8ca); border-radius: 20px; box-shadow: 0 24px 60px rgba(16, 0, 4, .45), inset 0 1px 0 #fff; }
+.re34-videos__cabeza { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 10px 12px; padding: 20px 22px 14px; }
+.re34-videos__cabeza h2 { font: 700 21px/1.25 var(--letra); color: var(--laca); background: none; animation: re34-videos-llega .3s var(--curva); }
+.re34-videos__cabeza h2 span { font-size: 16px; font-weight: 600; color: var(--tinta-2); white-space: nowrap; }
+.re34-videos__cabeza > p { font-size: 14px; color: var(--tinta-2); white-space: nowrap; }
+.re34-videos__niveles { grid-column: 1 / -1; display: grid; grid-template-columns: 1.7fr repeat(4, 1fr); padding: 3px; border-radius: 12px; background: rgba(107, 74, 48, .13); }
+.re34-videos__niveles button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 10px; background: none; color: var(--tinta); font-size: 15px; font-weight: 700; cursor: pointer; transition: background .16s, color .16s, transform .14s; }
+.re34-videos__niveles button:active { transform: scale(.96); }
+.re34-videos__niveles span { font-weight: 500; }
+.re34-videos__niveles small { font-size: 13px; font-weight: 500; color: var(--tinta-2); }
+.re34-videos__niveles [data-vacio] { color: #775c45; font-weight: 500; }
+.re34-videos__niveles [aria-pressed="true"] { background: var(--laca); color: #fff4da; box-shadow: 0 2px 6px rgba(60, 0, 10, .35); }
+.re34-videos__niveles [aria-pressed="true"] small { color: #ffdf9c; }
+
+.re34-videos__lista { outline: none; }
+.re34-videos__lista ul { animation: re34-videos-llega .3s var(--curva); }
+@keyframes re34-videos-llega { from { opacity: 0; transform: translateX(18px); } }
+.re34-videos__canal { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; padding: 16px 22px; border-top: 1px solid var(--hilo-papel); }
+.re34-videos__nivel { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; font: 700 18px/1 Cinzel, serif; color: #fff7e2; background: var(--jade); box-shadow: inset 0 0 0 1.5px rgba(255, 240, 200, .35), inset 0 -8px 12px rgba(0, 0, 0, .16); }
+.re34-videos__nivel[data-nivel="A2"] { background: #17607a; }
+.re34-videos__nivel[data-nivel="B1"] { background: #8a5208; }
+.re34-videos__nivel[data-nivel="B2"] { background: var(--laca); }
+.re34-videos__que h3 { font: 700 17px/1.3 var(--letra); color: var(--tinta); }
+.re34-videos__quien span { white-space: nowrap; }
+.re34-videos__quien { font-size: 14px; font-weight: 600; color: #8f0c21; }
+.re34-videos__oiras { margin-top: 4px !important; font: 400 16px/1.45 var(--lectura); color: #4a3020; text-wrap: pretty; }
+.re34-videos__ir { display: flex; align-items: center; gap: 6px; margin: 8px 0 0 -2px; }
+.re34-videos__ir a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; border-radius: 10px; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .14s var(--curva), background .16s; }
+.re34-videos__ir a:active { transform: scale(.96); }
+.re34-videos__ir span { font-weight: 500; }
+.re34-videos__ver { padding: 0 16px 0 13px; color: #fff4da; background: var(--laca); }
+.re34-videos__suyo { padding: 0 12px; color: var(--laca); }
+@media (hover: hover) { .re34-videos__ver:hover { background: #ab1029; } .re34-videos__suyo:hover { background: rgba(143, 12, 33, .08); } .re34-videos__paises button:hover:not([aria-pressed="true"]) { background: rgba(242, 193, 78, .08); } }
+
+.re34-videos__vacio { display: grid; justify-items: center; gap: 14px; padding: 56px 24px; text-align: center; color: var(--tinta-2); }
+.re34-videos__vacio svg { width: 92px; height: 52px; color: #b98a3a; }
+.re34-videos__vacio b, .re34-videos__vacio span { display: block; }
+.re34-videos__vacio b { font-size: 17px; color: var(--tinta); }
+.re34-videos__vacio button { min-height: 44px; padding: 0 18px; border: 1.5px solid var(--laca); border-radius: 10px; background: none; color: var(--laca); font-size: 15px; font-weight: 700; cursor: pointer; }
+.re34-videos__vacio button span { display: inline; font-weight: 500; }
+.re34-videos__pie { padding: 14px 22px 16px; border-top: 1px solid var(--hilo-papel); }
+.re34-videos__pie .re34-principal { width: 100%; }
+.re34-videos__pie .re34-principal span { font-weight: 600; }
+.re34-videos__pie p { margin-top: 10px; font-size: 13px; color: var(--tinta-2); text-align: center; }
+
+/* Tableta y PC: la hoja tiene su propio scroll y la página no se mueve */
+@media (min-width: 768px) {
+  .re34-videos { height: calc(var(--alto) - 16px); min-height: 560px; }
+  .re34-videos__escenario { display: flex; flex-direction: column; min-height: 0; }
+  .re34-videos__titulo { position: absolute; left: 4px; top: 2px; }
+  .re34-videos__globo { flex: 1; min-height: 0; }
+  .re34-videos__panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .re34-videos__lista { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(143, 12, 33, .35) transparent; }
+}
+@media (min-width: 1024px) { .re34-videos { grid-template-columns: minmax(0, 1fr) minmax(400px, 470px); gap: 24px; } }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .re34-videos { grid-template-rows: minmax(0, 1.08fr) minmax(0, 1fr); }
+  .re34-videos__lista ul { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .re34-videos__globo { margin-top: 34px; }
+  .re34-videos__canal { grid-template-columns: 42px minmax(0, 1fr); gap: 11px; padding: 16px 14px; }
+  .re34-videos__nivel { width: 42px; height: 42px; font-size: 16px; }
+  .re34-videos__ver { padding: 0 11px 0 9px; }
+  .re34-videos__suyo { padding: 0 6px; }
+  .re34-videos__suyo svg { display: none; }
+  .re34-videos__canal:nth-child(even) { border-left: 1px solid var(--hilo-papel); }
+  .re34-videos__pie { display: flex; align-items: center; gap: 18px; padding-block: 12px; }
+  .re34-videos__pie .re34-principal { width: auto; }
+  .re34-videos__pie p { margin: 0; flex: 1; }
+  .re34-videos__pie p span { white-space: nowrap; }
+}
+
+/* Móvil: globo compacto arriba y la hoja debajo, con el nivel siempre a mano */
+@media (max-width: 767px) {
+  html body .light-page.light-legacy main > .re34-videos { margin: 8px 12px 0; }
+  .re34-videos { gap: 10px; }
+  .re34-videos__titulo { display: flex; flex-wrap: wrap; align-items: baseline; padding: 2px 6px 0; }
+  .re34-videos__titulo h1 { font-size: 20px; }
+  .re34-videos__titulo h1 span { font-size: 17px; }
+  .re34-videos__titulo p { margin-top: 1px; font-size: 13px; line-height: 1.4; }
+  .re34-videos__globo { height: clamp(200px, 31dvh, 290px); margin-top: -4px; }
+  .re34-videos__paises { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .re34-videos__paises::-webkit-scrollbar { display: none; }
+  .re34-videos__paises button { flex: none; min-height: 50px; padding: 4px 11px; }
+  .re34-videos__panel { border-radius: 18px; }
+  .re34-videos__cabeza { padding: 11px 14px 10px; gap: 6px; }
+  .re34-videos__cabeza h2 { font-size: 18px; }
+  .re34-videos__canal { grid-template-columns: 42px minmax(0, 1fr); gap: 12px; padding: 12px 14px; }
+  .re34-videos__nivel { width: 42px; height: 42px; font-size: 16px; }
+  .re34-videos__suyo { padding: 0 8px; }
+  .re34-videos__pie { padding: 14px 14px 18px; }
+}
