@@ -40,10 +40,14 @@ export function ImprimirExamen({ numero, clase, varias, titulo }) {
   );
 }
 
-export function SalaExamen({ mod, plus, numero, clase, varias, titulo, parte, setParte, modoInicial, cuaderno }) {
+export function SalaExamen({ mod, plus, numero, clase, varias, titulo, parte, setParte, modoInicial, clasesHechas, cuaderno }) {
+  // Los minijuegos de la unidad solo tienen enlace directo (?tab=juegos): quien llega por él ve su segmento
+  const conJuegos = React.useRef(false);
+  conJuegos.current ||= parte === "juegos";
   const opciones = [
     { id: "examen", es: "Examen", zh: "考试" },
     { id: "descubre", es: plus?.lectura ? "Lectura" : "Frases", zh: plus?.lectura ? "阅读与文化" : "常用句" },
+    ...(conJuegos.current ? [{ id: "juegos", es: "Juegos", zh: "游戏" }] : []),
     { id: "imprimir", es: "En papel", zh: "打印" },
   ];
   return (
@@ -55,7 +59,7 @@ export function SalaExamen({ mod, plus, numero, clase, varias, titulo, parte, se
         <React.Suspense fallback={<p className="un34u-vacio">Cargando… · 加载中</p>}>
           {parte === "descubre" && <ModuloDescubre key={`descubre-${clase}`} numero={numero} plus={plus} clase={clase} showChinese={false} />}
           {parte === "juegos" && <ModuloJuegos vocabulario={mod.vocabulario || []} moduloId={mod.id} />}
-          {parte === "examen" && <ModuloExamen numero={numero} moduloId={mod.id} clase={varias ? clase : null} modoInicial={modoInicial} />}
+          {parte === "examen" && <ModuloExamen numero={numero} moduloId={mod.id} clase={varias ? clase : null} modoInicial={modoInicial} clasesHechas={clasesHechas} />}
           {parte === "imprimir" && (
             <div className="un34u-papeles">
               <ImprimirExamen numero={numero} clase={clase} varias={varias} titulo={titulo} />

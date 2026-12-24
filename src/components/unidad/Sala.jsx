@@ -9,9 +9,9 @@ import { useModalAccesible } from "../../lib/useModalAccesible.js";
 import { EscenaSala } from "./EscenasSala.jsx";
 import { Hojas } from "./Fachada.jsx";
 import { cruzarPuerta } from "./entrarSala.js";
-import { SALAS, salaDe } from "./salas.js";
+import { salaDe } from "./salas.js";
 
-function Interior({ s, paso, hecho, alSalir, children }) {
+function Interior({ s, hecho, alSalir, children }) {
   return (
     <>
       <EscenaSala sala={s.id} />
@@ -27,7 +27,7 @@ function Interior({ s, paso, hecho, alSalir, children }) {
             {s.es} <span lang="zh">{s.zh}</span>
           </h2>
           <p>
-            Paso {paso} de 6 · {s.lugar} <span lang="zh">{s.lugarZh}</span>
+            {s.lugar} <span lang="zh">{s.lugarZh}</span>
           </p>
         </div>
         {hecho && (
@@ -45,8 +45,6 @@ function Interior({ s, paso, hecho, alSalir, children }) {
     </>
   );
 }
-
-const pasoDe = (id) => SALAS.findIndex((x) => x.id === id) + 1;
 
 /** Teléfono: `origen` = rect del vano por el que se entra (null si se llega por enlace o desde otra sala). */
 export function SalaCapa({ sala, origen, hecho, rectDe, onCerrada, children }) {
@@ -73,7 +71,7 @@ export function SalaCapa({ sala, origen, hecho, rectDe, onCerrada, children }) {
   return createPortal(
     <div className="light-page" style={{ display: "contents" }}>
     <div ref={raiz} className="un34u un34u-sala un34u-sala--capa gm-no-adapt" data-sala={sala} style={{ "--muro": s.muro, "--luz": s.luz }} role="dialog" aria-modal="true" aria-label={`${s.es} · ${s.zh}`}>
-      <Interior key={sala} s={s} paso={pasoDe(sala)} hecho={hecho} alSalir={salir}>
+      <Interior key={sala} s={s} hecho={hecho} alSalir={salir}>
         {children}
       </Interior>
     </div>
@@ -93,7 +91,7 @@ export function SalaFija({ sala, hecho, children }) {
   }, [sala]);
   return (
     <section ref={raiz} className="un34u-sala un34u-sala--fija" data-sala={sala} style={{ "--muro": s.muro, "--luz": s.luz }}>
-      <Interior key={sala} s={s} paso={pasoDe(sala)} hecho={hecho}>
+      <Interior key={sala} s={s} hecho={hecho}>
         {children}
       </Interior>
     </section>

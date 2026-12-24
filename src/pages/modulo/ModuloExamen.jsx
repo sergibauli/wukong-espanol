@@ -20,7 +20,7 @@ const MODOS = {
  * - «Examen de la unidad»: todas las clases; con 80 o más la unidad (y todas sus clases) queda completada.
  * onTerminar(resultado, { modo, clase }) avisa a la página (p. ej. para ofrecer la clase siguiente).
  */
-export default function ModuloExamen({ numero, moduloId, clase = null, modoInicial, onTerminar }) {
+export default function ModuloExamen({ numero, moduloId, clase = null, modoInicial, onTerminar, clasesHechas = true }) {
   const clases = clasesDe(numero);
   const total = clases.length;
   const info = clase ? clases.find((c) => c.n === Number(clase)) : null;
@@ -101,7 +101,8 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
           sello: `第${info.n}课`,
           es: `Examen de la clase ${info.n}`,
           zh: `第${info.n}课小测验`,
-          detalle: info.titulo,
+          detalle: `${info.titulo}. Solo lo de esta clase.`,
+          detalleZh: `${info.tituloChino} · 只考本课内容`,
         }
       : null,
     {
@@ -110,6 +111,8 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
       es: "Examen de la unidad",
       zh: "单元考试",
       detalle: total > 1 ? `Las ${total} clases juntas: vocabulario, gramática, uso de la lengua y una lectura.` : "Vocabulario, gramática, uso de la lengua y una lectura.",
+      detalleZh: total > 1 ? `全部${total}课的内容：词汇、语法、语言运用和阅读` : "词汇、语法、语言运用和阅读",
+      nota: total > 1 && !clasesHechas ? "Mejor después de las clases · 建议先完成课程" : null,
     },
   ].filter(Boolean);
 
@@ -128,6 +131,8 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
               <b>{o.es}</b>
               <i lang="zh">{o.zh}</i>
               <small>{o.detalle}</small>
+              <small lang="zh">{o.detalleZh}</small>
+              {o.nota && <em>{o.nota}</em>}
             </span>
             <i className="un34u-prueba__marca" aria-hidden="true">
               {modo === o.key && <CheckIcon size={16} strokeWidth={3.5} />}

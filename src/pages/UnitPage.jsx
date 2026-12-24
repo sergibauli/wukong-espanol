@@ -188,8 +188,11 @@ function Unidad({ numero, meta }) {
     }
     let vivo = true;
     if (nuevo) setRecien(nuevo);
+    // La gota de oro solo sube si el porcentaje sube de verdad; un sello sin avance (guía, diálogos…) se estampa y ya
+    const sube = progreso.pct > pct;
     const desde = document.querySelector(`#tab-${nuevo || "lecciones"} .un34u-vano`);
     const t = setTimeout(() => {
+      if (!sube) return setPct(progreso.pct);
       volarOro(desde, refMedallon.current).then(() => {
         if (!vivo) return;
         setPct(progreso.pct);
@@ -272,7 +275,7 @@ function Unidad({ numero, meta }) {
   // Botón principal: la lección que toca o, si la clase está hecha, la clase siguiente
   const cta = !mod
     ? { texto: "Cargando…", zh: "加载中", accion: null }
-    : nextIdx >= 0
+    : nextIdx >= 0 && !estado.completada
       ? { texto: `${nextIdx === 0 ? "Empezar" : "Continuar"}: ${LESSON_META[nextIdx].es}`, zh: `${nextIdx === 0 ? "开始" : "继续"}：${LESSON_META[nextIdx].zh}`, accion: () => abrirLeccion(nextIdx) }
       : siguienteClase && !siguienteClase.completada
         ? { texto: `Empezar la clase ${siguienteClase.n}`, zh: `开始第${siguienteClase.n}课`, accion: () => irAClase(siguienteClase.n) }
@@ -294,7 +297,7 @@ function Unidad({ numero, meta }) {
       </>
     )
   ) : visible === "palabras" ? (
-    <SalaPalabras key={clase} vocabulario={mod.vocabulario || []} amplio={amplio} siguiente={siguiente} />
+    <SalaPalabras key={clase} vocabulario={mod.vocabulario || []} siguiente={siguiente} />
   ) : visible === "lecciones" ? (
     <SalaLecciones hechas={hechas} listo={Boolean(mod)} onAbrir={abrirLeccion} siguiente={siguiente} />
   ) : visible === "dialogos" ? (
@@ -327,7 +330,7 @@ function Unidad({ numero, meta }) {
       siguiente={siguiente}
     />
   ) : (
-    <SalaExamen mod={mod} plus={plus} numero={numero} clase={clase} varias={varias} titulo={info?.titulo} parte={parte} setParte={setParte} modoInicial={modoExamen} cuaderno={<BandaCuaderno modulo={modCompleto} plus={plusCompleto} nivel={meta.nivel} clase={clase} varias={varias} />} />
+    <SalaExamen clasesHechas={progreso.completadas >= progreso.total} mod={mod} plus={plus} numero={numero} clase={clase} varias={varias} titulo={info?.titulo} parte={parte} setParte={setParte} modoInicial={modoExamen} cuaderno={<BandaCuaderno modulo={modCompleto} plus={plusCompleto} nivel={meta.nivel} clase={clase} varias={varias} />} />
   );
 
   const portada = (
@@ -344,10 +347,11 @@ function Unidad({ numero, meta }) {
       late={late}
       onElegir={irAClase}
       onFinal={abrirFinal}
+      hoja={!amplio}
     />
   );
   const fachada = (
-    <Fachada forma={!amplio ? "pisos" : enColumna ? "columna" : "calle"} nivel={meta.nivel} estados={estadosEstables} activa={visible} toca={nextIdx >= 0 ? "lecciones" : (SALAS.find((s) => !estadosEstables[s.id].hecho) || SALAS[5]).id} recien={recien} onEntrar={entrar} />
+    <Fachada forma={!amplio ? "pisos" : enColumna ? "columna" : "calle"} nivel={meta.nivel} estados={estadosEstables} activa={visible} toca={!estado.completada && nextIdx >= 0 ? "lecciones" : null} recien={recien} onEntrar={entrar} />
   );
   const secundario = (
     <MasUnidad
@@ -370,20 +374,25 @@ function Unidad({ numero, meta }) {
   return (
     <LightShell>
       <div className={`un34u un34u-pagina gm-no-adapt ${amplio ? "amplia" : "movil"}`} data-nivel={meta.nivel}>
-        {portada}
         {amplio ? (
           <>
-            <div className="un34u-mesa">
-              {fachada}
-              <SalaFija sala={visible} hecho={estados[visible].hecho}>
-                {contenido}
-              </SalaFija>
+            <div className="un34u-escenario">
+              {portada}
+              <div className="un34u-mesa">
+                {fachada}
+                <SalaFija sala={visible} hecho={estados[visible].hecho}>
+                  {contenido}
+                </SalaFija>
+              </div>
             </div>
             {secundario}
           </>
         ) : (
           <>
-            {fachada}
+            <div className="un34u-escenario">
+              {portada}
+              {fachada}
+            </div>
             <button type="button" className="un34u-masboton" onClick={() => setMas(true)} aria-haspopup="dialog">
               <MoreHorizontalIcon size={22} aria-hidden="true" /> Cuaderno y más · <span lang="zh">学习册与更多</span>
             </button>

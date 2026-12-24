@@ -129,11 +129,15 @@ export function SalaPractica({ mod, nivel, numero, clase, tipos, setTipos, reto,
       <div className="un34u-herramientas">
         <Segmentos opciones={PARTES} valor={parte} onCambio={setParte} etiqueta="Partes de la práctica · 练习部分" />
       </div>
-      <div className="un34u-cuerpo" key={parte}>
+      <div className={`un34u-cuerpo un34u-${parte === "juegos" ? "partida" : parte === "ejercicios" ? "ejercicios" : "taller"}`} key={parte}>
         {parte === "ejercicios" && (
           <>
             <p className="un34u-pista">
-              <b>{elegidos} ejercicios elegidos</b> · cambian de orden en cada intento · <span lang="zh">每次顺序都不同</span>
+              <b>{elegidos} ejercicios elegidos</b>
+              <span>
+                {" "}
+                · cambian de orden en cada intento · <span lang="zh">每次顺序都不同</span>
+              </span>
             </p>
             <Tipos mod={mod} tipos={tipos} setTipos={setTipos} />
             <button type="button" className="un34u-reto" disabled={reto} onClick={onReto}>

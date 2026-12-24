@@ -130,7 +130,7 @@ function Mazo({ lista, i, setI, repaso }) {
   );
 }
 
-function Fila({ v, repaso, activa, onElegir }) {
+function Fila({ v, repaso, activa, conEjemplo, onElegir }) {
   const [vista, setVista] = React.useState(false);
   React.useEffect(() => setVista(false), [repaso]);
   const tapada = repaso && !vista;
@@ -150,6 +150,7 @@ function Fila({ v, repaso, activa, onElegir }) {
           <small lang="zh" className={tapada ? "tapada" : ""}>
             {tapada ? "？？" : v.chino}
           </small>
+          {conEjemplo && v.ejemplo && <q>{v.ejemplo}</q>}
         </span>
         <Volume2Icon size={18} aria-hidden="true" />
       </button>
@@ -157,7 +158,24 @@ function Fila({ v, repaso, activa, onElegir }) {
   );
 }
 
-export function SalaPalabras({ vocabulario, amplio, siguiente }) {
+// Mazo y lista a la vez solo si la sala tiene sitio: con el menú lateral abierto puede ser tan estrecha como un teléfono
+function useAncho(ref, minimo, inicial) {
+  const [ancho, setAncho] = React.useState(inicial);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const medir = () => setAncho(el.clientWidth >= minimo);
+    medir();
+    const ojo = new ResizeObserver(medir);
+    ojo.observe(el);
+    return () => ojo.disconnect();
+  }, []);
+  return ancho;
+}
+
+export function SalaPalabras({ vocabulario, siguiente }) {
+  const cuerpo = React.useRef(null);
+  const amplio = useAncho(cuerpo, 620, false);
   const [vista, setVista] = React.useState("mazo");
   const [repaso, setRepaso] = React.useState(false);
   const [i, setI] = React.useState(0);
@@ -198,12 +216,12 @@ export function SalaPalabras({ vocabulario, amplio, siguiente }) {
           {repaso ? <EyeOffIcon size={18} aria-hidden="true" /> : <EyeIcon size={18} aria-hidden="true" />} Repaso · <span lang="zh">复习</span>
         </button>
       </div>
-      <div className={`un34u-cuerpo un34u-palabras ${amplio ? "dos" : vista}`}>
+      <div ref={cuerpo} className={`un34u-cuerpo un34u-palabras ${amplio ? "dos" : vista}`}>
         {conMazo && <Mazo lista={vocabulario} i={i} setI={setI} repaso={repaso} />}
         {conLista && (
           <ul className="un34u-lista">
             {vocabulario.map((v, j) => (
-              <Fila key={v.id || v.espanol} v={v} repaso={repaso} activa={amplio && i === j} onElegir={amplio ? () => setI(j) : undefined} />
+              <Fila key={v.id || v.espanol} v={v} repaso={repaso} activa={amplio && i === j} conEjemplo={!amplio} onElegir={amplio ? () => setI(j) : undefined} />
             ))}
           </ul>
         )}

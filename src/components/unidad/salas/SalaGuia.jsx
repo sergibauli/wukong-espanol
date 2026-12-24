@@ -105,16 +105,12 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
     ojo.observe(el);
     return () => ojo.disconnect();
   }, []);
-  // Con la letra definitiva cambian los altos: se vuelve a medir una vez
-  const [conLetra, setConLetra] = React.useState(() => document.fonts?.status !== "loading");
+  // Cada letra se descarga al pintarse por primera vez, y con ella cambian los altos: al llegar se vuelve a medir
+  const [conLetra, otraLetra] = React.useReducer((n) => n + 1, 0);
   React.useEffect(() => {
-    if (conLetra) return undefined;
-    let vivo = true;
-    document.fonts.ready.then(() => vivo && setConLetra(true));
-    return () => {
-      vivo = false;
-    };
-  }, [conLetra]);
+    document.fonts?.addEventListener?.("loadingdone", otraLetra);
+    return () => document.fonts?.removeEventListener?.("loadingdone", otraLetra);
+  }, []);
 
   // En pantallas anchas la lámina es un libro abierto: dos páginas
   const libro = Boolean(caja && caja.w >= 860);
@@ -123,7 +119,8 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
   const ancho = libro ? (util - 48) / 2 : util;
   const previstas = React.useMemo(() => {
     if (!caja) return [];
-    const alto = Math.max(180, caja.h - 42);
+    // Algo más de lo que cabe: lo que se pase se vuelve a partir midiéndolo, y así ninguna lámina queda a medias
+    const alto = Math.max(180, caja.h - 42) * 1.12;
     // El título del punto cruza las dos páginas: su alto se descuenta dos veces
     const medida = libro ? { alto: (alto - 10) * 1.86, cabecera: 148 } : { alto, cabecera: 74 };
     return teoria.flatMap((original, punto) => {
@@ -160,7 +157,7 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
     let pendiente = null; // lo que sobró de la lámina anterior
     laminas.forEach((x, i) => {
       const m = medidas[i];
-      const partes = m.sobra > 6 && vuelta < 12 ? partirLamina(x, Math.max(0.1, m.cabe), ancho) : null;
+      const partes = m.sobra > 3 && vuelta < 12 ? partirLamina(x, Math.max(0.1, m.cabe), ancho) : null;
       if (pendiente) {
         const junta = vuelta < 5 && !partes && x.bloques && pendiente.l.bloques && x.punto === pendiente.l.punto && pendiente.alto < m.libre;
         lista.push(junta ? unirLaminas(pendiente.l, x) : pendiente.l);
@@ -193,7 +190,7 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
   const [resto, setResto] = React.useState(false);
   const quedaTexto = () => {
     const el = tira.current?.children[k];
-    return Boolean(el && el.scrollHeight - el.clientHeight - el.scrollTop > 10);
+    return Boolean(el && el.scrollHeight - el.clientHeight - el.scrollTop > 3);
   };
   const mirar = () => {
     if (midiendo || !l) return;

@@ -75,6 +75,6 @@ export function estadoSalas({ mod, numero, clase, estado, lessons, leidos, histo
     lecciones: { hecho: estado.hechas === 5, cuenta: `${estado.hechas}/5 hechas` },
     dialogos: { hecho: escenas.length > 0 && vistas === escenas.length, cuenta: !escenas.length ? "Sin diálogos" : vistas ? `${vistas}/${escenas.length} vistos` : plural(escenas.length, "escena", "escenas") },
     practica: { hecho: Boolean(lessons?.[practica]), cuenta: plural(ejercicios, "ejercicio", "ejercicios") },
-    examen: { hecho: (nota ?? 0) >= 80, cuenta: nota != null ? `Nota ${nota}` : "80 para aprobar" },
+    examen: { hecho: (nota ?? 0) >= 80, cuenta: nota != null ? `Nota ${nota}` : "80 o más" },
   };
 }
