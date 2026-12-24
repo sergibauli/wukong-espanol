@@ -116,7 +116,7 @@ for i,(yf,sw,sp) in enumerate(GR):
     P_=np.array([(-1.75,yf-run-.3,z+.12),(1.75,yf-run-.3,z+.12),(1.75,yf-.3,zt+.1),(-1.75,yf-.3,zt+.1)]);ad('talla',(P_,np.array([(0,1,2,3)]),np.array([(0,0),(3.5,0),(3.5,5.2),(0,5.2)])))
     for q in(-1.86,1.86):ad('marmol',tubo([(q,yf-run-.35,z+.1),(q,yf-.3,zt+.12)],.13,8))
     for q in(-1,1):bar((q*AE,yf-run-.3,z+.05),(q*AE,yf-.3,zt+.05),1.55,False);ad('marmol',(lambda V:(V,np.array([(0,1,2),(3,5,4),(0,3,4,1)][:2]) ,None))(np.array([(q*(AE+.2),yf-run-.6,z),(q*(AE+.2),yf-.2,z),(q*(AE+.2),yf-.2,zt),(q*(AE-.2),yf-run-.6,z),(q*(AE-.2),yf-.2,z),(q*(AE-.2),yf-.2,zt)])))
-IT=img_h('talla',relieve(640,950,1,1.9,.25,.075,95));IC=img_h('dragon',relieve(640,1380,4,2.6,.25,.078,130))
+IT=img_h('talla',relieve())
 def tx(m,im,sx,sy):t=m.n('TexImage',i={0:m.n('Mapping',i={0:m.n('TexCoord').outputs['UV'],'Scale':(sx,sy,1)}).outputs[0]});t.image=im;return t.outputs[0]
 def _talla(m):
     h=tx(m,IT,1/3.5,1/5.2);c=m.mix(m.ma('MULTIPLY',rui(m,3,6),.35),m.rampa(h,[(.0,'#6a5f58'),(.25,'#a89c8c'),(.7,'#eee5d4')]),srgb('#8f8478'));return pr(m,Base_Color=c,Roughness=.4,Normal=bump(m,h,1.,.16))
@@ -182,10 +182,9 @@ zv=float(a_mundo(.5,.045 if not MOVIL else .05,yp).z)
 def viga2(z,hh,g,y,rep):t=caja(20,g,hh,0,0,0);v=t[0];ad('pintura2',(v+[0,y,z],t[1],np.stack([v[:,0]/rep,v[:,2]/hh],1)))
 viga2(zv,.62,.4,yp,1.25);viga2(zv+.70,.9,.5,yp,1.9)
 for u,v0,r,y in(((.052,.13,.30,6.2),(.945,.13,.30,6.2)) if not MOVIL else ((.13,.12,.20,6.),(.87,.12,.20,6.))):p=a_mundo(u,v0-.10,y);cuelga(p.x,y,p.z,r,float(p.z-a_mundo(u,v0,y).z),26)
-def _dragon(m):
-    h=tx(m,IC,1.,1/4.45);k=mr(m,h,.06,.16);d=rui(m,12,6,(1,1,.3));c=m.mix(k,m.rampa(d,[(.35,'#5a0808'),(.62,'#a01a14')]),m.rampa(h,[(.15,'#8a4c10'),(.5,'#e0a040'),(.9,'#ffd880')]))
-    return pr(m,Base_Color=c,Metallic=m.ma('MULTIPLY',k,.85),Roughness=m.ma('MULTIPLY_ADD',d,.25,.18),Coat_Weight=.4,Coat_Roughness=.12,Normal=bump(m,h,.9,.035))
-MT['rojo2']=mate('rojo2',_dragon,0);MT['pintura2']=mPin
+def _laca(m):
+    d=rui(m,5,6,(1,1,.12));f=rui(m,40,4,(1,1,.05));return pr(m,Base_Color=m.rampa(d,[(.3,'#6a0c0a'),(.55,'#96180f'),(.75,'#ab2417')]),Roughness=m.ma('MULTIPLY_ADD',d,.22,.20),Coat_Weight=.45,Coat_Roughness=.14,Normal=bump(m,f,.25,.004))
+MT['rojo2']=mate('rojo2',_laca,0);MT['pintura2']=mPin
 for k,q in L.items():v,f,u=une(q);o=pon(geo(k,v,f,MT[k],u));k in('marmol','contra','pintura','rojo','oro','teja','pintura2') and setattr(o.modifiers.new('e','EDGE_SPLIT'),'split_angle',.75)
 # golondrinas del atardecer
 mNeg=mate('negro',lambda m:pr(m,Base_Color=srgb('#0c0a14'),Roughness=.8))
