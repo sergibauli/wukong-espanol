@@ -1,11 +1,22 @@
 import * as React from "react";
 import { CheckIcon, ChevronRightIcon, GraduationCapIcon, TargetIcon } from "lucide-react";
+import { useParams } from "react-router";
 import TextoDele from "../../dele/TextoDele.jsx";
 import { CuotaIA } from "../../ui/CuotaIA.jsx";
 import { ReyMono, Rollo, Zh } from "./Marco.jsx";
+import "../../../styles/v34-dele-nueva-vida.css";
 
 // Prueba de escritura: se escribe sobre el pergamino pautado; el encargo y los puntos de la consigna, en el tablero.
 const ACENTOS = "áéíóúüñ¿¡";
+/** Tras un punto, un «¿» o al empezar, la letra del teclado va en mayúscula */
+const empiezaFrase = (antes) => /(^|[.!?…]\s+|[¿¡]|\n\s*)$/.test(antes);
+// Conectores por nivel, para enlazar las ideas (solo en práctica)
+const CONECTORES = {
+  A1: [["y", "和"], ["pero", "但是"], ["porque", "因为"], ["también", "也"], ["después", "然后"]],
+  A2: [["además", "此外"], ["por eso", "所以"], ["primero", "首先"], ["luego", "然后"], ["al final", "最后"], ["cuando", "当……时"]],
+  B1: [["sin embargo", "然而"], ["por un lado", "一方面"], ["por otro lado", "另一方面"], ["aunque", "虽然"], ["así que", "因此"], ["en mi opinión", "在我看来"]],
+  B2: [["no obstante", "尽管如此"], ["por lo tanto", "因此"], ["en cuanto a", "关于"], ["es decir", "也就是说"], ["a pesar de", "尽管"], ["en conclusión", "总之"]],
+};
 
 /** Inserta donde está el cursor, sin perder el foco ni el «deshacer» del navegador */
 function insertar(campo, letra, onValor) {
@@ -14,7 +25,7 @@ function insertar(campo, letra, onValor) {
   if (document.execCommand?.("insertText", false, letra)) return;
   const { selectionStart: a, selectionEnd: z, value } = campo;
   onValor(value.slice(0, a) + letra + value.slice(z));
-  requestAnimationFrame(() => campo.setSelectionRange(a + 1, a + 1));
+  requestAnimationFrame(() => campo.setSelectionRange(a + letra.length, a + letra.length));
 }
 
 /** Lo que pide la tarea. Los puntos los marca el alumno: la app no comprueba si están escritos. */
@@ -76,8 +87,25 @@ export function PanelEscritura({ onRubrica, onModelo }) {
   );
 }
 
-export function PergaminoEscrito({ tareas, activa, onTarea, valor, onValor, etiqueta, onEncargo, hechos, puntos }) {
+export function PergaminoEscrito({ tareas, activa, onTarea, valor, onValor, etiqueta, onEncargo, hechos, puntos, modoExamen }) {
   const campo = React.useRef(null);
+  const [mayus, setMayus] = React.useState(() => empiezaFrase(valor));
+  const mirarCursor = (e) => setMayus(empiezaFrase(e.target.value.slice(0, e.target.selectionStart)));
+  // «Guardado» sale cuando se deja de escribir un momento
+  const [escribe, setEscribe] = React.useState(false);
+  React.useEffect(() => {
+    if (!escribe) return;
+    const t = window.setTimeout(() => setEscribe(false), 900);
+    return () => window.clearTimeout(t);
+  }, [escribe, valor]);
+  const { level } = useParams();
+  const conectores = modoExamen === false ? CONECTORES[String(level).toUpperCase()] : null;
+  const poner = (palabra) => {
+    const c = campo.current;
+    const antes = c.value.slice(0, c.selectionStart);
+    const frase = empiezaFrase(antes);
+    insertar(c, `${antes && !/[\s¿¡(]$/.test(antes) ? " " : ""}${frase ? palabra[0].toUpperCase() + palabra.slice(1) : palabra} `, onValor);
+  };
   return (
     <>
       <button type="button" className="de34n-pide" onClick={onEncargo} aria-haspopup="dialog">
@@ -95,11 +123,20 @@ export function PergaminoEscrito({ tareas, activa, onTarea, valor, onValor, etiq
                 Tarea {i + 1} <Zh>任务{i + 1}</Zh>{t.hecha && <CheckIcon size={16} strokeWidth={3.2} aria-label="corregida · 已批改" />}
               </button>
             ))}
-            <small>Se guarda solo <Zh>自动保存</Zh></small>
+            <small className="de34n-guarda" data-escribe={escribe || undefined}>{valor && !escribe ? <><CheckIcon size={15} strokeWidth={3.2} aria-hidden="true" /> Guardado <Zh>已保存</Zh></> : <>Se guarda solo <Zh>自动保存</Zh></>}</small>
           </div>
-          <textarea ref={campo} value={valor} onChange={(e) => onValor(e.target.value)} placeholder="Escribe aquí tu texto en español… 在此用西班牙语写作…" aria-label={etiqueta} spellCheck={false} autoCapitalize="sentences" lang="es" />
+          <textarea ref={campo} value={valor} onChange={(e) => { onValor(e.target.value); setEscribe(true); }} onSelect={mirarCursor} placeholder="Escribe aquí tu texto en español… 在此用西班牙语写作…" aria-label={etiqueta} spellCheck={false} autoCapitalize="sentences" lang="es" />
+          {conectores && (
+            <div className="de34n-conectores" role="group" aria-label="Conectores para enlazar ideas · 连接词">
+              {conectores.map(([es, zh]) => (
+                <button key={es} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => poner(es)} aria-label={`Escribir «${es}» · ${zh}`}>
+                  {es} <Zh>{zh}</Zh>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="de34n-acentos" role="group" aria-label="Letras del español · 西语字母">
-            {[...ACENTOS].map((c) => (
+            {[...(mayus ? ACENTOS.toUpperCase() : ACENTOS)].map((c) => (
               <button key={c} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => insertar(campo.current, c, onValor)} aria-label={`Escribir ${c}`}>{c}</button>
             ))}
           </div>
@@ -115,7 +152,7 @@ export function ReglaPalabras({ palabras, minimo, maximo, children }) {
   const pct = (v) => `${Math.min(100, (v / tope) * 100)}%`;
   const [es, zh, tono] = minimo && palabras < minimo ? [`faltan ${minimo - palabras}`, "还差", "corto"] : maximo && palabras > maximo ? [`sobran ${palabras - maximo}`, "超出", "largo"] : ["extensión correcta", "字数合适", "bien"];
   return (
-    <section className="de34n-atril de34n-palabras" aria-label="Palabras · 字数">
+    <section className="de34n-atril de34n-palabras" data-tono={tono} aria-label="Palabras · 字数">
       <p className="de34n-num" aria-live="polite">
         <b>{palabras}</b>
         <span>{palabras === 1 ? "palabra" : "palabras"} <Zh>词</Zh><br /><em data-tono={tono}>{es} <Zh>{zh}</Zh></em></span>
@@ -125,6 +162,7 @@ export function ReglaPalabras({ palabras, minimo, maximo, children }) {
           {minimo > 0 && <i className="meta" style={{ left: pct(minimo), width: `calc(${pct(maximo || minimo)} - ${pct(minimo)} + 3px)` }} />}
           <i className="lleva" style={{ width: pct(palabras) }} />
         </div>
+        {minimo > 0 && tono === "bien" && <b className="de34n-justo" lang="zh-CN" translate="no">好</b>}
         {minimo > 0 && <em style={{ left: `calc((${pct(minimo)} + ${pct(maximo || minimo)}) / 2)` }}>{minimo}{maximo && maximo !== minimo ? `–${maximo}` : ""} <Zh>词</Zh></em>}
       </div>
       {children}
