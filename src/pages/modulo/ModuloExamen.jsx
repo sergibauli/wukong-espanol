@@ -5,7 +5,6 @@ import { ExamRunner } from "../../components/exam/ExamRunner.jsx";
 import { generateExam, saveExamResult } from "../../lib/examGenerator.js";
 import { recordModuleScore, completeModule, recordClassScore, completeClass } from "../../lib/progress.js";
 import { clasesDe } from "../../lib/clases.js";
-import { BotonImprimir } from "../../components/impresion/BotonImprimir.jsx";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../../styles/v12-clases.css";
 
@@ -68,12 +67,6 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
     sello: deClase ? "课" : "单",
     codigo: `Unidad ${numero}${deClase ? ` · Clase ${deClase}` : ""}`,
   });
-  const fuenteImpresion = async () => {
-    const examen = await generar();
-    const deClase = examen.config?.clase;
-    const extra = impresionDe(deClase);
-    return { tipo: "generado", examen, extra: { ...extra, titulo: deClase && info ? info.titulo : undefined } };
-  };
 
   if (exam) {
     const deClase = exam.config?.clase;
@@ -109,8 +102,6 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
           es: `Examen de la clase ${info.n}`,
           zh: `第${info.n}课小测验`,
           detalle: info.titulo,
-          detalleZh: info.tituloChino,
-          nota: "Solo lo de esta clase · 只考本课内容",
         }
       : null,
     {
@@ -119,67 +110,51 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
       es: "Examen de la unidad",
       zh: "单元考试",
       detalle: total > 1 ? `Las ${total} clases juntas: vocabulario, gramática, uso de la lengua y una lectura.` : "Vocabulario, gramática, uso de la lengua y una lectura.",
-      detalleZh: total > 1 ? `全部${total}课的内容` : "词汇、语法、语言运用和阅读",
-      nota: "Con 80 o más, unidad completada · 80分以上完成本单元",
     },
   ].filter(Boolean);
 
   return (
-    <div className="cls-examen gm-no-adapt">
-      <div className="cls-examen-cab">
-        <span className="cls-examen-sello" translate="no">
-          考
-        </span>
-        <div>
-          <h3>Examen · 考试</h3>
-          <p>
-            Cada examen es distinto. Con 80 o más, lo que examinas queda completado.
-            <span className="cls-zh">每次都是新试卷，80分以上即完成。</span>
-          </p>
-        </div>
-      </div>
-
-      <div className="cls-examen-opciones" role="radiogroup" aria-label="Tipo de examen">
+    <div className="un34u-prueba">
+      <p className="un34u-pista">
+        <b>Con 80 o más, completado.</b> Cada examen es distinto · <span lang="zh">80分以上即完成，每次都是新试卷</span>
+      </p>
+      <div className="un34u-prueba__tipos" role="radiogroup" aria-label="Tipo de examen · 考试类型">
         {opciones.map((o) => (
-          <button key={o.key} type="button" role="radio" aria-checked={modo === o.key} className={`cls-examen-opcion ${modo === o.key ? "on" : ""}`} onClick={() => elegirModo(o.key)}>
-            <span className="cls-examen-opcion-sello" translate="no">
+          <button key={o.key} type="button" role="radio" aria-checked={modo === o.key} onClick={() => elegirModo(o.key)}>
+            <span className="un34u-prueba__sello" translate="no" aria-hidden="true">
               {o.sello}
             </span>
-            <span className="cls-examen-opcion-txt">
+            <span>
               <b>{o.es}</b>
-              <i>{o.zh}</i>
+              <i lang="zh">{o.zh}</i>
               <small>{o.detalle}</small>
-              {o.detalleZh && <small className="cls-zh">{o.detalleZh}</small>}
-              <em>{o.nota}</em>
             </span>
-            <span className="cls-examen-check" aria-hidden="true">
+            <i className="un34u-prueba__marca" aria-hidden="true">
               {modo === o.key && <CheckIcon size={16} strokeWidth={3.5} />}
-            </span>
+            </i>
           </button>
         ))}
       </div>
-
-      <div className="cls-examen-pie">
-        <div className="cls-examen-num" aria-label="Número de preguntas">
-          {MODOS[modo].preguntas.map((n) => (
-            <button key={n} type="button" className={preguntas === n ? "on" : ""} onClick={() => setPreguntas(n)}>
-              {n} preguntas · {n}题
-            </button>
-          ))}
-          <span className="cls-examen-tiempo">
-            <ClockIcon size={15} /> ~{Math.round(preguntas * 1.3)} min
-          </span>
-        </div>
-        <div className="cls-examen-botones">
-          <button className="cls-btn-laca" onClick={empezar} disabled={cargando}>
-            <SparklesIcon size={18} /> {cargando ? "Generando… · 生成中…" : "Empezar examen · 开始考试"}
+      <div className="un34u-prueba__largo" role="group" aria-label="Número de preguntas · 题数">
+        {MODOS[modo].preguntas.map((n) => (
+          <button key={n} type="button" aria-pressed={preguntas === n} onClick={() => setPreguntas(n)}>
+            <b>{n} preguntas</b>
+            <small>
+              <ClockIcon size={14} aria-hidden="true" /> {Math.round(n * 1.3)} min · {n}题
+            </small>
           </button>
-          <BotonImprimir fuente={fuenteImpresion} title="Genera un examen nuevo para imprimir · 生成新试卷并打印" />
-          <Link className="cls-btn-papel" to="/examenes/generador">
-            <Wand2Icon size={17} /> Varios módulos · 多单元
-          </Link>
-        </div>
+        ))}
       </div>
+      <button type="button" className="un34u-btn un34u-prueba__empezar" onClick={empezar} disabled={cargando}>
+        <SparklesIcon size={20} aria-hidden="true" />
+        <span>
+          <b>{cargando ? "Generando…" : "Empezar examen"}</b>
+          <small lang="zh">{cargando ? "生成中…" : "开始考试"}</small>
+        </span>
+      </button>
+      <Link className="un34u-enlace" to="/examenes/generador">
+        <Wand2Icon size={18} aria-hidden="true" /> Examen de varios módulos · 多单元
+      </Link>
     </div>
   );
 }

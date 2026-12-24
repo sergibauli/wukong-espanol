@@ -215,8 +215,7 @@ html.marco-app .pv-root { min-height: calc(100vh - 28px - var(--wk-barra)); }
 html.marco-app .light-page .tutor { height: calc(100vh - var(--wk-barra)); }
 /* Barras pegajosas de las páginas: se paran debajo de la barra */
 html.marco-app :is(.rn-niveles, .tn-ancla) { top: var(--wk-barra); }
-html.marco-app :is(.ud .ud-pestanas, .dx-barra, .unit-jump) { top: calc(var(--wk-barra) + 8px); }
-html.marco-app .ud .ud-indice { top: calc(var(--wk-barra) + 90px); }
+html.marco-app :is(.dx-barra) { top: calc(var(--wk-barra) + 8px); }
 html.marco-app :is(.xm-bar.is-sticky, .jd-familias, .pron-families) { top: calc(var(--wk-barra) + 14px); }
 /* Navidad: la nieve no cae sobre exámenes ni partidas y es más tenue sobre el texto */
 html.marco-app .nv-nieve { opacity: .5; }

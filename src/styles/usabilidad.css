@@ -206,7 +206,6 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
   .dx-buscar.dx-buscar input { min-height: 0; }
   .dx-sorpresa.dx-sorpresa { min-width: 44px; }
   main input[type="search"], main input[placeholder^="Buscar"] { min-height: 44px; }
-  .ud-btn-laca.ud-btn-laca { min-height: 44px; }
 }
 
 /* ---------- Elegir unidad de un juego · móvil en horizontal (844×390) ----------
