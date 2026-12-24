@@ -194,6 +194,8 @@ def pinta(M):
     luces = vdesenfoca(luces, 6)
     base_rio = agua_noche(L, rio_y0, rio_y1, "#1e2858", "#0a1430", glow=(500, rio_y0, 600, "#4a3a6a", 0.4))
     rio_c = mezcla(base_rio, ref_rgb[sy, sx] * 0.35, (ref_a[sy, sx] * 0.6)[..., None])
+    # la fachada del Bund es muy clara: su reflejo se templa y se deshace en vetas hacia la derecha, sin corte vertical
+    luces = np.minimum(luces, 0.3) * (1 - suave(250, 520, X + (L.ruido(14, 37, aniso=(4.0, 0.35)) - 0.5) * 260) * (X < 620) * 0.9)[..., None]
     rio_c = np.clip(rio_c + luces * 0.8, 0, 1)
     C.pon(rio_c, ((Y >= rio_y0) & (Y < rio_y1 + 30)).astype(np.float32) * suave(rio_y1 + 30, rio_y1, Y))
     niebla(C, yb - 10, 26, "#5a4a7a", 0.45, 33)

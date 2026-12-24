@@ -16,7 +16,6 @@
 .r3-on .ruta-camino > .ruta-node-wrap.done, .r3-on .ruta-camino > .ruta-node-wrap.open { z-index: 4; }
 .r3-on .ruta-camino > .rp-cofre { z-index: 2; }
 .r3-on .ruta-camino > .ruta-node-wrap.actual { z-index: 8; }
-.r3-on .ruta-camino > .rv { transform-origin: 0 0; will-change: transform; z-index: 9; }
 
 /* Sombras de contacto en el suelo (la inclinación las aplasta en elipse), al lado contrario de la luz del nivel */
 .r3-sombra { position: absolute; z-index: 1; width: 104px; height: 70px; margin: -22px 0 0 -52px; border-radius: 50%; pointer-events: none;
@@ -95,7 +94,6 @@
 .rt22 .ruta-camino .rp-cofre .rp-moneda::after { height: 54px; bottom: -4px; }
 
 /* ---------- Rey Mono en el camino, hacia la siguiente clase ---------- */
-.r3-on .rv.reposa::after { bottom: -2%; width: 70%; height: 14%; }
 
 /* ---------- Estandarte de la unidad: placa de laca con grosor, que se descuelga al entrar ---------- */
 .r3-on .ruta-unit .ru-estandarte { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -10px 18px rgba(0,0,0,.28), 0 0 0 1.5px #6e4210, 0 7px 0 -1px #3b2416, 0 9px 0 -1px #c8961e, 0 22px 30px rgba(20,8,0,.45) !important; }
@@ -108,17 +106,7 @@
 @keyframes r3Descuelga { from { transform: perspective(900px) rotateX(-62deg); opacity: .2; } to { transform: perspective(900px) rotateX(0deg); opacity: 1; } }
 
 /* ---------- Pestañas de nivel: «2/54 clases · 课» también en el móvil ---------- */
-@media (max-width: 700px) {
-  .light-page .rt22 .rh-textos small { top: 4px; right: 3px; font-size: 11px !important; text-align: right; line-height: 1.05; }
-  .light-page .rt22 .rh-textos small span { display: block !important; margin-top: 1px; font-size: 9px !important; letter-spacing: 0; white-space: nowrap; }
-}
 
-/* ---------- Botón de inclinación del móvil (opcional; iOS pide permiso) ---------- */
-.r3-inclinar { position: relative; z-index: 6; display: flex; align-items: center; gap: 6px; margin: 4px 12px 8px auto; padding: 6px 12px 6px 6px; border: 0; border-radius: 99px; cursor: pointer;
-  font: 800 12px/1 var(--rt-ui, system-ui); color: #fff3d6; background: linear-gradient(180deg, rgba(60,30,10,.85), rgba(30,14,4,.85)); box-shadow: 0 0 0 1.5px #c8961e, 0 3px 8px rgba(0,0,0,.35); }
-.r3-inclinar span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 900 11px/1 var(--rt-ui, system-ui); color: #5e0614; background: radial-gradient(circle at 35% 30%, #fff3c4, #f2c14e 60%, #a8741e); }
-.r3-inclinar i { font: 700 13px "STKaiti", "KaiTi", serif; font-style: normal; color: #ffe29a; }
-.r3-inclinar.on span { background: radial-gradient(circle at 35% 30%, #b8f5cf, #2f9a5c 60%, #0d4a2b); color: #fff; }
 
 /* ---------- Ficha de clase (portal en <body>) ---------- */
 .rp-ficha { position: fixed; z-index: 1300; width: 352px; max-height: calc(100vh - 24px); overflow: visible; color: #fff6dc; font-family: var(--im-font-ui, system-ui, sans-serif); text-align: left; border-radius: 18px;
@@ -139,10 +127,10 @@
 .rf-sello { display: grid; place-items: center; width: 58px; height: 58px; rotate: -6deg; border-radius: 8px; font: 700 18px/1 "STKaiti", "KaiTi", "Kaiti SC", serif; color: #fff4e6;
   background: radial-gradient(circle at 38% 32%, #e0283f, #a5112a 70%, #7d0a1d); box-shadow: inset 0 0 0 2.5px rgba(255,236,220,.85), 0 0 0 2px #6e0817, 0 5px 10px rgba(0,0,0,.5); }
 .rf-tit { min-width: 0; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
-.rf-tit small { display: block; font: 800 12px/1.2 var(--im-font-ui, system-ui); letter-spacing: .06em; text-transform: uppercase; color: #f6d77e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-tit small { display: block; font: 800 13px/1.2 var(--im-font-ui, system-ui); letter-spacing: .06em; text-transform: uppercase; color: #f6d77e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rf-tit b { display: block; margin-top: 2px; font: 700 26px/1.05 var(--im-font-display, Georgia, serif); color: #fffaf0; }
 .rf-tema { display: block; margin-top: 3px; font: 700 14px/1.25 var(--im-font-ui, system-ui); color: #fff1cc; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.rf-datos { display: block; margin-top: 4px; font: 700 12px/1.25 var(--im-font-ui, system-ui); color: #ffe7b0; }
+.rf-datos { display: block; margin-top: 4px; font: 700 13px/1.25 var(--im-font-ui, system-ui); color: #ffe7b0; }
 .rf-datos i { font: 700 13px "STKaiti", "KaiTi", serif; font-style: normal; color: #ffe29a; margin-left: 4px; }
 .rf-cerrar { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; cursor: pointer; color: #3b2416;
   background: radial-gradient(circle at 35% 30%, #fff8e0, #f2c14e 60%, #a8741e); box-shadow: 0 0 0 1.5px #6e4210, 0 3px 6px rgba(0,0,0,.45); transition: transform 200ms; }
@@ -151,7 +139,7 @@
 .rf-barra { flex: 1; height: 9px; border-radius: 5px; background: rgba(0,0,0,.4); box-shadow: inset 0 1px 2px rgba(0,0,0,.6), 0 0 0 1px rgba(246,215,126,.55); overflow: hidden; }
 .rf-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(180deg, #fff3c4, #f2c14e 55%, #a8741e); box-shadow: 0 0 8px rgba(242,193,78,.9); }
 .rf-progreso b { font: 900 13px/1 var(--im-font-ui, system-ui); color: #fff3d6; white-space: nowrap; }
-.rf-progreso b span { font: 700 12.5px "STKaiti", "KaiTi", serif; color: #f6d77e; margin-left: 2px; }
+.rf-progreso b span { font: 700 13px "STKaiti", "KaiTi", serif; color: #f6d77e; margin-left: 2px; }
 .rf-lecciones { display: grid; gap: 6px; margin: 0; padding: 0 12px; list-style: none; }
 .rf-lecciones li { animation: rfFila 420ms cubic-bezier(.2,1.1,.3,1) both; animation-delay: calc(120ms + var(--k) * 55ms); }
 @keyframes rfFila { from { opacity: 0; transform: translateX(-18px) rotateY(-30deg); } }
@@ -168,7 +156,7 @@
 .rf-nombre { min-width: 0; }
 .rf-nombre b { display: block; font: 800 14.5px/1.15 var(--im-font-ui, system-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rf-nombre em { display: block; margin-top: 1px; font: 700 13.5px/1.2 "STKaiti", "KaiTi", serif; font-style: normal; color: #ffe29a; }
-.rf-estado { font: 800 12px/1 var(--im-font-ui, system-ui); color: #fff1cc; white-space: nowrap; }
+.rf-estado { font: 800 13px/1 var(--im-font-ui, system-ui); color: #fff1cc; white-space: nowrap; }
 .rf-leccion.siguiente { color: #3b2416; background: linear-gradient(180deg, #fffaf0, #f2dca8); box-shadow: inset 0 0 0 1.5px #c8961e, 0 0 0 2px rgba(246,215,126,.6), 0 0 18px rgba(255,214,120,.65), 0 3px 0 #8a5a1e; }
 .rf-leccion.siguiente .rf-nombre em { color: #8f0c21; }
 .rf-leccion.siguiente .rf-estado { padding: 5px 8px; border-radius: 99px; color: #fff7dc; background: linear-gradient(180deg, #e0283f, #8f0c21); box-shadow: 0 0 0 1px #f6d77e; }

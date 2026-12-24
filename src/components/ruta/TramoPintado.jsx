@@ -11,12 +11,18 @@ const ANCHO_IMG = 760;
 const ARRIBA_IMG = -70;
 // Anchos de los trazos de la máscara (de fuera a dentro) y su opacidad
 const BANDAS = [
-  [430, 0.1],
-  [380, 0.12],
-  [330, 0.14],
-  [285, 0.18],
-  [245, 0.22],
-  [210, 0.3],
+  [430, 0.05],
+  [405, 0.06],
+  [380, 0.07],
+  [355, 0.08],
+  [330, 0.09],
+  [307, 0.1],
+  [285, 0.12],
+  [264, 0.14],
+  [245, 0.17],
+  [227, 0.2],
+  [210, 0.25],
+  [194, 0.32],
   [178, 0.45],
   [150, 1],
 ];
@@ -35,16 +41,17 @@ function useEstrecho() {
   return estrecho;
 }
 
-export function TramoPintado({ src, pts, forma, alto, carril }) {
+export function TramoPintado({ src, pts, forma, alto, carril, corte }) {
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const k = useEstrecho() ? 0.6 : 1;
   const x0 = carril / 2 - ANCHO_IMG / 2;
   const h = alto + 220;
   const ultimo = pts.length - 1;
-  const camino = `M${carril / 2} ${ARRIBA_IMG - 30} L${carril / 2} 0 ${trazado(pts, ultimo, forma).replace(/^M[^C]*/, "")}`;
+  const xe = forma?.entrada?.[0] ?? carril / 2;
+  const camino = `M${xe} ${ARRIBA_IMG - 30} L${xe} 0 ${trazado(pts, ultimo, forma).replace(/^M[^C]*/, "")}`;
   const [ex, ey] = pts[ultimo];
   return (
-    <svg className="ru-tramo-svg" width={ANCHO_IMG} height={h} viewBox={`${x0} ${ARRIBA_IMG} ${ANCHO_IMG} ${h}`} style={{ left: x0, top: ARRIBA_IMG }} aria-hidden="true">
+    <svg className="ru-tramo-svg" width={ANCHO_IMG} height={h} viewBox={`${x0} ${ARRIBA_IMG} ${ANCHO_IMG} ${h}`} style={{ left: x0, top: ARRIBA_IMG, maskImage: corte ? `linear-gradient(#000 ${corte - ARRIBA_IMG - 90}px, transparent ${corte - ARRIBA_IMG + 6}px)` : undefined }} aria-hidden="true">
       <defs>
         <mask id={`${uid}m`} maskUnits="userSpaceOnUse" x={x0} y={ARRIBA_IMG} width={ANCHO_IMG} height={h}>
           {BANDAS.map(([anchoBase, op]) => { const ancho = anchoBase * k; return (
@@ -57,6 +64,11 @@ export function TramoPintado({ src, pts, forma, alto, carril }) {
               <ellipse cx={ex} cy={ey + 70} rx={ancho * 0.62} ry={ancho * 0.4} fill="#fff" />
             </g>
           ); })}
+          {/* v34 · Las plataformas pintadas se quitan: las sustituyen las plazoletas con grosor de Sendero.jsx */}
+          {pts.slice(0, ultimo).map(([x, y], i) => (
+            <ellipse key={`h${i}`} cx={x} cy={y + 14} rx="58" ry="62" fill="#000" />
+          ))}
+          <ellipse cx={ex} cy={ey + 62} rx="146" ry="92" fill="#000" />
         </mask>
       </defs>
       <image href={src} x={x0} y={ARRIBA_IMG} width={ANCHO_IMG} height={h} preserveAspectRatio="none" mask={`url(#${uid}m)`} />

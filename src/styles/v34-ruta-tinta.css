@@ -1,0 +1,44 @@
+/* v34 · Tinta y color (水墨 → 彩色): lo que falta por aprender está en tinta china; al completar clases vuelve el color.
+   La hoja mide todo el mapa y se recorta una vez; dentro, el lienzo es sticky: hacer scroll no repinta. */
+.rt34-papel { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rt34-papel__hoja { position: absolute; inset: 0; transition: clip-path 1500ms cubic-bezier(.22, .7, .2, 1); }
+.rt34-papel__fijo { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f6e7c7; }
+.rt34-papel__lienzo { position: absolute; left: 50%; bottom: 0; width: max(100%, 71.43vh); aspect-ratio: 1000 / 1400; translate: -50% 0; }
+.rt34-papel__lienzo img { position: absolute; left: -5%; top: 0; width: 110%; height: 110%; max-width: none; will-change: transform; transform: translate3d(calc(var(--cam-x, 0) * var(--pz) * -44px), calc(var(--cam-y, 0) * var(--pz) * -22px), 0); }
+/* El frente del pincel: brochazo con salpicaduras e hilo de oro sobre una veladura de papel húmedo */
+.rt34-papel__borde { position: absolute; left: 0; right: 0; top: -118px; height: 236px; transition: transform 1500ms cubic-bezier(.22, .7, .2, 1);
+  background-position: 50% 50%, 0 0; background-size: 1800px 100%, 100% 100%; background-repeat: repeat-x, no-repeat; /* las imágenes van en línea: en una variable se resolverían contra /assets/ */ }
+@media (max-width: 767px) { .rt34-papel__borde { top: -78px; height: 156px; background-size: 1200px 100%, auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .rt34-papel__hoja, .rt34-papel__borde { transition: none; }
+}
+.rt34-papel > i { position: absolute; left: 0; width: 1px; }
+.rt34-papel__color { top: 0; }
+.rt34-papel__resto { bottom: 0; }
+.rt34-oculto { visibility: hidden; }
+.mr-mundo.rt34-oculto .mr-fijo { display: none; }
+/* Modo calma (equipos lentos): el paisaje queda quieto; el scroll va antes que el adorno */
+.rt34-calma .mr-mundo *, .rt34-calma .mr-mundo *::before { animation: none !important; }
+.rt34-calma .mr-particulas-canvas { display: none; }
+/* Los estandartes de lo que falta no se mueven; en el teléfono, ninguno (animar SVG repinta el estandarte entero) */
+.ruta-unit.lejana :is(.ru-sol, .ru-nubes), html.app-nativa .ruta-unit :is(.ru-sol, .ru-nubes) { animation: none !important; }
+
+/* ---------- Estandarte: vista del lugar, en color si ya se ha llegado y en tinta sobre papel si no ---------- */
+.ru-estandarte .ru-paisaje .rt34-vista { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--corte, 50%) 72%; -webkit-mask-image: linear-gradient(90deg, transparent 24%, #000 46%, #000 58%, transparent 76%); mask-image: linear-gradient(90deg, transparent 24%, #000 46%, #000 58%, transparent 76%); }
+.ru-estandarte .ru-paisaje > svg { display: none; }
+html .cam-ruta.rt22 .lejana .ru-estandarte, html .rt22 .ruta-main.mr-on .ruta-unit.lejana .ru-estandarte { background: linear-gradient(180deg, #f8f0de, #ecdfc4) !important; box-shadow: inset 0 0 0 1.5px #8c7658, 0 8px 18px rgba(40, 26, 14, .28) !important; }
+.lejana .ru-estandarte .ru-textos, .lejana .ru-estandarte .ru-textos * { color: #33241c !important; text-shadow: none !important; }
+html .rt22 .ruta-main .lejana .ru-estandarte { filter: none; }
+html .rt22 .lejana .ru-paisaje::after { background: linear-gradient(90deg, #f5ecd9 30%, rgba(245, 236, 217, .35) 75%, rgba(245, 236, 217, .1)) !important; }
+.lejana .ru-estandarte .ru-medallon > :first-child { filter: grayscale(1) contrast(1.05); }
+.lejana .ru-estandarte .ru-num { filter: grayscale(1); }
+html .cam-ruta.rt22 .lejana .ru-estandarte .ru-clases, html .rt22 .lejana .ru-estandarte .ru-clases { background: rgba(250, 243, 226, .92) !important; box-shadow: inset 0 0 0 1px rgba(80, 60, 40, .35) !important; }
+.lejana .ru-estandarte .ru-clases b, .lejana .ru-estandarte .ru-clases b * { color: #33241c !important; text-shadow: none !important; }
+.lejana .ru-estandarte .ru-segmentos i { background: #cdbd9f; box-shadow: inset 0 0 0 1px #7a6549; }
+html .cam-ruta.rt22 .lejana .ru-estandarte .ru-guia, html .rt22 .lejana .ru-estandarte .ru-guia { color: #33241c !important; background: rgba(250, 243, 226, .92) !important; box-shadow: inset 0 0 0 1.5px #6b5640 !important; }
+
+/* A sangre el lienzo es más alto que la ventana: se encuadra por el horizonte, no por el suelo */
+.rt34-papel__fijo { container-type: inline-size; }
+@media (min-width: 1024px) {
+  .cam-ruta .mr28 .mr-lienzo, .rt34-papel__lienzo { bottom: min(0px, calc((100vh - 140cqw) * .42)); }
+}

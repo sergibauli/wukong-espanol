@@ -9,7 +9,7 @@ import "../../styles/v30-examen-runner.css";
 
 // Examen con estética imperial (pergamino, laca roja y oro). Estilos: src/styles/v12-examenes.css (prefijo xm-).
 const LETTERS = ["A", "B", "C", "D", "E"];
-// Algunas unidades traen la letra dentro de la opción («a) Futbolista»). Como se barajan, contradiría a la de pantalla: se quita solo al mostrar,
+// Algunas unidades traen la letra dentro de la opción («a) Futbolista»). Repite la de pantalla: se quita solo al mostrar,
 // y solo si la llevan todas (así «A. García» se queda como está).
 const CON_LETRA = /^\s*[a-h]\s*[).]\s*(?=\S)/i;
 const paraMostrar = (opciones) => (opciones.every((o) => typeof o === "string" && CON_LETRA.test(o)) ? opciones.map((o) => o.replace(CON_LETRA, "")) : opciones);

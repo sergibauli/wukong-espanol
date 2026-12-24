@@ -9,11 +9,22 @@
 // Todo es determinista: la misma unidad (nivel + posición) siempre dibuja la misma forma.
 export const ANCHO_CARRIL = 300;
 export let FILA = 150;
+let LADO_PABELLON = 284;
 /** v25 · En móvil las paradas van algo más juntas para que la clase actual y el examen quepan sin hacer scroll */
-export function ajustarFila(movil) {
-  FILA = movil ? 120 : 150;
+/** lado = cuánto se aparta el pabellón del centro en el escenario ancho (menos en la tableta vertical, que es estrecha) */
+export function ajustarFila(fila, aire = 46, lado = 284, medio = false) {
+  FILA = fila;
+  LADO_PABELLON = lado;
+  ARRIBA = lado < 200 ? 214 : 150; // tableta vertical: el globo de la clase queda por debajo de la placa
+  INICIO = lado < 200 ? -66 : medio ? -76 : -16;
+  DESVIO = medio ? [84, -14, 62] : [150, 40, 138]; // portátil estrecho y tableta apaisada: el globo no se mete bajo la placa
+  AIRE_EXAMEN = aire;
 }
-export const ARRIBA = 150;
+export let ARRIBA = 150;
+let DESVIO = [150, 40, 138];
+let INICIO = -16; // desvío de la primera clase hacia el lado contrario al pabellón
+/** Aire de más entre la última clase y el examen: el tejado no pisa la clase ni su rótulo */
+export let AIRE_EXAMEN = 46;
 const CENTRO = ANCHO_CARRIL / 2;
 
 // v26 · Una sola gramática de camino por nivel, sacada del propio paisaje, y 3 variantes de composición (idx % 3):
@@ -47,9 +58,28 @@ export function puntosCamino(idx, paradas, forma) {
   return Array.from({ length: paradas + 1 }, (_, i) => {
     // El examen (última) siempre en el eje: es la meta de la unidad
     const dx = i === paradas ? 0 : pasos[i % pasos.length];
-    return [CENTRO + dx, ARRIBA + i * FILA];
+    return [CENTRO + dx, ARRIBA + i * FILA + (i === paradas ? AIRE_EXAMEN : 0)];
   });
 }
+
+/** v34 · Pantallas anchas: el camino cruza el escenario y acaba en el pabellón, a un lado. Los lados se alternan y cada
+ *  unidad entra por donde salió la anterior, así el camino es continuo. */
+
+/** Con 3 clases las paradas van más juntas: la unidad entera cabe en pantalla igual que las de 2 */
+export const filaAncha = (paradas) => (paradas > 2 ? Math.round(FILA * (LADO_PABELLON < 200 ? 0.64 : DESVIO[0] < 100 ? 0.77 : 0.74)) : FILA);
+export const ladoDe = (idx) => (idx % 2 ? -1 : 1);
+export function puntosAnchos(idx, paradas) {
+  const s = ladoDe(idx);
+  return Array.from({ length: paradas + 1 }, (_, i) => {
+    const dx = i === paradas ? s * LADO_PABELLON : -s * (paradas > 2 ? [INICIO, DESVIO[0], DESVIO[1]] : [INICIO, DESVIO[2]])[Math.min(i, paradas > 2 ? 2 : 1)];
+    return [CENTRO + dx, ARRIBA + i * filaAncha(paradas) + (i === paradas ? AIRE_EXAMEN : 0)];
+  });
+}
+// El tablero está inclinado: arriba (entrada) todo se ve más estrecho que abajo (salida). Este factor hace que el camino
+// entre en pantalla por el mismo sitio por el que salió de la unidad anterior
+const CASA_PERSPECTIVA = 1.42;
+export const entradaAncha = (idx) => [CENTRO + (idx ? ladoDe(idx - 1) * LADO_PABELLON * CASA_PERSPECTIVA : 0), 0];
+export const entradaDe = (forma) => forma?.entrada || ENTRADA;
 
 /** Entrada del camino de cada unidad (arriba, bajo el estandarte) */
 export const ENTRADA = [CENTRO, 0];
@@ -85,7 +115,7 @@ export const curva = (desde, hasta, forma) => {
 export const tramo = (desde, hasta, forma) => `M${desde[0]} ${desde[1]} ${curva(desde, hasta, forma)}`;
 /** Trazado desde la entrada hasta la parada `hasta` */
 export const trazado = (pts, hasta = pts.length - 1, forma) => {
-  let d = tramo(ENTRADA, pts[0], forma);
+  let d = tramo(entradaDe(forma), pts[0], forma);
   for (let i = 1; i <= hasta; i++) d += ` ${curva(pts[i - 1], pts[i], forma)}`;
   return d;
 };
@@ -103,7 +133,7 @@ export function puntoCurva(desde, hasta, t, forma) {
  *  `seg` = 0 en la entrada, i en el tramo pts[i-1] → pts[i] (así «seg <= hechas» = tramo ya recorrido). */
 export function muestrear(pts, forma, paso = 8) {
   const finos = [];
-  const tramos = [[ENTRADA, pts[0]], ...pts.slice(1).map((p, i) => [pts[i], p])];
+  const tramos = [[entradaDe(forma), pts[0]], ...pts.slice(1).map((p, i) => [pts[i], p])];
   tramos.forEach(([a, b], seg) => {
     const n = 48;
     for (let k = seg ? 1 : 0; k <= n; k++) finos.push({ p: puntoCurva(a, b, k / n, forma), seg: k === 0 ? seg : seg });

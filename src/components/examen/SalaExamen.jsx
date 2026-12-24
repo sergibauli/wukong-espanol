@@ -4,15 +4,19 @@ import { Link } from "react-router";
 import {
   ArrowLeftIcon,
   CheckIcon,
+  EllipsisIcon,
   EyeIcon,
   FileDownIcon,
   PauseIcon,
   PlayIcon,
   RotateCcwIcon,
 } from "lucide-react";
+import "../../styles/dele-niveles.css"; // párrafos, saludo y numeración de TextoDele: sin esto, entrando directo al examen el texto sale sin formato
 import "../../styles/sala-examen.css";
 import "../../styles/v30-examen-sala.css";
 import "../../styles/v30-examen-marco.css";
+import "../../styles/v34-dele-sala.css";
+import { BotonMapa } from "./MapaSala.jsx";
 
 // Sala imperial de examen: piezas de interfaz comunes a las pruebas DELE (modelo oficial y práctica).
 const BASE = import.meta.env.BASE_URL;
@@ -41,7 +45,7 @@ export const formatoReloj = (segundos) => {
 };
 
 /** Reloj de la prueba: cuenta atrás con pausa y reinicio (en modo examen, solo la cuenta) */
-export function Reloj({ restantes, total, enMarcha, onToggle, onReset, etiqueta = ["Quedan", "剩余"] }) {
+export function Reloj({ restantes, total, enMarcha, onToggle, onReset, etiqueta = ["Quedan", "剩余"], modo }) {
   if (!total) return null;
   const estado = restantes <= 0 ? "fin" : restantes <= 300 ? "aviso" : "";
   const [es, zh] = restantes <= 0 ? ["Tiempo", "时间到"] : etiqueta;
@@ -51,6 +55,7 @@ export function Reloj({ restantes, total, enMarcha, onToggle, onReset, etiqueta 
         <small>
           {es} <span lang="zh-CN">{zh}</span>
         </small>
+        {modo && <em className="de34s-modo-reloj" data-modo={modo}>{modo === "examen" ? "Examen" : "Práctica"}</em>}
         <b>{formatoReloj(restantes)}</b>
       </span>
       {onToggle && (
@@ -59,7 +64,7 @@ export function Reloj({ restantes, total, enMarcha, onToggle, onReset, etiqueta 
         </button>
       )}
       {onReset && (
-        <button type="button" onClick={onReset} aria-label="Reiniciar la cuenta · 重置计时" title="Reiniciar la cuenta · 重置计时">
+        <button type="button" className="de34s-reinicio" onClick={onReset} aria-label="Reiniciar la cuenta · 重置计时" title="Reiniciar la cuenta · 重置计时">
           <RotateCcwIcon size={16} />
         </button>
       )}
@@ -68,8 +73,20 @@ export function Reloj({ restantes, total, enMarcha, onToggle, onReset, etiqueta 
   );
 }
 
-/** Cabecera del examen: modelo, modo, reloj y PDF; debajo, las cuatro pruebas y la nota como pestañas de la hoja */
-export function MarcoExamen({ prueba, codigo, tema, volverA, modo, onModo, reloj, onPdf, pruebas, onPrueba }) {
+/** Dónde está el alumno: «Tarea 1 · Pregunta 3 de 5» */
+export function Donde({ tarea, pregunta, de }) {
+  if (!tarea) return null;
+  return (
+    <span className="de34s-donde">
+      Tarea {tarea}
+      {pregunta ? <> · <span className="de34s-largo">Pregunta</span><span className="de34s-corto" aria-hidden="true">Preg.</span> {pregunta}</> : de ? ` de ${de}` : ""} <span lang="zh-CN">{pregunta ? `第${pregunta}题` : `任务${tarea}`}</span>
+    </span>
+  );
+}
+
+/** Cabecera del examen: modelo, modo, reloj y PDF; debajo, las cuatro pruebas y la nota como pestañas de la hoja.
+    En el móvil se queda pegada arriba en una sola fila; modo y PDF pasan a la hoja de opciones (onOpciones). */
+export function MarcoExamen({ prueba, codigo, tema, volverA, modo, onModo, reloj, onPdf, pruebas, onPrueba, donde, onOpciones }) {
   const cfg = PRUEBAS_SX[prueba] || PRUEBAS_SX[1];
   return (
     <header className="exs-marco gm-no-adapt">
@@ -79,10 +96,13 @@ export function MarcoExamen({ prueba, codigo, tema, volverA, modo, onModo, reloj
         </Link>
         <div className="exs-titulo">
           <h1>
-            {cfg.titulo} <span lang="zh-CN">{cfg.tituloZh}</span>
+            <span className="de34s-largo">{cfg.titulo}</span>
+            <span className="de34s-corto" aria-hidden="true">{cfg.es}</span> <span lang="zh-CN">{cfg.tituloZh}</span>
+            <em className="de34s-modo" data-modo={modo} data-con-reloj={!!reloj}>{modo === "examen" ? "Examen" : "Práctica"}</em>
           </h1>
           <p>
-            <b>{codigo}</b> {tema}
+            <b>{codigo}</b> <span className={donde ? "de34s-tema" : undefined}>{tema}</span>
+            {donde}
           </p>
         </div>
         <div className="exs-modo" role="radiogroup" aria-label="Modo · 模式">
@@ -96,6 +116,9 @@ export function MarcoExamen({ prueba, codigo, tema, volverA, modo, onModo, reloj
         {reloj}
         <button type="button" className="exs-pdf" onClick={onPdf} aria-label="Imprimir o guardar en PDF · 打印或保存PDF" title="Imprimir / PDF · 打印 / PDF">
           <FileDownIcon size={18} /> PDF
+        </button>
+        <button type="button" className="exs-volver de34s-mas" onClick={onOpciones} aria-haspopup="dialog" aria-label="Opciones del examen · 考试选项">
+          <EllipsisIcon size={22} />
         </button>
       </div>
       <nav className="exs-pruebas" role="tablist" aria-label="Pruebas del examen · 考试科目">
@@ -140,9 +163,25 @@ export function useAltoBarraApp(ref, listo) {
 /** Cabecera de los exámenes de práctica: tema y secciones como pestañas. children: acciones (imprimir) */
 export function MarcoPractica({ codigo, tema, volverA, secciones, activa, onSeccion, children }) {
   const lista = React.useRef(null);
+  // La activa, en el centro (también cuando llegan las fuentes o gira el móvil); los bordes se difuminan si hay más
   React.useEffect(() => {
-    const pestana = lista.current?.querySelector('[aria-selected="true"]');
-    if (pestana) lista.current.scrollLeft = pestana.offsetLeft - (lista.current.clientWidth - pestana.offsetWidth) / 2;
+    const nav = lista.current;
+    if (!nav) return undefined;
+    const bordes = () => {
+      nav.toggleAttribute("data-mas-izq", nav.scrollLeft > 4);
+      nav.toggleAttribute("data-mas-der", nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 4);
+    };
+    const centrar = () => {
+      const p = nav.querySelector('[aria-selected="true"]');
+      if (p) nav.scrollLeft += p.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - p.offsetWidth) / 2;
+      bordes();
+    };
+    centrar();
+    nav.addEventListener("scroll", bordes, { passive: true });
+    const ojo = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(centrar);
+    ojo?.observe(nav);
+    nav.querySelectorAll('[role="tab"]').forEach((p) => ojo?.observe(p));
+    return () => { nav.removeEventListener("scroll", bordes); ojo?.disconnect(); };
   }, [activa]);
   return (
     <header className="exs-marco gm-no-adapt">
@@ -182,7 +221,7 @@ export function TareasTabs({ tareas, activa, onSelect }) {
         <button key={t.id} type="button" role="tab" aria-selected={activa === indice} className="exs-tarea" onClick={() => onSelect(indice)} title={t.titulo}>
           <span className="exs-tarea-t">
             <b>Tarea {indice + 1}</b> <span lang="zh-CN">任务{indice + 1}</span>
-            {t.ok ? <CheckIcon size={16} strokeWidth={3} aria-label="terminada · 已完成" /> : t.total ? <em>{t.hechas}/{t.total}</em> : null}
+            {t.estado ? <em className="de34s-estado" data-hecha={!!t.ok}>{t.ok && <CheckIcon size={14} strokeWidth={3.5} aria-hidden="true" />}{t.estado}</em> : t.ok ? <CheckIcon size={16} strokeWidth={3} aria-label="terminada · 已完成" /> : t.total ? <em>{t.hechas}/{t.total}</em> : null}
           </span>
           {t.titulo && <small>{t.titulo}</small>}
         </button>
@@ -196,8 +235,11 @@ export function Instrucciones({ sello, texto, zh }) {
   const [abierta, setAbierta] = React.useState(false);
   if (!texto && !zh) return null;
   const limpio = String(texto || "").replace(/\s*\n\s*/g, " ").trim();
+  // En la audición, plegada en el móvil, no se puede perder que cada audio suena dos veces
+  const frases = limpio.match(/[^.]+\.+/g) || [];
+  const dosVeces = frases.slice(1).find((f) => /dos veces/i.test(f));
   return (
-    <div className="exs-consigna" data-abierta={abierta}>
+    <div className="exs-consigna" data-abierta={abierta} data-resumen={!!dosVeces}>
       <span className="exs-glifo" aria-hidden="true" translate="no">
         {sello}
       </span>
@@ -206,9 +248,14 @@ export function Instrucciones({ sello, texto, zh }) {
           {limpio}
           {zh && <span lang="zh-CN">{zh}</span>}
         </p>
+        {dosVeces && !abierta && (
+          <div className="de34s-resumen">
+            <span>{frases[0].trim()}</span> <b>{dosVeces.trim()}</b>
+          </div>
+        )}
         {limpio.length > 90 && (
           <button type="button" aria-expanded={abierta} onClick={() => setAbierta((v) => !v)}>
-            {abierta ? "Plegar · 收起" : "Leer todo · 展开"}
+            {abierta ? "Plegar " : "Leer todo "}<span lang="zh-CN">{abierta ? "收起" : "展开"}</span>
           </button>
         )}
       </div>
@@ -217,7 +264,7 @@ export function Instrucciones({ sello, texto, zh }) {
 }
 
 /** Barra de la tarea, pegada arriba: ir a cada pregunta, avance de la prueba y acciones (children) */
-export function TiraPreguntas({ items, actual, onIr, hechas, total, corregida, children }) {
+export function TiraPreguntas({ items, actual, onIr, hechas, total, corregida, donde, reloj, onMapa, children }) {
   // Su alto (una o dos filas) coloca lo que va pegado debajo: texto de lectura, reproductor o enunciados
   const ref = React.useRef(null);
   React.useEffect(() => {
@@ -229,6 +276,7 @@ export function TiraPreguntas({ items, actual, onIr, hechas, total, corregida, c
   }, []);
   return (
     <div ref={ref} className="exs-tira gm-no-adapt">
+      {donde}
       <nav className="exs-puntos" aria-label="Preguntas de la tarea · 本项题目">
         {items.map((it) => (
           <button
@@ -245,13 +293,18 @@ export function TiraPreguntas({ items, actual, onIr, hechas, total, corregida, c
         ))}
       </nav>
       <p className="exs-cuenta">
-        <b>
-          {hechas}/{total}
-        </b>{" "}
+        {onMapa ? (
+          <BotonMapa hechas={hechas} total={total} onClick={onMapa} />
+        ) : (
+          <b>
+            {hechas}/{total}
+          </b>
+        )}{" "}
         <span className="exs-cuenta-t">
           {corregida ? "aciertos" : "respondidas"} <span lang="zh-CN">{corregida ? "答对" : "已答"}</span>
         </span>
       </p>
+      {reloj}
       <div className="exs-acciones">{children}</div>
     </div>
   );
@@ -319,6 +372,7 @@ export function PreguntaSX({ id, item, texto, audio, textosLetras, valor, onSele
     <article
       ref={ref}
       id={id}
+      data-clave={String(id).replace(/^[a-z]+-/, "")}
       tabIndex={-1}
       onKeyDown={teclas}
       onFocus={onFoco}
@@ -586,53 +640,4 @@ export function resaltarFrase(contenedor, frase) {
   void hoja.offsetWidth;
   hoja.classList.add("sx-flash");
   return true;
-}
-
-/** Nota de un grupo: barra de 0 a 50 con la marca del mínimo para aprobar y las dos pruebas que suma */
-export function NotaGrupo({ titulo, tituloZh, valor, max, minimo, filas, onPrueba }) {
-  const numero = (v) => v.toFixed(1).replace(".", ",").replace(",0", "");
-  const pasa = valor !== null && valor >= minimo;
-  return (
-    <section className="exs-grupo" data-estado={valor === null ? "pendiente" : pasa ? "pasa" : "no"}>
-      <h3>
-        {titulo} <span lang="zh-CN">{tituloZh}</span>
-      </h3>
-      <p className="exs-grupo-n">
-        <b>{valor === null ? "—" : numero(valor)}</b> / {max}
-      </p>
-      <div className="exs-grupo-barra" aria-hidden="true">
-        <i style={{ transform: `scaleX(${valor === null ? 0 : Math.min(1, valor / max)})` }} />
-        <span style={{ left: `${(minimo / max) * 100}%` }} />
-      </div>
-      <p className="exs-grupo-min">
-        Mínimo para aprobar: {minimo} <span lang="zh-CN">及格线{minimo}分</span>
-      </p>
-      <ul>
-        {filas.map(([num, v]) => (
-          <li key={num}>
-            <button type="button" onClick={() => onPrueba(num)}>
-              <span className="exs-glifo" aria-hidden="true" translate="no">
-                {PRUEBAS_SX[num].glifo}
-              </span>
-              <span>
-                {PRUEBAS_SX[num].es} <span lang="zh-CN">{PRUEBAS_SX[num].zh}</span>
-              </span>
-              <b>{v === null ? (num <= 2 ? "Sin corregir · 未批改" : "Pide la corrección · 请求批改") : `${numero(v)} / 25`}</b>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export function Confeti() {
-  if (reducirMovimiento()) return null;
-  return (
-    <div className="sx-confeti" aria-hidden="true">
-      {Array.from({ length: 26 }, (_, i) => (
-        <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 60}%`, background: ["#f2c14e", "#c8102e", "#2e9e58", "#ffe7a3"][i % 4], transform: `rotate(${i * 47}deg)`, animationDelay: `${(i % 7) * 0.12}s` }} />
-      ))}
-    </div>
-  );
 }
