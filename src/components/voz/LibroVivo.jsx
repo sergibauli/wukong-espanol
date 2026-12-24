@@ -1,6 +1,7 @@
 // v34 · Diccionario 3D que pasa hojas hasta la letra y escribe la palabra con la voz (escena en 3d/tomo.js).
 import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
+import { esperaTomo } from "../tres/esperasSecciones.jsx";
 
 const Pieza = React.lazy(() => import("./ObjetoTomo.jsx"));
 
@@ -18,6 +19,7 @@ export function LibroVivo({ palabra, tomo, voz, mini = false, mapa, etiqueta, on
       valores={{ palabra: palabra || null, tomo, voz: voz || { n: 0 }, mini, mapa }}
       onPulsar={onClick}
       etiqueta={etiqueta || (palabra ? `Diccionario abierto por «${palabra.es}». Escuchar · 词典：${palabra.zh}，点击听发音` : "Diccionario cerrado · 词典（合上）")}
+      espera={esperaTomo(tomo, mini)}
       alternativa={
         <span className="vz34-plano">
           <span lang="zh-Hans">{palabra?.zh || "西汉词典"}</span>

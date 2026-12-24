@@ -106,8 +106,8 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 .vz34-mesa { grid-area: mesa; position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 22px; }
 /* el lienzo sube por detrás del buscador: las hojas pasan sin cortarse (--vz34-arriba = lo que tapa la barra) */
 .vz34-dicc .vz34-mesa { --vz34-arriba: 56; grid-row: 1 / span 2; z-index: -1; margin: -8px -10px 0; border-radius: 16px 16px 0 0; }
-.vz34-dicc .vz34-mesa .tres-lienzo { -webkit-mask: linear-gradient(#000 93%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(#000 93%, transparent) intersect, linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-.vz34-dicc[data-modo="tableta"] .vz34-mesa .tres-lienzo { -webkit-mask: linear-gradient(#000 93%, transparent); mask: linear-gradient(#000 93%, transparent); }
+.vz34-dicc .vz34-mesa :is(.tres-lienzo, .tres-espera) { -webkit-mask: linear-gradient(#000 93%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(#000 93%, transparent) intersect, linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.vz34-dicc[data-modo="tableta"] .vz34-mesa :is(.tres-lienzo, .tres-espera) { -webkit-mask: linear-gradient(#000 93%, transparent); mask: linear-gradient(#000 93%, transparent); }
 .tres.tres-vz34-tomo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tres-vz34-tomo:focus-visible { outline-offset: -5px; border-radius: 20px; }
 .vz34-paso { position: absolute; bottom: 4px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; color: var(--oro); background: rgba(20, 3, 6, .62); cursor: pointer; transition: transform .14s, background-color .14s, opacity .2s; }
@@ -225,7 +225,7 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 .vz34-dicc[data-modo="movil"] .vz34-fila::after { right: 52px; }
 .vz34-dia { position: relative; height: 196px; display: grid; justify-content: end; align-items: center; padding-right: 64px; overflow: hidden; color: var(--claro); background: radial-gradient(80% 110% at 28% 45%, #5b1620, #22050a 92%); }
 .vz34-dia .tres.tres-vz34-tomo { inset: 0 auto 0 0; width: calc(100% - 188px); }
-.vz34-dia .tres-lienzo { -webkit-mask: linear-gradient(90deg, #000 78%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 78%, transparent) intersect, linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.vz34-dia :is(.tres-lienzo, .tres-espera) { -webkit-mask: linear-gradient(90deg, #000 78%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 78%, transparent) intersect, linear-gradient(transparent, #000 14%, #000 86%, transparent); }
 .vz34-dia .vz34-plano { position: absolute; inset: 0; margin: auto; grid-template: 1fr 1fr / none; width: 74%; height: fit-content; aspect-ratio: 1.2; box-shadow: 0 0 0 5px #16305e; }
 .vz34-dia .vz34-plano > span { padding: 4px; font-size: 15px; }
 .vz34-dia > div { position: relative; width: 132px; container-type: inline-size; pointer-events: none; }

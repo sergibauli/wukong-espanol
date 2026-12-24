@@ -136,9 +136,9 @@ html body .light-page.light-legacy main > .re34-gramatica.con-tema { margin-bott
 /* el lienzo desborda su caja: al abrirse, las barras vuelan por encima de los paneles */
 .tres-cerrojo { height: 100%; cursor: grab; border-radius: 18px; }
 .tres-cerrojo:active { cursor: grabbing; }
-.tres-cerrojo .tres-lienzo { inset: -34% -26% -30%; width: 152%; height: 164%; }
+.tres-cerrojo :is(.tres-lienzo, .tres-espera) { inset: -34% -26% -30%; width: 152%; height: 164%; }
 /* que la onda de luz se apague antes del borde del lienzo */
-.tres-cerrojo .tres-lienzo { -webkit-mask-image: radial-gradient(ellipse farthest-side, #000 84%, transparent); mask-image: radial-gradient(ellipse farthest-side, #000 84%, transparent); }
+.tres-cerrojo :is(.tres-lienzo, .tres-espera) { -webkit-mask-image: radial-gradient(ellipse farthest-side, #000 84%, transparent); mask-image: radial-gradient(ellipse farthest-side, #000 84%, transparent); }
 .gplano { width: auto; height: 82%; }
 
 /* Lámina: papel con cuadrícula de plano */
@@ -403,7 +403,7 @@ html body .light-page.light-legacy main > .re34-gramatica.con-tema { margin-bott
 .es-movil .gejs li { padding-bottom: 14px; border-bottom: 1px solid var(--hilo-papel); } .es-movil .gejs li:last-child { border: 0; padding: 0; } .es-movil .gejs ul { gap: 14px; } .es-movil .gejs__es { font-size: 20px; }
 .gmomento { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
 .gmomento .tres-cerrojo { flex: 1 1 200px; min-height: 170px; max-height: 400px; height: auto; z-index: 2; }
-.gmomento .tres-cerrojo .tres-lienzo { inset: -14% 0 -14%; width: 100%; height: 128%; }
+.gmomento .tres-cerrojo :is(.tres-lienzo, .tres-espera) { inset: -14% 0 -14%; width: 100%; height: 128%; }
 .es-movil .glam.es-escena { min-height: 190px; overflow: visible; }
 .es-movil .gesce { gap: 0 !important; } .es-movil .gesce .gsello { width: 54px; height: 54px; font-size: 35px; border-width: 3px; right: -2px; top: auto; bottom: -8px; }
 .es-movil .greto { padding: 14px 14px 12px; background: rgba(48, 5, 13, .92); } .es-movil .greto .gbtn { background: rgba(255, 236, 200, .1); border-color: rgba(255, 226, 170, .5); color: var(--claro); } .greto .gbtn:hover { background: rgba(255, 236, 200, .2); }

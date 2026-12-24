@@ -1,6 +1,7 @@
 // v34 · La mesa de escritura dibujada en SVG con la cámara del 3D: se ve mientras carga la escena y cuando no hay WebGL.
 import * as React from "react";
-import { CAJA, CAJA_X, CERRO, GIRO_PAPEL, INCLINA, JADE, LARGO, PAPEL, PIEDRA, PINCEL, proyector, REPOSO, SELLO, TACO, TINTERO } from "./encuadre.js";
+import { CAJA, CAJA_X, CERRO, encuadrar, GIRO_PAPEL, INCLINA, JADE, LARGO, PAPEL, PIEDRA, PINCEL, proyector, REPOSO, SELLO, TACO, TINTERO } from "./encuadre.js";
+import { medidasEspera } from "../../tres/espera.jsx";
 import { HANZI, recorrido } from "./hanzi.js";
 import { barrido, componer, filo } from "./letras.js";
 
@@ -103,3 +104,15 @@ export function MesaPlana({ frase, hanzi }) {
     </span>
   );
 }
+
+/** Imagen de espera (tres/espera.jsx): la foto de la mesa con la hoja en blanco y, encima, la frase y el sello del alumno. */
+export const esperaMesa = (frase, hanzi) => ({ w, h }) => {
+  const { distancia, corre } = encuadrar(w, h), ancha = !corre, [W, H, sangrado] = ancha ? [1160, 211, 0.12] : [366, 253, 0.15];
+  const util = (h * encuadrar(W, H).distancia) / distancia, alto = util * (1 + 2 * sangrado), k = 1000 / alto, an = medidasEspera(ancha ? "escritorio-ancho" : "escritorio").an, g = dibujar(w, h, frase, hanzi);
+  return { nombre: ancha ? "escritorio-ancho" : "escritorio", alto, capa: (
+    <g transform={`translate(${an / 2} 500) scale(${k}) translate(${-w / 2} ${-h / 2})`}>
+      <path d={g.pauta} fill="none" stroke="#b21e26" strokeWidth={g.u * 0.005} opacity=".08" /><path d={g.tinta} fill="#120e13" stroke="#120e13" strokeWidth={g.u * g.filo} strokeLinejoin="round" />
+      <path d={g.talla} fill="#fbeeda" />
+    </g>
+  ) };
+};

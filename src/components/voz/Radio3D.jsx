@@ -1,6 +1,7 @@
 // v34 · Radio de sobremesa que sintoniza el acento y late con la voz (escena en 3d/radio.js).
 import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
+import { esperaRadio } from "../tres/esperasSecciones.jsx";
 
 const Pieza = React.lazy(() => import("./ObjetoRadio.jsx"));
 export const CIUDADES = ["Madrid", "México", "Buenos Aires"];
@@ -19,6 +20,7 @@ export function Radio3D({ emisora, banda, sonando = false, mapa, etiqueta, ...re
       clase="vz34-radio"
       valores={{ emisora, banda, sonando, mapa }}
       etiqueta={etiqueta || `Radio sintonizada en ${CIUDADES[emisora]}. Arrastra o usa las flechas para cambiar de emisora · 收音机：${CIUDADES_ZH[emisora]}，左右拖动换台`}
+      espera={esperaRadio}
       alternativa={
         <span className="vz34-radio-plana">
           {CIUDADES.map((c, i) => (

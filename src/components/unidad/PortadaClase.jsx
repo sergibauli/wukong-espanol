@@ -4,6 +4,7 @@ import * as React from "react";
 import { useDobleToque, useVerTraduccion } from "./Traduccion.jsx";
 import { PlayIcon, CheckIcon, ChevronRightIcon } from "lucide-react";
 import { MedallonUnidad } from "../tres/index.jsx";
+import { esperaMedalla } from "../tres/esperasSecciones.jsx";
 import { HojaInferior } from "../app/HojaInferior.jsx";
 import { ESCENAS } from "../dele/EscenasNivel.jsx";
 
@@ -119,6 +120,7 @@ export const PortadaClase = React.memo(function PortadaClase({ meta, parada, pro
           nivel={meta.nivel}
           icono={meta.icono}
           progreso={pct}
+          espera={esperaMedalla(meta.numero, meta.nivel, pct, true)}
           alternativa={
             <MedallaPlana unidad={meta.numero} nivel={meta.nivel} pct={pct} />
           }

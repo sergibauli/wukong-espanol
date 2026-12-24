@@ -3,6 +3,7 @@ import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, ListIcon } from "luc
 import * as React from "react";
 import { Link } from "react-router";
 import { Objeto } from "../../tres/index.jsx";
+import { esperaBolsa } from "../../tres/esperasSecciones.jsx";
 import { Hoja, sinMovimiento, useAncho, usePila } from "../comun.jsx";
 import { SECCIONES } from "./datos.js";
 
@@ -107,7 +108,7 @@ export function Consejos() {
         <p>Consejos para aprobar, prueba por prueba <span lang="zh">考试通关技巧</span></p>
       </header>
       <div className="re34-con__objeto">
-        <Objeto Pieza={Bolsa} clase="re34-bolsa" valores={valores} alternativa={<BolsaPlana sello={s.sello} color={color} abierta={abierta} />} onPulsar={tocar} onPasar={pasar}
+        <Objeto Pieza={Bolsa} clase="re34-bolsa" valores={valores} espera={esperaBolsa(s.id)} alternativa={<BolsaPlana sello={s.sello} color={color} abierta={abierta} />} onPulsar={tocar} onPasar={pasar}
           etiqueta={abierta ? `Bolsa de ${s.title}, abierta. Sacar el siguiente consejo · 取下一条建议` : `Bolsa de ${s.title}, cerrada: ${n} consejos dentro. Abrir · 打开锦囊`} />
       </div>
       <div className="re34-con__carril" role="tablist" aria-label="Prueba del examen · 考试部分" ref={carril} onKeyDown={flechasCarril} data-sin-volver>
