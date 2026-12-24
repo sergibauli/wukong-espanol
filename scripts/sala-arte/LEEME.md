@@ -14,3 +14,4 @@
 |---|---|
 | A1 PC | `rayos=… ray=9 raypot=1.6 rayc=#ffe2a0 curva=.25 bloom=.3 vin=.2 expo=.55 nit=.2` |
 | A1 móvil | `rayos=… ray=9 raypot=1.6 rayc=#ffe2a0 curva=.25 bloom=.3 vin=.2 expo=.25 luces=.5 suave=.75 nit=0` |
+| B1 PC / móvil | `expo=.3 curva=.35 bloom=.3 vin=.2 nit=.3` (móvil `nit=.2`) |
