@@ -53,6 +53,7 @@ export function crearReproductor() {
     if (!viva()) return;
     const reparto = repartos?.[pista.examenClave];
     const decir = async (locucion, alAvanzar) => {
+      if (!locucion.texto) return viva();
       if (claves.has(locucion.clave)) await tocarAudioExamen(urlVozDele(locucion.clave), { ritmo: ritmoMp3(estado.velocidad), alAvanzar });
       else await decirNavegador(locucion.texto, estado.velocidad);
       return viva();
@@ -78,7 +79,8 @@ export function crearReproductor() {
         if (!(await esperarAudioExamen(PAUSA_TRAS_ANUNCIO))) return;
       }
       poner({ fase: "voz" });
-      const turnos = turnosDeAudio(segmento.texto, reparto);
+      // Los exámenes de práctica reparten su texto frase a frase (segmento.turnosDe)
+      const turnos = segmento.turnosDe ? segmento.turnosDe(reparto, claves) : turnosDeAudio(segmento.texto, reparto);
       const pesos = turnos.map((t) => t.texto.length + 12);
       const total = pesos.reduce((suma, peso) => suma + peso, 0) || 1;
       for (let t = retomando ? Math.min(turno, turnos.length - 1) : 0; t < turnos.length; t++) {

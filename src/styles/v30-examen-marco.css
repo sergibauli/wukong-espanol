@@ -242,3 +242,31 @@ button.sx-fase:not(:disabled) { cursor: pointer; } button.sx-fase:not(:disabled)
 }
 @media (max-width: 420px) { .exs-modo button span { display: none; } .exs-modo button { font-size: 13.5px; } }
 @media (min-width: 761px) { .exs-acciones .exs-mini-reloj { align-self: center; } } @media (max-width: 760px) { .exs-acciones .exs-mini-reloj { display: none; } .sx-bnav .exs-mini-reloj { align-self: center; color: #ffe08a; } }
+
+/* ===== Exámenes de práctica: nueve secciones como pestañas y tarjetas planas ===== */
+.exs-secciones { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; position: relative; }
+.exs-secciones .exs-prueba { flex: 1 0 auto; gap: 8px; padding: 6px 11px; }
+.exs-secciones .exs-prueba svg { flex: none; color: #ffe08a; }
+.exs-secciones .exs-prueba[aria-selected="true"] svg { color: #a3122a; }
+.exs-secciones .exs-prueba-t b { font-size: 14px; white-space: nowrap; }
+.exs-marco .ip-boton { flex: none; min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 12px; background: #ffffff1a; box-shadow: none; color: #fff3d6; font: 700 14px var(--exs-ui); }
+.exs-marco .ip-boton:hover { background: #ffffff30; transform: none; }
+.sx .xd-pasos { margin-top: 24px; }
+html body .light-page .sx-sala .exam-experience { max-width: none; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; }
+html body .light-page .sx-sala .exs-tarjeta { background: #fffdf6 !important; border: 1px solid #dfc68f !important; border-radius: 16px !important; box-shadow: none !important; overflow: hidden; }
+.sx-sala .exs-tarjeta > .absolute, .sx-sala .exs-tarjeta > div > .absolute.top-0 { display: none; }
+.exa-titulo { margin: 0 0 10px; }
+.sx .exa-titulo { font: 800 19px/1.3 var(--exs-ui); color: #2e1a10; }
+.exa-final { display: flex; justify-content: flex-end; }
+.exa-frases > p { margin: 0 0 6px; font: 500 14px/1.45 var(--exs-ui); color: #5a3d26; }
+.exa-frases button { display: inline; min-height: 0; padding: 3px 4px; border: 0; border-radius: 6px; background: none; color: #2e1a10; font: 400 17px/1.8 var(--sx-lect); text-align: left; cursor: pointer; }
+.exa-frases button:hover { background: #fff0c9; }
+.exa-frases button[aria-current] { background: #ffd86b; }
+.exa-frases button:focus-visible { outline: 3px solid #a3122a; }
+.exa-dictado { display: grid; gap: 10px; justify-items: start; font: 500 15px/1.5 var(--exs-ui); color: #2e1a10; }
+.exa-dictado textarea { width: 100%; padding: 10px 12px; border: 1px solid #b89a5c; border-radius: 12px; background: #fff; color: #2e1a10 !important; font: 400 17px/1.6 var(--sx-lect); resize: vertical; }
+.exa-dictado textarea:focus { outline: 2px solid #a3122a; }
+.exa-dictado p { margin: 0; } .exa-dictado blockquote { margin: 0; padding: 10px 12px; border-left: 3px solid #c8961e; background: #fff8e6; font: 400 16px/1.6 var(--sx-lect); }
+@media (max-width: 1023px) { .exs-marco-fila > .ip-boton { order: 1; padding: 0 10px; } .exs-marco-fila:has(> .ip-boton) .exs-titulo { flex-basis: calc(100% - 150px); } }
+@media (max-width: 1023px) { .exa-ayudas { order: 3; } }
+@media (min-width: 1024px) and (max-width: 1240px) { .exs-secciones .exs-prueba { padding: 6px 8px; } .exs-secciones .exs-prueba svg { display: none; } }

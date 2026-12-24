@@ -121,6 +121,57 @@ export function MarcoExamen({ prueba, codigo, tema, volverA, modo, onModo, reloj
   );
 }
 
+/** Alto de la barra superior de la app (móvil y tableta): lo que va pegado arriba se coloca debajo */
+export function useAltoBarraApp(ref, listo) {
+  React.useEffect(() => {
+    if (!listo) return;
+    const barra = document.querySelector(".light-top");
+    const medir = () => {
+      const alto = barra && getComputedStyle(barra).display !== "none" ? barra.offsetHeight : 0;
+      ref.current?.style.setProperty("--exs-top", `${alto}px`);
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [ref, listo]);
+}
+
+/** Cabecera de los exámenes de práctica: tema y secciones como pestañas. children: acciones (imprimir) */
+export function MarcoPractica({ codigo, tema, volverA, secciones, activa, onSeccion, children }) {
+  const lista = React.useRef(null);
+  React.useEffect(() => {
+    const pestana = lista.current?.querySelector('[aria-selected="true"]');
+    if (pestana) lista.current.scrollLeft = pestana.offsetLeft - (lista.current.clientWidth - pestana.offsetWidth) / 2;
+  }, [activa]);
+  return (
+    <header className="exs-marco gm-no-adapt">
+      <div className="exs-marco-fila">
+        <Link to={volverA} className="exs-volver" aria-label="Volver a los exámenes · 返回考试列表" title="Volver · 返回">
+          <ArrowLeftIcon size={20} />
+        </Link>
+        <div className="exs-titulo">
+          <h1>{tema}</h1>
+          <p>
+            <b>{codigo}</b> Examen de práctica <span lang="zh-CN">练习卷</span>
+          </p>
+        </div>
+        {children}
+      </div>
+      <nav ref={lista} className="exs-pruebas exs-secciones" role="tablist" aria-label="Secciones del examen · 考试部分">
+        {secciones.map(({ id, es, zh, Icono }) => (
+          <button key={id} type="button" role="tab" aria-selected={activa === id} className="exs-prueba" onClick={() => onSeccion(id)}>
+            <Icono size={20} aria-hidden="true" />
+            <span className="exs-prueba-t">
+              <b>{es}</b>
+              <small lang="zh-CN">{zh}</small>
+            </span>
+          </button>
+        ))}
+      </nav>
+    </header>
+  );
+}
+
 /** Pestañas de tareas dentro de una prueba */
 export function TareasTabs({ tareas, activa, onSelect }) {
   if (!tareas || tareas.length < 2) return null;
