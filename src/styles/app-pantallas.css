@@ -710,126 +710,8 @@ html.app-nativa .ud .ud-pestanas button > i { display: none; }
 /* ===================================================================================
    Juegos (#/juegos): tienda de juegos
    =================================================================================== */
-html.app-nativa .apj-azar { height: 40px; border-radius: 20px; cursor: pointer; }
 html.app-nativa .apj-sec { display: flex; align-items: baseline; gap: 6px; margin: 8px 16px 10px; }
 html.app-nativa .apj-sec span { font: 600 14px/1 var(--ap-zh); color: var(--ap-laca); }
-html.app-nativa .apj-carrusel {
-  display: flex;
-  gap: 12px;
-  padding: 0 16px 8px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 16px;
-  scrollbar-width: none;
-}
-html.app-nativa .apj-carrusel::-webkit-scrollbar { display: none; }
-html.app-nativa .apj-dest__carta {
-  display: flex;
-  flex: 0 0 82%;
-  max-width: 340px;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--ap-carta);
-  box-shadow: var(--ap-sombra-2), inset 0 0 0 1px var(--ap-borde);
-  color: var(--ap-tinta);
-  text-decoration: none;
-  scroll-snap-align: start;
-}
-html.app-nativa .apj-dest__arte,
-html.app-nativa .apj-carta__arte {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: #3a0a12;
-}
-html.app-nativa :is(.apj-dest__arte, .apj-carta__arte) .jh-poster { position: absolute; inset: 0; width: 100%; height: 100%; }
-html.app-nativa :is(.apj-dest__arte, .apj-carta__arte) .jh-poster svg { display: block; width: 100%; height: 100%; }
-html.app-nativa .apj-dest__marca {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: 4px 10px;
-  border-radius: 12px;
-  background: rgba(30, 6, 10, 0.72);
-  color: var(--ap-oro-2);
-  font: 700 12px/16px var(--ap-sans);
-}
-html.app-nativa .apj-dest__pie { display: flex; align-items: center; gap: 12px; padding: 12px; }
-html.app-nativa .apj-icono {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  color: #fff6dc;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 224, 138, 0.6), 0 2px 4px rgba(40, 4, 10, 0.25);
-}
-html.app-nativa .apj-icono b { font: 700 20px/1 var(--ap-zh); }
-html.app-nativa .apj-txt { display: grid; flex: 1 1 auto; min-width: 0; }
-html.app-nativa .apj-txt b { overflow: hidden; font: 700 15px/20px var(--ap-sans); white-space: nowrap; text-overflow: ellipsis; }
-html.app-nativa .apj-txt small { overflow: hidden; font: 500 13px/18px var(--ap-zh); color: var(--ap-laca); white-space: nowrap; text-overflow: ellipsis; }
-html.app-nativa .apj-jugar {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex: 0 0 auto;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 18px;
-  background: var(--ap-laca);
-  color: #fff;
-  font: 700 14px/1 var(--ap-sans);
-}
-html.app-nativa .apj-cats { margin: 12px 0 0; padding: 2px 16px; }
-html.app-nativa .apj-cats .ap-chip { min-width: 0; gap: 5px; }
-html.app-nativa .apj-cats .ap-chip small { font-weight: 600; }
-html.app-nativa .apj-rejilla {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 12px 16px 8px;
-  list-style: none;
-}
-html.app-nativa .apj-carta {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--ap-carta);
-  box-shadow: var(--ap-sombra), inset 0 0 0 1px var(--ap-borde);
-  color: var(--ap-tinta);
-  text-decoration: none;
-}
-html.app-nativa .apj-carta__arte { aspect-ratio: 4 / 3; }
-html.app-nativa .apj-carta__cuerpo { display: flex; align-items: center; gap: 10px; padding: 10px 10px 6px; }
-html.app-nativa .apj-carta__cuerpo .apj-icono { flex-basis: 36px; width: 36px; height: 36px; border-radius: 10px; margin-top: -26px; }
-html.app-nativa .apj-carta__cuerpo .apj-icono svg { width: 18px; height: 18px; }
-html.app-nativa .apj-carta .apj-txt b { font-size: 14px; line-height: 18px; }
-html.app-nativa .apj-carta .apj-txt small { font-size: 12px; line-height: 16px; }
-html.app-nativa .apj-carta__tags { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 10px 12px; }
-html.app-nativa .apj-carta__tags span {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: 6px;
-  background: var(--ap-papel-2);
-  color: var(--ap-tinta-2);
-  font: 600 11px/1 var(--ap-sans);
-}
-@media (min-width: 600px) {
-  html.app-nativa .apj-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  html.app-nativa .apj-dest__carta { flex-basis: 46%; }
-}
-@media (min-width: 900px) {
-  html.app-nativa .apj-rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 
 /* ===================================================================================
    DELE (#/oficial): estadísticas, siguiente paso, niveles como tarjetas, otros modos como lista
@@ -1129,8 +1011,7 @@ html.app-nativa .apd-paso .ap-continuar__txt b { display: -webkit-box; -webkit-l
     background: var(--ap-carta) !important;
     box-shadow: var(--ap-sombra), inset 0 0 0 1px var(--ap-borde) !important;
   }
-  html.app-nativa .apmd :is(.in-md-bloque, .in-md-papel)::before,
-  html.app-nativa .apmd :is(.in-md-bloque, .in-md-papel)::after { display: none !important; }
+  html.app-nativa .apmd :is(.in-md-bloque, .in-md-papel)::before, html.app-nativa .apmd :is(.in-md-bloque, .in-md-papel)::after { display: none !important; }
   html.app-nativa .apmd .in-md-rejilla { display: grid !important; gap: 12px !important; margin: 0 !important; }
   html.app-nativa .apmd .in-titulo { font: 700 18px/24px var(--ap-sans) !important; letter-spacing: 0 !important; text-transform: none !important; }
   html.app-nativa .apmd .in-md-pruebas { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
