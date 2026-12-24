@@ -14,7 +14,7 @@ const PIXEL = `#version 300 es
 precision highp float;
 out vec4 sale;
 uniform vec2 uTam, uCam; uniform float uT, uZ, uMezcla, uNublo, uLuz, uVert;
-uniform sampler2D uImA, uMaA, uImB, uMaB, uPose, uVuela, uNube;
+uniform sampler2D uImA, uMaA, uImB, uMaB, uPose, uVuela, uNube, uTrA, uTrB;
 uniform vec4 uKA, uKB;           // recorte de la pintura: escala.xy, centro.zw
 uniform vec4 uNieA, uNieB;       // niebla: color y cantidad
 uniform vec4 uSolA, uSolB;       // sol: sitio.xy, rayos, brillo del agua
@@ -33,28 +33,34 @@ const float D0=.45;
 float azar(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float ruido(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(azar(i),azar(i+vec2(1,0)),f.x),mix(azar(i+vec2(0,1)),azar(i+vec2(1,1)),f.x),f.y); }
 float nube(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*ruido(p); p=p*2.03+vec2(17.3,9.1); a*=.5; } return s; }
-float capa(sampler2D m, vec2 q, float n){ return texture(m,vec2(clamp(q.x,.002,.998),(clamp(q.y,.004,.996)+n)/3.)).r; }
+float capa(sampler2D m, vec2 q, float n){ return texture(m,vec2(clamp(q.x,.002,.998),(clamp(q.y,.004,.996)+n)/4.)).r; }
+// La profundidad se lee sin suavizar: un borde es un escalón, no una cuesta
+vec2 pizca=vec2(0);
+float hondura(sampler2D m, vec2 q){ q+=pizca; vec2 t=vec2(textureSize(m,0)); q=vec2(clamp(q.x,.002,.998),clamp(q.y,.004,.996)/4.); return texelFetch(m,ivec2(q*t),0).r; }
 
 // Busca qué punto de la pintura se ve por este píxel con la cámara desplazada
-vec2 mirar(sampler2D m, vec2 uv, vec2 v, out float d){
-  float paso=1./float(PASOS), h=1., antes=1., dAntes=0.; vec2 q=uv-v*(1.-D0); d=capa(m,q,0.);
-  for(int i=0;i<PASOS;i++){ if(d>=h) break; antes=h; dAntes=d; h-=paso; q=uv-v*(h-D0); d=capa(m,q,0.); }
-  if(d-dAntes>.1){ // un borde: o se mueve con lo de delante o se ve lo de detrás; nada de estirar los píxeles entre los dos
-    vec2 q1=uv-v*(d-D0); float d1=min(capa(m,q1+vec2(.003,0),0.),capa(m,q1-vec2(.003,0),0.)); if(d1>d-.07){ d=d1; return q1; }
-    q1=uv-v*(dAntes-D0); d=min(capa(m,q1,0.),dAntes+.05); return q1;
+vec2 mirar(sampler2D m, vec2 uv, vec2 v, out float d, out bool tras){
+  vec2 tam=vec2(textureSize(m,0)); pizca=(vec2(azar(gl_FragCoord.xy),azar(gl_FragCoord.yx+7.))-.5)*1.1/vec2(tam.x,tam.y/4.); // deshace el escalón del mapa
+  float paso=1./float(PASOS), h=1., antes=1., dAntes=0.; tras=false; vec2 q=uv-v*(1.-D0); d=hondura(m,q); bool toca=d>=h-paso;
+  for(int i=0;i<PASOS&&!toca;i++){
+    antes=h; dAntes=d; h-=paso; q=uv-v*(h-D0); d=hondura(m,q);
+    toca=d>=h&&d-h<paso*2.4; // si lo que hay está mucho más cerca, la mirada le pasa por detrás: así el canto no se estira
   }
-  float e=d-h, f=antes-dAntes; float k=clamp(e/max(1e-4,e+f),0.,1.);
-  h=mix(h,antes,k); q=uv-v*(h-D0); d=capa(m,q,0.); return q;
+  if(!toca||h<dAntes-paso){ // salió por detrás de algo: lo que se ve ahí es la pintura de detrás
+    tras=true; q=uv-v*(h-D0); for(int i=0;i<3;i++){ d=capa(m,q,3.); q=uv-v*(d-D0); } return q;
+  }
+  float e=d-h, f=max(0.,antes-dAntes), k=clamp(e/max(1e-4,e+f),0.,1.);
+  h=mix(h,antes,k); q=uv-v*(h-D0); d=hondura(m,q); return q;
 }
 vec3 pintura(sampler2D im, vec2 q, float lod, float b){
   if(b<.15) return textureLod(im,q,lod+b).rgb;
   vec2 r=vec2(exp2(lod+b)*.8)/vec2(textureSize(im,0)); float g=azar(gl_FragCoord.xy)*6.28; mat2 R=mat2(cos(g),sin(g),-sin(g),cos(g));
   return (textureLod(im,q+R*vec2(r.x,0),lod+b).rgb+textureLod(im,q-R*vec2(r.x,0),lod+b).rgb+textureLod(im,q+R*vec2(0,r.y),lod+b).rgb+textureLod(im,q-R*vec2(0,r.y),lod+b).rgb)*.25;
 }
-vec3 escena(sampler2D im, sampler2D ma, vec4 k, vec4 nie, vec4 sol, vec2 lod, vec4 vida, vec4 barca, vec2 p, float b, out float d, out float ag){
+vec3 escena(sampler2D im, sampler2D ma, sampler2D tr, vec4 k, vec4 nie, vec4 sol, vec2 lod, vec4 vida, vec4 barca, vec2 p, float b, out float d, out float ag){
   vec2 asp=vec2(uTam.x/uTam.y,1.), uv=(p-.5)*k.xy+k.zw;
   vec2 v=uCam*k.xy+(uv-sol.xy)*uZ;
-  vec2 q=mirar(ma,uv,v,d);
+  bool tras; vec2 q=mirar(ma,uv,v,d,tras);
   ag=capa(ma,q,1.);
   float brillo=0.;
   // viento: racha que recorre la pintura y mueve lo cercano que cuelga (ramas, hojas)
@@ -73,10 +79,10 @@ vec3 escena(sampler2D im, sampler2D ma, vec4 k, vec4 nie, vec4 sol, vec2 lod, ve
     float c=ruido(vec2(q.x*150.,q.y*520.)+vec2(uT*.8,uT*1.3)); float eje=exp(-pow((q.x-sol.x)*7.,2.));
     brillo+=pow(c,7.)*(.25+eje*2.2)*sol.w;
   }
-  vec3 c=pintura(im,q,lod.x,b);
+  vec3 c=tras?pintura(tr,q,max(0.,lod.x-1.),max(0.,b-1.2)):pintura(im,q,lod.x,b);
   // cielo: las nubes corren (dos copias que se relevan), menos el sol y la luna
   float ci=(1.-smoothstep(.03,.1,d))*smoothstep(uVert>.5?.25:.11,uVert>.5?.34:.2,length((q-sol.xy)*vec2(1.6,1.)));
-  if(ci>.01){
+  if(ci>.01&&!tras){
     float f1=fract(uT*.045), f2=fract(uT*.045+.5); vec2 co=vec2(-.075,.006*sin(q.x*9.));
     vec2 a1=q+co*(f1-.5), a2=q+co*(f2-.5);
     vec3 k1=capa(ma,a1,0.)<.08?pintura(im,a1,lod.x,b):c, k2=capa(ma,a2,0.)<.08?pintura(im,a2,lod.x,b):c;
@@ -163,6 +169,7 @@ vec4 laNube(vec2 l, float frente){
   q+=(vec2(ruido(q*vec2(5.,3.)+vec2(uT*.9,0.)),ruido(q*vec2(6.,3.)+vec2(uT*1.1,7.)))-.5)*vec2(.05,.13); q.y*=1.+.05*sin(uT*2.1+q.x*5.);
   vec2 c=q+.5; float halo=exp(-dot(q*vec2(1.7,1.5),q*vec2(1.7,1.5))*2.6)*.3;
   vec4 m=c.x<0.||c.x>1.||c.y<0.||c.y>1.?vec4(0):textureLod(uNube,c,clamp(log2(900./(uQ2.y*uM.z*uTam.y)),0.,5.));
+  m.rgb=min(m.rgb*1.1,vec3(m.a));
   if(frente>0.) return m*smoothstep(.02,.2,q.y+.04*sin(q.x*19.));
   return vec4(m.rgb+vec3(1.,.66,.24)*halo*(1.-m.a),m.a);
 }
@@ -185,8 +192,8 @@ void main(){
   float d,ag; vec3 c; vec4 nie=uNieA, vida=uVidaA;
   float n=nube(p*asp*3.4)*.62+nube(p*asp*11.)*.16, u=uMezcla*2.2+.3-length((p-uOri)*asp)-n;
   bool cambia=uMezcla>0.&&uMezcla<1.;
-  if(!cambia||u<.0){ c=escena(uImA,uMaA,uKA,uNieA,uSolA,uLodA,uVidaA,uBarcaA,p,b,d,ag); }
-  else { c=escena(uImB,uMaB,uKB,uNieB,uSolB,uLodB,uVidaB,uBarcaB,p,b,d,ag); nie=uNieB; vida=uVidaB; }
+  if(!cambia||u<.0){ c=escena(uImA,uMaA,uTrA,uKA,uNieA,uSolA,uLodA,uVidaA,uBarcaA,p,b,d,ag); }
+  else { c=escena(uImB,uMaB,uTrB,uKB,uNieB,uSolB,uLodB,uVidaB,uBarcaB,p,b,d,ag); nie=uNieB; vida=uVidaB; }
   c=grullas(c,p,asp,d,vida.w,nie.rgb);
   // Rey Mono: estela, nube, él, y el borde de la nube por delante de los pies
   if(uEst[1].z>0.) c=estela(c,p,asp,d);
@@ -266,7 +273,7 @@ function crear() {
   gl.bindAttribLocation(prog, 0, "a");
   gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
   const u = new Proxy({}, { get: (o, k) => (o[k] ??= gl.getUniformLocation(prog, k)) });
-  ["uImA", "uMaA", "uImB", "uMaB", "uPose", "uVuela", "uNube"].forEach((n, i) => gl.uniform1i(u[n], i));
+  ["uImA", "uMaA", "uImB", "uMaB", "uPose", "uVuela", "uNube", "uTrA", "uTrB"].forEach((n, i) => gl.uniform1i(u[n], i));
 
   const textura = (img, mip) => {
     const t = gl.createTexture();
@@ -288,9 +295,10 @@ function crear() {
     const id = clave + (vertical ? "-m" : "");
     if (guardados.has(id)) return guardados.get(id).promesa;
     const m = { id, clave, lista: false };
-    m.promesa = Promise.all([cargar(pinturaDe(clave, vertical)), cargar(`${RUTA}hondo/${id}.webp`)]).then(([im, ma]) => {
+    m.promesa = Promise.all([cargar(pinturaDe(clave, vertical)), cargar(`${RUTA}hondo/${id}.webp`), cargar(`${RUTA}hondo/${id}-tras.webp`)]).then(([im, ma, tr]) => {
       m.im = textura(im, true);
       m.ma = textura(ma);
+      m.tr = textura(tr, true);
       m.ancho = im.naturalWidth;
       m.alto = im.naturalHeight;
       m.vista = MUNDOS[clave][vertical ? "movil" : "pc"].hondo;
@@ -307,6 +315,7 @@ function crear() {
       if (m === actual || m === proximo || !m.lista) continue;
       gl.deleteTexture(m.im);
       gl.deleteTexture(m.ma);
+      gl.deleteTexture(m.tr);
       guardados.delete(id);
     }
   };
@@ -373,6 +382,8 @@ function crear() {
     gl.bindTexture(gl.TEXTURE_2D, m.im);
     gl.activeTexture(gl.TEXTURE0 + i + 1);
     gl.bindTexture(gl.TEXTURE_2D, m.ma);
+    gl.activeTexture(gl.TEXTURE7 + i / 2);
+    gl.bindTexture(gl.TEXTURE_2D, m.tr);
   };
 
   function dibujar(dt) {
@@ -382,9 +393,9 @@ function crear() {
     raton.y += (raton.dy - raton.y) * k;
     const acceso = escenaVista === "acceso";
     nublo += ((acceso ? 1 : 0) - nublo) * k * 0.7;
-    const zMeta = (acceso ? 0.13 : 0.045) + (quieto ? 0 : 0.045 * Math.sin(reloj * 0.21)) + (vuelo.fase === "ida" || mezcla ? 0.07 : 0) + luz * 0.5;
+    const zMeta = (acceso ? 0.13 : 0.045) + (quieto ? 0 : 0.035 * Math.sin(reloj * 0.21)) + (vuelo.fase === "ida" || mezcla ? 0.07 : 0) + luz * 0.5;
     zoom += (zMeta - zoom) * k * 0.55;
-    const camx = raton.x * 0.034 + (quieto ? 0 : Math.sin(reloj * 0.27) * 0.026), camy = raton.y * 0.02 + (quieto ? 0 : Math.sin(reloj * 0.19 + 1) * 0.012);
+    const camx = raton.x * 0.026 + (quieto ? 0 : Math.sin(reloj * 0.27) * 0.018), camy = raton.y * 0.02 + (quieto ? 0 : Math.sin(reloj * 0.19 + 1) * 0.012);
 
     // --- Rey Mono
     const m = proximo && mezcla > 0.4 ? proximo : actual;
