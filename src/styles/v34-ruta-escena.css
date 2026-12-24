@@ -33,7 +33,7 @@
 
 /* ---------- Pantallas anchas ---------- */
 @media (min-width: 1100px) {
-  .rt34-pabellon { --pb: clamp(384px, 35vw, 520px); bottom: -22px; }
+  .rt34-pabellon { --pb: clamp(370px, 32.5vw, 480px); bottom: -22px; }
   /* La placa cuelga a un lado y no gasta alto: el camino pasa entero de una unidad a otra */
   html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit .ru-estandarte {
     width: 292px; min-height: 0; height: 172px; margin: 18px 0 -190px 20px; padding: 14px 16px 12px !important; border-radius: 16px;
@@ -109,9 +109,31 @@
 /* Muelle: el título de la clase cabe entero en dos líneas; la placa ancha enseña el lugar completo */
 @media (min-width: 1100px) {
   .cam-ruta .cam-muelle p b { white-space: normal; font-size: 15px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .cam-ruta .cam-muelle p small > .largo { display: none; }
 }
 @media (min-width: 1400px) {
   html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit:not(.lejana, .ganada) .ru-estandarte { width: 324px; margin-left: 14px; padding: 14px 13px 12px !important; column-gap: 10px; }
   html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit.pb-izq:not(.lejana, .ganada) .ru-estandarte { margin-left: auto; margin-right: 14px; }
 }
+
+@media (min-width: 1100px) {
+  /* El follaje cuelga por detrás del pabellón y de los rótulos: nada escrito queda tapado */
+  .ruta-unit > .rt34-plano, .ruta-camino-wrap .rt34-plano { z-index: 0; }
+  html .cam-ruta.rt22 .ruta-unit:not(.lejana, .ganada) .ru-estandarte .ru-lugar { white-space: normal !important; overflow: visible; text-wrap: balance; }
+}
+/* Mientras el examen está cerrado el pabellón se ve un punto apagado; al abrirse gana toda la luz */
+.ruta-unit:not(.lejana) .ex-bloqueado .rt34-pabellon > :is(img, .tres-lienzo) { filter: saturate(.8) brightness(.93); }
+.ruta-unit .rt34-pabellon > :is(img, .tres-lienzo) { transition: opacity 300ms, filter 900ms; }
+@media (min-width: 1100px) {
+  .ruta-camino-wrap > .ruta-camino { position: relative; z-index: 1; }
+  /* En la frontera, una mancha de tinta cae sobre el camino y esconde el paso del color al papel (media en cada unidad) */
+  .rt22 .ruta-main .ruta-unit:not(.lejana):has(+ .lejana)::after, .rt22 .ruta-main .ruta-unit:not(.lejana) + .lejana::before {
+    content: ""; display: block; position: absolute; inset: auto; left: calc(50% + 336px); width: 230px; height: 42px; margin: 0 0 0 -115px; z-index: 2; opacity: 1; pointer-events: none; transform: none; animation: none; border: 0; box-shadow: none; mix-blend-mode: normal; -webkit-mask: none; mask: none; }
+  .rt22 .ruta-main .ruta-unit.pb-izq:not(.lejana):has(+ .lejana)::after, .rt22 .ruta-main .ruta-unit.pb-izq:not(.lejana) + .lejana::before { left: calc(50% - 336px); }
+  .rt22 .ruta-main .ruta-unit:not(.lejana):has(+ .lejana)::after { bottom: 0; background: radial-gradient(50% 100% at 50% 100%, #33271f 38%, rgba(51, 39, 31, .8) 62%, rgba(51, 39, 31, 0)); }
+  .rt22 .ruta-main .ruta-unit:not(.lejana) + .lejana::before { top: 0; background: radial-gradient(50% 100% at 50% 0, #33271f 38%, rgba(51, 39, 31, .8) 62%, rgba(51, 39, 31, 0)); }
+}
+@media (min-width: 1100px) {
+  .ruta-unit:not(.lejana):has(+ .lejana) > .rt34-plano, .ruta-unit:not(.lejana):has(+ .lejana) .ruta-camino-wrap .rt34-plano { -webkit-mask-image: linear-gradient(#000 calc(100% - 110px), transparent calc(100% - 20px)); mask-image: linear-gradient(#000 calc(100% - 110px), transparent calc(100% - 20px)); }
+}
+/* Durante la celebración la frontera viaja: la mancha del empalme se aparta */
+.rt22 .ruta-main.rt34-llegando .ruta-unit:not(.lejana):has(+ .lejana)::after, .rt22 .ruta-main.rt34-llegando .ruta-unit:not(.lejana) + .lejana::before { opacity: 0 !important; }

@@ -480,7 +480,7 @@ export default function RutaPage() {
   const progresoModulos = getModuleProgress();
   // Mientras se celebra, el mapa y el muelle siguen en la clase recién hecha: no se anuncia la siguiente antes de tiempo
   const retenido = fiesta && !fiesta.saltada && !fiesta.posado;
-  const celebra = retenido ? { numero: fiesta.numero, n: fiesta.n } : null;
+  const celebra = retenido ? { numero: fiesta.numero, n: fiesta.n, unidad: fiesta.unidad } : null;
   const unidadColor = fiesta?.unidad ? fiesta.numero : current ? modActual.numero : mods[mods.length - 1].numero;
   const claseActual = (() => {
     if (!current) return null;

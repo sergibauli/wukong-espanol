@@ -388,7 +388,7 @@ export function pintarOla() {
   d.drawImage(tinta, 0, 0);
   d.globalCompositeOperation = "source-in";
   d.translate(L / 2, L / 2);
-  const TONOS = ["#f2b632", "#e2483a", "#f08a4b", "#2fae78", "#2b9fc4", "#f2b632"];
+  const TONOS = ["#f6c94a", "#ec8f2c", "#d8332f", "#a50f28", "#e2683a", "#f6c94a"];
   let rueda = null;
   if (d.createConicGradient) {
     rueda = d.createConicGradient(-0.6, 0, 0);

@@ -77,7 +77,7 @@ export function MuelleApp({ celebra, actual, cargando, onEmpezar, onDia, game, o
       </button>
       {celebra ? (
         <p>
-          <b>¡Clase completada!</b>
+          <b>{celebra.unidad ? "¡Unidad superada!" : "¡Clase completada!"}</b>
           <small>
             Unidad {celebra.numero}, clase {celebra.n} <span lang="zh">第{celebra.n}课完成</span>
           </small>
