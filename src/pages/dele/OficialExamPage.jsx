@@ -4,8 +4,10 @@ import {
   SparklesIcon,
   GraduationCapIcon,
   ChevronRightIcon,
-  Volume2Icon,
   ChevronDownIcon,
+  ChevronUpIcon,
+  Maximize2Icon,
+  Minimize2Icon,
   TriangleAlertIcon,
   ArrowLeftIcon,
   ListChecksIcon,
@@ -18,12 +20,6 @@ import {
   SquareIcon,
   EyeOffIcon,
   CircleCheckIcon,
-  CircleXIcon,
-  EyeIcon,
-  PlayIcon,
-  GaugeIcon,
-  InfoIcon,
-  PauseIcon,
   RotateCcwIcon,
   ClipboardListIcon,
   ImageIcon,
@@ -39,17 +35,15 @@ import { CapaImpresion } from "../../components/impresion/BotonImprimir.jsx";
 import { useDescargaProtegida } from "../../components/impresion/PuertaDescarga.jsx";
 import {
   PRUEBAS_SX,
-  SalaHero,
-  Medallones,
+  MarcoExamen,
+  NotaGrupo,
   TareasTabs,
   Instrucciones,
   TiraPreguntas,
   PreguntaSX,
-  Incienso,
-  Esquinas,
+  Reloj,
   OndasCirculares,
   PincelPalabras,
-  MedallonJade,
   Confeti,
   resaltarFrase,
   reducirMovimiento,
@@ -63,7 +57,6 @@ import { audiosDeGuion, audiosDeTarea, enunciadosRelacionar } from "../../lib/au
 import { useReproductorExamen } from "../../lib/reproductorExamen.js";
 import { BotonSeguido, MiniReproductor, ReproductorAudio, ReproductorPartes, Transcripcion } from "../../components/examen/AudioPregunta.jsx";
 import { useParams, Link } from "react-router";
-import * as jsxRuntime from "react/jsx-runtime";
 import { u as u_1, C as C_2 } from "../../components/CorrectionDisplay.jsx";
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
 import { useLanguage } from "../../lib/i18n.jsx";
@@ -71,7 +64,6 @@ import {
   i as i_2,
   b as b_1,
   c as c_2,
-  r as r_2,
   e,
   d,
   f,
@@ -88,7 +80,7 @@ const C = "#f6dfa8";
 // Paleta imperial (laca roja + tinta) igual para todos los niveles: el papel es claro, el acento debe ser oscuro (AA)
 const ACENTO_IMPERIAL = { color: "#c8102e", glow: "#8f0c21" };
 const be = { A1: ACENTO_IMPERIAL, A2: ACENTO_IMPERIAL, B1: ACENTO_IMPERIAL, B2: ACENTO_IMPERIAL };
-// La cabecera de la sala (código del modelo, modo, incienso, PDF) cambia de ancho al llegar Cinzel y la fila se
+// La cabecera de la sala (código del modelo, modo, reloj, PDF) cambia de ancho al llegar Cinzel y la fila se
 // partía después del primer pintado (salto de diseño, CLS 0,25). Mientras llegan los datos del examen se esperan
 // también sus fuentes (1,5 s como mucho): la sala se pinta una sola vez, ya con su aspecto final.
 const FUENTES_SALA = ["900 12px Cinzel", '800 12.5px "Plus Jakarta Sans"', '700 18px "JetBrains Mono"'];
@@ -113,12 +105,6 @@ function fuentesDeSala(maximo = 1500) {
     intentar();
   });
 }
-const ETIQUETA_CORTA_PRUEBA = {
-  1: { es: "Lectura", zh: "阅读", zhLargo: "阅读理解" },
-  2: { es: "Audición", zh: "听力", zhLargo: "听力理解" },
-  3: { es: "Escritura", zh: "写作", zhLargo: "书面表达" },
-  4: { es: "Oral", zh: "口语", zhLargo: "口语表达" },
-};
 const $s = {
   1: BookOpenIcon,
   2: HeadphonesIcon,
@@ -806,7 +792,7 @@ function IaComponent() {
     }, 600);
     return () => window.clearTimeout(temporizador);
   }, [examen, claveBorrador, j, comprobadas, E, P, K, N, O, modo, tiempos, guia, temaOral, tareaIdx, b]);
-  // Temporizador de la prueba activa (varilla de incienso)
+  // Temporizador de la prueba activa
   const quedaTiempo = (tiempos[b] || 0) > 0;
   React.useEffect(() => {
     if (!examen || !relojEnMarcha || imprimir || vistaImpresion || !quedaTiempo) return;
@@ -912,7 +898,6 @@ function IaComponent() {
       </StarfieldBackground>
     );
   }
-  const _ = r_2(examen);
   const ee = c_2(examen, 1);
   const se = c_2(examen, 2);
   const Se = c_2(examen, 3);
@@ -949,8 +934,10 @@ function IaComponent() {
     return ts.length > 0 && ts.every((t) => res[`${num === 3 ? "esc" : "oral"}-${t.num}`]);
   };
   const subir = () => {
-    const destino = salaRef.current?.querySelector(".sx-medallas");
-    destino?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "start" });
+    const destino = salaRef.current?.querySelector(".exs-pruebas");
+    // Solo si las pestañas ya han salido por arriba: si se ven, la página no se mueve
+    if (!destino || destino.getBoundingClientRect().top >= (parseFloat(salaRef.current.style.getPropertyValue("--exs-top")) || 0)) return;
+    destino.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "start" });
   };
   const cambiarPrueba = (id) => {
     rep.parar();
@@ -1050,20 +1037,19 @@ function IaComponent() {
   const completo = pLect !== null && pEsc !== null && pAud !== null && pOral !== null;
   const apto = completo ? grupo1 >= minimo && grupo2 >= minimo : null;
   const puntuacion = { pLect, pAud, pEsc, pOral, grupo1, grupo2, apto, minimo };
-  const esNuevo = /Simulacro nuevo/.test(examen.titulo || "");
   const tiempoTotal = pruebaActual?.duracion ? pruebaActual.duracion * 60 : 0;
-  const incienso =
+  const reloj =
     b === "p4" && te?.preparacion ? (
-      <Incienso
+      <Reloj
         restantes={prep.restantes}
         total={te.preparacion * 60}
         enMarcha={prep.enMarcha}
-        etiqueta="Preparación · 准备"
+        etiqueta={["Preparación", "准备"]}
         onToggle={() => setPrep((pr) => ({ ...pr, enMarcha: !pr.enMarcha && pr.restantes > 0 }))}
         onReset={() => setPrep({ restantes: te.preparacion * 60, enMarcha: false })}
       />
     ) : tiempoTotal ? (
-      <Incienso
+      <Reloj
         restantes={tiempos[b] ?? tiempoTotal}
         total={tiempoTotal}
         enMarcha={relojEnMarcha}
@@ -1071,14 +1057,6 @@ function IaComponent() {
         onReset={modoExamen ? undefined : () => setTiempos((t) => ({ ...t, [b]: tiempoTotal }))}
       />
     ) : null;
-  const chips =
-    numPrueba === 1 || numPrueba === 2
-      ? [`${(numPrueba === 1 ? _.lectura : _.audicion).preguntas} preguntas · 题`, `${tareasActuales.length} tareas · 项`, tareaActual?.genero || tareaActual?.tipoAudio, esNuevo ? "Simulacro nuevo · 新模拟题" : "Modelo oficial · 官方真题"]
-      : numPrueba === 3
-        ? [`${tareasActuales.length} tareas · 项`, tareaActual ? `${tareaActual.minPalabras}–${tareaActual.maxPalabras} palabras · 词` : null, "Corrección · 批改"]
-        : numPrueba === 4
-          ? [`${tareasActuales.length} tareas · 项`, te?.preparacion ? `Preparación ${te.preparacion} min · 准备` : null, "Examinador oral · 口语考官"]
-          : [examen.temaCentral, esNuevo ? "Simulacro nuevo · 新模拟题" : "Modelo oficial · 官方真题"];
   const preguntas = (num, tarea, { audioDe, textosLetras } = {}) =>
     (tarea.items || []).map((it, posicion) => {
       const key = `p${num}-${tarea.num}-${it.num}`;
@@ -1117,10 +1095,17 @@ function IaComponent() {
                 }
               : undefined
           }
-          onVerTexto={num === 1 ? (frase) => resaltarFrase(hojaRef.current, frase) : undefined}
+          onVerTexto={num === 1 && tieneMaterial(tarea) ? (frase) => resaltarFrase(hojaRef.current, frase) : undefined}
         />
       );
     });
+  // En el simulacro la cuenta atrás se ve siempre, también con la cabecera fuera de la pantalla
+  const quedan = tiempos[b] ?? tiempoTotal;
+  const miniReloj = modoExamen && tiempoTotal && b !== "p4" && !corregidaPrueba(numPrueba) && (
+    <span className="exs-mini-reloj" aria-hidden="true">
+      <ClockIcon size={16} /> {formatoReloj(quedan)}
+    </span>
+  );
   // Barra pegada arriba: preguntas de la tarea (saltar a cada una), avance y corrección
   const barraAcciones = (num) => {
     const res = num === 1 ? Q : W;
@@ -1139,6 +1124,7 @@ function IaComponent() {
         total={res.total}
         corregida={corregida}
       >
+        {miniReloj}
         {(!modoExamen || corregida) && (
           <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" aria-pressed={U} onClick={() => setU_1((v) => !v)}>
             {U ? <EyeOffIcon size={16} /> : <KeyRoundIcon size={16} />} {U ? "Ocultar claves · 隐藏答案" : "Ver claves · 查看答案"}
@@ -1192,6 +1178,7 @@ function IaComponent() {
     const hayMasTareas = idxTarea < tareasActuales.length - 1;
     return (
       <div className="sx-bnav gm-no-adapt">
+        {miniReloj}
         {numPrueba <= 2 && (
           <button type="button" className="sx-btn sx-btn-papel mini" aria-label="Tablero de preguntas · 题目导航" onClick={() => salaRef.current?.querySelector(".exs-tira")?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "center" })}>
             <ListChecksIcon size={18} />
@@ -1223,6 +1210,8 @@ function IaComponent() {
       tareas={tareasActuales.map((t) => ({
         id: t.num,
         titulo: (t.titulo || t.genero || t.tipoAudio || "").trim(),
+        hechas: numPrueba <= 2 ? clavesDe(numPrueba, t).filter((k) => j[k] !== undefined).length : 0,
+        total: numPrueba <= 2 ? (t.items || []).length : 0,
         ok: numPrueba <= 2 ? (t.items || []).length > 0 && clavesDe(numPrueba, t).every((k) => reveladaItem(k, numPrueba) || (modoExamen && j[k] !== undefined)) : numPrueba === 3 ? !!P[`esc-${t.num}`] : !!K[`oral-${t.num}`],
       }))}
     />
@@ -1230,10 +1219,10 @@ function IaComponent() {
   return (
     <StarfieldBackground>
       <div className="sx" ref={salaRef} onKeyDown={navTeclas}>
-        <SalaHero
+        <MarcoExamen
           prueba={numPrueba}
           codigo={`${nivel} · ${String(examen.modelo).padStart(2, "0")}`}
-          subtitulo={examen.temaCentral}
+          tema={examen.temaCentral}
           volverA={`/oficial/${nivel}`}
           modo={modo}
           onModo={(m) => {
@@ -1242,20 +1231,15 @@ function IaComponent() {
             if (m === "examen") setU_1(false);
             setModo(m);
           }}
-          incienso={incienso}
+          reloj={reloj}
           onPdf={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}
-          chips={chips}
-        />
-        <Medallones
-          activa={numPrueba}
-          onSelect={cambiarPrueba}
-          items={[
+          onPrueba={cambiarPrueba}
+          pruebas={[
             ...examen.pruebas.map((pr) => ({ id: pr.prueba, min: pr.duracion, progreso: progresoPrueba(pr.prueba), hecho: pruebaHecha(pr.prueba) })),
             { id: "claves", progreso: [1, 2, 3, 4].filter(pruebaHecha).length / 4, hecho: apto === true },
           ]}
         />
-        <div key={`${b}-${idxTarea}`} className="sx-sala sx-entra" style={{ "--sx-c": cfgPrueba.c }}>
-          <Esquinas />
+        <div key={`${b}-${idxTarea}`} className="sx-sala">
           {numPrueba !== "claves" && tabsTareas}
           {(numPrueba === 1 || numPrueba === 2) && tareaActual && (
             <>
@@ -1297,22 +1281,19 @@ function IaComponent() {
                     {(a.situacion || a.destinatario || a.proposito) && (
                       <div className="sx-cartela">
                         {a.situacion && (
-                          <div style={{ "--sx-c2": "#1f4e8c" }}>
-                            <span className="ico" aria-hidden="true">境</span>
+                          <div>
                             <div className="k">Situación · <span lang="zh-CN">情境</span></div>
                             <p>{a.situacion}</p>
                           </div>
                         )}
                         {a.destinatario && (
-                          <div style={{ "--sx-c2": "#b07a12" }}>
-                            <span className="ico" aria-hidden="true">收</span>
+                          <div>
                             <div className="k">Para · <span lang="zh-CN">收件人</span></div>
                             <p>{a.destinatario}</p>
                           </div>
                         )}
                         {a.proposito && (
-                          <div style={{ "--sx-c2": "#1d6b3a" }}>
-                            <span className="ico" aria-hidden="true">的</span>
+                          <div>
                             <div className="k">Propósito · <span lang="zh-CN">目的</span></div>
                             <p>{a.proposito}</p>
                           </div>
@@ -1354,9 +1335,9 @@ function IaComponent() {
                     <div className="sx-lienzo">
                       <div className="sx-lienzo-cab">
                         <span>
-                          写 Tu respuesta · <span lang="zh-CN">你的作文</span>
+                          Tu respuesta · <span lang="zh-CN">你的作文</span>
                         </span>
-                        <span>✓ Se guarda solo · 自动保存</span>
+                        <span>{miniReloj || "Se guarda solo · 自动保存"}</span>
                       </div>
                       <textarea
                         className="sx-renglones"
@@ -1576,94 +1557,53 @@ function IaComponent() {
           })()}
           {numPrueba === "claves" && (
             <>
-              <div className="sx-diploma-zona gm-no-adapt">
-                <i className="sx-rodv l" aria-hidden="true" />
-                <i className="sx-rodv r" aria-hidden="true" />
-                <div className="sx-diploma">
-                  {apto && <Confeti />}
-                  <img className="dragon l" src={recurso("theme/dragon-luz.webp")} alt="" aria-hidden="true" />
-                  <img className="dragon r" src={recurso("theme/dragon-luz.webp")} alt="" aria-hidden="true" />
-                  <div className="k">
-                    RESULTADO DEL EXAMEN · <span lang="zh-CN">考试结果</span>
-                  </div>
-                  <h2>{apto === true ? "¡Enhorabuena!" : apto === false ? "¡Sigue entrenando!" : "Tu nota provisional"}</h2>
-                  <span className="lema" lang="zh-CN">
-                    {apto === true ? "恭喜通过" : apto === false ? "继续加油" : "暂定成绩"}
-                  </span>
-                  {apto === null && (
-                    <p className="provisional">
-                      Completa y corrige las cuatro pruebas para obtener el veredicto. · <span lang="zh-CN">完成并批改四项考试后即可得到最终结果。</span>
+              <div className="exs-nota gm-no-adapt" data-apto={apto === null ? "pendiente" : apto}>
+                {apto && <Confeti />}
+                <div className="exs-nota-cab">
+                  <div>
+                    <h2>
+                      {apto === true ? "¡Enhorabuena!" : apto === false ? "Sigue entrenando" : "Tu nota provisional"}{" "}
+                      <span lang="zh-CN">{apto === true ? "恭喜通过" : apto === false ? "继续加油" : "暂定成绩"}</span>
+                    </h2>
+                    <p>
+                      {apto === null ? "Completa y corrige las cuatro pruebas para saber si apruebas." : `Para aprobar hacen falta ${minimo} puntos en cada grupo.`}{" "}
+                      <span lang="zh-CN">{apto === null ? "完成并批改四项考试后即可得到最终结果。" : `每组至少${minimo}分才算通过。`}</span>
                     </p>
-                  )}
-                  <div className="sx-medallones">
-                    <MedallonJade valor={grupo1} max={50} etiqueta="Grupo 1 · Lectura + Escrita" sub={`阅读 + 写作 · mín. ${minimo}`} />
-                    <MedallonJade valor={grupo2} max={50} etiqueta="Grupo 2 · Auditiva + Oral" sub={`听力 + 口语 · mín. ${minimo}`} oro />
                   </div>
                   {apto !== null && (
-                    <div className={`sx-veredicto-sello ${apto ? "" : "no"}`} translate="no">
+                    <div className={`exs-sello ${apto ? "" : "no"}`} translate="no">
                       {apto ? "合格" : "未过"}
                       <small>{apto ? "APTO" : "NO APTO"}</small>
                     </div>
                   )}
-                  {apto && <img className="mono" src={recurso("mono/trofeo.webp")} alt="" aria-hidden="true" />}
-                  <div className="sx-franjas">
-                    {[
-                      [1, pLect],
-                      [3, pEsc],
-                      [2, pAud],
-                      [4, pOral],
-                    ].map(([num, v]) => {
-                      const cfg = PRUEBAS_SX[num];
-                      return (
-                        <button key={num} type="button" className="sx-franja" style={{ "--sx-c": cfg.c }} onClick={() => cambiarPrueba(num)}>
-                          <div className="t">
-                            <span translate="no">{cfg.glifo}</span>
-                            {cfg.es}
-                          </div>
-                          {v === null ? (
-                            <div className="pend">
-                              {num <= 2 ? "Sin corregir · 未批改" : "Pide la corrección · 请求批改"} →
-                            </div>
-                          ) : (
-                            <>
-                              <div className="v">
-                                {v.toFixed(1).replace(".", ",").replace(",0", "")}
-                                <small> / 25</small>
-                              </div>
-                              <div className="bb">
-                                <i style={{ width: `${(v / 25) * 100}%` }} />
-                              </div>
-                            </>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="sx-acciones">
-                    <button type="button" className="sx-btn sx-btn-laca" onClick={() => pedirDescarga(() => setImprimir("corregido"))}>
-                      <FileDownIcon size={17} /> PDF corregido · <span className="sx-zh" lang="zh-CN">下载批改版</span>
-                    </button>
-                    <button type="button" className="sx-btn sx-btn-oro" onClick={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}>
-                      <FileDownIcon size={17} /> Imprimir / PDF · <span className="sx-zh" lang="zh-CN">打印 / PDF</span>
-                    </button>
-                    {(N || O) && (
-                      <button type="button" className="sx-btn sx-btn-papel" onClick={repetirFallos}>
-                        <RotateCcwIcon size={16} /> Repetir fallos · <span className="sx-zh" lang="zh-CN">重做错题</span>
-                      </button>
-                    )}
-                    <button type="button" className="sx-btn sx-btn-papel" onClick={empezarDeNuevo}>
-                      <RotateCcwIcon size={16} /> Empezar de cero · <span className="sx-zh" lang="zh-CN">全部重来</span>
-                    </button>
-                  </div>
-                  <p className="sx-nota-pie">
-                    {n_evaluacion?.criterio || `APTO con ≥${minimo} puntos en cada grupo`}. Lectura y auditiva se puntúan con la clave oficial; escritura y oral, con la corrección automática. ·{" "}
-                    <span lang="zh-CN">阅读与听力按官方答案计分；写作与口语按自动批改估算。</span>
-                  </p>
                 </div>
+                <div className="exs-grupos">
+                  <NotaGrupo titulo="Grupo 1: lectura y escrita" tituloZh="第一组：阅读与写作" valor={grupo1} max={50} minimo={minimo} onPrueba={cambiarPrueba} filas={[[1, pLect], [3, pEsc]]} />
+                  <NotaGrupo titulo="Grupo 2: auditiva y oral" tituloZh="第二组：听力与口语" valor={grupo2} max={50} minimo={minimo} onPrueba={cambiarPrueba} filas={[[2, pAud], [4, pOral]]} />
+                </div>
+                <div className="exs-nota-acciones">
+                  {(N || O) && (
+                    <button type="button" className="sx-btn sx-btn-laca" onClick={repetirFallos}>
+                      <RotateCcwIcon size={16} /> Repetir fallos · <span className="sx-zh" lang="zh-CN">重做错题</span>
+                    </button>
+                  )}
+                  <button type="button" className="sx-btn sx-btn-papel" onClick={() => pedirDescarga(() => setImprimir("corregido"))}>
+                    <FileDownIcon size={17} /> PDF corregido · <span className="sx-zh" lang="zh-CN">下载批改版</span>
+                  </button>
+                  <button type="button" className="sx-btn sx-btn-papel" onClick={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}>
+                    <FileDownIcon size={17} /> Imprimir / PDF · <span className="sx-zh" lang="zh-CN">打印 / PDF</span>
+                  </button>
+                  <button type="button" className="sx-btn sx-btn-papel" onClick={empezarDeNuevo}>
+                    <RotateCcwIcon size={16} /> Empezar de cero · <span className="sx-zh" lang="zh-CN">全部重来</span>
+                  </button>
+                </div>
+                <p className="exs-nota-pie">
+                  Lectura y auditiva se puntúan con la clave oficial; escrita y oral, con la corrección automática. <span lang="zh-CN">阅读与听力按官方答案计分；写作与口语按自动批改估算。</span>
+                </p>
               </div>
               <div className="sx-claves">
-                <UeComponent titulo="Claves · Comprensión de lectura · 答案 · 阅读理解" claves={examen.claves?.lectura || []} tareas={ee?.tareas || []} t={t_1} />
-                <UeComponent titulo="Claves · Comprensión auditiva · 答案 · 听力理解" claves={examen.claves?.auditiva || qs(examen, 2)} tareas={se?.tareas || []} t={t_1} />
+                <UeComponent abiertaAlInicio={N} titulo="Claves de lectura · 阅读答案" claves={examen.claves?.lectura || []} tareas={ee?.tareas || []} />
+                <UeComponent abiertaAlInicio={O} titulo="Claves de auditiva · 听力答案" claves={examen.claves?.auditiva || qs(examen, 2)} tareas={se?.tareas || []} />
               </div>
             </>
           )}
@@ -1797,18 +1737,25 @@ function tieneMaterial(tarea) {
   return Boolean(tarea.texto || m?.bloques?.length || m?.fragmentos?.length || m?.textos?.length || (m?.enunciados?.length > 0 && tarea.tipo !== "relacionar"));
 }
 function MaterialLectura({ tarea, zoom, setZoom, hojaRef }) {
+  // En móvil y tableta vertical el texto se queda pegado arriba, a media altura, con las preguntas debajo
+  const [alto, setAlto] = React.useState("medio"); // "plegado" | "medio" | "completo"
   const m = tarea.material;
   const hayEnunciados = m?.enunciados?.length > 0 && tarea.tipo !== "relacionar";
   if (!tieneMaterial(tarea)) return null;
   return (
-    <div className="sx-rollo gm-no-adapt">
-      <i className="sx-rod t" aria-hidden="true" />
+    <div className="sx-rollo gm-no-adapt" data-alto={alto}>
       <div className="sx-hoja" ref={hojaRef} style={{ "--sx-zoom": zoom }}>
         <div className="sx-hoja-cab">
           <span>
             {tarea.genero || "Texto"} · <span lang="zh-CN">原文</span>
           </span>
           <span className="sx-hoja-tools">
+            <button type="button" className="exs-alto" onClick={() => setAlto((v) => (v === "plegado" ? "medio" : "plegado"))} aria-expanded={alto !== "plegado"} aria-label={alto === "plegado" ? "Mostrar el texto · 显示原文" : "Plegar el texto · 收起原文"}>
+              {alto === "plegado" ? <ChevronDownIcon size={18} /> : <ChevronUpIcon size={18} />}
+            </button>
+            <button type="button" className="exs-alto" onClick={() => setAlto((v) => (v === "completo" ? "medio" : "completo"))} aria-label={alto === "completo" ? "Texto a media altura · 半屏显示" : "Texto a toda la pantalla · 全屏显示"}>
+              {alto === "completo" ? <Minimize2Icon size={16} /> : <Maximize2Icon size={16} />}
+            </button>
             <button type="button" onClick={() => setZoom((z) => Math.max(0.85, +(z - 0.1).toFixed(2)))} aria-label="Letra más pequeña · 缩小字体">
               A−
             </button>
@@ -1876,7 +1823,6 @@ function MaterialLectura({ tarea, zoom, setZoom, hojaRef }) {
           </div>
         )}
       </div>
-      <i className="sx-rod b" aria-hidden="true" />
     </div>
   );
 }
@@ -1891,8 +1837,9 @@ function qs(t, r) {
     })),
   }));
 }
-function UeComponent({ titulo, claves, tareas, t: t_1 }) {
-  const [abierto, setAbierto] = React.useState(true);
+function UeComponent({ titulo, claves, tareas, abiertaAlInicio }) {
+  // Plegadas hasta corregir la prueba: que no se vean las soluciones sin querer
+  const [abierto, setAbierto] = React.useState(!!abiertaAlInicio);
   const totalItems = claves.reduce((acc, clave) => acc + (clave.items || []).length, 0);
   if (!claves.length) {
     return null;

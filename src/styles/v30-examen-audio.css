@@ -106,7 +106,7 @@
   .exa-rep-grupo .exa-play { width: 48px; height: 48px; }
   .exa-rep-pregunta .exa-extras { flex: 1 1 100%; justify-content: flex-end; }
   .exa-rep-pregunta .exa-veces { margin-right: auto; padding-left: 4px; }
-  .exa-seguido { width: 100%; }
+  .exa-seguido { width: 100%; } .exa-cabecera > p { display: none; }
 }
 
 /* Minirreproductor flotante */

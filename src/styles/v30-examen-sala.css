@@ -49,7 +49,7 @@
 .sx .sx-opt.dim { opacity: 1; color: #6b5a47; background: transparent; }
 .sx .sx-opt:focus-visible { outline: 3px solid var(--exs-laca); outline-offset: 2px; }
 .sx .sx-opt.ok .tag { background: var(--exs-jade); } .sx .sx-opt.ko .tag { background: var(--exs-error); }
-.sx .sx-opts.letras .sx-opt { min-width: 48px; padding: 6px; }
+.sx .sx-opts.letras { gap: 6px; } .sx .sx-opts.letras .sx-opt { min-width: 45px; padding: 6px; }
 .sx .sx-opts.letras .sx-opt.dim .l { opacity: .6; }
 .sx-elegida { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: var(--exs-tinta); }
 .sx-elegida b { color: var(--exs-laca); margin-right: 4px; }
@@ -82,8 +82,6 @@
 .sx-sala .sx-btn:focus-visible { outline: 3px solid var(--exs-laca); outline-offset: 2px; }
 
 @media (min-width: 1024px) {
-  .sx .sx-split .sx-rollo { top: calc(var(--exs-top, 0px) + var(--exs-tira, 68px) + 14px); }
-  .sx .sx-split .sx-hoja { max-height: calc(100dvh - var(--exs-top, 0px) - var(--exs-tira, 68px) - 70px); }
 }
 @media (max-width: 1023px) {
   .sx .sx-qgrid { grid-template-columns: minmax(0, 1fr); }
@@ -94,14 +92,23 @@
 }
 @media (max-width: 600px) {
   .exs-punto { width: 44px; height: 44px; }
-  .exs-acciones, .exs-acciones .sx-btn { flex: 1 1 100%; }
+  .exs-acciones { flex: 1 1 100%; } .exs-acciones .sx-btn { flex: 1 1 0; padding: 6px 4px; white-space: normal; } .exs-acciones .sx-btn > svg { display: none; }
+  .exs-cuenta { display: none; } .sx-qpie .sx-pista { display: none; } .sx-qpie .sx-btn { flex: 1; }
   .sx .sx-q { padding: 14px 12px; }
 }
 
 /* Durante el examen, fuera lo que flota encima de la hoja: mascota, nieve y guirnalda (vuelven al salir) */
-html.hay-sx-bnav .mf, html.hay-sx-bnav .nv-nieve, html.hay-sx-bnav .nv-guirnalda { display: none !important; }
+html:has(.exs-marco) :is(.mf, .nv-nieve, .nv-guirnalda) { display: none !important; }
 /* En móvil la barra de la app deja sitio a la del examen (también con la barra «nativa» de pantallas táctiles) */
 @media (max-width: 760px) {
   html.hay-sx-bnav.hay-sx-bnav > body .bottom-nav.in-barra, html.hay-sx-bnav.hay-sx-bnav > body .in-mas, html.hay-sx-bnav.hay-sx-bnav > body > .m3-nav { display: none !important; }
   .sx .sx-bnav { background: #5c0714; box-shadow: 0 0 0 1px #c8961e, 0 8px 18px -6px #2a0408; }
+}
+@media (max-width: 1240px) {
+  .sx .sx-opt:has(.tag) { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 12px; }
+  .sx .sx-opt .tag { grid-column: 2; justify-self: start; margin: 0 0 4px; }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .exs-cuenta-t, .exs-acciones .sx-btn > svg { display: none; }
+  .exs-tira { gap: 8px 12px; } .exs-acciones .sx-btn { padding: 8px 10px; }
 }
