@@ -37,9 +37,11 @@ export function Salon({ k, temas, dia, articulo, guardadas, onNivel, onTema, onD
   const mueve = React.useCallback(() => {
     const g = giro.current;
     cancelAnimationFrame(g.marco);
+    let antes = performance.now();
     const paso = () => {
-      const d = g.meta - g.pos;
-      g.pos = sinMovimiento() || Math.abs(d) < 0.002 ? g.meta : g.pos + d * 0.17;
+      const ya = performance.now(), dt = Math.min(200, Math.max(16, ya - antes)), d = g.meta - g.pos;
+      antes = ya;
+      g.pos = sinMovimiento() || Math.abs(d) < 0.002 ? g.meta : g.pos + d * (1 - Math.exp(-dt / 90)); // según el tiempo: en un aparato lento tarda lo mismo
       coloca();
       if (g.pos !== g.meta) g.marco = requestAnimationFrame(paso);
     };

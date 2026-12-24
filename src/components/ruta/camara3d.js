@@ -160,7 +160,6 @@ export function crearDirector(raiz) {
     const alto = Number(el.dataset.alto) || 500;
     const base = camaraBase(alto);
     if (!activa) return { cam: base, quieta: true };
-    const vh = altoVentana; // leído una vez al empezar el fotograma, antes de escribir transformaciones
     // Posición del tablero en pantalla sin forzar layout: la caja medida una vez y el desplazamiento acumulado
     const e0 = tableros.get(el);
     if (!e0.caja || e0.medida !== medidaGlobal) {
@@ -168,11 +167,9 @@ export function crearDirector(raiz) {
       e0.caja = { top: r.top + desplazado, height: r.height };
       e0.medida = medidaGlobal;
     }
-    const centro = e0.caja.top - desplazado + e0.caja.height / 2;
-    // −1 (tablero arriba de la pantalla) … 1 (abajo): la cámara está a media altura y lo ve desde otro ángulo
-    const d = Math.max(-1.2, Math.min(1.2, (centro - vh / 2) / vh));
+    // El scroll ya no reinclina el tablero: obligaba a recolocar todos sus carteles en cada fotograma
     const entrada = inclinacion || punteroSuave;
-    const cam = { ...base, th: base.th + d * 7 + entrada.y * 4, ph: entrada.x * (inclinacion ? 7 : 5) };
+    const cam = { ...base, th: base.th + entrada.y * 4, ph: entrada.x * (inclinacion ? 7 : 5) };
     const e = tableros.get(el);
     let quieta = true;
     if (e?.vuelo) {

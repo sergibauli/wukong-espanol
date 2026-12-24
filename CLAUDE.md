@@ -39,7 +39,7 @@ Al terminar un cambio que otro necesite conocer, actualiza la ficha de su secci�
 
 ## Ojo
 - Código recuperado por descompilación: dentro de las páginas los nombres de variables son genéricos (`i`, `t`, `setU`). Renómbralos al tocar cada fichero.
-- Hay claves de DeepSeek y un admin local en el frontend: ver `ANALISIS.md`. La contraseña de administración y de descargas en PDF NUNCA va en texto plano: solo su huella PBKDF2 en `src/lib/claveDescargas.js` (nueva huella con `CLAVE=… node scripts/huella-clave.mjs`) y, en el Worker, el secreto `DOWNLOAD_PASSWORD`. No añadas más secretos al código; usa variables `VITE_*` y un backend/proxy.
+- La IA usa la clave de DeepSeek de cada alumno (`src/lib/apiIA.js`, botón «API IA» de la barra): no pongas ninguna clave en el código ni en el Worker. Sigue habiendo un admin local en el frontend: ver `ANALISIS.md`. La contraseña de administración y de descargas en PDF NUNCA va en texto plano: solo su huella PBKDF2 en `src/lib/claveDescargas.js` (nueva huella con `CLAVE=… node scripts/huella-clave.mjs`) y, en el Worker, el secreto `DOWNLOAD_PASSWORD`. No añadas más secretos al código; usa variables `VITE_*` y un backend/proxy.
 - Puede haber otras sesiones trabajando a la vez: antes de publicar, `git fetch` y une `origin/main`. Nunca `push --force`.
 - No cambies nombres ni forma de las claves `dele_*` de localStorage: ahí está el progreso de los alumnos.
 - No gastes IA real en pruebas ni lances `scripts/traducir.mjs` (de pago) sin que el usuario lo pida.

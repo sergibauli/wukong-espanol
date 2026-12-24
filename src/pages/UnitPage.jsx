@@ -7,6 +7,9 @@ import "../styles/v12-clases.css";
 import "../styles/v34-unidades-unidad.css";
 import "../styles/v34-unidades-salas.css";
 import "../styles/v34-unidades-teoria.css";
+import "../styles/v34-unidades-fichas.css";
+import "../styles/v34-unidades-escena.css";
+import "../styles/v34-unidades-escenas.css";
 import * as React from "react";
 import { useParams, useSearchParams } from "react-router";
 import { createPortal } from "react-dom";
@@ -215,6 +218,10 @@ function Unidad({ numero, meta }) {
       setParte("examen");
     }
     setSala(id);
+    // Si la dirección nombra una sala, que nombre la que se ve (recargar no devuelve a la anterior).
+    // Directo al historial: su estado guarda la capa abierta
+    const { hash } = window.location;
+    if (/[?&]ver=/.test(hash)) window.history.replaceState(window.history.state, "", hash.replace(/([?&]ver=)[^&]*/, `$1${id}`));
   }, []);
 
   const cambiar = React.useCallback((id) => entrar(id, null), [entrar]);

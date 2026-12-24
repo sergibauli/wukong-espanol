@@ -9,19 +9,9 @@ Rama `claude/diseno-dele`. Base usada: `claude/charming-keller-9uofex` en 70e050
   - Resultado 9 / 8,5 / 9: pasa.
   - Sala mientras se contesta 8 / 8,5 / 7: ningún defecto bloquea; no llega al listón de salto (9), sobre todo en PC.
 
-## Pendiente en la sala (del revisor, por impacto)
-1. Práctica, lectura y audición, sobre todo en PC: mancha irisada celeste y rosa sobre la pregunta 1. Averiguar si viene de las luces comunes y apagarla en la sala.
-2. Móvil y tableta: «Siguiente» no dice adónde va; en PC sí («Tarea 2, pregunta 3»).
-3. Móvil y tableta: «24/25 · Corregir» abre el mapa, no entrega; no queda claro.
-4. Tableta: la hoja del mapa y la del aviso son más estrechas que la sala y quedan a la izquierda.
-5. Oral: la barra corta el micrófono en tableta; en PC, el contador del tutor queda cortado al pie.
-6. Práctica en tableta y móvil: pestañas cortadas en los bordes; el «5 s» del audio casi no se ve.
-
-## Pendiente en el resultado
-1. No apto en móvil: decir arriba cuánto falta en cada grupo («Te faltan 4,3 y 8,5»). Mirar el caso de total ≥ 60 con un grupo por debajo de 30.
-2. La tarjeta de abajo enseña la nota antes que el sello: revelar a la vez.
-3. PC: «Repetir» cae solo a una segunda fila. Móvil: los tres botones quedan pegados a la barra.
-4. Móvil y tableta: la nota grabada en el sello se ve pequeña.
+## Pendientes de la sala y del resultado: cerrados en v36
+Rama `claude/diseno-practica-v36`. La sala no se corre (`overflow: clip`), la pregunta sigue a la vista al elegir y al comprobar, el modo se cambia desde la viga y el resultado dice cuánto falta y qué conviene hacer (`Plan.jsx`). Estilos en `v36-sala-dele.css`.
+Queda: en el móvil tumbado y en 360 × 640 hay que bajar para leer entero el porqué; teclas de acentos de 30 px de ancho en el móvil.
 
 ## Limpieza del CSS viejo (sin empezar en la base)
 Clases de las pantallas anteriores: `in-md-*`, `in-dg-*`, `v3p-dg*`. Están en `app-pantallas.css`, `v30-progreso.css`, `movil-dele.css`, `usabilidad.css` y `v12-inicio.css`, entre otros.

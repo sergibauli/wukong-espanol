@@ -3,6 +3,7 @@ import { ArrowRightIcon, CheckIcon, MinusIcon, RotateCcwIcon, SearchCheckIcon, X
 import { Link } from "react-router";
 import { PRUEBAS_SX, reducirMovimiento } from "../SalaExamen.jsx";
 import { Zh } from "./Marco.jsx";
+import { Plan } from "./Plan.jsx";
 import "../../../styles/v34-dele-nueva-nota.css";
 
 // La nota de un modelo oficial: el edicto (金榜) se desenrolla, cae el sello y las columnas suben hasta los puntos de cada
@@ -121,7 +122,7 @@ function Columna({ lado, nombre, nombreZh, valor, minimo, falta }) {
           ) : pasa ? (
             <>Supera el mínimo de {minimo} <Zh>已达标</Zh></>
           ) : (
-            <>Te faltan {numero(minimo - valor)} puntos <Zh>还差{numero(minimo - valor)}分</Zh></>
+            <>{minimo - valor === 1 ? "Te falta 1 punto" : `Te faltan ${numero(minimo - valor)} puntos`} <Zh>还差{numero(minimo - valor)}分</Zh></>
           )}
         </span>
       </div>
@@ -137,7 +138,7 @@ export const estadoNota = (apto) => (apto === true ? "apto" : apto === false ? "
  * apto: true | false, y null mientras falte alguna de las cuatro pruebas (entonces nunca se habla de aprobar).
  * entrar: la nota acaba de salir y se enseña con su entrada; si se vuelve a ella, sale ya puesta.
  */
-export function NotaEdicto({ pruebas, grupo1, grupo2, minimo, apto, entrar, porTiempo, onIr, onPrueba, onFallos, otroModelo, onRepetir, masas, raiz, children }) {
+export function NotaEdicto({ nivel, pruebas, grupo1, grupo2, minimo, apto, entrar, porTiempo, onIr, onPrueba, onFallos, otroModelo, onRepetir, masas, raiz, children }) {
   const estado = estadoNota(apto);
   const hechas = pruebas.filter((p) => p.puntos !== null);
   const faltan = pruebas.filter((p) => p.puntos === null || p.parcial);
@@ -151,8 +152,12 @@ export function NotaEdicto({ pruebas, grupo1, grupo2, minimo, apto, entrar, porT
   const nombres = juntar(faltan.map((p) => PRUEBAS_SX[p.num].es.toLowerCase()));
   const nombresZh = faltan.map((p) => PRUEBAS_SX[p.num].zh).join("、");
   const titulo = apto === true ? ["Apto en este modelo", "本卷合格"] : apto === false ? ["Todavía no llegas al apto", "暂未合格"] : hayNota ? ["Nota provisional", "暂定成绩"] : ["Aún no hay nota", "暂无成绩"];
+  // No apto: cuánto falta en cada grupo, y por qué no basta con sumar 60
+  const cortos = [["lectura y escrita", "阅读与写作", grupo1], ["auditiva y oral", "听力与口语", grupo2]].filter(([, , v]) => v !== null && v < minimo);
   const pie =
-    apto !== null
+    apto === false
+      ? [`${suma >= minimo * 2 ? `Sumas ${numero(suma)}, pero cada grupo necesita ${minimo}. ` : ""}${cortos.length && minimo - cortos[0][2] === 1 ? "Te falta" : "Te faltan"} ${cortos.map(([es, , v], i) => `${numero(minimo - v)}${i ? "" : minimo - v === 1 ? " punto" : " puntos"} en ${es}`).join(" y ")}.${suma >= minimo * 2 ? "" : " Escrita y oral son una estimación."}`, `${suma >= minimo * 2 ? `总分够了，但每组都要达到${minimo}分。` : ""}${cortos.map(([, zh, v]) => `${zh}还差${numero(minimo - v)}分`).join("，")}。${suma >= minimo * 2 ? "" : "写作与口语为估分。"}`]
+      : apto !== null
       ? [`Escrita y oral van con la corrección automática: es una estimación. Hacen falta ${minimo} puntos en cada grupo.`, `写作与口语为自动批改估分；每组至少${minimo}分。`]
       : hayNota
         ? [`${porTiempo ? "Se acabó el tiempo. " : ""}Falta ${nombres}: hasta entonces no se puede saber si apruebas.`, `${porTiempo ? "时间到。" : ""}还差${nombresZh}，暂时无法判断是否合格。`]
@@ -234,6 +239,7 @@ export function NotaEdicto({ pruebas, grupo1, grupo2, minimo, apto, entrar, porT
             <Columna lado="izq" nombre="Lectura y escrita" nombreZh="阅读与写作" valor={grupo1} minimo={minimo} falta={faltan.map((p) => p.num).filter((n) => n % 2)} />
             <Columna lado="der" nombre="Auditiva y oral" nombreZh="听力与口语" valor={grupo2} minimo={minimo} falta={faltan.map((p) => p.num).filter((n) => n % 2 === 0)} />
           </div>
+          <Plan nivel={nivel} pruebas={pruebas} grupos={[grupo1, grupo2]} minimo={minimo} apto={apto} onIr={onIr} onPrueba={onPrueba} />
           <div className="de34nn-pruebas">
             {pruebas.map((p) => <Prueba key={p.num} p={p} detalle={detalle(p)} onIr={onIr} onPrueba={onPrueba} />)}
           </div>

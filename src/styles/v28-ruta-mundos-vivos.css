@@ -18,10 +18,6 @@
 @keyframes mr28Px { to { translate: 0 calc(var(--pz, .5) * -120px); } }
 .r3-on .mr28 .mr-plano { transform: translate3d(calc(var(--cam-x, 0) * var(--pz, .5) * -44px), calc(var(--cam-y, 0) * var(--pz, .5) * -22px), 0); }
 .r3-on .mr28 .mr-particulas-canvas { transform: translate3d(calc(var(--cam-x, 0) * -30px), calc(var(--cam-y, 0) * -15px), 0); }
-/* Profundidad de campo: solo el cielo y lo más lejano, solo en escritorio (en móvil, sin blur) */
-@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
-  .mr28 .mr-p-frente .mr-pintura { filter: blur(1.2px); }
-}
 /* Los rayos de la luz clave, un poco más suaves sobre el cielo pintado */
 .mr28 .mr-rayos { opacity: .8; }
 

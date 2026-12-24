@@ -2,7 +2,7 @@ import * as React from "react";
 import { CheckIcon, ChevronRightIcon, GraduationCapIcon, TargetIcon } from "lucide-react";
 import { useParams } from "react-router";
 import TextoDele from "../../dele/TextoDele.jsx";
-import { CuotaIA } from "../../ui/CuotaIA.jsx";
+import { EstadoIA } from "../../ui/EstadoIA.jsx";
 import { ReyMono, Rollo, Zh } from "./Marco.jsx";
 import "../../../styles/v34-dele-nueva-vida.css";
 
@@ -63,7 +63,7 @@ export function Encargo({ tarea, marcados, onMarcar, audio, onRubrica, onModelo 
         </div>
       )}
       <div className="de34n-ayudas">
-        <CuotaIA />
+        <EstadoIA />
         {onRubrica && <button type="button" className="de34n-ayudas-b" onClick={onRubrica}><TargetIcon size={17} aria-hidden="true" /> Rúbrica <Zh>评分标准</Zh></button>}
         {onModelo && <button type="button" className="de34n-ayudas-b" onClick={onModelo}><GraduationCapIcon size={17} aria-hidden="true" /> Modelo de respuesta <Zh>参考范文</Zh></button>}
       </div>
@@ -87,7 +87,7 @@ export function PanelEscritura({ onRubrica, onModelo }) {
   );
 }
 
-export function PergaminoEscrito({ tareas, activa, onTarea, valor, onValor, etiqueta, onEncargo, hechos, puntos, modoExamen }) {
+export function PergaminoEscrito({ tareas, activa, onTarea, valor, onValor, etiqueta, onEncargo, hechos, puntos, modoExamen, conectores: propios }) {
   const campo = React.useRef(null);
   const [mayus, setMayus] = React.useState(() => empiezaFrase(valor));
   const mirarCursor = (e) => setMayus(empiezaFrase(e.target.value.slice(0, e.target.selectionStart)));
@@ -99,7 +99,7 @@ export function PergaminoEscrito({ tareas, activa, onTarea, valor, onValor, etiq
     return () => window.clearTimeout(t);
   }, [escribe, valor]);
   const { level } = useParams();
-  const conectores = modoExamen === false ? CONECTORES[String(level).toUpperCase()] : null;
+  const conectores = propios || (modoExamen === false ? CONECTORES[String(level).toUpperCase()] : null);
   const poner = (palabra) => {
     const c = campo.current;
     const antes = c.value.slice(0, c.selectionStart);
@@ -120,7 +120,7 @@ export function PergaminoEscrito({ tareas, activa, onTarea, valor, onValor, etiq
           <div className="de34n-escribe-cab">
             {tareas.map((t, i) => (
               <button key={t.num} type="button" aria-current={i === activa ? "true" : undefined} onClick={() => onTarea(i)}>
-                Tarea {i + 1} <Zh>任务{i + 1}</Zh>{t.hecha && <CheckIcon size={16} strokeWidth={3.2} aria-label="corregida · 已批改" />}
+                {t.nombre || <>Tarea {i + 1} <Zh>任务{i + 1}</Zh></>}{t.hecha && <CheckIcon size={16} strokeWidth={3.2} aria-label="corregida · 已批改" />}
               </button>
             ))}
             <small className="de34n-guarda" data-escribe={escribe || undefined}>{valor && !escribe ? <><CheckIcon size={15} strokeWidth={3.2} aria-hidden="true" /> Guardado <Zh>已保存</Zh></> : <>Se guarda solo <Zh>自动保存</Zh></>}</small>
@@ -129,8 +129,8 @@ export function PergaminoEscrito({ tareas, activa, onTarea, valor, onValor, etiq
           {conectores && (
             <div className="de34n-conectores" role="group" aria-label="Conectores para enlazar ideas · 连接词">
               {conectores.map(([es, zh]) => (
-                <button key={es} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => poner(es)} aria-label={`Escribir «${es}» · ${zh}`}>
-                  {es} <Zh>{zh}</Zh>
+                <button key={es} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => poner(es)} aria-label={`Escribir «${es}»${zh ? ` · ${zh}` : ""}`}>
+                  {es} {zh && <Zh>{zh}</Zh>}
                 </button>
               ))}
             </div>

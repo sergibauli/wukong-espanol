@@ -11,4 +11,7 @@
 - Búsqueda: `segura` dice si la primera palabra se puede abrir sola; si no, el alumno elige en «Quizá buscabas». Géneros que los textos no aclaran: lista `A_MANO` de `build-diccionario-extras.mjs` («el/f» = femenina con «el»).
 - No hay datos de conjugación en los diccionarios: la ficha no la enseña.
 
-Pendiente (parado por el usuario el 24-dic-2026): `mundos.py` con `B1-alto` (los pinos y la barca nuevos solo están en la imagen ancha) y `peana` a calidad final (ahora va la de prueba); revisión visual independiente de la entrada; las 180 palabras de `A_MANO` (género) las debe mirar un profesor.
+Pendiente: los géneros puestos a mano (`A_MANO`, unas 180 palabras) los debe mirar un profesor.
+
+## Tablillas de los deseos (许愿牌)
+Las listas ya no son un armario: cada palabra es una tablilla colgada (`Armario.jsx`, bloque «Tablillas de los deseos» al final del CSS). La piedra depende del nivel (`tablilla-A1…B2.webp`, `borla.webp`; se generan con `botica.py` y `publicar.sh`). Las clases siguen llamándose `bt34-cajon`/`bt34-frente`. `--tiron` (grados) lo mueve el desplazamiento de la lista; con movimiento reducido no cambia. Los temas usan la misma placa con la figurita encima.

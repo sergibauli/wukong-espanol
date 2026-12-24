@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ArrowRightIcon, CheckIcon, LoaderCircleIcon, MicIcon, PauseIcon, PlayIcon, SparklesIcon, SquareIcon } from "lucide-react";
 import { formatoReloj, recurso, reducirMovimiento } from "../SalaExamen.jsx";
-import { diasParaRenovar, useCuotaIA } from "../../ui/CuotaIA.jsx";
+import { EstadoIA } from "../../ui/EstadoIA.jsx";
 import { Zh } from "./Marco.jsx";
 import "../../../styles/v34-dele-nueva-oral.css";
 
@@ -232,7 +232,7 @@ function Lamina({ tarea, tema, onTema, children }) {
     <section className="de34no-lamina" aria-label="Lámina · 题卡">
       <div className="de34n-papel" />
       <div className="de34no-corre" tabIndex={0} role="region" aria-label="Lámina de la tarea · 题卡">
-        <span className="de34no-k">Lámina · Tarea {tarea.num}{tarea.tiempo ? ` · ${tarea.tiempo.replace("-", "–")}` : ""} <Zh>题卡</Zh></span>
+        <span className="de34no-k">Lámina · {tarea.nombre || `Tarea ${tarea.num}`}{tarea.tiempo ? ` · ${tarea.tiempo.replace("-", "–")}` : ""} <Zh>题卡</Zh></span>
         <h2>{tarea.titulo}</h2>
         <p className="de34no-consigna" data-corta={!entera || undefined}>
           {tarea.instrucciones} <Zh>先准备，再按麦克风开始说。说完可以请求批改（计入每周5次额度）。</Zh>
@@ -290,17 +290,6 @@ function LoQueDices({ texto, onTexto, palabras, grabando, aviso }) {
   );
 }
 
-function Cuota() {
-  const cuota = useCuotaIA();
-  const dias = diasParaRenovar(cuota);
-  return (
-    <p className="de34no-cuota" role="status">
-      {Array.from({ length: cuota.limite }, (_x, i) => <i key={i} data-gastada={i >= cuota.restantes || undefined} aria-hidden="true" />)}
-      <span>{cuota.restantes ? <>{cuota.restantes} de {cuota.limite} usos <Zh>本周可用</Zh></> : <>Sin usos: vuelven en {dias} {dias === 1 ? "día" : "días"} <Zh>{dias}天后更新</Zh></>}</span>
-    </p>
-  );
-}
-
 /** Lo que se abre de los cajones: solo sale lo que la tarea trae */
 export const cajonesDe = (t, conRubrica) =>
   [
@@ -312,6 +301,7 @@ export const cajonesDe = (t, conRubrica) =>
 
 /**
  * tareas: [{ num, titulo, estado: [es, zh], hecha }]. prep: { restantes, total, enMarcha }.
+ * nombre (en tarea y tareas): el que se lee en vez de «Tarea N» (exámenes de práctica).
  * onMic(parar): empieza o para el reconocimiento de voz de la página. onHoja(nombre) abre una hoja de la sala.
  */
 export function Oral({ tarea, tareas, activa, onTarea, prep, onPrep, segundos, grabando, onMic, texto, onTexto, palabras, tema, onTema, cajones, onHoja, examinador, corrigiendo, onCorregir, corregida, children }) {
@@ -354,7 +344,7 @@ export function Oral({ tarea, tareas, activa, onTarea, prep, onPrep, segundos, g
       <i className="de34no-sombra" data-si={grabando || undefined} aria-hidden="true" />
       <div className="de34no-pestanas">
         {tareas.map((t, i) => (
-          <button key={t.num} type="button" aria-current={i === activa ? "step" : undefined} onClick={() => onTarea(i)}><b>Tarea {t.num}</b>{estado(t, i)[0]}</button>
+          <button key={t.num} type="button" aria-current={i === activa ? "step" : undefined} onClick={() => onTarea(i)}><b>{t.nombre || `Tarea ${t.num}`}</b>{estado(t, i)[0]}</button>
         ))}
       </div>
       <Lamina tarea={tarea} tema={tema} onTema={onTema}>{children}</Lamina>
@@ -381,7 +371,7 @@ export function Oral({ tarea, tareas, activa, onTarea, prep, onPrep, segundos, g
       <div className="de34no-cajones" style={{ "--tareas": tareas.length }}>
         {tareas.map((t, i) => (
           <button key={t.num} type="button" className="de34no-cajon" title={t.titulo} aria-current={i === activa ? "step" : undefined} onClick={() => onTarea(i)}>
-            <b>Tarea {t.num}</b>
+            <b>{t.nombre || `Tarea ${t.num}`}</b>
             <em data-hecho={t.hecha || undefined}><i aria-hidden="true" />{estado(t, i)[0]} <Zh>{estado(t, i)[1]}</Zh></em>
           </button>
         ))}
@@ -398,7 +388,7 @@ export function Oral({ tarea, tareas, activa, onTarea, prep, onPrep, segundos, g
               <span>{corrigiendo ? "Corrigiendo…" : corregida ? "Otra vez" : "Corregir"} <Zh>{corrigiendo ? "批改中" : corregida ? "重新批改" : "批改"}</Zh></span>
             </button>
           </div>
-          <Cuota />
+          <EstadoIA />
         </div>
       </div>
     </div>

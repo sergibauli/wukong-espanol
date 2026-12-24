@@ -1,4 +1,4 @@
-import { Trash2Icon, XIcon, Volume2Icon, MicIcon, SendIcon, RefreshCwIcon, WifiOffIcon, HourglassIcon } from "lucide-react";
+import { Trash2Icon, XIcon, Volume2Icon, MicIcon, SendIcon, RefreshCwIcon, WifiOffIcon, KeyRoundIcon } from "lucide-react";
 import * as React from "react";
 import {
   getCachedAnswer,
@@ -8,8 +8,9 @@ import {
   historyWindow,
   cacheAnswer,
 } from "../lib/aiTutor.js";
-import { deepseekFetch, usoConversacion } from "../lib/deepseekClient.js";
-import { CuotaIA } from "./ui/CuotaIA.jsx";
+import { deepseekFetch } from "../lib/deepseekClient.js";
+import { esFalloApi, FALLOS_API } from "../lib/apiIA.js";
+import { EstadoIA } from "./ui/EstadoIA.jsx";
 import { MonoFlotante } from "./MonoFlotante.jsx";
 import "../styles/v34-voz-tutor.css";
 
@@ -99,11 +100,9 @@ function TutorChat() {
     }
     try {
       const res = await deepseekFetch("https://api.deepseek.com/v1/chat/completions", {
-        uso: usoConversacion("tutor-chat"),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "deepseek-chat",
           messages: [
             { role: "system", content: buildTutorSystemPrompt() },
             ...historyWindow(conversacion.slice(0, -1)).map((m) => ({ role: m.role, content: m.content })),
@@ -116,8 +115,8 @@ function TutorChat() {
       const datos = await res.json().catch(() => ({}));
       const respuesta = datos?.choices?.[0]?.message?.content;
       if (!res.ok || !respuesta) {
-        const limite = res.status === 429 || datos?.error?.code === "limite_semanal";
-        setMensajes((actuales) => [...actuales, { role: "error", tipo: limite ? "limite" : "fallo", timestamp: Date.now() }]);
+        const codigo = datos?.error?.code;
+        setMensajes((actuales) => [...actuales, { role: "error", tipo: esFalloApi(codigo) ? codigo : "fallo", timestamp: Date.now() }]);
       } else {
         setMensajes((actuales) => [...actuales, { role: "assistant", content: respuesta, timestamp: Date.now() }]);
         cacheAnswer(pregunta, respuesta);
@@ -204,21 +203,19 @@ function TutorChat() {
             </button>
           </header>
           <div className="tp-chat-cuota">
-            <CuotaIA />
+            <EstadoIA />
           </div>
           <div className="tp-chat-lista" ref={listaRef} aria-live="polite">
             {mensajes.map((m, indice) =>
               m.role === "error" ? (
-                <div key={indice} className={`tp-chat-error ${m.tipo === "limite" ? "limite" : ""}`} role="alert">
-                  {m.tipo === "limite" ? <HourglassIcon size={18} aria-hidden="true" /> : <WifiOffIcon size={18} aria-hidden="true" />}
+                <div key={indice} className={`tp-chat-error ${esFalloApi(m.tipo) ? "limite" : ""}`} role="alert">
+                  {esFalloApi(m.tipo) ? <KeyRoundIcon size={18} aria-hidden="true" /> : <WifiOffIcon size={18} aria-hidden="true" />}
                   <div>
-                    <b>{m.tipo === "limite" ? "Consultas de esta semana agotadas" : m.tipo === "red" ? "Sin conexión" : "No he podido contestar"}</b>
-                    <span>{m.tipo === "limite" ? "本周导师次数已用完，周一更新" : m.tipo === "red" ? "网络连接失败" : "导师暂时无法回答"}</span>
-                    {m.tipo !== "limite" && (
-                      <button type="button" onClick={reintentar}>
-                        <RefreshCwIcon size={14} aria-hidden="true" /> Reintentar · 重试
-                      </button>
-                    )}
+                    <b>{esFalloApi(m.tipo) ? FALLOS_API[m.tipo].es : m.tipo === "red" ? "Sin conexión" : "No he podido contestar"}</b>
+                    <span>{esFalloApi(m.tipo) ? FALLOS_API[m.tipo].zh : m.tipo === "red" ? "网络连接失败" : "导师暂时无法回答"}</span>
+                    <button type="button" onClick={reintentar}>
+                      <RefreshCwIcon size={14} aria-hidden="true" /> Reintentar · 重试
+                    </button>
                   </div>
                 </div>
               ) : (

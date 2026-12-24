@@ -68,10 +68,6 @@
 .re34-gen__ideas-lista button:active { transform: scale(.97); }
 .re34-gen__ideas-lista button[aria-pressed="true"] { background: rgba(231, 122, 46, .42); box-shadow: inset 0 0 0 1.5px var(--cobre); }
 .re34-gen__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 18px; padding-top: 14px; border-top: 1px solid var(--hilo); font-size: 14px; color: var(--suave); }
-.re34-gen .re34-gen__cuota { display: flex; align-items: center; gap: 10px; }
-.re34-gen .re34-gen__cuota > span:last-child { color: var(--claro); }
-.re34-gen .re34-gen__cuota small { display: block; font-size: 13px; color: var(--suave); }
-.re34-gen .re34-gen__cuota.is-nada > span:last-child { color: #ffc3a8; }
 .re34-gen__brasas { display: flex; gap: 4px; }
 .re34-gen__brasas i { width: 11px; height: 15px; border-radius: 60% 60% 50% 50% / 75% 75% 40% 40%; background: rgba(255, 255, 255, .14); }
 .re34-gen__brasas i.on { background: radial-gradient(circle at 50% 75%, #ffe39a 0 20%, #ff8a2c 55%, #c2330e); box-shadow: 0 0 7px rgba(255, 120, 40, .6); }
@@ -273,7 +269,6 @@
   .re34-gen__ideas-lista button { flex: none; max-width: 240px; min-height: 54px; scroll-snap-align: center; }
   .re34-gen__ideas-cab { height: 36px; }
   .re34-gen__pie { padding-top: 6px; gap: 0; }
-  .re34-gen .re34-gen__cuota small { display: none; }
   .re34-gen .re34-gen__pie-tema { font-size: 20px; }
   .re34-gen__forjando li { min-height: 56px; font-size: 16px; }
   .re34-gen .re34-gen__reloj > b { font-size: 32px; }

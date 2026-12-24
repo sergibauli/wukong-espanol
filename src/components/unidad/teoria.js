@@ -15,7 +15,8 @@ export function separar(texto) {
   // «"Buenos días" se usa hasta las 12:00» → la expresión y, aparte, cuándo se usa
   const cita = texto.match(/^["«“]([^"»”]{2,42})["»”]\s*(?:[=→:]\s*)?([^\s,;.)].{5,})$/);
   if (cita) return { term: cita[1].trim(), def: cita[2].charAt(0).toUpperCase() + cita[2].slice(1), cita: true };
-  const m = texto.match(/^(.{1,60}?)\s(?:=|→|⇒)\s(.+)$/) || texto.match(/^(.{1,40}?)\s[–-]\s(.+)$/) || texto.match(/^([^:：]{2,36})[:：]\s(.+)$/);
+  // «Irregulares: leer → leyendo, dormir → durmiendo»: el rótulo va hasta los dos puntos
+  const m = texto.match(/^([^:：=→⇒]{5,40})[:：]\s([^'"«“¿].*\s(?:=|→|⇒)\s.+)$/) || texto.match(/^(.{1,60}?)\s(?:=|→|⇒)\s(.+)$/) || texto.match(/^(.{1,40}?)\s[–-]\s(.+)$/) || texto.match(/^([^:：]{2,36})[:：]\s(.+)$/);
   // «El siglo veinte (no "el vigésimo siglo")»: la aclaración es el cuerpo de la ficha, entera
   const nota = texto.match(/^([^()（）=→≠:]{2,45}?)\s+\((no\s.{6,})\)$/i);
   if (nota) return { term: nota[1], def: nota[2].charAt(0).toUpperCase() + nota[2].slice(1) };
@@ -23,7 +24,7 @@ export function separar(texto) {
   if (m && (m[1].match(/[(（]/g) || []).length > (m[1].match(/[)）]/g) || []).length) return { term: texto, def: "" };
   return m ? { term: m[1].trim(), def: m[2].trim() } : { term: texto, def: "" };
 }
-const esPar = (l) => /^.{1,40}?\s(=|→)\s.+$/.test(l) && l.length <= 90;
+const esPar = (l) => /^[^:：]{1,40}?\s(=|→)\s.+$/.test(l) && l.length <= 90;
 const limpiarTitulo = (l) => l.replace(EMOJI_INICIAL, "").replace(/[:：]\s*$/, "").trim();
 
 export function analizarTeoria(texto) {
@@ -32,8 +33,9 @@ export function analizarTeoria(texto) {
   const cerrar = () => (cur = null);
   const lineas = String(texto || "")
     .replace(/：[ \t]*$/gm, ":")
-    // Un «❌ ERROR COMÚN» o un «💡 CONSEJO» escrito a continuación, en la misma línea, lleva su propia tablilla
-    .replace(/([.!?。！？»"”)）])[ \t]*(?=[❌💡📌]\s)/gu, "$1\n")
+    // Un «❌ ERROR COMÚN» o un «💡 CONSEJO» escrito a continuación, en la misma línea, lleva su propia tablilla;
+    // el ❌ de «Yo estar comer» ❌ → «Estoy comiendo» ✅ no abre nada: dice que esa frase está mal
+    .replace(/([.!?。！？»"”)）])[ \t]*(?=(?:💡|📌|❌(?!\s*[→(]))\s)/gu, "$1\n")
     .split("\n");
   for (const crudo of lineas) {
     const sangria = crudo.match(/^\s*/)[0].length;
@@ -110,17 +112,38 @@ export function analizarTeoria(texto) {
       cur.items.push({ term: "…", def: "" });
       continue;
     }
-    bloques.push({ type: "p", text: l });
+    bloques.push(VEREDICTO.test(l) ? { type: "error", titulo: "", lines: [l] } : { type: "p", text: l });
     cerrar();
   }
   for (const b of bloques) if (b.lines) b.lines = b.lines.flatMap(partirAviso);
   return bloques;
 }
 
+// Yo estar comer ❌ → Estoy comiendo ✅. Y no se usa… → «✗ Yo estar comer», «✓ Estoy comiendo» y lo demás, sin perder qué está mal
+const VEREDICTO = /»\s*❌/u;
+const suelto = (s) => {
+  const t = s.replace(/^[\s.,:;。：，；]*(→\s*)?/, "").replace(/\s*→\s*$/, "").replace(/\s*✅/gu, "").trim();
+  return t && t.charAt(0).toUpperCase() + t.slice(1);
+};
+function veredictos(linea) {
+  if (!VEREDICTO.test(linea)) return linea;
+  // «Estoy fiebre» o «Soy resfriado» ❌ (traducción literal): están mal las dos, y la aclaración va debajo, sin tachar
+  return linea
+    .split(/((?:«[^»]+»\s*(?:o|或者?)\s*)?«[^»]+»\s*❌(?:\s*[(（][^)）]*[)）])?|(?<=→\s*)«[^»]+»\s*✅)/u)
+    .flatMap((x, i) => {
+      if (i % 2 === 0) return suelto(x);
+      const nota = x.match(/[(（]([^)）]*)[)）]$/)?.[1];
+      const citas = [...x.matchAll(/«([^»]+)»/g)].map((m) => `${/❌/u.test(x) ? "✗" : "✓"} ${m[1]}`);
+      return nota ? [...citas, `${suelto(nota)}.`] : citas;
+    })
+    .filter(Boolean)
+    .join("\n");
+}
+
 // «✗ Quizás que venga. ✓ Quizás venga. Después de «quizás» no se pone «que».» → mal, bien y por qué, cada cosa en su línea
 function partirAviso(linea) {
-  return linea
-    .split(/\s*(?=[✗✓]\s)/)
+  return veredictos(linea)
+    .split(/\n|\s*(?=[✗✓]\s)/)
     .filter(Boolean)
     .flatMap((l) => {
       const m = l[0] === "✓" && l.match(/^(.+?[.!?…»)]+(?:\s\/\s.+?[.!?…»)]+)*)\s+(?=[A-ZÁÉÍÓÚÑ¿«])(.+)$/);

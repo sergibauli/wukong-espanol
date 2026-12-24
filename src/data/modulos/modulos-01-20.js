@@ -4912,7 +4912,7 @@ Escribir "diez y seis" en lugar de "dieciséis". En español moderno, se escribe
 70 = setenta (se-TEN-ta)
 80 = ochenta (o-CHEN-ta)
 90 = noventa (no-VEN-ta)
-100 = cien (cien)
+100 = cien
 
 🔹 REGLAS DE FORMACIÓN PARA NÚMEROS INTERMEDIOS:
 
@@ -16152,7 +16152,7 @@ Para números más altos (11º en adelante), se usan menos los ordinales. En su 
         id: "t1",
         titulo: "Miembros de la familia",
         tituloChino: "家庭成员",
-        descripcion: `🔹 FAMILIA INMEDIATA (familia inmediata):
+        descripcion: `🔹 FAMILIA INMEDIATA:
 
 PADRES:
 • padre
@@ -16180,7 +16180,7 @@ NIETOS:
 • nieto
 • nieta
 
-🔹 FAMILIA EXTENDIDA (familia extendida):
+🔹 FAMILIA EXTENDIDA:
 
 • tío
 • tía
