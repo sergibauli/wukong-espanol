@@ -61,7 +61,7 @@ function cara(S, texto) {
   } else {
     // reverso: greca de nubes encadenadas
     xm.lineWidth = 0.02 * k; xm.save(); xm.beginPath(); xm.rect(h + 0.05 * k, h + 0.05 * k, S - 2 * h - 0.1 * k, S - 2 * h - 0.1 * k); xm.clip();
-    for (let f = 0; f < 5; f++) for (let c = -1; c < 4; c++) nube(xm, C + (c - 1 + (f % 2) * 0.5) * 0.47 * k, C + (f - 2) * 0.245 * k, 0.16 * k, 0, f % 2 ? -1 : 1);
+    for (let f = 0; f < 5; f++) for (let c = 0; c < 3 - (f % 2); c++) nube(xm, C + ((c - 1 + (f % 2) * 0.5) * 0.42 + (f % 2 ? 0.03 : -0.03)) * k, C + (f - 2) * 0.245 * k, 0.16 * k, 0, f % 2 ? -1 : 1);
     xm.restore();
   }
   return { cf, co, cm, k };

@@ -66,3 +66,5 @@
 @keyframes jp34-estrella { from { transform: scale(0) rotate(-120deg); } to { transform: none; } }
 @keyframes jp34-gira { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .jp34-fin, .jp34-fin *:not(canvas) { animation: none !important; transition: none !important; } }
+
+@media (min-width: 900px) and (max-height: 960px) { .jp34-fin__medalla { width: min(240px, 22dvh); } }

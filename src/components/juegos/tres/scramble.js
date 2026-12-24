@@ -136,7 +136,7 @@ export default async function crear(vista) {
 
   // --- guion ---
   const reloj = relojes(vista), orb = { x: 0, v: 0 }, alz = { x: 0, v: 0 }, brillo = { x: 0, v: 0 }, hunde = { x: 0, v: 0 }, impresas = [];
-  let cam = null, giro = -0.3, alza = 0.85, n = 0, fase = "", ix = 0, iy = 0, cogida = false, sucio = true;
+  let cam = null, giro = -0.3, alza = 0.85, n = 0, fase = "", ix = 0, iy = 0, cogida = false, hojaNueva = false, sucio = true;
   const xDe = (k, total) => (k - (total - 1) / 2) * HUECO;
   // sin usar, el quinto tipo espera de reserva a la derecha de la fila
   const enFila = (k) => ({ x: xDe(k, 5), y: Y_FILA, z: Z_FILA, giro: ((k * 37) % 7 - 3) * 0.022 });
@@ -153,32 +153,33 @@ export default async function crear(vista) {
   const revolver = () => {
     const p = repartir();
     fase = "revuelve";
-    impresas.length = 0; sucio = true;
+    hojaNueva = true; // la palabra anterior sigue en el papel hasta que se imprime la primera letra de la nueva
     tipos.forEach((q, i) => {
       const o = orden[i], casilla = o ? o.casilla : 4, l = o ? o.letra : ADORNO;
       q.k = o ? o.k : -1;
-      lanzar(q, enFila(casilla), 0.82, i * 0.1, 1.05 + (i % 3) * 0.4, 1, l);
+      lanzar(q, enFila(casilla), 0.82, i * 0.1, 0.9 + (i % 3) * 0.28, 1, l);
     });
   };
   const ordenar = () => {
     const p = PALABRAS[n % PALABRAS.length][0];
     fase = "ordena";
-    tipos.forEach((q) => { if (q.k >= 0) lanzar(q, enRegla(q.k, p.length), 0.95, q.k * 0.3, 1.25 + (q.k % 2) * 0.4, q.k % 2 ? 1 : 0, ""); });
+    tipos.forEach((q) => { if (q.k >= 0) lanzar(q, enRegla(q.k, p.length), 0.95, q.k * 0.3, 1.12 + (q.k % 2) * 0.34, q.k % 2 ? 1 : 0, ""); });
     vista.alPasar({ tipo: "ordena", palabra: p });
   };
   const cae = (q) => {
     q.aplasta.v = -2.2;
     if (fase === "ordena") {
-      impresas.push({ k: q.k, l: q.letra, t: 0 }); hunde.v = -0.5;
+      if (hojaNueva) { hojaNueva = false; impresas.length = 0; }
+      impresas.push({ k: q.k, l: q.letra, t: 0, total: PALABRAS[n % PALABRAS.length][0].length }); hunde.v = -0.5;
       const p = PALABRAS[n % PALABRAS.length][0];
       if (impresas.length === p.length) { fase = "impresa"; brillo.v = 9; vista.alPasar({ tipo: "impresa", palabra: p }); reloj.en(2.6, () => { n++; revolver(); }); }
     } else if (tipos.every((t) => t.hecho)) { fase = "revuelta"; reloj.en(0.9, ordenar); }
   };
   const imprimir = () => {
     xp.globalAlpha = 1; xp.globalCompositeOperation = "source-over"; xp.drawImage(grano, 0, 0);
-    const total = PALABRAS[n % PALABRAS.length][0].length, u = W / PW, t = u * 0.98;
+    const u = W / PW, t = u * 0.98;
     for (const q of impresas) {
-      const v = suave(q.t), c = lienzo(Math.ceil(u * 0.92), Math.ceil(u * 1.1)), y = c.getContext("2d");
+      const { total } = q, v = suave(q.t), c = lienzo(Math.ceil(u * 0.92), Math.ceil(u * 1.1)), y = c.getContext("2d");
       y.fillStyle = "#c0121f"; y.textAlign = "center"; y.font = `800 ${t}px Cinzel, "Times New Roman", serif`;
       const w = y.measureText(q.l).width, e = Math.min(1, (c.width * 0.92) / w);
       y.setTransform(e, 0, 0, 1, c.width / 2, c.height / 2 + t * 0.35); y.fillText(q.l, 0, 0); y.setTransform(1, 0, 0, 1, 0, 0);
@@ -220,7 +221,7 @@ export default async function crear(vista) {
   const fija = () => {
     const p = repartir();
     impresas.length = 0;
-    tipos.forEach((q, i) => { const o = orden[i], a = o ? enRegla(o.k, p.length) : enFila(4); q.k = o ? o.k : -1; q.de = q.a = a; q.t = q.dur = 1; q.hecho = true; q.cambio = ""; poner(q, o ? o.letra : ADORNO); if (o) impresas.push({ k: o.k, l: o.letra, t: 1 }); });
+    tipos.forEach((q, i) => { const o = orden[i], a = o ? enRegla(o.k, p.length) : enFila(4); q.k = o ? o.k : -1; q.de = q.a = a; q.t = q.dur = 1; q.hecho = true; q.cambio = ""; poner(q, o ? o.letra : ADORNO); if (o) impresas.push({ k: o.k, l: o.letra, t: 1, total: p.length }); });
     ajuste.x = metaAjuste(); fase = "impresa"; sucio = true;
   };
   const inicio = () => { repartir(); tipos.forEach((q, i) => { const o = orden[i], a = enFila(o ? o.casilla : 4); q.k = o ? o.k : -1; q.de = q.a = a; q.t = q.dur = 1; poner(q, o ? o.letra : ADORNO); }); ajuste.x = metaAjuste(); fase = "revuelta"; };
@@ -249,6 +250,7 @@ export default async function crear(vista) {
     pulsar() {
       if (quieto) { n++; fija(); vista.repintar(); return; }
       if (fase === "revuelve") return;
+      if (fase === "ordena") { impresas.length = 0; sucio = true; } // a medio imprimir: hoja limpia
       reloj.parar(); n++; revolver();
     },
     paso(dt) {
