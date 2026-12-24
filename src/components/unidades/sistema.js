@@ -602,7 +602,7 @@ export default async function crearSistema(vista, ini) {
   window.addEventListener("pointercancel", suelta);
   caja.addEventListener("pointerover", pasa);
   caja.addEventListener("pointerleave", sale);
-  let cita = 0, seguidos = 0, lentos = 0, movia = false;
+  let cita = 0, seguidos = 0, lentos = 0, movia = false, pesados = 0;
   // Con la cámara en marcha se mide el ritmo: si el aparato no llega a unas 40 imágenes por segundo, se pinta con menos puntos
   const vigilar = (dt, vivo) => {
     if (!vivo) return void (seguidos = 0);
@@ -706,7 +706,10 @@ export default async function crearSistema(vista, ini) {
       if (movia) return true;
       // en reposo el mar, las nubes y los símbolos siguen vivos a 30 imágenes por segundo, que gasta la mitad; si pintar
       // cuesta, se espacian más para no pasar de una cuarta parte del tiempo: el aparato no se calienta y lo demás responde
-      if (!quieto) { clearTimeout(cita); cita = setTimeout(() => vista.visible && vista.repintar(), limitar(vista.motor.msCpu * 3, 30, 120)); }
+      // Si cada imagen pasa de 60 ms (sin tarjeta gráfica, móvil muy modesto) ese vaivén iría a tirones y dejaría la pantalla
+      // sin responder: la escena se queda quieta en reposo y solo se pinta al tocarla
+      pesados = limitar(pesados + (vista.motor.msCpu > 60 ? 1 : -1), 0, 6);
+      if (!quieto && pesados < 6) { clearTimeout(cita); cita = setTimeout(() => vista.visible && vista.repintar(), limitar(vista.motor.msCpu * 3, 30, 120)); }
       return false;
     },
     fuera() {
