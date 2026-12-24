@@ -73,7 +73,8 @@ const PUERTA = /^\/(login|sign-in)?$/; // portada y acceso
 // Quita el cargador de index.html cuando la primera pantalla real ya está pintada (si aún se comprueba la sesión, sigue puesto)
 function QuitaCargadorInicial() {
   const { isLoading } = useAppAuth();
-  const falta = isLoading && !PUERTA.test(useLocation().pathname);
+  const { pathname } = useLocation();
+  const falta = isLoading && !PUERTA.test(pathname);
   React.useEffect(() => {
     const t = document.getElementById("initial-loader");
     if (!t || falta) return;

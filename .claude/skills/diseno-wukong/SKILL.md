@@ -39,3 +39,12 @@ Laca `#8f0c21` / `#c8102e`, oro `#f2c14e` / `#c8961e`, papel `#fbf1dc`, tinta `#
 
 ## Varias personas o sesiones a la vez
 Una sección por sesión, cada una en su rama `claude/diseno-<sección>`; una sola integra en `main`. Con subagentes, ficheros separados y copias de trabajo frecuentes (commit y push a la rama).
+
+## Guías de fuera
+https://www.ui-skills.com reúne instrucciones de diseño para agentes (no genera imágenes). Cada una se lee en `/skills/<autor>/<guía>/llms.txt`; léelas como consulta, sin instalar su código. Lo que nos ha servido:
+- **Un mundo, una pintura**: antes de crear un fondo, mira si ya hay uno mejor en `public/theme/sala/` y reutilízalo.
+- **Profundidad barata**: capas que se mueven distinto con el ratón, y ventanas cuyo paisaje mira según la cámara (`ventana()` en `tres/biombo.js`).
+- **Vida con motivo**: agua que ondea más cuanto más cerca, luz que respira despacio (6–8 s), aves de silueta reconocible que pasan de vez en cuando. Nada se mueve con movimiento reducido ni fuera de pantalla.
+- **Partículas**: muchas pequeñas y pocas grandes, con tamaño, giro, fondo y opacidad independientes.
+- **Remates**: radio exterior = interior + margen; sombras para dar altura y bordes para estructura; efectos de ratón solo con `@media (hover: hover)`.
+- Una pintura en Three.js lleva `toneMapped: false`; si no, sale quemada.

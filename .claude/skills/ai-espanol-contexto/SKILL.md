@@ -5,7 +5,7 @@ description: Mapa de Wukong Español (antes AI Español) - dónde está cada dat
 
 # Wukong Español · mapa del proyecto
 
-`CLAUDE.md` ya da la arquitectura general. Aquí está el detalle. **Abre solo la ficha de la sección que vayas a tocar**: `references/{dele,impresion,unidades,juegos,marco-y-3d,idiomas-ia-y-progreso}.md`.
+`CLAUDE.md` ya da la arquitectura general. Aquí está el detalle. **Abre solo la ficha de la sección que vayas a tocar**: `references/{dele,impresion,unidades,juegos,diccionario,marco-y-3d,idiomas-ia-y-progreso}.md`.
 
 ## Datos y formatos
 - Unidades: `src/data/modulos/modulos-XX-YY.js` (80: `vocabulario`, `teoria`, `dialogos`, `ejercicios`) y `src/data/modulos/catalog.json` (índice). Pronunciación: `src/data/pronunciacion.json` (21 familias; cada sílaba con `ej`, `palabras`, `frases`). Diccionarios: `src/data/diccionarios/*`. Exámenes de práctica: `src/data/examenes/*` (opción correcta = índice `correctAnswer`). Modelos oficiales: por `src/lib/oficial-loader.js`.
