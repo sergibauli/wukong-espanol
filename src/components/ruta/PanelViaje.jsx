@@ -204,7 +204,7 @@ function PasaporteAbierto({ nivel, region, sellos, game, onCerrar }) {
   );
 }
 
-export function PanelViaje({ celebra, actual, cargando, onEmpezar, game, retos, sellos, totalSellos, sellosGanados, nivel, region }) {
+export function PanelViaje({ lado = 0, celebra, actual, cargando, onEmpezar, game, retos, sellos, totalSellos, sellosGanados, nivel, region }) {
   const [abierto, setAbierto] = React.useState(false); // muelle de la tableta vertical desplegado
   const [libro, setLibro] = React.useState(false);
   const raiz = React.useRef(null);
@@ -220,9 +220,10 @@ export function PanelViaje({ celebra, actual, cargando, onEmpezar, game, retos, 
     };
   }, [abierto]);
   const hechos = retos.filter((r) => r.have >= r.need).length;
+  const proximo = retos.find((r) => r.have < r.need && !/XP/.test(r.es)); // el de XP ya es la meta de arriba
   const i = actual ? Math.max(0, actual.clase.lecciones.findIndex((h) => !h)) : 0;
   return (
-    <aside ref={raiz} className={`cam-panel ${abierto ? "abierto" : ""}`} aria-label="Tu viaje de hoy · 今日旅程">
+    <aside ref={raiz} className={`cam-panel ${lado > 0 ? "libre-izq" : lado < 0 ? "libre-der" : ""} ${abierto ? "abierto" : ""}`} aria-label="Tu viaje de hoy · 今日旅程">
       <FiltroTinta />
       <div className="cam-hoja" id="cam-hoja">
         <Siguiente actual={actual} cargando={cargando} onEmpezar={onEmpezar} />
@@ -231,17 +232,29 @@ export function PanelViaje({ celebra, actual, cargando, onEmpezar, game, retos, 
         <PasaporteResumen sellos={sellos} total={totalSellos} conseguidos={sellosGanados} onAbrir={() => setLibro(true)} />
       </div>
       <div className="cam-muelle">
-        <button type="button" className="cam-muelle__hoy" aria-expanded={abierto} aria-controls="cam-hoja" onClick={() => setAbierto((v) => !v)}>
+        <button type="button" className="cam-muelle__hoy" aria-label={`Mi día · 今日: ${game.dailyXp} de ${game.goal} XP, ${hechos} de ${retos.length} retos`} aria-expanded={abierto} aria-controls="cam-hoja" onClick={() => setAbierto((v) => !v)}>
           <Aro pct={game.goalPct} lado={46} grosor={5}>
             <ChevronUpIcon size={20} strokeWidth={3} aria-hidden="true" />
           </Aro>
-          <span>
-            <b>
-              Mi día <span lang="zh">今日</span>
-            </b>
-            <small>
-              {game.dailyXp}/{game.goal} XP, {hechos}/{retos.length} retos
-            </small>
+          <span className="rt34-hoy">
+            <span>
+              Meta <span lang="zh">今日</span> <em>{game.dailyXp}/{game.goal} XP</em>
+            </span>
+            <span>
+              Retos <em>{hechos}/{retos.length}</em>
+              <ul aria-hidden="true">
+                {retos.map((reto) => (
+                  <li key={reto.es} className={reto.have >= reto.need ? "ok" : ""} title={reto.es}>
+                    {reto.have >= reto.need && <CheckIcon size={12} strokeWidth={4} />}
+                  </li>
+                ))}
+              </ul>
+            </span>
+            {proximo && (
+              <small>
+                {proximo.es.split(" · ")[0]} <span lang="zh">{proximo.es.split(" · ")[1]}</span>
+              </small>
+            )}
           </span>
         </button>
         {celebra ? (

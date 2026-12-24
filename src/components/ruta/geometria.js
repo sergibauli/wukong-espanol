@@ -9,12 +9,20 @@
 // Todo es determinista: la misma unidad (nivel + posición) siempre dibuja la misma forma.
 export const ANCHO_CARRIL = 300;
 export let FILA = 150;
+let LADO_PABELLON = 284;
 /** v25 · En móvil las paradas van algo más juntas para que la clase actual y el examen quepan sin hacer scroll */
-export function ajustarFila(movil, aire = 46) {
-  FILA = movil ? 120 : 150;
+/** lado = cuánto se aparta el pabellón del centro en el escenario ancho (menos en la tableta vertical, que es estrecha) */
+export function ajustarFila(fila, aire = 46, lado = 284, medio = false) {
+  FILA = fila;
+  LADO_PABELLON = lado;
+  ARRIBA = lado < 200 ? 214 : 150; // tableta vertical: el globo de la clase queda por debajo de la placa
+  INICIO = lado < 200 ? -66 : medio ? -76 : -16;
+  DESVIO = medio ? [84, -14, 62] : [150, 40, 138]; // portátil estrecho y tableta apaisada: el globo no se mete bajo la placa
   AIRE_EXAMEN = aire;
 }
-export const ARRIBA = 150;
+export let ARRIBA = 150;
+let DESVIO = [150, 40, 138];
+let INICIO = -16; // desvío de la primera clase hacia el lado contrario al pabellón
 /** Aire de más entre la última clase y el examen: el tejado no pisa la clase ni su rótulo */
 export let AIRE_EXAMEN = 46;
 const CENTRO = ANCHO_CARRIL / 2;
@@ -56,13 +64,15 @@ export function puntosCamino(idx, paradas, forma) {
 
 /** v34 · Pantallas anchas: el camino cruza el escenario y acaba en el pabellón, a un lado. Los lados se alternan y cada
  *  unidad entra por donde salió la anterior, así el camino es continuo. */
-const LADO_PABELLON = 284;
+
+/** Con 3 clases las paradas van más juntas: la unidad entera cabe en pantalla igual que las de 2 */
+export const filaAncha = (paradas) => (paradas > 2 ? Math.round(FILA * (LADO_PABELLON < 200 ? 0.64 : DESVIO[0] < 100 ? 0.77 : 0.74)) : FILA);
 export const ladoDe = (idx) => (idx % 2 ? -1 : 1);
 export function puntosAnchos(idx, paradas) {
   const s = ladoDe(idx);
   return Array.from({ length: paradas + 1 }, (_, i) => {
-    const dx = i === paradas ? s * LADO_PABELLON : -s * (paradas > 2 ? [-14, 150, 40] : [-16, 138])[Math.min(i, paradas > 2 ? 2 : 1)];
-    return [CENTRO + dx, ARRIBA + i * FILA + (i === paradas ? AIRE_EXAMEN : 0)];
+    const dx = i === paradas ? s * LADO_PABELLON : -s * (paradas > 2 ? [INICIO, DESVIO[0], DESVIO[1]] : [INICIO, DESVIO[2]])[Math.min(i, paradas > 2 ? 2 : 1)];
+    return [CENTRO + dx, ARRIBA + i * filaAncha(paradas) + (i === paradas ? AIRE_EXAMEN : 0)];
   });
 }
 // El tablero está inclinado: arriba (entrada) todo se ve más estrecho que abajo (salida). Este factor hace que el camino

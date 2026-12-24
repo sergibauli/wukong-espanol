@@ -20,7 +20,7 @@ import { Celebracion } from "../components/ruta/Celebracion.jsx";
 import { TransicionNivel } from "../components/ruta/TransicionNivel.jsx";
 import { fechaSello } from "../components/ruta/SelloPasaporte.jsx";
 import { Pictograma, PaisajeBanda, paisajeDe } from "../components/ruta/paisajes.jsx";
-import { ANCHO_CARRIL, FILA, ajustarFila, ARRIBA, AIRE_EXAMEN, entradaDe, puntosCamino, puntosAnchos, entradaAncha, ladoDe, trazado, formaDe } from "../components/ruta/geometria.js";
+import { ANCHO_CARRIL, FILA, ajustarFila, ARRIBA, AIRE_EXAMEN, entradaDe, puntosCamino, puntosAnchos, entradaAncha, ladoDe, filaAncha, trazado, formaDe } from "../components/ruta/geometria.js";
 import { Medallon, MarcaHecha, GlifoClase } from "../components/ruta/Medallon.jsx";
 import { Recorrido, RecorridoDefs } from "../components/ruta/Recorrido.jsx";
 import { FichaClase } from "../components/ruta/FichaClase.jsx";
@@ -178,9 +178,11 @@ export default function RutaPage() {
   const esMovil = useEsMovil();
   const calma = useCalma();
   const amplio = useAmplio(); // tableta y ordenador: barra fija sobre el mapa + panel de viaje
-  const escena = useConsulta("(min-width: 1100px)") && amplio;
-  const bajo = useConsulta("(min-width: 1100px) and (max-height: 959px)"); // portátil: paradas más juntas, unidad entera a la vista
-  ajustarFila(esMovil || bajo, amplio && !escena ? 128 : esMovil ? 58 : 46);
+  const escena = useConsulta("(min-width: 768px)") && amplio;
+  const estrecha = useConsulta("(max-width: 1099px)") && escena; // tableta en vertical
+  const medio = useConsulta("(min-width: 1100px) and (max-width: 1299px)") && escena;
+  const bajo = useConsulta("(min-width: 768px) and (max-height: 959px)"); // portátil: paradas más juntas, unidad entera a la vista
+  ajustarFila(esMovil || bajo ? 120 : estrecha ? 192 : 150, esMovil ? 58 : estrecha && !bajo ? 48 : 46, estrecha ? 152 : medio ? 258 : 284, medio);
   const [abierta, setAbierta] = React.useState(null); // parada con el popover abierto («unidad-clase»)
   const [negada, setNegada] = React.useState(null); // parada bloqueada que acaba de tocarse (vaivén)
   const [lesson, setLesson] = React.useState(null);
@@ -285,7 +287,7 @@ export default function RutaPage() {
       setTimeout(() => cambiar({ monedaHecha: true }), t.moneda),
       setTimeout(() => cambiar({ fase: "trazo" }), t.trazo),
       setTimeout(() => cambiar({ fase: "viaje" }), t.viaje),
-      setTimeout(() => cambiar({ posado: true }), t.viaje + 900), // el sello ya se ha ido a su sitio
+      setTimeout(() => cambiar({ posado: true }), t.viaje + 1500), // el sello ya se ha ido a su sitio
       setTimeout(acabar, t.fin),
     ];
     // Se salta tocando o con una tecla (sin bloquear lo que se toque)
@@ -363,7 +365,7 @@ export default function RutaPage() {
       retoques.forEach(clearTimeout);
       gestos.forEach((g) => window.removeEventListener(g, tomar));
     };
-  }, [level, escena, bajo]);
+  }, [level, escena, bajo, estrecha, medio]);
   const nivelPrevio = React.useRef(null);
 
   // v27 · Director de la cámara 3D (una rAF para toda la página; duerme cuando no hay nada que mover)
@@ -530,7 +532,7 @@ export default function RutaPage() {
             const forma = escena ? { ...formaDe(lv.key, idx), entrada: entradaAncha(idx) } : formaDe(lv.key, idx);
             const pts = escena ? puntosAnchos(idx, paradas) : puntosCamino(idx, paradas, forma);
             const alcanzada = unlocked(idx, 1);
-            const alto = ARRIBA + paradas * FILA + AIRE_EXAMEN + 78;
+            const alto = ARRIBA + paradas * (escena ? filaAncha(paradas) : FILA) + AIRE_EXAMEN + 78;
             const vista = alcanzada ? "color" : "tinta";
             const cam = camaraBase(alto, esMovil); // postura de reposo del tablero 3D (el director la anima)
             const cartel = (x, y, alza = 0, extra = null) => ({ "data-gx": x, "data-gy": y, "data-alza": alza, style: { ...extra, transform: transformCartel(cam, x, y, "centro", alza) } });
@@ -630,10 +632,10 @@ export default function RutaPage() {
                     </div>
                     {/* Un árbol por clase, del lado de fuera: florece al completarla */}
                     {prog.clases.map((clase, i) => {
-                      const fuera = escena ? -ladoDe(idx) * (i === 1 ? 1 : -1) : pts[i][0] > ANCHO_CARRIL / 2 ? 1 : -1;
+                      const fuera = escena ? -ladoDe(idx) * (i ? 1 : -1) : pts[i][0] > ANCHO_CARRIL / 2 ? 1 : -1;
                       const hecha = clase.completada && !(enFiesta && fiesta.n === clase.n && retenida);
                       return (
-                        <span key={`arbol${clase.n}`} className="rt34-arbol-sitio" {...cartel(pts[i][0] + fuera * (escena ? (i === 1 ? 246 : 132) : esMovil ? 72 : 118), pts[i][1] - (escena ? 0 : 18), escena ? 40 : 26)} aria-hidden="true">
+                        <span key={`arbol${clase.n}`} className="rt34-arbol-sitio" {...cartel(pts[i][0] + fuera * (escena ? (i ? (estrecha ? 128 : 246) + (i > 1 ? 90 : 0) : estrecha ? 170 : 132) : esMovil ? 72 : 118), pts[i][1] - (escena ? 0 : 18), escena ? 40 : 26)} aria-hidden="true">
                           <ArbolClase nivel={lv.key} florido={hecha} brota={hecha && enFiesta && fiesta.n === clase.n} ancho={escena ? (i === 1 ? 190 : 160) : esMovil ? 96 : 140} espejo={fuera < 0} />
                         </span>
                       );
@@ -813,6 +815,7 @@ export default function RutaPage() {
 
         {amplio ? (
           <PanelViaje
+            lado={escena ? ladoDe(mods.findIndex((m) => m.numero === unidadColor)) : 0}
             celebra={celebra}
             nivel={lv.key}
             region={REGION[lv.key]}
@@ -872,7 +875,7 @@ function techoRuta(placa) {
 // siguiente parada ni el botón Empezar) y mirando a la moneda
 function reposoMono(actual, siguiente, tamano, movil, escena) {
   // En el escenario ancho hay sitio de sobra: el mono espera delante, del lado de fuera del camino
-  if (escena) return [actual[0] - Math.sign(siguiente[0] - actual[0] || 1) * tamano * 0.82, actual[1] + tamano * 0.14];
+  if (escena) return [actual[0] - Math.sign(siguiente[0] - actual[0] || 1) * tamano * 0.82, actual[1] + tamano * (ARRIBA > 200 ? -0.14 : actual[1] > ARRIBA + 10 ? 0.34 : 0.14)]; // en la tableta, más arriba: debajo está el tejado
   let lado = siguiente[0] < actual[0] - 4 ? 1 : siguiente[0] > actual[0] + 4 ? -1 : actual[0] > ANCHO_CARRIL / 2 ? 1 : -1;
   const x = actual[0] + lado * tamano * 0.74;
   // En el móvil no hay margen fuera del carril: si no cabe, se queda del lado de dentro, a la altura de la moneda

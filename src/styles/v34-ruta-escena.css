@@ -25,34 +25,36 @@
 @keyframes rt34Petalo { 12% { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), 150px) rotate(320deg); } }
 
 /* ---------- Muelle: en el ordenador, del ancho justo y centrado ---------- */
-@media (min-width: 1100px) {
-  .cam-ruta .cam-panel { width: min(760px, 100% - 40px); margin-inline: auto; }
-  .cam-ruta .cam-hoja { max-height: calc(100vh - 260px); box-shadow: 0 0 0 1.5px rgba(200, 150, 30, .6), 0 18px 44px rgba(24, 4, 8, .5); }
-  html body .light-page .cam-ruta .ruta-main.mr-on { padding-bottom: 120px !important; }
+@media (min-width: 768px) {
+  html:not(.app-nativa) .cam-ruta .cam-panel { width: min(760px, 100% - 40px); margin-inline: auto; }
+  html:not(.app-nativa) .cam-ruta .cam-hoja { max-height: calc(100vh - 260px); box-shadow: 0 0 0 1.5px rgba(200, 150, 30, .6), 0 18px 44px rgba(24, 4, 8, .5); }
+  html:not(.app-nativa) body .light-page .cam-ruta .ruta-main.mr-on { padding-bottom: 120px !important; }
+
 }
 
 /* ---------- Pantallas anchas ---------- */
-@media (min-width: 1100px) {
-  .rt34-pabellon { --pb: clamp(370px, 32.5vw, 480px); bottom: -22px; }
+@media (min-width: 768px) {
+  html:not(.app-nativa) .rt34-pabellon { --pb: clamp(404px, 32.5vw, 480px); bottom: -22px; }
   /* La placa cuelga a un lado y no gasta alto: el camino pasa entero de una unidad a otra */
-  html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit .ru-estandarte {
-    width: 292px; min-height: 0; height: 172px; margin: 18px 0 -190px 20px; padding: 14px 16px 12px !important; border-radius: 16px;
+  html:not(.app-nativa) .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit .ru-estandarte {
+    width: 292px; min-height: 0; height: 192px; margin: 18px 0 -210px 20px; padding: 14px 16px 12px !important; border-radius: 16px;
     grid-template-columns: auto minmax(0, 1fr) !important; grid-template-rows: 1fr auto; gap: 8px 14px; align-items: center; top: calc(var(--cam-techo) + 90px);
   }
-  html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit.pb-izq .ru-estandarte { margin-left: auto; margin-right: 20px; }
-  .cam-ruta .ru-estandarte .ru-medallon { grid-area: 1 / 1; }
-  .cam-ruta .ru-estandarte .ru-textos { grid-area: 1 / 2; min-width: 0; text-align: left; }
-  html .cam-ruta.rt22 .ru-estandarte h2 .ru-titulo { display: block; font-size: 20px !important; }
-  html .cam-ruta.rt22 .ru-estandarte h2 i { display: block; margin: 2px 0 0 !important; }
-  html .cam-ruta.rt22 .ru-estandarte .ru-lugar { display: block !important; font-size: 13px !important; line-height: 1.3 !important; margin: 0 0 3px !important; }
-  .cam-ruta .ru-estandarte .ru-clases { grid-area: 2 / 1 / 3 / 3; justify-self: start; }
-  .cam-ruta .ru-estandarte .ru-guia { grid-area: 2 / 1 / 3 / 3; justify-self: end; }
-  .cam-ruta .ru-estandarte .ru-paisaje { border-radius: 16px; overflow: hidden; }
-  .cam-ruta .ru-estandarte .ru-paisaje .rt34-vista { -webkit-mask-image: linear-gradient(200deg, #000, transparent 62%); mask-image: linear-gradient(200deg, #000, transparent 62%); opacity: .7; }
-  .cam-ruta .ruta-camino-wrap { z-index: 1; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit.pb-izq .ru-estandarte { margin-left: auto; margin-right: 20px; }
+  html:not(.app-nativa) .cam-ruta .ru-estandarte .ru-medallon { grid-area: 1 / 1; }
+  html:not(.app-nativa) .cam-ruta .ru-estandarte .ru-textos { grid-area: 1 / 2; min-width: 0; text-align: left; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ru-estandarte h2 .ru-titulo { display: block; font-size: 20px !important; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ru-estandarte h2 i { display: block; margin: 2px 0 0 !important; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ru-estandarte .ru-lugar { display: block !important; font-size: 13px !important; line-height: 1.3 !important; margin: 0 0 3px !important; }
+  html:not(.app-nativa) .cam-ruta .ru-estandarte .ru-clases { grid-area: 2 / 1 / 3 / 3; justify-self: start; }
+  html:not(.app-nativa) .cam-ruta .ru-estandarte .ru-guia { grid-area: 2 / 1 / 3 / 3; justify-self: end; }
+  html:not(.app-nativa) .cam-ruta .ru-estandarte .ru-paisaje { border-radius: 16px; overflow: hidden; }
+  html:not(.app-nativa) .cam-ruta .ru-estandarte .ru-paisaje .rt34-vista { -webkit-mask-image: linear-gradient(200deg, #000, transparent 62%); mask-image: linear-gradient(200deg, #000, transparent 62%); opacity: .7; }
+  html:not(.app-nativa) .cam-ruta .ruta-camino-wrap { z-index: 1; }
   /* «Mi clase» del lado contrario a la placa */
-  .cam-ruta .rt34-volver { justify-items: center; padding: 0; }
-  .rt34-lam.silueta { width: clamp(220px, 27%, 380px) !important; }
+  html:not(.app-nativa) .cam-ruta .rt34-volver { justify-items: center; padding: 0; }
+  html:not(.app-nativa) .rt34-lam.silueta { width: clamp(220px, 27%, 380px) !important; }
+
 }
 
 /* La cámara entra en el valle al cargar: cada plano llega desde su profundidad */
@@ -66,17 +68,20 @@
 @media (prefers-reduced-motion: reduce) {
   .rt34-arbol.brota .flor, .rt34-arbol .petalos i { animation: none; }
 }
-@media (min-width: 1100px) {
-  html .cam-ruta.rt22 .ru-estandarte .ru-guia { min-width: 0; padding: 0 14px; }
-  .cam-ruta.cam-ruta .ru-estandarte .ru-guia > span { display: inline; }
+@media (min-width: 768px) {
+  html:not(.app-nativa) .cam-ruta.rt22 .ru-estandarte .ru-guia { min-width: 0; padding: 0 14px; }
+  html:not(.app-nativa) .cam-ruta.cam-ruta .ru-estandarte .ru-guia > span { display: inline; }
+
 }
-@media (min-width: 1100px) { .cam-ruta .rt34-cartel { --pico: 116px; max-width: 236px; } }
+@media (min-width: 768px) { html:not(.app-nativa) .cam-ruta .rt34-cartel { --pico: 116px; max-width: 236px; } 
+}
 /* Lo bajo del primer plano (nube, hierba, roca) cruza al lado libre: nunca pasa por delante del rótulo del examen */
-@media (min-width: 1100px) {
-  .pb-izq .rt34-lam.baja.izq { left: auto; right: 0; }
-  .pb-izq .rt34-lam.baja.izq > img { transform: scaleX(-1); }
-  .pb-der .rt34-lam.baja.der { right: auto; left: 0; }
-  .pb-der .rt34-lam.baja.der > img { transform: none; }
+@media (min-width: 768px) {
+  html:not(.app-nativa) .pb-izq .rt34-lam.baja.izq { left: auto; right: 0; }
+  html:not(.app-nativa) .pb-izq .rt34-lam.baja.izq > img { transform: scaleX(-1); }
+  html:not(.app-nativa) .pb-der .rt34-lam.baja.der { right: auto; left: 0; }
+  html:not(.app-nativa) .pb-der .rt34-lam.baja.der > img { transform: none; }
+
 }
 
 /* ---------- Examen por abrir: cerrojo en la puerta y rótulo apagado; el rojo queda para «Empezar» ---------- */
@@ -84,7 +89,8 @@
   color: #4a2a08; background: radial-gradient(circle at 34% 28%, #fff0bd, #eec04f 46%, #b57c1c); box-shadow: 0 0 0 3px #3a1a10, 0 0 0 4.5px #f0c860, 0 7px 14px rgba(20, 6, 4, .55); }
 .rt34-cerrojo svg { width: 56%; height: 56%; }
 @media (min-width: 768px) { .rt34-cerrojo { --cerrojo: 44px; } }
-@media (min-width: 1100px) { .rt34-cerrojo { --cerrojo: 58px; } }
+@media (min-width: 768px) { html:not(.app-nativa) .rt34-cerrojo { --cerrojo: 58px; } 
+}
 .lejana .rt34-cerrojo { color: #1a1613; background: #f8f2e4; box-shadow: 0 0 0 2px #1a1613, 0 4px 6px rgba(26, 22, 19, .4); }
 .rt22 .ruta-main .ruta-unit:not(.lejana) .rp-cofre.ex-bloqueado .ruta-clase-sello.rp-cofre-cartel { color: #fdf0d2 !important; background: linear-gradient(180deg, #46304a, #241528) !important; box-shadow: 0 0 0 1.5px #d9ae52, 0 4px 8px rgba(20, 8, 20, .45) !important; }
 .rt22 .ruta-main .ruta-unit:not(.lejana) .rp-cofre-premio.bloqueado { color: #3b2416 !important; background: linear-gradient(180deg, #fff8e6, #f1e0ba) !important; box-shadow: 0 0 0 1.5px #c8961e, 0 4px 9px rgba(20, 8, 4, .4) !important; }
@@ -94,46 +100,107 @@
 .rt34-cartel { transition: opacity 260ms, transform 200ms; }
 .rt34-llegando .rt34-cartel { opacity: 0; }
 
-@media (min-width: 1100px) {
-  /* El muelle cabe entre las dos columnas de placas: las de otras unidades son más pequeñas */
-  .cam-ruta .cam-panel { width: clamp(600px, 100% - 548px, 760px); }
-  html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit:is(.lejana, .ganada) .ru-estandarte { width: 240px; height: 142px; margin-bottom: -160px; padding: 12px 13px 11px !important; }
-  html .cam-ruta.rt22 .ruta-unit:is(.lejana, .ganada) .ru-estandarte .ru-lugar { display: none !important; }
-  html .cam-ruta.rt22 .ruta-unit:is(.lejana, .ganada) .ru-estandarte h2 .ru-titulo { font-size: 17px !important; }
-  .cam-ruta.cam-ruta .ruta-unit:is(.lejana, .ganada) .ru-estandarte .ru-guia > span { display: none; }
+@media (min-width: 768px) {
+  /* Las placas de las demás unidades son una cinta baja: se ven enteras junto al muelle, que cabe entre las dos columnas */
+  html:not(.app-nativa) .cam-ruta .cam-panel { width: clamp(600px, 100% - 606px, 800px); max-width: 100%; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit:is(.lejana, .ganada) .ru-estandarte { width: 272px; height: 104px; margin-top: 14px; margin-bottom: -118px; padding: 10px 10px 10px 12px !important; border-radius: 14px;
+    grid-template-columns: auto minmax(0, 1fr) auto !important; grid-template-rows: auto auto; gap: 1px 11px; align-content: center; }
+  html:not(.app-nativa) .cam-ruta .ruta-unit:is(.lejana, .ganada) .ru-estandarte .ru-medallon { grid-area: 1 / 1 / 3 / 2; scale: .86; margin: -4px 0 0 -4px; }
+  html:not(.app-nativa) .cam-ruta .ruta-unit:is(.lejana, .ganada) .ru-estandarte .ru-textos { grid-area: 1 / 2; align-self: end; }
+  html:not(.app-nativa) .cam-ruta .ruta-unit:is(.lejana, .ganada) .ru-estandarte .ru-clases { grid-area: 2 / 2; justify-self: start; align-self: start; padding: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; }
+  html:not(.app-nativa) .cam-ruta .ruta-unit:is(.lejana, .ganada) .ru-estandarte .ru-segmentos { display: none; }
+  html:not(.app-nativa) .cam-ruta .ruta-unit:is(.lejana, .ganada) .ru-estandarte .ru-guia { grid-area: 1 / 3 / 3 / 4; align-self: center; min-width: 46px; padding: 0 11px; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ruta-unit:is(.lejana, .ganada) .ru-estandarte .ru-lugar { display: none !important; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ruta-unit:is(.lejana, .ganada) .ru-estandarte h2 i { font-size: 13px !important; line-height: 1.3 !important; margin: 0 !important; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ruta-unit:is(.lejana, .ganada) .ru-estandarte h2 .ru-titulo { font-size: 17px !important; line-height: 1.15 !important; }
+  html:not(.app-nativa) .cam-ruta.cam-ruta .ruta-unit:is(.lejana, .ganada) .ru-estandarte .ru-guia > span { display: none; }
 }
 
 /* Sobre el papel no hace falta la niebla antigua: empezaba en línea recta justo bajo el brochazo */
 .rt22 .ruta-main .ruta-unit.lejana::after { display: none; }
 
 /* Muelle: el título de la clase cabe entero en dos líneas; la placa ancha enseña el lugar completo */
-@media (min-width: 1100px) {
-  .cam-ruta .cam-muelle p b { white-space: normal; font-size: 15px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+@media (min-width: 768px) {
+  html:not(.app-nativa) .cam-ruta .cam-muelle p b { white-space: normal; font-size: 15px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
 }
 @media (min-width: 1400px) {
   html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit:not(.lejana, .ganada) .ru-estandarte { width: 324px; margin-left: 14px; padding: 14px 13px 12px !important; column-gap: 10px; }
   html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit.pb-izq:not(.lejana, .ganada) .ru-estandarte { margin-left: auto; margin-right: 14px; }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 768px) {
   /* El follaje cuelga por detrás del pabellón y de los rótulos: nada escrito queda tapado */
-  .ruta-unit > .rt34-plano, .ruta-camino-wrap .rt34-plano { z-index: 0; }
-  html .cam-ruta.rt22 .ruta-unit:not(.lejana, .ganada) .ru-estandarte .ru-lugar { white-space: normal !important; overflow: visible; text-wrap: balance; }
+  html:not(.app-nativa) .ruta-unit > .rt34-plano, html:not(.app-nativa) .ruta-camino-wrap .rt34-plano { z-index: 0; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ruta-unit:not(.lejana, .ganada) .ru-estandarte .ru-lugar { white-space: normal !important; overflow: visible; text-wrap: balance; }
+
 }
 /* Mientras el examen está cerrado el pabellón se ve un punto apagado; al abrirse gana toda la luz */
 .ruta-unit:not(.lejana) .ex-bloqueado .rt34-pabellon > :is(img, .tres-lienzo) { filter: saturate(.8) brightness(.93); }
 .ruta-unit .rt34-pabellon > :is(img, .tres-lienzo) { transition: opacity 300ms, filter 900ms; }
-@media (min-width: 1100px) {
-  .ruta-camino-wrap > .ruta-camino { position: relative; z-index: 1; }
+@media (min-width: 768px) {
+  html:not(.app-nativa) .ruta-camino-wrap > .ruta-camino { position: relative; z-index: 1; }
   /* En la frontera, una mancha de tinta cae sobre el camino y esconde el paso del color al papel (media en cada unidad) */
-  .rt22 .ruta-main .ruta-unit:not(.lejana):has(+ .lejana)::after, .rt22 .ruta-main .ruta-unit:not(.lejana) + .lejana::before {
-    content: ""; display: block; position: absolute; inset: auto; left: calc(50% + 336px); width: 230px; height: 42px; margin: 0 0 0 -115px; z-index: 2; opacity: 1; pointer-events: none; transform: none; animation: none; border: 0; box-shadow: none; mix-blend-mode: normal; -webkit-mask: none; mask: none; }
-  .rt22 .ruta-main .ruta-unit.pb-izq:not(.lejana):has(+ .lejana)::after, .rt22 .ruta-main .ruta-unit.pb-izq:not(.lejana) + .lejana::before { left: calc(50% - 336px); }
-  .rt22 .ruta-main .ruta-unit:not(.lejana):has(+ .lejana)::after { bottom: 0; background: radial-gradient(50% 100% at 50% 100%, #33271f 38%, rgba(51, 39, 31, .8) 62%, rgba(51, 39, 31, 0)); }
-  .rt22 .ruta-main .ruta-unit:not(.lejana) + .lejana::before { top: 0; background: radial-gradient(50% 100% at 50% 0, #33271f 38%, rgba(51, 39, 31, .8) 62%, rgba(51, 39, 31, 0)); }
+  html:not(.app-nativa) .rt22 .ruta-main .ruta-unit:not(.lejana):has(+ .lejana)::after, html:not(.app-nativa) .rt22 .ruta-main .ruta-unit:not(.lejana) + .lejana::before {
+    content: ""; display: block; position: absolute; inset: auto; left: calc(50% + var(--salida, 336px)); width: 230px; height: 42px; margin: 0 0 0 -115px; z-index: 2; opacity: 1; pointer-events: none; transform: none; animation: none; border: 0; box-shadow: none; mix-blend-mode: normal; -webkit-mask: none; mask: none; }
+  html:not(.app-nativa) .rt22 .ruta-main .ruta-unit.pb-izq:not(.lejana):has(+ .lejana)::after, html:not(.app-nativa) .rt22 .ruta-main .ruta-unit.pb-izq:not(.lejana) + .lejana::before { left: calc(50% - var(--salida, 336px)); }
+  html:not(.app-nativa) .rt22 .ruta-main .ruta-unit:not(.lejana):has(+ .lejana)::after { bottom: 0; background: radial-gradient(50% 100% at 50% 100%, #33271f 38%, rgba(51, 39, 31, .8) 62%, rgba(51, 39, 31, 0)); }
+  html:not(.app-nativa) .rt22 .ruta-main .ruta-unit:not(.lejana) + .lejana::before { top: 0; background: radial-gradient(50% 100% at 50% 0, #33271f 38%, rgba(51, 39, 31, .8) 62%, rgba(51, 39, 31, 0)); }
+
 }
-@media (min-width: 1100px) {
-  .ruta-unit:not(.lejana):has(+ .lejana) > .rt34-plano, .ruta-unit:not(.lejana):has(+ .lejana) .ruta-camino-wrap .rt34-plano { -webkit-mask-image: linear-gradient(#000 calc(100% - 110px), transparent calc(100% - 20px)); mask-image: linear-gradient(#000 calc(100% - 110px), transparent calc(100% - 20px)); }
+@media (min-width: 768px) {
+  html:not(.app-nativa) .ruta-unit:not(.lejana):has(+ .lejana) > .rt34-plano, html:not(.app-nativa) .ruta-unit:not(.lejana):has(+ .lejana) .ruta-camino-wrap .rt34-plano { -webkit-mask-image: linear-gradient(#000 calc(100% - 110px), transparent calc(100% - 20px)); mask-image: linear-gradient(#000 calc(100% - 110px), transparent calc(100% - 20px)); }
+
 }
 /* Durante la celebración la frontera viaja: la mancha del empalme se aparta */
 .rt22 .ruta-main.rt34-llegando .ruta-unit:not(.lejana):has(+ .lejana)::after, .rt22 .ruta-main.rt34-llegando .ruta-unit:not(.lejana) + .lejana::before { opacity: 0 !important; }
+
+/* ---------- Tableta en vertical: la misma escena que el PC, con el camino más largo y el pabellón más cerca del centro ---------- */
+@media (min-width: 768px) and (max-width: 1099px) {
+  html:not(.app-nativa) .cam-ruta { --salida: 190px; }
+  html:not(.app-nativa) .rt34-pabellon { --pb: 404px; }
+  html:not(.app-nativa) .cam-ruta .cam-panel { width: 100%; }
+}
+
+/* ---------- Mi día de un vistazo: meta y retos sin abrir nada ---------- */
+@media (min-width: 768px) {
+  .cam-muelle__hoy .rt34-hoy { display: grid; gap: 2px; min-width: 0; }
+  .cam-muelle .rt34-hoy small { max-width: 200px; font-size: 13px; line-height: 1.3; }
+  .rt34-hoy > span { display: flex; align-items: center; gap: 7px; font: 800 14px/1.25 var(--cam-ui); color: #fff3d6; white-space: nowrap; }
+  .rt34-hoy em { font-style: normal; color: #ffd97a; }
+  .rt34-hoy ul { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .rt34-hoy li { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; color: #3a1d06; box-shadow: inset 0 0 0 2px #d9b878; }
+  .rt34-hoy li.ok { background: #f6c94a; box-shadow: none; }
+  .cam-muelle small { font-size: 14px; color: #f4dcb0; }
+}
+
+/* PC: el muelle se arrima al lado libre y deja entera la placa de la unidad siguiente */
+@media (min-width: 1100px) {
+  .cam-ruta .cam-panel:is(.libre-izq, .libre-der) { width: min(760px, 100% - 316px) !important; }
+  .cam-ruta .cam-panel.libre-izq { margin-right: 304px !important; margin-left: auto !important; }
+  .cam-ruta .cam-panel.libre-der { margin-left: 304px !important; margin-right: auto !important; }
+}
+/* Letra y contraste: nada por debajo de 14 px en placas, globo y contadores de nivel */
+@media (min-width: 768px) {
+  html:not(.app-nativa) .cam-ruta.rt22 .ruta-main .ru-estandarte .ru-lugar { font-size: 14px !important; color: #ffe9b8 !important; opacity: 1 !important; }
+  html:not(.app-nativa) .cam-ruta .ru-estandarte .ru-clases b { font-size: 14px; }
+  .cam-ruta .rt34-cartel small, .cam-ruta .rp-cofre-premio { font-size: 14px !important; }
+  .cam-ruta .rt34-cartel small { color: #553a22; }
+}
+@media (min-width: 1100px) { .cam-barra nav button small, .cam-barra nav button span { font-size: 14px; opacity: 1; } }
+
+/* Tableta: sin mancha en el empalme (caería sobre el rótulo del examen) */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .rt22 .ruta-main .ruta-unit:not(.lejana):has(+ .lejana)::after, .rt22 .ruta-main .ruta-unit:not(.lejana) + .lejana::before { opacity: 0 !important; }
+}
+
+/* Portátil estrecho: en el muelle manda el nombre de la clase */
+@media (min-width: 1100px) and (max-width: 1299px) {
+  .cam-ruta .cam-panel:is(.libre-izq, .libre-der) { width: calc(100% - 300px) !important; }
+  .rt34-hoy ul, .cam-muelle .rt34-hoy small { display: none; }
+  .cam-muelle { gap: 10px; }
+  .cam-muelle p { padding-left: 12px; }
+  html:not(.app-nativa) .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit .ru-estandarte { width: 252px; }
+  html:not(.app-nativa) .cam-ruta .rt34-cartel { max-width: 224px; }
+  html:not(.app-nativa) .cam-ruta.rt22 .rt34-cartel small { font-size: 13px !important; white-space: nowrap; }
+}
