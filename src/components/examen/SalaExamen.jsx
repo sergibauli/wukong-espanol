@@ -11,6 +11,7 @@ import {
   PlayIcon,
   RotateCcwIcon,
 } from "lucide-react";
+import "../../styles/dele-niveles.css"; // párrafos, saludo y numeración de TextoDele: sin esto, entrando directo al examen el texto sale sin formato
 import "../../styles/sala-examen.css";
 import "../../styles/v30-examen-sala.css";
 import "../../styles/v30-examen-marco.css";
@@ -44,7 +45,7 @@ export const formatoReloj = (segundos) => {
 };
 
 /** Reloj de la prueba: cuenta atrás con pausa y reinicio (en modo examen, solo la cuenta) */
-export function Reloj({ restantes, total, enMarcha, onToggle, onReset, etiqueta = ["Quedan", "剩余"] }) {
+export function Reloj({ restantes, total, enMarcha, onToggle, onReset, etiqueta = ["Quedan", "剩余"], modo }) {
   if (!total) return null;
   const estado = restantes <= 0 ? "fin" : restantes <= 300 ? "aviso" : "";
   const [es, zh] = restantes <= 0 ? ["Tiempo", "时间到"] : etiqueta;
@@ -54,6 +55,7 @@ export function Reloj({ restantes, total, enMarcha, onToggle, onReset, etiqueta 
         <small>
           {es} <span lang="zh-CN">{zh}</span>
         </small>
+        {modo && <em className="de34s-modo-reloj" data-modo={modo}>{modo === "examen" ? "Examen" : "Práctica"}</em>}
         <b>{formatoReloj(restantes)}</b>
       </span>
       {onToggle && (
@@ -96,6 +98,7 @@ export function MarcoExamen({ prueba, codigo, tema, volverA, modo, onModo, reloj
           <h1>
             <span className="de34s-largo">{cfg.titulo}</span>
             <span className="de34s-corto" aria-hidden="true">{cfg.es}</span> <span lang="zh-CN">{cfg.tituloZh}</span>
+            <em className="de34s-modo" data-modo={modo} data-con-reloj={!!reloj}>{modo === "examen" ? "Examen" : "Práctica"}</em>
           </h1>
           <p>
             <b>{codigo}</b> <span className={donde ? "de34s-tema" : undefined}>{tema}</span>
@@ -160,9 +163,25 @@ export function useAltoBarraApp(ref, listo) {
 /** Cabecera de los exámenes de práctica: tema y secciones como pestañas. children: acciones (imprimir) */
 export function MarcoPractica({ codigo, tema, volverA, secciones, activa, onSeccion, children }) {
   const lista = React.useRef(null);
+  // La activa, en el centro (también cuando llegan las fuentes o gira el móvil); los bordes se difuminan si hay más
   React.useEffect(() => {
-    const pestana = lista.current?.querySelector('[aria-selected="true"]');
-    if (pestana) lista.current.scrollLeft = pestana.offsetLeft - (lista.current.clientWidth - pestana.offsetWidth) / 2;
+    const nav = lista.current;
+    if (!nav) return undefined;
+    const bordes = () => {
+      nav.toggleAttribute("data-mas-izq", nav.scrollLeft > 4);
+      nav.toggleAttribute("data-mas-der", nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 4);
+    };
+    const centrar = () => {
+      const p = nav.querySelector('[aria-selected="true"]');
+      if (p) nav.scrollLeft += p.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - p.offsetWidth) / 2;
+      bordes();
+    };
+    centrar();
+    nav.addEventListener("scroll", bordes, { passive: true });
+    const ojo = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(centrar);
+    ojo?.observe(nav);
+    nav.querySelectorAll('[role="tab"]').forEach((p) => ojo?.observe(p));
+    return () => { nav.removeEventListener("scroll", bordes); ojo?.disconnect(); };
   }, [activa]);
   return (
     <header className="exs-marco gm-no-adapt">
@@ -202,7 +221,7 @@ export function TareasTabs({ tareas, activa, onSelect }) {
         <button key={t.id} type="button" role="tab" aria-selected={activa === indice} className="exs-tarea" onClick={() => onSelect(indice)} title={t.titulo}>
           <span className="exs-tarea-t">
             <b>Tarea {indice + 1}</b> <span lang="zh-CN">任务{indice + 1}</span>
-            {t.ok ? <CheckIcon size={16} strokeWidth={3} aria-label="terminada · 已完成" /> : t.total ? <em>{t.hechas}/{t.total}</em> : null}
+            {t.estado ? <em className="de34s-estado" data-hecha={!!t.ok}>{t.ok && <CheckIcon size={14} strokeWidth={3.5} aria-hidden="true" />}{t.estado}</em> : t.ok ? <CheckIcon size={16} strokeWidth={3} aria-label="terminada · 已完成" /> : t.total ? <em>{t.hechas}/{t.total}</em> : null}
           </span>
           {t.titulo && <small>{t.titulo}</small>}
         </button>
@@ -216,8 +235,11 @@ export function Instrucciones({ sello, texto, zh }) {
   const [abierta, setAbierta] = React.useState(false);
   if (!texto && !zh) return null;
   const limpio = String(texto || "").replace(/\s*\n\s*/g, " ").trim();
+  // En la audición, plegada en el móvil, no se puede perder que cada audio suena dos veces
+  const frases = limpio.match(/[^.]+\.+/g) || [];
+  const dosVeces = frases.slice(1).find((f) => /dos veces/i.test(f));
   return (
-    <div className="exs-consigna" data-abierta={abierta}>
+    <div className="exs-consigna" data-abierta={abierta} data-resumen={!!dosVeces}>
       <span className="exs-glifo" aria-hidden="true" translate="no">
         {sello}
       </span>
@@ -226,6 +248,11 @@ export function Instrucciones({ sello, texto, zh }) {
           {limpio}
           {zh && <span lang="zh-CN">{zh}</span>}
         </p>
+        {dosVeces && !abierta && (
+          <div className="de34s-resumen">
+            <span>{frases[0].trim()}</span> <b>{dosVeces.trim()}</b>
+          </div>
+        )}
         {limpio.length > 90 && (
           <button type="button" aria-expanded={abierta} onClick={() => setAbierta((v) => !v)}>
             {abierta ? "Plegar " : "Leer todo "}<span lang="zh-CN">{abierta ? "收起" : "展开"}</span>

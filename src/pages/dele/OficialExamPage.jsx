@@ -754,6 +754,7 @@ function IaComponent() {
   const hojaRef = React.useRef(null);
   const salaRef = React.useRef(null);
   const borradorListo = React.useRef(false);
+  const porGuardar = React.useRef(null); // guarda el borrador pendiente
   useAltoBarraApp(salaRef, examen);
   usePreguntaALaVista(salaRef, !!examen && (b === "p1" || b === "p2"), setActual, saltando);
   // Con la cabecera fuera de la vista, la barra de la tarea enseña también dónde estás y el reloj
@@ -795,13 +796,27 @@ function IaComponent() {
   }, [examen, claveBorrador]);
   React.useEffect(() => {
     if (!examen || !borradorListo.current) return;
-    const temporizador = window.setTimeout(() => {
+    porGuardar.current = () => {
+      porGuardar.current = null;
       try {
         localStorage.setItem(claveBorrador, JSON.stringify({ j, comprobadas, E, P, K, N, O, modo, tiempos, guia, temaOral, tareaIdx, b, fecha: Date.now() }));
       } catch {}
-    }, 600);
+    };
+    const temporizador = window.setTimeout(() => porGuardar.current?.(), 600);
     return () => window.clearTimeout(temporizador);
   }, [examen, claveBorrador, j, comprobadas, E, P, K, N, O, modo, tiempos, guia, temaOral, tareaIdx, b]);
+  // Si se cierra la página, se pasa a otra app o se sale del examen antes de esos 0,6 s, se guarda en ese momento
+  React.useEffect(() => {
+    const ya = () => porGuardar.current?.();
+    const oculta = () => document.visibilityState === "hidden" && ya();
+    window.addEventListener("pagehide", ya);
+    document.addEventListener("visibilitychange", oculta);
+    return () => {
+      window.removeEventListener("pagehide", ya);
+      document.removeEventListener("visibilitychange", oculta);
+      ya();
+    };
+  }, []);
   // Temporizador de la prueba activa
   const quedaTiempo = (tiempos[b] || 0) > 0;
   React.useEffect(() => {
@@ -825,6 +840,14 @@ function IaComponent() {
     setEstampar("tiempo");
     setB("claves");
   }, [modo, tiempos.p1, tiempos.p2, N, O, rep]);
+  // El resultado empieza arriba del todo: se ve entero el sello (la hoja, al cerrarse, puede devolver la página a donde estaba)
+  React.useEffect(() => {
+    if (b !== "claves" || !estampar) return undefined;
+    const arriba = () => window.scrollTo(0, 0);
+    arriba();
+    const temporizador = window.setTimeout(arriba, 280);
+    return () => window.clearTimeout(temporizador);
+  }, [b, estampar]);
   // Preparación del oral y cronómetro mientras se graba
   const quedaPrep = prep.restantes > 0;
   React.useEffect(() => {
@@ -1011,7 +1034,6 @@ function IaComponent() {
     }
     setEstampar("corregir");
     setB("claves");
-    subir();
   };
   const entregar = (num) => (tareasDe(num).some((t) => t.preguntas.some((p) => !p.estado)) ? setHoja({ pendientes: num }) : corregir(num));
   const rehacerPrueba = (num) =>
@@ -1051,6 +1073,7 @@ function IaComponent() {
     setBorrar({
       titulo: "¿Empezar de cero?", tituloZh: "全部重来？", texto: "Se borra todo lo que has hecho en este examen.", textoZh: "本套试卷的所有作答将被清除。", accion: "Borrar y empezar", accionZh: "清除并重来",
       aceptar: () => {
+        porGuardar.current = null;
         try {
           localStorage.removeItem(claveBorrador);
         } catch {}
@@ -1074,6 +1097,7 @@ function IaComponent() {
   const reloj =
     b === "p4" && te?.preparacion ? (
       <Reloj
+        modo={modo}
         restantes={prep.restantes}
         total={te.preparacion * 60}
         enMarcha={prep.enMarcha}
@@ -1083,6 +1107,7 @@ function IaComponent() {
       />
     ) : tiempoTotal ? (
       <Reloj
+        modo={modo}
         restantes={tiempos[b] ?? tiempoTotal}
         total={tiempoTotal}
         enMarcha={relojEnMarcha}
@@ -1284,6 +1309,7 @@ function IaComponent() {
         titulo: (t.titulo || t.genero || t.tipoAudio || "").trim(),
         hechas: numPrueba <= 2 ? clavesDe(numPrueba, t).filter((k) => j[k] !== undefined).length : 0,
         total: numPrueba <= 2 ? (t.items || []).length : 0,
+        estado: numPrueba <= 2 ? null : (numPrueba === 3 ? P : K)[`${numPrueba === 3 ? "esc" : "oral"}-${t.num}`] ? "Hecha" : (E[`${numPrueba === 3 ? "esc" : "oral"}-${t.num}`] || "").trim() ? "Sin corregir" : "Pendiente",
         ok: numPrueba <= 2 ? (t.items || []).length > 0 && clavesDe(numPrueba, t).every((k) => reveladaItem(k, numPrueba) || (modoExamen && j[k] !== undefined)) : numPrueba === 3 ? !!P[`esc-${t.num}`] : !!K[`oral-${t.num}`],
       }))}
     />

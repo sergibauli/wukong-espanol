@@ -3,28 +3,32 @@ import { ArrowRightIcon, CheckIcon, SearchCheckIcon } from "lucide-react";
 import { SelloApto } from "../tres/index.jsx";
 import { PRUEBAS_SX, reducirMovimiento } from "./SalaExamen.jsx";
 import { CasillaPregunta } from "./MapaSala.jsx";
+import { SelloFijo } from "./SelloFijo.jsx";
 
 // Resultado de un examen: el sello de jade cae sobre el papel con la nota real y, debajo, cada fallo a un toque.
+const juntar = (lista) => lista.join(", ").replace(/, ([^,]*)$/, (_t, x) => ` y ${/^[A-Z]/.test(lista[0]) ? x.toLowerCase() : x}`);
 const numero = (v) => v.toFixed(1).replace(".", ",").replace(",0", "");
 
-/** Sello con el % de puntos. estampar: cae solo en cuanto está listo; si no, el papel ya sale sellado. */
-function SelloNota({ pct, apto, estampar, onGolpe }) {
+/** Sello con el % de puntos. caer: baja solo en cuanto está listo (golpe a los 0,7 s; onFase avisa del golpe y de
+    cuando ya se ve la estampa); si no, el papel ya sale sellado. */
+function SelloNota({ pct, apto, caer, onFase }) {
   const caja = React.useRef(null);
-  const [caer] = React.useState(() => estampar && !reducirMovimiento());
-  const avisar = React.useRef(onGolpe);
-  avisar.current = onGolpe;
+  const avisar = React.useRef(onFase);
+  avisar.current = onFase;
   React.useEffect(() => {
     if (!caer) return undefined;
     const boton = caja.current?.querySelector(".tres");
     if (!boton) return undefined;
-    const relojes = [];
+    // Con la red lenta la nota no espera al sello
+    const relojes = [setTimeout(() => !hecho && avisar.current?.("nota"), 3500)];
     let hecho = false;
     const soltar = () => {
       if (hecho || !boton.matches(".listo, .fallo")) return;
       hecho = true;
       ojo.disconnect();
-      const en3d = boton.matches(".listo");
-      relojes.push(setTimeout(() => en3d && boton.click(), 350), setTimeout(() => avisar.current?.(), en3d ? 1050 : 200));
+      if (boton.matches(".fallo")) return avisar.current?.("nota");
+      boton.click(); // ya en el aire cuando termina de aparecer sobre el papel
+      relojes.push(setTimeout(() => avisar.current?.("golpe"), 720), setTimeout(() => avisar.current?.("nota"), 1450));
     };
     const ojo = new MutationObserver(soltar);
     ojo.observe(boton, { attributes: true, attributeFilter: ["class"] });
@@ -38,28 +42,25 @@ function SelloNota({ pct, apto, estampar, onGolpe }) {
         umbral={apto ? 0 : 101}
         estampado={!caer}
         etiqueta={`Sello con tu nota: ${pct} %. ${apto ? "Apto · 合格" : "Sigue así · 加油"}. Pulsa para volver a estamparlo · 点击再次盖章`}
-        alternativa={
-          <span className="de34s-sello-plano" data-apto={apto} translate="no">
-            <b>{pct}%</b>
-            <i>{apto ? "合格" : "加油"}</i>
-          </span>
-        }
+        alternativa={<SelloFijo pct={pct} apto={apto} sellado={!caer} />}
       />
     </div>
   );
 }
 
-function Cabecera({ pct, apto, estampar, titulo, tituloZh, cifra, de, pie, pieZh, children }) {
-  const [golpe, setGolpe] = React.useState(false);
+function Cabecera({ pct, apto, estampar, titulo, tituloZh, que, cifra, de, pie, pieZh, children }) {
+  const [caer] = React.useState(() => pct !== null && !!estampar && !reducirMovimiento());
+  const [fase, setFase] = React.useState(caer ? "espera" : "fija"); // espera → golpe → nota
   return (
-    <div className="de34s-nota" data-golpe={golpe} data-sello={pct !== null}>
-      {pct !== null && <SelloNota key={pct} pct={pct} apto={apto} estampar={estampar} onGolpe={() => setGolpe(true)} />}
+    <div className="de34s-nota" data-fase={fase} data-sello={pct !== null}>
+      {pct !== null && <SelloNota key={pct} pct={pct} apto={apto} caer={caer} onFase={setFase} />}
       <div className="de34s-nota-texto">
         <h2>
           {titulo} <span lang="zh-CN">{tituloZh}</span>
         </h2>
         {cifra !== null && (
           <p className="de34s-cifra">
+            {que && <small>{que[0]} <span lang="zh-CN">{que[1]}</span></small>}
             <b>{cifra}</b> <span>{de}</span>
           </p>
         )}
@@ -141,7 +142,10 @@ function Grupo({ nombre, nombreZh, valor, minimo, falta }) {
       </div>
       <small>
         {falta.length ? (
-          <>Mínimo {minimo}. Falta: {falta.map((n) => PRUEBAS_SX[n].es.toLowerCase()).join(" y ")} <span lang="zh-CN">及格{minimo}分，还差{falta.map((n) => PRUEBAS_SX[n].zh).join("、")}</span></>
+          <>
+            <span className="de34s-linea">Mínimo {minimo} puntos <span lang="zh-CN">及格线{minimo}分</span></span>
+            <span className="de34s-linea">Por hacer: {falta.map((n) => PRUEBAS_SX[n].es.toLowerCase()).join(" y ")} <span lang="zh-CN">待完成：{falta.map((n) => PRUEBAS_SX[n].zh).join("、")}</span></span>
+          </>
         ) : pasa ? (
           <>Supera el mínimo de {minimo} <span lang="zh-CN">已达到{minimo}分</span></>
         ) : (
@@ -161,9 +165,14 @@ export function ResultadoOficial({ pruebas, grupo1, grupo2, minimo, apto, estamp
   const faltan = pruebas.filter((p) => p.puntos === null || p.parcial);
   const suma = hechas.reduce((s, p) => s + p.puntos, 0);
   const pct = hechas.length ? Math.round((suma / (hechas.length * 25)) * 100) : null;
-  const fallos = pruebas.filter((p) => p.num <= 2 && p.puntos !== null).flatMap((p) => p.tareas.flatMap((t) => t.preguntas)).filter((q) => q.estado !== "ok").length;
+  const fallos = pruebas.filter((p) => p.num <= 2 && p.puntos !== null).flatMap((p) => p.tareas.flatMap((t) => t.preguntas)).filter((q) => q.estado !== "ok");
+  const blancos = fallos.filter((q) => q.estado === "nada").length;
+  const malas = fallos.length - blancos;
+  const queRevisar = [malas && `${malas} ${malas === 1 ? "fallo" : "fallos"}`, blancos && `${blancos} en blanco`].filter(Boolean).join(" · ");
+  // Con menos de cuatro pruebas, la cifra dice de cuáles es
+  const que = hechas.length && hechas.length < 4 ? [juntar(hechas.map((p) => PRUEBAS_SX[p.num].es)), hechas.map((p) => PRUEBAS_SX[p.num].zh).join("、")] : null;
   const siguiente = faltan[0];
-  const nombres = faltan.map((p) => PRUEBAS_SX[p.num].es.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " y $1");
+  const nombres = juntar(faltan.map((p) => PRUEBAS_SX[p.num].es.toLowerCase()));
   const nombresZh = faltan.map((p) => PRUEBAS_SX[p.num].zh).join("、");
   const cab = apto === true ? ["Apto en este modelo", "本卷合格"] : apto === false ? ["Todavía no llegas al apto", "暂未合格"] : pct === null ? ["Aún no hay nota", "暂无成绩"] : ["Nota provisional", "暂定成绩"];
   const pie =
@@ -182,15 +191,15 @@ export function ResultadoOficial({ pruebas, grupo1, grupo2, minimo, apto, estamp
         : [p.parcial ? `Corregidas ${p.corregidas} de ${p.total} tareas` : "Estimación automática", p.parcial ? "部分已批改" : "自动估分"];
   return (
     <div className="de34s-resultado gm-no-adapt">
-      <Cabecera pct={pct} apto={apto === true} estampar={estampar} titulo={cab[0]} tituloZh={cab[1]} cifra={pct === null ? null : numero(suma)} de={`/ ${hechas.length * 25} puntos`} pie={pie[0]} pieZh={pie[1]}>
+      <Cabecera pct={pct} apto={apto === true} estampar={estampar} titulo={cab[0]} tituloZh={cab[1]} que={que} cifra={pct === null ? null : numero(suma)} de={`/ ${hechas.length * 25} puntos`} pie={pie[0]} pieZh={pie[1]}>
         {siguiente && (
           <button type="button" className="de34s-btn oro" onClick={() => onPrueba(siguiente.num)}>
             {pct === null && !pruebas.some((p) => p.respondidas) ? "Empezar" : "Seguir"}: {PRUEBAS_SX[siguiente.num].es} <span lang="zh-CN">{PRUEBAS_SX[siguiente.num].zh}</span> <ArrowRightIcon size={18} aria-hidden="true" />
           </button>
         )}
-        {fallos > 0 && (
+        {fallos.length > 0 && (
           <button type="button" className={`de34s-btn ${siguiente ? "claro" : "oro"}`} onClick={onFallos}>
-            <SearchCheckIcon size={18} aria-hidden="true" /> {fallos === 1 ? "Revisar el fallo" : `Revisar ${fallos} fallos`} <span lang="zh-CN">看错题</span>
+            <SearchCheckIcon size={18} aria-hidden="true" /> Revisar {queRevisar} <span lang="zh-CN">看错题</span>
           </button>
         )}
       </Cabecera>

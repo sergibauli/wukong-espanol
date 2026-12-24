@@ -39,11 +39,14 @@ function Progreso({ rep, activo }) {
 
 function Escuchas({ veces, modoExamen }) {
   const texto = modoExamen ? `${Math.min(veces, ESCUCHAS_EXAMEN)} de ${ESCUCHAS_EXAMEN} escuchas · 已听 ${veces}/${ESCUCHAS_EXAMEN} 遍` : `Escuchado ${veces} ${veces === 1 ? "vez" : "veces"} · 已听 ${veces} 遍`;
+  // En modo examen hay límite: cuántas quedan. En práctica no lo hay: cuántas llevas.
+  const quedan = Math.max(0, ESCUCHAS_EXAMEN - veces);
+  const [es, zh] = modoExamen ? [quedan === 1 ? "Queda 1" : `Quedan ${quedan}`, `剩${quedan}次`] : veces ? [`Oído ${veces} ${veces === 1 ? "vez" : "veces"}`, `已听${veces}次`] : ["Sin oír", "未听"];
   return (
     <span className="exa-veces" title={texto}>
-      <span className="exa-farol" data-on={veces >= 1} aria-hidden="true" />
-      <span className="exa-farol" data-on={veces >= 2} aria-hidden="true" />
-      {(modoExamen || veces > 2) && <b aria-hidden="true">{modoExamen ? `${Math.min(veces, ESCUCHAS_EXAMEN)}/${ESCUCHAS_EXAMEN}` : `×${veces}`}</b>}
+      <span aria-hidden="true">
+        {es} <span lang="zh-CN">{zh}</span>
+      </span>
       <span className="exa-solo-lector">{texto}</span>
     </span>
   );

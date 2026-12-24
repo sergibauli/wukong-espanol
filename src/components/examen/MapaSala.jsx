@@ -1,14 +1,22 @@
 import * as React from "react";
-import { LayoutGridIcon } from "lucide-react";
+import { CheckIcon, LayoutGridIcon, MinusIcon, XIcon } from "lucide-react";
 import { HojaInferior } from "../app/HojaInferior.jsx";
 
 // Lo que acompaña al alumno por la sala: mapa de preguntas, avisos antes de corregir y barra del pulgar.
 const NOMBRE_ESTADO = { ok: "correcta · 正确", ko: "incorrecta · 错误", nada: "sin responder · 未答", r: "respondida · 已答" };
 
+const MARCAS = { ok: CheckIcon, ko: XIcon, nada: MinusIcon };
+// El estado se lee también sin color: ✓ bien, ✗ mal, – en blanco
+function Marca({ estado, size = 13 }) {
+  const Icono = MARCAS[estado];
+  return Icono ? <Icono size={size} strokeWidth={3.5} aria-hidden="true" /> : null;
+}
+
 export function CasillaPregunta({ num, estado, actual, onClick, etiqueta }) {
   return (
     <button type="button" className="de34s-casilla" data-estado={estado || "pendiente"} aria-current={actual ? "step" : undefined} onClick={onClick} aria-label={etiqueta || `Pregunta ${num}: ${NOMBRE_ESTADO[estado] || "sin responder · 未答"}`}>
       {num}
+      <Marca estado={estado} />
     </button>
   );
 }
@@ -25,7 +33,7 @@ export function MapaPreguntas({ abierta, onCerrar, titulo, tituloZh, tareas, act
       <p className="de34s-leyenda">
         {leyenda.map(([e, n, es, zh]) => (
           <span key={e} data-estado={e}>
-            <i aria-hidden="true" />
+            <i aria-hidden="true"><Marca estado={e} size={11} /></i>
             <b>{n}</b> {es} <span lang="zh-CN">{zh}</span>
           </span>
         ))}
