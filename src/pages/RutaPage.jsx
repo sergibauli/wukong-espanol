@@ -174,6 +174,7 @@ export default function RutaPage() {
   const [hoja, setHoja] = React.useState(null); // «dia» | «indice»
   const cerrarHoja = React.useCallback(() => setHoja(null), []);
   const currentRef = React.useRef(null);
+  const enFiestaRef = React.useRef(false); // durante la celebración solo ella mueve la pantalla
   const encuadrarRef = React.useRef(null); // coloca la clase actual en pantalla
   const fiestaRef = React.useRef(null);
   const mainRef = React.useRef(null);
@@ -296,7 +297,7 @@ export default function RutaPage() {
     // v25 · Encuadre: el botón Empezar, la clase actual y el examen de la unidad a la vista sin hacer scroll
     const encuadrar = (suave = true) => {
       const nodo = currentRef.current;
-      if (!nodo) return;
+      if (!nodo || enFiestaRef.current) return;
       // La unidad entera (placa incluida) justo debajo de lo que hay fijo arriba. Si no cabe, la placa se queda pegada
       // y se centra la clase actual entre ella y el muelle.
       const unidad = nodo.closest(".ruta-unit");
@@ -395,6 +396,7 @@ export default function RutaPage() {
   // Lección `index` de la clase `clase`: solo con el contenido de esa clase
   // Lo que se acaba de aprender: las primeras palabras de la clase, para el rollo de la celebración
   const [palabras, setPalabras] = React.useState([]);
+  enFiestaRef.current = Boolean(fiesta);
   const claveFiesta = fiesta && !fiesta.unidad ? `${fiesta.numero}-${fiesta.n}` : null;
   React.useEffect(() => {
     if (!claveFiesta) return undefined;

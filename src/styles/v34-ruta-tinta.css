@@ -55,3 +55,5 @@ html .cam-ruta.rt22 .lejana .ru-estandarte .ru-guia, html .rt22 .lejana .ru-esta
   .cam-ruta .mr28 .mr-lienzo, .rt34-papel__lienzo { bottom: min(0px, calc((100vh - 140cqw) * .42)); }
 }
 .ruta-unit:not(.ganada) .rt34-lam.nube { filter: grayscale(1) sepia(.15); }
+/* El candado del examen no compite con la clase actual */
+.rp-cofre.ex-bloqueado .rp-cofre-candado { filter: grayscale(1) brightness(1.05); }

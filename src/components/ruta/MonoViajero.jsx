@@ -156,7 +156,7 @@ export function MonoViajero({ desde, hasta, pose = "saluda", tamano = 118, salid
       ultimo = ahora;
       // El scroll primero: lee antes de que nadie escriba en este fotograma
       if (acompanar) {
-        const desvio = mover.getBoundingClientRect().top - window.innerHeight * 0.42;
+        const desvio = mover.getBoundingClientRect().top - window.innerHeight * (window.innerWidth < 768 ? 0.42 : 0.56); // en pantallas anchas, sitio para el cartel
         if (Math.abs(desvio) > 2) window.scrollBy(0, desvio * 0.085);
       }
       const k = Math.min(1, (ahora - t0) / duracion + adelanto);
