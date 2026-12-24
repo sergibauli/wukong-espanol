@@ -72,13 +72,13 @@ function pideModoNativa() {
   return webComoApp();
 }
 
-// La web también se muestra como app: instalada en la pantalla de inicio (PWA) o en el navegador de un teléfono.
-// Tabletas (lado corto ≥ 768 px) y ordenadores siguen con la web clásica.
+// La web también se muestra como la app del teléfono: instalada (PWA) o en el navegador, si la pantalla es de teléfono.
+// Tabletas (lado corto ≥ 768 px) y ordenadores, instalada o no, usan el marco de escritorio (v30-marco.css).
 function webComoApp() {
   try {
     const instalada = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
-    const telefono = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 768;
-    return instalada || telefono;
+    const pantallaPequena = Math.min(screen.width, screen.height) < 768;
+    return pantallaPequena && (instalada || matchMedia("(pointer: coarse)").matches);
   } catch {
     return false;
   }

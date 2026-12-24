@@ -32,9 +32,12 @@ import { LightShell } from "../../components/layout/LightShell.jsx";
 import { Portada } from "./PortadasJuegos.jsx";
 import { esModoApp } from "../../lib/modoApp.js";
 import { JuegosApp } from "../../components/pantallas-app/JuegosApp.jsx";
+import { useEscritorio } from "../../components/herramientas/comun.jsx";
+import { JuegosConsola } from "../../components/herramientas/JuegosConsola.jsx";
 import "../../styles/juegos-hub.css";
 import "../../styles/movil-juegos.css";
 import "../../styles/turbo-portada.css";
+import "../../styles/v30-herramientas.css";
 
 // Los juegos de la app (el resto se retiró para quedarnos solo con los mejores).
 // `gradient` e `icon` los usa también la pestaña de juegos de cada unidad (UnitPage).
@@ -555,6 +558,7 @@ function PiezasSalon() {
 
 function JuegosHubPage() {
   const navigate = useNavigate();
+  const escritorio = useEscritorio();
   const [category, setCategory] = React.useState("todos");
   const [query, setQuery] = React.useState("");
   const [dado, setDado] = React.useState(false);
@@ -604,6 +608,25 @@ function JuegosHubPage() {
       </LightShell>
     );
   }
+
+  // PC y tableta: biblioteca de consola (el juego elegido arriba y todo el catálogo debajo)
+  if (escritorio)
+    return (
+      <LightShell>
+        <JuegosConsola
+          juegos={GAMES}
+          categorias={CATEGORIAS}
+          niveles={NIVELES}
+          recientes={recent}
+          delDia={featured}
+          tonos={TONOS}
+          buscarEn={(game, texto) => !texto.trim() || normalize(searchText(game)).includes(normalize(texto.trim()))}
+          onJugar={(game) => rememberGame(game.id)}
+          onAzar={partidaRapida}
+          tirando={dado}
+        />
+      </LightShell>
+    );
 
   return (
     <LightShell>

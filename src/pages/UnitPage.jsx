@@ -32,6 +32,9 @@ import { useModalAccesible } from "../lib/useModalAccesible.js";
 import { PalabrasUnidad } from "../components/unidad/PalabrasUnidad.jsx";
 import { ESCENAS } from "../components/dele/EscenasNivel.jsx";
 import "../styles/v31-fluidez-unidad.css";
+import { PortadaUnidad, NavegacionClase, ObjetivoClase } from "../components/unidad/UnidadEscritorio.jsx";
+import { useAmplio } from "../components/camino/util.jsx";
+import "../styles/v30-camino.css";
 
 // Rendimiento: la guía y las palabras solo dependen de sus props; así no se vuelven a renderizar al abrir una lección,
 // al ganar XP o al perder una vida (cada cambio de la gamificación re-renderiza la página entera)
@@ -139,7 +142,7 @@ const THEME = `${import.meta.env.BASE_URL}theme/`;
 
 
 // Final de la clase: qué falta para terminarla y el paso siguiente (otra clase, examen de la unidad o la unidad siguiente)
-function FinDeClase({ numero, estado, siguiente, total, siguienteUnidad, onIrClase, onExamen }) {
+function FinDeClase({ amplio, numero, estado, siguiente, total, siguienteUnidad, onIrClase, onExamen }) {
   if (!estado) return null;
   const ultima = !siguiente;
   return (
@@ -154,6 +157,7 @@ function FinDeClase({ numero, estado, siguiente, total, siguienteUnidad, onIrCla
               ¡Clase {estado.n} completada!
             </h3>
             <p>{ultima ? (total > 1 ? "Has hecho todas las clases. Demuestra lo aprendido con el examen de la unidad." : "Demuestra lo aprendido con el examen de la unidad.") : `Sigue con la clase ${siguiente.n}: ${siguiente.titulo}.`}</p>
+            {amplio && <p className="un30-fin-zh" lang="zh">{ultima ? "本单元课程已完成，去参加单元考试吧。" : `本课已完成，继续第${siguiente.n}课：${siguiente.tituloChino}`}</p>}
           </>
         ) : (
           <>
@@ -161,6 +165,7 @@ function FinDeClase({ numero, estado, siguiente, total, siguienteUnidad, onIrCla
               Para terminar la clase {estado.n}
             </h3>
             <p>Haz sus 5 lecciones ({estado.hechas}/5) o aprueba su examen corto con 80 o más.</p>
+            {amplio && <p className="un30-fin-zh" lang="zh">完成5个小练习，或本课小测达到80分。</p>}
           </>
         )}
       </div>
@@ -242,10 +247,30 @@ export default function UnitPage() {
   // Pestaña abierta (Guía, Palabras, Lecciones…) y sentido del cambio, para la transición
   const [pestana, setPestana] = React.useState(() => (params.get("tab") ? "examen" : PESTANAS.some((x) => x.id === params.get("ver")) ? params.get("ver") : "guia"));
   const [sentido, setSentido] = React.useState(1);
+  // v30 · Tableta y ordenador: portada baja + navegación de la clase siempre a la vista
+  const amplio = useAmplio();
+  const enColumna = useAmplio(1024);
+  const refPortada = React.useRef(null);
+  const [portadaVista, setPortadaVista] = React.useState(true);
+  React.useEffect(() => {
+    if (!amplio || !refPortada.current || typeof IntersectionObserver === "undefined") return undefined;
+    const ojo = new IntersectionObserver(([e]) => setPortadaVista(e.isIntersecting), { rootMargin: "-110px 0px 0px 0px" });
+    ojo.observe(refPortada.current);
+    return () => ojo.disconnect();
+  }, [amplio, numero]);
+  // Al cambiar de sección o de clase se ve su principio, sin subir hasta la portada
+  const alPrincipio = () =>
+    requestAnimationFrame(() => {
+      const hoja = document.querySelector(".un30-hoja");
+      if (!hoja) return;
+      const techo = parseFloat(getComputedStyle(hoja).scrollMarginTop) || 0;
+      if (hoja.getBoundingClientRect().top < techo - 2) hoja.scrollIntoView({ behavior: "auto", block: "start" });
+    });
   const cambiarPestana = (id, desplazar = true) => {
     setSentido(PESTANAS.findIndex((x) => x.id === id) >= PESTANAS.findIndex((x) => x.id === pestana) ? 1 : -1);
     setPestana(id);
-    if (desplazar)
+    if (amplio) alPrincipio();
+    else if (desplazar)
       requestAnimationFrame(() => {
         const barra = document.getElementById("u-pestanas");
         if (barra && barra.getBoundingClientRect().top < 0) barra.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -319,7 +344,8 @@ export default function UnitPage() {
       { replace: false },
     );
     setExtra(null);
-    requestAnimationFrame(() => document.getElementById("u-clases")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    if (amplio) alPrincipio();
+    else requestAnimationFrame(() => document.getElementById("u-clases")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
   const abrirExamen = () => {
     setCelebrar(null);
@@ -337,47 +363,12 @@ export default function UnitPage() {
   const cta = !mod
     ? { texto: "Cargando… · 加载中", accion: null }
     : nextIdx >= 0
-      ? { texto: `${nextIdx === 0 ? "Empezar" : "Continuar"} · ${LESSON_META[nextIdx].es}`, accion: () => start(nextIdx) }
+      ? { texto: `${nextIdx === 0 ? "Empezar" : "Continuar"} · ${LESSON_META[nextIdx].es}`, zh: `${nextIdx === 0 ? "开始" : "继续"}：${LESSON_META[nextIdx].zh}`, accion: () => start(nextIdx) }
       : siguienteClase && !siguienteClase.completada
         ? { texto: `Clase ${siguienteClase.n} · 第${siguienteClase.n}课 →`, accion: () => irAClase(siguienteClase.n) }
         : { texto: "Repasar · 复习", accion: () => start(4) };
 
-  return (
-    <LightShell>
-      <div className="unit-page ud" data-nivel={meta.nivel} style={{ "--c": c1, "--d": c2 }}>
-        <div className="ud-mundo-fondo" aria-hidden="true">
-          {fondo}
-        </div>
-        <Link to={`/modulos`} className="ud-volver">
-          <ArrowLeftIcon size={16} /> Unidades {meta.nivel} · <span lang="zh">单元</span>
-        </Link>
-
-        {esModoApp() ? (
-          <UnidadCabeceraApp meta={meta} progreso={progreso} clase={clase} info={info} cta={cta} onElegir={irAClase} onExamen={abrirExamen} />
-        ) : (
-          <>
-            <CabeceraUnidad meta={meta} parada={STOPS.find((x) => x.n === numero)} clase={clase} totalClases={clases.length} progreso={progreso} cta={cta} />
-
-            <MapaClases progreso={progreso} actual={clase} onElegir={irAClase} onExamen={abrirExamen} info={info} />
-          </>
-        )}
-
-        <BandaCuaderno modulo={modCompleto} plus={plusCompleto} nivel={meta.nivel} clase={clase} varias={varias} />
-
-        <nav className="ud-pestanas gm-no-adapt" id="u-pestanas" role="tablist" aria-label="Secciones de la clase">
-          {PESTANAS.map((x) => (
-            <button key={x.id} type="button" role="tab" id={`tab-${x.id}`} aria-selected={pestana === x.id} aria-controls="u-panel" className={pestana === x.id ? "on" : ""} onClick={(e) => (chispas(e.currentTarget), cambiarPestana(x.id, false))}>
-              <span className="ud-pestana-sello" translate="no" aria-hidden="true">
-                {x.sello}
-              </span>
-              <span className="ud-pestana-txt">
-                <b>{x.es}</b>
-                <small lang="zh">{x.zh}</small>
-              </span>
-            </button>
-          ))}
-        </nav>
-
+  const panel = (
         <div className="ud-panel gm-no-adapt" id="u-panel" role="tabpanel" aria-labelledby={`tab-${pestana}`} key={`${pestana}-${clase}`} style={{ "--sentido": sentido }}>
         {pestana === "guia" &&
           (mod ? (
@@ -615,9 +606,11 @@ export default function UnitPage() {
           </>
         )}
         </div>
-
+  );
+  const pie = (
+    <>
         {varias && (
-          <FinDeClase numero={numero} estado={estado} siguiente={siguienteClase} total={clases.length} siguienteUnidad={next} onIrClase={irAClase} onExamen={abrirExamen} />
+          <FinDeClase amplio={amplio} numero={numero} estado={estado} siguiente={siguienteClase} total={clases.length} siguienteUnidad={next} onIrClase={irAClase} onExamen={abrirExamen} />
         )}
 
         <div className="unit-nav">
@@ -634,7 +627,80 @@ export default function UnitPage() {
             </Link>
           )}
         </div>
+    </>
+  );
+  const banda = <BandaCuaderno modulo={modCompleto} plus={plusCompleto} nivel={meta.nivel} clase={clase} varias={varias} />;
+  const contenido = amplio ? (
+    <div className="unit-page ud un30" data-nivel={meta.nivel} style={{ "--c": c1, "--d": c2 }}>
+      <PortadaUnidad refPortada={refPortada} meta={meta} parada={STOPS.find((x) => x.n === numero)} clase={clase} info={info} totalClases={clases.length} progreso={progreso} cta={cta} />
+      <div className="un30-mesa">
+        <NavegacionClase
+          progreso={progreso}
+          estado={estado}
+          clase={clase}
+          info={info}
+          pestanas={PESTANAS}
+          pestana={pestana}
+          onPestana={(id) => cambiarPestana(id, false)}
+          onElegir={irAClase}
+          onExamen={abrirExamen}
+          cta={cta}
+          portadaVista={portadaVista}
+          cuenta={mod ? { guia: mod.teoria?.length, palabras: mod.vocabulario?.length, lecciones: `${estado.hechas}/5`, dialogos: (mod.dialogos?.length || 0) + (story && conHistoria ? 1 : 0), practica: Object.values(mod.ejercicios || {}).reduce((n, l) => n + (l?.length || 0), 0) } : {}}
+        >
+          {enColumna && banda}
+        </NavegacionClase>
+        <div className="un30-hoja">
+          {pestana === "guia" && <ObjetivoClase info={info} />}
+          {panel}
+          {!enColumna && banda}
+          {pie}
+        </div>
       </div>
+    </div>
+  ) : (
+      <div className="unit-page ud" data-nivel={meta.nivel} style={{ "--c": c1, "--d": c2 }}>
+        <div className="ud-mundo-fondo" aria-hidden="true">
+          {fondo}
+        </div>
+        <Link to={`/modulos`} className="ud-volver">
+          <ArrowLeftIcon size={16} /> Unidades {meta.nivel} · <span lang="zh">单元</span>
+        </Link>
+
+        {esModoApp() ? (
+          <UnidadCabeceraApp meta={meta} progreso={progreso} clase={clase} info={info} cta={cta} onElegir={irAClase} onExamen={abrirExamen} />
+        ) : (
+          <>
+            <CabeceraUnidad meta={meta} parada={STOPS.find((x) => x.n === numero)} clase={clase} totalClases={clases.length} progreso={progreso} cta={cta} />
+
+            <MapaClases progreso={progreso} actual={clase} onElegir={irAClase} onExamen={abrirExamen} info={info} />
+          </>
+        )}
+
+        {banda}
+
+        <nav className="ud-pestanas gm-no-adapt" id="u-pestanas" role="tablist" aria-label="Secciones de la clase">
+          {PESTANAS.map((x) => (
+            <button key={x.id} type="button" role="tab" id={`tab-${x.id}`} aria-selected={pestana === x.id} aria-controls="u-panel" className={pestana === x.id ? "on" : ""} onClick={(e) => (chispas(e.currentTarget), cambiarPestana(x.id, false))}>
+              <span className="ud-pestana-sello" translate="no" aria-hidden="true">
+                {x.sello}
+              </span>
+              <span className="ud-pestana-txt">
+                <b>{x.es}</b>
+                <small lang="zh">{x.zh}</small>
+              </span>
+            </button>
+          ))}
+        </nav>
+
+        {panel}
+        {pie}
+      </div>
+  );
+
+  return (
+    <LightShell>
+      {contenido}
       {lesson && <LessonPlayer lesson={lesson} onClose={alCerrarLeccion} />}
       {playStory && story && <StoryPlayer story={story} onClose={() => setPlayStory(false)} />}
       {dialog && <DialogStage story={dialog} onClose={() => setDialog(null)} />}

@@ -4,6 +4,10 @@ import { SERIES } from "../data/tv.js";
 import { speak } from "../components/lesson/fx.js";
 import "../styles/tv.css";
 import "../styles/movil-recursos.css";
+import "../styles/v30-herramientas.css";
+import { LightShell } from "../components/layout/LightShell.jsx";
+import { useEscritorio } from "../components/herramientas/comun.jsx";
+import { SalaTv } from "../components/herramientas/SalaTv.jsx";
 
 // TV · 电视 v3: escenario imperial en 3D. El televisor (con grosor real, faroles y columnas en primer plano) flota sobre un suelo
 // en perspectiva y se inclina siguiendo al ratón; los episodios van en un carrusel 3D («coverflow») bajo la pantalla.
@@ -52,6 +56,7 @@ const CHISPAS = Array.from({ length: 26 }, (_, indice) => ({
 }));
 
 export default function TvPage() {
+  const escritorio = useEscritorio();
   const serie = SERIES[0];
   const [ahora, setAhora] = React.useState(() => Date.now());
   const emitidos = serie.episodios.filter((episodio) => estaEstrenado(episodio, ahora));
@@ -168,6 +173,18 @@ export default function TvPage() {
       mover(1);
     }
   };
+
+  // PC y tableta: sala con reproductor y lista lateral, dentro del marco de la app (antes /tv salía sin menú)
+  if (escritorio)
+    return (
+      <LightShell>
+        <SalaTv
+          {...{ serie, tarjetas, actual, fase, setFase, cuenta, siguiente, refVideo, vistos, numVistos, emitidos, progreso, claveDe, fraccionVista, esNuevo, cuentaAtras, fechaEstreno, ahora, reproducir, elegir, alAvanzar, alTerminar }}
+          segundos={SEGUNDOS_AUTOPLAY}
+          fechaCorta={FECHA_CORTA}
+        />
+      </LightShell>
+    );
 
   return (
     <div className="tv">

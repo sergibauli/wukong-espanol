@@ -13,6 +13,7 @@ import { useSound } from "../lib/sound.jsx";
 import { vibrar, CLAVE_VIBRACION } from "../lib/appNativo.js";
 import * as nativo from "../lib/capacitorNativo.js";
 import "../styles/app-ajustes.css";
+import { useEscritorio, Zh } from "../components/progreso/comun.jsx";
 
 const CLAVE_RECORDATORIO = "ajuste_recordatorio"; // "HH:MM" o "" (apagado)
 const CLAVE_HORA = "ajuste_recordatorio_hora"; // última hora elegida, aunque esté apagado
@@ -50,6 +51,7 @@ function Seccion({ titulo, zh, children }) {
 
 export default function AjustesPage() {
   const { user, logout } = useAppAuth();
+  const escritorio = useEscritorio();
   const { ayuda } = useLanguage();
   const sonido = useSound();
   const [hojaIdioma, setHojaIdioma] = React.useState(false);
@@ -133,7 +135,12 @@ export default function AjustesPage() {
 
   return (
     <LightShell>
-      <div className="aj-pantalla">
+      <div className={`aj-pantalla${escritorio ? " v3p-aj gm-no-adapt" : ""}`}>
+        {escritorio && (
+          <h1 className="v3p-aj__t">
+            Ajustes <Zh>设置</Zh>
+          </h1>
+        )}
         {/* Cuenta */}
         <Seccion titulo="Cuenta" zh="账户">
           <div className="m3-fila dos-lineas aj-cuenta">

@@ -39,6 +39,10 @@ import "../styles/v26-ruta.css";
 import "../styles/v27-ruta-3d.css";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../styles/v12-clases.css";
+import { BarraRuta } from "../components/ruta/BarraRuta.jsx";
+import { PanelViaje } from "../components/ruta/PanelViaje.jsx";
+import { useAmplio } from "../components/camino/util.jsx";
+import "../styles/v30-camino.css";
 
 const BASE_URL = import.meta.env.BASE_URL || "./";
 const STOP = Object.fromEntries(STOPS.map((parada) => [parada.n, parada]));
@@ -126,6 +130,7 @@ export default function RutaPage() {
   const lv = LEVELS.find((nivel) => nivel.key === level) || LEVELS[0];
   const mods = CATALOG.filter((unidad) => unidad.nivel === lv.key);
   const esMovil = useEsMovil();
+  const amplio = useAmplio(); // tableta y ordenador: barra fija sobre el mapa + panel de viaje
   ajustarFila(esMovil);
   const [abierta, setAbierta] = React.useState(null); // parada con el popover abierto («unidad-clase»)
   const [negada, setNegada] = React.useState(null); // parada bloqueada que acaba de tocarse (vaivén)
@@ -251,11 +256,31 @@ export default function RutaPage() {
 
   React.useEffect(() => {
     // v25 · Encuadre: el botón Empezar, la clase actual y el examen de la unidad a la vista sin hacer scroll
-    const encuadrar = () => {
+    const encuadrar = (suave = true) => {
       const nodo = currentRef.current;
       // En la app la tarjeta «Continuar» ya lleva a la clase actual: la pantalla se queda arriba
       if (!nodo || esModoApp()) return;
       const movil = window.innerWidth <= 700;
+      // v30 · Tableta y ordenador: la unidad entera (placa incluida) justo debajo de la barra fija. Si no cabe, la
+      // placa se queda pegada bajo la barra y se centra la clase actual en lo que queda.
+      const barra = document.querySelector(".cam-barra");
+      if (barra) {
+        const unidad = nodo.closest(".ruta-unit");
+        const placa = unidad.querySelector(".ru-estandarte");
+        const techo = (parseFloat(getComputedStyle(placa).top) || 80);
+        const muelle = document.querySelector(".cam-muelle");
+        const suelo = window.innerHeight - (muelle?.offsetHeight ? window.innerHeight - muelle.getBoundingClientRect().top + 8 : 16);
+        const rN = nodo.getBoundingClientRect();
+        const aUnidad = unidad.getBoundingClientRect().top - techo;
+        const cabe = rN.bottom - aUnidad + 70 <= suelo;
+        // Si el examen queda cortado por abajo, se gasta el aire que hay entre la placa y la primera parada
+        const primera = Math.min(...[...unidad.querySelectorAll(".rp-parada .rp-moneda, .rp-empezar")].slice(0, 2).map((el) => el.getBoundingClientRect().top)) - aUnidad;
+        const final = (unidad.querySelector(".rp-cofre-premio, .rp-cofre-cartel")?.getBoundingClientRect().bottom ?? 0) - aUnidad;
+        const aire = Math.max(0, Math.min(final + 48 - suelo, primera - techo - placa.offsetHeight - 34));
+        const destinoY = cabe ? aUnidad + aire : (rN.top + rN.bottom) / 2 - (techo + placa.offsetHeight + suelo) / 2;
+        if (suave || Math.abs(destinoY) > 12) window.scrollBy({ top: destinoY, behavior: suave && !sinMovimiento() ? "smooth" : "instant" });
+        return;
+      }
       // Arriba: pestañas de nivel + estandarte fijo de la unidad (móvil); abajo: barra inferior + 24 px
       const tiras = movil ? document.querySelector(".rh-niveles") : null;
       const pestanas = tiras ? (parseFloat(getComputedStyle(tiras).top) || 56) + tiras.offsetHeight : 0; // posición ya fijada
@@ -285,12 +310,28 @@ export default function RutaPage() {
     // al cargar, vuelo desde lo alto al cambiar de nivel
     const temporizador = setTimeout(() => {
       const dir = director.current;
-      if (dir) dir.medirEnReposo(encuadrar);
+      if (dir) dir.medirEnReposo(() => encuadrar());
       else encuadrar();
       dir?.volar(nivelPrevio.current && nivelPrevio.current !== level ? "vuelo" : "acercar", currentRef.current);
       nivelPrevio.current = level;
     }, 400);
-    return () => clearTimeout(temporizador);
+    // v30 · Al desplazarse, los tramos lejanos pasan de su alto reservado al real: un retoque final, salvo que el
+    // alumno ya haya empezado a moverse por su cuenta
+    if (!amplio) return () => clearTimeout(temporizador);
+    let suyo = false;
+    const tomar = () => (suyo = true);
+    const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+    gestos.forEach((g) => window.addEventListener(g, tomar, { passive: true, once: true }));
+    const retoques = [1700, 2400, 3400].map((ms) =>
+      setTimeout(() => {
+        if (!suyo && !document.querySelector(".cam-modal, .lp-root, .rp-ficha")) director.current?.medirEnReposo(() => encuadrar(false));
+      }, ms),
+    );
+    return () => {
+      clearTimeout(temporizador);
+      retoques.forEach(clearTimeout);
+      gestos.forEach((g) => window.removeEventListener(g, tomar));
+    };
   }, [level]);
   const nivelPrevio = React.useRef(null);
 
@@ -383,13 +424,28 @@ export default function RutaPage() {
     const [numero, n] = current.split("-").map(Number);
     const unidad = mods.find((m) => m.numero === numero);
     const clase = progresos[numero]?.clases.find((c) => c.n === n);
-    return unidad && clase ? { numero, clase, titulo: unidad.titulo.split(" - ")[0], total: LESSONS_PER_MODULE } : null;
+    return unidad && clase ? { numero, clase, titulo: unidad.titulo.split(" - ")[0], total: LESSONS_PER_MODULE, totalClases: progresos[numero].total } : null;
   })();
+  const sellosDelNivel = () => {
+    const iSiguiente = mods.findIndex((unidad) => !progresos[unidad.numero]?.completa);
+    return mods.map((unidad, k) => {
+      const recienGanado = fiesta?.unidad && fiesta.numero === unidad.numero;
+      const conseguido = Boolean(progresos[unidad.numero]?.completa && !(recienGanado && fiesta.fase === "sello"));
+      return {
+        numero: unidad.numero,
+        parada: STOP[unidad.numero],
+        conseguido,
+        fecha: fechaSello(fechaUnidad(game.lessons, unidad.numero) || (conseguido ? Date.now() : 0)),
+        recien: Boolean(recienGanado && conseguido),
+        siguiente: k === iSiguiente,
+      };
+    });
+  };
   const anclaFicha = React.useCallback(() => document.querySelector(".ruta-node-wrap.abierto .rp-moneda"), []);
 
   return (
     <LightShell>
-      <div className="ruta-layout rt14 rt16 rt22">
+      <div className={`ruta-layout rt14 rt16 rt22 ${amplio ? "cam-ruta" : ""}`}>
         <main ref={mainRef} className={`ruta-main map-${lv.key} mr-on r3-on`} data-momento={momento}>
           <MundoRuta key={lv.key} nivel={lv.key} momento={momento} fiesta={Boolean(fiesta) && !fiesta.saltada} />
           <RecorridoDefs />
@@ -405,6 +461,8 @@ export default function RutaPage() {
               cargando={loading}
               onContinuar={() => claseActual && start(claseActual.numero, claseActual.clase.n, Math.max(0, claseActual.clase.lecciones.findIndex((hecha) => !hecha)))}
             />
+          ) : amplio ? (
+            <BarraRuta region={REGION[lv.key]} marcado={nivelMarcado} onCambiar={cambiarNivel} niveles={LEVELS.map((nivel) => ({ key: nivel.key, region: REGION[nivel.key][0], ...resumenNivel(nivel) }))} />
           ) : (
           <CabeceraRuta
             region={REGION[lv.key]}
@@ -460,7 +518,7 @@ export default function RutaPage() {
             // Clase que se desbloquea al terminar la celebración (candado que salta en pedazos)
             const iDesbloquea = fiesta && fiesta.fase === "viaje" && !fiesta.saltada ? (enFiesta ? fiesta.i + 1 : fiesta.unidad && mods[idx - 1]?.numero === fiesta.numero ? 0 : -1) : -1;
             return (
-              <section key={numero} id={`ruta-u${numero}`} className={`ruta-unit pz-${paisaje.tipo} ${unidadGanada ? "ganada" : ""} ${alcanzada ? "" : "lejana"} ${abierta?.startsWith(`${numero}-`) ? "ru-con-pop" : ""}`} style={{ "--pc": paisaje.c, "--pd": paisaje.d, "--ps": paisaje.suelo, "--pt": paisaje.tinta }}>
+              <section key={numero} id={`ruta-u${numero}`} className={`ruta-unit pz-${paisaje.tipo} ${unidadGanada ? "ganada" : ""} ${alcanzada ? "" : "lejana"} ${abierta?.startsWith(`${numero}-`) ? "ru-con-pop" : ""}`} style={{ "--pc": paisaje.c, "--pd": paisaje.d, "--ps": paisaje.suelo, "--pt": paisaje.tinta, ...(amplio ? { containIntrinsicBlockSize: `auto ${alto + 174}px` } : null) }}>
                 <header className="ru-estandarte" style={{ "--c": paisaje.c, "--d": paisaje.d }}>
                   <span className="ru-paisaje" aria-hidden="true">
                     <PaisajeBanda tipo={paisaje.tipo} semilla={numero} />
@@ -738,6 +796,20 @@ export default function RutaPage() {
           })}
         </main>
 
+        {amplio ? (
+          <PanelViaje
+            nivel={lv.key}
+            region={REGION[lv.key]}
+            game={game}
+            actual={claseActual}
+            cargando={loading}
+            onEmpezar={(k) => start(claseActual.numero, claseActual.clase.n, k)}
+            retos={dailyQuests(game)}
+            sellosGanados={CATALOG.filter((unidad) => progresoDe(unidad.numero).completa).length}
+            totalSellos={CATALOG.length}
+            sellos={sellosDelNivel()}
+          />
+        ) : (
         <aside className="ruta-side">
           <span className="ruta-dragon d3" aria-hidden="true" />
           <GameStats />
@@ -773,24 +845,9 @@ export default function RutaPage() {
                 <b translate="no">入境 · 签证</b> Visado {lv.key} · {REGION[lv.key][0]}
               </span>
               <div className="sp-rejilla">
-                {(() => {
-                  const iSiguiente = mods.findIndex((unidad) => !progresos[unidad.numero]?.completa);
-                  return mods.map((unidad, k) => {
-                    const recienGanado = fiesta?.unidad && fiesta.numero === unidad.numero;
-                    const conseguido = progresos[unidad.numero]?.completa && !(recienGanado && fiesta.fase === "sello");
-                    return (
-                      <SelloPasaporte
-                        key={unidad.numero}
-                        numero={unidad.numero}
-                        parada={STOP[unidad.numero]}
-                        conseguido={conseguido}
-                        fecha={fechaSello(fechaUnidad(game.lessons, unidad.numero) || (conseguido ? Date.now() : 0))}
-                        recien={recienGanado && conseguido}
-                        siguiente={k === iSiguiente}
-                      />
-                    );
-                  });
-                })()}
+                {sellosDelNivel().map((sello) => (
+                  <SelloPasaporte key={sello.numero} {...sello} />
+                ))}
               </div>
             </div>
           </PanelJade>
@@ -836,6 +893,7 @@ export default function RutaPage() {
             </div>
           </PanelJade>
         </aside>
+        )}
       </div>
       {fiesta && !fiesta.saltada && (
         <Celebracion

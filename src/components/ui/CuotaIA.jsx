@@ -22,6 +22,7 @@ export function diasParaRenovar(cuota) {
 /**
  * Cuota semanal de IA.
  * - variante "compacta" (por defecto): píldora con monedas y «IA 3/5».
+ * - variante "linea": una línea con monedas para los paneles de escritorio (estilos en v30-progreso.css).
  * - variante "panel": tarjeta que se entiende de un vistazo (cuántas quedan, qué cuenta como uso y cuándo se renuevan).
  */
 export function CuotaIA({ className = "", variante = "compacta" }) {
@@ -39,6 +40,24 @@ export function CuotaIA({ className = "", variante = "compacta" }) {
       ))}
     </span>
   );
+
+  if (variante === "linea") {
+    return (
+      <div className={`v3p-cuota ${agotada ? "agotada" : ""} ${className}`} role="status" aria-label={resumen}>
+        <span className="v3p-cuota__monedas" aria-hidden="true">
+          {Array.from({ length: cuota.limite }, (_, indice) => (
+            <i key={indice} className={indice < cuota.restantes ? "on" : ""} />
+          ))}
+        </span>
+        <span aria-hidden="true">
+          {agotada ? "Sin consultas esta semana" : `Te quedan ${cuota.restantes} de ${cuota.limite} conversaciones`} <span lang="zh">{agotada ? "本周已用完" : `本周还剩${cuota.restantes}次`}</span>
+        </span>
+        <small aria-hidden="true">
+          Se renuevan en {dias} día{dias > 1 ? "s" : ""} <span lang="zh">{dias}天后更新</span>
+        </small>
+      </div>
+    );
+  }
 
   if (variante === "panel") {
     return (

@@ -24,7 +24,7 @@ export function SectionHero({ eyebrow, title, titleZh, description, descriptionZ
   return (
     <div className="sh-wrap">
       {back && (
-        <Link to={back} className="sh-back no-print">
+        <Link to={back} className="sh-inicio sh-back no-print">
           <ArrowLeftIcon size={14} /> Inicio · 首页
         </Link>
       )}

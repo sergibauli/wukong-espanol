@@ -34,6 +34,9 @@ import "../styles/pronunciacion-templos.css";
 import "../styles/movil-recursos.css";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../styles/v12-juegos-dicc.css";
+import "../styles/v30-herramientas.css";
+import { useEscritorio } from "../components/herramientas/comun.jsx";
+import { SalaSonidos } from "../components/pron/SalaSonidos.jsx";
 
 const DIFICILES = FAMILIAS.filter((familia) => familia.dificil).length;
 const TODAS = FAMILIAS.flatMap((familia) => familia.silabas.map((silaba) => ({ familia, silaba })));
@@ -93,8 +96,15 @@ const ORDEN_TEMPLOS = ["labios", "bambu", "trueno", "campana", "montana", "linte
 // y para cada sílaba sus palabras, frases y textos para escuchar, pronunciar y practicar.
 export default function PronunciacionNuevaPage() {
   const [params, setParams] = useSearchParams();
-  const familia = FAMILIAS.find((f) => f.id === params.get("f")) || null;
-  const silaba = familia ? familia.silabas.find((s) => s.s === params.get("s")) || familia.silabas[0] : null;
+  const escritorio = useEscritorio();
+  // En PC y tableta no hay «portada»: sin sonido en la dirección se propone el siguiente por descubrir
+  const [propuesta] = React.useState(() => {
+    const vistas = leer(CLAVES.visitadas);
+    return TODAS.find((x) => !vistas.has(x.silaba.s)) || TODAS[0];
+  });
+  const pedida = FAMILIAS.find((f) => f.id === params.get("f")) || null;
+  const familia = pedida || (escritorio ? propuesta.familia : null);
+  const silaba = familia ? (pedida ? familia.silabas.find((s) => s.s === params.get("s")) : propuesta.silaba) || familia.silabas[0] : null;
 
   const [soloDificiles, setSoloDificiles] = React.useState(false);
   const [busqueda, setBusqueda] = React.useState("");
@@ -135,8 +145,8 @@ export default function PronunciacionNuevaPage() {
   };
 
   React.useEffect(() => {
-    if (silaba) visitar(silaba.s);
-  }, [silaba, visitar]);
+    if (silaba && pedida) visitar(silaba.s);
+  }, [silaba, pedida, visitar]);
 
   const oidasDe = (f) => f.silabas.filter((s) => oidas.has(s.s)).length;
   const dominadasDe = (f) => f.silabas.filter((s) => dominadas.has(s.s)).length;
@@ -154,6 +164,25 @@ export default function PronunciacionNuevaPage() {
       setRecien(silaba.s);
     }
   };
+
+  const modalPractica =
+    practica &&
+    familia &&
+    silaba &&
+    createPortal(<PracticePlayer item={silaba} familia={familia} onClose={() => setPractica(false)} onTerminar={alTerminarPractica} color={salaDeFamilia(familia.id).color} />, document.body);
+
+  if (escritorio)
+    return (
+      <LightShell>
+        <SalaSonidos
+          {...{ familia, silaba, letraDe, normalizar, voz, reproducir, oidas, dominadas, escuchadas, totalDominadas, recien, ir, Resaltar, Lista, perfectas, perfecta }}
+          todas={TODAS}
+          totalSilabas={TOTAL_SILABAS}
+          practicar={() => (visitar(silaba.s), setPractica(true))}
+        />
+        {modalPractica}
+      </LightShell>
+    );
 
   return (
     <LightShell>
@@ -194,10 +223,7 @@ export default function PronunciacionNuevaPage() {
           )}
         </div>
       </div>
-      {practica &&
-        familia &&
-        silaba &&
-        createPortal(<PracticePlayer item={silaba} familia={familia} onClose={() => setPractica(false)} onTerminar={alTerminarPractica} color={salaDeFamilia(familia.id).color} />, document.body)}
+      {modalPractica}
     </LightShell>
   );
 }

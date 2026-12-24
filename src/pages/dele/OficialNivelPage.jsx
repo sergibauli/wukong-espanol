@@ -12,6 +12,8 @@ import { TITULOS, ambitoDe } from "../../data/oficial/titulos.js";
 import "../../styles/dele-nivel-v2.css";
 import "../../styles/movil-dele.css";
 import { esModoApp } from "../../lib/modoApp.js";
+import { useEscritorio } from "../../components/progreso/comun.jsx";
+import { NivelEscritorio } from "../../components/dele/NivelEscritorio.jsx";
 import { DeleNivelApp } from "../../components/pantallas-app/DeleApp.jsx";
 
 // Cada nivel DELE es un mundo distinto del viaje: jardín de bambú (A1), festival de linternas (A2),
@@ -57,6 +59,7 @@ function OficialNivelPage() {
   const nivel = NIVELES[String(raw).toUpperCase()] ? String(raw).toUpperCase() : "A1";
   const cfg = NIVELES[nivel];
   const { t } = useLanguage();
+  const escritorio = useEscritorio();
   const [lista, setLista] = React.useState([]);
   const [cargando, setCargando] = React.useState(true);
   const [busca, setBusca] = React.useState("");
@@ -150,6 +153,39 @@ function OficialNivelPage() {
       setTimeout(ir, 60);
     } else ir();
   };
+
+  // Ordenador y tableta: rejilla de modelos con vista previa. El teléfono sigue con las tarjetas de siempre.
+  if (escritorio)
+    return (
+      <LightShell>
+        <NivelEscritorio
+          nivel={nivel}
+          cfg={cfg}
+          niveles={NIVELES}
+          iconos={ICONOS_PARTE}
+          filas={filas}
+          hechos={hechos.length}
+          media={media}
+          mejor={mejor}
+          pct={pct}
+          cargando={cargando}
+          mostrados={mostrados}
+          filtros={[
+            ["todos", "Todos", "全部", filas.length],
+            ["pend", "Pendientes", "未做", filas.length - hechos.length],
+            ["hechos", "Hechos", "已完成", hechos.length],
+            ...(nuevos ? [["nuevos", "Nuevos", "新", nuevos]] : []),
+          ]}
+          filtro={filtro}
+          onFiltro={setFiltro}
+          busca={busca}
+          onBusca={setBusca}
+          sorpresa={sorpresa}
+          titulos={TITULOS}
+          ambitoDe={ambitoDe}
+        />
+      </LightShell>
+    );
 
   if (esModoApp())
     return (

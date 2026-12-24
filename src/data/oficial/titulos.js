@@ -24,6 +24,9 @@ export const TITULOS = {
   "A1-20": { es: "Bungaló junto al mar", zh: "海边的小木屋", e: "ola" },
   "A1-21": { es: "Mi abono, mi ciudad", zh: "一张月票，畅游全城", e: "autobus" },
   "A1-22": { es: "Se busca camarero", zh: "招聘服务员", e: "maletin" },
+  "A1-23": { es: "Un carné para leerlo todo", zh: "一张借书证，读遍全馆", e: "libro" },
+  "A1-24": { es: "Turrón y villancicos", zh: "杏仁糖和圣诞歌", e: "estrella" },
+  "A1-25": { es: "Doce uvas y tres Reyes", zh: "十二颗葡萄和三王", e: "regalo" },
 
   "A2-01": { es: "Se alquila piso con luz", zh: "出租：阳光公寓", e: "llave" },
   "A2-02": { es: "Portugal en agosto… ¿y el teatro?", zh: "八月去葡萄牙……那话剧呢？", e: "avion" },
@@ -48,6 +51,8 @@ export const TITULOS = {
   "A2-21": { es: "Adiós al curso de cocina", zh: "告别烹饪课", e: "olla" },
   "A2-22": { es: "Clic a clic: informática para todos", zh: "一点一点学电脑", e: "pantalla" },
   "A2-23": { es: "Lunes de reunión y cita médica", zh: "周一：会议撞上看病", e: "reloj" },
+  "A2-24": { es: "Tomates entre edificios", zh: "高楼之间的番茄", e: "hoja" },
+  "A2-25": { es: "Vuelve a casa por Navidad", zh: "回家过圣诞", e: "arbol" },
 
   "B1-01": { es: "Manos que tejen barrio", zh: "编织街区的双手", e: "manos" },
   "B1-02": { es: "Entre fogones: tu gran oportunidad", zh: "灶台边的大好机会", e: "olla" },
@@ -70,6 +75,7 @@ export const TITULOS = {
   "B1-19": { es: "Ciencia para todos los públicos", zh: "人人都懂的科学", e: "matraz" },
   "B1-20": { es: "Fiestas que nos unen", zh: "凝聚我们的节日", e: "farol" },
   "B1-21": { es: "La biblioteca, plaza del barrio", zh: "图书馆：街区的广场", e: "libro" },
+  "B1-22": { es: "Maleta, curso y acento nuevo", zh: "行李、课程和新口音", e: "maleta" },
 
   "B2-01": { es: "La oficina en casa: nuevas reglas", zh: "居家办公：新规则", e: "portatil" },
   "B2-02": { es: "Cuando contesta una máquina", zh: "当机器来接电话", e: "chip" },
@@ -93,6 +99,7 @@ export const TITULOS = {
   "B2-20": { es: "Vecinos que acompañan", zh: "陪伴老人的邻居", e: "baston" },
   "B2-21": { es: "Salvemos la línea 4 del tranvía", zh: "拯救4号有轨电车线", e: "tranvia" },
   "B2-22": { es: "Amigos a los cuarenta", zh: "四十岁的友谊", e: "amigos" },
+  "B2-23": { es: "La llave de mi primera casa", zh: "我第一个家的钥匙", e: "llave" },
 };
 
 // Ámbito normalizado → clave de color y etiqueta bilingüe

@@ -7,6 +7,9 @@ import { useFavorites } from "../lib/favorites.js";
 import { temaZh, primerHan, ESTILOS_TEMA } from "../lib/temasDiccionario.js";
 import "../styles/diccionario-imperial.css";
 import "../styles/movil-recursos.css";
+import "../styles/v30-herramientas.css";
+import { useEscritorio } from "../components/herramientas/comun.jsx";
+import { DiccionarioMesa } from "../components/herramientas/DiccionarioMesa.jsx";
 import { useModalAccesible } from "../lib/useModalAccesible.js";
 
 // Diccionario español–chino: cuatro tomos (uno por nivel, cada uno con su mundo),
@@ -453,7 +456,22 @@ function Fondo() {
   );
 }
 
+// PC y tableta: lista de resultados + libro abierto. El teléfono y la app conservan la portada-libro con fichas.
 export default function DiccionarioPage() {
+  const escritorio = useEscritorio();
+  return escritorio ? <DiccionarioEscritorio /> : <DiccionarioMovil />;
+}
+
+function DiccionarioEscritorio() {
+  const favoritos = useFavorites();
+  return (
+    <LightShell>
+      <DiccionarioMesa tomos={TOMOS} norm={norm} inicial={inicial} TomoArte={TomoArte} favoritos={favoritos} />
+    </LightShell>
+  );
+}
+
+function DiccionarioMovil() {
   const { addFavorite, removeFavorite, isFavorite } = useFavorites();
   const [level, setLevel] = React.useState("A1");
   const [words, setWords] = React.useState(null);

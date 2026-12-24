@@ -15,6 +15,9 @@ import { UnidadesApp } from "../components/pantallas-app/UnidadesApp.jsx";
 import "../styles/v19-unidades.css";
 import "../styles/movil-unidades.css";
 import "../styles/v31-fluidez-unidad.css";
+import { UnidadesEscritorio } from "../components/unidades/UnidadesEscritorio.jsx";
+import { useAmplio } from "../components/camino/util.jsx";
+import "../styles/v30-camino.css";
 
 // Cada nivel es un tramo del viaje con su mundo (los mismos que los niveles DELE)
 const LEVELS = [
@@ -150,6 +153,7 @@ export default function UnidadesPage() {
   const game = useGame();
   const navigate = useNavigate();
   const inclinacion = useInclinacion();
+  const amplio = useAmplio();
   const [busqueda, setBusqueda] = React.useState("");
   const [nivel, setNivel] = React.useState(() => {
     try {
@@ -201,6 +205,14 @@ export default function UnidadesPage() {
     return (
       <LightShell>
         <UnidadesApp resumen={resumen} progresos={progresos} completadas={completadas} total={CATALOG.length} />
+      </LightShell>
+    );
+
+  // Tableta y ordenador: índice + ficha (v30)
+  if (amplio)
+    return (
+      <LightShell>
+        <UnidadesEscritorio resumen={resumen} progresos={progresos} completadas={completadas} total={CATALOG.length} nivel={nivel} onNivel={elegirNivel} busqueda={busqueda} onBuscar={setBusqueda} norm={norm} />
       </LightShell>
     );
 

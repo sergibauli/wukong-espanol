@@ -1,10 +1,12 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router";
-import { XIcon, SnowflakeIcon } from "lucide-react";
+import { XIcon, SnowflakeIcon, ChevronDownIcon } from "lucide-react";
+import { useMarcoApp, useRanura } from "../layout/marco.js";
 import "../../styles/navidad.css";
 
-// Decoración de Navidad (1 de diciembre – 7 de enero, día después de Reyes): nieve, guirnalda de luces,
+// Decoración de Navidad (1 de diciembre – 7 de enero, día después de Reyes): nieve, guirnalda de luces
+// (Guirnalda.jsx, dentro de la barra superior de LightShell),
 // gorro en el emblema de Wukong y un aviso con los exámenes de Navidad. El alumno puede quitarla.
 const CLAVE = "wk_navidad"; // "off" = sin decoración esta temporada
 const CLAVE_AVISO = "wk_navidad_aviso"; // temporada en la que cerró el aviso
@@ -30,7 +32,7 @@ const guardar = (k, v) => {
 
 // Rutas donde la nieve molestaría (juegos con lienzo propio, impresión)
 const SIN_NIEVE = /^\/juegos\/./;
-const CON_AVISO = /^\/(ruta|dashboard|oficial)\/?$/;
+const CON_AVISO = /^\/oficial\/?$/; // en el teléfono, solo donde están los exámenes (en la ruta chocaba con «Continuar»)
 
 function Nieve() {
   const ref = React.useRef(null);
@@ -94,21 +96,7 @@ function Nieve() {
   return <canvas ref={ref} className="nv-nieve" aria-hidden="true" />;
 }
 
-function Guirnalda() {
-  const colores = ["#e0283f", "#f2c14e", "#2f8f52", "#3b82f6", "#f2c14e"];
-  return (
-    <div className="nv-guirnalda" aria-hidden="true">
-      <svg viewBox="0 0 1200 40" preserveAspectRatio="none" className="nv-cable">
-        <path d="M0 6 Q 60 30 120 6 T 240 6 T 360 6 T 480 6 T 600 6 T 720 6 T 840 6 T 960 6 T 1080 6 T 1200 6" fill="none" stroke="#1f3d26" strokeWidth="2.2" />
-      </svg>
-      {Array.from({ length: 20 }, (_, i) => (
-        <span key={i} className="nv-bombilla" style={{ "--x": `${2.5 + i * 5}%`, "--y": `${i % 2 ? 12 : 26}px`, "--c": colores[i % colores.length], "--d": `${(i % 5) * 0.4}s` }} />
-      ))}
-    </div>
-  );
-}
-
-function AvisoNavidad({ onCerrar, onQuitar }) {
+function AvisoNavidad({ onCerrar, onQuitar, onElegir = onCerrar }) {
   return (
     <aside className="nv-aviso gm-no-adapt" role="region" aria-label="Navidad · 圣诞节">
       <span className="nv-aviso-arbol" aria-hidden="true">
@@ -122,13 +110,13 @@ function AvisoNavidad({ onCerrar, onQuitar }) {
           Practica con los exámenes de Navidad de A1 y A2. <span lang="zh-CN">来做圣诞主题的 A1 和 A2 模拟考试吧。</span>
         </small>
         <div className="nv-aviso-botones">
-          <Link to="/oficial/A1/24" onClick={onCerrar}>
+          <Link to="/oficial/A1/24" onClick={onElegir}>
             🎅 A1 · Navidad
           </Link>
-          <Link to="/oficial/A1/25" onClick={onCerrar}>
+          <Link to="/oficial/A1/25" onClick={onElegir}>
             👑 A1 · Nochevieja y Reyes
           </Link>
-          <Link to="/oficial/A2/25" onClick={onCerrar}>
+          <Link to="/oficial/A2/25" onClick={onElegir}>
             ✨ A2 · La Navidad en España
           </Link>
         </div>
@@ -143,8 +131,56 @@ function AvisoNavidad({ onCerrar, onQuitar }) {
   );
 }
 
+// Teléfono: el aviso empieza plegado en una pastilla sobre la barra inferior y se abre al tocarla
+function AvisoPlegable({ onCerrar, onQuitar }) {
+  const [abierto, setAbierto] = React.useState(false);
+  if (abierto) return <AvisoNavidad onCerrar={() => setAbierto(false)} onElegir={onCerrar} onQuitar={onQuitar} />;
+  return (
+    <div className="nv-pastilla gm-no-adapt">
+      <button type="button" onClick={() => setAbierto(true)} aria-expanded="false">
+        <span aria-hidden="true">🎄</span> Exámenes de Navidad <span lang="zh-CN">圣诞</span>
+        <ChevronDownIcon size={16} strokeWidth={2.6} aria-hidden="true" />
+      </button>
+      <button type="button" className="nv-pastilla__cerrar" onClick={onCerrar} aria-label="Cerrar · 关闭">
+        <XIcon size={16} strokeWidth={2.6} />
+      </button>
+    </div>
+  );
+}
+
+// PC, Mac y tableta: un botón en la barra superior; el panel solo se abre al pulsarlo
+function BotonNavidad({ nuevo, onVisto, onQuitar }) {
+  const ranura = useRanura("temporada");
+  const { pathname } = useLocation();
+  const [abierto, setAbierto] = React.useState(false);
+  const ref = React.useRef(null);
+  React.useEffect(() => setAbierto(false), [pathname]);
+  React.useEffect(() => {
+    if (!abierto) return undefined;
+    const fuera = (e) => !ref.current?.contains(e.target) && setAbierto(false);
+    const esc = (e) => e.key === "Escape" && setAbierto(false);
+    document.addEventListener("pointerdown", fuera);
+    document.addEventListener("keydown", esc);
+    return () => (document.removeEventListener("pointerdown", fuera), document.removeEventListener("keydown", esc));
+  }, [abierto]);
+  if (!ranura) return null;
+  return createPortal(
+    <span className="nv-boton" ref={ref}>
+      <button type="button" className={`wkm-boton ${nuevo ? "es-nuevo" : ""}`} aria-expanded={abierto} onClick={() => (setAbierto((v) => !v), onVisto())} aria-label="Navidad · 圣诞节" title="Navidad · 圣诞节">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+          <path d="M12 5 8.2 10h2.1L6.6 14.6h2.6L5 19h14l-4.2-4.4h2.6L13.7 10h2.1ZM12 19v2.5" />
+          <path d="m12 1.2.8 1.6 1.7.2-1.3 1.2.4 1.8-1.6-.9-1.6.9.4-1.8L9.5 3l1.7-.2Z" fill="#f2c14e" stroke="none" />
+        </svg>
+      </button>
+      {abierto && <AvisoNavidad onCerrar={() => setAbierto(false)} onQuitar={onQuitar} />}
+    </span>,
+    ranura,
+  );
+}
+
 export function DecoracionNavidad() {
   const { pathname } = useLocation();
+  const marcoApp = useMarcoApp();
   const [activa, setActiva] = React.useState(() => esNavidad() && leer(CLAVE) !== `off-${temporada()}`);
   const [avisoCerrado, setAvisoCerrado] = React.useState(() => leer(CLAVE_AVISO) === String(temporada()));
   const reducido = React.useMemo(() => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, []);
@@ -166,8 +202,8 @@ export function DecoracionNavidad() {
   return createPortal(
     <>
       {!reducido && !SIN_NIEVE.test(pathname) && <Nieve />}
-      {!SIN_NIEVE.test(pathname) && pathname !== "/" && <Guirnalda />}
-      {!avisoCerrado && CON_AVISO.test(pathname) && <AvisoNavidad onCerrar={cerrarAviso} onQuitar={quitar} />}
+      {marcoApp && <BotonNavidad nuevo={!avisoCerrado} onVisto={() => !avisoCerrado && cerrarAviso()} onQuitar={quitar} />}
+      {!marcoApp && !avisoCerrado && CON_AVISO.test(pathname) && <AvisoPlegable onCerrar={cerrarAviso} onQuitar={quitar} />}
     </>,
     document.body,
   );
