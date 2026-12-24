@@ -57,6 +57,11 @@ export function analizarTeoria(texto) {
       }
       continue;
     }
+    // «✅ primera vez» y «❌ primer vez» dentro de un aviso son su ejemplo bueno y el malo, no avisos nuevos
+    if (cur?.type === "error" && (/^✅/u.test(l) || (ERROR.test(l) && /^[✓✗]/.test(cur.lines.at(-1) || "")))) {
+      cur.lines.push(`${ERROR.test(l) ? "✗" : "✓"} ${l.replace(EMOJI_INICIAL, "").replace(/^(in)?correcto:\s*|\s*\((in)?correcto\)$/gi, "")}`);
+      continue;
+    }
     if (ERROR.test(l) || CONSEJO.test(l)) {
       const tipo = ERROR.test(l) ? "error" : "tip";
       const resto = l.replace(EMOJI_INICIAL, "").replace(/^(ERROR(ES)? COMÚN(ES)?|CONSEJO|ATENCIÓN|OJO|TRUCO)\s*[:：]?\s*/i, "").trim();
@@ -113,4 +118,42 @@ export function emparejar(es, zh) {
   const zhPorTipo = {};
   zh.forEach((b) => (zhPorTipo[b.type] ||= []).push(b));
   return es.map((b, i) => [b, zh[i] && zh[i].type === b.type ? zh[i] : zhPorTipo[b.type]?.[orden[i]] || null]);
+}
+
+// Glosas en inglés que arrastra la teoría («rojo (red)», «instituto: secondary school»): el alumno ve español y, si
+// quiere, su traducción. Se reconocen por letras y finales que el español no tiene.
+const LETRAS_INGLESAS = /w|k(?!g|m)|th|sh|gh|ck|ph|tt|ff|ss|pp|mm|dd|bb|zz|[aeo]ys?$|(?<!^)[bcfghmptvj]$|[^aeiouáéíóú]y$|tion|sion$|[rtnl]ed$|ings?$|[ptcklmdbg]s$/i;
+const PALABRAS_INGLESAS = /^(red|blue|sky|light|tan|brown|hair|dark|skin|to|of|the|and|for|from|at|by|in|on|it|last|next|times?|day|month|year|he|she|his|hers|you|menu|extra|more|best|doctorate|clothes|online|bone|place|store|nurse|house|room|table|chair|plane|train|bike|bread|rice|wine|cheese|fire|water|price|cheap|name|age|people|smile|nose|face|leg|arm|hand|eyes?|exact|location|gas|meat|cured|global|circular|economy|there|this|every|each|good|palm|easter|monday|friday|sunday|april|awards|championship|spanish|only|christmas|eve|take|use|buy|create[dr]?|follow|account|describe|yourself|passport|control|security|check|movie|original|version|large|degrees|games|current|present|language|university|virtual|reality|success|pregnant|remember|disappointment|festival|film|false|friends|sports|season|ticket)$/i;
+const FRASES_INGLESAS = /^(principal \/ director|(secondary school \/ )?high school( \/ sixth form)?|doctorate \/ phd|once a \w+|individual sports|internet vocabulary|hispanic day|april fools)$/i;
+// Con una sola de estas palabras ya es español («red social», «pared con pared», «ciento once»)
+const SENAL_ESPANOLA = /(^|[^a-z])(de|del|la|el|los|las|con|en|para|por|un|una|se|al|que|es|y|o|once|social|km|kg|pm|am|https?|pared|informal|formal)(?![a-z])/i;
+const NEUTRAS = /^(hay|muy|soy|doy|voy|estoy|ley|rey|hoy|usted|internet|club|zoom|whatsapp)$/i;
+export function enIngles(texto) {
+  const t = String(texto || "").replace(/^[¡¿\s]+/, "").trim();
+  if (FRASES_INGLESAS.test(t)) return true;
+  if (/^more formal$/i.test(t)) return true;
+  // Sílabas («ON-ce»), terminaciones («com-»), fórmulas («he + participio») y siglas no son inglés
+  if (/[áéíóúñü¿¡\u3400-\u9fff+]|[a-z]-[A-Z]|[A-Z]-[a-z]|-(\s|$|\/)/.test(t) || SENAL_ESPANOLA.test(t)) return false;
+  // Un nombre propio («Instagram», «Wimbledon») no cuenta; sí «Good Friday»
+  const w = (t.match(/[A-Za-z']{2,}/g) || []).filter((x) => !NEUTRAS.test(x) && !/^[A-Z]{2,}\d?$/.test(x));
+  const inglesas = w.filter((x) => PALABRAS_INGLESAS.test(x) || (!/^[A-Z]/.test(x) && LETRAS_INGLESAS.test(x))).length;
+  return w.length > 0 && inglesas / w.length > 0.5 && (!t.includes(" / ") || t.split(" / ").every((x) => enIngles(x) || w.length === 1));
+}
+const quitarParentesis = (t) => t.replace(/\s*\(([^()]+)\)/g, (todo, dentro) => (enIngles(dentro) ? "" : todo));
+
+/** La teoría en español sin sus glosas en inglés. */
+export function soloEspanol(bloques) {
+  // Los «falsos amigos» comparan las dos lenguas: ahí el inglés es la lección
+  if (/falsos? amigos?|\binglés\b|\bingleses?\b/i.test(JSON.stringify(bloques))) return bloques;
+  return bloques.map((b) => {
+    if (b.type === "h") return { ...b, text: quitarParentesis(b.text) };
+    if (b.type !== "list" && b.type !== "pares") return b;
+    const items = b.items.map((x) => {
+      const term = quitarParentesis(x.term);
+      const sobra = x.def && !x.cita && !/→/.test(x.raw || "") && enIngles(x.def);
+      const def = sobra ? "" : x.def && quitarParentesis(x.def);
+      return { ...x, term, def, raw: sobra ? term : quitarParentesis(x.raw || "") || term, ...(x.sub && { sub: x.sub.map(quitarParentesis) }) };
+    });
+    return { ...b, items };
+  });
 }
