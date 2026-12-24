@@ -37,12 +37,21 @@ export function HojaInferior({ abierta, onCerrar, titulo, subtitulo, children, c
     // Si todo cabe, el dedo arrastra la hoja también desde el contenido; si no, desplaza el contenido
     const cuerpo = hoja?.querySelector(".m3-hoja__cuerpo");
     if (cuerpo) cuerpo.style.touchAction = cuerpo.scrollHeight > cuerpo.clientHeight + 2 ? "" : "none";
-    if (hoja && !window.matchMedia?.("(pointer: coarse)").matches) hoja.querySelector("button, a, input")?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener("keydown", teclado);
       document.documentElement.classList.remove("hoja-abierta");
     };
   }, [abierta, onCerrar]);
+
+  // Con teclado, el foco entra en la hoja en cuanto existe y al cerrarla vuelve a donde estaba
+  React.useEffect(() => {
+    if (!abierta || !visible || window.matchMedia?.("(pointer: coarse)").matches) return undefined;
+    const antes = document.activeElement;
+    hojaRef.current?.querySelector("button, a, input")?.focus({ preventScroll: true });
+    return () => {
+      if (antes?.isConnected && (document.activeElement === document.body || hojaRef.current?.contains(document.activeElement))) antes.focus({ preventScroll: true });
+    };
+  }, [abierta, visible]);
 
   // Arrastre: desde el asa o la cabecera siempre; desde el contenido solo si está arriba del todo
   const alEmpezar = (e) => {
