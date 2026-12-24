@@ -54,7 +54,7 @@ const NIVELES = [
   ["A2", "基础级"],
   ["B1", "进阶级"],
   ["B2", "高阶级"],
-].map(([n, zh]) => ({ to: `/oficial/${n}`, icono: "dele", es: `Exámenes DELE ${n}`, zh, mas: `nivel examen modelo practica ${n}` }));
+].map(([n, zh]) => ({ to: `/oficial/${n}`, icono: "dele", sello: n, es: `Exámenes DELE ${n}`, zh, mas: `nivel examen modelo practica ${n}` }));
 const JUEGOS = [
   ["kahoot", "Kahoot Quiz", "抢答竞赛"],
   ["ruleta", "Ruleta de Palabras", "单词轮盘"],

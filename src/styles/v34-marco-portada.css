@@ -1,0 +1,95 @@
+/* ===== v34 · Apertura de la portada: la puerta en relieve, el texto a un lado y el acceso al otro lado del arco =====
+   La escena se queda fija una pantalla y media mientras la cámara cruza; después sube el panel sobre el mundo de detrás. */
+.pc-apertura { position: relative; z-index: 3; }
+.pc-escena {
+  position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 330px; overflow: hidden; isolation: isolate;
+  /* vertical: rótulo en el cielo, puerta en el centro y acción abajo */
+  --u: min(1.5px, calc((100svh - 372px) / 590)); --cx: 50%; --arriba: 168px;
+}
+.pc-sombra {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 14, 22, .72) 0, rgba(8, 14, 22, .34) 170px, rgba(8, 14, 22, 0) 250px), linear-gradient(0deg, rgba(10, 9, 14, .96) 0, rgba(10, 9, 14, .84) 170px, rgba(10, 9, 14, 0) 330px);
+}
+
+.pc-escena::after { content: ""; position: absolute; inset: auto 0 0; height: 90px; pointer-events: none; background: linear-gradient(0deg, #0b0a1e, transparent); }
+
+.pc-barra {
+  position: absolute; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+}
+.pc-barra .im-logo { opacity: 0; translate: 0 -10px; transition: opacity .3s, translate .3s; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .55)); }
+/* Sobre el cielo claro del otro lado, la barra lleva su propia sombra */
+.pc-barra::before { content: ""; position: absolute; inset: 0 0 auto; height: 120px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(180deg, rgba(12, 20, 26, .86), rgba(12, 20, 26, .6) 45%, transparent); }
+.pc-barra.con-logo::before { opacity: 1; }
+.pc-barra.con-logo .im-logo { opacity: 1; translate: 0 0; }
+.pc-barra .sel-idioma { position: relative; margin-left: auto; }
+.pc-barra .sel-idioma-btn { width: auto; min-height: 46px; height: 46px; white-space: nowrap; }
+
+.pc-intro {
+  --mw: clamp(40px, 13.4vw, 92px);
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: calc(max(10px, env(safe-area-inset-top)) + 58px) 16px calc(16px + env(safe-area-inset-bottom)); transform-origin: 50% 40%;
+}
+.pc-intro .mw { margin: 0; padding: 0; }
+.pc-intro .mw-sello { right: calc(var(--mw) * -.36); top: calc(var(--mw) * 1.02); padding: 4px 5px; }
+.pc-intro .mw-es { margin-top: 8px; font-size: max(17px, calc(var(--mw) * .3)); gap: 10px; white-space: nowrap; }
+.pc-intro .mw-es i { width: 20px; }
+.pc-titulo { margin: auto 0 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pc-titulo-es { flex-wrap: nowrap; white-space: nowrap; font: 700 clamp(17px, 5.3vw, 38px)/1.1 var(--im-font-display, "Cinzel", Georgia, serif); letter-spacing: .01em; filter: drop-shadow(0 2px 0 rgba(90, 40, 8, .65)) drop-shadow(0 4px 12px rgba(0, 0, 0, .7)); }
+.pc-titulo-zh { font-size: clamp(17px, 4.8vw, 28px); font-weight: 700; letter-spacing: .28em; padding-left: .28em; color: #fff3cf; text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
+/* En vertical la frase larga pasa al panel: arriba solo rótulo, puerta y acción */
+.pc-intro .pc-sub { display: none; }
+.pc-sub { margin: 14px 0 0; font: 500 16px/1.55 var(--im-font-ui); color: #fdf3dc; text-shadow: 0 1px 10px rgba(0, 0, 0, .9); flex-direction: column; gap: 4px; text-wrap: pretty; }
+.pc-sub [lang="zh-Hans"] { font-size: 15px; color: #ffe6a8; }
+.pc-intro-acciones { margin-top: 14px; width: min(100%, 380px); display: flex; flex-direction: column; gap: 10px; }
+.pc-baja { display: none; }
+
+/* El panel sube cuando la puerta ya ha quedado atrás */
+.pc-panel { z-index: 2; width: min(calc(100% - 44px), 440px); margin: 78svh auto 0; }
+.pc-apertura::after { content: ""; display: block; height: 22svh; }
+.pc-apertura > .pc-panel + * { display: none; }
+
+@media (max-aspect-ratio: 1/1) and (min-height: 760px) {
+  .pc-escena { --u: min(1.45px, calc((100svh - 452px) / 590)); }
+  .pc-intro .pc-sub { display: flex; margin-top: 8px; max-width: 30em; font-size: 14px; line-height: 1.4; gap: 2px; }
+  .pc-intro .pc-sub [lang="zh-Hans"] { font-size: 13.5px; }
+  .pc-sombra { background: linear-gradient(180deg, rgba(8, 14, 22, .72) 0, rgba(8, 14, 22, .34) 170px, rgba(8, 14, 22, 0) 250px), linear-gradient(0deg, rgba(10, 9, 14, .96) 0, rgba(10, 9, 14, .9) 250px, rgba(10, 9, 14, 0) 390px); }
+}
+
+/* Apaisado: texto a la izquierda, la puerta entera a la derecha */
+@media (min-aspect-ratio: 1/1) {
+  .pc-escena { --u: calc(100svh / 672); --cx: 69%; --arriba: calc(var(--u) * -4); }
+  .pc-sombra { background: linear-gradient(90deg, rgba(9, 14, 24, .9) 0, rgba(9, 14, 24, .68) 26%, rgba(9, 14, 24, 0) 54%), linear-gradient(0deg, rgba(10, 9, 14, .6), rgba(10, 9, 14, 0) 24%); }
+  .pc-barra { padding: 18px clamp(24px, 4.5vw, 72px) 0; }
+  .pc-intro {
+    --mw: min(6.5vw, 13.5svh, 124px);
+    align-items: flex-start; justify-content: center; text-align: left; transform-origin: 20% 50%;
+    padding: 24px 0 24px clamp(24px, 4.5vw, 72px); width: 50%;
+  }
+  .pc-intro .mw-sello { right: calc(var(--mw) * -.42); top: calc(var(--mw) * -.2); padding: 6px 7px; }
+  .pc-titulo { margin: calc(var(--mw) * .3) 0 0; align-items: flex-start; }
+  .pc-titulo-es { font-size: min(2.5vw, 5.4svh, 46px); }
+  .pc-titulo-zh { font-size: min(2vw, 4.6svh, 34px); padding-left: 0; }
+  .pc-intro .pc-sub { display: flex; max-width: 31em; }
+  .pc-intro-acciones { margin-top: clamp(14px, 3.4svh, 32px); flex-direction: row; width: auto; }
+  .pc-intro-acciones .pc-btn { white-space: nowrap; }
+  .pc-baja { display: block; position: absolute; left: 100%; bottom: 14px; translate: -50% 0; color: #f2c14e; animation: pc-flotar 2.4s ease-in-out infinite; }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 1180px) {
+  .pc-intro-acciones { flex-direction: column; width: min(100%, 320px); }
+}
+/* Móvil girado: poca altura */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .pc-barra { padding: 8px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+  .pc-intro { padding: 8px 0 8px max(20px, env(safe-area-inset-left)); }
+  .pc-intro .pc-sub, .pc-baja { display: none; }
+  .pc-titulo { margin-top: 10px; }
+  .pc-intro-acciones { margin-top: 12px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-baja { animation: none; }
+  .pc-panel { margin-top: 24px; }
+  .pc-escena { position: relative; }
+}
+@keyframes pc-flotar { 50% { transform: translateY(6px); } }
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) and (min-height: 760px) { .pc-escena { --u: min(1.45px, calc((100svh - 530px) / 590)); } }

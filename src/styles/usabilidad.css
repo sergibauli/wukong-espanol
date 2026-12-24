@@ -7,8 +7,7 @@
    Fichas del palacio. Se retira mientras se juega: cada juego tiene su botón «←» arriba y la barra
    superior sigue visible. */
 @media (max-width: 1023px) {
-  html.en-juego:not(.hay-jeu) body .bottom-nav.in-barra,
-  html.en-juego:not(.hay-jeu) body .in-mas { display: none !important; }
+  html.en-juego:not(.hay-jeu) body .bottom-nav.in-barra { display: none !important; }
   html.en-juego:not(.hay-jeu) body .light-page main { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 
@@ -91,17 +90,6 @@
   .dz.dz .dz-buscar, .dz.dz input[type="search"] { min-height: 44px; }
 }
 
-/* ---------- Barra superior móvil: 44 px de zona táctil ----------
-   Logo, marcador, idioma y «Salir» medían 40 px. Se amplía la zona táctil sin cambiar el aspecto:
-   el aumento sale del relleno de la barra (8 → 6 px arriba y abajo): la barra sigue midiendo 56 px. */
-@media (max-width: 1023px) {
-  html body .light-page .light-top { padding-top: 6px; padding-bottom: 6px; }
-  html body .light-page .light-top > .side-brand { min-width: 44px; min-height: 44px; justify-content: center; }
-  html body .light-page .light-top .game-stats { height: 44px; }
-  html body .light-page .light-top .sel-idioma-btn { min-height: 44px; }
-  html body .light-page .light-top .light-salir { min-width: 44px; min-height: 44px; }
-}
-
 /* Ruta en móvil: el panel lateral (racha, metas, logros: ~800 nodos) queda al final de una página de ~17 000 px.
    El navegador no lo calcula ni lo pinta hasta que se acerca (igual que las unidades: v20-fluidez.css). */
 @media (max-width: 1023px) {
@@ -113,12 +101,6 @@
 .jeu .jeu-tablilla.is-bloqueada .jeu-tablilla__jugar { display: none; }
 .jeu .jeu-tablilla__bloq { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #ffd76a; }
 .pm-modo:disabled { opacity: 0.5; filter: grayscale(0.5); cursor: not-allowed; }
-
-/* Durante una partida en el móvil, «Salir» (cerrar sesión) no está en la barra superior: ocupa la esquina donde
-   los juegos ponen «Pausa» o «Sonido», y un toque a destiempo cerraba la sesión. Fuera del juego sigue ahí. */
-@media (max-width: 1023px) {
-  html.en-juego:not(.hay-jeu) body .light-page .light-top .light-salir { display: none; }
-}
 
 /* ---------- Juegos 3D (Ruleta, Ahorcado, Kahoot, Memory, Sopa, Palabra desordenada, UNO): suelo sin repintar ----------
    La cuadrícula del suelo avanzaba animando background-position en una capa enorme en perspectiva: el navegador la

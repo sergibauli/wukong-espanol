@@ -1,11 +1,11 @@
 import { useAuth } from "@clerk/clerk-react";
 import { ArrowLeftIcon, ShieldCheckIcon } from "lucide-react";
 import * as React from "react";
-import { useNavigate, Link } from "react-router";
+import { useNavigate, useLocation, Link } from "react-router";
 import { Logo } from "../../packages/imperial/src/index.js";
 import { FormularioAcceso } from "../components/portada/FormularioAcceso.jsx";
-import { VideoEscena } from "../components/portada/VideoEscena.jsx";
-import { useParallaxPuntero, prefiereQuietud } from "../components/portada/vida.js";
+import { MundoDetras } from "../components/portada/EscenaPuerta.jsx";
+import { prefiereQuietud } from "../components/portada/vida.js";
 import "../styles/v21-acceso.css";
 
 // Sin ClerkProvider (pruebas locales) los hooks de Clerk lanzan: se trata como «no ha entrado»
@@ -17,39 +17,28 @@ function useAuthSeguro() {
   }
 }
 
-// Mismo vídeo que la apertura de la portada: el Rey Mono llega a la puerta celestial
-const PUERTA = [
-  { consulta: "(max-aspect-ratio: 1/1)", src: "./video/portada-puerta-vertical-llegada.mp4", poster: "./video/portada-puerta-vertical-llegada.jpg", velocidad: 0.85 },
-  { consulta: "", src: "./video/portada-puerta-llegada.mp4", poster: "./video/portada-puerta-llegada.jpg", quieta: "./video/portada-puerta-luz.jpg", fin: 2.92, velocidad: 0.8 },
-];
-
 // Pose del Rey Mono según lo que hace el alumno
 const POSES = {
-  saluda: { img: "saluda", es: "¡Hola! Entra con tu cuenta", zh: "你好！请登录" },
+  saluda: { img: "trofeo", es: "¡Hola! Entra con tu cuenta", zh: "你好！请登录" },
   serio: { img: "serio", es: "No miro, ¡palabra de mono!", zh: "我不看，保证！" },
   poder: { img: "poder", es: "Escribe el código mágico", zh: "输入神奇验证码" },
   guino: { img: "guino", es: "¡Uy! Prueba otra vez", zh: "哎呀！再试一次" },
   trofeo: { img: "trofeo", es: "¡Bienvenido!", zh: "欢迎回来！" },
 };
 
-const NUBES = [
-  { clase: "n1", y: "12%", t: "48s", d: "-6s", s: 1.4 },
-  { clase: "n2", y: "30%", t: "62s", d: "-30s", s: 1 },
-  { clase: "n3", y: "70%", t: "40s", d: "-12s", s: 1.8 },
-  { clase: "n4", y: "84%", t: "55s", d: "-40s", s: 1.2 },
-];
 
 export default function SignInPage() {
   const { isSignedIn, isLoaded } = useAuthSeguro();
   const navegar = useNavigate();
-  const refRaiz = React.useRef(null);
+  // Viene de cruzar la puerta en la portada: la luz se disipa y aparece el mundo del otro lado
+  const [llega] = React.useState(useLocation().state?.cruce === true && !prefiereQuietud());
   const entrandoRef = React.useRef(false);
+  const [vuela, setVuela] = React.useState(llega); // el Rey Mono del cruce llega volando y despliega el pergamino
   const [pose, setPose] = React.useState("saluda");
   const [paso, setPaso] = React.useState("datos");
   const [triunfo, setTriunfo] = React.useState(false);
   const refPapel = React.useRef(null);
   const refVuelta = React.useRef(0);
-  useParallaxPuntero(refRaiz);
 
   // Ya tenía sesión al llegar: directo a la app (sin celebración)
   React.useEffect(() => {
@@ -92,35 +81,25 @@ export default function SignInPage() {
 
   const datosPose = POSES[pose];
   return (
-    <div ref={refRaiz} className={`v21 ${triunfo ? "v21-triunfo" : ""}`}>
-      <div className="v21-fondo" aria-hidden="true">
-        <VideoEscena variantes={PUERTA} prioridad className="v21-video" />
-        <span className="v21-velo" />
-        <span className="v21-rayos" />
-        {NUBES.map((n) => (
-          <img key={n.clase} className={`v21-nube ${n.clase}`} src="./theme/nube-oro.png" alt="" style={{ "--y": n.y, "--t": n.t, "--d": n.d, "--s": n.s }} />
-        ))}
-        {Array.from({ length: 16 }, (_, i) => (
-          <span key={i} className="v21-chispa" style={{ "--x": `${4 + ((i * 41) % 92)}%`, "--d": `${-((i * 1.7) % 11)}s`, "--t": `${8 + (i % 5) * 1.6}s`, "--z": `${2 + (i % 3)}px` }} />
-        ))}
-        <img className="v21-dragon" src="./theme/dragon-luz.webp" alt="" />
-      </div>
+    <div className={`v21 ${llega ? "v21-llega" : ""} ${triunfo ? "v21-triunfo" : ""} ${vuela ? "mk34-llegada" : ""}`}>
+      <MundoDetras llega={llega} />
 
       <main className="v21-escena">
         <header className="v21-cabecera">
           <Logo tono="oscuro" tamano={40} />
           <h1>
-            <span className="v21-titulo-es">Cruza la puerta</span>
-            <span className="v21-titulo-zh" lang="zh-Hans">跨进西班牙语之门</span>
+            <span className="v21-titulo-es">Bienvenido de nuevo</span>
+            <span className="v21-titulo-zh" lang="zh-Hans">欢迎回来</span>
           </h1>
         </header>
 
         <div className="v21-mono" aria-live="polite">
           <span className="v21-mono-halo" aria-hidden="true" />
-          <span className="v21-mono-anillo" aria-hidden="true" />
+          <img className="v21-mono-nube" src="./theme/puerta/nube.webp" alt="" aria-hidden="true" />
           {Object.entries(POSES).map(([clave, p]) => (
-            <img key={clave} className={`v21-mono-pose ${pose === clave ? "activa" : ""}`} src={`./mono/${p.img}.webp`} alt="" draggable="false" aria-hidden="true" />
+            <img key={clave} className={`v21-mono-pose ${p.img} ${pose === clave ? "activa" : ""}`} src={`./mono/${p.img}.webp`} alt="" draggable="false" aria-hidden="true" />
           ))}
+          {vuela && <img className="mk34-vuelo" src="./theme/puerta/mono.webp" alt="" aria-hidden="true" onAnimationEnd={() => setVuela(false)} />}
           <span key={pose} className="v21-bocadillo" translate="no">
             {datosPose.es}
             <b lang="zh-Hans">{datosPose.zh}</b>
@@ -147,7 +126,7 @@ export default function SignInPage() {
         </section>
 
         <Link to="/" className="v21-volver">
-          <ArrowLeftIcon size={15} aria-hidden="true" /> Portada · 首页
+          <ArrowLeftIcon size={15} aria-hidden="true" /> <span>Portada · 首页</span>
         </Link>
       </main>
 
