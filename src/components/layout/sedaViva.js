@@ -115,7 +115,7 @@ const TINTES = [
 ];
 const BASE = ["#40070f", "#7e1420", "#e0603f"];
 // Pantallas que tapan el fondo con su propio paisaje: ahí no se gasta nada
-const TAPADO = /^\/(ruta|diccionarios|oficial\/[^/]+\/[^/]+|juegos\/[^/]+)/;
+const TAPADO = /^\/($|sign-in|ruta|diccionarios|oficial\/[^/]+\/[^/]+|juegos\/[^/]+)/;
 
 let seda = null;
 

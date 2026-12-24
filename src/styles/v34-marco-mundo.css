@@ -1,0 +1,13 @@
+/* ===== v34 · Mundo con profundidad de la portada y del acceso (MundoHondo) ===== */
+.mh { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--base); }
+.mh > *, .mh > picture > img, .mh-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.mh > picture > img { object-fit: cover; }
+.mh-lienzo { opacity: 0; transition: opacity .8s; }
+.mh-lienzo.lista { opacity: 1; }
+/* Sombra bajo el texto: a la izquierda en apaisado, abajo en vertical. Más densa en el acceso */
+.mh-velo { background: radial-gradient(90% 120% at -6% 88%, rgba(6, 9, 16, .84), rgba(6, 9, 16, .52) 42%, transparent 72%), linear-gradient(0deg, rgba(6, 9, 16, .6), transparent 34%), linear-gradient(180deg, rgba(6, 9, 16, .42), transparent 20%); }
+.mh[data-vista="acceso"] .mh-velo { background: linear-gradient(90deg, rgba(8, 10, 18, .9), rgba(8, 10, 18, .8) 30%, rgba(8, 10, 18, .34) 47%, transparent 62%), linear-gradient(180deg, rgba(6, 9, 16, .4), transparent 20%); }
+@media (max-aspect-ratio: 1/1) {
+  .mh-velo { background: linear-gradient(0deg, rgba(6, 9, 16, .95), rgba(6, 9, 16, .82) 30%, rgba(6, 9, 16, .3) 50%, transparent 62%), linear-gradient(180deg, rgba(6, 9, 16, .6), transparent 24%); }
+  .mh[data-vista="acceso"] .mh-velo { background: linear-gradient(180deg, rgba(6, 9, 16, .45), transparent 18%); }
+}

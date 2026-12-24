@@ -3,15 +3,18 @@ import { Navigate, useNavigate } from "react-router";
 import { useAppAuth } from "../lib/auth.jsx";
 import { SelectorIdioma } from "../components/ui/SelectorIdioma.jsx";
 import { EscenaPuerta, precargarAcceso } from "../components/portada/EscenaPuerta.jsx";
-import { MUNDOS, miniatura, prepararMundo } from "../components/portada/mundosPuerta.js";
+import { MundoHondo, mundoDeLaHora } from "../components/portada/MundoHondo.jsx";
+import { mundoHondo } from "../components/portada/mundoHondo.js";
+import { MUNDOS } from "../components/portada/mundosPuerta.js";
 import { prefiereQuietud, useClaseHtml } from "../components/portada/vida.js";
 import { LogInIcon, MessageCircleIcon, ScrollTextIcon, MicIcon, SparklesIcon, Gamepad2Icon, XIcon } from "lucide-react";
 import "../../packages/imperial/src/tokens.css"; // tipografías (--im-font-*)
 import "../styles/v21-wukong.css";
 import "../styles/v34-marco-portada.css";
 
-// Portada pública, de una sola pantalla: la puerta celestial se abre al mundo que se elige (aprender, escuchar, hablar, jugar) y, al entrar, la
-// cámara la cruza hasta el formulario (#/sign-in). No hay registro libre: las cuentas las da la academia.
+// Portada pública, de una sola pantalla. La puerta celestial se abre, la cámara la cruza y quedamos dentro del mundo: cuatro
+// paisajes con profundidad (aprender, escuchar, hablar, jugar). Al entrar, el formulario (#/sign-in) aparece en ese mismo paisaje.
+// No hay registro libre: las cuentas las da la academia.
 
 const DENTRO = [
   { Icono: ScrollTextIcon, es: "90 unidades explicadas en chino", zh: "90个单元，全部中文讲解" },
@@ -21,18 +24,17 @@ const DENTRO = [
 ];
 const CLAVES = Object.keys(MUNDOS);
 
-// Hasta que se toca algo, la puerta enseña sola los cuatro mundos, una vez
-function usePaseo(activo, elegir) {
-  React.useEffect(() => {
-    if (!activo || prefiereQuietud() || navigator.connection?.saveData) return;
-    let i = 0;
-    const reloj = setInterval(() => {
-      if (document.hidden) return;
-      elegir(CLAVES[i++]);
-      if (i === CLAVES.length) clearInterval(reloj);
-    }, 8000);
-    return () => clearInterval(reloj);
-  }, [activo, elegir]);
+const PASEO = 9000; // ms que se queda cada mundo mientras no se toca nada
+const YA_VISTA = "wk_puerta"; // la apertura se ve una vez por visita
+
+function verPuerta() {
+  try {
+    if (prefiereQuietud() || navigator.connection?.saveData || sessionStorage.getItem(YA_VISTA)) return false;
+    sessionStorage.setItem(YA_VISTA, "1");
+    return Boolean(mundoHondo());
+  } catch {
+    return false;
+  }
 }
 
 // Marca grande: «Wukong» en oro, el bastón que se despliega y el sello 悟空
@@ -104,106 +106,101 @@ const HojaCuenta = React.forwardRef(function HojaCuenta(_, ref) {
 export default function WelcomePage() {
   const { isAuthenticated, isLoading } = useAppAuth();
   const navegar = useNavigate();
-  const refEscena = React.useRef(null);
-  const refIntro = React.useRef(null);
+  const refPuerta = React.useRef(null);
   const refHoja = React.useRef(null);
-  const entrando = React.useRef(false);
-  const [mundo, setMundo] = React.useState("");
-  const [paseo, setPaseo] = React.useState(true);
+  const [mundo, setMundo] = React.useState(() => mundoDeLaHora());
+  const [paseo, setPaseo] = React.useState(() => !prefiereQuietud() && !navigator.connection?.saveData);
+  const [puerta, setPuerta] = React.useState(verPuerta); // true → "fuera" (se desvanece) → false
   const redirige = !isLoading && isAuthenticated;
   useClaseHtml("pc-html", !redirige);
-  usePaseo(paseo && !redirige, setMundo);
+
+  const pasar = React.useCallback(() => {
+    setPuerta((p) => p && "fuera");
+    setTimeout(() => setPuerta(false), 700);
+  }, []);
+  // Con red lenta no se espera a la puerta: a los 4 s se entra sin ella
+  React.useEffect(() => {
+    if (puerta !== true) return;
+    const reloj = setTimeout(pasar, 4000);
+    return () => clearTimeout(reloj);
+  }, [puerta, pasar]);
+  const alAbrir = () => setTimeout(() => refPuerta.current?.cruzar().then(pasar), 1300);
+
+  // Hasta que se toca algo, los mundos van pasando
+  React.useEffect(() => {
+    if (!paseo || puerta || redirige) return;
+    const reloj = setTimeout(() => setMundo((m) => CLAVES[(CLAVES.indexOf(m) + 1) % CLAVES.length]), PASEO);
+    return () => clearTimeout(reloj);
+  }, [paseo, puerta, redirige, mundo]);
 
   if (redirige) return <Navigate to="/ruta" replace />;
 
-  // El texto se aparta mientras la cámara avanza hacia la puerta
-  const alAvanzar = (a) => {
-    const intro = refIntro.current;
-    if (!intro) return;
-    const queda = Math.max(0, 1 - a / 0.42);
-    intro.style.opacity = queda.toFixed(3);
-    intro.style.transform = a ? `scale(${(1 + a * 0.12).toFixed(3)})` : "";
-    intro.style.visibility = queda === 0 ? "hidden" : "";
+  const parar = () => {
+    setPaseo(false);
+    if (puerta === true) pasar();
   };
-  // Cruza la puerta y entra; si la escena no ha cargado, entra ya
   const entrar = () => {
-    if (entrando.current) return;
-    entrando.current = true;
-    setPaseo(false);
     precargarAcceso();
-    (refEscena.current?.cruzar() ?? Promise.resolve()).then(() => {
-      entrando.current = false;
-      navegar("/sign-in", { state: { cruce: true, mundo } });
-    });
-  };
-  const elegir = (clave) => {
-    setPaseo(false);
-    setMundo(clave);
+    navegar("/sign-in", { state: { cruce: true, mundo } });
   };
   const activo = MUNDOS[mundo];
 
   return (
-    <main className="pc" data-mundo={mundo || undefined}>
-      <EscenaPuerta ref={refEscena} mundo={mundo} alAvanzar={alAvanzar} />
-      <div ref={refIntro} className="pc-capa">
-        <span className="pc-sombra" aria-hidden="true" />
-        <div className="pc-idioma">
-          <SelectorIdioma />
+    <main className="pc">
+      <MundoHondo mundo={mundo} vista="portada" />
+      {puerta && (
+        <div className={`pc-puerta ${puerta}`}>
+          <EscenaPuerta ref={refPuerta} mundo={mundo} alAbrir={alAbrir} />
         </div>
-        <MarcaWukong />
-        <div className="pc-abajo">
-          <h1 className="pc-titulo">
-            Cruza la puerta del español
-            <span lang="zh-Hans">跨进西班牙语之门</span>
+      )}
+      <div className="pc-capa">
+        <header className="pc-cabecera">
+          <MarcaWukong />
+          <SelectorIdioma />
+        </header>
+
+        <div className="pc-texto">
+          <h1 key={mundo} className="pc-titulo" aria-label={`${activo.titulo.join(" ")} · ${activo.tituloZh}`}>
+            {activo.titulo.map((parte) => (
+              <span key={parte} className="pc-renglon" aria-hidden="true">
+                {[...parte].map((l, i) => (
+                  <i key={i} style={{ "--i": i }}>{l === " " ? "\u00a0" : l}</i>
+                ))}
+              </span>
+            ))}
           </h1>
-          <p className="pc-sub">
-            Aprende, practica y habla a tu ritmo, con todo explicado en chino.
-            <span lang="zh-Hans">按自己的节奏学、练、说，全部中文讲解。</span>
-          </p>
-          <div className="pc-mundos" role="group" aria-label="Mira qué hay tras la puerta · 看看门后的世界">
-            {CLAVES.map((clave) => {
-              const m = MUNDOS[clave];
-              return (
-                <button
-                  key={clave}
-                  type="button"
-                  className="pc-mundo"
-                  style={{ "--tono": m.tono, backgroundImage: `url(${miniatura(clave)})` }}
-                  aria-pressed={clave === mundo}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && prepararMundo(clave)}
-                  onClick={() => elegir(clave)}
-                >
-                  <b>
-                    {m.es}
-                    <span lang="zh-Hans">{m.zh}</span>
-                  </b>
-                </button>
-              );
-            })}
-          </div>
-          <p key={mundo} className="pc-lema">
-            {activo ? (
-              <>
-                <b>{activo.lema}</b>
-                <span lang="zh-Hans">{activo.lemaZh}</span>
-              </>
-            ) : (
-              <>
-                <b>Toca y mira qué hay tras la puerta</b>
-                <span lang="zh-Hans">点一点，看看门后的世界</span>
-              </>
-            )}
+          <p key={`${mundo}-lema`} className="pc-lema">
+            <b lang="zh-Hans">{activo.tituloZh}</b>
+            {activo.lema}
+            <span lang="zh-Hans">{activo.lemaZh}</span>
           </p>
           <div className="pc-acciones">
             <button type="button" className="pc-btn pc-btn-entrar" onClick={entrar} onPointerEnter={precargarAcceso} onFocus={precargarAcceso}>
               <LogInIcon size={21} strokeWidth={2.6} aria-hidden="true" />
               Iniciar sesión · 登录
             </button>
-            <button type="button" className="pc-btn pc-btn-cristal" onClick={() => { setPaseo(false); refHoja.current.showModal(); }}>
+            <button type="button" className="pc-btn pc-btn-cristal" onClick={() => { parar(); refHoja.current.showModal(); }}>
               <MessageCircleIcon size={18} strokeWidth={2.4} aria-hidden="true" />
               ¿Sin cuenta? · 没有账号？
             </button>
           </div>
+        </div>
+
+        <div className={`pc-mundos ${paseo && !puerta ? "paseo" : ""}`} style={{ "--paseo": `${PASEO}ms` }} role="group" aria-label="Elige un mundo · 选择一个世界">
+          {CLAVES.map((clave) => (
+            <button
+              key={clave}
+              type="button"
+              className="pc-mundo"
+              aria-pressed={clave === mundo}
+              onPointerEnter={(e) => e.pointerType === "mouse" && mundoHondo()?.preparar(clave)?.catch(() => {})}
+              onClick={() => { parar(); setMundo(clave); }}
+            >
+              <i aria-hidden="true" />
+              {MUNDOS[clave].es}
+              <span lang="zh-Hans">{MUNDOS[clave].zh}</span>
+            </button>
+          ))}
         </div>
       </div>
       <HojaCuenta ref={refHoja} />

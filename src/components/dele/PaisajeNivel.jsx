@@ -8,7 +8,7 @@ const CON_AGUA = ["A1", "A2", "B1"];
 const AVES = { A1: 0, A2: 0, B1: 5, B2: 3 };
 
 // El agua: la misma pintura, en tiras que se corren de lado; más ancho el vaivén cuanto más cerca
-export function useAgua(ref, src) {
+function useAgua(ref, src) {
   React.useEffect(() => {
     const c = ref.current;
     if (!c || !src || quieto()) return;

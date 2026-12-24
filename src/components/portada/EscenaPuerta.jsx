@@ -1,11 +1,11 @@
 import * as React from "react";
 import { prefiereQuietud } from "./vida.js";
-import { MUNDOS, fuentes, prepararMundo } from "./mundosPuerta.js";
+import { MUNDOS, fuentes } from "./mundosPuerta.js";
 import "../../styles/v34-marco-puerta.css";
 
 // La puerta celestial en relieve: capas recortadas de la pintura (mundo al otro lado, hojas de laca, puerta, suelo,
 // Rey Mono y nubes) colocadas a distinta profundidad en CSS 3D. Al llamar a cruzar(), la cámara avanza y atraviesa
-// el arco. «mundo» (clave de MUNDOS) cambia lo que hay detrás: las hojas se cierran, se cambia la pintura y se vuelven a abrir.
+// el arco. «mundo» (clave de MUNDOS) es la pintura que se ve por el arco. Se usa como apertura de la portada y en #/login.
 // Sin JS de terceros ni WebGL: ~220 KB en escritorio y ~140 KB en el móvil, más la pintura de cada nivel que se elige.
 //
 // Todo se mide en «u»: 1 u = 1 px de la pintura original (1280×720). El eje de la cámara pasa por el centro del arco.
@@ -87,28 +87,9 @@ function medidas(mundo) {
   return { "--w": pc.ancho, "--fx": pc.foco[0], "--fy": pc.foco[1], "--wm": movil.ancho, "--fxm": movil.foco[0], "--fym": movil.foco[1] };
 }
 
-// Palabras que salen volando por el arco hacia quien mira: destino (x, y) en u, tamaño y turno de cada una
-const VUELOS = [[-205, -150, 1], [225, -205, 0.9], [-215, 45, 0.8], [240, -40, 0.85], [-100, -270, 0.75], [115, -290, 0.85]];
-function Palabras({ mundo }) {
-  const { palabras } = MUNDOS[mundo];
-  return (
-    <span className="mk34-palabras" translate="no">
-      <i className="mk34-golpe" />
-      {palabras.map(([es, zh], i) => (
-        <b key={es} style={{ "--x": VUELOS[i][0], "--y": VUELOS[i][1], "--e": VUELOS[i][2], "--i": i }}>
-          {es}
-          <small lang="zh-Hans">{zh}</small>
-        </b>
-      ))}
-    </span>
-  );
-}
-
-const CIERRE = 620; // ms que tardan en cerrarse las hojas al cambiar de mundo
-
 // alAvanzar(a): 0 en reposo → 1 con la puerta ya atravesada. ref.cruzar(): promesa que se cumple al acabar el cruce;
-// si la escena no ha cargado o el alumno prefiere quietud, se cumple al momento.
-export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "", alAvanzar }, ref) {
+// alAbrir(): las hojas empiezan a abrirse. Si la escena no ha cargado o el alumno prefiere quietud, se cumple al momento.
+export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "", alAvanzar, alAbrir }, ref) {
   const refEscena = React.useRef(null);
   const refCamara = React.useRef(null);
   const refLuz = React.useRef(null);
@@ -116,20 +97,8 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "",
   const motor = React.useRef({ cruce: 0, x: 0, y: 0, dx: 0, dy: 0, cuadro: 0, lista: false });
   const avisar = React.useRef(alAvanzar);
   avisar.current = alAvanzar;
+  const abrir = React.useRef(alAbrir);
   const [lista, setLista] = React.useState(false);
-  const [visto, setVisto] = React.useState(mundo); // el que se ve ahora por el arco
-  const [cerrada, setCerrada] = React.useState(false);
-
-  React.useEffect(() => {
-    if (mundo === visto) return setCerrada(false);
-    if (!motor.current.lista || prefiereQuietud()) return setVisto(mundo);
-    let viva = true;
-    setCerrada(true);
-    const espera = (ms) => new Promise((listo) => setTimeout(listo, ms));
-    // Con red lenta la puerta no se queda cerrada: se abre a los 2,5 s y la pintura entra cuando llegue
-    Promise.all([espera(CIERRE), Promise.race([prepararMundo(mundo), espera(2500)])]).then(() => viva && setVisto(mundo));
-    return () => { viva = false; };
-  }, [mundo, visto]);
 
   // Las hojas no se abren hasta que están pintados la puerta y el mundo de detrás
   React.useEffect(() => {
@@ -139,6 +108,7 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "",
       if (!viva || res[res.length - 1].status !== "fulfilled") return; // sin la puerta no hay escena: queda el cielo
       motor.current.lista = true;
       setLista(true);
+      abrir.current?.();
     });
     return () => { viva = false; };
   }, []);
@@ -220,7 +190,6 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "",
     cruzar() {
       const m = motor.current;
       if (!m.lista || prefiereQuietud() || document.hidden) return Promise.resolve();
-      setCerrada(false); // si estaba cambiando de mundo, no se choca con las hojas
       return new Promise((listo) => {
         const inicio = performance.now();
         const fin = setTimeout(listo, 1300); // nunca se queda esperando a la animación
@@ -241,7 +210,7 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "",
   }), [pintar]);
 
   return (
-    <div ref={refEscena} className={`mk34-puerta ${lista ? "lista" : ""} ${lista && !cerrada ? "abierta" : ""} ${visto || cerrada ? "cambia" : ""}`} data-mundo={visto || undefined} aria-hidden="true">
+    <div ref={refEscena} className={`mk34-puerta ${lista ? "lista" : ""} ${lista ? "abierta" : ""} ${mundo ? "cambia" : ""}`} data-mundo={mundo || undefined} aria-hidden="true">
       <div className="mk34-lente">
         <div ref={refCamara} className="mk34-camara">
           <Capa z={-2400} clase="mk34-mundo">
@@ -256,7 +225,7 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "",
           <Capa z={Z_VISTA} clase="mk34-vista">
             <span className="mk34-vista-hueco">
               <span ref={refVista} className="mk34-vista-lienzo" style={{ transform: encuadre(0, 0, 0, 0) }}>
-                {visto ? <Pintura key={visto} mundo={visto} className="mk34-vista-nivel" style={medidas(visto)} /> : <Pintura mundo="" className="mk34-vista-pintura" />}
+                {mundo ? <Pintura mundo={mundo} className="mk34-vista-nivel" style={medidas(mundo)} /> : <Pintura mundo="" className="mk34-vista-pintura" />}
                 <i className="mk34-vista-rayos" />
                 <i className="mk34-vista-sol" />
                 <Grullas />
@@ -279,7 +248,6 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "",
             </picture>
             <i className="mk34-farol" />
           </Capa>
-          <Capa z={60} clase="mk34-vuelos">{visto && !cerrada && <Palabras key={visto} mundo={visto} />}</Capa>
           <Capa z={MONO} clase="mk34-mono">
             <span className="mk34-mono-vuelo">
               <img src={`${RUTA}mono.webp`} alt="" draggable="false" />

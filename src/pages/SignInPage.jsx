@@ -3,7 +3,8 @@ import { ArrowLeftIcon, ShieldCheckIcon } from "lucide-react";
 import * as React from "react";
 import { useNavigate, useLocation, Link } from "react-router";
 import { FormularioAcceso } from "../components/portada/FormularioAcceso.jsx";
-import { MundoVivo, mundoDeLaHora } from "../components/portada/MundoVivo.jsx";
+import { MundoHondo, mundoDeLaHora } from "../components/portada/MundoHondo.jsx";
+import { mundoHondo } from "../components/portada/mundoHondo.js";
 import { prefiereQuietud, useClaseHtml } from "../components/portada/vida.js";
 import { precargar } from "../lib/precarga.js";
 import { MUNDOS } from "../components/portada/mundosPuerta.js";
@@ -24,9 +25,8 @@ export default function SignInPage() {
   const { isSignedIn, isLoaded } = useAuthSeguro();
   const navegar = useNavigate();
   useClaseHtml("pc-html");
-  // Viene de cruzar la puerta en la portada: la luz se disipa y aparece el mundo que había al otro lado
+  // Viene de cruzar la puerta en la portada: el paisaje es el mismo y sigue vivo; el formulario aparece encima
   const { state } = useLocation();
-  const [llega] = React.useState(state?.cruce === true && !prefiereQuietud());
   const [mundo] = React.useState(() => (MUNDOS[state?.mundo] ? state.mundo : mundoDeLaHora()));
   const entrandoRef = React.useRef(false);
   const [paso, setPaso] = React.useState("datos");
@@ -46,7 +46,10 @@ export default function SignInPage() {
 
   const avisar = React.useCallback((evento) => {
     if (evento.startsWith("paso:")) setPaso(evento.slice(5));
-    else if (evento === "clave:dentro") precargar("/ruta"); // baja mientras escribe: al entrar ya está lista
+    else if (evento === "clave:dentro") {
+      precargar("/ruta"); // baja mientras escribe: al entrar ya está lista
+      mundoHondo()?.deEspaldas(true); // el Rey Mono no mira
+    } else if (evento === "clave:fuera") mundoHondo()?.deEspaldas(false);
     else if (evento === "error") {
       // Sacudida del panel sin volver a montar el formulario (no se pierde lo escrito)
       if (!prefiereQuietud()) refPapel.current?.animate?.([{ translate: "0" }, { translate: "-8px" }, { translate: "7px" }, { translate: "-4px" }, { translate: "0" }], { duration: 420, easing: "ease-out" });
@@ -57,13 +60,14 @@ export default function SignInPage() {
   }, []);
   const alEntrar = () => {
     setTriunfo(true);
+    mundoHondo()?.despegar();
     setTimeout(() => navegar("/dashboard"), prefiereQuietud() ? 200 : 1500);
   };
 
   const recupera = paso === "olvido" || paso === "nueva";
   return (
     <div className={`v21 ${triunfo ? "v21-triunfo" : ""}`} data-mundo={mundo}>
-      <MundoVivo mundo={mundo} llega={llega} />
+      <MundoHondo mundo={mundo} vista="acceso" />
 
       <Link to="/" className="mk34-en-volver">
         <ArrowLeftIcon size={20} aria-hidden="true" /> <span>Portada · 首页</span>
@@ -93,8 +97,6 @@ export default function SignInPage() {
 
       {triunfo && (
         <div className="v21-estallido" aria-hidden="true">
-          <span className="v21-onda" />
-          <span className="v21-onda o2" />
           <p className="v21-bienvenida">
             ¡Bienvenido!
             <b lang="zh-Hans">欢迎回来</b>
