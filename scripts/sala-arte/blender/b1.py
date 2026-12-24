@@ -30,7 +30,7 @@ def pico(cx,cy,R0,H,sd,na=300,nt=260,arb=60,te=.02,fino=1.):
     lade=np.abs(((z*1.35+low*1.6)%1)-.5)*2
     pr_=(1-t**5.5)**.60*(1-.30*t-.16*np.sin(t*5+sd))+.34*(1-t)**3.5;r=pr_*(1+1.25*low+1.15*(rid-.36)+.50*(ro-.34)+.15*fi*fino+.10*(lade-.5))
     r=np.maximum(r,.0);ix,iy=(vn(sd*3.1,.5)-.5)*.5,(vn(sd*1.7,9.5)-.5)*.3
-    X=cx+R0*(ca*r+ix*t*t);Y=cy+R0*(sa*r*.8+iy*t*t);cum=.30*(fbm(x*1.5+sd*5,y*1.5,0.,3)-.45)*suave(.45,1,t);Z=H*(t+cum+.07*(rid-.35)*suave(.35,1,t)*(1-t)*3)-1.5
+    X=cx+R0*(ca*r+ix*t*t);Y=cy+R0*(sa*r*.8+iy*t*t);cum=.30*(fbm(x*1.5+sd*5,y*1.5,0.,3)-.45)*suave(.45,1,t);cima=suave(.80,.985,t);cum=cum*(1-cima)+cum[-1].mean()*cima;Z=H*(t+cum+.07*(rid-.35)*suave(.35,1,t)*(1-t)*3)-1.5
     V=np.stack([X,Y,Z],-1).reshape(-1,3);hu=np.clip((rid*.85+ro*.45-.05*1),0,1.2);me=geo('pico',V,rejilla(na,nt,True),mPico,attr=dict(hueco=hu.ravel(),alto=t.ravel(),escala=np.full(len(V),2.2/R0)));pon(me)
     N_=np.empty(len(V)*3,np.float32);me.vertices.foreach_get('normal',N_);nz=N_.reshape(-1,3)[:,2].reshape(nt,na);ny=N_.reshape(-1,3)[:,1].reshape(nt,na)
     ok=np.argwhere((nz>.30)&(t>.12)&(ny<.55));
@@ -110,7 +110,7 @@ def barca(P0,rz,e=1.):
         ho=np.array([bx+.02,q*.15,1.30]);ma=pe0+(pe1-pe0)*((zz+.6)/3.35);co_=(ho+ma)/2+np.array([.06,-.12*(1 if q>0 else .5),-.14]);L['rop'].append(tubo(curva([ho,co_,ho+(ma-ho)*.86],10),np.linspace(.07,.055,10),10));L['piel'].append(tubo([ho+(ma-ho)*.86,ma],[.028,.03],8))
     # farol de proa y cormoranes
     ml=np.array([-2.05,0,.55]);L['cas'].append(tubo(curva([ml,ml+[-.02,0,.7],ml+[-.12,0,1.12],ml+[-.34,0,1.16]],14),.016,7));g,me_,b=farol(.15);T_=Matrix.Translation(Vector(ml+[-.34,0,1.13]));L['seda'].append(mueve(g,T_));L['oro']+=[mueve(q,T_) for q in me_];L['rop']+=[mueve(q,T_) for q in b]
-    for cx,s in((-1.62,1),(-1.34,-1)):
+    for cx,s in((-1.72,-1),(-1.32,-1)):
         z=.62 if cx<-1.5 else .52;c=curva([(cx-.13*s,0,z+.02),(cx-.03*s,0,z+.12),(cx+.05*s,0,z+.26),(cx+.055*s,0,z+.38),(cx+.10*s,0,z+.46)],16);L['neg'].append(tubo(c,np.interp(np.linspace(0,1,16),[0,.15,.4,.6,.8,1],[.015,.055,.075,.035,.024,.028]),10));L['neg'].append(tubo([(cx+.10*s,0,z+.46),(cx+.21*s,0,z+.45)],[.016,.005],6))
     Mx=Matrix.Translation(P0)@Matrix.Rotation(rz,4,'Z')@Matrix.Scale(e,4)
     for k,mt in(('cas',mCas),('est',mEst),('rop',mRop),('piel',mPiel),('paja',mPaja),('neg',mNeg),('seda',mSeda),('oro',mOro)):v,f,u=une(L[k]);o=pon(geo('barca',v,f,mt,u));o.matrix_world=Mx;o.modifiers.new('e','EDGE_SPLIT').split_angle=.9
@@ -120,11 +120,11 @@ UB,VB=(.745,.79) if not MOVIL else (.52,.79);yb=S.camera.location.z*F_/((VB-HZ)*
 # ---------- peñasco y pino ----------
 def _roca(m):
     nz=m.n('SeparateXYZ',i={0:m.n('NewGeometry').outputs['Normal']}).outputs[2];z=m.n('SeparateXYZ',i={0:pos(m)}).outputs[2];a=rui(m,1.6,9,(1,1,.4),.8);b=rui(m,7,7,(1,1,.5),.5);h=atr(m,'hueco');k=m.ma('MULTIPLY_ADD',h,.6,m.ma('MULTIPLY',a,.55))
-    c=m.rampa(k,[(.30,'#030709'),(.46,'#0f1c22'),(.62,'#2a3d44'),(.80,'#5f726f'),(1.,'#a9ada0')]);mu=m.rampa(b,[(.3,'#0c2a1c'),(.55,'#2c6440'),(.72,'#7d9a52')]);c=m.mix(m.ma('MULTIPLY',mr(m,m.ma('MULTIPLY_ADD',b,.8,nz),.85,1.15),.9),c,mu);c=m.mix(mr(m,z,.35,.0),c,(.006,.012,.015,1))
-    return pr(m,Base_Color=c,Roughness=.8,Specular_IOR_Level=.3,Normal=bump(m,m.ma('MULTIPLY_ADD',b,.4,a),1.,.14))
-mRoca=mate('roca',_roca);iv,if_=ico(6)
+    c=m.rampa(k,[(.30,'#030709'),(.46,'#0f1c22'),(.62,'#2a3d44'),(.80,'#5f726f'),(1.,'#a9ada0')]);mu=m.rampa(b,[(.3,'#0b1d14'),(.55,'#22422c'),(.72,'#59693a')]);c=m.mix(m.ma('MULTIPLY',mr(m,m.ma('MULTIPLY_ADD',b,.8,nz),.98,1.32),.8),c,mu);c=m.mix(mr(m,z,.35,.0),c,(.006,.012,.015,1))
+    return pr(m,Base_Color=c,Roughness=.8,Specular_IOR_Level=.3,Normal=bump(m,m.ma('MULTIPLY_ADD',rui(m,26,6,(1,1,.6)),.22,m.ma('MULTIPLY_ADD',b,.45,a)),1.,.17))
+mRoca=mate('roca',_roca);iv,if_=ico(7)
 def penasco(c,e,sd):
-    p=iv*1.;lo=fbm(p[:,0]*1.1+sd,p[:,1]*1.1,p[:,2]*.8,3)-.5;ri=cresta(p[:,0]*1.6+sd*2+lo,p[:,1]*1.6,p[:,2]*.6+lo,5);ro=cresta(p[:,0]*3.6+sd,p[:,1]*3.6,p[:,2]*2.6,5);fi=fbm(p[:,0]*14,p[:,1]*14+sd,p[:,2]*9,3)-.5;es=np.abs(((p[:,2]*3.4+lo*3+sd)%1)-.5)*2;r=1+.8*lo+.95*(ri-.35)+.42*(ro-.35)+.09*fi+.10*(es-.5);V=p*r[:,None]*np.array(e)+np.array(c);pon(geo('pena',V,if_,mRoca,attr=dict(hueco=np.clip(ri*.8+ro*.5,0,1.2))));return V
+    p=iv*1.;lo=fbm(p[:,0]*1.1+sd,p[:,1]*1.1,p[:,2]*.8,3)-.5;ri=cresta(p[:,0]*1.6+sd*2+lo,p[:,1]*1.6,p[:,2]*.6+lo,5);ro=cresta(p[:,0]*3.6+sd,p[:,1]*3.6,p[:,2]*2.6,5);fi=fbm(p[:,0]*14,p[:,1]*14+sd,p[:,2]*9,3)-.5;es=np.abs(((p[:,2]*3.4+lo*3+sd)%1)-.5)*2;me_=cresta(p[:,0]*8+sd,p[:,1]*8,p[:,2]*5+lo*2,4)-.35;g2=np.abs(((p[:,2]*9+lo*7+ri*2)%1)-.5)*2;r=1+.8*lo+.80*(ri-.35)+.50*(ro-.35)+.16*me_+.07*fi+.13*(es-.5)+.05*(g2-.5);V=p*r[:,None]*np.array(e)+np.array(c);pon(geo('pena',V,if_,mRoca,attr=dict(hueco=np.clip(ri*.65+ro*.45+me_*.55,0,1.2))));return V
 B_=a_mundo
 def rel(u,v,y,dx=0,dy=0,dz=0):return tuple(B_(u,v,y)+Vector((dx,dy,dz)))
 yP=13.
@@ -138,7 +138,7 @@ else:
     RA=[(.30,[(.88,.605),(.80,.625),(.72,.63),(.64,.615)],[(.55,.7),(.8,.8),(1.,.7)]),(.44,[(.86,.51),(.80,.52),(.73,.505)],[(.65,.7),(1.,.75)]),(.62,[(1.02,.44)],[(1.,.8)]),(.70,[(.86,.41),(.78,.42),(.68,.40)],[(.6,.75),(1.,.8)]),(.84,[(.98,.35)],[(1.,.8)]),(1.,[(.74,.285),(.66,.29)],[(.2,.85),(1.,.8)])]
 VP=[penasco(*q) for q in PE]
 def _cor(m):
-    u,v=uvs(m);vo=m.n('TexVoronoi',feature='DISTANCE_TO_EDGE',i={0:m.n('Mapping',i={0:pos(m),'Scale':(1,1,.55)}).outputs[0],'Scale':26.}).outputs['Distance'];n=rui(m,9,7);c=m.rampa(m.ma('MULTIPLY_ADD',vo,1.6,m.ma('MULTIPLY',n,.5)),[(.2,'#080605'),(.36,'#241712'),(.55,'#4a3026'),(.85,'#7d5f4a')]);return pr(m,Base_Color=c,Roughness=.85,Normal=bump(m,m.ma('MULTIPLY_ADD',n,.3,m.ma('MULTIPLY',m.ma('MINIMUM',vo,.12),2)),1.,.10))
+    u,v=uvs(m);vo=m.n('TexVoronoi',feature='DISTANCE_TO_EDGE',i={0:m.n('Mapping',i={0:m.n('VectorMath',operation='ADD',i={0:pos(m),1:m.n('VectorMath',operation='SCALE',i={0:m.n('TexNoise',i={0:pos(m),'Scale':7.,'Detail':4.}).outputs[1],'Scale':.16}).outputs[0]}).outputs[0],'Scale':(1,1,.5)}).outputs[0],'Scale':34.}).outputs['Distance'];n=rui(m,9,7);c=m.rampa(m.ma('MULTIPLY_ADD',vo,.8,m.ma('MULTIPLY',n,.85)),[(.24,'#0d0a08'),(.42,'#2a1d17'),(.60,'#46342a'),(.85,'#77655a')]);return pr(m,Base_Color=c,Roughness=.85,Normal=bump(m,m.ma('MULTIPLY_ADD',n,.3,m.ma('MULTIPLY',m.ma('MINIMUM',vo,.12),2)),1.,.10))
 mCor=mate('corteza',_cor)
 def tronco(P_,r0,r1,sd,seg=36,nud=1.):
     v,f,u=tubo(P_,np.linspace(r0,r1,len(P_)),seg,False);c=np.repeat(P_,seg,0);d=v-c;k=1+nud*(.55*(fbm(v[:,0]*2.2+sd,v[:,1]*2.2,v[:,2]*2.2,4)-.5)+.16*(cresta(v[:,0]*6,v[:,1]*6+sd,v[:,2]*3,3)-.4));return c+d*k[:,None],f,u

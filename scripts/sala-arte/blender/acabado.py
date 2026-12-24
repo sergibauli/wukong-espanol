@@ -21,6 +21,7 @@ def revela(f,O):
         r=lee(O['rayos']);r=esc(bor(r,g('rayb',1.)),w,h);r=np.maximum(r,0);k=g('raypot',1.);L=r.mean(-1,keepdims=True);r=r*(L/np.percentile(L,97))**(k-1) if k!=1 else r;a=a+r*lin(O.get('rayc','#fff0c0'))*g('ray',1.)
     # resplandor en tres anchos
     u=g('umbral',1.);b=np.minimum(np.maximum(a-u,0),12);bl=sum(k*bor(b,w*s) for k,s in((.5,.003),(.32,.012),(.18,.045)));a=a+bl*g('bloom',.35)
+    if g('luces',0):L=bor(a.mean(-1,keepdims=True),w*.03);a=a/(1+g('luces',0)*np.maximum(L-.45,0))  # recoge las zonas grandes quemadas
     a=np.maximum(a*2**g('expo',0),0);v=agx(a,g('sat',1.2),g('pot',1.15))
     l=(v@np.array([.2126,.7152,.0722]))[...,None]
     if O.get('sombra'):q=np.array([int(O['sombra'][i:i+2],16)/255 for i in(1,3,5)]);v=v+(1-l)**3*g('ksombra',.12)*(q-.0)
@@ -33,12 +34,13 @@ def revela(f,O):
 if __name__=='__main__':
     f,out,WW,HH,KB=sys.argv[1:6];WW,HH,KB=int(WW),int(HH),int(KB);O=dict(a.split('=') for a in sys.argv[6:]);v=revela(f,O);im=Image.fromarray((v*255+.5).astype(np.uint8))
     if im.size!=(WW,HH):im=im.resize((WW,HH),Image.LANCZOS)
+    if O.get('suave'):im=im.filter(ImageFilter.GaussianBlur(float(O['suave'])))  # solo móvil: a 3x no se nota y baja el peso
     s=float(O.get('nit',.5))
     if s:im=im.filter(ImageFilter.UnsharpMask(1.1,int(s*100),2))
     if out.endswith('.png'):im.save(out);sys.exit()
-    lo,hi=20,95
+    lo,hi=5,95
     while hi-lo>1:
         q=(lo+hi)//2;b=io.BytesIO();im.save(b,'WEBP',quality=q,method=6)
-        if b.tell()<=KB*1024:lo=q
+        if b.tell()<=KB*1000:lo=q
         else:hi=q
-    im.save(out,'WEBP',quality=lo,method=6);print(out,im.size,'calidad',lo,os.path.getsize(out)//1024,'KB')
+    im.save(out,'WEBP',quality=lo,method=6);print(out,im.size,'calidad',lo,os.path.getsize(out)//1000,'KB')
