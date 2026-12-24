@@ -17,10 +17,14 @@ const HAN = /\p{Script=Han}/u;
 const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu;
 export const NUM_ZH = ["壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖", "拾", "拾壹", "拾贰", "拾叁", "拾肆", "拾伍"];
 
+// Las barras («adjetivo/adverbio») dejan partir la línea
+export const barras = (s) => s.replace(/(\p{L})\/(?=\p{L})/gu, "$1/\u200b");
+// La palabra más larga de un texto, para dar a la letra el tamaño que la deja entera
+const larga = (s) => Math.max(...s.split(/[\s/]+/).map((w) => w.length));
+
 // Texto con **negritas** y pronunciación «(VEIN-te)» resaltadas (sin emojis)
 export function Rico({ t }) {
-  const partes = String(t ?? "")
-    .replace(EMOJI, "")
+  const partes = barras(String(t ?? "").replace(EMOJI, ""))
     .split(/(\*\*[^*]+\*\*|«[^»]+»|"[^"]+"|“[^”]+”|\([A-Za-zÁÉÍÓÚÑáéíóúñ-]*[A-ZÁÉÍÓÚÑ]{2,}[A-Za-zÁÉÍÓÚÑáéíóúñ-]*\))/g);
   return partes.map((p, i) =>
     /^\*\*.+\*\*$/.test(p) ? (
@@ -102,7 +106,8 @@ function FichaVocab({ x, tr, i, placa }) {
   const color = colorDe(x);
   const palabra = sinParentesis(x.term);
   const notas = [...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => m[1]).filter((n) => n.toLowerCase() !== palabra.toLowerCase());
-  const emoji = dibujoDe(x);
+  // «ratón» es también el animal: sin el chino del aparato (鼠标), no se enseña el de ordenador
+  const emoji = /^ratón$/i.test(palabra) && tr && !tr.includes("鼠标") ? null : dibujoDe(x);
   return (
     <Volteable
       cara="un34t-ficha"
@@ -185,7 +190,7 @@ function Cambio({ x, tr, z, i }) {
   return (
     <Volteable
       cara="un34t-cambio"
-      style={{ "--i": i, "--c": Math.max(de.length, a.length) }}
+      style={{ "--i": i, "--c": Math.max(de.length, a.length), "--w": Math.max(larga(de), larga(a)) }}
       onToque={() => speak(a)}
       aria-label={`${de} → ${a}. Toca para escuchar`}
       es={
@@ -318,7 +323,7 @@ function Definicion({ x: item, tr, z, i }) {
   return (
     <Volteable
       cara="un34t-uso"
-      style={{ "--i": i, "--p": Math.max(...limpio(x.term).split(/[\s/]+/).map((w) => w.length)) }}
+      style={{ "--i": i, "--p": larga(limpio(x.term)) }}
       onToque={() => {
         speak(tocada.current || sinParentesis(x.term).replace(/\s*[+[].*$/, ""));
         tocada.current = null;
@@ -441,8 +446,10 @@ export function TablaConj({ filas }) {
         ))}
       </div>
     );
+  // En el teléfono, la que no cabe se apila: una ficha por fila, cada celda con su rótulo
+  const apilada = cab.reduce((suma, _, i) => suma + Math.max(92, ...filas.map((r) => 20 + larga(limpio(r[i]).replace(/\p{Script=Han}/gu, " ")) * 9.3)), 0) > 300;
   return (
-    <div className="ud-tabla-marco gx-tabla-marco">
+    <div className={`ud-tabla-marco gx-tabla-marco ${apilada ? "un34t-apilada" : ""}`}>
       <table className="ud-tabla gx-tabla">
         <thead>
           <tr>
@@ -462,7 +469,7 @@ export function TablaConj({ filas }) {
                     <Rico t={c} />
                   </th>
                 ) : (
-                  <td key={n}>
+                  <td key={n} data-rotulo={limpio(cab[n])}>
                     <Celda c={c} />
                   </td>
                 ),
@@ -476,10 +483,12 @@ export function TablaConj({ filas }) {
 }
 
 function Pares({ items, trs }) {
+  // Lo que pide la pareja más ancha: su etiqueta y la palabra más larga de su papel
+  const pide = Math.max(...items.map((x) => Math.max(84, 32 + Math.min(120, larga(limpio(x.term)) * 20.4)) + 38 + larga(limpio(x.def).replace(/\p{Script=Han}/gu, " ")) * 13));
   return (
-    <div className="gx-pares">
+    <div className="gx-pares" style={{ "--l": Math.ceil(pide) }}>
       {items.map((x, i) => (
-        <div key={i} className={`gx-par ${x.def ? "" : "solo"}`} style={{ "--i": i, "--c": Math.max(...limpio(x.term).split(/\s+/).map((w) => w.length)) }}>
+        <div key={i} className={`gx-par ${x.def ? "" : "solo"}`} style={{ "--i": i, "--c": larga(limpio(x.term)) }}>
           <b>
             <Rico t={x.term} />
           </b>

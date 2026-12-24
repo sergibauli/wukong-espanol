@@ -79,7 +79,7 @@ export function crearMundo(lienzo, nivel, guion, quieto) {
   const capas = M.capas.map(([x, y, z]) => ({ x, y, z, l: tenible(de(x), 0, 0, M.contraste, tinta) }));
   const nubes = M.nubes.map((x) => tenible(de(x), 0, 0, M.contraste, tinta));
   const suelta = (x) => tenible(de(x), 0, 0, M.contraste, tinta);
-  const vida = M.vida.map(([x, , y, t, dur], i) => ({ a: suelta(`${x}-a`), b: suelta(`${x}-b`), y, t, dur, f: i * 0.41 + 0.12 }));
+  const vida = M.vida.map(([x, y, t, dur], i) => ({ a: suelta(`${x}-a`), b: suelta(`${x}-b`), y, t, dur, f: i * 0.41 + 0.12 }));
   const fijos = M.fijos.map(([x, px, t]) => ({ i: de(x), px, t }));
   const camina = M.camina && { i: suelta(M.camina[0]), d: M.camina };
   const navega = M.navega && { i: suelta(M.navega[0]), d: M.navega };

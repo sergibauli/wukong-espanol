@@ -19,7 +19,7 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
 .bt34 :is(h1, h2, h3, p, ol, ul) { margin: 0; padding: 0; list-style: none; }
 .bt34 [lang="zh-CN"] { font-weight: 450; }
 .bt34 svg { flex: none; }
-.bt34 :is(button, a, input, select, [tabindex="0"]):focus-visible { outline: 3px solid #ffdc8f; outline-offset: 2px; }
+.bt34 :is(button, a, input, select, [tabindex="0"]):focus-visible { outline: 3px solid #fff; outline-offset: 3px; filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 2px #000); }
 .bt34-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Un color de laca por nivel: jade, bermellón, azul y violeta */
 .bt34 [data-k="A2"] { --k1: #8d1813; --k2: #5a0c0a; --arte: url("../../public/theme/botica/abierto-A2.webp"); --laca: url("../../public/theme/botica/cajon-A2.webp"); }
@@ -36,7 +36,7 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
   border: 9px solid transparent; background: var(--papel) padding-box; border-image: url("../../public/theme/botica/etiqueta.webp") 36 fill / 9px stretch; filter: drop-shadow(0 4px 7px #0008); }
 .bt34-buscar svg { color: var(--rojo); }
 .bt34 .bt34-buscar input { flex: 1; min-width: 0; height: 40px; font-size: 20px; font-weight: 600; outline: none; appearance: none; }
-.bt34 .bt34-buscar input:focus-visible { outline: none; } .bt34-buscar input::placeholder { color: #74502c; font-weight: 500; opacity: 1; } .bt34-buscar input::-webkit-search-cancel-button { display: none; }
+.bt34 .bt34-buscar input:focus-visible { outline: none; filter: none; } .bt34-buscar input::placeholder { color: #74502c; font-weight: 500; opacity: 1; } .bt34-buscar input::-webkit-search-cancel-button { display: none; }
 .bt34-buscar:focus-within { filter: drop-shadow(0 0 12px #ffc65a99) drop-shadow(0 4px 7px #0008); }
 .bt34-buscar button { display: grid; place-items: center; width: 44px; height: 44px; margin: -2px 0; border-radius: 10px; }
 
@@ -304,5 +304,16 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
 .bt34[data-modo="movil"] .bt34-accesos { justify-self: stretch; } .bt34[data-modo="movil"] .bt34-accesos button { flex: 1; min-width: 0; min-height: 50px; grid-auto-flow: column; justify-content: center; align-items: center; gap: 6px; padding: 4px; border-radius: 16px; line-height: 1.15; } .bt34[data-modo="movil"] .bt34-accesos button [lang] { display: block; font-size: 13px; } .bt34[data-modo="movil"] .bt34-accesos u { right: 3px; top: -7px; }
 .bt34[data-modo="movil"] .bt34-placa-tema { gap: 10px; width: calc(100% - 20px); justify-content: center; } .bt34[data-modo="movil"] .bt34-abre-tema { padding: 7px 16px 9px; } .bt34[data-modo="movil"] .bt34-abre-tema > [lang] { font-size: 27px; } .bt34[data-modo="movil"] .bt34-abre-tema strong { font-size: 17px; } .bt34[data-modo="movil"] .bt34-flecha { width: 48px; height: 48px; }
 .bt34[data-teclado] :is(.bt34-pie, .bt34-placa-tema) { display: none; }
-@media (max-height: 640px) { .bt34-pie .bt34-lunas p { display: none; } .bt34[data-modo="movil"] .bt34-del-dia small { display: none; } } @media (max-height: 500px) { .bt34 .bt34-del-dia { display: none; } }
+@media (max-height: 640px) { .bt34-pie .bt34-lunas p { display: none; } .bt34[data-modo="movil"] .bt34-del-dia small { font-size: 13px; line-height: 1.15; } .bt34[data-modo="movil"] .bt34-del-dia b { font-size: 20px; } } @media (max-height: 500px) { .bt34 .bt34-del-dia { display: none; } }
 @media (prefers-reduced-motion: reduce) { .bt34 *, .bt34 *::before, .bt34 *::after { animation: none !important; transition: none !important; } }
+/* Retoques de la revisión */
+.bt34-etiqueta > [lang] { flex-shrink: 0; }
+.bt34[data-modo="movil"] .bt34-cajon:not(.is-tema) .bt34-etiqueta[data-t] { height: 69px; border-width: 6px; } .bt34[data-modo="movil"] .bt34-cajon:not(.is-tema) .bt34-etiqueta[data-t] b { font-size: 14px; line-height: 1.05; padding-bottom: 0; } .bt34[data-modo="movil"] .bt34-cajon:not(.is-tema) .bt34-etiqueta[data-t] ~ .bt34-tirador { bottom: -13px; }
+.bt34-mandos { position: relative; z-index: 4; } /* el pincel pasa por detrás de los botones */
+.bt34-abc::before { content: ""; position: absolute; inset: 0 0 0 -12px; }
+.bt34[data-modo="pc"]:not([data-salon]) .bt34-letrero h1 { padding: 6px 16px; border-radius: 24px; background: #0e0a20b8; }
+@media (max-width: 380px) { .bt34[data-modo="movil"] .bt34-abre-tema > [lang] { font-size: 22px; } .bt34[data-modo="movil"] .bt34-accesos button { gap: 3px; font-size: 14px; padding: 4px 2px; } .bt34[data-modo="movil"] .bt34-accesos svg { width: 16px; } .bt34[data-modo="movil"] .bt34-cajon:not(.is-tema) .bt34-etiqueta[data-t="s"] b { font-size: 13px; letter-spacing: -.03em; } }
+@media (max-height: 640px) { .bt34[data-modo="movil"] .bt34-pie { row-gap: 10px; } }
+@media (max-height: 560px) { .bt34-vacio { padding: 12px 16px; font-size: 16px; } .bt34-vacio img { display: none; } .bt34-vacio .bt34-oro { margin-top: 10px; } }
+/* Móvil tumbado: la palabra a la izquierda, lo que significa a la derecha */
+@media (max-height: 500px) and (min-width: 600px) { .bt34-encima .bt34-papel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: max-content max-content auto; column-gap: 26px; align-content: start; } .bt34-encima .bt34-papel > * { grid-column: 2; } .bt34-encima .bt34-papel > .bt34-cab { grid-column: 1; grid-row: 1; } .bt34-encima .bt34-papel > .bt34-mandos { grid-column: 1; grid-row: 2; align-self: start; } .bt34-encima .bt34-papel > .bt34-usos { grid-row: 1 / span 3; } .bt34-encima .bt34-papel > :nth-child(n+4) { grid-column: 1 / -1; } .bt34 .bt34-encima .bt34-papel > .bt34-cab { min-height: max-content; padding-right: 0; } .bt34 .bt34-encima .bt34-cab h2 { font-size: 30px; } .bt34 .bt34-encima .bt34-cab h2[data-t] { font-size: 23px; } .bt34-encima .bt34-usos { container-type: inline-size; } .bt34-encima .bt34-calco span { width: min(72px, calc((100cqw - 16px) / var(--n))); font-size: calc(min(72px, (100cqw - 16px) / var(--n)) * .8); } .bt34-encima .bt34-tesoro { right: auto; left: 38%; top: -34px; width: 84px; } }

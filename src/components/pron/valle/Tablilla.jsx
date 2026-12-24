@@ -74,8 +74,8 @@ export function Cumbre({ silaba, aciertos, total, dominada, propia, siguiente, o
       {dominada && <p>Una linterna nueva sube en tu valle. <Zh>山谷里升起一盏新灯</Zh></p>}
       {!dominada && <p>Con 7 de cada 10 queda dominada. <Zh>达到70%即可掌握</Zh></p>}
       <div className="ve35-fila">
-        <button type="button" className="ve35-boton is-oro" onClick={onSiguiente}>Seguir con «{siguiente}» <Zh>下一个音节</Zh></button>
-        <button type="button" className="ve35-boton" onClick={onRepetir}>Repetir <Zh>再练一次</Zh></button>
+        <button type="button" className={`ve35-boton${dominada ? " is-oro" : ""}`} onClick={onSiguiente}>Seguir: «{siguiente}» <Zh>下一个</Zh></button>
+        <button type="button" className={`ve35-boton${dominada ? "" : " is-oro"}`} onClick={onRepetir}>Repetir <Zh>再练</Zh></button>
       </div>
     </Marco>
   );

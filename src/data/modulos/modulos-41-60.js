@@ -3832,7 +3832,7 @@ No confundas el imperativo con el presente de indicativo. El imperativo de "habl
 • estudiar → ¡Estudie!
 • trabajar → ¡Trabaje!
 • cantar → ¡Cante!
-• bailar → ¡Baille!
+• bailar → ¡Baile!
 
 🔹 VERBOS -ER/-IR: quita la -ER/-IR, añada -A
 • comer → ¡Coma!
@@ -3868,7 +3868,7 @@ El imperativo de "usted" se forma usando la tercera persona del singular del sub
 • estudiar (学习) → ¡Estudie! (您学习！)
 • trabajar (工作) → ¡Trabaje! (您工作！)
 • cantar (唱歌) → ¡Cante! (您唱！)
-• bailar (跳舞) → ¡Baille! (您跳！)
+• bailar (跳舞) → ¡Baile! (您跳！)
 
 🔹 -ER/-IR动词：去掉-ER/-IR，加上-A
 • comer (吃) → ¡Coma! (您吃！)
@@ -22631,7 +22631,7 @@ OTROS SÍNTOMAS:
         descripcion: `🔹 ASIGNATURAS COMUNES:
 
 • matemáticas
-• lengua / lengua española = Spanish language
+• lengua / lengua española
 • inglés
 • ciencias
 • historia

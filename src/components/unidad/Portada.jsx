@@ -2,10 +2,11 @@
 // `portadaDe` decide qué parte de la lámina sube al cartel (título, regla y frase de entrada) y qué queda como contenido.
 import * as React from "react";
 import { ArrowRightIcon } from "lucide-react";
+import { speak } from "../lesson/fx.js";
 import { Volteable } from "../ui/Volteable.jsx";
 import { EJEMPLOS, tipoLista } from "./teoria-tipos.js";
 import { Luna, Nudo } from "./Adornos.jsx";
-import { Rico, frase, limpio, partirTitulo } from "./GuiaBloques.jsx";
+import { Rico, barras, frase, limpio, partirTitulo } from "./GuiaBloques.jsx";
 
 const AVISOS = { note: "Ojo", tip: "Consejo", error: "Error típico" };
 
@@ -44,9 +45,6 @@ export function portadaDe(l) {
   return { titulo: titulo || l.t.titulo, zh: titulo ? zh : l.t.tituloChino, regla, dice, tipo, resto };
 }
 
-// Las barras («adjetivo/adverbio») dejan partir la línea
-const barras = (s) => s.replace(/(\p{L})\/(?=\p{L})/gu, "$1/\u200b");
-
 // Un titular no deja solas en una línea las palabras cortas: «de superioridad», «- TÚ (informal)»
 const titular = (s) =>
   barras(
@@ -61,11 +59,14 @@ const titular = (s) =>
       .join(" "),
   );
 
-const LARGA = (s) => Math.max(...titular(s).split(/[ \u200b]+/).map((w) => w.length));
+// Ancho, en «em», de lo más largo que no se puede partir: una «m» ocupa casi el triple que una «i»
+const ANCHOS = [[/[mwMW]/, 1], [/\p{Lu}/u, 0.76], [/[fijlrtíï\s.,:;¡!()/-]/, 0.42]];
+const LARGA = (s) => Math.max(...titular(s).split(/[ \u200b]+/).map((w) => [...w].reduce((n, l) => n + (ANCHOS.find(([r]) => r.test(l))?.[1] ?? 0.65), 0))).toFixed(2);
 
 /** Portada de un punto: un cartel de cine. El título en oro, enorme, y Wukong: en la puerta de luna los puntos impares; al otro lado, de cerca y ante un abanico, los pares. */
 export function Portada({ t, dice, tipo, n }) {
   const letras = limpio(t.titulo).length;
+  const saludo = dice?.es || "¡Vamos a verlo juntos!";
   return (
     <header className="un34t-portada" data-comp={n % 2 ? "abanico" : "luna"} data-tipo={tipo} data-largo={letras > 44 ? "3" : letras > 26 ? "2" : "1"} data-doble="" style={{ "--p": LARGA(t.titulo) }}>
       <div className="un34t-heroe" aria-hidden="true">
@@ -85,7 +86,7 @@ export function Portada({ t, dice, tipo, n }) {
           </p>
         )}
         <div className="un34t-presenta">
-          <Volteable as="p" cara="un34t-portada__dice" es={<Rico t={barras(dice?.es || "¡Vamos a verlo juntos!")} />} zh={dice ? (dice.zh ? limpio(dice.zh) : null) : "我们一起来看看吧！"} />
+          <Volteable as="p" cara="un34t-portada__dice" onToque={() => speak(limpio(saludo))} es={<Rico t={saludo} />} zh={dice ? (dice.zh ? limpio(dice.zh) : null) : "我们一起来看看吧！"} />
         </div>
       </div>
     </header>
@@ -148,7 +149,13 @@ function Formula({ t }) {
         </b>
       ),
     );
-  if (!/(^|\s)-\p{Lu}/u.test(t)) return <Rico t={t} />;
+  // En una sola pieza, para que una palabra citada siga en su renglón
+  if (!/(^|\s)-\p{Lu}/u.test(t))
+    return (
+      <span>
+        <Rico t={t} />
+      </span>
+    );
   return t.split(", ").map((tramo, k) => (
     <span key={k} className="grupo">
       {k > 0 && (
@@ -185,7 +192,7 @@ export function CabeceraCapitulo({ p, n, titulo, semilla }) {
   // «Usos principales de POR»: la palabra que se estudia, en grande
   const clave = !p.regla && !titulo && (limpio(p.titulo).match(/(?<!\p{L})\p{Lu}{2,9}(?!\p{L})/u) || [])[0];
   return (
-    <header ref={cab} className="un34t-cap__cab" data-doble="" data-telon={telon} data-pieza={p.regla ? "regla" : clave ? "clave" : titulo ? undefined : "nada"}>
+    <header ref={cab} className="un34t-cap__cab" data-doble="" data-telon={telon} data-largo={titulo && limpio(titulo).length > 34 ? "" : undefined} data-pieza={p.regla ? "regla" : clave ? "clave" : titulo ? undefined : "nada"}>
       <span className={`un34t-telon ${telon}`} aria-hidden="true">
         {telon === "luna" && <Luna />}
       </span>
@@ -194,7 +201,7 @@ export function CabeceraCapitulo({ p, n, titulo, semilla }) {
           {n + 1}
         </span>
         <div>
-          <h4>{titular(titulo || "Para empezar")}</h4>
+          <h4 style={{ "--p": LARGA(titulo || "Para empezar") }}>{titular(titulo || "Para empezar")}</h4>
           {zh && (
             <p className="zhx" lang="zh">
               {limpio(zh)}
