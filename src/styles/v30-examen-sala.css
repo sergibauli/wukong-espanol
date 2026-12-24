@@ -98,7 +98,7 @@
 }
 
 /* Durante el examen, fuera lo que flota encima de la hoja: mascota, nieve y guirnalda (vuelven al salir) */
-html:has(.exs-marco) :is(.mf, .nv-nieve, .nv-guirnalda) { display: none !important; }
+html:has(.exs-marco) :is(.nv-nieve, .nv-guirnalda) { display: none !important; }
 /* En móvil la barra de la app deja sitio a la del examen (también con la barra «nativa» de pantallas táctiles) */
 @media (max-width: 760px) {
   html.hay-sx-bnav.hay-sx-bnav > body .bottom-nav.in-barra, html.hay-sx-bnav.hay-sx-bnav > body .in-mas, html.hay-sx-bnav.hay-sx-bnav > body > .m3-nav { display: none !important; }

@@ -67,7 +67,7 @@
 .xm-root .xm-stage { gap: 16px 20px; }
 .xm-root .xm-plegar { display: none; }
 .xm-root .xm-q-foot { flex-wrap: wrap; } .xm-root .xm-q-foot .xm-btn { padding-inline: 14px; }
-html:has(.xm-root) :is(.mf, .nv-nieve, .nv-guirnalda) { display: none !important; } /* nada encima de las respuestas */
+html:has(.xm-root) :is(.nv-nieve, .nv-guirnalda) { display: none !important; } /* nada encima de las respuestas */
 .xm-root .xm-scroll { margin: 0; min-width: 0; }
 .xm-root .xm-scroll-paper { padding: 18px 22px; }
 .xm-root .xm-scroll-head { padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #ead9ae; }

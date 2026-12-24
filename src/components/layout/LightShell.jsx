@@ -23,7 +23,7 @@ import { IconoMaterial } from "../app/IconoMaterial.jsx";
 import { BarraNavegacionApp, HojaMasApp, MenuDesbordamiento, TirarParaRecargar, BotonContinuar, SECCIONES_MAS, useElevacionBarra } from "../app/CapaApp.jsx";
 import { SnackbarApp } from "../app/Snackbar.jsx";
 import { iniciarOndaTactil } from "../app/ondaTactil.js";
-import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado } from "./marco.js";
+import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado, Ranura } from "./marco.js";
 import { TITULO_RAIZ } from "./destinos.js";
 import { MarcoLateral } from "./MarcoLateral.jsx";
 import { MarcoBarra } from "./MarcoBarra.jsx";
@@ -258,7 +258,13 @@ const confirmarSalida = () => {
   }
 };
 
-export function LightShell({ children, legacy = false, stage = false }) {
+// El marco lo monta App una sola vez; un <LightShell> dentro de otro (las páginas que ya lo llevaban) solo pinta su contenido
+const DentroDelMarco = React.createContext(false);
+export function LightShell(props) {
+  return React.useContext(DentroDelMarco) ? <>{props.children}</> : <Marco {...props} />;
+}
+
+function Marco({ children, legacy = false, stage = false }) {
   React.useEffect(() => {
     const set = () => document.documentElement.setAttribute("data-cielo", skyNow());
     set();
@@ -385,6 +391,7 @@ export function LightShell({ children, legacy = false, stage = false }) {
             <LogOutIcon size={18} strokeWidth={2.6} />
             <span>Salir</span>
           </button>
+          <Ranura nombre="mono" />
           <MenuDesbordamiento />
         </div>
         <Guirnalda />
@@ -422,7 +429,9 @@ export function LightShell({ children, legacy = false, stage = false }) {
           </a>
         </nav>
         )}
-        <main key={pathname} ref={mainRef} className={`app-pantalla ${juego ? "game-bg" : ""}`} style={{ minWidth: 0 }}>{stage ? <div className="app-stage">{children}</div> : children}</main>
+        <main key={pathname} ref={mainRef} className={`app-pantalla ${juego ? "game-bg" : ""}`} style={{ minWidth: 0 }}>
+          <DentroDelMarco.Provider value={true}>{stage ? <div className="app-stage">{children}</div> : children}</DentroDelMarco.Provider>
+        </main>
       </div>
       {createPortal(
         marcoApp ? (
