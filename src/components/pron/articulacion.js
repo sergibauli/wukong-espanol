@@ -92,7 +92,7 @@ export const FONEMAS = {
 
 /* ---------- Las 22 familias: rótulos y secuencia ---------- */
 const lugar = { labios: ["Labio con labio", "双唇"], labiodental: ["Labio con dientes", "上齿与下唇"], dental: ["Lengua con dientes", "舌尖抵上齿背"], inter: ["Lengua entre los dientes", "舌尖在上下齿间"], alveolar: ["Lengua con la encía", "舌尖对上齿龈"], palatal: ["Lengua con el paladar", "舌面抵硬腭"], velar: ["Fondo de la lengua", "舌根对软腭"], vocal: ["Sin consonante", "只发元音"] };
-const modo = { explosion: ["cierra y suelta", "闭合后爆破"], roce: ["el aire roza", "气流摩擦"], nariz: ["sale por la nariz", "气流从鼻腔出"], lados: ["sale por los lados", "气流从舌两侧出"], toque: ["un solo golpe", "弹一下"], vibra: ["golpea varias veces", "连续颤动"], africada: ["cierra y luego roza", "先闭合再摩擦"], ks: ["primero k, luego s", "先k后s"], muda: ["la h no suena", "h不发音"] };
+const modo = { explosion: ["cierra y suelta", "闭合后爆破"], roce: ["el aire roza", "气流摩擦"], nariz: ["sale por la nariz", "气流从鼻腔出"], lados: ["sale por los lados", "气流从舌两侧出"], toque: ["un solo golpe", "弹一下"], vibra: ["golpea varias veces", "连续颤动"], africada: ["cierra y luego roza", "先闭合再摩擦"], ks: ["primero k, luego s", "先k后s"], vocal: ["el aire sale libre", "气流畅通"], muda: ["la h no suena", "h不发音"] };
 const F = (c, l, m) => ({ c, lugar: lugar[l], modo: modo[m] });
 export const ARTICULACION = {
   b: F(["b"], "labios", "explosion"),
@@ -117,6 +117,7 @@ export const ARTICULACION = {
   l: F(["l"], "alveolar", "lados"),
   "ll-y": F(["ʝ"], "palatal", "roce"),
   h: F([], "vocal", "muda"),
+  vocales: F([], "vocal", "vocal"),
 };
 export const sonora = (id) => (ARTICULACION[id]?.c.length ? ARTICULACION[id].c.every((c) => FONEMAS[c].son) : true);
 

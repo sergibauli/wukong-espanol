@@ -47,6 +47,22 @@ const FAMILIA_H = {
   silabas: ["ha", "he", "hi", "ho", "hu"].filter((s) => SILABAS[s]).map(silabaDelTemplo),
 };
 
+// Lo primero de todo: las cinco vocales solas (audio: scripts/vocales-pron.py)
+const vocal = (s, [ej, ...mas]) => ({ s, ej: ej[0], ejZh: ej[1], palabras: mas.map(([es, zh]) => ({ es, zh })), frases: [], propio: true });
+const FAMILIA_VOCALES = {
+  id: "vocales",
+  titulo: "Vocales",
+  tituloZh: "元音",
+  dificil: false,
+  silabas: [
+    vocal("a", [["casa", "房子；家"], ["mapa", "地图"], ["agua", "水"], ["árbol", "树"]]),
+    vocal("e", [["leche", "牛奶"], ["mesa", "桌子"], ["elefante", "大象"], ["espejo", "镜子"]]),
+    vocal("i", [["cine", "电影院"], ["silla", "椅子"], ["iglesia", "教堂"], ["invierno", "冬天"]]),
+    vocal("o", [["ojo", "眼睛"], ["oso", "熊"], ["foto", "照片"], ["ocho", "八"]]),
+    vocal("u", [["luna", "月亮"], ["uva", "葡萄"], ["fruta", "水果"], ["música", "音乐"]]),
+  ],
+};
+
 // Corregida: pista por familia, ejemplos que llevan la sílaba y nada que no exista (correcciones.js)
 const pares = (lista) => lista.map(([es, zh]) => ({ es, zh }));
 // En «guerra» o «guitarra» la u no suena: no sirven para practicar «gu»
@@ -58,7 +74,7 @@ function corregirSilaba(f, s) {
 }
 const corregir = (f) => ({ ...f, pista: PISTAS[f.id][0], consejoZh: PISTAS[f.id][1], tituloZh: TITULOS_ZH[f.id] || f.tituloZh, silabas: f.silabas.map((s) => corregirSilaba(f, s)) });
 
-export const FAMILIAS = [...BASE.map((f) => (f.id === "ge-gi-j" ? { ...f, silabas: [...EXTRA_GGJ, ...f.silabas] } : f)), FAMILIA_H].map(corregir);
+export const FAMILIAS = [FAMILIA_VOCALES, ...BASE.map((f) => (f.id === "ge-gi-j" ? { ...f, silabas: [...EXTRA_GGJ, ...f.silabas] } : f)), FAMILIA_H].map(corregir);
 
 // Todo el material de una sílaba: palabras, frases y textos (sin repetir)
 export function materialDe(silaba) {

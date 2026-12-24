@@ -1366,7 +1366,7 @@
       "zh": "炖菜"
      },
      {
-      "es": "guino",
+      "es": "guiño",
       "zh": "眨眼"
      }
     ],
@@ -2965,8 +2965,8 @@
    },
    {
     "s": "ri",
-    "ej": "arisa",
-    "ejZh": "（arisa）",
+    "ej": "periódico",
+    "ejZh": "报纸",
     "palabras": [
      {
       "es": "risa",
@@ -3921,10 +3921,6 @@
     "ejZh": "考试",
     "palabras": [
      {
-      "es": "xaxó",
-      "zh": "一种小蛋糕"
-     },
-     {
       "es": "xantato",
       "zh": "黄原酸盐"
      },
@@ -3947,8 +3943,8 @@
     ],
     "frases": [
      {
-      "es": "El xaxó es dulce.",
-      "zh": "这种蛋糕是甜的。"
+      "es": "El examen es fácil.",
+      "zh": "考试很容易。"
      },
      {
       "es": "La xantina es natural.",
@@ -3966,10 +3962,6 @@
       "zh": "氙气"
      },
      {
-      "es": "xerox",
-      "zh": "复印"
-     },
-     {
       "es": "xenofobia",
       "zh": "排外"
      },
@@ -3980,6 +3972,10 @@
      {
       "es": "exequias",
       "zh": "葬礼"
+     },
+     {
+      "es": "boxeo",
+      "zh": "拳击"
      }
     ],
     "frases": [
@@ -3988,8 +3984,8 @@
       "zh": "氙是一种气体。"
      },
      {
-      "es": "Hago una xerox.",
-      "zh": "我复印一份。"
+      "es": "Me gusta el boxeo.",
+      "zh": "我喜欢拳击。"
      }
     ]
    },
@@ -4036,20 +4032,16 @@
    },
    {
     "s": "xo",
-    "ej": "boxeo",
-    "ejZh": "拳击",
+    "ej": "saxofón",
+    "ejZh": "萨克斯管",
     "palabras": [
-     {
-      "es": "xocolatl",
-      "zh": "巧克力（古语）"
-     },
-     {
-      "es": "xochil",
-      "zh": "花（墨西哥用语）"
-     },
      {
       "es": "xoloitzcuintle",
       "zh": "墨西哥无毛犬"
+     },
+     {
+      "es": "exótico",
+      "zh": "异国情调的"
      }
     ],
     "frases": [
@@ -4058,32 +4050,16 @@
       "zh": "墨西哥无毛犬是一种狗。"
      },
      {
-      "es": "Xochil es una flor.",
-      "zh": "Xochil 是一种花。"
+      "es": "Toco el saxofón.",
+      "zh": "我吹萨克斯。"
      }
     ]
    },
    {
     "s": "xu",
-    "ej": "exuso",
-    "ejZh": "（exuso）",
+    "ej": "exuberante",
+    "ejZh": "茂盛的",
     "palabras": [
-     {
-      "es": "xupé",
-      "zh": "一种甜点"
-     },
-     {
-      "es": "xucro",
-      "zh": "未驯服的"
-     },
-     {
-      "es": "xuglar",
-      "zh": "游吟诗人"
-     },
-     {
-      "es": "exuberante",
-      "zh": "茂盛的"
-     },
      {
       "es": "exudar",
       "zh": "渗出"
@@ -4091,16 +4067,16 @@
      {
       "es": "exultar",
       "zh": "欢欣鼓舞"
+     },
+     {
+      "es": "exuberancia",
+      "zh": "茂盛"
      }
     ],
     "frases": [
      {
-      "es": "El xupé es muy dulce.",
-      "zh": "这种甜点很甜。"
-     },
-     {
-      "es": "El caballo es xucro.",
-      "zh": "这匹马未驯服。"
+      "es": "La selva es exuberante.",
+      "zh": "丛林很茂盛。"
      }
     ]
    }
