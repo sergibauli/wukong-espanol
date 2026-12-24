@@ -13,4 +13,4 @@
   html:not(.app-nativa) .ruta-unit .ex-bloqueado .rt34-pabellon { --pb: clamp(330px, 26vw, 386px); }
 }
 /* Las láminas bajas se funden con el tramo siguiente en vez de acabar en un corte recto */
-.rt34-lam.baja > img { -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 98%); mask-image: linear-gradient(180deg, #000 68%, transparent 98%); }
+.rt34-lam.baja > img { -webkit-mask-image: linear-gradient(180deg, #000 54%, transparent 76%); mask-image: linear-gradient(180deg, #000 54%, transparent 76%); }
