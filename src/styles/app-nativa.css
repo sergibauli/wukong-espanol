@@ -53,9 +53,8 @@ html.app-nativa.es-tactil :is(button, .jd-card, .app-vibra):active:not(:disabled
   html.app-nativa body .light-page { min-height: 100vh; min-height: 100dvh; }
 
   /* la barra ya tiene «←»: fuera las píldoras «volver» repetidas de cada cabecera (y «Inicio» en las pestañas) */
-  html:is(.app-nativa, .es-app, :not(.marco-app)) body .light-page :is(.dx-volver, .jh-volver, .sh-back, .pv-volver, .jeu-volver, .v14j-volver) { display: none !important; }
+  html:is(.app-nativa, .es-app, :not(.marco-app)) body .light-page :is(.dx-volver, .jh-volver, .sh-back, .pv-volver, .v14j-volver) { display: none !important; }
   /* sin esa píldora, la cabecera de «elegir unidad» de los juegos no necesita el hueco de arriba */
-  html:is(.app-nativa, .es-app, :not(.marco-app)) body .light-page .jeu.jeu .jeu-hero { padding-top: 16px; }
 
   /* el contenido termina por encima de la barra; el Rey Mono flotante, justo encima */
   html.es-app:not(.marco-app) body .light-page main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
