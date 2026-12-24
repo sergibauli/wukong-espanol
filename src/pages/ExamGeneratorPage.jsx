@@ -282,7 +282,7 @@ export default function ExamGeneratorPage() {
                       <button key={nivel} type="button" aria-pressed={!!porNivel[nivel]} style={{ "--nivel": COLOR_NIVEL[nivel] }} onClick={() => alternarNivel(nivel)}
                         aria-label={`${nivel}: ${porNivel[nivel]} de ${deNivel(nivel).length} unidades · 单元`}>
                         <b>{nivel}</b>
-                        <small>{porNivel[nivel]} de {deNivel(nivel).length} <span lang="zh">单元</span></small>
+                        <small>{porNivel[nivel]}<span className="de34-de"> de </span><span className="de34-barra">/</span>{deNivel(nivel).length} <span lang="zh">单元</span></small>
                       </button>
                     ))}
                   </div>

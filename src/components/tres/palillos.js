@@ -296,23 +296,21 @@ function formaPalillo(ancho, largo, grueso, fino = 5) {
   return g;
 }
 
-/** El palillo que sale: más ancho, con todo el examen escrito de arriba abajo. El reverso va sin letras. */
+/** El palillo que sale: más ancho, con todo el examen escrito de arriba abajo. Las dos caras van escritas: al girar siempre se lee. */
 const EA = 0.2, EL = 1.14;
 function pintarElegido(x, W, H, { niveles, total, minutos, destrezas }) {
   x.setTransform(1, 0, 0, 1, 0, 0);
   const u = H / EL, F = W / 2, ax = F / EA / u, colores = niveles.map((n) => ACENTOS[n] || ACENTOS.A1), paso = niveles.length > 2 ? 0.082 : 0.108;
   const alto = (0.115 + niveles.length * paso) * u;
-  for (const px of [0, F]) {
-    pintarBambu(x, px, 0, F, H, 77 + px);
-    pintarPunta(x, px, 0, F, alto, colores[colores.length - 1], 4);
-    colores.slice(0, -1).forEach((c, i) => { // varios niveles: la punta se reparte en franjas
-      x.fillStyle = c;
-      x.globalAlpha = 0.94;
-      const de = i ? (0.08 + i * paso) * u : 0;
-      x.fillRect(px, de, F, (0.08 + (i + 1) * paso) * u - de);
-      x.globalAlpha = 1;
-    });
-  }
+  pintarBambu(x, 0, 0, F, H, 77);
+  pintarPunta(x, 0, 0, F, alto, colores[colores.length - 1], 4);
+  colores.slice(0, -1).forEach((c, i) => { // varios niveles: la punta se reparte en franjas
+    x.fillStyle = c;
+    x.globalAlpha = 0.94;
+    const de = i ? (0.08 + i * paso) * u : 0;
+    x.fillRect(0, de, F, (0.08 + (i + 1) * paso) * u - de);
+    x.globalAlpha = 1;
+  });
   x.translate(F / 2, 0);
   x.scale(ax, 1);
   x.textAlign = "center";
@@ -342,6 +340,8 @@ function pintarElegido(x, W, H, { niveles, total, minutos, destrezas }) {
   x.fillStyle = "#3b1408";
   x.font = `800 ${0.054 * u}px "Plus Jakarta Sans", sans-serif`;
   x.fillText(`${minutos} min`, 0, (EL - 0.09) * u);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.drawImage(x.canvas, 0, 0, F, H, F, 0, F, H);
 }
 
 /** Curva anudada: red de cordón en rombo que pasa por encima y por debajo de sí misma. */
@@ -482,8 +482,8 @@ export default async function crearPalillos(vista) {
       .replace("#include <uv_vertex>", "#include <uv_vertex>\n vCelda = aCelda; vPal = uv; vAltura = (instanceMatrix * vec4(position, 1.0)).y;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vCelda;\nvarying vec2 vPal;\nvarying float vAltura;")
       .replace("#include <map_fragment>", `float liso = step(1.5, vCelda.x); // sin rótulo: solo el borde de la celda, que no lleva letras
-        vec2 uvPal = clamp(vec2(mix(vPal.x, vPal.x * 0.12, liso), vPal.y), 0.02, 0.985) * vec2(0.125, 0.5) + vCelda - vec2(2.0 * liso, 0.0);
-        diffuseColor *= textureGrad(map, uvPal, dFdx(vPal) * vec2(0.125, 0.5), dFdy(vPal) * vec2(0.125, 0.5));
+        vec2 uvPal = clamp(vec2(mix(vPal.x, 0.025 + vPal.x * 0.02, liso), vPal.y), 0.02, 0.985) * vec2(0.125, 0.5) + vCelda - vec2(2.0 * liso, 0.0);
+        diffuseColor *= textureGrad(map, uvPal, dFdx(vPal) * vec2(0.125 - 0.12 * liso, 0.5), dFdy(vPal) * vec2(0.125 - 0.12 * liso, 0.5));
         diffuseColor.rgb *= mix(0.1, 1.0, smoothstep(${(ALTO - 0.5).toFixed(2)}, ${(ALTO + 0.12).toFixed(2)}, vAltura));`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness * texture2D(roughnessMap, uvPal).g;");
   };
@@ -499,7 +499,7 @@ export default async function crearPalillos(vista) {
   tE.colorSpace = SRGBColorSpace;
   tE.anisotropy = 8;
   const gE = formaPalillo(EA, EL, 0.034, 16), pE = gE.attributes.position, uE = gE.attributes.uv, nE = gE.attributes.normal;
-  for (let i = 0; i < pE.count; i++) uE.setXY(i, uE.getX(i) / 2 + (nE.getZ(i) < -0.3 ? 0.5 : 0), pE.getY(i) / EL);
+  for (let i = 0; i < pE.count; i++) uE.setXY(i, nE.getZ(i) < -0.3 ? 1 - uE.getX(i) / 2 : uE.getX(i) / 2, pE.getY(i) / EL);
   gE.translate(0, -EL / 2, 0); // gira alrededor del centro
   const elegido = new Mesh(gE, new MeshPhysicalMaterial({ map: tE, color: 0xd2d2d2, roughness: 0.6, clearcoat: 0.25, clearcoatRoughness: 0.35, envMapIntensity: 0.4 }));
   elegido.visible = false;
@@ -601,7 +601,7 @@ export default async function crearPalillos(vista) {
       metaX = Math.sin(reloj * 27) * 0.36 * f;
       T.y.v += Math.max(0, Math.sin(reloj * 27 + 1)) * 40 * f * dt;
       vivo = true;
-    } else if (!cogido) metaX = vuelo ? -0.32 : 0;
+    } else if (!cogido) metaX = vuelo ? (corto ? -0.32 : 0.06) : 0;
     vivo = muelle(T.x, metaX, dt, 210, cogido ? 22 : 11) || vivo;
     vivo = muelle(T.z, metaZ, dt, 160, 16) || vivo;
     vivo = muelle(T.y, 0, dt, 260, 15) || vivo;
@@ -671,6 +671,8 @@ export default async function crearPalillos(vista) {
     const c = vista.canvas.getBoundingClientRect(), z = vista.canvas.closest(".de34-gen") || vista.canvas, g = z.getBoundingClientRect();
     centro = [Math.min(g.left + g.width / 2 - c.left, c.width - 90), c.height * 0.5 - 26];
     const o = z.querySelector?.(".de34-velo")?.getBoundingClientRect() || { left: 0, top: 0 };
+    vuelo.zona = z;
+    z.style?.setProperty("--listo", "0");
     z.style?.setProperty("--hx", `${Math.round(c.left + centro[0] - o.left)}px`);
     z.style?.setProperty("--hl", `${Math.round((Math.min(c.width * 0.36, (c.height - 100) * (EA / EL), 180) * EL) / EA / 2)}px`);
     z.style?.setProperty("--hy", `${Math.round(c.top + centro[1] - o.top)}px`);
@@ -687,7 +689,8 @@ export default async function crearPalillos(vista) {
     }
     // la mesa se apaga al volcar y el tubo cae cuando el palillo ya viene: al final queda solo él
     suelo.material.opacity = 0.42 * (1 - tramo(t, 0, 0.16));
-    hunde = tramo(t, 0.36, 0.76) ** 2 * ((1.25 * caja[5]) / caja[1]) * 3.4;
+    hunde = tramo(t, 0.32, 0.7) ** 2 * ((1.25 * caja[5]) / caja[1]) * 3.4;
+    vuelo.zona?.style?.setProperty("--listo", tramo(t, 0.7, 0.82).toFixed(2)); // el rótulo, cuando el tubo ya ha caído
     if (vuelo.fuera) {
       llegada();
       p1.copy(p0).add(vv.set(0, 0.3, 0).applyQuaternion(qA)).lerp(p2, 0.42);
