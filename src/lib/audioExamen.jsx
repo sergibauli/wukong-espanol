@@ -118,6 +118,21 @@ export function reintentarAudioExamen() {
   else emitir({ fallo: null });
 }
 
+// Cambia la velocidad del MP3 que está sonando sin cortarlo
+export function cambiarRitmoAudioExamen(ritmo) {
+  if (!clipActual || !elemento) return;
+  clipActual.ritmo = ritmo;
+  elemento.defaultPlaybackRate = ritmo;
+  elemento.playbackRate = ritmo;
+}
+
+// Retrocede unos segundos dentro del MP3 actual. Devuelve false si estaba casi al principio.
+export function retrocederAudioExamen(segundos = 5) {
+  if (!clipActual || !elemento || elemento.currentTime < 1.5) return false;
+  elemento.currentTime = Math.max(0, elemento.currentTime - segundos);
+  return true;
+}
+
 // Espera que se detiene mientras el audio está en pausa. Resuelve false si se paró.
 export function esperarAudioExamen(ms) {
   const numero = sesion;
@@ -155,7 +170,7 @@ export function tocarAudioExamen(url, { ritmo = 1, alAvanzar } = {}) {
       if (alAvanzar && audio.duration) alAvanzar(Math.min(1, audio.currentTime / audio.duration));
     };
     const alCargar = () => {
-      audio.playbackRate = ritmo;
+      audio.playbackRate = clip.ritmo;
     };
     function limpiar() {
       audio.removeEventListener("ended", alTerminar);
@@ -191,8 +206,8 @@ export function tocarAudioExamen(url, { ritmo = 1, alAvanzar } = {}) {
       intento += 1;
       if (estado.fallo) emitir({ fallo: null, pausado: false });
       audio.src = url;
-      audio.defaultPlaybackRate = ritmo;
-      audio.playbackRate = ritmo;
+      audio.defaultPlaybackRate = clip.ritmo;
+      audio.playbackRate = clip.ritmo;
       if (estado.pausado) return; // se arrancará al reanudar
       try {
         const promesa = audio.play();
@@ -201,7 +216,7 @@ export function tocarAudioExamen(url, { ritmo = 1, alAvanzar } = {}) {
         fallar(error);
       }
     }
-    const clip = { arrancar, terminar, fallar, sesion: numero };
+    const clip = { arrancar, terminar, fallar, sesion: numero, ritmo };
     clipActual = clip;
     audio.addEventListener("ended", alTerminar);
     audio.addEventListener("error", alError);

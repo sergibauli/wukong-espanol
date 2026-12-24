@@ -3,7 +3,6 @@ import { Link } from "react-router";
 import {
   ArrowLeftIcon,
   CheckIcon,
-  ClockIcon,
   EyeIcon,
   FileDownIcon,
   PauseIcon,
@@ -11,6 +10,8 @@ import {
   RotateCcwIcon,
 } from "lucide-react";
 import "../../styles/sala-examen.css";
+import "../../styles/v30-examen-sala.css";
+import "../../styles/v30-examen-marco.css";
 
 // Sala imperial de examen: piezas de interfaz comunes a las pruebas DELE (modelo oficial y práctica).
 const BASE = import.meta.env.BASE_URL;
@@ -23,175 +24,151 @@ const soloLetras = (opciones) => (opciones || []).length > 3 && (opciones || [])
 
 // Identidad de cada prueba: carácter, colores, pose del Rey Mono y consejo
 export const PRUEBAS_SX = {
-  1: { glifo: "读", es: "Lectura", zh: "阅读", titulo: "Comprensión de lectura", tituloZh: "阅读理解", c: "#1f6b45", mono: "serio", consejo: ["Lee primero las preguntas y luego el texto.", "先看题，再读文章。"] },
-  2: { glifo: "听", es: "Auditiva", zh: "听力", titulo: "Comprensión auditiva", tituloZh: "听力理解", c: "#a3122a", mono: "guino", consejo: ["Lee las preguntas antes de escuchar.", "播放前先看题。"] },
-  3: { glifo: "写", es: "Escrita", zh: "写作", titulo: "Expresión escrita", tituloZh: "书面表达", c: "#b07a12", mono: "poder", consejo: ["Cubre todos los puntos guía.", "要写到所有要点。"] },
-  4: { glifo: "说", es: "Oral", zh: "口语", titulo: "Expresión oral", tituloZh: "口语表达", c: "#6b4423", mono: "saluda", consejo: ["Habla con calma y sin parar.", "从容地连续说下去。"] },
-  claves: { glifo: "评", es: "Nota", zh: "成绩", titulo: "Nota y claves", tituloZh: "成绩与答案", c: "#16656e", mono: "trofeo", consejo: ["¡Mira cuánto has avanzado!", "看看你的进步！"] },
+  1: { glifo: "读", es: "Lectura", zh: "阅读", titulo: "Comprensión de lectura", tituloZh: "阅读理解" },
+  2: { glifo: "听", es: "Auditiva", zh: "听力", titulo: "Comprensión auditiva", tituloZh: "听力理解" },
+  3: { glifo: "写", es: "Escrita", zh: "写作", titulo: "Expresión escrita", tituloZh: "书面表达" },
+  4: { glifo: "说", es: "Oral", zh: "口语", titulo: "Expresión oral", tituloZh: "口语表达" },
+  claves: { glifo: "评", es: "Nota", zh: "成绩", titulo: "Nota y claves", tituloZh: "成绩与答案" },
 };
 
 export const reducirMovimiento = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-export function Esquinas() {
-  return (
-    <>
-      <i className="sx-esq tl" aria-hidden="true" />
-      <i className="sx-esq tr" aria-hidden="true" />
-      <i className="sx-esq bl" aria-hidden="true" />
-      <i className="sx-esq br" aria-hidden="true" />
-    </>
-  );
-}
 
 export const formatoReloj = (segundos) => {
   const s = Math.max(0, Math.round(segundos || 0));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 };
 
-/** Temporizador en forma de varilla de incienso que se consume */
-export function Incienso({ restantes, total, enMarcha, onToggle, onReset, etiqueta = "Quedan · 剩余" }) {
+/** Reloj de la prueba: cuenta atrás con pausa y reinicio (en modo examen, solo la cuenta) */
+export function Reloj({ restantes, total, enMarcha, onToggle, onReset, etiqueta = ["Quedan", "剩余"] }) {
   if (!total) return null;
-  const frac = Math.max(0, Math.min(1, restantes / total));
   const estado = restantes <= 0 ? "fin" : restantes <= 300 ? "aviso" : "";
+  const [es, zh] = restantes <= 0 ? ["Tiempo", "时间到"] : etiqueta;
   return (
-    <div className={`sx-incienso ${estado} ${enMarcha && restantes > 0 ? "" : "parado"}`} role="timer" aria-label={`Tiempo restante · 剩余时间 ${formatoReloj(restantes)}`}>
-      <div className="sx-palito" aria-hidden="true">
-        <div className="vara" />
-        <div className="ceniza" style={{ width: `${(1 - frac) * 100}%` }} />
-        <div className="brasa" style={{ left: `${frac * 100}%` }} />
-        <div className="humo" style={{ left: `${frac * 100}%` }} />
-        <div className="humo" style={{ left: `${frac * 100}%` }} />
-      </div>
-      <div className="sx-reloj">
-        <small>{restantes <= 0 ? "Tiempo · 时间到" : etiqueta}</small>
-        {formatoReloj(restantes)}
-      </div>
+    <div className="exs-reloj" data-estado={estado} role="timer" aria-label={`Tiempo restante · 剩余时间 ${formatoReloj(restantes)}`}>
+      <span className="exs-reloj-t">
+        <small>
+          {es} <span lang="zh-CN">{zh}</span>
+        </small>
+        <b>{formatoReloj(restantes)}</b>
+      </span>
       {onToggle && (
-        <button type="button" onClick={onToggle} aria-label={enMarcha ? "Pausar · 暂停" : "Reanudar · 继续"} title={enMarcha ? "Pausar · 暂停" : "Reanudar · 继续"}>
-          {enMarcha ? <PauseIcon size={15} /> : <PlayIcon size={15} />}
+        <button type="button" onClick={onToggle} aria-label={enMarcha ? "Pausar el reloj · 暂停计时" : "Reanudar el reloj · 继续计时"} title={enMarcha ? "Pausar · 暂停" : "Reanudar · 继续"}>
+          {enMarcha ? <PauseIcon size={17} /> : <PlayIcon size={17} />}
         </button>
       )}
       {onReset && (
         <button type="button" onClick={onReset} aria-label="Reiniciar la cuenta · 重置计时" title="Reiniciar la cuenta · 重置计时">
-          <RotateCcwIcon size={15} />
+          <RotateCcwIcon size={16} />
         </button>
       )}
+      <i className="exs-reloj-barra" aria-hidden="true" style={{ transform: `scaleX(${Math.max(0, Math.min(1, restantes / total))})` }} />
     </div>
   );
 }
 
-/** Cabecera cinematográfica de la prueba */
-export function SalaHero({ prueba, codigo, subtitulo, volverA, modo, onModo, incienso, onPdf, chips = [] }) {
+/** Cabecera del examen: modelo, modo, reloj y PDF; debajo, las cuatro pruebas y la nota como pestañas de la hoja */
+export function MarcoExamen({ prueba, codigo, tema, volverA, modo, onModo, reloj, onPdf, pruebas, onPrueba }) {
   const cfg = PRUEBAS_SX[prueba] || PRUEBAS_SX[1];
   return (
-    <section className="sx-hero gm-no-adapt" style={{ "--sx-c": cfg.c }} aria-label={`${cfg.titulo} · ${cfg.tituloZh}`}>
-      <div className="sx-hero-bg" aria-hidden="true" />
-      <div className="sx-hero-tinte" aria-hidden="true" />
-      <img className="sx-nube" src={recurso("theme/nube-oro.png")} alt="" aria-hidden="true" style={{ left: "38%", top: 34 }} />
-      <img className="sx-nube" src={recurso("theme/nube-oro.png")} alt="" aria-hidden="true" style={{ left: "56%", bottom: 70, width: 110, animationDelay: "-8s" }} />
-      <img className="sx-hero-dragon" src={recurso("theme/dragon-luz.webp")} alt="" aria-hidden="true" />
-      <img className="sx-hero-mono" src={recurso(`mono/${cfg.mono}.webp`)} alt="" aria-hidden="true" />
-      <div className="sx-bocadillo" aria-hidden="true">
-        {cfg.consejo[0]}
-        <span className="sx-zh" lang="zh-CN">{cfg.consejo[1]}</span>
-      </div>
-      <Esquinas />
-      <div className="sx-topline">
-        <Link to={volverA} className="sx-volver" aria-label="Volver a los modelos · 返回试卷列表" title="Volver · 返回">
-          <ArrowLeftIcon size={18} />
+    <header className="exs-marco gm-no-adapt">
+      <div className="exs-marco-fila">
+        <Link to={volverA} className="exs-volver" aria-label="Volver a los modelos · 返回试卷列表" title="Volver · 返回">
+          <ArrowLeftIcon size={20} />
         </Link>
-        <span className="sx-codigo">
-          <b>{codigo}</b>
-          {subtitulo && (
-            <span className="sub">
-              <br />
-              {subtitulo}
-            </span>
-          )}
-        </span>
-        <span className="sx-hueco" />
-        {onModo && (
-          <div className="sx-modo" role="radiogroup" aria-label="Modo · 模式">
-            <button type="button" role="radio" aria-checked={modo === "practica"} onClick={() => onModo("practica")} title="Corrección inmediata de cada pregunta · 每题即时批改">
-              <CheckIcon size={15} /> Práctica <span className="sx-zh" lang="zh-CN">练习</span>
-            </button>
-            <button type="button" role="radio" aria-checked={modo === "examen"} onClick={() => onModo("examen")} title="Con tiempo y corrección al entregar · 计时，交卷后批改">
-              <ClockIcon size={15} /> Examen <span className="sx-zh" lang="zh-CN">模考</span>
-            </button>
-          </div>
-        )}
-        {incienso}
-        {onPdf && (
-          <button type="button" className="sx-btn-cristal" onClick={onPdf} title="Imprimir / PDF · 打印 / PDF">
-            <FileDownIcon size={17} />
-            <span className="t">
-              PDF · <span lang="zh-CN">打印</span>
-            </span>
-          </button>
-        )}
-      </div>
-      <div className="sx-titular">
-        <span className="sx-glifo" aria-hidden="true" translate="no">
-          {cfg.glifo}
-        </span>
-        <div>
+        <div className="exs-titulo">
           <h1>
-            {cfg.titulo}
-            <span className="sx-zh" lang="zh-CN">
-              {cfg.tituloZh}
-            </span>
+            {cfg.titulo} <span lang="zh-CN">{cfg.tituloZh}</span>
           </h1>
-          {chips.length > 0 && (
-            <div className="sx-chips">
-              {chips.filter(Boolean).map((chip, indice) => (
-                <span key={indice} className="sx-chip">
-                  {chip}
-                </span>
-              ))}
-            </div>
-          )}
+          <p>
+            <b>{codigo}</b> {tema}
+          </p>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function Anillo({ progreso }) {
-  const r = 50;
-  const L = 2 * Math.PI * r;
-  return (
-    <svg className="anillo" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r={r} fill="none" stroke="#0005" strokeWidth="5" />
-      <circle cx="60" cy="60" r={r} fill="none" stroke="#f2c14e" strokeWidth="5" strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - Math.max(0, Math.min(1, progreso || 0)))} />
-    </svg>
-  );
-}
-
-/** Medallones de las pruebas (pestañas) */
-export function Medallones({ items, activa, onSelect }) {
-  return (
-    <nav className="sx-medallas gm-no-adapt" role="tablist" aria-label="Pruebas del examen · 考试科目">
-      {items.map((m) => {
-        const cfg = PRUEBAS_SX[m.id] || PRUEBAS_SX[1];
-        return (
-          <button key={m.id} type="button" role="tab" aria-selected={activa === m.id} className="sx-med" style={{ "--sx-c": cfg.c }} onClick={() => onSelect(m.id)}>
-            <span className="disco">
-              <Anillo progreso={m.progreso} />
-              <span translate="no">{cfg.glifo}</span>
-              {m.hecho && <i className="hecho">✓</i>}
-            </span>
-            <b>
-              {cfg.es}
-              <small lang="zh-CN">
-                {cfg.zh}
-                {m.min ? ` · ${m.min}′` : ""}
-              </small>
-            </b>
+        <div className="exs-modo" role="radiogroup" aria-label="Modo · 模式">
+          <button type="button" role="radio" aria-checked={modo === "practica"} onClick={() => onModo("practica")} title="Corrección inmediata de cada pregunta · 每题即时批改">
+            Práctica <span lang="zh-CN">练习</span>
           </button>
-        );
-      })}
-    </nav>
+          <button type="button" role="radio" aria-checked={modo === "examen"} onClick={() => onModo("examen")} title="Con tiempo y corrección al entregar · 计时，交卷后批改">
+            Examen <span lang="zh-CN">模考</span>
+          </button>
+        </div>
+        {reloj}
+        <button type="button" className="exs-pdf" onClick={onPdf} aria-label="Imprimir o guardar en PDF · 打印或保存PDF" title="Imprimir / PDF · 打印 / PDF">
+          <FileDownIcon size={18} /> PDF
+        </button>
+      </div>
+      <nav className="exs-pruebas" role="tablist" aria-label="Pruebas del examen · 考试科目">
+        {pruebas.map((m) => {
+          const c = PRUEBAS_SX[m.id] || PRUEBAS_SX[1];
+          return (
+            <button key={m.id} type="button" role="tab" aria-selected={prueba === m.id} className="exs-prueba" onClick={() => onPrueba(m.id)}>
+              <span className="exs-glifo" aria-hidden="true" translate="no">
+                {m.hecho ? <CheckIcon size={18} strokeWidth={3} /> : c.glifo}
+              </span>
+              <span className="exs-prueba-t">
+                <b>{c.es}</b>
+                <small>
+                  <span lang="zh-CN">{c.zh}</span>
+                  {m.min ? ` ${m.min} min` : ""}
+                </small>
+              </span>
+              <i aria-hidden="true" style={{ transform: `scaleX(${Math.max(0, Math.min(1, m.progreso || 0))})` }} />
+            </button>
+          );
+        })}
+      </nav>
+    </header>
+  );
+}
+
+/** Alto de la barra superior de la app (móvil y tableta): lo que va pegado arriba se coloca debajo */
+export function useAltoBarraApp(ref, listo) {
+  React.useEffect(() => {
+    if (!listo) return;
+    const barra = document.querySelector(".light-top");
+    const medir = () => {
+      const alto = barra && getComputedStyle(barra).display !== "none" ? barra.offsetHeight : 0;
+      ref.current?.style.setProperty("--exs-top", `${alto}px`);
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [ref, listo]);
+}
+
+/** Cabecera de los exámenes de práctica: tema y secciones como pestañas. children: acciones (imprimir) */
+export function MarcoPractica({ codigo, tema, volverA, secciones, activa, onSeccion, children }) {
+  const lista = React.useRef(null);
+  React.useEffect(() => {
+    const pestana = lista.current?.querySelector('[aria-selected="true"]');
+    if (pestana) lista.current.scrollLeft = pestana.offsetLeft - (lista.current.clientWidth - pestana.offsetWidth) / 2;
+  }, [activa]);
+  return (
+    <header className="exs-marco gm-no-adapt">
+      <div className="exs-marco-fila">
+        <Link to={volverA} className="exs-volver" aria-label="Volver a los exámenes · 返回考试列表" title="Volver · 返回">
+          <ArrowLeftIcon size={20} />
+        </Link>
+        <div className="exs-titulo">
+          <h1>{tema}</h1>
+          <p>
+            <b>{codigo}</b> Examen de práctica <span lang="zh-CN">练习卷</span>
+          </p>
+        </div>
+        {children}
+      </div>
+      <nav ref={lista} className="exs-pruebas exs-secciones" role="tablist" aria-label="Secciones del examen · 考试部分">
+        {secciones.map(({ id, es, zh, Icono }) => (
+          <button key={id} type="button" role="tab" aria-selected={activa === id} className="exs-prueba" onClick={() => onSeccion(id)}>
+            <Icono size={20} aria-hidden="true" />
+            <span className="exs-prueba-t">
+              <b>{es}</b>
+              <small lang="zh-CN">{zh}</small>
+            </span>
+          </button>
+        ))}
+      </nav>
+    </header>
   );
 }
 
@@ -199,12 +176,12 @@ export function Medallones({ items, activa, onSelect }) {
 export function TareasTabs({ tareas, activa, onSelect }) {
   if (!tareas || tareas.length < 2) return null;
   return (
-    <div className="sx-tareas" role="tablist" aria-label="Tareas · 任务">
+    <div className="exs-tareas" role="tablist" aria-label="Tareas · 任务">
       {tareas.map((t, indice) => (
-        <button key={t.id} type="button" role="tab" aria-selected={activa === indice} className={`sx-tab ${t.ok ? "ok" : ""}`} onClick={() => onSelect(indice)} title={t.titulo}>
-          <i>{t.ok ? "✓" : indice + 1}</i>
-          <span className="tt">
-            Tarea {indice + 1} <span lang="zh-CN">任务{indice + 1}</span>
+        <button key={t.id} type="button" role="tab" aria-selected={activa === indice} className="exs-tarea" onClick={() => onSelect(indice)} title={t.titulo}>
+          <span className="exs-tarea-t">
+            <b>Tarea {indice + 1}</b> <span lang="zh-CN">任务{indice + 1}</span>
+            {t.ok ? <CheckIcon size={16} strokeWidth={3} aria-label="terminada · 已完成" /> : t.total ? <em>{t.hechas}/{t.total}</em> : null}
           </span>
           {t.titulo && <small>{t.titulo}</small>}
         </button>
@@ -213,88 +190,68 @@ export function TareasTabs({ tareas, activa, onSelect }) {
   );
 }
 
+/** Consigna de la tarea. En móvil se pliega a dos líneas para no empujar las preguntas. */
 export function Instrucciones({ sello, texto, zh }) {
+  const [abierta, setAbierta] = React.useState(false);
   if (!texto && !zh) return null;
+  const limpio = String(texto || "").replace(/\s*\n\s*/g, " ").trim();
   return (
-    <div className="sx-instr">
-      <span className="sx-sello" aria-hidden="true" translate="no">
+    <div className="exs-consigna" data-abierta={abierta}>
+      <span className="exs-glifo" aria-hidden="true" translate="no">
         {sello}
       </span>
-      <p>
-        {texto}
-        {zh && (
-          <span className="sx-zh" lang="zh-CN">
-            {zh}
-          </span>
+      <div>
+        <p>
+          {limpio}
+          {zh && <span lang="zh-CN">{zh}</span>}
+        </p>
+        {limpio.length > 90 && (
+          <button type="button" aria-expanded={abierta} onClick={() => setAbierta((v) => !v)}>
+            {abierta ? "Plegar · 收起" : "Leer todo · 展开"}
+          </button>
         )}
-      </p>
+      </div>
     </div>
   );
 }
 
-/** Tablero de jade: mapa de preguntas con su estado */
-export function TableroJade({ grupos, actual, onIr, modoExamen, titulo = "Tablero de preguntas" }) {
-  const todos = grupos.flatMap((g) => g.items);
-  const n = todos.length || 1;
-  const cuenta = (e) => todos.filter((it) => it.estado === e).length;
-  const ok = cuenta("ok");
-  const ko = cuenta("ko");
-  const r = cuenta("r");
+/** Barra de la tarea, pegada arriba: ir a cada pregunta, avance de la prueba y acciones (children) */
+export function TiraPreguntas({ items, actual, onIr, hechas, total, corregida, children }) {
+  // Su alto (una o dos filas) coloca lo que va pegado debajo: texto de lectura, reproductor o enunciados
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const tira = ref.current;
+    if (!tira || typeof ResizeObserver === "undefined") return;
+    const observador = new ResizeObserver(() => tira.closest(".sx")?.style.setProperty("--exs-tira", `${tira.offsetHeight + 6}px`));
+    observador.observe(tira);
+    return () => observador.disconnect();
+  }, []);
   return (
-    <div className="sx-mapa gm-no-adapt">
-      <div className="sx-mapa-cab">
-        <span>
-          {titulo} · <span className="sx-zh" lang="zh-CN">题目导航</span>
-        </span>
+    <div ref={ref} className="exs-tira gm-no-adapt">
+      <nav className="exs-puntos" aria-label="Preguntas de la tarea · 本项题目">
+        {items.map((it) => (
+          <button
+            key={it.key}
+            type="button"
+            className="exs-punto"
+            data-estado={it.estado || "pendiente"}
+            aria-current={actual === it.key ? "step" : undefined}
+            onClick={() => onIr(it.key)}
+            aria-label={`Pregunta ${it.num}: ${{ ok: "correcta · 正确", ko: "incorrecta · 错误", r: "respondida · 已答" }[it.estado] || "sin responder · 未答"}`}
+          >
+            {it.num}
+          </button>
+        ))}
+      </nav>
+      <p className="exs-cuenta">
         <b>
-          {ok + ko + r}/{todos.length}
-        </b>
-      </div>
-      {grupos.map((g) => (
-        <div key={g.titulo} className="sx-mapa-grupo">
-          {grupos.length > 1 && <span>{g.titulo}</span>}
-          <div className="sx-dots">
-            {g.items.map((it) => (
-              <button
-                key={it.key}
-                type="button"
-                className={`sx-dot ${it.estado || ""} ${actual === it.key ? "cur" : ""}`}
-                onClick={() => onIr(it.key)}
-                aria-label={`Pregunta ${it.num}: ${{ ok: "correcta", ko: "fallada", r: "respondida" }[it.estado] || "sin responder"}`}
-              >
-                {it.num}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-      <div className="sx-barrita" aria-hidden="true">
-        <span style={{ width: `${(ok / n) * 100}%`, background: "#4fd07f" }} />
-        <span style={{ width: `${(ko / n) * 100}%`, background: "#ff6a5a" }} />
-        <span style={{ width: `${(r / n) * 100}%`, background: "#f2c14e" }} />
-      </div>
-      <div className="sx-leyenda">
-        <span>
-          <i style={{ background: "#b7cdb3" }} />
-          Sin responder <span lang="zh-CN">未答</span>
+          {hechas}/{total}
+        </b>{" "}
+        <span className="exs-cuenta-t">
+          {corregida ? "aciertos" : "respondidas"} <span lang="zh-CN">{corregida ? "答对" : "已答"}</span>
         </span>
-        <span>
-          <i style={{ background: "#f2c14e" }} />
-          Respondida <span lang="zh-CN">已答</span>
-        </span>
-        {!modoExamen && (
-          <>
-            <span>
-              <i style={{ background: "#2e9e58" }} />
-              Correcta <span lang="zh-CN">正确</span>
-            </span>
-            <span>
-              <i style={{ background: "#d02a20" }} />
-              Fallada <span lang="zh-CN">错误</span>
-            </span>
-          </>
-        )}
-      </div>
+      </p>
+      <div className="exs-acciones">{children}</div>
     </div>
   );
 }
@@ -310,32 +267,11 @@ export function explicacionZh(item, valor) {
   return `你选了 ${etiquetaOpcion(item, valor)}，正确答案是 ${L}${conTexto}。${apoyo}`;
 }
 
-function Chispas() {
-  return (
-    <span className="sx-chispas" aria-hidden="true">
-      {Array.from({ length: 10 }, (_, i) => {
-        const a = (i / 10) * Math.PI * 2;
-        const d = 30 + (i % 3) * 14;
-        return <i key={i} style={{ left: Math.cos(a) * d, top: Math.sin(a) * d, animationDelay: `${(i % 4) * 0.05}s` }} />;
-      })}
-    </span>
-  );
-}
-function ManchaTinta() {
-  return (
-    <svg className="sx-tinta" viewBox="0 0 100 100" aria-hidden="true">
-      <path fill="#3b2416" opacity=".16" d="M52 8c9 3 7 15 16 18s20-4 23 6-9 14-6 23 14 15 6 23-17-2-25 4-6 18-17 17-8-14-17-17-21 4-24-6 9-14 6-23S-1 37 7 30s17 3 25-3S43 5 52 8z" />
-      <circle cx="12" cy="80" r="4" fill="#3b2416" opacity=".18" />
-      <circle cx="90" cy="14" r="3" fill="#3b2416" opacity=".18" />
-    </svg>
-  );
-}
-
 /**
  * Pregunta de opción múltiple con corrección individual.
  * revelada: se muestra la corrección (por «Comprobar», por corregir la prueba o por ver las claves).
  */
-export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, onComprobar, onReintentar, onVerTexto, actual, onFoco }) {
+export function PreguntaSX({ id, item, audio, textosLetras, valor, onSelect, revelada, modoExamen, onComprobar, onReintentar, onVerTexto, actual, onFoco }) {
   const [verFrase, setVerFrase] = React.useState(false);
   const letras = soloLetras(item.opciones);
   // En las tareas de relacionar, las letras se muestran en orden alfabético (el valor sigue siendo el índice original)
@@ -388,12 +324,9 @@ export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, on
       className={`sx-q gm-no-adapt ${actual ? "cur" : ""} ${acierto ? "okc marcada" : ""} ${fallo ? "koc marcada" : ""} ${sinResponder ? "marcada" : ""}`}
       aria-label={`Pregunta ${item.num}`}
     >
-      {acierto && <Chispas />}
-      {fallo && <ManchaTinta />}
       {revelada && (
         <span className={`sx-estampa ${acierto ? "ok" : fallo ? "ko" : "nada"}`} aria-hidden="true" translate="no">
           {acierto ? "对" : fallo ? "错" : "空"}
-          <small>{acierto ? "¡BIEN!" : fallo ? "REPASA" : "SIN RESP."}</small>
         </span>
       )}
       <div className="sx-qh">
@@ -402,11 +335,12 @@ export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, on
           {item.enunciado}
         </p>
       </div>
-      <div className={`sx-opts ${letras ? "letras" : ""}`} role="radiogroup" aria-label={`Opciones de la pregunta ${item.num}`}>
+      {audio}
+      <div className={`sx-opts ${letras ? "letras" : ""} ${letras && textosLetras ? "con-texto" : ""}`} role="radiogroup" aria-label={`Opciones de la pregunta ${item.num}`}>
         {orden.map((i) => {
           const opcion = item.opciones[i];
           const c = clase(i);
-          const tag = revelada && (c === "ok" || c === "ko") ? (c === "ok" ? (valor === i ? "✓ Tu respuesta" : "✓ Correcta · 正确") : "✗ Tu respuesta") : null;
+          const tag = revelada && (c === "ok" || c === "ko") ? (c === "ok" ? (valor === i ? "✓ Tu respuesta · 你的答案" : "✓ Correcta · 正确") : "✗ Tu respuesta · 你的答案") : null;
           return (
             <button
               key={i}
@@ -421,11 +355,17 @@ export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, on
             >
               <span className="l">{letras ? String(opcion).trim() : letra(i)}</span>
               {!letras && <span>{opcion}</span>}
+              {letras && textosLetras?.[String(opcion).trim()] && <span className="tx">{textosLetras[String(opcion).trim()]}</span>}
               {tag && !letras && <span className="tag">{tag}</span>}
             </button>
           );
         })}
       </div>
+      {letras && respondida && textosLetras?.[String(item.opciones[valor]).trim()] && (
+        <p className="sx-elegida">
+          <b>{String(item.opciones[valor]).trim()}</b> {textosLetras[String(item.opciones[valor]).trim()]}
+        </p>
+      )}
       {revelada ? (
         <div className={`sx-expl ${acierto ? "" : fallo ? "ko" : "nada"}`} data-clave={item.num}>
           <div className="sx-expl-k">
@@ -455,7 +395,7 @@ export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, on
                   if (!hallada) setVerFrase((v) => !v);
                 }}
               >
-                <EyeIcon size={15} /> Ver en el texto · <span className="sx-zh" lang="zh-CN">在原文中查看</span>
+                <EyeIcon size={15} /> {onVerTexto ? "Ver en el texto" : "Ver la frase"} · <span className="sx-zh" lang="zh-CN">{onVerTexto ? "在原文中查看" : "查看原句"}</span>
               </button>
             )}
             {!acierto && onReintentar && (
@@ -464,7 +404,6 @@ export function PreguntaSX({ id, item, valor, onSelect, revelada, modoExamen, on
               </button>
             )}
           </div>
-          <img className="sx-monito" src={recurso(`mono/${acierto ? "feliz" : "serio"}.webp`)} alt="" aria-hidden="true" />
         </div>
       ) : (
         <div className="sx-qpie">
@@ -511,31 +450,6 @@ export function OndasCirculares({ n = 96, r0 = 62, r1 = 98, frac = 0, color = "#
         <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={p < frac ? color : tenue} strokeWidth="1.3" strokeLinecap="round" />
       ))}
       <circle cx="50" cy="50" r={r0 / 2.3 - 2} fill="none" stroke="#f2c14e55" strokeWidth=".6" />
-    </svg>
-  );
-}
-
-let idLinterna = 0;
-export function Linterna({ encendida }) {
-  const [gid] = React.useState(() => `sx-gl-${++idLinterna}`);
-  return (
-    <svg className={`sx-linterna ${encendida ? "on" : ""}`} viewBox="0 0 44 62" aria-hidden="true">
-      <defs>
-        <radialGradient id={gid} cx=".5" cy=".45">
-          <stop offset="0" stopColor="#fff2b0" />
-          <stop offset=".4" stopColor="#ff8a2a" />
-          <stop offset="1" stopColor="#c8102e" />
-        </radialGradient>
-      </defs>
-      <line x1="22" y1="0" x2="22" y2="6" stroke="#c8961e" strokeWidth="2" />
-      <rect x="12" y="5" width="20" height="5" rx="2" fill="#c8961e" />
-      <ellipse cx="22" cy="28" rx="18" ry="17" fill={encendida ? `url(#${gid})` : "#5c2a1a"} stroke="#f2c14e" strokeWidth="1.2" />
-      <path d="M14 13Q10 28 14 43M22 11v34M30 13q4 15 0 30" stroke={encendida ? "#ffd27a" : "#8a4a2a"} strokeWidth="1" fill="none" />
-      <rect x="12" y="44" width="20" height="5" rx="2" fill="#c8961e" />
-      <path d="M22 49v12M19 52v8M25 52v8" stroke="#c8102e" strokeWidth="1.6" />
-      <text x="22" y="33" textAnchor="middle" fontSize="13" fill={encendida ? "#5c0714" : "#c99"} fontFamily="KaiTi, STKaiti, serif">
-        听
-      </text>
     </svg>
   );
 }
@@ -667,25 +581,41 @@ export function resaltarFrase(contenedor, frase) {
   return true;
 }
 
-/** Medallón de jade con la nota de un grupo */
-export function MedallonJade({ valor, max, etiqueta, sub, oro }) {
-  const L = 2 * Math.PI * 86;
-  const p = valor === null ? 0 : Math.max(0, Math.min(1, valor / max));
+/** Nota de un grupo: barra de 0 a 50 con la marca del mínimo para aprobar y las dos pruebas que suma */
+export function NotaGrupo({ titulo, tituloZh, valor, max, minimo, filas, onPrueba }) {
+  const numero = (v) => v.toFixed(1).replace(".", ",").replace(",0", "");
+  const pasa = valor !== null && valor >= minimo;
   return (
-    <div className="sx-jade">
-      <div className={`d ${oro ? "oro" : ""} ${valor === null ? "vacio" : ""}`}>
-        <svg viewBox="0 0 196 196" aria-hidden="true">
-          <circle cx="98" cy="98" r="86" fill="none" stroke="#0002" strokeWidth="7" />
-          <circle cx="98" cy="98" r="86" fill="none" stroke="#c8102e" strokeWidth="7" strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - p)} />
-        </svg>
-        <b>{valor === null ? "—" : valor.toFixed(1).replace(".", ",").replace(",0", "")}</b>
-        <span className="n">/ {max}</span>
+    <section className="exs-grupo" data-estado={valor === null ? "pendiente" : pasa ? "pasa" : "no"}>
+      <h3>
+        {titulo} <span lang="zh-CN">{tituloZh}</span>
+      </h3>
+      <p className="exs-grupo-n">
+        <b>{valor === null ? "—" : numero(valor)}</b> / {max}
+      </p>
+      <div className="exs-grupo-barra" aria-hidden="true">
+        <i style={{ transform: `scaleX(${valor === null ? 0 : Math.min(1, valor / max)})` }} />
+        <span style={{ left: `${(minimo / max) * 100}%` }} />
       </div>
-      <div className="lbl">
-        {etiqueta}
-        <small>{sub}</small>
-      </div>
-    </div>
+      <p className="exs-grupo-min">
+        Mínimo para aprobar: {minimo} <span lang="zh-CN">及格线{minimo}分</span>
+      </p>
+      <ul>
+        {filas.map(([num, v]) => (
+          <li key={num}>
+            <button type="button" onClick={() => onPrueba(num)}>
+              <span className="exs-glifo" aria-hidden="true" translate="no">
+                {PRUEBAS_SX[num].glifo}
+              </span>
+              <span>
+                {PRUEBAS_SX[num].es} <span lang="zh-CN">{PRUEBAS_SX[num].zh}</span>
+              </span>
+              <b>{v === null ? (num <= 2 ? "Sin corregir · 未批改" : "Pide la corrección · 请求批改") : `${numero(v)} / 25`}</b>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -19,8 +19,6 @@
   /* Brillos que mueven el degradado del texto (repintan el título con sus drop-shadow en cada fotograma) */
   .dx .dx-titulo b, .dp .dp-cab-txt h1 span, .in-md .in-md-hero h1, .in-dg .in-md-hero h1 { animation: none; }
   /* Sala de examen: nubes a la deriva fuera, brasa y brillo del botón quietos */
-  .sx .sx-hero .sx-nube { display: none; }
-  .sx .sx-palito .brasa { animation: none; }
   .sx .sx-btn-laca:not(:disabled)::after { animation: none; opacity: 0; }
 }
 
@@ -99,44 +97,15 @@
    --------------------------------------------------------------------------------------------- */
 @media (max-width: 1023px) {
   /* Las esquinas doradas de la cabecera tapaban el botón de volver en tableta */
-  .sx .sx-hero > .sx-esq { display: none; }
   /* Controles a 40–44px */
-  .sx .sx-volver { width: 44px; height: 44px; }
-  .sx .sx-btn-cristal { min-width: 44px; min-height: 44px; justify-content: center; }
-  .sx .sx-incienso button { width: 40px; height: 40px; }
-  .sx .sx-modo button { min-height: 42px; }
   .sx .sx-hoja-tools button { width: 40px; height: 40px; font-size: 13px; }
   .sx .sx-btn-sm { min-height: 44px; }
-  .sx .sx-barra-acc .sx-btn { min-height: 44px; }
-  .sx .sx-dot { min-width: 42px; min-height: 42px; }
   /* Letra mínima 12px */
-  .sx .sx-reloj small { font-size: 12px; letter-spacing: .04em; }
-  .sx .sx-tab small { font-size: 12px; }
   .sx .sx-hoja-cab { font-size: 12px; }
-  .sx .sx-mapa-cab, .sx .sx-mapa-grupo > span, .sx .sx-leyenda span { font-size: 12px; }
   /* Audición: tablillas de audio y velocidades */
-  .sx .sx-tablilla { min-height: 44px; justify-content: center; }
-  .sx .sx-vel button { min-width: 44px; min-height: 40px; }
-  .sx .sx-ainfo .now, .sx .sx-tablilla small, .sx .sx-tablilla .vez { font-size: 12px; }
   /* Escritura, oral y nota */
   .sx .sx-cartela .k, .sx .sx-sobre-de, .sx .sx-sellito, .sx .sx-lamina-k, .sx .sx-fase { font-size: 12px; }
-  .sx .sx-diploma .k, .sx .sx-jade .d .n, .sx .sx-jade .lbl, .sx .sx-franja .pend { font-size: 12px; }
   .sx .text-\[11px\], .sx .text-\[11\.5px\] { font-size: 12px; }
-}
-@media (max-width: 600px) {
-  /* Cabecera más baja: el texto de la prueba empieza antes */
-  .sx .sx-hero { padding-bottom: 70px; }
-  .sx .sx-titular { margin-top: 8px; gap: 10px; }
-  .sx .sx-glifo { font-size: 52px; }
-  .sx .sx-titular h1 { font-size: 19px; }
-  .sx .sx-titular h1 .sx-zh { font-size: 16px; }
-  /* Las cinco pruebas caben a lo ancho, sin cortarse por la derecha */
-  .sx .sx-medallas { justify-content: space-between; gap: 2px; padding: 18px 4px 6px; overflow-x: visible; }
-  .sx .sx-medallas .sx-med { flex: 1 1 0; width: auto; min-width: 0; }
-  .sx .sx-med .disco { width: 52px; height: 52px; }
-  .sx .sx-med .disco > span { font-size: 25px; }
-  .sx .sx-med b { font-size: 12px; padding: 3px 5px; max-width: 100%; }
-  .sx .sx-med small { font-size: 12px; white-space: nowrap; }
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -216,12 +185,6 @@
    9 · Móvil en horizontal (poca altura): cabeceras compactas para ver el contenido
    --------------------------------------------------------------------------------------------- */
 @media (max-width: 1023px) and (max-height: 500px) {
-  .sx .sx-hero { min-height: 0; padding-bottom: 66px; }
-  .sx .sx-titular { margin-top: 6px; gap: 12px; }
-  .sx .sx-glifo { font-size: 56px; }
-  .sx .sx-titular h1 { font-size: 22px; }
-  .sx .sx-titular h1 .sx-zh { font-size: 17px; margin-top: 2px; }
-  .sx .sx-chips { display: none; }
 
   .dx .dx-lema, .dx .dx-mapa { display: none; }
   .dx .dx-hero { padding-top: 14px; padding-bottom: 14px; }

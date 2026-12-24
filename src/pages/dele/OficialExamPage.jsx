@@ -4,7 +4,6 @@ import {
   SparklesIcon,
   GraduationCapIcon,
   ChevronRightIcon,
-  Volume2Icon,
   ChevronDownIcon,
   TriangleAlertIcon,
   ArrowLeftIcon,
@@ -18,18 +17,13 @@ import {
   SquareIcon,
   EyeOffIcon,
   CircleCheckIcon,
-  CircleXIcon,
-  EyeIcon,
-  PlayIcon,
-  GaugeIcon,
-  InfoIcon,
-  PauseIcon,
   RotateCcwIcon,
   ClipboardListIcon,
   ImageIcon,
   UserCheckIcon,
 } from "lucide-react";
 import * as React from "react";
+import { MaterialLectura, tieneMaterial } from "../../components/examen/MaterialLectura.jsx";
 import TextoDele from "../../components/dele/TextoDele.jsx";
 import { createPortal } from "react-dom";
 import { FileDownIcon } from "lucide-react";
@@ -39,18 +33,16 @@ import { CapaImpresion } from "../../components/impresion/BotonImprimir.jsx";
 import { useDescargaProtegida } from "../../components/impresion/PuertaDescarga.jsx";
 import {
   PRUEBAS_SX,
-  SalaHero,
-  Medallones,
+  MarcoExamen,
+  NotaGrupo,
   TareasTabs,
   Instrucciones,
-  TableroJade,
+  TiraPreguntas,
+  useAltoBarraApp,
   PreguntaSX,
-  Incienso,
-  Esquinas,
+  Reloj,
   OndasCirculares,
-  Linterna,
   PincelPalabras,
-  MedallonJade,
   Confeti,
   resaltarFrase,
   reducirMovimiento,
@@ -58,24 +50,12 @@ import {
   recurso,
 } from "../../components/examen/SalaExamen.jsx";
 import "../../styles/v14-fix-examenes.css";
-import { turnosDeAudio, anuncioAudio, claveOficial } from "../../lib/vocesDele.js";
-
-// MP3 con voces nativas de España y reparto de voces de cada examen (se cargan al abrir un audio)
-import { cargarVocesDele as cargarIndiceVoces, urlVozDele, ritmoMp3 } from "../../lib/vocesDeleApp.js";
-import {
-  AvisoAudioExamen,
-  audioExamenVigente,
-  empezarAudioExamen,
-  esperarAudioExamen,
-  pararAudioExamen,
-  pausarAudioExamen,
-  reanudarAudioExamen,
-  terminarAudioExamen,
-  tocarAudioExamen,
-  useAudioExamen,
-} from "../../lib/audioExamen.jsx";
+import { claveOficial } from "../../lib/vocesDele.js";
+import { cargarVocesDele } from "../../lib/vocesDeleApp.js";
+import { audiosDeGuion, audiosDeTarea, enunciadosRelacionar } from "../../lib/audioPreguntas.js";
+import { useReproductorExamen } from "../../lib/reproductorExamen.js";
+import { BotonSeguido, MiniReproductor, ReproductorAudio, ReproductorPartes, Transcripcion } from "../../components/examen/AudioPregunta.jsx";
 import { useParams, Link } from "react-router";
-import * as jsxRuntime from "react/jsx-runtime";
 import { u as u_1, C as C_2 } from "../../components/CorrectionDisplay.jsx";
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
 import { useLanguage } from "../../lib/i18n.jsx";
@@ -83,15 +63,11 @@ import {
   i as i_2,
   b as b_1,
   c as c_2,
-  r as r_2,
   e,
   d,
   f,
   o,
   g,
-  h,
-  j as j_1,
-  k as k_2,
   m,
   q,
   n,
@@ -103,7 +79,7 @@ const C = "#f6dfa8";
 // Paleta imperial (laca roja + tinta) igual para todos los niveles: el papel es claro, el acento debe ser oscuro (AA)
 const ACENTO_IMPERIAL = { color: "#c8102e", glow: "#8f0c21" };
 const be = { A1: ACENTO_IMPERIAL, A2: ACENTO_IMPERIAL, B1: ACENTO_IMPERIAL, B2: ACENTO_IMPERIAL };
-// La cabecera de la sala (código del modelo, modo, incienso, PDF) cambia de ancho al llegar Cinzel y la fila se
+// La cabecera de la sala (código del modelo, modo, reloj, PDF) cambia de ancho al llegar Cinzel y la fila se
 // partía después del primer pintado (salto de diseño, CLS 0,25). Mientras llegan los datos del examen se esperan
 // también sus fuentes (1,5 s como mucho): la sala se pinta una sola vez, ya con su aspecto final.
 const FUENTES_SALA = ["900 12px Cinzel", '800 12.5px "Plus Jakarta Sans"', '700 18px "JetBrains Mono"'];
@@ -128,120 +104,12 @@ function fuentesDeSala(maximo = 1500) {
     intentar();
   });
 }
-const ETIQUETA_CORTA_PRUEBA = {
-  1: { es: "Lectura", zh: "阅读", zhLargo: "阅读理解" },
-  2: { es: "Audición", zh: "听力", zhLargo: "听力理解" },
-  3: { es: "Escritura", zh: "写作", zhLargo: "书面表达" },
-  4: { es: "Oral", zh: "口语", zhLargo: "口语表达" },
-};
 const $s = {
   1: BookOpenIcon,
   2: HeadphonesIcon,
   3: PenToolIcon,
   4: MicIcon,
 };
-function B() {
-  if (typeof window === "undefined") {
-    return null;
-  }
-  const window_speechSynthesis = window.speechSynthesis;
-  if (
-    window_speechSynthesis &&
-    typeof window_speechSynthesis.cancel === "function" &&
-    typeof window_speechSynthesis.speak === "function"
-  ) {
-    return window_speechSynthesis;
-  }
-  return null;
-}
-let Me = [];
-function ke() {
-  const t = B();
-  if (!t) {
-    return [];
-  }
-  const r = t.getVoices();
-  if (r && r.length) {
-    Me = r;
-  }
-  return Me;
-}
-if (typeof window !== "undefined") {
-  ke();
-  window.speechSynthesis?.addEventListener?.("voiceschanged", () => {
-    ke();
-  });
-}
-const Cs = [
-  [/espa(ñ|n)a|castellano|peninsular|madrid/i, "es-ES"],
-  [/m(é|e)xico/i, "es-MX"],
-  [/argentina|rioplatense|buenos aires/i, "es-AR"],
-  [/colombia|bogot(á|a)/i, "es-CO"],
-  [/chile|santiago de chile/i, "es-CL"],
-  [/per(ú|u)|lima|andino|andes/i, "es-PE"],
-  [/caribe|cuba|rep(ú|u)blica dominicana|puerto rico|venezuela/i, "es-US"],
-  [/centroam(é|e)rica|guatemala|honduras|costa rica/i, "es-US"],
-  [/estados unidos|norteam(é|e)rica/i, "es-US"],
-];
-const Ss = [
-  [/natural|neural|premium|enhanced|plus/i, 8],
-  [/google/i, 6],
-  [/online|network/i, 4],
-  [
-    /m(ó|o)nica|helena|laura|elvira|paulina|sabina|marina|monica|pablo|jorge|(á|a)lvaro|enriqueta|carlos|diego|juan|camila|lupe/i,
-    3,
-  ],
-  [/desktop|default|predeterminad/i, -2],
-  [
-    /espeak|compact|robot|zarvox|albert|bad news|good news|bubbles|cellos|jester|organ|superstar|trinoids|whisper|zarvox/i,
-    -12,
-  ],
-];
-const X = (t) => {
-  const r = `${t.name || ""} ${t.voiceURI || ""}`;
-  let l = 0;
-  for (const [s, g] of Ss) {
-    if (s.test(r)) {
-      l += g;
-    }
-  }
-  if (/es[-_]es/i.test(t.lang || "")) {
-    l += 2;
-  }
-  if (t.localService === false) {
-    l += 1;
-  }
-  return l;
-};
-function As(t) {
-  const r = ke().filter((x) => /^es\b|^es[-_]/i.test((x.lang || "").replace("_", "-")));
-  if (!r.length) {
-    return;
-  }
-  const l = (x) => x.slice().sort((u, d) => X(d) - X(u))[0];
-  const s = Cs.find(([x]) => x.test(t || ""))?.[1];
-  if (s) {
-    const x = r.filter((u) => (u.lang || "").replace("_", "-").toLowerCase() === s.toLowerCase());
-    if (x.length) {
-      const u = l(x);
-      if (X(u) >= 0) {
-        return u;
-      }
-      const d = l(r);
-      if (X(d) > X(u)) {
-        return d;
-      }
-      return u;
-    }
-  }
-  const g = r.filter((x) => /es[-_]es/i.test(x.lang || ""));
-  const i = g.length ? l(g) : null;
-  const n = l(r);
-  if (i && X(i) >= X(n) - 2) {
-    return i;
-  }
-  return i || n;
-}
 // Barajado de opciones estable por examen (semilla = nivel + modelo) para poder guardar y continuar
 function zs(t) {
   let semilla = 0;
@@ -408,285 +276,6 @@ function TsComponent({ escena, semilla }) {
       )}
     </div>
   );
-}
-function GeComponent({ guion, velocidad, setVelocidad, items, clips, examenClave, modoExamen = false, transcripcionLibre = true }) {
-  const { t: t_1 } = useLanguage();
-  const n = React.useMemo(() => {
-    const y = h(clips);
-    if (y.length) {
-      return y;
-    }
-    const A = (items || []).filter((z) => z.textoAudio);
-    if (A.length) {
-      return A.map((z, E) => ({
-        etiqueta: z.etiqueta || `Parte ${E + 1}`,
-        texto: z.textoAudio,
-        tipo: "locucion",
-      }));
-    }
-    return j_1(guion);
-  }, [guion, items, clips]);
-  const [x, setX] = React.useState(false);
-  const [d, setD] = React.useState(null);
-  const [k, setK] = React.useState(false);
-  const [v, setV] = React.useState(false);
-  // Escuchas de cada parte (en el DELE cada audio suena dos veces)
-  const [escuchas, setEscuchas] = React.useState({});
-  const TRef = React.useRef(0);
-  const audioExamen = useAudioExamen();
-  const pausado = x && audioExamen.pausado;
-  const [vocesNativas, setVocesNativas] = React.useState(null);
-  React.useEffect(() => {
-    let vivo = true;
-    cargarIndiceVoces().then((indice) => vivo && setVocesNativas(indice));
-    return () => {
-      vivo = false;
-    };
-  }, []);
-  const pararAudioNativo = () => pararAudioExamen();
-  const onClick = React.useCallback(() => {
-    TRef.current += 1;
-    B()?.cancel();
-    pararAudioNativo();
-    setX(false);
-    setD(null);
-  }, []);
-  React.useEffect(
-    () => () => {
-      TRef.current += 1;
-      B()?.cancel();
-      pararAudioNativo();
-    },
-    [],
-  );
-  const V = React.useCallback(
-    (y) => {
-      const A = B();
-      const hayNativas = vocesNativas && vocesNativas.claves.size > 0;
-      const reparto = vocesNativas?.repartos?.[examenClave];
-      if (!hayNativas && (!A || typeof window.SpeechSynthesisUtterance !== "function")) {
-        alert(t_1("Tu navegador no permite reproducir este audio.", "你的浏览器无法播放此音频。"));
-        return;
-      }
-      A?.cancel();
-      // Reproductor único: se desbloquea aquí, dentro del toque (iOS/WeChat bloquean los play() posteriores si no)
-      const sesion = empezarAudioExamen();
-      const z = TRef.current + 1;
-      TRef.current = z;
-      const E = n.slice(y).filter((S) => k_2(S.texto));
-      if (!E.length) {
-        return;
-      }
-      setX(true);
-      const R = 3000;
-      const P = 5000;
-      const M = [];
-      // Esperas que se detienen con la pausa
-      const K = (S) => esperarAudioExamen(S);
-      // MP3 con voz nativa (si falla, aviso y «Reintentar»); solo sin MP3 en el índice, la voz del navegador
-      const decir = async (turno, contexto) => {
-        if (vocesNativas?.claves.has(turno.clave)) {
-          await tocarAudioExamen(urlVozDele(turno.clave), { ritmo: ritmoMp3(velocidad) });
-          return;
-        }
-        if (TRef.current === z && audioExamenVigente(sesion)) await J(turno.texto, contexto);
-      };
-      const reproducirSegmento = async (texto) => {
-        const turnos = turnosDeAudio(texto, reparto);
-        for (let indice = 0; indice < turnos.length; indice++) {
-          if (TRef.current !== z) return;
-          await decir(turnos[indice], texto);
-          if (indice < turnos.length - 1 && TRef.current === z) await K(350);
-        }
-      };
-      const J = (S, G) =>
-        new Promise((resolve) => {
-          if (!A || typeof window.SpeechSynthesisUtterance !== "function") return resolve();
-          const q = new window.SpeechSynthesisUtterance(S);
-          const D = As(G);
-          if (D) {
-            q.voice = D;
-            q.lang = D.lang || "es-ES";
-          } else {
-            q.lang = "es-ES";
-          }
-          q.rate = velocidad;
-          q.pitch = 1;
-          q.volume = 1;
-          q.onend = () => resolve();
-          q.onerror = () => resolve();
-          A.speak(q);
-        });
-      const de = (S, G) => `Audio ${(String(S).match(/\d+/) || [])[0] || String(G)}.`;
-      (async () => {
-        for (let S = 0; S < E.length; S++) {
-          if (TRef.current !== z) {
-            M.forEach(clearTimeout);
-            return;
-          }
-          const G = y + S;
-          setD(G);
-          setEscuchas((prev) => ({ ...prev, [G]: (prev[G] || 0) + 1 }));
-          const p = E[S].etiqueta || `Audio ${S + 1}`;
-          await decir(anuncioAudio(de(p, S + 1), reparto), p);
-          if (TRef.current !== z) {
-            M.forEach(clearTimeout);
-            return;
-          }
-          await K(R);
-          if (TRef.current !== z) {
-            M.forEach(clearTimeout);
-            return;
-          }
-          await reproducirSegmento(E[S].texto);
-          if (S < E.length - 1) {
-            if (TRef.current !== z) {
-              M.forEach(clearTimeout);
-              return;
-            }
-            await K(P);
-          }
-        }
-        M.forEach(clearTimeout);
-        terminarAudioExamen(sesion);
-        if (TRef.current === z) {
-          setX(false);
-          setD(null);
-        }
-      })();
-    },
-    [n, velocidad, t_1, vocesNativas, examenClave],
-  );
-  const total = n.length;
-  const agotada = (indice) => modoExamen && (escuchas[indice] || 0) >= 2;
-  const todasAgotadas = total > 0 && n.every((_, indice) => agotada(indice));
-  const parteVista = d ?? Object.keys(escuchas).map(Number).sort((p1, p2) => p2 - p1)[0] ?? 0;
-  const vecesParte = escuchas[parteVista] || 0;
-  const frac = total ? (x ? (parteVista + 0.5) / total : Object.keys(escuchas).length / total) : 0;
-  const etiquetaParte = (indice) => Is(n[indice] || {}, indice, t_1);
-  return (
-    <div className="sx-gong-caja gm-no-adapt">
-      <div className={`sx-gong ${x && !pausado ? "sonando" : ""}`}>
-        <OndasCirculares frac={frac} />
-        <button
-          type="button"
-          className="sx-gong-boton"
-          disabled={!x && todasAgotadas}
-          onClick={() => (x ? (pausado ? reanudarAudioExamen() : pausarAudioExamen()) : V(0))}
-          aria-label={x ? (pausado ? "Seguir escuchando · 继续播放" : "Pausar el audio · 暂停") : "Escuchar todo el audio · 播放完整音频"}
-          title={x ? (pausado ? "Seguir · 继续" : "Pausa · 暂停") : "Escuchar todo · 播放全部"}
-        >
-          {x && !pausado ? <PauseIcon fill="currentColor" /> : <PlayIcon fill="currentColor" />}
-        </button>
-        <div className="sx-gong-t">
-          {total ? `${Math.min(parteVista + 1, total)} / ${total}` : "—"}
-        </div>
-      </div>
-      <div className="sx-ainfo">
-        <div className="now">
-          {pausado ? "❚❚ En pausa · " : x ? "● Sonando · " : "Audio · "}
-          <span className="sx-zh" lang="zh-CN">{pausado ? "已暂停" : x ? "正在播放" : "音频"}</span>
-        </div>
-        <h3>
-          {total ? etiquetaParte(parteVista) : t_1("Audio", "音频")}
-          <span className="sx-zh" lang="zh-CN">第{Math.min(parteVista + 1, total || 1)}段</span>
-        </h3>
-        <AvisoAudioExamen />
-        <div className="sx-linternas">
-          <Linterna encendida={vecesParte >= 1} />
-          <Linterna encendida={vecesParte >= 2} />
-          <div className="txt">
-            {vecesParte ? `Escucha ${Math.min(vecesParte, 2)} de 2` : "Cada audio suena dos veces"}
-            <span className="sx-zh" lang="zh-CN">{vecesParte ? `第${Math.min(vecesParte, 2)}遍 / 共2遍` : "每段播放两遍"}</span>
-          </div>
-        </div>
-        {total > 1 && (
-          <div className="sx-tablillas" aria-label="Escuchar por partes · 分段播放">
-            {n.map((parte, indice) => (
-              <button
-                key={indice}
-                type="button"
-                className={`sx-tablilla ${d === indice && x ? "on" : ""}`}
-                disabled={agotada(indice)}
-                onClick={() => V(indice)}
-                title={(parte.texto || "").slice(0, 160)}
-              >
-                {indice + 1}
-                <small>{etiquetaParte(indice)}</small>
-                {escuchas[indice] ? <span className="vez">{"✓".repeat(Math.min(2, escuchas[indice]))}</span> : null}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="sx-vel" role="group" aria-label="Velocidad · 语速">
-          {[0.75, 0.9, 1, 1.15].map((y) => (
-            <button
-              key={y}
-              type="button"
-              aria-pressed={velocidad === y}
-              onClick={() => {
-                setVelocidad(y);
-                if (x) onClick();
-              }}
-            >
-              {String(y).replace(".", ",")}×
-            </button>
-          ))}
-        </div>
-        <div className="sx-lock">
-          {transcripcionLibre ? (
-            <>
-              <button type="button" onClick={() => setV((y) => !y)}>
-                {v ? <EyeOffIcon size={13} /> : <EyeIcon size={13} />}
-                {v ? "Ocultar transcripción · 隐藏原文" : "Ver transcripción · 查看原文"}
-              </button>
-              <button type="button" onClick={() => setK((y) => !y)}>
-                {k ? <EyeOffIcon size={13} /> : <EyeIcon size={13} />}
-                {k ? "Ocultar guion · 隐藏脚本" : "Guion por partes · 分段脚本"}
-              </button>
-            </>
-          ) : (
-            <>
-              <KeyRoundIcon size={14} />
-              {modoExamen
-                ? "La transcripción se abre al entregar la prueba · 交卷后可看原文"
-                : "La transcripción se abre al comprobar una pregunta · 检查后可看原文"}
-            </>
-          )}
-        </div>
-        {transcripcionLibre && v && (
-          <div className="sx-transc">
-            <TextoDele texto={guion} variante="guion" />
-          </div>
-        )}
-        {transcripcionLibre && k && (
-          <div className="sx-transc">
-            {n.map((y, A) => (
-              <p key={A} style={{ margin: "0 0 8px", fontSize: 13.5, lineHeight: 1.55 }}>
-                <b style={{ color: "#8f0c21" }}>[{y.etiqueta}]</b> {y.texto}
-              </p>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-function Is(t, r, l) {
-  const s = t.etiqueta || "";
-  if (/^(AUDIO|PISTA|CLIP)\s*\d/i.test(s)) {
-    return s;
-  }
-  if (s.match(/VOZ\s*\d*/i)) {
-    return s.replace(/\s*[-–—]\s*/g, " · ").slice(0, 60);
-  }
-  if (/^(Parte|pausa|ruido|sonido)/i.test(s)) {
-    if (s.length > 34) {
-      return `${s.slice(0, 34)}…`;
-    }
-    return s;
-  }
-  return `${l("Parte", "第")} ${r + 1}`;
 }
 function VeComponent({ rubrica, color }) {
   const { t: t_1 } = useLanguage();
@@ -926,12 +515,13 @@ function IaComponent() {
   const [N, setN_1] = React.useState(false);
   const [O, setO] = React.useState(false);
   const [U, setU_1] = React.useState(false);
-  const [velocidad, setVelocidad] = React.useState(0.9);
   const [E, setE] = React.useState({});
   const [P, setP] = React.useState({});
   const [K, setK] = React.useState({});
   const [de, setDe] = React.useState(null);
   const GRef = React.useRef(null);
+  // Un solo motor de audio para toda la sala: cada pregunta (o grupo) muestra su reproductor
+  const rep = useReproductorExamen();
   React.useEffect(() => {
     let activo = true;
     setCargando(true);
@@ -970,9 +560,9 @@ function IaComponent() {
       });
     return () => {
       activo = false;
-      B()?.cancel();
+      rep.parar();
     };
-  }, [nivel, examId, intento]);
+  }, [nivel, examId, intento, rep]);
   const p = be[nivel] || be.A1;
   const q = React.useCallback(
     (a, o) =>
@@ -1151,6 +741,7 @@ function IaComponent() {
   const hojaRef = React.useRef(null);
   const salaRef = React.useRef(null);
   const borradorListo = React.useRef(false);
+  useAltoBarraApp(salaRef, examen);
   const claveBorrador = examen ? `dele_oficial_borrador_${nivel}_${examen.modelo}` : null;
   // Cargar el borrador guardado (guardar y continuar)
   React.useEffect(() => {
@@ -1189,7 +780,7 @@ function IaComponent() {
     }, 600);
     return () => window.clearTimeout(temporizador);
   }, [examen, claveBorrador, j, comprobadas, E, P, K, N, O, modo, tiempos, guia, temaOral, tareaIdx, b]);
-  // Temporizador de la prueba activa (varilla de incienso)
+  // Temporizador de la prueba activa
   const quedaTiempo = (tiempos[b] || 0) > 0;
   React.useEffect(() => {
     if (!examen || !relojEnMarcha || imprimir || vistaImpresion || !quedaTiempo) return;
@@ -1202,10 +793,10 @@ function IaComponent() {
     if (modo !== "examen") return;
     if (tiempos.p1 === 0 && !N) setN_1(true);
     if (tiempos.p2 === 0 && !O) {
-      B()?.cancel();
+      rep.parar();
       setO(true);
     }
-  }, [modo, tiempos.p1, tiempos.p2, N, O]);
+  }, [modo, tiempos.p1, tiempos.p2, N, O, rep]);
   // Preparación del oral y cronómetro mientras se graba
   const quedaPrep = prep.restantes > 0;
   React.useEffect(() => {
@@ -1295,7 +886,6 @@ function IaComponent() {
       </StarfieldBackground>
     );
   }
-  const _ = r_2(examen);
   const ee = c_2(examen, 1);
   const se = c_2(examen, 2);
   const Se = c_2(examen, 3);
@@ -1332,11 +922,13 @@ function IaComponent() {
     return ts.length > 0 && ts.every((t) => res[`${num === 3 ? "esc" : "oral"}-${t.num}`]);
   };
   const subir = () => {
-    const destino = salaRef.current?.querySelector(".sx-medallas");
-    destino?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "start" });
+    const destino = salaRef.current?.querySelector(".exs-pruebas");
+    // Solo si las pestañas ya han salido por arriba: si se ven, la página no se mueve
+    if (!destino || destino.getBoundingClientRect().top >= (parseFloat(salaRef.current.style.getPropertyValue("--exs-top")) || 0)) return;
+    destino.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "start" });
   };
   const cambiarPrueba = (id) => {
-    B()?.cancel();
+    rep.parar();
     ss();
     if (CSS?.highlights) CSS.highlights.delete("sx-frase");
     setB(id === "claves" ? "claves" : `p${id}`);
@@ -1344,7 +936,7 @@ function IaComponent() {
     subir();
   };
   const cambiarTarea = (indice) => {
-    B()?.cancel();
+    rep.parar();
     if (CSS?.highlights) CSS.highlights.delete("sx-frase");
     setTareaIdx((t) => ({ ...t, [b]: indice }));
     setActual(null);
@@ -1354,6 +946,7 @@ function IaComponent() {
     const [, num, tnum] = key.match(/^p(\d+)-(\d+)-/) || [];
     const pr = c_2(examen, Number(num));
     const indice = Math.max(0, (pr?.tareas || []).findIndex((t) => String(t.num) === tnum));
+    if (b !== `p${num}` || indice !== idxTarea) rep.parar();
     if (b !== `p${num}`) setB(`p${num}`);
     setTareaIdx((t) => ({ ...t, [`p${num}`]: indice }));
     setActual(key);
@@ -1381,7 +974,7 @@ function IaComponent() {
     if (sinResponder && !window.confirm(`Quedan ${sinResponder} preguntas sin responder. ¿Corregir igualmente?\n还有 ${sinResponder} 题未作答，确定要批改吗？`)) return;
     if (num === 1) setN_1(true);
     else {
-      B()?.cancel();
+      rep.parar();
       setO(true);
     }
   };
@@ -1392,7 +985,11 @@ function IaComponent() {
     setJ(sin);
     setComprobadas(sin);
     if (num === 1) setN_1(false);
-    else setO(false);
+    else {
+      setO(false);
+      rep.parar();
+      rep.olvidarEscuchas("p2-");
+    }
     setU_1(false);
     const pr = c_2(examen, num);
     if (pr?.duracion) setTiempos((t) => ({ ...t, [`p${num}`]: pr.duracion * 60 }));
@@ -1428,20 +1025,19 @@ function IaComponent() {
   const completo = pLect !== null && pEsc !== null && pAud !== null && pOral !== null;
   const apto = completo ? grupo1 >= minimo && grupo2 >= minimo : null;
   const puntuacion = { pLect, pAud, pEsc, pOral, grupo1, grupo2, apto, minimo };
-  const esNuevo = /Simulacro nuevo/.test(examen.titulo || "");
   const tiempoTotal = pruebaActual?.duracion ? pruebaActual.duracion * 60 : 0;
-  const incienso =
+  const reloj =
     b === "p4" && te?.preparacion ? (
-      <Incienso
+      <Reloj
         restantes={prep.restantes}
         total={te.preparacion * 60}
         enMarcha={prep.enMarcha}
-        etiqueta="Preparación · 准备"
+        etiqueta={["Preparación", "准备"]}
         onToggle={() => setPrep((pr) => ({ ...pr, enMarcha: !pr.enMarcha && pr.restantes > 0 }))}
         onReset={() => setPrep({ restantes: te.preparacion * 60, enMarcha: false })}
       />
     ) : tiempoTotal ? (
-      <Incienso
+      <Reloj
         restantes={tiempos[b] ?? tiempoTotal}
         total={tiempoTotal}
         enMarcha={relojEnMarcha}
@@ -1449,31 +1045,8 @@ function IaComponent() {
         onReset={modoExamen ? undefined : () => setTiempos((t) => ({ ...t, [b]: tiempoTotal }))}
       />
     ) : null;
-  const chips =
-    numPrueba === 1 || numPrueba === 2
-      ? [`${(numPrueba === 1 ? _.lectura : _.audicion).preguntas} preguntas · 题`, `${tareasActuales.length} tareas · 项`, tareaActual?.genero || tareaActual?.tipoAudio, esNuevo ? "Simulacro nuevo · 新模拟题" : "Modelo oficial · 官方真题"]
-      : numPrueba === 3
-        ? [`${tareasActuales.length} tareas · 项`, tareaActual ? `${tareaActual.minPalabras}–${tareaActual.maxPalabras} palabras · 词` : null, "Corrección · 批改"]
-        : numPrueba === 4
-          ? [`${tareasActuales.length} tareas · 项`, te?.preparacion ? `Preparación ${te.preparacion} min · 准备` : null, "Examinador oral · 口语考官"]
-          : [examen.temaCentral, esNuevo ? "Simulacro nuevo · 新模拟题" : "Modelo oficial · 官方真题"];
-  const tablero = (num) =>
-    num <= 2 ? (
-      <TableroJade
-        modoExamen={modoExamen && !corregidaPrueba(num)}
-        actual={actual}
-        onIr={irAPregunta}
-        grupos={(c_2(examen, num)?.tareas || []).map((t) => ({
-          titulo: `Tarea ${t.num} · 任务${t.num}`,
-          items: (t.items || []).map((it) => {
-            const key = `p${num}-${t.num}-${it.num}`;
-            return { key, num: it.num, estado: estadoItem(key, num, it) };
-          }),
-        }))}
-      />
-    ) : null;
-  const preguntas = (num, tarea) =>
-    (tarea.items || []).map((it) => {
+  const preguntas = (num, tarea, { audioDe, textosLetras } = {}) =>
+    (tarea.items || []).map((it, posicion) => {
       const key = `p${num}-${tarea.num}-${it.num}`;
       const revelada = reveladaItem(key, num);
       return (
@@ -1481,6 +1054,8 @@ function IaComponent() {
           key={key}
           id={`q-${key}`}
           item={it}
+          textosLetras={textosLetras}
+          audio={audioDe?.(posicion, revelada)}
           valor={j[key]}
           onSelect={(v) => {
             if (revelada) return;
@@ -1508,50 +1083,56 @@ function IaComponent() {
                 }
               : undefined
           }
-          onVerTexto={num === 1 ? (frase) => resaltarFrase(hojaRef.current, frase) : undefined}
+          onVerTexto={num === 1 && tieneMaterial(tarea) ? (frase) => resaltarFrase(hojaRef.current, frase) : undefined}
         />
       );
     });
+  // En el simulacro la cuenta atrás se ve siempre, también con la cabecera fuera de la pantalla
+  const quedan = tiempos[b] ?? tiempoTotal;
+  const miniReloj = modoExamen && tiempoTotal && b !== "p4" && !corregidaPrueba(numPrueba) && (
+    <span className="exs-mini-reloj" aria-hidden="true">
+      <ClockIcon size={16} /> {formatoReloj(quedan)}
+    </span>
+  );
+  // Barra pegada arriba: preguntas de la tarea (saltar a cada una), avance y corrección
   const barraAcciones = (num) => {
     const res = num === 1 ? Q : W;
     const ts = c_2(examen, num)?.tareas || [];
     const respondidas = ts.flatMap((t) => clavesDe(num, t)).filter((k) => j[k] !== undefined).length;
     const corregida = corregidaPrueba(num);
     return (
-      <div className="sx-barra-acc gm-no-adapt">
-        <div className="sx-res">
-          {corregida ? (
-            <>
-              Nota · <span lang="zh-CN">得分</span> <b>{res.bien}/{res.total}</b> ({res.pct}%)
-            </>
-          ) : (
-            <>
-              Respondidas · <span lang="zh-CN">已答</span> <b>{respondidas}/{res.total}</b>
-            </>
-          )}
-        </div>
-        <div className="grupo">
-          {(!modoExamen || corregida) && (
-            <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" onClick={() => setU_1((v) => !v)}>
-              {U ? <EyeOffIcon size={15} /> : <KeyRoundIcon size={15} />} {U ? "Ocultar claves · 隐藏答案" : "Ver claves · 查看答案"}
-            </button>
-          )}
-          {(corregida || respondidas > 0) && (
-            <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" onClick={() => rehacerPrueba(num)}>
-              <RotateCcwIcon size={15} /> Rehacer · <span className="sx-zh" lang="zh-CN">重做</span>
-            </button>
-          )}
-          {corregida ? (
-            <button type="button" className="sx-btn sx-btn-oro sx-btn-sm" onClick={() => cambiarPrueba("claves")}>
-              <GraduationCapIcon size={15} /> Ver la nota · <span className="sx-zh" lang="zh-CN">查看成绩</span>
-            </button>
-          ) : (
-            <button type="button" className="sx-btn sx-btn-laca sx-btn-sm" onClick={() => entregar(num)}>
-              <CircleCheckIcon size={15} /> {modoExamen ? "Entregar y corregir · 交卷批改" : "Corregir todo · 全部批改"}
-            </button>
-          )}
-        </div>
-      </div>
+      <TiraPreguntas
+        actual={actual}
+        onIr={irAPregunta}
+        items={(tareaActual?.items || []).map((it) => {
+          const key = `p${num}-${tareaActual.num}-${it.num}`;
+          return { key, num: it.num, estado: estadoItem(key, num, it) };
+        })}
+        hechas={corregida ? res.bien : respondidas}
+        total={res.total}
+        corregida={corregida}
+      >
+        {miniReloj}
+        {(!modoExamen || corregida) && (
+          <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" aria-pressed={U} onClick={() => setU_1((v) => !v)}>
+            {U ? <EyeOffIcon size={16} /> : <KeyRoundIcon size={16} />} {U ? "Ocultar claves · 隐藏答案" : "Ver claves · 查看答案"}
+          </button>
+        )}
+        {(corregida || respondidas > 0) && (
+          <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" onClick={() => rehacerPrueba(num)}>
+            <RotateCcwIcon size={16} /> Rehacer · <span className="sx-zh" lang="zh-CN">重做</span>
+          </button>
+        )}
+        {corregida ? (
+          <button type="button" className="sx-btn sx-btn-oro sx-btn-sm" onClick={() => cambiarPrueba("claves")}>
+            <GraduationCapIcon size={16} /> Ver la nota · <span className="sx-zh" lang="zh-CN">查看成绩</span>
+          </button>
+        ) : (
+          <button type="button" className="sx-btn sx-btn-laca sx-btn-sm" onClick={() => entregar(num)}>
+            <CircleCheckIcon size={16} /> {modoExamen ? "Entregar · 交卷" : "Corregir · 批改"}
+          </button>
+        )}
+      </TiraPreguntas>
     );
   };
   const pieTareas = () => {
@@ -1585,8 +1166,9 @@ function IaComponent() {
     const hayMasTareas = idxTarea < tareasActuales.length - 1;
     return (
       <div className="sx-bnav gm-no-adapt">
+        {miniReloj}
         {numPrueba <= 2 && (
-          <button type="button" className="sx-btn sx-btn-papel mini" aria-label="Tablero de preguntas · 题目导航" onClick={() => salaRef.current?.querySelector(".sx-mapa")?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "center" })}>
+          <button type="button" className="sx-btn sx-btn-papel mini" aria-label="Tablero de preguntas · 题目导航" onClick={() => salaRef.current?.querySelector(".exs-tira")?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "center" })}>
             <ListChecksIcon size={18} />
           </button>
         )}
@@ -1616,6 +1198,8 @@ function IaComponent() {
       tareas={tareasActuales.map((t) => ({
         id: t.num,
         titulo: (t.titulo || t.genero || t.tipoAudio || "").trim(),
+        hechas: numPrueba <= 2 ? clavesDe(numPrueba, t).filter((k) => j[k] !== undefined).length : 0,
+        total: numPrueba <= 2 ? (t.items || []).length : 0,
         ok: numPrueba <= 2 ? (t.items || []).length > 0 && clavesDe(numPrueba, t).every((k) => reveladaItem(k, numPrueba) || (modoExamen && j[k] !== undefined)) : numPrueba === 3 ? !!P[`esc-${t.num}`] : !!K[`oral-${t.num}`],
       }))}
     />
@@ -1623,31 +1207,27 @@ function IaComponent() {
   return (
     <StarfieldBackground>
       <div className="sx" ref={salaRef} onKeyDown={navTeclas}>
-        <SalaHero
+        <MarcoExamen
           prueba={numPrueba}
           codigo={`${nivel} · ${String(examen.modelo).padStart(2, "0")}`}
-          subtitulo={examen.temaCentral}
+          tema={examen.temaCentral}
           volverA={`/oficial/${nivel}`}
           modo={modo}
           onModo={(m) => {
             if (m === modo) return;
+            rep.parar();
             if (m === "examen") setU_1(false);
             setModo(m);
           }}
-          incienso={incienso}
+          reloj={reloj}
           onPdf={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}
-          chips={chips}
-        />
-        <Medallones
-          activa={numPrueba}
-          onSelect={cambiarPrueba}
-          items={[
+          onPrueba={cambiarPrueba}
+          pruebas={[
             ...examen.pruebas.map((pr) => ({ id: pr.prueba, min: pr.duracion, progreso: progresoPrueba(pr.prueba), hecho: pruebaHecha(pr.prueba) })),
             { id: "claves", progreso: [1, 2, 3, 4].filter(pruebaHecha).length / 4, hecho: apto === true },
           ]}
         />
-        <div key={`${b}-${idxTarea}`} className="sx-sala sx-entra" style={{ "--sx-c": cfgPrueba.c }}>
-          <Esquinas />
+        <div key={`${b}-${idxTarea}`} className="sx-sala">
           {numPrueba !== "claves" && tabsTareas}
           {(numPrueba === 1 || numPrueba === 2) && tareaActual && (
             <>
@@ -1657,65 +1237,21 @@ function IaComponent() {
                 tieneMaterial(tareaActual) ? (
                   <div className="sx-split">
                     <MaterialLectura tarea={tareaActual} zoom={zoom} setZoom={setZoom} hojaRef={hojaRef} />
-                    <div className="sx-qs">
-                      {tablero(1)}
-                      {preguntas(1, tareaActual)}
-                    </div>
+                    <div className="sx-qs">{preguntas(1, tareaActual)}</div>
                   </div>
                 ) : (
-                  <div className="sx-qs sx-unacol">
-                    {tablero(1)}
-                    {preguntas(1, tareaActual)}
-                  </div>
+                  <div className="sx-qs sx-unacol">{preguntas(1, tareaActual)}</div>
                 )
               ) : (
-                <>
-                  {tareaActual.guion ? (
-                    <GeComponent
-                      key={`audio-${tareaActual.num}`}
-                      guion={tareaActual.guion}
-                      items={tareaActual.items}
-                      clips={tareaActual.clips}
-                      examenClave={claveOficial(examen.nivel || nivel, examen.modelo)}
-                      velocidad={velocidad}
-                      setVelocidad={setVelocidad}
-                      modoExamen={modoExamen && !O}
-                      transcripcionLibre={O || (!modoExamen && (U || clavesDe(2, tareaActual).some((k) => comprobadas[k])))}
-                    />
-                  ) : (
-                    <Instrucciones sello="!" texto={t_1("Este modelo no incluye el guion de audio.", "该模型未包含音频脚本。")} />
-                  )}
-                  {tareaActual.material?.bloques?.length > 0 && (
-                    <div className="sx-bloques" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", marginBottom: 18 }}>
-                      {tareaActual.material.bloques.map((bl) => (
-                        <div key={bl.letra} className="sx-bloque">
-                          <div className="sx-bloque-cab">
-                            <span className="sx-letra">{bl.letra}</span>
-                            {bl.titulo}
-                          </div>
-                          <TextoDele texto={bl.texto} variante="compacto" />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {tareaActual.parejas?.length > 0 && (
-                    <details className="sx-plegable" open style={{ marginBottom: 18 }}>
-                      <summary>
-                        <ClipboardListIcon size={16} /> Opciones para relacionar · <span lang="zh-CN">配对选项</span> ({tareaActual.parejas.length})
-                      </summary>
-                      <ul className="sx-lista-num">
-                        {tareaActual.parejas.map((pa, i) => (
-                          <li key={i}>
-                            <span className="sx-letra">{String(pa.corresponde || pa.letra || "").trim() || String.fromCharCode(65 + i)}</span>
-                            <span>{pa.enunciado}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
-                  {tablero(2)}
-                  <div className="sx-qgrid">{preguntas(2, tareaActual)}</div>
-                </>
+                <TareaAuditiva
+                  key={`audio-${tareaActual.num}`}
+                  rep={rep}
+                  tarea={tareaActual}
+                  examenClave={claveOficial(examen.nivel || nivel, examen.modelo)}
+                  modoExamen={modoExamen && !O}
+                  transcripcionLibre={O || (!modoExamen && (U || clavesDe(2, tareaActual).some((k) => comprobadas[k])))}
+                  preguntas={(opciones) => preguntas(2, tareaActual, opciones)}
+                />
               )}
               {pieTareas()}
             </>
@@ -1733,22 +1269,19 @@ function IaComponent() {
                     {(a.situacion || a.destinatario || a.proposito) && (
                       <div className="sx-cartela">
                         {a.situacion && (
-                          <div style={{ "--sx-c2": "#1f4e8c" }}>
-                            <span className="ico" aria-hidden="true">境</span>
+                          <div>
                             <div className="k">Situación · <span lang="zh-CN">情境</span></div>
                             <p>{a.situacion}</p>
                           </div>
                         )}
                         {a.destinatario && (
-                          <div style={{ "--sx-c2": "#b07a12" }}>
-                            <span className="ico" aria-hidden="true">收</span>
+                          <div>
                             <div className="k">Para · <span lang="zh-CN">收件人</span></div>
                             <p>{a.destinatario}</p>
                           </div>
                         )}
                         {a.proposito && (
-                          <div style={{ "--sx-c2": "#1d6b3a" }}>
-                            <span className="ico" aria-hidden="true">的</span>
+                          <div>
                             <div className="k">Propósito · <span lang="zh-CN">目的</span></div>
                             <p>{a.proposito}</p>
                           </div>
@@ -1763,7 +1296,7 @@ function IaComponent() {
                         </div>
                         {mat.contenido && <TextoDele texto={mat.contenido} variante={mat.tipo === "audio" ? "guion" : "compacto"} />}
                         {mat.guionAudio && (
-                          <GeComponent guion={mat.guionAudio} examenClave={claveOficial(examen.nivel || nivel, examen.modelo)} velocidad={velocidad} setVelocidad={setVelocidad} />
+                          <AudioSuelto rep={rep} id={`p3-${a.num}`} guion={mat.guionAudio} examenClave={claveOficial(examen.nivel || nivel, examen.modelo)} />
                         )}
                       </div>
                     )}
@@ -1790,9 +1323,9 @@ function IaComponent() {
                     <div className="sx-lienzo">
                       <div className="sx-lienzo-cab">
                         <span>
-                          写 Tu respuesta · <span lang="zh-CN">你的作文</span>
+                          Tu respuesta · <span lang="zh-CN">你的作文</span>
                         </span>
-                        <span>✓ Se guarda solo · 自动保存</span>
+                        <span>{miniReloj || "Se guarda solo · 自动保存"}</span>
                       </div>
                       <textarea
                         className="sx-renglones"
@@ -2012,99 +1545,59 @@ function IaComponent() {
           })()}
           {numPrueba === "claves" && (
             <>
-              <div className="sx-diploma-zona gm-no-adapt">
-                <i className="sx-rodv l" aria-hidden="true" />
-                <i className="sx-rodv r" aria-hidden="true" />
-                <div className="sx-diploma">
-                  {apto && <Confeti />}
-                  <img className="dragon l" src={recurso("theme/dragon-luz.webp")} alt="" aria-hidden="true" />
-                  <img className="dragon r" src={recurso("theme/dragon-luz.webp")} alt="" aria-hidden="true" />
-                  <div className="k">
-                    RESULTADO DEL EXAMEN · <span lang="zh-CN">考试结果</span>
-                  </div>
-                  <h2>{apto === true ? "¡Enhorabuena!" : apto === false ? "¡Sigue entrenando!" : "Tu nota provisional"}</h2>
-                  <span className="lema" lang="zh-CN">
-                    {apto === true ? "恭喜通过" : apto === false ? "继续加油" : "暂定成绩"}
-                  </span>
-                  {apto === null && (
-                    <p className="provisional">
-                      Completa y corrige las cuatro pruebas para obtener el veredicto. · <span lang="zh-CN">完成并批改四项考试后即可得到最终结果。</span>
+              <div className="exs-nota gm-no-adapt" data-apto={apto === null ? "pendiente" : apto}>
+                {apto && <Confeti />}
+                <div className="exs-nota-cab">
+                  <div>
+                    <h2>
+                      {apto === true ? "¡Enhorabuena!" : apto === false ? "Sigue entrenando" : "Tu nota provisional"}{" "}
+                      <span lang="zh-CN">{apto === true ? "恭喜通过" : apto === false ? "继续加油" : "暂定成绩"}</span>
+                    </h2>
+                    <p>
+                      {apto === null ? "Completa y corrige las cuatro pruebas para saber si apruebas." : `Para aprobar hacen falta ${minimo} puntos en cada grupo.`}{" "}
+                      <span lang="zh-CN">{apto === null ? "完成并批改四项考试后即可得到最终结果。" : `每组至少${minimo}分才算通过。`}</span>
                     </p>
-                  )}
-                  <div className="sx-medallones">
-                    <MedallonJade valor={grupo1} max={50} etiqueta="Grupo 1 · Lectura + Escrita" sub={`阅读 + 写作 · mín. ${minimo}`} />
-                    <MedallonJade valor={grupo2} max={50} etiqueta="Grupo 2 · Auditiva + Oral" sub={`听力 + 口语 · mín. ${minimo}`} oro />
                   </div>
                   {apto !== null && (
-                    <div className={`sx-veredicto-sello ${apto ? "" : "no"}`} translate="no">
+                    <div className={`exs-sello ${apto ? "" : "no"}`} translate="no">
                       {apto ? "合格" : "未过"}
                       <small>{apto ? "APTO" : "NO APTO"}</small>
                     </div>
                   )}
-                  {apto && <img className="mono" src={recurso("mono/trofeo.webp")} alt="" aria-hidden="true" />}
-                  <div className="sx-franjas">
-                    {[
-                      [1, pLect],
-                      [3, pEsc],
-                      [2, pAud],
-                      [4, pOral],
-                    ].map(([num, v]) => {
-                      const cfg = PRUEBAS_SX[num];
-                      return (
-                        <button key={num} type="button" className="sx-franja" style={{ "--sx-c": cfg.c }} onClick={() => cambiarPrueba(num)}>
-                          <div className="t">
-                            <span translate="no">{cfg.glifo}</span>
-                            {cfg.es}
-                          </div>
-                          {v === null ? (
-                            <div className="pend">
-                              {num <= 2 ? "Sin corregir · 未批改" : "Pide la corrección · 请求批改"} →
-                            </div>
-                          ) : (
-                            <>
-                              <div className="v">
-                                {v.toFixed(1).replace(".", ",").replace(",0", "")}
-                                <small> / 25</small>
-                              </div>
-                              <div className="bb">
-                                <i style={{ width: `${(v / 25) * 100}%` }} />
-                              </div>
-                            </>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="sx-acciones">
-                    <button type="button" className="sx-btn sx-btn-laca" onClick={() => pedirDescarga(() => setImprimir("corregido"))}>
-                      <FileDownIcon size={17} /> PDF corregido · <span className="sx-zh" lang="zh-CN">下载批改版</span>
-                    </button>
-                    <button type="button" className="sx-btn sx-btn-oro" onClick={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}>
-                      <FileDownIcon size={17} /> Imprimir / PDF · <span className="sx-zh" lang="zh-CN">打印 / PDF</span>
-                    </button>
-                    {(N || O) && (
-                      <button type="button" className="sx-btn sx-btn-papel" onClick={repetirFallos}>
-                        <RotateCcwIcon size={16} /> Repetir fallos · <span className="sx-zh" lang="zh-CN">重做错题</span>
-                      </button>
-                    )}
-                    <button type="button" className="sx-btn sx-btn-papel" onClick={empezarDeNuevo}>
-                      <RotateCcwIcon size={16} /> Empezar de cero · <span className="sx-zh" lang="zh-CN">全部重来</span>
-                    </button>
-                  </div>
-                  <p className="sx-nota-pie">
-                    {n_evaluacion?.criterio || `APTO con ≥${minimo} puntos en cada grupo`}. Lectura y auditiva se puntúan con la clave oficial; escritura y oral, con la corrección automática. ·{" "}
-                    <span lang="zh-CN">阅读与听力按官方答案计分；写作与口语按自动批改估算。</span>
-                  </p>
                 </div>
+                <div className="exs-grupos">
+                  <NotaGrupo titulo="Grupo 1: lectura y escrita" tituloZh="第一组：阅读与写作" valor={grupo1} max={50} minimo={minimo} onPrueba={cambiarPrueba} filas={[[1, pLect], [3, pEsc]]} />
+                  <NotaGrupo titulo="Grupo 2: auditiva y oral" tituloZh="第二组：听力与口语" valor={grupo2} max={50} minimo={minimo} onPrueba={cambiarPrueba} filas={[[2, pAud], [4, pOral]]} />
+                </div>
+                <div className="exs-nota-acciones">
+                  {(N || O) && (
+                    <button type="button" className="sx-btn sx-btn-laca" onClick={repetirFallos}>
+                      <RotateCcwIcon size={16} /> Repetir fallos · <span className="sx-zh" lang="zh-CN">重做错题</span>
+                    </button>
+                  )}
+                  <button type="button" className="sx-btn sx-btn-papel" onClick={() => pedirDescarga(() => setImprimir("corregido"))}>
+                    <FileDownIcon size={17} /> PDF corregido · <span className="sx-zh" lang="zh-CN">下载批改版</span>
+                  </button>
+                  <button type="button" className="sx-btn sx-btn-papel" onClick={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}>
+                    <FileDownIcon size={17} /> Imprimir / PDF · <span className="sx-zh" lang="zh-CN">打印 / PDF</span>
+                  </button>
+                  <button type="button" className="sx-btn sx-btn-papel" onClick={empezarDeNuevo}>
+                    <RotateCcwIcon size={16} /> Empezar de cero · <span className="sx-zh" lang="zh-CN">全部重来</span>
+                  </button>
+                </div>
+                <p className="exs-nota-pie">
+                  Lectura y auditiva se puntúan con la clave oficial; escrita y oral, con la corrección automática. <span lang="zh-CN">阅读与听力按官方答案计分；写作与口语按自动批改估算。</span>
+                </p>
               </div>
               <div className="sx-claves">
-                <UeComponent titulo="Claves · Comprensión de lectura · 答案 · 阅读理解" claves={examen.claves?.lectura || []} tareas={ee?.tareas || []} t={t_1} />
-                <UeComponent titulo="Claves · Comprensión auditiva · 答案 · 听力理解" claves={examen.claves?.auditiva || qs(examen, 2)} tareas={se?.tareas || []} t={t_1} />
+                <UeComponent abiertaAlInicio={N} titulo="Claves de lectura · 阅读答案" claves={examen.claves?.lectura || []} tareas={ee?.tareas || []} />
+                <UeComponent abiertaAlInicio={O} titulo="Claves de auditiva · 听力答案" claves={examen.claves?.auditiva || qs(examen, 2)} tareas={se?.tareas || []} />
               </div>
             </>
           )}
         </div>
         {numPrueba !== "claves" && barraMovil()}
+        <MiniReproductor rep={rep} />
       </div>
       {vistaImpresion && <CapaImpresion fuente={vistaImpresion} onCerrar={cerrarVistaImpresion} />}
       {puertaDescarga}
@@ -2116,92 +1609,115 @@ function IaComponent() {
     </StarfieldBackground>
   );
 }
-function tieneMaterial(tarea) {
-  const m = tarea.material;
-  return Boolean(tarea.texto || m?.bloques?.length || m?.fragmentos?.length || m?.textos?.length || (m?.enunciados?.length > 0 && tarea.tipo !== "relacionar"));
-}
-function MaterialLectura({ tarea, zoom, setZoom, hojaRef }) {
-  const m = tarea.material;
-  const hayEnunciados = m?.enunciados?.length > 0 && tarea.tipo !== "relacionar";
-  if (!tieneMaterial(tarea)) return null;
+const NOMBRES_AUDIO = { grupo: ["Audio de la tarea", "本项音频"] };
+const nombreAudio = (segmentos) => (i) => (segmentos.length === 1 ? NOMBRES_AUDIO.grupo : [`Audio ${segmentos[i]?.numero || i + 1}`, `第${segmentos[i]?.numero || i + 1}段音频`]);
+
+// Tarea de la prueba auditiva: el audio va dentro de cada pregunta cuando es suyo; si un audio sirve para varias
+// preguntas (o no consta cuál es de cada una), el reproductor se queda fijo a la vista mientras se responden.
+function TareaAuditiva({ rep, tarea, examenClave, modoExamen, transcripcionLibre, preguntas }) {
+  const { modo, segmentos } = React.useMemo(() => audiosDeTarea(tarea), [tarea]);
+  const enunciados = React.useMemo(() => enunciadosRelacionar(tarea), [tarea]);
+  const pista = React.useMemo(() => ({ id: `p2-${tarea.num}`, segmentos, examenClave, modoExamen, nombre: nombreAudio(segmentos) }), [tarea, segmentos, examenClave, modoExamen]);
+  React.useEffect(() => {
+    cargarVocesDele(); // el índice de voces ya está listo al primer toque
+  }, []);
+  const conLetras = (tarea.items || []).some((it) => o(it.opciones));
+  const textosLetras = enunciados.length ? Object.fromEntries(enunciados.map((en) => [en.letra, en.texto])) : null;
+  const bloques = tarea.material?.bloques || [];
+  if (!segmentos.length) {
+    return (
+      <>
+        <Instrucciones sello="!" texto="Este modelo no incluye el guion de audio." zh="该模型未包含音频脚本。" />
+        <div className="sx-qgrid">{preguntas({ textosLetras })}</div>
+      </>
+    );
+  }
+  const porPregunta = modo === "pregunta";
+  const lateral = !porPregunta || enunciados.length > 0 || bloques.length > 0;
+  const tarjetas = preguntas({
+    textosLetras,
+    audioDe: porPregunta
+      ? (i, revelada) => (
+          <>
+            <ReproductorAudio rep={rep} pista={pista} indice={i} />
+            {revelada && <Transcripcion texto={segmentos[i].texto} />}
+          </>
+        )
+      : undefined,
+  });
   return (
-    <div className="sx-rollo gm-no-adapt">
-      <i className="sx-rod t" aria-hidden="true" />
-      <div className="sx-hoja" ref={hojaRef} style={{ "--sx-zoom": zoom }}>
-        <div className="sx-hoja-cab">
-          <span>
-            {tarea.genero || "Texto"} · <span lang="zh-CN">原文</span>
-          </span>
-          <span className="sx-hoja-tools">
-            <button type="button" onClick={() => setZoom((z) => Math.max(0.85, +(z - 0.1).toFixed(2)))} aria-label="Letra más pequeña · 缩小字体">
-              A−
-            </button>
-            <button type="button" onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))} aria-label="Letra más grande · 放大字体">
-              A+
-            </button>
-          </span>
+    <>
+      {porPregunta && (
+        <div className="exa-cabecera">
+          <p>
+            Cada pregunta tiene su audio. <span lang="zh-CN">每道题都有自己的音频。</span>
+          </p>
+          <BotonSeguido rep={rep} pista={pista} />
         </div>
-        {tarea.tituloTexto && <h3>{tarea.tituloTexto}</h3>}
-        {tarea.texto && <TextoDele texto={tarea.texto} variante="lectura" />}
-        {m?.bloques?.length > 0 && (
-          <div className="sx-bloques">
-            {m.bloques.map((bl) => (
+      )}
+      {conLetras && !enunciados.length && (
+        <p className="exa-falta">
+          Este modelo no trae el texto de los enunciados. Escucha los mensajes y mira la solución con «Comprobar».
+          <span lang="zh-CN">本卷缺少各选项的文字。请先听录音，再点“检查”查看答案。</span>
+        </p>
+      )}
+      <div className={lateral ? `exa-mesa ${porPregunta ? "exa-mesa-lista" : "exa-mesa-audio"}` : ""}>
+        {lateral && (
+          <aside className="exa-lado" aria-label={porPregunta ? "Enunciados para relacionar · 配对选项" : "Audio de la tarea · 本项音频"}>
+            {!porPregunta && (
+              <div className="exa-fijo">
+                {segmentos.length > 1 ? <ReproductorPartes rep={rep} pista={pista} /> : <ReproductorAudio rep={rep} pista={pista} variante="grupo" />}
+              </div>
+            )}
+            {!porPregunta && (
+              <p className="exa-nota">
+                {segmentos.length > 1 ? "Escucha las partes y responde a todas las preguntas." : `Un solo audio para las ${(tarea.items || []).length} preguntas.`}
+                <span lang="zh-CN">{segmentos.length > 1 ? "请听各段音频并回答所有问题。" : `${(tarea.items || []).length} 道题共用一段音频。`}</span>
+              </p>
+            )}
+            {enunciados.length > 0 && (
+              <div className="exa-enunciados">
+                <h3>
+                  Enunciados <span lang="zh-CN">选项</span>
+                </h3>
+                <ul>
+                  {enunciados.map((en) => (
+                    <li key={en.letra}>
+                      <b>{en.letra}</b>
+                      <span>{en.texto}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {bloques.map((bl) => (
               <div key={bl.letra} className="sx-bloque">
                 <div className="sx-bloque-cab">
                   <span className="sx-letra">{bl.letra}</span>
                   {bl.titulo}
                 </div>
-                <TextoDele texto={bl.texto} variante="compacto" data-bloque={bl.letra} />
+                <TextoDele texto={bl.texto} variante="compacto" />
               </div>
             ))}
-          </div>
+            {!porPregunta && transcripcionLibre && <Transcripcion texto={tarea.guion || segmentos.map((sg) => sg.texto).join("\n\n")} />}
+          </aside>
         )}
-        {hayEnunciados && (
-          <div className="sx-bloque" style={{ marginTop: 12 }}>
-            <div className="sx-bloque-cab">Enunciados · 陈述</div>
-            <ul className="sx-lista-num">
-              {m.enunciados.map((en, i) => (
-                <li key={i}>
-                  <span>{i + 1}</span>
-                  <span>{en}</span>
-                </li>
-              ))}
-            </ul>
-            {typeof m.sobrantes === "number" && m.sobrantes > 0 && <p style={{ fontSize: 12, margin: "8px 0 0" }}>Hay {m.sobrantes} opciones que no se utilizan · 有{m.sobrantes}个选项不使用</p>}
-          </div>
-        )}
-        {m?.fragmentos?.length > 0 && (
-          <div className="sx-bloques">
-            {m.fragmentos.map((fr) => (
-              <div key={fr.letra} className="sx-bloque">
-                <div className="sx-bloque-cab">
-                  <span className="sx-letra">{fr.letra}</span>
-                  Fragmento · 片段
-                </div>
-                <TextoDele texto={fr.texto} variante="compacto" />
-              </div>
-            ))}
-          </div>
-        )}
-        {m?.textos?.length > 0 && (
-          <div className="sx-bloques">
-            {m.textos.map((tx, i) => (
-              <div key={i} className="sx-bloque">
-                {(tx.titulo || tx.tituloTexto) && <div className="sx-bloque-cab">{tx.titulo || tx.tituloTexto}</div>}
-                <TextoDele texto={tx.texto} variante="compacto" />
-              </div>
-            ))}
-          </div>
-        )}
-        {(tarea.palabras || tarea.fuente) && (
-          <div className="sx-hoja-pie">
-            {tarea.palabras ? <span>{tarea.palabras} palabras · 词</span> : null}
-            {tarea.fuente && <i>{tarea.fuente}</i>}
-          </div>
-        )}
+        <div className={lateral ? "sx-qs" : "sx-qgrid"}>{tarjetas}</div>
       </div>
-      <i className="sx-rod b" aria-hidden="true" />
-    </div>
+    </>
+  );
+}
+
+// Audio de apoyo fuera de la prueba auditiva (estímulo oral de una tarea de escritura)
+function AudioSuelto({ rep, id, guion, examenClave }) {
+  const { segmentos } = React.useMemo(() => audiosDeGuion(guion), [guion]);
+  const pista = React.useMemo(() => ({ id, segmentos, examenClave, modoExamen: false, nombre: nombreAudio(segmentos) }), [id, segmentos, examenClave]);
+  if (!segmentos.length) return null;
+  return (
+    <>
+      {segmentos.length > 1 ? <ReproductorPartes rep={rep} pista={pista} /> : <ReproductorAudio rep={rep} pista={pista} variante="grupo" />}
+      <Transcripcion texto={guion} />
+    </>
   );
 }
 function qs(t, r) {
@@ -2215,8 +1731,9 @@ function qs(t, r) {
     })),
   }));
 }
-function UeComponent({ titulo, claves, tareas, t: t_1 }) {
-  const [abierto, setAbierto] = React.useState(true);
+function UeComponent({ titulo, claves, tareas, abiertaAlInicio }) {
+  // Plegadas hasta corregir la prueba: que no se vean las soluciones sin querer
+  const [abierto, setAbierto] = React.useState(!!abiertaAlInicio);
   const totalItems = claves.reduce((acc, clave) => acc + (clave.items || []).length, 0);
   if (!claves.length) {
     return null;
