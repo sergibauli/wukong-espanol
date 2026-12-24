@@ -8,8 +8,10 @@ import { useModo } from "../voz/useAltoUtil.js";
 import { escribiendo, sinMovimiento } from "../herramientas/comun.jsx";
 import { Armario } from "./Armario.jsx";
 import { Ficha, soloArticulo } from "./Ficha.jsx";
-import { PiezaFoto, fotoDe } from "./Pieza.jsx";
-import { Paisaje, Vida, estela } from "./Vida.jsx";
+import { Mundo } from "./Mundo.jsx";
+import { fotoDe, piezaDe } from "./Pieza.jsx";
+import { Salon } from "./Salon.jsx";
+import { estela } from "./Vida.jsx";
 import { NIVELES, cargarDiccionario, useDiccionario } from "./datos.js";
 import { useDireccion } from "./useDireccion.js";
 
@@ -22,7 +24,7 @@ const ENSAYOS = ["hola", "familia", "comer", "viaje", "salud"];
 const NOMBRE_NIVEL = { A1: ["Nivel A1", "入门"], A2: ["Nivel A2", "基础"], B1: ["Nivel B1", "进阶"], B2: ["Nivel B2", "高级"] };
 
 /** Capa a pantalla completa por encima de la app; con el teclado del móvil abierto mide solo lo que se ve. */
-function Capa({ modo, cierra, children, ...resto }) {
+function Capa({ modo, mundo, cierra, children, ...resto }) {
   const ref = React.useRef(null);
   React.useEffect(() => {
     const html = document.documentElement, app = document.getElementById("root"), vista = window.visualViewport;
@@ -64,8 +66,8 @@ function Capa({ modo, cierra, children, ...resto }) {
     return () => (window.removeEventListener("pointermove", mueve), cancelAnimationFrame(marco));
   }, []);
   return createPortal(
-    <div ref={ref} className="bt34 gm-no-adapt" data-modo={modo} {...resto}>
-      <div className="bt34-escena" aria-hidden="true" />
+    <div ref={ref} className="bt34 gm-no-adapt" data-modo={modo} data-mundo={mundo} {...resto}>
+      <Mundo mundo={mundo} alto={modo !== "pc"} />
       {children}
       <Puertas cierra={cierra} />
     </div>,
@@ -74,7 +76,7 @@ function Capa({ modo, cierra, children, ...resto }) {
 }
 
 /** Las puertas de la botica se abren la primera vez que se entra. No tapan el teclado: al tocar o escribir, desaparecen. */
-let abiertas = false;
+let abiertas = false, ultimoNivel = "";
 function Puertas({ cierra }) {
   const [ver, setVer] = React.useState(() => !abiertas && !sinMovimiento());
   React.useEffect(() => {
@@ -89,11 +91,10 @@ function Puertas({ cierra }) {
   return ver ? <div className="bt34-puertas" aria-hidden="true"><b /><i /><i /></div> : null;
 }
 
-/** La puerta de luna tras la hoja: el mundo del nivel, con el ciruelo y los faroles por delante. Solo adorno. */
-const Luna = React.memo(function Luna({ mundo }) {
+/** La puerta de luna tras la hoja, con el ciruelo y los faroles por delante; a través se ve el mundo. Solo adorno. */
+const Luna = React.memo(function Luna() {
   return (
     <div className="bt34-luna" aria-hidden="true">
-      <div className="bt34-luna__vano"><Paisaje mundo={mundo} /></div>
       <i className="bt34-luna__aro" />
       <i className="bt34-luna__rama" />
       <i className="bt34-farol" /><i className="bt34-farol" />
@@ -136,13 +137,14 @@ export function Botica({ favoritos }) {
   const { estado, cambiar, cerrarFicha, salir } = useDireccion();
   const { q, vista, nivel, tema, p } = estado;
   const campo = React.useRef(null), armario = React.useRef(null), panel = React.useRef(null);
+  const [nivelSalon, setNivelSalon] = React.useState(ultimoNivel); // solo elige qué mundo enseña la entrada: no filtra la búsqueda
   const [sonando, setSonando] = React.useState("");
   const [saliendo, setSaliendo] = React.useState(false); // las puertas se cierran mientras carga la pantalla a la que se vuelve
   const origen = React.useRef(null);
 
   /* ---- qué cajones hay ---- */
   const delNivel = React.useMemo(() => (nivel ? entradas.filter((e) => e.niveles.has(nivel)) : entradas), [entradas, nivel]);
-  const qLenta = React.useDeferredValue(q);
+  const qDetras = React.useDeferredValue(q), qLenta = q && !qDetras ? q : qDetras; // la primera letra, sin espera: se pasa del salón a los resultados
   const buscando = !!qLenta.trim();
   const hallado = React.useMemo(() => (buscando ? buscarPalabras(delNivel, qLenta, extras?.pinyin) : null), [delNivel, qLenta, buscando, extras]);
   const enTema = React.useCallback((e, t) => (nivel ? e.sitios.has(`${nivel}|${t}`) : e.temas.has(t)), [nivel]);
@@ -198,7 +200,7 @@ export function Botica({ favoritos }) {
     armario.current?.asomar(e.id);
     if (conVoz) sonar(e);
   };
-  const buscar = (t) => cambiar({ q: t, p: "", ...(t && !q ? { tema: "" } : {}) });
+  const buscar = (t) => cambiar({ q: t, p: "", ...(t && !q ? { tema: "" } : {}) }, !!t && !q); // la primera letra deja un paso: «atrás» vuelve de donde se partió
   const abrirTema = React.useCallback(
     (t) => cambiar({ tema: t, q: "", p: "", ...(nivel && !entradas.some((e) => e.sitios.has(`${nivel}|${t}`)) ? { nivel: "" } : {}) }, true),
     [cambiar, nivel, entradas],
@@ -245,7 +247,6 @@ export function Botica({ favoritos }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---- bloques del armario ---- */
-  const conDia = movil && dia && !buscando && !tema && !vista && !nivel;
   const bloques = React.useMemo(() => {
     if (hallado) {
       const b = [{ clave: "d", palabras: hallado.directas }];
@@ -262,13 +263,13 @@ export function Botica({ favoritos }) {
     if (tema) return [{ clave: "t", palabras: delTema }];
     if (vista === "az") return [{ clave: "az", palabras: delNivel }];
     if (vista === "guardadas") return [{ clave: "g", palabras: guardadas }];
-    const b = conDia ? [{ nodo: <PalabraDelDia e={dia} articulo={extras?.articulo[dia.id]} onAbrir={abrir} />, alto: 190 }] : [];
+    const b = [];
     for (const k of NIVELES) {
       const suyos = temas.filter((t) => t.k === k);
       if (suyos.length) b.push({ titulo: NOMBRE_NIVEL[k], mundo: k }, { clave: k, temas: suyos });
     }
     return b;
-  }, [hallado, tema, delTema, vista, delNivel, guardadas, temas, conDia, dia, extras, abrir]);
+  }, [hallado, tema, delTema, vista, delNivel, guardadas, temas]);
   const clave = buscando ? `q:${qLenta}` : `${vista}|${nivel}|${tema}`;
   const nada = !lista.length;
 
@@ -293,10 +294,27 @@ export function Botica({ favoritos }) {
       onPalabra={irARelacionada} onTema={abrirTema} onPaso={pasar} hayAntes={sitio > 0} hayDespues={sitio >= 0 && sitio < orden.length - 1}
     />
   );
-  const encima = movil && !!elegida, mundo = (!p && !buscando && nivel) || abierta?.k || nivel || "A2";
+  const hogar = !q && !vista && !nivel && !tema && !p && !(falta && fallo), kSalon = nivelSalon || dia?.k || "A1";
+  const temasSalon = React.useMemo(
+    () => {
+      const l = todosTemas.filter((t) => t.niveles.includes(kSalon)).map((t) => ({ tema: t.tema, n: entradas.reduce((n, e) => n + e.temas.has(t.tema), 0) }));
+      // Dos figuritas iguales no van seguidas
+      for (let i = 1; i < l.length; i++) {
+        const j = l.findIndex((t, x) => x > i && piezaDe(t.tema) !== piezaDe(l[i - 1].tema));
+        if (piezaDe(l[i].tema) === piezaDe(l[i - 1].tema) && j > 0) l.splice(i, 0, l.splice(j, 1)[0]);
+      }
+      if (l.length > 4 && piezaDe(l[0].tema) === piezaDe(l.at(-1).tema)) {
+        const u = piezaDe(l[0].tema), j = l.findIndex((t, x) => x > 1 && x < l.length - 1 && piezaDe(t.tema) !== u && piezaDe(l[x - 1].tema) !== u);
+        if (j > 0) l.splice(j, 0, l.pop());
+      }
+      return l;
+    },
+    [todosTemas, entradas, kSalon],
+  );
+  const encima = movil && !!elegida, mundo = hogar ? kSalon : (!p && !buscando && nivel) || abierta?.k || nivel || "A2";
 
   return (
-    <Capa modo={modo} cierra={saliendo} data-ficha={encima || undefined} data-mundo={mundo}>
+    <Capa modo={modo} mundo={mundo} cierra={saliendo} data-ficha={encima || undefined} data-salon={hogar || undefined}>
       <header className="bt34-letrero" inert={encima || undefined}>
         <button type="button" className="bt34-salir" onClick={() => (setSaliendo(true), salir())} aria-label="Salir del diccionario · 退出词典">
           {movil ? <ArrowLeftIcon size={24} aria-hidden="true" /> : <LogOutIcon size={21} aria-hidden="true" />}
@@ -323,11 +341,17 @@ export function Botica({ favoritos }) {
         </label>
       </header>
 
+      {hogar ? (
+        <Salon
+          k={kSalon} temas={temasSalon} dia={dia} articulo={dia && extras?.articulo[dia.id]} guardadas={favorites.length}
+          onNivel={(k) => setNivelSalon((ultimoNivel = k))} onTema={abrirTema} onDia={(e) => (cambiar({ p: e.id }, "ficha"), sonar(e))} onVista={(v) => cambiar({ vista: v }, true)}
+        />
+      ) : (
       <main className="bt34-tienda" inert={encima || undefined}>
         <Armario
           ref={armario} clave={clave} bloques={bloques} modo={modo} abierta={abierta?.id} esGuardada={isFavorite} q={buscando ? qLenta : ""} onAbrir={abrir} onTema={abrirTema}
           indice={!buscando && !tema && vista === "az"}
-          vacio={nada && <Vacio {...{ q: qLenta, buscando, falta, fallo, nivel, vista, tema }} onBuscar={(t) => (buscar(t), movil || campo.current?.focus())} onTodo={() => cambiar({ nivel: "" })} onTemas={() => cambiar({ vista: "", tema: "", nivel: "" })} />}
+          vacio={nada && <Vacio {...{ q: qLenta, buscando, falta, fallo, nivel, vista, tema }} onBuscar={(t) => (buscar(t), movil || campo.current?.focus())} onTodo={() => cambiar({ nivel: "" })} onTemas={() => cambiar({ vista: "temas", tema: "", nivel: "" })} />}
         >
           <div className="bt34-cornisa">
             {buscando ? (
@@ -341,7 +365,7 @@ export function Botica({ favoritos }) {
             ) : (
               <div className="bt34-vistas" role="group" aria-label="Qué ver · 查看">
                 {VISTAS.map(([v, es, zh]) => (
-                  <button key={v} type="button" aria-pressed={vista === v} onClick={() => cambiar({ vista: v, tema: "" })} aria-label={`${es} · ${zh}`}>
+                  <button key={v} type="button" aria-pressed={vista === v || (!v && vista === "temas")} onClick={() => cambiar({ vista: v || (vista === "temas" && !tema && !nivel ? "" : "temas"), tema: "", p: "", ...(v ? {} : { nivel: "" }) }, true)} aria-label={`${es} · ${zh}`}>
                     {v === "guardadas" && <HeartIcon size={17} fill={favorites.length ? "currentColor" : "none"} aria-hidden="true" />}
                     <span>{es}</span> <Zh>{zh}</Zh>
                     {v === "guardadas" && favorites.length > 0 && <b>{favorites.length}</b>}
@@ -360,8 +384,9 @@ export function Botica({ favoritos }) {
             )}
           </div>
         </Armario>
-        {!movil && <div ref={panel} className="bt34-mostrador"><Luna mundo={mundo} />{ficha || <span className="bt34-bodegon" aria-hidden="true" />}</div>}
+        {!movil && <div ref={panel} className="bt34-mostrador"><Luna />{ficha || <span className="bt34-bodegon" aria-hidden="true" />}</div>}
       </main>
+      )}
       {fallo && !nada && (
         <p className="bt34-aviso" role="status">
           Faltan cajones por cargar. <Zh>部分词条未加载。</Zh>
@@ -370,7 +395,7 @@ export function Botica({ favoritos }) {
       )}
       {encima && (
         <div ref={panel} className="bt34-encima" role="dialog" aria-modal="true" tabIndex={-1} aria-label={`${abierta.es} · ${abierta.zhs[0]}`}>
-          <Luna mundo={mundo} />
+          <Luna />
           <button type="button" className="bt34-cerrar" onClick={cerrarFicha}><ArrowLeftIcon size={24} aria-hidden="true" /> <span>Volver <Zh>返回</Zh></span></button>
           {ficha}
         </div>
@@ -379,20 +404,6 @@ export function Botica({ favoritos }) {
   );
 }
 
-function PalabraDelDia({ e, articulo, onAbrir }) {
-  return (
-    <button type="button" className="bt34-hoy" data-mundo={e.k || "A2"} onClick={(ev) => onAbrir(e, ev.currentTarget)}>
-      <Vida mundo={e.k || "A2"} />
-      <i className="bt34-farol" aria-hidden="true" />
-      <PiezaFoto es={e.es} tema={e.usos[0].tema} />
-      <span className="bt34-hoy__papel">
-      <small>Palabra del día <Zh>每日一词</Zh></small>
-      <b>{articulo && <i>{soloArticulo(articulo)} </i>}{e.es}</b>
-      <Zh>{e.zhs[0]}</Zh>
-      </span>
-    </button>
-  );
-}
 
 function Vacio({ q, buscando, falta, fallo, nivel, vista, tema, onBuscar, onTodo, onTemas }) {
   if (fallo && falta && !(vista === "guardadas" && !buscando))
