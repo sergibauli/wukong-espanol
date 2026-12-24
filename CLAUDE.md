@@ -17,6 +17,7 @@ Fichas por sección, en `.claude/skills/ai-espanol-contexto/references/`. Abre s
 - `unidades.md`: unidades, clases y guía.
 - `pronunciacion.md`: el valle del eco, letras talladas, mapa de sonidos y micrófono.
 - `juegos.md`: centro de juegos, Palacio de las palabras, portadas.
+- `diccionario.md`: la botica (búsqueda, ficha, figuritas de los temas y su arte en Blender).
 - `marco-y-3d.md`: menú, barra, portada, acceso, bienvenida, esperas y piezas 3D.
 - `idiomas-ia-y-progreso.md`: traducciones, límite de IA, progreso en la cuenta.
 

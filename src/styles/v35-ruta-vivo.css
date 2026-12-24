@@ -1,0 +1,16 @@
+/* v35 · Mundo vivo de la Ruta: lienzo fijo entre el paisaje y el camino */
+.rt35-vivo { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rt35-cielo { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.rt35-cielo > canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: rt35Asoma 1400ms ease-out both; }
+@keyframes rt35Asoma { from { opacity: 0; } }
+/* La tinta viva sustituye a la franja pintada cuando ya tiene su primer fotograma */
+.rt34-papel__borde > canvas { position: absolute; left: 0; top: -5%; width: 100%; height: 110%; opacity: 0; transition: opacity 900ms; }
+.rt34-papel__borde.vivo > canvas { opacity: 1; }
+.rt34-papel__borde > i { transition: opacity 900ms; }
+.rt34-papel__borde.vivo > i { opacity: 0; }
+/* El examen cerrado cede el protagonismo a la clase que toca */
+@media (min-width: 768px) {
+  html:not(.app-nativa) .ruta-unit .ex-bloqueado .rt34-pabellon { --pb: clamp(330px, 26vw, 386px); }
+}
+/* Las láminas bajas se funden con el tramo siguiente en vez de acabar en un corte recto */
+.rt34-lam.baja > img { -webkit-mask-image: linear-gradient(180deg, #000 54%, transparent 76%); mask-image: linear-gradient(180deg, #000 54%, transparent 76%); }

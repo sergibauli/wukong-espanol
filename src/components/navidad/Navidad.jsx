@@ -60,6 +60,11 @@ function Nieve() {
       fase: Math.random() * Math.PI * 2,
       a: 0.35 + Math.random() * 0.45,
     }));
+    // los copos se apartan del ratón o del dedo; quietos = sin empuje
+    const mano = { x: -999, y: -999, hasta: 0 };
+    const mover = (e) => Object.assign(mano, { x: e.clientX, y: e.clientY, hasta: performance.now() + 700 });
+    window.addEventListener("pointermove", mover, { passive: true });
+    window.addEventListener("pointerdown", mover, { passive: true });
     let marco = 0;
     let ultimo = performance.now();
     const pintar = (ahora) => {
@@ -69,7 +74,12 @@ function Nieve() {
       for (const c of copos) {
         c.y += c.v * dt;
         c.fase += 0.012 * dt;
-        c.x += Math.sin(c.fase) * 0.35 * dt;
+        c.x += Math.sin(c.fase) * 0.35 * dt + (c.ex || 0) * dt;
+        c.y += (c.ey || 0) * dt;
+        const dx = c.x - mano.x, dy = c.y - mano.y, lejos = Math.hypot(dx, dy) || 1;
+        const empuje = ahora < mano.hasta && lejos < 120 ? (1 - lejos / 120) * 0.55 : 0;
+        c.ex = ((c.ex || 0) + (dx / lejos) * empuje * dt) * 0.94;
+        c.ey = ((c.ey || 0) + (dy / lejos) * empuje * dt) * 0.94;
         if (c.y > alto + 6) {
           c.y = -6;
           c.x = Math.random() * ancho;
@@ -93,6 +103,8 @@ function Nieve() {
     return () => {
       cancelAnimationFrame(marco);
       window.removeEventListener("resize", ajustar);
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerdown", mover);
       document.removeEventListener("visibilitychange", visibilidad);
     };
   }, []);

@@ -6,3 +6,7 @@
 - Texto del audio que se ilumina (exámenes oficiales y de práctica): `components/examen/TranscripcionViva.jsx` (aspecto) + `lib/transcripcionViva.js` (lógica); tiempos por palabra en `public/audio/dele-tiempos/`, que genera `scripts/tiempos-voces-dele.mjs` a partir de los MP3 (repetir tras cambiar audios). En modo examen no se abre hasta entregar.
 - Tareas de relacionar de la auditiva: el texto de las opciones y la clave salen de `src/data/oficial/enunciados.json` (correctos por audio + sobrantes), que `scripts/enunciados-dele.mjs` aplica al compilar sobre los modelos originales. Tras tocarlo: `node scripts/verificar-enunciados-dele.mjs`.
 - DELE por nivel (`/oficial/A1…B2`): cada nivel es un mundo (bambú, linternas, tinta, Ciudad Prohibida) con escenario SVG (`components/dele/EscenasNivel.jsx`), partículas (`ParticulasNivel`) y tarjetas propias (`styles/dele-niveles.css`). Unidades usa los mismos mundos.
+
+## Paisajes de los niveles (entrada y mesa de modelos)
+- Las cuatro puertas (`tres/biombo.js`) y la mesa (`components/dele/PaisajeNivel.jsx`) enseñan los mismos fondos 3D que la sala de examen. Se sacan todos con `python3 scripts/sala-arte/paisajes.py` (`sala/<nivel>/paisaje.webp`, `agua.webp` y `sala/comun/puertas.webp`): si cambia un fondo, vuelve a lanzarlo y después `node scripts/esperas-3d.mjs biombo`.
+- El clima (faroles, luciérnagas, chispas, bruma, grullas) es `useClima` de `examen/nueva/Ambiente.jsx`, compartido con la sala. Las grullas no salen en el examen, para no distraer.

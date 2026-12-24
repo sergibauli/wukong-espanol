@@ -62,15 +62,79 @@ function nueva(tipo, w, h, primera) {
   return Object.assign(p, { t: 9 + z * 12, vy: 0, a: 1, y: h * azar(0.3, 0.95) });
 }
 
-export function Ambiente({ nivel }) {
-  const fondo = React.useRef(null);
-  const lienzo = React.useRef(null);
+// Grullas en cuña que cruzan el cielo: cada una aletea a su ritmo y planea a ratos; la guía va delante
+function hacerBandada(n) {
+  const sitio = Array.from({ length: n }, (_, i) => ({ x: -Math.ceil(i / 2) * 1.75, y: (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.62, f: azar(0, 6.28), v: azar(0.92, 1.08) }));
+  const salida = performance.now() / 1000 - 9;
+  return (g, w, h, s, px, py) => {
+    const u = Math.max(15, Math.min(26, w / 36)), vuelta = w / 26 + 14; // un paso cada medio minuto largo
+    const t = (s - salida) % vuelta, cx = t * 26 - u * 2, cy = h * (0.2 - 0.07 * (cx / w)) + Math.sin(s * 0.4) * 4;
+    g.lineCap = g.lineJoin = "round";
+    for (const a of sitio) {
+      const x = cx + a.x * u - px * 8, y = cy + a.y * u + Math.sin(s * 0.9 + a.f) * 2 - py * 5;
+      if (x < -u || x > w + u) continue;
+      const planea = Math.max(0, Math.sin(s * 0.35 + a.f)) ** 3;
+      const ala = Math.sin(s * 4.6 * a.v + a.f) * (1 - planea * 0.85) - 0.18, punta = Math.sin(s * 4.6 * a.v + a.f - 0.75) * (1 - planea * 0.85) - 0.1;
+      g.save();
+      g.translate(x, y + ala * 1.6);
+      g.rotate(-0.08);
+      g.scale(u / 20, u / 20);
+      // patas y cuello estirados: es lo que distingue a una grulla volando
+      g.strokeStyle = "#2a2226";
+      g.lineWidth = 0.7;
+      g.beginPath();
+      g.moveTo(-5, 0.4);
+      g.lineTo(-13, 1.3);
+      g.stroke();
+      for (const lado of [0.72, 1]) {
+        const c = lado === 1 ? "#ffffff" : "#d9dde0";
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(4, -0.6);
+        g.quadraticCurveTo(3, ala * 7 * lado - 1, 0, ala * 9 * lado);
+        g.lineTo(-3.4, ala * 8.4 * lado);
+        g.quadraticCurveTo(-3, ala * 3, -4.5, 0.4);
+        g.fill();
+        g.fillStyle = "#2a2226"; // las plumas de fuera, negras
+        g.beginPath();
+        g.moveTo(0.2, ala * 8.8 * lado);
+        g.quadraticCurveTo(-1, (ala * 9 + punta * 4) * lado, -4.4, (ala * 9 + punta * 7) * lado);
+        g.lineTo(-3.6, ala * 8 * lado);
+        g.fill();
+        if (lado < 1) {
+          g.fillStyle = "#fff";
+          g.beginPath();
+          g.ellipse(0, 0, 5.6, 1.7, 0, 0, 6.3);
+          g.fill();
+          g.strokeStyle = "#fff";
+          g.lineWidth = 1.2;
+          g.beginPath();
+          g.moveTo(4.6, -0.3);
+          g.quadraticCurveTo(8, -0.2, 11.2, -1.1);
+          g.stroke();
+          g.fillStyle = "#c8202c";
+          g.fillRect(10.8, -2, 1.5, 0.9);
+          g.strokeStyle = "#2a2226";
+          g.lineWidth = 0.6;
+          g.beginPath();
+          g.moveTo(12, -1.1);
+          g.lineTo(14.6, -0.9);
+          g.stroke();
+        }
+      }
+      g.restore();
+    }
+  };
+}
 
+/** El clima de un nivel sobre un lienzo. nieve: 0 donde ya nieva toda la web · aves: grullas de paso (no en el examen) · recorrido: píxeles que se mueve el fondo · zona: ref cuyo padre recibe el ratón */
+export function useClima(nivel, fondo, lienzo, { nieve = 1, aves = 0, recorrido = 14, zona } = {}) {
   React.useEffect(() => {
-    const c = lienzo.current, g = c?.getContext("2d"), sala = fondo.current?.parentElement;
+    const c = lienzo.current, g = c?.getContext("2d"), sala = zona ? zona.current?.parentElement : fondo.current?.parentElement;
     if (!g || !sala || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const clima = CLIMA[nivel] || CLIMA.A2;
     const img = { copo: PINTA.copo(), [clima.extra]: PINTA[clima.extra]() };
+    const bandada = aves ? hacerBandada(aves) : null;
     let w = 0, h = 0, cosas = [], cuadro = 0, antes = 0, mx = 0, my = 0, px = 0, py = 0;
 
     const medir = () => {
@@ -81,7 +145,7 @@ export function Ambiente({ nivel }) {
       w = c.width = nw;
       h = c.height = nh;
       if (!sembrar) return;
-      const n = Math.round(Math.min(190, Math.max(64, (w * h) / 6500)) * clima.nieve);
+      const n = Math.round(Math.min(190, Math.max(64, (w * h) / 6500)) * clima.nieve * nieve);
       cosas = [...Array.from({ length: w < 600 ? Math.ceil(clima.n / 2) : clima.n }, () => nueva(clima.extra, w, h, true)), ...Array.from({ length: n }, () => nueva("copo", w, h, true))];
     };
     const paso = (ahora) => {
@@ -92,10 +156,11 @@ export function Ambiente({ nivel }) {
       if (Math.abs(mx - px) + Math.abs(my - py) > 0.002) {
         px += (mx - px) * 0.07;
         py += (my - py) * 0.07;
-        fondo.current.style.translate = `${(-px * 14).toFixed(2)}px ${(-py * 8).toFixed(2)}px`;
+        fondo.current.style.translate = `${(-px * recorrido).toFixed(2)}px ${(-py * recorrido * 0.57).toFixed(2)}px`;
       }
       const racha = clima.viento * (1 + 0.8 * Math.sin(s * 0.23));
       g.clearRect(0, 0, w, h);
+      bandada?.(g, w, h, s, px, py);
       for (let i = 0; i < cosas.length; i++) {
         const p = cosas[i];
         p.y += p.vy * dt;
@@ -125,8 +190,9 @@ export function Ambiente({ nivel }) {
     // El ratón mueve el paisaje y lleva la luz por el botón que tiene debajo
     const mover = (e) => {
       if (e.pointerType !== "mouse") return;
-      mx = (e.clientX / innerWidth) * 2 - 1;
-      my = (e.clientY / innerHeight) * 2 - 1;
+      const caja = sala.getBoundingClientRect();
+      mx = ((e.clientX - caja.left) / caja.width) * 2 - 1;
+      my = ((e.clientY - caja.top) / caja.height) * 2 - 1;
       const boton = e.target.closest?.("button");
       if (!boton) return;
       const r = boton.getBoundingClientRect();
@@ -145,8 +211,13 @@ export function Ambiente({ nivel }) {
       sala.removeEventListener("pointermove", mover);
       document.removeEventListener("visibilitychange", andar);
     };
-  }, [nivel]);
+  }, [nivel, fondo, lienzo, nieve, aves, recorrido, zona]);
+}
 
+export function Ambiente({ nivel }) {
+  const fondo = React.useRef(null);
+  const lienzo = React.useRef(null);
+  useClima(nivel, fondo, lienzo);
   return (
     <>
       <div ref={fondo} className="de34n-fondo" aria-hidden="true" />
