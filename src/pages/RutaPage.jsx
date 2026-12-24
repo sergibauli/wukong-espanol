@@ -178,7 +178,7 @@ export default function RutaPage() {
   const calma = useCalma();
   const amplio = useAmplio(); // tableta y ordenador: barra fija sobre el mapa + panel de viaje
   const escena = useConsulta("(min-width: 1100px)") && amplio;
-  const bajo = useConsulta("(min-width: 1100px) and (max-height: 859px)"); // portátil: paradas más juntas, unidad entera a la vista
+  const bajo = useConsulta("(min-width: 1100px) and (max-height: 959px)"); // portátil: paradas más juntas, unidad entera a la vista
   ajustarFila(esMovil || bajo, amplio && !escena ? 128 : esMovil ? 58 : 46);
   const [abierta, setAbierta] = React.useState(null); // parada con el popover abierto («unidad-clase»)
   const [negada, setNegada] = React.useState(null); // parada bloqueada que acaba de tocarse (vaivén)

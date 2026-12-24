@@ -71,5 +71,10 @@
   .cam-ruta.cam-ruta .ru-estandarte .ru-guia > span { display: inline; }
 }
 @media (min-width: 1100px) { .cam-ruta .rt34-cartel { --pico: 116px; max-width: 236px; } }
-/* La nube baja de la costura no pasa por delante del rótulo del examen */
-@media (min-width: 1100px) { .pb-izq .rt34-lam.nube.izq, .pb-der .rt34-lam.nube.der { display: none; } }
+/* Lo bajo del primer plano (nube, hierba, roca) cruza al lado libre: nunca pasa por delante del rótulo del examen */
+@media (min-width: 1100px) {
+  .pb-izq .rt34-lam.baja.izq { left: auto; right: 0; }
+  .pb-izq .rt34-lam.baja.izq > img { transform: scaleX(-1); }
+  .pb-der .rt34-lam.baja.der { right: auto; left: 0; }
+  .pb-der .rt34-lam.baja.der > img { transform: none; }
+}

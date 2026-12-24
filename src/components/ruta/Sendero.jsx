@@ -220,7 +220,7 @@ export const PrimerPlano = React.memo(function PrimerPlano({ nivel, idx = 0, alt
   return (
     <div className={`rt34-plano rt34-${nivel}`} style={{ height: alto }} aria-hidden="true">
       {laminas.map((l, i) => (
-        <span key={i} className={`rt34-lam ${l.lado} ${l.tipo}`} style={{ top: `${l.y}%`, width: l.ancho, "--vel": `${l.vel}px` }}>
+        <span key={i} className={`rt34-lam ${l.lado} ${l.tipo} ${l.y > 45 ? "baja" : ""}`} style={{ top: `${l.y}%`, width: l.ancho, "--vel": `${l.vel}px` }}>
           <img src={l.src} alt="" width={l.w} height={l.h} decoding="async" loading="lazy" draggable="false" />
         </span>
       ))}
