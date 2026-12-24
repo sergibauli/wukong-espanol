@@ -129,23 +129,6 @@ export function Vida({ mundo }) {
   return <canvas ref={ref} className="bt34-vida" width="1" height="1" aria-hidden="true" />;
 }
 
-/** El paisaje del nivel; al cambiar, el nuevo aparece encima del anterior. */
-export function Paisaje({ mundo }) {
-  const [capas, setCapas] = React.useState([mundo]), ultima = capas[capas.length - 1];
-  React.useEffect(() => {
-    if (mundo === ultima) return;
-    // Al teclear, la palabra cambia a cada letra: el mundo solo cambia cuando uno se queda en ella
-    const t = setTimeout(() => setCapas([ultima, mundo]), 260);
-    return () => clearTimeout(t);
-  }, [mundo, ultima]);
-  return (
-    <>
-      {capas.map((k) => <i key={k} className="bt34-cielo" data-mundo={k} />)}
-      <Vida mundo={ultima} />
-    </>
-  );
-}
-
 /** Estela de oro que sigue a `el` mientras vuela y estalla en el tesoro de la ficha al llegar. */
 export function estela(caja, el, ms) {
   const c = document.createElement("canvas"), x = c.getContext("2d"), W = (c.width = window.innerWidth), H = (c.height = window.innerHeight), t0 = performance.now(), ps = [];

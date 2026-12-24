@@ -2,7 +2,7 @@
 # Uso: python3 scripts/botica-arte/piezas.py SALIDA pieza [pieza…] [--rapido]   («todas» = la lista entera)
 # Saca SALIDA/NOMBRE/00.png… (36 giros de 10°); publicar-piezas.py los monta en public/theme/botica/piezas/.
 import sys, os, math, random
-ARG = [a for a in sys.argv[1:] if a != '--rapido']; RAPIDO = '--rapido' in sys.argv
+ARG = [a for a in sys.argv[1:] if not a.startswith('--')]; RAPIDO = '--rapido' in sys.argv; GRANDE = '--grande' in sys.argv  # --grande: solo la vista de frente, a 480 px, para el salón
 sys.argv = [sys.argv[0], ARG[0]]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from botica import *
 from mathutils import Matrix
@@ -268,10 +268,10 @@ def rodar(nombre):
     R = max(math.hypot(p.x, p.y) for p in ps); z0, z1 = min(p.z for p in ps), max(p.z for p in ps); k = min(1.62/R, 1.5/((z1-z0)/2)); eje.scale = (k,)*3; eje.location.z = -k*(z0+z1)/2
     for o in list(C.collection.objects):
         if o.type in ('MESH', 'CURVE') and o.parent is None: o.parent = eje
-    s = C.scene; s.cycles.samples = 10 if RAPIDO else 22; s.render.use_persistent_data = True; s.view_settings.exposure = .55
-    orto(3.4, 220, 220, (0, -10, 2.9), (0, 0, -.02)); s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; os.makedirs(os.path.join(ARG[0], nombre), exist_ok=True)
-    for k in ([0, 4] if RAPIDO else range(N)):
-        eje.rotation_euler = (0, 0, math.radians(-14)+2*math.pi*k/N); s.render.filepath = os.path.join(ARG[0], nombre, f'{k:02d}.png'); O.render.render(write_still=True)
+    s = C.scene; s.cycles.samples = 10 if RAPIDO else 48 if GRANDE else 22; s.render.use_persistent_data = True; s.view_settings.exposure = .55
+    orto(3.4, *((480, 480) if GRANDE else (220, 220)), (0, -10, 2.9), (0, 0, -.02)); s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; os.makedirs(os.path.join(ARG[0], nombre), exist_ok=True)
+    for k in ([0] if GRANDE else [0, 4] if RAPIDO else range(N)):
+        eje.rotation_euler = (0, 0, math.radians(-14)+2*math.pi*k/N); s.render.filepath = os.path.join(ARG[0], nombre, 'g.png' if GRANDE else f'{k:02d}.png'); O.render.render(write_still=True)
     print('LISTO', nombre, flush=True)
 if __name__ == '__main__':
     import traceback
