@@ -1,0 +1,18 @@
+/* ===== v34 · Sala nueva DELE: lo que se mueve en la auditiva y las ayudas de lectura y escritura (prefijo de34n-) =====
+   Va después de v34-dele-nueva-sala.css, que lleva la maqueta. */
+
+/* ---------- Gong vivo (ondasGong.js) ---------- */
+.de34n .de34n-ondas { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; max-width: none; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.de34n-oido[data-ondas] .de34n-ondas { opacity: 1; }
+.de34n-oido[data-texto="true"] .de34n-ondas { left: -20%; top: -20%; width: 140%; height: 140%; }
+/* El lienzo pinta su propio halo: sin filtro, el navegador no vuelve a componer la sombra en cada cuadro */
+.de34n .de34n-oido[data-ondas][data-sonando="true"] .de34n-gong { filter: none; }
+.de34n .de34n-gong { transform-origin: 50% -12%; }
+.de34n-oido .de34n-lado { position: relative; z-index: 1; } /* los mandos, por encima de los aros */
+.de34n-mazo { position: absolute; left: 56%; top: 82%; pointer-events: none; width: 55%; aspect-ratio: 497 / 178; background: url("../../public/theme/sala/comun/mazo.webp") 50% / 100% 100% no-repeat; transform-origin: 96% 50%; opacity: 0; animation: de34n-mazo .95s both; }
+@keyframes de34n-mazo {
+  0% { opacity: 0; transform: rotate(74deg); } 10% { opacity: 1; transform: rotate(78deg); animation-timing-function: cubic-bezier(.6, 0, 1, .7); }
+  24% { opacity: 1; transform: rotate(28deg); animation-timing-function: cubic-bezier(0, .5, .3, 1); } 48% { opacity: 1; transform: rotate(56deg); }
+  72%, 100% { opacity: 0; transform: rotate(80deg); }
+}
+@media (prefers-reduced-motion: reduce) { .de34n-mazo, .de34n .de34n-ondas { display: none; } }

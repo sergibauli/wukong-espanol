@@ -5,7 +5,9 @@ import { ESCUCHAS_EXAMEN, useDatoReproductor } from "../../../lib/reproductorExa
 import { BotonVelocidad } from "../AudioPregunta.jsx";
 import { HojaTranscripcion } from "../TranscripcionViva.jsx";
 import { ReyMono, Zh } from "./Marco.jsx";
+import { useOndasGong } from "./ondasGong.js";
 import { minutos, useTiempoAudio } from "./tiempoAudio.js";
+import "../../../styles/v34-dele-nueva-vida.css";
 
 // Prueba auditiva: el gong es el botón de escuchar; su anillo, el avance. Todo pasa por reproductorExamen.js.
 
@@ -34,6 +36,9 @@ export function Gong({ rep, pista, indice, partes, setParte, cerrado, texto, set
   const { pausado } = useAudioExamen();
   const agotado = !activo && rep.agotada(pista, indice);
   const sonando = activo && !pausado;
+  const boton = React.useRef(null);
+  const lienzo = React.useRef(null);
+  const { listo, mazo } = useOndasGong({ boton, lienzo, examenClave: pista.examenClave, suena: sonando, voz: sonando && fase === "voz", abierto: texto, inicio: `${pista.id}:${indice}` });
   const tiempo = useTiempoAudio(rep, pista, indice);
   const [es, zh] = pista.nombre(indice);
   const estado = agotado ? ["Ya lo has oído dos veces", "已听两遍"] : activo ? (pausado ? ["En pausa", "已暂停"] : FASES[fase] || FASES.voz) : [es, zh];
@@ -41,9 +46,11 @@ export function Gong({ rep, pista, indice, partes, setParte, cerrado, texto, set
   const cuenta = pista.modoExamen ? [quedan === 1 ? "Queda 1 escucha" : `Quedan ${quedan} escuchas`, `剩${quedan}次`] : veces ? [`Oído ${veces} ${veces === 1 ? "vez" : "veces"}`, `已听${veces}次`] : ["Toca el gong", "点击播放"];
   const accion = activo ? (pausado ? "Seguir escuchando · 继续播放" : "Pausar · 暂停") : "Escuchar · 播放";
   return (
-    <section className="de34n-oido" data-texto={texto} data-sonando={sonando} data-pausa={(activo && pausado) || undefined} data-gancho="ondas" aria-label="Audio · 录音">
-      <button type="button" className="de34n-gong" data-exa-pista={`${pista.id}:${indice}`} disabled={agotado} onClick={() => (activo ? (pausado ? reanudarAudioExamen() : pausarAudioExamen()) : rep.tocar(pista, indice))} aria-label={`${accion}: ${es}`}>
+    <section className="de34n-oido" data-texto={texto} data-sonando={sonando} data-pausa={(activo && pausado) || undefined} data-ondas={listo || undefined} aria-label="Audio · 录音">
+      <button ref={boton} type="button" className="de34n-gong" data-exa-pista={`${pista.id}:${indice}`} disabled={agotado} onClick={() => (activo ? (pausado ? reanudarAudioExamen() : pausarAudioExamen()) : rep.tocar(pista, indice))} aria-label={`${accion}: ${es}`}>
+        <canvas ref={lienzo} className="de34n-ondas" aria-hidden="true" />
         <Anillo rep={rep} activo={activo} />
+        {mazo > 0 && <i key={mazo} className="de34n-mazo" aria-hidden="true" />}
         {sonando ? <PauseIcon fill="currentColor" aria-hidden="true" /> : <PlayIcon fill="currentColor" aria-hidden="true" />}
       </button>
       <div className="de34n-lado">
