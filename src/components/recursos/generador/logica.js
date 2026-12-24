@@ -79,8 +79,8 @@ export function useForja() {
     setForja({ estado: "forja", paso: { intento: 1, que: "pedir" }, error: "", examen: null, tema, nivel });
     try {
       const { system, user } = crearPrompt(tema, nivel);
-      // La primera petición manda el tema al sistema del generador y se guarda en la caché del navegador
-      let respuesta = await generarConCache("examen", `${nivel} ${tema}`, system);
+      // La primera petición lleva ya la estructura del examen y se guarda en la caché del navegador (repetir tema no gasta)
+      let respuesta = await generarConCache("examen", user, system);
       poner({ paso: { intento: 1, que: "comprobar" } });
       let resultado = extraerJson(respuesta);
       for (let intento = 2; intento <= INTENTOS && !examenCompleto(resultado); intento++) {
