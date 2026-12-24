@@ -13,8 +13,8 @@ def ad(k,*q):L.setdefault(k,[]).extend(q)
 def tr(q,x=0,y=0,z=0,rz=0.,e=1.):return mueve(q,Matrix.Translation((x,y,z))@Matrix.Rotation(rz,4,'Z')@Matrix.Scale(e,4))
 
 # ---------- materiales ----------
-def _teja(m,a='#7a4a08',b='#dc9a16',c='#ffd050'):
-    q=rui(m,.9,7);d=rui(m,9,5);k=m.ma('MULTIPLY_ADD',d,.45,m.ma('MULTIPLY',q,.6));col=m.rampa(k,[(.36,a),(.52,b),(.68,c)]);man=mr(m,rui(m,.5,6,(1,1,2.5)),.58,.72);col=m.mix(m.ma('MULTIPLY',man,.45),col,srgb('#4a2c10'))
+def _teja(m,a='#8a5a0a',b='#eeb01c',c='#ffe070'):
+    q=rui(m,.9,7);d=rui(m,9,5);k=m.ma('MULTIPLY_ADD',d,.45,m.ma('MULTIPLY',q,.6));col=m.rampa(k,[(.36,a),(.52,b),(.68,c)]);man=mr(m,rui(m,.5,6,(1,1,2.5)),.58,.72);col=m.mix(m.ma('MULTIPLY',man,.28),col,srgb('#5a3812'))
     return pr(m,Base_Color=col,Roughness=m.ma('MULTIPLY_ADD',d,.35,.16),Metallic=.15,Coat_Weight=.55,Coat_Roughness=.16,Normal=bump(m,d,.25,.03))
 mTeja=mate('teja',_teja);mOro=mate('oro',lambda m:pr(m,Base_Color=m.rampa(rui(m,6,5),[(.3,'#9a5c14'),(.65,'#f0b040')]),Metallic=.95,Roughness=.28))
 def _rojo(m,a='#4a0808',b='#9c1a14'):
@@ -25,9 +25,14 @@ def _marmol(m):
     return pr(m,Base_Color=c,Roughness=m.ma('MULTIPLY_ADD',b,.4,.22),Normal=bump(m,rui(m,9,6),.15,.015))
 mMar=mate('marmol',_marmol)
 def _pintura(m):
-    # vigas pintadas: azul y verde con grecas de oro
-    u,v=uvs(m);f=m.n('Math',operation='FRACT',i={0:m.ma('MULTIPLY',u,.5)}).outputs[0];al=m.ma('GREATER_THAN',f,.5);c=m.mix(al,srgb('#123a86'),srgb('#0f6a5c'));w=m.n('TexWave',wave_type='RINGS',rings_direction='Z',i={0:m.n('CombineXYZ',i={0:m.ma('SUBTRACT',m.n('Math',operation='FRACT',i={0:u}).outputs[0],.5),1:m.ma('MULTIPLY',m.ma('SUBTRACT',v,.5),.7),2:0.}).outputs[0],'Scale':3.2,'Distortion':2.2,'Detail':3.,'Detail Scale':3.}).outputs['Fac']
-    o=m.ma('GREATER_THAN',w,.72);bo=m.ma('GREATER_THAN',m.ma('ABSOLUTE',m.ma('SUBTRACT',v,.5)),.40);o=m.ma('MAXIMUM',o,bo);j=m.ma('GREATER_THAN',m.ma('ABSOLUTE',m.ma('SUBTRACT',f,.5)),.475);o=m.ma('MAXIMUM',o,j);return pr(m,Base_Color=m.mix(o,c,srgb('#e6a63a')),Metallic=m.ma('MULTIPLY',o,.8),Roughness=.38)
+    # vigas pintadas (hexi): paños azules y verdes en punta de flecha con filetes de oro y un medallón pequeño
+    u,v=uvs(m);ab=lambda x:m.ma('ABSOLUTE',x);fr=lambda x:m.n('Math',operation='FRACT',i={0:x}).outputs[0];h=m.ma('MULTIPLY',u,.5);par=m.ma('GREATER_THAN',fr(m.ma('MULTIPLY',h,.5)),.5)
+    dx=m.ma('MULTIPLY',ab(m.ma('SUBTRACT',fr(h),.5)),2);dy=m.ma('MULTIPLY',ab(m.ma('SUBTRACT',v,.5)),2);s_=m.ma('MULTIPLY_ADD',dy,.20,dx)
+    lin_=lambda x,a_,g:m.ma('LESS_THAN',ab(m.ma('SUBTRACT',x,a_)),g)
+    z1=m.ma('GREATER_THAN',s_,.62);z2_=m.ma('GREATER_THAN',s_,.80);al=ab(m.ma('SUBTRACT',par,z1));al=ab(m.ma('SUBTRACT',al,z2_));c=m.mix(al,srgb('#143f96'),srgb('#0f6e5a'))
+    med=m.ma('SQRT',m.ma('ADD',m.ma('POWER',m.ma('MULTIPLY',dx,2.6),2),m.ma('POWER',dy,2)));o=m.ma('LESS_THAN',med,.22)
+    for q in(lin_(s_,.62,.014),lin_(s_,.80,.014),lin_(s_,1.08,.03),lin_(med,.52,.05),m.ma('GREATER_THAN',dy,.84)):o=m.ma('MAXIMUM',o,q)
+    return pr(m,Base_Color=m.mix(o,c,srgb('#e6a63a')),Metallic=m.ma('MULTIPLY',o,.8),Roughness=.38)
 mPin=mate('pintura',_pintura);mVer=mate('verde',lambda m:pr(m,Base_Color=m.rampa(m.ma('SINE',m.ma('MULTIPLY',m.n('SeparateXYZ',i={0:pos(m)}).outputs[0],4.)),[(0,'#0d5a55'),(1,'#16458a')]),Roughness=.5))
 def _celosia(m,fu=1.):
     """hojas de puerta: rejilla en rombo arriba, tablero con marco de oro abajo; luz cálida dentro"""
@@ -74,7 +79,7 @@ ad('marmol',caja(50,24,.95,0,YS,Z3-.02,.06))
 # rótulo del salón
 try:
     from PIL import Image,ImageDraw,ImageFont
-    import subprocess;fz=subprocess.run(['fc-match','-f','%{file}',':lang=zh:weight=200'],capture_output=True,text=True).stdout;im=Image.new('RGB',(300,460),'#10286a');dr=ImageDraw.Draw(im);dr.rectangle((14,14,286,446),outline='#e8b04a',width=9)
+    import subprocess;fz=next(l.split(':')[0] for p in('NotoSerifCJK','NotoSansCJK','wqy') for l in subprocess.run(['fc-list',':lang=zh','file'],capture_output=True,text=True).stdout.splitlines() if p in l);im=Image.new('RGB',(300,460),'#10286a');dr=ImageDraw.Draw(im);dr.rectangle((14,14,286,446),outline='#e8b04a',width=9)
     ft=ImageFont.truetype(fz,128);[dr.text((150,95+i*135),c,font=ft,fill='#ffcf70',anchor='mm') for i,c in enumerate('太和殿')];im.save('/tmp/rotulo.png');ig=bpy.data.images.load('/tmp/rotulo.png')
     def _rot(m):t=m.n('TexImage',i={0:m.n('TexCoord').outputs['UV']});t.image=ig;return pr(m,Base_Color=t.outputs[0],Roughness=.4,Emission_Color=t.outputs[0],Emission_Strength=.25)
     yy=YS-d2/2-1.6;zz=z2+.0;v=np.array([(-1.25,yy-.1,zz),(1.25,yy-.1,zz),(1.25,yy-.75,zz+3.7),(-1.25,yy-.75,zz+3.7)]);pon(geo('rotulo',v,np.array([(0,1,2,3)]),mate('rotulo',_rot),np.array([(0,0),(1,0),(1,1),(0,1)])))
@@ -168,8 +173,9 @@ for q in(-1,1):
     for yy in(17.5,25.5):farola(q*(AE+2.0),yy,0,.95,70)
     pon(md,(q*(AE+4.6),29.,.0),(0,0,.2),1.25)
 # ---------- faroles bajo los aleros ----------
-def cuelga(x,y,z,r,cad=.6,p=0):
-    g,me_,b=farol(r);ad('seda',tr(g,x,y,z-cad));ad('oro',*[tr(q,x,y,z-cad) for q in me_]);ad('borla',*[tr(q,x,y,z-cad) for q in b]);ad('oro',tubo([(x,y,z),(x,y,z-cad+.1)],.012+r*.02,5));p and punto((x,y-r*2.2,z-cad-r),p,'#ff8a38',r)
+def cuelga(x,y,z,r,cad=.6,p=0,ez=1.):
+    # ez<1: compensa el estirón de la perspectiva en los bordes (la esfera se ve redonda)
+    e=np.array([x,0,z-cad-r-S.camera.location.z]);t=np.linalg.norm(e)/y;e=e/np.linalg.norm(e);Q=np.eye(3)-((1-1/math.sqrt(1+t*t)) if ez<1 else 0)*np.outer(e,e);ac=lambda q:(np.asarray(q[0])@Q,)+tuple(q[1:]);g,me_,b=farol(r);g=ac(g);me_=[ac(q) for q in me_];b=[ac(q) for q in b];ad('seda',tr(g,x,y,z-cad));ad('oro',*[tr(q,x,y,z-cad) for q in me_]);ad('borla',*[tr(q,x,y,z-cad) for q in b]);ad('oro',tubo([(x,y,z),(x,y,z-cad+.1)],.012+r*.02,5));p and punto((x,y-r*2.2,z-cad-r),p,'#ff8a38',r)
 cs=np.linspace(-23,23,12);xs=(cs[1:]+cs[:-1])/2
 for i,x in enumerate(xs):cuelga(x,YS-10-.6,Z3+.9+6.3,.62,.35,260 if i%2==0 else 0)
 for q in(-1,1):[punto((q*x,YS-8.6,Z3+3.2),420,'#ff9038',1.) for x in(5,14,22)]
@@ -177,18 +183,18 @@ for q in(-1,1):[punto((q*x,YS-8.6,Z3+3.2),420,'#ff9038',1.) for x in(5,14,22)]
 yp=7.
 UC=((.004,1),(.996,-1)) if not MOVIL else ((-.012,1),(1.012,-1))
 for u,q in UC:
-    x=X(u,yp);rr=.33 if not MOVIL else .20;an=np.linspace(0,2*np.pi,97);am=math.atan2(-yp,-x)+math.pi+q*.35;zz=np.array([-.4,9.]);ad('rojo2',(np.concatenate([np.stack([x+rr*np.cos(an+am),yp+rr*np.sin(an+am),np.full(97,z)],1) for z in zz]),rejilla(97,2),np.concatenate([np.stack([an/6.2832,np.full(97,(z+.75)*(.33/rr))],1) for z in zz])));zb=-.02;ad('marmol',tr(torno([[0,-.4],[.62,-.4],[.64,.02],[.55,.10],[.42,.16],[.40,.24],[.33,.27],[0,.27]],48),x,yp,zb,0,1. if not MOVIL else .62))
+    x=X(u,yp);rr=.33 if not MOVIL else .20;an=np.linspace(0,2*np.pi,97);am=math.atan2(-yp,-x)+math.pi+q*.35;zz=np.array([-.4,9. if not MOVIL else 14.]);ad('rojo2',(np.concatenate([np.stack([x+rr*np.cos(an+am),yp+rr*np.sin(an+am),np.full(97,z)],1) for z in zz]),rejilla(97,2),np.concatenate([np.stack([an/6.2832,np.full(97,(z+.75)*(.33/rr))],1) for z in zz])));zb=-.02;ad('marmol',tr(torno([[0,-.4],[.62,-.4],[.64,.02],[.55,.10],[.42,.16],[.40,.24],[.33,.27],[0,.27]],48),x,yp,zb,0,1. if not MOVIL else .62))
 zv=float(a_mundo(.5,.045 if not MOVIL else .05,yp).z)
 def viga2(z,hh,g,y,rep):t=caja(20,g,hh,0,0,0);v=t[0];ad('pintura2',(v+[0,y,z],t[1],np.stack([v[:,0]/rep,v[:,2]/hh],1)))
 viga2(zv,.62,.4,yp,1.25);viga2(zv+.70,.9,.5,yp,1.9)
-for u,v0,r,y in(((.052,.13,.30,6.2),(.945,.13,.30,6.2)) if not MOVIL else ((.13,.12,.20,6.),(.87,.12,.20,6.))):p=a_mundo(u,v0-.10,y);cuelga(p.x,y,p.z,r,float(p.z-a_mundo(u,v0,y).z),26)
+for u,v0,r,y in(((.052,.13,.30,6.2),(.945,.13,.30,6.2)) if not MOVIL else ((.13,.12,.20,6.),(.87,.12,.20,6.))):p=a_mundo(u,v0-.10,y);cuelga(p.x,y,p.z,r,float(p.z-a_mundo(u,v0,y).z),26,1. if not MOVIL else .80)
 def _laca(m):
     d=rui(m,5,6,(1,1,.12));f=rui(m,40,4,(1,1,.05));return pr(m,Base_Color=m.rampa(d,[(.3,'#6a0c0a'),(.55,'#96180f'),(.75,'#ab2417')]),Roughness=m.ma('MULTIPLY_ADD',d,.22,.20),Coat_Weight=.45,Coat_Roughness=.14,Normal=bump(m,f,.25,.004))
 MT['rojo2']=mate('rojo2',_laca,0);MT['pintura2']=mPin
 for k,q in L.items():v,f,u=une(q);o=pon(geo(k,v,f,MT[k],u));k in('marmol','contra','pintura','rojo','oro','teja','pintura2') and setattr(o.modifiers.new('e','EDGE_SPLIT'),'split_angle',.75)
 # golondrinas del atardecer
 mNeg=mate('negro',lambda m:pr(m,Base_Color=srgb('#0c0a14'),Roughness=.8))
-for i in range(13):
+for i in range(13 if not MOVIL else 8):
     u=R(.18,.50) if not MOVIL else R(.15,.7);v=R(.10,.30) if not MOVIL else R(.16,.30);c=np.array(a_mundo(u,v,60+R(-10,20)));fl=R(-.3,.5);Q=[]
     for q in(-1,1):xs_=np.linspace(0,1,9);z=np.where(xs_<.4,xs_*fl,.4*fl-(xs_-.4)*.35);Q.append((np.concatenate([np.stack([q*xs_,-.16*(1-xs_)+xs_**2*.45-.03,z],1),np.stack([q*xs_,.10*(1-xs_)+xs_**2*.47,z],1)]),np.array([(j,j+1,j+10,j+9) for j in range(8)])))
     Q.append(tubo([(0,-.35,0),(0,-.1,0),(0,.3,0),(0,.6,0)],[.02,.07,.05,.01],6)[:2]);v_,f,u_=une(Q);pon(geo('ave',v_,f,mNeg),c,(R(-.3,.3),R(-.6,.6),R(0,6.28)),R(.6,.95))
@@ -206,5 +212,5 @@ vo=m.n('TexVoronoi',i={0:v,'Scale':70.});r_=m.n('SeparateColor',i={0:vo.outputs[
 UL,VL=(.20,.155) if not MOVIL else (.74,.17);dl=Vector(((UL-S.camera['e'])/F_,1,(HZ-VL)*ASP/F_)).normalized();RL=.015 if not MOVIL else .026;dl2=(dl+Vector((.55,0,.42)).normalized()*RL*.62).normalized();an=lambda d:m.ma('ARCCOSINE',m.ma('MINIMUM',m.n('VectorMath',operation='DOT_PRODUCT',i={0:v,1:tuple(d)}).outputs['Value'],1))
 a1=an(dl);cre=m.ma('MULTIPLY',mr(m,a1,RL,RL*.95),mr(m,an(dl2),RL*.95,RL*1.02));c=m.mix(m.ma('MULTIPLY',m.ma('EXPONENT',m.ma('MULTIPLY',a1,-16)),.30),c,srgb('#ffd8b0'),'ADD');c=m.mix(cre,c,(1.35,1.15,.85,1))
 m.fin(m.n('Background',i={0:c,1:.72}).outputs[0],'World')
-sol(SOL,'#ffb878',2.5,.05);sol(Vector((.5,-.6,.8)),'#5a70e8',.7,.6)
+sol(SOL,'#ffc288',3.3,.05);sol(Vector((.5,-.6,.8)),'#5a70e8',.7,.6)
 print('objetos',len(S.objects));render(5)

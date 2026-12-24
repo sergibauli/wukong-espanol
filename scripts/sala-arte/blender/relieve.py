@@ -16,12 +16,12 @@ def relieve(w=700,h=1040):
             a=-.5*math.pi+t*3.3*math.pi;r=.40*(1-.80*t);o=np.maximum(o,cor(np.hypot(q-(.46+r*np.cos(a)),v-(-.10+r*np.sin(a))),.085*(1-.3*t)))
         for t in np.linspace(0,1,70):
             a=math.pi*(.03+.47*t);o=np.maximum(o,cor(np.hypot(q-.44*np.cos(a),v-(.30+.42*np.sin(a))),.085));o=np.maximum(o,cor(np.hypot(q-.46*t,v+.50),.075))
-        Z[m]=np.maximum(Z[m],o*.95)
-    dx,dy=.97,.60
-    for j in range(6):
-        for i in range(-2,3):
-            cx=1.75+(i+.5*(j%2))*dx;cy=yo+.62+j*dy
-            if x0+.40<cx<x1-.40 and cy<y1-.36:nube(cx,cy,.40)
+        cu=(np.hypot(q-.46,v+.10)<.50)|(np.hypot(q,v-.30)<.53)|((q<.46)&(v>-.58)&(v<.3));Z[m]=np.where(cu,.16+o*.8,Z[m])
+    # mar de nubes: hileras al tresbolillo; cada una tapa a la de detrás y las olas tapan a la primera
+    Zo=Z.copy();dx,dy=.74,.37
+    for j in range(10,-1,-1):
+        for i in range(-3,4):nube(1.75+(i+.5*(j%2))*dx,yo+.18+j*dy,.40)
+    Z=np.where(Zo>0,Zo,Z)
     # marco: dos molduras y banda lisa entre ellas
     b=np.minimum(np.minimum(x,3.5-x),np.minimum(y,5.2-y));Z=Z*sua(.29,.33,b);Z=np.maximum(Z,cor(b-.25,.045)*.95);Z=np.maximum(Z,cor(b-.07,.05)*.95);Z=np.maximum(Z,.42*sua(.09,.12,b)*(1-sua(.18,.21,b)))
     return Z.reshape(h,k,w,k).mean((1,3))
