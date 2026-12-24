@@ -1,6 +1,7 @@
 // Lo que se enseña de cada sonido: tiene prioridad sobre los consejos y ejemplos de data/pronunciacion.json y del templo.
 // Cada pista describe lo mismo que dibuja la cabeza (articulacion.js).
 export const PISTAS = {
+  vocales: ["Las cinco vocales son cortas y limpias: la boca se coloca y no se mueve mientras suena.", "五个元音都短而清楚：口型摆好，发音时保持不动。"],
   b: ["Junta los labios y suéltalos con voz. Entre vocales solo se acercan, sin cerrar.", "双唇闭合后放开，声带振动。在元音之间，双唇只靠近，不闭合。"],
   v: ["La v suena igual que la b: junta los labios y suéltalos con voz. Los dientes no tocan el labio.", "v与b发音相同：双唇闭合后放开，声带振动。不要读成英语的v，上齿不碰下唇。"],
   p: ["Junta los labios y suéltalos sin soplo de aire y sin voz.", "双唇闭合后放开，不送气，声带不振动。听起来接近拼音的b，而不是p。"],
