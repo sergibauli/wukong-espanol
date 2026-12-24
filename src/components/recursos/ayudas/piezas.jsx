@@ -179,6 +179,22 @@ export function Conectores({ tipo, modelo, elegido, onElegir, filtros, fichaAbie
   );
 }
 
+/** Móvil: el conector tocado en el texto, en una tarjeta baja que deja ver cómo lo escribe el pincel. */
+export function FichaRapida({ tipo, palabra, onCerrar, onMas }) {
+  const x = tipo.categories.flatMap((c) => c.items).find((i) => i.word === palabra);
+  if (!x) return null;
+  return (
+    <section className="re34-ayudas__rapida" aria-label={`${x.word} · 详解`}>
+      <div aria-live="polite">
+        <h3>{x.word} <small>{x.level}</small></h3>
+        <p>{x.function} <span lang="zh">{x.functionCn}</span></p>
+      </div>
+      <button type="button" className="re34-ayudas__cerrar" onClick={onCerrar} aria-label="Cerrar · 关闭"><XIcon size={20} aria-hidden="true" /></button>
+      <button type="button" className="re34-ayudas__mas" onClick={onMas}>Ejemplo y más conectores <span lang="zh">例句和更多</span></button>
+    </section>
+  );
+}
+
 export function Consejos({ tipo }) {
   return (
     <ol className="re34-ayudas__consejos">

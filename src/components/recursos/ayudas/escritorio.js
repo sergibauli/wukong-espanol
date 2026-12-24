@@ -1,5 +1,5 @@
-// v34 · «Los cuatro tesoros del estudio»: pincel, tinta, papel y tintero sobre la mesa. Al elegir un tipo de texto el pincel
-// moja en el tintero y escribe su hanzi trazo a trazo; mientras descansa, sigue al puntero con el peso de la mano.
+// v34 · «Los cuatro tesoros del estudio»: pincel, tinta, papel y tintero sobre la mesa. El pincel escribe en español,
+// trazo a trazo, el conector que toca el alumno; el sello rojo con el hanzi del tipo de texto cierra la hoja y el pincel vuelve a la tinta.
 import {
   CanvasTexture, CatmullRomCurve3, DirectionalLight, ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial,
   MeshPhysicalMaterial, MeshStandardMaterial, Path, PerspectiveCamera, PlaneGeometry, RingGeometry, Scene, Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3,
@@ -7,11 +7,10 @@ import {
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { muelle, suave, tramo } from "../../tres/motor.js";
 import { alfaDe, desenfocar, lienzo, normales, respiro, ruido, textura } from "../../tres/relieve.js";
-import { HANZI, pisada, recorrido } from "./hanzi.js";
+import { pintarHanzi } from "./hanzi.js";
+import { barrido, componer, filo } from "./letras.js";
+import { ALZA, CAJA, CAJA_X, CERRO, encuadrar, enMesa, GIRO_PAPEL, INCLINA, JADE, LARGO, PAPEL, PIEDRA, PINCEL, POZO, REPOSO as DESCANSO, SELLO, TACO, TINTERO, VISION } from "./encuadre.js";
 
-import { ALZA, CAJA, encuadrar, GIRO_PAPEL, INCLINA, LARGO, PAPEL, REPOSO as DESCANSO, TINTERO, VISION } from "./encuadre.js";
-
-const POZO = [1.86, 0.14];
 const vRep = new Vector3();
 const V = (x, y, z) => new Vector3(x, y, z);
 
@@ -50,7 +49,7 @@ function bambu(W, H) { // 湘妃竹: fibra, nudos y lunares
 const rect = (s, x, y, w, h, r) => { s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
 
 export default async function crearEscritorio(vista, ini) {
-  const quieto = vista.quieto, S = (vista.px || 400) > 420 ? 1024 : 512;
+  const quieto = vista.quieto, u = (vista.px || 400) > 420 ? 448 : 384, TX = PAPEL[0] * u, TZ = PAPEL[1] * u; // textura de la hoja: píxeles por unidad
   const escena = new Scene(), camara = new PerspectiveCamera(VISION, 2, 0.1, 30);
   escena.environmentIntensity = 0.5;
   const sol = new DirectionalLight("#ffe9c8", 2.9);
@@ -74,31 +73,28 @@ export default async function crearEscritorio(vista, ini) {
   mesa.add(tabla);
   await respiro();
 
-  // --- papel xuan con cuadrícula 米字格 ---
-  const fondo = lienzo(S), xf = fondo.getContext("2d"), u = S / PAPEL, m0 = (PAPEL - CAJA) / 2;
+  // --- papel xuan apaisado ---
+  const fondo = lienzo(TX, TZ), xf = fondo.getContext("2d");
   { // grano y fibras
-    const a = ruido(S, S, 7, 3, 6), d = xf.createImageData(S, S); let s = 991; const az = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    const a = ruido(TX, TZ, 7, 3, 6), d = xf.createImageData(TX, TZ); let s = 991; const az = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
     for (let i = 0; i < a.length; i++) { const v = (a[i] - 0.5) * 22 + (az() - 0.5) * 6; d.data[i * 4] = 255 + v * 0.7; d.data[i * 4 + 1] = 247 + v * 0.7; d.data[i * 4 + 2] = 226 + v * 0.8; d.data[i * 4 + 3] = 255; }
     xf.putImageData(d, 0, 0);
-    for (let i = 0; i < 110; i++) { xf.strokeStyle = `rgba(150,110,60,${0.06 + az() * 0.12})`; xf.lineWidth = 0.6 + az(); const px = az() * S, py = az() * S, q = az() * 6.3; xf.beginPath(); xf.moveTo(px, py); xf.quadraticCurveTo(px + Math.cos(q) * 14, py + Math.sin(q) * 14, px + Math.cos(q + 0.9) * 26, py + Math.sin(q + 0.9) * 26); xf.stroke(); }
-    xf.strokeStyle = "rgba(178,30,38,.72)"; xf.lineWidth = u * 0.014;
-    const o = (m0 - 0.1) * u, L = (CAJA + 0.2) * u;
-    xf.strokeRect(o, o, L, L); xf.lineWidth = u * 0.006; xf.strokeRect(o - u * 0.035, o - u * 0.035, L + u * 0.07, L + u * 0.07);
-    xf.strokeStyle = "rgba(178,30,38,.36)"; xf.setLineDash([u * 0.045, u * 0.035]); xf.lineWidth = u * 0.007;
-    for (const [a1, b1, c1, d1] of [[0, 0.5, 1, 0.5], [0.5, 0, 0.5, 1], [0, 0, 1, 1], [1, 0, 0, 1]]) { xf.beginPath(); xf.moveTo(o + a1 * L, o + b1 * L); xf.lineTo(o + c1 * L, o + d1 * L); xf.stroke(); }
+    for (let i = 0; i < 130; i++) { xf.strokeStyle = `rgba(150,110,60,${0.06 + az() * 0.12})`; xf.lineWidth = 0.6 + az(); const px = az() * TX, py = az() * TZ, q = az() * 6.3; xf.beginPath(); xf.moveTo(px, py); xf.quadraticCurveTo(px + Math.cos(q) * 14, py + Math.sin(q) * 14, px + Math.cos(q + 0.9) * 26, py + Math.sin(q + 0.9) * 26); xf.stroke(); }
+    xf.strokeStyle = "rgba(178,30,38,.6)";
+    for (const [m, w] of [[0.065, 0.005], [0.09, 0.011]]) { xf.lineWidth = u * w; xf.strokeRect(m * u, m * u, TX - 2 * m * u, TZ - 2 * m * u); }
   }
-  const cT = lienzo(S), xt = cT.getContext("2d"), cM = lienzo(S / 2), xm = cM.getContext("2d");
+  const cT = lienzo(TX, TZ), xt = cT.getContext("2d"), cM = lienzo(TX / 2, TZ / 2), xm = cM.getContext("2d");
   const tTinta = new CanvasTexture(cT), tMoja = new CanvasTexture(cM);
   tTinta.colorSpace = SRGBColorSpace; tTinta.anisotropy = 8;
-  const gp = new PlaneGeometry(PAPEL, PAPEL, 40, 40).rotateX(-Math.PI / 2), pp = gp.attributes.position;
-  for (let i = 0; i < pp.count; i++) { const x = pp.getX(i) / (PAPEL / 2), z = pp.getZ(i) / (PAPEL / 2); pp.setY(i, 0.01 + 0.13 * Math.max(0, (x + z - 1.5) / 0.5) ** 2 + 0.09 * Math.max(0, (-x + z - 1.6) / 0.4) ** 2 + 0.004 * Math.sin(x * 6 + z * 4)); }
+  const gp = new PlaneGeometry(PAPEL[0], PAPEL[1], 60, 30).rotateX(-Math.PI / 2), pp = gp.attributes.position;
+  for (let i = 0; i < pp.count; i++) { const x = pp.getX(i) / (PAPEL[0] / 2), z = pp.getZ(i) / (PAPEL[1] / 2); pp.setY(i, 0.01 + 0.1 * Math.max(0, (x + z - 1.62) / 0.38) ** 2 + 0.09 * Math.max(0, (-x + z - 1.6) / 0.4) ** 2 + 0.004 * Math.sin(x * 6 + z * 4)); }
   gp.computeVertexNormals();
-  const papel = new Mesh(gp, new MeshPhysicalMaterial({ map: tTinta, roughnessMap: tMoja, roughness: 1, metalness: 0, envMapIntensity: 1.35, side: 2 }));
+  const papel = new Mesh(gp, new MeshPhysicalMaterial({ map: tTinta, roughnessMap: tMoja, roughness: 1, metalness: 0, specularIntensity: 0.3, envMapIntensity: 1.35, side: 2 }));
   papel.rotation.y = GIRO_PAPEL;
   sombra(papel); mesa.add(papel);
   // segundo pliego debajo, girado: el papel no es una pegatina
-  const otro = new Mesh(new PlaneGeometry(PAPEL * 1.02, PAPEL * 1.02).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: "#e9d6ab", roughness: 0.95 }));
-  otro.position.set(-0.05, 0.004, 0.03); otro.rotation.y = -0.05; otro.receiveShadow = true; mesa.add(otro);
+  const otro = new Mesh(new PlaneGeometry(PAPEL[0] * 1.015, PAPEL[1] * 1.02).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: "#e9d6ab", roughness: 0.95 }));
+  otro.position.set(-0.05, 0.004, 0.03); otro.rotation.y = -0.02; otro.receiveShadow = true; mesa.add(otro);
   await respiro();
 
   // --- tintero ---
@@ -137,7 +133,7 @@ export default async function crearEscritorio(vista, ini) {
   const tBarra = new CanvasTexture(cB); tBarra.colorSpace = SRGBColorSpace;
   const mBarra = new MeshPhysicalMaterial({ color: "#17141a", roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2 });
   const barra = new Group(), taco = new Mesh(new RoundedBoxGeometry(0.62, 0.12, 0.25, 4, 0.03), mBarra), cara = new Mesh(new PlaneGeometry(0.57, 0.2).rotateX(-Math.PI / 2), new MeshPhysicalMaterial({ map: tBarra, roughness: 0.32, metalness: 0.45, clearcoat: 0.5 }));
-  cara.position.y = 0.061; barra.add(taco, cara); barra.position.set(1.62, 0.06, 0.92); barra.rotation.y = 0.32; sombra(barra); mesa.add(barra);
+  cara.position.y = 0.061; barra.add(taco, cara); barra.position.set(TACO[0], 0.06, TACO[1]); barra.rotation.y = 0.32; sombra(barra); mesa.add(barra);
 
   // --- pisapapeles y descanso de porcelana con otro pincel ---
   const mOro = new MeshStandardMaterial({ color: "#ffc55c", metalness: 1, roughness: 0.25 });
@@ -145,7 +141,7 @@ export default async function crearEscritorio(vista, ini) {
   pisa.add(new Mesh(new RoundedBoxGeometry(1.5, 0.09, 0.15, 4, 0.03), mJade));
   for (const x of [-0.66, 0.66]) { const a = new Mesh(new RoundedBoxGeometry(0.06, 0.105, 0.165, 3, 0.02), mOro); a.position.x = x; pisa.add(a); }
   const pomo = new Mesh(new SphereGeometry(0.055, 20, 14), mOro); pomo.scale.y = 0.8; pomo.position.y = 0.07; pisa.add(pomo);
-  pisa.position.set(0, 0.06, -0.9); pisa.rotation.y = 0.04; sombra(pisa); mesa.add(pisa);
+  pisa.position.set(JADE[0], 0.06, JADE[1]); pisa.rotation.y = 0.04; sombra(pisa); mesa.add(pisa);
 
   const monte = new Shape(); monte.moveTo(-0.46, 0);
   for (const [x, y, v] of [[-0.36, 0.2, 0.1], [-0.18, 0.31, 0.17], [0, 0.4, 0.2], [0.18, 0.31, 0.17], [0.36, 0.2, 0]]) { monte.quadraticCurveTo(x - 0.075, y, x, y); monte.quadraticCurveTo(x + 0.06, y, x + 0.09, v || 0); }
@@ -196,65 +192,80 @@ export default async function crearEscritorio(vista, ini) {
   };
   const pincel = new Group(); // posición = punta
   pincel.add(cerda(uCerda), mangos());
-  sombra(pincel); mesa.add(pincel);
+  pincel.scale.setScalar(PINCEL); sombra(pincel); mesa.add(pincel);
   const quietoP = new Group(), uQ = { doblez: { value: new Vector3() }, aplasta: { value: 0 }, tinta: { value: 0.0 } };
   uQ.tinta.value = -0.3;
   quietoP.add(cerda(uQ), mangos()); quietoP.scale.setScalar(0.82); quietoP.rotation.set(Math.PI / 2 - 0.13, 0, 0.0); quietoP.position.set(0, 0.2, -0.86);
   const conjunto = new Group(); conjunto.add(cerro, quietoP); cerro.scale.setScalar(1); quietoP.position.x = 0.09; cerro.position.z = 0.05;
-  conjunto.position.set(-1.72, 0, 0.0); conjunto.rotation.y = 0.16; sombra(conjunto); mesa.add(conjunto);
+  conjunto.position.set(CERRO[0], 0, CERRO[1]); conjunto.rotation.y = 0.16; sombra(conjunto); mesa.add(conjunto);
+  // --- sello de piedra roja: al acabar la frase estampa el hanzi del tipo de texto ---
+  const piedraSello = new Group(), lado = SELLO[2], mShou = new MeshPhysicalMaterial({ color: "#a8322a", roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.12 });
+  const cuerpoS = new Mesh(new RoundedBoxGeometry(lado, 0.42, lado, 4, 0.03), mShou); cuerpoS.position.y = 0.21;
+  const cinta = new Mesh(new RoundedBoxGeometry(lado + 0.012, 0.03, lado + 0.012, 3, 0.012), mOro); cinta.position.y = 0.36;
+  const nudo = new Mesh(new SphereGeometry(0.11, 24, 16), mShou); nudo.scale.y = 0.75; nudo.position.y = 0.46;
+  piedraSello.add(cuerpoS, cinta, nudo); piedraSello.rotation.y = 0.12; sombra(piedraSello); mesa.add(piedraSello);
   await respiro();
 
   // --- escritura ---
-  const xP = (x) => (x / 100 - 0.5) * CAJA, REPOSO = V(...DESCANSO);
-  let guion = [], total = 0, reloj = -1, hecho = 0, actual = null, humedo = 0, onda = -1, goteo = 0, primera = true, tiempo = 0, hayPuntero = false, quietud = 0;
+  const REPOSO = V(...DESCANSO), CASA = V(PIEDRA[0], 0, PIEDRA[1]), [selloX, selloZ] = enMesa(SELLO[0], SELLO[1]);
+  let guion = [], total = 0, reloj = -1, hecho = 0, frase = "", hanzi = "", hoja = null, humedo = 0, onda = -1, goteo = 0, primera = true, tiempo = 0, hayPuntero = false, quietud = 0, horaSello = 0, sellado = true;
   const p = REPOSO.clone(), vel = V(0, 0, 0), meta = REPOSO.clone(), incl = { x: { x: 0, v: 0 }, z: { x: 0, v: 0 } }, prieta = { x: 0, v: 0 }, dob = V(0, 0, 0), pun = { x: 0, y: 0 }, cam = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } }, prev = V(0, 0, 0);
+  const sel = { x: { x: CASA.x, v: 0 }, y: { x: 0, v: 0 }, z: { x: CASA.z, v: 0 } };
   let distancia = 6;
 
-  const papelLimpio = () => { xt.setTransform(1, 0, 0, 1, 0, 0); xt.drawImage(fondo, 0, 0); xm.globalAlpha = 1; xm.fillStyle = "#fff"; xm.fillRect(0, 0, S / 2, S / 2); tTinta.needsUpdate = tMoja.needsUpdate = true; };
-  const estampar = (q, sec) => {
-    const o = m0 * u, e = CAJA * u;
-    xt.fillStyle = "rgba(12,9,14,.97)"; pisada(xt, q, o, o, e);
-    // halo: la tinta corre un poco por la fibra
-    xt.fillStyle = "rgba(40,32,38,.05)"; pisada(xt, [q[0], q[1], q[2] * 1.28], o, o, e);
-    if (sec > 0.62) { // 飞白: al agotarse la tinta asoman hilos de papel
-      xt.strokeStyle = `rgba(246,234,206,${(sec - 0.62) * 0.55})`; xt.lineWidth = 0.7 * (S / 512);
-      const r = (q[2] / 100) * e * 0.5, X = o + (q[0] / 100) * e, Y = o + (q[1] / 100) * e;
-      for (const k of [-0.62, -0.18, 0.34, 0.7]) { xt.beginPath(); xt.moveTo(X + r * k - 1, Y - r * k * 0.7); xt.lineTo(X + r * k + 1, Y - r * k * 0.7 + 1); xt.stroke(); }
-    }
-    xm.fillStyle = "#1c1c1c"; pisada(xm, q, o / 2, o / 2, e / 2);
+  const aPx = ([x, z]) => [(x + CAJA_X + PAPEL[0] / 2) * u, (z + PAPEL[1] / 2) * u];
+  const papelLimpio = () => { xt.drawImage(fondo, 0, 0); xm.globalAlpha = 1; xm.fillStyle = "#fff"; xm.fillRect(0, 0, TX / 2, TZ / 2); tTinta.needsUpdate = tMoja.needsUpdate = true; };
+  const trazar = (x, a, b, e, color) => {
+    const q = barrido(aPx(a), aPx(b), hoja.r * u);
+    x.fillStyle = x.strokeStyle = color; x.lineWidth = filo(hoja.r) * u * e; x.lineJoin = "round";
+    x.beginPath(); q.forEach(([X, Y], i) => (i ? x.lineTo(X * e, Y * e) : x.moveTo(X * e, Y * e))); x.closePath(); x.fill(); x.stroke();
   };
-  function escribir(c) {
+  const entintar = (a, b) => { trazar(xt, a, b, 1, "#120e13"); trazar(xm, a, b, 0.5, "#4a4a4a"); };
+  /** Hoja nueva: la pauta de caligrafía y la frase en rojo muy claro (描红), que el pincel repasa. Se lee desde el primer instante. */
+  const pautar = () => {
+    papelLimpio(); hoja = componer(frase, ...CAJA);
+    xt.strokeStyle = "rgba(178,30,38,.3)"; xt.lineWidth = u * 0.005; xt.beginPath();
+    for (const [a, b, z, zx] of hoja.pauta) for (const y of [z, zx]) { xt.moveTo(...aPx([a, y])); xt.lineTo(...aPx([b, y])); }
+    xt.stroke();
+  };
+  const calco = () => { for (const t of hoja.trazos) for (let i = 1; i < t.length; i++) trazar(xt, t[i - 1], t[i], 1, "#e9b9a2"); };
+  const estamparSello = () => {
+    const l = lado * u, X = (SELLO[0] + PAPEL[0] / 2) * u - l / 2, Y = (SELLO[1] + PAPEL[1] / 2) * u - l / 2;
+    xt.fillStyle = "#bb1d25"; xt.beginPath(); xt.roundRect(X, Y, l, l, l * 0.1); xt.fill();
+    xt.strokeStyle = xt.fillStyle = "#fbeeda"; xt.lineWidth = l * 0.03; xt.strokeRect(X + l * 0.075, Y + l * 0.075, l * 0.85, l * 0.85);
+    pintarHanzi(xt, hanzi, X + l * 0.17, Y + l * 0.17, l * 0.66);
+    sellado = true; tTinta.needsUpdate = true;
+  };
+  function escribir() {
     // el guion: a qué hora está la punta en cada sitio. y = altura sobre el papel; g = presión
     guion = []; let t = 0;
     const pon = (dt, x, y, z, g = 0, extra) => { t += dt; guion.push({ t, x, y, z, g, ...extra }); };
-    guion.push({ t: 0, x: p.x, y: p.y, z: p.z, g: 0 });
-    pon(0.42, POZO[0], 0.62, POZO[1]);
-    pon(0.24, POZO[0], 0.16, POZO[1], 7, { moja: true });
-    pon(0.2, POZO[0] - 0.1, 0.17, POZO[1] - 0.16, 10); pon(0.2, POZO[0] + 0.06, 0.17, POZO[1] - 0.05, 8);
-    pon(0.26, POZO[0] - 0.06, 0.6, POZO[1]);
-    const trazos = HANZI[c].map((q) => recorrido(q, 22)), largo = (q) => q.reduce((s, a, i) => s + (i ? Math.hypot(a[0] - q[i - 1][0], a[1] - q[i - 1][1]) : 0), 0);
-    const suma = trazos.reduce((s, q) => s + largo(q), 0), v = suma / 2.9; // todos los caracteres tardan parecido
-    let fin = [xP(95), xP(20)];
-    trazos.forEach((q, n) => {
-      const a = q[0], ax = xP(a[0]), az = xP(a[1]), lejos = Math.hypot(ax - fin[0], az - fin[1]);
-      const viaje = n ? 0.1 + lejos * 0.12 : 0.34;
-      pon(viaje * 0.6, (ax + fin[0]) / 2 + (n ? 0 : 0.2), n ? 0.1 + lejos * 0.12 : 0.34, (az + fin[1]) / 2);
-      pon(viaje * 0.4, ax, 0.03, az, 0);
-      pon(0.05, ax, 0.012, az, a[2], { pisa: a, sec: 0 });
-      const L = largo(q); let hecha = 0;
+    guion.push({ t: 0, x: p.x, y: p.y, z: p.z, g: prieta.x });
+    const enSitio = ([x, z]) => enMesa(x + CAJA_X, z), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const largo = (q) => q.reduce((s, a, i) => s + (i ? dist(a, q[i - 1]) : 0), 0), k = hoja.r / 5.8;
+    // coste de cada trazo y de cada salto: así una frase corta y una larga tardan parecido
+    const salto = (q, n) => (n ? dist(q[0], hoja.trazos[n - 1].at(-1)) * 0.4 + 14 * k : 0);
+    const suma = hoja.trazos.reduce((s, q, n) => s + largo(q) + salto(q, n), 0), v = suma / Math.min(3.6, 1.3 + frase.length * 0.055);
+    hoja.trazos.forEach((q, n) => {
+      const [ax, az] = enSitio(q[0]);
+      if (n) { const [bx, bz] = enSitio(hoja.trazos[n - 1].at(-1)), d = salto(q, n) / v, alza = 0.04 + Math.min(0.2, dist(q[0], hoja.trazos[n - 1].at(-1)) * 0.15); pon(d / 2, (ax + bx) / 2, alza, (az + bz) / 2, 1); pon(d / 2, ax, 0.012, az, 4); } else { pon(0.2, (p.x + ax) / 2, 0.3, (p.z + az) / 2); pon(0.14, ax, 0.012, az, 4); }
+      const L = largo(q) || 1; let hecha = 0;
       for (let i = 1; i < q.length; i++) {
-        const d = Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); hecha += d;
-        const esquina = q[i + 1] && Math.hypot(q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1]) > 0 ? 1 : 1.6; // se demora al rematar
-        pon((d / v) * esquina * (0.75 + 0.5 * Math.cos((hecha / L) * Math.PI * 2) ** 2), xP(q[i][0]), 0.012, xP(q[i][1]), q[i][2], { pisa: q[i], sec: (hecha / L) * (0.55 + 0.45 * (n / trazos.length)) });
+        const d = dist(q[i], q[i - 1]); hecha += d;
+        const [x, z] = enSitio(q[i]);
+        pon((d / v) * (0.75 + 0.5 * Math.cos((hecha / L) * Math.PI * 2) ** 2), x, 0.012, z, q[i][1] > q[i - 1][1] ? 6 : 3.5, { de: q[i - 1], a: q[i] });
       }
-      fin = [xP(q.at(-1)[0]), xP(q.at(-1)[1])];
-      pon(0.07, fin[0], 0.09, fin[1], 0);
     });
-    pon(0.55, REPOSO.x, REPOSO.y, REPOSO.z);
-    total = t; reloj = 0; hecho = 1; uCerda.tinta.value = Math.min(uCerda.tinta.value, 0.2);
+    horaSello = t + 0.12; sellado = false;
+    // vuelve a la tinta: moja, escurre y espera
+    pon(0.12, guion.at(-1).x + 0.05, 0.2, guion.at(-1).z);
+    pon(0.42, POZO[0], 0.6, POZO[1]); pon(0.24, POZO[0], 0.17, POZO[1], 7, { moja: true });
+    pon(0.2, POZO[0] - 0.1, 0.175, POZO[1] - 0.14, 9); pon(0.2, POZO[0] + 0.06, 0.175, POZO[1] - 0.05, 8);
+    pon(0.5, REPOSO.x, REPOSO.y, REPOSO.z);
+    total = Math.max(t, horaSello + 1.3); reloj = 0; hecho = 1; uCerda.tinta.value = 0.6; onda = -1;
   }
-  const deGolpe = (c) => { papelLimpio(); for (const q of HANZI[c]) { const r = recorrido(q, 24); r.forEach((a, i) => estampar(a, i / r.length)); } xm.globalAlpha = 0.85; xm.fillStyle = "#fff"; xm.fillRect(0, 0, S / 2, S / 2); xm.globalAlpha = 1; /* ya seco */ tTinta.needsUpdate = tMoja.needsUpdate = true; };
-  const empezar = () => { papelLimpio(); escribir(actual); quietud = 0; };
+  const deGolpe = () => { pautar(); for (const t of hoja.trazos) for (let i = 1; i < t.length; i++) entintar(t[i - 1], t[i]); estamparSello(); xm.globalAlpha = 0.85; xm.fillStyle = "#fff"; xm.fillRect(0, 0, TX / 2, TZ / 2); xm.globalAlpha = 1; /* ya seco */ tTinta.needsUpdate = tMoja.needsUpdate = true; };
+  const empezar = () => { pautar(); calco(); escribir(); quietud = 0; };
 
   function colocar(dt) {
     // el mango se queda atrás respecto a la punta: eso es lo que da peso
@@ -262,12 +273,13 @@ export default async function crearEscritorio(vista, ini) {
     if (dt) { muelle(incl.x, az, dt, 60, 9); muelle(incl.z, -ax, dt, 60, 9); }
     pincel.position.copy(p);
     pincel.rotation.set(INCLINA[0] + incl.x.x * -0.9, 0, INCLINA[1] - incl.z.x * -0.9, "XYZ");
-    const g = Math.max(0, prieta.x) / 10, cede = g * 0.1;
+    const g = Math.max(0, prieta.x) / 10, cede = g * 0.1 * PINCEL;
     pincel.position.y -= cede * 0.75;
     uCerda.aplasta.value = cede;
     if (dt) { const l = Math.hypot(vel.x, vel.z) || 1, f = Math.min(1, l / 0.5) * cede * 1.5; dob.lerp(tmp.set((-vel.x / l) * f, 0, (-vel.z / l) * f), Math.min(1, dt * 16)); }
     uCerda.doblez.value.copy(dob);
     const e = ALZA - cam.y.x * 0.05, a = cam.x.x * 0.09;
+    piedraSello.position.set(sel.x.x, sel.y.x, sel.z.x);
     camara.position.set(Math.sin(a) * Math.cos(e) * distancia + 0.1, Math.sin(e) * distancia, Math.cos(a) * Math.cos(e) * distancia + 0.06);
     camara.lookAt(0.1 + corre, 0.05, 0.06);
   }
@@ -283,20 +295,19 @@ export default async function crearEscritorio(vista, ini) {
     actualizar(v) {
       quietud = 0;
       if (primera) {
-        primera = false; actual = v.hanzi;
-        // al llegar, el hanzi ya está escrito, como en la mesa plana: nunca un papel en blanco esperando
-        deGolpe(actual); uCerda.tinta.value = 0.5;
+        // al llegar, la frase ya está escrita, como en la mesa plana: nunca un papel en blanco esperando
+        primera = false; ({ frase, hanzi } = v); deGolpe(); uCerda.tinta.value = 0.5;
         colocar(0); vista.repintar(); return;
       }
-      if (v.hanzi !== actual) {
-        actual = v.hanzi;
-        if (quieto) deGolpe(actual); else empezar();
+      if (v.frase !== frase || v.hanzi !== hanzi) {
+        ({ frase, hanzi } = v);
+        if (quieto) deGolpe(); else empezar();
       }
       vista.repintar();
     },
     puntero(x, y) { pun.x = Math.max(-1, Math.min(1, x)); pun.y = Math.max(-1, Math.min(1, y)); hayPuntero = !!(x || y); quietud = 0; },
     arrastre(fase, dx, dy, dt, ancho) { quietud = 0; if (fase === "mueve") { hayPuntero = true; pun.x = Math.max(-1, Math.min(1, pun.x + (dx / ancho) * 2)); pun.y = Math.max(-1, Math.min(1, pun.y + dy / 150)); } else if (fase === "fin") hayPuntero = false; },
-    pulsar() { if (quieto) { deGolpe(actual); vista.repintar(); } else empezar(); },
+    pulsar() { if (quieto) { deGolpe(); vista.repintar(); } else empezar(); },
     paso(dt) {
       if (quieto) { colocar(0); return false; }
       tiempo += dt; prev.copy(p);
@@ -304,31 +315,33 @@ export default async function crearEscritorio(vista, ini) {
         reloj += dt;
         while (hecho < guion.length && guion[hecho].t <= reloj) {
           const a = guion[hecho];
-          if (a.pisa) { // rellena entre pisadas para que el trazo no se vea a cuentas
-            const b = guion[hecho - 1].pisa || a.pisa, n = Math.max(1, Math.ceil(Math.hypot(a.pisa[0] - b[0], a.pisa[1] - b[1]) / 0.9));
-            for (let i = 1; i <= n; i++) estampar([b[0] + ((a.pisa[0] - b[0]) * i) / n, b[1] + ((a.pisa[1] - b[1]) * i) / n, b[2] + ((a.pisa[2] - b[2]) * i) / n], a.sec);
-            tTinta.needsUpdate = tMoja.needsUpdate = true; humedo = 1;
-          }
+          if (a.a) { entintar(a.de, a.a); tTinta.needsUpdate = tMoja.needsUpdate = true; humedo = 1; }
           if (a.moja) onda = 0;
           hecho++;
         }
-        const b = guion[Math.min(hecho, guion.length - 1)], a = guion[Math.max(0, hecho - 1)], k = b === a ? 1 : tramo(reloj, a.t, b.t), s = b.pisa ? k : suave(k);
+        const b = guion[Math.min(hecho, guion.length - 1)], a = guion[Math.max(0, hecho - 1)], k = b === a ? 1 : tramo(reloj, a.t, b.t), s = b.a ? k : suave(k);
         p.set(a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s, a.z + (b.z - a.z) * s);
         prieta.x = a.g + (b.g - a.g) * k;
         if (onda >= 0 && onda < 0.5) uCerda.tinta.value += (0.62 - uCerda.tinta.value) * Math.min(1, dt * 7); else uCerda.tinta.value = Math.max(0.3, uCerda.tinta.value - dt * 0.05);
+        if (!sellado && reloj >= horaSello + 0.46) estamparSello();
         if (reloj >= total) { reloj = -1; vel.set(0, 0, 0); }
       } else {
-        // en reposo: suspendido sobre el papel, busca al puntero con muelle
-        if (hayPuntero) meta.set(pun.x * 1.55 + corre, 0.34, pun.y * 0.86 + 0.1); else meta.copy(REPOSO);
+        // en reposo: suspendido sobre la tinta, se deja llevar un poco por el puntero sin tapar nunca la frase
+        meta.copy(REPOSO); if (hayPuntero) { meta.x += pun.x * 0.16; meta.z += pun.y * 0.2; }
         meta.y += Math.sin(tiempo * 1.5) * 0.02;
         const n = Math.ceil(dt / 0.008), h = dt / n;
         for (let i = 0; i < n; i++) { tmp.copy(meta).sub(p).multiplyScalar(26).addScaledVector(vRep, -6.6); vRep.addScaledVector(tmp, h); p.addScaledVector(vRep, h); }
         muelle(prieta, 0, dt, 90, 14);
       }
+      { // el sello: va, aprieta, se levanta y vuelve a su sitio; si se interrumpe, vuelve sin más
+        const f = reloj < 0 ? -1 : reloj - horaSello, va = f >= 0 && f < 0.72;
+        muelle(sel.x, va ? selloX : CASA.x, dt, 260, 30); muelle(sel.z, va ? selloZ : CASA.z, dt, 260, 30);
+        muelle(sel.y, va ? (f > 0.34 && f < 0.56 ? 0 : 0.36) : Math.min(0.36, Math.hypot(sel.x.x - CASA.x, sel.z.x - CASA.z) * 0.8), dt, 420, 38);
+      }
       if (dt) { tmp.copy(p).sub(prev).divideScalar(dt); vel.lerp(tmp, Math.min(1, dt * 14)); if (reloj >= 0) vRep.copy(vel).multiplyScalar(0.5); }
       if (humedo > 0) { // seca: el brillo se apaga poco a poco
         goteo += dt;
-        if (goteo > 0.12) { goteo = 0; xm.globalAlpha = 0.045; xm.fillStyle = "#949494"; xm.fillRect(0, 0, S / 2, S / 2); xm.globalAlpha = 1; tMoja.needsUpdate = true; if (reloj < 0) humedo -= 0.02; }
+        if (goteo > 0.12) { goteo = 0; xm.globalAlpha = 0.045; xm.fillStyle = "#949494"; xm.fillRect(0, 0, TX / 2, TZ / 2); xm.globalAlpha = 1; tMoja.needsUpdate = true; if (reloj < 0) humedo -= 0.02; }
       }
       if (onda >= 0) {
         onda += dt;

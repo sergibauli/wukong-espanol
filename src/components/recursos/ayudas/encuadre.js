@@ -1,11 +1,16 @@
 // v34 · El encuadre de la mesa, común al 3D y a su versión plana: así el relevo entre los dos no se nota.
-export const VISION = 26, ALZA = 0.92, REPOSO = [0.92, 0.42, 0.62], INCLINA = [-0.3, -0.34]; // cámara; pincel en reposo
-export const PAPEL = 2.0, CAJA = 1.36, GIRO_PAPEL = 0.035, TINTERO = [1.86, -0.12], LARGO = 0.34; // LARGO: cerdas
+export const VISION = 26, ALZA = 1.0, GIRO_PAPEL = 0.03; // cámara: ángulo y altura
+export const PAPEL = [3.0, 1.5], CAJA = [2.32, 1.1], CAJA_X = -0.15, SELLO = [1.2, 0.46, 0.32]; // pliego apaisado; renglones; sello rojo (x, z, lado)
+export const TINTERO = [2.18, -0.1], POZO = [2.16, 0.14], CERRO = [-2.12, -0.2], JADE = [0, -0.67], TACO = [3.0, 0.2], PIEDRA = [-1.8, 0.5]; // los demás tesoros
+export const REPOSO = [2.1, 0.4, 0.2], INCLINA = [-0.3, -0.34], LARGO = 0.34, PINCEL = 0.72; // el pincel espera sobre la tinta, sin tapar la frase; LARGO: cerdas
 
-/** Apaisado se ven los cuatro tesoros; más estrecho: papel, pincel y tintero. */
+/** De la hoja (x, z) a la mesa. */
+export const enMesa = (x, z) => [x * Math.cos(GIRO_PAPEL) + z * Math.sin(GIRO_PAPEL), -x * Math.sin(GIRO_PAPEL) + z * Math.cos(GIRO_PAPEL)];
+
+/** Apaisado se ven los cuatro tesoros; más estrecho: papel, pincel y tintero. La hoja entra siempre entera. */
 export function encuadrar(W, H) {
-  const asp = W / H, tg = Math.tan((13 * Math.PI) / 180);
-  return { distancia: Math.max(1.98 / tg / 2 + 0.55, (asp > 1.9 ? 4.9 : 3.9) / 2 / tg / asp), corre: asp > 1.9 ? 0 : 0.4 };
+  const asp = W / H, tg = Math.tan((VISION * Math.PI) / 360), ancha = asp > 2.75;
+  return { distancia: Math.max(1.5 / tg / 2 + 0.25, (ancha ? 4.8 : 4.05) / 2 / tg / asp + 0.2), corre: ancha ? 0 : 0.28 };
 }
 
 /** Proyecta [x, y, z] a [píxel x, píxel y, píxeles por unidad a esa hondura], con la cámara en reposo de la escena. */

@@ -1,4 +1,4 @@
-// Canales de vídeo, tal como estaban en VideosPage.jsx
+// Canales de vídeo, tal como estaban en VideosPage.jsx; temaZh y descripcionZh son su traducción
 export const VIDEOS = [
   {
     id: "v1",
@@ -10,6 +10,8 @@ export const VIDEOS = [
     acento: "México",
     tema: "Conversación real",
     descripcion: "Entrevistas reales a gente por la calle con subtítulos en español e inglés.",
+    temaZh: "真实对话",
+    descripcionZh: "真实的街头采访，配有西班牙语和英语字幕。",
   },
   {
     id: "v2",
@@ -21,6 +23,8 @@ export const VIDEOS = [
     acento: "España",
     tema: "Input comprensible",
     descripcion: "Vídeos de input comprensible para principiantes absolutos, sin estudiar gramática.",
+    temaZh: "可理解输入",
+    descripcionZh: "面向零基础学习者的可理解输入视频，不用学语法。",
   },
   {
     id: "v3",
@@ -32,6 +36,8 @@ export const VIDEOS = [
     acento: "España",
     tema: "Historias",
     descripcion: "Juan cuenta historias reales y divertidas en español natural de España.",
+    temaZh: "故事",
+    descripcionZh: "Juan 用自然的西班牙本土西语讲述真实有趣的故事。",
   },
   {
     id: "v4",
@@ -43,6 +49,8 @@ export const VIDEOS = [
     acento: "Colombia",
     tema: "Entrevistas",
     descripcion: "María y Cody hacen ejercicios de listening y entrevistas en español colombiano.",
+    temaZh: "采访",
+    descripcionZh: "María 和 Cody 用哥伦比亚西语做听力练习和采访。",
   },
   {
     id: "v5",
@@ -54,6 +62,8 @@ export const VIDEOS = [
     acento: "México",
     tema: "Gramática",
     descripcion: "Ana explica gramática y vocabulario con claridad, en español mexicano.",
+    temaZh: "语法",
+    descripcionZh: "Ana 用墨西哥西语清楚地讲解语法和词汇。",
   },
   {
     id: "v6",
@@ -65,6 +75,8 @@ export const VIDEOS = [
     acento: "España",
     tema: "Conversación",
     descripcion: "Gordon y Cynthia hablan de temas cotidianos en español de España.",
+    temaZh: "会话",
+    descripcionZh: "Gordon 和 Cynthia 用西班牙本土西语聊日常话题。",
   },
   {
     id: "v7",
@@ -76,6 +88,8 @@ export const VIDEOS = [
     acento: "México",
     tema: "Vlogs",
     descripcion: "Holly habla de cultura, idiomas y su vida en México y EE.UU.",
+    temaZh: "视频博客",
+    descripcionZh: "Holly 聊文化、语言以及她在墨西哥和美国的生活。",
   },
   {
     id: "v8",
@@ -87,6 +101,8 @@ export const VIDEOS = [
     acento: "España",
     tema: "Conversación real",
     descripcion: "Entrevistas reales en las calles de Madrid con subtítulos.",
+    temaZh: "真实对话",
+    descripcionZh: "马德里街头的真实采访，配有字幕。",
   },
   {
     id: "v9",
@@ -98,6 +114,8 @@ export const VIDEOS = [
     acento: "Argentina",
     tema: "Cultura",
     descripcion: "Un estadounidense que habla español argentino perfecto explica la cultura rioplatense.",
+    temaZh: "文化",
+    descripcionZh: "一位说得一口地道阿根廷西语的美国人讲解拉普拉塔河地区文化。",
   },
   {
     id: "v10",
@@ -109,6 +127,8 @@ export const VIDEOS = [
     acento: "Varios",
     tema: "Listening",
     descripcion: "Diálogos lentos y comprensión auditiva para principiantes.",
+    temaZh: "听力",
+    descripcionZh: "面向初学者的慢速对话和听力理解。",
   },
   {
     id: "v11",
@@ -120,6 +140,8 @@ export const VIDEOS = [
     acento: "Varios",
     tema: "Noticias",
     descripcion: "Noticias de actualidad habladas despacio para estudiantes avanzados.",
+    temaZh: "新闻",
+    descripcionZh: "为高级学习者慢速播报的时事新闻。",
   },
   {
     id: "v12",
@@ -131,6 +153,8 @@ export const VIDEOS = [
     acento: "Colombia",
     tema: "Listening",
     descripcion: "Andrea explica vocabulario y hace ejercicios de escucha en español colombiano.",
+    temaZh: "听力",
+    descripcionZh: "Andrea 用哥伦比亚西语讲解词汇并做听力练习。",
   },
   {
     id: "v13",
@@ -142,6 +166,8 @@ export const VIDEOS = [
     acento: "México",
     tema: "Pronunciación",
     descripcion: "Pronunciación y frases útiles explicadas con calma.",
+    temaZh: "发音",
+    descripcionZh: "耐心细致地讲解发音和实用句子。",
   },
   {
     id: "v14",
@@ -153,6 +179,8 @@ export const VIDEOS = [
     acento: "México",
     tema: "Cocina",
     descripcion: "La abuela Ángela cocina recetas mexicanas reales en su rancho. Español natural.",
+    temaZh: "烹饪",
+    descripcionZh: "Ángela 奶奶在自家农场烹制地道的墨西哥菜，西语自然真实。",
   },
   {
     id: "v15",
@@ -164,6 +192,8 @@ export const VIDEOS = [
     acento: "México",
     tema: "Viajes",
     descripcion: "El youtuber mexicano más famoso viaja por el mundo hablando español rápido y real.",
+    temaZh: "旅行",
+    descripcionZh: "墨西哥最有名的 YouTuber 环游世界，西语语速快、真实自然。",
   },
   {
     id: "v16",
@@ -175,5 +205,7 @@ export const VIDEOS = [
     acento: "España",
     tema: "Examen",
     descripcion: "Ejemplos y consejos para las pruebas orales del examen.",
+    temaZh: "考试",
+    descripcionZh: "考试口语部分的示例和建议。",
   },
 ];

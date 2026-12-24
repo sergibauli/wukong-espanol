@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ExternalLinkIcon, PlayIcon } from "lucide-react";
+import { ChevronRightIcon, ExternalLinkIcon, PlayIcon } from "lucide-react";
 import { Objeto } from "../components/tres/index.jsx";
 import { sinMovimiento } from "../components/recursos/comun.jsx";
 import { VIDEOS } from "../components/recursos/videos/canales.js";
@@ -27,8 +27,8 @@ function Canal({ video, conPais, primero }) {
       <span className="re34-videos__nivel" data-nivel={video.nivel}>{video.nivel}</span>
       <div className="re34-videos__que">
         <h3>{video.titulo}</h3>
-        <p className="re34-videos__quien">{video.canal} · {video.tema}{conPais && <> · {video.acento} <span lang="zh">{ACENTO_ZH[video.acento]}</span></>}</p>
-        <p className="re34-videos__oiras">{video.descripcion}</p>
+        <p className="re34-videos__quien">{video.canal} · {video.tema} <span lang="zh">{video.temaZh}</span>{conPais && <> · {video.acento} <span lang="zh">{ACENTO_ZH[video.acento]}</span></>}</p>
+        <p className="re34-videos__oiras">{video.descripcion} <span lang="zh">{video.descripcionZh}</span></p>
         <div className="re34-videos__ir">
           <a className={`re34-videos__ver ${primero ? "re34-principal" : ""}`} href={`https://www.youtube.com/results?search_query=${encodeURIComponent(video.query)}`} target="_blank" rel="noreferrer" aria-label={`Ver vídeos de ${video.canal}: ${video.titulo} · 看视频`}>
             <PlayIcon size={17} fill="currentColor" aria-hidden="true" /> Ver vídeos <span lang="zh">看视频</span>
@@ -72,13 +72,22 @@ function VideosPage() {
     if (b) m.scrollTo({ left: b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2, behavior: sinMovimiento() ? "auto" : "smooth" });
   }, [acento, nivel]);
 
+  // en el móvil el muelle se desliza: mientras queden países a la derecha, se desvanece el borde y asoma una flecha
+  const [quedan, setQuedan] = React.useState(false);
+  const medirMuelle = React.useCallback(() => { const m = muelle.current; if (m) setQuedan(m.scrollLeft + m.clientWidth < m.scrollWidth - 8); }, []);
+  React.useEffect(() => {
+    const ro = new ResizeObserver(medirMuelle); ro.observe(muelle.current);
+    return () => ro.disconnect();
+  }, [medirMuelle]);
+
   const n = filtrados.length;
   return (
     <div className="re34 re34-videos gm-no-adapt">
       <section className="re34-videos__escenario" ref={escenario} aria-label="Elige un acento en el globo · 在地球仪上选择口音">
         <header className="re34-videos__titulo">
-          <h1>El salto en la nube <span lang="zh">筋斗云</span></h1>
-          <p>Toca un farolillo y elige un acento <span lang="zh">点灯笼，选口音</span></p>
+          <h1>Vídeos y acentos <span lang="zh">视频与口音</span></h1>
+          <p className="re34-videos__lema">El salto en la nube <span lang="zh">筋斗云</span></p>
+          <p className="re34-videos__pista">Toca un farolillo y elige un acento <span lang="zh">点灯笼，选口音</span></p>
         </header>
         <Objeto
           Pieza={Globo} clase="globo" className="re34-videos__globo" valores={{ pais: acento, activos }} onPasar={pasar}
@@ -86,7 +95,8 @@ function VideosPage() {
           alternativa={<GloboPlano pais={acento} activos={activos} />}
           etiqueta={`Globo de acentos: ${acento === "Todos" ? "todos los países" : acento}. Flechas para cambiar de país · 口音地球仪：${ACENTO_ZH[acento]}，用方向键切换国家`}
         />
-        <div className="re34-videos__paises" ref={muelle} role="group" aria-label="Acento · 口音" data-sin-volver>
+        <div className="re34-videos__muelle" data-mas={quedan || undefined}>
+        <div className="re34-videos__paises" ref={muelle} onScroll={medirMuelle} role="group" aria-label="Acento · 口音" data-sin-volver>
           {ACENTOS.map((a) => (
             <button key={a} type="button" aria-pressed={acento === a} data-vacio={!activos[a] || undefined} onClick={() => ir(a)}>
               <i aria-hidden="true" />
@@ -94,6 +104,8 @@ function VideosPage() {
               <small><span lang="zh">{ACENTO_ZH[a]}</span> {activos[a]}</small>
             </button>
           ))}
+        </div>
+        <ChevronRightIcon className="re34-videos__sigue" size={20} aria-hidden="true" />
         </div>
       </section>
 
