@@ -2,14 +2,16 @@
    html.marco-app lo pone LightShell solo a partir de 768 px y nunca en html.app-nativa: el teléfono no pasa por aquí.
    Medidas para el resto de pantallas (0 px cuando no hay marco):
      --wk-lateral  ancho real del menú o carril      --wk-barra  alto de la barra superior
-   Componentes: layout/MarcoLateral.jsx, MarcoBarra.jsx, PaletaComandos.jsx. Prefijos: .wkm- (marco) y .wkp- (buscador). */
-:root { --wk-lateral: 0px; --wk-barra: 0px; }
-html.marco-app {
-  --wk-lateral: 232px; --wk-barra: 56px;
+   Aquí: medidas, rejilla, fondo y ajustes de las pantallas al marco. El aspecto de menú, barras, buscador, hoja «Más» y avisos: v34-marco-app.css. */
+:root {
+  --wk-lateral: 0px; --wk-barra: 0px;
   --wkm-laca: #2b070d; --wkm-laca-2: #3a0a12; --wkm-hilo: rgba(242, 193, 78, .26);
   --wkm-texto: #f3dfc4; --wkm-suave: #c9a48c; --wkm-oro: #f2c14e; --wkm-papel: #fbf1dc; --wkm-tinta: #3b2416;
   --wkm-letra: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   --wkm-curva: cubic-bezier(.2, .8, .2, 1);
+}
+html.marco-app {
+  --wk-lateral: 232px; --wk-barra: 56px;
   scroll-padding-top: calc(var(--wk-barra) + 12px);
 }
 html.marco-app.marco-plegado { --wk-lateral: 76px; }
@@ -30,56 +32,7 @@ html.marco-app .v18-fondo :is(.v18-bokeh, .v18-nube, .v18-fondo__luz) { display:
 html.marco-app .v18-fondo__bruma { opacity: .35; }
 html.marco-app .light-page::before { display: none; }
 
-/* ---------- Menú lateral ---------- */
-.wkm-lateral { position: sticky; top: 0; z-index: 6; align-self: start; display: flex; flex-direction: column; width: var(--wk-lateral); height: 100vh; height: 100dvh; box-sizing: border-box;
-  padding: 0 12px calc(12px + env(safe-area-inset-bottom)); font-family: var(--wkm-letra); color: var(--wkm-texto);
-  background: linear-gradient(90deg, rgba(255, 255, 255, .035), transparent 40%), linear-gradient(180deg, var(--wkm-laca-2), var(--wkm-laca) 60%);
-  box-shadow: inset -1px 0 0 var(--wkm-hilo); -webkit-user-select: none; user-select: none; transition: width .26s var(--wkm-curva); }
-.wkm-lateral a, .wkm-lateral button { -webkit-tap-highlight-color: transparent; }
-.wkm-lateral [lang^="zh"], .wkm-barra [lang^="zh"], .wkp [lang^="zh"] { letter-spacing: .02em; }
-
-.wkm-marca { flex: none; display: flex; align-items: center; gap: 11px; height: 60px; padding: 0 6px; text-decoration: none; border-radius: 10px; }
-.wkm-marca__sello { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; color: #fff1cf; background: linear-gradient(160deg, #d3203a, #8f0c21);
-  box-shadow: inset 0 0 0 1.5px rgba(251, 232, 208, .85), inset 0 0 0 3px #a01027; font: 700 22px/1 "STKaiti", "KaiTi", "Kaiti SC", "Noto Serif SC", serif; }
-.wkm-marca__nombre { display: grid; gap: 3px; white-space: nowrap; }
-.wkm-marca__nombre b { font: 700 19px/1 "Cinzel", Georgia, serif; letter-spacing: .02em; color: var(--wkm-oro); }
-.wkm-marca__nombre small { font: 600 13px/1 var(--wkm-letra); color: var(--wkm-suave) !important; }
-.wkm-marca__nombre i { font-style: normal; }
-
-.wkm-lista { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
-.wkm-grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
-.wkm-grupo__titulo { margin: 0; padding: 6px 12px 4px; font-size: 13px; line-height: 1.2; font-weight: 600; color: var(--wkm-suave); }
-.wkm-grupo__titulo span, .wkp__grupo span { margin-left: 3px; }
-.wkm-item { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 10px; text-decoration: none; color: var(--wkm-texto); transition: background-color .14s, color .14s; }
-.wkm-item .wkm-ic { flex: none; color: #d9a988; transition: color .14s; }
-.wkm-rotulo { display: flex; align-items: baseline; gap: 7px; min-width: 0; white-space: nowrap; font-size: 15px; line-height: 1.2; font-weight: 600; }
-.wkm-item > .wkm-rotulo > span { flex: none; }
-.wkm-lateral .wkm-rotulo small { overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 500; color: var(--wkm-suave); }
-.wkm-item__bajo { display: none; }
-.wkm-item:active { background: rgba(255, 226, 190, .16); }
-/* La sección abierta: una tira de papel metida en el mueble de laca. Es lo único claro del menú */
-.wkm-item.on { background: var(--wkm-papel); color: var(--wkm-tinta); }
-.wkm-item.on .wkm-ic { color: #8f0c21; }
-.wkm-item.on .wkm-rotulo { font-weight: 700; }
-.wkm-lateral .wkm-item.on small { color: #7c5236; }
-.wkm-lateral :is(a, button):focus-visible, .wkm-barra :is(a, button):focus-visible { outline: 2px solid var(--wkm-oro); outline-offset: 2px; }
-
-.wkm-pie { flex: none; display: grid; gap: 6px; padding-top: 10px; box-shadow: 0 -1px 0 rgba(242, 193, 78, .14); }
-.wkm-meta { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 0 6px; border-radius: 10px; text-decoration: none; color: var(--wkm-texto); transition: background-color .14s; }
-.wkm-meta__anillo { position: relative; flex: none; width: 36px; height: 36px; display: grid; place-items: center; }
-.wkm-meta__anillo svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-.wkm-meta__anillo circle { fill: none; stroke: rgba(242, 193, 78, .2); stroke-width: 3; }
-.wkm-meta__anillo circle.valor { stroke: var(--wkm-oro); stroke-linecap: round; transition: stroke-dashoffset .5s var(--wkm-curva); }
-.wkm-meta.is-cumplida circle.valor { stroke: #63b981; }
-.wkm-meta__anillo b { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.wkm-meta .wkm-rotulo { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 14px; }
-.wkm-pie__fila { display: flex; align-items: center; gap: 4px; }
-.wkm-pie__boton { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: #d9a988; cursor: pointer; transition: background-color .14s, color .14s; }
-.wkm-pie__boton.on { background: var(--wkm-papel); color: #8f0c21; }
-.wkm-lateral .wkm-pie__boton .wkm-rotulo { position: absolute; bottom: calc(100% + 8px); right: 0; z-index: 5; padding: 9px 12px; border-radius: 10px; font-size: 14px; color: var(--wkm-tinta); background: var(--wkm-papel); box-shadow: 0 8px 22px rgba(20, 0, 4, .45); opacity: 0; visibility: hidden; transition: opacity .14s, visibility .14s; pointer-events: none; }
-.wkm-lateral .wkm-pie__boton .wkm-rotulo small { color: #7c5236; }
-.wkm-lateral .wkm-pie__boton:focus-visible > .wkm-rotulo { opacity: 1; visibility: visible; }
-.wkm-lateral .sel-idioma { flex: 1; min-width: 0; margin: 0; }
+/* ---------- Selector de idioma dentro del menú ---------- */
 html.marco-app .wkm-lateral .sel-idioma-btn { height: 40px; padding: 0 6px; border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--wkm-texto); font: 600 14px/1 var(--wkm-letra); transition: background-color .14s; }
 html.marco-app .wkm-lateral .sel-idioma-btn:hover { transform: none; filter: none; }
 html.marco-app .wkm-lateral .sel-idioma-btn svg { display: none; }
@@ -89,117 +42,6 @@ html.marco-app .wkm-lateral .sel-idioma-menu { background: #2b070d; border: 1px 
 html.marco-app .wkm-lateral .sel-idioma-titulo { font: 600 13px var(--wkm-letra); letter-spacing: 0; text-transform: none; color: var(--wkm-suave); }
 html.marco-app .wkm-lateral .sel-idioma-menu > button { min-height: 44px; font: 600 14px var(--wkm-letra); }
 html.marco-app .wkm-lateral .sel-idioma-menu > button small { font: 500 13px var(--wkm-letra); }
-
-@media (hover: hover) {
-  .wkm-lateral .wkm-pie__boton:hover > .wkm-rotulo { opacity: 1; visibility: visible; transition-delay: .25s; }
-  .wkm-item:not(.on):hover, .wkm-meta:hover, .wkm-pie__boton:not(.on):hover, html.marco-app .wkm-lateral .sel-idioma-btn:hover { background: rgba(255, 226, 190, .09); }
-  .wkm-item:not(.on):hover .wkm-ic, .wkm-pie__boton:not(.on):hover { color: var(--wkm-oro); }
-}
-/* Dedo: 44 px cuando hay alto */
-@media (pointer: coarse) and (min-height: 720px) { .wkm-item { min-height: 44px; } }
-@media (pointer: coarse) { .wkm-pie__boton { width: 44px; height: 44px; } html.marco-app .wkm-lateral .sel-idioma-btn { height: 44px; } }
-/* Ventana muy baja: se desplaza la lista, nunca el pie */
-@media (max-height: 659px) { .wkm-lista { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgba(242, 193, 78, .35) transparent; } .wkm-item { min-height: 36px; } .wkm-meta { min-height: 40px; } }
-
-/* ---------- Carril de 76 px (tableta vertical, menú plegado, partidas y exámenes) ---------- */
-html.marco-app.marco-plegado .wkm-lateral { padding-left: 8px; padding-right: 8px; }
-html.marco-app.marco-plegado :is(.wkm-marca, .wkm-meta) { justify-content: center; padding: 0; }
-html.marco-app.marco-plegado :is(.wkm-marca__nombre, .wkm-grupo__titulo) { display: none; }
-html.marco-app.marco-plegado .wkm-lista { gap: 9px; }
-html.marco-app.marco-plegado .wkm-grupo + .wkm-grupo { padding-top: 8px; box-shadow: 0 -1px 0 rgba(242, 193, 78, .14); }
-html.marco-app.marco-plegado .wkm-item { flex-direction: column; justify-content: center; gap: 2px; min-height: 46px; padding: 0; }
-html.marco-app.marco-plegado .wkm-item__bajo { display: block; font-size: 13px; line-height: 1.15; font-weight: 600; color: inherit; }
-html.marco-app.marco-plegado .wkm-pie__fila { flex-direction: column; }
-html.marco-app.marco-plegado .wkm-pie__boton { width: 44px; height: 40px; }
-html.marco-app.marco-plegado .wkm-lateral .sel-idioma { flex: none; }
-html.marco-app.marco-plegado .wkm-lateral .sel-idioma-btn { width: 44px; justify-content: center; padding: 0; }
-html.marco-app.marco-plegado .wkm-lateral .sel-idioma-nombre { display: none; }
-html.marco-app.marco-plegado .wkm-lateral .sel-idioma-menu { left: calc(100% + 14px); bottom: 0; }
-/* Carril en pantallas bajas (1366×700): todo cabe sin desplazar; Ajustes queda en el buscador */
-@media (max-height: 779px) {
-  html.marco-app.marco-plegado .wkm-item { min-height: 42px; gap: 1px; }
-  html.marco-app.marco-plegado .wkm-pie__fila a.wkm-pie__boton { display: none; }
-}
-@media (max-height: 689px) { html.marco-app.marco-plegado .wkm-lista { overflow: hidden auto; } }
-/* El nombre completo aparece al lado al pasar el ratón o llegar con el teclado */
-html.marco-app.marco-plegado .wkm-lateral .wkm-rotulo { position: absolute; left: calc(100% + 14px); right: auto; bottom: auto; top: 50%; flex-direction: row; align-items: baseline; z-index: 5; padding: 9px 12px; border-radius: 10px; font-size: 14px; color: var(--wkm-tinta); background: var(--wkm-papel); box-shadow: 0 8px 22px rgba(20, 0, 4, .45);
-  opacity: 0; visibility: hidden; transform: translate(-4px, -50%); pointer-events: none; }
-html.marco-app.marco-plegado .wkm-lateral .wkm-rotulo small { color: #7c5236; }
-html.marco-app.marco-plegado .wkm-meta { position: relative; }
-html.marco-app.marco-plegado .wkm-lateral :focus-visible > .wkm-rotulo { opacity: 1; visibility: visible; transform: translate(0, -50%); }
-@media (hover: hover) { html.marco-app.marco-plegado .wkm-lateral :is(a, button):hover > .wkm-rotulo { opacity: 1; visibility: visible; transform: translate(0, -50%); transition: opacity .14s .25s, transform .14s .25s, visibility 0s .25s; } }
-/* Con otro idioma de ayuda, los dos caracteres bajo el icono no dicen nada: solo icono */
-html:not([data-ayuda="zh"]).marco-app.marco-plegado .wkm-item__bajo { display: none; }
-
-/* ---------- Barra superior ---------- */
-.wkm-barra { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px) minmax(0, 1fr); align-items: center; gap: 16px; height: var(--wk-barra); box-sizing: border-box; padding: 0 16px 0 12px;
-  font-family: var(--wkm-letra); color: var(--wkm-texto); background: var(--wkm-laca); box-shadow: inset 0 -1px 0 var(--wkm-hilo); -webkit-user-select: none; user-select: none; }
-.wkm-barra__izq, .wkm-barra__der { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.wkm-barra__der { justify-content: flex-end; }
-.wkm-boton { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; color: #e6c3a2; background: none; cursor: pointer; transition: background-color .14s, color .14s; }
-@media (hover: hover) { .wkm-boton:hover, .wkm-marcador:hover { background: rgba(255, 226, 190, .09); color: var(--wkm-oro); } }
-.wkm-boton:active { background: rgba(255, 226, 190, .16); }
-.wkm-titulo { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; padding-left: 6px; white-space: nowrap; }
-.wkm-titulo b { overflow: hidden; text-overflow: ellipsis; font-size: 17px; line-height: 1.3; font-weight: 700; color: #fff3dc; }
-.wkm-barra .wkm-titulo small { font-size: 14px; font-weight: 500; color: var(--wkm-suave); }
-.wkm-buscar { display: flex; align-items: center; gap: 9px; width: 100%; height: 40px; padding: 0 8px 0 13px; border: 1px solid rgba(242, 193, 78, .22); border-radius: 10px; color: var(--wkm-suave); background: rgba(0, 0, 0, .22); font: 500 14px/1 var(--wkm-letra); text-align: left; cursor: pointer; transition: border-color .14s, background-color .14s; }
-.wkm-buscar:hover { border-color: rgba(242, 193, 78, .5); color: var(--wkm-texto); }
-.wkm-buscar__texto { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
-.wkm-buscar kbd, .wkp kbd { flex: none; padding: 4px 7px; border-radius: 6px; font: 600 13px/1 var(--wkm-letra); color: inherit; background: rgba(255, 226, 190, .1); }
-.wkm-marcador { display: flex; align-items: center; gap: 13px; height: 44px; padding: 0 10px; border-radius: 10px; text-decoration: none; color: var(--wkm-texto); transition: background-color .14s; }
-.wkm-marcador span { display: inline-flex; align-items: center; gap: 5px; }
-.wkm-marcador b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff3dc; }
-.wkm-marcador .racha svg { color: #ff9a4d; } .wkm-marcador .xp svg { color: var(--wkm-oro); } .wkm-marcador .vidas svg { color: #ff7387; }
-/* Guardado en la cuenta: solo el icono; el texto al pasar por encima y para lectores de pantalla */
-html.marco-app .wkm-barra .estado-guardado { position: relative; display: grid; place-items: center; width: 32px; height: 44px; margin: 0; opacity: 1; color: var(--wkm-suave); }
-html.marco-app .wkm-barra .estado-guardado svg { width: 17px; height: 17px; }
-html.marco-app .wkm-barra .estado-guardado.is-pendiente { color: #ffb765; }
-html.marco-app .wkm-barra .estado-guardado span { position: absolute; top: 100%; right: 0; padding: 9px 12px; border-radius: 10px; font: 600 13px/1.2 var(--wkm-letra); white-space: nowrap; color: var(--wkm-tinta); background: var(--wkm-papel); box-shadow: 0 8px 22px rgba(20, 0, 4, .45); opacity: 0; pointer-events: none; transition: opacity .14s; }
-html.marco-app .wkm-barra .estado-guardado:hover span { opacity: 1; }
-html.marco-app .wkm-barra .estado-guardado span span { all: unset; }
-
-.wkm-ranura { position: relative; display: inline-flex; }
-.wkm-ranura:empty { display: none; }
-.wkm-mono { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.wkm-mono img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #8f0c21; box-shadow: 0 0 0 1.5px rgba(242, 193, 78, .75); transition: transform .16s var(--wkm-curva), box-shadow .16s; }
-.wkm-mono:hover img { transform: scale(1.08); box-shadow: 0 0 0 2px var(--wkm-oro); }
-.wkm-mono:active img { transform: scale(.94); }
-.wkm-saludo { position: absolute; top: calc(100% + 10px); right: 0; z-index: 3; display: grid; gap: 3px; padding: 10px 14px; border-radius: 14px 4px 14px 14px; white-space: nowrap; font-size: 14px; line-height: 1.3; color: var(--wkm-tinta); background: var(--wkm-papel); box-shadow: 0 12px 28px rgba(20, 0, 4, .45); pointer-events: none; animation: wkmSaludo .24s var(--wkm-curva) both; }
-.wkm-pie .wkm-ranura { justify-content: center; }
-@keyframes wkmSaludo { from { opacity: 0; transform: translateY(-6px); } }
-
-/* Tableta vertical: el carril no se despliega y el buscador se acorta */
-@media (max-width: 1023px) {
-  .wkm-plegar { display: none; }
-  .wkm-barra { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; }
-  .wkm-buscar { width: 148px; }
-  .wkm-buscar kbd { display: none; }
-}
-@media (min-width: 1024px) and (max-width: 1279px) { .wkm-barra { grid-template-columns: minmax(0, 1fr) minmax(0, 260px) minmax(0, 1fr); } }
-
-/* ---------- Buscador rápido ---------- */
-.wkp { position: fixed; inset: 0; z-index: 1400; display: flex; justify-content: center; align-items: flex-start; padding: min(12vh, 110px) 16px 16px; background: rgba(24, 4, 8, .55); font-family: var(--wkm-letra); animation: wkpVelo .14s ease-out both; }
-.wkp__caja { display: flex; flex-direction: column; width: min(620px, 100%); max-height: min(560px, 78vh); overflow: hidden; border-radius: 20px; color: var(--wkm-tinta); background: var(--wkm-papel); box-shadow: 0 30px 80px rgba(20, 0, 4, .6); animation: wkpEntra .2s var(--wkm-curva) both; }
-.wkp__campo { flex: none; display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 12px 0 20px; color: #8f0c21; box-shadow: 0 1px 0 rgba(59, 36, 22, .14); }
-.wkp__campo input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; font: 600 18px/1.3 var(--wkm-letra); color: var(--wkm-tinta); }
-.wkp__campo input::placeholder { color: #80614a; font-weight: 500; opacity: 1; }
-.wkp__cerrar { flex: none; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #6b4a34; cursor: pointer; }
-.wkp__cerrar kbd { background: rgba(59, 36, 22, .1); }
-.wkp__lista { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 6px 10px 12px; scrollbar-width: thin; scrollbar-color: rgba(143, 12, 33, .35) transparent; }
-.wkp__grupo { margin: 0; padding: 10px 10px 5px; font-size: 13px; line-height: 1.2; font-weight: 600; color: #7c5236; }
-.wkp__fila { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px 0 10px; border-radius: 10px; cursor: pointer; }
-.wkp__ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: #8f0c21; background: rgba(143, 12, 33, .08); }
-.wkp__txt { flex: 1; display: flex; align-items: baseline; gap: 9px; min-width: 0; white-space: nowrap; overflow: hidden; }
-.wkp__txt b { overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; }
-.wkp__txt small { overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: #7c5236; }
-.wkp__nivel { flex: none; font-size: 13px; font-weight: 700; color: #7c5236; }
-.wkp__fila.on { color: #fff3dc; background: #8f0c21; }
-.wkp__fila.on .wkp__ic { color: #fff3dc; background: rgba(255, 243, 220, .16); }
-.wkp__fila.on :is(small, .wkp__nivel) { color: #f3cdb4; }
-.wkp__nada { margin: 0; padding: 28px 16px 24px; font-size: 14px; line-height: 1.5; color: #6b4a34; }
-.wkp__nada b { display: block; margin-bottom: 4px; font-size: 16px; color: var(--wkm-tinta); }
-@keyframes wkpVelo { from { opacity: 0; } }
-@keyframes wkpEntra { from { opacity: 0; transform: translateY(-10px) scale(.985); } }
 
 /* ---------- Ajustes de lo que ya había al nuevo marco ---------- */
 /* Tutor flotante: cuelga de su botón, bajo la barra */
@@ -222,7 +64,6 @@ html.marco-app :is(.xm-bar.is-sticky, .jd-familias, .pron-families) { top: calc(
 html.marco-app .nv-nieve { opacity: .5; }
 html.marco-concentrado .nv-nieve { display: none; }
 
-@media (prefers-reduced-motion: reduce) { .wkm-lateral, .wkm-item, .wkm-rotulo, .wkm-mono img, .wkp, .wkp__caja, .wkm-saludo { transition: none !important; animation: none !important; } }
 @media print { .wkm-lateral, .wkm-barra, .wkp { display: none !important; } html.marco-app body .light-page .light-shell { display: block; } }
 
 /* El título del héroe lacado siempre en crema (Gramática lo heredaba en gris de .light-legacy h1) */

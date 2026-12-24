@@ -66,7 +66,7 @@ export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqu
         if (mando.current?.tecla(e.key)) e.preventDefault();
       }}
     >
-      {alternativa && estado !== "listo" && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
+      {alternativa && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
       {cerca && estado !== "fallo" && (
         <Red alFallar={alFallar}>
           <React.Suspense fallback={null}>

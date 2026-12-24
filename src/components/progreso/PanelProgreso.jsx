@@ -1,93 +1,390 @@
-// Mi progreso (#/mi-dele) en ordenador y tableta: panel de control. En la primera pantalla de 1440×900 están la
-// probabilidad de aprobar, las cuatro pruebas y la tarea de hoy; debajo, el plan de la semana y los errores en columnas.
+// Mi progreso (#/mi-dele): «Las cuatro columnas del aprobado». Un solo marcado para móvil, tableta, ordenador y app:
+// el pabellón con las notas y, al lado o debajo, un panel con tres vistas (Hoy, Semana, Errores).
 import * as React from "react";
 import { Link } from "react-router";
-import { ArrowRightIcon, CheckIcon, TriangleAlertIcon, RotateCcwIcon, BookOpenIcon, HeadphonesIcon, PenLineIcon, MicIcon, CompassIcon, SparklesIcon } from "lucide-react";
+import {
+  ArrowRightIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, ChevronUpIcon, CompassIcon, HeadphonesIcon, LanguagesIcon, LayersIcon, ListIcon, MapIcon, MicIcon,
+  PuzzleIcon, RotateCcwIcon, ScrollTextIcon, SparklesIcon, XIcon,
+} from "lucide-react";
 import { EstadoGuardado } from "../ui/EstadoGuardado.jsx";
 import { SKILLS, LEVELS, errorNotebook } from "../../lib/progresoDele.js";
-import { SelloApto } from "../tres/index.jsx";
-import { Zh } from "./comun.jsx";
+import { useCapaAtras } from "../../lib/capaAtras.js";
+import { useMedia } from "./comun.jsx";
+import { PabellonApto, ICONO, NOMBRE, coma } from "./PabellonApto.jsx";
+import { ORDEN } from "./pabellonReglas.js";
+import "../../styles/v34-dele-progreso.css";
 
-const ICONO = { lectura: BookOpenIcon, audicion: HeadphonesIcon, escritura: PenLineIcon, oral: MicIcon };
-const NOMBRE = { lectura: ["Lectura", "阅读"], audicion: ["Audición", "听力"], escritura: ["Escritura", "写作"], oral: ["Oral", "口语"] };
 // Dónde se practica cada prueba y con qué se estima mientras no hay datos propios (igual que predict())
 const PRACTICA = { lectura: "/examenes", audicion: "/examenes", escritura: "/examenes", oral: "/examinador-oral" };
 const APOYO = { lectura: "vocabulario", audicion: "vocabulario", escritura: "gramatica", oral: "gramatica" };
-const GRUPOS = [
-  { id: "g1", es: "Grupo 1", zh: "第一组", pruebas: ["lectura", "escritura"] },
-  { id: "g2", es: "Grupo 2", zh: "第二组", pruebas: ["audicion", "oral"] },
-];
-const es1 = (n) => String(n).replace(".", ",");
+const PAREJA = { lectura: "escritura", escritura: "lectura", audicion: "oral", oral: "audicion" };
+const Zh = ({ children }) => <span lang="zh">{children}</span>;
 
-// Umbral del 60 %: el mismo con el que esta página celebra ya la previsión (pose del mono en MiDelePage)
-const UMBRAL = 60;
+// De qué prueba va una tarea del plan: por el nombre de la destreza, por su destino o por el verbo. null si no está claro.
+export function pruebaDe(tarea) {
+  if (!tarea) return null;
+  const t = String(tarea.es).toLowerCase();
+  const nombre = ORDEN.find((k) => t.includes(SKILLS[k].es.toLowerCase()));
+  if (nombre) return nombre;
+  if (tarea.ir === "/examinador-oral") return "oral";
+  if (tarea.ir === "/audicion") return "audicion";
+  const pistas = { audicion: /audici|auditiv|escuch|acento/, oral: /\boral|habla|pronunci|conversa/, escritura: /escrit|escrib|redac|carta|correo/, lectura: /lectura|\blee|texto/ };
+  const hay = ORDEN.filter((k) => pistas[k].test(t));
+  return hay.length === 1 ? hay[0] : null;
+}
 
-// Mientras carga el 3D, o si no hay WebGL: medidor plano con el mismo dato
-function Medidor({ valor }) {
-  const R = 86;
-  const C = 2 * Math.PI * R;
-  const ARCO = C * 0.75; // tres cuartos de vuelta
+// Por qué la probabilidad es la que es, en una línea
+function Porque({ g1, g2 }) {
+  if (g1 == null || g2 == null) return null;
+  const f1 = 30 - g1, f2 = 30 - g2, falta = (v) => coma(Math.max(0.1, v));
+  const [mal, es, zh] = f1 > 0 && f2 > 0
+    ? [true, `Faltan ${falta(f1)} en el grupo 1 y ${falta(f2)} en el 2`, "两组都未达标"]
+    : f1 > 0 || f2 > 0
+      ? [true, `Te frena el grupo ${f1 > 0 ? 1 : 2}: faltan ${falta(Math.max(f1, f2))}`, `拖后腿的是第${f1 > 0 ? "一" : "二"}组`]
+      : [false, "Los dos grupos pasan de 30", "两组都已达标"];
+  return <p className={`de34p-porque ${mal ? "frena" : "llega"}`}>{es} <Zh>{zh}</Zh></p>;
+}
+
+// Flechas en un grupo de opciones (niveles, días, pestañas)
+const conFlechas = (lista, actual, poner) => (e) => {
+  const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const j = (lista.indexOf(actual) + d + lista.length) % lista.length;
+  poner(lista[j]);
+  e.currentTarget.children[j]?.focus();
+};
+
+function Meta({ valor, max, marca, meta, etiqueta }) {
   return (
-    <span className="v3p-med">
-      <svg viewBox="0 0 200 200">
-        <circle cx="100" cy="100" r="98" className="canto" />
-        <circle cx="100" cy="100" r="70" className="fondo" />
-        <g transform="rotate(135 100 100)">
-          <circle cx="100" cy="100" r={R} className="pista" strokeDasharray={`${ARCO} ${C}`} />
-          {valor > 0 && <circle cx="100" cy="100" r={R} className="valor" strokeDasharray={`${(ARCO * valor) / 100} ${C}`} />}
-        </g>
-      </svg>
-      <b>{valor == null ? "?" : `${valor} %`}</b>
+    <span className={`de34p-barra ${valor >= (marca ?? meta ?? max) ? "bien" : ""}`} role="meter" aria-label={etiqueta} aria-valuenow={valor} aria-valuemin={0} aria-valuemax={max}>
+      <i style={{ width: `${Math.min(100, (valor / max) * 100)}%` }} />
+      {marca != null && <u style={{ left: `${(marca / max) * 100}%` }} aria-hidden="true" />}
     </span>
   );
 }
 
-function Prueba({ clave, nota, est }) {
-  const Icono = ICONO[clave];
-  const propias = est[clave].n;
-  const bien = nota >= 15;
+function DetalleColumna({ clave, prevision, est, lleno }) {
+  const nota = prevision.pruebas[clave], n = est[clave].n, Icono = ICONO[clave];
+  const suma = prevision[clave === "lectura" || clave === "escritura" ? "g1" : "g2"];
   return (
-    <li className={`v3p-prueba ${nota == null ? "vacia" : ""}`}>
-      <Icono size={20} aria-hidden="true" />
-      <span className="v3p-prueba__nom">
-        <b>
-          {NOMBRE[clave][0]} <Zh>{NOMBRE[clave][1]}</Zh>
-        </b>
-        <small>{nota == null ? "Aún sin respuestas" : propias ? `${propias} ${propias === 1 ? "respuesta" : "respuestas"}` : `Según tu ${SKILLS[APOYO[clave]].es.toLowerCase()}`}</small>
-      </span>
-      {nota == null ? (
-        <Link to={PRACTICA[clave]} className="v3p-enlace">
-          Hacer un ejercicio <Zh>去练习</Zh> <ArrowRightIcon size={16} aria-hidden="true" />
-        </Link>
-      ) : (
-        <>
-          <span className="v3p-medidor" role="meter" aria-label={`${SKILLS[clave].es}: ${es1(nota)} de 25`} aria-valuenow={nota} aria-valuemin={0} aria-valuemax={25} title={`${es1(nota)} de 25 puntos. Conviene llegar a 15.`}>
-            <i style={{ width: `${(nota / 25) * 100}%` }} />
-            <u aria-hidden="true" />
-          </span>
-          <span className="v3p-prueba__nota">
-            <b>{es1(nota)}</b>/25
-          </span>
-          {propias ? (
-            <span className={`v3p-estado ${bien ? "ok" : "baja"}`}>
-              {bien ? <CheckIcon size={15} strokeWidth={3} aria-hidden="true" /> : <TriangleAlertIcon size={15} strokeWidth={2.4} aria-hidden="true" />}
-              {bien ? "Vas bien" : "A reforzar"} <Zh>{bien ? "不错" : "需加强"}</Zh>
-            </span>
-          ) : (
-            <Link to={PRACTICA[clave]} className="v3p-enlace">
-              Practicar <Zh>去练习</Zh> <ArrowRightIcon size={16} aria-hidden="true" />
-            </Link>
-          )}
-        </>
-      )}
-    </li>
+    <div className="de34p-det">
+      <div className="de34p-det__cab">
+        <Icono size={22} aria-hidden="true" />
+        <h2 id="de34p-det-t">
+          {SKILLS[clave].es} <Zh>{SKILLS[clave].zh}</Zh>
+        </h2>
+        <p className="de34p-det__nota">
+          <b>{nota == null ? "—" : coma(nota)}</b>/25
+        </p>
+      </div>
+      <Meta valor={nota ?? 0} max={25} marca={15} etiqueta={`${SKILLS[clave].es}, de 25`} />
+      <dl>
+        <div>
+          <dt>Para llegar a 15 <Zh>距15分</Zh></dt>
+          <dd>{nota == null ? "Falta tu primera nota" : nota >= 15 ? `Superado por ${coma(nota - 15)}` : `Te faltan ${coma(15 - nota)}`}</dd>
+        </div>
+        <div>
+          <dt>Calculada con <Zh>依据</Zh></dt>
+          <dd>{n ? `${n} ${n === 1 ? "respuesta" : "respuestas"}` : nota == null ? "Aún sin respuestas" : `Tu ${SKILLS[APOYO[clave]].es.toLowerCase()}`}</dd>
+        </div>
+        <div>
+          <dt>Con {NOMBRE[PAREJA[clave]][0].toLowerCase()} <Zh>本组合计</Zh></dt>
+          <dd>{suma == null ? "Hacen falta 30 de 50" : `${coma(suma)} de 50${suma >= 30 ? ", llegas" : `, faltan ${coma(30 - suma)}`}`}</dd>
+        </div>
+      </dl>
+      <Link to={PRACTICA[clave]} className={`de34p-btn ${lleno ? "lleno" : "borde"}`}>
+        Practicar {NOMBRE[clave][0].toLowerCase()} <Zh>去练习</Zh> <ArrowRightIcon size={18} aria-hidden="true" />
+      </Link>
+    </div>
   );
 }
 
-export function PanelProgreso({ datos, nivel, setNivel, estadisticas, prevision, errores, filtro, setFiltro, reto, retoPct, hechasMes, tareaHoy, hoyIndice, hayRepasables, repasar, rutas }) {
-  const [todos, setTodos] = React.useState(false);
-  const { prob, pruebas } = prevision;
+// En el teléfono, el detalle de la columna sale en una hoja desde abajo (<dialog>: foco, Escape y velo los pone el navegador)
+function HojaColumna({ abierta, cerrar, children }) {
+  const ref = React.useRef(null);
+  const toque = React.useRef(null);
+  useCapaAtras(abierta, cerrar);
+  React.useEffect(() => {
+    const d = ref.current;
+    if (abierta && !d.open) d.showModal();
+    if (!abierta && d.open) d.close();
+  }, [abierta]);
+  return (
+    <dialog
+      ref={ref}
+      className="de34p-hoja"
+      aria-labelledby="de34p-det-t"
+      onCancel={(e) => { e.preventDefault(); cerrar(); }}
+      onClick={(e) => e.target === ref.current && cerrar()}
+      onTouchStart={(e) => (toque.current = e.touches[0].clientY)}
+      onTouchMove={(e) => { ref.current.style.transform = `translateY(${Math.max(0, e.touches[0].clientY - toque.current)}px)`; }}
+      onTouchEnd={(e) => { ref.current.style.transform = ""; if (e.changedTouches[0].clientY - toque.current > 70) cerrar(); }}
+    >
+      <div className="de34p-hoja__c">
+        <button type="button" className="de34p-hoja__x" onClick={cerrar} aria-label="Cerrar · 关闭"><XIcon size={20} /></button>
+        {abierta && children}
+      </div>
+    </dialog>
+  );
+}
+
+function VistaHoy({ datos, nivel, prevision, pasos, primero, tareaHoy, detalle, reto }) {
+  const sinNota = prevision.prob == null;
+  const guia = sinNota && primero;
+  const Tarea = ({ principal }) =>
+    tareaHoy ? (
+      <Link to={tareaHoy.ir} className={principal ? "de34p-accion" : "de34p-fila"}>
+        <span>
+          <small>Tarea de hoy <Zh>今日任务</Zh></small>
+          <b>{tareaHoy.es}</b>{" "}
+          <Zh>{tareaHoy.zh}</Zh>
+        </span>
+        {principal ? <span className="de34p-accion__ir">Empezar <Zh>开始</Zh> <ArrowRightIcon size={18} aria-hidden="true" /></span> : <ArrowRightIcon size={18} aria-hidden="true" />}
+      </Link>
+    ) : (
+      <div className={principal ? "de34p-accion espera" : "de34p-fila"} role="status">
+        <span>
+          <small>Tarea de hoy <Zh>今日任务</Zh></small>
+          <b>Preparando tu plan…</b>
+          <Zh>正在生成计划…</Zh>
+        </span>
+      </div>
+    );
+  return (
+    <>
+      {guia ? (
+        <Link to={primero.to} className="de34p-accion">
+          <span>
+            <small>Paso {pasos.indexOf(primero) + 1} de 3 para ver tu nota <Zh>三步看到分数</Zh></small>
+            <b>{primero.es}</b>
+            <Zh>{primero.zh}</Zh>
+            <em>{primero.nota}</em>
+          </span>
+          <span className="de34p-accion__ir">Empezar <Zh>开始</Zh> <ArrowRightIcon size={18} aria-hidden="true" /></span>
+        </Link>
+      ) : (
+        <Tarea principal />
+      )}
+      {guia && (
+        <ol className="de34p-pasos">
+          {pasos.filter((p) => p !== primero).map((p) => (
+            <li key={p.to}>
+              <Link to={p.to} className="de34p-fila">
+                <i className={p.ok ? "ok" : ""} aria-hidden="true">{p.ok ? <CheckIcon size={15} strokeWidth={3} /> : pasos.indexOf(p) + 1}</i>
+                <span>
+                  <b>{p.es} <Zh>{p.zh}</Zh></b>
+                  <small>{p.ok ? "Hecho · 已完成" : p.nota}</small>
+                </span>
+                {!p.ok && <ArrowRightIcon size={18} aria-hidden="true" />}
+              </Link>
+            </li>
+          ))}
+          <li><Tarea /></li>
+        </ol>
+      )}
+      {sinNota && datos.diag && datos.diag.nivel !== nivel && (
+        <p className="de34p-aviso">Tu diagnóstico dio {datos.diag.nivel}. Aún faltan respuestas de nivel {nivel}. <Zh>{nivel}级别的数据还不够</Zh></p>
+      )}
+      {detalle}
+      {reto}
+      <nav className="de34p-herr" aria-label="Herramientas de examen · 考试工具">
+        {[
+          ["/diagnostico", CompassIcon, "Diagnóstico", datos.diag ? `${datos.diag.nivel} · 重测` : "水平测试"],
+          ["/examinador-oral", MicIcon, "Examinador oral", "口语考官"],
+          ["/audicion", HeadphonesIcon, "Acentos", "口音听力"],
+          ["/oficial", ScrollTextIcon, "Exámenes", "考试"],
+        ].map(([to, Icono, es, zh]) => (
+          <Link key={to} to={to}>
+            <Icono size={22} aria-hidden="true" />
+            <b>{es}</b>
+            <Zh>{zh}</Zh>
+          </Link>
+        ))}
+      </nav>
+    </>
+  );
+}
+
+function RetoMes({ reto, retoPct, hechasMes }) {
+  return (
+    <section className="de34p-reto">
+      <h2>{reto.titulo.split(" · ")[0]} <Zh>{reto.titulo.split(" · ")[1]}</Zh></h2>
+      <b>{hechasMes}<small>/{reto.meta}</small></b>
+      <p>{reto.es} <Zh>{reto.zh}</Zh></p>
+      <Meta valor={hechasMes} max={reto.meta} etiqueta={`Reto del mes: ${retoPct} % · 本月挑战`} />
+    </section>
+  );
+}
+
+function Base({ estadisticas }) {
+  return (
+    <section className="de34p-base" aria-label="La base · 词汇和语法">
+      {[["vocabulario", LanguagesIcon], ["gramatica", PuzzleIcon]].map(([k, Icono]) => {
+        const v = estadisticas[k];
+        return (
+          <div key={k}>
+            <Icono size={20} aria-hidden="true" />
+            <span>{SKILLS[k].es} <Zh>{SKILLS[k].zh}</Zh></span>
+            {v.pct == null ? <Link to="/ruta">Empezar una lección <Zh>去学习</Zh></Link> : <><Meta valor={v.pct} max={100} meta={60} etiqueta={SKILLS[k].es} /><b>{v.pct} %</b></>}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+function VistaSemana({ datos, hoyIndice, rutas, fichas, abajo }) {
+  const [dia, setDia] = React.useState(hoyIndice);
+  const plan = datos.semanal?.plan;
+  const lunes = new Date();
+  lunes.setDate(lunes.getDate() - hoyIndice);
+  const t = plan?.[dia];
+  const indices = plan ? plan.map((_, i) => i) : [];
+  return (
+    <>
+      {t ? (
+        <>
+          <div className="de34p-foco">
+            <h2>Foco de la semana <Zh>本周重点</Zh></h2>
+            <p>{datos.semanal.consejo.es}</p>
+            <Zh>{datos.semanal.consejo.zh}</Zh>
+            <small>{datos.semanal.ia ? <><SparklesIcon size={14} aria-hidden="true" /> Plan hecho con IA <Zh>AI生成</Zh></> : <>Plan según tus notas <Zh>按成绩生成</Zh></>}</small>
+          </div>
+          <div className={fichas ? "de34p-fichas" : "de34p-dias"} role="radiogroup" aria-label="Día de la semana · 星期" onKeyDown={conFlechas(indices, dia, setDia)}>
+            {plan.map((p, i) => {
+              const f = new Date(lunes), [es, zh] = p.dia.split(" · ");
+              f.setDate(lunes.getDate() + i);
+              const Icono = ICONO[pruebaDe(p)] || (p.ir === "/mi-dele" ? RotateCcwIcon : MapIcon);
+              return (
+                <button key={i} type="button" role="radio" aria-checked={i === dia} tabIndex={i === dia ? 0 : -1} className={i === hoyIndice ? "hoy" : i < hoyIndice ? "pasado" : ""} aria-label={`${es} ${f.getDate()}${i === hoyIndice ? ", hoy" : ""}: ${p.es} · ${zh || ""}`} onClick={() => setDia(i)}>
+                  <span>{es.slice(0, 3)}</span>
+                  <b>{f.getDate()}</b>
+                  <span lang="zh">{i === hoyIndice ? "今天" : zh}</span>
+                  {fichas && <><Icono size={18} aria-hidden="true" /><span className="t">{p.es}</span></>}
+                </button>
+              );
+            })}
+          </div>
+          <div className="de34p-tarea" key={dia}>
+            <h2>{dia === hoyIndice ? "Tarea de hoy" : `Tarea del ${t.dia.split(" · ")[0].toLowerCase()}`} <Zh>{dia === hoyIndice ? "今日任务" : `${t.dia.split(" · ")[1] || ""}任务`}</Zh></h2>
+            <p>{t.es} <Zh>{t.zh}</Zh></p>
+            <Link to={t.ir} className="de34p-btn lleno">Ir a {rutas[t.ir] || "Ruta"} <Zh>去练习</Zh> <ArrowRightIcon size={18} aria-hidden="true" /></Link>
+          </div>
+        </>
+      ) : (
+        <p role="status" className="de34p-aviso">Preparando tu plan… <Zh>正在生成计划…</Zh></p>
+      )}
+      {abajo}
+    </>
+  );
+}
+
+function FichaError({ e }) {
+  return (
+    <>
+      <b>{e.prompt}</b>
+      {e.given && <p className="mal"><XIcon size={16} strokeWidth={3} aria-hidden="true" /><span className="de34p-sr">Tu respuesta: </span><s>{e.given}</s></p>}
+      <p className="bien"><CheckIcon size={16} strokeWidth={3} aria-hidden="true" /><span className="de34p-sr">Correcta: </span>{e.correct}</p>
+      {e.explain && <p className="porque">{e.explain}</p>}
+      <small>{SKILLS[e.skill]?.es}, {e.level}{e.src ? `, ${e.src}` : ""}{e.repasos ? `, repasado ×${e.repasos}` : ""}</small>
+    </>
+  );
+}
+
+function VistaErrores({ movil, datos, errores, filtro, setFiltro, hayRepasables, repasar }) {
+  const [i, setI] = React.useState(0);
+  const [lista, setLista] = React.useState(false);
+  const [sentido, setSentido] = React.useState(1);
+  const x0 = React.useRef(null);
   const conteo = React.useMemo(() => errorNotebook(60).reduce((a, e) => ((a[e.skill] = (a[e.skill] || 0) + 1), a), {}), [datos]);
+  React.useEffect(() => setI(0), [filtro, datos]);
+  const pasar = (d) => { setSentido(d); setI((v) => (v + d + errores.length) % errores.length); };
+  const e = errores[Math.min(i, errores.length - 1)];
+  if (!datos.errors.length)
+    return (
+      <div className="de34p-limpio">
+        <LayersIcon size={34} strokeWidth={1.6} aria-hidden="true" />
+        <h2>Tu mazo está vacío <Zh>暂无错题</Zh></h2>
+        <p>Cada pregunta que falles se guarda aquí con su respuesta. <Zh>答错的题会自动保存在这里。</Zh></p>
+        <Link to="/ruta" className="de34p-btn lleno">Ir a aprender <Zh>去学习</Zh> <ArrowRightIcon size={18} aria-hidden="true" /></Link>
+      </div>
+    );
+  return (
+    <>
+      {hayRepasables && (
+        <button type="button" className="de34p-btn lleno ancho" onClick={repasar}>
+          <RotateCcwIcon size={18} aria-hidden="true" /> Repasar mis errores <Zh>复习错题</Zh>
+        </button>
+      )}
+      <div className="de34p-filtros">
+        <div role="group" aria-label="Filtrar por destreza · 按能力筛选">
+          <button type="button" aria-pressed={!filtro} onClick={() => setFiltro("")}>Todos <Zh>全部</Zh></button>
+          {Object.keys(SKILLS).filter((k) => conteo[k]).map((k) => (
+            <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>
+              {NOMBRE[k]?.[0] || SKILLS[k].es} <small>{conteo[k]}</small>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="de34p-icono" aria-pressed={lista} onClick={() => setLista((v) => !v)} aria-label={lista ? "Ver como mazo · 卡片" : "Ver como lista · 列表"} title={lista ? "Mazo · 卡片" : "Lista · 列表"}>
+          {lista ? <LayersIcon size={20} /> : <ListIcon size={20} />}
+        </button>
+      </div>
+      {!e ? (
+        <p className="de34p-aviso">No hay errores de esta destreza. <Zh>该能力暂无错题。</Zh></p>
+      ) : lista ? (
+        <ul className="de34p-lista">{errores.map((q, k) => <li key={`${q.t}-${k}`}><FichaError e={q} /></li>)}</ul>
+      ) : (
+        <>
+          <div className="de34p-mazo" data-quedan={Math.min(2, errores.length - 1)}
+            onPointerDown={(ev) => (x0.current = ev.clientX)}
+            onPointerUp={(ev) => { const d = ev.clientX - (x0.current ?? ev.clientX); x0.current = null; if (Math.abs(d) > 44 && errores.length > 1) pasar(d < 0 ? 1 : -1); }}
+            onPointerCancel={() => (x0.current = null)}>
+            <article key={`${e.t}-${i}`} className={sentido > 0 ? "sig" : "ant"} aria-live="polite"><FichaError e={e} /></article>
+          </div>
+          <div className="de34p-pasa">
+            <button type="button" className="de34p-icono" onClick={() => pasar(-1)} disabled={errores.length < 2} aria-label="Error anterior · 上一题"><ChevronLeftIcon size={22} /></button>
+            <span>{Math.min(i, errores.length - 1) + 1} de {errores.length}</span>
+            <button type="button" className="de34p-icono" onClick={() => pasar(1)} disabled={errores.length < 2} aria-label="Error siguiente · 下一题"><ChevronRightIcon size={22} /></button>
+          </div>
+          {!movil && errores.length > 1 && (
+            <section className="de34p-sigue">
+              <h2>Después <Zh>接下来</Zh></h2>
+              {errores.map((q, k) => [q, k]).slice(i + 1, i + 5).map(([q, k]) => (
+                <button key={k} type="button" onClick={() => { setSentido(1); setI(k); }}>
+                  <span>{q.prompt}</span> <small>{NOMBRE[q.skill]?.[0] || SKILLS[q.skill]?.es}</small>
+                </button>
+              ))}
+            </section>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+const VISTAS = ["hoy", "semana", "errores"];
+
+export function PanelProgreso(props) {
+  const { datos, nivel, setNivel, estadisticas, prevision, tareaHoy } = props;
+  const { prob } = prevision;
+  const movil = useMedia("(max-width: 767px)");
+  const ancho = useMedia("(min-width: 1024px)");
+  const [vista, ponerVista] = React.useState("hoy");
+  const [cambiada, setCambiada] = React.useState(false); // la entrada de la pantalla la anima el marco
+  const [plegado, setPlegado] = React.useState(false); // en el teléfono, el pabellón se recoge en una franja
+  const setVista = (v) => {
+    if (v !== vista) setCambiada(true);
+    ponerVista(v);
+    setPlegado(movil && v !== "hoy");
+    if (movil && v !== vista) window.scrollTo(0, 0);
+  };
+  const [tocada, setTocada] = React.useState(null);
+  // Sin elegir nada se señala la columna de la tarea de hoy; si no se sabe cuál es, la más floja
+  const floja = React.useMemo(() => ORDEN.reduce((a, k) => ((prevision.pruebas[k] ?? -1) < (prevision.pruebas[a] ?? -1) ? k : a)), [nivel, datos]);
+  React.useEffect(() => setTocada(null), [nivel]);
+  const elegida = tocada || pruebaDe(tareaHoy) || floja;
+  const elegir = (k) => { setTocada(k); if (!movil) setVista("hoy"); };
   const abiertas = estadisticas.escritura.n + estadisticas.oral.n > 0;
   const cerradas = estadisticas.lectura.n + estadisticas.audicion.n > 0;
   const pasos = [
@@ -96,311 +393,65 @@ export function PanelProgreso({ datos, nivel, setNivel, estadisticas, prevision,
     { ok: abiertas, to: "/examinador-oral", es: "Habla con el examinador", zh: "口语考官", nota: "O corrige una redacción" },
   ];
   const primero = pasos.find((p) => !p.ok);
-  const sinNada = prob == null;
-  const visibles = todos ? errores : errores.slice(0, 4);
-  const plan = datos.semanal?.plan;
+  const guiado = prob == null && Boolean(primero); // alumno nuevo: primero los pasos
+  const faltan = ORDEN.filter((k) => prevision.pruebas[k] == null).length;
+  const apoyos = <><RetoMes {...props} /><Base estadisticas={estadisticas} /></>;
+  const detalle = (lleno) => <DetalleColumna clave={elegida} prevision={prevision} est={estadisticas} lleno={lleno} />;
 
+  const recogido = movil && plegado;
   return (
-    <div className="v3p gm-no-adapt v3p-panel">
-      <header className="v3p-panel__cab">
-        <div>
-          <h1>Tu camino al APTO</h1>
-          <Zh>你离通过还有多远？</Zh>
-        </div>
-        <EstadoGuardado className="v3p-guardado" />
-        <div className="v3p-seg oscuro" role="radiogroup" aria-label="Nivel del examen · 考试级别">
-          {LEVELS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={c === nivel}
-              tabIndex={c === nivel ? 0 : -1}
-              onClick={() => setNivel(c)}
-              onKeyDown={(e) => {
-                const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-                if (!d) return;
-                e.preventDefault();
-                const j = (LEVELS.indexOf(c) + d + LEVELS.length) % LEVELS.length;
-                setNivel(LEVELS[j]);
-                e.currentTarget.parentElement.children[j].focus();
-              }}
-            >
-              {c}
+    <div className="de34p gm-no-adapt">
+      {recogido && (
+        <button type="button" className="de34p-franja" aria-expanded="false" onClick={() => setPlegado(false)} aria-label={`Ver el pabellón. ${ORDEN.map((k) => `${NOMBRE[k][0]}: ${prevision.pruebas[k] == null ? "sin nota" : coma(prevision.pruebas[k])}`).join(", ")} · 展开`}>
+          {ORDEN.map((k) => {
+            const Icono = ICONO[k], v = prevision.pruebas[k];
+            return (
+              <span key={k} className={v == null ? "" : v >= 15 ? "ok" : "baja"}>
+                <Icono size={17} aria-hidden="true" /> <b>{v == null ? "—" : coma(v)}</b>
+                <span lang="zh">{NOMBRE[k][1]}</span>
+              </span>
+            );
+          })}
+          <ChevronDownIcon size={20} aria-hidden="true" />
+        </button>
+      )}
+      <section hidden={recogido} className="de34p-escena" aria-labelledby="de34p-t">
+        <header>
+          <div className={`de34p-prob ${prob == null ? "sin" : ""}`}>
+            <h1 id="de34p-t">{prob == null ? "Tu camino al APTO" : `Aprobar el ${nivel}`} <Zh>{prob == null ? "通过之路" : "通过概率"}</Zh></h1>
+            {prob == null ? (
+              <p>{faltan ? <>{faltan === 1 ? "Falta una columna" : `Faltan ${faltan} columnas`} <Zh>还差{faltan}项成绩</Zh></> : null}</p>
+            ) : (
+              <p><b translate="no" className={prob > 99 ? "cien" : undefined}>{prob} %</b> <span>{prevision.datos} respuestas <Zh>{prevision.datos < 60 ? "次作答，仅供参考" : "次作答"}</Zh></span></p>
+            )}
+          </div>
+          <div className="de34p-niveles" role="radiogroup" aria-label="Nivel del examen · 考试级别" onKeyDown={conFlechas(LEVELS, nivel, setNivel)}>
+            {LEVELS.map((c) => (
+              <button key={c} type="button" role="radio" aria-checked={c === nivel} tabIndex={c === nivel ? 0 : -1} onClick={() => setNivel(c)}>{c}</button>
+            ))}
+          </div>
+          {prob != null && <Porque g1={prevision.g1} g2={prevision.g2} />}
+        </header>
+        <PabellonApto nivel={nivel} prevision={prevision} elegida={elegida} elegir={elegir} />
+        <EstadoGuardado className="de34p-guardado" />
+        {movil && vista !== "hoy" && <button type="button" className="de34p-plegar" onClick={() => setPlegado(true)}><ChevronUpIcon size={18} aria-hidden="true" /> Plegar <Zh>收起</Zh></button>}
+      </section>
+
+      <section className="de34p-panel">
+        <div className="de34p-tabs" role="tablist" aria-label="Mi progreso · 我的进度" style={{ "--i": VISTAS.indexOf(vista) }} onKeyDown={conFlechas(VISTAS, vista, setVista)}>
+          {[["hoy", "Hoy", "今天"], ["semana", "Semana", "本周"], ["errores", "Errores", "错题"]].map(([id, es, zh]) => (
+            <button key={id} type="button" role="tab" id={`de34p-tab-${id}`} aria-controls="de34p-vista" aria-selected={vista === id} tabIndex={vista === id ? 0 : -1} onClick={() => setVista(id)}>
+              {es} <Zh>{zh}</Zh>
             </button>
           ))}
         </div>
-      </header>
-
-      {/* ---------- Primera pantalla: probabilidad, tarea de hoy y las cuatro pruebas ---------- */}
-      <section className={`v3p-prob ${sinNada ? "sin" : ""}`} aria-labelledby="v3p-prob-t">
-        <h2 id="v3p-prob-t">
-          {sinNada ? "Tres pasos para ver tu nota" : `Probabilidad de aprobar el ${nivel}`} <Zh>{sinNada ? "三步看到分数" : "通过概率"}</Zh>
-        </h2>
-        <SelloApto key={nivel} className="v3p-sello" probabilidad={prob} umbral={UMBRAL} alternativa={<Medidor valor={prob} />} />
-        {sinNada ? (
-          <ol className="v3p-pasos">
-            {pasos.map((p) => (
-              <li key={p.to} className={p.ok ? "ok" : p === primero ? "toca" : ""}>
-                <Link to={p.to}>
-                  <span className="v3p-pasos__m" aria-hidden="true">
-                    {p.ok && <CheckIcon size={16} strokeWidth={3} />}
-                  </span>
-                  <span>
-                    <b>
-                      {p.es} <Zh>{p.zh}</Zh>
-                    </b>
-                    <small>{p.ok ? "Hecho" : p.nota}</small>
-                  </span>
-                  {!p.ok && <ArrowRightIcon size={18} aria-hidden="true" />}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <>
-            <p className="v3p-prob__num" translate="no">
-              {prob} %
-            </p>
-            <p className="v3p-prob__pie">
-              Calculada con {prevision.datos} respuestas de nivel {nivel}. <Zh>根据{prevision.datos}次作答</Zh>
-              {prevision.datos < 60 && <small>Con pocas respuestas es solo orientativa: cuantas más hagas, más fiable.</small>}
-            </p>
-          </>
-        )}
-        {sinNada && (
-          <p className="v3p-prob__pie">
-            {datos.diag && datos.diag.nivel !== nivel ? (
-              <>
-                Tu diagnóstico dio {datos.diag.nivel}. Aún no hay respuestas suficientes de nivel {nivel}. <Zh>{nivel}级别的数据还不够</Zh>
-              </>
-            ) : (
-              <>
-                El diagnóstico te sitúa; con los ejercicios verás tu probabilidad de aprobar. <Zh>完成后即可看到通过概率</Zh>
-              </>
-            )}
-          </p>
-        )}
-      </section>
-
-      <div className="v3p-derecha">
-        {tareaHoy ? (
-          <Link to={tareaHoy.ir} className="v3p-hoy">
-            <span>
-              <small>
-                Tarea de hoy <Zh>今日任务</Zh>
-              </small>
-              <b>{tareaHoy.es}</b>
-              <Zh>{tareaHoy.zh}</Zh>
-            </span>
-            <span className="v3p-hoy__ir">
-              Empezar <Zh>开始</Zh> <ArrowRightIcon size={19} aria-hidden="true" />
-            </span>
-          </Link>
-        ) : (
-          <div className="v3p-hoy espera" role="status">
-            <span>
-              <small>
-                Tarea de hoy <Zh>今日任务</Zh>
-              </small>
-              <b>Preparando tu plan…</b>
-              <Zh>正在生成计划…</Zh>
-            </span>
-          </div>
-        )}
-
-        <section className="v3p-papel v3p-pruebas" aria-labelledby="v3p-pruebas-t">
-          <h2 id="v3p-pruebas-t">
-            Las cuatro pruebas <Zh>四项考试</Zh>
-            <small className="v3p-pruebas__regla">Se aprueba con 30 de 50 en cada grupo. {!sinNada && <span className="v3p-marca">La marca señala 15 de 25.</span>}</small>
-          </h2>
-          {GRUPOS.map((g) => {
-            const suma = prevision[g.id];
-            return (
-              <div key={g.id} className="v3p-grupo">
-                <h3>
-                  {g.es} <Zh>{g.zh}</Zh>
-                  {suma != null && (
-                    <span className={suma >= 30 ? "ok" : ""}>
-                      <b>{es1(Math.round(suma * 10) / 10)}</b>/50{suma >= 30 ? ", llegas" : `, te faltan ${es1(Math.round((30 - suma) * 10) / 10)}`} <Zh>{suma >= 30 ? "达标" : "未达标"}</Zh>
-                    </span>
-                  )}
-                </h3>
-                <ul>
-                  {g.pruebas.map((k) => (
-                    <Prueba key={k} clave={k} nota={pruebas[k]} est={estadisticas} />
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </section>
-      </div>
-
-      {/* ---------- Plan de la semana y errores ---------- */}
-      <section className="v3p-papel v3p-plan" aria-labelledby="v3p-plan-t">
-        <h2 id="v3p-plan-t">
-          Plan de la semana <Zh>本周计划</Zh>
-        </h2>
-        {plan ? (
-          <>
-            <p className="v3p-consejo">
-              {datos.semanal.consejo.es} <Zh>{datos.semanal.consejo.zh}</Zh>
-            </p>
-            <ol>
-              {plan.map((t, i) => (
-                <li key={i} className={i === hoyIndice ? "hoy" : i < hoyIndice ? "pasado" : ""}>
-                  <Link to={t.ir} aria-current={i === hoyIndice ? "date" : undefined}>
-                    <span className="v3p-plan__dia">
-                      {t.dia.split(" · ")[0]}
-                      <Zh>{i === hoyIndice ? "今天" : t.dia.split(" · ")[1]}</Zh>
-                    </span>
-                    <span className="v3p-plan__t">
-                      {t.es} <Zh>{t.zh}</Zh>
-                    </span>
-                    <span className="v3p-plan__ir">{rutas[t.ir] || "Ruta"}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </>
-        ) : (
-          <p role="status">
-            Preparando tu plan… <Zh>正在生成计划…</Zh>
-          </p>
-        )}
-      </section>
-
-      <section className="v3p-papel v3p-errores" aria-labelledby="v3p-err-t">
-        <div className="v3p-errores__cab">
-          <h2 id="v3p-err-t">
-            Cuaderno de errores <Zh>错题本</Zh>
-          </h2>
-          {hayRepasables && (
-            <button type="button" className="v3p-btn laca" onClick={repasar}>
-              <RotateCcwIcon size={17} aria-hidden="true" /> Repasar <Zh>复习</Zh>
-            </button>
-          )}
+        <div className={`de34p-vista ${cambiada ? "entra" : ""}`} id="de34p-vista" role="tabpanel" aria-labelledby={`de34p-tab-${vista}`} key={vista}>
+          {vista === "hoy" && <VistaHoy {...{ datos, nivel, prevision, pasos, primero, tareaHoy }} detalle={movil ? null : detalle(false)} reto={movil || guiado ? null : apoyos} />}
+          {vista === "semana" && <VistaSemana {...props} fichas={ancho} abajo={movil || guiado ? apoyos : null} />}
+          {vista === "errores" && <VistaErrores {...props} movil={movil} />}
         </div>
-        {datos.errors.length > 0 && (
-          <div className="v3p-chips" role="group" aria-label="Filtrar por destreza · 按能力筛选">
-            <button type="button" aria-pressed={!filtro} onClick={() => setFiltro("")}>
-              Todos <Zh>全部</Zh>
-            </button>
-            {Object.keys(SKILLS)
-              .filter((k) => conteo[k])
-              .map((k) => (
-                <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}>
-                  {NOMBRE[k]?.[0] || SKILLS[k].es} <small>{conteo[k]}</small>
-                </button>
-              ))}
-          </div>
-        )}
-        {!errores.length ? (
-          <div className="v3p-limpio">
-            <img src="./mono/guino.webp" alt="" />
-            <p>
-              Aquí se guardará cada pregunta que falles, con su respuesta correcta, para que la repases.
-              <Zh>你答错的题会自动保存在这里，方便复习。</Zh>
-              <Link to="/ruta" className="v3p-enlace">
-                Ir a aprender <Zh>去学习</Zh> <ArrowRightIcon size={16} aria-hidden="true" />
-              </Link>
-            </p>
-          </div>
-        ) : (
-          <>
-            <ul className="v3p-errores__lista">
-              {visibles.map((e, i) => (
-                <li key={`${e.t}-${i}`}>
-                  <b>{e.prompt}</b>
-                  <span className="v3p-errores__res">
-                    {e.given && (
-                      <s>
-                        <span className="v3p-sr">Tu respuesta: </span>
-                        {e.given}
-                      </s>
-                    )}
-                    <strong>
-                      <CheckIcon size={15} strokeWidth={3} aria-hidden="true" />
-                      <span className="v3p-sr">Correcta: </span>
-                      {e.correct}
-                    </strong>
-                  </span>
-                  {e.explain && <p>{e.explain}</p>}
-                  <small>
-                    {SKILLS[e.skill]?.es}, {e.level}
-                    {e.repasos ? `, repasado ${e.repasos} ${e.repasos === 1 ? "vez" : "veces"}` : ""}
-                  </small>
-                </li>
-              ))}
-            </ul>
-            {errores.length > 4 && (
-              <button type="button" className="v3p-enlace" aria-expanded={todos} onClick={() => setTodos((v) => !v)}>
-                {todos ? "Ver menos" : `Ver los ${errores.length}`} <Zh>{todos ? "收起" : "查看全部"}</Zh>
-              </button>
-            )}
-          </>
-        )}
       </section>
-
-      {/* ---------- Apoyos ---------- */}
-      <section className="v3p-papel v3p-apoyos" aria-label="Reto y herramientas · 挑战和工具">
-        <div>
-          <h2>
-            Reto del mes <Zh>本月挑战</Zh>
-          </h2>
-          <p>
-            {reto.es} <Zh>{reto.zh}</Zh>
-          </p>
-          <span className="v3p-medidor sola" role="meter" aria-label="Reto del mes · 本月挑战" aria-valuenow={hechasMes} aria-valuemin={0} aria-valuemax={reto.meta}>
-            <i style={{ width: `${retoPct}%` }} />
-          </span>
-          <small>
-            {hechasMes} de {reto.meta} preguntas
-          </small>
-        </div>
-        <div>
-          <h2>
-            La base <Zh>词汇和语法</Zh>
-          </h2>
-          {["vocabulario", "gramatica"].map((k) => {
-            const v = estadisticas[k];
-            return (
-              <div key={k} className="v3p-base">
-                <span>
-                  {SKILLS[k].es} <Zh>{SKILLS[k].zh}</Zh>
-                </span>
-                {v.pct == null ? (
-                  <Link to="/ruta" className="v3p-enlace">
-                    Empezar una lección <Zh>去学习</Zh>
-                  </Link>
-                ) : (
-                  <>
-                    <span className="v3p-medidor sola" role="meter" aria-label={SKILLS[k].es} aria-valuenow={v.pct} aria-valuemin={0} aria-valuemax={100}>
-                      <i style={{ width: `${v.pct}%` }} />
-                    </span>
-                    <b>{v.pct} %</b>
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <nav aria-label="Herramientas de examen · 考试工具">
-          <Link to="/diagnostico">
-            <CompassIcon size={20} aria-hidden="true" /> {datos.diag ? `Repetir el diagnóstico (${datos.diag.nivel})` : "Diagnóstico"} <Zh>水平测试</Zh>
-          </Link>
-          <Link to="/examinador-oral">
-            <MicIcon size={20} aria-hidden="true" /> Examinador oral <Zh>口语考官</Zh>
-          </Link>
-          <Link to="/audicion">
-            <HeadphonesIcon size={20} aria-hidden="true" /> Acentos <Zh>口音听力</Zh>
-          </Link>
-          <Link to="/oficial">
-            <SparklesIcon size={20} aria-hidden="true" /> Exámenes <Zh>考试</Zh>
-          </Link>
-        </nav>
-      </section>
+      {movil && <HojaColumna abierta={Boolean(tocada)} cerrar={() => setTocada(null)}>{detalle(true)}</HojaColumna>}
     </div>
   );
 }

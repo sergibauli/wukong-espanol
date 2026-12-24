@@ -1,49 +1,25 @@
-import {
-  SparklesIcon,
-  StarIcon,
-  BookOpenIcon,
-  MicIcon,
-  ChevronRightIcon,
-  HeartIcon,
-  CalendarIcon,
-  GlobeIcon,
-  MusicIcon,
-  CameraIcon,
-  CrownIcon,
-  FlameIcon,
-  ArrowLeftIcon,
-  LayersIcon,
-  FileTextIcon,
-  HeadphonesIcon,
-  PenToolIcon,
-  CarIcon,
-  ClockIcon,
-  SmartphoneIcon,
-  BikeIcon,
-  BriefcaseIcon,
-  CoffeeIcon,
-  DogIcon,
-  DollarSignIcon,
-  GiftIcon,
-  HouseIcon,
-  MapPinIcon,
-  PlaneIcon,
-  SchoolIcon,
-  ShirtIcon,
-  ShoppingBagIcon,
-  SunIcon,
-  TvIcon,
-  UsersIcon,
-  UtensilsIcon,
-} from "lucide-react";
+// Práctica por nivel (#/examenes-nivel/A1…B2): la estantería de rollos. Se elige un simulacro y su rollo se desata y se abre.
 import * as React from "react";
-import { useParams, Link } from "react-router";
-import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
-import { l as l_1 } from "../../lib/exams-loader.js";
-import "../../data/generated-content.js";
-import "../../styles/v14-fix-examenes.css";
-import "../../styles/movil-dele.css";
-const Ba = {
+import { useParams, useSearchParams, Link } from "react-router";
+import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, FileTextIcon, HeadphonesIcon, MicIcon, PenToolIcon } from "lucide-react";
+import { RolloExamen } from "../../components/dele/RolloExamen.jsx";
+import { EstanteRollos } from "../../components/dele/EstanteRollos.jsx";
+import { l as cargarExamenes } from "../../lib/exams-loader.js";
+import "../../styles/v34-dele-rollos.css";
+
+// Temas de los simulacros en chino
+const TEMAS_ZH = {
+  "Las emociones básicas (Detallado)": "基本情绪（详细）",
+  "Las profesiones y el trabajo": "职业与工作",
+  "Las compras y la comida": "购物与饮食",
+  "La casa, ubicación y muebles": "住房、位置与家具",
+  "La familia y las celebraciones": "家庭与庆祝活动",
+  "Las vacaciones, el hotel y el transporte": "假期、酒店与交通",
+  "El clima, las estaciones y la ropa": "天气、季节与服装",
+  "Los animales y las rutinas": "动物与日常作息",
+  "El aeropuerto y viajar en avión": "机场与乘机出行",
+  "Tiendas y compras": "商店与购物",
+  "La ciudad y direcciones": "城市与问路",
   "Presentaciones y saludos": "自我介绍与问候",
   "La familia": "家庭",
   "La casa y la rutina": "家与日常",
@@ -256,1282 +232,187 @@ const Ba = {
   "Los planes y las citas": "计划与约会",
   "La felicidad": "幸福",
 };
-const W = [
-  BookOpenIcon,
-  StarIcon,
-  FlameIcon,
-  CrownIcon,
-  SparklesIcon,
-  FileTextIcon,
-  HeadphonesIcon,
-  PenToolIcon,
-  MicIcon,
-  UsersIcon,
-  HouseIcon,
-  HeartIcon,
-  ShoppingBagIcon,
-  UtensilsIcon,
-  PlaneIcon,
-  SunIcon,
-  BriefcaseIcon,
-  BikeIcon,
-  ShirtIcon,
-  CoffeeIcon,
-  SmartphoneIcon,
-  MusicIcon,
-  ClockIcon,
-  MapPinIcon,
-  DogIcon,
-  TvIcon,
-  CarIcon,
-  SchoolIcon,
-  GiftIcon,
-  DollarSignIcon,
-];
-const aa = [
-  "#34d399",
-  "#f472b6",
-  "#fbbf24",
-  "#fb923c",
-  "#22d3ee",
-  "#a78bfa",
-  "#e879f9",
-  "#60a5fa",
-  "#f87171",
-  "#818cf8",
-  "#38bdf8",
-  "#10b981",
-  "#f59e0b",
-  "#ec4899",
-  "#06b6d4",
-  "#84cc16",
-  "#f43f5e",
-  "#8b5cf6",
-  "#14b8a6",
-  "#d946ef",
-  "#f97316",
-  "#3b82f6",
-  "#a855f7",
-  "#ef4444",
-  "#22c55e",
-  "#6366f1",
-  "#0ea5e9",
-  "#f97316",
-  "#10b981",
-  "#f59e0b",
-  "#ec4899",
-  "#3b82f6",
-  "#a855f7",
-  "#22c55e",
-  "#f97316",
-];
-function Ha(theme) {
-  const b = {
-    "Presentaciones y saludos": {
-      icon: UsersIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "La familia": {
-      icon: HeartIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "La casa y la rutina": {
-      icon: HouseIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La casa y los muebles": {
-      icon: HouseIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La comida y bebida": {
-      icon: UtensilsIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "La comida y restaurantes": {
-      icon: CoffeeIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "El tiempo libre y deportes": {
-      icon: BikeIcon,
-      color: "#22d3ee",
-      bg: "rgba(34,211,238,0.15)",
-    },
-    "Las aficiones y el tiempo libre": {
-      icon: MusicIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "Los deportes": {
-      icon: BikeIcon,
-      color: "#22d3ee",
-      bg: "rgba(34,211,238,0.15)",
-    },
-    "La ropa y las estaciones": {
-      icon: ShirtIcon,
-      color: "#e879f9",
-      bg: "rgba(232,121,249,0.15)",
-    },
-    "La ropa y las compras": {
-      icon: ShoppingBagIcon,
-      color: "#e879f9",
-      bg: "rgba(232,121,249,0.15)",
-    },
-    "La ciudad y los lugares": {
-      icon: MapPinIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "Los animales": {
-      icon: DogIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "Las mascotas y animales": {
-      icon: DogIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La salud y el cuerpo": {
-      icon: HeartIcon,
-      color: "#f87171",
-      bg: "rgba(248,113,113,0.15)",
-    },
-    "Las profesiones": {
-      icon: BriefcaseIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "El trabajo y profesiones": {
-      icon: BriefcaseIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "Los medios de transporte": {
-      icon: CarIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "Los viajes y el transporte": {
-      icon: PlaneIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "Las vacaciones": {
-      icon: SunIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "Las fiestas y tradiciones": {
-      icon: GiftIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "La tecnología básica": {
-      icon: SmartphoneIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "Los números y las horas": {
-      icon: ClockIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "Los números y precios": {
-      icon: DollarSignIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "Las emociones básicas": {
-      icon: HeartIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "Las emociones y sentimientos": {
-      icon: HeartIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "El tiempo atmosférico": {
-      icon: SunIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La escuela y los estudios": {
-      icon: SchoolIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "El cine y la televisión": {
-      icon: TvIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "Las direcciones y el GPS": {
-      icon: MapPinIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "La rutina diaria": {
-      icon: ClockIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "El mundo laboral": {
-      icon: BriefcaseIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "La salud mental": {
-      icon: HeartIcon,
-      color: "#f43f5e",
-      bg: "rgba(244,63,94,0.15)",
-    },
-    "Los viajes y el turismo": {
-      icon: PlaneIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "La tecnología y redes sociales": {
-      icon: SmartphoneIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "La educación": {
-      icon: SchoolIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "El medio ambiente": {
-      icon: SunIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "La alimentación saludable": {
-      icon: UtensilsIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "La política y sociedad": {
-      icon: UsersIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "La economía y el dinero": {
-      icon: DollarSignIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La psicología y personalidad": {
-      icon: HeartIcon,
-      color: "#ec4899",
-      bg: "rgba(236,72,153,0.15)",
-    },
-    "La educación universitaria": {
-      icon: SchoolIcon,
-      color: "#3b82f6",
-      bg: "rgba(59,130,246,0.15)",
-    },
-    "El mercado laboral": {
-      icon: BriefcaseIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "La inmigración y cultura": {
-      icon: UsersIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "La tecnología e inteligencia artificial": {
-      icon: SmartphoneIcon,
-      color: "#8b5cf6",
-      bg: "rgba(139,92,246,0.15)",
-    },
-    "El arte y literatura": {
-      icon: BookOpenIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "Los derechos humanos": {
-      icon: HeartIcon,
-      color: "#f87171",
-      bg: "rgba(248,113,113,0.15)",
-    },
-    "El emprendimiento": {
-      icon: SparklesIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "Las tradiciones en peligro": {
-      icon: ClockIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "El turismo sostenible": {
-      icon: PlaneIcon,
-      color: "#22d3ee",
-      bg: "rgba(34,211,238,0.15)",
-    },
-    "La gastronomía mundial": {
-      icon: UtensilsIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "Los medios de comunicación": {
-      icon: TvIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "La ciencia y descubrimientos": {
-      icon: StarIcon,
-      color: "#06b6d4",
-      bg: "rgba(6,182,212,0.15)",
-    },
-    "La gastronomía y cultura": {
-      icon: CoffeeIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "La historia de España": {
-      icon: ClockIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "Los videojuegos y la cultura": {
-      icon: TvIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "La música y las emociones": {
-      icon: MusicIcon,
-      color: "#ec4899",
-      bg: "rgba(236,72,153,0.15)",
-    },
-    "La música y la sociedad": {
-      icon: MusicIcon,
-      color: "#ec4899",
-      bg: "rgba(236,72,153,0.15)",
-    },
-    "Los museos y el patrimonio": {
-      icon: SchoolIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La vivienda y gentrificación": {
-      icon: HouseIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "La moda sostenible": {
-      icon: ShirtIcon,
-      color: "#e879f9",
-      bg: "rgba(232,121,249,0.15)",
-    },
-    "La fotografía": {
-      icon: CameraIcon,
-      color: "#8b5cf6",
-      bg: "rgba(139,92,246,0.15)",
-    },
-    "La danza": {
-      icon: MusicIcon,
-      color: "#ec4899",
-      bg: "rgba(236,72,153,0.15)",
-    },
-    "La creatividad": {
-      icon: SparklesIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La arquitectura": {
-      icon: HouseIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "La astronomía": {
-      icon: SunIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "El yoga y el bienestar": {
-      icon: HeartIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "El voluntariado": {
-      icon: UsersIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "El cine español": {
-      icon: TvIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "El arte contemporáneo": {
-      icon: StarIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "La ciencia y la sociedad": {
-      icon: BookOpenIcon,
-      color: "#06b6d4",
-      bg: "rgba(6,182,212,0.15)",
-    },
-    "Los idiomas y la cultura": {
-      icon: BookOpenIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "La lectura y la literatura contemporanea": {
-      icon: BookOpenIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "La lectura y la literatura contemporánea": {
-      icon: BookOpenIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "La literatura española": {
-      icon: BookOpenIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "La psicología positiva": {
-      icon: HeartIcon,
-      color: "#ec4899",
-      bg: "rgba(236,72,153,0.15)",
-    },
-    "El futuro de la humanidad": {
-      icon: UsersIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "La jardinería urbana": {
-      icon: SunIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "La comunicacion en la era digital": {
-      icon: SmartphoneIcon,
-      color: "#8b5cf6",
-      bg: "rgba(139,92,246,0.15)",
-    },
-    "La comunicación en la era digital": {
-      icon: SmartphoneIcon,
-      color: "#8b5cf6",
-      bg: "rgba(139,92,246,0.15)",
-    },
-    "La ceramica y las artesanias tradicionales": {
-      icon: GiftIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "La cerámica y las artesanías tradicionales": {
-      icon: GiftIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "La globalización": {
-      icon: GlobeIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "La vivienda": {
-      icon: HouseIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "La vivienda y el alquiler": {
-      icon: HouseIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "El deporte": {
-      icon: BikeIcon,
-      color: "#22d3ee",
-      bg: "rgba(34,211,238,0.15)",
-    },
-    "El deporte y sus valores": {
-      icon: BikeIcon,
-      color: "#22d3ee",
-      bg: "rgba(34,211,238,0.15)",
-    },
-    "La inmigración": {
-      icon: UsersIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "La igualdad de género": {
-      icon: UsersIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "El envejecimiento poblacional": {
-      icon: HeartIcon,
-      color: "#f43f5e",
-      bg: "rgba(244,63,94,0.15)",
-    },
-    "La inteligencia artificial": {
-      icon: SmartphoneIcon,
-      color: "#8b5cf6",
-      bg: "rgba(139,92,246,0.15)",
-    },
-    "El cine y las series": {
-      icon: TvIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "Las redes sociales": {
-      icon: SmartphoneIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "La cultura y el arte": {
-      icon: StarIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "La salud y el bienestar": {
-      icon: HeartIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "Las relaciones personales": {
-      icon: UsersIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "El cuerpo y los sentidos": {
-      icon: HeartIcon,
-      color: "#f87171",
-      bg: "rgba(248,113,113,0.15)",
-    },
-    "Los colores y las formas": {
-      icon: SparklesIcon,
-      color: "#e879f9",
-      bg: "rgba(232,121,249,0.15)",
-    },
-    "Los días y los meses": {
-      icon: ClockIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "Las comidas del día": {
-      icon: UtensilsIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "Las tareas del hogar": {
-      icon: HouseIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "En el supermercado": {
-      icon: ShoppingBagIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "La naturaleza y los parques": {
-      icon: SunIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "Los juguetes y los juegos": {
-      icon: GiftIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "La música y los instrumentos": {
-      icon: MusicIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "La hora y los momentos del día": {
-      icon: ClockIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "El médico y la farmacia": {
-      icon: HeartIcon,
-      color: "#f43f5e",
-      bg: "rgba(244,63,94,0.15)",
-    },
-    "El banco y el dinero": {
-      icon: DollarSignIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "El hotel y las reservas": {
-      icon: HouseIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "Las compras online": {
-      icon: ShoppingBagIcon,
-      color: "#a855f7",
-      bg: "rgba(168,85,247,0.15)",
-    },
-    "El barrio y los vecinos": {
-      icon: MapPinIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "Las noticias y el periódico": {
-      icon: FileTextIcon,
-      color: "#3b82f6",
-      bg: "rgba(59,130,246,0.15)",
-    },
-    "Aprender idiomas": {
-      icon: BookOpenIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "Mantenerse en forma": {
-      icon: BikeIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "El fin de semana": {
-      icon: SunIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "La cocina y las recetas": {
-      icon: UtensilsIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "El consumo responsable": {
-      icon: ShoppingBagIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "El voluntariado y la solidaridad": {
-      icon: UsersIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "El ocio y el tiempo libre": {
-      icon: SunIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La conciliación familiar y laboral": {
-      icon: BriefcaseIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "Las ciudades sostenibles": {
-      icon: MapPinIcon,
-      color: "#10b981",
-      bg: "rgba(16,185,129,0.15)",
-    },
-    "Los hábitos de consumo": {
-      icon: ShoppingBagIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "La música en vivo y los festivales": {
-      icon: MusicIcon,
-      color: "#ec4899",
-      bg: "rgba(236,72,153,0.15)",
-    },
-    "El hábito de la lectura": {
-      icon: BookOpenIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "El estrés y el descanso": {
-      icon: HeartIcon,
-      color: "#f43f5e",
-      bg: "rgba(244,63,94,0.15)",
-    },
-    "La vida en el campo y la ciudad": {
-      icon: HouseIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "La bioética y la genética": {
-      icon: StarIcon,
-      color: "#06b6d4",
-      bg: "rgba(6,182,212,0.15)",
-    },
-    "La ética de la inteligencia artificial": {
-      icon: SmartphoneIcon,
-      color: "#8b5cf6",
-      bg: "rgba(139,92,246,0.15)",
-    },
-    "La desigualdad económica": {
-      icon: DollarSignIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "El futuro del trabajo": {
-      icon: BriefcaseIcon,
-      color: "#3b82f6",
-      bg: "rgba(59,130,246,0.15)",
-    },
-    "La privacidad y los datos personales": {
-      icon: SmartphoneIcon,
-      color: "#6366f1",
-      bg: "rgba(99,102,241,0.15)",
-    },
-    "La energía y las energías renovables": {
-      icon: SunIcon,
-      color: "#10b981",
-      bg: "rgba(16,185,129,0.15)",
-    },
-    "La inteligencia emocional": {
-      icon: HeartIcon,
-      color: "#ec4899",
-      bg: "rgba(236,72,153,0.15)",
-    },
-    "La desinformación y la cultura digital": {
-      icon: TvIcon,
-      color: "#a855f7",
-      bg: "rgba(168,85,247,0.15)",
-    },
-    "El patrimonio cultural y su conservación": {
-      icon: SchoolIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "La cooperación internacional": {
-      icon: GlobeIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "La playa y el mar": {
-      icon: SunIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "El parque de atracciones": {
-      icon: GiftIcon,
-      color: "#ec4899",
-      bg: "rgba(236,72,153,0.15)",
-    },
-    "El camping y la naturaleza": {
-      icon: SunIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "La moda y el estilo": {
-      icon: ShirtIcon,
-      color: "#e879f9",
-      bg: "rgba(232,121,249,0.15)",
-    },
-    "La protección de los animales": {
-      icon: DogIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La publicidad y el consumo": {
-      icon: ShoppingBagIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "La exploración espacial": {
-      icon: StarIcon,
-      color: "#8b5cf6",
-      bg: "rgba(139,92,246,0.15)",
-    },
-    "El futuro de la medicina": {
-      icon: HeartIcon,
-      color: "#f43f5e",
-      bg: "rgba(244,63,94,0.15)",
-    },
-    "Los objetos de la clase": {
-      icon: SchoolIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "Los regalos y las compras": {
-      icon: GiftIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "El reciclaje y los residuos": {
-      icon: SunIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "La justicia social": {
-      icon: UsersIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "En el restaurante": {
-      icon: UtensilsIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "La montaña y el senderismo": {
-      icon: SunIcon,
-      color: "#10b981",
-      bg: "rgba(16,185,129,0.15)",
-    },
-    "El turismo de masas": {
-      icon: PlaneIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "La neurociencia": {
-      icon: StarIcon,
-      color: "#8b5cf6",
-      bg: "rgba(139,92,246,0.15)",
-    },
-    "Los amigos": {
-      icon: UsersIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "La biblioteca y la lectura": {
-      icon: BookOpenIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "Los videojuegos y el ocio digital": {
-      icon: TvIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "La economía circular": {
-      icon: SunIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "En la granja": {
-      icon: HouseIcon,
-      color: "#84cc16",
-      bg: "rgba(132,204,22,0.15)",
-    },
-    "El mercado": {
-      icon: ShoppingBagIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "El arte urbano": {
-      icon: StarIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "La longevidad": {
-      icon: HeartIcon,
-      color: "#f43f5e",
-      bg: "rgba(244,63,94,0.15)",
-    },
-    "Los deportes de agua": {
-      icon: SunIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "El trabajo de verano": {
-      icon: BriefcaseIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "El consumo colaborativo": {
-      icon: UsersIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "La colonización de Marte": {
-      icon: StarIcon,
-      color: "#f97316",
-      bg: "rgba(249,115,22,0.15)",
-    },
-    "Las vacaciones de invierno": {
-      icon: SunIcon,
-      color: "#22d3ee",
-      bg: "rgba(34,211,238,0.15)",
-    },
-    "El autobús y el metro": {
-      icon: CarIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "La gastronomía española": {
-      icon: UtensilsIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "La inteligencia artificial y el arte": {
-      icon: SparklesIcon,
-      color: "#a855f7",
-      bg: "rgba(168,85,247,0.15)",
-    },
-    "El deporte en equipo": {
-      icon: BikeIcon,
-      color: "#22d3ee",
-      bg: "rgba(34,211,238,0.15)",
-    },
-    "La educación en línea": {
-      icon: SchoolIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "La biotecnología": {
-      icon: HeartIcon,
-      color: "#f43f5e",
-      bg: "rgba(244,63,94,0.15)",
-    },
-    "Los planes de futuro": {
-      icon: StarIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La vida en comunidad": {
-      icon: UsersIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "La filosofía y la vida": {
-      icon: BookOpenIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "Ayudar a los demás": {
-      icon: HeartIcon,
-      color: "#f43f5e",
-      bg: "rgba(244,63,94,0.15)",
-    },
-    "El deporte profesional": {
-      icon: BikeIcon,
-      color: "#22d3ee",
-      bg: "rgba(34,211,238,0.15)",
-    },
-    "La psicología del consumidor": {
-      icon: ShoppingBagIcon,
-      color: "#fb923c",
-      bg: "rgba(251,146,60,0.15)",
-    },
-    "Cuidar el medio ambiente": {
-      icon: SunIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "La movilidad urbana": {
-      icon: CarIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "El futuro de la humanidad": {
-      icon: UsersIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "El tiempo libre en casa": {
-      icon: HouseIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "La familia moderna": {
-      icon: HeartIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "La ética medioambiental": {
-      icon: SunIcon,
-      color: "#22c55e",
-      bg: "rgba(34,197,94,0.15)",
-    },
-    "La comida sana": {
-      icon: UtensilsIcon,
-      color: "#84cc16",
-      bg: "rgba(132,204,22,0.15)",
-    },
-    "La vida saludable": {
-      icon: HeartIcon,
-      color: "#10b981",
-      bg: "rgba(16,185,129,0.15)",
-    },
-    "La sociedad del conocimiento": {
-      icon: BookOpenIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "La vida de estudiante": {
-      icon: SchoolIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "Montar un negocio": {
-      icon: BriefcaseIcon,
-      color: "#818cf8",
-      bg: "rgba(129,140,248,0.15)",
-    },
-    "La ética de la ciencia": {
-      icon: StarIcon,
-      color: "#06b6d4",
-      bg: "rgba(6,182,212,0.15)",
-    },
-    "La tecnología en casa": {
-      icon: SmartphoneIcon,
-      color: "#a78bfa",
-      bg: "rgba(167,139,250,0.15)",
-    },
-    "La vida en el extranjero": {
-      icon: PlaneIcon,
-      color: "#38bdf8",
-      bg: "rgba(56,189,248,0.15)",
-    },
-    "La energía nuclear": {
-      icon: StarIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "El viaje en tren": {
-      icon: PlaneIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "El aprendizaje de idiomas": {
-      icon: BookOpenIcon,
-      color: "#22d3ee",
-      bg: "rgba(34,211,238,0.15)",
-    },
-    "La filosofía de la ciencia": {
-      icon: StarIcon,
-      color: "#8b5cf6",
-      bg: "rgba(139,92,246,0.15)",
-    },
-    "La infancia": {
-      icon: HeartIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "La vida sin tecnología": {
-      icon: ClockIcon,
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.15)",
-    },
-    "La estética y la belleza": {
-      icon: SparklesIcon,
-      color: "#e879f9",
-      bg: "rgba(232,121,249,0.15)",
-    },
-    "Las fotos y los recuerdos": {
-      icon: CameraIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-    "La libertad": {
-      icon: SunIcon,
-      color: "#fbbf24",
-      bg: "rgba(251,191,36,0.15)",
-    },
-    "El transporte público": {
-      icon: CarIcon,
-      color: "#60a5fa",
-      bg: "rgba(96,165,250,0.15)",
-    },
-    "Los planes y las citas": {
-      icon: CalendarIcon,
-      color: "#f472b6",
-      bg: "rgba(244,114,182,0.15)",
-    },
-    "La felicidad": {
-      icon: HeartIcon,
-      color: "#f59e0b",
-      bg: "rgba(245,158,11,0.15)",
-    },
-  };
-  if (b[theme]) {
-    return b[theme];
-  }
-  const p = theme.split("").reduce((acc, item) => acc + item.charCodeAt(0), 0);
-  const l = W[p % W.length];
-  const color = aa[p % aa.length];
-  return {
-    icon: l,
-    color,
-    bg: `${color}15`,
-  };
-}
-const NIVELES_PRACTICA = {
-  A1: { nombre: "Acceso", zh: "入门级", sello: "竹", icon: StarIcon },
-  A2: { nombre: "Plataforma", zh: "基础级", sello: "灯", icon: FlameIcon },
-  B1: { nombre: "Umbral", zh: "进阶级", sello: "山", icon: CrownIcon },
-  B2: { nombre: "Avanzado", zh: "熟练级", sello: "龙", icon: SparklesIcon },
+
+const NIVELES = {
+  A1: { nombre: "Acceso", zh: "入门级" },
+  A2: { nombre: "Plataforma", zh: "基础级" },
+  B1: { nombre: "Umbral", zh: "进阶级" },
+  B2: { nombre: "Avanzado", zh: "高阶级" },
 };
-const PARTES_SIMULACRO = [
-  { icon: BookOpenIcon, es: "Vocabulario", zh: "词汇" },
-  { icon: FileTextIcon, es: "Lectura", zh: "阅读" },
-  { icon: HeadphonesIcon, es: "Audición", zh: "听力" },
-  { icon: PenToolIcon, es: "Escritura", zh: "写作" },
-  { icon: MicIcon, es: "Oral", zh: "口语" },
-];
-function WaComponent() {
-  const { level } = useParams();
-  const nivel = level?.toUpperCase() || "A2";
-  const config = NIVELES_PRACTICA[nivel];
-  const [examenes, setExamenes] = React.useState([]);
-  const [cargando, setCargando] = React.useState(true);
-  const [fallo, setFallo] = React.useState(false);
-  React.useEffect(() => {
-    let cancelado = false;
-    setCargando(true);
-    setFallo(false);
-    if (!config) {
-      setCargando(false);
-      return undefined;
-    }
-    l_1(nivel)
-      .then((lista) => {
-        if (cancelado) return;
-        setExamenes(lista || []);
-        setCargando(false);
-      })
-      .catch((error) => {
-        console.error("Failed to load exams:", error);
-        if (cancelado) return;
-        setExamenes([]);
-        setFallo(true);
-        setCargando(false);
-      });
-    return () => {
-      cancelado = true;
-    };
-  }, [nivel, config]);
-  if (!config) {
-    return (
-      <StarfieldBackground>
-        <div className="xn gm-no-adapt">
-          <div className="xn-vacio" role="alert">
-            <span className="ofx-sello" aria-hidden="true" translate="no">无</span>
-            <p>
-              Nivel no encontrado
-              <span lang="zh-CN">未找到该级别</span>
-            </p>
-            <Link to="/examenes-nivel/A1" className="ofx-btn ofx-btn-laca">
-              <ArrowLeftIcon size={16} aria-hidden="true" /> Ir al nivel A1 · 前往A1级
-            </Link>
-          </div>
-        </div>
-      </StarfieldBackground>
-    );
+// Los exámenes creados con el generador llegan con id 1000, 1001… (ver data/generated-content.js)
+const GENERADO = 1000;
+
+// Las cinco competencias con lo que trae de verdad ese examen
+function competencias(x) {
+  const cuenta = (n, uno, varios, zh) => (n ? [`${n} ${n === 1 ? uno : varios}`, `${n}${zh}`] : null);
+  const orales = [x.monologue, x.interaction, x.photoDescription].filter(Boolean).length;
+  return [
+    { Icono: BookOpenIcon, es: "Vocabulario", p: "vocabulario", zh: "词汇", dato: cuenta(x.vocabulary?.length, "palabra", "palabras", "词") },
+    { Icono: FileTextIcon, es: "Lectura", p: "lectura", zh: "阅读", dato: cuenta(x.reading?.questions?.length, "pregunta", "preguntas", "题") },
+    { Icono: HeadphonesIcon, es: "Audición", p: "audicion", zh: "听力", dato: cuenta(x.listening?.questions?.length, "pregunta", "preguntas", "题") },
+    { Icono: PenToolIcon, es: "Escritura", p: "escritura", zh: "写作", dato: cuenta(Object.keys(x.writing || {}).length, "opción", "opciones", "选题") },
+    { Icono: MicIcon, es: "Oral", p: "monologo", zh: "口语", dato: cuenta(orales, "tarea", "tareas", "项") },
+  ];
+}
+function enBaldas(lista) {
+  const b = [], normales = lista.filter((e) => e.id < GENERADO), propios = lista.filter((e) => e.id >= GENERADO);
+  for (let i = 0; i < normales.length; i += 10) {
+    const t = normales.slice(i, i + 10);
+    b.push({ clave: `b${i}`, es: `${t[0].numero}–${t.at(-1).numero}`, examenes: t });
   }
+  for (let i = 0; i < propios.length; i += 10) b.push({ clave: `g${i}`, es: propios.length > 10 ? `Míos ${i / 10 + 1}` : "Míos", zh: "自编", examenes: propios.slice(i, i + 10) });
+  return b;
+}
+
+function Aviso({ papel, es, zh, children }) {
   return (
-    <StarfieldBackground>
-      <div className="xn gm-no-adapt" data-nivel={nivel}>
-        <Link to="/dashboard" className="xn-volver">
-          <ArrowLeftIcon size={16} aria-hidden="true" /> Volver al inicio · <span lang="zh-CN">返回首页</span>
-        </Link>
-        <header className="xn-hero">
-          <div className="xn-hero-sello" aria-hidden="true" translate="no">
-            <span>{config.sello}</span>
-            <b>{nivel}</b>
-          </div>
-          <div className="xn-hero-txt">
-            <p className="xn-hero-kicker">
-              Simulacros de práctica · <span lang="zh-CN">练习模拟考试</span>
-            </p>
-            <h1 className="xn-hero-tit">
-              Nivel {nivel} · {config.nombre}
-              <span lang="zh-CN">{config.zh}</span>
-            </h1>
-            <ul className="xn-hero-datos">
-              <li>
-                <b>{cargando ? "…" : examenes.length}</b> simulacros · <span lang="zh-CN">套模拟题</span>
-              </li>
-              <li>
-                <b>5</b> competencias · <span lang="zh-CN">项技能</span>
-              </li>
-            </ul>
-          </div>
-        </header>
-        <nav className="xn-niveles" aria-label="Niveles · 级别">
-          {Object.entries(NIVELES_PRACTICA).map(([clave, datos]) => {
-            const activo = clave === nivel;
-            return (
-              <Link
-                key={clave}
-                to={`/examenes-nivel/${clave}`}
-                className={`xn-nivel ${activo ? "on" : ""}`}
-                aria-current={activo ? "page" : undefined}
-              >
-                <span className="xn-nivel-sello" aria-hidden="true" translate="no">
-                  {datos.sello}
-                </span>
-                <span className="xn-nivel-txt">
-                  <b>{clave}</b>
-                  <small lang="zh-CN">{datos.zh}</small>
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
-        {cargando && (
-          <div className="xn-vacio" role="status">
-            <span className="ofx-spinner" aria-hidden="true" />
-            <p>
-              Cargando exámenes…
-              <span lang="zh-CN">正在加载考试…</span>
-            </p>
-          </div>
-        )}
-        {!cargando && examenes.length === 0 && (
-          <div className="xn-vacio" role={fallo ? "alert" : undefined}>
-            <LayersIcon size={40} aria-hidden="true" />
-            <p>
-              {fallo ? "No se pudieron cargar los exámenes" : "No hay exámenes disponibles para este nivel"}
-              <span lang="zh-CN">{fallo ? "考试加载失败，请稍后重试" : "此级别暂无考试"}</span>
-            </p>
-          </div>
-        )}
-        {!cargando && examenes.length > 0 && (
-          <ul className="xn-lista">
-            {examenes.map((examen, indice) => {
-              const IconoTema = Ha(examen.theme || "").icon || LayersIcon;
-              const temaZh = Ba[examen.theme] || examen.themeZh || examen.themeChinese || "";
-              return (
-                <li key={examen.id} style={{ animationDelay: `${Math.min(indice, 14) * 40}ms` }}>
-                  <Link to={`/examenes/${nivel}/${examen.id}`} className="xn-carta">
-                    <span className="xn-carta-num">
-                      <small>N.º · 号</small>
-                      <b>{String(examen.id).padStart(2, "0")}</b>
-                    </span>
-                    <span className="xn-carta-cuerpo">
-                      <span className="xn-carta-cab">
-                        <span className="xn-carta-cod">
-                          {nivel}-{examen.id}
-                        </span>
-                        <IconoTema size={20} aria-hidden="true" className="xn-carta-ico" />
-                      </span>
-                      <span className="xn-carta-tema">{examen.theme}</span>
-                      {temaZh && (
-                        <span className="xn-carta-zh" lang="zh-CN">
-                          {temaZh}
-                        </span>
-                      )}
-                      <span className="xn-carta-partes">
-                        {PARTES_SIMULACRO.map((parte) => (
-                          <span key={parte.es} className="xn-parte">
-                            <parte.icon size={13} aria-hidden="true" />
-                            {parte.es}
-                          </span>
-                        ))}
-                      </span>
-                      <span className="xn-carta-ir">
-                        Abrir examen · <span lang="zh-CN">打开考试</span>
-                        <ChevronRightIcon size={16} aria-hidden="true" />
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-    </StarfieldBackground>
+    <div className="de34-aviso" role={papel}>
+      <p>
+        {es} <span lang="zh">{zh}</span>
+      </p>
+      {children}
+    </div>
   );
 }
-export { WaComponent as default };
+
+export default function ExamenesNivelPage() {
+  const { level } = useParams();
+  const [params, setParams] = useSearchParams();
+  const nivel = level?.toUpperCase() || "A2";
+  const config = NIVELES[nivel];
+  const [estado, setEstado] = React.useState({ nivel: null, lista: [], fallo: false });
+  const [cerrado, setCerrado] = React.useState(false);
+  const mesa = React.useRef(null);
+
+  React.useEffect(() => {
+    if (!config) return undefined;
+    let cancelado = false;
+    cargarExamenes(nivel)
+      .then((lista) => !cancelado && setEstado({ nivel, lista: lista || [], fallo: false }))
+      .catch((error) => {
+        console.error("Failed to load exams:", error);
+        if (!cancelado) setEstado({ nivel, lista: [], fallo: true });
+      });
+    return () => { cancelado = true; };
+  }, [nivel, config]);
+
+  const cargando = estado.nivel !== nivel;
+  const lista = React.useMemo(
+    () => (cargando ? [] : estado.lista).map((x) => ({ id: x.id, numero: x.id >= GENERADO ? x.id - GENERADO + 1 : x.id, titulo: x.theme, zh: TEMAS_ZH[x.theme] || x.themeZh || x.themeChinese || "", datos: x })),
+    [cargando, estado]
+  );
+  const baldas = React.useMemo(() => enBaldas(lista), [lista]);
+
+  // El elegido va en la dirección (?n=7): así «atrás» desde el examen vuelve al mismo rollo. El enlace «volver» del examen no lo lleva: se recuerda en la sesión.
+  const clave = `de34-rollo-${nivel}`;
+  const [elegido, setElegido] = React.useState(null); // { nivel, id }: responde al momento; la dirección se actualiza detrás
+  const pedido = elegido?.nivel === nivel ? elegido.id : Number(params.get("n") || sessionStorage.getItem(clave));
+  const i = Math.max(0, lista.findIndex((e) => e.id === pedido));
+  const examen = lista[i];
+  const elegir = (id) => {
+    if (id === examen?.id) { setCerrado(false); return; }
+    sessionStorage.setItem(clave, id);
+    setCerrado(false);
+    setElegido({ nivel, id });
+    setParams({ n: String(id) }, { replace: true, preventScrollReset: true });
+    // en el móvil la estantería queda debajo: sube para ver abrirse el rollo
+    const r = mesa.current?.getBoundingClientRect();
+    if (r && r.top < 40) window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const pasar = (d) => { const s = lista[i + d]; if (s) elegir(s.id); };
+
+  if (!config) {
+    return (
+      <div className="de34-raiz gm-no-adapt">
+        <div className="de34-nivel">
+          <Aviso papel="alert" es="Nivel no encontrado" zh="未找到该级别">
+            <Link to="/examenes-nivel/A1" className="de34-abrir">
+              <ArrowLeftIcon size={18} aria-hidden="true" /> Ir al nivel A1 <span lang="zh">前往A1级</span>
+            </Link>
+          </Aviso>
+        </div>
+      </div>
+    );
+  }
+  const generado = examen && examen.id >= GENERADO;
+  return (
+    <div className="de34-raiz gm-no-adapt">
+      <div className="de34-nivel" data-nivel={nivel}>
+        <nav className="de34-niveles" aria-label="Niveles · 级别">
+          {Object.entries(NIVELES).map(([k, d]) => (
+            <Link key={k} to={`/examenes-nivel/${k}`} replace data-nivel={k} className={k === nivel ? "on" : ""} aria-current={k === nivel ? "page" : undefined}>
+              <b>{k}</b>
+              <span>
+                <i>{d.nombre}</i> <span lang="zh">{d.zh}</span>
+              </span>
+            </Link>
+          ))}
+        </nav>
+        {cargando && <Aviso papel="status" es="Cargando los simulacros…" zh="正在加载考试…" />}
+        {!cargando && !examen && (
+          <Aviso papel={estado.fallo ? "alert" : "status"} es={estado.fallo ? "No se pudieron cargar los exámenes" : "No hay exámenes disponibles para este nivel"} zh={estado.fallo ? "考试加载失败，请稍后重试" : "此级别暂无考试"} />
+        )}
+        {examen && (
+          <>
+            <div className="de34-mesa" ref={mesa}>
+              <div className="de34-tapete">
+                <RolloExamen
+                  nivel={nivel}
+                  numero={examen.numero}
+                  titulo={examen.titulo}
+                  tituloZh={examen.zh}
+                  abierto={!cerrado}
+                  onPulsar={() => setCerrado((c) => !c)}
+                  onPasar={pasar}
+                  etiqueta={`Simulacro ${examen.numero}: ${examen.titulo}. Pulsa para ${cerrado ? "abrirlo" : "cerrarlo"}, flechas para cambiar · 第${examen.numero}套：${examen.zh || examen.titulo}，点击${cerrado ? "展开" : "卷起"}`}
+                />
+              </div>
+              <div className="de34-ficha">
+                <div className="de34-titulo" aria-live="polite">
+                  <h1>
+                    <span className="de34-titulo__n">
+                      {generado ? "Examen propio" : "Simulacro"} {examen.numero} <span lang="zh">{generado ? "自编试题" : `第${examen.numero}套`}</span>
+                    </span>
+                    {examen.titulo} {examen.zh && <span lang="zh">{examen.zh}</span>}
+                  </h1>
+                </div>
+                <div className="de34-pasos">
+                  <button type="button" className="de34-paso" onClick={() => pasar(-1)} disabled={i === 0} aria-label="Simulacro anterior · 上一套">
+                    <ChevronLeftIcon size={24} aria-hidden="true" />
+                  </button>
+                  <Link to={`/examenes/${nivel}/${examen.id}`} className="de34-abrir">
+                    <span>
+                      Abrir examen <span lang="zh">打开考试</span>
+                    </span>
+                    <ArrowRightIcon size={20} aria-hidden="true" />
+                  </Link>
+                  <button type="button" className="de34-paso" onClick={() => pasar(1)} disabled={i === lista.length - 1} aria-label="Simulacro siguiente · 下一套">
+                    <ChevronRightIcon size={24} aria-hidden="true" />
+                  </button>
+                </div>
+                <ul className="de34-partes" aria-label="Competencias · 技能">
+                  {competencias(examen.datos).map(({ Icono, es, p, zh, dato }) => (
+                    <li key={es}>
+                      <Link to={`/examenes/${nivel}/${examen.id}?p=${p}`}>
+                        <Icono size={20} aria-hidden="true" />
+                      <b>
+                        {es} <span lang="zh">{zh}</span>
+                      </b>
+                      {dato && (
+                        <small>
+                          <i>{dato[0]}</i> <span lang="zh"><em>{zh} </em>{dato[1]}</span>
+                        </small>
+                      )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <EstanteRollos key={nivel} baldas={baldas} elegido={examen.id} onElegir={elegir} />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

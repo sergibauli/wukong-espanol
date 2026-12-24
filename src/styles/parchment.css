@@ -35,8 +35,7 @@
 }
 @keyframes destellos { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.85; } }
 @media (prefers-reduced-motion: reduce) { .light-page::before { animation: none; opacity: 0.4; } }
-.light-shell, .light-top, .bottom-nav { position: relative; z-index: 1; }
-.bottom-nav { position: fixed; }
+.light-shell { position: relative; z-index: 1; }
 
 /* Hojas de pergamino principales */
 .unit-page, .ruta-main, .tutor-chat {
@@ -690,11 +689,7 @@ main.game-bg .gm-ruleta-root > canvas:nth-of-type(2) { display: none; }
 .nav-ic.img { padding: 0; object-fit: cover; }
 .side-link.on .nav-ic { box-shadow: 0 0 0 2px #8f0c21, 0 0 12px rgba(255,236,170,.9); }
 .side-exit { display: block; margin: 14px 16px 18px; padding-top: 12px; border-top: 1px solid rgba(242,193,78,.45); color: #f2c14e !important; font-size: 13px; font-weight: 700; text-decoration: none; }
-.bottom-nav { position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 350; display: none; gap: 2px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none; background: linear-gradient(180deg, #a80f26, #6f0918); border-top: 2px solid #f2c14e; box-shadow: 0 -6px 18px rgba(0,0,0,.35); }
-.bottom-nav a { flex: 1 0 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border-radius: 10px; color: #fff3d6; text-decoration: none; }
-.bottom-nav a small { font-size: 10px; font-weight: 700; white-space: nowrap; }
-.bottom-nav a.on { background: linear-gradient(rgba(255,236,170,.95), rgba(242,193,78,.85)); color: #5a0a16; }
-@media (max-width: 1000px) { .bottom-nav { display: flex; } .light-page main { padding-bottom: 86px; } }
+@media (max-width: 1000px) { .light-page main { padding-bottom: 86px; } }
 .lp-kbd { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding: 10px; border-radius: 14px; background: rgba(120,80,40,.1); border: 1px solid rgba(200,150,30,.35); }
 .lp-kbd-row { display: flex; justify-content: center; gap: 5px; }
 .lp-key-btn { flex: 1 1 0; max-width: 46px; min-width: 0; height: 42px; font: 700 17px var(--ui-font); color: #3b2416; background: linear-gradient(#fffdf6, #ece3cf); border: 1px solid #d9c7a0; border-radius: 8px; box-shadow: 0 3px 0 #c4ae80; cursor: pointer; }
@@ -752,8 +747,6 @@ html[data-cielo="dia"] .light-page:not(.con-juego) .imp-ribbon b { color: #ffe08
 .light-page .side-link:hover { background: linear-gradient(90deg, #fff0bf, #f6cf63) !important; transform: translateX(3px); }
 .light-page .side-link.on { background: linear-gradient(90deg, #fff6d6, #f2c14e) !important; border-color: #fff !important; box-shadow: 0 0 0 3px #8f0c21, 0 0 0 5px #f2c14e, 0 0 22px rgba(242,193,78,.85) !important; transform: translateX(4px); }
 .light-page .side-link.on::before { content: ""; position: absolute; left: -8px; top: 50%; width: 6px; height: 60%; transform: translateY(-50%); border-radius: 3px; background: #f2c14e; box-shadow: 0 0 10px #f2c14e; }
-.bottom-nav a { background: linear-gradient(rgba(255,236,170,.88), rgba(242,193,78,.72)); color: #5a0a16; margin: 0 1px; }
-.bottom-nav a.on { box-shadow: 0 0 0 2px #fff6d6, 0 0 12px rgba(242,193,78,.9); }
 
 /* ===== v7.4 · Exámenes de práctica por nivel: panel de pergamino legible ===== */
 html body .light-page.light-legacy main > div:is([style], [class]):has(.exam-experience) { background: transparent !important; box-shadow: none !important; border: 0 !important; }
@@ -944,7 +937,6 @@ main.game-bg .relative.flex-1.rounded-2xl:is([class*="max-w-[220px]"]) * { color
 
 /* ===== v9.2 · Logo imperial (sello Ñ + nube) en portada y menú ===== */
 .side-brand { gap: 0; padding: 4px 6px 22px !important; }
-.light-top .side-brand .im-logo__texto b { font-size: 17px; }
 .wel-lang { padding: 6px 12px; border-radius: 99px; color: #8a5a1e; background: rgba(242,193,78,.14); box-shadow: inset 0 0 0 1px rgba(217,174,76,.55); }
 .wel-paper .wel-sello { position: absolute; top: 7%; right: 8%; z-index: 2; }
 @media (max-width: 760px) { .wel-paper .wel-sello { display: none; } }
@@ -1324,12 +1316,6 @@ main.game-bg .relative.flex-1.rounded-2xl:is([class*="max-w-[220px]"]) * { color
   .light-page .ruta-banner { margin: 0 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .ruta-dragon, .ruta-carretera .halo, .ruta-carretera .luz { animation: none; } }
-/* Móvil: barra superior fija con el botón para salir */
-@media (max-width: 1000px) { .light-page .light-top { position: sticky !important; top: 0; z-index: 40 !important; } }
-.light-top-der { display: flex; align-items: center; gap: 8px; }
-.light-salir { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 99px; cursor: pointer; font: 800 13px var(--im-font-ui); color: #5e0614; background: linear-gradient(#fff0b8, #f2c14e 55%, #c8901e); border: 1.5px solid #fff3cf; box-shadow: 0 0 0 1.5px #8a5a1e, 0 3px 8px rgba(0,0,0,.25); }
-.light-salir:active { transform: translateY(1px); }
-@media (max-width: 380px) { .light-salir span { display: none; } .light-salir { padding: 0 9px; } }
 /* El globo del nodo se centra en el carril con `translate` (la animación uiPop usa `transform`); la flecha sigue apuntando al nodo */
 .ruta-camino .ruta-pop { left: 50%; transform: none; translate: calc(-50% + var(--dx, 0px)) 0; }
 .ruta-camino .ruta-pop::before { left: calc(50% - var(--dx, 0px)); }

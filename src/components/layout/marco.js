@@ -1,6 +1,7 @@
 // Marco de aplicación para PC, Mac y tableta (≥ 768 px): estado compartido entre LightShell, la mascota y la Navidad.
 // El teléfono y la web instalada (html.app-nativa) siguen con su propio marco y aquí no se activa nada.
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 const ANCHO_APP = "(min-width: 768px)";
 const CLAVE_PLEGADO = "wk_marco_plegado"; // preferencia del dispositivo: no se sincroniza con la cuenta
@@ -45,6 +46,14 @@ let plegado = (() => {
 })();
 export const usePlegado = () => React.useSyncExternalStore(suscribir, () => plegado);
 export function alternarPlegado() {
+  const html = document.documentElement;
+  // El menú se recoge y la pantalla ocupa su sitio en un solo movimiento (v34-marco-app.css); sin View Transitions, cambia de golpe
+  if (typeof document.startViewTransition !== "function" || html.dataset.mk34 || matchMedia("(prefers-reduced-motion: reduce)").matches) return plegar();
+  html.dataset.mk34Pliega = "";
+  const fin = () => delete html.dataset.mk34Pliega;
+  document.startViewTransition(() => flushSync(plegar)).finished.then(fin, fin);
+}
+function plegar() {
   plegado = !plegado;
   try {
     localStorage.setItem(CLAVE_PLEGADO, plegado ? "1" : "0");

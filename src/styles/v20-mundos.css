@@ -40,7 +40,7 @@
 .pc-carta h3 { position: relative; z-index: 2; margin: 2px 0 0; display: flex; flex-direction: column; font: 800 clamp(18px, 1.8vw, 22px)/1.15 var(--im-font-ui, inherit); color: var(--titulo); }
 .pc-carta h3 small { font: 700 15px/1.3 STKaiti, KaiTi, serif; color: var(--sub); letter-spacing: 0.12em; }
 .pc-carta p { position: relative; z-index: 2; margin: 0; display: flex; flex-direction: column; gap: 2px; font: 500 13px/1.4 var(--im-font-ui, inherit); color: var(--texto); }
-.pc-carta p small { font-size: 12.5px; opacity: 0.85; }
+.pc-carta p small { font-size: 13px; opacity: 0.85; }
 /* velo que oscurece las tarjetas de los lados (con filter el brillo de la activa se recortaba en un rectángulo) */
 .pc-carta-velo { position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: inherit; background: rgba(12, 6, 24, 0.55); transition: opacity 0.9s; }
 .pc-carta.activa .pc-carta-velo { opacity: 0; }
@@ -95,7 +95,7 @@
 .esc-sello { position: absolute; right: 9%; top: 14%; width: 64px; height: 64px; display: grid; place-content: center; text-align: center; border-radius: 8px; color: #fff3c4; border: 3px double #fff3c4;
   background: radial-gradient(circle at 30% 30%, #e8364c, #b3152f 60%, #7a0a1a); box-shadow: 0 0 0 3px #b3152f, 0 6px 14px rgba(0, 0, 0, 0.6); rotate: 10deg; opacity: 0; animation: v20-sello 3.2s cubic-bezier(0.5, 0, 0.6, 1.4) infinite; }
 .esc-sello b { font: 700 21px/1 STKaiti, KaiTi, serif; letter-spacing: 0.05em; }
-.esc-sello small { font: 800 9px/1.3 var(--im-font-ui, sans-serif); letter-spacing: 0.25em; }
+.esc-sello small { font: 800 13px/1.3 var(--im-font-ui, sans-serif); letter-spacing: 0.06em; }
 .esc-onda { position: absolute; right: calc(9% + 32px); top: calc(14% + 32px); width: 10px; height: 10px; margin: -5px; border-radius: 50%; border: 2px solid #f2c14e; opacity: 0; animation: v20-onda 3.2s ease-out infinite; }
 
 /* —— 5 · Pronunciación: índigo, ondas de sonido y ecualizador —— */
@@ -112,7 +112,7 @@
   --titulo: #fffbe9; --sub: #f0d4ff; --texto: #f1e6ff; --funde: #3e1660; --med: radial-gradient(circle at 35% 30%, #ffe9a8, #f2c14e 50%, #b07a12); --med-borde: #e2b8ff; }
 .pc-carta--tutor .pc-carta-medallon { color: #4a1873; }
 .esc-estrella { position: absolute; left: var(--x); top: var(--y); width: 10px; height: 10px; background: #fff3c4; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: v20-titila 2.2s ease-in-out infinite; animation-delay: var(--d); }
-.esc-burbuja { position: absolute; padding: 6px 10px; border-radius: 14px; font: 600 11.5px/1.2 var(--im-font-ui, sans-serif); white-space: nowrap; opacity: 0; animation: v20-burbuja 6s ease-out infinite; }
+.esc-burbuja { position: absolute; padding: 6px 10px; border-radius: 14px; font: 600 13px/1.2 var(--im-font-ui, sans-serif); white-space: nowrap; opacity: 0; animation: v20-burbuja 6s ease-out infinite; }
 .esc-burbuja.izq { left: 50px; top: 16%; background: #fff8e4; color: #3b2416; border-bottom-left-radius: 3px; animation-delay: 0s; }
 .esc-burbuja.der { right: 8%; top: 46%; background: linear-gradient(180deg, #f2c14e, #d99a1f); color: #3b1a05; border-bottom-right-radius: 3px; animation-delay: 2s; }
 .esc-burbuja.escribe { right: 8%; top: 46%; display: flex; gap: 4px; padding: 9px 11px; background: rgba(255, 255, 255, 0.18); animation: v20-escribe 6s ease-out infinite; }
@@ -124,9 +124,9 @@
 .pc-anillo-mandos > button { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #3b2416; background: linear-gradient(180deg, #ffe9a8, #e2a92f); border: 2px solid #fff3c4; box-shadow: 0 5px 0 #8a5a0a, 0 12px 18px rgba(0, 0, 0, 0.4), 0 0 24px color-mix(in srgb, var(--tono) 60%, transparent); transition: transform 0.1s, box-shadow 0.1s; }
 .pc-anillo-mandos > button:hover { transform: translateY(-2px); } .pc-anillo-mandos > button:active { transform: translateY(4px); box-shadow: 0 1px 0 #8a5a0a; }
 .pc-anillo-mandos button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.pc-anillo-mandos span { display: inline-flex; gap: 4px; }
-.pc-anillo-mandos span button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-.pc-anillo-mandos span button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--tono-punto) 40%, transparent); transition: background 0.3s, transform 0.3s, box-shadow 0.3s; }
+.pc-anillo-mandos span { display: inline-flex; gap: 0; }
+.pc-anillo-mandos span button { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.pc-anillo-mandos span button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--tono-punto) 40%, transparent); transition: background 0.3s, transform 0.3s, box-shadow 0.3s; }
 .pc-anillo-mandos span button.activo::before { background: var(--tono-punto); transform: scale(1.5); box-shadow: 0 0 12px var(--tono-punto); }
 .pc-anillo-suelo { position: absolute; left: 50%; bottom: 0; width: min(90%, 760px); height: 60px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tono) 60%, transparent), transparent); filter: blur(8px); }
 
@@ -156,11 +156,16 @@
 
 @media (max-width: 760px) {
   .pc-anillo { --ancho: min(66vw, 250px); --radio: min(64vw, 260px); }
-  .pc-carta p { font-size: 12.5px; }
+  .pc-carta p { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pc-anillo-vuelo, .pc-anillo-halo, .pc-carta, .pc-carta::after, .pc-carta-destello, .pc-carta-medallon, .pc-carta-medallon::before, .pc-carta-escena * { animation: none !important; }
   .pc-anillo-giro { transition: none; }
   .esc-sello, .esc-burbuja.izq, .esc-burbuja.der, .esc-letra { opacity: 1; }
   .esc-burbuja.escribe { display: none; }
+}
+/* Móvil: las flechas arriba y los puntos (44 px cada uno) en su propia fila */
+@media (max-width: 480px) {
+  .pc-anillo-mandos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 40px; }
+  .pc-anillo-mandos > span { order: 3; flex-basis: 100%; justify-content: center; }
 }
