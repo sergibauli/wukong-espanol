@@ -187,13 +187,13 @@ const PARTES = {
         await p.goto(`${BASE}/modulos/modulo-${u}?${q}`);
         await p.reload();
         const f = [];
-        await p.waitForSelector(".un34u-sala--capa .un34u-cuerpo", { timeout: 20000 }).catch(() => f.push("no se abre"));
+        await p.waitForSelector(".un34u-sala--capa :is(.un34u-cuerpo, .un34t-lectura)", { timeout: 20000 }).catch(() => f.push("no se abre"));
         await espera(p, 1800);
         f.push(...(await repasar(p, ".un34u-sala--capa", tactil)));
         const nombre = `${t}-u${u}-${q.split("=")[1]}`;
         await foto(p, nombre);
         // Hasta el final de la hoja, y las pestañas o carteles de dentro
-        await p.evaluate(async () => { const c = document.querySelector(".un34u-sala--capa .un34u-cuerpo"); for (let i = 0; c && i < 12; i++) { c.scrollTop += c.clientHeight * 0.9; await new Promise((r) => setTimeout(r, 60)); } });
+        await p.evaluate(async () => { const c = document.querySelector(".un34u-sala--capa :is(.un34u-cuerpo, .un34t-lectura)"); for (let i = 0; c && i < 12; i++) { c.scrollTop += c.clientHeight * 0.9; await new Promise((r) => setTimeout(r, 60)); } });
         await espera(p, 500);
         f.push(...(await repasar(p, ".un34u-sala--capa", tactil)));
         await foto(p, nombre + "-final");
