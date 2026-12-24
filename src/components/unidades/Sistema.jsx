@@ -7,6 +7,7 @@ import { puede3d } from "../tres/index.jsx";
 import { PAISES } from "./paises.js";
 import "../../styles/v36-unidades-planeta.css";
 import { perezosaAdorno } from "../../lib/perezosa.js";
+import { precargarEnlace } from "../../lib/fluidez.js";
 
 // v36 · «El sistema de las unidades»: un sol y cuatro planetas, uno por nivel. Desde el sistema se elige planeta y en él cada
 // unidad es un país con su símbolo. Se gira, se acerca y, al elegir uno, la cámara vuela hasta él; al terminarlo se vuelve de oro.
@@ -89,7 +90,7 @@ function Ficha({ m, prog, toca, aprobado, proxima, onAbrir }) {
   const examen = `/modulos/modulo-${m.numero}?clase=${prog.total}&tab=examen&examen=unidad`;
   return (
     <article className={`pla-ficha is-${estado}`} aria-label={`Unidad ${m.numero}: ${titulo}`}>
-      <Link className="pla-ficha__foto" key={m.numero} to={`/modulos/modulo-${m.numero}${seguir ? `?clase=${seguir.n}` : ""}`} tabIndex={-1} aria-hidden="true">
+      <Link className="pla-ficha__foto" key={m.numero} to={`/modulos/modulo-${m.numero}${seguir ? `?clase=${seguir.n}` : ""}`} tabIndex={-1} aria-hidden="true" title={`Abrir la unidad ${m.numero} · 打开单元`}>
         <Simbolo n={m.numero} grande />
         {estado === "hecha" && <CheckIcon className="pla-ficha__hecha" size={24} strokeWidth={3.6} />}
       </Link>
@@ -329,6 +330,8 @@ export function Sistema({ resumen, progresos, completadas, total, nivel, onNivel
     guardar(sessionStorage, CLAVE_ELEGIDA, numero);
     navigate(`/modulos/modulo-${numero}${clase ? `?clase=${clase}` : ""}`);
   };
+  // Al acercarse a la ficha se adelanta la unidad: cuando se pulsa «Empezar», ya está descargada
+  const adelantar = () => precargarEnlace(`/modulos/modulo-${m.numero}`);
   const irANivel = (lv) => (lv !== nivel && onNivel(lv), ir(true));
   // Alejándose del todo se sale al sistema; acercándose se vuelve al planeta
   const alPasar = (d) => setSistema(d.sistema);
@@ -562,7 +565,7 @@ export function Sistema({ resumen, progresos, completadas, total, nivel, onNivel
         </section>
       )}
 
-      <div className="pla-lado" ref={ficha}>
+      <div className="pla-lado" ref={ficha} onPointerEnter={adelantar} onPointerDown={adelantar} onFocus={adelantar}>
         <Ficha m={m} prog={progresos.get(m.numero)} toca={toca === m.numero} aprobado={aprobados.has(m.numero)} proxima={proxima} onAbrir={abrir} />
       </div>
 

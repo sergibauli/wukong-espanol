@@ -14,3 +14,11 @@
 - El fondo está en `cielo.js` (nebulosa del color de cada nivel, galaxia, fugaces, faroles, pétalos, nieve; estelas al volar). Queda siempre detrás de los planetas. Sin personajes: el dragón 3D que hubo se quitó porque al usuario le pareció infantil.
 - **Arte** en `public/theme/islas/`: `N.webp` (símbolo grande, sirve para la portada de la unidad), `N-mini.webp`, y por planeta color, costa y países. Se hace con `scripts/unidades-arte/`: `islas.py` + `temas.py` (Blender, una función por unidad), `planetas.py` y `publicar.py`, que también escribe `paises.js` (sitio de cada país; no lo edites a mano).
 - Una unidad nueva necesita su función en `temas.py` y rehacer el planeta de su nivel.
+
+## Fluidez y pruebas de la sección
+- Prueba repetible: `node scripts/calidad/recorrido-unidades.cjs --base http://127.0.0.1:PUERTO/#` (con `scripts/calidad/servidor-compilado.sh`): lección entera fallando y acertando, sin vidas, recargar, «atrás», las seis salas y pestañas, diálogo, examen, minijuegos, `/clase` y sin red. Con la máquina cargada, por partes (`--solo movil --parte dentro`).
+- `html.sala-abierta` (la pone `Sala.jsx` al acabar de entrar) y `html.lp-abierta`: lo de detrás no se pinta ni se anima. Una capa nueva a pantalla completa debe hacer lo mismo.
+- No animes nada dentro de `.un34u-vano`: es un contenedor de medidas y cada fotograma recalcula sus estilos. La luz de la puerta que toca va en `.un34u-puerta.toca::before`.
+- Sistema de planetas: `vista.nitidez(tope)` baja los puntos si al moverse no llega a ~40 imágenes por segundo; en reposo la cadencia sigue al coste de pintar y, si cada imagen pasa de 60 ms, se queda quieto hasta que se toca.
+- Ejercicios (`lib/lessons.js`): `paresDe` y `choice` quitan parejas y opciones que se confunden (dos palabras con la misma traducción). No armes parejas ni opciones a mano.
+- El examen de una unidad baja solo esa unidad (`generateExam`, hasta 12 unidades); el resultado para una semilla es el mismo.

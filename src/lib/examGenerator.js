@@ -236,7 +236,9 @@ function finalizeQuestion(q, rand) {
 export async function generateExam(config) {
   const seed = config.seed ?? Math.floor(Math.random() * 1e9);
   const rand = rng(seed);
-  const all = await loadAllModules();
+  // Con pocas unidades se baja solo cada una (~30 KB); las 80 juntas son 2,4 MB que el teléfono tenía que leer enteros
+  const pedidas = [...new Set(config.modulos.map(Number))].sort((a, b) => a - b);
+  const all = pedidas.length <= 12 ? (await Promise.all(pedidas.map(loadModule))).filter(Boolean) : await loadAllModules();
   const clase = config.clase && config.modulos.length === 1 ? config.clase : null;
   const chosen = all.filter((m) => config.modulos.includes(m.numero)).map((m) => moduloDeClase(m, clase));
   const plusList = await Promise.all(chosen.map((m) => loadModulePlus(m.numero).then((p) => plusDeClase(p, m.numero, clase))));

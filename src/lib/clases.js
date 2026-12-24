@@ -86,15 +86,16 @@ export function plusDeClase(plus, numero, n) {
 }
 
 // ---------- Progreso ----------
+/** Progreso guardado. Para recorrer muchas unidades se lee una vez y se pasa a progresoUnidad() */
+export const leerProgreso = () => ({ cp: getClassProgress(), mp: getModuleProgress() });
 /**
  * Estado de cada clase: lecciones hechas (0–5), nota del examen de la clase y si está completada
  * (examen ≥ 80, las 5 lecciones hechas o la unidad ya completada antes).
  * `lessons` = game.lessons (useGame) o getGame().lessons.
  */
-export function progresoUnidad(numero, lessons = {}) {
+export function progresoUnidad(numero, lessons = {}, guardado = leerProgreso()) {
   const moduloId = `modulo-${numero}`;
-  const cp = getClassProgress();
-  const mp = getModuleProgress();
+  const { cp, mp } = guardado;
   const clases = clasesDe(numero).map((c) => {
     const lecciones = Array.from({ length: LECCIONES_POR_CLASE }, (_, i) => Boolean(lessons?.[idLeccion(numero, i, c.n)]));
     const hechas = lecciones.filter(Boolean).length;

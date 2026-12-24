@@ -73,7 +73,9 @@
 .un34u-gota { position: fixed; z-index: 90; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 38% 32%, #fffbe0, #ffd75e 45%, #d9860b 100%); box-shadow: 0 0 18px 6px rgba(255, 205, 80, .75); }
 
 /* ---------- Pabellón: seis salas a la vista ---------- */
-.un34u .un34u-fachada { position: relative; display: flex; flex-direction: column; filter: drop-shadow(0 14px 18px rgba(30, 6, 10, .42)); }
+.un34u .un34u-fachada { position: relative; isolation: isolate; display: flex; flex-direction: column; }
+/* La sombra va en su propia pieza: con filter en la fachada, la luz de la puerta que toca rehacía el pabellón entero en cada fotograma */
+.un34u .un34u-fachada::before { content: ""; position: absolute; z-index: -1; inset: 34px 1% 0; border-radius: 2px 2px 5px 5px; box-shadow: 0 14px 18px rgba(30, 6, 10, .42); pointer-events: none; }
 .un34u .un34u-tejado { display: block; position: relative; z-index: 3; flex: none; width: 100%; height: 38px; filter: drop-shadow(0 5px 4px rgba(20, 2, 6, .55)); }
 .un34u .un34u-puertas {
   position: relative; flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(158px, 1fr); gap: 12px; margin: -6px 2.2% 0; padding: 20px 14px 14px; min-height: 0;
@@ -147,7 +149,10 @@
 .un34u .un34u-puerta.toca { box-shadow: 0 0 0 3px #ffe08a, 0 0 0 5px #8a5a12, 0 0 26px 8px rgba(255, 200, 90, .55); }
 .un34u .un34u-puerta.toca .un34u-rotulo { background: linear-gradient(180deg, #d8243c, #960c22); }
 .un34u .un34u-puerta.toca .un34u-rotulo :is(small, b span, svg) { color: #fff0c4; }
-.un34u .un34u-puerta.toca .un34u-vano__luz { background: radial-gradient(60% 80% at 50% 60%, rgba(255, 226, 150, .5), transparent); animation: un34u-respira 2.8s ease-in-out infinite; }
+/* La luz va en la puerta y no dentro del vano: el vano es un contenedor de medidas y animar algo dentro recalculaba sus
+   estilos en cada fotograma (un tercio del tiempo del teléfono con la pantalla quieta) */
+.un34u .un34u-puerta.toca .un34u-vano__luz { background: none; }
+.un34u .un34u-puerta.toca::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(60% 72% at 50% 50%, rgba(255, 226, 150, .5), transparent); will-change: opacity; animation: un34u-respira 2.8s ease-in-out infinite; }
 @keyframes un34u-respira { 50% { opacity: .35; } }
 
 /* Sello estampado 成 */

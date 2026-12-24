@@ -131,11 +131,13 @@ export const audioActual = () => current;
 // Dirección del MP3 pregrabado de un texto (voz del profesor), o null si se dice con la voz del sistema
 export const urlVoz = (text) => cargarIndices().then(() => { const k = fnv(String(text || "").trim()); return AUDIO?.has(k) || AUDIO_F?.has(k) ? `./audio/${k}.mp3` : null; });
 
+// Siempre window.speechSynthesis: en el navegador de Android de WeChat y de la app no existe, y nombrarlo a secas da un error
+// que dejaba sin sonar también los MP3.
 // Corta lo que esté sonando (y resuelve las promesas pendientes de speakWait)
 export function stopSpeak() {
   try {
     current?.pause();
-    speechSynthesis?.cancel?.();
+    window.speechSynthesis?.cancel?.();
   } catch {}
   settle();
 }
@@ -173,7 +175,7 @@ function reproducir(text, rate, voice, onEnd) {
   if (AUDIO?.has(key) || AUDIO_F?.has(key)) {
     try {
       if (current && current !== elementoVoz()) current.pause();
-      speechSynthesis?.cancel?.();
+      window.speechSynthesis?.cancel?.();
       const a = elementoVoz();
       const turno = ++turnoMp3;
       current = a;
@@ -194,14 +196,14 @@ function synth(text, rate, onEnd) {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "es-ES";
     u.rate = rate;
-    const voice = speechSynthesis.getVoices().find((v) => v.lang?.startsWith("es"));
+    const voice = window.speechSynthesis.getVoices().find((v) => v.lang?.startsWith("es"));
     if (voice) u.voice = voice;
     if (onEnd) {
       u.onend = onEnd;
       u.onerror = onEnd;
     }
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
   } catch {
     onEnd?.();
   }
