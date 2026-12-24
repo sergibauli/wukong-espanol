@@ -123,7 +123,9 @@ html body .light-page.light-legacy main > .re34-videos { background: none !impor
   .re34-videos__paises button { flex: none; min-height: 50px; padding: 4px 11px; }
   .re34-videos__panel { border-radius: 18px; }
   .re34-videos__cabeza { padding: 11px 14px 10px; gap: 6px; }
-  .re34-videos__cabeza h2 { font-size: 18px; }
+  .re34-videos__cabeza h2 { grid-column: 1 / -1; font-size: 18px; }
+  .re34-videos__cabeza > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .re34-videos__oiras span { display: inline; }
   .re34-videos__canal { grid-template-columns: 42px minmax(0, 1fr); gap: 12px; padding: 12px 14px; }
   .re34-videos__nivel { width: 42px; height: 42px; font-size: 16px; }
   .re34-videos__suyo { padding: 0 6px; }
@@ -146,7 +148,6 @@ html body .light-page.light-legacy main > .re34-videos { background: none !impor
   .re34-videos__cabeza { padding: 7px 12px 6px; gap: 4px; }
   .re34-videos__cabeza h2 { font-size: 16px; }
   .re34-videos__cabeza h2 span { font-size: 14px; }
-  .re34-videos__cabeza > p { font-size: 13px; }
   .re34-videos__niveles { padding: 0 2px; }
   .re34-videos__canal { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 8px 12px; }
   .re34-videos__nivel { width: 36px; height: 36px; font-size: 15px; }
