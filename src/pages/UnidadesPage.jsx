@@ -1,6 +1,6 @@
 import * as React from "react";
 import { LightShell } from "../components/layout/LightShell.jsx";
-import { Gabinete } from "../components/unidades/Gabinete.jsx";
+import { ListaUnidades } from "../components/unidades/ListaUnidades.jsx";
 import { useGame } from "../lib/gamification.js";
 import { progresoUnidad } from "../lib/clases.js";
 // Ajustes de la unidad y de la lección en pantallas pequeñas: llegaban con esta página y siguen llegando con ella
@@ -46,7 +46,7 @@ export default function UnidadesPage() {
   );
   return (
     <LightShell>
-      <Gabinete resumen={resumen} progresos={progresos} completadas={resumen.reduce((t, L) => t + L.hechas, 0)} total={CATALOG.length} nivel={nivel} onNivel={elegirNivel} norm={norm} />
+      <ListaUnidades resumen={resumen} progresos={progresos} completadas={resumen.reduce((t, L) => t + L.hechas, 0)} total={CATALOG.length} nivel={nivel} onNivel={elegirNivel} norm={norm} />
     </LightShell>
   );
 }

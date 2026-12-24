@@ -1,8 +1,9 @@
-// v34 · El pabellón de la clase: seis salas a la vista. Cada puerta está abierta y enseña su interior; debajo, su nombre en
-// grande sobre la placa de laca (匾). La que toca ahora brilla; las terminadas llevan el sello estampado.
+// v34 · Los seis lugares de la clase: biblioteca, taller, academia, teatro, patio y torre del examen, con tejas y oro,
+// al pie del mundo de la unidad. El nombre manda; la que toca ahora está encendida (y hasta ella llega el camino de luz) y las terminadas, selladas.
 import * as React from "react";
-import { ChevronRightIcon } from "lucide-react";
-import { EscenaSala } from "./EscenasSala.jsx";
+import { ArrowDownIcon } from "lucide-react";
+import { rutaEdificio } from "../unidades/arte.js";
+import { LUGARES } from "../unidades/lugares.js";
 import { SALAS } from "./salas.js";
 
 // Hojas de la puerta. Todas las medidas van en --u, así la misma pieza sirve pequeña en la fachada y enorme al cruzarla
@@ -17,87 +18,68 @@ export function Hojas() {
   ));
 }
 
-const TEJAS = { A1: ["#3f9a68", "#1d6339", "#0f3a22"], A2: ["#d9822b", "#a3481a", "#5e240b"], B1: ["#4f7f9a", "#2a4f66", "#142c3b"], B2: ["#8a4fa3", "#55256b", "#2c0f3a"] };
-
-function Tejado({ nivel }) {
-  const [a, b, c] = TEJAS[nivel] || TEJAS.A1;
-  const n = 25;
+/** El edificio, en tres franjas de la misma foto: se levanta por partes (base, muros y tejado). Las ventanas son otra imagen, que se enciende */
+function Edificio({ lugar, viva }) {
   return (
-    <svg className="un34u-tejado" viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="un34utj" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={a} />
-          <stop offset="1" stopColor={b} />
-        </linearGradient>
-      </defs>
-      <path d="M0 33C22 30 44 20 58 6h244c14 14 36 24 58 27l-7 9H7z" fill="url(#un34utj)" />
-      {Array.from({ length: n }, (_, i) => {
-        const x0 = 60 + (i * 240) / (n - 1);
-        const x1 = 8 + (i * 344) / (n - 1);
-        return (
-          <g key={i}>
-            <path d={`M${x0} 6Q${x0 + (x1 - x0) * 0.35} 24 ${x1} 39`} stroke={c} strokeOpacity=".65" strokeWidth="2.4" fill="none" />
-            <path d={`M${x0 + 2.4} 6Q${x0 + 2.4 + (x1 - x0) * 0.35} 24 ${x1 + 2.6} 39`} stroke="#fff" strokeOpacity=".16" strokeWidth="1.3" fill="none" />
-            <circle cx={x1} cy="39.6" r="3.5" fill={b} stroke="#f2c14e" strokeWidth="1" />
-          </g>
-        );
-      })}
-      <path d="M54 6h252" stroke="#f2c14e" strokeWidth="5" strokeLinecap="round" />
-      <path d="M54 4.6h252" stroke="#fff3c4" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M50 8c-3-8 5-9 6-3M310 8c3-8-5-9-6-3" stroke="#f2c14e" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M2 34c-4-6 1-12 5-8M358 34c4-6-1-12-5-8" stroke="#f2c14e" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-    </svg>
+    <>
+      <img className="un34p-lugar__reflejo" src={rutaEdificio(lugar)} alt="" draggable="false" />
+      {["base", "muros", "tejado"].map((f) => (
+        <img key={f} className={`un34p-franja ${f}`} src={rutaEdificio(lugar)} alt="" width="440" height="381" draggable="false" />
+      ))}
+      {viva && <img className="un34p-lugar__luz" src={rutaEdificio(lugar, true)} alt="" draggable="false" />}
+    </>
   );
 }
 
-function Puerta({ s, i, e = {}, toca, recien, onEntrar }) {
-  const clases = ["un34u-puerta", toca && "toca", e.hecho && "sellada", recien && "recien"].filter(Boolean).join(" ");
+function Lugar({ s, i, e = {}, toca, recien, onEntrar }) {
+  const clases = ["un34p-lugar", toca && "toca", e.hecho && "sellada", recien && "recien"].filter(Boolean).join(" ");
+  const [x, y, w, h] = LUGARES[s.id].puerta;
   return (
     <button
       type="button"
       id={`tab-${s.id}`}
       className={clases}
-      style={{ "--i": i, "--muro": s.muro, "--luz": s.luz }}
+      style={{ "--i": i }}
       aria-haspopup="dialog"
       aria-label={`${s.es} · ${s.zh}. ${e.cuenta || ""}${e.hecho ? ". Sellada · 已完成" : toca ? ". Toca ahora · 现在学" : ""}`}
       onClick={(ev) => onEntrar(s.id, ev.currentTarget.querySelector(".un34u-vano"))}
     >
-      <span className="un34u-vano" aria-hidden="true">
-        <EscenaSala sala={s.id} id="v" />
-        <i className="un34u-vano__luz" />
-        <Hojas />
+      <span className="un34p-lugar__casa" aria-hidden="true">
+        <Edificio lugar={s.id} viva={Boolean(toca || e.hecho)} />
+        {/* el hueco de la puerta: de aquí sale la cámara al entrar */}
+        <i className="un34u-vano" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }} />
         {e.hecho && (
-          <span className="un34u-estampa" translate="no">
+          <span className="un34p-sello" translate="no">
             成
           </span>
         )}
+        {toca && (
+          <span className="un34p-toca">
+            Ahora <ArrowDownIcon size={18} strokeWidth={3.2} />
+          </span>
+        )}
       </span>
-      <span className="un34u-rotulo" aria-hidden="true">
-        <span className="un34u-tablilla" translate="no">
-          {s.sello}
-        </span>
-        <span className="un34u-rotulo__txt">
-          <b>
-            {s.es} <span lang="zh">{s.zh}</span>
-          </b>
-          <small>{e.cuenta}</small>
-        </span>
-        <ChevronRightIcon size={24} strokeWidth={2.6} />
+      <span className="un34p-lugar__txt" aria-hidden="true">
+        <b>
+          {s.es} <span lang="zh">{s.zh}</span>
+        </b>
+        <small>{e.cuenta}</small>
       </span>
     </button>
   );
 }
 
-/** Seis salas a la vista: cada puerta está abierta y enseña su interior. Al pulsarla se entra a pantalla completa. */
-export const Fachada = React.memo(function Fachada({ nivel, estados, toca, recien, onEntrar }) {
+/** Los seis lugares, sobre el suelo de laca. Al pulsar uno, la cámara entra por su puerta a pantalla completa. */
+export const Fachada = React.memo(function Fachada({ estados, toca, recien, onEntrar }) {
+  const va = SALAS.findIndex((s) => s.id === toca);
   return (
-    <div className="un34u-fachada" data-nivel={nivel} id="u-pestanas">
-      <Tejado nivel={nivel} />
-      <div className="un34u-puertas" role="group" aria-label="Salas de la clase · 本课六个环节">
-        {SALAS.map((s, i) => (
-          <Puerta key={s.id} s={s} i={i} e={estados[s.id]} toca={toca === s.id} recien={recien === s.id} onEntrar={onEntrar} />
-        ))}
-      </div>
+    <div className="un34p-lugares" id="u-pestanas" role="group" aria-label="Salas de la clase · 本课六个环节" style={{ "--va": va < 0 ? 6 : va + 0.5 }}>
+      <i className="un34p-senda" aria-hidden="true">
+        <i />
+      </i>
+      {SALAS.map((s, i) => (
+        <Lugar key={s.id} s={s} i={i} e={estados[s.id]} toca={toca === s.id} recien={recien === s.id} onEntrar={onEntrar} />
+      ))}
     </div>
   );
 });

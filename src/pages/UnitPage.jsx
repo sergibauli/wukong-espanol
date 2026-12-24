@@ -5,6 +5,7 @@ import "../styles/v30-guia.css";
 import "../styles/v14-fix-juegos.css";
 import "../styles/v12-clases.css";
 import "../styles/v34-unidades-unidad.css";
+import "../styles/v34-unidades-presentacion.css";
 import "../styles/v34-unidades-salas.css";
 import "../styles/v34-unidades-teoria.css";
 import "../styles/v34-unidades-fichas.css";
@@ -27,6 +28,7 @@ import { useAmplio } from "../components/camino/util.jsx";
 import { BandaCuaderno } from "../components/impresion/BotonCuaderno.jsx";
 import { HojaInferior } from "../components/app/HojaInferior.jsx";
 import { PortadaClase } from "../components/unidad/PortadaClase.jsx";
+import { Diorama } from "../components/unidades/Diorama.jsx";
 import { Fachada } from "../components/unidad/Fachada.jsx";
 import { SalaCapa } from "../components/unidad/Sala.jsx";
 import { MasUnidad } from "../components/unidad/MasUnidad.jsx";
@@ -168,8 +170,8 @@ function Unidad({ numero, meta }) {
   const firma = JSON.stringify(estados);
   const estadosEstables = React.useMemo(() => estados, [firma]);
 
-  // ---- El sello recién ganado: se estampa en su puerta y una gota de oro sube al medallón ----
-  const refMedallon = React.useRef(null);
+  // ---- El sello recién ganado: se estampa en su puerta y una gota de oro sube al sol de la cabecera ----
+  const refSol = React.useRef(null);
   const antes = React.useRef(null);
   const [recien, setRecien] = React.useState(null);
   const [late, setLate] = React.useState(0);
@@ -194,7 +196,7 @@ function Unidad({ numero, meta }) {
     const desde = document.querySelector(`#tab-${nuevo || "lecciones"} .un34u-vano`);
     const t = setTimeout(() => {
       if (!sube) return setPct(progreso.pct);
-      volarOro(desde, refMedallon.current).then(() => {
+      volarOro(desde, refSol.current).then(() => {
         if (!vivo) return;
         setPct(progreso.pct);
         setLate((n) => n + 1);
@@ -341,7 +343,7 @@ function Unidad({ numero, meta }) {
       info={info}
       cta={cta}
       enFinal={sala === "examen" && modoExamen === "unidad"}
-      refMedallon={refMedallon}
+      refSol={refSol}
       late={late}
       onElegir={irAClase}
       onFinal={abrirFinal}
@@ -349,7 +351,7 @@ function Unidad({ numero, meta }) {
     />
   );
   const fachada = (
-    <Fachada nivel={meta.nivel} estados={estadosEstables} toca={!estado.completada && nextIdx >= 0 ? "lecciones" : null} recien={recien} onEntrar={entrar} />
+    <Fachada estados={estadosEstables} toca={!estado.completada && nextIdx >= 0 ? "lecciones" : null} recien={recien} onEntrar={entrar} />
   );
   const secundario = (
     <MasUnidad
@@ -372,24 +374,18 @@ function Unidad({ numero, meta }) {
   return (
     <LightShell>
       <div className={`un34u un34u-pagina gm-no-adapt ${amplio ? "amplia" : "movil"}`} data-nivel={meta.nivel}>
+        <div className="un34p-escena es-entrada" data-nivel={meta.nivel}>
+          <Diorama unidad={numero} nivel={meta.nivel} dentro />
+          {portada}
+          <span className="un34p-hueco" data-hueco="" />
+          {fachada}
+        </div>
         {amplio ? (
-          <>
-            <div className="un34u-escenario">
-              {portada}
-              {fachada}
-            </div>
-            {secundario}
-          </>
+          secundario
         ) : (
-          <>
-            <div className="un34u-escenario">
-              {portada}
-              {fachada}
-            </div>
-            <button type="button" className="un34u-masboton" onClick={() => setMas(true)} aria-haspopup="dialog">
-              <MoreHorizontalIcon size={22} aria-hidden="true" /> Cuaderno y más · <span lang="zh">学习册与更多</span>
-            </button>
-          </>
+          <button type="button" className="un34u-masboton" onClick={() => setMas(true)} aria-haspopup="dialog">
+            <MoreHorizontalIcon size={22} aria-hidden="true" /> Cuaderno y más · <span lang="zh">学习册与更多</span>
+          </button>
         )}
       </div>
       {sala && (
