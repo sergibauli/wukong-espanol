@@ -66,8 +66,14 @@ function Nieve() {
     window.addEventListener("pointermove", mover, { passive: true });
     window.addEventListener("pointerdown", mover, { passive: true });
     let marco = 0;
+    let espera = 0;
     let ultimo = performance.now();
+    // Unas 30 imágenes por segundo: pedir el fotograma con un temporizador evita que la página entera se componga a 60.
+    // Tapada (sala de examen, ventana de una lección) no pinta: solo mira de vez en cuando si vuelve a verse.
+    const seguir = (ms) => (espera = setTimeout(() => (marco = requestAnimationFrame(pintar)), ms));
+    const parar = () => (clearTimeout(espera), cancelAnimationFrame(marco));
     const pintar = (ahora) => {
+      if (!lienzo.clientWidth) return seguir(600);
       const dt = Math.min(50, ahora - ultimo) / 16.7;
       ultimo = ahora;
       ctx.clearRect(0, 0, ancho, alto);
@@ -89,10 +95,10 @@ function Nieve() {
         ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      marco = requestAnimationFrame(pintar);
+      seguir(20);
     };
     const visibilidad = () => {
-      cancelAnimationFrame(marco);
+      parar();
       if (!document.hidden) {
         ultimo = performance.now();
         marco = requestAnimationFrame(pintar);
@@ -101,7 +107,7 @@ function Nieve() {
     document.addEventListener("visibilitychange", visibilidad);
     marco = requestAnimationFrame(pintar);
     return () => {
-      cancelAnimationFrame(marco);
+      parar();
       window.removeEventListener("resize", ajustar);
       window.removeEventListener("pointermove", mover);
       window.removeEventListener("pointerdown", mover);
