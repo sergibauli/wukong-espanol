@@ -3,9 +3,10 @@ import { Navigate, useNavigate } from "react-router";
 import { useAppAuth } from "../lib/auth.jsx";
 import { Logo } from "../../packages/imperial/src/index.js";
 import { SelectorIdioma } from "../components/ui/SelectorIdioma.jsx";
+import { EscenaPuerta, precargarAcceso } from "../components/portada/EscenaPuerta.jsx";
 import { VideoEscena } from "../components/portada/VideoEscena.jsx";
 import { EscenaMundo } from "../components/portada/EscenasMundo.jsx";
-import { useEntradaAlVer, useParallaxPuntero, prefiereQuietud } from "../components/portada/vida.js";
+import { useEntradaAlVer, prefiereQuietud } from "../components/portada/vida.js";
 import {
   LogInIcon,
   MessageCircleIcon,
@@ -24,30 +25,10 @@ import {
 import "../styles/v15-portada.css";
 import "../styles/v19-portada.css";
 import "../styles/v20-mundos.css";
-import "../styles/movil-portada.css";
 import "../styles/v21-wukong.css";
+import "../styles/v34-marco-portada.css";
 
 
-// Apertura: en pantallas verticales, el Rey Mono llega de espaldas a la puerta celestial (540×960, desde 1,6 s:
-// antes asoman faroles y cintas cortados por el borde);
-// en horizontales, el tramo 2–5 s del panorámico (ya en portada-puerta-llegada.mp4) a cámara lenta: llega y la puerta se ilumina.
-// Antes de 2 s hay cintas doradas y un farol cortados por el borde; después de 5 s el dragón cruza tras el panel y se sale del cuadro.
-const APERTURA = [
-  {
-    consulta: "(max-aspect-ratio: 1/1)",
-    src: "./video/portada-puerta-vertical-llegada.mp4",
-    poster: "./video/portada-puerta-vertical-llegada.jpg",
-    velocidad: 0.85,
-  },
-  {
-    consulta: "",
-    src: "./video/portada-puerta-llegada.mp4",
-    poster: "./video/portada-puerta-llegada.jpg",
-    quieta: "./video/portada-puerta-luz.jpg",
-    fin: 2.92,
-    velocidad: 0.8,
-  },
-];
 // Vuelo entre montañas, ríos y pagodas hasta los dragones: se enseña entero, en un rollo 16:9 que nunca recorta el cuadro
 const VUELO = [
   { consulta: "", src: "./video/portada-vuelo.mp4", poster: "./video/portada-vuelo.jpg", fin: 14.85 },
@@ -87,33 +68,6 @@ const VENTAJAS = [
     detalleZh: "每天边玩边记单词和动词。",
   },
 ];
-
-// Escribe en la raíz --pc-avance (0 → 1) mientras el panel de acceso sube sobre el vídeo: el vídeo se oscurece y se aleja
-function useAvanceApertura(refRaiz, refApertura) {
-  React.useEffect(() => {
-    const raiz = refRaiz.current;
-    const apertura = refApertura.current;
-    if (!raiz || !apertura) return;
-    let cuadro = 0;
-    const pintar = () => {
-      cuadro = 0;
-      const alto = window.innerHeight || 1;
-      const avance = Math.min(1, Math.max(0, window.scrollY / (alto * 0.85)));
-      raiz.style.setProperty("--pc-avance", avance.toFixed(3));
-    };
-    const pedir = () => {
-      if (!cuadro) cuadro = requestAnimationFrame(pintar);
-    };
-    pintar();
-    window.addEventListener("scroll", pedir, { passive: true });
-    window.addEventListener("resize", pedir);
-    return () => {
-      cancelAnimationFrame(cuadro);
-      window.removeEventListener("scroll", pedir);
-      window.removeEventListener("resize", pedir);
-    };
-  }, [refRaiz, refApertura]);
-}
 
 // Marca <html> mientras se ve la portada (fondo oscuro y sin hueco de barra inferior). Sustituye a html:has(.pc) /
 // body:has(.pc), que obligaban a revalidar todo el documento con cada nodo insertado, también fuera de la portada.
@@ -287,7 +241,8 @@ function Cifra({ valor }) {
   return <span ref={ref}>{Number.isNaN(numero) ? valor : `${visto}${resto}`}</span>;
 }
 
-// Portada pública: el Rey Mono cruza la puerta celestial (vídeo a pantalla completa) y el panel de acceso sube sobre la escena.
+// Portada pública: la puerta celestial en relieve. Al bajar, la cámara cruza el arco y al otro lado espera el panel de acceso;
+// al pulsar «Iniciar sesión» se cruza de golpe hasta el formulario (#/sign-in).
 // Solo se inicia sesión: las cuentas las da la academia (no hay registro libre).
 // Marca grande de la portada: «Wukong» en oro con destello, bastón dorado (金箍棒) que se despliega y sello 悟空.
 function MarcaWukong() {
@@ -323,21 +278,43 @@ function MarcaWukong() {
 export default function WelcomePage() {
   const { isAuthenticated, isLoading } = useAppAuth();
   const navegar = useNavigate();
-  const refRaiz = React.useRef(null);
-  const refApertura = React.useRef(null);
+  const refEscena = React.useRef(null);
+  const refIntro = React.useRef(null);
+  const refSombra = React.useRef(null);
+  const refBarra = React.useRef(null);
+  const entrando = React.useRef(false);
   const refViaje = React.useRef(null);
-  useAvanceApertura(refRaiz, refApertura);
   useEntradaAlVer(refViaje);
   const refMundo = React.useRef(null);
   useEntradaAlVer(refMundo);
-  useParallaxPuntero(refRaiz);
   const redirige = !isLoading && isAuthenticated;
   useClaseHtmlPortada(!redirige);
 
   if (redirige) return <Navigate to="/ruta" replace />;
 
-  // Formulario propio (#/sign-in) en lugar de la ventana de Clerk
-  const signIn = () => navegar("/sign-in");
+  // El texto se aparta mientras la cámara avanza hacia la puerta; el logo aparece arriba cuando el rótulo ya no está
+  const alAvanzar = (a) => {
+    const intro = refIntro.current;
+    if (!intro) return;
+    const queda = Math.max(0, 1 - a / 0.42);
+    intro.style.opacity = queda.toFixed(3);
+    intro.style.transform = a ? `translateY(${(-a * 90).toFixed(1)}px) scale(${(1 + a * 0.12).toFixed(3)})` : "";
+    intro.style.visibility = queda === 0 ? "hidden" : "";
+    if (refSombra.current) refSombra.current.style.opacity = Math.max(0, 1 - a / 0.8).toFixed(3);
+    refBarra.current?.classList.toggle("con-logo", a > 0.45);
+  };
+  // Formulario propio (#/sign-in) en lugar de la ventana de Clerk. Cruza la puerta y entra; si la escena no ha cargado, entra ya.
+  const signIn = () => {
+    if (entrando.current) return;
+    entrando.current = true;
+    precargarAcceso();
+    const desdeArriba = window.scrollY < window.innerHeight * 0.6;
+    const cruce = desdeArriba && refEscena.current ? refEscena.current.cruzar() : Promise.resolve();
+    cruce.then(() => {
+      entrando.current = false;
+      navegar("/sign-in", { state: { cruce: desdeArriba } });
+    });
+  };
   const verAcceso = () => {
     const panel = document.getElementById("pc-acceso");
     const quieto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -345,35 +322,18 @@ export default function WelcomePage() {
   };
 
   return (
-    <div ref={refRaiz} className="pc">
-      <section ref={refApertura} className="pc-apertura" aria-labelledby="pc-titulo">
-        {/* La caja ocupa toda la apertura; dentro, el fondo se queda fijo mientras el panel sube y nunca pasa a la sección siguiente */}
-        <div className="pc-fondo-caja">
-          <div className="pc-fondo">
-            <VideoEscena variantes={APERTURA} prioridad retraso={250} className="pc-fondo-video" />
-            <span className="pc-sombra" aria-hidden="true" />
-            <span className="pc-rayos" aria-hidden="true" />
-            {Array.from({ length: 10 }, (_, indice) => (
-              <span
-                key={indice}
-                className="pc-chispa"
-                aria-hidden="true"
-                style={{
-                  "--x": `${6 + ((indice * 37) % 88)}%`,
-                  "--d": `${-((indice * 1.3) % 9)}s`,
-                  "--t": `${7 + (indice % 4) * 1.5}s`,
-                }}
-              />
-            ))}
-          </div>
-        </div>
+    <div className="pc">
+      <section className="pc-apertura" aria-labelledby="pc-titulo">
+        <div className="pc-escena">
+        <EscenaPuerta ref={refEscena} conScroll alAvanzar={alAvanzar} />
+        <span ref={refSombra} className="pc-sombra" aria-hidden="true" />
 
-        <header className="pc-barra">
-          <Logo tono="claro" tamano={40} />
+        <header ref={refBarra} className="pc-barra">
+          <Logo tono="oscuro" tamano={40} />
           <SelectorIdioma />
         </header>
 
-        <div className="pc-intro">
+        <div ref={refIntro} className="pc-intro">
           <MarcaWukong />
           <h1 id="pc-titulo" className="pc-titulo">
             <span className="pc-titulo-es" aria-label="Cruza la puerta del español">
@@ -392,7 +352,7 @@ export default function WelcomePage() {
             <span lang="zh-Hans">短课、真人语音故事、游戏和练习，全部中文讲解。</span>
           </p>
           <div className="pc-intro-acciones">
-            <button type="button" className="pc-btn pc-btn-laca" onClick={signIn}>
+            <button type="button" className="pc-btn pc-btn-laca" onClick={signIn} onPointerEnter={precargarAcceso} onFocus={precargarAcceso}>
               <LogInIcon size={20} strokeWidth={2.6} aria-hidden="true" />
               Iniciar sesión · 登录
             </button>
@@ -405,10 +365,10 @@ export default function WelcomePage() {
             <ChevronDownIcon size={22} strokeWidth={2.4} />
           </span>
         </div>
+        </div>
 
         <div id="pc-acceso" className="pc-panel" role="region" aria-labelledby="pc-acceso-titulo">
           <span className="pc-panel-marco" aria-hidden="true" />
-          <span className="pc-panel-aura" aria-hidden="true" />
           <span className="pc-panel-sello" aria-hidden="true" translate="no">
             <i>登</i>
             <i>录</i>
