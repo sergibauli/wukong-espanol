@@ -8,7 +8,9 @@ import { analizarTeoria, emparejar, soloEspanol } from "../teoria.js";
 import { EJEMPLOS } from "../teoria-tipos.js";
 import { Bocadillo, Dialogo, GuiaBloques, NUM_ZH } from "../GuiaBloques.jsx";
 import { CabeceraCapitulo, FinGuia, Guia, Portada, parejaDe, portadaDe } from "../Portada.jsx";
-import { Escena } from "../Mundo.jsx";
+import { Escena, nuevoGuion } from "../Mundo.jsx";
+import { Aire } from "../Aire.jsx";
+import { useMovimiento } from "../movimiento.js";
 import { useLanguage } from "../../../lib/i18n.jsx";
 import { teoriaTraducida } from "../../../lib/traductorDom.js";
 import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
@@ -74,7 +76,9 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
   const [k, setK] = React.useState(0); // capítulo que se está leyendo
   const [fin, setFin] = React.useState(false);
   const hilo = React.useRef(null);
-  const escena = React.useRef(null);
+  const guion = React.useRef(null); // lo que el mundo de detrás necesita saber de la lectura
+  guion.current ||= nuevoGuion();
+  const sello = React.useRef(null);
   const ancla = React.useRef(null); // lo primero que se ve, y a qué altura
   const verZh = useVerTraduccion();
   const vistos = React.useRef(new Set()); // bloques que se han tenido delante
@@ -96,11 +100,18 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
     ancla.current = visible ? { visible, y: visible.getBoundingClientRect().top } : null;
     const abajo = el.scrollHeight - el.clientHeight - el.scrollTop < 6;
     const s = el.scrollHeight > el.clientHeight ? Math.min(1, el.scrollTop / (el.scrollHeight - el.clientHeight)) : 1;
-    escena.current?.style.setProperty("--s", s.toFixed(3));
     // Con la portada fuera de la vista, Wukong se pasa a la columna del índice
     const portada = [...el.querySelectorAll(".un34t-portada")].some((x) => x.getBoundingClientRect().bottom > marco.top + 120 && x.getBoundingClientRect().top < marco.bottom - 120);
     el.closest(".un34t-sala").toggleAttribute("data-leyendo", !portada);
-    escena.current?.toggleAttribute("data-leyendo", !portada && !abajo);
+    // Cuánto de la vista ocupan las portadas y el final: el paisaje se oscurece en la medida en que hay texto delante
+    const tapa = (q) =>
+      [...el.querySelectorAll(q)].reduce((a, x) => {
+        const r = x.getBoundingClientRect();
+        return a + Math.max(0, Math.min(r.bottom, marco.bottom) - Math.max(r.top, marco.top));
+      }, 0) / (marco.height || 1);
+    const cierre = tapa(".un34t-fin");
+    Object.assign(guion.current, { s, leyendo: Math.min(1, Math.max(0, 1.5 - (tapa(".un34t-portada") + cierre) * 1.9)), fin: abajo || cierre > 0.62 ? 1 : 0, plano: n, punto: caps[n]?.punto ?? 0 });
+    guion.current.avisar?.();
     setFin(abajo);
     setK(abajo ? lista.length - 1 : n);
     if (hilo.current) hilo.current.style.transform = `scaleX(${s})`;
@@ -117,6 +128,7 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
       if (suyos.length && suyos.every((x) => vistos.current.has(x)) && !marcados.current.has(t.id)) {
         marcados.current.add(t.id);
         marcar(t.id, true);
+        celebrar();
       }
     });
   };
@@ -126,13 +138,23 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
     const a = ancla.current;
     if (a?.visible.isConnected) rollo.current.scrollTop += a.visible.getBoundingClientRect().top - a.y;
   }, [verZh]);
+  // Un punto leído: chispas desde el sello
+  const celebrar = () => {
+    const r = sello.current?.getBoundingClientRect();
+    if (r) guion.current.brotar?.("fiesta", r.left + r.width / 2, r.bottom);
+  };
   const mirarRef = React.useRef(mirar);
   mirarRef.current = mirar;
+  const asentada = React.useRef(false); // ya ha pasado la espera del principio
+  useMovimiento(rollo, guion, caps, () => asentada.current && mirarRef.current());
   React.useEffect(() => {
     const ojo = new ResizeObserver(() => mirarRef.current());
     ojo.observe(rollo.current);
     // Lo que se ve al abrir solo cuenta si el alumno se queda a leerlo
-    const espera = setTimeout(() => mirarRef.current(), 2500);
+    const espera = setTimeout(() => {
+      asentada.current = true;
+      mirarRef.current();
+    }, 2500);
     return () => {
       ojo.disconnect();
       clearTimeout(espera);
@@ -185,7 +207,7 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
   const leido = actual && leidos.has(actual.id);
   return (
     <>
-      <Escena nivel={nivel} ref={escena} />
+      <Escena nivel={nivel} guion={guion} />
       <div className="un34u-guia__cab">
         {teoria.length > 1 ? (
           <div className="un34u-indice" role="group" aria-label="Puntos de gramática · 语法点">
@@ -203,7 +225,7 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
         )}
         <BotonTraduccion />
         {actual && (
-          <button type="button" className={`un34u-leido ${leido ? "on" : ""}`} aria-pressed={leido} onClick={() => marcar(actual.id)} title="Marcar como leído · 标记为已读">
+          <button type="button" ref={sello} className={`un34u-leido ${leido ? "on" : ""}`} aria-pressed={leido} onClick={() => (marcar(actual.id), leido || celebrar())} title="Marcar como leído · 标记为已读">
             <span translate="no" aria-hidden="true">
               {leido ? "已读" : "读"}
             </span>
@@ -240,6 +262,7 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
           </div>
         </div>
       </div>
+      <Aire nivel={nivel} guion={guion} />
       <PieSala
         atras={{ ir: () => irA(k - 1), off: k === 0, etiqueta: "Apartado anterior · 上一节" }}
         centro={

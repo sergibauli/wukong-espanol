@@ -1,8 +1,10 @@
-// v34 · Panel que abre cada lámina de la guía: Wukong presenta el apartado delante del mundo del nivel.
-// `portadaDe` decide qué parte de la lámina sube al panel (título, regla y frase de entrada) y qué queda como contenido.
+// v34 · La guía por fuera: el cartel que abre cada punto, el dintel de cada capítulo, el índice y el final.
+// `portadaDe` decide qué parte de la lámina sube al cartel (título, regla y frase de entrada) y qué queda como contenido.
 import * as React from "react";
+import { ArrowRightIcon } from "lucide-react";
 import { Volteable } from "../ui/Volteable.jsx";
 import { EJEMPLOS, tipoLista } from "./teoria-tipos.js";
+import { Luna, Nudo } from "./Adornos.jsx";
 import { Rico, frase, limpio, partirTitulo } from "./GuiaBloques.jsx";
 
 const AVISOS = { note: "Ojo", tip: "Consejo", error: "Error típico" };
@@ -42,108 +44,200 @@ export function portadaDe(l) {
   return { titulo: titulo || l.t.titulo, zh: titulo ? zh : l.t.tituloChino, regla, dice, tipo, resto };
 }
 
-/** Portada de un punto: su título en un rótulo de laca que cuelga delante del mundo del nivel, y Wukong que lo presenta. */
+// Las barras («adjetivo/adverbio») dejan partir la línea
+const barras = (s) => s.replace(/(\p{L})\/(?=\p{L})/gu, "$1/\u200b");
+
+// Un titular no deja solas en una línea las palabras cortas: «de superioridad», «- TÚ (informal)»
+const titular = (s) =>
+  barras(
+    limpio(s)
+      .split(/\s+/)
+      .reduce((v, w) => {
+        const previa = v[v.length - 1];
+        if (previa && /(^|\u00a0)\S{1,3}$/.test(previa) && previa.length + w.length < 17) v[v.length - 1] = `${previa}${/[-–]$/.test(previa) ? "\u2060" : ""}\u00a0${w}`;
+        else v.push(w);
+        return v;
+      }, [])
+      .join(" "),
+  );
+
+const LARGA = (s) => Math.max(...titular(s).split(/[ \u200b]+/).map((w) => w.length));
+
+/** Portada de un punto: un cartel de cine. El título en oro, enorme, y Wukong: en la puerta de luna los puntos impares; al otro lado, de cerca y ante un abanico, los pares. */
 export function Portada({ t, dice, tipo, n }) {
+  const letras = limpio(t.titulo).length;
   return (
-    <header className="un34t-portada" data-tipo={tipo} data-doble="">
+    <header className="un34t-portada" data-comp={n % 2 ? "abanico" : "luna"} data-tipo={tipo} data-largo={letras > 44 ? "3" : letras > 26 ? "2" : "1"} data-doble="" style={{ "--p": LARGA(t.titulo) }}>
+      <div className="un34t-heroe" aria-hidden="true">
+        {n % 2 ? <span className="un34t-telon abanico" /> : <Luna />}
+        <img className="un34t-portada__mono" src="./theme/bienvenida/mono.webp" alt="" />
+      </div>
       <div className="un34t-rotulo">
-        <span className="un34t-rotulo__esquinas" aria-hidden="true">
-          <i /><i /><i /><i />
-        </span>
-        {n !== null && <p className="un34t-portada__punto">Punto {n + 1}</p>}
-        <h3>{t.titulo}</h3>
+        {n !== null && (
+          <p className="un34t-portada__punto">
+            Punto <b>{n + 1}</b>
+          </p>
+        )}
+        <h3>{titular(t.titulo)}</h3>
         {t.tituloChino && (
-          <p className="zhx" lang="zh">
+          <p className="un34t-rotulo__zh zhx" lang="zh">
             {limpio(t.tituloChino)}
           </p>
         )}
-      </div>
-      <div className="un34t-presenta">
-        <Volteable as="p" cara="un34t-portada__dice" es={<Rico t={(dice?.es || "¡Vamos a verlo juntos!").replace(/(\p{L})\/(?=\p{L})/gu, "$1/\u200b")} />} zh={dice ? (dice.zh ? limpio(dice.zh) : null) : "我们一起来看看吧！"} />
-        <img className="un34t-portada__mono" src="./theme/bienvenida/mono.webp" alt="" aria-hidden="true" />
+        <div className="un34t-presenta">
+          <Volteable as="p" cara="un34t-portada__dice" es={<Rico t={barras(dice?.es || "¡Vamos a verlo juntos!")} />} zh={dice ? (dice.zh ? limpio(dice.zh) : null) : "我们一起来看看吧！"} />
+        </div>
       </div>
     </header>
   );
 }
 
-// Quién acompaña a cada capítulo, según lo que se va a leer
+// Quién acompaña a cada capítulo. Cambia de uno a otro, y uno de cada tres va sin nadie: si saliera siempre, dejaría de verse
 const PAREJAS = [["chico", "rosa"], ["estudiante", "senora"], ["senor", "azul"], ["vendedor", "dependienta"]];
 export const parejaDe = (semilla) => PAREJAS[semilla % PAREJAS.length];
-function Acompanante({ tipo, semilla }) {
-  const pj = (x) => <img key={x} src={`./dialogo/pj-${x}.webp`} alt="" loading="lazy" />;
-  if (tipo === "frases") return parejaDe(semilla).map(pj);
-  if (["conj", "table", "cambio", "pares"].includes(tipo)) return <img className="dragon" src="./theme/dragon-luz.webp" alt="" loading="lazy" />;
-  if (["vocab", "error", "tip", "note"].includes(tipo)) return <img className="mono" src={`./mono/${{ vocab: "guino", error: "serio" }[tipo] || "poder"}.webp`} alt="" loading="lazy" />;
-  return pj("maestro");
+// De medio cuerpo o de cuerpo entero («lejos»), para que las caras salgan a la misma escala
+const TELONES = ["abanico", "luna", "biombo"];
+const REPARTO = [["maestro", "lejos"], ["azul", "cerca"], ["vendedor", "lejos"], ["dependienta", "cerca"], ["senor", "lejos"]];
+function acompanante(tipo, semilla) {
+  if (tipo === "frases" || TELONES[semilla % 3] !== "luna") return null;
+  const [quien, plano] = REPARTO[semilla % REPARTO.length];
+  return [plano, `./dialogo/pj-${quien}.webp`];
 }
 
-/** Final de la guía: el pabellón del nivel abre sus puertas a la sala siguiente. */
+/** Final de la guía: el pabellón del nivel, sobre su peana de laca, abre las puertas a la sala siguiente. */
 export function FinGuia({ nivel, siguiente }) {
   return (
     <footer className="un34t-fin" data-doble="">
-      <img src={`./theme/ruta/pabellones/${nivel.toUpperCase()}-abierto.webp`} alt="" aria-hidden="true" loading="lazy" />
-      <div className="un34t-rotulo">
-        <span className="un34t-rotulo__esquinas" aria-hidden="true">
-          <i /><i /><i /><i />
-        </span>
-        <h3>¡Explicación completa!</h3>
-        <p>Ahora te espera la siguiente sala: {siguiente.es}</p>
-        <p className="zhx" lang="zh">
-          讲解完成！下一站：{siguiente.zh}
-        </p>
+      <div className="un34t-fin__pabellon" aria-hidden="true">
+        <Luna />
+        <img src={`./theme/ruta/pabellones/${nivel.toUpperCase()}-abierto.webp`} alt="" loading="lazy" />
+      </div>
+      <div className="un34t-peana">
+        <Nudo />
+        <div>
+          <h3>¡Explicación completa!</h3>
+          <p>Ahora te espera la siguiente sala: {siguiente.es}</p>
+          <p className="zhx" lang="zh">
+            讲解完成！下一站：{siguiente.zh}
+          </p>
+        </div>
+        <Nudo />
       </div>
     </footer>
   );
 }
 
-/** Título de un capítulo: número, nombre y, si la hay, la regla en una línea. */
+// «Quita la -AR, añade -A», «verbo IR + a + infinitivo»: cada parte de la regla es una pieza
+function Formula({ t }) {
+  if (/\s\+\s/.test(t))
+    return t.split(/(\s\+\s)/).map((x, i) =>
+      i % 2 ? (
+        <i key={i} className="une">
+          {" + "}
+        </i>
+      ) : (
+        <b key={i} className={/\p{L}{3}\s*\/\s*\p{L}{3}/u.test(x) ? "pila" : ""}>
+          {/\p{L}{3}\s*\/\s*\p{L}{3}/u.test(x)
+            ? x.split("/").map((y, k) => (
+                <span key={k}>
+                  {k > 0 && <span className="un34t-solo-voz"> / </span>}
+                  {y.trim()}
+                </span>
+              ))
+            : x.trim()}
+        </b>
+      ),
+    );
+  if (!/(^|\s)-\p{Lu}/u.test(t)) return <Rico t={t} />;
+  return t.split(", ").map((tramo, k) => (
+    <span key={k} className="grupo">
+      {k > 0 && (
+        <i className="une">
+          <span className="un34t-solo-voz">, </span>
+          <ArrowRightIcon strokeWidth={3} aria-hidden="true" />
+        </i>
+      )}
+      {tramo.split(/(-\p{Lu}+(?:\/-\p{Lu}+)*)/u).map((x, i) =>
+        i % 2 ? (
+          <b key={i} className={k ? "pone" : "quita"}>
+            {x}
+          </b>
+        ) : (
+          x.trim() && <span key={i}>{x}</span>
+        ),
+      )}
+    </span>
+  ));
+}
+
+
+/** Escena que abre un capítulo: un telón (abanico, puerta de luna o biombo), el título y la regla, que es la protagonista. */
 export function CabeceraCapitulo({ p, n, titulo, semilla }) {
-  if (!titulo && !p.regla) return null;
+  // Su lugar entre todos los capítulos de la clase: así nunca salen dos telones iguales seguidos
+  const cab = React.useRef(null);
+  const [orden, setOrden] = React.useState(semilla);
+  React.useLayoutEffect(() => {
+    setOrden([...cab.current.closest(".un34t-lectura").querySelectorAll(".un34t-cap__cab")].indexOf(cab.current));
+  }, [semilla]);
+  const quien = acompanante(p.tipo, orden);
+  const telon = TELONES[orden % 3];
+  const zh = titulo ? p.zh : "开始";
+  // «Usos principales de POR»: la palabra que se estudia, en grande
+  const clave = !p.regla && !titulo && (limpio(p.titulo).match(/(?<!\p{L})\p{Lu}{2,9}(?!\p{L})/u) || [])[0];
   return (
-    <header className="un34t-cap__cab" data-doble="">
-      <span className="un34t-cap__num" translate="no" aria-hidden="true">
-        {n + 1}
+    <header ref={cab} className="un34t-cap__cab" data-doble="" data-telon={telon} data-pieza={p.regla ? "regla" : clave ? "clave" : titulo ? undefined : "nada"}>
+      <span className={`un34t-telon ${telon}`} aria-hidden="true">
+        {telon === "luna" && <Luna />}
       </span>
-      <div>
-        {titulo && <h4>{titulo}</h4>}
-        {titulo && p.zh && (
-          <p className="zhx" lang="zh">
-            {limpio(p.zh)}
-          </p>
-        )}
-        {p.regla && (
-          <p className="un34t-cap__regla">
-            <Rico t={p.regla} />
-          </p>
+      <div className="un34t-cap__dintel">
+        <span className="un34t-cap__num" translate="no" aria-hidden="true">
+          {n + 1}
+        </span>
+        <div>
+          <h4>{titular(titulo || "Para empezar")}</h4>
+          {zh && (
+            <p className="zhx" lang="zh">
+              {limpio(zh)}
+            </p>
+          )}
+        </div>
+        {quien && (
+          <span className={`un34t-cap__quien ${quien[0]}`} aria-hidden="true">
+            <img src={quien[1]} alt="" loading="lazy" />
+          </span>
         )}
       </div>
-      <span className="un34t-cap__quien" data-tipo={p.tipo} aria-hidden="true">
-        <Acompanante tipo={p.tipo} semilla={semilla} />
-      </span>
+      {clave && (
+        <p className="un34t-cap__clave" style={{ "--p": clave.length }} aria-hidden="true">
+          {clave}
+        </p>
+      )}
+      {p.regla && (
+        <p className="un34t-cap__regla" style={{ "--p": p.regla.length }}>
+          <Formula t={p.regla} />
+        </p>
+      )}
     </header>
   );
 }
 
-/** Columna fija de las pantallas anchas: qué punto se lee, sus capítulos y Wukong. */
+/** Hilo de las pantallas anchas: una moneda por capítulo; el nombre sale al pasar por encima o al llegar con el teclado. */
 export function Guia({ caps, actual, onIr }) {
+  if (caps.length < 2) return null;
+  const aqui = caps.indexOf(actual);
+  const nombre = (c) => (c.p.titulo === c.t.titulo ? "Para empezar" : c.p.titulo);
   return (
-    <aside className="un34t-guia" aria-label="Índice del punto · 本节目录">
-      <div className="un34t-guia__tabla">
-      <h3>{actual.t.titulo}</h3>
-      {caps.length > 1 && (
-        <ol>
-          {caps.map((c) => (
-            <li key={c.id}>
-              <button type="button" aria-current={c === actual ? "true" : undefined} onClick={() => onIr(c)}>
-                <span aria-hidden="true">{c.num + 1}</span>
-                <b>{c.p.titulo === c.t.titulo ? "Para empezar" : c.p.titulo}</b>
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
-      </div>
-      <img src="./theme/bienvenida/mono.webp" alt="" aria-hidden="true" />
-    </aside>
+    <nav className="un34t-guia" aria-label="Índice del punto · 本节目录">
+      <ol>
+        {caps.map((c, i) => (
+          <li key={c.id} className={i < aqui ? "hecho" : ""}>
+            <button type="button" aria-label={`${c.num + 1}. ${nombre(c)}`} aria-current={c === actual ? "true" : undefined} onClick={() => onIr(c)}>
+              <span aria-hidden="true">{c.num + 1}</span>
+              <b aria-hidden="true">{nombre(c)}</b>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }

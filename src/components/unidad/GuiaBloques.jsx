@@ -1,9 +1,9 @@
 // v30 · Contenido de la Guía con jerarquía de estudio. Cada bloque de teoría se clasifica y se pinta a su manera:
-//   vocabulario → láminas con dibujo · «comer → ¡Come!» → cambio, con lo que cambia en rojo
-//   «"Buenos días" se usa…» y «término: definición» → la expresión en grande y debajo su uso
-//   frases/ejemplos → bocadillos con audio · conjugaciones «hable, hables…» → tabla de personas
-//   listas numeradas → pasos · resto → reglas, con las expresiones citadas resaltadas
-//   títulos → sección con sello · notas/errores/consejos → tablillas «Ojo · 注意»
+//   vocabulario → platos de porcelana con dibujo, o fichas de mahjong · «comer → ¡Come!» → de la seda a la laca, con lo que cambia marcado
+//   «"Buenos días" se usa…» y «término: definición» → rollo colgado: la expresión en seda y debajo su uso
+//   frases/ejemplos → bocadillos con audio · conjugaciones «hable, hables…» → botica, un cajón por persona
+//   listas numeradas → escalera · resto → tablillas de bambú atadas, con las expresiones citadas resaltadas
+//   tablas → celosía con greca · notas/errores/consejos → placas de laca «Ojo · 注意»
 // La traducción china sale del texto chino de la teoría («perro = 狗»). Doble toque → cara china (Volteable).
 import * as React from "react";
 import { ArrowRightIcon, CheckIcon, LightbulbIcon, TriangleAlertIcon, Volume2Icon } from "lucide-react";
@@ -111,7 +111,7 @@ function FichaVocab({ x, tr, i, placa }) {
       aria-label={`${palabra}. Toca para escuchar`}
       es={
         <span className="un34t-ficha__in">
-          {color ? <i className="un34t-color" style={{ "--tono": color }} aria-hidden="true" /> : emoji && <Emoji3D emoji={emoji} size={placa ? 40 : 84} />}
+          {color ? <i className="un34t-color" style={{ "--tono": color }} aria-hidden="true" /> : emoji ? <Emoji3D emoji={emoji} size={placa ? 44 : 96} /> : !placa && <i className="un34t-inicial" aria-hidden="true" translate="no">{palabra.replace(/^[¡¿]/, "").charAt(0)}</i>}
           <span className="un34t-ficha__txt">
             <b>{palabra}</b>
             {notas.map((n) => (
@@ -135,7 +135,7 @@ function FichaVocab({ x, tr, i, placa }) {
 /** Conversación: en pantallas anchas, los dos personajes en pie a los lados; en las demás, su cara junto a cada frase. */
 export function Dialogo({ children }) {
   return (
-    <div className="un34t-escenario">
+    <div className="un34t-escenario" data-n={Math.min(3, React.Children.count(children))}>
       <i className="un34t-actor a" aria-hidden="true" />
       <div className="gx-grid un34t-dialogo">{children}</div>
       <i className="un34t-actor b" aria-hidden="true" />
@@ -185,7 +185,7 @@ function Cambio({ x, tr, z, i }) {
   return (
     <Volteable
       cara="un34t-cambio"
-      style={{ "--i": i }}
+      style={{ "--i": i, "--c": Math.max(de.length, a.length) }}
       onToque={() => speak(a)}
       aria-label={`${de} → ${a}. Toca para escuchar`}
       es={
@@ -200,7 +200,9 @@ function Cambio({ x, tr, z, i }) {
               </>
             )}
           </span>
-          <ArrowRightIcon size={22} strokeWidth={2.6} aria-hidden="true" />
+          <span className="un34t-moneda" aria-hidden="true">
+            <ArrowRightIcon size={22} strokeWidth={3} />
+          </span>
           <b>
             {suelta ? (
               a
@@ -230,7 +232,7 @@ function TiraConj({ x, tr }) {
   const seis = formas.length === 6;
   const term = formas.every((f) => f.startsWith("-"));
   return (
-    <div className={`gx-conj ${term ? "terminaciones" : ""}`} data-doble="">
+    <div className={`gx-conj ${term ? "terminaciones" : ""}`} data-doble="" style={{ "--c": Math.max(...formas.map((f) => f.length)) }}>
       {formas.map((f, k) => (
         <button key={k} type="button" className="gx-conj-celda" style={{ "--i": k }} onClick={() => !term && speak(f)} tabIndex={term ? -1 : 0}>
           {seis && <small>{PERSONAS[k]}</small>}
@@ -254,6 +256,9 @@ function ResaltaFinal({ f }) {
 }
 
 function Paso({ x, z, n }) {
+  // «Título: explicación» y «un ejemplo / otro ejemplo»: el título en grande y cada ejemplo en su renglón
+  const [, titulo, resto] = String(x.raw ?? x.term).match(/^([^:"«“]{3,60}):\s(.+)$/) || [null, "", String(x.raw ?? x.term)];
+  const lineas = titulo ? renglones(resto) : null;
   return (
     <Volteable
       cara="gx-paso"
@@ -264,7 +269,20 @@ function Paso({ x, z, n }) {
             {n + 1}
           </span>
           <span className="gx-paso-txt">
-            <Rico t={x.raw ?? x.term} />
+            {titulo && (
+              <b className="un34t-paso__tit">
+                <Rico t={titulo} />
+              </b>
+            )}
+            {lineas ? (
+              lineas.map((l) => (
+                <span key={l} className="un34t-renglon">
+                  <Rico t={l} />
+                </span>
+              ))
+            ) : (
+              <Rico t={resto} />
+            )}
             {x.sub?.length > 0 && (
               <ul className="ud-sub">
                 {x.sub.map((s, k) => (
@@ -300,13 +318,14 @@ function Definicion({ x: item, tr, z, i }) {
   return (
     <Volteable
       cara="un34t-uso"
-      style={{ "--i": i }}
+      style={{ "--i": i, "--p": Math.max(...limpio(x.term).split(/[\s/]+/).map((w) => w.length)) }}
       onToque={() => {
         speak(tocada.current || sinParentesis(x.term).replace(/\s*[+[].*$/, ""));
         tocada.current = null;
       }}
       es={
         <span className="un34t-uso__in">
+          <i className="un34t-varilla" aria-hidden="true" />
           <b>
             <Rico t={x.term} />
           </b>
@@ -332,6 +351,7 @@ function Definicion({ x: item, tr, z, i }) {
             )}
             {tr && x.def && !HAN.test(x.def) && <small className="zhx" lang="zh">{tr}</small>}
           </span>
+          <i className="un34t-varilla" aria-hidden="true" />
         </span>
       }
       zh={z ? <span className="un34t-uso__in">{limpio(z.raw ?? z.term)}</span> : null}
@@ -395,8 +415,8 @@ function Vineta({ x, z }) {
   );
 }
 
-// Celda de tabla: terminaciones «-amos» y negritas en rojo
-const Celda = ({ c }) => (/^-[a-záéíóúñ]+$/i.test(c) ? <span className="ud-term">{c}</span> : <Rico t={c} />);
+// Celda de tabla: terminaciones «-amos» y negritas en rojo; «¡Haz!», que es lo que se aprende, en grande
+const Celda = ({ c }) => (/^¡[^!\s]+!$/.test(limpio(c)) ? <b className="un34t-estrella">{limpio(c)}</b> : /^-[a-záéíóúñ]+$/i.test(c) ? <span className="ud-term">{c}</span> : <Rico t={c} />);
 export function TablaConj({ filas }) {
   if (!filas?.length) return null;
   const [cab, ...cuerpo] = filas;
@@ -459,7 +479,7 @@ function Pares({ items, trs }) {
   return (
     <div className="gx-pares">
       {items.map((x, i) => (
-        <div key={i} className={`gx-par ${x.def ? "" : "solo"}`} style={{ "--i": i }}>
+        <div key={i} className={`gx-par ${x.def ? "" : "solo"}`} style={{ "--i": i, "--c": Math.max(...limpio(x.term).split(/\s+/).map((w) => w.length)) }}>
           <b>
             <Rico t={x.term} />
           </b>
@@ -478,7 +498,8 @@ function Pares({ items, trs }) {
 // «VERBOS -ER: quita la -ER, añade -E» → título y regla
 export function partirTitulo(t) {
   const m = limpio(t).match(/^([^:]{3,44}):\s+(.{4,})$/);
-  return m ? [frase(m[1]), m[2].charAt(0).toUpperCase() + m[2].slice(1)] : [frase(t), null];
+  // «Verbos regulares (ej: HABLAR)»: los dos puntos de dentro del paréntesis no separan nada
+  return m && !/\([^)]*$/.test(m[1]) ? [frase(m[1]), m[2].charAt(0).toUpperCase() + m[2].slice(1)] : [frase(t), null];
 }
 function Titulo({ t }) {
   const [titulo, regla] = partirTitulo(t);
@@ -600,7 +621,7 @@ function Bloque({ b, z, ctx }) {
       return (
         <ol className="gx-grid gx-pasos">
           {b.items.map((x, k) => (
-            <li key={k}>
+            <li key={k} style={{ "--i": Math.min(k, 6) }}>
               <Paso x={x} z={zi(k)} n={x.n ? x.n - 1 : (b.inicio || 0) + k} />
             </li>
           ))}
