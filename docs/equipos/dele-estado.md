@@ -10,3 +10,9 @@ Coordinadora: session_01BaUMs1SpEkTTfZ6sNF53Kh (send_message de claude-code-remo
 - rollos: corrigiendo. mi-dele: corrigiendo (7,5 uso). diagnóstico: en construcción (agente a80b6f9bb4d708553).
 - generador: revisado (móvil 7, tableta 7,5); FALTA enviar correcciones a aa9d125b25b5d1b69 cuando se libere un hueco (máx. 3 agentes):
   1 móvil: tubo entero visible en reposo (escenario ~340 px o tubo más pequeño y alto), compactar formatos/destrezas. 2 final: palillo entero y centrado, fondo casi opaco, halo; destrezas y minutos escritos; pasa solo al examen. 3 tableta vertical: tubo arriba a todo el ancho (~40 %), controles debajo, sin hueco. 4 acciones secundarias como fichas táctiles, enlaces como botones. 5 contador con reparto real por nivel (● A1 13 ● B1 12) y «5/23» → «5 de 23 unidades». 6 móvil: tubo volcado no se sale, sin sombra huérfana, sin texto invertido; título de la barra recortado «Generador de exáme…» (acortar solo si el título lo pone la pantalla).
+
+## Revisión 2 (02:30)
+- PASAN: /examenes, /examenes-nivel, /mi-dele (visual 9, salto 9,5). Commit propio.
+- En curso: generador (correcciones), diagnóstico (construcción), /oficial y /oficial/:nivel (agente a79f4a1df51d7423f).
+- Mejoras menores apuntadas: Mi progreso sin datos con menos opciones a la vez; fila «Incluye» en una línea en móvil; no repetir título bajo el rollo.
+- Falta: sala de examen (OficialExamPage, ExamDetailPage, SalaExamen) y resultado sellado; traducir.mjs.
