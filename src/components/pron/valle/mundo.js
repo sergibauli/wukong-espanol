@@ -75,7 +75,7 @@ void main() {
   vP = p; vQ = q; vH = h; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
 }`;
 const MONTE_F = `
-uniform sampler2D uRoca, uRuido; uniform vec4 uCaja; uniform float uCanal, uT, uAv, uOla, uAnimo, uHay, uNivel; varying vec3 vN, vP; varying vec2 vQ; varying float vH;
+uniform sampler2D uRoca, uRuido; uniform vec4 uCaja; uniform sampler2D uPerfil; uniform float uCanal, uT, uAv, uOla, uAnimo, uHay, uNivel, uEncaja; varying vec3 vN, vP; varying vec2 vQ; varying float vH;
 void main() {
   if (vH < .006) discard; float falda = smoothstep(.0, .16, vH);
   float y = (vP.y - uCaja.y) / uCaja.w, bruma = texture2D(uRuido, vec2(vQ.x * 1.4 - uT * .02, y * .5 + uT * .01)).r, pie = smoothstep(.02, .36, y - (bruma - .35) * .30) * falda;
@@ -94,6 +94,8 @@ void main() {
     col = mix(col, vec3(.17, .29, .15) * (.5 + 1.2 * dif) * (.6 + g2), musgo * .72);
     col += vec3(1., .72, .36) * contra * (.30 + .5 * uNivel);
     float ola = exp(-pow((vQ.x - uOla) * 7., 2.)); col += vec3(1., .78, .36) * ola * (.45 + .8 * r.r);
+    vec4 pf = texture2D(uPerfil, vec2(vQ.x, .5)); float igual = exp(-pow((pf.r - pf.g) * 8., 2.)) * smoothstep(.05, .15, pf.r), sobra = smoothstep(.12, .4, pf.a - pf.b);
+    col += (vec3(.45, 1., .62) * igual * .55 + vec3(1., .16, .06) * sobra * .9) * uEncaja * (.35 + .65 * y);
     col = mix(col, vec3(dot(col, vec3(.33))) * vec3(.80, .84, .92), max(0., -uAnimo) * .35);
   }
   // por donde suena, la roca se enciende y deja estela
@@ -137,7 +139,7 @@ void main() {
   float a = smoothstep(.0, .34, d - .34 + (techo - vUv.y) * 1.25), lz = clamp((d - d2) * 3.2 + .55, 0., 1.);
   vec3 col = mix(vec3(.47, .66, .71), vec3(1., .93, .84), lz) + vec3(1., .66, .36) * pow(lz, 3.) * .20 * smoothstep(-.2, .6, vUv.y - techo + .7);
   col = mix(col, col * vec3(.74, .80, .9), max(0., -uAnimo));
-  gl_FragColor = vec4(col, a * uAlfa * smoothstep(1., .82, vUv.y));
+  gl_FragColor = vec4(col, a * uAlfa * smoothstep(1., .82, vUv.y) * smoothstep(0., .16, vUv.y) * smoothstep(0., .07, vUv.x) * smoothstep(1., .93, vUv.x));
 }`;
 
 // Viento: el aire sin voz, en ráfagas; cada hebra mira cuánto aire hubo en su instante
@@ -173,6 +175,24 @@ void main() {
   if (vTipo < .5) a = exp(-r * r * 9.) + exp(-r * r * 40.); else if (vTipo < 1.5) a = smoothstep(1., .86, length(vec2(vUv.x, vUv.y + .35 * vUv.x * vUv.x))); else if (vTipo < 2.5) a = exp(-r * r * 3.2) * .5; else a = smoothstep(1., .9, max(abs(vUv.x) + abs(vUv.y) * .5, abs(vUv.y)));
   if (a < .01 || r > 1.4) discard;
   gl_FragColor = vec4(vC.rgb * (vTipo > .5 && vTipo < 1.5 ? .78 + .4 * vUv.y : 1.) + (vTipo < .5 ? exp(-r * r * 40.) * .6 : 0.), min(1., a) * vC.a * smoothstep(1.4, 1., r));
+}`;
+
+// Faroles de papel que flotan al fondo
+const FAROL_V = `
+uniform float uT, uSube, uAncho; attribute vec4 s; varying vec2 vUv; varying float vL;
+void main() {
+  vUv = uv * 2. - 1.; float z = -2. - 5. * s.z, t = uT * (.06 + .05 * s.y) + s.x * 20.; vL = .75 + .25 * sin(uT * (2. + s.x * 3.) + s.y * 40.);
+  vec3 q = vec3((s.x - .5) * uAncho * (1. - z * .05) + sin(t * 3.) * .35, .6 + 3.9 * s.y + sin(t * 4.) * .16, z);
+  float r = .16 + .1 * s.x; vec2 u = vUv * r * vec2(1.5, 1.7); float g = sin(t * 5.) * .12; u = mat2(cos(g), -sin(g), sin(g), cos(g)) * u;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(q + vec3(u, 0.) - vec3(0., (1. - uSube) * step(s.w, .5) * 4., 0.), 1.);
+}`;
+const FAROL_F = `
+varying vec2 vUv; varying float vL;
+void main() {
+  vec2 p = vUv * vec2(1.5, 1.7); float an = mix(.50, .66, smoothstep(-.9, .7, p.y)), c = smoothstep(an + .05, an - .03, abs(p.x)) * smoothstep(-.95, -.88, p.y) * smoothstep(.98, .8, p.y + abs(p.x) * .25);
+  vec3 papel = mix(vec3(1., .86, .42), vec3(.90, .24, .10), smoothstep(-1., .9, p.y)) * (.75 + .4 * vL) * (1. - .22 * smoothstep(.06, .0, abs(abs(p.x) - an * .5)));
+  float halo = exp(-dot(vUv, vUv) * 3.2) * .42 * vL * smoothstep(1., .7, length(vUv));
+  gl_FragColor = vec4(mix(vec3(1., .72, .32), papel, c), max(c, halo));
 }`;
 
 // Grullas: cuerpo, cuello, patas y dos alas que baten
@@ -211,13 +231,13 @@ function geoGrulla() {
 }
 
 export class Mundo {
-  constructor(lienzo, { alListo, movil } = {}) {
+  constructor(lienzo, { alListo, alFallar, movil } = {}) {
     const r = (this.r = new WebGLRenderer({ canvas: lienzo, alpha: true, antialias: !movil, powerPreference: "high-performance" }));
     r.setClearColor(0, 0);
     this.lienzo = lienzo; this.escena = new Scene(); this.cam = new PerspectiveCamera(38, 1, 0.5, 80);
     this.t = 0; this.W = this.H = 0; this.dpr = Math.min(movil ? 1.6 : 1.5, window.devicePixelRatio || 1); this.lento = 0; this.pintados = 0;
     this.nivel = 0; this.animo = 0; this.brillo = 0; this.traza = 0; this.ola = 9; this.golpeCam = new Vector3(); this.raton = new Vector2(); this.mira = new Vector2(); this.entra = 0; this.viaje = 0; this.frente = 0;
-    this.basura = []; const tl = new TextureLoader(), foto = (u, f) => { const t = tl.load(u, f); t.wrapS = t.wrapT = ClampToEdgeWrapping; this.basura.push(t); return t; };
+    this.basura = []; const tl = new TextureLoader(), foto = (u, f) => { const t = tl.load(u, f, undefined, f && alFallar); t.wrapS = t.wrapT = ClampToEdgeWrapping; this.basura.push(t); return t; };
     this.foto = foto; this.alListo = alListo;
     const ruido = hacerRuido(), roca = foto("./theme/valle/roca.webp"); roca.wrapS = roca.wrapT = RepeatWrapping;
     this.datos = new Uint16Array(N * 4); this.pf = new DataTexture(this.datos, N, 1, RGBAFormat, HalfFloatType); this.pf.magFilter = this.pf.minFilter = LinearFilter; this.pf.needsUpdate = true;
@@ -231,11 +251,12 @@ export class Mundo {
     const malla = new PlaneGeometry(1, 1, movil ? 200 : 255, movil ? 34 : 48), lin = new BufferGeometry(), lp = [], ll = [], li = [];
     for (let i = 0; i < N * 2; i++) { const x = i / (N * 2 - 1); lp.push(x, 0, 0, x, 0, 0); ll.push(-1, 1); if (i) li.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }
     lin.setAttribute("position", new BufferAttribute(new Float32Array(lp), 3)); lin.setAttribute("lado", new BufferAttribute(new Float32Array(ll), 1)); lin.setIndex(li);
-    const monte = (canal, orden) => pieza(malla, MONTE_V, MONTE_F, { uRoca: { value: roca }, uCanal: { value: canal }, uHondoZ: { value: 1.7 }, uAv: { value: -1 }, uOla: { value: 9 }, uHay: { value: 1 }, uGolpe: { value: 0 } }, orden, { side: DoubleSide, depthWrite: true });
+    this.uEncaja = { value: 0 }; const monte = (canal, orden) => pieza(malla, MONTE_V, MONTE_F, { uRoca: { value: roca }, uCanal: { value: canal }, uHondoZ: { value: 1.7 }, uAv: { value: -1 }, uOla: { value: 9 }, uHay: { value: 1 }, uEncaja: this.uEncaja } , orden, { side: DoubleSide, depthWrite: true });
     const linea = (canal, orden, g) => pieza(lin, LINEA_V, LINEA_F, { uCanal: { value: canal }, uGrueso: { value: g }, uTraza: { value: 0 }, uAv: { value: -1 }, uHay: { value: 1 } }, orden, { depthTest: false, side: DoubleSide });
     this.mModelo = monte(0, 2); this.mMia = monte(1, 4); const kz = (D + 2.4) / D; this.mModelo.position.z = -2.4; this.mModelo.scale.set(kz, kz, 1); this.mMia.onBeforeRender = (q) => q.clearDepth(); this.lMia = linea(1, 5, 7); this.lModelo = linea(0, 7, 13);
     const nube = (z, orden, esc, vel, sem, alfa, borde) => { const m = pieza(new PlaneGeometry(1, 1), PLANO, NUBE_F, { uEsc: { value: new Vector2(...esc) }, uVel: { value: vel }, uSem: { value: sem }, uAlfa: { value: alfa }, uBorde: { value: borde } }, orden, { depthTest: false }); m.position.z = z; return m; };
     this.nubes = [nube(-0.9, 3, [0.62, 0.2], 0.006, 0.13, 0.7, 0.46), nube(1.5, 8, [0.5, 0.2], 0.010, 0.51, 0.94, 0.45), nube(3.2, 10, [0.36, 0.17], 0.017, 0.83, 0.92, 0.2)];
+    if (movil) this.nubes[0].visible = false; // una capa menos que pintar
     // viento
     const cuadro = new PlaneGeometry(1, 1, 8, 1), inst = (n) => { const g = new InstancedBufferGeometry(); g.index = cuadro.index; g.setAttribute("position", cuadro.attributes.position); g.setAttribute("uv", cuadro.attributes.uv); g.instanceCount = n; return g; };
     const nv = movil ? 170 : 280, gv = inst(nv), s = new Float32Array(nv * 4);
@@ -249,6 +270,9 @@ export class Mundo {
     gg.setAttribute("position", new BufferAttribute(new Float32Array(g.p), 3)); gg.setAttribute("ala", new BufferAttribute(new Float32Array(g.ala), 1)); gg.setAttribute("tinta", new BufferAttribute(new Float32Array(g.ti), 1)); gg.instanceCount = this.ng;
     this.gd = new InstancedBufferAttribute(new Float32Array(this.ng * 4), 4).setUsage(DynamicDrawUsage); this.gv = new InstancedBufferAttribute(new Float32Array(this.ng * 4), 4).setUsage(DynamicDrawUsage); gg.setAttribute("donde", this.gd); gg.setAttribute("vuelo", this.gv);
     this.grullas = pieza(gg, GRULLA_V, GRULLA_F, {}, 1, { side: DoubleSide, transparent: true, depthTest: false }); this.salen = Array.from({ length: 8 }, () => null);
+    // faroles del cielo: uno por sílaba dominada; el último sube desde la cima
+    this.nf = 114; const gf = inst(this.nf), sf = new Float32Array(this.nf * 4); for (let i = 0; i < this.nf; i++) sf.set([az(i * 9.1 + 3), az(i * 4.3 + 8), az(i * 2.7 + 1), i], i * 4);
+    gf.setAttribute("s", new InstancedBufferAttribute(sf, 4)); gf.instanceCount = 0; this.faroles = pieza(gf, FAROL_V, FAROL_F, { uSube: { value: 1 }, uAncho: { value: 16 } }, 1, { depthTest: false });
     // pinos
     this.pinos = Array.from({ length: 7 }, (_, i) => { const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: foto(`./theme/valle/pino${(i % 3) + 1}.webp`), transparent: true, depthWrite: false, depthTest: false })); m.geometry.translate(i % 2 ? -0.14 : 0.14, 0.47, 0); if (i % 2) m.scale.x = -1; m.renderOrder = 5; m.visible = false; this.escena.add(m); return m; });
     this.alMover = (e) => this.raton.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
@@ -263,17 +287,17 @@ export class Mundo {
       this.W = W; this.H = H; this.dprPuesta = this.dpr; this.r.setPixelRatio(this.dpr); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.u.uPantalla.value.set(W, H);
       const alto = W / H < 0.9, f = this.fondo.material.uniforms;
       if (this.alto !== alto) {
-        this.alto = alto; const n = alto ? "-movil" : ""; let quedan = 2; const ya = () => { if (!--quedan) (this.fondo.visible = true), this.alListo?.(); };
+        this.alto = alto; for (const x of [f.uFoto.value, f.uHondo.value]) if (x) (x.dispose(), this.basura.splice(this.basura.indexOf(x), 1)); const n = alto ? "-movil" : ""; let quedan = 2; const ya = () => { if (!--quedan) (this.fondo.visible = true), (this.listo = true), (this.entra = 0), this.alListo?.(); };
         f.uFoto.value = this.foto(`./theme/valle/fondo${n}.webp`, ya); f.uHondo.value = this.foto(`./theme/valle/hondo${n}.webp`, ya); f.uSol.value.set(alto ? 0.815 : 0.655, 1 - (alto ? 0.304 : 0.266));
       }
       const ri = alto ? 960 / 2080 : 1.6, rl = W / H, k = 0.93; f.uRazon.value = ri;
       const sx = Math.min(1, rl / ri) * k, sy = Math.min(1, ri / rl) * k; f.uCubre.value.set(0.5, 0.5 + (1 - sy) * (alto ? 0.12 : 0.02), sx, sy);
-      const ancho = (10 * W) / H; this.nubes.forEach((m, i) => { const e = (D - m.position.z + 1.5) / D; m.scale.set(ancho * e * 1.25, [4.2, 3.7, 3][i] * (alto ? 0.8 : 1), 1); });
+      const ancho = (10 * W) / H; this.faroles.material.uniforms.uAncho.value = ancho * 1.25; this.nubes.forEach((m, i) => { const e = (D - m.position.z + 1.5) / D; m.scale.set(ancho * e * 1.75, [4.2, 4.4, 4.2][i] * (alto ? 0.8 : 1), 1); });
     }
     const p = 10 / H, x = (caja.x - W / 2) * p, base = (H / 2 - (caja.y + caja.h * 0.95)) * p, w = caja.w * p, h = caja.h * 0.84 * p;
     this.u.uCaja.value.set(x, base, w, h); this.p = p; this.caja = caja;
     this.mModelo.material.uniforms.uHondoZ.value = this.mMia.material.uniforms.uHondoZ.value = Math.min(2.3, h * 0.62);
-    this.nubes.forEach((m, i) => { m.position.y = base + [0.55, 0.05, -0.75][i] * (this.alto ? 0.75 : 1); });
+    this.nubes.forEach((m, i) => { m.position.y = base + [0.55, 0.05, -0.55][i] * (this.alto ? 0.75 : 1); });
     const an = this.nubes[1].scale.x; this.u.uTramo.value.set((x + an / 2) / an, w / an);
     const fondoY = (H / 2) * -p; this.bajo = base - fondoY; // en el teléfono las montañas acaban por encima de la tablilla
     return true;
@@ -296,7 +320,21 @@ export class Mundo {
       if (k % 2) this.lanzar(this.luces, x, y, 0.5, (Math.random() - 0.5) * 6, 1 + Math.random() * 5, Math.random() * 2, 0.9 + Math.random(), 1, 0.72, 0.28, 0.9, 0.1 + Math.random() * 0.14, 0);
     }
     this.salen.forEach((_, i) => { const u = cimas.length ? cimas[i % cimas.length] : 0.3 + i * 0.06, [x, y] = this.cresta(1, u); this.salen[i] = { t: -i * 0.13, x: x + (Math.random() - 0.5), y: y + 0.1, z: -0.5 - Math.random(), vx: 1.1 + Math.random() * 1.3, f: Math.random() * 6 }; });
-    this.brote = { t: 0, cimas };
+    this.brote = { t: 0, cimas }; this.fiesta = this.t;
+    if (grande) this.sube = this.t;
+  }
+  /** Va por buen camino: la ola de oro, sin fiesta. */
+  animar() { this.ola = -0.25; this.brillo = Math.max(this.brillo, 0.6); for (let k = 0; k < 46; k++) { const [x, y] = this.cresta(1, k / 46); this.lanzar(this.luces, x, y, 0.4, (Math.random() - 0.5) * 1.6, 0.8 + Math.random() * 2, 0.4, 0.9 + (k / 46) + Math.random() * 0.5, 1, 0.74, 0.3, 0.8, 0.05 + Math.random() * 0.08, 0); } }
+  /** Tras oír las dos voces: brilla en jade lo que coincide y en rojo donde sobró aire. */
+  encajar() { this.junta = this.t; }
+  /** El Rey Mono salta de cima en cima y se queda en la más alta (px del lienzo), o null. */
+  brinco() {
+    const s = this.t - (this.fiesta ?? -99) - 0.5, c = this.brote?.cimas || [];
+    if (s < 0 || !c.length) return null;
+    const alta = c.reduce((a, b) => (this.meta[1][Math.round(b * (N - 1))] > this.meta[1][Math.round(a * (N - 1))] ? b : a)), ruta = [1.05, ...c.filter((q) => q !== alta).sort((a, b) => b - a), alta], paso = 0.42, i = Math.min(ruta.length - 2, Math.floor(s / paso)), f = Math.min(1, s / paso - i), u = ruta[i] + (ruta[i + 1] - ruta[i]) * f;
+    if (i === ruta.length - 2 && f >= 1 && this.clava !== this.fiesta) { this.clava = this.fiesta; this.golpeCam.y = -0.22; const [x, y] = this.cresta(1, alta); for (let k = 0; k < 40; k++) { const a = (k / 40) * 6.283; this.lanzar(this.luces, x, y, 0.5, Math.cos(a) * 4.2, Math.sin(a) * 1.7 + 0.6, 0.6, 0.8, 1, 0.78, 0.36, 0.95, 0.12, 0); } }
+    const p0 = this.enPantalla(1, Math.min(1, ruta[i])), p1 = this.enPantalla(1, ruta[i + 1]), k = f * f * (3 - 2 * f);
+    return [p0[0] + (p1[0] - p0[0]) * k + (ruta[i] > 1 ? (1 - k) * 40 : 0), p0[1] + (p1[1] - p0[1]) * k - Math.sin(Math.PI * f) * this.H * 0.09, u];
   }
   /** Falla: ráfaga roja, piedras que se desprenden y el cielo se enfría un momento. */
   tropezar() {
@@ -308,7 +346,7 @@ export class Mundo {
     const x = (bx - this.W / 2) * this.p, y = (this.H / 2 - by) * this.p, [tx, ty] = this.cresta(canal, u), n = 3 + Math.round(fuerza * 5);
     for (let k = 0; k < n; k++) { const v = 1.5 + Math.random() * 0.5, a = (Math.random() - 0.5) * 1.5; this.lanzar(this.luces, x, y, 0.8, (tx - x) * v * 0.98, (ty - y) * v + a, (Math.random() - 0.5) * 0.8, 0.75 + Math.random() * 0.5, 1, 0.76 + Math.random() * 0.15, 0.34, 0.95, 0.07 + Math.random() * 0.13 * (0.4 + fuerza), 0); }
   }
-  cambiar() { this.traza = 0; this.brote = null; this.viaje = 1; this.salen.fill(null); this.pinos.forEach((p) => (p.visible = false)); }
+  cambiar() { this.traza = 0; this.fiesta = -99; this.junta = undefined; this.brote = null; this.viaje = 1; this.salen.fill(null); this.pinos.forEach((p) => (p.visible = false)); }
   cimas(canal) { const h = this.meta[canal], r = []; for (let i = 6; i < N - 6; i++) if (h[i] > 0.28 && h[i] >= Math.max(h[i - 3], h[i + 3], h[i - 6], h[i + 6]) && (!r.length || i / N - r[r.length - 1] > 0.085)) r.push(i / N); return r.slice(0, 7); }
 
   /** Un fotograma. e: { modelo, mia, total, am, au (s o null), directo, animo, golpes, nivel } */
@@ -317,7 +355,7 @@ export class Mundo {
     const t = this.t, k = (v) => 1 - Math.exp(-dt * v), u = this.u, [M, Y, AM, AY] = this.meta;
     const pon = (o, H, A, detalle) => {
       if (!o) { H.fill(0); A.fill(0); return; }
-      const q = e.golpes ? o : sinHuecos(o), h = perfil(q, N, e.total, detalle);
+      const q = e.golpes ? o : sinHuecos(o, e.una), h = perfil(q, N, e.total, detalle);
       for (let i = 0; i < N; i++) { H[i] = h[i]; const kk = Math.round(o.a + (i / N) * e.total * POR_S); let a = 0; for (let j = -2; j <= 2; j++) a = Math.max(a, kk + j > o.b ? 0 : q.aire[kk + j] || 0); A[i] = a; }
     };
     if (e.modelo !== this.eraM || e.total !== this.eraT) { pon(e.modelo, M, AM, 0.45); if (e.modelo !== this.eraM) this.desde[0] = t; }
@@ -344,11 +382,14 @@ export class Mundo {
     // cámara: entra volando entre las nubes, respira, sigue al ratón, se acerca con la voz
     const en = 1 - (1 - this.entra) ** 3, g = this.golpeCam; g.multiplyScalar(Math.exp(-dt * 1.5)); this.mira.x += (this.raton.x - this.mira.x) * k(2.5); this.mira.y += (this.raton.y - this.mira.y) * k(2.5);
     const sc = this.sacude ? Math.sin(t * 55) * 0.10 * this.sacude : 0, ampl = this.alto ? 0.5 : 1;
-    const cx = (Math.sin(t * 0.21) * 0.26 + this.mira.x * 0.55) * ampl + g.x + sc + this.viaje * 1.5 * ampl, cy = (Math.sin(t * 0.17 + 1) * 0.12 - this.mira.y * 0.28) * ampl + (1 - en) * 2.6 + sc * 0.6, cz = (1 - en) * 7 + g.z - this.nivel * 0.35;
+    this.sigue = (this.sigue || 0) + ((va >= 0 && this.nivel > 0.02 ? 1 : 0) - (this.sigue || 0)) * k(1.6); const [fx] = this.cresta(0, Math.min(1, this.frente)); this.fx = (this.fx ?? fx) + (fx - (this.fx ?? fx)) * k(3);
+    const cx = this.sigue * (this.fx - u.uCaja.value.x - u.uCaja.value.z / 2) * 0.3 + (Math.sin(t * 0.21) * 0.26 + this.mira.x * 0.55) * ampl + g.x + sc + this.viaje * 1.5 * ampl, cy = (Math.sin(t * 0.17 + 1) * 0.12 - this.mira.y * 0.28) * ampl + (1 - en) * 2.6 + sc * 0.6 + g.y, cz = (1 - en) * 7 + g.z - this.nivel * 0.3 - this.sigue * 0.55;
     this.cam.position.set(cx, cy, D + cz); this.cam.lookAt(cx * 0.35, cy * 0.35, 0); 
     const f = this.fondo.material.uniforms; f.uMira.value.set(cx * 0.013, cy * 0.013); f.uZoom.value = 1 + Math.max(-0.045, -cz * 0.013) + (1 - en) * 0.0; f.uBrillo.value = this.brillo; if (this.fondo.visible) f.uAlfa.value = Math.min(1, f.uAlfa.value + dt * 2);
+    const j = this.junta === undefined ? 9 : t - this.junta; this.uEncaja.value = j < 3 ? Math.sin(Math.PI * Math.min(1, j / 3)) ** 0.6 : 0;
+    this.faroles.geometry.instanceCount = Math.min(this.nf, e.luces || 0); this.faroles.material.uniforms.uSube.value = this.sube === undefined ? 1 : Math.min(1, (t - this.sube) / 5);
     // pinos
-    if (this.brote) { this.brote.t += dt; const c = u.uCaja.value; this.pinos.forEach((p, i) => { const q = this.brote.cimas[i]; p.visible = q !== undefined; if (!p.visible) return; const s = Math.max(0, this.brote.t - 0.25 - q * 0.8) / 0.75, el = s >= 1 ? 1 : 1 - Math.pow(2, -9 * s) * Math.cos(s * 8.5), [x, y] = this.cresta(1, q), h = Math.min(1.25, c.w * 0.3) * (0.8 + az(i + 3) * 0.45) * Math.max(0, s ? el : 0); p.position.set(x, y - 0.05, 0.1); p.scale.set((i % 2 ? -1 : 1) * h, h, 1); p.rotation.z = Math.sin(t * 1.3 + i * 2) * 0.03; }); }
+    if (this.brote) { this.brote.t += dt; const c = u.uCaja.value; this.pinos.forEach((p, i) => { const q = this.brote.cimas[i]; p.visible = q !== undefined && !(this.brote.cimas.length > 1 && this.meta[1][Math.round(q * (N - 1))] >= Math.max(...this.brote.cimas.map((z) => this.meta[1][Math.round(z * (N - 1))]))); if (!p.visible) return; const s = Math.max(0, this.brote.t - 0.25 - q * 0.8) / 0.75, el = s >= 1 ? 1 : 1 - Math.pow(2, -9 * s) * Math.cos(s * 8.5), [x, y] = this.cresta(1, q), h = Math.min(1.25, c.w * 0.3) * (0.8 + az(i + 3) * 0.45) * Math.max(0, s ? el : 0); p.position.set(x, y - 0.05, 0.1); p.scale.set((i % 2 ? -1 : 1) * h, h, 1); p.rotation.z = Math.sin(t * 1.3 + i * 2) * 0.03; }); }
     // grullas: tres pasan de lejos; las demás salen de las cimas al acertar
     const ancho = (10 * this.W) / this.H, gd = this.gd.array, gv = this.gv.array;
     for (let i = 0; i < this.ng; i++) {
@@ -365,7 +406,7 @@ export class Mundo {
   enPantalla(canal, x01) { const [x, y] = this.cresta(canal, x01), v = (this._v ??= new Vector3()).set(x, y, 0.1).project(this.cam); return [(v.x * 0.5 + 0.5) * this.W, (0.5 - v.y * 0.5) * this.H]; }
 
   /** Baja la nitidez si el equipo no da más. Devuelve true si ni así llega. */
-  medirRitmo(ms) { this.lento = this.lento * 0.94 + ms * 0.06; if (this.pintados > 45 && this.lento > 30 && this.pintados - (this.ajuste || 0) > 45) { this.ajuste = this.pintados; if (this.dpr > 0.8) this.dpr = Math.max(0.7, this.dpr * 0.75); else return this.lento > 75; } return false; }
+  medirRitmo(ms) { this.lento = this.lento * 0.94 + ms * 0.06; if (this.listo && this.pintados > 90 && this.lento > 40 && this.pintados - (this.ajuste || 0) > 45) { this.ajuste = this.pintados; if (this.dpr > 0.8) this.dpr = Math.max(0.7, this.dpr * 0.75); else return this.lento > 75; } if (this.listo && this.lento < 15 && this.ajuste && !this.subio && this.pintados - this.ajuste > 400) (this.subio = true), (this.dpr = Math.min(1.5, this.dpr / 0.75)); return false; }
 
   destruir() {
     window.removeEventListener("pointermove", this.alMover);

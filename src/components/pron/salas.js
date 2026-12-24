@@ -2,6 +2,17 @@
 // Cada sala tiene su forma de tarjeta (abanico, bambú, tambor, campana, montaña, linterna), su color y su escena.
 export const SALAS = [
   {
+    id: "vocales",
+    es: "Las cinco vocales",
+    zh: "五元音",
+    rasgo: "Solo la boca",
+    rasgoZh: "口型",
+    familias: ["vocales"],
+    color: "#c98a1b",
+    tinta: "#5a3a06",
+    sello: "元",
+  },
+  {
     id: "labios",
     es: "Puerta de los labios",
     zh: "唇之门",

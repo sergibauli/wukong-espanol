@@ -27,6 +27,8 @@ import "../styles/v35-valle-eco.css";
 
 const TODAS = FAMILIAS.flatMap((familia) => familia.silabas.map((silaba) => ({ familia, silaba })));
 const UNICAS = [...new Set(TODAS.map((x) => x.silaba.s))];
+const FIESTA = { tono: "bien", que: ["¡Suena igual!", "听起来一样！"], como: null, cifra: null };
+const MUDO = { tipo: "nada", titulo: ["Tu voz no ha sonado", "没有播放你的声音"], es: "Toca «Mi voz» para oírte.", zh: "请点“我的”再听一次。" };
 const Zh = ({ children }) => <span lang="zh-Hans">{children}</span>;
 
 // Progreso guardado. «propias»: dominadas por autoevaluación (solo en este dispositivo; dele_pron_dominadas no cambia)
@@ -100,17 +102,17 @@ export default function PronunciacionNuevaPage() {
   const [mia, setMia] = React.useState(null); // { url, analisis }
   const [oido, setOido] = React.useState(null); // { estado, texto, ok }
   const [suena, setSuena] = React.useState(""); // "" | "modelo" | "mia"
-  const [escuchado, setEscuchado] = React.useState(false), [comparado, setComparado] = React.useState(false);
+  const [escuchado, setEscuchado] = React.useState(false), [comparado, setComparado] = React.useState(false), [fiesta, setFiesta] = React.useState(0), [mudo, setMudo] = React.useState(false);
   const [cumbre, setCumbre] = React.useState(false);
   const [quieto] = React.useState(quieta);
-  const voz = useVoz(), audioMio = React.useRef(null), serie = React.useRef(0), raiz = React.useRef(null), pista = React.useRef(null), mando = React.useRef({});
+  const voz = useVoz(), audioMio = React.useRef(null), altavoz = React.useRef(null), pasa = React.useRef(0), serie = React.useRef(0), raiz = React.useRef(null), pista = React.useRef(null), mando = React.useRef({});
 
   const pasos = React.useMemo(() => { const p = pasosDe(silaba); return extra && !p.some((x) => x.es === extra.es) ? [...p, extra] : p; }, [silaba, extra]);
   const paso = pasos[Math.min(indice, pasos.length - 1)], total = pasos.length;
   const modelo = useModelo(paso.es);
   const resultado = React.useMemo(() => (mia ? diagnosticar({ analisis: mia.analisis, modelo, paso, familia }) : null), [mia, modelo, paso, familia]);
 
-  const anotar = (es, ok) => setResultados((r) => (r[es] === true || (r[es] === "yo" && ok === false) ? r : { ...r, [es]: ok }));
+  const anotar = (es, ok) => setResultados((r) => (r[es] === true || r[es] === "micro" || (r[es] === "yo" && ok === false) ? r : { ...r, [es]: ok }));
   // Lo que ha entendido el navegador, si contesta: segunda opinión sobre la misma toma
   const juzgar = (dichas, p = paso) => {
     if (!dichas) return false;
@@ -125,11 +127,11 @@ export default function PronunciacionNuevaPage() {
   const mic = useGrabadora((nueva) => {
     setMia(nueva);
     const d = diagnosticar({ analisis: nueva.analisis, modelo, paso, familia });
-    if (d.tono === "bien") sfx("ok");
+    if (d.tono === "bien") sfx("ok"), anotar(paso.es, "micro");
     if (d.tono === "arregla") anotar(paso.es, false);
   });
   const [negado, setNegado] = React.useState(false); // sin permiso o sin micrófono: el alumno se evalúa solo
-  React.useEffect(() => { if (mic.aviso) setNegado(mic.aviso.tipo !== "nada"); }, [mic.aviso]);
+  React.useEffect(() => { if (mic.aviso) setNegado(!["nada", "espera"].includes(mic.aviso.tipo)); }, [mic.aviso]);
   const grabando = mic.fase === "grabando", ocupado = mic.fase !== "lista";
   React.useEffect(() => () => mia && URL.revokeObjectURL(mia.url), [mia]);
 
@@ -142,9 +144,12 @@ export default function PronunciacionNuevaPage() {
   };
   const limpiar = () => {
     callar();
+    clearTimeout(pasa.current);
+    setFiesta(0);
+    setMudo(false);
     toma.current++;
     mando.current.cortar?.();
-    if (mic.fase !== "lista") mic.cancelar();
+    mic.cancelar();
     mic.setAviso(null);
     setMia(null);
     setOido(null);
@@ -152,7 +157,7 @@ export default function PronunciacionNuevaPage() {
     setComparado(false);
     setCumbre(false);
   };
-  React.useEffect(() => () => (audioMio.current?.pause(), mando.current.cortar?.()), []);
+  React.useEffect(() => () => (audioMio.current?.pause(), clearTimeout(pasa.current), mando.current.cortar?.()), []);
 
   /* ---------- Escuchar y comparar ---------- */
   const oirModelo = async (velocidad = 0.85, texto = paso.es) => {
@@ -165,13 +170,16 @@ export default function PronunciacionNuevaPage() {
     return entera && yo === serie.current;
   };
   const oirMia = () => new Promise((listo) => {
-    const yo = serie.current, a = new Audio(mia.url), { a: ini, b: fin } = mia.analisis;
+    const yo = serie.current, a = (altavoz.current ??= new Audio()), { a: ini, b: fin } = mia.analisis;
+    if (a.src !== mia.url) a.src = mia.url;
+    a.muted = false;
     audioMio.current = a;
     const acabar = () => { clearInterval(id); a.pause(); if (yo === serie.current) setSuena(""); listo(); };
     const id = setInterval(() => (yo !== serie.current || a.ended || a.currentTime > fin / 200 + 0.12) && acabar(), 40);
     setSuena("mia");
     a.currentTime = Math.max(0, ini / 200 - 0.06);
-    a.play().catch(acabar);
+    setMudo(false);
+    a.play().catch((e) => { if (yo === serie.current && e?.name === "NotAllowedError") setMudo(true); acabar(); });
   });
   const escuchar = (velocidad) => {
     if (ocupado) return;
@@ -184,15 +192,25 @@ export default function PronunciacionNuevaPage() {
     const otra = !!suena;
     callar();
     if (otra) return;
+    // iPhone solo deja sonar un audio que ya sonó dentro de un toque: se prepara aquí, callado
+    if (!soloMia) {
+      const a = (altavoz.current ??= new Audio());
+      if (a.src !== mia.url) a.src = mia.url;
+      a.muted = true;
+      a.play().then(() => audioMio.current !== a && a.pause()).catch(() => {});
+    }
+    if (soloMia || (await oirModelo())) await oirMia();
     setComparado(true);
-    if (soloMia || (await oirModelo())) oirMia();
   };
-  const verBoca = () => { callar(); mic.setAviso(null); oirModelo(0.55, silaba.s); };
+  const verBoca = () => { if (ocupado) return; callar(); mic.setAviso(null); oirModelo(0.55, silaba.s); };
 
   /* ---------- Decirlo ---------- */
   const hablar = async () => {
     if (grabando) return mic.parar();
+    if (mic.fase === "pidiendo") return mic.cancelar(), mic.setAviso(null);
     if (ocupado) return undefined;
+    clearTimeout(pasa.current);
+    setFiesta(0);
     callar();
     mando.current.cortar?.();
     setMia(null);
@@ -247,12 +265,23 @@ export default function PronunciacionNuevaPage() {
     return () => cancelar(id);
   }, []);
 
-  const valores = pasos.map((p) => resultados[p.es]), reconocidos = valores.filter((v) => v === true).length, aciertos = valores.filter(Boolean).length;
+  const valores = pasos.map((p) => resultados[p.es]), reconocidos = valores.filter((v) => v === true || v === "micro").length, aciertos = valores.filter(Boolean).length;
   const lugar = familia.silabas.indexOf(silaba), proxima = familia.silabas[lugar + 1] ? { familia, silaba: familia.silabas[lugar + 1] } : TODAS[(TODAS.findIndex((x) => x.silaba === silaba) + 1) % TODAS.length];
-  const marcarBien = () => { anotar(paso.es, "yo"); avanzar({ ...resultados, [paso.es]: resultados[paso.es] === true ? true : "yo" }); };
+  const marcarBien = () => { anotar(paso.es, "yo"); avanzar({ ...resultados, [paso.es]: ["micro", true].includes(resultados[paso.es]) ? resultados[paso.es] : "yo" }); };
+  // «Suena igual»: el valle lo celebra y luego pasa solo al siguiente
+  const suenaIgual = () => {
+    if (fiesta) return;
+    callar();
+    if (!mia || quieto) return marcarBien();
+    anotar(paso.es, "yo");
+    sfx("ok");
+    setFiesta(1);
+    pasa.current = setTimeout(() => fin.current(), 2600);
+  };
+  const fin = React.useRef(null);
   const avanzar = (r = resultados) => {
     if (indice + 1 < total) return irA(indice + 1);
-    const v = pasos.map((p) => r[p.es]), bien = v.filter(Boolean).length, seguras = v.filter((x) => x === true).length;
+    const v = pasos.map((p) => r[p.es]), bien = v.filter(Boolean).length, seguras = v.filter((x) => x === true || x === "micro").length;
     limpiar();
     if (bien / total >= 0.7) {
       const propia = seguras / total < 0.7;
@@ -263,8 +292,9 @@ export default function PronunciacionNuevaPage() {
     }
     return setCumbre(true);
   };
-  // si el micrófono ha medido que está bien, seguir cuenta como hecho
-  const siguiente = () => (resultado?.tono === "bien" && !resultados[paso.es] ? marcarBien() : avanzar());
+  const siguiente = () => avanzar();
+  fin.current = marcarBien;
+  const abrir = (h) => { if (ocupado) mic.cancelar(), mic.setAviso(null); if (fiesta) clearTimeout(pasa.current), setFiesta(0); setHoja(h); };
 
   /* ---------- Marco: tapa la app entera; atajos de teclado ---------- */
   React.useEffect(() => {
@@ -277,7 +307,7 @@ export default function PronunciacionNuevaPage() {
   atajos.current = (e) => {
     if (hoja || escribiendo(e) || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     const enBoton = e.target.closest?.("button, a"), k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    const accion = { l: () => escuchar(0.55), g: hablar, c: () => comparar(), "/": () => setHoja("sonidos"), ...(enBoton ? {} : { " ": () => escuchar(), Enter: hablar, ArrowRight: () => avanzar(), ArrowLeft: () => indice && irA(indice - 1) }) }[k];
+    const accion = { l: () => escuchar(0.55), g: hablar, c: () => comparar(), "/": () => abrir("sonidos"), ...(enBoton ? {} : { " ": () => escuchar(), Enter: hablar, ArrowRight: () => !cumbre && avanzar(), ArrowLeft: () => indice && irA(indice - 1) }) }[k];
     if (!accion) return;
     e.preventDefault();
     accion();
@@ -293,9 +323,9 @@ export default function PronunciacionNuevaPage() {
     if (b) t.scrollTo({ left: b.offsetLeft - t.clientWidth / 2 + b.offsetWidth / 2, behavior: quieto ? "auto" : "smooth" });
   }, [indice, silaba]);
 
-  const micro = hayMicro(), tono = resultado?.tono || "", hecho = !!mia || resultados[paso.es];
+  const micro = hayMicro(), tono = fiesta || oido?.ok ? "bien" : resultado?.logro ? "logro" : resultado?.tono || "", hecho = !!mia || resultados[paso.es];
   // un solo botón de oro: lo que toca ahora
-  const toca = ocupado ? "hablar" : cumbre ? "" : !escuchado && !mia ? "escuchar" : !mia ? "hablar" : tono === "bien" || comparado ? "seguir" : "comparar";
+  const toca = ocupado ? "hablar" : cumbre ? "" : !escuchado && !mia && !mic.aviso ? "escuchar" : !mia ? "hablar" : tono === "bien" ? "seguir" : resultado?.tono === "arregla" && comparado ? "hablar" : comparado ? "decidir" : "comparar";
   const salir = () => { callar(); if (window.history.state?.idx > 0) ir(-1); else ir("/ruta"); };
   const escuchadas = UNICAS.filter((s) => oidas.has(s)).length, totalDominadas = UNICAS.filter((s) => dominadas.has(s)).length;
   const suelto = paso.kind !== "silaba";
@@ -306,7 +336,7 @@ export default function PronunciacionNuevaPage() {
       <header className="ve35-viga">
         <button type="button" className="ve35-salir" onClick={salir} aria-label="Salir · 退出"><LogOutIcon size={21} aria-hidden="true" /> {!movil && <span>Salir <Zh>退出</Zh></span>}</button>
         <h1>{movil ? "Pronunciación" : "El valle del eco"} <Zh>{movil ? "发音" : "回音谷"}</Zh></h1>
-        <button type="button" className="ve35-elige" onClick={() => setHoja("sonidos")} aria-haspopup="dialog" aria-label={`Sonido ${letraDe(familia)}. Elegir otro · 选择发音`}>
+        <button type="button" className="ve35-elige" onClick={() => abrir("sonidos")} aria-haspopup="dialog" aria-label={`Sonido ${letraDe(familia)}. Elegir otro · 选择发音`}>
           <b translate="no">{letraDe(familia)}</b> <span>{movil ? "" : "Cambiar sonido "}<Zh>选音</Zh></span> <ChevronDownIcon size={18} aria-hidden="true" />
         </button>
         <div className="ve35-silabas" role="group" aria-label={`Sílabas de ${familia.titulo} · 音节`} onKeyDown={conFlechas}>
@@ -315,11 +345,11 @@ export default function PronunciacionNuevaPage() {
           ))}
         </div>
         {modo === "pc" && <p className="ve35-cuenta"><b>{escuchadas}</b> de {UNICAS.length} escuchadas <Zh>已听</Zh><br /><b>{totalDominadas}</b> dominadas <Zh>已掌握</Zh></p>}
-        <button type="button" className="ve35-mas" onClick={() => setHoja("material")} aria-haspopup="dialog" aria-label="Más palabras, frases y textos · 更多练习"><BookOpenIcon size={20} aria-hidden="true" /> {!movil && <span>Más palabras <Zh>更多</Zh></span>}</button>
+        <button type="button" className="ve35-mas" onClick={() => abrir("material")} aria-haspopup="dialog" aria-label="Más palabras, frases y textos · 更多练习"><BookOpenIcon size={20} aria-hidden="true" /> {!movil && <span>Más palabras <Zh>更多</Zh></span>}</button>
       </header>
 
       <main className="ve35-valle">
-        <Escena modelo={modelo} mia={mia?.analisis || null} suena={suena} audioMio={audioMio} grabando={grabando} vivo={mic.vivo} tono={tono} senal={resultado?.senal} golpes={/^r/.test(familia.id)} quieto={quieto} cumbre={cumbre && aciertos / total >= 0.7} pie={`Montañas de voz. ${modelo ? "La línea de oro es el modelo." : ""} ${mia ? "La roca es tu voz." : ""} · 声音山脉`} />
+        <Escena modelo={modelo} mia={mia?.analisis || null} suena={suena} audioMio={audioMio} grabando={grabando} vivo={mic.vivo} tono={tono} senal={resultado?.senal} golpes={/^r/.test(familia.id)} una={paso.kind === "silaba" && !/^r/.test(familia.id)} quieto={quieto} luces={totalDominadas} cumbre={cumbre && aciertos / total >= 0.7} pie={`Montañas de voz. ${modelo ? "La línea de oro es el modelo." : ""} ${mia ? "La roca es tu voz." : ""} · 声音山脉`} />
         <div className="ve35-cabeza">
           <Boca3D familia={familia.id} silaba={silaba.s} texto={voz.texto} toma={voz.toma} plano={modo === "pc" ? "busto" : "boca"} entrada="nada" onPulsar={verBoca} onSilaba={(d) => { const n = familia.silabas.length; elegir(familia, familia.silabas[(lugar + d + n) % n]); }} onMomento={setMomento} />
         </div>
@@ -342,14 +372,14 @@ export default function PronunciacionNuevaPage() {
         {cumbre ? (
           <Cumbre silaba={silaba} aciertos={aciertos} total={total} dominada={aciertos / total >= 0.7} propia={reconocidos < aciertos} siguiente={proxima.silaba.s} onSiguiente={() => elegir(proxima.familia, proxima.silaba)} onRepetir={() => (setResultados({}), irA(0))} />
         ) : (
-          <Tablilla familia={familia} silaba={silaba} momento={momento} aviso={mic.aviso} sinVoz={!micro || negado} resultado={ocupado ? null : resultado} oido={oido} repasar={resultados[paso.es] === true} onBoca={verBoca} onBien={marcarBien} onEntiende={hayReconocimiento() && !reconoceALaVez() && !oido ? seMeEntiende : null} />
+          <Tablilla familia={familia} silaba={silaba} paso={paso} momento={momento} decide={toca === "decidir"} aviso={mic.aviso || (mudo ? MUDO : null)} sinVoz={!micro || negado} resultado={ocupado ? null : fiesta ? FIESTA : resultado} oido={oido} repasar={[true, "micro"].includes(resultados[paso.es])} onBoca={verBoca} onBien={suenaIgual} onEntiende={hayReconocimiento() && !reconoceALaVez() && !oido ? seMeEntiende : null} />
         )}
       </main>
 
       <footer className="ve35-mesa">
         <nav className="ve35-pasos" ref={pista} aria-label="Pasos de la sílaba · 练习步骤" onKeyDown={conFlechas}>
           {pasos.map((p, i) => (
-            <button key={p.es} type="button" aria-current={i === indice ? "step" : undefined} data-hecho={resultados[p.es] === true ? "bien" : resultados[p.es] === "yo" ? "yo" : resultados[p.es] === false ? "mal" : undefined} onClick={() => irA(i)} aria-label={`${i + 1} de ${total}: ${p.es}`}>
+            <button key={p.es} type="button" aria-current={i === indice ? "step" : undefined} data-hecho={[true, "micro"].includes(resultados[p.es]) ? "bien" : resultados[p.es] === "yo" ? "yo" : resultados[p.es] === false ? "mal" : undefined} onClick={() => irA(i)} aria-label={`${i + 1} de ${total}: ${p.es}`}>
               <i aria-hidden="true">{i + 1}</i><span lang="es" translate="no">{p.es}</span>
             </button>
           ))}
@@ -362,9 +392,9 @@ export default function PronunciacionNuevaPage() {
             </button>
             <button type="button" className="ve35-chica" disabled={ocupado} onClick={() => escuchar(0.55)}><SnailIcon size={20} aria-hidden="true" /> <span>Lento <Zh>慢速</Zh></span></button>
           </div>
-          <button type="button" className={`ve35-tambor${toca === "hablar" ? " is-toca" : ""}`} disabled={!micro || mic.fase === "pidiendo" || mic.fase === "pensando"} onClick={hablar} aria-label={grabando ? "Parar · 停止" : `Dilo: ${paso.es} · 跟读`}>
+          <button type="button" className={`ve35-tambor${toca === "hablar" ? " is-toca" : ""}`} disabled={!micro || mic.fase === "pensando"} onClick={hablar} aria-label={grabando ? "Parar · 停止" : mic.fase === "pidiendo" ? "Cancelar · 取消" : `Dilo: ${paso.es} · 跟读`}>
             <i aria-hidden="true">{grabando ? <SquareIcon size={30} fill="currentColor" /> : <MicIcon size={40} />}</i>
-            <span role="status"><b>{grabando ? "Te escucho…" : mic.fase === "pidiendo" ? "Abriendo…" : mic.fase === "pensando" ? "Mirando…" : mia ? "2. Otra vez" : "2. Dilo tú"}</b> <Zh>{grabando ? "正在听" : mic.fase === "pidiendo" ? "正在打开" : mic.fase === "pensando" ? "分析中" : mia ? "再说一次" : "跟读"}</Zh></span>
+            <span role="status"><b>{grabando ? "Te escucho…" : mic.fase === "pidiendo" ? "Cancelar" : mic.fase === "pensando" ? "Mirando…" : mia ? "2. Otra vez" : "2. Dilo tú"}</b> <Zh>{grabando ? "正在听" : mic.fase === "pidiendo" ? "取消" : mic.fase === "pensando" ? "分析中" : mia ? "再说一次" : "跟读"}</Zh></span>
           </button>
           <div className="ve35-grupo">
             <button type="button" className={`ve35-placa${toca === "comparar" ? " is-oro" : ""}`} disabled={!mia || ocupado} onClick={() => comparar()}>

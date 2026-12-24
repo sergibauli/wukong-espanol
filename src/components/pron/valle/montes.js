@@ -15,8 +15,29 @@ const en = (v, k) => { const i = Math.floor(k), f = k - i; return (v[i] || 0) * 
 // Cierra los huecos de menos de 40 ms: dentro de una vocal no hay valles. En la «rr» no se usa: ahí los valles son los golpes de lengua
 const R = 4;
 const extremo = (v, f) => v.map((_, i) => { let x = v[i]; for (let j = Math.max(0, i - R); j <= Math.min(v.length - 1, i + R); j++) x = f(x, v[j]); return x; });
-const rellenos = new WeakMap();
-export function sinHuecos(o) {
+// Una sílaba, una montaña: se rellenan las bajadas de en medio para que no parezca que hay que decir dos cosas.
+// Si entre medias hubo silencio de verdad (más de 100 ms), quedan dos montañas: el alumno ha dicho de más.
+function unaSola(v) {
+  const s = Float32Array.from(v), pinta = (a, b) => {
+    let m = a;
+    for (let i = a; i < b; i++) if (s[i] > s[m]) m = i;
+    for (let i = a + 1; i < m; i++) s[i] = Math.max(s[i], s[i - 1]);
+    for (let i = b - 2; i > m; i--) s[i] = Math.max(s[i], s[i + 1]);
+  };
+  let a = -1, nada = 0;
+  for (let i = 0; i <= s.length; i++) {
+    if (i < s.length && s[i] >= 0.08) { if (a < 0) a = i; nada = 0; }
+    else if (a >= 0 && (++nada > 20 || i === s.length)) { pinta(a, i - nada + 1); a = -1; nada = 0; }
+  }
+  return s.map((_, i) => { let t = 0, n = 0; for (let j = Math.max(0, i - 7); j <= Math.min(s.length - 1, i + 7); j++) (t += s[j]), n++; return Math.min(t / n, s[i] > 0 ? 1 : 0); });
+}
+const rellenos = new WeakMap(), solas = new WeakMap();
+export function sinHuecos(o, una) {
+  if (una) {
+    let u = solas.get(o.voz);
+    if (!u) { const r = sinHuecos(o); solas.set(o.voz, (u = { voz: unaSola(r.voz), aire: r.aire })); }
+    return { ...o, ...u };
+  }
   let r = rellenos.get(o.voz);
   if (!r) { const voz = extremo(extremo(o.voz, Math.max), Math.min); rellenos.set(o.voz, (r = { voz, aire: o.aire.map((a, i) => (voz[i] > 0.12 ? 0 : a)) })); }
   return { ...o, ...r };
@@ -58,7 +79,7 @@ export function pintar(c, e) {
   if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) (c.width = Math.round(W * dpr)), (c.height = Math.round(H * dpr));
   p.setTransform(dpr, 0, 0, dpr, 0, 0);
   p.clearRect(0, 0, W, H);
-  if (!e.golpes) e = { ...e, modelo: e.modelo && sinHuecos(e.modelo), mia: e.mia && sinHuecos(e.mia) };
+  if (!e.golpes) e = { ...e, modelo: e.modelo && sinHuecos(e.modelo, e.una), mia: e.mia && sinHuecos(e.mia, e.una) };
   const F = fotos(), suelo = H * 0.93, alto = H * 0.82, paso = 2, n = Math.ceil(W / paso), y = (h) => suelo - h * alto;
   const trazo = (h, cerrar) => {
     const r = new Path2D();

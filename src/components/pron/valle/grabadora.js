@@ -45,6 +45,7 @@ export function useGrabadora(onLista) {
     g.current = null;
     if (!x) return;
     clearInterval(x.reloj);
+    clearTimeout(x.tarda);
     x.flujo?.getTracks().forEach((t) => t.stop());
     x.nodo?.disconnect?.();
     x.ctx?.close?.().catch?.(() => {});
@@ -67,6 +68,7 @@ export function useGrabadora(onLista) {
     setFase("pensando");
     // el último trozo todavía viene de camino
     setTimeout(() => {
+      if (g.current !== x) return; // cancelada: ya es otra palabra u otra toma
       const todo = juntar(x.trozos), hz = x.ctx.sampleRate;
       const roto = perdido(todo, hz, x.llegadas || [[0, 0]]);
       if (import.meta.env.DEV) (window.__roto = roto);
@@ -75,9 +77,9 @@ export function useGrabadora(onLista) {
       const analisis = analizar(bajar(todo, hz));
       if (import.meta.env.DEV && analisis) window.__roto.voz = Array.from(analisis.voz.slice(analisis.a, analisis.b)).filter((_, i) => i % 4 === 0).map((v) => Math.round(v * 9)).join("");
       setFase("lista");
-      if (!analisis) return setAviso({ tipo: "nada", es: "No se ha oído nada. Acércate al micrófono y dilo más fuerte.", zh: "没有录到声音，请靠近麦克风，大声一点。" });
-      if (roto.antes) return setAviso({ tipo: "nada", es: "Has empezado un poco pronto. Espera a ver «Te escucho» y dilo.", zh: "说得早了一点。等看到“正在听”再说。" });
-      if (roto.huecos > 0.02 || roto.faltan > 0.06) return setAviso({ tipo: "nada", es: "El sonido se ha cortado y así no puedo juzgarlo. Dilo otra vez.", zh: "声音断断续续，没法判断，请再说一次。" });
+      if (!analisis) return setAviso({ tipo: "nada", titulo: ["No te he oído", "没听到声音"], es: "Acércate al micrófono y dilo más fuerte.", zh: "没有录到声音，请靠近麦克风，大声一点。" });
+      if (roto.antes) return setAviso({ tipo: "nada", titulo: ["Empieza un poco después", "稍等再说"], es: "Has empezado un poco pronto. Espera a ver «Te escucho» y dilo.", zh: "说得早了一点。等看到“正在听”再说。" });
+      if (roto.huecos > 0.02 || roto.faltan > 0.06) return setAviso({ tipo: "nada", titulo: ["Se ha cortado el sonido", "声音中断"], es: "El sonido se ha cortado y así no puedo juzgarlo. Dilo otra vez.", zh: "声音断断续续，没法判断，请再说一次。" });
       listo.current?.({ url: URL.createObjectURL(aWav(todo, hz)), analisis });
     }, 90);
   };
@@ -89,12 +91,16 @@ export function useGrabadora(onLista) {
     setFase("pidiendo");
     const x = { trozos: [], cola: [] };
     g.current = x;
+    // el navegador pregunta y nadie contesta: se explica, y el tambor sirve para cancelar
+    x.tarda = setTimeout(() => g.current === x && setAviso({ tipo: "espera", es: "Falta tu permiso: busca el aviso del navegador y pulsa «Permitir».", zh: "请在浏览器弹出的提示中点“允许”使用麦克风。" }), 6000);
     try {
       const Contexto = window.AudioContext || window.webkitAudioContext;
       x.ctx = new Contexto(); // dentro del toque: iOS lo exige
       x.flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
       if (g.current !== x) return x.flujo.getTracks().forEach((t) => t.stop());
-      await x.ctx.resume?.();
+      clearTimeout(x.tarda);
+      setAviso(null);
+      await Promise.race([x.ctx.resume?.(), new Promise((f) => setTimeout(f, 3000))]);
       const fuente = x.ctx.createMediaStreamSource(x.flujo), mudo = x.ctx.createGain(), entra = (c) => { x.trozos.push(c); x.n = (x.n || 0) + c.length; (x.llegadas ??= []).push([performance.now(), x.n / x.ctx.sampleRate]); };
       mudo.gain.value = 0;
       try {
@@ -129,17 +135,17 @@ export function useGrabadora(onLista) {
           v.puntos.push({ t: v.t, fuerza: alto ? q.fuerza : 0, sonora: q.sonora });
         }
         if (!v.t && performance.now() - x.abierto > 4000) { cerrar(); setFase("lista"); return setAviso({ tipo: "sin", es: "El micrófono no envía sonido. Prueba con otro o revisa el permiso.", zh: "麦克风没有声音，请检查权限或换一个。" }); }
-        if ((v.habla && v.t - ultima > CALLADO) || (!v.habla && v.t > 6) || v.t > Math.min(TOPE, 6 + esperado * 3)) parar();
+        if ((v.habla && v.t - ultima > (esperado < 0.8 ? 0.5 : CALLADO)) || (!v.habla && v.t > 6) || v.t > Math.min(TOPE, 6 + esperado * 3)) parar();
       }, 33);
       x.abierto = performance.now();
       setFase("grabando");
     } catch (e) {
-      if (g.current !== x && g.current) return;
+      if (g.current !== x) return;
       cerrar();
       if (!montada.current) return;
       setFase("lista");
       setAviso(e?.name === "NotAllowedError" || e?.name === "SecurityError"
-        ? { tipo: "permiso", es: "El micrófono está bloqueado. Toca el candado junto a la dirección, permite el micrófono y vuelve a tocar el tambor.", zh: "麦克风被禁用。请点击地址栏旁的锁形图标，允许使用麦克风，再点一次鼓。" }
+        ? { tipo: "permiso", es: "Permítelo en los ajustes del navegador o del móvil y vuelve a tocar el tambor. Mientras, escucha y repite en voz alta.", zh: "请在浏览器或手机设置中允许使用麦克风，再点一次鼓。也可以先听，再大声跟读。" }
         : { tipo: "sin", es: "No encuentro ningún micrófono. Puedes escuchar y repetir en voz alta.", zh: "找不到麦克风。你可以先听，再大声跟读。" });
     }
   };

@@ -6,7 +6,7 @@ import { FAMILIAS } from "./datos.js";
 import { cortable, normalizar } from "./textos.jsx";
 
 // Letra(s) que representan a la familia: «b», «ch», «ll», «h»…
-const LETRAS = { "ge-gi-j": "j", h: "h", "ce-ci-z": "ce" };
+const LETRAS = { vocales: "aeiou", "ge-gi-j": "j", h: "h", "ce-ci-z": "ce" };
 export const letraDe = (f) => LETRAS[f.id] || f.silabas[0].s.replace(/[aeiouáéíóú]+$/, "") || f.id;
 export const EN_ORDEN = SALAS.flatMap((s) => s.familias.map((id) => FAMILIAS.find((f) => f.id === id)).filter(Boolean));
 const DIFICILES = EN_ORDEN.filter((f) => f.dificil).length;
