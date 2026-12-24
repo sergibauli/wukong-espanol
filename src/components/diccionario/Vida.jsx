@@ -1,4 +1,5 @@
 import * as React from "react";
+import { esMovilLigero, pedirLatido, soltarLatido } from "../../lib/latido.js";
 import { sinMovimiento } from "../herramientas/comun.jsx";
 
 // Lo que se mueve en cada mundo, en un lienzo 2D ligero (30 por segundo, parado si no se ve).
@@ -128,13 +129,14 @@ export function Vida({ mundo }) {
   React.useEffect(() => {
     const el = ref.current, x = el.getContext("2d"), M = MUNDO[mundo] || MUNDO.A2, m = M.nace();
     if (sinMovimiento()) return;
-    let marco = 0, antes = 0, t = 0, L = 0, visto = true;
+    let antes = 0, t = 0, L = 0, visto = true;
+    // En el móvil el lienzo es más ancho que la pantalla: con menos puntos se ve igual (son motas de luz) y cuesta la mitad
     const mide = () => {
-      const n = Math.min(1500, Math.round(el.offsetWidth * Math.min(1.25, window.devicePixelRatio || 1)));
+      const n = Math.min(1500, Math.round(el.offsetWidth * (esMovilLigero() ? 0.75 : Math.min(1.25, window.devicePixelRatio || 1))));
       if (n && n !== L) L = el.width = el.height = n;
     };
     const paso = (ahora) => {
-      marco = requestAnimationFrame(paso);
+      pedirLatido(paso);
       const dt = ahora - antes;
       if (dt < 30 || document.hidden || !visto || !L) return;
       antes = ahora;
@@ -162,8 +164,8 @@ export function Vida({ mundo }) {
     ro.observe(el);
     io.observe(el);
     mide();
-    marco = requestAnimationFrame(paso);
-    return () => (cancelAnimationFrame(marco), ro.disconnect(), io.disconnect());
+    pedirLatido(paso);
+    return () => (soltarLatido(paso), ro.disconnect(), io.disconnect());
   }, [mundo]);
   return <canvas ref={ref} className="bt34-vida" width="1" height="1" aria-hidden="true" />;
 }

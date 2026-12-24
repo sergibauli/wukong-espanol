@@ -3,6 +3,7 @@
 // de la puerta y del puente con su espuma y las ondas al tocar el agua. La entrada de cada unidad tiene el suyo: components/unidad/lago/Lago.jsx.
 // Cada escena es una imagen con su mapa (rojo profundidad · verde agua · azul cielo). Sin WebGL queda la imagen, con la misma cámara.
 import * as React from "react";
+import { pedirLatido, soltarLatido } from "../../lib/latido.js";
 import { sinMovimiento } from "../herramientas/comun.jsx";
 import { Vida } from "../diccionario/Vida.jsx";
 
@@ -146,7 +147,7 @@ function Escena({ nivel, alto, zoom, avance, nueva }) {
     const el = ref.current, gl = el.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power", premultipliedAlpha: false });
     if (!gl) return undefined;
     const quieta = sinMovimiento(), yo = mando.current;
-    let vivo = true, visto = true, marco = 0, antes = 0, t = 20, calidad = 1, lentos = 0, vistos = 0, rx = 0, ry = 0, mx = 0, my = 0, pausa = 0, golpe = [0, 0, -1], cam = null, listo = false;
+    let vivo = true, visto = true, bucle = null, antes = 0, t = 20, calidad = 1, lentos = 0, vistos = 0, rx = 0, ry = 0, mx = 0, my = 0, pausa = 0, golpe = [0, 0, -1], cam = null, listo = false;
     const cede = () => (pausa = performance.now() + 350);
     const raton = (e) => ((mx = (e.clientX / innerWidth - 0.5) * 2), (my = (e.clientY / innerHeight - 0.5) * 2));
     const agua = (e) => { const r = el.getBoundingClientRect(); golpe = [e.detail.x - r.left, e.detail.y - r.top, 0]; };
@@ -227,18 +228,18 @@ function Escena({ nivel, alto, zoom, avance, nueva }) {
         el.dataset.vivo = "";
       };
       if (quieta) return void ((yo.pinta = () => requestAnimationFrame(() => vivo && pinta())), pinta());
-      const paso = (ahora) => {
-        marco = requestAnimationFrame(paso);
+      const paso = bucle = (ahora) => {
+        pedirLatido(paso);
         const dt = ahora - antes;
         if (dt < 30 || document.hidden || !visto || ahora < pausa) return;
         antes = ahora;
         // Aparato lento: primero menos puntos; si aun así no llega, la escena se queda quieta
-        if (dt < 900 && ++vistos > 5) { lentos = dt > 75 ? lentos + dt / 75 : Math.max(0, lentos - 1); if (lentos > 14) { if (calidad > 0.5) (calidad *= 0.5, lentos = 0, vistos = 0); else return void (cancelAnimationFrame(marco), (yo.pinta = () => requestAnimationFrame(() => vivo && pinta()))); } }
+        if (dt < 900 && ++vistos > 5) { lentos = dt > 75 ? lentos + dt / 75 : Math.max(0, lentos - 1); if (lentos > 14) { if (calidad > 0.5) (calidad *= 0.5, lentos = 0, vistos = 0); else return void (soltarLatido(bucle), (yo.pinta = () => requestAnimationFrame(() => vivo && pinta()))); } }
         t += Math.min(dt, 80) / 1000;
         pinta(Math.min(dt, 80) / 1000);
       };
       listo = true;
-      marco = requestAnimationFrame(paso);
+      pedirLatido(paso);
     })().catch(() => {});
     return () => {
       vivo = false;
@@ -247,7 +248,7 @@ function Escena({ nivel, alto, zoom, avance, nueva }) {
       window.removeEventListener("pointermove", raton);
       window.removeEventListener("un36l-agua", agua);
       io.disconnect();
-      cancelAnimationFrame(marco);
+      soltarLatido(bucle);
       if (!el.isConnected && (listo || quieta)) gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [nombre]); // eslint-disable-line react-hooks/exhaustive-deps

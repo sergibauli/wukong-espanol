@@ -1,7 +1,7 @@
 // Reloj común de los adornos que se mueven solos (seda, nieve, partículas, piezas 3D en reposo).
 // Antes cada uno tenía su propio requestAnimationFrame a 60 y saltaba fotogramas: el navegador rehacía estilos y composición
 // de toda la página en todos, también en los saltados. Aquí van juntos en el mismo fotograma, a unos 30 por segundo, y con
-// presupuesto: si pintarlos (composición incluida) cuesta C ms, se descansa al menos 2·C, así que en un equipo lento los
+// presupuesto: si pintarlos (composición incluida) cuesta C ms, se descansa al menos 3·C, así que en un equipo lento los
 // adornos bajan de ritmo y no se comen los toques ni el desplazamiento.
 // Se usa igual que requestAnimationFrame: pedirLatido(fn) por cada fotograma, y soltarLatido(fn) para cancelar.
 const RITMO = 33;
@@ -12,7 +12,7 @@ let reloj = 0, cuadro = 0, coste = 0, ultimo = 0;
 
 function programar() {
   if (reloj || cuadro || !pendientes.size) return;
-  const espera = Math.min(400, Math.max(RITMO - ADELANTO, coste * 2)) - (performance.now() - ultimo);
+  const espera = Math.min(400, Math.max(RITMO - ADELANTO, coste * 3)) - (performance.now() - ultimo);
   reloj = setTimeout(() => {
     reloj = 0;
     cuadro = requestAnimationFrame(tic);

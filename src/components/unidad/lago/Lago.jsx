@@ -3,6 +3,7 @@
 // Como el lienzo no repite la imagen, en un aparato lento puede bajar de resolución sin que los pabellones se vean peor. Sin WebGL queda la imagen.
 // K.webp la escena · K-mapa.webp rojo profundidad, verde agua, azul cielo · K-luces.webp la luz que se suma al encender.
 import * as React from "react";
+import { pedirLatido, soltarLatido } from "../../../lib/latido.js";
 import { sinMovimiento } from "../../herramientas/comun.jsx";
 import { Vida } from "../../diccionario/Vida.jsx";
 import { LUGARES, encaja } from "./lugares.js";
@@ -121,7 +122,7 @@ function Escena({ nivel, alto, luces, tapado }) {
     const el = ref.current, escena = el.closest(".un34p-escena, .un34u-sala"), gl = el.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) return undefined;
     const quieta = sinMovimiento(), yo = mando.current, prende = [0, 0, 0, 0, 0, 0];
-    let vivo = true, visto = true, marco = 0, antes = 0, t = 20, calidad = 1, lentos = 0, vistos = 0, golpe = [0, 0, -1];
+    let vivo = true, visto = true, bucle = null, antes = 0, t = 20, calidad = 1, lentos = 0, vistos = 0, golpe = [0, 0, -1];
     // Tocar el agua la agita
     const toca = (e) => { if (e.target.closest("a, button, input, .un34p-isla")) return; const r = el.getBoundingClientRect(), z = el.clientWidth / r.width; golpe = [(e.clientX - r.left) * z, (e.clientY - r.top) * z, 0]; };
     escena.addEventListener("click", toca);
@@ -143,14 +144,14 @@ function Escena({ nivel, alto, luces, tapado }) {
       const suelta = () => (yo.pinta = () => requestAnimationFrame(() => vivo && pinta()));
       carga(`${nombre}-luces.webp`).then((x) => vivo && (pincel.luces(x), yo.pinta?.()), () => {});
       if (quieta) return void (suelta(), pinta());
-      const paso = (ahora) => {
-        marco = requestAnimationFrame(paso);
+      const paso = bucle = (ahora) => {
+        pedirLatido(paso);
         const dt = ahora - antes;
         if (dt < 30 || document.hidden || !visto || yo.tapado) return;
         antes = ahora;
         // Aparato lento: primero, menos puntos en el agua; si aun así no llega, la escena se queda quieta y nítida
         if (dt < 400 && ++vistos > 8 && (lentos = dt > 75 ? lentos + 1 : Math.max(0, lentos - 1)) > 14) {
-          if (calidad <= 0.5) return void (cancelAnimationFrame(marco), (calidad = 1), suelta(), pinta());
+          if (calidad <= 0.5) return void (soltarLatido(bucle), (calidad = 1), suelta(), pinta());
           calidad *= 0.7;
           lentos = vistos = 0;
         }
@@ -158,14 +159,14 @@ function Escena({ nivel, alto, luces, tapado }) {
         t += s;
         pinta(s);
       };
-      marco = requestAnimationFrame(paso);
+      pedirLatido(paso);
     })().catch(() => {});
     return () => {
       vivo = false;
       yo.pinta = null;
       escena.removeEventListener("click", toca);
       io.disconnect();
-      cancelAnimationFrame(marco);
+      soltarLatido(bucle);
       if (!el.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, [nombre, nivel, alto]);

@@ -1,6 +1,7 @@
 // Paisaje vivo del nivel detrás del rollo: los fondos 3D de la sala de examen, con agua que ondea, luz que respira, clima y grullas de paso.
 // Las imágenes salen de scripts/sala-arte/paisajes.py.
 import * as React from "react";
+import { pedirLatido, soltarLatido } from "../../lib/latido.js";
 import { useClima } from "../examen/nueva/Ambiente.jsx";
 
 const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -13,10 +14,10 @@ function useAgua(ref, src) {
     const c = ref.current;
     if (!c || !src || quieto()) return;
     const g = c.getContext("2d"), im = new Image();
-    let cuadro = 0, antes = 0, arriba = 0, visible = true;
+    let antes = 0, arriba = 0, visible = true;
     const paso = (ahora) => {
-      cuadro = requestAnimationFrame(paso);
-      if (ahora - antes < 40) return;
+      pedirLatido(paso);
+      if (ahora - antes < 30) return;
       antes = ahora;
       const { width: w, height: h } = c, s = ahora / 1000, alto = 3;
       g.clearRect(0, 0, w, h);
@@ -27,8 +28,8 @@ function useAgua(ref, src) {
       }
     };
     const andar = () => {
-      cancelAnimationFrame(cuadro);
-      if (visible && !document.hidden && im.naturalWidth) cuadro = requestAnimationFrame(paso);
+      soltarLatido(paso);
+      if (visible && !document.hidden && im.naturalWidth) pedirLatido(paso);
     };
     im.onload = () => {
       c.width = im.naturalWidth;
@@ -45,7 +46,7 @@ function useAgua(ref, src) {
     document.addEventListener("visibilitychange", andar);
     return () => {
       im.onload = null;
-      cancelAnimationFrame(cuadro);
+      soltarLatido(paso);
       ojo.disconnect();
       document.removeEventListener("visibilitychange", andar);
     };

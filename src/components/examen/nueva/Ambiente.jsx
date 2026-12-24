@@ -1,3 +1,4 @@
+import { pedirLatido, soltarLatido } from "../../../lib/latido.js";
 import * as React from "react";
 
 // Fondo vivo de la sala: el paisaje se mueve un poco con el ratón y delante nieva; cada nivel añade lo suyo.
@@ -135,7 +136,7 @@ export function useClima(nivel, fondo, lienzo, { nieve = 1, aves = 0, recorrido 
     const clima = CLIMA[nivel] || CLIMA.A2;
     const img = { copo: PINTA.copo(), [clima.extra]: PINTA[clima.extra]() };
     const bandada = aves ? hacerBandada(aves) : null;
-    let w = 0, h = 0, cosas = [], cuadro = 0, espera = 0, antes = 0, mx = 0, my = 0, px = 0, py = 0;
+    let w = 0, h = 0, cosas = [], antes = 0, mx = 0, my = 0, px = 0, py = 0;
 
     const medir = () => {
       const nw = c.clientWidth, nh = c.clientHeight;
@@ -148,9 +149,8 @@ export function useClima(nivel, fondo, lienzo, { nieve = 1, aves = 0, recorrido 
       const n = Math.round(Math.min(190, Math.max(64, (w * h) / 6500)) * clima.nieve * nieve);
       cosas = [...Array.from({ length: w < 600 ? Math.ceil(clima.n / 2) : clima.n }, () => nueva(clima.extra, w, h, true)), ...Array.from({ length: n }, () => nueva("copo", w, h, true))];
     };
-    // El fotograma se pide con un temporizador: a 30 por segundo de verdad, sin despertar a la página en los otros 30
     const paso = (ahora) => {
-      espera = setTimeout(() => (cuadro = requestAnimationFrame(paso)), 20);
+      pedirLatido(paso);
       const dt = Math.min(0.06, (ahora - antes) / 1000), s = ahora / 1000;
       antes = ahora;
       if (Math.abs(mx - px) + Math.abs(my - py) > 0.002) {
@@ -181,12 +181,12 @@ export function useClima(nivel, fondo, lienzo, { nieve = 1, aves = 0, recorrido 
       }
       g.globalAlpha = 1;
     };
-    const parar = () => (clearTimeout(espera), cancelAnimationFrame(cuadro));
+    const parar = () => soltarLatido(paso);
     const andar = () => {
       parar();
       if (document.hidden) return;
       antes = performance.now();
-      cuadro = requestAnimationFrame(paso);
+      pedirLatido(paso);
     };
     // El ratón mueve el paisaje y lleva la luz por el botón que tiene debajo
     const mover = (e) => {
