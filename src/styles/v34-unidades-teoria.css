@@ -177,7 +177,7 @@
   .un34t-presenta > * { margin: 0; }
   .un34u .un34t-portada__dice { padding: 24px 40px 26px 36px; font-size: 23px; }
   .un34t-portada[data-comp="abanico"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4cqw; }
-  .un34t-portada[data-comp="abanico"]::before { background: linear-gradient(268deg, color-mix(in srgb, var(--lac3) 78%, transparent), color-mix(in srgb, var(--lac3) 74%, transparent) 42%, transparent 76%); }
+  .un34t-portada[data-comp="abanico"]::before { background: radial-gradient(58% 62% at 74% 50%, color-mix(in srgb, var(--lac3) 66%, transparent) 30%, transparent); }
   [data-comp="abanico"] > .un34t-heroe { grid-area: 1 / 1; margin: 0; overflow: visible; }
   [data-comp="abanico"] .un34t-portada__mono { height: min(94cqh, 50cqw, 960px); margin-bottom: -5cqh; mask: linear-gradient(#000 84%, transparent 99%); }
   [data-comp="abanico"] > .un34t-rotulo { grid-area: 1 / 2; }
