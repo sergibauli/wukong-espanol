@@ -123,11 +123,11 @@ html.marco-app.marco-plegado .wkm-lateral .sel-idioma-menu { left: calc(100% + 1
 @media (max-height: 689px) { html.marco-app.marco-plegado .wkm-lista { overflow: hidden auto; } }
 /* El nombre completo aparece al lado al pasar el ratón o llegar con el teclado */
 html.marco-app.marco-plegado .wkm-lateral .wkm-rotulo { position: absolute; left: calc(100% + 14px); right: auto; bottom: auto; top: 50%; flex-direction: row; align-items: baseline; z-index: 5; padding: 9px 12px; border-radius: 10px; font-size: 14px; color: var(--wkm-tinta); background: var(--wkm-papel); box-shadow: 0 8px 22px rgba(20, 0, 4, .45);
-  opacity: 0; visibility: hidden; transform: translate(-4px, -50%); transition: opacity .14s, transform .14s, visibility .14s; pointer-events: none; }
+  opacity: 0; visibility: hidden; transform: translate(-4px, -50%); pointer-events: none; }
 html.marco-app.marco-plegado .wkm-lateral .wkm-rotulo small { color: #7c5236; }
 html.marco-app.marco-plegado .wkm-meta { position: relative; }
 html.marco-app.marco-plegado .wkm-lateral :focus-visible > .wkm-rotulo { opacity: 1; visibility: visible; transform: translate(0, -50%); }
-@media (hover: hover) { html.marco-app.marco-plegado .wkm-lateral :is(a, button):hover > .wkm-rotulo { opacity: 1; visibility: visible; transform: translate(0, -50%); transition-delay: .25s; } }
+@media (hover: hover) { html.marco-app.marco-plegado .wkm-lateral :is(a, button):hover > .wkm-rotulo { opacity: 1; visibility: visible; transform: translate(0, -50%); transition: opacity .14s .25s, transform .14s .25s, visibility 0s .25s; } }
 /* Con otro idioma de ayuda, los dos caracteres bajo el icono no dicen nada: solo icono */
 html:not([data-ayuda="zh"]).marco-app.marco-plegado .wkm-item__bajo { display: none; }
 
