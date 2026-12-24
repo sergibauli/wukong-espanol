@@ -61,7 +61,7 @@
 .jp34-teclado > div:nth-child(3) { gap: 6px; }
 .jp34-teclado button { flex: 1 1 0; max-width: 54px; height: 50px; padding: 0; border: 0; background: none; font: inherit; color: #3b1a10; cursor: pointer; } /* el color va en el botón: overrides hace que los hijos lo hereden */
 .jp34-teclado button span { display: grid; place-items: center; height: 45px; border-radius: 9px; font-size: 19px; font-weight: 800; background: linear-gradient(180deg, #fffaf0, #f0dfb8); box-shadow: inset 0 1px 0 #fff, 0 5px 0 #a98849, 0 8px 10px rgba(0, 0, 0, 0.3); transition: transform 90ms ease, box-shadow 90ms ease, background 200ms ease; }
-.jp34-teclado button:hover:not(:disabled) span { background: linear-gradient(180deg, #fff, #ffe9b0); }
+@media (hover: hover) { .jp34-teclado button:hover:not(:disabled) span { background: linear-gradient(180deg, #fff, #ffe9b0); } }
 .jp34-teclado button:active:not(:disabled) span { transform: translateY(4px); box-shadow: 0 1px 0 #a98849; }
 .jp34-teclado button:disabled { cursor: default; }
 .jp34-teclado .is-bien { color: #fff; }

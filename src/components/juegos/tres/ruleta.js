@@ -349,8 +349,8 @@ export default async function crear(vista, ini) {
     if (ganador != null) u.c.value = ganador * w;
     resplandor.visible = brillo.x > 0.004;
     premio.intensity = brillo.x * (1 - apagada) * (0.9 + (fiesta ? 2.2 * Math.exp(-fiesta * 1.6) : 0));
-    escena.environmentIntensity = 1 - 0.72 * apagada;
-    sol.intensity = 1.5 * (1 - 0.8 * apagada);
+    escena.environmentIntensity = 1 - 0.45 * apagada;
+    sol.intensity = 1.5 * (1 - 0.5 * apagada);
     // luces: en reposo respiran; al girar corren en cadena; al ganar, destello general
     const corre = suave(sueno.x);
     for (let i = 0; i < PERLAS; i++) {

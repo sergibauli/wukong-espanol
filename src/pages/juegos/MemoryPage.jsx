@@ -8,7 +8,7 @@ import { useSound } from "../../lib/sound.jsx";
 import { speak } from "../../components/lesson/fx.js";
 import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
-import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx } from "../../components/juegos/JuegoFx.jsx";
+import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
 import "../../styles/v34-juegos-palabras-memory.css";
 
 const TAMANOS = {
@@ -30,14 +30,63 @@ const reloj = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const V = "aeiouáéíóúü", C = "bcdfghjklmnñpqrstvwxyz";
 const silabas = (t) => t.replace(new RegExp(`([${V}][${C}]??)(?=(?:[bcdfgkpt][rl]|ch|ll|rr|qu|[${C}])[${V}])`, "gi"), (m, a, i) => (/\S{7,}/.test(t.slice(Math.max(0, t.lastIndexOf(" ", i) + 1)).split(" ")[0]) && i - t.lastIndexOf(" ", i) > 1 ? `${a}\u00AD` : a));
 
-const Carta = React.memo(function Carta({ carta, indice, estado, tiembla, onLevantar }) {
-  const vista = estado !== "oculta";
-  const largo = Math.max(...carta.texto.split(/\s+/).map((p) => [...p].length)) * (carta.es ? 1 : 1.55);
+/** Mayor letra que cabe en la carta sin partir palabras; solo si ni a 13 px cabe se parte por sílabas */
+function ajustarLetra(u) {
+  const caja = u.parentElement;
+  const cabe = () => u.scrollWidth <= caja.clientWidth - 10 && u.offsetHeight <= caja.clientHeight - 8;
+  u.style.hyphens = "none";
+  for (let t = Math.min(40, Math.round(caja.clientHeight * 0.4)); t >= 13; t--) {
+    u.style.fontSize = `${t}px`;
+    if (cabe()) return;
+  }
+  u.style.hyphens = "manual";
+}
+
+/** La pareja recién encontrada: las dos cartas vuelan al centro, se juntan y se leen y oyen como una sola */
+function Duo({ duo }) {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const [a, b] = ref.current.children;
+    const lado = (carta, id, giro) => {
+      const o = document.querySelector(`[data-carta="${id}"]`)?.getBoundingClientRect();
+      const d = carta.getBoundingClientRect();
+      if (!o || sinMovimiento()) return;
+      const dx = o.left + o.width / 2 - d.left - d.width / 2, dy = o.top + o.height / 2 - d.top - d.height / 2;
+      const chica = `translate(${dx}px, ${dy}px) scale(${o.width / d.width})`;
+      carta.animate(
+        [
+          { transform: chica, opacity: 1, easing: "cubic-bezier(.2,.8,.3,1)" },
+          { transform: `translate(${giro * 26}px, -10px) rotate(${giro * 5}deg) scale(1.06)`, offset: 0.26, easing: "cubic-bezier(.5,0,.3,1.4)" },
+          { transform: "none", offset: 0.36 },
+          { transform: "none", opacity: 1, offset: 0.82, easing: "cubic-bezier(.5,0,.8,.4)" },
+          { transform: chica, opacity: 0 },
+        ],
+        { duration: 1700, fill: "forwards" },
+      );
+    };
+    lado(a, duo.es.id, -1);
+    lado(b, duo.zh.id, 1);
+  }, [duo]);
   return (
-    <button type="button" className={`jp34-carta is-${estado}${tiembla ? " is-mal" : ""}`} data-carta={carta.id} style={{ "--i": indice, "--l": Math.max(3.2, largo), "--r": carta.texto.split(/\s+/).length }} onClick={() => onLevantar(carta.id)} disabled={estado === "pareja"} aria-label={vista ? `${carta.texto}${estado === "pareja" ? " · pareja encontrada · 已配对" : ""}` : `Carta ${indice + 1}, boca abajo · 第 ${indice + 1} 张`}>
+    <div className="jp34-duo" ref={ref} aria-hidden="true" translate="no">
+      <b lang="es" style={{ "--l": Math.max(4, ...duo.es.texto.split(/\s+/).map((p) => p.length)) }}>{duo.es.texto}</b>
+      <b lang="zh-CN" style={{ "--l": Math.max(3, Math.min(5, [...duo.zh.texto].length)) * 1.6 }}>{duo.zh.texto}</b>
+      <i />
+    </div>
+  );
+}
+
+const Carta = React.memo(function Carta({ carta, indice, estado, tiembla, ancho, onLevantar }) {
+  const vista = estado !== "oculta";
+  const letraRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (vista) ajustarLetra(letraRef.current);
+  }, [vista, ancho]);
+  return (
+    <button type="button" className={`jp34-carta is-${estado}${tiembla ? " is-mal" : ""}`} data-carta={carta.id} style={{ "--i": indice }} onClick={() => onLevantar(carta.id)} disabled={estado === "pareja"} aria-label={vista ? `${carta.texto}${estado === "pareja" ? " · pareja encontrada · 已配对" : ""}` : `Carta ${indice + 1}, boca abajo · 第 ${indice + 1} 张`}>
       <span>
         <i translate="no"><em>忆</em></i>
-        <b lang={carta.es ? "es" : "zh-CN"} translate="no" className={carta.es ? undefined : "is-zh"}><u>{vista ? (carta.es ? silabas(carta.texto) : carta.texto) : ""}</u></b>
+        <b lang={carta.es ? "es" : "zh-CN"} translate="no" className={carta.es ? undefined : "is-zh"}><u ref={letraRef}>{vista ? (carta.es ? silabas(carta.texto) : carta.texto) : ""}</u></b>
       </span>
     </button>
   );
@@ -61,6 +110,13 @@ export default function MemoryPage() {
   const [segundos, setSegundos] = React.useState(0);
   const [enMarcha, setEnMarcha] = React.useState(false);
   const [final, setFinal] = React.useState(null);
+  const [duo, setDuo] = React.useState(null); // pareja que vuela al centro
+  const [ancho, setAncho] = React.useState(0);
+  React.useEffect(() => {
+    const medir = () => setAncho(window.innerWidth * 10000 + window.innerHeight);
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, []);
   const fallosPareja = React.useRef({});
   const relojes = React.useRef([]);
   const bloqueo = React.useRef(false);
@@ -75,7 +131,9 @@ export default function MemoryPage() {
     relojes.current = [];
     bloqueo.current = false;
     fallosPareja.current = {};
-    const elegidas = barajar(lista).slice(0, TAMANOS[clave].parejas);
+    // En «Difícil» las cartas son pequeñas: primero las palabras cortas
+    const larga = (p) => (clave === "6x6" && (p.es.length > 11 || [...p.zh].length > 6) ? 1 : 0);
+    const elegidas = barajar(lista).sort((a, b) => larga(a) - larga(b)).slice(0, TAMANOS[clave].parejas);
     setCartas(barajar(elegidas.flatMap((p, pareja) => [{ id: pareja * 2, pareja, es: true, texto: p.es }, { id: pareja * 2 + 1, pareja, es: false, texto: p.zh }])));
     setTamano(clave);
     setNivel(n);
@@ -89,6 +147,7 @@ export default function MemoryPage() {
     setSegundos(0);
     setEnMarcha(false);
     setFinal(null);
+    setDuo(null);
   };
 
   const empezar = (idTema) => {
@@ -136,7 +195,7 @@ export default function MemoryPage() {
       localStorage.setItem("memory_best", JSON.stringify({ ...mejores, [clave]: Math.max(mejores[clave] || 0, suma) }));
     } catch {}
     playWin();
-    programar(() => setFinal({ puntos: suma, base: b, combo: elCombo * 150, rapidez, factor }), 1300);
+    programar(() => setFinal({ puntos: suma, base: b, combo: elCombo * 150, rapidez, factor }), 1900);
   };
 
   const levantarRef = React.useRef(null);
@@ -163,7 +222,9 @@ export default function MemoryPage() {
         setParejas((p) => new Set(p).add(carta.pareja));
         setAbiertas([]);
         bloqueo.current = false;
-        fx.acierto({ decir: false, desde: document.querySelector(`[data-carta="${id}"]`), racha: c });
+        setDuo({ n, es: palabra, zh: palabra === carta ? otra : carta });
+        programar(() => setDuo((d) => (d?.n === n ? null : d)), 1700);
+        fx.acierto({ decir: false, desde: document.querySelector(".jp34-mem__bandeja"), racha: c });
         speak(palabra.texto, 0.9);
         if (parejas.size + 1 === cuantas) terminar(n, max);
       }, 420);
@@ -222,9 +283,10 @@ export default function MemoryPage() {
         <div className="jp34-mem__bandeja">
           <div className="jp34-mem__mesa" key={mano} style={{ "--cols": columnas, "--filas": Math.ceil(cartas.length / columnas), "--filas-m": Math.ceil(cartas.length / 4) }} onKeyDown={flechas}>
             {cartas.map((c, i) => (
-              <Carta key={c.id} carta={c} indice={i} estado={parejas.has(c.pareja) ? "pareja" : abiertas.includes(c.id) ? "abierta" : "oculta"} tiembla={mal && abiertas.includes(c.id)} onLevantar={alLevantar} />
+              <Carta key={c.id} carta={c} indice={i} estado={parejas.has(c.pareja) ? "pareja" : abiertas.includes(c.id) ? "abierta" : "oculta"} tiembla={mal && abiertas.includes(c.id)} ancho={ancho} onLevantar={alLevantar} />
             ))}
           </div>
+          {duo && <Duo key={`duo-${duo.n}`} duo={duo} />}
         </div>
       </div>
 

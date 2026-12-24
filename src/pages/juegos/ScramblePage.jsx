@@ -291,11 +291,10 @@ export default function ScramblePage() {
     >
       <div className="jp34-imp" data-fase={fase} style={{ "--n": largo }}>
         <div className="jp34-imp__hoja" key={`h${indice}`}>
-          {fase === "correct" || fase === "wrong" || fase === "won" ? (
+          {fase === "wrong" ? (
             <div className="jp34-imp__prueba">
               <strong lang="es">{actual?.hint}</strong>
               <span lang="zh-CN" translate="no">{actual?.hintCn}</span>
-              {fase === "correct" && <i translate="no" aria-hidden="true">印</i>}
             </div>
           ) : sabe ? (
             <p className="jp34-imp__significado"><small>Significado · 意思</small><b lang="zh-CN" translate="no">{actual?.hintCn}</b></p>
@@ -332,7 +331,17 @@ export default function ScramblePage() {
         </p>
 
         <div className="jp34-caja" key={`c${indice}-${desordenada}`}>
-          {fase !== "playing" && (
+          {fase !== "playing" && fase !== "wrong" && (
+            // La prensa baja, estampa la palabra compuesta y el papel sale hacia el alumno
+            <div className="jp34-prensa">
+              <div className="jp34-prensa__papel">
+                <strong lang="es" style={{ "--l": Math.max(5, ...String(actual?.hint).split(/\s+/).map((p) => p.length)) }}>{actual?.hint}</strong>
+                <p><span lang="zh-CN" translate="no">{actual?.hintCn}</span><i translate="no" aria-hidden="true">印</i></p>
+              </div>
+              <div className="jp34-prensa__plancha" aria-hidden="true"><b /><u /></div>
+            </div>
+          )}
+          {fase === "wrong" && (
             <div className="jp34-caja__mono">
               <img src={`./mono/${fx.estado.mono.pose}.webp`} alt="" aria-hidden="true" />
               {fx.estado.mono.es && <p>{fx.estado.mono.es}<span translate="no">{fx.estado.mono.zh}</span></p>}
