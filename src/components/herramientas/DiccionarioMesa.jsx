@@ -18,11 +18,12 @@ const LIBRO_ENTERO = { zh: "西汉词典", color: "#16305e" };
 const SUGERENCIAS = ["hola", "familia", "viaje", "comer", "cultura", "salud"];
 const ALTO = 60; // alto fijo de cada fila: solo se pintan las que se ven
 const TIRA = 184; // PC: ancho de cada tira
-const GRUPOS = ["ABC", "DEF", "GHI", "JKL", "MNÑ", "OPQ", "RST", "UVW", "XYZ"]; // los uñeros del libro
+const GRUPOS = ["ABCD", "EFGH", "IJKLM", "NÑOPQ", "RSTUV", "WXYZ"]; // los uñeros del libro (UNEROS en voz/3d/tomo.js)
 const ALTO_DIA = 196; // palabra del día, al principio de la lista del móvil
 const ALFABETO = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
 const colador = new Intl.Collator("es", { sensitivity: "base" });
 const soloLetras = (t) => String(t || "").replace(/^[^\p{L}]+/u, "");
+const empiezaPorLetra = (e) => !/^[^\p{L}]*\d/u.test(e.w.es); // «11-M» va con la M, pero no es la primera palabra de la M
 const sinArticulo = (n) => n.replace(/^(el|la|los|las|un|una)\s+/, "");
 // iPhone y iPad solo dejan sonar dentro del toque: ahí la voz no espera a que el libro llegue a la página
 const EN_EL_TOQUE = typeof navigator !== "undefined" && (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
@@ -34,6 +35,8 @@ const rotuloTema = (t) => (t && temaZh(t) && t.length + temaZh(t).length < 22 ? 
 function rango(e, q, qZh) {
   const base = sinArticulo(e.n);
   if (e.n === q || base === q || e.w.zh === qZh) return 0;
+  // Una sola letra: primero las palabras que empiezan por ella; con artículo delante, después
+  if (/^\p{L}$/u.test(q) && soloLetras(e.n).startsWith(q) && empiezaPorLetra(e)) return 0.5;
   if (e.n.startsWith(q) || base.startsWith(q)) return 1;
   if (String(e.w.zh).startsWith(qZh)) return 2;
   if (e.n.includes(` ${q}`)) return 3;
@@ -162,6 +165,7 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
       return;
     }
     const y = previo + Math.floor(i / columnas) * ALTO;
+    if (centrar && columnas === 2) return void (caja.scrollTop = y);
     if (y < caja.scrollTop) caja.scrollTop = y;
     else if (y + ALTO > caja.scrollTop + caja.clientHeight) caja.scrollTop = y + ALTO - caja.clientHeight;
   };
@@ -202,14 +206,22 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
     if (pagina < 0) return mover(n, op);
     elegir(paginas[Math.max(0, Math.min(paginas.length - 1, pagina + n))], op);
   };
-  // Uñero del libro o letra tecleada en la lista: a la primera palabra de esa letra
-  const irALetra = (letrasDe, op) => {
-    const otra = paginas.find((e) => letrasDe.includes(e.ini)) || todas.find((e) => letrasDe.includes(e.ini));
+  const deLetra = (l) => {
+    const suyas = paginas.filter((e) => e.ini === l);
+    return suyas.find(empiezaPorLetra) || suyas[0];
+  };
+  // Índice, uñero del libro o letra tecleada en la lista: a la primera palabra de esa letra
+  const irALetra = (l, op) => {
+    const otra = deLetra(l);
     if (!otra) return;
-    if (q) setQ("");
-    if (tema && !palabras.includes(otra)) setTema("");
-    saltar.current = otra.id;
-    elegir(otra, op);
+    if (q) (setQ(""), (saltar.current = otra.id));
+    else asomar(palabras.indexOf(otra), true);
+    elegir(otra, { ...op, centrar: true });
+  };
+  // Cada toque en un uñero pasa a la letra siguiente de su grupo
+  const tocarUnero = (grupo, op) => {
+    const suyas = grupo.split("").filter((l) => letras.has(l));
+    if (suyas.length) irALetra(suyas[(suyas.indexOf(actual?.ini) + 1) % suyas.length], op);
   };
   const cambiarAmbito = (k) => {
     setAmbito(k);
@@ -279,27 +291,39 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
     return () => window.removeEventListener("keydown", alPulsar);
   }, []);
 
-  // Índice alfabético del canto: se pulsa o se recorre arrastrando; al soltar, el libro va a esa letra
-  const letras = React.useMemo(() => new Set(palabras.map((e) => e.ini)), [palabras]);
+  // Índice alfabético (en el canto en el móvil, tumbado sobre las palabras en PC y tableta): se pulsa o se recorre
+  // arrastrando; al soltar, el libro va a esa letra. Las letras sin palabras no responden
+  const letras = React.useMemo(() => new Set(paginas.map((e) => e.ini)), [paginas]);
   const letraDe = React.useRef("");
   const recorrerIndice = (e) => {
     if (e.type === "pointerdown") e.currentTarget.setPointerCapture?.(e.pointerId);
     else if (!e.buttons) return;
     const r = e.currentTarget.getBoundingClientRect();
-    let i = Math.max(0, Math.min(ALFABETO.length - 1, Math.floor(((e.clientY - r.top) / r.height) * ALFABETO.length)));
-    while (i > 0 && !letras.has(ALFABETO[i])) i--;
+    const donde = movil ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
+    let i = Math.max(0, Math.min(ALFABETO.length - 1, Math.floor(donde * ALFABETO.length)));
+    if (movil) while (i > 0 && !letras.has(ALFABETO[i])) i--;
     const l = ALFABETO[i];
-    if (l === letraDe.current) return;
+    if (l === letraDe.current || !letras.has(l)) return;
     letraDe.current = l;
     setLupa(l);
-    const k = palabras.findIndex((x) => x.ini === l);
-    if (k >= 0 && lista.current) lista.current.scrollTop = previo + k * ALTO;
+    const k = palabras.indexOf(deLetra(l));
+    if (k < 0 || !lista.current) return;
+    if (movil) lista.current.scrollTop = previo + k * ALTO;
+    else asomar(k, true);
   };
-  const soltarIndice = () => {
+  const soltarIndice = (e) => {
     const l = letraDe.current;
     letraDe.current = "";
     setLupa("");
-    if (l && !movil) elegir(palabras.find((x) => x.ini === l));
+    if (l && !movil && e.type === "pointerup") irALetra(l);
+  };
+  const teclaIndice = (e) => {
+    const n = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    const hay = ALFABETO.filter((l) => letras.has(l));
+    const l = n ? hay[Math.max(0, Math.min(hay.length - 1, hay.indexOf(actual?.ini) + n))] : e.key === "Home" ? hay[0] : e.key === "End" ? hay.at(-1) : e.key.length === 1 ? inicial(e.key) : "";
+    if (!l || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    irALetra(l);
   };
   const y0 = Math.max(0, arriba - previo);
   const paso = modo === "pc" ? TIRA : ALTO;
@@ -352,7 +376,7 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
   const tocarLibro = (ev) => {
     const r = ev.currentTarget.getBoundingClientRect();
     const z = ev.detail && mapa.current?.((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height);
-    if (z && z.unero >= 0) irALetra(GRUPOS[z.unero], { sonar: movil, centrar: true });
+    if (z && z.unero >= 0) tocarUnero(GRUPOS[z.unero], { sonar: movil });
     else if (mostrada) decir(mostrada, { que: z?.ejemplo ? "ejemplo" : "palabra" });
   };
   const opPaso = { sonar: movil, centrar: true };
@@ -423,7 +447,7 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
       {parientes.length > 0 && (
         <section className="vz34-familia">
           <h3>
-            {mostrada.w.theme} {temaZh(mostrada.w.theme) && <span lang="zh-Hans">{temaZh(mostrada.w.theme)}</span>}
+            <span>{mostrada.w.theme}</span> {temaZh(mostrada.w.theme) && <span lang="zh-Hans">{temaZh(mostrada.w.theme)}</span>}
           </h3>
           <ul>
             {parientes.map((e) => (
@@ -539,7 +563,7 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
           onKeyDown={(e) => {
             // teclear una letra salta a ella
             const l = inicial(e.key);
-            if (e.key.length === 1 && ALFABETO.includes(l) && !e.ctrlKey && !e.metaKey && !e.altKey) return void irALetra(l, { centrar: true });
+            if (e.key.length === 1 && ALFABETO.includes(l) && !e.ctrlKey && !e.metaKey && !e.altKey) return void irALetra(l);
             if (movil && e.key === "Enter" && e.target === e.currentTarget && actual) (e.preventDefault(), abrir(actual));
           }}
         >
@@ -625,17 +649,27 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
             </div>
           )}
         </div>
-        {movil && !texto && palabras.length > 40 && (
-          <div className="vz34-abc" aria-hidden="true" translate="no" onPointerDown={recorrerIndice} onPointerMove={recorrerIndice} onPointerUp={soltarIndice} onPointerCancel={soltarIndice}>
+        {(movil ? !texto && palabras.length > 40 : letras.size > 0) && (
+          <div
+            className="vz34-abc"
+            translate="no"
+            onPointerDown={recorrerIndice}
+            onPointerMove={recorrerIndice}
+            onPointerUp={soltarIndice}
+            onPointerCancel={soltarIndice}
+            {...(movil
+              ? { "aria-hidden": true }
+              : { role: "slider", tabIndex: 0, "aria-label": "Letra · 字母", "aria-valuemin": 1, "aria-valuemax": ALFABETO.length, "aria-valuenow": ALFABETO.indexOf(actual?.ini) + 1, "aria-valuetext": actual?.ini, onKeyDown: teclaIndice })}
+          >
             {ALFABETO.map((l) => (
-              <span key={l} className={`${letras.has(l) ? "" : "is-nada"}${(lupa || letraActual) === l ? " is-on" : ""}`}>
+              <span key={l} className={`${letras.has(l) ? "" : "is-nada"}${(lupa || (movil ? letraActual : actual?.ini)) === l ? " is-on" : ""}`}>
                 {l}
               </span>
             ))}
           </div>
         )}
         {lupa && (
-          <b className="vz34-lupa" aria-hidden="true" translate="no">
+          <b className="vz34-lupa" style={movil ? undefined : { left: `${((ALFABETO.indexOf(lupa) + 0.5) / ALFABETO.length) * 100}%` }} aria-hidden="true" translate="no">
             {lupa}
           </b>
         )}

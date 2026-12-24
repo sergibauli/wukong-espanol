@@ -268,7 +268,7 @@ function TutorChat() {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Escribe en español o 中文…"
+              placeholder="Español o 中文…"
               aria-label="Tu pregunta · 你的问题"
               disabled={pensando}
             />

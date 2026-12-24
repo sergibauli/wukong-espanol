@@ -293,7 +293,6 @@ export default function ExaminadorOralPage() {
 
   // inicia la prueba: el juez golpea la mesa y se enciende la varilla
   const alEmpezar = () => {
-    if (cuotaIA().restantes === 0) return;
     if (cuotaIA().restantes === 1 && !sinCosteDeConversacion()) setAvisoUna(true);
     else empezar();
   };
@@ -650,7 +649,7 @@ export default function ExaminadorOralPage() {
               <>
                 {agotada && !cargando && (
                   <p className="vz34-e-sincuota" role="status">
-                    <b>El examen no puede empezar: no te quedan consultas.</b> Se renuevan en {diasParaRenovar(cuota)} día{diasParaRenovar(cuota) > 1 ? "s" : ""}. <span lang="zh">本周次数已用完，暂时不能考试，周一更新。</span>
+                    <b>No te quedan consultas de IA.</b> Puedes ensayar con tiempo, grabación y preguntas fijas, sin corrección ni nota. Se renuevan en {diasParaRenovar(cuota)} día{diasParaRenovar(cuota) > 1 ? "s" : ""}. <span lang="zh">本周次数已用完：可以计时录音练习，题目固定，没有批改和分数。周一更新。</span>
                   </p>
                 )}
                 <div className="vz34-e-tiempos" role="group" aria-label="Tiempo · 时间">
@@ -661,9 +660,9 @@ export default function ExaminadorOralPage() {
                     Oficial <span lang="zh">正式 {minutos(task.prep)} + {minutos(task.habla)} min</span>
                   </button>
                 </div>
-                <button type="button" className="vz34-e-si" onClick={alEmpezar} disabled={cargando || agotada}>
-                  {cargando ? <LoaderIcon size={20} className="gira" aria-hidden="true" /> : agotada ? <HourglassIcon size={20} aria-hidden="true" /> : <FlameIcon size={20} aria-hidden="true" />}{" "}
-                  {cargando ? "Preparando la tarea" : agotada ? "Vuelve el lunes" : "Empezar"} <span lang="zh">{cargando ? "正在准备" : agotada ? "周一再来" : "开始考试"}</span>
+                <button type="button" className="vz34-e-si" onClick={alEmpezar} disabled={cargando}>
+                  {cargando ? <LoaderIcon size={20} className="gira" aria-hidden="true" /> : <FlameIcon size={20} aria-hidden="true" />}{" "}
+                  {cargando ? "Preparando la tarea" : agotada ? "Ensayar sin corrección" : "Empezar"} <span lang="zh">{cargando ? "正在准备" : agotada ? "练习，不批改" : "开始考试"}</span>
                 </button>
                 <CuotaIA variante="linea" className="vz34-e-cuota" />
               </>

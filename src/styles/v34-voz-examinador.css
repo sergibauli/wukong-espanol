@@ -95,6 +95,7 @@
 .vz34-e-tiempos button span { display: block; font-size: 13px; font-weight: 600; }
 .vz34-e .vz34-e-tiempos button[aria-pressed="true"] { background: #3b2416; color: #ffe9b8; }
 .vz34-e .vz34-e-cuota { flex: 1 1 100%; justify-content: center; color: #4a2f12; }
+.vz34-e .vz34-e-cuota :is(small, [lang="zh"]) { font-size: 13px; }
 .vz34-e .vz34-e-cuota small { color: #6b4a34; }
 .vz34-e.movil .vz34-e-cuota { font-size: 13px; }
 .vz34-e.movil .vz34-e-cuota small { display: none; }
@@ -210,6 +211,7 @@
   .vz34-e.movil .vz34-incienso svg { width: 32px; height: 78px; }
   .vz34-e.movil .vz34-incienso b { font-size: 16px; }
   .vz34-e.movil .vz34-e-sala .vz34-estado { bottom: 34px; }
+  .vz34-e.movil .vz34-e-juez { right: 24%; }
   .vz34-e.movil .vz34-e-pasos { padding: 6px 14px 4px; }
   .vz34-e.movil .vz34-e-hoja { gap: 7px; padding-bottom: 12px; }
   .vz34-e.movil.f-elegir .vz34-e-tarea { order: 2; font-size: 14px; }

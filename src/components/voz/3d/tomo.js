@@ -14,7 +14,9 @@ import { envolvente, leerPulso } from "../pulso.js";
 const W = 1.5, H = 2.08, G = 0.2, T = 0.04; // hoja, grueso medio de cada bloque y tapa
 const VX = 0.2, VY = 0.075; // lo que la tapa asoma por el canto y por arriba
 const NX = 30, NY = 5, HOJAS = 6;
-export const UNEROS = ["ABC", "DEF", "GHI", "JKL", "MNÑ", "OPQ", "RST", "UVW", "XYZ"];
+// Seis uñeros y no nueve: así cada uno mide 44 px o más en pantalla
+export const UNEROS = ["ABCD", "EFGH", "IJKLM", "NÑOPQ", "RSTUV", "WXYZ"];
+const ALTO_U = 0.325, PRIMERO = 0.205; // separación entre uñeros y centro del primero
 const KAI = '"Kaiti SC","STKaiti","KaiTi","Noto Serif SC","Songti SC","SimSun",serif', SERIF = '"Source Serif 4",Georgia,serif', SANS = '"Plus Jakarta Sans",system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
 const ROJO = "rgba(166,32,40,", TINTA = "#231512";
 const NIVEL = { A1: ["竹", "#1f6a3e"], A2: ["灯", "#b3182d"], B1: ["墨", "#34303d"], B2: ["宫", "#57297f"] };
@@ -142,9 +144,9 @@ function baseEs(x, A, B, p, d) {
   x.fillStyle = "#fff3dc"; x.textAlign = "center"; x.font = `700 ${s * 0.74}px ${KAI}`; x.fillText(han, sx + s / 2, sy + s * 0.77);
   x.textAlign = "right"; x.fillStyle = color; x.font = `800 ${A * 0.055}px ${SANS}`; x.fillText(p.nivel || "", sx - A * 0.024, sy + s * 0.7);
   if (p.tipo) {
-    let q = A * 0.046; const max = sx - A * 0.13 - A * 0.13;
-    x.textAlign = "left"; x.fillStyle = "#8f0c21"; x.font = `600 ${q}px ${SANS}`;
-    const w = x.measureText(p.tipo).width; if (w > max) x.font = `600 ${Math.max(A * 0.034, (q * max) / w)}px ${SANS}`;
+    let q = A * 0.052; const max = sx - A * 0.13 - A * 0.13;
+    x.textAlign = "left"; x.fillStyle = "#5c0613"; x.font = `700 ${q}px ${SANS}`;
+    const w = x.measureText(p.tipo).width; if (w > max) x.font = `700 ${Math.max(A * 0.038, (q * max) / w)}px ${SANS}`;
     x.fillText(p.tipo, d.mx, sy + s * 0.7);
   }
   x.strokeStyle = ROJO + ".55)"; x.lineWidth = A * 0.004; x.beginPath(); x.moveTo(d.mx, d.regla); x.lineTo(d.mx + d.ancho, d.regla); x.stroke();
@@ -361,12 +363,12 @@ export default async function crearTomo(vista, ini) {
   delantera.add(grupoI);
   libro.add(trasera, grupoD, delantera, lomo);
 
-  // --- uñeros: nueve pestañas de seda; las letras ya pasadas quedan a la izquierda ---
-  const atlas = lona(1024, 512), gPest = new RoundedBoxGeometry(0.2, 0.196, 0.012, 2, 0.006), mPest = new MeshStandardMaterial({ color: "#8f1424", roughness: 0.55 }), mPestOn = new MeshStandardMaterial({ color: "#ffc24a", metalness: 0.85, roughness: 0.32 });
+  // --- uñeros: seis pestañas de seda; las letras ya pasadas quedan a la izquierda ---
+  const atlas = lona(1024, 512), gPest = new RoundedBoxGeometry(0.2, ALTO_U - 0.029, 0.012, 2, 0.006), mPest = new MeshStandardMaterial({ color: "#8f1424", roughness: 0.55 }), mPestOn = new MeshStandardMaterial({ color: "#ffc24a", metalness: 0.85, roughness: 0.32 });
   const mLetra = new MeshStandardMaterial({ map: atlas.t, transparent: true, roughness: 0.5, metalness: 0.3 });
   {
     const x = atlas.x; x.textAlign = "center"; x.font = `800 88px ${SANS}`;
-    UNEROS.forEach((l, i) => { x.fillStyle = "#ffdc92"; x.fillText(l, (i % 5) * 204 + 102, (i < 5 ? 0 : 128) + 96); x.fillStyle = "#3a0a12"; x.fillText(l, (i % 5) * 204 + 102, (i < 5 ? 256 : 384) + 96); });
+    UNEROS.map((u) => `${u[0]}–${u.at(-1)}`).forEach((l, i) => { x.fillStyle = "#ffdc92"; x.fillText(l, (i % 5) * 204 + 102, (i < 5 ? 0 : 128) + 96); x.fillStyle = "#3a0a12"; x.fillText(l, (i % 5) * 204 + 102, (i < 5 ? 256 : 384) + 96); });
     atlas.t.needsUpdate = true;
   }
   const gLetra = (i, on) => { const g = new PlaneGeometry(0.15, 0.094), uv = g.attributes.uv, u0 = ((i % 5) * 204) / 1024, v0 = 1 - ((i < 5 ? 0 : 128) + (on ? 256 : 0) + 128) / 512; for (let k = 0; k < 4; k++) uv.setXY(k, u0 + uv.getX(k) * (204 / 1024), v0 + uv.getY(k) * 0.25); return g; };
@@ -374,7 +376,7 @@ export default async function crearTomo(vista, ini) {
     const g = new Group(), c = new Mesh(gPest, mPest), geos = [gLetra(i, false), gLetra(i, true)], f = new Mesh(geos[0], mLetra), d = new Mesh(geos[0], mLetra);
     f.position.set(0.018, 0, 0.0075); d.position.set(0.018, 0, -0.0075); d.rotation.y = Math.PI;
     g.add(c, f, d);
-    const eje = new Group(); g.position.x = W + 0.085; eje.add(g); eje.position.y = H / 2 - 0.14 - i * 0.225; libro.add(eje);
+    const eje = new Group(); g.position.x = W + 0.085; eje.add(g); eje.position.y = H / 2 - PRIMERO - i * ALTO_U; libro.add(eje);
     g.userData.materiales = [mPest, mPestOn];
     return { eje, g, c, f, d, geos, sale: W + 0.085, s: { x: 1, v: 0 } };
   });
@@ -382,7 +384,7 @@ export default async function crearTomo(vista, ini) {
     // al cambiar de lado se esconde entre las hojas y asoma por el otro: nunca queda en el aire
     const m = limite(p.s.x, 0, 1), k = m < 0.5 ? 0 : 1, giro = o * Math.PI, th = k * giro; // k = 0 a la derecha · 1 a la izquierda, cosida a las hojas de la tapa
     p.g.position.x = p.sale - 0.3 * Math.sin(m * Math.PI);
-    const altoD = T + gd * (0.86 - (i / 9) * 0.5), altoI = T / 2 + gi * (0.3 + (i / 9) * 0.5);
+    const altoD = T + gd * (0.86 - (i / UNEROS.length) * 0.5), altoI = T / 2 + gi * (0.3 + (i / UNEROS.length) * 0.5);
     p.eje.rotation.y = -th;
     p.eje.position.x = k * altoI * Math.sin(giro);
     p.eje.position.z = mezcla(altoD, delantera.position.z - altoI * Math.cos(giro), k) + (o === 1 ? Math.sin(th) * 0.02 : 0);
@@ -625,8 +627,8 @@ export default async function crearTomo(vista, ini) {
     libro.updateWorldMatrix(true, false); camara.updateMatrixWorld();
     rayo.setFromCamera(raton.set(fx * 2 - 1, 1 - fy * 2), camara);
     const { origin: o, direction: d } = rayo.ray.applyMatrix4(inv.copy(libro.matrixWorld).invert()), t = (T + G * 0.8 - o.z) / d.z, x = o.x + d.x * t, y = o.y + d.y * t;
-    const i = Math.round((H / 2 - 0.14 - y) / 0.225);
-    if (i >= 0 && i < 9 && Math.abs(x) > W - 0.03 && Math.abs(x) < W + 0.36 && x > 0 === pest[i]?.s.x < 0.5) return { unero: i };
+    const n = (H / 2 - PRIMERO - y) / ALTO_U, i = n > -0.75 && n < 0 ? 0 : Math.round(n); // el primero, el más lejano, coge también el borde de la tapa
+    if (i >= 0 && i < UNEROS.length && Math.abs(x) > W - 0.03 && Math.abs(x) < W + 0.36 && x > 0 === pest[i]?.s.x < 0.5) return { unero: i };
     if (x > 0 && x < W && yEj && y < H / 2 - yEj * H) return { ejemplo: true };
     return Math.abs(x) < W ? { palabra: true } : null;
   }

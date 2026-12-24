@@ -186,7 +186,7 @@ function Reescribir({ data }) {
                     <b>{c.criterio}</b>
                     <em>
                       {antes ? `${antes.nota} → ` : ""}
-                      {c.nota}/3
+                      {c.nota}/3{antes && c.nota !== antes.nota ? (c.nota > antes.nota ? " ▲" : " ▼") : ""}
                     </em>
                     <i aria-hidden="true" style={{ "--n": nota03(c) / 3 }} />
                   </li>
@@ -195,7 +195,7 @@ function Reescribir({ data }) {
             </ul>
             {lista(nuevo.errores).length > 0 && (
               <p>
-                Quedan {nuevo.errores.length} errores por corregir <span lang="zh">还有错误需要修改</span>
+                {nuevo.errores.length === 1 ? "Queda 1 error" : `Quedan ${nuevo.errores.length} errores`} por corregir <span lang="zh">还有错误需要修改</span>
               </p>
             )}
           </>
