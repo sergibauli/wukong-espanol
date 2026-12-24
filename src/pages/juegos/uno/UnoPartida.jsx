@@ -239,8 +239,10 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     const { palabra, texto, sello, descarte, wc } = d, largo = Math.max(1, (cima.word || "").length) * 0.57;
     const letra = Math.max(texto.minimo, Math.min(texto.letra, texto.w / largo)), lineas = largo * letra > texto.w + 1 ? 2 : 1;
     const corre = Math.max(0, sello.x - palabra.x + (sello.gran * (grande ? 1.12 : 1)) / 2 + 8 - texto.x);
-    const e = Math.max(1, Math.min(grande ? 1.75 : 1.5, (palabra.w * (d.apaisado && !d.bajo ? 1.1 : 1) - texto.x - corre - 6) / (lineas > 1 ? texto.w : Math.max(largo * letra, (cima.translation || "").length * 18)), (palabra.h + 14) / (lineas * letra * 1.1 + 26)));
-    return { "--letra": `${letra}px`, "--sello": `${sello.s}px`, "--texto": `${texto.x}px`, "--e": e, "--corre": `${corre}px`, "--dx": `${descarte.x - wc * 0.35 - palabra.x - texto.x}px`, "--dy": `${descarte.y + wc * 0.3 - palabra.y - palabra.h / 2}px` };
+    // Alto de lo que se ve al despertar (sin la línea del autor, que espera a la tarjeta)
+    const autorAlto = palabra.h > 90 ? 20 : 0, alto = lineas * letra * 1.1 + (d.pieza && d.W >= 600 ? 28 : 23);
+    const e = Math.max(1, Math.min(grande ? 1.75 : 1.5, (palabra.w - texto.x - corre - 4) / (lineas > 1 ? texto.w : Math.max(largo * letra, (cima.translation || "").length * 18)), (palabra.h + 22) / alto));
+    return { "--letra": `${letra}px`, "--sello": `${sello.s}px`, "--texto": `${texto.x}px`, "--e": e, "--corre": `${corre}px`, "--cy": `${-autorAlto * e * 0.5 - (d.pieza ? Math.max(0, (alto * e - palabra.h) / 2 + 8) : 0)}px`, "--dx": `${descarte.x - wc * 0.35 - palabra.x - texto.x}px`, "--dy": `${descarte.y + wc * 0.3 - palabra.y - palabra.h / 2}px` };
   }, [d, cima, grande]);
   const autor = s.tipo === "juega" ? (s.quien === YO ? ["Tú", "你"] : ["Rey Mono", "美猴王"]) : null;
 

@@ -102,13 +102,15 @@ function lineasDe(c, texto, ancho) {
   lineas.push(linea);
   return lineas;
 }
-function rotulo(c, texto, x, y, ancho, alto, max, min) {
+function rotulo(c, texto, x, y, ancho, alto, max, min, apurado) {
   for (let px = max; ; px -= 1) {
     c.font = `800 ${px}px ${LETRA}`;
     const lineas = lineasDe(c, texto, ancho);
     const cabe = lineas.length * px * 1.08 <= alto && lineas.every((l) => c.measureText(l).width <= ancho);
     // Antes de partir una palabra con guion, se prueba a reducir la letra hasta el mínimo legible
     const partida = lineas.some((l) => l.endsWith("-"));
+    // Y antes del guion, se apura el margen (la banda sigue dejando aire hasta el canto)
+    if (partida && px <= min && !apurado) { rotulo(c, texto, x, y, ancho * 1.05, alto, max, min, true); return; }
     if ((cabe && !partida) || px <= min) {
       let z = px;
       while (z > min * 0.72 && (lineas.length * z * 1.08 > alto || lineas.some((l) => c.measureText(l).width > ancho))) { z -= 1; c.font = `800 ${z}px ${LETRA}`; }
@@ -203,7 +205,7 @@ export function dibujarCara(c, w, h, carta, enPantalla = 88) {
   c.fillStyle = "#fffaf0"; c.fillRect(0, by, w, bh);
   c.fillStyle = "#d9a53a"; c.fillRect(0, by, w, w * 0.014);
   c.restore();
-  if (carta.word) { c.fillStyle = "#2b1510"; rotulo(c, carta.word, w / 2, by + bh / 2 + w * 0.004, w * 0.83, bh * 0.88, Math.round(w * 0.2), Math.round(w * Math.min(0.157, Math.max(0.118, 13.2 / enPantalla)))); }
+  if (carta.word) { c.fillStyle = "#2b1510"; rotulo(c, carta.word, w / 2, by + bh / 2 + w * 0.004, w * 0.855, bh * 0.88, Math.round(w * 0.2), Math.round(w * Math.min(0.157, Math.max(0.118, 13.2 / enPantalla)))); }
 }
 
 /** Dorso: laca roja con enrejado y sello de oro. */

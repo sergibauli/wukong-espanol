@@ -99,7 +99,7 @@
   background: linear-gradient(90deg, #7a4f12, #ffe29a 5px, #a56f1c 10px, transparent 10px calc(100% - 10px), #a56f1c calc(100% - 10px), #ffe29a calc(100% - 5px), #7a4f12), linear-gradient(#7d0c20, #4c0611);
   box-shadow: inset 0 0 0 1.5px #e0ab45, 0 6px 16px rgba(0, 0, 0, .5); animation: jt34PinballRollo .24s var(--jt-curva) both;
 }
-@keyframes jt34PinballRollo { from { clip-path: inset(0 48% round 9px); } to { clip-path: inset(-8px -8px round 9px); } }
+@keyframes jt34PinballRollo { from { inset: 0 46%; } }
 .jt34-pinball__aliento strong { display: flex; justify-content: center; gap: 0 .26em; white-space: nowrap; font: 800 min(50cqh, 56px, calc(100cqw / var(--largo) * 1.68)) / 1.08 var(--jt-letra); color: #fff1bd; }
 .jt34-pinball__aliento strong i { display: inline-block; font-style: normal; animation: jt34PinballLetra .26s var(--jt-curva) both; animation-delay: calc(60ms + var(--n) * 9ms); }
 .jt34-pinball__aliento em { white-space: nowrap; font: 700 min(max(17px, 30cqh), 30px, calc(100cqw / var(--largo-zh) * .95))/1.2 var(--jt-letra); color: #ffcf70; animation: jt34PinballLetra .26s .16s var(--jt-curva) both; }
@@ -118,7 +118,7 @@
   position: absolute; z-index: 2; left: var(--letrero-x, 50%); top: var(--letrero-y, 30%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 12px 26px 12px 16px; border-radius: 16px; pointer-events: none; transform: translate(-50%, -50%);
   background: radial-gradient(120% 140% at 50% 0, #c81a34, #7d0a1d 62%, #55050f); box-shadow: 0 0 0 2px #7a4f12, 0 0 0 5px #f0c05a, 0 0 0 7px #7a4f12, 0 0 60px 10px rgba(255, 170, 60, .45), 0 20px 40px rgba(0, 0, 0, .55); animation: jt34PinballLetrero 1.95s both;
 }
-.jt34-pinball__subida img { width: 96px; height: 96px; object-fit: contain; }
+.jt34-pinball__subida img { width: 132px; height: 132px; margin: -20px -12px -20px -14px; object-fit: contain; }
 .jt34-pinball__subida p { display: grid; margin: 0; white-space: nowrap; }
 .jt34-pinball__subida b { font: 800 58px/1.05 var(--jt-letra); color: #ffe9a8; text-shadow: 0 3px 0 #5a0713; }
 .jt34-pinball__subida span { font-size: 25px; line-height: 1.3; font-weight: 800; color: #ffd58a; }
@@ -231,7 +231,7 @@
   .jt34-pinball__teclas { display: none; }
   .jt34-pinball__mono { display: none; }
   .jt34-pinball__subida { gap: 8px; padding: 9px 18px 9px 10px; }
-  .jt34-pinball__subida img { width: 74px; height: 74px; }
+  .jt34-pinball__subida img { width: 100px; height: 100px; margin: -14px -10px -14px -12px; }
   .jt34-pinball__subida b { font-size: 42px; }
   .jt34-pinball__subida span { font-size: 20px; }
   .jt34-pinball__final { flex-wrap: wrap; gap: 8px 14px; }

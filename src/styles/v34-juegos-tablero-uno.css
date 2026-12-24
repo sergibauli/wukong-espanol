@@ -64,7 +64,7 @@
   background: radial-gradient(circle at 32% 24%, var(--palo-claro), var(--palo-hondo) 74%); box-shadow: 0 0 0 2px #d9a53a, 0 0 0 3px #8a5a12, 2px 4px 5px rgba(43, 21, 16, .4); }
 .jt34-uno-sello .jt34-uno-motivo { width: 60%; height: 60%; }
 .jt34-uno-texto { position: relative; flex: 1; min-width: 0; display: grid; gap: 1px; justify-items: start; transform-origin: 0 50%; }
-.jt34-uno-texto small { font-size: 14px; font-weight: 700; color: var(--palo-hondo); }
+.jt34-uno-texto small { white-space: nowrap; line-height: 19px; font-size: 14px; font-weight: 700; color: var(--palo-hondo); }
 .jt34-uno-texto b { font-size: var(--letra); font-weight: 800; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .jt34-uno-texto > span { font-size: 17px; font-weight: 600; line-height: 1.3; color: #6d3a1c; }
 .jt34-uno-tarjeta button { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-left: 6px; border: 0; border-radius: 50%; cursor: pointer; color: #fff6df; background: var(--palo-hondo); box-shadow: 0 3px 0 rgba(43, 21, 16, .45); }
@@ -87,12 +87,12 @@
 @keyframes jt34UnoMomLuego { 0%, 84% { opacity: 0; } 94% { opacity: 1; } }
 @keyframes jt34UnoMomTexto {
   0%, 27% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); animation-timing-function: cubic-bezier(.2, 1.1, .4, 1); }
-  42% { opacity: 1; transform: translate(var(--corre), 0) scale(var(--e)); }
-  70% { opacity: 1; transform: translate(var(--corre), 0) scale(var(--e)); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  42% { opacity: 1; transform: translate(var(--corre), var(--cy)) scale(var(--e)); }
+  70% { opacity: 1; transform: translate(var(--corre), var(--cy)) scale(var(--e)); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
   80% { opacity: 1; transform: none; }
 }
-@keyframes jt34UnoMomTinta { 0%, 79.9% { animation-timing-function: step-end; color: #fffaf0; text-shadow: 0 2px 0 var(--palo-hondo), 0 0 3px var(--palo-hondo), 0 0 8px var(--palo-hondo), 0 0 20px var(--palo-hondo); } 80% { text-shadow: 0 0 0 transparent; } }
-@keyframes jt34UnoMomTinta2 { 0%, 79.9% { animation-timing-function: step-end; color: #fff0c4; text-shadow: 0 1px 2px #14020a, 0 0 4px #14020a, 0 0 10px #14020a; } 80% { text-shadow: 0 0 0 transparent; } }
+@keyframes jt34UnoMomTinta { 0%, 79.9% { animation-timing-function: step-end; color: #fffaf0; text-shadow: 0 2px 0 var(--palo-hondo), 0 0 3px var(--palo-hondo), 0 0 8px var(--palo-hondo), 0 0 20px var(--palo-hondo); } 80% { color: #2b1510; text-shadow: none; } }
+@keyframes jt34UnoMomTinta2 { 0%, 79.9% { animation-timing-function: step-end; color: #fff0c4; text-shadow: 0 1px 2px #14020a, 0 0 4px #14020a, 0 0 10px #14020a; } 80% { color: #6d3a1c; text-shadow: none; } }
 /* Y todo lo demás baja la luz */
 .jt34-uno-velo { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; animation: jt34UnoMomVelo 1.52s linear; background: radial-gradient(var(--rx) var(--ry) at var(--x) var(--y), rgba(14, 2, 6, 0) 62%, rgba(14, 2, 6, .58) 100%); }
 @keyframes jt34UnoMomVelo { 0%, 24% { opacity: 0; } 38%, 76% { opacity: 1; } 96% { opacity: 0; } }
@@ -119,7 +119,7 @@
 .jt34-uno-estado.es-mio strong { color: #43170a; background: #f2c14e; }
 .jt34-uno-estado p { flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; color: #fff3d6; }
 .jt34-uno-estado p b { font-size: 18px; }
-.jt34-uno-estado p span { font-weight: 500; color: #ecd4a6; }
+.jt34-uno-estado p b, .jt34-uno-estado p span { display: block; } .jt34-uno-estado p span { font-size: 14px; font-weight: 500; color: #ecd4a6; }
 .jt34-uno-estado.es-no strong { color: #fff; background: #b3202f; }
 .jt34-uno-estado > button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin: -1px 0; border: 0; border-radius: 10px; color: #ffe9b8; background: rgba(255, 236, 200, .14); cursor: pointer; }
 .jt34-uno-estado > button:disabled { opacity: .45; }
@@ -136,7 +136,7 @@
 .jt34-uno-botones span { line-height: 1.2; } .jt34-uno-botones i { font-style: normal; white-space: nowrap; }
 .jt34-uno-botones.es-lados { justify-content: space-between; pointer-events: none; }
 .jt34-uno-botones.es-lados .jt34-boton { flex: none; box-sizing: border-box; width: var(--lado); min-height: 52px; pointer-events: auto; }
-[data-bajo] .jt34-uno-botones.es-lados { padding: 0 8px; box-sizing: border-box; } [data-bajo] .jt34-uno-botones .jt34-boton { padding: 4px; font-size: 15px; gap: 5px; }
+[data-bajo] .jt34-uno-botones.es-lados { padding: 0 8px; box-sizing: border-box; } [data-bajo] .jt34-uno-botones .jt34-boton { padding: 2px; font-size: 14px; gap: 4px; letter-spacing: -.01em; }
 [data-bajo] .jt34-uno-botones i, [data-pieza] .jt34-uno-botones i { display: block; font-size: 14px; }
 
 /* Fichas de color */

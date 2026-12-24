@@ -179,6 +179,7 @@ function componer(texto, ancho) {
     // hasta un 18 % se estrecha la letra antes de encogerla
     const tam = Math.min(tope, ancho / (w * 0.82));
     // a igualdad de letra gana el reparto más equilibrado
+    if (mejor?.lineas.length === 1 && mejor.tam >= 19.5) break; // si en una línea ya se lee bien, una línea
     if (!mejor || tam > mejor.tam + 0.4 || (mejor.lineas.length > 1 && tam > mejor.tam - 0.01 && w < mejor.w)) mejor = { lineas, tam, w, aprieta: Math.min(1, ancho / (w * tam)) };
   }
   mejor.alto = mejor.lineas.length > 1 ? mejor.tam * 1.98 + 5 : 34;
@@ -559,7 +560,7 @@ export class MaquinaPinball {
     const m = this.mesa, p = (x, y, h) => m.aPantalla(X(x), h, Z(y));
     const izq = p(-16, 793, 0.6), der = p(422, 793, 0.6), ai = p(-16, -18, 0.5), ad = p(422, -18, 0.5);
     // El pergamino ocupa el delantal: de la punta de los flippers a la barra de botones
-    const de = p(203, 679, 0.3), a = p(16, 700, 0.3), b = p(388, 700, 0.3), hasta = p(203, 744, 0.5), letrero = p(203, 150, 0.4);
+    const de = p(203, 679, 0.3), a = p(16, 700, 0.3), b = p(359, 700, 0.3), hasta = p(203, 744, 0.5), letrero = p(203, 150, 0.4);
     this.alColocar?.({
       frente: { x: izq.x, y: izq.y, ancho: der.x - izq.x },
       fondo: { x: ai.x, y: ai.y, ancho: ad.x - ai.x },
@@ -614,7 +615,8 @@ export class MaquinaPinball {
       const sube = suave(d.aparece);
       const cae = v.caida * v.caida;
       const tiembla = d.golpe > 0 && d.estado === "mal" ? Math.sin(d.golpe * 60) * 0.06 : 0;
-      v.g.position.set(X(d.x) + tiembla, 0.03 - (1 - sube) * 0.24 - Math.max(0, cae - 0.55) * 0.5, Z(d.y) + (v.comp.alto / 2) * E);
+      v.g.position.set(X(d.x) + tiembla, 0.03 - (1 - sube) * 0.24 - Math.max(0, cae - 0.5) * 1.2, Z(d.y) + (v.comp.alto / 2) * E);
+      v.g.visible = v.caida < 1;
       v.g.rotation.x = pie * sube * (1 - cae);
     }
   }

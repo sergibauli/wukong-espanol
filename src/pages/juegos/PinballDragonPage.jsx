@@ -276,7 +276,8 @@ function JuegoPinball({ contenido }) {
         pronunciar(p, 260);
         const [sopla, dura, sigue] = subeNivel ? [520, 1350, 2050] : [280, 900, 1220];
         motorRef.current.enfriamiento = 3; // las placas viejas ya no cuentan; las nuevas ponen el suyo
-        if (subeNivel) motorRef.current.contener();
+        if (maquina.current) maquina.current.callar = true;
+        if (subeNivel) { motorRef.current.contener(); setAviso(null); setMono(null); }
         luego(() => { setApagada(true); breve(setAliento, { ...p, tipo: "bien", dura }, dura); }, sopla);
         apuntar(p, true);
         if (subeNivel) breve(setSubida, { nivel: j.nivel }, 1950);

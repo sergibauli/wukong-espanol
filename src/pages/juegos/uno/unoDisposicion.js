@@ -49,7 +49,7 @@ export function disponer({ W, H, nMano, nRival }) {
     const cielo = bajo ? 0 : H * 0.14, suelo = bajo ? yMano : fila;
     d.wc = bajo ? 74 : Math.min(150, (suelo - cielo) * 0.29);
     const cy = bajo ? suelo - d.wc * 0.8 : cielo + (suelo - cielo) * 0.63;
-    const cx = bajo ? W * 0.4 : W * 0.46;
+    const cx = bajo ? W * 0.4 : W * (W < 1280 ? 0.42 : 0.46);
     d.mazo = { x: cx - d.wc * 0.75, y: cy };
     d.descarte = { x: cx + d.wc * 0.75, y: cy };
     d.wr = bajo ? 34 : Math.min(62, H * 0.074);
@@ -59,7 +59,7 @@ export function disponer({ W, H, nMano, nRival }) {
     const xp = d.descarte.x + d.wc * (bajo ? 0.75 : 0.95);
     d.palabra = bajo ? { x: xp, y: suelo - 104, w: Math.min(320, W - xp - 20), h: 84 } : { x: xp, y: cy - 60, w: Math.min(350, W * 0.85 - xp), h: 120 };
     d.color = bajo ? null : { x: d.descarte.x, y: cy + d.wc * 0.86 };
-    d.lista = ancha ? { x: W * 0.19, y: cy - 112, w: d.mazo.x - d.wc * 0.72 - W * 0.19, h: 224 } : null;
+    d.lista = W >= 1280 ? { x: W * 0.19, y: cy - 112, w: d.mazo.x - d.wc * 0.72 - W * 0.19, h: 224 } : null;
     d.mesa = { arriba: bajo ? 44 : d.mono.h * 0.9, abajo: bajo ? -20 : 26, lados: bajo ? -20 : 16, inclinacion: bajo ? 20 : 31 };
     if (bajo) d.mesa.abajo = 6;
   } else {
@@ -94,7 +94,7 @@ export function disponer({ W, H, nMano, nRival }) {
   d.texto = { x: pad * 2 + s - 2, w: d.palabra.w - pad * 2 - s - (W < 600 || bajo ? 66 : 78), letra: d.chico ? 23 : W < 600 ? 26 : bajo ? 24 : apaisado ? Math.min(33, W * 0.025) : 36, minimo: d.chico ? 18 : 21 };
   // Mano del Rey Mono: abanico de dorsos, por debajo de su barbilla y sin llegar al mazo
   d.abanico.y = d.mono.h * (d.chico ? 1.02 : 0.98) + d.wr * PROPORCION * 0.5;
-  if (!apaisado || bajo) d.abanico.ancho = Math.min(d.abanico.ancho, 2 * Math.min(d.abanico.x - 4, d.mazo.x - d.wc * 0.62 - 8 - d.abanico.x));
+  if (!apaisado || bajo) d.abanico.ancho = Math.min(d.abanico.ancho, 2 * Math.min(d.abanico.x - 9, d.mazo.x - d.wc * 0.62 - 8 - d.abanico.x));
   const paso = Math.min(d.wr * 0.52, (d.abanico.ancho - d.wr) / Math.max(1, nRival - 1));
   d.rival = Array.from({ length: nRival }, (_, i) => {
     const k = i - (nRival - 1) / 2, e = nRival > 1 ? k / ((nRival - 1) / 2) : 0;
