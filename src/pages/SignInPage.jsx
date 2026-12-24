@@ -6,6 +6,7 @@ import { Logo } from "../../packages/imperial/src/index.js";
 import { FormularioAcceso } from "../components/portada/FormularioAcceso.jsx";
 import { MundoDetras } from "../components/portada/EscenaPuerta.jsx";
 import { prefiereQuietud } from "../components/portada/vida.js";
+import { precargar } from "../lib/precarga.js";
 import "../styles/v21-acceso.css";
 
 // Sin ClerkProvider (pruebas locales) los hooks de Clerk lanzan: se trata como «no ha entrado»
@@ -60,7 +61,10 @@ export default function SignInPage() {
         const nuevo = evento.slice(5);
         setPaso(nuevo);
         setPose(poseBase(nuevo));
-      } else if (evento === "clave:dentro") setPose("serio");
+      } else if (evento === "clave:dentro") {
+        setPose("serio");
+        precargar("/ruta"); // baja mientras escribe: al entrar ya está lista
+      }
       else if (evento === "clave:fuera") setPose((p) => (p === "serio" ? "saluda" : p));
       else if (evento === "error") {
         setPose("guino");
@@ -69,6 +73,7 @@ export default function SignInPage() {
         refVuelta.current = setTimeout(() => setPose((p) => (p === "guino" ? poseBase(paso) : p)), 1800);
       } else if (evento === "entrando") {
         entrandoRef.current = true;
+        precargar("/ruta");
         setPose("trofeo");
       }
     },

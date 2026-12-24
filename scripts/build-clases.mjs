@@ -4,7 +4,9 @@
 // Criterio pedagógico:
 //  - La teoría se reparte en orden (progresión), 1–2 puntos por clase, equilibrando la longitud de los textos.
 //  - Cada diálogo va a la clase con la que más vocabulario/teoría comparte.
-//  - Cada palabra va a la clase cuya teoría o diálogos la usan, equilibrando tamaños (8–13 palabras por clase).
+//  - Cada palabra va a la clase cuya teoría la explica (aunque una clase tenga más palabras que otra): lo que se
+//    lee en la guía es lo que se practica después. Solo las que ninguna teoría nombra sirven para equilibrar.
+//  - El corte de la teoría tiene en cuenta cuántas palabras arrastra cada punto, para que ninguna clase se dispare.
 //  - Cada ejercicio (y cada elemento del plus: objetivos, banco, huecos, frases, errores) va a la clase cuyo
 //    vocabulario/teoría contiene su enunciado o su respuesta; si no hay pistas, reparto equilibrado por posición.
 //  - La lectura, el reto y la historia cierran la unidad (última clase); la cultura abre la primera.
@@ -160,8 +162,8 @@ function repartir(puntos, K, { capacidad, minimo = 0, fijos = {}, prior = 0.001 
 }
 
 // Partición contigua de la teoría en K grupos de 1–2 puntos, equilibrando la longitud
-function partirTeoria(teoria, K) {
-  const largo = teoria.map((t) => String(t.descripcion || "").length + 200 * (t.ejemplos || []).length + 300);
+function partirTeoria(teoria, K, palabras = []) {
+  const largo = teoria.map((t, i) => 130 * (palabras[i] || 0) + String(t.descripcion || "").length + 200 * (t.ejemplos || []).length + 300);
   const maxPorClase = Math.max(2, Math.ceil(teoria.length / K));
   let mejor = null;
   const probar = (inicio, grupos) => {
@@ -266,7 +268,21 @@ function clasesDeUnidad(u) {
   K = Math.max(K, Math.ceil(T / 2));
   K = Math.max(1, Math.min(K, T || 1, Math.max(1, Math.floor(V / 3)) || 1));
 
-  const grupos = T ? partirTeoria(teoria, K) : [[0, 0]];
+  // «Casa» de cada palabra: el punto de teoría que la presenta (en una viñeta o en negrita cuenta más que de pasada)
+  const vars = vocab.map((v) => variantes(v.espanol));
+  const lineasTeoria = teoria.map((t) => String(t.descripcion || "").split("\n").map((l) => preparado(l.split(/\s[=→–-]\s|[:：]/)[0])));
+  const cuerpoTeoria = teoria.map((t) => preparado(`${t.titulo}\n${t.descripcion}\n${textos(t.ejemplos)}`));
+  const exacta = (w, texto) => vars[w].some((t) => texto.frase.includes(` ${t.join(" ")} `));
+  const casa = vocab.map((_, w) => {
+    const notas = teoria.map((t, i) => {
+      if (!exacta(w, cuerpoTeoria[i])) return coincide(vars[w], cuerpoTeoria[i]) ? 1 : 0;
+      const enCabeza = lineasTeoria[i].some((l) => l.tokens.length <= 7 && exacta(w, l));
+      return 3 + (enCabeza ? 4 : 0) + (exacta(w, preparado(t.titulo)) ? 4 : 0);
+    });
+    const max = Math.max(0, ...notas);
+    return max ? notas.indexOf(max) : -1;
+  });
+  const grupos = T ? partirTeoria(teoria, K, teoria.map((_, i) => casa.filter((c) => c === i).length)) : [[0, 0]];
   const claseDeTeoria = [];
   grupos.forEach(([a, b], c) => {
     for (let i = a; i < b; i++) claseDeTeoria[i] = c;
@@ -274,7 +290,6 @@ function clasesDeUnidad(u) {
 
   const textoTeoria = teoria.map((t) => ({ titulo: preparado(t.titulo), cuerpo: preparado(`${t.titulo}\n${t.descripcion}\n${textos(t.ejemplos)}`) }));
   const textoDialogo = dialogos.map((d) => preparado(`${d.titulo}\n${textos((d.lineas || []).map((l) => l.texto))}`));
-  const vars = vocab.map((v) => variantes(v.espanol));
 
   // 1) Afinidad de cada palabra con la teoría de cada clase
   const afinTeoria = vocab.map((_, w) => {
@@ -358,28 +373,30 @@ function clasesDeUnidad(u) {
     if (raw.some((x) => x > 0)) estadistica.conPistas++;
     estadistica._raw.push(raw);
   }
-  const claseDePalabra = repartir(puntosVocab, K, { capacidad: Math.ceil(V / K) + 1, minimo: Math.max(Math.min(3, Math.floor(V / K)), Math.floor(V / K) - 1), prior: 0.5 });
+  // Las palabras con casa se quedan en su clase; las demás van con sus vecinas de lista o donde haya menos
+  const claseDePalabra = casa.map((i) => (i >= 0 ? claseDeTeoria[i] : -1));
+  const cuentaDe = (c) => claseDePalabra.filter((x) => x === c).length;
+  for (let w = 0; w < V; w++) {
+    if (claseDePalabra[w] >= 0) continue;
+    const vecina = (paso) => {
+      for (let x = w + paso; x >= 0 && x < V; x += paso) if (casa[x] >= 0) return claseDeTeoria[casa[x]];
+      return -1;
+    };
+    const nota = (c) => (vecina(-1) === c ? 3 : 0) + (vecina(1) === c ? 3 : 0) + Math.min(4, puntosVocab[w][c]) - cuentaDe(c) * 0.6;
+    claseDePalabra[w] = [...Array(K).keys()].reduce((m, c) => (nota(c) > nota(m) ? c : m), 0);
+  }
+  // Una clase no se queda sin palabras que practicar: recibe las que también nombra su teoría o sus diálogos
+  const minimo = Math.min(3, Math.floor(V / K));
+  for (let c = 0; c < K; c++) {
+    while (cuentaDe(c) < minimo) {
+      const libres = vocab.map((_, w) => w).filter((w) => claseDePalabra[w] !== c && cuentaDe(claseDePalabra[w]) > minimo);
+      if (!libres.length) break;
+      const valor = (w) => puntosVocab[w][c] - puntosVocab[w][claseDePalabra[w]] - (casa[w] >= 0 ? 6 : 0) + cuentaDe(claseDePalabra[w]) * 0.2;
+      claseDePalabra[libres.reduce((m, w) => (valor(w) > valor(m) ? w : m))] = c;
+    }
+  }
 
   // 4) Ejercicios y plus: vocabulario de la clase (peso 3) + palabras distintivas de su teoría y diálogos
-  // Huecos en series: si una palabra queda fuera de la clase que tienen sus dos vecinas en la lista
-  // («ocho, [nueve], diez»), se intercambia con la palabra de esa clase que menos pierde al salir.
-  for (let w = 1; w < V - 1; w++) {
-    const c = claseDePalabra[w - 1];
-    const otra = claseDePalabra[w];
-    if (c === otra || claseDePalabra[w + 1] !== c || puntosVocab[w][c] <= 0) continue;
-    const candidatas = [];
-    for (let x = 0; x < V; x++) {
-      if (claseDePalabra[x] !== c || x === w - 1 || x === w + 1) continue;
-      if (x > 0 && x < V - 1 && claseDePalabra[x - 1] === c && claseDePalabra[x + 1] === c) continue;
-      candidatas.push([puntosVocab[x][c] - puntosVocab[x][otra], x]);
-    }
-    candidatas.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
-    // Solo si sale una palabra casi tan ligada a la clase como la que entra (margen de 3 puntos)
-    if (!candidatas.length || candidatas[0][0] > puntosVocab[w][c] - puntosVocab[w][otra] + 3) continue;
-    const x = candidatas[0][1];
-    claseDePalabra[x] = otra;
-    claseDePalabra[w] = c;
-  }
   estadistica._raw.splice(0).forEach((raw, w) => {
     if (raw[claseDePalabra[w]] > 0) estadistica.enClaseAfin++;
   });

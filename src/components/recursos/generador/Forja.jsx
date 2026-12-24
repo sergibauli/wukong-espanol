@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import CATALOGO from "../../../data/modulos/catalog.json";
 import { BotonImprimir } from "../../impresion/BotonImprimir.jsx";
 import { Objeto } from "../../tres/index.jsx";
+import { esperaHorno } from "../../tres/esperasSecciones.jsx";
 import { diasParaRenovar, useCuotaIA } from "../../ui/CuotaIA.jsx";
 import { Hoja, useAncho } from "../comun.jsx";
 import { INTENTOS, NIVELES } from "./logica.js";
@@ -166,7 +167,7 @@ export function Forja({ tema, setTema, nivel, setNivel, forja, historial, abrirG
   return (
     <div className={`re34 re34-gen gm-no-adapt is-${estado} ${panel && ancho ? "con-panel" : ""}`}>
       <div className="re34-gen__escena">
-        <Objeto Pieza={Horno} clase="re34-horno" valores={valores} etiqueta={etiqueta} alternativa={<HornoPlano fase={estado} />} onPulsar={hecho ? abrirExamen : undefined}
+        <Objeto Pieza={Horno} clase="re34-horno" valores={valores} etiqueta={etiqueta} espera={esperaHorno(nivel, estado)} alternativa={<HornoPlano fase={estado} />} onPulsar={hecho ? abrirExamen : undefined}
           onPasar={(d) => { if (!forjando && !hecho) setNivel(NIVELES[(NIVELES.indexOf(nivel) + d + 4) % 4]); }} />
       </div>
       <header className="re34-gen__titulo">

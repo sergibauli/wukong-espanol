@@ -2,6 +2,7 @@
 import * as React from "react";
 import { EarIcon, HandIcon, HourglassIcon, Volume2Icon } from "lucide-react";
 import { Objeto } from "../tres/index.jsx";
+import { esperaMascara } from "../tres/esperasSecciones.jsx";
 import fotoMono from "./3d/mascara-mono.webp";
 import fotoJuez from "./3d/mascara-juez.webp";
 
@@ -18,7 +19,7 @@ export function Interlocutor({ personaje = "mono", estado = "turno", leerMicro, 
     <Objeto Pieza={PiezaMascara} clase="mascara" className={className} etiqueta={etiqueta} onPulsar={onPulsar}
       onPasar={(d) => d === "golpe" && alGolpear?.()}
       valores={{ personaje, estado, golpe, micro: !!leerMicro, leerMicro }}
-      alternativa={<img src={personaje === "juez" ? fotoJuez : fotoMono} alt="" />} />
+      espera={esperaMascara(personaje)} alternativa={<img src={personaje === "juez" ? fotoJuez : fotoMono} alt="" />} />
   );
 }
 

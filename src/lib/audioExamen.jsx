@@ -154,7 +154,8 @@ export function esperarAudioExamen(ms) {
 // Reproduce un MP3 en el elemento único. Resuelve "fin" o "parado".
 // Si falla (red, fichero, bloqueo del navegador) reintenta una vez y luego muestra el aviso
 // (estado.fallo) y espera a que el alumno pulse «Reintentar» o pare el audio.
-export function tocarAudioExamen(url, { ritmo = 1, alAvanzar } = {}) {
+// desde: segundo por el que empieza (0 = el principio).
+export function tocarAudioExamen(url, { ritmo = 1, alAvanzar, desde = 0 } = {}) {
   const audio = elementoAudioExamen();
   if (!audio) return Promise.resolve("parado");
   const numero = sesion;
@@ -171,6 +172,7 @@ export function tocarAudioExamen(url, { ritmo = 1, alAvanzar } = {}) {
     };
     const alCargar = () => {
       audio.playbackRate = clip.ritmo;
+      if (desde > 0) audio.currentTime = Math.min(desde, audio.duration || desde);
     };
     function limpiar() {
       audio.removeEventListener("ended", alTerminar);

@@ -187,23 +187,11 @@ html body .light-page .unit-page .gd-ex small { color: #6e4f2f; }
    REPRODUCTORES: lección (LessonPlayer) e historia/diálogo (StoryPlayer)
    ===================================================================== */
 /* Respuesta: banda con sello, textos con contraste AA */
-.lp-root .lp-foot.ok, .lp-root .lp-foot.bad { animation: unSube .28s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes unSube { from { transform: translateY(24px); opacity: .4; } }
 /* Remate derecho del botón: fijo (el brillo animado lo desplazaba sobre el texto) */
-.lp-root .lp-btn:not(.ghost)::after { animation: none !important; left: auto !important; right: -12px !important; top: 50% !important; bottom: auto !important; width: 22px !important; height: 22px !important; transform: none !important; z-index: 1; }
 /* Opciones corregidas: marca visible además del color */
-.lp-root :is(.lp-option) { position: relative; }
-.lp-root :is(.lp-option):is(.right, .wrong)::after {
-  position: absolute; right: 12px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 900 16px var(--ui-font); color: #fff;
-  box-shadow: 0 0 0 2px #f2c14e; animation: unPop .3s cubic-bezier(.3,1.6,.5,1) both;
-}
-.lp-root :is(.lp-option).right::after { content: "✓"; background: #2f8f52; }
-.lp-root :is(.lp-option).wrong::after { content: "✗"; background: #b3122e; }
-.lp-root .lp-option.right { color: #14532d !important; } .lp-root .lp-option.wrong { color: #8f0c21 !important; }
-.lp-root .lp-option.matched { opacity: .55 !important; }
 @keyframes unPop { from { transform: scale(.2); opacity: 0; } }
 /* Botón fantasma («Saltar», «Salir») legible */
-.lp-root .lp-btn.ghost { color: #5e3a12 !important; background: linear-gradient(#fffaf0, #f3e3be) !important; border: 2px solid #c8961e !important; box-shadow: 0 4px 0 #a77a2a !important; }
 
 /* Historia y diálogos: escena con medallones y bocadillos con cola */
 .lp-root.story .story-narr { margin: 4px auto; max-width: 560px; padding: 10px 18px; border-radius: 10px; font-style: italic; font-size: 15.5px; color: #4a3020 !important;
@@ -225,9 +213,6 @@ html body .light-page .unit-page .gd-ex small { color: #6e4f2f; }
 @media (max-width: 520px) {
   .lp-root.story .story-avatar { width: 60px; }
   .lp-root.story .story-bubble { font-size: 16px; max-width: 82%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lp-root .lp-foot.ok, .lp-root .lp-foot.bad, .lp-root :is(.lp-option):is(.right, .wrong)::after { animation: none; }
 }
 
 /* =====================================================================

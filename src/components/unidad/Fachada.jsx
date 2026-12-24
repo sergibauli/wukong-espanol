@@ -1,6 +1,8 @@
-// v34 · El pabellón de la clase: seis puertas con volumen. Cada una tiene su tablilla (匾), sus hojas de celosía y su sello.
-// La que toca ahora está entreabierta y deja salir la luz de dentro; las terminadas llevan el sello estampado.
+// v34 · El pabellón de la clase: seis salas a la vista. Cada puerta está abierta y enseña su interior; debajo, su nombre en
+// grande sobre la placa de laca (匾). La que toca ahora brilla; las terminadas llevan el sello estampado.
 import * as React from "react";
+import { ChevronRightIcon } from "lucide-react";
+import { EscenaSala } from "./EscenasSala.jsx";
 import { SALAS } from "./salas.js";
 
 // Hojas de la puerta. Todas las medidas van en --u, así la misma pieza sirve pequeña en la fachada y enorme al cruzarla
@@ -48,22 +50,20 @@ function Tejado({ nivel }) {
   );
 }
 
-function Puerta({ s, i, e = {}, activa, toca, recien, fija, onEntrar }) {
-  const clases = ["un34u-puerta", activa && "abierta", toca && "toca", e.hecho && "sellada", recien && "recien"].filter(Boolean).join(" ");
+function Puerta({ s, i, e = {}, toca, recien, onEntrar }) {
+  const clases = ["un34u-puerta", toca && "toca", e.hecho && "sellada", recien && "recien"].filter(Boolean).join(" ");
   return (
     <button
       type="button"
       id={`tab-${s.id}`}
       className={clases}
       style={{ "--i": i, "--muro": s.muro, "--luz": s.luz }}
-      {...(fija ? { role: "tab", "aria-selected": activa, "aria-controls": "u-panel", tabIndex: activa ? 0 : -1 } : { "aria-haspopup": "dialog" })}
+      aria-haspopup="dialog"
       aria-label={`${s.es} · ${s.zh}. ${e.cuenta || ""}${e.hecho ? ". Sellada · 已完成" : toca ? ". Toca ahora · 现在学" : ""}`}
       onClick={(ev) => onEntrar(s.id, ev.currentTarget.querySelector(".un34u-vano"))}
     >
-      <span className="un34u-tablilla" translate="no" aria-hidden="true">
-        {s.sello}
-      </span>
       <span className="un34u-vano" aria-hidden="true">
+        <EscenaSala sala={s.id} id="v" />
         <i className="un34u-vano__luz" />
         <Hojas />
         {e.hecho && (
@@ -73,39 +73,29 @@ function Puerta({ s, i, e = {}, activa, toca, recien, fija, onEntrar }) {
         )}
       </span>
       <span className="un34u-rotulo" aria-hidden="true">
-        <b>
-          {s.es} <span lang="zh">{s.zh}</span>
-        </b>
-        <small>{e.cuenta}</small>
+        <span className="un34u-tablilla" translate="no">
+          {s.sello}
+        </span>
+        <span className="un34u-rotulo__txt">
+          <b>
+            {s.es} <span lang="zh">{s.zh}</span>
+          </b>
+          <small>{e.cuenta}</small>
+        </span>
+        <ChevronRightIcon size={24} strokeWidth={2.6} />
       </span>
     </button>
   );
 }
 
-/**
- * `forma`: "pisos" (teléfono, 3×2) · "columna" (ordenador, 2×3) · "calle" (tableta, 6 en fila).
- * Con `fija` las puertas son pestañas (la sala está al lado); sin ella abren la sala a pantalla completa.
- */
-export const Fachada = React.memo(function Fachada({ forma, nivel, estados, activa, toca, recien, onEntrar }) {
-  const fija = forma !== "pisos";
-  const raiz = React.useRef(null);
-  const teclas = (ev) => {
-    if (!fija) return;
-    const i = SALAS.findIndex((s) => s.id === activa);
-    const salto = { ArrowRight: 1, ArrowDown: forma === "columna" ? 2 : 1, ArrowLeft: -1, ArrowUp: forma === "columna" ? -2 : -1 }[ev.key];
-    const j = ev.key === "Home" ? 0 : ev.key === "End" ? SALAS.length - 1 : salto ? i + salto : -1;
-    if (j < 0 || j >= SALAS.length || (salto && j === i)) return;
-    ev.preventDefault();
-    const boton = raiz.current.querySelector(`#tab-${SALAS[j].id}`);
-    boton?.focus();
-    onEntrar(SALAS[j].id, boton?.querySelector(".un34u-vano"));
-  };
+/** Seis salas a la vista: cada puerta está abierta y enseña su interior. Al pulsarla se entra a pantalla completa. */
+export const Fachada = React.memo(function Fachada({ nivel, estados, toca, recien, onEntrar }) {
   return (
-    <div className={`un34u-fachada un34u-fachada--${forma}`} data-nivel={nivel} id="u-pestanas">
+    <div className="un34u-fachada" data-nivel={nivel} id="u-pestanas">
       <Tejado nivel={nivel} />
-      <div ref={raiz} className="un34u-puertas" role={fija ? "tablist" : "group"} aria-label="Salas de la clase · 本课六个环节" onKeyDown={teclas}>
+      <div className="un34u-puertas" role="group" aria-label="Salas de la clase · 本课六个环节">
         {SALAS.map((s, i) => (
-          <Puerta key={s.id} s={s} i={i} e={estados[s.id]} activa={fija && activa === s.id} toca={toca === s.id} recien={recien === s.id} fija={fija} onEntrar={onEntrar} />
+          <Puerta key={s.id} s={s} i={i} e={estados[s.id]} toca={toca === s.id} recien={recien === s.id} onEntrar={onEntrar} />
         ))}
       </div>
     </div>

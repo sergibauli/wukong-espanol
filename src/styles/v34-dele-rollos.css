@@ -120,12 +120,6 @@
 
 .de34-aviso { display: grid; place-items: center; align-content: center; gap: 16px; min-height: 340px; padding: 24px; border-radius: 20px; background: var(--papel); text-align: center; font: 600 17px/1.5 var(--ui); }
 
-/* --- alternativa sin WebGL (y mientras carga) --- */
-.de34-svg { width: 100%; height: 100%; padding: 4%; }
-.de34-svg__abierto, .tres.fallo.abierto .de34-svg__atado { display: none; }
-.tres.fallo.abierto .de34-svg__abierto { display: inline; }
-.de34-svg__txt { display: grid; text-align: left; gap: 4px; color: #2b1a12; font: 700 20px/1.15 "Source Serif 4", Georgia, serif; }
-.de34-svg__txt span { font: 700 17px/1.2 var(--kai); color: #a80f1c; }
 
 /* --- #/examenes: el mueble con los cuatro rollos --- */
 .de34-hub { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; max-width: 1240px; height: calc(100dvh - 176px); min-height: 520px; margin: 0 auto; padding: 8px 12px 12px; font: 500 15px/1.35 var(--ui); color: #f8e3bb; }
@@ -137,7 +131,7 @@
 .de34-nicho { position: relative; min-width: 0; border-radius: 8px; overflow: hidden; background: radial-gradient(120% 62% at 40% 30%, #fff8e4, var(--mesa) 40%, var(--mesa-o) 100%); box-shadow: inset 0 14px 18px -8px rgba(40, 8, 4, .62), inset 11px 0 16px -11px rgba(40, 8, 4, .6), inset -4px 0 10px -5px rgba(40, 8, 4, .35), 0 0 0 1px #9b6f22; }
 .de34-nicho .de34-rollo { position: absolute; inset: 0; height: 100%; }
 .de34-nicho .tres-lienzo { height: calc(100% - 62px); }
-.de34-nicho .tres-alternativa { bottom: 62px; }
+.de34-nicho .tres-espera { bottom: 62px; }
 .de34-nicho .de34-rollo:focus-visible { outline-offset: -4px; outline-color: var(--seda); }
 .de34-hub .de34-nicho__placa { position: absolute; left: 0; right: 0; bottom: 0; display: grid; place-items: center; align-content: center; height: 62px; padding: 3px; background: linear-gradient(180deg, var(--seda-c), var(--seda) 45%, var(--seda-o)); box-shadow: inset 0 1px 0 rgba(255, 226, 150, .65), 0 -5px 9px -3px rgba(40, 8, 4, .5); color: #fff6df; text-align: center; pointer-events: none; }
 .de34-nicho__placa b { font: 700 22px/1 Cinzel, Georgia, serif; }
@@ -172,7 +166,7 @@
   .de34-hub__cab h1 span { font-size: 24px; }
   .de34-mueble { gap: 12px; padding: 14px; }
   .de34-nicho .tres-lienzo { height: calc(100% - 76px); }
-  .de34-nicho .tres-alternativa { bottom: 76px; }
+  .de34-nicho .tres-espera { bottom: 76px; }
   .de34-hub .de34-nicho__placa { grid-template-columns: auto auto auto; justify-content: space-evenly; justify-items: center; column-gap: 8px; height: 76px; }
   .de34-nicho__placa b { grid-row: span 2; font-size: 32px; }
   .de34-nicho__placa > :is(i, span) { grid-column: 2; justify-self: start; }

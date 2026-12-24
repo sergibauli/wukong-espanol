@@ -46,7 +46,7 @@
 .de34p-niveles button[aria-checked="true"] { background: #fbeccb; color: var(--laca); }
 .de34p-pab { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .de34p-obj { flex: 1 1 auto; height: 206px; margin-top: 0; }
-.de34p-obj .tres-lienzo { -webkit-mask: linear-gradient(#000 86%, transparent); mask: linear-gradient(#000 86%, transparent); }
+.de34p-obj :is(.tres-lienzo, .tres-espera) { -webkit-mask: linear-gradient(#000 86%, transparent); mask: linear-gradient(#000 86%, transparent); }
 .de34p-obj:focus-visible { outline-offset: -6px; border-radius: 18px; }
 .de34p-plano { width: 100%; height: 100%; padding: 6px 8px 0; }
 .de34p-notas { align-self: center; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: max(var(--ancho, 82%), 306px); margin-top: -4px; }

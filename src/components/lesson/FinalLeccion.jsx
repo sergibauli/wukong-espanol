@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ZapIcon, TargetIcon, ClockIcon } from "lucide-react";
 import { MedallonUnidad } from "../tres/index.jsx";
+import { esperaMedalla } from "../tres/esperasSecciones.jsx";
 import { Emoji3D } from "../ui/Emoji3D.jsx";
 import { numeroChino } from "../tres/trazos.js";
 import { sinMovimiento, vibrar } from "./Pieza.jsx";
@@ -147,6 +148,7 @@ export function FinalLeccion({ result, lesson, nivel, ganadas }) {
           icono={lesson.emoji}
           progreso={pct}
           entrada={false}
+          espera={esperaMedalla(Number(lesson.modulo) || 1, nivel || "A1", pct)}
           alternativa={
             <MedallaPlana numero={Number(lesson.modulo) || 1} pct={pct} />
           }

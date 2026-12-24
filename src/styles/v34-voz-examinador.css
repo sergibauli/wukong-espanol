@@ -103,6 +103,10 @@
 .vz34-e .vz34-e-mic { flex: none; width: 64px; height: 64px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; background: #1d6339; box-shadow: 0 0 0 4px rgba(29, 99, 57, .22); }
 .vz34-e .vz34-e-mic.on { background: #c8102e; box-shadow: 0 0 0 4px rgba(200, 16, 46, .24); }
 .vz34-e .vz34-e-mic:disabled { opacity: .5; }
+/* el micrófono es el espejo de bronce de la sala de examen */
+.vz34-e .vz34-e-mic { position: relative; width: 92px; height: 92px; margin: -14px 0; background: #8a5a1c; box-shadow: 0 5px 12px rgba(60, 25, 5, .45); } .vz34-e .vz34-e-mic.on { background: #8a5a1c; box-shadow: 0 5px 12px rgba(60, 25, 5, .45), 0 0 0 4px rgba(200, 16, 46, .3); }
+.vz34-e-espejo, .vz34-e-espejo i { position: absolute; inset: 0; border-radius: 50%; background: 50% / 100% 100% no-repeat; } .vz34-e-espejo i { opacity: 0; mix-blend-mode: screen; filter: brightness(1.3); }
+.vz34-e-mic::after { content: ""; position: absolute; inset: 24%; border-radius: 50%; background: #1d6339; box-shadow: inset 0 0 0 2px #ffe3a0; } .vz34-e-mic.on::after { background: #b80e29; } .vz34-e-mic > svg { position: relative; z-index: 1; }
 .vz34-onda { flex: 1; min-width: 0; width: 100%; height: 52px; }
 .vz34-e-pista { font-weight: 700; font-size: 15px; line-height: 1.3; }
 .vz34-e-pista span { display: block; font-weight: 600; font-size: 14px; color: #5a3d28; }
@@ -230,7 +234,7 @@
   .vz34-e.movil .vz34-incienso { bottom: 14px; }
   .vz34-e.movil .vz34-incienso svg { display: none; }
   .vz34-e.movil .vz34-e-sala .vz34-estado { bottom: 8px; }
-  .vz34-e.movil .vz34-e-mic { width: 56px; height: 56px; }
+  .vz34-e.movil .vz34-e-mic { width: 80px; height: 80px; margin: -10px 0; }
   .vz34-e.movil .vz34-e-pasos { display: none; }
   .vz34-e.movil .vz34-e-hoja { padding-top: 10px; }
 }

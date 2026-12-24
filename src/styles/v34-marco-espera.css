@@ -1,0 +1,12 @@
+/* v34 · Espera mientras baja una pantalla (components/layout/Espera.jsx) */
+.mk34-espera { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(circle at 50% 40%, #e0485a, #c8102e 38%, #6e0818 100%); color: #ffe08a; font: 700 16px var(--im-font-ui, system-ui); }
+.light-shell > main .mk34-espera { position: static; min-height: 62vh; background: none; }
+.mk34-espera > * { animation: mk34-espera-asoma .3s .25s both; }
+.mk34-espera__vuelo { position: relative; display: block; width: 168px; height: 156px; }
+.mk34-espera__vuelo::before { content: ""; position: absolute; inset: 0 14px 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 224, 138, .5), transparent); }
+.mk34-espera__vuelo img { position: absolute; left: 50%; max-width: none; height: auto; }
+.mk34-espera__mono { width: 104px; bottom: 32px; translate: -50% 0; animation: mk34-espera-vuela 1.5s ease-in-out infinite alternate; }
+.mk34-espera__nube { width: 150px; bottom: 0; translate: -50% 0; animation: mk34-espera-vuela 1.5s .12s ease-in-out infinite alternate; }
+@keyframes mk34-espera-asoma { from { opacity: 0; } }
+@keyframes mk34-espera-vuela { from { transform: translateY(4px) rotate(-2deg); } to { transform: translateY(-6px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .mk34-espera__vuelo img { animation: none; } }

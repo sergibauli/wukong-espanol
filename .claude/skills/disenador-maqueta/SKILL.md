@@ -1,11 +1,11 @@
 ---
 name: disenador-maqueta
-description: Aplica a una sección de AI Español el diseño de una maqueta del usuario (imágenes de Doubao en ../designs) recortando piezas reales de la imagen (personajes, dragones, sellos, rodillos, texturas) y ajustando CSS hasta que se parezca, comprobándolo con capturas lado a lado. Úsala cuando el usuario pida que una pantalla quede «como en mi diseño», más espectacular, o cuando entregue imágenes nuevas.
+description: Aplica a una sección de Wukong Español el diseño de una maqueta del usuario (imágenes de Doubao en ../designs) recortando piezas reales de la imagen (personajes, dragones, sellos, rodillos, texturas) y ajustando CSS hasta que se parezca, comprobándolo con capturas lado a lado. Úsala cuando el usuario pida que una pantalla quede «como en mi diseño», más espectacular, o cuando entregue imágenes nuevas.
 ---
 
 # Diseñador a partir de maquetas
 
-Lee antes `ai-espanol-contexto` (paleta, recursos ya recortados en `public/theme` y `public/mono`).
+Principios generales en `diseno-wukong`. Lee antes `ai-espanol-contexto` (paleta, recursos ya recortados en `public/theme` y `public/mono`).
 
 ## Recortar piezas de una imagen
 - Recorte simple: `ffmpeg -i maqueta.png -vf "crop=W:H:X:Y" salida.jpg` (las maquetas suelen ser 2304×1728; mide sobre una versión reducida y multiplica).
@@ -18,7 +18,7 @@ Lee antes `ai-espanol-contexto` (paleta, recursos ya recortados en `public/theme
 - Guarda en `public/theme/` o `public/mono/` con nombre en español y tamaño razonable (PNG < 300 KB).
 
 ## Aplicar y comprobar
-1. Añade CSS en un bloque nuevo al final de `src/styles/parchment.css`, con selectores específicos y `!important` solo donde un estilo en línea o el adaptador lo exijan. Si hace falta, añade una clase gancho en el JSX (sin cambiar la lógica).
+1. Añade CSS en `src/styles/v34-<sección>-*.css`, con selectores específicos y `!important` solo donde un estilo en línea o el adaptador lo exijan. Si hace falta, añade una clase gancho en el JSX (sin cambiar la lógica).
 2. Capturas (una vez: `cd .claude/skills/disenador-maqueta/scripts && npm install`; servidor `npm run dev` o `vite preview`):
    ```bash
    node .claude/skills/disenador-maqueta/scripts/shot.mjs "http://127.0.0.1:5190/#/ruta" captura.jpg 1366 860

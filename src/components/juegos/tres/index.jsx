@@ -20,6 +20,8 @@ const PIEZAS = {
   kahoot: pieza(() => import("./kahoot.js")),
   teatro: pieza(() => import("./teatro.js")),
   mapa: pieza(() => import("./mapa.js")),
+  uno: pieza(() => import("../../../pages/juegos/uno/unoObjeto.js")),
+  pinball: pieza(() => import("../../../pages/juegos/pinballObjeto.js")),
   sello: pieza(() => import("./sello.js")), // genérico: ficha lacada con el carácter del juego
 };
 
