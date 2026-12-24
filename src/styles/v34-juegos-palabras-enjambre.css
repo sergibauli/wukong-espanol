@@ -97,6 +97,11 @@
 /* espera: el sello se talla con lo que se está haciendo y el pincel tira una línea */
 .jp34-enj__espera { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 100%; text-align: center; }
 .jp34-enj__espera .tres { width: min(270px, 70cqw); height: clamp(150px, 34dvh, 290px); }
+/* mientras llega el sello 3D, su impronta en tinta roja */
+.jp34-enj__espera > * { grid-column: 1; }
+.jp34-enj__molde { grid-row: 1; place-self: center; display: grid; place-items: center; width: 108px; height: 108px; border: 5px solid #b3142e; border-radius: 16px; font: 700 70px/1 "STKaiti", "KaiTi", "Noto Serif SC", serif; color: #b3142e; rotate: -4deg; transition: opacity 250ms ease; }
+.jp34-enj__molde + * { grid-row: 1; }
+.jp34-enj__espera:has(.listo) .jp34-enj__molde { opacity: 0; }
 .jp34-enj__tinta { width: 190px; height: 10px; border-radius: 60% 40% 70% 30%; background: linear-gradient(90deg, #2a1408, #5a3416 80%, rgba(90, 52, 22, 0)); transform-origin: 0 50%; animation: jp34-tinta 1.9s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
 @keyframes jp34-tinta { 0% { transform: scaleX(0); } 70%, 82% { transform: none; opacity: 1; } 100% { opacity: 0; } }
 

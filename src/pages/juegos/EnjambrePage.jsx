@@ -93,6 +93,8 @@ function Patio({ estados, fase }) {
   );
 }
 
+// Al abrir las soluciones, la lista sube a la vista (en el teléfono queda bajo el botón)
+const asomar = (lista) => lista?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 const TILDES = ["á", "é", "í", "ó", "ú", "ñ"];
 /** Hueco para escribir, con las letras que no están en un teclado chino. */
 function CampoHueco({ valor, onCambiar, numero, onIntro }) {
@@ -296,6 +298,7 @@ Devuelve SOLO JSON: {"nota":0-10,"aciertos":N,"feedback":"2 frases en español d
 
             {espera && (
               <div className="jp34-enj__espera" role="status">
+                <b className="jp34-enj__molde" aria-hidden="true">{espera[0]}</b>
                 <ObjetoJuego juego="sello" valores={{ modo: "demo", texto: espera[0] }} etiqueta={`${espera[1]} · ${espera[2]}`} />
                 <h2 ref={titulo} tabIndex={-1}>{espera[1]} <span lang="zh-Hans">{espera[2]}</span></h2>
                 <span className="jp34-enj__tinta" aria-hidden="true" />
@@ -356,7 +359,7 @@ Devuelve SOLO JSON: {"nota":0-10,"aciertos":N,"feedback":"2 frases en español d
                   {soluciones ? "Ocultar soluciones" : "Ver soluciones"} <span lang="zh-Hans">{soluciones ? "收起答案" : "查看答案"}</span>
                 </button>
                 {soluciones && (
-                  <ol className="jp34-enj__soluciones">
+                  <ol className="jp34-enj__soluciones" ref={asomar}>
                     {ejercicios.map((e, n) => {
                       const elegir = e.tipo === "seleccionar";
                       const buena = elegir ? sinLetra((e.opciones || [])[e.respuesta]) : e.respuesta;
