@@ -37,7 +37,7 @@ const ROSTROS = {
     arriba: 1.12, abajo: -1.08,
     ancho: curva([[-1.08, 0], [-1.06, 0.17], [-1, 0.31], [-0.86, 0.46], [-0.6, 0.64], [-0.3, 0.81], [0, 0.91], [0.3, 0.94], [0.65, 0.9], [0.95, 0.78], [1.12, 0.68]]),
     fondo: curva([[-1.08, 0.12], [-1, 0.34], [-0.8, 0.48], [-0.4, 0.57], [0, 0.6], [0.4, 0.68], [0.8, 0.68], [1.12, 0.52]]),
-    ojo: { x: 0.375, y: 0.2, w: 0.225, h: 0.128, giro: 0.24, r: 0.232 },
+    ojo: { x: 0.375, y: 0.2, w: 0.222, h: 0.15, giro: 0.15, r: 0.232 },
     boca: { y: -0.63, w: 0.45, sube: 0.13, pico: 0.012, labio: 0.55 },
   },
   juez: {
@@ -263,6 +263,7 @@ function pintarMono(x, oro) {
   espejo(x, (c) => { c.fillStyle = "#4d0a10"; pincelada(c, [[0.07, 0.1], [0.075, -0.02], [0.15, -0.09], [0.2, -0.17], [0.14, -0.23]], 0.014);
     c.fillStyle = "#160606"; c.beginPath(); c.ellipse(0.085, -0.205, 0.048, 0.026, 0.3, 0, 7); c.fill(); });
   x.fillStyle = "#f6dfb8"; x.beginPath(); x.ellipse(0, -0.085, 0.075, 0.055, 0, 0, 7); x.fill();
+  espejo(x, (c) => { const q = c.createRadialGradient(0.5, -0.42, 0.01, 0.5, -0.42, 0.2); q.addColorStop(0, "rgba(232,96,74,.5)"); q.addColorStop(1, "rgba(232,96,74,0)"); c.fillStyle = q; c.fillRect(0.2, -0.75, 0.6, 0.6); });
   // pómulos: voluta de nube, y líneas y pecas del hocico
   espejo(x, (c) => {
     c.fillStyle = "#a3121c"; pincelada(c, voluta(0.6, -0.33, 0.13, 1.35, PI * 0.95, -1), 0.017, (t) => 1 - t * 0.7);
@@ -428,24 +429,24 @@ const nubes = (n) => (x, W, H) => {
 function crearOjo(quien, lado) {
   const o = ROSTROS[quien].ojo, S = 256, cv = lienzo(S * 2, S), x = cv.getContext("2d"), mono = quien === "mono";
   // proyección de la esfera: el centro del iris cae en u = 0,25 (mira a +Z)
-  x.fillStyle = mono ? "#ffe9b0" : "#f6efe2"; x.fillRect(0, 0, S * 2, S);
-  const cx = S * 0.5, cy = S * 0.5, ri = S * (mono ? 0.158 : 0.15);
+  x.fillStyle = mono ? "#fff4e0" : "#f6efe2"; x.fillRect(0, 0, S * 2, S);
+  const cx = S * 0.5, cy = S * 0.5, ri = S * (mono ? 0.196 : 0.15);
   let g = x.createRadialGradient(cx, cy, 10, cx, cy, S * 0.4);
-  g.addColorStop(0, mono ? "rgba(255,190,60,.9)" : "rgba(255,255,250,0)"); g.addColorStop(1, mono ? "rgba(214,120,30,.85)" : "rgba(170,90,70,.6)");
+  g.addColorStop(0, mono ? "rgba(255,244,224,0)" : "rgba(255,255,250,0)"); g.addColorStop(1, mono ? "rgba(196,120,70,.5)" : "rgba(170,90,70,.6)");
   x.fillStyle = g; x.fillRect(0, 0, S * 2, S);
   g = x.createRadialGradient(cx, cy, ri * 0.2, cx, cy, ri);
-  for (const [k, c] of mono ? [[0, "#7a2a06"], [0.45, "#e0750c"], [0.75, "#ffc62e"], [0.92, "#d1760c"], [1, "#3a1204"]] : [[0, "#1a0d08"], [0.55, "#4a2512"], [0.85, "#6d3a1c"], [1, "#120806"]]) g.addColorStop(k, c);
+  for (const [k, c] of mono ? [[0, "#3a1506"], [0.5, "#6b2f0e"], [0.8, "#b8621c"], [0.93, "#7a3510"], [1, "#2a0d04"]] : [[0, "#1a0d08"], [0.55, "#4a2512"], [0.85, "#6d3a1c"], [1, "#120806"]]) g.addColorStop(k, c);
   x.fillStyle = g; x.beginPath(); x.arc(cx, cy, ri, 0, 7); x.fill();
-  x.strokeStyle = mono ? "rgba(255,240,170,.55)" : "rgba(190,130,80,.35)"; x.lineWidth = 1.4;
+  x.strokeStyle = mono ? "rgba(255,190,110,.3)" : "rgba(190,130,80,.35)"; x.lineWidth = 1.4;
   for (let i = 0; i < 46; i++) { const a = (i / 46) * 6.283, r0 = ri * (0.5 + 0.08 * sin(i * 5.1)); x.beginPath(); x.moveTo(cx + cos(a) * r0, cy + sin(a) * r0); x.lineTo(cx + cos(a) * ri * 0.86, cy + sin(a) * ri * 0.86); x.stroke(); }
-  x.fillStyle = "#080303"; x.beginPath(); x.arc(cx, cy, ri * 0.45, 0, 7); x.fill();
+  x.fillStyle = "#080303"; x.beginPath(); x.arc(cx, cy, ri * (mono ? 0.56 : 0.45), 0, 7); x.fill();
   const t = new CanvasTexture(cv);
   t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
-  const globo = new Mesh(new SphereGeometry(o.r, 32, 22), new MeshPhysicalMaterial({ map: t, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.75, ...(mono ? { emissive: "#ff9a1a", emissiveMap: t, emissiveIntensity: 0.16 } : {}) }));
-  const brillo = new Mesh(new SphereGeometry(o.r * 0.085, 10, 8), new MeshBasicMaterial({ color: "#fffaf0", toneMapped: false }));
+  const globo = new Mesh(new SphereGeometry(o.r, 32, 22), new MeshPhysicalMaterial({ map: t, ...(mono ? { roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.35, emissive: "#ffffff", emissiveMap: t, emissiveIntensity: 0.12 } : { roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.75 }) }));
+  const brillo = new Mesh(new SphereGeometry(o.r * (mono ? 0.13 : 0.085), 10, 8), new MeshBasicMaterial({ color: "#fffaf0", toneMapped: false }));
   brillo.position.set(-0.055, 0.062, sqrt(o.r ** 2 - 0.0069) - 0.004); brillo.scale.z = 0.35;
   const parpado = new Group();
-  parpado.add(new Mesh(new SphereGeometry(o.r * 1.045, 26, 10, 0, PI * 2, 0, PI / 2), new MeshPhysicalMaterial(mono ? { color: "#e8a93c", metalness: 1, roughness: 0.32 } : { color: "#231a1b", roughness: 0.34, clearcoat: 0.8 })));
+  parpado.add(new Mesh(new SphereGeometry(o.r * 1.045, 26, 10, 0, PI * 2, 0, PI / 2), new MeshPhysicalMaterial(mono ? { color: "#b3241c", roughness: 0.45, clearcoat: 0.3 } : { color: "#231a1b", roughness: 0.34, clearcoat: 0.8 })));
   const pest = new Mesh(new TorusGeometry(o.r * 1.045, 0.0105, 6, 40), new MeshStandardMaterial({ color: "#120605", roughness: 0.6 }));
   pest.rotation.x = PI / 2;
   parpado.add(pest);
@@ -461,22 +462,21 @@ function piezasBoca(quien) {
   const hueco = new Mesh(new SphereGeometry(1, 24, 14), new MeshBasicMaterial({ color: "#1b0406", side: DoubleSide }));
   hueco.scale.set(b.w * 0.94, 0.17, 0.1); hueco.position.set(0, b.y - 0.08, zb - 0.44);
   const marfil = new MeshPhysicalMaterial({ color: "#efe2c0", roughness: 0.34, clearcoat: 0.6 });
-  const fila = (n, ancho, alto, y, sg) => {
+  const fila = (n, ancho, alto, y) => {
     const g = new Group();
     for (let i = 0; i < n; i++) {
-      const u = ((i + 0.5) / n) * 2 - 1, col = quien === "mono" && abs(abs(u) - 0.6) < 0.12, d = new Mesh(new SphereGeometry(1, 8, 6), marfil);
-      d.scale.set((ancho / n) * 1.2, alto * (col ? 1.55 : 1), 0.035);
-      d.position.set(u * ancho, y - sg * (col ? alto * 0.4 : 0) + b.sube * u * u * 0.6, zb - 0.17 - 0.2 * u * u);
+      const u = ((i + 0.5) / n) * 2 - 1, d = new Mesh(new SphereGeometry(1, 8, 6), marfil);
+      d.scale.set((ancho / n) * 1.2, alto, 0.035);
+      d.position.set(u * ancho, y + b.sube * u * u * 0.6, zb - 0.17 - 0.2 * u * u);
       d.rotation.y = u * 0.7;
       g.add(d);
     }
     return g;
   };
-  arriba.add(hueco, fila(8, b.w * 0.66, 0.055, b.y + 0.035, 1));
+  arriba.add(hueco, quien === "mono" ? fila(8, b.w * 0.56, 0.04, b.y + 0.045) : fila(8, b.w * 0.66, 0.055, b.y + 0.035));
   const lengua = new Mesh(new SphereGeometry(1, 18, 12), new MeshPhysicalMaterial({ color: "#a8323a", roughness: 0.4, clearcoat: 0.7 }));
   lengua.scale.set(b.w * 0.5, 0.045, 0.16); lengua.position.set(0, b.y - 0.1, zb - 0.32);
   abajo.add(lengua);
-  if (quien === "mono") abajo.add(fila(8, b.w * 0.56, 0.042, b.y - 0.05, -1));
   return { arriba, abajo };
 }
 
@@ -635,7 +635,7 @@ function tocadoJuez(cabeza) {
   for (const l of [1, -1]) for (const [cx, cy, r, d] of [[0.2, 1.13, 0.07, 1], [0.33, 1.12, 0.05, -1]])
     pon(tubo(voluta(cx, cy, r, 1.35, PI, d).map(([a, b]) => new Vector3(l * a, b, 0.845 - 0.55 * a * a)), 0.012, 40, 6), mOro);
   // alas horizontales: marco de oro y gasa; vibran al hablar
-  const LA = 1.12, a = 0.085, s = new Shape();
+  const LA = 0.92, a = 0.085, s = new Shape();
   s.moveTo(0, -a * 0.6); s.bezierCurveTo(0.3, -a * 0.8, 0.8, -a * 1.25, LA - 0.08, -a * 1.2); s.bezierCurveTo(LA + 0.05, -a * 1.15, LA + 0.05, a * 1.15, LA - 0.08, a * 1.2); s.bezierCurveTo(0.8, a * 1.25, 0.3, a * 0.8, 0, a * 0.6); s.closePath();
   const ge = new ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: false, curveSegments: 14 }), u = ge.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.3, u.getY(i) * 1.2);
   const gMar = tubo(s.getPoints(12).slice(0, -1).map((q) => new Vector3(q.x, q.y, 0.006)), 0.013, 90, 6, true), gNer = tubo(v3([[0, 0, 0.012], [LA * 0.5, 0, 0.016], [LA - 0.1, 0, 0.012]]), 0.007, 12, 5), gNud = new SphereGeometry(0.052, 16, 12);
@@ -854,7 +854,7 @@ export default async function crearMascara(vista, ini) {
       cuentas.instanceMatrix.needsUpdate = true;
     }
   };
-  const marco = mono ? { w: 3.7, h: 3.42, y: 0.42, min: 2.75 } : { w: 3.85, h: 3.95, y: 0, min: 2.7 };
+  const marco = mono ? { w: 3.7, h: 3.42, y: 0.42, min: 2.75 } : { w: 3.7, h: 3.95, y: 0, min: 3.5 };
 
   return {
     escena, camara,

@@ -72,6 +72,7 @@ html body .light-page .light-shell main > :is(.vz34-t, .vz34-e) { min-height: 0;
 .vz34-t-inicio li button span { display: block; font: 500 13.5px/1.35 "PingFang SC", "Noto Sans SC", sans-serif; color: #6b4a34; }
 .vz34-t-inicio li button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
 .vz34-t-inicio li button:disabled { opacity: .55; }
+.vz34-t .vz34-t-cartel { display: flex; align-items: center; gap: 9px; min-height: 48px; margin-top: 8px; padding: 6px 18px 6px 14px; border: 0; border-radius: 8px; font-weight: 700; font-size: 16px; text-align: left; color: #ffe9b8; background: #7d1322; box-shadow: inset 0 0 0 1.5px #c8961e; }
 .vz34-t-agotada { margin-top: 10px; font-weight: 700; font-size: 15px; color: #8f0c21; }
 
 /* temas: tablillas del cartel del teatro */
@@ -84,7 +85,6 @@ html body .light-page .light-shell main > :is(.vz34-t, .vz34-e) { min-height: 0;
 .vz34-t-temas span { margin: auto 0; font: 700 13px/1.2 "Plus Jakarta Sans", sans-serif; text-align: center; color: #ffe9b8; }
 .vz34-t-temas button:hover:not(:disabled) { transform: translateY(4px); }
 .vz34-t-temas button:disabled { opacity: .55; cursor: default; }
-.vz34-t-papel > .vz34-t-temas { flex: none; overflow-x: auto; padding: 0 12px 8px; background: linear-gradient(transparent, #efdcb0); scrollbar-width: none; }
 .vz34-hoja .m3-hoja__cuerpo { padding: 4px 20px 24px; }
 .vz34-hoja .vz34-t-temas { display: grid; grid-template-columns: repeat(3, 1fr); }
 .vz34-hoja .vz34-t-temas button { width: 100%; }
@@ -106,7 +106,7 @@ html body .light-page .light-shell main > :is(.vz34-t, .vz34-e) { min-height: 0;
 :is(.vz34-t-cuota, .vz34-e-cuota) .v3p-cuota__monedas i { box-sizing: border-box; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #c8961e; }
 :is(.vz34-t-cuota, .vz34-e-cuota) .v3p-cuota__monedas i.on { background: #f2c14e; }
 .vz34-t-cuota { grid-column: 1 / -1; justify-content: center; }
-.vz34-t.movil .vz34-t-cuota { font-size: 13px; }
+.vz34-t.movil .vz34-t-cuota { font-size: 13px; margin-bottom: 14px; } /* la nube de «Más» sobresale de la barra móvil */
 .vz34-t.movil .vz34-t-cuota small { display: none; }
 .vz34-t-aviso { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; color: #fff3d6; font: 600 15px/1.35 "Plus Jakarta Sans", sans-serif; }
 .vz34-t-aviso > svg { flex: none; color: var(--oro); }
@@ -121,10 +121,6 @@ html body .light-page .light-shell main > :is(.vz34-t, .vz34-e) { min-height: 0;
 .vz34-t-error button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; padding: 0 18px; border: 0; border-radius: 99px; font-weight: 800; font-size: 15px; background: #8f0c21; }
 .vz34-t .vz34-t-error button { color: #fff; }
 
-.vz34-t.movil .vz34-t-papel .vz34-t-temas button { flex-direction: row; width: auto; height: 48px; gap: 8px; padding: 0 14px 0 20px; border-radius: 6px; white-space: nowrap; }
-.vz34-t.movil .vz34-t-papel .vz34-t-temas button::before { left: 9px; top: 50%; margin-top: -3.5px; }
-.vz34-t.movil .vz34-t-papel .vz34-t-temas i { display: inline; }
-.vz34-t.movil .vz34-t-papel .vz34-t-temas b { font-size: 18px; }
 .vz34-t.movil .vz34-t-mascara { height: 184px; }
 /* móvil, ya conversando: la máscara se aparta y manda la réplica */
 .vz34-t.movil.con-charla .vz34-t-escena { flex-direction: row; justify-content: center; gap: 4px; padding: 0 12px; }
@@ -143,7 +139,6 @@ html body .light-page .light-shell main > :is(.vz34-t, .vz34-e) { min-height: 0;
 .vz34-t:not(.movil) .vz34-t-cab h1 span { font-size: 15px; margin-top: 5px; }
 .vz34-t:not(.movil) .vz34-t-guion { padding: 24px 32px; }
 .vz34-t.tableta .vz34-t-papel { margin: 14px 24px 0; }
-.vz34-t.tableta .vz34-t-papel > .vz34-t-temas { justify-content: center; padding-bottom: 14px; }
 .vz34-t:not(.movil) .vz34-t-replica p { font-size: 19px; }
 .vz34-t:not(.movil) .vz34-t-replica.ultima p { font-size: 26px; line-height: 1.4; }
 .vz34-t:not(.movil) .vz34-t-replica .correccion { font-size: 21px; }
@@ -160,17 +155,36 @@ html body .light-page .light-shell main > :is(.vz34-t, .vz34-e) { min-height: 0;
 .vz34-t.pc .vz34-t-guion { padding: 32px 40px; }
 .vz34-t.pc .vz34-t-caja { box-shadow: -2px 0 0 #c8961e, inset 0 2px 0 #c8961e; }
 @media (max-width: 1279px) { .vz34-t.pc .vz34-t-escena .vz34-t-temas { gap: 7px; } .vz34-t.pc .vz34-t-temas button { width: 76px; } }
-/* móvil tumbado o ventana muy baja */
-@media (max-height: 520px) { .vz34-t.movil { height: auto; min-height: var(--vz34-alto); } .vz34-t.movil .vz34-t-mascara { height: 130px; } .vz34-t.movil .vz34-t-papel { min-height: 220px; } }
+/* poco alto (teléfono pequeño, teclado abierto, tumbado): la pantalla nunca crece; encoge la máscara y se desplaza el guion */
+.vz34-t.movil { container: tutor / size; }
+@container tutor (max-height: 580px) {
+  .vz34-t.movil .vz34-t-escena { flex-direction: row; justify-content: center; gap: 4px; padding: 0 12px; }
+  .vz34-t.movil .vz34-t-mascara, .vz34-t.movil.con-charla .vz34-t-mascara { width: 150px; height: 110px; }
+  .vz34-t.movil .vz34-t-papel { margin-top: 4px; }
+  .vz34-t.movil .vz34-t-guion { padding: 10px 14px 14px; }
+  .vz34-t.movil .vz34-t-replica { margin-bottom: 12px; }
+  .vz34-t.movil .vz34-t-replica.ultima p { font-size: 19px; }
+  .vz34-t.movil.vacia .vz34-t-replica.ultima p { font-size: 17px; line-height: 1.38; }
+  .vz34-t.movil .vz34-t-caja { padding-top: 7px; }
+  .vz34-t.movil .vz34-t-mic { width: 64px; height: 64px; }
+}
+@container tutor (max-height: 440px) {
+  .vz34-t.movil .vz34-t-mascara, .vz34-t.movil.con-charla .vz34-t-mascara { width: 96px; height: 62px; }
+  .vz34-t.movil .vz34-t-pie, .vz34-t.movil.con-charla .vz34-t-pie { flex-direction: row; }
+  .vz34-t.movil .vz34-t-pie .vz34-estado [lang="zh"] { display: none; }
+  .vz34-t.movil .vz34-t-cuota { margin-bottom: 0; }
+}
+@container tutor (max-height: 345px) { .vz34-t.movil .vz34-t-escena { display: none; } }
 @media (prefers-reduced-motion: reduce) { .vz34-t *, .vz34-estado svg { animation: none; transition: none; } }
 
 /* Chat flotante (TutorChat): letra legible y botones a tamaño de dedo */
 .tp-chat .tp-chat-burbuja { font-size: 15px; }
-.tp-chat .tp-chat-oir { min-height: 44px; font-size: 13px; }
+.tp-chat .tp-chat-oir { display: flex; width: max-content; margin-top: 12px; min-height: 44px; font-size: 14px; }
+.tp-chat .cuota-ia { font-size: 14px; }
+.tp-chat :is(.cuota-ia small, .tp-chat-error span) { font-size: 13px; }
+.tp-chat .tp-chat-cab p { white-space: normal; line-height: 1.3; }
 .tp-chat :is(.tp-chat-cab p, .tp-chat-atajos small) { font-size: 13px; }
 .tp-chat .tp-chat-pie input { font-size: 16px; }
 .tp-chat .tp-chat-error button { min-height: 44px; font-size: 14px; }
-/* la nube de «Más» sobresale de la barra móvil: el aviso de consultas queda por encima */
-.vz34-t.movil .vz34-t-cuota { margin-bottom: 14px; }
 /* la barra móvil y el botón «Continuar» cuelgan de body: sin esto tapan la caja de escribir del chat abierto */
 body:has(.tp-chat) > #root { isolation: auto; }
