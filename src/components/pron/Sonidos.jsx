@@ -21,40 +21,52 @@ export const conFlechas = (e) => {
   botones[Math.max(0, Math.min(botones.length - 1, i + paso))]?.focus();
 };
 
-/** Piedra con la letra de un sonido; se dora a medida que el alumno escucha sus sílabas. */
-function Piedra({ letra, activa, parte, dificil, apagada, hecha, nombre, onClick }) {
-  return (
-    <button type="button" className={`mp35-piedra${hecha ? " is-hecha" : ""}${apagada ? " is-apagada" : ""}`} style={{ "--p": parte }} aria-current={activa || undefined} onClick={onClick} aria-label={nombre} title={nombre}>
-      <b translate="no">{letra}</b>
-      {dificil && <i translate="no" aria-hidden="true">难</i>}
-    </button>
-  );
+/** La piedra elegida sale volando del mapa hacia el valle, donde cae la letra tallada. Solo adorno: la sílaba ya está abierta. */
+function volar(piedra) {
+  if (!piedra.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const r = piedra.getBoundingClientRect(), copia = piedra.cloneNode(true), aro = document.createElement("span");
+  copia.className = "mp35-vuelo"; copia.removeAttribute("aria-label"); copia.setAttribute("aria-hidden", "true"); copia.tabIndex = -1;
+  aro.className = "mp35-aro";
+  const color = getComputedStyle(piedra);
+  for (const el of [copia, aro]) Object.assign(el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  copia.style.setProperty("--c", color.getPropertyValue("--c")); copia.style.setProperty("--c2", color.getPropertyValue("--c2"));
+  document.body.append(aro, copia);
+  const ancho = window.innerWidth, x = ancho * (ancho > 900 ? 0.53 : 0.73) - r.left - r.width / 2, y = window.innerHeight * (ancho > 900 ? 0.24 : 0.27) - r.top - r.height / 2, g = Math.min(4.2, ancho / 200);
+  aro.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(5)", opacity: 0 }], { duration: 700, easing: "ease-out" }).onfinish = () => aro.remove();
+  copia.animate([
+    { transform: "none", opacity: 1 },
+    { transform: `translate(${x * 0.35}px, ${y * 0.35 - 70}px) scale(${1 + g * 0.35}) rotateY(-28deg)`, opacity: 1, offset: 0.4 },
+    { transform: `translate(${x}px, ${y}px) scale(${g}) rotateY(0deg)`, opacity: 0.95, offset: 0.8 },
+    { transform: `translate(${x}px, ${y}px) scale(${g * 1.35})`, opacity: 0 },
+  ], { duration: 850, easing: "cubic-bezier(.35, .1, .25, 1)" }).onfinish = () => copia.remove();
 }
 
-/** Una isla flotante por sala: su objeto dice con qué parte de la boca se hace el sonido. */
+/** Una isla por parte de la boca, con todas sus sílabas a la vista: una fila por sonido. */
 function Isla({ sala, n, familia, silaba, oidas, dominadas, dificiles, elegir }) {
   const suyas = sala.familias.map((id) => FAMILIAS.find((f) => f.id === id)).filter(Boolean), todas = suyas.flatMap((f) => f.silabas), logradas = todas.filter((s) => dominadas.has(s.s)).length, aqui = suyas.includes(familia);
-  const vocales = sala.id === "vocales" && suyas[0];
   return (
-    <section className={`mp35-isla${aqui ? " is-aqui" : ""}${logradas === todas.length ? " is-lograda" : ""}`} style={{ "--n": n, "--luz": logradas / todas.length }} aria-label={`${sala.es} · ${sala.zh}`}>
-      <div className="mp35-vista" aria-hidden="true">
-        <img src={`./theme/valle/isla-${sala.id}.webp`} alt="" width="460" height="460" loading={n < 4 ? "eager" : "lazy"} draggable="false" />
-        {aqui && <span className="mp35-mono"><img src="./theme/bienvenida/mono.webp" alt="" draggable="false" /></span>}
-      </div>
-      <div className="mp35-datos">
-        <h3>{sala.rasgo} <span lang="zh-Hans">{sala.rasgoZh}</span></h3>
-        <div className="mp35-piedras" role="group" aria-label={`${sala.rasgo} · ${sala.rasgoZh}`} onKeyDown={conFlechas}>
-          {vocales
-            ? vocales.silabas.map((s) => <Piedra key={s.s} letra={s.s} activa={s === silaba} parte={oidas.has(s.s) ? 1 : 0} hecha={dominadas.has(s.s)} apagada={dificiles} nombre={`${s.s} · 元音`} onClick={() => elegir(vocales, s)} />)
-            : suyas.map((f) => { const h = f.silabas.filter((s) => oidas.has(s.s)).length; return <Piedra key={f.id} letra={letraDe(f)} activa={f === familia} parte={h / f.silabas.length} hecha={f.silabas.every((s) => dominadas.has(s.s))} dificil={f.dificil} apagada={dificiles && !f.dificil} nombre={`${f.titulo} · ${f.tituloZh}${f.dificil ? " · difícil 难点" : ""} · ${h}/${f.silabas.length}`} onClick={() => elegir(f, f.silabas[0])} />; })}
+    <section className={`mp35-isla${aqui ? " is-aqui" : ""}`} data-sala={sala.id} style={{ "--n": n, "--luz": logradas / todas.length }} aria-label={`${sala.es} · ${sala.zh}`}>
+      <header>
+        <div className="mp35-vista" aria-hidden="true">
+          <img src={`./theme/valle/isla-${sala.id}.webp`} alt="" width="460" height="460" loading={n < 4 ? "eager" : "lazy"} draggable="false" />
+          {aqui && <span className="mp35-mono"><img src="./theme/bienvenida/mono.webp" alt="" draggable="false" /></span>}
         </div>
-        <p>{logradas ? <><b>{logradas}</b> de {todas.length} dominadas <span lang="zh-Hans">已掌握</span></> : aqui ? <>Estás aquí <span lang="zh-Hans">你在这里</span></> : n === 0 ? <>Empieza aquí <span lang="zh-Hans">从这里开始</span></> : <>{todas.length} sílabas <span lang="zh-Hans">音节</span></>}</p>
+        <h3>{sala.rasgo} <span lang="zh-Hans">{sala.rasgoZh}</span></h3>
+        <p aria-label={`${logradas} de ${todas.length} dominadas · 已掌握`}><b>{logradas}</b>/{todas.length}</p>
+      </header>
+      <div className="mp35-piedras" role="group" aria-label={`${sala.rasgo} · ${sala.rasgoZh}`} onKeyDown={conFlechas}>
+        {suyas.map((f) => f.silabas.map((s, i) => (
+          <button key={f.id + s.s} type="button" className={`mp35-piedra${i ? "" : " is-primera"}${dominadas.has(s.s) ? " is-hecha" : oidas.has(s.s) ? " is-oida" : ""}${dificiles && !f.dificil ? " is-apagada" : ""}`} aria-current={s === silaba || undefined} onClick={(e) => (volar(e.currentTarget), elegir(f, s))} style={{ "--i": i + suyas.indexOf(f) }} aria-label={`${s.s}${f.dificil ? " · difícil 难点" : ""}${dominadas.has(s.s) ? " · dominada 已掌握" : oidas.has(s.s) ? " · escuchada 已听" : ""}`}>
+            <b translate="no">{s.s}</b>
+            {f.dificil && !i && <i translate="no" aria-hidden="true">难</i>}
+          </button>
+        )))}
       </div>
     </section>
   );
 }
 
-export function Tablero({ familia, silaba, todas, oidas, dominadas, elegir, buscador, volver }) {
+export function Tablero({ familia, silaba, todas, oidas, dominadas, elegir, buscador, volver, portada }) {
   const [dificiles, setDificiles] = React.useState(false);
   const [busqueda, setBusqueda] = React.useState("");
   const propio = React.useRef(null), campo = buscador || propio;
@@ -66,8 +78,8 @@ export function Tablero({ familia, silaba, todas, oidas, dominadas, elegir, busc
   return (
     <div className="vz34-pr-tablero mp35">
       <div className="vz34-pr-tablero__cab">
-        <button type="button" className="mp35-volver" onClick={volver}><ArrowLeftIcon size={20} aria-hidden="true" /> <span>Volver <span lang="zh-Hans">返回</span></span></button>
-        <h2 className="mp35-titulo">El mapa de los sonidos <span lang="zh-Hans">发音地图</span></h2>
+        <button type="button" className="mp35-volver" onClick={volver}><ArrowLeftIcon size={20} aria-hidden="true" /> <span>{portada ? "Salir" : "Volver"} <span lang="zh-Hans">{portada ? "退出" : "返回"}</span></span></button>
+        <h2 className="mp35-titulo">Elige una sílaba <span lang="zh-Hans">选一个音节</span></h2>
         <div className="vz34-pr-filtro" role="radiogroup" aria-label="Filtro · 筛选" onKeyDown={conFlechas}>
           {[[false, "Todos", "全部", EN_ORDEN.length], [true, "Difíciles", "难点", DIFICILES]].map(([v, es, zh, n]) => (
             <button key={es} type="button" role="radio" aria-checked={dificiles === v} onClick={() => setDificiles(v)}>
@@ -99,9 +111,9 @@ export function Tablero({ familia, silaba, todas, oidas, dominadas, elegir, busc
           <p className="vz34-pr-nada">No hay ninguna sílaba con «{busqueda}» · 没有找到这个音节</p>
         )
       ) : (
-        <div className="mp35-islas">
+        <div className="mp35-islas"><div>
           {SALAS.map((sala, n) => <Isla key={sala.id} sala={sala} n={n} familia={familia} silaba={silaba} oidas={oidas} dominadas={dominadas} dificiles={dificiles} elegir={elegir} />)}
-        </div>
+        </div></div>
       )}
     </div>
   );
