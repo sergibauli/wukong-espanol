@@ -270,3 +270,8 @@ html body .light-page .sx-sala .exs-tarjeta { background: #fffdf6 !important; bo
 @media (max-width: 1023px) { .exs-marco-fila > .ip-boton { order: 1; padding: 0 10px; } .exs-marco-fila:has(> .ip-boton) .exs-titulo { flex-basis: calc(100% - 150px); } }
 @media (max-width: 1023px) { .exa-ayudas { order: 3; } }
 @media (min-width: 1024px) and (max-width: 1240px) { .exs-secciones .exs-prueba { padding: 6px 8px; } .exs-secciones .exs-prueba svg { display: none; } }
+
+/* Textos breves: cada lectura dentro de su pregunta */
+.sx .exs-breve { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #ead9ae; border-radius: 12px; background: #fff8e6; }
+.sx .exs-breve h4 { margin: 0 0 6px; font: 800 15.5px/1.35 var(--exs-ui); color: #2e1a10; }
+.sx .sx-q.marcada .exs-breve { margin-right: 58px; }

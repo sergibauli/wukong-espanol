@@ -1,4 +1,5 @@
 import * as React from "react";
+import TextoDele from "../dele/TextoDele.jsx";
 import { Link } from "react-router";
 import {
   ArrowLeftIcon,
@@ -261,7 +262,7 @@ export function explicacionZh(item, valor) {
   const L = etiquetaOpcion(item, item.correcta);
   const respuesta = item.opciones?.[item.correcta];
   const conTexto = respuesta && String(respuesta).trim() !== L ? `「${String(respuesta).trim()}」` : "";
-  const apoyo = item.fraseSoporte ? "依据见下方原文句子。" : "";
+  const apoyo = item.fraseSoporte && !/^El texto .+ lo explica/.test(item.justificacion || "") ? "依据见下方原文句子。" : "";
   if (valor === undefined || valor === null) return `未作答。正确答案是 ${L}${conTexto}。${apoyo}`;
   if (valor === item.correcta) return `回答正确！答案是 ${L}${conTexto}。${apoyo}`;
   return `你选了 ${etiquetaOpcion(item, valor)}，正确答案是 ${L}${conTexto}。${apoyo}`;
@@ -271,7 +272,7 @@ export function explicacionZh(item, valor) {
  * Pregunta de opción múltiple con corrección individual.
  * revelada: se muestra la corrección (por «Comprobar», por corregir la prueba o por ver las claves).
  */
-export function PreguntaSX({ id, item, audio, textosLetras, valor, onSelect, revelada, modoExamen, onComprobar, onReintentar, onVerTexto, actual, onFoco }) {
+export function PreguntaSX({ id, item, texto, audio, textosLetras, valor, onSelect, revelada, modoExamen, onComprobar, onReintentar, onVerTexto, actual, onFoco }) {
   const [verFrase, setVerFrase] = React.useState(false);
   const letras = soloLetras(item.opciones);
   // En las tareas de relacionar, las letras se muestran en orden alfabético (el valor sigue siendo el índice original)
@@ -329,6 +330,12 @@ export function PreguntaSX({ id, item, audio, textosLetras, valor, onSelect, rev
           {acierto ? "对" : fallo ? "错" : "空"}
         </span>
       )}
+      {texto && (
+        <div className="exs-breve">
+          <h4>{texto.titulo}</h4>
+          <TextoDele texto={texto.texto} variante="compacto" />
+        </div>
+      )}
       <div className="sx-qh">
         <span className="sx-num">{item.num}</span>
         <p className="sx-enun" data-enunciado={item.num}>
@@ -383,9 +390,9 @@ export function PreguntaSX({ id, item, audio, textosLetras, valor, onSelect, rev
           <p className="sx-zh" lang="zh-CN">
             {explicacionZh(item, valor)}
           </p>
-          {item.fraseSoporte && verFrase && <blockquote data-frase={item.num}>«{item.fraseSoporte}»</blockquote>}
+          {item.fraseSoporte && !texto && verFrase && <blockquote data-frase={item.num}>«{item.fraseSoporte}»</blockquote>}
           <div className="sx-acc">
-            {item.fraseSoporte && (
+            {item.fraseSoporte && !texto && (
               <button
                 type="button"
                 data-accion="1"

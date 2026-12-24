@@ -7,7 +7,11 @@
 //                     tareas: [{ titulo, instrucciones, instruccionesZh, genero, textos, bloques, listaOpciones,
 //                                transcripcion, preguntas, escritura, oral, vocabulario }] }] }
 // pregunta = { num, enunciado, enunciadoZh, opciones: [{ letra, texto }] | null, modo: "opcion" | "letra" | "escribir",
-//              correcta (letra o texto), explicacion, explicacionZh }
+//              correcta (letra o texto), explicacion, explicacionZh,
+//              texto?: { titulo, texto } — lectura breve propia de esa pregunta }
+
+import { enunciadosRelacionar } from "../../lib/audioPreguntas.js";
+import { textosPorPregunta } from "../../lib/textosBreves.js";
 
 const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 export const letraDe = (i) => LETRAS[i] || String(i + 1);
@@ -73,9 +77,16 @@ function tareaComprension(t, clave) {
   const bloques = (m.bloques || []).map((b) => ({ letra: b.letra, titulo: limpiar(b.titulo), texto: limpiar(b.texto) }));
   const listaOpciones = [
     ...(m.fragmentos || []).map((f) => ({ letra: f.letra, texto: limpiar(f.texto) })),
-    ...(t.parejas || []).map((p, i) => ({ letra: str(p.corresponde || p.letra).trim() || letraDe(i), texto: limpiar(p.enunciado) })),
+    // Solo las opciones de verdad: en muchos modelos `parejas` trae la propia pregunta con su solución
+    ...enunciadosRelacionar(t).map((p) => ({ letra: p.letra, texto: limpiar(p.texto) })),
   ];
   const preguntas = (t.items || []).map(preguntaOficial);
+  const breves = textosPorPregunta(t);
+  if (breves)
+    preguntas.forEach((p, i) => {
+      p.texto = { titulo: limpiar(breves[i].titulo), texto: limpiar(breves[i].texto) };
+      p.cita = ""; // la cita sería el texto entero otra vez
+    });
   // En las tareas de relacionar, el enunciado de cada pregunta está en material.enunciados
   if (t.tipo === "relacionar" && m.enunciados?.length) {
     preguntas.forEach((p, i) => {
@@ -89,6 +100,7 @@ function tareaComprension(t, clave) {
     instruccionesZh: TAREA_ZH[t.tipo] || (clave === "auditiva" ? "听录音，选择正确答案。" : "阅读文章，选择正确答案。"),
     textos,
     bloques,
+    sinOpciones: preguntas.some((p) => p.modo === "letra") && !bloques.length && !listaOpciones.length,
     listaOpciones: listaOpciones.sort((a, b) => a.letra.localeCompare(b.letra)),
     audio: clave === "auditiva",
     transcripcion: clave === "auditiva" ? limpiar(t.guion).replace(/\s*\[(AUDIO|PISTA|CLIP)\s*(\d+)[^\]]*\]\s*/gi, "\n\n— Audio $2 —\n").replace(/\[VOZ\s*(\d+)[^\]]*\]/gi, "Voz $1:").trim() : "",

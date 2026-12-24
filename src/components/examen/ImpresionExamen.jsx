@@ -1,5 +1,7 @@
 import * as React from "react";
 import { letra, explicacionZh } from "./SalaExamen.jsx";
+import { enunciadosRelacionar } from "../../lib/audioPreguntas.js";
+import { textosPorPregunta } from "../../lib/textosBreves.js";
 import "../../styles/impresion-examen.css";
 import { EstiloPagina } from "../impresion/paginaImpresion.jsx";
 
@@ -70,13 +72,19 @@ function Material({ tarea }) {
   );
 }
 
-function Item({ item, valor, corregido }) {
+function Item({ item, texto, valor, corregido }) {
   const letras = soloLetras(item.opciones);
   const ok = valor === item.correcta;
   return (
     <div className="ix-item">
       <span className="ix-n">{item.num}</span>
       <div>
+        {texto && (
+          <div className="ix-breve">
+            <b>{texto.titulo}</b>
+            <Texto texto={texto.texto} />
+          </div>
+        )}
         <div className="ix-q">
           {item.enunciado}
           {corregido && <span className={`ix-marca ${valor === undefined ? "nada" : ok ? "ok" : "ko"}`}>{valor === undefined ? "Sin responder · 未答" : ok ? "✓ Correcta · 正确" : "✗ Incorrecta · 错误"}</span>}
@@ -97,7 +105,7 @@ function Item({ item, valor, corregido }) {
           <div className="ix-just">
             {item.justificacion && <span>{item.justificacion} </span>}
             <span className="ix-zh">{explicacionZh(item, valor)}</span>
-            {item.fraseSoporte && <span className="ix-frase"> «{item.fraseSoporte}»</span>}
+            {item.fraseSoporte && !texto && <span className="ix-frase"> «{item.fraseSoporte}»</span>}
           </div>
         )}
       </div>
@@ -200,8 +208,17 @@ export default function ImpresionExamen({ examen, nivel, variante, respuestas, t
                   </details>
                 )}
                 {n === 2 && t.material?.bloques?.length > 0 && <Material tarea={{ material: { bloques: t.material.bloques } }} />}
-                {(t.items || []).map((it) => (
-                  <Item key={it.num} item={it} valor={respuestas[`p${n}-${t.num}-${it.num}`]} corregido={corregido} />
+                {n === 2 && enunciadosRelacionar(t).length > 0 && (
+                  <ul className="ix-opciones">
+                    {enunciadosRelacionar(t).map((o) => (
+                      <li key={o.letra}>
+                        <b>{o.letra}</b> {o.texto}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {(t.items || []).map((it, i) => (
+                  <Item key={it.num} item={it} texto={textosPorPregunta(t)?.[i]} valor={respuestas[`p${n}-${t.num}-${it.num}`]} corregido={corregido} />
                 ))}
               </div>
             ))}

@@ -52,6 +52,7 @@ import {
 import "../../styles/v14-fix-examenes.css";
 import { claveOficial } from "../../lib/vocesDele.js";
 import { cargarVocesDele } from "../../lib/vocesDeleApp.js";
+import { textosPorPregunta } from "../../lib/textosBreves.js";
 import { audiosDeGuion, audiosDeTarea, enunciadosRelacionar } from "../../lib/audioPreguntas.js";
 import { useReproductorExamen } from "../../lib/reproductorExamen.js";
 import { BotonSeguido, MiniReproductor, ReproductorAudio, ReproductorPartes, Transcripcion } from "../../components/examen/AudioPregunta.jsx";
@@ -1045,8 +1046,9 @@ function IaComponent() {
         onReset={modoExamen ? undefined : () => setTiempos((t) => ({ ...t, [b]: tiempoTotal }))}
       />
     ) : null;
-  const preguntas = (num, tarea, { audioDe, textosLetras } = {}) =>
-    (tarea.items || []).map((it, posicion) => {
+  const preguntas = (num, tarea, { audioDe, textosLetras } = {}) => {
+    const breves = textosPorPregunta(tarea);
+    return (tarea.items || []).map((it, posicion) => {
       const key = `p${num}-${tarea.num}-${it.num}`;
       const revelada = reveladaItem(key, num);
       return (
@@ -1054,6 +1056,7 @@ function IaComponent() {
           key={key}
           id={`q-${key}`}
           item={it}
+          texto={breves?.[posicion]}
           textosLetras={textosLetras}
           audio={audioDe?.(posicion, revelada)}
           valor={j[key]}
@@ -1087,6 +1090,7 @@ function IaComponent() {
         />
       );
     });
+  };
   // En el simulacro la cuenta atrás se ve siempre, también con la cabecera fuera de la pantalla
   const quedan = tiempos[b] ?? tiempoTotal;
   const miniReloj = modoExamen && tiempoTotal && b !== "p4" && !corregidaPrueba(numPrueba) && (

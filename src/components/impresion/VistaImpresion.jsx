@@ -308,6 +308,12 @@ function Pregunta({ p }) {
     <div className="ip-pregunta">
       <span className="ip-num">{p.num}</span>
       <div className="ip-enun">
+        {p.texto && (
+          <div className="ip-breve">
+            {p.texto.titulo && <b>{p.texto.titulo}</b>}
+            <Parrafos texto={p.texto.texto} className="ip-texto sin-marco" />
+          </div>
+        )}
         <div className="ip-q">
           {conHuecos(p.enunciado)}
           <Zh className="bloque">{p.enunciadoZh}</Zh>
@@ -527,6 +533,11 @@ function Tarea({ t, n, prueba, opciones }) {
             ))}
           </ul>
         </div>
+      )}
+      {t.sinOpciones && (
+        <p className="ip-sin-opciones">
+          Este modelo no incluye el texto de las opciones: responda después de escuchar el audio. <Zh>本卷缺少各选项的文字，请听录音后作答。</Zh>
+        </p>
       )}
       {totalPreg > 0 && (
         <div className="ip-preguntas">

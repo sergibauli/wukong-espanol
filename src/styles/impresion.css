@@ -335,3 +335,9 @@
   .ip-prueba-cab, .ip-hr-cab { padding-top: 1.6mm; }
   .ip-portada .ip-portada-marco { background: #fff; }
 }
+
+/* Lecturas breves: cada texto con su pregunta */
+.ip-breve { margin: 0 0 2mm; padding: 2.4mm 3.2mm; border: .3mm solid var(--ip-filete); border-radius: 1.5mm; }
+.ip-breve > b { display: block; margin-bottom: .8mm; font-size: 9.8pt; color: var(--ip-tinta); }
+.ip-sin-opciones { margin: 0 0 3mm; font-size: 9.4pt; font-style: italic; color: var(--ip-tinta); }
+.ip-bloques:has(> .ip-bloque:nth-child(3):last-child), .ip-bloques:has(> .ip-bloque:nth-child(4):last-child) { grid-template-columns: 1fr; } /* tres o cuatro textos largos: a todo el ancho */
