@@ -35,7 +35,8 @@ class Red extends React.Component {
   render() { return this.state.roto ? null : this.props.children; }
 }
 
-function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, valores, onPulsar, onPasar, id }) {
+/** Envoltorio común de los objetos 3D; los de cada sección lo usan con su propia Pieza (lazy). */
+export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, valores, onPulsar, onPasar, id }) {
   const raiz = React.useRef(null);
   const mando = React.useRef(null);
   const quieto = useQuieto();
