@@ -5,6 +5,8 @@ import { Link } from "react-router";
 import { PRUEBAS_SX, formatoReloj } from "../SalaExamen.jsx";
 import "../../../styles/v34-dele-nueva-arte.css";
 import "../../../styles/v34-dele-nueva-sala.css";
+import "../../../styles/v34-dele-nueva-moderna.css";
+import { Ambiente } from "./Ambiente.jsx";
 
 // Marco de la sala nueva de los exámenes oficiales: ocupa la pantalla entera, por encima de la app.
 // Viga (cabecera), atril (hoja de respuestas) y barra del pulgar (teléfono). La lógica está en OficialExamPage.jsx.
@@ -47,7 +49,7 @@ export function CapaSala({ nivel, prueba, children, raiz, ...resto }) {
   }, [ref]);
   return createPortal(
     <div ref={ref} className="de34n gm-no-adapt" data-nivel={nivel} data-prueba={prueba} {...resto}>
-      <div className="de34n-fondo" aria-hidden="true" />
+      <Ambiente nivel={nivel} />
       {children}
     </div>,
     document.body,
@@ -167,12 +169,13 @@ export function Atril({ tareas, activa, actual, hechas, total, corregida, onIr, 
 }
 
 /** Teléfono: junto al pulgar, cambiar de prueba, volver, seguir y la acción dorada. */
-export function BarraPulgar({ prueba, onPruebas, anterior, principal, oro }) {
+export function BarraPulgar({ prueba, onPruebas, onMaterial, anterior, principal, oro }) {
   return (
     <nav className="de34n-pulgar" aria-label="Acciones · 操作">
       <button type="button" className="de34n-lac negra de34n-p1" onClick={onPruebas} aria-haspopup="dialog" aria-label="Cambiar de prueba · 切换科目">
         <b lang="zh-CN" translate="no">{PRUEBAS_SX[prueba].glifo}</b>Prueba
       </button>
+      {onMaterial && <button type="button" className="de34n-lac negra de34n-pm" onClick={onMaterial} aria-haspopup="dialog"><span>Material <Zh>资料</Zh></span></button>}
       {anterior && (
         <button type="button" className="de34n-lac negra de34n-p2" disabled={anterior.fin} onClick={anterior.onClick} aria-label="Anterior · 上一题">
           <ArrowLeftIcon size={20} />

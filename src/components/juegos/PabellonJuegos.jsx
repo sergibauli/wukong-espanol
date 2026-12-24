@@ -3,15 +3,27 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { Dice5Icon, PlayIcon, SearchIcon, XIcon } from "lucide-react";
-import { Portada } from "../../pages/juegos/PortadasJuegos.jsx";
 import { ESCENAS } from "../dele/EscenasNivel.jsx";
 import { ParticulasNivel } from "../ui/ParticulasNivel.jsx";
 import { ObjetoJuego } from "./tres/index.jsx";
 import "../../styles/v34-juegos-palabras-pabellon.css";
 
 // Juegos con objeto 3D propio; los demás enseñan su portada en la puerta y su ficha lacada delante
-const OBJETO = { ruleta: "ruleta", ahorcado: "ahorcado", memory: "memory", sopa: "sopa", scramble: "scramble", kahoot: "kahoot", teatro: "teatro", "mapa-mental": "mapa" };
+const OBJETO = { ruleta: "ruleta", ahorcado: "ahorcado", memory: "memory", sopa: "sopa", scramble: "scramble", kahoot: "kahoot", teatro: "teatro", "mapa-mental": "mapa", uno: "uno", "pinball-dragon": "pinball" };
 const MUNDO = { concurso: "A2", letras: "B1", mesa: "A1", aventura: "B2" };
+const PortadaViva = React.lazy(() => import("../../pages/juegos/PortadasJuegos.jsx").then((m) => ({ default: m.Portada })));
+// La portada es una imagen (scripts/build-portadas-juegos.cjs); la del juego elegido se anima en SVG encima. Con las 17 en SVG la página
+// sumaba 3400 nodos más y cada cambio de juego costaba 40 ms de estilos.
+const Cubierta = React.memo(({ id, viva }) => (
+  <>
+    <img className="jp34-cubierta" src={`./juegos/portadas/${id}.webp`} alt="" width="320" height="180" loading="lazy" decoding="async" draggable={false} />
+    {viva && (
+      <React.Suspense fallback={null}>
+        <PortadaViva id={id} />
+      </React.Suspense>
+    )}
+  </>
+));
 const TALLA = { uno: "UNO" }; // texto de la ficha cuando el sello del catálogo se repite en otro juego
 export const RECIENTES = "recientes";
 
@@ -47,7 +59,7 @@ function PuertaJuego({ juego }) {
         <div className="jp34-puerta__vista">
           {propio && <Escena />}
           {propio && <ParticulasNivel nivel={nivel} />}
-          <span className="jp34-puerta__portada"><Portada id={asentado.id} /></span>
+          <span className="jp34-puerta__portada"><Cubierta id={asentado.id} viva={!propio} /></span>
         </div>
         {[0, 1].map((lado) => (
           <svg key={lado} className={`jp34-hoja-puerta ${lado ? "es-der" : "es-izq"}`} viewBox={lado ? "50 0 50 100" : "0 0 50 100"}>
@@ -153,7 +165,7 @@ export function BuscarJuego({ valor, onCambiar, ...resto }) {
 export const Hueco = ({ juego, elegido, ...resto }) => (
   <Link to={juego.path} data-juego={juego.id} className={`jp34-hueco${elegido ? " is-on" : ""}`} aria-label={`${juego.name} · ${juego.nameCn}`} {...resto}>
     <span className="jp34-hueco__nicho">
-      <Portada id={juego.id} />
+      <Cubierta id={juego.id} viva={elegido} />
     </span>
     <span className="jp34-hueco__balda">
       <b>{juego.name}</b>

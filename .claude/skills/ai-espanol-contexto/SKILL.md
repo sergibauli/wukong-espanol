@@ -1,28 +1,23 @@
 ---
 name: ai-espanol-contexto
-description: Mapa del proyecto AI Español (web para que estudiantes chinos aprendan español y preparen el DELE) con la estética imperial, dónde está cada dato, formatos y trampas conocidas. Léela antes de tocar diseño, contenido, audio o despliegue de este proyecto, y cuando otra skill del proyecto lo pida.
+description: Mapa de Wukong Español (antes AI Español) - dónde está cada dato, formatos, trampas conocidas y fichas por sección (DELE, impresión, juegos, unidades, marco y 3D, idiomas e IA). Léela antes de tocar código, contenido o audio, y cuando otra skill del proyecto lo pida.
 ---
 
-# AI Español · contexto del proyecto
+# Wukong Español · mapa del proyecto
 
-Web en React 19 + Vite 7 + HashRouter + Clerk, publicada en GitHub Pages (`sergibauli/wukong-espanol`). Público: estudiantes chinos; todo texto visible va en español + chino simplificado.
+`CLAUDE.md` ya da la arquitectura general. Aquí está el detalle. **Abre solo la ficha de la sección que vayas a tocar**: `references/{dele,impresion,unidades,juegos,diccionario,marco-y-3d,idiomas-ia-y-progreso}.md`.
 
-## Dónde está cada cosa
-- Rutas: `src/App.jsx`. Marco (menú lateral, barra inferior móvil, cielo según la hora de China): `src/components/layout/LightShell.jsx`. Iconos del menú: `src/components/ui/NavIcon.jsx` (SVG propios, nada de emojis en el menú).
-- Estilos: `src/styles/parchment.css` (se carga el último y manda; cada bloque lleva un comentario `/* ===== vX.Y · … */`). `modern.css` es el sistema base; `app.css` es Tailwind ya compilado (solo existen sus clases).
-- Contenido: `src/data/modulos/modulos-XX-YY.js` (80 unidades: `vocabulario`, `teoria`, `dialogos`, `ejercicios`), `src/data/modulos/catalog.json` (índice), `src/data/pronunciacion.json` (21 familias, cada sílaba con `ej`, `palabras`, `frases`), `src/data/diccionarios/*`, exámenes de práctica en `src/data/examenes/*` (opción correcta = índice `correctAnswer`), modelos oficiales con `src/lib/oficial-loader.js`.
-- Lecciones: `src/lib/lessons.js` (`buildLesson` con semilla = hora → distintas en cada intento; `buildPractice`; `buildAIChallenge`; `dialogToStory` asigna voz por género con `esMujer`).
-- Audio: `speak(texto, velocidad, "m"|"f")` en `src/components/lesson/fx.js`. MP3 en `public/audio/<fnv1a>.mp3`; índices `src/data/audio-index.json` (voz del profesor) y `audio-index-f.json` (voz femenina, hash de `"F|"+texto`). Ver skill `voz`.
-- Recursos de las maquetas: `public/theme/*` (papel, cielo, dragón, rodillos, sello…) y `public/mono/*.png` (6 poses del Rey Mono: saluda, guino, serio, poder, feliz, trofeo).
-- Maquetas del usuario (Doubao): `../designs/*.png`.
-
-## Estética (no inventar otra)
-Pergamino (`public/theme/papel.jpg`) sobre cielo nocturno (`noche-tile.jpg`), laca roja `#c8102e`/`#8f0c21`, oro `#f2c14e`/`#c8961e`, tinta `#3b2416`, filetes dobles dorados, sellos rojos con caligrafía (`STKaiti, KaiTi`), rodillos de pergamino. Botones del menú: todos con el mismo formato dorado. Mascota: el Rey Mono (nunca personajes con copyright ni recursos de Duolingo).
+## Datos y formatos
+- Unidades: `src/data/modulos/modulos-XX-YY.js` (80: `vocabulario`, `teoria`, `dialogos`, `ejercicios`) y `src/data/modulos/catalog.json` (índice). Pronunciación: `src/data/pronunciacion.json` (21 familias; cada sílaba con `ej`, `palabras`, `frases`). Diccionarios: `src/data/diccionarios/*`. Exámenes de práctica: `src/data/examenes/*` (opción correcta = índice `correctAnswer`). Modelos oficiales: por `src/lib/oficial-loader.js`.
+- Son ficheros enormes: busca con grep, no los leas enteros.
+- Lecciones: `src/lib/lessons.js` (`buildLesson` con semilla: distintas en cada intento; `buildPractice`; `buildAIChallenge`; `dialogToStory` asigna voz por género con `esMujer`).
+- Audio suelto: `speak(texto, velocidad, "m"|"f")` en `src/components/lesson/fx.js`. MP3 en `public/audio/<fnv1a>.mp3`; índices `src/data/audio-index.json` (profesor) y `audio-index-f.json` (femenina, hash de `"F|"+texto`). Si cambias un texto que se lee en voz alta, su MP3 deja de valer: skill `voz`.
 
 ## Trampas conocidas
-- Páginas antiguas (`LEGACY_LIGHT` en LightShell) pasan por `lightAdapter.js`: marca paneles oscuros con `.la-paper` y oscurece textos claros con estilo en línea `!important`. Para excluir algo: clase `gm-no-adapt`.
-- Dentro de `.app-stage` (juegos) hay `transform`, así que `position: fixed` no es relativo a la ventana: los modales van con `createPortal(…, document.body)`.
-- La barra inferior móvil es fija y se oculta sola si hay `.lp-root` o `.pp-overlay` abiertos.
-- Nunca poner claves en el repo (DeepSeek va ofuscada vía `__DS_KEY__` de `.env`; Fish solo por variable de entorno `FISH_KEY`).
-- Antes de dar algo por hecho: `npm run build` sin errores y captura de la ruta tocada en escritorio (1366×860) y móvil (390×844).
-- Desplegar con la skill `desplegar`, y siempre antes de que el uso por horas llegue al 99 %.
+- Páginas antiguas (`LEGACY_LIGHT` en `components/layout/LightShell.jsx`) pasan por `lightAdapter.js`, que oscurece textos claros con estilo en línea `!important`. Si tu texto cambia de color solo, es esto: clase `gm-no-adapt`.
+- Dentro de `.app-stage` (juegos) hay `transform`: `position: fixed` no es relativo a la ventana. Los modales van con `createPortal(…, document.body)`.
+- La barra inferior del móvil es fija y se oculta sola si hay `.lp-root` o `.pp-overlay` abiertos.
+- En iPhone y WeChat solo suena el audio lanzado en el propio toque: nada de `new Audio()` tras un `await` o `setTimeout`.
+- Lo que se mide en el navegador (alturas, repartos de página) hay que volver a medirlo cuando llegan las letras: con la red lenta de China llegan tarde y todo cambia de alto.
+- Un `useEffect` que observa un `ref` no se entera si el elemento aparece más tarde: pon en sus dependencias lo que lo hace aparecer.
+- Los puntos de vocabulario o los textos repartidos por clase salen de `clases.json`: tras cambiar una unidad, `node scripts/build-clases.mjs`.

@@ -1,9 +1,11 @@
 import * as React from "react";
-import { ArrowDownIcon, CheckIcon, ChevronsDownIcon, ChevronsUpIcon } from "lucide-react";
+import { ArrowDownIcon, CheckIcon, ChevronsDownIcon, ChevronsUpIcon, HighlighterIcon } from "lucide-react";
 import TextoDele from "../../dele/TextoDele.jsx";
 import { parrafosDele } from "../../../lib/textoDele.js";
 import { reducirMovimiento } from "../SalaExamen.jsx";
 import { ReyMono, Rollo, Zh } from "./Marco.jsx";
+import { haySubrayador, useLapiz, useSubrayado } from "./subrayado.js";
+import "../../../styles/v34-dele-nueva-vida.css";
 
 // Prueba de lectura: el texto de la tarea en un pergamino. Los huecos se rellenan con lo elegido y las letras de los
 // textos (A, B, C…) se pueden tocar para contestar.
@@ -74,6 +76,19 @@ function BotonesLetra({ zoom, setZoom, className }) {
   );
 }
 
+/** Lápiz para subrayar. corto: solo el icono, en la cabecera del pergamino. */
+function BotonLapiz({ corto }) {
+  const [puesto, alternar] = useLapiz();
+  if (!haySubrayador) return null;
+  const ayuda = "Subrayar: toca una frase o arrastra; toca otra vez para borrar · 划线：点句子或拖选，再点取消";
+  return (
+    <button type="button" className={corto ? "de34n-lapiz" : "de34n-lac negra de34n-lapiz"} aria-pressed={puesto} onClick={alternar} aria-label={ayuda} title={ayuda}>
+      <HighlighterIcon size={corto ? 21 : 18} aria-hidden="true" />
+      {!corto && <span>Subrayar <Zh>划线</Zh></span>}
+    </button>
+  );
+}
+
 /** Sala ancha: a la izquierda del rollo, el tamaño de la letra y las instrucciones */
 export function PanelLectura({ zoom, setZoom, onConsigna }) {
   return (
@@ -81,6 +96,7 @@ export function PanelLectura({ zoom, setZoom, onConsigna }) {
       <div className="de34n-panel">
         <p className="de34n-estado"><b>Tamaño de letra <Zh>字号</Zh></b></p>
         <div className="de34n-mandos-fila de34n-letras"><BotonesLetra zoom={zoom} setZoom={setZoom} className="de34n-lac negra" /></div>
+        <BotonLapiz />
         <button type="button" className="de34n-lac negra" onClick={onConsigna}><span>Instrucciones <Zh>说明</Zh></span></button>
       </div>
       <ReyMono />
@@ -89,6 +105,7 @@ export function PanelLectura({ zoom, setZoom, onConsigna }) {
 }
 
 export function Pliego({ tarea, breve, zoom, setZoom, hojaRef, huecos, actual, onIr, letras, largo, setLargo }) {
+  const { lapiz, onClick: subrayar } = useSubrayado(hojaRef, `de34n-lapiz:${window.location.hash}:${tarea.num}${breve ? `:${breve.titulo || breve.texto.slice(0, 40)}` : ""}`);
   const [sigue, setSigue] = React.useState(false);
   const mirar = React.useCallback(() => {
     const c = hojaRef.current;
@@ -118,6 +135,8 @@ export function Pliego({ tarea, breve, zoom, setZoom, hojaRef, huecos, actual, o
     <Rollo
       hojaRef={hojaRef}
       onScroll={mirar}
+      onClick={subrayar}
+      data-lapiz={lapiz || undefined}
       role="region"
       aria-label="Texto de lectura · 阅读材料"
       className="de34n-pliego"
@@ -139,7 +158,7 @@ export function Pliego({ tarea, breve, zoom, setZoom, hojaRef, huecos, actual, o
       <div className="de34n-texto" data-capital={capital || undefined} lang="es" style={{ "--z": zoom }}>
         <div className="de34n-consigna">
           <p>{consigna}</p>
-          <span className="de34n-tamano"><BotonesLetra zoom={zoom} setZoom={setZoom} /></span>
+          <span className="de34n-tamano"><BotonLapiz corto /><BotonesLetra zoom={zoom} setZoom={setZoom} /></span>
         </div>
         {(breve?.titulo || tarea.tituloTexto) && <h2>{breve?.titulo || tarea.tituloTexto}</h2>}
         {breve && <TextoDele texto={breve.texto} variante="lectura" numerarParrafos={false} />}

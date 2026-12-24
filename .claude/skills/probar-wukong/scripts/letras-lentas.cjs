@@ -1,0 +1,2 @@
+// Precarga para guiones de Playwright: retrasa las letras (.woff2) RETRASO ms, como en una red lenta
+const pw=require('playwright');const o=pw.chromium.launch.bind(pw.chromium);pw.chromium.launch=async(...a)=>{const b=await o(...a);for(const k of ['newPage','newContext']){const f=b[k].bind(b);b[k]=async(...x)=>{const r=await f(...x);await r.route(/\.woff2/,async t=>{await new Promise(z=>setTimeout(z,+process.env.RETRASO||5000));t.continue()});return r}}return b};
