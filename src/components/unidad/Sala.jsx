@@ -1,27 +1,50 @@
-// v34 · Marco de una sala: escena de fondo, barra compacta y la hoja de papel donde se estudia.
-//   · Teléfono: capa a pantalla completa; se entra por la puerta pulsada y «atrás» la cierra (useCapaAtras).
-//   · Tableta y PC: vive junto al pabellón; al cambiar de sala sus puertas se abren a tamaño real.
+// v34 · Marco de una sala: capa a pantalla completa con su escena, la barra y la hoja de papel donde se estudia.
+// Se entra por la puerta pulsada y «atrás» la cierra (useCapaAtras).
+//   · Teléfono: escena arriba, papel debajo.  · Tableta: además, las seis salas en una fila.
+//   · PC: la escena llena un lateral con las seis salas y el papel ocupa todo el alto de la ventana.
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckIcon } from "lucide-react";
 import { useCapaAtras } from "../../lib/capaAtras.js";
 import { useModalAccesible } from "../../lib/useModalAccesible.js";
 import { EscenaSala } from "./EscenasSala.jsx";
 import { Hojas } from "./Fachada.jsx";
 import { cruzarPuerta } from "./entrarSala.js";
-import { salaDe } from "./salas.js";
+import { useDobleToque, useVerTraduccion } from "./Traduccion.jsx";
+import { SALAS, salaDe } from "./salas.js";
 
-function Interior({ s, hecho, alSalir, children }) {
+// Las seis salas, para pasar de una a otra sin salir
+function Directorio({ sala, estados, onCambiar }) {
+  return (
+    <nav className="un34u-directorio" aria-label="Salas de la clase · 本课六个环节">
+      {SALAS.map((x) => (
+        <button key={x.id} type="button" aria-current={x.id === sala ? "page" : undefined} onClick={() => x.id !== sala && onCambiar(x.id)}>
+          <i translate="no" aria-hidden="true">
+            {x.sello}
+          </i>
+          <span>
+            <b>
+              {x.es} <span lang="zh">{x.zh}</span>
+            </b>
+            <small>{estados[x.id]?.cuenta}</small>
+          </span>
+          {estados[x.id]?.hecho && <CheckIcon size={18} strokeWidth={3.4} aria-label="Hecha · 已完成" />}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function Interior({ s, hecho, alSalir, directorio, children }) {
+  const doble = useDobleToque();
   return (
     <>
       <EscenaSala sala={s.id} />
       <span className="un34u-sala__velo" aria-hidden="true" />
       <header className="un34u-sala__barra">
-        {alSalir && (
-          <button type="button" className="un34u-sala__atras" onClick={alSalir} aria-label="Volver a la clase · 返回">
-            <ArrowLeftIcon size={24} />
-          </button>
-        )}
+        <button type="button" className="un34u-sala__atras" onClick={alSalir} aria-label="Volver a la clase · 返回">
+          <ArrowLeftIcon size={24} />
+        </button>
         <div>
           <h2>
             {s.es} <span lang="zh">{s.zh}</span>
@@ -36,7 +59,8 @@ function Interior({ s, hecho, alSalir, children }) {
           </span>
         )}
       </header>
-      <div className="un34u-sala__papel" id="u-panel" {...(alSalir ? {} : { role: "tabpanel", "aria-labelledby": `tab-${s.id}` })}>
+      {directorio}
+      <div className="un34u-sala__papel" id="u-panel" {...doble}>
         {children}
       </div>
       <div className="un34u-umbral" aria-hidden="true" hidden>
@@ -46,9 +70,10 @@ function Interior({ s, hecho, alSalir, children }) {
   );
 }
 
-/** Teléfono: `origen` = rect del vano por el que se entra (null si se llega por enlace o desde otra sala). */
-export function SalaCapa({ sala, origen, hecho, rectDe, onCerrada, children }) {
+/** `origen` = rect del vano por el que se entra (null si se llega por enlace o desde otra sala). */
+export function SalaCapa({ sala, origen, estados, ancha, rectDe, onCambiar, onCerrada, children }) {
   const s = salaDe(sala);
+  const verTraduccion = useVerTraduccion();
   const raiz = React.useRef(null);
   const saliendo = React.useRef(false);
   const mov = React.useRef(null);
@@ -70,30 +95,12 @@ export function SalaCapa({ sala, origen, hecho, rectDe, onCerrada, children }) {
   // `light-page`: el papel de las salas usa los estilos de contenido de la app; fuera del marco tapa también la navegación
   return createPortal(
     <div className="light-page" style={{ display: "contents" }}>
-    <div ref={raiz} className="un34u un34u-sala un34u-sala--capa gm-no-adapt" data-sala={sala} style={{ "--muro": s.muro, "--luz": s.luz }} role="dialog" aria-modal="true" aria-label={`${s.es} · ${s.zh}`}>
-      <Interior key={sala} s={s} hecho={hecho} alSalir={salir}>
+    <div ref={raiz} className={`un34u un34u-sala un34u-sala--capa gm-no-adapt ${ancha ? "un34u-sala--ancha" : ""} ${verTraduccion ? "con-zh" : ""}`} data-sala={sala} style={{ "--muro": s.muro, "--luz": s.luz }} role="dialog" aria-modal="true" aria-label={`${s.es} · ${s.zh}`}>
+      <Interior key={sala} s={s} hecho={estados[sala].hecho} alSalir={salir} directorio={ancha && <Directorio sala={sala} estados={estados} onCambiar={onCambiar} />}>
         {children}
       </Interior>
     </div>
     </div>,
     document.body,
-  );
-}
-
-export function SalaFija({ sala, hecho, children }) {
-  const s = salaDe(sala);
-  const raiz = React.useRef(null);
-  const antes = React.useRef(sala);
-  React.useLayoutEffect(() => {
-    if (antes.current === sala) return undefined;
-    antes.current = sala;
-    return cruzarPuerta(raiz.current, { origen: null }).cancelar;
-  }, [sala]);
-  return (
-    <section ref={raiz} className="un34u-sala un34u-sala--fija" data-sala={sala} style={{ "--muro": s.muro, "--luz": s.luz }}>
-      <Interior key={sala} s={s} hecho={hecho}>
-        {children}
-      </Interior>
-    </section>
   );
 }

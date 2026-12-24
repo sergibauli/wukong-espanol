@@ -24148,8 +24148,8 @@ En España, la comida principal (el almuerzo) es entre las 14:00 y las 15:00, y 
 
 🚗 COCHE / AUTO / CARRO:
 • coche
-• auto (Latin America)
-• carro (Latin America)
+• auto (Latinoamérica)
+• carro (Latinoamérica)
 • coche eléctrico
 • taxi = taxi
 • autobús / bus

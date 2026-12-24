@@ -1,11 +1,12 @@
-// v34 · La clase es una sesión guiada: un pabellón con seis salas (学 词 课 话 练 考). En el teléfono la unidad es una
-// pantalla de inicio y cada sala se abre a pantalla completa cruzando su puerta; en tableta y PC la sala está al lado.
+// v34 · La clase es una sesión guiada: un pabellón con seis salas (学 词 课 话 练 考). La unidad es una pantalla de inicio
+// y cada sala se abre a pantalla completa cruzando su puerta, en todos los tamaños.
 import "../styles/v22-volteo.css";
 import "../styles/v30-guia.css";
 import "../styles/v14-fix-juegos.css";
 import "../styles/v12-clases.css";
 import "../styles/v34-unidades-unidad.css";
 import "../styles/v34-unidades-salas.css";
+import "../styles/v34-unidades-teoria.css";
 import * as React from "react";
 import { useParams, useSearchParams } from "react-router";
 import { createPortal } from "react-dom";
@@ -25,7 +26,7 @@ import { BandaCuaderno } from "../components/impresion/BotonCuaderno.jsx";
 import { HojaInferior } from "../components/app/HojaInferior.jsx";
 import { PortadaClase } from "../components/unidad/PortadaClase.jsx";
 import { Fachada } from "../components/unidad/Fachada.jsx";
-import { SalaCapa, SalaFija } from "../components/unidad/Sala.jsx";
+import { SalaCapa } from "../components/unidad/Sala.jsx";
 import { MasUnidad } from "../components/unidad/MasUnidad.jsx";
 import { SALAS, estadoSalas, useLeidos } from "../components/unidad/salas.js";
 import { volarOro } from "../components/unidad/entrarSala.js";
@@ -85,7 +86,6 @@ export default function UnitPage() {
 function Unidad({ numero, meta }) {
   const [params, setParams] = useSearchParams();
   const amplio = useAmplio();
-  const enColumna = useAmplio(1024);
   const [modCompleto, setModCompleto] = React.useState(null);
   const [plusCompleto, setPlusCompleto] = React.useState(null);
   const [story, setStory] = React.useState(undefined);
@@ -99,7 +99,7 @@ function Unidad({ numero, meta }) {
   const [, refrescar] = React.useReducer((x) => x + 1, 0);
   const game = useGame();
 
-  // Sala abierta. En el teléfono puede no haber ninguna (pantalla de inicio); en PC y tableta siempre hay una.
+  // Sala abierta, o ninguna (pantalla de inicio)
   const tab = params.get("tab");
   const ver = params.get("ver");
   const pedida = tab ? "examen" : SALAS.some((s) => s.id === ver) ? ver : null;
@@ -107,7 +107,6 @@ function Unidad({ numero, meta }) {
   const [origen, setOrigen] = React.useState(null);
   const [parte, setParte] = React.useState(EXTRAS.includes(tab) ? tab : "examen");
   const [modoExamen, setModoExamen] = React.useState(params.get("examen") === "unidad" ? "unidad" : undefined);
-  const visible = amplio ? sala || "guia" : sala;
 
   // Clase abierta: la de la URL (?clase=2) o la última que el alumno tenía abierta en esta unidad
   const clase = claseValida(numero, params.get("clase") ?? ultimaClase(numero));
@@ -173,7 +172,7 @@ function Unidad({ numero, meta }) {
   const [recien, setRecien] = React.useState(null);
   const [late, setLate] = React.useState(0);
   const [pct, setPct] = React.useState(progreso.pct);
-  const libre = !lesson && !playStory && !dialog && !celebrar && (amplio || !sala);
+  const libre = !lesson && !playStory && !dialog && !celebrar && !sala;
   const listo = Boolean(mod) && story !== undefined;
   React.useEffect(() => {
     if (!listo || !libre) return undefined;
@@ -217,14 +216,8 @@ function Unidad({ numero, meta }) {
     }
     setSala(id);
   }, []);
-  // Con la sala al lado: al cambiar de paso se ve su principio, sin subir hasta la cabecera
-  React.useEffect(() => {
-    if (!amplio || !sala) return;
-    const caja = document.querySelector(".un34u-sala--fija");
-    const techo = parseFloat(getComputedStyle(caja).scrollMarginTop) || 0;
-    if (caja.getBoundingClientRect().top < techo - 4) caja.scrollIntoView({ block: "start" });
-  }, [sala]);
 
+  const cambiar = React.useCallback((id) => entrar(id, null), [entrar]);
   const irAClase = React.useCallback(
     (n) => {
       setCelebrar(null);
@@ -237,8 +230,7 @@ function Unidad({ numero, meta }) {
           ["tab", "ver", "examen"].forEach((k) => nuevos.delete(k));
           return nuevos;
         });
-      if (amplio) return poner();
-      // En el teléfono se vuelve a la pantalla de inicio. La capa quita su entrada del historial al cerrarse:
+      // Se vuelve a la pantalla de inicio. La capa quita su entrada del historial al cerrarse:
       // se espera a ese «atrás» para que no se lleve por delante la clase nueva
       const capa = Boolean(window.history.state?.capa);
       setSala(null);
@@ -254,7 +246,7 @@ function Unidad({ numero, meta }) {
       setTimeout(luego, 400);
       return undefined;
     },
-    [amplio, setParams],
+    [setParams],
   );
   const abrirExamen = (modo) => {
     setCelebrar(null);
@@ -281,26 +273,26 @@ function Unidad({ numero, meta }) {
         ? { texto: `Empezar la clase ${siguienteClase.n}`, zh: `开始第${siguienteClase.n}课`, accion: () => irAClase(siguienteClase.n) }
         : { texto: "Repasar la clase", zh: "复习", accion: () => abrirLeccion(4) };
 
-  const indice = SALAS.findIndex((s) => s.id === visible);
+  const indice = SALAS.findIndex((s) => s.id === sala);
   const proxima = SALAS[indice + 1];
   const siguiente = proxima ? { es: proxima.es, zh: proxima.zh, ir: () => entrar(proxima.id, null) } : null;
 
-  const contenido = !visible ? null : !mod ? (
+  const contenido = !sala ? null : !mod ? (
     <p className="un34u-vacio">Cargando… · 加载中</p>
-  ) : visible === "guia" ? (
+  ) : sala === "guia" ? (
     mod.teoria?.length ? (
-      <SalaGuia key={clase} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
+      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
     ) : (
       <>
         <p className="un34u-vacio">Esta clase no tiene teoría nueva · 本课没有新语法</p>
         <PieSala accion={{ es: `Siguiente: ${siguiente.es}`, zh: `下一步：${siguiente.zh}`, ir: siguiente.ir }} />
       </>
     )
-  ) : visible === "palabras" ? (
+  ) : sala === "palabras" ? (
     <SalaPalabras key={clase} vocabulario={mod.vocabulario || []} siguiente={siguiente} />
-  ) : visible === "lecciones" ? (
+  ) : sala === "lecciones" ? (
     <SalaLecciones hechas={hechas} listo={Boolean(mod)} onAbrir={abrirLeccion} siguiente={siguiente} />
-  ) : visible === "dialogos" ? (
+  ) : sala === "dialogos" ? (
     <SalaDialogos
       historia={historia}
       historiaVista={Boolean(game.lessons?.[`story-${numero}`])}
@@ -310,7 +302,7 @@ function Unidad({ numero, meta }) {
       onDialogo={(d) => setDialog(dialogToStory(d, numero, story?.escena))}
       siguiente={siguiente}
     />
-  ) : visible === "practica" ? (
+  ) : sala === "practica" ? (
     <SalaPractica
       key={clase}
       mod={mod}
@@ -342,7 +334,7 @@ function Unidad({ numero, meta }) {
       clase={clase}
       info={info}
       cta={cta}
-      enFinal={visible === "examen" && modoExamen === "unidad"}
+      enFinal={sala === "examen" && modoExamen === "unidad"}
       refMedallon={refMedallon}
       late={late}
       onElegir={irAClase}
@@ -351,7 +343,7 @@ function Unidad({ numero, meta }) {
     />
   );
   const fachada = (
-    <Fachada forma={!amplio ? "pisos" : enColumna ? "columna" : "calle"} nivel={meta.nivel} estados={estadosEstables} activa={visible} toca={!estado.completada && nextIdx >= 0 ? "lecciones" : null} recien={recien} onEntrar={entrar} />
+    <Fachada nivel={meta.nivel} estados={estadosEstables} toca={!estado.completada && nextIdx >= 0 ? "lecciones" : null} recien={recien} onEntrar={entrar} />
   );
   const secundario = (
     <MasUnidad
@@ -378,12 +370,7 @@ function Unidad({ numero, meta }) {
           <>
             <div className="un34u-escenario">
               {portada}
-              <div className="un34u-mesa">
-                {fachada}
-                <SalaFija sala={visible} hecho={estados[visible].hecho}>
-                  {contenido}
-                </SalaFija>
-              </div>
+              {fachada}
             </div>
             {secundario}
           </>
@@ -399,8 +386,8 @@ function Unidad({ numero, meta }) {
           </>
         )}
       </div>
-      {!amplio && sala && (
-        <SalaCapa sala={sala} origen={origen} hecho={estados[sala].hecho} rectDe={(id) => document.querySelector(`#tab-${id} .un34u-vano`)?.getBoundingClientRect() || null} onCerrada={() => setSala(null)}>
+      {sala && (
+        <SalaCapa sala={sala} origen={origen} estados={estados} ancha={amplio} onCambiar={cambiar} rectDe={(id) => document.querySelector(`#tab-${id} .un34u-vano`)?.getBoundingClientRect() || null} onCerrada={() => setSala(null)}>
           {contenido}
         </SalaCapa>
       )}

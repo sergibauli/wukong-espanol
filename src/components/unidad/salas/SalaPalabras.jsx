@@ -1,10 +1,11 @@
-// v34 · Palabras: un mazo que se pasa con el dedo (tocar = escuchar y girar), la lista completa y el modo repaso,
-// que esconde el chino hasta que la tarjeta se gira.
+// v34 · Palabras: un mazo que se pasa con el dedo y la lista completa. Todo sale en español: un toque lo escucha y
+// un doble toque gira la tarjeta (o destapa la fila). El botón «Traducción» lo enseña todo a la vez.
 import * as React from "react";
-import { Volume2Icon, EyeIcon, EyeOffIcon, RotateCwIcon } from "lucide-react";
+import { PointerIcon, RotateCwIcon, Volume2Icon } from "lucide-react";
 import { speak } from "../../lesson/fx.js";
 import { Emoji3D } from "../../ui/Emoji3D.jsx";
 import { emojiDe, sinArticulo } from "../emojiPalabra.js";
+import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
 import { PieSala, Segmentos } from "./PieSala.jsx";
 
 function Dibujo({ palabra, size }) {
@@ -20,23 +21,23 @@ function Dibujo({ palabra, size }) {
   );
 }
 
-function Carta({ v, i, total, girada, repaso, onGirar, viva }) {
+function Carta({ v, i, total, girada, verZh, onTocar, onGirar, viva }) {
   return (
     <div className={`un34u-carta ${girada ? "girada" : ""}`}>
       <div className="un34u-carta__giro">
-        <button type="button" className="un34u-carta__cara" onClick={onGirar} tabIndex={viva && !girada ? 0 : -1} aria-hidden={girada} aria-label={`${v.espanol}${repaso ? "" : ` · ${v.chino}`}. Escuchar y girar · 听发音并翻面`}>
+        <button type="button" className="un34u-carta__cara" onClick={onTocar} tabIndex={viva && !girada ? 0 : -1} aria-hidden={girada} aria-label={`${v.espanol}. Escuchar · 听发音`}>
           <em>
             {i + 1}/{total}
           </em>
           <Dibujo palabra={v.espanol} size={viva === "grande" ? 132 : 112} />
           <b>{v.espanol}</b>
-          {repaso ? <small lang="zh">什么意思？</small> : <small lang="zh">{v.chino}</small>}
+          {verZh && <small lang="zh">{v.chino}</small>}
           <span className="un34u-carta__pista" aria-hidden="true">
-            <Volume2Icon size={18} /> <RotateCwIcon size={16} />
+            <Volume2Icon size={20} />
           </span>
         </button>
         <div className="un34u-carta__cara dorso" aria-hidden={!girada}>
-          <button type="button" className="un34u-carta__vuelta" onClick={onGirar} tabIndex={girada ? 0 : -1}>
+          <button type="button" className="un34u-carta__vuelta" onClick={onTocar} tabIndex={girada ? 0 : -1}>
             <strong lang="zh">{v.chino}</strong>
             <b>{v.espanol}</b>
           </button>
@@ -48,16 +49,23 @@ function Carta({ v, i, total, girada, repaso, onGirar, viva }) {
           )}
         </div>
       </div>
+      {viva && (
+        <button type="button" className="un34u-carta__girar" onClick={onGirar} aria-pressed={girada} aria-label="Girar la tarjeta · 翻面">
+          <RotateCwIcon size={20} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
 
-function Mazo({ lista, i, setI, repaso }) {
+function Mazo({ lista, i, setI, verZh }) {
   const [girada, setGirada] = React.useState(false);
   const encima = React.useRef(null);
   const gesto = React.useRef(null);
   const arrastrado = React.useRef(false);
-  React.useEffect(() => setGirada(false), [i, repaso]);
+  React.useEffect(() => setGirada(false), [i, verZh]);
+  const toque = React.useRef(0);
+  const girar = () => setGirada((g) => !g);
   const pasar = (d) => {
     const el = encima.current;
     const j = i + d;
@@ -108,7 +116,7 @@ function Mazo({ lista, i, setI, repaso }) {
       {[2, 1].map((d) =>
         lista[i + d] ? (
           <div key={lista[i + d].id || lista[i + d].espanol} className={`un34u-mazo__carta debajo-${d}`} aria-hidden="true">
-            <Carta v={lista[i + d]} i={i + d} total={lista.length} repaso={repaso} />
+            <Carta v={lista[i + d]} i={i + d} total={lista.length} verZh={verZh} />
           </div>
         ) : null,
       )}
@@ -118,11 +126,15 @@ function Mazo({ lista, i, setI, repaso }) {
           i={i}
           total={lista.length}
           girada={girada}
-          repaso={repaso}
+          verZh={verZh}
           viva
-          onGirar={() => {
-            speak(v.espanol);
-            setGirada((g) => !g);
+          onGirar={girar}
+          onTocar={() => {
+            // Un toque se oye; dos seguidos giran la tarjeta
+            const ahora = Date.now();
+            const doble = ahora - toque.current < 340;
+            toque.current = doble ? 0 : ahora;
+            doble ? girar() : speak(v.espanol);
           }}
         />
       </div>
@@ -130,25 +142,22 @@ function Mazo({ lista, i, setI, repaso }) {
   );
 }
 
-function Fila({ v, repaso, activa, conEjemplo, onElegir }) {
-  const [vista, setVista] = React.useState(false);
-  React.useEffect(() => setVista(false), [repaso]);
-  const tapada = repaso && !vista;
+function Fila({ v, activa, conEjemplo, onElegir }) {
   return (
     <li className={activa ? "on" : ""}>
       <button
         type="button"
+        data-doble=""
         onClick={() => {
           speak(v.espanol);
-          setVista(true);
           onElegir?.();
         }}
       >
         <Dibujo palabra={v.espanol} size={40} />
         <span>
           <b>{v.espanol}</b>
-          <small lang="zh" className={tapada ? "tapada" : ""}>
-            {tapada ? "？？" : v.chino}
+          <small className="zhx" lang="zh">
+            {v.chino}
           </small>
           {conEjemplo && v.ejemplo && <q>{v.ejemplo}</q>}
         </span>
@@ -177,7 +186,7 @@ export function SalaPalabras({ vocabulario, siguiente }) {
   const cuerpo = React.useRef(null);
   const amplio = useAncho(cuerpo, 620, false);
   const [vista, setVista] = React.useState("mazo");
-  const [repaso, setRepaso] = React.useState(false);
+  const verZh = useVerTraduccion();
   const [i, setI] = React.useState(0);
   const total = vocabulario.length;
   React.useEffect(() => {
@@ -208,20 +217,21 @@ export function SalaPalabras({ vocabulario, siguiente }) {
           />
         )}
         {amplio && (
-          <p className="un34u-pista">
-            <b>{total} palabras</b> · toca la tarjeta para girarla · <span lang="zh">点击卡片翻面</span>
+          <p className="un34u-gesto">
+            <PointerIcon size={18} aria-hidden="true" />
+            <span>
+              <b>Toca</b> para escuchar · <b>doble toque</b> para ver la traducción <i lang="zh">双击看翻译</i>
+            </span>
           </p>
         )}
-        <button type="button" className={`un34u-repaso ${repaso ? "on" : ""}`} aria-pressed={repaso} onClick={() => setRepaso((r) => !r)}>
-          {repaso ? <EyeOffIcon size={18} aria-hidden="true" /> : <EyeIcon size={18} aria-hidden="true" />} Repaso · <span lang="zh">复习</span>
-        </button>
+        <BotonTraduccion />
       </div>
       <div ref={cuerpo} className={`un34u-cuerpo un34u-palabras ${amplio ? "dos" : vista}`}>
-        {conMazo && <Mazo lista={vocabulario} i={i} setI={setI} repaso={repaso} />}
+        {conMazo && <Mazo lista={vocabulario} i={i} setI={setI} verZh={verZh} />}
         {conLista && (
           <ul className="un34u-lista">
             {vocabulario.map((v, j) => (
-              <Fila key={v.id || v.espanol} v={v} repaso={repaso} activa={amplio && i === j} conEjemplo={!amplio} onElegir={amplio ? () => setI(j) : undefined} />
+              <Fila key={v.id || v.espanol} v={v} activa={amplio && i === j} conEjemplo={!amplio} onElegir={amplio ? () => setI(j) : undefined} />
             ))}
           </ul>
         )}
