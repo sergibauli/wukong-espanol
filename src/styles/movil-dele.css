@@ -109,49 +109,6 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   5 · Práctica por destrezas (#/examenes) y lista por nivel (#/examenes-nivel/A1)
-   --------------------------------------------------------------------------------------------- */
-@media (max-width: 600px) {
-  .unit-page:has(> .dele-levels) .imperial-hero { padding: 18px 16px; gap: 10px; }
-  .unit-page:has(> .dele-levels) .imperial-hero h1 { font-size: 22px; line-height: 1.15; margin: 4px 0 0; }
-  .unit-page:has(> .dele-levels) .imperial-hero-art img { width: 60px !important; height: 60px !important; }
-  /* Las cuatro destrezas en una rejilla de 2×2 en vez de cuatro filas */
-  .unit-page:has(> .dele-levels) .imperial-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
-  .unit-page:has(> .dele-levels) .imperial-skills span { min-width: 0; padding: 6px 10px; font-size: 13.5px; }
-  .unit-page:has(> .dele-levels) .imperial-skills span > img { width: 26px !important; height: 26px !important; flex: none; }
-  .unit-page:has(> .dele-levels) .imperial-skills span > span { font-size: 21px !important; flex: none; }
-
-  .xn .xn-hero { padding: 14px 14px 16px; gap: 8px; }
-  .xn .xn-hero-sello { width: 64px; height: 64px; }
-  .xn .xn-hero-sello span { font-size: 40px; }
-  .xn .xn-hero-sello b { font-size: 22px; }
-  .xn .xn-hero-kicker { font-size: 12px; }
-  .xn .xn-hero-datos { margin-top: 6px; gap: 4px 14px; }
-  .xn .xn-niveles { margin-bottom: 16px; }
-  .xn .xn-nivel { min-height: 60px; padding: 6px 4px; }
-  .xn .xn-nivel-sello { width: 26px; height: 26px; font-size: 16px; }
-  .xn .xn-nivel-txt b { font-size: 17px; }
-  .xn .xn-nivel-txt small { font-size: 13px; }
-}
-@media (max-width: 1023px) {
-  .dele-levels .im-examen__datos li { font-size: 12px; }
-  .dele-levels .im-boton--sm { height: 44px; font-size: 13px; }
-  .xn .xn-carta-num small { font-size: 12px; }
-}
-
-/* ---------------------------------------------------------------------------------------------
-   6 · Generador (#/examenes/generador)
-   --------------------------------------------------------------------------------------------- */
-@media (max-width: 600px) {
-  .xm-gen .xm-gen-hero { padding-top: 16px; }
-  .xm-gen .xm-gen-hero-art { width: 76px; }
-  .xm-gen .xm-gen-hero h1 { margin-top: 4px; }
-}
-@media (max-width: 1023px) {
-  .xm-gen .xm-gen-links a { display: inline-block; padding: 10px 0; }
-}
-
-/* ---------------------------------------------------------------------------------------------
    7 · Mi DELE (#/mi-dele) y Diagnóstico (#/diagnostico)
    --------------------------------------------------------------------------------------------- */
 @media (max-width: 600px) {
@@ -197,7 +154,6 @@
   .in-dg .in-dg-hero__mono { height: 128px; }
   .in-dg .in-dg-hero__mono img:not(.in-dg-hero__nube) { height: 120px; }
   .in-dg .in-dg-hero__nube { width: 112px; }
-  .xm-gen .xm-gen-hero-art { width: 96px; }
 }
 
 /* 9b · Móvil en horizontal (844×390): cada cabecera en una franja de ≤ 200 px.
@@ -235,22 +191,7 @@
   .in-dg .in-dg-hero__mono { order: 2; height: 120px; width: 150px; }
   .in-dg .in-dg-hero__rayos { display: none; }
 
-  /* Generador automático (#/examenes/generador): botones en fila, sin el párrafo en chino */
-  .xm-gen .xm-gen-hero { grid-template-columns: minmax(0, 1fr) 90px; padding: 14px 18px 0; }
-  .xm-gen .xm-gen-hero-art { order: 0; width: 90px; margin: 0; align-self: end; }
-  .xm-gen .xm-gen-hero h1 { font-size: 28px; }
-  .xm-gen .xm-gen-lead { margin-top: 6px; font-size: 13.5px; line-height: 1.45; }
-  .xm-gen .xm-gen-lead.zh { display: none; }
-  .xm-gen .xm-gen-actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 14px; }
-  .xm-gen .xm-gen-actions .xm-btn { flex: none; }
-
   /* Práctica por destrezas (#/examenes): título de 28 px, sin párrafo; destrezas en una fila */
-  .unit-page:has(> .dele-levels) .imperial-hero { padding: 14px 20px; }
-  .unit-page:has(> .dele-levels) .imperial-hero h1 { font-size: 28px; line-height: 1.1; margin: 2px 0; }
-  .unit-page:has(> .dele-levels) .imperial-hero p { display: none; }
-  .unit-page:has(> .dele-levels) .imperial-hero-art img { width: 64px !important; height: 64px !important; }
-  .unit-page:has(> .dele-levels) .imperial-skills { margin: 10px 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .unit-page:has(> .dele-levels) .imperial-skills > span { flex: none; }
 }
 
 /* 10 · Tableta horizontal (≥1024 px y táctil): el mapa de modelos usaba puntos de 24×22 px,

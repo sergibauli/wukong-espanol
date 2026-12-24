@@ -1,4 +1,4 @@
-/* ===== Práctica, nivel, Mi progreso y Tutor en ordenador y tableta (docs/diseno-escritorio.md) =====
+/* ===== Práctica, nivel y Tutor en ordenador y tableta (docs/diseno-escritorio.md) =====
    Prefijo v3p-. Este marcado solo se pinta con useEscritorio() (≥ 768 px y fuera de la app), así que el teléfono
    no lo ve; aun así todo va dentro de la media query. Al final: ajustes de Examinador oral, Diagnóstico y Ajustes. */
 @media (min-width: 768px) {
@@ -180,109 +180,6 @@
   .v3p-previa__lee { font-size: 14px; color: var(--tinta2); }
   .v3p-previa__lee b { display: block; color: var(--tinta); }
 
-  /* ================= Mi progreso ================= */
-  .v3p-panel { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-  .v3p-panel__cab { display: flex; align-items: center; gap: 10px 20px; min-height: 48px; color: #ffeecb; }
-  .v3p-panel__cab > div:first-child { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-  .v3p-panel__cab h1 { color: #ffe2a0; text-shadow: 0 2px 0 rgba(50, 0, 8, .5); }
-  .v3p-panel__cab .v3p-guardado { margin: 0; }
-  .v3p-prob { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 20px; color: #ffeecb;
-    background: radial-gradient(80% 60% at 50% 46%, rgba(200, 16, 46, .38), transparent 75%), linear-gradient(180deg, #4d0c18, var(--noche) 60%, var(--noche2)); box-shadow: 0 26px 46px -30px #000; }
-  .v3p-prob__pie { font-size: 14px; color: #f3dcb4; }
-  .v3p-prob__pie small { display: block; margin-top: 4px; }
-  .v3p-prob .v3p-sello { display: block; flex: 1 1 auto; align-self: center; width: min(100%, 320px); }
-  .v3p-prob.sin .v3p-sello { flex: none; width: 170px; margin: -6px 0; }
-  .v3p-prob__num { font: 800 46px/1 var(--ui); letter-spacing: -.02em; color: #ffe2a0; font-variant-numeric: tabular-nums; }
-  .v3p-med { position: relative; display: grid; place-items: center; width: min(82%, 240px); aspect-ratio: 1; margin: auto; }
-  .v3p-med svg { width: 100%; height: 100%; }
-  .v3p-med circle { fill: none; }
-  .v3p-med .canto { fill: #2b060c; stroke: var(--oro2); stroke-width: 2; }
-  .v3p-med .fondo { fill: #fbecc9; stroke: var(--oro); stroke-width: 2.5; }
-  .v3p-med .pista { stroke: #5e3518; stroke-width: 13; stroke-linecap: round; }
-  .v3p-med .valor { stroke: var(--oro); stroke-width: 13; stroke-linecap: round; }
-  .v3p-med b { position: absolute; font: 800 clamp(22px, 2.6vw, 38px)/1 var(--ui); color: var(--laca); }
-  .v3p-pasos { display: grid; gap: 4px; margin: auto -10px !important; }
-  .v3p-pasos a { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 14px; min-height: 68px; padding: 10px 12px; border-radius: 14px; transition: background-color .15s; }
-  .v3p-pasos a:hover { background: rgba(242, 193, 78, .12); }
-  .v3p-pasos b { display: block; font-size: 16px; line-height: 1.3; color: #fff3d6; }
-  .v3p-pasos small { color: #ecc995; }
-  .v3p-prob h2 .v3p-zh, .v3p-pasos .v3p-zh { white-space: nowrap; }
-  .v3p-pasos__m { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(242, 193, 78, .65); color: #fff; }
-  .v3p-pasos .ok .v3p-pasos__m { background: #2b7d4c; border-color: #2b7d4c; }
-  .v3p-pasos .toca a { background: rgba(242, 193, 78, .15); }
-  .v3p-pasos .toca .v3p-pasos__m { border-width: 7px; border-color: var(--oro); }
-
-  .v3p-derecha { display: grid; gap: 16px; grid-template-rows: auto 1fr; min-width: 0; }
-  .v3p .v3p-hoy { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 92px; padding: 14px 16px 14px 22px; border-radius: 20px; color: #3a0a12; background: linear-gradient(180deg, #ffe19a, var(--oro) 60%, #e5ae3b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 18px 30px -22px #000; transition: filter .15s, transform .15s; }
-  .v3p a.v3p-hoy:hover { filter: brightness(1.04); }
-  .v3p a.v3p-hoy:active { transform: translateY(1px); }
-  .v3p-hoy > span:first-child { display: grid; }
-  .v3p-hoy small { font-weight: 650; }
-  .v3p-hoy b { font-size: 19px; line-height: 1.3; font-weight: 750; }
-  .v3p-hoy__ir { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 10px; font-weight: 700; color: #fff3d6; background: var(--laca); }
-  .v3p-hoy.espera { background: var(--papel2); }
-
-  .v3p-pruebas h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-  .v3p-pruebas__regla { margin-left: auto; font-weight: 500; color: var(--tinta2); }
-  .v3p-grupo { margin-top: 14px; }
-  .v3p-grupo + .v3p-grupo { padding-top: 14px; border-top: 1px solid var(--raya); }
-  .v3p-grupo h3 { display: flex; align-items: baseline; gap: 7px; font: 650 14px/1.3 var(--ui); color: var(--tinta2); }
-  .v3p-grupo h3 > span:last-child:not(.v3p-zh) { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .v3p-grupo h3 > span b { font-size: 17px; color: var(--tinta); }
-  .v3p-grupo h3 > span.ok { color: var(--jade); }
-  .v3p-prueba { display: grid; grid-template-columns: 22px 160px minmax(0, 1fr) 62px 130px; align-items: center; gap: 14px; min-height: 58px; }
-  .v3p-prueba.vacia { grid-template-columns: 22px minmax(0, 1fr) auto; }
-  .v3p-prueba > svg { color: var(--laca); }
-  .v3p-prueba__nom { display: grid; }
-  .v3p-prueba__nom small { color: var(--tinta2); line-height: 1.3; }
-  .v3p-prueba__nota { text-align: right; color: var(--tinta2); font-variant-numeric: tabular-nums; }
-  .v3p-prueba__nota b { font-size: 19px; color: var(--tinta); }
-  .v3p-estado { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 650; white-space: nowrap; }
-  .v3p-estado svg { flex: none; }
-  .v3p-estado.ok { color: var(--jade); }
-  .v3p-estado.baja { color: #8a3b06; }
-
-  .v3p-consejo { margin: 6px 0 10px !important; max-width: 70ch; font: 500 16px/1.5 "Source Serif 4", Georgia, serif; }
-  .v3p-consejo .v3p-zh { display: block; font-size: 14px; }
-  .v3p-plan ol { margin: 0 -12px -8px; }
-  .v3p-plan li a { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 56px; padding: 7px 12px; border-radius: 12px; transition: background-color .15s; }
-  .v3p-plan li a:hover { background: rgba(143, 12, 33, .06); }
-  .v3p-plan__dia { font-weight: 650; }
-  .v3p-plan__dia .v3p-zh, .v3p-plan__t .v3p-zh { display: block; }
-  .v3p-plan__ir { font-size: 13px; font-weight: 650; color: var(--laca); }
-  .v3p-plan .pasado { color: #654c39; }
-  .v3p-plan .pasado a > * { font-weight: 500; }
-  .v3p-plan .hoy a { background: #ffe9b0; }
-  .v3p-plan .hoy .v3p-plan__dia { color: var(--laca); font-weight: 800; }
-
-  .v3p-errores__cab { margin: -6px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-  .v3p-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
-  .v3p-chips button { min-height: 36px; padding: 5px 12px; border: 1px solid rgba(120, 78, 30, .35); border-radius: 10px; background: none; font: 600 14px/1.2 var(--ui); color: var(--tinta2); cursor: pointer; }
-  .v3p-chips button:hover { background: #fff; }
-  .v3p-chips button[aria-pressed="true"] { border-color: var(--laca); background: var(--laca); color: #fff3d6; }
-  .v3p-errores__lista li { display: grid; gap: 3px; padding: 12px 0; border-top: 1px solid var(--raya); user-select: text; }
-  .v3p-errores__lista li:first-child { border-top: 0; }
-  .v3p-errores__lista li > b { font-weight: 650; }
-  .v3p-errores__res { display: flex; flex-wrap: wrap; gap: 2px 16px; }
-  .v3p-errores__res s { color: #93300f; text-decoration-thickness: 1px; }
-  .v3p-errores__res strong { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--jade); }
-  .v3p-errores__lista p { font-size: 14px; color: var(--tinta2); }
-  .v3p-errores__lista small { color: var(--tinta2); }
-  .v3p-limpio { display: flex; align-items: center; gap: 18px; min-height: 190px; }
-  .v3p-limpio img { width: 104px; height: auto; flex: none; }
-  .v3p-limpio .v3p-zh { display: block; margin-top: 4px; }
-  .v3p-limpio .v3p-enlace .v3p-zh { display: inline; margin: 0; }
-
-  .v3p-apoyos { display: grid; gap: 20px 34px; }
-  .v3p-apoyos > div { display: grid; gap: 8px; align-content: start; }
-  .v3p-apoyos p { font-size: 14px; }
-  .v3p-apoyos div > small { color: var(--tinta2); }
-  .v3p-base { display: grid; grid-template-columns: 132px minmax(0, 1fr) 48px; align-items: center; gap: 12px; min-height: 40px; font-size: 14px; font-variant-numeric: tabular-nums; }
-  .v3p-base .v3p-enlace { grid-column: 2 / -1; justify-self: end; min-height: 40px; }
-  .v3p-apoyos nav { display: grid; align-content: start; margin: -8px -12px; }
-  .v3p-apoyos nav a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 10px; font-weight: 650; }
-  .v3p-apoyos nav a:hover { background: rgba(143, 12, 33, .07); }
-  .v3p-apoyos nav svg { color: var(--laca); flex: none; }
 
   /* ================= Tutor ================= */
   .v3p-tutor { display: grid; gap: 12px; grid-template-rows: auto minmax(0, 1fr); height: calc(100vh - var(--wk-barra, 62px) - 24px); height: calc(100dvh - var(--wk-barra, 62px) - 24px); padding: 12px; max-width: 1500px; }
@@ -372,25 +269,8 @@
     .v3p-modos ul { grid-template-columns: 1fr 1fr; }
     .v3p-nivel__cab { flex-direction: column; align-items: stretch; }
     .v3p-nivel__der { grid-template-columns: auto 1fr; align-items: center; justify-items: stretch; }
-    .v3p-panel__cab { flex-wrap: wrap; }
-    .v3p-prob { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 24px; gap: 8px 24px; align-items: center; }
-    .v3p-prob h2 { align-self: end; font-size: 20px; }
-    .v3p-prob .v3p-sello, .v3p-prob.sin .v3p-sello { grid-column: 1; grid-row: 1 / 4; width: 250px; margin: 0; }
-    .v3p-prob > :not(.v3p-sello) { grid-column: 2; }
-    .v3p-prob .v3p-prob__pie { align-self: start; }
-    .v3p-pruebas__regla { margin-left: 0; flex-basis: 100%; }
-    .v3p-apoyos { grid-template-columns: 1fr 1fr; }
-    .v3p-apoyos nav { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
   }
   @media (min-width: 1024px) {
-    .v3p-panel { grid-template-columns: repeat(24, minmax(0, 1fr)); }
-    .v3p-panel__cab, .v3p-apoyos { grid-column: 1 / -1; }
-    .v3p-prob { grid-column: span 8; }
-    .v3p-derecha { grid-column: span 16; }
-    .v3p-plan { grid-column: span 13; }
-    .v3p-errores { grid-column: span 11; }
-    .v3p-apoyos { grid-template-columns: 1fr 1fr 1fr; }
-    .v3p-prueba { grid-template-columns: 22px 122px minmax(0, 1fr) 60px 96px; gap: 10px; }
 
     .v3p-tutor { grid-template-columns: 272px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: calc(100vh - var(--wk-barra, 0px) - 24px); height: calc(100dvh - var(--wk-barra, 0px) - 24px); padding: 16px 16px 0; gap: 14px; }
     .v3p-tutor__lado { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 16px 18px; overflow-y: auto; scrollbar-width: none; }
@@ -401,17 +281,6 @@
   }
   @media (min-width: 1024px) and (max-width: 1199px) {
     .v3p-hoja__nombre .v3p-zh { display: block; }
-    .v3p-prob.sin { grid-column: span 10; }
-    .v3p-prob.sin + .v3p-derecha { grid-column: span 14; }
-    .v3p-prob.sin .v3p-sello { width: 130px; }
-    .v3p-prob.sin .v3p-pasos a > svg { display: none; }
-    .v3p-estado .v3p-zh, .v3p-prueba:not(.vacia) .v3p-enlace .v3p-zh, .v3p-plan__ir { display: none; }
-    .v3p-plan li a { grid-template-columns: 76px minmax(0, 1fr); }
-    .v3p-pruebas__regla { margin-left: 0; flex-basis: 100%; }
-    .v3p-base { grid-template-columns: 104px minmax(0, 1fr) 44px; }
-  }
-  @media (min-width: 1200px) {
-    .v3p-prueba { grid-template-columns: 22px 164px minmax(0, 1fr) 62px 130px; gap: 14px; }
   }
   @media (min-width: 1280px) {
     .v3p-nivel__cuerpo { grid-template-columns: minmax(0, 1fr) 372px; }
@@ -521,7 +390,7 @@
   }
 
   @media (pointer: coarse) {
-    .v3p-seg > *, .v3p-chips button, .v3p-msg__oir, .v3p-base .v3p-enlace { min-height: 44px; }
+    .v3p-seg > *, .v3p-msg__oir { min-height: 44px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
