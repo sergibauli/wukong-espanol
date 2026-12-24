@@ -394,10 +394,10 @@ export function TirarParaRecargar() {
   );
 }
 
-// ---------- Botón flotante «Continuar» (Inicio y Unidades) ----------
-// No calcula el progreso: refleja el botón principal que ya pinta la pantalla («Empezar» del camino,
-// «Continuar / Siguiente» del mundo de unidades) y lo pulsa.
-const OBJETIVO_FAB = { "/ruta": ".rp-empezar", "/dashboard": ".rp-empezar", "/modulos": ".u19-mundo__seguir" };
+// ---------- Botón flotante «Continuar» (Unidades; la Ruta tiene su propio muelle) ----------
+// No calcula el progreso: refleja el botón principal que ya pinta la pantalla («Continuar / Siguiente» del mundo
+// de unidades) y lo pulsa.
+const OBJETIVO_FAB = { "/modulos": ".u19-mundo__seguir" };
 export function BotonContinuar() {
   const { pathname } = useLocation();
   const selector = OBJETIVO_FAB[pathname];

@@ -4,6 +4,9 @@ import * as React from "react";
   Fuegos artificiales en <canvas> para las celebraciones de la Ruta (oro, laca y jade).
   - Cohetes con estela que suben y estallan en peonías, anillos, sauces dorados y crisantemos con chisporroteo.
   - Mezcla aditiva, estelas por persistencia, destello en cada estallido.
+  - Al caer el sello (IMPACTO ms) levanta polvo de oro a ras de suelo.
+  - destino = función que devuelve {x, y} de la parada: cuando llega, las chispas y un enjambre de motas de oro bajan hasta ella
+    («la energía baja al sendero»). Hasta entonces el lienzo no se da por acabado.
   - DPR limitado a 2, mitad de chispas en móvil, se pausa con la pestaña oculta y al acabar limpia y libera (onFin).
   - pointer-events: none (lo pone el CSS .fa-lienzo): nunca tapa la interacción.
 */
@@ -15,6 +18,7 @@ const PALETAS = [
 ];
 const TIPOS = ["peonia", "anillo", "sauce", "crisantemo"];
 const GRAVEDAD = 95;
+const IMPACTO = 1.05; // s · el mismo instante que el golpe del sello en v34-ruta-vida.css
 
 // Sprite de resplandor por color (se dibuja una vez y se reutiliza con drawImage)
 function crearResplandor(color) {
@@ -31,10 +35,16 @@ function crearResplandor(color) {
   return lienzo;
 }
 
-export function FuegosArtificiales({ nivel = "clase", onFin }) {
+export function FuegosArtificiales({ nivel = "clase", destino = null, onFin }) {
   const refLienzo = React.useRef(null);
   const fin = React.useRef(onFin);
   fin.current = onFin;
+  const refDestino = React.useRef(destino);
+  refDestino.current = destino;
+  const refDespertar = React.useRef(null);
+  React.useEffect(() => {
+    if (destino) refDespertar.current?.();
+  }, [destino]);
 
   React.useEffect(() => {
     const lienzo = refLienzo.current;
@@ -52,14 +62,17 @@ export function FuegosArtificiales({ nivel = "clase", onFin }) {
     const densidad = movil ? 0.5 : 1;
     const resplandores = PALETAS.map((paleta) => crearResplandor(paleta[1]));
 
-    // Guion de lanzamientos (ms): clase = ramillete corto; unidad = castillo con traca final
+    // Guion de lanzamientos (ms), siempre después de la ola de color: clase = ramillete corto; unidad = castillo con traca final
     const guion =
       nivel === "unidad"
-        ? [0, 240, 560, 900, 1300, 1700, 2100, 2500, 2900, 3300, 3380, 3460, 3550]
-        : [0, 250, 600, 1000, 1450, 1900];
+        ? [640, 900, 1150, 1400, 1700, 2000, 2300, 2600, 2900, 3150, 3210, 3270, 3340]
+        : [760, 1250, 1750];
     const cohetes = [];
     const chispas = [];
     const destellos = [];
+    const motas = []; // energía que baja al camino
+    let recogida = -1; // instante en que empieza a recogerse
+    let polvo = false;
     let lanzados = 0;
 
     const lanzar = (indice) => {
@@ -79,6 +92,37 @@ export function FuegosArtificiales({ nivel = "clase", onFin }) {
         tipo: final ? "sauce" : TIPOS[(indice + (Math.random() < 0.35 ? 1 : 0)) % TIPOS.length],
         grande: final || indice % 3 === 0,
       });
+    };
+
+    // Golpe del sello: anillo de polvo de oro casi a ras de suelo y unas pocas chispas hacia arriba
+    const levantarPolvo = () => {
+      const x = ancho / 2;
+      const y = alto / 2 + 40 * escala;
+      destellos.push({ x, y, vida: 0.3, vidaMax: 0.3, radio: 230 * escala, paleta: 0 });
+      const cuantas = Math.round(130 * densidad);
+      for (let i = 0; i < cuantas; i++) {
+        const angulo = Math.random() * Math.PI * 2;
+        const alza = i % 4 === 0;
+        const rapidez = (alza ? 170 : 520) * (0.4 + Math.random() * 0.6) * escala;
+        const vida = 0.7 + Math.random() * 0.9;
+        chispas.push({
+          x: x + Math.cos(angulo) * 70 * escala, y: y + Math.sin(angulo) * 18 * escala, px: x, py: y,
+          vx: Math.cos(angulo) * rapidez, vy: alza ? -rapidez * (1 + Math.random()) : Math.sin(angulo) * rapidez * 0.26,
+          vida, vidaMax: vida, peso: alza ? 1.6 : 0.12, freno: 3, grosor: 1 + Math.random() * 1.8, color: i % 5 ? "#f6d77e" : "#fff3c4", paleta: 0, chisporrotea: true,
+        });
+      }
+    };
+    // Motas que salen del sello y caen en espiral hasta la parada
+    const soltarMotas = () => {
+      const cuantas = Math.round(90 * (movil ? 0.65 : 1));
+      for (let i = 0; i < cuantas; i++) {
+        const angulo = Math.random() * Math.PI * 2;
+        motas.push({
+          x0: ancho / 2 + Math.cos(angulo) * (70 + Math.random() * 150) * escala, y0: alto / 2 + Math.sin(angulo) * (60 + Math.random() * 90) * escala,
+          cx: Math.cos(angulo) * 190 * escala, cy: Math.sin(angulo) * 130 * escala - 60,
+          espera: 0.08 + Math.random() * 0.42, dura: 0.5 + Math.random() * 0.24, t: 0, grosor: 1.4 + Math.random() * 2.2, px: null, py: null,
+        });
+      }
     };
 
     const estallar = (cohete) => {
@@ -149,6 +193,17 @@ export function FuegosArtificiales({ nivel = "clase", onFin }) {
       tiempo += dt;
       while (lanzados < guion.length && tiempo * 1000 >= guion[lanzados]) lanzar(lanzados++);
 
+      if (!polvo && tiempo >= IMPACTO) {
+        polvo = true;
+        levantarPolvo();
+      }
+      const meta = refDestino.current?.();
+      if (meta && recogida < 0) {
+        recogida = tiempo;
+        lanzados = guion.length;
+        soltarMotas();
+      }
+
       // Persistencia: se borra un poco cada cuadro para dejar estela
       ctx.globalCompositeOperation = "destination-out";
       ctx.globalAlpha = 1;
@@ -191,7 +246,7 @@ export function FuegosArtificiales({ nivel = "clase", onFin }) {
         }
         const f = destello.vida / destello.vidaMax;
         const radio = destello.radio * (1.2 - f * 0.6);
-        ctx.globalAlpha = f * 0.75;
+        ctx.globalAlpha = f * 0.3;
         ctx.drawImage(resplandores[destello.paleta], destello.x - radio, destello.y - radio, radio * 2, radio * 2);
       }
 
@@ -203,6 +258,12 @@ export function FuegosArtificiales({ nivel = "clase", onFin }) {
           chispas[i] = chispas[chispas.length - 1];
           chispas.pop();
           continue;
+        }
+        if (meta) {
+          // Todo lo que queda en el aire se inclina hacia la parada
+          chispa.vida -= dt * 0.9;
+          chispa.vx += (meta.x - chispa.x) * 5 * dt;
+          chispa.vy += (meta.y - chispa.y) * 5 * dt;
         }
         const freno = Math.exp(-chispa.freno * dt);
         chispa.vx *= freno;
@@ -228,7 +289,41 @@ export function FuegosArtificiales({ nivel = "clase", onFin }) {
         }
       }
 
-      if (lanzados >= guion.length && !cohetes.length && !chispas.length && !destellos.length) return terminar();
+      // Motas de energía: curva de Bézier que acelera hacia la parada
+      for (let i = motas.length - 1; i >= 0; i--) {
+        const mota = motas[i];
+        if ((mota.espera -= dt) > 0) continue;
+        mota.t += dt / mota.dura;
+        if (mota.t >= 1 || !meta) {
+          motas[i] = motas[motas.length - 1];
+          motas.pop();
+          continue;
+        }
+        const k = mota.t ** 1.7;
+        const q = 1 - k;
+        const x = q * q * mota.x0 + 2 * q * k * (mota.x0 + mota.cx) + k * k * meta.x;
+        const y = q * q * mota.y0 + 2 * q * k * (mota.y0 + mota.cy) + k * k * meta.y;
+        ctx.globalAlpha = Math.min(1, mota.t * 6);
+        ctx.strokeStyle = "#ffe08a";
+        ctx.lineWidth = mota.grosor;
+        ctx.beginPath();
+        ctx.moveTo(mota.px ?? x, mota.py ?? y);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        const lado = mota.grosor * 7;
+        ctx.drawImage(resplandores[0], x - lado / 2, y - lado / 2, lado, lado);
+        mota.px = x;
+        mota.py = y;
+      }
+
+      if (polvo && lanzados >= guion.length && !motas.length && !cohetes.length && !chispas.length && !destellos.length) {
+        if (recogida >= 0) return terminar();
+        // Nada en el aire: a dormir hasta que toque recoger
+        ctx.clearRect(0, 0, ancho, alto);
+        raf = 0;
+        anterior = 0;
+        return undefined;
+      }
       raf = requestAnimationFrame(cuadro);
     };
 
@@ -239,6 +334,9 @@ export function FuegosArtificiales({ nivel = "clase", onFin }) {
       if (!document.hidden && !acabado) raf = requestAnimationFrame(cuadro);
     };
     document.addEventListener("visibilitychange", alCambiarVisibilidad);
+    refDespertar.current = () => {
+      if (!raf && !acabado && !document.hidden) raf = requestAnimationFrame(cuadro);
+    };
     raf = requestAnimationFrame(cuadro);
     return () => {
       document.removeEventListener("visibilitychange", alCambiarVisibilidad);

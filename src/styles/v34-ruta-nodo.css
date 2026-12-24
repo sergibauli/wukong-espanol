@@ -1,0 +1,12 @@
+/* v34 · Medallón 3D de la clase en curso (NodoActual3D). El lienzo desborda el cuadro del botón sin ocupar sitio. */
+.rt34-nodo { position: relative; display: block; touch-action: pan-y; }
+.rt34-nodo > .tres-lienzo { left: -35%; top: -35%; right: auto; bottom: auto; width: 170%; height: 170%; max-width: none; transition: none; }
+.rt34-nodo.listo > .tres-lienzo { opacity: 1; }
+/* resplandor cálido y quieto detrás del jade */
+.rt34-nodo.listo::before { content: ""; position: absolute; z-index: -1; inset: -34%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 196, 92, .62) 45%, rgba(255, 178, 70, .22) 70%, rgba(255, 170, 60, 0)); }
+
+/* con el 3D a la vista sobran los adornos 2D del nodo: ni se pintan ni se animan */
+.rp-parada:has(.rt34-nodo.listo) :is(.md-aura, .md-haz, .rp-energia, .ruta-clase-anillo, .rp-peana) { display: none; }
+/* la flotación, el giro y el rebote los hace la propia pieza (las reglas de v23 y v27 llevan !important) */
+.rt22 .ruta-camino .path-node .rp-moneda:has(.rt34-nodo.listo) { transform: none !important; }

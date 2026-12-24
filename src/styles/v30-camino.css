@@ -43,7 +43,7 @@
      ===================================================================== */
   html body .light-page .cam-ruta.ruta-layout { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 0; max-width: none; margin: 0; padding: 0; font-family: var(--cam-ui); }
   html body .light-page .cam-ruta .ruta-main.mr-on { padding: 0 0 48px !important; border-radius: 0 !important; overflow: clip; box-shadow: 12px 0 30px -14px rgba(20, 0, 4, .75) !important; }
-  .cam-ruta .ruta-main::before, .cam-ruta .ruta-main > .ruta-dragon { display: none !important; }
+  .cam-ruta .ruta-main::before { display: none !important; }
   .cam-ruta .mr-velo { display: none; }
     html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit { margin-top: 16px; padding-bottom: 80px; }
 
@@ -143,20 +143,8 @@
 }
 
 /* Escritorio ancho: el mapa no se estira más allá de su pintura */
-@media (min-width: 1700px) {
-  html body .light-page .cam-ruta.ruta-layout { grid-template-columns: minmax(0, 1180px) 372px; justify-content: center; }
-}
-
-/* Portátil bajo: el panel cabe sin desplazarse */
-@media (min-width: 1024px) and (max-height: 860px) {
-  .cam-panel { padding: 12px 14px; }
-  .cam-hoja > section { padding: 13px 18px; }
-  .cam-retos li { padding: 3px 0; }
-  .cam-pasos { margin-top: 10px; }
-}
-
-/* Tableta vertical: el mapa ocupa todo y el panel se pliega en un muelle al pie, al alcance del pulgar */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* El mapa ocupa todo y el panel se pliega en un muelle al pie, al alcance del pulgar */
+@media (min-width: 768px) {
   html body .light-page .cam-ruta.ruta-layout { display: block; }
   .cam-barra h1 span { display: block; }
   .cam-barra nav button { min-width: 92px; }
