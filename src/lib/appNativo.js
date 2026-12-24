@@ -81,7 +81,7 @@ export function iniciarAppNativo() {
     "pointerdown",
     (e) => {
       if (e.pointerType !== "touch") return;
-      const objetivo = e.target.closest?.(".bottom-nav a, .bottom-nav button, .in-mas__item, button:not(:disabled), [role='button'], .app-vibra");
+      const objetivo = e.target.closest?.(".bottom-nav a, .bottom-nav button, .mk34-nav a, .mk34-cajon, button:not(:disabled), [role='button'], .app-vibra");
       if (objetivo) vibrar("toque");
     },
     { passive: true, capture: true },
