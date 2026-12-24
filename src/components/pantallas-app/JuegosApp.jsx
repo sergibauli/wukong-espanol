@@ -2,7 +2,7 @@ import * as React from "react";
 import { sinMovimiento } from "../herramientas/comun.jsx";
 import { BuscarJuego, EscenarioJuego, Hueco, HuecoAzar, SinJuegos, Tablillas, useCatalogo } from "../juegos/PabellonJuegos.jsx";
 
-// Pabellón de juegos en el teléfono: el destacado llena la pantalla (se desliza al siguiente) y debajo está el mueble con todos.
+// Pabellón de juegos en el teléfono: arriba el destacado (se desliza al siguiente) y debajo la cartelera con todos.
 const MOTIVOS = {
   dia: { es: "Juego del día", zh: "今日推荐" },
   ultimo: { es: "Tu última partida", zh: "上次玩的" },
@@ -58,7 +58,7 @@ export function JuegosApp({ juegos, categorias, niveles, recientes, delDia, busc
     if (e.type !== "pointerup") return;
     const dx = e.clientX - g.x;
     if (g.corre) Math.abs(dx) > 48 && ir(i + (dx < 0 ? 1 : -1));
-    else if (Math.hypot(dx, e.clientY - g.y) < 8 && e.target.closest(".jp34-puerta")) escena.current.querySelector(".jp34-obj")?.click();
+    else if (Math.hypot(dx, e.clientY - g.y) < 8 && e.target.closest(".jp34-vitrina")) escena.current.querySelector(".jp34-obj")?.click();
   };
 
   return (

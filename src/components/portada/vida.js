@@ -123,3 +123,12 @@ export function useEntrando(milisegundos = 2600) {
   }, [entrando, milisegundos]);
   return entrando;
 }
+
+// Marca <html> mientras se ve la portada o el acceso: fondo oscuro y sin el hueco de la barra inferior de la app
+export function useClaseHtml(clase, activa = true) {
+  React.useLayoutEffect(() => {
+    if (!activa) return;
+    document.documentElement.classList.add(clase);
+    return () => document.documentElement.classList.remove(clase);
+  }, [clase, activa]);
+}

@@ -2,8 +2,7 @@ import * as React from "react";
 import { escribiendo } from "./comun.jsx";
 import { BuscarJuego, EscenarioJuego, Hueco, HuecoAzar, SinJuegos, Tablillas, useCatalogo } from "../juegos/PabellonJuegos.jsx";
 
-// Pabellón de juegos en PC y tableta: a un lado (o arriba) el juego elegido tras la puerta de la luna; al otro, el mueble con
-// todo el catálogo. Las flechas mueven la elección y Enter juega; con el dedo, un toque elige y el segundo juega.
+// Pabellón de juegos en PC y tableta: arriba, el juego elegido dentro de su paisaje; debajo, la cartelera con todos. Las flechas mueven la elección y Enter juega; con el dedo, un toque elige y el segundo juega.
 export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, buscarEn, onJugar, onAzar, tirando }) {
   const { categoria, setCategoria, consulta, setConsulta, filtrar, opciones, lista } = useCatalogo({ juegos, categorias, recientes, buscarEn });
   const [elegido, setElegido] = React.useState(() => (recientes[0] || delDia).id);

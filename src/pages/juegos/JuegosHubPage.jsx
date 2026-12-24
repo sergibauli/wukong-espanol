@@ -23,8 +23,6 @@ import { LightShell } from "../../components/layout/LightShell.jsx";
 import { JuegosApp } from "../../components/pantallas-app/JuegosApp.jsx";
 import { useEscritorio } from "../../components/herramientas/comun.jsx";
 import { JuegosConsola } from "../../components/herramientas/JuegosConsola.jsx";
-import "../../styles/juegos-hub.css";
-import "../../styles/turbo-portada.css";
 
 // Los juegos de la app (el resto se retiró para quedarnos solo con los mejores).
 // `gradient` e `icon` los usa también la pestaña de juegos de cada unidad (UnitPage).
@@ -255,7 +253,7 @@ const JUEGOS = [
     descCn: "3D卡丁车比赛：答对道具箱的词才能拿到道具，穿过正确的单词门获得加速。",
     icon: CarIcon,
     sello: "车",
-    tono: "noche",
+    tono: "bronce",
     category: "aventura",
     habilidad: { es: "Vocabulario y escucha", zh: "词汇与听力" },
     nivel: 2,
@@ -271,7 +269,7 @@ const JUEGOS = [
     descCn: "层层叠叠的象牙牌：把单词和翻译、代词和动词一对一对消除。",
     icon: LayersIcon,
     sello: "牌",
-    tono: "jade",
+    tono: "laca",
     category: "mesa",
     habilidad: { es: "Vocabulario y gramática", zh: "词汇与语法" },
     nivel: 2,
@@ -287,7 +285,7 @@ const JUEGOS = [
     descCn: "用西班牙纸牌挑战美猴王：每张牌都有一道本课的题，还能学会金币、杯、剑、棍。",
     icon: SpadeIcon,
     sello: "悟",
-    tono: "jade",
+    tono: "noche",
     category: "mesa",
     habilidad: { es: "Vocabulario y gramática", zh: "词汇与语法" },
     nivel: 2,
@@ -303,7 +301,7 @@ const JUEGOS = [
     descCn: "答对本单元的题才能掷骰子，一路走到西天。",
     icon: Dice5Icon,
     sello: "旅",
-    tono: "laca",
+    tono: "bronce",
     category: "mesa",
     habilidad: { es: "Repaso completo", zh: "综合复习" },
     nivel: 2,
@@ -319,7 +317,7 @@ const JUEGOS = [
     descCn: "美猴王的神笔一笔一画地画出一个词，在画完前猜出来！课堂上还可以你画我猜。",
     icon: BrushIcon,
     sello: "笔",
-    tono: "laca",
+    tono: "jade",
     category: "concurso",
     habilidad: { es: "Vocabulario y escritura", zh: "词汇与拼写" },
     nivel: 1,
@@ -335,7 +333,7 @@ const JUEGOS = [
     descCn: "听词语，用弹珠击中正确的词牌；打错了，球就会碎掉。",
     icon: CircleDotIcon,
     sello: "弹",
-    tono: "laca",
+    tono: "noche",
     category: "aventura",
     habilidad: { es: "Escucha y vocabulario", zh: "听力与词汇" },
     nivel: 3,

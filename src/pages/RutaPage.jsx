@@ -11,6 +11,7 @@ import { loadModule, loadModulePlus } from "../lib/examGenerator.js";
 import CATALOG from "../data/modulos/catalog.json";
 import STOPS from "../data/china-stops.json";
 import { Moneda } from "../../packages/imperial/src/index.js";
+import { MundoVivo } from "../components/ruta/MundoVivo.jsx";
 import { MundoRuta, TintaRuta, momentoRuta } from "../components/ruta/MundoRuta.jsx";
 
 import { MonoViajero } from "../components/ruta/MonoViajero.jsx";
@@ -516,6 +517,7 @@ export default function RutaPage() {
         <main ref={mainRef} className={`ruta-main map-${lv.key} mr-on r3-on ${calma ? "rt34-calma" : ""} ${retenido ? "rt34-llegando" : ""}`} data-momento={momento}>
           <MundoRuta key={lv.key} nivel={lv.key} momento={momento} fiesta={Boolean(fiesta) && !fiesta.saltada} />
           <TintaRuta key={`tinta-${lv.key}`} nivel={lv.key} unidad={`ruta-u${unidadColor}`} siguiente={fiesta?.unidad ? `ruta-u${mods[mods.findIndex((m) => m.numero === fiesta.numero) + 1]?.numero}` : ""} clave={`${unidadColor}|${loading}|${escena}`} />
+          <MundoVivo nivel={lv.key} momento={momento} calma={calma} />
           <RecorridoDefs />
           <TransicionNivel destino={transicion?.destino} clave={transicion?.clave} onCubre={irANivel} onFin={() => setTransicion(null)} />
           {amplio ? (
