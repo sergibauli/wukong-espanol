@@ -202,7 +202,7 @@
 .de34o-tab::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 0; height: 4px; border-radius: 4px 4px 0 0; background: var(--n); opacity: .9; }
 .de34o-tab__n { font: 700 23px/1 Cinzel, Georgia, serif; color: var(--n-o); }
 .de34o-tab svg { flex: none; width: 30px; height: 30px; color: #7c1a16; }
-.de34o-tab__t { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font: 650 13px/1.2 var(--ui); overflow-wrap: anywhere; hyphens: auto; }
+.de34o-tab__t { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font: 650 13px/1.2 var(--ui); overflow-wrap: anywhere; hyphens: manual; }
 .de34o-tab__zh { font: 500 13px/1.25 var(--ui); color: #6b3a1a; }
 .de34o-tab__sello { position: absolute; right: -4px; top: 18px; padding: 5px 5px 4px; border-radius: 5px; background: #a80f1c; box-shadow: inset 0 0 0 1.5px #a80f1c, inset 0 0 0 2.5px rgba(253, 240, 212, .8), 0 2px 4px rgba(60, 10, 0, .5); color: #fff3da; font: 750 14px/1 var(--ui); font-variant-numeric: tabular-nums; transform: rotate(5deg); }
 .de34o .de34o-tab__sello small { color: inherit; font: 700 13px/1 var(--ui); margin-left: -2px; }
