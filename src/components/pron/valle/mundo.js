@@ -1,5 +1,6 @@
 // El valle en 3D (Three.js, contexto propio: ocupa toda la sala). La foto del amanecer se mueve con su mapa de profundidad, las nubes
 // corren, y la voz levanta un relieve de roca de verdad. Todo sale de un perfil de 256 columnas (altura y aire) que se actualiza en vivo.
+import { Letras } from "./letras.js";
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, DataUtils, DoubleSide, DynamicDrawUsage, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
   LinearFilter, LinearMipmapLinearFilter, Mesh, NormalBlending, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, RGBAFormat, RepeatWrapping, Scene, ShaderMaterial, TextureLoader, UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderer,
@@ -31,24 +32,38 @@ function hacerRuido(L = 256) {
 }
 
 const FONDO_F = `
-uniform sampler2D uFoto, uHondo, uRuido; uniform vec4 uCubre; uniform vec2 uMira, uSol; uniform float uT, uZoom, uAlfa, uBrillo, uNivel, uAnimo, uRazon; varying vec2 vUv;
+uniform sampler2D uFoto, uHondo, uRuido; uniform vec4 uCubre; uniform vec2 uMira, uSol; uniform float uT, uZoom, uAlfa, uBrillo, uNivel, uAnimo, uRazon; uniform vec4 uCaida[3]; varying vec2 vUv;
+// banco de nubes que cruza a una distancia: lo que está más cerca que él lo tapa
+float banco(vec2 q, float hondo, float corte, float y, float grosor, float vel, vec2 esc, float s) {
+  float x = q.x * esc.x - uT * vel + s, n = texture2D(uRuido, vec2(x, q.y * esc.y + s * .7)).r * .62 + texture2D(uRuido, vec2(x * 2.3 - uT * vel * .6, q.y * esc.y * 2.1 + uT * .006)).g * .38;
+  return smoothstep(.40, .68, n + .16 * (1. - abs(q.y - y) / grosor)) * smoothstep(grosor, grosor * .25, abs(q.y - y)) * (1. - smoothstep(corte - .04, corte + .14, hondo));
+}
 void main() {
   vec2 q0 = uCubre.xy + (vUv - .5) * uCubre.zw / uZoom, q = q0;
   for (int i = 0; i < 5; i++) { float d = texture2D(uHondo, q).r; q = q0 + uMira * (d - .1) - (q0 - uSol) * (uZoom - 1.) * d * .35; }
   vec4 h = texture2D(uHondo, q); float nube = smoothstep(.55, .95, h.g), cielo = 1. - smoothstep(.02, .08, h.r + h.g);
-  vec2 fl = (texture2D(uRuido, q * vec2(1.3, 3.1) + uT * vec2(.004, .002)).rg - .5) * .05 + vec2(.026 * h.r + .006, 0.);
-  float a = fract(uT * .07), b = fract(uT * .07 + .5);
+  vec2 fl = (texture2D(uRuido, q * vec2(1.3, 3.1) + uT * vec2(.010, .004)).rg - .5) * .085 + vec2(.060 * h.r + .014, 0.);
+  float a = fract(uT * .10), b = fract(uT * .10 + .5);
   vec2 qa = q - fl * (a - .5) * nube, qb = q - fl * (b - .5) * nube;
   vec3 col = mix(texture2D(uFoto, qa).rgb, texture2D(uFoto, qb).rgb, abs(a * 2. - 1.));
-  float luz = texture2D(uRuido, q * vec2(1.1, 2.6) - uT * vec2(.011, .003)).b;
-  col *= 1. + nube * (luz - .5) * .34;
-  // jirones que cruzan entre las agujas lejanas
-  float jir = smoothstep(.52, .86, texture2D(uRuido, q * vec2(.9, 2.4) + vec2(uT * .009, 0.)).r) * smoothstep(.75, .5, q.y) * smoothstep(.3, .46, q.y) * (1. - smoothstep(.22, .5, h.r));
-  col = mix(col, vec3(.98, .86, .74), jir * .55);
+  float luz = texture2D(uRuido, q * vec2(1.1, 2.6) - uT * vec2(.028, .007)).b;
+  col *= 1. + nube * (luz - .5) * .52;
+  // la sombra de las nubes recorre la roca y el sol la vuelve a encender
+  float sombra = texture2D(uRuido, q * vec2(.7, .5) - vec2(uT * .021, uT * .004)).r; float roca = (1. - nube) * (1. - cielo); col *= 1. + roca * (smoothstep(.3, .7, sombra) - .55) * .62; col += vec3(.16, .085, .03) * roca * smoothstep(.55, .8, sombra);
+  // cascadas: hilos de agua que bajan por la roca y levantan bruma al caer
+  for (int i = 0; i < 3; i++) { vec4 w = uCaida[i]; if (w.w <= 0.) continue; float baja = (w.y - q.y) / (w.y - w.z), abre = w.w * (.45 + .75 * clamp(baja, 0., 1.)), dx = (q.x - w.x - (texture2D(uRuido, vec2(w.x * 3., q.y * 1.7)).r - .5) * w.w * 1.8) / abre;
+    float v = pow(clamp(baja, 0., 1.), .8) * (w.y - w.z), hilo = texture2D(uRuido, vec2(dx * .10 + w.x * 7., v * .9 + baja * .12 + uT * .17)).r * .6 + texture2D(uRuido, vec2(dx * .22 + w.x * 3., v * 1.9 + uT * .29)).g * .5;
+    float agua = smoothstep(1., .35, abs(dx)) * smoothstep(0., .04, baja) * smoothstep(1.06, .9, baja) * smoothstep(.36, .66, hilo); col = mix(col, vec3(.97, .95, .92), agua * .82);
+    vec2 pie = (q - vec2(w.x, w.z)) / vec2(w.w * 4.2, w.w * 2.6 * uRazon); col = mix(col, vec3(1., .93, .84), exp(-dot(pie, pie) * 1.6) * (.45 + .5 * texture2D(uRuido, q * 5. + vec2(0., -uT * .07)).b) * .8); }
+  // tres bancos de nubes a distinta distancia: pasan por detrás de unas agujas y por delante de otras
+  vec3 blanca = vec3(1., .90, .79);
+  col = mix(col, blanca * .97, banco(q, h.r, .10, .60, .15, .011, vec2(.8, 2.2), .1) * .46);
+  col = mix(col, blanca, banco(q, h.r, .24, .47, .14, .022, vec2(.62, 1.9), .43) * .72);
+  col = mix(col, blanca * vec3(.93, .97, 1.), banco(q, h.r, .55, .27, .17, .040, vec2(.45, 1.5), .77) * .66);
   vec2 s = (q - uSol) * vec2(uRazon, 1.); float r = length(s), an = atan(s.y, s.x);
-  float rayo = texture2D(uRuido, vec2(an * .42, uT * .008)).r * texture2D(uRuido, vec2(an * .95 + .3, -uT * .012)).g;
+  float rayo = texture2D(uRuido, vec2(an * .42 + uT * .004, uT * .016)).r * texture2D(uRuido, vec2(an * .95 + .3, -uT * .022)).g;
   rayo = smoothstep(.16, .52, rayo) * exp(-r * 1.9) * smoothstep(.03, .16, r) * (1. - .55 * h.r);
-  col += vec3(1., .74, .42) * (rayo * (.34 + uBrillo * .95) + exp(-r * 7.) * (.10 + .3 * uNivel + .55 * uBrillo));
+  col += vec3(1., .74, .42) * (rayo * (.46 + .16 * sin(uT * .5) + uBrillo * .95) + exp(-r * 7.) * (.10 + .3 * uNivel + .55 * uBrillo));
   float g = dot(col, vec3(.3, .55, .15));
   col = mix(col, mix(vec3(g), col, .55) * vec3(.74, .86, .98), max(0., -uAnimo));
   gl_FragColor = vec4(col, uAlfa);
@@ -232,7 +247,7 @@ function geoGrulla() {
 
 export class Mundo {
   constructor(lienzo, { alListo, alFallar, movil } = {}) {
-    const r = (this.r = new WebGLRenderer({ canvas: lienzo, alpha: true, antialias: !movil, powerPreference: "high-performance" }));
+    const r = (this.r = new WebGLRenderer({ canvas: lienzo, alpha: true, antialias: true, powerPreference: "high-performance" }));
     r.setClearColor(0, 0);
     this.lienzo = lienzo; this.escena = new Scene(); this.cam = new PerspectiveCamera(38, 1, 0.5, 80);
     this.t = 0; this.W = this.H = 0; this.dpr = Math.min(movil ? 1.6 : 1.5, window.devicePixelRatio || 1); this.lento = 0; this.pintados = 0;
@@ -246,7 +261,7 @@ export class Mundo {
     const u = (this.u = { uT: { value: 0 }, uRuido: { value: ruido }, uPerfil: { value: this.pf }, uCaja: { value: new Vector4() }, uNivel: { value: 0 }, uAnimo: { value: 0 }, uFrente: { value: 0 }, uPantalla: { value: new Vector2(1, 1) }, uMal: { value: 0 }, uTramo: { value: new Vector2(0, 1) } });
     const pieza = (geo, vert, frag, mas, orden, op = {}) => { const m = new Mesh(geo, new ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: { ...u, ...mas }, transparent: true, depthWrite: false, ...op })); m.renderOrder = orden; m.frustumCulled = false; this.escena.add(m); return m; };
     const PLANO = "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
-    this.fondo = pieza(new PlaneGeometry(2, 2), "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1., 1.); }", FONDO_F, { uFoto: { value: null }, uHondo: { value: null }, uCubre: { value: new Vector4(0.5, 0.5, 1, 1) }, uMira: { value: new Vector2() }, uSol: { value: new Vector2() }, uZoom: { value: 1 }, uAlfa: { value: 0 }, uBrillo: { value: 0 }, uRazon: { value: 1.6 } }, 0, { depthTest: false });
+    this.fondo = pieza(new PlaneGeometry(2, 2), "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1., 1.); }", FONDO_F, { uFoto: { value: null }, uHondo: { value: null }, uCubre: { value: new Vector4(0.5, 0.5, 1, 1) }, uMira: { value: new Vector2() }, uSol: { value: new Vector2() }, uZoom: { value: 1 }, uAlfa: { value: 0 }, uBrillo: { value: 0 }, uRazon: { value: 1.6 }, uCaida: { value: [new Vector4(), new Vector4(), new Vector4()] } }, 0, { depthTest: false });
     this.fondo.visible = false;
     const malla = new PlaneGeometry(1, 1, movil ? 200 : 255, movil ? 34 : 48), lin = new BufferGeometry(), lp = [], ll = [], li = [];
     for (let i = 0; i < N * 2; i++) { const x = i / (N * 2 - 1); lp.push(x, 0, 0, x, 0, 0); ll.push(-1, 1); if (i) li.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }
@@ -275,6 +290,7 @@ export class Mundo {
     gf.setAttribute("s", new InstancedBufferAttribute(sf, 4)); gf.instanceCount = 0; this.faroles = pieza(gf, FAROL_V, FAROL_F, { uSube: { value: 1 }, uAncho: { value: 16 } }, 1, { depthTest: false });
     // pinos
     this.pinos = Array.from({ length: 7 }, (_, i) => { const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: foto(`./theme/valle/pino${(i % 3) + 1}.webp`), transparent: true, depthWrite: false, depthTest: false })); m.geometry.translate(i % 2 ? -0.14 : 0.14, 0.47, 0); if (i % 2) m.scale.x = -1; m.renderOrder = 5; m.visible = false; this.escena.add(m); return m; });
+    this.letras = new Letras(roca);
     this.alMover = (e) => this.raton.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
     if (matchMedia("(pointer: fine)").matches) window.addEventListener("pointermove", this.alMover, { passive: true });
   }
@@ -288,7 +304,7 @@ export class Mundo {
       const alto = W / H < 0.9, f = this.fondo.material.uniforms;
       if (this.alto !== alto) {
         this.alto = alto; for (const x of [f.uFoto.value, f.uHondo.value]) if (x) (x.dispose(), this.basura.splice(this.basura.indexOf(x), 1)); const n = alto ? "-movil" : ""; let quedan = 2; const ya = () => { if (!--quedan) (this.fondo.visible = true), (this.listo = true), (this.entra = 0), this.alListo?.(); };
-        f.uFoto.value = this.foto(`./theme/valle/fondo${n}.webp`, ya); f.uHondo.value = this.foto(`./theme/valle/hondo${n}.webp`, ya); f.uSol.value.set(alto ? 0.815 : 0.655, 1 - (alto ? 0.304 : 0.266));
+        f.uFoto.value = this.foto(`./theme/valle/fondo${n}.webp`, ya); f.uHondo.value = this.foto(`./theme/valle/hondo${n}.webp`, ya); (alto ? [[0.3, 0.61, 0.375, 0.02], [0.86, 0.5, 0.325, 0.016], [0, 0, 0, 0]] : [[0.396, 0.575, 0.41, 0.0085], [0.734, 0.575, 0.34, 0.0085], [0.905, 0.86, 0.15, 0.014]]).forEach((w, i) => f.uCaida.value[i].set(...w)); f.uSol.value.set(alto ? 0.815 : 0.655, 1 - (alto ? 0.304 : 0.266));
       }
       const ri = alto ? 960 / 2080 : 1.6, rl = W / H, k = 0.93; f.uRazon.value = ri;
       const sx = Math.min(1, rl / ri) * k, sy = Math.min(1, ri / rl) * k; f.uCubre.value.set(0.5, 0.5 + (1 - sy) * (alto ? 0.12 : 0.02), sx, sy);
@@ -311,7 +327,7 @@ export class Mundo {
   cresta(canal, u) { const c = this.u.uCaja.value, k = Math.max(0, Math.min(N - 1, u * (N - 1))); return [c.x + u * c.z, c.y + this.act[canal][Math.round(k)] * c.w]; }
 
   /** Celebra: ola de oro por la roca, pétalos, grullas que salen de las cimas y pinos que brotan. */
-  celebrar(grande) {
+  celebrar(grande) { this.letras.girar();
     this.ola = -0.25; this.brillo = Math.max(this.brillo, grande ? 1.6 : 1); this.golpeCam.z = -1.5;
     const cimas = this.cimas(1);
     for (let k = 0; k < (grande ? 190 : 110); k++) {
@@ -324,7 +340,7 @@ export class Mundo {
     if (grande) this.sube = this.t;
   }
   /** Va por buen camino: la ola de oro, sin fiesta. */
-  animar() { this.ola = -0.25; this.brillo = Math.max(this.brillo, 0.6); for (let k = 0; k < 46; k++) { const [x, y] = this.cresta(1, k / 46); this.lanzar(this.luces, x, y, 0.4, (Math.random() - 0.5) * 1.6, 0.8 + Math.random() * 2, 0.4, 0.9 + (k / 46) + Math.random() * 0.5, 1, 0.74, 0.3, 0.8, 0.05 + Math.random() * 0.08, 0); } }
+  animar() { this.letras.girar(); this.ola = -0.25; this.brillo = Math.max(this.brillo, 0.6); for (let k = 0; k < 46; k++) { const [x, y] = this.cresta(1, k / 46); this.lanzar(this.luces, x, y, 0.4, (Math.random() - 0.5) * 1.6, 0.8 + Math.random() * 2, 0.4, 0.9 + (k / 46) + Math.random() * 0.5, 1, 0.74, 0.3, 0.8, 0.05 + Math.random() * 0.08, 0); } }
   /** Tras oír las dos voces: brilla en jade lo que coincide y en rojo donde sobró aire. */
   encajar() { this.junta = this.t; }
   /** El Rey Mono salta de cima en cima y se queda en la más alta (px del lienzo), o null. */
@@ -337,7 +353,7 @@ export class Mundo {
     return [p0[0] + (p1[0] - p0[0]) * k + (ruta[i] > 1 ? (1 - k) * 40 : 0), p0[1] + (p1[1] - p0[1]) * k - Math.sin(Math.PI * f) * this.H * 0.09, u];
   }
   /** Falla: ráfaga roja, piedras que se desprenden y el cielo se enfría un momento. */
-  tropezar() {
+  tropezar() { this.letras.girar();
     this.golpeCam.x = 0.35; this.sacude = 0.5;
     for (let k = 0; k < 70; k++) { const [x, y] = this.cresta(1, Math.random()); const g = 0.25 + Math.random() * 0.22; this.lanzar(this.cosas, x, y * 0.98 - 0.1, 0.8, (Math.random() - 0.5) * 1.6, Math.random() * 1.2, 0.8, 1.1 + Math.random() * 0.7, g * 1.15, g * 1.05, g * 0.85, 1, 0.03 + Math.random() * 0.06, 3); }
   }
@@ -378,18 +394,22 @@ export class Mundo {
       if (dir >= 0) this.lanzar(this.cosas, x + (Math.random() - 0.5) * 0.9, c.y + 0.3 + Math.random() * 0.4, 1, (Math.random() - 0.5) * 2.4, 0.9 + Math.random() * 1.8, 0.5, 1.1 + Math.random() * 0.8, 1, 0.95, 0.88, 0.75, 0.2 + Math.random() * 0.25, 2);
       this.lanzar(this.luces, x, y + 0.04, 0.4, (Math.random() - 0.75) * 2, 0.4 + Math.random() * 2, 0.4, 0.5 + Math.random() * 0.7, 1, dir >= 0 || au >= 0 ? 0.88 : 0.7, dir >= 0 || au >= 0 ? 0.62 : 0.25, 0.85, 0.05 + Math.random() * 0.08, 0);
     }
+    // hojas doradas y pétalos que cruzan con el viento
+    if ((this.hojas = (this.hojas || 0) - dt) < 0) { this.hojas = 0.32 + Math.random() * 0.5; const an = (10 * this.W) / this.H, c = [[0.98, 0.74, 0.26], [0.96, 0.52, 0.50], [1, 0.86, 0.78], [0.80, 0.34, 0.16]][Math.floor(Math.random() * 4)]; this.lanzar(this.cosas, -an * (0.3 + Math.random() * 0.35), Math.random() * 7 - 1.5, Math.random() * 3 - 1.5, 5 + Math.random() * 6, 1.4 + Math.random() * 1.6, 0, 6 + Math.random() * 3, ...c, 0.95, 0.055 + Math.random() * 0.06, 1); }
+    // con el mapa abierto la cámara sube y se quedan solo el valle y sus nubes
+    this.vuelo = (this.vuelo || 0) + ((e.mapa ? 1 : 0) - (this.vuelo || 0)) * k(1.9); for (const m of [this.mModelo, this.mMia, this.lModelo, this.lMia]) m.visible = !e.mapa;
     for (const b of [this.luces, this.cosas]) if (b.toca) { b.toca = false; for (const a in b.at) b.at[a].needsUpdate = true; }
     // cámara: entra volando entre las nubes, respira, sigue al ratón, se acerca con la voz
     const en = 1 - (1 - this.entra) ** 3, g = this.golpeCam; g.multiplyScalar(Math.exp(-dt * 1.5)); this.mira.x += (this.raton.x - this.mira.x) * k(2.5); this.mira.y += (this.raton.y - this.mira.y) * k(2.5);
     const sc = this.sacude ? Math.sin(t * 55) * 0.10 * this.sacude : 0, ampl = this.alto ? 0.5 : 1;
     this.sigue = (this.sigue || 0) + ((va >= 0 && this.nivel > 0.02 ? 1 : 0) - (this.sigue || 0)) * k(1.6); const [fx] = this.cresta(0, Math.min(1, this.frente)); this.fx = (this.fx ?? fx) + (fx - (this.fx ?? fx)) * k(3);
-    const cx = this.sigue * (this.fx - u.uCaja.value.x - u.uCaja.value.z / 2) * 0.3 + (Math.sin(t * 0.21) * 0.26 + this.mira.x * 0.55) * ampl + g.x + sc + this.viaje * 1.5 * ampl, cy = (Math.sin(t * 0.17 + 1) * 0.12 - this.mira.y * 0.28) * ampl + (1 - en) * 2.6 + sc * 0.6 + g.y, cz = (1 - en) * 7 + g.z - this.nivel * 0.3 - this.sigue * 0.55;
+    const cx = this.sigue * (this.fx - u.uCaja.value.x - u.uCaja.value.z / 2) * 0.3 + (Math.sin(t * 0.21) * 0.26 + this.mira.x * 0.55) * ampl + g.x + sc + this.viaje * 1.5 * ampl, cy = (Math.sin(t * 0.17 + 1) * 0.12 - this.mira.y * 0.28) * ampl + (1 - en) * 2.6 + sc * 0.6 + g.y + this.vuelo * 1.6, cz = (1 - en) * 7 + g.z - this.nivel * 0.3 - this.sigue * 0.55 + this.vuelo * 2.2;
     this.cam.position.set(cx, cy, D + cz); this.cam.lookAt(cx * 0.35, cy * 0.35, 0); 
     const f = this.fondo.material.uniforms; f.uMira.value.set(cx * 0.013, cy * 0.013); f.uZoom.value = 1 + Math.max(-0.045, -cz * 0.013) + (1 - en) * 0.0; f.uBrillo.value = this.brillo; if (this.fondo.visible) f.uAlfa.value = Math.min(1, f.uAlfa.value + dt * 2);
     const j = this.junta === undefined ? 9 : t - this.junta; this.uEncaja.value = j < 3 ? Math.sin(Math.PI * Math.min(1, j / 3)) ** 0.6 : 0;
     this.faroles.geometry.instanceCount = Math.min(this.nf, e.luces || 0); this.faroles.material.uniforms.uSube.value = this.sube === undefined ? 1 : Math.min(1, (t - this.sube) / 5);
     // pinos
-    if (this.brote) { this.brote.t += dt; const c = u.uCaja.value; this.pinos.forEach((p, i) => { const q = this.brote.cimas[i]; p.visible = q !== undefined && !(this.brote.cimas.length > 1 && this.meta[1][Math.round(q * (N - 1))] >= Math.max(...this.brote.cimas.map((z) => this.meta[1][Math.round(z * (N - 1))]))); if (!p.visible) return; const s = Math.max(0, this.brote.t - 0.25 - q * 0.8) / 0.75, el = s >= 1 ? 1 : 1 - Math.pow(2, -9 * s) * Math.cos(s * 8.5), [x, y] = this.cresta(1, q), h = Math.min(1.25, c.w * 0.3) * (0.8 + az(i + 3) * 0.45) * Math.max(0, s ? el : 0); p.position.set(x, y - 0.05, 0.1); p.scale.set((i % 2 ? -1 : 1) * h, h, 1); p.rotation.z = Math.sin(t * 1.3 + i * 2) * 0.03; }); }
+    if (this.brote) { this.brote.t += dt; const c = u.uCaja.value; this.pinos.forEach((p, i) => { const q = this.brote.cimas[i]; p.visible = !e.mapa && q !== undefined && !(this.brote.cimas.length > 1 && this.meta[1][Math.round(q * (N - 1))] >= Math.max(...this.brote.cimas.map((z) => this.meta[1][Math.round(z * (N - 1))]))); if (!p.visible) return; const s = Math.max(0, this.brote.t - 0.25 - q * 0.8) / 0.75, el = s >= 1 ? 1 : 1 - Math.pow(2, -9 * s) * Math.cos(s * 8.5), [x, y] = this.cresta(1, q), h = Math.min(1.25, c.w * 0.3) * (0.8 + az(i + 3) * 0.45) * Math.max(0, s ? el : 0); p.position.set(x, y - 0.05, 0.1); p.scale.set((i % 2 ? -1 : 1) * h, h, 1); p.rotation.z = Math.sin(t * 1.3 + i * 2) * 0.03; }); }
     // grullas: tres pasan de lejos; las demás salen de las cimas al acertar
     const ancho = (10 * this.W) / this.H, gd = this.gd.array, gv = this.gv.array;
     for (let i = 0; i < this.ng; i++) {
@@ -399,7 +419,8 @@ export class Mundo {
       const s = q.t; gd.set([q.x + q.vx * s + 0.22 * s * s, q.y + 1.5 * s - 0.03 * s * s + Math.sin(s * 2 + q.f) * 0.12, q.z - s * 0.9, Math.min(1, s * 3) * 0.62], i * 4); gv.set([s * (9 - Math.min(4, s * 1.4)) + q.f, 0.5, 0.42 - Math.min(0.3, s * 0.08), Math.min(0.5, s * 0.1)], i * 4);
     }
     this.gd.needsUpdate = this.gv.needsUpdate = true;
-    this.r.render(this.escena, this.cam); this.pintados++;
+    this.letras.poner(e.rotulo, this.lienzo, this.W, this.H); this.letras.cuadro(dt, { voz: this.nivel, brillo: this.brillo, mal: e.animo < 0, mira: this.mira });
+    this.r.render(this.escena, this.cam); if (!e.mapa) this.letras.pintar(this.r); this.pintados++;
   }
 
   /** Dónde pinta en pantalla la cresta (px del lienzo): para colocar al Rey Mono. */
@@ -410,7 +431,7 @@ export class Mundo {
 
   destruir() {
     window.removeEventListener("pointermove", this.alMover);
-    this.escena.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+    this.letras.destruir(); this.escena.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
     this.basura.forEach((t) => t.dispose()); this.r.dispose(); this.r.forceContextLoss();
   }
 }

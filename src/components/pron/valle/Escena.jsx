@@ -12,11 +12,11 @@ const conMargen = (o) => o && { ...o, a: o.a - MARGEN * POR_S, dura: o.dura + MA
  * modelo / mia: { voz, aire, a, b, dura, largo } o null · suena: "" | "modelo" | "mia" · audioMio: ref del <audio> propio
  * grabando + vivo: puntos en directo · tono: "bien" | "arregla" | "oido" | "" · senal: qué se marca · cumbre: sílaba dominada
  */
-export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, senal, golpes, una, quieto, cumbre, luces = 0, pie }) {
+export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, senal, golpes, una, quieto, cumbre, luces = 0, mapa = false, pie }) {
   const lienzo = React.useRef(null), hondo = React.useRef(null), mono = React.useRef(null), brote = React.useRef({ de: null, t: 0 }), pos = React.useRef({ x: null, y: null, g: 0 }), mundo = React.useRef(null), ahora_ = React.useRef({}), golpe = React.useRef(0);
   const [plano, setPlano] = React.useState(quieto), [listo, setListo] = React.useState(false), en3d = listo && !plano;
   const bmodelo = React.useMemo(() => conMargen(modelo), [modelo]), bmia = React.useMemo(() => conMargen(mia), [mia]);
-  ahora_.current = { latido: ahora_.current.latido, modelo: bmodelo, mia: bmia, suena, grabando, tono, senal, golpes, una };
+  ahora_.current = { latido: ahora_.current.latido, modelo: bmodelo, mia: bmia, suena, grabando, tono, senal, golpes, una, mapa };
 
   // el mundo 3D se baja aparte: mientras llega, el lienzo plano ya funciona
   React.useEffect(() => {
@@ -73,7 +73,7 @@ export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, sen
         if (m.medir(caja)) {
           const p = vivo.current?.puntos, ult = directo && p?.length ? Math.min(1, p[p.length - 1].fuerza / Math.max(0.09, vivo.current.pico)) : 0;
           const o = cual ? mia : modelo, nivel = directo ? ult : vuela && o ? o.voz[Math.round(o.a + (t - MARGEN) * POR_S)] || 0 : 0;
-          m.cuadro(dt, { modelo: e.modelo, mia: suya, total, am, au, directo: !!directo, luces, animo: tono === "bien" ? 1 : tono === "logro" ? 0.4 : tono === "arregla" ? -0.8 : 0, golpes, una, nivel });
+          m.cuadro(dt, { modelo: e.modelo, mia: suya, total, am, au, directo: !!directo, luces, animo: tono === "bien" ? 1 : tono === "logro" ? 0.4 : tono === "arregla" ? -0.8 : 0, golpes, una, nivel, mapa: e.mapa, rotulo: c.closest(".ve35")?.querySelector(".ve35-letra") });
           // la sílaba late con la voz y la luz sale de la boca
           const raiz = c.closest(".ve35"), latido = Math.round(m.nivel * 20) / 20;
           if (raiz && latido !== e.latido) (e.latido = latido), raiz.style.setProperty("--voz", latido);

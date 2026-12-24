@@ -236,3 +236,12 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 
 .ve35 .is-cumbre .ve35-tablilla__dentro { animation-duration: .8s; }
 @media (prefers-reduced-motion: reduce) { .ve35, .ve35 *, .ve35 *::before, .ve35 *::after { animation: none !important; transition: none !important; } }
+
+/* Letra tallada: la pinta el 3D encima de su sitio; el texto sigue ahí para copiarlo y para lectores de pantalla */
+.ve35-letra[data-tallada]::before { display: none; }
+.ve35-letra[data-tallada] h2 { animation: none; scale: none; text-shadow: none; }
+.ve35-letra[data-tallada] h2, .ve35 .ve35-letra[data-tallada] h2 :is(i, em, mark, b, strong) { color: transparent; transform: none; opacity: 1; transition: none; }
+.ve35-letra[data-tallada] h2 .is-muda { text-decoration-color: rgba(143, 12, 33, .75); }
+/* una vocal sola: más grande, porque no tiene astas */
+.ve35-letra h2.es-vocal { font-size: min(29cqw, 52cqh); line-height: .8; margin-top: -.22em; }
+.ve35[data-modo="movil"] .ve35-letra h2.es-vocal { font-size: min(44cqw, 38cqh); }

@@ -5,3 +5,4 @@ Se genera con Blender como módulo de Python (`pip install bpy`, 5.3) y Cycles. 
 1. `python valle.py f-pc.png 1920 1200 40 pc` · `python valle.py f-movil.png 960 2080 36 movil`
 2. `python piezas.py roca f-roca.png 1400 560 40` · `tambor` 440×440 · `pino1..3` 260×260 · `tabla` 480×480 · `boton` y `laton` 360×144
 3. `python3 exportar.py CARPETA_PNG public/theme/valle` los pasa a WebP ligero.
+4. `python islas.py CARPETA_PNG 460 32` hace las siete islas del mapa de los sonidos; `python letras.py` saca los contornos de las letras talladas.
