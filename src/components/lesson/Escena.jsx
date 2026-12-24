@@ -19,10 +19,10 @@ import "../../styles/v34-unidades-dialogo.css";
  */
 
 // Posición de la cara (en % del ancho) según cuántos personajes hablan
-const POS = { 1: [50], 2: [26, 75], 3: [18, 50, 82], 4: [13, 38, 62, 87] };
+const POS = { 1: [50], 2: [26, 75], 3: [18, 50, 82], 4: [13, 38, 62, 87], 5: [10, 30, 50, 70, 90] };
 export const colocar = (reparto) => {
-  const pos = POS[Math.min(4, reparto.length)] || POS[2];
-  return reparto.slice(0, 4).map((a, i) => ({ ...a, x: pos[i], lado: pos[i] < 50 ? "izq" : pos[i] > 50 ? "der" : "centro" }));
+  const pos = POS[Math.min(5, reparto.length)] || POS[2];
+  return reparto.slice(0, 5).map((a, i) => ({ ...a, x: pos[i], lado: pos[i] < 50 ? "izq" : pos[i] > 50 ? "der" : "centro" }));
 };
 
 // Corrección (en % del alto) para que la mandíbula se separe justo por la línea entre los labios de cada dibujo
@@ -70,8 +70,10 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
   ritmo.current = RITMOS[lento ? 1 : 0][0];
 
   // «Atrás» y Esc cierran primero el guion si tapa la escena (móvil)
+  const tapa = guion && !enPC();
+  const botonGuion = React.useRef(null);
   const salir = () => {
-    if (guion && !enPC()) return setGuion(false), false;
+    if (tapa) return setGuion(false), false;
     onClose();
     return true;
   };
@@ -163,7 +165,7 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
     const tecla = (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const boton = e.target.closest?.("button");
-      if (guion && !enPC()) return; // el guion tapa la escena: las teclas no la mueven por detrás
+      if (tapa) return; // el guion tapa la escena: las teclas no la mueven por detrás
       if (done) return void (e.key === "Enter" && !boton && onClose());
       if (e.key === "ArrowRight") siguiente();
       else if (e.key === "ArrowLeft") ir(pos - 1);
@@ -176,6 +178,14 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
   });
+
+  // El guion que tapa la escena se queda con el foco (lo de detrás va `inert`) y lo devuelve a su botón al cerrarse
+  const tapaba = React.useRef(tapa);
+  React.useEffect(() => {
+    if (tapa) raiz.current?.querySelector(".un34-guion .un34-icono")?.focus({ preventScroll: true });
+    else if (tapaba.current) botonGuion.current?.focus({ preventScroll: true });
+    tapaba.current = tapa;
+  }, [tapa]);
 
   React.useEffect(() => {
     listaRef.current?.querySelector(".is-ahora")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -214,7 +224,22 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
   const ultimaLinea = items.slice(0, pos + 1).findLast((x) => x.kind === "line" && !x.narrador);
   const habla = !it || done ? null : reparto.find((r) => r.nombre === (pregunta ? null : it.nombre));
   const enfoque = habla || (it?.narrador ? null : reparto.find((r) => r.nombre === ultimaLinea?.nombre));
-  const camara = enfoque ? (50 - enfoque.x) * 0.16 : 0;
+  // Con tres o más, en escena solo están quien habla y su interlocutor, colocados como en un diálogo de dos: ninguna mano
+  // tapa una cara. Los demás esperan entre bastidores.
+  const grupo = reparto.length > 2;
+  const pareja = React.useMemo(() => {
+    if (!grupo) return reparto;
+    const voces = (l) => l.filter((x) => x.kind === "line" && !x.narrador).map((x) => reparto.find((a) => a.nombre === x.nombre)).filter(Boolean);
+    const orden = [...voces(items.slice(0, pos + 1)).reverse(), ...voces(items.slice(pos + 1)), ...reparto];
+    return [...new Set(orden)].slice(0, 2).sort((a, b) => a.x - b.x);
+  }, [grupo, reparto, items, pos]);
+  const puesto = (a) => {
+    if (!grupo) return a;
+    const k = pareja.indexOf(a);
+    const izq = k >= 0 ? k === 0 : a.x < 50;
+    return { ...a, x: k >= 0 ? POS[2][k] : izq ? 4 : 96, lado: izq ? "izq" : "der", fuera: k < 0 };
+  };
+  const camara = enfoque ? (50 - puesto(enfoque).x) * 0.16 : 0;
 
   return createPortal(
     <div className={`lp-root un34-lec un34-escena ${guion ? "con-guion" : ""} ${pregunta ? "en-pregunta" : ""} ${done ? "is-fin" : ""}`} ref={raiz} role="dialog" aria-modal="true" aria-label={titulo} style={{ "--cam": camara }}>
@@ -222,13 +247,13 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
         <span style={{ backgroundImage: `url(./dialogo/${fondo}.webp)` }} />
       </div>
       <div className="un34-reparto" ref={escenario} aria-hidden="true">
-        {reparto.map((a) => {
+        {reparto.map(puesto).map((a) => {
           const turnoSuyo = enfoque?.nombre === a.nombre;
           const hablando = suena >= 0 && habla?.nombre === a.nombre;
           // Se voltea la imagen para que mire (y gesticule) hacia el centro
           const flip = (a.lado === "izq" && a.mira === "izq") || (a.lado === "der" && a.mira === "der");
           return (
-            <div key={a.nombre} data-n={a.nombre} className={`un34-actor es-${a.lado} ${turnoSuyo ? "is-turno" : ""} ${hablando ? `is-habla a-${ademan(it.es || "")}` : ""}`} style={{ left: `${a.x}%`, "--alto": Math.max(2100 / a.cabeza, 100), translate: `-${flip ? 100 - a.cara : a.cara}% 0`, "--parpadeo": `${3.4 + (a.nombre.length % 5) * 0.55}s` }}>
+            <div key={a.nombre} data-n={a.nombre} className={`un34-actor es-${a.lado} ${a.fuera ? "is-fuera" : ""} ${turnoSuyo ? "is-turno" : ""} ${hablando ? `is-habla a-${ademan(it.es || "")}` : ""}`} style={{ left: `${a.x}%`, "--alto": Math.max(2100 / a.cabeza, 100), translate: `-${flip ? 100 - a.cara : a.cara}% 0`, "--parpadeo": `${3.4 + (a.nombre.length % 5) * 0.55}s` }}>
               <Actor a={a} flip={flip} />
             </div>
           );
@@ -240,7 +265,7 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
         ))}
       </div>
 
-      <header className="un34-top">
+      <header className="un34-top" inert={tapa}>
         <button type="button" className="un34-icono" onClick={() => onClose()} aria-label="Salir · 退出">
           <XIcon size={24} />
         </button>
@@ -251,11 +276,11 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
         <button type="button" className={`un34-icono ${zh ? "is-on" : ""}`} aria-pressed={zh} onClick={() => setZh((v) => !v)} aria-label="Traducción · 翻译" title="Traducción · 翻译">
           <LanguagesIcon size={23} />
         </button>
-        <button type="button" className={`un34-icono ${guion ? "is-on" : ""}`} aria-pressed={guion} onClick={() => setGuion((v) => !v)} aria-label="Guion · 对话" title="Guion · 对话">
+        <button type="button" ref={botonGuion} className={`un34-icono ${guion ? "is-on" : ""}`} aria-pressed={guion} onClick={() => setGuion((v) => !v)} aria-label="Guion · 对话" title="Guion · 对话">
           <ScrollTextIcon size={23} />
         </button>
       </header>
-      <div className="un34-pasos" role="progressbar" aria-label="Progreso · 进度" aria-valuemin={1} aria-valuemax={items.length} aria-valuenow={pos + 1}>
+      <div className="un34-pasos" inert={tapa} role="progressbar" aria-label="Progreso · 进度" aria-valuemin={1} aria-valuemax={items.length} aria-valuenow={pos + 1}>
         {items.map((x, i) => (
           <i key={i} className={`${i <= visto ? "is-visto" : ""} ${i === pos && !done ? "is-ahora" : ""} ${x.kind === "q" ? "es-pregunta" : ""}`} />
         ))}
@@ -284,7 +309,7 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
         </aside>
       )}
 
-      <main className="un34-mandos">
+      <main className="un34-mandos" inert={tapa}>
         {done ? (
           <div className="un34-telon">
             <span className="un34-telon__sello" aria-hidden="true"><TrazoBien size={74} color="#ffe39a" /></span>
@@ -308,6 +333,9 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
               <div className="un34-consulta" key={pos}>
                 <h2>{it.pregunta}</h2>
                 <p lang="zh">{it.preguntaZh}</p>
+                <p className="un34-consulta__juicio" role="status">
+                  {resp[pos] == null ? "" : resp[pos] === it.correcta ? "Correcto · 正确" : "No es correcto · 再试一次"}
+                </p>
                 <div className="un34-opciones">
                   {it.opciones.map((o, k) => {
                     const r = resp[pos];

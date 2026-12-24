@@ -268,9 +268,10 @@ export function LessonPlayer({ lesson, onClose }) {
               <>
                 <img src={`./mono/${feedback.ok ? (pos % 2 ? "guino" : "feliz") : "serio"}.webp`} alt="" />
                 <div>
-                  <b>{feedback.ok ? (feedback.accent ? "¡Bien! Ojo con la tilde · 注意重音" : "¡Correcto! · 正确！") : feedback.vuelve ? "Casi · 再试一次" : "Casi · 差一点"}</b>
+                  <b>{feedback.ok ? (feedback.accent ? "¡Bien! Ojo con la tilde · 注意重音" : "¡Correcto! · 正确！") : "No es correcto · 答错了"}</b>
                   {!feedback.ok && <span className="un34-juicio__etiqueta">Solución correcta · 正确答案</span>}
                   {(!feedback.ok || feedback.accent) && <p className="un34-juicio__solucion">{feedback.solution}</p>}
+                  {!feedback.ok && feedback.vuelve && <span className="un34-juicio__etiqueta">Volverá al final · 稍后再练</span>}
                   {feedback.explain && (
                     <p className="un34-juicio__porque">
                       <IconoTipo tipo="tip" size={22} />

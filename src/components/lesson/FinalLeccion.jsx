@@ -2,6 +2,7 @@ import * as React from "react";
 import { ZapIcon, TargetIcon, ClockIcon } from "lucide-react";
 import { MedallonUnidad } from "../tres/index.jsx";
 import { Emoji3D } from "../ui/Emoji3D.jsx";
+import { numeroChino } from "../tres/trazos.js";
 import { sinMovimiento, vibrar } from "./Pieza.jsx";
 
 /*
@@ -100,6 +101,26 @@ const NUM = ({ hasta, antes = "", despues = "" }) => {
   return <>{antes}{n}{despues}</>;
 };
 
+// Mientras carga la medalla 3D (o si no la hay): la misma pieza en plano, jade y oro, con el número de la unidad
+function MedallaPlana({ numero, pct }) {
+  const cifras = [...numeroChino(numero)];
+  const lado = [54, 33, 21][cifras.length - 1];
+  return (
+    <svg className="un34-fin__plano" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="58" fill="#c98f2c" stroke="#6d420c" strokeWidth="2" />
+      <circle cx="60" cy="60" r="51" fill="none" stroke="#4d0913" strokeWidth="7" />
+      <circle cx="60" cy="60" r="51" fill="none" stroke="#ffe08a" strokeWidth="7" pathLength="100" strokeDasharray={`${pct} 100`} transform="rotate(-90 60 60)" />
+      <circle cx="60" cy="60" r="43" fill="#d9a13a" stroke="#6d420c" strokeWidth="1.5" />
+      <circle cx="60" cy="60" r="37" fill="#0f5c3c" stroke="#ffe39a" strokeWidth="2" />
+      <g fill="#ffd873" textAnchor="middle" lang="zh" translate="no" style={{ fontSize: lado }}>
+        {cifras.map((c, i) => (
+          <text key={i} x="60" y={60 + (i - (cifras.length - 1) / 2) * lado * 0.92 + lado * 0.36}>{c}</text>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 export function FinalLeccion({ result, lesson, nivel, ganadas }) {
   const medalla = React.useRef(null);
   const palabras = React.useMemo(() => [...new Set(ganadas)].filter((p) => String(p).length <= 28).slice(-MAX_PIEZAS), [ganadas]);
@@ -127,9 +148,7 @@ export function FinalLeccion({ result, lesson, nivel, ganadas }) {
           progreso={pct}
           entrada={false}
           alternativa={
-            <span className="un34-fin__plano" style={{ "--p": `${pct}%` }}>
-              <Emoji3D emoji={lesson.emoji || "🏆"} size={96} />
-            </span>
+            <MedallaPlana numero={Number(lesson.modulo) || 1} pct={pct} />
           }
           style={{ width: "100%" }}
         />
