@@ -16,6 +16,7 @@ import { BotonMarco, MarcoPartida } from "./tablero/MarcoPartida.jsx";
 import { MotorPinball, ALTO, ANCHO } from "./pinballMotor.js";
 import { Pintor2D } from "./pinballPintor2d.js";
 import { pintarFeria } from "./pinballFeria.js";
+import { TIEMPOS, pintarAliento } from "./pinballMomento.js";
 import { Aliento, Entrada, Final, Marcador, Pausa, Reglas, Subida, Tira } from "./pinballPantallas.jsx";
 import "../../styles/v34-juegos-tablero-pinball.css";
 
@@ -161,6 +162,8 @@ function JuegoPinball({ contenido }) {
   const botonLanzar = React.useRef(null);
   const motorRef = React.useRef(null);
   const maquina = React.useRef(null);
+  const alientoRef = React.useRef(null);
+  const momento = React.useRef(null); // el del acierto en curso: { t, mayor, quieto, pasos }
   const J = React.useRef({ cola: [], nivel: 1, aciertos: 0, pregunta: null, temporizadores: [], voz: null });
   const vivo = React.useRef({});
   vivo.current = { ...sonido, vozAuto, fase, aparte: fase === "inicio" || !!resultado };
@@ -229,6 +232,20 @@ function JuegoPinball({ contenido }) {
     voz.finally(() => { if (j.voz === voz) j.voz = null; });
   }, [luego]);
 
+  // ---- El momento del acierto ----
+  // Un solo reloj (el de la máquina) mueve al dragón, su fuego, las letras y los pasos que siguen: no se separan aunque caigan fotogramas
+  const seguirMomento = React.useCallback((q, boca) => {
+    const pasos = J.current.pasos || [];
+    while (pasos.length && q.t >= pasos[0][0]) pasos.shift()[1]();
+    if (alientoRef.current) pintarAliento(alientoRef.current, q.t, { ...q, boca });
+    if (!pasos.length) { momento.current = null; if (maquina.current) maquina.current.momento = null; }
+  }, []);
+  const olvidarMomento = React.useCallback(() => {
+    J.current.pasos = [];
+    momento.current = null;
+    if (maquina.current) { maquina.current.momento = null; maquina.current.callar = false; }
+  }, []);
+
   // ---- Eventos del motor ----
   // Orden de cada acierto: el dragón sopla la palabra → se recoge → el marcador enciende la siguiente. Nunca hay dos a la vez.
   const alEvento = (ev) => {
@@ -271,19 +288,20 @@ function JuegoPinball({ contenido }) {
         j.aciertos++;
         const subeNivel = j.aciertos % ACIERTOS_POR_NIVEL === 0;
         if (subeNivel) { j.nivel++; setNivel(j.nivel); if (suena) s.playSpell?.(); }
-        maquina.current?.despertar(subeNivel);
-        pronunciar(p, 260);
-        const [sopla, dura, sigue] = subeNivel ? [520, 1350, 2050] : [280, 900, 1220];
+        const T = TIEMPOS[subeNivel ? "mayor" : "corto"];
+        if (maquina.current) maquina.current.despertar(subeNivel);
+        else momento.current = { t: 0, mayor: subeNivel, quieto: motorRef.current.reducido, antes: performance.now() };
+        pronunciar(p, T.letras);
         motorRef.current.enfriamiento = 3; // las placas viejas ya no cuentan; las nuevas ponen el suyo
         if (maquina.current) maquina.current.callar = true;
         if (subeNivel) { motorRef.current.contener(); setAviso(null); setMono(null); }
-        luego(() => { setApagada(true); breve(setAliento, { ...p, tipo: "bien", dura }, dura); }, sopla);
+        setAliento({ ...p, tipo: "bien", id: Math.random() });
         apuntar(p, true);
         if (subeNivel) breve(setSubida, { nivel: j.nivel }, 1950);
         else if (ev.combo >= 2) avisar(`¡Combo ×${ev.combo}!`, `${ev.combo} 连击`, "jade", 1300);
         if (ev.combo >= 3 && !subeNivel) celebrar(ev.combo >= 5 ? "trofeo" : "feliz");
         const turno = (j.turno = (j.turno || 0) + 1);
-        luego(() => { if (j.turno === turno) nuevaRonda(); }, sigue);
+        j.pasos = [[T.apaga, () => setApagada(true)], [T.quita, () => setAliento((a) => (a?.tipo === "bien" ? null : a))], [T.ronda, () => { if (j.turno === turno) nuevaRonda(); }]];
         break;
       }
       case "fallo": {
@@ -358,6 +376,8 @@ function JuegoPinball({ contenido }) {
   }, [nuevaRonda]);
 
   const colocarRef = React.useRef(null);
+  const sitioRef = React.useRef(null);
+  sitioRef.current = sitio;
   const aparte = fase === "inicio" || !!resultado; // máquina a un lado o arriba y texto en su propio sitio
   const cambio = React.useRef(0);
   React.useEffect(() => { cambio.current = performance.now(); colocarRef.current?.(); }, [aparte]);
@@ -378,16 +398,17 @@ function JuegoPinball({ contenido }) {
       const tope = lado && !ancha && (inicio ? caja.querySelector(".jt34-pinball__entrada h1") : w >= 768 && document.querySelector(".jt34-pinball__fin"));
       const texto = !tope ? 0 : inicio ? h - tope.offsetParent.offsetTop - tope.offsetTop + 18 : tope.offsetHeight + 34;
       if (maq) {
-        if (tumbado) maq.reservar({ arriba: 6, abajo: 4, izq: m.offsetLeft + m.offsetWidth + 6, der: 128 }, { sinBarra: true });
+        if (tumbado && inicio) maq.reservar({ arriba: 4, abajo: 4, izq: 64, der: w * 0.48 }, { sinBarra: true });
+        else if (tumbado) maq.reservar({ arriba: 6, abajo: 4, izq: m.offsetLeft + m.offsetWidth + 6, der: 128 }, { sinBarra: true });
         else {
           const ms = cambio.current && performance.now() - cambio.current < 700 ? 520 : 0;
           maq.reservar({ arriba: alto + 2, abajo: texto || Math.max(w < 600 ? 4 : 14, seguro), der: lado && ancha ? w * 0.42 : 0 }, { ms });
         }
       } else if (pintor) {
         const libreArriba = tumbado ? 6 : alto + 8, libreAbajo = tumbado ? 6 : texto || 92 + seguro;
-        const ancho = Math.floor(Math.min(tumbado ? w - 340 : w - 12, ((h - libreArriba - libreAbajo) * ANCHO) / ALTO));
+        const ancho = Math.floor(Math.min(tumbado ? w - (inicio ? w * 0.48 + 64 : 340) : w - 12, ((h - libreArriba - libreAbajo) * ANCHO) / ALTO));
         pintor.medir(ancho, Math.min(2, window.devicePixelRatio || 1));
-        const altoMesa = (ancho * ALTO) / ANCHO, x = ((lado && ancha ? w * 0.58 : w) - ancho) / 2;
+        const altoMesa = (ancho * ALTO) / ANCHO, x = tumbado && inicio ? 64 + (w * 0.52 - 64 - ancho) / 2 : ((lado && ancha ? w * 0.58 : w) - ancho) / 2;
         lienzo.current.style.left = `${x}px`;
         lienzo.current.style.top = `${libreArriba}px`;
         const barra = Math.max(ancho, Math.min(w - 16, 420));
@@ -397,7 +418,16 @@ function JuegoPinball({ contenido }) {
     colocarRef.current = colocar;
     const poner2d = () => {
       pintor = new Pintor2D(lienzo.current, motor);
-      motor.iniciar(() => pintor.pintar());
+      motor.iniciar(() => {
+        pintor.pintar();
+        // Sin 3D no hay dragón que se mueva: las letras bajan del suyo, pintado en la mesa, con este mismo bucle
+        const q = momento.current, ya = performance.now();
+        if (!q) return;
+        if (!motor.pausado) q.t += Math.min(250, ya - q.antes);
+        q.antes = ya;
+        const e = sitioRef.current;
+        if (e) seguirMomento(q, { x: e.palabra.x, y: e.palabra.y - e.fondo.ancho * 0.5 });
+      });
       colocar();
     };
     if (plano) poner2d();
@@ -406,6 +436,7 @@ function JuegoPinball({ contenido }) {
       import("./pinballMaquina3d.js").then(({ MaquinaPinball }) => {
         if (fuera) return;
         maq = maquina.current = new MaquinaPinball(lienzo.current, motor, { alColocar: setSitio });
+        maq.alMomento = seguirMomento;
         if (import.meta.env.DEV) window.__maquina = maq;
         colocar();
         maq.jugar(vivo.current.fase === "jugando" ? "juego" : "reposo");
@@ -432,13 +463,14 @@ function JuegoPinball({ contenido }) {
   const seguir = React.useCallback(() => { if (vivo.current.fase === "pausa") ponerEnMarcha(true); }, [ponerEnMarcha]);
   const empezar = React.useCallback(() => {
     for (const t of J.current.temporizadores) clearTimeout(t);
+    olvidarMomento();
     J.current = { cola: [], nivel: 1, aciertos: 0, pregunta: null, temporizadores: [], voz: null };
     setNivel(1); setResultado(null); setVistas([]); setUltima(null); setAliento(null); setAviso(null); setSubida(null); setApagada(false); setMono(null); setReglas(false);
     motorRef.current.reiniciarPartida();
     ponerEnMarcha(true);
     nuevaRonda();
     vivo.current.playClick?.();
-  }, [nuevaRonda, ponerEnMarcha]);
+  }, [nuevaRonda, ponerEnMarcha, olvidarMomento]);
 
   // ---- Teclado ----
   React.useEffect(() => {
@@ -548,7 +580,7 @@ function JuegoPinball({ contenido }) {
             aria-label="Máquina de pinball de laca roja con un dragón de oro, faroles y placas con palabras · 红漆弹球机"
           />
           <Marcador ref={marcador} {...{ fase, hud, nivel, pregunta, aviso, ultima, mono, decir, apagada }} />
-          {aliento && <Aliento key={aliento.id} {...aliento} />}
+          {aliento && <Aliento key={aliento.id} ref={alientoRef} {...aliento} />}
           {subida && <Subida key={subida.id} nivel={subida.nivel} />}
           {fase !== "inicio" && !resultado && (
             <div className="jt34-pinball__mandos">

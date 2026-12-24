@@ -52,26 +52,25 @@ export const Marcador = React.forwardRef(function Marcador({ fase, hud, nivel, p
 });
 
 /** La palabra que sopla el dragón, en un pergamino de laca sobre el delantal; al fallar, cuál era y cuál se tocó. */
-export function Aliento({ es, zh, tipo, dura, tocada }) {
-  let n = 0;
+export const Aliento = React.forwardRef(function Aliento({ es, zh, tipo, dura = 0, tocada }, ref) {
   return (
-    <div className={`jt34-pinball__aliento es-${tipo}`} style={{ "--largo": Math.max(5, es.length), "--largo-zh": Math.max(3, zh.length), "--dura": `${dura}ms` }} role="status" aria-label={`${tipo === "mal" ? "Era · 正确答案: " : ""}${es}, ${zh}`}>
+    <div ref={ref} className={`jt34-pinball__aliento es-${tipo}`} style={{ "--largo": Math.max(5, es.length), "--largo-zh": Math.max(3, zh.length), "--dura": `${dura}ms` }} role="status" aria-label={`${tipo === "mal" ? "Era · 正确答案: " : ""}${es}, ${zh}`}>
       {tipo === "mal" && <small aria-hidden="true">Era <span lang="zh">正确答案</span></small>}
       <strong aria-hidden="true" lang="es">
-        {es.split(" ").map((palabra, i) => <span key={i}>{[...palabra].map((c, k) => <i key={k} style={{ "--n": n++ }}>{c}</i>)}</span>)}
+        {es.split(" ").map((palabra, i) => <span key={i}>{[...palabra].map((c, k) => <i key={k}>{c}</i>)}</span>)}
       </strong>
       <em aria-hidden="true" lang="zh">{zh}</em>
       {tipo === "mal" && tocada && <small aria-hidden="true">Has tocado <span lang="zh">你打到</span> <b>{tocada.es}</b> <span lang="zh">{tocada.zh}</span></small>}
     </div>
   );
-}
+});
 
 /** Letrero de laca que baja sobre la mesa al subir de nivel, mientras la bola espera. */
 export function Subida({ nivel }) {
   return (
     <div className="jt34-pinball__subida" role="status">
       <img src="./mono/feliz.webp" alt="" />
-      <p><b>¡Nivel {nivel}!</b><span lang="zh">第 {nivel} 关 · 更难了</span></p>
+      <p><b>¡Nivel {nivel}! <i lang="zh">第 {nivel} 关</i></b><span>Más difícil <i lang="zh">更难了</i></span></p>
     </div>
   );
 }
@@ -116,7 +115,7 @@ function Voz({ vozAuto, setVozAuto }) {
 
 export function Reglas({ cerrar, vozAuto, setVozAuto }) {
   return (
-    <HojaPartida titulo="Cómo se juega" tituloZh="玩法" alCerrar={cerrar} className="jt34-pinball__hoja" acciones={<BotonPartida tono="oro" onClick={cerrar}>Entendido · 明白了</BotonPartida>}>
+    <HojaPartida titulo="Cómo se juega" tituloZh="玩法" alCerrar={cerrar} className="jt34-pinball__hoja jt34-pinball__guia" acciones={<BotonPartida tono="oro" onClick={cerrar}>Entendido · 明白了</BotonPartida>}>
       <ol className="jt34-pinball__reglas">
         <li><b>Lee y escucha.</b> El marcador enseña una palabra en chino y la máquina la dice en español. <em>屏幕显示中文，机器读出西语。</em></li>
         <li><b>Dale con la bola a su placa.</b> Puntos, combo y palabra nueva. El dragón la repite. <em>用挡板把球打到正确的词牌：得分、连击，龙会再念一遍。</em></li>

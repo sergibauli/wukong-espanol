@@ -1,23 +1,28 @@
 // Pinball del dragón · el dragón de oro incrustado en la mesa. Dormido es un relieve bajo; al acertar, una luz recorre
 // sus escamas de la cola a la cabeza, abre el ojo y sopla hacia el jugador, donde se forma la palabra (HTML). Al subir
 // de nivel el cuerpo entero se levanta del tablero y ondula.
-import { BufferGeometry, CatmullRomCurve3, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, SphereGeometry, Vector3, CanvasTexture } from "three";
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, SphereGeometry, Vector3, CanvasTexture } from "three";
 import { textura } from "./tablero/materiales.js";
 import { E, X, Z } from "./pinballFormas3d.js";
+import { TIEMPOS, gesto, suave } from "./pinballMomento.js";
 
 /** Lomo del dragón, de la cola a la nuca (coordenadas de la mesa). */
-const LOMO = [[84, 176], [70, 214], [96, 254], [170, 276], [256, 284], [312, 318], [306, 372], [240, 392], [150, 392], [84, 408], [64, 446], [78, 484], [112, 502], [140, 511]];
+const LOMO = [[84, 176], [70, 214], [96, 254], [170, 276], [256, 284], [312, 318], [306, 372], [240, 394], [150, 398], [88, 416], [70, 458], [88, 502], [120, 522], [146, 531]];
 const GROSOR = 16; // medio ancho del cuerpo
 const LISO = 0.055; // alto del relieve en reposo
 /** Cabeza: recorte de la ilustración, girado para que mire al jugador. px → unidades de mesa. */
-const CABEZA = { x: 126, y: 507, escala: 0.56, giro: 0.27, cx: 165, cy: 143 };
-const OJO = [295, 168], BOCA = [338, 236];
+const CABEZA = { x: 132, y: 527, escala: 0.56, giro: 0.27, cx: 165, cy: 143 };
+const OJO = [295, 168], BOCA = [334, 226], QUIJADA = [262, 188]; // la quijada gira sobre su bisagra
+const RECORTE = { W: 330, H: 270, ox: 44, oy: 6 }; // px de la imagen
+/** Mandíbula y barba: lo que se abre al soplar. */
+const MANDIBULA = [[160, 199], [222, 203], [262, 186], [279, 190], [296, 207], [306, 225], [319, 224], [333, 216], [350, 236], [344, 268], [160, 268]];
 const enCabeza = ([px, py]) => {
   const { x, y, escala, giro, cx, cy } = CABEZA, a = (px - cx) * escala, b = (py - cy) * escala, c = Math.cos(giro), s = Math.sin(giro);
   return [x + a * c - b * s, y + a * s + b * c];
 };
-const EJE_X = new Vector3(1, 0, 0);
-const suave = (t) => { const k = t < 0 ? 0 : t > 1 ? 1 : t; return k * k * (3 - 2 * k); };
+const punto = new Vector3();
+/** Punto de la imagen → sitio en el plano de la cabeza. */
+const enPlano = ([px, py], alto = 0) => [(px - RECORTE.ox - RECORTE.W / 2) * CABEZA.escala * E, alto, (py - RECORTE.oy - RECORTE.H / 2) * CABEZA.escala * E];
 
 function texEscamas() {
   return textura(256, 256, (g, W, H) => {
@@ -53,19 +58,24 @@ export class Dragon {
   constructor(mundo, pedir) {
     this.mundo = mundo;
     this.pedir = pedir;
-    this.u = { uOnda: { value: -1 }, uLuz: { value: 0 }, uBrasa: { value: 0 }, uAlza: { value: 0 }, uFase: { value: 0 } };
-    this.uCabeza = { uAlza: { value: 0 }, uLuz: { value: 0 }, uBulto: { value: 0 } };
+    this.u = { uOnda: { value: -1 }, uLuz: { value: 0 }, uBrasa: { value: 0 }, uAlza: { value: 0 }, uFase: { value: 0 }, uCuello: { value: 0 }, uTira: { value: new Vector3() } };
+    this.uCabeza = { uAlza: { value: 0 }, uCuello: { value: 0 }, uTira: { value: new Vector3() }, uLuz: { value: 0 }, uBulto: { value: 0 } };
     this.grupo = new Group();
     mundo.add(this.grupo);
-    this.acto = null;
+    this.gesto = null;
     const curva = new CatmullRomCurve3(LOMO.map(([x, y]) => new Vector3(X(x), 0, Z(y))), false, "centripetal");
     const sombra = this.sombraSuelo = new Mesh(this.sombra(curva), new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: DoubleSide }));
     this.grupo.add(sombra, new Mesh(this.cuerpo(curva), this.material({ map: texEscamas() })), new Mesh(this.aletas(curva), this.material({ color: "#d8912a" })));
     const brasa = this.ojo = new Mesh(new SphereGeometry(0.075, 14, 10), new MeshStandardMaterial({ color: "#3a0505", emissive: "#ff3a18", emissiveIntensity: 3 }));
-    const [ox, oy] = enCabeza(OJO);
-    brasa.position.set(X(ox), 0.12, Z(oy));
+    brasa.position.set(...enPlano(OJO, 0.09));
     brasa.scale.setScalar(0.001);
-    this.grupo.add(brasa);
+    const [cx, cy] = enCabeza([RECORTE.ox + RECORTE.W / 2, RECORTE.oy + RECORTE.H / 2]);
+    this.sitio = new Vector3(X(cx), 0.03, Z(cy));
+    this.cabeza = new Group(); // cráneo, quijada, garganta y ojo: se mueven juntos
+    this.cabeza.position.copy(this.sitio);
+    this.cabeza.rotation.y = -CABEZA.giro;
+    this.cabeza.add(brasa);
+    this.grupo.add(this.cabeza);
     const im = new Image();
     im.onload = () => { if (!this.fuera) { this.ponerCabeza(im); pedir(); } };
     im.src = "./theme/dragon-luz.webp";
@@ -83,11 +93,12 @@ export class Dragon {
         .replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed.y += aBulto.x * uBulto;");
       s.vertexShader = s.vertexShader
         .replace("#include <common>", `#include <common>
-          attribute float aU; varying float vU; uniform float uAlza, uFase;
+          attribute float aU; varying float vU; uniform float uAlza, uFase, uCuello; uniform vec3 uTira;
           float alzado() { return uAlza * mix(0.5 + 0.5 * sin(aU * 15.0 - uFase), 0.8, smoothstep(0.86, 1.0, aU)) * smoothstep(0.0, 0.12, aU); }
-          float nuca() { return smoothstep(0.9, 1.0, aU); } // el final del cuello se afina y se mete bajo la cabeza levantada`)
-        .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n float kAlza = 1.0 + max(0.0, alzado()) * 7.0 * (1.0 - 0.85 * nuca()); objectNormal = normalize(vec3(objectNormal.x, objectNormal.y / kAlza, objectNormal.z));")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\n vU = aU; transformed.y *= kAlza; transformed.y += max(0.0, alzado()) * 0.85; transformed.x += uAlza * (0.12 * sin(aU * 22.0 - uFase * 1.3) * (1.0 - nuca()) + 0.55 * nuca()); transformed.z -= uAlza * 0.12 * nuca();");
+          float nuca() { return smoothstep(0.9, 1.0, aU); } // el final del cuello se afina y se mete bajo la cabeza levantada
+          float cerca() { return smoothstep(0.66, 1.0, aU); } // el cuello acompaña a la cabeza cuando se alza, recula y golpea`)
+        .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n float kAlza = 1.0 + (max(0.0, alzado()) * 7.0 + uCuello * cerca() * 5.0) * (1.0 - 0.85 * nuca()); objectNormal = normalize(vec3(objectNormal.x, objectNormal.y / kAlza, objectNormal.z));")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\n vU = aU; transformed.y *= kAlza; transformed.y += max(0.0, alzado()) * 0.85 + uCuello * cerca() * 0.8; transformed.xz += uTira.xz * cerca(); transformed.x += uAlza * 0.12 * sin(aU * 22.0 - uFase * 1.3) * (1.0 - nuca()) + max(uAlza, uCuello) * 0.55 * nuca(); transformed.z -= max(uAlza, uCuello) * 0.12 * nuca();");
       s.fragmentShader = s.fragmentShader
         .replace("#include <common>", "#include <common>\n varying float vU; uniform float uOnda, uLuz, uBrasa;")
         .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
@@ -158,7 +169,7 @@ export class Dragon {
 
   /** Cabeza en relieve: la ilustración da el color y su claridad, difuminada, el alto. */
   ponerCabeza(im) {
-    const W = 330, H = 270, ox = 44, oy = 6; // recorte en px de la imagen
+    const { W, H, ox, oy } = RECORTE;
     const c = document.createElement("canvas");
     c.width = W * 2; c.height = H * 2;
     const g = c.getContext("2d", { willReadFrequently: true });
@@ -208,71 +219,115 @@ export class Dragon {
       bulto.set([v(i, j), (v(i + 1, j) - v(i - 1, j)) / (2 * pasoX), (v(i, j + 1) - v(i, j - 1)) / (2 * pasoZ)], (j * (nx + 1) + i) * 3);
     }
     geo.setAttribute("aBulto", new Float32BufferAttribute(bulto, 3));
-    const map = new CanvasTexture(c);
-    map.colorSpace = SRGBColorSpace;
-    map.anisotropy = 8;
-    const { x, y, escala, giro, cx, cy } = CABEZA, a = (ox + W / 2 - cx) * escala, b = (oy + H / 2 - cy) * escala;
-    this.cabeza = new Mesh(geo, this.material({ map, transparent: true, alphaTest: 0.06, metalness: 0.25, roughness: 0.42 }, this.uCabeza, true)); // se levanta entera, sin ondular, y brilla menos: su dibujo ya es claro
-    this.cabeza.position.set(X(x + a * Math.cos(giro) - b * Math.sin(giro)), 0.03, Z(y + a * Math.sin(giro) + b * Math.cos(giro)));
-    this.cabeza.rotation.y = -giro;
-    this.cabeza.renderOrder = 1;
-    this.grupo.add(this.cabeza);
-    this.ojoBase = this.ojo.position.clone().sub(this.cabeza.position);
+    // Cráneo y quijada comparten relieve y cada uno lleva su trozo del dibujo
+    const trozo = (quijada) => {
+      const t = document.createElement("canvas");
+      t.width = W * 2; t.height = H * 2;
+      const q = t.getContext("2d");
+      q.drawImage(c, 0, 0);
+      q.globalCompositeOperation = quijada ? "destination-in" : "destination-out";
+      q.beginPath();
+      for (const [x, y] of MANDIBULA) q.lineTo((x - ox) * 2, (y - oy) * 2);
+      q.closePath();
+      q.fill();
+      const map = new CanvasTexture(t);
+      map.colorSpace = SRGBColorSpace;
+      map.anisotropy = 8;
+      const m = new Mesh(geo, this.material({ map, transparent: true, alphaTest: 0.06, metalness: 0.25, roughness: 0.42 }, this.uCabeza, true)); // brilla menos que el cuerpo: su dibujo ya es claro
+      m.renderOrder = quijada ? 2 : 3;
+      return m;
+    };
+    const bisagra = enPlano(QUIJADA);
+    this.craneo = trozo(false);
+    this.quijada = trozo(true);
+    this.quijada.position.set(-bisagra[0], 0, -bisagra[2]);
+    this.gozne = new Group();
+    this.gozne.position.set(...bisagra);
+    this.gozne.add(this.quijada);
+    // Garganta: el hueco oscuro que se ve entre las mandíbulas abiertas, encendido por el fuego
+    const g3 = new BufferGeometry();
+    g3.setAttribute("position", new BufferAttribute(new Float32Array(12), 3));
+    g3.setIndex([0, 1, 2, 0, 2, 3]);
+    this.garganta = new Mesh(g3, new MeshBasicMaterial({ color: "#7a1206", side: DoubleSide, transparent: true }));
+    this.garganta.renderOrder = 1;
+    this.garganta.frustumCulled = this.garganta.visible = false;
+    this.cabeza.add(this.garganta, this.gozne, this.craneo);
   }
 
-  despertar(mayor, quieto) { this.acto = { t: 0, mayor, quieto }; }
-  get alzado() { return this.u.uAlza.value > 0.02; }
+  /** Con el dragón en alto, la bola se pinta por encima de él. */
+  get alzado() { return this.u.uAlza.value > 0.02 || this.u.uCuello.value > 0.02; }
 
-  /** Avanza la animación; `maquina.halo` pinta el aliento. Devuelve si sigue algo en marcha. */
-  latir(dt, maquina, combo) {
+  /** Punto del que sale el fuego, en el mundo. */
+  boca() { return this.cabeza.localToWorld(punto.set(...enPlano(BOCA, 0.1 + this.uCabeza.uBulto.value * 0.5))); }
+
+  abrir(k) {
+    if (!this.gozne) return;
+    const giro = -0.42 * k, c = Math.cos(giro), s = Math.sin(giro), h = 0.04 + this.uCabeza.uBulto.value * 0.42;
+    this.gozne.rotation.y = giro;
+    this.garganta.visible = k > 0.03;
+    if (!this.garganta.visible) return;
+    const p = this.garganta.geometry.attributes.position, o = enPlano(QUIJADA);
+    const baja = ([x, , z]) => { const a = x - o[0], b = z - o[2]; return [o[0] + a * c + b * s, h, o[2] - a * s + b * c]; };
+    [enPlano([270, 184], h), enPlano([326, 206], h), baja(enPlano([326, 232])), baja(enPlano([276, 200]))].forEach((v, i) => p.setXYZ(i, ...v));
+    p.needsUpdate = true;
+  }
+
+  /** Coloca el dragón; `momento` = { t, mayor, quieto } con el reloj de la máquina, o null si duerme. */
+  latir(dt, maquina, combo, momento) {
     const u = this.u, reposo = 0.1 + Math.min(combo, 6) * 0.05 + maquina.pulso * 0.14;
     u.uBrasa.value += (reposo - u.uBrasa.value) * Math.min(1, dt * 4);
-    const a = this.acto;
-    let ojo = 0;
-    if (a) {
-      a.t += dt;
-      const dura = a.mayor ? 1.9 : 1.25, k = a.t / dura;
-      if (a.quieto) { u.uOnda.value = 1.2; u.uLuz.value = 0; u.uBrasa.value = 0.9; ojo = 1; }
-      else {
-        const sale = suave((1 - k) / 0.3);
-        u.uOnda.value = -0.12 + 1.14 * suave(k / 0.46);
-        u.uLuz.value = sale * (a.mayor ? 1.25 : 1);
-        u.uAlza.value = a.mayor ? suave(k / 0.16) * suave((0.84 - k) / 0.26) : 0;
-        u.uFase.value = a.t * 9;
-        ojo = suave((k - 0.34) / 0.1) * sale;
-        this.soplar(maquina, k, a.mayor);
-      }
-      if (k >= 1) { this.acto = null; u.uLuz.value = u.uAlza.value = 0; u.uOnda.value = -1; ojo = 0; }
+    let ojo = 0, alza = 0, g = null;
+    u.uLuz.value = 0; u.uOnda.value = -1;
+    if (momento?.quieto) { u.uBrasa.value = 0.9; ojo = 1; }
+    else if (momento) {
+      const { t, mayor } = momento, T = TIEMPOS[mayor ? "mayor" : "corto"];
+      g = gesto(t, mayor);
+      u.uOnda.value = g.onda;
+      u.uLuz.value = g.luz * (mayor ? 1.25 : 1.1);
+      u.uFase.value = t * 0.009;
+      if (mayor) alza = suave(t / T.alza) * suave((T.fin - t) / 500);
+      ojo = suave((t - T.alza * 0.4) / 90) * g.luz;
     }
+    const sube = g?.sube || 0, atras = g?.atras || 0, golpe = g?.golpe || 0;
+    // Se alza y recula cargando aire; luego lanza la cabeza hacia delante y abajo
+    const dx = -0.3 * atras + 0.12 * golpe, dz = -1.25 * atras - 0.05 * golpe, alto = sube * (1.35 - 0.75 * golpe);
+    u.uAlza.value = alza;
+    u.uCuello.value = sube * (alza ? 0.45 : 1) * (1 - 0.35 * golpe);
+    u.uTira.value.set(dx, 0, dz);
     this.uCabeza.uLuz.value = u.uLuz.value * 0.4;
-    const alza = u.uAlza.value;
-    if (this.cabeza) {
-      // Sube, se hincha y levanta el hocico hacia el jugador
-      this.uCabeza.uBulto.value = alza * 0.62;
-      this.cabeza.scale.setScalar(1 + alza * 0.12);
-      this.cabeza.position.y = 0.03 + alza * 0.7;
-      this.cabeza.rotation.set(-0.2 * alza, -CABEZA.giro, 0);
-      this.cabeza.castShadow = alza > 0.02;
-      this.ojo.position.copy(this.ojoBase);
-      this.ojo.position.y += alza * 0.52;
-      this.ojo.position.multiplyScalar(1 + alza * 0.12).applyAxisAngle(EJE_X, -0.2 * alza).add(this.cabeza.position);
-    }
+    this.uCabeza.uBulto.value = sube * 0.62;
+    this.cabeza.position.set(this.sitio.x + dx, 0.03 + alto + alza * 0.25, this.sitio.z + dz);
+    this.cabeza.rotation.set(0.4 * atras - 0.06 * golpe, -CABEZA.giro + 0.1 * atras, 0);
+    this.cabeza.scale.setScalar(1 + sube * 0.1 + golpe * 0.07);
+    this.abrir(g?.boca || 0);
+    for (const m of [this.craneo, this.quijada]) if (m) m.castShadow = sube > 0.02;
     this.sombraSuelo.position.set(alza * 0.45, 0, alza * 0.45);
+    this.ojo.position.y = 0.09 + this.uCabeza.uBulto.value * 0.8;
     this.ojo.scale.setScalar(Math.max(0.001, ojo));
-    if (ojo > 0.02) maquina.halo(this.ojo.position.x, this.ojo.position.y + 0.1, this.ojo.position.z, 1.1 + alza, ojo * 1.3, ojo * 0.42, ojo * 0.14);
-    return !!this.acto;
+    if (ojo > 0.02) { this.ojo.getWorldPosition(punto); maquina.halo(punto.x, punto.y + 0.1, punto.z, 1.1 + sube * 0.7, ojo * 1.2, ojo * 0.42, ojo * 0.14); }
+    if (g) this.soplar(maquina, momento.t, momento.mayor);
   }
 
-  /** Aliento: bocanada de chispas de oro de la boca al hueco delantero, donde se lee la palabra. */
-  soplar(maquina, k, mayor) {
-    const [bx, by] = enCabeza(BOCA), n = mayor ? 34 : 24;
+  /** Chorro continuo de fuego, de la boca a la banda del delantal; el resplandor de la boca alumbra la mesa. */
+  soplar(maquina, t, mayor) {
+    const T = TIEMPOS[mayor ? "mayor" : "corto"], n = mayor ? 150 : 120, vuelo = 210;
+    if (t < T.fuego || t > T.fuegoFin + vuelo) return;
+    const b = this.boca(), x0 = b.x, y0 = b.y, z0 = b.z, x1 = X(187), z1 = Z(708);
     for (let i = 0; i < n; i++) {
-      const t = (k - 0.36 - (i / n) * 0.22) / 0.34;
-      if (t <= 0 || t >= 1) continue;
-      const lado = ((i * 0.618) % 1) * 2 - 1, e = 1 - (1 - t) * (1 - t), luz = Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.08)) * 0.5;
-      const x = bx + (187 + lado * 150 - bx) * e * e, y = by + (680 - by) * e;
-      maquina.halo(X(x) + Math.sin(t * 7 + i) * 0.08, 0.15 + Math.sin(Math.PI * t) * 0.5, Z(y), 0.5 + t * 1.5, luz, luz * 0.66, luz * 0.25);
+      const azar = (i * 0.618034) % 1, lado = ((i * 0.754878) % 1) * 2 - 1, u = ((t / vuelo + i / n) % 1);
+      const nace = t - u * vuelo;
+      if (nace < T.fuego || nace > T.fuegoFin) continue;
+      const abre = u * u, onda = Math.sin(t * 0.02 + i * 2.4 + u * 6) * 0.13 * u;
+      const x = x0 + (x1 - x0) * abre + lado * (0.08 + abre * (mayor ? 3.9 : 3.3)) + onda;
+      const z = z0 + (z1 - z0) * (1 - (1 - u) * (1 - u) * 0.8 - 0.2 * (1 - u)) - Math.abs(lado) * abre * 0.25;
+      const y = y0 + (0.22 - y0) * u + Math.sin(Math.PI * u) * 0.22 * azar;
+      const v = (1 - u * 0.45) * (0.2 + azar * 0.2) * (u > 0.86 ? (1 - u) / 0.14 : 1);
+      maquina.halo(x, y, z, 0.55 + u * 1.25 + azar * 0.35, v * 1.15, v * (0.62 - u * 0.34), v * (0.24 - u * 0.21));
     }
+    const k = suave((t - T.fuego) / 60) * suave((T.fuegoFin + 60 - t) / 120);
+    maquina.halo(x0, y0 + 0.05, z0, 1.7, k * 0.8, k * 0.46, k * 0.16);
+    maquina.luzGolpe.position.set(x0 + 0.2, 1.3, z0 + 0.9);
+    maquina.luzGolpe.intensity = k * 34;
   }
 
   soltar() { this.fuera = true; }

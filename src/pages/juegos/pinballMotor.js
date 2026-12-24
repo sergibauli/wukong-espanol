@@ -34,10 +34,10 @@ export const CARRIL_CHAR = ["福", "禄", "寿"];
 export const POSTES = [127, 167, 207, 247];
 export const BOCA_RAMPA = { x1: 14, x2: 58, y1: 296, y2: 322 };
 const FILAS = [
-  { y: 295, min: 72, max: 330, cap: 2 },
-  { y: 356, min: 40, max: 334, cap: 2 },
-  { y: 416, min: 40, max: 334, cap: 2 },
-  { y: 475, min: 104, max: 270, cap: 1 },
+  { y: 284, min: 72, max: 330, cap: 2 },
+  { y: 338, min: 40, max: 334, cap: 2 },
+  { y: 392, min: 40, max: 334, cap: 2 },
+  { y: 444, min: 104, max: 270, cap: 1 },
 ];
 
 function seg(ax, ay, bx, by, r = 2.5, e = 0.45, extra = {}) {
@@ -172,6 +172,22 @@ function chocarCirculo(b, cx, cy, r, e) {
 
 /** Ancho de la tablilla de una palabra: manda en el choque, así que es el mismo se pinte como se pinte la mesa. */
 let regla;
+/** Maneras de escribir una placa: en una línea o en dos. Una sola palabra muy larga se parte con guion por su sufijo. */
+export function repartos(texto) {
+  const t = texto.split(" "), r = [[texto]];
+  for (let i = 1; i < t.length; i++) r.push([t.slice(0, i).join(" "), t.slice(i).join(" ")]);
+  const corte = t.length === 1 && texto.length >= 13 && texto.match(/^(.{4,})(mente|ción|miento|bilidad|unidense|tecnología|seguridad|degradable)$/);
+  if (corte) r.push([`${corte[1]}-`, corte[2]]);
+  return r;
+}
+/** Ancho (en unidades de la mesa) para que la palabra se lea bien en el móvil más pequeño, en una línea o en dos. */
+const LETRA_MINIMA = 21;
+function anchoLegible(texto) {
+  if (!regla.font) return 0;
+  regla.font = "800 100px 'Plus Jakarta Sans', sans-serif";
+  const em = Math.min(...repartos(texto).map((lineas) => Math.max(...lineas.map((l) => regla.measureText(l).width)))) / 100;
+  return em * LETRA_MINIMA * 0.89 + 9;
+}
 export function medirPlaca(texto, maxAncho = 150) {
   regla ||= typeof document === "undefined" ? { measureText: (t) => ({ width: t.length * 8.6 }) } : document.createElement("canvas").getContext("2d");
   const medir = (tamano) => {
@@ -181,7 +197,7 @@ export function medirPlaca(texto, maxAncho = 150) {
   let tamano = 17;
   let w = medir(tamano);
   while (w > Math.min(124, maxAncho - 30) && tamano > 10) w = medir(--tamano);
-  return Math.max(60, Math.min(maxAncho, w + 30));
+  return Math.max(60, Math.min(maxAncho, Math.max(w + 30, anchoLegible(texto))));
 }
 
 // ---------- Motor ----------
@@ -248,6 +264,9 @@ export class MotorPinball {
       const r = Math.floor(Math.random() * (j + 1));
       [barajadas[j], barajadas[r]] = [barajadas[r], barajadas[j]];
     }
+    // Las palabras muy largas, primero: les tocan las filas más anchas
+    const larga = (d) => Math.max(...d.texto.split(" ").map((t) => t.length)) >= 13;
+    barajadas.sort((a, b) => larga(b) - larga(a));
     for (const d of barajadas) {
       let colocada = false;
       for (let intento = 0; intento < 4 && !colocada; intento++) {
@@ -263,14 +282,18 @@ export class MotorPinball {
     for (const f of filas) {
       const n = f.items.length;
       if (!n) continue;
-      const tramo = (f.max - f.min) / n;
+      // Cada placa recibe el sitio que pide su palabra y lo que sobra se reparte
+      const pide = f.items.map((d) => medirPlaca(d.texto, Math.min(196, f.max - f.min - 6 - (n - 1) * 66)) + 6);
+      const sobra = (f.max - f.min - pide.reduce((a, b) => a + b, 0)) / n;
+      let desde = f.min;
       const fase = Math.random() * Math.PI * 2;
       f.items.forEach((d, idx) => {
-        const maxAncho = Math.min(150, tramo - 10);
-        const ancho = medirPlaca(d.texto, maxAncho);
+        const tramo = pide[idx] + sobra;
+        const ancho = Math.min(pide[idx], tramo) - 6;
         const hw = ancho / 2;
-        const lo = f.min + tramo * idx + hw;
-        const hi = f.min + tramo * (idx + 1) - hw;
+        const lo = desde + 3 + hw;
+        const hi = desde + tramo - 3 - hw;
+        desde += tramo;
         const holgura = Math.max(0, hi - lo);
         const x = holgura > 0 ? lo + Math.random() * holgura : (lo + hi) / 2;
         const amp = config.movil ? Math.min(holgura / 2, 46) : 0;

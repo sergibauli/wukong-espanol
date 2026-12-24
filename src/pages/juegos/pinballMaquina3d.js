@@ -9,7 +9,7 @@ import {
 } from "three";
 import { Mesa3D } from "./tablero/mesa3d.js";
 import { losa, oro, textura } from "./tablero/materiales.js";
-import { ARCO, BOCA_RAMPA, CARRILES, CARRIL_CHAR, LARGO_FLIPPER, LUCES, POSTES, RADIO, RAMPA, limitar, puntoRampa } from "./pinballMotor.js";
+import { ARCO, BOCA_RAMPA, CARRILES, CARRIL_CHAR, LARGO_FLIPPER, LUCES, POSTES, RADIO, RAMPA, limitar, puntoRampa, repartos } from "./pinballMotor.js";
 import { Dragon } from "./pinballDragon3d.js";
 import { E, X, Z, barrer, fundir, girarAlSuelo, placaDe, placaEnMesa } from "./pinballFormas3d.js";
 
@@ -168,21 +168,19 @@ function texCartel(texto, ancho, alto, { letra = LETRA, tam = 30, fondo = "#2a06
 /** Reparte una palabra en una o dos líneas y calcula la letra más grande que cabe (en unidades de mesa). */
 const regla = document.createElement("canvas").getContext("2d");
 function componer(texto, ancho) {
-  const trozos = texto.split(" ");
-  const opciones = [[texto]];
-  for (let i = 1; i < trozos.length; i++) opciones.push([trozos.slice(0, i).join(" "), trozos.slice(i).join(" ")]);
+  const opciones = repartos(texto);
   let mejor = null;
   for (const lineas of opciones) {
     regla.font = `800 100px ${LETRA}`;
     const w = Math.max(...lineas.map((l) => regla.measureText(l).width)) / 100;
     const tope = lineas.length > 1 ? 22 : 23;
-    // hasta un 18 % se estrecha la letra antes de encogerla
-    const tam = Math.min(tope, ancho / (w * 0.82));
+    // hasta un 12 % se estrecha la letra antes de encogerla
+    const tam = Math.min(tope, ancho / (w * 0.88));
     // a igualdad de letra gana el reparto más equilibrado
-    if (mejor?.lineas.length === 1 && mejor.tam >= 19.5) break; // si en una línea ya se lee bien, una línea
+    if (mejor?.lineas.length === 1 && mejor.tam >= 21) break; // si en una línea ya se lee bien, una línea
     if (!mejor || tam > mejor.tam + 0.4 || (mejor.lineas.length > 1 && tam > mejor.tam - 0.01 && w < mejor.w)) mejor = { lineas, tam, w, aprieta: Math.min(1, ancho / (w * tam)) };
   }
-  mejor.alto = mejor.lineas.length > 1 ? mejor.tam * 1.98 + 5 : 34;
+  mejor.alto = mejor.lineas.length > 1 ? mejor.tam * 1.86 + 6 : 34;
   return mejor;
 }
 
@@ -207,13 +205,13 @@ function pintarCara(g, W, H, comp, ancho, estado) {
   g.textBaseline = "middle";
   g.font = `800 ${comp.tam * k}px ${LETRA}`;
   comp.lineas.forEach((l, i) => {
-    g.setTransform(comp.aprieta, 0, 0, 1, W / 2, H / 2 + (i - (comp.lineas.length - 1) / 2) * comp.tam * 0.97 * k + 0.8 * k);
+    g.setTransform(comp.aprieta, 0, 0, 1, W / 2, H / 2 + (i - (comp.lineas.length - 1) / 2) * comp.tam * 0.88 * k + 0.4 * k);
     g.fillText(l, 0, 0);
   });
 }
 
 // ---------- Máquina ----------
-const MAX_HALOS = 190;
+const MAX_HALOS = 340;
 const aux = new Object3D();
 const color = new Color();
 
@@ -256,7 +254,7 @@ export class MaquinaPinball {
     this.construirLuces();
     this.dragon = new Dragon(mesa.mundo, () => mesa.pedir());
     mesa.alMedir = () => this.encuadrar(false);
-    mesa.alLatir = (dt) => this.latir(dt);
+    mesa.alLatir = (dt, ahora) => this.latir(dt, ahora);
     mesa.quieto = motor.reducido;
     this.encuadrar();
   }
@@ -615,20 +613,33 @@ export class MaquinaPinball {
       const sube = suave(d.aparece);
       const cae = v.caida * v.caida;
       const tiembla = d.golpe > 0 && d.estado === "mal" ? Math.sin(d.golpe * 60) * 0.06 : 0;
-      v.g.position.set(X(d.x) + tiembla, 0.03 - (1 - sube) * 0.24 - Math.max(0, cae - 0.5) * 1.2, Z(d.y) + (v.comp.alto / 2) * E);
-      v.g.visible = v.caida < 1;
-      v.g.rotation.x = pie * sube * (1 - cae);
+      v.g.position.set(X(d.x) + tiembla, 0.03 + (1 - sube) * 0.9 - Math.max(0, cae - 0.5) * 1.2, Z(d.y) + (v.comp.alto / 2) * E);
+      v.g.visible = v.caida < 1 && sube > 0.01;
+      v.g.scale.setScalar(0.55 + 0.45 * sube); // caen desde arriba: no atraviesan al dragón
+      // las de dos líneas se levantan menos: si no, pisan la letra de la fila de detrás
+      v.g.rotation.x = (v.comp.lineas.length > 1 ? Math.min(pie, 0.12) : pie) * sube * (1 - cae);
     }
   }
 
   // ---- Momentos ----
-  /** El dragón despierta y dice la palabra; `mayor`: sube de nivel y el cuerpo se levanta del tablero. */
-  despertar(mayor = false) { this.dragon.despertar(mayor, this.motor.reducido); this.mesa.pedir(); }
+  /** El dragón despierta y dice la palabra; `mayor`: sube de nivel y el cuerpo entero se levanta del tablero. */
+  despertar(mayor = false) { this.momento = { t: 0, mayor, quieto: this.motor.reducido }; this.antes = this.salto = 0; this.mesa.pedir(); }
+
+  /** Adelanta el momento con tiempo real (aunque caigan fotogramas) y avisa a la página, que cuelga de él letras y ronda. */
+  seguirMomento(ahora) {
+    const q = this.momento;
+    if (!q || this.motor.pausado) { this.antes = 0; return null; }
+    const pasa = this.antes ? Math.min(250, ahora - this.antes) : 0;
+    q.t += pasa;
+    this.salto = pasa / 1000;
+    this.antes = ahora;
+    return q;
+  }
   enseñarCorrecta(si) { this.enseñar = si; }
-  jugar(modo) { this.modo = modo; clearInterval(this.goteo); if (modo === "reposo" && !this.motor.reducido) this.goteo = setInterval(() => this.mesa.pedir(), 110); this.mesa.pedir(); }
+  jugar(modo) { this.modo = modo; this.antes = 0; clearInterval(this.goteo); if (modo === "reposo" && !this.motor.reducido) this.goteo = setInterval(() => this.mesa.pedir(), 110); this.mesa.pedir(); }
 
   // ---- Fotograma ----
-  latir(ms) {
+  latir(ms, ahora) {
     const m = this.motor, dt = ms / 1000, jugando = this.modo === "juego" && !m.pausado && !m.fin;
     if (jugando) { m.avanzar(dt); this.regularCalidad(ms); }
     this.reloj += this.modo === "reposo" ? 0.11 : dt;
@@ -638,11 +649,13 @@ export class MaquinaPinball {
     this.puntosVistos = m.puntos;
     this.pulso = Math.max(0, this.pulso - dt * 1.3);
     this.nHalos = 0;
-    this.moverPlacas(dt);
+    const real = this.momento ? Math.max(dt, this.salto || 0) : dt; // placas y rótulos se retiran al compás del dragón
+    this.moverPlacas(real);
     this.moverMandos();
     this.moverBola(dt);
-    this.encender(dt);
-    const vivo = this.dragon.latir(dt, this, m.combo);
+    this.encender(real);
+    const q = this.seguirMomento(ahora);
+    if (q || !this.momento) this.dragon.latir(dt, this, m.combo, q);
     for (let i = this.nHalos; i < (this.halosAntes || 0); i++) this.halos.setColorAt(i, color.setRGB(0, 0, 0));
     this.halosAntes = this.nHalos;
     this.halos.count = Math.max(1, this.nHalos);
@@ -651,7 +664,11 @@ export class MaquinaPinball {
     this.mesa.mundo.position.set((Math.random() - 0.5) * t, 0, (Math.random() - 0.5) * t);
     if (jugando && !m.reducido) this.mesa.mirar(limitar((m.bola.x - 200) / 420, -0.45, 0.45), limitar((m.bola.y - 400) / 900, -0.4, 0.4));
     if (this.colocar && this.mesa.cam) { this.colocar = false; this.avisarSitio(); }
-    return jugando || vivo;
+    if (q) {
+      const b = this.dragon.boca();
+      this.alMomento?.(q, this.mesa.aPantalla(b.x, b.y, b.z));
+    }
+    return jugando || !!q;
   }
 
   /** Si el equipo no llega a 50 imágenes por segundo, baja la resolución por escalones. */
@@ -693,6 +710,10 @@ export class MaquinaPinball {
     // El dragón levantado nunca tapa la bola: se pinta la última, después de la cabeza (que es transparente)
     this.bola.material.transparent = this.dragon.alzado;
     this.bola.material.depthTest = !this.dragon.alzado;
+    // Retenida encima de la cabeza (subida de nivel), se queda en un reflejo para no tapar el ojo
+    const tapa = this.momento?.mayor && m.ritmoMeta === 0 && b.x > 60 && b.x < 290 && b.y > 380 && b.y < 640;
+    this.tenue = (this.tenue ?? 1) + ((tapa ? 0.2 : 1) - (this.tenue ?? 1)) * Math.min(1, dt * 12);
+    this.bola.material.opacity = this.tenue;
     if (this.bolaAntes && !rota) {
       const dx = (b.x - this.bolaAntes.x) * E, dz = (b.y - this.bolaAntes.y) * E, l = Math.hypot(dx, dz);
       if (l > 0.0005 && l < 3) { this.eje.set(dz / l, 0, -dx / l); this.bola.quaternion.premultiply(this.giro.setFromAxisAngle(this.eje, l / r)); }
@@ -711,7 +732,7 @@ export class MaquinaPinball {
       this.halo(X(b.x), 0.3, Z(b.y), 3.2, b.rota * 0.8, b.rota * 0.16, b.rota * 0.1);
     } else {
       m.estela.forEach((e, i) => { const a = (i + 1) / m.estela.length; this.halo(X(e.x), y - 0.05, Z(e.y), 0.32 + a * 0.4, a * 0.42, a * 0.3, a * 0.12); });
-      this.halo(X(b.x), y, Z(b.y), 1.5, 0.5, 0.44, 0.34);
+      this.halo(X(b.x), y, Z(b.y), 1.5, 0.5 * this.tenue, 0.44 * this.tenue, 0.34 * this.tenue);
     }
     if (this.luzGolpe.intensity > 0) this.luzGolpe.intensity = Math.max(0, this.luzGolpe.intensity - dt * 70);
     for (const p of m.particulas) {
