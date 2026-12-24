@@ -1,4 +1,5 @@
 import * as React from "react";
+import { cadaRato } from "../lib/latido.js";
 import { Link, useSearchParams } from "react-router";
 import { BookOpenIcon, LockIcon } from "lucide-react";
 import { LightShell } from "../components/layout/LightShell.jsx";
@@ -170,6 +171,17 @@ function useCalma() {
     };
   }, []);
   return calma;
+}
+
+// Destello que recorre el oro cada 8 s. Se lanza solo cuando toca: como animación sin fin de CSS obligaba a rehacer
+// la página en todos los fotogramas aunque el destello no se viera
+function BrilloCamino({ camino }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => cadaRato(8000, 2000, () => {
+    if (!ref.current?.checkVisibility()) return;
+    ref.current.animate([{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: 0.11 }, { opacity: 1, offset: 0.86 }, { offsetDistance: "100%", opacity: 0 }], 2240);
+  }), []);
+  return <span ref={ref} className="rc-brillo-camino" style={{ offsetPath: `path("${camino}")` }} aria-hidden="true" />;
 }
 
 export default function RutaPage() {
@@ -627,7 +639,7 @@ export default function RutaPage() {
                     <Recorrido forma={forma} pts={pts} hechas={oroHasta} alcanzada={alcanzada} alto={alto} soloBruma />
                     <Sendero nivel={lv.key} idx={idx} pts={pts} forma={forma} alto={alto} hechas={oroHasta} alcanzada={alcanzada} iActual={iActual} trazando={enFiesta && fiesta.fase === "trazo" ? fiesta.i : -1} />
                     {/* Destello que recorre el oro de vez en cuando */}
-                    {alcanzada && (iActual >= 0 || idx === mods.indexOf(modActual) - 1) && <span className="rc-brillo-camino" style={{ offsetPath: `path("${trazado(pts, oroHasta, forma)}")` }} aria-hidden="true" />}
+                    {alcanzada && (iActual >= 0 || idx === mods.indexOf(modActual) - 1) && <BrilloCamino camino={trazado(pts, oroHasta, forma)} />}
                     {/* Sombras de contacto de lo que está de pie (medallones y pabellón): elipses en el suelo, opuestas a la luz */}
                     {pts.map(([x, y], i) => (
                       <span key={`s${i}`} className={`r3-sombra ${i === paradas ? "templo" : ""}`} style={{ left: x, top: y }} aria-hidden="true" />

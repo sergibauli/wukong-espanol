@@ -15,6 +15,13 @@
 - Bienvenida de las cuentas nuevas (< 30 min): `components/bienvenida/` (`Bienvenida.jsx` = preguntas, `EscenaViaje.jsx` = capas de los mundos de la Ruta en CSS 3D, `Pasaporte.jsx`), diferida desde `RutaPage.jsx`; estilos `v34-marco-bienvenida.css`. Para verla en local: `window.Clerk={user:{createdAt:new Date().toISOString()}}` antes de cargar y sin `ai-espanol:onboarded`.
 - Diseño v3: clases `ui-*` de `src/styles/modern.css` para pantallas nuevas (Inicio, Campus, Generador de exámenes, Profesores).
 
+## Fluidez en reposo (vale para todas las secciones)
+- `src/lib/latido.js`: un solo reloj (~30 por segundo, y menos si el equipo va justo) para lo que se mueve solo: seda, nieve, partículas y objetos 3D sin tocar. Un adorno nuevo usa `pedirLatido(fn)` / `soltarLatido(fn)`, no su propio `requestAnimationFrame`; un destello de vez en cuando, `cadaRato(ms, primera, fn)`.
+- Una sola animación CSS sin fin dentro de un `<svg>` o que cambie algo que no sea transform/opacity obliga a rehacer la página 60 veces por segundo. Las busca `node scripts/calidad/animaciones-caras.cjs --base URL /ruta …` (tiene que decir «ninguna»).
+- `src/lib/webglSuave.js`: compila sombreadores y descodifica texturas sin parar la pantalla. El motor 3D (`tres/motor.js`) solo pide el registro de los sombreadores en desarrollo.
+- Las poses del mono de la Ruta se pintan una vez con `scripts/ruta/mono/generar.cjs` → `public/mono/ruta/` (repetir si cambian `public/mono/*.webp` o `POSES`).
+- `node scripts/calidad/recorrido-marco.cjs --base URL [--salida DIR]`: recorrido del alumno por acceso, Ruta, menú, buscador, ajustes, diagnóstico (con recarga a mitad) y Mi progreso.
+
 ## Fondo vivo (seda) de toda la web
 - `src/components/layout/sedaViva.js`, puesto por `FondoV18` (`DecoV18.jsx`): un solo lienzo WebGL para toda la app que se muda de caja al cambiar de pantalla. Seda con nubes y greca en hilo de oro; el puntero la alumbra, cada toque lanza una onda y el desplazamiento la agita. Tinte por sección en `TINTES`; en `TAPADO` van las rutas con paisaje propio (ahí se para).
 - Se para con la pestaña oculta, baja calidad y ritmo si el equipo va lento, y no arranca con movimiento reducido o sin WebGL: queda la laca con greca de siempre.

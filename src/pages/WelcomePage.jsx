@@ -1,4 +1,5 @@
 import * as React from "react";
+import { cadaRato } from "../lib/latido.js";
 import { Navigate, useNavigate } from "react-router";
 import { useAppAuth } from "../lib/auth.jsx";
 import { SelectorIdioma } from "../components/ui/SelectorIdioma.jsx";
@@ -39,6 +40,15 @@ function verPuerta() {
 
 // Marca grande: «Wukong» en oro, el bastón que se despliega y el sello 悟空
 function MarcaWukong() {
+  const palabra = React.useRef(null);
+  // Destello que recorre las letras. Mover un degradado recortado en texto obliga a rehacer la página en cada fotograma:
+  // en el teléfono pasa la mitad de veces
+  React.useEffect(() => cadaRato(window.matchMedia("(max-width: 1023px)").matches ? 11000 : 5500, 1400, () => {
+    if (prefiereQuietud()) return;
+    [...(palabra.current?.children || [])].forEach((letra, i) =>
+      letra.animate(["100% 0", "0% 0", "100% 0"].map((backgroundPosition) => ({ backgroundPosition, easing: "ease-in-out" })), { duration: 3300, delay: i * 120 }),
+    );
+  }), []);
   return (
     <div className="mw" translate="no" role="img" aria-label="Wukong Español · 悟空西语">
       <span className="mw-halo" aria-hidden="true" />
@@ -46,7 +56,7 @@ function MarcaWukong() {
         <span>悟</span>
         <span>空</span>
       </span>
-      <span className="mw-palabra" aria-hidden="true">
+      <span className="mw-palabra" aria-hidden="true" ref={palabra}>
         {"WUKONG".split("").map((letra, indice) => (
           <span key={indice} className="mw-letra" style={{ "--i": indice }} data-l={letra}>
             {letra}

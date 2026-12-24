@@ -99,11 +99,12 @@
 /* Sombra del grueso del muro sobre lo que hay detrás: da fondo al arco */
 .mk34-vista-canto { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(58, 26, 8, .6) 13%, transparent 25% 75%, rgba(58, 26, 8, .6) 87%), linear-gradient(180deg, rgba(58, 26, 8, .5) 10%, transparent 21%); }
 .mk34-grullas { left: 0; top: 0; animation: mk34-bandada 24s linear infinite; }
-.mk34-grullas svg {
-  position: absolute; width: calc(var(--u) * (15 - var(--i))); fill: #4a2a1c; overflow: visible;
+.mk34-grullas svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #4a2a1c; overflow: visible; }
+.mk34-grullas i {
+  position: absolute; width: calc(var(--u) * (15 - var(--i))); aspect-ratio: 40 / 24;
   left: calc(var(--u) * var(--i) * -13); top: calc(var(--u) * (var(--i) * 5 - 7 * abs(var(--i) - 1)));
 }
-.mk34-grullas .ala { transform-origin: 0 0; animation: mk34-aletea 1.5s ease-in-out calc(var(--i) * -.27s) infinite alternate; }
+.mk34-grullas .alas { animation: mk34-aletea 1.5s ease-in-out calc(var(--i) * -.27s) infinite alternate; }
 @keyframes mk34-aletea { from { transform: scaleY(1.25); } to { transform: scaleY(-.7); } }
 @keyframes mk34-bandada {
   0% { transform: translate(calc(var(--u) * -150), calc(var(--u) * 62)) scale(.7); }

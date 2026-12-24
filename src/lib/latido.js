@@ -49,3 +49,12 @@ export function soltarLatido(fn) {
 
 /** ¿Pantalla de móvil o tableta? Ahí los adornos van a 30 imágenes por segundo; en PC, los que lucen más conservan 60. */
 export const esMovilLigero = () => window.matchMedia("(max-width: 1023px)").matches;
+
+/** Repite `fn` cada `cada` ms (la primera, a los `primera`) mientras la pestaña está a la vista. Devuelve cómo pararlo. */
+export function cadaRato(cada, primera, fn) {
+  let reloj = setTimeout(function vuelta() {
+    if (!document.hidden) fn();
+    reloj = setTimeout(vuelta, cada);
+  }, primera);
+  return () => clearTimeout(reloj);
+}

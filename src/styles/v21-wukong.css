@@ -29,8 +29,8 @@
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 3px 0 #6e0717) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
-  animation: mw-letra 0.9s calc(0.25s + var(--i) * 0.08s) cubic-bezier(0.2, 1.4, 0.4, 1) backwards,
-    mw-brillo 5.5s calc(1.4s + var(--i) * 0.12s) ease-in-out infinite;
+  animation: mw-letra 0.9s calc(0.25s + var(--i) * 0.08s) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  background-position: 100% 0; /* el destello lo lanza MarcaWukong (WelcomePage.jsx) de vez en cuando */
 }
 
 /* Bastón dorado 金箍棒 con topes de laca roja */
@@ -147,7 +147,7 @@ html body .light-page.v18 .side-nav .side-brand.v18-marca { display: flex !impor
   background: linear-gradient(100deg, #c8901e 0%, #f2c14e 30%, #fff6cf 45%, #f2c14e 60%, #c8901e 100%); background-size: 300% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 0 #4f0612) drop-shadow(0 0 10px rgba(255, 200, 90, .45));
-  animation: mw-brillo 6s 1s ease-in-out infinite;
+  background-position: 100% 0; animation: mw-brillo 6s 1s ease-in-out 2;
 }
 .v21-nombre__cinta {
   display: flex; align-items: baseline; gap: 6px; margin-top: 4px; padding: 4px 14px 5px;
