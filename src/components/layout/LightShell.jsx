@@ -23,7 +23,7 @@ import { IconoMaterial } from "../app/IconoMaterial.jsx";
 import { BarraNavegacionApp, HojaMasApp, MenuDesbordamiento, TirarParaRecargar, BotonContinuar, SECCIONES_MAS, useElevacionBarra } from "../app/CapaApp.jsx";
 import { SnackbarApp } from "../app/Snackbar.jsx";
 import { iniciarOndaTactil } from "../app/ondaTactil.js";
-import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado } from "./marco.js";
+import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado, Ranura } from "./marco.js";
 import { TITULO_RAIZ } from "./destinos.js";
 import { MarcoLateral } from "./MarcoLateral.jsx";
 import { MarcoBarra } from "./MarcoBarra.jsx";
@@ -385,6 +385,7 @@ export function LightShell({ children, legacy = false, stage = false }) {
             <LogOutIcon size={18} strokeWidth={2.6} />
             <span>Salir</span>
           </button>
+          <Ranura nombre="mono" />
           <MenuDesbordamiento />
         </div>
         <Guirnalda />
