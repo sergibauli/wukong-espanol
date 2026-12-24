@@ -1,5 +1,5 @@
 // Prueba de integración y de velocidad de las rutas, en PC y móvil, sobre la web compilada.
-// Uso: node scripts/calidad/integracion.cjs [--salida DIR] [--solo pc|movil] [--hilos 3] [--clics 8] [--base URL] sección… | /ruta…
+// Uso: node scripts/calidad/integracion.cjs [--salida DIR] [--solo pc|movil] [--hilos 3] [--clics 8] [--base URL] [--sin-gl] sección… | /ruta…
 // Servidor: scripts/calidad/servidor-compilado.sh. Los ms son de CPU del hilo principal (threadTicks): no cambian
 // apenas porque corran varias páginas a la vez. En móvil ×4, como un teléfono modesto. Sin argumentos lista las secciones.
 const { chromium } = require("playwright");
@@ -17,6 +17,7 @@ const LIMITE = { bloqueo: 1500, reposo: 45, desborde: 0 };
 const arg = process.argv.slice(2);
 const opcion = (n, d) => { const i = arg.indexOf(n); return i < 0 ? d : arg.splice(i, 2)[1]; };
 const salida = opcion("--salida"), solo = opcion("--solo"), hilos = +opcion("--hilos", 3), nclics = +opcion("--clics", 8);
+const iGl = arg.indexOf("--sin-gl"), sinGl = iGl >= 0; if (sinGl) arg.splice(iGl, 1); // mide solo el código: sin tarjeta gráfica, lo que tarda la simulada tapa lo demás (las piezas 3D salen con su imagen de reserva)
 const base = opcion("--base", "http://127.0.0.1:5200/#");
 const rutas = [...new Set(arg.flatMap((a) => SECCIONES[a] || (a.startsWith("/") ? [a] : [])))];
 if (!rutas.length) { console.error("Secciones: " + Object.keys(SECCIONES).join(" ")); process.exit(2); }
@@ -37,6 +38,7 @@ async function medir(nav, ruta, t) {
     new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__largas.push(e.duration))).observe({ type: "longtask", buffered: true });
     addEventListener("unhandledrejection", (e) => console.error("PROMESA SIN CONTROLAR: " + (e.reason?.stack || e.reason)));
   }, puerta);
+  if (sinGl) await ctx.addInitScript(() => { for (const C of [HTMLCanvasElement, window.OffscreenCanvas]) { if (!C) continue; const pide = C.prototype.getContext; C.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : pide.call(this, t, ...a); }; } });
   const p = await ctx.newPage(), errores = new Set(); let kb = 0;
   await p.route(FUERA, (r) => r.abort());
   p.on("dialog", (d) => d.dismiss().catch(() => {}));
