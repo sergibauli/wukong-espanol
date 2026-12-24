@@ -17,13 +17,13 @@ const TAPAR = () => { // nada de «DELE», «IA» ni la barra de la clave en el 
   for (const [nombre, k] of Object.entries(CLIPS)) {
     if (solo.length && !solo.includes(nombre)) continue;
     const t0 = Date.now(), [w, h] = k.tam || [820, 1180], ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: k.dpr || 2, hasTouch: true });
-    await ctx.route(/deepseek\.com|workers\.dev|clerk/, (x) => x.abort());
+    await ctx.route(/deepseek\.com|workers\.dev|clerk\.accounts/, (x) => x.abort());
     if (!k.fuera) await ctx.addInitScript(() => { sessionStorage.setItem('dele_auth', 'true'); sessionStorage.setItem('dele_expiry', String(Date.now() + 36e6)); });
     await ctx.addInitScript(() => { sessionStorage.setItem('mono-fab-pista', '1'); window.__animVistas = new WeakMap(); });
     if (!k.vacio) await ctx.addInitScript({ path: path.join(R, '../herramientas/semilla-progreso.js') });
     if (k.antes) await ctx.addInitScript(k.antes);
     const p = await ctx.newPage(); p.on('pageerror', (e) => console.log(nombre, 'ERR', e.message.slice(0, 120)));
-    await p.clock.install(); await p.goto('http://127.0.0.1:5190/#' + k.ruta); await p.waitForTimeout(k.espera || 7000);
+    await p.clock.install(); await p.goto('http://127.0.0.1:5190/#' + k.ruta); await p.waitForFunction((s) => document.querySelector(s), k.lista || '#root *', { timeout: 40000 }); await p.waitForTimeout(k.espera || 7000);
     await p.evaluate(TAPAR); if (k.prepara) await k.prepara(p); await p.waitForTimeout(300);
     const dir = path.join(R, 'capturas', nombre); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     await p.clock.pauseAt(new Date(Date.now() + 1500)); let n = 0;
