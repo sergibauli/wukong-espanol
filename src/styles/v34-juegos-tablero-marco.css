@@ -10,12 +10,10 @@
   position: fixed; inset: 0; z-index: 900; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
   height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; user-select: none; -webkit-user-select: none;
   color: var(--jt-papel); background: radial-gradient(120% 80% at 50% 35%, #5c0f1c 0%, #33080f 55%, #1a0408 100%);
-  animation: jt34Entra .28s var(--jt-curva) both;
 }
 .jt34--noche { background: radial-gradient(120% 80% at 50% 30%, #1d2a4d 0%, #0d1530 55%, #060a1a 100%); }
 .jt34--jade { background: radial-gradient(120% 80% at 50% 35%, #14432f 0%, #0a2a1d 55%, #051710 100%); }
 .jt34--tinta { background: radial-gradient(120% 80% at 50% 35%, #43342a 0%, #261b15 55%, #130c09 100%); }
-@keyframes jt34Entra { from { opacity: 0; transform: scale(1.015); } }
 
 .jt34-cab {
   position: relative; z-index: 5; display: flex; align-items: center; gap: 10px; min-height: 56px; box-sizing: border-box;
