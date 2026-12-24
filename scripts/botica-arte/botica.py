@@ -275,41 +275,93 @@ def degradado(cs, tinta=0):
         lad = m.mate('MULTIPLY', m.rampa(z, [(cs[0][0], 0.), (cs[1][0], 1.)]), tinta)
         col = m.n('MixRGB', {0: lad, 1: col, 2: m.n('MixRGB', {0: 1., 1: col, 2: m.rampa(v, [(.36, .3), (.5, .95), (.66, 1.9)])}, blend_type='MULTIPLY').outputs[0]}).outputs[0]
     m.n('OutputMaterial', {0: m.n('Emission', {0: col, 1: 1.}).outputs[0]}); return m.m
-def cielo():
+MUNDOS = {  # cielo de abajo arriba · astro (color, x, z, radio, halo) · montes (alto, niebla) · agua (oscura, clara, brillo)
+    'A1': ([(0, '#ffe2a0'), (.34, '#ffc98a'), (.58, '#8fd2b4'), (1, '#1f7f86')], ('#fff3c4', -1.6, 1.5, 1.05, '#fff0b0'), [('#8cc7a4', '#ffe3ac'), ('#5cab86', '#e6e2a4'), ('#2f8465', '#a9d3a0'), ('#175a44', '#6fb48a'), ('#0a3529', '#2f7f5c')], ('#2c8a7c', '#9fdcc0', '#fff0b0')),
+    'A2': ([(0, '#e8a07c'), (.36, '#a3629a'), (.6, '#3f3f8c'), (1, '#101a4a')], ('#ffe0a6', 2.5, 2.5, 1.4, '#ffe0a6'), [('#6f6aa3', '#d9a2a0'), ('#4b5490', '#b288a4'), ('#2f4274', '#80709c'), ('#1a2c56', '#4f5583'), ('#0c1834', '#27345e')], ('#1b2a55', '#3d4a80', '#ffd79a')),
+    'B1': ([(0, '#eef3f2'), (.36, '#c2d9e6'), (.62, '#6f9fc6'), (1, '#1d4a86')], ('#ffffff', 2.2, 2.4, 1.15, '#f2fbff'), [('#a9c4d8', '#f4f8f8'), ('#7199ba', '#e4eef2'), ('#3f6c98', '#c4d9e4'), ('#1f4672', '#8fb2cc'), ('#0d2748', '#4d7ba3')], ('#5f8fb4', '#d9ebf2', '#ffffff')),
+    'B2': ([(0, '#ffd070'), (.3, '#ff8a3c'), (.6, '#b4263a'), (1, '#3a0d3c')], ('#ffe9a0', .1, 1.5, 1.75, '#ffd060'), [('#c8553e', '#ffc06a'), ('#99303a', '#f58d4a'), ('#6b1c38', '#d0573c'), ('#431232', '#8f2c3a'), ('#220a22', '#5a1a34')], ('#5c1832', '#c4503a', '#ffdf80')),
+}
+def suave(ps, n=10):
+    # Catmull-Rom por los puntos dados
+    P = [Vector(p) for p in (ps[0], *ps, ps[-1])]; q = []
+    for i in range(1, len(P)-2):
+        a, b, c, d = P[i-1:i+3]
+        for j in range(n): t = j/n; q.append(tuple(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)))
+    return q+[tuple(P[-1])]
+def bambu():
+    # bosque de cañas a los dos lados
+    ca = [degradado([(0, a), (1, b)]) for a, b in (('#0b3d2a', '#1f7a4c'), ('#115238', '#3c9a5c'), ('#1d6b48', '#74bd72'))]; random.seed(4)
+    for i in range(26):
+        lado = 1 if i % 2 else -1; f = i/26; x = lado*random.uniform(2.4+.5*f, 4.9); y = 4-f*3; r = .05+.1*f; m = ca[min(2, int((1-f)*3))]; inc = random.uniform(-.018, .018); z = -5.2
+        while z < 5.4:
+            h = random.uniform(.75, .95); cil(x+inc*(z+5), y, z+h/2, r, h-.035, m, 'Z', .015); z += h
+            if random.random() < .6 and z > -1.5:
+                for k in range(5):
+                    a = random.uniform(-.9, .5)-(1.57 if lado > 0 else 1.57)*0; L = random.uniform(.5, .95); d = -lado if random.random() < .7 else lado
+                    q = Vector((x+inc*(z+5), y-.1, z)); e = q+Vector((d*L*math.cos(a), 0, L*math.sin(a)-.12)); n = Vector((-(e-q).z, 0, (e-q).x)).normalized()*.075; c = q.lerp(e, .4)
+                    me = D.meshes.new('h'); me.from_pydata([tuple(q), tuple(c+n), tuple(e), tuple(c-n)], [], [(0, 1, 2, 3)]); o = D.objects.new('h', me); C.collection.objects.link(o); me.materials.append(m)
+def tejadillo(px, y, z, w, h, mat, filo):
+    pts = [(-w, .1), (-w*.9, 0), (w*.9, 0), (w, .1), (w*.8, h*.38), (w*.62, h), (-w*.62, h), (-w*.8, h*.38)]
+    for esc, m, yy in ((1.0, filo, y), (.965, mat, y-.02)):
+        me = D.meshes.new('t'); me.from_pydata([(px+a*esc, yy, z+b*esc+(.02 if esc < 1 else 0)) for a, b in pts], [], [tuple(range(8))]); o = D.objects.new('t', me); C.collection.objects.link(o); me.materials.append(m)
+def palacio():
+    # la Ciudad Prohibida a contraluz: salón central y dos alas
+    m, c, fi, lu = degradado([(0, '#2a0a22'), (1, '#57142c')]), degradado([(0, '#4a1022'), (1, '#8a2430')]), emite('#ffc860', 1.), emite('#ffd27a', 1.5)
+    for px, w, z, y in ((-3.5, 1.25, -2.9, 2.6), (3.5, 1.25, -2.9, 2.6), (0, 2.3, -2.75, 2.4)):
+        alto = .75 if w > 2 else .5; caja(px, y+.1, z-.75, w*1.75, .05, .5, m, 0); caja(px, y, z, w*1.5, .05, alto+.3, c, 0); n = 9 if w > 2 else 5
+        for k in range(n): caja(px+(k-(n-1)/2)*w*1.4/n, y-.05, z-.03, w*.085, .02, alto*.62, lu, 0)
+        tejadillo(px, y-.1, z+alto*.5, w*1.08, .5, m, fi)
+        if w > 2: caja(px, y, z+1.02, w*1.05, .05, .36, c, 0); [caja(px+(k-3)*.29, y-.05, z+1.0, .13, .02, .2, lu, 0) for k in range(7)]; tejadillo(px, y-.1, z+1.16, w*.82, .62, m, fi)
+    for k in range(5): caja(0, 2.2-.02*k, -3.5-.1*k, 3+.5*k, .02, .05, fi if k % 2 == 0 else m, 0)
+def pinar():
+    # pino de tinta sobre un peñasco, barca y grullas
+    t = degradado([(0, '#08192e'), (1, '#1d3f63')]); random.seed(9)
+    for ps, g in (([(-5.2, 2, -4.4), (-4.1, 2, -2.9), (-3.9, 2, -1.3), (-3.0, 2, -.1), (-2.7, 2, 1.0), (-1.5, 2, 1.5)], .13), ([(-3.9, 2, -1.3), (-4.6, 2, -.2), (-4.8, 2, .8)], .08), ([(-3.4, 2, -.6), (-2.4, 2, -.7), (-1.7, 2, -.4)], .06), ([(-2.8, 2, .7), (-3.5, 2, 1.5), (-3.6, 2, 2.0)], .06)):
+        q = suave(ps); bolas([(x, y, z, g*(1.25-.75*i/len(q)), (1, 1, 1.6)) for i, (x, y, z) in enumerate(q)], t); curva(q, g*.72, t)
+    for x, z, w in ((-1.5, 1.6, 1.0), (-2.9, 1.3, .8), (-4.7, .9, .9), (-1.7, -.35, .9), (-3.7, 2.1, 1.0), (-2.5, 2.3, .6)):
+        for k in range(130): a = random.uniform(.1, 3.04); L = random.uniform(.18, .36); u = random.uniform(-1, 1); x0 = x+u*w; z0 = z+random.uniform(-.08, .16)*(1-u*u); curva([(x0, 1.9, z0), (x0+L*math.cos(a), 1.9, z0+L*math.sin(a)*.75)], .014, t)
+    for x, z, e in ((.7, 3.4, .6), (1.5, 2.9, .42), (-.1, 2.8, .34)):
+        b = emite('#ffffff', 1.)
+        for ps, g in (([(x-e*1.1, 1.8, z+e*.2), (x-e*.55, 1.8, z+e*.5), (x, 1.8, z)], .05), ([(x, 1.8, z), (x+e*.4, 1.8, z+e*.62), (x+e*1.1, 1.8, z+e*.5)], .05), ([(x-e*.75, 1.8, z-e*.28), (x-e*.3, 1.8, z-.02), (x+e*.2, 1.8, z), (x+e*.7, 1.8, z+e*.12)], .075)):
+            q = suave(ps); bolas([(X_, Y_, Z_, g*e*2*math.sin(math.pi*(.12+.8*i/len(q)))+.004, (1.5, 1, 1)) for i, (X_, Y_, Z_) in enumerate(q)], b)
+    curva([(1.2, 1.5, -4.15), (1.7, 1.5, -4.35), (2.6, 1.5, -4.35), (3.2, 1.5, -4.1)], .09, t); caja(2.2, 1.5, -4.12, .7, .05, .3, t, .02); bola(1.55, 1.5, -4.0, .1, emite('#ffce7a', 1.5))
+def cielo(k='A2'):
     # 10 × 10. Noche tras la puerta: luna, cinco cordilleras con niebla, pagoda encendida y agua
     from mathutils import noise as N
     nueva(); C.scene.render.film_transparent = False; mundo(0); random.seed(7)
-    caja(0, 9, 0, 12, .01, 12, degradado([(.0, '#e8a07c'), (.36, '#a3629a'), (.6, '#3f3f8c'), (1, '#101a4a')]), 0)
-    for i in range(130): bola(random.uniform(-5, 5), 8.8, random.uniform(0, 5), random.uniform(.007, .022), emite('#fff2d8', 1.2))
-    X, Z = 2.5, 2.5
+    cie, (ast, X, Z, R, hal), cs, (a0, a1, a2) = MUNDOS[k]
+    caja(0, 9, 0, 12, .01, 12, degradado(cie), 0)
+    for i in range(130 if k == 'A2' else 0): bola(random.uniform(-5, 5), 8.8, random.uniform(0, 5), random.uniform(.007, .022), emite('#fff2d8', 1.2))
     O.mesh.primitive_plane_add(size=9, location=(X, 8.4, Z), rotation=(math.pi/2, 0, 0)); m = M('halo')
     g = m.mate('POWER', m.n('TexGradient', {0: m.n('Mapping', {0: m.n('TexCoord').outputs['Object'], 'Scale': (.25, .25, .25)}).outputs[0]}, gradient_type='SPHERICAL').outputs[1], 2.2)
-    m.n('OutputMaterial', {0: m.n('MixShader', {0: m.mate('MULTIPLY', g, .95), 1: m.n('BsdfTransparent').outputs[0], 2: m.n('Emission', {0: srgb('#ffe0a6'), 1: 1.}).outputs[0]}).outputs[0]}); pon(m.m)
-    m = M('luna'); r = m.ruido(m.pos((1, 1, 1), (3, 1, 2)), .9, 7, .6); m.n('OutputMaterial', {0: m.n('Emission', {0: m.rampa(r, [(.38, '#e9c98c'), (.55, '#ffeec2'), (.7, '#fffaea')]), 1: 1.05}).outputs[0]}); cil(X, 8.2, Z, 1.4, .001, m.m, bis=0)
-    cs = [('#6f6aa3', '#d9a2a0'), ('#4b5490', '#b288a4'), ('#2f4274', '#80709c'), ('#1a2c56', '#4f5583'), ('#0c1834', '#27345e')]
-    for k, (alto, niebla) in enumerate(cs):
-        base = 1.0-k*.95; vs, fs, n = [], [], 500
+    m.n('OutputMaterial', {0: m.n('MixShader', {0: m.mate('MULTIPLY', g, .95), 1: m.n('BsdfTransparent').outputs[0], 2: m.n('Emission', {0: srgb(hal), 1: 1.}).outputs[0]}).outputs[0]}); pon(m.m)
+    m = M('luna'); r = m.ruido(m.pos((1, 1, 1), (3, 1, 2)), .9, 7, .6); m.n('OutputMaterial', {0: m.n('Emission', {0: m.rampa(r, [(.38, '#e9c98c'), (.55, '#ffeec2'), (.7, '#fffaea')] if k == 'A2' else [(0, ast), (1, ast)]), 1: 1.05}).outputs[0]}); cil(X, 8.2, Z, R, .001, m.m, bis=0)
+    for k_, (alto, niebla) in enumerate(cs):
+        base = 1.0-k_*.95-(.5 if k == 'B2' else 0); vs, fs, n = [], [], 500
         for i in range(n+1):
-            x = -6+12*i/n; h = base+(1.9-.22*k)*abs(N.noise((x*.42+k*7.7, k*3.1, 0)))**.8*1.7+.22*N.noise((x*2.2, k, 4))+.05*N.noise((x*9, k, 2))-.12
-            if k > 2: h += .06*max(0, math.sin(x*38+k))*abs(N.noise((x*3, 1, k)))*2
-            vs += [(x, 7-k, -5.5), (x, 7-k, h)]
+            x = -6+12*i/n; h = base+(1.9-.22*k_)*abs(N.noise((x*.42+k_*7.7, k_*3.1, 0)))**.8*1.7+.22*N.noise((x*2.2, k_, 4))+.05*N.noise((x*9, k_, 2))-.12
+            if k_ > 2: h += .06*max(0, math.sin(x*38+k_))*abs(N.noise((x*3, 1, k_)))*2
+            vs += [(x, 7-k_, -5.5), (x, 7-k_, h)]
         for i in range(n): fs.append((2*i, 2*i+2, 2*i+3, 2*i+1))
         me = D.meshes.new('m'); me.from_pydata(vs, [], fs); o = D.objects.new('m', me); C.collection.objects.link(o)
         t = (base+5.5-1.0)/(max(v[2] for v in vs)+5.5); me.materials.append(degradado([(max(0, t-.10), niebla), (min(.99, t+.17), alto)], .85))
     # pagoda de cinco pisos sobre la cordillera cercana
     px, pz = -2.75, -1.35; tej = liso('#0d1430', .9); tej = degradado([(0, '#0d1532'), (1, '#1b2750')]); lu = emite('#ffb648', 1.5)
-    for q in range(5):
+    if k == 'A1': bambu()
+    if k == 'B1': pinar()
+    if k == 'B2': palacio()
+    for q in range(5 if k == 'A2' else 0):
         w = 1.25-q*.17; z = pz+q*.62; caja(px, 2.6, z, w*.62, .1, .4, tej, 0)
         for v in range(-1, 2): caja(px+v*w*.18, 2.5, z, w*.11, .02, .24, lu, 0)
         pts = [(px-w*.8, z+.27), (px-w*.5, z+.24), (px-w*.3, z+.38), (px+w*.3, z+.38), (px+w*.5, z+.24), (px+w*.8, z+.27), (px+w*.56, z+.17), (px-w*.56, z+.17)]
         me = D.meshes.new('t'); me.from_pydata([(a, 2.4, b) for a, b in pts], [], [tuple(range(8))]); o = D.objects.new('t', me); C.collection.objects.link(o); me.materials.append(tej)
-    caja(px, 2.5, pz+5*.62-.05, .05, .02, .55, tej, 0)
+    if k == 'A2': caja(px, 2.5, pz+5*.62-.05, .05, .02, .55, tej, 0)
     # el río recoge la luna y las luces de la orilla
     w = M('rio'); v = w.pos((.35, 1, 5)); n = w.ruido(v, 2.2, 5, .6); x = w.n('SeparateXYZ', {0: w.n('TexCoord').outputs['Object']}).outputs[0]
     br = w.mate('MULTIPLY', w.rampa(w.mate('ABSOLUTE', w.mate('SUBTRACT', x, X), 0), [(0, 1.), (.35, 0.)]), w.rampa(n, [(.5, 0.), (.62, 1.)]))
-    w.n('OutputMaterial', {0: w.n('Emission', {0: w.n('MixRGB', {0: br, 1: w.rampa(n, [(.35, '#1b2a55'), (.7, '#3d4a80')]), 2: srgb('#ffd79a')}).outputs[0], 1: 1.}).outputs[0]}); caja(0, 1.9, -5.0, 12, .01, 1.9, w.m, 0)
-    for i in range(18): caja(random.uniform(-4.8, 1.0), 1.6, -4.02+random.uniform(0, .16), .07, .02, .07, lu, 0)
-    orto(10, 1000, 1000); saca('cielo', 32, 0, 'Standard')
+    w.n('OutputMaterial', {0: w.n('Emission', {0: w.n('MixRGB', {0: br, 1: w.rampa(n, [(.35, a0), (.7, a1)]), 2: srgb(a2)}).outputs[0], 1: 1.}).outputs[0]}); caja(0, 1.9, -5.0, 12, .01, 1.9, w.m, 0)
+    for i in range(18 if k == 'A2' else 0): caja(random.uniform(-4.8, 1.0), 1.6, -4.02+random.uniform(0, .16), .07, .02, .07, lu, 0)
+    orto(10, 1000, 1000); saca('cielo-'+k, 32, 0, 'Standard')
 def aro():
     # la puerta de luna: aro de ébano con filetes de oro y ocho nubes
     nueva(); mundo(.4, '#151a3a', '#ffdfa8'); luz('AREA', (-5, -9, 8), 1300, '#ffdca0', 4); luz('AREA', (6, -8, -5), 420, '#8ea6ff', 5); l = laton(.16)
@@ -369,5 +421,5 @@ def puerta():
     for s in (1, -1): bola(1.75+s*.14, -.5, .16, .06, liso('#140a08', .1)); voluta(1.75+s*.3, -.22, .3, .16, s, l, .2)
     toro(1.75, -.5, -.42, .42, .065, l)
     orto(5, 700, 1260); saca('puerta', 64, .45)
-F = {'puerta': puerta, **{'cajon-'+k: (lambda k=k: cajon(k)) for k in (*LACA, 'ebano')}, **{'abierto-'+k: (lambda k=k: abierto(k)) for k in LACA}, 'etiqueta': etiqueta, 'placa': placa, 'anilla': anilla, 'armario': armario, 'papel': hojapapel, 'laton': placaBoton, 'mortero': mortero, 'tarro': tarro, 'fondo': interior, 'cielo': cielo, 'aro': aro, 'rama': rama, 'farol': farol3, 'pincel': pincel}
+F = {'puerta': puerta, **{'cajon-'+k: (lambda k=k: cajon(k)) for k in (*LACA, 'ebano')}, **{'abierto-'+k: (lambda k=k: abierto(k)) for k in LACA}, 'etiqueta': etiqueta, 'placa': placa, 'anilla': anilla, 'armario': armario, 'papel': hojapapel, 'laton': placaBoton, 'mortero': mortero, 'tarro': tarro, 'fondo': interior, **{'cielo-'+k: (lambda k=k: cielo(k)) for k in MUNDOS}, 'aro': aro, 'rama': rama, 'farol': farol3, 'pincel': pincel}
 for p in PIEZAS: F[p]()

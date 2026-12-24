@@ -13,6 +13,7 @@ const PIEZAS = [
 export const piezaDe = (tema) => (tema && PIEZAS.find(([re]) => re.test(tema))?.[1]) || "campana";
 const VISTAS = 36, LADO = 6;
 const foto = (n) => `./theme/botica/piezas/${n}.webp`;
+export const fotoDe = (tema) => foto(piezaDe(tema));
 
 /** Figurita quieta, para los cajones de temas. */
 export const PiezaFoto = ({ tema }) => <img className="bt34-pieza" src={foto(piezaDe(tema))} alt="" aria-hidden="true" draggable="false" loading="lazy" onError={(ev) => (ev.currentTarget.style.visibility = "hidden")} />;
@@ -20,6 +21,11 @@ export const PiezaFoto = ({ tema }) => <img className="bt34-pieza" src={foto(pie
 /** Figurita que da una vuelta al salir del cajón; se puede girar con el dedo o el ratón. */
 export function PiezaViva({ tema }) {
   const n = piezaDe(tema), caja = React.useRef(null), mando = React.useRef({});
+  // Si lo trae Wukong volando, aparece cuando él llega (se decide al nacer para que no se repita la entrada)
+  React.useLayoutEffect(() => {
+    const t = caja.current.parentElement;
+    if (t.closest(".bt34")?.dataset.vuela != null) t.dataset.llega = "";
+  }, []);
   React.useEffect(() => {
     const el = caja.current, m = (mando.current = { vista: 0, marco: 0 });
     let vivo = true;

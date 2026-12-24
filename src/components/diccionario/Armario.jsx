@@ -8,6 +8,7 @@ import { temaZh } from "../../lib/temasDiccionario.js";
 // filas de entrada: [{ titulo: [es, zh], nota? }, { cajones: [entrada…] }, { temas: [{ tema, niveles, n }…] }, { ancho: nodo, alto }]
 const ALFABETO = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
 const ALTO_TITULO = 50;
+const ALTO_MUNDO = 118; // rótulo de nivel con el paisaje de su mundo
 
 /** Pasa bloques (listas largas) a baldas de `cols` cajones con su posición. */
 function baldas(bloques, cols, altoCajon, altoTema) {
@@ -15,7 +16,7 @@ function baldas(bloques, cols, altoCajon, altoTema) {
   let y = 0;
   const pon = (f, alto) => (filas.push({ ...f, y, alto }), (y += alto));
   for (const b of bloques) {
-    if (b.titulo) pon({ titulo: b.titulo }, ALTO_TITULO);
+    if (b.titulo) pon({ titulo: b.titulo, mundo: b.mundo }, b.mundo ? ALTO_MUNDO : ALTO_TITULO);
     if (b.nodo) pon({ nodo: b.nodo }, b.alto);
     const lista = b.palabras || b.temas || [];
     for (let i = 0; i < lista.length; i += cols) pon({ tipo: b.palabras ? "palabras" : "temas", lista: lista.slice(i, i + cols), desde: i, clave: `${b.clave}-${i}` }, b.palabras ? altoCajon : altoTema);
@@ -147,13 +148,13 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
         {!vacio && <div key={clave.startsWith("q:") ? "q" : clave} className="bt34-fondo-armario" style={{ height: alto, "--cols": cols }}>
           {visibles.map((f) =>
             f.titulo ? (
-              <h3 key={`t${f.y}`} className="bt34-rotulo" style={{ top: f.y, height: f.alto }}>
+              <h3 key={`t${f.y}`} className="bt34-rotulo" data-mundo={f.mundo} style={{ top: f.y, height: f.mundo ? 96 : f.alto }}>
                 {f.titulo[0]} <span lang="zh-CN">{f.titulo[1]}</span>
               </h3>
             ) : f.nodo ? (
-              <div key={`n${f.y}`} className="bt34-balda is-nodo" style={{ top: f.y, height: f.alto }}>{f.nodo}</div>
+              <div key={`n${f.y}`} className="bt34-balda is-nodo" style={{ top: f.y, height: f.mundo ? 96 : f.alto }}>{f.nodo}</div>
             ) : (
-              <div key={f.clave} className="bt34-balda" style={{ top: f.y, height: f.alto }}>
+              <div key={f.clave} className="bt34-balda" style={{ top: f.y, height: f.mundo ? 96 : f.alto }}>
                 {f.lista.map((x) =>
                   f.tipo === "temas" ? (
                     <CajonTema key={x.tema} t={x} onTema={onTema} />

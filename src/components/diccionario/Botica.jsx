@@ -8,7 +8,8 @@ import { useModo } from "../voz/useAltoUtil.js";
 import { escribiendo, sinMovimiento } from "../herramientas/comun.jsx";
 import { Armario } from "./Armario.jsx";
 import { Ficha } from "./Ficha.jsx";
-import { PiezaFoto } from "./Pieza.jsx";
+import { PiezaFoto, fotoDe } from "./Pieza.jsx";
+import { Paisaje, Vida, estela } from "./Vida.jsx";
 import { NIVELES, cargarDiccionario, useDiccionario } from "./datos.js";
 import { useDireccion } from "./useDireccion.js";
 
@@ -88,11 +89,11 @@ function Puertas({ cierra }) {
   return ver ? <div className="bt34-puertas" aria-hidden="true"><b /><i /><i /></div> : null;
 }
 
-/** La puerta de luna tras la hoja: noche, montes y pagoda, con el ciruelo y los faroles por delante. Solo adorno. */
-const Luna = React.memo(function Luna() {
+/** La puerta de luna tras la hoja: el mundo del nivel, con el ciruelo y los faroles por delante. Solo adorno. */
+const Luna = React.memo(function Luna({ mundo }) {
   return (
     <div className="bt34-luna" aria-hidden="true">
-      <div className="bt34-luna__vano"><i /></div>
+      <div className="bt34-luna__vano"><Paisaje mundo={mundo} /></div>
       <i className="bt34-luna__aro" />
       <i className="bt34-luna__rama" />
       <i className="bt34-farol" /><i className="bt34-farol" />
@@ -101,13 +102,15 @@ const Luna = React.memo(function Luna() {
   );
 });
 
-/** Wukong trae la hoja del cajón tocado al mostrador. Solo adorno: el texto de la ficha ya está puesto. */
-function vuela(desde, hasta) {
+/** Wukong trae el tesoro del cajón tocado al mostrador, con una estela de oro. Solo adorno: el texto de la ficha ya está puesto. */
+function vuela(desde, hasta, tema) {
   if (!desde || !hasta || sinMovimiento() || !desde.animate) return;
   const a = desde.getBoundingClientRect(), b = hasta.getBoundingClientRect(), n = document.createElement("i");
   n.className = "bt34-vuelo";
   Object.assign(n.style, { left: `${a.left + a.width / 2 - 70}px`, top: `${a.top + a.height / 2 - 60}px` });
-  hasta.closest(".bt34").append(n);
+  if (tema) n.append(Object.assign(new Image(), { src: fotoDe(tema), alt: "", onerror: (ev) => ev.target.remove() }));
+  const caja = hasta.closest(".bt34");
+  caja.append(n);
   const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height * 0.5 - a.top - a.height / 2;
   const v = n.animate(
     [
@@ -118,6 +121,11 @@ function vuela(desde, hasta) {
     ],
     { duration: 900, easing: "cubic-bezier(.35,.1,.4,1)" },
   );
+  estela(caja, n, 760);
+  // El tesoro de la ficha espera a que llegue el que trae Wukong
+  caja.dataset.vuela = "";
+  clearTimeout(vuela.t);
+  vuela.t = setTimeout(() => delete caja.dataset.vuela, 500);
   v.onfinish = v.oncancel = () => n.remove();
 }
 
@@ -176,7 +184,8 @@ export function Botica({ favoritos }) {
       origen.current = desde || null;
       if (desde) campo.current?.blur();
       cambiar({ p: e.id }, movil ? "ficha" : false);
-      if (!movil) vuela(desde, panel.current);
+      if (!movil) vuela(desde, panel.current, e.usos[0]?.tema);
+      else if (!sinMovimiento()) setTimeout(() => { const caja = document.querySelector(".bt34"); if (caja?.querySelector(".bt34-tesoro")) estela(caja, null, 0); }, 620);
       sonar(e);
     },
     [cambiar, movil, sonar],
@@ -253,7 +262,7 @@ export function Botica({ favoritos }) {
     const b = conDia ? [{ nodo: <PalabraDelDia e={dia} articulo={extras?.articulo[dia.id]} onAbrir={abrir} />, alto: 190 }] : [];
     for (const k of NIVELES) {
       const suyos = temas.filter((t) => t.k === k);
-      if (suyos.length) b.push({ titulo: NOMBRE_NIVEL[k] }, { clave: k, temas: suyos });
+      if (suyos.length) b.push({ titulo: NOMBRE_NIVEL[k], mundo: k }, { clave: k, temas: suyos });
     }
     return b;
   }, [hallado, tema, delTema, vista, delNivel, guardadas, temas, conDia, dia, extras, abrir]);
@@ -281,10 +290,10 @@ export function Botica({ favoritos }) {
       onPalabra={irARelacionada} onTema={abrirTema} onPaso={pasar} hayAntes={sitio > 0} hayDespues={sitio >= 0 && sitio < orden.length - 1}
     />
   );
-  const encima = movil && !!elegida;
+  const encima = movil && !!elegida, mundo = abierta?.k || nivel || "A2";
 
   return (
-    <Capa modo={modo} cierra={saliendo} data-ficha={encima || undefined}>
+    <Capa modo={modo} cierra={saliendo} data-ficha={encima || undefined} data-mundo={mundo}>
       <header className="bt34-letrero" inert={encima || undefined}>
         <button type="button" className="bt34-salir" onClick={() => (setSaliendo(true), salir())} aria-label="Salir del diccionario · 退出词典">
           {movil ? <ArrowLeftIcon size={24} aria-hidden="true" /> : <LogOutIcon size={21} aria-hidden="true" />}
@@ -348,7 +357,7 @@ export function Botica({ favoritos }) {
             )}
           </div>
         </Armario>
-        {!movil && <div ref={panel} className="bt34-mostrador"><Luna />{ficha || <span className="bt34-bodegon" aria-hidden="true" />}</div>}
+        {!movil && <div ref={panel} className="bt34-mostrador"><Luna mundo={mundo} />{ficha || <span className="bt34-bodegon" aria-hidden="true" />}</div>}
       </main>
       {fallo && !nada && (
         <p className="bt34-aviso" role="status">
@@ -358,7 +367,7 @@ export function Botica({ favoritos }) {
       )}
       {encima && (
         <div ref={panel} className="bt34-encima" role="dialog" aria-modal="true" tabIndex={-1} aria-label={`${abierta.es} · ${abierta.zhs[0]}`}>
-          <Luna />
+          <Luna mundo={mundo} />
           <button type="button" className="bt34-cerrar" onClick={cerrarFicha}><ArrowLeftIcon size={24} aria-hidden="true" /> <span>Volver <Zh>返回</Zh></span></button>
           {ficha}
         </div>
@@ -369,7 +378,8 @@ export function Botica({ favoritos }) {
 
 function PalabraDelDia({ e, articulo, onAbrir }) {
   return (
-    <button type="button" className="bt34-hoy" onClick={(ev) => onAbrir(e, ev.currentTarget)}>
+    <button type="button" className="bt34-hoy" data-mundo={e.k || "A2"} onClick={(ev) => onAbrir(e, ev.currentTarget)}>
+      <Vida mundo={e.k || "A2"} />
       <i className="bt34-farol" aria-hidden="true" />
       <PiezaFoto tema={e.usos[0].tema} />
       <span className="bt34-hoy__papel">
