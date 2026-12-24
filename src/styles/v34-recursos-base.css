@@ -10,7 +10,7 @@
   --alto: calc(100dvh - var(--wk-barra, 56px) - 24px);
   box-sizing: border-box; font: 500 15px/1.5 var(--letra); color: var(--claro); -webkit-tap-highlight-color: transparent;
 }
-@media (max-width: 767px) { .re34 { --alto: calc(100dvh - 56px - 69px); } }
+@media (max-width: 767px) { .re34 { --alto: calc(100dvh - 56px - 81px); } }
 .re34 *, .re34 *::before, .re34 *::after { box-sizing: border-box; }
 .re34 :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; list-style: none; letter-spacing: 0; text-transform: none; }
 .re34 :is(button, input, select, textarea) { font-family: var(--letra); letter-spacing: 0; }
