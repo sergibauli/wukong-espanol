@@ -16,8 +16,8 @@
 
 /* ---------- Marco por tamaños ---------- */
 .vz34-dicc { box-sizing: border-box; position: relative; display: grid; height: var(--vz34-alto, 700px); max-width: 1680px; margin: 0 auto var(--vz34-sobra, 0px); -webkit-user-select: none; user-select: none; }
-.vz34-dicc[data-modo="pc"] { grid-template: "buscar mesa" auto "niveles mesa" auto "cuenta mesa" auto "lista mesa" minmax(0, 1fr) "lista ficha" auto / clamp(290px, 25vw, 380px) minmax(0, 1fr); gap: 10px 20px; padding: 16px 20px 0; }
-.vz34-dicc[data-modo="tableta"] { grid-template: "buscar niveles" auto "mesa mesa" minmax(300px, 40%) "cuenta ficha" auto "lista ficha" minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 7fr); gap: 12px 16px; padding: 14px 14px 0; }
+.vz34-dicc[data-modo="pc"] { grid-template: "buscar niveles cuenta" auto "mesa mesa mesa" minmax(0, 1fr) "ficha ficha ficha" auto "lista lista lista" 88px / clamp(250px, 32%, 420px) minmax(340px, 440px) minmax(0, 1fr); gap: 0 14px; padding: 30px 34px 14px; }
+.vz34-dicc[data-modo="tableta"] { grid-template: "buscar niveles" auto "mesa mesa" minmax(0, 498px) "ficha ficha" auto "cuenta cuenta" auto "lista lista" minmax(150px, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 14px; padding: 26px 28px 0; }
 .vz34-dicc[data-modo="movil"] { grid-template: "buscar" auto "niveles" auto "cuenta" auto "lista" minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; padding: 10px 0 0; }
 
 /* La pantalla cabe entera: el marco del móvil no añade alto por debajo */
@@ -39,7 +39,7 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 .vz34-niveles button:active { transform: scale(.95); }
 .vz34-niveles .is-on { color: var(--tinta); background: var(--papel); }
 .vz34-niveles .is-on small { color: var(--tinta-2); }
-.vz34-dicc[data-modo="pc"] .vz34-niveles button { min-height: 40px; }
+.vz34-dicc[data-modo="pc"] .vz34-niveles button { min-height: 46px; }
 .vz34-cuenta { grid-area: cuenta; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; min-width: 0; font-size: 14px; font-weight: 600; }
 .vz34-cuenta > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vz34-cuenta b { color: var(--oro); }
@@ -90,12 +90,16 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 .vz34-vacio > button { min-height: 48px; padding: 0 18px; border: 1.5px solid var(--laca); border-radius: 12px; color: var(--laca); background: none; font-size: 15px; font-weight: 700; cursor: pointer; }
 
 /* ---------- La mesa con el libro ---------- */
-.vz34-tablero { grid-row: mesa-start / ficha-end; grid-column: mesa-start / mesa-end; border-radius: 22px; background: radial-gradient(80% 60% at 48% 30%, var(--mesa), var(--mesa-2) 78%); box-shadow: inset 0 0 0 1px var(--hilo); }
-.vz34-mesa { grid-area: mesa; position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 22px 22px 0 0; }
-.vz34-dicc[data-modo="pc"] .tres-lienzo { -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
+.vz34-dicc { isolation: isolate; }
+.vz34-tablero { grid-area: 1 / 1 / -1 / -1; z-index: -2; margin: -16px -18px 0; border-radius: 22px; background: radial-gradient(75% 62% at 50% 40%, #6d1622, var(--mesa-2) 88%); box-shadow: inset 0 0 0 1px var(--hilo), inset 0 0 0 7px rgba(20, 2, 6, .35), inset 0 0 0 8px var(--hilo); }
+.vz34-mesa { grid-area: mesa; position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 22px; }
+/* el lienzo sube por detrás del buscador: las hojas pasan sin cortarse (--vz34-arriba = lo que tapa la barra) */
+.vz34-dicc .vz34-mesa { --vz34-arriba: 68; grid-row: 1 / span 2; z-index: -1; margin: -8px -10px 0; border-radius: 16px 16px 0 0; }
+.vz34-dicc .vz34-mesa .tres-lienzo { -webkit-mask: linear-gradient(#000 93%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(#000 93%, transparent) intersect, linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.vz34-dicc[data-modo="tableta"] .vz34-mesa .tres-lienzo { -webkit-mask: linear-gradient(#000 93%, transparent); mask: linear-gradient(#000 93%, transparent); }
 .tres.tres-vz34-tomo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tres-vz34-tomo:focus-visible { outline-offset: -5px; border-radius: 20px; }
-.vz34-paso { position: absolute; bottom: 4px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; color: var(--oro); background: rgba(20, 3, 6, .55); cursor: pointer; transition: transform .14s, background-color .14s, opacity .2s; }
+.vz34-paso { position: absolute; bottom: 4px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; color: var(--oro); background: rgba(20, 3, 6, .62); cursor: pointer; transition: transform .14s, background-color .14s, opacity .2s; }
 .vz34-paso.is-ant { left: 14px; }
 .vz34-paso.is-sig { right: 14px; }
 .vz34-paso:active { transform: scale(.9); }
@@ -108,7 +112,6 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 .vz34-ficha { min-width: 0; container-type: inline-size; }
 .vz34-ficha header { min-width: 0; animation: vz34-asoma .28s var(--curva); }
 .vz34-dicc .vz34-ficha h2, .vz34-dhoja .vz34-ficha h2 { font: 700 clamp(24px, calc(170cqw / var(--l)), 46px)/1.08 var(--lectura); color: var(--claro); text-wrap: balance; -webkit-user-select: text; user-select: text; }
-.vz34-dicc[data-modo="pc"] .vz34-ficha h2 { font-size: clamp(24px, calc(92cqw / var(--l)), 46px); }
 .vz34-ficha header p { margin-top: 3px; font: 600 25px/1.3 var(--kai); color: var(--oro); -webkit-user-select: text; user-select: text; }
 .vz34-ficha header small { font-size: 14px; font-weight: 600; color: var(--suave); }
 .vz34-ficha__mandos { display: flex; gap: 8px; }
@@ -130,37 +133,62 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 .vz34-familia b { font: 600 17px/1.3 var(--lectura); }
 .vz34-familia button span { font-size: 15px; color: var(--suave); }
 
-/* PC: franja bajo el libro */
-.vz34-dicc[data-modo="pc"] .vz34-ficha { grid-area: ficha; position: relative; display: grid; grid-template: "cab explica" auto "mandos frase" 1fr "familia familia" auto / minmax(auto, 1.1fr) minmax(0, 1fr); gap: 12px 24px; min-height: 232px; padding: 6px 28px 14px; }
-.vz34-dicc[data-modo="pc"] .vz34-ficha header { grid-area: cab; align-self: end; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
-.vz34-dicc[data-modo="pc"] .vz34-ficha header small { flex-basis: 100%; }
-.vz34-dicc[data-modo="pc"] .vz34-ficha__mandos { grid-area: mandos; align-self: start; }
-.vz34-dicc[data-modo="pc"] .vz34-ficha__explica { grid-area: explica; align-self: end; padding-left: 44px; }
-.vz34-dicc[data-modo="pc"] .vz34-frase { grid-area: frase; align-self: start; margin-top: -8px; font-size: 19px; }
-.vz34-dicc[data-modo="pc"] .vz34-familia { grid-area: familia; display: flex; align-items: center; gap: 22px; border-top: 1px solid var(--hilo); padding-top: 6px; }
-.vz34-dicc[data-modo="pc"] .vz34-familia h3 { flex: none; }
-.vz34-dicc[data-modo="pc"] .vz34-familia ul { display: flex; flex-wrap: wrap; gap: 0 24px; height: 44px; overflow: hidden; }
-.vz34-dicc[data-modo="pc"] .vz34-familia button { width: auto; }
-.vz34-dicc[data-modo="pc"] :is(.vz34-oro, .vz34-linea) { min-height: 46px; padding: 0 15px; font-size: 15px; }
+/* PC y tableta: la palabra se lee en el libro; aquí quedan mandos, explicación y familia */
+.vz34-dicc:has(.tres-vz34-tomo:not(.fallo)) .vz34-leido { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vz34-leido { grid-area: leido; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
+.vz34-leido p { font-size: 17px; -webkit-user-select: text; user-select: text; }
+.vz34-dicc .vz34-leido h2 { font-size: 32px; }
+.vz34-dicc .vz34-leido h2 + p { font: 600 23px/1.3 var(--kai); color: var(--oro); }
+.vz34-dicc[data-modo="pc"] .vz34-ficha { grid-area: ficha; position: relative; display: grid; grid-template: "leido leido leido" auto "mandos explica familia" 62px / auto minmax(230px, 1fr) minmax(0, 1.15fr); align-items: center; gap: 0 26px; padding: 4px 0 6px; }
+.vz34-dicc[data-modo="pc"] .vz34-ficha__mandos { grid-area: mandos; }
+.vz34-dicc[data-modo="pc"] .vz34-ficha__explica { grid-area: explica; font-size: 16px; line-height: 1.35; max-height: 66px; overflow: hidden auto; scrollbar-width: none; }
+.vz34-dicc .vz34-ficha__explica small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 600 13px/1.4 var(--letra); color: var(--oro); }
+.vz34-dicc[data-modo="pc"] .vz34-familia { grid-area: familia; }
+.vz34-dicc[data-modo="pc"] .vz34-familia h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.vz34-dicc[data-modo="pc"] .vz34-familia ul { display: flex; flex-wrap: wrap; gap: 0 20px; height: 44px; overflow: hidden; }
+.vz34-dicc[data-modo="pc"] .vz34-familia button { width: auto; white-space: nowrap; }
+.vz34-dicc[data-modo="pc"] :is(.vz34-oro, .vz34-linea) { padding: 0 15px; font-size: 15px; }
+.vz34-dicc[data-modo="pc"] .vz34-cuenta { min-height: 52px; font-size: 15px; }
+
+.vz34-dicc[data-modo="movil"] .vz34-cerca { width: 100%; }
+/* PC: las palabras son tiras de papel en fila; la elegida sobresale */
+.vz34-dicc[data-modo="pc"] .vz34-indice { margin: 0 -14px; border-radius: 0; background: none; }
+.vz34-dicc[data-modo="pc"] .vz34-lista { overflow: auto hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
+.vz34-dicc[data-modo="pc"] .vz34-filas { height: 100%; margin: 0 14px; }
+.vz34-dicc[data-modo="pc"] .vz34-fila { inset: 14px auto 0 0; width: 176px; height: auto; margin-left: 4px; padding: 0 12px 0 14px; column-gap: 6px; border-radius: 10px 10px 0 0; background: linear-gradient(#fbf1dc 60%, #e6d2ab); box-shadow: 0 -1px 0 #fff8e8, 0 4px 12px rgba(20, 2, 6, .4); transition: top .18s var(--curva), background-color .14s; }
+.vz34-dicc[data-modo="pc"] .vz34-fila::after { display: none; }
+.vz34-dicc[data-modo="pc"] .vz34-fila.is-on { top: 2px; background: linear-gradient(#b3122b, #7c0a1c); box-shadow: inset 0 2px 0 var(--oro), 0 4px 16px rgba(20, 2, 6, .6); }
+.vz34-cerca { position: absolute; }
+.vz34-cerca, .vz34-cerca span { font-size: 14px; font-weight: 700; line-height: 1.35; }
+.vz34-dicc[data-modo="pc"] .vz34-cerca { inset: 14px auto 0 0; width: 184px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--oro); }
+.vz34-dicc[data-modo="tableta"] .vz34-cerca { width: 50%; }
+.vz34-dicc:not([data-modo="pc"]) .vz34-cerca { inset: 0 auto auto 0; height: 60px; display: flex; align-items: center; gap: 8px; padding: 0 20px; color: var(--laca); }
+.vz34-dicc[data-modo="pc"] .vz34-vacio { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 40px; gap: 18px; color: var(--claro); font-size: 15px; text-align: left; }
+.vz34-dicc[data-modo="pc"] .vz34-vacio > p > span { color: var(--suave); }
+.vz34-dicc[data-modo="pc"] .vz34-vacio .vz34-sugiere span { display: none; }
+.vz34-dicc[data-modo="pc"] .vz34-vacio .vz34-sugiere { flex-wrap: nowrap; }
+.vz34-dicc[data-modo="pc"] .vz34-vacio button { flex: none; color: var(--oro); border-color: var(--oro); }
+.vz34-dicc[data-modo="pc"] .vz34-vacio.is-parcial { position: sticky; left: 0; }
 
 @media (max-width: 1279px) {
-  .vz34-dicc[data-modo="pc"] .vz34-ficha { grid-template: "cab" auto "mandos" auto "explica" auto "frase" auto "familia" auto / minmax(0, 1fr); gap: 10px; padding: 0 22px 10px; }
-  .vz34-dicc[data-modo="pc"] .vz34-ficha h2 { font-size: clamp(24px, calc(150cqw / var(--l)), 38px); }
-  .vz34-dicc[data-modo="pc"] .vz34-ficha__explica { padding: 0; font-size: 16px; }
-  .vz34-dicc[data-modo="pc"] .vz34-frase { margin: -4px -12px 0; width: calc(100% + 24px); padding: 4px 12px; }
-  .vz34-dicc[data-modo="pc"] .vz34-niveles small { display: none; }
+  .vz34-dicc[data-modo="pc"] { grid-template-columns: minmax(190px, 1fr) minmax(300px, 330px) auto; gap: 0 10px; padding: 26px 26px 12px; }
+  .vz34-dicc[data-modo="pc"] :is(.vz34-buscar kbd, .vz34-niveles small, .vz34-cuenta > span) { display: none; }
+  .vz34-dicc[data-modo="pc"] .vz34-ficha { grid-template: "leido leido" auto "mandos mandos" 54px "explica familia" 62px / minmax(0, 1fr) minmax(0, 1.4fr); }
+  .vz34-dicc[data-modo="pc"] .vz34-ficha__mandos { justify-content: center; }
 }
 
-/* Tableta: la ficha llena la columna de la derecha */
-.vz34-dicc[data-modo="tableta"] .vz34-tablero { grid-area: mesa; }
-.vz34-dicc[data-modo="tableta"] .vz34-mesa { border-radius: 22px; }
-.vz34-dicc[data-modo="tableta"] .vz34-ficha { grid-area: ficha; display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 6px; border-radius: 22px; background: linear-gradient(180deg, #3a0a12, #1e0408); box-shadow: inset 0 0 0 1px var(--hilo); overflow: hidden auto; scrollbar-width: none; }
+/* Tableta: el libro a todo lo ancho; debajo, mandos, familia y las palabras en dos columnas */
+.vz34-dicc[data-modo="tableta"] .vz34-ficha { grid-area: ficha; display: flex; flex-direction: column; gap: 10px; padding: 8px 0 4px; }
 .vz34-dicc[data-modo="tableta"] .vz34-oro { flex: 1; }
-.vz34-dicc[data-modo="tableta"] :is(.vz34-oro, .vz34-linea) { padding: 0 12px; gap: 7px; }
-.vz34-dicc[data-modo="tableta"] .vz34-frase { margin: 0 -12px; width: calc(100% + 24px); font-size: 23px; }
-.vz34-dicc[data-modo="tableta"] .vz34-familia { flex: 1; border-top: 1px solid var(--hilo); padding-top: 12px; }
-.vz34-dicc[data-modo="tableta"] .vz34-familia ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-.vz34-dicc[data-modo="tableta"] .vz34-familia button { flex-wrap: wrap; gap: 0 8px; }
+.vz34-dicc[data-modo="tableta"] .vz34-ficha__explica { min-height: 26px; }
+.vz34-dicc[data-modo="tableta"] .vz34-familia { border-top: 1px solid var(--hilo); padding-top: 10px; }
+.vz34-dicc[data-modo="tableta"] .vz34-familia ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 16px; height: 88px; overflow: hidden; }
+.vz34-dicc[data-modo="tableta"] .vz34-familia button { height: 44px; padding: 0; align-items: center; white-space: nowrap; overflow: hidden; }
+.vz34-dicc[data-modo="tableta"] .vz34-familia li { min-width: 0; }
+.vz34-dicc[data-modo="tableta"] .vz34-familia b { overflow: hidden; text-overflow: ellipsis; }
+.vz34-dicc[data-modo="tableta"] .vz34-familia button span { overflow: hidden; text-overflow: ellipsis; }
+.vz34-dicc[data-modo="tableta"] .vz34-indice { margin: 0 -10px; border-radius: 16px 16px 0 0; }
+.vz34-dicc[data-modo="tableta"] .vz34-fila { right: auto; width: 50%; }
 .vz34-dicc .vz34-linea.is-cor, .vz34-dhoja .vz34-linea.is-cor { flex: none; width: 50px; padding: 0; }
 
 /* Móvil: la lista es una hoja de papel que llega hasta la barra */
@@ -171,12 +199,13 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 @media (max-height: 720px) { .vz34-dicc[data-modo="movil"] .vz34-abc span:nth-child(even):not(.is-on) { visibility: hidden; } }
 .vz34-dicc[data-modo="movil"] .vz34-fila { padding-right: 52px; }
 .vz34-dicc[data-modo="movil"] .vz34-fila::after { right: 52px; }
-.vz34-dia { position: relative; height: 196px; display: grid; grid-template-columns: minmax(0, 1fr) 128px; column-gap: 8px; padding-right: 48px; align-items: center; overflow: hidden; color: var(--claro); background: radial-gradient(90% 100% at 30% 45%, #5b1620, #22050a 90%); }
-.vz34-dia .tres.tres-vz34-tomo { position: relative; inset: auto; }
-.vz34-dia > div { container-type: inline-size; pointer-events: none; }
+.vz34-dia { position: relative; height: 196px; display: grid; justify-content: end; align-items: center; padding-right: 64px; overflow: hidden; color: var(--claro); background: radial-gradient(80% 110% at 28% 45%, #5b1620, #22050a 92%); }
+.vz34-dia .tres.tres-vz34-tomo { inset: 0 auto 0 0; width: calc(100% - 188px); }
+.vz34-dia .tres-lienzo { -webkit-mask: linear-gradient(90deg, #000 78%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 78%, transparent) intersect, linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.vz34-dia > div { position: relative; width: 132px; container-type: inline-size; pointer-events: none; }
 .vz34-dia :is(small, b, span) { display: block; }
 .vz34-dia > div small { font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--suave); }
-.vz34-dia > div b { margin: 6px 0 3px; font: 700 min(25px, calc(172cqw / var(--l)))/1.1 var(--lectura); }
+.vz34-dia > div b { margin: 6px 0 3px; font: 700 clamp(13px, calc(172cqw / var(--l)), 25px)/1.1 var(--lectura); }
 .vz34-dia > div > span { font: 600 20px/1.25 var(--kai); color: var(--oro); }
 
 /* Teléfono tumbado: buscador, niveles y temas en una sola fila */

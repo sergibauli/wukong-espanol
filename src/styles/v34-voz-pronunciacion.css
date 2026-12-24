@@ -189,7 +189,7 @@ html.app-nativa body:has(.vz34-pr-sala) { padding-bottom: 0; }
 .vz34-pr-sala[data-modo="movil"] .vz34-pr-rotulos .is-lugar { flex-basis: 100%; font-size: 14px; }
 .vz34-pr-sala[data-modo="movil"] .vz34-pr-silabon { transform: translateY(-52%); }
 
-@container (max-height: 300px) { .vz34-pr-rotulos li:nth-child(2) { display: none; } .vz34-pr-sala[data-modo="movil"] .vz34-pr-silabon { transform: translateY(-50%); } .vz34-pr-silabon > small { margin-top: 4px; } .vz34-pr-silabon .vz34-pr-sello { top: -27px; width: 30px; height: 30px; font-size: 18px; } .vz34-pr-silabon .vz34-pr-sello small { top: 8px; right: calc(100% + 5px); } }
+@container (max-height: 300px) { .vz34-pr-cuenta > span:nth-child(2) { display: none; } .vz34-pr-rotulos li:nth-child(2) { display: none; } .vz34-pr-sala[data-modo="movil"] .vz34-pr-silabon { transform: translateY(-50%); } .vz34-pr-silabon > small { margin-top: 4px; } .vz34-pr-silabon .vz34-pr-sello { top: -27px; width: 30px; height: 30px; font-size: 18px; } .vz34-pr-silabon .vz34-pr-sello small { top: 8px; right: calc(100% + 5px); } }
 
 /* ---------- Práctica a pantalla completa ---------- */
 .vz34-pr-practica { position: fixed; inset: 0; z-index: 2147480000; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: radial-gradient(90% 70% at 60% 24%, #741525, #430b16 52%, #22050a); animation: vz34-pr-abre .28s var(--curva); }
@@ -279,7 +279,7 @@ html.app-nativa body:has(.vz34-pr-sala) { padding-bottom: 0; }
 @keyframes vz34-pr-gira { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .vz34-pr, .vz34-pr *, .vz34-pr *::after { animation: none; transition: none; } }
 @media (max-width: 379px) {
-  .vz34-pr-final__pieza .vz34-pr-sello { right: -8px; width: 80px; height: 80px; font-size: 46px; }
+  .vz34-pr-final__pieza .vz34-pr-sello { right: 4px; width: 76px; height: 76px; font-size: 44px; }
   .vz34-pr-modos button { flex-direction: column; gap: 3px; } .vz34-pr-modos svg { display: none; }
   .vz34-pr-practica :is(.vz34-pr-boton, .vz34-pr-oro) { padding: 0 8px; }
   .vz34-pr-sala :is(.vz34-pr-oro, .vz34-pr-laca) { font-size: 15px; } }

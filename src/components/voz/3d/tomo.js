@@ -3,7 +3,7 @@
 // Lo que informa: el grueso de cada lado es el sitio de la palabra en el diccionario; las pestañas, su letra.
 import {
   BackSide, BufferGeometry, CanvasTexture, CatmullRomCurve3, DirectionalLight, DoubleSide, ExtrudeGeometry, Float32BufferAttribute,
-  Group, LatheGeometry, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Path, PerspectiveCamera, PlaneGeometry, Quaternion, RepeatWrapping, Scene,
+  Group, LatheGeometry, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Path, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, RepeatWrapping, Scene,
   Shape, SRGBColorSpace, TubeGeometry, Vector2, Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -55,19 +55,19 @@ function disponerEs(x, A, B, p) {
   let y = B * 0.235 + t * 0.42;
   for (const l of lineas) { items.push({ q: "palabra", txt: l, x: mx, y, w: x.measureText(l).width, t, f: f(t), c: TINTA }); y += t * 1.06; }
   const regla = y - t * 0.62;
-  y = regla + A * 0.115;
+  y = regla + A * 0.12;
   if (p.ejemplo) {
     x.font = `500 ${A * 0.08}px ${SERIF}`;
-    const e = A * (partir(x, p.ejemplo, ancho, 9).length > 3 ? 0.07 : 0.08), fe = `500 ${e}px ${SERIF}`;
+    const e = A * (partir(x, p.ejemplo, ancho, 9).length > 3 ? 0.075 : 0.088), fe = `500 ${e}px ${SERIF}`;
     x.font = fe;
     for (const l of partir(x, p.ejemplo, ancho, 5)) { items.push({ q: "ejemplo", txt: l, x: mx, y, w: x.measureText(l).width, t: e, f: fe, c: "#3b2416" }); y += e * 1.36; }
     y += A * 0.02;
   }
-  const libres = Math.min(4, Math.floor((B * 0.9 - y) / (A * 0.1)));
+  const libres = Math.min(4, Math.floor((B * 0.915 - y) / (A * 0.112)) + 1);
   if (p.ejemploZh && libres > 0) {
-    const e = A * 0.072, fe = `${e}px ${HAN.test(p.ejemploZh) ? KAI : SERIF}`;
+    const han = HAN.test(p.ejemploZh), e = A * (han ? 0.083 : 0.07), fe = `600 ${e}px ${han ? KAI : SERIF}`;
     x.font = fe;
-    for (const l of partir(x, p.ejemploZh, ancho, libres)) { items.push({ q: "fijo", txt: l, x: mx, y, w: 1, t: e, f: fe, c: "#6b4632" }); y += e * 1.42; }
+    for (const l of partir(x, p.ejemploZh, ancho, libres)) { items.push({ q: "fijo", txt: l, x: mx, y, w: 1, t: e, f: fe, c: "#36190c" }); y += e * 1.36; }
   }
   return { items, regla, mx, ancho };
 }
@@ -238,7 +238,7 @@ function papelVivo(map, tinta) {
 
 /* ---------- Escena ---------- */
 export default async function crearTomo(vista, ini) {
-  const quieto = vista.quieto, mini = !!ini.mini, A = mini || (vista.px || 500) < 560 ? 512 : 720, B = Math.round((A * H) / W);
+  const quieto = vista.quieto, mini = !!ini.mini, A = mini || (vista.px || 500) < 460 ? 512 : (vista.px || 500) < 800 ? 768 : 928, B = Math.round((A * H) / W);
   if (document.fonts) await Promise.all([`700 60px ${SERIF}`, `500 60px ${SERIF}`, `600 60px ${SANS}`, "700 60px Cinzel"].map((f) => document.fonts.load(f).catch(() => {})));
   const escena = new Scene(), camara = new PerspectiveCamera(26, 1.5, 0.1, 40);
   escena.environmentIntensity = 0.5;
@@ -268,7 +268,7 @@ export default async function crearTomo(vista, ini) {
     for (let i = 0; i < 240; i++) { const y = (i * 7919) % S; c.x.fillStyle = `rgba(${i % 2 ? "150,40,36" : "10,0,2"},${0.03 + r[i * 97] * 0.05})`; c.x.fillRect(0, y, S, 1 + (i % 3)); }
     const oro = (f) => { for (const [x, k] of [[c.x, "#c99538"], [o.x, "rgb(0,74,255)"]]) { x.strokeStyle = k; f(x); } };
     // 9 × 7,2 unidades en S px: el marco de oro rodea el libro
-    const U = S / 9, V = S / 7.2, mw = 2.32 * U, mh = 1.62 * V, cx = S / 2, cy = S / 2;
+    const U = S / 9, V = S / 7.2, mw = 3.3 * U, mh = 2.7 * V, cx = S / 2, cy = S / 2;
     oro((x) => { x.lineWidth = S * 0.0026; x.strokeRect(cx - mw, cy - mh, 2 * mw, 2 * mh); x.lineWidth = S * 0.0013; x.strokeRect(cx - mw - S * 0.03, cy - mh - S * 0.036, 2 * mw + S * 0.06, 2 * mh + S * 0.072); });
     const greca = (x, px, py, a, n, l, kx) => { x.save(); x.translate(px, py); x.rotate(a); x.lineWidth = S * 0.0018; x.beginPath(); for (let i = 0; i < n; i++) { const q = i * l, h = l * 0.62 * kx; x.moveTo(q, h); x.lineTo(q, 0); x.lineTo(q + l * 0.78, 0); x.lineTo(q + l * 0.78, h * 0.72); x.lineTo(q + l * 0.3, h * 0.72); x.lineTo(q + l * 0.3, h * 0.36); x.lineTo(q + l * 0.54, h * 0.36); } x.stroke(); x.restore(); };
     oro((x) => { const n = 26, l = (2 * mw) / n; greca(x, cx - mw, cy - mh - S * 0.03, 0, n, l, 1.15); greca(x, cx + mw, cy + mh + S * 0.03, Math.PI, n, l, 1.15); });
@@ -376,14 +376,16 @@ export default async function crearTomo(vista, ini) {
     g.add(c, f, d);
     const eje = new Group(); g.position.x = W + 0.085; eje.add(g); eje.position.y = H / 2 - 0.14 - i * 0.225; libro.add(eje);
     g.userData.materiales = [mPest, mPestOn];
-    return { eje, g, c, f, d, geos, s: { x: 1, v: 0 } };
+    return { eje, g, c, f, d, geos, sale: W + 0.085, s: { x: 1, v: 0 } };
   });
   const colocarPest = (gi, gd, o) => pest.forEach((p, i) => {
-    const th = p.s.x < 0 ? 0 : suave(p.s.x) * Math.PI; // 0 derecha · π izquierda
+    // al cambiar de lado se esconde entre las hojas y asoma por el otro: nunca queda en el aire
+    const m = limite(p.s.x, 0, 1), k = m < 0.5 ? 0 : 1, giro = o * Math.PI, th = k * giro; // k = 0 a la derecha · 1 a la izquierda, cosida a las hojas de la tapa
+    p.g.position.x = p.sale - 0.3 * Math.sin(m * Math.PI);
+    const altoD = T + gd * (0.86 - (i / 9) * 0.5), altoI = T / 2 + gi * (0.3 + (i / 9) * 0.5);
     p.eje.rotation.y = -th;
-    const altoD = T + gd * (0.86 - (i / 9) * 0.5), altoI = T + gi * (0.3 + (i / 9) * 0.5);
-    p.eje.position.z = mezcla(altoD, altoI, th / Math.PI) + Math.sin(th) * 0.02;
-    p.eje.visible = o > 0.5;
+    p.eje.position.x = k * altoI * Math.sin(giro);
+    p.eje.position.z = mezcla(altoD, delantera.position.z - altoI * Math.cos(giro), k) + (o === 1 ? Math.sin(th) * 0.02 : 0);
   });
 
   // --- cinta de seda del nivel, por el medianil ---
@@ -428,15 +430,24 @@ export default async function crearTomo(vista, ini) {
   lazo.position.y = 0.4 + L; lazo.castShadow = true;
   punta.add(lazo); pincel.add(punta);
   const TINTERO = [1.12, -1.47], ECHADO = [-0.985, -0.075, 0.03];
+  let piedra = null;
+  // Con mesa a los lados, el tintero va a la izquierda y el pincel, tendido junto al libro; si no, arriba
+  const ponerTintero = (lado, sinPiedra) => {
+    TINTERO.splice(0, 2, ...(lado ? [-2.12, -0.86] : sinPiedra ? [1.06, -1.32] : [1.0, -1.5]));
+    ECHADO.splice(0, 3, ...(lado ? [0.02, -0.075, 0.985] : [-0.985, -0.075, 0.03]));
+    if (piedra) { piedra.visible = !sinPiedra; piedra.position.set(TINTERO[0], 0, TINTERO[1]); piedra.rotation.y = lado ? Math.PI / 2 + 0.05 : -0.06; }
+    if (reposa) { punta0().forEach((v, i) => { pp[i].x = v; pp[i].v = 0; }); ECHADO.forEach((v, i) => { pd[i].x = v; pd[i].v = 0; }); }
+  };
+  const punta0 = () => (ECHADO[2] > 0.5 ? [TINTERO[0], 0.13, TINTERO[1] + 0.16] : [TINTERO[0] - 0.16, piedra?.visible === false ? 0.05 : 0.13, TINTERO[1]]);
   if (!mini) {
     mesa.add(pincel);
     const mPiedra = new MeshPhysicalMaterial({ color: "#241f26", roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.5 }), red = (s, w, h, r) => { s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); return s; };
     const borde = red(new Shape(), 0.34, 0.2, 0.07); borde.holes.push(red(new Path(), 0.285, 0.145, 0.06));
     const gB = new ExtrudeGeometry(borde, { depth: 0.045, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3, curveSegments: 6 });
     gB.rotateX(-Math.PI / 2); gB.translate(0, 0.055, 0);
-    const base = new Mesh(new RoundedBoxGeometry(0.7, 0.06, 0.42, 3, 0.025), mPiedra), aro = new Mesh(gB, mPiedra), charco = new Mesh(new PlaneGeometry(0.58, 0.3), new MeshPhysicalMaterial({ color: "#050304", roughness: 0.06, clearcoat: 1 }));
+    const base = new Mesh(new RoundedBoxGeometry(0.7, 0.06, 0.42, 3, 0.025), mPiedra), aro = new Mesh(gB, mPiedra), charco = new Mesh(new PlaneGeometry(0.58, 0.3), new MeshPhysicalMaterial({ color: "#050304", roughness: 0.12, clearcoat: 0.6, envMapIntensity: 0.12 }));
     base.position.y = 0.03; charco.rotation.x = -Math.PI / 2; charco.position.y = 0.074;
-    const piedra = new Group(); piedra.add(base, aro, charco);
+    piedra = new Group(); piedra.add(base, aro, charco);
     piedra.position.set(TINTERO[0], 0, TINTERO[1]); piedra.rotation.y = -0.06;
     piedra.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
     mesa.add(piedra);
@@ -447,9 +458,9 @@ export default async function crearTomo(vista, ini) {
 
   // --- estado ---
   let actual = null, tomo = null, abierto = false, paso = null, espera = null, ix = 0, iy = 0, cogido = 0;
-  let cEs = [], cEj = [], av = 1, avz = 1, quietud = 0, voz = null, sec = 0, secEj = 0, nVoz = ini.voz?.n || 0, reposa = true, grupo = 0;
+  let cEs = [], cEj = [], av = 1, avz = 1, quietud = 0, voz = null, sec = 0, secEj = 0, nVoz = ini.voz?.n || 0, reposa = true, grupo = 0, yEj = 0;
   const abre = { x: 0, v: 0 }, sitio = { x: 0, v: 0 }, ox = { x: 0, v: 0 }, oy = { x: 0, v: 0 };
-  const pp = [TINTERO[0] - 0.16, 0.13, TINTERO[1]].map((x) => ({ x, v: 0 })), pd = ECHADO.map((x) => ({ x, v: 0 }));
+  const pp = punta0().map((x) => ({ x, v: 0 })), pd = ECHADO.map((x) => ({ x, v: 0 }));
   const grosores = () => [G * (0.3 + 1.15 * sitio.x), G * (1.45 - 1.15 * sitio.x)];
   const UP = new Vector3(0, 1, 0), dir = new Vector3(), quat = new Quaternion();
 
@@ -475,6 +486,7 @@ export default async function crearTomo(vista, ini) {
   function ponerEs(p) {
     limpio(der);
     const d = disponerEs(der.x, A, B, p);
+    yEj = p?.ejemplo && d.regla ? d.regla / B : 0;
     baseEs(der.x, A, B, p, d); mascara(tDer.x, A, B, d);
     if (!quieto && !mini) { cEs = camino(tDer.x, A, B, d, "palabra", 150); cEj = camino(tDer.x, A, B, d, "ejemplo", 260); }
     der.t.needsUpdate = tDer.t.needsUpdate = true;
@@ -536,7 +548,7 @@ export default async function crearTomo(vista, ini) {
     pest.forEach((q, i) => {
       const on = i === grupo && !!p;
       q.c.material = on ? mPestOn : mPest; q.f.geometry = q.d.geometry = q.geos[on ? 1 : 0];
-      q.g.position.x = W + (on ? 0.12 : 0.085);
+      q.sale = W + (on ? 0.12 : 0.085);
       if (ya) q.s.x = i < grupo ? 1 : 0;
     });
     if (p) mCinta.color.set((NIVEL[p.nivel] || NIVEL.A1)[1]);
@@ -579,12 +591,49 @@ export default async function crearTomo(vista, ini) {
     return limite((p.avance - e.a) / (e.b - e.a || 1), 0, 1);
   }
 
-  // Encuadre: el libro abierto llena el ancho; si sobra alto, se ven el tintero y la mesa
-  let lejos = 6;
+  // Encuadre: el libro abierto tan grande como quepa. Se acerca la cámara hasta que una esquina toca el borde
+  let lejos = 6, foco = mini ? 0.02 : 0;
+  const INCL = mini ? 0.95 : 1.2, prueba = new Vector3(), ESQUINAS = [[-1.76, -1.13], [1.8, -1.13], [-1.76, 1.15], [1.8, 1.15]];
+  const mirar = (e, r) => { camara.position.set(0, Math.sin(e) * r, Math.cos(e) * r + foco); camara.lookAt(0, 0.05, foco); camara.updateMatrixWorld(); };
+  function encuadrar(a) {
+    // parte de arriba del lienzo que tapa el buscador
+    const tapa = Math.min(0.5, (2 * (parseFloat(getComputedStyle(vista.canvas).getPropertyValue("--vz34-arriba")) || 0)) / (vista.canvas.clientHeight || 600)), techo = 0.975 - tapa, centro = (techo - 0.97) / 2;
+    if (mini) { const t = Math.tan((13 * Math.PI) / 180); lejos = Math.max(1.72 / (t * a), 1.12 / t) + 0.55; return; }
+    const lado = a / (1 - tapa / 2) > 1.72; // sobra mesa a los lados
+    ponerTintero(lado, !lado && tapa > 0);
+    camara.aspect = a; camara.updateProjectionMatrix();
+    foco = 0;
+    const medir = (r) => {
+      let x = 0, y0 = 9, y1 = -9;
+      mirar(INCL, r);
+      for (const [px, pz] of ESQUINAS) for (const py of [0, 0.18]) { prueba.set(px, py, pz).project(camara); x = Math.max(x, Math.abs(prueba.x)); y0 = Math.min(y0, prueba.y); y1 = Math.max(y1, prueba.y); }
+      if (lado) { prueba.set(-2.36, 0.1, 0.9).project(camara); x = Math.max(x, Math.abs(prueba.x)); }
+      return [x, y0, y1];
+    };
+    for (let n = 0; n < 6; n++) {
+      let p = 3, q = 24;
+      for (let i = 0; i < 18; i++) { const m = (p + q) / 2, [x, y0, y1] = medir(m); if (x > 0.975 || y1 - y0 > techo + 0.97) p = m; else q = m; }
+      lejos = q;
+      const [, y0, y1] = medir(q);
+      foco -= ((y0 + y1) / 2 - centro) * q * Math.tan((13 * Math.PI) / 180) * 1.05; // al centro
+    }
+  }
+  // Qué hay bajo el dedo (0–1 dentro del lienzo): un uñero, el ejemplo o la palabra
+  const rayo = new Raycaster(), raton = new Vector2(), inv = new Matrix4();
+  function zona(fx, fy) {
+    if (abre.x < 0.9) return null;
+    libro.updateWorldMatrix(true, false); camara.updateMatrixWorld();
+    rayo.setFromCamera(raton.set(fx * 2 - 1, 1 - fy * 2), camara);
+    const { origin: o, direction: d } = rayo.ray.applyMatrix4(inv.copy(libro.matrixWorld).invert()), t = (T + G * 0.8 - o.z) / d.z, x = o.x + d.x * t, y = o.y + d.y * t;
+    const i = Math.round((H / 2 - 0.14 - y) / 0.225);
+    if (i >= 0 && i < 9 && Math.abs(x) > W - 0.03 && Math.abs(x) < W + 0.36 && x > 0 === pest[i]?.s.x < 0.5) return { unero: i };
+    if (x > 0 && x < W && yEj && y < H / 2 - yEj * H) return { ejemplo: true };
+    return Math.abs(x) < W ? { palabra: true } : null;
+  }
   return {
     escena, camara,
-    redim(w, h) { const a = w / h, t = Math.tan((13 * Math.PI) / 180); lejos = Math.max((mini ? 1.72 : 1.9) / (t * a), (mini ? 1.12 : 1.3) / t) + 0.55; vista.repintar(); },
-    actualizar(v, primera) { mostrar(v, primera); colocar(); vista.repintar(); },
+    redim(w, h) { encuadrar(w / h); vista.repintar(); },
+    actualizar(v, primera) { if (v.mapa) v.mapa.current = zona; mostrar(v, primera); colocar(); vista.repintar(); },
     puntero(x, y) { ix = limite(x, -1, 1) * 0.1; iy = limite(y, -1, 1) * -0.05; },
     arrastre(fase, dx) {
       if (fase === "inicio") { cogido = 0; ix = iy = 0; }
@@ -639,7 +688,7 @@ export default async function crearTomo(vista, ini) {
       // --- pincel ---
       if (!mini && !quieto) {
         const c = voz && av >= 1 ? (voz.que === "ejemplo" ? cEj : cEs) : cEs, trabaja = c.length && lista && (escribe || (voz && voz.oida)), acude = c.length && abierto && abre.x > 0.5 && (av < 1 || voz);
-        let m = [TINTERO[0] - 0.16, 0.13, TINTERO[1]], d = ECHADO, k = 70, a = 15;
+        let m = punta0(), d = ECHADO, k = 70, a = 15;
         if (trabaja || acude) {
           const s = trabaja ? (escribe ? av : voz.f) : 0, q = c[Math.min(c.length - 1, Math.round(s * (c.length - 1)))], [, gd] = grosores();
           m = [libro.position.x + q[0] * W, T + gd * perfil(q[0], 1) + (trabaja ? 0.004 + q[2] : 0.3), -(H / 2 - q[1] * H)];
@@ -654,11 +703,9 @@ export default async function crearTomo(vista, ini) {
         dir.set(pd[0].x, pd[1].x, pd[2].x).normalize();
         pincel.position.set(pp[0].x, pp[1].x, pp[2].x);
         pincel.quaternion.copy(quat.setFromUnitVectors(UP, dir));
-      } else if (!mini) { pincel.position.set(TINTERO[0] - 0.16, 0.13, TINTERO[1]); pincel.quaternion.copy(quat.setFromUnitVectors(UP, dir.set(...ECHADO).normalize())); }
+      } else if (!mini) { pincel.position.set(...punta0()); pincel.quaternion.copy(quat.setFromUnitVectors(UP, dir.set(...ECHADO).normalize())); }
       mesa.rotation.y = ox.x + (mini ? -0.1 : 0);
-      const e = (mini ? 0.95 : 1.06) + oy.x, r = lejos, z0 = mini ? 0.02 : -0.08;
-      camara.position.set(0, Math.sin(e) * r, Math.cos(e) * r + z0);
-      camara.lookAt(0, 0.05, z0);
+      mirar(INCL + oy.x, lejos);
       return vivo;
     },
     fuera() { hojas.forEach((h) => (h.m.visible = true)); },

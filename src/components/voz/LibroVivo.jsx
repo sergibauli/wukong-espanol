@@ -8,13 +8,14 @@ const Pieza = React.lazy(() => import("./ObjetoTomo.jsx"));
  * <LibroVivo palabra={{ es, zh, nivel, letra, sitio, tipo, ejemplo, ejemploZh }} tomo={{ zh, color }} voz={{ n, que }} onPasar onClick mini />
  * - sitio 0–1: posición alfabética (reparte el grueso de las hojas) · letra: inicial (uñero encendido)
  * - voz: sube `n` cada vez que se pronuncia la "palabra" o el "ejemplo": la tinta sigue al audio que suena de verdad
+ * - mapa: ref que recibe la función (x, y de 0 a 1) → { unero } | { ejemplo } | { palabra } | null: qué parte del libro se ha tocado
  */
-export function LibroVivo({ palabra, tomo, voz, mini = false, etiqueta, onClick, ...resto }) {
+export function LibroVivo({ palabra, tomo, voz, mini = false, mapa, etiqueta, onClick, ...resto }) {
   return (
     <Objeto
       Pieza={Pieza}
       clase="vz34-tomo"
-      valores={{ palabra: palabra || null, tomo, voz: voz || { n: 0 }, mini }}
+      valores={{ palabra: palabra || null, tomo, voz: voz || { n: 0 }, mini, mapa }}
       onPulsar={onClick}
       etiqueta={etiqueta || (palabra ? `Diccionario abierto por «${palabra.es}». Escuchar · 词典：${palabra.zh}，点击听发音` : "Diccionario cerrado · 词典（合上）")}
       alternativa={

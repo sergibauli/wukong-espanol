@@ -189,7 +189,7 @@ export default function AudicionAcentosPage() {
   const botonEscuchar = (principal) => {
     const agotado = vez >= MAX && !sonando && !corregido;
     return (
-      <button type="button" className={principal ? "vz34-au-oro" : "vz34-au-linea"} onClick={escuchar} disabled={agotado}>
+      <button type="button" className={principal ? "vz34-au-oro" : "vz34-au-linea"} onClick={agotado ? undefined : escuchar} aria-disabled={agotado || undefined}>
         {sonando ? <SquareIcon size={18} fill="currentColor" aria-hidden="true" /> : <PlayIcon size={19} fill="currentColor" aria-hidden="true" />}
         {sonando ? "Parar · 停止" : agotado ? "Ya has escuchado 2 veces · 已听两遍" : vez > 0 && !corregido ? "Otra vez · 再听一遍" : "Escuchar · 播放"}
       </button>

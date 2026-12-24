@@ -342,7 +342,7 @@ export default async function crearBoca(vista, ini) {
   };
   const pielFija = new Mesh(m.g, mJade), pielPuerta = new Mesh(m.g, mJade), dentroPuerta = new Mesh(m.g, new MeshStandardMaterial({ color: "#5e0a18", roughness: 0.5, side: BackSide }));
   pielFija.scale.z = -1;
-  pielFija.receiveShadow = pielPuerta.receiveShadow = pielPuerta.castShadow = true;
+  pielFija.receiveShadow = pielPuerta.receiveShadow = true;
   const coser = () => {
     m.g.computeVertexNormals();
     const n = m.g.attributes.normal.array;

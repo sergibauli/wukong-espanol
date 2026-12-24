@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, HeartIcon, SearchIcon, SnailIcon, Volume2Icon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, HeartIcon, QuoteIcon, SearchIcon, SnailIcon, Volume2Icon, XIcon } from "lucide-react";
 import { speak } from "../lesson/fx.js";
 import { temaZh } from "../../lib/temasDiccionario.js";
 import { puede3d } from "../tres/index.jsx";
@@ -7,14 +7,18 @@ import { HojaInferior } from "../app/HojaInferior.jsx";
 import { useModalAccesible } from "../../lib/useModalAccesible.js";
 import { LibroVivo } from "../voz/LibroVivo.jsx";
 import { useAltoUtil, useModo } from "../voz/useAltoUtil.js";
+import { useLanguage } from "../../lib/i18n.jsx";
 import { Segmentos, escribiendo, sinMovimiento } from "./comun.jsx";
 
 // Diccionario en todos los tamaños. Se busca en los cuatro tomos a la vez; el libro 3D pasa hojas hasta la palabra y la
-// escribe al ritmo de la voz. PC: lista + mesa · tableta: mesa arriba, lista y ficha debajo · móvil: lista + hoja inferior.
+// escribe al ritmo de la voz. PC y tableta: una mesa entera con el libro en medio; sus uñeros son el índice y las palabras
+// son tiras de papel (PC: una fila que corre · tableta: dos columnas) · móvil: lista + hoja inferior.
 const SEDA = { A1: "#1d5a38", A2: "#a3182c", B1: "#3a3a48", B2: "#4b2578" };
 const LIBRO_ENTERO = { zh: "西汉词典", color: "#16305e" };
 const SUGERENCIAS = ["hola", "familia", "viaje", "comer", "cultura", "salud"];
 const ALTO = 60; // alto fijo de cada fila: solo se pintan las que se ven
+const TIRA = 184; // PC: ancho de cada tira
+const GRUPOS = ["ABC", "DEF", "GHI", "JKL", "MNÑ", "OPQ", "RST", "UVW", "XYZ"]; // los uñeros del libro
 const ALTO_DIA = 196; // palabra del día, al principio de la lista del móvil
 const ALFABETO = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
 const colador = new Intl.Collator("es", { sensitivity: "base" });
@@ -56,6 +60,8 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
   const raiz = React.useRef(null);
   const lista = React.useRef(null);
   const campo = React.useRef(null);
+  const mapa = React.useRef(null); // qué parte del libro hay en cada punto (lo pone la escena 3D)
+  const { ayuda } = useLanguage();
   useAltoUtil(raiz);
 
   // Los tomos llegan de uno en uno (A1 primero): se puede buscar desde el primer momento
@@ -115,11 +121,22 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
       .map((x) => x[1]);
   }, [delAmbito, tema, texto, textoZh]);
 
+  // Con pocos resultados, la fila sigue con las vecinas del diccionario
+  const mejor = texto ? palabras[0]?.id : null;
+  const filas = React.useMemo(() => {
+    if (!mejor || palabras.length > 6) return palabras;
+    const vistas = new Set(palabras.map((e) => e.id));
+    const i = delAmbito.findIndex((e) => e.id === mejor);
+    const cerca = delAmbito.slice(Math.max(0, i - 8), i + 9).filter((e) => !vistas.has(e.id));
+    return cerca.length ? [...palabras, { id: "cerca", sep: true }, ...cerca] : palabras;
+  }, [palabras, mejor, delAmbito]);
+
   const palabraDelDia = datos.A1 ? datos.A1[Math.floor(Date.now() / 86400000) % datos.A1.length] : null;
   const actual = elegida || palabraDelDia;
-  const indice = actual ? palabras.findIndex((e) => e.id === actual.id) : -1;
+  const indice = actual ? filas.findIndex((e) => e.id === actual.id) : -1;
   const conDia = movil && !texto && !tema && ambito === "todos" && !!palabraDelDia;
   const previo = conDia ? ALTO_DIA : 0;
+  const columnas = modo === "tableta" ? 2 : 1;
 
   const reloj = React.useRef(0);
   React.useEffect(() => () => clearTimeout(reloj.current), []);
@@ -135,20 +152,26 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
     else reloj.current = setTimeout(ya, paginas);
   }, []);
 
-  const asomar = (i) => {
+  const alPrincipio = () => lista.current && ((lista.current.scrollTop = 0), (lista.current.scrollLeft = 0));
+  const asomar = (i, centrar) => {
     const caja = lista.current;
     if (!caja || i < 0) return;
-    const y = previo + i * ALTO;
+    if (modo === "pc") {
+      const x = i * TIRA;
+      if (centrar || x < caja.scrollLeft || x + TIRA > caja.scrollLeft + caja.clientWidth) caja.scrollTo({ left: x - (caja.clientWidth - TIRA) / 2, behavior: sinMovimiento() || Math.abs(x - caja.scrollLeft) > 3000 ? "auto" : "smooth" });
+      return;
+    }
+    const y = previo + Math.floor(i / columnas) * ALTO;
     if (y < caja.scrollTop) caja.scrollTop = y;
     else if (y + ALTO > caja.scrollTop + caja.clientHeight) caja.scrollTop = y + ALTO - caja.clientHeight;
   };
-  const elegir = (entrada, { sonar = false } = {}) => {
-    if (!entrada) return;
+  const elegir = (entrada, { sonar = false, centrar = false } = {}) => {
+    if (!entrada || entrada.sep) return;
     const otra = entrada.id !== actual?.id;
     if (otra) {
       clearTimeout(reloj.current); // la voz pendiente de la palabra anterior ya no toca
       setElegida(entrada);
-      asomar(palabras.findIndex((e) => e.id === entrada.id));
+      asomar(filas.findIndex((e) => e.id === entrada.id), centrar);
     }
     if (sonar) decir(entrada, { paginas: otra ? 620 : 0 });
   };
@@ -161,49 +184,95 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
     clearTimeout(reloj.current);
     setHoja(false);
   }, []);
-  const mover = (n, op) => palabras.length && elegir(palabras[Math.max(0, Math.min(palabras.length - 1, indice < 0 ? 0 : indice + n))], op);
+  // Flechas de la lista: el orden que se ve en ella
+  const mover = (n, op) => {
+    const orden = filas.filter((e) => !e.sep);
+    if (!orden.length) return;
+    const i = orden.findIndex((e) => e.id === actual?.id);
+    elegir(orden[Math.max(0, Math.min(orden.length - 1, i < 0 ? 0 : i + n))], op);
+  };
+  // El libro va por orden alfabético: tras buscar, sus páginas de al lado son las vecinas del diccionario, no los resultados
+  const paginas = !texto && palabras.length > 1 ? palabras : delAmbito.length > 1 ? delAmbito : todas;
+  const pagina = React.useMemo(() => {
+    if (!actual) return -1;
+    const i = paginas.findIndex((e) => e.id === actual.id);
+    return i >= 0 ? i : paginas.findIndex((e) => e.n === actual.n);
+  }, [paginas, actual]);
+  const pasarPagina = (n, op) => {
+    if (pagina < 0) return mover(n, op);
+    elegir(paginas[Math.max(0, Math.min(paginas.length - 1, pagina + n))], op);
+  };
+  // Uñero del libro o letra tecleada en la lista: a la primera palabra de esa letra
+  const irALetra = (letrasDe, op) => {
+    const otra = paginas.find((e) => letrasDe.includes(e.ini)) || todas.find((e) => letrasDe.includes(e.ini));
+    if (!otra) return;
+    if (q) setQ("");
+    if (tema && !palabras.includes(otra)) setTema("");
+    saltar.current = otra.id;
+    elegir(otra, op);
+  };
   const cambiarAmbito = (k) => {
     setAmbito(k);
     setTema("");
-    if (lista.current) lista.current.scrollTop = 0;
+    alPrincipio();
     const primera = (k === "todos" || k === "guardadas" ? null : todas.find((e) => e.k === k)) || null;
     if (primera && !texto && !movil) setElegida(primera);
   };
   const buscar = (t) => {
     setQ(t);
-    if (lista.current) lista.current.scrollTop = 0;
+    alPrincipio();
   };
   // La búsqueda abre sola la mejor coincidencia
-  const mejor = texto ? palabras[0]?.id : null;
   React.useEffect(() => {
     if (!texto) return;
-    if (lista.current) lista.current.scrollTop = 0;
+    alPrincipio();
     if (palabras[0] && !movil) setElegida(palabras[0]);
   }, [mejor, texto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   React.useLayoutEffect(() => {
     const caja = lista.current;
     if (!caja || typeof ResizeObserver === "undefined") return undefined;
-    const obs = new ResizeObserver(() => setAltoLista(caja.clientHeight));
+    const obs = new ResizeObserver(() => setAltoLista(modo === "pc" ? caja.clientWidth : caja.clientHeight));
     obs.observe(caja);
-    return () => obs.disconnect();
-  }, []);
+    // PC: la rueda del ratón corre la fila de tiras
+    const rueda = (e) => {
+      if (modo !== "pc" || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      caja.scrollLeft += e.deltaY;
+    };
+    caja.addEventListener("wheel", rueda, { passive: false });
+    return () => {
+      obs.disconnect();
+      caja.removeEventListener("wheel", rueda);
+    };
+  }, [modo]);
+
+  // La palabra elegida queda a la vista cuando cambia el orden (se borra la búsqueda, llega otro tomo)
+  const saltar = React.useRef(null);
+  React.useEffect(() => {
+    if (modo === "movil" || texto) return;
+    const i = filas.findIndex((e) => e.id === (saltar.current || actual?.id));
+    saltar.current = null;
+    if (i >= 0) asomar(i, true);
+  }, [filas, modo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const atajos = React.useRef(null);
-  atajos.current = { mover: (n) => mover(n, { sonar: hoja }), sonar: () => decir(actual), hoja };
+  atajos.current = { mover, pasar: (n) => pasarPagina(n, { sonar: hoja }), sonar: () => decir(actual), hoja };
   React.useEffect(() => {
     const alPulsar = (e) => {
-      const { mover: ir, sonar, hoja: enHoja } = atajos.current;
+      const { mover: ir, pasar, sonar, hoja: enHoja } = atajos.current;
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return; // las flechas sobre el libro ya las atiende él
       if (enHoja) {
-        if (e.key === "ArrowRight") ir(1);
-        else if (e.key === "ArrowLeft") ir(-1);
+        if (e.key === "ArrowRight") pasar(1);
+        else if (e.key === "ArrowLeft") pasar(-1);
         return;
       }
       if (escribiendo(e)) return;
       if (e.key === "/") (e.preventDefault(), campo.current?.focus(), campo.current?.select());
-      else if (e.key === "ArrowDown" || e.key === "ArrowRight") (e.preventDefault(), ir(1));
-      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") (e.preventDefault(), ir(-1));
+      else if (e.key === "ArrowDown") (e.preventDefault(), ir(1));
+      else if (e.key === "ArrowUp") (e.preventDefault(), ir(-1));
+      else if (e.key === "ArrowRight") (e.preventDefault(), pasar(1));
+      else if (e.key === "ArrowLeft") (e.preventDefault(), pasar(-1));
       else if (e.key === "Enter" && !e.target.closest?.("button, a")) sonar();
     };
     window.addEventListener("keydown", alPulsar);
@@ -233,8 +302,10 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
     if (l && !movil) elegir(palabras.find((x) => x.ini === l));
   };
   const y0 = Math.max(0, arriba - previo);
-  const primera = Math.max(0, Math.floor(y0 / ALTO) - 4);
-  const visibles = palabras.slice(primera, primera + Math.ceil(altoLista / ALTO) + 8);
+  const paso = modo === "pc" ? TIRA : ALTO;
+  const primera = Math.max(0, Math.floor(y0 / paso) - 4) * columnas;
+  const visibles = filas.slice(primera, primera + (Math.ceil(altoLista / paso) + 8) * columnas);
+  const sitioDe = (i) => (modo === "pc" ? `translateX(${i * TIRA}px)` : columnas === 2 ? `translate(${(i % 2) * 100}%, ${Math.floor(i / 2) * ALTO}px)` : `translateY(${i * ALTO}px)`);
   const letraActual = palabras[Math.min(palabras.length - 1, Math.floor(y0 / ALTO))]?.ini;
   const cargando = !datos.A1 && !fallo;
 
@@ -248,7 +319,26 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
   }, [mostrada]); // eslint-disable-line react-hooks/exhaustive-deps
   const tomoAmbito = tomos.find((t) => t.key === ambito);
   const seda = tomoAmbito ? { zh: tomoAmbito.nombreZh, color: SEDA[tomoAmbito.key] } : LIBRO_ENTERO;
-  const paraLibro = (e) => e && { es: e.w.es, zh: e.w.zh, nivel: e.k, letra: e.ini, sitio: Math.round((sitios.get(e.id) || 0) * 200) / 200, tipo: rotuloTema(e.w.theme), ejemplo: e.w.exampleEs, ejemploZh: e.w.exampleZh };
+  // El libro es un lienzo y el traductor de la web solo cambia el HTML: con otro idioma de ayuda se lee de él lo ya traducido
+  const leido = React.useRef(null);
+  const [traducida, setTraducida] = React.useState(null);
+  React.useEffect(() => {
+    const nodo = leido.current;
+    if (ayuda === "zh" || movil || !enLibro || !nodo) return undefined;
+    const leer = () => {
+      const [zh, ejemplo] = ["zh", "ej"].map((k) => nodo.querySelector(`[data-l="${k}"]`)?.textContent);
+      if (nodo.dataset.id === enLibro.id) setTraducida((v) => (v?.id === enLibro.id && v.zh === zh && v.ejemplo === ejemplo ? v : { id: enLibro.id, zh, ejemplo, tipo: enLibro.w.theme, e: enLibro }));
+    };
+    const t = setTimeout(leer, 90);
+    const obs = new MutationObserver(() => setTimeout(leer, 90));
+    obs.observe(nodo, { characterData: true, subtree: true });
+    return () => {
+      clearTimeout(t);
+      obs.disconnect();
+    };
+  }, [enLibro, ayuda, movil]);
+  const paraLibro = (e, t) => e && { es: e.w.es, zh: t?.zh || e.w.zh, nivel: e.k, letra: e.ini, sitio: Math.round((sitios.get(e.id) || 0) * 200) / 200, tipo: t ? t.tipo : rotuloTema(e.w.theme), ejemplo: e.w.exampleEs, ejemploZh: t?.ejemplo || e.w.exampleZh };
+  const enPagina = ayuda === "zh" || movil || !enLibro ? paraLibro(enLibro) : paraLibro(traducida?.e, traducida);
 
   const guardada = actual ? isFavorite(actual.w.es) : false;
   const alternar = (e) => (isFavorite(e.w.es) ? removeFavorite(e.w.es) : addFavorite(e.w.es, e.w.zh, `Diccionario ${e.k}`, e.k));
@@ -259,24 +349,46 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
     return mismas.length > 1 ? Array.from({ length: Math.min(8, mismas.length - 1) }, (_, n) => mismas[(i + 1 + n) % mismas.length]) : [];
   }, [actual, datos]);
 
+  const tocarLibro = (ev) => {
+    const r = ev.currentTarget.getBoundingClientRect();
+    const z = ev.detail && mapa.current?.((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height);
+    if (z && z.unero >= 0) irALetra(GRUPOS[z.unero], { sonar: movil, centrar: true });
+    else if (mostrada) decir(mostrada, { que: z?.ejemplo ? "ejemplo" : "palabra" });
+  };
+  const opPaso = { sonar: movil, centrar: true };
   const escenario = (
     <div className="vz34-mesa">
-      <LibroVivo palabra={paraLibro(enLibro)} tomo={seda} voz={voz} onPasar={(n) => mover(n, { sonar: movil })} onClick={() => mostrada && decir(mostrada)} />
-      <button type="button" className="vz34-paso is-ant" onClick={() => mover(-1, { sonar: movil })} disabled={indice === 0 || !palabras.length} aria-label="Anterior · 上一个">
-        <ChevronLeftIcon size={24} aria-hidden="true" />
+      <LibroVivo palabra={enPagina} tomo={seda} voz={voz} mapa={mapa} onPasar={(n) => pasarPagina(n, opPaso)} onClick={tocarLibro} />
+      <button type="button" className="vz34-paso is-ant" onClick={() => pasarPagina(-1, opPaso)} disabled={pagina <= 0 && !!palabras.length} aria-label="Anterior · 上一个">
+        <ChevronLeftIcon size={26} aria-hidden="true" />
       </button>
-      <button type="button" className="vz34-paso is-sig" onClick={() => mover(1, { sonar: movil })} disabled={!palabras.length || indice === palabras.length - 1} aria-label="Siguiente · 下一个">
-        <ChevronRightIcon size={24} aria-hidden="true" />
+      <button type="button" className="vz34-paso is-sig" onClick={() => pasarPagina(1, opPaso)} disabled={pagina === paginas.length - 1} aria-label="Siguiente · 下一个">
+        <ChevronRightIcon size={26} aria-hidden="true" />
       </button>
     </div>
   );
   const ficha = mostrada && (
     <article className="vz34-ficha">
-      <header key={mostrada.id}>
-        <h2 style={{ "--l": Math.max(7, Math.min(30, mostrada.w.es.length)) }}>{mostrada.w.es}</h2>
-        <p lang="zh-Hans">{mostrada.w.zh}</p>
-        {!elegida && !movil && <small>Palabra del día · 每日一词</small>}
-      </header>
+      {movil ? (
+        <header key={mostrada.id}>
+          <h2 style={{ "--l": Math.max(7, Math.min(30, mostrada.w.es.length)) }}>{mostrada.w.es}</h2>
+          <p lang="zh-Hans">{mostrada.w.zh}</p>
+        </header>
+      ) : (
+        // La palabra ya se lee en el libro: esto es para lectores de pantalla y para cuando no hay 3D
+        <div key={mostrada.id} ref={leido} data-id={mostrada.id} className="vz34-leido">
+          <h2 style={{ "--l": Math.max(7, Math.min(30, mostrada.w.es.length)) }}>{mostrada.w.es}</h2>
+          <p lang="zh-Hans" data-l="zh">
+            {mostrada.w.zh}
+          </p>
+          {mostrada.w.exampleEs && <p>{mostrada.w.exampleEs}</p>}
+          {mostrada.w.exampleZh && (
+            <p lang="zh-Hans" data-l="ej">
+              {mostrada.w.exampleZh}
+            </p>
+          )}
+        </div>
+      )}
       <div className="vz34-ficha__mandos">
         <button type="button" className="vz34-oro" onClick={() => decir(mostrada)}>
           <Volume2Icon size={21} aria-hidden="true" /> Escuchar · 听发音
@@ -284,16 +396,22 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
         <button type="button" className="vz34-linea" onClick={() => decir(mostrada, { ritmo: 0.6 })}>
           <SnailIcon size={19} aria-hidden="true" /> Lento · 慢速
         </button>
+        {!movil && mostrada.w.exampleEs && (
+          <button type="button" className="vz34-linea" onClick={() => decir(mostrada, { que: "ejemplo" })}>
+            <QuoteIcon size={18} aria-hidden="true" /> Ejemplo · 例句
+          </button>
+        )}
         <button type="button" className={`vz34-linea is-cor${guardada ? " is-on" : ""}`} aria-pressed={guardada} aria-label={guardada ? "Guardada · 已收藏" : "Guardar · 收藏"} onClick={() => alternar(mostrada)}>
           <HeartIcon size={20} fill={guardada ? "currentColor" : "none"} aria-hidden="true" />
         </button>
       </div>
       {mostrada.w.explanation && (
         <p className="vz34-ficha__explica" lang="zh-Hans">
+          {!elegida && !movil && <small>Palabra del día · 每日一词</small>}
           {mostrada.w.explanation}
         </p>
       )}
-      {mostrada.w.exampleEs && (
+      {movil && mostrada.w.exampleEs && (
         <button type="button" className="vz34-frase" onClick={() => decir(mostrada, { que: "ejemplo" })} aria-label={`Escuchar el ejemplo · 听例句: ${mostrada.w.exampleEs}`}>
           <Volume2Icon size={20} aria-hidden="true" />
           <span>
@@ -310,7 +428,7 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
           <ul>
             {parientes.map((e) => (
               <li key={e.id}>
-                <button type="button" onClick={() => elegir(e, { sonar: true })}>
+                <button type="button" onClick={() => elegir(e, { sonar: true, centrar: true })}>
                   <b>{e.w.es}</b> <span lang="zh-Hans">{e.w.zh}</span>
                 </button>
               </li>
@@ -388,13 +506,13 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
         ) : (
           <>
             <span aria-live="polite">
-              {tomoAmbito && modo !== "tableta" && <b>{tomoAmbito.nombreZh} · </b>}
+              {tomoAmbito && movil && <b>{tomoAmbito.nombreZh} · </b>}
               {cargando ? "Abriendo… · 正在打开" : `${palabras.length.toLocaleString("es-ES")} ${palabras.length === 1 ? "palabra" : "palabras"} · 个单词`}
             </span>
             <label className="vz34-tema">
               <span>{tema ? temaZh(tema) || tema : "Temas · 主题"}</span>
               <ChevronDownIcon size={17} aria-hidden="true" />
-              <select value={tema} onChange={(e) => (setTema(e.target.value), lista.current && (lista.current.scrollTop = 0))} aria-label="Temas · 主题">
+              <select value={tema} onChange={(e) => (setTema(e.target.value), alPrincipio())} aria-label="Temas · 主题">
                 <option value="">Todos los temas · 全部主题</option>
                 {temas.map(([t, n]) => (
                   <option key={t} value={t}>
@@ -417,8 +535,13 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
           aria-label="Resultados · 结果"
           tabIndex={0}
           aria-activedescendant={indice >= 0 ? `hd-${actual.id}` : undefined}
-          onScroll={(e) => setArriba(e.currentTarget.scrollTop)}
-          onKeyDown={(e) => movil && e.key === "Enter" && e.target === e.currentTarget && actual && (e.preventDefault(), abrir(actual))}
+          onScroll={(e) => setArriba(modo === "pc" ? e.currentTarget.scrollLeft : e.currentTarget.scrollTop)}
+          onKeyDown={(e) => {
+            // teclear una letra salta a ella
+            const l = inicial(e.key);
+            if (e.key.length === 1 && ALFABETO.includes(l) && !e.ctrlKey && !e.metaKey && !e.altKey) return void irALetra(l, { centrar: true });
+            if (movil && e.key === "Enter" && e.target === e.currentTarget && actual) (e.preventDefault(), abrir(actual));
+          }}
         >
           {conDia && (
             <div className="vz34-dia" role="presentation">
@@ -431,15 +554,20 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
               </div>
             </div>
           )}
-          <div className="vz34-filas" style={{ height: palabras.length * ALTO }}>
-            {visibles.map((e, i) => (
+          <div className="vz34-filas" style={modo === "pc" ? { width: filas.length * TIRA } : { height: Math.ceil(filas.length / columnas) * ALTO }}>
+            {visibles.map((e, i) =>
+              e.sep ? (
+                <p key={e.id} role="presentation" className="vz34-cerca" style={{ transform: sitioDe(primera + i) }}>
+                  Al lado <span lang="zh-Hans">邻近单词</span>
+                </p>
+              ) : (
               <div
                 key={e.id}
                 id={`hd-${e.id}`}
                 role="option"
                 aria-selected={e.id === actual?.id}
                 className={`vz34-fila${e.id === actual?.id && !movil ? " is-on" : ""}`}
-                style={{ transform: `translateY(${(primera + i) * ALTO}px)` }}
+                style={{ transform: sitioDe(primera + i) }}
                 onClick={() => (movil ? abrir(e) : elegir(e, { sonar: true }))}
               >
                 <span className="vz34-fila__es">
@@ -453,7 +581,8 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
                   {e.k}
                 </i>
               </div>
-            ))}
+              ),
+            )}
           </div>
           {!cargando && !palabras.length && (
             <div className="vz34-vacio">
@@ -496,7 +625,7 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
             </div>
           )}
         </div>
-        {!texto && palabras.length > 40 && (
+        {movil && !texto && palabras.length > 40 && (
           <div className="vz34-abc" aria-hidden="true" translate="no" onPointerDown={recorrerIndice} onPointerMove={recorrerIndice} onPointerUp={soltarIndice} onPointerCancel={soltarIndice}>
             {ALFABETO.map((l) => (
               <span key={l} className={`${letras.has(l) ? "" : "is-nada"}${(lupa || letraActual) === l ? " is-on" : ""}`}>
@@ -521,7 +650,7 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
       )}
       {movil && (
         <HojaInferior abierta={hoja} onCerrar={cerrarHoja} className="vz34-dhoja gm-no-adapt" etiqueta={`${actual?.w.es} · ${actual?.w.zh}`}>
-          <Interior onMover={(n) => mover(n, { sonar: true })}>
+          <Interior onMover={(n) => pasarPagina(n, { sonar: true })}>
             <button type="button" className="vz34-cerrar" onClick={cerrarHoja} aria-label="Cerrar · 关闭">
               <XIcon size={22} aria-hidden="true" />
             </button>
