@@ -113,7 +113,7 @@ function FichaVocab({ x, tr, i }) {
             <b>{palabra}</b>
             {nota && <em>{nota}</em>}
             {x.def && <em>{limpio(x.def)}</em>}
-            {tr && <small lang="zh">{tr}</small>}
+            {tr && <small className="zhx" lang="zh">{tr}</small>}
           </span>
           <Altavoz />
         </span>
@@ -139,7 +139,7 @@ function TiraFrase({ x, tr, i }) {
             <b>
               <Rico t={texto} />
             </b>
-            {tr && <small lang="zh">{tr}</small>}
+            {tr && <small className="zhx" lang="zh">{tr}</small>}
           </span>
         </span>
       }
@@ -153,14 +153,14 @@ function TiraConj({ x, tr }) {
   const seis = formas.length === 6;
   const term = formas.every((f) => f.startsWith("-"));
   return (
-    <div className={`gx-conj ${term ? "terminaciones" : ""}`}>
+    <div className={`gx-conj ${term ? "terminaciones" : ""}`} data-doble="">
       {formas.map((f, k) => (
         <button key={k} type="button" className="gx-conj-celda" style={{ "--i": k }} onClick={() => !term && speak(f)} tabIndex={term ? -1 : 0}>
           {seis && <small>{PERSONAS[k]}</small>}
           <b>{term ? f : <ResaltaFinal f={f} />}</b>
         </button>
       ))}
-      {tr && HAN.test(tr) && !esConj(tr) && <span className="gx-conj-tr" lang="zh">{tr}</span>}
+      {tr && HAN.test(tr) && !esConj(tr) && <span className="gx-conj-tr zhx" lang="zh">{tr}</span>}
     </div>
   );
 }
@@ -226,7 +226,7 @@ function Definicion({ x, tr, z, i }) {
                 ))}
               </ul>
             )}
-            {tr && x.def && !HAN.test(x.def) && <small lang="zh">{tr}</small>}
+            {tr && x.def && !HAN.test(x.def) && <small className="zhx" lang="zh">{tr}</small>}
           </span>
         </span>
       }
@@ -319,7 +319,7 @@ function Pares({ items, trs }) {
           {x.def && (
             <span>
               <Rico t={x.def} />
-              {trs?.[i] && !HAN.test(x.def) && <small lang="zh">{trs[i]}</small>}
+              {trs?.[i] && !HAN.test(x.def) && <small className="zhx" lang="zh">{trs[i]}</small>}
             </span>
           )}
         </div>
@@ -340,9 +340,13 @@ function Bloque({ b, z, ctx }) {
     const ejemplos = /EJEMPLO|FRASES? (DE|MODELO)|^Ejemplo/i.test(b.text);
     if (ejemplos)
       return (
-        <h5 className="gx-sub-ej">
+        <h5 className="gx-sub-ej" data-doble="">
           <span>
-            {frase(b.text)} · <span lang="zh">{z?.text && !/[A-Za-z]/.test(z.text) ? limpio(z.text) : "例句"}</span>
+            {frase(b.text)}
+            <span className="zhx" lang="zh">
+              {" · "}
+              {z?.text && !/[A-Za-z]/.test(z.text) ? limpio(z.text) : "例句"}
+            </span>
           </span>
         </h5>
       );
@@ -358,7 +362,7 @@ function Bloque({ b, z, ctx }) {
               </span>
               <span className="gx-sec-txt">
                 <Rico t={frase(b.text)} />
-                {z?.text && <small lang="zh">{limpio(z.text)}</small>}
+                {z?.text && <small className="zhx" lang="zh">{limpio(z.text)}</small>}
               </span>
             </span>
           }

@@ -1,5 +1,6 @@
 // v34 · Examen: la prueba de la clase o de la unidad, la lectura con cultura y errores típicos, y las copias en papel.
 import * as React from "react";
+import { BotonTraduccion } from "../Traduccion.jsx";
 import { BotonImprimir } from "../../impresion/BotonImprimir.jsx";
 import { fuenteExamenUnidad } from "../../impresion/examenUnidad.js";
 import { Segmentos } from "./PieSala.jsx";
@@ -61,6 +62,7 @@ export function SalaExamen({ mod, plus, numero, clase, varias, titulo, parte, se
           <ModuloExamen numero={numero} moduloId={mod.id} clase={varias ? clase : null} modoInicial={modoInicial} clasesHechas={clasesHechas} />
         ) : (
           <div className="un34u-cuerpo un34u-examen" key={parte}>
+            {parte === "descubre" && <BotonTraduccion />}
             {parte === "descubre" && <ModuloDescubre key={`descubre-${clase}`} numero={numero} plus={plus} clase={clase} showChinese={false} />}
             {parte === "juegos" && <ModuloJuegos vocabulario={mod.vocabulario || []} moduloId={mod.id} />}
             {parte === "imprimir" && (

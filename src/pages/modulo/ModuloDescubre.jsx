@@ -2,7 +2,7 @@ import * as React from "react";
 import { BookOpenIcon, GlobeIcon, AlertTriangleIcon, MessageSquareQuoteIcon, Volume2Icon, TargetIcon, TrophyIcon, CheckIcon, XIcon } from "lucide-react";
 import { loadModulePlus } from "../../lib/examGenerator.js";
 import { speak } from "../../components/lesson/fx.js";
-
+import { Desplegable } from "../../components/unidad/Traduccion.jsx";
 
 function SpeakBtn({ text }) {
   return (
@@ -15,13 +15,13 @@ function SpeakBtn({ text }) {
 function Section({ icon: Icon, title, zh, tono = "rojo", children }) {
   return (
     <section className={`un-lc-sec un-lc-sec--${tono}`}>
-      <header className="un-lc-cab">
+      <header className="un-lc-cab" data-doble="">
         <span className="un-lc-sello" aria-hidden="true">
           <Icon size={20} />
         </span>
         <div>
           <h3>{title}</h3>
-          <div className="un-lc-zh">{zh}</div>
+          <div className="un-lc-zh zhx">{zh}</div>
         </div>
       </header>
       {children}
@@ -38,10 +38,10 @@ function Reading({ lectura, showChinese }) {
   return (
     <div className="un-lc-lectura">
       <article className="un-lc-rollo">
-        <div className="un-lc-rollo-cab">
+        <div className="un-lc-rollo-cab" data-doble="">
           <div>
             <h4>{lectura.titulo}</h4>
-            <div className="un-lc-zh">{lectura.tituloZh}</div>
+            <div className="un-lc-zh zhx">{lectura.tituloZh}</div>
           </div>
           <div className="un-lc-acciones">
             <SpeakBtn text={lectura.texto} />
@@ -59,11 +59,11 @@ function Reading({ lectura, showChinese }) {
       <div className="un-lc-preguntas">
         {lectura.preguntas.map((preg, idx) => (
           <div key={idx} className="un-lc-preg">
-            <div className="un-lc-preg-txt">
+            <div className="un-lc-preg-txt" data-doble="">
               <span className="un-lc-num">{idx + 1}</span>
               <div>
                 {preg.pregunta}
-                {showChinese && <div className="un-lc-zh">{preg.preguntaZh}</div>}
+                <div className="un-lc-zh zhx">{preg.preguntaZh}</div>
               </div>
             </div>
             {preg.opciones.map((opcion, j) => {
@@ -82,7 +82,7 @@ function Reading({ lectura, showChinese }) {
                 </button>
               );
             })}
-            {respuestas[idx] !== undefined && <div className="un-lc-pista">💡 {preg.explicacionZh}</div>}
+            {respuestas[idx] !== undefined && <Desplegable es="Explicación">{preg.explicacionZh}</Desplegable>}
           </div>
         ))}
         {terminado && (
@@ -123,7 +123,7 @@ function Gaps({ huecos }) {
                 {corregido && !bien && <b className="un-lc-sol">→ {hueco.respuesta}</b>}
               </span>
             </div>
-            <div className="un-lc-pista">💡 {hueco.pistaZh}</div>
+            <Desplegable es="Pista">{hueco.pistaZh}</Desplegable>
           </div>
         );
       })}
@@ -188,11 +188,11 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
         <Section icon={TargetIcon} title="Al terminar este módulo podrás…" zh="学完本模块，你将能够……" tono="jade">
           <ul className="un-lc-objetivos">
             {plus.objetivos.map((obj, idx) => (
-              <li key={idx}>
+              <li key={idx} data-doble="">
                 <CheckIcon size={18} className="un-lc-marca" />
                 <div>
                   <b>{obj.es}</b>
-                  <div className="un-lc-zh">{obj.zh}</div>
+                  <div className="un-lc-zh zhx">{obj.zh}</div>
                 </div>
               </li>
             ))}
@@ -220,7 +220,7 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
                   <b>{err.correcto}</b>
                   <SpeakBtn text={err.correcto} />
                 </div>
-                <div className="un-lc-expl">{err.explicacionZh}</div>
+                <Desplegable es="Explicación">{err.explicacionZh}</Desplegable>
               </div>
             ))}
           </div>
@@ -231,10 +231,10 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
         <Section icon={MessageSquareQuoteIcon} title="Frases para la vida real" zh="实用句子" tono="oro">
           <div className="un-lc-frases">
             {plus.frases.map((frase, idx) => (
-              <div key={idx} className="un-lc-frase">
+              <div key={idx} className="un-lc-frase" data-doble="">
                 <div>
                   <b>{frase.es}</b>
-                  <div className="un-lc-zh">{frase.zh}</div>
+                  <div className="un-lc-zh zhx">{frase.zh}</div>
                   {frase.situacion && <span className="un-lc-situ">{frase.situacion}</span>}
                 </div>
                 <SpeakBtn text={frase.es} />
@@ -247,7 +247,7 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
         {parte === "cultura" && (
           <Section icon={GlobeIcon} title={plus.cultura.titulo} zh={plus.cultura.tituloZh} tono="jade">
             <p className="un-lc-parrafo">{plus.cultura.texto}</p>
-            {showChinese && <p className="un-lc-parrafo un-lc-zh">{plus.cultura.textoZh}</p>}
+            <Desplegable es="Traducción">{plus.cultura.textoZh}</Desplegable>
             {plus.cultura.comparacionChina && (
               <div className="un-lc-china">
                 <b>🇨🇳 China · 中国</b>
@@ -258,7 +258,7 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
         )}
         {parte === "pronunciacion" && (
           <Section icon={Volume2Icon} title={`Pronunciación: ${plus.pronunciacion.foco}`} zh="发音重点" tono="oro">
-            <p className="un-lc-parrafo">{plus.pronunciacion.consejoZh}</p>
+            <Desplegable es="Consejo">{plus.pronunciacion.consejoZh}</Desplegable>
             <div className="un-lc-palabras">
               {plus.pronunciacion.palabras?.map((palabra) => (
                 <button key={palabra} type="button" className="un-lc-chip" onClick={() => speak(palabra)}>
@@ -283,7 +283,7 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
               <TrophyIcon size={14} /> Reto final · 最终挑战
             </small>
             <b>{plus.reto.es}</b>
-            <div className="un-lc-zh">{plus.reto.zh}</div>
+            <div className="un-lc-zh zhx">{plus.reto.zh}</div>
           </div>
         </section>
       )}

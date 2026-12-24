@@ -22,7 +22,7 @@ export function SalaLecciones({ hechas, listo, onAbrir, siguiente }) {
               <li key={l.key} className={clase} style={{ "--i": i }}>
                 <button type="button" disabled={!listo} onClick={() => onAbrir(i)}>
                   <span className="un34u-peldano" aria-hidden="true">
-                    <Emoji3D emoji={l.emoji} size={i === toca ? 46 : 38} />
+                    <Emoji3D emoji={l.emoji} size={128} style={{ width: "var(--e)", height: "var(--e)" }} />
                     {hechas[i] && (
                       <i>
                         <CheckIcon size={14} strokeWidth={4} />
