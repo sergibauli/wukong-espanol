@@ -18,3 +18,9 @@
 - `lago/lugares.js`: la caja, la puerta y el nombre de cada pabellón en % de la imagen, y `encaja()`, que dice dónde cae la imagen. Fondo, lienzo y botones usan la misma cuenta: si cambias una, cambian las tres. `luces` en `UnitPage.jsx` decide qué se enciende (1 lo que toca, 0,55 lo terminado).
 - Al pulsar un pabellón, la cámara entra por su `.un34u-vano` (`entrarSala.js`). Con una sala abierta el lago deja de pintar (`tapado`).
 - **Rehacer el arte** (Blender como módulo de Python, unos 6 min por nivel): `python scripts/lago-arte/lago.py SALIDA A1 A1-alto` y `python3 scripts/lago-arte/publicar-lago.py SALIDA A1 A1-alto`; en A1, después `python scripts/lago-arte/tapar-huecos.py` (dos huecos blancos del render). Los edificios están en `pabellones.py`, el resto en `base.py` y `lote.py`. Las medidas salen en `scripts/lago-arte/sitios.json`; si se mueven los edificios o el astro, pásalas a `lugares.js` y a `NIVEL` en `Lago.jsx` (los nombres del teléfono están retocados a mano).
+
+## Voces de los diálogos (sin servicios de pago)
+- Hombres y neutros: la voz del profesor (`<huella>.mp3`). Mujeres de las unidades: una sola voz libre, Kokoro `ef_dora` (`F|` + texto). Los 975 audios de mujer que no son de diálogos de unidad siguen con la voz anterior.
+- Todas las frases de diálogo tienen MP3 menos las de huecos (`_____`) y «...». Para las nuevas, `scripts/voces-locales/`: `kok.py` (Kokoro), `vcb.py` (la pasa a la voz del profesor con Chatterbox, desde un `ref.wav` de sus propios audios), `rev.py` (transcribe y compara) y `mp3.py` (48 kbps mono, volumen igualado, índices).
+- Frases muy cortas («¿Y tú?») salen comidas: genéralas dentro de otra más larga y corta por el silencio.
+- Guía: unos 4.900 textos no tienen grabación (2.213 con altavoz) y los lee la voz del navegador. `esRotulo` quita el altavoz a los rótulos.
