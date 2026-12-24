@@ -118,7 +118,7 @@ export function Viga({ nivel, modelo, volverA, modo, prueba, tarea, tareas, prue
       <button type="button" className="de34n-menu" onClick={onMenu} aria-haspopup="dialog" aria-label="Más opciones: modo, claves, PDF · 更多选项" title="Más opciones · 更多选项">
         <EllipsisIcon size={25} />
       </button>
-      {/* Tableta y teléfono: el progreso es un hilo de oro al pie de la viga (en PC, el dragón) */}
+      {/* Sin pergamino a la vista (auditiva cerrada), la perla corre por el pie de la viga */}
       <i className="de34n-hilo" aria-hidden="true"><i /></i>
     </header>
   );

@@ -90,14 +90,11 @@ guarda(c.crop((14, 90, 46, 90 + paso)), "comun/cuerda", 85)
 guarda(c.crop((14, 44, 46, 78)), "comun/cuenta", 85)
 guarda(c.crop((0, 600, 780, 944)), "comun/nudo")
 
-for n in ("gong", "seda-9", "mono", "voz-h", "voz-m", "sello", "dragon-apagado", "dragon-encendido", "rodillo-arriba", "rodillo-abajo"):
+for n in ("gong", "seda-9", "mono", "voz-h", "voz-m", "sello", "perla", "dragon-cabeza", "rodillo-arriba", "rodillo-abajo"):
     guarda(abre(n), f"comun/{n}", 76)
 guarda(abre("ficha-marfil"), "comun/ficha")
-luz = Image.open(os.path.join(ENTRA, "dragon-resplandor.webp")).convert("RGB")
-guarda(luz.crop((200, 64, 1000, 796)), "comun/dragon-resplandor", 60)
-guarda(abre("dragon-encendido").crop((1230, 20, 1570, 320)).resize((136, 120), Image.LANCZOS), "comun/dragon-cabeza")
 pt = abre("paisaje-tinta").resize((826, 272), Image.LANCZOS)
-pt.save(os.path.join(SALE, "comun", "paisaje.webp"), quality=40, method=6, alpha_quality=40)
+pt.save(os.path.join(SALE, "comun", "paisaje.webp"), quality=55, method=6, alpha_quality=60)
 print("comun/paisaje", os.path.getsize(os.path.join(SALE, "comun", "paisaje.webp")) // 1024, "KB")
 
 
@@ -122,7 +119,8 @@ for nivel, t in {"a1": (72, 0.72, 0.85), "a2": None, "b1": (141, 0.75, 0.95), "b
     v, s = (viga, mesa) if t is None else (tine(viga, *t), tine(mesa, *t))
     guarda(v.crop((0, 0, 2856, 171)).resize((2142, 128), Image.LANCZOS), f"{nivel}/viga", 62)
     guarda(v.crop((0, 0, 986, 171)), f"{nivel}/viga-movil", 55)
-    guarda(s.resize((1440, 230), Image.LANCZOS), f"{nivel}/mesa", 60)
+    if nivel == "a2":  # la mesa solo encaja con la barandilla del A2; los demás llevan un degradado
+        guarda(s.resize((1920, 307), Image.LANCZOS), f"{nivel}/mesa", 60)
 
 f = abre("fondo").convert("RGB")
 guarda(f.resize((1920, round(1920 * f.height / f.width)), Image.LANCZOS), "a2/fondo", 60)

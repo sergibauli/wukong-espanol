@@ -62,9 +62,9 @@ html body .light-page.light-legacy main > div.esl:is([style], [class]) { margin:
   .esl-fichas { grid-template-columns: minmax(0, 1fr); } .esl-cab .esl-r { width: 72% !important; } .esl-cab .esl-r + .esl-r { width: 26% !important; }
 }
 
-/* Oficiales (sala nueva): las piezas y las medidas de v34-dele-nueva-sala.css, sin el dragón ni el Rey Mono */
+/* Oficiales (sala nueva): las piezas y las medidas de v34-dele-nueva-sala.css, sin la perla, la cabeza ni el Rey Mono */
 html:has(.esn) > body :is(.bottom-nav, .in-mas, .m3-nav):is(*, #_) { display: none !important; }
-.esn { --u: clamp(.7px, min(100vw / 1440, 100vh / 900), 1.35px); --e: var(--u); --alto: max(66px, var(--u) * 85.5); position: fixed; inset: 0; z-index: 99; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; color: #fbeed3; font: 500 16px/1.3 "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--sala-velo), var(--sala-mesa) 50% 100% / 100% calc(var(--u) * 230) no-repeat, var(--sala-fondo) var(--sala-fondo-sitio) / cover, var(--sala-seda); }
+.esn { --u: clamp(.7px, min(100vw / 1440, 100vh / 900), 1.35px); --e: var(--u); --alto: max(66px, var(--u) * 85.5); position: fixed; inset: 0; z-index: 99; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; color: #fbeed3; font: 500 16px/1.3 "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--sala-velo), var(--sala-mesa) 50% 100% / 100% calc(max(100vw / 1440, 100vh / 900) * 230) no-repeat, var(--sala-fondo) var(--sala-fondo-sitio) / cover, var(--sala-seda); }
 .esn * { box-sizing: border-box; } .esn i { display: block; }
 .esn-viga { display: flex; align-items: center; height: var(--alto); padding: 0 max(20px, (100vw - var(--u) * 1330) / 2) calc(var(--alto) * .42); background: var(--sala-viga) 0 100% / 100% 100%; filter: drop-shadow(0 8px 12px #0009); }
 .esn-viga b { padding-left: 138px; } .esn-viga small { display: block; font-size: 14px; font-weight: 500; } .esn-viga p { display: flex; gap: calc(var(--u) * 28); margin: 0 auto; padding-right: 8%; font-weight: 650; } .esn-viga p [lang] { font-size: 14px; } .esn-viga .sel { color: #fff6dc; }
@@ -80,7 +80,7 @@ html:has(.esn) > body :is(.bottom-nav, .in-mas, .m3-nav):is(*, #_) { display: no
 @media (min-aspect-ratio: 1/1) and (max-width: 899px), (min-aspect-ratio: 1/1) and (max-height: 520px) { .esn { --e: .62px; } .esn-escena { grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); gap: 0 46px; padding: 4px 40px; } .esn-rollo { grid-column: 1; margin: 12px 0 14px; } }
 @media (max-aspect-ratio: 1/1), (max-width: 699px) {
   .esn { --u: 1px; --e: .84px; --alto: 88px; background: var(--sala-velo), var(--sala-fondo) var(--sala-fondo-sitio) / cover, var(--sala-seda); } .esn-viga { padding-inline: 12px; background: var(--sala-viga-movil) 0 100% / auto 100%; }
-  .esn-escena { display: flex; flex-direction: column; gap: 0; padding: 14px 46px 10px; } .esn-rollo { flex: 1; margin: 20px 0 30px; } .esn-col { width: 100%; max-width: 640px; margin: 0 auto; padding: 2px 0 80px; } .esn-col p { height: 113px; padding-block: 26px; } .esn-viga b { padding-left: 52px; } .esn-viga small { display: none; }
+  .esn-escena { display: flex; flex-direction: column; gap: 0; padding: 14px 74px 10px; } .esn-rollo { flex: 1; margin: 20px 0 30px; } .esn-col { width: 100%; max-width: 640px; margin: 0 auto; padding: 2px 0 80px; } .esn-col p { height: 113px; padding-block: 26px; } .esn-viga b { padding-left: 52px; } .esn-viga small { display: none; }
   .esn-atril { width: calc(100vw - 20px); margin-bottom: 8px; }
 }
 @media (max-width: 699px) {
