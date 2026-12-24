@@ -146,7 +146,7 @@ export function Atril({ tareas, activa, actual, hechas, total, corregida, onIr, 
         {tareas.map((t) => (
           <div key={t.num} className="de34n-grupo" data-activa={t.num === activa}>
             <button type="button" className="de34n-grupo-t" onClick={() => onTarea(t.num)} aria-current={t.num === activa ? "true" : undefined}>
-              Tarea {t.num} <small>· {t.preguntas.filter((p) => (corregida ? p.estado === "ok" : p.estado)).length} de {t.preguntas.length}</small>
+              Tarea {t.num} <small><i aria-hidden="true">· </i>{t.preguntas.filter((p) => (corregida ? p.estado === "ok" : p.estado)).length} de {t.preguntas.length}</small>
             </button>
             <div className="de34n-fichas">
               {t.preguntas.map((p) => (
