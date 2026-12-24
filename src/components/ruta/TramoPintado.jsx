@@ -11,12 +11,18 @@ const ANCHO_IMG = 760;
 const ARRIBA_IMG = -70;
 // Anchos de los trazos de la máscara (de fuera a dentro) y su opacidad
 const BANDAS = [
-  [430, 0.1],
-  [380, 0.12],
-  [330, 0.14],
-  [285, 0.18],
-  [245, 0.22],
-  [210, 0.3],
+  [430, 0.05],
+  [405, 0.06],
+  [380, 0.07],
+  [355, 0.08],
+  [330, 0.09],
+  [307, 0.1],
+  [285, 0.12],
+  [264, 0.14],
+  [245, 0.17],
+  [227, 0.2],
+  [210, 0.25],
+  [194, 0.32],
   [178, 0.45],
   [150, 1],
 ];
@@ -57,6 +63,11 @@ export function TramoPintado({ src, pts, forma, alto, carril }) {
               <ellipse cx={ex} cy={ey + 70} rx={ancho * 0.62} ry={ancho * 0.4} fill="#fff" />
             </g>
           ); })}
+          {/* v34 · Las plataformas pintadas se quitan: las sustituyen las plazoletas con grosor de Sendero.jsx */}
+          {pts.slice(0, ultimo).map(([x, y], i) => (
+            <ellipse key={`h${i}`} cx={x} cy={y + 14} rx="58" ry="62" fill="#000" />
+          ))}
+          <ellipse cx={ex} cy={ey + 62} rx="146" ry="92" fill="#000" />
         </mask>
       </defs>
       <image href={src} x={x0} y={ARRIBA_IMG} width={ANCHO_IMG} height={h} preserveAspectRatio="none" mask={`url(#${uid}m)`} />

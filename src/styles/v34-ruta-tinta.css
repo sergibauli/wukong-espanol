@@ -1,0 +1,26 @@
+/* v34 · Tinta y color (水墨 → 彩色): lo que falta por aprender está en tinta china; al completar clases vuelve el color.
+   La hoja mide todo el mapa y se recorta una vez; dentro, el lienzo es sticky: hacer scroll no repinta. */
+.rt34-papel { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rt34-papel__hoja { position: absolute; inset: 0; transition: clip-path 1500ms cubic-bezier(.22, .7, .2, 1); }
+.rt34-papel__fijo { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f3e9d4; }
+.rt34-papel__lienzo { position: absolute; left: 50%; bottom: 0; width: max(100%, 71.43vh); aspect-ratio: 1000 / 1400; translate: -50% 0; }
+.rt34-papel__lienzo img { position: absolute; left: -5%; top: 0; width: 110%; height: 110%; max-width: none; will-change: transform; transform: translate3d(calc(var(--cam-x, 0) * var(--pz) * -44px), calc(var(--cam-y, 0) * var(--pz) * -22px), 0); }
+/* El agua del pincel: mancha húmeda que funde el color con el papel */
+.rt34-papel__borde { position: absolute; left: 0; right: 0; top: -74px; height: 150px; transition: transform 1500ms cubic-bezier(.22, .7, .2, 1); background:
+  radial-gradient(60% 46% at 12% 54%, rgba(243, 233, 212, .95), rgba(243, 233, 212, 0) 72%),
+  radial-gradient(48% 40% at 46% 46%, rgba(243, 233, 212, .9), rgba(243, 233, 212, 0) 72%),
+  radial-gradient(56% 48% at 84% 56%, rgba(243, 233, 212, .95), rgba(243, 233, 212, 0) 72%),
+  linear-gradient(180deg, rgba(243, 233, 212, 0), rgba(243, 233, 212, .55) 50%, rgba(243, 233, 212, 0)); }
+@media (prefers-reduced-motion: reduce) {
+  .rt34-papel__hoja, .rt34-papel__borde { transition: none; }
+}
+.rt34-papel > i { position: absolute; left: 0; width: 1px; }
+.rt34-papel__color { top: 0; }
+.rt34-papel__resto { bottom: 0; }
+.rt34-oculto { visibility: hidden; }
+.mr-mundo.rt34-oculto .mr-fijo { display: none; }
+/* Modo calma (equipos lentos): el paisaje queda quieto; el scroll va antes que el adorno */
+.rt34-calma .mr-mundo *, .rt34-calma .mr-mundo *::before { animation: none !important; }
+.rt34-calma .mr-particulas-canvas { display: none; }
+/* Los estandartes de lo que falta no se mueven; en el teléfono, ninguno (animar SVG repinta el estandarte entero) */
+.ruta-unit.lejana :is(.ru-sol, .ru-nubes), html.app-nativa .ruta-unit :is(.ru-sol, .ru-nubes) { animation: none !important; }

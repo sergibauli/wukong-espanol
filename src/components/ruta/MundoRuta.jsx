@@ -4,6 +4,7 @@ import "../../styles/v14-motion.css";
 import "../../styles/v25-ruta-mundo.css";
 import "../../styles/v28-ruta-mundos-vivos.css";
 import { ParticulasRuta } from "./ParticulasRuta.jsx";
+import { FILA } from "./geometria.js";
 import MUNDOS from "./mundos.json";
 
 /*
@@ -129,6 +130,68 @@ export function MundoRuta({ nivel, momento: momentoProp, fiesta: fiestaProp = fa
         <div className="mr-tono" />
       </div>
       <div className="mr-velo" />
+    </div>
+  );
+}
+
+// v34 · El territorio que aún no has recorrido está en tinta china (水墨) y recupera el color al completar clases.
+// Una lámina por nivel (scripts/mundos/tinta.py) recortada por la frontera: el scroll no repinta nada.
+// `ancla` = ref al nodo de la clase en curso. La celebración avisa con el evento «rt34-color» y el color avanza.
+const BORDE = Array.from({ length: 41 }, (_, i) => [i * 2.5, Math.round(16 * Math.sin(i * 1.7) + 11 * Math.sin(i * 0.63 + 1) + 7 * Math.sin(i * 4.1))]);
+const recorte = (y) => `polygon(${BORDE.map(([x, d]) => `${x}% ${Math.round(y + d)}px`).join(",")},100% 100%,0 100%)`;
+
+export function TintaRuta({ nivel, ancla, clave }) {
+  const nv = MUNDOS[nivel] ? nivel : "A1";
+  const ref = React.useRef(null);
+  const [y, setY] = React.useState(null);
+  const avance = React.useRef(0);
+  const medir = React.useCallback(() => {
+    const capa = ref.current;
+    const nodo = ancla.current;
+    if (!capa) return;
+    setY(nodo ? Math.round(nodo.getBoundingClientRect().top + nodo.offsetHeight / 2 - capa.getBoundingClientRect().top + 96 + avance.current) : null);
+  }, [ancla]);
+  React.useLayoutEffect(() => {
+    avance.current = 0;
+    medir();
+    const ojo = new ResizeObserver(medir);
+    ojo.observe(ref.current);
+    return () => ojo.disconnect();
+  }, [medir, clave]);
+  React.useEffect(() => {
+    const abrir = () => {
+      avance.current = FILA; // hasta la siguiente parada
+      medir();
+    };
+    window.addEventListener("rt34-color", abrir);
+    return () => window.removeEventListener("rt34-color", abrir);
+  }, [medir]);
+  // Mundo en color y hoja de tinta: el que no se ve en la ventana no se pinta ni se anima
+  React.useEffect(() => {
+    const capa = ref.current;
+    const mundo = capa?.parentElement?.querySelector(".mr-mundo");
+    if (!mundo || y == null) return undefined;
+    const testigos = [capa.querySelector(".rt34-papel__color"), capa.querySelector(".rt34-papel__resto")];
+    const ojo = new IntersectionObserver((vistos) => vistos.forEach((v) => (v.target === testigos[0] ? mundo : capa.querySelector(".rt34-papel__hoja")).classList.toggle("rt34-oculto", !v.isIntersecting)), { rootMargin: "160px 0px" });
+    testigos.forEach((t) => ojo.observe(t));
+    return () => {
+      ojo.disconnect();
+      mundo.classList.remove("rt34-oculto");
+    };
+  }, [y]);
+  return (
+    <div ref={ref} className="rt34-papel" aria-hidden="true">
+      <div className="rt34-papel__hoja" style={y == null ? { visibility: "hidden" } : { clipPath: recorte(y) }}>
+        <div className="rt34-papel__fijo">
+          <div className="rt34-papel__lienzo">
+            <img src={recurso(`tinta-${nv}-fondo.webp`)} alt="" decoding="async" draggable="false" style={{ "--pz": 0.25 }} />
+            <img src={recurso(`tinta-${nv}-cerca.webp`)} alt="" decoding="async" draggable="false" style={{ "--pz": 0.75 }} />
+          </div>
+        </div>
+      </div>
+      <i className="rt34-papel__color" style={{ height: y ?? 0 }} />
+      <i className="rt34-papel__resto" style={{ top: y ?? 0 }} />
+      {y != null && <span className="rt34-papel__borde" style={{ transform: `translateY(${y}px)` }} />}
     </div>
   );
 }

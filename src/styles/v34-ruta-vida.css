@@ -1,0 +1,255 @@
+/* v34 · Ruta con vida: el Rey Mono sobre su nube (MonoViajero, MonoVida, MonoPintor) y la celebración (Celebracion).
+   Solo se animan transform y opacity. Sustituye a las reglas .rv* y .rc-capa/.rc-sello/.rc-cinta/.rc-trofeo/.fa-* de v14, v26 y v27. */
+
+/* ---------- Rey Mono ---------- */
+.rt34-mono-medida { position: absolute; }
+.rt34-mono-estela { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.rt34-mono-estela i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff 0 18%, #ffe9a8 40%, rgba(242, 193, 78, 0) 72%); }
+.rt34-mono-estela i.estrella { width: 14px; height: 14px; border-radius: 0; background: #fff3c4; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+
+/* La raíz la coloca la cámara (camara3d.js); todo lo demás cuelga del punto (0,0) que pisa en el camino */
+.rt34-mono { position: absolute; left: 0; top: 0; z-index: 9; width: 0; height: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.rt34-mono-todo, .rt34-mono-flota, .rt34-mono-giro { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.rt34-mono-giro { transition: transform 340ms cubic-bezier(.16, 1, .3, 1); }
+.rt34-mono-flota { animation: rt34-flota 3.8s ease-in-out infinite; }
+.rt34-mono.viaja .rt34-mono-flota { animation-duration: 1.5s; }
+@keyframes rt34-flota { 0%, 100% { transform: translateY(1.5px); } 50% { transform: translateY(calc(var(--mono) * -.036)); } }
+
+/* Sombra de contacto: núcleo denso y halo, se afloja cuando la nube sube */
+.rt34-mono-sombra { position: absolute; left: calc(var(--mono) * -.56); top: calc(var(--mono) * .6); width: calc(var(--mono) * 1.12); height: calc(var(--mono) * .24); transition: opacity 260ms; }
+.rt34-mono-sombra::before { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, rgba(24, 12, 20, .58), rgba(24, 12, 20, .3) 48%, transparent); animation: rt34-sombra 3.8s ease-in-out infinite; }
+.rt34-mono.viaja .rt34-mono-sombra { opacity: .35; }
+@keyframes rt34-sombra { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.92); opacity: .78; } }
+.rt34-mono-destello { position: absolute; left: calc(var(--mono) * -.9); top: calc(var(--mono) * -.18); width: calc(var(--mono) * 1.8); height: calc(var(--mono) * 1.8); border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, transparent 30%, rgba(255, 246, 205, .9) 58%, rgba(255, 210, 110, .45) 74%, transparent); }
+
+/* Personaje: el lienzo mide 340×350 con los pies en (170, 338) */
+.rt34-mono-acrobacia, .rt34-mono-inclina, .rt34-mono-respira { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.rt34-mono-acrobacia { left: calc(var(--mono) * -.555); top: calc(var(--mono) * -.744); width: calc(var(--mono) * 1.11); height: calc(var(--mono) * 1.143); transform-origin: 50% 62%; }
+.rt34-mono-inclina { transform-origin: 50% 97%; }
+/* Respira desde los pies y pasa el peso de una pierna a otra */
+.rt34-mono-respira { transform-origin: 50% 97%; animation: rt34-respira 3.1s ease-in-out infinite; }
+@keyframes rt34-respira { 0%, 100% { transform: scale(1, 1); } 46% { transform: scale(.987, 1.024); } }
+.rt34-mono-figura { display: block; position: absolute; inset: 0; transform-origin: 50% 97%; animation: rt34-peso 7.4s ease-in-out infinite; }
+@keyframes rt34-peso { 0%, 100% { transform: rotate(-.9deg) skewX(.5deg); } 50% { transform: rotate(1.1deg) skewX(-.7deg); } }
+.rt34-mono-juego, .rt34-mono-cabeza { display: block; position: absolute; inset: 0; }
+.rt34-mono-figura canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.rt34-mono-juego.entra { z-index: 2; animation: rt34-funde 150ms ease-out; }
+.rt34-mono-juego.sale { opacity: 0; transition: opacity 1ms linear 150ms; }
+@keyframes rt34-funde { from { opacity: 0; } }
+/* Parpadeo irregular: uno suelto y, más tarde, uno doble */
+.rt34-mono-figura .rt34-mono-parpados { opacity: 0; animation: rt34-parpadeo 6.7s step-end infinite 1.2s; }
+@keyframes rt34-parpadeo { 0%, 31% { opacity: 0; } 29% { opacity: 1; } 78% { opacity: 1; } 79.8% { opacity: 0; } 82% { opacity: 1; } 83.7%, 100% { opacity: 0; } }
+
+/* Nube 筋斗云: capa trasera, jirones, mono y capa delantera (le tapa los pies) */
+.rt34-mono-nube { display: block; position: absolute; left: calc(var(--mono) * -.62); top: calc(var(--mono) * .055); width: calc(var(--mono) * 1.32); height: calc(var(--mono) * .63); transform-origin: 46% 55%; }
+.rt34-mono-nube canvas { display: block; width: 100%; height: 100%; transform-origin: 46% 78%; }
+/* Jirones que se desprenden por la cola */
+.rt34-mono-jirones i { position: absolute; left: calc(var(--mono) * .36); top: calc(var(--mono) * .32); width: calc(var(--mono) * .3); opacity: 0; animation: rt34-jiron 5.4s cubic-bezier(.3, .3, .6, 1) infinite; }
+.rt34-mono-jirones i:nth-child(2) { top: calc(var(--mono) * .42); width: calc(var(--mono) * .22); animation-delay: 1.8s; }
+.rt34-mono-jirones i:nth-child(3) { top: calc(var(--mono) * .24); width: calc(var(--mono) * .18); animation-delay: 3.6s; }
+.rt34-mono-jirones canvas { display: block; width: 100%; }
+.rt34-mono.viaja .rt34-mono-jirones i { animation-duration: 1.2s; }
+@keyframes rt34-jiron { 0% { opacity: 0; transform: translate(-30%, 0) scale(.7); } 22% { opacity: .95; } 100% { opacity: 0; transform: translate(120%, -34%) scale(.42) rotate(-10deg); } }
+
+/* 金箍棒 girando en el puño de la pose «serio» */
+.rt34-mono-baston { position: absolute; left: 21%; top: 58%; z-index: 3; width: calc(var(--mono) * .96); height: calc(var(--mono) * .96); margin: calc(var(--mono) * -.48); border-radius: 50%; opacity: 0; background: conic-gradient(from 90deg, rgba(255, 214, 110, .75), rgba(255, 120, 80, .18) 16%, transparent 34% 50%, rgba(255, 214, 110, .75) 50%, rgba(255, 120, 80, .18) 66%, transparent 84%); -webkit-mask: radial-gradient(closest-side, #000 96%, transparent); mask: radial-gradient(closest-side, #000 96%, transparent); }
+.rt34-mono-baston svg { display: block; width: 100%; height: 100%; }
+
+.rt34-mono-toque { position: absolute; left: calc(var(--mono) * -.42); top: calc(var(--mono) * -.62); width: calc(var(--mono) * .84); height: calc(var(--mono) * 1.24); padding: 0; border: 0; border-radius: 40%; background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.rt34-mono-toque:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; box-shadow: 0 0 0 7px rgba(60, 20, 0, .35); }
+
+/* Bocadillo: papel de arroz con filete de oro; el transform lo pone Bocadillo() al medir */
+.rt34-mono-bocadillo { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; max-width: min(230px, calc(100vw - 24px)); transform-origin: 0 0; pointer-events: none; }
+.rt34-mono-bocadillo > div { padding: 9px 14px 10px; border-radius: 14px; text-align: center; color: #3b2416; background: linear-gradient(180deg, #fffdf5, #f7e9c6); box-shadow: 0 0 0 1.5px #c8961e, 0 1px 0 3px rgba(255, 248, 224, .7), 0 12px 22px -6px rgba(40, 15, 0, .5); transform-origin: var(--punta) 100%; animation: rt34-bocadillo 3s cubic-bezier(.16, 1, .3, 1) both; }
+.rt34-mono-bocadillo[data-lado="der"] > div { transform-origin: 0 50%; }
+.rt34-mono-bocadillo[data-lado="izq"] > div { transform-origin: 100% 50%; }
+.rt34-mono-bocadillo[data-lado="abajo"] > div { transform-origin: var(--punta) 0; }
+.rt34-mono-bocadillo b { display: block; font: 800 15px/1.25 var(--im-font-ui, system-ui); text-wrap: balance; }
+.rt34-mono-bocadillo span { display: block; margin-top: 3px; font: 700 16px/1.2 "STKaiti", "KaiTi", var(--im-font-zh, serif); color: #a5112a; }
+.rt34-mono-bocadillo > div::after { content: ""; position: absolute; left: var(--punta); top: 100%; width: 12px; height: 12px; margin: -6px; rotate: 45deg; background: #f7e9c6; box-shadow: 1.5px 1.5px 0 #c8961e; }
+.rt34-mono-bocadillo[data-lado="der"] > div::after { left: 0; top: 50%; background: #fbf3dc; box-shadow: -1.5px 1.5px 0 #c8961e; }
+.rt34-mono-bocadillo[data-lado="izq"] > div::after { left: 100%; top: 50%; background: #fbf3dc; box-shadow: 1.5px -1.5px 0 #c8961e; }
+.rt34-mono-bocadillo[data-lado="abajo"] > div::after { top: 0; background: #fffdf5; box-shadow: -1.5px -1.5px 0 #c8961e; }
+@keyframes rt34-bocadillo { 0% { opacity: 0; transform: scale(.5); } 9% { opacity: 1; transform: scale(1.05); } 14%, 92% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.94); } }
+
+/* Fuera de pantalla no se mueve nada */
+.rt34-mono.dormido :is(.rt34-mono-flota, .rt34-mono-respira, .rt34-mono-figura, .rt34-mono-parpados, .rt34-mono-jirones i) { animation-play-state: paused; }
+.rt34-mono.dormido .rt34-mono-sombra::before { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rt34-mono :is(.rt34-mono-flota, .rt34-mono-respira, .rt34-mono-figura, .rt34-mono-parpados, .rt34-mono-jirones i), .rt34-mono .rt34-mono-sombra::before { animation: none; }
+  .rt34-mono-jirones { display: none; }
+  .rt34-mono-giro { transition: none; }
+  .rt34-mono-bocadillo > div { animation: rt34-funde 180ms both; }
+}
+
+/* ---------- Celebración ----------
+   --s: cuándo empieza el sello, después de la ola de color; --golpe: cuándo toca el suelo */
+.fa-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rt34-fiesta { --lado: 212px; --s: 650ms; --golpe: 1050ms; position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.rt34-fiesta.saliendo .fa-lienzo { z-index: 3; }
+.rt34-f-velo { position: absolute; inset: 0; background: radial-gradient(ellipse 58% 54% at 50% 48%, rgba(60, 14, 30, .72), rgba(30, 9, 30, .66) 60%, rgba(12, 5, 24, .78)); animation: rt34-aparece 480ms ease-in-out calc(var(--s) + 60ms) both; }
+.rt34-fiesta.saliendo .rt34-f-velo { opacity: 0; animation: rt34-velo-fuera 900ms cubic-bezier(.5, 0, .4, 1) both; }
+@keyframes rt34-aparece { from { opacity: 0; } }
+@keyframes rt34-velo-fuera { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 水墨 → 彩色 · Ola de pincel desde la parada: sale en tinta y a medio camino ya es color */
+.rt34-f-ola { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.rt34-f-ola > * { position: absolute; left: -320px; top: -320px; width: 640px; height: 640px; border-radius: 50%; opacity: 0; }
+.rt34-f-ola i { background: radial-gradient(closest-side, #fff 0 12%, rgba(255, 240, 190, .85) 26%, rgba(255, 214, 110, .3) 56%, transparent); }
+.rt34-f-ola.enciende .tinta { animation: rt34-ola-tinta 1150ms cubic-bezier(.24, .42, .4, 1) both; }
+.rt34-f-ola.enciende .color { animation: rt34-ola-color 1150ms cubic-bezier(.24, .42, .4, 1) both; }
+.rt34-f-ola.enciende i { animation: rt34-ola-luz 420ms ease-out both; }
+@keyframes rt34-ola-tinta { 0% { opacity: 1; transform: scale(.05) rotate(-40deg); } 18% { opacity: 1; } 52% { opacity: 0; } 100% { opacity: 0; transform: scale(2.9) rotate(16deg); } }
+@keyframes rt34-ola-color { 0%, 10% { opacity: 0; } 0% { transform: scale(.05) rotate(-40deg); } 40% { opacity: 1; } 68% { opacity: .85; } 100% { opacity: 0; transform: scale(2.9) rotate(16deg); } }
+@keyframes rt34-ola-luz { 0% { opacity: 1; transform: scale(.08); } 100% { opacity: 0; transform: scale(.8); } }
+
+/* Sacudida mínima en cada golpe */
+.rt34-f-temblor { position: relative; animation: rt34-temblor 260ms linear var(--golpe) both; }
+@keyframes rt34-temblor { 0%, 100% { transform: none; } 18% { transform: translate(-1px, 7px); } 40% { transform: translate(2px, -4px); } 64% { transform: translate(-1px, 2px); } 82% { transform: translate(1px, -1px); } }
+.rt34-f-conjunto { position: relative; display: grid; justify-items: center; }
+/* Toma aire y cae hacia la parada, cada vez más deprisa */
+.rt34-fiesta.saliendo .rt34-f-conjunto { animation: rt34-baja 640ms both; }
+@keyframes rt34-baja {
+  0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
+  26% { opacity: 1; transform: translateY(-14px) scale(1.03); animation-timing-function: cubic-bezier(.65, 0, .95, .55); }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(.06, .03) rotate(10deg); }
+}
+
+.rt34-f-escena { position: relative; width: var(--lado); height: var(--lado); margin-bottom: 40px; perspective: 1000px; perspective-origin: 50% 30%; }
+.rt34-f-halo { position: absolute; inset: -70%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 224, 138, .72), rgba(255, 170, 70, .26) 42%, transparent 74%); animation: rt34-halo 900ms ease-out var(--golpe) both; }
+@keyframes rt34-halo { 0% { opacity: 0; transform: scale(.4); } 14% { opacity: 1; transform: scale(1.1); } 100% { opacity: .55; transform: none; } }
+
+/* Suelo: sombra que se cierra mientras cae y dos ondas que lo recorren */
+.rt34-f-suelo { position: absolute; left: 50%; bottom: -8px; width: 0; height: 0; transform: rotateX(74deg); }
+.rt34-f-suelo i { position: absolute; left: -240px; top: -240px; width: 480px; height: 480px; border-radius: 50%; }
+.rt34-f-suelo .sombra { background: radial-gradient(closest-side, rgba(10, 0, 8, .85), rgba(10, 0, 8, .4) 50%, transparent 74%); animation: rt34-sombra-cae 400ms cubic-bezier(.6, 0, 1, .7) var(--s) both; }
+@keyframes rt34-sombra-cae { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: scale(.72); } }
+.rt34-f-suelo .onda { opacity: 0; background: radial-gradient(closest-side, transparent 72%, rgba(255, 220, 130, .2) 82%, #fff0bd 93%, rgba(255, 190, 80, .5) 96%, transparent); animation: rt34-onda 900ms cubic-bezier(.12, .8, .3, 1) var(--golpe) both; }
+.rt34-f-suelo .onda.dos { animation-delay: calc(var(--golpe) + 130ms); animation-duration: 1050ms; }
+@keyframes rt34-onda { 0% { opacity: 0; transform: scale(.36); } 4% { opacity: 1; } 60% { opacity: .55; } 100% { opacity: 0; transform: scale(2.1); } }
+
+/* El sello: asoma en alto, se arma hacia atrás (anticipación), cae acelerando, se aplasta y se asienta */
+.rt34-f-cae, .rt34-f-mece { position: absolute; inset: 0; transform-style: preserve-3d; }
+.rt34-f-cae { transform-origin: 50% 100%; animation: rt34-cae 1000ms var(--s) both; will-change: transform; }
+@keyframes rt34-cae {
+  0% { opacity: 0; transform: translate3d(0, -190px, 330px) rotateX(-28deg) rotateZ(-10deg); animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+  9% { opacity: 1; }
+  20% { opacity: 1; transform: translate3d(0, -236px, 390px) rotateX(-46deg) rotateZ(-15deg); animation-timing-function: cubic-bezier(.7, 0, 1, .7); }
+  40% { transform: translate3d(0, 0, 0) rotateX(9deg) rotateZ(-4deg); animation-timing-function: ease-out; }
+  45% { transform: translate3d(0, 5px, 0) rotateX(11deg) rotateZ(-4deg) scale(1.07, .91); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  58% { transform: translate3d(0, -15px, 20px) rotateX(-4deg) rotateZ(-7deg) scale(.985, 1.02); animation-timing-function: cubic-bezier(.6, 0, .8, .6); }
+  72% { transform: translate3d(0, 0, 0) rotateX(3deg) rotateZ(-4deg) scale(1.02, .975); animation-timing-function: ease-out; }
+  84% { transform: translate3d(0, -3px, 0) rotateZ(-5.4deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotateZ(-5deg); }
+}
+.rt34-f-mece { animation: rt34-mece 3.4s ease-in-out calc(var(--s) + 700ms) infinite alternate both; }
+@keyframes rt34-mece { from { transform: rotateY(-24deg) rotateX(7deg); } to { transform: rotateY(15deg) rotateX(4deg); } }
+.rt34-f-canto { position: absolute; inset: 0; border-radius: 11%; background: linear-gradient(120deg, #a31127, #5a0513 55%, #7d0b1d); }
+.rt34-f-canto:nth-child(n + 7) { background: linear-gradient(120deg, #ffe9a0, #b9791f 45%, #f1c65a 62%, #7a4710); }
+.rt34-f-canto:first-child { background: #3a020b; }
+.rt34-f-cara { position: absolute; inset: 0; overflow: hidden; border-radius: 11%; }
+.rt34-f-cara svg { display: block; width: 100%; height: 100%; }
+.rt34-f-reflejo { position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .5) 49%, rgba(255, 240, 200, .18) 54%, transparent 60%); animation: rt34-reflejo 900ms cubic-bezier(.4, 0, .3, 1) calc(var(--s) + 900ms) both; }
+@keyframes rt34-reflejo { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+
+/* Hanzi estampados con tinta: mancha húmeda que se abre y carácter que cae encima */
+.rt34-f-hanzi { position: absolute; inset: 17%; display: flex; flex-direction: row-reverse; align-items: center; justify-content: center; gap: 6%; font: 700 calc(var(--lado) * .2)/1.06 "STKaiti", "KaiTi", "Kaiti SC", "BiauKai", "Songti SC", serif; }
+.rt34-f-hanzi > span { display: flex; flex-direction: column; align-items: center; }
+.rt34-f-hanzi i { position: relative; display: block; font-style: normal; }
+.rt34-f-hanzi i::before { content: ""; position: absolute; inset: -14%; border-radius: 46% 54% 58% 42%; background: radial-gradient(closest-side, rgba(28, 2, 8, .92), rgba(40, 2, 10, .5) 62%, transparent); animation: rt34-tinta 900ms cubic-bezier(.16, 1, .3, 1) calc(var(--golpe) + 90ms + var(--k) * 65ms) both; }
+.rt34-f-hanzi b { position: relative; display: block; font-weight: 700; color: #ffe9ae; text-shadow: 0 -1px 0 #fffbe8, 0 2px 0 #8a4d10, 0 3px 0 #5b0612, 0 5px 7px rgba(30, 0, 5, .7); animation: rt34-estampa 300ms cubic-bezier(.5, 0, .3, 1.25) calc(var(--golpe) + 80ms + var(--k) * 65ms) both; }
+.de-unidad .rt34-f-hanzi { font-size: calc(var(--lado) * .3); }
+@keyframes rt34-tinta { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: .3; transform: scale(1.12); } }
+@keyframes rt34-estampa { 0% { opacity: 0; transform: scale(2.1); } 45% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+
+/* Pétalos de ciruelo y láminas de oro, con giro propio en 3D */
+.rt34-f-petalos { position: absolute; left: 50%; top: 86%; width: 0; height: 0; transform-style: preserve-3d; }
+.rt34-f-petalos i { position: absolute; width: var(--l); height: calc(var(--l) * 1.15); border-radius: 80% 12% 74% 26%; background: radial-gradient(circle at 30% 25%, #fff1f1, #ff9fae 48%, #d2324c); opacity: 0; animation: rt34-petalo var(--t) var(--golpe) both; }
+.rt34-f-petalos i.hoja { height: calc(var(--l) * .7); border-radius: 3px; background: linear-gradient(120deg, #fffbe0, #f0be4a 50%, #a96e1a); }
+@keyframes rt34-petalo {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate3d(var(--eje), 0deg) scale(.3); animation-timing-function: cubic-bezier(.12, .8, .4, 1); }
+  5% { opacity: 1; }
+  40% { opacity: 1; transform: translate3d(var(--x), var(--y), var(--z)) rotate3d(var(--eje), var(--g)) scale(1); animation-timing-function: cubic-bezier(.45, .05, .7, .8); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(calc(var(--x) * 1.3), 260px, var(--z)) rotate3d(var(--eje), calc(var(--g) * 2.4)) scale(.9); }
+}
+
+/* Rollo de papel 卷轴: las varas se separan y el papel se abre entre ellas */
+.rt34-f-rollo { --ancho: min(430px, calc(100vw - 56px)); --abre: 480ms cubic-bezier(.2, .9, .25, 1.08) calc(var(--golpe) + 140ms) both; position: relative; display: flex; align-items: center; justify-content: center; width: var(--ancho); min-height: 92px; padding: 16px 30px 17px; box-sizing: border-box; }
+.rt34-f-papel { position: absolute; inset: 5px 0; background: repeating-linear-gradient(90deg, rgba(150, 100, 40, .05) 0 1px, transparent 1px 5px), linear-gradient(90deg, rgba(110, 62, 14, .5), transparent 9% 91%, rgba(110, 62, 14, .5)), linear-gradient(180deg, #fffaf0, #f6e6c2); box-shadow: inset 0 5px 0 -1px #a5112a, inset 0 -5px 0 -1px #a5112a, inset 0 6.5px 0 -1px #e8b84c, inset 0 -6.5px 0 -1px #e8b84c, 0 18px 30px -8px rgba(12, 0, 6, .7); animation: rt34-papel var(--abre); }
+@keyframes rt34-papel { 0% { opacity: 0; transform: scaleX(.02); } 8% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.rt34-f-vara { position: absolute; top: -7px; bottom: -7px; width: 15px; border-radius: 5px; background: linear-gradient(90deg, #4d0410, #c41c34 32%, #ff8d86 45%, #b00f27 62%, #3c020b); box-shadow: 0 10px 16px rgba(12, 0, 6, .55); animation: rt34-vara var(--abre); }
+.rt34-f-vara::before, .rt34-f-vara::after { content: ""; position: absolute; left: -2px; right: -2px; height: 13px; border-radius: 5px 5px 3px 3px; background: linear-gradient(90deg, #7a4710, #f6d276 32%, #fffbe2 45%, #d9992f 64%, #6b3c0b); }
+.rt34-f-vara::before { top: -6px; }
+.rt34-f-vara::after { bottom: -6px; rotate: 180deg; }
+.rt34-f-vara.izq { left: -8px; --centro: calc(var(--ancho) / 2 - 8px); }
+.rt34-f-vara.der { right: -8px; --centro: calc(var(--ancho) / -2 + 8px); }
+@keyframes rt34-vara { 0% { opacity: 0; transform: translateX(var(--centro)); } 8% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.rt34-f-texto { position: relative; display: grid; justify-items: center; gap: 4px; text-align: center; color: #3a1712; }
+.rt34-f-texto > * { animation: rt34-letra 300ms cubic-bezier(.16, 1, .3, 1) calc(var(--golpe) + 300ms) both; }
+.rt34-f-texto > :nth-child(2) { animation-delay: calc(var(--golpe) + 350ms); }
+.rt34-f-texto > :nth-child(n + 3) { animation-delay: calc(var(--golpe) + 400ms); }
+@keyframes rt34-letra { from { opacity: 0; transform: translateY(9px); } }
+.rt34-f-texto > b { font: 700 clamp(21px, 5.6vw, 29px)/1.15 var(--im-font-display, Georgia, serif); color: #8d0c22; }
+.rt34-f-texto > span { font: 700 17px/1.25 "STKaiti", "KaiTi", var(--im-font-zh, serif); color: #5b2a12; }
+.rt34-f-texto > em { font: 600 14px/1.35 var(--im-font-ui, system-ui); color: #5d4030; text-wrap: balance; }
+.rt34-f-texto > em i { font-style: normal; }
+.rt34-f-texto > .rt34-f-cuenta { display: flex; align-items: center; gap: 9px; margin-top: 3px; font: 700 14px/1.2 var(--im-font-ui, system-ui); }
+.rt34-f-cuenta > span { display: flex; gap: 4px; }
+.rt34-f-cuenta i { width: 13px; height: 13px; border-radius: 50%; background: #e3cfa4; box-shadow: inset 0 0 0 1.5px #b9975a; }
+.rt34-f-cuenta i.hecha { background: radial-gradient(circle at 35% 30%, #fffbe6, #f2c14e 52%, #a8741e); box-shadow: inset 0 0 0 1px #8a5a1e; }
+
+/* Unidad: más grande, con el mono que salta por detrás del sello y el sello del pasaporte en el papel */
+.de-unidad .rt34-f-conjunto { margin-top: 120px; }
+.rt34-f-mono { position: absolute; left: 50%; top: 0; width: 0; height: 0; animation: rt34-aparece 160ms calc(var(--golpe) + 160ms) both; }
+.rt34-f-brinco { position: absolute; left: -118px; top: -178px; width: 236px; height: 243px; transform-origin: 50% 100%; animation: rt34-brinco 760ms calc(var(--golpe) + 160ms) both; }
+@keyframes rt34-brinco {
+  0% { transform: translateY(150px) scale(.8, .7); animation-timing-function: cubic-bezier(.15, .8, .4, 1); }
+  46% { transform: translateY(-34px) scale(.96, 1.06); animation-timing-function: cubic-bezier(.6, 0, .85, .6); }
+  72% { transform: translateY(0) scale(1.05, .93); animation-timing-function: ease-out; }
+  100% { transform: none; }
+}
+.rt34-f-brinco .rt34-mono-figura { animation-duration: 2.6s; }
+.rt34-f-rayos { position: absolute; left: -330px; top: -390px; width: 660px; height: 660px; background: repeating-conic-gradient(rgba(255, 224, 138, .42) 0 5deg, transparent 9deg 20deg, rgba(255, 224, 138, .24) 24deg 27deg, transparent 31deg 40deg); -webkit-mask: radial-gradient(closest-side, transparent 12%, #000 26%, transparent); mask: radial-gradient(closest-side, transparent 12%, #000 26%, transparent); animation: rt34-rayos 40s linear infinite; }
+@keyframes rt34-rayos { to { transform: rotate(360deg); } }
+.de-unidad .rt34-f-rollo { --ancho: min(560px, calc(100vw - 48px)); }
+.rt34-f-rollo.con-sello { padding-right: 148px; }
+.rt34-f-pasaporte { position: absolute; right: 26px; top: 50%; width: 112px; height: 112px; margin-top: -56px; animation: rt34-pasaporte 420ms cubic-bezier(.6, 0, .3, 1.15) 2000ms both; }
+.rt34-f-pasaporte .sp-sello { display: block; width: 100%; height: 100%; }
+@keyframes rt34-pasaporte { 0% { opacity: 0; transform: scale(2.4) rotate(16deg); } 50% { opacity: 1; } 100% { opacity: 1; transform: rotate(6deg); } }
+
+/* La energía llega a la parada: haz de luz y ondas sobre el camino */
+.rt34-f-llegada { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; }
+.rt34-f-llegada i { position: absolute; opacity: 0; }
+.rt34-f-llegada .haz { left: -46px; top: -250px; width: 92px; height: 262px; transform-origin: 50% 100%; background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(255, 250, 220, .95), rgba(255, 216, 120, .5) 45%, transparent); }
+.rt34-f-llegada .disco { left: -150px; top: -58px; width: 300px; height: 116px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 248, 214, .9), rgba(255, 206, 96, .4) 48%, rgba(255, 238, 180, .9) 84%, transparent); }
+.rt34-f-llegada.enciende .haz { animation: rt34-haz 720ms cubic-bezier(.16, 1, .3, 1) both; }
+.rt34-f-llegada.enciende .disco { animation: rt34-disco 820ms cubic-bezier(.12, .8, .3, 1) both; }
+.rt34-f-llegada.enciende .disco.dos { animation-delay: 140ms; }
+@keyframes rt34-haz { 0% { opacity: 1; transform: scale(1.5, .1); } 30% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.1, 1.15); } }
+@keyframes rt34-disco { 0% { opacity: 1; transform: scale(.12); } 100% { opacity: 0; transform: scale(1.35); } }
+
+@media (max-width: 700px) {
+  .rt34-fiesta { --lado: 178px; }
+  .rt34-f-suelo i { left: -190px; top: -190px; width: 380px; height: 380px; }
+  .rt34-f-brinco { left: -97px; top: -146px; width: 194px; height: 200px; }
+  .rt34-f-rayos { left: -240px; top: -300px; width: 480px; height: 480px; }
+  .rt34-f-rollo { padding: 16px 20px 17px; }
+  .rt34-f-petalos i:nth-child(n + 12) { display: none; }
+  /* El sello del pasaporte cuelga del rollo, como un matasellos */
+  .rt34-f-rollo.con-sello { padding: 18px 20px 118px; }
+  .rt34-f-pasaporte { right: 50%; top: auto; bottom: 10px; width: 104px; height: 104px; margin: 0 -52px 0 0; }
+}
+@media (max-height: 640px) { .rt34-fiesta { --lado: 150px; } .rt34-f-escena { margin-bottom: 26px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rt34-fiesta *, .rt34-fiesta *::before, .rt34-fiesta *::after, .rt34-fiesta.saliendo .rt34-f-velo, .rt34-fiesta.saliendo .rt34-f-conjunto { animation: none; }
+  .rt34-fiesta { animation: rt34-aparece 220ms both; transition: opacity 320ms; }
+  .rt34-fiesta.saliendo { opacity: 0; }
+  .rt34-f-cae { transform: rotateZ(-5deg); }
+  .rt34-f-suelo .onda, .rt34-f-reflejo, .rt34-f-rayos, .rt34-f-llegada { display: none; }
+  .rt34-f-suelo .sombra { transform: scale(.72); }
+  .rt34-fiesta.saliendo .rt34-f-velo { opacity: 1; }
+}

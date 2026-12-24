@@ -43,7 +43,7 @@
      ===================================================================== */
   html body .light-page .cam-ruta.ruta-layout { display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 0; max-width: none; margin: 0; padding: 0; font-family: var(--cam-ui); }
   html body .light-page .cam-ruta .ruta-main.mr-on { padding: 0 0 48px !important; border-radius: 0 !important; overflow: clip; box-shadow: 12px 0 30px -14px rgba(20, 0, 4, .75) !important; }
-  .cam-ruta .ruta-main::before, .cam-ruta .ruta-main > .ruta-dragon { display: none !important; }
+  .cam-ruta .ruta-main::before { display: none !important; }
   .cam-ruta .mr-velo { display: none; }
     html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit { margin-top: 16px; padding-bottom: 80px; }
 

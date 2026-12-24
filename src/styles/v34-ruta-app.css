@@ -1,0 +1,154 @@
+/* ===== v34 · La Ruta como app (components/ruta/AppRuta.jsx) =====
+   Teléfono: una fila arriba (lugar + niveles), un muelle abajo con LA acción y dos hojas («Mi día» e índice).
+   Todos los tamaños: cartel de la clase en curso y «Mi clase» para volver a ella. */
+
+.rt34-barra, .rt34-muelle, .rt34-hoja, .rt34-cartel, .rt34-volver {
+  --rt34-ui: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --rt34-curva: cubic-bezier(.2, .8, .2, 1);
+}
+:is(.rt34-barra, .rt34-muelle, .rt34-hoja, .rt34-volver) button { font-family: var(--rt34-ui); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(.rt34-barra, .rt34-muelle, .rt34-volver) button:focus-visible { outline: 3px solid #ffd97a; outline-offset: 2px; }
+.rt34-hoja button:focus-visible { outline: 3px solid #8f0c21; outline-offset: 2px; }
+
+/* ---------- Barra: dónde estoy y los cuatro niveles (una fila) ---------- */
+.rt34-barra { position: relative; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; min-height: 58px; padding: 6px 10px 6px 14px; color: #fff3d6; background: #3a0a12; box-shadow: inset 0 -1px 0 rgba(242, 193, 78, .35), 0 8px 20px rgba(24, 4, 8, .3); }
+.rt34-barra__lugar { display: grid; flex: 1 1 auto; min-width: 0; min-height: 46px; align-content: center; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.rt34-barra__lugar b { font: 800 15px/1.2 var(--rt34-ui); color: #ffe9b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt34-barra__lugar span { display: flex; align-items: center; gap: 3px; font: 600 13px/1.3 var(--rt34-ui); color: #e9c896; }
+.rt34-barra__lugar:active { opacity: .7; }
+.rt34-barra nav { display: flex; flex: none; padding: 3px; border-radius: 13px; background: rgba(255, 233, 184, .1); }
+.rt34-barra nav button { display: grid; align-content: center; justify-items: center; gap: 5px; width: 48px; min-height: 44px; padding: 0; border: 0; border-radius: 10px; color: #f6dfb4; background: none; transition: background 160ms, transform 140ms var(--rt34-curva); }
+.rt34-barra nav button b { font: 800 16px/1 var(--rt34-ui); }
+.rt34-barra nav button > i { display: block; width: 26px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255, 240, 210, .28); }
+.rt34-barra nav button > i > i { display: block; height: 100%; background: #f2c14e; transform-origin: 0 50%; transition: transform .5s var(--rt34-curva); }
+.rt34-barra nav button.on { color: #fff; background: linear-gradient(180deg, var(--c), var(--d)); box-shadow: inset 0 0 0 1.5px #f2c14e; }
+.rt34-barra nav button:active { transform: scale(.93); }
+
+/* La barra del escritorio: el nombre de la región abre el índice */
+.cam-barra h1 > button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 -10px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background 160ms; }
+.cam-barra h1 > button:hover { background: rgba(255, 233, 184, .1); }
+.cam-barra h1 > button svg { flex: none; color: #e9c896; }
+
+/* ---------- Muelle: lo que toca ahora ---------- */
+.rt34-muelle { position: fixed; z-index: 64; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(var(--rt34-pie, 66px) + 8px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; box-sizing: border-box; max-width: 560px; min-height: 68px; margin: 0 auto; padding: 8px 8px 8px 8px; border-radius: 20px; color: #fff3d6; background: #3a0a12; box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .4), 0 10px 26px rgba(24, 2, 6, .5); }
+html.app-nativa .rt34-muelle { --rt34-pie: 80px; }
+.rt34-muelle__dia { display: grid; flex: none; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; color: #ffe9b8; background: none; }
+.rt34-muelle__dia:active { background: rgba(255, 233, 184, .14); }
+.rt34-muelle :is(p, .rt34-muelle__clase) { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; margin: 0; }
+.rt34-muelle :is(p, .rt34-muelle__clase) b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 700 15px/1.22 var(--rt34-ui); color: #fffaf0; }
+.rt34-muelle__clase { align-content: center; min-height: 50px; padding: 0; border: 0; border-radius: 8px; color: inherit; text-align: left; background: none; }
+.rt34-muelle small svg { vertical-align: -2px; color: #f2c14e; }
+.rt34-muelle :is(p, .rt34-muelle__clase) small { overflow: hidden; font: 600 13px/1.3 var(--rt34-ui); color: #e9c896; white-space: nowrap; text-overflow: ellipsis; }
+.rt34-empezar { display: flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 14px 0 13px; border: 0; border-radius: 14px; color: #4a0711; background: linear-gradient(180deg, #ffe7a8, #f2c14e 60%, #dea32f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 4px 0 #8a5a1e; transition: transform 130ms var(--rt34-curva), box-shadow 130ms; }
+.rt34-empezar span { display: grid; justify-items: start; font: 800 16px/1.1 var(--rt34-ui); }
+.rt34-empezar small { font: 700 13px/1.2 var(--rt34-ui); }
+.rt34-empezar:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 0 0 #8a5a1e; }
+.rt34-giro { width: 18px; height: 18px; border: 3px solid rgba(74, 7, 17, .25); border-top-color: #4a0711; border-radius: 50%; animation: rt34Giro .8s linear infinite; }
+@keyframes rt34Giro { to { transform: rotate(360deg); } }
+/* Anillos de progreso (camino/util.jsx) en el teléfono */
+:is(.rt34-muelle, .rt34-hoja) .cam-aro { position: relative; display: inline-grid; flex: none; place-items: center; }
+:is(.rt34-muelle, .rt34-hoja) .cam-aro > * { grid-area: 1 / 1; display: grid; place-items: center; }
+:is(.rt34-muelle, .rt34-hoja) .cam-aro__valor { transition: stroke-dashoffset .5s var(--rt34-curva); }
+.rt34-muelle .cam-aro__fondo { stroke: rgba(255, 233, 184, .22); }
+.rt34-muelle .cam-aro__valor { stroke: #f2c14e; }
+.rt34-hoja .cam-aro__fondo { stroke: rgba(110, 66, 16, .16); }
+.rt34-hoja .cam-aro__valor { stroke: #1d6339; }
+html:is(.lp-abierta, .en-juego:not(.hay-jeu)) .rt34-muelle { display: none; }
+
+/* ---------- «Mi clase»: solo cuando la clase en curso no se ve ---------- */
+.rt34-volver { position: sticky; bottom: calc(var(--rt34-fondo, 24px) + env(safe-area-inset-bottom)); z-index: 7; display: grid; justify-items: center; height: 0; pointer-events: none; }
+.rt34-volver button { display: flex; align-items: center; gap: 9px; min-height: 48px; margin-top: -48px; padding: 0 18px 0 14px; border: 0; border-radius: 24px; color: #5e0614; background: #fbf1dc; box-shadow: 0 0 0 1.5px #c8961e, 0 8px 20px rgba(24, 4, 8, .4); opacity: 0; transform: translateY(16px) scale(.92); visibility: hidden; transition: opacity 180ms, transform 280ms var(--rt34-curva), visibility 0s 280ms; }
+.rt34-volver button.visible { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.rt34-volver button:active { transform: scale(.95); }
+.rt34-volver span { font: 800 15px/1.1 var(--rt34-ui); }
+.rt34-volver small { margin-left: 3px; font: 600 14px/1.1 var(--rt34-ui); }
+@media (max-width: 1023px) { .rt34-volver { --rt34-fondo: 104px; } }
+
+/* ---------- Cartel de la clase en curso (sobre su medallón) ---------- */
+.rt34-cartel { position: absolute; z-index: 3; --pico: 58px; bottom: calc(100% + 26px); display: grid; justify-items: center; gap: 1px; box-sizing: border-box; width: max-content; max-width: min(236px, calc(50vw - var(--fuera, 0px) + var(--pico) - 10px)); padding: 9px 16px 10px; border: 0; border-radius: 14px; color: #3b2416; text-align: center; cursor: pointer; background: #fbf1dc; box-shadow: 0 0 0 1.5px #c8961e, 0 5px 0 0 #8a5a1e, 0 14px 22px rgba(18, 8, 4, .38); transition: transform 180ms var(--rt34-curva); }
+.rt34-cartel.der { left: calc(50% - var(--pico)); }
+.rt34-cartel.izq { right: calc(50% - var(--pico)); }
+.rt34-cartel::after { content: ""; position: absolute; left: var(--pico); top: 100%; width: 14px; height: 14px; margin: -5px 0 0 -7px; rotate: 45deg; background: #fbf1dc; box-shadow: 1.5px 1.5px 0 0 #c8961e, 4px 4px 0 0 #8a5a1e; }
+.rt34-cartel.izq::after { left: calc(100% - var(--pico)); }
+.rt34-cartel b { font: 800 16px/1.2 var(--rt34-ui); text-wrap: balance; }
+.rt34-cartel.corto { left: 50%; bottom: calc(100% + 20px); max-width: none; padding: 8px 13px; border-radius: 12px; transform: translateX(-50%); pointer-events: none; }
+.rt34-cartel.corto::after { left: 50%; }
+.rt34-cartel.corto b { font-size: 14px; white-space: nowrap; }
+.rt34-cartel.corto i { font-style: normal; color: #8f0c21; }
+.rt34-cartel > span { font: 700 14px/1.3 var(--rt34-ui); color: #8f0c21; }
+.rt34-cartel small { font: 600 13px/1.3 var(--rt34-ui); color: #6b4a2f; }
+.rt34-junto { white-space: nowrap; }
+.rt34-cartel:hover { transform: translateY(-3px); }
+.ruta-node-wrap.abierto .rt34-cartel { opacity: 0; pointer-events: none; }
+
+/* ---------- Hojas ---------- */
+.rt34-hoja section { padding: 14px 20px; }
+.rt34-hoja section + section { border-top: 1px solid rgba(110, 66, 16, .16); }
+.rt34-hoja h3 { display: flex; align-items: baseline; gap: 7px; margin: 0; font: 800 17px/1.3 var(--rt34-ui); color: #2b1a16; }
+.rt34-hoja h3 span { font: 600 14px/1.3 var(--rt34-ui); color: #6b4a2f; }
+.rt34-hoja h3 em { margin-left: auto; font: 700 14px/1 var(--rt34-ui); font-style: normal; color: #6b4a2f; }
+.rt34-pestanas, .rt34-metas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 13px; background: rgba(110, 66, 16, .11); }
+.rt34-pestanas { margin: 0 20px 4px; }
+:is(.rt34-pestanas, .rt34-metas) button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; font: 700 15px/1.2 var(--rt34-ui); color: #6b4a2f; background: none; transition: background 160ms, color 160ms; }
+:is(.rt34-pestanas, .rt34-metas) button[aria-pressed="true"] { color: #8f0c21; background: #fffdf8; box-shadow: 0 1px 4px rgba(60, 30, 5, .25); }
+.rt34-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px 16px; }
+.rt34-meta .cam-aro b { font: 800 18px/1 var(--rt34-ui); color: #1d6339; }
+.rt34-meta p { margin: 3px 0 0; font: 600 15px/1.4 var(--rt34-ui); color: #6b4a2f; }
+.rt34-metas, .rt34-cifras { grid-column: 1 / -1; }
+.rt34-cifras { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin: 0; padding: 0; list-style: none; }
+.rt34-cifras li { display: flex; align-items: center; gap: 4px; font: 600 14px/1.2 var(--rt34-ui); color: #6b4a2f; white-space: nowrap; }
+.rt34-cifras b { font-weight: 800; color: #2b1a16; }
+.rt34-cifras svg { color: #c8102e; }
+.rt34-retos { margin: 8px 0 0; padding: 0; list-style: none; }
+.rt34-retos li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; font: 600 15px/1.35 var(--rt34-ui); color: #2b1a16; }
+.rt34-retos small { font-size: 14px; color: #6b4a2f; }
+.rt34-retos em { font: 700 14px/1 var(--rt34-ui); font-style: normal; font-variant-numeric: tabular-nums; color: #6b4a2f; }
+.rt34-retos li.ok .cam-aro { border-radius: 50%; color: #fff; background: #1d6339; }
+.rt34-inclinar { display: flex; align-items: center; justify-content: space-between; gap: 16px; font: 600 15px/1.35 var(--rt34-ui); color: #2b1a16; }
+.rt34-inclinar small { display: block; font-size: 14px; color: #6b4a2f; }
+.rt34-sellos { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin-top: 10px; }
+.rt34-sellos .sp-num { display: none; }
+.rt34-sellos .sp-sello.fantasma { opacity: .42; animation: none; }
+.rt34-sellos .sp-sello.siguiente { opacity: .85; }
+.rt34-logros { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 8px 0 0; padding: 0; list-style: none; }
+.rt34-logros li { display: flex; align-items: center; gap: 10px; min-height: 48px; font: 700 14px/1.3 var(--rt34-ui); color: #6b4a2f; }
+.rt34-logros small { display: block; font: 600 13px/1.3 var(--rt34-ui); }
+.rt34-logros li:not(.got) :is(.e3d, img) { filter: grayscale(1); opacity: .5; }
+.rt34-logros li.got { color: #2b1a16; }
+
+/* Índice de paradas */
+.rt34-paradas { position: relative; margin: 0; padding: 0 10px 8px; list-style: none; }
+.rt34-paradas button { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 13px; width: 100%; min-height: 64px; padding: 6px 14px 6px 10px; border: 0; border-radius: 14px; color: #2b1a16; background: none; text-align: left; }
+.rt34-paradas button:hover { background: rgba(143, 12, 33, .06); }
+.rt34-paradas button:active { background: rgba(143, 12, 33, .12); }
+/* El camino que las une */
+.rt34-paradas li + li button::before { content: ""; position: absolute; left: 31px; top: -12px; width: 4px; height: 24px; background: rgba(110, 66, 16, .2); }
+.rt34-paradas li + li button:is(.hecha, .actual)::before { background: #c8961e; }
+.rt34-paradas__icono { position: relative; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: #ffe9b8; background: #8f0c21; box-shadow: 0 0 0 2px #fffaf2, 0 0 0 3.5px #c8961e; }
+.rt34-paradas .cerrada .rt34-paradas__icono { color: #6b4a2f; background: #e9dcc0; box-shadow: 0 0 0 2px #fffaf2, 0 0 0 3.5px #cdb98f; }
+.rt34-paradas .hecha .rt34-paradas__icono { background: #1d6339; }
+.rt34-paradas__txt b { display: block; font: 700 16px/1.25 var(--rt34-ui); }
+.rt34-paradas__txt small { display: block; overflow: hidden; font: 500 14px/1.35 var(--rt34-ui); color: #6b4a2f; white-space: nowrap; text-overflow: ellipsis; }
+.rt34-paradas em { display: grid; place-items: center; min-width: 30px; font: 800 15px/1 var(--rt34-ui); font-style: normal; color: #6b4a2f; }
+.rt34-paradas .hecha em { color: #1d6339; }
+.rt34-paradas button.actual { background: #fff; box-shadow: inset 0 0 0 2px #c8961e; }
+.rt34-paradas .actual em { color: #8f0c21; }
+
+/* En ordenador y tableta el índice se descuelga bajo la barra, no sube desde el pie */
+@media (min-width: 768px) {
+  html:not(.app-nativa) .rt34-indice .m3-hoja__panel { left: calc(var(--wk-lateral, 232px) + 14px); right: auto; top: calc(var(--wk-barra, 56px) + 84px); bottom: auto; width: 420px; max-height: calc(100vh - var(--wk-barra, 56px) - 110px); border-radius: 20px; box-shadow: 0 0 0 1px rgba(200, 150, 30, .6), 0 24px 60px rgba(24, 2, 6, .5); animation: rt34Descuelga 260ms var(--rt34-curva) both; }
+  html:not(.app-nativa) .rt34-indice .m3-hoja__asa { display: none; }
+  html:not(.app-nativa) .rt34-indice .m3-hoja__cab { padding-top: 18px; }
+  html:not(.app-nativa) .rt34-indice.saliendo .m3-hoja__panel { opacity: 0; transform: translateY(-10px) !important; transition: opacity 160ms, transform 160ms; }
+}
+@keyframes rt34Descuelga { from { opacity: 0; transform: translateY(-14px) scale(.97); } }
+
+/* ---------- Teléfono: sitio para el muelle y letra ≥ 13 px en la placa de la unidad ---------- */
+@media (max-width: 767px) {
+  html .rt22 .ruta-main.mr-on { padding-bottom: 160px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt34-giro { animation-duration: 2s; }
+  .rt34-volver button, .rt34-cartel, .rt34-empezar, .rt34-indice .m3-hoja__panel { transition: none !important; animation: none !important; }
+}

@@ -9,8 +9,8 @@ const PALETAS = {
   hecha: { canto: ["#fff8d6", "#f2c14e", "#b07a1c", "#6e4210"], cara: ["#fffbe6", "#f6d77e", "#d5a332", "#8a5a1e"], filete: "#fff3c4", grabado: "#9a6416", lomo: "#6e4210" },
   actual: { canto: ["#fff8d6", "#f2c14e", "#b07a1c", "#6e4210"], cara: ["#e6fff0", "#5fcf91", "#1f8a52", "#0a3b22"], filete: "#d8ffe6", grabado: "#0a3b22", lomo: "#5a360c" },
   abierta: { canto: ["#fff8d6", "#e9b648", "#a8741e", "#6e4210"], cara: ["#ff9a9a", "#e0283f", "#a5112a", "#560512"], filete: "#f6d77e", grabado: "#560512", lomo: "#5a360c" },
-  // v26 · Bloqueada: el mismo medallón de oro, envejecido (bronce viejo desaturado) — se lee como «aún no», no como roto
-  cerrada: { canto: ["#e6d6b0", "#b49a6a", "#7a6440", "#3e3020"], cara: ["#d8ccb0", "#a8987a", "#7a6c54", "#4a4032"], filete: "#efe2c2", grabado: "#4a3c28", lomo: "#3a2c1a" },
+  // v34 · Bloqueada: laca noche con aro de oro viejo y cifra crema. Se recorta contra nieve, arena, agua y karst sin filtros
+  cerrada: { canto: ["#fff1c4", "#dcae55", "#966a2a", "#4b2f10"], cara: ["#57435c", "#35263f", "#20152b", "#0e0817"], filete: "#eccb82", grabado: "#d8ae62", lomo: "#1d1108" },
 };
 
 // Marco lobulado de 8 pétalos (海棠): silueta imperial en vez de un canto dentado
@@ -97,12 +97,11 @@ export function Medallon({ estado = "abierta", tamano = 84, children, className 
         {/* Anillo de perlas (oro) o remaches con verdín (bronce) */}
         {Array.from({ length: 24 }, (_, i) => {
           const a = (i / 24) * Math.PI * 2;
-          return <circle key={i} cx={60 + Math.cos(a) * 46.2} cy={60 + Math.sin(a) * 46.2} r="1.35" fill={cerrada ? "#6f9a86" : "#fff8dc"} stroke={cerrada ? "#2e3a30" : "#a06a18"} strokeWidth=".45" />;
+          return <circle key={i} cx={60 + Math.cos(a) * 46.2} cy={60 + Math.sin(a) * 46.2} r="1.35" fill={cerrada ? "#f6dda0" : "#fff8dc"} stroke={cerrada ? "#4b2f10" : "#a06a18"} strokeWidth=".45" />;
         })}
         {/* Cara rehundida */}
         <circle cx="60" cy="60" r="42.5" fill={p.lomo} />
         <circle cx="60" cy="60.8" r="41" fill={`url(#${uid}c)`} />
-        {cerrada && <circle cx="60" cy="60.8" r="41" fill="url(#r24-grano)" opacity=".35" />}
         <circle cx="60" cy="60.8" r="41" fill={`url(#${uid}s)`} />
         <circle cx="60" cy="60" r="42" fill="none" stroke={p.filete} strokeWidth="1.6" strokeOpacity=".95" />
         <circle cx="60" cy="60" r="36" fill="none" stroke={p.grabado} strokeOpacity=".32" strokeWidth=".9" strokeDasharray="2.6 2.2" />
@@ -156,16 +155,16 @@ export function GlifoClase({ n = 1, estado = "abierta", tamano = 40 }) {
     <svg className={`md-glifo md-glifo-${estado}`} width={tamano} height={tamano} viewBox="0 0 40 40" aria-hidden="true">
       <defs>
         <linearGradient id={`${uid}g`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={hecha ? "#c8102e" : cerrada ? "#8a7a5c" : "#fffbe6"} />
-          <stop offset=".45" stopColor={hecha ? "#a5112a" : cerrada ? "#6e5f44" : "#f6d77e"} />
-          <stop offset="1" stopColor={hecha ? "#6e0817" : cerrada ? "#4a3e2a" : "#c8961e"} />
+          <stop offset="0" stopColor={hecha ? "#c8102e" : cerrada ? "#fffaf0" : "#fffbe6"} />
+          <stop offset=".45" stopColor={hecha ? "#a5112a" : cerrada ? "#fbe8bd" : "#f6d77e"} />
+          <stop offset="1" stopColor={hecha ? "#6e0817" : cerrada ? "#e3bd74" : "#c8961e"} />
         </linearGradient>
       </defs>
       {/* Bajo relieve: sombra arriba-izquierda y luz abajo-derecha (grabado en la cara del medallón) */}
-      <text x="20" y="30.5" textAnchor="middle" className="md-glifo-txt" fill={hecha || cerrada ? "#fff3c4" : "#3a1a06"} opacity={cerrada ? 0.7 : 0.55} transform={cerrada ? "translate(.6 .8)" : "translate(.9 1.1)"}>
+      <text x="20" y="30.5" textAnchor="middle" className="md-glifo-txt" fill={hecha ? "#fff3c4" : cerrada ? "#0a0510" : "#3a1a06"} opacity={cerrada ? 0.9 : 0.55} transform="translate(.9 1.1)">
         {car}
       </text>
-      <text x="20" y="30.5" textAnchor="middle" className="md-glifo-txt" fill={`url(#${uid}g)`} stroke={hecha ? "#5a0a14" : cerrada ? "#3a2c1a" : "#7a4d12"} strokeWidth=".6" paintOrder="stroke">
+      <text x="20" y="30.5" textAnchor="middle" className="md-glifo-txt" fill={`url(#${uid}g)`} stroke={hecha ? "#5a0a14" : cerrada ? "#241505" : "#7a4d12"} strokeWidth=".6" paintOrder="stroke">
         {car}
       </text>
     </svg>
@@ -177,7 +176,7 @@ export function MarcaHecha({ perfecta }) {
   return (
     <span className={`md-marca ${perfecta ? "perfecta" : ""}`} aria-hidden="true">
       <svg viewBox="0 0 24 24" width="100%" height="100%">
-        <path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M6 12.5l4 4 8-9" fill="none" stroke={perfecta ? "#ffe9a8" : "#fff"} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
   );
