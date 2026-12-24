@@ -73,6 +73,7 @@ export function useGrabadora(onLista) {
       cerrar();
       if (!montada.current) return;
       const analisis = analizar(bajar(todo, hz));
+      if (import.meta.env.DEV && analisis) window.__roto.voz = Array.from(analisis.voz.slice(analisis.a, analisis.b)).filter((_, i) => i % 4 === 0).map((v) => Math.round(v * 9)).join("");
       setFase("lista");
       if (!analisis) return setAviso({ tipo: "nada", es: "No se ha oído nada. Acércate al micrófono y dilo más fuerte.", zh: "没有录到声音，请靠近麦克风，大声一点。" });
       if (roto.antes) return setAviso({ tipo: "nada", es: "Has empezado un poco pronto. Espera a ver «Te escucho» y dilo.", zh: "说得早了一点。等看到“正在听”再说。" });
