@@ -38,7 +38,7 @@ import {
   CrownIcon,
 } from "lucide-react";
 import * as React from "react";
-import { useParams, Link } from "react-router";
+import { useParams, useSearchParams, Link } from "react-router";
 import { BotonImprimir } from "../../components/impresion/BotonImprimir.jsx";
 import { u, C as C_1 } from "../../components/CorrectionDisplay.jsx";
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
@@ -1190,7 +1190,9 @@ function WaComponent() {
   const { correctText, isCorrecting, remainingTokens } = u();
   const C = remainingTokens === 0;
   const [h, setH] = React.useState(false);
-  const [j, setJ] = React.useState("vocabulario");
+  // ?p=lectura abre directamente esa prueba (enlaces de la estantería de rollos)
+  const [consulta] = useSearchParams();
+  const [j, setJ] = React.useState(() => (Ne.includes(consulta.get("p")) ? consulta.get("p") : "vocabulario"));
   const [z, setZ] = React.useState({});
   const [A, setA] = React.useState({});
   const [B, setB] = React.useState(false);

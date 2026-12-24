@@ -35,7 +35,7 @@ class Red extends React.Component {
   render() { return this.state.roto ? null : this.props.children; }
 }
 
-function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, valores, onPulsar, onPasar, id }) {
+export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, valores, onPulsar, onPasar, id }) {
   const raiz = React.useRef(null);
   const mando = React.useRef(null);
   const quieto = useQuieto();
@@ -66,7 +66,7 @@ function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, va
         if (mando.current?.tecla(e.key)) e.preventDefault();
       }}
     >
-      {alternativa && estado !== "listo" && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
+      {alternativa && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
       {cerca && estado !== "fallo" && (
         <Red alFallar={alFallar}>
           <React.Suspense fallback={null}>
