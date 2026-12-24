@@ -13,3 +13,8 @@ audio/*.mp3
 fotogramas5/
 fotos-escena/
 capturas/**/crudo/
+v2/audio/**/*.wav
+v2/audio/voz/
+v2/capturas/
+v2/film/pruebas/
+v2/fotogramas*/
