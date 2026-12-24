@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useSearchParams, Link } from "react-router";
-import { Share2Icon, ClipboardCheckIcon, ShuffleIcon, CheckIcon, TrophyIcon, LogOutIcon, RotateCcwIcon, ChevronRightIcon, VibrateIcon } from "lucide-react";
+import { Share2Icon, ClipboardCheckIcon, ShuffleIcon, CheckIcon, TrophyIcon, LogOutIcon, RotateCcwIcon, ChevronRightIcon, VibrateIcon, ScrollTextIcon, LayersIcon } from "lucide-react";
 import { LightShell } from "../components/layout/LightShell.jsx";
 import { ExamRunner } from "../components/exam/ExamRunner.jsx";
 import { ElegirUnidades } from "../components/dele/ElegirUnidades.jsx";
@@ -17,12 +17,13 @@ const PRESETS = [
   { key: "estandar", es: "Estándar", zh: "标准考试", total: 25, minutos: 30, conLectura: true },
   { key: "simulacro", es: "Simulacro", zh: "模拟考试", total: 40, minutos: 50, conLectura: true },
 ];
-const TOPE_VUELO = 1300; // por si el 3D se queda sin fotogramas: nunca se espera más
+const TOPE_VUELO = 1450; // por si el 3D se queda sin fotogramas: nunca se espera más
 const deNivel = (nivel) => CATALOG.filter((m) => m.nivel === nivel).map((m) => m.numero);
 const empezados = () => {
   const progress = getModuleProgress();
   return CATALOG.filter((m) => progress[`modulo-${m.numero}`]?.completed || progress[`modulo-${m.numero}`]?.lastVisited).map((m) => m.numero);
 };
+const BREVE = { vocabulario: ["Vocabulario", "词汇"], gramatica: ["Gramática", "语法"], uso: ["Uso", "运用"], comprension: ["Lectura", "阅读"] };
 const cuenta = (exam) => (exam.lectura?.preguntas.length || 0) + exam.preguntas.length;
 
 export default function ExamGeneratorPage() {
@@ -67,6 +68,7 @@ export default function ExamGeneratorPage() {
   const total = soloLectura ? 4 : currentPreset.total;
   const listo = selected.length > 0 && efectivas.length > 0;
   const palillos = palillosDe({ porNivel, destrezas: efectivas, total: listo ? total : 0 });
+  const reparto = levels.map((n) => [n, palillos.filter((c) => c.nivel === n).reduce((a, c) => a + c.n, 0)]);
   const mios = empezados().length;
 
   const buildConfig = (overrides = {}) => ({
@@ -96,7 +98,8 @@ export default function ExamGeneratorPage() {
       document.addEventListener("pointerdown", acabar, true);
       document.addEventListener("keydown", acabar, true);
       llegar.current = acabar;
-      setVuelo({ id: Date.now(), niveles: generated.niveles, total: cuenta(generated) });
+      setVuelo({ id: Date.now(), niveles: generated.niveles, total: cuenta(generated), minutos: generated.minutos,
+        destrezas: Object.keys(SKILLS).filter((k) => (k === "comprension" && generated.lectura) || generated.preguntas.some((q) => q.skill === k)) });
     });
 
   const start = async (overrides) => {
@@ -213,10 +216,13 @@ export default function ExamGeneratorPage() {
         <div className="de34-velo" aria-hidden="true" />
         <section className="de34-tubo" aria-label="Tubo de palillos · 签筒">
           <TuboPalillos palillos={palillos} agitado={agitado} vuelo={vuelo} alLlegar={() => llegar.current?.()} />
-          <p className="de34-cuenta" aria-live="polite">
-            <b key={listo ? total : 0}>{listo ? total : 0}</b>
-            <span>preguntas <span lang="zh">题</span></span>
-          </p>
+          <div className="de34-cuenta" aria-live="polite">
+            <p><b key={listo ? total : 0}>{listo ? total : 0}</b> <span>preguntas <span lang="zh">题</span></span></p>
+            {/* con varios niveles el sorteo decide el reparto exacto: los palillos enseñan el proporcional */}
+            {listo && reparto.map(([n, q]) => (
+              <p key={n} className="de34-cuenta__n" style={{ "--nivel": COLOR_NIVEL[n] }}><i aria-hidden="true" />{n} <span>{reparto.length > 1 && <span aria-label="aproximadamente">≈</span>}{q}</span></p>
+            ))}
+          </div>
           <button type="button" className="de34-agitar" onClick={() => setAgitado((n) => n + 1)}>
             <VibrateIcon size={18} aria-hidden="true" /> <span>Agitar <span lang="zh">摇一摇</span></span>
           </button>
@@ -269,13 +275,13 @@ export default function ExamGeneratorPage() {
                 </div>
 
                 <div className="de34-campo">
-                  <h2>Nivel <span lang="zh">级别</span></h2>
+                  <h2>Nivel <span lang="zh">级别</span> <small>unidades elegidas <span lang="zh">已选单元</span></small></h2>
                   <div className="de34-niveles">
                     {LEVELS.map((nivel) => (
                       <button key={nivel} type="button" aria-pressed={!!porNivel[nivel]} style={{ "--nivel": COLOR_NIVEL[nivel] }} onClick={() => alternarNivel(nivel)}
                         aria-label={`${nivel}: ${porNivel[nivel]} de ${deNivel(nivel).length} unidades · 单元`}>
                         <b>{nivel}</b>
-                        <small>{porNivel[nivel]}/{deNivel(nivel).length}</small>
+                        <small>{porNivel[nivel]} de {deNivel(nivel).length}</small>
                       </button>
                     ))}
                   </div>
@@ -289,10 +295,11 @@ export default function ExamGeneratorPage() {
                       // siempre queda al menos una destreza que dé preguntas
                       const ultima = on && efectivas.length === 1;
                       return (
-                        <button key={key} type="button" aria-pressed={on} disabled={sinLectura} aria-disabled={ultima || undefined}
+                        <button key={key} type="button" aria-pressed={on} disabled={sinLectura} aria-label={`${skill.es} · ${skill.zh}`} aria-disabled={ultima || undefined}
                           onClick={() => !ultima && setSkills((current) => (current.includes(key) ? current.filter((x) => x !== key) : [...current, key]))}>
                           <i aria-hidden="true" translate="no" lang="zh">{LETRA_DESTREZA[key]}</i>
-                          <span>{skill.es} <span lang="zh">{sinLectura ? "快速测试不含" : skill.zh}</span></span>
+                          <span className="de34-largo">{skill.es} <span lang="zh">{sinLectura ? "快速测试不含" : skill.zh}</span></span>
+                          <span className="de34-breve">{BREVE[key][0]} <span lang="zh">{sinLectura ? "不含" : BREVE[key][1]}</span></span>
                           <em aria-hidden="true">{on && <CheckIcon size={15} strokeWidth={3} />}</em>
                         </button>
                       );
@@ -311,28 +318,28 @@ export default function ExamGeneratorPage() {
 
                 <div className="de34-atajos">
                   <button type="button" disabled={loading} onClick={() => smart("completados")}>
-                    <ShuffleIcon size={20} aria-hidden="true" />
+                    <i><ShuffleIcon size={20} aria-hidden="true" /></i>
                     <span><b>Repaso de mis módulos <span lang="zh">复习</span></b><small>{mios ? <>{mios} empezados <span lang="zh">已学 {mios} 个</span></> : <>Sin empezar: los 3 primeros <span lang="zh">前三个</span></>}</small></span>
                   </button>
                   <button type="button" disabled={loading} onClick={() => smart("simulacro")}>
-                    <TrophyIcon size={20} aria-hidden="true" />
+                    <i><TrophyIcon size={20} aria-hidden="true" /></i>
                     <span><b>Simulacro {primero} <span lang="zh">模拟考</span></b><small>Todo el nivel, 40 <span lang="zh">题</span> · 50 min</small></span>
                   </button>
                   <button type="button" disabled={!selected.length} onClick={() => copyLink(buildConfig())}>
-                    {copied === "link" ? <CheckIcon size={20} aria-hidden="true" /> : <Share2Icon size={20} aria-hidden="true" />}
+                    <i>{copied === "link" ? <CheckIcon size={20} aria-hidden="true" /> : <Share2Icon size={20} aria-hidden="true" />}</i>
                     <span><b>{copied === "link" ? <>Enlace copiado <span lang="zh">已复制</span></> : <>Enlace para alumnos <span lang="zh">分享</span></>}</b><small>El mismo examen para todos <span lang="zh">同一份试卷</span></small></span>
                   </button>
                   {(role === "teacher" || role === "admin") && (
                     <button type="button" disabled={!selected.length} onClick={assign}>
-                      {copied === "assign" ? <CheckIcon size={20} aria-hidden="true" /> : <ClipboardCheckIcon size={20} aria-hidden="true" />}
+                      <i>{copied === "assign" ? <CheckIcon size={20} aria-hidden="true" /> : <ClipboardCheckIcon size={20} aria-hidden="true" />}</i>
                       <span><b>{copied === "assign" ? <>Asignado <span lang="zh">已布置</span></> : <>Asignar como deberes <span lang="zh">布置作业</span></>}</b><small>La nota se entrega sola <span lang="zh">自动交成绩</span></small></span>
                     </button>
                   )}
                 </div>
-                <p className="de34-enlaces">
-                  <span>Modelos completos <span lang="zh">完整模拟题</span></span> <Link to="/oficial">Práctica <span lang="zh">练习</span></Link>
-                  <Link to="/examenes">Por destrezas <span lang="zh">分项练习</span></Link>
-                </p>
+                <nav className="de34-enlaces" aria-label="Otras prácticas · 其他练习">
+                  <Link to="/oficial"><ScrollTextIcon size={18} aria-hidden="true" /> <span>Modelos completos <span lang="zh">完整模拟题</span></span></Link>
+                  <Link to="/examenes"><LayersIcon size={18} aria-hidden="true" /> <span>Por destrezas <span lang="zh">分项练习</span></span></Link>
+                </nav>
               </>
             ) : history.length ? (
               <ul className="de34-notas">

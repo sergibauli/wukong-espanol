@@ -19,6 +19,7 @@ const CASAS = "角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参�
 const TRIGRAMAS = [5, 0, 6, 3, 2, 4, 1, 7]; // 离坤兑乾坎艮震巽 desde el sur; bit a 1 = línea entera, de dentro a fuera
 const RD = 2.1, LADO = 2.22, RG = 1.37, RT = 1.67; // radio del cielo, medio lado de la tierra, piedras y rótulos
 const TAU = Math.PI * 2;
+const MARGEN = 0.97 / 1.16; // el lienzo es un 16 % mayor que la caja (v34-dele-diagnostico.css)
 const mez = (a, b, t) => a + (b - a) * t;
 const lim = (x, a, b) => (x < a ? a : x > b ? b : x);
 const vuelta = (a) => a - TAU * Math.round(a / TAU); // a (−π, π]
@@ -148,19 +149,21 @@ let manchas = null; // el mismo ruido sirve para las dos placas
 function bronce({ oro, hueco }, S, desvio, { cielo = false, limpio = 0 } = {}) {
   const NM = 512;
   manchas ||= [ruido(NM, NM, 4, 11, 4), ruido(NM, NM, 14, 16, 4)];
-  const A = alfaDe(oro), B = alfaDe(hueco), hondo = desenfocar(B, S, S, 3, 2), borde = desenfocar(A, S, S, 1, 1), halo = desenfocar(A, S, S, S >> 6, 2), [n1, n2] = manchas, esc = NM / S;
+  const A = alfaDe(oro), B = alfaDe(hueco), hondo = desenfocar(B, S, S, 3, 1), Q = S >> 2, chico = lienzo(Q), [n1, n2] = manchas, esc = NM / S;
+  chico.getContext("2d").drawImage(oro, 0, 0, Q, Q);
+  const halo = desenfocar(alfaDe(chico), Q, Q, 4, 2); // cerco oscuro del oro, a un cuarto de resolución
   const  c = new Uint8Array(S * S * 4), r = new Uint8Array(S * S * 4), alt = new Float32Array(S * S), m = S / 2, U = S / (RD * 2);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const i = y * S + x, k = i * 4, q = (((y * esc) | 0) * NM + ((x * esc + desvio) | 0)) % (NM * NM), v = n1[q], w = n2[q], g = ((x * 73856093) ^ (y * 19349663)) & 255;
+    const i = y * S + x, k = i * 4, q = (((y * esc) | 0) * NM + ((x * esc + desvio) | 0)) % (NM * NM), v = n1[q], w = n2[q], g = (Math.imul(Math.imul(x + 57, 374761393) ^ Math.imul(y + 91, 668265263), 1274126177) >>> 15) & 255;
     let roce = limpio, fino = 0;
     if (cielo) { const d = Math.hypot(x - m, y - m) / U; roce = 1 - lim((d - 0.72) / 0.1, 0, 1); if (roce > 0) fino = roce * (0.5 + 0.5 * Math.sin(d * 640 + v * 9)) * 0.1; }
-    const oroVivo = A[i] * (w + v * 0.4 > 0.36 || cielo ? 1 : 0.25), ver = lim((v * 0.75 + w * 0.5 - 0.6 + hondo[i] * 0.42) * 4.2 - halo[i] * 2.4, 0, 1) * (1 - roce * 0.93) * (1 - oroVivo), sombra = 1 - 0.62 * B[i] * (1 - 0.35 * ver), t = (0.66 + w * 0.42) * sombra * (1 - Math.min(0.42, halo[i] * 0.9)) * (0.93 + g / 1800);
+    const cerco = halo[(y >> 2) * Q + (x >> 2)], oroVivo = A[i] * (w + v * 0.4 > 0.36 || cielo ? 1 : 0.25), ver = lim((v * 0.75 + w * 0.5 - 0.6 + hondo[i] * 0.42) * 4.2 - cerco * 2.4, 0, 1) * (1 - roce * 0.93) * (1 - oroVivo), sombra = 1 - 0.62 * B[i] * (1 - 0.35 * ver), t = (0.66 + w * 0.42) * sombra * (1 - Math.min(0.42, cerco * 0.9)) * (0.93 + g / 1800);
     let R = mez(mez(122, 206, roce) * t, 34 + w * 44, ver * 0.86), G = mez(mez(90, 154, roce) * t, 78 + w * 58, ver * 0.86), Z = mez(mez(56, 88, roce) * t, 66 + w * 48, ver * 0.86);
     if (B[i] > 0.1) { const s = 1 - 0.55 * B[i]; R *= s; G *= s; Z *= s; }
     if (oroVivo > 0) { const s = 0.92 + w * 0.14; R = mez(R, 255 * s, oroVivo); G = mez(G, 200 * s, oroVivo); Z = mez(Z, 98 * s, oroVivo); }
     c[k] = Math.min(255, R); c[k + 1] = Math.min(255, G); c[k + 2] = Math.min(255, Z); c[k + 3] = 255;
     r[k + 1] = 255 * lim(mez(mez(0.42, 0.2, roce) + w * 0.12, 0.84, ver) * (1 - oroVivo) + oroVivo * (0.24 + w * 0.1), 0, 1); r[k + 2] = 255 * mez(mez(1, 0.18, ver), 0.62, oroVivo); r[k + 3] = 255;
-    alt[i] = -hondo[i] * 4.2 + borde[i] * 1.3 + ver * w * 1.1 + w * 0.5 + (g / 255) * 0.05 + fino;
+    alt[i] = -hondo[i] * 4.2 + A[i] * 1.2 + ver * w * 1.1 + w * 0.5 + (g / 255) * 0.05 + fino;
   }
   const rug = textura(r, S, S);
   return { map: textura(c, S, S, { srgb: true, aniso: 8 }), roughnessMap: rug, metalnessMap: rug, normalMap: textura(normales(alt, S, S, 0.75), S, S, { aniso: 8 }), metalness: 1, roughness: 1 };
@@ -214,7 +217,7 @@ export default async function crearSinan(vista, ini) {
   const cordon = (r, w, h) => { for (const [d, y] of [[-1.25, 0], [-1, 0.12], [-0.8, 0.6], [-0.35, 0.96], [0, 1], [0.35, 0.96], [0.8, 0.6], [1, 0.12], [1.25, 0]]) per.push([r + d * w, 0.014 + y * h]); };
   cordon(0.8, 0.018, 0.034); cordon(1.05, 0.012, 0.016); cordon(1.262, 0.012, 0.018); cordon(1.945, 0.01, 0.014);
   per.push([2.06, 0.014], [2.08, 0.014], [2.096, 0.004], [2.1, -0.015], [2.104, -0.04], [2.12, -0.075]);
-  malla(plano(new LatheGeometry(per.reverse().map((v) => new Vector2(...v)), 104), RD), mCielo);
+  malla(plano(new LatheGeometry(per.reverse().map((v) => new Vector2(...v)), 88), RD), mCielo);
 
   // una piedra engastada por nivel: jade, cornalina, lapislázuli y amatista
   const mEngaste = new MeshStandardMaterial({ color: "#f0b84e", metalness: 1, roughness: 0.26 });
@@ -226,15 +229,15 @@ export default async function crearSinan(vista, ini) {
   // luz de cada rumbo: el rótulo al rojo y un velo sobre su cuarto de anillo
   const tLuz = deLienzo(1024, 1024, (x, S) => {
     const U = S / (RD * 2), c = S / 2, g = x.createRadialGradient(c, c, 1.28 * U, c, c, 1.96 * U);
-    g.addColorStop(0, "rgba(255,150,40,.62)"); g.addColorStop(0.55, "rgba(255,140,34,.34)"); g.addColorStop(1, "rgba(255,120,20,.16)");
+    g.addColorStop(0, "rgba(255,146,34,.54)"); g.addColorStop(0.55, "rgba(255,134,28,.33)"); g.addColorStop(1, "rgba(255,120,20,.12)");
     x.fillStyle = "#000"; x.fillRect(0, 0, S, S); x.fillStyle = g; x.fillRect(0, 0, S, S);
-    x.shadowColor = "rgba(255,170,60,.95)"; x.shadowBlur = 24; x.fillStyle = "#ffd98c"; rotulos(x, U, c); x.shadowBlur = 0; rotulos(x, U, c);
+    x.shadowColor = "rgba(255,150,40,.9)"; x.shadowBlur = 22; x.fillStyle = "#a5701c"; rotulos(x, U, c);
   });
   const velos = NIVELES.map((_, i) => {
     const g = new RingGeometry(1.292, 1.93, 40, 1, Math.PI / 2 - (i * TAU) / 4 - TAU / 8, TAU / 4).rotateX(-Math.PI / 2), m = new MeshBasicMaterial({ map: tLuz, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false });
     const o = malla(plano(g, RD), m, mundo, false, false); o.position.y = 0.019; o.visible = false; return o;
   });
-  const onda = malla(new RingGeometry(0.86, 1, 80, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: "#ffbe5c", transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }), mundo, false, false);
+  const onda = malla(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: deLienzo(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 60, 128, 128, 127); g.addColorStop(0, "#000"); g.addColorStop(0.72, "#7a3c08"); g.addColorStop(0.9, "#ffc76a"); g.addColorStop(1, "#000"); x.fillStyle = "#000"; x.fillRect(0, 0, 256, 256); x.fillStyle = g; x.beginPath(); x.arc(128, 128, 127, 0, 7); x.fill(); }), transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }), mundo, false, false);
   onda.position.y = 0.045; onda.visible = false;
   await respiro();
 
@@ -256,19 +259,19 @@ export default async function crearSinan(vista, ini) {
 
   /* ---------- estado ---------- */
   let modo = ini.modo, nivel = ini.nivel, a = nivel == null ? Math.PI / 4 : (nivel * TAU) / 4, w = 0, meta = a, fase = 0, cogida = false, agarre = 0, golpe = 9, avisar = ini.alLlegar, cerca = 0, px = 0, py = 0, antes = performance.now(), wAntes = 0, primera = true;
-  const incX = { x: 0, v: 0 }, incZ = { x: 0, v: 0 }, orb = { x: 0, v: 0 }, alz = { x: 0, v: 0 }, elev = { x: modo === "test" ? 1 : 0, v: 0 }, luz = NIVELES.map(() => ({ x: 0, v: 0 }));
+  const incX = { x: 0, v: 0 }, incZ = { x: 0, v: 0 }, orb = { x: 0, v: 0 }, alz = { x: 0, v: 0 }, elev = { x: modo === "test" ? 1 : 0, v: 0 }, noche = { x: modo === "fin" ? 1 : 0, v: 0 }, luz = NIVELES.map(() => ({ x: 0, v: 0 }));
   const C = 1.62; // freno del giro final
 
   // el dedo, sobre el plano del disco
   const caja = vista.canvas.closest(".tres"), rayo = new Raycaster(), tabla = new Plane(new Vector3(0, 1, 0), -0.3), en = new Vector3(), dedo = { x: 0, y: 0 };
-  const seguir = (e) => { const b = caja.getBoundingClientRect(); dedo.x = ((e.clientX - b.left) / b.width) * 2 - 1; dedo.y = 1 - ((e.clientY - b.top) / b.height) * 2; };
+  const seguir = (e) => { const b = vista.canvas.getBoundingClientRect(); dedo.x = ((e.clientX - b.left) / b.width) * 2 - 1; dedo.y = 1 - ((e.clientY - b.top) / b.height) * 2; };
   caja.addEventListener("pointerdown", seguir, true); caja.addEventListener("pointermove", seguir, true);
   const anguloDedo = () => { rayo.setFromCamera(new Vector2(dedo.x, dedo.y), camara); return rayo.ray.intersectPlane(tabla, en) && en.x * en.x + en.z * en.z > 0.02 ? Math.atan2(en.x, -en.z) + mundo.rotation.y : null; };
 
   const dir = new Vector3(), lat = new Vector3(), sub = new Vector3(), q = new Vector3();
   const puntos = []; for (const x of [-1, 1]) for (const z of [-1, 1]) for (const y of [-0.42, -0.07]) puntos.push([x * (LADO + 0.03), y, z * (LADO + 0.03)]);
   const encuadre = () => {
-    const e = mez(0.93, 1.12, elev.x) + alz.x, tan = Math.tan((camara.fov * Math.PI) / 360) * 0.965, tx = tan * camara.aspect;
+    const e = mez(0.93, 1.12, elev.x) + alz.x, tan = Math.tan((camara.fov * Math.PI) / 360) * MARGEN, tx = tan * camara.aspect;
     dir.set(0, Math.sin(e), Math.cos(e)); lat.set(1, 0, 0); sub.crossVectors(dir, lat);
     let d = 0, c0 = 0; // dos pasadas: centrar en vertical y alejarse lo justo
     for (let r = 0; r < 3; r++) {
@@ -281,17 +284,17 @@ export default async function crearSinan(vista, ini) {
     mundo.rotation.y = orb.x;
   };
   const poner = () => {
+    escena.environmentIntensity = mez(0.62, 0.36, noche.x); sol.intensity = mez(3.4, 1.9, noche.x); // en el resultado baja la luz de la sala y manda el bronce encendido
     giro.rotation.y = Math.PI / 2 - a;
     balancin.rotation.set(incX.x, 0, incZ.x);
-    luz.forEach((l, i) => { const v = Math.max(0, l.x); velos[i].material.opacity = Math.min(1, v); velos[i].material.color.setScalar(0.35 + v * 0.75); velos[i].visible = v > 0.01; gemas[i].emissiveIntensity = 0.15 + v * 1.5; });
+    luz.forEach((l, i) => { const v = Math.max(0, l.x); velos[i].material.opacity = Math.min(1, v); velos[i].material.color.setScalar(0.35 + v * 0.75); velos[i].visible = v > 0.01; gemas[i].emissiveIntensity = 0.15 + v * 0.8; });
     const i = luz.reduce((m, l, k) => (l.x > luz[m].x ? k : m), 0), [dx, dz] = dirDe(i);
-    lumbre.position.set(dx * 1.5, 0.62, dz * 1.5); lumbre.intensity = Math.max(0, luz[i].x) ** 2 * 4.6;
+    lumbre.position.set(dx * 1.5, 0.62, dz * 1.5); lumbre.intensity = Math.max(0, luz[i].x) ** 2 * 2.2;
   };
   const caer = () => { // el mango se clava
     golpe = 0; incZ.v += -1.5; incX.v += 0.5;
     const [dx, dz] = dirDe(nivel);
     for (const c of chispas) { const an = Math.random() * TAU, v = 0.5 + Math.random() * 1.5; Object.assign(c, { x: dx * RG, y: 0.08, z: dz * RG, vx: Math.cos(an) * v + dx * 0.5, vy: 1.1 + Math.random() * 1.9, vz: Math.sin(an) * v + dz * 0.5 }); }
-    avisar?.();
   };
   const tocar = (f) => { if (modo === "fin" && fase) return; w += f; incZ.v += 1.1; incX.v += f * 0.12; };
 
@@ -304,7 +307,7 @@ export default async function crearSinan(vista, ini) {
       const cambia = v.modo !== modo;
       nivel = v.nivel; modo = v.modo; meta = nivel == null ? 0 : (nivel * TAU) / 4;
       if (quieto || (primera && modo === "fin")) {
-        a = nivel == null ? Math.PI / 4 : meta; w = 0; fase = 0; elev.x = modo === "test" ? 1 : 0;
+        a = nivel == null ? Math.PI / 4 : meta; w = 0; fase = 0; elev.x = modo === "test" ? 1 : 0; noche.x = modo === "fin" ? 1 : 0;
         luz.forEach((l, i) => { l.x = i === nivel ? (modo === "fin" ? 1 : modo === "test" ? 0.3 : 0.55) : 0; });
         poner(); encuadre();
       } else if (primera) { // al llegar aún viene meciéndose
@@ -351,6 +354,7 @@ export default async function crearSinan(vista, ini) {
       const pasa = Math.min(1, Math.abs(w) / 2.5) * (modo === "fin" ? 0.75 : 0.5), quietud = modo === "fin" ? (fase ? 0 : 1) : modo === "test" ? 0.3 : nivel == null ? 0 : 0.55 * (1 - Math.min(1, Math.abs(w) / 3));
       luz.forEach((l, i) => { const c = Math.max(0, Math.cos(a - (i * TAU) / 4)) ** 6; const m = Math.max(c * pasa, i === nivel ? quietud : 0); vivo = muelle(l, m, dt, m > l.x ? 150 : 45, m > l.x ? 21 : 13) || vivo; });
       if (golpe < 1.5) {
+        if (golpe < 0.85 && golpe + dt >= 0.85) avisar?.(); // se deja ver el golpe antes de sacar el resultado
         golpe += dt; vivo = true;
         const g = tramo(golpe, 0, 0.75); onda.visible = g < 1; onda.scale.setScalar(mez(0.75, 2.05, 1 - (1 - g) ** 2)); onda.material.opacity = (1 - g) * 0.75;
         nCh.visible = golpe < 1.3; nCh.material.opacity = 1 - tramo(golpe, 0.55, 1.3);
@@ -360,6 +364,7 @@ export default async function crearSinan(vista, ini) {
       vivo = muelle(orb, modo === "test" ? 0 : px * 0.16, dt, 40, 10) || vivo;
       vivo = muelle(alz, modo === "test" ? 0 : py * -0.07, dt, 40, 10) || vivo;
       vivo = muelle(elev, modo === "test" ? 1 : 0, dt, 60, 14) || vivo;
+      vivo = muelle(noche, modo === "fin" ? 1 : 0, dt, 14, 7.5) || vivo;
       poner(); encuadre();
       return vivo;
     },

@@ -17,7 +17,7 @@
   .dx-hero .dn-escena .dn-bambu, .dx-hero .dn-escena .dn-niebla, .dx-hero .dn-escena .dn-grulla, .dx-hero .dn-escena .dn-aurora,
   .dp .dn-escena .dn-bambu, .dp .dn-escena .dn-niebla, .dp .dn-escena .dn-grulla, .dp .dn-escena .dn-aurora { animation: none; }
   /* Brillos que mueven el degradado del texto (repintan el título con sus drop-shadow en cada fotograma) */
-  .dx .dx-titulo b, .dp .dp-cab-txt h1 span, .in-md .in-md-hero h1, .in-dg .in-md-hero h1 { animation: none; }
+  .dx .dx-titulo b, .dp .dp-cab-txt h1 span { animation: none; }
   /* Sala de examen: nubes a la deriva fuera, brasa y brillo del botón quietos */
   .sx .sx-btn-laca:not(:disabled)::after { animation: none; opacity: 0; }
 }
@@ -109,29 +109,6 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   7 · Mi DELE (#/mi-dele) y Diagnóstico (#/diagnostico)
-   --------------------------------------------------------------------------------------------- */
-@media (max-width: 600px) {
-  /* El medidor de probabilidad pasa a una fila: anillo pequeño + nota al lado */
-  .in-md .in-md-hero__medidor { flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 12px; padding-right: 40px; }
-  .in-md .in-md-anillo { width: 124px; height: 124px; flex: none; }
-  .in-md .in-md-anillo__centro { inset: 14px; }
-  .in-md .in-md-anillo__centro b { font-size: 26px; }
-  .in-md .in-md-anillo__centro span { margin-top: 2px; padding: 0 6px; font-size: 12px; line-height: 1.15; }
-  .in-md .in-md-anillo__centro small { font-size: 12px; }
-  .in-md .in-md-hero__nota { flex: 1 1 auto; flex-basis: auto; min-width: 0; text-align: left; font-size: 13px; }
-  .in-md .in-md-hero__nota small { font-size: 12px; }
-
-  .in-dg .in-dg-hero__mono { height: 128px; }
-  .in-dg .in-dg-hero__mono img:not(.in-dg-hero__nube) { height: 120px; }
-  .in-dg .in-dg-hero__nube { width: 112px; }
-}
-@media (max-width: 1023px) {
-  .in-md .in-boton-oro__et, .in-dg .in-boton-oro__et { font-size: 12px; }
-  .in-md .in-md-anillo__centro span, .in-md .in-md-hero__nota small { font-size: 12px; }
-}
-
-/* ---------------------------------------------------------------------------------------------
    8 · Examen de práctica (#/examenes/:nivel/:id): enlace «Volver» con zona táctil de 44px
    --------------------------------------------------------------------------------------------- */
 @media (max-width: 1023px) {
@@ -145,15 +122,6 @@
 
   .dx .dx-lema, .dx .dx-mapa { display: none; }
   .dx .dx-hero { padding-top: 14px; padding-bottom: 14px; }
-
-  .in-md .in-md-hero__medidor { justify-content: flex-start; }
-  .in-md .in-md-anillo { width: 124px; height: 124px; }
-  .in-md .in-md-anillo__centro { inset: 14px; }
-  .in-md .in-md-anillo__centro b { font-size: 26px; }
-  .in-md .in-md-anillo__centro span { margin-top: 2px; padding: 0 6px; line-height: 1.15; }
-  .in-dg .in-dg-hero__mono { height: 128px; }
-  .in-dg .in-dg-hero__mono img:not(.in-dg-hero__nube) { height: 120px; }
-  .in-dg .in-dg-hero__nube { width: 112px; }
 }
 
 /* 9b · Móvil en horizontal (844×390): cada cabecera en una franja de ≤ 200 px.
@@ -177,19 +145,6 @@
   .dx .dx-sello { width: 56px; height: 56px; }
   .dx .dx-nivel { min-height: 52px; padding-top: 6px; padding-bottom: 6px; }
   .dx .dx-lateral { gap: 8px; }
-
-  /* Mi DELE y diagnóstico: el medidor a la derecha del texto, no encima */
-  .in-md .in-md-hero, .in-dg .in-md-hero { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 20px; }
-  .in-md .in-md-hero__medidor { order: 0; flex-direction: column; padding-right: 0; gap: 4px; }
-  .in-md .in-md-hero__mono { display: none; }
-  .in-md .in-md-hero__nota { max-width: 170px; font-size: 12px; text-align: center; }
-  .in-md .in-md-hero h1, .in-dg .in-md-hero h1 { font-size: 28px; }
-  .in-md .in-md-hero__desc, .in-dg .in-md-hero__desc { margin-top: 4px; font-size: 13.5px; line-height: 1.4;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .in-md .in-md-niveles { margin-top: 8px; }
-  .in-md .in-md-hero__cta { margin-top: 10px; min-width: 0; }
-  .in-dg .in-dg-hero__mono { order: 2; height: 120px; width: 150px; }
-  .in-dg .in-dg-hero__rayos { display: none; }
 
   /* Práctica por destrezas (#/examenes): título de 28 px, sin párrafo; destrezas en una fila */
 }

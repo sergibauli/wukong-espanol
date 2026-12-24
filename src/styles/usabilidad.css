@@ -173,9 +173,6 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
   .sx .sx-hoja-tools button { min-width: 44px; min-height: 44px; }
 }
 @media (pointer: coarse) {
-  .in-md-filtros button { min-height: 44px; }
-}
-@media (pointer: coarse) {
   .sx [role=radiogroup] > button[role=radio] { min-height: 44px; }
   .xm-root button.p-3, main button.p-3[aria-label^="Escuchar"] { min-width: 44px; min-height: 44px; }
 }

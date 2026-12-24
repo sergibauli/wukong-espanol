@@ -298,10 +298,10 @@
   }
 
   /* ================= Examinador oral ================= */
-  .v3p-titulo, .v3p-aj__t, .v3p-inicio { --ui: "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; --oro: #f2c14e; }
+  .v3p-titulo, .v3p-aj__t { --ui: "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; --oro: #f2c14e; }
   .v3p-aj__t .v3p-zh { font-size: .6em; }
   .v3p-titulo { margin: 0 0 14px; color: #ffeecb; font: 500 15px/1.45 "Plus Jakarta Sans", system-ui, sans-serif; }
-  .v3p-titulo h1, .v3p-aj__t, .v3p-inicio h1 { margin: 0; font: 800 clamp(23px, 2.1vw, 30px)/1.15 "Cinzel", Georgia, serif; color: #ffe2a0; }
+  .v3p-titulo h1, .v3p-aj__t { margin: 0; font: 800 clamp(23px, 2.1vw, 30px)/1.15 "Cinzel", Georgia, serif; color: #ffe2a0; }
   .v3p-titulo p { margin: 4px 0 0; }
   .light-page .v3p-oral { max-width: 1160px; padding: 20px 20px 24px; }
   .v3p-oral .tp-eo-pasos { gap: 0; margin: 0 0 14px; padding: 4px; border-radius: 14px; background: rgba(0, 0, 0, .3); }
@@ -346,39 +346,6 @@
   .v3p-oral :is(.oe-preparar, .oe-monologo, .oe-conversacion) > .oe-start { display: flex; margin: 16px auto 0; min-width: 240px; }
   .v3p-oral .oe-puntos { margin: 12px 0; font-size: 16px; line-height: 1.6; }
   .v3p-oral .oe-monologo > .oe-note { margin: 8px 0 12px; font-size: 15px; }
-  .v3p-dg .in-dg-resultado__escena { height: 190px; }
-  .v3p-dg .in-dg-resultado__escena img { height: 180px; }
-
-  /* ================= Diagnóstico ================= */
-  .v3p-dg { padding: 20px !important; }
-  .v3p-inicio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 34%); align-items: center; gap: 30px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 36px 40px; border-radius: 20px; color: #ffeecb; font: 500 16px/1.55 "Plus Jakarta Sans", system-ui, sans-serif;
-    background: radial-gradient(60% 90% at 84% 50%, rgba(200, 16, 46, .5), transparent 75%), linear-gradient(180deg, #4d0c18, #3a0a12 60%, #250509); box-shadow: 0 26px 46px -30px #000; }
-  .v3p-inicio h1 { font-size: clamp(28px, 3vw, 40px); }
-  .v3p-inicio p { max-width: 60ch; margin: 10px 0 0; }
-  .v3p-inicio .v3p-inicio__zh { margin-top: 4px; font-size: 18px; color: #ffe2a0; }
-  .v3p-inicio p .v3p-zh { display: block; }
-  .v3p-inicio .v3p-btn { min-height: 52px; margin: 22px 0 26px; padding: 12px 22px; font-size: 17px; color: #3a0a12; background: linear-gradient(180deg, #ffdf8c, #f2c14e 55%, #e3aa34); }
-  .v3p-inicio .v3p-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  .v3p-inicio ul { margin: 0; padding: 0; list-style: none; max-width: 460px; }
-  .v3p-inicio li { font-size: 15px; }
-  .v3p-inicio ul li { display: flex; align-items: center; gap: 12px; min-height: 46px; border-top: 1px solid rgba(242, 193, 78, .22); }
-  .v3p-inicio ul small { margin-left: auto; font-size: 14px; color: #ecc995; }
-  .v3p-inicio ul svg { color: #f2c14e; }
-  .v3p-inicio__mono { display: grid; justify-items: center; gap: 16px; }
-  .v3p-inicio__mono > div { position: relative; }
-  .v3p-inicio__mono .nube { position: absolute; left: 50%; bottom: -22px; width: 270px; max-width: none; transform: translateX(-50%); }
-  .v3p-inicio__mono > div > img:first-child { display: block; width: auto; height: 330px; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .5)); }
-  .v3p-inicio .in-dg-escalera { margin-top: 26px; }
-  .v3p-inicio .in-dg-escalera li:not(.on, .pasado) { color: #ffe2a0; background: rgba(242, 193, 78, .16); }
-  .v3p-dg .in-dg-pregunta, .v3p-dg .in-dg-resultado { border-radius: 20px; background: linear-gradient(180deg, #fff9ea, #fbf1dc); box-shadow: 0 18px 34px -26px rgba(20, 0, 4, .8); }
-  .v3p-dg :is(.in-dg-pregunta, .in-dg-resultado)::before, .v3p-dg :is(.in-dg-pregunta, .in-dg-resultado)::after { display: none; }
-  .v3p-dg .in-dg-meta { padding: 8px 0; background: none; box-shadow: none; }
-  .v3p-dg .in-dg-opcion { min-height: 62px; border-radius: 14px; background: #fffdf6; box-shadow: inset 0 0 0 1px rgba(120, 78, 30, .4); animation: none; transition: background-color .15s, box-shadow .15s; }
-  .v3p-dg .in-dg-opcion:hover:not(:disabled) { transform: none; background: #fff; box-shadow: inset 0 0 0 2px #8f0c21; }
-  .v3p-dg .in-dg-opcion:active:not(:disabled) { transform: scale(.99); }
-  .v3p-dg .in-dg-opcion.ok { background: #dcf0d2; box-shadow: inset 0 0 0 2px #1d6339; }
-  .v3p-dg .in-dg-opcion.mal { background: #fbdcd6; box-shadow: inset 0 0 0 2px #8f0c21; }
-  .v3p-dg .in-dg-opcion__letra { border-radius: 9px; font: 700 15px "Plus Jakarta Sans", system-ui, sans-serif; background: #f3e4c3; box-shadow: none; }
 
   /* ================= Ajustes ================= */
   .v3p-aj { max-width: 1080px; padding: 20px; }

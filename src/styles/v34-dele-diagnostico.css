@@ -3,16 +3,17 @@
 .de34d {
   --laca: #8f0c21; --oro: #f2c14e; --papel: #fbf1dc; --tinta: #3b2416; --tinta2: #6b4a34; --raya: #dcc497; --jade: #1d6339;
   --ui: "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; --titulo: Cinzel, "Source Serif 4", "Songti SC", serif; --curva: cubic-bezier(.2, .8, .2, 1);
-  --alto: calc(100dvh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  position: relative; z-index: 1; display: grid; margin: 10px; min-height: var(--alto); border-radius: 20px; color: #ffeccb; text-align: left;
+  --alto: calc(100dvh - 164px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  position: relative; z-index: 1; display: grid; margin: 10px; min-height: var(--alto); overflow: clip; border-radius: 20px; color: #ffeccb; text-align: left;
   background: radial-gradient(85% 46% at 50% 30%, #76271f 0, #4c0f17 46%, transparent 82%), linear-gradient(180deg, #2c0810, #1a0408);
   box-shadow: 0 22px 40px -28px rgba(20, 0, 4, .9), inset 0 0 0 1px rgba(242, 193, 78, .2);
   font: 500 15px/1.4 var(--ui);
 }
 .de34d *, .de34d *::before, .de34d *::after { box-sizing: border-box; }
-.de34d :is(h1, h2, p, ol, ul) { margin: 0; padding: 0; text-transform: none; letter-spacing: 0; text-shadow: none; }
+.de34d :where(h1, h2, p, ol, ul) { margin: 0; padding: 0; }
+.de34d :is(h1, h2, p, ol, ul) { text-transform: none; letter-spacing: 0; text-shadow: none; }
 .de34d :is(ol, ul) { list-style: none; }
-.de34d [lang="zh"] { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", var(--ui); font-weight: 500; font-size: max(13px, .86em); }
+.de34d :where([lang="zh"]) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", var(--ui); font-weight: 500; font-size: max(13px, .86em); }
 .de34d :is(button, a) { font-family: var(--ui); text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .15s var(--curva), background-color .15s, border-color .15s, box-shadow .15s, opacity .15s; }
 .de34d :is(button, a):focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
 .de34d-papel :is(button, a):focus-visible { outline-color: #1a73c9; }
@@ -20,11 +21,13 @@
 .de34d-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* --- brújula --- */
-.de34d-obj { position: relative; z-index: 2; min-width: 0; min-height: 0; }
+.de34d-obj { position: relative; min-width: 0; min-height: 0; }
 .de34d-brujula, .de34d .tres-sinan { width: 100%; height: 100%; }
 .de34d .tres-sinan { border-radius: 18px; cursor: grab; touch-action: pan-y; }
 .de34d .tres-sinan:active { cursor: grabbing; }
 .de34d .tres-sinan:focus-visible { outline-offset: -6px; }
+/* el lienzo desborda la caja para que la sombra se apague sin corte (MARGEN en sinan.js) */
+.de34d .tres-lienzo { inset: -8%; width: 116%; height: 116%; }
 .de34d-svg { width: 100%; height: 100%; padding: 4%; }
 .de34d-svg__cuchara { transform-origin: 120px 118px; transition: transform .5s var(--curva); }
 .de34d-svg.fin .de34d-svg__cuchara { transition: transform 2.3s cubic-bezier(.15, .7, .2, 1); }
@@ -39,13 +42,13 @@
 
 /* --- portada --- */
 .de34d[data-fase="portada"] { grid-template-rows: minmax(300px, 1fr) auto; }
-.de34d-portada { display: grid; gap: 4px; padding: 0 18px 14px; animation: de34d-entra .3s var(--curva); }
+.de34d-portada { position: relative; display: grid; gap: 4px; padding: 0 18px 14px; animation: de34d-entra .3s var(--curva); }
 .de34d-portada h1 { font: 700 27px/1.15 var(--titulo); color: #ffdf94; }
 .de34d-portada .de34d-sub { font-size: 16px; color: #ffeccb; }
 .de34d-linea { color: #eecfa4; }
 .de34d-linea [lang="zh"] { white-space: nowrap; }
 .de34d-portada .de34d-lleno { margin-top: 10px; }
-.de34d-destrezas { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 10px; }
+.de34d-destrezas { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; }
 .de34d-destrezas li { display: grid; justify-items: center; align-content: start; min-width: 0; padding: 2px 2px; line-height: 1.3; }
 .de34d-destrezas li + li { border-left: 1px solid rgba(242, 193, 78, .24); }
 .de34d-destrezas svg { margin-bottom: 3px; color: var(--oro); }
@@ -56,7 +59,7 @@
 /* --- test --- */
 .de34d[data-fase="test"] { grid-template: auto minmax(0, 1fr) / 92px minmax(0, 1fr); }
 .de34d[data-fase="test"] .de34d-obj { width: 88px; height: 82px; margin: 5px 0 5px 6px; }
-.de34d-cab { display: grid; align-content: center; gap: 8px; min-width: 0; padding: 4px 8px 6px 6px; }
+.de34d-cab { position: relative; display: grid; align-content: center; gap: 8px; min-width: 0; padding: 4px 8px 6px 6px; }
 .de34d-cab__datos { display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; align-items: center; column-gap: 10px; }
 .de34d-num { font-size: 15px; color: #e6c79c; font-variant-numeric: tabular-nums; }
 .de34d-num b { font: 700 27px/1 var(--titulo); color: #ffdf94; }
@@ -72,7 +75,7 @@
 .de34d-pasos .ok { background: #57b67c; }
 .de34d-pasos .mal { background: #e5604f; }
 .de34d-pasos .on { background: var(--oro); }
-.de34d-papel { min-width: 0; border-radius: 16px; background: linear-gradient(180deg, #fffaee, var(--papel)); color: var(--tinta); }
+.de34d-papel { position: relative; min-width: 0; border-radius: 16px; background: linear-gradient(180deg, #fffaee, var(--papel)); color: var(--tinta); }
 .de34d-pregunta { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 16px; margin: 0 6px 6px; padding: 20px 14px 14px; }
 .de34d-enun { flex: 1; display: grid; align-content: center; justify-items: start; gap: 6px; animation: de34d-pasa .26s var(--curva); }
 .de34d-enun h2 { font: 650 23px/1.35 "Source Serif 4", Georgia, "Songti SC", serif; color: var(--tinta); text-wrap: pretty; }
@@ -112,6 +115,7 @@
 .de34d-desglose li > b { font: 700 19px/1 var(--titulo); text-align: right; font-variant-numeric: lining-nums; }
 .de34d-acciones h2 { font: 750 16px/1.3 var(--ui); color: var(--tinta); }
 .de34d-acciones p { color: var(--tinta2); }
+.de34d-acciones p [lang="zh"] { display: inline-block; }
 .de34d-acciones .de34d-lleno { min-height: 52px; margin-top: 8px; box-shadow: inset 0 1px 0 #fff3c8, 0 0 0 1px #c8961e, 0 8px 16px -10px rgba(90, 50, 0, .8); }
 .de34d-acciones > div { display: flex; justify-content: space-between; }
 .de34d-fin .de34d-texto { padding: 0 8px; color: var(--laca); }
@@ -167,12 +171,13 @@
 }
 @media (min-width: 1024px) {
   .de34d { max-width: 1320px; margin: 20px auto; width: calc(100% - 40px); min-height: max(var(--alto), 540px); }
-  .de34d[data-fase="portada"] { grid-template: minmax(0, 1fr) / minmax(0, 1.25fr) minmax(400px, 1fr); background: radial-gradient(56% 80% at 32% 48%, #7b2a20 0, #4c0f17 52%, transparent 88%), linear-gradient(180deg, #2c0810, #1a0408); }
+  .de34d[data-fase="portada"] { grid-template: minmax(0, 1fr) / minmax(0, 1.6fr) minmax(430px, 1fr); background: radial-gradient(60% 80% at 34% 48%, #7b2a20 0, #4c0f17 52%, transparent 88%), linear-gradient(180deg, #2c0810, #1a0408); }
   .de34d-portada { align-content: center; padding: 24px 52px 24px 8px; }
   .de34d[data-fase="portada"] .de34d-obj { margin: 14px 0 14px 18px; }
   .de34d-pregunta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 56px; padding: 36px 56px; }
-  .de34d-opciones { align-self: center; grid-auto-rows: minmax(78px, auto); }
-  .de34d[data-fase="fin"] { grid-template: minmax(0, 1fr) / minmax(0, 1.12fr) minmax(430px, 1fr); }
+  .de34d-enun h2 { font-size: 40px; }
+  .de34d-opciones { align-self: center; align-content: stretch; height: min(100%, 600px); grid-auto-rows: minmax(78px, 1fr); }
+  .de34d[data-fase="fin"] { grid-template: minmax(0, 1fr) / minmax(0, 1.36fr) minmax(430px, 1fr); }
   .de34d-fin { align-content: space-evenly; margin: 12px 12px 12px 0; padding: 20px 40px; animation-name: de34d-lado; }
   .de34d[data-fase="fin"] .de34d-obj { margin: 12px; }
 }
@@ -183,3 +188,10 @@
 @media (prefers-reduced-motion: reduce) {
   .de34d *, .de34d { animation: none; transition: none; }
 }
+/* El marco reserva 100dvh por debajo de la barra: aquí la pantalla cabe entera y no debe quedar scroll vacío */
+@media (max-width: 767px) {
+  body:has(.de34d) :is(#root, .light-page, .light-shell):has(.de34d) { min-height: 0; }
+  body:has(.de34d) { min-height: 0; }
+  .de34d { margin-bottom: -76px; }
+}
+@media (min-width: 768px) { .de34d { margin-bottom: -4px; } }

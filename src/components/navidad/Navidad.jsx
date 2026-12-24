@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router";
-import { XIcon, SnowflakeIcon, ChevronDownIcon } from "lucide-react";
+import { XIcon, SnowflakeIcon } from "lucide-react";
 import { useMarcoApp, useRanura } from "../layout/marco.js";
 import "../../styles/navidad.css";
 
@@ -30,9 +30,12 @@ const guardar = (k, v) => {
   } catch {}
 };
 
+/** ¿Está puesta la decoración? En el teléfono, los exámenes de Navidad salen en components/dele/FilaNavidad.jsx. */
+export const navidadActiva = () => esNavidad() && leer(CLAVE) !== `off-${temporada()}`;
+export const AVISO_QUITAR = "wk-navidad-quitar"; // evento con el que esa fila pide quitar la decoración
+
 // Rutas donde la nieve molestaría (juegos con lienzo propio, impresión)
 const SIN_NIEVE = /^\/juegos\/./;
-const CON_AVISO = /^\/oficial\/?$/; // en el teléfono, solo donde están los exámenes (en la ruta chocaba con «Continuar»)
 
 function Nieve() {
   const ref = React.useRef(null);
@@ -131,23 +134,6 @@ function AvisoNavidad({ onCerrar, onQuitar, onElegir = onCerrar }) {
   );
 }
 
-// Teléfono: el aviso empieza plegado en una pastilla sobre la barra inferior y se abre al tocarla
-function AvisoPlegable({ onCerrar, onQuitar }) {
-  const [abierto, setAbierto] = React.useState(false);
-  if (abierto) return <AvisoNavidad onCerrar={() => setAbierto(false)} onElegir={onCerrar} onQuitar={onQuitar} />;
-  return (
-    <div className="nv-pastilla gm-no-adapt">
-      <button type="button" onClick={() => setAbierto(true)} aria-expanded="false">
-        <span aria-hidden="true">🎄</span> Exámenes de Navidad <span lang="zh-CN">圣诞</span>
-        <ChevronDownIcon size={16} strokeWidth={2.6} aria-hidden="true" />
-      </button>
-      <button type="button" className="nv-pastilla__cerrar" onClick={onCerrar} aria-label="Cerrar · 关闭">
-        <XIcon size={16} strokeWidth={2.6} />
-      </button>
-    </div>
-  );
-}
-
 // PC, Mac y tableta: un botón en la barra superior; el panel solo se abre al pulsarlo
 function BotonNavidad({ nuevo, onVisto, onQuitar }) {
   const ranura = useRanura("temporada");
@@ -181,7 +167,7 @@ function BotonNavidad({ nuevo, onVisto, onQuitar }) {
 export function DecoracionNavidad() {
   const { pathname } = useLocation();
   const marcoApp = useMarcoApp();
-  const [activa, setActiva] = React.useState(() => esNavidad() && leer(CLAVE) !== `off-${temporada()}`);
+  const [activa, setActiva] = React.useState(navidadActiva);
   const [avisoCerrado, setAvisoCerrado] = React.useState(() => leer(CLAVE_AVISO) === String(temporada()));
   const reducido = React.useMemo(() => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, []);
 
@@ -189,6 +175,12 @@ export function DecoracionNavidad() {
     document.documentElement.classList.toggle("wk-navidad", activa);
     return () => document.documentElement.classList.remove("wk-navidad");
   }, [activa]);
+
+  React.useEffect(() => {
+    const alQuitar = () => (guardar(CLAVE, `off-${temporada()}`), setActiva(false));
+    window.addEventListener(AVISO_QUITAR, alQuitar);
+    return () => window.removeEventListener(AVISO_QUITAR, alQuitar);
+  }, []);
 
   if (!activa) return null;
   const cerrarAviso = () => {
@@ -203,7 +195,6 @@ export function DecoracionNavidad() {
     <>
       {!reducido && !SIN_NIEVE.test(pathname) && <Nieve />}
       {marcoApp && <BotonNavidad nuevo={!avisoCerrado} onVisto={() => !avisoCerrado && cerrarAviso()} onQuitar={quitar} />}
-      {!marcoApp && !avisoCerrado && CON_AVISO.test(pathname) && <AvisoPlegable onCerrar={cerrarAviso} onQuitar={quitar} />}
     </>,
     document.body,
   );
