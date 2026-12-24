@@ -278,10 +278,11 @@
   .re34-gen__forjando li { min-height: 56px; font-size: 16px; }
   .re34-gen .re34-gen__reloj > b { font-size: 32px; }
   .re34-gen .re34-gen__listo-tit { font-size: 23px; }
-  .re34-gen__listo ul { grid-template-columns: repeat(6, 1fr); gap: 0; }
-  .re34-gen__listo li { justify-content: center; gap: 5px; min-height: 34px; border: 0; }
-  .re34-gen__listo li b { margin: 0; font-size: 15px; }
-  .re34-gen__listo li span { display: none; }
+  .re34-gen__listo ul { grid-template-columns: repeat(3, 1fr); gap: 2px 12px; }
+  .re34-gen__listo li { gap: 6px; min-height: 40px; font-size: 13px; line-height: 1.2; }
+  .re34-gen__listo li i { display: none; }
+  .re34-gen__listo li b { font-size: 16px; }
+  .re34-gen__listo li span span { display: block; }
   .re34-gen__listo .re34-gen__fila { flex-wrap: nowrap; gap: 8px; }
   .re34-gen .re34-gen__listo .re34-gen__sec { flex: 1 1 0; min-width: 0; min-height: 52px; padding: 0 6px; font-size: 13.5px; }
   .re34-gen__listo .re34-gen__sec svg { display: none; }

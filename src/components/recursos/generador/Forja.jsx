@@ -171,7 +171,7 @@ export function Forja({ tema, setTema, nivel, setNivel, forja, historial, abrirG
       </div>
       <header className="re34-gen__titulo">
         <h1>El horno de Laozi <span lang="zh">八卦炉</span></h1>
-        <p>Escribe un tema y saldrá un examen completo <span lang="zh">输入主题，生成完整的试卷</span></p>
+        {!forjando && !hecho && <p>Escribe un tema y saldrá un examen completo <span lang="zh">输入主题，生成完整的试卷</span></p>}
       </header>
       <button type="button" className="re34-gen__abrir-historial" aria-expanded={panel} aria-label={`Historial, ${historial.length} guardados · 历史`} onClick={() => setPanel((v) => !v)}>
         <HistoryIcon size={19} aria-hidden="true" /> <span>Historial <span lang="zh">历史</span></span> <b>{historial.length}</b>
@@ -182,7 +182,7 @@ export function Forja({ tema, setTema, nivel, setNivel, forja, historial, abrirG
           <div className="re34-gen__listo">
             <p className="re34-gen__listo-tit" role="status">Examen listo <span lang="zh">试卷出炉了</span></p>
             <p className="re34-gen__pie-tema"><b>{forja.nivel}</b> {forja.tema}</p>
-            <ul>{TAREAS.map((t) => <li key={t.id}><i aria-hidden="true" lang="zh">{t.sello}</i><span>{t.es}</span><b>{t.cuantos(forja.examen)}</b></li>)}</ul>
+            <ul>{TAREAS.map((t) => <li key={t.id}><i aria-hidden="true" lang="zh">{t.sello}</i><span>{t.es} <span lang="zh">{t.zh}</span></span><b>{t.cuantos(forja.examen)}</b></li>)}</ul>
             <button type="button" ref={principal} className="re34-principal" onClick={abrirExamen}>Abrir el examen · 打开试卷 <ArrowRightIcon size={19} aria-hidden="true" /></button>
             <div className="re34-gen__fila">
               <button type="button" className="re34-gen__sec" onClick={guardar} disabled={guardado}>{guardado ? <CheckIcon size={18} aria-hidden="true" /> : <SaveIcon size={18} aria-hidden="true" />} {guardado ? "Guardado · 已保存" : "Guardar · 保存"}</button>

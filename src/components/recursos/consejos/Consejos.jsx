@@ -125,7 +125,7 @@ export function Consejos() {
             </Baraja>
           ) : (
             <button type="button" className="re34-con__invita" onClick={() => setAbierta(true)}>
-              <b>Abre la bolsa: guarda {n} consejos</b><span lang="zh">打开锦囊，取出{n}条妙计</span>
+              <b>Abre la bolsa: hay {n} consejos dentro</b><span lang="zh">打开锦囊，里面有{n}条妙计</span>
             </button>
           )}
         </div>

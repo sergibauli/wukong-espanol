@@ -3,6 +3,8 @@ import * as React from "react";
 import { sfx, speak } from "../../lesson/fx.js";
 import { chocar, entrar, Pieza } from "./piezas.jsx";
 
+// El mismo nexo lleva la misma junta que en el esquema
+const JUNTA = { que: "recta", donde: "redonda", quien: "redonda" };
 const llano = (t) => t.toLowerCase().trim().replace(/[.,;:¿?¡!«»"]/g, "").replace(/\s+/g, " ");
 const sinTilde = (t) => llano(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const barajar = (l, semilla, buenas) => { // mismo desorden para cada tema, y nunca una solución
@@ -83,7 +85,7 @@ export default function Reto({ reto, semilla, resuelto, onAcierto, onFallo, onOt
       {(reto.tipo === "elige" || reto.tipo === "oido") && (
         <div className="greto__fila">
           {reto.tipo === "oido" && <button type="button" className="re34-principal" onClick={() => speak(oida, 0.8)}>Escuchar <span lang="zh">听</span></button>}
-          {reto.ops.map((o) => <button key={o} type="button" className="gclau__op" disabled={probadas.includes(o)} onClick={() => elegir(o)}><Pieza t={o} r="laca" /></button>)}
+          {reto.ops.map((o) => <button key={o} type="button" className="gclau__op" disabled={probadas.includes(o)} onClick={() => elegir(o)}><Pieza t={o} r="laca" junta={JUNTA[o]} /></button>)}
         </div>
       )}
       {reto.tipo === "ordena" && (
