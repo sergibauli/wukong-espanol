@@ -1,0 +1,35 @@
+/* ===== v34 · Arte de la sala nueva de los exámenes oficiales (prefijo de34n-) =====
+   ÚNICO sitio del arte: cambiar una pieza es cambiar su imagen en public/theme/sala/<nivel>/ (o comun/) y su variable aquí.
+   Medidas de cada pieza: los cortes (rodillo, tablero) van en v34-dele-nueva-sala.css junto a cada border-image. */
+.de34n {
+  --sala-fondo: url("../../public/theme/sala/a2/fondo.webp"); --sala-fondo-movil: var(--sala-fondo);
+  --sala-fondo-sitio: 50% 40%; --sala-fondo-movil-sitio: 50% 50%;
+  --sala-pergamino: url("../../public/theme/sala/comun/pergamino.webp");
+  --sala-rodillo: url("../../public/theme/sala/comun/rodillo.webp");
+  --sala-tablero: url("../../public/theme/sala/comun/tablero.webp");
+  --sala-gong: url("../../public/theme/sala/comun/gong.webp");
+  --sala-ficha: url("../../public/theme/sala/comun/ficha.webp");
+  --sala-paisaje: url("../../public/theme/sala/comun/paisaje.webp");
+  /* tablilla de cada opción: hueso pulido; con una imagen propia, ponla aquí en vez del degradado */
+  --sala-tablilla: linear-gradient(178deg, #fffaf0, #f6e8cb 46%, #e9d3a6);
+  --sala-canto: #a9824a;
+  /* madera de la viga (cabecera) y del atril (hoja de respuestas) */
+  --sala-madera: linear-gradient(180deg, #5a1a17, #3b0f0f 58%, #2a0909); --sala-honda: #1d0607; --sala-filete: #c98d45;
+  --sala-velo: linear-gradient(180deg, #14061a59, #14061a1f 34%, #14061a73);
+  --sala-seda: #1a0a1c; /* lo que se ve antes de que llegue el fondo */
+}
+.de34n[data-nivel="A1"] {
+  --sala-fondo: url("../../public/theme/mundos/a1-fondo.webp"); --sala-fondo-movil-sitio: 74% 50%; --sala-seda: #7fae7d;
+  --sala-madera: linear-gradient(180deg, #23513a, #14382a 58%, #0c261c); --sala-honda: #061510; --sala-filete: #d9b25c;
+  --sala-velo: linear-gradient(180deg, #0c261c59, #0c261c12 34%, #0c261c59);
+}
+.de34n[data-nivel="A2"] { --sala-fondo-movil: url("../../public/theme/sala/a2/fondo-movil.webp"); }
+.de34n[data-nivel="B1"] {
+  --sala-fondo: url("../../public/theme/mundos/b1-fondo.webp"); --sala-fondo-movil-sitio: 62% 50%; --sala-seda: #9db4bc;
+  --sala-madera: linear-gradient(180deg, #23414f, #152c38 58%, #0d1e27); --sala-honda: #071118; --sala-filete: #d9b25c;
+  --sala-velo: linear-gradient(180deg, #0d1e2759, #0d1e2712 34%, #0d1e2759);
+}
+.de34n[data-nivel="B2"] {
+  --sala-fondo: url("../../public/theme/mundos/b2-fondo.webp"); --sala-seda: #2a1240;
+  --sala-madera: linear-gradient(180deg, #571823, #380c18 58%, #26070f); --sala-honda: #17040a; --sala-filete: #e0ac4e;
+}

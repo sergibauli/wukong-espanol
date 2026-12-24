@@ -65,7 +65,7 @@ function Audio({ segmento, indice, titulo, viva, tocar }) {
   );
 }
 
-function Hoja({ rep, pista, indice, id }) {
+export function HojaTranscripcion({ rep, pista, indice, id }) {
   const viva = useTranscripcionViva({ rep, pista, indice });
   const [siguiendo, setSiguiendo] = React.useState(true);
   const hoja = React.useRef(null);
@@ -149,7 +149,7 @@ export function TranscripcionViva({ rep, pista, indice, cerrado = false }) {
         {abierta ? <ChevronUpIcon size={18} aria-hidden="true" /> : <BookOpenTextIcon size={18} aria-hidden="true" />}
         {abierta ? "Ocultar" : "Ver el texto"} · <span lang="zh-CN">{abierta ? "收起" : "看原文"}</span>
       </button>
-      {abierta && <Hoja rep={rep} pista={pista} indice={indice} id={id} />}
+      {abierta && <HojaTranscripcion rep={rep} pista={pista} indice={indice} id={id} />}
     </div>
   );
 }
