@@ -1364,10 +1364,6 @@
      {
       "es": "guiso",
       "zh": "炖菜"
-     },
-     {
-      "es": "guino",
-      "zh": "眨眼"
      }
     ],
     "frases": [
@@ -2965,8 +2961,8 @@
    },
    {
     "s": "ri",
-    "ej": "arisa",
-    "ejZh": "（arisa）",
+    "ej": "periódico",
+    "ejZh": "报纸",
     "palabras": [
      {
       "es": "risa",
@@ -3921,8 +3917,8 @@
     "ejZh": "考试",
     "palabras": [
      {
-      "es": "xaxó",
-      "zh": "一种小蛋糕"
+      "es": "examen",
+      "zh": "考试"
      },
      {
       "es": "xantato",
@@ -3947,8 +3943,8 @@
     ],
     "frases": [
      {
-      "es": "El xaxó es dulce.",
-      "zh": "这种蛋糕是甜的。"
+      "es": "El examen es fácil.",
+      "zh": "考试很容易。"
      },
      {
       "es": "La xantina es natural.",
@@ -3966,8 +3962,8 @@
       "zh": "氙气"
      },
      {
-      "es": "xerox",
-      "zh": "复印"
+      "es": "boxeo",
+      "zh": "拳击"
      },
      {
       "es": "xenofobia",
@@ -3988,8 +3984,8 @@
       "zh": "氙是一种气体。"
      },
      {
-      "es": "Hago una xerox.",
-      "zh": "我复印一份。"
+      "es": "Me gusta el boxeo.",
+      "zh": "我喜欢拳击。"
      }
     ]
    },
@@ -4040,8 +4036,8 @@
     "ejZh": "拳击",
     "palabras": [
      {
-      "es": "xocolatl",
-      "zh": "巧克力（古语）"
+      "es": "saxofón",
+      "zh": "萨克斯管"
      },
      {
       "es": "xochil",
@@ -4065,24 +4061,16 @@
    },
    {
     "s": "xu",
-    "ej": "exuso",
-    "ejZh": "（exuso）",
+    "ej": "exuberante",
+    "ejZh": "茂盛的",
     "palabras": [
-     {
-      "es": "xupé",
-      "zh": "一种甜点"
-     },
-     {
-      "es": "xucro",
-      "zh": "未驯服的"
-     },
-     {
-      "es": "xuglar",
-      "zh": "游吟诗人"
-     },
      {
       "es": "exuberante",
       "zh": "茂盛的"
+     },
+     {
+      "es": "exuberancia",
+      "zh": "茂盛"
      },
      {
       "es": "exudar",
@@ -4095,12 +4083,8 @@
     ],
     "frases": [
      {
-      "es": "El xupé es muy dulce.",
-      "zh": "这种甜点很甜。"
-     },
-     {
-      "es": "El caballo es xucro.",
-      "zh": "这匹马未驯服。"
+      "es": "La selva es exuberante.",
+      "zh": "丛林很茂盛。"
      }
     ]
    }

@@ -1,7 +1,7 @@
-# Pronunciación: palabras que no existen o están mal (pendiente de autorización)
+# Pronunciación: palabras que no existen o están mal (cambiadas)
 
-Nada de esto está cambiado en los datos. La pantalla ya no enseña las marcadas con «oculta» (`existe()` en `src/components/pron/correcciones.js`).
-Cada palabra del templo aparece también en su frase y en el texto de lectura: se cambiaría en los tres sitios.
+Cambiadas en los datos el 24-12-2026 con autorización del usuario. `existe()` (`src/components/pron/correcciones.js`) sigue de red de seguridad.
+Cada palabra del templo aparece también en su frase y en el texto de lectura: se ha cambiado en los tres sitios.
 
 ## `src/data/pronunciacion.json`
 
@@ -43,3 +43,9 @@ Cada palabra del templo aparece también en su frase y en el texto de lectura: s
 | cheviotte | se escribe cheviot; muy raro | cheque; «Pago con un cheque.» | 支票 |
 | chetado | jerga | chef; «El chef cocina muy bien.» | 厨师 |
 | ferri | correcto | se deja | 渡轮 |
+
+## Audios que faltan (voz del profesor)
+
+Los textos nuevos sin grabar suenan con la voz del navegador hasta que se generen con la skill `voz` (hace falta `FISH_KEY`):
+exuberancia · gorrión · jovencito · verruga · El burro come hierba. · El chef cocina muy bien. · El gorrión canta. · El jovencito actuó sin pensar. · Ese carro no arranca. · La corriente del río es fuerte. · La selva es exuberante. · Me gusta el boxeo. · Mi amigo es turista. · No roces la pared con la bicicleta. · Pago con un cheque. · Tengo una verruga en la mano. · Tiene una arruga en la frente. · Voy a dar la vuelta a la tortilla. · Vuelve siempre a su terruño.
+También faltan los textos de lectura del templo en los que cambió alguna frase.
