@@ -271,7 +271,7 @@ html.wk-navidad .mk34-marca { overflow: visible; }
 .light-titulo > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .light-titulo b { font: 700 19px/1.2 var(--wkm-letra); color: #fff6e2; text-shadow: 0 1px 1px #3a0610; }
 .light-top .light-titulo small { font: 600 13px/1.25 var(--wkm-letra); color: #ffdc8f; }
-@media (max-width: 419px) { .mk34-marca__nombre small > span { display: none; } }
+@media (max-width: 429px) { .mk34-marca__nombre { display: none; } } /* el sello ya dice la marca; el sitio es para las fichas y el Rey Mono */
 @media (max-width: 379px) {
   .mk34-marca { gap: 7px; }
   .mk34-marca__nombre b { font-size: 16px; letter-spacing: 0; }

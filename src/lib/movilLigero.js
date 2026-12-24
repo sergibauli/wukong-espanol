@@ -26,7 +26,7 @@ function aclarar(anims) {
   const grupos = new Map();
   for (const a of anims) {
     const el = a.effect?.target;
-    if (!el || !el.parentElement || aclarados.has(el) || el.closest?.(".mf, .bottom-nav, .lp-root, button, a, label")) continue;
+    if (!el || !el.parentElement || aclarados.has(el) || el.closest?.(".bottom-nav, .lp-root, button, a, label")) continue;
     // solo motas decorativas: sin texto y pequeñas
     if (el.textContent.trim() !== "") continue;
     const r = el.getBoundingClientRect();

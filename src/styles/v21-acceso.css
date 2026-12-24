@@ -240,3 +240,9 @@
 }
 @media (min-width: 600px) and (max-height: 619px) { .mk34-vuelo { --rx: 360px; --ry: -20px; --sx: 200px; --sy: -160px; width: 150px; margin: -59px 0 0 -75px; } }
 .v21-volver { position: relative; z-index: 3; } /* por encima de la nube del Rey Mono */
+/* Teléfono pequeño: «Portada» sube junto al Rey Mono, como flecha, para que quede a la vista */
+@media (max-width: 599px) and (max-height: 720px) {
+  .v21-escena { position: relative; }
+  .v21-volver { grid-area: mono; position: absolute; left: 0; top: 34px; justify-content: center; width: 46px; margin: 0; padding: 0; }
+  .v21-volver span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

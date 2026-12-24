@@ -160,7 +160,6 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
    flotante se apartan para dejar sitio al campo y a su botón. */
 @media (max-width: 1023px) {
   html.escribiendo body .bottom-nav.in-barra,
-  html.escribiendo body .mf { display: none !important; }
   html.escribiendo body .light-page main { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 

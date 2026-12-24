@@ -126,7 +126,7 @@ export default function SignInPage() {
         </section>
 
         <Link to="/" className="v21-volver">
-          <ArrowLeftIcon size={15} aria-hidden="true" /> Portada · 首页
+          <ArrowLeftIcon size={15} aria-hidden="true" /> <span>Portada · 首页</span>
         </Link>
       </main>
 

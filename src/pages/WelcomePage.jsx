@@ -301,7 +301,7 @@ export default function WelcomePage() {
     intro.style.transform = a ? `translateY(${(-a * 90).toFixed(1)}px) scale(${(1 + a * 0.12).toFixed(3)})` : "";
     intro.style.visibility = queda === 0 ? "hidden" : "";
     if (refSombra.current) refSombra.current.style.opacity = Math.max(0, 1 - a / 0.8).toFixed(3);
-    refBarra.current?.classList.toggle("con-logo", a > 0.45);
+    refBarra.current?.classList.toggle("con-logo", a > 0.45 && !entrando.current); // al entrar no asoma: la pantalla cambia enseguida
   };
   // Formulario propio (#/sign-in) en lugar de la ventana de Clerk. Cruza la puerta y entra; si la escena no ha cargado, entra ya.
   const signIn = () => {

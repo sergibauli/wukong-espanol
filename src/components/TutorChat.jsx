@@ -32,6 +32,19 @@ const ATAJOS = [
   ["Consejos para el examen", "考试备考建议"],
 ];
 
+// Consejos breves del Rey Mono: uno distinto cada vez que se abre una conversación vacía
+const CONSEJOS = [
+  ["Repasa 10 minutos cada día", "每天复习十分钟"],
+  ["Lee en voz alta: ¡ayuda mucho!", "大声朗读很有帮助！"],
+  ["Ser = quién eres; estar = cómo estás", "ser 是本质，estar 是状态"],
+  ["Apunta las palabras nuevas", "记下新单词"],
+  ["Equivocarse también es aprender", "犯错也是学习"],
+  ["En el examen, lee primero las preguntas", "考试时先读问题"],
+  ["¡Paso a paso se llega lejos!", "千里之行，始于足下"],
+  ["Escucha la frase y repítela", "听一句，跟读一句"],
+];
+let turnoConsejo = Math.floor(Math.random() * CONSEJOS.length);
+
 function loadChatHistory() {
   try {
     const guardado = JSON.parse(localStorage.getItem(CHAT_HISTORY_KEY) || "null");
@@ -46,6 +59,11 @@ function TutorChat() {
   const [texto, setTexto] = React.useState("");
   const [pensando, setPensando] = React.useState(false);
   const [escuchando, setEscuchando] = React.useState(false);
+  const [consejo, setConsejo] = React.useState(CONSEJOS[turnoConsejo]);
+  const abrir = () => {
+    setConsejo(CONSEJOS[++turnoConsejo % CONSEJOS.length]);
+    setAbierto(true);
+  };
   const listaRef = React.useRef(null);
   const entradaRef = React.useRef(null);
   const reconocimientoRef = React.useRef(null);
@@ -168,7 +186,7 @@ function TutorChat() {
   const vacia = mensajes.length === 1 && !pensando;
   return (
     <>
-      {!abierto && <MonoFlotante onAbrir={() => setAbierto(true)} />}
+      {!abierto && <MonoFlotante onAbrir={abrir} />}
       {abierto && (
         <div className="tp-chat gm-no-adapt" role="dialog" aria-modal="false" aria-label="Tutor · 导师">
           <header className="tp-chat-cab">
@@ -215,6 +233,12 @@ function TutorChat() {
                   </div>
                 </div>
               )
+            )}
+            {vacia && (
+              <p className="un34-consejo">
+                <b>Consejo · <span lang="zh">小贴士</span></b>
+                {consejo[0]} <span lang="zh">{consejo[1]}</span>
+              </p>
             )}
             {vacia && (
               <div className="tp-chat-atajos">

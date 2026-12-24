@@ -17,7 +17,7 @@ import "../../styles/v21-wukong.css";
 import { BarraNavegacionApp, HojaMasApp, MenuDesbordamiento, TirarParaRecargar, BotonContinuar, SECCIONES_MAS, useElevacionBarra } from "../app/CapaApp.jsx";
 import { SnackbarApp } from "../app/Snackbar.jsx";
 import { iniciarOndaTactil } from "../app/ondaTactil.js";
-import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado } from "./marco.js";
+import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado, Ranura } from "./marco.js";
 import { TITULO_RAIZ } from "./destinos.js";
 import { MarcoLateral } from "./MarcoLateral.jsx";
 import { MarcoBarra } from "./MarcoBarra.jsx";
@@ -293,6 +293,7 @@ function Marco({ children, legacy = false, stage = false }) {
           </p>
         )}
         {raiz && <Marcador tamano={18} />}
+        <Ranura nombre="mono" />
         <MenuDesbordamiento />
         <Guirnalda />
       </div>
