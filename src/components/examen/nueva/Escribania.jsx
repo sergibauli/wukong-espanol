@@ -2,7 +2,7 @@ import * as React from "react";
 import { CheckIcon, ChevronRightIcon, GraduationCapIcon, TargetIcon } from "lucide-react";
 import TextoDele from "../../dele/TextoDele.jsx";
 import { CuotaIA } from "../../ui/CuotaIA.jsx";
-import { Rollo, Zh } from "./Marco.jsx";
+import { ReyMono, Rollo, Zh } from "./Marco.jsx";
 
 // Prueba de escritura: se escribe sobre el pergamino pautado; el encargo y los puntos de la consigna, en el tablero.
 const ACENTOS = "áéíóúüñ¿¡";
@@ -53,9 +53,25 @@ export function Encargo({ tarea, marcados, onMarcar, audio, onRubrica, onModelo 
       )}
       <div className="de34n-ayudas">
         <CuotaIA />
-        {onRubrica && <button type="button" onClick={onRubrica}><TargetIcon size={17} aria-hidden="true" /> Rúbrica <Zh>评分标准</Zh></button>}
-        {onModelo && <button type="button" onClick={onModelo}><GraduationCapIcon size={17} aria-hidden="true" /> Modelo de respuesta <Zh>参考范文</Zh></button>}
+        {onRubrica && <button type="button" className="de34n-ayudas-b" onClick={onRubrica}><TargetIcon size={17} aria-hidden="true" /> Rúbrica <Zh>评分标准</Zh></button>}
+        {onModelo && <button type="button" className="de34n-ayudas-b" onClick={onModelo}><GraduationCapIcon size={17} aria-hidden="true" /> Modelo de respuesta <Zh>参考范文</Zh></button>}
       </div>
+    </div>
+  );
+}
+
+/** Sala ancha: a la izquierda del rollo, la rúbrica y el modelo */
+export function PanelEscritura({ onRubrica, onModelo }) {
+  return (
+    <div className="de34n-lado">
+      {(onRubrica || onModelo) && (
+        <div className="de34n-panel">
+          <p className="de34n-estado"><b>Ayudas <Zh>参考</Zh></b></p>
+          {onRubrica && <button type="button" className="de34n-lac negra" onClick={onRubrica}><TargetIcon size={18} aria-hidden="true" /> <span>Rúbrica <Zh>评分标准</Zh></span></button>}
+          {onModelo && <button type="button" className="de34n-lac negra" onClick={onModelo}><GraduationCapIcon size={18} aria-hidden="true" /> <span>Modelo <Zh>参考范文</Zh></span></button>}
+        </div>
+      )}
+      <ReyMono />
     </div>
   );
 }

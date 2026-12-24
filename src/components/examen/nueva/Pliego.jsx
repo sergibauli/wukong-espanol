@@ -3,7 +3,7 @@ import { ArrowDownIcon, CheckIcon, ChevronsDownIcon, ChevronsUpIcon } from "luci
 import TextoDele from "../../dele/TextoDele.jsx";
 import { parrafosDele } from "../../../lib/textoDele.js";
 import { reducirMovimiento } from "../SalaExamen.jsx";
-import { Rollo, Zh } from "./Marco.jsx";
+import { ReyMono, Rollo, Zh } from "./Marco.jsx";
 
 // Prueba de lectura: el texto de la tarea en un pergamino. Los huecos se rellenan con lo elegido y las letras de los
 // textos (A, B, C…) se pueden tocar para contestar.
@@ -65,6 +65,29 @@ function Bloque({ b, onElegir, elegida, usadaEn, correcta }) {
   );
 }
 
+function BotonesLetra({ zoom, setZoom, className }) {
+  return (
+    <>
+      <button type="button" className={className} disabled={zoom <= 0.9} onClick={() => setZoom((z) => Math.max(0.85, +(z - 0.1).toFixed(2)))} aria-label="Letra más pequeña · 缩小字体">A</button>
+      <button type="button" className={className} disabled={zoom >= 1.4} onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))} aria-label="Letra más grande · 放大字体">A</button>
+    </>
+  );
+}
+
+/** Sala ancha: a la izquierda del rollo, el tamaño de la letra y las instrucciones */
+export function PanelLectura({ zoom, setZoom, onConsigna }) {
+  return (
+    <div className="de34n-lado">
+      <div className="de34n-panel">
+        <p className="de34n-estado"><b>Tamaño de letra <Zh>字号</Zh></b></p>
+        <div className="de34n-mandos-fila de34n-letras"><BotonesLetra zoom={zoom} setZoom={setZoom} className="de34n-lac negra" /></div>
+        <button type="button" className="de34n-lac negra" onClick={onConsigna}><span>Instrucciones <Zh>说明</Zh></span></button>
+      </div>
+      <ReyMono />
+    </div>
+  );
+}
+
 export function Pliego({ tarea, breve, zoom, setZoom, hojaRef, huecos, actual, onIr, letras, largo, setLargo }) {
   const [sigue, setSigue] = React.useState(false);
   const mirar = React.useCallback(() => {
@@ -116,10 +139,7 @@ export function Pliego({ tarea, breve, zoom, setZoom, hojaRef, huecos, actual, o
       <div className="de34n-texto" data-capital={capital || undefined} lang="es" style={{ "--z": zoom }}>
         <div className="de34n-consigna">
           <p>{consigna}</p>
-          <span className="de34n-tamano">
-            <button type="button" disabled={zoom <= 0.9} onClick={() => setZoom((z) => Math.max(0.85, +(z - 0.1).toFixed(2)))} aria-label="Letra más pequeña · 缩小字体">A</button>
-            <button type="button" disabled={zoom >= 1.4} onClick={() => setZoom((z) => Math.min(1.4, +(z + 0.1).toFixed(2)))} aria-label="Letra más grande · 放大字体">A</button>
-          </span>
+          <span className="de34n-tamano"><BotonesLetra zoom={zoom} setZoom={setZoom} /></span>
         </div>
         {(breve?.titulo || tarea.tituloTexto) && <h2>{breve?.titulo || tarea.tituloTexto}</h2>}
         {breve && <TextoDele texto={breve.texto} variante="lectura" numerarParrafos={false} />}

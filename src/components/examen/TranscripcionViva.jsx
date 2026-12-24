@@ -24,6 +24,11 @@ const Frase = React.memo(function Frase({ frase, estado, hasta, indice, tocar })
 
 function Audio({ segmento, indice, titulo, viva, tocar }) {
   const bloques = React.useMemo(() => modeloTranscripcion(segmento), [segmento]);
+  // ¿Basta la cara (hombre o mujer) para saber quién habla, o hay dos voces iguales y hace falta el número?
+  const distintas = React.useMemo(() => {
+    const voces = new Map(bloques.filter((b) => b.hablante).map((b) => [b.orden, b.hablante.sexo]));
+    return new Set(voces.values()).size === voces.size;
+  }, [bloques]);
   const mio = viva.indice === indice;
   const estadoDe = (f) => {
     if (!mio) return ["reposo", null];
@@ -34,7 +39,7 @@ function Audio({ segmento, indice, titulo, viva, tocar }) {
     return p < f.desde ? ["falta", null] : ["suena", viva.palabra - f.desde];
   };
   return (
-    <section className="de34t-audio">
+    <section className="de34t-audio" data-distintas={distintas || undefined}>
       {titulo && (
         <h4 className="de34t-titulo">
           {titulo[0]} <span lang="zh-CN">{titulo[1]}</span>
@@ -43,7 +48,7 @@ function Audio({ segmento, indice, titulo, viva, tocar }) {
       {bloques.map((b, i) => {
         const estados = b.frases.map(estadoDe);
         return (
-          <div key={i} className="de34t-turno" data-voz={b.hablante ? b.orden % 4 : undefined} data-suena={estados.some(([e]) => e === "suena") || undefined}>
+          <div key={i} className="de34t-turno" data-voz={b.hablante ? b.orden % 4 : undefined} data-sexo={b.hablante?.sexo || undefined} data-suena={estados.some(([e]) => e === "suena") || undefined}>
             {b.hablante && (
               <p className="de34t-quien">
                 <i aria-hidden="true">{b.hablante.sello}</i>

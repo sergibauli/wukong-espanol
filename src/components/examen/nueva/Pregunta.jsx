@@ -91,16 +91,17 @@ export function Pregunta({ item, num, de, tarea, valor, revelada, modoExamen, te
           </div>
         )}
       </div>
+      {!teclas && item.opciones.length <= 4 && <div className="de34n-nudo" aria-hidden="true"><i /><i /></div>}
       <div className="de34n-pasos">
         <button type="button" className="de34n-lac negra" disabled={anterior.fin} onClick={anterior.onClick} aria-label="Anterior · 上一题">
           <ArrowLeftIcon size={20} aria-hidden="true" /> <span>Anterior</span>
         </button>
         {!modoExamen && !revelada && (
-          <button type="button" className="de34n-lac oro" disabled={!respondida} onClick={onComprobar}>
+          <button type="button" className="de34n-lac negra de34n-comp" disabled={!respondida} onClick={onComprobar}>
             <span>Comprobar <Zh>检查</Zh></span>
           </button>
         )}
-        <button type="button" className="de34n-lac roja" onClick={siguiente.onClick}>
+        <button type="button" className={`de34n-lac de34n-sig ${siguiente.madera ? "negra" : "oro"}`} onClick={siguiente.onClick}>
           <span>{siguiente.es} <Zh>{siguiente.zh}</Zh></span> <ArrowRightIcon size={20} aria-hidden="true" />
         </button>
       </div>

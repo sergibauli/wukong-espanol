@@ -1,35 +1,45 @@
 /* ===== v34 · Arte de la sala nueva de los exámenes oficiales (prefijo de34n-) y de su espera (.esn) =====
    ÚNICO sitio del arte: cambiar una pieza es cambiar su imagen en public/theme/sala/<nivel>/ (o comun/) y su variable aquí.
-   Medidas de cada pieza: los cortes (rodillo, tablero) van en v34-dele-nueva-sala.css junto a cada border-image. */
+   Las imágenes salen de scripts/sala-piezas.py (px css = px del fichero / 2); los cortes en 9 trozos van en
+   v34-dele-nueva-sala.css junto a cada border-image. El dragón se importa en components/examen/nueva/Dragon.jsx.
+   Para dar a A1, B1 o B2 su fondo definitivo: public/theme/sala/<nivel>/fondo.webp y fondo-movil.webp, y su --sala-fondo. */
 :is(.de34n, .esn) {
   --sala-fondo: url("../../public/theme/sala/a2/fondo.webp"); --sala-fondo-movil: var(--sala-fondo);
-  --sala-fondo-sitio: 50% 40%; --sala-fondo-movil-sitio: 50% 50%;
-  --sala-pergamino: url("../../public/theme/sala/comun/pergamino.webp");
-  --sala-rodillo: url("../../public/theme/sala/comun/rodillo.webp");
-  --sala-tablero: url("../../public/theme/sala/comun/tablero.webp");
-  --sala-gong: url("../../public/theme/sala/comun/gong.webp");
-  --sala-ficha: url("../../public/theme/sala/comun/ficha.webp");
+  --sala-fondo-sitio: 62% 20%; --sala-fondo-movil-sitio: 50% 50%;
+  --sala-viga: url("../../public/theme/sala/a2/viga.webp"); --sala-viga-movil: url("../../public/theme/sala/a2/viga-movil.webp"); --sala-mesa: url("../../public/theme/sala/a2/mesa.webp");
+  --sala-pergamino: url("../../public/theme/sala/comun/seda-9.webp");
+  --sala-rodillo: url("../../public/theme/sala/comun/rodillo-arriba.webp"); --sala-rodillo-abajo: url("../../public/theme/sala/comun/rodillo-abajo.webp");
   --sala-paisaje: url("../../public/theme/sala/comun/paisaje.webp");
-  /* tablilla de cada opción: hueso pulido; con una imagen propia, ponla aquí en vez del degradado */
-  --sala-tablilla: linear-gradient(178deg, #fffaf0, #f6e8cb 46%, #e9d3a6);
-  --sala-canto: #a9824a;
-  /* madera de la viga (cabecera) y del atril (hoja de respuestas) */
-  --sala-madera: linear-gradient(180deg, #5a1a17, #3b0f0f 58%, #2a0909); --sala-honda: #1d0607; --sala-filete: #c98d45;
-  --sala-velo: linear-gradient(180deg, #14061a59, #14061a1f 34%, #14061a73);
+  --sala-tablero: url("../../public/theme/sala/comun/tablero.webp");
+  --sala-tablilla: url("../../public/theme/sala/comun/jade.webp"); --sala-tablilla-elegida: url("../../public/theme/sala/comun/jade-elegida.webp");
+  --sala-medalla: url("../../public/theme/sala/comun/medalla.webp"); --sala-medalla-elegida: url("../../public/theme/sala/comun/medalla-elegida.webp");
+  --sala-sello: url("../../public/theme/sala/comun/sello.webp");
+  --sala-cuerda: url("../../public/theme/sala/comun/cuerda.webp"); --sala-cuenta: url("../../public/theme/sala/comun/cuenta.webp"); --sala-nudo: url("../../public/theme/sala/comun/nudo.webp");
+  --sala-gong: url("../../public/theme/sala/comun/gong.webp"); --sala-panel: url("../../public/theme/sala/comun/panel.webp");
+  --sala-laton: url("../../public/theme/sala/comun/boton-laton.webp"); --sala-boton: url("../../public/theme/sala/comun/boton-madera.webp");
+  --sala-bandeja: url("../../public/theme/sala/comun/bandeja.webp"); --sala-ficha: url("../../public/theme/sala/comun/ficha.webp");
+  --sala-mono: url("../../public/theme/sala/comun/mono.webp"); --sala-cabeza: url("../../public/theme/sala/comun/dragon-cabeza.webp");
+  --sala-voz-m: url("../../public/theme/sala/comun/voz-m.webp"); --sala-voz-h: url("../../public/theme/sala/comun/voz-h.webp");
+  /* madera lisa del teléfono y de lo que no lleva pieza */
+  --sala-madera: linear-gradient(180deg, #4a1512, #330d0d 58%, #240808); --sala-honda: #1d0607; --sala-filete: #c98d45;
+  --sala-velo: linear-gradient(180deg, #14061a40, #14061a00 34%, #14061a40);
   --sala-seda: #1a0a1c; /* lo que se ve antes de que llegue el fondo */
 }
 :is(.de34n, .esn)[data-nivel="A1"] {
-  --sala-fondo: url("../../public/theme/mundos/a1-fondo.webp"); --sala-fondo-movil-sitio: 74% 50%; --sala-seda: #7fae7d;
-  --sala-madera: linear-gradient(180deg, #23513a, #14382a 58%, #0c261c); --sala-honda: #061510; --sala-filete: #d9b25c;
+  --sala-fondo: url("../../public/theme/mundos/a1-fondo.webp"); --sala-fondo-sitio: 50% 40%; --sala-fondo-movil-sitio: 74% 50%; --sala-seda: #7fae7d;
+  --sala-viga: url("../../public/theme/sala/a1/viga.webp"); --sala-viga-movil: url("../../public/theme/sala/a1/viga-movil.webp"); --sala-mesa: url("../../public/theme/sala/a1/mesa.webp");
+  --sala-madera: linear-gradient(180deg, #1d4632, #14382a 58%, #0c261c); --sala-honda: #061510; --sala-filete: #d9b25c;
   --sala-velo: linear-gradient(180deg, #0c261c59, #0c261c12 34%, #0c261c59);
 }
 :is(.de34n, .esn)[data-nivel="A2"] { --sala-fondo-movil: url("../../public/theme/sala/a2/fondo-movil.webp"); }
 :is(.de34n, .esn)[data-nivel="B1"] {
-  --sala-fondo: url("../../public/theme/mundos/b1-fondo.webp"); --sala-fondo-movil-sitio: 62% 50%; --sala-seda: #9db4bc;
-  --sala-madera: linear-gradient(180deg, #23414f, #152c38 58%, #0d1e27); --sala-honda: #071118; --sala-filete: #d9b25c;
+  --sala-fondo: url("../../public/theme/mundos/b1-fondo.webp"); --sala-fondo-sitio: 50% 40%; --sala-fondo-movil-sitio: 62% 50%; --sala-seda: #9db4bc;
+  --sala-viga: url("../../public/theme/sala/b1/viga.webp"); --sala-viga-movil: url("../../public/theme/sala/b1/viga-movil.webp"); --sala-mesa: url("../../public/theme/sala/b1/mesa.webp");
+  --sala-madera: linear-gradient(180deg, #1f3a47, #152c38 58%, #0d1e27); --sala-honda: #071118; --sala-filete: #d9b25c;
   --sala-velo: linear-gradient(180deg, #0d1e2759, #0d1e2712 34%, #0d1e2759);
 }
 :is(.de34n, .esn)[data-nivel="B2"] {
-  --sala-fondo: url("../../public/theme/mundos/b2-fondo.webp"); --sala-seda: #2a1240;
-  --sala-madera: linear-gradient(180deg, #571823, #380c18 58%, #26070f); --sala-honda: #17040a; --sala-filete: #e0ac4e;
+  --sala-fondo: url("../../public/theme/mundos/b2-fondo.webp"); --sala-fondo-sitio: 50% 40%; --sala-seda: #2a1240;
+  --sala-viga: url("../../public/theme/sala/b2/viga.webp"); --sala-viga-movil: url("../../public/theme/sala/b2/viga-movil.webp"); --sala-mesa: url("../../public/theme/sala/b2/mesa.webp");
+  --sala-madera: linear-gradient(180deg, #4e1420, #380c18 58%, #26070f); --sala-honda: #17040a; --sala-filete: #e0ac4e;
 }
