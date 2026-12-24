@@ -1,9 +1,11 @@
 /* v34 · UNO, «La mesa del salón de té» (pages/juegos/uno/). La mesa es WebGL; aquí, lo que va encima y detrás. */
 .jt34-uno { --palo: #ff9a6a; --palo-hondo: #8e0d20; --palo-claro: #d8283c; background: #1d0509; }
-.jt34-uno.es-red, .jt34-uno-ficha.es-red, .jt34-uno-palos .es-red { --palo: #ffab86; --palo-hondo: #8e0d20; --palo-claro: #cf2338; }
-.jt34-uno.es-green, .jt34-uno-ficha.es-green, .jt34-uno-palos .es-green { --palo: #9af0b8; --palo-hondo: #0f5535; --palo-claro: #238555; }
-.jt34-uno.es-blue, .jt34-uno-ficha.es-blue, .jt34-uno-palos .es-blue { --palo: #a4c8ff; --palo-hondo: #143a83; --palo-claro: #2b64bd; }
-.jt34-uno.es-yellow, .jt34-uno-ficha.es-yellow, .jt34-uno-palos .es-yellow { --palo: #ffe08a; --palo-hondo: #6f4304; --palo-claro: #e3a62c; }
+.jt34-uno.es-red, .jt34-uno-tarjeta.es-red, .jt34-uno-ficha.es-red, .jt34-uno-palos .es-red { --palo: #ffab86; --palo-hondo: #8e0d20; --palo-claro: #cf2338; }
+.jt34-uno.es-green, .jt34-uno-tarjeta.es-green, .jt34-uno-ficha.es-green, .jt34-uno-palos .es-green { --palo: #9af0b8; --palo-hondo: #0f5535; --palo-claro: #238555; }
+.jt34-uno.es-blue, .jt34-uno-tarjeta.es-blue, .jt34-uno-ficha.es-blue, .jt34-uno-palos .es-blue { --palo: #a4c8ff; --palo-hondo: #143a83; --palo-claro: #2b64bd; }
+.jt34-uno.es-yellow, .jt34-uno-tarjeta.es-yellow, .jt34-uno-ficha.es-yellow, .jt34-uno-palos .es-yellow { --palo: #ffe08a; --palo-hondo: #6f4304; --palo-claro: #e3a62c; }
+/* Panel de mi carta comodín: laca oscura */
+.jt34-uno-tarjeta.es-wild { --palo-hondo: #3a1a10; --palo-claro: #7a4426; }
 .jt34-uno-motivo { display: block; width: 24px; height: 24px; fill: currentColor; }
 .jt34-uno-dato .jt34-uno-motivo { width: 21px; height: 21px; color: var(--palo); }
 .jt34-uno-libro { position: relative; }
@@ -21,12 +23,12 @@
 .jt34-uno-lienzo { opacity: 0; transition: opacity .35s; pointer-events: none; }
 [data-modo="3d"] > .jt34-uno-lienzo { opacity: 1; }
 /* El Rey Mono está detrás de la mesa: el borde de laca le tapa las piernas */
-.jt34-uno-mono { position: absolute; width: auto; aspect-ratio: 236 / 420; object-fit: cover; transform-origin: 53% 8%; -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); --s: 1;
+.jt34-uno-mono { position: absolute; width: auto; aspect-ratio: 236 / 420; object-fit: cover; transform-origin: 53% 8%; -webkit-mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); mask: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); --s: 1;
   transform: translate(-53%, -7%) scale(var(--s)); animation: jt34UnoMono .3s var(--jt-curva); }
 .jt34-uno-mono[data-cara="feliz"] { --s: 1.24; } .jt34-uno-mono[data-cara="poder"] { --s: 1.16; } .jt34-uno-mono[data-cara="serio"] { --s: 1.12; } .jt34-uno-mono[data-cara="trofeo"] { --s: 1.2; }
 .jt34-uno-mono[data-cara="guino"] { --s: .96; }
 /* Copia de la cabeza por delante del lienzo: ninguna carta le tapa la cara */
-.jt34-uno-mono.es-cabeza { z-index: 1; pointer-events: none; -webkit-mask: linear-gradient(#000 47%, transparent 52%); mask: linear-gradient(#000 47%, transparent 52%); }
+.jt34-uno-mono.es-cabeza { z-index: 1; pointer-events: none; -webkit-mask: linear-gradient(#000 45%, transparent 53%), linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(#000 45%, transparent 53%), linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); mask-composite: intersect; }
 @keyframes jt34UnoMono { from { transform: translate(-53%, -3%) scale(calc(var(--s) * .95)); } }
 
 .jt34-uno-placa { position: absolute; z-index: 2; box-sizing: border-box; pointer-events: none; }
@@ -40,14 +42,16 @@
 .jt34-uno-globo span { display: block; font-weight: 500; font-size: 14px; color: #6d3a1c; }
 .es-turno .jt34-uno-globo { box-shadow: 0 0 0 3px #f2c14e, 0 4px 14px rgba(0, 0, 0, .35); }
 /* Mientras la palabra despierta, el Mono calla */
-.jt34-uno-globo.es-luego { animation-delay: 1.45s; animation-fill-mode: backwards; }
+.jt34-uno-globo.es-luego { animation-delay: 1.25s; animation-fill-mode: backwards; }
 @keyframes jt34UnoGlobo { from { opacity: 0; transform: translate(-10px, 4px) scale(.94); } }
 
 .jt34-uno-mazo { position: absolute; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; }
 .jt34-uno-mazo:disabled { cursor: default; }
 .jt34-uno-mazo span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); padding: 2px 10px; border-radius: 9px; font: 800 14px/1.45 var(--jt-letra); color: #ffe9b8; background: rgba(20, 3, 7, .62); white-space: nowrap; }
 [data-chico] .jt34-uno-globo { display: none; }
-[data-junto] .jt34-uno-mazo span { top: auto; bottom: 2px; transform: translate(-50%, 0); background: #2a070d; }
+[data-chico] .jt34-uno-mazo span { padding: 0 8px; font-size: 13px; transform: translate(-50%, 3px); }
+/* En apaisado bajo no hay sitio debajo del mazo: el contador va a su izquierda, en dos líneas */
+[data-bajo] .jt34-uno-mazo span { left: auto; right: 100%; top: 50%; transform: translate(-16px, -50%); text-align: center; line-height: 1.2; padding: 4px 8px; font-size: 13px; } [data-bajo] .jt34-uno-mazo i { display: block; }
 [data-chico] .jt34-uno-placa em { height: 26px; }
 .jt34-uno-mazo i { font-style: normal; font-weight: 500; }
 .jt34-uno-color { position: absolute; margin: 0; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 7px; padding: 5px 14px 5px 8px; border-radius: 20px; font-size: 15px; color: #fff6df; white-space: nowrap;
@@ -73,36 +77,32 @@
 /* En vertical, palabra y turno son una pieza: el turno va en el canto de laca */
 [data-pieza] .jt34-uno-papel { border-radius: 14px 14px 0 0; box-shadow: inset 0 0 0 1px #fff8e6, inset 0 0 0 5px rgba(255, 250, 240, .6), inset 0 0 0 6px rgba(178, 124, 30, .5), 10px 18px 26px rgba(12, 2, 0, .5); }
 
-/* La palabra despierta (1,5 s con el vuelo de la carta): sale de la carta, crece sobre la seda y el papel se posa debajo.
-   Es el mismo texto de principio a fin; solo cambian su sitio, su tamaño y su tinta. */
-.es-nueva > .jt34-uno-papel { animation: jt34UnoMomPapel 1.52s linear backwards; }
-.es-nueva > .jt34-uno-sello { animation: jt34UnoMomSello 1.52s linear backwards; }
-.es-nueva > button { animation: jt34UnoMomLuego 1.52s linear backwards; }
-.es-nueva > .jt34-uno-texto { animation: jt34UnoMomTexto 1.52s linear backwards; }
-.es-nueva > .jt34-uno-texto small { animation: jt34UnoMomLuego 1.52s linear backwards; }
-.es-nueva > .jt34-uno-texto b { animation: jt34UnoMomTinta 1.52s linear backwards; }
-.es-nueva > .jt34-uno-texto > span { animation: jt34UnoMomTinta2 1.52s linear backwards; }
-/* `visibility` obliga a animar papel y sello en el mismo hilo que la tinta: así cambian en el mismo fotograma aunque el equipo vaya lento */
-@keyframes jt34UnoMomPapel { 0% { opacity: 1; visibility: visible; } 8%, 79.9% { opacity: 0; visibility: hidden; transform: none; animation-timing-function: step-end; } 80% { opacity: 1; visibility: visible; transform: scale(.95, .84); animation-timing-function: cubic-bezier(.2, 1.6, .4, 1); } 92% { opacity: 1; transform: none; } }
-@keyframes jt34UnoMomSello { 0% { opacity: 1; visibility: visible; } 8%, 79.9% { opacity: 0; visibility: hidden; animation-timing-function: step-end; } 80% { opacity: 1; visibility: visible; transform: scale(1.1); } 90% { opacity: 1; transform: none; } }
-@keyframes jt34UnoMomLuego { 0%, 84% { opacity: 0; } 94% { opacity: 1; } }
-@keyframes jt34UnoMomTexto {
-  0%, 27% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); animation-timing-function: cubic-bezier(.2, 1.1, .4, 1); }
-  42% { opacity: 1; transform: translate(var(--corre), var(--cy)) scale(var(--e)); }
-  70% { opacity: 1; transform: translate(var(--corre), var(--cy)) scale(var(--e)); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
-  80% { opacity: 1; transform: none; }
-}
-@keyframes jt34UnoMomTinta { 0%, 79.9% { animation-timing-function: step-end; color: #fffaf0; text-shadow: 0 2px 0 var(--palo-hondo), 0 0 3px var(--palo-hondo), 0 0 8px var(--palo-hondo), 0 0 20px var(--palo-hondo); } 80% { color: #2b1510; text-shadow: none; } }
-@keyframes jt34UnoMomTinta2 { 0%, 79.9% { animation-timing-function: step-end; color: #fff0c4; text-shadow: 0 1px 2px #14020a, 0 0 4px #14020a, 0 0 10px #14020a; } 80% { color: #6d3a1c; text-shadow: none; } }
-/* Y todo lo demás baja la luz */
-.jt34-uno-velo { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; animation: jt34UnoMomVelo 1.52s linear; background: radial-gradient(var(--rx) var(--ry) at var(--x) var(--y), rgba(14, 2, 6, 0) 62%, rgba(14, 2, 6, .58) 100%); }
-@keyframes jt34UnoMomVelo { 0%, 24% { opacity: 0; } 38%, 76% { opacity: 1; } 96% { opacity: 0; } }
+/* La palabra salta de la carta: vuela en la mesa 3D (unoMesa.js, despegar) y, al posarse, esta tarjeta la releva tal cual.
+   Mientras vuela solo se va el papel anterior; al llegar aparecen lo que faltaba: quién la jugó y el botón de oír. */
+.es-enaire > * { opacity: 0; }
+.es-seva { opacity: 0; animation: jt34UnoSeVa .2s; }
+@keyframes jt34UnoSeVa { from { opacity: 1; } }
+.es-posada > button, .es-posada small { animation: jt34UnoLlega .24s .06s backwards; }
+@keyframes jt34UnoLlega { from { opacity: 0; } }
+/* Los rótulos de la mesa se apartan para que nada pase por encima de la palabra */
+.jt34-uno-mazo span, .jt34-uno-color { transition: opacity .2s; } [data-vuela] .jt34-uno-mazo span, [data-vuela] .jt34-uno-color { opacity: 0; }
+/* El golpe del sello */
+.es-posada > .jt34-uno-sello { animation: jt34UnoSella .34s cubic-bezier(.2, 1.5, .4, 1); }
+.es-posada > .jt34-uno-sello::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 3px solid #f2c14e; opacity: 0; animation: jt34UnoAro .42s ease-out; }
+@keyframes jt34UnoSella { from { transform: scale(1.16); } }
+@keyframes jt34UnoAro { from { opacity: 1; } to { opacity: 0; transform: scale(1.9); } }
+/* Mi carta, en el panel de la palabra (móvil apaisado) */
+.es-tuya > .jt34-uno-papel { box-shadow: 0 0 0 3px #f2c14e, 0 6px 18px rgba(12, 2, 0, .5); }
+/* Y todo lo demás baja un poco la luz cuando la palabra ya ha salido de la carta */
+.jt34-uno-velo { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; animation: jt34UnoVelo 1.3s linear; background: radial-gradient(var(--rx) var(--ry) at var(--x) var(--y), rgba(14, 2, 6, 0) 70%, rgba(14, 2, 6, .4) 130%); }
+@keyframes jt34UnoVelo { 0%, 48% { opacity: 0; } 64%, 82% { opacity: 1; } 100% { opacity: 0; } }
 
 .jt34-uno-lista { position: absolute; box-sizing: border-box; color: #fff3d6; transition: color .3s .5s; }
 .jt34-uno-lista h2 { margin: 0 0 6px; padding-bottom: 6px; font-size: 17px; font-weight: 800; border-bottom: 1.5px solid var(--palo); }
 .jt34-uno-lista h2 span { font-size: 15px; font-weight: 500; }
 .jt34-uno-lista ul { margin: 0; padding: 0; list-style: none; }
-.jt34-uno-lista button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 10px; width: 100%; min-height: 44px; padding: 5px 6px; border: 0; border-radius: 8px; text-align: left; font: inherit; color: inherit; background: none; cursor: pointer; }
+.jt34-uno-lista h2, .jt34-uno-lista b, .jt34-uno-lista li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jt34-uno-lista button { display: grid; align-content: center; width: 100%; height: 52px; padding: 2px 6px; line-height: 1.3; border: 0; border-radius: 8px; text-align: left; font: inherit; color: inherit; background: none; cursor: pointer; }
 .jt34-uno-lista button:hover { background: rgba(255, 250, 240, .12); }
 .jt34-uno-lista b { font-size: 17px; }
 .jt34-uno-lista li span { font-size: 15px; color: #f6e2bb; }
@@ -127,6 +127,11 @@
 .jt34-uno-estado[data-aviso] { animation: jt34UnoNo .34s; }
 @keyframes jt34UnoNo { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 
+/* Más cartas de las que caben: botón para pasar */
+.jt34-uno-mas { position: absolute; z-index: 3; } .jt34-uno-mas button { display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; padding: 0 4px; border: 0; border-radius: 14px; font: 700 13px/1.25 var(--jt-letra); color: #ffe9b8; background: rgba(24, 5, 9, .88); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .5); cursor: pointer; }
+.jt34-uno-mas i { display: block; font-style: normal; font-weight: 500; }
+/* Capa propia: por muchas cartas que haya, ninguna queda por encima de los botones */
+.jt34-uno-mano { isolation: isolate; }
 .jt34-uno-mano > button { position: absolute; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; touch-action: none; }
 .jt34-uno-mano > button[aria-disabled="true"] { cursor: default; }
 .jt34-uno-mano > button:focus-visible { outline-offset: 4px; }
@@ -160,10 +165,12 @@
 .jt34-uno-ayuda p { margin: 0 0 14px; } .jt34-uno-ayuda p > span { display: block; color: #6d3a1c; }
 .jt34-uno-palos { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin: 0 0 14px; }
 .jt34-uno-palos > span { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: 10px; color: #fffaf0; background: var(--palo-hondo); }
+.jt34-uno-ayuda dt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; align-content: start; max-width: 190px; } .jt34-uno-ayuda .jt34-uno-signos { display: inline-flex; gap: 6px; }
 .jt34-uno-ayuda dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 14px; }
 .jt34-uno-ayuda dt { font-weight: 800; color: var(--jt-laca); } .jt34-uno-ayuda dd { margin: 0; } .jt34-uno-ayuda dd span { color: #6d3a1c; }
-.jt34-uno-teclas { line-height: 2.1; }
-.jt34-uno-teclas kbd { display: inline-block; min-width: 26px; padding: 2px 7px; margin-left: 8px; box-sizing: border-box; border-radius: 6px; text-align: center; font: 700 14px/1.4 var(--jt-letra); color: #fffaf0; background: #5c2a18; }
+.jt34-uno-teclas { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; } .jt34-uno-teclas li { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.jt34-uno-teclas kbd { min-width: 26px; padding: 2px 7px; box-sizing: border-box; border-radius: 6px; text-align: center; font: 700 14px/1.4 var(--jt-letra); color: #fffaf0; background: #5c2a18; }
+.jt34-uno-teclas kbd:last-of-type { margin-right: 4px; }
 @media (hover: none) { .jt34-uno-teclas { display: none; } }
 
 /* Final */
@@ -205,18 +212,21 @@
   .jt34-uno-globo { font-size: 14px; padding: 5px 11px 6px; } .jt34-uno-globo span { font-size: 13px; }
   .jt34-uno-estado { gap: 9px; } .jt34-uno-estado strong { padding: 0 9px; font-size: 15px; }
   .jt34-uno-estado p { font-size: 14px; } .jt34-uno-estado p b { font-size: 17px; } .jt34-uno-estado p b { display: block; } .jt34-uno-estado p span { font-size: 14px; } .jt34-uno-estado p > span:only-child { display: block; }
+  .jt34-uno-ayuda dt { max-width: 104px; }
   .jt34-uno-final h2 { font-size: 25px; } .jt34-uno-final h2 span { font-size: 17px; white-space: nowrap; }
   .jt34-uno-final > footer .jt34-boton--oro { flex-basis: 100%; } .jt34-uno-final > footer .jt34-boton--papel { flex: 1 1 130px; padding: 6px 8px; font-size: 15px; }
   .jt34-uno-honor { gap: 10px; padding-right: 12px; } .jt34-uno-honor img { width: 84px; height: 138px; } .jt34-uno-honor dl { gap: 6px 12px; } .jt34-uno-honor dt { font-size: 14px; line-height: 1.25; } .jt34-uno-final > footer .jt34-boton--papel i { display: block; } .jt34-uno-honor dd { font-size: 26px; } .jt34-uno-estrellas svg { width: 32px; height: 32px; }
 }
 @media (max-width: 379px) { .jt34-uno .jt34-titulo span { display: none; } }
 @media (max-height: 429px) {
-  .jt34-uno-estado { padding: 4px; } .jt34-uno-estado strong { flex: 1; }
+  .jt34-uno-estado { padding: 4px; } .jt34-uno-estado strong { flex: 1; padding: 0 2px; font-size: 15px; white-space: nowrap; }
+  .jt34-uno-globo { padding: 4px 11px 5px; line-height: 1.22; } .jt34-uno-globo span { font-size: 13px; }
   .jt34-uno-globo { font-size: 14px; }
   .jt34-uno-placa .jt34-uno-globo { margin-top: 4px; }
   .jt34-uno-fichas { grid-template-columns: repeat(4, 1fr); } .jt34-uno-ficha { min-height: 130px; }
 }
-/* Sin WebGL no hay relieve: el sello brota él mismo */
-[data-modo="plana"] .es-nueva > .jt34-uno-sello { animation-name: jt34UnoMomBrota; }
-@keyframes jt34UnoMomBrota { 0% { opacity: 1; } 10%, 26% { opacity: 0; transform: scale(.2); } 42%, 72% { opacity: 1; transform: scale(1.35); } 86% { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .es-nueva > *, .es-nueva > .jt34-uno-texto > *, .jt34-uno-globo.es-luego { animation: none; } .jt34-uno-velo { display: none; } }
+/* Sin WebGL, es la propia tarjeta la que sale de la carta */
+[data-modo="plana"] .es-posada { animation: jt34UnoSale .52s .38s cubic-bezier(.3, 1.15, .5, 1) backwards; }
+[data-modo="plana"] .es-posada > .jt34-uno-sello { animation-delay: .8s; } [data-modo="plana"] .es-posada > .jt34-uno-sello::after { animation-delay: .8s; }
+@keyframes jt34UnoSale { from { transform: translate(var(--dx), var(--dy)) scale(.24); } }
+@media (prefers-reduced-motion: reduce) { .es-seva, .es-posada, .es-posada > *, .es-posada small, .es-posada > .jt34-uno-sello::after, .jt34-uno-globo.es-luego { animation: none; } .jt34-uno-velo { display: none; } }

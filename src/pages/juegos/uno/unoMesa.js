@@ -9,7 +9,7 @@ import {
 import { Mesa3D } from "../tablero/mesa3d.js";
 import { azar, losa, papel, textura } from "../tablero/materiales.js";
 import { alzada } from "./unoDisposicion.js";
-import { DETALLE, dibujarCara, dibujarDorso, MOTIVO, PALO, pintarMotivo, PROPORCION, recorrer } from "./unoCaras.js";
+import { banda, DETALLE, dibujarCara, dibujarDorso, MOTIVO, PALO, pintarMotivo, PROPORCION, recorrer, trozosPalabra } from "./unoCaras.js";
 
 const GROSOR = 0.022;
 const PILA = 8; // cartas del descarte que se ven
@@ -43,7 +43,7 @@ export class MesaUno {
     const clave = `${d.W}x${d.H}`;
     if (this.claveMesa === clave) return;
     this.claveMesa = clave;
-    const { ancho, fondo } = this.tamano();
+    const { ancho, fondo } = (this.medidas = this.tamano());
     if (this.tablero) { m.mundo.remove(this.tablero); soltar(this.tablero); soltar(this.bordado); m.mundo.remove(this.bordado); }
     this.tablero = m.ponerMesa({ ancho, fondo, tapete: "#858585", hilo: "#ffffff", marco: "#650917", radio: Math.min(1.1, ancho * 0.12), borde: bordeDe(ancho) });
     Object.assign(this.tablero.children[2].material, { roughness: 0.66, clearcoat: 0.3, clearcoatRoughness: 0.4, envMapIntensity: 0.35 });
@@ -56,6 +56,7 @@ export class MesaUno {
     const cabe = (v, medida) => Math.max(-(medida - lado) / 2 + 0.12, Math.min((medida - lado) / 2 - 0.12, v));
     this.bordado.position.set(cabe(s.x, ancho), 0.006, cabe(s.z, fondo));
     m.mundo.add(this.bordado);
+    this.posar(); // si había una palabra en el aire, se posa ya
     this.recolocar = true; // al girar el móvil, todo salta a su sitio sin animar
   }
 
@@ -75,6 +76,12 @@ export class MesaUno {
       fondo = Math.max(1.8, (fondo + o) * Math.pow((lh / usadoY) * escala, 0.7) - o);
     }
     return { ancho, fondo };
+  }
+
+  /** Borde izquierdo de la seda (en píxeles) a la altura y: el rótulo de la lista no puede pisar el marco. */
+  bordeTapete(y) {
+    const { ancho, fondo } = this.medidas, z = Math.max(-fondo / 2, this.suelo(0, y).z), radio = Math.min(1.1, ancho * 0.12), dz = Math.max(0, radio - (z + fondo / 2));
+    return this.m.aPantalla(-ancho / 2 + radio - Math.sqrt(Math.max(0, radio * radio - dz * dz)), 0, z).x;
   }
 
   tenirTapete(mat) {
@@ -100,6 +107,8 @@ export class MesaUno {
   ponerColor(color, desde, grande) {
     const p = PALO[color], u = this.ondas, m = this.m;
     const hilo = new Color(p.hilo), luz = new Color("#ffe2b8").lerp(new Color(p.luz), 0.5);
+    // Con onda, el color nuevo no puede verse hasta que la onda lo destape: primero se cierra el radio y luego se cambia el tinte
+    if (desde && !m.quieto) { u.radio.value = -0.4; u.fuerza.value = grande ? 1.7 : 1; }
     u.viejo.value.copy(u.nuevo.value); u.hiloV.value.copy(u.hiloN.value);
     u.nuevo.value.set(p.pano); u.hiloN.value.copy(hilo);
     const luzAntes = m.foco.color.clone(), hiloAntes = this.bordado.material.color.clone(), n = (this.turnoOnda = (this.turnoOnda || 0) + 1);
@@ -168,9 +177,18 @@ export class MesaUno {
   darCara(pieza) {
     if (pieza.cara) return;
     const w = this.px, h = Math.round(w * PROPORCION);
-    pieza.cara = papel({ map: textura(w, h, (c) => dibujarCara(c, w, h, pieza.carta, this.d.mano.w)), roughness: 0.5 });
+    pieza.enPantalla = this.d.mano.w;
+    pieza.cara = papel({ map: textura(w, h, (c) => dibujarCara(c, w, h, pieza.carta, pieza.enPantalla)), roughness: 0.5 });
     pieza.cara.emissiveMap = pieza.cara.map; pieza.cara.emissive.set("#ffffff"); pieza.cara.emissiveIntensity = 0;
     pieza.malla.material = [pieza.cara, this.canto, this.dorso];
+  }
+  /** Vuelve a pintar la cara con el hueco de la palabra más o menos encendido (0 = con su palabra). */
+  ahuecar(pieza, hueco) {
+    if (!pieza?.cara || (pieza.hueco || 0) === hueco) return;
+    pieza.hueco = hueco;
+    const l = pieza.cara.map.image;
+    dibujarCara(l.getContext("2d"), l.width, l.height, pieza.carta, pieza.enPantalla, hueco);
+    pieza.cara.map.needsUpdate = true;
   }
   quitar(id) {
     const p = this.cartas.get(id);
@@ -204,7 +222,7 @@ export class MesaUno {
       if (this.recolocar && !sale) { this.m.mover(p.malla, destino, { ms: 0 }); return p; }
       let retraso = capaMs, dura = ms, arco = alto;
       if (sale) {
-        retraso = reparto ? nuevas * 62 : (estado.suceso.tipo === "juega" ? 520 : 40) + nuevas * 150;
+        retraso = reparto ? nuevas * 62 : (estado.suceso.tipo === "juega" ? 860 : 40) + nuevas * 150;
         nuevas++; dura = 460; arco = 1.1;
         p.vuelaHasta = ahora + retraso + dura;
       } else if (!cambia) {
@@ -224,6 +242,7 @@ export class MesaUno {
       const destino = { x: s.x + (cima ? 0 : (r - 0.5) * 0.34), y: 0.004 + i * (GROSOR + 0.002), z: s.z + (cima ? 0 : (((r * 7) % 1) - 0.5) * 0.24), rx: 0, ry: cima ? (r - 0.5) * 0.12 : (r - 0.5) * 0.95, rz: 0, e: 1 };
       const p = poner(carta, "descarte", destino, { visible: true, alto: 1.5, ms: 440 });
       p.halo.visible = false;
+      p.malla.visible = true;
       p.cara.color.set(cima ? "#ffffff" : "#d8cbb8");
       p.cara.emissiveIntensity = 0.06;
     });
@@ -237,6 +256,7 @@ export class MesaUno {
         : { ...h, y: h.y - (vale ? h.h * (d.mano.filas > 1 ? 0.03 : 0.07) : 0) };
       const p = poner(carta, "mano", this.frente(px, sube ? 40 : i), { visible: true, alto: 0.4 });
       p.halo.visible = !!vale;
+      p.malla.visible = !(h.fuera && d.bajo); // al deslizar en apaisado, nada asoma por debajo de los botones
       // Las que no valen se apagan un poco, pero se leen igual
       p.cara.color.set(!activa ? "#e6dccd" : vale || sube ? "#ffffff" : "#e2dacd");
       p.cara.emissiveIntensity = LUZ_MANO * (vale || sube ? 1 : 0.72);
@@ -266,7 +286,7 @@ export class MesaUno {
       const s = estado.suceso;
       if (s.tipo === "juega") {
         const grande = s.robadas > 0 || estado.fin !== null;
-        this.despertar(s.color, grande);
+        this.despertar(estado, grande);
       } else if (s.tipo === "reparto") this.ponerColor(estado.color);
     }
     this.m.pedir();
@@ -277,9 +297,6 @@ export class MesaUno {
     // Esmalte del color del palo con el canto de oro
     this.matMotivo = new MeshStandardMaterial({ roughness: 0.3, emissiveIntensity: 0.3 });
     this.matOro = new MeshStandardMaterial({ color: "#ffd777", metalness: 0.7, roughness: 0.3, emissive: "#b8781a", emissiveIntensity: 0.5 });
-    this.relieve = new Group();
-    this.relieve.visible = false;
-    this.m.mundo.add(this.relieve);
     const n = 44, g = new BufferGeometry();
     g.setAttribute("position", new Float32BufferAttribute(new Float32Array(n * 3), 3));
     this.chispas = new Points(g, new PointsMaterial({ size: 0.16, map: textura(64, 64, dibujarChispa), transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false }));
@@ -297,53 +314,177 @@ export class MesaUno {
     return this.piezaMotivo[clave];
   }
 
-  despertar(color, grande) {
-    const m = this.m, p = PALO[color], donde = this.suelo(this.d.descarte.x, this.d.descarte.y), base = PILA * GROSOR;
-    const turno = (this.turnoDespertar = (this.turnoDespertar || 0) + 1);
-    if (m.quieto) { this.ponerColor(color); return; }
-    const caida = 400;
-    m.paso(1, () => turno === this.turnoDespertar && this.ponerColor(color, donde, grande), caida);
-    // Motivo en relieve
-    this.relieve.clear();
-    const malla = new Mesh(this.motivo(color), [this.matMotivo, this.matOro]);
+  /**
+   * La palabra se despega de la carta: la banda de papel impresa, con su tinta en el mismo sitio, sale volando en arco,
+   * crece hasta ser la tarjeta y se posa; el símbolo del palo salta con ella y la sella. La carta guarda el hueco
+   * encendido y recupera su palabra después. Al posarse, la tarjeta HTML (idéntica) toma el relevo: alPosar().
+   */
+  despertar(estado, grande) {
+    const { color } = estado.suceso, carta = estado.descarte[estado.descarte.length - 1];
+    const m = this.m, p = PALO[color], donde = this.suelo(this.d.descarte.x, this.d.descarte.y);
+    this.posar();
+    this.ahuecar(this.ultimoHueco, 0);
+    const turno = (this.turnoDespertar = (this.turnoDespertar || 0) + 1), vigente = () => turno === this.turnoDespertar;
+    if (m.quieto) { this.ponerColor(color); this.alPosar?.(); return; }
+    const caida = 420;
+    m.paso(1, () => vigente() && this.ponerColor(color, donde, grande), caida);
+    const pieza = this.cartas.get(carta.id);
+    if (carta.word && pieza) m.paso(1, () => vigente() && this.despegar(pieza, color, grande, vigente), caida);
+    else this.alPosar?.();
+    // Chispas del palo: saltan desde el canto de la carta hacia fuera, nunca por encima de su número
+    const pos = this.chispas.geometry.attributes.position, r = azar(turno * 31 + 7), n = pos.count, base = PILA * GROSOR;
+    const vuelo = Array.from({ length: n }, () => {
+      const a = r() * TAU, dx = Math.cos(a), dz = Math.sin(a), k = Math.min(0.5 / Math.max(0.01, Math.abs(dx)), 0.71 / Math.max(0.01, Math.abs(dz)));
+      return { x: dx * k, z: dz * k, dx, dz, v: 0.5 + r() * (grande ? 2.3 : 1.2), s: dz > 0 ? 0.1 + r() * 0.3 : 0.3 + r() * (grande ? 1.8 : 1), f: r() * TAU };
+    });
+    this.chispas.material.color.set(p.luz);
+    m.paso(900, (t) => {
+      if (!vigente()) return;
+      this.chispas.visible = t > 0 && t < 1;
+      const k = 1 - Math.pow(1 - t, 2.4), cae = color === "red" || color === "yellow" ? 0.1 : 1.4;
+      vuelo.forEach((q, i) => pos.setXYZ(i, donde.x + q.x + q.dx * q.v * k + Math.sin(q.f + t * 7) * 0.05, Math.max(0.03, base + q.s * k - cae * t * t), donde.z + q.z + q.dz * q.v * k));
+      pos.needsUpdate = true;
+      this.chispas.material.opacity = Math.min(1, (1 - t) * 1.8);
+      this.chispas.material.size = (grande ? 0.26 : 0.18) * (1 - t * 0.4);
+    }, caida);
+  }
+
+  /** Dónde queda cada trozo de texto en la tarjeta HTML, en píxeles desde su centro (la medida exacta del relevo). */
+  medirTarjeta() {
+    const campo = this.m.canvas.closest(".jt34-uno-campo"), caja = campo?.querySelector(".jt34-uno-tarjeta:not(.es-seva)"), b = caja?.querySelector(".jt34-uno-texto b"), zh = caja?.querySelector(".jt34-uno-texto > span");
+    if (!b?.firstChild) return null;
+    const r = caja.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, rango = document.createRange();
+    const medir = (nodo, i, j) => {
+      rango.setStart(nodo, Math.min(i, nodo.length)); rango.setEnd(nodo, Math.min(j, nodo.length));
+      const q = rango.getClientRects()[0];
+      return q && { x: q.left + q.width / 2 - cx, y: q.top + q.height / 2 - cy, w: q.width, h: q.height };
+    };
+    const lineas = [], nodo = zh?.firstChild;
+    if (nodo?.nodeType === 3) for (let i = 0; i < nodo.length; i++) {
+      const q = medir(nodo, i, i + 1), ult = lineas[lineas.length - 1];
+      if (!q) continue;
+      if (ult && Math.abs(ult.y - q.y) < 4) ult.j = i + 1; else lineas.push({ y: q.y, i, j: i + 1 });
+    }
+    return {
+      palabra: (a, z) => medir(b.firstChild, a, z), letra: parseFloat(getComputedStyle(b).fontSize),
+      chino: lineas.map((l) => ({ ...medir(nodo, l.i, l.j), texto: nodo.data.slice(l.i, l.j), letra: parseFloat(getComputedStyle(zh).fontSize), tinta: getComputedStyle(zh).color })),
+    };
+  }
+
+  despegar(pieza, color, grande, vigente) {
+    const m = this.m, d = this.d, W = d.palabra.w, H = d.palabra.h, destino = this.medirTarjeta(), p = PALO[color];
+    if (!destino) { this.alPosar?.(); return; }
+    const wc = d.wc, dpr = m.renderer.getPixelRatio(), grupo = new Group(), B = banda(1), quitables = [];
+    const plano = (w, h, dibujar, y, extra) => {
+      const mat = new MeshBasicMaterial({ map: textura(Math.min(1024, Math.ceil(w * dpr * 1.3)), Math.min(512, Math.ceil(h * dpr * 1.3)), dibujar), transparent: true, depthWrite: false, toneMapped: false, ...extra });
+      const malla = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat);
+      malla.position.y = y; malla.scale.set(w, 1, h);
+      malla.renderOrder = 3;
+      grupo.add(malla); quitables.push(malla);
+      return malla;
+    };
+    const letra = (c, w, h, texto, tinta, peso) => {
+      // El renglón se dibuja para llenar justo su caja: ancho y alto los pone la malla
+      c.font = `${peso} 100px 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', sans-serif`;
+      const q = c.measureText(texto), alto = q.fontBoundingBoxAscent + q.fontBoundingBoxDescent;
+      c.setTransform(w / q.width, 0, 0, h / alto, 0, 0);
+      c.fillStyle = tinta; c.textBaseline = "alphabetic"; c.fillText(texto, 0, q.fontBoundingBoxAscent);
+    };
+    // La banda de papel: grosor de cartulina, sombra de verdad
+    const G = 5, papelMat = papel({ color: "#fffaf0", roughness: 0.6 });
+    papelMat.emissive.set("#fff3dc"); papelMat.emissiveIntensity = 0.06;
+    const hoja = new Mesh(losa(W, H, G, 12, 1, 2), [papelMat, this.canto, this.canto]);
+    hoja.castShadow = true;
+    grupo.add(hoja); quitables.push({ geometry: hoja.geometry, material: papelMat });
+    // Lo que tiene la tarjeta y no tenía la carta (filete y sello) aparece en el camino
+    const s = d.sello, sx = s.x - d.palabra.x, sy = s.y - d.palabra.y;
+    const adorno = plano(W, H, (c, w, h) => {
+      c.scale(w / W, h / H);
+      c.strokeStyle = "rgba(178,124,30,.55)"; c.lineWidth = 1; c.beginPath(); c.roundRect(5.5, 5.5, W - 11, H - 11, 7); c.stroke();
+      const g = c.createRadialGradient(sx - s.s * 0.18, sy - s.s * 0.26, 0, sx, sy, s.s * 0.62); g.addColorStop(0, p.claro); g.addColorStop(1, p.hondo);
+      c.fillStyle = "#d9a53a"; c.beginPath(); c.arc(sx, sy, s.s / 2 + 2, 0, TAU); c.fill();
+      c.fillStyle = g; c.beginPath(); c.arc(sx, sy, s.s / 2, 0, TAU); c.fill();
+    }, G + 1);
+    const trozos = trozosPalabra(pieza.carta.word, this.px, pieza.enPantalla).map((t) => {
+      const a = destino.palabra(t.a, t.b);
+      if (!a) return null;
+      // El alto de la caja del renglón es siempre 1,26 veces la letra (métrica de la fuente): se deduce de la propia tarjeta
+      const razon = a.h / destino.letra, sube = razon * 0.824;
+      const de = { x: (t.x - 0.5) * wc, y: (t.base - t.z * sube + (t.z * razon) / 2 - (B.y + B.h / 2)) * wc, w: t.ancho * wc, h: t.z * razon * wc };
+      return { malla: plano(a.w, a.h, (c, w, h) => letra(c, w, h, t.texto, "#2b1510", 800), G + 1.8), de, a };
+    }).filter(Boolean);
+    const chino = destino.chino.map((l) => plano(l.w, l.h, (c, w, h) => letra(c, w, h, l.texto, l.tinta, 600), G + 1.8)).map((malla, i) => { malla.position.x = destino.chino[i].x; malla.position.z = destino.chino[i].y; return malla; });
+
+    // Tres posturas: impresa en la carta → en el aire, grande y de frente → posada donde está la tarjeta
+    const c0 = pieza.malla, giro = c0.rotation.y, cz = B.y + B.h / 2 - PROPORCION / 2;
+    const de = { x: c0.position.x + Math.sin(giro) * cz, y: c0.position.y + GROSOR - G / wc + 0.012, z: c0.position.z + Math.cos(giro) * cz, rx: 0, ry: giro, e: 1 / wc };
+    const px = d.palabra.x + W / 2, py = d.palabra.y + H / 2;
+    const crece = Math.min(grande ? 1.34 : 1.2, (d.W - 6) / W), altoAire = H * crece;
+    const pyAire = d.pieza ? Math.min(py - H * 0.1, d.estado.y - altoAire / 2 - 5) : py - H * 0.12;
+    const pxAire = Math.max((W * crece) / 2 + 3, Math.min(d.W - (W * crece) / 2 - 3, px + (d.pieza ? 0 : W * (crece - 1) * 0.35)));
+    const aire = this.frente({ x: pxAire, y: pyAire, w: crece }, 0, 0.74), fin = this.frente({ x: px, y: py, w: 1 }, 0, 0.94);
+    // El símbolo nace en el medallón y acaba siendo el sello
+    const inc = m.cam.inc, simbolo = new Group(), malla = new Mesh(this.motivo(color), [this.matMotivo, this.matOro]);
     malla.castShadow = true;
     if (DETALLE[color].length) malla.add(new Mesh(this.motivo(color, true), this.matOro));
     this.matMotivo.color.set(color === "red" ? "#b80f26" : p.claro);
     this.matMotivo.emissive.set(p.claro);
-    this.relieve.add(malla);
-    // Brota en la carta y va a la zona de la palabra, donde acaba siendo el sello de la tarjeta
-    const inc = m.cam.inc, { sello } = this.d, ANCHO = 0.9;
-    const meta = this.frente({ x: sello.x, y: sello.y, w: (sello.gran * (grande ? 1.12 : 1)) / ANCHO }, 0, 0.8), fin = (sello.s * 0.6) / (sello.gran * (grande ? 1.12 : 1));
-    // En vertical la carta queda al otro lado del texto: el motivo brota ya en su zona, para no cruzarlo
-    const origen = this.d.pieza ? this.suelo(sello.x, sello.y) : donde;
-    this.relieve.rotation.set(0, 0, 0);
-    m.paso(1150, (t) => {
-      if (turno !== this.turnoDespertar) return;
-      const sale = Math.min(1, t / 0.3), seVa = Math.min(1, Math.max(0, (t - 0.64) / 0.17)), va = 1 - Math.pow(1 - Math.min(1, t / 0.26), 3);
-      const brota = 1 + 2.2 * Math.pow(sale - 1, 3) + 1.2 * Math.pow(sale - 1, 2);
-      const e = Math.max(0.0001, brota * meta.e * (1 + (fin - 1) * seVa * seVa * (3 - 2 * seVa)));
-      this.relieve.visible = t > 0 && t < 0.86;
-      this.relieve.position.set(origen.x + (meta.x - origen.x) * va, base + (meta.y - base) * va, origen.z + (meta.z - origen.z) * va);
-      // Nace tumbado sobre la carta y se incorpora hacia el jugador
-      malla.rotation.x = -Math.PI / 2 + inc * brota;
-      this.vida(malla, color, t, e);
-    }, caida);
-    // Chispas del palo: ascuas, hojas, gotas o destellos
-    const pos = this.chispas.geometry.attributes.position, r = azar(this.turnoDespertar * 31 + 7), n = pos.count;
-    const vuelo = Array.from({ length: n }, () => ({ a: r() * TAU, v: 0.8 + r() * (grande ? 3.1 : 1.7), s: 1.2 + r() * (grande ? 3.4 : 2.1), f: r() * TAU }));
-    this.chispas.material.color.set(p.luz);
-    m.paso(1050, (t) => {
-      if (turno !== this.turnoDespertar) return;
-      this.chispas.visible = t > 0 && t < 1;
-      const k = 1 - Math.pow(1 - t, 2);
-      vuelo.forEach((q, i) => {
-        const cae = color === "red" || color === "yellow" ? 0.2 : 2.3; // las ascuas y los destellos suben; hojas y gotas caen
-        pos.setXYZ(i, donde.x + Math.cos(q.a) * q.v * k + Math.sin(q.f + t * 7) * 0.08, Math.max(0.03, base + q.s * k - cae * t * t), donde.z + Math.sin(q.a) * q.v * k * 0.85);
-      });
-      pos.needsUpdate = true;
-      this.chispas.material.opacity = Math.min(1, (1 - t) * 1.8);
-      this.chispas.material.size = (grande ? 0.32 : 0.24) * (1 - t * 0.4);
-    }, caida);
+    simbolo.add(malla);
+    const mz = PROPORCION * (0.335 - 0.5);
+    const sDe = { x: c0.position.x + 0.06, y: c0.position.y + GROSOR, z: c0.position.z + mz, e: 0.42 };
+    const tam = Math.min(s.s * 1.3, sx * 1.8) / 0.9, sAire = this.frente({ x: pxAire + (sx - W / 2) * crece, y: pyAire - (d.pieza ? 6 : 10), w: tam * crece }, 0, 0.7);
+    const sFin = this.frente({ x: s.x, y: s.y, w: (s.s * 0.6) / 0.84 }, 0, 0.92);
+    this.ahuecar(pieza, 1);
+    m.mundo.add(grupo, simbolo);
+    this.enVuelo = { pieza, soltar: () => { m.mundo.remove(grupo, simbolo); for (const q of quitables) { q.geometry.dispose(); q.material.map?.dispose(); q.material.dispose(); } } };
+
+    const VUELO = 420, QUIETA = grande ? 230 : 130, BAJA = 130, total = VUELO + QUIETA + BAJA;
+    const entre = (a, b, k) => a + (b - a) * k, suave = (k) => k * k * (3 - 2 * k), tramo = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+    const poner = (o, a, b, k, alto) => { o.position.set(entre(a.x, b.x, k), entre(a.y, b.y, k) + alto, entre(a.z, b.z, k)); };
+    const volar = (q) => {
+      if (!vigente() || !this.enVuelo) return;
+      const t = q * total, k = suave(tramo(t, 0, VUELO)), b = tramo(t, VUELO + QUIETA, total), cae = b * b, forma = suave(tramo(t, 50, VUELO)), varias = trozos.length > 1, corre = varias ? suave(tramo(t, 40, 330)) : forma, sube = varias ? suave(tramo(t, 270, VUELO)) : forma;
+      // Primero se despega por el borde de abajo (se levanta hacia el jugador) y luego vuela
+      if (t < VUELO + QUIETA) {
+        poner(grupo, de, aire, k, Math.sin(Math.PI * k) * 0.55);
+        const flota = tramo(t, VUELO, VUELO + QUIETA);
+        grupo.rotation.set(entre(de.rx, aire.rx, k) - Math.sin(Math.PI * tramo(t, 0, VUELO * 0.75)) * 0.5, entre(de.ry, 0, k), Math.sin(Math.PI * k) * (d.pieza ? 0.16 : -0.16));
+        grupo.scale.setScalar(entre(de.e, aire.e, k) * (1 + Math.sin(Math.PI * flota) * 0.025));
+      } else { poner(grupo, aire, fin, cae, 0); grupo.rotation.set(inc, 0, 0); grupo.scale.setScalar(entre(aire.e, fin.e, cae)); }
+      hoja.scale.set(entre(B.w * wc / W, 1, forma), 1, entre(B.h * wc / H, 1, forma));
+      // Al acercarse a los ojos deja de depender de la luz de la seda: llega con el mismo crema que la tarjeta
+      papelMat.emissiveIntensity = 0.06 + 0.64 * k; papelMat.color.set("#fffaf0").multiplyScalar(1 - 0.68 * k);
+      for (const z of trozos) {
+        // Si en la carta iba en dos renglones, cada palabra corre primero a su hueco y sube después: nunca se pisan
+        z.malla.position.x = entre(z.de.x, z.a.x, corre); z.malla.position.z = entre(z.de.y, z.a.y, sube);
+        z.malla.scale.set(entre(z.de.w, z.a.w, corre), 1, entre(z.de.h, z.a.h, corre));
+      }
+      adorno.scale.set(hoja.scale.x * W, 1, hoja.scale.z * H);
+      adorno.material.opacity = tramo(t, 170, VUELO);
+      for (const z of chino) z.material.opacity = tramo(t, 260, VUELO + 40);
+      // El símbolo salta un poco antes y más alto, y cae el último: sella la tarjeta
+      const ks = suave(tramo(t, 0, VUELO * 0.95)), bs = tramo(t, VUELO + QUIETA - 10, total);
+      if (bs <= 0) { poner(simbolo, sDe, sAire, ks, Math.sin(Math.PI * ks) * 0.8); simbolo.position.z -= Math.sin(Math.PI * ks) * 0.7; } else poner(simbolo, sAire, sFin, bs * bs, 0);
+      malla.rotation.x = -Math.PI / 2 + inc * ks;
+      this.vida(malla, color, Math.min(1, t / total), bs <= 0 ? entre(sDe.e, sAire.e, ks) : entre(sAire.e, sFin.e, bs * bs));
+      if (q >= 1) {
+        this.posar();
+        // La carta recupera su palabra poco a poco
+        let ultimo = 1;
+        m.paso(320, (v) => { const n = Math.ceil((1 - v) * 4) / 4; if (n !== ultimo) { ultimo = n; this.ahuecar(pieza, n); } }, 120);
+      }
+    };
+    volar(0); // ya en su sitio exacto antes del primer fotograma
+    m.paso(total, volar);
+  }
+  /** Fin del vuelo (o corte, si pasa otra cosa antes): fuera lo que volaba y la tarjeta HTML ocupa su sitio. */
+  posar() {
+    const v = this.enVuelo;
+    if (!v) return;
+    this.enVuelo = null;
+    v.soltar();
+    this.alPosar?.();
+    this.ultimoHueco = v.pieza;
   }
   /** Cada motivo se mueve a su manera: la llama tiembla, el bambú crece, la ola avanza, el sol gira. */
   vida(malla, color, t, e) {
@@ -367,6 +508,8 @@ export class MesaUno {
   }
 
   destruir() {
+    this.alPosar = null;
+    this.posar();
     for (const p of this.cartas.values()) this.m.mundo.remove(p.malla), p.cara?.map.dispose(), p.cara?.dispose();
     Object.values(this.piezaMotivo).forEach((g) => g.dispose());
     [this.canto, this.blanca, this.dorso, this.dorso.map, this.matHalo, this.matHalo.map, this.geo, this.geoHalo, this.matMotivo, this.matOro].forEach((x) => x.dispose());

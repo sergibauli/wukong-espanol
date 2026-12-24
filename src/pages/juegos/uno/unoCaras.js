@@ -102,24 +102,40 @@ function lineasDe(c, texto, ancho) {
   lineas.push(linea);
   return lineas;
 }
-function rotulo(c, texto, x, y, ancho, alto, max, min, apurado) {
-  for (let px = max; ; px -= 1) {
-    c.font = `800 ${px}px ${LETRA}`;
+/** Reparte la palabra en su banda: letra más grande que quepa, sin partirla mientras se lea. */
+function componer(c, texto, y, ancho, alto, max, min, suelo) {
+  const medir = (z, ancho) => {
+    c.font = `800 ${z}px ${LETRA}`;
     const lineas = lineasDe(c, texto, ancho);
-    const cabe = lineas.length * px * 1.08 <= alto && lineas.every((l) => c.measureText(l).width <= ancho);
-    // Antes de partir una palabra con guion, se prueba a reducir la letra hasta el mínimo legible
-    const partida = lineas.some((l) => l.endsWith("-"));
-    // Y antes del guion, se apura el margen (la banda sigue dejando aire hasta el canto)
-    if (partida && px <= min && !apurado) { rotulo(c, texto, x, y, ancho * 1.05, alto, max, min, true); return; }
-    if ((cabe && !partida) || px <= min) {
-      let z = px;
-      while (z > min * 0.72 && (lineas.length * z * 1.08 > alto || lineas.some((l) => c.measureText(l).width > ancho))) { z -= 1; c.font = `800 ${z}px ${LETRA}`; }
-      c.textAlign = "center"; c.textBaseline = "alphabetic";
-      const y0 = y - ((lineas.length - 1) * z * 1.08) / 2 + z * 0.35;
-      lineas.forEach((l, i) => c.fillText(l, x, y0 + i * z * 1.08));
-      return;
+    return { z, lineas, partida: lineas.some((l) => l.endsWith("-")), cabe: lineas.length * z * 1.08 <= alto && lineas.every((l) => c.measureText(l).width <= ancho) };
+  };
+  let m;
+  const probar = (desde, hasta, ancho, conGuion) => { for (let z = desde; z >= hasta; z -= 1) { m = medir(z, ancho); if (m.cabe && (conGuion || !m.partida)) return true; } return false; };
+  // Primero, entera a buen tamaño; luego se apura el margen; luego baja un punto; y solo al final, con guion
+  if (!probar(max, min, ancho) && !probar(min, suelo, ancho * 1.05) && !probar(min, Math.round(suelo * 0.8), ancho * 1.05, true)) m = medir(Math.round(suelo * 0.8), ancho * 1.05);
+  c.font = `800 ${m.z}px ${LETRA}`;
+  return { ...m, y0: y - ((m.lineas.length - 1) * m.z * 1.08) / 2 + m.z * 0.35 };
+}
+/** Banda blanca de la palabra, en la unidad de w. */
+export const banda = (w) => { const y = w * PROPORCION * 0.585; return { x: w * 0.045, y, w: w * 0.91, h: w * PROPORCION - y - w * 0.045 }; };
+function componerPalabra(c, w, palabra, enPantalla) {
+  const b = banda(w);
+  return componer(c, palabra, b.y + b.h / 2 + w * 0.004, w * 0.855, b.h * 0.88, Math.round(w * 0.2), Math.round(w * Math.min(0.19, Math.max(0.118, 13.2 / enPantalla))), Math.round(w * Math.min(0.16, Math.max(0.1, 11.4 / enPantalla))));
+}
+/** Los trozos de la palabra tal como están impresos (para despegarlos de la carta): medidas en anchos de carta. */
+export function trozosPalabra(palabra, w, enPantalla) {
+  const c = document.createElement("canvas").getContext("2d"), { lineas, z, y0 } = componerPalabra(c, w, palabra, enPantalla), trozos = [];
+  let desde = 0;
+  lineas.forEach((linea, i) => {
+    const izq = w / 2 - c.measureText(linea).width / 2;
+    for (const m of linea.matchAll(/\S+/g)) {
+      const guion = m[0].endsWith("-") && i < lineas.length - 1, texto = guion ? m[0].slice(0, -1) : m[0];
+      const a = Math.max(0, palabra.indexOf(texto, desde)), x = izq + c.measureText(linea.slice(0, m.index)).width, ancho = c.measureText(texto).width;
+      desde = a + texto.length;
+      trozos.push({ texto, a, b: desde, x: (x + ancho / 2) / w, base: (y0 + i * z * 1.08) / w, ancho: ancho / w, z: z / w });
     }
-  }
+  });
+  return trozos;
 }
 
 function signo(c, carta, x, y, t, color) {
@@ -162,8 +178,9 @@ function rueda(c, x, y, r) {
 
 const caja = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
 
-/** Cara de una carta. w manda; h = w × PROPORCION. enPantalla: px a los que se verá (para no bajar nunca de 13 px de letra). */
-export function dibujarCara(c, w, h, carta, enPantalla = 88) {
+/** Cara de una carta. w manda; h = w × PROPORCION. enPantalla: px a los que se verá (para no bajar de 13 px de letra mientras quepa).
+ * hueco: de 0 a 1, la banda sin su palabra, encendida (mientras la palabra está fuera de la carta). */
+export function dibujarCara(c, w, h, carta, enPantalla = 88, hueco = 0) {
   const p = PALO[carta.color], comodin = carta.color === "wild";
   c.fillStyle = "#fffaf0"; c.fillRect(0, 0, w, h);
   // Marco de esmalte con el motivo del palo repetido tono sobre tono
@@ -200,12 +217,27 @@ export function dibujarCara(c, w, h, carta, enPantalla = 88) {
   if (comodin) ["red", "green", "blue", "yellow"].forEach((q, i) => pintarMotivo(c, q, w * (0.115 + (i % 2) * 0.092), w * (0.33 + (i >> 1) * 0.095), w * 0.04, PALO[q].claro));
   else pintarMotivo(c, carta.color, w * 0.16, w * 0.375, w * 0.078, p.claro, "#fffaf0");
   // Banda con la palabra entera
-  const by = h * 0.585, bh = h - by - w * 0.045;
-  c.save(); caja(c, w * 0.045, by, w * 0.91, bh, [0, 0, w * 0.075, w * 0.075]); c.clip();
-  c.fillStyle = "#fffaf0"; c.fillRect(0, by, w, bh);
-  c.fillStyle = "#d9a53a"; c.fillRect(0, by, w, w * 0.014);
+  const b = banda(w);
+  c.save(); caja(c, b.x, b.y, b.w, b.h, [0, 0, w * 0.075, w * 0.075]); c.clip();
+  c.fillStyle = "#fffaf0"; c.fillRect(0, b.y, w, b.h);
+  if (hueco) {
+    // El sitio de la palabra: rehundido y encendido por dentro
+    c.globalAlpha = hueco;
+    const luz = c.createRadialGradient(w / 2, b.y + b.h / 2, w * 0.03, w / 2, b.y + b.h / 2, w * 0.52);
+    luz.addColorStop(0, "#fff6cf"); luz.addColorStop(0.45, "#ffd766"); luz.addColorStop(1, p.hondo);
+    c.fillStyle = luz; c.fillRect(0, b.y, w, b.h);
+    c.shadowColor = "rgba(30,6,0,.75)"; c.shadowBlur = w * 0.05; c.shadowOffsetY = w * 0.02;
+    c.strokeStyle = "rgba(60,14,4,.9)"; c.lineWidth = w * 0.02; caja(c, b.x, b.y, b.w, b.h, [0, 0, w * 0.075, w * 0.075]); c.stroke();
+    c.shadowColor = "transparent"; c.globalAlpha = 1;
+  }
+  c.fillStyle = "#d9a53a"; c.fillRect(0, b.y, w, w * 0.014);
   c.restore();
-  if (carta.word) { c.fillStyle = "#2b1510"; rotulo(c, carta.word, w / 2, by + bh / 2 + w * 0.004, w * 0.855, bh * 0.88, Math.round(w * 0.2), Math.round(w * Math.min(0.157, Math.max(0.118, 13.2 / enPantalla)))); }
+  if (carta.word && hueco < 1) {
+    const { lineas, z, y0 } = componerPalabra(c, w, carta.word, enPantalla);
+    c.fillStyle = "#2b1510"; c.globalAlpha = 1 - hueco; c.textAlign = "center"; c.textBaseline = "alphabetic";
+    lineas.forEach((l, i) => c.fillText(l, w / 2, y0 + i * z * 1.08));
+    c.globalAlpha = 1;
+  }
 }
 
 /** Dorso: laca roja con enrejado y sello de oro. */
