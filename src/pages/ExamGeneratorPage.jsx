@@ -7,6 +7,7 @@ import { ElegirUnidades } from "../components/dele/ElegirUnidades.jsx";
 import { COLOR_NIVEL, LETRA_DESTREZA, TuboPalillos, palillosDe, puedeVolar } from "../components/dele/TuboPalillos.jsx";
 import { generateExam, loadAllModules, SKILLS, encodeExamConfig, decodeExamConfig, loadExamHistory, saveExamResult } from "../lib/examGenerator.js";
 import { getModuleProgress } from "../lib/progress.js";
+import { useCapaAtras } from "../lib/capaAtras.js";
 import { useCampus } from "../lib/campus.jsx";
 import CATALOG from "../data/modulos/catalog.json";
 import "../styles/v34-dele-generador.css";
@@ -167,6 +168,15 @@ export default function ExamGeneratorPage() {
     setHistory(loadExamHistory());
   };
 
+  const salirDelExamen = () => {
+    if (sinEntregar.current && !confirm("Si sales ahora, pierdes las respuestas de este examen. ¿Salir?\n现在退出，本次作答将不会保存。确定退出吗？")) return false;
+    sinEntregar.current = 0;
+    setExam(null);
+    if (shared) setParams({}, { replace: true });
+    return true;
+  };
+  useCapaAtras(!!exam, salirDelExamen); // «atrás» del móvil avisa igual que «Salir»
+
   if (exam) {
     return (
       <LightShell>
@@ -188,12 +198,7 @@ export default function ExamGeneratorPage() {
             <button
               type="button"
               className="de34-linea"
-              onClick={() => {
-                if (sinEntregar.current && !confirm("Si sales ahora, pierdes las respuestas de este examen. ¿Salir?\n现在退出，本次作答将不会保存。确定退出吗？")) return;
-                sinEntregar.current = 0;
-                setExam(null);
-                if (shared) setParams({});
-              }}
+              onClick={salirDelExamen}
             >
               <LogOutIcon size={18} /> <span>Salir <span lang="zh">退出</span></span>
             </button>

@@ -29,6 +29,7 @@ export async function teoriaTraducida(lang, numero) {
   return (await cargarI18n(lang, `m${numero}`))?.teoria || null;
 }
 
+const LETRA = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Arabic}]/u;
 let activo = null;
 
 export function iniciarTraductor(lang) {
@@ -57,7 +58,11 @@ function crearTraductor(lang) {
     let out = "";
     let pos = 0;
     for (const g of segs) {
-      out += s.slice(pos, g.inicio) + (dic.get(g.texto) ?? traducirPorPartes(g.texto));
+      const v = dic.get(g.texto) ?? traducirPorPartes(g.texto);
+      out += s.slice(pos, g.inicio);
+      if (/[\p{L}\p{N}]$/u.test(out) && LETRA.test(v[0] || "")) out += " ";
+      out += v;
+      if (LETRA.test(v.at(-1) || "") && /^[\p{L}\p{N}]/u.test(s.slice(g.fin))) out += " ";
       pos = g.fin;
     }
     return out + s.slice(pos);
@@ -66,12 +71,24 @@ function crearTraductor(lang) {
   // Solo si se conocen todas las partes: una mezcla de chino y otro idioma se lee peor que el chino entero
   const traducirPorPartes = (t) => {
     let completo = true;
-    const r = t.replace(/[\u3400-\u9fff\uf900-\ufaff][\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]*/g, (p) => {
+    const r = t.replace(/[\u3400-\u9fff\uf900-\ufaff][\u3400-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]*/g, (p, i) => {
       const v = dic.get(p);
-      if (v == null) completo = false;
-      return v ?? p;
+      if (v == null) return (completo = false), p;
+      const ini = LETRA.test(v[0]) && /[\p{L}\p{N}]$/u.test(t.slice(0, i)) ? " " : "";
+      const fin = LETRA.test(v.at(-1)) && /^[\p{L}\p{N}]/u.test(t.slice(i + p.length)) ? " " : "";
+      return ini + v + fin;
     });
     return completo ? r : t;
+  };
+
+  // «5» y «分钟» son dos nodos pegados: en chino no llevan espacio, pero «5minutes» sí lo necesita
+  const separar = (n, v, nuevo) => {
+    if (nuevo === v) return nuevo;
+    const antes = n.previousSibling?.nodeType === 3 ? n.previousSibling.nodeValue : "";
+    const despues = n.nextSibling?.nodeType === 3 ? n.nextSibling.nodeValue : "";
+    const ini = /[\p{L}\p{N}]$/u.test(antes) && LETRA.test(nuevo[0]) ? " " : "";
+    const fin = /^[\p{L}\p{N}]/u.test(despues) && LETRA.test(nuevo.at(-1)) ? " " : "";
+    return ini + nuevo + fin;
   };
 
   const tratarTexto = (n) => {
@@ -79,7 +96,7 @@ function crearTraductor(lang) {
     const prev = originalTexto.get(n);
     if (prev && prev.traducido === v) return;
     if (!tieneChino(v)) return;
-    const nuevo = traducir(v);
+    const nuevo = separar(n, v, traducir(v));
     if (nuevo !== v) {
       originalTexto.set(n, { original: v, traducido: nuevo });
       n.nodeValue = nuevo;

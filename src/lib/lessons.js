@@ -196,8 +196,10 @@ function phraseSteps(mod, plus, rand) {
     if (s) steps.push(s);
   });
   const completar = (ej.completar || []).filter((c) => c.respuestaCorrecta);
+  // Si todas las respuestas de la lista son la misma palabra («se» y «Se»), no hay entre qué elegir: se escribe
+  const elegible = sinRepetir(completar, (c) => c.respuestaCorrecta).length > 1;
   completar.slice(0, 2).forEach((c) =>
-    steps.push(choice(rand, c.respuestaCorrecta, completar.map((x) => x.respuestaCorrecta), { type: "choice", prompt: c.pregunta, promptZh: c.preguntaChino !== c.pregunta ? c.preguntaChino : "", explain: c.explicacion })),
+    steps.push(!elegible ? { type: "type", prompt: c.pregunta, promptZh: c.preguntaChino !== c.pregunta ? c.preguntaChino : "", answer: c.respuestaCorrecta, hint: c.pista, explain: c.explicacion } : choice(rand, c.respuestaCorrecta, completar.map((x) => x.respuestaCorrecta), { type: "choice", prompt: c.pregunta, promptZh: c.preguntaChino !== c.pregunta ? c.preguntaChino : "", explain: c.explicacion })),
   );
   return steps;
 }

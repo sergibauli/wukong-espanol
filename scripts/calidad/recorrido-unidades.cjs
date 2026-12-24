@@ -95,7 +95,7 @@ async function responder(p, s, bien, tactil) {
   } else if (s.type === "type") {
     const texto = bien ? String(s.answer).split(/\s*\/\s*/)[0] : "zz";
     await p.locator(".un34-escrito").fill(texto);
-    if (tactil && bien) { await pulsa(p, ".es-borrar"); const c = texto.slice(-1).toLowerCase(); const tecla = p.locator(".un34-tecla", { hasText: new RegExp(`^${c}$`) }); if (await tecla.count()) await tecla.first().click(); else await p.locator(".un34-escrito").fill(texto); }
+    if (tactil && bien) { await pulsa(p, ".es-borrar"); const c = texto.slice(-1).toLowerCase(); const tecla = p.locator(".un34-tecla", { hasText: new RegExp(`^${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }); if (await tecla.count()) await tecla.first().click(); else await p.locator(".un34-escrito").fill(texto); }
   }
   await seguir(p);
   const ok = await p.evaluate(() => document.querySelector(".lp-root")?.classList.contains("is-acierto"));

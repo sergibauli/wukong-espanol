@@ -103,7 +103,11 @@ export function LessonPlayer({ lesson, onClose }) {
 
   const anotar = (como) => setCuentas((c) => { const n = [...c]; n[pos] = como; return n; });
   // Se cambia de paso al momento: la entrada del siguiente es solo CSS y nada hace esperar al alumno
+  // Un doble toque en «Comprobar» o «Continuar» caía también en el botón que aparece debajo y se saltaba un paso
+  const ultimoPaso = React.useRef(0);
   const next = () => {
+    if (Date.now() - ultimoPaso.current < 300) return;
+    ultimoPaso.current = Date.now();
     if (!feedback) anotar(step.type === "match" ? "ok" : "visto");
     if (step.type === "learn") setGanadas((g) => [...g, step.es]);
     setFeedback(null);
@@ -120,6 +124,7 @@ export function LessonPlayer({ lesson, onClose }) {
   };
 
   const check = () => {
+    ultimoPaso.current = Date.now();
     const res = checkAnswer(step, value);
     const vuelve = !res.ok && !retried.has(queue[pos]); // el primer fallo de un ejercicio lo devuelve al final de la cola
     // Progreso por destreza y cuaderno de errores

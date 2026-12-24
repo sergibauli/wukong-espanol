@@ -411,7 +411,9 @@ function Unidad({ numero, meta }) {
           </button>
         )}
       </div>
-      {sala && (
+      {/* Con enlace directo (?ver=…) se espera a que la dirección tenga su clase: ese cambio borraba la marca de la capa
+          y «atrás» desde un diálogo cerraba también la sala */}
+      {sala && params.get("clase") === String(clase) && (
         <SalaCapa sala={sala} nivel={meta.nivel} tapada={Boolean(lesson || dialog || playStory)} origen={origen} estados={estados} ancha={amplio} onCambiar={cambiar} rectDe={(id) => document.querySelector(`#tab-${id} .un34u-vano`)?.getBoundingClientRect() || null} onCerrada={() => setSala(null)}>
           {contenido}
         </SalaCapa>

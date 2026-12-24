@@ -397,7 +397,7 @@ html.wk-navidad .mk34-marca { overflow: visible; }
 .wkp__fila.on :is(small, .wkp__nivel) { color: #ffd9b0; }
 .wkp__fila.on .wkp__ic > :not(.mk34-nube) { transform: translateY(-4px); }
 .wkp__nada { margin: 0; padding: 28px 16px 24px; font-size: 14px; line-height: 1.5; color: #6b4a34; }
-.wkp__nada b { display: block; margin-bottom: 4px; font-size: 16px; color: var(--wkm-tinta); }
+.wkp__nada b { display: block; overflow-wrap: anywhere; margin-bottom: 4px; font-size: 16px; color: var(--wkm-tinta); }
 @media (max-width: 767px), (max-height: 500px) {
   .wkp { z-index: 2147480500; padding: calc(8px + env(safe-area-inset-top)) 0 0; }
   .wkp__caja { width: 100%; height: 100%; max-height: none; padding: 0 7px calc(7px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; transform-origin: 50% 100%; animation-name: mk34-paleta-sube; animation-duration: .56s; }

@@ -163,7 +163,7 @@ export function ReglaPalabras({ palabras, minimo, maximo, children }) {
           <i className="lleva" style={{ width: pct(palabras) }} />
         </div>
         {minimo > 0 && tono === "bien" && <b className="de34n-justo" lang="zh-CN" translate="no">好</b>}
-        {minimo > 0 && <em style={{ left: `calc((${pct(minimo)} + ${pct(maximo || minimo)}) / 2)` }}>{minimo}{maximo && maximo !== minimo ? `–${maximo}` : ""} <Zh>词</Zh></em>}
+        {minimo > 0 && <em style={{ left: `clamp(42px, (${pct(minimo)} + ${pct(maximo || minimo)}) / 2, 100% - 42px)` }}>{minimo}{maximo && maximo !== minimo ? `–${maximo}` : ""} <Zh>词</Zh></em>}
       </div>
       {children}
     </section>
