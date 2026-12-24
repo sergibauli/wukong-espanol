@@ -22480,7 +22480,7 @@ HABER的变位：
 • ¿Has visto la película?
 • Ella ha escrito una carta.
 • Hemos hecho la tarea.
-• El花瓶 se ha roto.
+• El jarrón se ha roto.
 
 📌 TRUCO PARA RECORDAR:
 La mayoría de los participios irregulares terminan en -to, -so, -cho:

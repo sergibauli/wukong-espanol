@@ -10,7 +10,7 @@ import { Bocadillo, GuiaBloques, NUM_ZH } from "../GuiaBloques.jsx";
 import { CabeceraCapitulo, Escena, Guia, Portada, portadaDe } from "../Portada.jsx";
 import { useLanguage } from "../../../lib/i18n.jsx";
 import { teoriaTraducida } from "../../../lib/traductorDom.js";
-import { BotonTraduccion } from "../Traduccion.jsx";
+import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
 import { PieSala } from "./PieSala.jsx";
 
 const desnudo = (s) => String(s).replace(/[«»"\s.¡!¿?]/g, "").toLowerCase();
@@ -35,11 +35,11 @@ function capitulosDe(original, punto, tr) {
   return lista.map((l, i) => ({ ...l, p: portadaDe(l), id: `${punto}-${i}`, num: i, ultima: i === lista.length - 1 }));
 }
 
-const Capitulo = React.memo(function Capitulo({ c, solo }) {
+const Capitulo = React.memo(function Capitulo({ c }) {
   const { p } = c;
   return (
     <section className="un34t-cap" data-cap={c.id} data-tipo={p.tipo} aria-label={p.titulo}>
-      {!(solo && c.primera && p.titulo === c.t.titulo) && <CabeceraCapitulo p={p} n={c.num} titulo={p.titulo === c.t.titulo ? null : p.titulo} />}
+      <CabeceraCapitulo p={p} n={c.num} titulo={p.titulo === c.t.titulo ? null : p.titulo} />
       <div className="gx-cuerpo" lang="es">
         {p.resto.length > 0 && <GuiaBloques bloques={p.resto} seccion={-1} enEjemplos={p.tipo === "frases"} />}
         {c.ejemplos?.length > 0 && (
@@ -71,6 +71,8 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
   const [k, setK] = React.useState(0); // capítulo que se está leyendo
   const [fin, setFin] = React.useState(false);
   const hilo = React.useRef(null);
+  const ancla = React.useRef(null); // lo primero que se ve, y a qué altura
+  const verZh = useVerTraduccion();
   const vistos = React.useRef(new Set()); // bloques que se han tenido delante
   const saltando = React.useRef(false); // un salto del índice pasa por delante de textos que no se leen
 
@@ -83,8 +85,11 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
     // El capítulo actual es el último cuyo comienzo ha pasado del primer tercio
     let n = 0;
     lista.forEach((x, i) => {
-      if (x.getBoundingClientRect().top < marco.top + marco.height * 0.34) n = i;
+      // El primer capítulo de un punto empieza en su portada
+      if ((caps[i].primera ? x.closest(".un34t-punto") : x).getBoundingClientRect().top < marco.top + marco.height * 0.34) n = i;
     });
+    const visible = [...el.querySelectorAll(".un34t-portada, .un34t-cap__cab, .gx-cuerpo > *")].find((x) => x.getBoundingClientRect().bottom > marco.top + 24);
+    ancla.current = visible ? { visible, y: visible.getBoundingClientRect().top } : null;
     const abajo = el.scrollHeight - el.clientHeight - el.scrollTop < 6;
     setFin(abajo);
     setK(abajo ? lista.length - 1 : n);
@@ -106,6 +111,11 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
     });
   };
   const marcados = React.useRef(new Set());
+  // Al enseñar u ocultar la traducción todo cambia de alto: lo que se estaba leyendo no se mueve
+  React.useLayoutEffect(() => {
+    const a = ancla.current;
+    if (a?.visible.isConnected) rollo.current.scrollTop += a.visible.getBoundingClientRect().top - a.y;
+  }, [verZh]);
   const mirarRef = React.useRef(mirar);
   mirarRef.current = mirar;
   React.useEffect(() => {
@@ -209,7 +219,7 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
                     </p>
                   )}
                   {suyos.map((x) => (
-                    <Capitulo key={x.id} c={x} solo={suyos.length === 1 || x.primera} />
+                    <Capitulo key={x.id} c={x} />
                   ))}
                 </article>
               );

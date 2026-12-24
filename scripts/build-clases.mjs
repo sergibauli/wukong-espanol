@@ -386,7 +386,7 @@ function clasesDeUnidad(u) {
     claseDePalabra[w] = [...Array(K).keys()].reduce((m, c) => (nota(c) > nota(m) ? c : m), 0);
   }
   // Una clase no se queda sin palabras que practicar: recibe las que también nombra su teoría o sus diálogos
-  const minimo = Math.min(4, Math.floor(V / K));
+  const minimo = Math.min(3, Math.floor(V / K));
   for (let c = 0; c < K; c++) {
     while (cuentaDe(c) < minimo) {
       const libres = vocab.map((_, w) => w).filter((w) => claseDePalabra[w] !== c && cuentaDe(claseDePalabra[w]) > minimo);
