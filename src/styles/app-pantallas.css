@@ -383,7 +383,6 @@ html.app-nativa .ap-seg__btn.on small { color: #6b4300; }
    respuestas grandes, «Comprobar» de 56 dp a lo ancho y hoja inferior verde/roja al corregir
    =================================================================================== */
 html.app-nativa.lp-abierta .bottom-nav,
-html.app-nativa.lp-abierta .mf { display: none !important; }
 html.app-nativa .lp-root .lp-top {
   display: flex;
   align-items: center;

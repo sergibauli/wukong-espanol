@@ -1,0 +1,58 @@
+/* ===== v34 · Transición entre pantallas =====
+   html[data-mk34="abre|cierra|der|izq|fundido"] solo mientras dura (lib/transicionPantallas.js).
+   El marco lleva nombre propio: se queda quieto encima y el contenido se mueve por debajo. */
+html[data-mk34] .wkm-lateral { view-transition-name: mk34-lateral; }
+html[data-mk34] .wkm-barra { view-transition-name: mk34-barra; }
+html[data-mk34] .light-top { view-transition-name: mk34-cabecera; }
+html[data-mk34].app-nativa .m3-nav, html[data-mk34]:not(.app-nativa) .bottom-nav { view-transition-name: mk34-nav; }
+html[data-mk34]::view-transition { pointer-events: none; background: #2b070d; }
+html[data-mk34]::view-transition-group(mk34-lateral), html[data-mk34]::view-transition-group(mk34-barra),
+html[data-mk34]::view-transition-group(mk34-cabecera), html[data-mk34]::view-transition-group(mk34-nav) { z-index: 3; animation-duration: .24s; }
+html[data-mk34]::view-transition-old(root), html[data-mk34]::view-transition-new(root) { mix-blend-mode: normal; animation: .34s cubic-bezier(.2, .8, .2, 1) both; }
+html[data-mk34]::view-transition-image-pair(root) { isolation: auto; }
+
+/* Entrar: la pantalla nueva crece desde la tarjeta tocada; la de antes se hunde detrás */
+html[data-mk34="abre"]::view-transition-new(root) { animation-name: mk34-crece; animation-duration: .42s; }
+html[data-mk34="abre"]::view-transition-old(root) { animation-name: mk34-hunde; animation-duration: .42s; }
+@keyframes mk34-crece { from { clip-path: var(--mk34-origen); opacity: 0; } 22% { opacity: 1; } to { clip-path: inset(0 round 0); opacity: 1; } }
+@keyframes mk34-hunde { to { transform: scale(.94); filter: brightness(.45); } }
+/* Volver: se recoge en ella */
+html[data-mk34="cierra"]::view-transition-old(root) { z-index: 2; animation-name: mk34-recoge; animation-duration: .38s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+html[data-mk34="cierra"]::view-transition-new(root) { animation-name: mk34-emerge; animation-duration: .38s; }
+@keyframes mk34-recoge { from { clip-path: inset(0 round 0); } 70% { opacity: 1; } to { clip-path: var(--mk34-origen); opacity: 0; } }
+@keyframes mk34-emerge { from { transform: scale(.94); filter: brightness(.45); } }
+/* Entre secciones: se deslizan en el orden del menú (a lo ancho en el móvil, a lo alto con menú lateral) */
+html[data-mk34] { --mk34-x: 30%; --mk34-y: 0; }
+html[data-mk34].marco-app { --mk34-x: 0; --mk34-y: 56px; }
+html[data-mk34="izq"] { --mk34-x: -30%; }
+html[data-mk34="izq"].marco-app { --mk34-x: 0; --mk34-y: -56px; }
+html:is([data-mk34="der"], [data-mk34="izq"])::view-transition-old(root) { animation-name: mk34-sale; animation-duration: .2s; }
+html:is([data-mk34="der"], [data-mk34="izq"])::view-transition-new(root) { animation-name: mk34-entra; }
+@keyframes mk34-sale { to { opacity: 0; transform: translate(calc(var(--mk34-x) * -.5), calc(var(--mk34-y) * -.5)); } }
+@keyframes mk34-entra { from { opacity: 0; transform: translate(var(--mk34-x), var(--mk34-y)); } }
+html[data-mk34="fundido"]::view-transition-old(root) { animation-name: mk34-fuera; animation-duration: .16s; }
+html[data-mk34="fundido"]::view-transition-new(root) { animation-name: mk34-dentro; }
+@keyframes mk34-fuera { to { opacity: 0; } }
+@keyframes mk34-dentro { from { opacity: 0; transform: scale(.985); } }
+
+/* Sin View Transitions: entrada en CSS de la pantalla nueva */
+.light-shell > main.app-pantalla { animation: mk34-llega .26s cubic-bezier(.2, .8, .2, 1) both; }
+html[data-nav="atras"] .light-shell > main.app-pantalla { animation-name: mk34-vuelve; }
+html[data-nav="pestana"] .light-shell > main.app-pantalla { animation-name: mk34-fundido; animation-duration: .18s; }
+.light-shell > main.app-pantalla[data-mk34] { animation: none !important; }
+@keyframes mk34-llega { from { opacity: 0; transform: translate3d(28px, 0, 0); } }
+@keyframes mk34-vuelve { from { opacity: 0; transform: translate3d(-28px, 0, 0); } }
+@keyframes mk34-fundido { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .light-shell > main.app-pantalla { animation: none !important; } }
+
+/* ---------- La sección tarda en llegar: hoja en blanco dentro del marco (el marco no se mueve ni se tapa) ---------- */
+.light-shell > main .carga-seccion { position: static; display: block; min-height: 60vh; padding: 16px; background: none; }
+.light-shell > main .carga-seccion > :not(.carga-esqueleto) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.light-shell > main .carga-esqueleto { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 1180px; margin: 0 auto; padding: 0; background: none; animation: mk34-fundido .3s .12s both; }
+.light-shell > main .carga-esqueleto::before, .light-shell > main .carga-esqueleto::after { content: none; }
+.light-shell > main .carga-esqueleto > i { display: block; width: auto; height: 132px; border-radius: 14px; background: linear-gradient(100deg, rgba(251, 241, 220, .13) 38%, rgba(255, 226, 150, .3) 50%, rgba(251, 241, 220, .13) 62%) 0 0 / 300% 100%; animation: mk34-brillo 1.5s linear infinite; }
+.light-shell > main .carga-esqueleto > i:first-child { grid-column: 1 / -1; width: auto; height: 190px; border-radius: 20px; }
+.light-shell > main .carga-esqueleto > i:nth-child(2) { width: auto; height: 132px; border-radius: 14px; }
+@keyframes mk34-brillo { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (max-width: 767px) { .light-shell > main .carga-esqueleto { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .light-shell > main .carga-esqueleto { animation: none; } .light-shell > main .carga-esqueleto > i { animation: none; } }
