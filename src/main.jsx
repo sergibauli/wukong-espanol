@@ -16,7 +16,6 @@ import "./styles/v12-unidad.css";
 import "./styles/v12-tutor-portada.css";
 import "./styles/v14-fix-nav.css";
 import "./styles/v20-fluidez.css";
-import "./styles/v13-pergamino.css";
 import "./styles/movil-marco.css";
 import "./styles/usabilidad.css";
 // La última: aspecto de app nativa (APK y app instalada)

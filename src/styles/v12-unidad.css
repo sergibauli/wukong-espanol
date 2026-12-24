@@ -28,16 +28,6 @@ html body .light-page .unit-page .unit-h2 small { font: 700 13px/1.35 var(--ui-f
 }
 
 /* ---------- Barra de pestañas (sticky): laca con filete dorado, objetivos de 44 px y desvanecido lateral ---------- */
-html body .light-page .unit-page .unit-jump.unit-jump--v11 {
-  padding: 6px !important; gap: 6px; scroll-snap-type: x proximity; scroll-padding: 0 12px;
-  box-shadow: 0 0 0 1.5px #f2c14e, 0 0 0 4px #5e0614, 0 0 0 5px rgba(242,193,78,.55), 0 10px 24px rgba(40,10,0,.35) !important;
-}
-html body .light-page .unit-page .unit-jump.unit-jump--v11 button { min-height: 40px; scroll-snap-align: start; font-size: 14px; letter-spacing: .01em; }
-html body .light-page .unit-page .unit-jump.unit-jump--v11 button:focus-visible { outline: 3px solid #f2c14e; outline-offset: 2px; }
-@media (max-width: 700px) {
-  html body .light-page .unit-page .unit-jump.unit-jump--v11 { -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent); border-radius: 22px; }
-  html body .light-page .unit-page .unit-jump.unit-jump--v11 button { min-height: 44px; padding: 8px 14px; }
-}
 
 /* =====================================================================
    GUÍA (GuideScroll): índice arriba, pergamino legible, fichas de conceptos
@@ -169,117 +159,28 @@ html body .light-page .unit-page .gd-ex small { color: #6e4f2f; }
 /* =====================================================================
    LECCIONES · HISTORIA · DIÁLOGOS
    ===================================================================== */
-html body .light-page .unit-page .unit-lessons { counter-reset: un-lec; gap: 14px; }
-html body .light-page .unit-page .unit-lessons .unit-lesson { position: relative; counter-increment: un-lec; min-height: 168px; }
-html body .light-page .unit-page .unit-lessons .unit-lesson::after {
-  content: counter(un-lec); position: absolute; top: 8px; left: 10px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  font: 900 12px var(--ui-display); color: #5e0614; background: radial-gradient(circle at 35% 30%, #fff6d0, #f2c14e 60%, #c8961e); box-shadow: 0 0 0 1.5px #5e0614;
-}
 /* Bloqueadas: atenuadas pero legibles (AA) */
-html body .light-page .unit-page .unit-lessons .unit-lesson.locked { filter: saturate(.35) brightness(.78) !important; }
-html body .light-page .unit-page .unit-lessons .unit-lesson.locked :is(b, small, em) { color: #f3ece0 !important; }
-html body .light-page .unit-page .unit-lessons .unit-lesson.current::before {
-  content: ""; position: absolute; inset: -6px; border-radius: 18px; pointer-events: none; border: 2px solid rgba(242,193,78,.85); animation: unLatido 2.2s ease-out infinite;
-}
 @keyframes unLatido { 0% { opacity: .9; transform: scale(.98); } 100% { opacity: 0; transform: scale(1.06); } }
-html body .light-page .unit-page .unit-lessons .unit-lesson b { font-size: 16px !important; }
 
 /* Historia */
-html body .light-page .unit-page .unit-story { position: relative; overflow: hidden; box-shadow: 0 0 0 1px #5e0614, inset 0 0 0 4px rgba(242,193,78,.35), 0 14px 30px rgba(110,10,20,.3) !important; }
-html body .light-page .unit-page .unit-story::after { content: ""; position: absolute; right: 92px; bottom: -10px; width: 120px; height: 140px; pointer-events: none; opacity: .95;
-  background: url("../../public/mono/saluda.webp") center bottom / contain no-repeat; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
-html body .light-page .unit-page .unit-story .unit-play { position: relative; z-index: 1; min-width: 64px; min-height: 64px; }
-@media (max-width: 760px) { html body .light-page .unit-page .unit-story::after { display: none; } }
 
 /* Diálogos: escenas de jade, título con aire */
-html body .light-page .unit-page .unit-dialogs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)) !important; gap: 14px; }
-html body .light-page .unit-page .unit-dialogs .unit-dialog { position: relative; min-height: 96px; padding: 14px 16px 14px 14px !important; gap: 14px;
-  box-shadow: 0 0 0 1px #0f3f3a, inset 0 0 0 3px rgba(242,193,78,.45), 0 10px 22px rgba(15,60,55,.28) !important; }
-html body .light-page .unit-page .unit-dialogs .unit-dialog b { font-size: 16.5px !important; line-height: 1.3; text-wrap: balance; }
-html body .light-page .unit-page .unit-dialogs .unit-dialog small { display: block; margin-top: 4px; font-size: 13.5px; color: #e2f6ef !important; }
-html body .light-page .unit-page .unit-dialog-faces { flex-shrink: 0; }
-html body .light-page .unit-page .unit-dialogs .unit-dialog > svg { flex-shrink: 0; box-sizing: content-box; padding: 10px; border-radius: 50%; color: #8f0c21 !important;
-  background: radial-gradient(circle at 35% 30%, #fff6d0, #f2c14e 60%, #c8961e); box-shadow: 0 0 0 1.5px #5e0614, 0 0 12px rgba(242,193,78,.6); }
-html body .light-page .unit-page .unit-dialogs .unit-dialog:focus-visible { outline: 3px solid #f2c14e; outline-offset: 3px; }
 
 /* =====================================================================
    EJERCICIOS · PRODUCCIÓN · JUEGOS · PALABRAS · PRACTICA MÁS
    ===================================================================== */
-html body .light-page .unit-page .unit-practice { padding: 20px !important; border-radius: 16px !important;
-  background: linear-gradient(rgba(255,252,243,.82), rgba(250,240,214,.82)), url("../../public/theme/papel.jpg") center / cover !important;
-  border: 1.5px solid #d9b465 !important; box-shadow: var(--un-filete), 0 12px 26px rgba(90,60,20,.16) !important; }
-html body .light-page .unit-page .unit-practice-types { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
-html body .light-page .unit-page .unit-ptype {
-  position: relative; min-height: 60px; padding: 10px 40px 10px 12px !important; border-radius: 12px !important; opacity: .72;
-  color: var(--un-tinta) !important; background: linear-gradient(#fffdf6, #f3e6c6) !important; border: 1.5px solid #d9c08a !important; border-bottom-width: 4px !important;
-  transition: opacity .2s, transform .15s, box-shadow .2s;
-}
-html body .light-page .unit-page .unit-ptype span { font-size: 15.5px; line-height: 1.25; }
-html body .light-page .unit-page .unit-ptype small { color: #6b4a2b !important; font-size: 12.5px !important; }
-html body .light-page .unit-page .unit-ptype::after {
-  content: ""; position: absolute; right: 10px; top: 50%; width: 22px; height: 22px; translate: 0 -50%; border-radius: 6px; border: 2px solid #c8a868; background: #fffaf0;
-}
-html body .light-page .unit-page .unit-ptype.on { opacity: 1; border-color: #c8961e !important; background: linear-gradient(#fffaea, #f8e3a8) !important; box-shadow: 0 0 0 2px rgba(242,193,78,.5), 0 6px 14px rgba(140,100,20,.18) !important; }
-html body .light-page .unit-page .unit-ptype.on::after { border-color: #8f0c21; background: #c8102e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff3d6' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E") center / 15px no-repeat; box-shadow: 0 0 0 1.5px #f2c14e; }
-html body .light-page .unit-page .unit-ptype:hover { transform: translateY(-2px); }
-html body .light-page .unit-page .unit-practice-go { min-height: 56px; margin-top: 10px; border-radius: 14px !important; font-size: 17px; letter-spacing: .02em; }
 /* «Practicar ahora»: jade imperial en lugar del verde lima */
-html body .light-page .unit-page .unit-practice-go:not(.unit-reto) { color: #fff6dc !important; background: linear-gradient(#3d9a6a, #2a7a4f 55%, #1d6339) !important; border: 2px solid #f2c14e !important; box-shadow: 0 0 0 1.5px #0f3f2a, 0 5px 0 #0f3f2a, 0 0 18px rgba(242,193,78,.35) !important; text-shadow: 0 1px 0 rgba(0,0,0,.3); }
-html body .light-page .unit-page .unit-practice-go.unit-reto { color: #fff3d6 !important; background: linear-gradient(#d42a3d, #a90f27 55%, #7d0a1d) !important; border: 2px solid #f2c14e !important; box-shadow: 0 0 0 1.5px #5e0614, 0 5px 0 #4a0410, 0 0 18px rgba(242,193,78,.35) !important; }
-html body .light-page .unit-page .unit-practice-go:disabled { opacity: .6; }
 
 /* Producción */
-html body .light-page .unit-page .unit-prod { gap: 18px; }
-html body .light-page .unit-page .unit-prod-task { padding: 20px 22px; border-radius: 14px; border-color: #d9b465; }
-html body .light-page .unit-page .unit-prod-task > p { font-size: 15.5px; line-height: 1.6; color: #2e1c0f; }
-html body .light-page .unit-page .unit-prod-task ul { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 6px; }
-html body .light-page .unit-page .unit-prod-task li { position: relative; padding: 6px 10px 6px 30px; border-radius: 8px; font-size: 14.5px; color: #3f2a17; background: rgba(242,193,78,.14); }
-html body .light-page .unit-page .unit-prod-task li::before { content: "✎"; position: absolute; left: 9px; top: 5px; color: #8f0c21; font-weight: 900; }
-html body .light-page .unit-page .unit-prod-task textarea { min-height: 150px; background: #fffdf6 repeating-linear-gradient(transparent 0 31px, rgba(200,150,30,.18) 31px 32px); line-height: 32px; padding-top: 6px; }
-html body .light-page .unit-page .unit-prod-task textarea:focus { outline: none; border-color: #c8102e; box-shadow: 0 0 0 3px rgba(200,16,46,.18); }
-html body .light-page .unit-page .unit-prod-foot span.ok { color: #1d6b37; }
-html body .light-page .unit-page .unit-prod-foot span.fuera { color: #a10e26; }
-html body .light-page .unit-page .unit-prod-task.oral { justify-content: flex-start; padding-top: 26px; }
-html body .light-page .unit-page .unit-prod-task.oral p { color: #2e1c0f; }
-html body .light-page .unit-page .unit-prod-task .oe-link { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
 
 /* Juegos */
-html body .light-page .unit-page .unit-games { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
-html body .light-page .unit-page .unit-game { min-height: 120px; border-radius: 14px !important; transition: transform .15s, box-shadow .2s; }
-html body .light-page .unit-page .unit-game:not(.gm-locked):hover { transform: translateY(-3px); box-shadow: 0 0 0 2px #f2c14e, 0 10px 20px rgba(110,80,30,.2) !important; }
-html body .light-page .unit-page .unit-game-icon { box-shadow: 0 0 0 2px #fff8e4, 0 0 0 3.5px #c8961e, 0 4px 8px rgba(0,0,0,.18); }
-html body .light-page .unit-page .unit-game b { color: #2e1c0f; }
 
 /* Palabras: tablillas de pergamino con sello, reverso de laca */
-html body .light-page .unit-page .unit-words { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); }
-html body .light-page .unit-page .unit-word { height: 112px; }
-html body .light-page .unit-page .unit-word .front, html body .light-page .unit-page .unit-word .back { border-radius: 12px; padding: 10px; }
-html body .light-page .unit-page .unit-word .front {
-  color: #2e1c0f; border: 1.5px solid #d9b465; background: linear-gradient(rgba(255,252,243,.9), rgba(246,234,206,.9)), url("../../public/theme/papel.jpg") center / cover;
-  box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 4px rgba(200,150,30,.4), 0 4px 0 #d2b273, 0 8px 14px rgba(110,80,30,.14);
-}
-html body .light-page .unit-page .unit-word .front::before { content: "词"; position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 4px;
-  font: 700 12px "STKaiti", "KaiTi", serif; color: #fff3d6; background: #c8102e; opacity: .85; }
-html body .light-page .unit-page .unit-word .front b { font: 800 18px/1.25 var(--ui-font); text-align: center; text-wrap: balance; }
-html body .light-page .unit-page .unit-word .front svg { box-sizing: content-box; padding: 6px; border-radius: 50%; color: #8f0c21; background: radial-gradient(circle at 35% 30%, #fff6d0, #f2c14e 60%, #c8961e); box-shadow: 0 0 0 1px #8a5a1e; }
-html body .light-page .unit-page .unit-word .back { color: #fff3d6; background: radial-gradient(120% 90% at 30% 0%, rgba(242,193,78,.25), transparent 60%), linear-gradient(160deg, #b3122e, #7d0a1d); border: 2px solid #f2c14e; box-shadow: 0 0 0 1px #5e0614, 0 8px 16px rgba(110,10,20,.3); }
-html body .light-page .unit-page .unit-word .back b { font: 700 22px "STKaiti", "KaiTi", var(--im-font-zh, serif); }
-html body .light-page .unit-page .unit-word .back small { font-size: 12.5px; line-height: 1.35; color: #ffe9c2; opacity: 1; text-align: center; }
-html body .light-page .unit-page .unit-word:hover .front { box-shadow: inset 0 0 0 3px #fffaf0, inset 0 0 0 4px rgba(200,150,30,.5), 0 0 0 2px rgba(242,193,78,.55), 0 4px 0 #d2b273, 0 10px 18px rgba(110,80,30,.2); }
-html body .light-page .unit-page .unit-word:focus-visible { outline: 3px solid #c8102e; outline-offset: 3px; border-radius: 12px; }
 
 /* Practica más */
-html body .light-page .unit-page .unit-more { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; }
-html body .light-page .unit-page .unit-more-card { min-height: 130px; border-radius: 14px !important; justify-content: center; transition: transform .15s, box-shadow .2s; }
-html body .light-page .unit-page .unit-more-card b { font-size: 16px; color: #2e1c0f; }
-html body .light-page .unit-page .unit-more-card:hover { transform: translateY(-3px); }
-html body .light-page .unit-page .unit-more-card.on { border-color: #c8102e !important; box-shadow: 0 0 0 2px #f2c14e, 0 0 0 4px #c8102e, 0 10px 22px rgba(110,10,20,.2) !important; }
-html body .light-page .unit-page .unit-extra { margin-top: 20px; }
-html body .light-page .unit-page .unit-nav-btn { min-height: 48px; display: inline-flex; align-items: center; color: #3b2416 !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  html body .light-page .unit-page .unit-lessons .unit-lesson.current::before { animation: none; opacity: .8; }
-  html body .light-page .unit-page :is(.gd-row, .gd-point, .gd-ex, .unit-ptype, .unit-game, .unit-more-card, .gd-visto) { transition: none; }
+  html body .light-page .unit-page :is(.gd-row, .gd-point, .gd-ex, .gd-visto) { transition: none; }
 }
 
 /* =====================================================================
@@ -288,40 +189,23 @@ html body .light-page .unit-page .unit-nav-btn { min-height: 48px; display: inli
 /* Respuesta: banda con sello, textos con contraste AA */
 .lp-root .lp-foot.ok, .lp-root .lp-foot.bad { animation: unSube .28s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes unSube { from { transform: translateY(24px); opacity: .4; } }
-.lp-root .lp-foot.ok .lp-feedback b { color: #14532d !important; font: 900 21px var(--ui-display); }
-.lp-root .lp-foot.bad .lp-feedback b { color: #8f0c21 !important; font: 900 21px var(--ui-display); }
-.lp-root .lp-foot.ok :is(.lp-solution, .lp-explain) { color: #1b4d2e !important; }
-.lp-root .lp-foot.bad :is(.lp-solution, .lp-explain) { color: #5e0614 !important; }
-.lp-root .lp-foot .lp-solution { display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 8px; font-size: 17px; background: rgba(255,252,243,.85); box-shadow: 0 0 0 1.5px #d9b465; }
-.lp-root .lp-foot .lp-explain { font-size: 14.5px; }
-.lp-root .lp-feedback { position: relative; }
-.lp-root .lp-foot:is(.ok, .bad) .lp-feedback::after {
-  position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; line-height: 1.05; white-space: pre; text-align: center;
-  font: 700 17px/1.05 "STKaiti", "KaiTi", serif; color: #fff3d6; border: 3px double #f2c14e; border-radius: 6px; transform: rotate(8deg);
-  box-shadow: 0 4px 10px rgba(0,0,0,.25); animation: lp-stamp .45s .1s cubic-bezier(.3,1.6,.5,1) both;
-}
-.lp-root .lp-foot.ok .lp-feedback::after { content: "正\A确"; background: #1d6339; }
-.lp-root .lp-foot.bad .lp-feedback::after { content: "再\A试"; background: #b3122e; }
-.lp-root .lp-foot:is(.ok, .bad) .lp-feedback > div { padding-right: 64px; }
 /* Remate derecho del botón: fijo (el brillo animado lo desplazaba sobre el texto) */
 .lp-root .lp-btn:not(.ghost)::after { animation: none !important; left: auto !important; right: -12px !important; top: 50% !important; bottom: auto !important; width: 22px !important; height: 22px !important; transform: none !important; z-index: 1; }
 /* Opciones corregidas: marca visible además del color */
-.lp-root :is(.lp-option, .lp-pic) { position: relative; }
-.lp-root :is(.lp-option, .lp-pic):is(.right, .wrong)::after {
+.lp-root :is(.lp-option) { position: relative; }
+.lp-root :is(.lp-option):is(.right, .wrong)::after {
   position: absolute; right: 12px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 900 16px var(--ui-font); color: #fff;
   box-shadow: 0 0 0 2px #f2c14e; animation: unPop .3s cubic-bezier(.3,1.6,.5,1) both;
 }
-.lp-root :is(.lp-option, .lp-pic).right::after { content: "✓"; background: #2f8f52; }
-.lp-root :is(.lp-option, .lp-pic).wrong::after { content: "✗"; background: #b3122e; }
+.lp-root :is(.lp-option).right::after { content: "✓"; background: #2f8f52; }
+.lp-root :is(.lp-option).wrong::after { content: "✗"; background: #b3122e; }
 .lp-root .lp-option.right { color: #14532d !important; } .lp-root .lp-option.wrong { color: #8f0c21 !important; }
 .lp-root .lp-option.matched { opacity: .55 !important; }
 @keyframes unPop { from { transform: scale(.2); opacity: 0; } }
 /* Botón fantasma («Saltar», «Salir») legible */
 .lp-root .lp-btn.ghost { color: #5e3a12 !important; background: linear-gradient(#fffaf0, #f3e3be) !important; border: 2px solid #c8961e !important; box-shadow: 0 4px 0 #a77a2a !important; }
-.lp-root .lp-zh { color: #6b4a2b; }
 
 /* Historia y diálogos: escena con medallones y bocadillos con cola */
-.lp-root.story .story-scene .lp-title { color: #3b2416; }
 .lp-root.story .story-narr { margin: 4px auto; max-width: 560px; padding: 10px 18px; border-radius: 10px; font-style: italic; font-size: 15.5px; color: #4a3020 !important;
   background: rgba(255,250,236,.75); box-shadow: 0 0 0 1px rgba(200,150,30,.45); }
 .lp-root.story .story-avatar { width: 76px; }
@@ -332,14 +216,10 @@ html body .light-page .unit-page .unit-nav-btn { min-height: 48px; display: inli
 .lp-root.story .story-bubble { max-width: min(80%, 560px); min-height: 48px; padding: 14px 44px 14px 18px; font-size: 17px; line-height: 1.5; text-align: left; color: #2e1c0f !important;
   background: linear-gradient(#fffdf6, #f8ecd0) !important; border: 2px solid #d9b465 !important; border-bottom-width: 4px !important; box-shadow: 0 6px 14px rgba(110,80,30,.14); }
 .lp-root.story .story-line.right .story-bubble { background: linear-gradient(#f1fbf5, #d8f0e2) !important; border-color: #7fbf98 !important; }
-.lp-root.story .story-bubble .lp-zh { display: block; margin-top: 4px; font-size: 15px; color: #6b4a2b; }
 .lp-root.story .story-spk { box-sizing: content-box; padding: 5px; border-radius: 50%; color: #8f0c21; background: radial-gradient(circle at 35% 30%, #fff6d0, #f2c14e 60%, #c8961e); top: 10px; right: 10px; }
 .lp-root.story .story-q { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 14px; border: 2px solid #d9b465 !important;
   background: linear-gradient(rgba(255,252,243,.92), rgba(250,240,214,.92)) !important; box-shadow: var(--un-filete), 0 10px 22px rgba(90,60,20,.16); }
-.lp-root.story .story-q .lp-eyebrow { align-self: flex-start; }
 .lp-root.story .story-q > b { font: 800 19px/1.35 var(--ui-display); color: #2e1c0f; }
-.lp-root.story .story-q > .lp-zh { text-align: left !important; }
-.lp-root.story .story-q .lp-options { margin-top: 6px; }
 .lp-root.story .story-moral { background: linear-gradient(#fffaf0, #fbefcf) !important; border: 2px solid #d9b465 !important; color: #2e1c0f; }
 .lp-root.story .story-moral small { color: #8f0c21; }
 @media (max-width: 520px) {
@@ -347,7 +227,7 @@ html body .light-page .unit-page .unit-nav-btn { min-height: 48px; display: inli
   .lp-root.story .story-bubble { font-size: 16px; max-width: 82%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lp-root .lp-foot.ok, .lp-root .lp-foot.bad, .lp-root .lp-foot:is(.ok, .bad) .lp-feedback::after, .lp-root :is(.lp-option, .lp-pic):is(.right, .wrong)::after { animation: none; }
+  .lp-root .lp-foot.ok, .lp-root .lp-foot.bad, .lp-root :is(.lp-option):is(.right, .wrong)::after { animation: none; }
 }
 
 /* =====================================================================
@@ -434,7 +314,6 @@ html body .light-page .unit-page .unit-nav-btn { min-height: 48px; display: inli
   .un-lc-texto p { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .un-lc-op, .un-lc-voz { transition: none; } .un-lc-op.mal { animation: none; } }
-@media (max-width: 520px) { .lp-root .lp-foot:is(.ok, .bad) .lp-feedback b { font-size: 17px !important; } .lp-root .lp-foot .lp-solution { font-size: 15.5px; } }
 
 /* =====================================================================
    LISTA DE UNIDADES (UnidadesPage): tarjetas de pergamino con filete

@@ -1,0 +1,125 @@
+/* v34 · Kahoot: concurso de palacio. Telón de seda, gong 3D, pregunta en pergamino y cuatro pulsadores de esmalte */
+.jp34-partida[data-juego="kahoot"] .jp34-partida__campo { container-type: size; }
+.jp34-kq { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 14px; min-height: 0; width: 100%; max-width: 760px; margin-inline: auto; }
+.jp34-kq__gong { position: relative; min-height: 0; }
+.jp34-kq__gong > .jp34-obj { position: absolute; inset: 0; }
+.jp34-kq__gong .tres-lienzo { mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+
+/* telón y foco */
+.jp34-plato { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(60% 36% at 50% 30%, rgba(255, 214, 130, 0.34), transparent 75%); }
+.jp34-plato i { position: absolute; top: 0; bottom: 0; width: 24%; background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 30%, rgba(8, 0, 16, 0.85)), repeating-linear-gradient(90deg, #35105e 0 3%, #7434b4 9%, #4b1c80 15%, #240842 21%, #35105e 24%); filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.7)); }
+.jp34-plato i:first-child { left: 0; clip-path: polygon(0 0, 100% 0, 78% 22%, 42% 46%, 30% 60%, 40% 100%, 0 100%); }
+.jp34-plato i:nth-child(2) { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 100%, 70% 60%, 58% 46%, 22% 22%); }
+.jp34-plato b { position: absolute; inset: 0; opacity: 0; transition: opacity 260ms ease; }
+.jp34-plato.is-bien b { opacity: 1; background: conic-gradient(from 158deg at var(--foco, 50%) -12%, transparent, rgba(255, 224, 138, 0.42) 10deg 34deg, transparent 44deg); mask-image: linear-gradient(180deg, #000 20%, transparent 78%); }
+.jp34-plato.is-mal b { opacity: 1; background: rgba(12, 0, 18, 0.55); }
+.jp34-plato.is-prisa b { background: radial-gradient(80% 70% at 50% 45%, transparent 40%, rgba(220, 20, 50, 0.6)); animation: jp34-prisa 1s ease-out infinite; }
+@keyframes jp34-prisa { 0% { opacity: 1; } 100% { opacity: 0.15; } }
+.jp34-kq__ultimos { position: absolute; inset: 0; display: grid; place-items: center; font: 900 min(150px, 34cqh)/1 Cinzel, serif; color: #fff3c6; text-shadow: 0 4px 0 #8f0c21, 0 0 34px #ff4c5e; pointer-events: none; animation: jp34-ultimo 1s cubic-bezier(0.1, 0.8, 0.3, 1) both; }
+@keyframes jp34-ultimo { 0% { transform: scale(2.1); opacity: 0; } 22% { transform: none; opacity: 1; } 70% { opacity: 0.85; } 100% { transform: scale(0.7); opacity: 0; } }
+
+/* pregunta */
+.jp34-kq__pregunta { position: relative; padding-top: 34px; perspective: 900px; transition: transform 240ms ease-in, opacity 240ms ease-in; }
+.jp34-kq__pregunta.is-fuera { transform: translateY(-30px); opacity: 0; }
+.jp34-kq .jp34-pista__papel { margin: 0 6px; min-height: 142px; padding: 42px 24px 12px; gap: 4px; }
+.jp34-kq .jp34-pista__papel strong { font: 700 clamp(19px, calc(330px / var(--largo)), 42px) / 1.25 STKaiti, KaiTi, "Noto Serif SC", serif; text-align: center; text-wrap: balance; }
+.jp34-kq .jp34-pista__papel small { font-size: 14px; font-weight: 600; color: #6d4a22; text-align: center; }
+.jp34-kq__solucion { display: grid; justify-items: center; gap: 2px; animation: jp34-gira-hoja 420ms cubic-bezier(0.3, 1.2, 0.5, 1); }
+.jp34-kq .jp34-kq__solucion strong { font-family: Cinzel, serif; color: #a50f25; }
+.jp34-kq__solucion span { font-size: 16px; font-weight: 600; text-align: center; }
+[data-estado="bien"] .jp34-kq__solucion strong, [data-estado="bien"] .jp34-kq__solucion small { color: #14532d; }
+@keyframes jp34-gira-hoja { from { transform: rotateX(-90deg); opacity: 0; } }
+/* reloj: moneda de bronce con aro de luz */
+.jp34-kq__reloj { --aro: #7fe0a4; position: absolute; z-index: 2; left: 50%; top: 0; display: grid; place-items: center; width: 72px; height: 72px; margin-left: -36px; border-radius: 50%; color: #3b1a10;
+  background: radial-gradient(circle at 36% 28%, #fff3c6, #f2c14e 46%, #b57f1c) content-box, conic-gradient(var(--aro) calc(var(--q) * 1turn), #2a0b40 0); padding: 7px; box-shadow: 0 0 0 2.5px #4a2406, 0 0 0 4.5px #e9bb55, 0 7px 14px rgba(0, 0, 0, 0.5); }
+.jp34-kq__reloj b { font-size: 29px; font-weight: 900; font-variant-numeric: tabular-nums; animation: jp34-cambia 260ms ease; }
+.jp34-kq__reloj.is-prisa { --aro: #ff4c5e; animation: jp34-apura 1s ease-in-out infinite; }
+@keyframes jp34-apura { 30% { transform: scale(1.09); } }
+[data-estado="bien"] .jp34-kq__reloj, [data-estado="mal"] .jp34-kq__reloj { --q: 1 !important; color: #fff; background: radial-gradient(circle at 36% 28%, #5fd08a, #1d7a45 60%, #0e4a28); animation: jp34-sella-reloj 420ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+[data-estado="mal"] .jp34-kq__reloj { background: radial-gradient(circle at 36% 28%, #ff7a80, #c0142f 55%, #7a0a1c); }
+@keyframes jp34-sella-reloj { from { transform: scale(1.9) rotate(-24deg); opacity: 0; } }
+
+/* pulsadores de esmalte en engaste de oro */
+.jp34-kq__pulsadores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-bottom: 8px; transition: transform 240ms ease-in, opacity 240ms ease-in; }
+.jp34-kq__pulsadores.is-fuera { transform: translateY(40px); opacity: 0; }
+.jp34-pulsador { --e: #c8102e; --o: #7d0820; --cl: #ff6a78; position: relative; display: grid; min-width: 0; min-height: clamp(104px, 18cqh, 150px); padding: 5px; border: 0; border-radius: 24px; color: #fff; font: inherit; cursor: pointer;
+  background: linear-gradient(145deg, #fff0b8, #d9a63c 30%, #8a5e10 60%, #f0cf78); box-shadow: 0 7px 0 #5a3a08, 0 16px 22px rgba(0, 0, 0, 0.5); animation: jp34-sube 380ms calc(var(--i) * 60ms) cubic-bezier(0.2, 0.9, 0.2, 1) backwards; }
+.jp34-pulsador[data-n="1"] { --e: #1c56c4; --o: #0b2c78; --cl: #6fa4ff; }
+.jp34-pulsador[data-n="2"] { --e: #a85c04; --o: #6a3602; --cl: #ffc05a; }
+.jp34-pulsador[data-n="3"] { --e: #15783f; --o: #0a4623; --cl: #62d493; }
+.jp34-pulsador__cara { position: relative; display: grid; grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 8px; min-width: 0; padding: 10px 10px 14px; border-radius: 19px; overflow: hidden; transform: translateY(-4px);
+  background: radial-gradient(90% 60% at 32% 8%, var(--cl), transparent 70%), radial-gradient(120% 90% at 50% 120%, var(--o), transparent 70%), var(--e); box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6), inset 0 -7px 10px rgba(0, 0, 0, 0.35), 0 6px 0 var(--o), 0 8px 10px rgba(0, 0, 0, 0.6); transition: transform 90ms ease, box-shadow 90ms ease, filter 200ms ease; }
+.jp34-pulsador__cara::before { content: ""; position: absolute; left: 7%; right: 7%; top: 4px; height: 34%; border-radius: 16px 16px 50% 50%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.03)); pointer-events: none; }
+.jp34-pulsador__forma { position: relative; width: 36px; height: 36px; fill: #fff8e6; stroke: #fff8e6; stroke-width: 3; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45)); }
+.jp34-pulsador__forma.is-marca { fill: none; stroke-width: 4; }
+.jp34-pulsador__texto { position: relative; max-width: 100%; font-size: clamp(15px, calc(300px / var(--largo)), 21px); line-height: 1.2; font-weight: 800; text-align: center; text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.55); overflow-wrap: break-word; text-wrap: balance; }
+.jp34-pulsador kbd { display: none; }
+.jp34-pulsador:hover:not(:disabled) .jp34-pulsador__cara { filter: brightness(1.1); }
+.jp34-pulsador:active:not(:disabled) .jp34-pulsador__cara, .jp34-pulsador:is(.is-mal, .is-apagado) .jp34-pulsador__cara { transform: translateY(3px); box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6), 0 0 0 var(--o); }
+.jp34-pulsador:disabled { cursor: default; }
+.jp34-pulsador.is-apagado .jp34-pulsador__cara { filter: saturate(0.35) brightness(0.55); }
+.jp34-pulsador.is-mal { animation: jp34-tiembla 420ms ease; }
+.jp34-pulsador.is-mal .jp34-pulsador__cara { --e: #6e1220; --o: #35060d; --cl: #a3303f; }
+.jp34-pulsador.is-bien { z-index: 2; background: linear-gradient(145deg, #fffbe4, #ffd75e 40%, #fff0b8); box-shadow: 0 7px 0 #8a5e10, 0 0 0 4px #ffe08a, 0 0 46px 8px rgba(255, 210, 92, 0.75); animation: jp34-acierta 620ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.jp34-pulsador.is-bien .jp34-pulsador__cara::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent); transform: skewX(-20deg); animation: jp34-brillo 800ms 200ms ease-in-out; }
+@keyframes jp34-acierta { 25% { transform: translateY(5px) scale(0.96); } 60% { transform: translateY(-7px) scale(1.05); } }
+@keyframes jp34-brillo { to { left: 130%; } }
+.jp34-kq-suma { position: fixed; left: 0; top: 0; z-index: 70; font: 900 40px/1 "Plus Jakarta Sans", sans-serif; color: #ffe08a; text-shadow: 0 2px 0 #6f4a0a, 0 0 18px rgba(0, 0, 0, 0.8); pointer-events: none; }
+[data-estado="cuenta"] .jp34-pulsador__forma { width: 52px; height: 52px; }
+
+@media (hover: hover) and (min-width: 1000px) {
+  .jp34-pulsador kbd { position: absolute; right: 10px; top: 9px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font: 800 15px/1 "Plus Jakarta Sans", sans-serif; background: rgba(0, 0, 0, 0.36); }
+}
+/* teléfono bajo o apaisado: el reloj pasa al borde izquierdo del pergamino */
+@media (max-width: 767px) and (max-height: 720px), (orientation: landscape) and (max-height: 520px) {
+  .jp34-kq { gap: 10px; }
+  .jp34-kq__pregunta { padding: 0 0 0 34px; }
+  .jp34-kq__reloj { left: 0; top: 50%; width: 60px; height: 60px; margin: -30px 0 0; padding: 6px; }
+  .jp34-kq__reloj b { font-size: 23px; }
+  .jp34-kq .jp34-pista__papel { min-height: 112px; padding: 8px 18px 8px 36px; }
+  .jp34-kq .jp34-pista__papel strong { font-size: clamp(17px, calc(280px / var(--largo)), 34px); }
+  .jp34-kq .jp34-pista__papel small { font-size: 13px; text-wrap: balance; }
+  .jp34-kq__solucion span { font-size: 14px; }
+  .jp34-pulsador { min-height: 96px; }
+  .jp34-pulsador__cara { gap: 5px; padding: 8px 8px 12px; }
+  .jp34-pulsador__forma { width: 26px; height: 26px; }
+}
+@media (min-width: 768px) and (min-height: 521px) {
+  .jp34-kq { gap: 22px; }
+  .jp34-kq .jp34-pista__papel { min-height: 170px; padding: 46px 40px 18px; }
+  .jp34-kq .jp34-pista__papel strong { font-size: clamp(26px, calc(560px / var(--largo)), 64px); }
+  .jp34-kq .jp34-pista__papel small { font-size: 17px; }
+  .jp34-kq__solucion span { font-size: 21px; }
+  .jp34-kq__pregunta { padding-top: 44px; }
+  .jp34-kq__reloj { width: 92px; height: 92px; margin-left: -46px; padding: 9px; }
+  .jp34-kq__reloj b { font-size: 38px; }
+  .jp34-kq__pulsadores { gap: 18px; }
+  .jp34-pulsador { min-height: clamp(130px, 16cqh, 180px); border-radius: 30px; padding: 7px; }
+  .jp34-pulsador__cara { border-radius: 24px; gap: 12px; }
+  .jp34-pulsador__forma { width: 46px; height: 46px; }
+  .jp34-pulsador__texto { font-size: clamp(19px, calc(460px / var(--largo)), 29px); }
+  .jp34-kq-suma { font-size: 58px; }
+}
+/* apaisado: gong a la izquierda, pregunta y pulsadores a la derecha */
+@media (min-width: 1000px) and (min-height: 521px) and (orientation: landscape), (orientation: landscape) and (max-height: 520px) {
+  .jp34-kq { grid-template: minmax(0, 1fr) auto auto minmax(0, 1fr) / minmax(0, 0.95fr) minmax(0, 1fr); gap: 0 36px; max-width: 1360px; }
+  .jp34-kq__gong { grid-row: 1 / -1; }
+  .jp34-kq__pregunta { grid-area: 2 / 2; }
+  .jp34-kq__pulsadores { grid-area: 3 / 2; margin-top: 30px; }
+  .jp34-plato { --foco: 27%; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .jp34-kq { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 0 12px; }
+  .jp34-kq__pulsadores { margin-top: 10px; }
+  .jp34-kq .jp34-pista__papel { min-height: 100px; }
+  .jp34-kq__pulsadores { gap: 10px; }
+  .jp34-pulsador { min-height: 88px; border-radius: 18px; }
+  .jp34-pulsador__cara { border-radius: 14px; gap: 4px; padding: 6px 8px 10px; }
+  .jp34-pulsador__forma { width: 24px; height: 24px; }
+  .jp34-pulsador__texto { font-size: clamp(14px, calc(300px / var(--largo)), 18px); }
+  [data-estado="cuenta"] .jp34-pulsador__forma { width: 40px; height: 40px; }
+}
+@media (min-width: 1000px) and (min-height: 800px) and (orientation: landscape) {
+  .jp34-kq .jp34-pista__papel { min-height: 220px; }
+  .jp34-pulsador { min-height: 176px; }
+}

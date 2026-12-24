@@ -13,7 +13,6 @@
 
 /* ---------- Objetivos táctiles de 44 px en partidas (teléfono) ---------- */
 @media (max-width: 1023px) {
-  .j3.j3.j3 .sp-pista { width: 44px; height: 44px; }
   .scr2-oir.scr2-oir { min-width: 44px; min-height: 44px; }
   .j3.j3 .uno-accion.uno-accion { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 }
@@ -96,10 +95,6 @@
   .ruta-layout > aside.ruta-side { content-visibility: auto; contain-intrinsic-size: auto 1480px; }
 }
 
-/* Elegir unidad: unidades que un juego no puede usar (p. ej. Pincel mágico sin palabras dibujables) */
-.jeu .jeu-tablilla.is-bloqueada { opacity: 0.55; filter: grayscale(0.6); cursor: not-allowed; }
-.jeu .jeu-tablilla.is-bloqueada .jeu-tablilla__jugar { display: none; }
-.jeu .jeu-tablilla__bloq { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: #ffd76a; }
 .pm-modo:disabled { opacity: 0.5; filter: grayscale(0.5); cursor: not-allowed; }
 
 /* ---------- Juegos 3D (Ruleta, Ahorcado, Kahoot, Memory, Sopa, Palabra desordenada, UNO): suelo sin repintar ----------
@@ -164,9 +159,6 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
 }
 
 /* Lección: «Salir» (42 px) y «Escuchar» de las preguntas (39–40 px) a 44 px de zona táctil */
-.lp-root .lp-close.lp-close { width: 44px; height: 44px; }
-.lp-root .ej-oir, .lp-root .ej-gong__btn { min-width: 44px; min-height: 44px; }
-.lp-root .ej-pista-btn { min-height: 44px; }
 
 /* Sala de examen y Mi progreso en pantallas táctiles: navegación entre preguntas, tamaño de letra y filtros a 44 px */
 @media (pointer: coarse) {
@@ -188,7 +180,6 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
   .dx-buscar.dx-buscar input { min-height: 0; }
   .dx-sorpresa.dx-sorpresa { min-width: 44px; }
   main input[type="search"], main input[placeholder^="Buscar"] { min-height: 44px; }
-  .ud-btn-laca.ud-btn-laca { min-height: 44px; }
 }
 
 /* ---------- Elegir unidad de un juego · móvil en horizontal (844×390) ----------

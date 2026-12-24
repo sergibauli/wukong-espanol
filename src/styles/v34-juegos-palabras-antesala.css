@@ -1,0 +1,174 @@
+/* v34 · Antesala de los juegos: el objeto del juego ante la puerta de la luna, abierta al mundo de la unidad */
+html.jp34-antesala .app-stage.app-stage { margin: 0; min-height: 0; }
+html.jp34-antesala .app-stage .min-h-screen { min-height: 0 !important; }
+html.jp34-antesala body .light-page main.app-pantalla { padding-bottom: 0; }
+html.jp34-antesala body { padding-bottom: 0; }
+
+.jp34-ante {
+  --luz: #a3203a; --pared: #4a0a18; --hondo: #1d0409; --abajo: 0px;
+  position: relative; isolation: isolate; box-sizing: border-box; overflow: hidden;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  height: calc(100dvh - var(--abajo)); min-height: 560px;
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left));
+  color: #fff6e0; font-family: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif;
+  background:
+    radial-gradient(75% 48% at 50% 36%, color-mix(in srgb, var(--luz) 85%, transparent), transparent 75%),
+    linear-gradient(180deg, var(--pared), var(--hondo) 88%);
+}
+.jp34-ante[data-juego="ruleta"] { --luz: #b0263f; --pared: #560d20; --hondo: #21050c; }
+.jp34-ante[data-juego="ahorcado"] { --luz: #2f5aa8; --pared: #142654; --hondo: #070d22; }
+.jp34-ante[data-juego="memory"] { --luz: #1c7a58; --pared: #0c3c2c; --hondo: #041610; }
+.jp34-ante[data-juego="sopa"] { --luz: #2b7f8c; --pared: #0f3d47; --hondo: #04171c; }
+.jp34-ante[data-juego="scramble"] { --luz: #b5702f; --pared: #55300f; --hondo: #1e0f04; }
+.jp34-ante[data-juego="kahoot"] { --luz: #7a3bb5; --pared: #351458; --hondo: #120520; }
+.jp34-ante[data-juego="teatro"] { --luz: #c02a26; --pared: #5a0c10; --hondo: #1f0304; }
+.jp34-ante[data-juego="mapa"] { --luz: #4d8c3f; --pared: #1d4420; --hondo: #08180a; }
+/* muro: celosía muy tenue, solo para que la pared tenga materia */
+.jp34-ante::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.07; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23ffe9b0' stroke-width='1.5'%3E%3Cpath d='M28 0v14M28 42v14M0 28h14M42 28h14M14 14h28v28H14zM21 21h14v14H21zM0 0l14 14M56 0L42 14M0 56l14-14M56 56L42 42'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(180deg, #000, transparent 75%);
+}
+.jp34-ante__barra { display: flex; justify-content: space-between; position: relative; z-index: 3; }
+.jp34-redondo {
+  display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%;
+  color: #fff6e0; background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 233, 176, 0.28); cursor: pointer;
+  transition: transform 140ms ease, background 140ms ease;
+}
+.jp34-redondo:hover { background: rgba(0, 0, 0, 0.5); }
+.jp34-redondo:active { transform: scale(0.92); }
+.jp34-ante :is(a, button):focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+
+/* --- escena --- */
+.jp34-ante__escena { position: relative; min-height: 0; margin: -34px -16px 0; container-type: size; }
+.jp34-luna {
+  --d: min(86cqw, 92cqh);
+  position: absolute; left: 50%; top: 50%; width: var(--d); height: var(--d); translate: -50% -50%; border-radius: 50%;
+  background: conic-gradient(from 210deg, #7a5410, #f6d987 12%, #b27c1c 26%, #ffedb8 40%, #96660f 55%, #f2c14e 70%, #7a5410 84%, #e9c266 94%, #7a5410);
+  box-shadow: 0 0 0 calc(var(--d) * 0.035) color-mix(in srgb, var(--pared) 70%, #000), 0 0 0 calc(var(--d) * 0.042) rgba(242, 193, 78, 0.45), 0 30px 70px rgba(0, 0, 0, 0.55);
+}
+.jp34-luna__vista { position: absolute; inset: calc(var(--d) * 0.014); border-radius: 50%; overflow: hidden; background: #123; animation: jp34-aparece 420ms ease both; }
+.jp34-luna__vista > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* el mundo queda en penumbra: el protagonista es el objeto */
+.jp34-luna__vista::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 46%, transparent 30%, rgba(10, 2, 6, 0.5) 100%), linear-gradient(180deg, rgba(10, 2, 6, 0.1) 40%, color-mix(in srgb, var(--hondo) 88%, transparent));
+  box-shadow: inset 0 calc(var(--d) * 0.03) calc(var(--d) * 0.07) rgba(0, 0, 0, 0.65);
+}
+.jp34-ante__objeto { position: absolute; inset: 0; transition: transform 340ms cubic-bezier(0.5, 0, 0.8, 0.4), opacity 340ms ease; }
+.jp34-ante__objeto > * { width: 100%; height: 100%; }
+.jp34-ante__sello {
+  display: grid; place-items: center; min-width: 1.5em; padding: 0.14em 0.2em; border-radius: 0.2em; font: 700 min(30cqw, 34cqh) / 1.2 "STKaiti", "KaiTi", "Noto Serif SC", serif;
+  color: #ffe9b0; background: linear-gradient(160deg, #d8203a, #7d0a1c); box-shadow: 0 0 0 4px #c8961e, 0 0.12em 0 #4a0410, 0 0.25em 0.4em rgba(0, 0, 0, 0.5);
+}
+
+/* --- datos y acciones --- */
+.jp34-ante__datos { position: relative; z-index: 2; display: grid; gap: 12px; width: 100%; max-width: 520px; margin: 0 auto; }
+.jp34-ante__titulo { text-align: center; }
+.jp34-ante h1 { margin: 0; font: 700 clamp(26px, 7.4vw, 34px) / 1.12 "Cinzel", "Times New Roman", serif; color: #ffe9b0; text-wrap: balance; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+.jp34-ante__zh { margin: 2px 0 0; font-size: 17px; font-weight: 600; letter-spacing: 0.16em; text-indent: 0.16em; color: #f2c14e; }
+.jp34-ante__desc { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: #fbeccb; text-wrap: balance; }
+.jp34-ante__desc span { display: block; font-size: 14px; color: #eacfa0; }
+.jp34-aviso { margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; color: #4a0712; background: #ffe3d6; border-left: 4px solid #c8102e; }
+.jp34-unidad {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; font: inherit; color: #3b2416; cursor: pointer;
+  background: linear-gradient(180deg, #fff9ea, #f6e6c2); border: 0; border-radius: 16px; box-shadow: 0 1px 0 #fff inset, 0 10px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.jp34-unidad:hover { box-shadow: 0 1px 0 #fff inset, 0 14px 30px rgba(0, 0, 0, 0.45); }
+.jp34-unidad:active { transform: scale(0.985); }
+main.game-bg .jp34-ante .jp34-unidad__sello { color: #fff4d2; }
+.jp34-unidad__sello { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; font: 700 21px/1 "Cinzel", serif; color: #fff4d2; background: linear-gradient(155deg, #d8203a, #8f0c21); box-shadow: inset 0 0 0 2px rgba(255, 224, 138, 0.55); }
+.jp34-unidad__txt { display: grid; min-width: 0; }
+.jp34-unidad__txt small { font-size: 13px; color: #7a4a22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jp34-unidad__txt b { font-size: 16px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.jp34-unidad__txt i { font-style: normal; font-size: 14px; color: #8f0c21; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jp34-unidad__cambiar { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: #8f0c21; }
+.jp34-unidad__cambiar { text-align: center; line-height: 1.3; }
+.jp34-unidad__cambiar i { display: block; font-style: normal; font-weight: 500; }
+.jp34-ante__meta { margin: -4px 0 0; text-align: center; font-size: 13.5px; color: #f1dcb0; }
+.jp34-ante__meta b { color: #ffe08a; }
+.jp34-ante__acciones { display: grid; gap: 4px; }
+.jp34-jugar {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 0 24px; border: 0; border-radius: 18px; cursor: pointer;
+  font: 800 21px/1 "Plus Jakarta Sans", "PingFang SC", sans-serif; color: #4a0712;
+  background: linear-gradient(180deg, #ffeaa6, #f2c14e 48%, #dba329); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 5px 0 #8a5a0c, 0 16px 30px rgba(0, 0, 0, 0.42);
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+.jp34-jugar i { font-style: normal; font-weight: 700; margin-left: 4px; }
+.jp34-jugar:hover { filter: brightness(1.05); }
+.jp34-jugar:active, .is-saliendo .jp34-jugar { transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 1px 0 #8a5a0c, 0 6px 14px rgba(0, 0, 0, 0.4); }
+.jp34-todas { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 6px; padding: 0 12px; font: 600 15px/1.2 "Plus Jakarta Sans", "PingFang SC", sans-serif; color: #ffe9b0; background: none; border: 0; border-radius: 12px; cursor: pointer; }
+.jp34-todas i { font-style: normal; color: #f1dcb0; }
+.jp34-todas:hover { background: rgba(255, 233, 176, 0.1); }
+.jp34-todas:active { background: rgba(255, 233, 176, 0.18); }
+
+/* al arrancar, la cámara cruza la puerta */
+.is-saliendo .jp34-ante__objeto { transform: scale(1.25); opacity: 0; }
+.jp34-luna { transition: scale 340ms cubic-bezier(0.5, 0, 0.8, 0.4); }
+.is-saliendo .jp34-luna { scale: 1.5; }
+@keyframes jp34-aparece { from { opacity: 0; } to { opacity: 1; } }
+
+/* --- teléfono: la barra superior se aparta (el juego tiene su «volver»); la de abajo se queda --- */
+@media (max-width: 767px) {
+  html.jp34-antesala body .light-page.light-page .light-top { display: none !important; } /* modern.css la fuerza con !important */
+  .jp34-ante { --abajo: calc(80px + env(safe-area-inset-bottom)); }
+  .jp34-ante__desc span { display: inline; }
+}
+@media (max-width: 767px) and (max-height: 760px) {
+  .jp34-ante { min-height: 500px; padding-bottom: 10px; }
+  .jp34-ante__datos { gap: 8px; }
+  .jp34-ante__desc { display: none; }
+  .jp34-ante h1 { font-size: 24px; }
+  .jp34-jugar { min-height: 54px; }
+}
+/* --- tableta vertical --- */
+@media (min-width: 768px) {
+  .jp34-ante { padding: 20px 28px 32px; }
+  .jp34-ante__escena { margin: -48px -28px 0; }
+  .jp34-ante h1 { font-size: 44px; }
+  .jp34-ante__zh { font-size: 22px; }
+  .jp34-ante__desc { font-size: 17px; }
+  .jp34-ante__desc span { font-size: 16px; }
+  .jp34-ante__datos { gap: 16px; }
+  .jp34-unidad { padding: 14px 16px; }
+  .jp34-unidad__sello { width: 56px; height: 56px; font-size: 24px; }
+  .jp34-unidad__txt b { font-size: 18px; }
+  .jp34-unidad__txt i { font-size: 15px; }
+  .jp34-ante__meta { font-size: 15px; }
+  .jp34-jugar { min-height: 68px; font-size: 23px; }
+}
+/* --- PC y tableta apaisada: objeto a la izquierda, decisión a la derecha --- */
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 520px) {
+  .jp34-ante {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1.35fr) minmax(320px, 1fr); column-gap: clamp(20px, 4vw, 72px); padding-right: clamp(24px, 5vw, 88px); min-height: 0;
+    background: radial-gradient(48% 70% at 34% 50%, color-mix(in srgb, var(--luz) 85%, transparent), transparent 78%), linear-gradient(180deg, var(--pared), var(--hondo) 92%);
+  }
+  .jp34-ante__barra { grid-column: 1 / -1; }
+  .jp34-ante__escena { grid-row: 2; margin: -48px 0 0; }
+  .jp34-ante__datos { grid-row: 2; grid-column: 2; align-self: center; margin: -48px 0 0; max-width: 480px; gap: 18px; }
+  .jp34-ante__titulo { text-align: left; margin-bottom: 8px; }
+  .jp34-ante h1 { font-size: clamp(30px, 3.7vw, 58px); }
+  .jp34-ante__zh { text-indent: 0; margin-top: 8px; }
+  .jp34-ante__desc { margin-top: 14px; text-wrap: pretty; }
+  .jp34-ante__desc span { display: block; }
+  .jp34-ante__meta { text-align: left; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .jp34-ante { --abajo: 0px; min-height: 320px; }
+  .jp34-ante__datos { gap: 8px; margin: 0; }
+  .jp34-ante__desc { display: none; }
+  .jp34-ante__meta { margin: 0; font-size: 13px; }
+  .jp34-ante h1 { font-size: 24px; }
+  .jp34-unidad { padding-block: 6px; }
+  .jp34-unidad :is(small, b, i) { white-space: normal; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: none; }
+  .jp34-unidad b { font-size: 15px; line-height: 1.25; }
+  .jp34-unidad i { font-size: 13px; }
+  .jp34-unidad__cambiar > span { position: absolute; clip-path: inset(50%); }
+  .jp34-jugar { min-height: 50px; }
+  html.jp34-antesala body .light-page.light-page .light-top { display: none !important; } /* modern.css la fuerza con !important */
+}
+@media (prefers-reduced-motion: reduce) {
+  .jp34-luna__vista { animation: none; }
+  .jp34-ante * { transition: none !important; }
+}

@@ -1,0 +1,111 @@
+/* v34 · Palabra desordenada: imprenta del palacio (caja de tipos de madera, componedor de latón y prueba en papel) */
+.jp34-imp { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: 12px; width: 100%; max-width: 860px; margin-inline: auto; padding-top: 12px; min-height: 0; }
+
+/* hoja: significado lacrado → prueba impresa */
+.jp34-imp__hoja { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 104px; padding: 12px 16px 12px 20px; border-radius: 4px; color: #3b1a10; background: radial-gradient(120% 100% at 30% 0, #fffaf0, transparent 70%), repeating-linear-gradient(92deg, rgba(150, 110, 50, 0.05) 0 1px, transparent 1px 7px), #f7ebcf; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4), inset 0 0 0 6px #f7ebcf, inset 0 0 0 7.5px rgba(179, 18, 47, 0.55); animation: jp34-hoja 460ms cubic-bezier(0.2, 0.9, 0.2, 1); }
+@keyframes jp34-hoja { from { transform: translateY(-40px) rotate(-1.5deg); opacity: 0; } }
+.jp34-imp__lacre { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.jp34-partida .jp34-imp .jp34-imp__lacre > i { flex: none; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%; font: 700 28px/1 STKaiti, KaiTi, "Noto Serif SC", serif; color: #ffd9c9; text-shadow: 0 -1px 0 #5a0412; background: radial-gradient(circle at 34% 28%, #ff6a70, #c0142f 42%, #7a0a1c 82%); box-shadow: inset 0 0 0 5px rgba(90, 4, 18, 0.35), 0 5px 9px rgba(0, 0, 0, 0.35); transition: transform 160ms ease; }
+.jp34-imp__lacre:hover i { transform: rotate(-8deg) scale(1.05); }
+.jp34-imp__lacre:active i { transform: scale(0.92); }
+.jp34-imp__lacre b { display: block; font-size: 18px; }
+.jp34-imp__lacre small { font-size: 14px; color: #8f0c21; }
+:is(.jp34-componedor, .jp34-caja) button { color: #8f0c21; } /* la letra hereda del botón (regla general de los juegos) */
+.jp34-imp__significado { margin: 0; animation: jp34-sube 300ms ease; }
+.jp34-imp__significado small { display: block; font-size: 13px; font-weight: 600; color: #6d4a22; }
+.jp34-imp__significado b { font: 700 34px/1.2 STKaiti, KaiTi, "Noto Serif SC", serif; }
+.jp34-imp__prueba { position: relative; display: grid; gap: 2px; }
+.jp34-imp__prueba strong { font: 700 clamp(24px, 7vw, 38px) / 1.15 Cinzel, serif; color: #a50f25; overflow-wrap: anywhere; clip-path: inset(0); animation: jp34-imprime 620ms 120ms cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+.jp34-imp__prueba span { font-size: 17px; font-weight: 600; color: #3b1a10; }
+@keyframes jp34-imprime { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes jp34-sella { from { transform: rotate(8deg) scale(2.4); opacity: 0; } }
+
+/* tipo móvil de madera de peral */
+.jp34-tipo { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 7px; font: 700 var(--letra) / 1 Cinzel, serif; color: #8f0c21; text-shadow: 0 1.5px 0 rgba(255, 236, 196, 0.85), 0 -1px 1px rgba(60, 10, 10, 0.5);
+  background: radial-gradient(90% 60% at 30% 12%, rgba(255, 248, 225, 0.75), transparent 70%), repeating-linear-gradient(97deg, rgba(122, 70, 24, 0.17) 0 1.5px, transparent 1.5px 5px, rgba(122, 70, 24, 0.09) 5px 6px, transparent 6px 11px), linear-gradient(180deg, #efcf96, #d6a762);
+  box-shadow: inset 0 2px 0 #fbe6bd, inset 0 -2px 0 rgba(110, 60, 18, 0.35), inset 2px 0 0 rgba(255, 240, 205, 0.5), inset -2px 0 0 rgba(110, 60, 18, 0.2), 0 var(--canto) 0 #8a5522, 0 var(--canto) 0 1px #6b3f17, 0 calc(var(--canto) + 7px) 12px rgba(0, 0, 0, 0.45); }
+
+/* componedor de latón */
+.jp34-componedor { padding: 14px 14px 20px; border-radius: 12px; background: linear-gradient(180deg, #fff0b8, #e0b04a 9%, #b07f22 52%, #8a5e10 88%, #e6bd5e 96%, #6f4a0a); box-shadow: 0 12px 22px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 246, 208, 0.5); }
+.jp34-componedor__canal { --letra: min(32px, calc(68cqw / var(--n))); --canto: 5px; container-type: inline-size; display: flex; justify-content: center; gap: 4px; min-height: 64px; padding: 6px 6px 11px; border-radius: 7px; background: linear-gradient(180deg, #2a1206, #4a240e); box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 224, 138, 0.4); }
+.jp34-componedor button { position: relative; flex: 1 1 0; max-width: 56px; min-width: 0; height: 58px; padding: 0; border: 0; border-radius: 7px; background: rgba(0, 0, 0, 0.24); box-shadow: inset 0 0 0 1.5px rgba(255, 224, 138, 0.28); font: inherit; cursor: pointer; }
+.jp34-componedor .jp34-tipo { position: relative; }
+.jp34-componedor button[data-dado] { color: #14532d; }
+.jp34-imp[data-fase="correct"] .jp34-componedor .jp34-tipo { animation: jp34-ola 560ms calc(var(--i) * 45ms) cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+.jp34-imp__aviso { min-height: 22px; }
+
+/* caja de tipos */
+.jp34-caja { --letra: 38px; --canto: 8px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 16px 12px; min-height: 0; padding: 18px 12px 24px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), transparent 26%), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 9px, rgba(255, 200, 130, 0.05) 9px 10px, transparent 10px 17px), #55290f;
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.65), 0 0 0 7px #7c451b, 0 0 0 8.5px #c08a45, 0 0 0 10px #3a1c09, 0 18px 30px rgba(0, 0, 0, 0.4); margin: 8px 10px 12px; }
+.jp34-caja button { width: clamp(56px, 18vw, 74px); height: clamp(64px, 20.5vw, 86px); padding: 0; border: 0; border-radius: 8px; background: rgba(0, 0, 0, 0.28); cursor: pointer; transform: rotate(var(--g)); animation: jp34-cae 420ms calc(var(--i) * 34ms) cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
+@keyframes jp34-cae { from { transform: translateY(-70px) rotate(14deg); opacity: 0; } }
+.jp34-caja .jp34-tipo { transition: transform 110ms ease, box-shadow 110ms ease; }
+.jp34-caja button:hover:not(:disabled) .jp34-tipo { transform: translateY(-5px); }
+.jp34-caja button:active:not(:disabled) .jp34-tipo { transform: translateY(5px); --canto: 3px; }
+.jp34-caja button:disabled { cursor: default; }
+.jp34-caja .is-usado .jp34-tipo { visibility: hidden; }
+.jp34-caja__mono { display: flex; align-items: center; justify-content: center; gap: 4px; animation: jp34-sube 420ms cubic-bezier(0.2, 1.2, 0.4, 1); }
+.jp34-caja__mono img { width: clamp(120px, 38vw, 190px); max-height: 100%; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.5)); }
+.jp34-caja__mono p { margin: 0; padding: 12px 16px; border-radius: 18px 18px 18px 4px; font-size: 16px; line-height: 1.4; font-weight: 700; color: #3b1a10; background: #fffaf0; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35); }
+.jp34-caja__mono p span { display: block; font-size: 15px; font-weight: 600; color: #8f0c21; }
+
+/* prensa: plancha de latón con husillo; el papel recibe la tinta y se levanta */
+.jp34-prensa { container-type: size; position: relative; display: grid; place-items: center; min-height: 0; perspective: 900px; }
+.jp34-prensa__papel { position: relative; box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: 8px; width: min(100%, 640px); height: min(100%, 340px); padding: 14px 18px; text-align: center; color: #3b1a10; background: radial-gradient(120% 100% at 30% 0, #fffdf6, transparent 70%), repeating-linear-gradient(92deg, rgba(150, 110, 50, 0.06) 0 1px, transparent 1px 7px), #f8edd3; box-shadow: 0 22px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 8px #f8edd3, inset 0 0 0 9.5px rgba(179, 18, 47, 0.5); animation: jp34-papel 1250ms cubic-bezier(0.3, 0.9, 0.3, 1) both; }
+@keyframes jp34-papel { 0%, 46% { transform: translateY(16%) rotateX(58deg) scale(0.86); } 80% { transform: translateY(-3%) rotateX(-7deg) scale(1.03); } 100% { transform: none; } }
+.jp34-prensa__papel strong { font: 700 min(72px, 25cqh, calc(128cqw / var(--l))) / 1.08 Cinzel, serif; color: #a50f25; text-shadow: 0 1px 0 #fff, 0 -1px 1px rgba(80, 0, 10, 0.45); text-wrap: balance; animation: jp34-tinta 1ms 430ms both; }
+.jp34-prensa__papel span { font: 700 clamp(22px, 3vw, 32px)/1.2 STKaiti, KaiTi, "Noto Serif SC", serif; animation: jp34-sube 360ms 900ms ease backwards; }
+.jp34-prensa__papel p { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0; }
+.jp34-prensa__papel i { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border: 3px solid #c8102e; border-radius: 8px; font: 700 30px/1 STKaiti, KaiTi, "Noto Serif SC", serif; color: #c8102e; transform: rotate(-9deg); animation: jp34-sella 380ms 1250ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+@keyframes jp34-tinta { from { opacity: 0; } to { opacity: 1; } }
+.jp34-prensa__plancha { position: absolute; z-index: 2; left: 50%; bottom: 8%; width: min(86%, 500px); height: 62px; margin-left: calc(min(86%, 500px) / -2); pointer-events: none; animation: jp34-plancha 1000ms cubic-bezier(0.6, 0, 0.7, 1) both; }
+.jp34-prensa__plancha b { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(180deg, #fff0b8, #e0b04a 12%, #a8781f 60%, #6f4a0a); box-shadow: inset 0 0 0 2px rgba(255, 246, 208, 0.5), 0 20px 30px rgba(0, 0, 0, 0.6); }
+.jp34-prensa__plancha u { position: absolute; left: 50%; bottom: 100%; width: 40px; height: 460px; margin-left: -20px; background: repeating-linear-gradient(172deg, #7d0a1c 0 7px, #d8304a 7px 11px, #5e0714 11px 15px); box-shadow: inset 9px 0 10px -6px rgba(255, 200, 190, 0.5), inset -9px 0 10px -4px rgba(0, 0, 0, 0.6); }
+@keyframes jp34-plancha { 0% { transform: translateY(-420px); } 40% { transform: none; animation-timing-function: ease-out; } 46% { transform: translateY(-7px); } 52% { transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6); } 100% { transform: translateY(-460px); visibility: hidden; } }
+.jp34-imp:is([data-fase="correct"], [data-fase="won"]) .jp34-caja { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 14px; overflow: hidden; }
+.jp34-imp[data-fase="correct"] .jp34-componedor { animation: jp34-golpe 420ms 400ms ease; }
+@keyframes jp34-golpe { 25% { transform: translateY(6px); } 60% { transform: translateY(-3px); } }
+
+.jp34-imp__acciones { display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 10px; }
+.jp34-imp__acciones .jp34-accion { min-height: 58px; padding: 0 10px; }
+.jp34-imp__acciones > :only-child { grid-column: 1 / -1; }
+
+@media (min-width: 768px) {
+  .jp34-imp { gap: 20px; padding-top: 18px; align-content: center; grid-template-rows: auto auto auto minmax(180px, 420px) auto; }
+  .jp34-imp__hoja { min-height: 128px; padding: 18px 24px 18px 32px; }
+  .jp34-imp__prueba strong { font-size: 46px; }
+  .jp34-imp__prueba span { font-size: 21px; }
+  .jp34-imp__significado b { font-size: 44px; }
+  .jp34-componedor__canal { --letra: min(42px, calc(60cqw / var(--n))); gap: 7px; }
+  .jp34-componedor button { max-width: 72px; height: 76px; }
+  .jp34-caja { --letra: 46px; gap: 22px 18px; }
+  .jp34-caja button { width: 84px; height: 96px; }
+  .jp34-imp__acciones { width: 100%; max-width: 560px; margin-inline: auto; grid-template-columns: 64px minmax(0, 1fr) 64px; }
+}
+@media (max-width: 767px) and (max-height: 720px) {
+  .jp34-imp { gap: 8px; padding-top: 6px; }
+  .jp34-imp__hoja { min-height: 80px; padding-block: 8px; }
+  .jp34-componedor { padding: 8px 10px 12px; }
+  .jp34-caja { --letra: 28px; gap: 12px 10px; padding-block: 12px 18px; }
+  .jp34-caja button { width: 48px; height: 52px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .jp34-imp { max-width: none; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 8px 22px; padding-top: 4px; align-content: stretch; }
+  .jp34-imp__hoja { min-height: 74px; padding-block: 6px; }
+  .jp34-componedor { grid-column: 1; padding: 8px 10px 12px; }
+  .jp34-componedor button { height: 48px; }
+  .jp34-imp__aviso { display: none; }
+  .jp34-imp__prueba strong { font-size: 22px; }
+  .jp34-imp__prueba span { font-size: 15px; }
+  .jp34-imp__significado b { font-size: 28px; }
+  .jp34-caja__mono img { width: 110px; }
+  .jp34-prensa__papel { height: 100%; padding: 8px 16px; gap: 2px; }
+  .jp34-prensa__papel strong { font-size: min(34px, 30cqh, calc(128cqw / var(--l))); }
+  .jp34-prensa__papel i { width: 40px; height: 40px; font-size: 22px; }
+  .jp34-caja { --letra: 26px; grid-area: 1 / 2 / 3 / 3; gap: 12px 10px; padding: 10px; margin: 10px; }
+  .jp34-caja button { width: 46px; height: 48px; }
+  .jp34-imp__acciones { grid-column: 1 / -1; align-self: end; }
+  .jp34-imp__acciones .jp34-accion { min-height: 48px; }
+}
+@media (max-width: 767px) and (max-height: 720px) { .jp34-prensa__papel { gap: 2px; padding-block: 10px; } .jp34-prensa__papel i { width: 42px; height: 42px; font-size: 24px; } }

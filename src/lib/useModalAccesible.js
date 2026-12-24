@@ -21,7 +21,7 @@ export function useModalAccesible(ref, { onEscape, enfocar = false, activo = tru
     const controles = () => {
       const raiz = ref.current;
       if (!raiz) return [];
-      return [...raiz.querySelectorAll(ENFOCABLES)].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden");
+      return [...raiz.querySelectorAll(ENFOCABLES)].filter((e) => !e.closest("[inert]") && e.getClientRects().length && getComputedStyle(e).visibility !== "hidden");
     };
     if (enfocar && ref.current && !ref.current.contains(document.activeElement)) controles()[0]?.focus({ preventScroll: true });
 

@@ -28,7 +28,7 @@ export const JUEGOS_CLASICOS = {
   scramble: { titulo: "Palabra Desordenada", tituloZh: "单词重组", sello: "序", Icono: ShuffleIcon, desc: "Ordena las letras y forma la palabra correcta.", descZh: "把字母排好，拼出正确的单词。" },
   kahoot: { titulo: "Kahoot Quiz", tituloZh: "抢答竞赛", sello: "答", Icono: ZapIcon, desc: "Responde rápido: cuanto antes aciertes, más puntos.", descZh: "快速作答，越快得分越高。" },
   apalabrados: { titulo: "Apalabrados", tituloZh: "拼字棋盘", sello: "字", Icono: HashIcon, desc: "Coloca fichas en el tablero y forma palabras en español.", descZh: "在棋盘上摆放字母，组成西班牙语单词。" },
-  uno: { titulo: "UNO", tituloZh: "UNO 卡牌", sello: "牌", Icono: CrownIcon, desc: "El clásico de cartas: acierta la palabra para poder jugar tu carta.", descZh: "经典卡牌游戏：答对单词才能出牌。" },
+  uno: { titulo: "UNO", tituloZh: "UNO 卡牌", sello: "牌", Icono: CrownIcon, desc: "Juega una carta del mismo color, número o signo y aprende su palabra.", descZh: "打出同色、同数或同符号的牌，边玩边学单词。" },
 };
 
 
@@ -41,6 +41,11 @@ function leerRuta(search) {
 // Entrada de la ruta que ya arrancó una partida (por location.key): al volver al selector desde el juego
 // no se vuelve a arrancar sola, pero una navegación nueva (otra unidad) sí.
 let entradaIniciada = null;
+const claveEntrada = (l) => `${l.key}|${l.pathname}${l.search}`;
+/** La partida en curso ya usa esta entrada de la ruta (la llama MarcoPartida, también al cambiar de unidad sin salir) */
+export function marcarEntradaJugada(location) {
+  entradaIniciada = claveEntrada(location);
+}
 
 /** Sello rojo con caligrafía (número de unidad o carácter) */
 export function SelloJuego({ children, grande = false, className = "" }) {
@@ -71,7 +76,7 @@ export function SelectorTemaJuego({ juego, onIniciar, error = "", sinUnidades = 
   // Llegada con una unidad (?m=N, también desde una clase con &clase=K): arranca directamente con la unidad entera.
   // useLayoutEffect: antes de que el auto-clic heredado de App.jsx (PageTransition) pulse una tarjeta.
   // La entrada se identifica por clave + ruta: las URL abiertas a mano comparten la clave «default»
-  const entrada = `${location.key}|${location.pathname}${location.search}`;
+  const entrada = claveEntrada(location);
   React.useLayoutEffect(() => {
     if (sinUnidades || !ruta.numero) return;
     if (entradaIniciada === entrada) return;
@@ -95,13 +100,13 @@ export function SelectorTemaJuego({ juego, onIniciar, error = "", sinUnidades = 
 
   const unidadRuta = ruta.numero ? CATALOGO.find((u) => u.numero === ruta.numero) : null;
 
-  // Juegos por unidad: pantalla escenográfica común (mundos por nivel y tablillas lacadas)
+  // Juegos por unidad: antesala común con el objeto 3D del juego (ElegirUnidadJuego)
   if (!sinUnidades) {
     const aviso = error && !/[\u4e00-\u9fff]/.test(error) ? `${error} · 这个单元没有适合本游戏的单词，请换一个单元或选择「全部单元」。` : error;
     return (
       <div className="gm-no-adapt" data-juego={juego}>
         <ElegirUnidadJuego
-          juego={{ titulo: info.titulo, tituloZh: info.tituloZh, sello: info.sello, desc: info.desc, descZh: info.descZh }}
+          juego={{ clave: juego, titulo: info.titulo, tituloZh: info.tituloZh, sello: info.sello, desc: info.desc, descZh: info.descZh }}
           onElegir={ir}
           onTodas={irTodas}
           unidadActual={unidadRuta?.numero}

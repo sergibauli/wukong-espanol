@@ -138,9 +138,6 @@
   /* Repaso: las cuatro cifras en una fila */
   .jd-legacy .jd-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
   /* Enjambre */
-  .rx-enj .rx-enj__hero { padding: 14px 20px; }
-  .rx-enj .rx-enj__hero h1 { font-size: 26px; }
-  .rx-enj .rx-enj__hero p { font-size: 13.5px; line-height: 1.4; }
 
   /* Diccionario: el libro abierto, más bajo (430 → 250 px) y sin la descripción larga */
   .dz .dz-portada { padding: 8px 0 18px; }
