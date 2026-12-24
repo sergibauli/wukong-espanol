@@ -1,18 +1,7 @@
 /* ===== móvil · juegos ===== */
-/* Adaptación móvil del Pabellón de juegos (#/juegos), los selectores de temática y las partidas.
-   Solo media queries de móvil/tableta: el escritorio (≥1024px) no cambia. */
 
 /* ---------- Móvil + tableta (<1024px) ---------- */
 @media (max-width: 1023px) {
-  /* Pabellón: el buscador a 16px evita el zoom automático de iOS al tocarlo */
-  .jh.jh .jh-buscar { min-height: 44px; }
-  .jh.jh .jh-buscar input { align-self: stretch; min-height: 40px; font-size: 16px; }
-  /* Pestañas de categoría: 44px de alto para el dedo */
-  .jh.jh .jh-tab { min-height: 44px; }
-  /* «Inicio · 首页»: zona táctil de 44px sin mover la cabecera */
-  .jh.jh .jh-volver { display: inline-flex; align-items: center; min-height: 44px; margin-top: -13px; margin-bottom: -13px; }
-  /* Datos de las tarjetas (dificultad, minutos, categoría) y contadores a 12px */
-  .jh.jh .jh-meta, .jh.jh .jh-card__pie .jh-meta, .jh.jh .jh-chip, .jh.jh .jh-tab__n { font-size: 12px; }
 
   /* Selectores de unidad: etiquetas de nivel y contador legibles */
   .v14j-selector.v14j-selector .v14j-nivel { font-size: 12px; }
@@ -24,8 +13,6 @@
   .j3.j3 .v14j-cinta span { font-size: 12px; }
 
   /* Sopa de letras: botón de pista con zona táctil suficiente */
-  .j3.j3 .sp-pista { width: 40px; height: 40px; }
-  .j3.j3 .sp-tablilla__es { font-size: 12px; letter-spacing: 0.08em; }
   /* Memory: esquinas «中 / ES» y palabras largas legibles */
   .j3.j3 .mm-ficha__cara > i { font-size: 12px; }
   .j3.j3 .mm-tamano i { font-size: 12px; }
@@ -37,21 +24,6 @@
 
 /* ---------- Solo teléfono (≤600px) ---------- */
 @media (max-width: 600px) {
-  /* === Pabellón === */
-  .jh.jh .jh-hero__ceja { font-size: 12px; letter-spacing: 0.06em; }
-  /* Las pestañas siguen deslizándose en una fila: un degradado al borde avisa de que hay más */
-  .jh.jh .jh-tabs {
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 10px;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-  }
-  .jh.jh .jh-tab { scroll-snap-align: start; }
-  .jh.jh .jh-tab:last-child { margin-right: 22px; }
-  /* «Seguir jugando» vacío (aún sin partidas): fuera en el teléfono, para que los juegos suban */
-  .jh.jh .jh-seguir:has(.jh-seguir__vacio) { display: none; }
-
-  /* === Selector de temática (8 juegos clásicos) === */
   /* Cabecera más baja para que la lista de unidades asome en la primera pantalla */
   .v14j-selector.v14j-selector .v14j-barra { margin-bottom: 2px; }
   .v14j-selector.v14j-selector .v14j-hero { gap: 12px; margin: 2px 0 10px; padding: 12px 14px; }
@@ -68,8 +40,6 @@
   .v14j-selector.v14j-selector .v14j-destacada .v14j-jugar { width: 42px; height: 42px; }
   .v14j-selector.v14j-selector .v14j-filtros { margin-top: 0; padding-top: 8px; padding-bottom: 8px; }
   .v14j-selector.v14j-selector .v14j-chips { margin-top: 8px; }
-
-  /* === Partidas de los juegos 3D (ruleta, ahorcado, memory, sopa, palabra, kahoot…) === */
   /* Sin el hueco de 40px de arriba: el tablero sube y cabe más en la primera pantalla */
   .j3.j3 .j3-contenido { padding-top: 10px; }
   .j3.j3 .j3-barra { gap: 8px; margin-bottom: 8px; }
@@ -81,7 +51,6 @@
   .j3.j3 .v14j-cinta span { flex: none; font-size: 12px; }
   .j3.j3 .v14j-cinta b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   /* Kahoot: el rótulo de la pregunta a 12px */
-  .j3.j3 .kq-etiqueta { font-size: 12px !important; letter-spacing: 0.04em; }
 
   /* === Selector de Dragón de jade y Escape del palacio === */
   .jb-selector.jb-selector .jb-selector__cabecera { gap: 6px; margin: 0 0 14px; }
@@ -90,12 +59,6 @@
   .jb-selector.jb-selector .jb-sub { margin-top: 2px; font-size: 14px; line-height: 1.4; }
   .jb-selector.jb-selector .jb-selector__panel { padding: 16px 14px; }
 
-  /* === Selector de Mapa mental y Teatro de diálogos === */
-  .ja-selector.ja-selector .ja-selector-hero { margin-bottom: 12px; padding: 14px 14px 12px; }
-  .ja-selector.ja-selector .ja-selector-hero .ja-sello-grande { width: 56px; height: 56px; font-size: 34px; border-radius: 10px; }
-  .ja-selector.ja-selector .ja-selector-hero h2 { margin-top: 6px; font-size: 22px; }
-  .ja-selector.ja-selector .ja-selector-zh { margin: 0 0 4px; font-size: 18px; }
-  .ja-selector.ja-selector .ja-selector-desc { font-size: 14px; line-height: 1.45; }
 }
 
 /* === Partidas con el móvil tumbado (844×390) ===
