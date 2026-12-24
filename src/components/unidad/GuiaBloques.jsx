@@ -534,7 +534,7 @@ function Bloque({ b, z, ctx }) {
         <ol className="gx-grid gx-pasos">
           {b.items.map((x, k) => (
             <li key={k}>
-              <Paso x={x} z={zi(k)} n={(b.inicio || 0) + k} />
+              <Paso x={x} z={zi(k)} n={x.n ? x.n - 1 : (b.inicio || 0) + k} />
             </li>
           ))}
         </ol>

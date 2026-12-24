@@ -99,8 +99,9 @@
 .un34u.un34u-sala--ancha .un34u-prueba .un34u-enlace { font-size: 17px; }
 
 /* ---------- Solo español: la traducción se descubre con doble toque o con el botón ---------- */
-.un34u-sala:not(.con-zh) :is([data-doble]:not([data-abierta]), .vt-es) .zhx { display: none; }
+.un34u-sala:not(.con-zh) :is([data-doble]:not([data-abierta]), .vt-es) .zhx, .un34u-sala:not(.con-zh) .un34-cartel .es-zh, .un34u-objetivo[data-doble]:not([data-abierta]) .un34u-objetivo__zh { display: none; }
 .un34u-sala [data-doble] { touch-action: manipulation; }
+.amplia .un34u-objetivo[data-doble] { user-select: none; cursor: pointer; }
 .un34u-sala [data-doble][data-abierta] .zhx, .un34u .un34u-surge { animation: un34u-surge 320ms var(--curva); }
 @keyframes un34u-surge { from { opacity: 0; transform: translateY(-8px); } }
 .un34u .un34u-trad { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-left: auto; padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 14px; color: var(--tinta-2); background: #fffaf0; box-shadow: inset 0 0 0 1.5px var(--oro-d); }

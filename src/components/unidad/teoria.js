@@ -3,7 +3,7 @@
 //   table (tabla markdown) · note / tip / error (tablillas colgadas)
 // El chino se analiza con la misma función para emparejar cada bloque con su traducción (mismo tipo y orden).
 
-const BULLET = /^([•\-–*→✅▪◦·]|\d+[.º)](?=\s)|\p{Extended_Pictographic}️?)\s*/u;
+const BULLET = /^([•\-–*→✅▪◦·]|\d+(?:[.)]|º(?!\s*[=→]))(?=\s)|\p{Extended_Pictographic}️?)\s*/u;
 const EMOJI_INICIAL = /^(\p{Extended_Pictographic}|️|‍|\s)+/u;
 const NOTA = /^📌/u;
 const ERROR = /^❌/u;
@@ -60,7 +60,7 @@ export function analizarTeoria(texto) {
     if (ERROR.test(l) || CONSEJO.test(l)) {
       const tipo = ERROR.test(l) ? "error" : "tip";
       const resto = l.replace(EMOJI_INICIAL, "").replace(/^(ERROR(ES)? COMÚN(ES)?|CONSEJO|ATENCIÓN|OJO|TRUCO)\s*[:：]?\s*/i, "").trim();
-      bloques.push((cur = { type: tipo, lines: resto && !/[:：]$/.test(resto) ? [resto] : [] }));
+      bloques.push((cur = { type: tipo, titulo: /[:：]$/.test(resto) ? limpiarTitulo(resto) : "", lines: resto && !/[:：]$/.test(resto) ? [resto] : [] }));
       continue;
     }
     if (cur && ["note", "error", "tip"].includes(cur.type)) {
@@ -87,7 +87,7 @@ export function analizarTeoria(texto) {
     if (BULLET.test(l)) {
       const ordenada = /^\d+[.º)]\s/.test(l);
       if (cur?.type !== "list") bloques.push((cur = { type: "list", ordenada, items: [] }));
-      cur.items.push({ ...separar(l.replace(BULLET, "")), raw: l.replace(BULLET, "") });
+      cur.items.push({ ...separar(l.replace(BULLET, "")), raw: l.replace(BULLET, ""), ...(ordenada && { n: parseInt(l, 10) }) });
       continue;
     }
     // Líneas seguidas tipo «20 = veinte» → tabla de equivalencias

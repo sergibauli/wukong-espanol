@@ -14,15 +14,15 @@ import { PieSala } from "./PieSala.jsx";
 const desnudo = (s) => String(s).replace(/[«»"\s.¡!¿?]/g, "").toLowerCase();
 
 // Una lámina de la tira. Solo se pintan la visible y sus vecinas
-const Lamina = React.memo(function Lamina({ l, cerca, total, k, nivel, aumento, onBajar }) {
+const Lamina = React.memo(function Lamina({ l, activa, cerca, total, k, nivel, aumento, onBajar }) {
   const p = React.useMemo(() => portadaDe(l), [l]);
   return (
-    <article className="un34u-lamina ud" aria-label={`${l.punto + 1}. ${l.t.titulo} (${k + 1}/${total})`} aria-hidden={cerca ? undefined : true} onScroll={onBajar}>
+    <article className="un34u-lamina ud" aria-label={`${l.punto + 1}. ${l.t.titulo} (${k + 1}/${total})`} inert={!activa} onScroll={onBajar}>
       {cerca && (
         <div className="un34u-lamina__hoja">
           <Portada p={p} l={l} nivel={nivel} />
           <div className="un34t-rollo">
-          <div className="gx-cuerpo" style={{ zoom: (l.aumento || 1) * aumento }}>
+          <div className={`gx-cuerpo ${l.apretada ? "apretada" : ""}`} lang="es" style={{ zoom: (l.aumento || 1) * aumento }}>
             {k === 0 && (
               <p className="un34u-gesto">
                 <PointerIcon size={18} aria-hidden="true" />
@@ -46,6 +46,20 @@ const Lamina = React.memo(function Lamina({ l, cerca, total, k, nivel, aumento, 
     </article>
   );
 });
+
+// Cuánto texto lleva una lámina, sin títulos (se repiten al partir): sirve para saber qué trozo del punto se ha leído
+const letras = (x) => (Array.isArray(x) ? x.reduce((n, y) => n + letras(y), 0) : String(x || "").replace(/\s/g, "").length);
+const largoDe = (l) =>
+  letras((l.ejemplos || []).map((e) => e.espanol)) +
+  (l.bloques || []).reduce((n, [b]) => n + (b.type === "h" ? 0 : letras([b.text, b.lines || [], (b.items || []).flatMap((x) => [x.raw ?? x.term, ...(x.sub || [])]), (b.rows || []).slice(1).flat()])), 0);
+// Tramo [desde, hasta] que ocupa cada lámina dentro de su punto
+const tramosDe = (laminas) => {
+  const van = {};
+  return laminas.map((l) => {
+    const desde = van[l.punto] || 0;
+    return [desde, (van[l.punto] = desde + largoDe(l))];
+  });
+};
 
 export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
   const { ayuda } = useLanguage();
@@ -92,7 +106,7 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
       const t = tr?.descripcion ? { ...original, descripcionChino: tr.descripcion, tituloChino: tr.titulo || original.tituloChino } : original;
       const bloques = emparejar(analizarTeoria(t.descripcion), analizarTeoria(t.descripcionChino));
       const enCuerpo = new Set(bloques.flatMap(([b]) => (b.type === "list" ? b.items.map((x) => desnudo(x.raw ?? x.term)) : [])));
-      const ejemplos = (t.ejemplos || []).filter((e) => !enCuerpo.has(desnudo(e.espanol))).slice(0, 6);
+      const ejemplos = (t.ejemplos || []).filter((e) => !enCuerpo.has(desnudo(e.espanol)));
       const partes = enLaminas(bloques, { ancho, ...medida }).map((l) => ({ ...l, seccionInicial: l.seccion - (l.bloques[0]?.[0].type === "h" && l.bloques[0][0].nivel === 1 && !l.sigue && !l.enEjemplos ? 1 : 0) }));
       if (ejemplos.length) partes.push({ ejemplos });
       return partes.map((l, i) => ({ ...l, t, punto, primera: i === 0 }));
@@ -103,8 +117,11 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
   const [ajuste, setAjuste] = React.useState({ de: null, lista: [], vuelta: 0, listo: false, unidas: false });
   const laminas = ajuste.de === previstas ? ajuste.lista : previstas;
   const midiendo = !(ajuste.de === previstas && ajuste.listo);
-  const puntoRef = React.useRef(0);
-  const vistas = React.useRef(new Set()); // láminas que se han enseñado hasta el final
+  const tramos = React.useMemo(() => tramosDe(laminas), [laminas]);
+  const sitio = React.useRef({ punto: 0, en: 0 }); // por dónde va la lectura, aunque cambie el reparto
+  const vistas = React.useRef([]); // tramos que se han enseñado hasta el final
+  const colocando = React.useRef(null); // lámina a la que se vuelve tras un reparto nuevo
+  const destino = React.useRef(null); // lámina a la que va un desplazamiento pedido con los botones
   const [k, setK] = React.useState(0);
   React.useLayoutEffect(() => {
     if (!midiendo || !laminas.length) return;
@@ -113,7 +130,10 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
     const medidas = [...tira.current.children].map((el) => {
       const cuerpo = el.querySelector(".gx-cuerpo");
       const cab = cuerpo.getBoundingClientRect().top - el.getBoundingClientRect().top;
-      return { sobra: el.scrollHeight - el.clientHeight, cabe: (el.clientHeight - cab - pie) / Math.max(1, el.scrollHeight - cab - pie), libre: el.clientHeight - cab - pie - cuerpo.getBoundingClientRect().height, alto: cuerpo.getBoundingClientRect().height };
+      return { sobra: el.scrollHeight - el.clientHeight, ancha: [...cuerpo.querySelectorAll("b")].some((b) => {
+          const pieza = b.closest(".vt-cara, .vt-solo");
+          return b.scrollWidth > b.clientWidth + 1 && b.clientWidth > 0 ? true : Boolean(pieza && b.getBoundingClientRect().right > pieza.getBoundingClientRect().right - 2);
+        }), cabe: (el.clientHeight - cab - pie) / Math.max(1, el.scrollHeight - cab - pie), libre: el.clientHeight - cab - pie - cuerpo.getBoundingClientRect().height, alto: cuerpo.getBoundingClientRect().height };
     });
     let cambia = false;
     const lista = [];
@@ -157,25 +177,28 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
       const crecidas = laminas.map((x, i) => {
         const m = medidas[i];
         if (escala === 0) return { ...x, aumento: Math.max(1, Math.min(tope, Math.sqrt((m.alto + m.libre) / m.alto) * 0.97)) };
-        return m.sobra > 1 && x.aumento > 1 ? { ...x, aumento: escala === 1 ? 1 + (x.aumento - 1) * 0.6 : 1 } : x;
+        if (m.sobra <= 1 && !m.ancha) return x;
+        // Una palabra que no cabe ni al tamaño normal se parte con guion, nunca se corta
+        return { ...x, aumento: escala === 1 ? 1 + (x.aumento - 1) * 0.6 : 1, apretada: escala === 2 && m.ancha };
       });
       return setAjuste({ ...ajuste, lista: crecidas, escala: escala + 1, listo: escala === 2 });
     }
     const nuevas = cambia ? lista : laminas.map((x, i) => ({ ...x, ultima: laminas[i + 1]?.punto !== x.punto }));
     setAjuste({ de: previstas, lista: nuevas, vuelta: vuelta + 1, listo: false, unidas: ajuste.de === previstas && ajuste.unidas });
   }, [laminas, midiendo, ajuste]);
-  // Si el reparto cambia con la lectura empezada (se gira la tableta), se sigue en el mismo punto
+  // Si el reparto cambia con la lectura empezada (se gira la tableta), se sigue por el mismo texto
   React.useLayoutEffect(() => {
     if (midiendo) return;
-    vistas.current = new Set();
-    const n = Math.max(0, laminas.findIndex((x) => x.punto === puntoRef.current));
+    const { punto, en } = sitio.current;
+    const n = Math.max(0, laminas.findLastIndex((x, i) => x.punto === punto && (x.primera || tramos[i][0] <= en)));
+    colocando.current = n;
+    destino.current = null;
     tira.current.scrollTo({ left: n * tira.current.clientWidth, behavior: "instant" });
     setK(n);
   }, [midiendo, previstas]);
 
   const total = laminas.length;
   const l = laminas[Math.min(k, total - 1)];
-  if (l) puntoRef.current = l.punto;
   // ¿Queda texto por debajo en la lámina abierta? Solo pasa con un bloque indivisible más alto que la pantalla
   const [resto, setResto] = React.useState(false);
   const quedaTexto = () => {
@@ -183,27 +206,41 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
     return Boolean(el && el.scrollHeight - el.clientHeight - el.scrollTop > 3);
   };
   const mirar = () => {
-    if (midiendo || !l) return;
+    if (midiendo || !l || (colocando.current !== null && colocando.current !== k)) return;
+    colocando.current = null;
+    sitio.current = { punto: l.punto, en: tramos[k][0] };
     const queda = quedaTexto();
     setResto(queda);
-    if (!queda) vistas.current.add(l);
+    if (!queda) vistas.current.push([l.punto, ...tramos[k]]);
   };
   const mirarRef = React.useRef(mirar);
   mirarRef.current = mirar;
   const alBajar = React.useCallback(() => mirarRef.current(), []);
   React.useLayoutEffect(mirar, [k, laminas, midiendo]);
   // Un punto queda leído solo si se han enseñado todas sus láminas enteras
-  const todoVisto = (punto) => laminas.every((x) => x.punto !== punto || vistas.current.has(x));
+  const todoVisto = (punto) => {
+    const suyos = vistas.current.filter((v) => v[0] === punto).sort((a, b) => a[1] - b[1]);
+    let hasta = 0;
+    for (const [, a, b] of suyos) if (a <= hasta) hasta = Math.max(hasta, b);
+    return suyos.length > 0 && hasta >= tramos[laminas.findLastIndex((x) => x.punto === punto)][1];
+  };
+  // Pasar del final de un punto al siguiente lo deja leído
+  const pasarA = (n) => {
+    if (n === k + 1 && laminas[k]?.ultima && todoVisto(laminas[k].punto)) marcar(teoria[laminas[k].punto].id, true);
+    setK(n);
+  };
   const alMoverse = (e) => {
     if (midiendo || e.target !== e.currentTarget) return;
     const el = tira.current;
-    const n = Math.round(el.scrollLeft / el.clientWidth);
-    if (n !== k) {
-      // Pasar del final de un punto al siguiente lo deja leído
-      if (n === k + 1 && laminas[k]?.ultima && todoVisto(laminas[k].punto)) marcar(teoria[laminas[k].punto].id, true);
-      setK(n);
+    // De camino a otra lámina se pasa por las de en medio, pero no se han leído
+    if (destino.current !== null) {
+      if (Math.abs(el.scrollLeft - destino.current * el.clientWidth) > 2) return;
+      destino.current = null;
     }
+    const n = Math.round(el.scrollLeft / el.clientWidth);
+    if (n !== k) pasarA(n);
   };
+  const soltarDestino = () => (destino.current = null);
   const suave = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
   const bajar = () => {
     const el = tira.current.children[k];
@@ -213,7 +250,9 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
   const avanzar = () => (quedaTexto() ? bajar() : ir(k + 1));
   const ir = (n) => {
     const el = tira.current;
-    if (!el || n < 0 || n >= total) return;
+    if (!el || n < 0 || n >= total || n === k) return;
+    destino.current = n;
+    pasarA(n);
     el.scrollTo({ left: n * el.clientWidth, behavior: suave() });
   };
   React.useEffect(() => {
@@ -258,9 +297,9 @@ export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
           </button>
         )}
       </div>
-      <div className={`un34u-tira ${midiendo ? "" : "un34u-tira--lista"}`} ref={tira} onScroll={alMoverse} tabIndex={0} role="region" aria-label="Láminas de la guía · 语法讲解">
+      <div className={`un34u-tira ${midiendo ? "" : "un34u-tira--lista"}`} ref={tira} onScroll={alMoverse} onScrollEnd={(e) => (soltarDestino(), alMoverse(e))} onPointerDown={soltarDestino} onWheel={soltarDestino} tabIndex={0} role="region" aria-label="Láminas de la guía · 语法讲解">
         {laminas.map((x, i) => (
-          <Lamina key={`${x.punto}-${i}`} l={x} k={i} total={total} cerca={midiendo || Math.abs(i - k) <= 1} nivel={nivel} aumento={aumento} onBajar={alBajar} />
+          <Lamina key={`${x.punto}-${i}`} l={x} k={i} total={total} activa={i === k} cerca={midiendo || Math.abs(i - k) <= 1} nivel={nivel} aumento={aumento} onBajar={alBajar} />
         ))}
       </div>
       <PieSala

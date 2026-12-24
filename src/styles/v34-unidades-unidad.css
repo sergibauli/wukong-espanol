@@ -266,7 +266,7 @@
   .amplia .un34u-escenario { gap: 10px; }
   .amplia .un34u-portada { --med: 112px; padding-block: 8px; gap: 3px 24px; }
   .amplia .un34u-portada__titulo h1 { margin: 2px 0 1px; font-size: 25px; }
-  .amplia .un34u-objetivo > .un34u-objetivo__zh[lang] { display: none; }
+  .amplia .un34u-objetivo[data-abierta] > .un34u-objetivo__es { display: none; }
   .amplia .un34u-portada__cta { min-height: 54px; margin-top: 3px; }
   .amplia .un34u-tejado { height: 28px; }
   .amplia .un34u-puertas { grid-auto-rows: minmax(158px, 1fr); gap: 14px; padding: 18px 18px 12px; }

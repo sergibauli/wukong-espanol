@@ -31,6 +31,8 @@ export function tipoLista(b, enEjemplos) {
 export function columnas(items, corto) {
   const n = items.length;
   if (n < 2) return 1;
+  // Una palabra larga («Muchísimas») necesita una tarjeta más ancha
+  const palabra = Math.max(...items.map((x) => Math.max(...limpio(x.term).split(/[\s/]+/).map((w) => w.length))));
   const largo = corto ? Math.max(...items.map((x) => limpio(x.raw ?? x.term).length + (x.sub || []).join("").length)) : 0;
-  return largo > corto * 1.9 ? 1 : n === 2 || n === 4 || largo > corto ? 2 : 3;
+  return largo > corto * 1.9 ? 1 : n === 2 || n === 4 || largo > corto || (corto && palabra > 9) || palabra > 13 ? 2 : 3;
 }

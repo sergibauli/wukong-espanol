@@ -235,7 +235,7 @@ export default function ModuloDescubre({ numero, showChinese, plus: plusClase })
                 <div>
                   <b>{frase.es}</b>
                   <div className="un-lc-zh zhx">{frase.zh}</div>
-                  {frase.situacion && <span className="un-lc-situ">{frase.situacion}</span>}
+                  {frase.situacion && <span className="un-lc-situ zhx">{frase.situacion}</span>}
                 </div>
                 <SpeakBtn text={frase.es} />
               </div>
