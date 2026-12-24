@@ -1,0 +1,90 @@
+/* ===== v34 · El texto del audio que se ilumina mientras suena (prefijo de34t-) =====
+   Un pergamino entre dos rodillos de laca y oro. La luz es dorada: el turno se templa, la frase brilla y la palabra
+   que suena se enciende. Lo dicho queda en tinta; lo que falta, en tinta aguada (contraste ≥ 4,9:1 sobre el papel).
+   Ningún cambio de estado altera el ancho de las letras: el texto no baila. */
+.de34t {
+  --t-tinta: #2a160a; --t-aguada: #604223; --t-laca: #7d0c20; --t-oro: #f2c14e;
+  margin-top: 10px; font-family: "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.de34t .de34t-boton, .de34t .de34t-seguir {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 16px; cursor: pointer;
+  border: 0; border-radius: 12px; font: 800 14.5px/1.2 "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #4a0611; background: linear-gradient(180deg, #ffe9a8, #f2c14e 55%, #d9a02f); box-shadow: inset 0 0 0 1px #a8741e, inset 0 1.5px 0 #fff6d0, 0 3px 8px -3px #5a3208aa;
+}
+.de34t-boton svg, .de34t-seguir svg { flex: none; }
+.de34t-boton:not(:disabled):hover, .de34t-seguir:hover { filter: brightness(1.05); }
+.de34t-boton:not(:disabled):active { transform: translateY(1px); }
+.de34t-boton:focus-visible, .de34t-seguir:focus-visible, .de34t-frase:focus-visible { outline: 3px solid #7d0c20; outline-offset: 2px; }
+.de34t-hoja:focus-visible { outline: 3px solid #7d0c20; outline-offset: -3px; }
+.de34t-cerrado { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.de34t.de34t-cerrado .de34t-boton { background: #e2d0a6; color: #5b4024; box-shadow: inset 0 0 0 1px #b3925a; cursor: not-allowed; }
+.de34t-cerrado p { flex: 1 1 220px; margin: 0; font-size: 14px; line-height: 1.45; font-weight: 600; color: #4b3120; }
+
+/* El rollo */
+.de34t-rollo {
+  position: relative; margin: 14px 5px 4px; border-radius: 4px;
+  background:
+    linear-gradient(90deg, #8a571b55, #8a571b00 7%, #8a571b00 93%, #8a571b55),
+    radial-gradient(120% 75% at 50% 40%, #fff2cbd9, #f6dfa8a6 60%, #dcb16a80),
+    url("../../public/theme/pergamino-dialogo.webp") center / cover, #ecd7a4;
+  box-shadow: 0 16px 28px -16px #3b1c06cc;
+  animation: de34t-abrir .42s cubic-bezier(.2, .8, .3, 1);
+}
+.de34t-rollo::before, .de34t-rollo::after {
+  content: ""; position: absolute; z-index: 2; left: -7px; right: -7px; height: 15px; border-radius: 8px; pointer-events: none;
+  background:
+    linear-gradient(90deg, #ffe9a8, #c8901c 9px, #6d3c08 11px, #0000 12px calc(100% - 12px), #6d3c08 calc(100% - 11px), #c8901c calc(100% - 9px), #ffe9a8),
+    linear-gradient(180deg, #4f0613, #b3223a 32%, #7d0c20 60%, #3a030d);
+  box-shadow: 0 5px 9px -3px #2a0f04aa;
+}
+.de34t-rollo::before { top: -8px; }
+.de34t-rollo::after { bottom: -8px; }
+.de34t-hoja {
+  position: relative; max-height: min(52vh, 520px); overflow: auto; overscroll-behavior: contain; padding: 18px 12px 26px;
+  scrollbar-width: thin; scrollbar-color: #a8741e #0000; color: var(--t-tinta);
+}
+.de34t-pista { margin: 0 8px 8px; font-size: 13.5px; line-height: 1.45; font-weight: 600; color: #5b3c1e; }
+.de34t-audio + .de34t-audio { margin-top: 14px; padding-top: 12px; border-top: 1px solid #a8741e88; }
+.sx .de34t-titulo, .de34t-titulo { margin: 0 8px 6px; font: 800 15px/1.4 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--t-laca); }
+
+/* Quién habla */
+.de34t-turno { --t-voz: #7d0c20; margin-bottom: 6px; padding: 4px; border-radius: 14px; transition: background-color .3s, box-shadow .3s; }
+.de34t-turno[data-voz="1"] { --t-voz: #14533f; }
+.de34t-turno[data-voz="2"] { --t-voz: #1f4470; }
+.de34t-turno[data-voz="3"] { --t-voz: #6a3a08; }
+.de34t-turno[data-suena] { background: #ffe9a677; box-shadow: inset 0 0 0 1px #d9a02f, 0 0 22px #ffcf5a88; }
+.de34t-quien { display: flex; align-items: center; gap: 8px; margin: 2px 6px 0; font-size: 14px; line-height: 1.4; color: var(--t-voz); }
+.de34t-quien i {
+  flex: none; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 7px; font: 800 14px/1 "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #fff3d6; background: var(--t-voz); box-shadow: inset 0 0 0 1.5px #f2c14eaa;
+}
+.de34t-quien b { font-weight: 800; }
+.de34t-quien span { font-weight: 600; }
+
+/* Frases y palabras */
+.de34t .de34t-frase {
+  display: block; width: 100%; min-height: 44px; margin: 0; padding: 8px 10px; border: 0; border-radius: 11px; background: none; cursor: pointer; text-align: left;
+  font: 500 17.5px/1.62 "Source Serif 4", Georgia, "Times New Roman", serif; color: var(--t-tinta); transition: background-color .25s, color .25s;
+}
+.de34t-frase:hover { background: #fff6d666; }
+.de34t .de34t-frase[data-e="falta"], .de34t-frase [data-p="falta"] { color: var(--t-aguada); }
+.de34t-frase[data-e="suena"] { background: linear-gradient(90deg, #fff4c4, #ffe493 60%, #ffeeb5); box-shadow: inset 3px 0 0 #c8901c, 0 2px 12px -4px #c8901caa; }
+.de34t-frase span { border-radius: 6px; }
+.de34t-frase [data-p="suena"] {
+  color: #fff8e2; background: linear-gradient(180deg, #a3122a, #7d0c20); -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  box-shadow: 0 0 0 2px #7d0c20, 0 0 0 3.5px #f2c14e, 0 0 16px 5px #ffbf2f;
+}
+/* Pegado al borde de abajo de lo que se ve del rollo, aunque el rollo siga por debajo de la pantalla */
+.de34t-seguir-sitio { position: sticky; z-index: 3; bottom: 84px; height: 0; display: flex; justify-content: center; align-items: flex-end; }
+.de34t-seguir { flex: none; margin-bottom: 18px; white-space: nowrap; box-shadow: inset 0 0 0 1px #a8741e, inset 0 1.5px 0 #fff6d0, 0 8px 18px -4px #3b1c06; }
+
+@keyframes de34t-abrir { from { opacity: 0; clip-path: inset(0 -10px 88% -10px); } to { opacity: 1; clip-path: inset(-10px -10px -30px -10px); } }
+@media (max-width: 600px) {
+  .de34t-boton { width: 100%; }
+  .de34t-hoja { max-height: 48vh; padding: 16px 6px 24px; }
+  .de34t .de34t-frase { padding: 8px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .de34t-rollo { animation: none; }
+  .de34t-turno, .de34t-frase, .de34t-frase span { transition: none; }
+}

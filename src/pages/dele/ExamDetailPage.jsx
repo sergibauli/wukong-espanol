@@ -49,6 +49,7 @@ import { ResultadoPractica } from "../../components/examen/ResultadoSala.jsx";
 import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
 import { llevarAPregunta } from "../../components/examen/MapaSala.jsx";
 import { clavePractica } from "../../lib/vocesDele.js";
+import { useOlvidarTextoAlSalir } from "../../lib/transcripcionViva.js";
 import {
   pararAudioExamen,
 } from "../../lib/audioExamen.jsx";
@@ -1147,6 +1148,7 @@ function Ue1Component({ children, className = "" }) {
 const examenesDe = (nivel) => listaExamenes(nivel).then((lista) => lista.map((e) => ({ id: e.id, tema: e.theme || e.title })));
 function WaComponent() {
   const { level, examId } = useParams();
+  useOlvidarTextoAlSalir();
   const { t: t_1 } = useLanguage();
   const { correctText, isCorrecting, remainingTokens } = u();
   const C = remainingTokens === 0;

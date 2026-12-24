@@ -1,10 +1,11 @@
 import * as React from "react";
-import { ArrowRightIcon, CircleCheckIcon, EyeIcon, EyeOffIcon, PenLineIcon, RotateCcwIcon } from "lucide-react";
+import { ArrowRightIcon, CircleCheckIcon, PenLineIcon, RotateCcwIcon } from "lucide-react";
 import { MiniReproductor, ReproductorAudio } from "./AudioPregunta.jsx";
+import { TranscripcionViva } from "./TranscripcionViva.jsx";
 import { MaterialLectura } from "./MaterialLectura.jsx";
 import { PreguntaSX, TiraPreguntas } from "./SalaExamen.jsx";
 import { AvisoPendientes, BotonMapa, MapaPreguntas, llevarAPregunta, usePreguntaALaVista } from "./MapaSala.jsx";
-import { useDatoReproductor, useReproductorExamen } from "../../lib/reproductorExamen.js";
+import { useReproductorExamen } from "../../lib/reproductorExamen.js";
 import { turnosPractica } from "../../lib/vocesDele.js";
 import { cargarVocesDele } from "../../lib/vocesDeleApp.js";
 
@@ -135,39 +136,6 @@ function turnosConVoz(texto, reparto, claves) {
   return completo ? turnos : turnos.map((t) => ({ ...t, clave: null }));
 }
 
-/** Transcripción: sigue la frase que suena y deja tocar cualquiera para oírla desde ahí */
-function TranscripcionFrases({ rep, pista }) {
-  const [abierta, setAbierta] = React.useState(false);
-  const turno = useDatoReproductor(rep, (e) => (e.pista?.id === pista.id && e.fase === "voz" ? e.turno : -1));
-  const frases = React.useMemo(() => turnosPractica(pista.segmentos[0].texto, null).map((t) => t.frase), [pista]);
-  const hoja = React.useRef(null);
-  React.useEffect(() => {
-    const caja = hoja.current;
-    const frase = caja?.children[turno + 1];
-    if (turno >= 0 && frase) caja.scrollTop = frase.offsetTop - caja.clientHeight / 2;
-  }, [turno, abierta]);
-  return (
-    <div className="exa-transc">
-      <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" aria-expanded={abierta} onClick={() => setAbierta((v) => !v)}>
-        {abierta ? <EyeOffIcon size={15} /> : <EyeIcon size={15} />}
-        {abierta ? "Ocultar transcripción · 隐藏原文" : "Ver transcripción · 查看原文"}
-      </button>
-      {abierta && (
-        <div ref={hoja} className="exa-transc-hoja exa-frases">
-          <p>
-            Toca una frase para oírla desde ahí. <span lang="zh-CN">点击句子可从该处播放。</span>
-          </p>
-          {frases.map((frase, i) => (
-            <button key={i} type="button" aria-current={turno === i ? "true" : undefined} onClick={() => rep.tocar(pista, 0, { turno: i, continuar: true })}>
-              {frase}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 const palabras = (texto) =>
   String(texto)
     .toLowerCase()
@@ -251,11 +219,11 @@ export function AudicionPractica({ audicion, claveVoces, respuestas, corregida, 
           <div className="exa-fijo">
             <ReproductorAudio rep={rep} pista={pista} variante="grupo" />
           </div>
+          <TranscripcionViva rep={rep} pista={pista} indice={0} />
           <p className="exa-nota">
             Un solo audio para las {preguntas.length} preguntas.<span lang="zh-CN">{preguntas.length} 道题共用一段音频。</span>
           </p>
           <div className="exa-ayudas">
-            <TranscripcionFrases rep={rep} pista={pista} />
             <Dictado texto={texto} />
           </div>
         </aside>

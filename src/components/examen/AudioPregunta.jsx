@@ -1,7 +1,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { ArrowDownIcon, ArrowUpIcon, EyeIcon, EyeOffIcon, ListMusicIcon, PauseIcon, PlayIcon, RotateCcwIcon, UndoIcon, XIcon } from "lucide-react";
-import TextoDele from "../dele/TextoDele.jsx";
+import { ArrowDownIcon, ArrowUpIcon, ListMusicIcon, PauseIcon, PlayIcon, RotateCcwIcon, UndoIcon, XIcon } from "lucide-react";
 import { AvisoAudioExamen, pausarAudioExamen, reanudarAudioExamen, useAudioExamen } from "../../lib/audioExamen.jsx";
 import { ESCUCHAS_EXAMEN, useDatoReproductor } from "../../lib/reproductorExamen.js";
 import { ritmoMp3 } from "../../lib/vocesDeleApp.js";
@@ -156,25 +155,6 @@ export function BotonSeguido({ rep, pista }) {
       {seguido ? <XIcon size={16} /> : <ListMusicIcon size={16} />}
       {seguido ? "Parar · 停止" : "Escuchar todo seguido · 连续播放"}
     </button>
-  );
-}
-
-/** Transcripción plegada de un audio */
-export function Transcripcion({ texto }) {
-  const [abierta, setAbierta] = React.useState(false);
-  if (!texto) return null;
-  return (
-    <div className="exa-transc">
-      <button type="button" data-accion="1" className="sx-btn sx-btn-papel sx-btn-sm" aria-expanded={abierta} onClick={() => setAbierta((v) => !v)}>
-        {abierta ? <EyeOffIcon size={15} /> : <EyeIcon size={15} />}
-        {abierta ? "Ocultar transcripción · 隐藏原文" : "Ver transcripción · 查看原文"}
-      </button>
-      {abierta && (
-        <div className="exa-transc-hoja">
-          <TextoDele texto={texto} variante="guion" />
-        </div>
-      )}
-    </div>
   );
 }
 
