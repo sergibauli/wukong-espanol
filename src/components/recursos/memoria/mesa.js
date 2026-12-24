@@ -8,7 +8,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { muelle, suave, tramo } from "../../tres/motor.js";
 import { lienzo, respiro } from "../../tres/relieve.js";
 import { grano } from "../generador/formas.js";
-import { CAJAS, FOV, INCLINA, medidas } from "./medidas.js";
+import { CAJAS, FOV, INCLINA, medidas, repartoMano } from "./medidas.js";
 import { FD, FH, FW, matFicha, pintarHonor, pintarPalabra, pintarSentido, texturaCara } from "./fichas.js";
 
 const PI = Math.PI, D = 20, FINO = 0.62;
@@ -104,25 +104,24 @@ export default async function crearMesa(vista, ini) {
   let mano = []; // sesión terminada
 
   /* ---------- encaje en la pantalla ---------- */
-  const L = { w: 1, h: 1, muro: { s: 0.3, col: 3, fil: 3, z: 0, x: [] }, regla: { z: 3, y: 0.3 }, s: 2, sm: 0.8, ancho: 6 };
+  const L = { w: 1, h: 1, muro: { s: 0.3, col: 3, fil: 3, z: 0, x: [] }, regla: { z: 3, y: 0.3 }, s: 2, sm: 0.8, ancho: 6, filas: [3, 3], enFila: 7, baraja: { x: 2, z: 1, rx: 1, rz: 1 } };
   const rayo = new Vector3(), aux = new Vector3();
   const alSuelo = (px, py, y = 0) => { rayo.set((px / L.w) * 2 - 1, 1 - (py / L.h) * 2, 0.5).unproject(camara).sub(camara.position); return aux.copy(camara.position).addScaledVector(rayo, (y - camara.position.y) / rayo.y).clone(); };
   const aPantalla = (v) => { aux.copy(v).project(camara); return [((aux.x + 1) / 2) * L.w, ((1 - aux.y) / 2) * L.h]; };
-  // Ancho de las fichas de la mano final según cuántas haya, y cuánto sube la regla para quedar centrada
-  const porFila = () => (L.chica ? 5 : 7);
+  // Fichas de la mano final: ancho y sitio de cada regla, según cuántas haya
   function medirMano() {
-    const n = v.fin ? Math.min(v.mano.length, porFila() * 2) : porFila(), filas = n > porFila() ? 2 : 1, enFila = Math.ceil(n / filas);
-    L.sm = Math.min(L.ancho / (Math.max(3, enFila) * 1.1), L.s * (filas > 1 ? 0.45 : 0.66));
-    L.sube = v.fin && filas === 1 ? (L.s - L.sm) * 0.62 : 0;
+    const r = repartoMano(L.m, v.mano.length);
+    L.sm = r.ancho * L.u; L.enFila = r.enFila;
+    L.filas = r.y.map((y) => (v.fin ? alSuelo(L.w / 2, y).z - fg(L.sm) / 2 : L.regla.z));
   }
   const fg = (s) => FD * FINO * s * 1.12; // fondo de la regla
   let hecho = "";
   function encajar(forzar) {
-    const w = vista.canvas.clientWidth, h = vista.canvas.clientHeight, clave = `${w}|${h}|${v.reserva}`;
+    const w = vista.canvas.clientWidth, h = vista.canvas.clientHeight, clave = `${w}|${h}|${v.reserva}|${v.fin}`;
     if (!w || !h || (clave === hecho && !forzar)) return;
     hecho = clave; L.w = w; L.h = h;
     camara.aspect = w / h; camara.updateProjectionMatrix();
-    const { chica, yMarco: yF, margen, grueso, paso, col, fil, yMuro, yAlta: yA, yBase: yB, yRotulo } = medidas(w, h, v.reserva); L.rotulo = yRotulo;
+    const { chica, yMarco: yF, margen, grueso, paso, col, fil, yMuro, yAlta: yA, yBase: yB, yRotulo, regla, alta, ancha } = (L.m = medidas(w, h, v.reserva, v.fin)); L.rotulo = yRotulo;
     // marco: las esquinas del fondo a la vista; los lados se van hacia quien juega
     const zF = alSuelo(w / 2, yF).z, xM = alSuelo(w - margen, yF).x, zN = alSuelo(w / 2, h + 160).z;
     const u = alSuelo(w / 2 + 100, yF).x / 100, T = u * grueso, alto = T * 0.62; // u: unidades por píxel al fondo
@@ -156,17 +155,21 @@ export default async function crearMesa(vista, ini) {
     // regla y ficha grande: llenan lo que queda entre los rótulos y el texto
     const R = L.regla;
     R.z = alSuelo(w / 2, yB).z; const zB = R.z, ru = (L.u = alSuelo(w / 2 + 100, yB).x / 100);
-    R.alto = ru * (chica ? 16 : 22); R.y = R.alto * 0.82; L.ancho = Math.min(2 * (xM - T) * 0.95, ru * (chica ? w - 34 : Math.min(w * 0.82, 820)));
+    R.alto = ru * (chica ? 16 : 22); R.y = R.alto * 0.82; L.ancho = Math.min(2 * (xM - T) * 0.95, ru * regla);
     let a = 0.4, b = 6;
     for (let i = 0; i < 22; i++) { const s = (a + b) / 2; R.z = zB - fg(s) / 2; posar(s, 0, p1); p1.y += Math.cos(APOYO) * s * FH * 0.5; p1.z -= Math.sin(APOYO) * s * FH * 0.5 + 0.2; if (aPantalla(p1)[1] > yA) a = s; else b = s; }
-    L.s = Math.min(a, ru * w * 0.62, ru * 330); R.z = zB - fg(L.s) / 2;
-    L.chica = chica; medirMano();
-        reglas.forEach((q, i) => {
+    L.s = Math.min(a, ru * w * 0.62, ru * alta); R.z = zB - fg(L.s) / 2;
+    medirMano();
+    // dónde se barajan: dos remolinos, uno por mano, a los lados de la ficha
+    const cM = alSuelo(w / 2, mezcla(yRotulo, yB, 0.52)), libre = ru * w * 0.5;
+    Object.assign(L.baraja, { x: libre * (ancha ? 0.64 : 0.6), z: cM.z, rx: libre * (ancha ? 0.3 : 0.36), rz: Math.abs(alSuelo(w / 2, yB).z - alSuelo(w / 2, yRotulo).z) * 0.36 });
+    const hondo = fg(v.fin ? L.sm : L.s);
+    reglas.forEach((q, i) => {
       for (const o of [...q.children]) { q.remove(o); o.geometry.dispose(); }
       const pieza = (geo, mat, x, y, z) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; q.add(m); };
-      pieza(new RoundedBoxGeometry(L.ancho, R.alto, fg(L.s), 4, R.alto * 0.26), mRegla, 0, R.alto / 2, 0);
-      pieza(new BoxGeometry(L.ancho * 0.9, R.alto * 0.1, 0.02), mLaton, 0, R.alto * 0.52, fg(L.s) / 2);
-      for (const l of [-1, 1]) pieza(new RoundedBoxGeometry(R.alto * 1.1, R.alto * 1.06, fg(L.s) * 1.03, 3, R.alto * 0.26), mLaton, l * (L.ancho / 2 - R.alto * 0.5), R.alto / 2, 0);
+      pieza(new RoundedBoxGeometry(L.ancho, R.alto, hondo, 4, R.alto * 0.26), mRegla, 0, R.alto / 2, 0);
+      pieza(new BoxGeometry(L.ancho * 0.9, R.alto * 0.1, 0.02), mLaton, 0, R.alto * 0.52, hondo / 2);
+      for (const l of [-1, 1]) pieza(new RoundedBoxGeometry(R.alto * 1.1, R.alto * 1.06, hondo * 1.03, 3, R.alto * 0.26), mLaton, l * (L.ancho / 2 - R.alto * 0.5), R.alto / 2, 0);
     });
     uF.uFoco.value.set(0, mezcla(mM.z, R.z, 0.6), Math.max(3.4, xM * 0.95));
     const s = luz.shadow.camera, rx = Math.min(xM, 9) + 0.5; luz.target.position.set(0, 0, (zF + R.z) / 2); luz.position.copy(luz.target.position).add(aux.set(-6, 11, 5.5));
@@ -176,7 +179,7 @@ export default async function crearMesa(vista, ini) {
   }
 
   function ponerReglas() {
-    reglas.forEach((q, i) => { q.position.z = L.regla.z - L.sube - i * L.sm * FH * 1.4; q.visible = i === 0 || mano.length > porFila(); });
+    reglas.forEach((q, i) => { q.position.z = L.filas[i]; q.visible = i === 0 || mano.length > L.enFila; });
   }
 
   /* ---------- posturas ---------- */
@@ -191,6 +194,9 @@ export default async function crearMesa(vista, ini) {
 
   /* ---------- estado ---------- */
   let v = ini, ix = 0, iy = 0, cogida = false, brillo = 0, tFin = -1, arranque = true;
+  // Entrada: las murallas se deshacen, se barajan y se levantan caja a caja. No bloquea nada: en cuanto el alumno hace algo, se acaba deprisa
+  const BARAJA = 2.1;
+  let tBar = BARAJA, prisa = false, reloj = 0;
   const giro = { x: 0, v: 0 }, vuelo = { t: 1, de: 0, a: 0 }, tiro = { x: 0, v: 0 }, mx = { x: 0, v: 0 }, my = { x: 0, v: 0 }, golpe = { x: 0, v: 0 };
   const enMano = () => fichas.find((f) => f.estado === "mano" || f.estado === "entra");
   const cuenta = (i) => {
@@ -210,22 +216,33 @@ export default async function crearMesa(vista, ini) {
     vestir(f, c);
     giro.x = giro.v = 0; vuelo.t = 1; vuelo.de = vuelo.a = 0; tiro.x = tiro.v = 0;
     f.estado = ya ? "mano" : "entra"; f.t = ya ? 1 : -espera;
-    if (c.honor) { posar(L.s, 0, f.p0); f.p0.y += 2.6; erguida(0.5, f.q0); f.s0 = L.s; f.f0 = FINO; f.salto = true; f.m.visible = ya; }
+    if (c.honor || c.cae) { posar(L.s, 0, f.p0); f.p0.y += 2.6; erguida(0.5, f.q0); f.s0 = L.s; f.f0 = FINO; f.salto = true; f.m.visible = ya; }
     else f.salto = false;
     if (ya && !quieto) golpe.v = 9;
   }
-  const mesaLista = () => { // las fichas reveladas de la sesión, de siete en siete, con la palabra tallada
-    mano.forEach((h) => { escena.remove(h.m); h.m.material.dispose(); h.cara.t.dispose(); });
-    medirMano(); const tope = porFila();
-    mano = v.mano.slice(-tope * 2).map((c, i, todas) => {
-      const cara = texturaCara(224); pintarPalabra(cara, c.es, null);
+  const quitarMano = () => { mano.forEach((h) => { escena.remove(h.m); h.m.material.dispose(); h.cara.t.dispose(); }); mano = []; };
+  const mesaLista = () => { // las fichas de la sesión que se leen bien a este tamaño, con la palabra tallada
+    quitarMano(); medirMano();
+    const lado = Math.max(256, Math.min(448, Math.round((L.sm / L.u) * dpr * 1.4))), n = v.mano.length, e = L.enFila;
+    mano = v.mano.map((c, i) => {
+      const cara = texturaCara(lado); pintarPalabra(cara, c.es, null);
       const m = new Mesh(geoGrande, matFicha(g, { caras: [cara.t, cara.t] })); m.castShadow = m.receiveShadow = true; m.visible = false; escena.add(m);
-      const n = todas.length, filas = n > tope ? 2 : 1, enUna = filas === 1 ? n : Math.ceil(n / 2), fila = filas === 2 && i < enUna ? 1 : 0, k = i % enUna, de = fila ? enUna : filas === 2 ? n - enUna : n;
-      return { m, cara, caja: c.caja, fila, x: k - (de - 1) / 2, i };
+      const fila = n > e && i < e ? 1 : 0, de = n <= e ? n : fila ? e : n - e; // la primera hilera, detrás
+      return { m, cara, caja: c.caja, fila, x: (i % e) - (de - 1) / 2, i };
     });
     ponerReglas();
   };
 
+  // Sitio de una ficha mientras se baraja; devuelve lo que va girada sobre la mesa
+  const azar = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  function barajada(k, i, j, p) {
+    const r1 = azar(k), r2 = azar(k + 400), sale = suave(tramo(tBar, r1 * 0.14, 0.42 + r1 * 0.14)), t1 = 1 + i * 0.09 + j * 0.013, vuelve = suave(tramo(tBar, t1, t1 + 0.42)), e = sale * (1 - vuelve);
+    if (!e) return 0;
+    const { s } = L.muro, B = L.baraja, lado = k % 2 ? 1 : -1, r = 0.2 + 0.8 * Math.sqrt(r2), a = r1 * 2 * PI - lado * (6.4 - r * 2.2) * tBar;
+    const x = lado * B.x + Math.cos(a) * B.rx * r, z = B.z + Math.sin(a) * B.rz * r, y = FD * s * (0.5 + Math.floor(azar(k + 900) * 2.6)) + 0.004;
+    p.set(mezcla(p.x, x, e), mezcla(p.y, y, e) + (Math.sin(PI * sale) * 0.25 + Math.sin(PI * vuelve) * 0.7), mezcla(p.z, z, e));
+    return (a + r2 * 5 - lado * 2) * e;
+  }
   function pintarMuro() {
     let k = 0;
     const s = L.muro.s;
@@ -233,7 +250,9 @@ export default async function crearMesa(vista, ini) {
       if (j >= puestas[i] || caida[i][j].espera > 0) { Mx.makeScale(0, 0, 0); muro.setMatrixAt(k, Mx); continue; }
       plaza(i, j, p2); p2.y += caida[i][j].y;
       // ninguna ficha queda puesta al milímetro
-      q1.copy(TUMBADA).premultiply(q2.setFromAxisAngle(Y, Math.sin(k * 12.9) * 0.018)); Mx.compose(p2, q1, esc.setScalar(s)); muro.setMatrixAt(k, Mx);
+      let yaw = Math.sin(k * 12.9) * 0.018;
+      if (tBar < BARAJA) yaw += barajada(k, i, j, p2);
+      q1.copy(TUMBADA).premultiply(q2.setFromAxisAngle(Y, yaw)); Mx.compose(p2, q1, esc.setScalar(s)); muro.setMatrixAt(k, Mx);
     }
     muro.instanceMatrix.needsUpdate = true;
   }
@@ -270,7 +289,7 @@ export default async function crearMesa(vista, ini) {
     for (const h of mano) {
       const t = quieto ? 1 : tramo(tFin, h.i * 0.055, h.i * 0.055 + 0.62), e = suave(t), gi = quieto ? 1 : suave(tramo(tFin, T0 + h.i * 0.05, T0 + h.i * 0.05 + 0.4)), s = L.sm;
       h.m.visible = t > 0; if (!h.m.visible) continue;
-      plaza(h.caja, Math.max(0, puestas[h.caja] - 1), p2); posar(s, h.x * FW * s * 1.05, p1); p1.z -= L.sube + h.fila * L.sm * FH * 1.4;
+      plaza(h.caja, Math.max(0, puestas[h.caja] - 1), p2); posar(s, h.x * FW * s * 1.05, p1); p1.z += L.filas[h.fila] - L.regla.z;
       h.m.position.lerpVectors(p2, p1, e); h.m.position.y += Math.sin(PI * e) * 0.7 + Math.sin(PI * gi) * 0.2 * s;
       erguida(PI * (1 - gi), q1); h.m.quaternion.slerpQuaternions(TUMBADA, q1, e);
       const r = mezcla(L.muro.s, s, e); h.m.scale.set(r, r, r * mezcla(1, FINO, e));
@@ -280,7 +299,7 @@ export default async function crearMesa(vista, ini) {
   let cruza = false;
   const tapa = (m) => { const c = aPantalla(m.position)[1], r = (m.scale.x / L.u) * 0.6; return c + r > L.rotulo && c - r < L.rotulo + 46; };
   function vigilar() {
-    const si = fichas.some((f) => { return f.m.visible && (f.estado !== "mano" || vuelo.t < 1) && tapa(f.m); }) || (tFin < 3 && mano.some((h) => h.m.visible && tapa(h.m)));
+    const si = (tBar > 0.05 && tBar < BARAJA - 0.35) || fichas.some((f) => { return f.m.visible && (f.estado !== "mano" || vuelo.t < 1) && tapa(f.m); }) || (tFin < 3 && mano.some((h) => h.m.visible && tapa(h.m)));
     if (si !== cruza) { cruza = si; v.alCruzar?.(si); }
   }
   const colocar = () => { pintarMuro(); pintarFichas(); pintarMano(); vigilar(); luz.shadow.needsUpdate = true; };
@@ -288,7 +307,8 @@ export default async function crearMesa(vista, ini) {
 
   function atender(nuevo, primera) {
     const antes = v; v = nuevo;
-    if (nuevo.reserva !== antes.reserva || primera) encajar(primera);
+    if (nuevo.reserva !== antes.reserva || nuevo.fin !== antes.fin || primera) encajar(primera);
+    if (!primera && (nuevo.vuelta !== antes.vuelta || nuevo.carta?.id !== antes.carta?.id)) prisa = true;
     const f = enMano(), c = v.carta;
     if (c?.id !== f?.id || primera) {
       let espera = 0.05;
@@ -300,8 +320,10 @@ export default async function crearMesa(vista, ini) {
       else cogida = false;
     }
     if (v.vuelta !== antes.vuelta) { const m = v.vuelta ? PI : 0; if (quieto) giro.x = m; else if (c && c.id === antes.carta?.id) { vuelo.t = 0; vuelo.de = giro.x; vuelo.a = m; } else giro.x = m; }
-    if (v.fin !== antes.fin || (primera && v.fin)) { if (v.fin) { mesaLista(); tFin = -0.75; } else { mano.forEach((h) => { h.m.visible = false; escena.remove(h.m); h.m.material.dispose(); h.cara.t.dispose(); }); mano = []; L.sube = 0; ponerReglas(); } }
+    if (v.fin && (primera || !antes.fin || v.mano.map((c) => c.es).join() !== antes.mano.map((c) => c.es).join())) { if (primera || !antes.fin) tFin = -0.75; mesaLista(); }
+    else if (!v.fin && mano.length) { quitarMano(); ponerReglas(); }
     if (primera || quieto) cuadrar();
+    if (primera && !quieto && !v.fin && puestas.some(Boolean)) tBar = 0;
     if (vista.lista || quieto) colocar();
   }
 
@@ -311,21 +333,24 @@ export default async function crearMesa(vista, ini) {
     actualizar(nuevo, primera) { atender(nuevo, primera); if (primera) colocar(); vista.repintar(); },
     puntero(x, y) { ix = Math.max(-1, Math.min(1, x)); iy = Math.max(-1, Math.min(1, y)); },
     arrastre(fase, dx, _dy, dt) {
-      const f = enMano(); if (!f || f.estado !== "mano" || !v.carta || v.carta.honor) return;
-      const u = L.u;
-      if (fase === "inicio") { cogida = true; tiro.v = 0; }
-      else if (fase === "mueve") { tiro.x += dx * u * (v.vista ? 1 : 0.35); tiro.v = (dx * u) / (dt / 1000); v.alTirar?.(v.vista ? Math.max(-1, Math.min(1, tiro.x / (0.34 * L.s))) : 0); }
+      const f = enMano(); if (!f || f.estado !== "mano" || !v.carta || v.carta.honor || v.carta.demo) return;
+      const u = L.u, lejosX = Math.min(0.34 * L.s, 90 * u), giraX = Math.min(0.1 * L.s, 16 * u); // en píxeles de dedo, no de ficha
+      if (fase === "inicio") { cogida = prisa = true; tiro.v = 0; }
+      else if (fase === "mueve") { tiro.x += dx * u * (v.vista ? 1 : 0.35); tiro.v = (dx * u) / (dt / 1000); v.alTirar?.(v.vista ? Math.max(-1, Math.min(1, tiro.x / lejosX)) : 0); }
       else {
         cogida = false; v.alTirar?.(0);
-        const lejos = Math.abs(tiro.x) > 0.34 * L.s || (Math.abs(tiro.v) > 7 && Math.abs(tiro.x) > 0.12 * L.s), d = Math.sign(tiro.x);
-        tiro.v = 0; if ((v.vista && lejos) || (!v.vista && Math.abs(tiro.x) > 0.1 * L.s)) vista.alPasar(d);
+        const lejos = Math.abs(tiro.x) > lejosX || (Math.abs(tiro.v) > 7 && Math.abs(tiro.x) > 0.12 * L.s), d = Math.sign(tiro.x);
+        tiro.v = 0; if ((v.vista && lejos) || (!v.vista && Math.abs(tiro.x) > giraX)) vista.alPasar(d);
       }
     },
-    pulsar() { golpe.v += 5; },
+    pulsar() { golpe.v += 5; prisa = true; },
     paso(dt) {
       if (quieto) return false;
       let vivo = false;
       if (arranque) { arranque = false; vivo = true; }
+      if (tBar < BARAJA) { vivo = true; // va por el reloj, no por fotogramas: en un aparato lento dura casi lo mismo
+        const ya = performance.now(), real = reloj ? (ya - reloj) / 1000 : 0; reloj = ya;
+        tBar = Math.min(BARAJA, tBar + Math.max(dt, Math.min(0.3, real)) * (prisa ? 5 : 1)); if (tBar === BARAJA) for (const e of empuje) e.v -= 0.9; }
       for (const f of fichas) {
         if (f.estado === "entra") { vivo = true; f.t += dt / (f.salto ? 0.5 : f.t < 0 ? 1 : 0.8); if (f.t >= 1) { f.estado = "mano"; golpe.v += 9; v.alSonar?.("posa"); } }
         else if (f.estado === "sale") { vivo = true; f.t += dt / 1.02; if (f.t >= 1) { f.estado = "libre"; f.id = null; f.m.visible = false; empuje[f.destino].v -= 1.5; puestas[f.destino] = Math.min(cupo(), puestas[f.destino] + 1); v.alSonar?.("encaja", f.destino); } }

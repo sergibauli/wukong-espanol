@@ -1,6 +1,7 @@
 // v34 · Fichas de mahjong: hueso delante, bambú (o jade, si la palabra está dominada) detrás, unión en cola de milano y talla pintada.
 import { CanvasTexture, Color, MeshStandardMaterial } from "three";
 import { lienzo } from "../../tres/relieve.js";
+import { partir } from "./palabras.js";
 
 export const FW = 1, FH = 1.22, FD = 0.62; // ancho, alto y grueso de la ficha
 const SERIF = '"Source Serif 4", Georgia, "Songti SC", "Noto Serif SC", serif', KAI = '"STKaiti", "KaiTi", "Kaiti SC", "Noto Serif SC", serif';
@@ -81,7 +82,7 @@ function encajar(x, trozos, union, ancho, alto, grande, familia, paso) {
     x.font = `700 ${t}px ${familia}`;
     const lineas = [];
     let l = "";
-    for (const p of trozos) { const c = l ? l + union + p : p; if (l && x.measureText(c).width > ancho) { lineas.push(l); l = p; } else l = c; }
+    for (const p of trozos) { const c = l ? l + union + p : p; if (l && (l.endsWith("-") || x.measureText(c).width > ancho)) { lineas.push(l); l = p; } else l = c; }
     lineas.push(l);
     const mas = Math.max(...lineas.map((q) => x.measureText(q).width));
     if (mas <= ancho * 1.2 && lineas.length * t * paso <= alto) return { t, lineas, estrecho: Math.min(1, ancho / mas) };
@@ -99,7 +100,7 @@ export function pintarPalabra(cara, es, caja) {
   const { x, W, H, t } = cara;
   limpiarCara(cara);
   const conCaja = caja != null;
-  tallar(x, encajar(x, String(es).trim().split(/\s+/), " ", W * 0.8, H * (conCaja ? 0.52 : 0.74), W * (conCaja ? 0.27 : 0.3), SERIF, 1.06), W / 2, H * (conCaja ? 0.4 : 0.5), 1.06, TINTA, SERIF, 0.022);
+  tallar(x, encajar(x, partir(es, conCaja ? 13 : 10), " ", W * (conCaja ? 0.8 : 0.84), H * (conCaja ? 0.52 : 0.8), W * (conCaja ? 0.27 : 0.24), SERIF, 1.06), W / 2, H * (conCaja ? 0.4 : 0.5), 1.06, TINTA, SERIF, 0.022);
   if (conCaja) {
     const s = CAJA_ZH[caja];
     x.fillStyle = x.strokeStyle = ROJO; x.font = `700 ${W * [0.24, 0.19, 0.17][s.length - 1]}px ${KAI}`; x.lineWidth = W * 0.006;

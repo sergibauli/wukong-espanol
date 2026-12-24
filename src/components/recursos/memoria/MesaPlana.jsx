@@ -1,29 +1,24 @@
 // v34 · La mesa dibujada en plano: sale mientras carga el 3D y se queda si no hay WebGL. Mismo encuadre que mesa.js.
 import * as React from "react";
+import { repartoMano } from "./medidas.js";
+import { renglones } from "./palabras.js";
 import { CAJA_ZH } from "./signos.js";
 
 const KAI = "STKaiti, KaiTi, 'Kaiti SC', 'Noto Serif SC', serif", SERIF = "'Source Serif 4', Georgia, serif";
-function renglones(texto, max) {
-  const r = [];
-  for (const p of String(texto).split(/\s+/)) { const u = r[r.length - 1]; if (u && (u + p).length < max) r[r.length - 1] = `${u} ${p}`; else r.push(p); }
-  return r;
-}
-
 export function MesaPlana({ m, cajas, carta, vuelta, mano }) {
   const { w, h, yMarco, margen, grueso: g, paso, col, fil, yMuro, yAlta, yBase, xs, medio } = m, c = w / 2;
   const p = (y, d = 0) => [c - medio(y) + d, c + medio(y) - d];
   const [a, b] = p(yMarco), [a2, b2] = p(h), [i1, j1] = p(yMarco + g, g * 1.05), [i2, j2] = p(h, g * 1.36);
   const fw = (paso * (m.chica ? 0.84 : 0.76)) / col, fh = fw * 0.93, alto = fw * 0.44;
   // ficha grande
-  const Hr = Math.min(Math.max(70, yBase - yAlta - (m.chica ? 38 : 50)), (w * 0.62) / 0.84, 390), W = Hr * 0.84, x = c - W / 2, y = yBase - 38 - Hr, canto = W * 0.1;
-  const lineas = carta && !carta.honor ? (vuelta ? String(carta.zh).split(/(?<=[；，])/).slice(0, 3) : renglones(carta.es, 9)) : [];
+  const Hr = Math.min(Math.max(70, yBase - yAlta - (m.chica ? 52 : 66)), (w * 0.62) / 0.84, m.alta * 1.18), W = Hr * 0.84, x = c - W / 2, y = yBase - 38 - Hr, canto = W * 0.1;
+  const lineas = carta && !carta.honor ? (vuelta ? String(carta.zh).split(/(?<=[；，])/).slice(0, 3) : renglones(carta.es, 9, 13)) : [];
   const largo = Math.max(1, ...lineas.map((l) => (vuelta ? l.length * 1.55 : l.length))), t = Math.min(W * (vuelta ? 0.38 : 0.27), (W * 1.36) / largo, (Hr * 0.5) / (lineas.length || 1));
-  const regla = m.chica ? w - 40 : Math.min(w * 0.82, 820) * 0.985, hRegla = Math.min(96, Hr * 0.3);
+  const regla = m.regla * 0.985, hRegla = Math.min(m.chica ? 60 : 96, Hr * 0.3);
   // mano final: las fichas de la sesión en una o dos reglas
-  const tope = m.chica ? 5 : 7, fin = mano.slice(-tope * 2), filas = fin.length > tope ? 2 : 1, enFila = Math.ceil(fin.length / filas);
-  const sm = Math.min((regla * 0.92) / (Math.max(3, enFila) * 1.05), W * (filas > 1 ? 0.45 : 0.62)), hm = sm * 1.19;
+  const rep = repartoMano(m, mano.length), fin = mano, enFila = rep.enFila, filas = rep.filas, sm = rep.ancho, hm = sm * 1.19;
   const Regla = ({ y: yr }) => <g><path d={`M${c - regla / 2 + 10} ${yr - hRegla}h${regla - 20}L${c + regla / 2} ${yr}H${c - regla / 2}Z`} fill="url(#mem-madera)" /><path d={`M${c - regla / 2 + 10} ${yr - hRegla}h20L${c - regla / 2 + 21} ${yr}h-21zM${c + regla / 2 - 10} ${yr - hRegla}h-20L${c + regla / 2 - 21} ${yr}h21z`} fill="#e9b75a" /><path d={`M${c - regla * 0.45} ${yr - 6}h${regla * 0.9}`} stroke="#d8a347" strokeWidth="2" /></g>;
-  const yFila = (f) => (filas > 1 ? yBase - (1 - f) * hm * 1.06 : yBase - (Hr - hm) * 0.45);
+  const yFila = (f) => rep.y[filas - 1 - f];
   return (
     <svg className="re34-mem__plana" viewBox={`0 0 ${w} ${h}`} width={w} height={h} translate="no">
       <defs>
@@ -49,7 +44,7 @@ export function MesaPlana({ m, cajas, carta, vuelta, mano }) {
         <g key={f}>
           <Regla y={yFila(f)} />
           {fin.slice(f * enFila, (f + 1) * enFila).map((h, i, r) => {
-            const tx = c + (i - (r.length - 1) / 2) * sm * 1.05, ty = yFila(f) - hRegla * 0.4 - hm, ls = renglones(h.es, 9), tt = Math.min(sm * 0.24, (sm * 1.36) / Math.max(...ls.map((l) => l.length)));
+            const tx = c + (i - (r.length - 1) / 2) * sm * 1.05, ty = yFila(f) - (m.chica ? 14 : 24) - hm, ls = renglones(h.es, 11), tt = Math.min(sm * 0.2, (sm * 1.66) / Math.max(...ls.map((l) => l.length)));
             return <g key={i}><rect x={tx - sm / 2 + 2} y={ty - 6} width={sm - 4} height={hm} rx={sm * 0.07} fill="#c98a38" /><rect x={tx - sm / 2} y={ty} width={sm} height={hm} rx={sm * 0.075} fill="url(#mem-hueso)" />{ls.map((l, k) => <text key={k} x={tx} y={ty + hm / 2 + (k - (ls.length - 1) / 2) * tt * 1.06 + tt * 0.34} textAnchor="middle" fontFamily={SERIF} fontWeight="700" fontSize={tt} fill="#182f58">{l}</text>)}</g>;
           })}
         </g>
