@@ -15,7 +15,7 @@ const LETRA = { vocabulario: "词", gramatica: "法", uso: "用", comprension: "
 const KAI = 'STKaiti, KaiTi, "Kaiti SC", "AR PL UKai CN", "Noto Serif SC", "Songti SC", serif';
 
 const R = 0.52, RI = 0.445, ALTO = 1.86, FONDO = 0.16; // cuerpo: radio exterior, interior, altura y suelo del hueco
-const PA = 0.112, PG = 0.026, PL = 2.36; // palillo: ancho, grueso, largo
+const PA = 0.112, PG = 0.026, PL = 2.28; // palillo: ancho, grueso, largo
 const MAX = 64;
 const VUELO = 1.16; // segundos, de que se vuelca a que llega
 
@@ -481,7 +481,8 @@ export default async function crearPalillos(vista) {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aCelda;\nvarying vec2 vCelda;\nvarying vec2 vPal;\nvarying float vAltura;")
       .replace("#include <uv_vertex>", "#include <uv_vertex>\n vCelda = aCelda; vPal = uv; vAltura = (instanceMatrix * vec4(position, 1.0)).y;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vCelda;\nvarying vec2 vPal;\nvarying float vAltura;")
-      .replace("#include <map_fragment>", `vec2 uvPal = (clamp(vPal, 0.02, 0.985)) * vec2(0.125, 0.5) + vCelda;
+      .replace("#include <map_fragment>", `float liso = step(1.5, vCelda.x); // sin rótulo: solo el borde de la celda, que no lleva letras
+        vec2 uvPal = clamp(vec2(mix(vPal.x, vPal.x * 0.12, liso), vPal.y), 0.02, 0.985) * vec2(0.125, 0.5) + vCelda - vec2(2.0 * liso, 0.0);
         diffuseColor *= textureGrad(map, uvPal, dFdx(vPal) * vec2(0.125, 0.5), dFdy(vPal) * vec2(0.125, 0.5));
         diffuseColor.rgb *= mix(0.1, 1.0, smoothstep(${(ALTO - 0.5).toFixed(2)}, ${(ALTO + 0.12).toFixed(2)}, vAltura));`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness * texture2D(roughnessMap, uvPal).g;");
@@ -509,21 +510,28 @@ export default async function crearPalillos(vista) {
   const T = { x: { x: 0, v: 0 }, z: { x: 0, v: 0 }, y: { x: 0, v: 0 }, incl: { x: 0, v: 0 }, cab: { x: 0, v: 0 } };
   const P = { a: { x: 0, v: 0 }, b: { x: 0, v: 0 } };
   let metaX = 0, metaZ = 0, metaIncl = 0, cogido = false, sacudida = 0, vx0 = 0, vy0 = 0, primera = true, asomado = null, reloj = 0;
-  let hunde = 0, mirX = 0, mirY = 0, vuelo = null, idVuelo = null, corto = false, caja = [300, 400, 0, 0, 300, 400], alLlegar = null, baja = 0, centro = [0, 0];
+  let hunde = 0, mirX = 0, mirY = 0, vuelo = null, idVuelo = null, corto = false, bajo = false, caja = [300, 400, 0, 0, 300, 400], alLlegar = null, baja = 0, centro = [0, 0];
   const orb = { x: 0, v: 0 }, alz = { x: 0, v: 0 };
 
-  function colocar() { // sitio de cada palillo: girasol en la boca, abierto en abanico
-    const n = S.filter((s) => !s.fuera).length, hueco = RI - 0.07;
+  const BASE = -0.45, PUNTA = BASE + (1 - BASE) * 1.12; // cruzan el tubo: a la altura del rótulo van PUNTA veces más abiertos que en la boca
+  function colocar() { // sitio de cada palillo: tres coronas al tresbolillo, abiertas en abanico
+    const v = S.filter((s) => !s.fuera), n = v.length, hueco = RI - 0.055;
+    const cor = n < 8 ? [n] : n < 16 ? [Math.ceil(n * 0.64), n - Math.ceil(n * 0.64)] : [Math.ceil(n * 0.46), Math.round(n * 0.33)];
+    if (n >= 16) cor.push(n - cor[0] - cor[1]);
     let i = 0;
-    for (const s of S) {
-      if (s.fuera) continue;
-      const r = Math.sqrt((i + 0.5) / n) * hueco * (n < 14 ? 0.86 : 1), a = i * 2.39996 + 0.6;
-      s.mx = Math.cos(a) * r; s.mz = Math.sin(a) * r;
-      s.i = i++;
-    }
+    cor.forEach((m, c) => {
+      const R = hueco * (n < 8 ? 0.72 : 1 - c * 0.33);
+      for (let j = 0; j < m; j++) {
+        const s = v[i++], a = Math.PI / 2 + ((j + c * 0.5) / m) * Math.PI * 2; // el primero, justo delante
+        s.mx = Math.cos(a) * R; s.mz = Math.sin(a) * R; s.cor = c;
+      }
+    });
+    // solo se rotula el que se ve entero: ninguno más cercano le pasa por delante
+    const orden = [...v].sort((p, q) => q.mz - p.mz);
+    orden.forEach((s, k) => { s.rot0 = s.mz > -0.08 && orden.slice(0, k).every((o) => Math.abs(o.mx - s.mx) * PUNTA > PA + 0.012); });
   }
   function nuevo(nivel, destreza, cae, retraso) {
-    const s = { nivel, destreza, mx: 0, mz: 0, x: 0, z: 0, vx: 0, vz: 0, y: cae ? 1.7 + az() * 0.5 : 0, vy: cae ? -1 : 0, espera: retraso, alto: (az() - 0.5) * 0.2, piso: 0, giro: (az() - 0.5) * 0.7, k: 90 + az() * 90, fuera: false, e: cae ? 0 : 1, az: az() * 6.3, rot: 0 };
+    const s = { nivel, destreza, mx: 0, mz: 0, x: 0, z: 0, vx: 0, vz: 0, y: cae ? 0.42 : 0, vy: 0, espera: retraso, alto: (az() - 0.5) * 0.16, piso: 0, giro: (az() - 0.5) * 0.3, k: 90 + az() * 90, fuera: false, e: cae ? 0 : 1, az: az() * 6.3, rot: 0 };
     S.push(s);
     return s;
   }
@@ -552,10 +560,10 @@ export default async function crearPalillos(vista) {
   const M = new Matrix4(), q1 = new Quaternion(), q2 = new Quaternion(), dir = new Vector3(), arriba = new Vector3(0, 1, 0), pos = new Vector3(), esc = new Vector3();
   function matrizDe(s) {
     // apoya abajo, más junto, y se abre hacia la boca
-    const hb = ALTO - FONDO, bx = s.x * 0.5, bz = s.z * 0.5;
+    const hb = ALTO - FONDO, bx = s.x * BASE, bz = s.z * BASE;
     dir.set((s.x - bx) / hb, 1, (s.z - bz) / hb).normalize();
     q1.setFromUnitVectors(arriba, dir);
-    q2.setFromAxisAngle(arriba, s.giro + s.rot + s.x * 0.5);
+    q2.setFromAxisAngle(arriba, s.giro + s.rot + s.x * 0.4);
     pos.set(bx, FONDO + s.y + s.piso + s.alto * 0.5 + 0.1, bz);
     esc.setScalar(Math.max(0.0001, s.e));
     return M.compose(pos, q1.multiply(q2), esc);
@@ -567,7 +575,8 @@ export default async function crearPalillos(vista) {
       if (vuelo?.s === s && vuelo.fuera) continue;
       manojo.setMatrixAt(n, matrizDe(s));
       const c = NIVELES.indexOf(s.nivel) * 4 + DESTREZAS.indexOf(s.destreza);
-      celda.setXY(n++, (c % 8) / 8, c < 8 ? 0.5 : 0);
+      celda.setXY(n++, (c % 8) / 8 + (s.rot0 ? 0 : 2), // +2: sin rótulo
+        c < 8 ? 0.5 : 0);
     }
     manojo.count = n;
     manojo.instanceMatrix.needsUpdate = celda.needsUpdate = true;
@@ -579,7 +588,7 @@ export default async function crearPalillos(vista) {
     elegirAsomado();
   }
   function elegirAsomado() {
-    const c = S.filter((s) => !s.fuera && s.z > -0.12 && s !== asomado);
+    const c = S.filter((s) => !s.fuera && s.rot0 && s !== asomado);
     if (c.length) asomado = c[Math.floor(az() * c.length)];
   }
 
@@ -596,6 +605,7 @@ export default async function crearPalillos(vista) {
     vivo = muelle(T.x, metaX, dt, 210, cogido ? 22 : 11) || vivo;
     vivo = muelle(T.z, metaZ, dt, 160, 16) || vivo;
     vivo = muelle(T.y, 0, dt, 260, 15) || vivo;
+    if (T.y.x > 0.08 && !cogido) { T.y.x = 0.08; T.y.v = Math.min(0, T.y.v); }
     if (T.y.x < 0) { T.y.x = 0; T.y.v = Math.abs(T.y.v) * 0.3; }
     vivo = muelle(T.incl, metaIncl - lim(T.x.v * 0.085, -0.4, 0.4), dt, 130, 12) || vivo;
     vivo = muelle(T.cab, vuelo ? 0.34 : 0, dt, 120, 14) || vivo;
@@ -606,14 +616,14 @@ export default async function crearPalillos(vista) {
       const s = S[i];
       if (s.espera > 0) { s.espera -= dt; vivo = true; if (!s.fuera) { s.x = s.mx; s.z = s.mz; } continue; }
       if (s.fuera) { // salta fuera girando y se deshace arriba
-        s.vy = s.vy || 5.4; s.y += s.vy * dt; s.x += s.mx * dt * 2.2; s.rot += dt * 9;
-        if (s.y > 1.25) s.e -= dt * 6;
+        s.vy = s.vy || 3.6; s.y += s.vy * dt; s.x += s.mx * dt * 2.2; s.rot += dt * 9;
+        if (s.y > 0.15) s.e -= dt * 6;
         vivo = true;
         if (s.e <= 0) { S.splice(i, 1); colocar(); }
         continue;
       }
       if (s.e < 1) s.e = Math.min(1, s.e + dt * 9);
-      const pisoMeta = asomado === s ? 0.3 : 0;
+      const pisoMeta = asomado === s ? 0.14 : 0;
       s.piso += (pisoMeta - s.piso) * Math.min(1, dt * 9);
       if (Math.abs(pisoMeta - s.piso) > 0.002) vivo = true;
       for (let j = 0; j < n; j++) {
@@ -629,6 +639,7 @@ export default async function crearPalillos(vista) {
         }
         s.vy -= 11 * h;
         s.y += s.vy * h;
+        if (s.y > 0.08 && s.vy > 0) s.vy = 0; // el salto no pasa del marco
         if (s.y <= 0) { s.y = 0; s.vy = s.vy < -0.5 ? -s.vy * 0.32 : 0; }
       }
       if (brio > 14 && s.y < 0.01) s.vy += az() * Math.min(1.7, brio * 0.022);
@@ -644,7 +655,7 @@ export default async function crearPalillos(vista) {
   const p0 = new Vector3(), qA = new Quaternion(), e0 = new Vector3(), p1 = new Vector3(), p2 = new Vector3(), qF = new Quaternion(), giroZ = new Quaternion(), ejeZ = new Vector3(0, 0, 1), vv = new Vector3();
   function llegada() { // en el centro de la pantalla, entero
     const [bw, bh, ox, oy, W, H] = caja, tan = Math.tan((camara.fov * Math.PI) / 360);
-    const px = Math.min(W * 0.4, H * 0.9 * (EA / EL), 190), d = (EA * bh) / (2 * tan * px), porPx = (2 * d * tan) / bh;
+    const px = Math.min(W * 0.36, (H - 100) * (EA / EL), 180), d = (EA * bh) / (2 * tan * px), porPx = (2 * d * tan) / bh;
     camara.updateMatrixWorld();
     p2.set((centro[0] - ox - bw / 2) * porPx, -(centro[1] - oy - bh / 2) * porPx, -d).applyMatrix4(camara.matrixWorld);
     qF.setFromAxisAngle(ejeZ, -0.045).premultiply(camara.quaternion);
@@ -658,9 +669,10 @@ export default async function crearPalillos(vista) {
     sacudida = 0;
     // centro de la zona de trabajo, en píxeles del lienzo; el halo (CSS) se pone en el mismo punto
     const c = vista.canvas.getBoundingClientRect(), z = vista.canvas.closest(".de34-gen") || vista.canvas, g = z.getBoundingClientRect();
-    centro = [Math.min(g.left + g.width / 2 - c.left, c.width - 90), c.height * 0.5];
+    centro = [Math.min(g.left + g.width / 2 - c.left, c.width - 90), c.height * 0.5 - 26];
     const o = z.querySelector?.(".de34-velo")?.getBoundingClientRect() || { left: 0, top: 0 };
     z.style?.setProperty("--hx", `${Math.round(c.left + centro[0] - o.left)}px`);
+    z.style?.setProperty("--hl", `${Math.round((Math.min(c.width * 0.36, (c.height - 100) * (EA / EL), 180) * EL) / EA / 2)}px`);
     z.style?.setProperty("--hy", `${Math.round(c.top + centro[1] - o.top)}px`);
   }
   function volar() {
@@ -675,7 +687,7 @@ export default async function crearPalillos(vista) {
     }
     // la mesa se apaga al volcar y el tubo cae cuando el palillo ya viene: al final queda solo él
     suelo.material.opacity = 0.42 * (1 - tramo(t, 0, 0.16));
-    hunde = tramo(t, 0.42, 0.86) ** 2 * ((1.25 * caja[5]) / caja[1]) * 3.4;
+    hunde = tramo(t, 0.36, 0.76) ** 2 * ((1.25 * caja[5]) / caja[1]) * 3.4;
     if (vuelo.fuera) {
       llegada();
       p1.copy(p0).add(vv.set(0, 0.3, 0).applyQuaternion(qA)).lerp(p2, 0.42);
@@ -690,7 +702,7 @@ export default async function crearPalillos(vista) {
   }
 
   function encuadrar() {
-    const e = 0.3 + alz.x, d = 9.4, y = 1.3 + baja;
+    const e = 0.3 + alz.x, d = 9.4, y = bajo ? 1.21 : 1.3 + baja;
     camara.position.set(Math.sin(orb.x) * Math.cos(e) * d, y + Math.sin(e) * d, Math.cos(orb.x) * Math.cos(e) * d);
     camara.lookAt(0, y, 0);
   }
@@ -703,7 +715,8 @@ export default async function crearPalillos(vista) {
       const [bw, bh, ox, oy, cw, ch] = caja;
       corto = bw / bh > 1.05;
       // lo que tiene que caber en la caja (unidades): alto y ancho
-      const alto = 3.42, ancho = bw < 400 ? 1.8 : 1.9, d = 9.4;
+      bajo = bh < 560;
+      const alto = bajo ? 3.08 : 3.42, ancho = bw < 400 ? 1.8 : 1.9, d = 9.4;
       const visto = Math.max(alto, (ancho * bh) / bw);
       baja = (visto - alto) * 0.2; // si sobra alto, el tubo se queda más cerca del pie
       camara.aspect = bw / bh;
@@ -735,7 +748,7 @@ export default async function crearPalillos(vista) {
       else if (fase === "mueve") {
         const e = 2.6 / (corto ? 300 : ancho || 300);
         metaX = lim(metaX + dx * e, corto ? -0.5 : -0.3, corto ? 0.5 : 0.3);
-        T.y.x = lim(T.y.x - dy * e * 0.7, 0, 0.35);
+        T.y.x = lim(T.y.x - dy * e * 0.7, 0, 0.14);
         // cada cambio de sentido con brío cuenta como sacudida
         const v = dx / dt;
         if (Math.abs(v) > 0.35 && Math.sign(v) !== this.ida) { if (this.ida) elegirAsomado(); this.ida = Math.sign(v); }

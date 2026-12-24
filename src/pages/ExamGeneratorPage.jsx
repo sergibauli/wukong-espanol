@@ -214,6 +214,7 @@ export default function ExamGeneratorPage() {
     <LightShell>
       <div className={`de34-gen ${vuelo ? "vuela" : ""}`} ref={pantalla} onPointerDown={() => loadAllModules().catch(() => {})}>
         <div className="de34-velo" aria-hidden="true" />
+        {vuelo && <div className="de34-listo" role="status"><p>Tu examen está listo <span lang="zh">试卷已备好</span></p></div>}
         <section className="de34-tubo" aria-label="Tubo de palillos · 签筒">
           <TuboPalillos palillos={palillos} agitado={agitado} vuelo={vuelo} alLlegar={() => llegar.current?.()} />
           <div className="de34-cuenta" aria-live="polite">
@@ -275,13 +276,13 @@ export default function ExamGeneratorPage() {
                 </div>
 
                 <div className="de34-campo">
-                  <h2>Nivel <span lang="zh">级别</span> <small>unidades elegidas <span lang="zh">已选单元</span></small></h2>
+                  <h2>Nivel <span lang="zh">级别</span></h2>
                   <div className="de34-niveles">
                     {LEVELS.map((nivel) => (
                       <button key={nivel} type="button" aria-pressed={!!porNivel[nivel]} style={{ "--nivel": COLOR_NIVEL[nivel] }} onClick={() => alternarNivel(nivel)}
                         aria-label={`${nivel}: ${porNivel[nivel]} de ${deNivel(nivel).length} unidades · 单元`}>
                         <b>{nivel}</b>
-                        <small>{porNivel[nivel]} de {deNivel(nivel).length}</small>
+                        <small>{porNivel[nivel]} de {deNivel(nivel).length} <span lang="zh">单元</span></small>
                       </button>
                     ))}
                   </div>
