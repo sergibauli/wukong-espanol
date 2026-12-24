@@ -273,10 +273,10 @@
   .de34o-pruebas li { grid-template-columns: 24px 112px 1fr auto; justify-items: start; align-items: center; column-gap: 6px; padding: 5px 0; border-top: 1px solid rgba(59, 36, 22, .15); text-align: left; }
   .de34o-pruebas li:first-child { border-top: 0; }
   .de34o-pruebas li > span { grid-column: 4; grid-row: 1; }
-  .de34o-tira { margin: 0 46px; padding: 16px 4px 12px; }
+  .de34o-tira { margin: 0 50px; padding: 16px 4px 12px; }
   .de34o-tab { height: 178px; }
-  .de34o-corre { position: absolute; top: 12px; bottom: 12px; display: grid; place-items: center; width: 40px; border: 0; border-radius: 10px; background: rgba(255, 236, 200, .08); color: #ffe2a4; transition: background-color .16s; }
+  .de34o-corre { position: absolute; top: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; border: 0; border-radius: 10px; background: rgba(255, 236, 200, .08); color: #ffe2a4; transition: background-color .16s; }
   .de34o-corre:hover { background: rgba(255, 236, 200, .2); }
-  .de34o-corre:first-child { left: 8px; }
-  .de34o-corre:last-child { right: 8px; }
+  .de34o-corre:first-child { left: 6px; }
+  .de34o-corre:last-child { right: 6px; }
 }

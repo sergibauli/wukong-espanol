@@ -41,6 +41,7 @@ export default function ExamGeneratorPage() {
   const [hoja, setHoja] = React.useState(false);
   const [agitado, setAgitado] = React.useState(0);
   const [vuelo, setVuelo] = React.useState(null);
+  const sinEntregar = React.useRef(0); // respuestas del examen en marcha: salir avisa antes de perderlas
   const pantalla = React.useRef(null);
   const llegar = React.useRef(null);
   const previas = React.useRef({}); // unidades que había de cada nivel antes de quitarlo
@@ -175,7 +176,7 @@ export default function ExamGeneratorPage() {
               <h1>{exam.titulo}</h1>
               <p>
                 {exam.niveles.map((nivel) => (
-                  <span key={nivel} className="de34-nivel" style={{ "--nivel": COLOR_NIVEL[nivel] }}>{nivel}</span>
+                  <span key={nivel} className="de34g-nivel" style={{ "--nivel": COLOR_NIVEL[nivel] }}>{nivel}</span>
                 ))}
                 {cuenta(exam)} preguntas <span lang="zh">题</span> · {exam.minutos} min <span lang="zh">分钟</span>
               </p>
@@ -188,6 +189,8 @@ export default function ExamGeneratorPage() {
               type="button"
               className="de34-linea"
               onClick={() => {
+                if (sinEntregar.current && !confirm("Si sales ahora, pierdes las respuestas de este examen. ¿Salir?\n现在退出，本次作答将不会保存。确定退出吗？")) return;
+                sinEntregar.current = 0;
                 setExam(null);
                 if (shared) setParams({});
               }}
@@ -198,7 +201,8 @@ export default function ExamGeneratorPage() {
           <ExamRunner
             key={exam.id}
             exam={exam}
-            onFinish={onFinish}
+            onFinish={(...datos) => ((sinEntregar.current = 0), onFinish(...datos))}
+            onAvance={({ answers }) => (sinEntregar.current = Object.keys(answers).length)}
             onRestart={() => {
               if (shared) setParams({});
               start({ modulos: exam.config.modulos, total: exam.config.total, minutos: exam.minutos, conLectura: exam.config.conLectura, skills: exam.config.skills });
@@ -277,7 +281,7 @@ export default function ExamGeneratorPage() {
 
                 <div className="de34-campo">
                   <h2>Nivel <span lang="zh">级别</span></h2>
-                  <div className="de34-niveles">
+                  <div className="de34g-niveles">
                     {LEVELS.map((nivel) => (
                       <button key={nivel} type="button" aria-pressed={!!porNivel[nivel]} style={{ "--nivel": COLOR_NIVEL[nivel] }} onClick={() => alternarNivel(nivel)}
                         aria-label={`${nivel}: ${porNivel[nivel]} de ${deNivel(nivel).length} unidades · 单元`}>

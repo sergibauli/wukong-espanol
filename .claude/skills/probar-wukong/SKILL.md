@@ -15,6 +15,7 @@ node .claude/skills/probar-wukong/scripts/dele.cjs /tmp/cap pc A2 lec     # lec 
 ```
 - `capturas.cjs` mide errores, desbordes, letra < 13 px y zonas táctiles < 44 px en los tres tamaños. No sirve para `/`, `/login` ni `/sign-in` (abre sesión).
 - `dele.cjs` recorre un examen: contesta y corrige (`lec`), comprueba que el texto se ilumina con el audio (`aud`), escribe, recarga y pasa por Oral y Nota (`esc`). Con `BASE=https://sergibauli.github.io/wukong-espanol/#` prueba la web publicada.
+- Exámenes DELE sin mirar nada (salen con error si algo falla, `--base http://127.0.0.1:PUERTO/#`): `scripts/calidad/dele-recorrido.cjs` (examen entero, recarga, tiempo, nota, salir con audio o micrófono, borrador roto), `dele-entradas.cjs` (portadas, listas sin red, generador, examinador, audición) y `dele-todos.cjs` (abre los 295 exámenes por todas sus pruebas).
 - Impresión: `scripts/impresion/comprobar.cjs` (ver `references/impresion.md` de `ai-espanol-contexto`).
 
 ## Antes de publicar

@@ -81,7 +81,7 @@ export function ElegirUnidades({ abierta, onCerrar, catalogo, niveles, elegidas,
           <span className="de34-hoja__n" aria-live="polite">{elegidas.length} de {catalogo.length}</span>
           <button type="button" className="de34-icono" onClick={onCerrar} aria-label="Cerrar · 关闭"><XIcon size={20} /></button>
         </header>
-        <div className="de34-busca">
+        <div className="de34g-busca">
           <SearchIcon size={18} aria-hidden="true" />
           <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Tema o número · 搜索主题" aria-label="Buscar unidades · 搜索单元" />
         </div>

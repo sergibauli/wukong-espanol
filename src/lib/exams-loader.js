@@ -1036,6 +1036,7 @@ export function l(e) {
         .map(_),
     );
     c.set(a, n);
+    n.catch(() => c.delete(a)); // sin red: se reintenta la próxima vez
   }
   return n.then((o) => [...o, ...g_1(a)]);
 }

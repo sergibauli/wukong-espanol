@@ -43,6 +43,7 @@ export function loadAllModules() {
         .filter((m, i, all) => m && all.findIndex((o) => o?.numero === m.numero) === i)
         .sort((a, b) => a.numero - b.numero),
     );
+    allModulesPromise.catch(() => (allModulesPromise = null)); // sin red: se reintenta la próxima vez
   }
   return allModulesPromise;
 }

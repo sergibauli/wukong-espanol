@@ -105,6 +105,7 @@ export default function ExamDetailPage() {
       .then((e) => {
         if (!vivo) return;
         setExamen(e || null);
+        if (e) sessionStorage.setItem(`de34-rollo-${nivel}`, e.id); // al salir, la lista del nivel se abre por este
         setEstado(e ? "listo" : "no");
       })
       .catch((e) => {

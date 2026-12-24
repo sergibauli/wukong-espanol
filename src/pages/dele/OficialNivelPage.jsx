@@ -31,7 +31,8 @@ export default function OficialNivelPage() {
   const { level: raw = "A1" } = useParams();
   const nivel = NIVELES[String(raw).toUpperCase()] ? String(raw).toUpperCase() : "A1";
   const [params, setParams] = useSearchParams();
-  const [estado, setEstado] = React.useState({ nivel: null, lista: [] });
+  const [estado, setEstado] = React.useState({ nivel: null, lista: [], fallo: false });
+  const [intento, setIntento] = React.useState(0);
   const [busca, setBusca] = React.useState("");
   const [filtro, setFiltro] = React.useState("todos");
   React.useEffect(() => setFiltro("todos"), [nivel]);
@@ -41,9 +42,9 @@ export default function OficialNivelPage() {
     let vivo = true;
     (nivelValido(nivel) ? cargarModelos(nivel) : Promise.resolve([]))
       .then((r) => vivo && setEstado({ nivel, lista: r || [] }))
-      .catch(() => vivo && setEstado({ nivel, lista: [] }));
+      .catch(() => vivo && setEstado({ nivel, lista: [], fallo: true }));
     return () => (vivo = false);
-  }, [nivel]);
+  }, [nivel, intento]);
 
   const cargando = estado.nivel !== nivel;
   const filas = React.useMemo(() => (cargando ? [] : estado.lista).map((m) => ({ m, r: resultado(nivel, m.id) })), [cargando, estado, nivel]);
@@ -82,6 +83,7 @@ export default function OficialNivelPage() {
         media={media}
         mejor={mejor}
         cargando={cargando}
+        onReintentar={!cargando && estado.fallo ? () => (setEstado({ nivel: null, lista: [] }), setIntento((v) => v + 1)) : undefined}
         mostrados={mostrados}
         filtros={[
           ["todos", "Todos", "全部", filas.length],
