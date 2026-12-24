@@ -48,7 +48,7 @@ import {
   formatoReloj,
   recurso,
 } from "../../components/examen/SalaExamen.jsx";
-import { AvisoBorrar, AvisoPendientes, BotonMapa, MapaPreguntas, usePreguntaALaVista } from "../../components/examen/MapaSala.jsx";
+import { AvisoBorrar, AvisoPendientes, BotonMapa, MapaPreguntas, llevarAPregunta, usePreguntaALaVista } from "../../components/examen/MapaSala.jsx";
 import { ResultadoOficial } from "../../components/examen/ResultadoSala.jsx";
 import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
 import { HojaInferior } from "../../components/app/HojaInferior.jsx";
@@ -990,9 +990,8 @@ function IaComponent() {
     setTareaIdx((t) => ({ ...t, [`p${num}`]: indice }));
     setActual(key);
     window.setTimeout(() => {
-      const el = document.getElementById(`q-${key}`);
-      el?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "start" });
-      el?.focus({ preventScroll: true });
+      saltando.current = Date.now();
+      llevarAPregunta(document.getElementById(`q-${key}`));
     }, conHoja ? 260 : 60); // la hoja quita su entrada del historial al cerrarse: se salta después
   };
   const navTeclas = (ev) => {
@@ -1003,8 +1002,8 @@ function IaComponent() {
     const siguiente = todas[todas.indexOf(actualQ) + (ev.key === "ArrowDown" ? 1 : -1)];
     if (siguiente) {
       ev.preventDefault();
-      siguiente.focus({ preventScroll: true });
-      siguiente.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "center" });
+      saltando.current = Date.now();
+      llevarAPregunta(siguiente);
     }
   };
   // Preguntas de una prueba por tareas, con su estado: mapa, avisos, «siguiente» y resultado
@@ -1262,7 +1261,7 @@ function IaComponent() {
       const porComprobar = actual && j[actual] !== undefined && !modoExamen && !U && !comprobadas[actual] && !corregida;
       return (
         <div className="sx-bnav de34s-barra gm-no-adapt">
-          <BotonMapa hechas={todas.filter((p) => (corregida ? p.estado === "ok" : p.estado)).length} total={todas.length} onClick={() => setHoja("mapa")} />
+          <BotonMapa hechas={todas.filter((p) => (corregida ? p.estado === "ok" : p.estado)).length} total={todas.length} accion={!corregida && sig ? (modoExamen ? ["Entregar", "交卷"] : ["Corregir", "批改"]) : null} onClick={() => setHoja("mapa")} />
           {corregida ? (
             <>
               {sig && boton("Fallo", "下一错题", () => irAPregunta(sig.key), ArrowRightIcon, "sx-btn-papel")}
@@ -1673,6 +1672,8 @@ function IaComponent() {
                 porTiempo={estampar === "tiempo"}
                 onIr={irAPregunta}
                 onPrueba={cambiarPrueba}
+                otroModelo={`/oficial/${nivel}`}
+                onRepetir={empezarDeNuevo}
                 onFallos={() => irAPregunta(clavesFalladas()[0])}
               >
                 <div className="exs-nota-acciones">
@@ -1687,9 +1688,11 @@ function IaComponent() {
                   <button type="button" className="sx-btn sx-btn-papel" onClick={() => setVistaImpresion({ tipo: "oficial", examen, nivel })}>
                     <FileDownIcon size={17} /> Imprimir / PDF · <span className="sx-zh" lang="zh-CN">打印 / PDF</span>
                   </button>
-                  <button type="button" className="sx-btn sx-btn-papel" onClick={empezarDeNuevo}>
-                    <RotateCcwIcon size={16} /> Empezar de cero · <span className="sx-zh" lang="zh-CN">全部重来</span>
-                  </button>
+                  {apto === null && (
+                    <button type="button" className="sx-btn sx-btn-papel" onClick={empezarDeNuevo}>
+                      <RotateCcwIcon size={16} /> Empezar de cero · <span className="sx-zh" lang="zh-CN">全部重来</span>
+                    </button>
+                  )}
                 </div>
               </ResultadoOficial>
               <div className="sx-claves">

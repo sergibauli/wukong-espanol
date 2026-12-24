@@ -30,7 +30,7 @@ const CUERPO = caja(0.43, 0, 1.02, 0.5), FAJA = caja(0.448, 0.905, 0.955, 0.518)
 const FRENTE = apoyar(en(-0.43, 1.02, 0.5), en(0.43, 1.02, 0.5), en(-0.43, 0, 0.5));
 const PUENTE = apoyar(en(-0.5, 1.72, 0.1), en(0.5, 1.72, 0.1), en(-0.5, 0.95, 0.1));
 
-export function SelloFijo({ pct, apto, sellado }) {
+export function SelloFijo({ texto, apto, sellado }) {
   const id = React.useId();
   return (
     <svg className="de34s-fijo" viewBox="-125 -100 250 200" translate="no">
@@ -39,9 +39,9 @@ export function SelloFijo({ pct, apto, sellado }) {
       </defs>
       <polygon points={linea(papel(0))} fill="#f7ebcb" />
       <polygon points={linea(papel(0.15))} fill="none" stroke="#a82028" strokeOpacity=".5" strokeWidth=".9" />
-      <g className="de34s-fijo-marca" data-sellado={sellado} transform={MARCA} fill="none" stroke="#b8141f">
+      <g className="de34s-fijo-marca" data-sellado={sellado} transform={MARCA} fill="none" stroke={apto ? "#b07a08" : "#b8141f"}>
         <rect x="3" y="3" width="94" height="94" strokeWidth="5" />
-        <g fill="#b8141f" stroke="none" textAnchor="middle" fontSize="43"><text x="50" y="45">{apto ? "合" : "加"}</text><text x="50" y="88">{apto ? "格" : "油"}</text></g>
+        <g fill={apto ? "#b07a08" : "#b8141f"} stroke="none" textAnchor="middle" fontSize="43"><text x="50" y="45">{apto ? "合" : "加"}</text><text x="50" y="88">{apto ? "格" : "油"}</text></g>
       </g>
       <g className="de34s-fijo-sello">
         <polygon points={CUERPO.lado} fill="#0a3b27" />
@@ -52,8 +52,7 @@ export function SelloFijo({ pct, apto, sellado }) {
         <path transform={PUENTE} d="M23 98C23 92 6 92 8 76C10 62 24 60 29 63C31 44 42 42 50 34C58 42 69 44 71 63C76 60 90 62 92 76C94 92 77 92 77 98Z M50 70a9 11 0 1 0 .1 0Z" fillRule="evenodd" fill="#17694a" stroke="#d9a73a" strokeWidth="2" />
         <g transform={FRENTE} textAnchor="middle" fill="#ffcf6a">
           <rect x="11" y="16" width="78" height="73" rx="3" fill="none" stroke="#e2ab3c" strokeWidth="2" />
-          <text x="50" y="62" fontSize={pct > 99 ? 34 : 44}>{pct}</text>
-          <text x="50" y="83" fontSize="18">%</text>
+          <text x="50" y={texto.length > 3 ? 60 : 66} fontSize={texto.length > 3 ? 116 / texto.length : 42}>{texto}</text>
         </g>
       </g>
     </svg>

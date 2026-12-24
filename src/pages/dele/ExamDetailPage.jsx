@@ -46,6 +46,7 @@ import { MarcoPractica, useAltoBarraApp } from "../../components/examen/SalaExam
 import { AudicionPractica, LecturaPractica } from "../../components/examen/PracticaExamen.jsx";
 import { ResultadoPractica } from "../../components/examen/ResultadoSala.jsx";
 import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
+import { llevarAPregunta } from "../../components/examen/MapaSala.jsx";
 import { clavePractica } from "../../lib/vocesDele.js";
 import {
   pararAudioExamen,
@@ -1389,8 +1390,7 @@ function WaComponent() {
     const saltar = () => {
       const el = document.getElementById(`${seccion === "lectura" ? "lec" : "aud"}-${clave}`);
       if (!el) return ++intentos < 20 && window.setTimeout(saltar, 50);
-      el.scrollIntoView({ behavior: "auto", block: "start" });
-      el.focus({ preventScroll: true });
+      llevarAPregunta(el, true);
     };
     window.setTimeout(saltar, 60);
   };

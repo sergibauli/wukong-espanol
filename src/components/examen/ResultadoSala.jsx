@@ -1,59 +1,71 @@
 import * as React from "react";
-import { ArrowRightIcon, CheckIcon, SearchCheckIcon } from "lucide-react";
-import { SelloApto } from "../tres/index.jsx";
+import { ArrowRightIcon, CheckIcon, RotateCcwIcon, SearchCheckIcon } from "lucide-react";
+import { Link } from "react-router";
+import { Objeto } from "../tres/index.jsx";
 import { PRUEBAS_SX, reducirMovimiento } from "./SalaExamen.jsx";
 import { CasillaPregunta } from "./MapaSala.jsx";
 import { SelloFijo } from "./SelloFijo.jsx";
+
+const PiezaSello = React.lazy(() => import("../tres/ObjetoSello.jsx"));
 
 // Resultado de un examen: el sello de jade cae sobre el papel con la nota real y, debajo, cada fallo a un toque.
 const juntar = (lista) => lista.join(", ").replace(/, ([^,]*)$/, (_t, x) => ` y ${/^[A-Z]/.test(lista[0]) ? x.toLowerCase() : x}`);
 const numero = (v) => v.toFixed(1).replace(".", ",").replace(",0", "");
 
-/** Sello con el % de puntos. caer: baja solo en cuanto está listo (golpe a los 0,7 s; onFase avisa del golpe y de
-    cuando ya se ve la estampa); si no, el papel ya sale sellado. */
-function SelloNota({ pct, apto, caer, onFase }) {
+/** Sello con la nota tallada, la misma cifra que el titular. caer: baja solo en cuanto está listo y golpea a los 0,7 s;
+    si no, el papel ya sale sellado. */
+function SelloNota({ texto, leido, apto, caer, onGolpe, onFallo }) {
   const caja = React.useRef(null);
-  const avisar = React.useRef(onFase);
-  avisar.current = onFase;
+  const avisar = React.useRef(null);
+  avisar.current = { onGolpe, onFallo };
   React.useEffect(() => {
     if (!caer) return undefined;
     const boton = caja.current?.querySelector(".tres");
     if (!boton) return undefined;
-    // Con la red lenta la nota no espera al sello
-    const relojes = [setTimeout(() => !hecho && avisar.current?.("nota"), 3500)];
+    let reloj = 0;
     let hecho = false;
     const soltar = () => {
       if (hecho || !boton.matches(".listo, .fallo")) return;
       hecho = true;
       ojo.disconnect();
-      if (boton.matches(".fallo")) return avisar.current?.("nota");
+      if (boton.matches(".fallo")) return avisar.current.onFallo();
       boton.click(); // ya en el aire cuando termina de aparecer sobre el papel
-      relojes.push(setTimeout(() => avisar.current?.("golpe"), 720), setTimeout(() => avisar.current?.("nota"), 1450));
+      reloj = setTimeout(() => avisar.current.onGolpe(), 720);
     };
     const ojo = new MutationObserver(soltar);
     ojo.observe(boton, { attributes: true, attributeFilter: ["class"] });
     soltar();
-    return () => { ojo.disconnect(); relojes.forEach(clearTimeout); };
+    return () => { ojo.disconnect(); clearTimeout(reloj); };
   }, [caer]);
   return (
     <div ref={caja} className="de34s-sello">
-      <SelloApto
-        probabilidad={pct}
-        umbral={apto ? 0 : 101}
-        estampado={!caer}
-        etiqueta={`Sello con tu nota: ${pct} %. ${apto ? "Apto · 合格" : "Sigue así · 加油"}. Pulsa para volver a estamparlo · 点击再次盖章`}
-        alternativa={<SelloFijo pct={pct} apto={apto} sellado={!caer} />}
+      <Objeto
+        Pieza={PiezaSello}
+        clase="sello"
+        valores={{ probabilidad: apto ? 100 : 0, umbral: 100, estampado: !caer, texto, dorado: apto }}
+        etiqueta={`Sello con tu nota: ${leido}. ${apto ? "Apto · 合格" : "Sigue así · 加油"}. Pulsa para volver a estamparlo · 点击再次盖章`}
+        alternativa={<SelloFijo texto={texto} apto={apto} sellado={!caer} />}
       />
     </div>
   );
 }
 
-function Cabecera({ pct, apto, estampar, titulo, tituloZh, que, cifra, de, pie, pieZh, children }) {
-  const [caer] = React.useState(() => pct !== null && !!estampar && !reducirMovimiento());
-  const [fase, setFase] = React.useState(caer ? "espera" : "fija"); // espera → golpe → nota
+// La nota sale con el golpe del sello y, si el 3D tarda en llegar, a los 0,85 s sin esperarlo
+const ESPERA_NOTA = 850;
+
+function Cabecera({ texto, apto, estampar, titulo, tituloZh, que, cifra, de, pie, pieZh, children }) {
+  const haySello = texto !== null;
+  const [caer] = React.useState(() => haySello && !!estampar && !reducirMovimiento());
+  const [nota, setNota] = React.useState(!caer);
+  const [golpe, setGolpe] = React.useState(false);
+  React.useEffect(() => {
+    if (nota) return undefined;
+    const reloj = setTimeout(() => setNota(true), ESPERA_NOTA);
+    return () => clearTimeout(reloj);
+  }, [nota]);
   return (
-    <div className="de34s-nota" data-fase={fase} data-sello={pct !== null}>
-      {pct !== null && <SelloNota key={pct} pct={pct} apto={apto} caer={caer} onFase={setFase} />}
+    <div className="de34s-nota" data-nota={nota ? (caer ? "entra" : "fija") : "espera"} data-golpe={golpe} data-apto={apto} data-sello={haySello}>
+      {haySello && <SelloNota key={texto} texto={texto} leido={`${cifra} ${de}`} apto={apto} caer={caer} onGolpe={() => (setGolpe(true), setNota(true))} onFallo={() => setNota(true)} />}
       <div className="de34s-nota-texto">
         <h2>
           {titulo} <span lang="zh-CN">{tituloZh}</span>
@@ -160,7 +172,7 @@ function Grupo({ nombre, nombreZh, valor, minimo, falta }) {
  * Resultado de un modelo oficial. pruebas: [{ num, puntos (null si falta), empezada, bien, total, tareas }], en orden 1–4.
  * apto: true | false, y null mientras falte alguna de las cuatro pruebas (entonces nunca se habla de aprobar).
  */
-export function ResultadoOficial({ pruebas, grupo1, grupo2, minimo, apto, estampar, porTiempo, onIr, onPrueba, onFallos, children }) {
+export function ResultadoOficial({ pruebas, grupo1, grupo2, minimo, apto, estampar, porTiempo, onIr, onPrueba, onFallos, otroModelo, onRepetir, children }) {
   const hechas = pruebas.filter((p) => p.puntos !== null);
   const faltan = pruebas.filter((p) => p.puntos === null || p.parcial);
   const suma = hechas.reduce((s, p) => s + p.puntos, 0);
@@ -189,17 +201,29 @@ export function ResultadoOficial({ pruebas, grupo1, grupo2, minimo, apto, estamp
       : p.puntos === null
         ? ["Pide la corrección en cada tarea", "请逐项提交批改"]
         : [p.parcial ? `Corregidas ${p.corregidas} de ${p.total} tareas` : "Estimación automática", p.parcial ? "部分已批改" : "自动估分"];
+  const enlaceModelo = (clase) => (
+    <Link to={otroModelo} className={`de34s-btn ${clase}`}>
+      Otro modelo <span lang="zh-CN">换一套</span> {clase === "oro" && <ArrowRightIcon size={18} aria-hidden="true" />}
+    </Link>
+  );
   return (
     <div className="de34s-resultado gm-no-adapt">
-      <Cabecera pct={pct} apto={apto === true} estampar={estampar} titulo={cab[0]} tituloZh={cab[1]} que={que} cifra={pct === null ? null : numero(suma)} de={`/ ${hechas.length * 25} puntos`} pie={pie[0]} pieZh={pie[1]}>
+      <Cabecera texto={pct === null ? null : hechas.length === 4 ? numero(suma) : `${numero(suma)}/${hechas.length * 25}`} apto={apto === true} estampar={estampar} titulo={cab[0]} tituloZh={cab[1]} que={que} cifra={pct === null ? null : numero(suma)} de={`/ ${hechas.length * 25} puntos`} pie={pie[0]} pieZh={pie[1]}>
         {siguiente && (
           <button type="button" className="de34s-btn oro" onClick={() => onPrueba(siguiente.num)}>
             {pct === null && !pruebas.some((p) => p.respondidas) ? "Empezar" : "Seguir"}: {PRUEBAS_SX[siguiente.num].es} <span lang="zh-CN">{PRUEBAS_SX[siguiente.num].zh}</span> <ArrowRightIcon size={18} aria-hidden="true" />
           </button>
         )}
+        {apto === true && enlaceModelo("oro")}
         {fallos.length > 0 && (
-          <button type="button" className={`de34s-btn ${siguiente ? "claro" : "oro"}`} onClick={onFallos}>
+          <button type="button" className={`de34s-btn ${siguiente || apto ? "claro" : "oro"}`} onClick={onFallos}>
             <SearchCheckIcon size={18} aria-hidden="true" /> Revisar {queRevisar} <span lang="zh-CN">看错题</span>
+          </button>
+        )}
+        {apto === false && enlaceModelo(fallos.length ? "claro medio" : "oro")}
+        {apto !== null && (
+          <button type="button" className={`de34s-btn claro ${apto ? "" : "medio"}`} onClick={onRepetir}>
+            <RotateCcwIcon size={17} aria-hidden="true" /> Repetir <span lang="zh-CN">再做一遍</span>
           </button>
         )}
       </Cabecera>
@@ -227,7 +251,7 @@ export function ResultadoPractica({ partes, onIr, onParte, children }) {
   return (
     <div className="de34s-resultado gm-no-adapt">
       <Cabecera
-        pct={media} apto={false} estampar
+        texto={media === null ? null : String(media)} apto={false} estampar
         titulo={media === null ? "Aún no hay nota" : faltan.length ? "Nota provisional" : "Práctica terminada"}
         tituloZh={media === null ? "暂无成绩" : faltan.length ? "暂定成绩" : "练习完成"}
         cifra={media} de="/ 100 de media"

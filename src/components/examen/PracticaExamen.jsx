@@ -2,8 +2,8 @@ import * as React from "react";
 import { ArrowRightIcon, CircleCheckIcon, EyeIcon, EyeOffIcon, PenLineIcon, RotateCcwIcon } from "lucide-react";
 import { MiniReproductor, ReproductorAudio } from "./AudioPregunta.jsx";
 import { MaterialLectura } from "./MaterialLectura.jsx";
-import { PreguntaSX, TiraPreguntas, reducirMovimiento } from "./SalaExamen.jsx";
-import { AvisoPendientes, BotonMapa, MapaPreguntas, usePreguntaALaVista } from "./MapaSala.jsx";
+import { PreguntaSX, TiraPreguntas } from "./SalaExamen.jsx";
+import { AvisoPendientes, BotonMapa, MapaPreguntas, llevarAPregunta, usePreguntaALaVista } from "./MapaSala.jsx";
 import { useDatoReproductor, useReproductorExamen } from "../../lib/reproductorExamen.js";
 import { turnosPractica } from "../../lib/vocesDele.js";
 import { cargarVocesDele } from "../../lib/vocesDeleApp.js";
@@ -32,9 +32,8 @@ function useNavegacion(prefijo, preguntas, corregida) {
     saltando.current = Date.now() + 300;
     setActual(key);
     window.setTimeout(() => {
-      const tarjeta = document.getElementById(`${prefijo}-${key}`);
-      tarjeta?.scrollIntoView({ behavior: reducirMovimiento() ? "auto" : "smooth", block: "start" });
-      tarjeta?.focus({ preventScroll: true });
+      saltando.current = Date.now();
+      llevarAPregunta(document.getElementById(`${prefijo}-${key}`));
     }, conHoja ? 260 : 20);
   };
   const busca = corregida ? (p) => p.estado === "ko" || p.estado === "nada" : (p) => !p.estado;
@@ -57,20 +56,35 @@ export function LecturaPractica({ lectura, respuestas, comprobadas, onResponder,
   const [zoom, setZoom] = React.useState(1);
   const hojaRef = React.useRef(null);
   const preguntas = lectura.questions || [];
-  const estado = (p) => (comprobadas[p.id] ? (respuestas[p.id] === p.correctAnswer ? "ok" : "ko") : respondida(respuestas[p.id]) ? "r" : "");
+  const estado = (p) => (comprobadas[p.id] ? (respuestas[p.id] === p.correctAnswer ? "ok" : respondida(respuestas[p.id]) ? "ko" : "nada") : respondida(respuestas[p.id]) ? "r" : "");
   const items = preguntas.map((p, i) => ({ key: String(p.id), num: i + 1, estado: estado(p) }));
-  const nav = useNavegacion("lec", items, false);
+  const corregida = preguntas.length > 0 && preguntas.every((p) => comprobadas[p.id]);
+  const nav = useNavegacion("lec", items, corregida);
   const { actual, setActual, ir } = nav;
-  const hechas = items.filter((p) => p.estado).length;
+  const hechas = items.filter((p) => (corregida ? p.estado === "ok" : p.estado)).length;
+  const enBlanco = items.some((p) => !p.estado);
+  // Corregir = comprobar de una vez las que quedan
+  const corregirYa = () => {
+    nav.cerrar();
+    preguntas.forEach((p) => onComprobar(p.id));
+  };
+  const corregir = (
+    <button type="button" className={`sx-btn sx-btn-sm ${nav.siguiente ? "sx-btn-papel" : "sx-btn-laca"}`} onClick={() => (enBlanco ? nav.setHoja("aviso") : corregirYa())}>
+      <CircleCheckIcon size={16} /> Corregir · 批改
+    </button>
+  );
+  const rehacer = (
+    <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" onClick={() => { nav.cerrar(); onReintentar(); }}>
+      <RotateCcwIcon size={16} /> Rehacer · 重做
+    </button>
+  );
   const porComprobar = preguntas.find((p) => String(p.id) === actual && respondida(respuestas[p.id]) && !comprobadas[p.id]);
   const material = React.useMemo(() => ({ texto: lectura.text, tituloTexto: lectura.title, genero: lectura.textType }), [lectura]);
   return (
     <>
-      <TiraPreguntas actual={actual} onIr={ir} items={items} hechas={hechas} total={preguntas.length}>
-        <Siguiente nav={nav} clase="sx-btn-sm" />
-        <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" onClick={onReintentar} disabled={!Object.keys(respuestas).length}>
-          <RotateCcwIcon size={16} /> Rehacer · 重做
-        </button>
+      <TiraPreguntas actual={actual} onIr={ir} items={items} hechas={hechas} total={preguntas.length} corregida={corregida}>
+        <Siguiente nav={nav} corregida={corregida} clase="sx-btn-sm" />
+        {corregida ? rehacer : corregir}
       </TiraPreguntas>
       <div className="sx-split">
         <MaterialLectura tarea={material} zoom={zoom} setZoom={setZoom} hojaRef={hojaRef} />
@@ -91,24 +105,25 @@ export function LecturaPractica({ lectura, respuestas, comprobadas, onResponder,
         </div>
       </div>
       <div className="sx-bnav de34s-barra gm-no-adapt">
-        <BotonMapa hechas={hechas} total={preguntas.length} onClick={() => nav.setHoja("mapa")} />
+        <BotonMapa hechas={hechas} total={preguntas.length} accion={!corregida && nav.siguiente ? ["Corregir", "批改"] : null} onClick={() => nav.setHoja("mapa")} />
         {porComprobar && (
           <button type="button" className="sx-btn sx-btn-papel" onClick={() => onComprobar(porComprobar.id)}>
             Comprobar <span lang="zh-CN">检查</span>
           </button>
         )}
-        <Siguiente nav={nav} />
-        {!nav.siguiente && !porComprobar && (
+        <Siguiente nav={nav} corregida={corregida} />
+        {!nav.siguiente && !corregida && corregir}
+        {!nav.siguiente && corregida && (
           <button type="button" className="sx-btn sx-btn-laca" onClick={onSiguiente}>
             Audición <span lang="zh-CN">听力</span> <ArrowRightIcon size={17} />
           </button>
         )}
       </div>
-      <MapaPreguntas abierta={nav.hoja === "mapa"} onCerrar={nav.cerrar} titulo="Lectura" tituloZh="阅读" tareas={[{ num: 1, preguntas: items }]} actual={actual} onIr={ir}>
-        <button type="button" className="sx-btn sx-btn-papel sx-btn-sm" onClick={() => { nav.cerrar(); onReintentar(); }} disabled={!hechas}>
-          <RotateCcwIcon size={16} /> Rehacer · 重做
-        </button>
+      <MapaPreguntas abierta={nav.hoja === "mapa"} onCerrar={nav.cerrar} titulo="Lectura" tituloZh="阅读" tareas={[{ num: 1, preguntas: items }]} actual={actual} corregida={corregida} onIr={ir}>
+        {!corregida && corregir}
+        {items.some((p) => p.estado) && rehacer}
       </MapaPreguntas>
+      <AvisoPendientes abierta={nav.hoja === "aviso"} onCerrar={nav.cerrar} tareas={[{ num: 1, titulo: null, preguntas: items }]} onIr={ir} onCorregir={corregirYa} accion={["Corregir así", "直接批改"]} />
     </>
   );
 }
@@ -262,7 +277,7 @@ export function AudicionPractica({ audicion, claveVoces, respuestas, corregida, 
         </div>
       </div>
       <div className="sx-bnav de34s-barra gm-no-adapt">
-        <BotonMapa hechas={corregida ? aciertos : hechas} total={preguntas.length} onClick={() => nav.setHoja("mapa")} />
+        <BotonMapa hechas={corregida ? aciertos : hechas} total={preguntas.length} accion={!corregida && nav.siguiente ? ["Corregir", "批改"] : null} onClick={() => nav.setHoja("mapa")} />
         <Siguiente nav={nav} corregida={corregida} />
         {!nav.siguiente && (corregida ? rehacer : corregir)}
       </div>
