@@ -111,7 +111,7 @@ html.bt34-abierta.bt34-abierta.bt34-abierta > body :is(.bottom-nav, .in-mas, .m3
 .bt34-luna::before { content: ""; position: absolute; inset: -9%; border-radius: 50%; background: radial-gradient(circle, transparent 52%, var(--halo) 61%, transparent 71%); opacity: .5; animation: bt34-late 5s ease-in-out infinite alternate; }
 @keyframes bt34-late { to { opacity: .7; } }
 .bt34-luna > i { position: absolute; display: block; }
-.bt34-cielo { position: absolute; inset: -4%; background: var(--cielo) 50% / cover, var(--aire); } .bt34-cielo + .bt34-cielo { animation: bt34-amanece 1s ease-out both; }
+
 @keyframes bt34-amanece { from { opacity: 0; scale: 1.12; } }
 .bt34-vida { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .bt34-estela { position: absolute; inset: 0; z-index: 19; width: 100%; height: 100%; pointer-events: none; }
