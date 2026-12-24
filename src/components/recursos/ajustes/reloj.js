@@ -235,7 +235,7 @@ export default async function crearReloj(vista, ini) {
   /* ---------- estado ---------- */
   let v = ini, reloj = 0, ensayo = -1, tGesto = 0, escrito = null, medio = 0;
   const e = (x) => ({ x, v: 0 }), hora = e(0), son = e(0), mus = e(0), vib = e(0), avi = e(0), abre = e(1), tiembla = e(0), mz = e(0), gx = e(0), gy = e(0), zx = e(0), zy = e(0), golpe = e(0), bal = e(0);
-  const SITIOS = { hora: [0, ESFERA.y, 0.2], campana: [-LATERAL, Y0 + 1, 0.24], musica: [LATERAL, Y0 + 1, 0.24], pendulo: [0, Y0 + 0.7, 0.2], rollo: [0, 0.6, 0.12] };
+  const SITIOS = { hora: [0, ESFERA.y, 0.05], campana: [-LATERAL, Y0 + 1, 0.06], musica: [LATERAL, Y0 + 1, 0.06], pendulo: [0, Y0 + 0.7, 0.05], rollo: [0, 0.6, 0.04] };
   let foco = null, hasta = 0, ix = 0, iy = 0, giroC = 0, faseP = 0, hechos = 0, cambiarRollo = null;
   const ondaT = [9, 9, 9];
 

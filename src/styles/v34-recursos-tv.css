@@ -158,3 +158,6 @@ html body main > .re34-tv { margin: 0; border: 0; border-radius: 0; box-shadow: 
 @media (min-width: 1024px) and (max-width: 1380px) { .re34-tv__titulo h1 { font-size: 19px; } }
 @media (max-width: 380px) { .re34-tv__titulo h1 { font-size: 16.5px; } }
 @media (max-width: 767px) { .re34-tv .re34-tv__lectura > .re34-tv__serie:first-child { margin-top: 0; padding-top: 0; border-top: 0; } }
+
+/* foco: anillo doble, dorado sobre lo oscuro y granate sobre el papel */
+.re34-tv :is(.re34-tv__panel, .re34-tv__lectura, .re34-tv__frases) :is(button, a):focus-visible { outline: 3px solid #7d0c1c; outline-offset: 2px; box-shadow: 0 0 0 2px #fff6e0, 0 0 0 7px #f2c14e; }

@@ -18,7 +18,8 @@
 .re34-aj__aguja { transition: transform .8s var(--curva); }
 
 /* ---------- los mandos ---------- */
-.re34-aj__mandos { display: flex; flex-direction: column; min-width: 0; }
+.re34-aj__mandos { position: relative; z-index: 2; display: flex; flex-direction: column; min-width: 0; }
+.re34-aj .re34-aj__probar { z-index: 2; }
 .re34-aj__mandos > section { min-width: 0; }
 .re34-aj__fila { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 16px; border: 0; border-radius: 14px; background: none; color: var(--claro); text-align: left; }
 .re34-aj__fila > span { flex: 1; min-width: 0; }
@@ -139,8 +140,7 @@
   .re34-aj__salir { padding: 0 12px; }
 }
 @media (max-width: 379px) { .re34-aj__hora button { width: 50px; } .re34-aj .re34-aj__hora input { padding: 0 8px; font-size: 21px; } }
-/* Teléfono bajo: el aviso de Android ya sale al activarlo */
-@media (max-width: 767px) and (max-height: 700px) { .re34-aj__nota { display: none; } .re34-aj__escena { height: 176px; } }
+@media (max-width: 767px) and (max-height: 700px) { .re34-aj__escena { height: 176px; } }
 
 .re34-aj-dialogo { margin: 0; padding: 0 24px 8px; font: 500 15px/1.5 var(--m3-fuente); color: var(--m3-tinta-2); }
 .re34-aj-dialogo__botones { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px 8px; }

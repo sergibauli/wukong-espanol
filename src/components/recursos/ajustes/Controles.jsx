@@ -33,7 +33,7 @@ export function Teclas({ lista }) {
         <button key={id} type="button" role="switch" aria-checked={!!on} aria-label={largo || `${es} · ${zh}`} title={largo} className={on ? "on" : ""} onClick={() => alConmutar(!on)}>
           <span className="re34-aj__tecla-sup"><IconoMaterial nombre={icono} /><Pista on={on} /></span>
           <b>{es} <span lang="zh">{zh}</span></b>
-          <small>{on ? "Activado · 开" : "Apagado · 关"}</small>
+          <small>{on ? "Activado" : "Apagado"} <span lang="zh" style={{ whiteSpace: "nowrap" }}>{on ? "已开启" : "已关闭"}</span></small>
         </button>
       ))}
     </section>

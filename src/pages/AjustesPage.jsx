@@ -221,7 +221,7 @@ export default function AjustesPage() {
       <HojaIdioma abierta={hojaIdioma} onCerrar={cerrarIdioma} alElegir={guardado} />
 
       <HojaInferior abierta={hojaSalir} onCerrar={cerrarSalir} titulo="¿Cerrar sesión?" subtitulo="确定要退出登录吗？">
-        <p className="re34-aj-dialogo">Tu progreso queda guardado en tu cuenta. Para volver tendrás que iniciar sesión otra vez. · 你的进度已保存在账户中。</p>
+        <p className="re34-aj-dialogo">Tu progreso queda guardado en tu cuenta. Para volver tendrás que iniciar sesión otra vez. · 你的进度已保存在账户中。再次进入时需要重新登录。</p>
         <div className="re34-aj-dialogo__botones">
           <button type="button" className="m3-boton texto" onClick={cerrarSalir}>
             Cancelar · 取消
