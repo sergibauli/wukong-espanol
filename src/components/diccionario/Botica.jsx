@@ -8,6 +8,7 @@ import { useModo } from "../voz/useAltoUtil.js";
 import { escribiendo, sinMovimiento } from "../herramientas/comun.jsx";
 import { Armario } from "./Armario.jsx";
 import { Ficha } from "./Ficha.jsx";
+import { PiezaFoto } from "./Pieza.jsx";
 import { NIVELES, cargarDiccionario, useDiccionario } from "./datos.js";
 import { useDireccion } from "./useDireccion.js";
 
@@ -65,9 +66,25 @@ function Capa({ modo, children, ...resto }) {
     <div ref={ref} className="bt34 gm-no-adapt" data-modo={modo} {...resto}>
       <div className="bt34-escena" aria-hidden="true" />
       {children}
+      <Puertas />
     </div>,
     document.body,
   );
+}
+
+/** Las puertas de la botica se abren la primera vez que se entra. No tapan el teclado: al tocar o escribir, desaparecen. */
+let abiertas = false;
+function Puertas() {
+  const [ver, setVer] = React.useState(() => !abiertas && !sinMovimiento());
+  React.useEffect(() => {
+    abiertas = true;
+    if (!ver) return;
+    const fuera = () => setVer(false), t = setTimeout(fuera, 1700);
+    window.addEventListener("keydown", fuera);
+    window.addEventListener("pointerdown", fuera);
+    return () => (clearTimeout(t), window.removeEventListener("keydown", fuera), window.removeEventListener("pointerdown", fuera));
+  }, [ver]);
+  return ver ? <div className="bt34-puertas" aria-hidden="true"><b /><i /><i /></div> : null;
 }
 
 /** La puerta de luna tras la hoja: noche, montes y pagoda, con el ciruelo y los faroles por delante. Solo adorno. */
@@ -352,6 +369,7 @@ function PalabraDelDia({ e, articulo, onAbrir }) {
   return (
     <button type="button" className="bt34-hoy" onClick={(ev) => onAbrir(e, ev.currentTarget)}>
       <i className="bt34-farol" aria-hidden="true" />
+      <PiezaFoto tema={e.usos[0].tema} />
       <span className="bt34-hoy__papel">
       <small>Palabra del día <Zh>每日一词</Zh></small>
       <b>{articulo && <i>{articulo} </i>}{e.es}</b>

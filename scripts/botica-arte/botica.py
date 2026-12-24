@@ -200,7 +200,7 @@ def voluta(x, y, z, t, s, mat, r=.13):
     fx, _, fz, _ = pts[-1]; pts += [(fx-s*t*1.5*u, y, fz-t*.5*math.sin(u*2.6)-t*.1*u, .9*(1-u)+.12) for u in [i/20 for i in range(1, 21)]]
     curva(pts, t*r, mat); bola(x, y, z, t*.2, mat)
 def armario():
-    nueva(); luces(); luz('AREA', (-1, -6, 9), 260, '#fff0d8', 5); m = ebano(); l = laton(.17)
+    nueva(); luz('AREA', (-3.5, -6, 6), 620, '#ffe6bf', 3); luz('AREA', (0, -9, -4), 60, '#ffc98a', 5); luz('AREA', (-1, -6, 9), 260, '#fff0d8', 5); m = ebano(); l = laton(.17)
     W, H = 12, 9
     caja(0, .5, H/2-.55, W-.1, 1, 1.0, m, .06); caja(0, .2, H/2-.12, W-.02, 1.4, .22, m, .07, 5); caja(0, .3, H/2-1.02, W-.3, 1.2, .14, m, .05, 4)
     caja(0, .5, -H/2+.36, W-.1, 1, .7, m, .06); caja(0, .2, -H/2+.68, W-.3, 1.3, .12, m, .05, 4)
@@ -358,5 +358,16 @@ def pincel():
     for o in os: o.rotation_euler = (0, .55, 0); o.location = (-1.35, 0, -2.15)
     orto(4.6, 420, 420); saca('pincel', 56, .5)
 
-F = {**{'cajon-'+k: (lambda k=k: cajon(k)) for k in (*LACA, 'ebano')}, **{'abierto-'+k: (lambda k=k: abierto(k)) for k in LACA}, 'etiqueta': etiqueta, 'placa': placa, 'anilla': anilla, 'armario': armario, 'papel': hojapapel, 'laton': placaBoton, 'mortero': mortero, 'tarro': tarro, 'fondo': interior, 'cielo': cielo, 'aro': aro, 'rama': rama, 'farol': farol3, 'pincel': pincel}
+def puerta():
+    # hoja izquierda de la puerta: laca bermellón, clavos de oro y aldaba de león; la derecha es su espejo
+    nueva(); luz('AREA', (-4, -9, 8), 1500, '#ffe3b8', 4); luz('AREA', (5, -8, -4), 380, '#8ea6ff', 5); l = laton(.17); W, H = 5, 9
+    caja(0, .3, 0, W, .5, H, laca('A2'), .04); marco_oro(W-.3, H-.3, -.02, .12, l)
+    for z in range(8):
+        for x in range(5): bola(-1.8+x*.86, .02, 3.55-z*1.01, .19, l, (1, .7, 1))
+    for z in (4.1, -4.1): caja(0, -.02, z, W-.7, .06, .32, l, .04)
+    for z in (0, ): cil(1.75, -.06, z, .62, .12, l, bis=.05); cil(1.75, -.14, z, .48, .1, laton(.3, False), bis=.05); bola(1.75, -.3, z+.05, .3, l, (1, .8, .9)); bola(1.75, -.5, z-.05, .13, l)
+    for s in (1, -1): bola(1.75+s*.14, -.5, .16, .06, liso('#140a08', .1)); voluta(1.75+s*.3, -.22, .3, .16, s, l, .2)
+    toro(1.75, -.5, -.42, .42, .065, l)
+    orto(5, 700, 1260); saca('puerta', 64, .45)
+F = {'puerta': puerta, **{'cajon-'+k: (lambda k=k: cajon(k)) for k in (*LACA, 'ebano')}, **{'abierto-'+k: (lambda k=k: abierto(k)) for k in LACA}, 'etiqueta': etiqueta, 'placa': placa, 'anilla': anilla, 'armario': armario, 'papel': hojapapel, 'laton': placaBoton, 'mortero': mortero, 'tarro': tarro, 'fondo': interior, 'cielo': cielo, 'aro': aro, 'rama': rama, 'farol': farol3, 'pincel': pincel}
 for p in PIEZAS: F[p]()

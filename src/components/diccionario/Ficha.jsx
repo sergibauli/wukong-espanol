@@ -2,6 +2,7 @@ import * as React from "react";
 import { ChevronLeftIcon, ChevronRightIcon, HeartIcon, SnailIcon, Volume2Icon } from "lucide-react";
 import { temaZh } from "../../lib/temasDiccionario.js";
 import { useLanguage } from "../../lib/i18n.jsx";
+import { PiezaViva } from "./Pieza.jsx";
 import { sinMovimiento } from "../herramientas/comun.jsx";
 
 const Zh = ({ children, ...r }) => <span lang="zh-CN" {...r}>{children}</span>;
@@ -50,7 +51,8 @@ export function Ficha({ e, articulo, guardada, sonando, dia, conEsta, delTema, o
   const varios = e.usos.length > 1;
   const tema = e.usos[0].tema;
   return (
-    <article className="bt34-ficha" data-k={e.k || undefined} aria-label={`${e.es} · ${e.zhs.join("；")}`}>
+    <article className="bt34-ficha" data-k={e.k || undefined} data-pieza={tema ? "" : undefined} aria-label={`${e.es} · ${e.zhs.join("；")}`}>
+      {tema && <PiezaViva key={`p${e.id}`} tema={tema} />}
       <i className="bt34-destello" key={`d${e.id}`} aria-hidden="true" />
       <div className="bt34-hoja" key={e.id}>
         <div className="bt34-papel" ref={papel} tabIndex={-1}>
@@ -64,17 +66,17 @@ export function Ficha({ e, articulo, guardada, sonando, dia, conEsta, delTema, o
               {[...(e.niveles || [])].map((k) => <span key={k} className="bt34-nivel" data-nivel={k} translate="no">{k}</span>)}
               {g && <span>{g[0]}{plural ? ", plural" : ""} <Zh>{g[1]}{plural ? "复数" : ""}</Zh></span>}
             </p>
-            <button type="button" className="bt34-guardar" aria-pressed={guardada} onClick={onGuardar} aria-label={guardada ? "Guardada: quitar · 已收藏，点击取消" : "Guardar · 收藏"}>
-              <HeartIcon size={24} fill={guardada ? "currentColor" : "none"} aria-hidden="true" />
-              <span>{guardada ? "Guardada" : "Guardar"}</span> <Zh>{guardada ? "已收藏" : "收藏"}</Zh>
-            </button>
           </header>
           <div className="bt34-mandos">
             <button type="button" className="bt34-oro" data-suena={sonando === "palabra" || undefined} onClick={() => onSonar("palabra")}>
-              <Volume2Icon size={22} aria-hidden="true" /> Escuchar <Zh>听发音</Zh>
+              <Volume2Icon size={22} aria-hidden="true" /> <span>Escuchar <Zh>听发音</Zh></span>
             </button>
             <button type="button" className="bt34-llano" data-suena={sonando === "lento" || undefined} onClick={() => onSonar("lento")}>
-              <SnailIcon size={20} aria-hidden="true" /> Lento <Zh>慢速</Zh>
+              <SnailIcon size={20} aria-hidden="true" /> <span>Lento <Zh>慢速</Zh></span>
+            </button>
+            <button type="button" className="bt34-guardar" aria-pressed={guardada} onClick={onGuardar} aria-label={guardada ? "Guardada: quitar · 已收藏，点击取消" : "Guardar · 收藏"}>
+              <HeartIcon size={24} fill={guardada ? "currentColor" : "none"} aria-hidden="true" />
+              <span>{guardada ? "Guardada" : "Guardar"} <Zh>{guardada ? "已收藏" : "收藏"}</Zh></span>
             </button>
           </div>
           <ol className="bt34-usos" data-varios={varios || undefined}>

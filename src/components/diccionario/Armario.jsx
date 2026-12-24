@@ -1,5 +1,6 @@
 import * as React from "react";
 import { HeartIcon } from "lucide-react";
+import { PiezaFoto } from "./Pieza.jsx";
 import { trozo } from "../../lib/buscadorDiccionario.js";
 import { temaZh } from "../../lib/temasDiccionario.js";
 
@@ -49,6 +50,7 @@ function CajonTema({ t, onTema }) {
   return (
     <button type="button" className="bt34-cajon is-tema" data-k={t.k} onClick={(ev) => onTema(t.tema, ev.currentTarget)}>
       <span className="bt34-frente">
+        <span className="bt34-nicho"><PiezaFoto tema={t.tema} /></span>
         <span className="bt34-etiqueta">
           <span lang="zh-CN">{temaZh(t.tema) || t.tema}</span>
           <b>{t.tema}</b>
@@ -66,7 +68,7 @@ export const Armario = React.forwardRef(function Armario({ clave, bloques, modo,
   const [arriba, setArriba] = React.useState(0);
   const [lupa, setLupa] = React.useState("");
   const cols = Math.max(2, Math.min(5, Math.floor(medida.w / (modo === "movil" ? 160 : 205))));
-  const { filas, alto } = React.useMemo(() => baldas(bloques, cols, modo === "movil" ? 106 : 112, modo === "movil" ? 126 : 130), [bloques, cols, modo]);
+  const { filas, alto } = React.useMemo(() => baldas(bloques, cols, modo === "movil" ? 106 : 112, modo === "movil" ? 186 : 194), [bloques, cols, modo]);
 
   React.useLayoutEffect(() => {
     const n = caja.current, medir = () => setMedida((m) => (m.w === n.clientWidth && m.h === n.clientHeight ? m : { w: n.clientWidth, h: n.clientHeight }));
