@@ -81,6 +81,55 @@ function useMedidas(ref) {
   return medidas;
 }
 
+/** Un renglón que nunca se parte: si no cabe, baja la letra lo justo (hasta 13 px). */
+function Renglon({ como: Como = "span", children, ...resto }) {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const e = ref.current;
+    const ajustar = () => {
+      e.style.fontSize = "";
+      const hay = e.clientWidth, pide = e.scrollWidth;
+      if (hay && pide > hay) e.style.fontSize = `${Math.max(13, Math.floor((parseFloat(getComputedStyle(e).fontSize) * hay * 10) / (pide + 1)) / 10)}px`;
+    };
+    ajustar();
+    const ro = new ResizeObserver(ajustar);
+    ro.observe(e.parentElement);
+    return () => ro.disconnect();
+  }, [children]);
+  return <Como ref={ref} {...resto}>{children}</Como>;
+}
+
+/** Hojas largas: lo visible acaba en una fila entera (`filas`) y se dice si hay más debajo. Desplaza `lista` si tiene su propio scroll. */
+function useFilasEnteras(hoja, filas, lista) {
+  const [mas, setMas] = React.useState("");
+  React.useLayoutEffect(() => {
+    const cuerpo = document.querySelector(`${hoja} .jt34-hoja__cuerpo`), propia = lista && cuerpo?.querySelector(lista);
+    if (!cuerpo) return undefined;
+    const rueda = () => (propia && getComputedStyle(propia).overflowY === "auto" ? propia : cuerpo);
+    const alBajar = () => { const e = rueda(); setMas((v) => (v ? (e.scrollTop + e.clientHeight >= e.scrollHeight - 4 ? "fin" : "si") : v)); };
+    const ajustar = () => {
+      const e = rueda();
+      cuerpo.style.maxHeight = "";
+      if (propia) propia.style.maxHeight = "";
+      const hay = e.scrollHeight > e.clientHeight + 2;
+      if (hay) {
+        const y0 = e.getBoundingClientRect().top - e.scrollTop, cajas = [...e.querySelectorAll(filas)].map((n) => n.getBoundingClientRect()).filter((q) => q.height).map((q) => [q.top - y0, q.bottom - y0]);
+        const cortes = cajas.map((q) => q[1]).filter((b) => b <= e.clientHeight && !cajas.some((q) => q[0] < b - 2 && q[1] > b + 2));
+        if (cortes.length) e.style.maxHeight = `${Math.ceil(Math.max(...cortes)) + 1}px`;
+      }
+      setMas(hay ? "si" : "");
+      if (hay) alBajar();
+    };
+    ajustar();
+    document.fonts?.ready.then(ajustar);
+    window.addEventListener("resize", ajustar);
+    cuerpo.addEventListener("scroll", alBajar, true);
+    return () => { window.removeEventListener("resize", ajustar); cuerpo.removeEventListener("scroll", alBajar, true); };
+    // el aviso ocupa sitio: al aparecer se vuelve a medir
+  }, [hoja, filas, lista, !!mas]); // eslint-disable-line react-hooks/exhaustive-deps
+  return mas;
+}
+
 export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad }) {
   const { soundEnabled, playCorrect, playWrong, playWin, playLose, playClick, playSlice, playSpell } = useSound();
   const [estado, setEstado] = React.useState(() => repartir(palabras));
@@ -329,7 +378,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
             <div className={`jt34-uno-estado${noEncaja ? " es-no" : miTurno ? " es-mio" : ""}`} key={aviso} data-aviso={aviso > 0 && noEncaja ? "si" : undefined} style={pos(d.estado)} role="status">
               <strong>{estado.fin !== null ? <>Fin <span>结束</span></> : noEncaja ? <>No encaja <span>不能出</span></> : miTurno ? <>Tu turno <span>你的回合</span></> : <>Espera <span>请等待</span></>}</strong>
               {!d.bajo && (cartaElegida && miTurno ? (
-                <p><b lang="es">{cartaElegida.word}</b> <span>{cartaElegida.translation}</span></p>
+                <p><Renglon como="b" key={cartaElegida.id} lang="es">{cartaElegida.word}</Renglon> <Renglon key={`z${cartaElegida.id}`}>{cartaElegida.translation}</Renglon></p>
               ) : (
                 <p>{estado.fin !== null ? (estado.fin === YO ? <>Te has quedado sin cartas <span>你的牌出完了</span></> : <>El Rey Mono se ha quedado sin cartas <span>美猴王的牌出完了</span></>) : !miTurno ? <>Juega el Rey Mono <span>美猴王出牌</span></> : sinJugada ? <>Ninguna encaja: roba <span>没有能出的牌，请抽牌</span></> : d.mano.desliza ? <>Desliza: tienes {mano.length} cartas <span>左右滑动，你有{mano.length}张牌</span></> : <>Mismo color, número o signo <span>同色、同数或同符号</span></>}</p>
               ))}
@@ -400,7 +449,7 @@ function HojaColor({ mano, comodin, alElegir, alCerrar }) {
             <button key={p} type="button" className={`jt34-uno-ficha es-${p}`} style={{ "--i": i }} onClick={() => alElegir(p)}>
               <Motivo palo={p} />
               <b>{PALO[p].es} <span>{PALO[p].zh}</span></b>
-              <small>Tienes {tengo} · 你有{tengo}张</small>
+              <small><span>Tienes {tengo}</span><i> · </i><span>你有{tengo}张</span></small>
             </button>
           );
         })}
@@ -410,9 +459,11 @@ function HojaColor({ mano, comodin, alElegir, alCerrar }) {
 }
 
 function HojaAyuda({ alCerrar, alReiniciar, alCambiar }) {
+  const mas = useFilasEnteras(".jt34-uno-hojaayuda", ".jt34-uno-ayuda p, .jt34-uno-palos > span, dt, dd, .jt34-uno-teclas li");
   return (
-    <HojaPartida titulo="Cómo se juega" tituloZh="玩法" alCerrar={alCerrar} ancha
+    <HojaPartida titulo="Cómo se juega" tituloZh="玩法" alCerrar={alCerrar} ancha className="jt34-uno-hojaayuda"
       acciones={<>
+        {mas && <small className="jt34-uno-sigue" data-fin={mas === "fin" ? "si" : undefined}>Desliza para ver más · 往下滑</small>}
         <BotonPartida tono="hueco" onClick={alReiniciar}><RotateCcwIcon size={18} aria-hidden="true" /> Empezar de nuevo · 重新开始</BotonPartida>
         <BotonPartida tono="hueco" onClick={alCambiar}><LayersIcon size={18} aria-hidden="true" /> Cambiar de unidad · 切换单元</BotonPartida>
       </>}>
@@ -438,24 +489,7 @@ function HojaFinal({ estado, oir, mudo, alRepetir, alCambiar, alSalir }) {
   const gana = estado.fin === YO, estrellas = estrellasDe(estado);
   React.useEffect(() => { document.querySelector(".jt34-uno-final .jt34-boton--oro")?.focus({ preventScroll: true }); }, []);
   // La lista acaba siempre en una fila entera, no cortada por los botones
-  const [hayMas, setHayMas] = React.useState(false);
-  React.useLayoutEffect(() => {
-    const ajustar = () => {
-      const cuerpo = document.querySelector(".jt34-uno-final .jt34-hoja__cuerpo");
-      if (!cuerpo) return;
-      cuerpo.style.maxHeight = "";
-      const alto = cuerpo.clientHeight, y0 = cuerpo.getBoundingClientRect().top - cuerpo.scrollTop;
-      const mas = cuerpo.scrollHeight > alto + 2;
-      setHayMas(mas);
-      if (!mas) return;
-      const cabe = [...cuerpo.querySelectorAll(".jt34-uno-vistas li")].map((li) => li.getBoundingClientRect().bottom - y0).filter((b) => b <= alto);
-      if (cabe.length) cuerpo.style.maxHeight = `${Math.max(...cabe)}px`;
-    };
-    ajustar();
-    document.fonts?.ready.then(ajustar);
-    window.addEventListener("resize", ajustar);
-    return () => window.removeEventListener("resize", ajustar);
-  }, [hayMas]);
+  const hayMas = useFilasEnteras(".jt34-uno-final", ".jt34-uno-vistas li, .jt34-uno-honor", ".jt34-uno-vistas");
   return (
     <HojaPartida titulo={gana ? "¡Victoria!" : "Gana el Rey Mono"} tituloZh={gana ? "胜利！" : "美猴王获胜"} ancha className={`jt34-uno-final${gana ? " es-victoria" : ""}`}
       acciones={<>

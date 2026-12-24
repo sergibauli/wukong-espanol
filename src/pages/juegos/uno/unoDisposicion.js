@@ -2,25 +2,30 @@
 // sin WebGL y los botones HTML de encima: así nada se corta en ninguna pantalla.
 import { PROPORCION } from "./unoCaras.js";
 
-const MINIMA = 72; // ancho de carta por debajo del cual la palabra ya no se lee
+// Ancho de carta por debajo del cual la palabra ya no se lee: en el teléfono, donde más cartas se apretan, 84 px (13 px de letra)
+const MINIMA = 72, MINIMA_MOVIL = 84;
 
 /**
- * Reparte n cartas en una o dos filas con la carta más grande que quepa sin tapar a la vecina. Si ni a 72 px caben,
- * la mano se desliza: `desde` es la primera columna a la vista, y asoma media carta para que se note que hay más.
+ * Reparte n cartas en una o dos filas con la carta más grande que quepa sin tapar a la vecina. Si ni a `minima` caben,
+ * la mano se desliza: `desde` es la primera columna a la vista, y asoma parte de la siguiente para que se note que hay más.
  */
-function repartirMano(n, x0, ancho, y0, alto, tope, { maxFilas = 2, desde = 0, asoma = 0.5 } = {}) {
+function repartirMano(n, x0, ancho, y0, alto, tope, { maxFilas = 2, desde = 0, asoma = 0.5, minima = MINIMA } = {}) {
   let mejor = null;
+  if (maxFilas > 1) minima = Math.max(MINIMA, Math.min(minima, (alto - 7) / 2 / PROPORCION)); // pantalla baja: manda el alto
   for (const filas of [1, 2]) {
     if (filas > maxFilas || (filas > 1 && n < 5)) continue;
     const k = Math.ceil(n / filas), w = Math.min(tope, ancho, (alto - (filas - 1) * 7) / filas / PROPORCION, k > 1 ? ancho / (1 + (k - 1) * 0.985) : tope);
-    if (w >= MINIMA && (!mejor || w > mejor.w)) mejor = { filas, k, w, paso: k > 1 ? Math.min(w * 1.05, (ancho - w) / (k - 1)) : 0 };
+    if (w >= minima && (!mejor || w > mejor.w)) mejor = { filas, k, w, paso: k > 1 ? Math.min(w * 1.05, (ancho - w) / (k - 1)) : 0 };
   }
   let desliza = null;
   if (!mejor) {
     const filas = maxFilas > 1 && (alto - 7) / 2 / PROPORCION >= 60 ? 2 : 1, k = Math.ceil(n / filas);
-    const caben = Math.min(k - 1, Math.max(1, Math.floor((ancho - MINIMA * asoma) / (MINIMA * 1.04)))), paso = (ancho - MINIMA * asoma) / caben, max = k - caben;
+    const caben = Math.min(k - 1, Math.max(1, Math.floor((ancho - minima * asoma) / (minima * 1.04)))), max = k - caben;
+    let paso = (ancho - minima * asoma) / caben;
+    const w = Math.min((alto - (filas - 1) * 7) / filas / PROPORCION, paso / 1.04, 92);
+    if (asoma > 0.1) paso = Math.min(paso, w * 1.06); // el sitio que sobra es para que asome más la siguiente
     desliza = { max, caben, paso, desde: Math.max(0, Math.min(max, desde)) };
-    mejor = { filas, k, paso, w: Math.min((alto - (filas - 1) * 7) / filas / PROPORCION, paso / 1.04, 92) };
+    mejor = { filas, k, paso, w };
   }
   const { filas, k, w, paso } = mejor, h = w * PROPORCION, pasoY = h + 7;
   const cartas = [], usado = filas === 1 ? h : pasoY + h, arriba = y0 + (alto - usado) / 2;
@@ -42,7 +47,7 @@ export function disponer({ W, H, nMano, nRival, desde = 0 }) {
   if (apaisado) {
     const lado = bajo ? 122 : W * (nMano > 9 ? 0.05 : 0.13);
     const altoMano = bajo ? 126 : Math.min(236, H * 0.275), yMano = H - altoMano - (bajo ? 2 : 14);
-    d.mano = repartirMano(nMano, lado, W - lado * 2, yMano, altoMano, 158, { maxFilas: 1, desde, asoma: bajo ? 0.04 : 0.5 });
+    d.mano = repartirMano(nMano, lado, W - lado * 2, yMano, altoMano, 158, { maxFilas: 1, desde, asoma: bajo ? 0.04 : 0.5, minima: bajo ? MINIMA_MOVIL : MINIMA });
     // En PC: robar, turno y jugar forman una sola fila sobre el tapete, encima de la mano
     const wb = Math.min(210, W * 0.155), we = Math.min(440, W * 0.33), fila = yMano - 72;
     d.botones = bajo ? { x: 8, w: lado - 12, y: H - 60, ancho: W } : { x: W / 2 - we / 2 - wb - 14, w: wb, y: fila, ancho: we + wb * 2 + 28 };
@@ -71,7 +76,7 @@ export function disponer({ W, H, nMano, nRival, desde = 0 }) {
     const chico = H < 660, margen = W < 600 ? 8 : 28;
     const barra = 50, yBarra = H - barra - 12;
     const altoMano = Math.min(H * (chico ? 0.41 : 0.36), W < 600 ? 262 : 440), yMano = yBarra - altoMano - 10;
-    d.mano = repartirMano(nMano, margen, W - margen * 2, yMano, altoMano, 150, { desde });
+    d.mano = repartirMano(nMano, margen, W - margen * 2, yMano, altoMano, 150, W < 600 ? { desde, asoma: 0.28, minima: MINIMA_MOVIL } : { desde });
     d.botones = { x: margen, w: W - margen * 2, alto: barra, y: yBarra, lados: false };
     // La palabra y el turno son una sola pieza: papel arriba y, en su canto, la laca con el turno
     const movil = W < 600, wp = movil ? W - 28 : Math.min(580, W * 0.72);
@@ -88,11 +93,14 @@ export function disponer({ W, H, nMano, nRival, desde = 0 }) {
     const cielo = d.mesa.arriba + (chico ? 48 : movil ? 34 : 52), suelo = d.palabra.y - (chico ? 25 : movil ? 32 : 42);
     d.wc = Math.max(56, Math.min(W * (movil ? 0.225 : 0.185), (suelo - cielo) / 1.4));
     const cy = suelo - d.wc * 0.66;
-    d.mazo = { x: W * (movil ? 0.5 : 0.5), y: cy };
-    d.descarte = { x: W * (movil ? 0.755 : 0.74), y: cy };
+    d.mazo = { x: W * (movil ? 0.475 : 0.5), y: cy };
+    d.descarte = { x: W * (movil ? 0.72 : 0.74), y: cy };
+    if (movil) d.desorden = 0.5; // la pila, más recogida: el marco queda cerca
     d.color = movil ? null : { x: d.descarte.x, y: cy + d.wc * 0.8 + 1 };
     d.lista = null;
   }
+  // Ancho con el que se calcula la letra impresa: el menor que tendrá la carta en el teléfono, no el de ahora
+  d.letraCarta = bajo || W < 600 ? Math.min(MINIMA_MOVIL, d.mano.w) : d.mano.w;
   // Tarjeta de la palabra: sello del palo a la izquierda, texto a su derecha. Al despertar, el motivo crece sobre el sello
   const s = d.chico ? 40 : bajo ? 46 : apaisado ? 54 : W < 600 ? 46 : 66, pad = W < 600 || bajo ? 13 : 18;
   d.sello = { x: d.palabra.x + pad + s / 2, y: d.palabra.y + d.palabra.h / 2, s };

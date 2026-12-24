@@ -102,37 +102,48 @@ function lineasDe(c, texto, ancho) {
   lineas.push(linea);
   return lineas;
 }
-/** Reparte la palabra en su banda: letra más grande que quepa, sin partirla mientras se lea. */
+const RENGLON = 1.05; // interlínea de la palabra impresa
+/**
+ * Reparte la palabra en su banda, en uno, dos o tres renglones y siempre entera: la letra más grande que quepa. Si a la
+ * mínima legible no cabe una palabra larga, se estrecha un poco la letra; luego baja hasta el suelo; y solo al final, guion.
+ */
 function componer(c, texto, y, ancho, alto, max, min, suelo) {
-  const medir = (z, ancho) => {
+  const medir = (z, e, hueco = ancho) => {
     c.font = `800 ${z}px ${LETRA}`;
-    const lineas = lineasDe(c, texto, ancho);
-    return { z, lineas, partida: lineas.some((l) => l.endsWith("-")), cabe: lineas.length * z * 1.08 <= alto && lineas.every((l) => c.measureText(l).width <= ancho) };
+    const lineas = lineasDe(c, texto, hueco / e);
+    return { z, e, lineas, partida: lineas.some((l) => l.endsWith("-")), cabe: ((lineas.length - 1) * RENGLON + 1) * z <= alto && lineas.every((l) => c.measureText(l).width * e <= hueco) };
   };
-  let m;
-  const probar = (desde, hasta, ancho, conGuion) => { for (let z = desde; z >= hasta; z -= 1) { m = medir(z, ancho); if (m.cabe && (conGuion || !m.partida)) return true; } return false; };
-  // Primero, entera a buen tamaño; luego se apura el margen; luego baja un punto; y solo al final, con guion
-  if (!probar(max, min, ancho) && !probar(min, suelo, ancho * 1.05) && !probar(min, Math.round(suelo * 0.8), ancho * 1.05, true)) m = medir(Math.round(suelo * 0.8), ancho * 1.05);
+  const buscar = () => {
+    let m;
+    for (let z = max; z >= min; z -= 1) { m = medir(z, 1, ancho * 0.94); if (m.cabe && !m.partida && (m.lineas.length < 3 || z > min * 1.08)) return m; } // con aire a los lados; tres renglones, solo si ganan letra
+    for (let e = 1; e >= ESTRECHA; e -= 0.02) { m = medir(min, e); if (m.cabe && !m.partida) return m; }
+    for (let z = min; z >= suelo; z -= 1) { m = medir(z, ESTRECHA); if (m.cabe && !m.partida) return m; }
+    for (let z = min; z >= suelo * 0.8; z -= 1) { m = medir(z, 1); if (m.cabe) return m; }
+    return m;
+  };
+  const m = buscar();
   c.font = `800 ${m.z}px ${LETRA}`;
-  return { ...m, y0: y - ((m.lineas.length - 1) * m.z * 1.08) / 2 + m.z * 0.35 };
+  return { ...m, y0: y - ((m.lineas.length - 1) * m.z * RENGLON) / 2 + m.z * 0.35 };
 }
+const ESTRECHA = 0.88;
 /** Banda blanca de la palabra, en la unidad de w. */
 export const banda = (w) => { const y = w * PROPORCION * 0.585; return { x: w * 0.045, y, w: w * 0.91, h: w * PROPORCION - y - w * 0.045 }; };
-function componerPalabra(c, w, palabra, enPantalla) {
+/** Cómo queda impresa la palabra: { z, e, lineas, partida }. Exportada también para medirla en las pruebas. */
+export function componerPalabra(c, w, palabra, enPantalla) {
   const b = banda(w);
-  return componer(c, palabra, b.y + b.h / 2 + w * 0.004, w * 0.855, b.h * 0.88, Math.round(w * 0.2), Math.round(w * Math.min(0.19, Math.max(0.118, 13.2 / enPantalla))), Math.round(w * Math.min(0.16, Math.max(0.1, 11.4 / enPantalla))));
+  return componer(c, palabra, b.y + b.h / 2 + w * 0.004, w * 0.885, b.h * 0.92, Math.round(w * 0.2), Math.ceil(w * Math.min(0.19, Math.max(0.118, 13.1 / enPantalla))), Math.round(w * Math.min(0.16, Math.max(0.1, 11.4 / enPantalla))));
 }
 /** Los trozos de la palabra tal como están impresos (para despegarlos de la carta): medidas en anchos de carta. */
 export function trozosPalabra(palabra, w, enPantalla) {
-  const c = document.createElement("canvas").getContext("2d"), { lineas, z, y0 } = componerPalabra(c, w, palabra, enPantalla), trozos = [];
+  const c = document.createElement("canvas").getContext("2d"), { lineas, z, e, y0 } = componerPalabra(c, w, palabra, enPantalla), trozos = [];
   let desde = 0;
   lineas.forEach((linea, i) => {
-    const izq = w / 2 - c.measureText(linea).width / 2;
+    const izq = w / 2 - (c.measureText(linea).width * e) / 2;
     for (const m of linea.matchAll(/\S+/g)) {
       const guion = m[0].endsWith("-") && i < lineas.length - 1, texto = guion ? m[0].slice(0, -1) : m[0];
-      const a = Math.max(0, palabra.indexOf(texto, desde)), x = izq + c.measureText(linea.slice(0, m.index)).width, ancho = c.measureText(texto).width;
+      const a = Math.max(0, palabra.indexOf(texto, desde)), x = izq + c.measureText(linea.slice(0, m.index)).width * e, ancho = c.measureText(texto).width * e;
       desde = a + texto.length;
-      trozos.push({ texto, a, b: desde, x: (x + ancho / 2) / w, base: (y0 + i * z * 1.08) / w, ancho: ancho / w, z: z / w });
+      trozos.push({ texto, a, b: desde, x: (x + ancho / 2) / w, base: (y0 + i * z * RENGLON) / w, ancho: ancho / w, z: z / w });
     }
   });
   return trozos;
@@ -233,9 +244,9 @@ export function dibujarCara(c, w, h, carta, enPantalla = 88, hueco = 0) {
   c.fillStyle = "#d9a53a"; c.fillRect(0, b.y, w, w * 0.014);
   c.restore();
   if (carta.word && hueco < 1) {
-    const { lineas, z, y0 } = componerPalabra(c, w, carta.word, enPantalla);
+    const { lineas, z, e, y0 } = componerPalabra(c, w, carta.word, enPantalla);
     c.fillStyle = "#2b1510"; c.globalAlpha = 1 - hueco; c.textAlign = "center"; c.textBaseline = "alphabetic";
-    lineas.forEach((l, i) => c.fillText(l, w / 2, y0 + i * z * 1.08));
+    lineas.forEach((l, i) => { c.save(); c.translate(w / 2, y0 + i * z * RENGLON); c.scale(e, 1); c.fillText(l, 0, 0); c.restore(); });
     c.globalAlpha = 1;
   }
 }

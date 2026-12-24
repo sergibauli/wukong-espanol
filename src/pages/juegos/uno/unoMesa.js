@@ -177,7 +177,7 @@ export class MesaUno {
   darCara(pieza) {
     if (pieza.cara) return;
     const w = this.px, h = Math.round(w * PROPORCION);
-    pieza.enPantalla = this.d.mano.w;
+    pieza.enPantalla = this.d.letraCarta;
     pieza.cara = papel({ map: textura(w, h, (c) => dibujarCara(c, w, h, pieza.carta, pieza.enPantalla)), roughness: 0.5 });
     pieza.cara.emissiveMap = pieza.cara.map; pieza.cara.emissive.set("#ffffff"); pieza.cara.emissiveIntensity = 0;
     pieza.malla.material = [pieza.cara, this.canto, this.dorso];
@@ -237,9 +237,9 @@ export class MesaUno {
     // Descarte: pila desordenada; lo que sobra por debajo se retira
     const pila = estado.descarte.slice(-PILA);
     pila.forEach((carta, i) => {
-      const azarId = Math.sin(carta.id * 12.9898) * 43758.5453, r = azarId - Math.floor(azarId), cima = i === pila.length - 1;
+      const azarId = Math.sin(carta.id * 12.9898) * 43758.5453, r = azarId - Math.floor(azarId), cima = i === pila.length - 1, lio = d.desorden || 1;
       const s = this.suelo(d.descarte.x, d.descarte.y);
-      const destino = { x: s.x + (cima ? 0 : (r - 0.5) * 0.34), y: 0.004 + i * (GROSOR + 0.002), z: s.z + (cima ? 0 : (((r * 7) % 1) - 0.5) * 0.24), rx: 0, ry: cima ? (r - 0.5) * 0.12 : (r - 0.5) * 0.95, rz: 0, e: 1 };
+      const destino = { x: s.x + (cima ? 0 : (r - 0.5) * 0.34 * lio), y: 0.004 + i * (GROSOR + 0.002), z: s.z + (cima ? 0 : (((r * 7) % 1) - 0.5) * 0.24 * lio), rx: 0, ry: cima ? (r - 0.5) * 0.12 : (r - 0.5) * 0.95 * lio, rz: 0, e: 1 };
       const p = poner(carta, "descarte", destino, { visible: true, alto: 1.5, ms: 440 });
       p.halo.visible = false;
       p.malla.visible = true;
@@ -419,9 +419,10 @@ export class MesaUno {
     const c0 = pieza.malla, giro = c0.rotation.y, cz = B.y + B.h / 2 - PROPORCION / 2;
     const de = { x: c0.position.x + Math.sin(giro) * cz, y: c0.position.y + GROSOR - G / wc + 0.012, z: c0.position.z + Math.cos(giro) * cz, rx: 0, ry: giro, e: 1 / wc };
     const px = d.palabra.x + W / 2, py = d.palabra.y + H / 2;
-    const crece = Math.min(grande ? 1.34 : 1.2, (d.W - 6) / W), altoAire = H * crece;
+    const orilla = d.bajo ? 26 : 3; // en apaisado bajo, la tarjeta en el aire no llega a rozar el borde
+    const crece = Math.min(grande ? 1.34 : 1.2, (d.W - orilla * 2) / W), altoAire = H * crece;
     const pyAire = d.pieza ? Math.min(py - H * 0.1, d.estado.y - altoAire / 2 - 5) : py - H * 0.12;
-    const pxAire = Math.max((W * crece) / 2 + 3, Math.min(d.W - (W * crece) / 2 - 3, px + (d.pieza ? 0 : W * (crece - 1) * 0.35)));
+    const pxAire = Math.max((W * crece) / 2 + orilla, Math.min(d.W - (W * crece) / 2 - orilla, px + (d.pieza ? 0 : W * (crece - 1) * 0.35)));
     const aire = this.frente({ x: pxAire, y: pyAire, w: crece }, 0, 0.74), fin = this.frente({ x: px, y: py, w: 1 }, 0, 0.94);
     // El símbolo nace en el medallón y acaba siendo el sello
     const inc = m.cam.inc, simbolo = new Group(), malla = new Mesh(this.motivo(color), [this.matMotivo, this.matOro]);
