@@ -8,6 +8,7 @@ import { Interlocutor, RotuloEstado } from "../components/voz/Interlocutor.jsx";
 import { Incienso, OndaMicro } from "../components/voz/Incienso.jsx";
 import { useAltoUtil, useModo } from "../components/voz/useAltoUtil.js";
 import { nivelMicro, useSonando } from "../components/voz/pulso.js";
+import { LuzEspejo } from "../components/voz/LuzEspejo.jsx";
 import { ActaExamen } from "../components/voz/ActaExamen.jsx";
 import { esLimite } from "../components/voz/limiteIA.js";
 import { CuotaIA, useCuotaIA } from "../components/ui/CuotaIA.jsx";
@@ -464,7 +465,8 @@ export default function ExaminadorOralPage() {
     <div className="vz34-e-grabar">
       <button type="button" className={`vz34-e-mic ${grabando ? "on" : ""}`} onClick={grabando ? () => detenerGrabacion() : alGrabar} disabled={pensando}
         aria-label={grabando ? "Parar la grabación · 停止录音" : `${es} · ${zh}`}>
-        {grabando ? <SquareIcon size={24} fill="currentColor" /> : <MicIcon size={30} />}
+        <LuzEspejo analizador={grabando ? analizador : null} />
+        {grabando ? <SquareIcon size={20} fill="currentColor" /> : <MicIcon size={24} />}
       </button>
       {grabando && analizador ? (
         <OndaMicro analizador={analizador} />
