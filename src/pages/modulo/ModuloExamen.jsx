@@ -204,7 +204,7 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
           <button key={n} type="button" aria-pressed={preguntas === n} onClick={() => setPreguntas(n)}>
             <b>{n} preguntas</b>
             <small>
-              <ClockIcon size={14} aria-hidden="true" /> {Math.round(n * 1.3)} min · {n}题
+              <ClockIcon size={14} aria-hidden="true" /> {Math.round(n * 1.3)} min · {n} 题
             </small>
           </button>
         ))}

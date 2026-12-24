@@ -15,7 +15,7 @@ const KAI = '"STKaiti","KaiTi","Kaiti SC","Noto Serif SC",serif';
 
 function Plano({ d, children }) {
   return (
-    <svg className={`un34u-plano un34u-plano--${d}`} data-plano={d} viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <svg translate="no" className={`un34u-plano un34u-plano--${d}`} data-plano={d} viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       {children}
     </svg>
   );

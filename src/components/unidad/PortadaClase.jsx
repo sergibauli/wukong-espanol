@@ -16,7 +16,7 @@ function MedallaPlana({ unidad, nivel, pct }) {
   const cifra = (d > 1 ? NUMEROS[d] : "") + (d ? "十" : "") + NUMEROS[unidad % 10];
   const c = 2 * Math.PI * 88;
   return (
-    <svg className="un34u-medalla" viewBox="0 0 200 200" aria-hidden="true">
+    <svg className="un34u-medalla" translate="no" viewBox="0 0 200 200" aria-hidden="true">
       <defs>
         <linearGradient id="un34uoro" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ffe9a8" />
