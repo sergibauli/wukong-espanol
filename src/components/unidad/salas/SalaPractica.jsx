@@ -21,7 +21,7 @@ function Tipos({ mod, tipos, setTipos }) {
         const on = tipos.includes(t.key);
         return (
           <button key={t.key} type="button" aria-pressed={on} onClick={() => setTipos((l) => (on ? l.filter((x) => x !== t.key) : [...l, t.key]))}>
-            <Emoji3D emoji={t.emoji} size={44} />
+            <Emoji3D emoji={t.emoji} size={96} style={{ width: "var(--e)", height: "var(--e)" }} />
             <b>{t.es}</b>
             <small>
               <span lang="zh">{t.zh}</span> · {(mod.ejercicios[t.key] || []).length}

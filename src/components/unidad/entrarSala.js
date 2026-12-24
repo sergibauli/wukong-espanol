@@ -25,7 +25,7 @@ export function cruzarPuerta(raiz, { origen, reves = false }) {
   const H = Math.min(caja.height, window.innerHeight);
   const escena = raiz.querySelector(".un34u-escena");
   const umbral = raiz.querySelector(".un34u-umbral");
-  const barra = raiz.querySelector(".un34u-sala__barra");
+  const barras = [...raiz.querySelectorAll(".un34u-sala__barra, .un34u-directorio")];
   const papel = raiz.querySelector(".un34u-sala__papel");
   if (!escena || !umbral || typeof raiz.animate !== "function" || sinMovimiento()) {
     const a = raiz.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160, direction: reves ? "reverse" : "normal", fill: "both" });
@@ -41,7 +41,7 @@ export function cruzarPuerta(raiz, { origen, reves = false }) {
   const ancho = o.w * S;
   const alto = o.h * S;
   Object.assign(umbral.style, { width: `${ancho}px`, height: `${alto}px`, left: `${C.x - ancho / 2}px`, top: `${C.y - alto / 2}px` });
-  umbral.style.setProperty("--u", `${lejos ? S : Math.max(3.2, Math.min(H / 104, W / 92))}px`);
+  umbral.style.setProperty("--u", `${Math.max(3.2, Math.min(alto / 104, ancho / 92))}px`);
   umbral.hidden = false;
 
   // Escena: reposo (cabecera) → plano general que llena la sala
@@ -79,7 +79,8 @@ export function cruzarPuerta(raiz, { origen, reves = false }) {
       escena: `translate3d(${(cx - ec.x).toFixed(1)}px, ${(cy - ec.y).toFixed(1)}px, 0) scale(${esc.toFixed(4)})`,
       medio: `scale(${mezcla(0.86, 1, p).toFixed(4)})`,
       frente: `scale(${mezcla(0.68, 1, p).toFixed(4)})`,
-      giro: salida(tramo(k, 0, lejos ? 0.5 : 0.62)),
+      // En la fachada las hojas ya están abiertas (72° de 104°): se parte de ahí
+      giro: lejos ? mezcla(0.69, 1, salida(tramo(k, 0, 0.5))) : salida(tramo(k, 0, 0.62)),
       papel: 1 - salida(tramo(k, lejos ? 0.62 : 0.42, 1)),
     };
   });
@@ -93,7 +94,7 @@ export function cruzarPuerta(raiz, { origen, reves = false }) {
     ...[...escena.querySelectorAll(".un34u-plano--frente")].map((n) => n.animate(de((x) => ({ transform: x.frente })), op)),
     ...[...umbral.querySelectorAll(".un34u-hoja")].map((n) => n.animate(de((x) => ({ transform: `rotateY(${(n.classList.contains("izq") ? 1 : -1) * 104 * x.giro}deg)` })), op)),
     ...[...umbral.querySelectorAll(".un34u-hoja__sombra")].map((n) => n.animate(de((x) => ({ opacity: 0.75 * x.giro })), op)),
-    barra?.animate(de((x) => ({ opacity: 1 - x.papel, transform: `translate3d(0, ${-18 * x.papel}px, 0)` })), op),
+    ...barras.map((n) => n.animate(de((x) => ({ opacity: 1 - x.papel, transform: `translate3d(0, ${-18 * x.papel}px, 0)` })), op)),
     raiz.querySelector(".un34u-sala__velo")?.animate(de((x) => ({ opacity: 1 - x.papel })), op),
     papel?.animate(de((x) => ({ transform: `translate3d(0, ${(x.papel * Math.min(H, 760)).toFixed(1)}px, 0)` })), op),
   ].filter(Boolean);

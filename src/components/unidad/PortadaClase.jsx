@@ -1,6 +1,7 @@
 // v34 · Cabecera de la clase: el medallón 3D sobre el paisaje del nivel, el título, las clases en segmentos,
 // el objetivo y el único botón lleno: lo que toca ahora. La misma pieza en teléfono (columna) y en PC/tableta (franja).
 import * as React from "react";
+import { useDobleToque, useVerTraduccion } from "./Traduccion.jsx";
 import { PlayIcon, CheckIcon, ChevronRightIcon } from "lucide-react";
 import { MedallonUnidad } from "../tres/index.jsx";
 import { esperaMedalla } from "../tres/esperasSecciones.jsx";
@@ -69,6 +70,8 @@ function Clases({ progreso, clase, enFinal, onElegir, onFinal }) {
 // Qué se aprende en esta clase, en los dos idiomas. En el teléfono es una fila que abre el texto entero
 function Objetivo({ titulo, tituloZh, objetivo, hoja }) {
   const [abierta, setAbierta] = React.useState(false);
+  const ver = useVerTraduccion();
+  const doble = useDobleToque();
   const textos = (
     <>
       <span className="un34u-objetivo__tit">
@@ -82,7 +85,12 @@ function Objetivo({ titulo, tituloZh, objetivo, hoja }) {
       )}
     </>
   );
-  if (!hoja) return <p className="un34u-objetivo">{textos}</p>;
+  if (!hoja)
+    return (
+      <p className="un34u-objetivo" data-doble="" data-abierta={ver ? "" : undefined} title={objetivo?.zh ? "Doble clic: traducción · 双击查看翻译" : undefined} {...doble}>
+        {textos}
+      </p>
+    );
   return (
     <>
       <button type="button" className="un34u-objetivo" aria-haspopup="dialog" onClick={() => setAbierta(true)}>
