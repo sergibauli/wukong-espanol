@@ -66,9 +66,14 @@ function hueco(v) {
   return rx.test(ej) ? ej.replace(rx, "$1_____") : null;
 }
 function vocabExercise(kind, v, all, rand, pool) {
-  const withPic = all.filter((o) => o.espanol !== v.espanol && o.chino !== v.chino && pic(o.espanol));
+  // Cada carta con su dibujo: «Adiós» y «Hasta luego» comparten 👋 y no se distinguían
+  const dibujos = new Set([pic(v.espanol)]);
+  const withPic = kind !== "pictures" ? [] : shuffle(all, rand).filter((o) => {
+    const d = pic(o.espanol);
+    return o.espanol !== v.espanol && o.chino !== v.chino && d && !dibujos.has(d) && dibujos.add(d);
+  });
   if (kind === "pictures" && pic(v.espanol) && withPic.length >= 2) {
-    const opts = shuffle([v, ...shuffle(withPic, rand).slice(0, 2)], rand);
+    const opts = shuffle([v, ...withPic.slice(0, 2)], rand);
     return { type: "pictures", prompt: `哪一个是「${v.chino}」？`, promptZh: `¿Cuál de estos es «${v.chino}»?`, options: opts.map((o) => o.espanol), pics: opts.map((o) => pic(o.espanol)), answer: opts.indexOf(v), speakOptions: true };
   }
   if (kind === "cloze" && hueco(v)) return choice(rand, v.espanol, pool(v, "espanol"), { type: "choice", prompt: `Completa: «${hueco(v)}»`, promptZh: `填空：${v.chino}`, explain: `«${clean(v.ejemplo)}»` });
