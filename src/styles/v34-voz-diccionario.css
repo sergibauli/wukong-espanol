@@ -166,10 +166,14 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 .vz34-dicc[data-modo="pc"] .vz34-vacio { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 40px; gap: 18px; color: var(--claro); font-size: 15px; text-align: left; }
 .vz34-dicc[data-modo="pc"] .vz34-vacio > p > span { color: var(--suave); }
 .vz34-dicc[data-modo="pc"] .vz34-vacio .vz34-sugiere span { display: none; }
-.vz34-dicc[data-modo="pc"] .vz34-vacio .vz34-sugiere { flex-wrap: nowrap; }
+.vz34-dicc[data-modo="pc"] .vz34-vacio .vz34-sugiere { flex-wrap: nowrap; justify-content: flex-start; }
 .vz34-dicc[data-modo="pc"] .vz34-vacio button { flex: none; color: var(--oro); border-color: var(--oro); }
 .vz34-dicc[data-modo="pc"] .vz34-vacio.is-parcial { position: sticky; left: 0; }
 
+@media (max-width: 1400px) {
+  .vz34-dicc[data-modo="pc"] { grid-template-columns: minmax(230px, 1fr) minmax(300px, 350px) auto; }
+  .vz34-dicc[data-modo="pc"] .vz34-niveles small { display: none; }
+}
 @media (max-width: 1279px) {
   .vz34-dicc[data-modo="pc"] { grid-template-columns: minmax(190px, 1fr) minmax(300px, 330px) auto; gap: 0 10px; padding: 26px 26px 12px; }
   .vz34-dicc[data-modo="pc"] :is(.vz34-buscar kbd, .vz34-niveles small, .vz34-cuenta > span) { display: none; }
@@ -202,6 +206,8 @@ html.app-nativa body:has(.vz34-dicc) { padding-bottom: 0; }
 .vz34-dia { position: relative; height: 196px; display: grid; justify-content: end; align-items: center; padding-right: 64px; overflow: hidden; color: var(--claro); background: radial-gradient(80% 110% at 28% 45%, #5b1620, #22050a 92%); }
 .vz34-dia .tres.tres-vz34-tomo { inset: 0 auto 0 0; width: calc(100% - 188px); }
 .vz34-dia .tres-lienzo { -webkit-mask: linear-gradient(90deg, #000 78%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 78%, transparent) intersect, linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.vz34-dia .vz34-plano { grid-template: 1fr 1fr / none; width: 74%; aspect-ratio: 1.2; box-shadow: 0 0 0 5px #16305e; }
+.vz34-dia .vz34-plano > span { padding: 4px; font-size: 15px; }
 .vz34-dia > div { position: relative; width: 132px; container-type: inline-size; pointer-events: none; }
 .vz34-dia :is(small, b, span) { display: block; }
 .vz34-dia > div small { font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--suave); }

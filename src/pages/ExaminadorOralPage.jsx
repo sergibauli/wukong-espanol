@@ -2,16 +2,18 @@
 // monólogo, conversación y corrección. El tiempo lo mide una varilla de incienso; todo lo que se mueve viene de datos reales.
 import * as React from "react";
 import { useSearchParams } from "react-router";
-import { CheckIcon, FlameIcon, LoaderIcon, MicIcon, MicOffIcon, RefreshCwIcon, RotateCcwIcon, SquareIcon, Volume2Icon } from "lucide-react";
+import { CheckIcon, FlameIcon, LoaderIcon, MicIcon, MicOffIcon, HourglassIcon, RefreshCwIcon, RotateCcwIcon, SquareIcon, Volume2Icon } from "lucide-react";
 import { LightShell } from "../components/layout/LightShell.jsx";
 import { Interlocutor, RotuloEstado } from "../components/voz/Interlocutor.jsx";
 import { Incienso, OndaMicro } from "../components/voz/Incienso.jsx";
 import { useAltoUtil, useModo } from "../components/voz/useAltoUtil.js";
 import { nivelMicro, useSonando } from "../components/voz/pulso.js";
-import { CuotaIA } from "../components/ui/CuotaIA.jsx";
+import { ActaExamen } from "../components/voz/ActaExamen.jsx";
+import { esLimite } from "../components/voz/limiteIA.js";
+import { CuotaIA, diasParaRenovar, useCuotaIA } from "../components/ui/CuotaIA.jsx";
 import { speakIA, stopSpeak } from "../components/lesson/fx.js";
-import { deepseekFetch, isAIAvailable, usoConversacion } from "../lib/deepseekClient.js";
-import { u as useCorrection, C as CorrectionCard } from "../components/CorrectionDisplay.jsx";
+import { cuotaIA, deepseekFetch, isAIAvailable, usoConversacion } from "../lib/deepseekClient.js";
+import { u as useCorrection } from "../components/CorrectionDisplay.jsx";
 import "../styles/v34-voz-tutor.css";
 import "../styles/v34-voz-examinador.css";
 
@@ -73,6 +75,17 @@ const NOMBRES_FASE = [
   ["Corrección", "批改"],
 ];
 
+// La conversación del examen gasta una consulta y vale una hora (usoConversacion): se recuerda la que ya está pagada,
+// para no avisar de más si se repite el examen enseguida.
+let pagada = null;
+async function pedirIA(cuerpo) {
+  const uso = usoConversacion("examinador-oral"), antes = cuotaIA().usadas;
+  const res = await deepseekFetch("", { uso, body: JSON.stringify(cuerpo) });
+  if (cuotaIA().usadas > antes) pagada = uso;
+  return res;
+}
+const sinCosteDeConversacion = () => !!pagada && usoConversacion("examinador-oral") === pagada;
+
 const minutos = (s) => String(Math.round((s / 60) * 10) / 10).replace(".", ",");
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -116,6 +129,9 @@ export default function ExaminadorOralPage() {
   const [golpe, setGolpe] = React.useState(0);
   const [brasa, setBrasa] = React.useState(false); // el golpe prende la varilla
   const [trasGolpe, setTrasGolpe] = React.useState(false);
+  const [avisoUna, setAvisoUna] = React.useState(false); // solo queda una consulta: se pregunta antes de empezar
+  const [sellada, setSellada] = React.useState(false);
+  const cuota = useCuotaIA(), agotada = cuota.restantes === 0;
   const sonando = useSonando();
 
   const timerRef = React.useRef(null);
@@ -255,9 +271,7 @@ export default function ExaminadorOralPage() {
       return;
     }
     try {
-      const res = await deepseekFetch("", {
-        uso: usoConversacion("examinador-oral"),
-        body: JSON.stringify({
+      const res = await pedirIA({
           messages: [
             { role: "system", content: "Devuelve SOLO JSON válido." },
             { role: "user", content: `Nivel ${nivel}, tema "${tema}". Da 4 puntos concretos (en español, cortos) que el candidato debe cubrir en un monólogo oral, con su traducción al chino. Formato: {"puntos":[{"es":"...","zh":"..."}]}` },
@@ -265,7 +279,6 @@ export default function ExaminadorOralPage() {
           temperature: 0.6,
           max_tokens: 400,
           response_format: { type: "json_object" },
-        }),
       });
       const json = await res.json();
       const content = json?.choices?.[0]?.message?.content || "{}";
@@ -279,7 +292,14 @@ export default function ExaminadorOralPage() {
   };
 
   // inicia la prueba: el juez golpea la mesa y se enciende la varilla
+  const alEmpezar = () => {
+    if (cuotaIA().restantes === 0) return;
+    if (cuotaIA().restantes === 1 && !sinCosteDeConversacion()) setAvisoUna(true);
+    else empezar();
+  };
   const empezar = async () => {
+    setAvisoUna(false);
+    setSellada(false);
     const este = ++examen.current;
     setTranscripcion("");
     setMonologo("");
@@ -327,16 +347,13 @@ export default function ExaminadorOralPage() {
     let q = PREGUNTAS_FALLBACK[i % PREGUNTAS_FALLBACK.length];
     if (isAIAvailable()) {
       try {
-        const res = await deepseekFetch("", {
-          uso: usoConversacion("examinador-oral"),
-          body: JSON.stringify({
+        const res = await pedirIA({
             messages: [
               { role: "system", content: `Eres el entrevistador del examen DELE ${nivel}. Haz UNA pregunta breve y natural de seguimiento sobre lo que ha dicho el candidato, adecuada al nivel ${nivel}. Solo la pregunta.` },
               { role: "user", content: `Monólogo del candidato: ${dicho || "(sin texto)"}\nConversación previa: ${previa.map((d) => `E: ${d.q}\nC: ${d.a}`).join("\n") || "(ninguna)"}` },
             ],
             temperature: 0.7,
             max_tokens: 80,
-          }),
         });
         const json = await res.json();
         const content = (json?.choices?.[0]?.message?.content || "").trim();
@@ -365,6 +382,8 @@ export default function ExaminadorOralPage() {
   const generarCorreccion = async (conversacion) => {
     const este = examen.current;
     setCorreccion(null);
+    setSellada(false);
+    if (cuotaIA().restantes === 0) return setLimitReached(true); // sin consultas no se pide: el examen se queda a la vista
     let texto = "MONÓLOGO:\n" + (monologo || "(sin grabación)") + "\n\nCONVERSACIÓN:\n";
     conversacion.forEach((d) => {
       texto += `Entrevistador: ${d.q}\nCandidato: ${d.a}\n`;
@@ -378,8 +397,15 @@ export default function ExaminadorOralPage() {
         { nivel, puntosGuia: puntos.map((p) => p.es) }
       );
       if (este !== examen.current) return;
-      if (r?.limitReached) setLimitReached(true);
-      else if (r?.data) setCorreccion(r.data);
+      if (r?.limitReached || esLimite(r?.data)) setLimitReached(true);
+      else if (r?.data) {
+        setCorreccion(r.data);
+        if (r.data.fallo) return;
+        // el veredicto: el juez golpea la mesa y en ese instante cae el sello
+        setGolpe((g) => g + 1);
+        await esperar(1600); // por si el 3D no está en marcha
+        if (este === examen.current) setSellada(true);
+      }
     } catch { /* ignore */ }
   };
 
@@ -456,7 +482,7 @@ export default function ExaminadorOralPage() {
       <div ref={raiz} className={`vz34-e gm-no-adapt ${modo} f-${fase}`}>
         <div className="vz34-e-sala">
           <Mural />
-          <Interlocutor personaje="juez" estado={estado} golpe={golpe} leerMicro={leerMicro} className="vz34-e-juez" alGolpear={() => setBrasa(true)}
+          <Interlocutor personaje="juez" estado={estado} golpe={golpe} leerMicro={leerMicro} className="vz34-e-juez" alGolpear={() => (fase === "corregir" ? setSellada(true) : setBrasa(true))}
             onPulsar={() => (sonando ? stopSpeak() : preguntaActual && fase === "conversacion" && !grabando && speakIA(preguntaActual))}
             etiqueta={fase === "conversacion" ? "Examinador. Toca para oír otra vez la pregunta · 点击重听问题" : "Examinador: el juez Bao · 考官：包公"} />
           <h1>
@@ -542,21 +568,23 @@ export default function ExaminadorOralPage() {
 
             {fase === "conversacion" && (
               <>
-                <p className="vz34-e-cuenta">
-                  Pregunta {Math.min(dialogo.length + 1, task.preguntas)} de {task.preguntas} <span lang="zh">第{Math.min(dialogo.length + 1, task.preguntas)}题</span>
-                </p>
+                <div className="vz34-e-cuenta">
+                  <p>
+                    Pregunta {Math.min(dialogo.length + 1, task.preguntas)} de {task.preguntas} <span lang="zh">第{Math.min(dialogo.length + 1, task.preguntas)}题</span>
+                  </p>
+                  {!pensando && (
+                    <button type="button" onClick={() => (sonando ? stopSpeak() : speakIA(preguntaActual))} disabled={grabando}>
+                      {sonando ? <SquareIcon size={16} fill="currentColor" aria-hidden="true" /> : <Volume2Icon size={20} aria-hidden="true" />} {sonando ? "Callar" : "Oír otra vez"} <span lang="zh">{sonando ? "停止" : "再听一遍"}</span>
+                    </button>
+                  )}
+                </div>
                 <div className="vz34-e-pregunta" aria-live="polite">
                   {pensando ? (
                     <p className="espera">
                       El examinador piensa la pregunta <span lang="zh">考官正在想问题</span>
                     </p>
                   ) : (
-                    <>
-                      <p>{preguntaActual}</p>
-                      <button type="button" onClick={() => (sonando ? stopSpeak() : speakIA(preguntaActual))} disabled={grabando}>
-                        {sonando ? <SquareIcon size={16} fill="currentColor" aria-hidden="true" /> : <Volume2Icon size={20} aria-hidden="true" />} {sonando ? "Callar" : "Escuchar otra vez"} <span lang="zh">{sonando ? "停止" : "再听一遍"}</span>
-                      </button>
-                    </>
+                    <p>{preguntaActual}</p>
                   )}
                 </div>
                 {sinMicro}
@@ -580,18 +608,27 @@ export default function ExaminadorOralPage() {
                   </p>
                 )}
                 {limitReached && (
-                  <p className="vz34-e-nota aviso" role="alert">
-                    <span>
-                      Has usado tus 5 consultas de esta semana: se renuevan el lunes. Escucha tus grabaciones. <span lang="zh">本周5次已用完，周一更新。可以先回听录音。</span>
-                    </span>
-                  </p>
+                  <div className="vz34-e-nota" role="status">
+                    <HourglassIcon size={22} aria-hidden="true" />
+                    <p>
+                      <b>Examen terminado, sin corrección.</b> No te quedan consultas esta semana: se renuevan el lunes. Aquí tienes todo lo que has dicho; repásalo con los puntos del tema.{" "}
+                      <span lang="zh">考试完成，但本周次数已用完，无法批改，周一更新。你的发言都保留在下面。</span>
+                    </p>
+                  </div>
                 )}
-                {correccion && <CorrectionCard data={correccion} />}
+                {correccion && !correccion.fallo && <ActaExamen data={correccion} nivel={nivel} tema={tema} sellada={sellada} />}
                 {correccion?.fallo && (
-                  <button type="button" className="vz34-e-otra" onClick={() => generarCorreccion(dialogo)} disabled={isCorrecting}>
-                    <RefreshCwIcon size={18} aria-hidden="true" /> Corregir otra vez <span lang="zh">重新批改</span>
-                  </button>
+                  <div className="vz34-e-nota aviso" role="alert">
+                    <p>
+                      <b>No se ha podido corregir.</b> No se ha puesto ninguna nota y tus respuestas siguen aquí. Comprueba la conexión e inténtalo otra vez.{" "}
+                      <span lang="zh">暂时无法批改，未给出分数。你的回答还在，请检查网络后重试。</span>
+                      <button type="button" className="vz34-e-otra" onClick={() => generarCorreccion(dialogo)} disabled={isCorrecting}>
+                        <RefreshCwIcon size={18} aria-hidden="true" /> Corregir otra vez <span lang="zh">重新批改</span>
+                      </button>
+                    </p>
+                  </div>
                 )}
+                {limitReached && hojaTema}
                 <div className="vz34-e-cintas">
                   <h2>
                     Escucha lo que has dicho <span lang="zh">回听你的录音</span>
@@ -609,8 +646,13 @@ export default function ExaminadorOralPage() {
           </div>
 
           <footer className="vz34-e-accion">
-            {fase === "elegir" && (
+            {fase === "elegir" && !avisoUna && (
               <>
+                {agotada && !cargando && (
+                  <p className="vz34-e-sincuota" role="status">
+                    <b>El examen no puede empezar: no te quedan consultas.</b> Se renuevan en {diasParaRenovar(cuota)} día{diasParaRenovar(cuota) > 1 ? "s" : ""}. <span lang="zh">本周次数已用完，暂时不能考试，周一更新。</span>
+                  </p>
+                )}
                 <div className="vz34-e-tiempos" role="group" aria-label="Tiempo · 时间">
                   <button type="button" aria-pressed={rapido} onClick={() => setRapido(true)}>
                     Rápido <span lang="zh">快速 1 + 1,5 min</span>
@@ -619,11 +661,25 @@ export default function ExaminadorOralPage() {
                     Oficial <span lang="zh">正式 {minutos(task.prep)} + {minutos(task.habla)} min</span>
                   </button>
                 </div>
-                <button type="button" className="vz34-e-si" onClick={empezar} disabled={cargando}>
-                  {cargando ? <LoaderIcon size={20} className="gira" aria-hidden="true" /> : <FlameIcon size={20} aria-hidden="true" />} {cargando ? "Preparando la tarea" : "Empezar"} <span lang="zh">{cargando ? "正在准备" : "开始考试"}</span>
+                <button type="button" className="vz34-e-si" onClick={alEmpezar} disabled={cargando || agotada}>
+                  {cargando ? <LoaderIcon size={20} className="gira" aria-hidden="true" /> : agotada ? <HourglassIcon size={20} aria-hidden="true" /> : <FlameIcon size={20} aria-hidden="true" />}{" "}
+                  {cargando ? "Preparando la tarea" : agotada ? "Vuelve el lunes" : "Empezar"} <span lang="zh">{cargando ? "正在准备" : agotada ? "周一再来" : "开始考试"}</span>
                 </button>
                 <CuotaIA variante="linea" className="vz34-e-cuota" />
               </>
+            )}
+            {fase === "elegir" && avisoUna && (
+              <div className="vz34-e-una" role="alertdialog" aria-label="Solo queda una consulta · 只剩1次">
+                <p>
+                  <b>Te queda 1 consulta.</b> Vale para la conversación, pero no quedará ninguna para corregir el examen: no tendrás nota. <span lang="zh">只剩1次：可以完成对话，但不能批改，也没有分数。</span>
+                </p>
+                <button type="button" className="vz34-e-si" onClick={empezar} autoFocus>
+                  Seguir sin corrección <span lang="zh">不批改，开始</span>
+                </button>
+                <button type="button" className="vz34-e-otra" onClick={() => setAvisoUna(false)}>
+                  Ahora no <span lang="zh">先不考</span>
+                </button>
+              </div>
             )}
             {fase === "preparar" && (
               <button type="button" className="vz34-e-si" onClick={() => (pararReloj(), empezarMonologo())}>

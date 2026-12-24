@@ -45,7 +45,7 @@ html.app-nativa body:has(.vz34-pr-sala) { padding-bottom: 0; }
 
 /* La sílaba, donde llega el aire */
 .vz34-pr-silabon { position: absolute; right: 1.5cqw; top: 50%; width: 33.5cqw; transform: translateY(-50%); display: grid; justify-items: center; text-align: center; pointer-events: none; }
-.vz34-pr-silabon > span { font: 700 min(24cqw, 38cqh, calc(31.5cqw / var(--l)))/1 var(--lectura); color: var(--claro); white-space: nowrap; animation: vz34-pr-llega .2s var(--curva); }
+.vz34-pr-silabon > span { font: 700 min(24cqw, 38cqh, calc(28cqw / var(--l)))/1 var(--lectura); color: var(--claro); white-space: nowrap; animation: vz34-pr-llega .2s var(--curva); }
 .vz34-pr-silabon i, .vz34-pr-silabon em { display: inline-block; font-style: normal; transition: color .16s, transform .24s var(--curva), opacity .16s; }
 .vz34-pr-silabon .is-muda { opacity: .38; text-decoration: line-through; text-decoration-thickness: 3px; }
 .vz34-pr-silabon.en-contacto i { color: var(--oro); } .vz34-pr-silabon.en-contacto em, .vz34-pr-silabon.en-lento em { opacity: .34; }
@@ -189,7 +189,7 @@ html.app-nativa body:has(.vz34-pr-sala) { padding-bottom: 0; }
 .vz34-pr-sala[data-modo="movil"] .vz34-pr-rotulos .is-lugar { flex-basis: 100%; font-size: 14px; }
 .vz34-pr-sala[data-modo="movil"] .vz34-pr-silabon { transform: translateY(-52%); }
 
-@container (max-height: 300px) { .vz34-pr-cuenta > span:nth-child(2) { display: none; } .vz34-pr-rotulos li:nth-child(2) { display: none; } .vz34-pr-sala[data-modo="movil"] .vz34-pr-silabon { transform: translateY(-50%); } .vz34-pr-silabon > small { margin-top: 4px; } .vz34-pr-silabon .vz34-pr-sello { top: -27px; width: 30px; height: 30px; font-size: 18px; } .vz34-pr-silabon .vz34-pr-sello small { top: 8px; right: calc(100% + 5px); } }
+@container (max-height: 300px) { .vz34-pr-silabon .vz34-pr-sello { top: calc(100% - 26px); } .vz34-pr-cuenta > span:nth-child(2) { display: none; } .vz34-pr-rotulos li:nth-child(2) { display: none; } .vz34-pr-sala[data-modo="movil"] .vz34-pr-silabon { transform: translateY(-50%); } .vz34-pr-silabon > small { margin-top: 4px; } .vz34-pr-silabon .vz34-pr-sello { top: -27px; width: 30px; height: 30px; font-size: 18px; } .vz34-pr-silabon .vz34-pr-sello small { top: 8px; right: calc(100% + 5px); } }
 
 /* ---------- Práctica a pantalla completa ---------- */
 .vz34-pr-practica { position: fixed; inset: 0; z-index: 2147480000; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: radial-gradient(90% 70% at 60% 24%, #741525, #430b16 52%, #22050a); animation: vz34-pr-abre .28s var(--curva); }

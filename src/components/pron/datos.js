@@ -49,10 +49,12 @@ const FAMILIA_H = {
 
 // Corregida: pista por familia, ejemplos que llevan la sílaba y nada que no exista (correcciones.js)
 const pares = (lista) => lista.map(([es, zh]) => ({ es, zh }));
+// En «guerra» o «guitarra» la u no suena: no sirven para practicar «gu»
+const laLleva = (es, s) => (s === "gu" ? /gu(?![eiéí])/ : new RegExp(s)).test(normalizar(es));
 function corregirSilaba(f, s) {
   const [ej, ejZh] = EJEMPLOS[`${f.id} ${s.s}`] || [s.ej, s.ejZh], suave = f.id === "r-suave" && SUAVES[s.s];
   if (suave) return { ...s, ej, ejZh, palabras: pares(suave.palabras), frases: pares(suave.frases), propio: true };
-  return { ...s, ej, ejZh, palabras: s.palabras.filter((p) => existe(p.es)), frases: s.frases.filter((p) => existe(p.es)) };
+  return { ...s, ej, ejZh, palabras: s.palabras.filter((p) => existe(p.es) && (s.s !== "gu" || laLleva(p.es, "gu"))), frases: s.frases.filter((p) => existe(p.es)) };
 }
 const corregir = (f) => ({ ...f, pista: PISTAS[f.id][0], consejoZh: PISTAS[f.id][1], tituloZh: TITULOS_ZH[f.id] || f.tituloZh, silabas: f.silabas.map((s) => corregirSilaba(f, s)) });
 
@@ -71,7 +73,7 @@ export function materialDe(silaba) {
     });
   };
   return {
-    palabras: unicos([{ es: silaba.ej, zh: silaba.ejZh }, ...(silaba.palabras || []), ...(t?.palabras || []).filter(([es]) => normalizar(es).includes(silaba.s)).map(([es, zh]) => ({ es, zh: traduccion(zh) }))]),
+    palabras: unicos([{ es: silaba.ej, zh: silaba.ejZh }, ...(silaba.palabras || []), ...(t?.palabras || []).filter(([es]) => laLleva(es, silaba.s)).map(([es, zh]) => ({ es, zh: traduccion(zh) }))]),
     frases: unicos([...(silaba.frases || []), ...(t?.frases || []).map((f) => ({ es: f.es, zh: f.ch }))]),
     textos: unicos((t?.textos || []).map((x) => ({ es: x.es, zh: x.ch }))),
   };

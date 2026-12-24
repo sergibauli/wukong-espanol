@@ -273,14 +273,16 @@ export default function TutorIAPage() {
               </button>
             ))}
           </div>
-          {modo !== "pc" && !vacia && (
+          {modo !== "pc" && (
             <button type="button" className="vz34-t-icono" onClick={() => setHoja(true)} aria-label="Temas · 话题" title="Temas · 话题">
               <ScrollTextIcon size={20} />
             </button>
           )}
-          <button type="button" className="vz34-t-icono" onClick={nueva} disabled={vacia} aria-label="Nueva conversación · 新对话" title="Nueva conversación · 新对话">
-            <PlusIcon size={22} />
-          </button>
+          {(modo !== "movil" || !vacia) && (
+            <button type="button" className="vz34-t-icono" onClick={nueva} disabled={vacia} aria-label="Nueva conversación · 新对话" title="Nueva conversación · 新对话">
+              <PlusIcon size={22} />
+            </button>
+          )}
         </header>
 
         <div className="vz34-t-escena">
@@ -301,7 +303,7 @@ export default function TutorIAPage() {
           <div className="vz34-t-guion" ref={listaRef} aria-live="polite" tabIndex={0} role="log" aria-label="Mensajes · 消息">
             {msgs.map((m, i) =>
               m.role === "error" ? (
-                <ErrorTutor key={i} tipo={m.tipo} dias={diasParaRenovar(cuota)} onReintentar={reintentar} />
+                <ErrorTutor key={i} nodo={i === msgs.length - 1 ? ultimoRef : null} tipo={m.tipo} dias={diasParaRenovar(cuota)} onReintentar={reintentar} />
               ) : (
                 <Replica key={i} m={m} ultima={i === iUltimo} nodo={i === msgs.length - 1 ? ultimoRef : null} palabra={hablando === i ? palabra : -1}
                   sonando={hablando === i} onOir={() => (hablando === i ? callar() : decir(m.content, i))} />
@@ -321,6 +323,11 @@ export default function TutorIAPage() {
                     </li>
                   ))}
                 </ul>
+                {modo !== "pc" && !agotada && (
+                  <button type="button" className="vz34-t-cartel" onClick={() => setHoja(true)}>
+                    <ScrollTextIcon size={20} aria-hidden="true" /> Elige un tema del cartel <span lang="zh">选择话题</span>
+                  </button>
+                )}
                 {agotada && (
                   <p className="vz34-t-agotada">
                     Esta semana ya no quedan consultas al tutor. <span lang="zh">本周导师次数已用完</span>
@@ -334,7 +341,6 @@ export default function TutorIAPage() {
               </p>
             )}
           </div>
-          {modo !== "pc" && vacia && temas}
         </section>
 
         <form className="vz34-t-caja" onSubmit={(e) => (e.preventDefault(), send(input))}>
@@ -437,10 +443,10 @@ function Telon() {
 }
 
 // Aviso dentro del guion cuando la IA no contesta: sin conexión, fallo del servicio o cuota semanal agotada
-function ErrorTutor({ tipo, dias, onReintentar }) {
+function ErrorTutor({ nodo, tipo, dias, onReintentar }) {
   const limite = tipo === "limite";
   return (
-    <div className={`vz34-t-error ${limite ? "limite" : ""}`} role="alert">
+    <div ref={nodo} className={`vz34-t-error ${limite ? "limite" : ""}`} role="alert">
       {limite ? <HourglassIcon size={22} aria-hidden="true" /> : <WifiOffIcon size={22} aria-hidden="true" />}
       <div>
         <b>

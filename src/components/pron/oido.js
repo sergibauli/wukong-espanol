@@ -4,13 +4,17 @@ import { sonidosDe, sonidosDeSilaba } from "./articulacion.js";
 import { normalizar } from "./textos.jsx";
 
 const IGUALES = { β: "b", ð: "d", ɣ: "g" };
-const SORDA = { b: "p", d: "t", g: "k" };
+// Lo que más se confunde: sonora con sorda, r con rr o l, y z con s
+const CONFUNDE = { b: "p", d: "t", g: "k", rr: "l", r: "l", ɾ: "l", θ: "s" };
 const letras = { b: "be", c: "ce", d: "de", g: "ge", k: "ca", p: "pe", q: "cu", t: "te", v: "be" }; // «te» → «T»
-const NUMEROS = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince".split(" ");
-const palabras = (t) => normalizar(t).split(" ").filter(Boolean).map((p) => letras[p] || (/^\d+$/.test(p) && NUMEROS[+p]) || p);
+// El reconocimiento escribe los números en cifras: «veinte» llega como «20»
+const HASTA_29 = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve".split(" ");
+const DECENAS = "treinta cuarenta cincuenta sesenta setenta ochenta noventa".split(" ");
+const enLetras = (n) => (n < 30 ? HASTA_29[n] : n < 100 ? DECENAS[Math.floor(n / 10) - 3] + (n % 10 ? ` y ${HASTA_29[n % 10]}` : "") : n === 100 ? "cien" : String(n));
+const palabras = (t) => normalizar(t).split(" ").filter(Boolean).flatMap((p) => (/^\d+$/.test(p) ? normalizar(enLetras(+p)).split(" ") : letras[p] || p));
 const llano = (sonidos) => sonidos.map((s) => IGUALES[s] || s).join(" ");
 const suena = (t) => palabras(t).map((p) => llano(sonidosDe(p))).join(" ");
-const sinVoz = (s) => s.split(" ").map((x) => SORDA[x] || x).join(" ");
+const parecido = (s) => s.split(" ").map((x) => CONFUNDE[x] || x).join(" ");
 
 /**
  * @param alternativas transcripciones, de más a menos probable
@@ -23,8 +27,8 @@ export function coincide(alternativas, objetivo, silaba) {
   for (const t of dichas) {
     const trozos = silaba ? palabras(t) : [t]; // una sílaba se puede repetir: «ba ba»
     if (trozos.every((p) => normalizar(p) === letra || suena(p) === meta)) return { ok: true, oido: t };
-    // si antes oyó la pareja sorda o sonora («que» por «gue»), una alternativa menos probable no lo arregla
-    if (trozos.every((p) => sinVoz(suena(p)) === sinVoz(meta))) break;
+    // si antes oyó el sonido con el que se confunde («que» por «gue», «pero» por «perro»), una alternativa menos probable no lo arregla
+    if (trozos.every((p) => parecido(suena(p)) === parecido(meta))) break;
   }
   return { ok: false, oido: dichas[0] || "" };
 }

@@ -48,6 +48,6 @@ export const SUAVES = {
   ru: { palabras: [["Perú", "秘鲁"], ["virus", "病毒"], ["oruga", "毛毛虫"], ["cirugía", "手术"]], frases: [["La oruga es verde.", "毛毛虫是绿色的。"], ["Vivo en Perú.", "我住在秘鲁。"]] },
 };
 
-const INEXISTENTES = /(^|[^a-záéíóúüñ])(arisa|exuso|xaxó|xupé|xuglar|xochil|ziquiera|surrugueñ[oa]s?|carrorro|perruco|jovenaz|zarri|zarrijo)(?![a-záéíóúüñ])/i;
+const INEXISTENTES = /(^|[^a-záéíóúüñ])(arisa|exuso|guino|xocolatl|xucro|xaxó|xupé|xuglar|xochil|ziquiera|surrugueñ[oa]s?|carrorro|perruco|jovenaz|zarri|zarrijo)(?![a-záéíóúüñ])/i;
 /** ¿Se puede enseñar este texto? (sin palabras que no existen en español) */
 export const existe = (es) => !INEXISTENTES.test(es);
