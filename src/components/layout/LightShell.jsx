@@ -21,11 +21,13 @@ import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado, Ranura } from 
 import { TITULO_RAIZ } from "./destinos.js";
 import { MarcoLateral } from "./MarcoLateral.jsx";
 import { MarcoBarra } from "./MarcoBarra.jsx";
-import { Marcador, SelloMarca } from "./Marcador.jsx";
+import { SelloMarca } from "./Marcador.jsx";
+import { BotonApiIA } from "../ui/EstadoIA.jsx";
 import { DefsMarco, IconoMarco } from "./IconosMarco.jsx";
 import { Guirnalda } from "../navidad/Guirnalda.jsx";
 import "../../styles/v30-marco.css";
 import "../../styles/v34-marco-app.css";
+import "../../styles/v37-api-ia.css";
 
 // Buscador rápido: se descarga al abrirlo (o en reposo al acercar el ratón), con el índice de unidades
 const cargarPaleta = () => import("./PaletaComandos.jsx");
@@ -295,7 +297,7 @@ function Marco({ children, legacy = false, stage = false }) {
             {tituloZh && <small lang="zh">{tituloZh}</small>}
           </p>
         )}
-        {raiz && <Marcador tamano={18} />}
+        {raiz && <BotonApiIA />}
         <Ranura nombre="mono" />
         <MenuDesbordamiento />
         <Guirnalda />

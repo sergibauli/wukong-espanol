@@ -1,6 +1,6 @@
 // v36 · El sistema de las unidades: un sol de oro y cuatro planetas, uno por nivel. En cada planeta, cada unidad es un país
 // con su símbolo encima. Desde el sistema se elige planeta; en el planeta se gira arrastrando, se acerca con la rueda o con dos
-// dedos, y al elegir un país la cámara vuela hasta él. Los planetas están quietos y es la cámara la que da la vuelta.
+// dedos, y al elegir un país la cámara vuela hasta él. En el sistema los planetas giran y flotan; dentro de uno, gira la cámara.
 // Los nombres y los botones son DOM: la escena solo los coloca.
 import {
   AdditiveBlending, BackSide, BufferGeometry, CanvasTexture, DataTexture, Float32BufferAttribute, Group, InstancedBufferAttribute,
@@ -8,6 +8,7 @@ import {
   RedFormat, RepeatWrapping, RGBAFormat, Scene, ShaderMaterial, SphereGeometry, TextureLoader, Vector3,
 } from "three";
 import { suave } from "../tres/motor.js";
+import { crearCielo } from "./cielo.js";
 import { PAISES } from "./paises.js";
 
 const BASE = `${import.meta.env.BASE_URL}theme/islas/`;
@@ -52,7 +53,7 @@ const VERT = /* glsl */ `
   varying vec2 vUv; varying vec3 vN; varying vec3 vV;
   void main() {
     vUv = vec2(uv.x + 0.25, uv.y);
-    vN = normalize(position);
+    vN = normalize(mat3(modelMatrix) * position);
     vec4 m = modelMatrix * vec4(position, 1.0);
     vV = normalize(cameraPosition - m.xyz);
     gl_Position = projectionMatrix * viewMatrix * m;
@@ -170,7 +171,14 @@ const SOL = /* glsl */ `
     gl_FragColor = vec4(mix(vec3(1.0, 0.72, 0.28), c, smoothstep(0.0, 0.6, m)), 1.0);
   }`;
 const RESPLANDOR_V = "uniform float r; varying vec2 vP; void main() { vP = position.xy * 2.0; vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); c.xy += position.xy * r; gl_Position = projectionMatrix * c; }";
-const RESPLANDOR_F = "precision highp float; varying vec2 vP; uniform float t; void main() { float d = length(vP), a = atan(vP.y, vP.x); float k = pow(max(1.0 - d, 0.0), 2.4) * (0.85 + 0.15 * sin(a * 9.0 + t * 0.5) * sin(a * 5.0 - t * 0.3)); gl_FragColor = vec4(1.0, 0.66, 0.25, 1.0) * k; }";
+const RESPLANDOR_F = /* glsl */ `
+  precision highp float; varying vec2 vP; uniform float t; uniform sampler2D ruido;
+  void main() {
+    float d = length(vP); vec2 u = vP / max(d, 0.001);
+    float rayo = texture2D(ruido, u * 0.21 + vec2(t * 0.006, -t * 0.004)).r, llama = texture2D(ruido, u * 0.55 + vec2(d * 0.5 - t * 0.035, t * 0.008)).r;
+    float k = pow(max(1.0 - d, 0.0), 2.4) * 0.85 + pow(max(1.0 - d * 1.05, 0.0), 1.7) * smoothstep(0.42, 0.85, rayo * 0.6 + llama * 0.55) * 0.75;
+    gl_FragColor = vec4(1.0, 0.60 + 0.16 * (1.0 - d), 0.22, 1.0) * k;
+  }`;
 // Lo que da vueltas a cada planeta: pétalos, faroles, nieve y un anillo de oro
 const CINTURON = {
   A1: { n: 150, r: [1.45, 1.75], alto: 0.16, tono: ["#ffc2d4", "#ffffff"], px: 5, giro: [0.32, 0.2] },
@@ -236,7 +244,7 @@ export default async function crearSistema(vista, ini) {
     nodo.add(aire, bola, nubes, cinta);
     nodo.visible = false;
     escena.add(nodo);
-    return [lv, { lv, base, nodo, uni, pos: new Vector3(), eje: new Vector3(0, 0, 1), limite: 0.2, crece: 0 }];
+    return [lv, { lv, base, nodo, uni, pos: new Vector3(), eje: new Vector3(0, 0, 1), limite: 0.2, crece: 0, giro: 0, vuelta: 0 }];
   }));
   const traer = async (p) => {
     const [c, o, z] = await Promise.all([`${p.lv}-mini.webp`, `${p.lv}-costa.webp`, `${p.lv}-paises.png`].map((f) => cargar(BASE + f)));
@@ -265,27 +273,28 @@ export default async function crearSistema(vista, ini) {
 
   // --- el sol ---
   const sol = new Mesh(esfera, material({ vertexShader: VERT, fragmentShader: SOL, uniforms: { ruido: tRuido, t } }));
-  const resplandor = new Mesh(new PlaneGeometry(1, 1), material({ vertexShader: RESPLANDOR_V, fragmentShader: RESPLANDOR_F, uniforms: { t, r: { value: 5.2 } }, transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true }));
+  const resplandor = new Mesh(new PlaneGeometry(1, 1), material({ vertexShader: RESPLANDOR_V, fragmentShader: RESPLANDOR_F, uniforms: { t, ruido: tRuido, r: { value: 5.6 } }, transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true }));
   resplandor.renderOrder = -1.5;
   resplandor.frustumCulled = false;
   sol.scale.setScalar(0.92);
   escena.add(sol, resplandor);
   // órbita: un aro de puntos de oro que une los cuatro planetas
   const orbita = new Points(new BufferGeometry(), material({
-    uniforms: { px, v: { value: 1 } }, transparent: true, depthWrite: false,
-    vertexShader: "uniform float px; void main() { vec4 m = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * m; gl_PointSize = px * 2.6; }",
-    fragmentShader: "uniform float v; void main() { gl_FragColor = vec4(1.0, 0.82, 0.42, v * 0.6 * smoothstep(1.0, 0.5, length(gl_PointCoord - 0.5) * 2.0)); }",
+    uniforms: { px, t, v: { value: 1 } }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: "attribute float f; uniform float px, t; varying float l; void main() { float q = fract(f * 2.0 - t * 0.06); l = pow(q, 9.0); vec4 m = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * m; gl_PointSize = px * (2.4 + 6.0 * l); }",
+    fragmentShader: "uniform float v; varying float l; void main() { gl_FragColor = vec4(1.0, 0.82 + 0.12 * l, 0.42 + 0.4 * l, v * (0.45 + 0.55 * l) * smoothstep(1.0, 0.1, length(gl_PointCoord - 0.5) * 2.0)); }",
   }));
   {
     const pos = [], orden = ["A1", "A2", "B1", "B2"].map((lv) => new Vector3(...SITIO[lv]));
     for (let i = 0; i < 4; i++) {
       const a = orden[i], b = orden[(i + 1) % 4], ra = Math.hypot(a.x, a.z), rb = Math.hypot(b.x, b.z), aa = Math.atan2(a.x, a.z), da = giro((Math.atan2(b.x, b.z) - aa) / RAD) * RAD;
-      for (let j = 0; j < 44; j++) {
-        const f = j / 44, an = aa + da * f, r = ra + (rb - ra) * f;
+      for (let j = 0; j < 80; j++) {
+        const f = j / 80, an = aa + da * f, r = ra + (rb - ra) * f;
         pos.push(Math.sin(an) * r, a.y + (b.y - a.y) * f, Math.cos(an) * r);
       }
     }
     orbita.geometry.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    orbita.geometry.setAttribute("f", new Float32BufferAttribute(pos.filter((_, i) => i % 3 === 0).map((_, i) => i / 320), 1));
     escena.add(orbita);
   }
 
@@ -311,7 +320,7 @@ export default async function crearSistema(vista, ini) {
   }
 
   // --- símbolos de cada nivel ---
-  const todas = NIVELES.flatMap((lv) => ini.unidades[lv].map((numero, i) => ({ numero, lv, i, dir: vec(PAISES[numero]), planeta: planetas[lv], escala: 0, sube: 0, elige: 0, hecho: 0, onda: 0, azar: (numero * 0.618) % 1 })));
+  const todas = NIVELES.flatMap((lv) => ini.unidades[lv].map((numero, i) => ({ numero, lv, i, dir: vec(PAISES[numero]), fija: vec(PAISES[numero]), planeta: planetas[lv], escala: 0, sube: 0, elige: 0, hecho: 0, onda: 0, azar: (numero * 0.618) % 1 })));
   const por = new Map(todas.map((u) => [u.numero, u]));
   const grupos = NIVELES.map((lv) => {
     const us = todas.filter((u) => u.lv === lv), filas = Math.ceil(us.length / COLS);
@@ -403,6 +412,8 @@ export default async function crearSistema(vista, ini) {
     escena.add(chispas);
   }
 
+  const cielo = crearCielo({ escena, material, t, px, ruido: tRuido, tan: TAN });
+
   // --- cámara. «est» es dónde se quiere estar; en un vuelo se mezcla con el sitio de salida ---
   // pose: b, centro que se mira (sin apartar) · lon, lat, desde dónde · d, distancia · k, 0 en un planeta y 1 en el sistema
   const est = { lv: ini.nivel, sis: false, lon: 0, lat: 0, z: ZOOM.normal, vx: 0, vy: 0, slon: 12, slat: 0 };
@@ -414,7 +425,7 @@ export default async function crearSistema(vista, ini) {
   // cuanto más alta es la ventana, más desde arriba se mira el sistema y menos se tapan los planetas
   const inclina = () => limitar(limitar(24 + (H / libre() - 0.7) * 62, 24, 50) + est.slat, 14, 62);
   const pose = () => {
-    if (est.sis) return { b: [0, 0, 0], lon: est.slon, lat: inclina(), d: Math.max((4.2 * W) / libre() / (TAN * (W / H)) + 1.2, (1.55 + 2.6 * Math.sin(inclina() * RAD)) / TAN + 1), k: 1 };
+    if (est.sis) return { b: [0, 0, 0], lon: est.slon, lat: inclina(), d: Math.max((4.2 * W) / (libre() - (val.margen ? 70 : 0)) / (TAN * (W / H)) + 1.2, (1.55 + 2.6 * Math.sin(inclina() * RAD)) / TAN + 1), k: 1 };
     return { b: SITIO[est.lv], lon: est.lon, lat: est.lat, d: Math.sqrt(1 + (H / 2 / (TAN * radio())) ** 2), k: 0 };
   };
   let act = null;
@@ -438,7 +449,7 @@ export default async function crearSistema(vista, ini) {
     vec([act.lon, act.lat], act.d, camara.position).add(foco);
     camara.lookAt(foco);
     camara.updateMatrixWorld();
-    if (val.margen) camara.setViewOffset(W, H, val.margen / 2, -30, W, H);
+    if (val.margen) camara.setViewOffset(W, H, val.margen / 2 - 12 * act.k, -30 + 44 * act.k, W, H);
     else camara.setViewOffset(W, H, 0, 12 - 16 * act.k, W, H);
     der.setFromMatrixColumn(camara.matrixWorld, 0);
     alt.setFromMatrixColumn(camara.matrixWorld, 1);
@@ -446,7 +457,11 @@ export default async function crearSistema(vista, ini) {
     aux.copy(eje).multiplyScalar(0.74).addScaledVector(der, -0.5).addScaledVector(alt, 0.5).normalize();
     for (const lv of NIVELES) {
       const q = planetas[lv];
+      // en el sistema cada planeta gira y flota; al bajar a él se endereza, y sus países quedan en su sitio
+      q.giro = giro(q.vuelta) * RAD * act.k;
+      q.nodo.rotation.y = q.giro;
       q.pos.copy(q.base).multiplyScalar(lejos);
+      if (!quieto) q.pos.y += Math.sin(reloj * 0.55 + q.base.x + q.base.z * 1.7) * 0.075 * act.k;
       q.nodo.position.copy(q.pos);
       q.eje.copy(camara.position).sub(q.pos);
       q.lejos = q.eje.length();
@@ -465,6 +480,7 @@ export default async function crearSistema(vista, ini) {
 
   const colocar = (dt) => {
     encuadrar();
+    cielo.paso(camara, { lon: act.lon, lat: act.lat, k: act.k, lv: est.lv, W, H, ancho: libre(), dt, quieto, borde: !val.margen, prisa: vuelo && act.k > 0 && act.k < 1 ? Math.sin(Math.PI * act.k) : 0 });
     const paso = quieto ? 1 : 1 - Math.exp(-dt * 9);
     let cambia = false;
     for (const g of grupos) {
@@ -472,7 +488,10 @@ export default async function crearSistema(vista, ini) {
       q.crece += ((q.nodo.visible ? 1 : 0) - q.crece) * (quieto ? 1 : 1 - Math.exp(-dt * 5));
       q.nodo.scale.setScalar(Math.max(0.001, q.crece));
       g.signos.visible = g.sombras.visible = g.listo && q.crece > 0.6;
+      if (est.sis && act.k > 0.999 && !quieto) q.vuelta = giro(q.vuelta + dt * 7);
+      const cg = Math.cos(q.giro), sg = Math.sin(q.giro);
       for (const u of g.us) {
+        u.dir.set(u.fija.x * cg + u.fija.z * sg, u.fija.y, u.fija.z * cg - u.fija.x * sg);
         const m = u.dir.dot(q.eje);
         u.cara = suave((m - q.limite + 0.02) / 0.2);
         const elegida = u.numero === val.unidad && !val.sistema ? 1 : 0, mirada = u.numero === señalado ? 1 : 0;
@@ -645,7 +664,7 @@ export default async function crearSistema(vista, ini) {
         const k = Math.exp(-dt * 3.2);
         est.vx *= k; est.vy *= k;
         vivo = true;
-      } else if (est.sis && !tocando && !quieto) est.slon = giro(est.slon + dt * 2.2 * Math.cos(reloj * 0.22)); // el sistema se mece muy despacio
+      } else if (est.sis && !tocando && !quieto) est.slon = giro(est.slon + dt * 1.2 * Math.cos(reloj * 0.22)); // el sistema se mece muy despacio
       if (celebra) {
         if (!vuelo) celebra.f += dt / 2.4;
         const f = limitar(celebra.f, 0, 1);

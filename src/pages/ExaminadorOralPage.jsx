@@ -10,10 +10,10 @@ import { useAltoUtil, useModo } from "../components/voz/useAltoUtil.js";
 import { nivelMicro, useSonando } from "../components/voz/pulso.js";
 import { LuzEspejo } from "../components/voz/LuzEspejo.jsx";
 import { ActaExamen } from "../components/voz/ActaExamen.jsx";
-import { esLimite } from "../components/voz/limiteIA.js";
-import { CuotaIA, useCuotaIA } from "../components/ui/CuotaIA.jsx";
+import { esFalloApi } from "../lib/apiIA.js";
+import { EstadoIA, useIA } from "../components/ui/EstadoIA.jsx";
 import { speakIA, stopSpeak } from "../components/lesson/fx.js";
-import { cuotaIA, deepseekFetch, isAIAvailable, usoConversacion } from "../lib/deepseekClient.js";
+import { deepseekFetch, isAIAvailable } from "../lib/deepseekClient.js";
 import { u as useCorrection } from "../components/CorrectionDisplay.jsx";
 import "../styles/v34-voz-tutor.css";
 import "../styles/v34-voz-examinador.css";
@@ -76,17 +76,6 @@ const NOMBRES_FASE = [
   ["Corrección", "批改"],
 ];
 
-// La conversación del examen gasta una consulta y vale una hora (usoConversacion): se recuerda la que ya está pagada,
-// para no avisar de más si se repite el examen enseguida.
-let pagada = null;
-async function pedirIA(cuerpo) {
-  const uso = usoConversacion("examinador-oral"), antes = cuotaIA().usadas;
-  const res = await deepseekFetch("", { uso, body: JSON.stringify(cuerpo) });
-  if (cuotaIA().usadas > antes) pagada = uso;
-  return res;
-}
-const sinCosteDeConversacion = () => !!pagada && usoConversacion("examinador-oral") === pagada;
-
 const minutos = (s) => String(Math.round((s / 60) * 10) / 10).replace(".", ",");
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -130,9 +119,8 @@ export default function ExaminadorOralPage() {
   const [golpe, setGolpe] = React.useState(0);
   const [brasa, setBrasa] = React.useState(false); // el golpe prende la varilla
   const [trasGolpe, setTrasGolpe] = React.useState(false);
-  const [avisoUna, setAvisoUna] = React.useState(false); // solo queda una consulta: se pregunta antes de empezar
   const [sellada, setSellada] = React.useState(false);
-  const cuota = useCuotaIA(), agotada = cuota.restantes === 0;
+  const conIA = useIA();
   const sonando = useSonando();
 
   const timerRef = React.useRef(null);
@@ -272,7 +260,8 @@ export default function ExaminadorOralPage() {
       return;
     }
     try {
-      const res = await pedirIA({
+      const res = await deepseekFetch("", {
+        body: JSON.stringify({
           messages: [
             { role: "system", content: "Devuelve SOLO JSON válido." },
             { role: "user", content: `Nivel ${nivel}, tema "${tema}". Da 4 puntos concretos (en español, cortos) que el candidato debe cubrir en un monólogo oral, con su traducción al chino. Formato: {"puntos":[{"es":"...","zh":"..."}]}` },
@@ -280,6 +269,7 @@ export default function ExaminadorOralPage() {
           temperature: 0.6,
           max_tokens: 400,
           response_format: { type: "json_object" },
+        }),
       });
       const json = await res.json();
       const content = json?.choices?.[0]?.message?.content || "{}";
@@ -293,12 +283,7 @@ export default function ExaminadorOralPage() {
   };
 
   // inicia la prueba: el juez golpea la mesa y se enciende la varilla
-  const alEmpezar = () => {
-    if (cuotaIA().restantes === 1 && !sinCosteDeConversacion()) setAvisoUna(true);
-    else empezar();
-  };
   const empezar = async () => {
-    setAvisoUna(false);
     setSellada(false);
     const este = ++examen.current;
     setTranscripcion("");
@@ -347,13 +332,15 @@ export default function ExaminadorOralPage() {
     let q = PREGUNTAS_FALLBACK[i % PREGUNTAS_FALLBACK.length];
     if (isAIAvailable()) {
       try {
-        const res = await pedirIA({
+        const res = await deepseekFetch("", {
+          body: JSON.stringify({
             messages: [
               { role: "system", content: `Eres el entrevistador del examen DELE ${nivel}. Haz UNA pregunta breve y natural de seguimiento sobre lo que ha dicho el candidato, adecuada al nivel ${nivel}. Solo la pregunta.` },
               { role: "user", content: `Monólogo del candidato: ${dicho || "(sin texto)"}\nConversación previa: ${previa.map((d) => `E: ${d.q}\nC: ${d.a}`).join("\n") || "(ninguna)"}` },
             ],
             temperature: 0.7,
             max_tokens: 80,
+          }),
         });
         const json = await res.json();
         const content = (json?.choices?.[0]?.message?.content || "").trim();
@@ -383,7 +370,8 @@ export default function ExaminadorOralPage() {
     const este = examen.current;
     setCorreccion(null);
     setSellada(false);
-    if (cuotaIA().restantes === 0) return setLimitReached(true); // sin consultas no se pide: el examen se queda a la vista
+    setLimitReached(!isAIAvailable()); // sin su API IA no se pide: el examen se queda a la vista
+    if (!isAIAvailable()) return;
     let texto = "MONÓLOGO:\n" + (monologo || "(sin grabación)") + "\n\nCONVERSACIÓN:\n";
     conversacion.forEach((d) => {
       texto += `Entrevistador: ${d.q}\nCandidato: ${d.a}\n`;
@@ -397,7 +385,7 @@ export default function ExaminadorOralPage() {
         { nivel, puntosGuia: puntos.map((p) => p.es) }
       );
       if (este !== examen.current) return;
-      if (r?.limitReached || esLimite(r?.data)) setLimitReached(true);
+      if (esFalloApi(r?.data?.codigo)) setLimitReached(true);
       else if (r?.data) {
         setCorreccion(r.data);
         if (r.data.fallo) return;
@@ -612,8 +600,8 @@ export default function ExaminadorOralPage() {
                   <div className="vz34-e-nota" role="status">
                     <HourglassIcon size={22} aria-hidden="true" />
                     <p>
-                      <b>Examen terminado, sin corrección.</b> No te quedan consultas esta semana: se renuevan el lunes. Aquí tienes todo lo que has dicho; repásalo con los puntos del tema.{" "}
-                      <span lang="zh">考试完成，但本周次数已用完，无法批改，周一更新。你的发言都保留在下面。</span>
+                      <b>Examen terminado, sin corrección.</b> La corrección necesita tu API IA. Aquí tienes todo lo que has dicho.{" "}
+                      <span lang="zh">考试完成。批改需要你的 AI 密钥。你的发言都保留在下面。</span>
                     </p>
                   </div>
                 )}
@@ -647,11 +635,11 @@ export default function ExaminadorOralPage() {
           </div>
 
           <footer className="vz34-e-accion">
-            {fase === "elegir" && !avisoUna && (
+            {fase === "elegir" && (
               <>
-                {agotada && !cargando && (
+                {!conIA && !cargando && (
                   <p className="vz34-e-sincuota" role="status">
-                    <b>No te quedan consultas de IA.</b> Puedes ensayar, pero sin corrección ni nota. <span lang="zh">本周次数已用完：可以练习，但没有批改和分数。</span>
+                    Sin tu API IA puedes ensayar, pero sin corrección ni nota. <span lang="zh">没有 AI 密钥也可以练习，但没有批改和分数。</span>
                   </p>
                 )}
                 <div className="vz34-e-tiempos" role="group" aria-label="Tiempo · 时间">
@@ -662,25 +650,12 @@ export default function ExaminadorOralPage() {
                     Oficial <span lang="zh">正式 {minutos(task.prep)} + {minutos(task.habla)} min</span>
                   </button>
                 </div>
-                <button type="button" className="vz34-e-si" onClick={alEmpezar} disabled={cargando}>
+                <button type="button" className="vz34-e-si" onClick={empezar} disabled={cargando}>
                   {cargando ? <LoaderIcon size={20} className="gira" aria-hidden="true" /> : <FlameIcon size={20} aria-hidden="true" />}{" "}
-                  {cargando ? "Preparando la tarea" : agotada ? "Ensayar" : "Empezar"} <span lang="zh">{cargando ? "正在准备" : agotada ? "练习" : "开始考试"}</span>
+                  {cargando ? "Preparando la tarea" : conIA ? "Empezar" : "Ensayar"} <span lang="zh">{cargando ? "正在准备" : conIA ? "开始考试" : "练习"}</span>
                 </button>
-                <CuotaIA variante="linea" className="vz34-e-cuota" />
+                <EstadoIA className="vz34-e-cuota" />
               </>
-            )}
-            {fase === "elegir" && avisoUna && (
-              <div className="vz34-e-una" role="alertdialog" aria-label="Solo queda una consulta · 只剩1次">
-                <p>
-                  <b>Te queda 1 consulta.</b> Vale para la conversación, pero no quedará ninguna para corregir el examen: no tendrás nota. <span lang="zh">只剩1次：可以完成对话，但不能批改，也没有分数。</span>
-                </p>
-                <button type="button" className="vz34-e-si" onClick={empezar} autoFocus>
-                  Seguir sin corrección <span lang="zh">不批改，开始</span>
-                </button>
-                <button type="button" className="vz34-e-otra" onClick={() => setAvisoUna(false)}>
-                  Ahora no <span lang="zh">先不考</span>
-                </button>
-              </div>
             )}
             {fase === "preparar" && (
               <button type="button" className="vz34-e-si" onClick={() => (pararReloj(), empezarMonologo())}>

@@ -1,7 +1,9 @@
 /* v34 · Tinta y color (水墨 → 彩色): lo que falta por aprender está en tinta china; al completar clases vuelve el color.
    La hoja mide todo el mapa y se recorta una vez; dentro, el lienzo es sticky: hacer scroll no repinta. */
 .rt34-papel { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.rt34-papel__hoja { position: absolute; inset: 0; transition: clip-path 1500ms cubic-bezier(.22, .7, .2, 1); }
+.rt34-papel__hoja { position: absolute; inset: 0; overflow: clip; }
+.rt34-papel__alto { position: absolute; inset: 0; }
+.rt34-papel__hoja, .rt34-papel__alto { transition: top 1500ms cubic-bezier(.22, .7, .2, 1); }
 .rt34-papel__fijo { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f6e7c7; }
 .rt34-papel__lienzo { position: absolute; left: 50%; bottom: 0; width: max(100%, 71.43vh); aspect-ratio: 1000 / 1400; translate: -50% 0; }
 .rt34-papel__lienzo img { position: absolute; left: -5%; top: 0; width: 110%; height: 110%; max-width: none; will-change: transform; transform: translate3d(calc(var(--cam-x, 0) * var(--pz) * -44px), calc(var(--cam-y, 0) * var(--pz) * -22px), 0); }
@@ -11,7 +13,7 @@
   background-position: 50% 50%, 0 0; background-size: 1600px 100%, 100% 100%; background-repeat: repeat-x, no-repeat; /* las imágenes van en línea: en una variable se resolverían contra /assets/ */ }
 @media (max-width: 767px) { .rt34-papel__borde { top: -78px; height: 156px; } .rt34-papel__borde > i { background-size: 1100px 100%, auto; } }
 @media (prefers-reduced-motion: reduce) {
-  .rt34-papel__hoja, .rt34-papel__borde { transition: none; }
+  .rt34-papel__hoja, .rt34-papel__alto, .rt34-papel__borde { transition: none; }
 }
 .rt34-papel > i { position: absolute; left: 0; width: 1px; }
 .rt34-papel__color { top: 0; }

@@ -14,3 +14,30 @@
 }
 /* Las láminas bajas se funden con el tramo siguiente en vez de acabar en un corte recto */
 .rt34-lam.baja > img { -webkit-mask-image: linear-gradient(180deg, #000 54%, transparent 76%); mask-image: linear-gradient(180deg, #000 54%, transparent 76%); }
+/* Con el mar de nubes vivo sobran las tres bandas de niebla pintadas */
+.rt35-nubes .mr-plano-niebla { display: none; }
+/* Lo bloqueado no se abre: se sacude y este aviso dice qué falta */
+button.ruta-chest, button.ru-guia { appearance: none; font: inherit; cursor: not-allowed; }
+button.ruta-chest { background: none; border: 0; padding: 0; color: inherit; }
+.rp-parada.locked .path-node { cursor: not-allowed; }
+.rt35-niega { animation: rt35Niega 480ms ease-in-out; }
+@keyframes rt35Niega { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.rt35-aviso { position: fixed; z-index: 480; left: 0; right: 0; bottom: 118px; display: grid; place-items: center; padding: 0 14px; pointer-events: none; }
+.rt35-aviso__placa { pointer-events: auto; display: flex; align-items: center; gap: 14px; max-width: 560px; padding: 12px 14px; border-radius: 20px; color: #3b2416; background: #fbf1dc linear-gradient(180deg, #fffaf0, #f7e8c8); border: 2px solid #c8961e; box-shadow: 0 14px 34px rgba(30, 8, 10, .42); animation: rt35Aviso 260ms cubic-bezier(.2, .9, .3, 1.25) both; }
+@keyframes rt35Aviso { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+.rt35-aviso__sello { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: #4a2a08; background: #f2c14e radial-gradient(circle at 34% 28%, #ffe9a8, #f2c14e 52%, #c8961e); }
+.rt35-aviso p { margin: 0; font-size: 15px; line-height: 1.35; }
+.rt35-aviso p b { display: block; font-size: 16px; color: #8f0c21; }
+.rt35-aviso p span { color: #6b4a2c; }
+.rt35-aviso button { flex: none; min-height: 46px; padding: 6px 16px; border: 0; border-radius: 14px; font-weight: 800; font-size: 14px; line-height: 1.2; color: #fff; background: #a80f28; cursor: pointer; }
+.rt35-aviso button span { display: block; font-size: 13px; font-weight: 600; }
+@media (max-width: 767px) { .rt35-aviso { bottom: calc(196px + env(safe-area-inset-bottom)); } .rt35-aviso__placa { gap: 10px; padding: 10px; } .rt35-aviso button { padding: 6px 12px; } }
+@media (prefers-reduced-motion: reduce) { .rt35-aviso__placa, .rt35-niega { animation: none; } }
+/* Costura entre unidades: los dos tableros tienen perspectiva propia y el camino no casa al milímetro */
+.rt35-costura { --br: 243, 247, 252; position: absolute; top: -62px; margin-left: -165px; z-index: 1; width: 330px; height: 118px; pointer-events: none; background: radial-gradient(closest-side at 50% 52%, rgb(var(--br)) 26%, rgba(var(--br), .86) 46%, transparent) 50% 50% / 52% 78% no-repeat, radial-gradient(closest-side, rgba(var(--br), .9) 20%, transparent) 0 70% / 56% 62% no-repeat, radial-gradient(closest-side, rgba(var(--br), .9) 20%, transparent) 100% 34% / 58% 62% no-repeat; }
+.map-A2 .rt35-costura { --br: 252, 224, 184; }
+.map-B1 .rt35-costura { --br: 150, 166, 214; }
+.lejana .rt35-costura { --br: 246, 231, 199; }
+.rt35-costura.fin { top: auto; bottom: -155px; } /* la unidad sigue 96 px por debajo del tablero */
+/* En la frontera color/tinta ya está la franja de tinta: ahí la bruma sobra */
+.ruta-unit:not(.lejana):has(+ .lejana) .rt35-costura.fin, .ruta-unit:not(.lejana) + .lejana .rt35-costura:not(.fin) { display: none; }
