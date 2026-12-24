@@ -17,17 +17,8 @@ html.es-tactil :is(button, .bottom-nav a, .in-mas__item, .jd-card, .app-vibra):a
 .bottom-nav a.on .in-barra__ic { animation: app-salto .42s cubic-bezier(.34, 1.56, .64, 1); }
 @keyframes app-salto { 0% { transform: scale(.82); } 60% { transform: scale(1.12) translateY(-2px); } 100% { transform: none; } }
 
-/* Transición entre pantallas: adelante entra desde la derecha; atrás (gesto o botón) desde la izquierda */
-.light-shell > main.app-pantalla { animation: app-entra .32s cubic-bezier(.22, .8, .3, 1) both; }
-html[data-nav="atras"] .light-shell > main.app-pantalla { animation-name: app-entra-atras; }
-@keyframes app-entra { from { opacity: 0; transform: translate3d(22px, 0, 0); } to { opacity: 1; transform: none; } }
-@keyframes app-entra-atras { from { opacity: 0; transform: translate3d(-22px, 0, 0); } to { opacity: 1; transform: none; } }
-@media (min-width: 1024px) {
-  @keyframes app-entra { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
-}
-/* La animación deja `transform: none`, pero mientras dura crea un contexto: los juegos ya van en portal */
 @media (prefers-reduced-motion: reduce) {
-  .light-shell > main.app-pantalla, .bottom-nav a.on .in-barra__ic { animation: none !important; }
+  .bottom-nav a.on .in-barra__ic { animation: none !important; }
 }
 
 /* App instalada: la barra superior respeta la muesca del iPhone */

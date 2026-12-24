@@ -34,6 +34,7 @@ Una sesión por equipo, con su rama. Quien dirige la sesión es director/a de ar
 - El móvil ahora **sí** entra en el encargo (en `diseno-escritorio.md` no cambiaba). `html.app-nativa` debe seguir funcionando.
 - CSS nuevo en `src/styles/v34-<equipo>-*.css`, con prefijo de clase propio. Si una regla antigua estorba, bórrala; no la tapes con `!important`.
 - **Ficheros compartidos** (`App.jsx`, `main.jsx`, `overrides.css`, `components/layout/`, `components/tres/motor.js`, `components/tres/index.jsx`): solo cambios mínimos y añadidos, en un commit aparte.
+- **Transición entre pantallas: ya la pone el marco** (`src/lib/transicionPantallas.js`; la pantalla nueva crece desde la tarjeta tocada). No añadas otra animación de entrada a la pantalla completa ni otro `view-transition-name` en el contenedor raíz. Las tarjetas que navegan son `<a>`, `<button>` o `role="button"`.
 - No tocar contenido (`src/data/`), progreso (`src/lib/sync*`), acceso ni secretos. Las claves `dele_*` de localStorage no cambian de nombre ni de forma.
 - Textos visibles en español + chino simplificado. Sin emojis como iconos principales. Nada de texto decorativo que no informe.
 - Nada inventado: ni notas, ni alumnos, ni estadísticas de relleno.
