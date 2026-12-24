@@ -532,7 +532,7 @@ button.ui-chip { cursor: pointer; font-family: var(--ui-font); }
 .lp-char-bubble { position: relative; padding: 12px 16px; border-radius: 16px; border: 2px solid #e5e5e5; background: #fff; font-weight: 700; font-size: 17px; display: flex; gap: 10px; align-items: center; color: #4b4b4b; }
 .lp-char-bubble::before { content: ""; position: absolute; left: -10px; bottom: 14px; border: 8px solid transparent; border-right-color: #e5e5e5; }
 /* Bienvenida */
-.onb { position: fixed; inset: 0; z-index: 130; background: #fff; color: #3c3c3c; font-family: var(--ui-font); display: flex; flex-direction: column; }
+.onb { position: fixed; inset: 0; z-index: 2000; background: #fff; color: #3c3c3c; font-family: var(--ui-font); display: flex; flex-direction: column; }
 .onb-main { flex: 1; overflow: auto; padding: 20px max(16px, calc(50% - 320px)); }
 .onb-q { display: flex; gap: 14px; align-items: center; margin: 24px 0; }
 .onb-opts { display: grid; gap: 12px; }
