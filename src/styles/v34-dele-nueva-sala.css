@@ -456,3 +456,5 @@ html.de34n-abierta.de34n-abierta.de34n-abierta > body :is(.bottom-nav, .in-mas, 
 .de34n :is(.de34n-lac.oro, .de34n-entregar[data-oro]) { --base: #cf9238; }
 .de34n .de34n-papel::before { --base: #f3e2b8; background-size: calc(100% - 44px) calc(100% - 44px); }
 .de34n .de34n-op::before { --base: #a9cf9f; }
+.de34n .de34n-op b { background-image: var(--sala-medalla), radial-gradient(circle closest-side, #2a0b08 82%, #0000 84%); background-size: 112%, 100%; }
+.de34n .de34n-op[data-c="elegida"] b { background-image: var(--sala-medalla-elegida), radial-gradient(circle closest-side, #8e1520 82%, #0000 84%); }
