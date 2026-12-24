@@ -298,8 +298,9 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
   const recorrerIndice = (e) => {
     if (e.type === "pointerdown") e.currentTarget.setPointerCapture?.(e.pointerId);
     else if (!e.buttons) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const donde = movil ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
+    // de la primera letra a la última, sin contar el relleno de los extremos
+    const a = e.currentTarget.firstElementChild.getBoundingClientRect(), z = e.currentTarget.lastElementChild.getBoundingClientRect();
+    const donde = movil ? (e.clientY - a.top) / (z.bottom - a.top) : (e.clientX - a.left) / (z.right - a.left);
     let i = Math.max(0, Math.min(ALFABETO.length - 1, Math.floor(donde * ALFABETO.length)));
     if (movil) while (i > 0 && !letras.has(ALFABETO[i])) i--;
     const l = ALFABETO[i];
@@ -652,6 +653,7 @@ export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
         {(movil ? !texto && palabras.length > 40 : letras.size > 0) && (
           <div
             className="vz34-abc"
+            data-sin-recarga=""
             translate="no"
             onPointerDown={recorrerIndice}
             onPointerMove={recorrerIndice}
