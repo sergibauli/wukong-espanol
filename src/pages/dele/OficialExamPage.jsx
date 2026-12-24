@@ -1542,7 +1542,7 @@ function IaComponent() {
           principal={item ? siguiente : numPrueba === "claves" ? null : otraTarea}
           oro={
             item
-              ? modoExamen || corregida
+              ? modoExamen || corregida || (proxima && todasPreguntas.every((p) => j[p.key] !== undefined)) // todo contestado: a la vista, corregir
                 ? proxima ? accion : null
                 : { es: "Comprobar", zh: "检查", fin: revelada || j[claveActual] === undefined, onClick: comprobar }
               : claveEsc
