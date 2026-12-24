@@ -27,6 +27,7 @@
 /* La barra del escritorio: el nombre de la región abre el índice */
 .cam-barra h1 > button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 -10px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background 160ms; }
 .cam-barra h1 > button:hover { background: rgba(255, 233, 184, .1); }
+.cam-barra__region { font-weight: inherit; }
 .cam-barra h1 > button svg { flex: none; color: #e9c896; }
 
 /* ---------- Muelle: lo que toca ahora ---------- */
@@ -152,3 +153,28 @@ html:is(.lp-abierta, .en-juego:not(.hay-jeu)) .rt34-muelle { display: none; }
   .rt34-giro { animation-duration: 2s; }
   .rt34-volver button, .rt34-cartel, .rt34-empezar, .rt34-indice .m3-hoja__panel { transition: none !important; animation: none !important; }
 }
+
+/* La barra según el ancho REAL de la columna del mapa: con poco sitio, el nombre chino baja a la segunda línea */
+.cam-ruta .cam-barra { container: barra / inline-size; }
+@container barra (max-width: 850px) {
+  .cam-ruta .cam-barra h1 { font-size: 17px; }
+  .cam-ruta .cam-barra h1 > button { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 1px 6px; white-space: nowrap; }
+  .cam-ruta .cam-barra h1 > button { grid-template-columns: max-content 1fr; }
+  .cam-ruta .cam-barra__region { grid-column: 1 / -1; }
+  .cam-ruta .cam-barra h1 > button > span[lang] { grid-row: 2; font-size: 14px; }
+  .cam-ruta .cam-barra h1 > button > svg { grid-row: 2; }
+}
+/* iPad en horizontal con el panel abierto: la columna baja de 560 px */
+@container barra (max-width: 560px) {
+  .cam-ruta .cam-barra nav button { min-width: 48px; grid-template-columns: 1fr; justify-items: center; }
+  .cam-ruta .cam-barra nav button > span { display: none; }
+}
+.cam-ruta .ru-estandarte { container: estandarte / inline-size; }
+@container estandarte (max-width: 520px) {
+  .ru-guia > span { display: none; }
+  .ru-guia { min-width: 48px; justify-content: center; }
+  .ru-lugar { display: none !important; }
+  .rt22 .ru-estandarte h2 .ru-titulo, .ru-titulo { white-space: normal; }
+}
+/* Web estrecha fuera del modo app: la navegación antigua es más alta */
+html:not(.app-nativa) .rt34-muelle { --rt34-pie: 92px; }

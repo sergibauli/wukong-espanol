@@ -17,7 +17,7 @@ export function BarraRuta({ region, niveles, marcado, onCambiar, onIndice }) {
     <header className="cam-barra">
       <h1>
         <button type="button" onClick={onIndice} aria-haspopup="dialog" title="Todas las paradas · 所有单元">
-          {region[0]} <span lang="zh">{region[1]}</span>
+          <b className="cam-barra__region">{region[0]}</b> <span lang="zh">{region[1]}</span>
           <ChevronDownIcon size={18} strokeWidth={3} aria-hidden="true" />
         </button>
       </h1>
