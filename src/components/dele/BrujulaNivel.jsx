@@ -4,8 +4,9 @@ import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
 import { esperaSinan } from "./esperasDele.jsx";
 import { LEVELS } from "../../lib/progresoDele.js";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const Pieza = React.lazy(() => import("../tres/ObjetoSinan.jsx"));
+const Pieza = perezosaAdorno(() => import("../tres/ObjetoSinan.jsx"));
 export const NOMBRE_NIVEL = { A1: ["Acceso", "入门级"], A2: ["Plataforma", "基础级"], B1: ["Umbral", "进阶级"], B2: ["Avanzado", "高阶级"] };
 const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

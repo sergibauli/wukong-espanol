@@ -4,10 +4,11 @@ import { BotonTraduccion } from "../Traduccion.jsx";
 import { BotonImprimir } from "../../impresion/BotonImprimir.jsx";
 import { fuenteExamenUnidad } from "../../impresion/examenUnidad.js";
 import { Segmentos } from "./PieSala.jsx";
+import { perezosa } from "../../../lib/perezosa.js";
 
-const ModuloJuegos = React.lazy(() => import("../../../pages/modulo/ModuloJuegos.jsx"));
-const ModuloExamen = React.lazy(() => import("../../../pages/modulo/ModuloExamen.jsx"));
-const ModuloDescubre = React.lazy(() => import("../../../pages/modulo/ModuloDescubre.jsx"));
+const ModuloJuegos = perezosa(() => import("../../../pages/modulo/ModuloJuegos.jsx"));
+const ModuloExamen = perezosa(() => import("../../../pages/modulo/ModuloExamen.jsx"));
+const ModuloDescubre = perezosa(() => import("../../../pages/modulo/ModuloDescubre.jsx"));
 
 export function ImprimirExamen({ numero, clase, varias, titulo }) {
   return (

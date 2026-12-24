@@ -8,8 +8,9 @@ import { speak } from "../../lesson/fx.js";
 import { puede3d } from "../../tres/index.jsx";
 import { limpio } from "../teoria-tipos.js";
 import { partirRegla } from "./cambios.js";
+import { perezosaAdorno } from "../../../lib/perezosa.js";
 
-const Palabra3D = React.lazy(() => import("./Palabra3D.jsx"));
+const Palabra3D = perezosaAdorno(() => import("./Palabra3D.jsx"));
 const MARCA = "un34e:lento"; // en esta visita ya se ha visto que el equipo no puede
 
 const llano = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

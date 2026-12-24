@@ -2,8 +2,9 @@
 import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
 import { esperaRadio } from "../tres/esperasSecciones.jsx";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const Pieza = React.lazy(() => import("./ObjetoRadio.jsx"));
+const Pieza = perezosaAdorno(() => import("./ObjetoRadio.jsx"));
 export const CIUDADES = ["Madrid", "México", "Buenos Aires"];
 const CIUDADES_ZH = ["马德里", "墨西哥", "布宜诺斯艾利斯"];
 

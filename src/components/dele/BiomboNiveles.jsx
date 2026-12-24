@@ -3,8 +3,9 @@ import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
 import { adelantarEspera } from "../tres/espera.jsx";
 import { esperaBiombo, hojaBajo } from "./esperasDele.jsx";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const Pieza = React.lazy(() => import("../tres/ObjetoBiombo.jsx"));
+const Pieza = perezosaAdorno(() => import("../tres/ObjetoBiombo.jsx"));
 
 /**
  * <BiomboNiveles datos={[{ nivel, zh, mundoZh, hechos, total }]} elegido={0} onElegir={(i) => …} onEntrar={() => …} />

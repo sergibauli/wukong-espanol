@@ -3,8 +3,9 @@
 import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
 import { esperaPalillos } from "./esperasDele.jsx";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const Pieza = React.lazy(() => import("../tres/ObjetoPalillos.jsx"));
+const Pieza = perezosaAdorno(() => import("../tres/ObjetoPalillos.jsx"));
 
 export const COLOR_NIVEL = { A1: "#0b7a4b", A2: "#e2590c", B1: "#174a9c", B2: "#6a2aa6" };
 export const LETRA_DESTREZA = { vocabulario: "词", gramatica: "法", uso: "用", comprension: "读" };

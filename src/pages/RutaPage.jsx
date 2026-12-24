@@ -50,9 +50,10 @@ import "../styles/v34-ruta-vida.css";
 import "../styles/v34-ruta-app.css";
 import "../styles/v34-ruta-tinta.css";
 import "../styles/v34-ruta-escena.css";
+import { perezosaAdorno } from "../lib/perezosa.js";
 
 // Solo la descargan las cuentas nuevas; si no llega, se entra directamente en la Ruta
-const Bienvenida = React.lazy(() => import("../components/bienvenida/Bienvenida.jsx").catch(() => ({ default: () => null })));
+const Bienvenida = perezosaAdorno(() => import("../components/bienvenida/Bienvenida.jsx").catch(() => ({ default: () => null })));
 
 const BASE_URL = import.meta.env.BASE_URL || "./";
 const STOP = Object.fromEntries(STOPS.map((parada) => [parada.n, parada]));

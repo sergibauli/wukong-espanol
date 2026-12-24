@@ -26,10 +26,11 @@ import { DefsMarco, IconoMarco } from "./IconosMarco.jsx";
 import { Guirnalda } from "../navidad/Guirnalda.jsx";
 import "../../styles/v30-marco.css";
 import "../../styles/v34-marco-app.css";
+import { perezosa } from "../../lib/perezosa.js";
 
 // Buscador rápido: se descarga al abrirlo (o en reposo al acercar el ratón), con el índice de unidades
 const cargarPaleta = () => import("./PaletaComandos.jsx");
-const PaletaComandos = React.lazy(cargarPaleta);
+const PaletaComandos = perezosa(cargarPaleta);
 // Partidas y modelos de examen: sin barra y con el menú en carril, para que toda la pantalla sea del ejercicio
 const CONCENTRADO = /^\/(juegos\/[^/]+|oficial\/[^/]+\/[^/]+|examenes\/[^/]+\/[^/]+)/;
 

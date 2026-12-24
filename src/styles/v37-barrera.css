@@ -1,0 +1,10 @@
+/* Aviso de pantalla fallida (components/layout/Barrera.jsx) */
+.wk-barrera { box-sizing: border-box; min-height: 70vh; min-height: 70dvh; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px 20px; text-align: center; color: #fbf1dc; background: radial-gradient(circle at 50% 40%, #a8152c, #6e0818); font: 500 16px/1.5 "Plus Jakarta Sans", "PingFang SC", system-ui, sans-serif; border-radius: 20px; }
+#root > .wk-barrera { min-height: 100vh; min-height: 100dvh; border-radius: 0; }
+.wk-barrera img { object-fit: contain; }
+.wk-barrera h1 { margin: 6px 0 0; font-size: 1.35rem; line-height: 1.25; color: #ffe08a; }
+.wk-barrera p { margin: 0; max-width: 34ch; }
+.wk-barrera__botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
+.wk-barrera__botones > * { min-height: 48px; display: inline-flex; align-items: center; gap: 4px; padding: 0 20px; border: 2px solid #f2c14e; border-radius: 14px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; color: #ffe08a; background: transparent; }
+.wk-barrera__botones > button { background: #f2c14e; color: #3b2416; }
+.wk-barrera__botones > :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

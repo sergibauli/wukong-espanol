@@ -6,11 +6,12 @@ import { useAmplio } from "../camino/util.jsx";
 import { puede3d } from "../tres/index.jsx";
 import { PAISES } from "./paises.js";
 import "../../styles/v36-unidades-planeta.css";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
 // v36 · «El sistema de las unidades»: un sol y cuatro planetas, uno por nivel. Desde el sistema se elige planeta y en él cada
 // unidad es un país con su símbolo. Se gira, se acerca y, al elegir uno, la cámara vuela hasta él; al terminarlo se vuelve de oro.
 // La misma pantalla tiene una lista con todos los símbolos: es lo que se ve si el aparato no puede con el 3D.
-const ObjetoSistema = React.lazy(() => import("./ObjetoSistema.jsx"));
+const ObjetoSistema = perezosaAdorno(() => import("./ObjetoSistema.jsx"));
 const CLAVE_ELEGIDA = "ai-espanol:unidad-elegida";
 const CLAVE_VISTAS = "ai-espanol:medallas-vistas"; // progreso que ya se enseñó en cada unidad (solo este aparato)
 const CLAVE_APROBADOS = "ai-espanol:unidades-aprobadas"; // examen de unidad superado (solo este aparato)

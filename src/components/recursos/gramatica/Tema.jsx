@@ -10,8 +10,9 @@ import Esquema from "./Esquema.jsx";
 import { chocar, entrar, Escuchar, Frase, montar } from "./piezas.jsx";
 import Reto, { retoDe } from "./Reto.jsx";
 import { CHOQUE } from "./tiempos.js";
+import { perezosaAdorno } from "../../../lib/perezosa.js";
 
-const PiezaCerrojo = React.lazy(() => import("./CerrojoObjeto.jsx"));
+const PiezaCerrojo = perezosaAdorno(() => import("./CerrojoObjeto.jsx"));
 
 export function Cerrojo({ tema, nivel, resuelto, accion, className }) {
   const e = ESQUEMAS[tema.id];

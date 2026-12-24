@@ -2,8 +2,9 @@
 import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
 import { esperaTomo } from "../tres/esperasSecciones.jsx";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const Pieza = React.lazy(() => import("./ObjetoTomo.jsx"));
+const Pieza = perezosaAdorno(() => import("./ObjetoTomo.jsx"));
 
 /**
  * <LibroVivo palabra={{ es, zh, nivel, letra, sitio, tipo, ejemplo, ejemploZh }} tomo={{ zh, color }} voz={{ n, que }} onPasar onClick mini />

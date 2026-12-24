@@ -3,8 +3,9 @@ import { createPortal } from "react-dom";
 import { DownloadIcon, ListChecksIcon } from "lucide-react";
 import "../../styles/impresion-boton.css";
 import { useDescargaProtegida } from "./PuertaDescarga.jsx";
+import { perezosa } from "../../lib/perezosa.js";
 
-const VistaCuaderno = React.lazy(() => import("./VistaCuaderno.jsx"));
+const VistaCuaderno = perezosa(() => import("./VistaCuaderno.jsx"));
 
 /**
  * Banda «Cuaderno de la unidad» con los botones de descarga en PDF (toda la unidad, solo la clase actual o unos ejercicios como deberes).

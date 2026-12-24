@@ -4,11 +4,12 @@ import { BookOpenIcon, PenLineIcon, HeadphonesIcon, MicIcon, CheckIcon } from "l
 import { Objeto } from "../tres/index.jsx";
 import { esperaPabellon } from "../dele/esperasDele.jsx";
 import { ORDEN, EJES, MARCA, PIE, altura, tejado } from "./pabellonReglas.js";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
 export const ICONO = { lectura: BookOpenIcon, audicion: HeadphonesIcon, escritura: PenLineIcon, oral: MicIcon };
 export const NOMBRE = { lectura: ["Lectura", "阅读"], audicion: ["Audición", "听力"], escritura: ["Escritura", "写作"], oral: ["Oral", "口语"] };
 export const coma = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
-const Pieza = React.lazy(() => import("../tres/ObjetoPabellon.jsx"));
+const Pieza = perezosaAdorno(() => import("../tres/ObjetoPabellon.jsx"));
 
 // Solo si no hay WebGL: el pabellón con las notas del alumno, dibujado plano. Mientras carga el 3D no sale (ver esperasDele.jsx)
 function PabellonPlano({ notas, apto, elegida }) {

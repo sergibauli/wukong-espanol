@@ -3,8 +3,9 @@ import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
 import { esperaBoca } from "../tres/esperasSecciones.jsx";
 import { ARTICULACION, dibujo, sonidosDeSilaba } from "../pron/articulacion.js";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const Pieza = React.lazy(() => import("./3d/ObjetoBoca.jsx"));
+const Pieza = perezosaAdorno(() => import("./3d/ObjetoBoca.jsx"));
 
 /**
  * <Boca3D familia="rr" silaba="rra" texto={voz.texto} toma={voz.toma} onPulsar={escuchar} onSilaba={(±1) => …} onMomento={(m) => …} />

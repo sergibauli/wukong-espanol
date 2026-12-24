@@ -4,9 +4,10 @@
 import * as React from "react";
 import { Objeto } from "../../tres/index.jsx";
 import "../../../styles/v34-juegos-palabras-objetos.css";
+import { perezosaAdorno } from "../../../lib/perezosa.js";
 
 const pieza = (cargar) =>
-  React.lazy(async () => {
+  perezosaAdorno(async () => {
     const [{ default: Base }, { default: crear }] = await Promise.all([import("../../tres/EscenaBase.jsx"), cargar()]);
     return { default: (p) => <Base crear={crear} {...p} /> };
   });

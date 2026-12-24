@@ -6,8 +6,9 @@ import { Objeto } from "../../tres/index.jsx";
 import { esperaBolsa } from "../../tres/esperasSecciones.jsx";
 import { Hoja, sinMovimiento, useAncho, usePila } from "../comun.jsx";
 import { SECCIONES } from "./datos.js";
+import { perezosaAdorno } from "../../../lib/perezosa.js";
 
-const Bolsa = React.lazy(() => import("./ObjetoBolsa.jsx"));
+const Bolsa = perezosaAdorno(() => import("./ObjetoBolsa.jsx"));
 // Seda y forro de cada prueba
 const SEDAS = { general: ["#a3122a", "#c8962e"], reading: ["#17407f", "#b3202f"], listening: ["#116143", "#c8962e"], writing: ["#262433", "#b3202f"], speaking: ["#bd4a12", "#17407f"], grammar: ["#5a2375", "#c8962e"] };
 const NUM = "一二三四五六七八九";
