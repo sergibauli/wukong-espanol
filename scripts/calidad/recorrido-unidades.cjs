@@ -159,7 +159,7 @@ const PARTES = {
     await p.keyboard.press("Escape");
     await espera(p, 400);
     await p.reload();
-    await espera(p, 2500);
+    await p.waitForSelector(".un34u-sala--capa", { timeout: 15000 }).catch(() => {});
     if ((await juego()) === "" && antes) f.push("al recargar se pierde el progreso");
     if (!(await p.locator(".un34u-sala--capa").count())) f.push("al recargar a medias no se vuelve a la sala");
     decir(t, "salir con «atrás» y recargar a media lección", f, errores);
