@@ -71,7 +71,6 @@
 .ruta-main.map-B2 .md-haz { rotate: -22deg; }
 
 /* ---------- Un solo Rey Mono en la Ruta (el viajero): el asistente flotante se oculta aquí ---------- */
-body.en-ruta .mf { display: none !important; }
 
 /* ---------- Transición entre unidades: banda de nubes (las nubes ya no son camino, solo umbral) ---------- */
 .rt22 .ruta-main.mr-on .ruta-unit { padding-bottom: 62px; }
