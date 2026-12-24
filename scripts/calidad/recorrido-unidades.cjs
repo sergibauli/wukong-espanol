@@ -187,13 +187,13 @@ const PARTES = {
         await p.goto(`${BASE}/modulos/modulo-${u}?${q}`);
         await p.reload();
         const f = [];
-        await p.waitForSelector(".un34u-sala--capa :is(.un34u-cuerpo, .un34t-lectura)", { timeout: 20000 }).catch(() => f.push("no se abre"));
+        await p.waitForSelector(".un34u-sala--capa :is(.un34u-cuerpo, .un34g)", { timeout: 20000 }).catch(() => f.push("no se abre"));
         await espera(p, 1800);
         f.push(...(await repasar(p, ".un34u-sala--capa", tactil)));
         const nombre = `${t}-u${u}-${q.split("=")[1]}`;
         await foto(p, nombre);
         // Hasta el final de la hoja, y las pestañas o carteles de dentro
-        await p.evaluate(async () => { const c = document.querySelector(".un34u-sala--capa :is(.un34u-cuerpo, .un34t-lectura)"); for (let i = 0; c && i < 12; i++) { c.scrollTop += c.clientHeight * 0.9; await new Promise((r) => setTimeout(r, 60)); } });
+        await p.evaluate(async () => { const c = document.querySelector(".un34u-sala--capa :is(.un34g-rollo, .un34u-cuerpo)"); for (let i = 0; c && i < 12; i++) { c.scrollTop += c.clientHeight * 0.9; await new Promise((r) => setTimeout(r, 60)); } });
         await espera(p, 500);
         f.push(...(await repasar(p, ".un34u-sala--capa", tactil)));
         await foto(p, nombre + "-final");
@@ -298,16 +298,15 @@ const PARTES = {
     await ir("?ver=guia");
     f = [];
     let n = 0;
-    for (; n < 80; n++) {
-      const b = p.locator(".un34u-sala--capa button").filter({ hasText: /Seguir leyendo|Siguiente punto|Siguiente|Marcar/i }).last();
-      const antes = await b.innerText().catch(() => "");
-      if (!antes) break;
-      await b.click({ timeout: 15000 });
-      await espera(p, 450);
-      if ((await p.locator('.un34u-sala--capa[data-sala="palabras"]').count())) break; // ya se ha leído entera
+    await p.waitForSelector(".un34g-rollo", { timeout: 20000 }).catch(() => f.push("la guía no se abre"));
+    for (; n < 120; n++) {
+      const abajo = await p.evaluate(() => { const r = document.querySelector(".un34g-rollo"); if (!r) return true; r.scrollBy(0, r.clientHeight * 0.8); return r.scrollTop + r.clientHeight >= r.scrollHeight - 4; });
+      await espera(p, 200);
+      if (abajo) break;
     }
-    if (!(await p.locator('.un34u-sala--capa[data-sala="palabras"]').count())) f.push("al acabar la guía no se pasa a Palabras");
-    if (n >= 80) f.push("la guía no llega al final");
+    if (n >= 120) f.push("la guía no llega al final");
+    await p.locator(".un34u-sala--capa button").filter({ hasText: /Siguiente:/ }).last().click({ timeout: 15000 }).catch(() => f.push("no hay botón al final de la guía"));
+    await p.waitForSelector('.un34u-sala--capa[data-sala="palabras"]', { timeout: 8000 }).catch(() => f.push("al acabar la guía no se pasa a Palabras"));
     await foto(p, `${t}-guia-fin`);
     decir(t, `guía hasta el final (${n} avances)`, [...f, ...(await repasar(p, ".un34u-sala--capa", tactil))], errores);
     await ctx.close();
@@ -339,7 +338,7 @@ const PARTES = {
     ({ p, ctx, errores } = await abrir(nav, t));
     let caido = true;
     await p.route(/modulo|unidad/i, (x) => (caido && /assets\/.*\.js/.test(x.request().url()) && /(modulo-?\d|unidad-?\d|modulos-\d)/i.test(x.request().url()) ? x.abort() : x.continue()));
-    await p.goto(`${BASE}/modulos/modulo-${unidades[1]}`);
+    await p.goto(`${BASE}/modulos/modulo-${unidades[1] ?? unidades[0]}`);
     const f = [];
     await p.getByText(/reintentar/i).first().waitFor({ timeout: 25000 }).catch(() => f.push("no avisa de que falta el contenido"));
     await foto(p, `${t}-sin-red`);
