@@ -21,7 +21,7 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
       return;
     }
     vista = {
-      canvas, ctx: canvas.getContext("2d"), motor, quieto, visible: false, sucia: true, escena: null, camara: null,
+      canvas, ctx: canvas.getContext("2d"), motor, quieto, tope: 2, visible: false, sucia: true, escena: null, camara: null,
       paso: () => false,
       alPasar: (d) => refPasar.current?.(d),
       repintar() { this.sucia = true; motor.pedir(); },
@@ -32,7 +32,7 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
     const medir = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(vista.tope, window.devicePixelRatio || 1);
       const W = Math.round(w * dpr), H = Math.round(h * dpr);
       vista.px = Math.min(W, H);
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
@@ -46,6 +46,8 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
       }
     };
     medir();
+    // la escena puede bajar su nitidez si el aparato no llega: vista.nitidez(1.4)
+    vista.nitidez = (tope) => { vista.tope = tope; medir(); };
 
     const ro = new ResizeObserver(medir);
     ro.observe(caja);

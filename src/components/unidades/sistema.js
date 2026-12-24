@@ -5,11 +5,12 @@
 import {
   AdditiveBlending, BackSide, BufferGeometry, CanvasTexture, DataTexture, Float32BufferAttribute, Group, InstancedBufferAttribute,
   InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, NearestFilter, NoColorSpace, PerspectiveCamera, PlaneGeometry, Points,
-  RedFormat, RepeatWrapping, RGBAFormat, Scene, ShaderMaterial, SphereGeometry, TextureLoader, Vector3,
+  RedFormat, RepeatWrapping, RGBAFormat, Scene, ShaderMaterial, SphereGeometry, Texture, Vector3,
 } from "three";
 import { suave } from "../tres/motor.js";
 import { crearCielo } from "./cielo.js";
 import { PAISES } from "./paises.js";
+import { conReintento } from "../../lib/perezosa.js";
 
 const BASE = `${import.meta.env.BASE_URL}theme/islas/`;
 const FOV = 30, TAN = Math.tan((FOV / 2) * (Math.PI / 180)), RAD = Math.PI / 180;
@@ -187,7 +188,26 @@ const CINTURON = {
   B2: { n: 420, r: [1.5, 1.86], alto: 0.012, tono: ["#ffd76a", "#ff9a4a"], px: 4, giro: [0.42, 0.28] },
 };
 
-const cargar = (url) => new Promise((ok, mal) => new TextureLoader().load(url, ok, undefined, () => mal(new Error(`No se pudo cargar ${url}`))));
+// Las imágenes llegan ya descifradas, fuera del hilo principal: descifrarlas al subirlas a la gráfica congela la pantalla.
+const imagen = async (url) => {
+  const im = new Image();
+  im.src = url;
+  await im.decode().catch(() => { if (!im.naturalWidth) throw new Error(`No se pudo cargar ${url}`); });
+  return im;
+};
+// createImageBitmap con la imagen ya girada solo es de fiar en Chromium (Safari antiguo no hace caso de las opciones)
+const mapaDeBits = async (url) => {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`No se pudo cargar ${url}`);
+  return createImageBitmap(await r.blob(), { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
+};
+const BITS = typeof createImageBitmap === "function" && /Chrom(e|ium)\//.test(navigator.userAgent);
+const cargar = async (url) => {
+  const x = new Texture(await conReintento(() => (BITS ? mapaDeBits(url) : imagen(url))));
+  if (BITS) { x.flipY = false; x.addEventListener("dispose", () => x.image?.close?.()); }
+  x.needsUpdate = true;
+  return x;
+};
 
 export default async function crearSistema(vista, ini) {
   const caja = vista.canvas.closest(".pla-globo");
@@ -352,16 +372,9 @@ export default async function crearSistema(vista, ini) {
   });
   const pintarHoja = async (g) => {
     if (g.pedido) return g.pedido;
-    return (g.pedido = Promise.all(g.us.map((u) => new Promise((ok) => {
-      const im = new Image();
-      im.onload = () => {
-        const x = g.hoja.getContext("2d");
-        x.drawImage(im, (u.i % COLS) * CELDA, Math.floor(u.i / COLS) * CELDA, CELDA, CELDA);
-        ok();
-      };
-      im.onerror = ok;
-      im.src = `${BASE}${u.numero}-mini.webp`;
-    }))).then(() => {
+    return (g.pedido = Promise.all(g.us.map((u) => imagen(`${BASE}${u.numero}-mini.webp`)
+      .then((im) => g.hoja.getContext("2d").drawImage(im, (u.i % COLS) * CELDA, Math.floor(u.i / COLS) * CELDA, CELDA, CELDA))
+      .catch(() => {}))).then(() => {
       if (vista.muerta) return;
       g.tex.needsUpdate = true;
       g.listo = true;
@@ -589,7 +602,17 @@ export default async function crearSistema(vista, ini) {
   window.addEventListener("pointercancel", suelta);
   caja.addEventListener("pointerover", pasa);
   caja.addEventListener("pointerleave", sale);
-  let cita = 0;
+  let cita = 0, seguidos = 0, lentos = 0, movia = false;
+  // Con la cámara en marcha se mide el ritmo: si el aparato no llega a unas 40 imágenes por segundo, se pinta con menos puntos
+  const vigilar = (dt, vivo) => {
+    if (!vivo) return void (seguidos = 0);
+    if (++seguidos < 5) return; // los primeros fotogramas compilan y suben texturas
+    lentos = limitar(lentos + (dt > 0.026 ? 1 : -0.5), 0, 14);
+    const dpr = vista.dpr || 1;
+    if (lentos < 14 || dpr <= 0.8) return;
+    lentos = seguidos = 0;
+    vista.nitidez(Math.max(0.8, dpr * 0.75));
+  };
   const girar = (dlon, dlat) => {
     if (est.sis) { est.slon = giro(est.slon + dlon); est.slat = limitar(est.slat + dlat, -24, 24); }
     else { est.lon = giro(est.lon + dlon); est.lat = limitar(est.lat + dlat, -58, 58); }
@@ -652,6 +675,7 @@ export default async function crearSistema(vista, ini) {
     },
     paso() {
       const ahora = performance.now(), dt = Math.min(0.1, ultimo ? (ahora - ultimo) / 1000 : 0.016);
+      vigilar((ahora - ultimo) / 1000, movia);
       ultimo = ahora;
       reloj += dt;
       if (!quieto) t.value = reloj;
@@ -678,9 +702,11 @@ export default async function crearSistema(vista, ini) {
       vista.puntos.value = limitar(pxDe(planetas[est.lv].lejos || 5) * 0.017, 1.5, 9) * (vista.dpr || 1);
       colocar(dt);
       if (vuelo?.f >= 1) vuelo = null;
-      if (vivo || reloj - movido < 0.6 || todas.some((u) => Math.abs(u.elige - (u.numero === val.unidad && !val.sistema ? 1 : 0)) > 0.01)) return true;
-      // en reposo el mar, las nubes y los símbolos siguen vivos a 30 imágenes por segundo, que gasta la mitad
-      if (!quieto) { clearTimeout(cita); cita = setTimeout(() => vista.visible && vista.repintar(), 30); }
+      movia = vivo || reloj - movido < 0.6 || todas.some((u) => Math.abs(u.elige - (u.numero === val.unidad && !val.sistema ? 1 : 0)) > 0.01);
+      if (movia) return true;
+      // en reposo el mar, las nubes y los símbolos siguen vivos a 30 imágenes por segundo, que gasta la mitad; si pintar
+      // cuesta, se espacian más para no pasar de una cuarta parte del tiempo: el aparato no se calienta y lo demás responde
+      if (!quieto) { clearTimeout(cita); cita = setTimeout(() => vista.visible && vista.repintar(), limitar(vista.motor.msCpu * 3, 30, 120)); }
       return false;
     },
     fuera() {
