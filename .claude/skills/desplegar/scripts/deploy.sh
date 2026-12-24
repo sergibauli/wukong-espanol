@@ -1,16 +1,20 @@
-#!/bin/zsh
-# Uso: deploy.sh "mensaje" → build, commit, push a main, espera al workflow de GitHub Pages y pasa la prueba de humo
-set -e
-ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); cd "$ROOT"
-node node_modules/vite/bin/vite.js build | grep -E "rror|built"
-git add -A
-git commit -q -m "$1" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
-SHA=$(git rev-parse --short=7 HEAD)
-export GH_TOKEN=$(gh auth token -u sergibauli)
-git push -q "https://x-access-token:${GH_TOKEN}@github.com/sergibauli/wukong-espanol.git" main:main 2>&1 | sed "s/${GH_TOKEN}/***/g"
-for i in $(seq 1 60); do
-  r=$(gh api "repos/sergibauli/wukong-espanol/actions/runs?branch=main&per_page=5" --jq ".workflow_runs[] | select(.head_sha|startswith(\"$SHA\")) | \"\(.status) \(.conclusion)\"" | head -1)
-  [[ "$r" == completed* ]] && break; sleep 10
+#!/bin/bash
+# Uso: deploy.sh nombre=/ruta … → une main, compila, prueba, envía HEAD a main, espera a GitHub Pages y repasa la web
+set -o pipefail
+cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 1
+API="repos/sergibauli/wukong-espanol/actions/runs"; T=$(mktemp -d)
+mal() { echo "NO PUBLICADO: $1"; exit 1; }
+[ $# -gt 0 ] || mal "indica al menos una ruta que repasar, p. ej. dele=/oficial/A2/1"
+[ -z "$(git status --porcelain --untracked-files=no)" ] || mal "hay cambios sin guardar"
+git fetch -q origin main && git merge --no-edit origin/main || mal "conflicto al unir main"
+npm run -s build > "$T/build.log" 2>&1 || mal "no compila ($T/build.log)"
+npm run -s test:sync | tail -1 || mal "falla test:sync"
+libre=; for i in $(seq 60); do
+  st=$(gh api "$API?branch=main&per_page=1" --jq '.workflow_runs[0].status'); [ "$st" = completed ] && { libre=1; break; }; sleep 15
+done; [ $libre ] || mal "el despliegue anterior no termina"
+git push origin HEAD:main || mal "main ha avanzado; repite la orden"
+sha=$(git rev-parse HEAD); r=; for i in $(seq 60); do
+  r=$(gh api "$API?head_sha=$sha&per_page=5" --jq '[.workflow_runs[]|select(.name|test("Pages"))][0]|"\(.status) \(.conclusion)"'); [[ $r == completed* ]] && break; sleep 12
 done
-echo "deploy $SHA: $r"; sleep 15
-cd "$(dirname "$0")" && node smoke.mjs | awk '{ if ($3 < 300 || $4 != "") bad++; print } END { print (bad ? bad" rutas con problemas" : "humo OK") }'
+echo "deploy $r"; [ "$r" = "completed success" ] || exit 1
+sleep 10; NODE_PATH=$(npm root -g) node scripts/calidad/capturas.cjs --base "https://sergibauli.github.io/wukong-espanol/#" --espera 7000 --salida "$T/web" "$@"; echo "capturas en $T/web"

@@ -27,7 +27,7 @@
   --sala-lema-apto: url("../../public/theme/sala/comun/lema-apto.svg"); --sala-lema-noapto: url("../../public/theme/sala/comun/lema-animo.svg"); --sala-lema-provisional: url("../../public/theme/sala/comun/lema-espera.svg");
   --sala-mono-trofeo: url("../../public/mono/trofeo.webp"); --sala-mono-poder: url("../../public/mono/poder.webp");
   /* Oral */
-  --sala-espejo: url("../../public/theme/sala/comun/espejo.webp"); --sala-espejo-pie: url("../../public/theme/sala/comun/espejo-pie.webp"); --sala-pebetero: url("../../public/theme/sala/comun/pebetero.webp"); --sala-tirador: url("../../public/theme/sala/comun/tirador.webp");
+  --sala-espejo: url("../../public/theme/sala/comun/espejo.webp"); --sala-espejo-movil: url("../../public/theme/sala/comun/espejo-movil.webp"); --sala-espejo-pie-movil: url("../../public/theme/sala/comun/espejo-pie-movil.webp"); --sala-espejo-pie: url("../../public/theme/sala/comun/espejo-pie.webp"); --sala-pebetero: url("../../public/theme/sala/comun/pebetero.webp"); --sala-tirador: url("../../public/theme/sala/comun/tirador.webp");
   /* madera lisa del teléfono y de lo que no lleva pieza */
   --sala-madera: linear-gradient(180deg, #4a1512, #330d0d 58%, #240808); --sala-honda: #1d0607; --sala-filete: #c98d45;
   --sala-velo: linear-gradient(180deg, #14061a40, #14061a00 34%, #14061a40);
