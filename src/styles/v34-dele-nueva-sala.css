@@ -14,12 +14,11 @@ html.de34n-abierta.de34n-abierta.de34n-abierta > body :is(.bottom-nav, .in-mas, 
 }
 .de34n *, .de34n *::before, .de34n *::after { box-sizing: border-box; }
 .de34n > *, .de34n-escena > * { min-width: 0; }
-/* Oral y Nota (.de34n-clasica) conservan sus propios botones y títulos */
-:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar) button, button.de34n-pide { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar) button:disabled { cursor: default; }
+:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar, .de34nn-pagina, .de34no-sala) button, button.de34n-pide { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar, .de34nn-pagina, .de34no-sala) button:disabled { cursor: default; }
 .de34n :is(button, a, [tabindex]):focus-visible { outline: 3px solid #ffd98a; outline-offset: 2px; }
 .de34n-papel :is(button, a, textarea, [tabindex]):focus-visible, .de34n-papel [tabindex]:focus-visible { outline-color: #8a0d18; outline-offset: -2px; }
-:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar) :is(h1, h2, h3, p, ol) { margin: 0; }
+:is(.de34n-viga, .de34n-rollo, .de34n-col, .de34n-oido, .de34n-atril, .de34n-pulgar, .de34nn-pagina, .de34no-sala) :is(h1, h2, h3, p, ol) { margin: 0; }
 .de34n [lang="zh-CN"] { font-weight: 450; }
 .de34n svg { flex: none; }
 .de34n-fondo { position: absolute; inset: 0; background: var(--sala-velo), var(--sala-mesa) 50% 100% / 100% calc(max(100vw / 1440, 100vh / 900) * 230) no-repeat, var(--sala-fondo) var(--sala-fondo-sitio) / cover, var(--sala-seda); }
@@ -302,8 +301,6 @@ html.de34n-abierta.de34n-abierta.de34n-abierta > body :is(.bottom-nav, .in-mas, 
 .de34n-regla em { position: absolute; top: 26px; transform: translateX(-50%); font: 650 14px/1.3 var(--ui); color: #b9f0cf; white-space: nowrap; }
 
 /* ---------- Oral y Nota: su hoja de siempre, dentro de la sala ---------- */
-.de34n-clasica { grid-column: 1 / -1; min-height: 0; margin: 0 auto; width: 100%; max-width: 1180px; overflow: hidden auto; overscroll-behavior: contain; border-radius: 14px; background: #fbf3df; color: #2e1a10; box-shadow: 0 0 0 2px #c98d45, 0 18px 34px #12031299; }
-.de34n-clasica .sx.de34s { --exs-top: 0px; margin: 0; padding: 0; max-width: none; background: none; } .de34n-clasica .sx-sala { border: 0; border-radius: 0; box-shadow: none; }
 .de34n-pulgar { display: none; }
 
 /* Hojas (HojaInferior) */
@@ -438,7 +435,6 @@ html.de34n-abierta.de34n-abierta.de34n-abierta > body :is(.bottom-nav, .in-mas, 
   .de34n[data-prueba="3"] .de34n-rollo { min-height: 0; margin-top: 22px; } .de34n-escribe { padding: 2px 4px 4px; } .de34n-escribe-cab { gap: 14px; } .de34n-escribe-cab small { font-size: 14px; line-height: 1.15; white-space: normal; text-align: right; max-width: 76px; } .de34n .de34n-escribe-cab button { font-size: 15px; } .de34n-escribe-cab small [lang] { display: none; }
   .de34n .de34n-escribe textarea { --ln: 33px; font-size: 19px; } .de34n-acentos { gap: 3px; flex-wrap: nowrap; padding-top: 6px; } .de34n .de34n-acentos button { flex: 1 1 0; width: auto; min-width: 0; font-size: 20px; }
   .de34n-num { min-width: 0; font-size: 14px; gap: 8px; } .de34n-num b { font-size: 29px; } .de34n-palabras > button { display: none !important; } .de34n-regla { height: 44px; }
-  .de34n-clasica { flex: 1; border-radius: 10px; margin: 6px -14px 8px; width: auto; }
 }
 @media (max-width: 379px) { .de34n-estado b [lang] { display: none; } .de34n .de34n-pulgar { gap: 5px; padding-inline: 7px; } .de34n .de34n-pulgar .de34n-lac { padding: 0 5px; font-size: 15px; } .de34n .de34n-pulgar .de34n-p1 { width: 54px; } .de34n .de34n-p2 { width: 44px; } }
 /* Teléfono tumbado */

@@ -167,12 +167,13 @@ export function Atril({ tareas, activa, actual, hechas, total, corregida, onIr, 
 }
 
 /** Teléfono: junto al pulgar, cambiar de prueba, volver, seguir y la acción dorada. */
-export function BarraPulgar({ prueba, onPruebas, anterior, principal, oro }) {
+export function BarraPulgar({ prueba, onPruebas, onMaterial, anterior, principal, oro }) {
   return (
     <nav className="de34n-pulgar" aria-label="Acciones · 操作">
       <button type="button" className="de34n-lac negra de34n-p1" onClick={onPruebas} aria-haspopup="dialog" aria-label="Cambiar de prueba · 切换科目">
         <b lang="zh-CN" translate="no">{PRUEBAS_SX[prueba].glifo}</b>Prueba
       </button>
+      {onMaterial && <button type="button" className="de34n-lac negra de34n-pm" onClick={onMaterial} aria-haspopup="dialog"><span>Material <Zh>资料</Zh></span></button>}
       {anterior && (
         <button type="button" className="de34n-lac negra de34n-p2" disabled={anterior.fin} onClick={anterior.onClick} aria-label="Anterior · 上一题">
           <ArrowLeftIcon size={20} />

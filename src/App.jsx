@@ -2,7 +2,6 @@ import * as React from "react";
 import { DecoracionNavidad } from "./components/navidad/Navidad.jsx";
 import { Navigate, useLocation, useNavigate, Routes, Route } from "react-router";
 import { CursorTrail } from "./components/fx/CursorTrail.jsx";
-import { TopNav } from "./components/layout/TopNav.jsx";
 import { MascotProvider } from "./components/Mascot.jsx";
 import { useAppAuth, AuthProvider } from "./lib/auth.jsx";
 import { LanguageProvider } from "./lib/i18n.jsx";
@@ -11,7 +10,7 @@ import { iniciarSesionSync, primeraSincronizacion } from "./lib/syncProgreso.js"
 import { LIGHT_ROUTES, LEGACY_LIGHT, STAGE_ROUTES, LightShell } from "./components/layout/LightShell.jsx";
 import WelcomePage from "./pages/WelcomePage.jsx";
 import { SECCIONES } from "./lib/precarga.js";
-import { EsperaSala, salaDeRuta } from "./components/examen/EsperaSala.jsx";
+import { Espera } from "./components/layout/Espera.jsx";
 import { AvisoActualizacion } from "./components/layout/AvisosApp.jsx";
 import { RouterApp } from "./components/layout/RouterApp.jsx";
 import { GestorScroll } from "./components/layout/GestorScroll.jsx";
@@ -70,34 +69,19 @@ const AjustesPage = React.lazy(() => import("./pages/AjustesPage.jsx"));
 const FavoritesPanel = React.lazy(() => import("./components/FavoritesPanel.jsx").then((m) => ({ default: m.FavoritesPanel })));
 const Pizarra = React.lazy(() => import("./components/Pizarra.jsx").then((m) => ({ default: m.Pizarra })));
 const TutorChat = React.lazy(() => import("./components/TutorChat.jsx").then((m) => ({ default: m.TutorChat })));
-function PageLoader() {
-  const sala = salaDeRuta(useLocation().pathname); // la sala de examen espera con su propia hoja
-  if (sala) return <EsperaSala tipo={sala[0]} nivel={sala[1]} numero={sala[2]} />;
-  return (
-    <div className="carga-seccion" role="status" aria-live="polite">
-      <span className="carga-seccion__moneda" />
-      <span>Cargando · 加载中…</span>
-      {/* En la app (app-nativa.css): esqueleto de la pantalla en vez de la moneda que gira */}
-      <span className="carga-esqueleto" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
-    </div>
-  );
-}
-// Quita el cargador de index.html cuando la primera pantalla real ya está pintada
+const PUERTA = /^\/(login|sign-in)?$/; // portada y acceso
+// Quita el cargador de index.html cuando la primera pantalla real ya está pintada (si aún se comprueba la sesión, sigue puesto)
 function QuitaCargadorInicial() {
+  const { isLoading } = useAppAuth();
+  const falta = isLoading && !PUERTA.test(useLocation().pathname);
   React.useEffect(() => {
     const t = document.getElementById("initial-loader");
-    if (!t) return;
+    if (!t || falta) return;
     requestAnimationFrame(() => {
       t.classList.add("hidden");
       setTimeout(() => t.remove(), 320);
     });
-  }, []);
+  }, [falta]);
   return null;
 }
 // Juegos que leen la unidad completa (teoría, diálogos, ejercicios) con contenidoJuego(): antes de pintarlos
@@ -116,7 +100,7 @@ function ConUnidadJuego({ children }) {
       vigente = false;
     };
   }, [numero, lista]);
-  return lista ? children : <PageLoader />;
+  return lista ? children : <Espera />;
 }
 // El antiguo juego de tablero de letras ahora es «Palacio de las palabras» (conserva ?m=N)
 function RedirigePalacio() {
@@ -125,7 +109,7 @@ function RedirigePalacio() {
 }
 function RequireAuth({ children }) {
   const { isAuthenticated, isLoading } = useAppAuth();
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <Espera />;
   if (isAuthenticated) {
     return <>{children}</>;
   }
@@ -242,8 +226,7 @@ function AppRoutes() {
       <CursorTrail />
       <SwipeNavigation />
       <AvisoActualizacion />
-      {isAuthenticated && !light && <TopNav />}
-      <React.Suspense fallback={<PageLoader />}>
+      <React.Suspense fallback={<Espera />}>
       <QuitaCargadorInicial />
       {(() => {
         const routes = (
@@ -613,7 +596,7 @@ function AppRoutes() {
         // Las páginas que se envuelven en <LightShell> se pintan tal cual dentro de él (LightShell lo detecta).
         return (
           <LightShell legacy={legacyLight} stage={stage}>
-            <React.Suspense fallback={<PageLoader />}>
+            <React.Suspense fallback={<Espera />}>
               {stage ? <ConUnidadJuego>{routes}</ConUnidadJuego> : routes}
             </React.Suspense>
           </LightShell>
@@ -624,7 +607,7 @@ function AppRoutes() {
         {!u && <Pizarra />}
         {!u && <FavoritesPanel />}
       </React.Suspense>
-      {isAuthenticated && !pathname.startsWith("/juegos") && pathname !== "/tutor-voz" && pathname !== "/" && (
+      {isAuthenticated && !pathname.startsWith("/juegos") && pathname !== "/tutor-voz" && !PUERTA.test(pathname) && (
         <div className={pathname === "/dashboard" ? "dashboard-ai-mobile-hidden" : ""}>
           <React.Suspense fallback={null}>
             <TutorChat />
@@ -655,7 +638,11 @@ function SincronizadorProgreso({ children }) {
       vigente = false;
     };
   }, [userId, isAdminLogin, isLoading]);
-  return <React.Fragment key={version}>{children}</React.Fragment>;
+  // En la portada y el acceso no se vuelve a montar: cortaría la celebración y enseñaría otra vez el formulario
+  const enPuerta = PUERTA.test(useLocation().pathname);
+  const montada = React.useRef(version);
+  if (!enPuerta) montada.current = version;
+  return <React.Fragment key={montada.current}>{children}</React.Fragment>;
 }
 function App() {
   return (

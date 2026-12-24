@@ -1,5 +1,5 @@
 /* ===== v12 · Diseño espectacular · inicio (propiedad de un único subagente; se carga tras espectacular.css)
-   Marco de la app (menú lateral, barra superior y barra inferior móvil), cargador de sección,
+   Marco de la app (menú lateral, barra superior y barra inferior móvil),
    Inicio (HomePage), Mi DELE y Diagnóstico. Clases propias con prefijo `in-`. ===== */
 
 :root {
@@ -145,25 +145,8 @@ html body .light-page .side-exit {
 }
 html body .light-page .side-exit:hover { color: #fff3d6 !important; text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------------------------------------------------------------------------------------------
-   4 · Cargador de sección (Suspense): moneda que gira con brillo, texto legible sobre la noche
-   --------------------------------------------------------------------------------------------- */
-.carga-seccion { color: #ffe08a !important; letter-spacing: 0.04em; }
-.carga-seccion__moneda {
-  position: relative;
-  width: 56px !important;
-  height: 56px !important;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fffbe6, #f6d77e 35%, #d9a43a 70%, #8a5a1e) !important;
-  box-shadow: 0 0 0 2px #6e4210, 0 0 0 5px rgba(242, 193, 78, 0.35), 0 0 30px rgba(242, 193, 78, 0.6) !important;
-  animation: inMoneda 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite !important;
-}
-.carga-seccion__moneda::after { content: ""; position: absolute; inset: 18px; border: 3px solid #8a5a1e; border-radius: 3px; background: rgba(110, 66, 16, 0.25); }
-@keyframes inMoneda { 0% { transform: rotateY(0); } 50% { transform: rotateY(180deg) scale(1.06); } 100% { transform: rotateY(360deg); } }
-
 @media (prefers-reduced-motion: reduce) {
   html body .light-page .side-link, html body .light-page .side-link::after, html body .light-page .side-link .nav-ic { transition: none; }
-  .carga-seccion__moneda { animation: none !important; }
   .in-hoy__valor { transition: none; }
 }
 
@@ -245,8 +228,6 @@ html body .light-page .side-exit:hover { color: #fff3d6 !important; text-decorat
 .in-vacio b { display: block; font: 700 19px var(--in-display); color: var(--in-laca-d); }
 .in-vacio p { margin: 4px 0 10px; font-size: 15px; color: var(--in-tinta); }
 .in-vacio small { display: block; color: var(--in-tinta-2); }
-.in-cargando { display: flex; align-items: center; gap: 12px; padding: 18px; font-weight: 700; color: var(--in-tinta-2); }
-.in-cargando__moneda { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffbe6, #f2c14e 50%, #a8741e); box-shadow: 0 0 0 2px #8a5a1e; animation: inMoneda 1.4s infinite; }
 @keyframes inFlota { 50% { transform: translateY(-6px); } }
 
 /* ---------------------------------------------------------------------------------------------
@@ -430,7 +411,7 @@ html body .light-page .side-exit:hover { color: #fff3d6 !important; text-decorat
   .in-vacio { flex-direction: column; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .in-boton-oro::after, .in-md-hero h1, .in-md-hero__mono, .in-vacio img, .in-md-prueba, .in-md-plan__hoy, .in-barra-oro i, .in-cargando__moneda { animation: none !important; }
+  .in-boton-oro::after, .in-md-hero h1, .in-md-hero__mono, .in-vacio img, .in-md-prueba, .in-md-plan__hoy, .in-barra-oro i { animation: none !important; }
   .in-md-anillo__valor { transition: none; }
 }
 

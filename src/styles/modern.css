@@ -257,7 +257,7 @@ button.ui-chip { cursor: pointer; font-family: var(--ui-font); }
 .ui-reading { font-size: 17px; line-height: 1.75; color: #eef0fb; white-space: pre-line; }
 
 @media print {
-  .app-navbar, .mobile-bottom-nav, .no-print { display: none !important; }
+  .mobile-bottom-nav, .no-print { display: none !important; }
   .ui-page { color: #000; max-width: none; padding: 0; }
   .ui-card { background: none; border: 1px solid #bbb; backdrop-filter: none; }
   .ui-muted, .ui-zh { color: #444; }
@@ -303,11 +303,8 @@ button.ui-chip { cursor: pointer; font-family: var(--ui-font); }
 .lp-root { position: fixed; inset: 0; z-index: 120; background: radial-gradient(120% 80% at 50% 0%, #1a1f45 0%, #0a0d1f 60%); color: var(--ui-text); font-family: var(--ui-font); display: flex; flex-direction: column; }
 
 /* ====================== Ruta de aprendizaje ====================== */
-.game-stats { display: inline-flex; align-items: center; gap: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--ui-border); text-decoration: none; }
-.game-stat { display: inline-flex; align-items: center; gap: 5px; font-weight: 900; font-size: 15px; font-family: var(--ui-font); }
 .ruta-layout { position: relative; z-index: 10; max-width: 1080px; margin: 0 auto; padding: 22px 16px 140px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 34px; color: var(--ui-text); font-family: var(--ui-font); }
 .ruta-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 84px; align-self: start; }
-.ruta-side .game-stats { justify-content: space-around; padding: 10px 16px; }
 .ruta-goal { display: flex; gap: 14px; align-items: center; }
 .ruta-badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .ruta-badge { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; filter: grayscale(1) brightness(.6); opacity: .55; }
@@ -350,9 +347,6 @@ button.ui-chip { cursor: pointer; font-family: var(--ui-font); }
   .ruta-levels { top: 60px; }
 }
 
-.app-navbar .game-stats { gap: 10px; padding: 4px 10px; }
-.app-navbar .game-stat { font-size: 13px; }
-@media (max-width: 1180px) and (min-width: 768px) { .app-navbar .nav-pill > span .text-\[9px\] { display: none; } }
 
 /* ====================== Unidad (ficha de módulo) ====================== */
 .unit-page { position: relative; z-index: 10; max-width: 920px; margin: 0 auto; padding: 18px 16px 140px; color: var(--ui-text); font-family: var(--ui-font); }
@@ -449,7 +443,6 @@ button.ui-chip { cursor: pointer; font-family: var(--ui-font); }
 .light-page .ui-chip.is-on { background: #ddf4ff; border-color: #84d8ff; color: #1899d6; }
 .light-page .ui-muted { color: #777; }
 .light-page .ui-h3 { color: #3c3c3c; }
-.light-page .game-stats { background: #fff; border: 2px solid #e5e5e5; }
 .light-page .ui-progress { background: #e5e5e5; }
 .light-shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
 @media (max-width: 1000px) { .light-shell { grid-template-columns: minmax(0, 1fr); } }
