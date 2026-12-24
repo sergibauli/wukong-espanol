@@ -256,7 +256,8 @@ export function PanelViaje({ celebra, actual, cargando, onEmpezar, game, retos, 
             <p>
               <b>{actual.clase.titulo || actual.titulo}</b>
               <small>
-                Unidad {actual.numero}, clase {actual.clase.n} · <span lang="zh">{actual.clase.tituloChino}</span>
+                Unidad {actual.numero}, clase {actual.clase.n} <span lang="zh">第{actual.clase.n}课</span>
+                <span className="largo" lang="zh"> · {actual.clase.tituloChino}</span>
               </small>
             </p>
             <button type="button" className="cam-btn" disabled={cargando} onClick={() => onEmpezar(i)}>

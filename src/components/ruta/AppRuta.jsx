@@ -92,7 +92,7 @@ export function MuelleApp({ celebra, actual, cargando, onEmpezar, onDia, game, o
               </small>
             ) : (
               <small>
-                {actual.clase.hechas}/{actual.total} · Unidad {actual.numero}: {actual.titulo}
+                U{actual.numero} · {actual.titulo}
               </small>
             )}
           </button>

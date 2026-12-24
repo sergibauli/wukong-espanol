@@ -509,7 +509,7 @@ export default function RutaPage() {
   return (
     <LightShell>
       <div className={`ruta-layout rt14 rt16 rt22 ${amplio ? "cam-ruta" : ""}`}>
-        <main ref={mainRef} className={`ruta-main map-${lv.key} mr-on r3-on ${calma ? "rt34-calma" : ""}`} data-momento={momento}>
+        <main ref={mainRef} className={`ruta-main map-${lv.key} mr-on r3-on ${calma ? "rt34-calma" : ""} ${retenido ? "rt34-llegando" : ""}`} data-momento={momento}>
           <MundoRuta key={lv.key} nivel={lv.key} momento={momento} fiesta={Boolean(fiesta) && !fiesta.saltada} />
           <TintaRuta key={`tinta-${lv.key}`} nivel={lv.key} unidad={`ruta-u${unidadColor}`} siguiente={fiesta?.unidad ? `ruta-u${mods[mods.findIndex((m) => m.numero === fiesta.numero) + 1]?.numero}` : ""} clave={`${unidadColor}|${loading}|${escena}`} />
           <RecorridoDefs />
@@ -765,6 +765,11 @@ export default function RutaPage() {
                       {estadoExamen === "abierto" && <span className="rp-rayos" aria-hidden="true" />}
                       <span className="rp-moneda">
                         <Pabellon nivel={lv.key} clases={paradas} hechas={retenida ? fiesta.i : Math.min(prog.completadas, paradas)} estado={estadoExamen} vivo={iActual >= 0 || enFiesta} calma={calma} />
+                        {estadoExamen === "bloqueado" && (
+                          <span className="rt34-cerrojo" aria-hidden="true">
+                            <LockIcon size={22} strokeWidth={2.6} />
+                          </span>
+                        )}
                       </span>
                       <span className="ruta-clase-sello rp-cofre-cartel">
                         {estadoExamen === "aprobado" ? "Aprobado" : estadoExamen === "abierto" ? "¡A por el examen!" : "Examen"} <span translate="no">{estadoExamen === "aprobado" ? "通过" : estadoExamen === "abierto" ? "去考试" : "考试"}</span>
@@ -774,11 +779,11 @@ export default function RutaPage() {
                           Completa las clases · {Math.min(prog.completadas, paradas)}/{paradas} <i translate="no">先完成本单元的课</i>
                         </span>
                       ) : estadoExamen === "abierto" ? (
-                        <span className="rp-cofre-premio" title="Al aprobar: sello del pasaporte · 通过后获得护照印章">
+                        <span className="rp-cofre-premio" title="Examen de la unidad · 单元考试">
                           <span className="rp-premio-sello" aria-hidden="true">
                             <Pictograma tipo={paisaje.tipo} tamano={16} />
                           </span>
-                          Gana el sello de {parada?.ciudad} <i translate="no">赢得印章</i>
+                          Pon a prueba la unidad <i translate="no">检验本单元</i>
                         </span>
                       ) : null}
                     </Link>

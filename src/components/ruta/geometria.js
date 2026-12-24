@@ -56,7 +56,7 @@ export function puntosCamino(idx, paradas, forma) {
 
 /** v34 · Pantallas anchas: el camino cruza el escenario y acaba en el pabellón, a un lado. Los lados se alternan y cada
  *  unidad entra por donde salió la anterior, así el camino es continuo. */
-const LADO_PABELLON = 262;
+const LADO_PABELLON = 284;
 export const ladoDe = (idx) => (idx % 2 ? -1 : 1);
 export function puntosAnchos(idx, paradas) {
   const s = ladoDe(idx);
@@ -65,7 +65,10 @@ export function puntosAnchos(idx, paradas) {
     return [CENTRO + dx, ARRIBA + i * FILA + (i === paradas ? AIRE_EXAMEN : 0)];
   });
 }
-export const entradaAncha = (idx) => [CENTRO + (idx ? ladoDe(idx - 1) * LADO_PABELLON : 0), 0];
+// El tablero está inclinado: arriba (entrada) todo se ve más estrecho que abajo (salida). Este factor hace que el camino
+// entre en pantalla por el mismo sitio por el que salió de la unidad anterior
+const CASA_PERSPECTIVA = 1.42;
+export const entradaAncha = (idx) => [CENTRO + (idx ? ladoDe(idx - 1) * LADO_PABELLON * CASA_PERSPECTIVA : 0), 0];
 export const entradaDe = (forma) => forma?.entrada || ENTRADA;
 
 /** Entrada del camino de cada unidad (arriba, bajo el estandarte) */

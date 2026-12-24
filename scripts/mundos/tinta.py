@@ -128,27 +128,47 @@ for nivel, mundo in json.loads((RAIZ / "src/components/ruta/mundos.json").read_t
     tinta = [Image.open(MUNDO / f"tinta-{nivel}-{p}.webp").convert("RGBA") for p in ("fondo", "cerca")]
     mini(tinta).save(MUNDO / f"mini-{nivel}-tinta.webp", quality=72, method=6)
 
-# Frente del pincel: brochazo seco que separa el color de la tinta, con salpicaduras y un hilo de oro (2000 × 260, alfa)
+# Frente del pincel: brochazo seco que separa el color de la tinta, con cerdas sueltas por abajo, salpicaduras y un hilo
+# de oro. Se pinta a 2× y se reduce a 2400 × 312 (en pantalla mide 1800 de ancho): el hilo sale limpio
 azar = np.random.default_rng(21)
-FW, FH = 2000, 260
-x = np.arange(FW)
-onda = 17 * np.sin(x / 210) + 9 * np.sin(x / 83 + 1)
-y = np.arange(FH)[:, None]
-tinta_a, oro_a = np.zeros((FH, FW)), np.zeros((FH, FW))
-for k in range(74):  # cerdas: cada una con su altura, grosor, carga de tinta y saltos en seco
-    centro = 118 + onda + azar.normal(0, 25) + 7 * np.sin(x / azar.uniform(60, 240) + azar.uniform(0, 6))
-    grosor = azar.uniform(0.8, 4.6)
-    carga = np.convolve(azar.random(FW + 160), np.ones(161) / 161, "valid")[:FW]
-    carga = np.convolve(np.pad(carga, 40, "edge"), np.ones(81) / 81, "valid")
-    carga = np.clip((carga - 0.5) * azar.uniform(14, 30) + azar.uniform(0.55, 1.1), 0, 1)
-    tinta_a = np.maximum(tinta_a, np.clip(grosor + 0.7 - np.abs(y - centro), 0, 1) * carga * azar.uniform(0.8, 1))
+E, FW, FH = 2, 2000, 260
+AN, AL = FW * E, FH * E
+x, y = np.arange(AN) / E, (np.arange(AL) / E)[:, None]
+onda = 17 * np.sin(x * 2 * np.pi * 2 / FW) + 9 * np.sin(x * 2 * np.pi * 5 / FW + 1)  # periodo exacto: se repite sin costura
+
+
+def carga_de(ventana):  # carga de tinta que va y viene a lo largo del trazo, también periódica
+    v = np.convolve(np.tile(azar.random(AN), 3), np.ones(ventana * E) / (ventana * E), "same")
+    return np.convolve(v, np.ones(80 * E) / (80 * E), "same")[AN:2 * AN]
+
+
+tinta_a, oro_a = np.zeros((AL, AN)), np.zeros((AL, AN))
+
+
+def cerda(centro, grosor, contraste, base, fuerza):
+    c = carga_de(160)
+    c = np.clip((c - 0.5) / c.std() * contraste + base, 0, 1)
+    np.maximum(tinta_a, np.clip((grosor + 0.5 - np.abs(y - centro)) * E, 0, 1) * c * fuerza, out=tinta_a)
+
+
+def vaiven():
+    return 7 * np.sin(x * 2 * np.pi * azar.integers(2, 9) / FW + azar.uniform(0, 6))
+
+
+for k in range(70):
+    cerda(112 + onda + azar.normal(0, 21) + vaiven(), azar.uniform(0.8, 4.4), azar.uniform(0.35, 0.8), azar.uniform(0.6, 1.1), azar.uniform(0.8, 1))
+for k in range(46):  # borde de abajo deshilachado: cerdas finas, secas y cada vez más sueltas
+    baja = azar.exponential(24)
+    cerda(146 + onda + baja + vaiven(), azar.uniform(0.4, 1.8), 0.55, 0.42 - baja / 160, azar.uniform(0.5, 0.95))
 for _ in range(70):  # salpicaduras
-    cx, cy, r = azar.uniform(0, FW), 118 + azar.normal(0, 52), azar.exponential(2.1) + 0.8
+    cx, cy, r = azar.uniform(20, FW - 20), 118 + azar.normal(0, 46), azar.exponential(2.1) + 0.8
     d = np.hypot(x - cx, (y - cy) * azar.uniform(0.8, 1.3))
-    tinta_a = np.maximum(tinta_a, np.clip(r + 0.6 - d, 0, 1) * 0.9)
-filo = 90 + onda * 1.05
-oro_a = np.clip(2.6 - np.abs(y - filo), 0, 1) * np.clip(np.convolve(azar.random(FW + 60), np.ones(61) / 61, "valid")[:FW] * 8 - 3.2, 0, 1)
-aguada = np.exp(-(((y - (128 + onda)) / 34.0) ** 2)) * 0.34
+    np.maximum(tinta_a, np.clip((r - d) * E + 0.5, 0, 1) * 0.9, out=tinta_a)
+filo = 84 + onda * 1.05
+c = carga_de(60)
+oro_a = np.clip((1.9 - np.abs(y - filo)) * E, 0, 1) * np.clip((c - 0.5) / c.std() * 0.6 + 0.95, 0, 1)
+aguada = np.exp(-(((y - (124 + onda)) / 34.0) ** 2)) * 0.34
 alfa = np.clip(np.maximum(np.maximum(tinta_a, aguada), oro_a), 0, 1) * np.clip(np.minimum(y, FH - 1 - y) / 24, 0, 1)
-rgb = np.where(oro_a[..., None] > 0.25, np.array([255, 208, 96.0]), TINTA)
-Image.fromarray(np.dstack([np.broadcast_to(rgb, (FH, FW, 3)), alfa * 255]).clip(0, 255).astype("uint8")).save(MUNDO / "tinta-frente.webp", quality=80, method=6, alpha_quality=85)
+rgb = TINTA + (np.array([255, 208, 96.0]) - TINTA) * oro_a[..., None]
+frente = Image.fromarray(np.dstack([rgb, alfa * 255]).clip(0, 255).astype("uint8")).resize((2400, 312), Image.LANCZOS)
+frente.save(MUNDO / "tinta-frente.webp", quality=60, method=6, alpha_quality=50)
