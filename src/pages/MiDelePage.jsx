@@ -6,9 +6,11 @@ import { LightShell } from "../components/layout/LightShell.jsx";
 import { LessonPlayer } from "../components/lesson/LessonPlayer.jsx";
 import { getDele, setDele, predict, skillStats, errorNotebook, markReviewed, weekKey, monthKey, LEVELS, SKILLS } from "../lib/progresoDele.js";
 import "../styles/movil-dele.css";
+import { useEscritorio } from "../components/progreso/comun.jsx";
+import { PanelProgreso } from "../components/progreso/PanelProgreso.jsx";
 import { esModoApp } from "../lib/modoApp.js";
 
-const RUTAS = { "/ruta": "Ruta", "/modulos": "Unidades", "/examenes": "Ejercicios de examen", "/oficial": "Práctica", "/juegos": "Juegos", "/pronunciacion": "Pronunciación", "/diccionarios": "Diccionario", "/mi-dele": "Cuaderno de errores", "/examinador-oral": "Examinador oral", "/audicion": "Audición con acentos" };
+const RUTAS = { "/ruta": "Ruta", "/modulos": "Unidades", "/examenes": "Ejercicios de examen", "/oficial": "Exámenes", "/juegos": "Juegos", "/pronunciacion": "Pronunciación", "/diccionarios": "Diccionario", "/mi-dele": "Cuaderno de errores", "/examinador-oral": "Examinador oral", "/audicion": "Audición con acentos" };
 const DIAS = ["Lunes · 周一", "Martes · 周二", "Miércoles · 周三", "Jueves · 周四", "Viernes · 周五", "Sábado · 周六", "Domingo · 周日"];
 
 // Plan local (sin IA): refuerza las dos destrezas más flojas
@@ -84,6 +86,7 @@ function AnilloApto({ valor }) {
 }
 
 export default function MiDelePage() {
+  const escritorio = useEscritorio();
   const [datos, setDatos] = React.useState(getDele);
   const [nivel, setNivel] = React.useState(() => getDele().diag?.nivel || "A2");
   const [leccion, setLeccion] = React.useState(null);
@@ -132,6 +135,26 @@ export default function MiDelePage() {
       steps: elegidos.map((error) => ({ type: error.type === "listen" ? "listen" : "choice", prompt: error.type === "listen" ? "Escucha y elige · 听音选择" : error.prompt, speak: error.speak, options: error.options, answer: error.answer, explain: error.explain, _t: error.t })),
     });
   };
+
+  const repaso = leccion && (
+    <LessonPlayer
+      lesson={leccion}
+      onClose={() => {
+        leccion.steps.forEach((paso) => markReviewed(paso._t));
+        setLeccion(null);
+        setDatos(getDele());
+      }}
+    />
+  );
+
+  // Ordenador y tableta: panel de control. El teléfono sigue con la pantalla de siempre.
+  if (escritorio)
+    return (
+      <LightShell>
+        <PanelProgreso {...{ datos, nivel, setNivel, estadisticas, prevision, errores, filtro, setFiltro, reto, retoPct, hechasMes, tareaHoy, hoyIndice, hayRepasables, repasar }} rutas={RUTAS} />
+        {repaso}
+      </LightShell>
+    );
 
   return (
     <LightShell>
@@ -424,16 +447,7 @@ export default function MiDelePage() {
           )}
         </section>
       </div>
-      {leccion && (
-        <LessonPlayer
-          lesson={leccion}
-          onClose={() => {
-            leccion.steps.forEach((paso) => markReviewed(paso._t));
-            setLeccion(null);
-            setDatos(getDele());
-          }}
-        />
-      )}
+      {repaso}
     </LightShell>
   );
 }

@@ -1,8 +1,10 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
+import { useMarcoApp, useRanura } from "./layout/marco.js";
 import "../styles/v19-mono-fab.css";
 
 /*
-  Botón flotante del Rey Mono (abre el tutor IA).
+  Botón flotante del Rey Mono en el teléfono (abre el tutor IA).
   - Doble clic / doble toque → abre el asistente (onAbrir). También al mantener pulsado (táctil),
     al tocar el botón del bocadillo y con Intro/Espacio desde el teclado.
   - Un clic simple → el mono da un saltito, cambia de pose y dice un consejo breve (no abre nada).
@@ -22,7 +24,36 @@ const POSES = ["feliz", "guino", "poder", "trofeo"];
 const ESPERA_DOBLE = 400;
 const PULSACION_LARGA = 520;
 
+
+/*
+  PC, Mac y tableta: el Rey Mono no flota sobre la pantalla. Es un botón de la barra superior (o del carril, en
+  partidas y exámenes) que abre el tutor con un clic. Solo saluda al pasar el ratón: nada aparece por su cuenta sobre el contenido.
+*/
+function MonoEnMarco({ onAbrir }) {
+  const ranura = useRanura("mono");
+  const [saludo, setSaludo] = React.useState(false);
+  if (!ranura) return null;
+  return createPortal(
+    <>
+      <button type="button" className="wkm-mono" onClick={() => (setSaludo(false), onAbrir())} onPointerEnter={(e) => e.pointerType === "mouse" && setSaludo(true)} onPointerLeave={() => setSaludo(false)} aria-label="Preguntar al Rey Mono · 问美猴王">
+        <img src="./mono-face.webp" alt="" width="34" height="34" draggable="false" />
+      </button>
+      {saludo && (
+        <span className="wkm-saludo" aria-hidden="true">
+          <b>¡Hola! Soy el Rey Mono</b>
+          <span lang="zh">有问题就点我</span>
+        </span>
+      )}
+    </>,
+    ranura,
+  );
+}
+
 export function MonoFlotante({ onAbrir }) {
+  return useMarcoApp() ? <MonoEnMarco onAbrir={onAbrir} /> : <MonoSuelto onAbrir={onAbrir} />;
+}
+
+function MonoSuelto({ onAbrir }) {
   const [pose, setPose] = React.useState("saluda");
   const [bocadillo, setBocadillo] = React.useState(null); // { es, zh, pista }
   const [salto, setSalto] = React.useState(0);

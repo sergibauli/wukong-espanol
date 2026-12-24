@@ -23,6 +23,18 @@ import { IconoMaterial } from "../app/IconoMaterial.jsx";
 import { BarraNavegacionApp, HojaMasApp, MenuDesbordamiento, TirarParaRecargar, BotonContinuar, SECCIONES_MAS, useElevacionBarra } from "../app/CapaApp.jsx";
 import { SnackbarApp } from "../app/Snackbar.jsx";
 import { iniciarOndaTactil } from "../app/ondaTactil.js";
+import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado } from "./marco.js";
+import { TITULO_RAIZ } from "./destinos.js";
+import { MarcoLateral } from "./MarcoLateral.jsx";
+import { MarcoBarra } from "./MarcoBarra.jsx";
+import { Guirnalda } from "../navidad/Guirnalda.jsx";
+import "../../styles/v30-marco.css";
+
+// Buscador rápido: se descarga al abrirlo (o en reposo al acercar el ratón), con el índice de unidades
+const cargarPaleta = () => import("./PaletaComandos.jsx");
+const PaletaComandos = React.lazy(cargarPaleta);
+// Partidas y modelos de examen: sin barra y con el menú en carril, para que toda la pantalla sea del ejercicio
+const CONCENTRADO = /^\/(juegos\/[^/]+|oficial\/[^/]+\/[^/]+|examenes\/[^/]+\/[^/]+)/;
 
 // ---- Barra de app nativa (html.app-nativa / app instalada): secciones raíz con la marca, el resto con «←» y título ----
 const RAICES = new Set(["/ruta", "/dashboard", "/modulos", "/oficial", "/juegos", "/tv", "/diccionarios", "/pronunciacion", "/memoria", "/tutor-voz"]);
@@ -310,10 +322,43 @@ export function LightShell({ children, legacy = false, stage = false }) {
     (to !== "/ruta" && pathname.startsWith(to)) ||
     (to === "/ruta" && pathname === "/dashboard") ||
     (to === "/oficial" && /^\/(examenes|mi-dele)/.test(pathname));
+  // ---- Marco de aplicación (PC, Mac y tableta, ≥ 768 px): styles/v30-marco.css ----
+  const marcoApp = useMarcoApp();
+  const plegado = usePlegado();
+  const soloCarril = useSoloCarril();
+  const concentrado = CONCENTRADO.test(pathname);
+  React.useLayoutEffect(() => {
+    const clases = document.documentElement.classList;
+    clases.toggle("marco-app", marcoApp);
+    clases.toggle("marco-plegado", marcoApp && (plegado || concentrado || soloCarril));
+    clases.toggle("marco-concentrado", marcoApp && concentrado);
+    return () => clases.remove("marco-app", "marco-plegado", "marco-concentrado");
+  }, [marcoApp, plegado, concentrado, soloCarril]);
+  // Las herramientas de examen que se abren desde «Exámenes» dejan esa sección marcada
+  const activoMarco = (to) => active(to) || (to === "/oficial" && /^\/(diagnostico|examinador-oral|audicion)/.test(pathname));
+  const [paleta, setPaleta] = React.useState(false);
+  const cerrarPaleta = React.useCallback(() => setPaleta(false), []);
+  React.useEffect(() => {
+    if (!marcoApp) return undefined;
+    const teclas = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      const tecla = e.key.toLowerCase();
+      if (tecla !== "k" && tecla !== "b") return;
+      const clases = document.documentElement.classList;
+      // Con una lección o un aviso a pantalla completa abiertos no se cambia de pantalla
+      if (clases.contains("hay-lp-root") || clases.contains("hay-pp-overlay")) return;
+      e.preventDefault();
+      if (tecla === "k") setPaleta((v) => !v);
+      else if (!concentrado && !soloCarril) alternarPlegado();
+    };
+    document.addEventListener("keydown", teclas);
+    return () => document.removeEventListener("keydown", teclas);
+  }, [marcoApp, concentrado, soloCarril]);
   return (
     <div className={`light-page v18 ${legacy || adapt ? "light-legacy" : ""} ${stage ? "has-stage" : ""} ${juego ? "con-juego" : ""} ${raiz ? "es-raiz" : "es-subpagina"}`}>
       <span className="v18-fondo-base" aria-hidden="true" />
       <FondoV18 />
+      {!marcoApp && (
       <div className="light-top">
         {!raiz && (
           <button type="button" className="light-atras" onClick={volver} aria-label="Atrás · 返回">
@@ -342,8 +387,13 @@ export function LightShell({ children, legacy = false, stage = false }) {
           </button>
           <MenuDesbordamiento />
         </div>
+        <Guirnalda />
       </div>
+      )}
       <div className="light-shell">
+        {marcoApp && <MarcoLateral activo={activoMarco} onClicar={alClicar} onSalir={salir} concentrado={concentrado} />}
+        {marcoApp && !concentrado && <MarcoBarra titulo={TITULO_RAIZ[pathname] || [tituloEs, tituloZh]} raiz={raiz} onVolver={volver} plegado={plegado} onBuscar={() => setPaleta(true)} />}
+        {!marcoApp && (
         <nav className="side-nav" aria-label="Navegación principal">
           <AdornosBarra />
           <Link to="/ruta" className="side-brand v18-marca" aria-label="Wukong Español · Inicio 首页">
@@ -371,9 +421,20 @@ export function LightShell({ children, legacy = false, stage = false }) {
             Salir · 退出
           </a>
         </nav>
+        )}
         <main key={pathname} ref={mainRef} className={`app-pantalla ${juego ? "game-bg" : ""}`} style={{ minWidth: 0 }}>{stage ? <div className="app-stage">{children}</div> : children}</main>
       </div>
       {createPortal(
+        marcoApp ? (
+        <>
+          {paleta && (
+            <React.Suspense fallback={null}>
+              <PaletaComandos onCerrar={cerrarPaleta} />
+            </React.Suspense>
+          )}
+          <SnackbarApp />
+        </>
+        ) : (
         <>
           <nav className="bottom-nav in-barra" aria-label="Navegación móvil">
             <span className="in-barra__marco" aria-hidden="true" />
@@ -408,7 +469,8 @@ export function LightShell({ children, legacy = false, stage = false }) {
           <TirarParaRecargar />
           <BotonContinuar />
           <SnackbarApp />
-        </>,
+        </>
+        ),
         document.body,
       )}
     </div>

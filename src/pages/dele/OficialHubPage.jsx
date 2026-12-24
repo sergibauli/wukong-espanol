@@ -8,6 +8,8 @@ import { ESCENAS } from "../../components/dele/EscenasNivel.jsx";
 import { ParticulasNivel } from "../../components/ui/ParticulasNivel.jsx";
 import "../../styles/movil-dele.css";
 import { esModoApp } from "../../lib/modoApp.js";
+import { useEscritorio } from "../../components/progreso/comun.jsx";
+import { PracticaEscritorio } from "../../components/dele/PracticaEscritorio.jsx";
 import { DeleHubApp } from "../../components/pantallas-app/DeleApp.jsx";
 // Solo cuenta los simulacros nuevos por el nombre del archivo (A1-21.json…), sin descargar su contenido
 const NUEVOS = { A1: [], A2: [], B1: [], B2: [] };
@@ -110,6 +112,7 @@ function Dragon() {
 }
 
 export default function OficialHubPage() {
+  const escritorio = useEscritorio();
   const progreso = React.useMemo(leerProgreso, []);
   const hechosTotal = NIVELES.reduce((a, l) => a + progreso[l.key].hechos, 0);
   const sumaTotal = NIVELES.reduce((a, l) => a + progreso[l.key].suma, 0);
@@ -121,6 +124,14 @@ export default function OficialHubPage() {
     return (
       <LightShell>
         <DeleHubApp niveles={NIVELES} nuevos={NUEVOS} progreso={progreso} paso={paso} total={TOTAL} hechosTotal={hechosTotal} mediaTotal={mediaTotal} modos={MODOS} />
+      </LightShell>
+    );
+
+  // Ordenador y tableta: el biombo de los cuatro niveles. Debajo queda la portada del teléfono, sin cambios.
+  if (escritorio)
+    return (
+      <LightShell>
+        <PracticaEscritorio niveles={NIVELES} nuevos={NUEVOS} progreso={progreso} paso={paso} total={TOTAL} hechosTotal={hechosTotal} mediaTotal={mediaTotal} modos={MODOS} />
       </LightShell>
     );
 

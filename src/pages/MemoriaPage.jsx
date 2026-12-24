@@ -9,9 +9,13 @@ import { getSrsStats, getDueSrsCards, getSrsCards, SRS_BOX_LABELS_ES, SRS_BOX_LA
 import "../styles/movil-recursos.css";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../styles/v12-juegos-dicc.css";
+import "../styles/v30-herramientas.css";
+import { useEscritorio } from "../components/herramientas/comun.jsx";
+import { MesaRepaso } from "../components/herramientas/MesaRepaso.jsx";
 
 // Repaso espaciado (cajas de Leitner: 1, 3, 7, 14 y 30 días) con la estética imperial
 function MemoriaPage() {
+  const escritorio = useEscritorio();
   const { favorites } = useFavorites();
   const [version, setVersion] = React.useState(0);
   const [revelada, setRevelada] = React.useState(false);
@@ -36,9 +40,9 @@ function MemoriaPage() {
     setAviso(`Importadas ${importadas} palabras · 已导入 ${importadas} 个单词`);
   };
 
-  // Atajos: espacio = mostrar; 1 = no lo sabía; 2 = lo sabía
+  // Atajos: espacio = mostrar; 1 = no lo sabía; 2 = lo sabía (en PC y tableta los lleva MesaRepaso)
   React.useEffect(() => {
-    if (!actual) return undefined;
+    if (!actual || escritorio) return undefined;
     const alPulsar = (e) => {
       if (e.target.closest("input, textarea, button, a")) return;
       if (e.key === " ") (e.preventDefault(), setRevelada(true));
@@ -56,6 +60,24 @@ function MemoriaPage() {
     { es: "Dominadas", zh: "已掌握", valor: stats.mastered, icono: TrophyIcon, sello: "熟" },
   ];
   const porCaja = SRS_BOX_LABELS_ES.map((_, caja) => tarjetas.filter((t) => t.box === caja).length);
+
+  if (escritorio) {
+    const enMesa = new Set(tarjetas.map((t) => t.word.trim().toLowerCase()));
+    return (
+      <MesaRepaso
+        stats={stats}
+        pendientes={pendientes}
+        tarjetas={tarjetas}
+        porCaja={porCaja}
+        repasadas={repasadas}
+        favoritosNuevos={favorites.filter((f) => !enMesa.has(String(f.word).trim().toLowerCase())).length}
+        aviso={aviso}
+        onResponder={responder}
+        onImportar={importarFavoritos}
+        onQuitar={(palabra) => (removeSrsCard(palabra), refrescar())}
+      />
+    );
+  }
 
   return (
     <div className="jd-legacy gm-no-adapt rx-page rx-hoja">

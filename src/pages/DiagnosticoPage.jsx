@@ -8,6 +8,7 @@ import { recordAnswer, setDele, LEVELS, SKILLS } from "../lib/progresoDele.js";
 import CATALOG from "../data/modulos/catalog.json";
 import { bancoNivel, registrarItem } from "../lib/banco.js";
 import "../styles/movil-dele.css";
+import { useEscritorio, Zh } from "../components/progreso/comun.jsx";
 
 const nivelDe = (m) => m.nivel || CATALOG.find((c) => c.numero === m.numero)?.nivel;
 
@@ -63,6 +64,7 @@ function Escalera({ actual }) {
 
 export default function DiagnosticoPage() {
   const navigate = useNavigate();
+  const escritorio = useEscritorio();
   const [pools, setPools] = React.useState(null);
   const [posicion, setPosicion] = React.useState({ vocabulario: 1, gramatica: 1, audicion: 1 });
   const [historial, setHistorial] = React.useState([]);
@@ -118,8 +120,46 @@ export default function DiagnosticoPage() {
 
   return (
     <LightShell>
-      <div className="ui-page in-dg gm-no-adapt">
-        {!empezado ? (
+      <div className={`ui-page in-dg gm-no-adapt${escritorio ? " v3p-dg" : ""}`}>
+        {!empezado && escritorio ? (
+          <section className="v3p-inicio">
+            <div className="v3p-inicio__txt">
+              <h1>¿Cuál es tu nivel?</h1>
+              <p className="v3p-inicio__zh" lang="zh">
+                5分钟测出你的西班牙语水平
+              </p>
+              <p>
+                15 preguntas que se adaptan a ti: si aciertas, la siguiente es más difícil; si fallas, más fácil. Al final sabrás tu nivel y por dónde empezar.
+                <Zh>题目会根据你的回答自动调整难度，最后给出各项能力的水平和学习起点。</Zh>
+              </p>
+              <button type="button" className="v3p-btn oro" disabled={!pools} onClick={empezar}>
+                {pools ? "Empezar el diagnóstico" : "Preparando preguntas…"} <Zh>{pools ? "开始测试" : "准备中…"}</Zh>
+                <ArrowRightIcon size={19} aria-hidden="true" />
+              </button>
+              <ul>
+                {PLAN.map((destreza) => {
+                  const Icono = ICONO[destreza];
+                  return (
+                    <li key={destreza}>
+                      <Icono size={20} aria-hidden="true" />
+                      <span>
+                        {SKILLS[destreza].es} <Zh>{SKILLS[destreza].zh}</Zh>
+                      </span>
+                      <small>5 preguntas</small>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <div className="v3p-inicio__mono" aria-hidden="true">
+              <div>
+                <img src="./mono/saluda.webp" alt="" />
+                <img className="nube" src="./theme/nube-oro.png" alt="" />
+              </div>
+              <Escalera actual={1} />
+            </div>
+          </section>
+        ) : !empezado ? (
           <>
             <header className="in-md-hero in-dg-hero">
               <span className="in-md-hero__dragon" aria-hidden="true" />

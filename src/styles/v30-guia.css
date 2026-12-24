@@ -44,13 +44,13 @@
 .ud .gx-intro { position: relative; padding: 14px 18px 14px 22px; border-radius: 4px 14px 14px 4px; background: linear-gradient(90deg, #fff4dc, rgba(255, 250, 238, 0.7)); box-shadow: inset 4px 0 0 var(--gx-laca), inset 0 0 0 1px rgba(226, 196, 126, 0.7); font-weight: 600; }
 
 /* ---------- Fichas de vocabulario ---------- */
-.ud .gx-vocab { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; }
+.ud .gx-vocab { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 12px; }
 .ud .gx-voc { position: relative; height: 100%; padding: 12px 12px 12px 10px; border-radius: 14px; cursor: pointer; background: linear-gradient(170deg, #fffdf7, #fff4dd); box-shadow: inset 0 0 0 1px var(--gx-filete), inset 0 0 0 4px #fffaf0, inset 0 0 0 5px rgba(226, 196, 126, 0.45), 0 3px 8px rgba(90, 55, 15, 0.1); transition: transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1), box-shadow 0.25s; }
 .ud .vt:has(> .vt-giro > .gx-voc), .ud .vt-solo.gx-voc { border-radius: 14px; }
 .ud .vt:hover > .vt-giro > .vt-es.gx-voc, .ud .vt-solo.gx-voc:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(--gx-oro-d), inset 0 0 0 4px #fffaf0, inset 0 0 0 5px rgba(242, 193, 78, 0.7), 0 10px 18px rgba(90, 55, 15, 0.18); }
 .ud .gx-voc .gx-in { gap: 10px; align-items: center; }
 .ud .gx-voc-txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.ud .gx-voc-txt b { font: 700 17.5px/1.2 var(--f-serif, Georgia, serif); color: var(--gx-tinta); overflow-wrap: anywhere; }
+.ud .gx-voc-txt b { font: 700 17.5px/1.2 var(--f-serif, Georgia, serif); color: var(--gx-tinta); overflow-wrap: break-word; text-wrap: balance; }
 .ud .gx-voc-txt em { font: italic 600 13px/1.25 var(--ui-font, system-ui); color: var(--gx-tinta-2); }
 .ud .gx-voc-txt small { margin-top: 3px; font: 600 15px/1.25 "PingFang SC", "Microsoft YaHei", var(--ui-font, system-ui); color: var(--gx-laca); }
 .ud .gx-altavoz { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--gx-laca-d); background: rgba(242, 193, 78, 0.22); box-shadow: inset 0 0 0 1px rgba(200, 150, 30, 0.5); transition: background 0.2s, color 0.2s; }
@@ -161,7 +161,7 @@
   .ud .ud-ficha-h3 { font-size: 23px; }
   .ud .ud-ficha-zh { font-size: 16px; }
   .ud .gx-cuerpo { font-size: 16.5px; gap: 12px; }
-  .ud .gx-vocab { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ud .gx-vocab { grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: 8px; }
   .ud .gx-voc { padding: 10px 8px; }
   .ud .gx-voc .gx-in { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
   .ud .gx-voc-txt { align-items: center; }

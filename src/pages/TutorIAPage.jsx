@@ -9,6 +9,9 @@ import { addXp } from "../lib/gamification.js";
 import { CintaTitulo, InsigniaNivel } from "../../packages/imperial/src/index.js";
 import "../styles/v16-maquetas.css";
 import "../styles/movil-recursos.css";
+import { useAppAuth } from "../lib/auth.jsx";
+import { useEscritorio } from "../components/progreso/comun.jsx";
+import { TutorEscritorio } from "../components/progreso/TutorEscritorio.jsx";
 
 const LEVELS = ["A1", "A2", "B1", "B2"];
 const TOPICS = [
@@ -57,9 +60,23 @@ function speakEs(text, onStart, onEnd) {
   }
 }
 
+// En ordenador y tableta la conversación se conserva al cambiar de sección, mientras la pestaña siga abierta
+// (solo en sessionStorage y separada por alumno).
+function leerConversacion(clave) {
+  try {
+    const m = JSON.parse(sessionStorage.getItem(clave) || "null");
+    return Array.isArray(m) && m.length > 1 ? m : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function TutorIAPage() {
+  const escritorio = useEscritorio();
+  const { user } = useAppAuth();
+  const claveConv = `ai-espanol:tutor-msgs-${user?.id || user?.email || "local"}`;
   const [level, setLevel] = React.useState(() => localStorage.getItem("ai-espanol:tutor-level") || "A1");
-  const [msgs, setMsgs] = React.useState([SALUDO]);
+  const [msgs, setMsgs] = React.useState(() => (escritorio && leerConversacion(claveConv)) || [SALUDO]);
   const [input, setInput] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [talking, setTalking] = React.useState(false);
@@ -82,6 +99,14 @@ export default function TutorIAPage() {
     if (lista && msgs.length > 1) lista.scrollTo({ top: lista.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
   React.useEffect(() => () => speechSynthesis?.cancel?.(), []);
+
+  React.useEffect(() => {
+    if (!escritorio) return;
+    try {
+      if (msgs.length > 1) sessionStorage.setItem(claveConv, JSON.stringify(msgs.slice(-80)));
+      else sessionStorage.removeItem(claveConv);
+    } catch {}
+  }, [msgs, escritorio, claveConv]);
 
   // Pide la respuesta para una conversación (sin los avisos de error, que no se envían a la IA)
   const pedir = async (conversacion) => {
@@ -133,6 +158,27 @@ export default function TutorIAPage() {
   const vacia = msgs.length === 1 && !busy;
   const agotada = cuota.restantes === 0;
   const estado = listening ? ["escucha", "Te escucho… · 我在听"] : busy ? ["piensa", "Pensando… · 思考中"] : talking ? ["habla", "Hablando… · 说话中"] : ["turno", "Tu turno · 轮到你了"];
+  if (escritorio)
+    return (
+      <LightShell>
+        <TutorEscritorio
+          {...{ level, msgs, input, setInput, busy, talking, listening, listen, send, estado, vacia, agotada, videoRef, listaRef }}
+          niveles={LEVELS}
+          temas={TOPICS}
+          sugerencias={SUGERENCIAS}
+          cambiarNivel={(nivel) => {
+            setLevel(nivel);
+            try {
+              localStorage.setItem("ai-espanol:tutor-level", nivel);
+            } catch {}
+          }}
+          repetir={(texto) => speakEs(texto, () => setTalking(true), () => setTalking(false))}
+          nueva={() => (speechSynthesis?.cancel?.(), setTalking(false), sessionStorage.removeItem("ai-espanol:conv-tutor-ia"), setMsgs([SALUDO]))}
+          errorDe={(m) => <ErrorTutor tipo={m.tipo} dias={diasParaRenovar(cuota)} onReintentar={reintentar} />}
+        />
+      </LightShell>
+    );
+
   return (
     <LightShell>
       <div className="tutor tutor-imp tp-tutor v16-tutor">

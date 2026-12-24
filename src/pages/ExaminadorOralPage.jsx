@@ -8,6 +8,7 @@ import { speak, speakIA } from "../components/lesson/fx.js";
 import { deepseekFetch, isAIAvailable, usoConversacion } from "../lib/deepseekClient.js";
 import { u as useCorrection, C as CorrectionCard } from "../components/CorrectionDisplay.jsx";
 import "../styles/movil-recursos.css";
+import { useEscritorio, Zh } from "../components/progreso/comun.jsx";
 
 const TASKS = {
   A1: {
@@ -75,6 +76,7 @@ function fmt(seg) {
 }
 
 export default function ExaminadorOralPage() {
+  const escritorio = useEscritorio();
   const { correctText, isCorrecting } = useCorrection();
   // Tarea que llega desde un examen o una unidad (?nivel=&tema=&tarea=&puntos=[…])
   const [params] = useSearchParams();
@@ -394,9 +396,75 @@ export default function ExaminadorOralPage() {
 
   const pasoActual = FASES.indexOf(fase);
 
+  // Fase «elegir»: mismas piezas en el teléfono (una columna) y en el ordenador o la tableta (dos columnas)
+  const cuotaIA = (
+    <CuotaIA className="oe-cuota" variante={escritorio ? "linea" : "compacta"} />
+  );
+  const eligeNivel = (
+    <>
+      <h3>Elige tu nivel · 选择你的级别</h3>
+      <div className="oe-levels">
+        {Object.keys(TASKS).map((n) => (
+          <button
+            key={n}
+            className={"oe-level" + (nivel === n ? " on" : "")}
+            aria-pressed={nivel === n}
+            onClick={() => { setNivel(n); setTema(TASKS[n].temas[0]); }}
+          >{n}</button>
+        ))}
+      </div>
+    </>
+  );
+  const ficha = (
+    <div className="tp-eo-ficha">
+      <img src="./mono/serio.webp" alt="" className="tp-eo-mono" />
+      <div>
+        <p className="oe-task"><strong>{tareaExterna || task.tarea}</strong> · {task.zh}</p>
+        <ul className="tp-eo-datos">
+          <li><ClockIcon size={15} aria-hidden="true" /> Preparación {Math.round(prepTiempo / 60) || 1} min · 准备</li>
+          <li><MicIcon size={15} aria-hidden="true" /> Hablas {Math.round(hablaTiempo / 60 * 10) / 10} min · 发言</li>
+          <li><Volume2Icon size={15} aria-hidden="true" /> {task.preguntas} preguntas · 问题</li>
+        </ul>
+      </div>
+    </div>
+  );
+  const eligeTema = (
+    <>
+      <h4>Tema · 话题</h4>
+      <div className="oe-temas">
+        {task.temas.map((t) => (
+          <button key={t} className={"oe-tema" + (tema === t ? " on" : "")} aria-pressed={tema === t} onClick={() => setTema(t)}>{t}</button>
+        ))}
+      </div>
+    </>
+  );
+  const acciones = (
+    <div className="tp-eo-acciones">
+      <label className="oe-toggle tp-eo-interruptor">
+        <input type="checkbox" checked={rapido} onChange={(e) => setRapido(e.target.checked)} />
+        <span className="tp-eo-riel" aria-hidden="true" />
+        <span>
+          Modo rápido · 快速模式
+          <small>{rapido ? "1 min de preparación · 准备1分钟" : "Tiempos oficiales · 官方时间"}</small>
+        </span>
+      </label>
+      <button className="oe-start" onClick={empezar} disabled={cargando}>
+        <PlayIcon size={18} /> {cargando ? "Preparando la tarea… · 正在准备" : "Empezar · 开始"}
+      </button>
+    </div>
+  );
+
   return (
     <LightShell>
-      <div className="ui-page">
+      <div className={escritorio ? "ui-page v3p-oral gm-no-adapt" : "ui-page"}>
+        {escritorio ? (
+          <header className="v3p-titulo">
+            <h1>Examen oral</h1>
+            <p>
+              Prepárate, habla y responde al examinador, con el tiempo del examen. <Zh>限时准备、独白、对话和批改</Zh>
+            </p>
+          </header>
+        ) : (
         <SectionHero
           eyebrow="Examinador oral · 口语考官"
           title="Examen oral"
@@ -404,6 +472,7 @@ export default function ExaminadorOralPage() {
           description="Practica la expresión e interacción orales del examen con un examinador virtual: preparación cronometrada, monólogo, conversación y corrección."
           descriptionZh="用模拟考官练习口语表达与互动：限时准备、独白、对话和批改。"
         />
+        )}
         <ol className="oe-steps tp-eo-pasos" aria-label="Fases del examen · 考试阶段">
           {FASES.map((fase_, indice) => (
             <li key={fase_} className={"oe-step" + (indice <= pasoActual ? " on" : "") + (indice === pasoActual ? " actual" : "")} aria-current={indice === pasoActual ? "step" : undefined}>
@@ -419,48 +488,27 @@ export default function ExaminadorOralPage() {
         <div className="oe-card tp-eo">
           {fase === "elegir" && (
             <div className="oe-elegir">
-              <CuotaIA className="oe-cuota" />
-              <h3>Elige tu nivel · 选择你的级别</h3>
-              <div className="oe-levels">
-                {Object.keys(TASKS).map((n) => (
-                  <button
-                    key={n}
-                    className={"oe-level" + (nivel === n ? " on" : "")}
-                    aria-pressed={nivel === n}
-                    onClick={() => { setNivel(n); setTema(TASKS[n].temas[0]); }}
-                  >{n}</button>
-                ))}
-              </div>
-              <div className="tp-eo-ficha">
-                <img src="./mono/serio.webp" alt="" className="tp-eo-mono" />
-                <div>
-                  <p className="oe-task"><strong>{tareaExterna || task.tarea}</strong> · {task.zh}</p>
-                  <ul className="tp-eo-datos">
-                    <li><ClockIcon size={15} aria-hidden="true" /> Preparación {Math.round(prepTiempo / 60) || 1} min · 准备</li>
-                    <li><MicIcon size={15} aria-hidden="true" /> Hablas {Math.round(hablaTiempo / 60 * 10) / 10} min · 发言</li>
-                    <li><Volume2Icon size={15} aria-hidden="true" /> {task.preguntas} preguntas · 问题</li>
-                  </ul>
-                </div>
-              </div>
-              <h4>Tema · 话题</h4>
-              <div className="oe-temas">
-                {task.temas.map((t) => (
-                  <button key={t} className={"oe-tema" + (tema === t ? " on" : "")} aria-pressed={tema === t} onClick={() => setTema(t)}>{t}</button>
-                ))}
-              </div>
-              <div className="tp-eo-acciones">
-                <label className="oe-toggle tp-eo-interruptor">
-                  <input type="checkbox" checked={rapido} onChange={(e) => setRapido(e.target.checked)} />
-                  <span className="tp-eo-riel" aria-hidden="true" />
-                  <span>
-                    Modo rápido · 快速模式
-                    <small>{rapido ? "1 min de preparación · 准备1分钟" : "Tiempos oficiales · 官方时间"}</small>
-                  </span>
-                </label>
-                <button className="oe-start" onClick={empezar} disabled={cargando}>
-                  <PlayIcon size={18} /> {cargando ? "Preparando la tarea… · 正在准备" : "Empezar · 开始"}
-                </button>
-              </div>
+              {escritorio ? (
+                <>
+                  <div>
+                    {eligeNivel}
+                    {eligeTema}
+                  </div>
+                  <div>
+                    {ficha}
+                    {acciones}
+                    {cuotaIA}
+                  </div>
+                </>
+              ) : (
+                <>
+                  {cuotaIA}
+                  {eligeNivel}
+                  {ficha}
+                  {eligeTema}
+                  {acciones}
+                </>
+              )}
             </div>
           )}
 
