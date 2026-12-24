@@ -51,8 +51,8 @@
 .mk34-en .v21-explica { text-align: left; }
 .mk34-en :is(.v21-explica, .v21-explica span, .tp-acceso-estado) { color: #ddd2bd; }
 .mk34-en .v21-sobre { justify-self: start; }
-.mk34-en .tp-acceso-error { color: #ffe1dc; background: rgba(200, 16, 46, .28); box-shadow: inset 0 0 0 1px rgba(255, 130, 130, .5); }
-.mk34-en .tp-acceso-fallo span { color: inherit; }
+html body .mk34-en .tp-acceso-error, html body .mk34-en .tp-acceso-error :is(p, b, span) { color: #ffe1dc !important; }
+html body .mk34-en .tp-acceso-error { background: rgba(200, 16, 46, .28); box-shadow: inset 0 0 0 1px rgba(255, 130, 130, .5); }
 .mk34-en-nota { margin: 0; padding-top: 18px; display: flex; align-items: center; gap: 12px; border-top: 1px solid rgba(255, 244, 220, .14); font: 500 13px/1.5 var(--im-font-ui); color: #c9bea8; }
 .mk34-en-nota span span { display: block; }
 .mk34-en-nota svg { flex: none; color: #e8c27a; }
