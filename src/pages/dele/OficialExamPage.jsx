@@ -599,7 +599,7 @@ function IaComponent() {
   const [comprobadas, setComprobadas] = React.useState({});
   const [tareaIdx, setTareaIdx] = React.useState({});
   const [actual, setActual] = React.useState(null);
-  const ultimoPase = React.useRef(0);
+  const ultimoPase = React.useRef({});
   const [guia, setGuia] = React.useState({});
   const [temaOral, setTemaOral] = React.useState({});
   const [tiempos, setTiempos] = React.useState({});
@@ -967,10 +967,11 @@ function IaComponent() {
   const proxima = todasPreguntas[lugar + 1];
   const nombreEntrega = modoExamen ? ["Entregar", "交卷"] : ["Corregir", "批改"];
   const anterior = { fin: !previa, onClick: () => previa && irAPregunta(previa.key) };
-  // Un doble toque en «Siguiente» pasaba dos preguntas
+  // Un doble toque en «Siguiente» pasaba dos preguntas. Si entre los dos toques se ha contestado, el segundo es de verdad
   const pasar = (key) => {
-    if (Date.now() - ultimoPase.current < 300) return;
-    ultimoPase.current = Date.now();
+    const { hora, respuestas } = ultimoPase.current;
+    if (respuestas === j && Date.now() - hora < 300) return;
+    ultimoPase.current = { hora: Date.now(), respuestas: j };
     irAPregunta(key);
   };
   const siguiente = proxima
