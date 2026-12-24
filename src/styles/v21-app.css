@@ -3,46 +3,14 @@
 /* Toques: sin destello azul, sin zoom por doble toque, sin seleccionar texto al pulsar botones */
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 a, button, [role="button"], label, summary { touch-action: manipulation; }
-html.es-tactil :is(button, .bottom-nav, .in-mas__item, .side-link) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-/* Sin el «rebote» que arrastra toda la página al final del scroll */
-html, body { overscroll-behavior-y: none; }
-img { -webkit-user-drag: none; }
-
-/* Pulsación: los botones se hunden un poco, como en una app */
-html.es-tactil :is(button, .bottom-nav a, .in-mas__item, .jd-card, .app-vibra):active:not(:disabled) {
+html.es-tactil :is(button, .bottom-nav, .side-link) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html.es-tactil :is(button, .jd-card, .app-vibra):active:not(:disabled) {
   transform: scale(.96);
   transition: transform .08s ease-out;
 }
-.bottom-nav a .in-barra__ic, .bottom-nav button .in-barra__ic { transition: transform .22s cubic-bezier(.34, 1.56, .64, 1); }
-.bottom-nav a.on .in-barra__ic { animation: app-salto .42s cubic-bezier(.34, 1.56, .64, 1); }
-@keyframes app-salto { 0% { transform: scale(.82); } 60% { transform: scale(1.12) translateY(-2px); } 100% { transform: none; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .bottom-nav a.on .in-barra__ic { animation: none !important; }
-}
-
-/* App instalada: la barra superior respeta la muesca del iPhone */
-html.es-app .light-top { padding-top: max(var(--app-top, 0px), env(safe-area-inset-top)); }
-
-/* ---- Aviso «nueva versión» ---- */
-.app-aviso {
-  position: fixed; z-index: 10050; left: 50%; top: calc(12px + env(safe-area-inset-top));
-  transform: translateX(-50%); width: min(92vw, 440px);
-  display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px;
-  border-radius: 18px; border: 1.5px solid #f2c14e;
-  background: linear-gradient(160deg, #c8102e, #8f0c21); color: #fff6dd;
-  box-shadow: 0 14px 34px rgba(60, 8, 16, .45), inset 0 1px 0 rgba(255, 230, 170, .35);
-  font: 600 .9rem/1.2 "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif;
-  animation: app-baja .45s cubic-bezier(.34, 1.4, .64, 1) both;
-}
-.app-aviso span { flex: 1; min-width: 0; }
-.app-aviso small { display: block; opacity: .8; font-weight: 500; }
-.app-aviso__accion {
-  border: 0; border-radius: 12px; padding: 9px 12px; cursor: pointer; font: inherit; font-weight: 800; color: #5a1a08;
-  background: linear-gradient(180deg, #ffe08a, #f2c14e 55%, #c8961e); white-space: nowrap;
-}
-.app-aviso__cerrar { border: 0; background: none; color: inherit; opacity: .75; padding: 6px; cursor: pointer; }
-@keyframes app-baja { from { opacity: 0; transform: translate(-50%, -24px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* Sin el «rebote» que arrastra toda la página al final del scroll */
+html, body { overscroll-behavior-y: none; }
+img { -webkit-user-drag: none; }
 
 /* ---- Tarjeta «Instala la app» en la hoja Más ---- */
 .app-instalar {

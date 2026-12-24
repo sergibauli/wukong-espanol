@@ -1,0 +1,127 @@
+/* ===== v34 · La puerta celestial en relieve (EscenaPuerta) =====
+   --u: lo que mide en pantalla 1 px de la pintura original (1280×720).
+   --cx / --arriba: dónde cae el centro del arco y el borde superior de la pintura. */
+.mk34-puerta {
+  --cielo: #2f4a55;
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none;
+  background: linear-gradient(180deg, #1d323c, #2f4a55 24%, #8c8463 46%, #6d6a60 70%, #1a2027);
+}
+.mk34-puerta i { display: block; }
+.mk34-lente {
+  position: absolute; left: var(--cx); top: calc(var(--arriba) + var(--u) * 400); width: 0; height: 0;
+  perspective: calc(var(--u) * 1400); perspective-origin: 0 0;
+  opacity: 0; transition: opacity .7s ease; /* la escena aparece entera, nunca a trozos */
+}
+.abierta .mk34-lente { opacity: 1; }
+.mk34-camara, .mk34-capa { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.mk34-camara { transform-style: preserve-3d; will-change: transform; }
+/* Cada capa en su propia textura, y todas paralelas: un plano girado aquí dentro partiría a las demás */
+.mk34-capa { will-change: transform, opacity; }
+.mk34-capa > *, .mk34-capa > picture > * { position: absolute; max-width: none; }
+.mk34-capa > picture { position: static; }
+
+/* Mundo: el sol queda justo en el eje, detrás del arco */
+.mk34-mundo img { width: calc(var(--u) * 2560); left: calc(var(--u) * -760); top: calc(var(--u) * -520); -webkit-mask-image: var(--borde); mask-image: var(--borde); --borde: linear-gradient(180deg, transparent, #000 17%); }
+.mk34-mundo-cielo { left: calc(var(--u) * -1400); top: calc(var(--u) * -1300); width: calc(var(--u) * 3400); height: calc(var(--u) * 2300); background: linear-gradient(180deg, #14252c, #48656a 42%, #7d7a66 58%, #39434a); }
+.mk34-sol {
+  left: calc(var(--u) * -260); top: calc(var(--u) * -410); width: calc(var(--u) * 520); height: calc(var(--u) * 520); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 248, 220, .95) 0 4%, rgba(255, 224, 150, .5) 14%, rgba(255, 200, 110, .16) 40%, transparent 68%);
+  animation: mk34-sol 7s ease-in-out infinite;
+}
+@keyframes mk34-sol { 50% { transform: scale(1.1); opacity: .82; } }
+
+.mk34-nubes-tras img { width: calc(var(--u) * 760); top: calc(var(--u) * -110); left: calc(var(--u) * -900); opacity: .85; animation: mk34-deriva 26s ease-in-out infinite alternate; }
+.mk34-nubes-tras img + img { left: calc(var(--u) * 190); top: calc(var(--u) * -80); scale: -1 1; animation-duration: 34s; }
+.mk34-nubes-ante img { width: calc(var(--u) * 720); top: calc(var(--u) * 130); left: calc(var(--u) * -880); animation: mk34-deriva 19s ease-in-out infinite alternate; }
+.mk34-nubes-ante img:nth-child(2) { left: calc(var(--u) * 170); top: calc(var(--u) * 160); scale: -1 1; animation-duration: 23s; }
+.mk34-nubes-ante img:nth-child(3) { width: calc(var(--u) * 1100); left: calc(var(--u) * -560); top: calc(var(--u) * 270); animation-duration: 31s; }
+@keyframes mk34-deriva { from { translate: calc(var(--u) * -26) 0; } to { translate: calc(var(--u) * 26) calc(var(--u) * -8); } }
+
+@media (min-aspect-ratio: 1/1) { .mk34-mundo img { -webkit-mask-composite: source-in; mask-composite: intersect; --borde: linear-gradient(180deg, transparent, #000 17%), linear-gradient(90deg, transparent, #000 12%); } }
+
+/* Puerta y suelo */
+.mk34-arco { width: calc(var(--u) * 1280); left: calc(var(--u) * -640); top: calc(var(--u) * -400); }
+.mk34-suelo { width: calc(var(--u) * 1280); left: calc(var(--u) * -640); top: calc(var(--u) * 120); }
+@media (max-aspect-ratio: 1/1) {
+  .mk34-arco { width: calc(var(--u) * 800); left: calc(var(--u) * -400); }
+  .mk34-mundo img { width: calc(var(--u) * 1280); left: calc(var(--u) * -580); }
+}
+.mk34-farol {
+  left: calc(var(--u) * -150); top: calc(var(--u) * -440); width: calc(var(--u) * 300); height: calc(var(--u) * 300); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 140, .62), rgba(255, 180, 70, .22) 34%, transparent 66%);
+  animation: mk34-farol 4.2s ease-in-out infinite;
+}
+@keyframes mk34-farol { 0%, 100% { opacity: .75; } 38% { opacity: 1; } 46% { opacity: .82; } 60% { opacity: .96; } }
+/* La luz que sale por el arco y se derrama por la losa, en cuanto se abren las hojas */
+.mk34-haz {
+  left: calc(var(--u) * -420); top: calc(var(--u) * 124); width: calc(var(--u) * 840); height: calc(var(--u) * 200);
+  background: linear-gradient(180deg, rgba(255, 226, 150, .8), rgba(255, 200, 110, .22) 60%, transparent);
+  clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%);
+  opacity: .12; transition: opacity 1.8s ease .5s;
+}
+.abierta .mk34-haz { opacity: .72; }
+
+/* Hojas de laca roja con clavos de oro: se abren hacia dentro */
+.mk34-hojas { perspective: calc(var(--u) * 1400); perspective-origin: 0 0; }
+.mk34-hoja {
+  top: calc(var(--u) * -180); width: calc(var(--u) * 121); height: calc(var(--u) * 306);
+  background: linear-gradient(90deg, rgba(30, 0, 6, .55), transparent 14% 84%, rgba(255, 214, 120, .35)), linear-gradient(180deg, #a30f26, #7c0a1c 55%, #4c0510);
+  box-shadow: inset 0 0 0 calc(var(--u) * 3) #d9a032, inset 0 0 0 calc(var(--u) * 5) #5e0614;
+  transition: transform 2.1s cubic-bezier(.6, .02, .2, 1) .8s;
+}
+.mk34-hoja.izq { left: calc(var(--u) * -120); transform-origin: 0 50%; }
+.mk34-hoja.der { left: calc(var(--u) * 0); transform-origin: 100% 50%; }
+.abierta .mk34-hoja.izq { transform: rotateY(74deg); }
+.abierta .mk34-hoja.der { transform: rotateY(-74deg); }
+.mk34-hoja-clavos {
+  position: absolute; inset: calc(var(--u) * 9) calc(var(--u) * 8);
+  background: radial-gradient(circle at 44% 38%, #ffe9a6 0 6%, #dba436 17%, #94600f 27%, rgba(40, 0, 6, .55) 32%, transparent 40%) 0 0 / 20% 11.111%;
+}
+.mk34-hoja-aldaba {
+  position: absolute; top: 47%; width: calc(var(--u) * 26); height: calc(var(--u) * 26); border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff6cf, #f2c14e 38%, #8a5a1e 80%);
+  box-shadow: 0 calc(var(--u) * 13) 0 calc(var(--u) * -4) #0000, 0 0 calc(var(--u) * 6) rgba(0, 0, 0, .6);
+}
+.mk34-hoja-aldaba::after { content: ""; position: absolute; left: 12%; top: 48%; width: 76%; aspect-ratio: 1; border-radius: 50%; border: calc(var(--u) * 2.6) solid #e8b544; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.izq .mk34-hoja-aldaba { right: calc(var(--u) * 10); }
+.der .mk34-hoja-aldaba { left: calc(var(--u) * 10); }
+
+/* Rey Mono: flota y su bastón se mece */
+.mk34-mono-vuelo { left: calc(var(--u) * -92); top: calc(var(--u) * 20); width: calc(var(--u) * 236); height: calc(var(--u) * 186); transform-origin: 40% 60%; }
+.mk34-mono-vuelo img { width: 100%; animation: mk34-flota 4.6s ease-in-out infinite; transform-origin: 40% 70%; filter: drop-shadow(0 calc(var(--u) * 14) calc(var(--u) * 10) rgba(30, 10, 0, .45)); }
+@keyframes mk34-flota { 0%, 100% { transform: translateY(0) rotate(-.8deg); } 50% { transform: translateY(-5%) rotate(1.2deg); } }
+
+.mk34-mota {
+  position: absolute; left: var(--x); top: var(--y); width: var(--g); height: var(--g); border-radius: 50%;
+  background: #ffe9a8; box-shadow: 0 0 8px 2px rgba(255, 210, 110, .55); opacity: 0; animation: mk34-mota var(--t) linear var(--d) infinite;
+}
+@keyframes mk34-mota { 0% { opacity: 0; transform: translate(0, 40px); } 20%, 70% { opacity: .85; } 100% { opacity: 0; transform: translate(34px, -150px); } }
+.mk34-luz {
+  position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(circle at var(--cx) 48%, #fffbe8 0 18%, #ffe9b0 48%, #f6cf7c);
+}
+
+/* ---------- El otro lado: fondo del acceso ---------- */
+.mk34-otro-lado { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: #6f7466; }
+.mk34-otro-pintura { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 30% 40%; animation: mk34-respira-mundo 30s ease-in-out infinite alternate; transform-origin: 30% 26%; }
+@keyframes mk34-respira-mundo { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+.mk34-otro-rayos {
+  position: absolute; left: 29.7%; top: 25.7%; width: 170vmax; height: 170vmax; translate: -50% -50%; opacity: .5;
+  background: repeating-conic-gradient(rgba(255, 236, 180, .32) 0deg 3deg, transparent 6deg 15deg, rgba(255, 236, 180, .16) 18deg 20deg, transparent 23deg 30deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 4%, transparent 62%); mask-image: radial-gradient(closest-side, #000 4%, transparent 62%);
+  animation: mk34-gira 160s linear infinite;
+}
+@keyframes mk34-gira { to { rotate: 360deg; } }
+.mk34-otro-nube { position: absolute; width: max(560px, 62vw); max-width: none; bottom: -9vh; left: -16vw; animation: mk34-otro-nube 38s ease-in-out infinite alternate; }
+.mk34-otro-nube.b { left: auto; right: -18vw; bottom: -12vh; scale: -1 1; animation-duration: 46s; }
+.mk34-otro-nube.c { left: 22vw; bottom: -22vh; animation-duration: 30s; }
+@keyframes mk34-otro-nube { from { transform: translateX(-3vw); } to { transform: translateX(4vw); } }
+.mk34-otro-destello { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, #fffbe8 0 18%, #ffe9b0 48%, #f6cf7c); animation: mk34-disipa .7s cubic-bezier(.3, 0, .3, 1) forwards; }
+@keyframes mk34-disipa { from { opacity: .72; } to { opacity: 0; visibility: hidden; } }
+.llega .mk34-otro-pintura { animation: mk34-respira-mundo 30s ease-in-out infinite alternate, mk34-llega-mundo 1.6s cubic-bezier(.15, .7, .2, 1) backwards; }
+@keyframes mk34-llega-mundo { from { scale: 1.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk34-puerta *, .mk34-otro-lado * { animation: none !important; transition: none !important; }
+  .mk34-mota, .mk34-otro-destello { display: none; }
+}

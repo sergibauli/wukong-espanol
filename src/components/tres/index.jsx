@@ -35,7 +35,6 @@ class Red extends React.Component {
   render() { return this.state.roto ? null : this.props.children; }
 }
 
-/** Envoltorio común de los objetos 3D; los de cada sección lo usan con su propia Pieza (lazy). */
 export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, valores, onPulsar, onPasar, id }) {
   const raiz = React.useRef(null);
   const mando = React.useRef(null);
@@ -67,7 +66,7 @@ export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqu
         if (mando.current?.tecla(e.key)) e.preventDefault();
       }}
     >
-      {alternativa && estado !== "listo" && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
+      {alternativa && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
       {cerca && estado !== "fallo" && (
         <Red alFallar={alFallar}>
           <React.Suspense fallback={null}>

@@ -1,33 +1,9 @@
 import * as React from "react";
-import { Link } from "react-router";
-import { FlameIcon, HeartIcon, ZapIcon } from "lucide-react";
 import { IconoMarco } from "./IconosMarco.jsx";
 import { alternarPlegado, esMac, Ranura } from "./marco.js";
 import { EstadoGuardado } from "../ui/EstadoGuardado.jsx";
 import { Guirnalda } from "../navidad/Guirnalda.jsx";
-import { useGame } from "../../lib/gamification.js";
-import { getStreak } from "../../lib/streak.js";
-
-function Marcador() {
-  const g = useGame();
-  const racha = getStreak();
-  return (
-    <Link to="/mi-dele" className="wkm-marcador" aria-label={`Racha ${racha}, ${g.xp} XP, ${g.hearts} vidas · 连续天数 ${racha}, 生命 ${g.hearts}`}>
-      <span className="racha" title="Racha · 连续天数">
-        <FlameIcon size={17} strokeWidth={2.2} aria-hidden="true" />
-        <b>{racha}</b>
-      </span>
-      <span className="xp" title={`Nivel ${g.level}: ${g.into}/${g.need} XP`}>
-        <ZapIcon size={17} strokeWidth={2.2} aria-hidden="true" />
-        <b>{g.xp}</b>
-      </span>
-      <span className="vidas" title="Vidas · 生命">
-        <HeartIcon size={17} strokeWidth={2.2} aria-hidden="true" />
-        <b>{g.hearts}</b>
-      </span>
-    </Link>
-  );
-}
+import { Marcador } from "./Marcador.jsx";
 
 export function MarcoBarra({ titulo, raiz, onVolver, plegado, onBuscar }) {
   const [es, zh] = titulo;
@@ -57,9 +33,12 @@ export function MarcoBarra({ titulo, raiz, onVolver, plegado, onBuscar }) {
         </p>
       </div>
       <button type="button" className="wkm-buscar" onClick={onBuscar} aria-haspopup="dialog" aria-keyshortcuts={mac ? "Meta+K" : "Control+K"} aria-label="Ir a una sección, unidad o nivel · 搜索">
-        <IconoMarco nombre="buscar" tamano={18} />
+        <span className="wkm-buscar__lupa">
+          <IconoMarco nombre="buscar" tamano={18} />
+        </span>
         <span className="wkm-buscar__texto">
-          Ir a… <span lang="zh">搜索</span>
+          <span className="wkm-buscar__largo">Unidad, juego o nivel</span>
+          <span className="wkm-buscar__corto">Buscar</span> <span lang="zh">搜索</span>
         </span>
         <kbd translate="no">{mac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
