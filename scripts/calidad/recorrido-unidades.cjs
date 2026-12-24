@@ -301,10 +301,12 @@ const PARTES = {
     for (; n < 80; n++) {
       const b = p.locator(".un34u-sala--capa button").filter({ hasText: /Seguir leyendo|Siguiente punto|Siguiente|Marcar/i }).last();
       const antes = await b.innerText().catch(() => "");
-      if (!antes || /Palabras/.test(antes)) break;
+      if (!antes) break;
       await b.click({ timeout: 15000 });
       await espera(p, 450);
+      if ((await p.locator('.un34u-sala--capa[data-sala="palabras"]').count())) break; // ya se ha leído entera
     }
+    if (!(await p.locator('.un34u-sala--capa[data-sala="palabras"]').count())) f.push("al acabar la guía no se pasa a Palabras");
     if (n >= 80) f.push("la guía no llega al final");
     await foto(p, `${t}-guia-fin`);
     decir(t, `guía hasta el final (${n} avances)`, [...f, ...(await repasar(p, ".un34u-sala--capa", tactil))], errores);
