@@ -10,7 +10,7 @@ import { useAltoUtil, useModo } from "../components/voz/useAltoUtil.js";
 import { nivelMicro, useSonando } from "../components/voz/pulso.js";
 import { ActaExamen } from "../components/voz/ActaExamen.jsx";
 import { esLimite } from "../components/voz/limiteIA.js";
-import { CuotaIA, diasParaRenovar, useCuotaIA } from "../components/ui/CuotaIA.jsx";
+import { CuotaIA, useCuotaIA } from "../components/ui/CuotaIA.jsx";
 import { speakIA, stopSpeak } from "../components/lesson/fx.js";
 import { cuotaIA, deepseekFetch, isAIAvailable, usoConversacion } from "../lib/deepseekClient.js";
 import { u as useCorrection } from "../components/CorrectionDisplay.jsx";
@@ -649,7 +649,7 @@ export default function ExaminadorOralPage() {
               <>
                 {agotada && !cargando && (
                   <p className="vz34-e-sincuota" role="status">
-                    <b>No te quedan consultas de IA.</b> Puedes ensayar con tiempo, grabación y preguntas fijas, sin corrección ni nota. Se renuevan en {diasParaRenovar(cuota)} día{diasParaRenovar(cuota) > 1 ? "s" : ""}. <span lang="zh">本周次数已用完：可以计时录音练习，题目固定，没有批改和分数。周一更新。</span>
+                    <b>No te quedan consultas de IA.</b> Puedes ensayar, pero sin corrección ni nota. <span lang="zh">本周次数已用完：可以练习，但没有批改和分数。</span>
                   </p>
                 )}
                 <div className="vz34-e-tiempos" role="group" aria-label="Tiempo · 时间">
@@ -662,7 +662,7 @@ export default function ExaminadorOralPage() {
                 </div>
                 <button type="button" className="vz34-e-si" onClick={alEmpezar} disabled={cargando}>
                   {cargando ? <LoaderIcon size={20} className="gira" aria-hidden="true" /> : <FlameIcon size={20} aria-hidden="true" />}{" "}
-                  {cargando ? "Preparando la tarea" : agotada ? "Ensayar sin corrección" : "Empezar"} <span lang="zh">{cargando ? "正在准备" : agotada ? "练习，不批改" : "开始考试"}</span>
+                  {cargando ? "Preparando la tarea" : agotada ? "Ensayar" : "Empezar"} <span lang="zh">{cargando ? "正在准备" : agotada ? "练习" : "开始考试"}</span>
                 </button>
                 <CuotaIA variante="linea" className="vz34-e-cuota" />
               </>
