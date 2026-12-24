@@ -1,16 +1,24 @@
 ---
 name: desplegar
-description: Compila, publica Wukong Español en GitHub Pages (push a main de sergibauli/wukong-espanol), espera al workflow y pasa una prueba de humo por las rutas principales de la web publicada. Úsala cuando el usuario diga desplegar, publicar, subir o «deploy», o al terminar un bloque de cambios.
+description: Publica Wukong Español en GitHub Pages sin pisar a otras sesiones - une main, compila, envía, espera al despliegue y repasa la web publicada. Úsala cuando el usuario diga desplegar, publicar, subir o «deploy», o al terminar un bloque de cambios que ya haya autorizado publicar.
 ---
 
-# Desplegar AI Español
+# Publicar Wukong Español
 
-1. Comprueba el uso por horas (`get_usage`): despliega siempre antes del 99 %.
-2. Una sola vez: `cd .claude/skills/desplegar/scripts && npm install` (instala puppeteer-core para la prueba de humo; usa el Chrome del sistema).
-3. Ejecuta desde la raíz del repo, con un mensaje que diga qué cambia para el alumno:
+Cada push a `main` publica en https://sergibauli.github.io/wukong-espanol/.
+
+1. Prueba el cambio (skill `probar-wukong`) y haz commit: solo tus ficheros (`git add ruta`, no `git add -A`), con un mensaje que diga qué cambia para el alumno.
+2. Desde la raíz, con las rutas que has tocado:
    ```bash
-   .claude/skills/desplegar/scripts/deploy.sh "v7.x: qué cambia"
+   .claude/skills/desplegar/scripts/deploy.sh unidad=/modulos/modulo-1 dele=/oficial/A2/1
    ```
-   El script compila, hace commit (con la línea Co-Authored-By), push con el token de `gh` del usuario `sergibauli`, espera al workflow y abre cada ruta en la web publicada.
-4. Lee el final: `deploy <sha>: completed success` y `humo OK`. Si alguna ruta sale con `CRASH`, poco texto o errores, arréglala antes de dar el despliegue por bueno.
-5. Si hay audio generándose en segundo plano, no despliegues hasta que termine y se fusionen los índices (skill `voz`), o se subirán MP3 sin índice.
+   El script exige no tener cambios sin guardar, une `origin/main`, compila, pasa `test:sync`, espera a que acabe el despliegue anterior, envía, espera al nuevo y saca capturas y medidas de la web.
+3. Está publicado cuando salen `deploy completed success` y todas las rutas `ok`. Repite además un recorrido real en la web y mira las capturas.
+
+## Ojo
+- Un push nuevo **cancela** el despliegue en marcha: por eso el script espera. No envíes a mano entre medias.
+- Si `main` ha avanzado, se une; nunca `--force`. Si hay conflicto, resuélvelo, vuelve a probar y repite.
+- Al unir trabajo de otros, prueba también lo suyo que comparta ficheros con lo tuyo.
+- Si se está generando audio en segundo plano, espera a que se fusionen los índices (skill `voz`).
+- `gh` solo por `gh api` en las sesiones de la nube: `gh pr` y `gh run` pueden no funcionar.
+- En sesiones de la nube puede haber una rama asignada: respeta sus instrucciones y publica en `main` solo si el usuario lo ha autorizado.
