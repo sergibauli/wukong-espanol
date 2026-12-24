@@ -284,7 +284,7 @@ export async function generateExam(config) {
         ? clase
           ? `Examen · Unidad ${chosen[0].numero} · Clase ${clase}`
           : `Examen · Módulo ${chosen[0].numero}`
-        : `Examen ${niveles.join("–")} · ${chosen.length} módulos`),
+        : `Examen ${niveles.join("–")}`),
     niveles,
     minutos: config.minutos ?? Math.max(10, Math.round(total * 1.2)),
     config: { ...config, seed },

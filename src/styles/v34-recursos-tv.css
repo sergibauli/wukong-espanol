@@ -1,0 +1,163 @@
+/* v34 · TV: «El farol giratorio». Escenario oscuro con el farol (o el vídeo), carril de episodios y hoja de papel con las frases. */
+html body main > .re34-tv { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: radial-gradient(72% 58% at var(--foco, 34% 46%), #56150f 0, #30080c 48%, #180307 100%) !important; }
+.re34-tv { position: relative; display: grid; isolation: isolate; }
+.re34-tv::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; background: rgba(8, 0, 3, .66); transition: opacity .8s; }
+.re34-tv.is-emision::after { opacity: 1; }
+.re34-tv [lang^="zh"] { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+.re34-tv__escena { position: relative; min-width: 0; min-height: 0; }
+.re34-tv .tres-farol { position: absolute; inset: 0; height: 100%; border-radius: 0; cursor: grab; touch-action: pan-y; }
+.re34-tv .tres-farol:active { cursor: grabbing; }
+.re34-tv .tres-farol:focus-visible { outline-offset: -5px; border-radius: 18px; }
+.is-emision .tres-farol { cursor: default; }
+.re34-tv .tres-farol .tres-lienzo { -webkit-mask: linear-gradient(transparent 6px, #000 92px); mask: linear-gradient(transparent 6px, #000 92px); }
+
+.re34-tv__titulo { position: absolute; z-index: 3; inset: 0 0 auto; pointer-events: none; display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; }
+.re34-tv__titulo h1 { font: 700 22px/1.2 Cinzel, "Songti SC", serif; color: #ffe9bd; background: none; }
+.re34-tv__titulo h1 span { margin-left: 6px; font: 500 20px/1.2 var(--kai) !important; color: var(--oro); white-space: nowrap; }
+.re34-tv__titulo p { display: flex; align-items: center; gap: 10px; font-size: 15px; white-space: nowrap; color: var(--claro); }
+.re34-tv__titulo p span { color: var(--suave); }
+.re34-tv__titulo i { width: 96px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #ffd873, var(--oro)) 0 / calc(var(--p) * 100%) 100% no-repeat, rgba(242, 193, 78, .2); transition: background-size .5s var(--curva); }
+.re34-tv__ia { position: absolute; z-index: 5; right: 24px; bottom: 10px; padding: 4px 9px; border-radius: 6px; font-size: 13px; line-height: 1.35; color: #fff1d8; background: rgba(20, 2, 6, .66); pointer-events: none; }
+
+.re34-tv__gira { position: absolute; z-index: 3; top: 54%; display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; color: #ffe0a0; background: rgba(43, 7, 13, .5); cursor: pointer; transition: background .16s, transform .14s var(--curva); }
+.re34-tv__gira.izq { left: 24px; } .re34-tv__gira.der { right: 24px; }
+.re34-tv__gira:active { transform: scale(.92); }
+
+/* la pantalla: encaja en el marco dorado que trae la cara del farol */
+.re34-tv__pantalla { position: absolute; z-index: 4; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+.is-puesta .re34-tv__pantalla { opacity: 1; visibility: visible; transition: opacity .18s; }
+.re34-tv__pantalla video { display: block; width: 100%; height: 100%; object-fit: cover; background: #0d0205; }
+.re34-tv__pantalla video:fullscreen { object-fit: contain; }
+.tres-farol:not(.listo) ~ .re34-tv__pantalla { transform: scale(.42); transition: opacity .2s, transform .34s var(--curva), visibility 0s .34s; box-shadow: 0 0 0 4px var(--oro), 0 0 0 9px #6d0914, 0 20px 60px rgba(0, 0, 0, .6); }
+.is-puesta .tres-farol:not(.listo) ~ .re34-tv__pantalla { transform: none; transition: opacity .2s, transform .34s var(--curva); }
+.re34-tv__carga, .re34-tv__error { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 600; color: #fff1d8; background: rgba(20, 2, 6, .82); pointer-events: none; }
+.re34-tv__carga { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.re34-tv__carga i { width: 18px; height: 18px; border: 2.5px solid rgba(242, 193, 78, .3); border-top-color: var(--oro); border-radius: 50%; animation: re34-tv-vuelta .8s linear infinite; }
+@keyframes re34-tv-vuelta { to { transform: rotate(1turn); } }
+.re34-tv__error { display: grid; justify-items: center; gap: 12px; width: min(300px, 90%); padding: 18px; text-align: center; pointer-events: auto; }
+.re34-tv__error b span { display: block; font-weight: 500; }
+.re34-tv__error button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--oro); border-radius: 10px; font-size: 15px; font-weight: 700; color: #ffe0a0; background: none; cursor: pointer; }
+
+/* carril: la película de la temporada */
+.re34-tv__carril { min-width: 0; }
+.re34-tv__carril ol { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.re34-tv__carril button { display: block; width: 100%; padding: 0; border: 0; text-align: left; color: var(--claro); background: none; cursor: pointer; border-radius: 10px; transition: transform .14s var(--curva); }
+.re34-tv__carril button:active { transform: scale(.96); }
+.re34-tv__mini { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 9px; overflow: hidden; color: var(--suave); background: #1f050a; box-shadow: 0 0 0 1px rgba(242, 193, 78, .22); transition: box-shadow .2s; }
+.re34-tv__mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.62) saturate(.8); transition: filter .4s; }
+.is-vista .re34-tv__mini img, .is-on .re34-tv__mini img { filter: none; }
+.is-cerrada .re34-tv__mini img { filter: brightness(.3) grayscale(1); }
+.re34-tv__mini svg { position: relative; }
+.re34-tv__mini > b { position: absolute; right: 5px; bottom: 7px; padding: 1px 6px; border-radius: 5px; font-size: 13px; line-height: 1.4; font-weight: 600; color: #fff; background: rgba(12, 0, 3, .74); }
+.re34-tv__mini > i { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--oro); transform-origin: 0; }
+.re34-tv__mini > em { position: absolute; left: 5px; top: 5px; display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px; font-style: normal; font-size: 13px; font-weight: 700; color: #3a0a12; background: var(--oro); box-shadow: 0 0 12px 2px rgba(255, 150, 50, .6); }
+.re34-tv__mini > em.is-nuevo { padding: 0 8px; }
+.is-on > .re34-tv__mini { box-shadow: 0 0 0 3px var(--oro), 0 0 22px rgba(255, 160, 60, .4); }
+.re34-tv__pie { display: block; margin-top: 8px; font-size: 14px; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+.re34-tv__pie small { display: block; font-size: 13px; font-weight: 500; color: var(--suave); }
+.is-on > .re34-tv__pie { color: #ffe0a0; }
+
+/* hoja del episodio */
+.re34-tv__panel { min-width: 0; min-height: 0; }
+.re34-tv__ficha h2 { font: 700 23px/1.25 var(--letra); background: none; text-wrap: balance; }
+.re34-tv__ficha h2 svg { display: inline; vertical-align: -3px; color: var(--jade); }
+.re34-tv__ficha h2 span { font-size: 17px; font-weight: 600; white-space: nowrap; }
+.re34-tv__mandos { display: grid; gap: 8px; margin-top: 14px; }
+.re34-tv__mandos .re34-principal { position: relative; width: 100%; overflow: hidden; }
+.re34-tv__siguiente > :not(i) { position: relative; }
+.re34-tv__siguiente b { min-width: 30px; font-variant-numeric: tabular-nums; }
+.re34-tv__siguiente > i { position: absolute; inset: 0; background: rgba(255, 246, 214, .6); transform-origin: 0; transition: transform 1s linear; }
+.re34-tv__otros { display: flex; flex-wrap: wrap; gap: 8px; }
+.re34-tv__otros:empty { display: none; }
+.re34-tv__otros button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--hilo-papel); border-radius: 11px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--tinta); background: none; cursor: pointer; transition: transform .14s var(--curva), background .16s; }
+.re34-tv__otros button:active { transform: scale(.97); }
+.re34-tv__fila { display: flex; gap: 8px; }
+.re34-tv__fila .re34-principal { flex: 1; }
+.re34-tv__redondo { flex: none; display: grid; place-items: center; width: 52px; min-height: 50px; border: 1.5px solid var(--hilo-papel); border-radius: 12px; color: var(--tinta); background: none; cursor: pointer; transition: transform .14s var(--curva), background .16s; }
+.re34-tv__redondo:active { transform: scale(.95); }
+.re34-tv__redondo:disabled { opacity: .45; }
+.re34-tv__cerrado { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 14px; border-radius: 12px; font-weight: 600; background: rgba(107, 74, 48, .13); }
+.re34-tv__cerrado svg { flex: none; }
+.re34-tv__cerrado span span { display: block; font-weight: 500; }
+.re34-tv__resumen { margin-top: 14px !important; font: 400 16px/1.5 var(--lectura); }
+.re34-tv__resumen span { display: block; margin-top: 4px; font-size: 14.5px; }
+.re34-tv__lectura { outline: none; }
+.re34-tv__lectura h3 { font: 700 16px/1.3 var(--letra); background: none; }
+.re34-tv__lectura h3 span { font-weight: 500; }
+.re34-tv__frases { margin: 6px 0 0 !important; }
+.re34-tv__frases button { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: center; width: 100%; min-height: 56px; padding: 8px 10px; border: 0; border-radius: 10px; text-align: left; color: var(--tinta); background: none; cursor: pointer; transition: background .16s, transform .14s var(--curva); }
+.re34-tv__frases button:active { transform: scale(.985); }
+.re34-tv__frases svg { color: var(--laca); }
+.re34-tv__frases span { font: 500 17px/1.35 var(--lectura); }
+.re34-tv__frases small { display: block; font-size: 14.5px; font-weight: 400; color: var(--tinta-2); }
+.re34-tv__frases .is-suena { background: var(--laca); color: #fff4da; }
+.re34-tv__frases .is-suena :is(svg, small) { color: #ffdf9c; }
+.re34-tv__serie p { margin-top: 6px; font: 400 15px/1.5 var(--lectura); }
+.re34-tv__serie p span { display: block; font-size: 14px; }
+@media (hover: hover) { .re34-tv__frases button:hover:not(.is-suena),   .re34-tv__otros button:hover, .re34-tv__redondo:hover { background: rgba(143, 12, 33, .08); } .re34-tv__gira:hover { background: rgba(143, 12, 33, .75); } }
+
+/* sin 3D (o mientras llega): misma cámara en CSS */
+.re34-tv__plano, .re34-tv__mundo { position: absolute; inset: 0; }
+.re34-tv__plano { filter: brightness(var(--luz)); }
+.re34-tv__plano::before { content: ""; position: absolute; inset: 0; background: radial-gradient(48% 40% at 50% 40%, rgba(196, 44, 14, .62), rgba(150, 30, 10, .3) 60%, transparent), radial-gradient(46% 11% at 50% 86%, rgba(214, 72, 16, .55), transparent); }
+.re34-tv__mundo > span { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transition: transform .5s var(--curva); }
+.re34-tv__mundo i { position: absolute; backface-visibility: hidden; background: #2a0f18 center / cover; }
+.re34-tv__mundo i { display: grid; place-items: center; color: #e0a53c; }
+.re34-tv__mundo b { position: absolute; display: grid; place-items: center; border-radius: 50%; color: #4a0a10; background: radial-gradient(circle at 35% 25%, #ffe9a8, #eeb544 55%, #a8741c); box-shadow: 0 2px 4px rgba(20, 0, 4, .5); }
+.re34-tv__plano > img { position: absolute; left: 50%; top: 50%; max-width: none; }
+
+@media (min-width: 768px) {
+  .re34-tv { height: var(--alto); min-height: 600px; }
+  .re34-tv__panel { display: flex; flex-direction: column; color: var(--tinta); background: linear-gradient(180deg, #fdf6e6, var(--papel) 30%, #f6e8ca); border-radius: 20px; box-shadow: 0 24px 60px rgba(16, 0, 4, .45), inset 0 1px 0 #fff; overflow: hidden; }
+  .re34-tv__ficha { padding: 22px 24px 16px; }
+  .re34-tv__ficha h2 { color: var(--laca); } .re34-tv__ficha h2 span { color: var(--tinta-2); }
+  .re34-tv__resumen span { color: var(--tinta-2); }
+  .re34-tv__lectura { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 14px 20px; border-top: 1px solid var(--hilo-papel); scrollbar-width: thin; scrollbar-color: rgba(143, 12, 33, .35) transparent; }
+  .re34-tv__lectura h3, .re34-tv__serie p { padding: 0 10px; }
+  .re34-tv__lectura h3 { color: var(--laca); } .re34-tv__lectura h3 span, .re34-tv__serie p span { color: var(--tinta-2); }
+  .re34-tv__panel:has(.re34-tv__cerrado) { align-self: start; }
+  .re34-tv .re34-tv__lectura > .re34-tv__serie:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .re34-tv__serie { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hilo-papel); }
+}
+@media (min-width: 1024px) {
+  .re34-tv { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) clamp(350px, 30vw, 430px); }
+  .re34-tv__titulo { padding: 22px 28px 4px 32px; } .re34-tv__escena { grid-area: 1 / 1; } .re34-tv__carril { grid-area: 2 / 1; padding: 6px 28px 18px 28px; } .re34-tv__panel { grid-area: 1 / 2 / 3; margin: 18px 22px 18px 0; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .re34-tv { --foco: 50% 28%; grid-template-rows: minmax(0, 1.5fr) auto minmax(0, 1fr); }
+  .re34-tv__titulo { padding: 16px 22px 0; }
+  .re34-tv__carril { padding: 4px 20px 16px; } .re34-tv__panel { margin: 0 20px 20px; }
+  .re34-tv__ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: center; }
+  .re34-tv__mandos { margin-top: 0; } .re34-tv__resumen { grid-column: 1 / -1; }
+  .re34-tv__frases { display: grid; grid-template-columns: 1fr 1fr; }
+}
+/* móvil: farol o vídeo arriba, la acción y el carril a la vista, y las frases al bajar */
+@media (max-width: 767px) {
+  .re34-tv { grid-template-columns: minmax(0, 1fr); }
+  .re34-tv { --foco: 50% 26%; }
+  .re34-tv__escena { height: clamp(300px, calc(var(--alto) - 316px), 480px); }
+  .re34-tv__titulo { flex-wrap: wrap; justify-content: flex-start; padding: 10px 14px 0; gap: 2px 10px; }
+  .re34-tv__titulo h1 { display: contents; font-size: 18px; } .re34-tv__titulo h1 span { margin: 0; font-size: 17px !important; }
+  .re34-tv__titulo p { margin-left: auto; font-size: 14px; gap: 7px; } .re34-tv__titulo i { width: 44px; }
+  .re34-tv__panel { display: contents; }
+  .re34-tv__ficha { order: 1; padding: 0 14px; } .re34-tv__carril { order: 2; } .re34-tv__lectura { order: 3; }
+  .re34-tv__ficha h2 { font-size: 19px; color: #ffe9bd; } .re34-tv__ficha h2 span { font-size: 16px; color: var(--suave); } .re34-tv__ficha h2 svg { color: var(--oro); }
+  .re34-tv__mandos { margin-top: 9px; }
+  .re34-tv :is(.re34-tv__otros button, .re34-tv__redondo) { color: var(--claro); border-color: var(--hilo); }
+  .re34-tv__cerrado { background: rgba(242, 193, 78, .1); }
+  .re34-tv__resumen { display: none; }
+  .re34-tv__carril { padding-top: 16px; }
+  .re34-tv__carril ol { grid-auto-columns: 128px; overflow-x: auto; padding: 3px 14px 6px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .re34-tv__carril ol::-webkit-scrollbar { display: none; }
+  .re34-tv__lectura { margin: 14px 12px 18px; padding: 16px 8px; border-radius: 18px; color: var(--tinta); background: linear-gradient(180deg, #fdf6e6, var(--papel) 30%, #f6e8ca); }
+  .re34-tv__lectura h3, .re34-tv__serie p { padding: 0 10px; } .re34-tv__lectura h3 { color: var(--laca); } .re34-tv__lectura h3 span, .re34-tv__serie p span { color: var(--tinta-2); }
+  .re34-tv__serie { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hilo-papel); }
+  .re34-tv__ia { right: 10px; bottom: 4px; }
+  .re34-tv__gira { width: 44px; height: 44px; top: 56%; } .re34-tv__gira.izq { left: 6px; } .re34-tv__gira.der { right: 6px; }
+}
+@media (min-width: 1024px) and (max-width: 1380px) { .re34-tv__titulo h1 { font-size: 19px; } }
+@media (max-width: 380px) { .re34-tv__titulo h1 { font-size: 16.5px; } }
+@media (max-width: 767px) { .re34-tv .re34-tv__lectura > .re34-tv__serie:first-child { margin-top: 0; padding-top: 0; border-top: 0; } }
+
+/* foco: anillo doble, dorado sobre lo oscuro y granate sobre el papel */
+.re34-tv :is(.re34-tv__panel, .re34-tv__lectura, .re34-tv__frases) :is(button, a):focus-visible { outline: 3px solid #7d0c1c; outline-offset: 2px; box-shadow: 0 0 0 2px #fff6e0, 0 0 0 7px #f2c14e; }

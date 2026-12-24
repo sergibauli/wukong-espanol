@@ -38,14 +38,6 @@ html.wk-navidad .wkm-marca__sello::after { width: 26px; height: 23px; top: -12px
 .nv-boton .nv-aviso-botones a:hover { background: rgba(255, 246, 220, .18); }
 @keyframes nv-baja { from { opacity: 0; transform: translateY(-6px); } }
 
-/* Teléfono: pastilla sobre la barra inferior; el aviso completo solo al tocarla */
-.nv-pastilla { position: fixed; z-index: 62; left: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); display: flex; align-items: center; border-radius: 99px; color: #fff6dc;
-  background: #8f0c21; border: 1px solid rgba(242, 193, 78, .7); box-shadow: 0 6px 16px rgba(20, 0, 4, .4); font: 700 13px/1 var(--ui-font, "Plus Jakarta Sans", system-ui, sans-serif); }
-.nv-pastilla button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px 0 14px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.nv-pastilla button > svg { transform: rotate(180deg); }
-.nv-pastilla__cerrar { min-width: 40px; justify-content: center; padding: 0 !important; }
-.nv-pastilla button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; border-radius: 99px; }
-
 /* Aviso de Navidad */
 .nv-aviso {
   position: fixed; z-index: 62; right: 18px; bottom: 22px; width: min(380px, calc(100vw - 32px));
@@ -89,4 +81,4 @@ html.wk-navidad .wkm-marca__sello::after { width: 26px; height: 23px; top: -12px
 @media (prefers-reduced-motion: reduce) {
   .nv-bombilla, .nv-aviso, .nv-aviso-arbol { animation: none; }
 }
-@media print { .nv-nieve, .nv-guirnalda, .nv-aviso, .nv-pastilla { display: none !important; } }
+@media print { .nv-nieve, .nv-guirnalda, .nv-aviso { display: none !important; } }
