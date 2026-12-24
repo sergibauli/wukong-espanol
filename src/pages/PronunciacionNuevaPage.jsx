@@ -127,9 +127,11 @@ export default function PronunciacionNuevaPage() {
     if (ok && p.kind !== "silaba") perfecta(p.es);
     return true;
   };
-  const toma = React.useRef(0);
+  const toma = React.useRef(0), dichos = React.useRef(new Set()); // pasos que se han dicho de verdad al micrófono: sin ellos no hay fuegos artificiales
+  React.useEffect(() => dichos.current.clear(), [silaba]);
   const mic = useGrabadora((nueva) => {
     setMia(nueva);
+    dichos.current.add(paso.es);
     const d = diagnosticar({ analisis: nueva.analisis, modelo, paso, familia });
     if (d.tono === "bien") sfx("ok"), anotar(paso.es, "micro");
     if (d.tono === "arregla") anotar(paso.es, false);
@@ -332,10 +334,10 @@ export default function PronunciacionNuevaPage() {
   const toca = ocupado ? "hablar" : cumbre ? "" : !escuchado && !mia && !mic.aviso ? "escuchar" : !mia ? "hablar" : tono === "bien" ? "seguir" : resultado?.tono === "arregla" && comparado ? "hablar" : comparado ? "decidir" : "comparar";
   const salir = () => { callar(); if (window.history.state?.idx > 0) ir(-1); else ir("/ruta"); };
   const escuchadas = UNICAS.filter((s) => oidas.has(s)).length, totalDominadas = UNICAS.filter((s) => dominadas.has(s)).length;
-  const suelto = paso.kind !== "silaba";
+  const suelto = paso.kind !== "silaba" && !cumbre; // al final vuelve la sílaba, tallada
 
   return createPortal(
-    <div ref={raiz} className={`ve35 gm-no-adapt es-${paso.kind}${grabando ? " is-grabando" : ""}${hoja === "sonidos" ? " en-mapa" : ""}${cumbre && aciertos / total >= 0.7 ? " es-noche" : ""}`} data-modo={modo} data-tono={tono || undefined}>
+    <div ref={raiz} className={`ve35 gm-no-adapt es-${cumbre ? "silaba" : paso.kind}${grabando ? " is-grabando" : ""}${hoja === "sonidos" ? " en-mapa" : ""}${cumbre ? " es-final" : ""}${cumbre && aciertos / total >= 0.7 ? " es-noche" : ""}`} data-modo={modo} data-tono={tono || undefined}>
       <div className="ve35-cielo" aria-hidden="true" />
       <header className="ve35-viga">
         <button type="button" className="ve35-salir" onClick={salir} aria-label="Salir · 退出"><LogOutIcon size={21} aria-hidden="true" /> {!movil && <span>Salir <Zh>退出</Zh></span>}</button>
@@ -353,7 +355,7 @@ export default function PronunciacionNuevaPage() {
       </header>
 
       <main className="ve35-valle">
-        <Escena modelo={modelo} mia={mia?.analisis || null} suena={suena} audioMio={audioMio} grabando={grabando} vivo={mic.vivo} tono={tono} senal={resultado?.senal} golpes={/^r/.test(familia.id)} una={paso.kind === "silaba" && !/^r/.test(familia.id)} quieto={quieto} luces={totalDominadas} mapa={hoja === "sonidos"} cumbre={cumbre && aciertos / total >= 0.7} pie={`Montañas de voz. ${modelo ? "La línea de oro es el modelo." : ""} ${mia ? "La roca es tu voz." : ""} · 声音山脉`} />
+        <Escena modelo={modelo} mia={mia?.analisis || null} suena={suena} audioMio={audioMio} grabando={grabando} vivo={mic.vivo} tono={tono} senal={resultado?.senal} golpes={/^r/.test(familia.id)} una={paso.kind === "silaba" && !/^r/.test(familia.id)} quieto={quieto} luces={totalDominadas} mapa={hoja === "sonidos"} cumbre={cumbre && aciertos / total >= 0.7} fuegos={dichos.current.size >= total / 2} pie={`Montañas de voz. ${modelo ? "La línea de oro es el modelo." : ""} ${mia ? "La roca es tu voz." : ""} · 声音山脉`} />
         <div className="ve35-cabeza">
           <Boca3D familia={familia.id} silaba={silaba.s} texto={voz.texto} toma={voz.toma} plano={modo === "pc" ? "busto" : "boca"} entrada={yaEntro ? "nada" : undefined} onPulsar={verBoca} onSilaba={(d) => { const n = familia.silabas.length; elegir(familia, familia.silabas[(lugar + d + n) % n]); }} onMomento={setMomento} />
         </div>
@@ -361,7 +363,7 @@ export default function PronunciacionNuevaPage() {
           {suelto ? (
             <h2 key={paso.es} style={{ "--n": Math.max(5, paso.es.length) }} lang="es" translate="no"><Resaltar texto={paso.kind === "palabra" ? cortable(paso.es) : paso.es} silaba={silaba.s} /></h2>
           ) : (
-            <h2 key={paso.es} className={familia.id === "vocales" ? "es-vocal" : undefined} style={{ "--l": anchoDe(silaba.s) }} lang="es" translate="no"><i className={/^h/.test(silaba.s) ? "is-muda" : ""}>{partes(silaba.s)[0]}</i><em>{partes(silaba.s)[1]}</em></h2>
+            <h2 key={cumbre ? "cumbre" : paso.es} className={familia.id === "vocales" ? "es-vocal" : undefined} style={{ "--l": anchoDe(silaba.s) }} lang="es" translate="no"><i className={/^h/.test(silaba.s) ? "is-muda" : ""}>{partes(silaba.s)[0]}</i><em>{partes(silaba.s)[1]}</em></h2>
           )}
           {suelto && <p lang="zh-Hans">{paso.zh}</p>}
           {dominadas.has(silaba.s) && !suelto && <Sello quieto={!cumbre} propio={propias.has(silaba.s)} />}
@@ -374,7 +376,7 @@ export default function PronunciacionNuevaPage() {
           </p>
         )}
         {cumbre ? (
-          <Cumbre silaba={silaba} aciertos={aciertos} total={total} dominada={aciertos / total >= 0.7} propia={reconocidos < aciertos} siguiente={proxima.silaba.s} onSiguiente={() => elegir(proxima.familia, proxima.silaba)} onRepetir={() => (setResultados({}), irA(0))} />
+          <Cumbre silaba={silaba} aciertos={aciertos} total={total} dominada={aciertos / total >= 0.7} propia={reconocidos < aciertos} siguiente={proxima.silaba.s} onSiguiente={() => elegir(proxima.familia, proxima.silaba)} onRepetir={() => (dichos.current.clear(), setResultados({}), irA(0))} />
         ) : (
           <Tablilla familia={familia} silaba={silaba} paso={paso} momento={momento} decide={toca === "decidir"} aviso={mic.aviso || (mudo ? MUDO : null)} sinVoz={!micro || negado} resultado={ocupado ? null : fiesta ? FIESTA : resultado} oido={oido} repasar={[true, "micro"].includes(resultados[paso.es])} onBoca={verBoca} onBien={suenaIgual} onEntiende={hayReconocimiento() && !reconoceALaVez() && !oido ? seMeEntiende : null} />
         )}
