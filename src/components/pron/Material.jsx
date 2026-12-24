@@ -58,13 +58,14 @@ export function Material({ familia, silaba, voz, perfectas, conConsejo, onPracti
 
 function Lista({ tipo, items, silaba, voz, perfectas, onPracticar }) {
   const { addFavorite, removeFavorite, isFavorite } = useFavorites();
+  const [abierta, setAbierta] = React.useState(items[0]?.es); // solo la fila tocada enseña todas sus acciones
   return (
     <ul className={`vz34-pr-lista is-${tipo}`}>
       {items.map(({ es, zh }) => {
         const fav = isFavorite(es);
         return (
-          <li key={es} className={voz.texto === es ? "is-sonando" : ""}>
-            <button type="button" className="vz34-pr-oir" onClick={() => voz.hablar(es, 0.9)} aria-label={`Escuchar «${es}» · 听`}>
+          <li key={es} className={`${voz.texto === es ? "is-sonando" : ""}${abierta === es ? " is-abierta" : ""}`}>
+            <button type="button" className="vz34-pr-oir" onClick={() => (setAbierta(es), voz.hablar(es, 0.9))} aria-label={`Escuchar «${es}» · 听`}>
               <Volume2Icon size={18} aria-hidden="true" />
               <span>
                 <b lang="es">
@@ -75,16 +76,16 @@ function Lista({ tipo, items, silaba, voz, perfectas, onPracticar }) {
               {perfectas.has(es) && <Sello texto="好" quieto />}
             </button>
             <span className="vz34-pr-botones">
-              <button type="button" onClick={() => voz.hablar(es, 0.55)} aria-label={`Lento «${es}» · 慢速`} title="Lento · 慢速">
+              <button type="button" className="is-extra" onClick={() => voz.hablar(es, 0.55)} aria-label={`Lento «${es}» · 慢速`} title="Lento · 慢速">
                 <SnailIcon size={19} aria-hidden="true" />
               </button>
               {tipo !== "textos" && (
-                <button type="button" onClick={() => onPracticar({ es, zh }, tipo === "frases" ? "frase" : "palabra")} aria-label={`Decir «${es}» · 跟读`} title="Decirlo · 跟读">
+                <button type="button" className="is-decir" onClick={() => onPracticar({ es, zh }, tipo === "frases" ? "frase" : "palabra")} aria-label={`Decir «${es}» · 跟读`} title="Decirlo · 跟读">
                   <MicIcon size={19} aria-hidden="true" />
                 </button>
               )}
               {tipo === "palabras" && (
-                <button type="button" className={fav ? "is-fav" : ""} onClick={() => (fav ? removeFavorite(es) : addFavorite(es, zh, `Pronunciación · ${silaba.s}`, "A1-B2"))} aria-label="Favorito · 收藏" aria-pressed={fav} title="Favorito · 收藏">
+                <button type="button" className={`is-extra${fav ? " is-fav" : ""}`} onClick={() => (fav ? removeFavorite(es) : addFavorite(es, zh, `Pronunciación · ${silaba.s}`, "A1-B2"))} aria-label="Favorito · 收藏" aria-pressed={fav} title="Favorito · 收藏">
                   <HeartIcon size={19} fill={fav ? "currentColor" : "none"} aria-hidden="true" />
                 </button>
               )}

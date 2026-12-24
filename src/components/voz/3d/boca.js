@@ -651,7 +651,7 @@ export default async function crearBoca(vista, ini) {
 
   function encuadrar() {
     // lo que hay que ver, en unidades: el busto entero o de la nariz a la garganta, con sitio para el aire
-    const A = { x: 4.2, y: 2.2, w: 27, h: 36.5 }, busto = v.plano === "busto", C = busto ? { x: 7.6, y: 1.6, w: 27.5, h: 28.5 } : { x: 9.0, y: 0.2, w: 21, h: 17.6 } /* la cara acaba antes del 64 % del ancho: el resto es de la sílaba */;
+    const A = { x: 4.2, y: 2.2, w: 27, h: 36.5 }, busto = v.plano === "busto", C = busto ? { x: 7.6, y: 1.6, w: 27.5, h: 28.5 } : { x: 6.4, y: 0.6, w: 17.5, h: 17.5 };
     const alto = (q) => Math.max(q.h, q.w / asp), e = suave(tramo(entra, 1.15, 2.6)), z = zoom.x * 0.85, tan = Math.tan((camara.fov * Math.PI) / 360);
     const h = mezcla(alto(A), alto(C), e) * (1 - (busto ? 0.42 : 0.3) * zoom.x), cx = mezcla(mezcla(A.x, C.x, e), foco[0], z), cy = mezcla(mezcla(A.y, C.y, e), foco[1], z), D = h / 2 / tan, al = 0.1 + alza.x;
     camara.position.set(cx, cy + Math.sin(al) * D, Math.cos(al) * D);
@@ -737,7 +737,7 @@ export default async function crearBoca(vista, ini) {
       }
       luzG += (amp * (modo === "voz" ? 0.5 + voz : 1) - luzG) * Math.min(1, dt * 14);
       garganta.intensity = luzG * 46; garganta.position.set(0.3, -5.2, 1.9);
-      const toca = f.toca, luz = !toca ? 0 : modo === "reposo" ? 0.55 : act && !e.antes ? (f.aire === "vibra" || f.aire === "toque" ? e.golpe ** 3 : e.cerrado || f.aire !== "cierre" ? 1 : 0.1) : 0;
+      const toca = f.toca, luz = !toca ? 0 : modo === "reposo" ? 0.9 : act && !e.antes ? (f.aire === "vibra" || f.aire === "toque" ? e.golpe ** 3 : e.cerrado || f.aire !== "cierre" ? 1 : 0.1) : 0;
       if (Math.abs(luz - luzP) > 0.01) { luzP += (luz - luzP) * (quieto ? 1 : Math.min(1, dt * 18)); vivo = vivo || !quieto; } else luzP = luz;
       if (toca) { brillo.position.set(toca[0], toca[1], 0.5); punto.position.set(toca[0], toca[1], 1.3); }
       const tam = (1.5 + 0.8 * luzP) * (1 - 0.25 * zoom.x);

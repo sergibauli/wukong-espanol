@@ -7,3 +7,8 @@
 - Vocales: familia propia en `datos.js`, audio sacado de «sa, se, si, so, su» con `scripts/vocales-pron.py`. Las claves guardadas no cambian.
 - Arte: `scripts/valle-arte/LEEME.md`. Palabras dudosas ya cambiadas: `docs/pronunciacion-palabras-por-cambiar.md`.
 - Pruebas: en DEV, `window.__valle` y `window.__roto`. Si el servidor de Vite ya estaba abierto al añadir archivos a `public/`, reinícialo.
+- Al grabar (`is-grabando`) el valle se apaga (`uNoche` 0,8) y solo brilla la montaña del alumno (`uFoco`). Al terminar, el «eco»: el mono recorre la cresta del modelo y la del alumno, y si hay algo que arreglar se para donde más se separan (`distinto()`, `baliza()`).
+- El mono anda a su paso (`paseo` en `Escena.jsx`, 2 s por cresta): no lo ates al tiempo del audio, una sílaba dura menos de medio segundo.
+- Las letras se balancean, nunca dan la vuelta: del revés, una «b» se lee «d».
+- Tableta y móvil: la boca va en un medallón (`.ve35-cabeza` redonda, plano «boca» en `boca.js`).
+- Fuegos artificiales solo si al menos la mitad de los pasos se dijeron al micrófono (`dichos`).

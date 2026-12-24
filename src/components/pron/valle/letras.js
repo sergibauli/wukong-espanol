@@ -76,9 +76,9 @@ export class Letras {
     this.lista.forEach((l, i) => {
       const s = Math.max(0, this.nace - 0.05 - i * 0.085) / 0.8, cae = s >= 1 ? 0 : Math.pow(2, -8 * s) * Math.cos(s * 9), g = l.g, giro = Math.max(0, Math.min(1, (this.vuelta - i * 0.1) / 1.1)), ge = 1 - (1 - giro) ** 3;
       const viva = l.parte === "marca" || (l.parte === "I" && /en-(contacto|suelta)/.test(en)) || (l.parte === "EM" && /en-vocal/.test(en)) ? 1 : 0, uv = l.m.material.uniforms.uViva; uv.value += (viva - uv.value) * k(12);
-      const salto = Math.sin(Math.PI * giro) * 0.08 + v * 0.05 * (1 + Math.sin(t * 11 + i * 1.7)) + uv.value * (l.parte === "marca" ? 0 : 0.03);
+      const salto = Math.sin(Math.PI * giro) * 0.13 + v * 0.05 * (1 + Math.sin(t * 11 + i * 1.7)) + uv.value * (l.parte === "marca" ? 0 : 0.03);
       g.position.set(l.x, l.y + l.fs * (cae * 1.1 + salto + Math.sin(t * 0.9 + i * 0.8) * 0.008), uv.value * (l.parte === "marca" ? 0.04 : 0.12) * l.fs);
-      g.rotation.set(-cae * 1.5 + 0.1 + mira.y * 0.14, Math.sin(t * 0.55 + i * 0.35) * 0.16 - 0.24 + mira.x * 0.26 + ge * Math.PI * 2 * (giro < 1 ? 1 : 0), cae * 0.35 * (i % 2 ? 1 : -1) + (mal ? Math.sin(t * 34 + i) * 0.03 * Math.exp(-this.vuelta) : 0));
+      g.rotation.set(-cae * 1.5 + 0.1 + mira.y * 0.14, Math.sin(t * 0.55 + i * 0.35) * 0.16 - 0.24 + mira.x * 0.26 + Math.sin(giro * Math.PI * 3) * (1 - ge) * 0.62, /* balanceo: del revés, una «b» se lee «d» */ cae * 0.35 * (i % 2 ? 1 : -1) + (mal ? Math.sin(t * 34 + i) * 0.03 * Math.exp(-this.vuelta) : 0));
       g.scale.setScalar(l.fs * (1 + v * 0.055)); l.m.material.uniforms.uAlfa.value = l.muda ? 0.38 : 1; g.visible = s > 0;
     });
   }
