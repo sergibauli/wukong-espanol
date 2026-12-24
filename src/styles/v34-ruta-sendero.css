@@ -61,7 +61,7 @@ html .rt22 .ruta-main.mr-on .ruta-unit:not(:first-of-type), html .cam-ruta.rt22 
 }
 
 /* Examen: el pabellón conserva color aunque esté cerrado y pisa la explanada (sin niebla que lo despegue) */
-.rt22 .ruta-main .rp-cofre.ex-bloqueado .rp-templo { filter: saturate(.72) brightness(.94) drop-shadow(0 6px 3px rgba(20, 10, 24, .4)) !important; }
+.rt22 .ruta-main .rp-cofre.ex-bloqueado .rp-templo { filter: grayscale(1) sepia(.22) brightness(1.1) contrast(.95) drop-shadow(0 6px 3px rgba(20, 10, 24, .4)) !important; }
 .rt22 .ruta-main .rp-cofre.ex-bloqueado .rp-cofre-cartel { filter: none; }
 .rt22 .ruta-main .ruta-camino .rp-cofre .rp-moneda::after { content: none; }
 

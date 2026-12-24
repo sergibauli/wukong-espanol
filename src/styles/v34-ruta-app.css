@@ -178,3 +178,20 @@ html:is(.lp-abierta, .en-juego:not(.hay-jeu)) .rt34-muelle { display: none; }
 }
 /* Web estrecha fuera del modo app: la navegación antigua es más alta */
 html:not(.app-nativa) .rt34-muelle { --rt34-pie: 92px; }
+
+/* Teléfono: la barra de niveles se queda siempre a la vista; la placa de la unidad forma parte del mapa */
+@media (max-width: 767px) {
+  .rt34-barra { position: sticky; top: 0; z-index: 9; }
+  html.app-nativa .rt34-barra { top: var(--ap-barra-alto); }
+  html .rt22 .ruta-main.mr-on .ruta-unit .ru-estandarte, html.app-nativa .rt22 .ruta-main.mr-on .ruta-unit .ru-estandarte { position: relative; top: 0 !important; }
+}
+.cam-ruta .cam-barra { background: #3a0a12; }
+/* Entre la barra de la app y la de niveles no asoma el mapa */
+.cam-ruta .cam-barra::before { content: ""; position: absolute; z-index: -1; left: -14px; right: -14px; top: -10px; height: 30px; background: linear-gradient(180deg, #3a0a12 10px, transparent); pointer-events: none; }
+.rt34-muelle__clase small { white-space: nowrap; }
+.rt34-muelle__clase small svg { display: inline-block; vertical-align: -2px; }
+/* «Mi clase» a un lado: en el centro tapaba las paradas */
+.rt34-volver { justify-items: end; padding-right: 18px; }
+.rt34-cartel em { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 5px; font: 800 14px/1.2 var(--rt34-ui); color: #a50f28; }
+.rt34-cartel em i { font-style: normal; font-weight: 600; }
+.rt34-cartel em svg { rotate: -90deg; }

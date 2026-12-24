@@ -13,6 +13,26 @@ import { SelloPasaporte, FiltroTinta } from "./SelloPasaporte.jsx";
 // v30 · Panel de la Ruta en tableta y ordenador: una sola hoja con lo que toca ahora, la meta de hoy, los retos y el
 // pasaporte resumido (el libro completo se abre aparte). En tableta vertical se pliega en un muelle al pie del mapa.
 
+// Cuánto del mapa ha recuperado el color: la misma vista en tinta y, encima, en color hasta donde ha llegado el alumno
+export function MapaColor({ nivel, hechas, total }) {
+  const pct = total ? (hechas / total) * 100 : 0;
+  const vista = (tono) => `${import.meta.env.BASE_URL}theme/ruta/mundo/mini-${nivel}-${tono}.webp`;
+  return (
+    <figure className="rt34-mapa" style={{ "--pct": `${pct >= 100 ? 110 : Math.max(9, pct)}%` }}>
+      <img src={vista("tinta")} alt="" />
+      <img src={vista("color")} alt="" className="color" />
+      <figcaption>
+        <b>
+          Tu mapa en color <span lang="zh">点亮地图</span>
+        </b>
+        <em>
+          {hechas}/{total} <span lang="zh">课</span>
+        </em>
+      </figcaption>
+    </figure>
+  );
+}
+
 function Siguiente({ actual, cargando, onEmpezar }) {
   if (!actual)
     return (
@@ -204,7 +224,7 @@ function PasaporteAbierto({ nivel, region, sellos, game, onCerrar }) {
   );
 }
 
-export function PanelViaje({ actual, cargando, onEmpezar, game, retos, sellos, totalSellos, sellosGanados, nivel, region }) {
+export function PanelViaje({ clasesHechas, clasesTotal, actual, cargando, onEmpezar, game, retos, sellos, totalSellos, sellosGanados, nivel, region }) {
   const [abierto, setAbierto] = React.useState(false); // muelle de la tableta vertical desplegado
   const [libro, setLibro] = React.useState(false);
   const raiz = React.useRef(null);
@@ -225,6 +245,7 @@ export function PanelViaje({ actual, cargando, onEmpezar, game, retos, sellos, t
     <aside ref={raiz} className={`cam-panel ${abierto ? "abierto" : ""}`} aria-label="Tu viaje de hoy · 今日旅程">
       <FiltroTinta />
       <div className="cam-hoja" id="cam-hoja">
+        <MapaColor nivel={nivel} hechas={clasesHechas} total={clasesTotal} />
         <Siguiente actual={actual} cargando={cargando} onEmpezar={onEmpezar} />
         <Meta game={game} />
         <Retos retos={retos} />

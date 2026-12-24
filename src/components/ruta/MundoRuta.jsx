@@ -191,7 +191,7 @@ export function TintaRuta({ nivel, ancla, clave }) {
       </div>
       <i className="rt34-papel__color" style={{ height: y ?? 0 }} />
       <i className="rt34-papel__resto" style={{ top: y ?? 0 }} />
-      {y != null && <span className="rt34-papel__borde" style={{ transform: `translateY(${y}px)` }} />}
+      {y != null && <span className="rt34-papel__borde" style={{ transform: `translateY(${y}px)`, "--frente": `url("${recurso("tinta-frente.webp")}")` }} />}
     </div>
   );
 }

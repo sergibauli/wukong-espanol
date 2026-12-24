@@ -82,7 +82,7 @@ function CaraSello({ id }) {
   );
 }
 
-export function Celebracion({ tipo = "clase", n = 1, lugar, saliendo = false, titulo, tituloZh, hechas, total, numero, parada }) {
+export function Celebracion({ tipo = "clase", n = 1, lugar, saliendo = false, titulo, tituloZh, hechas, total, numero, parada, palabras = [] }) {
   const id = React.useId().replace(/:/g, "");
   const esUnidad = tipo === "unidad";
   const [quieto] = React.useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -198,6 +198,15 @@ export function Celebracion({ tipo = "clase", n = 1, lugar, saliendo = false, ti
                 <em>
                   {titulo} {tituloZh && <i lang="zh-CN">{tituloZh}</i>}
                 </em>
+              )}
+              {palabras.length > 0 && (
+                <span className="rt34-f-palabras">
+                  {palabras.map((p) => (
+                    <span key={p.id || p.espanol}>
+                      <b>{p.espanol}</b> <i lang="zh-CN">{p.chino}</i>
+                    </span>
+                  ))}
+                </span>
               )}
               {conCuenta && (
                 <span className="rt34-f-cuenta">

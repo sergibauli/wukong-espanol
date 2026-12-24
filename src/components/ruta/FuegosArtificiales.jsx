@@ -66,7 +66,7 @@ export function FuegosArtificiales({ nivel = "clase", destino = null, onFin }) {
     const guion =
       nivel === "unidad"
         ? [640, 900, 1150, 1400, 1700, 2000, 2300, 2600, 2900, 3150, 3210, 3270, 3340]
-        : [640, 820, 1050, 1300, 1550, 1800];
+        : [760, 1250, 1750];
     const cohetes = [];
     const chispas = [];
     const destellos = [];
@@ -246,7 +246,7 @@ export function FuegosArtificiales({ nivel = "clase", destino = null, onFin }) {
         }
         const f = destello.vida / destello.vidaMax;
         const radio = destello.radio * (1.2 - f * 0.6);
-        ctx.globalAlpha = f * 0.75;
+        ctx.globalAlpha = f * 0.3;
         ctx.drawImage(resplandores[destello.paleta], destello.x - radio, destello.y - radio, radio * 2, radio * 2);
       }
 

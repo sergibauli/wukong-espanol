@@ -174,6 +174,7 @@ export default function RutaPage() {
   const [hoja, setHoja] = React.useState(null); // «dia» | «indice»
   const cerrarHoja = React.useCallback(() => setHoja(null), []);
   const currentRef = React.useRef(null);
+  const encuadrarRef = React.useRef(null); // coloca la clase actual en pantalla
   const fiestaRef = React.useRef(null);
   const mainRef = React.useRef(null);
   const director = React.useRef(null);
@@ -245,7 +246,11 @@ export default function RutaPage() {
   React.useEffect(() => {
     if (!idFiesta) return undefined;
     const cambiar = (cambios) => setFiesta((actual) => (actual?.id === idFiesta ? { ...actual, ...cambios } : actual));
-    const acabar = () => setFiesta((actual) => (actual?.id === idFiesta ? null : actual));
+    const acabar = () => {
+      setFiesta((actual) => (actual?.id === idFiesta ? null : actual));
+      // Ya sin celebración, la clase nueva queda encuadrada como al entrar
+      setTimeout(() => director.current?.medirEnReposo(() => encuadrarRef.current?.()), 120);
+    };
     if (fiestaSaltada) {
       const fin = setTimeout(acabar, 2600);
       return () => clearTimeout(fin);
@@ -296,21 +301,23 @@ export default function RutaPage() {
       // y se centra la clase actual entre ella y el muelle.
       const unidad = nodo.closest(".ruta-unit");
       const placa = unidad.querySelector(".ru-estandarte");
-      const techo = parseFloat(getComputedStyle(placa).top) || 80;
+      // En el teléfono lo fijo es la barra de niveles; en pantallas anchas, la placa de la unidad se pega debajo
+      const techo = techoRuta(placa);
       const muelle = document.querySelector(".cam-muelle, .rt34-muelle");
       const suelo = window.innerHeight - (muelle?.offsetHeight ? window.innerHeight - muelle.getBoundingClientRect().top + 8 : 16);
       const rN = nodo.getBoundingClientRect();
-      // Primera unidad del nivel: si la clase ya se ve entera, la pantalla se queda arriba, con los niveles a la vista
-      if (!amplio && window.scrollY < 4 && rN.bottom + 60 <= suelo) return;
       const aUnidad = unidad.getBoundingClientRect().top - techo;
       const cabe = rN.bottom - aUnidad + 70 <= suelo;
       // Si el examen queda cortado por abajo, se gasta el aire que hay entre la placa y la primera parada
-      const primera = Math.min(...[...unidad.querySelectorAll(".rp-parada .rp-moneda, .rt34-cartel")].slice(0, 2).map((el) => el.getBoundingClientRect().top)) - aUnidad;
+      const primera = Math.min(...[...unidad.querySelectorAll(".rp-parada .rp-moneda, .rt34-cartel")].map((el) => el.getBoundingClientRect().top)) - aUnidad;
       const final = (unidad.querySelector(".rp-cofre-premio, .rp-cofre-cartel")?.getBoundingClientRect().bottom ?? 0) - aUnidad;
-      const aire = Math.max(0, Math.min(final + 48 - suelo, primera - techo - placa.offsetHeight - 14));
-      const destinoY = cabe ? aUnidad + aire : (rN.top + rN.bottom) / 2 - (techo + placa.offsetHeight + suelo) / 2;
+      const falta = final + 48 - suelo;
+      // En el teléfono la placa se va con el mapa: o se ve entera o no se ve, nunca a medio cortar
+      const aire = Math.max(0, amplio ? Math.min(falta, primera - techo - placa.offsetHeight - 26) : falta > 0 ? Math.min(Math.max(falta, placa.offsetHeight + 26), primera - techo - 12) : 0);
+      const destinoY = cabe ? aUnidad + aire : (rN.top + rN.bottom) / 2 - (techo + (amplio ? placa.offsetHeight : 0) + suelo) / 2;
       if (suave || Math.abs(destinoY) > 12) window.scrollBy({ top: destinoY, behavior: suave && !sinMovimiento() ? "smooth" : "instant" });
     };
+    encuadrarRef.current = encuadrar;
     // v27 · Se mide con los tableros en su postura de reposo y luego la cámara vuela: acercamiento a la clase actual
     // al cargar, vuelo desde lo alto al cambiar de nivel
     const temporizador = setTimeout(() => {
@@ -386,6 +393,22 @@ export default function RutaPage() {
   }, [negada]);
 
   // Lección `index` de la clase `clase`: solo con el contenido de esa clase
+  // Lo que se acaba de aprender: las primeras palabras de la clase, para el rollo de la celebración
+  const [palabras, setPalabras] = React.useState([]);
+  const claveFiesta = fiesta && !fiesta.unidad ? `${fiesta.numero}-${fiesta.n}` : null;
+  React.useEffect(() => {
+    if (!claveFiesta) return undefined;
+    let vivo = true;
+    const [numero, n] = claveFiesta.split("-").map(Number);
+    loadModule(numero)
+      .then((unidad) => vivo && setPalabras((moduloDeClase(unidad, n).vocabulario || []).slice(0, 3)))
+      .catch(() => {});
+    return () => {
+      vivo = false;
+      setPalabras([]);
+    };
+  }, [claveFiesta]);
+
   const start = async (numero, clase, index) => {
     setLoading(true);
     const [unidad, plus] = await Promise.all([loadModule(numero), loadModulePlus(numero)]);
@@ -422,7 +445,7 @@ export default function RutaPage() {
     const ir = (behavior) => {
       const unidad = document.getElementById(`ruta-u${numero}`);
       if (!unidad) return;
-      const techo = parseFloat(getComputedStyle(unidad.querySelector(".ru-estandarte")).top) || 80;
+      const techo = techoRuta(unidad.querySelector(".ru-estandarte"));
       window.scrollTo({ top: Math.max(0, window.scrollY + unidad.getBoundingClientRect().top - techo), behavior });
     };
     const cerca = Math.abs(document.getElementById(`ruta-u${numero}`)?.getBoundingClientRect().top ?? 0) < window.innerHeight * 2.5;
@@ -430,7 +453,7 @@ export default function RutaPage() {
     if (!cerca) [120, 420].forEach((ms) => setTimeout(() => ir("instant"), ms));
   };
   const nivelMarcado = transicion?.destino || lv.key;
-  const tamanoMono = esMovil ? 90 : 140;
+  const tamanoMono = esMovil ? 78 : 150;
   // El nivel (map-XX) y el momento del día van en .ruta-main: el CSS los lee de ahí en vez de con :has()
   const momento = momentoRuta();
   const progresoModulos = getModuleProgress();
@@ -482,6 +505,7 @@ export default function RutaPage() {
             const pts = puntosCamino(idx, paradas, forma);
             const alcanzada = unlocked(idx, 1);
             const alto = ARRIBA + paradas * FILA + 78;
+            const vista = alcanzada ? "color" : "tinta";
             const cam = camaraBase(alto, esMovil); // postura de reposo del tablero 3D (el director la anima)
             const cartel = (x, y, alza = 0, extra = null) => ({ "data-gx": x, "data-gy": y, "data-alza": alza, style: { ...extra, transform: transformCartel(cam, x, y, "centro", alza) } });
             const enFiesta = fiesta?.numero === numero;
@@ -516,6 +540,7 @@ export default function RutaPage() {
                 <header className="ru-estandarte" style={{ "--c": paisaje.c, "--d": paisaje.d }}>
                   <span className="ru-paisaje" aria-hidden="true">
                     <PaisajeBanda tipo={paisaje.tipo} semilla={numero} />
+                    <img className="rt34-vista" src={`${BASE_URL}theme/ruta/mundo/mini-${lv.key}-${vista}.webp`} alt="" loading="lazy" decoding="async" style={{ "--corte": `${(numero * 37) % 100}%` }} />
                   </span>
                   <span className="ru-medallon">
                     <Moneda tamano={esMovil ? 46 : 68} tono="oro" brillo={alcanzada}>
@@ -598,7 +623,7 @@ export default function RutaPage() {
                           {...cartel(pts[i][0], pts[i][1], esMovil ? 8 : 10)}
                           ref={esLaDeFiesta ? fiestaRef : isCurrent ? currentRef : null}
                         >
-                          {isCurrent && <CartelClase clase={clase} titulo={titulo} total={LESSONS_PER_MODULE} x={pts[i][0]} antes={pts[i - 1]?.[0]} movil={!amplio} onClick={abrir} />}
+                          {isCurrent && <CartelClase clase={clase} titulo={titulo} x={pts[i][0]} antes={pts[i - 1]?.[0]} movil={!amplio} onClick={abrir} />}
                           {isCurrent && (
                             <span className="md-haz" aria-hidden="true" />
                           )}
@@ -773,6 +798,8 @@ export default function RutaPage() {
 
         {amplio ? (
           <PanelViaje
+            clasesHechas={resumenNivel(lv).hechas}
+            clasesTotal={resumenNivel(lv).total}
             nivel={lv.key}
             region={REGION[lv.key]}
             game={game}
@@ -807,6 +834,7 @@ export default function RutaPage() {
           lugar={`${STOP[fiesta.numero]?.ciudad} · ${STOP[fiesta.numero]?.lugar} ${STOP[fiesta.numero]?.ciudadZh}·${STOP[fiesta.numero]?.lugarZh}`}
           saliendo={fiesta.fase === "viaje"}
           numero={fiesta.numero}
+          palabras={palabras}
           parada={STOP[fiesta.numero]}
           hechas={progresos[fiesta.numero]?.completadas}
           total={progresos[fiesta.numero]?.total}
@@ -820,6 +848,12 @@ export default function RutaPage() {
   );
 }
 
+// Alto de lo que queda fijo arriba: la barra de niveles en el teléfono, la placa de la unidad en pantallas anchas
+function techoRuta(placa) {
+  const barra = document.querySelector(".rt34-barra");
+  return barra ? (parseFloat(getComputedStyle(barra).top) || 0) + barra.offsetHeight + 8 : parseFloat(getComputedStyle(placa).top) || 80;
+}
+
 // v27 · Rey Mono: siempre junto a la clase actual, en el lado CONTRARIO al que sigue el camino (nunca tapa la
 // siguiente parada ni el botón Empezar) y mirando a la moneda
 function reposoMono(actual, siguiente, tamano, movil) {
@@ -828,7 +862,8 @@ function reposoMono(actual, siguiente, tamano, movil) {
   // En el móvil no hay margen fuera del carril: si no cabe, se queda del lado de dentro, a la altura de la moneda
   const holgura = movil ? 8 : 150;
   if (x - tamano * 0.45 < -holgura || x + tamano * 0.45 > ANCHO_CARRIL + holgura) {
-    return [actual[0] - lado * tamano * 0.8, actual[1] + tamano * 0.42];
+    // En el móvil sube un poco: por debajo está ya la siguiente clase
+    return movil ? [actual[0] - lado * tamano * 1.04, actual[1] - tamano * 0.3] : [actual[0] - lado * tamano * 0.8, actual[1] + tamano * 0.42];
   }
   return [x, actual[1] + tamano * 0.1];
 }

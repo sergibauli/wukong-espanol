@@ -275,7 +275,7 @@ export function VolverAClase({ objetivo, clave, onVolver }) {
   );
 }
 
-export function CartelClase({ clase, titulo, total, x, antes, movil, onClick }) {
+export function CartelClase({ clase, titulo, x, antes, movil, onClick }) {
   // En el teléfono el muelle ya dice qué clase es: aquí basta con señalar el sitio
   if (movil) {
     return (
@@ -293,9 +293,9 @@ export function CartelClase({ clase, titulo, total, x, antes, movil, onClick }) 
     <button type="button" className={`rt34-cartel ${lado < 0 ? "izq" : "der"}`} onClick={onClick} tabIndex={-1} aria-hidden="true" style={{ "--fuera": `${Math.round(lado * desvio)}px` }}>
       <b>{clase.titulo || titulo}</b>
       <span lang="zh">{clase.tituloChino}</span>
-      <small>
-        <span className="rt34-junto">{clase.hechas ? `${clase.hechas} de ${total} lecciones` : `${total} lecciones`}</span> · <span className="rt34-junto">~{clase.minutos || 50} min</span>
-      </small>
+      <em>
+        <small>~{clase.minutos || 50} min</small> · Ver la clase <i lang="zh">查看</i> <ChevronDownIcon size={15} strokeWidth={3} aria-hidden="true" />
+      </em>
     </button>
   );
 }
