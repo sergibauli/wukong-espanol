@@ -91,6 +91,16 @@ export const DISPOSICIONES = [
       // capa 2: la cumbrera
       ...fila(2, 0, [6, 8]),
     ],
+    // La misma puerta, más alta y estrecha (40 fichas también), para pantallas en vertical: no se tumba, sigue de pie
+    vertical: [
+      ...fila(0, 0, rango(0, 8)),
+      ...fila(0, 2, rango(0, 8)),
+      ...rango(4, 12).flatMap((y) => fila(0, y, [0, 2, 6, 8])),
+      ...fila(1, 0, rango(1, 7)),
+      ...fila(1, 5, [1, 7]),
+      ...fila(1, 10, [1, 7]),
+      ...fila(2, 0, [3, 5]),
+    ],
   },
   {
     id: "tortuga",
@@ -165,10 +175,10 @@ export function disposicion(id) {
   return DISPOSICIONES.find((d) => d.id === id) || DISPOSICIONES[0];
 }
 
-/** Normaliza (mín. x/y = 0) y, si se pide, gira 90° (intercambia x e y). */
+/** Normaliza (mín. x/y = 0) y, si se pide, usa la variante vertical o gira 90° (intercambia x e y). */
 export function posicionesDe(disp, girar = false) {
-  let ps = disp.fichas.map((f, i) => ({ ...f, id: i }));
-  if (girar) ps = ps.map((p) => ({ ...p, x: p.y, y: p.x }));
+  let ps = ((girar && disp.vertical) || disp.fichas).map((f, i) => ({ ...f, id: i }));
+  if (girar && !disp.vertical) ps = ps.map((p) => ({ ...p, x: p.y, y: p.x }));
   const minX = Math.min(...ps.map((p) => p.x));
   const minY = Math.min(...ps.map((p) => p.y));
   return ps.map((p) => ({ ...p, x: p.x - minX, y: p.y - minY }));
@@ -204,6 +214,8 @@ export function libres(vivas) {
 
 // ---------------------------------------------------------------- Parejas
 const claveTexto = (t) => limpiar(t).toLowerCase();
+/** Texto sin signos, puntos suspensivos ni paréntesis: «Soy…» y «Soy» son lo mismo para quien mira la mesa. */
+export const textoPelado = (t) => limpiar(String(t ?? "").replace(/[（(].*?[)）]/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ")).toLowerCase() || claveTexto(t);
 
 // Términos de gramática (metalenguaje) y traducciones con notas: solo si no hay nada mejor
 const METALENGUAJE = new Set(
@@ -229,7 +241,9 @@ export function emparejan(f1, f2, conjunto) {
 const PRONOMBRES = /^\s*[•·\-]?\s*(yo|tú|él\/ella\/usted|él\/ella|nosotros\/as|nosotros|vosotros\/as|vosotros|ellos\/ellas\/ustedes|ellos\/as|ellos\/ellas)\s*[:→=]?\s*([a-záéíóúüñ*]+(?: [a-záéíóúüñ*]+)?)\s*(?:$|[=(（,·]|\s-\s)/i;
 const ARTICULO = /^(el|la|los|las|un|una|unos|unas)\s+([a-záéíóúüñ]+)$/i;
 
-/** Todas las parejas candidatas de un contenido de juego (unidad o clase). */
+const PRONOMBRES_ZH = { yo: "我", tú: "你", "él/ella/usted": "他 / 她 / 您", "él/ella": "他 / 她", "nosotros/as": "我们", nosotros: "我们", "vosotros/as": "你们", vosotros: "你们", "ellos/ellas/ustedes": "他们 / 她们 / 您们", "ellos/as": "他们 / 她们", "ellos/ellas": "他们 / 她们" };
+
+/** Todas las parejas candidatas de un contenido de juego (unidad o clase). `zh`: traducción de las que son español-español. */
 export function candidatas(c) {
   const out = [];
   const vistos = new Set();
@@ -245,13 +259,15 @@ export function candidatas(c) {
   const cortoEs = (t, max = 20) => t && t.length <= max && !tieneChino(t);
   const cortoZh = (t, max = 9) => t && t.length <= max && tieneChino(t);
 
+  const traduccion = new Map(lista(c?.vocabulario).map((v) => [claveTexto(v.espanol), limpiar(v.chino).split(/[;；]/)[0].trim()]));
+
   // Vocabulario: palabra ↔ traducción; y artículo ↔ sustantivo
   for (const v of lista(c?.vocabulario)) {
     const es = limpiar(v.espanol);
     const zh = limpiar(v.chino).split(/[;；]/)[0].trim();
     if (cortoEs(es, 18) && cortoZh(zh)) add("vocab", es, "es", zh, "zh", { origen: es });
     const m = es.match(ARTICULO);
-    if (m) add("art", m[1].toLowerCase(), "es", m[2], "es", { origen: es });
+    if (m) add("art", m[1].toLowerCase(), "es", m[2], "es", { origen: es, zh });
   }
   // Ejercicios «emparejar»
   for (const e of lista(c?.ejercicios?.emparejar))
@@ -260,7 +276,7 @@ export function candidatas(c) {
       const de = limpiar(p.derecha);
       if (!cortoEs(iz, 18)) continue;
       if (cortoZh(de)) add("frase", iz, "es", de, "zh", { origen: iz });
-      else if (cortoEs(de, 18)) add("rel", iz, "es", de, "es", { origen: iz });
+      else if (cortoEs(de, 18)) add("rel", iz, "es", de, "es", { origen: iz, zh: [traduccion.get(claveTexto(iz)), traduccion.get(claveTexto(de))].filter(Boolean).join(" · ") });
     }
   // Teoría: «• expresión = traducción» (en descripcionChino) y conjugaciones «yo hablo»
   for (const t of lista(c?.teoria)) {
@@ -276,12 +292,12 @@ export function candidatas(c) {
       if (!m || /-\s*$/.test(m[2])) continue;
       const forma = m[2].replace(/\*/g, "").toLowerCase();
       if (forma.length < 2 || /^(habl|com|viv)$/.test(forma)) continue;
-      add("conj", m[1].toLowerCase(), "es", forma, "es");
+      add("conj", m[1].toLowerCase(), "es", forma, "es", { zh: `${PRONOMBRES_ZH[m[1].toLowerCase()] || ""} · 动词变位` });
     }
     // Ejemplos de pregunta y respuesta: «—¿Dónde vives? —Vivo en Madrid.»
     for (const ej of lista(t?.ejemplos)) {
       const m = limpiar(ej?.espanol).match(/^—?\s*(¿[^?]+\?)\s*—\s*(.+)$/);
-      if (m && m[1].length <= 22 && m[2].length <= 22) add("qa", m[1], "es", m[2], "es");
+      if (m && m[1].length <= 22 && m[2].length <= 22) add("qa", m[1], "es", m[2], "es", { zh: limpiar(ej?.chino) });
     }
   }
   // Diálogos: pregunta seguida de su respuesta
@@ -290,7 +306,7 @@ export function candidatas(c) {
     for (let i = 0; i + 1 < ls.length; i++) {
       const q = limpiar(ls[i]?.texto);
       const r = limpiar(ls[i + 1]?.texto);
-      if (/^¿[^?]+\?$/.test(q) && q.length <= 22 && r && r.length <= 22 && !r.includes("?") && !tieneChino(r)) add("qa", q, "es", r, "es");
+      if (/^¿[^?]+\?$/.test(q) && q.length <= 22 && r && r.length <= 22 && !r.includes("?") && !tieneChino(r)) add("qa", q, "es", r, "es", { zh: [ls[i]?.traduccion, ls[i + 1]?.traduccion].map(limpiar).filter(Boolean).join(" ") });
     }
   }
   return out;
@@ -299,10 +315,15 @@ export function candidatas(c) {
 /**
  * Elige `n` parejas para la partida: mezcla gramática (hasta ~40 %) con palabras y expresiones;
  * si la clase tiene pocas, repite parejas (son intercambiables por texto). `extra` = vocabulario
- * de respaldo cuando la clase casi no tiene contenido.
+ * de respaldo cuando la clase casi no tiene contenido. `cabeTexto(t, lang)`: si el texto se lee bien en una ficha
+ * de esta pantalla; las parejas que no caben se dejan fuera si quedan bastantes de las otras. Tampoco salen a la vez dos
+ * parejas con un texto casi idéntico («我是» y «我是…»), salvo que la unidad no dé para más.
  */
-export function elegirParejas(c, n, rnd = Math.random, extra = []) {
-  const todas = candidatas(c);
+export function elegirParejas(c, n, rnd = Math.random, extra = [], cabeTexto = () => true) {
+  let todas = candidatas(c);
+  const cabe = ({ t, lang }) => cabeTexto(t, lang);
+  const cortas = todas.filter((p) => cabe(p.a) && cabe(p.b));
+  if (cortas.length >= n * 0.7) todas = cortas;
   const porTipo = (k) => barajar(todas.filter((p) => p.kind === k), rnd);
   const tope = { conj: 4, art: 3, qa: 3, rel: 3 };
   const gram = [];
@@ -310,13 +331,19 @@ export function elegirParejas(c, n, rnd = Math.random, extra = []) {
   const elegidas = [];
   const usados = new Set();
   const lado = new Set(); // evita dos parejas distintas con el mismo texto en una ficha (salvo intercambiables)
+  const pelados = new Set();
+  let estricto = true;
+  // El artículo y el pronombre se repiten a propósito: de esas parejas solo cuenta el otro lado
+  const distintivos = (p) => (p.kind === "art" || p.kind === "conj" ? [p.b] : [p.a, p.b]).map((x) => textoPelado(x.t));
   const tomar = (p) => {
-    if (elegidas.length >= n) return;
+    if (elegidas.length >= n || elegidas.includes(p)) return;
     if (p.origen && usados.has(p.origen)) return;
+    if (estricto && distintivos(p).some((t) => pelados.has(t))) return;
     const ka = claveTexto(p.a.t);
     const kb = claveTexto(p.b.t);
     if (p.kind !== "art" && p.kind !== "conj" && (lado.has(ka) || lado.has(kb))) return;
     elegidas.push(p);
+    distintivos(p).forEach((t) => pelados.add(t));
     if (p.origen) usados.add(p.origen);
     if (p.kind !== "art" && p.kind !== "conj") {
       lado.add(ka);
@@ -327,6 +354,11 @@ export function elegirParejas(c, n, rnd = Math.random, extra = []) {
   barajar(buenas(gram), rnd).slice(0, Math.round(n * 0.4)).forEach(tomar);
   buenas([...porTipo("vocab"), ...porTipo("frase")]).forEach(tomar);
   buenas(gram).forEach(tomar);
+  // Unidad con muy pocas palabras: entonces sí se admiten textos parecidos
+  if (elegidas.length < Math.ceil(n / 2)) {
+    estricto = false;
+    buenas([...porTipo("vocab"), ...porTipo("frase"), ...gram]).forEach(tomar);
+  }
   // Si aún faltan, primero repite buenas antes de recurrir a las flojas
   if (elegidas.length < Math.ceil(n / 3)) [...porTipo("vocab"), ...porTipo("frase"), ...gram].forEach(tomar);
   // Muy poco contenido: completa con vocabulario de respaldo
