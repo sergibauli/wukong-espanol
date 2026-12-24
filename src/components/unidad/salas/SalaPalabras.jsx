@@ -8,8 +8,8 @@ import { emojiDe, sinArticulo } from "../emojiPalabra.js";
 import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
 import { PieSala, Segmentos } from "./PieSala.jsx";
 
-function Dibujo({ palabra, size }) {
-  const emoji = emojiDe(palabra);
+function Dibujo({ palabra, zh, size }) {
+  const emoji = emojiDe(palabra, zh);
   return emoji ? (
     <span className="un34u-carta__dibujo">
       <Emoji3D emoji={emoji} size={size} />
@@ -29,7 +29,7 @@ function Carta({ v, i, total, girada, verZh, onTocar, onGirar, viva }) {
           <em>
             {i + 1}/{total}
           </em>
-          <Dibujo palabra={v.espanol} size={viva === "grande" ? 132 : 112} />
+          <Dibujo palabra={v.espanol} zh={v.chino} size={viva === "grande" ? 132 : 112} />
           <b>{v.espanol}</b>
           {verZh && <small lang="zh">{v.chino}</small>}
           <span className="un34u-carta__pista" aria-hidden="true">
@@ -153,7 +153,7 @@ function Fila({ v, activa, conEjemplo, onElegir }) {
           onElegir?.();
         }}
       >
-        <Dibujo palabra={v.espanol} size={40} />
+        <Dibujo palabra={v.espanol} zh={v.chino} size={40} />
         <span>
           <b>{v.espanol}</b>
           <small className="zhx" lang="zh">

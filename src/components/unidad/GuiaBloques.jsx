@@ -92,9 +92,9 @@ function Altavoz() {
 }
 
 // «cansado/a», «terraza / balcón»: vale el dibujo de cualquiera de sus formas
-const dibujoDe = (x) => {
+const dibujoDe = (x, zh) => {
   const w = sinParentesis(x.term);
-  for (const v of [w, ...w.split(/\s+\/\s+/), w.replace(/\/\p{L}+/gu, "")]) if (emojiDe(v)) return emojiDe(v);
+  for (const v of [w, ...w.split(/\s+\/\s+/), w.replace(/\/\p{L}+/gu, "")]) if (emojiDe(v, zh)) return emojiDe(v, zh);
   return null;
 };
 
@@ -106,8 +106,7 @@ function FichaVocab({ x, tr, i, placa }) {
   const color = colorDe(x);
   const palabra = sinParentesis(x.term);
   const notas = [...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => m[1]).filter((n) => n.toLowerCase() !== palabra.toLowerCase());
-  // «ratón» es también el animal: sin el chino del aparato (鼠标), no se enseña el de ordenador
-  const emoji = /^ratón$/i.test(palabra) && tr && !tr.includes("鼠标") ? null : dibujoDe(x);
+  const emoji = dibujoDe(x, tr);
   return (
     <Volteable
       cara="un34t-ficha"
