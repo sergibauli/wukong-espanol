@@ -51,27 +51,69 @@ export function Escena({ nivel, tipo }) {
   );
 }
 
-export function Portada({ p, l, nivel }) {
-  const punto = p.titulo === l.t.titulo ? null : l.t.titulo;
+/** Portada de un punto de gramática, dentro del pergamino: título y lo que Wukong dice para empezar. */
+export function Portada({ t, dice, tipo, n, nivel }) {
   return (
-    <header className={`un34t-portada ${p.dice ? "habla" : ""}`} data-tipo={p.tipo} data-doble="">
+    <header className="un34t-portada" data-tipo={tipo} data-doble="">
       <img className="un34t-portada__mundo" src={`./theme/mundos/${nivel}-fondo.webp`} alt="" aria-hidden="true" />
       <div className="un34t-portada__txt">
-        {punto && <p className="un34t-portada__punto">{punto}</p>}
-        <h3>{p.titulo}</h3>
-        {p.zh && (
+        {n !== null && <p className="un34t-portada__punto">Punto {n + 1}</p>}
+        <h3>{t.titulo}</h3>
+        {t.tituloChino && (
+          <p className="zhx" lang="zh">
+            {limpio(t.tituloChino)}
+          </p>
+        )}
+        {dice && <Volteable as="p" cara="un34t-portada__dice" es={<Rico t={dice.es} />} zh={dice.zh ? limpio(dice.zh) : null} />}
+      </div>
+      <img className="un34t-portada__mono" src="./theme/bienvenida/mono.webp" alt="" aria-hidden="true" />
+    </header>
+  );
+}
+
+/** Título de un capítulo: número, nombre y, si la hay, la regla en una línea. */
+export function CabeceraCapitulo({ p, n, titulo }) {
+  if (!titulo && !p.regla) return null;
+  return (
+    <header className="un34t-cap__cab" data-doble="">
+      <span className="un34t-cap__num" translate="no" aria-hidden="true">
+        {n + 1}
+      </span>
+      <div>
+        {titulo && <h4>{titulo}</h4>}
+        {titulo && p.zh && (
           <p className="zhx" lang="zh">
             {limpio(p.zh)}
           </p>
         )}
         {p.regla && (
-          <p className="un34t-portada__regla">
+          <p className="un34t-cap__regla">
             <Rico t={p.regla} />
           </p>
         )}
       </div>
-      {p.dice && <Volteable as="p" cara="un34t-portada__dice" es={<Rico t={p.dice.es} />} zh={p.dice.zh ? limpio(p.dice.zh) : null} />}
-      <img className="un34t-portada__mono" src="./theme/bienvenida/mono.webp" alt="" aria-hidden="true" />
     </header>
+  );
+}
+
+/** Columna fija de las pantallas anchas: qué punto se lee, sus capítulos y Wukong. */
+export function Guia({ caps, actual, onIr }) {
+  return (
+    <aside className="un34t-guia" aria-label="Índice del punto · 本节目录">
+      <h3>{actual.t.titulo}</h3>
+      {caps.length > 1 && (
+        <ol>
+          {caps.map((c) => (
+            <li key={c.id}>
+              <button type="button" aria-current={c === actual ? "true" : undefined} onClick={() => onIr(c)}>
+                <span aria-hidden="true">{c.num + 1}</span>
+                <b>{c.p.titulo === c.t.titulo ? "Para empezar" : c.p.titulo}</b>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+      <img src="./theme/bienvenida/mono.webp" alt="" aria-hidden="true" />
+    </aside>
   );
 }

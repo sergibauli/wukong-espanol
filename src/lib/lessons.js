@@ -79,7 +79,8 @@ function vocabSteps(mod, vocab, rand) {
   for (let i = 0; i < vocab.length; i += 2) {
     const pair = vocab.slice(i, i + 2);
     pair.forEach((v) => steps.push({ type: "learn", es: v.espanol, zh: v.chino, example: v.ejemplo, emoji: pic(v.espanol) || mod.icono }));
-    pair.forEach((v) => {
+    // Con muchas palabras se practica una de cada pareja; la otra sale en el repaso
+    (vocab.length > 8 ? [pair[Math.floor(rand() * pair.length)]] : pair).forEach((v) => {
       const kinds = shuffle(KINDS.filter((k) => k !== previo), rand);
       const step = vocabExercise(kinds[0], v, all, rand, pool) || vocabExercise(kinds[1], v, all, rand, pool);
       previo = kinds[0];
@@ -196,16 +197,18 @@ export function buildLesson(mod, plus, index, seed = Date.now(), repetida = fals
   const rand = rng(seed);
   const vocab = (mod.vocabulario || []).filter((v) => v.espanol && v.chino);
   let steps = [];
+  // Entre las dos lecciones de palabras salen todas las de la clase, también en las clases con muchas
+  const corte = Math.max(6, Math.ceil(vocab.length / 2));
   // Primera vez: las palabras en orden didáctico; al repetir, otras palabras de la unidad y otros ejercicios
   if (index <= 1 && repetida && vocab.length > 6) steps = vocabSteps(mod, vocabRepaso(mod, 6, rand), rand);
-  else if (index === 0) steps = vocabSteps(mod, vocab.slice(0, 6), rand);
-  else if (index === 1) steps = vocabSteps(mod, vocab.slice(6, 12).length >= 4 ? vocab.slice(6, 12) : vocab.slice(0, 6), rand);
+  else if (index === 0) steps = vocabSteps(mod, vocab.slice(0, corte), rand);
+  else if (index === 1) steps = vocabSteps(mod, vocab.slice(corte).length >= 4 ? vocab.slice(corte) : vocab.slice(-6), rand);
   else if (index === 2) steps = ideaSteps(mod, rand);
   else if (index === 3) steps = phraseSteps(mod, plus, rand);
   else steps = reviewSteps(mod, plus, rand);
   // Seguridad: nunca una lección vacía
   if (steps.filter((s) => !["learn", "tip", "dialog"].includes(s.type)).length < 3) steps = [...steps, ...vocabSteps(mod, shuffle(vocab, rand).slice(0, 4), rand)];
-  return { id: lessonId(mod.numero, index, mod.clase), modulo: mod.numero, clase: mod.clase || 1, index, ...LESSON_META[index], steps: steps.slice(0, 16) };
+  return { id: lessonId(mod.numero, index, mod.clase), modulo: mod.numero, clase: mod.clase || 1, index, ...LESSON_META[index], steps: index <= 1 && !repetida ? steps : steps.slice(0, 16) };
 }
 
 // Práctica libre con los ejercicios originales del módulo: tipos elegidos, orden aleatorio en cada intento
