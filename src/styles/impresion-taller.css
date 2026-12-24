@@ -89,7 +89,7 @@
 .ip-barra { display: none; }
 @media (max-width: 900px) {
   .ip-capa { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .ip-panel { position: absolute; inset: 0 0 76px; border: 0; visibility: hidden; opacity: 0; transform: translateY(24px); transition: opacity .2s, transform .25s, visibility .25s; }
+  .ip-panel { position: absolute; inset: 0 0 72px; border: 0; visibility: hidden; opacity: 0; transform: translateY(24px); transition: opacity .2s, transform .25s, visibility .25s; }
   .con-panel .ip-panel { visibility: visible; opacity: 1; transform: none; }
   .ip-panel-pie, .ip-panel-cab .ip-cerrar { display: none; }
   .ip-panel-cuerpo { padding-inline: 16px; width: 100%; max-width: 640px; margin: 0 auto; }
@@ -105,7 +105,7 @@
   .ip-barra { flex-wrap: wrap; gap: 6px 8px; }
   .ip-barra .ip-resumen { order: -1; flex: 1 0 100%; font-size: 14px; }
   .ip-barra .ip-imprimir { flex: 1; padding-inline: 8px; }
-  .ip-panel { inset: 0 0 100px; }
+  .ip-panel { inset: 0 0 90px; }
 }
 @media (prefers-reduced-motion: reduce) { .ip-panel { transition: none; } }
 @media (max-width: 620px) {
