@@ -1,4 +1,4 @@
-// Los tres modelos navideños, en una fila dentro de las pantallas de exámenes modelo. Solo en temporada y con la decoración puesta.
+// Los tres modelos navideños, en una fila en la portada de exámenes modelo (en cada nivel son un filtro y una cinta de MesaModelos). Solo en temporada y con la decoración puesta.
 import * as React from "react";
 import { Link } from "react-router";
 import { SnowflakeIcon } from "lucide-react";
@@ -7,21 +7,19 @@ import { useMarcoApp } from "../layout/marco.js";
 import { TITULOS } from "../../data/oficial/titulos.js";
 import { Emblema } from "./EmblemasModelo.jsx";
 
-const MODELOS = [["A1", 24], ["A1", 25], ["A2", 25]];
+export const MODELOS_NAVIDAD = [["A1", 24], ["A1", 25], ["A2", 25]];
 
-/** nivel: solo los de ese nivel (sin él, los tres). */
-export function FilaNavidad({ nivel }) {
+export function FilaNavidad() {
   const marcoApp = useMarcoApp(); // con la barra superior, la decoración se quita desde su botón
   const [activa, setActiva] = React.useState(navidadActiva);
-  const lista = MODELOS.filter(([n]) => !nivel || n === nivel);
-  if (!activa || !lista.length) return null;
+  if (!activa) return null;
   return (
     <section className="de34o-nav" aria-label="Exámenes de Navidad · 圣诞模拟题">
       <h2>
         Navidad <span lang="zh">圣诞</span>
       </h2>
       <ul>
-        {lista.map(([n, id]) => {
+        {MODELOS_NAVIDAD.map(([n, id]) => {
           const t = TITULOS[`${n}-${id}`];
           return (
             <li key={`${n}${id}`}>

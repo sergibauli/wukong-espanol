@@ -6,6 +6,8 @@ import { LightShell } from "../../components/layout/LightShell.jsx";
 import { MesaModelos } from "../../components/dele/MesaModelos.jsx";
 import { i as nivelValido, l as cargarModelos } from "../../lib/oficial-loader.js";
 import { TITULOS, ambitoDe } from "../../data/oficial/titulos.js";
+import { navidadActiva } from "../../components/navidad/Navidad.jsx";
+import { MODELOS_NAVIDAD } from "../../components/dele/FilaNavidad.jsx";
 import "../../styles/v34-dele-oficial.css";
 
 const NIVELES = {
@@ -32,6 +34,7 @@ export default function OficialNivelPage() {
   const [estado, setEstado] = React.useState({ nivel: null, lista: [] });
   const [busca, setBusca] = React.useState("");
   const [filtro, setFiltro] = React.useState("todos");
+  React.useEffect(() => setFiltro("todos"), [nivel]);
 
   React.useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -48,12 +51,13 @@ export default function OficialNivelPage() {
   const media = hechos.length ? Math.round(hechos.reduce((a, x) => a + (x.r.total || 0), 0) / hechos.length) : null;
   const mejor = hechos.length ? Math.max(...hechos.map((x) => x.r.total || 0)) : null;
   const nuevos = filas.filter((x) => x.m.nuevo).length;
+  const navidenos = React.useMemo(() => (navidadActiva() ? MODELOS_NAVIDAD.filter(([n]) => n === nivel).map(([, id]) => id) : []), [nivel]);
   const mostrados = React.useMemo(() => {
     const s = sinTildes(busca.trim());
     return filas
-      .filter((x) => filtro === "todos" || (filtro === "hechos" ? x.r : filtro === "nuevos" ? x.m.nuevo : !x.r))
+      .filter((x) => filtro === "todos" || (filtro === "hechos" ? x.r : filtro === "nuevos" ? x.m.nuevo : filtro === "navidad" ? navidenos.includes(x.m.id) : !x.r))
       .filter((x) => !s || sinTildes([x.m.tema, x.m.titulo, x.m.codigo, String(x.m.id), TITULOS[x.m.codigo]?.es, TITULOS[x.m.codigo]?.zh].join(" ")).includes(s));
-  }, [filas, busca, filtro]);
+  }, [filas, busca, filtro, navidenos]);
 
   // El elegido va en la dirección (?n=7), así «atrás» desde el examen vuelve al mismo; el botón de volver del examen no lo lleva: se recuerda en la sesión
   const clave = `de34o-modelo-${nivel}`;
@@ -84,6 +88,7 @@ export default function OficialNivelPage() {
           ["pend", "Pendientes", "未做", filas.length - hechos.length],
           ["hechos", "Hechos", "已完成", hechos.length],
           ...(nuevos ? [["nuevos", "Nuevos", "新", nuevos]] : []),
+          ...(navidenos.length ? [["navidad", "Navidad", "圣诞", navidenos.length]] : []),
         ]}
         filtro={filtro}
         onFiltro={setFiltro}
@@ -93,6 +98,7 @@ export default function OficialNivelPage() {
         onElegir={elegir}
         titulos={TITULOS}
         ambitoDe={ambitoDe}
+        navidenos={navidenos}
       />
     </LightShell>
   );

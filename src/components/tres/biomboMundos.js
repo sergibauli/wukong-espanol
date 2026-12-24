@@ -41,14 +41,14 @@ function loma(f, z, n = 34) {
   return recorte(poli(pts), z);
 }
 // Nube de pan de oro: tres vetas redondeadas a distinto fondo
-function nube(x, y, z, k = 1, vuelta = 1) {
+export function nube(x, y, z, k = 1, vuelta = 1) {
   const veta = (cx, cy, w, h) => { const s = new Shape(), r = h / 2; s.absarc(cx - w / 2 + r, cy, r, Math.PI / 2, Math.PI * 1.5); s.absarc(cx + w / 2 - r, cy, r, -Math.PI / 2, Math.PI / 2); s.closePath(); return s; };
   return [[0, 0.052, 0.17, 0.05, 0], [vuelta * 0.055, 0.008, 0.3, 0.054, 0.012], [vuelta * -0.05, -0.036, 0.2, 0.046, 0.004]].map(([a, b, w, h, d]) =>
     pieza(recorte(veta(a * k, b * k, w * k, h * k), d, 0.018, 0.007, 4).translate(x, y, z), "#f0ae3c", { c2: "#ffe39a", metal: 0.6, rough: 0.3, mundo: 0.5 }));
 }
 
 // Tejado imperial: faldón con teja en relieve, esquinas levantadas, cumbrera y alero
-function tejado(w, d, h, { teja = "#e09a1e", teja2 = "#ffcf62", alero = "#2f7a63", nu = 44 } = {}) {
+export function tejado(w, d, h, { teja = "#e09a1e", teja2 = "#ffcf62", alero = "#2f7a63", nu = 44 } = {}) {
   const nv = 4, pos = [], ind = [], g = new BufferGeometry(), hilera = Math.round(w * 46);
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
     const u = (i / nu) * 2 - 1, v = j / nv, ax = w / 2 + (w * 0.27 - w / 2) * Math.pow(v, 0.72);
@@ -69,7 +69,7 @@ function tejado(w, d, h, { teja = "#e09a1e", teja2 = "#ffcf62", alero = "#2f7a63
   for (let i = 0; i <= nm; i++) r.push(pieza(caja(0.013, h * 0.17, 0.02, (i / nm - 0.5) * w * 0.82, -h * 0.13, d * 0.84), i % 2 ? "#e2b04a" : "#2e5da0", { rough: 0.5, mundo: 1 }));
   return r;
 }
-const mover = (gs, x, y, z, k = 1) => gs.map((g) => (k !== 1 ? g.scale(k, k, k) : g).translate(x, y, z));
+export const mover = (gs, x, y, z, k = 1) => gs.map((g) => (k !== 1 ? g.scale(k, k, k) : g).translate(x, y, z));
 
 function hojaBambu(l, ancho) {
   const n = 4, pos = [], ind = [], g = new BufferGeometry();
@@ -81,7 +81,7 @@ function hojaBambu(l, ancho) {
   g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.setIndex(ind); g.computeVertexNormals();
   return g;
 }
-function bambu(x, z, alto, r, giro, c1, c2, ramas, sem) {
+export function bambu(x, z, alto, r, giro, c1, c2, ramas, sem) {
   const az = azar(sem), pts = [], paso = 0.17 + r * 1.4, salida = [];
   for (let y = 0; y < alto; y += paso) pts.push([r * 1.02, y], [r * 0.95, y + 0.02], [r * 0.93, y + paso * 0.6], [r * 1.0, y + paso - 0.022], [r * 1.2, y + paso - 0.011]);
   const tallo = torno(pts, 9);
@@ -94,7 +94,7 @@ function bambu(x, z, alto, r, giro, c1, c2, ramas, sem) {
   return salida.map((g) => g.rotateZ(giro).translate(x, 0, z));
 }
 
-function farol(x, y, z, r, luces, c = "#ff4a22", hilo = 0.2, seg = 20) {
+export function farol(x, y, z, r, luces, c = "#ff4a22", hilo = 0.2, seg = 20) {
   const perfil = (seg > 12 ? [[0.42, -0.86], [0.72, -0.7], [0.94, -0.36], [1, 0], [0.94, 0.36], [0.72, 0.7], [0.42, 0.86]] : [[0.42, -0.86], [0.88, -0.5], [1, 0], [0.88, 0.5], [0.42, 0.86]]).map(([a, b]) => [a * r, b * r]);
   const g = torno(perfil, seg), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const k = 1 - 0.07 * Math.abs(Math.cos((Math.atan2(p.getZ(i), p.getX(i)) * seg) / 4)); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
@@ -115,7 +115,7 @@ const MUNDOS = {
   // Jardín de bambú al amanecer: colinas de té, un quiosco y el bosque en primer plano
   A1(luces) {
     const f1 = seno([0.09, 5, 0.6], [0.04, 11, 2]), f2 = seno([0.06, 6, 3], [0.025, 14, 1]), f3 = seno([0.035, 7, 5]), v = [];
-    luces.push([0.1, 0.86, -0.5, 0.78, "#ff9a5a", 0.34]);
+    luces.push([0.1, 0.86, -0.588, 0.9, "#ff9a5a", 0.34]);
     v.push(pieza(new SphereGeometry(0.15, 28, 12).scale(1, 1, 0.22).translate(0.1, 0.86, -0.56), "#f2401f", { rough: 0.5, emis: 0.4, mundo: 0.3 }));
     v.push(pieza(loma((x) => 0.6 + f1(x), -0.55), "#d9ecc0", { c2: "#8fc79b", rough: 0.6, mundo: 1, filo: "#d9b45e" }));
     v.push(...nube(-0.24, 0.72, -0.47, 1.05), ...nube(0.34, 0.6, -0.45, 0.7, -1));
@@ -139,8 +139,8 @@ const MUNDOS = {
   // Festival de linternas: luna llena, casas encendidas, puente rojo sobre el canal y faroles
   A2(luces) {
     const v = [];
-    luces.push([-0.18, 1.02, -0.5, 0.75, "#ffe2a0", 0.6], [0, 0.4, -0.4, 1.0, "#ff7a2a", 0.4]);
-    v.push(pieza(new SphereGeometry(0.135, 28, 12).scale(1, 1, 0.22).translate(-0.18, 1.02, -0.56), "#ffdf9c", { rough: 0.7, emis: 0.4, mundo: 0.4 }));
+    luces.push([-0.18, 1.02, -0.588, 0.9, "#ffd890", 0.8], [0, 0.4, -0.4, 1.0, "#ff7a2a", 0.4]);
+    v.push(pieza(new SphereGeometry(0.135, 28, 12).scale(1, 1, 0.22).translate(-0.18, 1.02, -0.56), "#d98f58", { c2: "#fff0c4", rough: 0.8, emis: 0.3, mundo: 0.35 }));
     v.push(pieza(loma((x) => 0.54 + 0.05 * Math.sin(x * 7) + 0.03 * Math.sin(x * 15 + 1), -0.55), "#b8473a", { c2: "#6a1f49", rough: 0.6, mundo: 1, filo: "#b87a3c" }));
     const casa = (x, y, z, w, h, k) => {
       v.push(pieza(caja(w, h, 0.05, x, y + h / 2, z), "#7e2036", { c2: "#4d1430", rough: 0.5, mundo: 1 }));
@@ -178,7 +178,7 @@ const MUNDOS = {
   // Montañas de tinta: picos kársticos en la niebla, sol rojo, barca y pino en la roca
   B1(luces) {
     const v = [], az = azar(17);
-    luces.push([0.2, 0.98, -0.5, 0.5, "#ff9a7a", 0.4]);
+    luces.push([0.2, 0.98, -0.588, 0.6, "#ff9a7a", 0.4]);
     v.push(pieza(new SphereGeometry(0.095, 24, 12).scale(1, 1, 0.22).translate(0.2, 0.98, -0.56), "#e8402c", { rough: 0.5, emis: 0.4, mundo: 0.3 }));
     // cada pico: columna redondeada con hombros
     const sierra = (picos, base, z, n = 80) => loma((x) => Math.max(base + 0.02 * Math.sin(x * 21 + z * 40) + 0.014 * Math.sin(x * 47), ...picos.map(([c, h, w]) => { const t = Math.abs(x - c) / w; return t > 1 ? 0 : base + (h - base) * Math.pow(1 - Math.pow(t, 2.6), 0.75) * (0.94 + 0.06 * Math.sin(x * 60 + c * 9)); })), z, n);
@@ -213,8 +213,8 @@ const MUNDOS = {
   // Ciudad Prohibida de noche: palacio de dos aleros sobre terrazas de mármol
   B2(luces) {
     const v = [];
-    luces.push([-0.3, 1.1, -0.5, 0.62, "#ffe6b0", 0.55], [0, 0.52, -0.22, 0.9, "#ff9a3a", 0.45]);
-    v.push(pieza(new SphereGeometry(0.11, 24, 12).scale(1, 1, 0.22).translate(-0.3, 1.1, -0.56), "#ffe6b0", { rough: 0.7, emis: 0.4, mundo: 0.4 }));
+    luces.push([-0.375, 1.185, -0.588, 0.66, "#ffd9a0", 0.95], [0, 0.52, -0.22, 0.9, "#ff9a3a", 0.45]);
+    v.push(pieza(new SphereGeometry(0.088, 24, 12).scale(1, 1, 0.3).translate(-0.375, 1.185, -0.56), "#cf8a68", { c2: "#fff0cc", rough: 0.8, emis: 0.28, mundo: 0.35 }));
     v.push(pieza(loma((x) => 0.6 + 0.05 * Math.sin(x * 9 + 1) + 0.03 * Math.sin(x * 19), -0.55), "#7a3f86", { c2: "#3d2168", rough: 0.6, mundo: 1, filo: "#a8743c" }));
     for (const s of [-1, 1]) {
       v.push(...mover(tejado(0.3, 0.08, 0.09, { teja: "#a8661c", teja2: "#d9963a", nu: 26 }), s * 0.4, 0.64, -0.5));

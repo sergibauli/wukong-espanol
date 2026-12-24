@@ -4,7 +4,7 @@
 // valores: { elegido: 0-3, entrar: bool, datos: [{ nivel, zh, mundoZh, hechos, total }], mapa: { current } }
 import {
   AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial,
-  MeshStandardMaterial, Path, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
+  MeshStandardMaterial, Path, PerspectiveCamera, PlaneGeometry, Raycaster, RingGeometry, Scene, ShadowMaterial, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { muelle, suave } from "./motor.js";
@@ -13,6 +13,7 @@ import { HUECO, ORO, caja, cielo, mundo, pieza, recorte } from "./biomboMundos.j
 
 const KAI = '"Kaiti SC","STKaiti","KaiTi","Noto Serif SC","Songti SC","SimSun",serif';
 const W = 1.24, H = 2.36, ZOC = 0.13, BASE = 0.62; // ancho y alto de la hoja, inicio del zócalo y del hueco
+const PLIEGUE = 1.04, ALA = (W / 2) * (1 + Math.cos(PLIEGUE)) + 0.03; // en pantallas estrechas, las hojas vecinas se pliegan hacia atrás
 const GIRO = 0.17, PASO = W * Math.cos(GIRO) + 0.012, LUNA = 0.42, CY = HUECO.al / 2;
 const LACA = { A1: ["#0f4a35", "#0a3022"], A2: ["#8a1712", "#5d0c10"], B1: ["#14305f", "#0c1d40"], B2: ["#45186b", "#290c47"] };
 
@@ -22,12 +23,13 @@ const PARED = { A1: ["#2f7a4c", "#c79a62"], A2: ["#5a1432", "#2a0d3c"], B1: ["#5
 function esmalte(luz) {
   const m = new MeshPhysicalMaterial({ vertexColors: true, roughness: 1, metalness: 1, clearcoat: 0.9, clearcoatRoughness: 0.12, envMapIntensity: 1, side: 2 });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uLuz = luz.mundo; s.uniforms.uFuego = luz.fuego;
+    s.uniforms.uLuz = luz.mundo; s.uniforms.uFuego = luz.fuego; s.uniforms.uTodo = luz.todo;
     s.vertexShader = "attribute vec4 aM;\nvarying vec4 vM;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvM = aM;");
-    s.fragmentShader = "varying vec4 vM;\nuniform float uLuz;\nuniform float uFuego;\n" + s.fragmentShader
+    s.fragmentShader = "varying vec4 vM;\nuniform float uLuz;\nuniform float uFuego;\nuniform float uTodo;\n" + s.fragmentShader
       .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, uLuz, vM.w);")
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = vM.y;")
       .replace("#include <metalnessmap_fragment>", "float metalnessFactor = vM.x;")
+      .replace("#include <opaque_fragment>", "outgoingLight *= uTodo;\n#include <opaque_fragment>")
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance = vColor.rgb * vM.z * uFuego;")
       .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat *= (1.0 - vM.x) * (1.0 - 0.8 * vM.w);");
   };
@@ -81,8 +83,8 @@ function armazon({ nivel, hechos, total }) {
   const f1 = Math.ceil(total / 2), dx = (HUECO.an - 0.12) / (f1 - 1);
   for (let i = 0; i < total; i++) {
     const fila = i < f1 ? 0 : 1, n = fila ? total - f1 : f1, k = fila ? i - f1 : i, x = (k - (n - 1) / 2) * dx, y = ZOC + 0.142 - fila * 0.07, si = i < hechos;
-    v.push(pieza(new TorusGeometry(0.0215, 0.0045, 3, 9).translate(x, y, 0.012), si ? "#ffd987" : "#8a5c2a", { metal: 1, rough: 0.35 }));
-    v.push(pieza(new SphereGeometry(0.019, 8, si ? 3 : 2, 0, 6.2832, 0, 1.5708).rotateX(1.5708).scale(1, 1, si ? 0.95 : 0.35).translate(x, y, 0.01), si ? "#ffc84a" : "#2a0d0c", { metal: si ? 1 : 0.4, rough: si ? 0.18 : 0.6, emis: si ? 0.22 : 0 }));
+    v.push(pieza(new TorusGeometry(si ? 0.0285 : 0.0235, si ? 0.0055 : 0.004, 3, 9).translate(x, y, 0.012), si ? "#fff0b8" : "#7a4f24", { metal: 1, rough: 0.35, emis: si ? 0.25 : 0 }));
+    v.push(pieza(new SphereGeometry(si ? 0.0265 : 0.021, 8, si ? 3 : 2, 0, 6.2832, 0, 1.5708).rotateX(1.5708).scale(1, 1, si ? 0.95 : 0.35).translate(x, y, 0.01), si ? "#ffc84a" : "#2a0d0c", { metal: si ? 1 : 0.4, rough: si ? 0.18 : 0.6, emis: si ? 0.5 : 0 }));
   }
   return v;
 }
@@ -126,6 +128,33 @@ function batiente(nivel, lado) {
   const px = lado * 0.052;
   v.push(pieza(new CylinderGeometry(0.036, 0.04, 0.014, 14).rotateX(Math.PI / 2).translate(px, 0.17, 0.018), "#d99a37", { metal: 1, rough: 0.3 }), pieza(new SphereGeometry(0.02, 8, 5).translate(px, 0.178, 0.028), "#ffd987", { metal: 1, rough: 0.22 }), pieza(new TorusGeometry(0.036, 0.0062, 5, 16).rotateX(-0.2).translate(px, 0.142, 0.036), "#ffce6b", { metal: 1, rough: 0.22 }));
   return mergeGeometries(v.map((q) => q.translate(-lado * m, 0, 0)));
+}
+
+// ---- Sombra: siluetas planas (marco y caja; batiente con su celosía) al final de la misma malla. El rango de dibujo separa las dos partes:
+// la cámara solo pinta la talla y la luz solo la silueta, sin llamadas de más.
+const silueta = (v) => mergeGeometries(v.map((g) => pieza(g, "#000")));
+function sombraArmazon() {
+  const hx = HUECO.an / 2, a = W / 2, f = HUECO.fondo;
+  const v = [caja(a - hx, H - 0.16, 0.12, -(a + hx) / 2, (H - 0.06) / 2, 0.015), caja(a - hx, H - 0.16, 0.12, (a + hx) / 2, (H - 0.06) / 2, 0.015), caja(HUECO.an, BASE - 0.1, 0.1, 0, (BASE + 0.1) / 2, 0), caja(W - 0.1, H - 0.06 - BASE - HUECO.al, 0.12, 0, (H - 0.06 + BASE + HUECO.al) / 2, 0.015)];
+  for (const s of [-1, 1]) v.push(new PlaneGeometry(f, HUECO.al).rotateY(Math.PI / 2 - s * 0.13).translate(s * (hx - 0.035), BASE + CY, -f / 2), caja(0.13, 0.075, 0.115, s * (a - 0.064), 0.036, -0.006));
+  v.push(new PlaneGeometry(HUECO.an, f).rotateX(Math.PI / 2).translate(0, BASE + HUECO.al, -f / 2), new PlaneGeometry(HUECO.an, f).rotateX(-Math.PI / 2).translate(0, BASE, -f / 2));
+  return silueta(v);
+}
+function sombraBatiente(nivel, lado) {
+  const m = HUECO.an / 2, xa = lado < 0 ? -m : 0, xb = xa + m, g = 0.034, v = [];
+  const barra = (x0, y0, x1, y1, t) => v.push(new PlaneGeometry(Math.hypot(x1 - x0, y1 - y0), t).rotateZ(Math.atan2(y1 - y0, x1 - x0)).translate((x0 + x1) / 2, (y0 + y1) / 2, 0));
+  for (const s of trazado(nivel)) for (const t of recortar(s, xa + 0.02, xb - 0.02)) barra(...t, 0.015);
+  for (const y of [g / 2, HUECO.al - g / 2]) barra(xa, y, xb, y, g);
+  for (const x of [xa + g / 2, xb - g / 2]) v.push(caja(g, HUECO.al, 0.03, x, CY, 0));
+  v.push(new RingGeometry(LUNA - 0.012, LUNA + 0.03, 14, 1, lado < 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI).translate(0, CY, 0));
+  return silueta(v).translate(-lado * m, 0, 0);
+}
+function conSombra(talla, sombra, mat) {
+  const g = mergeGeometries([talla, sombra]), n = talla.attributes.position.count, q = new Mesh(g, mat);
+  talla.dispose(); sombra.dispose(); g.setDrawRange(0, n);
+  q.castShadow = q.receiveShadow = true;
+  q.onBeforeShadow = () => g.setDrawRange(n, Infinity); q.onAfterShadow = () => g.setDrawRange(0, n);
+  return q;
 }
 
 /** Rótulos: cartela del dintel (nombre del mundo) y tabla del zócalo (nivel). */
@@ -186,26 +215,26 @@ export default async function crearBiombo(vista, ini) {
 
   const hojas = [];
   for (let i = 0; i < N; i++) {
-    const d = datos[i], raiz = new Group(), luces = [], u = { mundo: { value: 0.6 }, fuego: { value: 0.6 } }, mat = esmalte(u);
+    const d = datos[i], raiz = new Group(), luces = [], u = { mundo: { value: 0.6 }, fuego: { value: 0.6 }, todo: { value: 1 } }, mat = esmalte(u);
     const piezas = armazon(d), md = mundo(d.nivel, luces);
     for (const g of md) piezas.push(g.translate(0, BASE, 0));
-    const cuerpo = new Mesh(sinReves(mergeGeometries(piezas)), mat); cuerpo.castShadow = cuerpo.receiveShadow = true; raiz.add(cuerpo);
+    raiz.add(conSombra(sinReves(mergeGeometries(piezas)), sombraArmazon(), mat));
     piezas.forEach((g) => g.dispose());
     const cu = i % 2, cv = 1 - ((i / 2) | 0), mCielo = new MeshBasicMaterial({ map: tCielo });
     const fondo = new Mesh(uvDe(new PlaneGeometry(1.0, HUECO.al), cu * 0.5 + 0.002, cv * 0.5 + 0.002, cu * 0.5 + 0.498, cv * 0.5 + 0.498), mCielo); fondo.position.set(0, BASE + CY, -HUECO.fondo + 0.005); raiz.add(fondo);
     const y1 = 1 - ((i / 2) | 0) * 0.5, rot = mergeGeometries([
       uvDe(new PlaneGeometry(HUECO.an + 0.02, 0.44).translate(0, (ZOC + 0.03 + BASE - 0.05) / 2, 0.0), cu * 0.5, y1 - 200 / 1024, cu * 0.5 + 0.5, y1),
       uvDe(new PlaneGeometry(0.82, 0.2).translate(0, H - 0.22, 0.0), cu * 0.5, y1 - 340 / 1024, cu * 0.5 + 0.5, y1 - 222 / 1024)]);
-    const tabla = new Mesh(rot, mRot); tabla.receiveShadow = true; raiz.add(tabla);
+    const mTabla = mRot.clone(), tabla = new Mesh(rot, mTabla); tabla.receiveShadow = true; raiz.add(tabla);
     // halos: todos en una malla
     const ph = [], ch = [], uh = []; const cc = new Color();
     for (const [x, y, z, s, c, f] of luces) { cc.set(c).multiplyScalar(f); for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { ph.push(Math.max(-0.56, Math.min(0.56, x + (a - 0.5) * s)), BASE + Math.max(0, Math.min(HUECO.al, y + (b - 0.5) * s)), z); const pX = ph[ph.length - 3], pY = ph[ph.length - 2] - BASE; uh.push((pX - x) / s + 0.5, (pY - y) / s + 0.5); ch.push(cc.r, cc.g, cc.b); } }
     const gH = new PlaneGeometry(1, 1); gH.setIndex(null); gH.setAttribute("position", new Float32BufferAttribute(ph, 3)); gH.setAttribute("uv", new Float32BufferAttribute(uh, 2)); gH.setAttribute("color", new Float32BufferAttribute(ch, 3)); gH.deleteAttribute("normal");
     const mHalo = new MeshBasicMaterial({ map: tHalo, vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false }), halo = new Mesh(gH, mHalo); raiz.add(halo);
-    const puertas = [-1, 1].map((l) => { const q = new Mesh(batiente(d.nivel, l), mat); q.position.set(l * HUECO.an / 2, BASE, 0.012); q.castShadow = true; q.receiveShadow = true; raiz.add(q); return q; });
+    const puertas = [-1, 1].map((l) => { const q = conSombra(batiente(d.nivel, l), sombraBatiente(d.nivel, l), mat); q.position.set(l * HUECO.an / 2, BASE, 0.012); raiz.add(q); return q; });
     raiz.position.x = (i - (N - 1) / 2) * PASO;
     biombo.add(raiz);
-    hojas.push({ raiz, puertas, u, mCielo, mHalo, abre: { x: 0, v: 0 }, sale: { x: 0, v: 0 }, i, x: raiz.position.x });
+    hojas.push({ raiz, puertas, u, mCielo, mHalo, mTabla, abre: { x: 0, v: 0 }, sale: { x: 0, v: 0 }, i, x: raiz.position.x });
     await respiro();
   }
   const charco = new Mesh(new PlaneGeometry(2.1, 1.5).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: tHalo, color: "#ff9a4a", transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0 })); charco.position.y = 0.004; escena.add(charco);
@@ -213,27 +242,37 @@ export default async function crearBiombo(vista, ini) {
   let meta = ini, px = 0, py = 0, sobre = -1, cogida = false, tira = 0, espera = 0.35, antes = performance.now();
   const ox = { x: 0, v: 0 }, oy = { x: 0, v: 0 }, foco = { x: hojas[ini.elegido].x, v: 0 }, dentro = { x: 0, v: 0 };
   const rayo = new Raycaster(), pt = new Vector2();
-  const cual = (nx, ny) => { rayo.setFromCamera(pt.set(nx, -ny), camara); let m = null, md = 9; const z = 0.1, r = rayo.ray, t = (z - r.origin.z) / r.direction.z, x = r.origin.x + r.direction.x * t; for (const h of hojas) { const q = Math.abs(h.x - x); if (q < md) { md = q; m = h; } } return md < W * 0.62 ? m.i : -1; };
+  const cual = (nx, ny) => { rayo.setFromCamera(pt.set(nx, -ny), camara); let m = null, md = 9; const z = 0.1, r = rayo.ray, t = (z - r.origin.z) / r.direction.z, x = r.origin.x + r.direction.x * t; for (const h of hojas) { const q = Math.abs(h.raiz.position.x - x); if (h.raiz.visible && q < md) { md = q; m = h; } } return md < W * 0.62 ? (camara.aspect > 1.5 || Math.abs(x) > W * 0.52 ? m.i : meta.elegido) : -1; };
   const enlazar = (v) => { if (v.mapa) v.mapa.current = cual; };
   enlazar(ini);
 
   function encuadre() {
     const as = camara.aspect, tan = Math.tan((camara.fov * Math.PI) / 360), todas = as > 1.5, alto = todas ? 2.62 : 2.5, d0 = todas ? Math.max(alto / (2 * tan), (PASO * N + 0.34) / (2 * tan * as)) : alto / (2 * tan);
-    const k = suave(dentro.x), d = d0 + 0.3 - k * (d0 * 0.72), cx = (todas ? hojas[meta.elegido].x * k : foco.x) + tira, az = ox.x * (todas ? 0.1 : 0.2) , el = 0.075 + oy.x * 0.05 * (1 - k);
+    const k = suave(dentro.x), d = d0 + 0.3 - k * (d0 * 0.72), cx = todas ? hojas[meta.elegido].x * k + tira : 0, az = ox.x * (todas ? 0.1 : 0.2) , el = 0.075 + oy.x * 0.05 * (1 - k);
     const ty = 1.17 + k * 0.12;
     camara.position.set(cx + Math.sin(az) * d * Math.cos(el), ty + Math.sin(el) * d, Math.cos(az) * d * Math.cos(el));
     camara.lookAt(cx, ty, 0);
   }
   function poner() {
-    let mx = null;
+    let mx = null; const todas = camara.aspect > 1.5, centro = foco.x + tira;
     for (const h of hojas) {
       const s = h.sale.x, a = h.abre.x, g = (h.i % 2 ? -1 : 1) * GIRO;
-      h.raiz.rotation.y = g * (1 - s); h.raiz.position.z = s * 0.42;
+      let brillo = 1;
+      if (todas) { h.raiz.rotation.y = g * (1 - s); h.raiz.position.set(h.x, 0, s * 0.42); h.raiz.scale.z = 1; h.raiz.visible = true; }
+      else { // carrusel: la del centro de frente y las de al lado plegadas, en penumbra y sin rótulo
+        const q = (h.x - centro) / PASO, t = Math.min(1, Math.abs(q)), sg = Math.sign(q), an = PLIEGUE * suave(t);
+        h.raiz.scale.z = 1 - 0.84 * t; h.raiz.rotation.y = sg * an; // sin fondo, para no asomar detrás de la abierta
+        h.raiz.position.set(sg * (ALA * t + Math.max(0, Math.abs(q) - 1) * 0.7), 0, s * 0.25 - Math.sin(an) * (W / 2) * t);
+        brillo = Math.max(0, 1 - 0.6 * t - Math.max(0, Math.abs(q) - 1) * 0.8); h.raiz.visible = brillo > 0.03;
+        h.mTabla.color.setScalar(Math.max(0.05, 1 - t * 1.3)); h.mTabla.envMapIntensity = Math.max(0, 1 - t * 1.3);
+      }
+      if (todas) { h.mTabla.color.setScalar(1); h.mTabla.envMapIntensity = 1; }
+      h.u.todo.value = brillo;
       h.puertas[0].rotation.y = -a * 1.92; h.puertas[1].rotation.y = a * 1.92;
-      const l = Math.max(0, Math.min(1, a * 1.1)); h.u.mundo.value = 0.62 + 0.55 * l; h.u.fuego.value = 0.62 + 0.75 * l; h.mCielo.color.setScalar(0.62 + 0.42 * l); h.mHalo.opacity = 0.35 + 0.65 * l;
+      const l = Math.max(0, Math.min(1, a * 1.1)); h.u.mundo.value = 0.62 + 0.55 * l; h.u.fuego.value = 0.62 + 0.75 * l; h.mCielo.color.setScalar((0.62 + 0.42 * l) * brillo); h.mHalo.opacity = (0.35 + 0.65 * l) * brillo;
       if (h.i === meta.elegido) mx = h;
     }
-    charco.position.x = mx.x; charco.position.z = 1.0; charco.material.opacity = 0.34 * Math.max(0, mx.abre.x);
+    charco.position.x = mx.raiz.position.x; charco.position.z = 1.0; charco.material.opacity = 0.34 * Math.max(0, mx.abre.x);
     encuadre();
   }
   const fijar = () => { for (const h of hojas) { const s = h.i === meta.elegido ? 1 : 0; h.sale.x = h.abre.x = s; h.sale.v = h.abre.v = 0; } foco.x = hojas[meta.elegido].x; };

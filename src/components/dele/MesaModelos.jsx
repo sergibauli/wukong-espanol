@@ -3,11 +3,8 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon, ShuffleIcon, XIcon } from "lucide-react";
-import { ESCENAS } from "./EscenasNivel.jsx";
-import { PINTURAS } from "./PinturasBiombo.jsx";
 import { Emblema } from "./EmblemasModelo.jsx";
 import { RolloExamen } from "./RolloExamen.jsx";
-import { FilaNavidad } from "./FilaNavidad.jsx";
 import { useInclinacion } from "../progreso/comun.jsx";
 
 const num2 = (n) => String(n).padStart(2, "0");
@@ -27,10 +24,10 @@ function fechaCorta(iso) {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
 }
 
-function Tablilla({ fila, info, elegida, toca, onElegir }) {
+function Tablilla({ fila, info, elegida, toca, navidad, onElegir }) {
   const { m, r } = fila;
   const nota = r ? r.total || 0 : null;
-  const estado = r ? `hecho, ${nota} %` : toca ? "te toca" : m.nuevo ? "nuevo" : "sin hacer";
+  const estado = r ? `hecho, ${nota} %` : toca ? "te toca" : navidad ? "Navidad" : m.nuevo ? "nuevo" : "sin hacer";
   return (
     <button type="button" id={`de34o-t-${m.id}`} data-id={m.id} className={`de34o-tab ${r ? "hecha" : toca ? "toca" : m.nuevo ? "es-nuevo" : ""}`} aria-pressed={elegida} aria-label={`Modelo ${m.id}: ${info?.es || m.tema}, ${estado} · 第${m.id}套${info?.zh ? `：${info.zh}` : ""}`} onClick={() => onElegir(m.id)}>
       <b className="de34o-tab__n">{num2(m.id)}</b>
@@ -46,6 +43,10 @@ function Tablilla({ fila, info, elegida, toca, onElegir }) {
         <span className="de34o-tab__cinta">
           Te toca <i lang="zh">下一套</i>
         </span>
+      ) : navidad ? (
+        <span className="de34o-tab__cinta nuevo">
+          Navidad <i lang="zh">圣诞</i>
+        </span>
       ) : m.nuevo ? (
         <span className="de34o-tab__cinta nuevo">
           Nuevo <i lang="zh">新</i>
@@ -55,9 +56,8 @@ function Tablilla({ fila, info, elegida, toca, onElegir }) {
   );
 }
 
-export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media, mejor, cargando, mostrados, filtros, filtro, onFiltro, busca, onBusca, elegido, onElegir, titulos, ambitoDe }) {
-  const Escena = ESCENAS[nivel];
-  const Cerca = { A1: PINTURAS.A1, A2: PINTURAS.A2 }[nivel]; // de la pintura del biombo solo se ve el primer plano (.p3), a los dos lados del rollo
+export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media, mejor, cargando, mostrados, filtros, filtro, onFiltro, busca, onBusca, elegido, onElegir, titulos, ambitoDe, navidenos }) {
+  const mundo = `${import.meta.env.BASE_URL}theme/mundos/${nivel.toLowerCase()}`; // se generan con scripts/mundos-nivel/render.cjs
   const inclinacion = useInclinacion();
   const [cerrado, setCerrado] = React.useState(false);
   const tira = React.useRef(null);
@@ -119,15 +119,8 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
 
         <section className="de34o-mesa" ref={mesa} aria-busy={cargando}>
           <div className="de34o-esc" {...inclinacion}>
-            <div className="de34o-mundo" aria-hidden="true">
-              <Escena />
-            </div>
-            {Cerca && (
-              <div className="de34o-cerca" aria-hidden="true">
-                <Cerca />
-                <Cerca />
-              </div>
-            )}
+            <img className="de34o-mundo" src={`${mundo}-fondo.webp`} alt="" decoding="async" />
+            <img className="de34o-mundo cerca" src={`${mundo}-cerca.webp`} alt="" decoding="async" />
             <p className="de34o-marcador">
               <b>
                 {hechos}/{filas.length || "…"}
@@ -260,7 +253,7 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
           <div className="de34o-filtros">
             <label className="de34o-busca">
               <SearchIcon size={20} aria-hidden="true" />
-              <input type="search" value={busca} onChange={(e) => onBusca(e.target.value)} placeholder="Tema o número 主题或编号" aria-label="Buscar modelo · 搜索模型" enterKeyHint="search" />
+              <input type="search" value={busca} onChange={(e) => onBusca(e.target.value)} placeholder="Buscar 搜索" aria-label="Buscar modelo · 搜索模型" enterKeyHint="search" />
               {busca && (
                 <button type="button" onClick={() => onBusca("")} aria-label="Borrar · 清除">
                   <XIcon size={18} aria-hidden="true" />
@@ -305,7 +298,7 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
               </button>
               <div className="de34o-tira" ref={tira} onKeyDown={teclas}>
                 {mostrados.map((x) => (
-                  <Tablilla key={`${x.m.codigo}-${x.m.id}`} fila={x} info={titulos[x.m.codigo]} elegida={x === fila} toca={x === siguiente} onElegir={elegir} />
+                  <Tablilla key={`${x.m.codigo}-${x.m.id}`} fila={x} info={titulos[x.m.codigo]} elegida={x === fila} toca={x === siguiente} navidad={navidenos.includes(x.m.id)} onElegir={elegir} />
                 ))}
               </div>
               <button type="button" className="de34o-corre" onClick={() => correr(1)} aria-label="Ver tablillas siguientes · 向右" tabIndex={-1}>
@@ -314,7 +307,6 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
             </div>
           )}
         </section>
-        <FilaNavidad nivel={nivel} />
       </div>
     </div>
   );
