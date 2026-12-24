@@ -165,9 +165,9 @@ export function Final({ resultado, record, vistas, unidad, decir, empezar, elegi
   const { puntos, aciertos, fallos, nivel, xp, nuevo } = resultado;
   const repasar = vistas.filter((p) => p.mal), sabidas = vistas.filter((p) => !p.mal);
   // Con pocas palabras jugadas se enseñan otras de la unidad: el final siempre deja algo que leer y oír
-  const otras = React.useMemo(() => unidad.filter((p) => !vistas.some((v) => v.es === p.es)).slice(0, Math.max(0, 6 - vistas.length)), []); // eslint-disable-line
+  const otras = React.useMemo(() => unidad.filter((p) => !vistas.some((v) => v.es === p.es)).slice(0, Math.max(0, 6 - vistas.length - (vistas.length % 2))), []); // eslint-disable-line
   const frase = !aciertos ? ["Escucha la palabra y busca su placa sin prisa.", "先听词，再慢慢找词牌。"]
-    : fallos > aciertos ? ["Repasa las rojas y vuelve a tirar.", "先复习红色的词，再来一局。"]
+    : fallos >= aciertos ? ["Repasa las rojas y vuelve a tirar.", "先复习红色的词，再来一局。"]
       : ["El dragón ya dice estas palabras contigo.", "这些词，龙已经和你一起念过了。"];
   const grupos = [["Para repasar", "需复习", repasar], ["Acertadas", "答对", sabidas], [vistas.length ? "También en esta unidad" : "Te esperan en esta unidad", vistas.length ? "本单元还有" : "本单元的词在等你", otras]];
   return (

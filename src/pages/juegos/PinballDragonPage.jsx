@@ -54,7 +54,6 @@ const parecido = (a, b) => {
   if (Math.abs(x.length - y.length) <= 2) d -= 0.06;
   return d;
 };
-const reducidoInicial = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function configNivel(nivel) {
   if (nivel <= 1) return { n: 3, similar: false, movil: false, velocidad: 0 };
@@ -283,7 +282,8 @@ function JuegoPinball({ contenido }) {
         if (subeNivel) breve(setSubida, { nivel: j.nivel }, 1950);
         else if (ev.combo >= 2) avisar(`¡Combo ×${ev.combo}!`, `${ev.combo} 连击`, "jade", 1300);
         if (ev.combo >= 3 && !subeNivel) celebrar(ev.combo >= 5 ? "trofeo" : "feliz");
-        luego(() => nuevaRonda(), sigue);
+        const turno = (j.turno = (j.turno || 0) + 1);
+        luego(() => { if (j.turno === turno) nuevaRonda(); }, sigue);
         break;
       }
       case "fallo": {
@@ -298,7 +298,8 @@ function JuegoPinball({ contenido }) {
         luego(() => setApagada(true), 1850);
         apuntar(p, false);
         j.cola.splice(Math.min(2, j.cola.length), 0, p); // la palabra fallada vuelve un poco más tarde
-        luego(() => { if (motorRef.current && !motorRef.current.fin) nuevaRonda(); }, 2180);
+        const turno = (j.turno = (j.turno || 0) + 1);
+        luego(() => { if (j.turno === turno && motorRef.current && !motorRef.current.fin) nuevaRonda(); }, 2180);
         break;
       }
       case "bolaPerdida":
@@ -372,27 +373,25 @@ function JuegoPinball({ contenido }) {
       const tumbado = h < 480 && w > h;
       const m = marcador.current, alto = m ? m.offsetTop + m.offsetHeight : 0;
       const seguro = parseFloat(getComputedStyle(caja).getPropertyValue("--seguro-abajo")) || 0;
+      // Entrada y final: la máquina deja sitio al texto (a la derecha en pantalla ancha, debajo en vertical)
+      const lado = vivo.current.aparte && !tumbado, ancha = w >= 1100 && w > h, inicio = vivo.current.fase === "inicio";
+      const tope = lado && !ancha && (inicio ? caja.querySelector(".jt34-pinball__entrada h1") : w >= 768 && document.querySelector(".jt34-pinball__fin"));
+      const texto = !tope ? 0 : inicio ? h - tope.offsetParent.offsetTop - tope.offsetTop + 18 : tope.offsetHeight + 34;
       if (maq) {
         if (tumbado) maq.reservar({ arriba: 6, abajo: 4, izq: m.offsetLeft + m.offsetWidth + 6, der: 128 }, { sinBarra: true });
         else {
-          const lado = vivo.current.aparte, ancha = w >= 1100 && w > h;
-          let abajo = Math.max(w < 600 ? 4 : 14, seguro);
-          if (lado && !ancha) {
-            const tope = vivo.current.fase === "inicio" ? caja.querySelector(".jt34-pinball__entrada h1") : w >= 768 && document.querySelector(".jt34-pinball__fin");
-            if (tope) abajo = vivo.current.fase === "inicio" ? caja.getBoundingClientRect().bottom - tope.getBoundingClientRect().top + 12 : tope.offsetHeight + 34;
-          }
           const ms = cambio.current && performance.now() - cambio.current < 700 ? 520 : 0;
-          maq.reservar({ arriba: alto + 2, abajo, der: lado && ancha ? w * 0.42 : 0 }, { ms });
+          maq.reservar({ arriba: alto + 2, abajo: texto || Math.max(w < 600 ? 4 : 14, seguro), der: lado && ancha ? w * 0.42 : 0 }, { ms });
         }
       } else if (pintor) {
-        const libreArriba = tumbado ? 6 : alto + 8, libreAbajo = tumbado ? 6 : 92 + seguro;
+        const libreArriba = tumbado ? 6 : alto + 8, libreAbajo = tumbado ? 6 : texto || 92 + seguro;
         const ancho = Math.floor(Math.min(tumbado ? w - 340 : w - 12, ((h - libreArriba - libreAbajo) * ANCHO) / ALTO));
         pintor.medir(ancho, Math.min(2, window.devicePixelRatio || 1));
-        const altoMesa = (ancho * ALTO) / ANCHO, x = (w - ancho) / 2;
+        const altoMesa = (ancho * ALTO) / ANCHO, x = ((lado && ancha ? w * 0.58 : w) - ancho) / 2;
         lienzo.current.style.left = `${x}px`;
         lienzo.current.style.top = `${libreArriba}px`;
         const barra = Math.max(ancho, Math.min(w - 16, 420));
-        setSitio({ frente: { x: (w - barra) / 2, y: libreArriba + altoMesa + 46, ancho: barra }, fondo: { x, y: libreArriba, ancho }, palabra: { x: x + ancho * 0.5, y: libreArriba + altoMesa * 0.943, alto: altoMesa * 0.057 + 6, ancho: ancho * 0.94 }, letrero: { x: x + ancho / 2, y: libreArriba + altoMesa * 0.22 } });
+        setSitio({ frente: { x: x + (ancho - barra) / 2, y: libreArriba + altoMesa + 46, ancho: barra }, fondo: { x, y: libreArriba, ancho }, palabra: { x: x + ancho * 0.5, y: libreArriba + altoMesa * 0.943, alto: altoMesa * 0.057 + 6, ancho: ancho * 0.94 }, letrero: { x: x + ancho / 2, y: libreArriba + altoMesa * 0.22 } });
       }
     };
     colocarRef.current = colocar;
@@ -551,7 +550,7 @@ function JuegoPinball({ contenido }) {
           <Marcador ref={marcador} {...{ fase, hud, nivel, pregunta, aviso, ultima, mono, decir, apagada }} />
           {aliento && <Aliento key={aliento.id} {...aliento} />}
           {subida && <Subida key={subida.id} nivel={subida.nivel} />}
-          {fase !== "inicio" && (
+          {fase !== "inicio" && !resultado && (
             <div className="jt34-pinball__mandos">
               <button {...pala("izq")} aria-label="Pala izquierda · 左挡板"><ChevronLeftIcon size={30} aria-hidden="true" /><kbd>Z</kbd></button>
               <button {...pala("lanzar")} ref={botonLanzar} disabled={!hud.enCarril || fase !== "jugando"}>

@@ -84,9 +84,10 @@ export class Dragon {
       s.vertexShader = s.vertexShader
         .replace("#include <common>", `#include <common>
           attribute float aU; varying float vU; uniform float uAlza, uFase;
-          float alzado() { return uAlza * mix(0.5 + 0.5 * sin(aU * 15.0 - uFase), 0.8, smoothstep(0.86, 1.0, aU)) * smoothstep(0.0, 0.12, aU); }`)
-        .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n float kAlza = 1.0 + max(0.0, alzado()) * 7.0; objectNormal = normalize(vec3(objectNormal.x, objectNormal.y / kAlza, objectNormal.z));")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\n vU = aU; transformed.y *= kAlza; transformed.y += max(0.0, alzado()) * 0.85; transformed.x += uAlza * 0.12 * sin(aU * 22.0 - uFase * 1.3);");
+          float alzado() { return uAlza * mix(0.5 + 0.5 * sin(aU * 15.0 - uFase), 0.8, smoothstep(0.86, 1.0, aU)) * smoothstep(0.0, 0.12, aU); }
+          float nuca() { return smoothstep(0.9, 1.0, aU); } // el final del cuello se afina y se mete bajo la cabeza levantada`)
+        .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n float kAlza = 1.0 + max(0.0, alzado()) * 7.0 * (1.0 - 0.85 * nuca()); objectNormal = normalize(vec3(objectNormal.x, objectNormal.y / kAlza, objectNormal.z));")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\n vU = aU; transformed.y *= kAlza; transformed.y += max(0.0, alzado()) * 0.85; transformed.x += uAlza * (0.12 * sin(aU * 22.0 - uFase * 1.3) * (1.0 - nuca()) + 0.55 * nuca()); transformed.z -= uAlza * 0.12 * nuca();");
       s.fragmentShader = s.fragmentShader
         .replace("#include <common>", "#include <common>\n varying float vU; uniform float uOnda, uLuz, uBrasa;")
         .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>

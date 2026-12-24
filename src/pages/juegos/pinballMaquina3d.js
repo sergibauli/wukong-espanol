@@ -437,7 +437,7 @@ export class MaquinaPinball {
       (this.tarjetas ||= []).push(m);
       this.mesa.mundo.children.at(-1).position.y = 0.315;
     }
-    this.insSalva = inserto(texCartel("Salvabola 保球", 156, 28, { tam: 19, fondo: "#0f3d26", tinta: "#d6ffe6", canto: "#8fe0b0" }), 156, 28, 187, 672);
+    this.insSalva = inserto(texCartel("Salvabola 保球", 156, 28, { tam: 19, fondo: "#0f3d26", tinta: "#d6ffe6", canto: "#8fe0b0" }), 156, 28, 187, 684);
   }
 
   construirMandos() {
@@ -575,7 +575,7 @@ export class MaquinaPinball {
     for (const [d, v] of this.placas) if (!vivas.has(d)) this.quitarPlaca(d, v);
     for (const d of vivas) {
       if (this.placas.has(d)) continue;
-      const comp = componer(d.texto, d.ancho - 13);
+      const comp = componer(d.texto, d.ancho - 9);
       const w = d.ancho * E, h = comp.alto * E;
       const tex = textura(512, Math.round((512 * comp.alto) / d.ancho), (g, W, H) => pintarCara(g, W, H, comp, d.ancho, "normal"));
       const cara = new MeshStandardMaterial({ map: tex, roughness: 0.4, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.22 });
@@ -690,7 +690,9 @@ export class MaquinaPinball {
     this.trozos.visible = rota;
     const y = b.rampa ? r + 0.03 + alturaRampa(b.rampa.t) : r;
     this.bola.position.set(X(b.x), y, Z(b.y));
-    this.bola.material.depthTest = !this.dragon.alzado; // el cuerpo levantado nunca tapa la bola
+    // El dragón levantado nunca tapa la bola: se pinta la última, después de la cabeza (que es transparente)
+    this.bola.material.transparent = this.dragon.alzado;
+    this.bola.material.depthTest = !this.dragon.alzado;
     if (this.bolaAntes && !rota) {
       const dx = (b.x - this.bolaAntes.x) * E, dz = (b.y - this.bolaAntes.y) * E, l = Math.hypot(dx, dz);
       if (l > 0.0005 && l < 3) { this.eje.set(dz / l, 0, -dx / l); this.bola.quaternion.premultiply(this.giro.setFromAxisAngle(this.eje, l / r)); }

@@ -145,6 +145,7 @@
 .jt34-pinball__entrada > * { pointer-events: auto; }
 .jt34-pinball__entrada h1 { margin: 0; font: 700 clamp(31px, 5.4vw, 52px)/1.1 Cinzel, serif; color: #ffe2a0; text-shadow: 0 2px 0 #5a2c06, 0 0 24px rgba(255, 160, 50, .5); }
 .jt34-pinball__entrada p { margin: 0; font-size: 16px; color: #f5dfb8; }
+.jt34-pinball__fin .jt34-boton { word-break: keep-all; }
 .jt34-pinball__entrada > .jt34-boton { width: min(360px, 100%); min-height: 62px; font-size: 21px; }
 .jt34-pinball__entrada > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(360px, 100%); margin-top: 6px; }
 .jt34-pinball__entrada > div .jt34-boton { flex-direction: column; gap: 1px; padding: 6px 8px; font-size: 15px; color: #ffe2a0; background: rgba(40, 6, 12, .7); }
@@ -168,7 +169,7 @@
 .jt34-pinball__voz[aria-checked="true"] > i::after { transform: translateX(21px); }
 .jt34-pinball__opciones { display: grid; gap: 12px; }
 .jt34-pinball__final { display: flex; align-items: center; gap: 4px 20px; }
-.jt34-pinball__final img { width: 72px; height: 72px; object-fit: contain; }
+.jt34-pinball__final img { flex: none; width: 118px; height: 118px; margin: -26px -18px -26px -22px; object-fit: contain; }
 .jt34-pinball__final .es-total { display: grid; flex: none; margin: 0; font-size: 15px; line-height: 1.3; }
 .jt34-pinball__final .es-total b { font: 700 44px/1 Cinzel, serif; color: #8f0c21; }
 .jt34-pinball__final dl { display: flex; flex: 1; margin: 0; }
