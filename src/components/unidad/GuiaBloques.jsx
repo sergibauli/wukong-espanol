@@ -43,9 +43,10 @@ const clave = (s) =>
     .replace(/\s+/g, " ")
     .trim();
 // «Mascotas comunes» en vez de «MASCOTAS COMUNES»
+const PROPIOS = /(?<![\p{L}])(españa|méxico|argentina|colombia|perú|china|madrid|barcelona|sevilla|pekín|américa|europa|navidad)(?![\p{L}])/gu;
 const frase = (s) => {
   const t = limpio(s);
-  return t.length > 3 && t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(t) ? t.charAt(0) + t.slice(1).toLowerCase() : t;
+  return t.length > 3 && t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(t) ? t.charAt(0) + t.slice(1).toLowerCase().replace(PROPIOS, (n) => n[0].toUpperCase() + n.slice(1)) : t;
 };
 
 // Traducción de un punto chino: «perro = 狗» → 狗 · «ladrar（狗）= 叫» → 叫（狗） · «我希望…» → tal cual
@@ -385,7 +386,7 @@ function Bloque({ b, z, ctx }) {
     return <Volteable cara="gx-pares-cara" es={<Pares items={b.items} trs={trs} />} zh={z?.items ? <Pares items={z.items} /> : null} />;
   }
   if (b.type === "list") {
-    const tipo = tipoLista(b, ctx.enEjemplos);
+    const tipo = b.tipo || tipoLista(b, ctx.enEjemplos);
     const trs = traducciones(b.items, z?.items);
     const zi = (k) => z?.items?.[k] || null;
     if (tipo === "vocab")
@@ -417,7 +418,7 @@ function Bloque({ b, z, ctx }) {
         <ol className="gx-grid gx-pasos">
           {b.items.map((x, k) => (
             <li key={k}>
-              <Paso x={x} z={zi(k)} n={k} />
+              <Paso x={x} z={zi(k)} n={(b.inicio || 0) + k} />
             </li>
           ))}
         </ol>
@@ -452,10 +453,11 @@ function Bloque({ b, z, ctx }) {
   );
 }
 
-export function GuiaBloques({ bloques }) {
-  let seccion = -1;
-  let enEjemplos = false;
-  const primerP = bloques.findIndex(([b]) => b.type === "p" && b.text.length > 50);
+// `seccion` y `enEjemplos`: por dónde va la numeración cuando se pinta solo una lámina (laminas.js)
+export function GuiaBloques({ bloques, seccion: desde = -1, enEjemplos: ej = false }) {
+  let seccion = desde;
+  let enEjemplos = ej;
+  const primerP = desde > 0 ? -1 : bloques.findIndex(([b]) => b.type === "p" && b.text.length > 50);
   return bloques.map(([b, z], i) => {
     if (b.type === "h") {
       enEjemplos = /EJEMPLO|FRASES? (DE|MODELO)|^Ejemplo/i.test(b.text);
