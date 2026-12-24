@@ -2,7 +2,7 @@ import * as React from "react";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, GavelIcon, PlayIcon, RotateCcwIcon, SparklesIcon, XIcon } from "lucide-react";
 import { LightShell } from "../../components/layout/LightShell.jsx";
 import { ObjetoJuego } from "../../components/juegos/tres/index.jsx";
-import { diasParaRenovar, useCuotaIA } from "../../components/ui/CuotaIA.jsx";
+import { EstadoIA } from "../../components/ui/EstadoIA.jsx";
 import { c as generarConCache, e as extraerJson, a as pedirIA } from "../../lib/ai-generator.js";
 import { useSound } from "../../lib/sound.jsx";
 import "../../styles/v34-juegos-palabras-enjambre.css";
@@ -129,7 +129,6 @@ function EnjambrePage() {
   const [error, setError] = React.useState("");
   const [notaTotal, setNotaTotal] = React.useState(0);
   const [actual, setActual] = React.useState(0); // ejercicio a la vista
-  const cuota = useCuotaIA();
   const { playClick, playSpell, playWin } = useSound();
   const titulo = React.useRef(null);
   const primera = React.useRef(true);
@@ -386,13 +385,7 @@ Devuelve SOLO JSON: {"nota":0-10,"aciertos":N,"feedback":"2 frases en español d
             <footer className="jp34-enj__pie">
               {fase === "input" && (
                 <>
-                  <p className="jp34-enj__cuota">
-                    {cuota.restantes ? (
-                      <>Te quedan <b>{cuota.restantes}</b> usos de IA: el plan gasta 1 y cada paso, 2. <span lang="zh-Hans">AI 剩余 {cuota.restantes} 次：计划用 1 次，每步用 2 次。</span></>
-                    ) : (
-                      <>Sin usos de IA esta semana. Vuelven en {diasParaRenovar(cuota)} días. <span lang="zh-Hans">本周 AI 已用完，{diasParaRenovar(cuota)} 天后更新。</span></>
-                    )}
-                  </p>
+                  <EstadoIA />
                   <button type="submit" form="enjambre" className="jp34-enj__principal"><SparklesIcon size={22} aria-hidden="true" /> <span>Desplegar enjambre <span lang="zh-Hans">变！</span></span></button>
                 </>
               )}

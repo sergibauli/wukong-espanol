@@ -101,7 +101,7 @@
   .v3p-modo > svg { flex: none; color: var(--laca); }
   .v3p-modo b { display: block; font-weight: 700; }
   .v3p-modo small { display: block; color: var(--tinta2); line-height: 1.35; }
-  .v3p h2 > .v3p-zh, .v3p-modo .v3p-zh, .v3p-cuota [lang="zh"] { white-space: nowrap; }
+  .v3p h2 > .v3p-zh, .v3p-modo .v3p-zh { white-space: nowrap; }
   .v3p-modo:hover { background: rgba(143, 12, 33, .07); }
   .v3p-modo:active { background: rgba(143, 12, 33, .13); }
 
@@ -286,12 +286,6 @@
 
   /* ================= Tutor ================= */
 
-  .v3p-cuota { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: #ffeecb; }
-  .v3p-cuota [lang="zh"] { font-size: .87em; opacity: .85; }
-  .v3p-cuota small { color: #ecc995; }
-  .v3p-cuota__monedas { display: inline-flex; gap: 5px; }
-  .v3p-cuota__monedas i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid rgba(242, 193, 78, .6); }
-  .v3p-cuota__monedas i.on { background: var(--oro); border-color: var(--oro); }
 
   @keyframes v3p-llega { from { opacity: 0; transform: translateY(8px); } }
 

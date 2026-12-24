@@ -94,11 +94,6 @@
 .vz34-e-tiempos button { min-height: 46px; padding: 4px 6px; border: 0; background: none; font-weight: 800; font-size: 15px; line-height: 1.2; }
 .vz34-e-tiempos button span { display: block; font-size: 13px; font-weight: 600; }
 .vz34-e .vz34-e-tiempos button[aria-pressed="true"] { background: #3b2416; color: #ffe9b8; }
-.vz34-e .vz34-e-cuota { flex: 1 1 100%; justify-content: center; color: #4a2f12; }
-.vz34-e .vz34-e-cuota :is(small, [lang="zh"]) { font-size: 13px; }
-.vz34-e .vz34-e-cuota small { color: #6b4a34; }
-.vz34-e.movil .vz34-e-cuota { font-size: 13px; }
-.vz34-e.movil .vz34-e-cuota small { display: none; }
 .vz34-e-grabar { flex: 1 1 150px; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .vz34-e .vz34-e-mic { flex: none; width: 64px; height: 64px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; background: #1d6339; box-shadow: 0 0 0 4px rgba(29, 99, 57, .22); }
 .vz34-e .vz34-e-mic.on { background: #c8102e; box-shadow: 0 0 0 4px rgba(200, 16, 46, .24); }
@@ -152,10 +147,7 @@
 .vz34-e.pc .vz34-e-pasos { gap: 4px; }
 @media (max-width: 1799px) { .vz34-e.pc .vz34-e-pasos li:not(.actual) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 /* acta del examen: papel, tinta y el sello del juez */
-.vz34-e-sincuota, .vz34-e-una { flex: 1 1 100%; font-size: 15px; line-height: 1.45; color: #6e0717; }
-.vz34-e-una { display: grid; gap: 10px; justify-items: center; }
-.vz34-e-una .vz34-e-si { width: 100%; }
-.vz34-e-una .vz34-e-otra { align-self: center; }
+.vz34-e-sincuota { flex: 1 1 100%; font-size: 15px; line-height: 1.45; color: #6e0717; }
 .vz34-e-nota .vz34-e-otra { margin-top: 10px; background: #fffaf0; }
 .vz34-acta { padding: 20px 20px 22px; color: #3b2416; background: #fffaf0; box-shadow: inset 0 0 0 1.5px #c8961e, inset 0 0 0 5px #fffaf0, inset 0 0 0 6px #e2cda0, 0 6px 18px rgba(74, 47, 18, .16); }
 .vz34-acta header { display: flex; justify-content: space-between; gap: 12px; }
