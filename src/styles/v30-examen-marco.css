@@ -233,11 +233,6 @@ html body .light-page .sx-sala .exs-tarjeta { background: #fffdf6 !important; bo
 .exa-titulo { margin: 0 0 10px; }
 .sx .exa-titulo { font: 800 19px/1.3 var(--exs-ui); color: #2e1a10; }
 .exa-final { display: flex; justify-content: flex-end; }
-.exa-frases > p { margin: 0 0 6px; font: 500 14px/1.45 var(--exs-ui); color: #5a3d26; }
-.exa-frases button { display: inline; min-height: 0; padding: 3px 4px; border: 0; border-radius: 6px; background: none; color: #2e1a10; font: 400 17px/1.8 var(--sx-lect); text-align: left; cursor: pointer; }
-.exa-frases button:hover { background: #fff0c9; }
-.exa-frases button[aria-current] { background: #ffd86b; }
-.exa-frases button:focus-visible { outline: 3px solid #a3122a; }
 .exa-dictado { display: grid; gap: 10px; justify-items: start; font: 500 15px/1.5 var(--exs-ui); color: #2e1a10; }
 .exa-dictado textarea { width: 100%; padding: 10px 12px; border: 1px solid #b89a5c; border-radius: 12px; background: #fff; color: #2e1a10 !important; font: 400 17px/1.6 var(--sx-lect); resize: vertical; }
 .exa-dictado textarea:focus { outline: 2px solid #a3122a; }

@@ -59,7 +59,9 @@ import { cargarVocesDele } from "../../lib/vocesDeleApp.js";
 import { textosPorPregunta } from "../../lib/textosBreves.js";
 import { audiosDeGuion, audiosDeTarea, enunciadosRelacionar } from "../../lib/audioPreguntas.js";
 import { useReproductorExamen } from "../../lib/reproductorExamen.js";
-import { BotonSeguido, MiniReproductor, ReproductorAudio, ReproductorPartes, Transcripcion } from "../../components/examen/AudioPregunta.jsx";
+import { BotonSeguido, MiniReproductor, ReproductorAudio, ReproductorPartes } from "../../components/examen/AudioPregunta.jsx";
+import { TextoCerrado, TranscripcionViva } from "../../components/examen/TranscripcionViva.jsx";
+import { useOlvidarTextoAlSalir } from "../../lib/transcripcionViva.js";
 import { useParams } from "react-router";
 import { u as u_1, C as C_2 } from "../../components/CorrectionDisplay.jsx";
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
@@ -528,6 +530,7 @@ function IaComponent() {
   const GRef = React.useRef(null);
   // Un solo motor de audio para toda la sala: cada pregunta (o grupo) muestra su reproductor
   const rep = useReproductorExamen();
+  useOlvidarTextoAlSalir();
   React.useEffect(() => {
     let activo = true;
     setCargando(true);
@@ -1115,7 +1118,7 @@ function IaComponent() {
           item={it}
           texto={breves?.[posicion]}
           textosLetras={textosLetras}
-          audio={audioDe?.(posicion, revelada)}
+          audio={audioDe?.(posicion)}
           valor={j[key]}
           onSelect={(v) => {
             if (revelada) return;
@@ -1344,7 +1347,6 @@ function IaComponent() {
                   tarea={tareaActual}
                   examenClave={claveOficial(examen.nivel || nivel, examen.modelo)}
                   modoExamen={modoExamen && !O}
-                  transcripcionLibre={O || (!modoExamen && (U || clavesDe(2, tareaActual).some((k) => comprobadas[k])))}
                   preguntas={(opciones) => preguntas(2, tareaActual, opciones)}
                 />
               )}
@@ -1744,7 +1746,7 @@ const nombreAudio = (segmentos) => (i) => (segmentos.length === 1 ? NOMBRES_AUDI
 
 // Tarea de la prueba auditiva: el audio va dentro de cada pregunta cuando es suyo; si un audio sirve para varias
 // preguntas (o no consta cuál es de cada una), el reproductor se queda fijo a la vista mientras se responden.
-function TareaAuditiva({ rep, tarea, examenClave, modoExamen, transcripcionLibre, preguntas }) {
+function TareaAuditiva({ rep, tarea, examenClave, modoExamen, preguntas }) {
   const { modo, segmentos } = React.useMemo(() => audiosDeTarea(tarea), [tarea]);
   const enunciados = React.useMemo(() => enunciadosRelacionar(tarea), [tarea]);
   const pista = React.useMemo(() => ({ id: `p2-${tarea.num}`, segmentos, examenClave, modoExamen, nombre: nombreAudio(segmentos) }), [tarea, segmentos, examenClave, modoExamen]);
@@ -1767,10 +1769,11 @@ function TareaAuditiva({ rep, tarea, examenClave, modoExamen, transcripcionLibre
   const tarjetas = preguntas({
     textosLetras,
     audioDe: porPregunta
-      ? (i, revelada) => (
+      ? (i) => (
           <>
             <ReproductorAudio rep={rep} pista={pista} indice={i} />
-            {revelada && <Transcripcion texto={segmentos[i].texto} />}
+            {/* En modo examen, hasta entregar, el texto está cerrado: se explica una vez en la cabecera */}
+            {!modoExamen && <TranscripcionViva rep={rep} pista={pista} indice={i} />}
           </>
         )
       : undefined,
@@ -1783,6 +1786,7 @@ function TareaAuditiva({ rep, tarea, examenClave, modoExamen, transcripcionLibre
             Cada pregunta tiene su audio. <span lang="zh-CN">每道题都有自己的音频。</span>
           </p>
           <BotonSeguido rep={rep} pista={pista} />
+          {modoExamen && <TextoCerrado />}
         </div>
       )}
       {conLetras && !enunciados.length && (
@@ -1799,6 +1803,7 @@ function TareaAuditiva({ rep, tarea, examenClave, modoExamen, transcripcionLibre
                 {segmentos.length > 1 ? <ReproductorPartes rep={rep} pista={pista} /> : <ReproductorAudio rep={rep} pista={pista} variante="grupo" />}
               </div>
             )}
+            {!porPregunta && <TranscripcionViva rep={rep} pista={pista} indice={segmentos.length > 1 ? undefined : 0} cerrado={modoExamen} />}
             {!porPregunta && (
               <p className="exa-nota">
                 {segmentos.length > 1 ? "Escucha las partes y responde a todas las preguntas." : `Un solo audio para las ${(tarea.items || []).length} preguntas.`}
@@ -1829,7 +1834,6 @@ function TareaAuditiva({ rep, tarea, examenClave, modoExamen, transcripcionLibre
                 <TextoDele texto={bl.texto} variante="compacto" />
               </div>
             ))}
-            {!porPregunta && transcripcionLibre && <Transcripcion texto={tarea.guion || segmentos.map((sg) => sg.texto).join("\n\n")} />}
           </aside>
         )}
         <div className={lateral ? "sx-qs" : "sx-qgrid"}>{tarjetas}</div>
@@ -1846,7 +1850,7 @@ function AudioSuelto({ rep, id, guion, examenClave }) {
   return (
     <>
       {segmentos.length > 1 ? <ReproductorPartes rep={rep} pista={pista} /> : <ReproductorAudio rep={rep} pista={pista} variante="grupo" />}
-      <Transcripcion texto={guion} />
+      <TranscripcionViva rep={rep} pista={pista} indice={segmentos.length > 1 ? undefined : 0} />
     </>
   );
 }
