@@ -16,6 +16,8 @@ const OJO = [295, 168], BOCA = [334, 226], QUIJADA = [262, 188]; // la quijada g
 const RECORTE = { W: 330, H: 270, ox: 44, oy: 6 }; // px de la imagen
 /** Mandíbula y barba: lo que se abre al soplar. */
 const MANDIBULA = [[160, 199], [222, 203], [262, 186], [279, 190], [296, 207], [306, 225], [319, 224], [333, 216], [350, 236], [344, 268], [160, 268]];
+/** Comisura → punta del labio: por aquí se separan las dos mandíbulas. */
+const LABIO = [[256, 189], [268, 187], [281, 191], [296, 206], [308, 221], [321, 222], [333, 215]];
 const enCabeza = ([px, py]) => {
   const { x, y, escala, giro, cx, cy } = CABEZA, a = (px - cx) * escala, b = (py - cy) * escala, c = Math.cos(giro), s = Math.sin(giro);
   return [x + a * c - b * s, y + a * s + b * c];
@@ -77,7 +79,7 @@ export class Dragon {
     this.cabeza.add(brasa);
     this.grupo.add(this.cabeza);
     const im = new Image();
-    im.onload = () => { if (!this.fuera) { this.ponerCabeza(im); pedir(); } };
+    this.lista = new Promise((bien) => { im.onload = () => { if (!this.fuera) { this.ponerCabeza(im); pedir(); } bien(); }; im.onerror = bien; });
     im.src = "./theme/dragon-luz.webp";
   }
 
@@ -224,12 +226,28 @@ export class Dragon {
       const t = document.createElement("canvas");
       t.width = W * 2; t.height = H * 2;
       const q = t.getContext("2d");
-      q.drawImage(c, 0, 0);
-      q.globalCompositeOperation = quijada ? "destination-in" : "destination-out";
-      q.beginPath();
-      for (const [x, y] of MANDIBULA) q.lineTo((x - ox) * 2, (y - oy) * 2);
-      q.closePath();
-      q.fill();
+      const linea = (pts) => { q.beginPath(); for (const [x, y] of pts) q.lineTo((x - ox) * 2, (y - oy) * 2); };
+      if (quijada) { // un poco más grande que el hueco y difuminada: se mete por debajo del cráneo sin canto
+        q.filter = "blur(4px)";
+        linea(MANDIBULA); q.closePath();
+        q.lineWidth = 7; q.lineJoin = "round";
+        q.fill(); q.stroke();
+        q.filter = "none";
+        q.globalCompositeOperation = "source-in";
+        q.drawImage(c, 0, 0);
+        // Encía: el labio se oscurece hacia dentro y la pieza deja de parecer un recorte plano
+        q.globalCompositeOperation = "source-atop";
+        q.lineCap = "round";
+        for (const [w, blur, color] of [[24, 8, "rgba(110,36,4,.5)"], [9, 4, "rgba(74,8,6,.85)"]]) { q.filter = `blur(${blur}px)`; q.lineWidth = w; q.strokeStyle = color; linea(LABIO); q.stroke(); }
+        q.filter = "none";
+      } else {
+        q.drawImage(c, 0, 0);
+        q.globalCompositeOperation = "destination-out";
+        q.filter = "blur(4px)";
+        linea(MANDIBULA); q.closePath();
+        q.fill();
+        q.filter = "none";
+      }
       const map = new CanvasTexture(t);
       map.colorSpace = SRGBColorSpace;
       map.anisotropy = 8;
@@ -240,15 +258,22 @@ export class Dragon {
     const bisagra = enPlano(QUIJADA);
     this.craneo = trozo(false);
     this.quijada = trozo(true);
-    this.quijada.position.set(-bisagra[0], 0, -bisagra[2]);
+    this.quijada.position.set(-bisagra[0], -0.025, -bisagra[2]);
     this.gozne = new Group();
     this.gozne.position.set(...bisagra);
     this.gozne.add(this.quijada);
-    // Garganta: el hueco oscuro que se ve entre las mandíbulas abiertas, encendido por el fuego
+    // Garganta: un cuenco entre las dos mandíbulas, casi negro al fondo y de encía junto a los labios
+    const cols = LABIO.length, filas = 7, col = [], ind = [], negro = [0.045, 0.003, 0.006], encia = [0.46, 0.06, 0.03];
+    for (let i = 0; i < cols; i++) for (let j = 0; j < filas; j++) {
+      const v = Math.pow(Math.abs((j / (filas - 1)) * 2 - 1), 1.7), k = v * (0.35 + 0.65 * (i / (cols - 1)));
+      col.push(...negro.map((n, q) => n + (encia[q] - n) * k));
+      if (i && j) { const p = i * filas + j; ind.push(p - filas - 1, p - 1, p - filas, p - 1, p, p - filas); }
+    }
     const g3 = new BufferGeometry();
-    g3.setAttribute("position", new BufferAttribute(new Float32Array(12), 3));
-    g3.setIndex([0, 1, 2, 0, 2, 3]);
-    this.garganta = new Mesh(g3, new MeshBasicMaterial({ color: "#7a1206", side: DoubleSide, transparent: true }));
+    g3.setAttribute("position", new BufferAttribute(new Float32Array(cols * filas * 3), 3));
+    g3.setAttribute("color", new Float32BufferAttribute(col, 3));
+    g3.setIndex(ind);
+    this.garganta = new Mesh(g3, new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, transparent: true, depthWrite: false }));
     this.garganta.renderOrder = 1;
     this.garganta.frustumCulled = this.garganta.visible = false;
     this.cabeza.add(this.garganta, this.gozne, this.craneo);
@@ -257,18 +282,32 @@ export class Dragon {
   /** Con el dragón en alto, la bola se pinta por encima de él. */
   get alzado() { return this.u.uAlza.value > 0.02 || this.u.uCuello.value > 0.02; }
 
-  /** Punto del que sale el fuego, en el mundo. */
-  boca() { return this.cabeza.localToWorld(punto.set(...enPlano(BOCA, 0.1 + this.uCabeza.uBulto.value * 0.5))); }
+  /** Punto del que sale el fuego, en coordenadas de la mesa. */
+  boca() { return this.mundo.worldToLocal(this.cabeza.localToWorld(punto.set(...enPlano(BOCA, 0.1 + this.uCabeza.uBulto.value * 0.5)))); }
+
+  /** ¿Queda la bola detrás de la cabeza, vista desde la cámara? */
+  tapa(bola, camara) {
+    const k = (this.cabeza.position.y + 0.3 - bola.y) / (camara.y - bola.y);
+    punto.copy(camara).sub(bola).multiplyScalar(k).add(bola);
+    this.cabeza.worldToLocal(this.mundo.localToWorld(punto));
+    const { W, H } = RECORTE, l = CABEZA.escala * E;
+    return Math.hypot(punto.x / (W * l * 0.52), punto.z / (H * l * 0.55)) < 1;
+  }
 
   abrir(k) {
     if (!this.gozne) return;
-    const giro = -0.42 * k, c = Math.cos(giro), s = Math.sin(giro), h = 0.04 + this.uCabeza.uBulto.value * 0.42;
+    const giro = -0.6 * k, c = Math.cos(giro), s = Math.sin(giro), h = 0.04 + this.uCabeza.uBulto.value * 0.42;
     this.gozne.rotation.y = giro;
     this.garganta.visible = k > 0.03;
     if (!this.garganta.visible) return;
-    const p = this.garganta.geometry.attributes.position, o = enPlano(QUIJADA);
-    const baja = ([x, , z]) => { const a = x - o[0], b = z - o[2]; return [o[0] + a * c + b * s, h, o[2] - a * s + b * c]; };
-    [enPlano([270, 184], h), enPlano([326, 206], h), baja(enPlano([326, 232])), baja(enPlano([276, 200]))].forEach((v, i) => p.setXYZ(i, ...v));
+    const p = this.garganta.geometry.attributes.position, o = enPlano(QUIJADA), filas = p.count / LABIO.length;
+    LABIO.forEach(([x, y], i) => {
+      const [ax, , az] = enPlano([x, y - 7]), [qx, , qz] = enPlano([x, y + 7]), a = qx - o[0], b = qz - o[2];
+      const bx = o[0] + a * c + b * s, bz = o[2] - a * s + b * c;
+      for (let j = 0; j < filas; j++) { const v = j / (filas - 1); p.setXYZ(i * filas + j, ax + (bx - ax) * v, h - 0.05 - Math.sin(Math.PI * v) * 0.22, az + (bz - az) * v); }
+    });
+    // El fuego la alumbra por dentro
+    this.garganta.material.color.setRGB(1 + k * 1.1, 1 + k * 0.7, 1 + k * 0.4);
     p.needsUpdate = true;
   }
 
@@ -304,7 +343,7 @@ export class Dragon {
     this.sombraSuelo.position.set(alza * 0.45, 0, alza * 0.45);
     this.ojo.position.y = 0.09 + this.uCabeza.uBulto.value * 0.8;
     this.ojo.scale.setScalar(Math.max(0.001, ojo));
-    if (ojo > 0.02) { this.ojo.getWorldPosition(punto); maquina.halo(punto.x, punto.y + 0.1, punto.z, 1.1 + sube * 0.7, ojo * 1.2, ojo * 0.42, ojo * 0.14); }
+    if (ojo > 0.02) { this.mundo.worldToLocal(this.ojo.getWorldPosition(punto)); maquina.halo(punto.x, punto.y + 0.1, punto.z, 1.1 + sube * 0.7, ojo * 1.2, ojo * 0.42, ojo * 0.14); }
     if (g) this.soplar(maquina, momento.t, momento.mayor);
   }
 

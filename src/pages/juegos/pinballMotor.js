@@ -175,18 +175,22 @@ let regla;
 /** Maneras de escribir una placa: en una línea o en dos. Una sola palabra muy larga se parte con guion por su sufijo. */
 export function repartos(texto) {
   const t = texto.split(" "), r = [[texto]];
-  for (let i = 1; i < t.length; i++) r.push([t.slice(0, i).join(" "), t.slice(i).join(" ")]);
+  for (let i = 1; i < t.length; i++) {
+    const lineas = [t.slice(0, i).join(" "), t.slice(i).join(" ")];
+    if (lineas.every((l) => l.replace(/[^\p{L}\d]/gu, "").length > 1)) r.push(lineas); // nunca una letra suelta
+  }
   const corte = t.length === 1 && texto.length >= 13 && texto.match(/^(.{4,})(mente|ción|miento|bilidad|unidense|tecnología|seguridad|degradable)$/);
   if (corte) r.push([`${corte[1]}-`, corte[2]]);
   return r;
 }
 /** Ancho (en unidades de la mesa) para que la palabra se lea bien en el móvil más pequeño, en una línea o en dos. */
 const LETRA_MINIMA = 21;
+const UNA_LINEA = 120; // las frases cortas («Vivo en…») piden sitio para ir en una sola línea
 function anchoLegible(texto) {
   if (!regla.font) return 0;
   regla.font = "800 100px 'Plus Jakarta Sans', sans-serif";
-  const em = Math.min(...repartos(texto).map((lineas) => Math.max(...lineas.map((l) => regla.measureText(l).width)))) / 100;
-  return em * LETRA_MINIMA * 0.89 + 9;
+  const anchos = repartos(texto).map((lineas) => (Math.max(...lineas.map((l) => regla.measureText(l).width)) / 100) * LETRA_MINIMA * 0.89 + 9);
+  return anchos[0] <= UNA_LINEA ? anchos[0] : Math.min(...anchos);
 }
 export function medirPlaca(texto, maxAncho = 150) {
   regla ||= typeof document === "undefined" ? { measureText: (t) => ({ width: t.length * 8.6 }) } : document.createElement("canvas").getContext("2d");

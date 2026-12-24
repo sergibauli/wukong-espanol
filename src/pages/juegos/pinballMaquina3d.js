@@ -177,7 +177,7 @@ function componer(texto, ancho) {
     // hasta un 12 % se estrecha la letra antes de encogerla
     const tam = Math.min(tope, ancho / (w * 0.88));
     // a igualdad de letra gana el reparto más equilibrado
-    if (mejor?.lineas.length === 1 && mejor.tam >= 21) break; // si en una línea ya se lee bien, una línea
+    if (mejor?.lineas.length === 1 && mejor.tam >= 20.4) break; // si en una línea ya se lee bien, una línea
     if (!mejor || tam > mejor.tam + 0.4 || (mejor.lineas.length > 1 && tam > mejor.tam - 0.01 && w < mejor.w)) mejor = { lineas, tam, w, aprieta: Math.min(1, ancho / (w * tam)) };
   }
   mejor.alto = mejor.lineas.length > 1 ? mejor.tam * 1.86 + 6 : 34;
@@ -492,7 +492,7 @@ export class MaquinaPinball {
       g.lineWidth = 3;
       for (let i = 0; i < 6; i++) for (const y of [30, 98]) { g.beginPath(); g.arc(i * 43 + 20, y, 11, 0.4, 5.2); g.stroke(); }
     });
-    const mat = new MeshStandardMaterial({ map: mapa, metalness: 1, roughness: 0.09, envMap: this.rtBola.texture, envMapIntensity: 1.5 });
+    const mat = new MeshStandardMaterial({ map: mapa, metalness: 1, roughness: 0.09, envMap: this.rtBola.texture, envMapIntensity: 1.5, transparent: true }); // transparente siempre: si no, el sombreador ignora la opacidad
     this.bola = this.pieza(new SphereGeometry(RADIO * 1.12 * E, 32, 20), mat, { recibe: false });
     this.bola.renderOrder = 9;
     this.bolaAntes = null;
@@ -708,12 +708,12 @@ export class MaquinaPinball {
     const y = b.rampa ? r + 0.03 + alturaRampa(b.rampa.t) : r;
     this.bola.position.set(X(b.x), y, Z(b.y));
     // El dragón levantado nunca tapa la bola: se pinta la última, después de la cabeza (que es transparente)
-    this.bola.material.transparent = this.dragon.alzado;
     this.bola.material.depthTest = !this.dragon.alzado;
-    // Retenida encima de la cabeza (subida de nivel), se queda en un reflejo para no tapar el ojo
-    const tapa = this.momento?.mayor && m.ritmoMeta === 0 && b.x > 60 && b.x < 290 && b.y > 380 && b.y < 640;
-    this.tenue = (this.tenue ?? 1) + ((tapa ? 0.2 : 1) - (this.tenue ?? 1)) * Math.min(1, dt * 12);
+    // Cuando pasa por detrás de la cabeza levantada se queda en un reflejo: ni tapa al dragón ni se pierde de vista
+    const tapa = this.dragon.alzado && this.dragon.tapa(this.bola.position, this.mesa.camara.position);
+    this.tenue = (this.tenue ?? 1) + ((tapa ? 0.28 : 1) - (this.tenue ?? 1)) * Math.min(1, dt * (tapa ? 30 : 22));
     this.bola.material.opacity = this.tenue;
+    const brillo = Math.max(0, (this.tenue - 0.3) / 0.7); // tras la cabeza, sin resplandor que corte sus piezas
     if (this.bolaAntes && !rota) {
       const dx = (b.x - this.bolaAntes.x) * E, dz = (b.y - this.bolaAntes.y) * E, l = Math.hypot(dx, dz);
       if (l > 0.0005 && l < 3) { this.eje.set(dz / l, 0, -dx / l); this.bola.quaternion.premultiply(this.giro.setFromAxisAngle(this.eje, l / r)); }
@@ -731,8 +731,8 @@ export class MaquinaPinball {
       this.trozos.instanceMatrix.needsUpdate = true;
       this.halo(X(b.x), 0.3, Z(b.y), 3.2, b.rota * 0.8, b.rota * 0.16, b.rota * 0.1);
     } else {
-      m.estela.forEach((e, i) => { const a = (i + 1) / m.estela.length; this.halo(X(e.x), y - 0.05, Z(e.y), 0.32 + a * 0.4, a * 0.42, a * 0.3, a * 0.12); });
-      this.halo(X(b.x), y, Z(b.y), 1.5, 0.5 * this.tenue, 0.44 * this.tenue, 0.34 * this.tenue);
+      m.estela.forEach((e, i) => { const a = (i + 1) / m.estela.length; this.halo(X(e.x), y - 0.05, Z(e.y), 0.32 + a * 0.4, a * 0.42 * brillo, a * 0.3 * brillo, a * 0.12 * brillo); });
+      this.halo(X(b.x), y, Z(b.y), 1.5, 0.5 * brillo, 0.44 * brillo, 0.34 * brillo);
     }
     if (this.luzGolpe.intensity > 0) this.luzGolpe.intensity = Math.max(0, this.luzGolpe.intensity - dt * 70);
     for (const p of m.particulas) {

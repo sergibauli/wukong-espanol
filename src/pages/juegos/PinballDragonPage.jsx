@@ -117,10 +117,12 @@ export default function PinballDragonPage() {
     return (
       <ElegirUnidadJuego
         juego={{
+          clave: "pinball",
           titulo: "Pinball del dragón",
           tituloZh: "龙之弹球",
           sello: "龙",
-          desc: "Escucha la palabra y dale con la bola a la placa correcta · 听词语，用弹珠击中正确的词牌",
+          desc: "Escucha la palabra y dale con la bola a la placa correcta.",
+          descZh: "听词语，用弹珠击中正确的词牌",
         }}
         onElegir={(n) => navigate(`${location.pathname}?m=${n}`)}
         error={numero ? "Esa unidad no existe · 没有这个单元" : ""}
