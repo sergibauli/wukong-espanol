@@ -1,0 +1,44 @@
+/* v34 · Recursos: variables, acción principal y hoja inferior. Cada pantalla tiene su propia hoja v34-recursos-<pantalla>.css */
+.re34 {
+  --laca: #8f0c21; --viva: #c8102e; --noche: #2b070d; --noche-2: #3a0a12; --oro: #f2c14e; --oro-osc: #c8961e;
+  --papel: #fbf1dc; --papel-2: #f3e3c3; --tinta: #3b2416; --tinta-2: #6b4a30; --jade: #1d6339; --claro: #fbeed6; --suave: #dcbfa4;
+  --hilo: rgba(242, 193, 78, .24); --hilo-papel: rgba(107, 74, 48, .22); --curva: cubic-bezier(.2, .8, .2, 1);
+  --letra: "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --lectura: "Source Serif 4", Georgia, "Songti SC", "Noto Serif SC", serif;
+  --kai: "STKaiti", "KaiTi", "Kaiti SC", "Noto Serif SC", serif;
+  /* Alto útil entre la barra de arriba y la de abajo (en el teléfono) */
+  --alto: calc(100dvh - var(--wk-barra, 56px) - 24px);
+  box-sizing: border-box; font: 500 15px/1.5 var(--letra); color: var(--claro); -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 767px) { .re34 { --alto: calc(100dvh - 56px - 69px); } }
+.re34 *, .re34 *::before, .re34 *::after { box-sizing: border-box; }
+.re34 :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; list-style: none; letter-spacing: 0; text-transform: none; }
+.re34 :is(button, input, select, textarea) { font-family: var(--letra); letter-spacing: 0; }
+.re34 [hidden] { display: none !important; }
+.re34 :is(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+.re34 .re34-principal { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 24px; border: 0; border-radius: 12px; cursor: pointer; text-decoration: none;
+  font: 700 16px/1.2 var(--letra); color: #3a0a12; background: linear-gradient(#ffdd84, var(--oro) 55%, #e0a834); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 3px 0 #9a6c10, 0 10px 20px rgba(20, 0, 4, .3); transition: transform .14s var(--curva), box-shadow .14s; }
+.re34 .re34-principal:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 0 0 #9a6c10, 0 3px 8px rgba(20, 0, 4, .3); }
+.re34 .re34-principal:disabled { opacity: .5; cursor: default; }
+.re34 .re34-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+dialog.re34-hoja { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: none; display: grid; place-items: center; overflow: hidden; overscroll-behavior: contain; }
+dialog.re34-hoja::backdrop { background: rgba(20, 2, 6, .62); animation: re34-velo .2s ease-out; }
+.re34-hoja__caja { display: flex; flex-direction: column; width: min(560px, calc(100% - 40px)); max-height: min(82dvh, 760px); border-radius: 20px; background: var(--papel); color: var(--tinta); box-shadow: 0 30px 80px rgba(10, 0, 2, .55); overflow: hidden; animation: re34-hoja .28s var(--curva); }
+.re34-hoja__asa { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 10px 10px 22px; touch-action: none; }
+.re34-hoja__asa h2 { font: 700 18px/1.3 var(--letra); color: var(--tinta); background: none; }
+.re34-hoja__asa h2 span { font-weight: 500; font-size: 15px; color: var(--tinta-2); white-space: nowrap; }
+.re34-hoja__asa button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--tinta-2); background: none; cursor: pointer; }
+.re34-hoja__asa button:active { background: var(--papel-2); }
+.re34-hoja__cuerpo { padding: 4px 22px 22px; overflow: auto; overscroll-behavior: contain; }
+@media (max-width: 767px) {
+  dialog.re34-hoja { place-items: end center; }
+  .re34-hoja__caja { width: 100%; max-height: 86dvh; border-radius: 22px 22px 0 0; animation-name: re34-sube; }
+  .re34-hoja__asa { padding-top: 22px; }
+  .re34-hoja__asa::before { content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: rgba(107, 74, 48, .35); }
+  .re34-hoja__cuerpo { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+}
+@keyframes re34-velo { from { opacity: 0; } }
+@keyframes re34-hoja { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes re34-sube { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .re34 *, .re34 *::before, .re34 *::after, dialog.re34-hoja::backdrop { animation: none !important; transition: none !important; } }
