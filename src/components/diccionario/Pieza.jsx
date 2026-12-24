@@ -22,6 +22,9 @@ const VISTAS = 36, LADO = 6;
 const foto = (n) => `./theme/botica/piezas/${n}.webp`;
 export const fotoDe = (tema, es = "") => foto(piezaPalabra(es, tema));
 
+/** La misma, grande, para el salón de entrada. */
+export const grandeDe = (tema) => `./theme/botica/piezas/${piezaDe(tema)}-g.webp`;
+
 /** Figurita quieta, para los cajones de temas. */
 export const PiezaFoto = ({ tema, es }) => <img className="bt34-pieza" src={fotoDe(tema, es)} alt="" aria-hidden="true" draggable="false" loading="lazy" onError={(ev) => (ev.currentTarget.style.visibility = "hidden")} />;
 

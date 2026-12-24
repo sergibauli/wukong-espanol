@@ -51,7 +51,11 @@ export function useDireccion() {
     if (paso) apuntar();
     vivo.current = { ...vivo.current, ...parche };
     setEstado(vivo.current);
-    if (paso) navigate({ pathname: "/diccionarios", search: escribir(vivo.current) }, { state: { fichas: paso === "ficha" ? (window.history.state?.usr?.fichas || 0) + 1 : 0 } });
+    if (paso) {
+      const search = escribir(vivo.current);
+      navigate({ pathname: "/diccionarios", search }, { state: { fichas: paso === "ficha" ? (window.history.state?.usr?.fichas || 0) + 1 : 0 } });
+      clave.current = window.history.state?.key + search; // este paso es nuestro: que su aviso no pise lo que se siga tecleando
+    }
     else (clearTimeout(reloj.current), (reloj.current = setTimeout(apuntar, 300)));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   /** Cierra la ficha del móvil: vuelve a la lista de la que se partió, aunque se haya ido de palabra en palabra. */
