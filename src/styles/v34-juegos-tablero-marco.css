@@ -1,0 +1,90 @@
+/* v34 · Marco a pantalla completa de los juegos de tablero (pages/juegos/tablero/MarcoPartida.jsx) */
+.jt34, .jt34-velo {
+  --jt-laca: #8f0c21; --jt-viva: #c8102e; --jt-noche: #2a070d; --jt-oro: #f2c14e; --jt-oro2: #c8961e;
+  --jt-papel: #fbf1dc; --jt-tinta: #3b2416; --jt-jade: #1d6339;
+  --jt-curva: cubic-bezier(.2, .8, .2, 1);
+  --jt-letra: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--jt-letra); -webkit-tap-highlight-color: transparent;
+}
+.jt34 {
+  position: fixed; inset: 0; z-index: 900; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+  height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  color: var(--jt-papel); background: radial-gradient(120% 80% at 50% 35%, #5c0f1c 0%, #33080f 55%, #1a0408 100%);
+}
+.jt34--noche { background: radial-gradient(120% 80% at 50% 30%, #1d2a4d 0%, #0d1530 55%, #060a1a 100%); }
+.jt34--jade { background: radial-gradient(120% 80% at 50% 35%, #14432f 0%, #0a2a1d 55%, #051710 100%); }
+.jt34--tinta { background: radial-gradient(120% 80% at 50% 35%, #43342a 0%, #261b15 55%, #130c09 100%); }
+
+.jt34-cab {
+  position: relative; z-index: 5; display: flex; align-items: center; gap: 10px; min-height: 56px; box-sizing: border-box;
+  padding: max(6px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 6px max(20px, env(safe-area-inset-left));
+  background: linear-gradient(rgba(20, 3, 7, .78), rgba(20, 3, 7, .5)); border-bottom: 1px solid rgba(242, 193, 78, .28);
+}
+.jt34-titulo { display: grid; min-width: 0; margin-right: auto; line-height: 1.2; }
+.jt34-titulo b { font-size: 17px; font-weight: 800; color: #fff3d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jt34-titulo span { font-size: 13px; color: #e8cf9c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jt34-acciones { display: flex; gap: 6px; flex: none; }
+.jt34-icono {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 14px; cursor: pointer; /* mismo aspecto que .jp34-hud__boton (marco común) */
+  color: #fff6e0; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 233, 176, .24); transition: background .15s, transform .15s var(--jt-curva);
+}
+.jt34-icono:hover { background: rgba(0, 0, 0, .5); }
+.jt34-hoja .jt34-icono:hover { background: rgba(143, 12, 33, .16); }
+.jt34-icono:active { transform: scale(.92); }
+.jt34-datos { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.jt34-dato {
+  display: grid; justify-items: center; min-width: 46px; padding: 3px 10px; box-sizing: border-box; line-height: 1.15; border-radius: 10px;
+  background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .22); white-space: nowrap;
+}
+.jt34-dato > b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--jt-oro); animation: jt34Dato .3s var(--jt-curva); }
+.jt34-dato > span { font-size: 13px; color: #f0dcb4; }
+@keyframes jt34Dato { from { transform: translateY(-6px) scale(1.25); } }
+
+.jt34-tablero { position: relative; min-height: 0; overflow: hidden; }
+.jt34-lienzo { position: absolute; inset: 0; }
+.jt34-lienzo canvas { display: block; width: 100%; height: 100%; }
+.jt34-pie { position: relative; z-index: 4; padding: 8px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+
+.jt34-boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 18px; border-radius: 12px; border: 0; cursor: pointer;
+  font: 800 16px/1.2 var(--jt-letra); text-decoration: none; transition: transform .14s var(--jt-curva), box-shadow .14s, filter .14s;
+}
+.jt34-boton--oro { color: #43170a; background: linear-gradient(#ffdf8a, #e9ac34); box-shadow: 0 4px 0 #94600f, 0 10px 22px rgba(0, 0, 0, .35), inset 0 1px 0 #fff4cd; }
+.jt34-boton--papel { color: var(--jt-tinta); background: linear-gradient(#fffaf0, #f1e1bf); box-shadow: 0 4px 0 #b3955c, 0 8px 18px rgba(0, 0, 0, .3); }
+.jt34-boton--jade { color: #fff; background: linear-gradient(#2d8453, #1a5a34); box-shadow: 0 4px 0 #0c351e, 0 8px 18px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.jt34-boton--hueco { color: inherit; background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+.jt34-boton:hover:not(:disabled) { filter: brightness(1.05); }
+.jt34-boton:active:not(:disabled) { transform: translateY(3px); }
+.jt34-boton--oro:active:not(:disabled), .jt34-boton--papel:active:not(:disabled), .jt34-boton--jade:active:not(:disabled) { box-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
+.jt34-boton:disabled { filter: saturate(.3) brightness(.8); cursor: default; }
+.jt34 :focus-visible, .jt34-velo :focus-visible { outline: 3px solid #ffe28a; outline-offset: 2px; }
+.jt34-hoja :focus-visible { outline-color: var(--jt-viva); }
+
+.jt34-velo { position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; padding: 20px; box-sizing: border-box; background: rgba(16, 2, 5, .62); animation: jt34Velo .16s ease-out both; }
+@keyframes jt34Velo { from { opacity: 0; } }
+.jt34-hoja {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(560px, 100%); max-height: min(760px, 100%); box-sizing: border-box; outline: 0;
+  color: var(--jt-tinta); background: linear-gradient(#fffaf0, #f7e9cc); border-radius: 20px; box-shadow: 0 0 0 2px var(--jt-oro2), 0 30px 70px rgba(0, 0, 0, .55); overflow: hidden;
+  animation: jt34Hoja .3s var(--jt-curva) both;
+}
+.jt34-hoja--ancha { width: min(860px, 100%); }
+@keyframes jt34Hoja { from { opacity: 0; transform: translateY(40px); } }
+.jt34-hoja > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 6px 22px; }
+.jt34-hoja h2 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.25; color: var(--jt-laca); }
+.jt34-hoja h2 span { font-size: 18px; color: #80571a; }
+.jt34-hoja .jt34-icono { color: var(--jt-laca); background: rgba(143, 12, 33, .07); border-color: rgba(143, 12, 33, .2); }
+.jt34-hoja__cuerpo { padding: 6px 22px 18px; overflow: auto; font-size: 16px; line-height: 1.5; user-select: text; -webkit-user-select: text; }
+.jt34-hoja > footer { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 22px max(18px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(143, 12, 33, .14); }
+.jt34-hoja > footer .jt34-boton { flex: 1 1 180px; }
+
+@media (max-width: 767px) {
+  .jt34-cab { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .jt34-titulo b { font-size: 15px; }
+  .jt34-dato { padding: 3px 7px; min-width: 40px; }
+  .jt34-dato__es { display: none; }
+  .jt34-velo { place-items: end center; padding: 0; }
+  .jt34-hoja, .jt34-hoja--ancha { width: 100%; max-height: 88dvh; border-radius: 20px 20px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt34, .jt34 *, .jt34-velo, .jt34-velo * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
