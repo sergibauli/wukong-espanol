@@ -34,6 +34,9 @@ export function HojaInferior({ abierta, onCerrar, titulo, subtitulo, children, c
     document.addEventListener("keydown", teclado);
     document.documentElement.classList.add("hoja-abierta");
     const hoja = hojaRef.current;
+    // Si todo cabe, el dedo arrastra la hoja también desde el contenido; si no, desplaza el contenido
+    const cuerpo = hoja?.querySelector(".m3-hoja__cuerpo");
+    if (cuerpo) cuerpo.style.touchAction = cuerpo.scrollHeight > cuerpo.clientHeight + 2 ? "" : "none";
     if (hoja && !window.matchMedia?.("(pointer: coarse)").matches) hoja.querySelector("button, a, input")?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener("keydown", teclado);
@@ -45,10 +48,10 @@ export function HojaInferior({ abierta, onCerrar, titulo, subtitulo, children, c
   const alEmpezar = (e) => {
     const hoja = hojaRef.current;
     if (!hoja || (e.pointerType === "mouse" && e.button !== 0)) return;
-    const enAsa = !!e.target.closest(".m3-hoja__asa, .m3-hoja__cab");
+    const enAsa = !!e.target.closest(".m3-hoja__asa, .m3-hoja__cab, .mk34-mas__hoy");
     const cuerpo = hoja.querySelector(".m3-hoja__cuerpo");
     if (!enAsa && cuerpo && cuerpo.scrollTop > 0) return;
-    arrastre.current = { y: e.clientY, id: e.pointerId, dy: 0, sobreControl: !enAsa && !!e.target.closest("a, button, input, label"), t: performance.now() };
+    arrastre.current = { y: e.clientY, id: e.pointerId, dy: 0, sobreControl: !!e.target.closest("a, button, input, label"), t: performance.now() };
   };
   const alMover = (e) => {
     const a = arrastre.current;

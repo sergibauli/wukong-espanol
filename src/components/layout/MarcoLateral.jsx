@@ -1,7 +1,9 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { IconoMarco } from "./IconosMarco.jsx";
-import { GRUPOS } from "./destinos.js";
+import { NubeKinton } from "./NubeKinton.jsx";
+import { AnilloMeta, SelloMarca } from "./Marcador.jsx";
+import { GRUPOS, PRINCIPALES } from "./destinos.js";
 import { Ranura } from "./marco.js";
 import { SelectorIdioma } from "../ui/SelectorIdioma.jsx";
 import { useGame } from "../../lib/gamification.js";
@@ -12,19 +14,19 @@ let navegoConTeclado = false;
 
 function MetaDelDia() {
   const juego = useGame();
-  const radio = 15.5;
-  const vuelta = 2 * Math.PI * radio;
-  const pct = Math.min(100, juego.goalPct);
-  const cumplida = juego.goalPct >= 100;
   return (
-    <Link to="/mi-dele" className={`wkm-meta ${cumplida ? "is-cumplida" : ""}`} onPointerEnter={() => precargar("/mi-dele")}>
-      <span className="wkm-meta__anillo">
-        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
-          <circle cx="18" cy="18" r={radio} />
-          {pct > 0 && <circle cx="18" cy="18" r={radio} className="valor" strokeDasharray={vuelta} strokeDashoffset={vuelta * (1 - pct / 100)} />}
-        </svg>
-        <b translate="no">{cumplida ? "✓" : juego.dailyXp}</b>
+    <Link to="/mi-dele" className="wkm-meta" onPointerEnter={() => precargar("/mi-dele")}>
+      {/* Ventana de la luna: el Rey Mono vuela hacia el sol según avanza la meta de hoy */}
+      <span className={`mk34-ventana ${juego.goalPct >= 100 ? "is-cumplida" : ""}`} style={{ "--p": Math.min(1, juego.goalPct / 100) }} aria-hidden="true">
+        <img className="mk34-ventana__mundo" src="./theme/puerta/mundo-m.webp" alt="" draggable="false" />
+        <i className="mk34-ventana__sol" />
+        <img className="mk34-ventana__nube a" src="./theme/puerta/nube.webp" alt="" draggable="false" />
+        <span className="mk34-ventana__mono">
+          <img src="./theme/puerta/mono.webp" alt="" draggable="false" />
+        </span>
+        <img className="mk34-ventana__nube b" src="./theme/puerta/nube.webp" alt="" draggable="false" />
       </span>
+      <AnilloMeta tamano={42} />
       <span className="wkm-rotulo">
         <span>Meta de hoy</span>
         <small>
@@ -58,9 +60,7 @@ export function MarcoLateral({ activo, onClicar, onSalir, concentrado }) {
   return (
     <nav className="wkm-lateral gm-no-adapt" aria-label="Navegación principal · 主导航" ref={ref}>
       <Link to="/ruta" className="wkm-marca" aria-label="Wukong Español · Inicio 首页">
-        <span className="wkm-marca__sello" translate="no" aria-hidden="true">
-          悟
-        </span>
+        <SelloMarca />
         <span className="wkm-marca__nombre" translate="no">
           <b>Wukong</b>
           <small>
@@ -69,6 +69,7 @@ export function MarcoLateral({ activo, onClicar, onSalir, concentrado }) {
         </span>
       </Link>
       <div className="wkm-lista" onKeyDown={teclas}>
+        <NubeKinton clave={PRINCIPALES.find((m) => activo(m.to))?.to || ""} vertical />
         {GRUPOS.map((g) => (
           <div key={g.clave} className="wkm-grupo" role="group" aria-label={`${g.es} · ${g.zh}`}>
             <p className="wkm-grupo__titulo" aria-hidden="true">
@@ -82,6 +83,7 @@ export function MarcoLateral({ activo, onClicar, onSalir, concentrado }) {
                   key={m.to}
                   to={m.to}
                   className={`wkm-item ${on ? "on" : ""}`}
+                  data-mk34-activo={on ? 1 : undefined}
                   aria-current={on ? "page" : undefined}
                   aria-label={`${m.es} · ${m.zh}`}
                   onClick={(e) => {
@@ -91,7 +93,9 @@ export function MarcoLateral({ activo, onClicar, onSalir, concentrado }) {
                   onPointerEnter={() => precargar(m.to)}
                   onFocus={() => precargar(m.to)}
                 >
-                  <IconoMarco nombre={m.icono} />
+                  <span className="wkm-item__pie" data-mk34-pie>
+                    <IconoMarco nombre={m.icono} tamano={28} />
+                  </span>
                   <span className="wkm-rotulo">
                     <span>{m.es}</span>
                     <small lang="zh">{m.zh}</small>

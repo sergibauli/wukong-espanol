@@ -1,15 +1,20 @@
-// Piezas de app nativa (Material 3 con laca y oro) que el marco LightShell monta en modo app (html.app-nativa):
-// barra de navegación inferior, hoja «Más», menú ⋮ de la barra superior, tirar para recargar y botón flotante «Continuar».
-// Fuera del modo app no se ven (app-nativa.css): la web en el móvil y en el ordenador no cambia.
+// Piezas de app en el teléfono, que monta el marco LightShell: barra de navegación, hoja «Más», menú ⋮ de la barra
+// superior (estilos: styles/v34-marco-app.css), tirar para recargar y botón flotante «Continuar» (app-nativa.css, solo html.app-nativa).
 import * as React from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import * as nativo from "../../lib/capacitorNativo.js";
 import { precargar } from "../../lib/precarga.js";
 import { IconoMaterial } from "./IconoMaterial.jsx";
-import { HojaInferior, FilaLista } from "./HojaInferior.jsx";
+import { HojaInferior, FilaLista, esModoApp } from "./HojaInferior.jsx";
 import { mostrarSnackbar } from "./Snackbar.jsx";
 import { HojaIdioma } from "./HojaIdioma.jsx";
 import { IDIOMAS_AYUDA, useLanguage } from "../../lib/i18n.jsx";
+import { useGame } from "../../lib/gamification.js";
+import { getStreak } from "../../lib/streak.js";
+import { IconoMarco } from "../layout/IconosMarco.jsx";
+import { NubeKinton } from "../layout/NubeKinton.jsx";
+import { AnilloMeta, Ficha } from "../layout/Marcador.jsx";
+import { TarjetaInstalar } from "../layout/AvisosApp.jsx";
 
 // ---------- Compartir (plugin nativo → Web Share → copiar el enlace) ----------
 export async function compartirEnlace({ title = "Wukong Español · 悟空西语", text = "Aprende español y prepara el DELE · 学西语，备考DELE", url } = {}) {
@@ -38,92 +43,187 @@ export async function compartirEnlace({ title = "Wukong Español · 悟空西语
   }
 }
 
-// ---------- Barra de navegación (Material 3: 80 dp + zona del gesto) ----------
+// ---------- Barra de navegación (80 px + zona del gesto; carril en horizontal) ----------
+// Un solo componente para la app (.m3-nav) y para el navegador estrecho (.bottom-nav.in-barra): las pantallas a toda
+// vista (lecciones, partidas, exámenes) la ocultan por esas clases. El dibujo es el mismo: .mk34-nav.
 export const DESTINOS_APP = [
-  { to: "/ruta", icono: "home", es: "Inicio", zh: "首页" },
-  { to: "/modulos", icono: "school", es: "Unidades", zh: "单元" },
-  { to: "/oficial", icono: "emoji_events", es: "DELE", zh: "考试" },
-  { to: "/juegos", icono: "sports_esports", es: "Juegos", zh: "游戏" },
+  { to: "/ruta", icono: "ruta", es: "Inicio", zh: "首页" },
+  { to: "/modulos", icono: "unidades", es: "Unidades", zh: "单元" },
+  { to: "/oficial", icono: "dele", es: "DELE", zh: "考试" },
+  { to: "/juegos", icono: "juegos", es: "Juegos", zh: "游戏" },
 ];
 // Lo que no cabe en la barra va en la hoja «Más»
 export const SECCIONES_MAS = [
-  { to: "/tv", icono: "live_tv", es: "TV en español", zh: "西语电视" },
-  { to: "/diccionarios", icono: "book", es: "Diccionario", zh: "词典" },
-  { to: "/pronunciacion", icono: "record_voice_over", es: "Pronunciación", zh: "发音" },
-  { to: "/memoria", icono: "history", es: "Repaso", zh: "记忆复习" },
-  { to: "/tutor-voz", icono: "forum", es: "Tutor", zh: "AI导师" },
-  { to: "/mi-dele", icono: "person", es: "Mi progreso", zh: "我的进度" },
+  { to: "/tv", icono: "tv", es: "TV", zh: "电视" },
+  { to: "/diccionarios", icono: "diccionario", es: "Diccionario", zh: "词典" },
+  { to: "/pronunciacion", icono: "pronunciacion", es: "Pronunciación", zh: "发音" },
+  { to: "/memoria", icono: "repaso", es: "Repaso", zh: "复习" },
+  { to: "/tutor-voz", icono: "tutor", es: "Tutor", zh: "导师" },
+  { to: "/mi-dele", icono: "progreso", es: "Mi progreso", zh: "我的进度" },
 ];
 
-export function BarraNavegacionApp({ activo, masActivo, onMas, onPestana }) {
+const CARRIL = "(min-width: 768px), (max-height: 500px) and (orientation: landscape)";
+function useCarril() {
+  const mq = React.useMemo(() => window.matchMedia?.(CARRIL), []);
+  return React.useSyncExternalStore(
+    (f) => (mq?.addEventListener?.("change", f), () => mq?.removeEventListener?.("change", f)),
+    () => esModoApp() && !!mq?.matches,
+    () => false,
+  );
+}
+
+export function BarraNavegacionApp({ activo, masActivo, masAbierto, onMas, onPestana }) {
+  const carril = useCarril();
+  // La hoja «Más» abierta manda: la nube vuela hasta ella y vuelve al cerrarla
+  const clave = masAbierto ? "mas" : DESTINOS_APP.find((d) => activo(d.to))?.to || (masActivo ? "mas" : "");
+  const contenido = (icono, es, zh) => (
+    <>
+      <span className="mk34-nav__pie" data-mk34-pie>
+        <IconoMarco nombre={icono} tamano={28} />
+      </span>
+      <span className="mk34-nav__etiqueta">
+        {es}
+        <small lang="zh">{zh}</small>
+      </span>
+    </>
+  );
   return (
-    <nav className="m3-nav" aria-label="Navegación · 导航">
-      {DESTINOS_APP.map((d) => {
-        const on = activo(d.to);
-        return (
-          <Link
-            key={d.to}
-            to={d.to}
-            className={`m3-nav__destino ${on ? "on" : ""}`}
-            aria-current={on ? "page" : undefined}
-            onClick={onPestana(d.to)}
-            onTouchStart={() => precargar(d.to)}
-          >
-            <span className="m3-nav__pildora">
-              <IconoMaterial nombre={d.icono} relleno={on} tamano={24} />
-            </span>
-            <span className="m3-nav__etiqueta">
-              {d.es}
-              <small lang="zh">{d.zh}</small>
-            </span>
-          </Link>
-        );
-      })}
-      <button type="button" className={`m3-nav__destino ${masActivo ? "on" : ""}`} aria-haspopup="dialog" onClick={onMas}>
-        <span className="m3-nav__pildora">
-          <IconoMaterial nombre="apps" tamano={24} />
-        </span>
-        <span className="m3-nav__etiqueta">
-          Más
-          <small lang="zh">更多</small>
-        </span>
+    <nav className={`mk34-nav ${esModoApp() ? "m3-nav" : "bottom-nav in-barra"}`} aria-label="Navegación · 导航">
+      <span className="mk34-ruyi" aria-hidden="true" />
+      <NubeKinton clave={clave} vertical={carril} />
+      {DESTINOS_APP.map((d) => (
+        <Link
+          key={d.to}
+          to={d.to}
+          className={`mk34-nav__destino ${clave === d.to ? "on" : ""}`}
+          data-mk34-activo={clave === d.to ? 1 : undefined}
+          aria-current={activo(d.to) ? "page" : undefined}
+          onClick={onPestana(d.to)}
+          onTouchStart={() => precargar(d.to)}
+          onPointerEnter={() => precargar(d.to)}
+        >
+          {contenido(d.icono, d.es, d.zh)}
+        </Link>
+      ))}
+      <button type="button" className={`mk34-nav__destino ${clave === "mas" ? "on" : ""}`} data-mk34-activo={clave === "mas" ? 1 : undefined} aria-haspopup="dialog" aria-expanded={masAbierto} onClick={onMas}>
+        {contenido("mas", "Más", "更多")}
       </button>
     </nav>
   );
 }
 
-// ---------- Hoja «Más» ----------
-export function HojaMasApp({ abierta, onCerrar, activo, onSalir }) {
+// ---------- Hoja «Más»: el armario de laca del Rey Mono ----------
+export function HojaMasApp({ abierta, onCerrar, activo, onSalir, onBuscar }) {
   const navigate = useNavigate();
+  const juego = useGame();
+  const racha = getStreak();
+  const [idioma, setIdioma] = React.useState(false);
+  const cerrarIdioma = React.useCallback(() => setIdioma(false), []);
+  const { ayuda } = useLanguage();
+  const lengua = IDIOMAS_AYUDA.find((l) => l.code === ayuda) || IDIOMAS_AYUDA[0];
   const ir = (to) => (e) => {
     e.preventDefault();
     // primero se navega (la entrada nueva sustituye a la de la capa) y luego se cierra la hoja
     navigate(to);
     onCerrar();
   };
+  // Otra capa se abre cuando «atrás» ya ha quitado la de esta hoja del historial
+  const luego = (f) => () => {
+    onCerrar();
+    setTimeout(f, 240);
+  };
+  const falta = Math.max(0, juego.goal - juego.dailyXp);
   return (
-    <HojaInferior abierta={abierta} onCerrar={onCerrar} titulo="Más secciones" subtitulo="更多" className="m3-hoja--mas">
-      <div className="m3-lista">
-        {SECCIONES_MAS.map((s) => (
-          <FilaLista
-            key={s.to}
-            href={`#${s.to}`}
-            onClick={ir(s.to)}
-            activa={activo(s.to)}
-            icono={<IconoMaterial nombre={s.icono} relleno={activo(s.to)} />}
-            titulo={s.es}
-            subtitulo={<span lang="zh">{s.zh}</span>}
-            final={<IconoMaterial nombre="chevron_right" />}
-          />
-        ))}
-      </div>
-      <div className="m3-divisor" role="separator" />
-      <div className="m3-lista">
-        <FilaLista href="#/ajustes" onClick={ir("/ajustes")} activa={activo("/ajustes")} icono={<IconoMaterial nombre="settings" relleno={activo("/ajustes")} />} titulo="Ajustes" subtitulo={<span lang="zh">设置</span>} final={<IconoMaterial nombre="chevron_right" />} />
-        <FilaLista onClick={() => compartirEnlace({ url: window.location.href.split("#")[0] })} icono={<IconoMaterial nombre="share" />} titulo="Compartir la app" subtitulo={<span lang="zh">分享应用</span>} />
-        <FilaLista onClick={onSalir} peligro icono={<IconoMaterial nombre="logout" />} titulo="Cerrar sesión" subtitulo={<span lang="zh">退出登录</span>} />
-      </div>
-    </HojaInferior>
+    <>
+      <HojaInferior abierta={abierta} onCerrar={onCerrar} etiqueta="Más secciones · 更多" className="mk34-mas">
+        <a href="#/mi-dele" onClick={ir("/mi-dele")} className="mk34-mas__hoy" draggable={false} aria-label={`Meta de hoy: ${juego.dailyXp} de ${juego.goal} XP. Racha ${racha}, nivel ${juego.level}, ${juego.hearts} vidas · 今日目标`}>
+          <AnilloMeta tamano={68} />
+          <span className="mk34-mas__meta">
+            <b>
+              Meta de hoy <span lang="zh">今日目标</span>
+            </b>
+            <span>
+              {falta ? (
+                <>
+                  <span translate="no">
+                    {juego.dailyXp}/{juego.goal} XP
+                  </span>
+                  <span lang="zh">还差 {falta} XP</span>
+                </>
+              ) : (
+                <>
+                  Cumplida <span lang="zh">已完成</span>
+                </>
+              )}
+            </span>
+          </span>
+          <span className="mk34-mas__fichas">
+            <Ficha clase="racha" icono="racha" valor={racha} tamano={22}>
+              <small>
+                {racha === 1 ? "día" : "días"} <i lang="zh">连续</i>
+              </small>
+            </Ficha>
+            <Ficha clase="xp" icono="xp" valor={juego.xp} tamano={22}>
+              <small>
+                XP <i lang="zh">经验</i>
+              </small>
+            </Ficha>
+            <Ficha clase="vidas" icono="vidas" valor={juego.hearts} tamano={22}>
+              <small>
+                vidas <i lang="zh">生命</i>
+              </small>
+            </Ficha>
+          </span>
+        </a>
+        <button type="button" className="wkm-buscar mk34-mas__buscar" onClick={luego(onBuscar)} aria-haspopup="dialog">
+          <span className="wkm-buscar__lupa">
+            <IconoMarco nombre="buscar" tamano={18} />
+          </span>
+          <span className="wkm-buscar__texto">
+            Unidad, juego o nivel <span lang="zh">搜索</span>
+          </span>
+        </button>
+        <div className="mk34-mas__cajones">
+          {SECCIONES_MAS.map((s) => (
+            <a key={s.to} href={`#${s.to}`} className={`mk34-cajon ${activo(s.to) ? "on" : ""}`} aria-current={activo(s.to) ? "page" : undefined} onClick={ir(s.to)} onTouchStart={() => precargar(s.to)}>
+              <IconoMarco nombre={s.icono} tamano={52} />
+              <span className="mk34-cajon__rotulo">
+                {s.es}
+                <small lang="zh">{s.zh}</small>
+              </span>
+            </a>
+          ))}
+        </div>
+        <TarjetaInstalar />
+        <div className="mk34-mas__orden">
+          <a href="#/ajustes" onClick={ir("/ajustes")} className={activo("/ajustes") ? "on" : ""}>
+            <IconoMarco nombre="ajustes" />
+            <span>
+              Ajustes <small lang="zh">设置</small>
+            </span>
+          </a>
+          <button type="button" onClick={luego(() => setIdioma(true))} aria-label={`Idioma de ayuda: ${lengua.nombre} · 辅助语言`}>
+            <IconoMarco nombre="idioma" />
+            <span>
+              Idioma <small translate="no">{lengua.nombre}</small>
+            </span>
+          </button>
+          <button type="button" onClick={() => compartirEnlace({ url: window.location.href.split("#")[0] })} aria-label="Compartir la app · 分享应用">
+            <IconoMarco nombre="compartir" />
+            <span>
+              Compartir <small lang="zh">分享</small>
+            </span>
+          </button>
+          <button type="button" onClick={onSalir} aria-label="Cerrar sesión · 退出登录">
+            <IconoMarco nombre="salir" />
+            <span>
+              Salir <small lang="zh">退出</small>
+            </span>
+          </button>
+        </div>
+      </HojaInferior>
+      <HojaIdioma abierta={idioma} onCerrar={cerrarIdioma} alElegir={() => mostrarSnackbar("Idioma de ayuda cambiado · 已更改辅助语言")} />
+    </>
   );
 }
 
