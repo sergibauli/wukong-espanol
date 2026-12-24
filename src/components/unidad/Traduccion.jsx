@@ -1,7 +1,6 @@
 // v34 · El contenido de las salas sale solo en español. La traducción se descubre pieza a pieza con doble toque (o doble
 // clic), o toda a la vez con el botón «Traducción», que se recuerda en este dispositivo.
 //   · Pieza que se descubre: data-doble="" y, dentro, su traducción con la clase zhx.
-//   · Las tarjetas de la guía (Volteable) ya se giran solas con el mismo gesto.
 import * as React from "react";
 import { ChevronDownIcon, LanguagesIcon } from "lucide-react";
 

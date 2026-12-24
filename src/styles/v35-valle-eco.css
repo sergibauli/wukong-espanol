@@ -144,14 +144,6 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 .is-grabando .ve35-tambor i { color: #c8102e; }
 @keyframes ve35-onda { from { transform: scale(.98); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
 
-.ve35-pasos { position: relative; display: flex; gap: 6px; overflow-x: auto; padding: 6px 4px; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
-.ve35-pasos::-webkit-scrollbar { display: none; }
-.ve35-pasos button { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 46px; max-width: 210px; padding: 0 12px 0 8px; border-radius: 99px; background: rgba(255, 246, 226, .1); }
-.ve35-pasos button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 17px/1.2 var(--lectura); }
-.ve35-pasos i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 700 14px/1 var(--letra); background: rgba(255, 246, 226, .18); }
-.ve35-pasos [aria-current] { background: var(--claro); color: var(--tinta); }
-.ve35-pasos [aria-current] i { background: #cfd8cc; }
-.ve35-pasos [data-hecho="bien"] i { background: #2f8f52; color: #fff; } .ve35-pasos [data-hecho="yo"] i { background: none; color: inherit; box-shadow: inset 0 0 0 2px #5fbf7d; } .ve35-pasos [data-hecho="mal"] i { background: #c8452b; color: #fff; }
 .ve35-seguir { display: flex; justify-content: flex-end; align-items: center; gap: 8px; } .ve35-seguir .ve35-placa { min-width: 168px; }
 
 @container (max-height: 620px) { .ve35-montes { right: 27cqw; } }
@@ -160,7 +152,7 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 /* ---------- Tableta ---------- */
 .ve35[data-modo="tableta"] .ve35-viga { flex-wrap: wrap; gap: 8px 12px; }
 .ve35[data-modo="tableta"] .ve35-mesa { grid-template: "pasos seguir" auto "manos manos" auto / minmax(0, 1fr) auto; gap: 8px 14px; }
-.ve35:not([data-modo="pc"]) .ve35-pasos { grid-area: pasos; } .ve35:not([data-modo="pc"]) .ve35-seguir { grid-area: seguir; } .ve35:not([data-modo="pc"]) .ve35-manos { grid-area: manos; justify-content: center; }
+.ve35:not([data-modo="pc"]) .ve35-seguir { grid-area: seguir; } .ve35:not([data-modo="pc"]) .ve35-manos { grid-area: manos; justify-content: center; }
 .ve35:not([data-modo="pc"]) .ve35-tambor { margin-top: 0 !important; }
 @media (orientation: portrait) {
   .ve35[data-modo="tableta"] .ve35-cabeza { left: -2cqw; top: 0; bottom: auto; width: 56cqw; height: 44cqh; }
@@ -201,7 +193,6 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 }
 .ve35[data-modo="movil"] .ve35-tablilla ul { order: 3; display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 14px; } .ve35[data-modo="movil"] .ve35-tablilla li { padding: 0; gap: 6px; } .ve35[data-modo="movil"] .ve35-tablilla li > :first-child { margin-top: 4px; } .ve35[data-modo="movil"] .ve35-como { padding: 6px 10px; } .ve35[data-modo="movil"] .ve35-como p:first-child { font-size: 15px; }
 .ve35[data-modo="movil"] .ve35-mesa { grid-template: "manos" auto "pasos" auto / minmax(0, 1fr); gap: 4px; padding: 6px 8px max(6px, env(safe-area-inset-bottom)); }
-.ve35[data-modo="movil"] .ve35-pasos { display: none; }
 .ve35[data-modo="movil"] .ve35-seguir { grid-area: pasos; justify-content: space-between; }
 .ve35[data-modo="movil"] .ve35-manos { gap: 6px; justify-content: space-between; } .ve35[data-modo="movil"] .ve35-grupo { flex: 1; width: auto; min-width: 0; gap: 2px; }
 .ve35[data-modo="movil"] .ve35-placa { gap: 6px; min-height: 54px; padding: 4px 8px !important; } .ve35[data-modo="movil"] .ve35-placa b { font-size: 15px; white-space: nowrap; } .ve35[data-modo="movil"] .ve35-manos .ve35-placa > svg { display: none; } .ve35[data-modo="movil"] .ve35-manos .ve35-placa { text-align: center; } .ve35[data-modo="movil"] .ve35-chica { padding: 0 4px !important; white-space: nowrap; }
@@ -264,8 +255,8 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 @container (max-height: 400px) { .ve35[data-modo="movil"] .is-cumbre p + p { display: none; } .ve35[data-modo="movil"] .is-cumbre h2 span span { display: inline; } }
 
 /* Grabar: el valle se apaga y quedan la letra, tu montaña y el tambor */
-.ve35-tablilla, .ve35-leyenda, .ve35-viga, .ve35-pasos, .ve35-seguir, .ve35-grupo { transition: opacity .35s; }
-.ve35.is-grabando:has(.ve35-mundo.is-listo) :is(.ve35-tablilla, .ve35-leyenda, .ve35-pasos, .ve35-seguir, .ve35-grupo, .ve35-mono) { opacity: 0; pointer-events: none; }
+.ve35-tablilla, .ve35-leyenda, .ve35-viga, .ve35-repisa, .ve35-seguir, .ve35-grupo { transition: opacity .35s; }
+.ve35.is-grabando:has(.ve35-mundo.is-listo) :is(.ve35-tablilla, .ve35-leyenda, .ve35-repisa, .ve35-seguir, .ve35-grupo, .ve35-mono) { opacity: 0; pointer-events: none; }
 .ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-viga { opacity: .28; }
 .ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-cabeza { filter: brightness(.5) saturate(.85) drop-shadow(0 0 22px rgba(130, 170, 255, .3)); }
 .ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-letra { color: #ffe9b8; } .ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-letra p { color: #fff3d6; } .ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-letra :is(mark, h2 b, h2 strong) { color: #ffc23f; }
@@ -274,7 +265,7 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 .is-grabando .ve35-tambor > span b { font-size: 20px; }
 
 /* Final: la sílaba tallada, la noche y una sola decisión */
-.ve35.es-final :is(.ve35-manos, .ve35-pasos, .ve35-seguir, .ve35-leyenda) { opacity: 0; visibility: hidden; }
+.ve35.es-final :is(.ve35-manos, .ve35-repisa, .ve35-seguir, .ve35-leyenda) { opacity: 0; visibility: hidden; }
 .ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-cabeza { opacity: 0; visibility: hidden; transition: opacity .9s, visibility 0s .9s; }
 .ve35.es-noche[data-modo="pc"] .ve35-letra { left: 14cqw; width: 48cqw; top: 6cqh; height: 46cqh; }
 .ve35.es-noche:not([data-modo="pc"]) .ve35-letra { left: 0; width: 100cqw; top: 2cqh; height: 34cqh; }
@@ -289,3 +280,61 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 .ve35[data-modo="movil"] .ve35-montes { top: 33cqh; } .ve35[data-modo="tableta"] .ve35-montes { top: 45cqh; }
 @container (min-aspect-ratio: 1/1) { .ve35[data-modo="movil"] .ve35-montes { top: 40cqh; } }
 .ve35[data-modo="pc"] .is-cumbre .ve35-boton { flex: 1 1 auto; padding-inline: 10px; font-size: 15px; } .ve35[data-modo="pc"] .is-cumbre .ve35-boton span { font-size: 13px; }
+
+/* La repisa: palabras y frases en fichas de color que se deslizan */
+.ve35-mesa { row-gap: 10px; } .ve35[data-modo="pc"] .ve35-manos { grid-column: 2; }
+.ve35-repisa { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; min-width: 0; }
+.ve35-repisa__tipo { display: grid; gap: 6px; }
+.ve35-repisa__tipo button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: rgba(8, 36, 39, .72); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 78, .4); white-space: nowrap; }
+.ve35-repisa__tipo b { font-size: 16px; } .ve35-repisa__tipo small { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--oro); }
+.ve35-repisa__tipo [aria-checked="true"] { color: #2b1a06; background: linear-gradient(#ffe09a, #eab24a); box-shadow: 0 4px 12px rgba(2, 16, 18, .4); } .ve35-repisa__tipo [aria-checked="true"] small { color: #5a3b0c; }
+.ve35-repisa__caja { position: relative; min-width: 0; }
+.ve35-fichas { --ven: 5.3; position: relative; display: flex; gap: 10px; height: 100%; padding: 4px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; } .ve35-fichas::-webkit-scrollbar { display: none; }
+.ve35-repisa.is-frases .ve35-fichas { --ven: 3.2; }
+.ve35-fichas button { --c: #c0213a; --c2: #8b0f24; position: relative; flex: 0 0 calc((100% - 50px) / var(--ven)); min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 86px; padding: 6px 10px; border-radius: 16px; color: #fff; text-align: center; background: linear-gradient(160deg, rgba(255, 255, 255, .22), transparent 48%), linear-gradient(var(--c), var(--c2)); box-shadow: inset 0 0 0 1.5px rgba(255, 226, 160, .5), 0 5px 12px rgba(2, 16, 18, .42); transition: transform .16s var(--curva), box-shadow .16s; }
+.ve35-fichas [data-color="1"] { --c: #a95c04; --c2: #7a3e00; } .ve35-fichas [data-color="2"] { --c: #1e7a4a; --c2: #0e4e2c; } .ve35-fichas [data-color="3"] { --c: #2268a6; --c2: #13436f; } .ve35-fichas [data-color="4"] { --c: #7f42a8; --c2: #502472; }
+.ve35-fichas button:hover { transform: translateY(-3px); } .ve35-fichas button:active { transform: scale(.97); }
+.ve35-fichas [aria-current] { box-shadow: 0 0 0 4px var(--oro), 0 0 22px rgba(255, 206, 100, .55); }
+.ve35-fichas b { max-width: 100%; font: 700 25px/1.12 var(--lectura); overflow-wrap: anywhere; } .ve35-fichas mark { background: none; color: #ffe28f; }
+.ve35-fichas span { max-width: 100%; font-size: 16px; line-height: 1.25; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ve35-repisa.is-frases .ve35-fichas b { font-size: 19px; }
+.ve35-fichas svg { position: absolute; right: 7px; top: 7px; box-sizing: content-box; padding: 2px; border-radius: 50%; color: #0e4e2c; background: #c9f3d6; } .ve35-fichas [data-hecho="mal"] svg { color: #8b0f24; background: #ffe0d6; }
+.ve35-repisa__lado { position: absolute; z-index: 2; top: 50%; left: -6px; width: 46px; height: 46px; margin-top: -23px; display: grid; place-items: center; border-radius: 50%; color: #2b1a06; background: linear-gradient(#ffe09a, #eab24a); box-shadow: 0 4px 14px rgba(2, 16, 18, .55); } .ve35-repisa__lado:last-child { left: auto; right: -6px; } .ve35-repisa__lado:disabled { display: none; }
+.ve35[data-modo="tableta"] .ve35-mesa { grid-template: "manos seguir" auto "repisa repisa" auto / minmax(0, 1fr) auto; } .ve35[data-modo="tableta"] .ve35-repisa { grid-area: repisa; } .ve35[data-modo="tableta"] .ve35-seguir .ve35-placa { min-width: 120px; } .ve35[data-modo="tableta"] .ve35-seguir .ve35-chica { display: none; }
+.ve35[data-modo="tableta"] .ve35-fichas { --ven: 4.3; } .ve35[data-modo="tableta"] .is-frases .ve35-fichas { --ven: 2.3; }
+/* teléfono: pestañas y «Siguiente» en una fila; debajo, las fichas de lado a lado */
+.ve35[data-modo="movil"] .ve35-mesa { grid-template: "manos manos" auto "tipo seguir" auto "fichas fichas" auto / minmax(0, 1fr) auto; gap: 6px; }
+.ve35[data-modo="movil"] .ve35-repisa { display: contents; } .ve35[data-modo="movil"] .ve35-repisa__tipo { grid-area: tipo; display: flex; } .ve35[data-modo="movil"] .ve35-repisa__caja { grid-area: fichas; margin-inline: -8px; }
+.ve35[data-modo="movil"] .ve35-repisa__tipo button { flex: 1; justify-content: center; padding: 0 6px; } .ve35[data-modo="movil"] .ve35-repisa__tipo :is(span, small) { display: none; } .ve35[data-modo="movil"] .ve35-repisa__tipo b { font-size: 15px; }
+.ve35[data-modo="movil"] .ve35-seguir { grid-area: seguir; } .ve35[data-modo="movil"] .ve35-seguir :is(.ve35-donde, .ve35-chica) { display: none; }
+.ve35[data-modo="movil"] .ve35-fichas { --ven: 3.25; gap: 8px; padding: 4px 10px; } .ve35[data-modo="movil"] .is-frases .ve35-fichas { --ven: 1.45; } .ve35[data-modo="movil"] .ve35-repisa__lado { display: none; }
+.ve35[data-modo="movil"] .ve35-fichas button { flex-basis: calc((100% - 28px) / var(--ven)); min-height: 62px; padding: 4px 6px; border-radius: 14px; gap: 1px; } .ve35[data-modo="movil"] .ve35-fichas b { font-size: 20px; } .ve35[data-modo="movil"] .ve35-fichas span { font-size: 15px; } .ve35[data-modo="movil"] .is-frases .ve35-fichas b { font-size: 17px; }
+/* sin tablilla, el valle entero es para la montaña */
+.ve35[data-modo="movil"] .ve35-valle:not(:has(> .ve35-tablilla)) .ve35-montes { bottom: 3cqh; } .ve35[data-modo="tableta"] .ve35-valle:not(:has(> .ve35-tablilla)) .ve35-montes { bottom: 6cqh; } .ve35:not([data-modo="pc"]) .ve35-valle:not(:has(> .ve35-tablilla)) .ve35-leyenda { bottom: 3cqh; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .ve35[data-modo="movil"] .ve35-mesa { grid-template: "manos manos" auto "repisa seguir" auto / minmax(0, 1fr) auto; gap: 4px 8px; } .ve35[data-modo="movil"] .ve35-repisa { display: grid; grid-area: repisa; gap: 8px; } .ve35[data-modo="movil"] :is(.ve35-repisa__tipo, .ve35-repisa__caja) { grid-area: auto; margin: 0; }
+  .ve35[data-modo="movil"] .ve35-fichas { --ven: 3.4; padding: 3px; } .ve35[data-modo="movil"] .is-frases .ve35-fichas { --ven: 1.5; } .ve35[data-modo="movil"] .ve35-fichas button { min-height: 46px; padding: 2px 6px; flex-direction: row; gap: 8px; } .ve35[data-modo="movil"] .ve35-fichas b { font-size: 17px; }
+  .ve35[data-modo="movil"] .ve35-valle:not(:has(> .ve35-tablilla)) .ve35-montes { bottom: -8px; right: 6cqw; }
+}
+/* teléfono bajo: con un resultado en pantalla, las fichas dejan sitio para leerlo */
+@media (orientation: portrait) and (max-height: 700px) { .ve35[data-modo="movil"] .ve35-fichas button { min-height: 50px; } .ve35[data-modo="movil"]:has(.ve35-tablilla:not(.is-boca, .is-corta)) .ve35-repisa__caja { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ve35-fichas button { transition: none; } }
+@media (orientation: portrait) and (max-height: 700px) { .ve35[data-modo="movil"] .ve35-tablilla.is-boca { top: auto; bottom: 4px; max-height: 58cqh; } }
+
+/* carrusel con relieve: la ficha que toca se alza; las de los lados giran al deslizar (donde el navegador sabe) */
+.ve35-fichas button { background: radial-gradient(80% 55% at 50% 0, rgba(255, 255, 255, .4), transparent 72%), linear-gradient(var(--c), var(--c2)); box-shadow: inset 0 0 0 1.5px rgba(255, 226, 160, .6), inset 0 -9px 14px -6px rgba(0, 0, 0, .45), 0 6px 0 rgba(3, 18, 20, .7), 0 10px 16px rgba(2, 16, 18, .4); }
+.ve35-fichas [aria-current] { overflow: hidden; box-shadow: 0 0 0 4px var(--oro), 0 6px 0 4px #7a4d0c, 0 0 30px rgba(255, 206, 100, .7); }
+.ve35-fichas { padding-bottom: 14px !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .ve35-fichas [aria-current]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%); animation: ve35-brillo 3.6s .4s ease-in-out infinite; }
+  @keyframes ve35-brillo { 0% { transform: translateX(-100%); } 40%, 100% { transform: translateX(100%); } }
+  .ve35-repisa__caja { animation: ve35-abanico .7s .25s var(--curva) both; } @keyframes ve35-abanico { from { opacity: 0; transform: translateX(80px); } }
+  @supports (animation-timeline: view(inline)) {
+    .ve35-fichas button { animation: ve35-entra linear both, ve35-sale linear both; animation-timeline: view(inline); animation-range: entry, exit; animation-composite: add; }
+    @keyframes ve35-entra { from { transform: perspective(600px) rotateY(-52deg) scale(.8); } to { transform: none; } }
+    @keyframes ve35-sale { from { transform: none; } to { transform: perspective(600px) rotateY(52deg) scale(.8); } }
+    .ve35-fichas button:is(:hover, :active) { translate: 0 -3px; }
+  }
+}
+.ve35:is(.is-grabando, .en-mapa) .ve35-fichas button::after { animation-play-state: paused; }
+.ve35[data-modo="movil"] .ve35-tablilla.is-aviso { top: auto; bottom: 4px; max-height: 60cqh; }

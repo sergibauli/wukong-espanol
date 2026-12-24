@@ -85,8 +85,6 @@
 .jp34-enj__aviso { margin-top: 12px; padding: 10px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; color: #6d0a18; background: #ffdcd0; }
 
 .jp34-enj__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; max-width: 656px; margin: 0 auto; padding: 6px 18px 18px; }
-.jp34-enj__cuota { flex: 1 0 100%; font-size: 13.5px; line-height: 1.35; color: var(--tinta-2); }
-.jp34-enj__cuota b { color: var(--laca); font-size: 15px; }
 .jp34-enj__principal { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 0 16px; border: 0; border-radius: 17px; font-size: 18px; font-weight: 800; line-height: 1.15; color: #fff4d2; background: linear-gradient(180deg, #e2344c, #b3142e 50%, #8f0c21); box-shadow: inset 0 2px 0 rgba(255, 200, 180, 0.55), inset 0 0 0 2px rgba(255, 224, 138, 0.5), 0 5px 0 #4a0410, 0 12px 22px rgba(90, 20, 10, 0.35); transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease; }
 .jp34-enj__principal span span { color: #ffe08a; white-space: nowrap; }
 .jp34-enj__principal:active { transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255, 200, 180, 0.4), inset 0 0 0 2px rgba(255, 224, 138, 0.5), 0 1px 0 #4a0410; }
@@ -184,8 +182,7 @@ html body:has(.jp34-enj) { padding-bottom: 0; }
   .jp34-enj .jp34-enj__patio, .jp34-enj.is-fuera .jp34-enj__patio { height: 100%; }
   .jp34-enj__clon { height: 116px; } .jp34-enj__clones small { display: block; }
   .jp34-enj__papel { padding: 14px 16px 6px; }
-  .jp34-enj__pie { padding: 4px 16px 10px; } .jp34-enj__cuota { font-size: 13px; }
-  .jp34-enj__cuota span { display: none; }
+  .jp34-enj__pie { padding: 4px 16px 10px; }
   .jp34-enj__principal, .jp34-enj__otro { min-height: 48px; height: 48px; }
   .jp34-enj__campo { height: 48px; margin-top: 6px; }
   .jp34-enj__rollo::before { content: none; }

@@ -1,8 +1,8 @@
-// v34 · El pabellón de la clase: seis salas a la vista. Cada puerta está abierta y enseña su interior; debajo, su nombre en
-// grande sobre la placa de laca (匾). La que toca ahora brilla; las terminadas llevan el sello estampado.
+// v36 · Los seis lugares de la clase son los seis pabellones del lago (la imagen la pone lago/Lago.jsx): biblioteca, taller, academia, teatro, patio y torre del examen.
+// Aquí van sus botones, colocados encima con la misma cámara: el nombre al pie, la señal del que toca ahora y el sello de los terminados.
 import * as React from "react";
-import { ChevronRightIcon } from "lucide-react";
-import { EscenaSala } from "./EscenasSala.jsx";
+import { ArrowDownIcon } from "lucide-react";
+import { LUGARES, encaja } from "./lago/lugares.js";
 import { SALAS } from "./salas.js";
 
 // Hojas de la puerta. Todas las medidas van en --u, así la misma pieza sirve pequeña en la fachada y enorme al cruzarla
@@ -17,98 +17,58 @@ export function Hojas() {
   ));
 }
 
-const TEJAS = { A1: ["#3f9a68", "#1d6339", "#0f3a22"], A2: ["#d9822b", "#a3481a", "#5e240b"], B1: ["#4f7f9a", "#2a4f66", "#142c3b"], B2: ["#8a4fa3", "#55256b", "#2c0f3a"] };
-
-function Tejado({ nivel }) {
-  const [a, b, c] = TEJAS[nivel] || TEJAS.A1;
-  const n = 25;
-  return (
-    <svg className="un34u-tejado" viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="un34utj" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={a} />
-          <stop offset="1" stopColor={b} />
-        </linearGradient>
-      </defs>
-      <path d="M0 33C22 30 44 20 58 6h244c14 14 36 24 58 27l-7 9H7z" fill="url(#un34utj)" />
-      {Array.from({ length: n }, (_, i) => {
-        const x0 = 60 + (i * 240) / (n - 1);
-        const x1 = 8 + (i * 344) / (n - 1);
-        return (
-          <g key={i}>
-            <path d={`M${x0} 6Q${x0 + (x1 - x0) * 0.35} 24 ${x1} 39`} stroke={c} strokeOpacity=".65" strokeWidth="2.4" fill="none" />
-            <path d={`M${x0 + 2.4} 6Q${x0 + 2.4 + (x1 - x0) * 0.35} 24 ${x1 + 2.6} 39`} stroke="#fff" strokeOpacity=".16" strokeWidth="1.3" fill="none" />
-            <circle cx={x1} cy="39.6" r="3.5" fill={b} stroke="#f2c14e" strokeWidth="1" />
-          </g>
-        );
-      })}
-      <path d="M54 6h252" stroke="#f2c14e" strokeWidth="5" strokeLinecap="round" />
-      <path d="M54 4.6h252" stroke="#fff3c4" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M50 8c-3-8 5-9 6-3M310 8c3-8-5-9-6-3" stroke="#f2c14e" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M2 34c-4-6 1-12 5-8M358 34c4-6-1-12-5-8" stroke="#f2c14e" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-// Los seis interiores son ~2.100 trazos: puestos de golpe, el móvil se quedaba parado al abrir la unidad.
-// Entran de uno en uno, en fotogramas seguidos; mientras, se ve la luz de la sala.
-function usePorTurnos(total) {
-  const [listas, setListas] = React.useState(1);
-  React.useEffect(() => {
-    if (listas >= total) return undefined;
-    const t = setTimeout(() => setListas((n) => n + 1), 24);
-    return () => clearTimeout(t);
-  }, [listas, total]);
-  return listas;
-}
-
-const Puerta = React.memo(function Puerta({ s, i, e = {}, toca, recien, conEscena, onEntrar }) {
-  const clases = ["un34u-puerta", toca && "toca", e.hecho && "sellada", recien && "recien"].filter(Boolean).join(" ");
+function Lugar({ s, sitio, e = {}, toca, recien, onEntrar }) {
+  const clases = ["un34p-lugar", toca && "toca", e.hecho && "sellada", recien && "recien"].filter(Boolean).join(" ");
+  // en % de la imagen: el botón es la caja del edificio; dentro, el hueco de la puerta
+  const [x, y, w, h] = sitio.caja, [px, py, pw, ph] = sitio.puerta, [sx, sy] = sitio.nombre;
   return (
     <button
       type="button"
       id={`tab-${s.id}`}
       className={clases}
-      style={{ "--i": i, "--muro": s.muro, "--luz": s.luz }}
+      style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}
       aria-haspopup="dialog"
       aria-label={`${s.es} · ${s.zh}. ${e.cuenta || ""}${e.hecho ? ". Sellada · 已完成" : toca ? ". Toca ahora · 现在学" : ""}`}
       onClick={(ev) => onEntrar(s.id, ev.currentTarget.querySelector(".un34u-vano"))}
     >
-      <span className="un34u-vano" aria-hidden="true">
-        {conEscena && <EscenaSala sala={s.id} id="v" />}
-        <i className="un34u-vano__luz" />
-        <Hojas />
-        {e.hecho && (
-          <span className="un34u-estampa" translate="no">
-            成
-          </span>
-        )}
-      </span>
-      <span className="un34u-rotulo" aria-hidden="true">
-        <span className="un34u-tablilla" translate="no">
-          {s.sello}
+      {/* el hueco de la puerta: de aquí sale la cámara al entrar */}
+      <i className="un34u-vano" aria-hidden="true" style={{ left: `${((px - x) / w) * 100}%`, top: `${((py - y) / h) * 100}%`, width: `${(pw / w) * 100}%`, height: `${(ph / h) * 100}%` }} />
+      {e.hecho && (
+        <span className="un34p-sello" translate="no" aria-hidden="true">
+          成
         </span>
-        <span className="un34u-rotulo__txt">
-          <b>
-            {s.es} <span lang="zh">{s.zh}</span>
-          </b>
-          <small>{e.cuenta}</small>
+      )}
+      {toca && (
+        <span className="un34p-toca" aria-hidden="true" style={{ "--nx": `${((sx - x) / w) * 100}%`, "--ny": `${((sy - y) / h) * 100}%` }}>
+          Ahora <ArrowDownIcon size={18} strokeWidth={3.2} />
         </span>
-        <ChevronRightIcon size={24} strokeWidth={2.6} />
+      )}
+      <span className="un34p-lugar__txt" aria-hidden="true" style={{ left: `${((sx - x) / w) * 100}%`, top: `${((sy - y) / h) * 100}%` }}>
+        <b>
+          {s.es} <span lang="zh">{s.zh}</span>
+        </b>
+        <small>{e.cuenta}</small>
       </span>
     </button>
   );
-});
+}
 
-/** Seis salas a la vista: cada puerta está abierta y enseña su interior. Al pulsarla se entra a pantalla completa. */
-export const Fachada = React.memo(function Fachada({ nivel, estados, toca, recien, onEntrar }) {
-  const listas = usePorTurnos(SALAS.length);
+/** Los seis pabellones. Al pulsar uno, la cámara entra por su puerta a pantalla completa. */
+export const Fachada = React.memo(function Fachada({ estados, toca, recien, onEntrar }) {
+  const raiz = React.useRef(null), [c, setC] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const escena = raiz.current.parentElement, mira = () => setC(encaja(escena.clientWidth, escena.clientHeight));
+    mira();
+    const ro = new ResizeObserver(mira);
+    ro.observe(escena);
+    return () => ro.disconnect();
+  }, []);
+  const sitios = LUGARES[c?.alto ? "alto" : "ancho"];
   return (
-    <div className="un34u-fachada" data-nivel={nivel} id="u-pestanas">
-      <Tejado nivel={nivel} />
-      <div className="un34u-puertas" role="group" aria-label="Salas de la clase · 本课六个环节">
-        {SALAS.map((s, i) => (
-          <Puerta key={s.id} s={s} i={i} e={estados[s.id]} toca={toca === s.id} recien={recien === s.id} conEscena={i < listas} onEntrar={onEntrar} />
+    <div className="un34p-lugares" id="u-pestanas" role="group" aria-label="Salas de la clase · 本课六个环节" ref={raiz}>
+      <div className="un34p-lugares__plano" style={c && { height: `${c.h}px` }}>
+        {SALAS.map((s) => (
+          <Lugar key={s.id} s={s} sitio={sitios[s.id]} e={estados[s.id]} toca={toca === s.id} recien={recien === s.id} onEntrar={onEntrar} />
         ))}
       </div>
     </div>

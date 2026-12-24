@@ -1,5 +1,4 @@
-/* ===== v34 · Movimiento de la guía. El paisaje es un lienzo (components/unidad/Mundo.jsx); las entradas de cada pieza,
-   la inclinación y la pulsación las lleva components/unidad/movimiento.js ===== */
+/* ===== v34 · El paisaje de la guía: un lienzo (components/unidad/Mundo.jsx) y las chispas al tocar (Aire.jsx) ===== */
 
 /* ---------- El mundo ---------- */
 .un34m { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; background: #10204e; }
@@ -8,54 +7,4 @@
 .un34m[data-nivel="B2"] { background: #04342f; }
 .un34m-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .un34m-aire { position: absolute; z-index: 5; inset: 0; display: none; width: 100%; height: 100%; pointer-events: none; }
-/* Franjas de cine: se abren al empezar */
-.un34m-cine { position: absolute; left: 0; right: 0; top: 0; height: 13%; background: #0a0208; transform: scaleY(0); transform-origin: 50% 0; }
-.un34m-cine--b { top: auto; bottom: 0; transform-origin: 50% 100%; }
 
-/* ---------- Final: la luz que sale al abrirse las puertas ---------- */
-.un34t-fin { position: relative; }
-.un34t-fulgor { z-index: 2; opacity: 0; pointer-events: none; mix-blend-mode: screen; transform-origin: 49% 68%; background: radial-gradient(circle at 49% 68%, #fffbe0, rgba(255, 206, 96, .85) 12%, rgba(255, 150, 40, .35) 34%, transparent 58%), conic-gradient(from 10deg at 49% 68%, transparent 0 4%, rgba(255, 226, 140, .7) 7%, transparent 10% 15%, rgba(255, 226, 140, .6) 18%, transparent 22% 30%, rgba(255, 226, 140, .7) 33%, transparent 37% 46%, rgba(255, 226, 140, .5) 50%, transparent 54% 62%, rgba(255, 226, 140, .7) 66%, transparent 70% 78%, rgba(255, 226, 140, .6) 82%, transparent 86% 92%, rgba(255, 226, 140, .7) 95%, transparent); -webkit-mask: radial-gradient(circle at 49% 68%, #000 20%, transparent 56%); mask: radial-gradient(circle at 49% 68%, #000 20%, transparent 56%); }
-
-
-/* ---------- Wukong y el pabellón, puestos en el paisaje: pisan su sombra y les da la luz del nivel ---------- */
-.un34t-portada__mono { z-index: 1; cursor: pointer; }
-.un34t-portada .un34t-portada__mono { filter: drop-shadow(-5px 0 7px color-mix(in srgb, var(--contra) 70%, transparent)) brightness(var(--clara)); }
-.un34t-fin .un34t-fin__pabellon img { z-index: 1; filter: drop-shadow(-5px 0 9px color-mix(in srgb, var(--contra) 60%, transparent)); }
-.un34t-heroe::after, .un34t-fin__pabellon::after { content: ""; position: absolute; left: 50%; bottom: 0; width: min(46cqh, 74cqw); height: min(7cqh, 11cqw); translate: -50% 42%; pointer-events: none; background: radial-gradient(44% 42% at 50% 46%, rgba(6, 0, 14, .92), rgba(6, 0, 14, .6) 50%, transparent), radial-gradient(closest-side, color-mix(in srgb, var(--contra) 60%, transparent), transparent); }
-.un34t-fin__pabellon::after { width: min(74cqh, 96cqw); height: min(12cqh, 16cqw); translate: -50% 60%; }
-.un34t-sala { --contra: #9fc4ff; --clara: .98; }
-.un34m[data-nivel="A2"] ~ .un34t-sala { --contra: #ff9a4a; --clara: 1; }
-.un34m[data-nivel="B1"] ~ .un34t-sala { --contra: #ff5fc4; --clara: .95; }
-.un34m[data-nivel="B2"] ~ .un34t-sala { --contra: #7ff0b0; --clara: .97; }
-
-/* ---------- Telón que se abre por trozos ---------- */
-.un34t-despliega { position: absolute; z-index: -2; pointer-events: none; transform-origin: 100% 50%; }
-.un34t-despliega > span { position: absolute; inset: 0; will-change: transform; }
-
-/* ---------- Ficha bajo el ratón: se inclina hacia él y le corre la luz ---------- */
-.un34t-cap .vt[data-brillo] { z-index: 2; will-change: transform; }
-.un34t-cap .vt[data-brillo]::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: var(--redondo, 24px); pointer-events: none; background: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), rgba(255, 255, 255, .55), rgba(255, 244, 200, .16) 32%, transparent 58%); mix-blend-mode: soft-light; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .un34m-cine { animation: un34-cine 1.5s cubic-bezier(.7, 0, .2, 1) both; }
-
-  /* ---------- Portada: el título, enseguida; detrás salen el aro y Wukong ---------- */
-  .un34t-portada .un34t-luna { animation: un34-asoma 900ms cubic-bezier(.2, 1, .4, 1) both; }
-  .un34t-portada .un34t-rotulo h3 { animation: un34-sube 420ms cubic-bezier(.16, .84, .3, 1) both; }
-  .un34t-portada .un34t-portada__punto { animation: un34-titulo 360ms 60ms cubic-bezier(.16, .84, .3, 1) both; }
-  .un34t-portada .un34t-portada__mono { transform-origin: 50% 100%; animation: un34-aterriza 1s 120ms cubic-bezier(.3, .7, .4, 1) both, un34-respira 3.6s 1.2s ease-in-out infinite; }
-  .un34t-presenta > :is(.vt, .vt-solo) { animation: un34-globo 420ms 260ms cubic-bezier(.3, 1.5, .5, 1) both; }
-
-  .un34t-cap .vt { transition: transform 220ms ease-out, translate 260ms cubic-bezier(.3, 1.6, .5, 1), rotate 260ms; }
-  .un34t-cap .vt[data-brillo] { transition-duration: 90ms, 260ms, 260ms; }
-}
-@keyframes un34-cine { from, 30% { transform: none; } }
-@keyframes un34-globo { from { transform: scale(.4); opacity: 0; } }
-@keyframes un34-asoma { from { transform: scale(.4) rotate(-60deg); opacity: 0; } }
-@keyframes un34-titulo { from { transform: translateY(26px) scale(.96); opacity: 0; } 40% { opacity: 1; } }
-@keyframes un34-sube { from { transform: translateY(18px) scale(.97); } }
-@keyframes un34-aterriza { 0% { transform: translateY(-120%) rotate(-24deg) scale(.9, 1.08); opacity: 0; } 18% { opacity: 1; } 55% { transform: scale(1.12, .84); } 72% { transform: translateY(-26px) scale(.96, 1.05); } 88% { transform: scale(1.04, .96); } 100% { transform: none; } }
-@keyframes un34-respira { 50% { transform: scale(1.012, .984) rotate(-.5deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .un34t-portada *, .un34t-ficha__in > img { animation: none; }
-}

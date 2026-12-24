@@ -1,0 +1,452 @@
+{
+"1": {
+"nivel": "A1",
+"tema": "Hola y Adiós - Saludos Básicos",
+"tesoro": "dialogos"
+},
+"2": {
+"nivel": "A1",
+"tema": "Por Favor y Gracias - Cortesía",
+"tesoro": "regalo"
+},
+"3": {
+"nivel": "A1",
+"tema": "Me Llamo... - Presentaciones",
+"tesoro": "credencial"
+},
+"4": {
+"nivel": "A1",
+"tema": "Uno, Dos, Tres - Números 0-20",
+"tesoro": "abaco"
+},
+"5": {
+"nivel": "A1",
+"tema": "Veintiuno, Treinta... - Números 20-100",
+"tesoro": "cien"
+},
+"6": {
+"nivel": "A1",
+"tema": "¿De Dónde Eres? - Origen y Nacionalidad",
+"tesoro": "globo"
+},
+"7": {
+"nivel": "A1",
+"tema": "¿Dónde Vives? - La Vivienda",
+"tesoro": "casa"
+},
+"8": {
+"nivel": "A1",
+"tema": "¿A Qué Te Dedicas? - Profesiones",
+"tesoro": "casco"
+},
+"9": {
+"nivel": "A1",
+"tema": "Lunes, Martes... - Días de la Semana",
+"tesoro": "calendario"
+},
+"10": {
+"nivel": "A1",
+"tema": "Enero, Febrero... - Meses del Año",
+"tesoro": "meses"
+},
+"11": {
+"nivel": "A1",
+"tema": "¿Qué Hora Es? - La Hora",
+"tesoro": "reloj"
+},
+"12": {
+"nivel": "A1",
+"tema": "Primero, Segundo, Tercero - Números Ordinales",
+"tesoro": "medalla"
+},
+"13": {
+"nivel": "A1",
+"tema": "Rojo, Azul, Verde - Colores",
+"tesoro": "colores"
+},
+"14": {
+"nivel": "A1",
+"tema": "Mi Familia - La Familia",
+"tesoro": "retrato"
+},
+"15": {
+"nivel": "A1",
+"tema": "Mi Casa - Habitaciones y Muebles",
+"tesoro": "sillon"
+},
+"16": {
+"nivel": "A1",
+"tema": "Tengo Hambre - Comida y Bebida",
+"tesoro": "cuenco"
+},
+"17": {
+"nivel": "A1",
+"tema": "Mi Ropa - Prendas de Vestir",
+"tesoro": "camisa"
+},
+"18": {
+"nivel": "A1",
+"tema": "El Cuerpo Humano - Partes del Cuerpo",
+"tesoro": "mano"
+},
+"19": {
+"nivel": "A1",
+"tema": "Practico Deporte - Deportes y Ejercicio",
+"tesoro": "balon"
+},
+"20": {
+"nivel": "A1",
+"tema": "Medios de Transporte - Viajar",
+"tesoro": "autobus"
+},
+"21": {
+"nivel": "A2",
+"tema": "¿Qué Tiempo Hace? - El Clima",
+"tesoro": "sol"
+},
+"22": {
+"nivel": "A2",
+"tema": "La Ciudad - Lugares y Direcciones",
+"tesoro": "semaforo"
+},
+"23": {
+"nivel": "A2",
+"tema": "Animales - Mascotas y Animales Salvajes",
+"tesoro": "carpa"
+},
+"24": {
+"nivel": "A2",
+"tema": "La Música - Géneros e Instrumentos",
+"tesoro": "guitarra"
+},
+"25": {
+"nivel": "A2",
+"tema": "Tecnología - Móvil, Ordenador e Internet",
+"tesoro": "portatil"
+},
+"26": {
+"nivel": "A2",
+"tema": "El Tiempo Libre y las Aficiones",
+"tesoro": "cometa"
+},
+"27": {
+"nivel": "A2",
+"tema": "Vacaciones y Viajes - Planes y Destinos",
+"tesoro": "maleta"
+},
+"28": {
+"nivel": "A2",
+"tema": "Mi Rutina Diaria - Verbos Reflexivos",
+"tesoro": "despertador"
+},
+"29": {
+"nivel": "A2",
+"tema": "En el Restaurante - Pedir Comida",
+"tesoro": "campanacocina"
+},
+"30": {
+"nivel": "A2",
+"tema": "Los Verbos - Introducción a la Conjugación",
+"tesoro": "molinillo"
+},
+"31": {
+"nivel": "A2",
+"tema": "La Descripción Física - ¿Cómo eres?",
+"tesoro": "espejomano"
+},
+"32": {
+"nivel": "A2",
+"tema": "El Cine - Películas y Géneros",
+"tesoro": "claqueta"
+},
+"33": {
+"nivel": "A2",
+"tema": "Comparativos y Superlativos - Comparar",
+"tesoro": "balanza"
+},
+"34": {
+"nivel": "A2",
+"tema": "Futuro Próximo - Voy a...",
+"tesoro": "junco"
+},
+"35": {
+"nivel": "A2",
+"tema": "Preposiciones de Lugar - ¿Dónde está?",
+"tesoro": "caja"
+},
+"36": {
+"nivel": "A2",
+"tema": "Pronombres de Objeto - Me, Te, Lo, La, Le, Nos, Os, Los, Las, Les",
+"tesoro": "puzle"
+},
+"37": {
+"nivel": "A2",
+"tema": "El Presente - Verbos Regulares",
+"tesoro": "engranaje"
+},
+"38": {
+"nivel": "A2",
+"tema": "Verbos Irregulares - Ser, Estar, Tener, Ir",
+"tesoro": "dado"
+},
+"39": {
+"nivel": "A2",
+"tema": "Pretérito Perfecto - He hablado, He comido",
+"tesoro": "portapapeles"
+},
+"40": {
+"nivel": "A2",
+"tema": "Direcciones y Cómo Llegar - Preguntar y Dar Indicaciones",
+"tesoro": "senal"
+},
+"41": {
+"nivel": "B1",
+"tema": "Pretérito Indefinido - Acciones Pasadas Completadas",
+"tesoro": "relojarena"
+},
+"42": {
+"nivel": "B1",
+"tema": "El Imperfecto - Hábitos y Descripciones en el Pasado",
+"tesoro": "camara"
+},
+"43": {
+"nivel": "B1",
+"tema": "Futuro Simple - Hablar del Futuro",
+"tesoro": "bolacristal"
+},
+"44": {
+"nivel": "B1",
+"tema": "Imperativo - Dar Órdenes y Consejos",
+"tesoro": "megafono"
+},
+"45": {
+"nivel": "B1",
+"tema": "Subjuntivo Presente - Deseos, Dudas y Emociones",
+"tesoro": "lampara"
+},
+"46": {
+"nivel": "B1",
+"tema": "Condicional Simple",
+"tesoro": "paraguas"
+},
+"47": {
+"nivel": "B1",
+"tema": "Oraciones Condicionales - Si + ...",
+"tesoro": "candado"
+},
+"48": {
+"nivel": "B1",
+"tema": "Pretérito Pluscuamperfecto - Había hablado, Había comido",
+"tesoro": "pergamino"
+},
+"49": {
+"nivel": "B1",
+"tema": "Imperfecto de Subjuntivo - Deseos en el Pasado",
+"tesoro": "botella"
+},
+"50": {
+"nivel": "B1",
+"tema": "Estilo Indirecto - Decir, Preguntar, Pedir",
+"tesoro": "microfono"
+},
+"51": {
+"nivel": "B2",
+"tema": "El Medio Ambiente - Ecología y Sostenibilidad",
+"tesoro": "brote"
+},
+"52": {
+"nivel": "B2",
+"tema": "Expresiones Idiomáticas - Hablar como un Nativo",
+"tesoro": "calabaza"
+},
+"53": {
+"nivel": "B2",
+"tema": "Falsos Amigos - Palabras que Engañan",
+"tesoro": "antifaz"
+},
+"54": {
+"nivel": "B2",
+"tema": "Expresiones de Tiempo - Cuando, Mientras, Después",
+"tesoro": "esfera"
+},
+"55": {
+"nivel": "B2",
+"tema": "Tiendas y Comercios - Dónde Comprar",
+"tesoro": "bolsa"
+},
+"56": {
+"nivel": "B2",
+"tema": "En el Banco - Dinero y Pagos",
+"tesoro": "monedas"
+},
+"57": {
+"nivel": "B2",
+"tema": "El Hotel - Alojamiento y Reservas",
+"tesoro": "hotel"
+},
+"58": {
+"nivel": "B2",
+"tema": "El Aeropuerto - Viajar en Avión",
+"tesoro": "avion"
+},
+"59": {
+"nivel": "B2",
+"tema": "La Salud - En el Médico y el Hospital",
+"tesoro": "estetoscopio"
+},
+"60": {
+"nivel": "B2",
+"tema": "La Educación - Escuela y Universidad",
+"tesoro": "birrete"
+},
+"61": {
+"nivel": "B1",
+"tema": "El Mundo Laboral - Entrevista de Trabajo",
+"tesoro": "maletin"
+},
+"62": {
+"nivel": "B1",
+"tema": "Correos y Cartas Formales - Escribir con Estilo",
+"tesoro": "carta"
+},
+"63": {
+"nivel": "B2",
+"tema": "Opinar y Debatir - Argumentar con Conectores",
+"tesoro": "mazo"
+},
+"64": {
+"nivel": "B2",
+"tema": "Los Medios de Comunicación - Noticias y Prensa",
+"tesoro": "television"
+},
+"65": {
+"nivel": "A2",
+"tema": "La Gastronomía Hispana - Platos y Recetas",
+"tesoro": "paella"
+},
+"66": {
+"nivel": "A2",
+"tema": "Fiestas y Tradiciones - Celebraciones Hispanas",
+"tesoro": "pinata"
+},
+"67": {
+"nivel": "B1",
+"tema": "Compras Online y Reclamaciones",
+"tesoro": "carrito"
+},
+"68": {
+"nivel": "B1",
+"tema": "Alquilar un Piso - Vivienda y Contratos",
+"tesoro": "llavero"
+},
+"69": {
+"nivel": "A2",
+"tema": "Las Emociones - ¿Cómo te Sientes?",
+"tesoro": "mascara"
+},
+"70": {
+"nivel": "A2",
+"tema": "La Personalidad y el Carácter",
+"tesoro": "espejo"
+},
+"71": {
+"nivel": "B2",
+"tema": "Negocios entre China y el Mundo Hispano",
+"tesoro": "sello"
+},
+"72": {
+"nivel": "B2",
+"tema": "Ciencia, Tecnología e Innovación",
+"tesoro": "cohete"
+},
+"73": {
+"nivel": "B2",
+"tema": "Arte y Literatura Hispana",
+"tesoro": "tintero"
+},
+"74": {
+"nivel": "B2",
+"tema": "Conectores del Discurso - Escribir Mejor",
+"tesoro": "cadena"
+},
+"75": {
+"nivel": "A2",
+"tema": "Ser y Estar a Fondo",
+"tesoro": "loto"
+},
+"76": {
+"nivel": "B1",
+"tema": "Por y Para - Usos y Diferencias",
+"tesoro": "diana"
+},
+"77": {
+"nivel": "B2",
+"tema": "La voz pasiva y el se impersonal",
+"tesoro": "jarron"
+},
+"78": {
+"nivel": "B1",
+"tema": "Estudiar en España - Trámites y Vida Universitaria",
+"tesoro": "mochila"
+},
+"79": {
+"nivel": "B1",
+"tema": "Redes Sociales y Vida Digital",
+"tesoro": "movil"
+},
+"80": {
+"nivel": "B2",
+"tema": "Preparar el DELE - Estrategias de Examen",
+"tesoro": "trofeo"
+},
+"81": {
+"nivel": "A1",
+"tema": "Me Gusta... - Gustos y Preferencias",
+"tesoro": "corazon"
+},
+"82": {
+"nivel": "A1",
+"tema": "En Mi Barrio - Hay / Está / Están",
+"tesoro": "fuente"
+},
+"83": {
+"nivel": "A1",
+"tema": "En el Mercado - Cantidades, Pesos y Precios",
+"tesoro": "bascula"
+},
+"84": {
+"nivel": "A2",
+"tema": "Al Teléfono - Llamar, Dejar Recados y Quedar",
+"tesoro": "telefono"
+},
+"85": {
+"nivel": "A2",
+"tema": "Me Duele la Cabeza - Salud y Consejos Básicos",
+"tesoro": "botiquin"
+},
+"86": {
+"nivel": "B1",
+"tema": "Te cuento lo que me pasó - Narrar anécdotas",
+"tesoro": "libro"
+},
+"87": {
+"nivel": "B1",
+"tema": "¿Te importa si…? - Pedir favores, permiso y disculpas",
+"tesoro": "tetera"
+},
+"88": {
+"nivel": "B2",
+"tema": "Quizás, a lo mejor, seguramente - Hipótesis y probabilidad",
+"tesoro": "interrogacion"
+},
+"89": {
+"nivel": "B1",
+"tema": "Tú o usted - Registro y cortesía en el mundo hispano",
+"tesoro": "chistera"
+},
+"90": {
+"nivel": "B2",
+"tema": "Los datos dicen… - Describir gráficos y tendencias",
+"tesoro": "grafico"
+}
+}

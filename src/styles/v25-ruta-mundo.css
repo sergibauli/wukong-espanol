@@ -14,12 +14,11 @@
 /* Rayos de la luz clave (god rays) que giran muy despacio y respiran */
 .mr25 .mr-rayos { position: absolute; left: var(--sx); top: var(--sy); width: 170%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
   background: repeating-conic-gradient(from 0deg, rgba(255,236,190,.22) 0 2.2deg, transparent 2.2deg 7deg, rgba(255,236,190,.12) 7deg 8.5deg, transparent 8.5deg 15deg);
-  -webkit-mask-image: radial-gradient(closest-side, #000 4%, rgba(0,0,0,.55) 30%, transparent 70%); mask-image: radial-gradient(closest-side, #000 4%, rgba(0,0,0,.55) 30%, transparent 70%);
-  animation: mr25Rayos 240s linear infinite, mr25Respira 9s ease-in-out infinite; }
+  -webkit-mask-image: radial-gradient(closest-side, #000 4%, rgba(0,0,0,.55) 30%, transparent 70%); mask-image: radial-gradient(closest-side, #000 4%, rgba(0,0,0,.55) 30%, transparent 70%); }
 .mr25.mr-A2 .mr-rayos { background: repeating-conic-gradient(from 0deg, rgba(255,200,120,.3) 0 2.5deg, transparent 2.5deg 8deg, rgba(255,214,150,.15) 8deg 9.5deg, transparent 9.5deg 16deg); }
 .mr25.mr-B1 .mr-rayos { background: repeating-conic-gradient(from 0deg, rgba(190,210,255,.12) 0 1.5deg, transparent 1.5deg 9deg); }
-@keyframes mr25Rayos { to { rotate: 360deg; } }
-@keyframes mr25Respira { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+
+
 
 /* Bandas de niebla que derivan (tira tileable de 1024 px repetida en un elemento del doble de ancho) */
 .mr25 .mr-tira { position: absolute; left: 0; width: 200%; height: 20%; pointer-events: none; background: url("../../public/theme/ruta/niebla-blanca.webp") repeat-x 0 0 / 50% 100%;
@@ -63,7 +62,7 @@
 @media (max-width: 700px) {
   .mr25 .mr-tira.t3 { display: none; }
   .mr25 .mr-tira { animation-duration: 200s !important; }
-  .mr25 .mr-rayos { animation: mr25Rayos 400s linear infinite; opacity: .8; }
+  .mr25 .mr-rayos { opacity: .8; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mr25 .mr-rayos, .mr25 .mr-tira, .mr25 .mr-agua { animation: none !important; }
