@@ -41,3 +41,6 @@ button.ruta-chest { background: none; border: 0; padding: 0; color: inherit; }
 .rt35-costura.fin { top: auto; bottom: -155px; } /* la unidad sigue 96 px por debajo del tablero */
 /* En la frontera color/tinta ya está la franja de tinta: ahí la bruma sobra */
 .ruta-unit:not(.lejana):has(+ .lejana) .rt35-costura.fin, .ruta-unit:not(.lejana) + .lejana .rt35-costura:not(.fin) { display: none; }
+/* El paisaje en tinta sale poco a poco de la niebla: sin esto asoman paredes de edificios con el tejado tapado por la franja */
+.rt34-papel__borde::before { content: ""; position: absolute; left: 0; right: 0; top: 40%; height: 290px; background: linear-gradient(180deg, transparent, rgba(246, 231, 199, .96) 18%, rgba(246, 231, 199, .9) 52%, transparent); }
+@media (max-width: 767px) { .rt34-papel__borde::before { height: 170px; } }
