@@ -209,11 +209,8 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
         <g filter={`url(#${id}sombra)`}>
           <path d="M262 428 h176 l-10 22 l10 22 h-176 l10 -22 z" fill="#8f0c21" stroke={`url(#${id}oro)`} strokeWidth="2.5" />
         </g>
-        <text x="350" y="452" textAnchor="middle" className="vm-svg-kai" fontSize="24" fill="#ffe08a" translate="no">
+        <text x="350" y="460" textAnchor="middle" className="vm-svg-kai" fontSize="30" fill="#ffe08a" translate="no">
           西天 · 终点
-        </text>
-        <text x="350" y="468" textAnchor="middle" fontSize="11.5" fill="#fff4dc" fontWeight="700">
-          Templo del Oeste · Meta
         </text>
       </g>
 
@@ -222,7 +219,6 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
         const esp = ESPECIALES[n];
         const r = n === 0 ? 44 : esp ? RE : R;
         const lado = esp ? TONO[esp.tipo][1] : LADO_TONO.normal;
-        const oscuro = esp && esp.tipo !== "melocoton" && esp.tipo !== "laberinto";
         const clases = ["vm-casilla", esp ? `is-${esp.tipo}` : "is-normal", luces?.includes(n) ? "is-luz" : "", destino === n ? "is-destino" : "", objetivo === n ? "is-objetivo" : ""].join(" ");
         return (
           <g key={n} className={clases} data-pos={n}>
@@ -248,18 +244,12 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
                   </g>
                   {n !== 0 && (
                     <g transform={`translate(${cx - r * 0.72} ${cy - r * 0.72})`}>
-                      <circle r="10.5" fill="#fff4dc" stroke="#c8961e" strokeWidth="1.4" />
-                      <text y="4.5" textAnchor="middle" className="vm-svg-num-mini" fontSize="12" fill="#8f0c21">
+                      <circle r="17" fill="#fff4dc" stroke="#c8961e" strokeWidth="1.4" />
+                      <text y="8" textAnchor="middle" className="vm-svg-num-mini" fontSize="24" fill="#8f0c21">
                         {n}
                       </text>
                     </g>
                   )}
-                  <g className="vm-svg-etq">
-                    <path d={`M${cx - 34} ${cy + r - 13} h68 l-6 8 l6 8 h-68 l6 -8 z`} fill={oscuro ? "#3b2416" : "#8f0c21"} stroke="#f2c14e" strokeWidth="1" />
-                    <text x={cx} y={cy + r - 1} textAnchor="middle" fontSize="10.5" fill="#fff4dc" fontWeight="800">
-                      {n === 0 ? "Salida · 起点" : esp.corto}
-                    </text>
-                  </g>
                 </>
               ) : (
                 <text x={cx} y={cy + 11} textAnchor="middle" className="vm-svg-num" fontSize="31" fill="#8f0c21">

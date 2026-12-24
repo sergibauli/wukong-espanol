@@ -28,7 +28,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
         {varios && <span className="vj-q__quien"><span className={`vj-punto es-${jugador.color}`} />{jugador.nombre}</span>}
       </p>
       <h2 ref={titulo} tabIndex={-1} className={p.es.length > 60 ? "es-largo" : ""}>
-        {p.es}
+        <span>{p.es}</span>
         {p.audio && !p.escuchar && (p.tipo === "traducir" || hecha) && <button type="button" className="vj-oir" onClick={() => speak(p.audio, 0.85)} aria-label="Escuchar · 听"><Volume2Icon size={20} aria-hidden="true" /></button>}
       </h2>
       {p.zh && (!hecha || CLAVE.has(p.tipo)) && <p className={`vj-q__zh${CLAVE.has(p.tipo) && /elige|verdad|cuál/i.test(p.es) ? " es-clave" : ""}`}>{p.zh}</p>}

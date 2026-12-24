@@ -43,7 +43,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const alSeguir = (m) => {
       cielo.current?.style.setProperty("--alt", m.altura.toFixed(3));
       const s = st.current, c = cuenta.current, d = dado.current;
-      if (c && s?.paso) { const q = m.dondeFicha(s.turno, m.pendiente ? 2.5 : 2); if (q) c.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`; }
+      if (c && s?.paso) { const q = m.dondeFicha(s.turno, m.pendiente ? 2.3 + m.pendiente.grande * 0.35 : 2); if (q) c.style.transform = `translate(${q.x}px, ${Math.max(q.y, (via.current?.offsetTop + via.current?.offsetHeight || 0) + 50)}px) translate(-50%, -100%)`; }
       if (cifra.current && m.pxDado) { const q = m.dondeDado(); cifra.current.style.transform = `translate(${q.x}px, ${q.y - q.px * 0.8}px) translate(-50%, -100%)`; }
       if (d) { const q = m.dondeDado(), l = q.px * 1.7; d.style.cssText = `width:${l}px;height:${l}px;transform:translate(${q.x - l / 2}px, ${q.y - l / 2}px)`; }
     };

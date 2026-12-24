@@ -44,16 +44,16 @@ function ruido(x, y, per) {
   const i = Math.floor(x), j = Math.floor(y), a = suave(x - i), b = suave(y - j), m = (n) => ((n % per) + per) % per;
   return mezcla(mezcla(azarFijo(m(i), j), azarFijo(m(i + 1), j), a), mezcla(azarFijo(m(i), j + 1), azarFijo(m(i + 1), j + 1), a), b);
 }
-/** Estrías verticales del peñón: hondas y estrechas, como en las pinturas. */
+/** Relieve del peñón (0–1): contrafuertes anchos con aristas y repisas. Con caras planas parece roca tallada, como los pinos. */
 function roca(fi, y) {
-  const t = fi / TAU, a = ruido(t * 26 + y * 0.12, y * 0.35, 26), b = ruido(t * 64, y * 0.9 + 7, 64), c = ruido(t * 12, y * 0.7 + 20, 12);
-  return (1 - Math.abs(a * 2 - 1)) ** 1.6 * 0.56 + b * 0.3 + c * 0.42;
+  const t = fi / TAU, a = ruido(t * 15 + y * 0.1, y * 0.3, 15), b = ruido(t * 34, y * 1.1 + 7, 34), c = ruido(t * 9, y * 0.55 + 20, 9), repisa = (y * 1.05 + a * 1.3) % 1;
+  return Math.min(1.1, (1 - Math.abs(a * 2 - 1)) ** 1.2 * 0.5 + b * 0.24 + c * 0.32 + repisa * 0.16);
 }
 const TONOS = { ocre: new Color("#c08a4c"), malaquita: new Color("#3c9c78"), azurita: new Color("#1f63ad"), hondo: new Color("#123f78"), hierba: new Color("#79b252"), prado: new Color("#5aa04a"), losa: new Color("#ecd9aa") };
 const c1 = new Color();
 function tonoRoca(v, q) {
   if (v < 0.42) c1.lerpColors(TONOS.ocre, TONOS.malaquita, suave(v / 0.42)); else c1.lerpColors(TONOS.malaquita, TONOS.azurita, suave((v - 0.42) / 0.5 > 1 ? 1 : (v - 0.42) / 0.5));
-  return c1.lerp(TONOS.hondo, Math.max(0, 0.62 - q) * 0.75).multiplyScalar(0.72 + q * 0.5);
+  return c1.lerp(TONOS.hondo, Math.max(0, 0.62 - q) * 0.75).multiplyScalar(0.84 + q * 0.62);
 }
 
 /** Malla de (n+1)×(m+1) puntos: fn(i/n, j/m) → { p, c, uv? } */
@@ -73,7 +73,7 @@ function manto(n, m, fn) {
 function paredDe(g, v) {
   const a = [radioDe(g) - ANCHO, altoDe(g)], arriba = g + TAU <= GFIN ? [radioDe(g + TAU) + ANCHO, altoDe(g + TAU)] : [CIMA.r - 0.08, CIMA.y - 0.09];
   const y = mezcla(a[1], arriba[1], v), r = mezcla(a[0], arriba[0], v ** 1.35), q = roca(FI0 + g, y);
-  return { r: r + (q - 0.55) * 0.95 * Math.sin(Math.PI * Math.min(1, v * 1.04)) ** 0.7, y, q };
+  return { r: r + (q - 0.55) * (q > 0.55 ? 0.95 : 1.8) * Math.sin(Math.PI * Math.min(1, v * 1.04)) ** 0.7, y, q };
 }
 /** Radio de la pared a la altura `sobre` por encima de la casilla s. */
 export function pared(s, sobre) {
@@ -163,22 +163,28 @@ export function levantar(mundo, { movil }) {
   const r = azar(11), vc = { vertexColors: true, side: DoubleSide };
   // Trazos de pincel seco (皴法) sobre la roca, con alguna veta de oro
   const trazos = textura(1024, 1024, (x, w, h) => {
-    x.fillStyle = "#f4f4f4"; x.fillRect(0, 0, w, h); x.lineCap = "round";
-    const z = azar(17);
-    for (let i = 0; i < 520; i++) {
-      const a = z() * w, b = z() * h, l = 50 + z() * 210, d = (z() - 0.5) * 46, t = z(), c = t < 0.62 ? `rgba(10,34,60,${0.1 + z() * 0.3})` : t < 0.93 ? `rgba(255,255,255,${0.25 + z() * 0.4})` : `rgba(255,206,110,${0.5 + z() * 0.4})`;
-      x.strokeStyle = c; x.lineWidth = t > 0.93 ? 2.5 : 2 + z() * 7;
-      for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { if (a + ox < -60 || a + ox > w + 60 || b + oy + l < 0 || b + oy > h) continue; x.beginPath(); x.moveTo(a + ox, b + oy); x.quadraticCurveTo(a + ox + d, b + oy + l * 0.4, a + ox + d * 0.4, b + oy + l); x.stroke(); }
+    x.fillStyle = "#e9e9e9"; x.fillRect(0, 0, w, h); x.lineCap = "round";
+    const z = azar(17), repite = (f) => { for (const a of [-w, 0, w]) for (const b of [-h, 0, h]) { x.save(); x.translate(a, b); f(); x.restore(); } };
+    for (let i = 0; i < 90; i++) { // aguadas de pigmento
+      const a = z() * w, b = z() * h, R = 50 + z() * 130, claro = z() > 0.5, k = 0.1 + z() * 0.14, e = 0.35 + z() * 0.4;
+      repite(() => { if (a < -R || a > w + R) return; x.translate(a, b); x.scale(1, e); const g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, claro ? `rgba(255,255,240,${k * 1.6})` : `rgba(12,40,70,${k})`); g.addColorStop(1, "rgba(128,128,128,0)"); x.fillStyle = g; x.fillRect(-R, -R, R * 2, R * 2); });
+    }
+    for (let i = 0; i < 70; i++) { // vetas de estrato, casi horizontales; algunas de oro, como en 金碧山水
+      const a = z() * w, b = z() * h, l = 60 + z() * 190, d = (z() - 0.5) * 26, dorada = z() < 0.22;
+      x.strokeStyle = dorada ? "rgba(255,206,110,.75)" : z() < 0.5 ? "rgba(255,255,255,.28)" : "rgba(10,34,60,.17)"; x.lineWidth = dorada ? 2.2 : 2 + z() * 4;
+      repite(() => { x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + l * 0.5, b + d, a + l, b + d * 0.3); x.stroke(); });
     }
   }, { repetir: 1 });
   const mPrado = new MeshStandardMaterial({ ...vc, roughness: 0.95, envMapIntensity: 0.4 });
-  const mRoca = new MeshStandardMaterial({ ...vc, map: trazos, bumpMap: trazos, bumpScale: 0.6, roughness: 0.86, envMapIntensity: 0.5 }), mPieza = new MeshStandardMaterial({ ...vc, roughness: 0.55, envMapIntensity: 0.7 });
+  const mRoca = new MeshStandardMaterial({ ...vc, map: trazos, flatShading: true, roughness: 0.82, envMapIntensity: 0.55 }), mPieza = new MeshStandardMaterial({ ...vc, roughness: 0.55, envMapIntensity: 0.7 });
   const pon = (g, m, sombra = true) => { const o = new Mesh(g, m); o.castShadow = sombra; o.receiveShadow = true; mundo.add(o); return o; };
   const n = movil ? 230 : 320, blanco = new Color("#fff");
   // Pared entre vuelta y vuelta, falda hasta el prado
-  pon(manto(n, 14, (u, v) => { const g = u * GFIN, q = paredDe(g, v); return { p: P(FI0 + g, q.r, q.y), c: tonoRoca(v, q.q).clone(), u: [(g / TAU) * 9, q.y * 0.24] }; }), mRoca);
-  pon(manto(n >> 1, 12, (u, v) => {
-    const g = u * TAU, y1 = altoDe(g), y = mezcla(-0.1, y1 - 0.02, v), q = roca(FI0 + g, y), k = Math.sin(Math.PI * v) ** 0.7 * Math.min(1, y1 * 0.7);
+  const irregular = (i, j, k) => azarFijo(i * 1.7 + k, j * 2.3) - 0.5; // vértices movidos: facetas desiguales
+  const nr = 170, tiembla = (u, v, n1, m1) => { const i = Math.round(u * n1), j = Math.round(v * m1); return i % n1 && j % m1 ? [u + (irregular(i, j, 0) * 0.8) / n1, v + (irregular(i, j, 5) * 0.7) / m1] : [u, v]; };
+  pon(manto(nr, 7, (u0, v0) => { const [u, v] = tiembla(u0, v0, nr, 7), g = u * GFIN, q = paredDe(g, v); return { p: P(FI0 + g, q.r, q.y), c: tonoRoca(v, q.q).clone(), u: [(g / TAU) * 9, q.y * 0.24] }; }), mRoca);
+  pon(manto(72, 7, (u0, v0) => {
+    const [u, v] = tiembla(u0, v0, 72, 7), g = u * TAU, y1 = altoDe(g), y = mezcla(-0.1, y1 - 0.02, v), q = roca(FI0 + g, y), k = Math.sin(Math.PI * v) ** 0.7 * Math.min(1, y1 * 0.7);
     return { p: P(FI0 + g, radioDe(g) + ANCHO + (y1 - y) * 0.135 + (q - 0.55) * 0.7 * k, y), c: tonoRoca(mezcla(1, v, Math.min(1, y1 / 1.5)) * 0.95, q).clone(), u: [(g / TAU) * 9, y * 0.24] };
   }), mRoca);
   // Sendero: losas de piedra con hierba en los bordes
@@ -240,7 +246,9 @@ export function levantar(mundo, { movil }) {
   // Cortina de agua (水帘洞) detrás de la salida
   const agua = textura(128, 512, (x, w, h) => {
     const z = azar(9);
-    for (let i = 0; i < 150; i++) { const a = z() * w, b = z() * h, g = 60 + z() * 190; for (const d of [0, -h]) { x.fillStyle = `rgba(${z() > 0.4 ? "255,255,255" : "150,215,255"},${0.1 + z() * 0.3})`; x.fillRect(a, b + d, 1.5 + z() * 4, g); } }
+    x.fillStyle = "rgba(190,230,255,.34)"; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 110; i++) { const a = z() * w, b = z() * h, g = 120 + z() * 300, k = 0.2 + z() * 0.4, an = 2 + z() * 7; for (const d of [0, -h]) { const s = x.createLinearGradient(0, b + d, 0, b + d + g); s.addColorStop(0, "rgba(255,255,255,0)"); s.addColorStop(0.4, `rgba(255,255,255,${k})`); s.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = s; x.fillRect(a, b + d, an, g); } }
+    x.globalCompositeOperation = "destination-in"; const o = x.createLinearGradient(0, 0, w, 0); o.addColorStop(0, "transparent"); o.addColorStop(0.18, "#000"); o.addColorStop(0.82, "#000"); o.addColorStop(1, "transparent"); x.fillStyle = o; x.fillRect(0, 0, w, h);
   }, { repetir: 1 });
   const cascada = pon(manto(6, 16, (u, v) => { const g = (u - 0.5) * 0.2 + 0.0001, a = Math.max(0, g), q = paredDe(a, v); return { p: P(FI0 + g, Math.max(q.r + 0.16, mezcla(5.75, 5, v)), q.y), c: blanco, u: [u, v] }; }), new MeshStandardMaterial({ map: agua, transparent: true, depthWrite: false, side: DoubleSide, emissive: "#9fd8ff", emissiveMap: agua, emissiveIntensity: 0.5, roughness: 0.3 }), false);
   return { cascada: agua, mFarol, mallaCascada: cascada };
