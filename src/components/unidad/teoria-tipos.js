@@ -32,6 +32,8 @@ export function tipoLista(b, enEjemplos) {
 export const HAN = /\p{Script=Han}/u;
 // Para comparar frases: sin signos, espacios ni mayúsculas
 export const desnudo = (s) => limpio(s).replace(/[«»"“”\s.,;¡!¿?]/g, "").toLowerCase();
+// Rótulos que ordenan la hoja («Ejemplos», «Para preguntar», «11 al 15»): no son español para decir, no llevan altavoz
+export const esRotulo = (s) => /^(ejemplos?|(in)?correcto|\d+ al \d+|para (preguntar|pedir|responder|contestar|saludar|despedirse|expresar|hablar|decir|dar|presentar(se)?)\b[^.:;¿?¡!,]*)$/i.test(limpio(s).trim());
 export const sinParentesis = (s) => limpio(s).replace(/\s*[（(][^）)]*[）)]\s*/g, " ").trim();
 export const clave = (s) =>
   sinParentesis(s)

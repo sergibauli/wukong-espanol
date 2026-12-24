@@ -19,6 +19,16 @@
 - Al pulsar un pabellón, la cámara entra por su `.un34u-vano` (`entrarSala.js`). Con una sala abierta el lago deja de pintar (`tapado`).
 - **Rehacer el arte** (Blender como módulo de Python, unos 6 min por nivel): `python scripts/lago-arte/lago.py SALIDA A1 A1-alto` y `python3 scripts/lago-arte/publicar-lago.py SALIDA A1 A1-alto`; en A1, después `python scripts/lago-arte/tapar-huecos.py` (dos huecos blancos del render). Los edificios están en `pabellones.py`, el resto en `base.py` y `lote.py`. Las medidas salen en `scripts/lago-arte/sitios.json`; si se mueven los edificios o el astro, pásalas a `lugares.js` y a `NIVEL` en `Lago.jsx` (los nombres del teléfono están retocados a mano).
 
+## Voces de los diálogos (sin servicios de pago)
+- Hombres y neutros: la voz del profesor (`<huella>.mp3`). Mujeres de las unidades: una sola voz libre, Kokoro `ef_dora` (`F|` + texto). Los 975 audios de mujer que no son de diálogos de unidad siguen con la voz anterior.
+- Todas las frases de diálogo tienen MP3 menos las de huecos (`_____`) y «...». Para las nuevas, `scripts/voces-locales/`: `kok.py` (Kokoro), `vcb.py` (la pasa a la voz del profesor con Chatterbox, desde un `ref.wav` de sus propios audios), `rev.py` (transcribe y compara) y `mp3.py` (48 kbps mono, volumen igualado, índices).
+- Frases muy cortas («¿Y tú?») salen comidas: genéralas dentro de otra más larga y corta por el silencio.
+- Guía: unos 4.900 textos no tienen grabación (2.213 con altavoz) y los lee la voz del navegador. `esRotulo` quita el altavoz a los rótulos.
+
+## Fondo de las salas
+- Todas menos la guía llevan el lago del nivel (`LagoSala`, en `lago/Lago.jsx`): misma imagen y mismo lienzo que la entrada, con la cámara cerca del pabellón de la sala, el único encendido. En PC los pabellones de la derecha se ven en espejo. Se para si hay una lección o un diálogo encima (`tapada`) y queda quieto con movimiento reducido.
+- El papel (`.un34u-sala__papel`) es transparente cuando dentro hay tarjetas (lista en `:has(...)`, al final de `v34-unidades-salas.css`); lo de leer y escribir (Producción, Frases, En papel, examen en marcha) conserva la hoja clara. Si añades una vista de tarjetas, ponla en esa lista; el texto suelto sobre el lago necesita placa oscura.
+
 ## Fluidez y pruebas de la sección
 - Prueba repetible: `node scripts/calidad/recorrido-unidades.cjs --base http://127.0.0.1:PUERTO/#` (con `scripts/calidad/servidor-compilado.sh`): lección entera fallando y acertando, sin vidas, recargar, «atrás», las seis salas y pestañas, diálogo, examen, minijuegos, `/clase` y sin red. Con la máquina cargada, por partes (`--solo movil --parte dentro`).
 - `html.sala-abierta` (la pone `Sala.jsx` al acabar de entrar) y `html.lp-abierta`: lo de detrás no se pinta ni se anima. Una capa nueva a pantalla completa debe hacer lo mismo.

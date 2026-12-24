@@ -9,7 +9,7 @@ import { Emoji3D } from "../ui/Emoji3D.jsx";
 import { useVerTraduccion } from "./Traduccion.jsx";
 import { emojiDe } from "./emojiPalabra.js";
 import { partirRegla } from "./escenas/cambios.js";
-import { HAN, esConj, limpio, sinParentesis, desnudo } from "./teoria-tipos.js";
+import { HAN, esConj, limpio, sinParentesis, desnudo, esRotulo } from "./teoria-tipos.js";
 
 const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu;
 // Las barras («adjetivo/adverbio») dejan partir la línea; las terminaciones («-AR») no se separan de su guion
@@ -47,11 +47,12 @@ export const Zh = ({ t }) =>
     </span>
   ) : null;
 
-const Voz = ({ t }) => (
-  <button type="button" className="un34g-voz" aria-label={`Escuchar: ${t}`}>
-    <Volume2Icon size={18} strokeWidth={2.3} aria-hidden="true" />
-  </button>
-);
+const Voz = ({ t }) =>
+  esRotulo(t) ? null : (
+    <button type="button" className="un34g-voz" aria-label={`Escuchar: ${t}`}>
+      <Volume2Icon size={18} strokeWidth={2.3} aria-hidden="true" />
+    </button>
+  );
 
 // Las frases de debajo de una línea: con su traducción se sabe que son español para decir, y se oyen al tocarlas
 const Sub = ({ x, zh }) =>

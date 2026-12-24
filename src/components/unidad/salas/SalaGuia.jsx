@@ -6,7 +6,7 @@ import * as React from "react";
 import { CheckIcon, ChevronDownIcon, ListIcon, PointerIcon } from "lucide-react";
 import { speakWait, stopSpeak } from "../../lesson/fx.js";
 import { puntoDe } from "../guia.js";
-import { limpio } from "../teoria-tipos.js";
+import { esRotulo, limpio } from "../teoria-tipos.js";
 import { Formula, GuiaBloques, Rico, Zh } from "../GuiaBloques.jsx";
 import { HojaIndice, Indice } from "../IndiceGuia.jsx";
 import { Escena, nuevoGuion } from "../Mundo.jsx";
@@ -265,7 +265,7 @@ export function SalaGuia({ nivel, titulo, tituloZh, clase, teoria, numero, leido
       return;
     }
     Object.assign(T, { t: Date.now(), el: doble });
-    if (!voz) return;
+    if (!voz || esRotulo(voz.dataset.voz)) return;
     callar();
     if (e.detail) guion.current.brotar?.("toque", e.clientX, e.clientY);
     T.reloj = setTimeout(
