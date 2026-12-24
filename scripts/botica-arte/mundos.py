@@ -90,15 +90,56 @@ def bambues(P, cerca):
                 a0 = random.uniform(0, 6.28); L = random.uniform(.5, 1.3); q = Vector((x+inc*z, y, z)); e = q+Vector((math.cos(a0)*L, math.sin(a0)*L, .35)); curva([tuple(q), tuple(e)], .012, m)
                 for k in range(16): t = random.uniform(.25, 1); w = q.lerp(e, t); hs.append((w.x, w.y, w.z, random.uniform(.35, .65), a0+random.uniform(-1.3, 1.3), random.uniform(-.9, .15)))
     hojas(hs, ho)
+def rama(pts, r0, r1, mat, nudos=.16, n=10):
+    # tronco o rama: se afina hacia la punta y tiene nudos y vetas
+    ps = [Vector(q) for q in suave(pts, 9)]; vs, fs = [], []; na = 18
+    for i, q in enumerate(ps):
+        t = i/(len(ps)-1); d = (ps[min(i+1, len(ps)-1)]-ps[max(i-1, 0)]).normalized(); u = d.cross(Vector((0, 1, .13))).normalized(); v = d.cross(u); r = (r0*(1-t)+r1*t)
+        for k in range(na): a = 2*math.pi*k/na; w = u*math.cos(a)+v*math.sin(a); vs.append(tuple(q+w*r*(1+nudos*1.6*N.noise(q*2.3+w*1.4)+nudos*.6*math.sin(a*5+t*9))))
+    for i in range(len(ps)-1):
+        for k in range(na): b = i*na; fs.append((b+k, b+(k+1) % na, b+na+(k+1) % na, b+na+k))
+    malla('rama', vs, fs, mat); return ps
+def corteza(P):
+    m = M('corteza'); g = m.n('NewGeometry'); q = m.n('Mapping', {0: g.outputs['Position'], 'Scale': (3, 3, 1)}).outputs[0]; r = m.ruido(q, 3.2, 8, .6, .8); nz = m.n('SeparateXYZ', {0: g.outputs['Normal']}).outputs[2]
+    f = m.n('Clamp', {0: m.mate('MULTIPLY', m.mate('ADD', m.mate('SUBTRACT', nz, .55), m.mate('MULTIPLY', m.mate('SUBTRACT', r, .5), 1.2)), 5)}).outputs[0]
+    return nublar(m, bsdf(m, Base_Color=m.n('MixRGB', {0: f, 1: m.rampa(r, [(.35, '#2a1712'), (.65, '#7a4a34')]), 2: srgb('#f4f8ff')}).outputs[0], Roughness=.9, Normal=m.bump(r, .9, .08)), P)
 def pino(x, y, z, s, P, nieve, giro_=1):
-    tr = simple('#3a2a2a', P, .9); ps = suave([(x, y, z-1), (x+.2*giro_*s, y, z+.7*s), (x-.1*giro_*s, y, z+1.5*s), (x+.5*giro_*s, y, z+2.4*s), (x+1.0*giro_*s, y, z+3.0*s)], 8); bolas([(a, b, c, .16*s*(1.3-.9*i/len(ps)), (1, 1, 1.5)) for i, (a, b, c) in enumerate(ps)], tr); hs = []
-    v, bl = [simple(c, P, .7) for c in ('#1f5a4a', '#123e38', '#2f6f5a')], simple('#ffffff', P, .5, .15)
-    for dx, h, w in ((1.7, 1.3, 1.1), (-1.2, 1.7, 1.0), (2.1, 2.3, 1.2), (-.4, 2.6, .9), (1.2, 3.1, 1.2)):
-        cx, cz = x+dx*giro_*s, z+h*s; curva([(x+.3*giro_*s, y, cz-.35*s), (cx, y, cz-.05)], .05*s, tr)
-        for k in range(420):
-            a, q = random.uniform(0, 6.28), math.sqrt(random.random()); hs.append((cx+math.cos(a)*q*w*s, y+math.sin(a)*q*w*s*.7, cz+(.22*(1-q*q))*s+random.uniform(-.05, .05), .34*s, a+random.uniform(-.6, .6), random.uniform(.1, 1.1)))
-        if nieve: bolas([(cx+random.uniform(-.7, .7)*w*s, y+random.uniform(-.4, .4)*w*s, cz+.24*s, random.uniform(.16, .3)*s, (1.5, 1.3, .42)) for _ in range(14)], bl)
+    # pino viejo de pintura china: tronco retorcido y copas en nubes con nieve encima
+    co = corteza(P); g = giro_*s; tr = rama([(x-.1*g, y, z-1), (x+.25*g, y, z+.6*s), (x-.18*g, y, z+1.45*s), (x+.5*g, y, z+2.35*s), (x+1.0*g, y, z+3.0*s), (x+1.05*g, y, z+3.5*s)], .3*s, .06*s, co); hs, bl = [], simple('#ffffff', P, .55, .25, Subsurface_Weight=.3)
+    v = [simple(c, P, .7) for c in ('#1f5a4a', '#123e38', '#3a8068')]
+    for f, dx, h, w in ((.36, 1.7, 1.35, .95), (.46, -1.35, 1.75, .9), (.6, 2.15, 2.3, 1.0), (.72, -.55, 2.75, .8), (.84, 1.95, 3.15, .85), (1., 1.0, 3.6, .8)):
+        a0 = tr[min(len(tr)-1, int(f*len(tr)))]; cx, cz = x+dx*g, z+h*s
+        if f < 1: rama([tuple(a0), (a0.x*.62+cx*.38, y-.05*s, a0.z*.8+cz*.2-.16*s), (a0.x*.25+cx*.75, y+.04*s, a0.z*.25+cz*.75-.1*s), (cx+.25*w*g*(1 if dx > 0 else -1), y, cz)], .1*s, .02*s, co, .2)
+        for _ in range(5):
+            e = random.uniform(-.75, .75)*w*s; curva([(cx, y, cz-.05*s), (cx+e*.6, y+random.uniform(-.2, .2)*s, cz-.02*s), (cx+e, y+random.uniform(-.35, .35)*s, cz+.07*s)], .013*s, co)
+        # cada copa, varias nubecillas de agujas
+        for _ in range(11):
+            q = random.uniform(-1, 1); ux, uy, ur = cx+q*w*.85*s, y+random.uniform(-.45, .45)*w*s, random.uniform(.2, .36)*s*(1.15-.45*abs(q)); uz = cz+random.uniform(0, .1)*s+(1-abs(q))*.12*s
+            for _ in range(150):
+                a, inc = random.uniform(0, 6.28), math.asin(random.uniform(-.15, 1)); l = ur*random.uniform(.55, .8); hs.append((ux+math.cos(a)*math.cos(inc)*ur*.5, uy+math.sin(a)*math.cos(inc)*ur*.5, uz+math.sin(inc)*ur*.35, l, a, inc*.8))
+            if nieve: bolas([(ux+random.uniform(-.55, .55)*ur, uy+random.uniform(-.5, .5)*ur, uz+ur*random.uniform(.42, .56), ur*random.uniform(.22, .42), (1.45, 1.25, .55)) for _ in range(6)], bl)
     hojas(hs, v)
+def barca(x, y, e, P):
+    # sampán: casco curvo de tablas, toldo de bambú con nieve y farol en la proa
+    m = M('tabla'); g = m.n('NewGeometry').outputs['Position']; r = m.ruido(m.n('Mapping', {0: g, 'Scale': (.8, 5, 9)}).outputs[0], 2.5, 6, .5); ma = nublar(m, bsdf(m, Base_Color=m.rampa(r, [(.3, '#3a1a10'), (.7, '#8a4a28')]), Roughness=.5, Normal=m.bump(r, .5, .03)), P)
+    vs, fs, nx, ns = [], [], 40, 14
+    for i in range(nx+1):
+        t = -1+2*i/nx; an = (1-abs(t)**2.6)**.7*.42+.06; al = .30+.42*abs(t)**2.4*(1.25 if t > 0 else 1); fo = -.10+.34*abs(t)**2.8
+        for k in range(ns+1): a = math.pi*k/ns; vs.append((x+t*1.75*e, y-math.cos(a)*an*e, (al+(fo-al)*math.sin(a)**.55)*e))
+    for i in range(nx):
+        for k in range(ns): b = i*(ns+1); fs.append((b+k, b+k+1, b+ns+2+k, b+ns+1+k))
+    malla('casco', vs, fs, ma).modifiers.new('s', 'SOLIDIFY').thickness = .05*e
+    for s_ in (0, ns): curva([vs[i*(ns+1)+s_] for i in range(nx+1)], .032*e, simple('#a8622e', P, .45))
+    ca, ni = simple('#b88a4a', P, .7), simple('#ffffff', P, .55, .2); vs, fs = [], []
+    for i in range(25):
+        for k in range(17): a = math.pi*k/16; o = 1+.018*math.sin(i*2.1); vs.append((x+(-.55+1.15*i/24)*e, y-math.cos(a)*.40*e*o, (.30+math.sin(a)*.50*o)*e))
+    for i in range(24):
+        for k in range(16): b = i*17; fs.append((b+k, b+k+1, b+18+k, b+17+k))
+    malla('toldo', vs, fs, ca).modifiers.new('s', 'SOLIDIFY').thickness = .03*e
+    for i in (0, 6, 12, 18, 24): curva(vs[i*17:i*17+17], .02*e, simple('#6a3a1c', P, .6))
+    bolas([(x+random.uniform(-.55, .6)*e, y+random.uniform(-.2, .2)*e, .80*e, random.uniform(.07, .13)*e, (1.6, 1.3, .5)) for _ in range(34)], ni)
+    curva([(x-1.3*e, y, .45*e), (x-1.32*e, y, 1.05*e), (x-1.12*e, y, 1.16*e)], .02*e, ma); bola(x-1.1*e, y, .98*e, .10*e, simple('#ff8a28', P, luz_=6), (1, 1, 1.15)); cil(x-1.1*e, y, 1.10*e, .05*e, .03*e, ma, 'Z', .003)
+    bola(x+.05*e, y-.36*e, .5*e, .05*e, simple('#ff9a38', P, luz_=5))
 def mundo3(cod):
     k, alto = cod[:2], cod.endswith('alto'); P = NIV[k]; cerca = .34 if alto else 1.; nueva(); random.seed(5); s = C.scene; s.render.film_transparent = False; s.render.threads = 2
     w = D.worlds.new('c'); s.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); m = M.__new__(M); m.m, m.t = w, t
@@ -129,7 +170,7 @@ def mundo3(cod):
         for i in range(46): y = random.uniform(-6.5, 22); x = random.uniform(-1, 1)*(y+15)*.95*(1 if not alto else .36); t_ = random.uniform(.10, .16); bola(x, y, .13, t_, lu, (1, 1, .9)); cil(x, y, .03, t_*1.7, .05, simple('#d8507a', P) if i % 3 else fa, 'Z', .01)
     if k == 'B1':
         for x, y, z_, s_, g_ in ((-9.6, 2, .7, 1.7, 1), (10.8, 6, .6, 1.4, -1)): pico(x*(1 if not alto else .46), y+.6, 1.5, 2.6 if not alto else 1.6, x, R); pino(x*(1 if not alto else .46), y, z_, s_*(1 if not alto else .72), P, True, g_)
-        ma = simple('#4a2a20', P, .6); xb = 5.6 if not alto else 1.6; curva([(xb-1.4, 5, .42), (xb-.8, 5, .12), (xb+.8, 5, .12), (xb+1.4, 5, .42)], .13, ma); caja(xb+.1, 5, .55, .9, .5, .6, ma, .04); tejado(xb+.1, 5, .84, .66, .4, .5, .05, .25, simple('#ffffff', P), .06); bola(xb-.62, 4.8, .62, .1, simple('#ffb040', P, luz_=9))
+        barca(5.6 if not alto else 1.5, 5, 1.15 if not alto else .9, P)
     if k == 'B2':
         bl = simple('#e8c8a8', P, .5); y = 34 if not alto else 40; W = 19 if not alto else 13
         for q in range(3): caja(0, y, .35+q*.6, W*(1.75-.22*q), W*(.9-.12*q), .62, bl, .03); [cil((i/22-.5)*W*(1.74-.22*q), y-W*(.449-.06*q), .85+q*.6, .07, .5, bl, 'Z', .02) for i in range(23)]
