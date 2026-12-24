@@ -4,8 +4,6 @@
    Solo afecta a pantallas de teléfono y tableta (≤1023 px), salvo lo que no se ve en escritorio.
    Se carga la última (main.jsx): las reglas van con html.app-nativa delante para ganar a las capas anteriores. */
 
-.carga-esqueleto { display: none; }
-
 /* ---------- Sin rastros de web ---------- */
 html.app-nativa {
   -webkit-tap-highlight-color: transparent;
