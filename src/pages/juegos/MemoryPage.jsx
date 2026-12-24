@@ -34,11 +34,15 @@ const silabas = (t) => t.replace(new RegExp(`([${V}][${C}]??)(?=(?:[bcdfgkpt][rl
 function ajustarLetra(u) {
   const caja = u.parentElement;
   const cabe = () => u.scrollWidth <= caja.clientWidth - 10 && u.offsetHeight <= caja.clientHeight - 8;
+  u.style.transition = "none"; // con movimiento reducido el tamaño cambiaría después de medir
   u.style.hyphens = "none";
+  u.style.letterSpacing = "";
   for (let t = Math.min(40, Math.round(caja.clientHeight * 0.4)); t >= 13; t--) {
     u.style.fontSize = `${t}px`;
     if (cabe()) return;
   }
+  // Cartas muy pequeñas: 13 px con las letras algo más juntas y guiones por sílabas
+  u.style.letterSpacing = "-0.045em";
   u.style.hyphens = "manual";
 }
 

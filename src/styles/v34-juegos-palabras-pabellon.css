@@ -193,7 +193,7 @@
 .es-consola .jp34-esc__zh { font-size: 20px; text-indent: 0; }
 .es-consola .jp34-esc__meta { justify-content: flex-start; margin-top: 10px; }
 .es-consola .jp34-mueble__cab { flex-wrap: wrap; margin-bottom: 12px; }
-.es-consola .jp34-buscar { flex: 1 1 100px; max-width: 260px; margin-left: auto; }
+.es-consola .jp34-buscar { flex: 1 1 190px; } /* si no cabe entero junto a los filtros, ocupa su propia fila */
 .es-consola .jp34-mueble__huecos { --col: 4; --nicho: 92px; }
 .es-consola .es-azar { grid-column: span 3; }
 @container (min-width: 860px) {
