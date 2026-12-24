@@ -50,7 +50,6 @@ html.marco-app .wkm-lateral .sel-idioma-menu > button small { font: 500 13px var
 }
 /* Lección a pantalla completa: respeta el menú o el carril */
 html.marco-app .lp-root { left: var(--wk-lateral); }
-html.marco-app .lp-foot { left: var(--wk-lateral) !important; }
 /* Pantallas inmersivas: el alto descuenta la barra */
 html.marco-app .app-stage { margin: 14px; min-height: calc(100vh - 28px - var(--wk-barra)); }
 html.marco-app .pv-root { min-height: calc(100vh - 28px - var(--wk-barra)); }

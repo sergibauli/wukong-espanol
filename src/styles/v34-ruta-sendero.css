@@ -1,0 +1,98 @@
+/* ===== v34 · El sendero de la montaña (components/ruta/Sendero.jsx, primerPlano.js, TramoPintado.jsx, Medallon.jsx) =====
+   Calzada de losas con grosor, gradación que separa figura y fondo, primer plano con parallax y paradas legibles. */
+
+/* ---------- Calzada ---------- */
+.r3-suelo > svg.rt34-sendero { position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.rt34-trazos { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Filo de cada nivel: almenas, cenefa, faroles o musgo (un solo trazo discontinuo por lado) */
+.rt34-A1 .rt34-filo path { stroke: #c9a273; stroke-width: 4.5; stroke-dasharray: 5 13; stroke-linecap: butt; }
+.rt34-A2 .rt34-filo path { stroke: #c4684a; stroke-width: 2.4; stroke-dasharray: 12 3 2 3; stroke-linecap: butt; }
+.rt34-B1 .rt34-filo path { stroke: #fff0c0; stroke-width: 6; stroke-dasharray: .1 46; }
+.rt34-B1 .rt34-filo path.halo { stroke: #ff9a3c; stroke-width: 20; stroke-opacity: .42; }
+.rt34-B2 .rt34-filo path { stroke: #86a968; stroke-width: 4; stroke-dasharray: 7 48 2 61 13 39 1 55; }
+.rt34-sendero .rt34-filo path.luz { stroke: #fff; stroke-width: 1.5; stroke-dasharray: none; stroke-opacity: .95; }
+.rt34-sendero .rt34-filo path.umbra { stroke: #000; stroke-width: 2.5; stroke-dasharray: none; stroke-opacity: .2; }
+
+/* Tinta china (unidad sin alcanzar): contorno de pincel que engorda y adelgaza, con pincel seco en el lado de la luz */
+.rt34-tinta .rt34-filo path { stroke: none; }
+.rt34-sendero.rt34-tinta .rt34-filo path.pincel { stroke: #1a1613; stroke-width: 3.6; stroke-dasharray: 74 3 21 2 118 7 9 3; }
+.rt34-sendero.rt34-tinta .rt34-filo path.pincel.seco { stroke-width: 2.4; stroke-dasharray: 46 4 5 3 88 9 17 5; }
+.rt34-sendero.rt34-tinta .rt34-filo path.luz { stroke: none; }
+.rt34-sendero.rt34-tinta .rt34-filo path.umbra { stroke-width: 5; stroke-opacity: .12; }
+
+/* Tramo recién ganado: el oro corre por el canal una sola vez */
+.rt34-nuevo path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: rt34Corre 1100ms cubic-bezier(.22, .8, .3, 1) forwards; }
+@keyframes rt34Corre { to { stroke-dashoffset: 0; } }
+
+/* ---------- Gradación: el centro del mundo se enfría y se apaga; los bordes conservan su color ---------- */
+.mr28 .mr-fijo::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, transparent 8%, var(--rt34-fondo) 36%, var(--rt34-fondo) 64%, transparent 92%); }
+.mr28.mr-A1 { --rt34-fondo: rgba(30, 52, 104, .42); }
+.mr28.mr-A2 { --rt34-fondo: rgba(92, 34, 40, .36); }
+.mr28.mr-B1 { --rt34-fondo: rgba(4, 9, 28, .42); }
+.mr28.mr-B2 { --rt34-fondo: rgba(12, 56, 54, .44); }
+
+/* La unidad se recorta en su caja (content-visibility, v20): sin margen entre unidades, la calzada llega hasta el
+   estandarte siguiente. */
+html .rt22 .ruta-main.mr-on .ruta-unit:not(:first-of-type), html .cam-ruta.rt22 .ruta-main.mr-on .ruta-unit { margin-top: 0; padding-bottom: 96px; }
+@media (max-width: 767px) { html .rt22 .ruta-main.mr-on .ruta-unit { padding-bottom: 84px; } }
+
+/* ---------- Paradas ---------- */
+/* Sombra de contacto: pequeña y pegada al pie del medallón, sobre su plazoleta */
+.r3-suelo > .r3-sombra:not(.templo) { z-index: 2; width: 88px; height: 40px; margin: 12px 0 0 -44px; background: radial-gradient(closest-side, rgba(20, 10, 24, .7), rgba(20, 10, 24, .3) 58%, transparent); }
+.r3-suelo > .r3-sombra.templo { z-index: 2; width: 216px; height: 76px; margin: 18px 0 0 -108px; background: radial-gradient(closest-side, rgba(20, 10, 24, .62), rgba(20, 10, 24, .3) 62%, transparent); }
+
+/* Bloqueada: laca noche y oro viejo, sin filtros que la laven */
+.rt22 .ruta-camino .rp-parada.locked .rp-moneda { filter: none; scale: 1.14; }
+.rt22 .ruta-main .ruta-camino .path-node.locked .md-medallon > svg.md3-cara { filter: drop-shadow(0 4px 0 #160c06) drop-shadow(0 6px 4px rgba(14, 6, 16, .5)) !important; }
+.rt22 .ruta-camino .path-node.locked .md-glifo { filter: none; }
+.rt22 .ruta-camino .path-node.locked .md-candado { right: -7px; top: -6px; width: 25px; height: 25px; color: #3a1d06; background: radial-gradient(circle at 36% 28%, #fff3c9, #ecc163 52%, #a9731f); box-shadow: 0 0 0 1.5px #3a2208, 0 0 0 3px #f3d48a, 0 3px 5px rgba(0, 0, 0, .5); }
+.rt22 .ruta-main .ruta-camino .path-node.locked .ruta-clase-sello { bottom: -22px; padding: 6px 11px !important; font-size: 13.5px !important; color: #fff3d8 !important; background: linear-gradient(180deg, #43303f, #221526) !important; box-shadow: 0 0 0 1.5px #d8ae62, 0 4px 8px rgba(14, 6, 16, .45) !important; }
+.rt22 .ruta-main .ruta-camino .path-node.locked .ruta-clase-sello i { color: #ffdc8c !important; }
+
+/* Hecha: oro con sello de jade y etiqueta clara */
+.rt22 .ruta-main .ruta-camino .rp-parada.done .md-medallon > svg.md3-cara { filter: drop-shadow(0 5px 0 #6e4210) drop-shadow(0 7px 4px rgba(30, 12, 0, .45)); }
+.rt22 .ruta-main .ruta-camino .path-node.done .ruta-clase-sello { bottom: -18px; padding: 6px 11px !important; font-size: 13.5px !important; color: #46210a !important; background: linear-gradient(180deg, #fffdf3, #fbe5ae) !important; box-shadow: 0 0 0 1.5px #a8741e, 0 4px 8px rgba(30, 12, 0, .4) !important; }
+.rt22 .ruta-camino .path-node.done .md-marca { right: -9px; top: -7px; width: 31px; height: 31px; padding: 5px; background: radial-gradient(circle at 34% 26%, #a5f0c4, #27a064 48%, #0b5231 92%); box-shadow: inset 0 0 0 1.5px rgba(214, 255, 230, .55), 0 0 0 2.5px #ffe29a, 0 0 0 4px #7a4d12, 0 4px 6px rgba(0, 30, 10, .5); }
+@media (max-width: 700px) {
+  .rt22 .ruta-camino .path-node.locked .md-candado { width: 22px; height: 22px; }
+  .rt22 .ruta-camino .path-node.done .md-marca { width: 27px; height: 27px; padding: 4px; }
+}
+
+/* Examen: el pabellón conserva color aunque esté cerrado y pisa la explanada (sin niebla que lo despegue) */
+.rt22 .ruta-main .rp-cofre.ex-bloqueado .rp-cofre-cartel { filter: none; }
+.rt22 .ruta-main .ruta-camino .rp-cofre .rp-moneda::after { content: none; }
+
+/* ---------- Unidad sin alcanzar: tinta y papel (clase estática .lejana; nada de esto se anima) ---------- */
+.rt22 .ruta-main .ruta-unit.lejana .ru-tramo-svg { opacity: .5; filter: grayscale(1) sepia(.16) contrast(1.15); }
+.rt22 .ruta-main .ruta-unit.lejana .ruta-camino .path-node.locked .md-medallon > svg.md3-cara { filter: grayscale(1) sepia(.2) contrast(1.12) drop-shadow(0 4px 0 #1a1613) drop-shadow(0 5px 3px rgba(26, 22, 19, .4)) !important; }
+.rt22 .ruta-unit.lejana .ruta-camino .path-node.locked .md-glifo { filter: grayscale(1) sepia(.12) brightness(1.08); }
+.rt22 .ruta-unit.lejana .ruta-camino .path-node.locked .md-candado { color: #1a1613; background: #f8f2e4; box-shadow: 0 0 0 2px #1a1613, 0 3px 4px rgba(26, 22, 19, .4); }
+.rt22 .ruta-main .ruta-unit.lejana .ruta-camino .path-node.locked .ruta-clase-sello { color: #1f1a16 !important; background: linear-gradient(180deg, #fdf9ef, #ece2cd) !important; box-shadow: 0 0 0 1.6px #2a2420, 0 4px 7px rgba(26, 22, 19, .3) !important; }
+.rt22 .ruta-main .ruta-unit.lejana .ruta-camino .path-node.locked .ruta-clase-sello i { color: #9c1c12 !important; }
+.rt22 .ruta-main .ruta-unit.lejana .ruta-camino .rp-cofre .ruta-clase-sello.rp-cofre-cartel { color: #fdf9ef !important; background: linear-gradient(180deg, #423932, #1f1a16) !important; box-shadow: 0 0 0 1.6px #f3ead6, 0 0 0 3px #1f1a16, 0 4px 7px rgba(26, 22, 19, .35) !important; }
+.rt22 .ruta-unit.lejana .rp-cofre-cartel span { color: #f2dfc0 !important; }
+.rt22 .ruta-main .ruta-unit.lejana .rp-cofre-premio.bloqueado { color: #1f1a16 !important; background: linear-gradient(180deg, #fdf9ef, #ece2cd) !important; box-shadow: 0 0 0 1.5px #2a2420, 0 3px 6px rgba(26, 22, 19, .3) !important; }
+.rt22 .ruta-main .ruta-unit.lejana .rp-cofre-premio.bloqueado i { color: #9c1c12 !important; }
+.rt22 .ruta-unit.lejana .rt34-lam > img { filter: grayscale(1) sepia(.14) contrast(1.2); }
+
+/* ---------- Primer plano ---------- */
+.rt34-plano { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.rt34-lam { position: absolute; display: block; }
+.rt34-lam > img { display: block; width: 100%; height: auto; max-width: none; user-select: none; -webkit-user-drag: none; }
+.rt34-lam.izq { left: 0; }
+.rt34-lam.der { right: 0; }
+.rt34-lam.der > img { transform: scaleX(-1); }
+.rt34-lam.nube { opacity: .82; }
+.rt34-lam.nube.izq { left: -7%; }
+.rt34-lam.nube.der { right: -7%; }
+/* Arena en suspensión: la misma nube, teñida (filtro estático sobre una sola imagen) */
+.rt34-A2 .rt34-lam.nube > img { filter: sepia(.75) saturate(1.9) hue-rotate(-14deg) brightness(1.02); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rt34-lam { animation: rt34Px linear both; animation-timeline: view(); }
+  }
+}
+@keyframes rt34Px { from { transform: translate3d(0, var(--vel), 0); } to { transform: translate3d(0, calc(var(--vel) * -1), 0); } }
+@media (prefers-reduced-motion: reduce) { .rt34-nuevo path { animation: none; stroke-dashoffset: 0; } }

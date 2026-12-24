@@ -156,12 +156,20 @@ a.app-instalar__boton { display: inline-flex; align-items: center; gap: 6px; min
   .sx .sx-hoja-tools button { min-width: 44px; min-height: 44px; }
 }
 @media (pointer: coarse) {
+  .in-md-filtros button { min-height: 44px; }
+}
+@media (pointer: coarse) {
   .sx [role=radiogroup] > button[role=radio] { min-height: 44px; }
   .xm-root button.p-3, main button.p-3[aria-label^="Escuchar"] { min-width: 44px; min-height: 44px; }
 }
 
 /* Nivel DELE (#/oficial/A1…), Unidades y unidad: últimos controles por debajo de 44 px en pantallas táctiles */
 @media (pointer: coarse) {
+  .dx-volver.dx-volver { display: inline-flex; align-items: center; min-height: 44px; }
+  .dx-nivel.dx-nivel, .dx-sorpresa.dx-sorpresa { min-height: 44px; }
+  .dx-filtro.dx-filtro, .dx-buscar.dx-buscar { height: 44px; }
+  .dx-buscar.dx-buscar input { min-height: 0; }
+  .dx-sorpresa.dx-sorpresa { min-width: 44px; }
   main input[type="search"], main input[placeholder^="Buscar"] { min-height: 44px; }
 }
 

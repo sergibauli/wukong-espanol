@@ -11,6 +11,41 @@ const FOCO = 1400; // distancia de la cámara a la puerta, en u
 const MONO = 110; // el Rey Mono va un poco por delante de la puerta
 const RUTA = "./theme/puerta/";
 
+// El paisaje que se ve por el arco. En reposo la pintura entera cabe detrás de la puerta (escala VISTA respecto al
+// mundo del otro lado) y, al cruzar, crece hasta coincidir con él para que el relevo no se note.
+const VISTA = 0.34;
+const Z_VISTA = -8;
+const SOL = [0, -150]; // el sol en la capa del mundo
+const SOL_VISTA = [-6, -92]; // el sol visto por el arco
+const FONDO = -2400; // profundidad de la capa del mundo
+
+// Transformación del paisaje para el avance a: del encuadre en reposo al del mundo de detrás
+function encuadre(a, c, mx, my) {
+  const e = Math.min(1, a / 0.74);
+  const t = e * e * (3 - 2 * e);
+  const mundo = ((FOCO - FONDO) * (1 - 0.4 * a)) / (FOCO - FONDO - c);
+  const marco = (FOCO - Z_VISTA) / Math.max(1, FOCO - Z_VISTA - c); // lo que ya crece la puerta por acercarnos
+  const escala = VISTA ** (1 - t) * mundo ** t;
+  const x = SOL_VISTA[0] * (1 - t) + mundo * (SOL[0] - 70 * a) * t + mx * 17 * (1 - a);
+  const y = SOL_VISTA[1] * (1 - t) + mundo * (SOL[1] - 150 * a) * t + my * 9 * (1 - a);
+  return `translate3d(calc(var(--u) * ${(x / marco).toFixed(2)}), calc(var(--u) * ${(y / marco).toFixed(2)}), 0) scale(${(escala / VISTA / marco).toFixed(4)})`;
+}
+
+// Bandada de grullas que cruza por delante del sol
+function Grullas() {
+  return (
+    <span className="mk34-grullas">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} viewBox="-20 -12 40 24" style={{ "--i": i }}>
+          <path className="ala" d="M0 0C-5-6-11-8-19-6-13-4-8-1-2 3Z" />
+          <path className="ala der" d="M0 0C5-6 11-8 19-6 13-4 8-1 2 3Z" />
+          <path d="M-9 5C-5 2-1-1 3-1 6-2 9-4 13-3 10-2 8 0 5 2 1 4-4 5-9 5Z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 export function precargarAcceso() {
   import("../../pages/SignInPage.jsx").catch(() => {});
 }
@@ -27,8 +62,8 @@ function Capa({ z = 0, clase, children, ...resto }) {
 function Hoja({ lado }) {
   return (
     <span className={`mk34-hoja ${lado}`}>
-      <i className="mk34-hoja-clavos" />
-      <i className="mk34-hoja-aldaba" />
+      <img src={`${RUTA}hoja.webp`} alt="" draggable="false" />
+      <i className="mk34-hoja-luz" />
     </span>
   );
 }
@@ -39,6 +74,7 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ conScroll =
   const refEscena = React.useRef(null);
   const refCamara = React.useRef(null);
   const refLuz = React.useRef(null);
+  const refVista = React.useRef(null);
   const motor = React.useRef({ avance: 0, cruce: 0, x: 0, y: 0, dx: 0, dy: 0, cuadro: 0, lista: false });
   const avisar = React.useRef(alAvanzar);
   avisar.current = alAvanzar;
@@ -67,6 +103,7 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ conScroll =
     camara.style.transform =
       `translate3d(calc(var(--u) * ${(-m.x * 26 * (1 - a)).toFixed(2)}), calc(var(--u) * ${(-m.y * 14 * (1 - a)).toFixed(2)}), calc(var(--u) * ${c.toFixed(1)})) ` +
       `rotateY(${(m.x * 2.2 * (1 - a)).toFixed(3)}deg) rotateX(${(-m.y * 1.4 * (1 - a)).toFixed(3)}deg)`;
+    refVista.current.style.transform = encuadre(a, c, m.x, m.y);
     for (const capa of camara.children) {
       let z = Number(capa.dataset.z);
       if (z < -1000) {
@@ -178,6 +215,22 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ conScroll =
           <Capa z={-420} clase="mk34-nubes-tras">
             <img src={`${RUTA}nube.webp`} alt="" />
             <img src={`${RUTA}nube.webp`} alt="" />
+          </Capa>
+          <Capa z={Z_VISTA} clase="mk34-vista">
+            <span className="mk34-vista-hueco">
+              <span ref={refVista} className="mk34-vista-lienzo" style={{ transform: encuadre(0, 0, 0, 0) }}>
+                <picture>
+                  <source media="(max-aspect-ratio: 1/1)" srcSet={`${RUTA}mundo-m.webp`} />
+                  <img className="mk34-vista-pintura" src={`${RUTA}mundo.webp`} alt="" draggable="false" />
+                </picture>
+                <i className="mk34-vista-rayos" />
+                <i className="mk34-vista-sol" />
+                <Grullas />
+                <img className="mk34-vista-nube a" src={`${RUTA}nube.webp`} alt="" />
+                <img className="mk34-vista-nube b" src={`${RUTA}nube.webp`} alt="" />
+              </span>
+              <i className="mk34-vista-canto" />
+            </span>
           </Capa>
           <Capa z={-3} clase="mk34-hojas">
             <Hoja lado="izq" />

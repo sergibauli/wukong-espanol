@@ -61,30 +61,56 @@
 }
 .abierta .mk34-haz { opacity: .72; }
 
-/* Hojas de laca roja con clavos de oro: se abren hacia dentro */
+/* El paisaje por el arco: la pintura entera, con el sol en el eje, y vida propia (rayos, grullas y nubes) */
+.mk34-vista-hueco { left: calc(var(--u) * -166); top: calc(var(--u) * -216); width: calc(var(--u) * 332); height: calc(var(--u) * 342); overflow: hidden; background: #d9b36c; }
+/* --p: 1 px del mundo del otro lado, al tamaño con que se ve por el arco (VISTA en EscenaPuerta.jsx). Origen: el sol */
+.mk34-vista-lienzo { --p: calc(var(--u) * .34); position: absolute; left: calc(var(--u) * 166); top: calc(var(--u) * 216); width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.mk34-vista-lienzo > *, .mk34-vista-pintura { position: absolute; max-width: none; }
+.mk34-vista-lienzo > picture { position: static; }
+.mk34-vista-pintura { width: calc(var(--p) * 2560); left: calc(var(--p) * -760); top: calc(var(--p) * -370); filter: contrast(1.1) saturate(1.22); }
+@media (max-aspect-ratio: 1/1) { .mk34-vista-pintura { width: calc(var(--p) * 1280); left: calc(var(--p) * -580); } }
+.mk34-vista-rayos {
+  left: calc(var(--u) * -260); top: calc(var(--u) * -260); width: calc(var(--u) * 520); height: calc(var(--u) * 520); mix-blend-mode: soft-light;
+  background: repeating-conic-gradient(rgba(255, 244, 206, .85) 0 4deg, transparent 9deg 17deg, rgba(255, 244, 206, .5) 21deg 23deg, transparent 27deg 36deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 6%, transparent 78%); mask-image: radial-gradient(closest-side, #000 6%, transparent 78%);
+  animation: mk34-gira 140s linear infinite;
+}
+.mk34-vista-sol {
+  left: calc(var(--u) * -70); top: calc(var(--u) * -70); width: calc(var(--u) * 140); height: calc(var(--u) * 140); border-radius: 50%;
+  background: radial-gradient(circle, #fffdf2 0 12%, rgba(255, 238, 180, .72) 17%, rgba(255, 206, 116, .26) 40%, transparent 68%);
+  animation: mk34-sol 7s ease-in-out infinite;
+}
+.mk34-vista-nube { width: calc(var(--u) * 210); top: calc(var(--u) * 128); left: calc(var(--u) * -178); animation: mk34-deriva 21s ease-in-out infinite alternate; }
+.mk34-vista-nube.b { left: calc(var(--u) * -10); top: calc(var(--u) * 138); scale: -1 1; animation-duration: 28s; }
+/* Sombra del grueso del muro sobre lo que hay detrás: da fondo al arco */
+.mk34-vista-canto { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(58, 26, 8, .6) 13%, transparent 25% 75%, rgba(58, 26, 8, .6) 87%), linear-gradient(180deg, rgba(58, 26, 8, .5) 10%, transparent 21%); }
+.mk34-grullas { left: 0; top: 0; animation: mk34-bandada 24s linear infinite; }
+.mk34-grullas svg {
+  position: absolute; width: calc(var(--u) * (15 - var(--i))); fill: #4a2a1c; overflow: visible;
+  left: calc(var(--u) * var(--i) * -13); top: calc(var(--u) * (var(--i) * 5 - 7 * abs(var(--i) - 1)));
+}
+.mk34-grullas .ala { transform-origin: 0 0; animation: mk34-aletea 1.5s ease-in-out calc(var(--i) * -.27s) infinite alternate; }
+@keyframes mk34-aletea { from { transform: scaleY(1.25); } to { transform: scaleY(-.7); } }
+@keyframes mk34-bandada {
+  0% { transform: translate(calc(var(--u) * -150), calc(var(--u) * 62)) scale(.7); }
+  70%, 100% { transform: translate(calc(var(--u) * 230), calc(var(--u) * -62)) scale(1.05); }
+}
+
+/* Hojas de laca con clavos, cantoneras y aldaba de león (relieve 3D ya renderizado): se abren hacia dentro */
 .mk34-hojas { perspective: calc(var(--u) * 1400); perspective-origin: 0 0; }
 .mk34-hoja {
-  top: calc(var(--u) * -180); width: calc(var(--u) * 121); height: calc(var(--u) * 306);
-  background: linear-gradient(90deg, rgba(30, 0, 6, .55), transparent 14% 84%, rgba(255, 214, 120, .35)), linear-gradient(180deg, #a30f26, #7c0a1c 55%, #4c0510);
-  box-shadow: inset 0 0 0 calc(var(--u) * 3) #d9a032, inset 0 0 0 calc(var(--u) * 5) #5e0614;
+  top: calc(var(--u) * -184); width: calc(var(--u) * 125); height: calc(var(--u) * 311);
   transition: transform 2.1s cubic-bezier(.6, .02, .2, 1) .8s;
 }
-.mk34-hoja.izq { left: calc(var(--u) * -120); transform-origin: 0 50%; }
-.mk34-hoja.der { left: calc(var(--u) * 0); transform-origin: 100% 50%; }
-.abierta .mk34-hoja.izq { transform: rotateY(74deg); }
-.abierta .mk34-hoja.der { transform: rotateY(-74deg); }
-.mk34-hoja-clavos {
-  position: absolute; inset: calc(var(--u) * 9) calc(var(--u) * 8);
-  background: radial-gradient(circle at 44% 38%, #ffe9a6 0 6%, #dba436 17%, #94600f 27%, rgba(40, 0, 6, .55) 32%, transparent 40%) 0 0 / 20% 11.111%;
-}
-.mk34-hoja-aldaba {
-  position: absolute; top: 47%; width: calc(var(--u) * 26); height: calc(var(--u) * 26); border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fff6cf, #f2c14e 38%, #8a5a1e 80%);
-  box-shadow: 0 calc(var(--u) * 13) 0 calc(var(--u) * -4) #0000, 0 0 calc(var(--u) * 6) rgba(0, 0, 0, .6);
-}
-.mk34-hoja-aldaba::after { content: ""; position: absolute; left: 12%; top: 48%; width: 76%; aspect-ratio: 1; border-radius: 50%; border: calc(var(--u) * 2.6) solid #e8b544; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
-.izq .mk34-hoja-aldaba { right: calc(var(--u) * 10); }
-.der .mk34-hoja-aldaba { left: calc(var(--u) * 10); }
+.mk34-hoja img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.mk34-hoja.der img { scale: -1 1; }
+.mk34-hoja.izq { left: calc(var(--u) * -129); transform-origin: 0 50%; }
+.mk34-hoja.der { left: calc(var(--u) * 4); transform-origin: 100% 50%; }
+.abierta .mk34-hoja.izq { transform: rotateY(68deg); }
+.abierta .mk34-hoja.der { transform: rotateY(-68deg); }
+/* La luz del paisaje entra por el canto libre y el quicio queda en sombra */
+.mk34-hoja-luz { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(24, 4, 4, .72), rgba(24, 4, 4, .2) 45%, transparent 70%, rgba(255, 214, 130, .5)), linear-gradient(180deg, rgba(20, 2, 4, .45), transparent 22% 74%, rgba(20, 2, 4, .35)); }
+.mk34-hoja.der .mk34-hoja-luz { scale: -1 1; }
 
 /* Rey Mono: flota y su bastón se mece */
 .mk34-mono-vuelo { left: calc(var(--u) * -92); top: calc(var(--u) * 20); width: calc(var(--u) * 236); height: calc(var(--u) * 186); transform-origin: 40% 60%; }
