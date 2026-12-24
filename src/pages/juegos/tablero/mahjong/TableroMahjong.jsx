@@ -2,7 +2,8 @@
 import * as React from "react";
 import { puede3d } from "../../../../components/tres/index.jsx";
 import { TIPOS } from "../../../../lib/mahjong.js";
-import { medirMesa } from "./medidasMesa.js";
+import { letraMinima, medirMesa } from "./medidasMesa.js";
+import { repartirTexto } from "./letraFicha.js";
 
 const calcularLibre = (raiz, modo) => {
   const r = raiz.getBoundingClientRect(), de = (s) => raiz.parentElement.querySelector(s)?.getBoundingClientRect();
@@ -33,9 +34,9 @@ export const TableroMahjong = React.memo(React.forwardRef(function TableroMahjon
   datos.current = { fichas, libres, elegida, senaladas, final, hojaFinal, modo, alPosar };
 
   React.useImperativeHandle(ref, () => ({
-    temblar(ids) {
-      if (escena.current) escena.current.temblar(ids);
-      else ids.forEach((id) => raiz.current?.querySelector(`[data-id="${id}"]`)?.animate([0, -5, 5, -4, 4, 0].map((x) => ({ translate: `${x}px 0` })), 340));
+    temblar(ids, error) {
+      if (escena.current) escena.current.temblar(ids, error);
+      else ids.forEach((id) => raiz.current?.querySelector(`[data-id="${id}"]`)?.animate([0, -5, 5, -4, 4, 0].map((x) => ({ translate: `${x}px 0`, ...(error && { outline: "3px solid #e0142c" }) })), error ? 600 : 340));
     },
     resaltar: (a, b) => escena.current?.resaltar(a, b),
     get escena() { return escena.current; },
@@ -157,6 +158,7 @@ export const TableroMahjong = React.memo(React.forwardRef(function TableroMahjon
         {sitios && vivas.map((f) => {
           const c = sitios.get(f.id), libre = libres.has(f.id), tipo = TIPOS[f.kind] || TIPOS.vocab;
           if (!c) return null;
+          const chino = f.lang === "zh", letra = plano && repartirTexto(f.t, chino, c.w, c.h, letraMinima(c.w, med.chica));
           return (
             <button
               key={f.id}
@@ -164,12 +166,12 @@ export const TableroMahjong = React.memo(React.forwardRef(function TableroMahjon
               data-id={f.id}
               tabIndex={f.id === conFoco ? 0 : -1}
               className={`jt34-mahjong-ficha es-${f.tono}${libre ? " es-libre" : ""}${elegida === f.id ? " es-elegida" : ""}${senaladas.includes(f.id) ? " es-senalada" : ""}`}
-              style={{ transform: `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px)`, width: c.w, height: c.h, zIndex: f.z * 100 + f.y + 1, "--letra": `${Math.max(13, Math.min(c.w * (f.lang === "zh" ? 0.3 : 0.24), (c.w * 1.55) / Math.max(...f.t.split(/[\s/]+/).map((p) => p.length))))}px` }}
+              style={{ transform: `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px)`, width: c.w, height: c.h, zIndex: f.z * 100 + f.y + 1, ...(plano && { "--letra": `${letra.px}px` }) }}
               onClick={() => { setFoco(f.id); alPulsar(f); }}
               aria-pressed={elegida === f.id}
               aria-label={`${f.t} · ${tipo.es} ${tipo.zh} · ${libre ? "libre 可选" : "bloqueada 被挡住"}`}
             >
-              {plano && <span lang={f.lang === "zh" ? "zh-CN" : "es"} translate="no">{f.t.replace(/\//g, "/\u200b")}</span>}
+              {plano && <span lang={chino ? "zh-CN" : "es"} translate="no" style={{ scale: `${letra.estrecho} 1` }}>{letra.lineas.map((l, i) => <span key={i}>{l}</span>)}</span>}
               {guia === f.id && <svg className="jt34-mahjong-flecha" viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28 3 11h8V2h10v9h8z" /></svg>}
             </button>
           );

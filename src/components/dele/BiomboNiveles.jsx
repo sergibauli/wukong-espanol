@@ -1,37 +1,10 @@
-// Las cuatro puertas (#/oficial): biombo lacado en 3D con una puerta por nivel, y su dibujo plano mientras carga o sin WebGL.
+// Las cuatro puertas (#/oficial): biombo lacado en 3D con una puerta por nivel. Mientras carga, su foto (esperasDele.jsx).
 import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
-import { PINTURAS } from "./PinturasBiombo.jsx";
+import { adelantarEspera } from "../tres/espera.jsx";
+import { esperaBiombo, hojaBajo } from "./esperasDele.jsx";
 
 const Pieza = React.lazy(() => import("../tres/ObjetoBiombo.jsx"));
-
-function BiomboDibujado({ datos, elegido }) {
-  return (
-    <span className="de34o-plano" style={{ "--i": elegido }}>
-      {datos.map((d, i) => {
-        const Pintura = PINTURAS[d.nivel];
-        return (
-          <span key={d.nivel} className={`de34o-plano__hoja ${i === elegido ? "on" : ""}`} data-nivel={d.nivel}>
-            <i lang="zh">{d.mundoZh}</i>
-            <span className="de34o-plano__pintura">
-              <Pintura />
-            </span>
-            <span className="de34o-plano__tabla">
-              <b>
-                {d.nivel} <em lang="zh">{d.zh}</em>
-              </b>
-              <span className="de34o-plano__clavos">
-                {Array.from({ length: d.total }, (_, k) => (
-                  <u key={k} className={k < d.hechos ? "si" : ""} />
-                ))}
-              </span>
-            </span>
-          </span>
-        );
-      })}
-    </span>
-  );
-}
 
 /**
  * <BiomboNiveles datos={[{ nivel, zh, mundoZh, hechos, total }]} elegido={0} onElegir={(i) => …} onEntrar={() => …} />
@@ -41,12 +14,13 @@ function BiomboDibujado({ datos, elegido }) {
 export function BiomboNiveles({ datos, elegido, entrar = false, onElegir, onEntrar }) {
   const mapa = React.useRef(null);
   const d = datos[elegido];
+  React.useEffect(() => adelantarEspera(`rollo-${d.nivel}`), [d.nivel]); // el rollo de la pantalla siguiente
   const pulsar = (e) => {
     if (!e.detail) return onEntrar(); // teclado
     const caja = e.currentTarget, b = caja.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
     let i = elegido;
     if (caja.classList.contains("listo") && mapa.current) i = mapa.current(x * 2 - 1, y * 2 - 1);
-    else i = [...caja.querySelectorAll(".de34o-plano__hoja")].findIndex((h) => { const r = h.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
+    else if (b.width / b.height > 1.5) i = hojaBajo(e.clientX - b.left, b.width, b.height);
     if (i < 0) return undefined;
     return i === elegido ? onEntrar() : onElegir(i);
   };
@@ -58,7 +32,7 @@ export function BiomboNiveles({ datos, elegido, entrar = false, onElegir, onEntr
       valores={{ datos, elegido, entrar, mapa }}
       onPulsar={pulsar}
       onPasar={(s) => datos[elegido + s] && onElegir(elegido + s)}
-      alternativa={<BiomboDibujado datos={datos} elegido={elegido} />}
+      espera={esperaBiombo(datos, elegido)}
       etiqueta={`Biombo de cuatro puertas, abierta la de ${d.nivel}: ${d.hechos} de ${d.total} modelos hechos. Intro para entrar, flechas para cambiar · 四扇门屏风，${d.nivel}已打开，已完成${d.hechos}/${d.total}套，回车进入，方向键切换`}
     />
   );

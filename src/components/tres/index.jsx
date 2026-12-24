@@ -2,6 +2,7 @@
 // accesible y carga el objeto (trozo aparte) cuando entra en pantalla. API y ejemplos encima de cada componente.
 import * as React from "react";
 import "../../styles/v30-tres.css";
+import { Espera } from "./espera.jsx";
 
 let hayWebGL;
 /** ¿Hay WebGL 2? Se comprueba una vez y se suelta el contexto de prueba. */
@@ -35,7 +36,11 @@ class Red extends React.Component {
   render() { return this.state.roto ? null : this.props.children; }
 }
 
-export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqueta, valores, onPulsar, onPasar, id }) {
+/**
+ * - alternativa: dibujo que se ve mientras carga y sin WebGL · espera: imagen fija de la propia pieza en su lugar (ver espera.jsx).
+ *   Sin `espera` no cambia nada. Con las dos, la alternativa solo sale si el 3D falla.
+ */
+export function Objeto({ Pieza, clase, className = "", style, alternativa, espera, etiqueta, valores, onPulsar, onPasar, id }) {
   const raiz = React.useRef(null);
   const mando = React.useRef(null);
   const quieto = useQuieto();
@@ -56,7 +61,7 @@ export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqu
       type="button"
       ref={raiz}
       id={id}
-      className={`tres tres-${clase} ${estado} ${className}`}
+      className={`tres tres-${clase} ${estado} ${espera ? "con-espera" : ""} ${className}`}
       style={style}
       aria-label={etiqueta}
       onClick={(e) => { mando.current?.pulsar(); onPulsar?.(e); }}
@@ -66,7 +71,8 @@ export function Objeto({ Pieza, clase, className = "", style, alternativa, etiqu
         if (mando.current?.tecla(e.key)) e.preventDefault();
       }}
     >
-      {alternativa && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
+      {espera && !(alternativa && estado === "fallo") && <Espera plan={espera} quieto={quieto || estado === "fallo"} raiz={raiz} listo={estado === "listo"} />}
+      {alternativa && (!espera || estado === "fallo") && <span className="tres-alternativa" aria-hidden="true">{alternativa}</span>}
       {cerca && estado !== "fallo" && (
         <Red alFallar={alFallar}>
           <React.Suspense fallback={null}>

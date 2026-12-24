@@ -22,11 +22,20 @@
 /* se queda debajo hasta que el lienzo termina de aparecer: sin esto hay un hueco vacío en equipos lentos */
 .tres.listo .tres-alternativa { visibility: hidden; opacity: 0; transition: opacity 0.18s ease 0.24s, visibility 0s 0.42s; }
 .tres-alternativa > img { max-width: 100%; max-height: 100%; object-fit: contain; }
+/* imagen de espera (espera.jsx): ocupa lo mismo que el lienzo. Si el CSS de una pieza agranda o recorta su .tres-lienzo, lo mismo aquí.
+   El lienzo aparece encima y la imagen se va cuando ya la tapa del todo. */
+.tres-espera { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tres-espera__foto { position: absolute; left: 50%; top: 50%; opacity: 0; transition: opacity 0.2s ease; }
+.tres-espera__foto.lista { opacity: 1; }
+.tres-espera__foto > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.tres.con-espera .tres-lienzo { transition: opacity 0.16s linear; }
+.tres.con-espera:not(:has(.tres-espera__foto.lista)) .tres-lienzo { transition: opacity 0.45s ease; }
+.tres.con-espera.listo .tres-espera { visibility: hidden; opacity: 0; transition: opacity 0.12s linear 0.14s, visibility 0s 0.26s; }
 .tres:focus-visible { outline: 3px solid #f2c14e; outline-offset: 4px; }
 .tres:focus:not(:focus-visible) { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .tres { cursor: pointer; }
-  .tres-lienzo, .tres.listo .tres-alternativa { transition: none; }
+  .tres-lienzo, .tres.listo .tres-alternativa, .tres-espera__foto, .tres.con-espera .tres-lienzo.tres-lienzo, .tres.con-espera.listo .tres-espera { transition: none; }
 }
 .tres-sello { aspect-ratio: 5 / 4; border-radius: 14px; }
 .tres-libro { aspect-ratio: 3 / 2; border-radius: 14px; }

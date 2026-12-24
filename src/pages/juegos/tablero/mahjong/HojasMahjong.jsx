@@ -80,12 +80,12 @@ export function HojaFinal({ resultado, pistas, parejas, hechas, tiempo, alRepeti
       titulo="¡Palacio de jade!"
       tituloZh="玉宫落成！"
       alCerrar={alElegir}
-      className="jt34-mahjong-hoja jt34-mahjong-final"
+      className="jt34-mahjong-hoja jt34-mahjong-final es-resultado"
       acciones={
         <>
-          <BotonPartida tono="oro" onClick={alRepetir}><RotateCcwIcon size={20} aria-hidden="true" /> Otra partida · 再来一局</BotonPartida>
-          <BotonPartida onClick={alElegir}><LayersIcon size={20} aria-hidden="true" /> Disposición · 换布局</BotonPartida>
-          <Link to="/juegos" className="jt34-boton jt34-boton--papel"><ArrowLeftIcon size={20} aria-hidden="true" /> Juegos · 游戏</Link>
+          <BotonPartida tono="oro" onClick={alRepetir}><RotateCcwIcon size={20} aria-hidden="true" /> <span>Otra partida <i>·</i> <span>再来一局</span></span></BotonPartida>
+          <BotonPartida onClick={alElegir}><LayersIcon size={20} aria-hidden="true" /> <span>Disposición <i>·</i> <span>换布局</span></span></BotonPartida>
+          <Link to="/juegos" className="jt34-boton jt34-boton--papel"><ArrowLeftIcon size={20} aria-hidden="true" /> <span>Juegos <i>·</i> <span>游戏</span></span></Link>
         </>
       }
     >

@@ -1,4 +1,5 @@
 import { recordAnswer } from "../../lib/progresoDele.js";
+import { EsperaSala } from "../../components/examen/EsperaSala.jsx";
 import TextoDele from "../../components/dele/TextoDele.jsx";
 import {
   XIcon,
@@ -1394,19 +1395,7 @@ function WaComponent() {
     };
     window.setTimeout(saltar, 60);
   };
-  if (ns) {
-    return (
-      <StarfieldBackground>
-        <div className="ofx-estado gm-no-adapt" role="status" aria-live="polite">
-          <div className="ofx-estado-card">
-            <span className="ofx-spinner" aria-hidden="true" />
-            <p className="ofx-estado-es">Preparando tu examen…</p>
-            <p className="ofx-estado-zh" lang="zh-CN">正在准备考试…</p>
-          </div>
-        </div>
-      </StarfieldBackground>
-    );
-  }
+  if (ns) return <EsperaSala tipo="examenes" nivel={De} numero={examId} />;
   if (!n || is) {
     return (
       <StarfieldBackground>

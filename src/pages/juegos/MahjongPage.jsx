@@ -16,7 +16,7 @@ import { EntradaMahjong } from "./tablero/mahjong/EntradaMahjong.jsx";
 import { HojaFinal, HojaReglas, HojaSinJugadas, HojaTutorial } from "./tablero/mahjong/HojasMahjong.jsx";
 import { TableroMahjong } from "./tablero/mahjong/TableroMahjong.jsx";
 import { Visor, textoVoz } from "./tablero/mahjong/Visor.jsx";
-import { letraMinima, medirMesa } from "./tablero/mahjong/medidasMesa.js";
+import { letraLegible, medirMesa } from "./tablero/mahjong/medidasMesa.js";
 import { seLee } from "./tablero/mahjong/letraFicha.js";
 import { clac, sonarJade } from "./tablero/mahjong/sonidoFichas.js";
 import "../../styles/v13-juegos-b.css";
@@ -65,31 +65,34 @@ const FRASES_MONO = {
 /** Mesa que saldría en esta pantalla, sin contar visor y mandos. */
 function mesaAqui(disp, girar) {
   const W = window.innerWidth, H = window.innerHeight - 56, lateral = W > H * 1.15;
-  return medirMesa(posicionesDe(disp, girar), lateral ? W - Math.max(196, Math.min(260, W * 0.17)) - 34 : W, lateral ? H : H - 160);
+  return medirMesa(posicionesDe(disp, girar), lateral ? W - Math.max(196, Math.min(260, W * 0.17)) - 34 : W, lateral ? H : H - (H < 640 ? 136 : 160));
 }
-/** ¿Conviene la variante vertical o girada? Gana la que deja la ficha más grande en esta pantalla. */
+const DEDO = 46; // alto mínimo cómodo de una ficha en pantalla
+/** Colocación que deja la ficha más grande y fácil de tocar en esta pantalla: false (tal cual), "girada" o "vertical". */
 function debeGirar(disp) {
   const H = window.innerHeight - 56, lateral = window.innerWidth > H * 1.15;
-  if (!disp.rotable && !(disp.vertical && !lateral) && !(lateral && H < 420)) return false;
-  const tamano = (girar) => { const m = mesaAqui(disp, girar); return m.px * Math.min(1, 0.55 + 0.45 * m.r); };
-  return tamano(true) > tamano(false) * 1.04;
+  const variantes = [false];
+  if (disp.rotable || (lateral && H < 420 && !disp.vertical)) variantes.push("girada");
+  if (disp.vertical && !lateral) variantes.push("vertical");
+  const tamano = (girar) => { const m = mesaAqui(disp, girar); return m.px * Math.min(1, 0.55 + 0.45 * m.r) * Math.min(1, (m.px * m.r) / DEDO); };
+  return variantes.reduce((mejor, v) => (tamano(v) > tamano(mejor) * 1.04 ? v : mejor));
 }
 /** Comprueba si un texto se lee en las fichas de esta pantalla (deja fuera las parejas demasiado largas si hay otras). */
 function legibleAqui(disp, girar) {
   const { px, r, chica } = mesaAqui(disp, girar), ficha = px * 0.94; // la perspectiva encoge las del fondo
-  return (t, lang) => seLee(t, lang === "zh", ficha * 0.92, ficha * (r - 0.07), letraMinima(ficha, chica));
+  return (t, lang) => seLee(t, lang === "zh", ficha * 0.92, ficha * (r - 0.07), letraLegible(ficha, chica));
 }
 
 /** Forma de la pantalla: visor y mandos en columna a la izquierda (ancha) o arriba y abajo (vertical). */
 function useModo() {
   const calcular = () => (window.innerWidth > (window.innerHeight - 56) * 1.15 ? "lateral" : "apilado");
-  const [modo, setModo] = React.useState(calcular);
+  const [modo, setModo] = React.useState(calcular), [estrecha, setEstrecha] = React.useState(() => window.innerWidth < 480);
   React.useEffect(() => {
-    const cambio = () => setModo(calcular());
+    const cambio = () => { setModo(calcular()); setEstrecha(window.innerWidth < 480); };
     window.addEventListener("resize", cambio);
     return () => window.removeEventListener("resize", cambio);
   }, []);
-  return modo;
+  return [modo, estrecha];
 }
 
 // ---------- Página ----------
@@ -113,7 +116,7 @@ function JuegoMahjong({ contenido }) {
   const location = useLocation();
   const { soundEnabled, playWrong, playWin, playClick } = useSound();
   const reducido = usePrefiereMenosMovimiento();
-  const modo = useModo();
+  const [modo, estrecha] = useModo();
   const [dispId, setDispId] = React.useState(() => disposicion(leer(CLAVE_DISP)).id);
   const disp = disposicion(dispId);
   const [fase, setFase] = React.useState("inicio"); // inicio → juego → fin (la mesa se vuelve jade) → final (hoja)
@@ -206,7 +209,9 @@ function JuegoMahjong({ contenido }) {
   const empezarTutorial = React.useCallback(() => {
     // Solo palabras y expresiones cortas: lo importante aquí es entender la regla
     const sencillo = { ...contenido, teoria: [], dialogos: [], ejercicios: {}, vocabulario: (contenido.vocabulario || []).filter((v) => String(v.espanol || "").length <= 12) };
-    const parejas = elegirParejas(sencillo, 3, Math.random, []);
+    const varias = elegirParejas(sencillo, 9, Math.random, []), distintas = varias.filter((p, i) => varias.findIndex((q) => q.a.t === p.a.t && q.b.t === p.b.t) === i);
+    // La primera, siempre español ↔ chino: es la que mejor explica el juego
+    const primera = distintas.find((p) => p.b.lang === "zh"), parejas = [primera, ...distintas.filter((p) => p !== primera)].filter(Boolean).slice(0, 3);
     if (parejas.length < 3) return nuevaPartida("patio"); // unidad sin palabras cortas: a jugar directamente
     const reparto = new Map();
     TUTORIAL.guion.forEach(([p, q], i) => {
@@ -269,7 +274,7 @@ function JuegoMahjong({ contenido }) {
       decirFijo("trofeo", "¡Palacio de jade!", "玉宫落成！");
       setUltima(null);
       trasMesa((e) => e.mesa.movs.size > 0, terminar, conMesa ? (partida.tutorial ? 1400 : 2000) : 700);
-    }, conMesa ? 1300 : 0);
+    }, conMesa ? 1580 : 0);
     const terminar = () => {
       soundEnabled && playWin();
       if (!reducido && !partida.tutorial) confetti({ count: 90 });
@@ -337,7 +342,7 @@ function JuegoMahjong({ contenido }) {
     if (s && emparejan(s, f, partida.conjunto)) retirar(s, f);
     else {
       soundEnabled && playWrong();
-      tablero.current?.temblar([sel, f.id]);
+      tablero.current?.temblar([sel, f.id], true);
       setSel(f.id);
       setStats((st) => ({ ...st, errores: st.errores + 1 }));
       combo.current = { n: 0, t: 0 };
@@ -350,12 +355,13 @@ function JuegoMahjong({ contenido }) {
     if (fase !== "juego" || partida.tutorial) return;
     if (!posibles.length) return setSinJugadas(true);
     const [a, b] = azar(posibles);
-    setPista([a.id, b.id]);
+    const estas = [a.id, b.id];
+    setPista(estas);
     setSel(null);
     setUltima(null);
     setStats((st) => ({ ...st, pistas: st.pistas + 1 }));
     decirMono("guino", "pista");
-    programar(() => setPista(null), 2600);
+    programar(() => setPista((p) => (p === estas ? null : p)), 4000); // lo mismo que dura el aviso del Rey Mono
   };
 
   const barajarFichas = () => {
@@ -451,8 +457,8 @@ function JuegoMahjong({ contenido }) {
     <>
       <MarcoPartida
         titulo={partida.tutorial ? "Tutorial" : disp.es}
-        tituloZh={partida.tutorial ? "教程" : disp.zh}
-        unidad={etiquetaContenido(contenido)}
+        tituloZh={estrecha ? (contenido.numero === "todas" ? "A1–B2" : etiquetaContenido(contenido)) : partida.tutorial ? "教程" : disp.zh}
+        unidad={estrecha ? null : etiquetaContenido(contenido)}
         alSalir={irAlInicio}
         className="jt34-mahjong"
         marcadores={

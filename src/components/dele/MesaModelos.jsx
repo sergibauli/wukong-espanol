@@ -119,7 +119,7 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
 
         <section className="de34o-mesa" ref={mesa} aria-busy={cargando}>
           <div className="de34o-esc" {...inclinacion}>
-            <img className="de34o-mundo" src={`${mundo}-fondo.webp`} alt="" decoding="async" />
+            <img key={nivel} className="de34o-mundo" src={`${mundo}-fondo.webp`} alt="" decoding="async" fetchPriority="high" onLoad={(e) => e.currentTarget.animate?.({ opacity: [0, 1] }, sinMovimiento() ? 0 : 250)} />
             <img className="de34o-mundo cerca" src={`${mundo}-cerca.webp`} alt="" decoding="async" />
             <p className="de34o-marcador">
               <b>
@@ -137,20 +137,22 @@ export function MesaModelos({ nivel, cfg, niveles, iconos, filas, hechos, media,
                 </span>
               )}
             </p>
-            {m && (
+            {/* mientras llega la lista, el rollo ya está en la mesa, atado */}
+            {(m || cargando) && (
               <RolloExamen
                 nivel={nivel}
-                numero={m.id}
-                titulo={info?.es || m.tema}
+                numero={m?.id}
+                titulo={info?.es || m?.tema}
                 tituloZh={info?.zh}
-                abierto={!cerrado}
+                abierto={!!m && !cerrado}
                 sellado={r ? { nota: `${r.total || 0} %` } : undefined}
-                onPulsar={() => setCerrado((c) => !c)}
+                onPulsar={() => m && setCerrado((c) => !c)}
                 onPasar={pasar}
-                etiqueta={`Modelo ${m.id}: ${info?.es || m.tema}${r ? `, hecho con ${r.total || 0} %` : ""}. Pulsa para ${cerrado ? "abrirlo" : "cerrarlo"}, flechas para cambiar · 第${m.id}套：${info?.zh || m.tema}，点击${cerrado ? "展开" : "卷起"}`}
+                etiqueta={m ? `Modelo ${m.id}: ${info?.es || m.tema}${r ? `, hecho con ${r.total || 0} %` : ""}. Pulsa para ${cerrado ? "abrirlo" : "cerrarlo"}, flechas para cambiar · 第${m.id}套：${info?.zh || m.tema}，点击${cerrado ? "展开" : "卷起"}` : `Preparando los modelos ${nivel} · 正在准备模型`}
               />
             )}
           </div>
+          {!m && cargando && <div className="de34o-ficha hueco" aria-hidden="true" />}
           {m && (
             <div className="de34o-ficha" aria-live="polite">
               <div className="de34o-ficha__t">

@@ -30,10 +30,7 @@
 .de34d .tres-sinan:active { cursor: grabbing; }
 .de34d .tres-sinan:focus-visible { outline-offset: -6px; }
 /* el lienzo desborda la caja para que la sombra se apague sin corte (MARGEN en sinan.js) */
-.de34d .tres-lienzo { --borde: transparent, #000 7%, #000 93%, transparent; inset: -8%; width: 116%; height: 116%; mask: linear-gradient(90deg, var(--borde)) intersect, linear-gradient(var(--borde)); }
-.de34d-svg { width: 100%; height: 100%; padding: 4%; }
-.de34d-svg__cuchara { transform-origin: 120px 118px; transition: transform .5s var(--curva); }
-.de34d-svg.fin .de34d-svg__cuchara { transition: transform 2.3s cubic-bezier(.15, .7, .2, 1); }
+.de34d :is(.tres-lienzo, .tres-espera) { --borde: transparent, #000 7%, #000 93%, transparent; inset: -8%; width: 116%; height: 116%; mask: linear-gradient(90deg, var(--borde)) intersect, linear-gradient(var(--borde)); }
 
 /* --- mandos --- */
 .de34d-lleno { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 56px; padding: 8px 18px; border: 0; border-radius: 12px; background: linear-gradient(#ffdf8c, #eab63c); box-shadow: inset 0 1px 0 #fff3c8, 0 8px 18px -10px #000; color: #3a0a12; font-size: 17px; font-weight: 750; }

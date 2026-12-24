@@ -126,6 +126,19 @@ export const DISPOSICIONES = [
       ...fila(2, 3, [6, 8]),
       ...fila(2, 5, [6, 8]),
     ],
+    // La misma tortuga vista de pie (46 fichas): cabeza, caparazón, cuatro patas y cola, más ancha y menos larga que girada
+    vertical: [
+      ...fila(0, 0, [5]),
+      ...fila(0, 2, [0, 3, 5, 7, 10]),
+      ...fila(0, 4, rango(2, 8)),
+      ...fila(0, 6, rango(1, 9)),
+      ...fila(0, 8, rango(1, 9)),
+      ...fila(0, 10, rango(2, 8)),
+      ...fila(0, 12, [0, 3, 5, 7, 10]),
+      ...fila(0, 14, [5]),
+      ...[5, 7, 9].flatMap((y) => fila(1, y, rango(2, 8))),
+      ...[6, 8].flatMap((y) => fila(2, y, [4, 6])),
+    ],
   },
   {
     id: "dragon",
@@ -153,6 +166,13 @@ export const DISPOSICIONES = [
       ...fila(2, 4, [7, 9]),
       ...fila(2, 8, [5, 7]),
     ],
+    // El dragón de pie (48 fichas): la misma S con tres franjas, más corta
+    vertical: [
+      ...[0, 6, 12].flatMap((y) => [...fila(0, y, rango(0, 10)), ...fila(1, y, rango(1, 9)), ...fila(2, y, [4, 6])]),
+      ...[2, 4].flatMap((y) => fila(0, y, [0, 2])),
+      ...[8, 10].flatMap((y) => fila(0, y, [8, 10])),
+      ...fila(0, 2, [10]),
+    ],
   },
 ];
 
@@ -175,10 +195,10 @@ export function disposicion(id) {
   return DISPOSICIONES.find((d) => d.id === id) || DISPOSICIONES[0];
 }
 
-/** Normaliza (mín. x/y = 0) y, si se pide, usa la variante vertical o gira 90° (intercambia x e y). */
+/** Normaliza (mín. x/y = 0). `girar`: "vertical" usa la variante de pie; otro valor cierto gira 90° (intercambia x e y). */
 export function posicionesDe(disp, girar = false) {
-  let ps = ((girar && disp.vertical) || disp.fichas).map((f, i) => ({ ...f, id: i }));
-  if (girar && !disp.vertical) ps = ps.map((p) => ({ ...p, x: p.y, y: p.x }));
+  let ps = ((girar === "vertical" && disp.vertical) || disp.fichas).map((f, i) => ({ ...f, id: i }));
+  if (girar && girar !== "vertical") ps = ps.map((p) => ({ ...p, x: p.y, y: p.x }));
   const minX = Math.min(...ps.map((p) => p.x));
   const minY = Math.min(...ps.map((p) => p.y));
   return ps.map((p) => ({ ...p, x: p.x - minX, y: p.y - minY }));
@@ -323,8 +343,9 @@ export function elegirParejas(c, n, rnd = Math.random, extra = [], cabeTexto = (
   let todas = candidatas(c);
   const cabe = ({ t, lang }) => cabeTexto(t, lang);
   const cortas = todas.filter((p) => cabe(p.a) && cabe(p.b));
-  if (cortas.length >= n * 0.5) todas = cortas;
-  const porTipo = (k) => barajar(todas.filter((p) => p.kind === k), rnd);
+  if (cortas.length >= n * 0.35) todas = cortas;
+  const caben = new Set(cortas); // si la unidad no da para tanto, primero las que caben
+  const porTipo = (k) => barajar(todas.filter((p) => p.kind === k), rnd).sort((p, q) => caben.has(q) - caben.has(p));
   const tope = { conj: 4, art: 3, qa: 3, rel: 3 };
   const gram = [];
   for (const k of ["conj", "art", "qa", "rel"]) gram.push(...porTipo(k).slice(0, tope[k]));
