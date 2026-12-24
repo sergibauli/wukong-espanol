@@ -1,0 +1,237 @@
+/* v34 · Examen oral (#/examinador-oral): la sala (juez, mural del sol y el mar, varilla de incienso) y la hoja sobre la mesa. */
+.vz34-e { --tinta: #3b2416; --laca: #8f0c21; --oro: #f2c14e; position: relative; box-sizing: border-box; height: var(--vz34-alto, 700px); margin-bottom: var(--vz34-sobra, 0px); overflow: hidden; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); color: var(--tinta); background: #2a0a10; font-family: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; }
+.vz34-e :where(h1, h2, h3, p, ol, ul) { margin: 0; padding: 0; }
+.vz34-e :where(ol, ul) { list-style: none; }
+.vz34-e button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vz34-e button:disabled { cursor: default; }
+.vz34-e :is(button, textarea):focus-visible { outline: 3px solid #8f0c21; outline-offset: 3px; }
+.vz34-e .vz34-e-juez:focus-visible { outline-color: #f2c14e; outline-offset: -6px; }
+
+/* la sala */
+.vz34-e-sala { position: relative; min-height: 0; height: 236px; overflow: hidden; background: linear-gradient(#1d3550 0, #45262f 55%, #7a2020 100%); }
+.vz34-e-mural { position: absolute; inset: 0 0 12%; width: 100%; height: 88%; }
+.vz34-e-juez { position: absolute; inset: 0; border-radius: 0; }
+.vz34-e-sala h1 { position: absolute; top: 12px; left: 14px; font: 700 18px/1.1 Cinzel, serif; color: #ffe9b8; text-shadow: 0 1px 6px #1a0508; pointer-events: none; }
+.vz34-e-sala h1 span { display: block; margin-top: 4px; font: 600 14px/1 "PingFang SC", "Noto Sans SC", sans-serif; }
+.vz34-e-sala .vz34-estado { position: absolute; top: 10px; right: 10px; }
+.vz34-incienso { position: absolute; left: 10px; bottom: 6px; width: 84px; display: grid; justify-items: center; pointer-events: none; }
+.vz34-incienso svg { width: 62px; height: 152px; overflow: visible; }
+.vz34-incienso b { margin-top: -2px; padding: 2px 9px; border-radius: 7px; font: 800 19px/1.25 "Plus Jakarta Sans", sans-serif; font-variant-numeric: tabular-nums; color: #ffe9b8; background: #2a0a10; box-shadow: 0 0 0 1.5px #c8961e; }
+.vz34-incienso.acaba b { color: #fff; background: #c8102e; }
+.vz34-punta { transition: transform .3s linear; }
+.vz34-brasa { animation: vz34-late 1.1s ease-in-out infinite alternate; transform-origin: 45px 0; }
+.vz34-humo { opacity: .5; }
+.vz34-humo path { stroke-dasharray: 26 60; animation: vz34-humo 3.2s linear infinite; }
+.vz34-humo path + path { animation-duration: 4.3s; }
+@keyframes vz34-humo { from { stroke-dashoffset: 86; opacity: 0; } 25% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
+
+/* la hoja del examen */
+.vz34-e-mesa { position: relative; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); background: #fbf1dc; box-shadow: 0 -2px 0 #c8961e; }
+.vz34-e-pasos { display: flex; gap: 6px; align-items: center; padding: 10px 14px 8px; }
+.vz34-e-pasos li { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; color: #75523a; white-space: nowrap; }
+.vz34-e-pasos b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; font-size: 14px; background: #ecdab2; color: #6b4a34; }
+.vz34-e-pasos .hecho b { background: #1d6339; color: #fff; }
+.vz34-e-pasos .actual { color: var(--laca); }
+.vz34-e-pasos .actual b { background: var(--laca); color: #fff3d6; }
+.vz34-e-pasos li > span > span { font-weight: 600; }
+.vz34-e.movil .vz34-e-pasos li:not(.actual) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vz34-e-hoja { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; scrollbar-color: #c8961e transparent; }
+.vz34-e-hoja > * { flex: none; }
+.vz34-e-hoja h2 { font: 800 16px/1.3 "Plus Jakarta Sans", sans-serif; }
+.vz34-e-hoja h2 span { font-weight: 600; font-size: .9em; color: #6b4a34; }
+.vz34-e-nivel { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1.5px #c8961e; }
+.vz34-e-nivel button { min-height: 46px; border: 0; background: none; font: 700 18px/1 Cinzel, serif; color: #6b4a34; transition: background-color .15s; }
+.vz34-e .vz34-e-nivel button[aria-pressed="true"] { background: var(--laca); color: #ffe39a; }
+.vz34-e-tarea { font-size: 15px; line-height: 1.4; }
+.vz34-e-tarea span { color: #6b4a34; }
+/* temas: varillas de bambú que se sacan del haz */
+.vz34-e-varillas { display: grid; gap: 5px; margin-right: -16px; overflow: hidden; }
+.vz34-e-varillas button { position: relative; display: block; width: 92%; margin-left: 8%; min-height: 44px; padding: 6px 20px 6px 40px; border: 0; border-radius: 6px 0 0 6px; text-align: left; font: 600 17px/1.2 "Source Serif 4", serif; color: #4a2f12; background: linear-gradient(#f3dfa6, #dfc07a 55%, #c9a25a); box-shadow: 0 2px 3px rgba(74, 47, 18, .3); transition: transform .24s cubic-bezier(.2, .8, .2, 1), color .15s; }
+.vz34-e-varillas button::before { content: ""; position: absolute; left: 14px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #fbf1dc; box-shadow: inset 0 1px 2px rgba(74, 47, 18, .7); }
+.vz34-e-varillas button:hover { transform: translateX(-2%); }
+.vz34-e .vz34-e-varillas button[aria-pressed="true"] { transform: translateX(-8.6%); color: #fff3d6; background: linear-gradient(#b3182e, #8f0c21 60%, #6e0717); font-weight: 700; }
+.vz34-e-varillas button[aria-pressed="true"]::before { background: var(--oro); }
+
+.vz34-e-enunciado h2 { font: 700 23px/1.2 "Source Serif 4", serif; color: var(--laca); }
+.vz34-e-enunciado ol { margin-top: 8px; counter-reset: p; display: grid; gap: 5px; }
+.vz34-e-enunciado li { counter-increment: p; position: relative; padding-left: 28px; font-size: 16px; line-height: 1.4; }
+.vz34-e-enunciado li::before { content: counter(p); position: absolute; left: 0; font: 700 17px/1.32 "Source Serif 4", serif; color: #c8102e; }
+.vz34-e-enunciado li span { color: #6b4a34; font-size: 14px; }
+.vz34-e-notas { display: flex; flex-direction: column; gap: 6px; }
+.vz34-e-notas > span { font-weight: 800; font-size: 14px; color: #6b4a34; }
+.vz34-e-notas > span span { font-weight: 600; }
+.vz34-e-notas :is(textarea, p) { box-sizing: border-box; width: 100%; min-height: 112px; flex: 1; padding: 2px 12px; border: 0; border-left: 2px solid #d9707c; border-radius: 0; resize: vertical; font: 500 17px/32px "Source Serif 4", "Songti SC", serif; color: #2b190e; background: repeating-linear-gradient(transparent 0 31px, #dcc592 31px 32px) local, #fffaf0; white-space: pre-wrap; }
+.vz34-e-notas textarea::placeholder { color: #75523a; opacity: 1; font-size: 15px; }
+.vz34-e-notas.leer p { min-height: 0; max-height: 128px; overflow-y: auto; color: #16305e; }
+.vz34-e.f-preparar .vz34-e-notas { flex: 1 0 auto; }
+.vz34-e-cuenta { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-weight: 800; font-size: 14px; color: #6b4a34; }
+.vz34-e-pregunta p { font: 600 24px/1.35 "Source Serif 4", serif; color: var(--laca); }
+.vz34-e-pregunta .espera { font: 600 17px/1.4 "Plus Jakarta Sans", sans-serif; color: #6b4a34; }
+.vz34-e-cuenta button, .vz34-e-otra { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border: 1.5px solid var(--laca); border-radius: 99px; background: none; font-weight: 700; font-size: 15px; }
+.vz34-e :is(.vz34-e-cuenta button, .vz34-e-otra) { color: var(--laca); }
+.vz34-e-cuenta button:disabled { opacity: .5; }
+.vz34-e-otra { align-self: flex-start; }
+.vz34-e-nota { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-left: 4px solid #c8961e; background: #f5e4bb; font-weight: 600; font-size: 15px; line-height: 1.45; }
+.vz34-e-nota.aviso { border-color: #c8102e; background: #fbe3d8; color: #6e0717; }
+.vz34-e-nota svg { flex: none; }
+.vz34-e .gira { animation: vz34-vuelta 1.1s linear infinite; }
+@keyframes vz34-vuelta { to { transform: rotate(360deg); } }
+.vz34-e-cinta { padding: 12px 0; border-top: 1px solid #dcc592; }
+.vz34-e-cintas h2 { margin-bottom: 10px; }
+.vz34-e-cinta h3 { font: 700 16px/1.35 "Source Serif 4", serif; color: var(--laca); }
+.vz34-e-cinta p { margin: 4px 0 0; font: 500 16px/1.5 "Source Serif 4", serif; }
+.vz34-e-cinta audio { display: block; width: 100%; height: 44px; margin-top: 8px; }
+.vz34-e-cinta small { font-size: 13.5px; color: #6b4a34; }
+.vz34-e-honesto { padding-top: 12px; border-top: 1px solid #dcc592; font-size: 14.5px; line-height: 1.5; color: #5a3d28; }
+
+/* la acción de cada fase, siempre a la vista */
+.vz34-e-accion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; background: #efdcb0; box-shadow: 0 -1.5px 0 #c8961e; }
+.vz34-e .vz34-e-si { flex: 1 1 200px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 56px; padding: 0 18px; border: 0; border-radius: 14px; font-weight: 800; font-size: 18px; color: #fff; background: #b10f28; box-shadow: 0 4px 0 #6e0717; white-space: nowrap; transition: transform .13s, box-shadow .13s; }
+.vz34-e-si span { font-size: 15px; font-weight: 600; }
+.vz34-e .vz34-e-si:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #6e0717; }
+.vz34-e .vz34-e-si:disabled { background: #8a6a4c; box-shadow: none; }
+.vz34-e-tiempos { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1.5px #c8961e; }
+.vz34-e-tiempos button { min-height: 46px; padding: 4px 6px; border: 0; background: none; font-weight: 800; font-size: 15px; line-height: 1.2; }
+.vz34-e-tiempos button span { display: block; font-size: 13px; font-weight: 600; }
+.vz34-e .vz34-e-tiempos button[aria-pressed="true"] { background: #3b2416; color: #ffe9b8; }
+.vz34-e .vz34-e-cuota { flex: 1 1 100%; justify-content: center; color: #4a2f12; }
+.vz34-e .vz34-e-cuota :is(small, [lang="zh"]) { font-size: 13px; }
+.vz34-e .vz34-e-cuota small { color: #6b4a34; }
+.vz34-e.movil .vz34-e-cuota { font-size: 13px; }
+.vz34-e.movil .vz34-e-cuota small { display: none; }
+.vz34-e-grabar { flex: 1 1 150px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.vz34-e .vz34-e-mic { flex: none; width: 64px; height: 64px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; background: #1d6339; box-shadow: 0 0 0 4px rgba(29, 99, 57, .22); }
+.vz34-e .vz34-e-mic.on { background: #c8102e; box-shadow: 0 0 0 4px rgba(200, 16, 46, .24); }
+.vz34-e .vz34-e-mic:disabled { opacity: .5; }
+.vz34-onda { flex: 1; min-width: 0; width: 100%; height: 52px; }
+.vz34-e-pista { font-weight: 700; font-size: 15px; line-height: 1.3; }
+.vz34-e-pista span { display: block; font-weight: 600; font-size: 14px; color: #5a3d28; }
+.vz34-e.movil:is(.f-monologo, .f-conversacion) .vz34-e-si { flex: 0 1 auto; padding: 0 16px; font-size: 16px; }
+.vz34-e.movil.f-elegir .vz34-e-sala { height: 200px; }
+.vz34-e.movil .vz34-e-sala h1 { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* el título ya está en la barra */
+/* el juez se sienta un poco a la izquierda y deja la derecha para el rótulo */
+.vz34-e.movil .vz34-e-juez { right: 16%; }
+.vz34-e.movil .vz34-e-mural { left: -16%; width: 116%; }
+.vz34-e.movil .vz34-e-sala .vz34-estado { top: auto; bottom: 44px; right: 8px; display: grid; grid-template-columns: auto auto; gap: 1px 7px; padding: 6px 12px; border-radius: 12px; font-size: 14px; line-height: 1.2; }
+.vz34-e.movil .vz34-estado svg { grid-row: 1 / 3; align-self: center; }
+.vz34-e.movil .vz34-estado span { grid-column: 2; font-size: 13px; }
+/* al hablar y al corregir, en el móvil la hoja necesita más sitio */
+.vz34-e.movil.f-corregir .vz34-e-sala { height: 168px; }
+.vz34-e.movil.f-corregir .vz34-incienso, .vz34-e.f-conversacion .vz34-incienso, .vz34-e.f-corregir .vz34-incienso { display: none; }
+
+/* tableta */
+.vz34-e:not(.movil) { height: calc(var(--vz34-alto, 700px) + 24px); margin-bottom: -24px; }
+.vz34-e.tableta { grid-template-rows: minmax(0, 42%) minmax(0, 1fr); }
+.vz34-e:not(.movil) .vz34-e-sala { height: auto; }
+.vz34-e:not(.movil) .vz34-e-sala h1 { top: 20px; left: 24px; font-size: 26px; }
+.vz34-e:not(.movil) .vz34-e-sala h1 span { font-size: 16px; margin-top: 7px; }
+.vz34-e:not(.movil) .vz34-e-sala .vz34-estado { top: 20px; right: 24px; }
+.vz34-e:not(.movil) .vz34-incienso { left: 5%; bottom: 3%; width: 130px; }
+.vz34-e:not(.movil) .vz34-incienso svg { width: 128px; height: 312px; }
+.vz34-e:not(.movil) .vz34-incienso b { font-size: 28px; padding: 3px 14px; }
+.vz34-e:not(.movil) .vz34-e-pasos { justify-content: space-between; padding: 18px 28px 14px; }
+.vz34-e:not(.movil) .vz34-e-hoja { padding: 6px 28px 24px; gap: 18px; }
+.vz34-e:not(.movil) .vz34-e-varillas { margin-right: -28px; gap: 8px; }
+.vz34-e:not(.movil) .vz34-e-varillas button { min-height: 52px; font-size: 19px; }
+.vz34-e:not(.movil) .vz34-e-tarea { font-size: 17px; }
+.vz34-e:not(.movil) .vz34-e-enunciado h2 { font-size: 30px; }
+.vz34-e:not(.movil) .vz34-e-enunciado li { font-size: 18px; }
+.vz34-e:not(.movil) .vz34-e-pregunta p { font-size: 30px; }
+.vz34-e:not(.movil) .vz34-e-accion { padding: 16px 28px; }
+.vz34-e:not(.movil) .vz34-e-tiempos { flex: 1 1 260px; }
+.vz34-e:not(.movil) .vz34-e-notas :is(textarea) { min-height: 160px; }
+
+/* ordenador: la sala a la izquierda, la hoja a la derecha */
+.vz34-e.pc { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(480px, 47%); }
+.vz34-e.pc .vz34-e-mesa { box-shadow: -2px 0 0 #c8961e, -18px 0 44px rgba(20, 0, 4, .4); }
+.vz34-e.pc .vz34-incienso { bottom: 2%; left: 3%; }
+.vz34-e.pc .vz34-e-pasos { gap: 4px; }
+@media (max-width: 1799px) { .vz34-e.pc .vz34-e-pasos li:not(.actual) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* acta del examen: papel, tinta y el sello del juez */
+.vz34-e-sincuota, .vz34-e-una { flex: 1 1 100%; font-size: 15px; line-height: 1.45; color: #6e0717; }
+.vz34-e-una { display: grid; gap: 10px; justify-items: center; }
+.vz34-e-una .vz34-e-si { width: 100%; }
+.vz34-e-una .vz34-e-otra { align-self: center; }
+.vz34-e-nota .vz34-e-otra { margin-top: 10px; background: #fffaf0; }
+.vz34-acta { padding: 20px 20px 22px; color: #3b2416; background: #fffaf0; box-shadow: inset 0 0 0 1.5px #c8961e, inset 0 0 0 5px #fffaf0, inset 0 0 0 6px #e2cda0, 0 6px 18px rgba(74, 47, 18, .16); }
+.vz34-acta header { display: flex; justify-content: space-between; gap: 12px; }
+.vz34-e .vz34-acta h2 { font: 700 21px/1.2 "Source Serif 4", serif; color: #8f0c21; }
+.vz34-acta h2 span { font: 600 16px/1.2 "PingFang SC", "Noto Sans SC", sans-serif; }
+.vz34-acta header p { font-size: 15px; line-height: 1.4; }
+.vz34-acta .vz34-acta-nota { margin-top: 8px; line-height: 1; }
+.vz34-acta-nota b { font: 700 68px/1 "Source Serif 4", serif; color: #8f0c21; font-variant-numeric: lining-nums; }
+.vz34-acta-nota span { font: 600 20px/1 "Source Serif 4", serif; }
+.vz34-acta .vz34-acta-valor { font-weight: 800; font-size: 17px; }
+.vz34-sello { flex: none; align-self: center; box-sizing: border-box; display: grid; place-content: center; justify-items: center; gap: 4px; width: 118px; height: 118px; color: #fff8ec; background: #b10f28; border-radius: 9px; box-shadow: inset 0 0 0 5px #b10f28, inset 0 0 0 7.5px #fff8ec; opacity: 0; transform: rotate(-7deg) scale(1.9); }
+.vz34-acta.no-apto .vz34-sello { background: #3b2416; box-shadow: inset 0 0 0 5px #3b2416, inset 0 0 0 7.5px #fff8ec; }
+.vz34-sello span { font: 700 40px/1 "Kaiti SC", KaiTi, STKaiti, "Noto Serif SC", serif; }
+.vz34-sello b { font: 800 16px/1 "Plus Jakarta Sans", sans-serif; }
+.vz34-acta.sellada .vz34-sello { opacity: 1; transform: rotate(-7deg); transition: transform .16s cubic-bezier(.5, 0, .9, .4), opacity .08s; }
+.vz34-acta section { margin-top: 18px; padding-top: 14px; border-top: 1px solid #dcc592; }
+.vz34-acta h3 { margin-bottom: 8px; font: 800 16px/1.3 "Plus Jakarta Sans", sans-serif; color: #8f0c21; }
+.vz34-acta h3 span { font-weight: 600; }
+.vz34-acta li { font-size: 16px; line-height: 1.45; }
+.vz34-acta li p { font-size: 15px; }
+.vz34-acta-dato { margin-top: 12px; font-size: 15px; }
+.vz34-acta abbr { text-decoration: none; }
+.vz34-acta-pen li { margin-top: 6px; padding-left: 12px; border-left: 3px solid #8f0c21; font-size: 15px; }
+.vz34-acta-criterios { display: grid; gap: 12px; }
+.vz34-acta-criterios li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; }
+.vz34-acta-criterios em { font-style: normal; font-weight: 800; color: #8f0c21; }
+.vz34-acta-criterios :is(i, p) { grid-column: 1 / -1; }
+.vz34-acta-criterios i { height: 6px; border-radius: 3px; background: linear-gradient(#8f0c21, #8f0c21) 0 / calc(var(--n) * 100%) 100% no-repeat #ecdab2; }
+.vz34-acta-puntos { display: grid; gap: 6px; }
+.vz34-acta-puntos li { display: flex; gap: 9px; }
+.vz34-acta-puntos svg { flex: none; margin-top: 3px; color: #14532d; }
+.vz34-acta-puntos .medio svg { color: #7a4c00; }
+.vz34-acta-puntos .no svg { color: #a5112a; }
+.vz34-acta-errores { display: grid; gap: 14px; }
+.vz34-acta-errores :is(del, ins) { display: block; font: 500 17px/1.4 "Source Serif 4", "Songti SC", serif; }
+.vz34-acta-errores del { color: #8f0c21; }
+.vz34-acta-errores ins { font-weight: 700; color: #14532d; text-decoration: none; }
+.vz34-acta-errores small { font-size: 14px; font-weight: 700; }
+.vz34-acta-texto { font: 500 17px/1.6 "Source Serif 4", "Songti SC", serif; white-space: pre-line; }
+.vz34-acta-lista { display: grid; gap: 6px; }
+.vz34-acta-lista li { padding-left: 14px; border-left: 3px solid #c8961e; }
+.vz34-acta-reescribe { display: grid; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #dcc592; font-size: 15px; }
+.vz34-acta-reescribe > button { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 52px; padding: 8px 14px; border: 1.5px solid #8f0c21; border-radius: 14px; background: none; font-weight: 800; font-size: 16px; line-height: 1.3; }
+.vz34-e .vz34-acta-reescribe > button { color: #8f0c21; }
+.vz34-acta-reescribe > button:disabled { opacity: .6; }
+.vz34-acta-antes b { font-size: 20px; color: #8f0c21; }
+.vz34-e:not(.movil) .vz34-acta { padding: 28px 32px 30px; }
+.vz34-e:not(.movil) .vz34-sello { width: 146px; height: 146px; }
+.vz34-e:not(.movil) .vz34-sello span { font-size: 52px; }
+.vz34-e:not(.movil) .vz34-acta-nota b { font-size: 88px; }
+
+/* poco alto (teléfono pequeño, teclado abierto, tumbado): la sala baja y manda la hoja */
+.vz34-e.movil { container: examen / size; }
+@container examen (max-height: 580px) {
+  .vz34-e.movil .vz34-e-sala, .vz34-e.movil.f-elegir .vz34-e-sala, .vz34-e.movil.f-corregir .vz34-e-sala { height: 112px; }
+  .vz34-e.movil .vz34-incienso { left: 6px; bottom: 3px; width: 72px; }
+  .vz34-e.movil .vz34-incienso svg { width: 32px; height: 78px; }
+  .vz34-e.movil .vz34-incienso b { font-size: 16px; }
+  .vz34-e.movil .vz34-e-sala .vz34-estado { bottom: 34px; }
+  .vz34-e.movil .vz34-e-juez { right: 24%; }
+  .vz34-e.movil .vz34-e-pasos { padding: 6px 14px 4px; }
+  .vz34-e.movil .vz34-e-hoja { gap: 7px; padding-bottom: 12px; }
+  .vz34-e.movil.f-elegir .vz34-e-tarea { order: 2; font-size: 14px; }
+  .vz34-e.movil .vz34-e-nivel button { min-height: 44px; }
+  .vz34-e.movil .vz34-e-enunciado h2 { font-size: 19px; }
+  .vz34-e.movil .vz34-e-enunciado ol { margin-top: 4px; gap: 2px; }
+  .vz34-e.movil .vz34-e-enunciado li { font-size: 15px; line-height: 1.35; }
+  .vz34-e.movil .vz34-e-pregunta p { font-size: 19px; line-height: 1.28; }
+  .vz34-e.movil .vz34-e-notas textarea { min-height: 68px; }
+  .vz34-e.movil .vz34-e-accion { gap: 6px 12px; padding: 7px 14px; }
+  .vz34-e.movil .vz34-e-si { min-height: 50px; }
+  .vz34-e.movil .vz34-e-tiempos button { min-height: 44px; }
+}
+@container examen (max-height: 440px) {
+  .vz34-e.movil .vz34-e-sala, .vz34-e.movil.f-elegir .vz34-e-sala, .vz34-e.movil.f-corregir .vz34-e-sala { height: 58px; }
+  .vz34-e.movil .vz34-incienso { bottom: 14px; }
+  .vz34-e.movil .vz34-incienso svg { display: none; }
+  .vz34-e.movil .vz34-e-sala .vz34-estado { bottom: 8px; }
+  .vz34-e.movil .vz34-e-mic { width: 56px; height: 56px; }
+  .vz34-e.movil .vz34-e-pasos { display: none; }
+  .vz34-e.movil .vz34-e-hoja { padding-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .vz34-e *, .vz34-incienso * { animation: none; transition: none; } }

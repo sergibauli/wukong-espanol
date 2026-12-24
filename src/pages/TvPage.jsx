@@ -1,555 +1,306 @@
 import * as React from "react";
-import { PlayIcon, CheckIcon, Volume2Icon, RotateCcwIcon, XIcon, ClapperboardIcon, SparklesIcon, LockIcon, TvIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { flushSync } from "react-dom";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, LockIcon, MaximizeIcon, PauseIcon, PlayIcon, RotateCcwIcon, SkipForwardIcon, SparklesIcon, Volume2Icon, XIcon } from "lucide-react";
 import { SERIES } from "../data/tv.js";
-import { speak } from "../components/lesson/fx.js";
-import "../styles/tv.css";
-import "../styles/movil-recursos.css";
-import "../styles/v30-herramientas.css";
+import { speakWait, stopSpeak } from "../components/lesson/fx.js";
 import { LightShell } from "../components/layout/LightShell.jsx";
-import { useEscritorio } from "../components/herramientas/comun.jsx";
-import { SalaTv } from "../components/herramientas/SalaTv.jsx";
+import { Objeto } from "../components/tres/index.jsx";
+import { sinMovimiento } from "../components/recursos/comun.jsx";
+import { FarolPlano } from "../components/recursos/tv/FarolPlano.jsx";
+import { CAMARA, franja, rectVideo } from "../components/recursos/tv/encuadre.js";
+import { cuentaAtras, esNuevo, fechaEstreno, useTv } from "../components/recursos/tv/estado.js";
+import "../styles/v34-recursos-tv.css";
 
-// TV · 电视 v3: escenario imperial en 3D. El televisor (con grosor real, faroles y columnas en primer plano) flota sobre un suelo
-// en perspectiva y se inclina siguiendo al ratón; los episodios van en un carrusel 3D («coverflow») bajo la pantalla.
-// Vistos en dele_tv_vistos (["rey-mono-1", …]); punto donde se quedó cada episodio en dele_tv_progreso ({clave: segundos}).
-// Un episodio con `estreno` futuro (AAAA-MM-DD) sale bloqueado con cuenta atrás y se abre solo ese día.
-const CLAVE_VISTOS = "dele_tv_vistos";
-const CLAVE_PROGRESO = "dele_tv_progreso";
+// TV · 电视: «El farol giratorio». Cada cara del farol es un episodio; al darle a ver, la cara se descuelga y se convierte en la
+// pantalla. Fases: "farol" (elegir) · "emision" (la cara es el vídeo) · "fin" (visto, con cuenta atrás al siguiente).
+const Farol = React.lazy(() => import("../components/recursos/tv/ObjetoFarol.jsx"));
 const SEGUNDOS_AUTOPLAY = 8;
-const DIAS_NUEVO = 7;
-const CAPAS_GROSOR = 7;
-
-function leerJson(clave, porDefecto) {
-  try {
-    return JSON.parse(localStorage.getItem(clave) || "null") ?? porDefecto;
-  } catch {
-    return porDefecto;
-  }
-}
-function guardarJson(clave, valor) {
-  try {
-    localStorage.setItem(clave, JSON.stringify(valor));
-  } catch {}
-}
-const fechaEstreno = (episodio) => (episodio.estreno ? new Date(`${episodio.estreno}T00:00:00`) : null);
-const estaEstrenado = (episodio, ahora = Date.now()) => !episodio.estreno || fechaEstreno(episodio).getTime() <= ahora;
-const esNuevo = (episodio, ahora = Date.now()) => {
-  const fecha = fechaEstreno(episodio);
-  return !!fecha && fecha.getTime() <= ahora && ahora - fecha.getTime() < DIAS_NUEVO * 864e5;
-};
-function cuentaAtras(fecha, ahora) {
-  const restante = Math.max(0, fecha.getTime() - ahora);
-  const dias = Math.floor(restante / 864e5);
-  const horas = Math.floor((restante % 864e5) / 36e5);
-  const minutos = Math.floor((restante % 36e5) / 6e4);
-  return dias > 0 ? `${dias} d ${horas} h` : `${horas} h ${String(minutos).padStart(2, "0")} min`;
-}
 const FECHA_CORTA = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" });
-const aSegundos = (texto) => texto.split(":").reduce((total, parte) => total * 60 + Number(parte), 0);
-
-// Chispas doradas con posiciones fijas (deterministas) para que no cambien en cada render.
-const CHISPAS = Array.from({ length: 26 }, (_, indice) => ({
-  izquierda: (indice * 37) % 100,
-  retraso: -((indice * 1.7) % 9),
-  duracion: 7 + ((indice * 13) % 7),
-  tamano: 2 + ((indice * 7) % 4),
-}));
+const FECHA_ZH = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric" });
+const mod = (a, n) => ((a % n) + n) % n;
+const Zh = ({ children }) => <span lang="zh-Hans">{children}</span>;
 
 export default function TvPage() {
-  const escritorio = useEscritorio();
   const serie = SERIES[0];
-  const [ahora, setAhora] = React.useState(() => Date.now());
-  const emitidos = serie.episodios.filter((episodio) => estaEstrenado(episodio, ahora));
-  const pendientes = serie.episodios.filter((episodio) => !estaEstrenado(episodio, ahora));
-  const [vistos, setVistos] = React.useState(() => new Set(leerJson(CLAVE_VISTOS, [])));
-  const [progreso, setProgreso] = React.useState(() => leerJson(CLAVE_PROGRESO, {}));
-  const claveDe = (episodio) => `${serie.id}-${episodio.n}`;
-  const [actual, setActual] = React.useState(() => emitidos.find((episodio) => !vistos.has(claveDe(episodio))) || emitidos[0]);
-  // fase: "cartel" (telón cerrado con la tarjeta de título) · "emision" (telón abierto) · "fin" (cuenta atrás al siguiente)
-  const [fase, setFase] = React.useState("cartel");
+  const tv = useTv(serie);
+  const { ahora, tarjetas, emitidos, numVistos } = tv;
+  const M = Math.max(6, tarjetas.length);
+  // `u` cuenta caras sin dar la vuelta: así el farol gira siempre por el lado corto
+  const [u, setU] = React.useState(() => Math.max(0, tarjetas.findIndex((t) => t.tipo === "emitido" && !tv.visto(t.episodio))));
+  const indice = Math.min(tarjetas.length - 1, mod(u, M));
+  const tarjeta = tarjetas[indice], actual = tarjeta.tipo === "emitido" ? tarjeta.episodio : null;
+  const ultimoVideo = React.useRef(actual || emitidos[0]);
+  if (actual) ultimoVideo.current = actual;
+  const [fase, setFase] = React.useState("farol");
+  const [llego, setLlego] = React.useState(false); // la cara ya encaja con el vídeo
+  const [parado, setParado] = React.useState(true);
+  const [aviso, setAviso] = React.useState(null); // "carga" | "error"
   const [cuenta, setCuenta] = React.useState(SEGUNDOS_AUTOPLAY);
-  const refVideo = React.useRef(null);
-  const refTele = React.useRef(null);
-  const refEscena = React.useRef(null);
-  const ultimoGuardado = React.useRef(0);
-  const inicioDeslizar = React.useRef(null);
-  const siguiente = emitidos.find((episodio) => episodio.n === actual.n + 1);
+  const [oyendo, setOyendo] = React.useState(null);
+  const [caja, setCaja] = React.useState(null);
+  const refVideo = React.useRef(null), refEscena = React.useRef(null), refCarril = React.useRef(null);
+  const ultimoGuardado = React.useRef(0), espera = React.useRef(0), enCamino = React.useRef(false), gesto = React.useRef(null);
+  const siguiente = actual && emitidos.find((e) => e.n === actual.n + 1);
   const ultimo = emitidos[emitidos.length - 1];
-  const numVistos = emitidos.filter((episodio) => vistos.has(claveDe(episodio))).length;
+  const reanuda = actual && tv.punto(actual) > 0;
+  const pantalla = caja && rectVideo(caja.w, caja.h);
 
-  // Carrusel: emitidos, después los que tienen estreno futuro y, si no hay ninguno, la tarjeta «Próximamente».
-  const tarjetas = [
-    ...emitidos.map((episodio) => ({ tipo: "emitido", episodio })),
-    ...pendientes.map((episodio) => ({ tipo: "pendiente", episodio })),
-    ...(serie.proximamente && !pendientes.length ? [{ tipo: "pronto" }] : []),
-  ];
-  const indiceActual = Math.max(0, tarjetas.findIndex((tarjeta) => tarjeta.episodio?.n === actual.n));
-  const [foco, setFoco] = React.useState(indiceActual);
-  React.useEffect(() => setFoco(indiceActual), [indiceActual]);
-  const mover = (paso) => setFoco((valor) => Math.min(tarjetas.length - 1, Math.max(0, valor + paso)));
+  React.useLayoutEffect(() => {
+    const n = refEscena.current, medir = () => setCaja({ w: n.clientWidth, h: n.clientHeight }), ro = new ResizeObserver(medir);
+    medir(); ro.observe(n);
+    return () => ro.disconnect();
+  }, []);
+  React.useEffect(() => () => { clearTimeout(espera.current); stopSpeak(); }, []);
 
-  // El reloj solo hace falta para la cuenta atrás de los estrenos
-  React.useEffect(() => {
-    if (!pendientes.length) return undefined;
-    const reloj = setInterval(() => setAhora(Date.now()), 30000);
-    return () => clearInterval(reloj);
-  }, [pendientes.length]);
+  // ---- reproducción ----
+  const llegar = () => {
+    if (!enCamino.current) return;
+    enCamino.current = false;
+    clearTimeout(espera.current);
+    setLlego(true);
+    refVideo.current?.play?.().catch(() => setParado(true));
+  };
+  const abrir = (cambia) => {
+    const v = refVideo.current;
+    if (!v) return;
+    stopSpeak(); setOyendo(null); setAviso(null);
+    enCamino.current = true;
+    setLlego(false); setFase("emision"); setCuenta(SEGUNDOS_AUTOPLAY);
+    if (refEscena.current.getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: sinMovimiento() ? "auto" : "smooth" });
+    // play() dentro del toque: el navegador da permiso y empieza a descargar; se retiene en el primer fotograma hasta que la cara encaja
+    v.play?.().then(() => { if (enCamino.current) v.pause(); }).catch(() => {});
+    const con3d = refEscena.current.querySelector(".tres-farol.listo") && !sinMovimiento();
+    clearTimeout(espera.current);
+    espera.current = setTimeout(llegar, con3d ? (cambia ? 5200 : 3200) : 40);
+  };
+  const irA = (k) => { const d = mod(k - mod(u, M), M); return u + (d > M / 2 ? d - M : d); };
+  const elegir = (episodio, empezar = false) => {
+    const k = tarjetas.findIndex((t) => t.episodio?.n === episodio.n), cambia = k !== indice;
+    if (cambia) { ultimoGuardado.current = 0; refVideo.current?.pause(); }
+    flushSync(() => { setCuenta(SEGUNDOS_AUTOPLAY); if (cambia) setU(irA(k)); if (!empezar) { setFase("farol"); setLlego(false); } });
+    if (empezar) abrir(cambia && fase === "emision");
+  };
+  const cerrar = () => {
+    const v = refVideo.current;
+    enCamino.current = false; clearTimeout(espera.current);
+    if (v && actual && !v.ended && v.currentTime > 1) tv.guardarPunto(actual, v.currentTime);
+    v?.pause();
+    setLlego(false); setAviso(null); setFase("farol");
+  };
+  const girar = (nueva) => {
+    if (fase === "emision") return;
+    // con menos de seis tarjetas hay caras en blanco: se saltan
+    let n = nueva; const paso = Math.sign(nueva - u) || 1;
+    while (mod(n, M) >= tarjetas.length) n += paso;
+    setU(n); setFase("farol"); setCuenta(SEGUNDOS_AUTOPLAY);
+  };
+  const pulsarTarjeta = (k) => {
+    const t = tarjetas[k];
+    if (fase === "emision") { if (t.tipo === "emitido" && k !== indice) elegir(t.episodio, true); return; }
+    if (k !== indice) girar(irA(k)); else if (actual) abrir();
+  };
+  const alternar = () => {
+    if (!actual) return;
+    const v = refVideo.current;
+    if (fase !== "emision") abrir();
+    else if (llego) { if (v.paused) v.play().catch(() => {}); else v.pause(); }
+  };
+  const alTerminar = () => { if (!actual) return; tv.marcarVisto(actual); setLlego(false); setCuenta(SEGUNDOS_AUTOPLAY); setFase("fin"); };
+  const alAvanzar = (e) => {
+    const s = e.currentTarget.currentTime;
+    if (!actual || !llego || Math.abs(s - ultimoGuardado.current) < 2) return;
+    ultimoGuardado.current = s;
+    tv.guardarPunto(actual, s);
+  };
+  const alMetadatos = (e) => { // se sigue donde se dejó
+    const v = e.currentTarget, p = actual ? tv.punto(actual) : 0;
+    if (p && v.currentTime < 1 && p < v.duration - 2) v.currentTime = p;
+  };
+  const pantallaCompleta = () => { const v = refVideo.current; (v.requestFullscreen || v.webkitEnterFullscreen)?.call(v)?.catch?.(() => {}); };
 
   // Cuenta atrás de «siguiente episodio»
   React.useEffect(() => {
     if (fase !== "fin" || !siguiente) return undefined;
-    if (cuenta <= 0) {
-      elegir(siguiente, true);
-      return undefined;
-    }
-    const temporizador = setTimeout(() => setCuenta((valor) => valor - 1), 1000);
-    return () => clearTimeout(temporizador);
+    const t = setTimeout(() => (cuenta > 0 ? setCuenta(cuenta - 1) : elegir(siguiente, true)), cuenta > 0 ? 1000 : 0);
+    return () => clearTimeout(t);
   }, [fase, cuenta, siguiente]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Inclinación 3D del escenario siguiendo al ratón (variables CSS, sin re-render)
-  const alMoverPuntero = (evento) => {
-    const escena = refEscena.current;
-    if (!escena || evento.pointerType !== "mouse") return;
-    const caja = escena.getBoundingClientRect();
-    escena.style.setProperty("--mx", (((evento.clientX - caja.left) / caja.width) * 2 - 1).toFixed(3));
-    escena.style.setProperty("--my", (((evento.clientY - caja.top) / caja.height) * 2 - 1).toFixed(3));
+  // Espacio: ver, pausa y reanudar. Esc: la pantalla vuelve al farol
+  const atajo = React.useRef(null);
+  atajo.current = (e) => {
+    if (e.target.closest?.("input, textarea, select, [contenteditable], dialog")) return;
+    if (e.key === " " && !e.target.closest?.("button, a, video")) { e.preventDefault(); alternar(); }
+    if (e.key === "Escape" && fase === "emision" && !document.fullscreenElement) cerrar();
   };
-  const alSalirPuntero = () => {
-    refEscena.current?.style.setProperty("--mx", "0");
-    refEscena.current?.style.setProperty("--my", "0");
+  React.useEffect(() => {
+    const f = (e) => atajo.current(e);
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, []);
+  // El carril acompaña al farol
+  React.useEffect(() => {
+    const m = refCarril.current, b = m?.children[indice];
+    if (b) m.scrollTo({ left: b.offsetLeft - (m.clientWidth - b.offsetWidth) / 2, behavior: sinMovimiento() ? "auto" : "smooth" });
+  }, [indice]);
+
+  const escuchar = async (f) => {
+    refVideo.current?.pause?.();
+    setOyendo(f.es);
+    await speakWait(f.es);
+    setOyendo((o) => (o === f.es ? null : o));
   };
 
-  const reproducir = () => {
-    setFase("emision");
-    const video = refVideo.current;
-    if (!video) return;
-    const guardado = progreso[claveDe(actual)];
-    if (guardado && video.duration && guardado < video.duration - 2 && video.currentTime < 1) video.currentTime = guardado;
-    video.play?.().catch(() => {});
+  const cartas = tarjetas.map((t) => ({ foto: t.episodio?.poster, vista: t.tipo === "emitido" && tv.visto(t.episodio), cerrada: t.tipo !== "emitido" }));
+  const alPasar = (d) => { if (d?.llegada) llegar(); else if (d?.u !== undefined) girar(d.u); else girar(u + d); };
+  // Tocar el centro pone el episodio; tocar un lado trae esa cara
+  const alPulsar = (e) => {
+    const r = e.currentTarget.getBoundingClientRect(), x = e.detail ? (e.clientX - r.left - r.width / 2) / (Math.min((r.height - franja(r.width)) / CAMARA.alto, r.width / CAMARA.ancho) || 1) : 0;
+    if (x < -1.25) girar(u - 1); else if (x > 1.25) girar(u + 1); else if (actual && fase !== "emision") abrir();
   };
-  function elegir(episodio, empezar = false) {
-    setActual(episodio);
-    setCuenta(SEGUNDOS_AUTOPLAY);
-    setFase(empezar ? "emision" : "cartel");
-    refTele.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    if (empezar) requestAnimationFrame(() => refVideo.current?.play?.().catch(() => {}));
-  }
-  const alAvanzar = (evento) => {
-    const segundos = evento.currentTarget.currentTime;
-    if (Math.abs(segundos - ultimoGuardado.current) < 2) return;
-    ultimoGuardado.current = segundos;
-    const nuevo = { ...progreso, [claveDe(actual)]: Math.round(segundos) };
-    setProgreso(nuevo);
-    guardarJson(CLAVE_PROGRESO, nuevo);
+  const deslizar = { // sin 3D, el arrastre no llega al objeto
+    onTouchStart: (e) => { gesto.current = [e.touches[0].clientX, e.touches[0].clientY]; },
+    onTouchEnd: (e) => {
+      const g = gesto.current; gesto.current = null;
+      if (!g || fase === "emision" || (e.currentTarget.querySelector(".tres-farol.listo") && !sinMovimiento())) return;
+      const x = e.changedTouches[0].clientX - g[0], y = e.changedTouches[0].clientY - g[1];
+      if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) girar(u + (x < 0 ? 1 : -1));
+    },
   };
-  const alTerminar = () => {
-    const nuevos = new Set(vistos);
-    nuevos.add(claveDe(actual));
-    setVistos(nuevos);
-    guardarJson(CLAVE_VISTOS, [...nuevos]);
-    const sinPunto = { ...progreso };
-    delete sinPunto[claveDe(actual)];
-    setProgreso(sinPunto);
-    guardarJson(CLAVE_PROGRESO, sinPunto);
-    setCuenta(SEGUNDOS_AUTOPLAY);
-    setFase("fin");
-  };
-  const fraccionVista = (episodio) => {
-    if (vistos.has(claveDe(episodio))) return 1;
-    const segundos = progreso[claveDe(episodio)];
-    const duracion = aSegundos(episodio.duracion);
-    return segundos && duracion ? Math.min(1, segundos / duracion) : 0;
-  };
-  const alPulsarTarjeta = (indice, tarjeta) => {
-    if (indice !== foco) return setFoco(indice);
-    if (tarjeta.tipo === "emitido") elegir(tarjeta.episodio, true);
-  };
-  const alTeclaCarrusel = (evento) => {
-    if (evento.key === "ArrowLeft") {
-      evento.preventDefault();
-      mover(-1);
-    } else if (evento.key === "ArrowRight") {
-      evento.preventDefault();
-      mover(1);
-    }
-  };
-
-  // PC y tableta: sala con reproductor y lista lateral, dentro del marco de la app (antes /tv salía sin menú)
-  if (escritorio)
-    return (
-      <LightShell>
-        <SalaTv
-          {...{ serie, tarjetas, actual, fase, setFase, cuenta, siguiente, refVideo, vistos, numVistos, emitidos, progreso, claveDe, fraccionVista, esNuevo, cuentaAtras, fechaEstreno, ahora, reproducir, elegir, alAvanzar, alTerminar }}
-          segundos={SEGUNDOS_AUTOPLAY}
-          fechaCorta={FECHA_CORTA}
-        />
-      </LightShell>
-    );
+  const enMarcha = fase === "emision", poster = ultimoVideo.current.poster;
+  const falta = tarjeta.tipo === "pendiente" && cuentaAtras(fechaEstreno(tarjeta.episodio), ahora);
+  const rotulo = actual ? `Episodio ${actual.n}: ${actual.titulo} · 第${actual.n}集 ${actual.tituloZh}` : tarjeta.episodio ? `Episodio ${tarjeta.episodio.n}, sin estrenar · 第${tarjeta.episodio.n}集，即将上映` : `${serie.proximamente.es} · ${serie.proximamente.zh}`;
 
   return (
-    <div className="tv">
-      {/* ===== Escenario 3D: marquesina, televisor y suelo ===== */}
-      <section ref={refEscena} className={`tv-escena fase-${fase}`} onPointerMove={alMoverPuntero} onPointerLeave={alSalirPuntero} aria-label={`Wukong TV · ${serie.titulo}`}>
-        <div className="tv-escena-fondo" style={{ backgroundImage: `url(${actual.poster})` }} aria-hidden="true" />
-        <div className="tv-haces" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="tv-chispas" aria-hidden="true">
-          {CHISPAS.map((chispa, indice) => (
-            <i
-              key={indice}
-              style={{ left: `${chispa.izquierda}%`, animationDelay: `${chispa.retraso}s`, animationDuration: `${chispa.duracion}s`, width: chispa.tamano, height: chispa.tamano }}
-            />
-          ))}
-        </div>
-        <div className="tv-suelo" aria-hidden="true">
-          <span className="tv-suelo-plano" />
-        </div>
-
-        <header className="tv-marquesina">
-          <p className="tv-en-emision">
-            <span className="tv-punto" aria-hidden="true" /> En emisión · <span lang="zh-Hans">热播中</span>
-          </p>
-          <p className="tv-ceja">
-            <TvIcon size={14} strokeWidth={2.6} aria-hidden="true" /> Wukong TV · <span lang="zh-Hans">电视</span> · Serie original · Temporada 1
-          </p>
-          <h1 className="tv-titulo">
-            <span className="tv-titulo-es">{serie.titulo}</span>
-            <span className="tv-titulo-zh" lang="zh-Hans">
-              {serie.tituloZh}
-            </span>
-          </h1>
-          <span className="tv-bombillas" aria-hidden="true" />
-        </header>
-
-        {/* Televisor: inclinación (ratón) › subida de entrada › flotación › aparato con grosor */}
-        <div ref={refTele} className="tv-set">
-          <span className="tv-columna izq" aria-hidden="true" />
-          <span className="tv-columna der" aria-hidden="true" />
-          <div className="tv-alza">
-            <div className="tv-flota">
-              <div className="tv-ambiente" style={{ backgroundImage: `url(${actual.poster})` }} aria-hidden="true" />
-              <div className="tv-grosor" aria-hidden="true">
-                {Array.from({ length: CAPAS_GROSOR }, (_, capa) => (
-                  <i key={capa} style={{ "--z": capa + 1 }} />
-                ))}
+    <LightShell>
+      <div className={`re34 gm-no-adapt re34-tv is-${fase}${llego ? " is-puesta" : ""}`}>
+        <section ref={refEscena} className="re34-tv__escena" data-no-section-swipe="" data-sin-volver="" aria-label="El farol giratorio · 走马灯" {...deslizar}>
+          <header className="re34-tv__titulo">
+            <h1><b>{serie.titulo}</b> <Zh>{serie.tituloZh}</Zh></h1>
+            <p>
+              <i style={{ "--p": emitidos.length ? numVistos / emitidos.length : 0 }} aria-hidden="true" />
+              {numVistos}/{emitidos.length} vistos <Zh>已看{numVistos}集</Zh>
+            </p>
+          </header>
+          <Objeto Pieza={Farol} clase="farol" onPulsar={alPulsar} onPasar={alPasar}
+            etiqueta={`Farol giratorio. ${rotulo}. ${actual ? "Pulsa para verlo; " : ""}← → gira el farol · 点击观看，← → 转动灯笼`}
+            valores={{ u, cartas, abierta: enMarcha, sup: caja ? franja(caja.w) / caja.h : 0, pantalla: pantalla && { x: pantalla.x / caja.w, y: pantalla.y / caja.h, w: pantalla.w / caja.w, h: pantalla.h / caja.h } }}
+            alternativa={<FarolPlano caja={caja} cartas={cartas} u={u} />} />
+          {!enMarcha && <>
+            <button type="button" className="re34-tv__gira izq" onClick={() => girar(u - 1)} aria-label="Cara anterior · 上一集"><ChevronLeftIcon size={28} aria-hidden="true" /></button>
+            <button type="button" className="re34-tv__gira der" onClick={() => girar(u + 1)} aria-label="Cara siguiente · 下一集"><ChevronRightIcon size={28} aria-hidden="true" /></button>
+          </>}
+          <div className="re34-tv__pantalla" inert={!llego} style={pantalla && { left: pantalla.x, top: pantalla.y, width: pantalla.w, height: pantalla.h }}>
+            <video ref={refVideo} src={ultimoVideo.current.video} poster={poster} controls={llego} playsInline preload="none" aria-label={rotulo}
+              onLoadedMetadata={alMetadatos} onPlay={() => { setParado(false); stopSpeak(); }} onPause={() => setParado(true)} onTimeUpdate={alAvanzar} onEnded={alTerminar}
+              onWaiting={() => setAviso("carga")} onPlaying={() => setAviso(null)} onCanPlay={() => setAviso((a) => (a === "carga" ? null : a))} onError={() => setAviso("error")} />
+            {aviso === "carga" && <p className="re34-tv__carga" role="status"><i aria-hidden="true" /> Cargando · 加载中</p>}
+            {aviso === "error" && (
+              <div className="re34-tv__error" role="alert">
+                <b>No se ha podido cargar el vídeo <Zh>视频加载失败</Zh></b>
+                <button type="button" onClick={() => { setAviso("carga"); refVideo.current.load(); refVideo.current.play().catch(() => {}); }}><RotateCcwIcon size={18} aria-hidden="true" /> Reintentar · 重试</button>
               </div>
-              <span className="tv-farol izq" aria-hidden="true" />
-              <span className="tv-farol der" aria-hidden="true" />
-              <div className="tv-marco">
-                <span className="tv-esquina a" aria-hidden="true" />
-                <span className="tv-esquina b" aria-hidden="true" />
-                <span className="tv-esquina c" aria-hidden="true" />
-                <span className="tv-esquina d" aria-hidden="true" />
-                <div className="tv-pantalla">
-                  <video
-                    key={actual.video}
-                    ref={refVideo}
-                    src={actual.video}
-                    poster={actual.poster}
-                    controls={fase !== "cartel"}
-                    playsInline
-                    preload="metadata"
-                    onPlay={() => setFase("emision")}
-                    onTimeUpdate={alAvanzar}
-                    onEnded={alTerminar}
-                  />
-                  <span className="tv-ia" translate="no">
-                    Creado con IA · AI生成
-                  </span>
-                  {/* Encendido tipo tubo de rayos catódicos al cambiar de episodio */}
-                  <span key={`encendido-${actual.n}`} className="tv-encendido" aria-hidden="true" />
-                  <span className="tv-cristal" aria-hidden="true" />
-
-                  {/* Telón de terciopelo que se abre al empezar */}
-                  <div className="tv-telon" aria-hidden="true">
-                    <span className="tv-telon-hoja izq" />
-                    <span className="tv-telon-hoja der" />
-                    <span className="tv-telon-cenefa" />
-                  </div>
-
-                  {fase === "cartel" && (
-                    <button type="button" className="tv-tarjeta-titulo" onClick={reproducir} aria-label={`Reproducir episodio ${actual.n}: ${actual.titulo}`}>
-                      <span className="tv-tarjeta-sello" translate="no" lang="zh-Hans">
-                        第{actual.n}集
-                      </span>
-                      <span className="tv-tarjeta-n">Episodio {actual.n}</span>
-                      <span className="tv-tarjeta-nombre">
-                        {actual.titulo}
-                        <small lang="zh-Hans">{actual.tituloZh}</small>
-                      </span>
-                      <span className="tv-play-grande">
-                        <PlayIcon size={38} strokeWidth={2.4} fill="currentColor" />
-                      </span>
-                      {progreso[claveDe(actual)] > 0 && <span className="tv-reanudar">Continuar donde lo dejaste · 继续播放</span>}
-                    </button>
-                  )}
-
-                  {fase === "fin" && (
-                    <div className="tv-fin" role="status">
-                      <div className="tv-fuegos" aria-hidden="true">
-                        {CHISPAS.slice(0, 16).map((chispa, indice) => (
-                          <i key={indice} style={{ "--a": `${indice * (360 / 16)}deg`, animationDelay: `${(indice % 3) * 0.12}s` }} />
-                        ))}
-                      </div>
-                      <p className="tv-fin-titulo">
-                        <CheckIcon size={22} strokeWidth={3} aria-hidden="true" /> ¡Episodio {actual.n} visto!
-                        <span lang="zh-Hans">第{actual.n}集看完了！</span>
-                      </p>
-                      {siguiente ? (
-                        <>
-                          <button type="button" className="tv-siguiente" onClick={() => elegir(siguiente, true)}>
-                            <span className="tv-siguiente-mini">
-                              <img src={siguiente.poster} alt="" />
-                              <svg viewBox="0 0 44 44" aria-hidden="true">
-                                <circle cx="22" cy="22" r="19" style={{ "--p": cuenta / SEGUNDOS_AUTOPLAY }} />
-                              </svg>
-                              <b>{cuenta}</b>
-                            </span>
-                            <span className="tv-siguiente-texto">
-                              <small>Siguiente episodio · 下一集</small>
-                              {siguiente.n}. {siguiente.titulo} <span lang="zh-Hans">{siguiente.tituloZh}</span>
-                            </span>
-                          </button>
-                          <div className="tv-fin-botones">
-                            <button type="button" className="tv-btn-mini" onClick={() => setFase("emision")}>
-                              <XIcon size={15} strokeWidth={2.6} aria-hidden="true" /> Quedarme aquí · 留下
-                            </button>
-                            <button type="button" className="tv-btn-mini" onClick={() => elegir(actual, true)}>
-                              <RotateCcwIcon size={15} strokeWidth={2.6} aria-hidden="true" /> Volver a ver · 重看
-                            </button>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <p className="tv-pronto">
-                            Continuará… <span lang="zh-Hans">未完待续……</span>
-                          </p>
-                          <button type="button" className="tv-btn-mini" onClick={() => elegir(actual, true)}>
-                            <RotateCcwIcon size={15} strokeWidth={2.6} aria-hidden="true" /> Volver a ver · 重看
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-                <span className="tv-placa" translate="no" aria-hidden="true">
-                  <span className="tv-led" /> Wukong TV · 电视
-                </span>
-              </div>
-              <span className="tv-peana" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
-
-        <div className="tv-mando">
-          <div className="tv-mando-acciones">
-            <button type="button" className="tv-btn tv-btn-oro" onClick={() => {
-                if (fase !== "cartel") return elegir(actual, true);
-                refTele.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-                reproducir();
-              }}>
-              <PlayIcon size={18} strokeWidth={2.6} fill="currentColor" aria-hidden="true" />
-              {numVistos > 0 ? "Seguir viendo" : "Ver ahora"} · Ep. {actual.n}
-              <span lang="zh-Hans">{numVistos > 0 ? "继续观看" : "立即观看"}</span>
-            </button>
-            {esNuevo(ultimo, ahora) && ultimo.n !== actual.n && (
-              <button type="button" className="tv-btn tv-btn-cristal" onClick={() => elegir(ultimo, true)}>
-                <SparklesIcon size={17} strokeWidth={2.4} aria-hidden="true" /> Nuevo: Ep. {ultimo.n} · <span lang="zh-Hans">新一集</span>
-              </button>
             )}
           </div>
-          <div className="tv-temporada" aria-label={`Has visto ${numVistos} de ${emitidos.length} episodios`}>
-            <span className="tv-temporada-barra">
-              <span style={{ width: `${(numVistos / emitidos.length) * 100}%` }} />
-            </span>
-            <span>
-              {numVistos}/{emitidos.length} vistos · <span lang="zh-Hans">已看{numVistos}集</span>
-            </span>
-          </div>
-          <p className="tv-sinopsis">
-            {serie.sinopsis}
-            <span lang="zh-Hans">{serie.sinopsisZh}</span>
-          </p>
-          <p className="tv-aviso-ia">
-            Serie creada con inteligencia artificial · <span lang="zh-Hans">本剧由人工智能生成</span>
-          </p>
-        </div>
-      </section>
+          <span className="re34-tv__ia" translate="no" style={pantalla && llego ? { right: caja.w - pantalla.x - pantalla.w + 8, top: pantalla.y + 8, bottom: "auto" } : undefined}>Creado con IA · AI生成</span>
+        </section>
 
-      {/* ===== Carrusel 3D de episodios ===== */}
-      <section className="tv-lista" aria-labelledby="tv-lista-titulo">
-        <div className="tv-lista-cabecera">
-          <h2 id="tv-lista-titulo">
-            <ClapperboardIcon size={20} strokeWidth={2.4} aria-hidden="true" /> Episodios · <span lang="zh-Hans">剧集</span>
-          </h2>
-          <span className="tv-lista-cuenta">
-            {emitidos.length} episodios · <span lang="zh-Hans">共{emitidos.length}集</span>
-          </span>
-        </div>
-        <div
-          className="tv-carrusel"
-          tabIndex={0}
-          role="group"
-          aria-roledescription="carrusel"
-          aria-label="Episodios · 剧集 (← →)"
-          onKeyDown={alTeclaCarrusel}
-          onTouchStart={(evento) => (inicioDeslizar.current = evento.touches[0].clientX)}
-          onTouchEnd={(evento) => {
-            if (inicioDeslizar.current === null) return;
-            const distancia = evento.changedTouches[0].clientX - inicioDeslizar.current;
-            inicioDeslizar.current = null;
-            if (Math.abs(distancia) > 40) mover(distancia < 0 ? 1 : -1);
-          }}
-        >
-          <button type="button" className="tv-flecha izq" onClick={() => mover(-1)} disabled={foco === 0} aria-label="Episodio anterior · 上一集">
-            <ChevronLeftIcon size={26} strokeWidth={2.6} />
-          </button>
-          <ol className="tv-cf">
-            {tarjetas.map((tarjeta, indice) => {
-              const distancia = indice - foco;
-              const lejania = Math.abs(distancia);
-              const estilo = { "--d": distancia, "--ad": lejania, "--s": Math.max(-1, Math.min(1, distancia)), zIndex: 50 - lejania };
-              const enFoco = distancia === 0;
-              if (tarjeta.tipo === "emitido") {
-                const episodio = tarjeta.episodio;
-                const visto = vistos.has(claveDe(episodio));
-                const activo = episodio.n === actual.n;
-                return (
-                  <li key={episodio.n} style={estilo} className={`${enFoco ? "foco" : ""} ${lejania > 2 ? "lejos" : ""}`} aria-hidden={lejania > 2}>
-                    <button
-                      type="button"
-                      className={`tv-episodio ${activo ? "activo" : ""}`}
-                      onClick={() => alPulsarTarjeta(indice, tarjeta)}
-                      aria-current={activo}
-                      tabIndex={enFoco ? 0 : -1}
-                      aria-label={`Episodio ${episodio.n}: ${episodio.titulo} · 第${episodio.n}集 ${episodio.tituloZh}`}
-                    >
-                      <span className="tv-miniatura">
-                        <img src={episodio.poster} alt="" loading="lazy" decoding="async" />
-                        <span className="tv-num" aria-hidden="true">
-                          {episodio.n}
-                        </span>
-                        <span className="tv-play" aria-hidden="true">
-                          <PlayIcon size={22} strokeWidth={2.6} fill="currentColor" />
-                        </span>
-                        <span className="tv-duracion">{episodio.duracion}</span>
-                        {esNuevo(episodio, ahora) && <span className="tv-cinta-nuevo">Nuevo · 新</span>}
-                        {visto && (
-                          <span className="tv-visto" title="Visto · 已看">
-                            <CheckIcon size={13} strokeWidth={3} /> Visto · <span lang="zh-Hans">已看</span>
-                          </span>
-                        )}
-                        {activo && <span className="tv-en-pantalla">En pantalla · 播放中</span>}
-                        <span className="tv-barra-ep" aria-hidden="true">
-                          <span style={{ width: `${fraccionVista(episodio) * 100}%` }} />
-                        </span>
-                      </span>
-                      <span className="tv-episodio-texto">
-                        <b>{episodio.titulo}</b>
-                        <small lang="zh-Hans">
-                          第{episodio.n}集 · {episodio.tituloZh}
-                        </small>
-                      </span>
-                    </button>
-                  </li>
-                );
-              }
-              if (tarjeta.tipo === "pendiente") {
-                const episodio = tarjeta.episodio;
-                return (
-                  <li key={episodio.n} style={estilo} className={`${enFoco ? "foco" : ""} ${lejania > 2 ? "lejos" : ""}`} aria-hidden={lejania > 2}>
-                    <button type="button" className="tv-episodio tv-proximo" onClick={() => alPulsarTarjeta(indice, tarjeta)} tabIndex={enFoco ? 0 : -1} aria-disabled="true">
-                      <span className="tv-miniatura">
-                        {episodio.poster && <img src={episodio.poster} alt="" loading="lazy" decoding="async" />}
-                        <span className="tv-candado">
-                          <LockIcon size={22} strokeWidth={2.4} aria-hidden="true" />
-                          <b>Estreno {FECHA_CORTA.format(fechaEstreno(episodio))}</b>
-                          <small>Faltan {cuentaAtras(fechaEstreno(episodio), ahora)}</small>
-                        </span>
-                      </span>
-                      <span className="tv-episodio-texto">
-                        <b>
-                          {episodio.n}. {episodio.titulo}
-                        </b>
-                        <small lang="zh-Hans">第{episodio.n}集 · 即将上映</small>
-                      </span>
-                    </button>
-                  </li>
-                );
-              }
+        <nav className="re34-tv__carril" aria-label="Episodios · 剧集">
+          <ol ref={refCarril} data-no-section-swipe="" data-sin-volver="" onKeyDown={(e) => {
+            const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, b = d && [...refCarril.current.querySelectorAll("button")];
+            if (d) { e.preventDefault(); b[Math.max(0, Math.min(b.length - 1, b.indexOf(document.activeElement) + d))]?.focus(); }
+          }}>
+            {tarjetas.map((t, k) => {
+              const e = t.episodio, si = t.tipo === "emitido", visto = si && tv.visto(e), nuevo = si && !visto && esNuevo(e, ahora);
               return (
-                <li key="pronto" style={estilo} className={`${enFoco ? "foco" : ""} ${lejania > 2 ? "lejos" : ""}`} aria-hidden={lejania > 2}>
-                  <button type="button" className="tv-episodio tv-proximo" onClick={() => alPulsarTarjeta(indice, tarjeta)} tabIndex={enFoco ? 0 : -1} aria-disabled="true">
-                    <span className="tv-miniatura">
-                      <span className="tv-candado">
-                        <span className="tv-candado-zh" translate="no">
-                          待
-                        </span>
-                      </span>
+                <li key={e?.n || "pronto"}>
+                  <button type="button" className={`${k === indice ? "is-on" : ""}${visto ? " is-vista" : ""}${si ? "" : " is-cerrada"}`} aria-current={k === indice || undefined} onClick={() => pulsarTarjeta(k)}
+                    aria-label={si ? `Episodio ${e.n}: ${e.titulo} · 第${e.n}集 ${e.tituloZh}, ${e.duracion}${visto ? " · Visto 已看" : ""}` : e ? `Episodio ${e.n}: ${e.titulo}, sin estrenar · 即将上映` : `${serie.proximamente.es} · ${serie.proximamente.zh}`}>
+                    <span className="re34-tv__mini">
+                      {e?.poster && <img src={e.poster} alt="" loading="lazy" decoding="async" />}
+                      {si ? <b>{e.duracion}</b> : <LockIcon size={20} aria-hidden="true" />}
+                      {si && <i style={{ transform: `scaleX(${tv.fraccion(e)})` }} />}
+                      {visto && <em><CheckIcon size={14} strokeWidth={3.4} aria-hidden="true" /></em>}
+                      {nuevo && <em className="is-nuevo">Nuevo 新</em>}
                     </span>
-                    <span className="tv-episodio-texto">
-                      <b>{serie.proximamente.es}</b>
-                      <small lang="zh-Hans">{serie.proximamente.zh}</small>
-                    </span>
+                    <span className="re34-tv__pie">{e ? <>{e.n}. {e.titulo} <small lang="zh-Hans">{e.tituloZh}</small></> : <>Episodio {serie.episodios.length + 1} <small lang="zh-Hans">即将推出</small></>}</span>
                   </button>
                 </li>
               );
             })}
           </ol>
-          <button type="button" className="tv-flecha der" onClick={() => mover(1)} disabled={foco === tarjetas.length - 1} aria-label="Episodio siguiente · 下一集">
-            <ChevronRightIcon size={26} strokeWidth={2.6} />
-          </button>
-        </div>
-        <ol className="tv-puntos" aria-hidden="true">
-          {tarjetas.map((tarjeta, indice) => (
-            <li key={indice} className={indice === foco ? "foco" : ""} onClick={() => setFoco(indice)} />
-          ))}
-        </ol>
-      </section>
+        </nav>
 
-      {/* ===== Ficha del episodio ===== */}
-      <article className="tv-ficha" key={actual.n}>
-        <div className="tv-ficha-cabeza">
-          <p className="tv-ficha-n">
-            <span className="tv-ficha-sello" translate="no" lang="zh-Hans">
-              {actual.n}
-            </span>
-            Episodio {actual.n} · <span lang="zh-Hans">第{actual.n}集</span> · {actual.duracion}
-            {esNuevo(actual, ahora) && <span className="tv-chip-nuevo">Nuevo · 新</span>}
-          </p>
-          <h2>
-            {actual.titulo} <span lang="zh-Hans">{actual.tituloZh}</span>
-          </h2>
-          <p className="tv-resumen">
-            {actual.resumen}
-            <span lang="zh-Hans">{actual.resumenZh}</span>
-          </p>
-        </div>
-        {actual.frases?.length > 0 && (
-          <div className="tv-ficha-frases">
-            <h3>
-              Frases del episodio · <span lang="zh-Hans">本集句子</span>
-            </h3>
-            <ul className="tv-frases">
-              {actual.frases.map((frase, indice) => (
-                <li key={frase.es} style={{ "--i": indice }}>
-                  <button type="button" onClick={() => speak(frase.es)} aria-label={`Escuchar · 听: ${frase.es}`}>
-                    <Volume2Icon size={16} strokeWidth={2.4} />
-                  </button>
-                  <span>
-                    {frase.es}
-                    <small lang="zh-Hans">{frase.zh}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
+        <div className="re34-tv__panel">
+          <article className="re34-tv__ficha" key={fase === "fin" ? "fin" : indice} aria-live="polite">
+            {fase === "fin" ? (
+              <>
+                <h2><CheckIcon size={22} strokeWidth={3} aria-hidden="true" /> ¡Episodio {actual.n} visto! <Zh>第{actual.n}集看完了！</Zh></h2>
+                {!siguiente && <p className="re34-tv__resumen">Continuará… <Zh>未完待续……</Zh></p>}
+                <div className="re34-tv__mandos">
+                  {siguiente ? (
+                    <button type="button" className="re34-principal re34-tv__siguiente" onClick={() => elegir(siguiente, true)} aria-label={`Siguiente episodio: ${siguiente.titulo} · 下一集 ${siguiente.tituloZh}`}>
+                      <i style={{ transform: `scaleX(${1 - cuenta / SEGUNDOS_AUTOPLAY})` }} aria-hidden="true" />
+                      <SkipForwardIcon size={19} fill="currentColor" aria-hidden="true" /> <span>Siguiente · 下一集</span> <b aria-hidden="true">{cuenta} s</b>
+                    </button>
+                  ) : (
+                    <button type="button" className="re34-principal" onClick={() => elegir(actual, true)}><RotateCcwIcon size={19} aria-hidden="true" /> Volver a ver · 重看</button>
+                  )}
+                  <div className="re34-tv__otros">
+                    {siguiente && <button type="button" onClick={() => elegir(actual, true)}><RotateCcwIcon size={17} aria-hidden="true" /> Volver a ver · 重看</button>}
+                    {siguiente && <button type="button" onClick={() => setFase("farol")}>Quedarme aquí · 留下</button>}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2>{tarjeta.episodio ? <>{tarjeta.episodio.n}. {tarjeta.episodio.titulo} <Zh>{tarjeta.episodio.tituloZh}</Zh></> : <>{serie.proximamente.es} <Zh>{serie.proximamente.zh}</Zh></>}</h2>
+                <div className="re34-tv__mandos">
+                  {actual ? (
+                    <div className="re34-tv__fila">
+                      <button type="button" className="re34-principal" onClick={alternar}>
+                        {enMarcha && !(llego && parado) ? <PauseIcon size={19} fill="currentColor" aria-hidden="true" /> : <PlayIcon size={19} fill="currentColor" aria-hidden="true" />}
+                        {enMarcha ? (llego && parado ? "Seguir · 继续" : "Pausa · 暂停") : reanuda ? "Continuar · 继续播放" : "Ver ahora · 立即观看"}
+                      </button>
+                      {enMarcha && <button type="button" className="re34-tv__redondo" disabled={!llego} onClick={pantallaCompleta} aria-label="Pantalla completa · 全屏" title="Pantalla completa · 全屏"><MaximizeIcon size={21} aria-hidden="true" /></button>}
+                      {enMarcha && <button type="button" className="re34-tv__redondo" onClick={cerrar} aria-label="Volver al farol · 回到灯笼" title="Volver al farol · 回到灯笼"><XIcon size={23} aria-hidden="true" /></button>}
+                    </div>
+                  ) : (
+                    <p className="re34-tv__cerrado"><LockIcon size={18} aria-hidden="true" /> {falta
+                      ? <span>Estreno el {FECHA_CORTA.format(fechaEstreno(tarjeta.episodio))}, faltan {falta.es} <Zh>{FECHA_ZH.format(fechaEstreno(tarjeta.episodio))}上映，还有{falta.zh}</Zh></span>
+                      : <span>Aún no ha salido <Zh>尚未播出</Zh></span>}</p>
+                  )}
+                  <div className="re34-tv__otros">
+                    {!enMarcha && esNuevo(ultimo, ahora) && ultimo.n !== actual?.n && <button type="button" onClick={() => elegir(ultimo, true)}><SparklesIcon size={17} aria-hidden="true" /> Nuevo: Ep. {ultimo.n} · 新一集</button>}
+                  </div>
+                </div>
+                {actual && <p className="re34-tv__resumen">{actual.resumen} <Zh>{actual.resumenZh}</Zh></p>}
+              </>
+            )}
+          </article>
+          <div className="re34-tv__lectura" key={`l${indice}`} tabIndex={-1}>
+            {actual?.frases?.length > 0 && (
+              <section>
+                <h3>Frases del episodio <Zh>本集句子</Zh></h3>
+                <ul className="re34-tv__frases">
+                  {actual.frases.map((f) => (
+                    <li key={f.es}>
+                      <button type="button" className={oyendo === f.es ? "is-suena" : ""} onClick={() => escuchar(f)} aria-label={`Escuchar · 听: ${f.es}`}>
+                        <Volume2Icon size={19} aria-hidden="true" />
+                        <span>{f.es}<small lang="zh-Hans">{f.zh}</small></span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <section className="re34-tv__serie">
+              <h3>La serie <Zh>剧情简介</Zh></h3>
+              <p>{serie.sinopsis} <Zh>{serie.sinopsisZh}</Zh></p>
+              <p>Serie original, temporada 1. Creada con inteligencia artificial. <Zh>原创剧集，第一季。本剧由人工智能生成。</Zh></p>
+            </section>
           </div>
-        )}
-      </article>
-    </div>
+        </div>
+      </div>
+    </LightShell>
   );
 }

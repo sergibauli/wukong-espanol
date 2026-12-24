@@ -1,30 +1,20 @@
 import * as React from "react";
-import { Link } from "react-router";
-import { ClockIcon, Dice5Icon, PlayIcon, SearchIcon, TargetIcon, UsersIcon, XIcon } from "lucide-react";
-import { Portada } from "../../pages/juegos/PortadasJuegos.jsx";
-import { Segmentos, escribiendo, useInclina } from "./comun.jsx";
+import { escribiendo } from "./comun.jsx";
+import { BuscarJuego, EscenarioJuego, Hueco, HuecoAzar, SinJuegos, Tablillas, useCatalogo } from "../juegos/PabellonJuegos.jsx";
 
-// Biblioteca de juegos (PC y tableta), como la de una consola: arriba el juego elegido con su arte grande, debajo todo el
-// catálogo. Las flechas mueven la elección y Enter juega; con el dedo, un toque elige y el segundo juega.
-const RECIENTES = "recientes";
-
-export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, tonos, buscarEn, onJugar, onAzar, tirando }) {
-  const [categoria, setCategoria] = React.useState("todos");
-  const [consulta, setConsulta] = React.useState("");
+// Pabellón de juegos en PC y tableta: a un lado (o arriba) el juego elegido tras la puerta de la luna; al otro, el mueble con
+// todo el catálogo. Las flechas mueven la elección y Enter juega; con el dedo, un toque elige y el segundo juega.
+export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, buscarEn, onJugar, onAzar, tirando }) {
+  const { categoria, setCategoria, consulta, setConsulta, filtrar, opciones, lista } = useCatalogo({ juegos, categorias, recientes, buscarEn });
   const [elegido, setElegido] = React.useState(() => (recientes[0] || delDia).id);
   const rejilla = React.useRef(null);
-  const escena = React.useRef(null);
   const espera = React.useRef(0);
   const dedo = React.useRef(false);
-  useInclina(escena);
   React.useEffect(() => () => clearTimeout(espera.current), []);
 
-  const filtrar = (cat, q) => (cat === RECIENTES ? recientes : juegos.filter((j) => cat === "todos" || j.category === cat)).filter((j) => buscarEn(j, q));
-  const lista = filtrar(categoria, consulta);
   const juego = juegos.find((j) => j.id === elegido);
-  const motivo = juego.id === recientes[0]?.id ? { es: "Tu última partida", zh: "继续玩" } : juego.id === delDia.id ? { es: "Juego del día", zh: "今日推荐" } : null;
-  const nivel = niveles[juego.nivel];
-  const opciones = [...categorias, ...(recientes.length ? [{ key: RECIENTES, es: "Recientes", zh: "最近" }] : [])].map((c) => ({ clave: c.key, es: c.es, zh: c.zh }));
+  const seguir = juego.id === recientes[0]?.id;
+  const motivo = seguir ? { es: "Tu última partida", zh: "上次玩的" } : juego.id === delDia.id ? { es: "Juego del día", zh: "今日推荐" } : null;
 
   const cambiarFiltro = (cat, q) => {
     setCategoria(cat);
@@ -34,7 +24,7 @@ export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, 
   };
   const enfocar = (id) => rejilla.current?.querySelector(`[data-juego="${id}"]`)?.focus();
   const moverA = (tecla) => {
-    const fichas = [...(rejilla.current?.children || [])];
+    const fichas = [...(rejilla.current?.querySelectorAll("[data-juego]") || [])];
     if (!fichas.length) return false;
     const i = Math.max(0, lista.findIndex((j) => j.id === elegido));
     const columnas = Math.max(1, fichas.filter((f) => f.offsetTop === fichas[0].offsetTop).length);
@@ -60,147 +50,70 @@ export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, 
     return () => window.removeEventListener("keydown", alPulsar);
   }, []);
 
+  const alcanzable = lista.some((x) => x.id === elegido) ? elegido : lista[0]?.id;
   return (
-    <div className="hh hj" style={{ "--luz": tonos[juego.tono] }}>
-      <section ref={escena} className="hj-escena" aria-label="Juego elegido · 已选游戏">
-        <span key={`luz-${juego.id}`} className="hj-escena__luz" aria-hidden="true" />
-        <div className="hj-escena__texto" key={juego.id} aria-live="polite">
-          {motivo && (
-            <p className="hj-motivo">
-              {motivo.es} <span lang="zh-Hans">{motivo.zh}</span>
-            </p>
-          )}
-          <h2>
-            {juego.name} <span lang="zh-Hans">{juego.nameCn}</span>
-          </h2>
-          <p className="hj-escena__desc">
-            {juego.desc}
-            <span lang="zh-Hans">{juego.descCn}</span>
-          </p>
-          <ul className="hj-datos">
-            <li>
-              <TargetIcon size={16} aria-hidden="true" /> {juego.habilidad.es} <span lang="zh-Hans">{juego.habilidad.zh}</span>
-            </li>
-            <li>
-              <span className="hj-puntos" aria-hidden="true">
-                {[1, 2, 3].map((n) => (
-                  <i key={n} className={n <= juego.nivel ? "is-on" : ""} />
-                ))}
-              </span>
-              {nivel.es} <span lang="zh-Hans">{nivel.zh}</span>
-            </li>
-            <li>
-              <ClockIcon size={16} aria-hidden="true" /> {juego.minutos} min
-            </li>
-            {juego.jugadores !== "1" && (
-              <li>
-                <UsersIcon size={16} aria-hidden="true" /> {juego.jugadores}
-              </li>
-            )}
-          </ul>
-          <div className="hj-acciones">
-            <Link to={juego.path} className="hh-principal" onClick={() => onJugar(juego)}>
-              <PlayIcon size={18} fill="currentColor" aria-hidden="true" />
-              {juego.id === recientes[0]?.id ? "Seguir jugando · 继续玩" : "Jugar · 开始"}
-            </Link>
-            <button type="button" className={`hh-boton hj-azar${tirando ? " is-tirando" : ""}`} onClick={onAzar} title="Partida rápida · 随机一局" aria-label="Al azar · 随机">
-              <Dice5Icon size={19} aria-hidden="true" />
-              <span>Al azar · 随机</span>
-            </button>
+    <div className="jp34-hub es-consola gm-no-adapt">
+      <h1 className="jp34-oculto">Juegos <span lang="zh-Hans">游戏</span></h1>
+      <div className="jp34-hub__dos">
+        <EscenarioJuego juego={juego} motivo={motivo} seguir={seguir} niveles={niveles} onJugar={onJugar} onAzar={onAzar} tirando={tirando} />
+        <section className="jp34-mueble" aria-label="Catálogo de juegos · 全部游戏">
+          <div className="jp34-mueble__cab">
+            <Tablillas opciones={opciones} valor={categoria} onCambiar={(c) => cambiarFiltro(c, consulta)} />
+            <BuscarJuego
+              valor={consulta}
+              onCambiar={(q) => cambiarFiltro("todos", q)}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown" && lista.length) (e.preventDefault(), enfocar(alcanzable));
+                if (e.key === "Escape") cambiarFiltro("todos", "");
+              }}
+            />
           </div>
-        </div>
-        <Link to={juego.path} className="hj-arte" onClick={() => onJugar(juego)} tabIndex={-1} aria-hidden="true">
-          <span className="hj-arte__caja" key={juego.id}>
-            <Portada id={juego.id} />
-            <i className="hj-arte__brillo" />
-          </span>
-        </Link>
-      </section>
-
-      <div className="hj-barra">
-        <h1 className="hh-oculto">
-          Juegos <span lang="zh-Hans">游戏</span>
-        </h1>
-        <Segmentos opciones={opciones} valor={categoria} onCambiar={(c) => cambiarFiltro(c, consulta)} etiqueta="Categorías · 类别" />
-        <label className="hh-buscar">
-          <SearchIcon size={18} aria-hidden="true" />
-          <input
-            value={consulta}
-            onChange={(e) => cambiarFiltro(categoria, e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown" && lista.length) (e.preventDefault(), enfocar(lista.some((j) => j.id === elegido) ? elegido : lista[0].id));
-              if (e.key === "Escape") cambiarFiltro(categoria, "");
-            }}
-            placeholder="Buscar juego · 搜索游戏"
-            aria-label="Buscar juego · 搜索游戏"
-          />
-          {consulta && (
-            <button type="button" onClick={() => cambiarFiltro(categoria, "")} aria-label="Borrar · 清除">
-              <XIcon size={16} />
-            </button>
-          )}
-        </label>
-      </div>
-
-      {lista.length ? (
-        <div
-          ref={rejilla}
-          className="hj-rejilla"
-          role="group"
-          aria-label="Catálogo de juegos · 全部游戏"
-          onKeyDown={(e) => {
-            if (moverA(e.key)) (e.preventDefault(), e.stopPropagation());
-          }}
-          onPointerLeave={() => clearTimeout(espera.current)}
-        >
-          {lista.map((j) => (
-            <Link
-              key={j.id}
-              to={j.path}
-              data-juego={j.id}
-              className={`hj-ficha${j.id === elegido ? " is-on" : ""}`}
-              tabIndex={j.id === (lista.some((x) => x.id === elegido) ? elegido : lista[0].id) ? 0 : -1}
-              aria-label={`${j.name} · ${j.nameCn}`}
-              aria-current={j.id === elegido || undefined}
-              onPointerDown={(e) => {
-                // Con el dedo: el primer toque elige; el segundo, sobre el ya elegido, juega
-                dedo.current = e.pointerType !== "mouse" && j.id !== elegido;
+          {lista.length ? (
+            <div
+              ref={rejilla}
+              className="jp34-mueble__huecos"
+              role="group"
+              aria-label="Juegos · 游戏"
+              onKeyDown={(e) => {
+                if (moverA(e.key)) (e.preventDefault(), e.stopPropagation());
               }}
-              onPointerEnter={(e) => {
-                if (e.pointerType !== "mouse") return;
-                clearTimeout(espera.current);
-                espera.current = setTimeout(() => setElegido(j.id), 220);
-              }}
-              onFocus={() => !dedo.current && setElegido(j.id)}
-              onClick={(e) => {
-                if (dedo.current) {
-                  dedo.current = false;
-                  e.preventDefault();
-                  setElegido(j.id);
-                  return;
-                }
-                onJugar(j);
-              }}
+              onPointerLeave={() => clearTimeout(espera.current)}
             >
-              <span className="hj-ficha__arte">
-                <Portada id={j.id} />
-                <PlayIcon size={22} fill="currentColor" className="hj-ficha__jugar" aria-hidden="true" />
-              </span>
-              <b>{j.name}</b>
-              <small lang="zh-Hans">{j.nameCn}</small>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <div className="hh-vacio">
-          <p>
-            No hay juegos con «{consulta}». <span lang="zh-Hans">没有找到相关游戏。</span>
-          </p>
-          <button type="button" className="hh-boton" onClick={() => cambiarFiltro("todos", "")}>
-            Ver todos · 查看全部
-          </button>
-        </div>
-      )}
+              {lista.map((j) => (
+                <Hueco
+                  key={j.id}
+                  juego={j}
+                  elegido={j.id === elegido}
+                  tabIndex={j.id === alcanzable ? 0 : -1}
+                  aria-current={j.id === elegido || undefined}
+                  onPointerDown={(e) => {
+                    // Con el dedo: el primer toque elige; el segundo, sobre el ya elegido, juega
+                    dedo.current = e.pointerType !== "mouse" && j.id !== elegido;
+                  }}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== "mouse") return;
+                    clearTimeout(espera.current);
+                    espera.current = setTimeout(() => setElegido(j.id), 260);
+                  }}
+                  onFocus={() => !dedo.current && setElegido(j.id)}
+                  onClick={(e) => {
+                    if (dedo.current) {
+                      dedo.current = false;
+                      e.preventDefault();
+                      setElegido(j.id);
+                      return;
+                    }
+                    onJugar(j);
+                  }}
+                />
+              ))}
+              {lista.length === juegos.length && <HuecoAzar onAzar={onAzar} tirando={tirando} />}
+            </div>
+          ) : (
+            <SinJuegos consulta={consulta} onTodos={() => cambiarFiltro("todos", "")} />
+          )}
+        </section>
+      </div>
     </div>
   );
 }

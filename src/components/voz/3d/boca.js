@@ -35,7 +35,11 @@ const nucaEn = recta(curva(NUCA, 8).map(([x, y]) => [y, x]));
 const pot = (v, e) => Math.sign(v) * Math.abs(v) ** e;
 
 /** Nacimiento del pelo visto de lado: por encima de esta altura hay pelo. */
-const PELO = (() => { const p = curva([[-8, 0.9], [-5, 1.0], [-3.2, 2.6], [-2.6, 4], [-1.8, 6.6], [-0.4, 7.9], [1.2, 5.6], [1.9, 4.4], [2.5, 5.6], [3.4, 7.6], [4.6, 9.8], [6.2, 11.7], [7.6, 12.5], [9, 12.7]], 6).reverse(); return recta(p); })();
+const PELO = (() => { const p = curva([[-8, 0.9], [-5, 1.0], [-3.2, 2.6], [-2.6, 4], [-1.8, 6.6], [-0.4, 7.9], [1.2, 5.6], [1.9, 4.4], [2.5, 5.6], [3.4, 7.6], [4.6, 9.8], [6.2, 11.7], [7.6, 12.5], [9, 12.7]], 6).reverse(), f = recta(p);
+  // se consulta tres veces por píxel de la piel: en tabla, no buscando el tramo cada vez
+  const n = 2048, a = -11, k = n / 23, tabla = Float32Array.from({ length: n + 2 }, (_, i) => f(a + i / k));
+  return (x) => { const q = Math.max(0, Math.min(n, (x - a) * k)), i = q | 0; return tabla[i] + (tabla[i + 1] - tabla[i]) * (q - i); };
+})();
 // distancia (con signo) al nacimiento del pelo
 const alPelo = (x, y) => { const h = PELO(x), k = (PELO(x + 0.15) - PELO(x - 0.15)) / 0.3; return (y - h) / Math.sqrt(1 + k * k); };
 const CINTA = recta([[9, 11.15], [5, 11.0], [0, 10.7], [-5, 10.4], [-9.5, 10.2]]);
@@ -84,11 +88,18 @@ function mallaPiel() {
       uv[i * 2] = k / K; uv[i * 2 + 1] = 1 - r / (R - 1);
     }
   });
-  const ix = [];
-  for (let r = 0; r < R - 1; r++) {
-    if (r === nS - 1) continue; // aquí se abre la boca (los dobladillos se tocan en la mejilla)
-    for (let k = 0; k < K; k++) { const a = r * (K + 1) + k, b = a + K + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); }
-  }
+  // las filas van apretadas solo donde hay rasgos: en la bóveda y el cuello basta una de cada dos
+  const teje = (salta, dk) => {
+    const ix = [];
+    for (let r = 0, s; r < R - 1; r = s) {
+      s = r + 1;
+      if (r === nS - 1) continue; // aquí se abre la boca (los dobladillos se tocan en la mejilla)
+      while (s < R - 1 && s !== nS - 1 && s - r < salta(filas[r].p[1]) && filas[s].lado === filas[r].lado) s++;
+      for (let k = 0, d; k < K; k += d) { d = k >= 32 ? 2 : dk; const a = r * (K + 1) + k, b = s * (K + 1) + k; ix.push(a, a + d, b, a + d, b + d, b); } // de la oreja a la nuca, la mitad de columnas
+    }
+    return ix;
+  };
+  const ix = teje((y) => (y > 9 || y < -6 ? 2 : 1), 1);
   const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(base.slice(), 3));
   g.setAttribute("uv", new BufferAttribute(uv, 2));
@@ -101,14 +112,19 @@ function mallaPiel() {
     const a = (sup.length - 1) * (K + 1) + k, b = (nS + dI.length) * (K + 1) + k;
     if (base[a * 3 + 2] > 2.3) cose.push([a, b]);
   }
-  return { g, base, lado, mueve, cose, filas, R };
+  // la misma piel con la cuarta parte de caras: el revés de la puerta y la mitad que queda detrás del corte
+  const ligera = new BufferGeometry();
+  for (const k of ["position", "uv"]) ligera.setAttribute(k, g.attributes[k]);
+  ligera.setIndex(teje(() => 2, 2));
+  return { g, ligera, base, lado, mueve, cose, filas, R };
 }
 
 /** Jade, pelo de laca negra, cinta de oro, cejas y párpados a pincel: se pinta sobre la rejilla de la piel. */
-function pintarPiel(m, W, H) {
+async function pintarPiel(m, W, H) {
   const col = new Uint8Array(W * H * 4), orm = new Uint8Array(W * H * 4), rel = new Uint8Array(W * H * 4);
   const a = ruido(256, 256, 4, 9, 5), v = ruido(256, 256, 3, 31, 5), P = m.base;
-  for (let y = 0; y < H; y++) {
+  for (let y = 0, t0 = performance.now(); y < H; y++) {
+    if (performance.now() - t0 > 24) { await respiro(); t0 = performance.now(); } // en trozos: la página sigue respondiendo
     const fr = (y / (H - 1)) * (m.R - 1), r0 = Math.min(m.R - 2, Math.floor(fr)), tr = fr - r0;
     for (let x = 0; x < W; x++) {
       const fk = (x / (W - 1)) * K, k0 = Math.min(K - 1, Math.floor(fk)), tk = fk - k0, i = (r0 * (K + 1) + k0) * 3, j = i + (K + 1) * 3;
@@ -303,6 +319,8 @@ const halo = () => {
 };
 const tubo3 = (pts, n, r, lados, mat) => new Mesh(new TubeGeometry(new CatmullRomCurve3(pts.map((p) => new Vector3(...p))), n, r, lados), mat);
 
+// Resolución mientras se mueve: baja sola si el equipo no llega. En reposo siempre se pinta entera. Se recuerda entre pantallas.
+let escala = 1, subidas = 0;
 const DUR = 2.7; // presentación: la cabeza de jade, entera, se abre y enseña el corte
 /** Valores: { familia, silaba, texto (lo que suena), toma (cambia en cada reproducción), plano: "busto"|"boca", entrada: "nada"|undefined } */
 export default async function crearBoca(vista, ini) {
@@ -323,6 +341,9 @@ export default async function crearBoca(vista, ini) {
   escena.add(sol, sol.target, contra, giro);
   busto.add(garganta, punto);
 
+  sol.shadow.autoUpdate = false; // la sombra solo se rehace cuando algo se ha movido
+  sol.shadow.needsUpdate = true;
+
   // --- materiales ---
   const mOro = new MeshStandardMaterial({ color: "#ffc45a", metalness: 1, roughness: 0.24 });
   const mOroFino = new MeshStandardMaterial({ color: "#ffd07a", metalness: 1, roughness: 0.3, side: DoubleSide });
@@ -332,7 +353,7 @@ export default async function crearBoca(vista, ini) {
   const mEncia = laca("#c24a4c"), mPelo = laca("#1d0f12", { roughness: 0.3 }), mJadeLiso = laca("#b4d8be", { roughness: 0.3, clearcoat: 0.55 });
 
   // --- piel de jade, dos mitades con la misma geometría ---
-  const m = mallaPiel(), [tc, to, tr] = pintarPiel(m, grande ? 896 : 512, grande ? 896 : 512);
+  const m = mallaPiel(), [tc, to, tr] = await pintarPiel(m, grande ? 896 : 512, grande ? 896 : 512);
   await respiro();
   const mJade = new MeshPhysicalMaterial({ map: tc, roughnessMap: to, metalnessMap: to, roughness: 1, metalness: 1, bumpMap: tr, bumpScale: 2.2, clearcoat: 0.55, clearcoatRoughness: 0.16, envMapIntensity: 0.95 });
   mJade.onBeforeCompile = (s) => {
@@ -340,7 +361,7 @@ export default async function crearBoca(vista, ini) {
       float jf = 1.0 - saturate(dot(normalize(vViewPosition), normal));
       totalEmissiveRadiance += diffuseColor.rgb * (1.0 - metalnessFactor) * (0.05 + 0.42 * jf * jf) * vec3(0.8, 1.0, 0.86);`);
   };
-  const pielFija = new Mesh(m.g, mJade), pielPuerta = new Mesh(m.g, mJade), dentroPuerta = new Mesh(m.g, new MeshStandardMaterial({ color: "#5e0a18", roughness: 0.5, side: BackSide }));
+  const pielFija = new Mesh(m.g, mJade), pielPuerta = new Mesh(m.g, mJade), dentroPuerta = new Mesh(m.ligera, new MeshStandardMaterial({ color: "#5e0a18", roughness: 0.5, side: BackSide }));
   pielFija.scale.z = -1;
   pielFija.receiveShadow = pielPuerta.receiveShadow = true;
   const coser = () => {
@@ -350,6 +371,7 @@ export default async function crearBoca(vista, ini) {
     for (const [a, b] of m.cose) for (let c = 0; c < 3; c++) n[a * 3 + c] = n[b * 3 + c] = (n[a * 3 + c] + n[b * 3 + c]) / 2;
   };
   coser();
+  m.ligera.setAttribute("normal", m.g.attributes.normal);
   // oreja, moño, corona y horquilla de cada mitad
   const tocado = (lado) => {
     const g = new Group(), o = new Group(), s = new Shape();
@@ -364,6 +386,7 @@ export default async function crearBoca(vista, ini) {
     aro.rotation.x = Math.PI / 2; aro.scale.z = 1.6; aro.position.set(-4.35, 17.0, 0);
     pasador.rotation.x = Math.PI / 2; pasador.position.set(-4.7, 18.5, 2.2); cab.position.set(-4.7, 18.5, 4.5);
     g.add(o, bola, aro, pasador, cab);
+    g.oreja = o;
 
     g.scale.z = lado;
     return g;
@@ -373,7 +396,8 @@ export default async function crearBoca(vista, ini) {
   bisagra.position.set(-9.2, 0, 0); puerta.position.set(9.2, 0, 0); // la puerta gira por la nuca
   bisagra.add(puerta);
   const dentro = new Group(); // lo que solo se ve con el busto abierto
-  busto.add(pielFija, tocado(-1), bisagra, dentro);
+  const tocadoFijo = tocado(-1);
+  busto.add(pielFija, tocadoFijo, bisagra, dentro);
   await respiro();
 
   // --- caras del corte ---
@@ -411,11 +435,11 @@ export default async function crearBoca(vista, ini) {
   const rodaja = new Mesh(new CylinderGeometry(2.33, 2.33, 0.04, 40), mPelo), espiral = [];
   rodaja.rotation.x = Math.PI / 2; rodaja.scale.set(1.08, 1, 0.92); rodaja.position.set(-4.7, 18.6, -0.02);
   for (let i = 0; i <= 90; i++) { const t = i / 90, a = t * TAU * 3.2, r = 2.3 * (1 - t * 0.9); espiral.push([-4.7 + Math.cos(a) * r * 1.08, 18.6 + Math.sin(a) * r * 0.92, 0.03]); }
-  dentro.add(craneo.grupo, maxilar.grupo, mandibula.grupo, rodaja, tubo3(espiral, 120, 0.055, 6, mOroFino));
+  dentro.add(craneo.grupo, maxilar.grupo, mandibula.grupo, rodaja, tubo3(espiral, 96, 0.055, 5, mOroFino));
   await respiro();
 
   // --- dientes ---
-  const quijada = new Group(), abajo = new Group(), molde = new RoundedBoxGeometry(1, 1, 1, 3, 0.36);
+  const quijada = new Group(), abajo = new Group(), molde = new RoundedBoxGeometry(1, 1, 1, 2, 0.36);
   quijada.position.set(...EJE_MANDIBULA, 0);
   abajo.position.set(-EJE_MANDIBULA[0], -EJE_MANDIBULA[1], 0);
   quijada.add(abajo);
@@ -496,12 +520,31 @@ export default async function crearBoca(vista, ini) {
   const avisa = (m2) => { if (m2 !== momento) { momento = m2; vista.alPasar({ momento: m2 }); } };
   const dif = (ks) => ks.reduce((s, k) => s + Math.abs(post[k] - prev[k]), 0);
   const mv = [0, 0, 0, 0, 0];
+  let ancho = 0, alto = 0, antesMs = 0, seguia = false, media = 0, cuadros = 0, giroAntes = 9;
+  const MIN = Math.max(0.6, 0.75 / Math.min(2, window.devicePixelRatio || 1));
+  // El motor recorta dt a 0,05 s: con pocos fotogramas la animación duraría minutos. Aquí cuenta el reloj de verdad.
+  function tiempo(dt) {
+    const ahora = performance.now(), ms = ahora - antesMs;
+    antesMs = ahora;
+    if (!seguia || dt < 0.017) { if (!seguia) media = cuadros = 0; return dt; }
+    media = cuadros++ ? media * 0.7 + ms * 0.3 : ms;
+    if (escala > MIN && media > 38 && cuadros >= (media > 90 ? 3 : 8)) { escala = media > 70 ? MIN : Math.max(MIN, escala * 0.8); media = cuadros = 0; }
+    return dt < 0.05 ? dt : Math.min(0.4, ms / 1000);
+  }
+  function resolucion(e) {
+    const c = vista.canvas, w = Math.round(ancho * e), h = Math.round(alto * e);
+    if (!w || !h || (c.width === w && c.height === h)) return;
+    c.width = w; c.height = h;
+    vista.sucia = true; // cambiar el tamaño borra el lienzo: se pinta en este mismo fotograma
+    encuadrar();
+  }
 
   function moldear(forzar) {
     const caras = forzar || dif(["man", "ls", "li", "ade", "red", "muerde"]) > 0.002;
     let l = dif(["vel", "est"]);
     for (let i = 0; i < 16; i++) l += Math.abs(post.len[i] - prev.len[i]);
     if (!caras && l < 0.002) return;
+    sol.shadow.needsUpdate = true;
     for (const k in post) if (k !== "len") prev[k] = post[k];
     prev.len.set(post.len);
     if (caras) {
@@ -625,7 +668,7 @@ export default async function crearBoca(vista, ini) {
 
   const api = {
     escena, camara,
-    redim(w, h) { asp = w / h; },
+    redim(w, h) { asp = w / h; ancho = w; alto = h; },
     actualizar(n, primera) {
       const familia = n.familia !== v.familia, sil = familia || n.silaba !== v.silaba, suena = n.toma !== toma;
       v = n; toma = n.toma;
@@ -650,10 +693,12 @@ export default async function crearBoca(vista, ini) {
       vocalFija = !vocalFija; // sin movimiento: consonante ↔ vocal
       avanzar(1); moldear(); vista.repintar();
     },
-    paso(dt) {
+    paso(dt0) {
+      const dt = tiempo(dt0);
       let vivo = false;
+      if (vista.sucia) sol.shadow.needsUpdate = true;
       reloj += dt;
-      if (entra < DUR) { entra = Math.min(DUR, entra + dt); vivo = true; if (entra >= DUR && !presentada) { presentada = true; lento(); } }
+      if (entra < DUR) { entra = Math.min(DUR, entra + Math.min(0.15, dt)); /* que se vea abrirse aunque vaya lento */ vivo = true; if (entra >= DUR && !presentada) { presentada = true; if (escala > MIN || media < 70) lento(); } } // con un equipo muy lento, tras abrirse se queda quieta
       // la puerta de jade se abre por la nuca y sale de escena
       const ab = suave(tramo(entra, 0.75, 1.85));
       bisagra.visible = ab < 0.995;
@@ -673,7 +718,16 @@ export default async function crearBoca(vista, ini) {
       }
       girar();
       encuadrar();
-      dentro.visible = ab > 0 && Math.cos(giro.rotation.y) > -0.02; // de espaldas al corte, solo la piel de jade
+      const deFrente = Math.cos(giro.rotation.y);
+      dentro.visible = ab > 0 && deFrente > -0.02; // de espaldas al corte, solo la piel de jade
+      pielFija.geometry = !bisagra.visible && deFrente > 0.9 ? m.ligera : m.g; // detrás del corte solo asoma el canto
+      tocadoFijo.oreja.visible = deFrente < 0.3; // la oreja del otro lado
+      // mientras se abre no hay sombras; al terminar, entran poco a poco
+      if (bisagra.visible) sol.shadow.intensity = 0;
+      else {
+        if (sol.shadow.intensity < 1) { sol.shadow.intensity = quieto ? 1 : Math.min(1, sol.shadow.intensity + dt * 3); vivo = vivo || !quieto; }
+        if (Math.abs(giro.rotation.y - giroAntes) > 0.0005) { giroAntes = giro.rotation.y; sol.shadow.needsUpdate = true; }
+      }
       // cuerdas, contacto y luces
       const suena = act && (e.antes ? e.previo && FONEMAS[par.notas[e.i].s].son : f.son), ganas = suena ? (modo === "voz" ? 0.35 + 0.75 * voz : 0.85) : 0;
       if (amp || ganas) {
@@ -690,7 +744,10 @@ export default async function crearBoca(vista, ini) {
       if (toca) { brillo.position.set(toca[0], toca[1], 0.5); punto.position.set(toca[0], toca[1], 1.3); }
       const tam = (1.5 + 0.8 * luzP) * (1 - 0.25 * zoom.x);
       brillo.scale.set(tam, tam, 1); brillo.material.opacity = luzP * 0.8; punto.intensity = luzP * 7;
-      return soplar(dt) || vivo;
+      for (let q = dt; q > 1e-6; q -= 0.05) vivo = soplar(Math.min(0.05, q)) || vivo;
+      if (vivo && escala < 1 && subidas < 2 && cuadros > 90 && media < 18) { escala = Math.min(1, escala / 0.8); subidas++; media = cuadros = 0; }
+      if (!quieto) resolucion(vivo ? escala : 1);
+      return (seguia = vivo);
     },
   };
   // en desarrollo, mando para las pruebas: poner la presentación o la repetición en un instante
