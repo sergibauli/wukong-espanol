@@ -106,7 +106,8 @@ function FichaVocab({ x, tr, i, placa }) {
   const color = colorDe(x);
   const palabra = sinParentesis(x.term);
   const notas = [...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => m[1]).filter((n) => n.toLowerCase() !== palabra.toLowerCase());
-  const emoji = dibujoDe(x);
+  // «ratón» es también el animal: sin el chino del aparato (鼠标), no se enseña el de ordenador
+  const emoji = /^ratón$/i.test(palabra) && tr && !tr.includes("鼠标") ? null : dibujoDe(x);
   return (
     <Volteable
       cara="un34t-ficha"
