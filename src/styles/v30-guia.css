@@ -28,8 +28,8 @@
 .ud .gx-sec-txt { display: flex; flex-direction: column; min-width: 0; font: 700 21px/1.2 var(--f-display, "Cinzel", serif); color: #4e0410; }
 .ud .gx-sec-txt small { margin-top: 2px; font: 600 14.5px/1.3 "STKaiti", "KaiTi", "PingFang SC", serif; color: var(--gx-laca); letter-spacing: 0.04em; }
 .ud .gx-h2 { font: 800 17px/1.35 var(--ui-font, system-ui); color: var(--gx-tinta); }
-.ud .gx-h2-in { display: flex; align-items: center; gap: 9px; }
-.ud .gx-h2-in::before { content: ""; flex: none; width: 9px; height: 9px; transform: rotate(45deg); background: var(--gx-oro); box-shadow: 0 0 0 2px #fff6dc, 0 0 0 3px var(--gx-oro-d); }
+.ud .gx-h2-in { display: block; padding-left: 20px; text-indent: -20px; }
+.ud .gx-h2-in::before { content: ""; display: inline-block; width: 9px; height: 9px; margin: 0 11px 2px 0; transform: rotate(45deg); background: var(--gx-oro); box-shadow: 0 0 0 2px #fff6dc, 0 0 0 3px var(--gx-oro-d); }
 .ud .gx-sub-ej { display: flex; font: 900 12.5px/1 var(--ui-font, system-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gx-laca-d); }
 .ud .gx-sub-ej > span { padding: 6px 12px; border-radius: 99px; background: #fde8e3; box-shadow: inset 0 0 0 1px rgba(200, 16, 46, 0.3); }
 .ud .gx-sub-ej [lang="zh"] { letter-spacing: 0.05em; }

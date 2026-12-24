@@ -94,7 +94,12 @@ const dibujoDe = (x) => {
   return null;
 };
 
+// Un color se enseña con su color
+const COLORES = { rojo: "#d8232f", azul: "#1f5fd0", verde: "#2a9d4a", amarillo: "#f8cf1c", negro: "#1d1b20", blanco: "#ffffff", naranja: "#f5821f", rosa: "#f58bb0", morado: "#7b3fb5", marrón: "#7a4a26", gris: "#8d9199", celeste: "#7cc8f2", turquesa: "#1fbfb8", beige: "#e6d3ae", dorado: "#d9a521", plateado: "#c3c8cf", violeta: "#8a4fc9", granate: "#7a1428", lila: "#b795dd" };
+const colorDe = (x) => COLORES[sinParentesis(x.term).toLowerCase().split(/\s*\/\s*/)[0]];
+
 function FichaVocab({ x, tr, i, placa }) {
+  const color = colorDe(x);
   const palabra = sinParentesis(x.term);
   const nota = (limpio(x.term).match(/[（(]([^）)]+)[）)]/) || [])[1];
   const emoji = dibujoDe(x);
@@ -106,7 +111,7 @@ function FichaVocab({ x, tr, i, placa }) {
       aria-label={`${palabra}. Toca para escuchar`}
       es={
         <span className="un34t-ficha__in">
-          {emoji && <Emoji3D emoji={emoji} size={placa ? 40 : 84} />}
+          {color ? <i className="un34t-color" style={{ "--tono": color }} aria-hidden="true" /> : emoji && <Emoji3D emoji={emoji} size={placa ? 40 : 84} />}
           <span className="un34t-ficha__txt">
             <b>{palabra}</b>
             {nota && nota.toLowerCase() !== palabra.toLowerCase() && <em>{nota}</em>}
@@ -496,7 +501,7 @@ function Bloque({ b, z, ctx }) {
     const zi = (k) => z?.items?.[k] || null;
     if (tipo === "vocab") {
       // Con dibujo para casi todas, láminas ilustradas; si no, placas con la palabra en grande
-      const placa = b.items.filter(dibujoDe).length < b.items.length * 0.6;
+      const placa = b.items.filter((x) => colorDe(x) || dibujoDe(x)).length < b.items.length * 0.6;
       return (
         <div className={`gx-grid un34t-fichas ${placa ? "placas" : ""}`}>
           {b.items.map((x, k) => (
@@ -562,14 +567,14 @@ function Bloque({ b, z, ctx }) {
         <t.Icono size={26} strokeWidth={2.3} />
       </span>
       {!b.titulado && <p className="un34t-aviso__tit">{b.titulo ? frase(b.titulo) : t.es}</p>}
-      {b.lines.slice(0, 8).map((n, k) => (
-        <Volteable key={k} cara="un34t-aviso__linea" es={<Rico t={n} />} zh={z?.lines?.[k] ? limpio(z.lines[k]) : null} />
+      {b.lines.map((n, k) => (
+        <Volteable key={k} cara={`un34t-aviso__linea ${n[0] === "✓" ? "bien" : n[0] === "✗" ? "mal" : ""}`} es={<Rico t={n} />} zh={z?.lines?.[k] ? limpio(z.lines[k]) : null} />
       ))}
     </aside>
   );
 }
 
-// `seccion` y `enEjemplos`: por dónde va la numeración cuando se pinta solo una lámina (laminas.js)
+// `seccion` y `enEjemplos`: por dónde va la numeración cuando se pinta solo un capítulo
 export function GuiaBloques({ bloques, seccion: desde = -1, enEjemplos: ej = false }) {
   let seccion = desde;
   let enEjemplos = ej;

@@ -19,7 +19,9 @@ export function tipoLista(b, enEjemplos) {
   if (b.ordenada) return "pasos";
   if (items.every((x, i) => esCambio(x, txt[i]))) return "cambio";
   const conDef = items.filter((x) => x.def).length;
-  if (items.length >= 2 && conDef <= items.length * 0.25 && items.every((x, i) => !x.sub && txt[i].length <= 40 && txt[i].split(/\s+/).length <= 5 && !esFrase(txt[i]))) return "vocab";
+  // Palabras sueltas: se mira la palabra, no lo que lleve aclarado entre paréntesis o detrás
+  const sola = items.map((x) => limpio(x.term).replace(/\s*[（(][^）)]*[）)]/g, "").trim());
+  if (items.length >= 2 && conDef <= items.length * 0.34 && items.every((x, i) => !x.sub && !x.cita && limpio(x.def).length <= 46 && sola[i].length <= 40 && sola[i].split(/[\s/]+/).length <= 5 && !esFrase(sola[i]))) return "vocab";
   if (conDef >= items.length * 0.5) return "defs";
   // Una explicación larga no es una frase para decir en voz alta
   if (txt.reduce((n, t) => n + t.length, 0) / txt.length > 72) return "regla";
