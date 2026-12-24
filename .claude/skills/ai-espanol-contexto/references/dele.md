@@ -17,3 +17,10 @@
 - `Viga` con `onModo`: el rótulo es el botón que abre Práctica/Examen. `Pregunta` con `tocaComprobar`: lo dorado es «Comprobar»; al comprobar, la columna vuelve arriba y las opciones que no cuentan se ocultan.
 - `useSigueAbajo` (Marco) pone `data-mas` en una columna que sigue por debajo, para desvanecer el borde.
 - `nueva/Plan.jsx`, «Qué te conviene ahora» del resultado: solo datos de ese examen. Con un no apto mira únicamente los grupos que no llegan a 30; «N aciertos más» sale solo si las preguntas bastan en todos ellos. El simulacro que recomienda es el primero del nivel con esa destreza sin terminar.
+
+## Exámenes modelo (`/oficial`, `/oficial/:nivel`): lo añadido en v36
+- `lib/oficialMio.js` lee lo que guarda la sala: a medias, entregado, media por destreza. «A medias» = algo hecho sin lectura y auditiva corregidas, una redacción de la última semana sin corregir, o un Examen con el reloj en marcha. Manda sobre «Te toca».
+- Práctica o Examen se elige en la ficha: `/oficial/A2/4?modo=examen`. La sala lo ignora si `trabajoDe(...).hay`: nunca cambia el modo ni el reloj de un examen empezado.
+- `PulsoNivel`: media de lectura y auditiva en ese nivel; solo señala la floja si hay datos de las dos.
+- El paisaje usa la clase `.de34paisaje`. No la llames `.de34p`: es el prefijo de Mi progreso y sus estilos se quedan cargados al cambiar de página.
+- Estilos en `styles/v36-oficial-lista.css`, encima de `v34-dele-oficial.css`.
