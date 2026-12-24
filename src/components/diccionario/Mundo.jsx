@@ -7,10 +7,10 @@ import { Vida } from "./Vida.jsx";
 const BASE = "./theme/botica/mundos/";
 // luz: dónde está el sol o la luna (de 0 a 1, desde arriba a la izquierda), en ancho y en alto · viento: cuánto se mece lo cercano
 const MUNDOS = {
-  A1: { luz: [0.378, 0.225], luzAlto: [0.4, 0.24], color: [1, 0.93, 0.66], niebla: [1, 0.95, 0.72], viento: 1, rayos: 0.6 },
-  A2: { luz: [0.695, 0.27], luzAlto: [0.64, 0.24], color: [1, 0.88, 0.66], niebla: [0.86, 0.55, 0.78], viento: 0, rayos: 0.2 },
+  A1: { luz: [0.378, 0.225], luzAlto: [0.38, 0.286], color: [1, 0.93, 0.66], niebla: [1, 0.95, 0.72], viento: 1, rayos: 0.6 },
+  A2: { luz: [0.695, 0.27], luzAlto: [0.69, 0.305], color: [1, 0.88, 0.66], niebla: [0.86, 0.55, 0.78], viento: 0, rayos: 0.2 },
   B1: { luz: [0.68, 0.33], luzAlto: [0.63, 0.29], color: [1, 1, 1], niebla: [0.95, 0.98, 1], viento: 0.25, rayos: 0.5 },
-  B2: { luz: [0.5, 0.37], luzAlto: [0.5, 0.39], color: [1, 0.78, 0.36], niebla: [1, 0.62, 0.5], viento: 0, rayos: 0.7 },
+  B2: { luz: [0.5, 0.37], luzAlto: [0.5, 0.4], color: [1, 0.78, 0.36], niebla: [1, 0.62, 0.5], viento: 0, rayos: 0.7 },
 };
 const VERT = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
 const FRAG = `precision mediump float;
@@ -24,7 +24,7 @@ void main(){
   for(int i=0;i<2;i++){q=u+raton*(.62-m.r)*.028;m=texture2D(mapa,q);}
   float cerca=(1.-m.r)*(1.-m.g);
   if(viento>0.){float s=(sin(t*.9+q.x*9.)+.5*sin(t*1.7+q.y*14.+q.x*5.))*.0042*viento*smoothstep(.35,.62,cerca)*smoothstep(.75,.1,q.y);q.x+=s;q.y+=s*.3;}
-  float orilla=.62;vec3 c=texture2D(img,q).rgb,agua=c;float ma=smoothstep(.35,.65,m.g);
+  float orilla=.608;vec3 c=texture2D(img,q).rgb,agua=c;float ma=smoothstep(.35,.65,m.g);
   if(ma>0.){
     float hondo=clamp((1.-m.r)*1.5,0.,1.);vec2 w=vec2(q.x*prop,q.y);
     float a=n(vec2(w.x*22.,w.y*95.-t*1.1)),b=n(vec2(w.x*9.-t*.35,w.y*46.+t*.8));
