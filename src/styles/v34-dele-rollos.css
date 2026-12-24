@@ -190,7 +190,7 @@
   .de34-tapete .de34-rollo { aspect-ratio: auto; }
   .de34-pista { flex: 1; min-height: 0; }
   .de34-balda { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 7px; }
-  .de34-pista .de34-balda { height: 100%; grid-auto-rows: minmax(44px, 1fr); }
+  .de34-pista .de34-balda { height: 100%; grid-auto-rows: max(44px, calc((100% - 63px) / 10)); } /* siempre diez huecos: una balda a medias no estira sus rollos */
   .de34-lomo__t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; padding: 2px 0; }
   .de34-lomo__t b { font-size: 15px; }
   .de34-lomo { min-height: 44px; }
