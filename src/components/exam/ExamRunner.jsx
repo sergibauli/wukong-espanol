@@ -1,9 +1,11 @@
 import * as React from "react";
-import { CheckIcon, XIcon, ClockIcon, ChevronLeftIcon, ChevronRightIcon, FlagIcon, RotateCcwIcon, BookOpenIcon, LanguagesIcon, LightbulbIcon, ListChecksIcon } from "lucide-react";
+import { CheckIcon, XIcon, ClockIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, FlagIcon, RotateCcwIcon, BookOpenIcon, LanguagesIcon, LightbulbIcon, ListChecksIcon } from "lucide-react";
 import { isCorrect, scoreExam, SKILLS } from "../../lib/examGenerator.js";
+import { reducirMovimiento, useAltoBarraApp } from "../examen/SalaExamen.jsx";
 import { BotonImprimir } from "../impresion/BotonImprimir.jsx";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../../styles/v12-examenes.css";
+import "../../styles/v30-examen-runner.css";
 
 // Examen con estética imperial (pergamino, laca roja y oro). Estilos: src/styles/v12-examenes.css (prefijo xm-).
 const LETTERS = ["A", "B", "C", "D", "E"];
@@ -14,6 +16,7 @@ function formatTime(sec) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
+const suave = () => (reducirMovimiento() ? "auto" : "smooth");
 const hasAnswer = (value) => value !== undefined && value !== null && value !== "";
 
 // Párrafos de la lectura: respeta los saltos de línea del texto original
@@ -40,9 +43,7 @@ function Question({ question, index, total, answer, onAnswer, reviewing }) {
     <div className={`xm-q-body ${state}`}>
       <header className="xm-q-head">
         <span className="xm-q-seal" aria-hidden="true" translate="no">
-          <small>第</small>
           {index + 1}
-          <small>题</small>
         </span>
         <div className="xm-q-meta">
           <span className="xm-q-count">
@@ -190,10 +191,13 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
   const [result, setResult] = React.useState(null);
   const [secondsLeft, setSecondsLeft] = React.useState(totalSeconds);
   const [showZh, setShowZh] = React.useState(false);
+  const [textoPlegado, setTextoPlegado] = React.useState(false); // solo en móvil: deja sitio a la pregunta
   const [usedSeconds, setUsedSeconds] = React.useState(0);
   const finishedRef = React.useRef(false);
   const rootRef = React.useRef(null);
   const questionRef = React.useRef(null);
+  // Alto de la barra de la app: la del examen se pega justo debajo
+  useAltoBarraApp(rootRef, exam);
 
   const finish = React.useCallback(() => {
     if (finishedRef.current) return;
@@ -203,8 +207,8 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
     setUsedSeconds(totalSeconds - Math.max(0, secondsLeft));
     setCurrent(0);
     onFinish?.(scored, answers);
-    if (compact && rootRef.current) rootRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
+    if (compact && rootRef.current) rootRef.current.scrollIntoView({ behavior: suave(), block: "start" });
+    else window.scrollTo({ top: 0, behavior: suave() });
   }, [exam, answers, onFinish, compact, totalSeconds, secondsLeft]);
 
   React.useEffect(() => {
@@ -230,7 +234,7 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
       const card = questionRef.current;
       if (!card) return;
       const top = card.getBoundingClientRect().top;
-      if (top < 70 || top > window.innerHeight * 0.6) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (top < 70 || top > window.innerHeight * 0.6) card.scrollIntoView({ behavior: suave(), block: "start" });
     });
   };
 
@@ -299,7 +303,7 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
           </div>
 
           <div className="xm-result-actions no-print">
-            <button type="button" className="xm-btn" onClick={() => questionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+            <button type="button" className="xm-btn" onClick={() => questionRef.current?.scrollIntoView({ behavior: suave(), block: "start" })}>
               <ListChecksIcon size={18} /> Revisar respuestas · 查看答案
             </button>
             <BotonImprimir fuente={fuenteImpresion} />
@@ -322,7 +326,7 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
           <div className="xm-bar-progress">
             <div className="xm-bar-label">
               <span>
-                <b>{answeredCount}</b>/{items.length} respondidas · 已答
+                <b>{answeredCount}</b>/{items.length} <span>respondidas · 已答</span>
               </span>
               <span className="xm-bar-pct">{Math.round((answeredCount / items.length) * 100)}%</span>
             </div>
@@ -376,8 +380,7 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
 
       <div className={`xm-stage ${inReading ? "has-reading" : ""}`}>
         {inReading && (
-          <section className="xm-scroll" aria-label="Lectura · 阅读">
-            <span className="xm-roller top" aria-hidden="true" />
+          <section className={`xm-scroll ${textoPlegado ? "is-plegado" : ""}`} aria-label="Lectura · 阅读">
             <div className="xm-scroll-paper">
               <header className="xm-scroll-head">
                 <span className="xm-scroll-icon" aria-hidden="true">
@@ -390,9 +393,12 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
                 </div>
                 {exam.lectura.textoZh && (
                   <button type="button" className={`xm-zh-toggle ${showZh ? "on" : ""}`} aria-pressed={showZh} onClick={() => setShowZh((value) => !value)}>
-                    <LanguagesIcon size={16} /> {showZh ? "Ver español" : "Ver 中文"}
+                    <LanguagesIcon size={16} /> {showZh ? "Ver español · 西语" : "Ver chino · 中文"}
                   </button>
                 )}
+                <button type="button" className="xm-plegar" aria-expanded={!textoPlegado} aria-label="Mostrar u ocultar el texto · 显示或隐藏原文" onClick={() => setTextoPlegado((v) => !v)}>
+                  <ChevronDownIcon size={20} />
+                </button>
               </header>
               <div className={`xm-reading ${showZh ? "is-zh" : ""}`} tabIndex={0} lang={showZh ? "zh-CN" : "es"}>
                 {paragraphs(showZh ? exam.lectura.textoZh : exam.lectura.texto).map((paragraph, paragraphIndex) => (
@@ -403,7 +409,6 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
                 Preguntas 1–{lecturaCount} sobre este texto · 第1–{lecturaCount}题根据本文回答
               </p>
             </div>
-            <span className="xm-roller bottom" aria-hidden="true" />
           </section>
         )}
 
