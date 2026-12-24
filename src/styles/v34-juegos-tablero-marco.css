@@ -17,7 +17,7 @@
 
 .jt34-cab {
   position: relative; z-index: 5; display: flex; align-items: center; gap: 10px; min-height: 56px; box-sizing: border-box;
-  padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  padding: max(6px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 6px max(20px, env(safe-area-inset-left));
   background: linear-gradient(rgba(20, 3, 7, .78), rgba(20, 3, 7, .5)); border-bottom: 1px solid rgba(242, 193, 78, .28);
 }
 .jt34-titulo { display: grid; min-width: 0; margin-right: auto; line-height: 1.2; }
@@ -25,10 +25,11 @@
 .jt34-titulo span { font-size: 13px; color: #e8cf9c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jt34-acciones { display: flex; gap: 6px; flex: none; }
 .jt34-icono {
-  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 12px; cursor: pointer;
-  color: #ffe9b8; background: rgba(255, 236, 200, .08); border: 1px solid rgba(242, 193, 78, .3); transition: background .15s, transform .15s var(--jt-curva);
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 14px; cursor: pointer; /* mismo aspecto que .jp34-hud__boton (marco común) */
+  color: #fff6e0; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 233, 176, .24); transition: background .15s, transform .15s var(--jt-curva);
 }
-.jt34-icono:hover { background: rgba(255, 236, 200, .18); }
+.jt34-icono:hover { background: rgba(0, 0, 0, .5); }
+.jt34-hoja .jt34-icono:hover { background: rgba(143, 12, 33, .16); }
 .jt34-icono:active { transform: scale(.92); }
 .jt34-datos { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .jt34-dato {
@@ -77,7 +78,7 @@
 .jt34-hoja > footer .jt34-boton { flex: 1 1 180px; }
 
 @media (max-width: 767px) {
-  .jt34-cab { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .jt34-cab { gap: 6px; padding-left: 10px; padding-right: 10px; }
   .jt34-titulo b { font-size: 15px; }
   .jt34-dato { padding: 3px 7px; min-width: 40px; }
   .jt34-dato__es { display: none; }

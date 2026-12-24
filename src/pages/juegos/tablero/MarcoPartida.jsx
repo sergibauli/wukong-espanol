@@ -31,7 +31,7 @@ export function MarcoPartida({ titulo, tituloZh, unidad, alSalir, salir = "Salir
         {marcadores && <div className="jt34-datos">{marcadores}</div>}
         <div className="jt34-acciones">
           {acciones}
-          <BotonMarco etiqueta={soundEnabled ? "Quitar sonido · 静音" : "Poner sonido · 打开声音"} aria-pressed={!soundEnabled} onClick={toggleSound}>
+          <BotonMarco etiqueta={soundEnabled ? "Silenciar el juego · 静音" : "Quitar el silencio · 取消静音"} aria-pressed={soundEnabled} onClick={toggleSound}>
             {soundEnabled ? <Volume2Icon size={20} aria-hidden="true" /> : <VolumeXIcon size={20} aria-hidden="true" />}
           </BotonMarco>
         </div>
