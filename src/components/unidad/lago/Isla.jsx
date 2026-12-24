@@ -1,5 +1,6 @@
-// v36 · La isla de la unidad: la misma que se ha elegido en su planeta (public/theme/islas/N.webp), que flota sobre el lago. Tocarla la mece.
+// v36 · El objeto de la unidad, que flota sobre el lago: su tesoro, el mismo de la lista, o su isla (public/theme/islas/N.webp) mientras no lo tenga. Tocarlo lo mece.
 import * as React from "react";
+import { rutaTesoro } from "../../unidades/arte.js";
 
 export const Isla = React.memo(function Isla({ unidad }) {
   const ref = React.useRef(null);
@@ -10,7 +11,7 @@ export const Isla = React.memo(function Isla({ unidad }) {
   return (
     <div className="un34p-isla" aria-hidden="true" translate="no" onClick={mece}>
       <span ref={ref}>
-        <img key={unidad} src={`${import.meta.env.BASE_URL}theme/islas/${unidad}.webp`} alt="" width="800" height="800" draggable="false" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
+        <img key={unidad} className={rutaTesoro(unidad) ? "es-tesoro" : undefined} src={rutaTesoro(unidad) || `${import.meta.env.BASE_URL}theme/islas/${unidad}.webp`} alt="" width="800" height="800" draggable="false" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
       </span>
     </div>
   );

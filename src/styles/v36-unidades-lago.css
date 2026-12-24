@@ -39,6 +39,7 @@
 .un34p-isla { position: absolute; z-index: 1; cursor: pointer; }
 .un34p-isla > span { display: block; }
 .un34p-isla img { display: block; width: 100%; height: auto; max-width: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 16px 14px color-mix(in srgb, var(--noche) 45%, transparent)); }
+.un34p-isla img.es-tesoro { scale: .86; }
 
 /* ---------- Las palabras ---------- */
 .un34p-portada { position: relative; z-index: 3; }

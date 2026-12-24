@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -32,10 +33,15 @@ const pwa = VitePWA({
   },
 });
 
+// Unidades que ya tienen su objeto 3D propio (tesoros/N.webp y sus medallones): la lista los usa en cuanto se publican
+const TESOROS = new URL('./public/theme/unidades/tesoros/', import.meta.url);
+const conTesoro = () => (existsSync(TESOROS) ? readdirSync(TESOROS) : []).map((f) => Number(/^(\d+)\.webp$/.exec(f)?.[1])).filter((n) => n && ['pendiente', 'curso', 'hecha'].every((e) => existsSync(new URL(`med/${n}-${e}.webp`, TESOROS))));
+
 // base relativa: la app se sirve en https://sergibauli.github.io/wukong-espanol/ (HashRouter)
 export default defineConfig({
   base: './',
   plugins: [purgaTailwind(), react(), pwa, trozosDatos(), precargaSecciones()],
+  define: { __TESOROS__: JSON.stringify(conTesoro()) },
   build: { chunkSizeWarningLimit: 4000 },
   // Workers como módulos ES (el del Rey Mono en «Palacio de las palabras» importa el léxico bajo demanda)
   worker: { format: 'es' },
