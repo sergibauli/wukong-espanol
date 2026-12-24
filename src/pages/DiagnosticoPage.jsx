@@ -175,7 +175,7 @@ export default function DiagnosticoPage() {
 
   return (
     <LightShell>
-      <div className="de34d" data-fase={fase}>
+      <div className="de34d" data-fase={fase} data-dentro={pregunta || terminado ? "" : undefined}>
         <div className="de34d-obj" ref={refBrujula}>
           <BrujulaNivel nivel={LEVELS.includes(nivelBrujula) ? nivelBrujula : null} modo={terminado ? "fin" : "libre"} alLlegar={() => { medirBrujula(); setClavada(true); }} />
         </div>
@@ -185,7 +185,7 @@ export default function DiagnosticoPage() {
             <h1>¿Cuál es tu nivel?</h1>
             <p className="de34d-sub" lang="zh">5分钟测出你的西班牙语水平</p>
             <p className="de34d-linea">
-              {previo ? <>Tu último resultado fue {previo.nivel}. <Zh>你上次的水平：{previo.nivel}</Zh></> : <>15 preguntas que se adaptan a ti. <Zh>15道题，难度自动调整</Zh></>}
+              {previo ? <>Tu último resultado fue {previo.nivel}. Repetirlo son unos 5 minutos. <Zh>你上次的水平：{previo.nivel}</Zh></> : <>15 preguntas que se adaptan a ti, unos 5 minutos. <Zh>15道题，难度自动调整</Zh></>}
             </p>
             <button type="button" className="de34d-lleno" disabled={!pools} onClick={enPausa ? continuar : empezar}>
               {!pools ? <>Preparando preguntas… <Zh>准备中…</Zh></> : enPausa ? <>Continuar en la {historial.length + 1} de {TOTAL} <Zh>继续测试</Zh></> : <>Empezar el diagnóstico <Zh>开始测试</Zh></>}
@@ -222,9 +222,7 @@ export default function DiagnosticoPage() {
                   {React.createElement(ICONO[pregunta.skill], { size: 18, "aria-hidden": true })}
                   {CORTO[pregunta.skill][0]} <Zh>{CORTO[pregunta.skill][1]}</Zh>
                 </p>
-                <ol className="de34d-escalera" aria-label={`Nivel de la pregunta: ${LEVELS[pregunta.li]} · 本题级别`}>
-                  {LEVELS.map((n, i) => <li key={n} className={i === pregunta.li ? "on" : ""}>{n}</li>)}
-                </ol>
+                <p className="de34d-dificultad">Nivel de la pregunta <Zh>题目难度</Zh> <b translate="no">{LEVELS[pregunta.li]}</b></p>
                 <button type="button" className="de34d-salir" onClick={salir} aria-label="Pausar y salir · 暂停并退出"><XIcon size={22} aria-hidden="true" /></button>
               </div>
               <ol className="de34d-pasos" aria-label={`Pregunta ${historial.length + 1} de ${TOTAL} · 第${historial.length + 1}题，共${TOTAL}题`}>
@@ -242,7 +240,7 @@ export default function DiagnosticoPage() {
                   </button>
                 )}
               </div>
-              <div className="de34d-opciones" key={`o${historial.length}`}>
+              <div className="de34d-opciones" style={{ "--n": pregunta.options.length }} key={`o${historial.length}`}>
                 {pregunta.options.map((opcion, i) => {
                   const estado = elegida == null ? "" : i === pregunta.answer ? "ok" : i === elegida ? "mal" : "off";
                   return (
@@ -286,7 +284,7 @@ export default function DiagnosticoPage() {
             </ul>
             <div className="de34d-acciones">
               <h2>Por dónde empezar <Zh>从这里开始</Zh></h2>
-              {flojas.length > 0 && <p>Refuerza primero: {flojas.map((d) => CORTO[d][0].toLowerCase()).join(" y ")}. <Zh>先加强：{flojas.map((d) => CORTO[d][1]).join("、")}</Zh></p>}
+              {flojas.length === 0 ? <p>Tus tres destrezas están en {global}: sigue las unidades de este nivel en orden. <Zh>三项能力都在{global}，按顺序学习本级单元</Zh></p> : <p>Refuerza primero: {flojas.map((d) => CORTO[d][0].toLowerCase()).join(" y ")}. <Zh>先加强：{flojas.map((d) => CORTO[d][1]).join("、")}</Zh></p>}
               <button type="button" className="de34d-lleno" onClick={() => navigate(`/ruta?nivel=${global}`)}>
                 Empezar en {global} <Zh>从{global}开始</Zh>
                 <ArrowRightIcon size={20} strokeWidth={2.6} aria-hidden="true" />

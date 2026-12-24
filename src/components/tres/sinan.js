@@ -31,8 +31,8 @@ const elipsoide = (x, y, z, a, b, c) => {
   const k0 = Math.sqrt((x / a) ** 2 + (y / b) ** 2 + (z / c) ** 2), k1 = Math.sqrt((x / (a * a)) ** 2 + (y / (b * b)) ** 2 + (z / (c * c)) ** 2);
   return k1 < 1e-6 ? -b : (k0 * (k0 - 1)) / k1;
 };
-const MANGO = 1, LARGO = MANGO - 0.36; // acaba antes de las piedras: visto en perspectiva no tapa ningún rótulo
-const ejeMango = (x) => { const s = Math.max(0, (x - 0.36) / LARGO); return 0.315 + 0.02 * s + 0.075 * s * s; };
+const MANGO = 0.94, LARGO = MANGO - 0.36; // acaba antes de las piedras: visto en perspectiva no tapa ningún rótulo
+const ejeMango = (x) => { const s = Math.max(0, (x - 0.36) / LARGO); return 0.315 + 0.02 * s + 0.035 * s * s; };
 const anchoMango = (x) => { const s = lim((x - 0.36) / LARGO, 0, 1); return 0.185 * (1 - s) ** 2.2 + 0.062 + 0.034 * suave((s - 0.62) / 0.38); };
 const grosorMango = (x) => { const s = lim((x - 0.36) / LARGO, 0, 1); return 0.078 - 0.036 * s; };
 function cuchara(x, y, z) {
@@ -116,8 +116,8 @@ function rotulos(x, U, c) {
   x.textAlign = "center"; x.textBaseline = "middle";
   NIVELES.forEach(([n, zh], i) => {
     const s = [[0, -1], [1, 0], [0, 1], [-1, 0]][i], a = c + s[0] * RT * U, b = c + s[1] * (i % 2 ? 0 : i ? 1.705 : 1.71) * U, d = i % 2 ? 0.115 : 0.1;
-    x.font = `800 ${0.35 * U}px Cinzel, Georgia, serif`; x.fillText(n, a, b - d * U);
-    x.font = `700 ${0.17 * U}px ${KAI}`; x.fillText(zh, a, b + (d + 0.055) * U);
+    x.font = `800 ${0.33 * U}px Cinzel, Georgia, serif`; x.fillText(n, a, b - d * U);
+    x.font = `700 ${0.21 * U}px ${KAI}`; x.fillText(zh, a, b + (i % 2 ? 0.2 : 0.142) * U);
   });
 }
 function dibujarCielo(S) {
@@ -370,7 +370,7 @@ export default async function crearSinan(vista, ini) {
         let f;
         if (modo === "fin" && fase === 1) { f = -C * w; if (meta - a < 0.62) fase = 2; }
         else if (modo === "fin") f = 105 * vuelta(meta - a) - 7.5 * w;
-        else f = 13 * Math.sin(meta - a) - 1.15 * w - Math.sign(w) * 0.1; // la aguja vuelve a su sitio
+        else f = 13 * Math.sin(meta - a) - 1.7 * w - Math.sign(w) * 0.1; // la aguja vuelve a su sitio
         w += f * h; a += w * h;
         if (fase === 2 && Math.abs(vuelta(meta - a)) < 0.03) { fase = 0; caer(); }
       }
