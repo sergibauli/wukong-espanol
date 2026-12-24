@@ -262,3 +262,30 @@ html.ve35-abierta :is(.bottom-nav, .in-mas, .m3-nav) { display: none !important;
 .ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-letra { color: #ffe9b8; } .ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-letra p { color: #fff3d6; } .ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-letra :is(mark, h2 b, h2 strong) { color: #ffc23f; }
 .ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-letra::before { background: radial-gradient(closest-side, rgba(6, 20, 48, .7), rgba(6, 20, 48, .35) 60%, transparent); }
 @container (max-height: 400px) { .ve35[data-modo="movil"] .is-cumbre p + p { display: none; } .ve35[data-modo="movil"] .is-cumbre h2 span span { display: inline; } }
+
+/* Grabar: el valle se apaga y quedan la letra, tu montaña y el tambor */
+.ve35-tablilla, .ve35-leyenda, .ve35-viga, .ve35-pasos, .ve35-seguir, .ve35-grupo { transition: opacity .35s; }
+.ve35.is-grabando:has(.ve35-mundo.is-listo) :is(.ve35-tablilla, .ve35-leyenda, .ve35-pasos, .ve35-seguir, .ve35-grupo, .ve35-mono) { opacity: 0; pointer-events: none; }
+.ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-viga { opacity: .28; }
+.ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-cabeza { filter: brightness(.5) saturate(.85) drop-shadow(0 0 22px rgba(130, 170, 255, .3)); }
+.ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-letra { color: #ffe9b8; } .ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-letra p { color: #fff3d6; } .ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-letra :is(mark, h2 b, h2 strong) { color: #ffc23f; }
+.ve35.is-grabando:has(.ve35-mundo.is-listo) .ve35-letra::before { opacity: 0; }
+.is-grabando .ve35-tambor i { box-shadow: 0 0 0 calc(6px + 26px * var(--voz, 0)) rgba(255, 179, 71, .30), 0 0 60px 10px rgba(255, 150, 50, .55); transition: box-shadow .09s; }
+.is-grabando .ve35-tambor > span b { font-size: 20px; }
+
+/* Final: la sílaba tallada, la noche y una sola decisión */
+.ve35.es-final :is(.ve35-manos, .ve35-pasos, .ve35-seguir, .ve35-leyenda) { opacity: 0; visibility: hidden; }
+.ve35.es-noche:has(.ve35-mundo.is-listo) .ve35-cabeza { opacity: 0; visibility: hidden; transition: opacity .9s, visibility 0s .9s; }
+.ve35.es-noche[data-modo="pc"] .ve35-letra { left: 14cqw; width: 48cqw; top: 6cqh; height: 46cqh; }
+.ve35.es-noche:not([data-modo="pc"]) .ve35-letra { left: 0; width: 100cqw; top: 2cqh; height: 34cqh; }
+.ve35.es-noche[data-modo="pc"] .ve35-montes { left: 10cqw; right: 32cqw; }
+.ve35 .is-cumbre .ve35-fila { flex-wrap: nowrap; } .ve35 .is-cumbre .ve35-boton { white-space: nowrap; }
+
+/* Tableta y móvil: la boca en un medallón de jade, entera, de la nariz a la barbilla */
+.ve35:not([data-modo="pc"]) .ve35-cabeza { aspect-ratio: 1; height: auto; border-radius: 50%; -webkit-mask: none; mask: none; filter: none; overflow: hidden; background: radial-gradient(circle at 60% 40%, #3f7d74, #123f3f 72%); box-shadow: 0 0 0 3px #7a4a14, 0 0 0 8px #e0b04c, 0 0 0 10px #6b3d10, inset 0 0 26px rgba(2, 20, 22, .65), 0 16px 30px rgba(8, 30, 34, .45); }
+.ve35[data-modo="tableta"] .ve35-cabeza { left: 5cqw; top: 3cqh; width: min(42cqw, 40cqh); }
+.ve35[data-modo="movil"] .ve35-cabeza { left: 18px; top: 16px; width: min(46cqw, 31cqh); }
+@container (min-aspect-ratio: 1/1) { .ve35[data-modo="movil"] .ve35-cabeza { left: 16px; top: 14px; width: min(27cqw, 78cqh); height: auto; } }
+.ve35[data-modo="movil"] .ve35-montes { top: 33cqh; } .ve35[data-modo="tableta"] .ve35-montes { top: 45cqh; }
+@container (min-aspect-ratio: 1/1) { .ve35[data-modo="movil"] .ve35-montes { top: 40cqh; } }
+.ve35[data-modo="pc"] .is-cumbre .ve35-boton { flex: 1 1 auto; padding-inline: 10px; font-size: 15px; } .ve35[data-modo="pc"] .is-cumbre .ve35-boton span { font-size: 13px; }
