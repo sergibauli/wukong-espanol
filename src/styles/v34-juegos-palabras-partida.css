@@ -86,3 +86,16 @@ html.jp34-jugando body { padding-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   .jp34-partida *, .jp34-partida *::before, .jp34-partida *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+/* Confirmación (terminar la partida) */
+.jp34-duda { width: min(400px, calc(100% - 32px)); margin: auto; padding: 0; border: 0; border-radius: 22px; color: #3b2416; background: #fbf1dc; box-shadow: 0 0 0 2px #c8961e, 0 30px 80px rgba(0, 0, 0, 0.6); font-family: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; }
+.jp34-duda::backdrop { background: rgba(14, 2, 6, 0.66); }
+.jp34-duda > div { display: grid; gap: 12px; padding: 22px 20px 20px; text-align: center; }
+.jp34-duda h2 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.3; }
+.jp34-duda h2 span, .jp34-duda p span { display: block; color: #8f0c21; font-weight: 600; }
+.jp34-duda h2 span { font-size: 17px; }
+.jp34-duda p { margin: 0 0 4px; font-size: 15px; line-height: 1.45; }
+.jp34-duda button { min-height: 52px; border: 0; border-radius: 14px; font: 700 16px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.jp34-duda__seguir { color: #3b1a10; background: linear-gradient(180deg, #ffe08a, #d9a52e); }
+.jp34-duda__si { color: #8f0c21; background: transparent; box-shadow: inset 0 0 0 1.5px #8f0c21; }
+.jp34-duda button:focus-visible { outline: 3px solid #8f0c21; outline-offset: 2px; }

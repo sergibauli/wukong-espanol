@@ -7,7 +7,7 @@ import { a as palabrasParaJuego } from "../../lib/juegos-utils.js";
 import { useSound } from "../../lib/sound.jsx";
 import { speak } from "../../components/lesson/fx.js";
 import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
-import { MarcoPartida, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
+import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { ObjetoJuego } from "../../components/juegos/tres/index.jsx";
 import { Casillas, Mecha, PergaminoPista, TecladoLetras, soloLetras } from "../../components/juegos/LetrasJuego.jsx";
 import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos } from "../../components/juegos/JuegoFx.jsx";
@@ -147,7 +147,7 @@ export default function AhorcadoPage() {
   const jugando = pantalla === "playing" && estado === "jugando" && !terminado;
   React.useEffect(() => {
     if (!jugando) return undefined;
-    const t = setInterval(() => setSegundos((s) => Math.max(0, s - 1)), 1000);
+    const t = setInterval(() => !enPausa() && setSegundos((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(t);
   }, [jugando, n]);
   React.useEffect(() => {
@@ -219,7 +219,7 @@ export default function AhorcadoPage() {
         { icono: <FlameIcon size={17} />, valor: racha, es: "Racha", zh: "连胜", tono: "jade" },
         { icono: <TrophyIcon size={17} />, valor: `${Math.min(n + 1, ronda.length)}/${ronda.length}`, es: "Palabra", zh: "词", tono: "tinta" },
       ]}
-      acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: terminar, disabled: terminado }]}
+      acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: terminar, disabled: terminado, confirmar: true }]}
     >
       <div className="jp34-letras jp34-ah" data-estado={estado}>
         <div className="jp34-letras__objeto">

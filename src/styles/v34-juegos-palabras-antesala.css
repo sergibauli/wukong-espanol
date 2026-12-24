@@ -157,8 +157,14 @@ main.game-bg .jp34-ante .jp34-unidad__sello { color: #fff4d2; }
 @media (orientation: landscape) and (max-height: 520px) {
   .jp34-ante { --abajo: 0px; min-height: 320px; }
   .jp34-ante__datos { gap: 8px; margin: 0; }
-  .jp34-ante__desc, .jp34-ante__meta { display: none; }
+  .jp34-ante__desc { display: none; }
+  .jp34-ante__meta { margin: 0; font-size: 13px; }
   .jp34-ante h1 { font-size: 24px; }
+  .jp34-unidad { padding-block: 6px; }
+  .jp34-unidad :is(small, b, i) { white-space: normal; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: none; }
+  .jp34-unidad b { font-size: 15px; line-height: 1.25; }
+  .jp34-unidad i { font-size: 13px; }
+  .jp34-unidad__cambiar > span { position: absolute; clip-path: inset(50%); }
   .jp34-jugar { min-height: 50px; }
   html.jp34-antesala body .light-page.light-page .light-top { display: none !important; } /* modern.css la fuerza con !important */
 }

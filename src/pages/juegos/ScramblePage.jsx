@@ -8,7 +8,7 @@ import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx
 import { useSound } from "../../lib/sound.jsx";
 import { speak } from "../../components/lesson/fx.js";
 import { addXp } from "../../lib/gamification.js";
-import { MarcoPartida, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
+import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { soloLetras } from "../../components/juegos/LetrasJuego.jsx";
 import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
 import "../../styles/v34-juegos-palabras-letras.css";
@@ -121,7 +121,7 @@ export default function ScramblePage() {
   // Reloj: corre mientras se juega
   React.useEffect(() => {
     if (pantalla !== "playing" || fase === "won") return undefined;
-    const reloj = setInterval(() => setSegundos((s) => s + 1), 1000);
+    const reloj = setInterval(() => !enPausa() && setSegundos((s) => s + 1), 1000);
     return () => clearInterval(reloj);
   }, [pantalla, fase]);
 
@@ -287,7 +287,7 @@ export default function ScramblePage() {
         { icono: <StarIcon size={17} />, valor: `${Math.min(indice + 1, total)}/${total}`, es: "Palabra", zh: "词", tono: "jade" },
         { icono: <TimerIcon size={17} />, valor: formatoTiempo(segundos), es: "Tiempo", zh: "时间", tono: "tinta" },
       ]}
-      acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: () => (playClick(), terminar()), disabled: fase === "won" }]}
+      acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: () => (playClick(), terminar()), disabled: fase === "won", confirmar: true }]}
     >
       <div className="jp34-imp" data-fase={fase} style={{ "--n": largo }}>
         <div className="jp34-imp__hoja" key={`h${indice}`}>

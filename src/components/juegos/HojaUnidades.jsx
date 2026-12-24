@@ -24,6 +24,12 @@ export function HojaUnidades({ abierta, onCerrar, actual = null, onElegir, onTod
     setNivel(nivelActual);
     setBusqueda("");
   }, [abierta, nivelActual]);
+  // Al cerrar, el foco vuelve al botón que la abrió
+  React.useLayoutEffect(() => {
+    if (!abierta) return undefined;
+    const antes = document.activeElement;
+    return () => setTimeout(() => antes?.isConnected && antes.focus?.({ preventScroll: true }), 0);
+  }, [abierta]);
   // Se abre con la unidad actual a la vista y, con teclado, con el foco en ella
   React.useEffect(() => {
     if (!abierta) return undefined;

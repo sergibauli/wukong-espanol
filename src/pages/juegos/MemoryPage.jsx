@@ -7,7 +7,7 @@ import { a as palabrasParaJuego } from "../../lib/juegos-utils.js";
 import { useSound } from "../../lib/sound.jsx";
 import { speak } from "../../components/lesson/fx.js";
 import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
-import { MarcoPartida, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
+import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx } from "../../components/juegos/JuegoFx.jsx";
 import "../../styles/v34-juegos-palabras-memory.css";
 
@@ -116,7 +116,7 @@ export default function MemoryPage() {
 
   React.useEffect(() => {
     if (!enMarcha) return undefined;
-    const t = setInterval(() => setSegundos((s) => s + 1), 1000);
+    const t = setInterval(() => !enPausa() && setSegundos((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, [enMarcha]);
 

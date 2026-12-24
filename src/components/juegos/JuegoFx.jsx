@@ -341,7 +341,12 @@ export function PantallaFinal({ estrellas = 0, sello = "胜", titulo, tituloZh, 
       f[e.shiftKey ? f.length - 1 : 0]?.focus();
     }
   };
-  const fallos = repaso.filter((x) => !x.ok).length;
+  // Cada palabra: ok · conFallos (completada, pero con errores) · sinJugar (no salió) · y el resto, fallada
+  const tipo = (x) => (x.sinJugar ? "nada" : x.ok ? "ok" : x.conFallos ? "medio" : "mal");
+  const orden = { mal: 0, medio: 1, ok: 2, nada: 3 };
+  const fallos = repaso.filter((x) => tipo(x) === "mal" || tipo(x) === "medio").length;
+  const sinJugar = repaso.filter((x) => x.sinJugar).length;
+  const resumen = [fallos ? `${fallos} para repasar · ${fallos} 个待复习` : sinJugar < repaso.length && "Todo bien · 全对", sinJugar > 0 && `${sinJugar} sin jugar · ${sinJugar} 个未玩`].filter(Boolean);
   return createPortal(
     <div className={`jp34-fin jp34-fin--${n} gm-no-adapt`} role="dialog" aria-modal="true" aria-labelledby="jp34-fin-titulo" ref={dialogoRef} onKeyDown={teclas}>
       <div className={`jp34-fin__hoja${repaso.length ? "" : " jp34-fin__hoja--corta"}`}>
@@ -374,13 +379,13 @@ export function PantallaFinal({ estrellas = 0, sello = "胜", titulo, tituloZh, 
         {repaso.length > 0 && (
           <section className="jp34-fin__repaso">
             <h3>
-              Palabras de la partida · 本局单词 <span>{fallos ? `${fallos} para repasar · ${fallos} 个待复习` : "Todo bien · 全对"}</span>
+              Palabras de la partida · 本局单词 {resumen.map((r) => <span key={r}>{r}</span>)}
             </h3>
             <ul>
-              {[...repaso].sort((a, b) => Number(a.ok) - Number(b.ok)).map((x, i) => (
+              {[...repaso].sort((a, b) => orden[tipo(a)] - orden[tipo(b)]).map((x, i) => (
                 <li key={`${x.es}-${i}`}>
-                  <button type="button" className={x.ok ? "is-ok" : "is-mal"} onClick={() => speak(x.es, 0.85)} aria-label={`${x.es}, ${x.zh}. ${x.ok ? "Bien · 对" : "Repasar · 复习"}. Escuchar · 听`}>
-                    <span className="jp34-fin__marca" aria-hidden="true">{x.ok ? <CheckIcon size={16} strokeWidth={3} /> : <XIcon size={16} strokeWidth={3} />}</span>
+                  <button type="button" className={`is-${tipo(x)}`} onClick={() => speak(x.es, 0.85)} aria-label={`${x.es}, ${x.zh}. ${{ ok: "Bien · 对", medio: "Completada con fallos · 有错", mal: "Repasar · 复习", nada: "Sin jugar · 未玩" }[tipo(x)]}. Escuchar · 听`}>
+                    <span className="jp34-fin__marca" aria-hidden="true">{x.sinJugar ? null : x.ok || x.conFallos ? <CheckIcon size={16} strokeWidth={3} /> : <XIcon size={16} strokeWidth={3} />}</span>
                     <b lang="es">{x.es}</b>
                     <i lang="zh-CN" translate="no">{x.zh}</i>
                     <Volume2Icon size={18} aria-hidden="true" />

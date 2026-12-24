@@ -8,7 +8,7 @@ import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx
 import { useSound } from "../../lib/sound.jsx";
 import { addXp } from "../../lib/gamification.js";
 import { speak } from "../../components/lesson/fx.js";
-import { MarcoPartida, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
+import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { ObjetoJuego } from "../../components/juegos/tres/index.jsx";
 import { Casillas, Mecha, PergaminoPista, TecladoLetras, soloLetras } from "../../components/juegos/LetrasJuego.jsx";
 import { FocosEscenario, useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
@@ -53,8 +53,8 @@ export default function RuletaPage() {
     const hechas = completadas.size;
     if (hechas) addXp(hechas * 2);
     // Las que no se completaron también van al repaso
-    setResultados((r) => [...r, ...palabras.filter((x) => !completadas.has(x.word)).map((x) => ({ es: x.es, zh: x.hintCn, ok: false }))]);
-  }, [completadas, palabras, playWin]);
+    setResultados((r) => [...r, ...palabras.filter((x) => !completadas.has(x.word)).map((x) => ({ es: x.es, zh: x.hintCn, ok: false, sinJugar: x.word !== actual?.word }))]);
+  }, [completadas, palabras, actual, playWin]);
 
   React.useEffect(() => {
     if (pantalla === "playing" && total > 0 && pendientes.length === 0 && !terminado) {
@@ -68,6 +68,7 @@ export default function RuletaPage() {
   React.useEffect(() => {
     if (pantalla !== "playing" || !actual || completadas.has(actual.word) || terminado) return undefined;
     relojRef.current = setInterval(() => {
+      if (enPausa()) return;
       setSegundos((s) => {
         if (s <= 1) {
           const ocultas = actual.word.split("").filter((letra) => !probadas.has(letra));
@@ -214,7 +215,7 @@ export default function RuletaPage() {
       setCompletadas((c) => new Set(c).add(actual.word));
       setPuntos((p) => p + 50 + Math.floor((segundos / tiempoMax) * 50));
       setRacha(0);
-      setResultados((r) => [...r, { es: actual.es, zh: actual.hintCn, ok: fallosPalabra === 0 }]);
+      setResultados((r) => [...r, { es: actual.es, zh: actual.hintCn, ok: fallosPalabra === 0, conFallos: fallosPalabra > 0 }]);
       fx.acierto({ decir: false, desde: panelRef.current });
       setTimeout(() => speak(actual.es, 0.9), 700);
       const hechas = completadas.size + 1;
@@ -249,7 +250,7 @@ export default function RuletaPage() {
         { icono: <TrophyIcon size={17} />, valor: `${completadas.size}/${total}`, es: "Palabras", zh: "词", tono: "jade" },
         { icono: <CrownIcon size={17} />, valor: nivel, es: "Nivel", zh: "级", tono: "tinta" },
       ]}
-      acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: () => (playClick(), terminar()), disabled: terminado }]}
+      acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: () => (playClick(), terminar()), disabled: terminado, confirmar: true }]}
     >
       <div className="jp34-letras jp34-rl" data-fase={fase}>
         <div className="jp34-letras__objeto">
