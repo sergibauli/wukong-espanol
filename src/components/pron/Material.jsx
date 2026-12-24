@@ -3,24 +3,17 @@ import * as React from "react";
 import { HeartIcon, MicIcon, SnailIcon, Volume2Icon } from "lucide-react";
 import { useFavorites } from "../../lib/favorites.js";
 import { materialDe, cargarSilabas, silabasCargadas } from "./datos.js";
-import { ARTICULACION } from "./articulacion.js";
-import { salaDeFamilia } from "./salas.js";
+import { coincide, entendidas } from "./oido.js";
 import { Sello } from "./Sello.jsx";
-import { normalizar, Resaltar } from "./textos.jsx";
+import { Resaltar } from "./textos.jsx";
 
 const PESTANAS = [["palabras", "Palabras", "单词"], ["frases", "Frases", "句子"], ["textos", "Textos", "短文"], ["consejo", "Consejo", "要诀"]];
 
 export function Consejo({ familia }) {
-  const sala = salaDeFamilia(familia.id), nota = ARTICULACION[familia.id]?.nota;
   return (
     <div className="vz34-pr-consejo">
-      <p>
-        {familia.pista || sala.pista} {nota?.[0]}
-      </p>
-      <p lang="zh-Hans">
-        {familia.consejoZh || sala.pistaZh}
-        {nota?.[1]}
-      </p>
+      <p>{familia.pista}</p>
+      <p lang="zh-Hans">{familia.consejoZh}</p>
     </div>
   );
 }
@@ -86,11 +79,9 @@ function Lista({ tipo, items, silaba, voz, perfectas, perfecta }) {
     setEscuchando(objetivo);
     setResultado((r) => ({ ...r, [objetivo]: undefined }));
     rec.onresult = (evento) => {
-      const meta = normalizar(objetivo);
-      const alternativas = [...evento.results[0]].map((alt) => normalizar(alt.transcript));
-      const bien = alternativas.some((oido) => oido && (oido.includes(meta) || meta.includes(oido)));
-      setResultado((r) => ({ ...r, [objetivo]: { estado: bien ? "ok" : "mal", oido: evento.results[0][0].transcript } }));
-      if (bien) perfecta(objetivo);
+      const { ok, oido } = coincide([...evento.results[0]].map((a) => a.transcript), objetivo);
+      setResultado((r) => ({ ...r, [objetivo]: { estado: ok ? "ok" : "mal", oido } }));
+      if (ok) perfecta(objetivo);
     };
     rec.onerror = (e) => {
       if (e?.error === "no-speech") setResultado((r) => ({ ...r, [objetivo]: { estado: "mal", oido: "" } }));
@@ -113,7 +104,7 @@ function Lista({ tipo, items, silaba, voz, perfectas, perfecta }) {
             <button type="button" className="vz34-pr-oir" onClick={() => voz.hablar(es, 0.9)} aria-label={`Escuchar «${es}» · 听`}>
               <Volume2Icon size={18} aria-hidden="true" />
               <span>
-                <b>
+                <b lang="es">
                   <Resaltar texto={es} silaba={silaba.s} />
                 </b>
                 <small lang="zh-Hans">{zh}</small>
@@ -143,7 +134,9 @@ function Lista({ tipo, items, silaba, voz, perfectas, perfecta }) {
                     ? "¡Perfecto! · 太棒了！"
                     : r.estado === "mal"
                       ? r.oido
-                        ? `Te he oído «${r.oido}». ¡Otra vez! · 再试一次`
+                        ? tipo === "palabras"
+                          ? `Te he oído «${r.oido}». ¡Otra vez! · 再试一次`
+                          : `He entendido ${entendidas(r.oido, es).join(" de ")} palabras: «${r.oido}» · 识别出 ${entendidas(r.oido, es).join("/")} 个词，再试一次`
                         : "No te he oído. ¡Otra vez! · 没听清，再试一次"
                       : "Usa Chrome o Edge para el reconocimiento de voz · 请用 Chrome 或 Edge 进行语音识别"}
               </p>

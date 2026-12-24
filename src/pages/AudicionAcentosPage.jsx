@@ -27,8 +27,23 @@ const NIVELES = ["A2", "B1", "B2"];
 const MAX = 2;
 const programaDe = (nivel, emisora) => DIALOGOS.find((d) => d.nivel === nivel && d.acento === ACENTOS[emisora]);
 
+// Las tres preguntas a la vez solo si caben enteras; si no, de una en una con pestañas
+const AMPLIO = "(min-width: 1280px) and (min-height: 880px)";
+function useAmplio() {
+  return React.useSyncExternalStore(
+    (f) => {
+      const q = window.matchMedia(AMPLIO);
+      q.addEventListener?.("change", f);
+      return () => q.removeEventListener?.("change", f);
+    },
+    () => window.matchMedia(AMPLIO).matches,
+  );
+}
+
 export default function AudicionAcentosPage() {
   const modo = useModo();
+  const amplio = useAmplio();
+  const una = modo === "movil" || (modo === "pc" && !amplio);
   const [nivel, setNivel] = React.useState("A2");
   const [emisora, setEmisora] = React.useState(0);
   const [abierto, setAbierto] = React.useState(false);
@@ -40,6 +55,8 @@ export default function AudicionAcentosPage() {
   const [vista, setVista] = React.useState("resp"); // tras corregir: "resp" | "texto"
   const [hechos, setHechos] = React.useState({}); // aciertos de esta visita
   const raiz = React.useRef(null);
+  const mapa = React.useRef(null); // qué pieza de la radio hay en cada punto (lo pone la escena 3D)
+  const foco = React.useRef(""); // a dónde va el foco cuando cambia lo que hay en pantalla
   const d = programaDe(nivel, emisora);
   useAltoUtil(raiz);
 
@@ -74,8 +91,10 @@ export default function AudicionAcentosPage() {
     tocar();
   };
   const corregir = () => {
+    foco.current = ".vz34-au-nota p";
     setCorregido(true);
     setVista("resp");
+    setPregunta(Math.max(0, d.preguntas.findIndex((q, i) => resp[i] !== q.correcta))); // se abre por el primer fallo
     d.preguntas.forEach((q, i) => recordAnswer({ skill: "audicion", level: d.nivel, ok: resp[i] === q.correcta, src: `audición ${d.acento}`, error: { prompt: q.pregunta, given: q.opciones[resp[i]], correct: q.opciones[q.correcta], options: q.opciones, answer: q.correcta, type: "choice" } }));
     setHechos((h) => ({ ...h, [d.id]: d.preguntas.filter((q, i) => resp[i] === q.correcta).length }));
   };
@@ -89,16 +108,19 @@ export default function AudicionAcentosPage() {
   };
   const cerrar = () => {
     limpiar();
+    foco.current = ".is-grande";
     setAbierto(false);
   };
   useCapaAtras(abierto, cerrar);
   const encender = () => {
+    foco.current = "h1";
     setAbierto(true);
     escuchar();
   };
   const siguiente = () => {
     // la emisora de al lado y, tras la última, la banda siguiente
     limpiar();
+    foco.current = ".is-grande";
     setAbierto(false);
     if (emisora < 2) setEmisora(emisora + 1);
     else {
@@ -107,13 +129,33 @@ export default function AudicionAcentosPage() {
     }
   };
   const sintonizar = (n) => setEmisora((e) => Math.max(0, Math.min(2, e + n)));
-  // Tocar la esfera lleva la aguja a la ciudad tocada
+  // Cada pieza de la radio hace lo suyo: la esfera sintoniza, el mando derecho cambia de nivel y la rejilla escucha
   const tocarRadio = (e) => {
     if (abierto) return void ((linea >= 0 || vez < MAX || corregido) && escuchar());
-    if (!e.clientX && !e.clientY) return encender(); // teclado
+    if (!e.detail) return encender(); // teclado
     const r = e.currentTarget.getBoundingClientRect();
-    if ((e.clientY - r.top) / r.height < 0.55) setEmisora(Math.max(0, Math.min(2, Math.floor(((e.clientX - r.left) / r.width) * 3))));
+    let z = mapa.current?.((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    if (!mapa.current) {
+      // sin WebGL: la ciudad escrita más cerca
+      const lejos = [...e.currentTarget.querySelectorAll(".vz34-radio-plana > span")].map((s) => Math.abs(s.getBoundingClientRect().left + s.offsetWidth / 2 - e.clientX));
+      z = { emisora: lejos.indexOf(Math.min(...lejos)) };
+    }
+    if (z?.rejilla) encender();
+    else if (z?.banda !== undefined) setNivel(NIVELES[z.banda]);
+    else if (z?.emisora >= 0) setEmisora(z.emisora);
   };
+  React.useEffect(() => {
+    const quien = foco.current;
+    foco.current = "";
+    if (quien) raiz.current?.querySelector(quien)?.focus({ preventScroll: true });
+  }, [abierto, corregido, pregunta]);
+  const preguntas = React.useRef(null);
+  const sitio = React.useRef(0);
+  sitio.current = abierto && !corregido ? pregunta : -1;
+  React.useLayoutEffect(() => {
+    const caja = preguntas.current;
+    if (corregido && caja && !una) caja.scrollTop = pregunta ? caja.children[pregunta].offsetTop - caja.offsetTop - 8 : 0;
+  }, [corregido]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const texto = React.useRef(null);
   React.useEffect(() => {
@@ -127,7 +169,12 @@ export default function AudicionAcentosPage() {
   const habla = sonando ? d.lineas[linea].quien : null;
   const contestar = (i, k) => {
     setResp((r) => ({ ...r, [i]: k }));
-    if (modo === "movil" && resp[i] === undefined && i < d.preguntas.length - 1) setTimeout(() => setPregunta((p) => (p === i ? i + 1 : p)), 320);
+    if (una && resp[i] === undefined && i < d.preguntas.length - 1)
+      setTimeout(() => {
+        if (sitio.current !== i) return; // ya ha cambiado de pregunta por su cuenta
+        foco.current = `fieldset:nth-of-type(${i + 2}) .vz34-au-op`;
+        setPregunta(i + 1);
+      }, 320);
   };
   const dedo = React.useRef(null);
   const deslizar = {
@@ -135,7 +182,7 @@ export default function AudicionAcentosPage() {
     onTouchEnd: (e) => {
       const dx = e.changedTouches[0].clientX - dedo.current[0];
       const dy = e.changedTouches[0].clientY - dedo.current[1];
-      if (modo === "movil" && Math.abs(dx) > 56 && Math.abs(dx) > 1.8 * Math.abs(dy)) setPregunta((p) => Math.max(0, Math.min(d.preguntas.length - 1, p + (dx < 0 ? 1 : -1))));
+      if (una && Math.abs(dx) > 56 && Math.abs(dx) > 1.8 * Math.abs(dy)) setPregunta((p) => Math.max(0, Math.min(d.preguntas.length - 1, p + (dx < 0 ? 1 : -1))));
     },
   };
 
@@ -151,10 +198,10 @@ export default function AudicionAcentosPage() {
 
   return (
     <LightShell>
-      <div ref={raiz} className={`vz34-au gm-no-adapt${abierto ? " is-abierto" : ""}${corregido ? " is-corregido" : ""}`} data-modo={modo}>
+      <div ref={raiz} className={`vz34-au gm-no-adapt${abierto ? " is-abierto" : ""}${una ? " is-una" : ""}${corregido ? " is-corregido" : ""}`} data-modo={modo}>
         <span className="vz34-au-sala" aria-hidden="true" />
         <div className="vz34-au-radio">
-          <Radio3D emisora={emisora} banda={NIVELES.indexOf(nivel)} sonando={sonando} onPasar={abierto ? undefined : sintonizar} onPulsar={tocarRadio} />
+          <Radio3D emisora={emisora} banda={NIVELES.indexOf(nivel)} sonando={sonando} mapa={mapa} onPasar={abierto ? undefined : sintonizar} onPulsar={tocarRadio} />
         </div>
 
         {!abierto ? (
@@ -173,15 +220,15 @@ export default function AudicionAcentosPage() {
             <div key={d.id} className="vz34-au-ficha" aria-live="polite">
               <h2>
                 {d.titulo} <span lang="zh-Hans">{d.tituloZh}</span>
+                {hechos[d.id] !== undefined && (
+                  <b className="vz34-au-hecho" aria-label={`${hechos[d.id]} de ${d.preguntas.length} correctas · 正确 ${hechos[d.id]}/${d.preguntas.length}`}>
+                    <CheckIcon size={17} strokeWidth={3} aria-hidden="true" /> {hechos[d.id]}/{d.preguntas.length}
+                  </b>
+                )}
               </h2>
               <p>
                 {d.contexto} <span lang="zh-Hans">{d.contextoZh}</span>
               </p>
-              {hechos[d.id] !== undefined && (
-                <b className="vz34-au-hecho">
-                  <CheckIcon size={17} aria-hidden="true" /> {hechos[d.id]}/{d.preguntas.length} correctas · 正确
-                </b>
-              )}
             </div>
             <button type="button" className="vz34-au-oro is-grande" onClick={encender}>
               <PlayIcon size={21} fill="currentColor" aria-hidden="true" /> Escuchar · 播放
@@ -194,7 +241,7 @@ export default function AudicionAcentosPage() {
                 <button type="button" className="vz34-au-volver" onClick={cerrar} aria-label="Todos los programas · 全部节目">
                   <XIcon size={22} aria-hidden="true" />
                 </button>
-                <h1>
+                <h1 tabIndex={-1}>
                   {d.titulo} <span lang="zh-Hans">{d.tituloZh}</span>
                 </h1>
                 <span className="vz34-au-veces">
@@ -218,7 +265,7 @@ export default function AudicionAcentosPage() {
             <section className="vz34-au-panel" aria-label="Preguntas · 问题">
               {corregido && (
                 <div className="vz34-au-nota">
-                  <p role="status">
+                  <p role="status" tabIndex={-1}>
                     <b>
                       {aciertos}/{d.preguntas.length}
                     </b>{" "}
@@ -252,20 +299,21 @@ export default function AudicionAcentosPage() {
                 </ol>
               ) : (
                 <>
-                  {modo === "movil" && (
+                  {una && (
                     <div className="vz34-au-pasos" role="tablist" aria-label="Preguntas · 问题">
                       {d.preguntas.map((q, i) => (
-                        <button key={i} type="button" role="tab" aria-selected={pregunta === i} aria-label={`Pregunta ${i + 1} · 第 ${i + 1} 题`} className={corregido ? (resp[i] === q.correcta ? "is-bien" : "is-mal") : resp[i] !== undefined ? "is-hecha" : ""} onClick={() => setPregunta(i)}>
+                        <button key={i} type="button" role="tab" aria-selected={pregunta === i} aria-label={`Pregunta ${i + 1}${corregido ? (resp[i] === q.correcta ? ", correcta" : ", incorrecta") : ""} · 第 ${i + 1} 题${corregido ? (resp[i] === q.correcta ? "，正确" : "，错误") : ""}`} className={corregido ? (resp[i] === q.correcta ? "is-bien" : "is-mal") : resp[i] !== undefined ? "is-hecha" : ""} onClick={() => setPregunta(i)}>
                           {i + 1}
+                          {corregido && (resp[i] === q.correcta ? <CheckIcon size={18} strokeWidth={3} aria-hidden="true" /> : <XIcon size={18} strokeWidth={3} aria-hidden="true" />)}
                         </button>
                       ))}
                     </div>
                   )}
-                  <div className="vz34-au-preguntas" style={{ "--p": pregunta }} {...deslizar}>
+                  <div ref={preguntas} className="vz34-au-preguntas" style={{ "--p": pregunta }} {...deslizar}>
                     {d.preguntas.map((q, i) => (
-                      <fieldset key={i} disabled={modo === "movil" && i !== pregunta}>
+                      <fieldset key={i} disabled={una && i !== pregunta}>
                         <legend>
-                          {modo !== "movil" && `${i + 1}. `}
+                          {!una && `${i + 1}. `}
                           {q.pregunta} <span lang="zh-Hans">{q.preguntaZh}</span>
                         </legend>
                         {q.opciones.map((o, k) => {

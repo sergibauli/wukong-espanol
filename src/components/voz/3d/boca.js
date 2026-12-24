@@ -490,7 +490,7 @@ export default async function crearBoca(vista, ini) {
   /* ---------- Estado ---------- */
   const post = posturaVacia(), prev = posturaVacia();
   let v = ini, modo = "reposo", t = 0, par, sonidos, toma = ini.toma, espera = 0, estado = null, momento = "", vocalFija = false, repetir = false, sonado = false, voz = 0, presentada = false;
-  let entra = quieto || ini.entrada === "nada" ? DUR : 0.35, fase = 0, amp = 0, luzP = 0, luzG = 0, soltar = 0, reloj = 0, rutas = null;
+  let entra = quieto || ini.entrada === "nada" ? DUR : 0.6, fase = 0, amp = 0, luzP = 0, luzG = 0, soltar = 0, reloj = 0, rutas = null;
   const yaw = { x: 0, v: 0 }, vuelta = { x: 0, v: 0 }, alza = { x: 0, v: 0 }, zoom = { x: 0, v: 0 }, foco = [6.5, 0];
   let ix = 0, iy = 0, cogida = false, asp = 1.2, libre = 0;
   const avisa = (m2) => { if (m2 !== momento) { momento = m2; vista.alPasar({ momento: m2 }); } };
@@ -610,7 +610,7 @@ export default async function crearBoca(vista, ini) {
 
   function encuadrar() {
     // lo que hay que ver, en unidades: el busto entero o de la nariz a la garganta, con sitio para el aire
-    const A = { x: 4.2, y: 2.2, w: 27, h: 36.5 }, busto = v.plano === "busto", C = busto ? { x: 5.9, y: 1.6, w: 27.5, h: 28.5 } : { x: 8.0, y: 0.2, w: 21, h: 17.6 };
+    const A = { x: 4.2, y: 2.2, w: 27, h: 36.5 }, busto = v.plano === "busto", C = busto ? { x: 7.6, y: 1.6, w: 27.5, h: 28.5 } : { x: 9.0, y: 0.2, w: 21, h: 17.6 } /* la cara acaba antes del 64 % del ancho: el resto es de la sílaba */;
     const alto = (q) => Math.max(q.h, q.w / asp), e = suave(tramo(entra, 1.15, 2.6)), z = zoom.x * 0.85, tan = Math.tan((camara.fov * Math.PI) / 360);
     const h = mezcla(alto(A), alto(C), e) * (1 - (busto ? 0.42 : 0.3) * zoom.x), cx = mezcla(mezcla(A.x, C.x, e), foco[0], z), cy = mezcla(mezcla(A.y, C.y, e), foco[1], z), D = h / 2 / tan, al = 0.1 + alza.x;
     camara.position.set(cx, cy + Math.sin(al) * D, Math.cos(al) * D);
@@ -662,7 +662,7 @@ export default async function crearBoca(vista, ini) {
       vivo = avanzar(dt) || vivo;
       moldear();
       const e = estado, f = e.fonema, act = modo !== "reposo" && !e.pasado, cerca = modo === "lento" && !e.pasado && f.toca && f.aire !== "libre";
-      if (cerca) { const q = zoom.x < 0.02 ? 1 : Math.min(1, dt * 5); foco[0] = mezcla(foco[0], 7 + f.toca[0] * 0.22, q); foco[1] = mezcla(foco[1], f.toca[1] * 0.6 - 0.7, q); }
+      if (cerca) { const q = zoom.x < 0.02 ? 1 : Math.min(1, dt * 5); foco[0] = mezcla(foco[0], (v.plano === "busto" ? 8 : 8.4) + f.toca[0] * 0.2, q); foco[1] = mezcla(foco[1], f.toca[1] * 0.6 - 0.7, q); }
       if (!quieto) {
         vivo = muelle(zoom, cerca ? 1 : modo === "lento" && act ? 0.18 : 0, dt, 13, 7.2) || vivo;
         if (cogida) vivo = true;

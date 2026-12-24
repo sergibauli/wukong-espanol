@@ -91,16 +91,16 @@ export const FONEMAS = {
 };
 
 /* ---------- Las 22 familias: rótulos y secuencia ---------- */
-const lugar = { labios: ["Labio con labio", "双唇"], labiodental: ["Labio con dientes", "上齿与下唇"], dental: ["Lengua con dientes", "舌尖抵上齿背"], inter: ["Lengua entre los dientes", "舌尖在上下齿间"], alveolar: ["Lengua detrás de los dientes", "舌尖对上齿龈"], palatal: ["Lengua con el paladar", "舌面抵硬腭"], velar: ["Fondo de la lengua", "舌根对软腭"], vocal: ["Sin consonante", "只发元音"] };
+const lugar = { labios: ["Labio con labio", "双唇"], labiodental: ["Labio con dientes", "上齿与下唇"], dental: ["Lengua con dientes", "舌尖抵上齿背"], inter: ["Lengua entre los dientes", "舌尖在上下齿间"], alveolar: ["Lengua con la encía", "舌尖对上齿龈"], palatal: ["Lengua con el paladar", "舌面抵硬腭"], velar: ["Fondo de la lengua", "舌根对软腭"], vocal: ["Sin consonante", "只发元音"] };
 const modo = { explosion: ["cierra y suelta", "闭合后爆破"], roce: ["el aire roza", "气流摩擦"], nariz: ["sale por la nariz", "气流从鼻腔出"], lados: ["sale por los lados", "气流从舌两侧出"], toque: ["un solo golpe", "弹一下"], vibra: ["golpea varias veces", "连续颤动"], africada: ["cierra y luego roza", "先闭合再摩擦"], ks: ["primero k, luego s", "先k后s"], muda: ["la h no suena", "h不发音"] };
-const F = (c, l, m, nota) => ({ c, lugar: lugar[l], modo: modo[m], nota });
+const F = (c, l, m) => ({ c, lugar: lugar[l], modo: modo[m] });
 export const ARTICULACION = {
-  b: F(["b"], "labios", "explosion", ["Entre vocales, los labios solo se acercan.", "在元音之间，双唇只靠近，不闭合。"]),
-  v: F(["b"], "labios", "explosion", ["La v suena igual que la b: los dientes no tocan el labio.", "v与b同音：上齿不碰下唇。"]),
-  p: F(["p"], "labios", "explosion", ["Sin soplo de aire detrás.", "不送气。"]),
+  b: F(["b"], "labios", "explosion"),
+  v: F(["b"], "labios", "explosion"),
+  p: F(["p"], "labios", "explosion"),
   f: F(["f"], "labiodental", "roce"),
-  t: F(["t"], "dental", "explosion", ["Sin soplo de aire detrás.", "不送气。"]),
-  d: F(["d"], "dental", "explosion", ["Entre vocales se afloja: la lengua no llega a cerrar.", "在元音之间变轻，舌尖不完全闭合。"]),
+  t: F(["t"], "dental", "explosion"),
+  d: F(["d"], "dental", "explosion"),
   s: F(["s"], "alveolar", "roce"),
   z: F(["θ"], "inter", "roce"),
   "ce-ci-z": F(["θ"], "inter", "roce"),
@@ -110,8 +110,8 @@ export const ARTICULACION = {
   m: F(["m"], "labios", "nariz"),
   n: F(["n"], "alveolar", "nariz"),
   ñ: F(["ɲ"], "palatal", "nariz"),
-  "c-qu": F(["k"], "velar", "explosion", ["Sin soplo de aire detrás.", "不送气。"]),
-  "g-gu": F(["g"], "velar", "explosion", ["Entre vocales se afloja.", "在元音之间变轻。"]),
+  "c-qu": F(["k"], "velar", "explosion"),
+  "g-gu": F(["g"], "velar", "explosion"),
   "ge-gi-j": F(["x"], "velar", "roce"),
   x: F(["k", "s"], "velar", "ks"),
   l: F(["l"], "alveolar", "lados"),
@@ -127,9 +127,9 @@ const sinTilde = (t) => String(t).toLowerCase().replace(/ñ/g, "\u0001").normali
 export function sonidosDe(texto) {
   const t = sinTilde(texto), o = [];
   const vocal = (c) => c !== undefined && "aeiou".includes(c);
-  const flojo = () => o.length && !"_mnɲl".includes(o[o.length - 1]); // tras vocal o consonante no nasal, b d g se aflojan
+  const flojo = () => o.length && !"_mnɲ".includes(o[o.length - 1]); // b y g solo cierran al empezar o tras nasal («alba» y «algo» se aflojan)
   for (let i = 0; i < t.length; i++) {
-    const c = t[i], s = t[i + 1];
+    const c = t[i], s = t[i + 1], empieza = !/[a-zñ\u0002]/.test(t[i - 1] || ""); // primera letra de la palabra
     if (vocal(c)) o.push(c);
     else if (c === "y") o.push(vocal(s) ? "ʝ" : "i");
     else if (c === "c") { if (s === "h") { o.push("ʧ"); i++; } else o.push(s === "e" || s === "i" ? "θ" : "k"); }
@@ -138,10 +138,14 @@ export function sonidosDe(texto) {
       if (s === "e" || s === "i") o.push("x");
       else { o.push(flojo() ? "ɣ" : "g"); if (s === "u" && (t[i + 2] === "e" || t[i + 2] === "i")) i++; }
     } else if (c === "l") { if (s === "l") { o.push("ʝ"); i++; } else o.push("l"); }
-    else if (c === "r") { if (s === "r") { o.push("r"); i++; } else o.push(!o.length || "_nls".includes(o[o.length - 1]) ? "r" : "ɾ"); }
+    else if (c === "r") { if (s === "r") { o.push("r"); i++; } else o.push(empieza || "_nls".includes(o[o.length - 1]) ? "r" : "ɾ"); }
     else if (c === "b" || c === "v") o.push(flojo() ? "β" : "b");
     else if (c === "d") o.push(o.length && !"_nl".includes(o[o.length - 1]) ? "ð" : "d");
-    else if (c === "x") { o.push("k"); o.push("s"); }
+    else if (c === "x") {
+      if (empieza) o.push("s"); // «xilófono»
+      else if (/(me|te|oa)$/.test(t.slice(0, i)) && /^x(ic|an|as|ac)/.test(t.slice(i))) o.push("x"); // «México», «Texas», «Oaxaca»
+      else o.push("k", "s");
+    }
     else if (c === "z") o.push("θ");
     else if (c === "j") o.push("x");
     else if (c === "ñ") o.push("ɲ");

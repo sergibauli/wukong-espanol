@@ -8,60 +8,8 @@ import { Boca3D } from "../voz/Boca3D.jsx";
 import { ComparaOndas, hayMicro, useModelo } from "../voz/ComparaOndas.jsx";
 import { useVoz } from "./voz.js";
 import { Sello } from "./Sello.jsx";
+import { coincide } from "./oido.js";
 import { Resaltar } from "./textos.jsx";
-
-// Normaliza: minúsculas, sin tildes (salvo ñ), sin puntuación.
-function norm(t) {
-  if (!t) return "";
-  let s = String(t).toLowerCase().replace(/ñ/g, "\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0001/g, "ñ");
-  s = s.replace(/[¡!¿?.,;:"'«»]/g, " ");
-  return s.replace(/\s+/g, " ").trim();
-}
-
-// Distancia de Levenshtein.
-function lev(a, b) {
-  a = a || ""; b = b || "";
-  const m = a.length, n = b.length;
-  if (!m) return n;
-  if (!n) return m;
-  let prev = new Array(n + 1);
-  for (let j = 0; j <= n; j++) prev[j] = j;
-  for (let i = 1; i <= m; i++) {
-    const cur = [i];
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
-    }
-    prev = cur;
-  }
-  return prev[n];
-}
-
-function ratio(a, b) {
-  return 1 - lev(a, b) / Math.max(a.length, b.length, 1);
-}
-
-// Comprueba si un transcript coincide con el objetivo según el tipo.
-function matches(kind, transcript, target) {
-  const t = norm(transcript);
-  const g = norm(target);
-  if (!t) return false;
-  if (kind === "silaba") {
-    if (t.includes(g)) return true;
-    return t.split(" ").some((w) => ratio(w, g) >= 0.6);
-  }
-  if (kind === "palabra") {
-    if (t === g) return true;
-    if (t.split(" ").includes(g)) return true;
-    return ratio(t, g) >= 0.75;
-  }
-  // frase
-  const tw = g.split(" ").filter(Boolean);
-  const hw = t.split(" ").filter(Boolean);
-  if (!tw.length) return false;
-  const found = tw.filter((w) => hw.some((h) => h === w || ratio(h, w) >= 0.8)).length;
-  return found / tw.length >= 0.7;
-}
 
 export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
   const voz = useVoz();
@@ -85,9 +33,9 @@ export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
   const [modo, setModo] = React.useState(SR ? "decir" : "comparar");
   const [sinSR, setSinSR] = React.useState(!SR);
   const [indice, setIndice] = React.useState(0);
-  const [fase, setFase] = React.useState("lista"); // lista | escuchando | ok | mal
+  const [fase, setFase] = React.useState("lista"); // lista | escuchando | ok | mal | propio
   const [oido, setOido] = React.useState("");
-  const [resultados, setResultados] = React.useState([]);
+  const [resultados, setResultados] = React.useState([]); // true: lo entendió el reconocimiento · "yo": lo dice el alumno · false
   const [fin, setFin] = React.useState(false);
   const raiz = React.useRef(null);
   const rec = React.useRef(null);
@@ -113,23 +61,25 @@ export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
     if (fin) return undefined;
     setFase("lista");
     setOido("");
+    raiz.current?.querySelector(".vz34-pr-paso")?.scrollTo?.(0, 0);
     const id = setTimeout(() => voz.hablar(paso.es, 0.85), 350);
     return () => {
       clearTimeout(id);
       callarRec();
     };
   }, [indice, fin]);
-  // Al terminar avisa del resultado (sella la sílaba como dominada)
-  const aciertos = resultados.filter((r) => r === true).length;
+  // Al terminar avisa del resultado (sella la sílaba como dominada). Si sin contar lo que dice el alumno no llega, es autoevaluación
+  const reconocidos = resultados.filter((r) => r === true).length, propios = resultados.filter((r) => r === "yo").length, aciertos = reconocidos + propios;
+  const propia = propios > 0 && reconocidos / total < 0.7;
   React.useEffect(() => {
-    if (fin) onTerminar?.(aciertos, total);
+    if (fin) onTerminar?.(aciertos, total, propia);
   }, [fin]);
 
   // Un acierto no se pierde al repetir
   const anotar = (ok) =>
     setResultados((previo) => {
       const copia = previo.slice();
-      copia[indice] = copia[indice] === true ? true : ok;
+      copia[indice] = copia[indice] === true || ok === true ? true : copia[indice] === "yo" ? "yo" : ok;
       return copia;
     });
   const sinReconocimiento = () => {
@@ -152,9 +102,8 @@ export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
       setFase("escuchando");
       setOido("");
       r.onresult = (ev) => {
-        const dichas = [...ev.results[0]].map((a) => a.transcript);
-        const ok = dichas.some((d) => matches(paso.kind, d, paso.es));
-        setOido(dichas[0] || "");
+        const { ok, oido: dicho } = coincide([...ev.results[0]].map((a) => a.transcript), paso.es, paso.kind === "silaba" ? { familia: familia.id, s: paso.es } : null);
+        setOido(dicho);
         anotar(ok);
         setFase(ok ? "ok" : "mal");
       };
@@ -193,7 +142,7 @@ export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
       </button>
       <span className="vz34-pr-pasos" role="progressbar" aria-label="Progreso · 进度" aria-valuemin={0} aria-valuemax={total} aria-valuenow={fin ? total : indice}>
         {pasos.map((p, i) => (
-          <i key={p.es} className={resultados[i] === true ? "is-bien" : resultados[i] === false ? "is-mal" : i === indice && !fin ? "is-on" : ""} />
+          <i key={p.es} className={resultados[i] === true ? "is-bien" : resultados[i] === "yo" ? "is-propio" : resultados[i] === false ? "is-mal" : i === indice && !fin ? "is-on" : ""} />
         ))}
       </span>
       <b>
@@ -215,10 +164,10 @@ export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
       <div className="vz34-pr-final">
         <div className="vz34-pr-final__pieza">
           <span translate="no">{item.s}</span>
-          {dominada && <Sello />}
+          {dominada && <Sello propio={propia} />}
         </div>
         <h2>
-          {dominada ? "¡Sílaba dominada!" : "¡Buen trabajo!"} <span lang="zh-Hans">{dominada ? "音节掌握！" : "做得好！"}</span>
+          {dominada ? "¡Sílaba dominada!" : "¡Buen trabajo!"} <span lang="zh-Hans">{dominada ? "音节已掌握！" : "做得好！"}</span>
         </h2>
         <p className="vz34-pr-estrellas" role="img" aria-label={`${estrellas}/3`}>
           {[0, 1, 2].map((i) => (
@@ -226,10 +175,23 @@ export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
           ))}
         </p>
         <p>
-          <b>
-            {aciertos}/{total}
-          </b>{" "}
-          correctas · 正确{!dominada && <small>Con un 70 % la sílaba queda dominada · 达到70%即可掌握</small>}
+          {(reconocidos > 0 || !propios) && (
+            <span>
+              <b>
+                {reconocidos}/{total}
+              </b>{" "}
+              correctas · 正确
+            </span>
+          )}
+          {propios > 0 && (
+            <span className="is-propio">
+              <b>
+                {propios}/{total}
+              </b>{" "}
+              según tú · 自评
+            </span>
+          )}
+          {!dominada && <small>Con un 70 % la sílaba queda dominada · 达到70%即可掌握</small>}
         </p>
         <button type="button" className="vz34-pr-oro" onClick={onClose}>
           <CheckIcon size={20} aria-hidden="true" /> Volver · 返回
@@ -289,9 +251,9 @@ export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
           <>
             {sinSR && <p className="vz34-pr-nota">El reconocimiento de voz no está disponible: grábate y compara · 语音识别不可用：请录音后自己对比</p>}
             {micro ? <ComparaOndas key={paso.es} texto={paso.es} modelo={modelo} voz={voz} /> : <p className="vz34-pr-nota">Este navegador no da acceso al micrófono: escucha y repite en voz alta · 此浏览器无法使用麦克风，请听后跟读</p>}
-            {fase !== "ok" && (
+            {fase !== "ok" && fase !== "propio" && (
               <div className="vz34-pr-dos">
-                <button type="button" className="vz34-pr-boton" onClick={() => (anotar(true), setFase("ok"))}>
+                <button type="button" className="vz34-pr-boton" onClick={() => (anotar("yo"), setFase("propio"))}>
                   <CheckIcon size={19} aria-hidden="true" /> Lo dije bien · 我说对了
                 </button>
                 <button type="button" className="vz34-pr-boton" onClick={seguir}>
@@ -302,10 +264,10 @@ export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
           </>
         )}
       </section>
-      {(fase === "ok" || fase === "mal") && (
+      {["ok", "mal", "propio"].includes(fase) && (
         <footer className={`vz34-pr-veredicto is-${fase}`} role="status">
           <p>
-            <b>{fase === "ok" ? "¡Muy bien! · 太棒了！" : "Casi… inténtalo otra vez · 差一点，再试一次"}</b>
+            <b>{fase === "ok" ? "¡Muy bien! · 太棒了！" : fase === "propio" ? "Bien dicho, según tú · 自评：说对了" : "Casi… inténtalo otra vez · 差一点，再试一次"}</b>
             {oido && <span>Te he oído: «{oido}» · 我听到</span>}
           </p>
           {fase === "mal" && (
@@ -313,8 +275,8 @@ export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
               <RotateCcwIcon size={18} aria-hidden="true" /> Repetir · 再试
             </button>
           )}
-          <button type="button" className={fase === "ok" ? "vz34-pr-oro" : "vz34-pr-boton"} onClick={seguir}>
-            {fase === "ok" ? "Continuar · 继续" : "Saltar · 跳过"} <ArrowRightIcon size={18} aria-hidden="true" />
+          <button type="button" className={fase === "mal" ? "vz34-pr-boton" : "vz34-pr-oro"} onClick={seguir}>
+            {fase === "mal" ? "Saltar · 跳过" : "Continuar · 继续"} <ArrowRightIcon size={18} aria-hidden="true" />
           </button>
         </footer>
       )}

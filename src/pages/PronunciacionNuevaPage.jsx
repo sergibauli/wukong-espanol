@@ -17,7 +17,7 @@ import { Material, Consejo } from "../components/pron/Material.jsx";
 import { salaDeFamilia } from "../components/pron/salas.js";
 import { ARTICULACION, sonora } from "../components/pron/articulacion.js";
 import { FAMILIAS, cargarSilabas, silabasCargadas } from "../components/pron/datos.js";
-import { partes } from "../components/pron/textos.jsx";
+import { anchoDe, cortable, partes } from "../components/pron/textos.jsx";
 import "../styles/v34-voz-pronunciacion.css";
 
 const TODAS = FAMILIAS.flatMap((familia) => familia.silabas.map((silaba) => ({ familia, silaba })));
@@ -32,7 +32,8 @@ const VOCALES = {
 };
 const sinTilde = (v) => v.normalize("NFD")[0];
 
-// Progreso guardado
+// Progreso guardado. «propias»: dominadas por autoevaluación (solo en este dispositivo; dele_pron_dominadas no cambia)
+const PROPIAS = "vz34_pron_propias";
 const CLAVES = { oidas: "dele_pron_oidas", dominadas: "dele_pron_dominadas", perfectas: "dele_pron_perfectas", visitadas: "dele_visited_silabas" };
 const leer = (clave) => {
   try {
@@ -49,14 +50,15 @@ function useConjunto(clave) {
       localStorage.setItem(clave, JSON.stringify([...valor]));
     } catch {}
   }, [clave, valor]);
-  return [valor, anadir];
+  const quitar = React.useCallback((x) => setValor((previo) => (previo.has(x) ? new Set([...previo].filter((y) => y !== x)) : previo)), []);
+  return [valor, anadir, quitar];
 }
 
-// El busto se abre delante del alumno la primera vez de la sesión
+// El busto se abre delante del alumno la primera vez que entra; después, siempre en corte
 const primeraVez = () => {
   try {
-    if (sessionStorage.getItem("vz34_boca")) return false;
-    sessionStorage.setItem("vz34_boca", "1");
+    if (localStorage.getItem("vz34_boca")) return false;
+    localStorage.setItem("vz34_boca", "1");
   } catch {}
   return true;
 };
@@ -78,6 +80,7 @@ export default function PronunciacionNuevaPage() {
   const [dominadas, dominar] = useConjunto(CLAVES.dominadas);
   const [perfectas, perfecta] = useConjunto(CLAVES.perfectas);
   const [, visitar] = useConjunto(CLAVES.visitadas);
+  const [propias, apropiar, desapropiar] = useConjunto(PROPIAS);
   const [recien, setRecien] = React.useState("");
   const [practica, setPractica] = React.useState(false);
   const [hoja, setHoja] = React.useState(""); // "" | "sonidos" | "material"
@@ -147,9 +150,11 @@ export default function PronunciacionNuevaPage() {
     setHoja("");
     setPractica(true);
   };
-  const alTerminar = (correctas, total) => {
+  const alTerminar = (correctas, total, propia) => {
     if (!total || correctas / total < 0.7) return;
     if (!dominadas.has(silaba.s)) setRecien(silaba.s);
+    if (!propia) desapropiar(silaba.s);
+    else if (!dominadas.has(silaba.s)) apropiar(silaba.s);
     dominar(silaba.s);
   };
 
@@ -200,7 +205,7 @@ export default function PronunciacionNuevaPage() {
               </span>
             )}
           </p>
-          <Silabon silaba={vista} texto={voz.texto} momento={momento} dominada={dominadas.has(vista.s)} recien={recien === vista.s} />
+          <Silabon silaba={vista} texto={voz.texto} momento={momento} dominada={dominadas.has(vista.s)} propia={propias.has(vista.s)} recien={recien === vista.s} />
           <Rotulos familia={familia} silaba={vista} momento={momento} />
         </section>
 
@@ -216,11 +221,11 @@ export default function PronunciacionNuevaPage() {
           )}
           <div className="vz34-pr-silabas" role="group" aria-label={`${familia.titulo} · 音节`} onKeyDown={conFlechas}>
             {familia.silabas.map((s) => {
-              const estado = dominadas.has(s.s) ? ["is-dominada", "Dominada · 掌握"] : oidas.has(s.s) ? ["is-oida", "Escuchada · 已听"] : ["", "Nueva · 新"];
+              const estado = dominadas.has(s.s) ? ["is-dominada", propias.has(s.s) ? "Dominada según tú · 自评掌握" : "Dominada · 掌握"] : oidas.has(s.s) ? ["is-oida", "Escuchada · 已听"] : ["", "Nueva · 新"];
               return (
                 <button key={s.s} type="button" className={`${estado[0]}${voz.texto === s.s ? " is-sonando" : ""}`} aria-current={s === vista || undefined} onClick={() => elegir(familia, s)} aria-label={`${s.s}, ${s.ej} · ${estado[1]}`}>
                   <b translate="no">{s.s}</b>
-                  <small>{s.ej}</small>
+                  <small lang="es">{cortable(s.ej)}</small>
                 </button>
               );
             })}
@@ -265,20 +270,20 @@ export default function PronunciacionNuevaPage() {
 }
 
 // La sílaba enorme, donde llega el aire: se enciende la parte que está sonando en la boca
-function Silabon({ silaba, texto, momento, dominada, recien }) {
+function Silabon({ silaba, texto, momento, dominada, propia, recien }) {
   const suelto = texto && texto !== silaba.s, [consonante, vocal] = partes(silaba.s);
   return (
     <div className={`vz34-pr-silabon${suelto ? " is-texto" : ""} en-${momento}`} translate="no" aria-hidden="true">
       {suelto ? (
         <span style={{ "--n": Math.max(4, Math.min(16, texto.length)) }}>{texto}</span>
       ) : (
-        <span key={silaba.s} style={{ "--l": silaba.s.length }}>
+        <span key={silaba.s} style={{ "--l": anchoDe(silaba.s) }}>
           <i className={/^h/.test(silaba.s) ? "is-muda" : ""}>{consonante}</i>
           <em>{vocal}</em>
         </span>
       )}
-      {!suelto && dominada && <Sello quieto={!recien} />}
-      <small className={momento === "voz" || momento === "fin" ? "" : "is-on"}>Cámara lenta · 慢动作</small>
+      {!suelto && dominada && <Sello quieto={!recien} propio={propia} />}
+      <small className={momento === "voz" || momento === "fin" ? "" : "is-on"}><b>Cámara lenta</b> <b>慢动作</b></small>
     </div>
   );
 }

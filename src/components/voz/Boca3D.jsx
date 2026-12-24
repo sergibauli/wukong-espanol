@@ -38,7 +38,7 @@ function Perfil({ familia, silaba, suena }) {
   const sonidos = sonidosDeSilaba(familia, silaba);
   const d = dibujo(vocal || !ARTICULACION[familia]?.c.length ? sonidos[sonidos.length - 1] : sonidos[0], sonidos[1]);
   return (
-    <svg className="vz34-pr-perfil" viewBox="-3 -10.5 21 21" preserveAspectRatio="xMinYMid" aria-hidden="true">
+    <svg className="vz34-pr-perfil" viewBox="-1.6 -10.5 21 21" preserveAspectRatio="xMinYMid" aria-hidden="true">
       <path d={d.craneo} fill="#ead9b8" />
       <path d={d.maxilar} fill="#ead9b8" />
       <path d={d.mandibula} fill="#ead9b8" />

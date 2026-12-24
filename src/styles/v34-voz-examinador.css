@@ -76,7 +76,11 @@
 .vz34-e-nota svg { flex: none; }
 .vz34-e .gira { animation: vz34-vuelta 1.1s linear infinite; }
 @keyframes vz34-vuelta { to { transform: rotate(360deg); } }
-.vz34-e-hoja [class~="text-white/30"] { color: #6b4a34; }
+/* la tarjeta de corrección trae colores para fondo oscuro: aquí va sobre papel */
+.vz34-e-hoja [class*="text-white/"] { color: #5a3d2a; }
+.vz34-e-hoja [class*="text-amber-"] { color: #7a4c00; }
+.vz34-e-hoja :is([class*="text-green-"], [class*="text-emerald-"]) { color: #0f6636; }
+.vz34-e-hoja [class*="text-red-"] { color: #a5112a; }
 .vz34-e-cinta { padding: 12px 0; border-top: 1px solid #dcc592; }
 .vz34-e-cintas h2 { margin-bottom: 10px; }
 .vz34-e-cinta h3 { font: 700 16px/1.35 "Source Serif 4", serif; color: var(--laca); }

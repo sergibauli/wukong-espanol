@@ -3,7 +3,7 @@ import * as React from "react";
 import { SearchIcon, XIcon } from "lucide-react";
 import { SALAS } from "./salas.js";
 import { FAMILIAS } from "./datos.js";
-import { normalizar } from "./textos.jsx";
+import { cortable, normalizar } from "./textos.jsx";
 
 // Letra(s) que representan a la familia: «b», «ch», «ll», «h»…
 const LETRAS = { "ge-gi-j": "j", h: "h", "ce-ci-z": "ce" };
@@ -60,9 +60,10 @@ export function Tablero({ familia, silaba, todas, oidas, elegir, buscador }) {
   const [dificiles, setDificiles] = React.useState(false);
   const [busqueda, setBusqueda] = React.useState("");
   const propio = React.useRef(null), campo = buscador || propio;
-  const q = normalizar(busqueda), tal = busqueda.trim().toLowerCase();
-  // «ña» se busca tal cual antes que sin virgulilla («na»)
-  const orden = (x) => (x.silaba.s.startsWith(tal) ? 0 : x.silaba.s.startsWith(q) ? 1 : x.silaba.s.includes(q) || normalizar(x.silaba.ej).includes(q) ? 2 : 9);
+  const q = normalizar(busqueda);
+  // «ña» solo encuentra ñ; quien no tiene ñ en el teclado y escribe «na» la ve al final
+  const sinVirgulilla = (t) => normalizar(t).replace(/ñ/g, "n");
+  const orden = ({ silaba: s }) => (s.s.startsWith(q) ? 0 : s.s.includes(q) || normalizar(s.ej).includes(q) ? 1 : !q.includes("ñ") && (sinVirgulilla(s.s).startsWith(q) || sinVirgulilla(s.ej).includes(q)) ? 2 : 9);
   const halladas = q ? todas.filter((x) => orden(x) < 9).sort((a, b) => orden(a) - orden(b)).slice(0, 28) : null;
   return (
     <div className="vz34-pr-tablero">
@@ -90,7 +91,7 @@ export function Tablero({ familia, silaba, todas, oidas, elegir, buscador }) {
             {halladas.map((x) => (
               <button key={x.familia.id + x.silaba.s} type="button" aria-current={x.silaba === silaba || undefined} onClick={() => elegir(x.familia, x.silaba)}>
                 <b translate="no">{x.silaba.s}</b>
-                <small>{x.silaba.ej}</small>
+                <small lang="es">{cortable(x.silaba.ej)}</small>
               </button>
             ))}
           </div>

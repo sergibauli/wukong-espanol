@@ -1,7 +1,7 @@
 /* v34 · Tutor (#/tutor-voz): escenario de laca con la máscara del Rey Mono y el guion en papel.
    También el estilo común del interlocutor (.tres-mascara, .vz34-estado) y el retoque del chat flotante. */
 .tres-mascara { width: 100%; height: 100%; touch-action: none; border-radius: 28px; }
-.tres-mascara .tres-alternativa > img { width: 100%; height: 100%; object-fit: contain; }
+.tres-mascara .tres-alternativa > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .vz34-estado { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; box-sizing: border-box; border-radius: 99px; font: 800 15px/1 "Plus Jakarta Sans", sans-serif; color: #ffe9b8; background: rgba(28, 3, 8, .72); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 78, .55); white-space: nowrap; }
 .vz34-estado [lang="zh"] { font-weight: 600; font-size: 14px; }
 .vz34-estado.escucha { color: #fff; background: #1d6339; box-shadow: inset 0 0 0 1.5px #7fe0a4; }
@@ -170,3 +170,7 @@ html body .light-page .light-shell main > :is(.vz34-t, .vz34-e) { min-height: 0;
 .tp-chat :is(.tp-chat-cab p, .tp-chat-atajos small) { font-size: 13px; }
 .tp-chat .tp-chat-pie input { font-size: 16px; }
 .tp-chat .tp-chat-error button { min-height: 44px; font-size: 14px; }
+/* la nube de «Más» sobresale de la barra móvil: el aviso de consultas queda por encima */
+.vz34-t.movil .vz34-t-cuota { margin-bottom: 14px; }
+/* la barra móvil y el botón «Continuar» cuelgan de body: sin esto tapan la caja de escribir del chat abierto */
+body:has(.tp-chat) > #root { isolation: auto; }

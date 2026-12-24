@@ -21,12 +21,16 @@ export function useAltoUtil(ref) {
     medir();
     const t = setTimeout(medir, 400); // la barra del marco puede llegar un instante después
     window.addEventListener("resize", medir);
+    // la barra inferior se esconde al escribir (también en una hoja, fuera de este nodo) y vuelve después: se mide cada vez
+    const barra = document.querySelector(".m3-nav, .bottom-nav"), ro = barra && window.ResizeObserver ? new ResizeObserver(medir) : null;
+    ro?.observe(barra);
     // al escribir la barra inferior se esconde: la lista aprovecha ese sitio
     let t2 = 0;
     const alEnfocar = () => (clearTimeout(t2), (t2 = setTimeout(medir, 120)));
     nodo.addEventListener("focusin", alEnfocar);
     nodo.addEventListener("focusout", alEnfocar);
     return () => {
+      ro?.disconnect();
       clearTimeout(t);
       clearTimeout(t2);
       nodo.removeEventListener("focusin", alEnfocar);

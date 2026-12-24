@@ -3,8 +3,8 @@
 // fuerza real de la voz que suena, leída con leerPulso(); si no se puede saber, no se mueve.
 import {
   AdditiveBlending, BoxGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, InstancedMesh, Matrix4,
-  Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Path, PerspectiveCamera, PlaneGeometry, PointLight, Quaternion, Scene,
-  ShaderMaterial, Shape, ShapeGeometry, SRGBColorSpace, TorusGeometry, Vector3,
+  Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Path, PerspectiveCamera, PlaneGeometry, PointLight, Quaternion, Raycaster, Scene,
+  ShaderMaterial, Shape, ShapeGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { muelle, suave, tramo } from "../../tres/motor.js";
@@ -238,15 +238,33 @@ export default async function crearRadio(vista, ini) {
   }
 
   // --- estado ---
-  let v = ini, lejos = 14, ix = 0, iy = 0, dx = 0, cogido = false, encendido = 0, nivel = 0, cola = 0, pasoAnt = 0;
+  let v = ini, lejos = 14, ix = 0, iy = 0, dx = 0, cogido = false, encendido = 0, nivel = 0, cola = 0, pasoAnt = 0, luzAire = 0;
   const ag = { x: -1.9, v: 0 }, gi = { x: GIRO[ini.banda] || 0, v: 0 }, ox = { x: 0, v: 0 }, oy = { x: 0, v: 0 }, oro = new Color("#ffb347");
   calor.color.copy(oro);
   const meta = () => SITIO[v.emisora] ?? 0;
   if (quieto) { encendido = 1; ag.x = meta(); }
+  // Qué pieza hay bajo el dedo (0–1 dentro del lienzo): se cruza el rayo de la cámara con la cara de la radio
+  const rayo = new Raycaster(), raton = new Vector2(), inv = new Matrix4(), MEDIO = [0.44, 0.46, 0.7]; // medio ancho de cada rótulo
+  function zona(fx, fy) {
+    radio.updateWorldMatrix(true, false); camara.updateMatrixWorld();
+    rayo.setFromCamera(raton.set(fx * 2 - 1, 1 - fy * 2), camara);
+    const { origin: o, direction: d } = rayo.ray.applyMatrix4(inv.copy(radio.matrixWorld).invert()), t = (ZF - o.z) / d.z, x = o.x + d.x * t, y = o.y + d.y * t;
+    if (Math.abs(y - ESF.y) < ESF.h / 2 + 0.12 && Math.abs(x) < ESF.w / 2 + 0.12) {
+      const lejosDe = SITIO.map((s, i) => Math.max(0, Math.abs(x - s) - MEDIO[i]));
+      return { emisora: lejosDe.indexOf(Math.min(...lejosDe)) };
+    }
+    const mx = Math.abs(x) - MANDO.x, my = y - MANDO.y;
+    if (Math.hypot(mx, my) < 0.42) return x > 0 ? { banda: (v.banda + 1) % 3 } : { emisora: (v.emisora + 1) % 3 };
+    if (x > 0 && Math.hypot(mx, my) < 0.72 && my > 0) { // los rótulos A2 · B1 · B2 alrededor del mando
+      const a = Math.atan2(my, mx) - Math.PI / 2, k = GIRO.map((g) => Math.abs(g - a));
+      return { banda: k.indexOf(Math.min(...k)) };
+    }
+    return Math.abs(x) < ALT.w / 2 + 0.1 && Math.abs(y - ALT.y) < ALT.h / 2 + 0.1 ? { rejilla: true } : null;
+  }
   return {
     escena, camara,
     redim(w, h) { const a = w / h, t = Math.tan((11 * Math.PI) / 180); lejos = Math.max(2.5 / (t * a), 1.66 / t) + ZF; vista.repintar(); },
-    actualizar(n) { v = n; pintarEsfera(v.banda); if (quieto) { ag.x = meta(); gi.x = GIRO[v.banda]; } vista.repintar(); },
+    actualizar(n) { v = n; if (n.mapa) n.mapa.current = zona; pintarEsfera(v.banda); if (quieto) { ag.x = meta(); gi.x = GIRO[v.banda]; } vista.repintar(); },
     puntero(x, y) { ix = Math.max(-1, Math.min(1, x)) * 0.16; iy = Math.max(-1, Math.min(1, y)) * -0.05; },
     arrastre(fase, d, _dy, _dt, ancho) {
       if (fase === "inicio") { cogido = true; dx = 0; ix = iy = 0; }
@@ -277,7 +295,10 @@ export default async function crearRadio(vista, ini) {
 
       const e = suave(tramo(encendido, 0, 1)), temblor = encendido < 0.55 ? 0.72 + 0.28 * Math.sin(encendido * 74) : 1;
       const cerca = Math.min(1, Math.min(...SITIO.map((s) => Math.abs(s - ag.x))) / 0.5), sint = e * (1 - 0.35 * cerca);
-      mEsf.emissiveIntensity = 0.03 + e * temblor * (0.74 + (v.sonando ? 0.08 : 0) + nivel * 0.16);
+      // apagada se lee en penumbra; en espera alumbra a media luz y, con el programa en el aire, del todo
+      luzAire += ((v.sonando ? 1 : 0) - luzAire) * (quieto ? 1 : 1 - Math.exp(-dt * 6));
+      if (Math.abs((v.sonando ? 1 : 0) - luzAire) > 0.01) vivo = true;
+      mEsf.emissiveIntensity = mezcla(0.27, 0.6 + luzAire * 0.24 + nivel * 0.16, e * temblor);
       mHalo.opacity = e * temblor * mezcla(0.42, 0.1, cerca) + nivel * 0.12;
       foco.position.x = aguja.position.x = ag.x;
       calor.intensity = e * temblor * (3.2 + nivel * 3.5);

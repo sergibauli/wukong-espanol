@@ -1,5 +1,7 @@
 // Datos unificados de Pronunciación: familias (pronunciacion.json) + material del antiguo Templo de las Sílabas
 import BASE from "../../data/pronunciacion.json";
+import { EJEMPLOS, PISTAS, SUAVES, TITULOS_ZH, existe } from "./correcciones.js";
+import { normalizar } from "./textos.jsx";
 // Del Templo de las Sílabas (370 KB) solo se incluyen de entrada las sílabas que forman familias; el resto del material
 // (más palabras, frases y textos) llega con cargarSilabas() en cuanto la página está en reposo o se abre una familia.
 import SILABAS_BASE from "virtual:silabas-templo?solo=ge,gi,ha,he,hi,ho,hu";
@@ -42,28 +44,35 @@ const FAMILIA_H = {
   titulo: "H muda",
   tituloZh: "不发音的h",
   dificil: true,
-  pista: "La h no suena nunca: lee solo la vocal (hola se dice «ola»).",
-  consejoZh: "西班牙语的h不发音：hola读作“ola”。只读后面的元音。",
   silabas: ["ha", "he", "hi", "ho", "hu"].filter((s) => SILABAS[s]).map(silabaDelTemplo),
 };
 
-export const FAMILIAS = [...BASE.map((f) => (f.id === "ge-gi-j" ? { ...f, silabas: [...EXTRA_GGJ, ...f.silabas] } : f)), FAMILIA_H];
+// Corregida: pista por familia, ejemplos que llevan la sílaba y nada que no exista (correcciones.js)
+const pares = (lista) => lista.map(([es, zh]) => ({ es, zh }));
+function corregirSilaba(f, s) {
+  const [ej, ejZh] = EJEMPLOS[`${f.id} ${s.s}`] || [s.ej, s.ejZh], suave = f.id === "r-suave" && SUAVES[s.s];
+  if (suave) return { ...s, ej, ejZh, palabras: pares(suave.palabras), frases: pares(suave.frases), propio: true };
+  return { ...s, ej, ejZh, palabras: s.palabras.filter((p) => existe(p.es)), frases: s.frases.filter((p) => existe(p.es)) };
+}
+const corregir = (f) => ({ ...f, pista: PISTAS[f.id][0], consejoZh: PISTAS[f.id][1], tituloZh: TITULOS_ZH[f.id] || f.tituloZh, silabas: f.silabas.map((s) => corregirSilaba(f, s)) });
+
+export const FAMILIAS = [...BASE.map((f) => (f.id === "ge-gi-j" ? { ...f, silabas: [...EXTRA_GGJ, ...f.silabas] } : f)), FAMILIA_H].map(corregir);
 
 // Todo el material de una sílaba: palabras, frases y textos (sin repetir)
 export function materialDe(silaba) {
-  const t = SILABAS[silaba.s];
+  const t = silaba.propio ? null : SILABAS[silaba.s]; // en el templo, «ra re ri ro ru» son todas de r inicial (rr)
   const unicos = (lista) => {
     const vistos = new Set();
     return lista.filter((x) => {
       const k = x.es.toLowerCase();
-      if (vistos.has(k)) return false;
+      if (vistos.has(k) || !existe(x.es)) return false;
       vistos.add(k);
       return true;
     });
   };
   return {
-    palabras: unicos([{ es: silaba.ej, zh: silaba.ejZh }, ...(silaba.palabras || []), ...(t?.palabras || []).map(([es, zh]) => ({ es, zh: traduccion(zh) }))]),
+    palabras: unicos([{ es: silaba.ej, zh: silaba.ejZh }, ...(silaba.palabras || []), ...(t?.palabras || []).filter(([es]) => normalizar(es).includes(silaba.s)).map(([es, zh]) => ({ es, zh: traduccion(zh) }))]),
     frases: unicos([...(silaba.frases || []), ...(t?.frases || []).map((f) => ({ es: f.es, zh: f.ch }))]),
-    textos: (t?.textos || []).map((x) => ({ es: x.es, zh: x.ch })),
+    textos: unicos((t?.textos || []).map((x) => ({ es: x.es, zh: x.ch }))),
   };
 }
