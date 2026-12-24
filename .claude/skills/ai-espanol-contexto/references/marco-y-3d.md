@@ -11,3 +11,10 @@
 - Estas dos páginas importan `packages/imperial/src/tokens.css`: sin él, `--im-font-*` no existe y los títulos caen a otra letra.
 - Bienvenida de las cuentas nuevas (< 30 min): `components/bienvenida/` (`Bienvenida.jsx` = preguntas, `EscenaViaje.jsx` = capas de los mundos de la Ruta en CSS 3D, `Pasaporte.jsx`), diferida desde `RutaPage.jsx`; estilos `v34-marco-bienvenida.css`. Para verla en local: `window.Clerk={user:{createdAt:new Date().toISOString()}}` antes de cargar y sin `ai-espanol:onboarded`.
 - Diseño v3: clases `ui-*` de `src/styles/modern.css` para pantallas nuevas (Inicio, Campus, Generador de exámenes, Profesores).
+
+## Fondo vivo (seda) de toda la web
+- `src/components/layout/sedaViva.js`, puesto por `FondoV18` (`DecoV18.jsx`): un solo lienzo WebGL para toda la app que se muda de caja al cambiar de pantalla. Seda con nubes y greca en hilo de oro; el puntero la alumbra, cada toque lanza una onda y el desplazamiento la agita. Tinte por sección en `TINTES`; en `TAPADO` van las rutas con paisaje propio (ahí se para).
+- Se para con la pestaña oculta, baja calidad y ritmo si el equipo va lento, y no arranca con movimiento reducido o sin WebGL: queda la laca con greca de siempre.
+- `html.hay-seda` indica que funciona. Una escena nueva con fondo oscuro liso debe ser un velo translúcido (lista al principio de `v18-laca.css`), no un color opaco, para que se vea la seda.
+- La nieve de Navidad (`navidad/Navidad.jsx`) se aparta del puntero.
+- **Ruta, mundo vivo (v35)**: `components/ruta/mundoVivo.js` pinta en un solo lienzo WebGL (sin Three) el dragón que persigue la perla, el mar de nubes y la tinta de la frontera. Las piezas del dragón salen de `scripts/ruta/dragon.py`. No arranca con «reducir movimiento», ahorro de datos o equipo lento, y el dragón se retira solo si no llega a unas 40 imágenes por segundo. Para verlo sin tarjeta gráfica: `#/ruta?vivo=1&nivel=B1`; `__mundoVivo.ir(px, ruta)` lo coloca en un punto del recorrido.
