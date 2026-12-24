@@ -7,6 +7,7 @@ import { useCapaAtras } from "../../lib/capaAtras.js";
 import { precargar } from "../../lib/precarga.js";
 import { DESTINOS_BUSCADOR } from "./destinos.js";
 import { IconoMarco } from "./IconosMarco.jsx";
+import { Nube } from "./NubeKinton.jsx";
 
 const llano = (t) =>
   String(t)
@@ -126,7 +127,9 @@ export default function PaletaComandos({ onCerrar }) {
     <div className="wkp gm-no-adapt" onPointerDown={(e) => e.target === e.currentTarget && onCerrar()}>
       <div className="wkp__caja" role="dialog" aria-modal="true" aria-label="Ir a… · 搜索" onKeyDown={teclas}>
         <div className="wkp__campo">
-          <IconoMarco nombre="buscar" />
+          <span className="wkm-buscar__lupa">
+            <IconoMarco nombre="buscar" />
+          </span>
           <input
             ref={entrada}
             type="text"
@@ -147,6 +150,9 @@ export default function PaletaComandos({ onCerrar }) {
           />
           <button type="button" className="wkp__cerrar" onClick={onCerrar} tabIndex={-1} aria-label="Cerrar · 关闭">
             <kbd translate="no">Esc</kbd>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
           </button>
         </div>
         <div className="wkp__lista" id="wkp-lista" role="listbox" aria-label="Resultados · 搜索" ref={lista}>
@@ -170,7 +176,8 @@ export default function PaletaComandos({ onCerrar }) {
                     onClick={() => ir(d)}
                   >
                     <span className="wkp__ic" translate="no">
-                      {d.numero ? d.numero : <IconoMarco nombre={d.icono} tamano={20} />}
+                      {on && <Nube />}
+                      {d.numero || d.sello ? <b className={d.sello ? "es-nivel" : undefined}>{d.numero || d.sello}</b> : <IconoMarco nombre={d.icono} tamano={28} />}
                     </span>
                     <span className="wkp__txt">
                       <b>{d.es}</b>

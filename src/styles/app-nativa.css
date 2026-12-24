@@ -4,11 +4,6 @@
    Solo afecta a pantallas de teléfono y tableta (≤1023 px), salvo lo que no se ve en escritorio.
    Se carga la última (main.jsx): las reglas van con html.app-nativa delante para ganar a las capas anteriores. */
 
-/* Elementos nuevos de la barra superior: fuera de la app se quedan ocultos (la web en el móvil no cambia) */
-.light-top .light-atras,
-.light-top .light-marca,
-.light-top .light-titulo,
-.in-mas__asa,
 .carga-esqueleto { display: none; }
 
 /* ---------- Sin rastros de web ---------- */
@@ -28,7 +23,7 @@ html.app-nativa *::after { scrollbar-width: none; }
 html.app-nativa ::-webkit-scrollbar { display: none; width: 0; height: 0; }
 /* La interfaz no se selecciona ni abre el menú de «copiar / abrir enlace» al mantener pulsado;
    el texto de lecciones, diccionario y campos sigue siendo seleccionable */
-html.app-nativa :is(button, a, [role="button"], [role="tab"], label, summary, nav, .light-top, .bottom-nav, .in-mas, .in-barra__ic, img, svg) {
+html.app-nativa :is(button, a, [role="button"], [role="tab"], label, summary, nav, .light-top, .bottom-nav, img, svg) {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -46,354 +41,30 @@ html.app-nativa .app-instalar { display: none !important; }
 
 /* ---------- Pulsación táctil en botones, tarjetas y filas ----------
    `scale` (propiedad independiente) se suma al transform que ya tenga cada elemento: no lo pisa */
-html.app-nativa :is(button, a[class], [role="button"], summary, .in-mas__item, .app-vibra):not(:disabled):not(.bottom-nav a):not(.in-barra__mas):active {
+html.app-nativa :is(button, a[class], [role="button"], summary, .app-vibra):not(:disabled):not(.mk34-nav__destino):active {
   scale: 0.97;
   filter: brightness(0.94);
 }
 /* el «hundido» antiguo (transform: scale(.96)) no se suma al nuevo */
-html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):active:not(:disabled) { transform: none; }
+html.app-nativa.es-tactil :is(button, .jd-card, .app-vibra):active:not(:disabled) { transform: none; }
 
 @media (max-width: 1023px) {
   html.app-nativa body { font-size: 16px; line-height: 1.5; }
   html.app-nativa body .light-page { min-height: 100vh; min-height: 100dvh; }
 
-  /* ---------- Barra de app (56 px + muesca) ---------- */
-  :is(html.app-nativa, html.es-app) body .light-page .light-top {
-    position: sticky;
-    top: 0;
-    z-index: 60 !important;
-    display: flex !important;
-    align-items: center;
-    gap: 6px;
-    box-sizing: border-box;
-    min-height: calc(56px + env(safe-area-inset-top));
-    height: calc(56px + env(safe-area-inset-top));
-    padding: env(safe-area-inset-top) calc(8px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left)) !important;
-    border: 0 !important;
-    background:
-      radial-gradient(120% 180% at 15% -80%, rgba(255, 196, 110, 0.28), transparent 60%),
-      linear-gradient(180deg, #a10f27, #800a1e) !important;
-    box-shadow: inset 0 -1px 0 rgba(242, 193, 78, 0.75), 0 2px 12px rgba(40, 4, 10, 0.32) !important;
-  }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top > .side-brand {
-    flex: 0 0 auto;
-    min-width: 40px;
-    min-height: 40px;
-  }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-marca {
-    display: grid;
-    flex: 0 1 auto;
-    min-width: 0;
-    margin-left: 2px;
-    line-height: 1;
-    color: #fff3d6;
-  }
-  .light-top .light-marca b {
-    font: 700 18px/1 "Cinzel", "Source Serif 4", serif;
-    letter-spacing: 0.06em;
-    color: #ffe08a;
-    text-shadow: 0 1px 0 rgba(60, 4, 12, 0.6);
-    white-space: nowrap;
-  }
-  .light-top .light-marca small {
-    margin-top: 3px;
-    font: 700 10px/1 "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif;
-    letter-spacing: 0.04em;
-    color: rgba(255, 243, 214, 0.78);
-    white-space: nowrap;
-  }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-top-der {
-    margin-left: auto;
-    flex: 0 0 auto;
-    gap: 6px;
-  }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top .side-brand .im-logo__texto { display: none; }
-  :is(html.app-nativa, html.es-app) body .light-page.v18 .light-top .game-stats {
-    height: 36px !important;
-    padding: 0 10px;
-    gap: 8px;
-    background: #fff6df !important;
-    border: 1px solid #e3b955 !important;
-    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(40, 4, 10, 0.3);
-  }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top .sel-idioma-btn { height: 36px; min-height: 36px; padding: 0 9px; }
-  /* cerrar sesión: dentro de la hoja «Más», no en la barra */
-  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-salir { display: none !important; }
-
-  /* Pantallas interiores: «←» + título; sin logotipo ni marcador */
-  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top { padding-left: calc(4px + env(safe-area-inset-left)) !important; }
-  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top > .side-brand,
-  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top .light-marca,
-  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top .game-stats { display: none !important; }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-atras {
-    display: grid;
-    place-items: center;
-    flex: 0 0 44px;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: #fff3d6;
-    cursor: pointer;
-    transition: background-color 120ms ease;
-  }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-atras:active { background: rgba(255, 236, 190, 0.2); scale: 0.94; }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top .light-titulo {
-    display: grid;
-    flex: 1 1 auto;
-    min-width: 0;
-    line-height: 1.15;
-  }
-  .light-top .light-titulo b {
-    overflow: hidden;
-    font: 700 18px/1.2 "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif;
-    color: #fff;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .light-top .light-titulo small {
-    overflow: hidden;
-    font: 600 12px/1.2 "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
-    color: #ffe08a;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
   /* la barra ya tiene «←»: fuera las píldoras «volver» repetidas de cada cabecera (y «Inicio» en las pestañas) */
-  :is(html.app-nativa, html.es-app) body .light-page :is(.ud-volver, .dx-volver, .jh-volver, .sh-back, .pv-volver, .jeu-volver, .v14j-volver) { display: none !important; }
+  html:is(.app-nativa, .es-app, :not(.marco-app)) body .light-page :is(.ud-volver, .dx-volver, .jh-volver, .sh-back, .pv-volver, .jeu-volver, .v14j-volver) { display: none !important; }
   /* sin esa píldora, la cabecera de «elegir unidad» de los juegos no necesita el hueco de arriba */
-  :is(html.app-nativa, html.es-app) body .light-page .jeu.jeu .jeu-hero { padding-top: 16px; }
-
-  /* ---------- Barra de pestañas (64 px + zona del gesto) ---------- */
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra {
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    top: auto !important;
-    box-sizing: border-box;
-    height: calc(64px + env(safe-area-inset-bottom));
-    min-height: 0;
-    gap: 0;
-    align-items: stretch;
-    overflow: visible;
-    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: linear-gradient(180deg, #870b22, #6c0818) !important;
-    box-shadow: inset 0 1px 0 rgba(242, 193, 78, 0.6), 0 -6px 18px rgba(40, 4, 10, 0.22) !important;
-  }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__marco { display: none; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 64px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    margin: 0;
-    padding: 6px 0 5px;
-    border-radius: 0;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    outline: 0;
-    transform: none !important;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a::after,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas::after { display: none !important; }
-  /* píldora del icono (Material 3): aparece al activarse */
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__ic,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro .in-barra__ic {
-    position: relative;
-    isolation: isolate;
-    width: 60px;
-    height: 32px;
-    margin: 0;
-    border-radius: 16px;
-    background: none;
-    box-shadow: none;
-    filter: none;
-    transform: none !important;
-    animation: none !important;
-    transition: scale 120ms ease;
-  }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__ic::before,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on .in-barra__ic::before,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas.on .in-barra__ic::before,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro.on .in-barra__ic::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: 16px;
-    background: linear-gradient(180deg, rgba(255, 228, 150, 0.34), rgba(242, 193, 78, 0.2));
-    box-shadow: inset 0 0 0 1px rgba(255, 224, 138, 0.55);
-    opacity: 0;
-    transform: scaleX(0.4);
-    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease;
-    animation: none !important;
-  }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on .in-barra__ic::before,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas.on .in-barra__ic::before,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro.on .in-barra__ic::before { opacity: 1; transform: none; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a:active .in-barra__ic,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas:active .in-barra__ic { scale: 0.9; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .nav-ic,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro .nav-ic,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__puntos { width: 26px; height: 26px; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__puntos { gap: 2px; box-shadow: 0 0 0 1.5px #8f5a1e; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__puntos i { width: 4px; height: 4px; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a:not(.on) .nav-ic,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas:not(.on) .in-barra__puntos { opacity: 0.82; }
-  /* etiquetas: español arriba, chino debajo */
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a small,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas small,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on small,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.in-barra__centro.on small {
-    display: flex;
-    flex-direction: column;
-    align-items: center !important;
-    max-width: 100%;
-    margin: 0;
-    font: 600 11.5px/1.1 "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif;
-    letter-spacing: 0;
-    color: rgba(255, 243, 214, 0.8);
-    text-shadow: none;
-    white-space: nowrap;
-  }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra small b {
-    font: 600 10px/1.15 "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
-    letter-spacing: 0.04em;
-    color: rgba(242, 193, 78, 0.78);
-  }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on small,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas.on small { color: #fff; font-weight: 800; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a.on small b,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas.on small b { color: #ffe08a; font-weight: 700; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a:focus-visible,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas:focus-visible { outline: 2px solid #ffe08a; outline-offset: -4px; border-radius: 12px; }
+  html:is(.app-nativa, .es-app, :not(.marco-app)) body .light-page .jeu.jeu .jeu-hero { padding-top: 16px; }
 
   /* el contenido termina por encima de la barra; el Rey Mono flotante, justo encima */
-  :is(html.app-nativa, html.es-app) body .light-page main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  :is(html.app-nativa, html.es-app) .mf { bottom: calc(72px + env(safe-area-inset-bottom)); }
-
-  /* ---------- Hoja «Más»: hoja inferior nativa ---------- */
-  :is(html.app-nativa, html.es-app) .in-mas { z-index: 400; }
-  :is(html.app-nativa, html.es-app) .in-mas__velo {
-    background: rgba(20, 4, 8, 0.48);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    animation: nat-velo 200ms ease both;
-  }
-  :is(html.app-nativa, html.es-app) .in-mas__hoja {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    max-width: 560px;
-    max-height: 86dvh;
-    margin: 0 auto;
-    box-sizing: border-box;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 6px calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-    border-radius: 26px 26px 0 0;
-    background: linear-gradient(180deg, #fffaf0, #f6ead0);
-    box-shadow: 0 -12px 40px rgba(30, 2, 6, 0.4), inset 0 1px 0 #fff;
-    transform-origin: bottom center;
-    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    animation: nat-hoja 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  :is(html.app-nativa, html.es-app) .in-mas__rodillo { display: none; }
-  :is(html.app-nativa, html.es-app) .in-mas__asa {
-    display: block;
-    width: 40px;
-    height: 5px;
-    margin: 4px auto 12px;
-    border-radius: 3px;
-    background: rgba(74, 7, 18, 0.25);
-  }
-  :is(html.app-nativa, html.es-app) .in-mas__cab { margin-bottom: 14px; }
-  :is(html.app-nativa, html.es-app) .in-mas__cerrar {
-    width: 40px;
-    height: 40px;
-    color: #6b0a1c;
-    background: rgba(143, 12, 33, 0.08);
-    box-shadow: none;
-  }
-  :is(html.app-nativa, html.es-app) .in-mas__item {
-    min-height: 64px;
-    border: 0;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 0 0 1px rgba(143, 90, 30, 0.22), 0 2px 6px rgba(60, 20, 0, 0.08);
-  }
-  :is(html.app-nativa, html.es-app) .in-mas__item.on { background: #fff3d1; box-shadow: 0 0 0 2px #c8961e; }
-  :is(html.app-nativa, html.es-app) .in-mas__item:active { transform: none; }
+  html.es-app:not(.marco-app) body .light-page main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  html.es-app:not(.marco-app) .mf { bottom: calc(106px + env(safe-area-inset-bottom)); }
 }
 
-/* «Cerrar sesión» al pie de la hoja «Más» (móvil) */
-.in-mas__salir {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 48px;
-  margin-top: 14px;
-  padding: 10px;
-  border: 0;
-  border-top: 1px solid rgba(143, 90, 30, 0.25);
-  background: none;
-  color: #8f0c21;
-  font: 700 14px "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif;
-  cursor: pointer;
-}
-.in-mas__salir span { font-weight: 600; opacity: 0.8; }
-
-/* ---------- Teléfono en horizontal y tableta (768–1023 px): carril lateral en vez de pestañas abajo ---------- */
+/* ---------- Teléfono en horizontal: carril lateral en vez de barra abajo ---------- */
 @media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra {
-    top: 0 !important;
-    bottom: 0 !important;
-    right: auto !important;
-    width: calc(84px + env(safe-area-inset-left));
-    height: auto;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
-    box-shadow: inset -1px 0 0 rgba(242, 193, 78, 0.6), 6px 0 18px rgba(40, 4, 10, 0.2) !important;
-  }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas {
-    flex: 0 0 auto;
-    min-height: 56px;
-    flex-direction: column;
-    gap: 2px;
-    padding: 4px 0;
-  }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra small b { display: none; }
-  :is(html.app-nativa, html.es-app) body .light-page { padding-left: calc(84px + env(safe-area-inset-left)); }
-  :is(html.app-nativa, html.es-app) body .light-page main { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top { padding-left: 12px !important; }
-  :is(html.app-nativa, html.es-app) body .light-page.es-subpagina .light-top { padding-left: 4px !important; }
-  :is(html.app-nativa, html.es-app) .mf { bottom: calc(10px + env(safe-area-inset-bottom)); }
-  /* hoja «Más» desde el carril: centrada, más baja */
-  :is(html.app-nativa, html.es-app) .in-mas__hoja { left: calc(84px + env(safe-area-inset-left)); max-height: 92dvh; }
-  :is(html.app-nativa, html.es-app) .in-mas__rejilla { grid-template-columns: repeat(4, 1fr); }
-}
-@media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra { gap: 0; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > a,
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra > .in-barra__mas { min-height: 52px; }
-  :is(html.app-nativa, html.es-app) body .bottom-nav.in-barra .in-barra__ic { height: 30px; }
-  :is(html.app-nativa, html.es-app) body .light-page .light-top { height: calc(52px + env(safe-area-inset-top)); min-height: 0; }
+  html.app-nativa body .light-page { padding-left: calc(84px + env(safe-area-inset-left)); }
 }
 /* el carril se aparta igual que la barra mientras se juega o se escribe */
 @media (max-width: 1023px) {
@@ -401,19 +72,12 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   html.escribiendo body .light-page { padding-left: 0 !important; }
 }
 
-@keyframes nat-hoja { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
 @keyframes nat-velo { from { opacity: 0; } to { opacity: 1; } }
-
-@media (prefers-reduced-motion: reduce) {
-  :is(html.app-nativa, html.es-app) .in-mas__hoja,
-  :is(html.app-nativa, html.es-app) .in-mas__velo { animation: none !important; }
-}
 
 /* =====================================================================================================
    Componentes de app (Material 3 con laca, oro y tinta) · src/components/app/
-   Las piezas nuevas (hojas, filas, interruptores, snackbar) tienen estilo siempre, porque solo existen
-   donde se usan; la barra de navegación, el FAB, el menú ⋮ y «tirar para recargar» solo se ven con
-   html.app-nativa en teléfono y tableta. La web normal no cambia.
+   Hojas, filas e interruptores tienen estilo siempre, porque solo existen donde se usan; el botón «Continuar» y
+   «tirar para recargar» solo se ven con html.app-nativa en teléfono y tableta.
    ===================================================================================================== */
 :root {
   --m3-laca: #8f0c21;
@@ -431,10 +95,8 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   --m3-curva: cubic-bezier(0.2, 0, 0, 1);
 }
 
-.m3-nav,
 .m3-fab,
-.m3-recarga,
-.light-top .light-menu { display: none; }
+.m3-recarga { display: none; }
 
 /* ---------- Iconos ---------- */
 .ic-m3 { display: block; flex: 0 0 auto; }
@@ -492,7 +154,7 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
   color: var(--m3-tinta);
   touch-action: none;
   transition: transform 240ms var(--m3-curva);
-  animation: m3-hoja-entra 300ms var(--m3-curva) both;
+  animation: m3-hoja-entra 300ms var(--m3-curva) backwards;
 }
 .m3-hoja.saliendo .m3-hoja__panel { animation: none; transform: translate3d(0, 100%, 0) !important; transition: transform 200ms cubic-bezier(0.3, 0, 0.8, 0.15); }
 .m3-hoja.saliendo .m3-hoja__velo { opacity: 0; transition: opacity 200ms ease; animation: none; }
@@ -627,177 +289,14 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
 .m3-boton { position: relative; }
 .m3-boton::before { content: ""; position: absolute; inset: -4px 0; } /* 48 dp */
 
-/* ---------- Snackbar (4 s, encima de la barra de navegación) ---------- */
-.m3-snackbar {
-  position: fixed;
-  left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  z-index: 2147481500;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(560px, calc(100vw - 24px));
-  min-height: 48px;
-  padding: 6px 8px 6px 16px;
-  border-radius: 6px;
-  background: #322522;
-  box-shadow: 0 4px 12px rgba(20, 4, 6, 0.36), inset 0 -2px 0 rgba(242, 193, 78, 0.55);
-  color: #f8efe6;
-  font: 500 14px/1.4 var(--m3-fuente);
-  transform: translate(-50%, 0);
-  animation: m3-snack-entra 220ms var(--m3-curva) both;
-}
-.m3-snackbar__texto { flex: 1 1 auto; padding: 8px 8px 8px 0; }
-.m3-snackbar__accion {
-  flex: 0 0 auto;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 20px;
-  background: transparent;
-  color: var(--m3-oro-claro);
-  font: 800 14px/1 var(--m3-fuente);
-  cursor: pointer;
-}
-.m3-snackbar.saliendo { opacity: 0; transition: opacity 160ms ease; }
-@keyframes m3-snack-entra { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@media (max-width: 1023px) {
-  html.app-nativa .m3-snackbar { bottom: calc(80px + 12px + env(safe-area-inset-bottom)); }
-  html.app-nativa:is(.en-juego:not(.hay-jeu), .lp-abierta, .escribiendo) .m3-snackbar { bottom: calc(16px + env(safe-area-inset-bottom)); }
-}
-@media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  html.app-nativa .m3-snackbar { bottom: calc(16px + env(safe-area-inset-bottom)); left: calc(50% + 42px); }
-}
-
 /* ===== Solo en modo app (teléfono y tableta) ===== */
 @media (max-width: 1023px) {
-  /* La barra de pestañas imperial y su hoja «Más» se sustituyen por las de Material 3 */
-  html.app-nativa body .bottom-nav.in-barra,
-  html.app-nativa body .in-mas { display: none !important; }
-
-  /* ---------- Barra superior: 64 dp, elevación tonal al desplazar ---------- */
-  html.app-nativa body .light-page .light-top {
-    height: calc(64px + env(safe-area-inset-top));
-    min-height: calc(64px + env(safe-area-inset-top));
-    gap: 4px;
-    padding-right: calc(4px + env(safe-area-inset-right)) !important;
-    background: var(--m3-laca) !important;
-    box-shadow: inset 0 -1px 0 rgba(242, 193, 78, 0.38) !important;
-    transition: background-color 200ms ease, box-shadow 200ms ease;
-  }
-  html.app-nativa.barra-elevada body .light-page .light-top {
-    background: var(--m3-laca-elev) !important;
-    box-shadow: inset 0 -1px 0 rgba(242, 193, 78, 0.8), 0 2px 6px rgba(30, 2, 6, 0.28), 0 6px 18px rgba(30, 2, 6, 0.18) !important;
-  }
-  /* El idioma de ayuda pasa al menú ⋮ (hoja inferior); el marcador queda junto a la marca */
-  html.app-nativa body .light-page .light-top .sel-idioma { display: none !important; }
-  html.app-nativa body .light-page .light-top .light-top-der { gap: 2px; }
-  html.app-nativa body .light-page .light-top .light-menu,
-  html.app-nativa body .light-page .light-top .light-atras {
-    display: grid;
-    place-items: center;
-    flex: 0 0 48px;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: #fff3d6;
-    cursor: pointer;
-  }
-  html.app-nativa body .light-page .light-top .light-menu:active { background: rgba(255, 236, 190, 0.16); }
-  html.app-nativa body .light-page.es-subpagina .light-top .light-titulo { padding-left: 4px; }
-  html.app-nativa .light-top .light-titulo b { font: 600 20px/1.2 var(--m3-fuente); letter-spacing: 0; }
-  html.app-nativa .light-top .light-titulo small { font-size: 12.5px; }
-  html.app-nativa body .light-page.es-subpagina .light-top .light-top-der { margin-left: 0; }
-
-  /* ---------- Barra de navegación (80 dp + gesto) ---------- */
-  html.app-nativa .m3-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 70;
-    display: flex;
-    align-items: stretch;
-    box-sizing: border-box;
-    height: calc(80px + env(safe-area-inset-bottom));
-    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background:
-      linear-gradient(180deg, rgba(255, 220, 150, 0.08), transparent 40%),
-      var(--m3-laca-osc);
-    box-shadow: inset 0 1px 0 rgba(242, 193, 78, 0.55), 0 -4px 16px rgba(30, 2, 6, 0.22);
-    font-family: var(--m3-fuente);
-  }
-  html.app-nativa .m3-nav__destino {
-    position: relative;
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 4px;
-    min-width: 48px;
-    margin: 0;
-    padding: 12px 0 0;
-    border: 0;
-    background: none;
-    color: rgba(255, 240, 214, 0.78);
-    text-decoration: none;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  html.app-nativa .m3-nav__pildora {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 32px;
-    border-radius: 16px;
-    isolation: isolate;
-  }
-  html.app-nativa .m3-nav__pildora::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: linear-gradient(180deg, #ffe9b0, var(--m3-oro));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 3px rgba(30, 2, 6, 0.35);
-    opacity: 0;
-    transform: scaleX(0.32);
-    transition: transform 260ms var(--m3-curva), opacity 120ms ease;
-  }
-  html.app-nativa .m3-nav__destino:active .m3-nav__pildora::before { opacity: 0.22; transform: none; }
-  html.app-nativa .m3-nav__destino.on .m3-nav__pildora::before { opacity: 1; transform: none; }
-  html.app-nativa .m3-nav__destino.on .m3-nav__pildora { color: var(--m3-laca-osc); }
-  html.app-nativa .m3-nav__etiqueta {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    max-width: 100%;
-    font: 600 12px/14px var(--m3-fuente);
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-  }
-  html.app-nativa .m3-nav__etiqueta small {
-    font: 500 10px/12px "PingFang SC", "Noto Sans SC", var(--m3-fuente);
-    letter-spacing: 0.06em;
-    color: rgba(242, 193, 78, 0.72);
-  }
-  html.app-nativa .m3-nav__destino.on { color: #fff; }
-  html.app-nativa .m3-nav__destino.on .m3-nav__etiqueta { font-weight: 800; }
-  html.app-nativa .m3-nav__destino.on .m3-nav__etiqueta small { color: var(--m3-oro-claro); font-weight: 700; }
-  html.app-nativa .m3-nav__destino:focus-visible { outline: none; }
-  html.app-nativa .m3-nav__destino:focus-visible .m3-nav__pildora { outline: 2px solid var(--m3-oro-claro); outline-offset: 2px; }
+  /* Barra superior, barra de navegación y hoja «Más»: v34-marco-app.css */
   html.app-nativa:is(.en-juego:not(.hay-jeu), .escribiendo, .lp-abierta) .m3-nav { display: none; }
 
   /* el contenido termina encima de la barra */
   html.app-nativa body .light-page main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  html.app-nativa .mf { bottom: calc(88px + env(safe-area-inset-bottom)); }
+  html.app-nativa .mf { bottom: calc(106px + env(safe-area-inset-bottom)); }
 
   /* ---------- FAB extendido «Continuar» (Inicio y Unidades) ---------- */
   html.app-nativa .m3-fab {
@@ -869,34 +368,17 @@ html.app-nativa.es-tactil :is(button, .in-mas__item, .jd-card, .app-vibra):activ
 
 /* ---------- Teléfono en horizontal y tableta: carril de navegación (80 dp) ---------- */
 @media (min-width: 768px) and (max-width: 1023px), (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  html.app-nativa .m3-nav {
-    top: 0;
-    right: auto;
-    width: calc(84px + env(safe-area-inset-left));
-    height: auto;
-    flex-direction: column;
-    justify-content: center;
-    gap: 12px;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
-    box-shadow: inset -1px 0 0 rgba(242, 193, 78, 0.55), 4px 0 16px rgba(30, 2, 6, 0.2);
-  }
-  html.app-nativa .m3-nav__destino { flex: 0 0 auto; min-height: 56px; padding: 0; }
-  html.app-nativa .m3-nav__pildora { width: 56px; }
-  html.app-nativa .m3-nav__etiqueta small { display: none; }
   html.app-nativa body .light-page main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
   html.app-nativa .m3-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
   html.app-nativa .mf, html.app-nativa:has(.m3-fab) .mf { bottom: calc(84px + env(safe-area-inset-bottom)); }
   html.app-nativa .m3-recarga { left: calc(50% + 42px); }
 }
 @media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
-  html.app-nativa .m3-nav { gap: 0; }
-  html.app-nativa .m3-nav__destino { min-height: 52px; }
-  html.app-nativa body .light-page .light-top { height: calc(56px + env(safe-area-inset-top)); min-height: 0; }
   html.app-nativa .m3-recarga { top: calc(56px + env(safe-area-inset-top)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .m3-hoja__panel, .m3-hoja__velo, .m3-snackbar, html.app-nativa .m3-fab { animation: none !important; }
+  .m3-hoja__panel, .m3-hoja__velo, html.app-nativa .m3-fab { animation: none !important; }
   .m3-hoja__panel, .m3-interruptor__mango, html.app-nativa .m3-fab { transition: none !important; }
 }
 
