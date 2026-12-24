@@ -1285,6 +1285,7 @@ function IaComponent() {
               {ancha && <PanelEscritura onRubrica={f(tareaActual.rubrica) ? () => setHoja("rubrica") : undefined} onModelo={tareaActual.modeloRespuesta ? () => setHoja("modelo") : undefined} />}
               <div className="de34n-centro">
               <PergaminoEscrito
+                modoExamen={modoExamen}
                 key={claveEsc}
                 tareas={tareasActuales.map((t) => ({ num: t.num, hecha: !!P[`esc-${t.num}`] }))}
                 activa={idxTarea}

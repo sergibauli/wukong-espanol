@@ -16,3 +16,26 @@
   72%, 100% { opacity: 0; transform: rotate(80deg); }
 }
 @media (prefers-reduced-motion: reduce) { .de34n-mazo, .de34n .de34n-ondas { display: none; } }
+
+/* ---------- Lectura: subrayador (subrayado.js) ---------- */
+::highlight(de34n-lapiz) { background-color: #ffc93c8c; text-decoration: underline 2px #c4281a; }
+.de34n .de34n-lapiz[aria-pressed="true"] { outline: 2px solid #ffd98a; outline-offset: -3px; color: #ffe2a0; }
+.de34n .de34n-tamano > .de34n-lapiz { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: var(--tinta); } .de34n .de34n-tamano > .de34n-lapiz[aria-pressed="true"] { color: #7d0c18; background: #ffd35f99; outline-color: #b98435; }
+.de34n-corre[data-lapiz] .td { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 25l2-7L19 4l5 5L10 23z' fill='%23c4281a' stroke='%23fff4d0' stroke-width='1.5'/%3E%3Cpath d='M3 25l2-7 5 5z' fill='%23281008'/%3E%3C/svg%3E") 3 25, text; -webkit-tap-highlight-color: #ffc93c55; }
+.de34n-corre[data-lapiz] ::selection { background: #ffc93c; color: #22130c; }
+
+/* ---------- Escritura ---------- */
+.de34n-guarda { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; } .de34n-guarda svg { color: #1f6b3e; flex: none; }
+.de34n-conectores { display: flex; gap: 6px; padding-top: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.de34n .de34n-conectores button { flex: none; min-height: 44px; padding: 0 12px; border-radius: 22px; font: 650 16px/1 var(--libro); color: #5a0d12; background: #fff4d0; box-shadow: inset 0 0 0 1px #c4281a88; white-space: nowrap; } .de34n .de34n-conectores button [lang] { font: 500 14px/1 var(--ui); color: var(--tinta2); } .de34n .de34n-conectores button:active { transform: translateY(1px); }
+/* Extensión conseguida: la regla se vuelve jade y cae un sello */
+.de34n-palabras[data-tono="bien"] .de34n-regla .lleva { background: linear-gradient(#8fe0a8, #3d9a63); }
+.de34n-regla { position: relative; }
+.de34n-justo { position: absolute; right: -4px; top: 50%; display: grid; place-items: center; width: 38px; height: 38px; margin-top: -31px; border-radius: 7px; font: 700 23px/1 "Kaiti SC", KaiTi, STKaiti, serif; color: #fff1d6; background: #b3201c; box-shadow: inset 0 0 0 2px #fff1d688, 0 4px 10px #0007; transform: rotate(-7deg); animation: de34n-justo .45s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes de34n-justo { from { opacity: 0; transform: rotate(-22deg) scale(2.2); } }
+@media (prefers-reduced-motion: reduce) { .de34n-justo { animation: none; } }
+.de34n .de34n-tamano .de34n-lapiz + button { font-size: 17px; }
+.de34n .de34n-escribe textarea { padding-left: 11px; }
+.de34n-conectores { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 34px), #0000); mask: linear-gradient(90deg, #000 calc(100% - 34px), #0000); padding-right: 34px; }
+.de34n[data-teclado] .de34n-conectores { display: none; } /* con el teclado abierto manda el texto */
+@media (max-width: 767px) { .de34n-justo { width: 30px; height: 30px; margin-top: -29px; font-size: 18px; } }
