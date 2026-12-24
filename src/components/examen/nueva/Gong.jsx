@@ -4,7 +4,8 @@ import { AvisoAudioExamen, pausarAudioExamen, reanudarAudioExamen, useAudioExame
 import { ESCUCHAS_EXAMEN, useDatoReproductor } from "../../../lib/reproductorExamen.js";
 import { BotonVelocidad } from "../AudioPregunta.jsx";
 import { HojaTranscripcion } from "../TranscripcionViva.jsx";
-import { Zh } from "./Marco.jsx";
+import { ReyMono, Zh } from "./Marco.jsx";
+import { minutos, useTiempoAudio } from "./tiempoAudio.js";
 
 // Prueba auditiva: el gong es el botón de escuchar; su anillo, el avance. Todo pasa por reproductorExamen.js.
 
@@ -13,9 +14,12 @@ const FASES = { cargando: ["Cargando…", "加载中"], anuncio: ["Va a empezar"
 function Anillo({ rep, activo }) {
   const p = useDatoReproductor(rep, (e) => (activo ? Math.round(e.progreso * 200) / 200 : 0));
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="48" />
-      <circle className="lleva" cx="50" cy="50" r="48" pathLength="1" style={{ strokeDasharray: `${p} 2`, opacity: p ? 1 : 0 }} />
+    <svg className="de34n-anillo" viewBox="0 0 252 244" aria-hidden="true">
+      <circle cx="128" cy="127" r="101" />
+      <g style={{ opacity: p ? 1 : 0 }}>
+        <circle className="lleva" cx="128" cy="127" r="101" pathLength="1" style={{ strokeDasharray: `${p} 2` }} />
+        <circle className="cabezal" cx="229" cy="127" r="8" style={{ transform: `rotate(${p * 360}deg)` }} />
+      </g>
     </svg>
   );
 }
@@ -30,21 +34,24 @@ export function Gong({ rep, pista, indice, partes, setParte, cerrado, texto, set
   const { pausado } = useAudioExamen();
   const agotado = !activo && rep.agotada(pista, indice);
   const sonando = activo && !pausado;
+  const tiempo = useTiempoAudio(rep, pista, indice);
   const [es, zh] = pista.nombre(indice);
   const estado = agotado ? ["Ya lo has oído dos veces", "已听两遍"] : activo ? (pausado ? ["En pausa", "已暂停"] : FASES[fase] || FASES.voz) : [es, zh];
   const quedan = Math.max(0, ESCUCHAS_EXAMEN - veces);
   const cuenta = pista.modoExamen ? [quedan === 1 ? "Queda 1 escucha" : `Quedan ${quedan} escuchas`, `剩${quedan}次`] : veces ? [`Oído ${veces} ${veces === 1 ? "vez" : "veces"}`, `已听${veces}次`] : ["Toca el gong", "点击播放"];
   const accion = activo ? (pausado ? "Seguir escuchando · 继续播放" : "Pausar · 暂停") : "Escuchar · 播放";
   return (
-    <section className="de34n-oido" data-texto={texto} data-sonando={sonando} aria-label="Audio · 录音">
+    <section className="de34n-oido" data-texto={texto} data-sonando={sonando} data-pausa={(activo && pausado) || undefined} data-gancho="ondas" aria-label="Audio · 录音">
       <button type="button" className="de34n-gong" data-exa-pista={`${pista.id}:${indice}`} disabled={agotado} onClick={() => (activo ? (pausado ? reanudarAudioExamen() : pausarAudioExamen()) : rep.tocar(pista, indice))} aria-label={`${accion}: ${es}`}>
         <Anillo rep={rep} activo={activo} />
         {sonando ? <PauseIcon fill="currentColor" aria-hidden="true" /> : <PlayIcon fill="currentColor" aria-hidden="true" />}
       </button>
-      <div className="de34n-mandos">
-        <p className="de34n-estado" aria-live="polite">
-          <b>{estado[0]} <Zh>{estado[1]}</Zh></b>
-          <span>{cuenta[0]} <Zh>{cuenta[1]}</Zh></span>
+      <div className="de34n-lado">
+      <div className="de34n-mandos de34n-panel">
+        <p className="de34n-estado">
+          <b aria-live="polite">{estado[0]} <Zh>{estado[1]}</Zh></b>
+          {tiempo && <span className="de34n-tiempo" role="timer" aria-label={`${minutos(tiempo.van)} de ${minutos(tiempo.total)}`}>{minutos(tiempo.van)} <i>/ {minutos(tiempo.total)}</i></span>}
+          <span aria-live="polite">{cuenta[0]} <Zh>{cuenta[1]}</Zh></span>
         </p>
         <div className="de34n-mandos-fila">
           <button type="button" className="de34n-lac negra" disabled={rep.agotada(pista, indice) || (!activo && !veces)} onClick={() => rep.tocar(pista, indice)} aria-label={`Escuchar otra vez desde el principio · 从头再听: ${es}`} title="Otra vez desde el principio · 从头再听">
@@ -57,7 +64,7 @@ export function Gong({ rep, pista, indice, partes, setParte, cerrado, texto, set
           )}
           <BotonVelocidad rep={rep} />
         </div>
-        <button type="button" className="de34n-lac oro de34n-ver" disabled={cerrado} aria-expanded={cerrado ? undefined : texto} onClick={() => setTexto(!texto)}>
+        <button type="button" className="de34n-lac negra de34n-ver" disabled={cerrado} aria-expanded={cerrado ? undefined : texto} onClick={() => setTexto(!texto)}>
           {cerrado ? <LockKeyholeIcon size={18} aria-hidden="true" /> : texto ? <ChevronUpIcon size={19} aria-hidden="true" /> : <BookOpenTextIcon size={19} aria-hidden="true" />}
           <span>{texto ? "Ocultar" : "Ver el texto"} <Zh>{texto ? "收起" : "看原文"}</Zh></span>
         </button>
@@ -80,6 +87,8 @@ export function Gong({ rep, pista, indice, partes, setParte, cerrado, texto, set
         </p>
       )}
       {activo && <AvisoAudioExamen className="de34n-aviso" />}
+      <ReyMono />
+      </div>
     </section>
   );
 }

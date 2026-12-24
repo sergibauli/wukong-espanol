@@ -71,7 +71,7 @@ export function modeloTranscripcion(segmento) {
 
 // ---------- Los tiempos ----------
 const descargas = new Map();
-function cargarTiempos(examenClave) {
+export function cargarTiempos(examenClave) {
   if (!descargas.has(examenClave)) {
     const url = `${import.meta.env?.BASE_URL || "./"}audio/dele-tiempos/${encodeURIComponent(examenClave)}.json`;
     const descarga = fetch(url).then((r) => (r.ok ? r.json() : {}));

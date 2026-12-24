@@ -95,13 +95,13 @@ const dibujoDe = (x) => {
 };
 
 // Un color se enseña con su color
-const COLORES = { rojo: "#d8232f", azul: "#1f5fd0", verde: "#2a9d4a", amarillo: "#f8cf1c", negro: "#1d1b20", blanco: "#ffffff", naranja: "#f5821f", rosa: "#f58bb0", morado: "#7b3fb5", marrón: "#7a4a26", gris: "#8d9199", celeste: "#7cc8f2", turquesa: "#1fbfb8", beige: "#e6d3ae", dorado: "#d9a521", plateado: "#c3c8cf", violeta: "#8a4fc9", granate: "#7a1428", lila: "#b795dd" };
+const COLORES = { rojo: "#d8232f", azul: "#1f5fd0", verde: "#2a9d4a", amarillo: "#f8cf1c", negro: "#1d1b20", blanco: "#ffffff", naranja: "#f5821f", rosa: "#f58bb0", morado: "#7b3fb5", marrón: "#7a4a26", gris: "#8d9199", celeste: "#7cc8f2", turquesa: "#1fbfb8", beige: "#e6d3ae", dorado: "#d9a521", plateado: "#c3c8cf", violeta: "#8a4fc9", fucsia: "#d4148a", burdeos: "#6b1230", caqui: "#a39a62", mostaza: "#d2a01c", granate: "#7a1428", lila: "#b795dd" };
 const colorDe = (x) => COLORES[sinParentesis(x.term).toLowerCase().split(/\s*\/\s*/)[0]];
 
 function FichaVocab({ x, tr, i, placa }) {
   const color = colorDe(x);
   const palabra = sinParentesis(x.term);
-  const nota = (limpio(x.term).match(/[（(]([^）)]+)[）)]/) || [])[1];
+  const notas = [...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => m[1]).filter((n) => n.toLowerCase() !== palabra.toLowerCase());
   const emoji = dibujoDe(x);
   return (
     <Volteable
@@ -114,7 +114,9 @@ function FichaVocab({ x, tr, i, placa }) {
           {color ? <i className="un34t-color" style={{ "--tono": color }} aria-hidden="true" /> : emoji && <Emoji3D emoji={emoji} size={placa ? 40 : 84} />}
           <span className="un34t-ficha__txt">
             <b>{palabra}</b>
-            {nota && nota.toLowerCase() !== palabra.toLowerCase() && <em>{nota}</em>}
+            {notas.map((n) => (
+              <em key={n}>{n}</em>
+            ))}
             {x.def && limpio(x.def).toLowerCase() !== palabra.toLowerCase() && <em>{limpio(x.def)}</em>}
             {tr && (
               <small className="zhx" lang="zh">
@@ -269,7 +271,10 @@ function Paso({ x, z, n }) {
   );
 }
 
-function Definicion({ x, tr, z, i }) {
+function Definicion({ x: item, tr, z, i }) {
+  // Sin definición, lo que lleva entre paréntesis («coloquial, España») es lo que va debajo
+  const nota = !item.def && !item.sub && item.term.match(/^([^()]{2,}?)\s+\(([^()]{4,})\)$/);
+  const x = nota ? { ...item, term: nota[1], def: nota[2].charAt(0).toUpperCase() + nota[2].slice(1) } : item;
   return (
     <Volteable
       cara="un34t-uso"
@@ -561,6 +566,8 @@ function Bloque({ b, z, ctx }) {
     );
   }
   const t = TABLILLA[b.type];
+  // Si la traducción no va línea a línea, entera con la última
+  const zhDe = (k) => limpio(z?.lines?.length === b.lines.length ? z.lines[k] : k === b.lines.length - 1 ? (z?.lines || []).join(" ") : "") || null;
   return (
     <aside className={`un34t-aviso ${b.type}`}>
       <span className="un34t-aviso__icono" aria-hidden="true">
@@ -568,7 +575,7 @@ function Bloque({ b, z, ctx }) {
       </span>
       {!b.titulado && <p className="un34t-aviso__tit">{b.titulo ? frase(b.titulo) : t.es}</p>}
       {b.lines.map((n, k) => (
-        <Volteable key={k} cara={`un34t-aviso__linea ${n[0] === "✓" ? "bien" : n[0] === "✗" ? "mal" : ""}`} es={<Rico t={n} />} zh={z?.lines?.[k] ? limpio(z.lines[k]) : null} />
+        <Volteable key={k} cara={`un34t-aviso__linea ${n[0] === "✓" ? "bien" : n[0] === "✗" ? "mal" : ""}`} es={<Rico t={n} />} zh={zhDe(k)} />
       ))}
     </aside>
   );

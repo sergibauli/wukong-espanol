@@ -14,7 +14,7 @@ const PRUEBAS = [["Lectura", "阅读"], ["Auditiva", "听力"], ["Escrita", "写
 const SECCIONES = [["Vocabulario", "词汇"], ["Lectura", "阅读"], ["Audición", "听力"], ["Ejercicios", "练习"], ["Gramática", "语法"], ["Fotografía", "照片"], ["Escritura", "写作"], ["Monólogo", "独白"], ["Interacción", "互动"]];
 const Renglones = ({ anchos }) => anchos.map((a, i) => <i key={i} className="esl-r" style={{ width: `${a}%` }} />);
 
-/** Los oficiales: viga, rollo, tablero con tres tablillas y atril, en el mismo sitio que en components/examen/nueva/. */
+/** Los oficiales: viga, rollo, tablero con tres tablillas de jade y bandeja, en el mismo sitio que en components/examen/nueva/. */
 function EsperaOficial({ nivel, numero, latido }) {
   return createPortal(
     <div className="esn gm-no-adapt" data-nivel={nivel} style={latido} role="status" aria-live="polite">

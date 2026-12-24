@@ -111,13 +111,15 @@ export function Viga({ nivel, modelo, volverA, modo, prueba, tarea, tareas, prue
       </nav>
       {reloj && <Incienso {...reloj} />}
       {accion && (
-        <button type="button" className="de34n-entregar" onClick={accion.onClick}>
+        <button type="button" className="de34n-entregar" data-oro={accion.oro || undefined} onClick={accion.onClick}>
           {accion.es} <Zh>{accion.zh}</Zh>
         </button>
       )}
       <button type="button" className="de34n-menu" onClick={onMenu} aria-haspopup="dialog" aria-label="Más opciones: modo, claves, PDF · 更多选项" title="Más opciones · 更多选项">
         <EllipsisIcon size={25} />
       </button>
+      {/* Sin pergamino a la vista (auditiva cerrada), la perla corre por el pie de la viga */}
+      <i className="de34n-hilo" aria-hidden="true"><i /></i>
     </header>
   );
 }
@@ -151,7 +153,7 @@ export function Atril({ tareas, activa, actual, hechas, total, corregida, onIr, 
             <div className="de34n-fichas">
               {t.preguntas.map((p) => (
                 <button key={p.key} type="button" className="de34n-ficha" data-estado={p.estado || undefined} aria-current={p.key === actual ? "step" : undefined} onClick={() => onIr(p.key)} aria-label={`Tarea ${t.num}, pregunta ${p.num}: ${p.letra ? `${p.letra}, ` : ""}${ESTADOS[p.estado] || "sin responder · 未答"}`}>
-                  <span key={p.letra || "n"}>{p.letra || p.num}</span>
+                  <span key={p.letra || "n"}>{p.letra ? <><small>{p.num}</small>{p.letra}</> : p.num}</span>
                   {p.estado === "ok" && <CheckIcon size={13} strokeWidth={4} aria-hidden="true" />}
                   {(p.estado === "ko" || p.estado === "nada") && <XIcon size={13} strokeWidth={4} aria-hidden="true" />}
                 </button>
@@ -177,16 +179,25 @@ export function BarraPulgar({ prueba, onPruebas, anterior, principal, oro }) {
         </button>
       )}
       {principal && (
-        <button type="button" className="de34n-lac roja de34n-p3" onClick={principal.onClick}>
+        <button type="button" className={`de34n-lac de34n-p3 ${principal.madera || (oro?.manda && !oro.fin) ? "negra" : "oro"}`} onClick={principal.onClick}>
           <span>{principal.es} <Zh>{principal.zh}</Zh></span> <ArrowRightIcon size={19} aria-hidden="true" />
         </button>
       )}
       {oro && (
-        <button type="button" className="de34n-lac oro de34n-p4" disabled={oro.fin} onClick={oro.onClick}>
+        <button type="button" className={`de34n-lac de34n-p4 ${oro.manda && !oro.fin ? "oro" : "negra"}`} disabled={oro.fin} onClick={oro.onClick}>
           <span>{oro.es} <Zh>{oro.zh}</Zh></span>
         </button>
       )}
     </nav>
+  );
+}
+
+/** Lo que cuelga en la columna izquierda bajo el gong. Si no cabe entero, el Rey Mono no sale. */
+export function ReyMono() {
+  return (
+    <div className="de34n-mono" aria-hidden="true">
+      <i /><i />
+    </div>
   );
 }
 
