@@ -97,7 +97,7 @@ export function PanelLectura({ zoom, setZoom, onConsigna }) {
         <p className="de34n-estado"><b>Tamaño de letra <Zh>字号</Zh></b></p>
         <div className="de34n-mandos-fila de34n-letras"><BotonesLetra zoom={zoom} setZoom={setZoom} className="de34n-lac negra" /></div>
         <BotonLapiz />
-        <button type="button" className="de34n-lac negra" onClick={onConsigna}><span>Instrucciones <Zh>说明</Zh></span></button>
+        {onConsigna && <button type="button" className="de34n-lac negra" onClick={onConsigna}><span>Instrucciones <Zh>说明</Zh></span></button>}
       </div>
       <ReyMono />
     </div>

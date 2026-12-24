@@ -1,11 +1,13 @@
 // Estantería de simulacros: baldas de diez rollos que se deslizan, segmentos para saltar de balda y buscador por tema.
 import * as React from "react";
-import { SearchIcon, XIcon } from "lucide-react";
+import { CheckIcon, SearchIcon, XIcon } from "lucide-react";
 
 const llano = (t) => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const suave = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
-function Lomo({ examen, activo, onElegir }) {
+const LEIDO = { medias: ", a medias · 进行中", hecha: ", terminado · 已完成" };
+
+function Lomo({ examen, activo, onElegir, estado }) {
   return (
     <button type="button" className={`de34-lomo ${activo ? "on" : ""}`} aria-pressed={activo} data-id={examen.id} onClick={() => onElegir(examen.id)}>
       <span className="de34-lomo__n">{String(examen.numero).padStart(2, "0")}</span>
@@ -13,12 +15,18 @@ function Lomo({ examen, activo, onElegir }) {
         <b>{examen.titulo}</b>
         {examen.zh && <span lang="zh">{examen.zh}</span>}
       </span>
+      {LEIDO[estado] && (
+        <span className="pr36-lacre" data-estado={estado}>
+          {estado === "hecha" && <CheckIcon size={15} strokeWidth={3.4} aria-hidden="true" />}
+          <span className="sr-only">{LEIDO[estado]}</span>
+        </span>
+      )}
     </button>
   );
 }
 
-/** baldas: [{ clave, es, zh?, examenes: [{ id, numero, titulo, zh }] }] · elegido: id · onElegir(id) */
-export function EstanteRollos({ baldas, elegido, onElegir }) {
+/** baldas: [{ clave, es, zh?, examenes: [{ id, numero, titulo, zh }] }] · elegido: id · onElegir(id) · estados: { id: "nada" | "medias" | "hecha" } · children: encima de la estantería */
+export function EstanteRollos({ baldas, elegido, onElegir, estados = {}, children }) {
   const [busca, setBusca] = React.useState("");
   const pista = React.useRef(null);
   const indiceDe = (id) => Math.max(0, baldas.findIndex((b) => b.examenes.some((e) => e.id === id)));
@@ -84,13 +92,14 @@ export function EstanteRollos({ baldas, elegido, onElegir }) {
           </button>
         )}
       </label>
+      {!hallados && children}
       {hallados ? (
         <div className="de34-hallados" onKeyDown={teclas}>
           <p role="status">
             {hallados.length ? `${hallados.length} ${hallados.length === 1 ? "simulacro" : "simulacros"}` : "Ningún simulacro trata ese tema"} <span lang="zh">{hallados.length ? `找到${hallados.length}套` : "没有相关试卷"}</span>
           </p>
           <div className="de34-balda">
-            {hallados.map((e) => <Lomo key={e.id} examen={e} activo={e.id === elegido} onElegir={onElegir} />)}
+            {hallados.map((e) => <Lomo key={e.id} examen={e} activo={e.id === elegido} onElegir={onElegir} estado={estados[e.id]} />)}
           </div>
         </div>
       ) : (
@@ -106,7 +115,7 @@ export function EstanteRollos({ baldas, elegido, onElegir }) {
           <div className="de34-pista" ref={pista} data-balda={balda} onScroll={alDeslizar} onKeyDown={teclas}>
             {baldas.map((b, i) => (
               <div key={b.clave} className="de34-balda" inert={i !== balda}>
-                {b.examenes.map((e) => <Lomo key={e.id} examen={e} activo={e.id === elegido} onElegir={onElegir} />)}
+                {b.examenes.map((e) => <Lomo key={e.id} examen={e} activo={e.id === elegido} onElegir={onElegir} estado={estados[e.id]} />)}
               </div>
             ))}
           </div>

@@ -17,7 +17,7 @@ export const ordenDe = (item) => {
  * textos: { letra: texto } si las letras tienen texto propio (enunciados de la auditiva, fragmentos); sin él, y si la
  * pregunta es de letras, salen como teclas y sus textos están en el pergamino.
  */
-export function Pregunta({ item, num, de, tarea, valor, revelada, modoExamen, textos, usadas, falta, onElegir, onComprobar, onReintentar, onVerTexto, onSiguienteFallo, onConsigna, anterior, siguiente }) {
+export function Pregunta({ item, num, de, tarea, valor, revelada, modoExamen, textos, usadas, falta, onElegir, onComprobar, onReintentar, onVerTexto, onVerGuion, onSiguienteFallo, onConsigna, anterior, siguiente }) {
   const [frase, setFrase] = React.useState(false);
   const [sello, setSello] = React.useState(null); // la opción recién elegida: ahí cae el sello
   const caja = React.useRef(null);
@@ -38,10 +38,12 @@ export function Pregunta({ item, num, de, tarea, valor, revelada, modoExamen, te
       <div className="de34n-col-corre" ref={caja}>
         <div className="de34n-tablero" data-largo={enunciado.length > 75 ? (enunciado.length > 120 ? 2 : 1) : undefined}>
           <small>
-            Tarea {tarea} · Pregunta {num} de {de} <Zh>第{num}题</Zh>
-            <button type="button" onClick={onConsigna} aria-label="Instrucciones de la tarea · 答题说明" title="Instrucciones · 说明">
-              <InfoIcon size={19} />
-            </button>
+            {tarea ? `Tarea ${tarea} · ` : ""}Pregunta {num} de {de} <Zh>第{num}题</Zh>
+            {onConsigna && (
+              <button type="button" onClick={onConsigna} aria-label="Instrucciones de la tarea · 答题说明" title="Instrucciones · 说明">
+                <InfoIcon size={19} />
+              </button>
+            )}
           </small>
           <h2 data-enunciado={item.num} tabIndex={-1}>{enunciado}</h2>
           {falta && <p>{falta}</p>}
@@ -69,12 +71,17 @@ export function Pregunta({ item, num, de, tarea, valor, revelada, modoExamen, te
               {acierto ? <>¡Correcto! <Zh>回答正确</Zh></> : <>{respondida ? "" : "Sin responder. "}La correcta es la {etiquetaOpcion(item, item.correcta)} <Zh>正确答案 {etiquetaOpcion(item, item.correcta)}</Zh></>}
             </h3>
             {item.justificacion && <p data-justificacion={item.num}>{item.justificacion}</p>}
-            <p lang="zh-CN">{explicacionZh(item, valor)}</p>
+            <p lang="zh-CN">{explicacionZh(item, valor).replace("依据见下方原文句子。", "点击下方按钮可查看原文依据。")}</p>
             {frase && item.fraseSoporte && <blockquote data-frase={item.num}>«{item.fraseSoporte}»</blockquote>}
             <div>
               {item.fraseSoporte && (
                 <button type="button" onClick={() => { if (!onVerTexto?.(item.fraseSoporte)) setFrase((v) => !v); }}>
                   <EyeIcon size={17} aria-hidden="true" /> {onVerTexto ? "Ver en el texto" : "Ver la frase"} <Zh>{onVerTexto ? "在原文中查看" : "查看原句"}</Zh>
+                </button>
+              )}
+              {!item.fraseSoporte && onVerGuion && (
+                <button type="button" onClick={onVerGuion}>
+                  <EyeIcon size={17} aria-hidden="true" /> Ver el texto del audio <Zh>看录音原文</Zh>
                 </button>
               )}
               {!acierto && onReintentar && (

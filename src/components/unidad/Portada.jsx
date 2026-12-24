@@ -46,7 +46,7 @@ export function portadaDe(l) {
 }
 
 // Un titular no deja solas en una línea las palabras cortas: «de superioridad», «- TÚ (informal)»
-const titular = (s) =>
+export const titular = (s) =>
   barras(
     limpio(s)
       .split(/\s+/)
@@ -61,7 +61,7 @@ const titular = (s) =>
 
 // Ancho, en «em», de lo más largo que no se puede partir: una «m» ocupa casi el triple que una «i»
 const ANCHOS = [[/[mwMW]/, 1], [/\p{Lu}/u, 0.76], [/[fijlrtíï\s.,:;¡!()/-]/, 0.42]];
-const LARGA = (s) => Math.max(...titular(s).split(/[ \u200b]+/).map((w) => [...w].reduce((n, l) => n + (ANCHOS.find(([r]) => r.test(l))?.[1] ?? 0.65), 0))).toFixed(2);
+export const LARGA = (s) => Math.max(...titular(s).split(/[ \u200b]+/).map((w) => [...w].reduce((n, l) => n + (ANCHOS.find(([r]) => r.test(l))?.[1] ?? 0.65), 0))).toFixed(2);
 
 /** Portada de un punto: un cartel de cine. El título en oro, enorme, y Wukong: en la puerta de luna los puntos impares; al otro lado, de cerca y ante un abanico, los pares. */
 export function Portada({ t, dice, tipo, n }) {

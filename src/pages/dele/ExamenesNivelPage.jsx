@@ -1,11 +1,14 @@
 // Práctica por nivel (#/examenes-nivel/A1…B2): la estantería de rollos. Se elige un simulacro y su rollo se desata y se abre.
 import * as React from "react";
 import { useParams, useSearchParams, Link } from "react-router";
-import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, FileTextIcon, HeadphonesIcon, MicIcon, PenToolIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { RolloExamen } from "../../components/dele/RolloExamen.jsx";
 import { EstanteRollos } from "../../components/dele/EstanteRollos.jsx";
 import { l as cargarExamenes } from "../../lib/exams-loader.js";
+import { ObjetoDestreza } from "../../components/examen/taller/Objeto.jsx";
+import { claveFicha, destrezaFloja, estadoExamen, fichasPractica, idFicha, nombreExamen, paraSeguir, resumenFicha } from "../../lib/practica.js";
 import "../../styles/v34-dele-rollos.css";
+import "../../styles/v36-practica-entrada.css";
 
 // Temas de los simulacros en chino
 const TEMAS_ZH = {
@@ -247,11 +250,11 @@ function competencias(x) {
   const cuenta = (n, uno, varios, zh) => (n ? [`${n} ${n === 1 ? uno : varios}`, `${n}${zh}`] : null);
   const orales = [x.monologue, x.interaction, x.photoDescription].filter(Boolean).length;
   return [
-    { Icono: BookOpenIcon, es: "Vocabulario", p: "vocabulario", zh: "词汇", dato: cuenta(x.vocabulary?.length, "palabra", "palabras", "词") },
-    { Icono: FileTextIcon, es: "Lectura", p: "lectura", zh: "阅读", dato: cuenta(x.reading?.questions?.length, "pregunta", "preguntas", "题") },
-    { Icono: HeadphonesIcon, es: "Audición", p: "audicion", zh: "听力", dato: cuenta(x.listening?.questions?.length, "pregunta", "preguntas", "题") },
-    { Icono: PenToolIcon, es: "Escritura", p: "escritura", zh: "写作", dato: cuenta(Object.keys(x.writing || {}).length, "opción", "opciones", "选题") },
-    { Icono: MicIcon, es: "Oral", p: "monologo", zh: "口语", dato: cuenta(orales, "tarea", "tareas", "项") },
+    { es: "Vocabulario", p: "vocabulario", zh: "词汇", dato: cuenta(x.vocabulary?.length, "palabra", "palabras", "词") },
+    { es: "Lectura", p: "lectura", zh: "阅读", dato: cuenta(x.reading?.questions?.length, "pregunta", "preguntas", "题") },
+    { es: "Audición", p: "audicion", zh: "听力", dato: cuenta(x.listening?.questions?.length, "pregunta", "preguntas", "题") },
+    { es: "Escritura", p: "escritura", zh: "写作", dato: cuenta(Object.keys(x.writing || {}).length, "opción", "opciones", "选题") },
+    { es: "Oral", p: "monologo", zh: "口语", dato: cuenta(orales, "tarea", "tareas", "项") },
   ];
 }
 function enBaldas(lista) {
@@ -306,7 +309,7 @@ export default function ExamenesNivelPage() {
   // El elegido va en la dirección (?n=7): así «atrás» desde el examen vuelve al mismo rollo. El enlace «volver» del examen no lo lleva: se recuerda en la sesión.
   const clave = `de34-rollo-${nivel}`;
   const [elegido, setElegido] = React.useState(null); // { nivel, id }: responde al momento; la dirección se actualiza detrás
-  const pedido = elegido?.nivel === nivel ? elegido.id : Number(params.get("n") || sessionStorage.getItem(clave));
+  const pedido = elegido?.nivel === nivel ? elegido.id : Number(params.get("n") || sessionStorage.getItem(clave) || paraSeguir(nivel)?.id);
   const i = Math.max(0, lista.findIndex((e) => e.id === pedido));
   const examen = lista[i];
   const elegir = (id) => {
@@ -319,6 +322,10 @@ export default function ExamenesNivelPage() {
     const r = mesa.current?.getBoundingClientRect();
     if (r && r.top < 40) window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
+  const fichas = React.useMemo(() => fichasPractica(), []);
+  const estados = React.useMemo(() => Object.fromEntries(lista.map((e) => [e.id, estadoExamen(fichas[claveFicha(nivel, idFicha(e.datos))])])), [lista, fichas, nivel]);
+  const seguir = React.useMemo(() => paraSeguir(nivel), [nivel]);
+  const floja = React.useMemo(() => destrezaFloja(nivel), [nivel]);
   const pasar = (d) => { const s = lista[i + d]; if (s) elegir(s.id); };
 
   if (!config) {
@@ -335,6 +342,15 @@ export default function ExamenesNivelPage() {
     );
   }
   const generado = examen && examen.id >= GENERADO;
+  // Lo que ya hizo este alumno en el rollo elegido, y qué le toca
+  const ficha = examen && fichas[claveFicha(nivel, idFicha(examen.datos))];
+  const partes = resumenFicha(ficha);
+  const estadoRollo = estadoExamen(ficha);
+  const toca = estadoRollo === "nada" ? null : partes.find((d) => d.id === ficha.p && d.estado !== "hecha") || partes.find((d) => d.estado === "medias") || partes.find((d) => d.estado !== "hecha");
+  const notas = partes.filter((d) => (d.id === "lectura" || d.id === "audicion") && d.nota !== null);
+  const sello = estadoRollo === "hecha" ? { nota: `${Math.round(notas.reduce((x, d) => x + d.nota, 0) / notas.length)} %` } : undefined;
+  const cinco = examen ? competencias(examen.datos) : [];
+  const nombreToca = toca && cinco.find((c) => c.p === toca.id);
   return (
     <div className="de34-raiz gm-no-adapt">
       <div className="de34-nivel" data-nivel={nivel}>
@@ -362,12 +378,13 @@ export default function ExamenesNivelPage() {
                   titulo={examen.titulo}
                   tituloZh={examen.zh}
                   abierto={!cerrado}
+                  sellado={sello}
                   onPulsar={() => setCerrado((c) => !c)}
                   onPasar={pasar}
                   etiqueta={`Simulacro ${examen.numero}: ${examen.titulo}. Pulsa para ${cerrado ? "abrirlo" : "cerrarlo"}, flechas para cambiar · 第${examen.numero}套：${examen.zh || examen.titulo}，点击${cerrado ? "展开" : "卷起"}`}
                 />
               </div>
-              <div className="de34-ficha">
+              <div className="de34-ficha pr36-ficha">
                 <div className="de34-titulo" aria-live="polite">
                   <h1>
                     <span className="de34-titulo__n">
@@ -380,9 +397,9 @@ export default function ExamenesNivelPage() {
                   <button type="button" className="de34-paso" onClick={() => pasar(-1)} disabled={i === 0} aria-label="Simulacro anterior · 上一套">
                     <ChevronLeftIcon size={24} aria-hidden="true" />
                   </button>
-                  <Link to={`/examenes/${nivel}/${examen.id}`} className="de34-abrir">
+                  <Link to={`/examenes/${nivel}/${examen.id}${toca ? `?p=${toca.id}` : estadoRollo === "nada" ? "" : "?p=resultado"}`} className="de34-abrir">
                     <span>
-                      Abrir examen <span lang="zh">打开考试</span>
+                      {estadoRollo === "nada" ? "Empezar" : nombreToca ? `Seguir: ${nombreToca.es}` : "Ver resultado"} <span lang="zh">{estadoRollo === "nada" ? "开始" : nombreToca ? `继续${nombreToca.zh}` : "查看成绩"}</span>
                     </span>
                     <ArrowRightIcon size={20} aria-hidden="true" />
                   </Link>
@@ -391,25 +408,41 @@ export default function ExamenesNivelPage() {
                   </button>
                 </div>
                 <ul className="de34-partes" aria-label="Competencias · 技能">
-                  {competencias(examen.datos).map(({ Icono, es, p, zh, dato }) => (
-                    <li key={es}>
-                      <Link to={`/examenes/${nivel}/${examen.id}?p=${p}`}>
-                        <Icono size={20} aria-hidden="true" />
-                      <b>
-                        {es} <span lang="zh">{zh}</span>
-                      </b>
-                      {dato && (
-                        <small>
-                          <i>{dato[0]}</i> <span lang="zh"><em>{zh} </em>{dato[1]}</span>
-                        </small>
-                      )}
-                      </Link>
-                    </li>
-                  ))}
+                  {cinco.map(({ es, p, zh, dato }, k) => {
+                    const d = partes[k];
+                    return (
+                      <li key={es}>
+                        <Link to={`/examenes/${nivel}/${examen.id}?p=${p}`} data-estado={d.estado}>
+                          <ObjetoDestreza id={p} />
+                          <b>
+                            {es} <span lang="zh">{zh}</span>
+                          </b>
+                          {d.estado === "nada" ? dato && (
+                            <small>
+                              <i>{dato[0]}</i> <span lang="zh">{dato[1]}</span>
+                            </small>
+                          ) : (
+                            <small className="pr36-hecho">
+                              {d.estado === "hecha" && <CheckIcon size={15} strokeWidth={3.2} aria-hidden="true" />}
+                              {d.nota !== null ? `${d.nota}/100` : d.estado === "hecha" ? <>Hecha <span lang="zh">完成</span></> : `${d.hechas} de ${d.total}`}
+                            </small>
+                          )}
+                          <i className="pr36-tramo" data-estado={d.estado} style={{ "--v": d.total ? Math.min(1, d.hechas / d.total) : 0 }} />
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             </div>
-            <EstanteRollos key={nivel} baldas={baldas} elegido={examen.id} onElegir={elegir} />
+            <EstanteRollos key={nivel} baldas={baldas} elegido={examen.id} onElegir={elegir} estados={estados}>
+              {(seguir && seguir.id !== examen.id || floja) && (
+                <div className="pr36-consejo">
+                  {seguir && seguir.id !== examen.id && <button type="button" onClick={() => elegir(seguir.id)}>A medias: {nombreExamen(seguir.id)[0].toLowerCase()} {nombreExamen(seguir.id)[2]} <span lang="zh">未完成</span> <ArrowRightIcon size={17} aria-hidden="true" /></button>}
+                  {floja && <p>Lo que más te cuesta: <b>{floja.es}, {floja.pct} %</b> <span lang="zh">最弱：{floja.zh}</span></p>}
+                </div>
+              )}
+            </EstanteRollos>
           </>
         )}
       </div>

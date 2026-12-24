@@ -160,58 +160,6 @@ export function useAltoBarraApp(ref, listo) {
   }, [ref, listo]);
 }
 
-/** Cabecera de los exámenes de práctica: tema y secciones como pestañas. children: acciones (imprimir) */
-export function MarcoPractica({ codigo, tema, volverA, secciones, activa, onSeccion, children }) {
-  const lista = React.useRef(null);
-  // La activa, en el centro (también cuando llegan las fuentes o gira el móvil); los bordes se difuminan si hay más
-  React.useEffect(() => {
-    const nav = lista.current;
-    if (!nav) return undefined;
-    const bordes = () => {
-      nav.toggleAttribute("data-mas-izq", nav.scrollLeft > 4);
-      nav.toggleAttribute("data-mas-der", nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 4);
-    };
-    const centrar = () => {
-      const p = nav.querySelector('[aria-selected="true"]');
-      if (p) nav.scrollLeft += p.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - p.offsetWidth) / 2;
-      bordes();
-    };
-    centrar();
-    nav.addEventListener("scroll", bordes, { passive: true });
-    const ojo = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(centrar);
-    ojo?.observe(nav);
-    nav.querySelectorAll('[role="tab"]').forEach((p) => ojo?.observe(p));
-    return () => { nav.removeEventListener("scroll", bordes); ojo?.disconnect(); };
-  }, [activa]);
-  return (
-    <header className="exs-marco gm-no-adapt">
-      <div className="exs-marco-fila">
-        <Link to={volverA} className="exs-volver" aria-label="Volver a los exámenes · 返回考试列表" title="Volver · 返回">
-          <ArrowLeftIcon size={20} />
-        </Link>
-        <div className="exs-titulo">
-          <h1>{tema}</h1>
-          <p>
-            <b>{codigo}</b> Examen de práctica <span lang="zh-CN">练习卷</span>
-          </p>
-        </div>
-        {children}
-      </div>
-      <nav ref={lista} className="exs-pruebas exs-secciones" role="tablist" aria-label="Secciones del examen · 考试部分">
-        {secciones.map(({ id, es, zh, Icono }) => (
-          <button key={id} type="button" role="tab" aria-selected={activa === id} className="exs-prueba" onClick={() => onSeccion(id)}>
-            <Icono size={20} aria-hidden="true" />
-            <span className="exs-prueba-t">
-              <b>{es}</b>
-              <small lang="zh-CN">{zh}</small>
-            </span>
-          </button>
-        ))}
-      </nav>
-    </header>
-  );
-}
-
 /** Pestañas de tareas dentro de una prueba */
 export function TareasTabs({ tareas, activa, onSelect }) {
   if (!tareas || tareas.length < 2) return null;
