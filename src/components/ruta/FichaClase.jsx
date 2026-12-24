@@ -13,7 +13,8 @@ import { Pictograma } from "./paisajes.jsx";
   un giro 3D. Móvil: hoja inferior a todo el ancho por encima de la barra, con velo, legible con el pulgar.
   El mundo del nivel manda: cabecera con el paisaje pintado del nivel, color de laca del nivel y pictograma de la unidad.
 */
-const BASE = import.meta.env.BASE_URL || "./";
+// Absoluta: se usa dentro de una variable CSS, que resolvería una ruta relativa contra la hoja de estilos
+const BASE = new URL(import.meta.env.BASE_URL || "./", document.baseURI).href;
 const ICONOS = ["词", "汇", "法", "句", "复"];
 
 export function FichaClase({ ancla, abierta, nivel, color, oscuro, numero, clase, titulo, lugar, paisaje, siguiente, cargando, movil, onEmpezar, onCerrar }) {

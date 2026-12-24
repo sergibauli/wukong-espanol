@@ -157,8 +157,8 @@ def caravana(ruta, n=5, alto=46, luz=-1, cuerpo=("#3a1a22", "#7a3e34"), rim="#ff
 def palmera(ruta, alto=300, luz=-1, seed=0, oscura=("#2a1a1a", "#7a5a3a"), hoja=("#14200f", "#4a5a26"), rim="#ffc070"):
     """Palmera datilera: tronco curvo anillado y penacho de hojas pinnadas (base abajo al centro del sprite)."""
     rng = np.random.default_rng(seed)
-    w = int(alto * 0.95)
-    h = int(alto * 1.05)
+    w = int(alto * 1.4)  # el penacho cae hacia la derecha: con menos ancho o alto se cortaba en recto
+    h = int(alto * 1.3)
     Lz = Lienzo(w, h)
     C = Capa(Lz)
     cx = w / 2

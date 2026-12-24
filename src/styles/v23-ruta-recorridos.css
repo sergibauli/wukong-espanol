@@ -69,11 +69,6 @@
 .rt22 .rp-parada .rp-empezar:hover { scale: 1.07; }
 .rt22 .rp-parada .rp-empezar:active { scale: .94; }
 .rt22 .rp-empezar b { font-weight: 900; text-shadow: 0 2px 0 rgba(60,0,10,.55); }
-.rp-emp-zh { padding-left: 9px; border-left: 1.5px solid rgba(246,215,126,.6); font: 700 20px/1 "STKaiti", "KaiTi", "Kaiti SC", serif; letter-spacing: .04em; color: #ffe29a; text-shadow: 0 2px 0 rgba(60,0,10,.6), 0 0 10px rgba(255,200,90,.6); }
-.rp-emp-play { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fffbe6, #f6d77e 45%, #c8961e 80%, #8a5a1e); box-shadow: inset 0 -2px 0 rgba(90,50,10,.4), 0 2px 4px rgba(60,0,10,.5); }
-.rp-emp-play::before { content: ""; width: 12px; height: 13px; margin-left: 3px; background: #8f0c21; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.rp-emp-luz { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
-.rp-emp-luz::before { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); transform: translateX(-150%) skewX(-20deg); animation: rpEmpLuz 2.8s ease-in-out infinite; }
 .rt22 .rp-parada .rp-empezar::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 14px; margin: -6px 0 0 -7px; rotate: 45deg; background: #7d0a1d; border: solid #f6d77e; border-width: 0 2.5px 2.5px 0; z-index: -2; }
 @keyframes rpEmpBota { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } 55% { transform: translateY(-9px); } }
 @keyframes rpEmpLuz { 0%, 30% { transform: translateX(-150%) skewX(-20deg); } 70%, 100% { transform: translateX(420%) skewX(-20deg); } }
@@ -83,7 +78,6 @@
   .md-aura { width: 176px; height: 176px; margin: -88px 0 0 -88px; }
   .md-sello { width: 30px; height: 30px; right: -9px; } .md-sello span { font-size: 18px; }
   .rt22 .rp-parada .rp-empezar { margin-bottom: 28px; padding: 6px 16px 6px 6px; font-size: 14px; }
-  .rp-emp-play { width: 28px; height: 28px; } .rp-emp-zh { font-size: 18px; }
   .md-medallon > svg.md3-cara, .md-cofre > svg { filter: drop-shadow(0 4px 0 rgba(90,50,10,.75)) drop-shadow(0 8px 6px rgba(30,10,0,.3)); }
   .md-actual > svg.md3-cara { filter: drop-shadow(0 0 10px rgba(140,255,190,.95)) drop-shadow(0 5px 0 #6e4210); }
   .md-hecha > svg.md3-cara { filter: drop-shadow(0 0 6px rgba(255,214,110,.9)) drop-shadow(0 4px 0 #7a4d12); }
@@ -91,8 +85,7 @@
 
 /* ---------- Sin movimiento ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .md-actual .md-icono, .md-brillo::before, .md-sello, .md-aura::before, .md-aura::after, .md-aura i,
-  .md-cofre-luz, .rt22 .rp-parada .rp-empezar, .rp-emp-luz::before { animation: none !important; }
+  .md-actual .md-icono, .md-brillo::before, .md-sello, .md-aura::before, .md-aura::after, .md-aura i, .md-cofre-luz, .rt22 .rp-parada .rp-empezar { animation: none !important; }
   .md-cofre-tapa, .rt22 .rp-parada .rp-empezar { transition: none !important; }
 }
 .rt22 .rp-empezar > span { margin-left: 0; }
@@ -191,18 +184,9 @@
   box-shadow: inset 0 0 0 2px #fff0b8, inset 0 0 0 3.5px #b07a1c, inset 0 0 0 5px rgba(255,230,160,.55), inset 0 -6px 10px rgba(60,0,10,.35),
     0 0 0 2px #7a4d12, 0 0 0 4px #f2c14e, 0 0 0 5.5px #6e4210, 0 6px 0 3px #4a2a08, 0 0 34px rgba(255,200,90,.75), 0 18px 22px rgba(50,5,10,.55); }
 .rt22 .rp-empezar b { font-weight: 900; color: #fffaf0; text-shadow: 0 2px 0 rgba(70,0,12,.7), 0 0 12px rgba(255,214,120,.55); }
-.rp-emp-ala { position: absolute; top: 50%; width: 22px; height: 40px; margin-top: -20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff6d0'/%3E%3Cstop offset='.45' stop-color='%23f2c14e'/%3E%3Cstop offset='1' stop-color='%239a6416'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M28 7C15 1 3 5 3 14c0 6 6 8 9 5-7 3-11 9-8 15 3 7 12 9 24 6z' fill='url(%23g)' stroke='%236e4210' stroke-width='1.4'/%3E%3Cpath d='M13 20c-4-3-2-8 3-7M10 33c-1 4 3 7 7 4' fill='none' stroke='%236e4210' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='14' r='1.6' fill='%23fff6d0'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 2px 1px rgba(60,20,0,.5)); pointer-events: none; }
-.rp-emp-ala.izq { left: -24px; }
-.rp-emp-ala.der { right: -24px; transform: scaleX(-1); }
-.rp-emp-play { width: 34px; height: 34px; background: radial-gradient(circle at 34% 26%, #fffbe6 0, #f6d77e 30%, #c8961e 68%, #6e4210 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(255,250,220,.9), inset 0 -3px 3px rgba(90,50,10,.45), 0 0 0 1.5px #7a4d12, 0 3px 5px rgba(60,0,10,.55); }
-.rp-emp-play::before { background: linear-gradient(180deg, #c8102e, #7d0a1d); }
-.rp-emp-zh { border-left: 1.5px solid rgba(255,226,154,.7); color: #ffe7a6; }
 .rt22 .rp-parada .rp-empezar::after { width: 16px; height: 16px; margin: -5px 0 0 -8px; background: linear-gradient(135deg, #fff3c4, #f2c14e 50%, #a8741e); border: 0; box-shadow: 0 0 0 1.5px #6e4210, 3px 3px 4px rgba(50,5,10,.45); }
 @media (max-width: 700px) {
   .rt22 .rp-parada .rp-empezar { padding: 6px 16px 6px 6px; font-size: 14px; }
-  .rp-emp-ala { width: 18px; height: 32px; margin-top: -16px; } .rp-emp-ala.izq { left: -19px; } .rp-emp-ala.der { right: -19px; }
-  .rp-emp-play { width: 28px; height: 28px; }
 }
 
 /* ===== v24 · Clase actual: aura sin velo (deja ver la plataforma), cartel siempre por encima del Rey Mono ===== */

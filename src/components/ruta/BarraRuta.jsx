@@ -1,9 +1,10 @@
 import * as React from "react";
+import { ChevronDownIcon } from "lucide-react";
 import { MUNDO_NIVEL } from "./CabeceraRuta.jsx";
 
 // v30 · Tableta y ordenador: la cabecera de la ruta es una barra fija de 64 px sobre el mapa (dónde estoy y los
 // cuatro niveles). Sustituye al dintel de los dragones y a las tablillas, que ocupaban 360 px y salían cortadas.
-export function BarraRuta({ region, niveles, marcado, onCambiar }) {
+export function BarraRuta({ region, niveles, marcado, onCambiar, onIndice }) {
   const lista = React.useRef(null);
   const alTeclear = (e) => {
     const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -15,7 +16,10 @@ export function BarraRuta({ region, niveles, marcado, onCambiar }) {
   return (
     <header className="cam-barra">
       <h1>
-        {region[0]} <span lang="zh">{region[1]}</span>
+        <button type="button" onClick={onIndice} aria-haspopup="dialog" title="Todas las paradas · 所有单元">
+          <b className="cam-barra__region">{region[0]}</b> <span lang="zh">{region[1]}</span>
+          <ChevronDownIcon size={18} strokeWidth={3} aria-hidden="true" />
+        </button>
       </h1>
       <nav ref={lista} aria-label="Niveles · 级别" onKeyDown={alTeclear}>
         {niveles.map((nivel) => {

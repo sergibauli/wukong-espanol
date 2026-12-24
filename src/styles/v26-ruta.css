@@ -35,7 +35,7 @@
 .rp-cofre-candado { position: absolute; z-index: 3; left: 50%; bottom: 46px; display: grid; place-items: center; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%;
   color: #3a2410; background: radial-gradient(circle at 35% 28%, #fff3c4, #d9a43a 60%, #8a5a1e); box-shadow: 0 0 0 2px #6e4210, 0 3px 6px rgba(0,0,0,.45); }
 .rp-cofre-sello { right: auto !important; top: auto !important; left: 4px; bottom: 6px; width: 50px !important; height: 50px !important; font-size: 32px !important; }
-.rp-cofre-premio { bottom: -50px !important; padding: 5px 11px !important; font-size: 12.5px !important; display: inline-flex; align-items: center; gap: 6px; }
+.rp-cofre-premio { bottom: -50px !important; padding: 5px 11px !important; font-size: 13px !important; display: inline-flex; align-items: center; gap: 6px; }
 .rp-cofre-premio i { font-size: 13.5px !important; }
 .rp-cofre-premio.bloqueado { color: #f4ead6 !important; background: linear-gradient(180deg, #4a3a2a, #2a1e14) !important; box-shadow: 0 0 0 1px #c8961e, 0 2px 6px rgba(0,0,0,.45) !important; }
 .rp-cofre-premio.bloqueado i { color: #f6d77e !important; }
@@ -58,7 +58,7 @@
 .md-marca.perfecta path { stroke: #7a1a08; }
 @media (max-width: 700px) { .md-candado { width: 20px; height: 20px; } .md-marca { width: 22px; height: 22px; } }
 /* Etiquetas: crema con texto marrón en todas (legible sobre nieve, arena, agua o roca); ≥ 12 px */
-.rt22 .ruta-camino .path-node .ruta-clase-sello { font-size: 12.5px !important; padding: 5px 10px !important; color: #4a2a10 !important; background: linear-gradient(180deg, #fffaf0, #f2e2c0) !important;
+.rt22 .ruta-camino .path-node .ruta-clase-sello { font-size: 13px !important; padding: 5px 10px !important; color: #4a2a10 !important; background: linear-gradient(180deg, #fffaf0, #f2e2c0) !important;
   box-shadow: 0 0 0 1.5px #b08a4a, 0 3px 6px rgba(30,15,0,.35) !important; text-shadow: none !important; }
 .rt22 .ruta-camino .path-node .ruta-clase-sello i { color: #8f0c21 !important; font-size: 14.5px !important; }
 .rt22 .ruta-camino .path-node.locked .ruta-clase-sello { opacity: 1 !important; filter: none !important; color: #6a5a48 !important; }
@@ -75,40 +75,28 @@
 .rt22 .rp-parada .rp-empezar { width: auto; min-width: 230px; margin-bottom: 16px; padding: 8px 20px 10px 8px; gap: 11px; border-radius: 14px;
   box-shadow: inset 0 0 0 2px #fff0b8, inset 0 0 0 3.5px #b07a1c, inset 0 2px 0 4px rgba(255,255,255,.22), inset 0 -8px 10px rgba(60,0,10,.4),
     0 0 0 2px #7a4d12, 0 0 0 4px #f2c14e, 0 0 0 5.5px #6e4210, 0 6px 0 4px #4a2a08, 0 0 34px rgba(255,200,90,.7), 0 18px 22px rgba(50,5,10,.5) !important; }
-.rp-emp-play { width: 40px !important; height: 40px !important; }
-.rp-emp-play::before { display: block !important; content: "" !important; width: 14px !important; height: 16px !important; margin-left: 4px !important; background: linear-gradient(180deg, #c8102e, #7d0a1d) !important; clip-path: polygon(0 0, 100% 50%, 0 100%) !important; }
-.rp-emp-textos b { display: flex; align-items: baseline; gap: 10px; font-size: 19px !important; letter-spacing: .14em; }
-.rp-emp-textos b .rp-emp-zh { padding-left: 10px; border-left: 1.5px solid rgba(255,226,154,.7); font: 700 22px/1 "STKaiti", "KaiTi", "Kaiti SC", serif; letter-spacing: .04em; color: #ffe7a6; }
-.rp-emp-textos small { font: 700 12px/1.2 var(--rt-ui, system-ui) !important; letter-spacing: .03em !important; color: #fff1cc !important; }
-.rp-emp-textos small i { font: 700 13px "STKaiti", "KaiTi", serif; font-style: normal; color: #ffe29a; margin-left: 4px; }
 .rt22 .rp-parada .rp-empezar::after { width: 16px !important; height: 16px !important; margin: -6px 0 0 -8px !important; }
 @media (max-width: 700px) {
   .rt22 .rp-parada .rp-empezar { min-width: 0; width: auto; padding: 6px 14px 8px 6px; gap: 8px; margin-bottom: 14px; }
-  .rp-emp-play { width: 34px !important; height: 34px !important; }
-  .rp-emp-textos b { font-size: 16px !important; gap: 8px; }
-  .rp-emp-textos b .rp-emp-zh { font-size: 18px; padding-left: 8px; }
-  .rp-emp-textos small { font-size: 12px !important; }
-  .rp-emp-textos small i { display: none; }
 }
 
 /* ---------- Estandarte: «U2» integrado bajo la moneda; barra segmentada (clases + examen) ---------- */
-.rt22 .ru-estandarte .ru-num { right: 50%; bottom: -9px; translate: 50% 0; rotate: 0deg; min-width: 0; height: 20px; padding: 0 7px; border-radius: 4px; font: 900 12px/1 var(--rt-ui, system-ui) !important;
+.rt22 .ru-estandarte .ru-num { right: 50%; bottom: -9px; translate: 50% 0; rotate: 0deg; min-width: 0; height: 20px; padding: 0 7px; border-radius: 4px; font: 900 13px/1 var(--rt-ui, system-ui) !important;
   color: #4a2a10 !important; background: linear-gradient(180deg, #fff6d6, #e9c878) !important; box-shadow: 0 0 0 1.5px #8a5a1e, 0 2px 4px rgba(0,0,0,.4) !important; }
 .ru-segmentos { display: flex; gap: 3px; }
 .ru-segmentos i { width: 18px; height: 7px; border-radius: 2px; background: rgba(0,0,0,.35); box-shadow: inset 0 1px 1px rgba(0,0,0,.5), 0 0 0 1px rgba(246,215,126,.6); }
 .ru-segmentos i.examen { width: 12px; border-radius: 2px 6px 6px 2px; background: rgba(120,20,30,.5); }
 .ru-segmentos i.hecha { background: linear-gradient(180deg, #fff3c4, #f2c14e 60%, #a8741e); box-shadow: 0 0 0 1px #fff3cf, 0 0 6px rgba(242,193,78,.8); }
-.rt22 .ru-estandarte .ru-clases b { font-size: 12px !important; }
+.rt22 .ru-estandarte .ru-clases b { font-size: 13px !important; }
 .rt22 .ru-estandarte .ru-clases b span { display: inline !important; font-family: "STKaiti", "KaiTi", serif; }
 /* Textos secundarios ≥ 12 px; lugar en una línea; título en español en una línea y el chino siempre debajo */
-.rt22 .ru-estandarte h2 small { font-size: 12px !important; }
-.rt22 .ru-estandarte .ru-lugar { font-size: 12.5px !important; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; }
+.rt22 .ru-estandarte h2 small { font-size: 13px !important; }
+.rt22 .ru-estandarte .ru-lugar { font-size: 13px !important; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; }
 .rt22 .ru-estandarte .ru-lugar > span { font-size: 14px !important; }
 .rt22 .ru-estandarte h2 .ru-titulo { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rt22 .ru-estandarte h2 i { display: block; margin: 3px 0 0 !important; font-size: 14px !important; }
 
 /* ---------- Rey Mono: sombra de contacto bajo la nube ---------- */
-.rv.reposa::after { content: ""; position: absolute; left: 50%; bottom: -4%; width: 62%; height: 12%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,15,30,.38), transparent); z-index: -1; pointer-events: none; }
 
 /* ---------- Escritorio: paisaje a todo el ancho de la columna, sin filetes rojos ni marco ---------- */
 .light-page .rt22 .ruta-main.mr-on { outline: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
@@ -120,7 +108,7 @@
   .rt22 .ruta-main.mr-on .ruta-unit .ru-estandarte { position: sticky; top: 128px; z-index: 5; padding: 7px 8px 7px 8px; row-gap: 3px; }
   .rt22 .ruta-unit .ru-estandarte h2 { font-size: 16px !important; margin-top: 1px !important; }
   .rt22 .ruta-unit .ru-estandarte h2 i { font-size: 13px !important; margin-top: 1px !important; }
-  .rt22 .ruta-unit .ru-lugar { font-size: 12px !important; }
+  .rt22 .ruta-unit .ru-lugar { font-size: 13px !important; }
   .rt22 .ruta-unit .ru-lugar > span { font-size: 13px !important; }
   .rt22 .ruta-unit .ru-medallon .im-moneda, .rt22 .ruta-unit .ru-medallon > span:first-child { transform: scale(.92); }
   .rt22 .ruta-unit .ru-clases { padding: 2px 6px !important; }
