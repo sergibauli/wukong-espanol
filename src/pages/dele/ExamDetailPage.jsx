@@ -27,7 +27,6 @@ import {
   PenToolIcon,
   HeadphonesIcon,
   FileTextIcon,
-  ArrowLeftIcon,
   RotateCcwIcon,
   LoaderCircleIcon,
   TypeIcon,
@@ -43,7 +42,8 @@ import { BotonImprimir } from "../../components/impresion/BotonImprimir.jsx";
 import { u, C as C_1 } from "../../components/CorrectionDisplay.jsx";
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
 import { GRAMMAR_TOPICS } from "../../data/gramatica.js";
-import { a } from "../../lib/exams-loader.js";
+import { a, l as listaExamenes } from "../../lib/exams-loader.js";
+import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
 import { useLanguage } from "../../lib/i18n.jsx";
 import "../../data/generated-content.js";
 import "../../styles/v14-fix-examenes.css";
@@ -56,6 +56,7 @@ import {
 import "../../styles/movil-dele.css";
 // Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
 import "../../styles/v12-examenes.css";
+const examenesDe = (nivel) => listaExamenes(nivel).then((lista) => lista.map((e) => ({ id: e.id, tema: e.theme || e.title })));
 function BsComponent({ onClose }) {
   return (
     <div
@@ -1230,6 +1231,7 @@ function WaComponent() {
   useAltoBarraApp(salaRef, n);
   const [ns, setNs] = React.useState(true);
   const [is, setIs] = React.useState(false);
+  const [intento, setIntento] = React.useState(0);
   const exercises = React.useMemo(() => {
     if (n) {
       if (n.exercises) {
@@ -1264,7 +1266,7 @@ function WaComponent() {
     return () => {
       t = true;
     };
-  }, [De, examId]);
+  }, [De, examId, intento]);
   React.useEffect(
     () => () => {
       ie();
@@ -1485,20 +1487,15 @@ function WaComponent() {
   if (!n || is) {
     return (
       <StarfieldBackground>
-        <div className="ofx-estado gm-no-adapt">
-          <div className="ofx-estado-card" role="alert">
-            <span className="ofx-sello" aria-hidden="true" translate="no">无</span>
-            <h1 className="ofx-estado-titulo">
-              Examen no encontrado
-              <span className="ofx-estado-zh" lang="zh-CN">未找到该考试</span>
-            </h1>
-            <div className="ofx-estado-acciones">
-              <Link to={`/examenes-nivel/${De}`} className="ofx-btn ofx-btn-laca">
-                <ArrowLeftIcon size={16} aria-hidden="true" /> Volver a los exámenes · 返回考试列表
-              </Link>
-            </div>
-          </div>
-        </div>
+        <ExamenNoExiste
+          numero={examId}
+          nivel={De}
+          nivelValido={["A1", "A2", "B1", "B2"].includes(De)}
+          cargar={examenesDe}
+          rutaExamen={(id) => `/examenes/${De}/${id}`}
+          rutaNivel={(nivel) => `/examenes-nivel/${nivel}`}
+          onReintentar={is ? () => setIntento((v) => v + 1) : undefined}
+        />
       </StarfieldBackground>
     );
   }

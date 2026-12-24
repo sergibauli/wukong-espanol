@@ -73,7 +73,9 @@ import {
   q,
   n,
   s,
+  l as listaModelos,
 } from "../../lib/oficial-loader.js";
+import { ExamenNoExiste } from "../../components/examen/ExamenNoExiste.jsx";
 import "../../styles/movil-dele.css";
 const c = "#e0b566";
 const C = "#f6dfa8";
@@ -847,43 +849,17 @@ function IaComponent() {
     );
   }
   if (!examen) {
-    const nivelValido = i_2(nivel);
-    const rutaVuelta = nivelValido ? `/oficial/${nivel}` : "/oficial";
-    const esError = fallo === "error";
     return (
       <StarfieldBackground>
-        <div className="ofx-estado gm-no-adapt">
-          <div className="ofx-estado-card" role="alert">
-            <span className="ofx-sello" aria-hidden="true" translate="no">
-              {esError ? "误" : "无"}
-            </span>
-            <h1 className="ofx-estado-titulo">
-              {esError ? "No se pudo cargar el examen" : "Examen no encontrado"}
-              <span className="ofx-estado-zh" lang="zh-CN">
-                {esError ? "试卷加载失败" : "未找到该试卷"}
-              </span>
-            </h1>
-            <p className="ofx-estado-texto">
-              {esError
-                ? "Revisa tu conexión e inténtalo de nuevo."
-                : `No existe el modelo «${examId}» en el nivel ${nivelValido ? nivel : "indicado"}.`}
-              <span className="ofx-estado-zh" lang="zh-CN">
-                {esError ? "请检查网络连接后重试。" : `${nivelValido ? nivel + " 级别中" : ""}没有编号为「${examId}」的试卷。`}
-              </span>
-            </p>
-            <div className="ofx-estado-acciones">
-              {esError && (
-                <button type="button" className="ofx-btn ofx-btn-oro" onClick={() => setIntento((v) => v + 1)}>
-                  <RotateCcwIcon size={16} aria-hidden="true" /> Reintentar · 重试
-                </button>
-              )}
-              <Link to={rutaVuelta} className="ofx-btn ofx-btn-laca">
-                <ArrowLeftIcon size={16} aria-hidden="true" />
-                {nivelValido ? `Modelos ${nivel} · 返回${nivel}试卷列表` : "Exámenes oficiales · 返回官方试卷"}
-              </Link>
-            </div>
-          </div>
-        </div>
+        <ExamenNoExiste
+          numero={examId}
+          nivel={nivel}
+          nivelValido={i_2(nivel)}
+          cargar={listaModelos}
+          rutaExamen={(id) => `/oficial/${nivel}/${id}`}
+          rutaNivel={(n) => `/oficial/${n}`}
+          onReintentar={fallo === "error" ? () => setIntento((v) => v + 1) : undefined}
+        />
       </StarfieldBackground>
     );
   }
