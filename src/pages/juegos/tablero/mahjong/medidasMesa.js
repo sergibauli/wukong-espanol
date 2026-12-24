@@ -10,7 +10,7 @@ export function medirMesa(posiciones, ancho, alto) {
   const chica = Math.min(ancho, alto) < 520; // móvil: marco fino, cada píxel para las fichas
   const lateral = ancho > alto * 1.08; // bandeja de jade a la derecha; si no, abajo
   const borde = chica ? 0.08 : 0.2, margen = chica ? 0.06 : 0.15;
-  const bandeja = lateral ? (chica ? 0.62 : 0.95) : chica ? 0.46 : 0.62;
+  const bandeja = lateral ? (chica ? 0.62 : 0.95) : chica ? (alto < 480 ? 0.38 : 0.46) : 0.62;
   const hueco = chica ? 0.08 : 0.16;
   const subida = (capas - 1) * GRUESO * 0.4; // lo que asoma hacia arriba la pila más alta
   const inclinacion = chica ? 9 : 13;
@@ -46,7 +46,9 @@ export function medirMesa(posiciones, ancho, alto) {
 }
 
 /** Letra más pequeña permitida (px de pantalla) según lo que mide la ficha. */
-export const letraMinima = (pxFicha, chica) => Math.max(chica ? (pxFicha < 64 ? 13.5 : 15) : 16, pxFicha * 0.16);
+export const letraLegible = (pxFicha, chica) => (chica ? (pxFicha < 59 ? 13.5 : 15) : 16);
+/** …y la que se usa de partida: en fichas grandes, algo mayor. */
+export const letraMinima = (pxFicha, chica) => Math.max(letraLegible(pxFicha, chica), pxFicha * 0.16);
 
 /** Huecos de la bandeja: rejilla con la pieza más grande que deja sitio a todas las parejas; en el móvil, montoncitos de cinco. */
 export function huecosBandeja({ ancho, fondo }, r, total, monton = false) {

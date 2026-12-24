@@ -27,14 +27,16 @@ export function silabas(palabra) {
   return partes;
 }
 
-/** Trozos por los que se puede partir el texto: { t, antes: " " | "", guion } */
+const LARGA = 9; // letras: una palabra de hasta 9 nunca se parte
+/** Trozos por los que se puede partir el texto: { t, antes: " " | "", guion }. «/» va con lo anterior y «……» es un bloque. */
 function trocear(texto, chino, conGuion) {
-  if (chino) return (texto.match(/[A-Za-zÀ-ÿ0-9]+|[^\s][，。！？、；：）」』]*/gu) || [texto]).map((t) => ({ t, antes: "" }));
+  const limpio = texto.replace(/\s*\/\s*/g, "/");
+  if (chino) return (limpio.match(/(?:[A-Za-zÀ-ÿ0-9]+|…+|\.{2,}|[（(《「『“]?[^\s])[，。！？、；：）)」』”》!?,;:/]*/gu) || [limpio]).map((t) => ({ t, antes: "" }));
   const r = [];
-  for (const palabra of texto.split(/\s+/)) {
+  for (const palabra of limpio.split(/\s+/)) {
     palabra.split(/(?<=\/)/).forEach((parte, i) => {
       const antes = i ? "" : " ";
-      if (!conGuion) r.push({ t: parte, antes });
+      if (!conGuion || parte.replace(/[^\p{L}]/gu, "").length <= LARGA) r.push({ t: parte, antes });
       else silabas(parte).forEach((s, k) => r.push({ t: s, antes: k ? "" : antes, guion: k > 0 }));
     });
   }
@@ -55,9 +57,10 @@ function lineasDe(c, trozos, ancho) {
   return lineas;
 }
 
+const ESTRECHO = 0.88;
 /** Pocos tamaños, escalonados: las fichas vecinas se ven de la misma familia. */
 const ESCALONES = { es: [1.45, 1.2, 1], zh: [1.75, 1.4, 1.15, 1] };
-/** Elige el mayor escalón que cabe. Al mínimo, antes de encoger: letra algo más estrecha o corte por sílabas. Devuelve { px, lineas, estrecho }. */
+/** Elige el mayor escalón que cabe. Al mínimo: letra algo más estrecha (88 % como mucho) y, solo en palabras de más de 9 letras, corte por sílabas. Devuelve { px, lineas, estrecho }. */
 export function ajustar(c, texto, { ancho, alto, min, chino }) {
   const fuente = (px) => `${chino ? 700 : 800} ${px}px ${chino ? FUENTE_ZH : FUENTE_ES}`;
   const cabe = (px, estrecho, conGuion) => {
@@ -79,9 +82,10 @@ export function ajustar(c, texto, { ancho, alto, min, chino }) {
   // …y el chino de hasta seis caracteres, en dos: «很高兴认识你» no se trocea en tres
   const lineas = corto ? 1 : chino && [...texto].length <= 6 ? 2 : 9;
   if (pasos.length) return pasos.find((r) => r.lineas.length <= lineas) || pasos[0];
-  for (const [e, guion] of [[0.93, false], [1, true], [0.93, true], [0.86, false], [0.86, true], [0.8, false], [0.8, true], [0.75, true]]) { const r = cabe(min, e, guion); if (r) return r; }
-  for (let px = min; px > min * 0.4; px -= Math.max(0.5, min / 26)) { const r = cabe(px, 0.8, true); if (r) return r; }
-  return { px: min, lineas: [texto], estrecho: 0.6, fuente: fuente(min), alto: min };
+  for (const [e, guion] of [[0.94, false], [ESTRECHO, false], [1, true], [0.94, true], [ESTRECHO, true]]) { const r = cabe(min, e, guion); if (r) return r; }
+  // Último recurso (la elección de parejas procura que no se llegue aquí): letra más pequeña, nunca una palabra corta partida
+  for (let px = min; px > min * 0.3; px -= Math.max(0.5, min / 26)) { const r = cabe(px, ESTRECHO, true); if (r) return r; }
+  return { px: min * 0.3, lineas: [texto], estrecho: 0.6, fuente: fuente(min * 0.3), alto: min * 0.3 };
 }
 
 const AREA = { ancho: 0.9, alto: 0.93 }; // parte de la cara que ocupa el texto
@@ -90,6 +94,15 @@ let lienzoMedir = null;
 export function seLee(texto, chino, ancho, alto, min) {
   lienzoMedir ||= document.createElement("canvas").getContext("2d");
   return ajustar(lienzoMedir, texto, { ancho: ancho * AREA.ancho, alto: alto * AREA.alto, min, chino }).px >= min;
+}
+
+const memoria = new Map();
+/** Reparto en líneas para la versión sin 3D: { px, lineas, estrecho }. */
+export function repartirTexto(texto, chino, ancho, alto, min) {
+  const clave = `${texto}|${ancho.toFixed()}|${alto.toFixed()}|${min}`;
+  lienzoMedir ||= document.createElement("canvas").getContext("2d");
+  if (!memoria.has(clave)) memoria.set(clave, ajustar(lienzoMedir, texto, { ancho: ancho * AREA.ancho, alto: alto * AREA.alto, min, chino }));
+  return memoria.get(clave);
 }
 
 const TINTAS = { es: "#21130d", zh: "#a50b20", jade: "#0b5634" };
@@ -119,6 +132,30 @@ export function grabar(c, w, h, { texto, tono, min }) {
   capa(0, TINTAS[tono]);
   if (adorno) dibujarAdorno(c, w, h, tono);
   return a.px;
+}
+
+/** Cara ampliada del momento de la fusión: la letra más grande que cabe sin partir ni estrujar palabras. */
+export function grabarGrande(c, w, h, { texto, tono }) {
+  const chino = tono === "zh", caja = { ancho: w * AREA.ancho, alto: h * 0.84, chino };
+  let min = w * 0.3;
+  while (min > w * 0.1) {
+    const a = ajustar(c, texto, { ...caja, min });
+    if (a.px >= min && a.estrecho >= 1 && !a.lineas.some((l) => l.endsWith("-"))) break;
+    min *= 0.94;
+  }
+  // Halo tenue alrededor de la letra: sobre el jade se vuelve sombra verde y despega el oro del fondo
+  const a = ajustar(c, texto, { ...caja, min }), y0 = (h - a.lineas.length * a.alto) / 2 - (h - a.lineas.length * a.alto > h * 0.42 && h > w * 0.95 ? h * 0.05 : 0);
+  c.save();
+  c.font = a.fuente;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.filter = `blur(${w / 40}px)`;
+  c.globalAlpha = 0.22;
+  c.lineWidth = w / 14;
+  c.lineJoin = "round";
+  a.lineas.forEach((l, i) => c.strokeText(l, w / 2, y0 + (i + 0.54) * a.alto));
+  c.restore();
+  return grabar(c, w, h, { texto, tono, min });
 }
 
 /** Remate grabado al pie: nube (chino), hoja de bambú (gramática) o trazo con punto (español). */

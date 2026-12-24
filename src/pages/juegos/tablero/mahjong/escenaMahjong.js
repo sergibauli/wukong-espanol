@@ -8,12 +8,14 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { CURVAS, Mesa3D } from "../mesa3d.js";
 import { azar, laca, losa, oro, texMadera, textura } from "../materiales.js";
 import { GRUESO, huecosBandeja, letraMinima, medirMesa } from "./medidasMesa.js";
-import { grabar, grabarMaqueta } from "./letraFicha.js";
+import { grabar, grabarGrande, grabarMaqueta } from "./letraFicha.js";
 
 const G = GRUESO, BASE = G * 0.36;
 const LIBRE = 0.1; // las libres asoman
 const APARTA = 170; // ms que tarda la pieza anterior en quitarse de en medio
-const FUSION = { sube: 300, choca: 380, funde: 500, gira: 930, fin: 1200 }; // ms
+// ms: suben, chocan y se funden · «es» y «zh» = hasta cuándo se queda quieta de frente cada cara · luego vuela a la bandeja
+const FUSION = { sube: 300, choca: 380, funde: 470, es: 770, gira: 940, zh: 1220, fin: 1500 };
+const PENUMBRA = 0.6; // cuánto se oscurece la mesa detrás de la pareja que se funde
 const tramo = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const mezcla = (a, b, k) => a + (b - a) * k;
 const EJE_X = new Vector3(1, 0, 0), EJE_Z = new Vector3(0, 0, 1);
@@ -51,47 +53,60 @@ const PIEDRA = `
       mix(mix(azar3(i + vec3(0,0,1)), azar3(i + vec3(1,0,1)), f.x), mix(azar3(i + vec3(0,1,1)), azar3(i + vec3(1,1,1)), f.x), f.y), f.z);
   }
   float nube(vec3 p) { return ruido3(p) * .55 + ruido3(p * 2.3) * .3 + ruido3(p * 5.1) * .15; }`;
-function materialCuerpo() {
+/** El jade nace en el canto y avanza hacia la palabra: 0 = aún hueso, 1 = ya piedra en este punto. */
+const frente = (r) => `
+  float jd = 0.;
+  float frenteJade(vec3 p, float j) {
+    if (j < .004 || j > .996) return step(.5, j);
+    float d = max(abs(p.x) / .48, abs(p.z) / ${(r / 2 - 0.018).toFixed(4)});
+    return smoothstep(0., .16, j * 1.5 - (1. - d) - ruido3(p * 7.) * .3);
+  }`;
+function materialCuerpo(r) {
   const m = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.3, envMapIntensity: 0.8 });
   m.onBeforeCompile = (s) => {
     s.vertexShader = VERTICE + s.vertexShader.replace("#include <begin_vertex>", ESTADO);
-    s.fragmentShader = `varying vec3 vEstado;\nvarying vec3 vSitio;\nvarying float vSemilla;\nfloat turbio = 0.;\n${PIEDRA}\n` + s.fragmentShader
+    s.fragmentShader = `varying vec3 vEstado;\nvarying vec3 vSitio;\nvarying float vSemilla;\nfloat turbio = 0.;\n${PIEDRA}\n${frente(r)}\n` + s.fragmentShader
       .replace("#include <color_fragment>", `#include <color_fragment>
         diffuseColor.rgb *= 1. - .045 * smoothstep(.2, 1., sin(vSitio.x * 26. + sin(vSitio.z * 5.) * 1.4));
-        if (vEstado.y > .01) {
+        jd = frenteJade(vSitio, vEstado.y);
+        if (jd > .01) {
           vec3 dentro = vSitio * vec3(2.1, 1.6, 2.6) + vSemilla * 5.37;
           turbio = nube(dentro);
           float hebra = 1. - abs(2. * nube(dentro * .8 + 9.) - 1.);
           vec3 piedra = mix(vec3(.006,.088,.047), vec3(.026,.20,.115), smoothstep(.3, .7, turbio)) + vec3(.04,.10,.06) * smoothstep(.9, 1., hebra);
-          diffuseColor.rgb = mix(diffuseColor.rgb, piedra, vEstado.y);
+          diffuseColor.rgb = mix(diffuseColor.rgb, piedra * (1. - .45 * vEstado.z), jd);
         }
-        diffuseColor.rgb *= mix(${SOMBRA_BLOQUEADA}, vec3(1.), max(vEstado.x, vEstado.y));`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .46, vEstado.y);")
-      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat *= 1. - .92 * vEstado.y; material.specularColor *= 1. - .6 * vEstado.y;")
+        diffuseColor.rgb *= mix(${SOMBRA_BLOQUEADA}, vec3(1.), max(vEstado.x, jd));`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .46, jd);")
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat *= 1. - .92 * jd; material.specularColor *= 1. - .6 * jd;")
       .replace("#include <lights_fragment_begin>", LUCES)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vEstado.y * vec3(.012,.085,.047) * (.35 + turbio + 1.7 * pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.));`);
+        totalEmissiveRadiance += jd * (1. - jd) * vec3(3.2,2.,.5);
+        totalEmissiveRadiance += jd * vec3(.012,.085,.047) * (1. - .6 * vEstado.z) * (.35 + turbio + 1.7 * pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.));`);
   };
+  m.customProgramCacheKey = () => `cuerpo${r}`;
   return m;
 }
 /** Cara grabada. Las libres llevan además un filete de oro en el canto (`filo`), para no depender solo del tono. */
-function materialCara(mapa, r, filo) {
+function materialCara(mapa, r, filo, halo = false) {
   const m = new MeshStandardMaterial({ map: mapa, transparent: true, depthWrite: false, roughness: 0.55, envMapIntensity: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const lado = `vec2(.92, ${(r - 0.07).toFixed(4)})`;
   m.onBeforeCompile = (s) => {
     s.vertexShader = "attribute vec4 aCelda;\nvarying vec2 vCara;\n" + VERTICE + s.vertexShader.replace("#include <begin_vertex>", `${ESTADO} vCara = uv; vMapUv = aCelda.xy + uv * aCelda.zw;`);
-    s.fragmentShader = "varying vec3 vEstado;\nvarying vec2 vCara;\n" + s.fragmentShader
+    s.fragmentShader = `varying vec3 vEstado;\nvarying vec3 vSitio;\nvarying vec2 vCara;\nfloat letra = 1.;\n${PIEDRA}\n${frente(r)}\n` + s.fragmentShader
       .replace("#include <map_fragment>", `#include <map_fragment>
-        diffuseColor.rgb = mix(diffuseColor.rgb * mix(${SOMBRA_BLOQUEADA}, vec3(1.), vEstado.x), vec3(1.,.80,.36), vEstado.y);
+        jd = frenteJade(vSitio, vEstado.y);
+        diffuseColor.rgb = mix(diffuseColor.rgb * mix(${SOMBRA_BLOQUEADA}, vec3(1.), vEstado.x), vec3(1.,.80,.36), jd);
         diffuseColor.a *= vEstado.z;
+        ${halo ? "if (diffuseColor.a < .42) { diffuseColor = vec4(0.,.03,.016, diffuseColor.a * 2.6 * jd); letra = 0.; }" : ""}
         vec2 q = abs(vCara - .5) * ${lado} - ${lado} * .5 + .09;
         float borde = length(max(q, 0.)) - .09;
-        float oro = ${filo ? "1." : "0."} * smoothstep(-.040, -.032, borde) * (1. - smoothstep(-.010, -.002, borde)) * vEstado.x * (1. - vEstado.y);
+        float oro = ${filo ? "1." : "0."} * smoothstep(-.040, -.032, borde) * (1. - smoothstep(-.010, -.002, borde)) * vEstado.x * (1. - jd);
         diffuseColor = mix(diffuseColor, vec4(.78,.44,.05,1.), oro);`)
       .replace("#include <lights_fragment_begin>", LUCES)
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vEstado.y * vec3(.34,.25,.09) + oro * vec3(.16,.08,.0);");
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += jd * letra * vec3(.34,.25,.09) + oro * vec3(.16,.08,.0);");
   };
-  m.customProgramCacheKey = () => `cara${lado}${filo}`;
+  m.customProgramCacheKey = () => `cara${lado}${filo}${halo}`;
   return m;
 }
 
@@ -217,11 +232,11 @@ export class EscenaMahjong {
     const mundo = this.mesa.mundo;
     this.r = r;
     this.dibujar = dibujar;
-    this.piezas = Array.from({ length: n }, (_, i) => Object.assign(new Object3D(), { i, gr: 1, luz: 1, jade: 0, tinta: 1, metaLuz: 1, metaJade: 0, metaTinta: 1, metaGr: 1, dx: 0, sec: 0, vista: true }));
+    this.piezas = Array.from({ length: n }, (_, i) => Object.assign(new Object3D(), { i, gr: 1, luz: 1, jade: 0, tinta: 1, metaLuz: 1, metaJade: 0, metaTinta: 1, metaGr: 1, dx: 0, sec: 0, vista: true, lupa: -1 }));
     const est = new InstancedBufferAttribute(new Float32Array(n * 3), 3);
     const cuerpo = cuerpoFicha(r);
     cuerpo.setAttribute("aEstado", est);
-    this.cuerpo = new InstancedMesh(cuerpo, materialCuerpo(), n);
+    this.cuerpo = new InstancedMesh(cuerpo, materialCuerpo(r), n);
     this.cuerpo.castShadow = this.cuerpo.receiveShadow = true;
     this.cuerpo.frustumCulled = false;
     mundo.add(this.cuerpo);
@@ -248,6 +263,39 @@ export class EscenaMahjong {
       this.caras.push({ desde, cuantas, malla, mapa });
     }
     this.pintarCaras();
+  }
+
+  /** Dos caras a gran resolución (español y chino) para la pareja que se funde en el centro, y el velo que apaga el resto. */
+  ponerLupa(r) {
+    const cw = 400, ch = Math.round((cw * (r - 0.07)) / 0.92), mapa = textura(cw * 2, ch, () => {});
+    const geo = new PlaneGeometry(0.92, r - 0.07).rotateX(-Math.PI / 2).translate(0, G + 0.003, 0);
+    geo.setAttribute("aCelda", new InstancedBufferAttribute(new Float32Array([0, 0, 0.5, 1, 0.5, 0, 0.5, 1]), 4));
+    geo.setAttribute("aEstado", new InstancedBufferAttribute(new Float32Array(6), 3));
+    const malla = new InstancedMesh(geo, materialCara(mapa, r, true, true), 2);
+    malla.frustumCulled = false;
+    malla.renderOrder = 4;
+    this.lupa = { malla, mapa, cw, ch };
+    this.velo = new Mesh(new PlaneGeometry(80, 80).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: "#0b0204", transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+    this.velo.position.y = (this.med.capas - 1) * G + 1.15; // por encima de cualquier ficha posada o levantada
+    this.velo.renderOrder = 2.6;
+    this.velo.visible = false;
+    this.penumbra = 0;
+    this.mesa.mundo.add(malla, this.velo);
+  }
+
+  /** Graba la pareja en grande; las caras pequeñas de esas dos fichas se esconden mientras tanto. */
+  ampliar(par) {
+    const { mapa, cw, ch } = this.lupa, c = mapa.image.getContext("2d");
+    for (const p of this.piezas) p.lupa = -1;
+    c.clearRect(0, 0, cw * 2, ch);
+    par.forEach((p, i) => {
+      p.lupa = i;
+      c.save();
+      c.translate(i * cw, 0);
+      grabarGrande(c, cw, ch, { texto: this.fichas[p.i].t, tono: this.fichas[p.i].tono });
+      c.restore();
+    });
+    mapa.needsUpdate = true;
   }
 
   pintarCaras() {
@@ -283,15 +331,27 @@ export class EscenaMahjong {
       const s = p.vista ? p.scale.x : 0;
       m.compose(this.aux.v.copy(p.position).setX(p.position.x + p.dx), q.copy(p.quaternion), e.set(s, s * p.gr, s));
       this.cuerpo.setMatrixAt(p.i, m);
-      est.setXYZ(p.i, p.luz, p.jade, p.tinta);
+      est.setXYZ(p.i, p.luz, p.jade, p.lupa >= 0 ? 1 : 0); // z en el cuerpo: pieza protagonista, jade más hondo
       const cara = this.caras[Math.floor(p.i / this.celda.porAtlas)], j = p.i - cara.desde;
+      if (p.lupa >= 0) {
+        this.lupa.malla.setMatrixAt(p.lupa, m);
+        this.lupa.malla.geometry.attributes.aEstado.setXYZ(p.lupa, p.luz, p.jade, p.tinta);
+        m.makeScale(0, 0, 0);
+      }
       cara.malla.setMatrixAt(j, m);
       cara.malla.geometry.attributes.aEstado.setXYZ(j, p.luz, p.jade, p.tinta);
     }
     this.cuerpo.instanceMatrix.needsUpdate = est.needsUpdate = true;
     for (const { malla } of this.caras) malla.instanceMatrix.needsUpdate = malla.geometry.attributes.aEstado.needsUpdate = true;
+    if (this.lupa && this.modo === "partida") {
+      const { malla } = this.lupa, v = this.velo, d = this.penumbra - v.material.opacity;
+      malla.visible = this.piezas.some((p) => p.lupa >= 0);
+      malla.instanceMatrix.needsUpdate = malla.geometry.attributes.aEstado.needsUpdate = true;
+      if (Math.abs(d) > 0.004) { v.material.opacity += d * k; sigue = true; } else v.material.opacity = this.penumbra;
+      v.visible = v.material.opacity > 0.004;
+    }
     for (const a of this.aros || []) {
-      a.visible = !!a.pieza;
+      a.visible = !!a.pieza && (a.rojo || !this.aros.some((o) => o.rojo && o.pieza === a.pieza));
       if (!a.pieza) continue;
       a.position.copy(a.pieza.position);
       a.position.x += a.pieza.dx;
@@ -336,10 +396,12 @@ export class EscenaMahjong {
       const f = this.fichas[i], min = (minimo * w) / (this.pxFicha * 0.92);
       this.letras[i] = (grabar(c, w, h, { texto: f.t, tono: f.tono, min }) * this.pxFicha * 0.92) / w;
     });
+    this.ponerLupa(r);
     this.total = fichas.length / 2;
     this.ganadas = [];
-    const oroVivo = oro({ emissive: "#c07a12", emissiveIntensity: 0.55 });
-    this.aros = Array.from({ length: 3 }, () => { const aro = M.anillo(0.985, r - 0.015, 0.11, 0.06, G * 0.6, G * 0.2, oroVivo); aro.geometry.translate(0, 0, 0); aro.visible = false; aro.renderOrder = 1; M.mundo.add(aro); return aro; });
+    const oroVivo = oro({ emissive: "#c07a12", emissiveIntensity: 0.55 }), rojoVivo = laca("#e0142c", { emissive: "#e0142c", emissiveIntensity: 0.7 });
+    // Tres aros de oro (elegida y pista) y dos rojos (las dos que no eran pareja)
+    this.aros = Array.from({ length: 5 }, (_, i) => { const aro = M.anillo(0.985, r - 0.015, 0.11, 0.06, G * 0.6, G * 0.2, i < 3 ? oroVivo : rojoVivo); aro.rojo = i > 2; aro.visible = false; aro.renderOrder = 1; M.mundo.add(aro); return aro; });
     this.ponerChispas();
     this.indice = new Map(fichas.map((f, i) => [f.id, i]));
     fichas.forEach((f, i) => {
@@ -386,7 +448,7 @@ export class EscenaMahjong {
       this.mesa.mover(p, { x: p.reposo.x, z: p.reposo.z, y, rx, ry: 0, rz: 0, e: 1 }, { ms: elegida === p.fid ? 230 : 260, curva: elegida === p.fid ? "rebote" : "sale" });
     }
     const marcadas = [elegida, ...senaladas].filter((id, i, l) => id != null && l.indexOf(id) === i);
-    this.aros?.forEach((a, i) => { const p = marcadas[i] != null && this.pieza(marcadas[i]); a.pieza = p && p.viva ? p : null; });
+    this.aros?.forEach((a, i) => { if (a.rojo) return; const p = marcadas[i] != null && this.pieza(marcadas[i]); a.pieza = p && p.viva ? p : null; });
     this.mesa.pedir();
   }
 
@@ -411,8 +473,13 @@ export class EscenaMahjong {
     });
   }
 
-  /** Nº de veces que tiembla: la ficha no se puede coger o no es pareja. */
-  temblar(ids) {
+  /** Tiembla: la ficha no se puede coger o, si es un error de pareja, además con filo rojo un momento. */
+  temblar(ids, error = false) {
+    if (error) this.aros?.filter((a) => a.rojo).forEach((a, i) => {
+      const p = this.pieza(ids[i]);
+      a.pieza = p?.viva ? p : null;
+      this.mesa.paso(700, (t) => { if (t >= 1 && a.pieza === p) { a.pieza = null; this.mesa.pedir(); } });
+    });
     for (const id of ids) {
       const p = this.pieza(id);
       if (p?.viva) this.mesa.paso(380, (t) => { p.dx = t >= 1 ? 0 : Math.sin(t * Math.PI * 7) * 0.075 * (1 - t); });
@@ -442,31 +509,14 @@ export class EscenaMahjong {
     return v.multiplyScalar((y - o.y) / v.y).add(o);
   }
 
-  /**
-   * Dónde se funden y a qué tamaño: enteras dentro de la zona visible y en el claro de la mesa más cercano, para no tapar
-   * las palabras que quedan. Si no hay claro para la pieza grande, prueba con una más pequeña.
-   */
-  encuentro(posA, posB) {
-    const M = this.mesa, l = this.libre, aire = 8, alto = Math.max(M.cam.d * 0.14, this.med.capas * G + 1.3);
+  /** Punto protagonista: siempre el centro de la zona libre, a casi el doble de la ficha (menos solo si no cabrían las dos). */
+  encuentro() {
+    const M = this.mesa, l = this.libre, aire = 8, alto = Math.max(M.cam.d * 0.16, this.velo.position.y + 1.05);
     const x0 = (l.izq || 0) + aire, x1 = M.w - (l.der || 0) - aire, y0 = (l.arriba || 0) + aire, y1 = M.h - (l.abajo || 0) - aire;
-    const mayor = Math.min(152, (x1 - x0) * 0.26, ((y1 - y0) * 0.36) / this.r), menor = Math.min(mayor, Math.max(this.pxFicha * 1.1, mayor * 0.5));
-    const a = M.aPantalla(posA.x, posA.y, posA.z), b = M.aPantalla(posB.x, posB.y, posB.z), entre = (v, i, s) => Math.max(i, Math.min(s, v));
-    const quedan = this.piezas.filter((p) => p.viva).map((p) => this.cajas?.get(p.fid)).filter(Boolean);
-    const tapa = (x, y, mx, my) => quedan.reduce((t, c) => t + Math.max(0, Math.min(x + mx, c.x + c.w) - Math.max(x - mx, c.x)) * Math.max(0, Math.min(y + my, c.y + c.h) - Math.max(y - my, c.y)), 0);
-    let mejor = null;
-    for (const S of [1, 0.7, 0.35, 0].map((k) => mezcla(menor, mayor, k))) {
-      // Media anchura de las dos fichas separadas y media altura, con el rebote del choque incluido
-      const mx = Math.min(S * 1.55, (x1 - x0) / 2), my = Math.min(S * this.r * 0.66, (y1 - y0) / 2), area = S * S * this.r;
-      const cx = entre((a.x + b.x) / 2, x0 + mx, x1 - mx), cy = entre((a.y + b.y) / 2, y0 + my, y1 - my), sitios = [[cx, cy]];
-      for (let i = 0; i <= 12; i++) for (let j = 0; j <= 16; j++) sitios.push([mezcla(x0 + mx, x1 - mx, i / 12), mezcla(y0 + my, y1 - my, j / 16)]);
-      for (const [x, y] of sitios) {
-        // Pesa sobre todo lo que tapa la pieza ya fundida (es lo que más dura); luego el choque, el viaje y el tamaño
-        const coste = (tapa(x, y, S * 0.54, S * this.r * 0.56) * 6 + tapa(x, y, S * 1.45, S * this.r * 0.55) * 2) / area + Math.hypot(x - cx, y - cy) / (x1 - x0 + y1 - y0) + (mayor - S) / mayor;
-        if (!mejor || coste < mejor.coste) mejor = { x, y, S, coste };
-      }
-    }
-    const medio = this.enAltura(mejor.x, mejor.y, alto), u = M.aPantalla(medio.x + 0.5, alto, medio.z).x - M.aPantalla(medio.x - 0.5, alto, medio.z).x;
-    return { medio, grande: mejor.S / u };
+    const S = Math.min(this.pxFicha * 1.9, (x1 - x0) / 2.95, ((y1 - y0) * 0.7) / this.r), x = (x0 + x1) / 2, y = (y0 + y1) / 2;
+    const medio = this.enAltura(x, y, alto), u = M.aPantalla(medio.x + 0.5, alto, medio.z).x - M.aPantalla(medio.x - 0.5, alto, medio.z).x;
+    const sola = Math.min(this.pxFicha * 2, (x1 - x0) * 0.6, ((y1 - y0) * 0.7) / this.r); // ya fundida, crece un poco más
+    return { medio, grande: S / u, sola: sola / u };
   }
 
   /** Una pieza alzada se ve más grande y más afuera: si se sale de la zona visible, se arrima hacia dentro. */
@@ -484,10 +534,10 @@ export class EscenaMahjong {
   }
 
   /** La pieza que aún estaba en el aire se va deprisa a la bandeja: nunca hay dos grandes a la vez. */
-  apartar({ piezas, fin }) {
+  apartar({ piezas, fin, vuelta }) {
     const { escala, gr } = this.huecos;
-    const de = piezas.map((p, i) => ({ p, pos: p.position.clone(), q: p.quaternion.clone(), e: p.scale.x, sec: ++p.sec, meta: new Quaternion().setFromAxisAngle(EJE_Z, i ? Math.PI : 0) }));
-    for (const p of piezas) Object.assign(p, { metaJade: 1, jade: 1, metaTinta: 0, metaGr: gr, metaLuz: 1 });
+    const de = piezas.map((p, i) => ({ p, pos: p.position.clone(), q: p.quaternion.clone(), e: p.scale.x, sec: ++p.sec, meta: new Quaternion().setFromAxisAngle(EJE_Z, !!i !== !!vuelta ? Math.PI : 0) }));
+    for (const p of piezas) Object.assign(p, { lupa: -1, metaJade: 1, jade: 1, metaTinta: 0, metaGr: gr, metaLuz: 1 });
     this.mesa.paso(APARTA, (t) => {
       const k = CURVAS.sale(t);
       for (const { p, pos, q, e, sec, meta } of de) {
@@ -502,7 +552,11 @@ export class EscenaMahjong {
     });
   }
 
-  /** El momento del juego: las dos fichas suben, chocan, se funden en jade, la pieza gira una vez y se posa en la bandeja. */
+  /**
+   * El momento del juego, en el centro y con la mesa en penumbra: las dos fichas suben y chocan, el jade avanza desde el canto
+   * alrededor del español, la pieza se vuelve, enseña el chino y se posa en la bandeja. No bloquea: si el alumno ya ha cogido
+   * otra ficha, la mesa se aclara; si hace otra pareja, esta pieza se va deprisa (apartar).
+   */
   fundir(idA, idB) {
     const M = this.mesa, A = this.pieza(idA), B = this.pieza(idB);
     for (const m of [...M.movs]) if (m.obj === A || m.obj === B) { M.movs.delete(m); m.ok(false); }
@@ -513,42 +567,48 @@ export class EscenaMahjong {
     this.ganadas.push([A, B]);
     const vuelo = (this.enVuelo = { piezas: [A, B], fin });
     for (const p of [A, B]) Object.assign(p, { viva: false, ocupada: true, metaLuz: 1, meta: null });
-    const frente = new Quaternion().setFromAxisAngle(EJE_X, M.cam.inc), gira = new Quaternion(), vuelta = new Quaternion().setFromAxisAngle(EJE_Z, Math.PI);
-    const { medio, grande } = this.encuentro(de[0].pos, de[1].pos);
+    const frente = new Quaternion().setFromAxisAngle(EJE_X, M.cam.inc), gira = new Quaternion();
+    const { medio, grande, sola } = this.encuentro();
+    this.ampliar([A, B]);
     const izq = de[0].pos.x <= de[1].pos.x ? 1 : -1; // cada una llega por su lado
     const seguimos = () => de.every((d) => d.p.sec === d.sec);
+    const giro = (i, k) => gira.setFromAxisAngle(EJE_Z, (k + (i ? 1 : 0)) * Math.PI);
     let choco = false;
     M.paso(FUSION.fin, (t) => {
-      if (!seguimos()) return;
+      if (!seguimos()) { if (!this.enVuelo || this.enVuelo === vuelo) this.penumbra = 0; return; }
       const ms = t * FUSION.fin, s1 = tramo(ms, 0, FUSION.sube);
       const k1 = CURVAS.suave(s1), k2 = CURVAS.cae(tramo(ms, FUSION.sube, FUSION.choca)), k3 = CURVAS.sale(tramo(ms, FUSION.choca, FUSION.funde));
-      const k4 = CURVAS.suave(tramo(ms, FUSION.funde, FUSION.gira)), k5 = CURVAS.suave(tramo(ms, FUSION.gira, FUSION.fin));
-      if (ms >= FUSION.choca && !choco) { choco = true; this.estallar(medio, frente); for (const { p } of de) Object.assign(p, { metaJade: 1, metaGr: 0.5 }); }
-      const aparte = mezcla(mezcla(0.95, 0.5, k2), 0, k3), golpe = 1 + Math.sin(Math.PI * k3) * 0.08;
+      const k4 = CURVAS.suave(tramo(ms, FUSION.es, FUSION.gira)), k5 = CURVAS.suave(tramo(ms, FUSION.zh, FUSION.fin));
+      this.penumbra = ms < 60 || k5 > 0 ? 0 : this.elegida != null ? 0.2 : PENUMBRA;
+      vuelo.vuelta = k4 > 0.5;
+      if (ms >= FUSION.choca) {
+        if (!choco) { choco = true; this.estallar(medio, frente); }
+        const j = tramo(ms, FUSION.choca, FUSION.es - 130); // el jade rodea la palabra y se cierra sobre ella
+        for (const { p } of de) { p.jade = p.metaJade = j; if (k5 <= 0) p.metaGr = 0.5; }
+      }
+      const aparte = mezcla(mezcla(0.95, 0.5, k2), 0, k3), golpe = 1 + Math.sin(Math.PI * k3) * 0.06;
       de.forEach(({ p, pos, q }, i) => {
-        const lado = (i ? 1 : -1) * izq, e = grande * golpe;
+        const lado = (i ? 1 : -1) * izq, e = mezcla(grande, sola, k3) * golpe;
         const v = this.aux.v.set(lado * aparte * e, 0, 0).applyQuaternion(frente).add(medio);
         p.position.lerpVectors(pos, v, k1);
         p.position.y = mezcla(pos.y, v.y, CURVAS.sale(s1)); // primero hacia arriba: no roza a sus vecinas
         p.quaternion.slerpQuaternions(q, frente, k1);
-        gira.setFromAxisAngle(EJE_Z, k4 * Math.PI * 2 + (i ? k3 * Math.PI : 0));
-        if (k3 > 0) p.quaternion.copy(frente).multiply(gira);
+        if (k3 > 0) p.quaternion.copy(frente).multiply(k3 < 1 ? gira.setFromAxisAngle(EJE_Z, i ? k3 * Math.PI : 0) : giro(i, k4));
         p.scale.setScalar(mezcla(1, e, k1));
         if (k5 > 0) {
           p.position.lerpVectors(medio, fin, k5);
           p.position.y = mezcla(medio.y, fin.y, k5 * k5 * k5); // pasa por encima de las pilas y baja al llegar
-          p.quaternion.slerpQuaternions(frente, new Quaternion(), k5);
-          if (i) p.quaternion.multiply(vuelta);
-          p.scale.setScalar(mezcla(grande, escala, CURVAS.sale(k5)));
+          p.quaternion.slerpQuaternions(frente, new Quaternion(), k5).multiply(giro(i, 1));
+          p.scale.setScalar(mezcla(sola, escala, CURVAS.sale(k5)));
           p.metaTinta = k5 > 0.3 ? 0 : 1;
           p.metaGr = mezcla(0.5, gr, k5);
         }
         if (t < 1) this.contener(p);
       });
     }).then(() => {
-      if (this.enVuelo === vuelo) this.enVuelo = null;
+      if (this.enVuelo === vuelo) { this.enVuelo = null; this.penumbra = 0; }
       if (!seguimos() || !A.metaJade) return;
-      for (const p of [A, B]) { p.ocupada = false; p.metaGr = gr; p.position.copy(fin); p.rotation.set(0, 0, p === B ? Math.PI : 0); p.scale.setScalar(escala); }
+      for (const p of [A, B]) { p.ocupada = false; p.lupa = -1; p.metaGr = gr; p.position.copy(fin); p.rotation.set(0, 0, p === A ? Math.PI : 0); p.scale.setScalar(escala); }
       this.alPosar?.(0.5);
       M.pedir();
     });
@@ -599,7 +659,7 @@ export class EscenaMahjong {
     ids.forEach((id, i) => {
       const p = this.pieza(id);
       p.sec++;
-      Object.assign(p, { viva: true, ocupada: true, metaJade: 0, metaTinta: 1, metaGr: 1, metaLuz: libres.has(id) ? 1 : 0 });
+      Object.assign(p, { lupa: -1, viva: true, ocupada: true, metaJade: 0, metaTinta: 1, metaGr: 1, metaLuz: libres.has(id) ? 1 : 0 });
       const y = this.altura(p);
       p.meta = { y, rx: 0 };
       this.mesa.mover(p, { x: p.reposo.x, y, z: p.reposo.z, rx: 0, ry: 0, rz: 0, e: 1 }, { ms: 460, alto: 2.2, retraso: i * 60 }).then((ok) => { if (ok) { p.ocupada = false; this.alPosar?.(0.5); } });
@@ -636,6 +696,8 @@ export class EscenaMahjong {
     const orden = [...this.piezas].sort((p, q) => p.reposo.y - q.reposo.y || lejos(p) - lejos(q)), paso = Math.min(30, 1100 / orden.length);
     this.formada = true;
     this.enVuelo = null;
+    this.penumbra = 0;
+    for (const p of this.piezas) p.lupa = -1;
     this.situar(new Set(), null, []);
     orden.forEach((p, i) => {
       const sec = ++p.sec;
@@ -692,7 +754,9 @@ export class EscenaMahjong {
   /** Muestra una disposición en miniatura; al cambiar de una a otra las mismas fichas vuelan a su sitio nuevo. */
   maqueta(posiciones, { nueva = false } = {}) {
     const M = this.mesa, r = 1.25;
-    const forma = Math.max(0.55, Math.min(1.9, M.w / Math.max(1, M.h)));
+    const cols = Math.max(...posiciones.map((p) => p.x)) / 2 + 1, filas = Math.max(...posiciones.map((p) => p.y)) / 2 + 1;
+    let forma = Math.max(0.55, Math.min(1.9, M.w / Math.max(1, M.h)));
+    if (filas * r > cols * 1.1 && forma < 1.75 && innerHeight > innerWidth) forma = Math.min(forma, 0.8); // disposición de pie, mesa de pie
     if (nueva || this.modo !== "maqueta" || Math.abs(forma - this.forma) > 0.02) {
       this.vaciar();
       this.modo = "maqueta";
@@ -709,7 +773,6 @@ export class EscenaMahjong {
       this.ponerFichas(48, r, 128, grabarMaqueta);
       nueva = true;
     }
-    const cols = Math.max(...posiciones.map((p) => p.x)) / 2 + 1, filas = Math.max(...posiciones.map((p) => p.y)) / 2 + 1;
     const e = Math.min((this.A - 0.9) / cols, (this.F - 0.9) / (filas * r + 0.3), 1.6);
     this.piezas.forEach((p, i) => {
       const s = posiciones[i];
