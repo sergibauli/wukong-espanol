@@ -1,18 +1,19 @@
 // v34 · Parte la teoría de un punto en láminas del alto de la pantalla, sin tocar el contenido: corta por secciones y,
 // si una sección no cabe, por bloques o por elementos de lista. El peso es una estimación del alto en píxeles.
-import { tipoLista } from "./GuiaBloques.jsx";
+import { columnas, EJEMPLOS, tipoLista } from "./teoria-tipos.js";
 
-const EJEMPLOS = /EJEMPLO|FRASES? (DE|MODELO)|^Ejemplo/i;
 const lineas = (texto, porLinea) => Math.max(1, Math.ceil(String(texto || "").length / porLinea));
 
 function pesoItem(b, x, enEjemplos, ancho) {
   const cpl = ancho / 8.6;
   const txt = x.raw ?? `${x.term} ${x.def || ""}`;
   const tipo = tipoLista(b, enEjemplos);
-  const col = Math.max(1, Math.floor(ancho / 340));
-  if (tipo === "vocab") return 122 / Math.max(2, Math.floor((ancho + 10) / 190));
-  if (tipo === "frases") return (42 + lineas(txt, (ancho / col - 60) / 8.6) * 24) / col;
+  if (tipo === "vocab") return 156 / Math.max(2, Math.floor((ancho + 10) / 160));
+  const col = ancho > 480 && (tipo === "cambio" || tipo === "defs") ? Math.min(ancho < 560 ? 2 : 3, columnas(b.items, tipo === "defs" ? 90 : 0)) : 1;
+  if (tipo === "cambio") return col > 1 ? 128 / col : 66;
+  if (tipo === "frases") return 34 + lineas(txt, (ancho - 90) / 9) * 26;
   if (tipo === "conj") return ancho < 560 ? 170 : 92;
+  if (tipo === "defs" && col > 1) return (78 + lineas(x.def, cpl / col - 5) * 25) / col;
   if (tipo === "defs") return ancho < 560 ? 48 + lineas(x.def, cpl) * 26 + 24 : 30 + lineas(x.def, cpl * 0.62) * 26 + 22;
   if (tipo === "pasos") return 18 + lineas(txt, cpl - 6) * 27;
   return 22 + lineas(txt, cpl - 5) * 27 + (x.sub ? x.sub.length * 27 : 0);
@@ -65,7 +66,8 @@ export function enLaminas(bloques, { ancho, alto, cabecera = 0 }) {
     actual.bloques.push(par);
     peso += p + HUECO;
   };
-  const conContenido = () => actual?.bloques.some(([b]) => b.type !== "h");
+  // La frase de entrada sube a la portada: no cuenta como contenido
+  const conContenido = () => actual?.bloques.some(([b]) => b.type !== "h" && !(b.type === "p" && b.text.length <= 150));
 
   // Las notas se pintan de ocho en ocho líneas: las más largas siguen en otra tablilla, para que no se pierda nada
   bloques = bloques.flatMap((par) => {
@@ -74,20 +76,19 @@ export function enLaminas(bloques, { ancho, alto, cabecera = 0 }) {
     return Array.from({ length: Math.ceil(n / 8) }, (_, k) => cortar(par, k * 8, Math.min(n, k * 8 + 8)));
   });
 
-  bloques.forEach((par, i) => {
+  bloques.forEach((par) => {
     const b = par[0];
     const esSeccion = b.type === "h" && b.nivel === 1 && !EJEMPLOS.test(b.text);
     if (b.type === "h") enEjemplos = EJEMPLOS.test(b.text);
     else if (["note", "tip", "error"].includes(b.type)) enEjemplos = false;
     if (esSeccion) {
-      // Sección nueva: lámina nueva, salvo que haya sitio para ella entera o la que hay esté casi vacía
-      let sig = 62;
-      for (let k = i + 1; k < bloques.length && !(bloques[k][0].type === "h" && bloques[k][0].nivel === 1); k++) sig += pesoBloque(bloques[k][0], false, ancho) + HUECO;
+      // Cada apartado abre su propia lámina, con su portada
+      if (conContenido()) nueva(false);
       seccion++;
       titulo = par;
-      if (conContenido() && peso + sig > alto && peso > alto * 0.5) nueva(false);
       return poner(par, 62);
     }
+    if (b.type === "h" && conContenido() && peso > alto * 0.45) nueva(false);
     const p = pesoBloque(b, enEjemplos, ancho);
     if (peso + p <= alto) return poner(par, p);
     if (!["list", "pares", "table"].includes(b.type)) {
@@ -105,8 +106,9 @@ export function enLaminas(bloques, { ancho, alto, cabecera = 0 }) {
       let hasta = desde;
       let suma = 0;
       while (hasta < total && suma + uno(hasta) <= sitio) suma += uno(hasta++);
+      // Lo que queda para la última se reparte a medias, y así ninguna lámina se queda con un solo elemento
+      if (hasta < total && total - hasta < hasta - desde) hasta = desde + Math.ceil((total - desde) / 2);
       const quedan = total - hasta;
-      if (quedan === 1 && hasta - desde > 2) suma -= uno(--hasta); // que no quede uno solo en la última
       if (quedan > 0 && hasta - desde < 2 && conContenido()) {
         nueva(seccion >= 0);
         continue;
@@ -132,19 +134,21 @@ const nota = (b) => ["note", "tip", "error"].includes(b.type);
  */
 export function partirLamina(l, cabe, ancho) {
   if (!l.bloques) {
-    const { ejemplos = [], escucha = [] } = l;
-    if (ejemplos.length && escucha.length) return [{ ...l, escucha: [] }, { ...l, ejemplos: [], primera: false }];
+    const { ejemplos = [] } = l;
     if (ejemplos.length < 2) return null;
-    const n = Math.min(ejemplos.length - 1, Math.max(1, Math.floor(ejemplos.length * cabe)));
+    const n = Math.min(ejemplos.length - (ejemplos.length > 3 ? 2 : 1), Math.max(1, Math.floor(ejemplos.length * cabe)));
     return [{ ...l, ejemplos: ejemplos.slice(0, n) }, { ...l, ejemplos: ejemplos.slice(n), primera: false }];
   }
+  // Los ejemplos que se habían unido a la lámina son lo primero que sale
+  if (l.ejemplos?.length) return [{ ...l, ejemplos: undefined }, { t: l.t, punto: l.punto, ejemplos: l.ejemplos, primera: false }];
   let ej = l.enEjemplos;
   const pesos = l.bloques.map(([b]) => {
     if (b.type === "h") ej = EJEMPLOS.test(b.text);
     else if (nota(b)) ej = false;
     return { ej, p: pesoBloque(b, ej, ancho) + 14 };
   });
-  const limite = pesos.reduce((n, x) => n + x.p, 0) * cabe;
+  // Lo que se pasa por poco se parte por la mitad: dos láminas llenas mejor que una llena y otra vacía
+  const limite = pesos.reduce((n, x) => n + x.p, 0) * (cabe > 0.55 ? 0.55 : cabe);
   let suma = 0;
   let i = 0;
   while (i < pesos.length - 1 && suma + pesos[i].p <= limite) suma += pesos[i++].p;
@@ -178,10 +182,12 @@ export function partirLamina(l, cabe, ancho) {
   const secciones = a.filter(esSeccionPar);
   const empieza = esSeccionPar(z[0]);
   return [
-    { ...l, bloques: a },
+    { ...l, bloques: a, ejemplos: undefined },
     { ...l, bloques: z, primera: false, seccionInicial: l.seccionInicial + secciones.length, enEjemplos: esTitulo(z[0]) ? false : pesos[Math.min(i, pesos.length - 1)].ej, sigue: !empieza, titulo: empieza ? null : secciones.at(-1) || l.titulo },
   ];
 }
 
+export const abreApartado = (l) => Boolean(l.bloques && esSeccionPar(l.bloques[0]));
+
 /** Lo que sobra de una lámina, delante de la siguiente del mismo punto. */
-export const unirLaminas = (a, b) => ({ ...a, bloques: [...a.bloques, ...b.bloques] });
+export const unirLaminas = (a, b) => ({ ...a, bloques: [...a.bloques, ...(b.bloques || [])], ejemplos: b.ejemplos });

@@ -6,6 +6,7 @@ import "../styles/v14-fix-juegos.css";
 import "../styles/v12-clases.css";
 import "../styles/v34-unidades-unidad.css";
 import "../styles/v34-unidades-salas.css";
+import "../styles/v34-unidades-teoria.css";
 import * as React from "react";
 import { useParams, useSearchParams } from "react-router";
 import { createPortal } from "react-dom";
@@ -280,7 +281,7 @@ function Unidad({ numero, meta }) {
     <p className="un34u-vacio">Cargando… · 加载中</p>
   ) : sala === "guia" ? (
     mod.teoria?.length ? (
-      <SalaGuia key={clase} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
+      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
     ) : (
       <>
         <p className="un34u-vacio">Esta clase no tiene teoría nueva · 本课没有新语法</p>

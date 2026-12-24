@@ -5214,7 +5214,7 @@ TELÉFONOS Y COMUNICACIÓN:
 
 COMPUTADORES:
 • ordenador
-• computadora (Latin America)
+• computadora (Latinoamérica)
 • portátil
 • sobremesa
 • tablet = tablet
@@ -11369,7 +11369,7 @@ En español, los verbos cambian su terminación según la persona que realiza la
 🔹 PLURAL:
 4. NOSOTROS / NOSOTRAS
 5. VOSOTROS / VOSOTRAS (informal, plural - Spain only)
-6. ELLOS / ELLAS / USTEDES (formal - Latin America)
+6. ELLOS / ELLAS / USTEDES (formal - Latinoamérica)
 
 🔹 LOS PRONOMBRES SUJETO:
 • yo
@@ -11380,7 +11380,7 @@ En español, los verbos cambian su terminación según la persona que realiza la
 • nosotros / nosotras
 • vosotros / vosotras
 • ellos / ellas
-• ustedes (formal / Latin America)
+• ustedes (formal / Latinoamérica)
 
 📌 NOTA IMPORTANTE:
 En español, no siempre es necesario usar el pronombre sujeto porque la conjugación del verbo ya indica la persona.

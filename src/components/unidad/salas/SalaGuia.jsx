@@ -1,11 +1,11 @@
 // v34 · Guía: la teoría se lee por láminas del alto de la pantalla. Se pasan con el dedo, con ← → o con el pie.
 // Marca «Leído» como siempre (al pasar del final de un punto, o con el sello). Los bloques los pinta GuiaBloques.
 import * as React from "react";
-import { CheckIcon, ChevronDownIcon, PointerIcon, Volume2Icon } from "lucide-react";
-import { speak } from "../../lesson/fx.js";
-import { analizarTeoria, emparejar, terminosAudibles } from "../teoria.js";
-import { GuiaBloques, NUM_ZH, tieneVocab } from "../GuiaBloques.jsx";
-import { enLaminas, partirLamina, unirLaminas } from "../laminas.js";
+import { CheckIcon, ChevronDownIcon, PointerIcon } from "lucide-react";
+import { analizarTeoria, emparejar } from "../teoria.js";
+import { Bocadillo, GuiaBloques, NUM_ZH } from "../GuiaBloques.jsx";
+import { Escena, Portada, portadaDe } from "../Portada.jsx";
+import { abreApartado, enLaminas, partirLamina, unirLaminas } from "../laminas.js";
 import { useLanguage } from "../../../lib/i18n.jsx";
 import { teoriaTraducida } from "../../../lib/traductorDom.js";
 import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
@@ -13,78 +13,33 @@ import { PieSala } from "./PieSala.jsx";
 
 const desnudo = (s) => String(s).replace(/[«»"\s.¡!¿?]/g, "").toLowerCase();
 
-function Ejemplos({ ejemplos }) {
-  return (
-    <section className="un34u-ejemplos">
-      <h4 data-doble="">
-        Ejemplos <span className="zhx" lang="zh">例句</span>
-      </h4>
-      <div className="gx-grid gx-frases">
-        {ejemplos.map((e, i) => (
-          <button key={i} type="button" className="gx-frase" data-doble="" onClick={() => speak(e.espanol)}>
-            <span className="gx-in">
-              <span className="gx-frase-play" aria-hidden="true">
-                <Volume2Icon size={17} strokeWidth={2.4} />
-              </span>
-              <span className="gx-frase-txt">
-                <b>{e.espanol}</b>
-                {e.chino && <small className="zhx" lang="zh">{e.chino}</small>}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 // Una lámina de la tira. Solo se pintan la visible y sus vecinas
-const Lamina = React.memo(function Lamina({ l, cerca, total, k, libro, aumento, onBajar }) {
+const Lamina = React.memo(function Lamina({ l, cerca, total, k, nivel, aumento, onBajar }) {
+  const p = React.useMemo(() => portadaDe(l), [l]);
   return (
     <article className="un34u-lamina ud" aria-label={`${l.punto + 1}. ${l.t.titulo} (${k + 1}/${total})`} aria-hidden={cerca ? undefined : true} onScroll={onBajar}>
       {cerca && (
-        <div className="un34u-lamina__hoja" style={aumento === 1 ? undefined : { zoom: aumento }}>
-          {l.primera && (
-            <header className="un34u-punto" data-doble="">
-              <span className="un34u-punto__num" aria-hidden="true" translate="no">
-                {NUM_ZH[l.punto] || l.punto + 1}
-              </span>
-              <div>
-                <h3>{l.t.titulo}</h3>
-                <p className="zhx" lang="zh">
-                  {l.t.tituloChino}
-                </p>
+        <div className="un34u-lamina__hoja">
+          <Portada p={p} l={l} nivel={nivel} />
+          <div className="un34t-rollo">
+          <div className="gx-cuerpo" style={{ zoom: (l.aumento || 1) * aumento }}>
+            {k === 0 && (
+              <p className="un34u-gesto">
+                <PointerIcon size={18} aria-hidden="true" />
+                <span>
+                  <b>Toca</b> para escuchar · <b>doble toque</b> para ver la traducción <i lang="zh">双击看翻译</i>
+                </span>
+              </p>
+            )}
+            {p.resto.length > 0 && <GuiaBloques bloques={p.resto} seccion={l.seccionInicial} enEjemplos={p.tipo === "frases"} />}
+            {l.ejemplos?.length > 0 && (
+              <div className="gx-grid un34t-dialogo">
+                {l.ejemplos.map((e, i) => (
+                  <Bocadillo key={i} texto={e.espanol} tr={e.chino} i={i} />
+                ))}
               </div>
-            </header>
-          )}
-          {k === 0 && (
-            <p className="un34u-gesto">
-              <PointerIcon size={18} aria-hidden="true" />
-              <span>
-                <b>Toca</b> para escuchar · <b>doble toque</b> para ver la traducción <i lang="zh">双击看翻译</i>
-              </span>
-            </p>
-          )}
-          <div className={`gx-cuerpo ${libro ? "un34u-libro" : ""}`}>
-          {l.sigue && l.titulo && (
-            <p className="un34u-sigue">
-              {l.titulo[0].text.replace(/\*\*|[\p{Extended_Pictographic}\u{FE0F}]/gu, "").trim()} <span lang="zh">(续)</span>
-            </p>
-          )}
-          {l.bloques && <GuiaBloques bloques={l.bloques} seccion={l.seccionInicial} enEjemplos={l.enEjemplos} />}
-          {l.ejemplos?.length > 0 && <Ejemplos ejemplos={l.ejemplos} />}
-          {l.escucha?.length > 0 && (
-            <div className="un34u-escucha">
-              <span>
-                Escucha
-              </span>
-              {l.escucha.map((w) => (
-                <button key={w} type="button" onClick={() => speak(w)}>
-                  <Volume2Icon size={15} aria-hidden="true" /> {w}
-                </button>
-              ))}
-            </div>
-          )}
+            )}
+          </div>
           </div>
         </div>
       )}
@@ -92,7 +47,7 @@ const Lamina = React.memo(function Lamina({ l, cerca, total, k, libro, aumento, 
   );
 });
 
-export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
+export function SalaGuia({ nivel, teoria, numero, leidos, marcar, siguiente }) {
   const { ayuda } = useLanguage();
   const verTraduccion = useVerTraduccion();
   const [traducida, setTraducida] = React.useState(null);
@@ -124,29 +79,22 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
     return () => document.fonts?.removeEventListener?.("loadingdone", otraLetra);
   }, []);
 
-  // En pantallas anchas la lámina es un libro abierto: dos páginas
-  const libro = Boolean(caja && caja.w >= 860);
-  const margen = caja && caja.w < 600 ? 36 : 72;
-  // Con sitio de sobra se lee más grande: la hoja entera se amplía y el reparto se calcula en su medida
-  const aumento = !caja || caja.w < 600 ? 1 : libro ? 1.2 : 1.08;
-  const util = caja ? Math.min(caja.w / aumento, libro ? 1240 : 980) - margen : 0;
-  const ancho = libro ? (util - 48) / 2 : util;
+  // La portada va a un lado (PC y tableta apaisada) o arriba; el contenido se queda con el resto. Medidas en v34-unidades-teoria.css
+  const alLado = Boolean(caja && caja.w >= 880);
+  const aumento = caja && caja.w >= 620 ? 1.12 : 1;
+  const ancho = caja ? (alLado ? caja.w - Math.min(400, Math.max(250, caja.w * 0.29)) - 108 : caja.w - 32) / aumento : 0;
   const previstas = React.useMemo(() => {
     if (!caja) return [];
     // Algo más de lo que cabe: lo que se pase se vuelve a partir midiéndolo, y así ninguna lámina queda a medias
-    const alto = Math.max(180, caja.h / aumento - 42) * 1.12;
-    // El título del punto cruza las dos páginas: su alto se descuenta dos veces
-    const medida = libro ? { alto: (alto - 10) * 1.86, cabecera: 148 } : { alto, cabecera: 74 };
+    const medida = { alto: (Math.max(180, caja.h - (alLado ? 104 : caja.w >= 620 ? 280 : 190)) / aumento) * 1.12 };
     return teoria.flatMap((original, punto) => {
       const tr = traducida?.[original.id];
       const t = tr?.descripcion ? { ...original, descripcionChino: tr.descripcion, tituloChino: tr.titulo || original.tituloChino } : original;
       const bloques = emparejar(analizarTeoria(t.descripcion), analizarTeoria(t.descripcionChino));
       const enCuerpo = new Set(bloques.flatMap(([b]) => (b.type === "list" ? b.items.map((x) => desnudo(x.raw ?? x.term)) : [])));
       const ejemplos = (t.ejemplos || []).filter((e) => !enCuerpo.has(desnudo(e.espanol))).slice(0, 6);
-      const escucha = tieneVocab(bloques) ? [] : terminosAudibles(bloques.map(([b]) => b)).slice(0, 8);
-
       const partes = enLaminas(bloques, { ancho, ...medida }).map((l) => ({ ...l, seccionInicial: l.seccion - (l.bloques[0]?.[0].type === "h" && l.bloques[0][0].nivel === 1 && !l.sigue && !l.enEjemplos ? 1 : 0) }));
-      if (ejemplos.length || escucha.length) partes.push({ ejemplos, escucha });
+      if (ejemplos.length) partes.push({ ejemplos });
       return partes.map((l, i) => ({ ...l, t, punto, primera: i === 0 }));
     });
   }, [teoria, traducida, caja, conLetra, verTraduccion]);
@@ -161,19 +109,20 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
   React.useLayoutEffect(() => {
     if (!midiendo || !laminas.length) return;
     const vuelta = ajuste.de === previstas ? ajuste.vuelta : 0;
+    const pie = alLado ? 62 : 24; // lo que ocupan el borde y la vara del pergamino por debajo del contenido
     const medidas = [...tira.current.children].map((el) => {
       const cuerpo = el.querySelector(".gx-cuerpo");
       const cab = cuerpo.getBoundingClientRect().top - el.getBoundingClientRect().top;
-      return { sobra: el.scrollHeight - el.clientHeight, cabe: (el.clientHeight - cab - 24) / Math.max(1, el.scrollHeight - cab - 24), libre: el.clientHeight - cab - 24 - cuerpo.getBoundingClientRect().height, alto: cuerpo.getBoundingClientRect().height };
+      return { sobra: el.scrollHeight - el.clientHeight, cabe: (el.clientHeight - cab - pie) / Math.max(1, el.scrollHeight - cab - pie), libre: el.clientHeight - cab - pie - cuerpo.getBoundingClientRect().height, alto: cuerpo.getBoundingClientRect().height };
     });
     let cambia = false;
     const lista = [];
     let pendiente = null; // lo que sobró de la lámina anterior
     laminas.forEach((x, i) => {
       const m = medidas[i];
-      const partes = m.sobra > 3 && vuelta < 12 ? partirLamina(x, Math.max(0.1, m.cabe), ancho) : null;
+      const partes = m.sobra > 3 && vuelta < 12 && !x.aumento ? partirLamina(x, Math.max(0.1, m.cabe), ancho) : null;
       if (pendiente) {
-        const junta = vuelta < 5 && !partes && x.bloques && pendiente.l.bloques && x.punto === pendiente.l.punto && pendiente.alto < m.libre;
+        const junta = vuelta < 5 && !partes && x.bloques && pendiente.l.bloques && x.punto === pendiente.l.punto && !abreApartado(x) && pendiente.alto < m.libre;
         lista.push(junta ? unirLaminas(pendiente.l, x) : pendiente.l);
         pendiente = null;
         if (junta) return;
@@ -191,7 +140,7 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
       let hueco = 0;
       laminas.forEach((x, i) => {
         const a = juntas[juntas.length - 1];
-        if (a?.bloques && x.bloques && a.punto === x.punto && Boolean(a.enEjemplos) === Boolean(x.enEjemplos) && medidas[i].alto + 30 < hueco) {
+        if (a?.bloques && x.bloques && a.punto === x.punto && !abreApartado(x) && Boolean(a.enEjemplos) === Boolean(x.enEjemplos) && medidas[i].alto + 30 < hueco) {
           juntas[juntas.length - 1] = unirLaminas(a, x);
           hueco -= medidas[i].alto + 30;
         } else {
@@ -201,8 +150,19 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
       });
       return setAjuste({ de: previstas, lista: juntas, vuelta: vuelta + 1, listo: false, unidas: true });
     }
+    // Con el reparto hecho, el contenido crece hasta llenar su lámina; si alguna se pasa, se queda en su tamaño
+    const escala = ajuste.de === previstas ? ajuste.escala || 0 : 0;
+    if (!cambia && ajuste.de === previstas && ajuste.lista[0]?.ultima !== undefined && escala < 3) {
+      const tope = caja.w >= 620 ? 1.5 : 1.25;
+      const crecidas = laminas.map((x, i) => {
+        const m = medidas[i];
+        if (escala === 0) return { ...x, aumento: Math.max(1, Math.min(tope, Math.sqrt((m.alto + m.libre) / m.alto) * 0.97)) };
+        return m.sobra > 1 && x.aumento > 1 ? { ...x, aumento: escala === 1 ? 1 + (x.aumento - 1) * 0.6 : 1 } : x;
+      });
+      return setAjuste({ ...ajuste, lista: crecidas, escala: escala + 1, listo: escala === 2 });
+    }
     const nuevas = cambia ? lista : laminas.map((x, i) => ({ ...x, ultima: laminas[i + 1]?.punto !== x.punto }));
-    setAjuste({ de: previstas, lista: nuevas, vuelta: vuelta + 1, listo: !cambia && ajuste.de === previstas, unidas: ajuste.de === previstas && ajuste.unidas });
+    setAjuste({ de: previstas, lista: nuevas, vuelta: vuelta + 1, listo: false, unidas: ajuste.de === previstas && ajuste.unidas });
   }, [laminas, midiendo, ajuste]);
   // Si el reparto cambia con la lectura empezada (se gira la tableta), se sigue en el mismo punto
   React.useLayoutEffect(() => {
@@ -272,6 +232,7 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
   const fin = total > 0 && k >= total - 1;
   return (
     <>
+      {alLado && <Escena nivel={nivel} tipo={l ? portadaDe(l).tipo : ""} />}
       <div className="un34u-guia__cab">
         {teoria.length > 1 ? (
           <div className="un34u-indice" role="group" aria-label="Puntos de gramática · 语法点">
@@ -297,9 +258,9 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
           </button>
         )}
       </div>
-      <div className="un34u-tira" ref={tira} onScroll={alMoverse} tabIndex={0} role="region" aria-label="Láminas de la guía · 语法讲解">
+      <div className={`un34u-tira ${midiendo ? "" : "un34u-tira--lista"}`} ref={tira} onScroll={alMoverse} tabIndex={0} role="region" aria-label="Láminas de la guía · 语法讲解">
         {laminas.map((x, i) => (
-          <Lamina key={`${x.punto}-${i}`} l={x} k={i} total={total} cerca={midiendo || Math.abs(i - k) <= 1} libro={libro} aumento={aumento} onBajar={alBajar} />
+          <Lamina key={`${x.punto}-${i}`} l={x} k={i} total={total} cerca={midiendo || Math.abs(i - k) <= 1} nivel={nivel} aumento={aumento} onBajar={alBajar} />
         ))}
       </div>
       <PieSala
