@@ -448,3 +448,11 @@ html.de34n-abierta.de34n-abierta.de34n-abierta > body :is(.bottom-nav, .in-mas, 
   .de34n-viga { --alto: 62px; padding-bottom: 14px; } .de34n-atril { height: 54px; margin-bottom: 2px; } .de34n-escena { padding-block: 4px; } .de34n-grupo-t { display: none; } .de34n .de34n-gong { width: min(38vh, 100%); margin-top: 0; } .de34n-oido { gap: 6px; } .de34n-seguido { display: none; } .de34n-mandos { flex-wrap: wrap; } .de34n-tablero { min-height: 0; } .de34n-escribe { padding-block: 8px; } .de34n-pasos { padding-top: 6px; } .de34n .de34n-atril .de34n-grupo:not([data-activa="true"]) { display: none; } .de34n-rollo { margin: 12px 0 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .de34n *, .de34n *::before, .de34n *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; } }
+
+/* Color de base mientras llega la textura (red lenta): va encogido para que no asome por los bordes de la pieza */
+.de34n :is(.de34n-lac, .de34n-entregar, .de34n-sigue, .de34n-desenrollar, .exa-vel), .de34n :is(.de34n-papel, .de34n-tablero, .de34n-op, .de34n-atril, .de34n-panel)::before {
+  background: linear-gradient(var(--base, #3a130d), var(--base, #3a130d)) center / calc(100% - 14px) calc(100% - 14px) no-repeat;
+}
+.de34n :is(.de34n-lac.oro, .de34n-entregar[data-oro]) { --base: #cf9238; }
+.de34n .de34n-papel::before { --base: #f3e2b8; background-size: calc(100% - 44px) calc(100% - 44px); }
+.de34n .de34n-op::before { --base: #a9cf9f; }
