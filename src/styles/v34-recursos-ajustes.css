@@ -1,0 +1,147 @@
+/* v34 · Ajustes: el reloj de autómatas y sus mandos */
+.re34-aj { --filete: rgba(242, 193, 78, .2); width: 100%; max-width: 1320px; margin: 0 auto; overflow-x: clip; }
+.re34-aj svg { flex: none; }
+.re34-aj button { cursor: pointer; }
+.re34-aj small { font-size: 13px; line-height: 1.35; }
+
+/* ---------- el reloj ---------- */
+.re34-aj__escena { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.re34-aj__escena::before { content: ""; position: absolute; inset: 2% -4% 4%; background: radial-gradient(closest-side, rgba(255, 176, 84, .3), rgba(255, 150, 60, .1) 55%, transparent); pointer-events: none; }
+.re34-aj h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.re34-aj .re34-aj__reloj { position: relative; flex: 1 1 0; width: 100%; min-height: 0; border-radius: 20px; touch-action: pan-y; }
+.re34-aj__reloj .tres-lienzo { inset: -8%; width: 116%; height: 116%; }
+.re34-aj__plano { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; }
+.re34-aj__retrato { position: relative; display: block; width: min(100cqw, 105.15cqh); }
+.re34-aj__retrato > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.re34-aj__retrato img { transition: opacity .3s; }
+.re34-aj__retrato svg g { transition: transform .8s var(--curva), opacity .3s; }
+.re34-aj__aguja { transition: transform .8s var(--curva); }
+
+/* ---------- los mandos ---------- */
+.re34-aj__mandos { display: flex; flex-direction: column; min-width: 0; }
+.re34-aj__mandos > section { min-width: 0; }
+.re34-aj__fila { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 16px; border: 0; border-radius: 14px; background: none; color: var(--claro); text-align: left; }
+.re34-aj__fila > span { flex: 1; min-width: 0; }
+.re34-aj__fila b { display: block; font: 700 16px/1.3 var(--letra); }
+.re34-aj__mandos b span { font-weight: 500; font-size: 14px; color: var(--suave); white-space: nowrap; }
+.re34-aj__fila small { display: block; color: var(--suave); font-weight: 500; }
+.re34-aj__fila > svg:first-child, .re34-aj__idiomas h2 svg { color: var(--oro); }
+.re34-aj__pista { position: relative; flex: none; display: block; width: 50px; height: 30px; border-radius: 15px; background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 2px #a8826c; transition: background .16s, box-shadow .16s; }
+.re34-aj__pista > i { position: absolute; top: 7px; left: 7px; width: 16px; height: 16px; border-radius: 50%; background: #c8a48c; transition: transform .18s var(--curva), background .16s; }
+.re34-aj__pista.on { background: #2f8a55; box-shadow: inset 0 0 0 2px #7fd6a0; }
+.re34-aj__pista.on > i { transform: translateX(20px) scale(1.4); background: #fff; }
+.re34-aj button:active .re34-aj__pista > i { transform: scale(1.35); }
+.re34-aj button:active .re34-aj__pista.on > i { transform: translateX(17px) scale(1.55); }
+
+.re34-aj__aviso { border-radius: 20px; background: linear-gradient(rgba(20, 2, 7, .5), rgba(20, 2, 7, .36)); box-shadow: inset 0 0 0 1px var(--filete); }
+.re34-aj__hora { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 12px; padding-bottom: 12px; }
+.re34-aj__hora button { display: grid; place-items: center; flex: none; width: 64px; height: 56px; border: 0; border-radius: 14px; background: rgba(255, 226, 170, .12); color: #ffe2a0; transition: background .14s, transform .14s; }
+.re34-aj__hora button:active { background: rgba(255, 226, 170, .28); transform: scale(.95); }
+.re34-aj__hora button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.re34-aj .re34-aj__hora input { flex: 1; min-width: 0; height: 56px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--papel); color: var(--tinta); text-align: center; color-scheme: light; font: 800 28px/1 var(--letra); font-variant-numeric: tabular-nums; }
+.re34-aj__hora input::-webkit-datetime-edit { text-align: center; }
+.re34-aj__hora input::-webkit-date-and-time-value { text-align: center; }
+.re34-aj__aviso:not(.on) .re34-aj__hora input { background: #cdbba2; }
+.re34-aj__nota { padding: 0 18px 12px !important; font-size: 13px; line-height: 1.4; color: var(--suave); }
+
+.re34-aj__teclas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.re34-aj__teclas button { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 108px; padding: 12px 14px; border: 0; border-radius: 16px; background: rgba(20, 2, 7, .44); box-shadow: inset 0 0 0 1px var(--filete); color: var(--claro); text-align: left; transition: transform .14s var(--curva), background .16s, box-shadow .16s; }
+.re34-aj__teclas button:active { transform: scale(.97); }
+.re34-aj__teclas button.on { background: linear-gradient(rgba(255, 190, 90, .24), rgba(255, 170, 70, .1)); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .62); }
+.re34-aj__tecla-sup { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: auto; color: var(--suave); }
+.re34-aj__teclas .on .re34-aj__tecla-sup { color: var(--oro); }
+.re34-aj__teclas b { margin-top: 10px; font: 700 15px/1.3 var(--letra); }
+.re34-aj__teclas small { color: var(--suave); font-weight: 500; }
+
+.re34-aj .re34-aj__idiomas h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font: 700 16px/1.3 var(--letra); color: var(--claro); background: none; }
+.re34-aj__idiomas h2 span { font-weight: 500; font-size: 14px; color: var(--suave); }
+.re34-aj__idiomas > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.re34-aj__idiomas button { min-width: 0; min-height: 54px; padding: 6px 4px; border: 0; border-radius: 12px; background: rgba(20, 2, 7, .44); box-shadow: inset 0 0 0 1px var(--filete); color: var(--claro); text-align: center; transition: transform .14s var(--curva), background .16s; }
+.re34-aj__idiomas button:first-child { grid-column: span 2; }
+.re34-aj__idiomas button:active { transform: scale(.96); }
+.re34-aj__idiomas b { display: block; font: 700 15px/1.25 var(--letra); }
+.re34-aj__idiomas small { color: var(--suave); }
+.re34-aj__idiomas button.on { background: var(--papel); color: var(--tinta); box-shadow: 0 6px 16px rgba(20, 0, 4, .35); }
+.re34-aj__idiomas button.on small { color: var(--tinta-2); }
+
+.re34-aj__cuenta { display: flex; align-items: center; gap: 12px; }
+.re34-aj__avatar { display: grid; place-items: center; flex: none; width: 42px; height: 42px; overflow: hidden; border-radius: 50%; background: var(--laca); box-shadow: inset 0 0 0 2px var(--oro); color: #ffe2a0; font: 800 18px/1 "Cinzel", serif; }
+.re34-aj__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.re34-aj__quien { flex: 1; min-width: 0; }
+.re34-aj__quien > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.re34-aj__quien b { font: 700 15px/1.3 var(--letra); }
+.re34-aj__quien small { color: var(--suave); white-space: normal; overflow-wrap: anywhere; }
+.re34-aj__salir, .re34-aj__pie button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: #ffd0c4; font: 600 14px/1.2 var(--letra); box-shadow: inset 0 0 0 1px rgba(255, 170, 150, .4); }
+.re34-aj__salir svg, .re34-aj__pie svg { width: 20px; height: 20px; }
+.re34-aj__salir:active, .re34-aj__pie button:active { background: rgba(255, 226, 170, .16); }
+.re34-aj__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; color: var(--suave); font-size: 13px; }
+.re34-aj__pie button { padding-left: 0; box-shadow: none; color: #ffe2a0; }
+.re34-aj__pie button span { font-weight: 500; }
+.re34-aj__pie > * { white-space: nowrap; }
+@media (hover: hover) {
+  .re34-aj__fila:hover { background: rgba(255, 226, 170, .06); }
+  .re34-aj__hora button:hover { background: rgba(255, 226, 170, .2); }
+  .re34-aj__teclas button:hover, .re34-aj__idiomas button:not(.on):hover { box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .8); }
+  .re34-aj__salir:hover { background: rgba(255, 170, 150, .12); }
+  .re34-aj__pie button:hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+
+/* ---------- PC: reloj a la izquierda, mandos a la derecha ---------- */
+@media (min-width: 1024px) {
+  .re34-aj__escena { justify-content: center; }
+  .re34-aj .re34-aj__reloj { flex: 0 1 auto; aspect-ratio: 7.15 / 6.8; }
+  .re34-aj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 452px); gap: 28px; height: max(560px, calc(var(--alto) - 16px)); padding: 18px 28px 12px; }
+  .re34-aj__probar { margin-top: 6px; }
+  .re34-aj__mandos { justify-content: center; gap: 20px; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) { .re34-aj { grid-template-columns: minmax(0, 1fr) 376px; gap: 20px; padding-inline: 18px; } .re34-aj__idiomas b { font-size: 14px; } .re34-aj__pie button { font-size: 13px; } }
+@media (min-width: 1024px) and (max-height: 760px) {
+  .re34-aj { padding: 10px 24px 4px; height: max(540px, calc(var(--alto) - 4px)); }
+  .re34-aj__mandos { gap: 12px; }
+  .re34-aj__fila { min-height: 54px; }
+  .re34-aj__hora button, .re34-aj .re34-aj__hora input { height: 48px; }
+  .re34-aj__teclas button { min-height: 96px; padding: 10px 12px; }
+  .re34-aj__idiomas button { min-height: 48px; }
+  .re34-aj .re34-aj__idiomas h2 { margin-bottom: 6px; }
+}
+/* ---------- tableta: el reloj arriba, los mandos debajo ---------- */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .re34-aj { display: flex; flex-direction: column; min-height: calc(var(--alto) - 12px); padding: 16px 24px 12px; }
+  .re34-aj__escena { flex: 1 1 auto; height: 480px; }
+  .re34-aj__probar { margin-top: 4px; }
+  .re34-aj__mandos { gap: 18px; padding-top: 18px; }
+}
+/* ---------- teléfono ---------- */
+@media (max-width: 767px) {
+  .re34-aj { display: flex; flex-direction: column; min-height: var(--alto); padding: 0 14px 12px; }
+  .re34-aj__escena { height: clamp(186px, calc(var(--alto) - 400px), 380px); }
+  .re34-aj .re34-aj__probar { position: absolute; right: 0; top: 14px; min-height: 48px; padding: 0 14px 0 10px; gap: 4px 6px; font-size: 14px; }
+  .re34-aj__probar [lang] { display: block; font-size: 13px; }
+  .re34-aj__mandos { gap: 10px; }
+  .re34-aj__fila { min-height: 56px; padding: 6px 14px; gap: 12px; }
+  .re34-aj__hora button, .re34-aj .re34-aj__hora input { height: 46px; }
+  .re34-aj .re34-aj__hora input { font-size: 24px; }
+  .re34-aj__hora { padding-bottom: 10px; }
+  .re34-aj__teclas { gap: 8px; }
+  .re34-aj__teclas button { min-height: 96px; padding: 10px; }
+  .re34-aj__teclas button { background: #430c16; }
+  .re34-aj__teclas button.on { background: linear-gradient(#8a3323, #742419); }
+  .re34-aj__aviso { background: linear-gradient(#47101a, #430c16); }
+  .re34-aj__pista { width: 44px; height: 28px; }
+  .re34-aj__pista > i { top: 6px; left: 6px; }
+  .re34-aj__pista.on > i { transform: translateX(16px) scale(1.35); }
+  .re34-aj__idioma-fila { background: #430c16; box-shadow: inset 0 0 0 1px var(--filete); }
+  .re34-aj__teclas button { padding: 10px 8px 10px 10px; }
+  .re34-aj__teclas b { font-size: 14px; }
+  .re34-aj__teclas b span { font-size: 13px; }
+  .re34-aj__cuenta { padding: 10px 12px; border-radius: 14px 14px 0 0; background: #3a0a12; }
+  .re34-aj__pie { margin-top: -10px; padding: 0 12px 6px; border-radius: 0 0 14px 14px; background: #3a0a12; }
+  .re34-aj__salir { padding: 0 12px; }
+}
+@media (max-width: 379px) { .re34-aj__hora button { width: 50px; } .re34-aj .re34-aj__hora input { padding: 0 8px; font-size: 21px; } }
+/* Teléfono bajo: el aviso de Android ya sale al activarlo */
+@media (max-width: 767px) and (max-height: 700px) { .re34-aj__nota { display: none; } .re34-aj__escena { height: 176px; } }
+
+.re34-aj-dialogo { margin: 0; padding: 0 24px 8px; font: 500 15px/1.5 var(--m3-fuente); color: var(--m3-tinta-2); }
+.re34-aj-dialogo__botones { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px 8px; }
+@media (prefers-reduced-motion: reduce) { .re34-aj__retrato * { transition: none; } }
