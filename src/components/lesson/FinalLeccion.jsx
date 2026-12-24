@@ -31,7 +31,7 @@ function Volar({ palabras, medalla, alLlegar }) {
     const nodos = [...capa.current.children];
     const marco = capa.current.closest(".un34-lec").getBoundingClientRect();
     const cuentas = [...document.querySelectorAll(".un34-hilo__cuenta.is-ok")];
-    // Sitio para leer cada pieza: alrededor del medallón, sin pisar el título, la barra ni otra pieza. Si no cabe, no se abre
+    // Sitio para leer cada pieza: alrededor del medallón (su centro queda libre), sin pisar el título, la barra ni otra pieza. Si no cabe, no se abre
     const titulo = capa.current.parentElement.querySelector("h2").getBoundingClientRect();
     const m0 = medalla.current.getBoundingClientRect();
     const alLado = titulo.left > m0.right; // en PC el texto va a la derecha
@@ -40,7 +40,7 @@ function Volar({ palabras, medalla, alLlegar }) {
     const sitio = (w, h, k) => {
       for (let j = 0; j < 72; j++) {
         const ang = -Math.PI / 2 + ((k + 0.5) / nodos.length) * Math.PI * 2 + (((j % 24) + 1) >> 1) * (j % 2 ? 0.26 : -0.26);
-        const radio = [0.52, 0.36, 0.2][Math.floor(j / 24)];
+        const radio = [0.62, 0.52, 0.42][Math.floor(j / 24)];
         const x = Math.max(zona.l, Math.min(zona.r - w, m0.left + m0.width / 2 + Math.cos(ang) * m0.width * radio - w / 2));
         const y = Math.max(zona.t, Math.min(zona.b - h, m0.top + m0.height / 2 + Math.sin(ang) * m0.height * radio - h / 2));
         if (puestas.every((q) => x + w + 6 < q.x || q.x + q.w + 6 < x || y + h + 12 < q.y || q.y + q.h + 12 < y)) {
@@ -123,7 +123,7 @@ function MedallaPlana({ numero, pct }) {
 
 export function FinalLeccion({ result, lesson, nivel, ganadas }) {
   const medalla = React.useRef(null);
-  const palabras = React.useMemo(() => [...new Set(ganadas)].filter((p) => String(p).length <= 28).slice(-MAX_PIEZAS), [ganadas]);
+  const palabras = React.useMemo(() => [...new Set(ganadas)].filter((p) => String(p).length <= 28 && !/[\u3400-\u9fff]/.test(p)).slice(-MAX_PIEZAS), [ganadas]);
   const vuela = palabras.length > 0 && !sinMovimiento();
   // Con lección de clase, el oro es el avance de la clase (lecciones hechas de 5); en prácticas sueltas, la precisión
   const meta = result.hechas ? (result.hechas / 5) * 100 : result.accuracy;
