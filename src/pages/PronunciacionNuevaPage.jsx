@@ -58,7 +58,6 @@ function useConjunto(clave) {
 const primeraVez = () => {
   try {
     if (localStorage.getItem("vz34_boca")) return false;
-    localStorage.setItem("vz34_boca", "1");
   } catch {}
   return true;
 };
@@ -87,6 +86,15 @@ export default function PronunciacionNuevaPage() {
   const [cadena, setCadena] = React.useState(null); // la sílaba que suena en «Escuchar todas»
   const [momento, setMomento] = React.useState("fin");
   const [entrada] = React.useState(() => (primeraVez() ? undefined : "nada"));
+  // se da por vista cuando ya se ha enseñado, no al dibujar: React puede descartar un dibujado y se perdería
+  React.useEffect(() => {
+    const id = entrada ? 0 : setInterval(() => {
+      if (!document.querySelector(".vz34-pr .tres-boca.listo")) return;
+      clearInterval(id);
+      try { localStorage.setItem("vz34_boca", "1"); } catch { /* sin almacenamiento, se abre cada vez */ }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [entrada]);
   const voz = useVoz();
   const raiz = React.useRef(null), buscador = React.useRef(null), turno = React.useRef(0);
   useAltoUtil(raiz);

@@ -9,6 +9,10 @@ import "../../styles/v30-examen-runner.css";
 
 // Examen con estética imperial (pergamino, laca roja y oro). Estilos: src/styles/v12-examenes.css (prefijo xm-).
 const LETTERS = ["A", "B", "C", "D", "E"];
+// Algunas unidades traen la letra dentro de la opción («a) Futbolista»). Como se barajan, contradiría a la de pantalla: se quita solo al mostrar,
+// y solo si la llevan todas (así «A. García» se queda como está).
+const CON_LETRA = /^\s*[a-h]\s*[).]\s*(?=\S)/i;
+const paraMostrar = (opciones) => (opciones.every((o) => typeof o === "string" && CON_LETRA.test(o)) ? opciones.map((o) => o.replace(CON_LETRA, "")) : opciones);
 
 function formatTime(sec) {
   const minutes = Math.floor(sec / 60);
@@ -102,7 +106,7 @@ function Question({ question, index, total, answer, onAnswer, reviewing }) {
         </div>
       ) : (
         <div className="xm-options" role="radiogroup" aria-label="Opciones · 选项">
-          {question.opciones.map((option, optionIndex) => {
+          {paraMostrar(question.opciones).map((option, optionIndex) => {
             let cls = "xm-option";
             const picked = hasAnswer(answer) && Number(answer) === optionIndex;
             if (reviewing) {
@@ -179,17 +183,18 @@ function ScoreRing({ nota, apto }) {
 /**
  * Ejecuta un examen generado. onFinish(resultado, respuestas) se llama una vez al entregar.
  * Props: exam, onFinish, onRestart, compact (sin barra fija; para unidades y deberes).
+ * intento + onAvance (opcionales): para dejar el examen a medias y seguir después ({ answers, current, secondsLeft }).
  */
-export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresion }) {
+export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresion, intento, onAvance }) {
   // impresion: datos extra para la portada impresa (tipo de examen, título…), ver components/impresion/modeloImpresion.js
   const fuenteImpresion = { tipo: "generado", examen: exam, extra: impresion };
   const items = React.useMemo(() => [...(exam.lectura?.preguntas || []), ...exam.preguntas], [exam]);
   const lecturaCount = exam.lectura?.preguntas.length || 0;
   const totalSeconds = exam.minutos * 60;
-  const [answers, setAnswers] = React.useState({});
-  const [current, setCurrent] = React.useState(0);
+  const [answers, setAnswers] = React.useState(intento?.answers || {});
+  const [current, setCurrent] = React.useState(intento?.current || 0);
   const [result, setResult] = React.useState(null);
-  const [secondsLeft, setSecondsLeft] = React.useState(totalSeconds);
+  const [secondsLeft, setSecondsLeft] = React.useState(intento?.secondsLeft || totalSeconds);
   const [showZh, setShowZh] = React.useState(false);
   const [textoPlegado, setTextoPlegado] = React.useState(false); // solo en móvil: deja sitio a la pregunta
   const [usedSeconds, setUsedSeconds] = React.useState(0);
@@ -219,6 +224,10 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
   React.useEffect(() => {
     if (secondsLeft <= 0 && !result) finish();
   }, [secondsLeft, result, finish]);
+
+  React.useEffect(() => {
+    if (!result) onAvance?.({ answers, current, secondsLeft });
+  }, [answers, current, secondsLeft, result]);
 
   const question = items[current];
   const answeredCount = items.filter((item) => hasAnswer(answers[item.id])).length;

@@ -1,8 +1,8 @@
-// Piezas comunes de los juegos «Mapa mental» y «Teatro de diálogos» (prefijo ja-)
+// Piezas comunes de «Mapa mental» y «Teatro de diálogos» (chispasOro también la usan Brisca y Viaje del Mono)
+import "../../styles/v13-juegos-a.css"; // lienzo de chispasOro
 import * as React from "react";
 import { ElegirUnidadJuego } from "../../components/juegos/ElegirUnidadJuego.jsx";
-import { Link, useLocation, useNavigate } from "react-router";
-import { ArrowLeftIcon, BookOpenIcon } from "lucide-react";
+import { useLocation, useNavigate } from "react-router";
 import CATALOGO from "../../data/modulos/catalog.json";
 import { contenidoJuego } from "../../lib/contenidoJuego.js";
 
@@ -45,6 +45,7 @@ export function chispasOro(x, y, cantidad = 26) {
   const lienzo = document.createElement("canvas");
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   lienzo.className = "ja-chispas";
+  lienzo.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:1200";
   lienzo.width = innerWidth * dpr;
   lienzo.height = innerHeight * dpr;
   document.body.appendChild(lienzo);
@@ -89,48 +90,6 @@ export function chispasOro(x, y, cantidad = 26) {
     else lienzo.remove();
   };
   requestAnimationFrame(paso);
-}
-
-/** Sello rojo con caligrafía */
-export function SelloJA({ texto, grande = false }) {
-  return (
-    <span className={`ja-sello${grande ? " ja-sello-grande" : ""}`} translate="no" aria-hidden="true">
-      {texto}
-    </span>
-  );
-}
-
-/** Cabecera común: volver, título con sello y chip de la unidad elegida */
-export function CabeceraJA({ titulo, tituloZh, sello, contenido, onCambiar, children }) {
-  return (
-    <header className="ja-cabecera">
-      <Link to="/juegos" className="ja-volver" aria-label="Juegos · 游戏: volver · 返回">
-        <ArrowLeftIcon size={20} aria-hidden="true" />
-        <span>Juegos · 游戏</span>
-      </Link>
-      <div className="ja-titulo">
-        <SelloJA texto={sello} />
-        <div>
-          <h1>{titulo}</h1>
-          <p>{tituloZh}</p>
-        </div>
-      </div>
-      {contenido && (
-        <button type="button" className="ja-chip-unidad" onClick={onCambiar} title="Cambiar unidad · 更换单元">
-          <BookOpenIcon size={16} aria-hidden="true" />
-          <span className="ja-chip-texto">
-            <b>
-              {contenido.nivel} · U{contenido.numero}
-            </b>
-            <small className="ja-chip-tema">{contenido.tituloChino || contenido.titulo}</small>
-            <small className="ja-chip-movil">Cambiar · 更换</small>
-          </span>
-          <span className="ja-chip-cambiar">Cambiar · 更换</span>
-        </button>
-      )}
-      {children}
-    </header>
-  );
 }
 
 /** Selector de unidad (nivel → unidad): los juegos usan siempre la unidad completa */

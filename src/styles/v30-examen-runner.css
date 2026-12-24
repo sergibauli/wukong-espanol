@@ -14,7 +14,7 @@
 .xm-root .xm-bar.is-sticky { top: calc(var(--exs-top, 0px) + 6px); z-index: 22; }
 .xm-root .xm-bar :focus-visible { outline-color: #fff3c4; }
 .xm-root .xm-timer { min-height: 46px; padding: 4px 14px 4px 10px; border-radius: 12px; border: 0; background: #3b040d; box-shadow: inset 0 0 0 1px #ffffff22; color: #fff8e6; }
-.xm-root .xm-timer small { font: 600 12px var(--rn-ui); letter-spacing: 0; color: #f3dcae; }
+.xm-root .xm-timer small { font: 600 13px var(--rn-ui); letter-spacing: 0; color: #f3dcae; }
 .xm-root .xm-timer-text { font: 800 20px/1.1 var(--rn-ui); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .xm-root .xm-timer.is-low { box-shadow: inset 0 0 0 2px #ffb14a; }
 .xm-root .xm-timer.is-urgent { background: #fff3d6; color: #8f0c21; box-shadow: none; animation: none; } .xm-root .xm-timer.is-urgent small { color: #8f0c21; }

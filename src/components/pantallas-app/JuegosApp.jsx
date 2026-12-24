@@ -1,110 +1,96 @@
 import * as React from "react";
-import { Link } from "react-router";
-import { SearchIcon, XIcon, Dice5Icon, ClockIcon, PlayIcon } from "lucide-react";
-import { Portada } from "../../pages/juegos/PortadasJuegos.jsx";
+import { sinMovimiento } from "../herramientas/comun.jsx";
+import { BuscarJuego, EscenarioJuego, Hueco, HuecoAzar, SinJuegos, Tablillas, useCatalogo } from "../juegos/PabellonJuegos.jsx";
 
-// Juegos en la app: estilo tienda de apps. Carrusel «Destacados» (juego del día y los últimos jugados),
-// chips de categoría y rejilla de tarjetas (2 columnas en el teléfono, 3–4 en tableta).
-function Icono({ game, tonos, grande = false }) {
-  const Ic = game.icon;
-  return (
-    <span className={`apj-icono ${grande ? "grande" : ""}`} style={{ background: tonos[game.tono] || tonos.laca }} aria-hidden="true">
-      {Ic ? <Ic size={grande ? 26 : 22} strokeWidth={2.4} /> : <b translate="no">{game.sello}</b>}
-    </span>
-  );
+// Pabellón de juegos en el teléfono: el destacado llena la pantalla (se desliza al siguiente) y debajo está el mueble con todos.
+const MOTIVOS = {
+  dia: { es: "Juego del día", zh: "今日推荐" },
+  ultimo: { es: "Tu última partida", zh: "上次玩的" },
+  jugado: { es: "Jugado hace poco", zh: "最近玩过" },
+  nuevo: { es: "Para probar", zh: "试一试" },
+};
+
+/** Hasta cinco: el del día, los últimos jugados y, si faltan, otros del catálogo sin jugar. */
+function destacar(juegos, delDia, recientes) {
+  const lista = [{ juego: delDia, motivo: "dia" }];
+  const poner = (juego, motivo) => lista.length < 5 && !lista.some((d) => d.juego.id === juego.id) && lista.push({ juego, motivo });
+  recientes.slice(0, 3).forEach((j, i) => poner(j, i ? "jugado" : "ultimo"));
+  const desde = juegos.indexOf(delDia);
+  for (let i = 1; i < juegos.length; i++) {
+    const j = juegos[(desde + i * 4) % juegos.length]; // de cuatro en cuatro: salen categorías distintas
+    if (!recientes.includes(j)) poner(j, "nuevo");
+  }
+  return lista;
 }
 
-export function JuegosApp({ games, categorias, contar, categoria, onCategoria, query, onQuery, featured, recent, tonos, onJugar, onAzar }) {
-  const destacados = [featured, ...recent.filter((g) => g.id !== featured.id)].slice(0, 5);
-  const filtrando = categoria !== "todos" || query.trim();
+export function JuegosApp({ juegos, categorias, niveles, recientes, delDia, buscarEn, onJugar, onAzar, tirando }) {
+  const { categoria, setCategoria, consulta, setConsulta, opciones, lista } = useCatalogo({ juegos, categorias, recientes, buscarEn });
+  const [destacados] = React.useState(() => destacar(juegos, delDia, recientes));
+  const [i, setI] = React.useState(0);
+  const escena = React.useRef(null);
+  const gesto = React.useRef(null);
+  const { juego, motivo } = destacados[i];
+  const ir = (n) => setI((n + destacados.length) % destacados.length);
+
+  // El objeto y el texto siguen al dedo; al soltar pasa al siguiente o vuelve a su sitio. Un toque sobre el objeto lo pone en marcha.
+  const correr = (x) => escena.current?.style.setProperty("--dx", `${x}px`);
+  const alBajar = (e) => {
+    if (e.button || e.target.closest("a, .jp34-esc__acciones, .jp34-puntos")) return;
+    gesto.current = { x: e.clientX, y: e.clientY, id: e.pointerId, corre: false };
+  };
+  const alMover = (e) => {
+    const g = gesto.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    if (!g.corre && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - g.y)) {
+      g.corre = true;
+      escena.current.setPointerCapture?.(e.pointerId);
+      escena.current.classList.add("is-corriendo");
+    }
+    if (g.corre && !sinMovimiento()) correr(dx * 0.6);
+  };
+  const alSoltar = (e) => {
+    const g = gesto.current;
+    gesto.current = null;
+    if (!g || !escena.current) return;
+    escena.current.classList.remove("is-corriendo");
+    correr(0);
+    if (e.type !== "pointerup") return;
+    const dx = e.clientX - g.x;
+    if (g.corre) Math.abs(dx) > 48 && ir(i + (dx < 0 ? 1 : -1));
+    else if (Math.hypot(dx, e.clientY - g.y) < 8 && e.target.closest(".jp34-puerta")) escena.current.querySelector(".jp34-obj")?.click();
+  };
+
   return (
-    <div className="apj ap-superficie">
-      <header className="apu-cab">
-        <div className="apu-cab__fila">
-          <h1 className="ap-titulo-l">
-            Juegos <span lang="zh">游戏</span>
-          </h1>
-          <button type="button" className="ap-chip ap-chip--tono apj-azar" onClick={onAzar}>
-            <Dice5Icon size={16} /> Partida rápida
-          </button>
+    <div className="jp34-hub es-app gm-no-adapt">
+      <h1 className="jp34-oculto">Juegos <span lang="zh-Hans">游戏</span></h1>
+      {!consulta.trim() && (
+        <div ref={escena} className="jp34-desliza" data-no-section-swipe onPointerDown={alBajar} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar}>
+          <EscenarioJuego juego={juego} motivo={MOTIVOS[motivo]} niveles={niveles} onJugar={onJugar} onAzar={onAzar} tirando={tirando}>
+            <div className="jp34-puntos" role="group" aria-label="Destacados · 推荐" onKeyDown={(e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); ir(i + d); } }}>
+              {destacados.map((d, n) => (
+                <button key={d.juego.id} type="button" className={n === i ? "is-on" : ""} aria-current={n === i || undefined} aria-label={`${d.juego.name} · ${d.juego.nameCn}`} onClick={() => ir(n)} />
+              ))}
+            </div>
+          </EscenarioJuego>
         </div>
-        <label className="ap-buscar">
-          <SearchIcon size={20} aria-hidden="true" />
-          <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Buscar juego · 搜索游戏" aria-label="Buscar juego · 搜索游戏" enterKeyHint="search" />
-          {query && (
-            <button type="button" onClick={() => onQuery("")} aria-label="Borrar · 清除">
-              <XIcon size={20} />
-            </button>
-          )}
-        </label>
-      </header>
-
-      {!filtrando && (
-        <section className="apj-dest" aria-label="Destacados · 推荐">
-          <h2 className="ap-titulo-m apj-sec">
-            Destacados <span lang="zh">推荐</span>
-          </h2>
-          <div className="apj-carrusel">
-            {destacados.map((game, i) => (
-              <Link key={game.id} to={game.path} onClick={() => onJugar(game)} className="apj-dest__carta" aria-label={`${game.name} · ${game.nameCn}`}>
-                <span className="apj-dest__arte">
-                  <Portada id={game.id} />
-                  <span className="apj-dest__marca">{i === 0 ? "Juego del día · 今日推荐" : "Jugado · 玩过"}</span>
-                </span>
-                <span className="apj-dest__pie">
-                  <Icono game={game} tonos={tonos} />
-                  <span className="apj-txt">
-                    <b>{game.name}</b>
-                    <small lang="zh">{game.nameCn}</small>
-                  </span>
-                  <span className="apj-jugar">
-                    <PlayIcon size={14} fill="currentColor" /> Jugar
-                  </span>
-                </span>
-              </Link>
+      )}
+      <section className="jp34-mueble" aria-label="Todos los juegos · 全部游戏">
+        <div className="jp34-mueble__cab" data-no-section-swipe>
+          <BuscarJuego valor={consulta} onCambiar={(q) => { setConsulta(q); setCategoria("todos"); }} />
+          <Tablillas opciones={opciones} valor={categoria} onCambiar={setCategoria} />
+        </div>
+        {lista.length ? (
+          <div className="jp34-mueble__huecos">
+            {lista.map((j) => (
+              <Hueco key={j.id} juego={j} onClick={() => onJugar(j)} />
             ))}
+            {lista.length === juegos.length && <HuecoAzar onAzar={onAzar} tirando={tirando} />}
           </div>
-        </section>
-      )}
-
-      <nav className="ap-chips apj-cats" aria-label="Categorías · 分类">
-        {categorias.map((cat) => (
-          <button key={cat.key} type="button" className={`ap-chip ap-chip--filtro ${categoria === cat.key ? "on" : ""}`} aria-pressed={categoria === cat.key} onClick={() => onCategoria(cat.key)}>
-            {cat.es} <small lang="zh">{cat.zh}</small> <small>{contar(cat.key)}</small>
-          </button>
-        ))}
-      </nav>
-
-      {games.length ? (
-        <ul className="apj-rejilla">
-          {games.map((game) => (
-            <li key={game.id}>
-              <Link to={game.path} onClick={() => onJugar(game)} className="apj-carta" aria-label={`${game.name} · ${game.nameCn}`}>
-                <span className="apj-carta__arte">
-                  <Portada id={game.id} className="is-mini" />
-                </span>
-                <span className="apj-carta__cuerpo">
-                  <Icono game={game} tonos={tonos} />
-                  <span className="apj-txt">
-                    <b>{game.name}</b>
-                    <small lang="zh">{game.nameCn}</small>
-                  </span>
-                </span>
-                <span className="apj-carta__tags">
-                  <span>{game.habilidad.es}</span>
-                  <span>
-                    <ClockIcon size={12} /> {game.minutos}′
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="ap-vacio">
-          No hay juegos con «{query}» · <span lang="zh">没有找到相关游戏</span>
-        </p>
-      )}
+        ) : (
+          <SinJuegos consulta={consulta} onTodos={() => setConsulta("")} />
+        )}
+      </section>
     </div>
   );
 }
