@@ -281,8 +281,8 @@ html.de34n-abierta.de34n-abierta.de34n-abierta > body :is(.bottom-nav, .in-mas, 
 }
 .de34n .de34n-escribe textarea::placeholder { color: #6e4a2c; -webkit-text-fill-color: #6e4a2c; opacity: 1; }
 .de34n .de34n-escribe textarea:focus-visible { outline: 0; box-shadow: inset 3px 0 0 var(--rojo); }
-.de34n-acentos { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
-.de34n .de34n-acentos button { width: 46px; height: 44px; border-radius: 9px; font: 650 22px/1 var(--libro); color: #3f1d0d; background: #fff4d0; box-shadow: inset 0 0 0 1px #b98435, 0 2px 0 #b98435; } .de34n .de34n-acentos button:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px #b98435; }
+.de34n-acentos { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 8px; }
+.de34n .de34n-acentos button { width: 44px; height: 44px; border-radius: 9px; font: 650 22px/1 var(--libro); color: #3f1d0d; background: #fff4d0; box-shadow: inset 0 0 0 1px #b98435, 0 2px 0 #b98435; } .de34n .de34n-acentos button:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px #b98435; }
 .de34n[data-prueba="3"] .de34n-col-corre { flex: 1 1 auto; }
 /* El encargo se usa en la columna y en la hoja del teléfono (fuera de .de34n): lleva sus propios colores */
 .de34n-encargo { display: grid; gap: 13px; font: 500 16px/1.45 "Plus Jakarta Sans", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }

@@ -3,7 +3,7 @@
    Las imágenes salen de scripts/sala-piezas.py (px css = px del fichero / 2); los cortes en 9 trozos van en
    v34-dele-nueva-sala.css junto a cada border-image. La perla y la cabeza del dragón las coloca components/examen/nueva/Perla.jsx.
    Fondo y mesa van anclados abajo y a la misma escala: la barandilla está pintada en el fondo.
-   Para dar a B1 o B2 su fondo definitivo: public/theme/sala/<nivel>/fondo.webp y fondo-movil.webp, y su --sala-fondo. */
+   Para cambiar el fondo de un nivel: public/theme/sala/<nivel>/fondo.webp y fondo-movil.webp, y su --sala-fondo. */
 :is(.de34n, .esn) {
   --sala-fondo: url("../../public/theme/sala/a2/fondo.webp"); --sala-fondo-movil: var(--sala-fondo);
   --sala-fondo-sitio: 62% 100%; --sala-fondo-movil-sitio: 50% 50%;
@@ -40,7 +40,8 @@
   --sala-velo: linear-gradient(180deg, #0d262e4d, #0d262e12 34%, #0d262e40);
 }
 :is(.de34n, .esn)[data-nivel="B2"] {
-  --sala-fondo: url("../../public/theme/mundos/b2-fondo.webp"); --sala-fondo-sitio: 50% 40%; --sala-seda: #2a1240;
-  --sala-viga: url("../../public/theme/sala/b2/viga.webp"); --sala-viga-movil: url("../../public/theme/sala/b2/viga-movil.webp"); --sala-mesa: linear-gradient(#12052000, #120520d9 70%);
+  --sala-fondo: url("../../public/theme/sala/b2/fondo.webp"); --sala-fondo-movil: url("../../public/theme/sala/b2/fondo-movil.webp"); --sala-fondo-sitio: 50% 100%; --sala-fondo-movil-sitio: 50% 50%; --sala-seda: #5a2440;
+  --sala-viga: url("../../public/theme/sala/b2/viga.webp"); --sala-viga-movil: url("../../public/theme/sala/b2/viga-movil.webp"); --sala-mesa: linear-gradient(#1a061600, #1a0616b0);
   --sala-madera: linear-gradient(180deg, #4e1420, #380c18 58%, #26070f); --sala-honda: #17040a; --sala-filete: #e0ac4e;
+  --sala-velo: linear-gradient(180deg, #1a061666, #1a061626 34%, #1a061659);
 }
