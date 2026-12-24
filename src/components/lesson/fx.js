@@ -125,6 +125,9 @@ export function audioProgress() {
   return null;
 }
 
+// El <audio> de la última frase (o null): para leer su posición y su onda. No lo pares desde fuera, usa stopSpeak()
+export const audioActual = () => current;
+
 // Corta lo que esté sonando (y resuelve las promesas pendientes de speakWait)
 export function stopSpeak() {
   try {

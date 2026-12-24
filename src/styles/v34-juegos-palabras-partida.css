@@ -1,0 +1,101 @@
+/* v34 · Marco de partida de los juegos de palabras */
+html.jp34-jugando .app-stage.app-stage { margin: 0; min-height: 0; border-radius: 0; }
+html.jp34-jugando .app-stage .min-h-screen { min-height: 0 !important; }
+html.jp34-jugando body .light-page main.app-pantalla { padding-bottom: 0; }
+html.jp34-jugando body { padding-bottom: 0; }
+@media (max-width: 767px), (max-height: 520px) {
+  html.jp34-jugando body .light-page.light-page .light-top { display: none !important; } /* modern.css la fuerza con !important */
+}
+
+.jp34-partida {
+  --luz: #7d1a33; --pared: #3f0a18; --hondo: #160308; --hud: 100px;
+  position: relative; isolation: isolate; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; min-height: 520px; overflow: hidden;
+  color: #fff6e0; font-family: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  background: radial-gradient(90% 60% at 50% 34%, var(--luz), transparent 78%), linear-gradient(180deg, var(--pared), var(--hondo) 90%);
+}
+.jp34-partida[data-juego="ruleta"] { --luz: #8f1f38; --pared: #450b1b; --hondo: #180409; }
+.jp34-partida[data-juego="ahorcado"] { --luz: #26498c; --pared: #10204a; --hondo: #060b1d; }
+.jp34-partida[data-juego="memory"] { --luz: #17664a; --pared: #0a3325; --hondo: #03120d; }
+.jp34-partida[data-juego="sopa"] { --luz: #236c78; --pared: #0c343d; --hondo: #031418; }
+.jp34-partida[data-juego="scramble"] { --luz: #8f5724; --pared: #45270c; --hondo: #180c03; }
+.jp34-partida[data-juego="kahoot"] { --luz: #63309a; --pared: #2b1049; --hondo: #0f041b; }
+.jp34-partida__fondo { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.jp34-partida__campo { position: relative; min-height: 0; display: grid; padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.jp34-partida :is(a, button):focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
+
+/* --- barra: en el teléfono, dos filas (salir · unidad · acciones / marcador) --- */
+.jp34-hud {
+  position: relative; z-index: 5; display: grid; grid-template: "salir unidad acciones" 48px "marcador marcador marcador" auto / auto minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 6px;
+  padding: calc(6px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));
+}
+.jp34-hud__boton { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255, 233, 176, 0.24); border-radius: 14px; color: #fff6e0; background: rgba(0, 0, 0, 0.3); cursor: pointer; transition: transform 130ms ease, background 130ms ease; }
+.jp34-hud__boton:hover:not(:disabled) { background: rgba(0, 0, 0, 0.5); }
+.jp34-hud__boton:active:not(:disabled) { transform: scale(0.92); }
+.jp34-hud__boton:disabled { opacity: 0.45; cursor: default; }
+.jp34-hud > a { grid-area: salir; }
+.jp34-hud__acciones { grid-area: acciones; display: flex; gap: 6px; }
+.jp34-hud__unidad { grid-area: unidad; display: grid; align-content: center; gap: 1px; min-width: 0; min-height: 46px; padding: 0 8px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.jp34-hud__unidad:hover:not(:disabled) { background: rgba(255, 233, 176, 0.1); }
+.jp34-hud__unidad:disabled { cursor: default; }
+.jp34-hud__unidad h1 { margin: 0; font-size: 16px; line-height: 1.25; font-weight: 800; color: #ffe9b0; display: flex; flex-wrap: wrap; column-gap: 6px; height: 1.25em; overflow: hidden; } /* si el chino no cabe, baja de línea y no se ve cortado */
+.jp34-hud__unidad h1 span { white-space: nowrap; font-size: 14px; font-weight: 600; color: #f2c14e; }
+.jp34-hud__unidad small { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13px; line-height: 1.3; color: #f4e3bd; }
+.jp34-hud__unidad small b { flex: none; font-weight: 700; color: #ffe08a; }
+.jp34-hud__unidad small > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jp34-hud__unidad svg { flex: none; }
+.jp34-hud__marcador { grid-area: marcador; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; border-radius: 14px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 233, 176, 0.18); }
+.jp34-hud__marcador > div { --t: #f2c14e; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 36px; padding: 0 6px; }
+.jp34-hud__marcador > div + div { border-left: 1px solid rgba(255, 233, 176, 0.14); }
+.jp34-hud__marcador [data-tono="rojo"] { --t: #ff8a7a; }
+.jp34-hud__marcador [data-tono="jade"] { --t: #7fdca8; }
+.jp34-hud__marcador [data-tono="tinta"] { --t: #f4e3bd; }
+.jp34-hud__marcador dt { display: flex; align-items: center; color: var(--t); }
+.jp34-hud__marcador dt > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.jp34-hud__icono { display: grid; }
+.jp34-hud__marcador dd { margin: 0; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; animation: jp34-cambia 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.jp34-hud__marcador .is-pulso dt { animation: jp34-late 900ms ease-in-out infinite; }
+.jp34-hud__hilo { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 233, 176, 0.14); }
+.jp34-hud__hilo i { display: block; height: 100%; background: linear-gradient(90deg, #c8961e, #ffe08a); transform-origin: 0 50%; transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes jp34-cambia { from { transform: translateY(-40%) scale(1.2); opacity: 0.3; } to { transform: none; opacity: 1; } }
+@keyframes jp34-late { 50% { transform: scale(1.25); } }
+
+@media (min-width: 768px) {
+  .jp34-partida { --hud: 76px; }
+  .jp34-hud { grid-template: "salir unidad marcador acciones" 56px / auto minmax(0, 1fr) auto auto; column-gap: 14px; padding: 10px 20px; background: linear-gradient(180deg, rgba(0, 0, 0, 0.32), transparent); }
+  .jp34-hud__unidad h1 { font-size: 19px; }
+  .jp34-hud__unidad h1 span { font-size: 16px; }
+  .jp34-hud__unidad small { font-size: 14px; }
+  .jp34-hud__marcador { grid-template-columns: repeat(var(--n), auto); }
+  .jp34-hud__marcador > div { min-height: 50px; min-width: 62px; padding: 0 10px; }
+  .jp34-hud__marcador dd { font-size: 20px; }
+  .jp34-partida__campo { padding: 0 20px 20px; }
+}
+@media (min-width: 1200px) {
+  .jp34-hud__marcador > div { flex-direction: column; gap: 0; min-width: 92px; padding: 0 14px; }
+  .jp34-hud__marcador dt { gap: 6px; font-size: 13px; line-height: 1.3; }
+  .jp34-hud__marcador dt > span:last-child { position: static; width: auto; height: auto; clip-path: none; white-space: nowrap; }
+  .jp34-hud__marcador dt i { font-style: normal; }
+  .jp34-hud__marcador dt svg { width: 14px; height: 14px; }
+  .jp34-hud__marcador dd { line-height: 1.2; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .jp34-partida { min-height: 320px; --hud: 56px; }
+  .jp34-hud { grid-template: "salir unidad marcador acciones" 48px / auto minmax(0, 1fr) auto auto; padding-block: 4px; }
+  .jp34-hud__marcador { grid-template-columns: repeat(var(--n), auto); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jp34-partida *, .jp34-partida *::before, .jp34-partida *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+/* Confirmación (terminar la partida) */
+.jp34-duda { width: min(400px, calc(100% - 32px)); margin: auto; padding: 0; border: 0; border-radius: 22px; color: #3b2416; background: #fbf1dc; box-shadow: 0 0 0 2px #c8961e, 0 30px 80px rgba(0, 0, 0, 0.6); font-family: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; }
+.jp34-duda::backdrop { background: rgba(14, 2, 6, 0.66); }
+.jp34-duda > div { display: grid; gap: 12px; padding: 22px 20px 20px; text-align: center; }
+.jp34-duda h2 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.3; }
+.jp34-duda h2 span, .jp34-duda p span { display: block; color: #8f0c21; font-weight: 600; }
+.jp34-duda h2 span { font-size: 17px; }
+.jp34-duda p { margin: 0 0 4px; font-size: 15px; line-height: 1.45; }
+.jp34-duda button { min-height: 52px; border: 0; border-radius: 14px; font: 700 16px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.jp34-duda__seguir { color: #3b1a10; background: linear-gradient(180deg, #ffe08a, #d9a52e); }
+.jp34-duda__si { color: #8f0c21; background: transparent; box-shadow: inset 0 0 0 1.5px #8f0c21; }
+.jp34-duda button:focus-visible { outline: 3px solid #8f0c21; outline-offset: 2px; }
