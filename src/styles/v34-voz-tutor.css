@@ -1,0 +1,172 @@
+/* v34 · Tutor (#/tutor-voz): escenario de laca con la máscara del Rey Mono y el guion en papel.
+   También el estilo común del interlocutor (.tres-mascara, .vz34-estado) y el retoque del chat flotante. */
+.tres-mascara { width: 100%; height: 100%; touch-action: none; border-radius: 28px; }
+.tres-mascara .tres-alternativa > img { width: 100%; height: 100%; object-fit: contain; }
+.vz34-estado { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; box-sizing: border-box; border-radius: 99px; font: 800 15px/1 "Plus Jakarta Sans", sans-serif; color: #ffe9b8; background: rgba(28, 3, 8, .72); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 78, .55); white-space: nowrap; }
+.vz34-estado [lang="zh"] { font-weight: 600; font-size: 14px; }
+.vz34-estado.escucha { color: #fff; background: #1d6339; box-shadow: inset 0 0 0 1.5px #7fe0a4; }
+.vz34-estado.piensa svg { animation: vz34-gira 1.6s cubic-bezier(.6, 0, .4, 1) infinite; }
+.vz34-estado.habla { color: #3a0a12; background: #f2c14e; box-shadow: none; }
+@keyframes vz34-gira { 60%, 100% { transform: rotate(180deg); } }
+
+.vz34-t { --tinta: #3b2416; --laca: #8f0c21; --oro: #f2c14e;
+  position: relative; isolation: isolate; box-sizing: border-box; height: var(--vz34-alto, 700px); margin-bottom: var(--vz34-sobra, 0px); overflow: hidden; display: grid; color: var(--tinta); font-family: "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif;
+  grid-template: "cab" auto "escena" auto "papel" minmax(0, 1fr) "caja" auto / minmax(0, 1fr);
+  background: radial-gradient(90% 46% at 50% 24%, #a3182b 0, #6b0d1d 42%, #3a0a12 100%); }
+.light-shell:has(.vz34-t, .vz34-e) { min-height: 0; }
+html.app-nativa body:has(.vz34-t, .vz34-e) { padding-bottom: 0; }
+html body .light-page .light-shell main > :is(.vz34-t, .vz34-e) { min-height: 0; }
+.vz34-t button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vz34-t button:disabled { cursor: default; }
+.vz34-t :is(button, textarea, .vz34-t-guion):focus-visible, .vz34-hoja button:focus-visible { outline: 3px solid var(--oro, #f2c14e); outline-offset: 3px; }
+.vz34-t :is(.vz34-t-papel button, .vz34-t-guion):focus-visible { outline-color: #8f0c21; }
+.vz34-t :where(h1, h2, h3, p, ul) { margin: 0; padding: 0; }
+.vz34-t :where(ul) { list-style: none; }
+.vz34-t-telon { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+/* cabecera */
+.vz34-t-cab { grid-area: cab; display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; }
+.vz34-t-cab h1 { flex: 1; min-width: 0; font: 700 19px/1.1 Cinzel, serif; color: #ffe39a; white-space: nowrap; }
+.vz34-t-cab h1 span { display: block; margin-top: 3px; font: 600 13px/1 "PingFang SC", "Noto Sans SC", sans-serif; color: #f3d9a4; }
+.vz34-t-nivel { display: flex; padding: 2px; border-radius: 99px; background: rgba(28, 3, 8, .6); }
+.vz34-t-nivel button { min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 99px; background: none; font-weight: 800; font-size: 14px; color: #f3d9a4; transition: background-color .15s, color .15s; }
+.vz34-t-nivel button[aria-pressed="true"] { background: var(--oro); color: #3a0a12; }
+.vz34-t-icono { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(28, 3, 8, .6); }
+.vz34-t .vz34-t-icono { color: #ffe39a; }
+.vz34-t .vz34-t-icono:disabled { opacity: .45; }
+
+/* escena */
+.vz34-t-escena { grid-area: escena; position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.vz34-t-mascara { height: 216px; }
+.vz34-t-pie { position: relative; z-index: 1; display: flex; gap: 8px; align-items: center; justify-content: center; }
+.vz34-t .vz34-t-callar { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; font-weight: 800; font-size: 15px; color: #fff; background: #c8102e; }
+
+/* el guion */
+.vz34-t-papel { grid-area: papel; min-height: 0; margin: 10px 10px 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px 18px 0 0; background: #fbf1dc; box-shadow: 0 0 0 1.5px #c8961e, 0 -12px 34px rgba(20, 0, 4, .38); }
+.vz34-t-guion { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 18px; scrollbar-width: thin; scrollbar-color: #c8961e transparent; }
+.vz34-t-replica { position: relative; margin-bottom: 18px; }
+.vz34-t-replica h3 { margin-bottom: 4px; font: 800 13px/1.2 "Plus Jakarta Sans", sans-serif; color: var(--laca); }
+.vz34-t-replica h3 span { font-weight: 600; }
+.vz34-t-replica p { font: 500 17px/1.5 "Source Serif 4", "Songti SC", "Noto Serif SC", serif; overflow-wrap: anywhere; }
+.vz34-t-replica p + p { margin-top: 6px; }
+.vz34-t-replica.de-mono { padding-right: 48px; }
+.vz34-t-replica.ultima p { font-size: 21px; line-height: 1.42; }
+.vz34-t-replica p [lang="zh"] { font: 500 .8em/1.5 "PingFang SC", "Noto Sans SC", sans-serif; font-style: normal; }
+.vz34-t.movil.vacia .vz34-t-replica.ultima p { font-size: 18px; }
+.vz34-t-replica.de-alumno { margin-left: 18%; text-align: right; }
+.vz34-t-replica.de-alumno h3 { color: #6b4a34; }
+.vz34-t-replica.de-alumno p { color: var(--laca); font-style: italic; }
+.vz34-t-replica mark { padding: 0 3px; margin: 0 -3px; border-radius: 5px; color: inherit; background: #f7cf63; }
+.vz34-t-replica > button { position: absolute; top: -6px; right: -8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--laca); }
+.vz34-t-replica > button:hover { background: rgba(143, 12, 33, .09); }
+/* corrección: anotación en tinta bermellón, como la del maestro */
+.vz34-t-replica .correccion { display: flex; gap: 10px; margin: 0 0 10px; padding: 4px 0 4px 12px; border-left: 4px solid #c8102e; color: #a30d25; font-weight: 700; font-size: 18px; }
+.vz34-t-replica .correccion svg { flex: none; margin-top: 5px; }
+.vz34-t-escribe { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 600 15px/1.4 "Plus Jakarta Sans", sans-serif; color: #6b4a34; }
+.vz34-t-escribe i { width: 10px; height: 10px; border-radius: 50%; background: #c8961e; animation: vz34-late 1s ease-in-out infinite alternate; }
+@keyframes vz34-late { to { transform: scale(.45); opacity: .5; } }
+.vz34-t-inicio h2 { margin: 2px 0 2px; font: 800 14px/1.3 "Plus Jakarta Sans", sans-serif; color: #6b4a34; }
+.vz34-t-inicio h2 span { font-weight: 600; }
+.vz34-t-inicio li + li { border-top: 1px solid #e2cda0; }
+.vz34-t-inicio li button { display: block; width: 100%; min-height: 48px; padding: 8px 0; border: 0; background: none; text-align: left; font: 600 16px/1.35 "Source Serif 4", serif; color: var(--laca); }
+.vz34-t-inicio li button span { display: block; font: 500 13.5px/1.35 "PingFang SC", "Noto Sans SC", sans-serif; color: #6b4a34; }
+.vz34-t-inicio li button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+.vz34-t-inicio li button:disabled { opacity: .55; }
+.vz34-t-agotada { margin-top: 10px; font-weight: 700; font-size: 15px; color: #8f0c21; }
+
+/* temas: tablillas del cartel del teatro */
+.vz34-t-temas { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.vz34-t-temas button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; width: 88px; height: 108px; padding: 15px 6px 6px; border: 0; border-radius: 8px 8px 4px 4px; cursor: pointer;
+  color: #ffe9b8; background: linear-gradient(90deg, #4c0914, #7d1322 18%, #6a0e1c 82%, #42070f); box-shadow: inset 0 0 0 1.5px #c8961e, inset 0 0 0 4px #4c0914, 0 5px 12px rgba(20, 0, 4, .4); transition: transform .16s; }
+.vz34-t-temas button::before { content: ""; position: absolute; top: 6px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #f2c14e; }
+.vz34-t-temas i { display: block; font-style: normal; }
+.vz34-t-temas b { flex: none; font: 700 21px/1.12 "Kaiti SC", KaiTi, "STKaiti", "Noto Serif SC", serif; color: #f7cf63; }
+.vz34-t-temas span { margin: auto 0; font: 700 13px/1.2 "Plus Jakarta Sans", sans-serif; text-align: center; color: #ffe9b8; }
+.vz34-t-temas button:hover:not(:disabled) { transform: translateY(4px); }
+.vz34-t-temas button:disabled { opacity: .55; cursor: default; }
+.vz34-t-papel > .vz34-t-temas { flex: none; overflow-x: auto; padding: 0 12px 8px; background: linear-gradient(transparent, #efdcb0); scrollbar-width: none; }
+.vz34-hoja .m3-hoja__cuerpo { padding: 4px 20px 24px; }
+.vz34-hoja .vz34-t-temas { display: grid; grid-template-columns: repeat(3, 1fr); }
+.vz34-hoja .vz34-t-temas button { width: 100%; }
+
+/* caja de hablar y escribir */
+.vz34-t-caja { grid-area: caja; position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; padding: 10px 12px 8px; background: #3a0a12; box-shadow: inset 0 2px 0 #c8961e; }
+.vz34-t .vz34-t-mic { width: 68px; height: 68px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #5e0614; background: radial-gradient(circle at 36% 28%, #fff0c0, #f2c14e 52%, #b97d17); box-shadow: 0 0 0 4px rgba(242, 193, 78, .26), 0 5px 14px rgba(0, 0, 0, .45); transition: transform .14s, background-color .14s; }
+.vz34-t .vz34-t-mic:active { transform: scale(.94); }
+.vz34-t .vz34-t-mic.on { color: #fff; background: #1d6339; box-shadow: 0 0 0 4px #7fe0a4; }
+.vz34-t .vz34-t-mic:disabled { opacity: .5; }
+.vz34-t-caja textarea { box-sizing: border-box; width: 100%; min-height: 48px; padding: 12px 16px; resize: none; border: 0; border-radius: 24px; background: #fbf1dc; color: var(--tinta); font: 500 16px/1.45 "Plus Jakarta Sans", "PingFang SC", sans-serif; }
+.vz34-t-caja textarea::placeholder { color: #75523a; opacity: 1; }
+.vz34-t-oido { max-height: 96px; overflow-y: auto; font: 600 19px/1.35 "Source Serif 4", serif; color: #fff; }
+.vz34-t .vz34-t-enviar { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; background: #c8102e; }
+.vz34-t .vz34-t-enviar:disabled { color: #d9b48c; background: rgba(255, 233, 184, .12); }
+.vz34-t-cuota, .vz34-e-cuota { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font: 600 14px/1.4 "Plus Jakarta Sans", "PingFang SC", sans-serif; color: #ffeecb; }
+:is(.vz34-t-cuota, .vz34-e-cuota) small { font-size: 13px; color: #ecc995; }
+:is(.vz34-t-cuota, .vz34-e-cuota) .v3p-cuota__monedas { display: inline-flex; gap: 5px; }
+:is(.vz34-t-cuota, .vz34-e-cuota) .v3p-cuota__monedas i { box-sizing: border-box; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #c8961e; }
+:is(.vz34-t-cuota, .vz34-e-cuota) .v3p-cuota__monedas i.on { background: #f2c14e; }
+.vz34-t-cuota { grid-column: 1 / -1; justify-content: center; }
+.vz34-t.movil .vz34-t-cuota { font-size: 13px; }
+.vz34-t.movil .vz34-t-cuota small { display: none; }
+.vz34-t-aviso { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; color: #fff3d6; font: 600 15px/1.35 "Plus Jakarta Sans", sans-serif; }
+.vz34-t-aviso > svg { flex: none; color: var(--oro); }
+.vz34-t-aviso > span { flex: 1; }
+.vz34-t-aviso button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; }
+.vz34-t-error { display: flex; gap: 12px; margin-bottom: 14px; padding: 12px 0 12px 12px; border-left: 4px solid #c8102e; color: #6e0717; }
+.vz34-t-error.limite { border-color: #c8961e; color: #5d3a0c; }
+.vz34-t-error > svg { flex: none; }
+.vz34-t-error b { font-size: 16px; line-height: 1.35; }
+.vz34-t-error b span { display: block; font-weight: 600; font-size: 14px; }
+.vz34-t-error p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--tinta); }
+.vz34-t-error button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; padding: 0 18px; border: 0; border-radius: 99px; font-weight: 800; font-size: 15px; background: #8f0c21; }
+.vz34-t .vz34-t-error button { color: #fff; }
+
+.vz34-t.movil .vz34-t-papel .vz34-t-temas button { flex-direction: row; width: auto; height: 48px; gap: 8px; padding: 0 14px 0 20px; border-radius: 6px; white-space: nowrap; }
+.vz34-t.movil .vz34-t-papel .vz34-t-temas button::before { left: 9px; top: 50%; margin-top: -3.5px; }
+.vz34-t.movil .vz34-t-papel .vz34-t-temas i { display: inline; }
+.vz34-t.movil .vz34-t-papel .vz34-t-temas b { font-size: 18px; }
+.vz34-t.movil .vz34-t-mascara { height: 184px; }
+/* móvil, ya conversando: la máscara se aparta y manda la réplica */
+.vz34-t.movil.con-charla .vz34-t-escena { flex-direction: row; justify-content: center; gap: 4px; padding: 0 12px; }
+.vz34-t.movil.con-charla .vz34-t-mascara { width: 190px; height: 138px; }
+.vz34-t.movil.con-charla .vz34-t-pie { flex-direction: column; min-width: 128px; }
+.vz34-t.movil .vz34-t-mascara { transition: height .3s cubic-bezier(.2, .8, .2, 1); }
+
+.vz34-t.movil.con-charla .vz34-t-cab h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vz34-t.movil.con-charla .vz34-t-nivel { margin-right: auto; }
+/* tableta y ordenador: el escenario llega hasta el borde de abajo */
+.vz34-t:not(.movil) { height: calc(var(--vz34-alto, 700px) + 24px); margin-bottom: -24px; }
+.vz34-t.tableta { grid-template-rows: auto minmax(0, 44%) minmax(0, 1fr) auto; }
+.vz34-t.tableta .vz34-t-mascara { flex: 1; min-height: 0; height: auto; }
+.vz34-t:not(.movil) .vz34-t-cab { padding: 16px 24px 0; }
+.vz34-t:not(.movil) .vz34-t-cab h1 { font-size: 26px; }
+.vz34-t:not(.movil) .vz34-t-cab h1 span { font-size: 15px; margin-top: 5px; }
+.vz34-t:not(.movil) .vz34-t-guion { padding: 24px 32px; }
+.vz34-t.tableta .vz34-t-papel { margin: 14px 24px 0; }
+.vz34-t.tableta .vz34-t-papel > .vz34-t-temas { justify-content: center; padding-bottom: 14px; }
+.vz34-t:not(.movil) .vz34-t-replica p { font-size: 19px; }
+.vz34-t:not(.movil) .vz34-t-replica.ultima p { font-size: 26px; line-height: 1.4; }
+.vz34-t:not(.movil) .vz34-t-replica .correccion { font-size: 21px; }
+.vz34-t:not(.movil) .vz34-t-inicio h2 { font-size: 15px; }
+.vz34-t:not(.movil) .vz34-t-inicio li button { min-height: 58px; font-size: 18px; }
+.vz34-t:not(.movil) .vz34-t-caja { padding: 14px 24px 12px; gap: 8px 16px; }
+
+/* ordenador: la máscara es la presencia; el guion, al lado */
+.vz34-t.pc { grid-template: "cab papel" auto "escena papel" minmax(0, 1fr) "escena caja" auto / minmax(0, 1fr) minmax(420px, 46%); background: radial-gradient(60% 62% at 27% 42%, #a3182b 0, #6b0d1d 46%, #3a0a12 100%); }
+.vz34-t.pc .vz34-t-mascara { flex: 1; min-height: 0; height: auto; }
+.vz34-t.pc .vz34-t-escena { padding: 0 16px 20px; }
+.vz34-t.pc .vz34-t-escena .vz34-t-temas { margin-top: 16px; }
+.vz34-t.pc .vz34-t-papel { margin: 0; border-radius: 0; box-shadow: -2px 0 0 #c8961e, -18px 0 44px rgba(20, 0, 4, .4); }
+.vz34-t.pc .vz34-t-guion { padding: 32px 40px; }
+.vz34-t.pc .vz34-t-caja { box-shadow: -2px 0 0 #c8961e, inset 0 2px 0 #c8961e; }
+@media (max-width: 1279px) { .vz34-t.pc .vz34-t-escena .vz34-t-temas { gap: 7px; } .vz34-t.pc .vz34-t-temas button { width: 76px; } }
+/* móvil tumbado o ventana muy baja */
+@media (max-height: 520px) { .vz34-t.movil { height: auto; min-height: var(--vz34-alto); } .vz34-t.movil .vz34-t-mascara { height: 130px; } .vz34-t.movil .vz34-t-papel { min-height: 220px; } }
+@media (prefers-reduced-motion: reduce) { .vz34-t *, .vz34-estado svg { animation: none; transition: none; } }
+
+/* Chat flotante (TutorChat): letra legible y botones a tamaño de dedo */
+.tp-chat .tp-chat-burbuja { font-size: 15px; }
+.tp-chat .tp-chat-oir { min-height: 44px; font-size: 13px; }
+.tp-chat :is(.tp-chat-cab p, .tp-chat-atajos small) { font-size: 13px; }
+.tp-chat .tp-chat-pie input { font-size: 16px; }
+.tp-chat .tp-chat-error button { min-height: 44px; font-size: 14px; }

@@ -1,23 +1,30 @@
 import * as React from "react";
-import { ChevronLeftIcon, ChevronRightIcon, HeartIcon, SearchIcon, SnailIcon, Volume2Icon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, HeartIcon, SearchIcon, SnailIcon, Volume2Icon, XIcon } from "lucide-react";
 import { speak } from "../lesson/fx.js";
-import { temaZh, primerHan } from "../../lib/temasDiccionario.js";
-import { LibroDiccionario, puede3d } from "../tres/index.jsx";
-import { Segmentos, escribiendo, sinMovimiento, useEscritorio, useInclina } from "./comun.jsx";
+import { temaZh } from "../../lib/temasDiccionario.js";
+import { puede3d } from "../tres/index.jsx";
+import { HojaInferior } from "../app/HojaInferior.jsx";
+import { useModalAccesible } from "../../lib/useModalAccesible.js";
+import { LibroVivo } from "../voz/LibroVivo.jsx";
+import { useAltoUtil, useModo } from "../voz/useAltoUtil.js";
+import { Segmentos, escribiendo, sinMovimiento } from "./comun.jsx";
 
-// Diccionario en PC y tableta: a la izquierda se busca (en los cuatro tomos a la vez) y a la derecha el libro abierto
-// enseña la palabra elegida. Escribir abre ya la mejor coincidencia; ↑ ↓ recorren la lista y Enter la pronuncia.
-// Encuadernación del libro 3D: azul para el diccionario completo y un color por tomo
+// Diccionario en todos los tamaños. Se busca en los cuatro tomos a la vez; el libro 3D pasa hojas hasta la palabra y la
+// escribe al ritmo de la voz. PC: lista + mesa · tableta: mesa arriba, lista y ficha debajo · móvil: lista + hoja inferior.
 const SEDA = { A1: "#1d5a38", A2: "#a3182c", B1: "#3a3a48", B2: "#4b2578" };
 const LIBRO_ENTERO = { zh: "西汉词典", color: "#16305e" };
+const SUGERENCIAS = ["hola", "familia", "viaje", "comer", "cultura", "salud"];
 const ALTO = 60; // alto fijo de cada fila: solo se pintan las que se ven
+const ALTO_DIA = 196; // palabra del día, al principio de la lista del móvil
 const ALFABETO = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
 const colador = new Intl.Collator("es", { sensitivity: "base" });
 const soloLetras = (t) => String(t || "").replace(/^[^\p{L}]+/u, "");
 const sinArticulo = (n) => n.replace(/^(el|la|los|las|un|una)\s+/, "");
+// iPhone y iPad solo dejan sonar dentro del toque: ahí la voz no espera a que el libro llegue a la página
+const EN_EL_TOQUE = typeof navigator !== "undefined" && (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 
 // En la página del libro el tema va en una línea: en los dos idiomas solo si cabe
-const rotuloTema = (t) => (t && temaZh(t) && t.length + temaZh(t).length < 26 ? `${t} · ${temaZh(t)}` : temaZh(t) || t || "");
+const rotuloTema = (t) => (t && temaZh(t) && t.length + temaZh(t).length < 22 ? `${t} ${temaZh(t)}` : temaZh(t) || t || "");
 
 /** Cuanto menor, mejor coincide: exacta, empieza por, empieza una palabra, contiene. */
 function rango(e, q, qZh) {
@@ -29,25 +36,27 @@ function rango(e, q, qZh) {
   return 4;
 }
 
-export function DiccionarioMesa({ tomos, norm, inicial, TomoArte, favoritos }) {
+export function DiccionarioMesa({ tomos, norm, inicial, favoritos }) {
   const { favorites, addFavorite, removeFavorite, isFavorite } = favoritos;
+  const modo = useModo();
+  const movil = modo === "movil";
   const [datos, setDatos] = React.useState({});
   const [fallo, setFallo] = React.useState(false);
   const [intento, setIntento] = React.useState(0);
   const [ambito, setAmbito] = React.useState("todos");
   const [q, setQ] = React.useState("");
+  const [enCampo, setEnCampo] = React.useState(false);
   const [tema, setTema] = React.useState("");
   const [elegida, setElegida] = React.useState(null);
-  const [paso, setPaso] = React.useState(null); // hoja que pasa: { dir, id }
-  const [tapa, setTapa] = React.useState({ k: "A1", id: 0 });
+  const [hoja, setHoja] = React.useState(false); // móvil: ficha abierta
+  const [voz, setVoz] = React.useState({ n: 0, que: "palabra" });
   const [arriba, setArriba] = React.useState(0);
   const [altoLista, setAltoLista] = React.useState(640);
+  const [lupa, setLupa] = React.useState("");
+  const raiz = React.useRef(null);
   const lista = React.useRef(null);
   const campo = React.useRef(null);
-  const libro = React.useRef(null);
-  useInclina(libro);
-  // Desde 1024 px y con WebGL, el libro 3D y su ficha en HTML; si no, el libro de CSS (que ya es HTML)
-  const con3d = useEscritorio(1024) && puede3d();
+  useAltoUtil(raiz);
 
   // Los tomos llegan de uno en uno (A1 primero): se puede buscar desde el primer momento
   React.useEffect(() => {
@@ -70,6 +79,7 @@ export function DiccionarioMesa({ tomos, norm, inicial, TomoArte, favoritos }) {
   }, [tomos, norm, inicial, intento]);
 
   const todas = React.useMemo(() => tomos.flatMap((t) => datos[t.key] || []).sort((a, b) => colador.compare(soloLetras(a.w.es), soloLetras(b.w.es))), [datos, tomos]);
+  const sitios = React.useMemo(() => new Map(todas.map((e, i) => [e.id, i / Math.max(1, todas.length - 1)])), [todas]);
   const delAmbito = React.useMemo(() => {
     if (ambito === "todos") {
       // La misma palabra con la misma traducción sale una vez, con su nivel más bajo
@@ -108,41 +118,67 @@ export function DiccionarioMesa({ tomos, norm, inicial, TomoArte, favoritos }) {
   const palabraDelDia = datos.A1 ? datos.A1[Math.floor(Date.now() / 86400000) % datos.A1.length] : null;
   const actual = elegida || palabraDelDia;
   const indice = actual ? palabras.findIndex((e) => e.id === actual.id) : -1;
-  const tomo = tomos.find((t) => t.key === (actual?.k || "A1"));
+  const conDia = movil && !texto && !tema && ambito === "todos" && !!palabraDelDia;
+  const previo = conDia ? ALTO_DIA : 0;
+
+  const reloj = React.useRef(0);
+  React.useEffect(() => () => clearTimeout(reloj.current), []);
+  /** Pronuncia y avisa al libro. `paginas`: espera a que las hojas lleguen, para que la palabra se escriba al sonar. */
+  const decir = React.useCallback((entrada, { que = "palabra", ritmo, paginas = 0 } = {}) => {
+    if (!entrada) return;
+    clearTimeout(reloj.current);
+    const ya = () => {
+      setVoz((v) => ({ n: v.n + 1, que }));
+      speak(que === "ejemplo" ? entrada.w.exampleEs : entrada.w.es, ritmo);
+    };
+    if (!paginas || EN_EL_TOQUE || sinMovimiento() || !puede3d()) ya();
+    else reloj.current = setTimeout(ya, paginas);
+  }, []);
 
   const asomar = (i) => {
     const caja = lista.current;
     if (!caja || i < 0) return;
-    const y = i * ALTO;
+    const y = previo + i * ALTO;
     if (y < caja.scrollTop) caja.scrollTop = y;
     else if (y + ALTO > caja.scrollTop + caja.clientHeight) caja.scrollTop = y + ALTO - caja.clientHeight;
   };
   const elegir = (entrada, { sonar = false } = {}) => {
     if (!entrada) return;
-    if (entrada.id !== actual?.id) {
-      const i = palabras.findIndex((e) => e.id === entrada.id);
-      if (!sinMovimiento()) setPaso({ dir: i >= 0 && indice >= 0 && i < indice ? "ant" : "sig", id: entrada.id });
+    const otra = entrada.id !== actual?.id;
+    if (otra) {
+      clearTimeout(reloj.current); // la voz pendiente de la palabra anterior ya no toca
       setElegida(entrada);
-      asomar(i);
+      asomar(palabras.findIndex((e) => e.id === entrada.id));
     }
-    if (sonar) speak(entrada.w.es);
+    if (sonar) decir(entrada, { paginas: otra ? 620 : 0 });
   };
-  const mover = (n) => palabras.length && elegir(palabras[Math.max(0, Math.min(palabras.length - 1, indice < 0 ? 0 : indice + n))]);
+  const abrir = (entrada) => {
+    elegir(entrada);
+    setHoja(true);
+    decir(entrada, { paginas: 1150 }); // la hoja sube y el libro se abre
+  };
+  const cerrarHoja = React.useCallback(() => {
+    clearTimeout(reloj.current);
+    setHoja(false);
+  }, []);
+  const mover = (n, op) => palabras.length && elegir(palabras[Math.max(0, Math.min(palabras.length - 1, indice < 0 ? 0 : indice + n))], op);
   const cambiarAmbito = (k) => {
     setAmbito(k);
     setTema("");
     if (lista.current) lista.current.scrollTop = 0;
-    // Otro tomo: su tapa se abre sobre el libro
-    if (tomos.some((t) => t.key === k) && !sinMovimiento()) setTapa((t) => ({ k, id: t.id + 1 }));
     const primera = (k === "todos" || k === "guardadas" ? null : todas.find((e) => e.k === k)) || null;
-    if (primera && !texto) setElegida(primera);
+    if (primera && !texto && !movil) setElegida(primera);
+  };
+  const buscar = (t) => {
+    setQ(t);
+    if (lista.current) lista.current.scrollTop = 0;
   };
   // La búsqueda abre sola la mejor coincidencia
   const mejor = texto ? palabras[0]?.id : null;
   React.useEffect(() => {
     if (!texto) return;
     if (lista.current) lista.current.scrollTop = 0;
-    if (palabras[0]) setElegida(palabras[0]);
+    if (palabras[0] && !movil) setElegida(palabras[0]);
   }, [mejor, texto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   React.useLayoutEffect(() => {
@@ -154,343 +190,371 @@ export function DiccionarioMesa({ tomos, norm, inicial, TomoArte, favoritos }) {
   }, []);
 
   const atajos = React.useRef(null);
-  atajos.current = { mover, sonar: () => actual && speak(actual.w.es) };
+  atajos.current = { mover: (n) => mover(n, { sonar: hoja }), sonar: () => decir(actual), hoja };
   React.useEffect(() => {
     const alPulsar = (e) => {
-      if (escribiendo(e) || e.defaultPrevented) return; // las flechas sobre el libro 3D ya las atiende él
+      const { mover: ir, sonar, hoja: enHoja } = atajos.current;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return; // las flechas sobre el libro ya las atiende él
+      if (enHoja) {
+        if (e.key === "ArrowRight") ir(1);
+        else if (e.key === "ArrowLeft") ir(-1);
+        return;
+      }
+      if (escribiendo(e)) return;
       if (e.key === "/") (e.preventDefault(), campo.current?.focus(), campo.current?.select());
-      else if (e.key === "ArrowDown" || e.key === "ArrowRight") (e.preventDefault(), atajos.current.mover(1));
-      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") (e.preventDefault(), atajos.current.mover(-1));
-      else if (e.key === "Enter" && !e.target.closest?.("button, a")) atajos.current.sonar();
+      else if (e.key === "ArrowDown" || e.key === "ArrowRight") (e.preventDefault(), ir(1));
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") (e.preventDefault(), ir(-1));
+      else if (e.key === "Enter" && !e.target.closest?.("button, a")) sonar();
     };
     window.addEventListener("keydown", alPulsar);
     return () => window.removeEventListener("keydown", alPulsar);
   }, []);
 
-  // Índice alfabético del canto: se pulsa o se recorre arrastrando
-  const irALetra = (l) => {
-    const i = palabras.findIndex((e) => e.ini === l);
-    if (i >= 0 && lista.current) lista.current.scrollTop = i * ALTO;
-  };
-  const recorrerIndice = (e) => {
-    if (!e.buttons && e.type !== "pointerdown") return;
-    const l = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("[data-letra]")?.dataset.letra;
-    if (l) irALetra(l);
-  };
+  // Índice alfabético del canto: se pulsa o se recorre arrastrando; al soltar, el libro va a esa letra
   const letras = React.useMemo(() => new Set(palabras.map((e) => e.ini)), [palabras]);
-  const primera = Math.max(0, Math.floor(arriba / ALTO) - 4);
+  const letraDe = React.useRef("");
+  const recorrerIndice = (e) => {
+    if (e.type === "pointerdown") e.currentTarget.setPointerCapture?.(e.pointerId);
+    else if (!e.buttons) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    let i = Math.max(0, Math.min(ALFABETO.length - 1, Math.floor(((e.clientY - r.top) / r.height) * ALFABETO.length)));
+    while (i > 0 && !letras.has(ALFABETO[i])) i--;
+    const l = ALFABETO[i];
+    if (l === letraDe.current) return;
+    letraDe.current = l;
+    setLupa(l);
+    const k = palabras.findIndex((x) => x.ini === l);
+    if (k >= 0 && lista.current) lista.current.scrollTop = previo + k * ALTO;
+  };
+  const soltarIndice = () => {
+    const l = letraDe.current;
+    letraDe.current = "";
+    setLupa("");
+    if (l && !movil) elegir(palabras.find((x) => x.ini === l));
+  };
+  const y0 = Math.max(0, arriba - previo);
+  const primera = Math.max(0, Math.floor(y0 / ALTO) - 4);
   const visibles = palabras.slice(primera, primera + Math.ceil(altoLista / ALTO) + 8);
-  const letraActual = palabras[Math.min(palabras.length - 1, Math.floor(arriba / ALTO))]?.ini;
+  const letraActual = palabras[Math.min(palabras.length - 1, Math.floor(y0 / ALTO))]?.ini;
   const cargando = !datos.A1 && !fallo;
 
-  const guardada = actual ? isFavorite(actual.w.es) : false;
   // Sin resultados el libro se cierra. Al teclear deprisa solo pasa hoja con la palabra en la que se para
-  const mostrada = texto && !palabras.length ? null : actual;
+  const mostrada = texto && !palabras.length && !movil ? null : actual;
   const [enLibro, setEnLibro] = React.useState(null);
   React.useEffect(() => {
-    const t = setTimeout(() => setEnLibro(mostrada), 140);
+    if (!(texto && enCampo)) return void setEnLibro(mostrada);
+    const t = setTimeout(() => setEnLibro(mostrada), 160);
     return () => clearTimeout(t);
-  }, [mostrada]);
+  }, [mostrada]); // eslint-disable-line react-hooks/exhaustive-deps
   const tomoAmbito = tomos.find((t) => t.key === ambito);
+  const seda = tomoAmbito ? { zh: tomoAmbito.nombreZh, color: SEDA[tomoAmbito.key] } : LIBRO_ENTERO;
+  const paraLibro = (e) => e && { es: e.w.es, zh: e.w.zh, nivel: e.k, letra: e.ini, sitio: Math.round((sitios.get(e.id) || 0) * 200) / 200, tipo: rotuloTema(e.w.theme), ejemplo: e.w.exampleEs, ejemploZh: e.w.exampleZh };
+
+  const guardada = actual ? isFavorite(actual.w.es) : false;
   const alternar = (e) => (isFavorite(e.w.es) ? removeFavorite(e.w.es) : addFavorite(e.w.es, e.w.zh, `Diccionario ${e.k}`, e.k));
   const parientes = React.useMemo(() => {
     if (!actual) return [];
     const mismas = (datos[actual.k] || []).filter((e) => e.w.theme === actual.w.theme);
     const i = mismas.findIndex((e) => e.id === actual.id);
-    return mismas.length > 1 ? Array.from({ length: Math.min(5, mismas.length - 1) }, (_, n) => mismas[(i + 1 + n) % mismas.length]) : [];
+    return mismas.length > 1 ? Array.from({ length: Math.min(8, mismas.length - 1) }, (_, n) => mismas[(i + 1 + n) % mismas.length]) : [];
   }, [actual, datos]);
 
-  return (
-    <div className="hh hd" data-tomo={tomo.key}>
-      <section className="hd-panel" aria-label="Buscar palabra · 搜索单词">
-        <h1 className="hh-oculto">
-          Diccionario <span lang="zh-Hans">西汉词典</span>
-        </h1>
-        <label className="hh-buscar hd-buscar">
-          <SearchIcon size={20} aria-hidden="true" />
-          <input
-            ref={campo}
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown") (e.preventDefault(), mover(1));
-              else if (e.key === "ArrowUp") (e.preventDefault(), mover(-1));
-              else if (e.key === "Enter") (e.preventDefault(), actual && speak(actual.w.es));
-              else if (e.key === "Escape") setQ("");
-            }}
-            placeholder="Español o chino · 西语或中文"
-            aria-label="Buscar palabra · 搜索单词"
-            aria-controls="hd-lista"
-            autoComplete="off"
-            spellCheck={false}
-            enterKeyHint="search"
-          />
-          {q ? (
-            <button type="button" onClick={() => (setQ(""), campo.current?.focus())} aria-label="Borrar · 清除">
-              <XIcon size={17} />
-            </button>
-          ) : (
-            <kbd aria-hidden="true">/</kbd>
-          )}
-        </label>
-        <Segmentos
-          className="is-ancho"
-          etiqueta="Nivel · 级别"
-          valor={ambito}
-          onCambiar={cambiarAmbito}
-          opciones={[
-            { clave: "todos", es: "Todo", zh: "全部" },
-            ...tomos.map((t) => ({ clave: t.key, es: t.key, etiqueta: `${t.key} · ${t.nombre} · ${t.nombreZh}` })),
-            { clave: "guardadas", icono: <HeartIcon size={17} fill={ambito === "guardadas" ? "currentColor" : "none"} aria-hidden="true" />, etiqueta: "Guardadas · 已收藏" },
-          ]}
-        />
-        <div className="hd-cuenta">
-          <span aria-live="polite">
-            {cargando ? "Abriendo el tomo… · 正在打开" : `${palabras.length.toLocaleString("es-ES")} ${palabras.length === 1 ? "palabra" : "palabras"} · 个单词`}
+  const escenario = (
+    <div className="vz34-mesa">
+      <LibroVivo palabra={paraLibro(enLibro)} tomo={seda} voz={voz} onPasar={(n) => mover(n, { sonar: movil })} onClick={() => mostrada && decir(mostrada)} />
+      <button type="button" className="vz34-paso is-ant" onClick={() => mover(-1, { sonar: movil })} disabled={indice === 0 || !palabras.length} aria-label="Anterior · 上一个">
+        <ChevronLeftIcon size={24} aria-hidden="true" />
+      </button>
+      <button type="button" className="vz34-paso is-sig" onClick={() => mover(1, { sonar: movil })} disabled={!palabras.length || indice === palabras.length - 1} aria-label="Siguiente · 下一个">
+        <ChevronRightIcon size={24} aria-hidden="true" />
+      </button>
+    </div>
+  );
+  const ficha = mostrada && (
+    <article className="vz34-ficha">
+      <header key={mostrada.id}>
+        <h2 style={{ "--l": Math.max(7, Math.min(30, mostrada.w.es.length)) }}>{mostrada.w.es}</h2>
+        <p lang="zh-Hans">{mostrada.w.zh}</p>
+        {!elegida && !movil && <small>Palabra del día · 每日一词</small>}
+      </header>
+      <div className="vz34-ficha__mandos">
+        <button type="button" className="vz34-oro" onClick={() => decir(mostrada)}>
+          <Volume2Icon size={21} aria-hidden="true" /> Escuchar · 听发音
+        </button>
+        <button type="button" className="vz34-linea" onClick={() => decir(mostrada, { ritmo: 0.6 })}>
+          <SnailIcon size={19} aria-hidden="true" /> Lento · 慢速
+        </button>
+        <button type="button" className={`vz34-linea is-cor${guardada ? " is-on" : ""}`} aria-pressed={guardada} aria-label={guardada ? "Guardada · 已收藏" : "Guardar · 收藏"} onClick={() => alternar(mostrada)}>
+          <HeartIcon size={20} fill={guardada ? "currentColor" : "none"} aria-hidden="true" />
+        </button>
+      </div>
+      {mostrada.w.explanation && (
+        <p className="vz34-ficha__explica" lang="zh-Hans">
+          {mostrada.w.explanation}
+        </p>
+      )}
+      {mostrada.w.exampleEs && (
+        <button type="button" className="vz34-frase" onClick={() => decir(mostrada, { que: "ejemplo" })} aria-label={`Escuchar el ejemplo · 听例句: ${mostrada.w.exampleEs}`}>
+          <Volume2Icon size={20} aria-hidden="true" />
+          <span>
+            {mostrada.w.exampleEs}
+            <small lang="zh-Hans">{mostrada.w.exampleZh}</small>
           </span>
-          <select value={tema} onChange={(e) => (setTema(e.target.value), lista.current && (lista.current.scrollTop = 0))} aria-label="Temas · 主题">
-            <option value="">Todos los temas · 全部主题</option>
-            {temas.map(([t, n]) => (
-              <option key={t} value={t}>
-                {t}
-                {temaZh(t) && ` · ${temaZh(t)}`} ({n})
-              </option>
+        </button>
+      )}
+      {parientes.length > 0 && (
+        <section className="vz34-familia">
+          <h3>
+            {mostrada.w.theme} {temaZh(mostrada.w.theme) && <span lang="zh-Hans">{temaZh(mostrada.w.theme)}</span>}
+          </h3>
+          <ul>
+            {parientes.map((e) => (
+              <li key={e.id}>
+                <button type="button" onClick={() => elegir(e, { sonar: true })}>
+                  <b>{e.w.es}</b> <span lang="zh-Hans">{e.w.zh}</span>
+                </button>
+              </li>
             ))}
-          </select>
-        </div>
-        <div className="hd-lista-marco">
-          <div ref={lista} id="hd-lista" className="hd-lista" role="listbox" aria-label="Resultados · 结果" tabIndex={0} aria-activedescendant={indice >= 0 ? `hd-${actual.id}` : undefined} onScroll={(e) => setArriba(e.currentTarget.scrollTop)}>
-            <div style={{ height: palabras.length * ALTO }}>
-              {visibles.map((e, i) => (
-                <div
-                  key={e.id}
-                  id={`hd-${e.id}`}
-                  role="option"
-                  aria-selected={e.id === actual?.id}
-                  className={`hd-fila${e.id === actual?.id ? " is-on" : ""}`}
-                  style={{ transform: `translateY(${(primera + i) * ALTO}px)` }}
-                  onClick={() => elegir(e, { sonar: true })}
-                >
-                  <span className="hd-fila__es">
-                    <Marcado texto={e.w.es} normal={e.n} q={texto} />
-                  </span>
-                  <span className="hd-fila__zh" lang="zh-Hans">
-                    {e.w.zh}
-                  </span>
-                  {isFavorite(e.w.es) && <HeartIcon size={14} fill="currentColor" className="hd-fila__fav" aria-label="Guardada · 已收藏" />}
-                  <i className={`hd-nivel is-${e.k.toLowerCase()}`} translate="no">
-                    {e.k}
-                  </i>
-                </div>
-              ))}
-            </div>
-            {!cargando && !palabras.length && (
-              <div className="hh-vacio">
-                {fallo && !todas.length ? (
-                  <>
-                    <p>
-                      No se ha podido abrir el diccionario. Comprueba la conexión. <span lang="zh-Hans">词典加载失败，请检查网络。</span>
-                    </p>
-                    <button type="button" className="hh-boton" onClick={() => setIntento((n) => n + 1)}>
-                      Reintentar · 重试
-                    </button>
-                  </>
-                ) : ambito === "guardadas" && !q ? (
-                  <p>
-                    Aún no has guardado palabras. Pulsa el corazón de una ficha y aparecerá aquí. <span lang="zh-Hans">还没有收藏单词。点击词条上的爱心即可收藏。</span>
-                  </p>
-                ) : (
-                  <>
-                    <p>
-                      No hay ninguna palabra con «{q}». Prueba con menos letras o en chino. <span lang="zh-Hans">没有找到，试试更短的词或中文。</span>
-                    </p>
-                    {(ambito !== "todos" || tema) && (
-                      <button type="button" className="hh-boton" onClick={() => cambiarAmbito("todos")}>
-                        Buscar en todos los tomos · 在全部中搜索
-                      </button>
-                    )}
-                  </>
-                )}
+          </ul>
+        </section>
+      )}
+    </article>
+  );
+
+  const sugerencias = (
+    <div className="vz34-sugiere" onPointerDown={(e) => e.preventDefault()}>
+      <span>Prueba · 试试</span>
+      {SUGERENCIAS.map((s) => (
+        <button key={s} type="button" onClick={() => buscar(s)}>
+          {s}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <div ref={raiz} className="vz34-dicc gm-no-adapt" data-modo={modo}>
+      <h1 className="vz34-oculto">
+        Diccionario <span lang="zh-Hans">西汉词典</span>
+      </h1>
+      <label className="vz34-buscar">
+        <SearchIcon size={21} aria-hidden="true" />
+        <input
+          ref={campo}
+          type="search"
+          value={q}
+          onChange={(e) => buscar(e.target.value)}
+          onFocus={() => setEnCampo(true)}
+          onBlur={() => setEnCampo(false)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") (e.preventDefault(), mover(1));
+            else if (e.key === "ArrowUp") (e.preventDefault(), mover(-1));
+            else if (e.key === "Enter") {
+              e.preventDefault();
+              if (!movil) decir(actual);
+              else if (texto && palabras[0]) (e.currentTarget.blur(), abrir(palabras[0]));
+            } else if (e.key === "Escape") buscar("");
+          }}
+          placeholder="Español o chino · 西语或中文"
+          aria-label="Buscar palabra · 搜索单词"
+          aria-controls="vz34-lista"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="search"
+        />
+        {q ? (
+          <button type="button" onClick={() => (buscar(""), campo.current?.focus())} aria-label="Borrar · 清除">
+            <XIcon size={19} />
+          </button>
+        ) : (
+          modo === "pc" && <kbd aria-hidden="true">/</kbd>
+        )}
+      </label>
+      <Segmentos
+        className="vz34-niveles"
+        etiqueta="Nivel · 级别"
+        valor={ambito}
+        onCambiar={cambiarAmbito}
+        opciones={[
+          { clave: "todos", es: "Todo", zh: modo === "pc" ? "全部" : undefined, etiqueta: "Todo · 全部" },
+          ...tomos.map((t) => ({ clave: t.key, es: t.key, etiqueta: `${t.key} · ${t.nombre} · ${t.nombreZh}` })),
+          { clave: "guardadas", icono: <HeartIcon size={18} fill={ambito === "guardadas" ? "currentColor" : "none"} aria-hidden="true" />, etiqueta: "Guardadas · 已收藏" },
+        ]}
+      />
+      <div className="vz34-cuenta">
+        {!q && enCampo && modo !== "pc" ? (
+          sugerencias
+        ) : (
+          <>
+            <span aria-live="polite">
+              {tomoAmbito && modo !== "tableta" && <b>{tomoAmbito.nombreZh} · </b>}
+              {cargando ? "Abriendo… · 正在打开" : `${palabras.length.toLocaleString("es-ES")} ${palabras.length === 1 ? "palabra" : "palabras"} · 个单词`}
+            </span>
+            <label className="vz34-tema">
+              <span>{tema ? temaZh(tema) || tema : "Temas · 主题"}</span>
+              <ChevronDownIcon size={17} aria-hidden="true" />
+              <select value={tema} onChange={(e) => (setTema(e.target.value), lista.current && (lista.current.scrollTop = 0))} aria-label="Temas · 主题">
+                <option value="">Todos los temas · 全部主题</option>
+                {temas.map(([t, n]) => (
+                  <option key={t} value={t}>
+                    {t}
+                    {temaZh(t) && ` · ${temaZh(t)}`} ({n})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
+      </div>
+
+      <section className="vz34-indice" aria-label="Palabras · 单词">
+        <div
+          ref={lista}
+          id="vz34-lista"
+          className="vz34-lista"
+          role="listbox"
+          aria-label="Resultados · 结果"
+          tabIndex={0}
+          aria-activedescendant={indice >= 0 ? `hd-${actual.id}` : undefined}
+          onScroll={(e) => setArriba(e.currentTarget.scrollTop)}
+          onKeyDown={(e) => movil && e.key === "Enter" && e.target === e.currentTarget && actual && (e.preventDefault(), abrir(actual))}
+        >
+          {conDia && (
+            <div className="vz34-dia" role="presentation">
+              <LibroVivo mini palabra={paraLibro(palabraDelDia)} tomo={LIBRO_ENTERO} onClick={() => abrir(palabraDelDia)} etiqueta={`Palabra del día: ${palabraDelDia.w.es}. Abrir · 每日一词：${palabraDelDia.w.zh}`} />
+              <div>
+                <small>Palabra del día</small>
+                <small lang="zh-Hans">每日一词</small>
+                <b style={{ "--l": Math.max(7, ...palabraDelDia.w.es.split(" ").map((p) => p.length)) }}>{palabraDelDia.w.es}</b>
+                <span lang="zh-Hans">{palabraDelDia.w.zh}</span>
               </div>
-            )}
-          </div>
-          {!texto && palabras.length > 40 && (
-            <div className="hd-abc" aria-hidden="true" translate="no" onPointerDown={recorrerIndice} onPointerMove={recorrerIndice}>
-              {ALFABETO.map((l) => (
-                <span key={l} data-letra={l} className={`${letras.has(l) ? "" : "is-nada"}${letraActual === l ? " is-on" : ""}`}>
-                  {l}
+            </div>
+          )}
+          <div className="vz34-filas" style={{ height: palabras.length * ALTO }}>
+            {visibles.map((e, i) => (
+              <div
+                key={e.id}
+                id={`hd-${e.id}`}
+                role="option"
+                aria-selected={e.id === actual?.id}
+                className={`vz34-fila${e.id === actual?.id && !movil ? " is-on" : ""}`}
+                style={{ transform: `translateY(${(primera + i) * ALTO}px)` }}
+                onClick={() => (movil ? abrir(e) : elegir(e, { sonar: true }))}
+              >
+                <span className="vz34-fila__es">
+                  <Marcado texto={e.w.es} normal={e.n} q={texto} />
                 </span>
-              ))}
+                <span className="vz34-fila__zh" lang="zh-Hans">
+                  {e.w.zh}
+                </span>
+                {isFavorite(e.w.es) && <HeartIcon size={15} fill="currentColor" className="vz34-fila__fav" aria-label="Guardada · 已收藏" />}
+                <i className={`vz34-nivel is-${e.k.toLowerCase()}`} translate="no">
+                  {e.k}
+                </i>
+              </div>
+            ))}
+          </div>
+          {!cargando && !palabras.length && (
+            <div className="vz34-vacio">
+              {fallo && !todas.length ? (
+                <>
+                  <p>
+                    No se ha podido abrir el diccionario. Comprueba la conexión. <span lang="zh-Hans">词典加载失败，请检查网络。</span>
+                  </p>
+                  <button type="button" onClick={() => setIntento((n) => n + 1)}>
+                    Reintentar · 重试
+                  </button>
+                </>
+              ) : ambito === "guardadas" && !q ? (
+                <p>
+                  Aún no has guardado palabras. Pulsa el corazón de una ficha y aparecerá aquí. <span lang="zh-Hans">还没有收藏单词。点击词条上的爱心即可收藏。</span>
+                </p>
+              ) : (
+                <>
+                  <p>
+                    No hay ninguna palabra con «{q}». Prueba con menos letras o en chino. <span lang="zh-Hans">没有找到，试试更短的词或中文。</span>
+                  </p>
+                  {sugerencias}
+                  {(ambito !== "todos" || tema) && (
+                    <button type="button" onClick={() => cambiarAmbito("todos")}>
+                      Buscar en todos los tomos · 在全部中搜索
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+          {fallo && todas.length > 0 && (
+            <div className="vz34-vacio is-parcial">
+              <p>
+                Falta algún tomo por cargar. <span lang="zh-Hans">部分词卷未加载。</span>
+              </p>
+              <button type="button" onClick={() => setIntento((n) => n + 1)}>
+                Reintentar · 重试
+              </button>
             </div>
           )}
         </div>
+        {!texto && palabras.length > 40 && (
+          <div className="vz34-abc" aria-hidden="true" translate="no" onPointerDown={recorrerIndice} onPointerMove={recorrerIndice} onPointerUp={soltarIndice} onPointerCancel={soltarIndice}>
+            {ALFABETO.map((l) => (
+              <span key={l} className={`${letras.has(l) ? "" : "is-nada"}${(lupa || letraActual) === l ? " is-on" : ""}`}>
+                {l}
+              </span>
+            ))}
+          </div>
+        )}
+        {lupa && (
+          <b className="vz34-lupa" aria-hidden="true" translate="no">
+            {lupa}
+          </b>
+        )}
       </section>
 
-      {con3d ? (
-        <section className="hd-atril" aria-label="Ficha · 词条">
-          <LibroDiccionario
-            className="hd-libro3d"
-            palabra={enLibro && { es: enLibro.w.es, zh: enLibro.w.zh, tipo: rotuloTema(enLibro.w.theme), ejemplo: enLibro.w.exampleEs, ejemploZh: enLibro.w.exampleZh }}
-            tomo={tomoAmbito ? { zh: tomoAmbito.nombreZh, color: SEDA[tomoAmbito.key] } : LIBRO_ENTERO}
-            onPasar={mover}
-            alternativa={<span className="hd-cerrado">西汉词典</span>}
-          />
-          {mostrada ? (
-            <article className="hd-datos">
-              <header>
-                <div>
-                  <h2 className={mostrada.w.es.length > 26 ? "is-muy-larga" : mostrada.w.es.length > 14 ? "is-larga" : ""}>{mostrada.w.es}</h2>
-                  <p lang="zh-Hans">{mostrada.w.zh}</p>
-                </div>
-                <div className="hd-datos__mandos">
-                  <button type="button" className="hh-principal" onClick={() => speak(mostrada.w.es)}>
-                    <Volume2Icon size={20} aria-hidden="true" /> Escuchar · 听发音
-                  </button>
-                  <button type="button" className="hh-boton" onClick={() => speak(mostrada.w.es, 0.6)}>
-                    <SnailIcon size={18} aria-hidden="true" /> Lento · 慢速
-                  </button>
-                  <button type="button" className={`hh-boton${guardada ? " is-guardada" : ""}`} aria-pressed={guardada} onClick={() => alternar(mostrada)}>
-                    <HeartIcon size={18} fill={guardada ? "currentColor" : "none"} aria-hidden="true" /> {guardada ? "Guardada · 已收藏" : "Guardar · 收藏"}
-                  </button>
-                </div>
-              </header>
-              <div className="hd-datos__cuerpo">
-                {mostrada.w.exampleEs && (
-                  <button type="button" className="hd-frase" onClick={() => speak(mostrada.w.exampleEs)} aria-label={`Escuchar el ejemplo · 听例句: ${mostrada.w.exampleEs}`}>
-                    <Volume2Icon size={18} aria-hidden="true" />
-                    <span>
-                      {mostrada.w.exampleEs}
-                      <small lang="zh-Hans">{mostrada.w.exampleZh}</small>
-                    </span>
-                  </button>
-                )}
-                <div>
-                  {mostrada.w.explanation && <p className="hd-datos__explica">{mostrada.w.explanation}</p>}
-                  {parientes.length > 0 && (
-                    <p className="hd-datos__tema">
-                      {mostrada.k} · {mostrada.w.theme} {temaZh(mostrada.w.theme) && <span lang="zh-Hans">{temaZh(mostrada.w.theme)}</span>}
-                      <span className="hd-datos__otras">
-                        {parientes.slice(0, 4).map((e) => (
-                          <button key={e.id} type="button" onClick={() => elegir(e, { sonar: true })} title={e.w.zh}>
-                            {e.w.es}
-                          </button>
-                        ))}
-                      </span>
-                    </p>
-                  )}
-                </div>
-              </div>
-            </article>
-          ) : (
-            <div className="hd-datos" />
-          )}
-        </section>
-      ) : (
-      <section className="hd-mesa" aria-label="Ficha · 词条">
-        <div ref={libro} className="hd-escena">
-          <div className="hd-libro">
-            {actual && (
-              <>
-                <article className="hd-pagina is-izq">
-                  <div className="hd-hoja" key={`i-${actual.id}`}>
-                    <p className="hd-pagina__cab">
-                      {tomo.key} · {tomo.nombre} <span lang="zh-Hans">{tomo.nombreZh}</span>
-                    </p>
-                    <span className="hd-sello" translate="no" aria-hidden="true">
-                      {primerHan(actual.w.zh)}
-                    </span>
-                    <h2 style={{ "--l": Math.max(4, actual.w.es.length / 2.6, ...actual.w.es.split(/\s+/).map((p) => p.length)) }}>{actual.w.es}</h2>
-                    <p className="hd-zh" lang="zh-Hans">
-                      {actual.w.zh}
-                    </p>
-                    <div className="hd-audios">
-                      <button type="button" className="hh-principal" onClick={() => speak(actual.w.es)}>
-                        <Volume2Icon size={20} aria-hidden="true" /> Escuchar · 听发音
-                      </button>
-                      <button type="button" className="hh-boton is-papel" onClick={() => speak(actual.w.es, 0.6)}>
-                        <SnailIcon size={18} aria-hidden="true" /> Lento · 慢速
-                      </button>
-                    </div>
-                    {!elegida && <p className="hd-pagina__dia">Palabra del día · 每日一词</p>}
-                  </div>
-                </article>
-                <article className="hd-pagina is-der">
-                  <span className="hd-pagina__arte" aria-hidden="true">
-                    <TomoArte k={tomo.key} />
-                  </span>
-                  <div className="hd-hoja" key={`d-${actual.id}`}>
-                    <button type="button" className={`hh-boton is-papel hd-guardar${guardada ? " is-on" : ""}`} aria-pressed={guardada} onClick={() => alternar(actual)}>
-                      <HeartIcon size={18} fill={guardada ? "currentColor" : "none"} aria-hidden="true" /> {guardada ? "Guardada · 已收藏" : "Guardar · 收藏"}
-                    </button>
-                    {actual.w.explanation && (
-                      <section>
-                        <h3>Explicación · 讲解</h3>
-                        <p className="hd-explica">{actual.w.explanation}</p>
-                      </section>
-                    )}
-                    {actual.w.exampleEs && (
-                      <section>
-                        <h3>Ejemplo · 例句</h3>
-                        <button type="button" className="hd-ejemplo" onClick={() => speak(actual.w.exampleEs)} aria-label={`Escuchar el ejemplo · 听例句: ${actual.w.exampleEs}`}>
-                          <span className="hd-ejemplo__es">{actual.w.exampleEs}</span>
-                          <span className="hd-ejemplo__zh" lang="zh-Hans">
-                            {actual.w.exampleZh}
-                          </span>
-                          <Volume2Icon size={18} aria-hidden="true" />
-                        </button>
-                      </section>
-                    )}
-                    {parientes.length > 0 && (
-                      <section className="hd-parientes">
-                        <h3>
-                          {actual.w.theme} {temaZh(actual.w.theme) && <span lang="zh-Hans">{temaZh(actual.w.theme)}</span>}
-                        </h3>
-                        <div>
-                          {parientes.map((e) => (
-                            <button key={e.id} type="button" onClick={() => elegir(e, { sonar: true })} title={e.w.zh}>
-                              {e.w.es}
-                            </button>
-                          ))}
-                        </div>
-                      </section>
-                    )}
-                  </div>
-                </article>
-                {paso && (
-                  <span key={paso.id} className={`hd-pasa is-${paso.dir}`} aria-hidden="true" onAnimationEnd={() => setPaso(null)}>
-                    <i />
-                    <i />
-                  </span>
-                )}
-              </>
-            )}
-            {tapa && (
-              <span key={tapa.id} className={`hd-tapa is-${tapa.k.toLowerCase()}`} aria-hidden="true" onAnimationEnd={(e) => e.target === e.currentTarget && setTapa((t) => ({ ...t, fin: true }))} hidden={tapa.fin}>
-                <span className="hd-tapa__frente">
-                  <b translate="no">{tomos.find((t) => t.key === tapa.k).emblema}</b>
-                  <TomoArte k={tapa.k} />
-                  <em>{tapa.k}</em>
-                </span>
-                <span className="hd-tapa__dorso" />
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="hd-pie">
-          <button type="button" className="hh-boton" onClick={() => mover(-1)} disabled={indice === 0 || !palabras.length}>
-            <ChevronLeftIcon size={18} aria-hidden="true" /> Anterior · 上一个
-          </button>
-          <p className="hd-teclas">
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> elegir · 选词 <kbd>Enter</kbd> escuchar · 听
-          </p>
-          <button type="button" className="hh-boton" onClick={() => mover(1)} disabled={!palabras.length || indice === palabras.length - 1}>
-            Siguiente · 下一个 <ChevronRightIcon size={18} aria-hidden="true" />
-          </button>
-        </div>
-      </section>
+      {!movil && (
+        <>
+          <span className="vz34-tablero" aria-hidden="true" />
+          {escenario}
+          {ficha || <div className="vz34-ficha" />}
+        </>
       )}
+      {movil && (
+        <HojaInferior abierta={hoja} onCerrar={cerrarHoja} className="vz34-dhoja gm-no-adapt" etiqueta={`${actual?.w.es} · ${actual?.w.zh}`}>
+          <Interior onMover={(n) => mover(n, { sonar: true })}>
+            <button type="button" className="vz34-cerrar" onClick={cerrarHoja} aria-label="Cerrar · 关闭">
+              <XIcon size={22} aria-hidden="true" />
+            </button>
+            {escenario}
+            {ficha}
+          </Interior>
+        </HojaInferior>
+      )}
+    </div>
+  );
+}
+
+/** Contenido de la hoja del móvil: Tab no sale de ella y deslizar a los lados cambia de palabra. */
+function Interior({ children, onMover }) {
+  const ref = React.useRef(null);
+  const ini = React.useRef(null);
+  useModalAccesible(ref);
+  return (
+    <div
+      ref={ref}
+      className="vz34-interior"
+      onTouchStart={(e) => {
+        ini.current = e.touches.length === 1 && !e.target.closest(".vz34-mesa") ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+      }}
+      onTouchEnd={(e) => {
+        if (!ini.current) return;
+        const dx = e.changedTouches[0].clientX - ini.current[0];
+        const dy = e.changedTouches[0].clientY - ini.current[1];
+        ini.current = null;
+        if (Math.abs(dx) > 56 && Math.abs(dx) > 1.8 * Math.abs(dy)) onMover(dx < 0 ? 1 : -1);
+      }}
+    >
+      {children}
     </div>
   );
 }

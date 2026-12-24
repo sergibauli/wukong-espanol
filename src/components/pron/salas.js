@@ -84,23 +84,3 @@ export const SALAS = [
 const POR_FAMILIA = new Map(SALAS.flatMap((sala) => sala.familias.map((id) => [id, sala])));
 
 export const salaDeFamilia = (id) => POR_FAMILIA.get(id) || SALAS[SALAS.length - 1];
-
-// Sala de una sílaba suelta (Templo de las Sílabas): por su consonante inicial
-export function salaDeSilaba(silaba) {
-  const s = String(silaba || "").toLowerCase();
-  const id = (() => {
-    if (s.startsWith("ch")) return "bambu";
-    if (s.startsWith("ll") || s.startsWith("y") || s.startsWith("l") || s.startsWith("h")) return "linterna";
-    if (s.startsWith("r")) return "trueno";
-    if (/^(qu|c[aou]|g|j|x)/.test(s)) return "montana";
-    if (/^(c[ei]|z|s|t|d)/.test(s)) return "bambu";
-    if (/^[mnñ]/.test(s)) return "campana";
-    return "labios";
-  })();
-  return SALAS.find((sala) => sala.id === id);
-}
-
-// Duración aproximada de un audio para animar la onda mientras suena (speak no avisa al terminar)
-export const duracionVoz = (texto, velocidad = 0.85) => Math.min(9000, (550 + String(texto || "").length * 80) / Math.max(velocidad, 0.5));
-
-export const reducido = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

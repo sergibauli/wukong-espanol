@@ -1,10 +1,14 @@
+// Práctica de una sílaba a pantalla completa: la sílaba, sus palabras y sus frases. En cada paso se escucha, se dice con
+// reconocimiento de voz o se graba uno para compararse con el modelo; la cabeza 3D enseña la boca mientras suena.
 import * as React from "react";
-import { XIcon, Volume2Icon, Volume1Icon, MicIcon, CheckIcon, RotateCcwIcon, ArrowRightIcon, SquareIcon, PlayIcon } from "lucide-react";
-import OndaViva, { useVoz, SelloEstampa } from "./OndaViva.jsx";
-import "../../styles/pronunciacion-v2.css";
+import { ArrowRightIcon, AudioLinesIcon, CheckIcon, MicIcon, RotateCcwIcon, SnailIcon, StarIcon, Volume2Icon, XIcon } from "lucide-react";
 import { useModalAccesible } from "../../lib/useModalAccesible.js";
-// Hoja de esta sección: fuera del paquete inicial (auditoría 2026-11)
-import "../../styles/v12-juegos-dicc.css";
+import { useCapaAtras } from "../../lib/capaAtras.js";
+import { Boca3D } from "../voz/Boca3D.jsx";
+import { ComparaOndas, hayMicro, useModelo } from "../voz/ComparaOndas.jsx";
+import { useVoz } from "./voz.js";
+import { Sello } from "./Sello.jsx";
+import { Resaltar } from "./textos.jsx";
 
 // Normaliza: minúsculas, sin tildes (salvo ñ), sin puntuación.
 function norm(t) {
@@ -59,354 +63,261 @@ function matches(kind, transcript, target) {
   return found / tw.length >= 0.7;
 }
 
-export default function PracticePlayer({ item, familia, onClose, onTerminar, color = "#c8102e" }) {
-  const { nivel: nivelVoz, hablar: speak } = useVoz();
-  const [voz, setVoz] = React.useState(0);
-  const [analizador, setAnalizador] = React.useState(null);
-  const audioCtx = React.useRef(null);
-  const steps = React.useMemo(() => {
-    const raw = [];
-    raw.push({ kind: "silaba", es: item.s, zh: familia.consejoZh, label: "Sílaba · 音节" });
-    raw.push({ kind: "palabra", es: item.ej, zh: item.ejZh, label: "Palabra · 单词" });
-    (item.palabras || []).forEach((p) => raw.push({ kind: "palabra", es: p.es, zh: p.zh, label: "Palabra · 单词" }));
-    (item.frases || []).forEach((f) => raw.push({ kind: "frase", es: f.es, zh: f.zh, label: "Frase · 句子" }));
-    const seen = new Set();
-    return raw.filter((s) => {
-      const k = (s.es || "").toLowerCase();
-      if (!k || seen.has(k)) return false;
-      seen.add(k);
+export default function PracticePlayer({ item, familia, onClose, onTerminar }) {
+  const voz = useVoz();
+  const pasos = React.useMemo(() => {
+    const vistos = new Set();
+    return [
+      { kind: "silaba", es: item.s, zh: familia.consejoZh, rotulo: ["Sílaba", "音节"] },
+      { kind: "palabra", es: item.ej, zh: item.ejZh, rotulo: ["Palabra", "单词"] },
+      ...(item.palabras || []).map((p) => ({ kind: "palabra", es: p.es, zh: p.zh, rotulo: ["Palabra", "单词"] })),
+      ...(item.frases || []).map((f) => ({ kind: "frase", es: f.es, zh: f.zh, rotulo: ["Frase", "句子"] })),
+    ].filter((p) => {
+      const k = (p.es || "").toLowerCase();
+      if (!k || vistos.has(k)) return false;
+      vistos.add(k);
       return true;
     });
   }, [item, familia]);
 
   const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
-  const [mode, setMode] = React.useState(SR ? "speech" : "self");
-  const [index, setIndex] = React.useState(0);
-  const [phase, setPhase] = React.useState("idle");
-  const [heard, setHeard] = React.useState("");
-  const [results, setResults] = React.useState([]);
-  const [ended, setEnded] = React.useState(false);
-  // Foco dentro al abrir, Tab atrapado y vuelta del foco al cerrar
+  const micro = hayMicro();
+  const [modo, setModo] = React.useState(SR ? "decir" : "comparar");
+  const [sinSR, setSinSR] = React.useState(!SR);
+  const [indice, setIndice] = React.useState(0);
+  const [fase, setFase] = React.useState("lista"); // lista | escuchando | ok | mal
+  const [oido, setOido] = React.useState("");
+  const [resultados, setResultados] = React.useState([]);
+  const [fin, setFin] = React.useState(false);
   const raiz = React.useRef(null);
-  useModalAccesible(raiz, { enfocar: true });
-  // Escape cierra el diálogo
+  const rec = React.useRef(null);
+  const paso = pasos[indice], total = pasos.length;
+  const modelo = useModelo(paso?.es, voz.texto);
+
+  useModalAccesible(raiz, { enfocar: true, onEscape: onClose });
+  useCapaAtras(true, onClose);
   React.useEffect(() => {
-    const alPulsar = (e) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", alPulsar);
-    return () => window.removeEventListener("keydown", alPulsar);
-  }, [onClose]);
-  const [recording, setRecording] = React.useState(false);
-  const [audioUrl, setAudioUrl] = React.useState(null);
-
-  const recRef = React.useRef(null);
-  const mediaRef = React.useRef(null);
-  const streamRef = React.useRef(null);
-  const playTimer = React.useRef(null);
-
-  const step = steps[index];
-  const total = steps.length;
-
-  // Bloquea scroll y cierra con Escape.
-  React.useEffect(() => {
-    const prev = document.body.style.overflow;
+    const previo = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e) => { if (e.key === "Escape") onClose && onClose(); };
-    window.addEventListener("keydown", onKey);
+    return () => void (document.body.style.overflow = previo);
+  }, []);
+
+  const callarRec = () => {
+    try {
+      rec.current?.abort();
+    } catch {}
+    rec.current = null;
+  };
+  // Cada paso empieza escuchando el modelo
+  React.useEffect(() => {
+    if (fin) return undefined;
+    setFase("lista");
+    setOido("");
+    const id = setTimeout(() => voz.hablar(paso.es, 0.85), 350);
     return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
+      clearTimeout(id);
+      callarRec();
     };
-  }, [onClose]);
-
-  // Reproduce el audio del paso al cambiar.
+  }, [indice, fin]);
+  // Al terminar avisa del resultado (sella la sílaba como dominada)
+  const aciertos = resultados.filter((r) => r === true).length;
   React.useEffect(() => {
-    if (ended || !step) return;
-    setPhase("idle");
-    setHeard("");
-    clearTimeout(playTimer.current);
-    playTimer.current = setTimeout(() => {
-      try { speak(step.es, 0.85); } catch (e) {}
-    }, 350);
-    return () => clearTimeout(playTimer.current);
-  }, [index, ended]);
+    if (fin) onTerminar?.(aciertos, total);
+  }, [fin]);
 
-  // Limpia recognizer/recording al desmontar o cambiar de paso.
-  React.useEffect(() => {
-    return () => {
-      if (recRef.current) { try { recRef.current.abort(); } catch (e) {} recRef.current = null; }
-      if (mediaRef.current && mediaRef.current.state !== "inactive") { try { mediaRef.current.stop(); } catch (e) {} }
-      if (streamRef.current) { streamRef.current.getTracks().forEach((t) => t.stop()); streamRef.current = null; }
-    };
-  }, [index, ended]);
-
-  React.useEffect(() => () => { try { audioCtx.current?.close(); } catch (e) {} }, []);
-
-  // Al terminar, avisa del resultado (para sellar la sílaba como dominada)
-  const avisado = React.useRef(false);
-  React.useEffect(() => {
-    if (!ended) { avisado.current = false; return; }
-    if (avisado.current) return;
-    avisado.current = true;
-    onTerminar?.(results.filter((r) => r === true).length, steps.length);
-  }, [ended]);
-
-  // Revoca blob URLs.
-  React.useEffect(() => {
-    return () => { if (audioUrl) URL.revokeObjectURL(audioUrl); };
-  }, [audioUrl]);
-
-  // Registra el resultado del paso en el momento de la respuesta (no sobrescribe un acierto)
-  const record = (i, ok) =>
-    setResults((prev) => {
-      const copy = prev.slice();
-      copy[i] = copy[i] === true ? true : ok;
-      return copy;
+  // Un acierto no se pierde al repetir
+  const anotar = (ok) =>
+    setResultados((previo) => {
+      const copia = previo.slice();
+      copia[indice] = copia[indice] === true ? true : ok;
+      return copia;
     });
+  const sinReconocimiento = () => {
+    setSinSR(true);
+    setModo("comparar");
+    setFase("lista");
+  };
 
-  const startListening = () => {
-    if (!SR) { setMode("self"); setPhase("self"); return; }
+  const escuchar = () => {
+    if (fase === "escuchando") return rec.current?.stop?.();
+    if (!SR) return sinReconocimiento();
+    voz.parar();
     try {
-      const rec = new SR();
-      recRef.current = rec;
-      rec.lang = "es-ES";
-      rec.interimResults = false;
-      rec.maxAlternatives = 5;
-      rec.continuous = false;
-      setPhase("listening");
-      setVoz(0.25);
-      rec.onsoundstart = () => setVoz(0.6);
-      rec.onspeechstart = () => setVoz(1);
-      rec.onspeechend = () => setVoz(0.3);
-      rec.onresult = (ev) => {
-        const res = ev.results[0];
-        const alts = [];
-        for (let i = 0; i < res.length; i++) alts.push(res[i].transcript);
-        const best = alts[0] || "";
-        setHeard(best);
-        const ok = alts.some((a) => matches(step.kind, a, step.es));
-        record(index, ok);
-        setPhase(ok ? "ok" : "bad");
+      const r = new SR();
+      rec.current = r;
+      r.lang = "es-ES";
+      r.interimResults = false;
+      r.maxAlternatives = 5;
+      r.continuous = false;
+      setFase("escuchando");
+      setOido("");
+      r.onresult = (ev) => {
+        const dichas = [...ev.results[0]].map((a) => a.transcript);
+        const ok = dichas.some((d) => matches(paso.kind, d, paso.es));
+        setOido(dichas[0] || "");
+        anotar(ok);
+        setFase(ok ? "ok" : "mal");
       };
-      rec.onerror = (e) => {
-        const err = e && e.error;
-        if (err === "network" || err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture") {
-          setMode("self");
-          setPhase("self");
-        } else if (err === "no-speech") {
-          record(index, false);
-          setHeard("");
-          setPhase("bad");
+      r.onerror = (e) => {
+        if (["network", "not-allowed", "service-not-allowed", "audio-capture"].includes(e?.error)) sinReconocimiento();
+        else if (e?.error === "no-speech") {
+          anotar(false);
+          setFase("mal");
         }
       };
-      rec.onend = () => {
-        setVoz(0);
-        setPhase((p) => (p === "listening" ? "idle" : p));
-        recRef.current = null;
+      r.onend = () => {
+        setFase((f) => (f === "escuchando" ? "lista" : f));
+        if (rec.current === r) rec.current = null;
       };
-      rec.start();
-    } catch (e) {
-      setMode("self");
-      setPhase("self");
+      r.start();
+    } catch {
+      sinReconocimiento();
     }
   };
-
-  const stopListening = () => {
-    if (recRef.current) { try { recRef.current.stop(); } catch (e) {} }
+  const cambiarModo = (m) => {
+    callarRec(); // nunca los dos usando el micrófono a la vez
+    setFase((f) => (f === "escuchando" ? "lista" : f));
+    setModo(m);
+  };
+  const seguir = () => (indice + 1 >= total ? setFin(true) : setIndice(indice + 1));
+  const repetir = () => {
+    setFase("lista");
+    setOido("");
+    voz.hablar(paso.es, 0.55);
   };
 
-  const onMic = () => {
-    if (phase === "listening") stopListening();
-    else startListening();
-  };
+  const cabecera = (
+    <header className="vz34-pr-tope">
+      <button type="button" onClick={onClose} aria-label="Cerrar · 关闭">
+        <XIcon size={22} aria-hidden="true" />
+      </button>
+      <span className="vz34-pr-pasos" role="progressbar" aria-label="Progreso · 进度" aria-valuemin={0} aria-valuemax={total} aria-valuenow={fin ? total : indice}>
+        {pasos.map((p, i) => (
+          <i key={p.es} className={resultados[i] === true ? "is-bien" : resultados[i] === false ? "is-mal" : i === indice && !fin ? "is-on" : ""} />
+        ))}
+      </span>
+      <b>
+        {fin ? total : indice + 1}/{total}
+      </b>
+    </header>
+  );
+  const marco = (clase, dentro) => (
+    <div className={`vz34-pr vz34-pr-practica ${clase}`} ref={raiz} role="dialog" aria-modal="true" aria-label="Práctica de pronunciación · 发音练习">
+      {cabecera}
+      {dentro}
+    </div>
+  );
 
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      const mr = new MediaRecorder(stream);
-      mediaRef.current = mr;
-      const chunks = [];
-      mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-      mr.onstop = () => {
-        const blob = new Blob(chunks, { type: "audio/webm" });
-        if (audioUrl) URL.revokeObjectURL(audioUrl);
-        setAudioUrl(URL.createObjectURL(blob));
-        if (streamRef.current) { streamRef.current.getTracks().forEach((t) => t.stop()); streamRef.current = null; }
-        setAnalizador(null);
-      };
-      mr.start();
-      setRecording(true);
-      try {
-        const Contexto = window.AudioContext || window.webkitAudioContext;
-        if (Contexto) {
-          if (!audioCtx.current) audioCtx.current = new Contexto();
-          audioCtx.current.resume?.();
-          const nodo = audioCtx.current.createAnalyser();
-          nodo.fftSize = 1024;
-          audioCtx.current.createMediaStreamSource(stream).connect(nodo);
-          setAnalizador(nodo);
-        }
-      } catch (e) {}
-    } catch (e) {
-      // getUserMedia falla: solo autoevaluación
-      setRecording(false);
-    }
-  };
-
-  const stopRecording = () => {
-    if (mediaRef.current && mediaRef.current.state === "recording") {
-      try { mediaRef.current.stop(); } catch (e) {}
-    }
-    setRecording(false);
-    setAnalizador(null);
-  };
-
-  const playRecording = () => {
-    if (!audioUrl) return;
-    try {
-      const audio = new Audio(audioUrl);
-      setVoz(0.8);
-      audio.onended = () => setVoz(0);
-      audio.play().catch(() => setVoz(0));
-    } catch (e) {}
-  };
-
-  const goNext = () => {
-    if (recRef.current) { try { recRef.current.abort(); } catch (e) {} recRef.current = null; }
-    if (mediaRef.current && mediaRef.current.state !== "inactive") { try { mediaRef.current.stop(); } catch (e) {} }
-    if (streamRef.current) { streamRef.current.getTracks().forEach((t) => t.stop()); streamRef.current = null; }
-    setRecording(false);
-    if (index + 1 >= total) setEnded(true);
-    else setIndex((i) => i + 1);
-  };
-
-  const retry = () => {
-    setPhase("idle");
-    setHeard("");
-    try { speak(step.es, 0.55); } catch (e) {}
-  };
-
-  const correct = results.filter((r) => r === true).length;
-  const pct = ended ? 100 : ((index + (phase === "ok" ? 1 : 0)) / total) * 100;
-
-  if (ended) {
-    const ratio0 = total ? correct / total : 0;
-    const stars = ratio0 >= 0.9 ? 3 : ratio0 >= 0.6 ? 2 : 1;
-    const title = ratio0 >= 0.7 ? "¡Sílaba dominada! · 音节掌握！" : "¡Buen trabajo! · 做得好！";
-    return (
-      <div className="pp-overlay" ref={raiz} role="dialog" aria-modal="true" aria-label="Práctica de pronunciación · 发音练习" onClick={onClose}>
-        <div className="pp-card pv-pp" style={{ "--sala": color }} onClick={(e) => e.stopPropagation()}>
-          <div className="pp-top">
-            <button className="pp-close" aria-label="Cerrar · 关闭" onClick={onClose}><XIcon /></button>
-            <div className="pp-bar"><i className="pp-bar-fill" style={{ width: pct + "%" }} /></div>
-            <span className="pp-count">{total}/{total}</span>
-          </div>
-          <div className="pp-end">
-            <div className="pv-pp__final">
-              <img className="jd-pp-mono" src={`./mono/${stars === 3 ? "trofeo" : "feliz"}.webp`} alt="" />
-              {ratio0 >= 0.7 && <SelloEstampa texto="印" sub="dominada · 掌握" className="pv-pp__sello-final" />}
-            </div>
-            <h2>{title}</h2>
-            <div className="pp-stars">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className={"pp-star" + (i < stars ? " on" : "")}>★</span>
-              ))}
-            </div>
-            <p>{correct}/{total} correctas · 正确</p>
-            <div className="pp-end-btns">
-              <button className="pp-btn" onClick={() => { setResults([]); setIndex(0); setPhase("idle"); setHeard(""); setEnded(false); }}>
-                <RotateCcwIcon size={18} /> Practicar otra vez · 再练一次
-              </button>
-              <button className="pp-btn ghost" onClick={onClose}>Volver · 返回</button>
-            </div>
-          </div>
+  if (fin) {
+    const parte = total ? aciertos / total : 0, estrellas = parte >= 0.9 ? 3 : parte >= 0.6 ? 2 : 1, dominada = parte >= 0.7;
+    return marco(
+      "is-fin",
+      <div className="vz34-pr-final">
+        <div className="vz34-pr-final__pieza">
+          <span translate="no">{item.s}</span>
+          {dominada && <Sello />}
         </div>
-      </div>
+        <h2>
+          {dominada ? "¡Sílaba dominada!" : "¡Buen trabajo!"} <span lang="zh-Hans">{dominada ? "音节掌握！" : "做得好！"}</span>
+        </h2>
+        <p className="vz34-pr-estrellas" role="img" aria-label={`${estrellas}/3`}>
+          {[0, 1, 2].map((i) => (
+            <StarIcon key={i} size={34} className={i < estrellas ? "is-on" : ""} fill="currentColor" aria-hidden="true" />
+          ))}
+        </p>
+        <p>
+          <b>
+            {aciertos}/{total}
+          </b>{" "}
+          correctas · 正确{!dominada && <small>Con un 70 % la sílaba queda dominada · 达到70%即可掌握</small>}
+        </p>
+        <button type="button" className="vz34-pr-oro" onClick={onClose}>
+          <CheckIcon size={20} aria-hidden="true" /> Volver · 返回
+        </button>
+        <button type="button" className="vz34-pr-boton" onClick={() => (setResultados([]), setIndice(0), setFin(false))}>
+          <RotateCcwIcon size={18} aria-hidden="true" /> Practicar otra vez · 再练一次
+        </button>
+        <img src={`./mono/${estrellas === 3 ? "trofeo" : "feliz"}.webp`} alt="" />
+      </div>,
     );
   }
 
-  if (!step) return null;
-
-  return (
-    <div className="pp-overlay" ref={raiz} role="dialog" aria-modal="true" aria-label="Práctica de pronunciación · 发音练习" onClick={onClose}>
-      <div className="pp-card pv-pp" style={{ "--sala": color }} onClick={(e) => e.stopPropagation()}>
-        <div className="pp-top">
-          <button className="pp-close" aria-label="Cerrar · 关闭" onClick={onClose}><XIcon /></button>
-          <div className="pp-bar"><i className="pp-bar-fill" style={{ width: pct + "%" }} /></div>
-          <span className="pp-count">{index + 1}/{total}</span>
+  return marco(
+    `is-${paso.kind}`,
+    <div className={`vz34-pr-paso is-${modo}`}>
+      <div className="vz34-pr-teatro">
+        <Boca3D familia={familia.id} silaba={item.s} texto={voz.texto} toma={voz.toma} entrada="nada" plano="boca" onPulsar={() => voz.hablar(paso.es, 0.85)} />
+      </div>
+      <section className="vz34-pr-mesa">
+        <p className="vz34-pr-clase">
+          {paso.rotulo[0]} <span lang="zh-Hans">{paso.rotulo[1]}</span>
+        </p>
+        <div key={indice} className={`vz34-pr-objetivo${voz.texto === paso.es ? " is-sonando" : ""}`}>
+          <h2 translate="no">{paso.kind === "silaba" ? paso.es : <Resaltar texto={paso.es} silaba={item.s} />}</h2>
+          {fase === "ok" && <Sello texto="好" />}
+        </div>
+        <p className="vz34-pr-zh" lang="zh-Hans">
+          {paso.zh}
+        </p>
+        <div className="vz34-pr-dos">
+          <button type="button" className="vz34-pr-boton" onClick={() => voz.hablar(paso.es, 0.85)}>
+            <Volume2Icon size={19} aria-hidden="true" /> Escuchar · 听
+          </button>
+          <button type="button" className="vz34-pr-boton" onClick={() => voz.hablar(paso.es, 0.55)}>
+            <SnailIcon size={19} aria-hidden="true" /> Lento · 慢速
+          </button>
         </div>
 
-        <div className="pp-kind">{step.label}</div>
-        <div key={index} className={"pp-target pv-pp__objetivo " + step.kind + (phase === "ok" ? " is-ok" : phase === "bad" ? " is-mal" : "")}>
-          {step.es}
-          {phase === "ok" && <SelloEstampa texto="好" sub="¡Bien!" className="pv-pp__sello" />}
-        </div>
-        <div className="pp-zh">{step.zh}</div>
+        {SR && !sinSR && micro && (
+          <div className="vz34-pr-modos" role="radiogroup" aria-label="Modo de práctica · 练习方式">
+            {[["decir", MicIcon, "Dilo", "语音识别"], ["comparar", AudioLinesIcon, "Graba y compara", "录音对比"]].map(([k, Icono, es, zh]) => (
+              <button key={k} type="button" role="radio" aria-checked={modo === k} onClick={() => cambiarModo(k)}>
+                <Icono size={18} aria-hidden="true" /> {es} <small>{zh}</small>
+              </button>
+            ))}
+          </div>
+        )}
 
-        <div className="pp-listen">
-          <button className="pp-btn-sound" onClick={() => speak(step.es, 0.85)}><Volume2Icon size={18} /> Escuchar · 听</button>
-          <button className="pp-btn-sound slow" onClick={() => speak(step.es, 0.55)}><Volume1Icon size={18} /> Lento · 慢速</button>
-        </div>
-
-        <div className={"pv-pp__onda" + (phase === "listening" || recording ? " is-escucha" : nivelVoz > 0 || voz > 0 ? " is-viva" : "")}>
-          <OndaViva nivel={phase === "listening" ? Math.max(voz, 0.15) : Math.max(nivelVoz, voz)} analizador={recording ? analizador : null} color={color} alto={70} />
-          <span>
-            {phase === "listening" || recording ? "Tu voz · 你的声音" : nivelVoz > 0 ? "Escucha · 听" : voz > 0 ? "Tu grabación · 你的录音" : ""}
-          </span>
-        </div>
-
-        {mode === "speech" ? (
-          <div className="pp-speech">
-            <button className={"pp-mic" + (phase === "listening" ? " listening" : "")} aria-label="Hablar · 说话" onClick={onMic}>
-              <MicIcon size={38} />
+        {modo === "decir" ? (
+          <div className="vz34-pr-decir">
+            <button type="button" className={`vz34-pr-micro${fase === "escuchando" ? " is-on" : ""}`} onClick={escuchar} aria-label={fase === "escuchando" ? "Parar · 停止" : "Hablar · 说话"}>
+              <MicIcon size={36} aria-hidden="true" />
             </button>
-            <div className="pp-mic-hint">
-              {phase === "listening" ? "Te escucho… · 正在听…" : "Pulsa y di la palabra · 点击并说出来"}
-            </div>
-
+            <p role="status">{fase === "escuchando" ? "Te escucho… · 正在听…" : "Pulsa y dilo en voz alta · 点击并大声说"}</p>
           </div>
         ) : (
-          <div className="pp-self">
-            <p className="pp-note">El reconocimiento de voz no está disponible: grábate y compara · 语音识别不可用：录音后自己对比</p>
-            {recording ? (
-              <button className="pp-btn" onClick={stopRecording}><SquareIcon size={18} /> Parar · 停止</button>
-            ) : (
-              <button className="pp-btn" onClick={startRecording}><MicIcon size={18} /> Grabar · 录音</button>
+          <>
+            {sinSR && <p className="vz34-pr-nota">El reconocimiento de voz no está disponible: grábate y compara · 语音识别不可用：请录音后自己对比</p>}
+            {micro ? <ComparaOndas key={paso.es} texto={paso.es} modelo={modelo} voz={voz} /> : <p className="vz34-pr-nota">Este navegador no da acceso al micrófono: escucha y repite en voz alta · 此浏览器无法使用麦克风，请听后跟读</p>}
+            {fase !== "ok" && (
+              <div className="vz34-pr-dos">
+                <button type="button" className="vz34-pr-boton" onClick={() => (anotar(true), setFase("ok"))}>
+                  <CheckIcon size={19} aria-hidden="true" /> Lo dije bien · 我说对了
+                </button>
+                <button type="button" className="vz34-pr-boton" onClick={seguir}>
+                  Saltar · 跳过 <ArrowRightIcon size={18} aria-hidden="true" />
+                </button>
+              </div>
             )}
-            {audioUrl && !recording && (
-              <button className="pp-btn ghost" onClick={playRecording}><PlayIcon size={18} /> Escuchar mi voz · 听我的录音</button>
-            )}
-            <button className="pp-btn" onClick={() => { record(index, true); setPhase("ok"); }}>
-              <CheckIcon size={18} /> Lo dije bien · 我说对了
+          </>
+        )}
+      </section>
+      {(fase === "ok" || fase === "mal") && (
+        <footer className={`vz34-pr-veredicto is-${fase}`} role="status">
+          <p>
+            <b>{fase === "ok" ? "¡Muy bien! · 太棒了！" : "Casi… inténtalo otra vez · 差一点，再试一次"}</b>
+            {oido && <span>Te he oído: «{oido}» · 我听到</span>}
+          </p>
+          {fase === "mal" && (
+            <button type="button" className="vz34-pr-boton" onClick={repetir}>
+              <RotateCcwIcon size={18} aria-hidden="true" /> Repetir · 再试
             </button>
-            <button className="pp-btn ghost" onClick={() => { setPhase("self"); setHeard(""); }}>
-              <RotateCcwIcon size={18} /> Repetir · 再试
-            </button>
-          </div>
-        )}
-
-        {phase === "ok" && (
-          <div className="pp-foot ok">
-            <div>
-              <strong>¡Muy bien! · 太棒了！</strong>
-              {heard ? <div className="pp-heard">Te he oído: «{heard}» · 我听到</div> : null}
-            </div>
-            <button className="pp-continue" onClick={goNext}>Continuar · 继续 <ArrowRightIcon size={18} /></button>
-          </div>
-        )}
-        {phase === "bad" && (
-          <div className="pp-foot bad">
-            <div>
-              <strong>Casi… inténtalo otra vez · 差一点，再试一次</strong>
-              {heard ? <div className="pp-heard">Te he oído: «{heard}» · 我听到</div> : null}
-            </div>
-            <div className="pp-foot-btns">
-              <button className="pp-retry" onClick={retry}><RotateCcwIcon size={18} /> Repetir · 再试</button>
-              <button className="pp-skip" onClick={goNext}>Saltar · 跳过</button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+          )}
+          <button type="button" className={fase === "ok" ? "vz34-pr-oro" : "vz34-pr-boton"} onClick={seguir}>
+            {fase === "ok" ? "Continuar · 继续" : "Saltar · 跳过"} <ArrowRightIcon size={18} aria-hidden="true" />
+          </button>
+        </footer>
+      )}
+    </div>,
   );
 }

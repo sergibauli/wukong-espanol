@@ -235,41 +235,6 @@ html body .light-page main > .rx-page,
 .rx-consejos__final { display: grid; justify-items: center; gap: 14px; margin-top: 30px; padding: 28px 20px; text-align: center; }
 @media (max-width: 560px) { .rx-acc__btn .rx-tag { display: none; } }
 
-/* ---------- AUDICIÓN (acentos) ---------- */
-.rx-page.jd-au .au-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; }
-.rx-page.jd-au .au-item {
-  position: relative; min-height: 132px; padding: 16px 16px 14px; cursor: pointer; font-family: var(--rx-ui);
-  background: linear-gradient(180deg, var(--rx-papel-claro), #f8ead0); border: 1.5px solid var(--rx-oro-osc); border-radius: 14px;
-  box-shadow: inset 0 0 0 3px var(--rx-papel-claro), inset 0 0 0 4.5px rgba(200, 150, 30, 0.55), 0 3px 10px rgba(91, 58, 30, 0.16);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.rx-page.jd-au .au-item:hover, .rx-page.jd-au .au-item:focus-visible {
-  transform: translateY(-3px); border-color: var(--rx-laca);
-  box-shadow: inset 0 0 0 3px var(--rx-papel-claro), inset 0 0 0 4.5px rgba(200, 16, 46, 0.5), 0 10px 22px rgba(91, 58, 30, 0.26);
-}
-.rx-page.jd-au .au-item b { font: 800 17px/1.3 var(--rx-ui); color: var(--rx-tinta); }
-.rx-page.jd-au .au-item small { font: 600 14.5px var(--rx-ui); color: var(--rx-tinta-3) !important; }
-.au-item__ir { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font: 800 13px var(--rx-ui); color: var(--rx-laca-osc); }
-.rx-page.jd-au .au-pais { filter: none; text-shadow: none; font-size: 13px; padding: 4px 12px; border: 1.5px solid var(--rx-oro); }
-.rx-page.jd-au .au-nivel { color: #fff6dc; background: var(--nv); padding: 4px 12px; border: 1.5px solid var(--rx-oro); }
-.rx-page.jd-au .au-card {
-  border: 1.5px solid var(--rx-oro-osc);
-  box-shadow: inset 0 0 0 3px rgba(255, 250, 235, 0.8), inset 0 0 0 4.5px rgba(200, 150, 30, 0.55), 0 6px 16px rgba(91, 58, 30, 0.2);
-}
-.rx-page.jd-au .au-card h2 { font-family: var(--rx-titulo); color: var(--rx-laca-osc); }
-.rx-page.jd-au .au-card h2 small { font-family: var(--rx-cali); color: var(--rx-tinta-3); }
-.rx-page.jd-au .au-card h3 { font: 700 20px var(--rx-titulo); color: var(--rx-laca-osc); }
-.rx-page.jd-au .au-ctx, .rx-page.jd-au .au-ctx small, .rx-page.jd-au .au-q small, .rx-page.jd-au .au-trans small { color: var(--rx-tinta-3); }
-.rx-page.jd-au .au-play { min-height: 52px; border-radius: 999px; }
-.rx-page.jd-au .au-play:focus-visible { outline: 3px solid var(--rx-laca-osc); outline-offset: 3px; }
-.rx-page.jd-au .au-op { min-height: 48px; transition: background 0.15s ease, border-color 0.15s ease; }
-.rx-page.jd-au .au-op:not(:disabled):hover { border-color: var(--rx-oro-osc); background: #fff8e1; }
-.rx-page.jd-au .au-op.on { box-shadow: inset 4px 0 0 var(--rx-oro-osc); }
-.rx-page.jd-au .au-op.ok { color: #1d4d2c; } .rx-page.jd-au .au-op.bad { color: #7a0d1c; }
-.rx-page.jd-au .au-check { min-height: 48px; }
-.rx-page.jd-au .au-trans p { min-height: 44px; }
-.rx-page.jd-au .au-trans p:hover { background: #fff8e1; }
-
 /* ---------- Campos de formulario ---------- */
 .rx-campo { display: grid; gap: 6px; min-width: 0; }
 .rx-campo > span { font: 800 13.5px var(--rx-ui); color: var(--rx-tinta-2); }

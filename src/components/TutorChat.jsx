@@ -11,6 +11,7 @@ import {
 import { deepseekFetch, usoConversacion } from "../lib/deepseekClient.js";
 import { CuotaIA } from "./ui/CuotaIA.jsx";
 import { MonoFlotante } from "./MonoFlotante.jsx";
+import "../styles/v34-voz-tutor.css";
 
 // Retrato del Rey Mono: el vídeo solo se descarga mientras habla; en reposo basta su cara
 function TutorAvatar({ size, talking }) {
