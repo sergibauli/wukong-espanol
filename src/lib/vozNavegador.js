@@ -23,7 +23,8 @@ function mejorVoz() {
   return voces.sort((a, b) => puntos(b) - puntos(a))[0];
 }
 
-export function decirNavegador(texto, velocidad = 0.9) {
+// alPalabra(carácter): posición de la palabra que empieza, si la voz lo avisa (muchas no lo hacen)
+export function decirNavegador(texto, velocidad = 0.9, alPalabra) {
   return new Promise((resolve) => {
     const sintesis = vozNavegador();
     if (!sintesis || typeof window.SpeechSynthesisUtterance !== "function") return resolve();
@@ -32,6 +33,7 @@ export function decirNavegador(texto, velocidad = 0.9) {
     if (voz) locucion.voice = voz;
     locucion.lang = voz?.lang || "es-ES";
     locucion.rate = velocidad;
+    if (alPalabra) locucion.onboundary = (e) => (!e.name || e.name === "word") && alPalabra(e.charIndex);
     locucion.onend = () => resolve();
     locucion.onerror = () => resolve();
     sintesis.speak(locucion);
