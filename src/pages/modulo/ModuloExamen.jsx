@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link } from "react-router";
-import { SparklesIcon, Wand2Icon, ClockIcon, CheckIcon } from "lucide-react";
+import { SparklesIcon, Wand2Icon, ClockIcon, CheckIcon, PlayIcon } from "lucide-react";
+import { PieSala } from "../../components/unidad/salas/PieSala.jsx";
 import { ExamRunner } from "../../components/exam/ExamRunner.jsx";
 import { generateExam, saveExamResult } from "../../lib/examGenerator.js";
 import { recordModuleScore, completeModule, recordClassScore, completeClass } from "../../lib/progress.js";
@@ -13,6 +14,10 @@ const MODOS = {
   clase: { preguntas: [8, 12], porDefecto: 10 },
   unidad: { preguntas: [15, 25], porDefecto: 15 },
 };
+
+// Exámenes a medias, por clase: salir de la sala (o cambiar de puerta) no los pierde. Duran lo que dura la app abierta.
+const A_MEDIAS = new Map();
+const minutos = (s) => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, "0")}`;
 
 /**
  * Examen automático: distinto cada vez.
@@ -30,10 +35,13 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
   const [exam, setExam] = React.useState(null);
   const [cargando, setCargando] = React.useState(false);
   const idModulo = moduloId || `modulo-${numero}`;
+  const claveIntento = `${idModulo}#${clase || 0}`;
+  const [medias, setMedias] = React.useState(() => A_MEDIAS.get(claveIntento) || null);
 
   React.useEffect(() => {
     // Al cambiar de clase en la página, el examen vuelve a la tarjeta de inicio
     setExam(null);
+    setMedias(A_MEDIAS.get(claveIntento) || null);
     setModo(modoPorDefecto);
     setPreguntas(MODOS[modoPorDefecto].porDefecto);
   }, [numero, clase, modoInicial]);
@@ -57,6 +65,8 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
   };
   const empezar = async () => {
     setCargando(true);
+    A_MEDIAS.delete(claveIntento);
+    setMedias(null);
     setExam(await generar());
     setCargando(false);
   };
@@ -71,14 +81,17 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
   if (exam) {
     const deClase = exam.config?.clase;
     return (
-      <div className="cls-examen-run" style={{ fontFamily: "var(--ui-font)", color: "var(--ui-text)" }}>
+      <div className="un34u-cuerpo un34u-examen"><div className="cls-examen-run" style={{ fontFamily: "var(--ui-font)", color: "var(--ui-text)" }}>
         <ExamRunner
           key={exam.id}
           exam={exam}
           compact
           impresion={impresionDe(exam.config?.clase)}
+          intento={medias?.exam === exam ? medias.avance : undefined}
+          onAvance={(avance) => A_MEDIAS.set(claveIntento, { exam, avance })}
           onRestart={empezar}
           onFinish={(r) => {
+            A_MEDIAS.delete(claveIntento);
             if (deClase) {
               recordClassScore(idModulo, deClase, r.nota, total);
               if (r.nota >= 80) completeClass(idModulo, deClase, r.nota, total);
@@ -90,7 +103,7 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
             onTerminar?.(r, { modo: deClase ? "clase" : "unidad", clase: deClase || null });
           }}
         />
-      </div>
+      </div></div>
     );
   }
 
@@ -101,8 +114,8 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
           sello: `第${info.n}课`,
           es: `Examen de la clase ${info.n}`,
           zh: `第${info.n}课小测验`,
-          detalle: `${info.titulo}. Solo lo de esta clase.`,
-          detalleZh: `${info.tituloChino} · 只考本课内容`,
+          detalle: info.titulo,
+          detalleZh: info.tituloChino,
         }
       : null,
     {
@@ -110,13 +123,55 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
       sello: "单元",
       es: "Examen de la unidad",
       zh: "单元考试",
-      detalle: total > 1 ? `Las ${total} clases juntas: vocabulario, gramática, uso de la lengua y una lectura.` : "Vocabulario, gramática, uso de la lengua y una lectura.",
-      detalleZh: total > 1 ? `全部${total}课的内容：词汇、语法、语言运用和阅读` : "词汇、语法、语言运用和阅读",
-      nota: total > 1 && !clasesHechas ? "Mejor después de las clases · 建议先完成课程" : null,
+      detalle: total > 1 ? `Las ${total} clases juntas, con una lectura` : "Todo el contenido, con una lectura",
+      detalleZh: total > 1 ? `全部${total}课，含阅读` : "全部内容，含阅读",
+      nota: total > 1 && !clasesHechas ? { es: "Mejor después de las clases", zh: "建议先完成课程" } : null,
     },
   ].filter(Boolean);
 
+  if (medias) {
+    const { avance, exam: previo } = medias;
+    const total = previo.preguntas.length + (previo.lectura?.preguntas.length || 0);
+    const hechas = Object.values(avance.answers).filter((v) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && !v.length)).length;
+    const deClase = previo.config?.clase;
+    return (
+      <>
+        <div className="un34u-cuerpo">
+          <div className="un34u-medias">
+            <span className="un34u-prueba__sello" translate="no" aria-hidden="true">
+              {deClase ? `第${deClase}课` : "单元"}
+            </span>
+            <h3>
+              Tienes un examen a medias <span lang="zh">你有一份未完成的考试</span>
+            </h3>
+            <p>
+              {deClase ? `Examen de la clase ${deClase}` : "Examen de la unidad"} · {hechas} de {total} respondidas · quedan {minutos(avance.secondsLeft)}
+            </p>
+            <i aria-hidden="true">
+              <b style={{ transform: `scaleX(${total ? hechas / total : 0})` }} />
+            </i>
+            <button
+              type="button"
+              className="un34u-enlace"
+              onClick={() => {
+                A_MEDIAS.delete(claveIntento);
+                setMedias(null);
+              }}
+            >
+              <span>
+                Descartarlo y elegir otro <span lang="zh">放弃，重新选择</span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <PieSala accion={{ es: "Continuar examen", zh: "继续考试", icono: <PlayIcon size={20} fill="currentColor" aria-hidden="true" />, ir: () => setExam(previo) }} />
+      </>
+    );
+  }
+
   return (
+    <>
+    <div className="un34u-cuerpo">
     <div className="un34u-prueba">
       <p className="un34u-pista">
         <b>Con 80 o más, completado.</b> Cada examen es distinto · <span lang="zh">80分以上即完成，每次都是新试卷</span>
@@ -132,7 +187,11 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
               <i lang="zh">{o.zh}</i>
               <small>{o.detalle}</small>
               <small lang="zh">{o.detalleZh}</small>
-              {o.nota && <em>{o.nota}</em>}
+              {o.nota && (
+                <em>
+                  {o.nota.es} <span lang="zh">{o.nota.zh}</span>
+                </em>
+              )}
             </span>
             <i className="un34u-prueba__marca" aria-hidden="true">
               {modo === o.key && <CheckIcon size={16} strokeWidth={3.5} />}
@@ -150,16 +209,20 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
           </button>
         ))}
       </div>
-      <button type="button" className="un34u-btn un34u-prueba__empezar" onClick={empezar} disabled={cargando}>
-        <SparklesIcon size={20} aria-hidden="true" />
-        <span>
-          <b>{cargando ? "Generando…" : "Empezar examen"}</b>
-          <small lang="zh">{cargando ? "生成中…" : "开始考试"}</small>
-        </span>
-      </button>
       <Link className="un34u-enlace" to="/examenes/generador">
         <Wand2Icon size={18} aria-hidden="true" /> Examen de varios módulos · 多单元
       </Link>
     </div>
+    </div>
+    <PieSala
+      accion={{
+        es: cargando ? "Generando…" : "Empezar examen",
+        zh: cargando ? "生成中…" : "开始考试",
+        icono: <SparklesIcon size={20} aria-hidden="true" />,
+        ir: empezar,
+        off: cargando,
+      }}
+    />
+    </>
   );
 }

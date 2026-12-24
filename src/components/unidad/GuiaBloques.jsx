@@ -43,9 +43,10 @@ const clave = (s) =>
     .replace(/\s+/g, " ")
     .trim();
 // «Mascotas comunes» en vez de «MASCOTAS COMUNES»
+const PROPIOS = /(?<![\p{L}])(españa|méxico|argentina|colombia|perú|china|madrid|barcelona|sevilla|pekín|américa|europa|navidad)(?![\p{L}])/gu;
 const frase = (s) => {
   const t = limpio(s);
-  return t.length > 3 && t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(t) ? t.charAt(0) + t.slice(1).toLowerCase() : t;
+  return t.length > 3 && t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(t) ? t.charAt(0) + t.slice(1).toLowerCase().replace(PROPIOS, (n) => n[0].toUpperCase() + n.slice(1)) : t;
 };
 
 // Traducción de un punto chino: «perro = 狗» → 狗 · «ladrar（狗）= 叫» → 叫（狗） · «我希望…» → tal cual

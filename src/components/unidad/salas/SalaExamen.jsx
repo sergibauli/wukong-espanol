@@ -55,19 +55,23 @@ export function SalaExamen({ mod, plus, numero, clase, varias, titulo, parte, se
       <div className="un34u-herramientas">
         <Segmentos opciones={opciones} valor={parte} onCambio={setParte} etiqueta="Partes del examen · 考试部分" />
       </div>
-      <div className="un34u-cuerpo un34u-examen" key={parte}>
-        <React.Suspense fallback={<p className="un34u-vacio">Cargando… · 加载中</p>}>
-          {parte === "descubre" && <ModuloDescubre key={`descubre-${clase}`} numero={numero} plus={plus} clase={clase} showChinese={false} />}
-          {parte === "juegos" && <ModuloJuegos vocabulario={mod.vocabulario || []} moduloId={mod.id} />}
-          {parte === "examen" && <ModuloExamen numero={numero} moduloId={mod.id} clase={varias ? clase : null} modoInicial={modoInicial} clasesHechas={clasesHechas} />}
-          {parte === "imprimir" && (
-            <div className="un34u-papeles">
-              <ImprimirExamen numero={numero} clase={clase} varias={varias} titulo={titulo} />
-              {cuaderno}
-            </div>
-          )}
-        </React.Suspense>
-      </div>
+      <React.Suspense fallback={<p className="un34u-cuerpo un34u-vacio">Cargando… · 加载中</p>}>
+        {/* El examen trae su propio cuerpo y su pie: el botón de empezar nunca tapa las opciones */}
+        {parte === "examen" ? (
+          <ModuloExamen numero={numero} moduloId={mod.id} clase={varias ? clase : null} modoInicial={modoInicial} clasesHechas={clasesHechas} />
+        ) : (
+          <div className="un34u-cuerpo un34u-examen" key={parte}>
+            {parte === "descubre" && <ModuloDescubre key={`descubre-${clase}`} numero={numero} plus={plus} clase={clase} showChinese={false} />}
+            {parte === "juegos" && <ModuloJuegos vocabulario={mod.vocabulario || []} moduloId={mod.id} />}
+            {parte === "imprimir" && (
+              <div className="un34u-papeles">
+                <ImprimirExamen numero={numero} clase={clase} varias={varias} titulo={titulo} />
+                {cuaderno}
+              </div>
+            )}
+          </div>
+        )}
+      </React.Suspense>
     </>
   );
 }

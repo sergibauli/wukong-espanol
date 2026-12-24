@@ -179,17 +179,18 @@ function ScoreRing({ nota, apto }) {
 /**
  * Ejecuta un examen generado. onFinish(resultado, respuestas) se llama una vez al entregar.
  * Props: exam, onFinish, onRestart, compact (sin barra fija; para unidades y deberes).
+ * intento + onAvance (opcionales): para dejar el examen a medias y seguir después ({ answers, current, secondsLeft }).
  */
-export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresion }) {
+export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresion, intento, onAvance }) {
   // impresion: datos extra para la portada impresa (tipo de examen, título…), ver components/impresion/modeloImpresion.js
   const fuenteImpresion = { tipo: "generado", examen: exam, extra: impresion };
   const items = React.useMemo(() => [...(exam.lectura?.preguntas || []), ...exam.preguntas], [exam]);
   const lecturaCount = exam.lectura?.preguntas.length || 0;
   const totalSeconds = exam.minutos * 60;
-  const [answers, setAnswers] = React.useState({});
-  const [current, setCurrent] = React.useState(0);
+  const [answers, setAnswers] = React.useState(intento?.answers || {});
+  const [current, setCurrent] = React.useState(intento?.current || 0);
   const [result, setResult] = React.useState(null);
-  const [secondsLeft, setSecondsLeft] = React.useState(totalSeconds);
+  const [secondsLeft, setSecondsLeft] = React.useState(intento?.secondsLeft || totalSeconds);
   const [showZh, setShowZh] = React.useState(false);
   const [textoPlegado, setTextoPlegado] = React.useState(false); // solo en móvil: deja sitio a la pregunta
   const [usedSeconds, setUsedSeconds] = React.useState(0);
@@ -219,6 +220,10 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
   React.useEffect(() => {
     if (secondsLeft <= 0 && !result) finish();
   }, [secondsLeft, result, finish]);
+
+  React.useEffect(() => {
+    if (!result) onAvance?.({ answers, current, secondsLeft });
+  }, [answers, current, secondsLeft, result]);
 
   const question = items[current];
   const answeredCount = items.filter((item) => hasAnswer(answers[item.id])).length;

@@ -176,7 +176,7 @@
 /* La sesión cabe entera: el marco reserva dos veces el alto de la navegación (main y body) */
 @media (max-width: 767px) {
   html body :is(.light-page, .light-shell):has(> main > .un34u-pagina.movil), html body .light-page:has(> .light-shell > main > .un34u-pagina.movil) { min-height: 0; }
-  html:is(.app-nativa, .es-app) body .light-page main:has(> .un34u-pagina.movil) { padding-bottom: 8px; }
+  html:is(.app-nativa, .es-app) body .light-page main:has(> .un34u-pagina.movil) { padding-bottom: 32px; }
   body:has(.un34u-pagina.movil) > #root, html body #root > div:has(> .light-page .un34u-pagina.movil) { min-height: 0; }
   /* La sala ocupa toda la pantalla: la navegación del navegador (z 350) no puede tapar su pie */
   body:has(> .light-page > .un34u-sala--capa) .bottom-nav { visibility: hidden; }
@@ -190,7 +190,7 @@
 .movil .un34u-objetivo > span { flex: 1; min-width: 0; }
 .movil .un34u-objetivo > svg { flex: none; color: var(--laca); }
 .movil .un34u-objetivo b { font-size: 15px; line-height: 1.25; }
-.movil .un34u-objetivo i { font-size: 14px; line-height: 1.3; }
+.movil .un34u-objetivo i { display: block; font-size: 14px; line-height: 1.3; }
 .movil .un34u-objetivo > span > .un34u-objetivo__es { margin-top: 2px; font-size: 14px; line-height: 1.32; color: var(--tinta-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .movil .un34u-objetivo > span > .un34u-objetivo__zh { display: none; }
 .movil .un34u-portada__cta { min-height: 54px; }

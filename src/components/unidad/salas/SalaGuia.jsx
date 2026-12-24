@@ -286,13 +286,6 @@ export function SalaGuia({ teoria, numero, leidos, marcar, siguiente }) {
             </span>
           </>
         }
-        extra={
-          resto && (
-            <button type="button" className="un34u-masabajo" onClick={bajar} tabIndex={-1} aria-hidden="true">
-              <ChevronDownIcon size={18} strokeWidth={3} aria-hidden="true" /> Sigue abajo · <span lang="zh">下面还有</span>
-            </button>
-          )
-        }
         accion={
           resto
             ? { es: "Seguir bajando", zh: "往下看", icono: <ChevronDownIcon size={20} strokeWidth={2.8} aria-hidden="true" />, ir: avanzar }
