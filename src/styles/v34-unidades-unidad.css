@@ -149,7 +149,10 @@
 .un34u .un34u-puerta.toca { box-shadow: 0 0 0 3px #ffe08a, 0 0 0 5px #8a5a12, 0 0 26px 8px rgba(255, 200, 90, .55); }
 .un34u .un34u-puerta.toca .un34u-rotulo { background: linear-gradient(180deg, #d8243c, #960c22); }
 .un34u .un34u-puerta.toca .un34u-rotulo :is(small, b span, svg) { color: #fff0c4; }
-.un34u .un34u-puerta.toca .un34u-vano__luz { background: radial-gradient(60% 80% at 50% 60%, rgba(255, 226, 150, .5), transparent); animation: un34u-respira 2.8s ease-in-out infinite; }
+/* La luz va en la puerta y no dentro del vano: el vano es un contenedor de medidas y animar algo dentro recalculaba sus
+   estilos en cada fotograma (un tercio del tiempo del teléfono con la pantalla quieta) */
+.un34u .un34u-puerta.toca .un34u-vano__luz { background: none; }
+.un34u .un34u-puerta.toca::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(60% 72% at 50% 50%, rgba(255, 226, 150, .5), transparent); will-change: opacity; animation: un34u-respira 2.8s ease-in-out infinite; }
 @keyframes un34u-respira { 50% { opacity: .35; } }
 
 /* Sello estampado 成 */
