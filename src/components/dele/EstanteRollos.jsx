@@ -44,6 +44,13 @@ export function EstanteRollos({ baldas, elegido, onElegir }) {
     return () => ro.disconnect();
   }, [irA, hallados === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // el segmento activo, siempre entero a la vista
+  const segmentos = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const c = segmentos.current, b = c?.children[balda];
+    if (b) c.scrollLeft = b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2;
+  }, [balda, hallados === null]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const parada = React.useRef(0);
   const alDeslizar = () => {
     clearTimeout(parada.current);
@@ -88,7 +95,7 @@ export function EstanteRollos({ baldas, elegido, onElegir }) {
         </div>
       ) : (
         <>
-          <div className="de34-segmentos" role="group" aria-label="Baldas · 书架层">
+          <div className="de34-segmentos" ref={segmentos} role="group" aria-label="Baldas · 书架层">
             {baldas.map((b, i) => (
               <button key={b.clave} type="button" className={i === balda ? "on" : ""} aria-pressed={i === balda} onClick={() => { setBalda(i); irA(i); }}>
                 {b.es}

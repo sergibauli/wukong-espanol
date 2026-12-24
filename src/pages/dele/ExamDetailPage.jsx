@@ -1522,7 +1522,7 @@ function WaComponent() {
         />
         <div className="sx" ref={salaRef}>
           <MarcoPractica
-            codigo={`${n.level} · ${n.id}`}
+            codigo={n.id >= 1000 ? `${n.level} · Propio ${n.id - 999}` : `${n.level} · ${n.id}`}
             tema={n.theme}
             volverA={`/examenes-nivel/${De}`}
             activa={j}
