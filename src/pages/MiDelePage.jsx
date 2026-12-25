@@ -40,7 +40,7 @@ const RETOS = [
 
 export default function MiDelePage() {
   const [datos, setDatos] = React.useState(getDele);
-  const [nivel, setNivel] = React.useState(() => nivelAlumno() || "A2");
+  const [nivel, setNivel] = React.useState(() => nivelAlumno() || "A1");
   const [leccion, setLeccion] = React.useState(null);
   const [filtro, setFiltro] = React.useState("");
   const estadisticas = skillStats(nivel);

@@ -106,22 +106,26 @@ export default function AudicionAcentosPage() {
     setVez((v) => v + 1);
     tocar();
   };
-  const corregir = () => {
+  // Salir con algo ya comprobado no lo borra: al volver sigue igual, también las escuchas gastadas
+  const aMedias = React.useRef({});
+  const corregir = (desde) => {
     foco.current = ".vz34-au-nota p";
+    delete aMedias.current[d.id];
     setCorregido(true);
     setVista("resp");
-    setPregunta(Math.max(0, d.preguntas.findIndex((q, i) => resp[i] !== q.correcta))); // se abre por el primer fallo
+    setPregunta(Number.isInteger(desde) ? desde : Math.max(0, d.preguntas.findIndex((q, i) => resp[i] !== q.correcta))); // se abre por el primer fallo
     d.preguntas.forEach((q, i) => recordAnswer({ skill: "audicion", level: d.nivel, ok: resp[i] === q.correcta, src: `audición ${d.acento}`, error: { prompt: q.pregunta, given: q.opciones[resp[i]], correct: q.opciones[q.correcta], options: q.opciones, answer: q.correcta, type: "choice" } }));
     setOidos(programasOidos());
   };
   // Pregunta a pregunta: se ve la buena y dónde se dice. Lo comprobado ya no se cambia; se guarda todo junto al terminar
   const comprobar = (i) => {
-    if (d.preguntas.every((_, k) => k === i || vistas[k])) return corregir();
+    if (d.preguntas.every((_, k) => k === i || vistas[k])) return corregir(i); // se queda en la que acaba de comprobar
     foco.current = `fieldset:nth-of-type(${i + 1}) .pr36-au-pista`;
     requestAnimationFrame(() => raiz.current?.querySelector(`fieldset:nth-of-type(${i + 1}) .pr36-au-pista`)?.scrollIntoView({ block: "nearest" }));
     setVistas((v) => ({ ...v, [i]: true }));
   };
   const limpiar = () => {
+    if (!corregido && Object.keys(vistas).length) aMedias.current[d.id] = { resp, vistas, vez, pregunta };
     parar();
     setVistas({});
     setVez(0);
@@ -139,7 +143,12 @@ export default function AudicionAcentosPage() {
   const encender = () => {
     foco.current = "h1";
     setAbierto(true);
-    escuchar();
+    const g = aMedias.current[d.id];
+    if (!g) return escuchar();
+    setResp(g.resp);
+    setVistas(g.vistas);
+    setVez(g.vez);
+    setPregunta(g.pregunta);
   };
   const siguiente = () => {
     // el que le toca; si es este mismo, la emisora de al lado
@@ -174,7 +183,7 @@ export default function AudicionAcentosPage() {
   // Al comprobar o corregir, la frase que da la respuesta queda a la vista
   React.useEffect(() => {
     raiz.current?.querySelector(`fieldset:nth-of-type(${pregunta + 1}) .pr36-au-pista`)?.scrollIntoView({ block: "nearest" });
-  }, [corregido, pregunta]);
+  }, [corregido, pregunta, abierto]);
   const preguntas = React.useRef(null);
   React.useLayoutEffect(() => {
     const caja = preguntas.current;
@@ -417,7 +426,7 @@ export default function AudicionAcentosPage() {
                         Siguiente · 下一题 <ChevronRightIcon size={20} aria-hidden="true" />
                       </button>
                     ) : (
-                      <button type="button" className={completo ? "vz34-au-oro" : "vz34-au-linea"} disabled={!completo} onClick={corregir}>
+                      <button type="button" className={completo ? "vz34-au-oro" : "vz34-au-linea"} disabled={!completo} onClick={() => corregir()}>
                         Corregir · 批改
                       </button>
                     )}

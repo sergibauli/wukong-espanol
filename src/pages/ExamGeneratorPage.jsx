@@ -160,9 +160,7 @@ export default function ExamGeneratorPage() {
 
   const empezarElMio = () => {
     const p = PRESETS.find((x) => x.key === mio.preset);
-    setSelected(mio.modulos);
-    setSkills(mio.skills);
-    setPreset(mio.preset);
+    // sin tocar lo que el alumno tenga elegido en el panel
     start({ modulos: mio.modulos, skills: mio.skills, total: p.total, minutos: p.minutos, conLectura: p.conLectura });
   };
 
@@ -292,7 +290,7 @@ export default function ExamGeneratorPage() {
                     <i lang="zh" aria-hidden="true">{mio.floja ? LETRA_DESTREZA[EN_GENERADOR[mio.floja]] : "练"}</i>
                     <span>
                       <b>{mio.floja ? `Para ti: refuerza ${BREVE[EN_GENERADOR[mio.floja]][0].toLowerCase()}` : `Para ti: repaso de ${mio.nivel}`} <span lang="zh">{mio.floja ? `为你推荐：加强${BREVE[EN_GENERADOR[mio.floja]][1]}` : "为你推荐"}</span></b>
-                      <small>{mio.floja ? `Aciertas el ${mio.pct} %, lo más bajo. ` : ""}{mio.nivel}, {PRESETS.find((x) => x.key === mio.preset).total} preguntas</small>
+                      <small>{mio.floja ? `Aquí aciertas el ${mio.pct} %. ` : ""}{mio.nivel}, {PRESETS.find((x) => x.key === mio.preset).total} preguntas</small>
                     </span>
                     <em>Empezar <span lang="zh">开始</span></em>
                   </button>

@@ -33,25 +33,32 @@
 .pr36-au-pista > p { font-size: 14px; font-weight: 700; color: var(--laca); }
 .pr36-au-pista:has(button) > p { display: flex; align-items: center; gap: 6px; min-height: 36px; }
 .pr36-au-pista blockquote { margin: 3px 0 0; font: 500 17px/1.45 var(--lectura); color: var(--tinta); }
-.pr36-au-pista blockquote span { display: block; font: 500 15px/1.4 var(--letra); color: var(--tinta-2); }
+.pr36-au-pista blockquote span { display: block; font: 500 16px/1.4 var(--letra); color: var(--tinta-2); }
 .vz34-au .pr36-au-pista button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; position: absolute; top: 5px; right: 6px; padding: 0 12px; border: 1.5px solid rgba(143, 12, 33, .45); border-radius: 12px; background: none; color: var(--laca); font-size: 15px; font-weight: 700; }
 
 .vz34-au[data-modo="pc"] .vz34-au-elige { grid-template: "dial ficha boton" auto / minmax(350px, 400px) minmax(0, 1fr) auto; }
 .vz34-au[data-modo="pc"] .vz34-au-ficha { height: auto; min-height: 194px; }
 @media (max-width: 1279px) {
   .vz34-au[data-modo="pc"] .vz34-au-elige { grid-template: "dial ficha" minmax(0, 1fr) "dial boton" auto / minmax(330px, 1fr) minmax(0, 1.2fr); gap: 8px 26px; }
-  .vz34-au[data-modo="pc"] .vz34-au-ficha { height: 156px; min-height: 0; }
+  .vz34-au[data-modo="pc"] .vz34-au-ficha { height: auto; min-height: 156px; }
 }
 .vz34-au[data-modo="pc"] .pr36-au-dial { grid-area: dial; }
 .vz34-au[data-modo="tableta"] .pr36-au-dial { padding: 12px 18px 16px; gap: 7px; }
 .vz34-au[data-modo="tableta"] .pr36-au-dial button { min-height: 52px; }
 .vz34-au[data-modo="tableta"] .pr36-au-dial i { width: 15px; height: 15px; }
 .vz34-au[data-modo="tableta"] :is(.pr36-au-cuenta, .pr36-au-ciudad) { font-size: 17px; }
-.vz34-au[data-modo="movil"] .vz34-au-ficha { height: 170px; padding-top: 2px; }
+.vz34-au[data-modo="movil"] .vz34-au-ficha { height: auto; min-height: 170px; padding-top: 2px; }
 .vz34-au[data-modo="movil"] .vz34-au-ficha .pr36-au-memoria { margin-top: 5px; }
 .vz34-au[data-modo="movil"]:is(.is-vista, .is-corregido) .vz34-au-panel { height: min(540px, calc(var(--vz34-alto) * .8)); }
 .vz34-au[data-modo="movil"]:is(.is-vista, .is-corregido) { grid-template-rows: auto minmax(60px, 1fr) auto; }
 @media (max-height: 720px) and (max-width: 599px) {
-  .vz34-au[data-modo="movil"] .vz34-au-ficha { height: 112px; }
+  .vz34-au[data-modo="movil"] .vz34-au-ficha { height: auto; min-height: 96px; }
 }
 @media (prefers-reduced-motion: reduce) { .pr36-au-dial * { transition: none; } }
+/* Teléfono tumbado: el dial entero desde arriba y «Escuchar» siempre a la vista */
+@media (max-height: 599px) and (min-width: 600px) {
+  .vz34-au[data-modo="movil"] .vz34-au-elige { align-content: start; gap: 6px; padding-bottom: 0; }
+  .vz34-au[data-modo="movil"] .pr36-au-cuenta { display: none; }
+  .vz34-au[data-modo="movil"] .vz34-au-ficha { min-height: 0; }
+  .vz34-au[data-modo="movil"] .vz34-au-elige .is-grande { position: sticky; bottom: 4px; min-height: 48px; z-index: 1; }
+}
