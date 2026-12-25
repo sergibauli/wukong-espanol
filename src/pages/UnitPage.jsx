@@ -319,7 +319,7 @@ function Unidad({ numero, meta }) {
       </>
     )
   ) : sala === "palabras" ? (
-    <SalaPalabras key={clase} numero={numero} vocabulario={mod.vocabulario || []} siguiente={siguiente} />
+    <SalaPalabras key={clase} vocabulario={mod.vocabulario || []} siguiente={siguiente} />
   ) : sala === "lecciones" ? (
     <SalaLecciones hechas={hechas} listo={Boolean(mod)} onAbrir={abrirLeccion} siguiente={siguiente} />
   ) : sala === "dialogos" ? (
