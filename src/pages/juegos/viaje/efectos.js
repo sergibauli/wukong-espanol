@@ -13,7 +13,7 @@ function lienzo(w, h, dibujar) {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
 }
 /** Texturas compartidas: se pintan la primera vez y se tiran con la montaña. */
-const tex = (m, n) => (m.tEfectos ||= {})[n] ||= DIBUJOS[n]();
+export const tex = (m, n) => (m.tEfectos ||= {})[n] ||= DIBUJOS[n]();
 const DIBUJOS = {
   /** Rayos de sol que giran detrás de lo importante. */
   rayos: () => lienzo(512, 512, (x, w) => {
