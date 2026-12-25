@@ -54,22 +54,22 @@ export function disponer({ W, H, nMano, nRival, desde = 0 }) {
     d.botones.lados = true;
     d.estado = bajo ? { x: 8, y: yMano + 2, w: lado - 12, h: 58 } : { x: W / 2 - we / 2, y: fila, w: we, h: 52 };
     const cielo = bajo ? 0 : H * 0.14, suelo = bajo ? yMano : fila;
-    d.wc = bajo ? 74 : Math.min(150, (suelo - cielo) * 0.29);
+    d.wc = bajo ? 74 : Math.min(158, (suelo - cielo) * 0.31);
     const cy = bajo ? suelo - d.wc * 0.8 : cielo + (suelo - cielo) * 0.63;
-    const cx = bajo ? W * 0.4 : W * (W < 1280 ? 0.42 : 0.46);
+    const cx = bajo ? W * 0.4 : W * (W < 1280 ? 0.42 : 0.5);
     d.mazo = { x: cx - d.wc * 0.75, y: cy };
     d.descarte = { x: cx + d.wc * 0.75, y: cy };
     d.wr = bajo ? 34 : Math.min(62, H * 0.074);
     d.mono = bajo ? { x: 84, y: 0, h: 96 } : { x: W / 2, y: 0, h: Math.min(180, H * 0.205) };
     d.abanico = { x: d.mono.x, ancho: bajo ? 150 : 330 };
     d.placa = bajo ? { x: 160, y: 3, w: 300 } : { x: W / 2 + d.mono.h * 0.5 + (ancha ? 70 : 50), y: 14, w: Math.min(320, W * 0.27) };
-    const xp = d.descarte.x + d.wc * (bajo ? 0.75 : 0.95);
-    d.palabra = bajo ? { x: xp, y: suelo - 116, w: Math.min(336, W - xp - 14), h: 90 } : { x: xp, y: cy - 60, w: Math.min(350, W * 0.838 - xp), h: 120 };
+    const xp = d.descarte.x + d.wc * (bajo ? 0.75 : 1.75);
+    d.palabra = bajo ? { x: xp, y: suelo - 116, w: Math.min(336, W - xp - 14), h: 90 } : { x: xp, y: cy - 60, w: Math.min(360, W - xp - 24), h: 120 };
     d.color = bajo ? null : { x: d.descarte.x, y: cy + d.wc * 0.86 };
     d.cuentaCorre = !bajo && d.wc < 112 ? -34 : 0; // mesa baja: el contador se aparta del rótulo del color
     // Lista de palabras: dentro de la seda (el borde real lo afina la mesa 3D) y solo con las filas que caben enteras
     const yl = Math.max(cy - 112, d.mono.h * 0.9 + 54), filas = Math.min(4, Math.floor((fila - 14 - yl - 38) / 52));
-    d.lista = W >= 1280 && filas > 0 ? { x: W * 0.2, y: yl, w: d.mazo.x - d.wc * 0.72 - W * 0.2, h: 38 + filas * 52, filas } : null;
+    d.lista = W >= 1280 && filas > 0 ? { x: 28, y: yl, w: Math.min(290, d.mazo.x - d.wc * 1.75 - 28), h: 38 + filas * 52, filas } : null;
     d.mesa = { arriba: bajo ? 44 : d.mono.h * 0.9, abajo: bajo ? -20 : 26, lados: bajo ? -20 : 16, inclinacion: bajo ? 20 : 31 };
     if (bajo) d.mesa.abajo = 6;
   } else {
@@ -99,6 +99,8 @@ export function disponer({ W, H, nMano, nRival, desde = 0 }) {
     d.color = movil ? null : { x: d.descarte.x, y: cy + d.wc * 0.8 + 1 };
     d.lista = null;
   }
+  // El disco: centro entre mazo y descarte, radio en píxeles y qué sello queda a la vista (giro del anillo)
+  d.disco = { x: (d.mazo.x + d.descarte.x) / 2, y: d.mazo.y, r: d.wc * (apaisado ? (bajo ? 1.9 : 2.08) : W < 600 ? 1.64 : 1.85), giro: -Math.PI / 2 };
   // Ancho con el que se calcula la letra impresa: el menor que tendrá la carta en el teléfono, no el de ahora
   d.letraCarta = bajo || W < 600 ? Math.min(MINIMA_MOVIL, d.mano.w) : d.mano.w;
   // Tarjeta de la palabra: sello del palo a la izquierda, texto a su derecha. Al despertar, el motivo crece sobre el sello

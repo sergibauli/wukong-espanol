@@ -1,4 +1,4 @@
-/* v34 · UNO, «La mesa del salón de té» (pages/juegos/uno/). La mesa es WebGL; aquí, lo que va encima y detrás. */
+/* UNO, disposición y mandos (pages/juegos/uno/). El mundo, los efectos y la entrada están en v37-juegos-uno.css. La mesa es WebGL; aquí, lo que va encima y detrás. */
 .jt34-uno { --palo: #ff9a6a; --palo-hondo: #8e0d20; --palo-claro: #d8283c; background: #1d0509; }
 .jt34-uno.es-red, .jt34-uno-tarjeta.es-red, .jt34-uno-ficha.es-red, .jt34-uno-palos .es-red { --palo: #ffab86; --palo-hondo: #8e0d20; --palo-claro: #cf2338; }
 .jt34-uno.es-green, .jt34-uno-tarjeta.es-green, .jt34-uno-ficha.es-green, .jt34-uno-palos .es-green { --palo: #9af0b8; --palo-hondo: #0f5535; --palo-claro: #238555; }
@@ -9,15 +9,6 @@
 .jt34-uno-motivo { display: block; width: 24px; height: 24px; fill: currentColor; }
 .jt34-uno-dato .jt34-uno-motivo { width: 21px; height: 21px; color: var(--palo); }
 .jt34-uno-libro { position: relative; }
-
-/* Salón de té: biombo a contraluz y faroles, desenfocados; puerta de luna detrás del Rey Mono */
-.jt34-uno-sala { position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden; background: #2a080b; }
-.jt34-uno-sala svg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); filter: blur(4px) brightness(.62); }
-.jt34-uno-sala::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 0%, rgba(255, 186, 96, .26), transparent 70%), linear-gradient(rgba(29, 5, 9, 0) 20%, rgba(29, 5, 9, .82) 78%); }
-.jt34-uno-sala i { position: absolute; z-index: 1; left: 50%; top: -46px; width: min(56vh, 74vw); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, #ffe3a6, #e59b45 46%, #7a2a18 72%); box-shadow: 0 0 0 7px #3a0a10, 0 0 0 10px #c8961e, 0 0 90px rgba(255, 176, 84, .4); opacity: .9; }
-.jt34-uno-sala u { position: absolute; z-index: 1; left: 9%; top: -14px; width: clamp(54px, 7vw, 96px); aspect-ratio: 1 / 1.15; border-radius: 46%; filter: blur(2.5px); background: radial-gradient(circle at 50% 55%, #ffe9b0, #ff9d47 34%, #cf2a22 72%, #8a1118); box-shadow: 0 0 80px 30px rgba(255, 138, 60, .32); }
-.jt34-uno-sala u + u { left: auto; right: 7%; top: 10px; }
 
 .jt34-uno-campo { position: absolute; inset: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .jt34-uno-lienzo { opacity: 0; transition: opacity .35s; pointer-events: none; }

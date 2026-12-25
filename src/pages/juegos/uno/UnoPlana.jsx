@@ -1,8 +1,9 @@
 // v34 · Mesa de UNO sin WebGL: las mismas cartas (dibujadas en un lienzo) colocadas con CSS en los mismos píxeles.
 import * as React from "react";
-import { dibujarCara, dibujarDorso, PALO, PROPORCION } from "./unoCaras.js";
+import { MOTIVO, trazoSvg, dibujarCara, dibujarDorso, PALO, PROPORCION } from "./unoCaras.js";
 import { alzada } from "./unoDisposicion.js";
 
+const ORDEN = ["blue", "green", "red", "yellow"]; // sellos del anillo, desde la derecha y en el sentido del reloj
 const guardadas = new Map();
 function imagen(carta, letra) {
   const clave = carta ? `${Math.round(letra)}|${carta.color}${carta.type}${carta.value}|${carta.word}` : "dorso";
@@ -25,10 +26,14 @@ function Naipe({ carta, letra = 88, dorso, x, y, w, giro = 0, z = 0, halo, apaga
 }
 
 export default function UnoPlana({ estado, d, elegida, jugables, activa, puedeRobar }) {
-  const { mesa } = d, pila = estado.descarte.slice(-5);
+  const { disco } = d, plano = Math.cos((d.mesa.inclinacion * Math.PI) / 180), giro = ORDEN.indexOf(estado.color) * -90, pila = estado.descarte.slice(-5);
   return (
     <div className="jt34-uno-plana" aria-hidden="true">
-      <div className="jt34-uno-plana__mesa" style={{ top: mesa.arriba, bottom: Math.max(4, mesa.abajo), left: mesa.lados, right: mesa.lados, "--pano": PALO[estado.color].pano, "--hilo": PALO[estado.color].hilo }} />
+      <div className="un-disco" style={{ left: disco.x, top: disco.y, width: disco.r * 2, height: disco.r * 2, "--plano": plano, "--hilo": PALO[estado.color].hilo }}>
+        <div className="un-disco__anillo" style={{ rotate: `${giro}deg` }}>
+          {ORDEN.map((k, i) => <i key={k} className={`es-${k}${k === estado.color ? " es-activo" : ""}`} style={{ "--a": `${i * 90}deg`, "--v": `${-i * 90 - giro}deg` }}><svg viewBox="-1.25 -1.25 2.5 2.5">{MOTIVO[k].map((t, j) => <path key={j} d={trazoSvg(t)} />)}</svg></i>)}
+        </div>
+      </div>
       {estado.manos[1].map((c, i) => d.rival[i] && <Naipe key={c.id} carta={c} dorso {...d.rival[i]} z={i + 1} />)}
       {[0, 1, 2, 3].slice(0, Math.ceil(estado.mazo.length / 25)).map((i) => <Naipe key={`m${i}`} dorso x={d.mazo.x - i * 2} y={d.mazo.y - i * 3} w={d.wc} z={2 + i} halo={i === 0 && puedeRobar} />)}
       {pila.map((c, i) => <Naipe key={c.id} carta={c} letra={d.letraCarta} x={d.descarte.x} y={d.descarte.y} w={d.wc} giro={i === pila.length - 1 ? 0.03 : ((c.id % 9) - 4) * 0.09} z={10 + i} />)}
