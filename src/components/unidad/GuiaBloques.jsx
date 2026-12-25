@@ -9,6 +9,7 @@ import { Emoji3D } from "../ui/Emoji3D.jsx";
 import { useVerTraduccion } from "./Traduccion.jsx";
 import { emojiDe } from "./emojiPalabra.js";
 import { partirRegla } from "./escenas/cambios.js";
+import { Coloreada } from "./guia/Tablillas.jsx";
 import { HAN, esConj, limpio, sinParentesis, desnudo, esRotulo } from "./teoria-tipos.js";
 
 const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu;
@@ -480,7 +481,39 @@ export function Formula({ t }) {
   return t.split(/(\s\+\s)/).map((x, i) => (i % 2 ? <i key={i}>{x}</i> : <Rico key={i} t={x} />));
 }
 
-const PIEZAS = { defs: Definiciones, frases: Frases, vocab: Palabras, cambio: Cambios, pasos: Pasos, regla: Reglas, pares: Pares };
+// ---------- Números: la cifra y su palabra, con cada pieza en su color. Donde hay ábaco, tocarla lo mueve (guia/actos.js) ----------
+export function Numeros({ items }) {
+  return (
+    <div className="un38g-numeros">
+      {items.map((x) => (
+        <button key={x.n} type="button" data-fila="" data-voz={x.palabra} data-numero={x.n} aria-label={`${x.n}, ${x.palabra}. Toca para escuchar`}>
+          <b>{x.n}</b>
+          <span>
+            <Coloreada piezas={x.piezas} />
+            {x.pron && <em>{x.pron}</em>}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+// Lo correcto al lado de lo que no se dice
+const Contraste = ({ items }) => (
+  <div className="un38g-contraste">
+    {items.map((x) => (
+      <p key={x.bien} data-fila="" data-voz={x.bien}>
+        <b>
+          <CheckIcon size={20} strokeWidth={3.2} aria-label="Correcto:" /> {x.bien}
+        </b>
+        <s>
+          <XIcon size={18} strokeWidth={3.2} aria-label="Incorrecto:" /> {x.mal}
+        </s>
+      </p>
+    ))}
+  </div>
+);
+
+const PIEZAS = { defs: Definiciones, frases: Frases, vocab: Palabras, cambio: Cambios, pasos: Pasos, regla: Reglas, pares: Pares, numeros: Numeros, contraste: Contraste };
 
 export function GuiaBloques({ bloques }) {
   return bloques.map((b, i) => {

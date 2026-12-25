@@ -15,6 +15,8 @@ import { useLanguage } from "../../../lib/i18n.jsx";
 import { teoriaTraducida } from "../../../lib/traductorDom.js";
 import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
 import { PieSala } from "./PieSala.jsx";
+import { conActos } from "../guia/actos.js";
+import { Paraje, PuntoVivo } from "../guia/PuntoVivo.jsx";
 import { CON_PALABRA } from "../escenas/unidades.js";
 import { fichaDe } from "../escenas/cambios.js";
 import { Escenario } from "../escenas/Escenario.jsx";
@@ -76,7 +78,11 @@ export function SalaGuia({ nivel, titulo, tituloZh, clase, teoria, numero, leido
     };
   }, [ayuda, numero]);
 
-  const puntos = React.useMemo(() => teoria.map((t, i) => puntoDe(t, i, traducida?.[t.id])), [teoria, traducida]);
+  const llanos = React.useMemo(() => teoria.map((t, i) => puntoDe(t, i, traducida?.[t.id])), [teoria, traducida]);
+  // Con escenas que se tocan (guia/actos.js), la hoja deja de ser una sola: escena y, debajo, su papel
+  const vivos = React.useMemo(() => conActos(llanos, numero), [llanos, numero]);
+  const puntos = vivos || llanos;
+  const brotar = React.useCallback((...a) => guion.current?.brotar?.(...a), []);
   const secciones = React.useMemo(() => puntos.flatMap((p) => p.secciones), [puntos]);
   const palabra = React.useMemo(() => {
     if (!CON_PALABRA.has(Number(numero))) return null;
@@ -288,8 +294,8 @@ export function SalaGuia({ nivel, titulo, tituloZh, clase, teoria, numero, leido
   const N = nivel.toUpperCase();
   return (
     <>
-      <Escena nivel={nivel} guion={guion} />
-      <div className="un34g" data-nivel={N}>
+      {vivos ? <Paraje nivel={nivel} /> : <Escena nivel={nivel} guion={guion} />}
+      <div className="un34g" data-nivel={N} data-viva={vivos ? "" : undefined}>
         <div className="un34g-lado">
           {indice}
           <BotonTraduccion />
@@ -309,6 +315,7 @@ export function SalaGuia({ nivel, titulo, tituloZh, clase, teoria, numero, leido
         </div>
         <div className="un34g-rollo" ref={rollo} onScroll={mirar} onScrollEnd={llegar} onPointerDown={bajar} onWheel={suelta} onClick={tocar} tabIndex={0} role="region" aria-label="Explicación de la clase · 语法讲解">
           <div className="un34g-hoja" lang="es">
+            {!vivos && (
             <header className="un34g-cabecera" data-palabra={palabra ? "" : undefined}>
               {palabra ? <Escenario ficha={palabra} /> : <img src="./theme/bienvenida/mono.webp" alt="" />}
               <div data-doble="">
@@ -325,7 +332,11 @@ export function SalaGuia({ nivel, titulo, tituloZh, clase, teoria, numero, leido
                 </p>
               </div>
             </header>
-            {puntos.map((x) => (
+            )}
+            {vivos?.map((x) => (
+              <PuntoVivo key={x.id || x.n} p={x} total={puntos.length} unidad={`Unidad ${numero} · Clase ${clase}`} leido={leidos.has(x.id)} onMarcar={alMarcar} brotar={brotar} />
+            ))}
+            {!vivos && puntos.map((x) => (
               <Punto key={x.id || x.n} p={x} total={puntos.length} leido={leidos.has(x.id)} onMarcar={alMarcar} />
             ))}
             <footer className="un34g-fin">
