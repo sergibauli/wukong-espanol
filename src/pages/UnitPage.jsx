@@ -9,6 +9,7 @@ import "../styles/v34-unidades-guia.css";
 import "../styles/v38-unidades-guia.css";
 import "../styles/v38-guia-escenas.css";
 import "../styles/v38-unidades-tesoros.css";
+import "../styles/v38-unidades-palabras.css";
 import "../styles/v34-unidades-escena.css";
 import * as React from "react";
 import { useParams, useSearchParams } from "react-router";
@@ -317,7 +318,7 @@ function Unidad({ numero, meta }) {
       </>
     )
   ) : sala === "palabras" ? (
-    <SalaPalabras key={clase} vocabulario={mod.vocabulario || []} siguiente={siguiente} />
+    <SalaPalabras key={clase} numero={numero} vocabulario={mod.vocabulario || []} siguiente={siguiente} />
   ) : sala === "lecciones" ? (
     <SalaLecciones hechas={hechas} listo={Boolean(mod)} onAbrir={abrirLeccion} siguiente={siguiente} />
   ) : sala === "dialogos" ? (

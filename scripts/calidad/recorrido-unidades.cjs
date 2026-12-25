@@ -47,7 +47,7 @@ const repasar = (p, raiz, tactil) => p.evaluate(([raiz, tactil]) => {
   const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }); };
   const muy = new Set();
   for (const e of caja.querySelectorAll("button, a[href], input, select, textarea, summary, [role=button], [role=tab]")) {
-    if (!visible(e)) continue;
+    if (!visible(e) || e.closest("[inert]")) continue; // lo inerte solo se ve: no se toca ni se lee
     const r = e.getBoundingClientRect(), n = nombre(e) || e.placeholder || e.querySelector("img[alt]")?.alt || (e.labels?.length ? "x" : "");
     if (!n) muy.add(`sin nombre: ${e.className}`);
     if (tactil && !e.matches(".un34g-voz") /* 34 px a la vista, 44 al tocar: lleva un ::after más ancho */ && !e.matches(".un34-tecla") /* 10 letras en 390 px: 31×53, como el teclado del teléfono */ && !/^(checkbox|radio)$/.test(e.type) && (r.height < 43.5 || r.width < 43.5) && getComputedStyle(e).display !== "inline") muy.add(`táctil ${Math.round(r.width)}×${Math.round(r.height)}: ${n} .${String(e.className).split(" ")[0]}`);
