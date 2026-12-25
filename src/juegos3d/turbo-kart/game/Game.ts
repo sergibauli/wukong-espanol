@@ -3,6 +3,7 @@
  * state machine. This is the only module allowed to import other workstreams'
  * concrete classes; everything is typed against the core interfaces.
  */
+import { CIELOS, crearCielo } from '../wukong/realismo/cielo';
 import * as THREE from 'three';
 import type {
   CharacterDef,
@@ -195,10 +196,10 @@ export class Game {
     // ---------------------------------------------------------- renderer
     this.renderer = new THREE.WebGLRenderer({ antialias: !this.mobile, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.setPixelRatio(this.pixelRatio);
     if (import.meta.env.DEV && new URLSearchParams(location.search).has('sim')) {
       // Dev-only: lets slow software renderers (automated tests) simulate in real time.
@@ -277,6 +278,8 @@ export class Game {
     document.addEventListener('visibilitychange', this.onVisibility);
 
     this.onResize();
+    // Solo en desarrollo: las pruebas arrancan una carrera sin pasar por el menú
+    if (import.meta.env.DEV) (window as unknown as { __tkj?: unknown }).__tkj = this;
   }
 
   // ------------------------------------------------------------------ public
@@ -462,6 +465,7 @@ export class Game {
     const r = this.race;
     if (!r) return;
     if (input.useItem) this.pendingUseItem = true;
+    if (input.nitro) this.pendingNitro = true;
     this.accumulator += dt;
     let steps = 0;
     while (this.accumulator >= FIXED_DT && steps < this.maxSteps) {
@@ -488,6 +492,8 @@ export class Game {
       p.brake = input.brake;
       p.steer = input.steer;
       p.drift = input.drift;
+      p.nitro = this.pendingNitro;
+      this.pendingNitro = false;
       p.useItem = useItem;
       p.useItemHeld = input.useItemHeld;
       p.lookBack = input.lookBack;
@@ -549,6 +555,7 @@ export class Game {
     this.updateSun(r, player);
     this.particles.update(dt, r.karts, this.camera);
     this.audio.update(dt, r.karts, player.state.id, this.camera);
+    this.touchControls?.nitro(player.state.nitroCarga, player.state.nitros);
     r.hud.update(dt, player, r.karts, r.raceManager.raceTime, r.raceManager.totalLaps);
     this.updatePostFxFeel(dt, player);
 
@@ -854,7 +861,7 @@ export class Game {
       vista: humanos === 3 ? new THREE.PerspectiveCamera(55, 1, 0.1, 1500) : null,
     };
     try {
-      r.imperial = new CircuitosImperiales(track);
+      r.imperial = new CircuitosImperiales(track, !this.mobile);
       this.scene.add(r.imperial.object);
     } catch (err) {
       console.error('[Game] circuitos imperiales', err);
@@ -864,6 +871,25 @@ export class Game {
       this.scene.add(r.ciudad.object);
     } catch (err) {
       console.error('[Game] Ciudad del Dragón', err);
+    }
+    // Cielo dibujado una vez: fondo y reflejos de coches, agua y tejados
+    try {
+      const estilo = CIELOS[trackDef.id];
+      if (estilo) {
+        const cielo = crearCielo(this.renderer, estilo, this.sunDir, this.mobile ? 512 : 1024);
+        this.scene.environment = cielo.entorno;
+        this.scene.environmentIntensity = estilo.reflejo;
+        if (!estilo.neon) this.scene.background = cielo.fondo;
+        hemi.intensity *= 0.4;
+        r.unsubs.push(() => {
+          if (this.scene.environment === cielo.entorno) this.scene.environment = null;
+          this.scene.environmentIntensity = 1;
+          if (this.scene.background === cielo.fondo) this.scene.background = null;
+          cielo.dispose();
+        });
+      }
+    } catch (err) {
+      console.error('[Game] cielo', err);
     }
     this.race = r;
     this.accumulator = 0;
@@ -1134,6 +1160,7 @@ export class Game {
       const dst = r.entradasEstado[j];
       Object.assign(dst, e);
       if (e.useItem) r.usoPendiente[j] = true;
+      if (e.nitro) this.nitroPendiente[j] = true;
       if (e.pause && j > 0) pausa = true;
     }
     return pausa;
@@ -1147,6 +1174,8 @@ export class Game {
     p.brake = src.brake;
     p.steer = src.steer;
     p.drift = src.drift;
+    p.nitro = !!this.nitroPendiente[j];
+    this.nitroPendiente[j] = false;
     p.useItem = r.usoPendiente[j];
     p.useItemHeld = src.useItemHeld;
     p.lookBack = src.lookBack;
@@ -1154,6 +1183,8 @@ export class Game {
     kart.setInput(p);
   }
   private readonly jugadorInput: InputState[] = [];
+  private readonly nitroPendiente: boolean[] = [];
+  private pendingNitro = false;
 
   /** Rectángulos (x, y, w, h) de cada vista, en píxeles CSS, origen abajo-izquierda (WebGL). */
   private rectangulos(n: number, w: number, h: number): [number, number, number, number][] {

@@ -22,6 +22,8 @@ export interface GameEvents {
   'kart:driftStart': { kartId: number; direction: -1 | 1 };
   'kart:driftStage': { kartId: number; stage: 1 | 2 | 3 };
   'kart:driftEnd': { kartId: number; boostStage: 0 | 1 | 2 | 3 };
+  /** Barra de nitro llena: se guarda uno (total = nitros guardados). */
+  'kart:nitroListo': { kartId: number; total: number };
   'kart:boost': { kartId: number; strength: number; duration: number; source: BoostSource };
   'kart:hop': { kartId: number };
   'kart:land': { kartId: number; impact: number };

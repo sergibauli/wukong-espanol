@@ -973,3 +973,13 @@
   transform: translateX(-50%) scale(0.86);
   transform-origin: top center;
 }
+
+/* La foto del piloto llega de borde a borde (el reset global la limitaba al 100 %) */
+.tkr .wk-retrato { max-width: none; }
+/* Tableta en vertical: cartas a todo el ancho, abajo, y el kart luciéndose arriba */
+@media (min-width: 701px) and (max-aspect-ratio: 9/10) {
+  .tkr .panel-chars { --col: 100%; justify-content: flex-end; }
+  .tkr .panel-chars .card-grid { flex: 0 0 auto; }
+  .tkr .panel-chars .stat { grid-template-columns: 5.4em 1fr; gap: 6px; }
+  .tkr .panel-chars .stat-label { min-width: 0; font-size: 13px; }
+}

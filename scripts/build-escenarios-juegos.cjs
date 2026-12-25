@@ -19,7 +19,6 @@ const ESCENARIOS = {
   uno: { fondo: ["juegos/uno/blue.webp", 0.5, 0.35, 1.05] },
   "mapa-mental": { fondo: [R + "mundo/B2/cielo.webp", 0.5, 0.05, 1], capas: [[R + "mundo/B2/lejos.webp", 0, 0.02, 1], [R + "mundo/B2/picos.webp", 0, 0.24, 1], [R + "mundo/B2/terrazas.webp", 0, 0.52, 1]] },
   teatro: { fondo: [M + "a2-fondo.webp", 0.08, 0.35, 1.9] },
-  "dragon-jade": { fondo: [R + "fondo-B1-lejos.webp", 0.6, 0.12, 1], capas: [[R + "mundo/B1/lejos.webp", 0, 0.5, 1], [R + "niebla-noche.webp", 0, 0.6, 1]] },
   "turbo-kart": { fondo: [K + "circuito-ciudad-dragon.webp", 0.5, 0.6, 1.1] },
   "fichas-palacio": { fondo: [M + "b2-fondo.webp", 0.12, 0.7, 2] },
   brisca: { fondo: [R + "fondo-A2-lejos.webp", 0.5, 0.1, 1], capas: [[R + "mundo/A2/oasis.webp", 0, 0.38, 1]] },

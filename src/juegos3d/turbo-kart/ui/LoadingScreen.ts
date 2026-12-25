@@ -7,6 +7,7 @@ import { clamp01 } from '../core/math';
 import { cssHex, el, TextField } from './dom';
 
 const TIPS: readonly string[] = [
+  'Derrapa para llenar la barra de NITRO: guarda hasta dos y suéltalos con F en la recta · 漂移集满氮气槽，最多存两个，直道按 F 释放。',
   'Mantén DERRAPE (Espacio / Shift) en la curva y suéltalo para un miniturbo · 弯道按住漂移键，松开获得小加速。',
   'Acelera justo cuando la cuenta llega a 1 para una salida cohete · 倒数到1时踩油门，火箭起步！',
   'Mantén FRENO al usar una bola de energía para lanzarla hacia atrás · 按住刹车再用能量球，可向后发射。',

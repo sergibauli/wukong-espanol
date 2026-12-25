@@ -141,6 +141,7 @@ export class AIDriver implements IAIDriver {
   private difficulty: Difficulty;
   private profile: DifficultyProfile;
   private readonly input: InputState = createEmptyInput();
+  private esperaNitro = 0;
   private readonly rng: () => number;
 
   // personality
@@ -244,6 +245,7 @@ export class AIDriver implements IAIDriver {
       inp.brake = 0;
       inp.steer = 0;
       inp.drift = false;
+      inp.nitro = false;
       this.hasPrev = false;
       this.kart.setInput(inp);
       return inp;
@@ -257,6 +259,7 @@ export class AIDriver implements IAIDriver {
       inp.brake = 0;
       inp.steer = 0;
       inp.drift = false;
+      inp.nitro = false;
       this.driftWant = false;
       this.hasPrev = false;
       this.kart.setInput(inp);
@@ -285,6 +288,7 @@ export class AIDriver implements IAIDriver {
       inp.brake = 1;
       inp.steer = -Math.sign(tangentAngle) * 0.9;
       inp.drift = false;
+      inp.nitro = false;
       this.driftWant = false;
       this.hasPrev = false;
       this.kart.setInput(inp);
@@ -505,6 +509,10 @@ export class AIDriver implements IAIDriver {
     inp.brake = 0;
     inp.steer = steer;
     inp.drift = drift;
+    // Nitro guardado: en recta y con algo de reflexión (en fácil casi no lo usan)
+    const recta = Math.abs(steer) < 0.25 && !drift && !s.isBoosting && !s.isAirborne;
+    this.esperaNitro = s.nitros > 0 && recta ? this.esperaNitro + dt : 0;
+    inp.nitro = this.esperaNitro > (prof.usesNitros ? 0.5 + 0.6 * this.hesitancy : 4);
     this.kart.setInput(inp);
     return inp;
   }

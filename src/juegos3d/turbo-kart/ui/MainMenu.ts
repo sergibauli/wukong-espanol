@@ -28,7 +28,7 @@ const STAT_KEYS: readonly { key: keyof CharacterDef['stats']; label: string }[] 
 const CHAR_COLUMNS = 4;
 const AYUDA_JUGADORES = [
   'Tú contra 7 rivales · 你对战7个对手',
-  'J1: WASD · Espacio · E  —  J2: flechas · Shift dcho. · Enter (o mandos)',
+  'J1: WASD · Espacio · E · nitro F  —  J2: flechas · Shift dcho. · Enter · nitro L (o mandos)',
   'J1 y J2 con teclado o mando · J3 con mando · 需要手柄',
   'J1 y J2 con teclado o mando · J3 y J4 con mando · 需要手柄',
 ];
@@ -159,6 +159,7 @@ export class MainMenu {
       ['◐', 'Frenar / Derrapar · 刹车/漂移', 'S · Espacio'],
       ['⟲', 'Girar · 转向', 'A D / ← →'],
       ['◈', 'Objeto · 道具', 'E / Ctrl'],
+      ['火', 'Nitro · 氮气', 'F / X'],
       ['Ⅱ', 'Pausa · 暂停', 'Esc / P'],
       ['✎', 'Responder reto · 答题', '1 2 3'],
     ];

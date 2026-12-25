@@ -14,11 +14,12 @@ interface Teclas {
   derecha: string[];
   derrape: string[];
   objeto: string[];
+  nitro: string[];
   atras: string[];
 }
 
 export const TECLAS_JUGADOR: (Teclas | null)[] = [
-  { acelerar: ['KeyW'], frenar: ['KeyS'], izquierda: ['KeyA'], derecha: ['KeyD'], derrape: ['Space', 'ShiftLeft'], objeto: ['KeyE', 'ControlLeft'], atras: ['KeyQ'] },
+  { acelerar: ['KeyW'], frenar: ['KeyS'], izquierda: ['KeyA'], derecha: ['KeyD'], derrape: ['Space', 'ShiftLeft'], objeto: ['KeyE', 'ControlLeft'], nitro: ['KeyF', 'KeyX'], atras: ['KeyQ'] },
   {
     acelerar: ['ArrowUp'],
     frenar: ['ArrowDown'],
@@ -26,6 +27,7 @@ export const TECLAS_JUGADOR: (Teclas | null)[] = [
     derecha: ['ArrowRight'],
     derrape: ['ShiftRight', 'Numpad0', 'Period'],
     objeto: ['Enter', 'NumpadEnter', 'ControlRight', 'Slash'],
+    nitro: ['KeyL', 'Numpad1'],
     atras: ['Comma'],
   },
   null,
@@ -53,6 +55,7 @@ const limpiar = (): void => pulsadas.clear();
 export class EntradaJugador {
   private readonly estado: InputState = createEmptyInput();
   private objetoAntes = false;
+  private nitroAntes = false;
   private pausaAntes = false;
   private readonly teclas: Teclas | null;
   private disposed = false;
@@ -99,6 +102,9 @@ export class EntradaJugador {
     s.useItem = objeto && !this.objetoAntes;
     s.useItemHeld = objeto;
     this.objetoAntes = objeto;
+    const nitro = this.algunaTecla(t?.nitro) || b(1);
+    s.nitro = nitro && !this.nitroAntes;
+    this.nitroAntes = nitro;
     s.lookBack = this.algunaTecla(t?.atras) || b(3);
     const pausa = b(9);
     s.pause = pausa && !this.pausaAntes;

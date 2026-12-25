@@ -43,3 +43,12 @@ Rompecabezas de quitar tornillos: cada uno lleva una sílaba; se llenan cajas co
 - `tornillos/taller.js` (3D sobre `Mesa3D`) y `tornillos/TableroPlano.jsx` (SVG sin WebGL): misma interfaz. Los toques son botones HTML colocados encima (`colocarBotones`), así funcionan teclado y lector.
 - El color del tornillo es la posición de la sílaba (rojo 1.ª, verde 2.ª, azul 3.ª, morado 4.ª).
 - Claves: `tornillos_best` (puntos) y `tornillos_nivel`. En desarrollo, `?m=3&nivel=6` empieza en ese nivel.
+
+## Dragón de jade
+Retirado a petición del dueño. `#/juegos/dragon-jade` lleva al centro de juegos; el progreso guardado no se toca. `jbComun.jsx` y `v13-juegos-b.css` siguen: los usan Escape del palacio y otros.
+
+## Turbo Kart (`#/juegos/turbo-kart`, motor en `src/juegos3d/turbo-kart/`, TypeScript)
+- **Aspecto realista** en `wukong/realismo/`: `cielo.ts` (cielo dibujado una vez en un cubo = fondo y reflejos, un estilo por circuito en `CIELOS`), `texturas.ts` (asfalto, césped, roca, follaje, asfalto mojado; todo se genera al cargar) y `naturaleza.ts` (picos, islas, volcán, bambú, árboles, hierba). Se colocan desde `CircuitosImperiales.ts` (día) y `CiudadDragon.ts` (barandillas, dragón y la ciudad de noche).
+- El Valle de Bambú va a ras de suelo (`terrain` visible); volcán y jade siguen siendo viaductos sobre lava y nubes. Las estelas de neón y la calzada iluminada son solo de la ciudad.
+- **Nitro estilo PopKart** (pedido por el dueño): derrapar llena `nitroCarga`; se guardan hasta 2 en `nitros` (`Kart.ts`) y se sueltan con F/X/N, mando B, L en el jugador 2 o el botón táctil 氮. El miniturbo al soltar el derrape sigue igual. Los rivales también lo usan (`AIDriver.ts`).
+- Pruebas: en desarrollo, `window.__tkj.startRace({trackId, characterId, difficulty, laps, jugadores})` y `?sim=1&auto=1`; `__tkj.simulate(1/60, entrada)` en bucle avanza la carrera sin dibujar.

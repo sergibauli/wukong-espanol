@@ -53,7 +53,7 @@ void main() {
   // Núcleo blanco que se apaga a lo largo de la estela.
   float core = exp(-d * d * 26.0) * (1.0 - smoothstep(0.0, 0.75, vAge));
   vec3 col = vColor * glow + vec3(1.0, 0.95, 0.86) * core * 0.7;
-  gl_FragColor = vec4(col, vAlpha);
+  gl_FragColor = vec4(col, vAlpha * 0.5);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }

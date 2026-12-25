@@ -146,6 +146,7 @@ export class SfxBank {
     u.push(events.on('kart:land', (e) => this.land(e.kartId, e.impact)));
     u.push(events.on('kart:driftStart', (e) => this.driftStart(e.kartId)));
     u.push(events.on('kart:driftStage', (e) => this.driftStage(e.kartId, e.stage)));
+    u.push(events.on('kart:nitroListo', (e) => this.driftStage(e.kartId, 3)));
     u.push(events.on('kart:driftEnd', (e) => this.driftEnd(e.kartId, e.boostStage)));
     u.push(events.on('kart:boost', (e) => this.boost(e.kartId, e.source, e.strength)));
     u.push(events.on('kart:collision', (e) => this.collision(e.kartId, e.otherId, e.impulse, e.position)));
@@ -325,7 +326,7 @@ export class SfxBank {
     const ctx = this.ctx;
     const now = this.now;
     const s = 0.7 + clamp01(strength) * 0.6;
-    if (source === 'nitro' || source === 'golden') {
+    if (source === 'nitro' || source === 'deposito' || source === 'golden') {
       // Nitro injection: valve pop, pressurised jet hiss and a rising turbine whine.
       playNoiseBurst(ctx, dest, {
         duration: 0.05, gain: 0.25 * s, when: now,

@@ -1,3 +1,4 @@
+import { cesped } from '../../wukong/realismo/texturas';
 import * as THREE from 'three';
 import type { BuildContext } from './context';
 import { color, track, trackMesh } from './context';
@@ -61,6 +62,8 @@ export function buildTerrain(ctx: BuildContext): THREE.Mesh {
       const wet = smoothstep(VOID_BASIN_DEPTH * 0.4, VOID_BASIN_DEPTH * 0.75, depthBelowRoad);
       c.lerp(water, wet);
     }
+    // el color lo pone la textura de césped: aquí solo claros, sombras y taludes de tierra
+    if (theme === 'grassland') c.setRGB(0.78 + n * 0.5, 0.8 + n * 0.42, 0.72 + n * 0.3).lerp(tmp.setRGB(1.1, 0.78, 0.62), slope * 0.7);
     colors[i * 3] = c.r;
     colors[i * 3 + 1] = c.g;
     colors[i * 3 + 2] = c.b;
@@ -68,11 +71,14 @@ export function buildTerrain(ctx: BuildContext): THREE.Mesh {
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeBoundingSphere();
 
-  const tex = makeGroundTexture(theme, 0xffffff);
+  const hierba = theme === 'grassland' ? cesped() : null;
+  const tex = hierba?.map ?? makeGroundTexture(theme, 0xffffff);
   track(ctx, tex);
+  if (hierba) track(ctx, hierba.normalMap);
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     map: tex,
+    normalMap: hierba?.normalMap ?? null,
     roughness: 1,
     metalness: 0,
   });

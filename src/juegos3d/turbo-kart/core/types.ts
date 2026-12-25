@@ -21,6 +21,8 @@ export interface InputState {
   steer: number;
   /** Hop / drift button HELD. */
   drift: boolean;
+  /** Soltar un nitro guardado (flanco: true un solo paso). */
+  nitro: boolean;
   /** Item button pressed THIS FRAME (edge-triggered, true for exactly one update). */
   useItem: boolean;
   /** Item button HELD (for aiming orbs backwards while held with brake). */
@@ -46,6 +48,7 @@ export function createEmptyInput(): InputState {
     brake: 0,
     steer: 0,
     drift: false,
+    nitro: false,
     useItem: false,
     useItemHeld: false,
     lookBack: false,
@@ -285,7 +288,7 @@ export interface CharacterDef {
   tagline: string;
 }
 
-export type BoostSource = 'drift' | 'nitro' | 'golden' | 'pad' | 'start' | 'trick' | 'shield';
+export type BoostSource = 'drift' | 'nitro' | 'golden' | 'pad' | 'start' | 'trick' | 'shield' | 'deposito';
 
 export interface KartState {
   id: number;
@@ -309,6 +312,11 @@ export interface KartState {
   driftCharge: number;
   /** 0 none, 1 blue sparks, 2 orange sparks, 3 purple sparks. */
   driftStage: 0 | 1 | 2 | 3;
+
+  /** Barra de nitro 0..1: se llena derrapando. */
+  nitroCarga: number;
+  /** Nitros guardados (máx. MAX_NITROS). */
+  nitros: number;
 
   isBoosting: boolean;
   boostTimer: number;

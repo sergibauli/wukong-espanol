@@ -25,7 +25,6 @@ const PIEZAS = {
   pinball: pieza(() => import("../../../pages/juegos/pinballObjeto.js")),
   // del centro de juegos (catalogo.js reúne los siete y los dados)
   "palacio-palabras": pieza(() => import("./catalogo.js").then((m) => ({ default: m.PALACIO }))),
-  "dragon-jade": pieza(() => import("./catalogo.js").then((m) => ({ default: m.DRAGON }))),
   "turbo-kart": pieza(() => import("./catalogo.js").then((m) => ({ default: m.KART }))),
   "fichas-palacio": pieza(() => import("./catalogo.js").then((m) => ({ default: m.FICHAS }))),
   "brisca": pieza(() => import("./catalogo.js").then((m) => ({ default: m.BRISCA }))),
