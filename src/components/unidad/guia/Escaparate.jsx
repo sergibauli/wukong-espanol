@@ -1,15 +1,15 @@
 // v38 · Lo que se ve en cada hueco del escenario: la vaporera que se destapa, la prenda que gira en su percha o la ventana que se abre a la habitación.
 import * as React from "react";
-import { fotoDe } from "../palabras/piezas.js";
+import { fotoDe, vistasDe } from "../palabras/piezas.js";
 import PIES from "../palabras/pies.json";
 import { Img } from "./piezas.jsx";
 
-const VISTAS = 36, COL = 6, MS = 1500;
+const COL = 6, MS = 1500;
 const sinGiro = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData;
 
-/** Una vuelta entera del objeto (tira de 36 vistas): se baja al tocarlo y se suelta al acabar. */
+/** Una vuelta entera del objeto (tira de 24 o 36 vistas): se baja al tocarlo y se suelta al acabar. */
 function Objeto({ nombre, gira }) {
-  const caja = React.useRef(null);
+  const caja = React.useRef(null), pie = PIES[nombre] || 0, vistas = vistasDe(nombre), filas = vistas / COL;
   React.useEffect(() => {
     if (!gira || sinGiro()) return undefined;
     const el = caja.current, capa = el.lastElementChild, tira = new Image();
@@ -25,9 +25,9 @@ function Objeto({ nombre, gira }) {
       el.dataset.gira = "";
       const t0 = performance.now();
       const paso = (t) => {
-        const u = Math.min(1, Math.max(0, t - t0) / MS), k = Math.round((1 - (1 - u) ** 2.4) * VISTAS);
+        const u = Math.min(1, Math.max(0, t - t0) / MS), k = Math.round((1 - (1 - u) ** 2.4) * vistas);
         if (u >= 1) return fin();
-        capa.style.backgroundPosition = `${((k % COL) / (COL - 1)) * 100}% ${((Math.floor(k / COL) % COL) / (COL - 1)) * 100}%`;
+        capa.style.backgroundPosition = `${((k % COL) / (COL - 1)) * 100}% ${((Math.floor(k / COL) % filas) / (filas - 1)) * 100}%`;
         cuadro = requestAnimationFrame(paso);
       };
       cuadro = requestAnimationFrame(paso);
@@ -37,9 +37,9 @@ function Objeto({ nombre, gira }) {
       cancelAnimationFrame(cuadro);
       fin();
     };
-  }, [gira, nombre]);
+  }, [gira, nombre, vistas, filas]);
   return (
-    <span className="un38e-objeto" ref={caja} style={{ "--pie": PIES[nombre] || 0 }}>
+    <span className="un38e-objeto" ref={caja} style={{ "--pie": pie, "--filas": filas }}>
       <img src={fotoDe(nombre)} alt="" loading="lazy" decoding="async" draggable={false} />
       <i />
     </span>
@@ -62,20 +62,22 @@ const HUECO = {
       <Objeto nombre={o.nombre} gira={on} />
     </>
   ),
-  casa: ({ o }) => (
+  casa: ({ o, on }) => (
     <span className="un38e-ventana">
-      <Img n={`cuarto-${o.nombre}`} />
+      <Img n={`cuarto-${o.cuarto}`} />
+      {o.nombre && <Objeto nombre={o.nombre} gira={on} />}
       <s /><s />
     </span>
   ),
 };
+// Con dos nombres muy largos («mesilla / mesita de noche») la etiqueta pone el primero; los dos se leen en la lista de abajo
 export function Hueco({ tema, objeto, x, on }) {
   const Que = HUECO[tema];
   return (
     <span className="un38e-hueco" data-percha={objeto.percha || undefined} data-bandeja={objeto.bandeja || undefined}>
       <span className="un38e-caja" aria-hidden="true"><Que o={objeto} on={on} /></span>
       <span className="un38e-etiqueta" key={String(on)} data-on={on || undefined}>
-        {on && <b data-largo={x.es.length > 13 || undefined}>{x.es.replace(/\//g, "/\u200b")}</b>}
+        {on && <b data-largo={x.es.length > 13 || undefined}>{(x.es.length > 22 ? x.es.split("/")[0].trim() : x.es).replace(/\//g, "/\u200b")}</b>}
         <em lang="zh">{x.zh}</em>
       </span>
     </span>

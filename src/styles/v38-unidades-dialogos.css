@@ -84,7 +84,6 @@
   .un34u .un38d-titulo b { font-size: 16px; } .un34u .un38d-titulo[data-largo] b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 15px; } .un34u .un38d-titulo :is(small, span[lang]) { display: none; }
   .un34u .un38d-sala[data-n="1"] .un38d-programa { display: grid; }
 }
-@media (max-width: 379px) { .un34u .un38d-inciensos button { gap: 5px; padding-inline: 6px; } .un34u .un38d-inciensos b { font-size: 14.5px; } .un38d-incienso { width: 36px; } .un38d-incienso img { width: 36px; } }
 @media (max-height: 520px) and (max-width: 1023px) and (orientation: landscape) {
   .un34u.un34u-sala--capa:has(.un38d-sala) .un34u-sala__barra { margin-bottom: 0; }
   .un34u .un34u-cartelera.un38d-sala { flex-direction: row; padding-block: 2px 6px; }
@@ -232,3 +231,4 @@
 .un34-escena.is-fin .un34-telon { padding: 18px 16px; background: radial-gradient(closest-side, rgba(28, 4, 7, .82), rgba(28, 4, 7, .55) 70%, transparent); }
 /* Móviles pequeños: «Sigue practicando» y la nota caben en la placa */
 @container (max-width: 330px) { .xm-root .un38d-placa__txt h2 { font-size: 15.5px; line-height: 1.05; } .un38d-placa__txt h2 span { font-size: 13px; } .un38d-nota .un38d-cifra b { font-size: 36px; } }
+@media (max-width: 379px) { .un34u .un38d-inciensos button { gap: 5px; padding-inline: 6px; } .un34u .un38d-inciensos b { font-size: 14.5px; } .un38d-incienso { width: 36px; } .un38d-incienso img { width: 36px; } }

@@ -14,7 +14,7 @@ FRENTE = dict(hambre=20, sed=0, desayuno=-6, pescado=-8, carne=-16, pollo=-28, s
 CERCA = dict(pasta=.12, pescado=.22, ensalada=.1, sopa=.12, pollo=.08, desayuno=.1, cena=.06)  # cuánto se inclina hacia quien mira
 for m in MODS: FRENTE.update(getattr(sys.modules[m], 'FRENTE', {})); CERCA.update(getattr(sys.modules[m], 'CERCA', {}))
 GUIA = {k[2:] for m in ('despensa', 'hogar', 'accesorios', 'ropa') for k in MODS.get(m, {}) if getattr(MIAS[k], '__module__', '') == m}
-ENCOGE = dict(orejeras=.93, gorro=.94, bufanda=.93, leche=.92, cava=.84, vinotinto=.86, vinoblanco=.86, vinorosado=.86, cola=.86, refresco=.86, zumonaranja=.88, zumomanzana=.88, aguacongas=.88, aguasingas=.88, conejo=.94, pavo=.94, tenegro=.94)  # lo que roza el borde de la foto
+ENCOGE = dict(orejeras=.93, gorro=.94, bufanda=.93, leche=.92, cava=.84, vinotinto=.86, vinoblanco=.86, vinorosado=.86, cola=.86, refresco=.86, zumonaranja=.88, zumomanzana=.88, aguacongas=.88, aguasingas=.88, conejo=.94, pavo=.94, tenegro=.94, secadora=.88, horno=.9, lavavajillas=.92, panuelo=.92, espejo=.95, inodoro=.94, ropero=.86, equipomusica=.9, sofa=.9, chubasquero=.94, fregadero=.9, comoda=.95, nevera=.88, lavadora=.86, fogon=.9, bolso=.94, mesa=.94, alfombra=.94, microondas=.92, cama=.94, silla=.94, toalla=.94, anillo=.94, collar=.94)  # lo que roza el borde de la foto
 def monta(n):
     if n in CERCA or n in GUIA: T.INCLINA[n] = CERCA.get(n, 0)
     eje, _ = T.monta(n, False); eje.scale *= ENCOGE.get(n, 1); return eje, math.radians(FRENTE.get(n, -14 if n in GUIA else T.GIRO0.get(n, -14)))

@@ -8,7 +8,7 @@
 .un38e-caja img { display: block; max-width: none; user-select: none; }
 .un38e-objeto { position: absolute; aspect-ratio: 1; }
 .un38e-objeto img, .un38e-objeto > i { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.un38e-objeto > i { background-size: 600% 600%; }
+.un38e-objeto > i { background-size: 600% calc(var(--filas) * 100%); }
 .un38e-objeto[data-gira] img { visibility: hidden; }
 
 /* La etiqueta: chino delante; al abrir, se da la vuelta y sale el español */
@@ -58,6 +58,8 @@
 .un38e-ventana > s + s { inset: 0 -50% 0 100%; --un38e-reflejo: scaleX(-1); }
 [data-abierto] .un38e-ventana > s { transform: var(--un38e-reflejo, scaleX(1)) rotateY(-104deg); }
 .un34g [data-abierto] .un38e-ventana > img { filter: none; }
+
+[data-tema="casa"] .un38e-objeto { height: 92%; left: 50%; bottom: 7%; translate: -50% 0; transform: translateY(calc(var(--pie) * 100%)); filter: drop-shadow(0 5px 5px rgba(40, 12, 4, .4)); }
 
 /* ---------- Teléfono ---------- */
 @media (max-width: 640px) and (orientation: portrait) {
@@ -111,3 +113,16 @@
 @keyframes un38e-llega { from { opacity: 0; transform: translateY(-16px); } }
 @keyframes un38e-mece { 0% { rotate: 7deg; } 30% { rotate: -5deg; } 58% { rotate: 3deg; } 80% { rotate: -1.3deg; } 100% { rotate: 0deg; } }
 @keyframes un38e-mece2 { 0% { rotate: 0deg; } 18% { rotate: -7deg; } 45% { rotate: 5deg; } 70% { rotate: -2.4deg; } 100% { rotate: 0deg; } }
+
+/* ---------- Ordenador: el escenario y el Reto se ven enteros al llegar (en ventanas muy bajas manda el tamaño mínimo) ---------- */
+@media (min-width: 1024px) and (min-height: 600px) {
+  [data-tema="comida"] { --alto-caja: clamp(104px, calc((100dvh - 532px) / 2), 150px); }
+  [data-tema="ropa"] { --alto-caja: clamp(112px, calc((100dvh - 552px) / 2), 168px); }
+  [data-tema="casa"] { --alto-caja: clamp(100px, calc((100dvh - 640px) / 2), 158px); }
+  [data-tema="casa"]::before { height: 80px; }
+  [data-tema="casa"] .un38e-caja { max-width: calc(var(--alto-caja) * 1.38); }
+  [data-lugar] .un38g-frente { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; text-align: left; }
+  [data-lugar] .un38g-frente > * { grid-column: 1; margin-top: 0; margin-bottom: 0; text-align: left; justify-content: flex-start; }
+  [data-lugar] .un38g-frente > .un38g-mandos { grid-column: 2; grid-row: 1 / span 2; }
+  [data-lugar] .un38g-frente > .un38g-mandos:nth-child(2) { grid-row: 1; }
+}
