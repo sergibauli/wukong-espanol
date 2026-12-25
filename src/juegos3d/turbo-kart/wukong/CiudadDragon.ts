@@ -393,7 +393,7 @@ export class CiudadDragon {
     luz.brillo.repeat.set(1, 0.1);
     luz.rugoso.repeat.set(1, 0.25);
     const mojado = this.m(
-      new THREE.MeshStandardMaterial({ map: suelo.map, color: 0x7f8a9c, normalMap: suelo.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 1, roughnessMap: luz.rugoso, metalness: 0.15, emissive: 0xffffff, emissiveMap: luz.brillo, emissiveIntensity: 1, envMapIntensity: 1.9, side: THREE.DoubleSide }),
+      new THREE.MeshStandardMaterial({ map: suelo.map, color: 0xb4bece, normalMap: suelo.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 1, roughnessMap: luz.rugoso, metalness: 0.15, emissive: 0xffffff, emissiveMap: luz.brillo, emissiveIntensity: 1, envMapIntensity: 1.9, side: THREE.DoubleSide }),
     );
     const mesh = new THREE.Mesh(geo, mojado);
     mesh.receiveShadow = true;
