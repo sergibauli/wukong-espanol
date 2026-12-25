@@ -62,9 +62,10 @@ export function SelloJuego({ children, grande = false, className = "" }) {
  * - `onIniciar(moduloId | null)`: arranca la partida con la unidad (`modulo-N`) o con todas (null).
  *   Siempre con el vocabulario de la unidad completa (aunque la ruta traiga ?clase=K).
  * - `error`: aviso (p. ej. la unidad no tiene palabras válidas para este juego).
+ * - `mundo` (opcional): escena propia del juego en la antesala (ver ElegirUnidadJuego).
  * - `sinUnidades`: el juego no se juega por unidad (Apalabrados): solo cabecera + `children`.
  */
-export function SelectorTemaJuego({ juego, onIniciar, error = "", sinUnidades = false, children }) {
+export function SelectorTemaJuego({ juego, onIniciar, error = "", sinUnidades = false, mundo, children }) {
   const info = JUEGOS_CLASICOS[juego] || JUEGOS_CLASICOS.ruleta;
   const { Icono } = info;
   const location = useLocation();
@@ -106,7 +107,7 @@ export function SelectorTemaJuego({ juego, onIniciar, error = "", sinUnidades = 
     return (
       <div className="gm-no-adapt" data-juego={juego}>
         <ElegirUnidadJuego
-          juego={{ clave: juego, titulo: info.titulo, tituloZh: info.tituloZh, sello: info.sello, desc: info.desc, descZh: info.descZh }}
+          juego={{ clave: juego, titulo: info.titulo, tituloZh: info.tituloZh, sello: info.sello, desc: info.desc, descZh: info.descZh, mundo }}
           onElegir={ir}
           onTodas={irTodas}
           unidadActual={unidadRuta?.numero}

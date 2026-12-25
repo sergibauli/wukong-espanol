@@ -1,5 +1,5 @@
-// Ruleta de palabras · 单词轮盘 (v34): la rueda de la fortuna 3D (components/juegos/tres/ruleta.js) ocupa la pantalla; al parar,
-// se aparta y entran el pergamino con la palabra en chino, las casillas y el teclado (LetrasJuego). Marco común: MarcoPartida.
+// Ruleta de palabras · 单词轮盘 (v36): feria de farolillos junto al río (ruleta/Feria.jsx). Cada palabra acabada sube hecha farolillo
+// a la guirnalda y la feria se enciende un poco más. La rueda 3D (components/juegos/tres/ruleta.js) elige la palabra; al parar, entran el pergamino con la palabra en chino, las casillas y el teclado (LetrasJuego). Marco común: MarcoPartida.
 import { ArrowLeftIcon, ArrowRightIcon, CrownIcon, FlagIcon, FlameIcon, LayersIcon, RotateCcwIcon, RotateCwIcon, TrophyIcon, ZapIcon } from "lucide-react";
 import * as React from "react";
 import { Link } from "react-router";
@@ -11,7 +11,9 @@ import { speak } from "../../components/lesson/fx.js";
 import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { ObjetoJuego } from "../../components/juegos/tres/index.jsx";
 import { Casillas, Mecha, PergaminoPista, TecladoLetras, soloLetras } from "../../components/juegos/LetrasJuego.jsx";
-import { FocosEscenario, useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
+import { Feria, Guirnalda, MundoFeria, RuedaPlana, Suelta, subirFarolillo } from "./ruleta/Feria.jsx";
+import { puede3d } from "../../components/tres/index.jsx";
+import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
 
 const DURACION_GIRO = 4600;
 
@@ -41,6 +43,10 @@ export default function RuletaPage() {
   const relojGiro = React.useRef(0);
   const relojRef = React.useRef(null);
   const panelRef = React.useRef(null);
+  const guirnaldaRef = React.useRef(null);
+  const [encendidas, setEncendidas] = React.useState([]); // farolillos ya en la guirnalda: { es, zh, conFallos }
+  const [suelta, setSuelta] = React.useState(false);
+  const partidaRef = React.useRef(0);
   const fx = useJuegoFx({ inicio: ["¡Gira la ruleta!", "转动轮盘吧！"] });
 
   const pendientes = React.useMemo(() => palabras.filter((x) => !completadas.has(x.word)), [palabras, completadas]);
@@ -48,6 +54,7 @@ export default function RuletaPage() {
 
   const terminar = React.useCallback(() => {
     clearInterval(relojRef.current);
+    setSuelta(false);
     setTerminado(true);
     playWin();
     const hechas = completadas.size;
@@ -58,8 +65,10 @@ export default function RuletaPage() {
 
   React.useEffect(() => {
     if (pantalla === "playing" && total > 0 && pendientes.length === 0 && !terminado) {
-      const t = setTimeout(terminar, sinMovimiento() ? 300 : 2000);
-      return () => clearTimeout(t);
+      // La última palabra llega a la guirnalda y todos los farolillos se sueltan; después, el resultado (un toque lo adelanta)
+      const quieto = sinMovimiento();
+      const a = setTimeout(() => setSuelta(true), quieto ? 900 : 3000), t = setTimeout(terminar, quieto ? 3600 : 9200);
+      return () => { clearTimeout(a); clearTimeout(t); };
     }
     return undefined;
   }, [pantalla, pendientes.length, total, terminado, terminar]);
@@ -137,6 +146,9 @@ export default function RuletaPage() {
     setTiempoMax(60);
     setFallosPalabra(0);
     setResultados([]);
+    setEncendidas([]);
+    setSuelta(false);
+    partidaRef.current++;
     fx.mono("saluda", "¡Gira la ruleta!", "转动轮盘吧！");
   }
 
@@ -182,7 +194,7 @@ export default function RuletaPage() {
   // Si el 3D no está disponible (o se corta), la palabra sale igualmente
   React.useEffect(() => {
     if (!giro || fase !== "girando") return undefined;
-    const t = setTimeout(() => alParar.current(giro.id), giro.ms + 2500);
+    const t = setTimeout(() => alParar.current(giro.id), giro.ms + (puede3d() ? 2500 : 250));
     return () => clearTimeout(t);
   }, [giro, fase]);
   React.useEffect(() => () => clearTimeout(relojGiro.current), []);
@@ -218,6 +230,8 @@ export default function RuletaPage() {
       setResultados((r) => [...r, { es: actual.es, zh: actual.hintCn, ok: fallosPalabra === 0, conFallos: fallosPalabra > 0 }]);
       fx.acierto({ decir: false, desde: panelRef.current });
       setTimeout(() => speak(actual.es, 0.9), 700);
+      const farolillo = { es: actual.es, zh: actual.hintCn, conFallos: fallosPalabra > 0 }, partida = partidaRef.current;
+      setTimeout(() => subirFarolillo({ texto: actual.es, desde: panelRef.current?.querySelector(".jp34-casillas"), hasta: guirnaldaRef.current?.children[completadas.size], alLlegar: () => partida === partidaRef.current && setEncendidas((l) => [...l, farolillo]) }), sinMovimiento() ? 0 : 420);
       const hechas = completadas.size + 1;
       if (hechas % 3 === 0) {
         setNivel((n) => Math.min(n + 1, 5));
@@ -228,7 +242,7 @@ export default function RuletaPage() {
 
   if (pantalla === "select") {
     return (
-      <SelectorTemaJuego juego="ruleta" error={error} onIniciar={empezar} />
+      <SelectorTemaJuego juego="ruleta" mundo={<MundoFeria />} error={error} onIniciar={empezar} />
     );
   }
 
@@ -243,21 +257,24 @@ export default function RuletaPage() {
       tituloZh="单词轮盘"
       onUnidad={empezar}
       progreso={total ? completadas.size / total : 0}
-      fondo={<FocosEscenario />}
+      fondo={<><Feria luz={total ? encendidas.length / total : 0} />{escribiendo && segundos <= 10 && <div className="rf-poco" style={{ position: "absolute", inset: 0 }} />}</>}
       marcador={[
         { icono: <ZapIcon size={17} />, valor: puntos, es: "Puntos", zh: "分" },
-        { icono: <FlameIcon size={17} />, valor: racha, es: "Racha", zh: "连击", tono: "rojo", pulso: racha >= 3 },
+        { icono: <FlameIcon size={17} />, valor: racha >= 3 ? `${racha} ×${1 + Math.min(Math.floor(racha / 3), 3)}` : racha, es: "Racha", zh: "连击", tono: "rojo", pulso: racha >= 3 },
         { icono: <TrophyIcon size={17} />, valor: `${completadas.size}/${total}`, es: "Palabras", zh: "词", tono: "jade" },
         { icono: <CrownIcon size={17} />, valor: nivel, es: "Nivel", zh: "级", tono: "tinta" },
       ]}
       acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: () => (playClick(), terminar()), disabled: terminado, confirmar: true }]}
     >
+      <div className={`rf-campo${suelta ? " es-suelta" : ""}`}>
+      <Guirnalda ref={guirnaldaRef} total={total} hechas={encendidas} />
       <div className="jp34-letras jp34-rl" data-fase={fase}>
         <div className="jp34-letras__objeto">
           <ObjetoJuego
             juego="ruleta"
             valores={{ modo: "juego", sectores, giro, ganador: conPanel && giro ? giro.indice : null, apagada: conPanel }}
             etiqueta={fase === "girar" ? "Girar la ruleta · 转动轮盘" : "Ruleta · 轮盘"}
+            alternativa={<RuedaPlana sectores={sectores} giro={giro} apagada={conPanel} />}
             onPulsar={() => (fase === "girar" || fase === "hecha") && girar()}
             onAviso={(a) => {
               if (a?.tipo === "lanzar" && fase === "girar") girar();
@@ -297,18 +314,13 @@ export default function RuletaPage() {
               <button type="button" className="jp34-accion" onClick={girar} disabled={fase === "girando"}>
                 <RotateCwIcon size={22} aria-hidden="true" /> {fase === "girando" ? "Girando… · 转动中" : "Girar · 转动"}
               </button>
-              {completadas.size > 0 && (
-                <ul className="jp34-hechas jp34-solo-ancho" aria-label="Palabras completadas · 已完成">
-                  {palabras.filter((p) => completadas.has(p.word)).slice(-9).map((p) => (
-                    <li key={p.word} lang="es">{p.es} <span lang="zh-CN" translate="no">{p.hintCn}</span></li>
-                  ))}
-                </ul>
-              )}
             </div>
           )}
         </div>
       </div>
+      </div>
 
+      {suelta && !terminado && <Suelta palabras={encendidas} onFin={terminar} />}
       <CapaJuegoFx fx={fx} conMono={false} />
 
       {terminado && (
