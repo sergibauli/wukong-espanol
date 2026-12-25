@@ -173,7 +173,7 @@ def fuera(cielo='#8fd0f4', suelo=None):
     caja(0, 4, 0, 14, .1, 9, liso(cielo, .9, Emission_Color=srgb(cielo), Emission_Strength=.75), 0); caja(0, 1, 5, 9, 9, .1, liso('#ffffff', .9, Emission_Color=srgb('#dff2ff'), Emission_Strength=.35), 0)
     for x, z, r, c in ((-2.4, -1.3, 1.5, '#8fc4b4'), (.6, -1.5, 1.7, '#9fd0c0'), (2.9, -1.4, 1.6, '#7ab8a6'), (-.8, -1.9, 1.4, '#4fa06a'), (2.0, -2.0, 1.5, '#469660')): bola(x, 3.7 if r > 1.45 else 3.4, z, r, liso(c, .9), (1.25, .1, .9))
     for x, z in ((-1.5, 1.15), (1.6, 1.35)): [bola(x+dx, 3.3, z+dz, r, liso('#ffffff', .9, Emission_Color=srgb('#ffffff'), Emission_Strength=.5), (1.3, .3, .8)) for dx, dz, r in ((0, 0, .26), (.3, -.03, .2), (-.3, -.04, .19))]
-    if suelo: caja(0, 1, -1.62, 9, 6, .1, suelo, 0)
+    if suelo: caja(0, 1, -1.62, 9, 6, .1, suelo(), 0)
 def flor(x, y, z, h, c): cil(x, y, z+h/2, .018, h, liso('#2f8a3a', .6), 'Z', 0); [bola(x+.07*math.cos(t), y-.02, z+h+.07*math.sin(t), .055, liso(c, .5), (1, .5, 1)) for t in [2*math.pi*k/6 for k in range(6)]]; bola(x, y-.05, z+h, .045, liso('#ffd23a', .5))
 def caja_carton(x, y, z, a, h, g=0): o = caja(x, y, z+h/2, a, a*.8, h, liso('#c08a50', .85), .015); o.rotation_euler = (0, 0, g); q = caja(x, y, z+h/2, .09, a*.81, h*1.005, liso('#e8cf9a', .6), 0); q.rotation_euler = (0, 0, g)
 def puerta_(x, z=0, w=.95, h=2.1, c=('#0a5a50', '#1c8a78'), y=1.5): caja(x, y, Z0+h/2, w+.16, .08, h+.1, laca('#7d0a18', '#b01528', .2, .06), .02); caja(x, y-.05, Z0+h/2, w, .06, h, laca(*c, .2, .1), .02); [caja(x, y-.09, Z0+h*k, w*.7, .03, h*.34, laca(*c, .16, .2), .03) for k in (.28, .7)]; bola(x+w*.38, y-.12, Z0+h*.48, .05, laton(.18))
@@ -183,9 +183,10 @@ def c_terraza():
     caja(0, 1.3, Z0+1.02, 4.8, .14, .12, m, .03); caja(0, 1.3, Z0+.1, 4.8, .12, .1, m, .02); [caja(-2.2+.244*k, 1.3, Z0+.56, .06, .06, .86, m, .01) for k in range(19)]; [bola(x, 1.3, Z0+1.16, .1, oro) for x in (-2.0, 0, 2.0)]
     w = palo('#8a4a1c', '#c98440', .3); cil(.2, .1, Z0+.72, .55, .06, w, 'Z', .02); cil(.2, .1, Z0+.35, .05, .7, w, 'Z'); cil(.2, .1, Z0+.03, .3, .05, w, 'Z', .01); silla_(-.75, .15, R(75), '#f0a92c'); silla_(1.15, .15, R(-75), '#f0a92c'); [giro([(0, 0), (.06, 0), (.09, .1), (.08, .1), (0, .06)], laca('#1d4a94', '#5b86cc', .1, .1), (.2+dx, .02, Z0+.75), 24) for dx in (-.2, .2)]
     cil(.2, .1, Z0+1.45, .03, 1.5, oro, 'Z'); giro([(1.25, 0), (.85, .26), (.4, .44), (0, .54), (0, .5), (.4, .4), (.85, .22)], laca('#c2182c', '#e8384a', .5, .15), (.2, .1, Z0+1.95), 8); planta(-1.75, .7, 1.1); planta(1.9, .7, 1.0); saca('cuarto-terraza')
+def cesped(): p = M('cesped'); v = p.ruido(p.pos(), 14, 6); return p.fin(Base_Color=p.rampa(v, [(.35, '#58b84a'), (.65, '#a4e06a')]), Roughness=.9, Normal=p.bump(v, .6, .05))
 def c_jardin():
-    p = M('cesped'); v = p.ruido(p.pos(), 14, 6); fuera('#8fd0f4', p.fin(Base_Color=p.rampa(v, [(.35, '#2f8a34'), (.65, '#74c04a')]), Roughness=.9, Normal=p.bump(v, .6, .05))); r = random.Random(6)
-    for k in range(7): o = cil(-.1+.12*math.sin(k*1.1), -1.2+.42*k, Z0-.03, .24-.012*k, .06, liso('#cfc8b8', .8), 'Z', .02); o.scale = (1.25, .8, 1)
+    fuera('#8fd0f4', cesped); r = random.Random(6)
+    for k in range(7): o = cil(-.1+.12*math.sin(k*1.1), -1.2+.42*k, Z0+.05, .24-.012*k, .06, liso('#efe8d8', .8, Emission_Color=srgb('#efe8d8'), Emission_Strength=.15), 'Z', .02); o.scale = (1.25, .8, 1)
     cil(1.35, 1.2, Z0+.6, .13, 1.2, palo('#5a3018', '#8a5230', .7), 'Z', .02); [bola(1.35+dx, 1.2+dy, Z0+1.5+dz, q, liso(c, .7)) for dx, dy, dz, q, c in ((0, 0, .1, .55, '#f29ab8'), (-.45, -.1, -.12, .4, '#f7b4cb'), (.45, .05, -.08, .42, '#ee86aa'), (.1, -.3, .35, .4, '#fbc8d8'))]
     [caja(-2.3+.3*k, 1.75, Z0+.32, .2, .05, .66, liso('#fff6e4', .5), .02) for k in range(16)]; [caja(0, 1.8, Z0+z, 4.8, .04, .08, liso('#fff6e4', .5), .01) for z in (.2, .5)]
     for k in range(20): s = -1 if k % 2 else 1; flor(s*r.uniform(.75, 1.9), r.uniform(-.7, 1.3), Z0, r.uniform(.22, .45), r.choice(['#e8304a', '#ffb52e', '#a04ad0', '#ff7aa0', '#ffffff']))

@@ -1,5 +1,5 @@
 // v38 · En qué escenario sale el vocabulario de la guía: comida (vaporera), ropa (perchero) o casa (ventanas). Si a una palabra le falta su objeto, sale el armario de cajones.
-// Arte: scripts/guia-arte/escenarios.py (muebles y habitaciones) y scripts/palabras-arte/ropa.py y comida.py (los objetos, que también usa la sala Palabras)
+// Arte: scripts/guia-arte/escenarios.py (muebles y habitaciones) y scripts/palabras-arte/ropa.py, comida.py y despensa.py (los objetos, que también usa la sala Palabras)
 import { piezaDe } from "../palabras/piezas.js";
 import { sinArticulo } from "../emojiPalabra.js";
 
@@ -14,13 +14,20 @@ const ROPA = {
   zapatos: "zapatos", "zapatillas deportivas": "deportivas", botas: "botas", sandalias: "sandalias", chanclas: "chanclas", "zapatos de tacón": "tacones", "zapatos de vestir": "zapatosvestir",
   bufanda: "bufanda", guantes: "guantes", gorro: "gorro", orejeras: "orejeras", chaquetón: "chaqueton", "camiseta de manga corta": "mangacorta", bañador: "banador", bikini: "bikini", "gafas de sol": "gafassol", sombrero: "sombrero",
 };
+const COMIDA = {
+  "carne de res / ternera": "carne", cerdo: "cerdo", cordero: "cordero", pavo: "pavo", conejo: "conejo", salmón: "salmon", atún: "atun", sardinas: "sardinas", "gambas / camarones": "gambas", mejillones: "mejillones", pulpo: "pulpo",
+  leche: "leche", queso: "queso", yogur: "yogur", mantequilla: "mantequilla", nata: "nata", harina: "harina", cereales: "cereales", ajo: "ajo", pimiento: "pimiento", pepino: "pepino", brócoli: "brocoli", espinacas: "espinacas", "patata / papa": "patata",
+  "plátano / banana": "platano", melón: "melon", piña: "pina", pera: "pera", cereza: "cereza", limón: "limon", legumbres: "legumbres", lentejas: "lentejas", garbanzos: "garbanzos",
+  "café con leche": "cafeconleche", "café solo": "cafesolo", "té verde": "teverde", "té negro": "tenegro", manzanilla: "manzanilla", "chocolate caliente": "chocolate", "agua con gas": "aguacongas", "agua sin gas": "aguasingas",
+  "zumo de naranja": "zumonaranja", "zumo de manzana": "zumomanzana", refresco: "refresco", "coca-cola": "cola", "vino tinto": "vinotinto", "vino blanco": "vinoblanco", "vino rosado": "vinorosado", cava: "cava",
+};
 // Lo que cuelga de una percha; lo demás va con cordón o se posa
 const PERCHA = new Set("camiseta camisa blusa jersey chaqueta abrigo americana sudadera chaleco kimono vestido mono pijama albornoz interior chaqueton mangacorta".split(" "));
 const llave = (es) => sinArticulo(String(es).trim().toLowerCase().replace(/\s*\/\s*/g, " / "));
 const de = {
   casa: (es) => CUARTOS[llave(es)] && { nombre: CUARTOS[llave(es)] },
   ropa: (es) => ROPA[llave(es)] && { nombre: ROPA[llave(es)], percha: PERCHA.has(ROPA[llave(es)]) },
-  comida: (es) => piezaDe(llave(es)),
+  comida: (es) => (COMIDA[llave(es)] ? { nombre: COMIDA[llave(es)] } : piezaDe(llave(es))),
 };
 /** { tema, objetos: { palabra: { nombre, … } } } o null */
 export function escenarioDe(cuerpos) {
