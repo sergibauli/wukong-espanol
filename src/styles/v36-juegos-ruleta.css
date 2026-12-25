@@ -1,0 +1,108 @@
+/* v36 · Ruleta de palabras: la feria de los farolillos (pages/juegos/ruleta/Feria.jsx) */
+.rf-feria { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#0a4650, #0b3a42 60%, #041a20); }
+.rf-feria :is(picture, img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; } .rf-feria img { object-fit: cover; object-position: 50% 60%; } .rf-feria picture { transition: opacity 1.6s ease; }
+.jp34-partida[data-juego="ruleta"] { overflow: clip; --luz: #0f5058; --pared: #07303a; --hondo: #03161c; }
+.jp34-partida[data-juego="ruleta"] .jp34-hud { background: linear-gradient(180deg, rgba(2, 20, 26, .86), rgba(2, 20, 26, .55)); }
+.jp34-partida[data-juego="ruleta"] .jp34-hud__marcador { background: rgba(2, 18, 24, .72); }
+.rf-plana { width: 100%; height: 100%; } .rf-plana.es-apagada { filter: brightness(.7); }
+
+/* guirnalda */
+.rf-campo { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; height: 100%; }
+.rf-guirnalda { --l: min(34px, calc((100% - 8px) / var(--n) * .78)); position: relative; z-index: 2; display: flex; justify-content: space-around; box-sizing: border-box; width: 100%; max-width: 1240px; height: 46px; margin: 0 auto; padding: 4px 4px 0; list-style: none; }
+.rf-guirnalda::before { content: ""; position: absolute; left: -2%; right: -2%; top: -12px; height: 26px; border-bottom: 2px solid #d9a03f; border-radius: 0 0 50% 50%; }
+.rf-guirnalda li { position: relative; flex: none; width: var(--l); max-width: 30px; height: 34px; transform: translateY(calc(var(--c) * 9px)); transform-origin: 50% -6px; }
+.rf-guirnalda span { position: absolute; left: 0; right: 0; bottom: 2px; aspect-ratio: 1 / 1.14; background: url("/juegos/ruleta/farol-0.webp") center / 100% 100%; }
+
+.rf-guirnalda .es-encendido span { background-image: url("/juegos/ruleta/farol-1.webp"); filter: drop-shadow(0 0 8px rgba(255, 160, 60, .95)); animation: rf-enciende .7s cubic-bezier(.2, 1.6, .4, 1); }
+.rf-guirnalda .es-rosa span { background-image: url("/juegos/ruleta/farol-2.webp"); filter: drop-shadow(0 0 8px rgba(255, 120, 150, .9)); }
+.rf-guirnalda .es-encendido { animation: rf-mece 3.4s calc(var(--i) * -.6s) ease-in-out infinite alternate; }
+@keyframes rf-enciende { from { transform: scale(.4); filter: brightness(2.4); } }
+@keyframes rf-mece { from { rotate: -5deg; } to { rotate: 5deg; } }
+
+/* la palabra que sube hecha farolillo */
+.rf-vuela { position: fixed; left: 0; top: 0; z-index: 60; max-width: 76vw; padding: 44px 40px 34px; pointer-events: none; font: 800 28px/1.15 "Plus Jakarta Sans", sans-serif; text-align: center; color: #5a1408; background: url("/juegos/ruleta/farol-1.webp") center / 100% 100%; filter: drop-shadow(0 0 26px rgba(255, 168, 66, .9)); }
+
+/* casillas: farolillos de papel colgados, apagados y encendidos */
+.jp34-partida[data-juego="ruleta"] .jp34-casillas { --hueco: 7px; position: relative; padding-top: 12px; }
+.jp34-partida[data-juego="ruleta"] .jp34-casillas::before { content: ""; position: absolute; left: 1%; right: 1%; top: 2px; height: 2px; border-radius: 2px; background: #d9a03f; }
+.jp34-partida[data-juego="ruleta"] .jp34-casilla { position: relative; transform-origin: 50% -10px; }
+.jp34-partida[data-juego="ruleta"] .jp34-casilla::before { content: ""; position: absolute; left: 50%; top: -9px; width: 2px; height: 10px; background: #d9a03f; }
+.jp34-partida[data-juego="ruleta"] .jp34-casilla.is-vista { animation: rf-cuelga 900ms cubic-bezier(.3, .6, .4, 1); }
+.jp34-partida[data-juego="ruleta"] .jp34-casillas[data-estado="bien"] .jp34-casilla { animation: jp34-ola 620ms calc(var(--i) * 55ms + 260ms) cubic-bezier(.3, 0, .3, 1) backwards; }
+@keyframes rf-cuelga { 20% { rotate: 11deg; } 45% { rotate: -8deg; } 70% { rotate: 4deg; } }
+.jp34-partida[data-juego="ruleta"] .jp34-casilla :is(i, b) { border-radius: 0; box-shadow: none; }
+.jp34-partida[data-juego="ruleta"] .jp34-casilla i { background: url("/juegos/ruleta/farol-0.webp") center / 100% 100%; }
+.jp34-partida[data-juego="ruleta"] .jp34-casilla b { color: #4a0d08; background: url("/juegos/ruleta/farol-1.webp") center / 100% 100%; filter: drop-shadow(0 0 10px rgba(255, 160, 60, .8)); }
+.jp34-partida[data-juego="ruleta"] .jp34-casilla.is-dada b { color: #a10f2a; }
+
+/* el teclado es el mostrador de un puesto de la feria, con su toldo */
+.jp34-partida[data-juego="ruleta"] .jp34-teclado { position: relative; padding: 32px 10px 12px; border-radius: 10px 10px 18px 18px; background: repeating-linear-gradient(90deg, rgba(30, 8, 2, .3) 0 2px, transparent 2px 84px), linear-gradient(#8a4a26, #532412); box-shadow: inset 0 0 0 2px #d9a03f, inset 0 40px 34px -10px rgba(255, 176, 80, .5), 0 14px 26px rgba(0, 10, 14, .55); }
+.jp34-partida[data-juego="ruleta"] .jp34-teclado::before { content: ""; position: absolute; left: -9px; right: -9px; top: -16px; height: 44px; background: url("/juegos/ruleta/toldo.webp") center top / auto 100% repeat-x; filter: drop-shadow(0 7px 5px rgba(40, 6, 0, .55)); }
+.jp34-partida[data-juego="ruleta"] .jp34-teclado .is-bien span { color: #5a1408; background: radial-gradient(circle at 50% 60%, #fffbe0, #ffc75c 75%, #f59a3d); box-shadow: 0 2px 0 #9a4a16, 0 0 14px rgba(255, 180, 80, .8); }
+.jp34-partida[data-juego="ruleta"] :is(.jp34-lema) { text-shadow: 0 1px 8px rgba(0, 20, 26, .9); }
+.jp34-partida[data-juego="ruleta"] .jp34-letras__panel > .jp34-acciones { padding: 16px 18px 20px; border-radius: 24px; background: rgba(3, 26, 33, .74); box-shadow: inset 0 0 0 1.5px rgba(255, 214, 130, .38); }
+.jp34-partida[data-juego="ruleta"] .jp34-entra > .jp34-acciones { padding: 14px 16px 16px; }
+.jp34-partida[data-juego="ruleta"] .jp34-mecha { padding: 6px 12px; border-radius: 99px; background: rgba(3, 26, 33, .74); }
+.jp34-partida[data-juego="ruleta"] .jp34-teclado .is-mal span { color: #f3d9b4; background: rgba(38, 12, 4, .78); }
+/* últimos segundos: la feria se apaga y late */
+.rf-poco::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 70% at 50% 50%, transparent, rgba(120, 12, 20, .62)); animation: rf-late 1s ease-in-out infinite; }
+@keyframes rf-late { 50% { opacity: .35; } }
+
+/* suelta final */
+.rf-suelta { position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer; }
+.es-suelta .jp34-letras__panel { opacity: 0; transition: opacity .4s; }
+.rf-suelta__farol { position: absolute; left: calc(26% + var(--a) * 46%); top: 100%; display: grid; justify-items: center; width: max-content; max-width: 46vw; box-sizing: border-box; padding: 34px 28px 26px; translate: -50% 0; text-align: center; color: #4a0d08; background: url("/juegos/ruleta/farol-1.webp") center / 100% 100%; filter: drop-shadow(0 0 22px rgba(255, 160, 60, .75)); animation: rf-sube 5.6s calc(var(--i) * .34s) linear both; }
+.rf-suelta__farol.es-rosa { background-image: url("/juegos/ruleta/farol-2.webp"); }
+.rf-suelta__farol b { font-size: 20px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; } .rf-suelta__farol i { font-size: 15px; font-style: normal; font-weight: 600; }
+.rf-suelta__pie { position: absolute; inset: auto 0 0; z-index: 2; display: grid; justify-items: center; gap: 18px; padding: 90px 16px calc(26px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(3, 22, 28, .94) 42%); text-align: center; }
+.rf-suelta__pie strong { font: 700 clamp(28px, 4.4vw, 50px)/1.15 Cinzel, serif; color: #ffe9b0; } .rf-suelta__pie strong i { display: block; margin-top: 6px; font: 700 .55em/1.3 "PingFang SC", "Noto Sans SC", sans-serif; }
+@keyframes rf-sube { to { transform: translate(18px, -130vh) rotate(3deg); } }
+@media (min-width: 768px) { .rf-suelta__farol { left: calc(14% + var(--b) * 24%); max-width: 32vw; } }
+@media (orientation: landscape) and (max-height: 520px) { .rf-suelta__pie { gap: 8px; padding: 50px 16px 12px; } }
+
+/* resultado, en los colores de la feria */
+body:has(.jp34-partida[data-juego="ruleta"]) .jp34-fin__hoja { background: radial-gradient(90% 42% at 50% 16%, #1a6a70, transparent 76%), linear-gradient(180deg, #0a3b44, #03161c 88%); }
+
+/* entrada */
+.jp34-ante--propia[data-juego="ruleta"] { --hondo: #03161c; }
+.rf-mundo { position: absolute; inset: 0; }
+.rf-mundo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 36%, rgba(3, 26, 33, .84) 52%, #03161c 76%); }
+.rf-mundo__rueda { position: absolute; inset: 14px 0 57%; } .rf-mundo__rueda .jp34-obj { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (min-width: 768px) {
+  .rf-guirnalda { height: 62px; } .rf-guirnalda li { max-width: 36px; height: 46px; } .rf-guirnalda { --l: min(36px, calc((100% - 8px) / var(--n) * .7)); }
+  .rf-vuela { font-size: 40px; padding: 72px 62px 56px; } .rf-suelta__farol { padding: 56px 44px 42px; } .rf-suelta__farol b { font-size: 26px; } .rf-suelta__farol i { font-size: 18px; }
+}
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 520px) {
+  .rf-mundo__rueda { inset: 2% 44% 1% 2%; }
+  .rf-mundo::after { background: linear-gradient(270deg, #03161c 0%, rgba(3, 26, 33, .9) 34%, rgba(3, 26, 33, .3) 52%, transparent 62%); }
+}
+@media (orientation: landscape) and (max-height: 520px) { .rf-guirnalda { height: 30px; padding-top: 0; } .rf-guirnalda li { max-width: 19px; height: 26px; } .jp34-partida[data-juego="ruleta"] .jp34-mecha { padding-block: 1px; } }
+@media (prefers-reduced-motion: reduce) { .rf-guirnalda li, .rf-guirnalda span, .rf-poco::after { animation: none !important; } .rf-suelta__farol { animation: none; top: calc(11% + var(--fila) * 10.5%); padding-block: 20px 14px; } }
+
+/* embarcadero bajo la rueda (pieza de Blender): sigue el tamaño del hueco de la rueda */
+.jp34-partida[data-juego="ruleta"] .jp34-letras__objeto, .rf-mundo__rueda { container-type: size; }
+.jp34-partida[data-juego="ruleta"] .jp34-letras__objeto::before, .rf-mundo__rueda::before {
+  --r: min(134cqw, 122cqh); content: ""; position: absolute; left: 50%; top: calc(50% + min(51cqw, 46.5cqh) - var(--r) * .2255); width: var(--r); aspect-ratio: 1500 / 620; translate: -50% 0; pointer-events: none;
+  background: url("/juegos/ruleta/tarima.webp") center / 100% 100%; filter: drop-shadow(0 18px 16px rgba(0, 12, 16, .55));
+}
+/* la rueda plana solo asoma si la 3D tarda, y se va de golpe */
+:is(.jp34-partida[data-juego="ruleta"], .rf-mundo) .tres:not(.fallo) .tres-alternativa { animation: rf-espera .3s 2.4s both; }
+@keyframes rf-espera { from { opacity: 0; } }
+:is(.jp34-partida[data-juego="ruleta"], .rf-mundo) .tres.listo .tres-lienzo { animation: rf-llega .6s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes rf-llega { from { opacity: 0; transform: scale(.94); } }
+.jp34-partida[data-juego="ruleta"] .jp34-letras__panel { position: relative; z-index: 1; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .rf-suelta__pie { inset: 30% 0 0 58%; align-content: center; padding: 0 16px; background: radial-gradient(closest-side, rgba(3, 22, 28, .92), transparent); } .rf-suelta__pie strong { font-size: 26px; }
+  .rf-suelta__farol { left: calc(18% + var(--b) * 13%); padding: 28px 24px 20px; } .rf-suelta__farol b { font-size: 19px; } .rf-suelta__farol i { font-size: 14px; }
+}
+.jp34-partida[data-juego="ruleta"] .tres.listo .tres-alternativa, .rf-mundo .tres.listo .tres-alternativa { transition: none; }
+@media (max-width: 767px) { .jp34-partida[data-juego="ruleta"] .jp34-teclado { margin-inline: -4px; padding: 28px 7px 8px; } .jp34-partida[data-juego="ruleta"] .jp34-letras__panel { gap: 9px; } .jp34-partida[data-juego="ruleta"] .jp34-entra > .jp34-teclado { margin-top: 6px; } }
+@media (max-height: 700px) { .jp34-partida[data-juego="ruleta"] .jp34-teclado { padding: 18px 7px 6px; } .jp34-partida[data-juego="ruleta"] .jp34-teclado::before { height: 28px; top: -10px; } }
+@media (orientation: landscape) and (max-height: 520px) { .jp34-partida[data-juego="ruleta"] .jp34-teclado { padding: 10px 7px 3px; margin-top: 0; } .jp34-partida[data-juego="ruleta"] .jp34-casillas { padding-top: 6px; } .jp34-partida[data-juego="ruleta"] .jp34-letras__panel { gap: 5px; } .jp34-partida[data-juego="ruleta"] .jp34-entra > .jp34-teclado { margin-top: 2px; } .rf-suelta__farol { left: calc(14% + var(--b) * 11%); } }
+.es-suelta .rf-guirnalda { opacity: 0; translate: 0 -30px; transition: opacity .6s, translate .6s; }
+.es-suelta .jp34-letras__objeto { opacity: 0; transform: translateY(12%) scale(.92); transition: opacity .9s, transform .9s; }
+.rf-suelta__farol b { overflow-wrap: break-word; }
+@media (orientation: landscape) and (max-height: 520px) { .rf-vuela { padding: 40px 38px 30px; font-size: 26px; } }
+body:has(.jp34-partida[data-juego="ruleta"]) .jp34-fin .tres.listo .tres-alternativa { transition: none; }
+.rf-suelta__pie { background: linear-gradient(transparent, rgba(3, 22, 28, .97) 34%); }
+@media (orientation: landscape) and (max-height: 520px) { .rf-suelta__pie { background: radial-gradient(closest-side, rgba(3, 22, 28, .97) 60%, transparent); } }
