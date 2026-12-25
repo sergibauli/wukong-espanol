@@ -58,7 +58,7 @@
 
 /* Velo tras los mandos, para que se lean sobre el palacio */
 .pdl-patio::after { content: ""; position: absolute; inset: 0; opacity: 1; transition: opacity .8s; background: linear-gradient(90deg, rgba(14, 7, 32, .85), rgba(14, 7, 32, .6) 30%, transparent 56%); }
-.pdl-patio[data-cerca="1"]::after { opacity: 0; }
+.pdl-patio[data-velo="0"]::after { opacity: 0; }
 @media (max-width: 1023px) { .pdl-patio::after { background: linear-gradient(transparent 14%, rgba(14, 7, 32, .82) 52%); } }
 
 /* ---------- Mesa de laca ---------- */
@@ -192,6 +192,38 @@
 @keyframes pdl-asoma { 0% { transform: translate(-30%, 78%) rotate(-34deg) scale(.7); } 34% { transform: translate(0, 0) rotate(3deg) scale(1.04); } 60% { transform: rotate(-1deg); } 100% { transform: translate(26%, -36%) rotate(12deg) scale(1.12); } }
 @keyframes pdl-se-va { 0% { opacity: 0; } 14%, 66% { opacity: 1; } 100% { opacity: 0; } }
 
+/* ---------- Faroles: la meta de la partida ---------- */
+.pdl-faroles { grid-column: 1 / -1; order: 4; display: flex; justify-self: center; justify-content: center; gap: clamp(8px, 1.2vw, 14px); padding: 4px 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--hilo); }
+.pdl-faroles i { width: 18px; height: 24px; background: center / contain no-repeat; filter: brightness(.55) saturate(.25); transition: filter .5s .62s; }
+.pdl-faroles i.es-viva { filter: drop-shadow(0 0 7px #ff9a3c) brightness(1.12); animation: pdl-prende .7s .62s backwards; }
+@keyframes pdl-prende { 0% { transform: none; filter: brightness(.32) saturate(.35); } 40% { transform: scale(1.7); filter: brightness(1.7) drop-shadow(0 0 16px #ffc75e); } }
+.pdl-luz { position: fixed; z-index: 9996; width: 18px; height: 18px; margin: -9px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 18%, #ffd878 42%, rgba(255, 150, 50, 0) 72%); box-shadow: 0 0 26px 9px rgba(255, 180, 70, .6); }
+
+/* Puntos en vivo sobre la palabra */
+.pdl-globo { position: absolute; z-index: 7; left: 72%; bottom: 74%; min-width: 34px; padding: 3px 8px; border-radius: 999px 999px 999px 4px; background: linear-gradient(180deg, #2fbf83, #075038); border: 1.5px solid #ffe08a; color: #fff; font: 800 15px/1.15 var(--pdl-serif); text-align: center; box-shadow: 0 5px 12px rgba(0, 0, 0, .55); pointer-events: none; animation: pdl-brota .32s cubic-bezier(.3, 1.7, .5, 1) both; }
+.pdl-globo.es-izq { left: auto; right: 72%; border-radius: 999px 999px 4px 999px; }
+.pdl-celda:has(.pdl-globo) { z-index: 7; }
+@keyframes pdl-brota { 0% { transform: scale(.3); opacity: 0; } }
+
+/* ---------- Gala: el tablero se retira y el palacio arde entero ---------- */
+.pdl-raiz.is-gala > *:not(.pdl-polvo) { opacity: 0; pointer-events: none; transition: opacity .6s, transform 1s cubic-bezier(.5, 0, .8, .4); }
+.pdl-raiz.is-gala .pdl-mesa > *, .pdl-raiz.is-gala .pdl-centro > * { opacity: 0; pointer-events: none; transition: opacity .6s; }
+.pdl-raiz.is-gala > .pdl-mesa { transform: translateY(40vh) scale(.86); }
+@media (min-aspect-ratio: 1/1) { body:has(.pdl-raiz.is-gala) .ah-suelta .ah-farol { left: calc(8vw + var(--xp) * 86vw - var(--a) / 2); } }
+@media (max-aspect-ratio: 1/1) {
+  body:has(.pdl-raiz.is-gala) .ah-suelta { --a: min(29vw, 17vh); }
+  body:has(.pdl-raiz.is-gala) .ah-suelta .ah-farol { left: calc(18vw - var(--a) / 2); --y: .28 !important; }
+  body:has(.pdl-raiz.is-gala) .ah-suelta .ah-farol:nth-child(3n + 2) { left: calc(50vw - var(--a) / 2); --y: .16 !important; }
+  body:has(.pdl-raiz.is-gala) .ah-suelta .ah-farol:nth-child(3n) { left: calc(82vw - var(--a) / 2); --y: .36 !important; }
+  body:has(.pdl-raiz.is-gala) .ah-suelta .ah-farol:nth-child(n + 4) { --y: .86 !important; }
+  body:has(.pdl-raiz.is-gala) .ah-suelta .ah-farol:nth-child(n + 7) { --y: 1.36 !important; }
+  body:has(.pdl-raiz.is-gala) .ah-suelta .ah-farol:nth-child(5) { --y: .7 !important; }
+}
+body:has(.pdl-raiz.is-gala) .ah-suelta { background: linear-gradient(rgba(12, 6, 30, .3), transparent 30% 70%, rgba(12, 6, 30, .35)); }
+.pdl-gala { position: fixed; inset: auto 0 9%; z-index: 1151; margin: 0; pointer-events: none; text-align: center; font: 800 clamp(30px, 5vw, 66px)/1.1 "Source Serif 4", "Songti SC", Georgia, serif; color: #ffe39a; text-shadow: 0 3px 0 #5c2a05, 0 0 34px rgba(255, 170, 60, .95), 0 4px 22px #12061f; animation: pdl-gala 1.1s 1.5s cubic-bezier(.2, .9, .3, 1) backwards; }
+.pdl-gala span { display: block; margin-top: 6px; font: 400 .62em/1.1 STKaiti, KaiTi, serif; color: #fff4d8; }
+@keyframes pdl-gala { 0% { transform: translateY(40px) scale(.8); opacity: 0; filter: blur(8px); } }
+
 /* ---------- Avisos y final ---------- */
 .pdl-modal { background: rgba(8, 6, 24, .62); }
 .pdl-modal--fin { background: radial-gradient(90% 70% at 50% 55%, rgba(8, 6, 24, .78), rgba(8, 6, 24, .15)); backdrop-filter: none; }
@@ -228,6 +260,10 @@
   .pdl-tablero, .pdl-tablero.is-mono { padding: 9px; box-shadow: inset 0 0 0 3px #2a0509, inset 0 0 0 4px #e2b255, 0 7px 0 #35060d, 0 9px 0 #c08a2c, 0 12px 0 #1a0306, 0 26px 34px rgba(0, 0, 0, .6); }
   .pdl-rejilla { gap: 1px; }
   .pdl-previa, .pdl-previa small { font-size: 13px; }
+  .pdl-marcador { grid-template-columns: .82fr auto 1.18fr; }
+  .pdl-jugador--mono .pdl-jugador__nombre, .pdl-jugador--mono small { white-space: nowrap; }
+  .pdl-jugador__cara { width: 28px; height: 32px; }
+  .pdl-faroles { padding: 2px 14px; } .pdl-faroles i { height: 21px; }
   .pdl-jugador__nombre { font-size: 13px; }
   /* La barra de la app ya trae «Atrás» y el nombre: aquí, reglas y sonido al final */
   .pdl-raiz--juego { display: flex; flex-direction: column; padding-top: 8px; }
