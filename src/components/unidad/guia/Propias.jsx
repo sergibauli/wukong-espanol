@@ -189,13 +189,14 @@ export function ActoLugar({ acto }) {
   const [antes, setAntes] = React.useState(null);
   const decir = useVoz();
   const partes = ([id, es]) => (id === "entre" ? [es, "los armarios"] : [`${es}el`, "armario"]);
+  const quien = ([id]) => (id === "alrededor" ? "Los melocotones están" : "El melocotón está");
   const s = sitios[k];
   const ir = (i) => {
     if (i === k) return;
     setAntes(s[0]);
     setK(i);
     suena("salto");
-    decir(`El melocotón está ${partes(sitios[i]).join(" ")}.`, 420);
+    decir(`${quien(sitios[i])} ${partes(sitios[i]).join(" ")}.`, 420);
   };
   const [donde, que] = partes(s);
   return (
@@ -203,11 +204,11 @@ export function ActoLugar({ acto }) {
       <div className="un38g-escena">
         <div className="un38g-lugar">
           {antes && <Img n={`lugar-${antes}`} key={`a${k}`} data-sale="" loading="eager" />}
-          <Img n={`lugar-${s[0]}`} key={k} alt={`Un melocotón ${donde} ${que}`} loading="eager" />
+          <Img n={`lugar-${s[0]}`} key={k} alt={`${quien(s)} ${donde} ${que}`} loading="eager" />
         </div>
       </div>
       <div className="un38g-frente">
-        <p className="un38g-pista es-grande">El melocotón está…</p>
+        <p className="un38g-pista es-grande">{quien(s)}…</p>
         <div className="un38g-dicho" aria-live="polite">
           <span className="un38g-palabra">
             <Tablilla key={k} k="u">{donde}</Tablilla>
