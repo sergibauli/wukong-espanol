@@ -1,0 +1,25 @@
+# Revisión de diseño (nota mínima 9/10 en cada sección)
+Papel: director de arte muy exigente (apps, videojuegos, webs y tráileres para Douyin). Solo mira y puntúa; no edita.
+Por sección, nota de 0 a 10 en: 1) impacto y acabado 3D/luz, 2) composición y zona segura (250 px arriba, 400 abajo, 140 a la derecha), 3) legibilidad de rótulos y pantalla, 4) movimiento y continuidad entre fotogramas, 5) ¿se entiende en segundos qué hace la sección y cómo se entra?
+La nota de la sección es la MÁS BAJA de las cinco. No se regala el 9: hay que justificarlo con lo que se ve.
+Para cada nota menor de 9: segundo exacto, qué falla y arreglo concreto y realizable.
+Fallo grave (máximo 5): aparece «DELE» o «IA/AI», fotograma vacío o quemado, texto cortado o tapado, dos dragones en el arranque, faroles al inicio, barra de menú con iconos, tablero viejo del Rey Mono, erratas en chino o español.
+Gustos del dueño: espectacular, claro, sin prisas, detalles ampliados, tableta oro y jade, un solo Rey Mono.
+
+| Sección | Segundos |
+|---|---|
+| Gancho | 0–2,8 |
+| Rey Mono | 2,8–7,5 |
+| Presentación | 7,5–13,1 |
+| Ruta y aros | 13,1–17,8 |
+| Unidades A1–B2 | 17,8–34,7 |
+| Lago | 34,7–42,2 |
+| Diálogos | 42,2–49,7 |
+| Pronunciación | 49,7–64,7 |
+| Diccionario | 64,7–81,6 |
+| Exámenes | 81,6–105,9 |
+| Tele | 105,9–112,5 |
+| Juegos: portal, UNO, ruleta, jade, teatro | 112,5–130,7 |
+| Montaña del Rey Mono | 130,7–153,2 |
+| Karts, fichas, pinball | 153,2–161,2 |
+| Todo junto y cierre (precio, QR) | 161,2–174,4 |
