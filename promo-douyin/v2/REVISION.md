@@ -50,3 +50,4 @@ Gustos del dueño: espectacular, claro, sin prisas, detalles ampliados, tableta 
 - 27.ª (vídeo entero, criterio más exigente): 7,1. Se quitan el dragón de jade y el teatro y entran cinco juegos nuevos a pantalla completa.
 - 28.ª: 8,0. Corregido: barra de menú fuera, placa del arco, papeles en espejo, información debajo de los botones de Douyin; tesoros 3D en unidades, presentación en ráfaga, tele ampliada y cierre con el mono y el precio bajo el QR.
 - 29.ª: 8,2 (Rey Mono y Sopa 9; Lago, Diálogos, Diccionario y Cierre 7,5). Corregido: aros por delante del QR, lago oscuro, niveles adelantados al tesoro; pincel y ondas de sonido en exámenes.
+- 30.ª: 8,3, sin fallos que impidan publicar (Unidades y Cierre 8,5; Lago, Diccionario y Exámenes 8). Después: barras de sonido en jade detrás de la tableta y pincel que sigue la última letra.
