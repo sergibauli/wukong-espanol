@@ -22,16 +22,15 @@ const libreFinal = (raiz) => {
   return hoja.width > r.width * 0.8 ? { izq: 14, der: 14, arriba: 12, abajo: r.bottom - hoja.top + 14 } : { izq: 20, der: r.right - hoja.left + 20, arriba: 20, abajo: 20 };
 };
 
-export const TableroMahjong = React.memo(React.forwardRef(function TableroMahjong({ partida, ganadas, fichas, libres, elegida, senaladas, guia, final, hojaFinal, modo, reducido, alPulsar, alPosar }, ref) {
+export const TableroMahjong = React.memo(React.forwardRef(function TableroMahjong({ partida, agua, fichas, libres, elegida, senaladas, guia, final, hojaFinal, modo, reducido, alPulsar, alPosar, alAgua }, ref) {
   const raiz = React.useRef(null), lienzo = React.useRef(null), escena = React.useRef(null);
   const datos = React.useRef({});
   const [plano, setPlano] = React.useState(() => !puede3d());
   const [lista, setLista] = React.useState(false);
   const [cajas, setCajas] = React.useState(null);
-  const [monton, setMonton] = React.useState(null); // móvil: dónde va el contador de piezas de jade
   const [med, setMed] = React.useState(null); // solo versión plana
   const [foco, setFoco] = React.useState(null);
-  datos.current = { fichas, libres, elegida, senaladas, final, hojaFinal, modo, alPosar };
+  datos.current = { fichas, libres, elegida, senaladas, final, hojaFinal, modo, alPosar, alAgua };
 
   React.useImperativeHandle(ref, () => ({
     temblar(ids, error) {
@@ -67,7 +66,7 @@ export const TableroMahjong = React.memo(React.forwardRef(function TableroMahjon
     else {
       Promise.all([import("./escenaMahjong.js"), document.fonts?.load("800 40px 'Plus Jakarta Sans'", "ñáé").catch(() => {})]).then(([{ EscenaMahjong }]) => {
         if (!vivo) return;
-        esc = escena.current = new EscenaMahjong(lienzo.current, { alColocar: (c, m) => { setCajas(c); setMonton(m); }, alPosar: (v) => datos.current.alPosar?.(v) });
+        esc = escena.current = new EscenaMahjong(lienzo.current, { alColocar: setCajas, alPosar: (v) => datos.current.alPosar?.(v), alAgua: (que, x, y, n) => { const r = raiz.current?.getBoundingClientRect(); if (r) datos.current.alAgua?.(que, x + r.left, y + r.top, n); } });
         montar(true);
         setLista(true);
       }).catch((e) => { if (import.meta.env.DEV) console.error(e); if (vivo) { esc?.destruir(); esc = escena.current = null; setPlano(true); } });
@@ -124,6 +123,15 @@ export const TableroMahjong = React.memo(React.forwardRef(function TableroMahjon
     return m;
   }, [plano, cajas, med, fichas]);
   const vivas = fichas.filter((f) => f.vivo);
+  // Sombra de cada ficha sobre el fondo del estanque (solo las que tocan el agua)
+  React.useEffect(() => {
+    if (!sitios) return undefined;
+    const id = setTimeout(() => {
+      const r = raiz.current?.getBoundingClientRect();
+      if (r) agua.current?.orden("ponerFichas", fichas.filter((f) => f.z === 0 && (f.vivo || final)).map((f) => { const c = sitios.get(f.id); return { x: c.x + r.left, y: c.y + r.top, w: c.w, h: c.h }; }));
+    }, final && !reducido ? 900 : 0);
+    return () => clearTimeout(id);
+  }, [sitios, fichas, final, agua, reducido]);
   const conFoco = vivas.some((f) => f.id === foco) ? foco : vivas.find((f) => libres.has(f.id))?.id;
   const enfocar = (id) => { setFoco(id); raiz.current?.querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true }); };
   const alTeclear = (e) => {
@@ -148,7 +156,6 @@ export const TableroMahjong = React.memo(React.forwardRef(function TableroMahjon
   return (
     <div className={`jt34-lienzo jt34-mahjong-mesa${plano ? " es-plano" : ""}${lista ? " esta-lista" : ""}`} ref={raiz} onPointerMove={mirar}>
       {!plano && <canvas ref={lienzo} aria-hidden="true" />}
-      {monton && !final && <p className={`jt34-mahjong-monton${monton.lateral ? " es-lateral" : ""}`} style={{ left: monton.x, top: monton.y }} aria-hidden="true"><b>{ganadas}</b> jade 玉</p>}
       <div role="group" aria-label={`Tablero: ${vivas.length} fichas, ${libres.size} libres · 牌桌：${vivas.length} 张，${libres.size} 张可选`} onKeyDown={alTeclear} onFocus={() => { teniaFoco.current = true; }} onPointerDown={() => { teniaFoco.current = false; }} data-tablero>
         {/* Sin 3D, el final también rehace la disposición en jade */}
         {plano && final && sitios && fichas.map((f) => {

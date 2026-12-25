@@ -1,21 +1,22 @@
-// Fichas del palacio · la mesa 3D: fichas de hueso y jade sobre laca. Todas las fichas son una sola malla instanciada
+// Fichas del palacio · las fichas de hueso y jade, en 3D y sin fondo: flotan sobre el agua de estanque.js. Todas las fichas son una sola malla instanciada
 // (cuerpo) más una por atlas de caras: medio centenar de piezas en 4-6 llamadas de dibujo.
 import {
-  AdditiveBlending, BufferAttribute, Euler, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
-  MeshPhysicalMaterial, MeshStandardMaterial, Object3D, OctahedronGeometry, PlaneGeometry, Quaternion, ShaderChunk, Vector3,
+  AdditiveBlending, BackSide, BufferAttribute, Euler, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
+  MeshPhysicalMaterial, MeshStandardMaterial, Object3D, OctahedronGeometry, PlaneGeometry, PMREMGenerator, Quaternion, Scene, ShaderChunk, SphereGeometry, Vector3,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CURVAS, Mesa3D } from "../mesa3d.js";
-import { azar, laca, losa, oro, texMadera, textura } from "../materiales.js";
-import { GRUESO, huecosBandeja, letraMinima, medirMesa } from "./medidasMesa.js";
+import { azar, laca, losa, oro, textura } from "../materiales.js";
+import { GRUESO, letraMinima, medirMesa } from "./medidasMesa.js";
 import { grabar, grabarGrande, grabarMaqueta } from "./letraFicha.js";
 
 const G = GRUESO, BASE = G * 0.36;
+const HUNDIDA = 0.34; // tamaño de la pieza de jade al entrar en el agua
 const LIBRE = 0.1; // las libres asoman
 const APARTA = 170; // ms que tarda la pieza anterior en quitarse de en medio
-// ms: suben, chocan y se funden · «es» y «zh» = hasta cuándo se queda quieta de frente cada cara · luego vuela a la bandeja
+// ms: suben, chocan y se funden · «es» y «zh» = hasta cuándo se queda quieta de frente cada cara · luego se zambulle
 const FUSION = { sube: 300, choca: 380, funde: 470, es: 770, gira: 940, zh: 1220, fin: 1500 };
-const PENUMBRA = 0.6; // cuánto se oscurece la mesa detrás de la pareja que se funde
+const PENUMBRA = 0.34; // cuánto se oscurece la mesa detrás de la pareja que se funde
 const tramo = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const mezcla = (a, b, k) => a + (b - a) * k;
 const EJE_X = new Vector3(1, 0, 0), EJE_Z = new Vector3(0, 0, 1);
@@ -29,8 +30,8 @@ function cuerpoFicha(r) {
     g.clearGroups();
     return g;
   };
-  const jade = pintar(losa(0.965, r - 0.035, BASE, 0.1, 0.03, 2), [0.03, 0.27, 0.13]);
-  const hueso = pintar(losa(0.965, r - 0.035, G - BASE, 0.1, 0.055, 3), [0.93, 0.88, 0.77]);
+  const jade = pintar(losa(0.965, r - 0.035, BASE, 0.1, 0.03, 2), [0.02, 0.42, 0.24]);
+  const hueso = pintar(losa(0.965, r - 0.035, G - BASE, 0.1, 0.055, 3), [0.96, 0.92, 0.82]);
   hueso.translate(0, BASE, 0);
   const g = mergeGeometries([jade, hueso]);
   jade.dispose();
@@ -41,7 +42,7 @@ function cuerpoFicha(r) {
 // aEstado: x = luz (0 bloqueada, 1 libre) · y = jade (0 hueso, 1 fundida) · z = tinta
 const VERTICE = "attribute vec3 aEstado;\nvarying vec3 vEstado;\nvarying vec3 vSitio;\nvarying float vSemilla;\n";
 const ESTADO = "#include <begin_vertex>\nvEstado = aEstado; vSitio = position; vSemilla = float(gl_InstanceID);";
-const SOMBRA_BLOQUEADA = "vec3(.42,.37,.36)";
+const SOMBRA_BLOQUEADA = "vec3(.47,.58,.60)";
 // Las fichas libres no reciben sombra de sus vecinas: siempre a plena luz
 const LUCES = ShaderChunk.lights_fragment_begin.replace(/getShadow\(([^;]*)\) : 1\.0;/g, "mix( getShadow($1), 1.0, vEstado.x * .92 ) : 1.0;");
 // Veta suave de piedra: ruido en tres escalas, distinta en cada pieza
@@ -110,62 +111,6 @@ function materialCara(mapa, r, filo, halo = false) {
   return m;
 }
 
-/** Tablero de laca bermellón con filetes y nubes de oro incrustados. */
-function texLaca(A, F, zonas) {
-  const lado = 1024, W = A >= F ? lado : Math.round((lado * A) / F), H = A >= F ? Math.round((lado * F) / A) : lado, u = W / A;
-  return textura(W, H, (c) => {
-    const g = c.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, "#8d1220"); g.addColorStop(0.55, "#6c0c18"); g.addColorStop(1, "#4c0710");
-    c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
-    const r = azar(5);
-    // Nubes talladas tono sobre tono
-    c.lineWidth = u * 0.035;
-    c.lineCap = "round";
-    for (let z = 0.7, fila = 0; z < F; z += 1.35, fila++) for (let x = fila % 2 ? 0.3 : 1.4; x < A + 1; x += 2.3) {
-      c.strokeStyle = r() > 0.5 ? "rgba(255,150,110,.10)" : "rgba(20,0,4,.20)";
-      for (const [dx, dy, rad] of [[-0.34, 0, 0.26], [0.06, -0.14, 0.34], [0.46, 0.02, 0.24]]) for (let k = 0; k < 3; k++) {
-        c.beginPath(); c.arc((x + dx) * u, (z + dy) * u, (rad - k * 0.09) * u, Math.PI * 0.95, Math.PI * 2.35); c.stroke();
-      }
-    }
-    for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(255,190,150,${r() * 0.05})`; c.fillRect(r() * W, r() * H, 1.5, 1.5); }
-    // Filete de oro con esquinas en ruyi alrededor del juego
-    for (const { x, z, ancho, fondo } of zonas) {
-      const x0 = (x - ancho / 2 + A / 2) * u, y0 = (z - fondo / 2 + F / 2) * u, w = ancho * u, h = fondo * u, e = Math.min(0.42 * u, w / 4, h / 4);
-      for (const [d, gros, alfa] of [[0, 0.028, 0.85], [0.07 * u, 0.012, 0.6]]) {
-        c.strokeStyle = `rgba(240,190,92,${alfa})`;
-        c.lineWidth = Math.max(1, gros * u);
-        c.beginPath();
-        const a = x0 + d, b = y0 + d, m = x0 + w - d, n = y0 + h - d;
-        c.moveTo(a + e, b); c.lineTo(m - e, b); c.quadraticCurveTo(m - e, b + e, m, b + e);
-        c.lineTo(m, n - e); c.quadraticCurveTo(m - e, n - e, m - e, n);
-        c.lineTo(a + e, n); c.quadraticCurveTo(a + e, n - e, a, n - e);
-        c.lineTo(a, b + e); c.quadraticCurveTo(a + e, b + e, a + e, b);
-        c.stroke();
-      }
-    }
-  });
-}
-
-/** Fondo de la bandeja: laca negra con un hueco marcado en oro por cada pareja que falta. */
-function texBandeja({ ancho, fondo }, { escala, hueco, total, monton }, r) {
-  const u = 1024 / Math.max(ancho, fondo);
-  return textura(Math.round(ancho * u), Math.round(fondo * u), (c, W, H) => {
-    c.fillStyle = "#170a0c";
-    c.fillRect(0, 0, W, H);
-    for (let i = 0; i < (monton ? 0 : total); i++) {
-      const { x, z } = hueco(i), w = escala * 0.9 * u, h = escala * r * 0.93 * u;
-      c.beginPath();
-      c.roundRect(W / 2 + x * u - w / 2, H / 2 + z * u - h / 2, w, h, escala * 0.1 * u);
-      c.fillStyle = "rgba(0,0,0,.45)";
-      c.fill();
-      c.strokeStyle = "rgba(226,176,84,.42)";
-      c.lineWidth = Math.max(1.5, 0.012 * u);
-      c.stroke();
-    }
-  });
-}
-
 const texDestello = () => textura(128, 128, (c, w) => {
   const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
   g.addColorStop(0, "rgba(255,250,225,1)"); g.addColorStop(0.25, "rgba(255,214,120,.75)"); g.addColorStop(1, "rgba(255,180,60,0)");
@@ -173,17 +118,32 @@ const texDestello = () => textura(128, 128, (c, w) => {
   c.fillRect(0, 0, w, w);
 });
 
+/** Cielo abierto para los reflejos de las fichas: claro arriba, verde agua por los lados. */
+function cieloAbierto(renderer) {
+  const s = new Scene(), pm = new PMREMGenerator(renderer), m = (g, c, x = 0, y = 0, z = 0) => { const o = new Mesh(g, new MeshBasicMaterial({ side: BackSide })); o.material.color.setRGB(...c); o.position.set(x, y, z); s.add(o); return o; };
+  m(new SphereGeometry(30, 24, 16), [0.16, 0.3, 0.3]);
+  m(new SphereGeometry(28, 24, 12, 0, 6.3, 0, 1.15), [0.62, 0.78, 0.84]);
+  for (const [w, h, x, y, z, c] of [[11, 6, -9, 14, -7, [6, 5.7, 5]], [3, 16, 15, 7, -2, [2.4, 3, 3.1]]]) { const v = m(new PlaneGeometry(w, h), c, x, y, z); v.material.side = 2; v.lookAt(0, 0, 0); }
+  const rt = pm.fromScene(s, 0.03, 0.1, 80);
+  s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  pm.dispose();
+  return rt;
+}
+
 export class EscenaMahjong {
   /** alColocar(cajas: Map id → {x,y,w,h}, camara movida) para situar los botones HTML; alChocar() en cada fusión */
-  constructor(canvas, { alColocar, alPosar } = {}) {
+  constructor(canvas, { alColocar, alPosar, alAgua } = {}) {
     this.mesa = new Mesa3D(canvas, { alPintar: () => this.colocar() });
-    // Lámpara algo más blanca que la común: el hueso no debe verse amarillo
-    this.mesa.sol.color.set("#fff6ea");
-    this.mesa.sol.intensity = 2.0;
-    this.mesa.foco.color.set("#ffe9cc");
-    this.mesa.foco.intensity = 26;
+    // Sol de jardín: blanco y desde arriba a la izquierda, como el del agua
+    this.mesa.sol.color.set("#fff8ec");
+    this.mesa.sol.intensity = 2.15;
+    this.mesa.foco.intensity = 0;
+    this.cielo = cieloAbierto(this.mesa.renderer);
+    this.mesa.escena.environment = this.cielo.texture;
+    this.mesa.escena.environmentIntensity = 0.55;
     this.alColocar = alColocar;
     this.alPosar = alPosar;
+    this.alAgua = alAgua; // ("hundir" | "surgir" | "abrir", x, y, nº) en px del lienzo
     this.piezas = [];
     this.mesa.alLatir = (dt) => this.sincronizar(dt);
     this.aux = { m: new Matrix4(), q: new Quaternion(), e: new Vector3(), v: new Vector3() };
@@ -202,26 +162,9 @@ export class EscenaMahjong {
     this.mesa.mundo.clear();
   }
 
-  /** Mesa de laca con marco oscuro y, si hay partida, la bandeja donde se posan las piezas de jade. */
-  ponerTablero(A, F, borde, zonas, bandeja, huecos) {
-    const M = this.mesa, g = new Group(), radio = Math.min(0.5, borde * 1.6);
-    const pieza = (geo, mat, y, x = 0, z = 0) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.receiveShadow = true; g.add(m); return m; };
-    const mOro = oro({ roughness: 0.32 }), mNegra = laca("#1d0709", { roughness: 0.62, clearcoat: 0.2, clearcoatRoughness: 0.5, envMapIntensity: 0.16 });
-    const mMadera = new MeshStandardMaterial({ map: texMadera(), roughness: 0.5 });
-    const mSuelo = new MeshPhysicalMaterial({ map: texLaca(A, F, zonas), roughness: 0.82, clearcoat: 0.12, clearcoatRoughness: 0.6, specularIntensity: 0.35, envMapIntensity: 0.12 });
-    pieza(losa(A + borde * 2 + 0.1, F + borde * 2 + 0.1, 0.45, radio + borde, 0.08), mMadera, -0.62);
-    pieza(losa(A + 0.06, F + 0.06, 0.1, radio, 0.01), mSuelo, -0.1);
-    g.add(M.anillo(A, F, radio, borde, 0.26, -0.14, mNegra));
-    g.add(M.anillo(A - 0.02, F - 0.02, radio, Math.min(0.045, borde / 3), 0.16, -0.02, mOro));
-    if (bandeja) {
-      const { x, z, ancho, fondo } = bandeja;
-      pieza(losa(ancho, fondo, 0.02, 0.1, 0.004), laca("#ffffff", { map: texBandeja(bandeja, huecos, this.med.r), roughness: 0.6, clearcoat: 0.3, envMapIntensity: 0.4 }), 0.002, x, z);
-      const aro = M.anillo(ancho - 0.04, fondo - 0.04, 0.1, 0.03, 0.05, 0, mOro);
-      aro.position.set(x, 0, z);
-      g.add(aro);
-    }
-    M.mundo.add(g);
-    const s = M.sol.shadow.camera, m = Math.max(A, F) / 2 + borde + 1.6;
+  /** Luces y sombras ajustadas a la zona de juego. */
+  alumbrar(A, F) {
+    const M = this.mesa, s = M.sol.shadow.camera, m = Math.max(A, F) / 2 + 1.6;
     s.left = -m; s.right = m; s.top = m; s.bottom = -m; s.near = 1; s.far = 34;
     s.updateProjectionMatrix();
     M.foco.angle = Math.min(1, Math.atan(Math.max(A, F) / 2 / 12) * 1.15);
@@ -372,19 +315,15 @@ export class EscenaMahjong {
     let largo = H;
     for (let i = 0; i < 4; i++) {
       this.med = medirMesa(fichas, W, largo);
-      const { ancho: a, fondo: f, borde: b, inclinacion } = this.med;
-      this.vistaTotal = { ancho: a + b * 2 + 0.06, fondo: f + b * 2 + 0.06, inclinacion, alto: 0.12 };
+      const { ancho: a, fondo: f, inclinacion } = this.med;
+      this.vistaTotal = { ancho: a, fondo: f, inclinacion, alto: 0.12 };
       M.encuadrar({ ...this.vistaTotal, libre });
-      const k = H / this.altoEnPantalla(f / 2 + b);
+      const k = H / this.altoEnPantalla(f / 2);
       if (Math.abs(k - 1) < 0.02) break;
       largo *= k;
     }
-    const { ancho, fondo, borde, bandeja, r, centro, cols, filas, chica, margen, lateral } = this.med;
-    const marcoJuego = lateral
-      ? { x: -bandeja.ancho / 2 - margen / 4, z: 0, ancho: ancho - bandeja.ancho - margen * 1.5, fondo: fondo - margen }
-      : { x: 0, z: -bandeja.fondo / 2 - margen / 4, ancho: ancho - margen, fondo: fondo - bandeja.fondo - margen * 1.5 };
-    this.huecos = huecosBandeja(bandeja, r, fichas.length / 2, chica);
-    this.ponerTablero(ancho, fondo, borde, chica ? [] : [marcoJuego], bandeja, this.huecos);
+    const { ancho, fondo, r, centro, filas, chica } = this.med;
+    this.alumbrar(ancho, fondo);
     // Ancho en pantalla de la ficha más lejana → letra mínima en px del lienzo
     const lejos = centro[1] - ((filas - 1) / 2) * r, a = M.aPantalla(centro[0] - 0.5, G, lejos), b = M.aPantalla(centro[0] + 0.5, G, lejos);
     this.pxFicha = b.x - a.x;
@@ -410,7 +349,7 @@ export class EscenaMahjong {
       p.fid = f.id;
       p.viva = f.vivo;
     });
-    // Parejas ya retiradas (al girar la pantalla): a la bandeja, sin animación
+    // Parejas ya retiradas (al girar la pantalla): ya están bajo el agua
     const retiradas = fichas.filter((f) => !f.vivo), vistas = new Set();
     for (const f of retiradas) {
       if (vistas.has(f.id)) continue;
@@ -418,7 +357,7 @@ export class EscenaMahjong {
       if (!o) break;
       vistas.add(f.id).add(o.id);
       const [A, B] = f.lado === "a" ? [f, o] : [o, f];
-      this.enBandeja(this.pieza(A.id), this.pieza(B.id));
+      this.bajoElAgua(this.pieza(A.id), this.pieza(B.id));
     }
     this.situar(libres, null, [], true);
     if (reparto && !M.quieto) this.repartir();
@@ -486,21 +425,36 @@ export class EscenaMahjong {
     }
   }
 
-  /** Sitio de la pieza ganada nº i: hueco de la bandeja o, en el móvil, columnas de cinco como un montón de monedas. */
-  sitioJade(i) {
-    const { escala, gr, hueco } = this.huecos, h = hueco(i), b = this.med.bandeja;
-    return new Vector3(b.x + h.x, 0.03 + G * gr * escala * (1 + 2 * (h.piso || 0)), b.z + h.z);
+  /** Agua libre donde se zambulle una pieza: lejos de las fichas que quedan y cerca del centro. En px del lienzo. */
+  aguaLibre() {
+    const M = this.mesa, l = this.libre, x0 = l.izq || 0, x1 = M.w - (l.der || 0), y0 = l.arriba || 0, y1 = M.h - (l.abajo || 0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const vivas = this.piezas.filter((p) => p.viva).map((p) => this.cajas?.get(p.fid)).filter(Boolean), lado = Math.min(70, this.pxFicha * 0.8);
+    let mejor = null;
+    for (let i = 0; i < 70; i++) {
+      const x = x0 + 14 + Math.random() * (x1 - x0 - 28), y = y0 + 14 + Math.random() * (y1 - y0 - 28);
+      let hueco = lado;
+      for (const c of vivas) hueco = Math.min(hueco, Math.hypot(Math.max(c.x - x, 0, x - c.x - c.w), Math.max(c.y - y, 0, y - c.y - c.h)));
+      const nota = hueco * 3 - Math.hypot(x - cx, y - cy) * 0.35;
+      if (!mejor || nota > mejor.nota) mejor = { x, y, nota };
+    }
+    return mejor;
   }
 
-  enBandeja(A, B) {
-    const { escala, gr } = this.huecos, sitio = this.sitioJade(this.ganadas.length);
+  bajoElAgua(A, B) {
     this.ganadas.push([A, B]);
     for (const p of [A, B]) {
-      Object.assign(p, { viva: false, ocupada: false, metaJade: 1, jade: 1, metaTinta: 0, tinta: 0, metaGr: gr, gr, luz: 1, metaLuz: 1, meta: null });
-      p.position.copy(sitio);
-      p.rotation.set(0, 0, p === B ? Math.PI : 0);
-      p.scale.setScalar(escala);
+      Object.assign(p, { viva: false, ocupada: false, vista: false, lupa: -1, metaJade: 1, jade: 1, metaTinta: 0, tinta: 0, metaGr: 0.5, gr: 0.5, luz: 1, metaLuz: 1, meta: null });
+      p.position.copy(p.reposo).setY(-1);
+      p.scale.setScalar(HUNDIDA);
     }
+  }
+
+  /** La pieza toca el agua: desaparece bajo la superficie y el estanque hace el resto. */
+  hundir(vuelo) {
+    if (vuelo.hundida) return;
+    vuelo.hundida = true;
+    for (const p of vuelo.piezas) { if (p.sec === vuelo.sec) Object.assign(p, { vista: false, ocupada: false, lupa: -1 }); }
+    this.alAgua?.("hundir", vuelo.agua.x, vuelo.agua.y, vuelo.num);
   }
 
   /** Punto del mundo a la altura y que se ve en (sx, sy) px del lienzo. */
@@ -533,11 +487,12 @@ export class EscenaMahjong {
     }
   }
 
-  /** La pieza que aún estaba en el aire se va deprisa a la bandeja: nunca hay dos grandes a la vez. */
-  apartar({ piezas, fin, vuelta }) {
-    const { escala, gr } = this.huecos;
-    const de = piezas.map((p, i) => ({ p, pos: p.position.clone(), q: p.quaternion.clone(), e: p.scale.x, sec: ++p.sec, meta: new Quaternion().setFromAxisAngle(EJE_Z, !!i !== !!vuelta ? Math.PI : 0) }));
-    for (const p of piezas) Object.assign(p, { lupa: -1, metaJade: 1, jade: 1, metaTinta: 0, metaGr: gr, metaLuz: 1 });
+  /** La pieza que aún estaba en el aire se zambulle deprisa: nunca hay dos grandes a la vez. */
+  apartar(vuelo) {
+    const { piezas, fin, vuelta } = vuelo;
+    vuelo.sec = piezas[0].sec + 1;
+    const de = piezas.map((p, i) => ({ p, pos: p.position.clone(), q: p.quaternion.clone(), e: p.scale.x, sec: (p.sec = vuelo.sec), meta: new Quaternion().setFromAxisAngle(EJE_Z, !!i !== !!vuelta ? Math.PI : 0) }));
+    for (const p of piezas) Object.assign(p, { lupa: -1, metaJade: 1, jade: 1, metaTinta: 0, metaGr: 0.5, metaLuz: 1 });
     this.mesa.paso(APARTA, (t) => {
       const k = CURVAS.sale(t);
       for (const { p, pos, q, e, sec, meta } of de) {
@@ -545,28 +500,26 @@ export class EscenaMahjong {
         p.position.lerpVectors(pos, fin, k);
         p.position.y = mezcla(pos.y, fin.y, t * t * t);
         p.quaternion.slerpQuaternions(q, meta, k);
-        p.scale.setScalar(mezcla(e, escala, k));
-        if (t < 1) this.contener(p);
-        if (t >= 1) p.ocupada = false;
+        p.scale.setScalar(mezcla(e, HUNDIDA, k));
       }
+      if (t >= 1) this.hundir(vuelo);
     });
   }
 
   /**
    * El momento del juego, en el centro y con la mesa en penumbra: las dos fichas suben y chocan, el jade avanza desde el canto
-   * alrededor del español, la pieza se vuelve, enseña el chino y se posa en la bandeja. No bloquea: si el alumno ya ha cogido
+   * alrededor del español, la pieza se vuelve, enseña el chino y se zambulle: ahí nace una carpa. No bloquea: si el alumno ya ha cogido
    * otra ficha, la mesa se aclara; si hace otra pareja, esta pieza se va deprisa (apartar).
    */
   fundir(idA, idB) {
     const M = this.mesa, A = this.pieza(idA), B = this.pieza(idB);
     for (const m of [...M.movs]) if (m.obj === A || m.obj === B) { M.movs.delete(m); m.ok(false); }
-    if (M.quieto) { this.enBandeja(A, B); M.pedir(); return; }
+    if (M.quieto) { A.viva = B.viva = false; const a = this.aguaLibre(); this.bajoElAgua(A, B); this.alAgua?.("hundir", a.x, a.y, this.ganadas.length); M.pedir(); return; }
     if (this.enVuelo) this.apartar(this.enVuelo);
-    const de = [A, B].map((p) => ({ p, pos: p.position.clone(), q: p.quaternion.clone(), sec: ++p.sec }));
-    const { escala, gr } = this.huecos, fin = this.sitioJade(this.ganadas.length);
+    const sec = Math.max(A.sec, B.sec) + 1, de = [A, B].map((p) => ({ p, pos: p.position.clone(), q: p.quaternion.clone(), sec: (p.sec = sec) }));
     this.ganadas.push([A, B]);
-    const vuelo = (this.enVuelo = { piezas: [A, B], fin });
     for (const p of [A, B]) Object.assign(p, { viva: false, ocupada: true, metaLuz: 1, meta: null });
+    const agua = this.aguaLibre(), fin = this.enAltura(agua.x, agua.y, -0.25), vuelo = (this.enVuelo = { piezas: [A, B], fin, agua, sec, num: this.ganadas.length });
     const frente = new Quaternion().setFromAxisAngle(EJE_X, M.cam.inc), gira = new Quaternion();
     const { medio, grande, sola } = this.encuentro();
     this.ampliar([A, B]);
@@ -599,17 +552,16 @@ export class EscenaMahjong {
           p.position.lerpVectors(medio, fin, k5);
           p.position.y = mezcla(medio.y, fin.y, k5 * k5 * k5); // pasa por encima de las pilas y baja al llegar
           p.quaternion.slerpQuaternions(frente, new Quaternion(), k5).multiply(giro(i, 1));
-          p.scale.setScalar(mezcla(sola, escala, CURVAS.sale(k5)));
+          p.scale.setScalar(mezcla(sola, HUNDIDA, k5));
           p.metaTinta = k5 > 0.3 ? 0 : 1;
-          p.metaGr = mezcla(0.5, gr, k5);
+          p.metaGr = 0.5;
         }
         if (t < 1) this.contener(p);
       });
     }).then(() => {
       if (this.enVuelo === vuelo) { this.enVuelo = null; this.penumbra = 0; }
       if (!seguimos() || !A.metaJade) return;
-      for (const p of [A, B]) { p.ocupada = false; p.lupa = -1; p.metaGr = gr; p.position.copy(fin); p.rotation.set(0, 0, p === A ? Math.PI : 0); p.scale.setScalar(escala); }
-      this.alPosar?.(0.5);
+      this.hundir(vuelo);
       M.pedir();
     });
   }
@@ -659,7 +611,8 @@ export class EscenaMahjong {
     ids.forEach((id, i) => {
       const p = this.pieza(id);
       p.sec++;
-      Object.assign(p, { lupa: -1, viva: true, ocupada: true, metaJade: 0, metaTinta: 1, metaGr: 1, metaLuz: libres.has(id) ? 1 : 0 });
+      if (!p.vista) { p.position.set(p.reposo.x, -0.6, p.reposo.z); if (!i) { const c = this.cajas?.get(id); if (c) this.alAgua?.("surgir", c.x + c.w / 2, c.y + c.h / 2); } }
+      Object.assign(p, { lupa: -1, vista: true, viva: true, ocupada: true, metaJade: 0, metaTinta: 1, metaGr: 1, metaLuz: libres.has(id) ? 1 : 0 });
       const y = this.altura(p);
       p.meta = { y, rx: 0 };
       this.mesa.mover(p, { x: p.reposo.x, y, z: p.reposo.z, rx: 0, ry: 0, rz: 0, e: 1 }, { ms: 460, alto: 2.2, retraso: i * 60 }).then((ok) => { if (ok) { p.ocupada = false; this.alPosar?.(0.5); } });
@@ -690,26 +643,23 @@ export class EscenaMahjong {
     });
   }
 
-  /** Mesa vacía: las piezas de jade dejan la bandeja y caen, cada una en vertical sobre su sitio, capa a capa: ninguna se cruza. */
+  /** Agua vacía: las piezas de jade salen del fondo del estanque, del centro hacia fuera y capa a capa, y rehacen la figura. */
   formar() {
-    const M = this.mesa, b = this.med.bandeja, lejos = (p) => Math.hypot(p.reposo.x - b.x, p.reposo.z - b.z);
-    const orden = [...this.piezas].sort((p, q) => p.reposo.y - q.reposo.y || lejos(p) - lejos(q)), paso = Math.min(30, 1100 / orden.length);
+    const M = this.mesa, [cx, cz] = this.med.centro, lejos = (p) => Math.hypot(p.reposo.x - cx, p.reposo.z - cz);
+    const orden = [...this.piezas].sort((p, q) => p.reposo.y - q.reposo.y || lejos(p) - lejos(q)), paso = Math.min(34, 1300 / orden.length);
     this.formada = true;
     this.enVuelo = null;
     this.penumbra = 0;
-    for (const p of this.piezas) p.lupa = -1;
     this.situar(new Set(), null, []);
     orden.forEach((p, i) => {
-      const sec = ++p.sec;
-      p.metaJade = 1;
-      M.mover(p, { y: p.position.y + 0.3, e: 0.02 }, { ms: 150, retraso: i * paso }).then((ok) => {
-        if (!ok || p.sec !== sec) return;
-        Object.assign(p, { metaTinta: 1, tinta: 1, metaGr: 1, gr: 1, metaLuz: 1 });
-        p.position.set(p.reposo.x, p.reposo.y + 1.7, p.reposo.z);
-        p.rotation.set(0, 0, 0);
-        p.scale.setScalar(M.quieto ? 1 : 0.35);
-        M.mover(p, { ...p.reposo, rx: 0, ry: 0, rz: 0, e: 1 }, { ms: 360, curva: "suave" }).then((bien) => { if (bien && i % 5 === 0) this.alPosar?.(0.4); });
-      });
+      const abajo = p.reposo.y < 0.01;
+      p.sec++;
+      Object.assign(p, { lupa: -1, vista: M.quieto, metaJade: 1, jade: 1, metaTinta: 1, tinta: 1, metaGr: 1, gr: 1, metaLuz: 1, luz: 1 });
+      p.position.set(p.reposo.x, abajo ? -1.1 : p.reposo.y + 2.4, p.reposo.z);
+      p.rotation.set(0, 0, 0);
+      p.scale.setScalar(M.quieto ? 1 : 0.3);
+      M.paso(1, () => { p.vista = true; const c = abajo && i % 2 === 0 && this.cajas?.get(p.fid); if (c) this.alAgua?.("surgir", c.x + c.w / 2, c.y + c.h / 2, 0.35); }, i * paso);
+      M.mover(p, { ...p.reposo, rx: 0, ry: 0, rz: 0, e: 1 }, { ms: 460, retraso: i * paso, curva: abajo ? "rebote" : "suave" }).then((bien) => { if (bien && i % 5 === 0) this.alPosar?.(0.4); });
     });
   }
 
@@ -745,9 +695,7 @@ export class EscenaMahjong {
       cajas.set(p.fid, { x: x0, y: y0, w: Math.max(...xs) - x0, h: Math.max(...ys) - y0 });
     }
     this.cajas = cajas;
-    // Extremo libre de la bandeja del móvil: ahí va el contador del montoncito
-    const b = this.med.bandeja, fin = this.huecos.monton && this.mesa.aPantalla(b.x + (this.med.lateral ? 0 : b.ancho / 2), 0, b.z + (this.med.lateral ? b.fondo / 2 : 0));
-    this.alColocar(cajas, fin && { x: fin.x, y: fin.y, lateral: this.med.lateral });
+    this.alColocar(cajas);
   }
 
   // ---------------------------------------------------------------- Maqueta de la entrada
@@ -763,17 +711,14 @@ export class EscenaMahjong {
       this.forma = forma;
       this.A = forma >= 1 ? 7.6 * Math.sqrt(forma) : 7.6;
       this.F = this.A / forma;
-      const aire = Math.min(14, M.w * 0.03);
-      for (let i = 0; i < 4; i++) {
-        M.encuadrar({ ancho: this.A + 0.75, fondo: this.F + 0.75, inclinacion: forma >= 1 ? 27 : 34, alto: 0.3, libre: { arriba: aire, abajo: aire * 1.6, izq: aire, der: aire } });
-        this.F = Math.min(this.A * (forma >= 1 ? 0.74 : 1.7), this.F * ((M.h - aire * 2.6) / this.altoEnPantalla(this.F / 2 + 0.37)));
-      }
-      this.ponerTablero(this.A, this.F, 0.3, [{ x: 0, z: 0, ancho: this.A - 0.4, fondo: this.F - 0.4 }]);
-      M.encuadrar({ ancho: this.A + 0.75, fondo: this.F + 0.75, inclinacion: forma >= 1 ? 27 : 34, alto: 0.3, libre: { arriba: aire, abajo: aire * 1.6, izq: aire, der: aire } });
+      const aire = Math.min(14, M.w * 0.03), libre = { arriba: aire + 30, abajo: aire, izq: aire, der: aire }, vista = () => M.encuadrar({ ancho: this.A, fondo: this.F, inclinacion: forma >= 1 ? 24 : 28, alto: 0.3, libre });
+      for (let i = 0; i < 4; i++) { vista(); this.F = Math.min(this.A * (forma >= 1 ? 0.74 : 1.7), this.F * ((M.h - aire * 2 - 30) / this.altoEnPantalla(this.F / 2))); }
+      this.alumbrar(this.A, this.F);
+      vista();
       this.ponerFichas(48, r, 128, grabarMaqueta);
       nueva = true;
     }
-    const e = Math.min((this.A - 0.9) / cols, (this.F - 0.9) / (filas * r + 0.3), 1.6);
+    const e = Math.min((this.A - 0.9) / cols, (this.F - 0.7) / (filas * r + 0.3), 1.7);
     this.piezas.forEach((p, i) => {
       const s = posiciones[i];
       const meta = s
@@ -786,5 +731,5 @@ export class EscenaMahjong {
   }
 
   mirar(x, y) { this.mesa.mirar(x, y); }
-  destruir() { this.vaciar(); this.cuerpo = null; this.mesa.destruir(); }
+  destruir() { this.vaciar(); this.cuerpo = null; this.cielo.dispose(); this.mesa.destruir(); }
 }
