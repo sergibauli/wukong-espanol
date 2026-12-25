@@ -35,3 +35,4 @@ Gustos del dueño: espectacular, claro, sin prisas, detalles ampliados, tableta 
 - 7.ª: once secciones con 9; Lago, Exámenes y Juegos 8; Montaña 5 (el título tapaba la cuenta de pasos). Corregido: título de los saltos en la hierba, pregunta recortada justo, isla fundida con las nubes, teatro regrabado hasta «¡Guion perfecto!», farol «nieto» entero, frases del oral en granate y nombres del lago junto a su torre.
 - 8.ª: diez secciones con 9; Lago, Exámenes, Tele, Juegos y Montaña 8; ningún fallo grave. Corregido: remate del lago, textos cortados por el marco en exámenes y tele, tableta de jade apaisada (sin hueco vacío), dado y pregunta sin roces y nubes delante del borde de la hierba.
 - 9.ª: catorce secciones con 9 y Montaña 8, por la franja de nubes que no llegaba al borde inferior (143,8–147,9). Corregido.
+- 10.ª (solo Montaña): 8, porque la franja de nubes parecía mármol a tamaño completo. Cambiada por las nubes pintadas del fondo, en dos capas con movimiento.
