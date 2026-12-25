@@ -46,21 +46,29 @@
 .un38p-figura { position: relative; top: calc(var(--pie, 0) * 100%); width: min(100%, calc(var(--h) - var(--w) * .5)); aspect-ratio: 1; transform-style: preserve-3d; filter: drop-shadow(0 10px 8px rgba(40, 16, 0, .42)); }
 .un38p-figura > :is(img, .un38p-tira) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .un34u .un38p-figura img { max-width: none; object-fit: contain; }
-.un38p-tira { visibility: hidden; background-size: 600% 600%; }
+.un38p-tira { visibility: hidden; }
 .un38p-figura[data-gira="1"] > img { visibility: hidden; }
 .un38p-figura[data-gira="1"] > .un38p-tira { visibility: visible; }
 .un38p-vapor { position: absolute; left: 38%; top: 2%; width: 30%; height: 34%; }
 .un38p-vapor i { position: absolute; bottom: 0; left: calc(var(--k, 0) * 34%); width: 34%; height: 90%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, .75), transparent); opacity: 0; animation: un38p-vapor 3.4s ease-in-out calc(var(--k, 0) * -1.15s) infinite; }
 .un38p-vapor i:nth-child(2) { --k: 1; } .un38p-vapor i:nth-child(3) { --k: 2; }
 @keyframes un38p-vapor { 0% { transform: translateY(30%) scale(.5, .4); opacity: 0; } 35% { opacity: .85; } 100% { transform: translate(14%, -55%) scale(1.15, 1.2); opacity: 0; } }
-/* Tipo de barro: un cubo de verdad con la inicial, para las palabras sin objeto */
-.un38p-tipo { --c: calc(var(--w) * .42); position: relative; width: var(--c); height: var(--c); margin-bottom: 12%; transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(-24deg); }
-.un38p-tipo i[data-c] { position: absolute; inset: 0; display: grid; place-items: center; font: 700 calc(var(--c) * .72)/1 "Source Serif 4", Georgia, serif; color: #8f0c21; text-shadow: 0 2px 0 #fff3cf, 0 -1px 0 rgba(70, 8, 16, .65); background: radial-gradient(circle at 34% 26%, #fffaf0, #f6e0ac 58%, #dcb56c); box-shadow: inset 0 0 0 3px #d9a441, inset 0 0 0 7px rgba(255, 247, 222, .8), inset 0 0 22px rgba(120, 66, 12, .4); backface-visibility: hidden; }
-.un38p-tipo [data-c="f"] { transform: translateZ(calc(var(--c) / 2)); }
-.un38p-tipo [data-c="d"] { transform: rotateY(90deg) translateZ(calc(var(--c) / 2)); filter: brightness(.82); }
-.un38p-tipo [data-c="a"] { transform: rotateY(180deg) translateZ(calc(var(--c) / 2)); }
-.un38p-tipo [data-c="i"] { transform: rotateY(-90deg) translateZ(calc(var(--c) / 2)); filter: brightness(.9); }
-.un38p-tipo [data-c="s"] { transform: rotateX(90deg) translateZ(calc(var(--c) / 2)); filter: brightness(1.08); }
+/* Palabra compuesta: listones de tipos de barro, uno por renglón. --n letras del renglón más largo, --f renglones, --t lado de un tipo */
+.un38p-objeto[data-tipos] { place-items: center; }
+.un38p-objeto[data-tipos] > .un38p-plato { opacity: .55; }
+.un38p-tipos { --t: min(calc(var(--w) * .74 / var(--n)), calc((var(--h) - var(--w) * .62) / var(--f) / 1.42), calc(var(--w) * .235)); position: relative; display: grid; justify-items: center; gap: calc(var(--t) * .1); transform-style: preserve-3d; transform: rotateX(-9deg) rotateY(-13deg); }
+.un38p-liston { --a: calc(var(--t) * 1.26); position: relative; display: block; width: calc(var(--t) * var(--l)); height: var(--a); transform-style: preserve-3d; }
+.un38p-liston > span { position: absolute; inset: 0; display: flex; transform: translateZ(calc(var(--a) / 2)); backface-visibility: hidden; background: #b8791f; }
+.un38p-liston :is(b, u) { flex: 1; min-width: 0; background: radial-gradient(circle at 34% 24%, #fffbf0, #f8e6b8 58%, #e3bf78); box-shadow: inset 0 0 0 1px #c48a30, inset 0 0 0 calc(1px + var(--t) * .05) rgba(255, 249, 228, .75), inset 0 calc(var(--t) * -.1) calc(var(--t) * .16) rgba(120, 66, 12, .35); }
+.un38p-liston b { display: grid; place-items: center; font: 700 calc(var(--t) * 1.02)/1 "Source Serif 4", Georgia, serif; color: #8f0c21; text-shadow: 0 calc(var(--t) * .03) 0 #fff6da, 0 calc(var(--t) * -.02) 0 rgba(70, 8, 16, .6); }
+.un38p-liston i[data-c] { inset: 0; background: linear-gradient(180deg, #edcf8e, #c9964a); box-shadow: inset 0 0 0 1px #9c6a22; backface-visibility: hidden; }
+.un38p-liston > :is([data-c="s"], [data-c="b"], [data-c="t"])::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(110, 60, 10, .5) 0 1px, transparent 1px var(--t)); }
+.un38p-liston > [data-c="t"] { transform: rotateX(180deg) translateZ(calc(var(--a) / 2)); }
+.un38p-liston > [data-c="s"] { transform: rotateX(90deg) translateZ(calc(var(--a) / 2)); background: linear-gradient(180deg, #fff3cf, #f2d692); }
+.un38p-liston > [data-c="b"] { transform: rotateX(-90deg) translateZ(calc(var(--a) / 2)); }
+.un38p-liston > i:is([data-c="i"], [data-c="d"]) { left: 50%; right: auto; width: var(--a); margin-left: calc(var(--a) / -2); background: linear-gradient(90deg, #d8a95a, #b47c30); }
+.un38p-liston > [data-c="i"] { transform: rotateY(-90deg) translateZ(calc(var(--t) * var(--l) / 2)); }
+.un38p-liston > [data-c="d"] { transform: rotateY(90deg) translateZ(calc(var(--t) * var(--l) / 2)); }
 /* Marco de laca y oro, con el brillo que corre al girar */
 .un38p-marco { inset: 0; transform: translateZ(calc(var(--d) / 2)); border: calc(var(--w) * .092) solid #9c1226; border-radius: calc(var(--w) * .03); }
 .un38p-marco::before { content: ""; position: absolute; inset: calc(var(--w) * -.092); border: var(--g) solid transparent; border-image: url("../../public/theme/palabras/bloque-marco.webp") 110 / var(--g); }
@@ -95,13 +103,13 @@
 [data-baja="1"] .un38p-figura { width: min(100%, calc(var(--h) * .72)); }
 [data-baja="1"] .un38p-fondo { background: radial-gradient(circle at 26% 46%, #fffbe6 0, #ffe9ae calc(var(--h) * .22), #f7bf5c calc(var(--h) * .34), #7d4a12 calc(var(--h) * .36), transparent calc(var(--h) * .37)), radial-gradient(90% 80% at 40% 46%, var(--hondo-luz, #1f7a56), var(--hondo, #07382a) 80%); }
 [data-baja="1"] .un38p-bloque { --g: calc(var(--h) * .17); --d: calc(var(--h) * .26); }
-[data-baja="1"] .un38p-placa { left: 44%; right: 2.5%; bottom: 14%; min-height: 44%; padding: 8px 18px 22px; }
+[data-baja="1"] .un38p-placa { left: 44%; right: 2.5%; bottom: 14%; min-height: 44%; padding: 8px 12px 22px; }
 .un34u [data-baja="1"] .un38p-placa b { font-size: 25px; }
 .un34u [data-baja="1"] .un38p-placa[data-largo="2"] b { font-size: 20px; }
-.un34u [data-baja="1"] .un38p-placa[data-largo="3"] b { font-size: 16.5px; }
+.un34u [data-baja="1"] .un38p-placa[data-largo="3"] b { font-size: 15px; }
 .un34u [data-baja="1"] .un38p-placa small { font-size: 16px; }
 [data-baja="1"] .un38p-dorso { padding: 16px 60px 16px 24px; gap: 6px; }
-[data-baja="1"] .un38p-tipo { --c: calc(var(--h) * .46); }
+[data-baja="1"] .un38p-tipos { --t: min(calc(var(--w) * .37 / var(--n)), calc(var(--h) * .7 / var(--f) / 1.42), calc(var(--h) * .24)); }
 
 /* ---------- La caja de tipos: una tecla de barro por palabra ---------- */
 .un34u .un38p-teclas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 208px), 1fr)); gap: 14px 12px; align-content: start; margin: 0; padding: 12px 8px 26px; list-style: none; }
