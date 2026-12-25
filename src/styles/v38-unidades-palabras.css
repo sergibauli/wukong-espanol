@@ -99,17 +99,17 @@
 /* Con «translate» y no «transform»: el estilo general de botón pulsado cambia transform y lo mandaría detrás del bloque */
 .un34u .un38p-girar.delante { translate: 0 0 calc(var(--d) / 2 + var(--w) * .05); }
 /* Bloque apaisado para teléfonos tumbados: objeto a la izquierda, palabra a la derecha */
-[data-baja="1"] .un38p-objeto { left: 4%; margin-left: 0; width: 46%; top: 8%; height: 76%; }
+[data-baja="1"] .un38p-objeto { left: 3%; margin-left: 0; width: 46%; top: 8%; height: 76%; }
 [data-baja="1"] .un38p-figura { width: min(100%, calc(var(--h) * .72)); }
 [data-baja="1"] .un38p-fondo { background: radial-gradient(circle at 26% 46%, #fffbe6 0, #ffe9ae calc(var(--h) * .22), #f7bf5c calc(var(--h) * .34), #7d4a12 calc(var(--h) * .36), transparent calc(var(--h) * .37)), radial-gradient(90% 80% at 40% 46%, var(--hondo-luz, #1f7a56), var(--hondo, #07382a) 80%); }
 [data-baja="1"] .un38p-bloque { --g: calc(var(--h) * .17); --d: calc(var(--h) * .26); }
 [data-baja="1"] .un38p-placa { left: 44%; right: 2.5%; bottom: 14%; min-height: 44%; padding: 8px 12px 22px; }
 .un34u [data-baja="1"] .un38p-placa b { font-size: 25px; }
-.un34u [data-baja="1"] .un38p-placa[data-largo="2"] b { font-size: 20px; }
+.un34u [data-baja="1"] .un38p-placa[data-largo="2"] b { font-size: 18px; }
 .un34u [data-baja="1"] .un38p-placa[data-largo="3"] b { font-size: 15px; }
 .un34u [data-baja="1"] .un38p-placa small { font-size: 16px; }
 [data-baja="1"] .un38p-dorso { padding: 16px 60px 16px 24px; gap: 6px; }
-[data-baja="1"] .un38p-tipos { --t: min(calc(var(--w) * .37 / var(--n)), calc(var(--h) * .7 / var(--f) / 1.42), calc(var(--h) * .24)); }
+[data-baja="1"] .un38p-tipos { --t: min(calc(var(--w) * .31 / var(--n)), calc(var(--h) * .7 / var(--f) / 1.42), calc(var(--h) * .24)); }
 
 /* ---------- La caja de tipos: una tecla de barro por palabra ---------- */
 .un34u .un38p-teclas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 208px), 1fr)); gap: 14px 12px; align-content: start; margin: 0; padding: 12px 8px 26px; list-style: none; }

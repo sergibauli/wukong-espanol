@@ -102,7 +102,8 @@ export default {
  "l_fuera": "fuera de",
  "l_alrededor": "alrededor de",
  "l_aqui": "aquí|ahí",
- "sillon": "amueblado|salón|sofá|acogedor|relajarse|reposo|butaca",
+ "sofa": "sofá",
+ "sillon": "amueblado|salón|acogedor|relajarse|reposo|butaca",
  "bombilla": "luminoso|ahorrar energía|innovación|suministros",
  "medico": "médico / médica|médico|prepararse para",
  "enfermera": "enfermero / enfermera",
@@ -731,7 +732,6 @@ export default {
  "bolacristal": "efectos especiales",
  "-": "puesto=放了|paciente=受事|el más=最(阳性)|la más=最(阴性)",
  "bateria": "batería=电池",
+ "relojpulsera": "reloj=手表",
  "olla": "receta=食谱"
 };
-/** Unidades con todos sus objetos ya pintados: solo esas enseñan la sala nueva. */
-export const LISTAS = [1,2,3,4,5,6,7,8,9,10,11,12,16,33,36,38,46,47,48,49,54,74];
