@@ -1,6 +1,7 @@
 // v38 · Lo que se ve en cada hueco del escenario: la vaporera que se destapa, la prenda que gira en su percha o la ventana que se abre a la habitación.
 import * as React from "react";
 import { fotoDe } from "../palabras/piezas.js";
+import PIES from "../palabras/pies.json";
 import { Img } from "./piezas.jsx";
 
 const VISTAS = 36, COL = 6, MS = 1500;
@@ -38,7 +39,7 @@ function Objeto({ nombre, gira }) {
     };
   }, [gira, nombre]);
   return (
-    <span className="un38e-objeto" ref={caja}>
+    <span className="un38e-objeto" ref={caja} style={{ "--pie": PIES[nombre] || 0 }}>
       <img src={fotoDe(nombre)} alt="" loading="lazy" decoding="async" draggable={false} />
       <i />
     </span>
@@ -52,12 +53,12 @@ const HUECO = {
       <Objeto nombre={o.nombre} gira={on} />
       <Img n="vaporera-frente" />
       <Img n="vaporera-tapa" className="un38e-tapa" />
-      {on && <span className="un38e-vapor"><i /><i /><i /></span>}
+      {on && o.humea && <span className="un38e-vapor"><i /><i /><i /></span>}
     </>
   ),
   ropa: ({ o, on }) => (
     <>
-      {o.percha ? <Img n="percha" className="un38e-percha" /> : <span className="un38e-cordon" />}
+      {o.percha ? <Img n="percha" className="un38e-percha" /> : <span className={o.bandeja ? "un38e-bandeja" : "un38e-cordon"} />}
       <Objeto nombre={o.nombre} gira={on} />
     </>
   ),
@@ -71,7 +72,7 @@ const HUECO = {
 export function Hueco({ tema, objeto, x, on }) {
   const Que = HUECO[tema];
   return (
-    <span className="un38e-hueco" data-percha={objeto.percha || undefined}>
+    <span className="un38e-hueco" data-percha={objeto.percha || undefined} data-bandeja={objeto.bandeja || undefined}>
       <span className="un38e-caja" aria-hidden="true"><Que o={objeto} on={on} /></span>
       <span className="un38e-etiqueta" key={String(on)} data-on={on || undefined}>
         {on && <b data-largo={x.es.length > 13 || undefined}>{x.es.replace(/\//g, "/\u200b")}</b>}

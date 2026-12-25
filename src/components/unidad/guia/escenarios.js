@@ -21,13 +21,21 @@ const COMIDA = {
   "café con leche": "cafeconleche", "café solo": "cafesolo", "té verde": "teverde", "té negro": "tenegro", manzanilla: "manzanilla", "chocolate caliente": "chocolate", "agua con gas": "aguacongas", "agua sin gas": "aguasingas",
   "zumo de naranja": "zumonaranja", "zumo de manzana": "zumomanzana", refresco: "refresco", "coca-cola": "cola", "vino tinto": "vinotinto", "vino blanco": "vinoblanco", "vino rosado": "vinorosado", cava: "cava",
 };
+// Lo que sale humeando al levantar la tapa
+const CALIENTE = new Set("pollo carne cerdo cordero pavo conejo pescado gambas mejillones pan arroz pasta huevos sopa cafe tetera cafeconleche cafesolo teverde tenegro manzanilla chocolate legumbres desayuno cena cuenco".split(" "));
+const plato = (es) => {
+  const nombre = COMIDA[es] || piezaDe(es)?.nombre;
+  return nombre ? { nombre, humea: CALIENTE.has(nombre) } : null;
+};
 // Lo que cuelga de una percha; lo demás va con cordón o se posa
 const PERCHA = new Set("camiseta camisa blusa jersey chaqueta abrigo americana sudadera chaleco kimono vestido mono pijama albornoz interior chaqueton mangacorta".split(" "));
+// Lo que se posa en una bandeja colgante
+const BANDEJA = new Set("zapatos deportivas botas sandalias chanclas tacones zapatosvestir gafassol sombrero gorro orejeras".split(" "));
 const llave = (es) => sinArticulo(String(es).trim().toLowerCase().replace(/\s*\/\s*/g, " / "));
 const de = {
   casa: (es) => CUARTOS[llave(es)] && { nombre: CUARTOS[llave(es)] },
-  ropa: (es) => ROPA[llave(es)] && { nombre: ROPA[llave(es)], percha: PERCHA.has(ROPA[llave(es)]) },
-  comida: (es) => (COMIDA[llave(es)] ? { nombre: COMIDA[llave(es)] } : piezaDe(llave(es))),
+  ropa: (es) => ROPA[llave(es)] && { nombre: ROPA[llave(es)], percha: PERCHA.has(ROPA[llave(es)]), bandeja: BANDEJA.has(ROPA[llave(es)]) },
+  comida: (es) => plato(llave(es)),
 };
 /** { tema, objetos: { palabra: { nombre, … } } } o null */
 export function escenarioDe(cuerpos) {

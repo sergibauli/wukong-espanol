@@ -40,13 +40,18 @@ def p_sardinas():
     for k in range(5): y = -.6+.3*k; o = fundido(hueso((-.95, y, -.05), (0, y, .0), .09, .17, 10, (1, .85, 1))+hueso((0, y, .0), (.95, y, -.05), .17, .07, 10, (1, .85, 1)), mat, .03, 5); bola(-.82, y-.09, .03, .035, tinta()); [bola(1.02, y+d*.05, -.03, .09, mat, (1.2, .3, .8)) for d in (-1, 1)]
     g = nuevos(lambda: (cil(0, 0, 0, .28, 1.75, me, 'Y', .03), [cil(0, 0, 0, .3+.0*k, 1.6, la, 'Y', .02) for k in range(1)])); mueve(g, 1.35, 0, .28); toro(-1.05, -.3, .12, .14, .035, me, (.4, 0, 0)); hoja_(-.2, -.95, -.4, .6, .18, -.4, .4)
 def p_gambas():
-    z = plato(-.75, 1.55, azul()); a = piel([(.15, '#ffc9a0'), (.45, '#ff8248'), (.85, '#e8481e')], .2, .3, .5, 3); verdes(z, 9)
-    for k, (x, y, r, t) in enumerate(((-.72, -.35, 0, .35), (.72, -.4, 1, -.45), (.02, .6, 0, 0))):
-        def f():
-            n = 9
-            for i in range(n): u = i/(n-1); b = 2.6-3.9*u; R = .27*(1-.55*u); o = bola(.52*math.cos(b), 0, .52*math.sin(b), R, a, (1, .85, .9)); toro(.52*math.cos(b), 0, .52*math.sin(b), R*.86, .02, liso('#d83a14', .3), (0, -b, 0)) if i else None
-            e = 2.6-3.9; [bola(.52*math.cos(e)-.13, s*.1, .52*math.sin(e)-.06, .13, liso('#e23a18', .3), (1.5, .5, .5)) for s in (-1, 1)]; c = 2.6; [curva(suave([(.52*math.cos(c)-.1, s*.06, .52*math.sin(c)+.1), (-.9, s*.2, .55), (-1.0, s*.3, 1.0)], 7), .018, liso('#d83a14', .4)) for s in (-1, 1)]; [bola(.52*math.cos(c)-.06, s*.17, .52*math.sin(c)+.14, .05, tinta()) for s in (-1, 1)]
-        g = nuevos(f); [(setattr(o, 'scale', o.scale*.8), setattr(o, 'location', o.location*.8)) for o in g]; gira(g, t, 'Z'); mueve(g, x, y, z+.5)
+    z = plato(-.85, 1.6, azul()); a = piel([(.15, '#ffc9a0'), (.45, '#ff8a50'), (.85, '#e8481e')], .2, .3, .5, 3); ro = liso('#d8401a', .3, Coat_Weight=.5); verdes(z, 9, 1.2)
+    def arco(b, r=.72): return (r*1.12*math.cos(b), 0, r*math.sin(b))
+    def f():
+        # cuerpo en arco que se afina hacia la cola, con la juntura de cada anillo
+        n = 34; B = [2.75-3.35*i/(n-1) for i in range(n)]; R = [.37*(1-.62*(i/(n-1))**1.2) for i in range(n)]; L = [(*arco(b), q, (1, .82, 1)) for b, q in zip(B, R)]
+        c = arco(2.75); L += [(c[0]-.1-.13*k, 0, c[2]-.05-.07*k, .33-.065*k, (1, .8, 1)) for k in range(5)]; fundido(L, a, .04, 5)
+        for i in range(6, n-2, 4): x = arco(B[i]); toro(x[0], 0, x[2], R[i]*.86, .022, ro, (0, -B[i], 0)).scale = (1.04, .84, 1)
+        e = arco(B[-1]); [bola(e[0]-.12, s*.15, e[2]-.16, .2, ro, (.75, .55, 1.25)).__setattr__('rotation_euler', (s*.45, .5, 0)) for s in (-1, 0, 1)]
+        h = (c[0]-.42, c[2]-.18); curva([(h[0]+.1, 0, h[1]+.22), (h[0]-.35, 0, h[1]+.28)], .035, ro); [bola(h[0]+.06, s*.2, h[1]+.1, .075, tinta()) for s in (-1, 1)]
+        [curva(suave([(h[0]-.05, s*.06, h[1]), (h[0]-.45, s*.25, h[1]+.35), (h[0]-.2, s*.45, h[1]+.95), (h[0]+.35, s*.55, h[1]+1.25)], 8), .02, ro) for s in (-1, 1)]
+        for i in range(5): x = arco(2.75-.36*i, .44); [curva(suave([(x[0], s*.12, x[2]), (x[0]*.75-.05, s*.2, x[2]-.22), (x[0]*.7+.02, s*.16, x[2]-.42)], 5), .032, ro) for s in (-1, 1)]
+    g = nuevos(f); mueve(g, .15, .15, z+.78); am = piel([(.1, '#ffe05a'), (.8, '#f2b81c')]); [rodaja(x, y, z+.27, .36, liso('#ffe03a', .2, Coat_Weight=.8), am, (.8, 0, q)) for x, y, q in ((-.35, -1.0, .2), (.35, -1.08, -.1))]
 def p_mejillones():
     z = plato(-.75, 1.6); n = liso('#17182a', .1, Coat_Weight=1); d = liso('#c8d4ea', .15, Metallic=.4, Coat_Weight=1); c = liso('#ff9a3a', .3, Coat_Weight=.6)
     for k in range(8):
@@ -78,7 +83,7 @@ def p_queso():
     [D.objects.remove(b) for b in list(D.objects) if b.hide_render]; b = o.modifiers.new('b', 'BEVEL'); b.width = .035; b.segments = 3; b.limit_method = 'ANGLE'
     [bola(-.95+.2*i, -.85-.08*(i % 2), z+.13, .15, piel([(.2, '#9a5ac8'), (.8, '#5a1f8a')], .15)) for i in range(4)]; hoja_(-1.0, -.7, z+.1, .5, .2, 2.4, .5)
 def p_yogur():
-    b = liso('#ffffff', .3, Coat_Weight=.6); giro([(0, -1.0), (.62, -1.0), (.66, -.94), (.9, .55), (.95, .6), (.95, .68), (.86, .68), (.85, .6), (.6, -.9), (0, -.9)], b); q = giro([(.7, -.72), (.715, -.72), (.875, .3), (.86, .3)], esmalte('#e84a7a')); giro([(0, .5), (.84, .5), (.8, .4)], liso('#fff2f4', .3, Subsurface_Weight=.3)); curva([(.62*(1-i/50)*math.cos(i*.32), .62*(1-i/50)*math.sin(i*.32), .52+.35*(i/50)) for i in range(50)], .15, liso('#fff6f6', .3, Subsurface_Weight=.3)); fr = piel([(.15, '#ff8a5a'), (.5, '#e8222c')], .15); [bola(x, y, .72, .2, fr, (1, 1, 1.15)) for x, y in ((-.38, -.35), (.4, -.25))]; [bola(x, y, .7, .13, liso('#3a4aa8', .3)) for x, y in ((0, -.55), (.1, .45), (-.45, .2))]; hoja_(.05, -.1, .85, .4, .14, .6, .6); g = cuchara(1.9); gira(g, -1.0, 'Y'); mueve(g, .95, .2, 1.0)
+    b = liso('#ffffff', .3, Coat_Weight=.6); giro([(0, -1.0), (.62, -1.0), (.66, -.94), (.9, .55), (.95, .6), (.95, .68), (.86, .68), (.85, .6), (.6, -.9), (0, -.9)], b); q = giro([(.7, -.72), (.715, -.72), (.875, .3), (.86, .3)], esmalte('#e84a7a')); giro([(0, .5), (.84, .5), (.8, .4)], liso('#fff2f4', .3, Subsurface_Weight=.3)); curva([(.62*(1-i/50)*math.cos(i*.32), .62*(1-i/50)*math.sin(i*.32), .52+.35*(i/50)) for i in range(50)], .15, liso('#fff6f6', .3, Subsurface_Weight=.3)); fr = piel([(.15, '#ff8a5a'), (.5, '#e8222c')], .15); [bola(x, y, .72, .2, fr, (1, 1, 1.15)) for x, y in ((-.38, -.35), (.4, -.25))]; [bola(x, y, .7, .13, liso('#3a4aa8', .3)) for x, y in ((0, -.55), (.1, .45), (-.45, .2))]; hoja_(.05, -.1, .85, .4, .14, .6, .6); g = nuevos(lambda: cuchara(1.9)); gira(g, -1.0, 'Y'); mueve(g, .72, .2, .62)
 def p_mantequilla():
     a = liso('#ffdc5a', .3, Coat_Weight=.5, Subsurface_Weight=.25, Subsurface_Scale=.1); z = plato(-.65, 1.6, azul()); caja(-.2, .05, z+.42, 1.6, .85, .78, a, .09, 5); [caja(.85+.24*k, .05-.05*k, z+.36-.1*k, .13, .84, .74, a, .05, 4).__setattr__('rotation_euler', (0, .35+.55*k, 0)) for k in range(2)]; pa = liso('#e8f0f4', .2, Metallic=.6); caja(-.72, .05, z+.42, .62, .9, .84, pa, .08, 4); [caja(-.72+.17*k, .05, z+.42, .05, .92, .86, esmalte('#c8102e'), .04) for k in (-1, 0, 1)]
     g = nuevos(lambda: (caja(-.55, 0, 0, .95, .22, .035, liso('#e4e8ec', .1, Metallic=.95), .015), caja(.35, 0, 0, .85, .16, .12, madera(0, 1), .05))); gira(g, .25, 'Z'); mueve(g, .0, -1.1, z+.12); bola(-.6, -1.2, z+.2, .14, a, (1.6, .8, .5))
@@ -106,7 +111,7 @@ def p_harina():
 def p_cereales():
     tazon(azul(), 1.3, .95, -.95); giro([(0, -.22), (1.2, -.22), (1.1, -.4)], liso('#fffdf6', .2, Coat_Weight=.6)); R = random.Random(3); ms = [mota('#c8701c', '#f2b44e', 6, .6), mota('#d8902c', '#ffd06a', 6, .6)]
     for k in range(60): a = R.uniform(0, 6.28); r = 1.05*R.random()**.5; o = toro(r*math.cos(a), r*math.sin(a), -.12+.3*(1-r)+R.uniform(0, .08), .12, .055, ms[k % 2], (R.uniform(-.7, .7), R.uniform(-.7, .7), 0))
-    fr = piel([(.15, '#ff8a5a'), (.5, '#e8222c')], .15); [bola(x, y, .22, .18, fr, (1, 1, 1.15)) for x, y in ((-.3, -.5), (.35, -.3))]; [bola(x, y, .17, .12, liso('#3a4aa8', .3)) for x, y in ((0, -.75), (.1, .2), (-.5, .1))]; g = cuchara(2.0); gira(g, -.8, 'Y'); mueve(g, .95, .3, .75)
+    fr = piel([(.15, '#ff8a5a'), (.5, '#e8222c')], .15); [bola(x, y, .22, .18, fr, (1, 1, 1.15)) for x, y in ((-.3, -.5), (.35, -.3))]; [bola(x, y, .17, .12, liso('#3a4aa8', .3)) for x, y in ((0, -.75), (.1, .2), (-.5, .1))]; g = nuevos(lambda: cuchara(2.0)); gira(g, -.8, 'Y'); mueve(g, .62, .3, .3)
 # ---- verduras ----
 def p_ajo():
     a = M('ajo'); p = a.pos((1, 1, .2)); v = a.ruido(p, 5, 5); a = a.fin(Base_Color=a.rampa(v, [(.35, '#c89ab8'), (.5, '#f6ecec'), (.8, '#fffdf6')]), Roughness=.4, Coat_Weight=.3, Subsurface_Weight=.15)
@@ -129,7 +134,7 @@ def p_brocoli():
 def p_espinacas():
     t = liso('#a8d86a', .4); R = random.Random(2); toro(0, 0, -.55, .3, .07, esmalte('#c8102e'), (0, 0, 0))
     for k in range(15):
-        b = 2*math.pi*k/15*2.4; inc = .55+.75*(1-k/15); L = R.uniform(.9, 1.2); r0 = .16; x, y = r0*math.cos(b), r0*math.sin(b); q = (.55*math.cos(b)*(1.6-inc), .55*math.sin(b)*(1.6-inc)); curva(suave([(x*1.4, y*1.4, -1.2), (x, y, -.55), (x+q[0]*.5, y+q[1]*.5, .1)], 6), .05, t); hoja_(x+q[0]*.45, y+q[1]*.45, .02, L, .36, b, min(1.25, inc+.25), verde(), .3)
+        b = 2*math.pi*k/15*2.4; inc = .55+.75*(1-k/15); L = R.uniform(.8, 1.0); r0 = .16; x, y = r0*math.cos(b), r0*math.sin(b); q = (.55*math.cos(b)*(1.6-inc), .55*math.sin(b)*(1.6-inc)); curva(suave([(x*1.4, y*1.4, -1.2), (x, y, -.55), (x+q[0]*.5, y+q[1]*.5, .1)], 6), .05, t); hoja_(x+q[0]*.45, y+q[1]*.45, .02, L, .56, b, min(1.25, inc+.25), verde(), .3)
 def p_patata():
     a = mota('#a8742e', '#e2b464', 4, .75, .5); f = lambda x, y, z, s, sd: fundido([(x, y, z, .6*s, (1.3, .95, .85)), (x+.35*s, y+.05, z+.08, .5*s, (1.1, .95, .9)), (x-.3*s, y-.05, z-.04, .48*s, (1, 1, .9))], a, .045, 9); f(-.45, .3, -.2, 1.1, 1); f(.75, .1, -.35, .85, 2); f(.1, -.7, -.45, .75, 3); [bola(x, y, z, .04, liso('#7a4a1c', .8), (1.4, .6, .7)) for x, y, z in ((-.7, -.27, -.05), (-.2, -.3, .0), (.75, -.33, -.25), (.95, -.3, -.4), (.0, -1.1, -.4), (.3, -1.06, -.5))]; [hoja_(.55, -.55, -.75, .45, .14, .3+.7*k, .4) for k in range(2)]
 # ---- frutas ----
@@ -150,7 +155,7 @@ def p_pera():
 def p_cereza():
     a = piel([(.15, '#ff3a3a'), (.5, '#c80f22'), (.9, '#8a0818')], .06, .3, .2); [(giro([(0, .42), (.2, .5), (.48, .42), (.62, .05), (.48, -.4), (.2, -.56), (0, -.55)], a, (x, y, z)), curva(suave([(x, y, z+.42), (x*.75, y*.5, z+1.1), (.1, 0, 1.5)], 8), .04, liso('#4f8a2c', .5))) for x, y, z in ((-.62, -.1, -.5), (.68, .1, -.35))]; hoja_(.1, 0, 1.48, 1.0, .3, .25, .2); hoja_(.1, 0, 1.48, .8, .26, 2.9, .3); bola(.1, 0, 1.5, .09, liso('#5a3416', .6))
 def p_limon():
-    a = piel([(.1, '#fff06a'), (.5, '#ffd51e'), (.9, '#f0b80c')], .3, .3, .3, 5); m = a; g = nuevos(lambda: giro([(0, -1.12), (.1, -1.1), (.18, -.95), (.5, -.75), (.76, -.3), (.78, .2), (.55, .7), (.22, .92), (.12, 1.05), (0, 1.07)], a)); gira(g, 1.15, 'Y'); mueve(g, -.25, .35, .05); hoja_(.7, .35, .5, .75, .24, .3, .5); rodaja(-.35, -.6, -.35, .62, liso('#ffee7a', .15, Coat_Weight=.9), a, (-.3, 0, .2), 9); rodaja(.75, -.55, -.42, .52, liso('#ffee7a', .15, Coat_Weight=.9), a, (-.35, 0, -.4), 9)
+    a = piel([(.1, '#ffe21e'), (.5, '#ffc400'), (.9, '#e89a00')], .42, .3, .3, 5); m = a; g = nuevos(lambda: giro([(0, -1.12), (.1, -1.1), (.18, -.95), (.5, -.75), (.76, -.3), (.78, .2), (.55, .7), (.22, .92), (.12, 1.05), (0, 1.07)], a)); gira(g, 1.15, 'Y'); mueve(g, -.25, .35, .05); hoja_(.7, .35, .5, .75, .24, .3, .5); rodaja(-.35, -.6, -.35, .62, liso('#ffe03a', .15, Coat_Weight=.9), a, (-.3, 0, .2), 9); rodaja(.75, -.55, -.42, .52, liso('#ffe03a', .15, Coat_Weight=.9), a, (-.35, 0, -.4), 9)
 # ---- legumbres ----
 def p_lentejas(): saco(arpillera(), monton(mota('#5a3414', '#a86c34', 12, .5), .085, (1.2, 1.2, .5), 700)); escudo(lambda: [bola(x, 0, z, .12, liso('#8a5426', .4), (1.1, .4, .8)) for x, z in ((0, .14), (-.14, -.06), (.14, -.06), (0, -.22))]); [bola(x, y, -1.14, .09, liso('#8a5426', .4), (1.2, 1.2, .5)) for x, y in ((1.0, -.6), (1.15, -.35), (.8, -.85), (1.2, -.7))]
 def p_garbanzos(): a = mota('#d8a04a', '#f6d690', 9, .5); saco(arpillera('#c89a5a'), monton(a, .13, (1, 1, 1), 330)); escudo(lambda: [bola(x, 0, z, .13, liso('#ecc06a', .4), (1, .5, 1)) for x, z in ((0, .13), (-.14, -.1), (.14, -.1))]); [bola(x, y, -1.1, .13, a) for x, y in ((1.0, -.6), (1.2, -.3), (.75, -.9), (1.3, -.7))]

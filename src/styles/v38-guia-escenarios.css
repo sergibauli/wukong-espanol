@@ -24,8 +24,8 @@
 [data-tema="comida"] .un38e-fila { padding-bottom: 22px; }
 [data-tema="comida"] .un38e-fila::before { content: ""; position: absolute; left: -8px; right: -8px; top: calc(var(--alto-caja) - 17px); height: 20px; border-radius: 5px; background: linear-gradient(180deg, #d2404a 0 2px, #a5182a 2px 45%, #e4b04a 46% 54%, #5e0b16 55%); box-shadow: 0 9px 12px rgba(0, 0, 0, .4); }
 [data-tema="comida"] .un38e-caja > img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
-[data-tema="comida"] .un38e-objeto { width: 66%; left: 17%; bottom: 25%; opacity: 0; transform: translateY(14%) scale(.8); }
-[data-abierto] .un38e-hueco .un38e-objeto { opacity: 1; transform: none; }
+[data-tema="comida"] .un38e-objeto { width: 80%; left: 10%; bottom: 35%; opacity: 0; transform: translateY(14%) scale(.8); }
+[data-tema="comida"] [data-abierto] .un38e-objeto { opacity: 1; transform: translateY(calc(var(--pie) * 100%)); }
 .un38e-tapa { transform-origin: 82% 70%; }
 [data-tema="comida"] [data-abierto] .un38e-tapa { opacity: 0; transform: translate(34%, -46%) rotate(38deg); }
 .un38e-vapor { position: absolute; inset: 0 20% 40%; pointer-events: none; }
@@ -42,6 +42,10 @@
 .un38e-cordon { position: absolute; left: 50%; top: 8px; width: 3px; height: 26%; translate: -50% 0; border-radius: 2px; background: linear-gradient(90deg, #ff6b5a, #a80f20); }
 .un38e-cordon::before { content: ""; position: absolute; left: 50%; top: -5px; width: 15px; height: 15px; translate: -50% 0; border: 3px solid #efbd55; border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
 [data-tema="ropa"] .un38e-hueco:not([data-percha]) .un38e-objeto { height: 76%; }
+[data-tema="ropa"] .un38e-hueco[data-bandeja] .un38e-objeto { height: 92%; bottom: 7%; transform: translateY(calc(var(--pie) * 100%)); }
+.un38e-bandeja { position: absolute; left: 50%; bottom: 3%; width: min(82%, calc(var(--alto-caja) * .98)); height: 9px; translate: -50% 0; border-radius: 3px 3px 6px 6px; background: linear-gradient(#f3cd7a, #b9772c 38%, #6e3a15); box-shadow: 0 7px 9px rgba(0, 0, 0, .38); }
+.un38e-bandeja::before { content: ""; position: absolute; left: 4px; right: 4px; bottom: 100%; height: calc(var(--alto-caja) * .97 - 16px); background: linear-gradient(#d23a34, #8f1020); clip-path: polygon(calc(50% - 1px) 0, calc(50% + 1px) 0, 100% 100%, calc(100% - 3px) 100%, 50% 4px, 3px 100%, 0 100%); }
+.un38e-bandeja::after { content: ""; position: absolute; left: 50%; top: calc(17px - var(--alto-caja) * .97); width: 15px; height: 15px; translate: -50% -50%; border: 3px solid #efbd55; border-radius: 50%; }
 
 /* ---------- Casa: fachada con ventanas de celosía ---------- */
 [data-tema="casa"] { --alto-caja: 158px; padding: 0 18px 10px; margin-top: 8px; border-radius: 0 0 14px 14px; background: linear-gradient(180deg, rgba(60, 16, 4, .42), transparent 46px), linear-gradient(90deg, #8d1424 0 12px, transparent 12px calc(100% - 12px), #8d1424 calc(100% - 12px)), repeating-linear-gradient(0deg, rgba(150, 96, 40, .1) 0 1px, transparent 1px 22px), linear-gradient(180deg, #f8e6bd, #e2bd7e); box-shadow: 0 20px 36px rgba(6, 2, 1, .45); }
