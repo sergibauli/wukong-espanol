@@ -3,7 +3,7 @@
 const ruta = (f) => new URL(`${import.meta.env.BASE_URL}theme/sala/a2/${f}.webp`, document.baseURI).href; // absoluta: también se usa desde el CSS
 export const FOTOS = { movil: ruta("fondo-movil"), ancha: ruta("paisaje") };
 const N = 72;
-const VERT = `attribute vec2 p; varying vec2 v; void main() { v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
+export const VERT = `attribute vec2 p; varying vec2 v; void main() { v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
 const FRAG = `
 precision highp float; varying vec2 v; uniform sampler2D uFoto; uniform vec4 uMarco; uniform float uT, uLuz, uGloria, uRafaga, uFiesta, uAgua, uFin, uClara, uFoma; uniform vec2 uRes;
 float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -61,11 +61,21 @@ void main() {
   } else { p.y *= 1.5; float f = smoothstep(.34, .2, abs(p.y) + p.x * p.x * .42); gl_FragColor = vec4(mix(vec3(.62, .16, .18), vec3(.98, .55, .42), p.x * .5 + .5), 1.) * f * a; }
 }`;
 
+/** Compila un programa; `u.uX` busca su uniforme una sola vez */
+export function programa(gl, v, f, at) {
+  const p = gl.createProgram();
+  for (const [tipo, txt] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(tipo); gl.shaderSource(s, txt); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
+  gl.bindAttribLocation(p, 0, at); gl.linkProgram(p);
+  return { p, u: new Proxy({}, { get: (o, n) => (n in o ? o[n] : (o[n] = gl.getUniformLocation(p, n))) }) };
+}
+export const lista = (gl, d) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
+
+/** También es la base del patio del Palacio de las palabras (palacio/patio.js) */
 export class Canal {
-  constructor(lienzo, { quieto }) {
+  constructor(lienzo, { quieto, rutas = FOTOS }) {
     const gl = lienzo.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
     if (!gl) throw new Error("sin WebGL");
-    Object.assign(this, { lienzo, gl, quieto, t: 20, meta: { luz: 1, gloria: 0 }, val: { luz: 1, gloria: 0 }, rafaga: 0, viento: 0, fiesta: 0, fotos: {}, escala: 1, lentos: 0 });
+    Object.assign(this, { lienzo, gl, quieto, rutas, t: 20, meta: { luz: 1, gloria: 0 }, val: { luz: 1, gloria: 0 }, rafaga: 0, viento: 0, fiesta: 0, fotos: {}, escala: 1, lentos: 0 });
     this.montar();
     this.ro = new ResizeObserver(() => this.medir()); this.ro.observe(lienzo.parentElement);
     this.alVer = () => { this.antes = 0; this.pedir(); };
@@ -76,23 +86,17 @@ export class Canal {
     this.medir();
   }
   montar() {
-    const gl = this.gl, programa = (v, f, at) => {
-      const p = gl.createProgram();
-      for (const [tipo, txt] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(tipo); gl.shaderSource(s, txt); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
-      gl.bindAttribLocation(p, 0, at); gl.linkProgram(p);
-      return { p, u: new Proxy({}, { get: (o, n) => (n in o ? o[n] : (o[n] = gl.getUniformLocation(p, n))) }) };
-    };
-    const lista = (d) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
-    this.fondo = programa(VERT, FRAG, "p"); this.polvo = programa(VP, FP, "s");
-    this.cuadro = lista([-1, -1, 3, -1, -1, 3]);
-    this.semillas = lista(Array.from({ length: N * 4 }, (_, i) => { const x = Math.sin((i + 1) * 78.233) * 43758.5453; return x - Math.floor(x); }));
+    const gl = this.gl;
+    this.fondo = programa(gl, VERT, FRAG, "p"); this.polvo = programa(gl, VP, FP, "s");
+    this.cuadro = lista(gl, [-1, -1, 3, -1, -1, 3]);
+    this.semillas = lista(gl, Array.from({ length: N * 4 }, (_, i) => { const x = Math.sin((i + 1) * 78.233) * 43758.5453; return x - Math.floor(x); }));
     gl.enableVertexAttribArray(0);
   }
   foto() {
     const cual = this.vertical ? "movil" : "ancha", ya = this.fotos[cual];
     if (ya) return ya.lista ? ya : null;
     const f = (this.fotos[cual] = { lista: false }), img = new Image();
-    img.decoding = "async"; img.src = FOTOS[cual];
+    img.decoding = "async"; img.src = this.rutas[cual];
     img.decode().then(() => {
       if (this.muerto || this.perdido) return;
       const gl = this.gl; f.tex = gl.createTexture(); f.w = img.width; f.h = img.height;
@@ -118,7 +122,7 @@ export class Canal {
     if (crudo > 0.03 && crudo < 0.4) { if (++this.lentos > 40 && this.escala > 0.5) { this.escala *= 0.72; this.lentos = 0; this.medir(); } } else this.lentos = Math.max(0, this.lentos - 1);
     if (!this.quieto) {
       this.t += dt; for (const k of ["luz", "gloria"]) this.val[k] += (this.meta[k] - this.val[k]) * Math.min(1, dt * 2.6);
-      this.rafaga *= Math.exp(-dt * 1.5); this.viento += dt * (0.1 + this.rafaga); this.fiesta *= Math.exp(-dt * 1.1);
+      this.rafaga *= Math.exp(-dt * 1.5); this.viento += dt * (0.1 + this.rafaga); this.fiesta *= Math.exp(-dt * 1.1); this.avanzar?.(dt);
     }
     this.pintar(); if (!this.quieto) this.pedir();
   }
