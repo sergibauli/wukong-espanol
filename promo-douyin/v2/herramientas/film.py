@@ -1,5 +1,5 @@
 # Lleva a vertical 1080×1920 las secuencias de cine de la web (vuelo del Rey Mono con el dragón y kart). Uso: python3 v2/herramientas/film.py
-import os, subprocess, numpy as np
+import os, sys, subprocess, numpy as np
 from PIL import Image, ImageFilter
 from multiprocessing import Pool
 A = os.path.dirname(os.path.abspath(__file__)); P = A + '/../../../public/'; C = A + '/../capturas/'
@@ -30,5 +30,5 @@ def kart(a): n, s = a; Image.open(f'{C}crudo-kart/{int(round(s * 24)):04d}.jpg')
 if __name__ == '__main__':
     saca('video/portada-vuelo.mp4', C + 'crudo-vuelo'); saca('turbo-kart/portada-video.mp4', C + 'crudo-kart'); [os.makedirs(C + d, exist_ok=True) for d in ('film', 'filmtab', 'filmkart')]
     F1 = 4 * 1.875 - 1.5 * 1.875; T1 = [(i, INI + i / 30, 1080, 'film') for i in range(156)]; T2 = [(i, F1 + i / 30, 1334, 'filmtab') for i in range(40)]
-    TK = [(i, 4.7 + i / 24 if i < 36 else 7.0 + (i - 36) / 24) for i in range(110)]
-    with Pool(4) as p: p.map(pinta, T1 + T2); os.path.exists(C + 'filmkart/f_109.jpg') or p.map(kart, TK)
+    TK = [(i, a) for i, a in enumerate([4.7 + k / 24 for k in range(24)] + [7.3 + k / 24 for k in range(24)] + [8.9 + k / 24 for k in range(27)] + [10.21 + k / 24 for k in range(35)])]  # persecución, dragón, arco, salto
+    with Pool(4) as p: 'kart' in sys.argv or p.map(pinta, T1 + T2); p.map(kart, TK)
