@@ -142,33 +142,54 @@ export function esConocida(lexico, k) {
 export const esValida = (lexico, k) => (lexico.validas ? lexico.validas.has(k) : lexico.mapa.has(k));
 // Terminaciones verbales frecuentes (de más larga a más corta) para llegar al infinitivo
 const TERMINACIONES = [
+  ["asteis", "ar"], ["isteis", "er"], ...["ar", "er", "ir"].flatMap((v) => ["iamos", "iais", "emos", "eis", "ias", "ian", "ia", "as", "an", "e"].map((f) => [v + f, v])), ["abais", "ar"], ["abas", "ar"],
+  ["ados", "ar"], ["adas", "ar"], ["idos", "er"], ["idas", "er"], ["iais", "er"], ["ias", "er"],
   ["aremos", "ar"], ["eremos", "er"], ["iremos", "ir"], ["ábamos", "ar"], ["abamos", "ar"], ["íamos", "er"], ["iamos", "er"], ["aron", "ar"], ["ieron", "er"],
   ["ando", "ar"], ["iendo", "er"], ["amos", "ar"], ["emos", "er"], ["imos", "ir"], ["aban", "ar"], ["ían", "er"], ["ian", "er"], ["aste", "ar"], ["iste", "er"],
   ["ado", "ar"], ["ada", "ar"], ["ido", "er"], ["ida", "er"], ["aba", "ar"], ["ía", "er"], ["ia", "er"], ["ará", "ar"], ["ara", "ar"], ["erá", "er"], ["era", "er"], ["irá", "ir"], ["ira", "ir"],
-  ["as", "ar"], ["an", "ar"], ["es", "er"], ["en", "er"], ["ió", "er"], ["io", "er"], ["o", "ar"], ["a", "ar"], ["e", "er"], ["é", "ar"], ["ó", "ar"],
+  ["as", "ar"], ["an", "ar"], ["es", "er"], ["en", "er"], ["ió", "er"], ["io", "er"], ["o", "ar"], ["a", "ar"], ["e", "er"], ["é", "ar"], ["ó", "ar"], ["ais", "ar"], ["eis", "er"], ["is", "ir"], ["i", "er"],
 ];
+// Formas irregulares muy frecuentes → infinitivo (claves sin tildes)
+const IRREGULARES = Object.fromEntries(
+  Object.entries({
+    ser: "soy eres somos sois son sea seas sean seamos fui fue fueron fuiste fuimos era eras eran eramos",
+    ir: "voy vas vais van vaya vayas vayan vamos iba ibas iban yendo", estar: "estoy esta estas estan este esten estuve estuvo",
+    tener: "tengo tienes tiene tienen tenga tengas tengan tuve tuvo tuvieron tendra tendre", venir: "vengo vienes viene vienen venga vengan vine vino vinieron vendra",
+    hacer: "hago haces hace hacen haga hagan hice hizo hicieron hecho hara haria haz", decir: "digo dices dice dicen diga digan dije dijo dijeron dicho dira diria",
+    poder: "puedo puedes puede pueden pueda puedan pude pudo podra podria", poner: "pongo pones pone ponen ponga pongan puse puso puesto pondra pon", querer: "quiero quieres quiere quieren quiera quise quiso querria",
+    saber: "supe supo sabe sepa sepan sabra", salir: "salgo salga salgan saldra", dar: "doy das dan den di dio dieron", ver: "veo ves ve ven vea vean vi vio vieron visto", oir: "oigo oye oyen oyes oiga", traer: "traigo traiga traje trajo",
+    haber: "he has ha hemos han hay haya habia hubo habra", volver: "vuelto", caer: "caigo cae caen cayo", leer: "leyo leyendo", conocer: "conozco conozca", jugar: "juego juegas juega juegan juegue", oler: "huele huelen", reir: "rio rie rien",
+  }).flatMap(([inf, formas]) => formas.split(" ").map((f) => [f, inf])),
+);
+/** Raíces con el cambio de vocal deshecho: quier- → quer-, duerm- → dorm-, pid- → ped-, durm- → dorm- */
+const raices = (r) => [r, r.replace(/ie(?=[^aeiou]+$)/, "e"), r.replace(/ue(?=[^aeiou]+$)/, "o"), r.replace(/i(?=[^aeiou]+$)/, "e"), r.replace(/u(?=[^aeiou]+$)/, "o"), r.replace(/qu$/, "c"), r.replace(/gu$/, "g"), r.replace(/c$/, "z")].filter((x, i, l) => l.indexOf(x) === i);
+// Acaban como un infinitivo y no lo son («aya» no viene de ayer, ni «talla» de taller)
+const NO_VERBOS = new Set("alquiler altar anteayer auxiliar ayer azucar bar bestseller bienestar calamar caracter celular circular collar cualquier dolar escolar estandar familiar glaciar hamster hogar influencer irregular lider lugar lunar manglar mar master militar millar minibar mudejar mujer muscular nuclear oscar par particular placer poliester popular poster primer pulgar regular similar singular solar sueter taller tercer titular".split(" "));
 function lema(lexico, k) {
+  const irregular = lexico.mapa.get(IRREGULARES[k]);
+  if (irregular?.zh) return { ...irregular, k: IRREGULARES[k] };
   for (const [fin, inf] of TERMINACIONES) {
     const f = clave(fin);
     if (!k.endsWith(f) || k.length - f.length < 2) continue;
-    const raiz = k.slice(0, -f.length);
-    for (const i of [inf, ...["ar", "er", "ir"].filter((x) => x !== inf)]) {
-      const v = lexico.mapa.get(raiz + i);
-      if (v?.zh) return { ...v, k: raiz + i };
-    }
+    for (const raiz of raices(k.slice(0, -f.length)))
+      for (const i of [inf, ...["ar", "er", "ir"].filter((x) => x !== inf)]) {
+        const v = lexico.mapa.get(raiz + i);
+        if (v?.zh && !NO_VERBOS.has(raiz + i)) return { ...v, k: raiz + i };
+      }
   }
   return null;
 }
 // Plurales, femeninos y pronombres pegados («casas» → casa, «acostarse» → acostar)
-const BASES = [[/es$/, ""], [/s$/, ""], [/ces$/, "z"], [/a$/, "o"], [/as$/, "os"], [/as$/, "o"], [/(me|te|se|lo|la|le|los|las|les|nos)$/, ""]];
+const BASES = [[/es$/, ""], [/s$/, ""], [/ces$/, "z"], [/a$/, "o", 1], [/as$/, "os", 1], [/as$/, "o", 1], [/([aei]r|ndo)(?:me|te|se|lo|la|le|los|las|les|nos)$/, "$1"]];
 export function traduccion(lexico, k) {
   const v = lexico.mapa.get(k) || { es: k, zh: "" };
   if (v.zh) return v;
-  for (const [re, fin] of BASES) {
+  for (const [re, fin, adjetivo] of BASES) {
     if (!re.test(k)) continue;
     const base = k.replace(re, fin);
     const b = base.length >= 2 && lexico.mapa.get(base);
-    if (b?.zh) return { es: v.es, zh: b.zh, lema: b.es || base };
+    // De femenino a masculino solo con adjetivos («rota» → roto; «aja» no es ajo)
+    if (b?.zh && (!adjetivo || /的/.test(b.zh))) return { es: v.es, zh: b.zh, lema: b.es || base };
   }
   const l = lema(lexico, k);
   return l ? { es: v.es, zh: l.zh, lema: l.es || l.k } : v;
