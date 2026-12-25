@@ -10,6 +10,8 @@ def guarda(im, n, tope, q=86):
 for f in sorted(os.listdir(E)):
     if not f.endswith('.png'): continue
     im, n = Image.open(f'{E}/{f}'), f[:-4]
-    if im.mode == 'RGB': guarda(ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.1)).enhance(1.04), n, 190)
+    if n.startswith('mascara'): im.resize((im.width//2, im.height//2), Image.LANCZOS).save(f'{A}/{n}.webp', lossless=True, method=6); print(n, os.path.getsize(f'{A}/{n}.webp')//1000, 'KB')
+    elif n.startswith('poza'): guarda(ImageEnhance.Color(im).enhance(1.08), n, 260)
+    elif im.mode == 'RGB': guarda(ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.1)).enhance(1.04), n, 190)
     elif n == 'toldo': guarda(im, n, 20)
     else: guarda(im.crop(im.getbbox()) if n.startswith('farol') else im, n, 90)
