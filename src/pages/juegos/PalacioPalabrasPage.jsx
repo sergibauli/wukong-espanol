@@ -50,9 +50,12 @@ import {
   dentro,
 } from "../../lib/palacioPalabras.js";
 import "../../styles/palacio-palabras.css";
-import { DragonDeOro, FondoPatio, PolvoDeOro } from "./palacio/Patio.jsx";
+import { DragonDeOro, Faroles, FondoPatio, PolvoDeOro, golpear, lanzarFichas, llevarLuz } from "./palacio/Patio.jsx";
+import { completarLexico } from "./palacio/traducciones.js";
+import { SueltaFinal } from "./ahorcado/Faroles.jsx";
 
 const RONDAS_CORTA = 8;
+const FAROLES = 8;
 const JUGADAS_LARGA = 13; // palabras tuyas que encienden el palacio entero en la partida completa
 const BASE = import.meta.env.BASE_URL || "./";
 const imgMono = (pose) => `${BASE}mono/${pose}.webp`;
@@ -112,7 +115,7 @@ export default function PalacioPalabrasPage() {
     Promise.all([import("../../data/palacio-lexico.json"), cargarDiccionario()])
       .then(([json, dic]) => {
         if (!vivo) return;
-        setEstado({ lexico: prepararLexico(json.default || json, dic.palabras, { conIndice: false }), datos: dic.datos, error: false });
+        setEstado({ lexico: prepararLexico(completarLexico(json.default || json), dic.palabras, { conIndice: false }), datos: dic.datos, error: false });
       })
       .catch(() => vivo && setEstado({ lexico: null, datos: null, error: true }));
     return () => {
@@ -273,10 +276,12 @@ function JuegoPalacio({ lexico, datos }) {
   const [dragon, setDragon] = React.useState({ n: 0, reves: false });
   // Tus palabras encienden el palacio; al ganar arde entero
   const mias = p?.historial.filter((h) => h.quien === "j").length ?? 0;
-  const luz = fase === "intro" ? 0.92 : p?.fin && p.puntos.j > p.puntos.m ? 1 : 0.1 + 0.8 * Math.min(1, mias / (duracion === "corta" ? RONDAS_CORTA : JUGADAS_LARGA));
+  const avance = Math.min(1, mias / (duracion === "corta" ? RONDAS_CORTA : JUGADAS_LARGA));
+  const [gala, setGala] = React.useState(null); // palabras que suben en farolillos al ganar
+  const luz = fase === "intro" ? 0.92 : p?.fin && p.puntos.j > p.puntos.m ? 1 : 0.1 + 0.8 * avance;
   const mundo = (
     <>
-      <FondoPatio ref={patio} luz={luz} cerca={fase === "intro" ? 0 : 1} quieto={reducido} />
+      <FondoPatio ref={patio} luz={luz} cerca={fase === "intro" || gala ? 0 : 1} velo={fase === "intro"} quieto={reducido} />
       <PolvoDeOro ref={polvo} quieto={reducido} />
       <DragonDeOro {...dragon} />
     </>
@@ -397,9 +402,16 @@ function JuegoPalacio({ lexico, datos }) {
   };
 
   // ---------- Celebración de una jugada ----------
-  const celebrar = (quien, ev, puestasJugada) => {
+  const celebrar = (quien, ev, puestasJugada, retraso = 0) => {
     const palabras = ev.palabras.map((w) => ({ ...w, ...traduccion(lexico, w.k) }));
     const principal = [...palabras].sort((a, b) => b.celdas.length - a.celdas.length)[0];
+    if (retraso) setTimeout(() => viva.current && mostrar(quien, ev, puestasJugada, palabras, principal), retraso);
+    else mostrar(quien, ev, puestasJugada, palabras, principal);
+    return palabras;
+  };
+  const viva = React.useRef(true);
+  React.useEffect(() => ((viva.current = true), () => void (viva.current = false)), []);
+  const mostrar = (quien, ev, puestasJugada, palabras, principal) => {
     setTarjeta({ quien, palabras, total: ev.total, siete: ev.siete, n: Math.random() });
     setBrindis(true);
     clearTimeout(brindisRef.current);
@@ -414,7 +426,9 @@ function JuegoPalacio({ lexico, datos }) {
     if (celda) {
       const c = celda.getBoundingClientRect();
       setTimeout(() => patio.current?.prender(c.left + c.width / 2, c.top + c.height / 2, quien === "j" ? (grande ? 1.5 : 1) : 0.4), principal.celdas.length * 90);
+      if (quien === "j" && !reducido) llevarLuz(c.left + c.width / 2, c.top + c.height / 2);
     }
+    if (!reducido && quien === "j") golpear(tableroRef.current, grande ? 2 : 1);
     if (!reducido && grande) setDragon({ n: Math.random(), reves: quien === "m" });
     // Sello «+N» que vuela al marcador
     const destino = [...document.querySelectorAll(`.pdl-jugador[data-quien="${quien}"]`)].find((e) => e.offsetParent);
@@ -425,7 +439,6 @@ function JuegoPalacio({ lexico, datos }) {
       setSellos((s) => [...s, { id, x: a.left + a.width / 2, y: a.top + a.height / 2, dx: b.left + b.width / 2 - (a.left + a.width / 2), dy: b.top + b.height / 2 - (a.top + a.height / 2), n: ev.total, quien }]);
       setTimeout(() => setSellos((s) => s.filter((x) => x.id !== id)), 1500);
     }
-    return palabras;
   };
 
   // ---------- Fin de partida ----------
@@ -555,13 +568,25 @@ function JuegoPalacio({ lexico, datos }) {
         }
         const tablero = [...p.tablero];
         let k = 0;
-        for (const [i, f] of m.puestas) tablero[i] = { ...f, de: "m", cae: k++ };
+        for (const [i, f] of m.puestas) tablero[i] = { ...f, de: "m", cae: reducido ? k++ : undefined };
         const usados = new Set([...m.puestas.values()].map((f) => f.id));
         const r = rellenar(
           p.atrilM.filter((f) => !usados.has(f.id)),
           p.bolsa,
         );
-        const palabras = celebrar("m", { ...m, siete: m.puestas.size === ATRIL }, m.puestas);
+        const caidas = [...m.puestas.keys()];
+        const palabras = celebrar("m", { ...m, siete: m.puestas.size === ATRIL }, m.puestas, reducido ? 0 : 640 + (caidas.length - 1) * 110);
+        if (!reducido)
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              const mano = [...document.querySelectorAll(".pdl-mono__img, .pdl-jugador__cara")].find((e) => e.offsetParent && e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight - 40);
+              lanzarFichas(tableroRef.current, mano, caidas, (i) => {
+                chispear([i], { n: 6, fuerza: 0.6, color: "110,240,180" });
+                golpear(tableroRef.current, 0.6);
+                playClick?.();
+              });
+            }),
+          );
         decir(m.total >= 25 ? "monoGrande" : "mono", m.total >= 25 ? "poder" : "feliz");
         setP(
           comprobarFin({
@@ -599,19 +624,30 @@ function JuegoPalacio({ lexico, datos }) {
     const record = p.puntos.j > leerNumero(clave);
     if (record) guardarNumero(clave, p.puntos.j);
     setPremio({ gana, empate, estrellas, xp, record, palabras: misPalabras.length, subeNivel: r?.levelUp });
-    const t = setTimeout(() => {
-      setFase("fin");
-      if (gana) {
+    const t = setTimeout(
+      () => {
+        if (!gana) {
+          playLose?.();
+          return setFase("fin");
+        }
         playWin?.();
         patio.current?.fuegos();
-        if (!reducido) confetti({ count: 160 });
-      } else playLose?.();
-    }, 1400);
+        if (reducido) return setFase("fin");
+        // Primero las que llevan traducción, y las largas antes que las cortas
+        const unicas = [...new Map(misPalabras.map((w) => [w.k, { es: w.es || w.k, zh: w.zh }])).values()];
+        window.scrollTo?.({ top: 0, behavior: "smooth" });
+        setGala(unicas.sort((a, b) => !!b.zh - !!a.zh || b.es.length - a.es.length).slice(0, 8));
+      },
+      reducido ? 900 : 2300,
+    );
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p?.fin]);
   React.useEffect(() => {
-    if (fase === "juego" && p && !p.fin) setPremio(null);
+    if (fase === "juego" && p && !p.fin) {
+      setPremio(null);
+      setGala(null);
+    }
   }, [fase, p]);
 
   // ---------- Arrastrar con imán (ratón y táctil) ----------
@@ -821,6 +857,9 @@ function JuegoPalacio({ lexico, datos }) {
       </div>
     );
 
+  // Puntos en vivo, pegados a la palabra que se está formando
+  const globo = previa?.ok && previa.palabras?.length ? { i: [...previa.palabras].sort((a, b) => b.celdas.length - a.celdas.length)[0].celdas.at(-1), n: previa.total } : null;
+
   const marcador = (
     <div className="pdl-marcador" role="group" aria-label="Marcador · 比分">
       <div className={`pdl-jugador ${p.turno === "j" && !p.fin ? "is-turno" : ""}`} data-quien="j">
@@ -848,12 +887,22 @@ function JuegoPalacio({ lexico, datos }) {
         </span>
         <b className="pdl-jugador__pts">{ptsM}</b>
       </div>
+      <Faroles encendidos={p.fin && p.puntos.j > p.puntos.m ? FAROLES : Math.min(FAROLES, Math.round(avance * FAROLES))} total={FAROLES} />
     </div>
   );
 
   return (
-    <div ref={raizRef} className={`pdl-raiz pdl-raiz--juego gm-no-adapt ${reducido ? "is-reducido" : ""} ${fantasma ? "is-arrastrando" : ""}`}>
+    <div ref={raizRef} className={`pdl-raiz pdl-raiz--juego gm-no-adapt ${reducido ? "is-reducido" : ""} ${fantasma ? "is-arrastrando" : ""} ${gala ? "is-gala" : ""}`}>
       {mundo}
+      {gala && fase === "juego" && <SueltaFinal palabras={gala} alAcabar={() => (setFase("fin"), confetti({ count: 120 }))} />}
+      {gala &&
+        fase === "juego" &&
+        createPortal(
+          <p className="pdl-gala" role="status">
+            El palacio ha despertado <span translate="no">宫殿苏醒了</span>
+          </p>,
+          document.body,
+        )}
       <Barra soundEnabled={soundEnabled} toggleSound={toggleSound} onReglas={() => setVerReglas(true)} />
       <div className="pdl-marcador-movil">{marcador}</div>
       <div className="pdl-mesa">
@@ -889,6 +938,11 @@ function JuegoPalacio({ lexico, datos }) {
                       style={premio ? { "--d": `${((fila(i) * 7 + col(i) * 3) % 11) * 0.45}s` } : undefined}
                     >
                       {premio && !f && !pend && <MarcaPremio tipo={premio} />}
+                      {globo?.i === i && (
+                        <span key={globo.n} className={`pdl-globo ${col(i) > 10 ? "es-izq" : ""}`} aria-hidden="true">
+                          +{globo.n}
+                        </span>
+                      )}
                       {f && (
                         <Ficha
                           ficha={f}
