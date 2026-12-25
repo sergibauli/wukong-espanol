@@ -669,7 +669,8 @@ button.ui-chip { cursor: pointer; font-family: var(--ui-font); }
   radial-gradient(circle at 2px 2px, rgba(88,204,2,.18) 2px, transparent 0) 0 0 / 34px 34px,
   linear-gradient(180deg, #f2fbff, #fff7ef) !important; min-height: 100vh; }
 .game-bg .relative.min-h-screen { background: transparent !important; }
-.game-bg button[aria-label*="úsica" i], .game-bg button[title*="úsica" i], .game-bg button[aria-label*="music" i], .game-bg button[aria-label*="onido" i], .game-bg button[title*="onido" i], .game-bg .sound-toggles { display: none !important; }
+/* (no en los juegos nuevos: escondía la unidad 24, «La Música») */
+.game-bg button[aria-label*="úsica" i]:not(.jp34-partida *, .jp34-ante *, dialog *, [role="dialog"] *), .game-bg button[title*="úsica" i]:not(.jp34-partida *, .jp34-ante *, dialog *, [role="dialog"] *), .game-bg button[aria-label*="music" i]:not(.jp34-partida *, .jp34-ante *, dialog *, [role="dialog"] *), .game-bg button[aria-label*="onido" i]:not(.jp34-partida *, .jp34-ante *, dialog *, [role="dialog"] *), .game-bg button[title*="onido" i]:not(.jp34-partida *, .jp34-ante *, dialog *, [role="dialog"] *), .game-bg .sound-toggles { display: none !important; }
 /* Ruta en móvil: el camino visible nada más entrar */
 @media (max-width: 900px) {
   .ruta-side { display: none !important; }

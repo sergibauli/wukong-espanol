@@ -12,7 +12,7 @@ import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/jueg
 import { soloLetras } from "../../components/juegos/LetrasJuego.jsx";
 import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos } from "../../components/juegos/JuegoFx.jsx";
 import "../../styles/v34-juegos-palabras-letras.css";
-import { Carpas, LienzoPoza, usePoza } from "./desordenada/Poza.jsx";
+import { Carpas, EntradaPoza, LienzoPoza, usePoza } from "./desordenada/Poza.jsx";
 import { son } from "./desordenada/sonidos.js";
 import "../../styles/v37-juegos-desordenada.css";
 
@@ -232,7 +232,7 @@ export default function ScramblePage() {
 
   if (pantalla === "select") {
     return (
-      <SelectorTemaJuego juego="scramble" error={error} onIniciar={empezar} />
+      <SelectorTemaJuego juego="scramble" error={error} onIniciar={empezar} mundo={<EntradaPoza />} />
     );
   }
 

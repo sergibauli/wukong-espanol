@@ -45,7 +45,7 @@ class Mando {
     this.poza?.colocarAros(); this.despertar();
   }
   palabra(letras) { this.c.soltar(letras); this.medir(); if (this.poza?.lista) this.poza.poblar(this.c); this.despertar(1200); }
-  ordenar(orden) { this.c.ordenar(orden, (p) => { this.poza?.onda(p.x, p.y, 0.8); son.llega(orden.length); }); this.despertar(); }
+  ordenar(orden) { this.c.ordenar(orden, (p) => { this.poza?.onda(p.x, p.y, 0.8); if (!this.mudo) son.llega(orden.length); }); this.despertar(); }
   fotograma(dt) {
     this.c.paso(dt); this.poza?.paso(dt);
     for (const p of this.c.peces) { const e = this.botones.get(p.id); if (e) { e.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`; e.style.setProperty("--r", p.r.toFixed(1)); if (this.plano) e.style.setProperty("--a", `${(p.ang + Math.PI / 2).toFixed(2)}rad`); } }
@@ -59,7 +59,7 @@ export function usePoza() { const ref = React.useRef(null); if (!ref.current) re
 /** Fondo: la escena. Mientras llega (o sin WebGL) se ve la misma pintura quieta. */
 export function LienzoPoza({ mando }) {
   const ref = React.useRef(null), [e, setE] = React.useState({ cual: window.innerWidth > window.innerHeight ? "ancho" : "alto" });
-  React.useEffect(() => { const caja = ref.current.closest(".jp34-partida"); mando.montar(caja, ref.current, (x) => { setE((a) => ({ ...a, ...x })); if ("plano" in x) caja.toggleAttribute("data-plano", x.plano); }); return () => mando.desmontar(); }, [mando]);
+  React.useEffect(() => { const caja = ref.current.closest(".jp34-partida, .pd-entrada"); mando.montar(caja, ref.current, (x) => { setE((a) => ({ ...a, ...x })); if ("plano" in x) caja.toggleAttribute("data-plano", x.plano); }); return () => mando.desmontar(); }, [mando]);
   return <div ref={ref} className={`pd-lienzo${e.lista ? " es-lista" : ""}`} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}juegos/desordenada/poza-${e.cual}-0.webp)` }} />;
 }
 
@@ -90,4 +90,24 @@ export function Carpas({ mando, letras, orden, activa, onPoner, onQuitar, onMove
       })}
     </div>
   );
+}
+
+/** Entrada: las carpas forman solas una palabra y saltan la cascada, una y otra vez */
+const MUESTRA = ["HOLA", "AGUA", "AMIGO", "FLOR", "SALTO"];
+export function EntradaPoza() {
+  const mando = usePoza(), [n, setN] = React.useState(0), palabra = MUESTRA[n % MUESTRA.length];
+  React.useEffect(() => {
+    mando.mudo = true; let vale = true; const espera = (ms) => new Promise((ok) => setTimeout(ok, ms)), orden = [...palabra].map((_, i) => i);
+    (async () => {
+      mando.palabra([...palabra]);
+      if (mando.quieto) { mando.ordenar(orden); return; }
+      await espera(2400);
+      for (let i = 1; i <= orden.length && vale; i++) { mando.ordenar(orden.slice(0, i)); await espera(420); }
+      await espera(1100); if (!vale) return;
+      await espera((document.hidden ? 0 : mando.poza?.lista && mando.poza.saltar(orden)) || 1500); await espera(1300);
+      if (vale) setN((v) => v + 1);
+    })();
+    return () => { vale = false; };
+  }, [mando, palabra]);
+  return <div className="pd-entrada" aria-hidden="true"><LienzoPoza mando={mando} /></div>;
 }

@@ -40,7 +40,7 @@
 .pd-palabra span { font: 700 24px/1.25 STKaiti, KaiTi, "Noto Serif SC", serif; }
 .pd-palabra em { justify-self: center; margin-top: 4px; padding: 3px 14px; border-radius: 99px; font: 800 15px/1.4 "Plus Jakarta Sans", sans-serif; color: #5a3000; background: #ffd968; }
 .pd-palabra img { flex: none; width: 92px; height: 104px; object-fit: contain; }
-.pd-palabra.es-fallo strong { color: #14603a; }
+.pd-palabra.es-fallo strong { color: #14603a; font-size: min(46px, calc(82vw / var(--l))); }
 
 .pd-pie { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; justify-items: center; padding: 14px 12px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(2, 36, 38, 0.72) 46%); }
 .pd-aviso { margin: 0; font: 600 15px/1.35 "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; text-align: center; color: #fffbef; text-shadow: 0 1px 4px #02201f, 0 0 10px #02201f; }
@@ -53,3 +53,11 @@
 @media (orientation: landscape) and (max-height: 520px) {
   .pd-pie { gap: 0; padding: 6px 12px 8px; } .pd-aviso { display: none; } .pd-acciones .jp34-accion { min-height: 46px; } .pd-sello { width: auto; } .pd-sello i { width: 48px; height: 48px; }
 }
+
+/* ---------- entrada ---------- */
+.jp34-ante--propia[data-juego="scramble"] { --hondo: #052a2b; }
+.pd-entrada { position: absolute; inset: 0 0 45%; overflow: hidden; }
+.pd-entrada::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 38, 38, 0.45), transparent 22%, transparent 78%, #052a2b); }
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 520px) { .pd-entrada { inset: 0 40% 0 0; } .pd-entrada::after { background: linear-gradient(270deg, #052a2b, transparent 24%); } }
+/* sin 3D la letra la pinta el botón (gana a «main.game-bg .gm-no-adapt button > *») */
+.jp34-partida[data-plano] .pd-campo .pd-carpas .pd-letra > span { color: #8f0c21; }
