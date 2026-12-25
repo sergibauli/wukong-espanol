@@ -9,6 +9,8 @@ import { Rueda } from "../palabras/Rueda.jsx";
 import { fotoDe, letraDe, objetoDe } from "../palabras/piezas.js";
 
 // Tecla de la caja de tipos (v38): el objeto en pequeño y la palabra; al elegirla se hunde y la rueda gira hasta ella
+/** Lo que ocupa la palabra más larga, en em de la serif negrita: con eso la letra se ajusta a la tecla y no se parte. */
+const largoDe = (t) => Math.max(...t.split(/[\s/-]+/).map((x) => [...x].reduce((n, c) => n + (/[mw]/i.test(c) ? 0.93 : /[iíljtfr¡!.,]/.test(c) ? 0.42 : /\p{Lu}/u.test(c) ? 0.72 : 0.59), 0)), 1).toFixed(2);
 function Tecla({ v, activa, conEjemplo, onElegir }) {
   const pieza = objetoDe(v.espanol, v.chino), li = React.useRef(null);
   const [falla, setFalla] = React.useState(false);
@@ -19,9 +21,9 @@ function Tecla({ v, activa, conEjemplo, onElegir }) {
   }, [activa]);
   return (
     <li ref={li} className={activa ? "on" : ""}>
-      <button type="button" data-doble="" aria-pressed={onElegir ? activa : undefined} onClick={() => (speak(v.espanol), onElegir?.())}>
+      <button type="button" data-doble="" data-larguisima={largoDe(v.espanol) > 8 || undefined} aria-pressed={onElegir ? activa : undefined} onClick={() => (speak(v.espanol), onElegir?.())}>
         <span className="un38p-mini" aria-hidden="true">{pieza && !falla ? <img src={fotoDe(pieza.nombre, "-mini")} alt="" width="58" height="58" loading="lazy" decoding="async" draggable="false" onError={() => setFalla(true)} /> : <i translate="no">{letraDe(v.espanol)}</i>}</span>
-        <span>
+        <span style={{ "--larga": largoDe(v.espanol) }}>
           <b lang="es">{v.espanol}</b>
           <small className="zhx" lang="zh">
             {v.chino}
