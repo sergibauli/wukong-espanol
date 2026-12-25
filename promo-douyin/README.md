@@ -50,10 +50,15 @@ Trabajo por escenas (recomendado para iterar): `sh herramientas/escena.sh <id_se
 - Enseñar las escenas por partes para su aprobación antes del render completo.
 
 ## Versión 2 (tableta 3D y secuencias de cine)
-- Entregado en `salida/`: `promo-wukong-v2.mp4` (1080×1920, 174 s), `portada-v2.jpg`, `texto-douyin-v2.md`, `sonido-sin-musica-v2.m4a` (voz y efectos).
-- Código en `v2/` (ver `v2/ESTADO.md`). Orden: `herramientas/grabar.cjs` (graba la web) → `herramientas/film-puerta.py` (arranque: puerta y un solo dragón) y `herramientas/film.py kart` (tráiler de los karts) → `audio/musica.py` y `audio/mezcla.py` → `herramientas/render.cjs fotogramas-r 0 174.375 4` → `herramientas/monta.sh fotogramas-r salida salida`.
+- Entregado en `salida/`: `promo-wukong-v2.mp4` (1080×1920, 197 s), `portada-v2.jpg`, `texto-douyin-v2.md`, `sonido-sin-musica-v2.m4a` (voz y efectos).
+- Código en `v2/` (ver `v2/ESTADO.md`). Orden: `herramientas/grabar.cjs` (graba la web) → `herramientas/film-puerta.py` (arranque: puerta y un solo dragón) y `herramientas/film.py kart` (tráiler de los karts) → `audio/musica.py` y `audio/mezcla.py` → `herramientas/render.cjs fotogramas-r 0 196.875 4` → `herramientas/monta.sh fotogramas-r salida salida`.
 - El dueño no quiere: versión corta, dragón modelado a mano, dos dragones ni faroles en el arranque, la guía de gramática, cambios de figura del mono ni la carrera real del kart (solo su tráiler).
 
 ### Portales y montaña (última vuelta)
 - Se entra en pronunciación, diccionario, exámenes y juegos por un **portal de luna 3D** (`puertas()` en `film/guion.js`). El dueño descartó una barra de menú con iconos y unas puertas lisas de tachuelas: no volver a ellas.
 - La escena `viajemono` usa la versión nueva del juego («La montaña de los 40 pasos»). El clip `montana` y el de la ruleta se graban de una copia de `main` servida en el puerto 5191 (`puerto` en `clips.cjs`).
+
+### Juegos estrella (`estelar`, 153,2–175,7)
+- Tres juegos a pantalla completa de 7,5 s: gong (抢答竞赛), sopa de letras (字母寻词) y parejas (记忆配对). Clips `gongjuego`, `sopajuego` y `memoryjuego`, grabados de `main` en el puerto 5191; los fotogramas de cada golpe están en `marcos` y `H`.
+- `escenario()` deja fuera la cabecera del juego (en el gong se lee una marca ajena: no enseñarla) y refleja el borde de abajo, que Douyin tapa.
+- En `audio/musica.py`, `INS` con modo `climax` añade los 12 compases de esta escena.

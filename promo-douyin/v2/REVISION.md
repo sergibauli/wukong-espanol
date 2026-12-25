@@ -21,8 +21,11 @@ Gustos del dueño: espectacular, claro, sin prisas, detalles ampliados, tableta 
 | Tele | 105,9–112,5 |
 | Juegos: portal, UNO, ruleta, jade, teatro | 112,5–130,7 |
 | Montaña del Rey Mono | 130,7–153,2 |
-| Karts, fichas, pinball | 153,2–161,2 |
-| Todo junto y cierre (precio, QR) | 161,2–174,4 |
+| Gong | 153,2–160,7 |
+| Sopa de letras | 160,7–168,2 |
+| Parejas | 168,2–175,7 |
+| Karts, fichas, pinball | 175,7–183,8 |
+| Todo junto y cierre (precio, QR) | 183,8–196,9 |
 
 ## Vueltas
 - 1.ª: ninguna en 9. Gancho 8, Rey Mono 8, Presentación 7, Ruta 7, Unidades 8, Lago 8, Diálogos 8, Pronunciación 7, Diccionario 7, Exámenes 4, Tele 5, Juegos 7, Montaña 5, Karts/fichas/pinball 7, Cierre 7. Corregido todo salvo la cabeza del dragón que se sale por la izquierda en 6,7–7 s (está así en la película grabada).
@@ -37,3 +40,4 @@ Gustos del dueño: espectacular, claro, sin prisas, detalles ampliados, tableta 
 - 9.ª: catorce secciones con 9 y Montaña 8, por la franja de nubes que no llegaba al borde inferior (143,8–147,9). Corregido.
 - 10.ª (solo Montaña): 8, porque la franja de nubes parecía mármol a tamaño completo. Cambiada por las nubes pintadas del fondo, en dos capas con movimiento.
 - 11.ª (solo Montaña): 9. Con esto las 15 secciones quedan en 9 (Lago, Exámenes, Tele y Juegos revisadas a fondo en la 9.ª; las otras diez, a fondo en la 8.ª y con repaso rápido en la 9.ª).
+- 12.ª a 16.ª (Montaña regrabada y los tres juegos nuevos; las demás secciones no cambian de imagen): Montaña 8,1 → 8,2 → 8,7 → 8,5 → 8,7; Gong 8,3 → 8,7 → 8,8 → 8,7 → 9,0; Sopa 8,2 → 8,5 → 8,9 → 9,1 → 9,0; Parejas 8,7 → 8,8 → 8,8 → 9,0 → 9,1. Corregidos los imprescindibles de cada vuelta.
