@@ -169,7 +169,7 @@ P(subida(1.7), c(1.5) - 1.72, .9); P(gong(), c(1.5), .85); P(gong(92), c(4.5), .
 for i in range(9): P(soplo(.28, .5, 900, 6000), .1 + i * .27, .22, (-1) ** i * .7)                    # hojas de papel
 P(impacto(.5), .05, .8); P(impacto(.6), .74, .8)
 for i, d in enumerate((.25, .72, 1.18)): P(soplo(.45, .5, 300, 3600), c(1.5) + d - .1, .6, .5 * (-1) ** i)   # aros
-P(brillo(12), c(1.5) + 1.45, .7); P(impacto(.7), c(1.5) + 1.33, .7)
+P(impacto(1.), c(1.5) + 2.85, .8); P(soplo(1.5, .3, 120, 1500), c(1.5) + 2.6, .9); P(brillo(12), c(1.5) + 1.45, .5); P(impacto(.7), c(1.5) + 1.33, .7)
 P(brillo(10), c(4) + .9, .6); P(brillo(8, 88), c(4) + 2.5, .4)
 for i in range(4): P(brillo(4, 79 + 2 * i), c(7) + .75 + i * .85, .6); P(toque(), c(7) + .75 + i * .85, .4)
 u = c(9.5); P(soplo(1.1, .8, 200, 2600), u + .1, .6); P(brillo(8), u + .95, .6); P(taiko(70, .5), u + 2.45, .35); P(brillo(9, 81), u + 3.5, .4)
