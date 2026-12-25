@@ -90,7 +90,7 @@ export const SERIES = [
         n: 5,
         titulo: "El templo de los pergaminos",
         tituloZh: "卷轴神殿",
-        video: "./tv/rey-mono/s1e05.mp4?v=1",
+        video: "./tv/rey-mono/s1e05.mp4?v=2",
         poster: "./tv/rey-mono/s1e05.jpg?v=1",
         duracion: "0:15",
         estreno: "2026-11-17",
