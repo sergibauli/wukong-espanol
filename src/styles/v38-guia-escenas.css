@@ -46,6 +46,7 @@
 .un34g .un38g-puerta { position: relative; flex: 0 1 auto; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; margin-bottom: 8px; }
 .un38g-puerta > span { position: relative; display: block; }
 .un38g-puerta > span::before { content: ""; position: absolute; left: 14%; right: 14%; top: 34%; bottom: 6%; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fffbe0 20%, #ffd968 60%, #f7a23a); box-shadow: 0 0 60px 20px rgba(255, 214, 110, .75); transition: opacity 500ms; }
+.un38g-puerta > span { min-width: 112px; min-height: 96px; }
 .un38g-puerta img { position: relative; display: block; width: auto; max-width: 100%; height: calc(var(--alto) - 6px); object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 8px rgba(10, 2, 2, .42)); transition: opacity 380ms; }
 .un38g-puerta img + img { position: absolute; inset: 0; width: 100%; opacity: 0; }
 .un38g-puerta[data-abre] img:first-child { opacity: 0; }
@@ -58,11 +59,11 @@
 
 /* ---------- Mueble de boticario ---------- */
 .un38g-mueble { position: relative; z-index: 1; width: min(100%, 900px); margin: 0 auto; padding: 0 10px; background: linear-gradient(90deg, #35100a, #5a1f0f 3%, #35100a 5%, #35100a 95%, #5a1f0f 97%, #35100a); border-radius: 6px 6px 0 0; box-shadow: 0 18px 30px rgba(4, 14, 6, .5); }
-.un38g-mueble::before { content: ""; display: block; height: 46px; margin: 0 -34px; border-style: solid; border-width: 0 60px; border-image: url("../../public/theme/guia/cornisa.webp") 0 70 fill stretch; }
+.un38g-mueble::before { content: ""; display: block; height: 46px; margin: 0 -34px; border: solid transparent; border-width: 0 60px; border-image: url("../../public/theme/guia/cornisa.webp") 0 70 fill stretch; }
 .un38g-cajones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #35100a; }
 .un38g-cajones[data-n="3"], .un38g-cajones[data-n="5"], .un38g-cajones[data-n="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .un34g .un38g-cajones button { position: relative; padding: 0; border: 0; background: none; cursor: pointer; }
-.un38g-cajon { position: relative; display: block; aspect-ratio: 2.6 / 1.72; container-type: inline-size; background: #5a2410 url("../../public/theme/guia/cajon.webp") center / 100% 100% no-repeat; }
+.un38g-cajon { position: relative; display: block; aspect-ratio: 2.6 / 1.72; container-type: inline-size; background: url("../../public/theme/guia/cajon.webp") center / 100% 100% no-repeat, linear-gradient(#ead2a6, #ead2a6) 50% 34% / 66% 30% no-repeat #5a2410; }
 .un34g .un38g-cajon em { position: absolute; left: 16%; right: 16%; top: 23%; height: 28%; display: grid; place-items: center; overflow: hidden; font: 800 clamp(16px, 12.5cqi, 27px)/1.05 var(--letra); font-style: normal; color: #4a1408; }
 .un34g .un38g-cajon em[data-largo] { top: 21%; height: 32%; line-height: 1.12; font-size: clamp(13px, 8.4cqi, 19px); }
 .un38g-cajon::before { content: ""; position: absolute; inset: 0; opacity: 0; background: radial-gradient(60% 60% at 50% 46%, rgba(255, 224, 138, .35), transparent); transition: opacity 160ms; }
@@ -80,7 +81,7 @@
 [data-acto="faroles"] .un38g-frente { border-radius: 18px; background: linear-gradient(180deg, #17301f, #0e2417); box-shadow: inset 0 0 0 2px #b98322, inset 0 0 0 7px #0a1b11, inset 0 0 0 8px rgba(242, 193, 78, .5), 0 18px 34px rgba(4, 14, 6, .5); }
 [data-acto="faroles"] .un38g-frente::before, [data-acto="faroles"] .un38g-frente::after { display: none; }
 .un34g .un38g-farol { position: relative; flex: 0 1 calc(var(--alto) * 1.04); min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 0; }
-.un38g-farol > span { position: relative; display: block; container-type: inline-size; aspect-ratio: 4.9 / 4.7; transform-origin: 50% 0; }
+.un38g-farol > span { position: relative; display: block; container-type: inline-size; aspect-ratio: 4.9 / 4.7; transform-origin: 50% 0; background: linear-gradient(#e3c48f, #e3c48f) 50% 56% / 54% 36% no-repeat; }
 .un38g-farol > span::before { content: ""; position: absolute; inset: -8% -14%; opacity: 0; background: radial-gradient(50% 50% at 50% 52%, rgba(255, 214, 120, .85), rgba(255, 170, 60, .3) 55%, transparent 72%); transition: opacity 500ms; }
 .un38g-farol img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .un38g-farol img + img { opacity: 0; transition: opacity 420ms; }
