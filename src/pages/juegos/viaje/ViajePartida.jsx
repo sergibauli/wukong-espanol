@@ -41,7 +41,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   React.useEffect(() => {
     let fuera = false;
     const alSeguir = (m) => {
-      cielo.current?.style.setProperty("--alt", m.altura.toFixed(3)); cielo.current?.style.setProperty("--giro", (m.giro || 0).toFixed(4)); cielo.current?.style.setProperty("--noche", (m.noche || 0).toFixed(2));
+      cielo.current?.style.setProperty("--alt", m.altura.toFixed(3)); cielo.current?.style.setProperty("--giro", (m.giro || 0).toFixed(4)); cielo.current?.style.setProperty("--noche", Math.max(m.noche || 0, m.velo || 0).toFixed(2));
       const s = st.current, c = cuenta.current, d = dado.current;
       if (c && s?.paso) { // sobre el pergamino; si ahí no cabe (móvil tumbado), al lado de la ficha
         const q = m.dondeFicha(s.turno, m.pendiente ? 2.75 + m.pendiente.grande * 0.35 : 2.2), tope = (via.current ? via.current.offsetTop + via.current.offsetHeight : 0) + 44, l = q && q.y < tope && m.dondeFicha(s.turno, 0.7);
@@ -90,7 +90,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       await esperar(1000, id);
       const ok = Math.random() < 0.68;
       if (ok) j.aciertos++; else j.fallos++;
-      s.mono = { fase: ok ? "acierta" : "falla", motivo }; e.pose(i, ok ? "poder" : "serio"); pintar();
+      s.mono = { fase: ok ? "acierta" : "falla", motivo }; e.pose(i, ok ? "poder" : "serio"); e.gesto(i, ok ? "salta" : "triste"); pintar();
       await esperar(ok ? 700 : 1300, id);
       return ok;
     }
@@ -114,11 +114,11 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       j.aciertos++; j.racha++; j.mejor = Math.max(j.mejor, j.racha);
       sonido.current.playCorrect?.(); navigator.vibrate?.(12);
       if (q.p.audio) speak(q.p.audio, 0.9);
-      e.arder(j.id, Math.min(1, j.racha / 4));
+      e.arder(j.id, j.racha / 4); e.gesto(j.id, "salta", j.racha >= 3);
       const { es, zh } = q.p.palabra;
       if (es && es.length <= 48) { j.pergaminos.push({ es, zh }); j.lleva = true; e.pergamino(j.id, es, zh); } else e.destello(j.pos, "#ffe28a", 18);
     } else {
-      j.fallos++; j.racha = 0; e.arder(j.id, 0);
+      j.fallos++; j.racha = 0; e.arder(j.id, 0); e.gesto(j.id, "triste");
       if (q.p.repaso.es && !tieneChino(q.p.repaso.es) && !j.repaso.some((r) => r.es === q.p.repaso.es)) j.repaso.push(q.p.repaso);
       sonido.current.playWrong?.();
       if (q.p.audio) setTimeout(() => id === partida.current && speak(q.p.audio, 0.85), 500);
@@ -228,7 +228,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const s = st.current, e = escena.current;
     e.seguir(j.id, 0.3); if (j.cpu) e.pose(j.id, "feliz");
     if (s.modo === "varios" && s.avisado !== j.id) { s.avisado = j.id; await avisar(id, { ficha: j.color, es: `Te toca, ${j.nombre}`, zh: "轮到你了" }, 1300); }
-    if (j.pos >= RECTA && !j.recta) { j.recta = true; await avisar(id, { sello: "西", tono: "oro", es: `¡Recta final! ${j.cpu ? `${HEROES[j.color].a[0].toUpperCase()}${HEROES[j.color].a.slice(1)} le` : "Te"} faltan ${META - j.pos}`, zh: `最后冲刺！还差${META - j.pos}格` }, 1300); }
+    if (j.pos >= RECTA && !j.recta) { j.recta = true; e.asomarse(); await avisar(id, { sello: "西", tono: "oro", es: `¡Recta final! ${j.cpu ? `${HEROES[j.color].a[0].toUpperCase()}${HEROES[j.color].a.slice(1)} le` : "Te"} faltan ${META - j.pos}`, zh: `最后冲刺！还差${META - j.pos}格` }, 2400); e.cortar(); }
     if (j.pozo) {
       if (!(await preguntar(id, j, "pozo"))) { s.mono = null; return false; }
       j.pozo = false; e.hundir(j.id, false); e.destello(j.pos, "#9fd0ff"); sonido.current.playSpell?.(); s.mono = null;
@@ -277,7 +277,9 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) };
     e.gira = 0; e.limpiarPergaminos?.(); e.ponerFichas(jugadores); e.general(); pintar();
     try {
-      await esperar(900, id);
+      e.bajada();
+      await avisar(id, { sello: "旅", tono: "oro", es: "40 pasos hasta el Templo del Oeste", zh: "四十级山路，直达西天" }, 3700);
+      e.cortar();
       const s = st.current;
       for (;;) {
         const otra = await jugarTurno(id, s.jugadores[s.turno]);

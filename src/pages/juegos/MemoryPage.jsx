@@ -47,9 +47,12 @@ class Red extends React.Component {
   render() { return this.state.roto ? null : this.props.children; }
 }
 
-/** Paisaje de la unidad detrás de la mesa: gris al empezar, recupera el color con las parejas */
+/** url() para una variable CSS: completa, porque al compilar una ruta relativa se buscaría desde assets/ (donde vive la hoja de estilos) */
+const enCss = (ruta) => `url("${new URL(ruta, document.baseURI).href}")`;
+
+/** Paisaje al fondo: de noche al empezar, amanece con las parejas */
 function Paisaje({ cuadro, progreso }) {
-  const foto = { "--a": `url("${imagenCuadro(cuadro)}")`, "--v": `url("${imagenCuadro(cuadro, true)}")`, "--p": progreso };
+  const foto = { "--a": enCss(imagenCuadro(cuadro)), "--p": progreso };
   return <div className="mm-paisaje" style={foto}><i /><i /></div>;
 }
 
@@ -368,7 +371,7 @@ export default function MemoryPage() {
           </div>
         </div>
         <div className="mm-hueco" ref={huecoRef}>
-          {plana && D && <div className="mm-bandeja" style={{ "--cuadro": `url("${urlCuadro}")`, "--p": despierto ? 1 : parejas.size / cuantas, aspectRatio: `${D.bw} / ${D.bd}`, width: `min(100%, calc((100cqh - 20px) * ${D.bw / D.bd}))` }} />}
+          {plana && D && <div className="mm-bandeja" style={{ "--cuadro": enCss(urlCuadro), "--p": despierto ? 1 : parejas.size / cuantas, aspectRatio: `${D.bw} / ${D.bd}`, width: `min(100%, calc((100cqh - 20px) * ${D.bw / D.bd}))` }} />}
           {!plana && !sitios && <p className="mm-espera"><i translate="no">忆</i> Poniendo la mesa… <span>正在布置</span></p>}
           {(plana ? D : sitios) && (
             <div className={plana ? "mm-mesa mm-mesa--plana" : "mm-mesa"} key={`mesa${mano}`} onKeyDown={flechas} style={plana ? { "--cols": D.cols, "--filas": D.filas, aspectRatio: `${D.bw} / ${D.bd}`, width: `min(100%, calc((100cqh - 20px) * ${D.bw / D.bd}))` } : undefined}>
