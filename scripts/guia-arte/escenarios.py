@@ -109,6 +109,9 @@ def silla_(x, y, giro_=0, h='#c21a2e'):
     bpy.context.view_layer.update(); MM = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(giro_, 4, 'Z')
     for o in set(bpy.data.objects)-n0: o.matrix_world = MM @ o.matrix_world
 
+def c_vacio():
+    # sala de muestra: detrás de cada mueble
+    cuarto('#f2d9a8', '#8a4a22'); caja(0, .3, Z0+.03, 3.0, 1.9, .05, liso('#a01c28', .9), .02); caja(0, .3, Z0+.045, 2.7, 1.62, .05, liso('#c23240', .9), .02); saca('cuarto-vacio')
 def c_salon():
     cuarto('#eec98a'); r = tela('#1f7a78'); osc = tela('#176260')
     caja(-.35, .85, Z0+.3, 2.3, .85, .34, r, .1, 5); caja(-.35, 1.2, Z0+.72, 2.3, .26, .75, r, .12, 5); [caja(-.35+s*1.12, .82, Z0+.46, .26, .9, .6, r, .11, 5) for s in (-1, 1)]; [caja(-.35+s*.5, .74, Z0+.52, .98, .72, .16, osc, .07, 5) for s in (-1, 1)]

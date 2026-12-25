@@ -18,9 +18,7 @@ const partir = (cuerpos, max) =>
   });
 export function ActoGabinete({ acto, brotar, titulo }) {
   const movil = useMovil(), bajito = useBajito(), tumbado = useTumbado();
-  const cuerpos = React.useMemo(() => partir(acto.cuerpos, bajito ? 4 : movil ? 6 : 8), [acto, movil, bajito]);
-  const lugar = React.useMemo(() => escenarioDe(acto.cuerpos), [acto]);
-  const T = TEXTOS[lugar?.tema || "cajones"];
+  const cuerpos = React.useMemo(() => partir(acto.cuerpos.map((c) => ({ ...c, lugar: escenarioDe(c.items) })), bajito ? 4 : movil ? 6 : 8), [acto, movil, bajito]);
   const [pagina, setQ] = React.useState(0);
   const q = Math.min(pagina, cuerpos.length - 1);
   const [abiertos, setAbiertos] = React.useState([]); // «cuerpo-cajón»
@@ -29,7 +27,8 @@ export function ActoGabinete({ acto, brotar, titulo }) {
   const reloj = React.useRef(0);
   const caja = React.useRef(null);
   React.useEffect(() => () => clearTimeout(reloj.current), []);
-  const c = cuerpos[q];
+  const c = cuerpos[q], lugar = c.lugar;
+  const T = TEXTOS[lugar?.tema || "cajones"];
   const columnas = lugar && movil ? (c.items.length === 4 || c.items.length < 3 ? 2 : 3) : movil ? 2 : tumbado || [3, 5, 6].includes(c.items.length) ? 3 : 4;
   const VUELTAS = Math.min(RONDAS, c.items.length);
   const pide = reto && reto.van < VUELTAS ? c.items[reto.lista[reto.van]] : null;

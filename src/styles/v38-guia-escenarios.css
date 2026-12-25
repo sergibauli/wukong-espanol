@@ -8,7 +8,7 @@
 .un38e-caja img { display: block; max-width: none; user-select: none; }
 .un38e-objeto { position: absolute; aspect-ratio: 1; }
 .un38e-objeto img, .un38e-objeto > i { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.un38e-objeto > i { background-size: 600% 600%; }
+.un38e-objeto > i { background-size: 600% calc(var(--filas) * 100%); }
 .un38e-objeto[data-gira] img { visibility: hidden; }
 
 /* La etiqueta: chino delante; al abrir, se da la vuelta y sale el español */
@@ -58,6 +58,8 @@
 .un38e-ventana > s + s { inset: 0 -50% 0 100%; --un38e-reflejo: scaleX(-1); }
 [data-abierto] .un38e-ventana > s { transform: var(--un38e-reflejo, scaleX(1)) rotateY(-104deg); }
 .un34g [data-abierto] .un38e-ventana > img { filter: none; }
+
+[data-tema="casa"] .un38e-objeto { height: 92%; left: 50%; bottom: 7%; translate: -50% 0; transform: translateY(calc(var(--pie) * 100%)); filter: drop-shadow(0 5px 5px rgba(40, 12, 4, .4)); }
 
 /* ---------- Teléfono ---------- */
 @media (max-width: 640px) and (orientation: portrait) {

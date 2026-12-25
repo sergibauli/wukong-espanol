@@ -5,11 +5,11 @@ import os, sys, time, math, random, traceback
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQ, AQ+'/../unidades-arte']
 import tesoros as T
 from base import *
-import comida, ropa, despensa
-MIAS = {k: v for m in (comida, despensa, ropa) for k, v in vars(m).items() if k.startswith('p_')}; T.__dict__.update(MIAS)
+import comida, ropa, despensa, hogar, accesorios
+MIAS = {k: v for m in (comida, despensa, hogar, accesorios, ropa) for k, v in vars(m).items() if k.startswith('p_')}; T.__dict__.update(MIAS)
 FRENTE = dict(hambre=20, sed=0, desayuno=-6, pescado=-8, carne=-16, pollo=-28, sandia=-14, vino=0, zumo=0, agua=0, cafe=-24, cerveza=-8, sangria=-8, platano=-10, pan=-10, gafassol=8, orejeras=10, sombrero=0)
 CERCA = dict(pasta=.12, pescado=.22, ensalada=.1, sopa=.12, pollo=.08, desayuno=.1, cena=.06)  # cuánto se inclina hacia quien mira
-ENCOGE = dict(orejeras=.93, gorro=.94, bufanda=.93, leche=.92, cava=.84, vinotinto=.86, vinoblanco=.86, vinorosado=.86, cola=.86, refresco=.86, zumonaranja=.88, zumomanzana=.88, aguacongas=.88, aguasingas=.88, conejo=.94, pavo=.94, tenegro=.94)  # lo que roza el borde de la foto
+ENCOGE = dict(orejeras=.93, gorro=.94, bufanda=.93, leche=.92, cava=.84, vinotinto=.86, vinoblanco=.86, vinorosado=.86, cola=.86, refresco=.86, zumonaranja=.88, zumomanzana=.88, aguacongas=.88, aguasingas=.88, conejo=.94, pavo=.94, tenegro=.94, secadora=.88, horno=.9, lavavajillas=.92, panuelo=.92, espejo=.95, inodoro=.94, ropero=.86, equipomusica=.9, sofa=.9, chubasquero=.94, fregadero=.9, comoda=.95)  # lo que roza el borde de la foto
 def monta(n):
     T.INCLINA[n] = CERCA.get(n, 0); eje, _ = T.monta(n, False); eje.scale *= ENCOGE.get(n, 1); return eje, math.radians(FRENTE.get(n, -14))
 def rodar(n, foto):
