@@ -13,7 +13,7 @@ export function plantar(mundo, base, lista, alCargar) {
     e.ancho = (e.alto * w) / h; e.fase = i * 1.7;
     uv.set([a, v0, b, v0, a, v1, b, v1], i * 8); col.set([l * 0.82, l * 0.82, l * 0.86, l * 0.82, l * 0.82, l * 0.86, l, l, l, l, l, l], i * 12); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2);
   });
-  const g = new BufferGeometry(); g.setAttribute("position", pos); g.setAttribute("uv", new BufferAttribute(uv, 2)); g.setAttribute("color", new BufferAttribute(col, 3)); g.setIndex(idx);
+  const col0 = col.slice(), g = new BufferGeometry(); g.setAttribute("position", pos); g.setAttribute("uv", new BufferAttribute(uv, 2)); g.setAttribute("color", new BufferAttribute(col, 3)); g.setIndex(idx);
   const tex = new TextureLoader().load(`${base}juegos/viaje/estampas.webp`, () => { o.visible = true; alCargar?.(); }); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 8; tex.minFilter = LinearMipmapLinearFilter;
   const o = new Mesh(g, new MeshBasicMaterial({ map: tex, vertexColors: true, alphaTest: 0.36, alphaToCoverage: true, side: DoubleSide, toneMapped: false })); o.frustumCulled = false; o.castShadow = true; o.visible = false; mundo.add(o);
   return {
@@ -28,6 +28,9 @@ export function plantar(mundo, base, lista, alCargar) {
       }
       pos.needsUpdate = true;
     },
-    luz(k) { o.material.color.setScalar(k); },
+    luz(k) { // los templos (`brilla`) están encendidos: la noche no los apaga
+      o.material.color.setScalar(k); const c = col0;
+      lista.forEach((e, i) => { if (!e.brilla) return; const q = Math.min(2.6, (0.94 + (1 - k) * 0.22) / k); for (let j = i * 12; j < i * 12 + 12; j++) col[j] = c[j] * q; }); g.attributes.color.needsUpdate = true;
+    },
   };
 }
