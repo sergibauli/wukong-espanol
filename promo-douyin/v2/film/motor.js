@@ -103,7 +103,7 @@ export function texto(s, { alto = 1.4, fuente = HY, estilo = "blanco", estilo2 =
     for (let i = 0; i <= capas; i++) { const fr = i === capas, u = { t: { value: fr ? f.t : c.t }, a: { value: 1 }, c: { value: new THREE.Color(fr ? "#ffffff" : cuerpo).multiplyScalar(fr ? 1 : mez(0.35, 1.15, i / capas)) }, br: { value: -1 }, fr: { value: fr ? 1 : 0 } }; us.push(u);
       const q = new THREE.Mesh(geoL, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: u, vertexShader: `varying vec2 v;varying vec2 w;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xy;gl_Position=projectionMatrix*viewMatrix*p;}`, fragmentShader: `uniform sampler2D t;uniform float a,br,fr;uniform vec3 c;varying vec2 v,w;void main(){vec4 q=texture2D(t,v);vec3 k=q.rgb/max(q.a,.001)*c;if(fr>.5)k+=vec3(1.,.95,.75)*smoothstep(.55,0.,abs(w.x+w.y*.35-br))*.6;gl_FragColor=vec4(k*q.a*a,q.a*a);}` }));
       q.scale.set(T, T, 1); q.position.z = -hondo * (1 - i / capas); q.renderOrder = orden + i; L.add(q); }
-    L.x0 = x + an / 2; x += an; g.letras.push(L); g.add(L);
+    const ex = ch === "！"; L.x0 = x + an * (ex ? 0.3 : 0.5); x += an * (ex ? 0.6 : 1); g.letras.push(L); g.add(L);
   }
   g.ancho = x; g.letras.forEach((L) => { L.x0 -= x / 2; L.position.x = L.x0; });
   g.alfa = (a) => us.forEach((u) => (u.a.value = a)); g.brillo = (x0) => us.forEach((u) => (u.br.value = x0));
