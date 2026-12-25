@@ -41,7 +41,7 @@ export const EstanqueFondo = React.forwardRef(function EstanqueFondo({ ambiente,
     return () => { window.removeEventListener("pointerdown", toca); window.removeEventListener("pointermove", pasa); };
   }, [plano, reducido]);
   return createPortal(
-    <div className={`fe-agua${plano ? " es-plano" : ""}${listo ? " esta-lista" : ""}`} data-hora={ambiente} aria-hidden="true">
+    <div className={`fe-agua${plano ? " es-plano" : ""}${listo ? " esta-lista" : ""}`} data-hora={ambiente} aria-hidden="true" style={plano ? { backgroundImage: `url(${import.meta.env.BASE_URL}juegos/fichas/fondo.webp)` } : undefined}>
       {!plano && <canvas ref={lienzo} />}
     </div>,
     document.body,
