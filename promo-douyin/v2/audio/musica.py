@@ -198,4 +198,29 @@ mus = Ba * .8 + Bj * bom * .85 + Ar * (.25 + .75 * bom) * 1.15 + (Me * .9 + eco)
 def maestro(x, techo=.92, imp=1.5):
     x = x[:, :N]; x = np.tanh(x / np.percentile(np.abs(x), 99.7) * imp * .8) ; x *= techo / np.abs(x).max(); k = int(.7 * R); x[:, -k:] *= np.linspace(1, 0, k) ** 1.5; return x
 mus = maestro(mus); Fx = Fx + reverb(Fx, 2.6, 5000, 2) * .4; Fx = Fx[:, :N]; Fx = np.tanh(Fx * .8); k = int(.7 * R); Fx[:, -k:] *= np.linspace(1, 0, k)
+# ═════════ escenas añadidas ═════════  la música repite compases enteros (múltiplos de 4 = una vuelta de acordes) y los efectos son propios
+nx = Pista(); Q = lambda x, t, g=1., p=0.: nx.pon(x, t, g, p); e0 = lambda k: k * X
+def entra(t, g=.6): Q(soplo(.5, .5, 260, 3600), t - .05, .6); Q(impacto(.7), t + .03, g)
+entra(0); Q(brillo(9, 81), .9, .5); [Q(cuerda(84 + k * 3, .5), 1.5 + k * .3, .35, .4 * (-1) ** k) for k in range(5)]; entra(3.75); [Q(cuerda([76, 79, 81, 84, 88, 91, 93, 96][k], .5), 3.97 + k * .13, .5, .5 * (-1) ** k) for k in range(8)]
+q = e0(4); entra(q); [Q(caja_madera(900 + 250 * k), q + .47 + k * .27, .9, .2 * (k - 1)) for k in range(3)]; Q(brillo(12, 84), q + 1.75, .6); Q(impacto(.6), q + 1.8, .5); entra(q + 3.75); Q(brillo(12, 79), q + 3.95, .5)
+q = e0(8); entra(q); [Q(caja_madera(1700 + 120 * (k % 4)), q + .9 + k * .115, .22, .3 * (-1) ** k) for k in range(24)]; Q(brillo(8), q + 2.6, .5); entra(q + 5.156); Q(gong(92, 3.), q + 5.156 + 1.2, .7); [Q(soplo(.35, .4, 500, 2600), q + 5.156 + 1.65 + k * .75, .35, .5 * (-1) ** k) for k in range(4)]; entra(q + 10.3125); Q(impacto(.9), q + 10.3125 + 1.92, .7); Q(brillo(10), q + 10.3125 + 2., .5)
+q = e0(16)
+for k in range(4): entra(q + 3.75 * k, .8); Q(soplo(.6, .5, 200, 4200), q + 3.75 * k + 1.2, .6); Q(impacto(.6), q + 3.75 * k + 1.47, .5)
+[Q(caja_madera(1300 + 90 * k), q + 1. + k * .09, .5, .4 * (-1) ** k) for k in range(7)]; [Q(caja_madera(1900), q + 3.75 + .5 + 2.6 * (k / 26) ** 1.5, .5) for k in range(26)]; Q(motor(2.2) * .25, q + 7.5 + .3, .3); [Q(brillo(5, 86), q + 7.5 + d, .5) for d in (1.1, 2.4)]; Q(gong(84, 3.), q + 11.25 + .2, .6); Q(cuerda(76, 1.2), q + 12.9, .5)
+nx = nx.a(); nx = np.tanh((nx + reverb(nx, 2.2, 5000, 5) * .35) * .8)
+INS = [(26.5 * X, 4, 0, 'antes'), (31.5 * X, 4, 4, 'antes'), (36.5 * X, 8, 8, 'antes'), (40 * X + 3.2, 8, 16, 'sigue')]  # (segundo original, compases, sitio en nx, qué trozo se repite)
+def cose(tr):
+    z = 480; o = tr[0].copy()
+    for b in tr[1:]: k = np.linspace(0, 1, z); o[:, -z:] = o[:, -z:] * (1 - k) + b[:, :z] * k; o = np.concatenate([o, b[:, z:]], 1)
+    return o
+def inserta(x, nuevo):
+    tr, u = [], 0; z = 480
+    for t, n, k, modo in INS:
+        i = int(t * R); L = int(n * X * R); tr.append(x[:, u:i + z])
+        if nuevo is not None: tr.append(nuevo[:, int(k * X * R):int(k * X * R) + L + z])
+        elif modo == 'antes': tr.append(x[:, i - L:i + z])
+        else: tr += [x[:, i:i + L // 2 + z], x[:, i:i + L // 2 + z]]
+        u = i
+    return cose(tr + [x[:, u:]])
+mus = inserta(mus, None); Fx = inserta(Fx, nx); print('dura', mus.shape[1] / R, Fx.shape[1] / R)
 for n, x in (('musica', mus), ('efectos', Fx)): wavfile.write(f'{S}/{n}.wav', R, (x.T * 32767 * .98).astype('<i2')); print(n, round(np.sqrt((x ** 2).mean()), 3), round(np.abs(x).max(), 3))

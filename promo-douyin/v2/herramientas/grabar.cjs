@@ -13,10 +13,10 @@ const TAPAR = () => { // nada de «DELE», «IA» ni la barra de la clave en el 
   limpia(); new MutationObserver(limpia).observe(document.body, { subtree: true, childList: true, characterData: true });
 };
 (async () => {
-  const solo = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
+  const solo = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   for (const [nombre, k] of Object.entries(CLIPS)) {
     if (solo.length && !solo.includes(nombre)) continue;
-    const t0 = Date.now(), [w, h] = k.tam || [820, 1180], ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: k.dpr || 2, hasTouch: true });
+    const t0 = Date.now(), [w, h] = k.tam || [820, 1180], ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: k.dpr || 2, hasTouch: true, permissions: ['microphone'] });
     await ctx.route(/deepseek\.com|workers\.dev|clerk\.accounts/, (x) => x.abort());
     if (!k.fuera) await ctx.addInitScript(() => { sessionStorage.setItem('dele_auth', 'true'); sessionStorage.setItem('dele_expiry', String(Date.now() + 36e6)); });
     await ctx.addInitScript(() => { sessionStorage.setItem('mono-fab-pista', '1'); window.__animVistas = new WeakMap(); });
