@@ -7,9 +7,11 @@ import { useCapaAtras } from "../../lib/capaAtras.js";
 import { useModalAccesible } from "../../lib/useModalAccesible.js";
 import { visemas } from "../../lib/dialogoEscena.js";
 import { Pieza, vibrar } from "./Pieza.jsx";
+import { Telon } from "../unidad/teatro/Telon.jsx";
 import { TrazoBien } from "./IconosEjercicio.jsx";
 import "../../styles/v34-unidades-leccion.css";
 import "../../styles/v34-unidades-dialogo.css";
+import "../../styles/v38-unidades-dialogos.css";
 
 /*
  * Escena a pantalla completa para diálogos (DialogStage) e historias (StoryPlayer): decorado de lado a lado, personajes
@@ -65,6 +67,11 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
   const [guion, setGuion] = React.useState(enPC);
   const [resp, setResp] = React.useState({});
   const [done, setDone] = React.useState(null);
+  const [telon, setTelon] = React.useState(false); // v38: se abre al entrar y se cierra al terminar
+  React.useEffect(() => {
+    const id = setTimeout(() => setTelon(true), 120);
+    return () => clearTimeout(id);
+  }, []);
   const turno = React.useRef(0);
   const ritmo = React.useRef(RITMOS[0][0]);
   ritmo.current = RITMOS[lento ? 1 : 0][0];
@@ -264,6 +271,8 @@ export function Escena({ titulo, tituloZh, lugar, fondo, reparto, items, xpId, t
           <i key={k} style={{ left: `${(k * 53) % 100}%`, animationDelay: `${-((k * 1.7) % 9)}s`, animationDuration: `${8 + (k % 5)}s` }} />
         ))}
       </div>
+
+      <Telon abierto={telon && !done} recoge={0.35} />
 
       <header className="un34-top" inert={tapa}>
         <button type="button" className="un34-icono" onClick={() => onClose()} aria-label="Salir · 退出">
