@@ -123,8 +123,3 @@
   .jp34-casilla { height: 36px; }
 }
 
-/* noche del ahorcado: luna y farolillos que suben */
-.jp34-noche { position: absolute; inset: 0; background: radial-gradient(circle at 78% 17%, rgba(255, 240, 200, 0.95) 0 26px, rgba(255, 230, 170, 0.3) 28px, transparent 150px), radial-gradient(120% 40% at 50% 104%, #1a2c60, transparent); }
-.jp34-noche span { position: absolute; bottom: -8%; width: calc(26px * var(--t)); height: calc(32px * var(--t)); border-radius: 42% 42% 36% 36%; background: radial-gradient(circle at 50% 78%, #fff1b8, #ff9f45 45%, #a8301e); box-shadow: 0 0 calc(26px * var(--t)) rgba(255, 159, 69, 0.55); opacity: 0.7; animation: jp34-farolillo calc(34s / var(--t)) calc(var(--i) * -7s) linear infinite; }
-@keyframes jp34-farolillo { to { transform: translate(24px, -116vh); } }
-@media (prefers-reduced-motion: reduce) { .jp34-noche span { bottom: calc(var(--i) * 13% + 20%); } }

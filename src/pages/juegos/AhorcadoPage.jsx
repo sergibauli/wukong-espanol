@@ -1,4 +1,5 @@
-// Ahorcado · 猜词游戏 (v34): pórtico con seis faroles en 3D (components/juegos/tres/ahorcado.js); cada fallo apaga uno.
+// Ahorcado · 猜词游戏 (v38, «La noche de los faroles»): pórtico con seis faroles en 3D (components/juegos/tres/ahorcado.js) sobre un
+// canal vivo (ahorcado/Noche.jsx). Cada fallo apaga un farol; cada palabra resuelta sube al cielo en el suyo.
 // Rondas de ocho palabras: cada palabra se resuelve en la misma pantalla y al acabar la ronda llega el repaso con audio.
 import * as React from "react";
 import { Link } from "react-router";
@@ -8,14 +9,13 @@ import { useSound } from "../../lib/sound.jsx";
 import { speak } from "../../components/lesson/fx.js";
 import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
-import { ObjetoJuego } from "../../components/juegos/tres/index.jsx";
 import { Casillas, Mecha, PergaminoPista, TecladoLetras, soloLetras } from "../../components/juegos/LetrasJuego.jsx";
 import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos } from "../../components/juegos/JuegoFx.jsx";
+import { EntradaCanal, FarolQueSube, FondoCanal, Portico, SueltaFinal, lanzarLetra, pocoMovimiento } from "./ahorcado/Noche.jsx";
 
 const TIEMPO = 90;
 const FAROLES = 6;
 const RONDA = 8;
-const FAROLILLOS = [[8, 1.1], [23, 0.6], [79, 0.7], [92, 1.2], [66, 0.45], [38, 0.4]]; // x (%), tamaño
 
 const leerRecord = () => {
   try {
@@ -24,17 +24,6 @@ const leerRecord = () => {
     return 0;
   }
 };
-
-/** Noche con luna y farolillos que suben al fondo */
-function Noche() {
-  return (
-    <div className="jp34-noche">
-      {FAROLILLOS.map(([x, t], i) => (
-        <span key={x} style={{ left: `${x}%`, "--t": t, "--i": i }} />
-      ))}
-    </div>
-  );
-}
 
 export default function AhorcadoPage() {
   const { playCorrect, playWrong, playWin, playLose, playClick } = useSound();
@@ -55,10 +44,13 @@ export default function AhorcadoPage() {
   const [seguidas, setSeguidas] = React.useState(0); // letras acertadas seguidas
   const [resultados, setResultados] = React.useState([]);
   const [terminado, setTerminado] = React.useState(false);
+  const [suelta, setSuelta] = React.useState(false); // las palabras de la ronda suben juntas antes del repaso
   const [temblor, setTemblor] = React.useState(0);
   const repetida = React.useRef(false); // un reintento da puntos, pero la palabra sigue en el repaso
   const vistas = React.useRef(new Set());
   const panelRef = React.useRef(null);
+  const cajaRef = React.useRef(null);
+  const canalRef = React.useRef(null);
   const fx = useJuegoFx({ inicio: ["¡Que no se apaguen!", "别让灯笼熄灭！"] });
 
   const actual = ronda[n];
@@ -86,6 +78,7 @@ export default function AhorcadoPage() {
     setPuntos(0);
     setResultados([]);
     setTerminado(false);
+    setSuelta(false);
     repetida.current = false;
     preparar();
     fx.mono("saluda");
@@ -141,6 +134,7 @@ export default function AhorcadoPage() {
       } catch {}
     }
     playWin();
+    canalRef.current?.celebrar();
     fx.acierto({ decir: false, desde: panelRef.current, racha: nueva });
   };
 
@@ -162,6 +156,7 @@ export default function AhorcadoPage() {
     if (!jugando || probadas.has(letra)) return;
     const nuevas = new Set(probadas).add(letra);
     setProbadas(nuevas);
+    lanzarLetra(cajaRef.current, letra, [...actual.word].flatMap((l, i) => (l === letra ? [i] : [])), restantes - 1);
     if (actual.word.includes(letra)) {
       playCorrect();
       setSeguidas((s) => s + 1);
@@ -170,6 +165,7 @@ export default function AhorcadoPage() {
       return;
     }
     playWrong();
+    canalRef.current?.soplar();
     setSeguidas(0);
     setTemblor((t) => t + 1);
     setFallos(fallos + 1);
@@ -182,7 +178,11 @@ export default function AhorcadoPage() {
     setTerminado(true);
   };
   const seguir = () => {
-    if (n + 1 >= ronda.length) return terminar();
+    if (n + 1 >= ronda.length) {
+      if (pocoMovimiento() || !resultados.some((r) => r.ok)) return terminar();
+      playWin();
+      return setSuelta(true);
+    }
     playClick();
     repetida.current = false;
     setN(n + 1);
@@ -198,7 +198,7 @@ export default function AhorcadoPage() {
     fx.mono("poder");
   };
 
-  if (pantalla === "select") return <SelectorTemaJuego juego="ahorcado" error={error} onIniciar={empezar} />;
+  if (pantalla === "select") return <SelectorTemaJuego juego="ahorcado" error={error} onIniciar={empezar} mundo={<EntradaCanal />} />;
 
   const aciertos = resultados.filter((r) => r.ok).length;
   const ultima = n + 1 >= ronda.length;
@@ -212,7 +212,7 @@ export default function AhorcadoPage() {
       tituloZh="猜词游戏"
       onUnidad={empezar}
       progreso={ronda.length ? resultados.length / ronda.length : 0}
-      fondo={<Noche />}
+      fondo={<FondoCanal ref={canalRef} luz={(estado === "mal" ? 0 : estado === "bien" ? FAROLES : restantes) / FAROLES} gloria={ronda.length ? aciertos / ronda.length : 0} />}
       marcador={[
         { icono: <LampIcon size={17} />, valor: `${restantes}/${FAROLES}`, es: "Faroles", zh: "灯笼", tono: "rojo", pulso: restantes <= 2 && estado === "jugando" },
         { icono: <ZapIcon size={17} />, valor: puntos, es: "Puntos", zh: "分" },
@@ -221,9 +221,9 @@ export default function AhorcadoPage() {
       ]}
       acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: terminar, disabled: terminado, confirmar: true }]}
     >
-      <div className="jp34-letras jp34-ah" data-estado={estado}>
+      <div className="jp34-letras jp34-ah" data-estado={estado} ref={cajaRef}>
         <div className="jp34-letras__objeto">
-          <ObjetoJuego juego="ahorcado" valores={{ modo: "juego", encendidos: restantes, fiesta: estado === "bien" ? n + 1 : 0, derrota: estado === "mal" }} etiqueta={`Faroles encendidos: ${restantes} de ${FAROLES} · 还亮着 ${restantes} 盏灯`} />
+          <Portico encendidos={ estado === "bien" ? FAROLES : restantes} fiesta={estado === "bien" ? n + 1 : 0} derrota={estado === "mal"} etiqueta={`Faroles encendidos: ${restantes} de ${FAROLES} · 还亮着 ${restantes} 盏灯`} />
         </div>
         <div className="jp34-letras__panel" ref={panelRef}>
           <div className="jp34-letras__panel jp34-entra" key={`${actual.word}-${n}`}>
@@ -252,6 +252,8 @@ export default function AhorcadoPage() {
         </div>
       </div>
 
+      {estado === "bien" && !suelta && !terminado && <FarolQueSube palabra={actual} />}
+      {suelta && !terminado && <SueltaFinal palabras={resultados.filter((r) => r.ok)} alAcabar={() => setTerminado(true)} />}
       <CapaJuegoFx fx={fx} conMono={false} />
 
       {terminado && (
