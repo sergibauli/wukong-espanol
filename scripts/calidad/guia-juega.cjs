@@ -78,7 +78,7 @@ const malos = [], hechas = {};
           } else if (tipo === "torre") {
             const v = new Set([await dicho()]);
             for (let i = 0; i < 9; i++) { await toca(A.locator(".es-redondo").last()); v.add(await dicho()); }
-            await A.locator(".un38g-torre").click({ position: { x: 40, y: 0.88 * (await A.locator(".un38g-torre").boundingBox()).height } });
+            await A.locator(".un38g-torre").click({ position: { x: 40, y: 0.85 * (await A.locator(".un38g-torre").boundingBox()).height } });
             if (v.size !== 10 || (await A.locator(".un38g-torre").getAttribute("aria-valuenow")) % 10 !== 2) mal(`torre: ${v.size} pisos, al tocar abajo ${await A.locator(".un38g-torre").getAttribute("aria-valuenow")}`);
           } else if (tipo === "lugar") {
             const B = A.locator(".un38g-sitios button"), v = new Set();
