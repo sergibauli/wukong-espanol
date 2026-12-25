@@ -4,7 +4,7 @@
 import * as React from "react";
 import { RotateCwIcon, Volume2Icon } from "lucide-react";
 import { speak } from "../../lesson/fx.js";
-import { fotoDe, piezaDe, renglonesDe } from "./piezas.js";
+import { fotoDe, objetoDe, renglonesDe } from "./piezas.js";
 
 const PASO = 50, LADO = 6;
 const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,7 +26,7 @@ function Tipos({ palabra }) {
 }
 
 function Bloque({ v, d, verZh, girada, onTocar, onGirar, refEl, oyendo }) {
-  const pieza = piezaDe(v.espanol, v.chino), viva = d === 0, larga = Math.max(...v.espanol.split(/\s+/).map((x) => x.length)), largo = Math.max(v.espanol.length, larga > 14 ? 23 : larga > 8 ? 13 : 0);
+  const pieza = objetoDe(v.espanol, v.chino), viva = d === 0, larga = Math.max(...v.espanol.split(/\s+/).map((x) => x.length)), largo = Math.max(v.espanol.length, larga > 12 ? 23 : larga > 8 ? 13 : 0);
   const [falla, setFalla] = React.useState(false);
   return (
     <div className="un38p-bloque" ref={refEl} data-viva={viva || undefined} aria-hidden={!viva || undefined} inert={!viva}>
@@ -183,7 +183,7 @@ export function Rueda({ lista, i, setI, verZh }) {
     pinta();
     mueve();
     // La tira de giro solo se baja si uno se queda en la palabra
-    const pieza = piezaDe(lista[i].espanol, lista[i].chino), nombre = pieza?.vistas ? pieza.nombre : "";
+    const pieza = objetoDe(lista[i].espanol, lista[i].chino), nombre = pieza?.vistas ? pieza.nombre : "";
     if (quieto() || navigator.connection?.saveData) return undefined;
     let vivo = true;
     const vuelta = () => ((mm.giraA += 360), mueve());

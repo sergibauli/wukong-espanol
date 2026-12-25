@@ -427,7 +427,7 @@ perro: perro; los perros; mascota
 gato: gato
 pajaro: pájaro
 pez: pez
-conejo: conejo
+conejito: conejo
 hamster: hámster
 tortuga: tortuga
 loro: loro
@@ -436,12 +436,12 @@ leona: leona
 tigre: tigre
 elefante: elefante
 jirafa: jirafa
-mono: mono
+monito: mono
 oso: oso
 lobo: lobo
 zorro: zorro
 vaca: vaca
-cerdo: cerdo
+cerdito: cerdo
 caballo: caballo
 oveja: oveja
 gallina: gallina
@@ -718,7 +718,7 @@ senala: denunciar; echar la culpa
 virus: virus
 borrador: borrador
 queso: el queso
-chocolate: el chocolate
+chocolatina: el chocolate
 bascula: el kilo
 bolsa: la bolsa
 miel: la miel

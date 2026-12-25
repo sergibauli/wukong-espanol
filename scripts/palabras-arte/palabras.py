@@ -7,15 +7,17 @@ import tesoros as T
 from base import *
 import familias as F
 MODS = {}
-for m in ('comida', 'familias', 'gente', 'bichos', 'ropa', 'casa', 'calle', 'cosas', 'mundo'):
+for m in ('comida', 'familias', 'gente', 'bichos', 'vestir', 'casa', 'calle', 'cosas', 'mundo', 'despensa', 'hogar', 'accesorios', 'ropa'):  # las cuatro últimas son de la guía y mandan si un nombre se repite
     if os.path.exists(f'{AQ}/{m}.py'): M_ = importlib.import_module(m); MODS[m] = {k: v for k, v in {**vars(M_), **getattr(M_, 'REG_'+m.upper(), {}), **(F.REG if m == 'familias' else {})}.items() if k.startswith('p_') and callable(v)}
 MIAS = {k: v for m in MODS.values() for k, v in m.items()}; T.__dict__.update(MIAS); F.PIEZAS.update({**T.VIEJOS, **{k: v for k, v in vars(T).items() if k.startswith('p_')}})
-FRENTE = dict(hambre=20, sed=0, desayuno=-6, pescado=-8, carne=-16, pollo=-28, sandia=-14, vino=0, zumo=0, agua=0, cafe=-24, cerveza=-8, sangria=-8, platano=-10, pan=-10)
+FRENTE = dict(hambre=20, sed=0, desayuno=-6, pescado=-8, carne=-16, pollo=-28, sandia=-14, vino=0, zumo=0, agua=0, cafe=-24, cerveza=-8, sangria=-8, platano=-10, pan=-10, gafassol=8, orejeras=10, sombrero=0)
 CERCA = dict(pasta=.12, pescado=.22, ensalada=.1, sopa=.12, pollo=.08, desayuno=.1, cena=.06)  # cuánto se inclina hacia quien mira
 for m in MODS: FRENTE.update(getattr(sys.modules[m], 'FRENTE', {})); CERCA.update(getattr(sys.modules[m], 'CERCA', {}))
+GUIA = {k[2:] for m in ('despensa', 'hogar', 'accesorios', 'ropa') for k in MODS.get(m, {}) if getattr(MIAS[k], '__module__', '') == m}
+ENCOGE = dict(orejeras=.93, gorro=.94, bufanda=.93, leche=.92, cava=.84, vinotinto=.86, vinoblanco=.86, vinorosado=.86, cola=.86, refresco=.86, zumonaranja=.88, zumomanzana=.88, aguacongas=.88, aguasingas=.88, conejo=.94, pavo=.94, tenegro=.94)  # lo que roza el borde de la foto
 def monta(n):
-    if n in CERCA: T.INCLINA[n] = CERCA[n]
-    eje, _ = T.monta(n, False); return eje, math.radians(FRENTE.get(n, T.GIRO0.get(n, -14)))
+    if n in CERCA or n in GUIA: T.INCLINA[n] = CERCA.get(n, 0)
+    eje, _ = T.monta(n, False); eje.scale *= ENCOGE.get(n, 1); return eje, math.radians(FRENTE.get(n, -14 if n in GUIA else T.GIRO0.get(n, -14)))
 def rodar(n, foto):
     s0 = ARG[0]; V = int(OP.get('vistas', 24)); t = time.time()
     if 'falta' in OP and os.path.exists(f'{s0}/{n}.png') and (foto or os.path.exists(f'{s0}/giro/{n}/{V-1:02d}.png')): return

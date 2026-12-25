@@ -426,7 +426,7 @@ export default {
  "gato": "gato",
  "pajaro": "pájaro",
  "pez": "pez",
- "conejo": "conejo",
+ "conejito": "conejo",
  "hamster": "hámster",
  "tortuga": "tortuga",
  "loro": "loro",
@@ -435,12 +435,12 @@ export default {
  "tigre": "tigre",
  "elefante": "elefante",
  "jirafa": "jirafa",
- "mono": "mono",
+ "monito": "mono",
  "oso": "oso",
  "lobo": "lobo",
  "zorro": "zorro",
  "vaca": "vaca",
- "cerdo": "cerdo",
+ "cerdito": "cerdo",
  "caballo": "caballo",
  "oveja": "oveja",
  "gallina": "gallina",
@@ -717,7 +717,7 @@ export default {
  "virus": "virus",
  "borrador": "borrador",
  "queso": "el queso",
- "chocolate": "el chocolate",
+ "chocolatina": "el chocolate",
  "bascula": "el kilo",
  "bolsa": "la bolsa",
  "miel": "la miel",
@@ -734,4 +734,4 @@ export default {
  "olla": "receta=食谱"
 };
 /** Unidades con todos sus objetos ya pintados: solo esas enseñan la sala nueva. */
-export const LISTAS = [1,2,3,4,5,6,7,8,9,10,11,16,33,36,38,46,47,48,49,54,74];
+export const LISTAS = [1,2,3,4,5,6,7,8,9,10,11,12,16,33,36,38,46,47,48,49,54,74];

@@ -1,18 +1,27 @@
 // v38 · Qué objeto 3D lleva cada palabra de la sala Palabras. Las que no tienen (gramática, conectores…) se componen con tipos de imprenta.
 // Reparto: scripts/palabras-arte/reparto.txt → reparto.js. Arte: scripts/palabras-arte → public/theme/palabras/NOMBRE.webp (foto),
-// -mini.webp (lista) y -giro.webp (vistas de 6 en 6). pies.json: NOMBRE → [cuánto baja hasta su plato, vistas del giro]; si no está ahí, no está pintado.
+// -mini.webp (lista) y -giro.webp (vistas de 6 en 6). pies.json: NOMBRE → cuánto baja hasta su plato; si no está ahí, no está pintado.
 import { sinArticulo } from "../emojiPalabra.js";
 import REPARTO from "./reparto.js";
 import PIES from "./pies.json";
+import G24 from "./giros24.json";
+
+const CORTOS = new Set(G24); // la vuelta en 24 vistas; las demás, en 36
 
 const HUMEA = new Set(["cafe", "sopa", "cena", "desayuno", "tetera"]);
 const MAPA = new Map(Object.entries(REPARTO).flatMap(([objeto, palabras]) => palabras.split("|").map((p) => [p, objeto])));
 
 /** El chino decide cuando el español tiene dos sentidos («nota=分数»). */
-export function piezaDe(palabra, zh) {
+export function objetoDe(palabra, zh) {
   const w = String(palabra || "").trim().toLowerCase(), s = sinArticulo(w);
   const nombre = MAPA.get(`${w}=${zh}`) || MAPA.get(`${s}=${zh}`) || MAPA.get(w) || MAPA.get(s);
-  return nombre && PIES[nombre] ? { nombre, pie: PIES[nombre][0], vistas: PIES[nombre][1], humea: HUMEA.has(nombre) } : null;
+  return nombre && nombre in PIES ? { nombre, pie: PIES[nombre], vistas: CORTOS.has(nombre) ? 24 : 36, humea: HUMEA.has(nombre) } : null;
+}
+/** Solo comida y bebida: lo que la guía sirve en sus vaporeras. */
+const COMIDA = new Set("hambre sed desayuno cuenco merienda cena campanacocina brote pollo carne pescado pan arroz pasta tomate lechuga zanahoria cebolla manzana platano naranja fresa uva sandia huevos sopa ensalada agua cafe tetera zumo cerveza vino sangria".split(" "));
+export function piezaDe(palabra) {
+  const o = objetoDe(palabra);
+  return o && COMIDA.has(o.nombre) ? o : null;
 }
 export const letraDe = (palabra) => (sinArticulo(palabra).match(/\p{L}|\d/u)?.[0] || "?").toUpperCase();
 export const fotoDe = (n, tipo = "") => `./theme/palabras/${n}${tipo}.webp`;

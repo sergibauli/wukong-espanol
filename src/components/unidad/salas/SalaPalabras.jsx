@@ -9,7 +9,7 @@ import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
 import { PieSala, Segmentos } from "./PieSala.jsx";
 import { Rueda } from "../palabras/Rueda.jsx";
 import { LISTAS } from "../palabras/reparto.js";
-import { fotoDe, letraDe, piezaDe } from "../palabras/piezas.js";
+import { fotoDe, letraDe, objetoDe } from "../palabras/piezas.js";
 
 function Dibujo({ palabra, zh, size }) {
   const emoji = emojiDe(palabra, zh);
@@ -172,7 +172,7 @@ function Fila({ v, activa, conEjemplo, onElegir }) {
 
 // Tecla de la caja de tipos (v38): el objeto en pequeño y la palabra; al elegirla se hunde y la rueda gira hasta ella
 function Tecla({ v, activa, conEjemplo, onElegir }) {
-  const pieza = piezaDe(v.espanol, v.chino), li = React.useRef(null);
+  const pieza = objetoDe(v.espanol, v.chino), li = React.useRef(null);
   const [falla, setFalla] = React.useState(false);
   React.useEffect(() => {
     if (!activa) return;
