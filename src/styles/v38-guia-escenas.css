@@ -241,7 +241,7 @@
   .un38g-fuera { --ph: 57.7cqi; }
   [data-acto="campana"] { --alto: 168px; }
   [data-acto="campana"] .un38g-escena { flex-direction: row; flex-wrap: nowrap; gap: 4px; }
-  .un38g-campana img { height: 158px; margin: 0 -24px 0 -20px; }
+  .un38g-campana img { height: 158px; margin: 0 -22px 0 -12px; }
   .un38g-carteles { flex: 1 1 0; width: auto; padding: 0; }
   .un34g .un38g-carteles button { padding-inline: 12px; font-size: 16px; text-align: left; }
   .un34g .un38g-campana > b { padding: 8px 10px; font-size: 15px; }
