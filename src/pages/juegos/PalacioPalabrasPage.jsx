@@ -50,8 +50,10 @@ import {
   dentro,
 } from "../../lib/palacioPalabras.js";
 import "../../styles/palacio-palabras.css";
+import { DragonDeOro, FondoPatio, PolvoDeOro } from "./palacio/Patio.jsx";
 
 const RONDAS_CORTA = 8;
+const JUGADAS_LARGA = 13; // palabras tuyas que encienden el palacio entero en la partida completa
 const BASE = import.meta.env.BASE_URL || "./";
 const imgMono = (pose) => `${BASE}mono/${pose}.webp`;
 const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
@@ -120,7 +122,7 @@ export default function PalacioPalabrasPage() {
   if (!estado.lexico)
     return (
       <div className="pdl-raiz pdl-cargando gm-no-adapt">
-        <Sello grande>字</Sello>
+        <Rotulo />
         {estado.error ? (
           <>
             <p>No se pudo abrir el diccionario. Revisa la conexión. · 无法打开词典，请检查网络。</p>
@@ -266,6 +268,19 @@ function JuegoPalacio({ lexico, datos }) {
   const [brindis, setBrindis] = React.useState(false); // palabra + traducción sobre el tablero (móvil)
   const brindisRef = React.useRef(0);
   const raizRef = React.useRef(null);
+  const patio = React.useRef(null);
+  const polvo = React.useRef(null);
+  const [dragon, setDragon] = React.useState({ n: 0, reves: false });
+  // Tus palabras encienden el palacio; al ganar arde entero
+  const mias = p?.historial.filter((h) => h.quien === "j").length ?? 0;
+  const luz = fase === "intro" ? 0.92 : p?.fin && p.puntos.j > p.puntos.m ? 1 : 0.1 + 0.8 * Math.min(1, mias / (duracion === "corta" ? RONDAS_CORTA : JUGADAS_LARGA));
+  const mundo = (
+    <>
+      <FondoPatio ref={patio} luz={luz} cerca={fase === "intro" ? 0 : 1} quieto={reducido} />
+      <PolvoDeOro ref={polvo} quieto={reducido} />
+      <DragonDeOro {...dragon} />
+    </>
+  );
   React.useEffect(() => () => clearTimeout(brindisRef.current), []);
   // Al empezar, el tablero arriba del todo (el botón de entrada queda abajo en móvil)
   React.useLayoutEffect(() => {
@@ -332,6 +347,15 @@ function JuegoPalacio({ lexico, datos }) {
 
   const miTurno = fase === "juego" && p && p.turno === "j" && !p.fin;
 
+  /** Polvo de oro sobre unas casillas, una detrás de otra */
+  const chispear = (celdas, opciones, ritmo = 0) =>
+    celdas.forEach((i, k) =>
+      setTimeout(() => {
+        const c = tableroRef.current?.querySelector(`[data-celda="${i}"]`)?.getBoundingClientRect();
+        if (c) polvo.current?.soltar(c.left + c.width / 2, c.top + c.height / 2, opciones);
+      }, k * ritmo),
+    );
+
   // ---------- Colocar y retirar fichas ----------
   const colocar = (ficha, i, desde = null) => {
     if (!miTurno || p.tablero[i]) return false;
@@ -345,6 +369,7 @@ function JuegoPalacio({ lexico, datos }) {
     setSel(null);
     setIman(i);
     setTimeout(() => setIman((x) => (x === i ? null : x)), 420);
+    chispear([i], { n: 7, fuerza: 0.55 });
     playClick?.();
     if (ficha.comodin && !ficha.l) setComodinEn(i);
     return true;
@@ -381,9 +406,17 @@ function JuegoPalacio({ lexico, datos }) {
     brindisRef.current = setTimeout(() => setBrindis(false), 4200);
     setBrillo({ celdas: principal.celdas, otras: palabras.flatMap((w) => w.celdas), n: Math.random(), quien });
     if (soundEnabled) setTimeout(() => speak(principal.es || principal.k, 0.9), reducido ? 0 : 350);
-    // Sello «+N» que vuela al marcador
+    // La palabra prende letra a letra; de ella sale la onda que enciende el patio
+    const grande = ev.total >= 25 || ev.siete;
+    chispear(principal.celdas, { n: grande ? 26 : 15, fuerza: grande ? 1.35 : 0.9, color: quien === "m" ? "110,240,180" : undefined }, 90);
     const ultima = [...puestasJugada.keys()].pop();
     const celda = tableroRef.current?.querySelector(`[data-celda="${ultima}"]`);
+    if (celda) {
+      const c = celda.getBoundingClientRect();
+      setTimeout(() => patio.current?.prender(c.left + c.width / 2, c.top + c.height / 2, quien === "j" ? (grande ? 1.5 : 1) : 0.4), principal.celdas.length * 90);
+    }
+    if (!reducido && grande) setDragon({ n: Math.random(), reves: quien === "m" });
+    // Sello «+N» que vuela al marcador
     const destino = [...document.querySelectorAll(`.pdl-jugador[data-quien="${quien}"]`)].find((e) => e.offsetParent);
     if (celda && destino && !reducido) {
       const a = celda.getBoundingClientRect();
@@ -570,6 +603,7 @@ function JuegoPalacio({ lexico, datos }) {
       setFase("fin");
       if (gana) {
         playWin?.();
+        patio.current?.fuegos();
         if (!reducido) confetti({ count: 160 });
       } else playLose?.();
     }, 1400);
@@ -744,33 +778,25 @@ function JuegoPalacio({ lexico, datos }) {
   if (fase === "intro" || !p)
     return (
       <div className={`pdl-raiz gm-no-adapt ${reducido ? "is-reducido" : ""}`}>
+        {mundo}
         <Barra soundEnabled={soundEnabled} toggleSound={toggleSound} />
         <section className="pdl-intro">
-          <div className="pdl-intro__mono">
-            <img src={imgMono("saluda")} alt="" width="180" height="180" />
-          </div>
           <div className="pdl-intro__texto">
-            <p className="pdl-ceja">
-              <Sello>字</Sello> Diccionario completo · <span translate="no">完整词典</span>
-            </p>
-            <h1>
-              Palacio de las palabras <span translate="no">字母宫殿</span>
-            </h1>
+            <Rotulo />
             <p className="pdl-intro__desc">
-              Reta al Rey Mono: coloca tus fichas de marfil en el tablero de laca y forma palabras en español. Vale <b>cualquier palabra del diccionario</b>, con plurales, femeninos y verbos conjugados.
-              <span> 挑战美猴王：把象牙字母牌放到漆金棋盘上，拼出西班牙语单词。<b>词典里的任何单词</b>都可以，包括复数、阴性和动词变位。</span>
+              El palacio duerme a oscuras. Cada palabra que formes enciende sus faroles.
+              <span>宫殿在黑暗中沉睡。你拼出的每个单词都会点亮它的灯笼。</span>
             </p>
-            <Leyenda />
             <div className="pdl-opciones">
               <div role="radiogroup" aria-label="Rival · 对手">
                 <span className="pdl-opciones__titulo">Rey Mono · 美猴王</span>
                 {[
-                  ["facil", "Aprendiz", "学徒"],
-                  ["normal", "Guerrero", "武士"],
-                  ["maestro", "Inmortal", "大圣"],
-                ].map(([id, es, zh]) => (
-                  <button key={id} type="button" role="radio" aria-checked={dificultad === id} className={`pdl-opcion ${dificultad === id ? "is-activa" : ""}`} onClick={() => setDificultad(id)}>
-                    {es} <small translate="no">{zh}</small>
+                  ["facil", "Aprendiz", "学徒", "saluda"],
+                  ["normal", "Guerrero", "武士", "serio"],
+                  ["maestro", "Inmortal", "大圣", "poder"],
+                ].map(([id, es, zh, pose]) => (
+                  <button key={id} type="button" role="radio" aria-checked={dificultad === id} className={`pdl-opcion pdl-rival ${dificultad === id ? "is-activa" : ""}`} onClick={() => setDificultad(id)}>
+                    <img src={imgMono(pose)} alt="" /> {es} <small translate="no">{zh}</small>
                   </button>
                 ))}
               </div>
@@ -789,7 +815,7 @@ function JuegoPalacio({ lexico, datos }) {
             <button type="button" className="pdl-boton pdl-boton--grande" onClick={nuevaPartida}>
               <PlayIcon size={22} aria-hidden="true" /> Entrar al palacio · 进入宫殿
             </button>
-            <Reglas />
+            <Reglas conLeyenda />
           </div>
         </section>
       </div>
@@ -827,6 +853,7 @@ function JuegoPalacio({ lexico, datos }) {
 
   return (
     <div ref={raizRef} className={`pdl-raiz pdl-raiz--juego gm-no-adapt ${reducido ? "is-reducido" : ""} ${fantasma ? "is-arrastrando" : ""}`}>
+      {mundo}
       <Barra soundEnabled={soundEnabled} toggleSound={toggleSound} onReglas={() => setVerReglas(true)} />
       <div className="pdl-marcador-movil">{marcador}</div>
       <div className="pdl-mesa">
@@ -893,9 +920,9 @@ function JuegoPalacio({ lexico, datos }) {
 
           {brindis && tarjeta && (
             <div className={`pdl-brindis ${tarjeta.quien === "m" ? "is-mono" : ""}`} key={tarjeta.n} aria-hidden="true">
-              {tarjeta.palabras.slice(0, 2).map((w) => (
-                <span key={w.k}>
-                  <b>{w.es || w.k}</b> <i translate="no">{w.zh}</i> <em>+{w.puntos}</em>
+              {tarjeta.palabras.slice(0, 2).map((w, k) => (
+                <span key={`${w.k}-${k}`}>
+                  <b>{w.es || w.k}</b> {w.zh && <i translate="no">{w.zh}</i>} <em>+{w.puntos}</em>
                 </span>
               ))}
             </div>
@@ -908,8 +935,8 @@ function JuegoPalacio({ lexico, datos }) {
             ) : previa ? (
               previa.ok ? (
                 <span className="pdl-previa__ok">
-                  {previa.palabras.map((w) => (
-                    <b key={w.k} className={w.conocida ? "is-unidad" : ""}>
+                  {previa.palabras.map((w, k) => (
+                    <b key={`${w.k}-${k}`} className={w.conocida ? "is-unidad" : ""}>
                       {MAYUS(w.k)}
                     </b>
                   ))}
@@ -1010,8 +1037,8 @@ function JuegoPalacio({ lexico, datos }) {
           {tarjeta && (
             <div className={`pdl-tarjeta ${tarjeta.quien === "m" ? "is-mono" : ""}`} key={tarjeta.n}>
               <span className="pdl-tarjeta__quien">{tarjeta.quien === "j" ? "Tu palabra · 你的单词" : "Palabra del Rey Mono · 美猴王的单词"}</span>
-              {tarjeta.palabras.map((w) => (
-                <div className="pdl-tarjeta__palabra" key={w.k}>
+              {tarjeta.palabras.map((w, k) => (
+                <div className="pdl-tarjeta__palabra" key={`${w.k}-${k}`}>
                   <button type="button" onClick={() => speak(w.es || w.k, 0.85)} aria-label={`Escuchar ${w.es || w.k} · 听`}>
                     <Volume2Icon size={18} aria-hidden="true" />
                   </button>
@@ -1036,8 +1063,8 @@ function JuegoPalacio({ lexico, datos }) {
               <BookOpenIcon size={16} aria-hidden="true" /> Ideas de palabras · 单词灵感
             </summary>
             <ul className="pdl-vocab">
-              {sugeridas.map((w) => (
-                <li key={w.k}>
+              {sugeridas.map((w, k) => (
+                <li key={`${w.k}-${k}`}>
                   <button type="button" onClick={() => speak(w.es, 0.85)}>
                     <b>{w.es}</b> <small translate="no">{w.zh}</small>
                   </button>
@@ -1239,10 +1266,28 @@ function Leyenda() {
   );
 }
 
-function Reglas({ abierto = false }) {
+/** «PALACIO» escrito con fichas del juego */
+function Rotulo() {
+  return (
+    <div className="pdl-rotulo">
+      <h1 className="pdl-oculto">Palacio de las palabras <span translate="no">字母宫殿</span></h1>
+      <span className="pdl-rotulo__fichas" aria-hidden="true" translate="no">
+        {[..."palacio"].map((l, i) => (
+          <Ficha key={i} ficha={{ l, v: PUNTOS[l] }} style={{ "--i": i }} />
+        ))}
+      </span>
+      <span className="pdl-rotulo__resto" aria-hidden="true">
+        de las palabras <i translate="no">字母宫殿</i>
+      </span>
+    </div>
+  );
+}
+
+function Reglas({ abierto = false, conLeyenda = false }) {
   return (
     <details className="pdl-reglas" open={abierto}>
       <summary>¿Cómo se juega? · 怎么玩？</summary>
+      {conLeyenda && <Leyenda />}
       <ol>
         <li>
           Cada uno tiene un atril de 7 fichas. La primera palabra pasa por el Trono (座) del centro. <span>每人7张字母牌。第一个单词必须经过中间的宝座。</span>
