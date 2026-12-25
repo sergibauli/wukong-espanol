@@ -29,7 +29,7 @@ export function ActoGabinete({ acto, brotar, titulo }) {
   React.useEffect(() => () => clearTimeout(reloj.current), []);
   const c = cuerpos[q], lugar = c.lugar;
   const T = TEXTOS[lugar?.tema || "cajones"];
-  const columnas = lugar && movil ? (c.items.length === 4 || c.items.length < 3 ? 2 : 3) : movil ? 2 : tumbado || [3, 5, 6].includes(c.items.length) ? 3 : 4;
+  const columnas = lugar && tumbado && c.items.length === 4 ? 4 : lugar && movil ? (c.items.length === 4 || c.items.length < 3 ? 2 : 3) : movil ? 2 : tumbado || [3, 5, 6].includes(c.items.length) ? 3 : 4;
   const VUELTAS = Math.min(RONDAS, c.items.length);
   const pide = reto && reto.van < VUELTAS ? c.items[reto.lista[reto.van]] : null;
   const abierto = (i) => (reto ? reto.lista.slice(0, reto.van + (reto.bien ? 1 : 0)).includes(i) : abiertos.includes(`${q}-${i}`));
