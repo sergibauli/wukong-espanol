@@ -184,3 +184,17 @@
 }
 /* el marcador va casi opaco: por detrás pasan faroles y chispas */
 .jp34-partida[data-juego="kahoot"] .jp34-hud__marcador { background: rgba(23, 5, 38, 0.88); }
+/* portátiles bajos: la pregunta y los pulsadores caben siempre, también con respuestas de dos líneas */
+@media (min-width: 1000px) and (min-height: 521px) and (max-height: 799px) and (orientation: landscape) {
+  .jp34-kq__pulsadores { margin-top: 16px; gap: 12px; }
+  .jp34-kq .jp34-pista__papel { min-height: 166px; padding: 56px 30px 10px; }
+  .jp34-kq .jp34-pista__papel strong { font-size: clamp(22px, calc(440px / var(--largo)), 46px); line-height: 1.15; }
+  .jp34-pulsador { min-height: 112px; }
+  .jp34-pulsador__cara { gap: 7px; }
+  .jp34-pulsador__forma { width: 36px; height: 36px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-estado="gala"] .jp34-kq__gong { margin: 0 52% 0 0; }
+  .jp34-kq__gala { align-content: center; padding: 40px 16px 0 48%; background: linear-gradient(90deg, transparent 38%, rgba(20, 3, 34, 0.8) 60%); }
+  .jp34-kq__gala b { font-size: 34px; }
+}
