@@ -75,7 +75,7 @@ export function ActoGabinete({ acto, brotar, titulo }) {
                   {on && (
                     <span className="un38g-fuera">
                       <Img n="cajon-fuera" loading="eager" />
-                      <b data-largo={x.es.length > 12 || undefined}>{x.es}</b>
+                      <b data-largo={x.es.length > 12 || undefined}>{x.es.replace(/\//g, "/\u200b")}</b>
                       <em lang="zh" data-largo={x.zh.length > 5 || undefined}>{x.zh}</em>
                     </span>
                   )}

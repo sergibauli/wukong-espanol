@@ -135,7 +135,7 @@
 .un38g-rueda > div { position: absolute; inset: 0; transition: rotate 460ms cubic-bezier(.3, 1.2, .5, 1); }
 .un38g-rueda img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .un34g .un38g-rueda button { position: absolute; left: 50%; top: 50%; width: calc(var(--alto) * .21); height: calc(var(--alto) * .21); margin: calc(var(--alto) * -.105); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transform: rotate(var(--a)) translateY(calc(var(--alto) * -.342)); }
-.un34g .un38g-rueda[data-n="12"] button { width: calc(var(--alto) * .165); margin-inline: calc(var(--alto) * -.0825); }
+.un34g .un38g-rueda[data-n="12"] button { width: max(44px, var(--alto) * .165); margin-inline: calc(max(44px, var(--alto) * .165) / -2); }
 .un34g .un38g-rueda button b { font: 800 calc(var(--alto) * .085)/1 var(--letra); color: #fff3d6; text-shadow: 0 2px 4px #021a10; }
 .un38g-rueda button[aria-current] { background: radial-gradient(circle, #fff1b8 30%, #f2b93e 62%, transparent 68%) !important; }
 .un34g .un38g-rueda button[aria-current] b { color: #4a0713; text-shadow: none; }
@@ -219,6 +219,8 @@
 /* ---------- Teléfono tumbado ---------- */
 @media (max-height: 520px) and (max-width: 1023px) {
   .un34g[data-viva] :is([data-acto="gabinete"], [data-acto="tipos"], [data-acto="campana"], [data-acto="puertas"], [data-acto="faroles"], [data-acto="baston"]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .un34g[data-viva] [data-acto="gabinete"] { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .un38g-mandos { flex-wrap: wrap; }
   .un34g[data-viva] :is([data-acto="torre"], [data-acto="reloj"], [data-acto="rueda"]) .un38g-escena { padding-right: 16px; }
   .un34g[data-viva] [data-acto="torre"] .un38g-escena { padding-right: 64px; }
   .un34g[data-viva] .un38g-escena { min-height: 0; }
@@ -236,8 +238,11 @@
   [data-acto="faroles"] .un38g-escena { flex-wrap: wrap; gap: 0 4px; }
   .un34g .un38g-farol { flex: 0 0 calc(50% - 4px); }
   .un38g-farol:nth-child(3) { margin-top: -10px; }
-  .un38g-campana img { height: 150px; }
-  [data-acto="campana"] .un38g-escena { flex-direction: row; gap: 8px; padding-bottom: 0; }
+  .un38g-campana img { height: 150px; margin: 0 -8px; }
+  .un34g .un38g-campana > b { left: 4px; translate: 0 0; padding: 8px 11px; }
+  .un34g .un38g-cajon em[data-largo], .un34g .un38g-fuera em[data-largo] { left: 12%; right: 12%; line-height: 1; font-size: 13px; letter-spacing: -.5px; }
+  [data-acto="campana"] .un38g-escena { flex-direction: row; gap: 8px; padding-bottom: 22px; }
+  .un38g-mueble { margin-bottom: 18px; }
   .un38g-carteles { flex: 1 1 0; width: auto; gap: 7px; padding: 0; }
   .un34g .un38g-carteles button { min-height: 46px; padding-block: 5px; font-size: 16px; }
   .un38g-bandeja { border-width: 16px; border-image-width: 16px; padding: 4px; gap: 6px; }
