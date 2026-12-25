@@ -110,24 +110,5 @@
 }
 
 /* ===== Carteles de los diálogos de la unidad (TarjetasDialogo) ===== */
-.un34-carteles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; margin: 6px 0 10px; }
-.un34-cartel { position: relative; display: flex; align-items: flex-end; min-height: 250px; padding: 0; border: 0; border-radius: 20px; overflow: hidden; color: #fff6df; background: #3a0e10; text-align: left; font: inherit; cursor: pointer; isolation: isolate; box-shadow: 0 3px 0 #d79c35, 0 6px 0 #7d4d0d, 0 18px 26px rgba(60, 16, 6, .3); transition: translate .2s, box-shadow .2s; }
-.un34-cartel:active { translate: 0 4px; box-shadow: 0 1px 0 #d79c35, 0 2px 0 #7d4d0d, 0 6px 10px rgba(60, 16, 6, .3); }
-.un34-cartel:focus-visible { outline: 3px solid #7c0d1d; outline-offset: 4px; }
-.un34-cartel__escena { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
-.un34-cartel__fondo { position: absolute; inset: -5%; background: center 35% / cover no-repeat; transition: scale .5s; }
-.un34-cartel__escena img { position: absolute; top: 7%; width: auto; max-width: none; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(30, 6, 4, .5)); transition: translate .45s; }
-.un34-cartel__escena img.es-espejo { transform: scaleX(-1); }
-.un34-cartel__escena::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 32%, rgba(40, 5, 9, .84) 66%, #2a0509); }
-@media (hover: hover) { .un34-cartel:hover { translate: 0 -4px; } .un34-cartel:hover .un34-cartel__fondo { scale: 1.07; } }
-.un34-cartel__pie { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; width: 100%; padding: 14px 14px 16px 18px; }
-.un34-cartel__pie b { font: 700 21px/1.18 "Source Serif 4", Georgia, serif; text-wrap: balance; }
-.un34-cartel__pie span { font-size: 14px; line-height: 1.4; color: #f6dcb6; }
-.un34-cartel__pie .es-zh { font: 500 17px/1.3 "STKaiti", "KaiTi", serif; color: #ffd98c; }
-.un34-cartel__pie > :not(.un34-cartel__play) { grid-column: 1; }
-.un34-cartel__pie .un34-cartel__play { grid-area: 1 / 2 / span 3; align-self: center; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; line-height: 1; color: #7c0d1d; background: radial-gradient(circle at 34% 26%, #fff6d0, #f3c24d 55%, #b67a1e); box-shadow: inset 0 1px 0 #fff, 0 4px 0 #7d4d0d, 0 10px 14px rgba(0, 0, 0, .4); }
-.un34-cartel__estado { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: 800; color: #43200a; background: linear-gradient(#fff2bd, #f0bd4c); }
-.un34-cartel__estado.is-visto { color: #fff4cf; background: #17694a; box-shadow: inset 0 0 0 1.5px #f4c95d; }
-@media (prefers-reduced-motion: reduce) { .un34-cartel, .un34-cartel :not(#_) { transition: none; } }
 /* Resultado de cada respuesta, a la vista y para el lector de pantalla */
 .un34-lec .un34-consulta__juicio { min-height: 22px; font: 700 15px/22px var(--ui, "Plus Jakarta Sans", system-ui, "PingFang SC", sans-serif); color: #ffe39a; }

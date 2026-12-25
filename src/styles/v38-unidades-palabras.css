@@ -1,0 +1,141 @@
+/* ===== v38 · Palabras: la rueda de tipos (转轮排字盘). Cada palabra es un bloque de laca con fondo de verdad y su objeto dentro =====
+   El bloque es una caja en CSS 3D: --w ancho, --h alto, --d fondo (las pone Rueda.jsx). Imágenes: public/theme/palabras (scripts/palabras-arte).
+   Todo lleva color de base: se lee igual sin imágenes. */
+
+/* ---------- La sala: escenario y caja de tipos ---------- */
+.un34u .un34u-cuerpo.un38p { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); gap: 0; padding-block: 4px 0; overflow: hidden; }
+.un34u .un34u-cuerpo.un38p.dos { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 10px; padding-inline: 0 14px; }
+.un34u .un34u-cuerpo.un38p.lista { overflow: hidden auto; padding: 12px 14px 20px; }
+.un38p-rueda { position: relative; min-width: 0; min-height: 0; height: 100%; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent); }
+.un38p-rueda:active { cursor: grabbing; }
+.un38p-escena { position: absolute; inset: 0; display: grid; place-items: center; }
+/* El tablero redondo donde se apoyan los bloques */
+.un38p-tablero { position: absolute; left: 50%; top: calc(50% + var(--h) * .5 - var(--w) * .25); width: calc(var(--w) * 1.5); height: calc(var(--w) * .43); translate: -50% 0; background: radial-gradient(50% 50% at 50% 46%, rgba(255, 206, 110, .5), transparent 62%), url("../../public/theme/palabras/bloque-plato.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .5)); }
+[data-baja="1"] .un38p-tablero { opacity: .6; }
+
+/* ---------- El bloque ---------- */
+.un38p-bloque { --d: calc(var(--w) * .27); --g: calc(var(--w) * .165); grid-area: 1 / 1; position: relative; width: var(--w); height: var(--h); perspective: 1150px; perspective-origin: 50% 12%; }
+/* Dos grupos con el mismo giro: la caja y lo de delante. Así el navegador no tiene que cortar unas caras con otras (Chrome lo hacía mal) */
+.un38p-caja, .un38p-delante { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.un38p-delante { pointer-events: none; }
+.un38p-delante > button { pointer-events: auto; }
+.un38p-bloque i, .un38p-objeto, .un38p-frente, .un38p-placa, .un38p-dorso { position: absolute; }
+.un38p-bloque i { display: block; pointer-events: none; }
+.un38p-canto { background: linear-gradient(90deg, #d9a441 0 6%, #8f0c21 9% 91%, #d9a441 94%); backface-visibility: hidden; }
+.un38p-canto:is(.izq, .der) { top: 1px; bottom: 1px; left: 50%; width: var(--d); margin-left: calc(var(--d) / -2); background-image: linear-gradient(rgba(20, 2, 6, calc(var(--sombra, 0) * .7)) 0 0), url("../../public/theme/palabras/bloque-canto.webp"); background-size: 100% 100%; }
+.un38p-canto.izq { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2 - 1px)); }
+.un38p-canto.der { transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 1px)); }
+.un38p-canto:is(.sup, .inf) { left: 1px; right: 1px; top: 50%; height: var(--d); margin-top: calc(var(--d) / -2); background: linear-gradient(180deg, #ffdf8a 0 5%, #b01a30 8% 92%, #ffdf8a 95%); }
+.un38p-canto.sup { transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 1px)); }
+.un38p-canto.inf { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 - 1px)); }
+/* La hornacina: fondo con su luna encendida y cuatro paredes que se van hacia dentro */
+.un38p-fondo { inset: calc(var(--w) * .07); transform: translateZ(calc(var(--d) * -.46)); background: radial-gradient(circle at 50% 41%, #fffbe6 0, #ffe9ae calc(var(--w) * .2), #f7bf5c calc(var(--w) * .315), #a8651d calc(var(--w) * .322), #ffe49a calc(var(--w) * .334), #7d4a12 calc(var(--w) * .345), transparent calc(var(--w) * .35)), radial-gradient(90% 60% at 50% 41%, var(--hondo-luz, #1f7a56), var(--hondo, #07382a) 80%); }
+.un38p-pared { background: linear-gradient(90deg, var(--hondo-osc, #03211a), var(--hondo-luz, #1f7a56)); backface-visibility: hidden; }
+.un38p-pared:is(.izq, .der) { top: calc(var(--w) * .07); bottom: calc(var(--w) * .07); left: 50%; width: calc(var(--d) * .96); margin-left: calc(var(--d) * -.48); }
+.un38p-pared.izq { transform: translateX(calc(var(--w) * -.43)) rotateY(90deg); background: linear-gradient(270deg, var(--hondo-osc, #03211a), var(--hondo-luz, #1f7a56)); }
+.un38p-pared.der { transform: translateX(calc(var(--w) * .43)) rotateY(-90deg); }
+.un38p-pared:is(.sup, .inf) { left: calc(var(--w) * .07); right: calc(var(--w) * .07); top: 50%; height: calc(var(--d) * .96); margin-top: calc(var(--d) * -.48); }
+.un38p-pared.sup { transform: translateY(calc(var(--h) / -2 + var(--w) * .07)) rotateX(-90deg); background: linear-gradient(180deg, var(--hondo-osc, #03211a), var(--hondo, #07382a)); }
+.un38p-pared.inf { transform: translateY(calc(var(--h) / 2 - var(--w) * .07)) rotateX(90deg); background: linear-gradient(0deg, #3a2208, #b07a2c); }
+.un34u-sala[data-nivel="A2"] .un38p-bloque, .un34u-sala[data-nivel="a2"] .un38p-bloque { --hondo-luz: #6a43b0; --hondo: #2a1257; --hondo-osc: #170833; }
+.un34u-sala[data-nivel="B1"] .un38p-bloque, .un34u-sala[data-nivel="b1"] .un38p-bloque { --hondo-luz: #3478bd; --hondo: #0d3260; --hondo-osc: #061c38; }
+.un34u-sala[data-nivel="B2"] .un38p-bloque, .un34u-sala[data-nivel="b2"] .un38p-bloque { --hondo-luz: #c2473a; --hondo: #5c0f1c; --hondo-osc: #33060e; }
+/* El objeto, de pie en su plato */
+.un38p-objeto { left: 50%; top: calc(var(--w) * .1); width: calc(var(--w) * .8); height: calc(var(--h) - var(--w) * .5); margin-left: calc(var(--w) * -.4); display: grid; place-items: end center; transform-style: preserve-3d; transform: translate3d(0, calc(var(--pie, 0) * var(--w) * -.3), calc(var(--d) * .06)) rotateY(var(--ojo, 0deg)); pointer-events: none; }
+.un38p-plato { position: absolute; left: 12%; right: 12%; bottom: calc(var(--w) * -.09); height: calc(var(--w) * .17); background: radial-gradient(50% 50% at 50% 42%, #2f9d74, #0f6b4c 70%, #8f0c21 74%, transparent 76%); background: url("../../public/theme/palabras/bloque-plato.webp") center / 100% 100% no-repeat; transform: translateZ(-2px); }
+.un38p-figura { position: relative; top: calc(var(--pie, 0) * 100%); width: min(100%, calc(var(--h) - var(--w) * .5)); aspect-ratio: 1; transform-style: preserve-3d; filter: drop-shadow(0 10px 8px rgba(40, 16, 0, .42)); }
+.un38p-figura > :is(img, .un38p-tira) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.un34u .un38p-figura img { max-width: none; object-fit: contain; }
+.un38p-tira { visibility: hidden; background-size: 600% 600%; }
+.un38p-figura[data-gira="1"] > img { visibility: hidden; }
+.un38p-figura[data-gira="1"] > .un38p-tira { visibility: visible; }
+.un38p-vapor { position: absolute; left: 38%; top: 2%; width: 30%; height: 34%; }
+.un38p-vapor i { position: absolute; bottom: 0; left: calc(var(--k, 0) * 34%); width: 34%; height: 90%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, .75), transparent); opacity: 0; animation: un38p-vapor 3.4s ease-in-out calc(var(--k, 0) * -1.15s) infinite; }
+.un38p-vapor i:nth-child(2) { --k: 1; } .un38p-vapor i:nth-child(3) { --k: 2; }
+@keyframes un38p-vapor { 0% { transform: translateY(30%) scale(.5, .4); opacity: 0; } 35% { opacity: .85; } 100% { transform: translate(14%, -55%) scale(1.15, 1.2); opacity: 0; } }
+/* Tipo de barro: un cubo de verdad con la inicial, para las palabras sin objeto */
+.un38p-tipo { --c: calc(var(--w) * .42); position: relative; width: var(--c); height: var(--c); margin-bottom: 12%; transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(-24deg); }
+.un38p-tipo i[data-c] { position: absolute; inset: 0; display: grid; place-items: center; font: 700 calc(var(--c) * .72)/1 "Source Serif 4", Georgia, serif; color: #8f0c21; text-shadow: 0 2px 0 #fff3cf, 0 -1px 0 rgba(70, 8, 16, .65); background: radial-gradient(circle at 34% 26%, #fffaf0, #f6e0ac 58%, #dcb56c); box-shadow: inset 0 0 0 3px #d9a441, inset 0 0 0 7px rgba(255, 247, 222, .8), inset 0 0 22px rgba(120, 66, 12, .4); backface-visibility: hidden; }
+.un38p-tipo [data-c="f"] { transform: translateZ(calc(var(--c) / 2)); }
+.un38p-tipo [data-c="d"] { transform: rotateY(90deg) translateZ(calc(var(--c) / 2)); filter: brightness(.82); }
+.un38p-tipo [data-c="a"] { transform: rotateY(180deg) translateZ(calc(var(--c) / 2)); }
+.un38p-tipo [data-c="i"] { transform: rotateY(-90deg) translateZ(calc(var(--c) / 2)); filter: brightness(.9); }
+.un38p-tipo [data-c="s"] { transform: rotateX(90deg) translateZ(calc(var(--c) / 2)); filter: brightness(1.08); }
+/* Marco de laca y oro, con el brillo que corre al girar */
+.un38p-marco { inset: 0; transform: translateZ(calc(var(--d) / 2)); border: calc(var(--w) * .092) solid #9c1226; border-radius: calc(var(--w) * .03); }
+.un38p-marco::before { content: ""; position: absolute; inset: calc(var(--w) * -.092); border: var(--g) solid transparent; border-image: url("../../public/theme/palabras/bloque-marco.webp") 110 / var(--g); }
+.un38p-marco::after { content: ""; position: absolute; inset: calc(var(--w) * -.09); border-radius: calc(var(--w) * .03); background: linear-gradient(rgba(10, 2, 6, var(--sombra, 0)) 0 0), linear-gradient(105deg, transparent calc(var(--brillo, 50%) - 26%), rgba(255, 250, 225, .12) calc(var(--brillo, 50%) - 6%), rgba(255, 250, 225, .24) var(--brillo, 50%), transparent calc(var(--brillo, 50%) + 12%)); }
+.un34u .un38p-frente { inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: inherit; translate: 0 0 calc(var(--d) / 2 + 1px); }
+.un34u .un38p-frente:focus-visible { outline: 3px solid #ffe08a; outline-offset: 4px; border-radius: 12px; }
+/* La placa con la palabra sobresale del bloque */
+.un38p-placa { left: 4%; right: 4%; bottom: calc(var(--w) * .035); min-height: calc(var(--w) * .27); display: grid; align-content: center; justify-items: center; padding: 8px 30px 9px; text-align: center; color: #3b1a10; border-radius: 12px; background: linear-gradient(180deg, #fff8e4, #f6e2b4); box-shadow: 0 0 0 2px #d9a441, 0 10px 16px rgba(20, 4, 4, .5); transform: translateZ(calc(var(--d) / 2 + var(--w) * .06)); pointer-events: none; }
+.un38p-placa::before { content: ""; position: absolute; inset: -3px; border: 30px solid transparent; border-image: url("../../public/theme/palabras/bloque-placa.webp") 40 fill / 24px; }
+.un38p-placa > * { position: relative; }
+.un34u .un38p-placa b { font: 700 clamp(24px, calc(var(--w) * .125), 46px)/1.08 "Source Serif 4", Georgia, serif; overflow-wrap: anywhere; text-wrap: balance; }
+.un34u .un38p-placa[data-largo="2"] b { font-size: clamp(20px, calc(var(--w) * .094), 35px); }
+.un34u .un38p-placa[data-largo="3"] b { font-size: clamp(17px, calc(var(--w) * .07), 26px); }
+.un34u .un38p-placa small { font-weight: 700; font-size: clamp(16px, calc(var(--w) * .066), 25px); line-height: 1.25; color: #8f0c21; }
+.un38p-placa svg { position: absolute; right: 13px; bottom: 11px; color: #8f0c21; opacity: .75; }
+.un38p-placa[data-oyendo]::after { content: ""; position: absolute; inset: -3px; border-radius: 14px; box-shadow: 0 0 0 3px #ffe08a; animation: un38p-onda 900ms ease-out both; }
+@keyframes un38p-onda { 0% { transform: none; opacity: 1; } 100% { transform: scale(1.16, 1.5); opacity: 0; } }
+/* Dorso: el sello en chino y la frase */
+.un38p-dorso { inset: 0; display: flex; flex-direction: column; gap: 10px; padding: calc(var(--w) * .13) calc(var(--w) * .125) calc(var(--w) * .125); color: #fff3d6; backface-visibility: hidden; transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); background: linear-gradient(160deg, #b01a30, #7a0a1c); border-radius: calc(var(--w) * .04); }
+.un38p-dorso::before { content: ""; position: absolute; inset: 0; border: var(--g) solid transparent; border-image: url("../../public/theme/palabras/bloque-dorso.webp") 110 fill / var(--g); }
+.un38p-dorso > * { position: relative; }
+.un34u .un38p-dorso__voz { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 0; background: none; cursor: pointer; color: inherit; text-shadow: 0 2px 5px rgba(50, 0, 8, .8); }
+.un34u .un38p-dorso__voz strong { font: 700 clamp(30px, calc(var(--w) * .16), 60px)/1.15 var(--kai); color: #ffeab0; }
+.un34u .un38p-dorso__voz b { font: 700 clamp(19px, calc(var(--w) * .075), 28px)/1.2 "Source Serif 4", Georgia, serif; }
+.un34u .un38p-ejemplo { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 9px 13px; border: 0; border-radius: 12px; cursor: pointer; text-align: left; color: #fff8e6; background: rgba(48, 0, 10, .82); box-shadow: inset 0 0 0 1px rgba(255, 214, 120, .5); font: 500 clamp(15px, calc(var(--w) * .047), 18px)/1.4 "Source Serif 4", Georgia, serif; }
+.un38p-ejemplo svg { flex: none; color: #ffe08a; }
+.un34u .un38p-girar { position: absolute; z-index: 3; top: calc(var(--w) * .035); right: calc(var(--w) * .035); display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: #8f0c21; background: radial-gradient(circle at 35% 25%, #fffbea, #ffdc8c 75%); box-shadow: 0 0 0 2px #b8791f, 0 5px 9px rgba(20, 4, 4, .55); }
+/* Con «translate» y no «transform»: el estilo general de botón pulsado cambia transform y lo mandaría detrás del bloque */
+.un34u .un38p-girar.delante { translate: 0 0 calc(var(--d) / 2 + var(--w) * .05); }
+/* Bloque apaisado para teléfonos tumbados: objeto a la izquierda, palabra a la derecha */
+[data-baja="1"] .un38p-objeto { left: 4%; margin-left: 0; width: 46%; top: 8%; height: 76%; }
+[data-baja="1"] .un38p-figura { width: min(100%, calc(var(--h) * .72)); }
+[data-baja="1"] .un38p-fondo { background: radial-gradient(circle at 26% 46%, #fffbe6 0, #ffe9ae calc(var(--h) * .22), #f7bf5c calc(var(--h) * .34), #7d4a12 calc(var(--h) * .36), transparent calc(var(--h) * .37)), radial-gradient(90% 80% at 40% 46%, var(--hondo-luz, #1f7a56), var(--hondo, #07382a) 80%); }
+[data-baja="1"] .un38p-bloque { --g: calc(var(--h) * .17); --d: calc(var(--h) * .26); }
+[data-baja="1"] .un38p-placa { left: 44%; right: 2.5%; bottom: 14%; min-height: 44%; padding: 8px 18px 22px; }
+.un34u [data-baja="1"] .un38p-placa b { font-size: 25px; }
+.un34u [data-baja="1"] .un38p-placa[data-largo="2"] b { font-size: 20px; }
+.un34u [data-baja="1"] .un38p-placa[data-largo="3"] b { font-size: 16.5px; }
+.un34u [data-baja="1"] .un38p-placa small { font-size: 16px; }
+[data-baja="1"] .un38p-dorso { padding: 16px 60px 16px 24px; gap: 6px; }
+[data-baja="1"] .un38p-tipo { --c: calc(var(--h) * .46); }
+
+/* ---------- La caja de tipos: una tecla de barro por palabra ---------- */
+.un34u .un38p-teclas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 208px), 1fr)); gap: 14px 12px; align-content: start; margin: 0; padding: 12px 8px 26px; list-style: none; }
+.un34u .dos > .un38p-teclas { overflow: hidden auto; min-height: 0; max-height: 100%; scrollbar-width: thin; scrollbar-color: #d3b273 transparent; }
+.un34u .un38p-teclas button { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 100%; min-height: 66px; padding: 6px 12px 8px 6px; border: 0; border-radius: 13px; cursor: pointer; text-align: left; color: #3b1a10; background: linear-gradient(180deg, #fffaf0, #f6e4bb); box-shadow: 0 0 0 2px #c8923a, 0 5px 0 2px #8a5418, 0 6px 0 2px #5c3208, 0 14px 16px -3px rgba(0, 0, 0, .55); transition: transform 130ms, box-shadow 130ms; }
+.un34u .un38p-teclas button::before { content: ""; position: absolute; inset: 2px; border-radius: 11px; background: linear-gradient(180deg, rgba(255, 255, 255, .9), transparent 32%); pointer-events: none; }
+.un34u .un38p-teclas button > * { position: relative; }
+.un34u .un38p-teclas button:active, .un34u .un38p-teclas .on button { transform: translateY(4px); box-shadow: 0 0 0 2px #c8923a, 0 1px 0 2px #8a5418, 0 2px 0 2px #5c3208, 0 6px 9px -2px rgba(0, 0, 0, .5); }
+.un34u .un38p-teclas .on button { color: #7a0a1c; background: linear-gradient(180deg, #fff2c4, #ffd773); box-shadow: 0 0 0 3px #fff0b0, 0 1px 0 3px #b8791f, 0 0 26px 4px rgba(255, 205, 100, .7); }
+.un38p-mini { flex: none; display: grid; place-items: center; width: 58px; height: 58px; margin: -12px 0 -4px; }
+.un34u .un38p-mini img { width: 58px; height: 58px; max-width: none; object-fit: contain; filter: drop-shadow(0 5px 4px rgba(60, 26, 4, .42)); transition: transform 260ms cubic-bezier(.3, 1.5, .5, 1); }
+.un34u .on .un38p-mini img { transform: translateY(-3px) scale(1.14); }
+.un38p-mini > i { display: grid; place-items: center; width: 44px; height: 44px; margin-top: 8px; border-radius: 8px; font: 700 27px/1 "Source Serif 4", Georgia, serif; color: #8f0c21; text-shadow: 0 1px 0 #fff3cf; background: radial-gradient(circle at 34% 26%, #fffaf0, #f6e0ac 58%, #dcb56c); box-shadow: inset 0 0 0 2px #d9a441, 3px 4px 0 #a86f28, 4px 8px 8px rgba(60, 26, 4, .4); }
+.un38p-teclas button > span:last-of-type { flex: 1; min-width: 0; }
+.un34u .un38p-teclas b { display: block; font: 700 18.5px/1.2 "Source Serif 4", Georgia, serif; overflow-wrap: anywhere; }
+.un34u .un38p-teclas small { font-weight: 600; font-size: 15.5px; line-height: 1.3; color: #8f0c21; }
+.un34u .un38p-teclas q { display: block; margin-top: 2px; quotes: none; font: 400 15px/1.35 "Source Serif 4", Georgia, serif; color: #5c3a24; }
+.un38p-teclas svg { flex: none; color: #8a5a2a; }
+@media (hover: hover) { .un34u .un38p-teclas li:not(.on) button:hover { transform: translateY(-2px); } .un34u .un38p-teclas li:not(.on) button:hover img { transform: translateY(-3px) scale(1.1) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .un38p-vapor i { animation: none; opacity: .5; } .un38p-placa[data-oyendo]::after { animation: none; opacity: 0; } .un34u .un38p-teclas :is(button, img) { transition: none; } }
+
+/* ---------- Teléfono: el bloque manda ---------- */
+@media (max-width: 767px) and (orientation: portrait) {
+  .un34u-sala--capa[data-sala="palabras"]:has(.un38p) .un34u-sala__barra { margin-bottom: 10px; }
+}
+/* Tumbado: la traducción sube a la barra y el bloque ocupa todo el alto */
+@media (max-height: 520px) and (max-width: 1023px) and (orientation: landscape) {
+  .un34u-sala--capa[data-sala="palabras"]:has(.un38p) {
+    & .un34u-sala__barra { margin-bottom: 0; pointer-events: none; }
+    & .un34u-sala__barra > * { pointer-events: auto; }
+    & .un34u-sala__papel { position: static; }
+    & .un34u-herramientas { position: absolute; z-index: 9; top: env(safe-area-inset-top); right: 0; width: 260px; justify-content: flex-end; padding: 7px 16px; }
+    & .un34u-gesto { display: none; }
+    & .un34u-pie { position: relative; z-index: 2; padding-block: 7px; }
+    & .un38p { position: relative; z-index: 2; padding-block: 0; }
+  }
+}

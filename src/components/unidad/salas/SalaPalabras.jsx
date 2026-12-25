@@ -7,6 +7,8 @@ import { Emoji3D } from "../../ui/Emoji3D.jsx";
 import { emojiDe, sinArticulo } from "../emojiPalabra.js";
 import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
 import { PieSala, Segmentos } from "./PieSala.jsx";
+import { Rueda } from "../palabras/Rueda.jsx";
+import { CON_BLOQUES, fotoDe, letraDe, piezaDe } from "../palabras/piezas.js";
 
 function Dibujo({ palabra, zh, size }) {
   const emoji = emojiDe(palabra, zh);
@@ -167,6 +169,32 @@ function Fila({ v, activa, conEjemplo, onElegir }) {
   );
 }
 
+// Tecla de la caja de tipos (v38): el objeto en pequeño y la palabra; al elegirla se hunde y la rueda gira hasta ella
+function Tecla({ v, activa, conEjemplo, onElegir }) {
+  const pieza = piezaDe(v.espanol), li = React.useRef(null);
+  const [falla, setFalla] = React.useState(false);
+  React.useEffect(() => {
+    if (!activa) return;
+    const b = li.current, ul = b.parentElement, a = b.getBoundingClientRect(), c = ul.getBoundingClientRect();
+    if (a.top < c.top + 8 || a.bottom > c.bottom - 8) ul.scrollTo({ top: ul.scrollTop + a.top - c.top - c.height / 2 + a.height / 2, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [activa]);
+  return (
+    <li ref={li} className={activa ? "on" : ""}>
+      <button type="button" data-doble="" aria-pressed={onElegir ? activa : undefined} onClick={() => (speak(v.espanol), onElegir?.())}>
+        <span className="un38p-mini" aria-hidden="true">{pieza && !falla ? <img src={fotoDe(pieza.nombre, "-mini")} alt="" width="58" height="58" loading="lazy" decoding="async" draggable="false" onError={() => setFalla(true)} /> : <i translate="no">{letraDe(v.espanol)}</i>}</span>
+        <span>
+          <b lang="es">{v.espanol}</b>
+          <small className="zhx" lang="zh">
+            {v.chino}
+          </small>
+          {conEjemplo && v.ejemplo && <q lang="es">{v.ejemplo}</q>}
+        </span>
+        <Volume2Icon size={18} aria-hidden="true" />
+      </button>
+    </li>
+  );
+}
+
 // Mazo y lista a la vez solo si la sala tiene sitio: con el menú lateral abierto puede ser tan estrecha como un teléfono
 function useAncho(ref, minimo, inicial) {
   const [ancho, setAncho] = React.useState(inicial);
@@ -182,7 +210,8 @@ function useAncho(ref, minimo, inicial) {
   return ancho;
 }
 
-export function SalaPalabras({ vocabulario, siguiente }) {
+export function SalaPalabras({ vocabulario, siguiente, numero }) {
+  const nueva = CON_BLOQUES.has(numero);
   const cuerpo = React.useRef(null);
   const amplio = useAncho(cuerpo, 620, false);
   const [vista, setVista] = React.useState("mazo");
@@ -226,9 +255,17 @@ export function SalaPalabras({ vocabulario, siguiente }) {
         )}
         <BotonTraduccion />
       </div>
-      <div ref={cuerpo} className={`un34u-cuerpo un34u-palabras ${amplio ? "dos" : vista}`}>
-        {conMazo && <Mazo lista={vocabulario} i={i} setI={setI} verZh={verZh} />}
-        {conLista && (
+      <div ref={cuerpo} className={`un34u-cuerpo un34u-palabras ${nueva ? "un38p" : ""} ${amplio ? "dos" : vista}`}>
+        {conMazo && nueva && <Rueda lista={vocabulario} i={i} setI={setI} verZh={verZh} />}
+        {conMazo && !nueva && <Mazo lista={vocabulario} i={i} setI={setI} verZh={verZh} />}
+        {conLista && nueva && (
+          <ul className="un38p-teclas">
+            {vocabulario.map((v, j) => (
+              <Tecla key={v.id || v.espanol} v={v} activa={amplio && i === j} conEjemplo={!amplio} onElegir={amplio ? () => setI(j) : undefined} />
+            ))}
+          </ul>
+        )}
+        {conLista && !nueva && (
           <ul className="un34u-lista">
             {vocabulario.map((v, j) => (
               <Fila key={v.id || v.espanol} v={v} activa={amplio && i === j} conEjemplo={!amplio} onElegir={amplio ? () => setI(j) : undefined} />
