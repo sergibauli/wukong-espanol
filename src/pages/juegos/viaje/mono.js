@@ -31,4 +31,4 @@ function figura(rutas, alto, alCambiar) {
   };
 }
 export const reyMono = (base, alCambiar) => figura(Object.fromEntries(["feliz", "poder", "serio", "trofeo", "guino"].map((n) => [n, `${base}mono/${n}.webp`])), 1.72, alCambiar);
-export const caminante = (base, color, alCambiar) => figura({ pie: `${base}juegos/viaje/ficha-${color}.webp` }, 1.98, alCambiar);
+export const caminante = (base, color, alCambiar) => figura({ pie: `${base}juegos/viaje/ficha-${color}.webp` }, color === "jade" ? 1.42 : 1.98, alCambiar);

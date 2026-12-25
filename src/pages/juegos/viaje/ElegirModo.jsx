@@ -1,36 +1,38 @@
-// v34 · Viaje del Rey Mono: contra el Rey Mono o 2–4 personas en el mismo dispositivo.
+// v34 · Viaje del Rey Mono: contra la máquina (se elige ser Yumimi o el Rey Mono; el otro es el rival) o 2–4 personas en el mismo dispositivo.
 import * as React from "react";
 import { UsersIcon } from "lucide-react";
+import { FICHAS, HEROES, imagen, otroHeroe } from "./personajes.js";
 import { HojaPartida, BotonPartida } from "../tablero/MarcoPartida.jsx";
 
-export const FICHAS = [{ color: "jade", es: "Verde", zh: "绿" }, { color: "oro", es: "Dorado", zh: "金" }, { color: "laca", es: "Rojo", zh: "红" }, { color: "lapis", es: "Azul", zh: "蓝" }];
-export const SOLO = { modo: "mono", cuantos: 1, nombres: [] };
+export const SOLO = { modo: "mono", heroe: "jade", cuantos: 1, nombres: [] };
 
-/** `valor`: configuración elegida; `onCambiar(config)`. Por defecto se juega contra el Rey Mono. */
+/** `valor`: configuración elegida; `onCambiar(config)`. Por defecto se es Yumimi, contra el Rey Mono. */
 export function ElegirModo({ valor, onCambiar }) {
   const [hoja, setHoja] = React.useState(false);
   const [cuantos, setCuantos] = React.useState(Math.max(2, valor.cuantos)), [nombres, setNombres] = React.useState(["", "", "", ""]);
   const varios = valor.modo === "varios";
   return (
     <>
-      <div className="vj-modo" role="radiogroup" aria-label="Modo de juego · 游戏模式">
-        <button type="button" role="radio" aria-checked={!varios} onClick={() => onCambiar(SOLO)}>
-          <img src="./mono/feliz.webp" alt="" /><span>Contra el Rey Mono <i>挑战美猴王</i></span>
-        </button>
-        <button type="button" role="radio" aria-checked={varios} onClick={() => setHoja(true)}>
-          <UsersIcon size={22} aria-hidden="true" /><span>{varios ? `${valor.cuantos} jugadores` : "2–4 jugadores"} <i>{varios ? `${valor.cuantos}人同屏` : "同屏对战"}</i></span>
+      <div className="vj-heroes" role="radiogroup" aria-label="¿Quién sube? · 谁来登山？">
+        {Object.entries(HEROES).map(([c, h]) => (
+          <button key={c} type="button" role="radio" className={`es-${c}`} aria-checked={!varios && valor.heroe === c} onClick={() => onCambiar({ ...SOLO, heroe: c })}>
+            <img src={imagen(c)} alt="" /><span>{h.nombre} <i>{HEROES[otroHeroe(c)].zh === "美猴王" ? "挑战美猴王" : "挑战Yumimi"}</i></span>
+          </button>
+        ))}
+        <button type="button" role="radio" aria-checked={varios} aria-label="De 2 a 4 jugadores en este dispositivo · 2–4人同屏" onClick={() => setHoja(true)}>
+          <UsersIcon size={34} aria-hidden="true" /><span>{varios ? `Sois ${valor.cuantos}` : "Varios"} <i>{varios ? `${valor.cuantos}人同屏` : "2–4人同屏"}</i></span>
         </button>
       </div>
       {hoja && (
         <HojaPartida titulo="¿Quién viaja?" tituloZh="谁来玩？" alCerrar={() => setHoja(false)}
-          acciones={<BotonPartida tono="oro" onClick={() => { onCambiar({ modo: "varios", cuantos, nombres: nombres.map((n) => n.trim()) }); setHoja(false); }}>Listo · 好了</BotonPartida>}>
+          acciones={<BotonPartida tono="oro" onClick={() => { onCambiar({ modo: "varios", heroe: valor.heroe, cuantos, nombres: nombres.map((n) => n.trim()) }); setHoja(false); }}>Listo · 好了</BotonPartida>}>
           <div className="vj-cuantos" role="group" aria-label="Número de jugadores · 玩家人数">
             {[2, 3, 4].map((n) => <button key={n} type="button" aria-pressed={cuantos === n} onClick={() => setCuantos(n)}>{n}</button>)}
           </div>
           <div className="vj-nombres">
             {FICHAS.slice(0, cuantos).map((f, i) => (
               <label key={f.color}>
-                <span className={`vj-cara es-${f.color}`} aria-hidden="true"><img src={`./juegos/viaje/ficha-${f.color}.webp`} alt="" /></span>
+                <span className={`vj-cara es-${f.color}`} aria-hidden="true"><img src={imagen(f.color)} alt="" /></span>
                 <input value={nombres[i]} maxLength={12} placeholder={`Jugador ${i + 1} · 玩家${i + 1}`} aria-label={`Nombre del jugador ${i + 1} · 玩家${i + 1}的名字`} onChange={(e) => setNombres((l) => l.map((x, k) => (k === i ? e.target.value : x)))} />
               </label>
             ))}
