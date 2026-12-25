@@ -42,3 +42,4 @@
 - `html.sala-abierta` (la pone `Sala.jsx` al acabar de entrar) y `html.lp-abierta`: lo de detrás no se pinta ni se anima. Una capa nueva a pantalla completa debe hacer lo mismo.
 - Ejercicios (`lib/lessons.js`): `paresDe` y `choice` quitan parejas y opciones que se confunden (dos palabras con la misma traducción). No armes parejas ni opciones a mano.
 - El examen de una unidad baja solo esa unidad (`generateExam`, hasta 12 unidades); el resultado para una semilla es el mismo.
+- **La guía en el teléfono**: si el punto empieza con una escena, arriba solo queda el título; la fila Unidad/Marcar, la introducción y la ayuda pasan debajo (`.un38g-entrada`, `PuntoVivo.jsx`). Los altos salen de `100svh`, y el mueble parte sus cajones en hojas de 6 (4 en teléfonos bajos) con `useMovil`/`useBajito` (`guia/piezas.jsx`). Se mide con `node scripts/calidad/guia-primera.cjs` (los mandos deben quedar por encima de la barra).

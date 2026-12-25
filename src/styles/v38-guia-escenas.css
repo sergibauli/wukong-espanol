@@ -251,7 +251,7 @@
   .un38g-tronco { padding-bottom: 66px; }
   [data-acto="baston"] .un38g-mono { height: 76px; }
   .un38g-tronco .un38g-tablilla { font-size: min(50px, calc(124cqi / var(--n))); }
-  .un38g-baston { bottom: 86%; width: 60cqi; rotate: 7deg; }
+  .un38g-baston { bottom: 160px; width: 60cqi; rotate: 7deg; }
   [data-acto="reloj"] .un38g-palabra { flex-wrap: nowrap; }
   [data-acto="reloj"] .un38g-tablilla b { font-size: min(22px, 5.9cqi); white-space: nowrap; }
   [data-acto="reloj"] .un38g-palabra:has(> :nth-child(4)) b { font-size: 17.5px; }
@@ -269,6 +269,7 @@
   .un34g .un38g-farol > span { margin: -7% 0 -15%; }
   .un38g-farol:nth-child(3) { margin-top: 0; }
   .un38g-tablilla { min-height: 50px; }
+  .un38g-baston { bottom: 128px; }
   .un38g-dicho { min-height: 54px; }
   .un34g .un38g-teclas:not([data-n="2"]) button { min-height: 46px; padding: 3px; font-size: 14px; }
   .un38g-tira { margin-top: 8px; }
