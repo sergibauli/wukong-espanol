@@ -1,7 +1,11 @@
 /* v38 · Tesoros del «Viaje al Oeste» en Lecciones (de pie sobre la escalinata) y Práctica (seis hornacinas que se encienden). Marcado: Tesoro.jsx, SalaLecciones.jsx, SalaPractica.jsx */
-.un38s-tesoro { display: block; width: var(--t); height: var(--t); object-fit: contain; filter: drop-shadow(0 8px 7px rgba(20, 4, 2, .5)); transition: filter .3s, translate .3s, scale .3s; pointer-events: none; user-select: none; }
+.un38s-tesoro { position: relative; display: block; width: var(--t); height: var(--t); filter: drop-shadow(0 8px 7px rgba(20, 4, 2, .5)); transition: filter .3s, translate .3s, scale .3s; pointer-events: none; user-select: none; }
 .un34u :is(.un38s-lecciones, .un38s-nichos) button { position: relative; border: 0; background: none; cursor: pointer; color: #fff4dc; -webkit-tap-highlight-color: transparent; }
 .un34u :is(.un38s-lecciones, .un38s-nichos) button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+/* La acción en 3D: una tira de 6×5 fotogramas que tapa la foto mientras dura */
+.un38s-tesoro > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.un38s-tesoro > i { position: absolute; background: 0 0 / 600% 500% no-repeat; pointer-events: none; }
+.un38s-tesoro[data-actua="ya"] > img { opacity: 0; }
 /* Rótulo de laca con canto de oro */
 .un38s-placa { position: relative; display: block; border-radius: 12px; background: linear-gradient(180deg, #97142a, #5e0b17); box-shadow: inset 0 0 0 1.5px #e0a93f, inset 0 0 0 4px #5a0a14, inset 0 0 0 5px rgba(255, 214, 120, .4), 0 8px 14px -6px rgba(0, 0, 0, .65); }
 .un34u .un38s-placa b { display: block; font-weight: 800; font-size: 17px; line-height: 1.2; color: #fff6e0; }
@@ -32,14 +36,17 @@
 
 /* Con sitio, la escalinata se sube de izquierda a derecha */
 @container un34sala (min-width: 620px) {
-  .un34u .un38s-lecciones ol { --alto: clamp(6px, (100dvh - 470px) * .16, 104px); grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); align-content: stretch; gap: 0; }
+  .un34u .un38s-lecciones ol { --alto: clamp(4px, (100dvh - 500px) * .155, 100px); grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); align-content: stretch; gap: 0; }
   .un38s-lecciones li { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
   .un34u .un38s-lecciones li > button { --t: clamp(64px, min(20dvh, 17.5cqw), 230px); display: flex; flex-direction: column; align-items: center; height: auto; text-align: center; }
   .un38s-altar { margin-bottom: 2px; }
   .un38s-altar > i { right: 6%; bottom: 14%; width: 36px; height: 36px; }
   .un34u .un38s-lecciones .un38s-placa { width: calc(100% - 12px); margin: 0; padding: 10px 8px; border-radius: 12px 12px 4px 4px; }
-  .un38s-lecciones li::after { content: ""; flex: none; height: calc(26px + var(--i) * var(--alto)); background: linear-gradient(180deg, #ffeeb4 0 3px, #f2c14e 3px 10px, #8a5a12 10px 12px, transparent 12px), radial-gradient(90% 60px at 50% 12px, rgba(255, 190, 110, .5), transparent), repeating-linear-gradient(90deg, rgba(40, 0, 8, .2) 0 2px, transparent 2px 26px), linear-gradient(90deg, #5e0715, #a81a32 22%, #a81a32 78%, #5e0715); box-shadow: 0 18px 30px -10px rgba(0, 0, 0, .7); }
-  .un38s-lecciones li:is(.toca, .hecha)::after { background: linear-gradient(180deg, #fff6d0 0 3px, #ffd76e 3px 12px, #8a5a12 12px 14px, transparent 14px), radial-gradient(90% 90px at 50% 14px, rgba(255, 214, 120, .85), transparent), repeating-linear-gradient(90deg, rgba(40, 0, 8, .2) 0 2px, transparent 2px 26px), linear-gradient(90deg, #8f0c21, #d8243c 22%, #d8243c 78%, #8f0c21); }
+  /* Bloque tallado (scripts/guia-arte/sala.py): huella, canto y ruyi arriba; se corta por abajo según la altura */
+  .un38s-lecciones li::after { content: ""; flex: none; margin-top: -9%; height: calc(var(--base) + var(--i) * var(--alto)); background: #6d0a1b url("../../public/theme/guia/peldano.webp") 50% 0 / 100% auto; box-shadow: 0 18px 30px -10px rgba(0, 0, 0, .7), inset 0 -40px 50px -20px rgba(10, 0, 8, .55); }
+  .un34u .un38s-lecciones ol { --base: clamp(38px, 5cqw, 62px); }
+  .un38s-lecciones li > button { z-index: 1; }
+  .un38s-lecciones li:is(.toca, .hecha)::after { filter: brightness(1.28) saturate(1.06); }
 }
 @container un34sala (min-width: 900px) {
   .un34u .un38s-placa b { font-size: 19px; }
@@ -62,7 +69,7 @@
 .un38s-nichos button[aria-pressed="true"] .un38s-nicho::before { opacity: 1; }
 .un38s-nichos button[aria-pressed="true"] .un38s-placa { background: linear-gradient(180deg, #97142a, #5e0b17); }
 .un38s-nicho > i { right: 9px; bottom: 12px; }
-.un38s-nichos button[aria-pressed="false"] .un38s-nicho > i { background: rgba(0, 0, 0, .35); box-shadow: inset 0 0 0 2px #b98d45; }
+.un38s-nichos button[aria-pressed="false"] .un38s-nicho > i { background: rgba(20, 4, 4, .82); box-shadow: inset 0 0 0 2.5px #ffe08a; }
 @media (hover: hover) { .un38s-nichos button:hover .un38s-tesoro { translate: 0 -5px; } }
 .un34u-sala--ancha .un34u-ejercicios .un38s-nichos { grid-area: 2 / 1 / 3 / 3; align-self: stretch; grid-auto-rows: minmax(150px, 1fr); max-height: 760px; margin: 0; }
 @container un34sala (min-width: 620px) {
@@ -77,16 +84,29 @@
 
 @container un34sala (max-width: 619.9px) { .un38s-nichos > :nth-child(odd):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); } }
 
-/* Al encenderse, cada tesoro hace su gesto */
+/* Las dos hojas de laca: entornadas dejan ver el tesoro a oscuras; al elegirlo se abren de par en par */
+.un38s-nicho { perspective: 620px; perspective-origin: 50% 40%; }
+.un38s-nicho > s { position: absolute; z-index: 2; inset: 0 50% 0 0; background: #7d0a18 url("../../public/theme/guia/hoja.webp") 100% 50% / cover; box-shadow: inset 0 0 0 1px #5e0b17, 6px 0 16px rgba(0, 0, 0, .55); transform-origin: 0 50%; transform: var(--un38s-reflejo, scaleX(1)) rotateY(-42deg); transition: transform .75s cubic-bezier(.3, 1.25, .5, 1); backface-visibility: visible; }
+/* la derecha es la misma, reflejada sobre su bisagra */
+.un38s-nicho > s + s { inset: 0 -50% 0 100%; --un38s-reflejo: scaleX(-1); }
+.un38s-nicho > i { z-index: 3; }
+.un38s-nichos button[aria-pressed="true"] .un38s-nicho > s { transform: var(--un38s-reflejo, scaleX(1)) rotateY(-99deg); }
+@media (hover: hover) { .un38s-nichos button[aria-pressed="false"]:hover .un38s-nicho > s { transform: var(--un38s-reflejo, scaleX(1)) rotateY(-60deg); } }
+.un38s-nichos > * > .un38s-nicho > s { animation: un38s-abre .9s cubic-bezier(.3, 1.1, .5, 1) backwards; }
+.un38s-nichos > :nth-child(2) > .un38s-nicho > s { animation-delay: .1s; } .un38s-nichos > :nth-child(3) > .un38s-nicho > s { animation-delay: .2s; } .un38s-nichos > :nth-child(4) > .un38s-nicho > s { animation-delay: .3s; } .un38s-nichos > :nth-child(5) > .un38s-nicho > s { animation-delay: .4s; } .un38s-nichos > :nth-child(6) > .un38s-nicho > s { animation-delay: .5s; }
+@keyframes un38s-abre { from { transform: var(--un38s-reflejo, scaleX(1)) rotateY(0); } }
+/* La escalinata brota del suelo y cada tesoro cae en su sitio */
+@container un34sala (min-width: 620px) { .un38s-lecciones li { animation: un38s-brota .8s cubic-bezier(.2, 1.1, .4, 1) calc(var(--i) * 90ms) backwards; } }
+.un38s-lecciones .un38s-altar { animation: un38s-cae .7s cubic-bezier(.3, 1.5, .5, 1) calc(.35s + var(--i) * 90ms) backwards; }
+@keyframes un38s-brota { from { translate: 0 70%; opacity: 0; } }
+@keyframes un38s-cae { from { translate: 0 -70px; opacity: 0; } }
+
+/* Al encenderse, cada tesoro hace su gesto (si su acción en 3D aún no ha bajado) */
 .un38s-nichos button[aria-pressed="true"] .un38s-tesoro { animation: un38s-salta .5s cubic-bezier(.3, 1.5, .5, 1); }
-.un38s-nichos button[aria-pressed="true"] [data-tesoro="varillas"] { animation: un38s-agita .6s linear; }
-.un38s-nichos button[aria-pressed="true"] [data-tesoro="aros"] { animation: un38s-gira .7s cubic-bezier(.3, 1.3, .5, 1); transform-origin: 50% 40%; }
 @keyframes un38s-salta { from { transform: translateY(0) scale(.9); } 45% { transform: translateY(-12px) scale(1.06); } to { transform: none; } }
-@keyframes un38s-agita { 0%, 100% { transform: none; } 15%, 45%, 75% { transform: rotate(-9deg); } 30%, 60% { transform: rotate(9deg); } }
-@keyframes un38s-gira { from { transform: rotate(-70deg) scale(.9); } to { transform: none; } }
 @keyframes un38s-flota { from { transform: translateY(2px); } to { transform: translateY(-7px); } }
 @keyframes un38s-luz { from { opacity: .7; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .un38s-tesoro, .un38s-altar::before { animation: none !important; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .un38s-tesoro, .un38s-altar, .un38s-altar::before, .un38s-lecciones li, .un38s-nicho > s { animation: none !important; transition: none; } }
 
 /* Teléfono tumbado: el paisaje se encoge y los tesoros quedan a la vista */
 @media (max-height: 520px) and (max-width: 1023px) and (orientation: landscape) {
@@ -94,7 +114,7 @@
   .un38s-lecciones .un34u-pista { display: none; }
   .un34u .un38s-lecciones ol { --alto: 4px; }
   .un34u .un38s-lecciones li > button { --t: clamp(80px, 27dvh, 112px); }
-  .un38s-lecciones li::after { height: calc(12px + var(--i) * var(--alto)); }
+  .un34u .un38s-lecciones ol { --base: 30px; }
   .un34u .un38s-lecciones .un38s-placa { padding: 7px 6px; }
   .un34u .un38s-lecciones .un38s-placa b { font-size: 15px; }
   .un34u .un38s-nichos button { --t: 72px; }

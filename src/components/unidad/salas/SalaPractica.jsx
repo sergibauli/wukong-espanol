@@ -2,7 +2,7 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { CheckIcon, PlayIcon, SparklesIcon, MicIcon, PenLineIcon } from "lucide-react";
-import { Tesoro, TESOROS } from "../Tesoro.jsx";
+import { Tesoro, TESOROS, actua, useDesfile } from "../Tesoro.jsx";
 import { suena } from "../guia/sonidos.js";
 import { PRACTICE_TYPES } from "../../../lib/lessons.js";
 import { GAMES, isReadyGame } from "../../../pages/juegos/JuegosHubPage.jsx";
@@ -16,18 +16,22 @@ const PARTES = [
 ];
 
 function Tipos({ mod, tipos, setTipos }) {
+  const caja = useDesfile("button[aria-pressed=true]");
   return (
-    <div className="un38s-nichos" role="group" aria-label="Tipos de ejercicio · 题型">
+    <div ref={caja} className="un38s-nichos" role="group" aria-label="Tipos de ejercicio · 题型">
       {PRACTICE_TYPES.filter((t) => (mod.ejercicios?.[t.key] || []).length).map((t) => {
         const on = tipos.includes(t.key);
-        const alternar = () => {
-          suena(on ? "tablilla" : "soldar");
+        const alternar = (e) => {
+          suena(on ? "puerta" : "soldar");
+          if (!on) actua(e.currentTarget);
           setTipos((l) => (on ? l.filter((x) => x !== t.key) : [...l, t.key]));
         };
         return (
-          <button key={t.key} type="button" aria-pressed={on} onClick={alternar}>
+          <button key={t.key} type="button" aria-pressed={on} onClick={alternar} onPointerEnter={(e) => e.pointerType === "mouse" && on && actua(e.currentTarget)}>
             <span className="un38s-nicho" aria-hidden="true">
               <Tesoro de={t.key} />
+              <s />
+              <s />
               <i>{on && <CheckIcon size={17} strokeWidth={4} />}</i>
             </span>
             <span className="un38s-placa">

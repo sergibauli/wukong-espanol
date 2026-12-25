@@ -1,26 +1,32 @@
 // v38 · Lecciones: la escalinata de la academia. En cada peldaño espera un tesoro del «Viaje al Oeste»; el que toca es el único iluminado.
 import * as React from "react";
 import { CheckIcon, PlayIcon } from "lucide-react";
-import { Tesoro } from "../Tesoro.jsx";
+import { Tesoro, actua, useDesfile } from "../Tesoro.jsx";
 import { LESSON_META } from "../../../lib/lessons.js";
 import { PieSala } from "./PieSala.jsx";
 
 export function SalaLecciones({ hechas, listo, onAbrir, siguiente }) {
   const toca = hechas.findIndex((h) => !h);
   const n = hechas.filter(Boolean).length;
+  const caja = useDesfile("li > button", ".toca");
+  // El tesoro empieza su acción y, sin hacer esperar, se abre la lección
+  const entrar = (i, e) => {
+    actua(e.currentTarget);
+    setTimeout(() => onAbrir(i), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
+  };
   return (
     <>
       <div className="un34u-cuerpo un34u-partida un38s-lecciones">
         <p className="un34u-pista">
           <b>{n} de 5</b> · palabras, gramática y frases · <span lang="zh">完成 {n}/5</span>
         </p>
-        <ol style={{ "--hechas": n }}>
+        <ol ref={caja} style={{ "--hechas": n }}>
           {LESSON_META.map((l, i) => {
             const abierta = i === 0 || hechas[i - 1] || hechas[i];
             const clase = hechas[i] ? "hecha" : i === toca ? "toca" : abierta ? "" : "luego";
             return (
               <li key={l.key} className={clase} style={{ "--i": i }}>
-                <button type="button" disabled={!listo} onClick={() => onAbrir(i)}>
+                <button type="button" disabled={!listo} onClick={(e) => entrar(i, e)} onPointerEnter={(e) => e.pointerType === "mouse" && actua(e.currentTarget)}>
                   <span className="un38s-altar" aria-hidden="true">
                     <Tesoro de={l.key} />
                     {hechas[i] && (

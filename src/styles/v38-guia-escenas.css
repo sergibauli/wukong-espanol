@@ -241,10 +241,12 @@
   .un38g-fuera { --ph: 57.7cqi; }
   [data-acto="campana"] { --alto: 168px; }
   [data-acto="campana"] .un38g-escena { flex-direction: row; flex-wrap: nowrap; gap: 4px; }
-  .un38g-campana img { height: 158px; margin: 0 -22px 0 -12px; }
+  .un34g .un38g-campana { display: grid; justify-items: center; min-width: 96px; margin-left: 6px; }
+  .un38g-campana img { height: 158px; margin: 0 -16px; }
   .un38g-carteles { flex: 1 1 0; width: auto; padding: 0; }
   .un34g .un38g-carteles button { padding-inline: 12px; font-size: 16px; text-align: left; }
   .un34g .un38g-campana > b { padding: 8px 10px; font-size: 15px; }
+  [data-acto="y"] { --alto: 160px; }
   [data-acto="torre"] { --alto: clamp(176px, 100svh - 505px, 400px); }
   :is([data-acto="reloj"], [data-acto="rueda"]) { --alto: clamp(180px, 100svh - 500px, min(300px, 82cqi)); }
   [data-acto="baston"] { --alto: clamp(136px, 100svh - 520px, 210px); }
@@ -268,6 +270,11 @@
   .un34g .un38g-punto h3 { font-size: 22px; }
   .un34g .un38g-farol > span { margin: -7% 0 -15%; }
   .un38g-farol:nth-child(3) { margin-top: 0; }
+  .un38g-acto { margin-top: 2px; }
+  .un38g-frente { padding-bottom: 9px; }
+  [data-acto="lugar"] { --alto: 100px; }
+  .un38g-lugar { height: 104px; }
+  .un38g-sitios { margin-top: 5px; gap: 5px; }
   .un38g-tablilla { min-height: 50px; }
   .un38g-baston { bottom: 128px; }
   .un38g-dicho { min-height: 54px; }
