@@ -230,3 +230,5 @@
 @media (min-width: 1100px) { .un34-escena.con-guion > .un38d-telon { width: calc(100% - 350px); } }
 .un34-escena > :is(.un34-top, .un34-pasos) { z-index: 3; }
 .un34-escena.is-fin .un34-telon { padding: 18px 16px; background: radial-gradient(closest-side, rgba(28, 4, 7, .82), rgba(28, 4, 7, .55) 70%, transparent); }
+/* Móviles pequeños: «Sigue practicando» y la nota caben en la placa */
+@container (max-width: 330px) { .xm-root .un38d-placa__txt h2 { font-size: 15.5px; line-height: 1.05; } .un38d-placa__txt h2 span { font-size: 13px; } .un38d-nota .un38d-cifra b { font-size: 36px; } }
