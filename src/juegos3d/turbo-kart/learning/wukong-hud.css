@@ -667,4 +667,5 @@
 .tkr .hud:not(.boosting) .wk-vel .wk-turbo-fill { background: linear-gradient(90deg, #0b5bd0, #23b4ff 60%, #d5f6ff); box-shadow: 0 0 10px #23b4ff; }
 .tkr #ui.tactil .hud:not(.wk-split-hud) .wk-nitros,
 .tkr .wk-split-hud .wk-nitro-tecla { display: none; }
-.tkr .wk-split-hud .wk-nitro { width: 20px; }
+.tkr .hud.wk-split-hud .wk-nitros { bottom: 42px; }
+.tkr .hud.wk-split-hud .wk-nitro { width: 18px; }
