@@ -7,7 +7,7 @@ export const CON_BLOQUES = new Set([16]);
 
 const HUMEA = new Set(["cafe", "sopa", "cena", "desayuno", "tetera"]);
 const PIEZAS = {
-  hambre: "hambre", sed: "sed", desayuno: "desayuno", "almuerzo / comida": "cuenco", merienda: "merienda", cena: "cena", "¡buen provecho!": "campanacocina",
+  hambre: "hambre", sed: "sed", desayuno: "desayuno", "almuerzo / comida": "cuenco", merienda: "merienda", cena: "cena", "¡buen provecho!": "campanacocina", vegetariano: "brote",
   pollo: "pollo", carne: "carne", pescado: "pescado", pan: "pan", arroz: "arroz", pasta: "pasta", tomate: "tomate", lechuga: "lechuga", zanahoria: "zanahoria", cebolla: "cebolla",
   manzana: "manzana", plátano: "platano", naranja: "naranja", fresa: "fresa", uva: "uva", sandía: "sandia", huevos: "huevos", sopa: "sopa", ensalada: "ensalada",
   agua: "agua", café: "cafe", té: "tetera", "zumo / jugo": "zumo", cerveza: "cerveza", vino: "vino", sangría: "sangria",
