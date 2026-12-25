@@ -17,15 +17,20 @@ Gustos del dueño: espectacular, claro, sin prisas, detalles ampliados, tableta 
 | Diálogos | 42,2–49,7 |
 | Pronunciación | 49,7–64,7 |
 | Diccionario | 64,7–81,6 |
-| Exámenes | 81,6–105,9 |
-| Tele | 105,9–112,5 |
-| Juegos: portal, UNO, ruleta, jade, teatro | 112,5–130,7 |
-| Montaña del Rey Mono | 130,7–153,2 |
-| Gong | 153,2–160,7 |
-| Sopa de letras | 160,7–168,2 |
-| Parejas | 168,2–175,7 |
-| Karts, fichas, pinball | 175,7–183,8 |
-| Todo junto y cierre (precio, QR) | 183,8–196,9 |
+| Exámenes | 81,6–98,4 |
+| Tele | 98,4–105,0 |
+| Juegos: portal | 105,0–108,2 |
+| Cartas (UNO «Los cuatro mundos») | 108,2–115,7 |
+| Ruleta | 115,7–119,5 |
+| Carpas (Palabra desordenada) | 119,5–125,1 |
+| Faroles (Ahorcado) | 125,1–130,7 |
+| Tornillos | 130,7–138,2 |
+| Montaña del Rey Mono | 138,2–160,7 |
+| Gong | 160,7–168,2 |
+| Sopa de letras | 168,2–175,7 |
+| Parejas | 175,7–183,2 |
+| Karts, fichas, pinball | 183,2–191,3 |
+| Todo junto y cierre (precio, QR) | 191,3–204,4 |
 
 ## Vueltas
 - 1.ª: ninguna en 9. Gancho 8, Rey Mono 8, Presentación 7, Ruta 7, Unidades 8, Lago 8, Diálogos 8, Pronunciación 7, Diccionario 7, Exámenes 4, Tele 5, Juegos 7, Montaña 5, Karts/fichas/pinball 7, Cierre 7. Corregido todo salvo la cabeza del dragón que se sale por la izquierda en 6,7–7 s (está así en la película grabada).

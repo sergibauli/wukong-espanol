@@ -203,7 +203,7 @@ nx = Pista(); nx.l, nx.r = np.zeros(int(66 * X * R)), np.zeros(int(66 * X * R));
 def entra(t, g=.6): Q(soplo(.5, .5, 260, 3600), t - .05, .6); Q(impacto(.7), t + .03, g)
 entra(0); Q(brillo(9, 81), .9, .5); [Q(cuerda(84 + k * 3, .5), 1.5 + k * .3, .35, .4 * (-1) ** k) for k in range(5)]; entra(3.75); [Q(cuerda([76, 79, 81, 84, 88, 91, 93, 96][k], .5), 3.97 + k * .13, .5, .5 * (-1) ** k) for k in range(8)]
 q = e0(4); entra(q); [Q(caja_madera(900 + 250 * k), q + .47 + k * .27, .9, .2 * (k - 1)) for k in range(3)]; Q(brillo(12, 84), q + 1.75, .6); Q(impacto(.6), q + 1.8, .5); entra(q + 3.75); Q(brillo(12, 79), q + 3.95, .5)
-q = e0(8); entra(q); [Q(caja_madera(1700 + 120 * (k % 4)), q + .9 + k * .115, .22, .3 * (-1) ** k) for k in range(24)]; Q(brillo(8), q + 2.6, .5); entra(q + 5.156); Q(gong(92, 3.), q + 5.156 + 1.2, .7); [Q(soplo(.35, .4, 500, 2600), q + 5.156 + 1.65 + k * .75, .35, .5 * (-1) ** k) for k in range(4)]; entra(q + 10.3125); Q(impacto(.9), q + 10.3125 + 1.92, .7); Q(brillo(10), q + 10.3125 + 2., .5)
+q = e0(8); entra(q); [Q(caja_madera(1700 + 120 * (k % 4)), q + .9 + k * .115, .22, .3 * (-1) ** k) for k in range(24)]; Q(brillo(8), q + 2.6, .5); entra(q + 3.75); Q(gong(92, 3.), q + 3.75 + 1.2, .7); [Q(soplo(.35, .4, 500, 2600), q + 3.75 + 1.05 + k * .5, .35, .5 * (-1) ** k) for k in range(4)]
 q = e0(16)  # los cinco juegos nuevos: cartas, ruleta, carpas, faroles y tornillos
 for d in (0, 7.5, 11.25, 16.875, 22.5): entra(q + d, .9); Q(soplo(.7, .7, 200, 6000), q + d + .1, .8); Q(impacto(.9), q + d + .06, .7); [Q(caja_madera(1300 + 110 * k), q + d + .12 + k * .06, .45, .4 * (-1) ** k) for k in range(6)]; Q(soplo(.35, .5, 300, 6000), q + d - .32, .6)
 for d in (2.6, 4.6, 6.3): Q(soplo(.25, .5, 900, 5200), q + d - .22, .6); Q(caja_madera(1900), q + d, .9); Q(impacto(.8), q + d, .6); Q(brillo(9, 84), q + d + .05, .6)  # cartas sobre la mesa
@@ -229,7 +229,7 @@ for n, H in enumerate(((1.875, 3.75, 4.6875, 5.625), (2.344, 3.75, 5.156, 6.1), 
         for h in H[:2]: Q(impacto(.8), q + h, .6); [Q(cuerda([79, 84, 88][j], 1.), q + h + j * .07, .7) for j in range(3)]; Q(brillo(9, 86), q + h, .6)
         [Q(cuerda([72, 76, 79, 84, 88, 91][j], .7), q + 3.6 + j * .2, .6, .1 * j) for j in range(6)]; Q(impacto(1.1), q + H[2], .9); [Q(soplo(.35, .4, 700, 5200), q + d, .5, p) or Q(impacto(.5), q + d + .3, .5, p) for d, p in ((5.3, -.5), (5.75, .5), (6.2, -.2), (6.6, .4))]; Q(gong(74, 4.), q + H[2], .7); Q(brillo(16, 83), q + 5.3, .8)
 nx = nx.a(); nx = np.tanh((nx + reverb(nx, 2.2, 5000, 5) * .35) * .8)
-INS = [(9.5 * X + 5.1, 4, 44, 'antes'), (26.5 * X, 4, 0, 'antes'), (31.5 * X, 4, 4, 'antes'), (36.5 * X, 8, 8, 'antes'), (40 * X + 3.2, 28, 16, 'sigue'), (40 * X + 3.2, 12, 48, 'climax')]  # (segundo original, compases, sitio en nx, qué trozo se repite)
+INS = [(9.5 * X + 5.1, 4, 44, 'antes'), (26.5 * X, 4, 0, 'antes'), (31.5 * X, 4, 4, 'antes'), (36.5 * X, 4, 8, 'antes'), (40 * X + 3.2, 28, 16, 'sigue'), (40 * X + 3.2, 12, 48, 'climax')]  # (segundo original, compases, sitio en nx, qué trozo se repite)
 def cose(tr):
     z = 480; o = tr[0].copy()
     for b in tr[1:]: k = np.linspace(0, 1, z); o[:, -z:] = o[:, -z:] * (1 - k) + b[:, :z] * k; o = np.concatenate([o, b[:, z:]], 1)
@@ -246,8 +246,8 @@ def inserta(x, nuevo):
     return cose(tr + [x[:, u:]])
 mus = inserta(mus, None); Fx[:, int((9.5 * X + 5.15) * R):int((9.5 * X + 6.3) * R)] *= .12; Fx = inserta(Fx, nx)
 def suma(x, t, g): x = np.asarray(x); x = np.array([x, x]) if x.ndim == 1 else x; i = int(t * R); n = min(x.shape[1], Fx.shape[1] - i); Fx[:, i:i + n] += x[:, :n] * g
-for k in (26.5, 34.5, 43.5, 60): [suma(caja_madera(520), k * X + d, 1.) or suma(taiko(74, .6), k * X + d, .45) for d in (.12, .4)]; suma(soplo(.8, .4, 120, 2600), k * X + .65, .6); suma(impacto(.8), k * X + .75, .45); suma(brillo(10, 81), k * X + .85, .45)  # puertas
+for k in (26.5, 34.5, 43.5, 56): [suma(caja_madera(520), k * X + d, 1.) or suma(taiko(74, .6), k * X + d, .45) for d in (.12, .4)]; suma(soplo(.8, .4, 120, 2600), k * X + .65, .6); suma(impacto(.8), k * X + .75, .45); suma(brillo(10, 81), k * X + .85, .45)  # puertas
 for j, d in enumerate((.9, 1.4, 1.9, 2.4)): suma(impacto(.6), 7 * X + d, .5); suma(brillo(10, 79 + 4 * j), 7 * X + d, .6)  # aros que se encienden al cruzarlos
-for d in (5.3, 7.55): suma(soplo(.5, .5, 260, 3600), 100 * X + d - .05, .5); suma(impacto(.7), 100 * X + d + .03, .5)  # fichas y pinball
+for d in (5.3, 7.55): suma(soplo(.5, .5, 260, 3600), 96 * X + d - .05, .5); suma(impacto(.7), 96 * X + d + .03, .5)  # fichas y pinball
 Fx = np.tanh(Fx); print('dura', mus.shape[1] / R, Fx.shape[1] / R)
 for n, x in (('musica', mus), ('efectos', Fx)): wavfile.write(f'{S}/{n}.wav', R, (x.T * 32767 * .98).astype('<i2')); print(n, round(np.sqrt((x ** 2).mean()), 3), round(np.abs(x).max(), 3))
