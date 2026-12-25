@@ -32,6 +32,8 @@ La última vuelta corrige los cinco puntos que impedían aprobar (momento al cen
 - `PortadaPinball.jsx` ya no lo usa nadie; no se ha borrado.
 - Letra mínima 13,1 px en 360×640 y 844×390. Seis frases largas a la vez tapan parte del dragón.
 
+> v37: UNO pasó de «La mesa del salón de té» a «Los cuatro mundos». La ficha al día está en `.claude/skills/ai-espanol-contexto/references/juegos.md`; lo de abajo es historia.
+
 ### UNO: qué falta
 - En móvil, unas 20 palabras largas quedan entre 11,3 y 13 px dentro de la carta (al elegirla se leen grandes).
 - A 360 px la cabecera muestra solo «UNO». En equipos muy lentos la palabra 3D puede verse duplicada un instante tras la tarjeta.

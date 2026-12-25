@@ -1,4 +1,4 @@
-/* v34 · UNO, «La mesa del salón de té» (pages/juegos/uno/). La mesa es WebGL; aquí, lo que va encima y detrás. */
+/* UNO, disposición y mandos (pages/juegos/uno/). El mundo, los efectos y la entrada están en v37-juegos-uno.css. La mesa es WebGL; aquí, lo que va encima y detrás. */
 .jt34-uno { --palo: #ff9a6a; --palo-hondo: #8e0d20; --palo-claro: #d8283c; background: #1d0509; }
 .jt34-uno.es-red, .jt34-uno-tarjeta.es-red, .jt34-uno-ficha.es-red, .jt34-uno-palos .es-red { --palo: #ffab86; --palo-hondo: #8e0d20; --palo-claro: #cf2338; }
 .jt34-uno.es-green, .jt34-uno-tarjeta.es-green, .jt34-uno-ficha.es-green, .jt34-uno-palos .es-green { --palo: #9af0b8; --palo-hondo: #0f5535; --palo-claro: #238555; }

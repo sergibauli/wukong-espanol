@@ -1,10 +1,10 @@
 // v34 · Dibujo de las cartas de UNO (lienzo 2D): sirve de textura en la mesa 3D y de imagen en la versión sin WebGL.
 // Cada palo tiene color y motivo propio (llama, bambú, ola, sol) para que nunca dependa solo del color.
 export const PALO = {
-  red: { es: "Rojo", zh: "红色", motivo: "Llama", motivoZh: "火", claro: "#d8283c", hondo: "#8e0d20", tinta: "#8e0d20", luz: "#ff6a4a", pano: "#6d1420", hilo: "#ff9a6a" },
-  green: { es: "Verde", zh: "绿色", motivo: "Bambú", motivoZh: "竹", claro: "#2b9a66", hondo: "#0f5535", tinta: "#0d4d30", luz: "#5fe0a0", pano: "#0f4a33", hilo: "#9af0b8" },
-  blue: { es: "Azul", zh: "蓝色", motivo: "Ola", motivoZh: "浪", claro: "#2f6cc9", hondo: "#143a83", tinta: "#143a83", luz: "#74aaff", pano: "#17356f", hilo: "#a4c8ff" },
-  yellow: { es: "Amarillo", zh: "黄色", motivo: "Sol", motivoZh: "日", claro: "#e9ae34", hondo: "#a56b0c", tinta: "#6f4304", luz: "#ffd257", pano: "#c18d22", hilo: "#fff0b4" },
+  red: { es: "Rojo", zh: "红色", motivo: "Llama", motivoZh: "火", lugar: "Montaña de las Llamas", lugarZh: "火焰山", claro: "#d8283c", hondo: "#8e0d20", tinta: "#8e0d20", luz: "#ff6a4a", pano: "#6d1420", hilo: "#ff9a6a" },
+  green: { es: "Verde", zh: "绿色", motivo: "Bambú", motivoZh: "竹", lugar: "Bosque de bambú", lugarZh: "竹林", claro: "#2b9a66", hondo: "#0f5535", tinta: "#0d4d30", luz: "#5fe0a0", pano: "#0f4a33", hilo: "#9af0b8" },
+  blue: { es: "Azul", zh: "蓝色", motivo: "Ola", motivoZh: "浪", lugar: "Palacio del Dragón", lugarZh: "龙宫", claro: "#2f6cc9", hondo: "#143a83", tinta: "#143a83", luz: "#74aaff", pano: "#17356f", hilo: "#a4c8ff" },
+  yellow: { es: "Amarillo", zh: "黄色", motivo: "Sol", motivoZh: "日", lugar: "Palacio Celestial", lugarZh: "天宫", claro: "#e9ae34", hondo: "#a56b0c", tinta: "#6f4304", luz: "#ffd257", pano: "#c18d22", hilo: "#fff0b4" },
   wild: { es: "Comodín", zh: "万能牌", motivo: "", motivoZh: "", claro: "#4a2a1a", hondo: "#1d0e08", tinta: "#2a1209", luz: "#ffd98a", pano: "#3a2015", hilo: "#ffe6b0" },
 };
 export const PROPORCION = 1.42; // alto / ancho de la carta

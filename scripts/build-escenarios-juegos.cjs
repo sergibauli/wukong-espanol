@@ -15,7 +15,7 @@ const ESCENARIOS = {
   scramble: { fondo: [R + "mundo/A2/cielo.webp", 0.5, 0.1, 1], capas: [[R + "mundo/A2/lejos.webp", 0, 0.36, 1], [R + "mundo/A2/ciudad.webp", 0, 0.36, 1], [R + "mundo/A2/dunas.webp", 0, 0.62, 1]] },
   memory: { fondo: [R + "mundo/B1/cielo.webp", 0.5, 0.2, 1], capas: [[R + "mundo/B1/bund.webp", -0.1, 0.14, 1.2]] },
   "palacio-palabras": { fondo: [R + "mundo/A1/cielo.webp", 0.5, 0.05, 1], capas: [[R + "mundo/A1/cordillera.webp", 0, 0.1, 1], [R + "mundo/A1/ciudad.webp", 0, 0.32, 1]] },
-  uno: { fondo: [M + "b1-fondo.webp", 0.5, 0.5, 1.05] },
+  uno: { fondo: ["juegos/uno/blue.webp", 0.5, 0.35, 1.05] },
   "mapa-mental": { fondo: [R + "mundo/B2/cielo.webp", 0.5, 0.05, 1], capas: [[R + "mundo/B2/lejos.webp", 0, 0.02, 1], [R + "mundo/B2/picos.webp", 0, 0.24, 1], [R + "mundo/B2/terrazas.webp", 0, 0.52, 1]] },
   teatro: { fondo: [M + "a2-fondo.webp", 0.08, 0.35, 1.9] },
   "dragon-jade": { fondo: [R + "fondo-B1-lejos.webp", 0.6, 0.12, 1], capas: [[R + "mundo/B1/lejos.webp", 0, 0.5, 1], [R + "niebla-noche.webp", 0, 0.6, 1]] },

@@ -11,6 +11,9 @@ import { letrasListas, MOTIVO, nombreCarta, PALO, trazoSvg } from "./unoCaras.js
 import { disponer } from "./unoDisposicion.js";
 import UnoPlana from "./UnoPlana.jsx";
 import { Mundo } from "./Mundo.jsx";
+import { Momentos } from "./Momentos.jsx";
+import { rutaMundo } from "./mundos.js";
+import { sonar } from "./sonidos.js";
 import "../../../styles/v34-juegos-tablero-uno.css";
 import "../../../styles/v37-juegos-uno.css";
 
@@ -108,7 +111,7 @@ function useFilasEnteras(hoja, filas, lista) {
 }
 
 export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad }) {
-  const { soundEnabled, playCorrect, playWrong, playWin, playLose, playClick, playSlice, playSpell } = useSound();
+  const { soundEnabled, playCorrect, playWrong, playWin, playLose, playClick } = useSound();
   const [estado, setEstado] = React.useState(() => repartir(palabras));
   const [elegida, setElegida] = React.useState(null);
   const [hoja, setHoja] = React.useState(null); // ayuda | palabras | color | final
@@ -130,9 +133,9 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
   const cima = cimaDe(estado);
   const oir = React.useCallback((texto) => { if (soundEnabled && texto) speak(texto); }, [soundEnabled]);
 
-  const irAlMundo = (color, punto, grande) => {
+  const irAlMundo = (color, punto, grande, dura) => {
     const r = caja.current?.getBoundingClientRect();
-    mundo.current?.ir(color, punto && r && { x: punto.x + r.left, y: punto.y + r.top }, grande);
+    mundo.current?.ir(color, punto && r && { x: punto.x + r.left, y: punto.y + r.top }, grande, dura);
   };
 
   /* ---------- mesa 3D ---------- */
@@ -140,6 +143,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     let vivo = true;
     (async () => {
       await Promise.race([letrasListas(), new Promise((ok) => setTimeout(ok, 1500))]);
+      if (import.meta.env.DEV) window.__unoPon = setEstado; // para las pruebas
       if (!puede3d()) { if (vivo) setModo("plana"); return; }
       try {
         const { MesaUno } = await import("./unoMesa.js");
@@ -178,14 +182,23 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     const s = estado.suceso, esperas = [];
     const luego = (ms, fn) => esperas.push(setTimeout(fn, ms));
     if (s.tipo === "juega") {
-      playSlice();
-      luego(400, s.robadas ? playSpell : s.quien === YO ? playCorrect : playClick);
+      const suena = (ms, fn) => soundEnabled && luego(ms, fn);
+      if (soundEnabled) sonar.tirar();
+      suena(400, () => sonar.caer(s.color, s.robadas > 0));
+      if (s.quien === YO) luego(430, playCorrect);
+      if (s.robadas) suena(420, () => sonar.castigo(s.robadas));
+      if (s.carta.type === "skip") suena(620, sonar.sello);
+      if (s.carta.type === "reverse") suena(420, sonar.giro);
+      if (estado.fin === null && estado.manos[s.quien].length === 1) suena(1250, sonar.uno);
       luego(700, () => oir(s.carta.voz));
-    } else if (s.tipo === "roba") playSlice();
+    } else if (s.tipo === "roba" && soundEnabled) sonar.robar();
     if (estado.fin !== null) {
       luego(900, estado.fin === YO ? playWin : playLose);
       luego(500, () => mesa.current?.celebrar(estado.fin === YO));
-      luego(2700, () => setHoja("final"));
+      // Si ganas, los cuatro mundos pasan a felicitarte antes de la hoja final
+      const vuelta = estado.fin === YO && !menosMovimiento() && d;
+      if (vuelta) PALOS.filter((p) => p !== estado.color).forEach((p, i) => luego(1150 + i * 780, () => { irAlMundo(p, d.disco, true, 0.76); if (soundEnabled) sonar.caer(p); }));
+      luego(vuelta ? 3700 : 2700, () => setHoja("final"));
     }
     return () => esperas.forEach(clearTimeout);
     // solo cuando pasa algo nuevo en la partida
@@ -344,7 +357,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
         <BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setHoja("ayuda")}><CircleHelpIcon size={20} aria-hidden="true" /></BotonMarco>
       </>}>
       <Mundo ref={mundo} inicial={estado.color} />
-      <div ref={caja} className="jt34-uno-campo" data-modo={modo} data-chico={d?.chico ? "si" : undefined} data-junto={d?.chico || d?.bajo ? "si" : undefined} data-pieza={d?.pieza ? "si" : undefined} data-bajo={d?.bajo ? "si" : undefined} data-vuela={enAire ? "si" : undefined} data-turno={miTurno ? "yo" : "mono"} data-lleva={lleva ? (lleva.encima ? "encima" : "si") : undefined} onPointerMove={alMirar}>
+      <div ref={caja} className="jt34-uno-campo" data-modo={modo} data-chico={d?.chico ? "si" : undefined} data-junto={d?.chico || d?.bajo ? "si" : undefined} data-pieza={d?.pieza ? "si" : undefined} data-bajo={d?.bajo ? "si" : undefined} data-vuela={enAire ? "si" : undefined} data-turno={miTurno ? "yo" : "mono"} data-fin={estado.fin === MONO ? "mono" : undefined} data-lleva={lleva ? (lleva.encima ? "encima" : "si") : undefined} onPointerMove={alMirar}>
         {d && <img className="jt34-uno-mono" key={cara} data-cara={cara} src={`./mono/${cara}.webp`} alt="" style={{ left: d.mono.x, top: d.mono.y, height: d.mono.h * 1.9, "--h": `${d.mono.h}px` }} />}
         {d && <img className="un-nube" src="./theme/unidades/nube.webp" alt="" style={{ left: d.mono.x, top: d.mono.y + d.mono.h * 1.12, width: d.mono.h * 2.1 }} />}
         <div className="jt34-lienzo jt34-uno-lienzo"><canvas ref={lienzo} aria-hidden="true" /></div>
@@ -359,6 +372,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
               <p key={estado.paso} className={`jt34-uno-globo${despierta ? " es-luego" : ""}`} role="status">{frase}<span>{fraseZh}</span></p>
             </div>
 
+            <Momentos estado={estado} d={d} />
             <button type="button" className="jt34-uno-mazo" disabled={!miTurno} onClick={robarCarta} aria-label={`Robar una carta del mazo (quedan ${estado.mazo.length}) · 抽牌`}
               style={{ left: d.mazo.x - d.wc / 2, top: d.mazo.y - d.wc * 0.62, width: d.wc, height: d.wc * 1.24 }}>
               <span style={d.cuentaCorre ? { marginLeft: d.cuentaCorre } : undefined}>{estado.mazo.length} cartas <i>张牌</i></span>
@@ -460,9 +474,10 @@ function HojaColor({ mano, comodin, alElegir, alCerrar }) {
         {PALOS.map((p, i) => {
           const tengo = mano.filter((c) => c.color === p && c.id !== comodin?.id).length;
           return (
-            <button key={p} type="button" className={`jt34-uno-ficha es-${p}`} style={{ "--i": i }} onClick={() => alElegir(p)}>
+            <button key={p} type="button" className={`jt34-uno-ficha un-ventana es-${p}`} style={{ "--i": i, backgroundImage: `linear-gradient(rgba(20, 4, 10, .04) 34%, rgba(20, 4, 10, .82) 78%), url(./juegos/uno/carta-${p}.webp)` }} onClick={() => alElegir(p)}>
               <Motivo palo={p} />
               <b>{PALO[p].es} <span>{PALO[p].zh}</span></b>
+              <em>{PALO[p].lugar} <span>{PALO[p].lugarZh}</span></em>
               <small><span>Tienes {tengo}</span><i> · </i><span>你有{tengo}张</span></small>
             </button>
           );
@@ -483,14 +498,15 @@ function HojaAyuda({ alCerrar, alReiniciar, alCambiar }) {
       </>}>
       <div className="jt34-uno-ayuda">
         <p><b>Quédate sin cartas antes que el Rey Mono.</b> En tu turno, juega una carta del mismo color, número o signo que la de la mesa. Si no tienes, roba una.<span>比美猴王先出完手里的牌。轮到你时，打出与桌上颜色、数字或符号相同的牌；没有就抽一张。</span></p>
-        <div className="jt34-uno-palos">{PALOS.map((p) => <span key={p} className={`es-${p}`}><Motivo palo={p} /><b>{PALO[p].motivo}</b> {PALO[p].motivoZh}</span>)}</div>
+        <p>El color en juego es el mundo donde estáis: cada carta de otro color os lleva al suyo.<span>桌上的颜色就是你们所在的世界：打出别的颜色，就会去那个世界。</span></p>
+        <div className="jt34-uno-palos">{PALOS.map((p) => <span key={p} className={`es-${p}`}><Motivo palo={p} /><span><b>{PALO[p].es} {PALO[p].zh}</b> <small>{PALO[p].lugar} {PALO[p].lugarZh}</small></span></span>)}</div>
         <dl>
           <dt><span className="jt34-uno-signos"><BanIcon size={20} aria-hidden="true" /><RepeatIcon size={20} aria-hidden="true" /></span>Salto y cambio de sentido</dt><dd>Vuelves a jugar tú. <span>跳过 / 反转：你再出一次。</span></dd>
           <dt>+2</dt><dd>El rival roba dos y tú repites. <span>对手抽两张，你再出一次。</span></dd>
           <dt>Comodín</dt><dd>Vale siempre: eliges el color. <span>万能牌：随时可出，由你选颜色。</span></dd>
           <dt>+4</dt><dd>Eliges color, el rival roba cuatro y repites. <span>你选颜色，对手抽四张，你再出一次。</span></dd>
         </dl>
-        <p>Toca una carta para levantarla y leerla; tócala otra vez, deslízala hacia arriba o pulsa «Jugar» para tirarla.<span>点一下抬起并查看；再点一次、向上滑或按「出牌」打出。</span></p>
+        <p>Agarra una carta y lánzala a la mesa. O tócala para leerla y tócala otra vez (o pulsa «Jugar») para tirarla.<span>按住牌拖到桌上打出；也可以点一下查看，再点一次（或按「出牌」）打出。</span></p>
         <ul className="jt34-uno-teclas">
           {[["← →", "elegir · 选牌"], ["Intro", "jugar · 出牌"], ["R", "robar · 抽牌"], ["O", "oír · 听"], ["P", "palabras · 单词"], ["1 2 3 4", "color · 颜色"], ["H", "ayuda · 帮助"]].map(([k, t]) => <li key={k}>{k.split(" ").map((q) => <kbd key={q}>{q}</kbd>)} {t}</li>)}
         </ul>
@@ -511,7 +527,7 @@ function HojaFinal({ estado, oir, mudo, alRepetir, alCambiar, alSalir }) {
         <BotonPartida tono="papel" onClick={alCambiar}><LayersIcon size={20} aria-hidden="true" /> <span>Otra unidad <i>其他单元</i></span></BotonPartida>
         <BotonPartida tono="papel" onClick={alSalir}><GamepadIcon size={20} aria-hidden="true" /> <span>Otro juego <i>其他游戏</i></span></BotonPartida>
       </>}>
-      <div className="jt34-uno-honor">
+      <div className="jt34-uno-honor" style={{ backgroundImage: `linear-gradient(100deg, rgba(40, 6, 14, .1), rgba(40, 6, 14, .82) 46%), url(${rutaMundo(estado.color, false)})` }}>
         <img src={`./mono/${gana ? "guino" : "trofeo"}.webp`} alt="" />
         <div>
           <p className="jt34-uno-estrellas" role="img" aria-label={`${estrellas} de 3 estrellas · ${estrellas} 颗星`}>{[0, 1, 2].map((i) => <StarIcon key={i} className={i < estrellas ? "es-llena" : ""} style={{ "--i": i }} aria-hidden="true" />)}</p>

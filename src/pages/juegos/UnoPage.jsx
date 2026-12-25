@@ -1,4 +1,4 @@
-// v34 · UNO: «La mesa del salón de té». Aquí solo se elige la unidad y se prepara el vocabulario;
+// v37 · UNO: «Los cuatro mundos». Aquí solo se elige la unidad y se prepara el vocabulario;
 // la partida (reglas, mesa 3D y pantalla) está en ./uno/.
 import * as React from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -8,6 +8,7 @@ import { useSound } from "../../lib/sound.jsx";
 import { useLanguage } from "../../lib/i18n.jsx";
 import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import UnoPartida from "./uno/UnoPartida.jsx";
+import EntradaUno from "./uno/EntradaUno.jsx";
 
 // «Soy de…» se enseña como «Soy de»: en una carta, los puntos suspensivos parecen texto cortado (al oírla, va tal cual)
 const sinPuntos = (t) => t.trim().replace(/\s*(\.{2,}|…+|。{2,})$/, "");
@@ -33,7 +34,7 @@ export default function UnoPage() {
     setPartida({ id: moduloId, palabras });
   };
 
-  if (!partida) return <SelectorTemaJuego juego="uno" onIniciar={iniciar} error={error} />;
+  if (!partida) return <SelectorTemaJuego juego="uno" mundo={<EntradaUno />} onIniciar={iniciar} error={error} />;
   const numero = Number(partida.id?.split("-")[1]) || Number(new URLSearchParams(search).get("m")) || null;
   const unidad = numero && CATALOGO.find((u) => u.numero === numero);
   return (

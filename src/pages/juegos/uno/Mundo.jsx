@@ -5,7 +5,7 @@ import { Mundos, rutaMundo } from "./mundos.js";
 
 const quieto = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** ref → { ir(palo, desde, grande), mirar(x, y) }. `inicial`: color con el que empieza. */
+/** ref → { ir(palo, desde, grande, dura), mirar(x, y) }. `inicial`: color con el que empieza. */
 export const Mundo = React.forwardRef(function Mundo({ inicial, className = "" }, ref) {
   const lienzo = React.useRef(null), motor = React.useRef(null);
   const [plano, setPlano] = React.useState({ palo: inicial, previo: null, n: 0 });
@@ -22,8 +22,8 @@ export const Mundo = React.forwardRef(function Mundo({ inicial, className = "" }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   React.useImperativeHandle(ref, () => ({
-    ir(palo, desde, grande) {
-      motor.current?.ir(palo, desde, grande);
+    ir(palo, desde, grande, dura) {
+      motor.current?.ir(palo, desde, grande, dura);
       setPlano((p) => (p.palo === palo ? p : { palo, previo: p.palo, n: p.n + 1, x: desde?.x, y: desde?.y }));
     },
     mirar: (x, y) => motor.current?.mirar(x, y),

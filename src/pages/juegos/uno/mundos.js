@@ -176,14 +176,14 @@ export class Mundos {
   foto(palo) { const f = this.fotos.get(rutaMundo(palo, this.alto)); return f?.imagenes ? f : null; }
 
   /** Va al mundo de ese color. Con `desde` (px del lienzo), se abre desde ahí; si es el mismo, solo una onda. */
-  async ir(palo, desde, grande) {
+  async ir(palo, desde, grande, dura) {
     const turno = (this.turno = (this.turno || 0) + 1);
     if (!this.foto(palo)) { try { await this.cargar(palo); } catch { return; } if (this.muerto || turno !== this.turno) return; }
     this.terminar();
     if (!this.actual || !desde || this.quieto) { this.actual = palo; this.pedir(); this.alListo?.(); return; }
     this.textura(this.foto(palo));
     this.punto = { x: desde.x / this.canvas.parentElement.clientWidth, y: 1 - desde.y / this.canvas.parentElement.clientHeight };
-    this.nuevo = palo; this.abre = 0.0001; this.dura = palo === this.actual ? 0.8 : grande ? 1.35 : 1.15; this.fuerza = grande ? 1.35 : palo === this.actual ? 0.45 : 1; this.estalla = 0.0001;
+    this.nuevo = palo; this.abre = 0.0001; this.dura = dura || (palo === this.actual ? 0.8 : grande ? 1.35 : 1.15); this.fuerza = grande ? 1.35 : palo === this.actual ? 0.45 : 1; this.estalla = 0.0001;
     this.pedir();
   }
   terminar() { if (this.nuevo) { this.actual = this.nuevo; this.nuevo = null; this.abre = 0; } }
