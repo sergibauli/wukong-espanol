@@ -21,6 +21,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   const opciones = p.opciones.map((o, i) => ({ o, i, bien: sinAcentos(o) === sinAcentos(p.correcta) })).filter((x) => !hecha || x.bien || x.o === elegida);
   return (
+    <div className={`vj-rollo${hecha ? (ok ? " es-bien" : " es-mal") : ""}`}>
     <section className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
       <p className="vj-q__tipo">
         <span className="vj-sello" translate="no" aria-hidden="true">{p.sello}</span>
@@ -35,7 +36,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
       {p.escuchar && <button type="button" className="vj-escucha" onClick={() => speak(p.audio, 0.85)}><Volume2Icon size={26} aria-hidden="true" /> Escuchar <span>再听一遍</span></button>}
       <div className={`vj-q__ops${hecha ? "" : cortas ? " es-dos" : p.opciones.every((o) => o.length <= 30) ? " es-medias" : ""}`}>
         {opciones.map(({ o, i, bien }) => (
-          <button key={o + i} type="button" className={hecha ? (bien ? "es-bien" : "es-mal") : ""} disabled={hecha} onClick={() => onResponder(o)}>
+          <button key={o + i} type="button" style={{ "--i": i }} className={hecha ? (bien ? "es-bien" : "es-mal") : ""} disabled={hecha} onClick={() => onResponder(o)}>
             <i aria-hidden="true">{hecha ? bien ? <CheckIcon size={20} /> : <XIcon size={20} /> : "ABCD"[i]}</i>
             <span>{o}</span>
           </button>
@@ -48,6 +49,9 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
         </div>
       )}
     </section>
+    <i className="vj-rodillo es-arriba" aria-hidden="true" /><i className="vj-rodillo es-abajo" aria-hidden="true" />
+    {ok && hecha && <b className="vj-cuno" translate="no" aria-hidden="true">对</b>}
+    </div>
   );
 }
 

@@ -41,10 +41,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   React.useEffect(() => {
     let fuera = false;
     const alSeguir = (m) => {
-      cielo.current?.style.setProperty("--alt", m.altura.toFixed(3));
+      cielo.current?.style.setProperty("--alt", m.altura.toFixed(3)); cielo.current?.style.setProperty("--noche", (m.noche || 0).toFixed(2));
       const s = st.current, c = cuenta.current, d = dado.current;
       if (c && s?.paso) { // sobre el pergamino; si ahí no cabe (móvil tumbado), al lado de la ficha
-        const q = m.dondeFicha(s.turno, m.pendiente ? 2.3 + m.pendiente.grande * 0.35 : 2), tope = (via.current ? via.current.offsetTop + via.current.offsetHeight : 0) + 44, l = q && q.y < tope && m.dondeFicha(s.turno, 0.7);
+        const q = m.dondeFicha(s.turno, m.pendiente ? 2.75 + m.pendiente.grande * 0.35 : 2.2), tope = (via.current ? via.current.offsetTop + via.current.offsetHeight : 0) + 44, l = q && q.y < tope && m.dondeFicha(s.turno, 0.7);
         if (q) c.style.transform = l ? `translate(${l.x + 34}px, ${l.y}px) translate(0, -50%)` : `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`;
       }
       if (cifra.current && m.pxDado) { const q = m.dondeDado(); cifra.current.style.transform = `translate(${q.x}px, ${q.y - q.px * 0.8}px) translate(-50%, -100%)`; }
@@ -175,20 +175,23 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         const destino = esp.destino ?? NUBES.find((n) => n > j.pos);
         son.playSpell?.();
         if (!destino) { await di("Nube voladora: ¡vuelves a jugar!", "筋斗云：再玩一次！"); return true; }
+        e.casilla(esp.tipo, i);
         await di(esp.tipo === "nube" ? "¡De nube en nube! Vuelas y vuelves a jugar" : "¡De puente a puente! Cruzas al 12 y vuelves a jugar", esp.tipo === "nube" ? "筋斗云！飞到下一朵云，再玩一次" : "过仙桥！到12号，再玩一次", 1200);
-        await e.volar(i, destino); sigue(id); j.pos = destino; pintar();
+        s.fx = "vuelo"; pintar(); son.playSlice?.();
+        await e.volar(i, destino, { arco: esp.tipo === "puente" }); sigue(id); s.fx = null; navigator.vibrate?.(24); j.pos = destino; pintar();
         return true;
       }
       case "linterna": {
-        son.playSpell?.();
-        await di("¡Linterna! Acierta otra y tiras otra vez", "灯笼！再答对一题就再掷一次");
+        son.playSpell?.(); e.casilla("linterna", i);
+        await di("¡Linterna! Acierta otra y tiras otra vez", "灯笼！再答对一题就再掷一次", 1900);
         return (await preguntar(id, j, "linterna")) ? "dado" : false;
       }
       case "pozo":
-        j.pozo = true; e.pose(i, "serio"); e.hundir(i, true); son.playLose?.();
+        j.pozo = true; e.pose(i, "serio"); e.hundir(i, true); e.casilla("pozo", i); son.playLose?.();
         await di("¡Al pozo! Una pregunta extra para salir", "掉进井里！下回合要多答一题才能出来", 1700);
         return false;
       case "laberinto":
+        e.casilla("laberinto", i);
         await di("¡Laberinto! Acierta para encontrar la salida", "迷宫！答对才能找到出口");
         if (await preguntar(id, j, "laberinto")) return false;
         await di(`${j.cpu ? "Se pierde… vuelve" : "Te pierdes… vuelves"} al ${esp.destino}`, `迷路了……退回${esp.destino}号`, 1200);
@@ -206,10 +209,13 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         await retroceder(id, j, esp.destino, true);
         return false;
       case "melocoton":
-        j.escudo = true; e.escudo(i, true); son.playCorrect?.();
+        son.playSpell?.();
+        await e.casilla("melocoton", i, () => { e.escudo(i, true); son.playCorrect?.(); navigator.vibrate?.([12, 40, 24]); }); sigue(id);
+        j.escudo = true; pintar();
         await di(`¡Melocotón de la inmortalidad! ${j.cpu ? "Lo" : "Te"} protege del próximo viento`, "蟠桃！能挡住下一阵妖风", 1600);
         return false;
       case "pagoda":
+        e.casilla("pagoda", i);
         await di("Pagoda: aquí nadie te adelanta", "宝塔：安全格", 900);
         return false;
       default:
@@ -267,6 +273,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const id = ++partida.current, e = escena.current;
     const jugadores = (config.modo === "mono" ? [{ nombre: "Tú", color: "jade" }, { nombre: "Rey Mono", color: "oro", cpu: true }] : FICHAS.slice(0, config.cuantos).map((f, i) => ({ nombre: config.nombres[i] || `Jugador ${i + 1}`, color: f.color })))
       .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, repaso: [], pergaminos: [] }));
+    e.ponerNoche?.(0);
     st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) };
     e.gira = 0; e.limpiarPergaminos?.(); e.ponerFichas(jugadores); e.general(); pintar();
     try {
@@ -324,9 +331,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
           {plana ? s && <Plano e={e} turno={s.turno} /> : <canvas ref={lienzo} aria-hidden="true" />}
         </div>
 
+        <div className={`vj-fx${s?.fx ? ` es-${s.fx}` : ""}${s?.pregunta && s.pregunta.elegida == null ? " es-pregunta" : ""}`} aria-hidden="true" />
         {s && <Via jugadores={s.jugadores} turno={s.turno} caja={via} />}
         {s?.paso && !plana && <b className="vj-paso" ref={cuenta} key={s.paso.k} aria-hidden="true"><i>{NUMEROS[s.paso.n]}</i></b>}
-        {s?.valor && !s.paso && <div className="vj-valor" key={s.valor} ref={cifra}><i><b>{s.valor}</b><span>{NUMEROS[s.valor]}</span></i></div>}
+        {s?.valor && !s.paso && <div className={`vj-valor${s.valor === 6 ? " es-seis" : ""}`} key={s.valor} ref={cifra}><i><b>{s.valor}</b><span>{NUMEROS[s.valor]}</span></i></div>}
         {s?.dado === "espera" && !plana && <button type="button" className="vj-dado" ref={dado} tabIndex={-1} aria-hidden="true" {...dadoToques} />}
         {s?.aviso && (
           <div className={`vj-aviso es-${s.aviso.tono || "oro"}`} key={s.aviso.k} aria-hidden="true">
@@ -354,7 +362,7 @@ function Via({ jugadores, turno, caja }) {
     <ol className="vj-via" ref={caja} aria-label="Camino al templo · 西行进度">
       {jugadores.map((j, i) => (
         <li key={j.id} className={i === turno ? "es-turno" : ""} aria-label={`${j.nombre}: casilla ${j.pos} de ${META}`}>
-          <span className="vj-via__nombre">{j.cpu ? <img src="./mono/feliz.webp" alt="" /> : <span className={`vj-punto es-${j.color}`} />}{j.nombre}</span>
+          <span className="vj-via__nombre">{j.cpu ? <img src="./mono/feliz.webp" alt="" /> : <span className={`vj-cara es-${j.color}`}><img src={`./juegos/viaje/ficha-${j.color}.webp`} alt="" /></span>}{j.nombre}</span>
           <span className="vj-via__riel"><i className={`es-${j.color}`} style={{ transform: `scaleX(${j.pos / META})` }} /></span>
           <b>{j.pos}<small>/{META}</small></b>
         </li>
@@ -369,7 +377,7 @@ function Plano({ e, turno }) {
   return (
     <div className="vj-plano">
       <TableroViaje luces={e.luces} destino={null} objetivo={e.destino} />
-      {e.fichas.map((f, i) => { const [x, y] = donde(f.s), k = e.fichas.filter((o, n) => n < i && o.s === f.s).length; return <span key={i} className={`vj-plano__ficha es-${f.color}${i === turno ? " es-turno" : ""}${f.escudo ? " es-escudo" : ""}`} style={{ left: `${x + k * 4}%`, top: `${y - k * 2}%` }}>{f.mono && <img src="./mono/feliz.webp" alt="" />}</span>; })}
+      {e.fichas.map((f, i) => { const [x, y] = donde(f.s), k = e.fichas.filter((o, n) => n < i && o.s === f.s).length; return <span key={i} className={`vj-plano__ficha es-${f.color}${i === turno ? " es-turno" : ""}${f.escudo ? " es-escudo" : ""}`} style={{ left: `${x + k * 4}%`, top: `${y - k * 2}%` }}><img src={f.mono ? "./mono/feliz.webp" : `./juegos/viaje/ficha-${f.color}.webp`} alt="" /></span>; })}
     </div>
   );
 }

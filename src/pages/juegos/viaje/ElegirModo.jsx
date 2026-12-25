@@ -30,7 +30,7 @@ export function ElegirModo({ valor, onCambiar }) {
           <div className="vj-nombres">
             {FICHAS.slice(0, cuantos).map((f, i) => (
               <label key={f.color}>
-                <span className={`vj-punto es-${f.color}`} aria-hidden="true" />
+                <span className={`vj-cara es-${f.color}`} aria-hidden="true"><img src={`./juegos/viaje/ficha-${f.color}.webp`} alt="" /></span>
                 <input value={nombres[i]} maxLength={12} placeholder={`Jugador ${i + 1} · 玩家${i + 1}`} aria-label={`Nombre del jugador ${i + 1} · 玩家${i + 1}的名字`} onChange={(e) => setNombres((l) => l.map((x, k) => (k === i ? e.target.value : x)))} />
               </label>
             ))}
