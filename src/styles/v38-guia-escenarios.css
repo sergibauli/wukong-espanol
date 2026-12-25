@@ -111,3 +111,16 @@
 @keyframes un38e-llega { from { opacity: 0; transform: translateY(-16px); } }
 @keyframes un38e-mece { 0% { rotate: 7deg; } 30% { rotate: -5deg; } 58% { rotate: 3deg; } 80% { rotate: -1.3deg; } 100% { rotate: 0deg; } }
 @keyframes un38e-mece2 { 0% { rotate: 0deg; } 18% { rotate: -7deg; } 45% { rotate: 5deg; } 70% { rotate: -2.4deg; } 100% { rotate: 0deg; } }
+
+/* ---------- Ordenador: el escenario y el Reto se ven enteros al llegar (en ventanas muy bajas manda el tamaño mínimo) ---------- */
+@media (min-width: 1024px) and (min-height: 600px) {
+  [data-tema="comida"] { --alto-caja: clamp(104px, calc((100dvh - 532px) / 2), 150px); }
+  [data-tema="ropa"] { --alto-caja: clamp(112px, calc((100dvh - 552px) / 2), 168px); }
+  [data-tema="casa"] { --alto-caja: clamp(100px, calc((100dvh - 640px) / 2), 158px); }
+  [data-tema="casa"]::before { height: 80px; }
+  [data-tema="casa"] .un38e-caja { max-width: calc(var(--alto-caja) * 1.38); }
+  [data-lugar] .un38g-frente { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; text-align: left; }
+  [data-lugar] .un38g-frente > * { grid-column: 1; margin-top: 0; margin-bottom: 0; text-align: left; justify-content: flex-start; }
+  [data-lugar] .un38g-frente > .un38g-mandos { grid-column: 2; grid-row: 1 / span 2; }
+  [data-lugar] .un38g-frente > .un38g-mandos:nth-child(2) { grid-row: 1; }
+}
