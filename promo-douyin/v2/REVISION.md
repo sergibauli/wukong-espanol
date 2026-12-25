@@ -23,3 +23,6 @@ Gustos del dueño: espectacular, claro, sin prisas, detalles ampliados, tableta 
 | Montaña del Rey Mono | 130,7–153,2 |
 | Karts, fichas, pinball | 153,2–161,2 |
 | Todo junto y cierre (precio, QR) | 161,2–174,4 |
+
+## Vueltas
+- 1.ª: ninguna en 9. Gancho 8, Rey Mono 8, Presentación 7, Ruta 7, Unidades 8, Lago 8, Diálogos 8, Pronunciación 7, Diccionario 7, Exámenes 4, Tele 5, Juegos 7, Montaña 5, Karts/fichas/pinball 7, Cierre 7. Corregido todo salvo la cabeza del dragón que se sale por la izquierda en 6,7–7 s (está así en la película grabada).
