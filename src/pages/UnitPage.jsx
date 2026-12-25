@@ -39,6 +39,7 @@ import { SalaDialogos } from "../components/unidad/salas/SalaDialogos.jsx";
 import { SalaPractica } from "../components/unidad/salas/SalaPractica.jsx";
 import { SalaExamen } from "../components/unidad/salas/SalaExamen.jsx";
 import { PieSala } from "../components/unidad/salas/PieSala.jsx";
+import { conReintento } from "../lib/perezosa.js";
 import CATALOG from "../data/modulos/catalog.json";
 import STOPS from "../data/china-stops.json";
 
@@ -117,14 +118,21 @@ function Unidad({ numero, meta }) {
   const mod = React.useMemo(() => moduloDeClase(modCompleto, clase), [modCompleto, clase]);
   const plus = React.useMemo(() => plusDeClase(plusCompleto, numero, clase), [plusCompleto, numero, clase]);
   const [leidos, marcarLeido] = useLeidos(numero, modCompleto?.teoria);
+  // Si el contenido no llega (red mala), se dice y se puede volver a pedir, en vez de quedarse en «Cargando…»
+  const [sinContenido, setSinContenido] = React.useState(false);
+  const cargarUnidad = () => {
+    setSinContenido(false);
+    conReintento(() => loadModule(numero)).then((m) => (m ? setModCompleto(m) : setSinContenido(true)), () => setSinContenido(true));
+  };
 
   React.useEffect(() => {
     markModuleVisited(`modulo-${numero}`);
     window.scrollTo(0, 0);
-    loadModule(numero).then(setModCompleto);
-    loadModulePlus(numero).then(setPlusCompleto);
+    cargarUnidad();
+    // Sin la ampliación o sin la historia la clase se puede hacer igual
+    conReintento(() => loadModulePlus(numero)).then(setPlusCompleto, () => {});
     const load = STORIES[`../data/stories/modulo-${numero}.json`];
-    load ? load().then((s) => setStory({ ...s, modulo: numero })) : setStory(null);
+    load ? conReintento(load).then((s) => setStory({ ...s, modulo: numero })).catch(() => setStory(null)) : setStory(null);
     // Registra como hechas las clases cuyas 5 lecciones ya estaban hechas (p. ej. las de antes de existir las clases)
     clases.forEach((c) => sincronizarClase(numero, c.n, getGame().lessons));
   }, [numero]);
@@ -140,7 +148,8 @@ function Unidad({ numero, meta }) {
         },
         { replace: true },
       );
-  }, [numero, clase]);
+    // también al volver a esta misma unidad desde el buscador o el menú, que llegan sin «clase»: sin ella no se abren las salas
+  }, [numero, clase, params.get("clase")]);
 
   React.useEffect(() => {
     window.addEventListener("progreso-clases", refrescar);
@@ -271,7 +280,9 @@ function Unidad({ numero, meta }) {
   };
 
   // Botón principal: la lección que toca o, si la clase está hecha, la clase siguiente
-  const cta = !mod
+  const cta = sinContenido
+    ? { texto: "Sin conexión: reintentar", zh: "加载失败，点击重试", accion: cargarUnidad }
+    : !mod
     ? { texto: "Cargando…", zh: "加载中", accion: null }
     : nextIdx >= 0 && !estado.completada
       ? { texto: `${nextIdx === 0 ? "Empezar" : "Continuar"}: ${LESSON_META[nextIdx].es}`, zh: `${nextIdx === 0 ? "开始" : "继续"}：${LESSON_META[nextIdx].zh}`, accion: () => abrirLeccion(nextIdx) }
@@ -283,7 +294,15 @@ function Unidad({ numero, meta }) {
   const proxima = SALAS[indice + 1];
   const siguiente = proxima ? { es: proxima.es, zh: proxima.zh, ir: () => entrar(proxima.id, null) } : null;
 
-  const contenido = !sala ? null : !mod ? (
+  const contenido = !sala ? null : sinContenido ? (
+    <p className="un34u-vacio" role="alert">
+      No se ha podido descargar la unidad · 单元加载失败
+      <br />
+      <button type="button" className="un34u-btn" onClick={cargarUnidad}>
+        <b>Reintentar · 重试</b>
+      </button>
+    </p>
+  ) : !mod ? (
     <p className="un34u-vacio">Cargando… · 加载中</p>
   ) : sala === "guia" ? (
     mod.teoria?.length ? (
@@ -321,9 +340,13 @@ function Unidad({ numero, meta }) {
       onPracticar={() => setLesson(buildPractice(mod, tipos))}
       onReto={async () => {
         setReto(true);
-        const nuevo = await buildAIChallenge(mod);
-        setReto(false);
-        setLesson(nuevo);
+        try {
+          setLesson(await buildAIChallenge(mod));
+        } catch {
+          setLesson(buildPractice(mod, tipos)); // sin red: práctica normal en vez de un botón que no responde
+        } finally {
+          setReto(false);
+        }
       }}
       siguiente={siguiente}
     />
@@ -389,7 +412,9 @@ function Unidad({ numero, meta }) {
           </button>
         )}
       </div>
-      {sala && (
+      {/* Con enlace directo (?ver=…) se espera a que la dirección tenga su clase: ese cambio borraba la marca de la capa
+          y «atrás» desde un diálogo cerraba también la sala */}
+      {sala && params.get("clase") === String(clase) && (
         <SalaCapa sala={sala} nivel={meta.nivel} tapada={Boolean(lesson || dialog || playStory)} origen={origen} estados={estados} ancha={amplio} onCambiar={cambiar} rectDe={(id) => document.querySelector(`#tab-${id} .un34u-vano`)?.getBoundingClientRect() || null} onCerrada={() => setSala(null)}>
           {contenido}
         </SalaCapa>

@@ -29,14 +29,6 @@ html.app-nativa {
 }
 
 /* ---------- Fondo de papel en las pantallas rediseñadas (sin la laca con motivos detrás) ---------- */
-html.app-nativa:has(.ap-superficie),
-html.app-nativa body:has(.ap-superficie) { background: var(--ap-papel) !important; }
-html.app-nativa body:has(.ap-superficie)::before,
-html.app-nativa body:has(.ap-superficie)::after,
-html.app-nativa body:has(.ap-superficie) :is(.v18-fondo-base, .v18-fondo) { display: none !important; }
-html.app-nativa body:has(.ap-superficie) .light-page { background: transparent !important; }
-html.app-nativa body:has(.ap-superficie) .light-page::before,
-html.app-nativa body:has(.ap-superficie) .light-page::after { display: none !important; }
 html.app-nativa .ap-superficie {
   box-sizing: border-box;
   width: 100%;

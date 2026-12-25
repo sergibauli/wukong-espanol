@@ -48,7 +48,11 @@ export function useDictado(onTexto) {
     };
     rec.current = r;
     setGrabando(clave);
-    r.start();
+    try {
+      r.start();
+    } catch {
+      setGrabando(null); // otro reconocimiento aún cerrándose
+    }
     return true;
   };
   return { grabando, empezar, parar };
@@ -56,8 +60,14 @@ export function useDictado(onTexto) {
 
 function Foto({ src, alt, nivel }) {
   const [sin, setSin] = React.useState(false);
-  React.useEffect(() => setSin(false), [src]);
-  return <img src={sin ? recurso(`theme/sala/${nivel.toLowerCase()}/paisaje.webp`) : src} alt={alt} width="800" height="500" onError={() => setSin(true)} />;
+  const img = React.useRef(null);
+  React.useEffect(() => {
+    setSin(false);
+    // Hay redes en las que el banco de fotos ni contesta ni falla: a los 6 s, el paisaje
+    const reloj = setTimeout(() => !img.current?.naturalWidth && setSin(true), 6000);
+    return () => clearTimeout(reloj);
+  }, [src]);
+  return <img ref={img} src={sin ? recurso(`theme/sala/${nivel.toLowerCase()}/paisaje.webp`) : src} alt={alt} width="800" height="500" onError={() => setSin(true)} />;
 }
 /** La fotografía en su marco. Si no llega (sin red), un paisaje de la sala que también se puede describir. */
 export function MarcoFoto({ semilla, url, nivel, onOtra, comparar, onComparar }) {

@@ -34,9 +34,25 @@ const clean = (s) => String(s ?? "").trim();
 const listaDe = (x) => (Array.isArray(x) ? x : x && typeof x === "object" ? [x] : []);
 const words = (s) => clean(s).split(/\s+/).filter(Boolean);
 
-// Opción múltiple con la correcta en posición aleatoria
+// Dos textos que el alumno no puede distinguir como respuestas: «La» y «la», «下周» y «下周?»
+const igual = (s) => clean(s).toLowerCase().replace(/[¿?¡!.,;:«»"？！。，；：]/g, "").replace(/\s+/g, " ").trim() || clean(s);
+const sinRepetir = (lista, ...claves) => {
+  const vistos = claves.map(() => new Set());
+  return lista.filter((x) => {
+    const k = claves.map((f) => igual(f(x)));
+    if (k.some((v, i) => vistos[i].has(v))) return false;
+    k.forEach((v, i) => vistos[i].add(v));
+    return true;
+  });
+};
+// Parejas sin dos fichas iguales: con «Adiós = 再见» y «Nos vemos = 再见» a la vez, acertar podía contar como fallo
+const paresDe = (lista, rand) => sinRepetir(shuffle(lista.filter((p) => clean(p.a) && clean(p.b)), rand), (p) => p.a, (p) => p.b).slice(0, 5);
+
+// Opción múltiple con la correcta en posición aleatoria. Si la pregunta va de mayúsculas o signos, se respetan sus opciones
 function choice(rand, correct, distractors, base) {
-  const opts = shuffle([...new Set([correct, ...distractors.filter((d) => d && d !== correct)])].slice(0, 4), rand);
+  const todas = [...new Set([correct, ...distractors.filter((d) => d && d !== correct)])];
+  const distintas = sinRepetir(todas, (x) => x);
+  const opts = shuffle((distintas.length >= 2 ? distintas : todas).slice(0, 4), rand);
   return { ...base, options: opts, answer: opts.indexOf(correct) };
 }
 
@@ -50,9 +66,14 @@ function hueco(v) {
   return rx.test(ej) ? ej.replace(rx, "$1_____") : null;
 }
 function vocabExercise(kind, v, all, rand, pool) {
-  const withPic = all.filter((o) => o.espanol !== v.espanol && pic(o.espanol));
+  // Cada carta con su dibujo: «Adiós» y «Hasta luego» comparten 👋 y no se distinguían
+  const dibujos = new Set([pic(v.espanol)]);
+  const withPic = kind !== "pictures" ? [] : shuffle(all, rand).filter((o) => {
+    const d = pic(o.espanol);
+    return o.espanol !== v.espanol && o.chino !== v.chino && d && !dibujos.has(d) && dibujos.add(d);
+  });
   if (kind === "pictures" && pic(v.espanol) && withPic.length >= 2) {
-    const opts = shuffle([v, ...shuffle(withPic, rand).slice(0, 2)], rand);
+    const opts = shuffle([v, ...withPic.slice(0, 2)], rand);
     return { type: "pictures", prompt: `哪一个是「${v.chino}」？`, promptZh: `¿Cuál de estos es «${v.chino}»?`, options: opts.map((o) => o.espanol), pics: opts.map((o) => pic(o.espanol)), answer: opts.indexOf(v), speakOptions: true };
   }
   if (kind === "cloze" && hueco(v)) return choice(rand, v.espanol, pool(v, "espanol"), { type: "choice", prompt: `Completa: «${hueco(v)}»`, promptZh: `填空：${v.chino}`, explain: `«${clean(v.ejemplo)}»` });
@@ -73,7 +94,7 @@ const KINDS = ["pictures", "meaning", "listen", "reverse", "cloze", "tf", "type"
 function vocabSteps(mod, vocab, rand) {
   const all = (mod.vocabulario || []).filter((v) => v.espanol && v.chino);
   const steps = [];
-  const pool = (exclude, field) => shuffle(all.filter((v) => v[field] !== exclude[field]), rand).map((v) => v[field]);
+  const pool = (exclude, field) => shuffle(all.filter((v) => v.espanol !== exclude.espanol && v.chino !== exclude.chino), rand).map((v) => v[field]);
   let previo = "";
   // Presentación: 2 palabras, practicar, 2 más, practicar… con un tipo de ejercicio distinto en cada intento
   for (let i = 0; i < vocab.length; i += 2) {
@@ -87,7 +108,8 @@ function vocabSteps(mod, vocab, rand) {
       steps.push(step);
     });
   }
-  if (vocab.length >= 4) steps.push({ type: "match", prompt: "Une las parejas · 连线配对", pairs: shuffle(vocab, rand).slice(0, 5).map((v) => ({ a: v.espanol, b: v.chino })) });
+  const pares = paresDe(vocab.map((v) => ({ a: v.espanol, b: v.chino })), rand);
+  if (pares.length >= 3) steps.push({ type: "match", prompt: "Une las parejas · 连线配对", pairs: pares });
   return steps;
 }
 
@@ -141,8 +163,13 @@ function ideaSteps(mod, rand) {
   return steps;
 }
 
-function buildStep(rand, sentence, zh) {
-  const tokens = words(sentence.replace(/[¿?¡!.,;:]/g, " "));
+// `enTrozos`: las frases largas (más de 9 palabras) se ordenan por grupos de palabras en vez de descartarse
+function buildStep(rand, sentence, zh, enTrozos = false) {
+  let tokens = words(clean(sentence).replace(/[¿?¡!.,;:]/g, " "));
+  if (enTrozos && tokens.length > 9) {
+    const n = Math.ceil(tokens.length / 7);
+    tokens = tokens.reduce((t, w, i) => (i % n ? [...t.slice(0, -1), `${t.at(-1)} ${w}`] : [...t, w]), []);
+  }
   if (tokens.length < 3 || tokens.length > 9) return null;
   return { type: "build", character: CHARS[Math.floor(rand() * CHARS.length)], prompt: zh || "Ordena la frase · 排列句子", tiles: shuffle(tokens, rand), answer: tokens.join(" ") };
 }
@@ -169,8 +196,10 @@ function phraseSteps(mod, plus, rand) {
     if (s) steps.push(s);
   });
   const completar = (ej.completar || []).filter((c) => c.respuestaCorrecta);
+  // Si todas las respuestas de la lista son la misma palabra («se» y «Se»), no hay entre qué elegir: se escribe
+  const elegible = sinRepetir(completar, (c) => c.respuestaCorrecta).length > 1;
   completar.slice(0, 2).forEach((c) =>
-    steps.push(choice(rand, c.respuestaCorrecta, completar.map((x) => x.respuestaCorrecta), { type: "choice", prompt: c.pregunta, promptZh: c.preguntaChino !== c.pregunta ? c.preguntaChino : "", explain: c.explicacion })),
+    steps.push(!elegible ? { type: "type", prompt: c.pregunta, promptZh: c.preguntaChino !== c.pregunta ? c.preguntaChino : "", answer: c.respuestaCorrecta, hint: c.pista, explain: c.explicacion } : choice(rand, c.respuestaCorrecta, completar.map((x) => x.respuestaCorrecta), { type: "choice", prompt: c.pregunta, promptZh: c.preguntaChino !== c.pregunta ? c.preguntaChino : "", explain: c.explicacion })),
   );
   return steps;
 }
@@ -184,8 +213,8 @@ function reviewSteps(mod, plus, rand) {
       steps.push(choice(rand, q.opciones[q.correcta], q.opciones, { type: "choice", prompt: q.pregunta, promptZh: q.preguntaZh, explain: q.explicacionZh }));
     });
   (plus?.huecos || []).slice(0, 2).forEach((h) => steps.push({ type: "type", prompt: h.frase, promptZh: h.pistaZh, answer: h.respuesta }));
-  const pares = listaDe(mod.ejercicios?.emparejar)[0]?.pares;
-  if (pares?.length >= 4) steps.push({ type: "match", prompt: "Une las parejas · 连线配对", pairs: shuffle(pares, rand).slice(0, 5).map((p) => ({ a: p.izquierda, b: p.derecha })) });
+  const pares = paresDe((listaDe(mod.ejercicios?.emparejar)[0]?.pares || []).map((p) => ({ a: p.izquierda, b: p.derecha })), rand);
+  if (pares.length >= 3) steps.push({ type: "match", prompt: "Une las parejas · 连线配对", pairs: pares });
   (plus?.errores || []).slice(0, 2).forEach((e) =>
     steps.push({ type: "tf", prompt: `¿Es correcta esta frase? «${e.incorrecto.replace(/^\*/, "")}»`, promptZh: "这句话正确吗？", answer: false, explain: `✓ ${e.correcto} · ${e.explicacionZh}` }),
   );
@@ -243,11 +272,16 @@ export function buildPractice(mod, types, seed = Date.now()) {
     });
   if (pick("traducir"))
     (ej.traducir || []).forEach((t) => {
-      const s = buildStep(rand, t.respuestaEsperada, t.fraseChino);
+      const s = buildStep(rand, t.respuestaEsperada, t.fraseChino, true);
       if (s) steps.push(s);
     });
   if (pick("emparejar"))
-    listaDe(ej.emparejar).forEach((e) => e.pares?.length >= 4 && steps.push({ type: "match", prompt: "Une las parejas · 连线配对", pairs: shuffle(e.pares, rand).slice(0, 5).map((p) => ({ a: p.izquierda, b: p.derecha })) }));
+    listaDe(ej.emparejar).forEach((e) => {
+      const pares = paresDe((e.pares || []).map((p) => ({ a: p.izquierda, b: p.derecha })), rand);
+      if (pares.length >= 3) steps.push({ type: "match", prompt: "Une las parejas · 连线配对", pairs: pares });
+    });
+  // Si con lo elegido no sale ninguno, práctica con todos los tipos: una lección sin pasos no se puede abrir
+  if (!steps.length && types.length < PRACTICE_TYPES.length) return buildPractice(mod, PRACTICE_TYPES.map((t) => t.key), seed);
   return { id: `m${mod.numero}${mod.clase > 1 ? `-c${mod.clase}` : ""}-practice`, modulo: mod.numero, clase: mod.clase || 1, index: 9, es: "Práctica", zh: "练习", emoji: "💪", steps: shuffle(steps, rand).slice(0, 15) };
 }
 

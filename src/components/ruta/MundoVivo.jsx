@@ -20,15 +20,19 @@ export function MundoVivo({ nivel, momento, calma }) {
         if (fuera || !ref.current) return;
         const cielo = document.createElement("canvas"); // uno nuevo cada vez: el contexto anterior se suelta al salir
         ref.current.replaceChildren(cielo);
-        mando = iniciarMundoVivo({
+        mando = await iniciarMundoVivo({
           cielo, nivel, noche: momento === "noche",
           borde: () => ref.current?.closest(".ruta-main")?.querySelector(".rt34-papel__borde"),
           urlDragon: `${import.meta.env.BASE_URL}theme/ruta/dragon-piezas.webp`,
           alIrLento: forzado ? null : () => { noPuede = true; setLento(true); },
         });
-        ref.current.closest(".ruta-main")?.classList.toggle("rt35-nubes", Boolean(mando)); // sobran las tiras de niebla pintadas
-        if (forzado) window.__mundoVivo = mando;
+        if (fuera) mando?.parar();
+        else {
+          ref.current.closest(".ruta-main")?.classList.toggle("rt35-nubes", Boolean(mando)); // sobran las tiras de niebla pintadas
+          if (forzado) window.__mundoVivo = mando;
+        }
       } catch (e) {
+        if (fuera) return;
         ref.current?.replaceChildren();
         console.warn("Mundo vivo no disponible", e);
       }

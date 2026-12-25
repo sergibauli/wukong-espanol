@@ -15,9 +15,9 @@ import { precargar, precargarSecciones } from "../../lib/precarga.js";
 import "../../styles/v21-app.css";
 import "../../styles/v21-wukong.css";
 import { BarraNavegacionApp, HojaMasApp, MenuDesbordamiento, TirarParaRecargar, BotonContinuar, SECCIONES_MAS, useElevacionBarra } from "../app/CapaApp.jsx";
-import { SnackbarApp } from "../app/Snackbar.jsx";
+import { mostrarSnackbar, SnackbarApp } from "../app/Snackbar.jsx";
 import { iniciarOndaTactil } from "../app/ondaTactil.js";
-import { useMarcoApp, usePlegado, useSoloCarril, alternarPlegado, Ranura } from "./marco.js";
+import { useMarcoApp, useEstrecha, usePlegado, useSoloCarril, alternarPlegado, Ranura } from "./marco.js";
 import { TITULO_RAIZ } from "./destinos.js";
 import { MarcoLateral } from "./MarcoLateral.jsx";
 import { MarcoBarra } from "./MarcoBarra.jsx";
@@ -28,10 +28,19 @@ import { Guirnalda } from "../navidad/Guirnalda.jsx";
 import "../../styles/v30-marco.css";
 import "../../styles/v34-marco-app.css";
 import "../../styles/v37-api-ia.css";
+import { conReintento } from "../../lib/perezosa.js";
 
 // Buscador rápido: se descarga al abrirlo (o en reposo al acercar el ratón), con el índice de unidades
 const cargarPaleta = () => import("./PaletaComandos.jsx");
-const PaletaComandos = React.lazy(cargarPaleta);
+// Sin red, el buscador avisa y se cierra: no puede llevarse por delante la pantalla en la que está el alumno
+function SinBuscador({ onCerrar }) {
+  React.useEffect(() => {
+    mostrarSnackbar("El buscador no ha cargado: revisa la conexión · 搜索加载失败，请检查网络");
+    onCerrar();
+  }, [onCerrar]);
+  return null;
+}
+const PaletaComandos = React.lazy(() => conReintento(cargarPaleta).catch(() => ({ default: SinBuscador })));
 // Partidas y modelos de examen: sin barra y con el menú en carril, para que toda la pantalla sea del ejercicio
 const CONCENTRADO = /^\/(juegos\/[^/]+|oficial\/[^/]+\/[^/]+|examenes\/[^/]+\/[^/]+)/;
 
@@ -241,6 +250,7 @@ function Marco({ children, legacy = false, stage = false }) {
   const marcoApp = useMarcoApp();
   const plegado = usePlegado();
   const soloCarril = useSoloCarril();
+  const estrecha = useEstrecha();
   const concentrado = CONCENTRADO.test(pathname);
   React.useLayoutEffect(() => {
     const clases = document.documentElement.classList;
@@ -306,7 +316,7 @@ function Marco({ children, legacy = false, stage = false }) {
       <div className="light-shell">
         {marcoApp && <MarcoLateral activo={activoMarco} onClicar={alClicar} onSalir={salir} concentrado={concentrado} />}
         {marcoApp && !concentrado && <MarcoBarra titulo={TITULO_RAIZ[pathname] || [tituloEs, tituloZh]} raiz={raiz} onVolver={volver} plegado={plegado} onBuscar={() => setPaleta(true)} />}
-        {!marcoApp && (
+        {!marcoApp && !estrecha && (
         <nav className="side-nav" aria-label="Navegación principal">
           <AdornosBarra />
           <Link to="/ruta" className="side-brand v18-marca" aria-label="Wukong Español · Inicio 首页">

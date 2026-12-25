@@ -24,8 +24,10 @@
 
 /* La pantalla de detrás no se pinta ni se anima mientras hay una lección o una escena abierta */
 html.lp-abierta .app-pantalla { content-visibility: hidden; }
+/* Abierta desde una sala, la tapa entera: dejaba su lateral cortado a la vista, y pulsarlo cambiaba de sala a media lección */
+html.lp-abierta.sala-abierta .lp-root { left: 0; }
 html.lp-abierta .light-page::before { animation: none; }
-html.lp-abierta .v18-fondo { display: none; }
+html.lp-abierta :is(.v18-fondo, .nv-nieve, .nv-guirnalda) { display: none; }
 html.lp-abierta .side-nav *, html.lp-abierta .side-nav *::before, html.lp-abierta .side-nav *::after { animation-play-state: paused; }
 
 /* ---------- Mesa de laca ---------- */
@@ -567,6 +569,18 @@ button.un34-pz:not(:disabled):active .un34-pz__cara { box-shadow: inset 0 2px 5p
   .un34-sello { height: 170px; } .un34-carta { height: 118px; } .un34-carta__arte { --arte: 60px; } .un34-par { min-height: 46px; } .un34-parejas > div { gap: 9px; }
   .un34-tecla { height: 44px; } .un34-enun__mono { width: 48px; }
   .un34-palabra h2 { font-size: 44px; } .un34-tesela, .un34-fichas__hueco > span { min-height: 48px; font-size: 19px; padding: 8px 15px; }
+}
+/* Móvil tumbado (o con el teclado abierto): el campo de escribir tiene que verse entero sobre el pie */
+@media (max-height: 480px) and (orientation: landscape) {
+  .un34-pie__caja { padding: 6px 16px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
+  .un34-pie .un34-btn { min-height: 50px; }
+}
+@container un34 (max-height: 300px) {
+  .un34-ej--type :is(.un34-rotulo, .un34-enun__mono, .un34-ej__mono) { display: none; }
+  .un34-ej--type { gap: 6px; padding-block: 0 8px; justify-content: center; }
+  .un34-ej--type .un34-ej__pregunta, .un34-ej--type .un34-ej__piezas { padding-block: 4px; min-height: 0; flex: none; }
+  .un34-ej--type .un34-enun h2 { font-size: 24px; }
+  .un34-ej--type .un34-escrito { height: 54px; }
 }
 @media (min-width: 1024px) {
   .un34-top { padding: 14px 40px 8px; gap: 20px; }

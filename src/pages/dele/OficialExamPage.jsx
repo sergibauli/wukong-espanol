@@ -18,6 +18,7 @@ import * as React from "react";
 import TextoDele from "../../components/dele/TextoDele.jsx";
 import { createPortal } from "react-dom";
 import { FileDownIcon } from "lucide-react";
+import { useDictado } from "../../components/examen/taller/Habla.jsx";
 import { EstadoIA } from "../../components/ui/EstadoIA.jsx";
 import ImpresionExamen from "../../components/examen/ImpresionExamen.jsx";
 import { CapaImpresion } from "../../components/impresion/BotonImprimir.jsx";
@@ -46,7 +47,8 @@ import { useDatoReproductor, useReproductorExamen } from "../../lib/reproductorE
 import { BotonSeguido, ReproductorAudio, ReproductorPartes } from "../../components/examen/AudioPregunta.jsx";
 import { TranscripcionViva } from "../../components/examen/TranscripcionViva.jsx";
 import { useOlvidarTextoAlSalir } from "../../lib/transcripcionViva.js";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
+import { trabajoDe } from "../../lib/oficialMio.js";
 import { u as u_1, C as C_2 } from "../../components/CorrectionDisplay.jsx";
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
 import { useLanguage } from "../../lib/i18n.jsx";
@@ -438,8 +440,6 @@ function IaComponent() {
   const [E, setE] = React.useState({});
   const [P, setP] = React.useState({});
   const [K, setK] = React.useState({});
-  const [de, setDe] = React.useState(null);
-  const GRef = React.useRef(null);
   // Un solo motor de audio para toda la sala: cada pregunta (o grupo) muestra su reproductor
   const rep = useReproductorExamen();
   useOlvidarTextoAlSalir();
@@ -470,6 +470,7 @@ function IaComponent() {
         if (!activo) return;
         if (modelo && Array.isArray(modelo.pruebas)) {
           setExamen(zs(modelo));
+          sessionStorage.setItem(`de34o-modelo-${String(nivel).toUpperCase()}`, numeroModelo); // al salir, la lista se abre por este
         } else {
           setFallo("no-encontrado");
         }
@@ -588,66 +589,18 @@ function IaComponent() {
     },
     [correctText, nivel],
   );
-  const es = React.useCallback(
-    (a) => {
-      const o = window;
-      const h = o.SpeechRecognition || o.webkitSpeechRecognition;
-      if (!h) {
-        alert(t_1("Tu navegador no soporta reconocimiento de voz.", "你的浏览器不支持语音识别。"));
-        return;
-      }
-      try {
-        GRef.current?.stop();
-      } catch {}
-      const m = new h();
-      m.lang = "es-ES";
-      m.continuous = true;
-      m.interimResults = true;
-      m.maxAlternatives = 1;
-      let $ = "";
-      m.onresult = (w) => {
-        let I = "";
-        for (let L = w.resultIndex; L < w.results.length; L++) {
-          if (w.results[L].isFinal) {
-            $ += `${w.results[L][0].transcript} `;
-          } else {
-            I += w.results[L][0].transcript;
-          }
-        }
-        setE((L) => ({
-          ...L,
-          [a]: $ + I,
-        }));
-      };
-      m.onerror = () => setDe(null);
-      m.onend = () => {
-        setDe(null);
-        setE((w) => ({
-          ...w,
-          [a]: $.trim(),
-        }));
-      };
-      m.start();
-      GRef.current = m;
-      setDe(a);
-      setE((w) => ({
-        ...w,
-        [a]: "",
-      }));
-    },
-    [t_1],
-  );
-  const ss = React.useCallback(() => {
-    try {
-      GRef.current?.stop();
-    } catch {}
-    setDe(null);
-  }, []);
+  // El micrófono se cierra al cambiar de tarea o de prueba y al salir del examen (useDictado)
+  const { grabando: de, empezar: empezarDictado, parar: ss } = useDictado((clave, texto) => setE((v) => ({ ...v, [clave]: texto })));
+  const es = (clave) => {
+    if (!empezarDictado(clave)) return alert(t_1("Tu navegador no soporta reconocimiento de voz.", "你的浏览器不支持语音识别。"));
+    setE((v) => ({ ...v, [clave]: "" }));
+  };
   // ===== Sala imperial: modo, corrección por pregunta, borrador guardado, temporizadores e impresión
   const [modo, setModo] = React.useState("practica");
   const [comprobadas, setComprobadas] = React.useState({});
   const [tareaIdx, setTareaIdx] = React.useState({});
   const [actual, setActual] = React.useState(null);
+  const ultimoPase = React.useRef({});
   const [guia, setGuia] = React.useState({});
   const [temaOral, setTemaOral] = React.useState({});
   const [tiempos, setTiempos] = React.useState({});
@@ -684,6 +637,7 @@ function IaComponent() {
   }, []);
   const tareasAudio = (examen && c_2(examen, 2)?.tareas) || [];
   const audio = useAudioTarea(tareasAudio[Math.min(tareaIdx.p2 || 0, Math.max(0, tareasAudio.length - 1))], examen ? claveOficial(examen.nivel || nivel, examen.modelo) : "", modo === "examen" && !O);
+  const [parametros, setParametros] = useSearchParams();
   const claveBorrador = examen ? `dele_oficial_borrador_${nivel}_${examen.modelo}` : null;
   // Cargar el borrador guardado (guardar y continuar)
   React.useEffect(() => {
@@ -693,23 +647,29 @@ function IaComponent() {
     try {
       guardado = JSON.parse(localStorage.getItem(claveBorrador) || "null");
     } catch {}
+    const ficha = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {}); // un borrador estropeado no impide abrir el examen
     const base = {};
     (examen.pruebas || []).forEach((pr) => {
       if (pr.duracion) base[`p${pr.prueba}`] = pr.duracion * 60;
     });
-    setJ(guardado?.j || {});
-    setComprobadas(guardado?.comprobadas || {});
-    setE(guardado?.E || {});
-    setP(guardado?.P || {});
-    setK(guardado?.K || {});
+    setJ(ficha(guardado?.j));
+    setComprobadas(ficha(guardado?.comprobadas));
+    setE(ficha(guardado?.E));
+    setP(ficha(guardado?.P));
+    setK(ficha(guardado?.K));
     setN_1(!!guardado?.N);
     setO(!!guardado?.O);
-    setModo(guardado?.modo === "examen" ? "examen" : "practica");
-    setTiempos({ ...base, ...(guardado?.tiempos || {}) });
-    setGuia(guardado?.guia || {});
-    setTemaOral(guardado?.temaOral || {});
-    setTareaIdx(guardado?.tareaIdx || {});
-    if (guardado?.b) setB(guardado.b);
+    // El modo elegido en la mesa de modelos (?modo=) solo vale si aún no hay nada hecho; se quita de la dirección para que recargar no lo reponga
+    const pedido = parametros.get("modo");
+    const elegidoEnMesa = ["practica", "examen"].includes(pedido) && !trabajoDe(guardado).hay ? pedido : null;
+    const antes = guardado?.modo === "examen" ? "examen" : "practica";
+    setModo(elegidoEnMesa || antes);
+    if (pedido) setParametros((p) => (p.delete("modo"), p), { replace: true });
+    setTiempos({ ...base, ...(!elegidoEnMesa || elegidoEnMesa === antes ? ficha(guardado?.tiempos) : {}) });
+    setGuia(ficha(guardado?.guia));
+    setTemaOral(ficha(guardado?.temaOral));
+    setTareaIdx(ficha(guardado?.tareaIdx));
+    if (/^(p[1-4]|claves)$/.test(guardado?.b)) setB(guardado.b);
     setPrep({ restantes: (c_2(examen, 4)?.preparacion || 0) * 60, enMarcha: false });
     borradorListo.current = true;
   }, [examen, claveBorrador]);
@@ -859,6 +819,7 @@ function IaComponent() {
   };
   const cambiarTarea = (indice) => {
     rep.parar();
+    ss();
     if (CSS?.highlights) CSS.highlights.delete("sx-frase");
     setTareaIdx((t) => ({ ...t, [b]: indice }));
     setActual(null);
@@ -1013,11 +974,18 @@ function IaComponent() {
   const proxima = todasPreguntas[lugar + 1];
   const nombreEntrega = modoExamen ? ["Entregar", "交卷"] : ["Corregir", "批改"];
   const anterior = { fin: !previa, onClick: () => previa && irAPregunta(previa.key) };
+  // Un doble toque en «Siguiente» pasaba dos preguntas. Si entre los dos toques se ha contestado, el segundo es de verdad
+  const frenado = (hacer) => () => {
+    const { hora, respuestas } = ultimoPase.current;
+    if (respuestas === j && Date.now() - hora < 300) return;
+    ultimoPase.current = { hora: Date.now(), respuestas: j };
+    hacer();
+  };
   const siguiente = proxima
-    ? { es: proxima.tarea === tareaActual?.num ? "Siguiente" : `Tarea ${proxima.tarea}`, zh: proxima.tarea === tareaActual?.num ? "下一题" : `任务${proxima.tarea}`, onClick: () => irAPregunta(proxima.key) }
+    ? { es: proxima.tarea === tareaActual?.num ? "Siguiente" : `Tarea ${proxima.tarea}`, zh: proxima.tarea === tareaActual?.num ? "下一题" : `任务${proxima.tarea}`, onClick: frenado(() => irAPregunta(proxima.key)) }
     : corregida
-      ? { es: "Ver la nota", zh: "成绩", onClick: () => cambiarPrueba("claves") }
-      : { es: nombreEntrega[0], zh: nombreEntrega[1], onClick: () => entregar(numPrueba) };
+      ? { es: "Ver la nota", zh: "成绩", onClick: frenado(() => cambiarPrueba("claves")) }
+      : { es: nombreEntrega[0], zh: nombreEntrega[1], onClick: frenado(() => entregar(numPrueba)) };
   // El dorado es de «Siguiente»; con todo contestado y sin entregar, pasa a «Entregar / Corregir»
   const contestadas = todasPreguntas.filter((p) => j[p.key] !== undefined).length;
   const completa = todasPreguntas.length > 0 && contestadas === todasPreguntas.length && !corregida;

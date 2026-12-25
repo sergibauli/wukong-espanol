@@ -10,8 +10,9 @@ import { EstadoIA } from "../../ui/EstadoIA.jsx";
 import { Hoja, useAncho } from "../comun.jsx";
 import { INTENTOS, NIVELES } from "./logica.js";
 import { TAREAS } from "./tareas.js";
+import { perezosaAdorno } from "../../../lib/perezosa.js";
 
-const Horno = React.lazy(() => import("./ObjetoHorno.jsx"));
+const Horno = perezosaAdorno(() => import("./ObjetoHorno.jsx"));
 
 /** Sin WebGL: el horno en silueta, con el fuego encendido o apagado */
 function HornoPlano({ fase }) {

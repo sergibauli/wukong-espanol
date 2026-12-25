@@ -2,8 +2,9 @@
 // completarla); las demás, la misma pieza retratada (public/theme/ruta/pabellones/).
 import * as React from "react";
 import { puede3d } from "../tres/index.jsx";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const Pieza = React.lazy(() => import("../tres/ObjetoPabellonUnidad.jsx"));
+const Pieza = perezosaAdorno(() => import("../tres/ObjetoPabellonUnidad.jsx"));
 const BASE = `${import.meta.env.BASE_URL}theme/ruta/pabellones/`;
 const consulta = () => window.matchMedia("(prefers-reduced-motion: reduce)");
 const oir = (f) => { const q = consulta(); q.addEventListener("change", f); return () => q.removeEventListener("change", f); };

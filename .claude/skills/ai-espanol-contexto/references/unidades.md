@@ -28,3 +28,9 @@
 ## Fondo de las salas
 - Todas menos la guía llevan el lago del nivel (`LagoSala`, en `lago/Lago.jsx`): misma imagen y mismo lienzo que la entrada, con la cámara cerca del pabellón de la sala, el único encendido. En PC los pabellones de la derecha se ven en espejo. Se para si hay una lección o un diálogo encima (`tapada`) y queda quieto con movimiento reducido.
 - El papel (`.un34u-sala__papel`) es transparente cuando dentro hay tarjetas (lista en `:has(...)`, al final de `v34-unidades-salas.css`); lo de leer y escribir (Producción, Frases, En papel, examen en marcha) conserva la hoja clara. Si añades una vista de tarjetas, ponla en esa lista; el texto suelto sobre el lago necesita placa oscura.
+
+## Fluidez y pruebas de la sección
+- Prueba repetible: `node scripts/calidad/recorrido-unidades.cjs --base http://127.0.0.1:PUERTO/#` (con `scripts/calidad/servidor-compilado.sh`): lección entera fallando y acertando, sin vidas, recargar, «atrás», las seis salas y pestañas, diálogo, examen, minijuegos, `/clase` y sin red. Con la máquina cargada, por partes (`--solo movil --parte dentro`).
+- `html.sala-abierta` (la pone `Sala.jsx` al acabar de entrar) y `html.lp-abierta`: lo de detrás no se pinta ni se anima. Una capa nueva a pantalla completa debe hacer lo mismo.
+- Ejercicios (`lib/lessons.js`): `paresDe` y `choice` quitan parejas y opciones que se confunden (dos palabras con la misma traducción). No armes parejas ni opciones a mano.
+- El examen de una unidad baja solo esa unidad (`generateExam`, hasta 12 unidades); el resultado para una semilla es el mismo.

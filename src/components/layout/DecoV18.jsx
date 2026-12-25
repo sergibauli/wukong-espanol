@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useLocation } from "react-router";
 import { ponerSeda } from "./sedaViva.js";
+import { useMarcoApp, useEstrecha } from "./marco.js";
 
 // v18 · Piezas decorativas dibujadas a mano en SVG (nubes de buen augurio, emblema, ruyi, esquinas).
 // Todo es decorativo: aria-hidden y translate="no" para que el traductor DOM no lo toque.
@@ -138,21 +139,28 @@ const BOKEH = [
 export function FondoV18() {
   const caja = React.useRef(null);
   const { pathname } = useLocation();
+  // Solo se construye lo que se ve: en PC y tableta no salen nubes ni luces (v30-marco.css), y en el móvil, la mitad
+  const marcoApp = useMarcoApp();
+  const estrecha = useEstrecha();
   React.useLayoutEffect(() => ponerSeda(caja.current, pathname), [pathname]);
   return (
     <div ref={caja} className="v18-fondo" aria-hidden="true" translate="no">
       <span className="v18-fondo__greca" />
-      <span className="v18-fondo__luz" />
-      <Nube className="v18-fondo__alta v18-fondo__alta--1" />
-      <Nube className="v18-fondo__alta v18-fondo__alta--2" />
-      {BOKEH.map(([x, y, r, d], i) => (
+      {!marcoApp && <span className="v18-fondo__luz" />}
+      {!marcoApp && <Nube className="v18-fondo__alta v18-fondo__alta--1" />}
+      {!marcoApp && !estrecha && <Nube className="v18-fondo__alta v18-fondo__alta--2" />}
+      {!marcoApp && BOKEH.slice(0, estrecha ? 6 : undefined).map(([x, y, r, d], i) => (
         <i key={i} className="v18-bokeh" style={{ left: `${x}%`, top: `${y}%`, width: r * 2, height: r * 2, animationDelay: `${d}s` }} />
       ))}
       <span className="v18-fondo__bruma" />
-      <Nube className="v18-fondo__baja v18-fondo__baja--i2" tono="oro" />
-      <Nube className="v18-fondo__baja v18-fondo__baja--i" />
-      <Nube className="v18-fondo__baja v18-fondo__baja--d2" tono="oro" />
-      <Nube className="v18-fondo__baja v18-fondo__baja--d" />
+      {!marcoApp && (
+        <>
+          {!estrecha && <Nube className="v18-fondo__baja v18-fondo__baja--i2" tono="oro" />}
+          <Nube className="v18-fondo__baja v18-fondo__baja--i" />
+          {!estrecha && <Nube className="v18-fondo__baja v18-fondo__baja--d2" tono="oro" />}
+          <Nube className="v18-fondo__baja v18-fondo__baja--d" />
+        </>
+      )}
     </div>
   );
 }

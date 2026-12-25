@@ -11,66 +11,68 @@ import { iniciarSesionSync, primeraSincronizacion } from "./lib/syncProgreso.js"
 import { LIGHT_ROUTES, LEGACY_LIGHT, STAGE_ROUTES, LightShell } from "./components/layout/LightShell.jsx";
 import WelcomePage from "./pages/WelcomePage.jsx";
 import { SECCIONES } from "./lib/precarga.js";
+import { perezosa } from "./lib/perezosa.js";
+import { Barrera } from "./components/layout/Barrera.jsx";
 import { Espera } from "./components/layout/Espera.jsx";
 import { AvisoActualizacion } from "./components/layout/AvisosApp.jsx";
 import { RouterApp } from "./components/layout/RouterApp.jsx";
 import { GestorScroll } from "./components/layout/GestorScroll.jsx";
 import { unidadJuegoCargada, cargarUnidadJuego } from "./lib/unidadJuego.js";
-const VentanaApiIA = React.lazy(() => import("./components/ui/VentanaApiIA.jsx"));
-const Login = React.lazy(() => import("./pages/Login.jsx"));
-const SignInPage = React.lazy(() => import("./pages/SignInPage.jsx"));
-const DashboardPage = React.lazy(SECCIONES["/ruta"]);
-const ExamenesNivelPage = React.lazy(() => import("./pages/dele/ExamenesNivelPage.jsx"));
-const ExamDetailPage = React.lazy(() => import("./pages/dele/ExamDetailPage.jsx"));
-const OficialPage = React.lazy(SECCIONES["/oficial"]);
-const MiDelePage = React.lazy(SECCIONES["/mi-dele"]);
-const DiagnosticoPage = React.lazy(() => import("./pages/DiagnosticoPage.jsx"));
-const ExaminadorOralPage = React.lazy(() => import("./pages/ExaminadorOralPage.jsx"));
-const AudicionAcentosPage = React.lazy(() => import("./pages/AudicionAcentosPage.jsx"));
-const OficialNivelPage = React.lazy(() => import("./pages/dele/OficialNivelPage.jsx"));
-const OficialExamPage = React.lazy(() => import("./pages/dele/OficialExamPage.jsx"));
-const UnidadesPage = React.lazy(SECCIONES["/modulos"]);
-const PronunciacionNuevaPage = React.lazy(SECCIONES["/pronunciacion"]);
-const JuegosHubPage = React.lazy(SECCIONES["/juegos"]);
-const RuletaPage = React.lazy(() => import("./pages/juegos/RuletaPage.jsx"));
-const AhorcadoPage = React.lazy(() => import("./pages/juegos/AhorcadoPage.jsx"));
-const MemoryPage = React.lazy(() => import("./pages/juegos/MemoryPage.jsx"));
-const SopaPage = React.lazy(() => import("./pages/juegos/SopaPage.jsx"));
-const ScramblePage = React.lazy(() => import("./pages/juegos/ScramblePage.jsx"));
-const ConsejosPage = React.lazy(() => import("./pages/ConsejosPage.jsx"));
-const GramaticaPage = React.lazy(() => import("./pages/GramaticaPage.jsx"));
-const DiccionariosPage = React.lazy(SECCIONES["/diccionarios"]);
-const TvPage = React.lazy(SECCIONES["/tv"]);
-const ExamenesPage = React.lazy(() => import("./pages/dele/PracticaHubPage.jsx"));
-const AyudasPage = React.lazy(() => import("./pages/AyudasPage.jsx"));
-const MemoriaPage = React.lazy(SECCIONES["/memoria"]);
-const GeneradorPage = React.lazy(() => import("./pages/GeneradorPage.jsx"));
-const TutorVozPage = React.lazy(SECCIONES["/tutor-voz"]);
-const VideosPage = React.lazy(() => import("./pages/VideosPage.jsx"));
-const EnjambrePage = React.lazy(() => import("./pages/juegos/EnjambrePage.jsx"));
-const ClasePage = React.lazy(() => import("./pages/ClasePage.jsx"));
-const PromoPage = React.lazy(() => import("./pages/PromoPage.jsx"));
-const KahootPage = React.lazy(() => import("./pages/juegos/KahootPage.jsx"));
-const PalacioPalabrasPage = React.lazy(() => import("./pages/juegos/PalacioPalabrasPage.jsx"));
-const UnoPage = React.lazy(() => import("./pages/juegos/UnoPage.jsx"));
-const DragonJadePage = React.lazy(() => import("./pages/juegos/DragonJadePage.jsx"));
-const MahjongPage = React.lazy(() => import("./pages/juegos/MahjongPage.jsx"));
-const BriscaPage = React.lazy(() => import("./pages/juegos/BriscaPage.jsx"));
-const ViajeMonoPage = React.lazy(() => import("./pages/juegos/ViajeMonoPage.jsx"));
-const PincelPage = React.lazy(() => import("./pages/juegos/PincelPage.jsx"));
-const PinballDragonPage = React.lazy(() => import("./pages/juegos/PinballDragonPage.jsx"));
-const TurboKartPage = React.lazy(() => import("./pages/juegos/TurboKartPage.jsx"));
-const MapaMentalPage = React.lazy(() => import("./pages/juegos/MapaMentalPage.jsx"));
-const TeatroDialogosPage = React.lazy(() => import("./pages/juegos/TeatroDialogosPage.jsx"));
-const ExamGeneratorPage = React.lazy(() => import("./pages/ExamGeneratorPage.jsx"));
-const RutaPage = React.lazy(SECCIONES["/ruta"]);
+const VentanaApiIA = perezosa(() => import("./components/ui/VentanaApiIA.jsx"));
+const Login = perezosa(() => import("./pages/Login.jsx"));
+const SignInPage = perezosa(() => import("./pages/SignInPage.jsx"));
+const DashboardPage = perezosa(SECCIONES["/ruta"]);
+const ExamenesNivelPage = perezosa(() => import("./pages/dele/ExamenesNivelPage.jsx"));
+const ExamDetailPage = perezosa(() => import("./pages/dele/ExamDetailPage.jsx"));
+const OficialPage = perezosa(SECCIONES["/oficial"]);
+const MiDelePage = perezosa(SECCIONES["/mi-dele"]);
+const DiagnosticoPage = perezosa(() => import("./pages/DiagnosticoPage.jsx"));
+const ExaminadorOralPage = perezosa(() => import("./pages/ExaminadorOralPage.jsx"));
+const AudicionAcentosPage = perezosa(() => import("./pages/AudicionAcentosPage.jsx"));
+const OficialNivelPage = perezosa(() => import("./pages/dele/OficialNivelPage.jsx"));
+const OficialExamPage = perezosa(() => import("./pages/dele/OficialExamPage.jsx"));
+const UnidadesPage = perezosa(SECCIONES["/modulos"]);
+const PronunciacionNuevaPage = perezosa(SECCIONES["/pronunciacion"]);
+const JuegosHubPage = perezosa(SECCIONES["/juegos"]);
+const RuletaPage = perezosa(() => import("./pages/juegos/RuletaPage.jsx"));
+const AhorcadoPage = perezosa(() => import("./pages/juegos/AhorcadoPage.jsx"));
+const MemoryPage = perezosa(() => import("./pages/juegos/MemoryPage.jsx"));
+const SopaPage = perezosa(() => import("./pages/juegos/SopaPage.jsx"));
+const ScramblePage = perezosa(() => import("./pages/juegos/ScramblePage.jsx"));
+const ConsejosPage = perezosa(() => import("./pages/ConsejosPage.jsx"));
+const GramaticaPage = perezosa(() => import("./pages/GramaticaPage.jsx"));
+const DiccionariosPage = perezosa(SECCIONES["/diccionarios"]);
+const TvPage = perezosa(SECCIONES["/tv"]);
+const ExamenesPage = perezosa(() => import("./pages/dele/PracticaHubPage.jsx"));
+const AyudasPage = perezosa(() => import("./pages/AyudasPage.jsx"));
+const MemoriaPage = perezosa(SECCIONES["/memoria"]);
+const GeneradorPage = perezosa(() => import("./pages/GeneradorPage.jsx"));
+const TutorVozPage = perezosa(SECCIONES["/tutor-voz"]);
+const VideosPage = perezosa(() => import("./pages/VideosPage.jsx"));
+const EnjambrePage = perezosa(() => import("./pages/juegos/EnjambrePage.jsx"));
+const ClasePage = perezosa(() => import("./pages/ClasePage.jsx"));
+const PromoPage = perezosa(() => import("./pages/PromoPage.jsx"));
+const KahootPage = perezosa(() => import("./pages/juegos/KahootPage.jsx"));
+const PalacioPalabrasPage = perezosa(() => import("./pages/juegos/PalacioPalabrasPage.jsx"));
+const UnoPage = perezosa(() => import("./pages/juegos/UnoPage.jsx"));
+const DragonJadePage = perezosa(() => import("./pages/juegos/DragonJadePage.jsx"));
+const MahjongPage = perezosa(() => import("./pages/juegos/MahjongPage.jsx"));
+const BriscaPage = perezosa(() => import("./pages/juegos/BriscaPage.jsx"));
+const ViajeMonoPage = perezosa(() => import("./pages/juegos/ViajeMonoPage.jsx"));
+const PincelPage = perezosa(() => import("./pages/juegos/PincelPage.jsx"));
+const PinballDragonPage = perezosa(() => import("./pages/juegos/PinballDragonPage.jsx"));
+const TurboKartPage = perezosa(() => import("./pages/juegos/TurboKartPage.jsx"));
+const MapaMentalPage = perezosa(() => import("./pages/juegos/MapaMentalPage.jsx"));
+const TeatroDialogosPage = perezosa(() => import("./pages/juegos/TeatroDialogosPage.jsx"));
+const ExamGeneratorPage = perezosa(() => import("./pages/ExamGeneratorPage.jsx"));
+const RutaPage = perezosa(SECCIONES["/ruta"]);
 
-const UnitPage = React.lazy(() => import("./pages/UnitPage.jsx"));
-const AjustesPage = React.lazy(() => import("./pages/AjustesPage.jsx"));
+const UnitPage = perezosa(() => import("./pages/UnitPage.jsx"));
+const AjustesPage = perezosa(() => import("./pages/AjustesPage.jsx"));
 // Paneles flotantes: se cargan aparte, cuando hacen falta, para que la primera pantalla pese menos
-const FavoritesPanel = React.lazy(() => import("./components/FavoritesPanel.jsx").then((m) => ({ default: m.FavoritesPanel })));
-const Pizarra = React.lazy(() => import("./components/Pizarra.jsx").then((m) => ({ default: m.Pizarra })));
-const TutorChat = React.lazy(() => import("./components/TutorChat.jsx").then((m) => ({ default: m.TutorChat })));
+const FavoritesPanel = perezosa(() => import("./components/FavoritesPanel.jsx").then((m) => ({ default: m.FavoritesPanel })));
+const Pizarra = perezosa(() => import("./components/Pizarra.jsx").then((m) => ({ default: m.Pizarra })));
+const TutorChat = perezosa(() => import("./components/TutorChat.jsx").then((m) => ({ default: m.TutorChat })));
 const PUERTA = /^\/(login|sign-in)?$/; // portada y acceso
 // Quita el cargador de index.html cuando la primera pantalla real ya está pintada (si aún se comprueba la sesión, sigue puesto)
 function QuitaCargadorInicial() {
@@ -110,9 +112,37 @@ function RedirigePalacio() {
   const { search } = useLocation();
   return <Navigate to={`/juegos/palacio-palabras${search}`} replace />;
 }
+// Mientras se comprueba la sesión. Si el servicio de cuentas no llega (redes de China), a los 12 s se dice y se ofrece
+// salida en vez de «Cargando» para siempre; si llega más tarde, la pantalla se abre sola.
+function EsperaSesion() {
+  const [tarda, setTarda] = React.useState(false);
+  React.useEffect(() => {
+    const reloj = setTimeout(() => setTarda(true), 12000);
+    return () => clearTimeout(reloj);
+  }, []);
+  if (!tarda) return <Espera />;
+  return (
+    <div className="wk-barrera" role="alert">
+      <img src="./theme/espera-mono.webp" alt="" width="104" height="104" />
+      <h1>No hemos podido comprobar tu sesión</h1>
+      <p lang="zh-CN">无法验证登录状态，请检查网络</p>
+      <p>
+        Tu progreso está guardado. <span lang="zh-CN">你的学习进度已保存。</span>
+      </p>
+      <div className="wk-barrera__botones">
+        <button type="button" onClick={() => location.reload()}>
+          Reintentar · <span lang="zh-CN">重试</span>
+        </button>
+        <a href="#/">
+          Ir a la portada · <span lang="zh-CN">返回首页</span>
+        </a>
+      </div>
+    </div>
+  );
+}
 function RequireAuth({ children }) {
   const { isAuthenticated, isLoading } = useAppAuth();
-  if (isLoading) return <Espera />;
+  if (isLoading) return <EsperaSesion />;
   if (isAuthenticated) {
     return <>{children}</>;
   }
@@ -235,7 +265,7 @@ function AppRoutes() {
   const stage = isAuthenticated && STAGE_ROUTES(pathname);
   const light = LIGHT_ROUTES(pathname) || legacyLight || stage;
   const conMarco = isAuthenticated && light;
-  const u = pathname === "/login" || pathname === "/" || pathname === "/sign-in" || pathname.startsWith("/juegos") || light;
+  const u = pathname === "/login" || pathname === "/" || pathname === "/sign-in" || pathname === "/clase" || pathname.startsWith("/juegos") || light;
   return (
     <>
       <GestorScroll />
@@ -607,27 +637,31 @@ function AppRoutes() {
           <Route path="*" element={<Navigate to="/ruta" replace />} />
         </Routes>
         );
-        if (!conMarco) return routes;
+        if (!conMarco) return <Barrera clave={pathname}>{routes}</Barrera>;
         // El marco se monta una sola vez y sigue en pantalla mientras llega la sección: solo cambia el contenido.
         // Las páginas que se envuelven en <LightShell> se pintan tal cual dentro de él (LightShell lo detecta).
         return (
           <LightShell legacy={legacyLight} stage={stage}>
             <React.Suspense fallback={<Espera />}>
-              {stage ? <ConUnidadJuego>{routes}</ConUnidadJuego> : routes}
+              <Barrera clave={pathname}>{stage ? <ConUnidadJuego>{routes}</ConUnidadJuego> : routes}</Barrera>
             </React.Suspense>
           </LightShell>
         );
       })()}
       </React.Suspense>
       <React.Suspense fallback={null}>
-        {!u && <Pizarra />}
-        {!u && <FavoritesPanel />}
+        <Barrera muda clave={pathname}>
+          {!u && <Pizarra />}
+          {!u && <FavoritesPanel />}
+        </Barrera>
       </React.Suspense>
       {isAuthenticated && <ApiIA />}
       {isAuthenticated && !pathname.startsWith("/juegos") && pathname !== "/tutor-voz" && !PUERTA.test(pathname) && (
-        <React.Suspense fallback={null}>
-          <TutorChat />
-        </React.Suspense>
+                  <React.Suspense fallback={null}>
+            <Barrera muda clave={pathname}>
+              <TutorChat />
+            </Barrera>
+          </React.Suspense>
       )}
     </>
   );
@@ -675,89 +709,6 @@ function App() {
     </RouterApp>
   );
 }
-class ErrorBoundary extends React.Component {
-  constructor(t) {
-    super(t);
-    this.state = {
-      hasError: false,
-      error: null,
-    };
-  }
-  static getDerivedStateFromError(t) {
-    return {
-      hasError: true,
-      error: t,
-    };
-  }
-  componentDidCatch(t, c) {
-    console.error("ErrorBoundary caught:", t, c);
-  }
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div
-          className="min-h-screen flex items-center justify-center"
-          style={{
-            background: "#050714",
-            padding: "20px",
-          }}
-        >
-          <div className="max-w-md text-center">
-            <div className="text-6xl mb-4">⚠️</div>
-            <h1
-              style={{
-                color: "#ff6b6b",
-                fontSize: "1.5rem",
-                fontWeight: "bold",
-                marginBottom: "1rem",
-              }}
-            >
-              Algo salió mal
-            </h1>
-            <p
-              style={{
-                color: "#ccc",
-                marginBottom: "1rem",
-                fontSize: "0.9rem",
-              }}
-            >
-              La aplicación encontró un error. Intenta recargar la página.
-            </p>
-            <pre
-              style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,107,107,0.3)",
-                borderRadius: "8px",
-                padding: "12px",
-                color: "#ff9999",
-                fontSize: "0.75rem",
-                textAlign: "left",
-                overflow: "auto",
-                maxHeight: "200px",
-              }}
-            >
-              {this.state.error?.message || "Error desconocido"}
-            </pre>
-            <button
-              onClick={() => window.location.reload()}
-              style={{
-                marginTop: "1rem",
-                padding: "10px 24px",
-                borderRadius: "8px",
-                background: "linear-gradient(135deg, #ff8a2a, #ff0055)",
-                color: "white",
-                fontWeight: "bold",
-                border: "none",
-                cursor: "pointer",
-              }}
-            >
-              🔄 Recargar página
-            </button>
-          </div>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
+// Última red, por fuera de todo (main.jsx)
+const ErrorBoundary = Barrera;
 export { ErrorBoundary, App };

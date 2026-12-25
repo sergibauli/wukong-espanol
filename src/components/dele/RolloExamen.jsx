@@ -3,8 +3,9 @@ import * as React from "react";
 import { Objeto } from "../tres/index.jsx";
 import { esperaRollo } from "./esperasDele.jsx";
 import "../../styles/v34-dele-rollos.css";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const PiezaRollo = React.lazy(() => import("../tres/ObjetoRollo.jsx"));
+const PiezaRollo = perezosaAdorno(() => import("../tres/ObjetoRollo.jsx"));
 
 /**
  * <RolloExamen nivel="A2" numero={7} titulo="El tiempo" tituloZh="天气" abierto onPasar={(d) => ir(i + d)} />

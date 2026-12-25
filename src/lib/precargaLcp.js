@@ -8,7 +8,7 @@ import papel from "../../public/theme/papel.jpg";
 const POR_RUTA = [
   [/^\/juegos\/?$/, dragonLuz], // cabecera del Pabellón de juegos
   [/^\/modulos\/[^/]+/, papel], // mapa de la unidad
-  [/^\/(ruta|dashboard)\/?$/, "./mono/saluda.webp"], // Rey Mono de la ruta
+  [/^\/(ruta|dashboard)\/?$/, "./mono/ruta/saluda.webp"], // Rey Mono de la ruta
 ];
 
 export function iniciarPrecargaLcp() {

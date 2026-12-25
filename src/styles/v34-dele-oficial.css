@@ -120,19 +120,19 @@
 .de34o-mesa { display: grid; min-width: 0; border-radius: 20px; overflow: hidden; background: var(--papel); box-shadow: 0 20px 36px -22px #100002; }
 .de34o-esc { position: relative; display: grid; height: 250px; overflow: hidden; isolation: isolate; background: var(--n-o); }
 /* el paisaje del nivel (PaisajeNivel.jsx): pintura, agua que ondea, luz y clima, detrás del rollo */
-.de34p, .de34p > * { position: absolute; inset: 0; }
-.de34p { z-index: -1; pointer-events: none; }
-.de34p > .de34p-tierra { inset: -8px -14px; will-change: translate; }
-.de34o .de34p :is(img, .de34p-agua) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--sitio, 50% 50%); }
-.de34p > canvas { width: 100%; height: 100%; }
-.de34p-luz { background: var(--luz); mix-blend-mode: screen; animation: de34p-luz 7s ease-in-out infinite alternate; }
-.de34p-suelo { background: radial-gradient(46% 20% at 50% 97%, rgba(10, 4, 10, .5), transparent 72%), linear-gradient(180deg, rgba(12, 6, 14, .3), transparent 26%); }
-.de34p[data-nivel="A1"] { --sitio: 78% 62%; --luz: linear-gradient(112deg, transparent 30%, rgba(255, 238, 170, .34) 36%, transparent 42%, rgba(255, 238, 170, .2) 49%, transparent 54%, rgba(255, 238, 170, .28) 60%, transparent 68%); }
-.de34p[data-nivel="A2"] { --sitio: 70% 40%; --luz: radial-gradient(34% 46% at 66% 24%, rgba(255, 190, 110, .2), transparent 70%); }
-.de34p[data-nivel="B1"] { --sitio: 82% 58%; --luz: radial-gradient(26% 40% at 62% 30%, rgba(255, 150, 120, .42), transparent 70%); }
-.de34p[data-nivel="B2"] { --sitio: 60% 34%; --luz: linear-gradient(0deg, transparent 20%, rgba(255, 170, 70, .3) 46%, transparent 66%); }
-@keyframes de34p-luz { from { opacity: .35; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .de34p-luz { animation: none; opacity: .6; } }
+.de34paisaje, .de34paisaje > * { position: absolute; inset: 0; }
+.de34paisaje { z-index: -1; pointer-events: none; }
+.de34paisaje > .de34paisaje-tierra { inset: -8px -14px; will-change: translate; }
+.de34o .de34paisaje :is(img, .de34paisaje-agua) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--sitio, 50% 50%); }
+.de34paisaje > canvas { width: 100%; height: 100%; }
+.de34paisaje-luz { background: var(--luz); mix-blend-mode: screen; animation: de34paisaje-luz 7s ease-in-out infinite alternate; }
+.de34paisaje-suelo { background: radial-gradient(46% 20% at 50% 97%, rgba(10, 4, 10, .5), transparent 72%), linear-gradient(180deg, rgba(12, 6, 14, .3), transparent 26%); }
+.de34paisaje[data-nivel="A1"] { --sitio: 78% 62%; --luz: linear-gradient(112deg, transparent 30%, rgba(255, 238, 170, .34) 36%, transparent 42%, rgba(255, 238, 170, .2) 49%, transparent 54%, rgba(255, 238, 170, .28) 60%, transparent 68%); }
+.de34paisaje[data-nivel="A2"] { --sitio: 70% 40%; --luz: radial-gradient(34% 46% at 66% 24%, rgba(255, 190, 110, .2), transparent 70%); }
+.de34paisaje[data-nivel="B1"] { --sitio: 82% 58%; --luz: radial-gradient(26% 40% at 62% 30%, rgba(255, 150, 120, .42), transparent 70%); }
+.de34paisaje[data-nivel="B2"] { --sitio: 60% 34%; --luz: linear-gradient(0deg, transparent 20%, rgba(255, 170, 70, .3) 46%, transparent 66%); }
+@keyframes de34paisaje-luz { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .de34paisaje-luz { animation: none; opacity: .6; } }
 .de34o-esc .de34-rollo { align-self: end; height: 84%; cursor: grab; }
 .de34o-esc .de34-rollo:active { cursor: grabbing; }
 .de34o .de34o-esc .de34-rollo:focus-visible { outline-offset: -5px; }
@@ -273,10 +273,10 @@
   .de34o-pruebas li { grid-template-columns: 24px 112px 1fr auto; justify-items: start; align-items: center; column-gap: 6px; padding: 5px 0; border-top: 1px solid rgba(59, 36, 22, .15); text-align: left; }
   .de34o-pruebas li:first-child { border-top: 0; }
   .de34o-pruebas li > span { grid-column: 4; grid-row: 1; }
-  .de34o-tira { margin: 0 46px; padding: 16px 4px 12px; }
+  .de34o-tira { margin: 0 50px; padding: 16px 4px 12px; }
   .de34o-tab { height: 178px; }
-  .de34o-corre { position: absolute; top: 12px; bottom: 12px; display: grid; place-items: center; width: 40px; border: 0; border-radius: 10px; background: rgba(255, 236, 200, .08); color: #ffe2a4; transition: background-color .16s; }
+  .de34o-corre { position: absolute; top: 12px; bottom: 12px; display: grid; place-items: center; width: 44px; border: 0; border-radius: 10px; background: rgba(255, 236, 200, .08); color: #ffe2a4; transition: background-color .16s; }
   .de34o-corre:hover { background: rgba(255, 236, 200, .2); }
-  .de34o-corre:first-child { left: 8px; }
-  .de34o-corre:last-child { right: 8px; }
+  .de34o-corre:first-child { left: 6px; }
+  .de34o-corre:last-child { right: 6px; }
 }

@@ -6,6 +6,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeftIcon, CheckIcon } from "lucide-react";
 import { useCapaAtras } from "../../lib/capaAtras.js";
+import { stopSpeak } from "../lesson/fx.js";
 import { useModalAccesible } from "../../lib/useModalAccesible.js";
 import { EscenaSala } from "./EscenasSala.jsx";
 import { LagoSala } from "./lago/Lago.jsx";
@@ -70,6 +71,9 @@ function Interior({ s, hecho, alSalir, directorio, children }) {
   );
 }
 
+// Con la sala ya abierta, la pantalla de detrás (que no se ve) deja de pintarse y de animarse
+const taparFondo = (si) => document.documentElement.classList.toggle("sala-abierta", si);
+
 /** `origen` = rect del vano por el que se entra (null si se llega por enlace o desde otra sala). */
 export function SalaCapa({ sala, origen, estados, ancha, nivel, tapada, rectDe, onCambiar, onCerrada, children }) {
   const s = salaDe(sala);
@@ -81,6 +85,7 @@ export function SalaCapa({ sala, origen, estados, ancha, nivel, tapada, rectDe, 
     if (saliendo.current) return undefined;
     saliendo.current = true;
     mov.current?.cancelar();
+    taparFondo(false);
     cruzarPuerta(raiz.current, { origen: rectDe(sala), reves: true }).fin.then(onCerrada);
     return undefined;
   };
@@ -88,10 +93,17 @@ export function SalaCapa({ sala, origen, estados, ancha, nivel, tapada, rectDe, 
   useModalAccesible(raiz, { enfocar: true, onEscape: () => !document.documentElement.classList.contains("lp-abierta") && salir() });
   const primera = React.useRef(true);
   React.useLayoutEffect(() => {
-    mov.current = cruzarPuerta(raiz.current, { origen: primera.current ? origen : null });
+    const entrada = (mov.current = cruzarPuerta(raiz.current, { origen: primera.current ? origen : null }));
     primera.current = false;
-    return () => mov.current?.cancelar();
+    let dentro = true;
+    entrada.fin.then(() => dentro && !saliendo.current && taparFondo(true));
+    return () => {
+      dentro = false;
+      mov.current?.cancelar();
+      stopSpeak(); // al salir o cambiar de sala se calla la frase que sonaba
+    };
   }, [sala]);
+  React.useEffect(() => () => taparFondo(false), []);
   // `light-page`: el papel de las salas usa los estilos de contenido de la app; fuera del marco tapa también la navegación
   return createPortal(
     <div className="light-page" style={{ display: "contents" }}>

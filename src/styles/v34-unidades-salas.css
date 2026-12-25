@@ -3,6 +3,9 @@
 /* ---------- Caja, escena y barra ---------- */
 .un34u-sala { position: relative; isolation: isolate; overflow: hidden; background: var(--muro); }
 .un34u.un34u-sala--capa { position: fixed; inset: 0; z-index: 100; min-height: 0; padding: 0; background: var(--muro); display: flex; flex-direction: column; overscroll-behavior: contain; }
+html.sala-abierta .un34u-pagina { visibility: hidden; }
+html.sala-abierta .un34u-pagina *, html.sala-abierta .un34u-pagina *::before, html.sala-abierta .un34u-pagina *::after { animation-play-state: paused !important; }
+html.sala-abierta :is(.v18-fondo, .nv-nieve, .nv-guirnalda) { display: none; }
 .un34u-escena { position: absolute; z-index: 0; aspect-ratio: 400 / 420; transform-origin: 50% 50%; pointer-events: none; }
 .un34u-sala--capa .un34u-escena { width: max(100%, 402px); left: 50%; margin-left: calc(max(100%, 402px) / -2); top: calc(max(100vw, 402px) * -.3); }
 .un34u-plano { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -128,7 +131,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .un34u-lumbre { animation: un34u-lumbre 3.4s ease-in-out infinite; }
   .un34u-hoja-tendida { animation: un34u-tendida 4.6s ease-in-out infinite; }
-  .un34u-humo { stroke-dasharray: 60 90; animation: un34u-humo 5s linear infinite; }
+  .un34u-humo { stroke-dasharray: 60 90; animation: un34u-humo 5s steps(75) infinite; } /* 15 pasos por segundo: el trazo se repinta entero en cada uno */
   @keyframes un34u-lumbre { 50% { opacity: .66; } }
   @keyframes un34u-tendida { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(2deg); } }
   @keyframes un34u-humo { from { stroke-dashoffset: 150; } to { stroke-dashoffset: 0; } }
@@ -390,6 +393,36 @@
   .un34u.un34u-sala--capa .un34u-escalinata ol { grid-auto-rows: 76px; align-content: start; gap: 4px; }
   .un34u.un34u-sala--capa .un34u-tipos button { grid-template-columns: 34px minmax(0, 1fr); }
 }
+
+/* ---------- Minijuegos de la clase (ModuloJuegos.jsx, enlace directo ?tab=juegos) ---------- */
+.mj { display: grid; gap: 16px; width: 100%; max-width: 640px; margin: 0 auto; }
+.un34u .mj h3 { font: 800 20px/1.3 var(--f-serif); color: var(--tinta); text-align: center; }
+.un34u .mj h3 span { display: block; font: 600 14px/1.4 var(--letra); color: var(--tinta-2); }
+.mj-juegos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.un34u .mj-juegos button { display: grid; justify-items: center; gap: 2px; min-height: 84px; padding: 10px 6px; border: 0; border-radius: 16px; cursor: pointer; color: var(--tinta); background: #f4e6c6; box-shadow: inset 0 0 0 1.5px var(--filete); }
+.un34u .mj-juegos button[aria-pressed="true"] { color: var(--laca); background: #fffdf6; box-shadow: inset 0 0 0 2px var(--oro-d), 0 6px 12px -8px rgba(94, 7, 21, .5); }
+.un34u .mj-juegos b { font-size: 15px; }
+.un34u .mj :is(small, em) { font-size: 13.5px; font-weight: 600; font-style: normal; color: var(--tinta-2); }
+.un34u .mj .un34u-btn:not(.claro) small { color: #ffe3b0; }
+.un34u .mj-marcador { font-weight: 700; font-size: 15px; text-align: center; color: var(--tinta-2); }
+.mj-marcador b { margin-right: 10px; }
+.mj .bien { color: var(--jade); }
+.mj .mal { color: var(--viva); }
+.un34u .mj-tarjeta { position: relative; height: 260px; padding: 0; border: 0; background: none; cursor: pointer; perspective: 1000px; }
+.mj-cara { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 20px; border-radius: 22px; background: linear-gradient(180deg, #fffdf6, #fff3d8); box-shadow: inset 0 0 0 2px var(--oro-d), 0 12px 24px -14px rgba(94, 7, 21, .55); backface-visibility: hidden; transition: transform .45s var(--curva); }
+.mj-cara.dorso, .mj-tarjeta.vuelta .mj-cara { transform: rotateY(180deg); }
+.mj-tarjeta.vuelta .mj-cara.dorso { transform: rotateY(360deg); }
+.mj strong { font: 800 clamp(26px, 7vw, 36px)/1.2 var(--f-serif); color: var(--laca); overflow-wrap: anywhere; text-align: center; }
+.mj-dos, .mj-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mj-pregunta { display: grid; justify-items: center; gap: 12px; padding: 24px 18px; border-radius: 22px; text-align: center; background: linear-gradient(180deg, #fffdf6, #fff3d8); box-shadow: inset 0 0 0 1.5px var(--filete); }
+.un34u .mj-opciones button { min-height: 56px; padding: 8px 12px; border: 0; border-radius: 14px; cursor: pointer; font-weight: 700; font-size: 16px; color: var(--tinta); background: #fffdf6; box-shadow: inset 0 0 0 1.5px var(--filete); }
+.un34u .mj-opciones button.bien { color: #fff; background: var(--jade); }
+.un34u .mj-opciones button.mal { color: #fff; background: var(--viva); }
+.mj-opciones button.fuera { opacity: .6; }
+.mj-resultado, .mj-escribir { display: grid; gap: 14px; }
+.un34u .mj :is(.mj-resultado, .mj-pregunta) p { font-weight: 700; font-size: 17px; text-align: center; }
+.un34u .mj input { width: 100%; min-height: 56px; padding: 0 14px; border: 0; border-radius: 14px; font: 700 20px var(--letra); text-align: center; color: var(--tinta); background: #fff; box-shadow: inset 0 0 0 2px var(--oro-d); }
+@media (prefers-reduced-motion: reduce) { .mj-cara { transition: none; } }
 
 /* ---------- El lago de fondo (todas menos la guía): el contenido flota sobre él en tarjetas; lo que es para leer conserva su hoja ---------- */
 .un34u-sala { --noche: #04241c; }

@@ -71,17 +71,17 @@
 .de34-formato [aria-checked="true"] small { color: #ffdf94; }
 
 /* niveles: cabezas de palillo con su laca */
-.de34-niveles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.de34-niveles button { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 7px; min-height: 52px; padding: 14px 6px 10px; overflow: hidden; border: 1px solid #d8bd86; border-radius: 10px; background: var(--hoja); transition: transform .15s, background-color .2s, color .2s, border-color .2s; }
-.de34-niveles button::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--nivel); border-bottom: 2px solid #f0c255; transition: height .24s var(--curva); }
-.de34-niveles :is(b, small) { position: relative; }
-.de34-niveles b { font-size: 18px; font-weight: 800; }
+.de34g-niveles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.de34g-niveles button { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 7px; min-height: 52px; padding: 14px 6px 10px; overflow: hidden; border: 1px solid #d8bd86; border-radius: 10px; background: var(--hoja); transition: transform .15s, background-color .2s, color .2s, border-color .2s; }
+.de34g-niveles button::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--nivel); border-bottom: 2px solid #f0c255; transition: height .24s var(--curva); }
+.de34g-niveles :is(b, small) { position: relative; }
+.de34g-niveles b { font-size: 18px; font-weight: 800; }
 .de34-barra { display: none; }
-@media (max-width: 767px), (min-width: 1024px) and (max-width: 1279px) { .de34-de { display: none; } .de34-niveles .de34-barra { display: inline; } }
-.de34-niveles small { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--tinta2); }
-.de34-niveles [aria-pressed="true"] { border-color: var(--nivel); }
-.de34-niveles [aria-pressed="true"]::before { height: 100%; border-bottom-width: 0; }
-.de34-gen .de34-niveles [aria-pressed="true"], .de34-niveles [aria-pressed="true"] small { color: #fff; }
+@media (max-width: 767px), (min-width: 1024px) and (max-width: 1279px) { .de34-de { display: none; } .de34g-niveles .de34-barra { display: inline; } }
+.de34g-niveles small { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--tinta2); }
+.de34g-niveles [aria-pressed="true"] { border-color: var(--nivel); }
+.de34g-niveles [aria-pressed="true"]::before { height: 100%; border-bottom-width: 0; }
+.de34-gen .de34g-niveles [aria-pressed="true"], .de34g-niveles [aria-pressed="true"] small { color: #fff; }
 
 /* destrezas: la letra es la misma que llevan los palillos */
 .de34-destrezas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -164,7 +164,7 @@
 .de34-examen__txt { flex: 1 1 240px; min-width: 0; }
 .de34-examen__cab h1 { font: 700 21px/1.25 var(--titulo); color: var(--tinta); }
 .de34-examen__cab p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 14.5px; color: var(--tinta2); }
-.de34-nivel { padding: 1px 8px; border-radius: 6px; background: var(--nivel); font-size: 13px; font-weight: 800; color: #fff; }
+.de34g-nivel { padding: 1px 8px; border-radius: 6px; background: var(--nivel); font-size: 13px; font-weight: 800; color: #fff; }
 
 /* --- hoja de unidades: abajo en el teléfono, panel a la derecha desde 768 px --- */
 .de34-capa { position: fixed; inset: 0; z-index: 2147481000; }
@@ -183,10 +183,10 @@
 .de34-hoja__n { flex: 1; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; color: var(--laca); }
 .de34-icono { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; }
 .de34-icono:hover { background: rgba(200, 150, 30, .2); }
-.de34-busca { position: relative; margin: 4px 20px 0; }
-.de34-busca svg { position: absolute; left: 13px; top: 14px; color: var(--tinta2); pointer-events: none; }
-.de34-busca input { width: 100%; height: 46px; padding: 0 12px 0 40px; border: 1px solid #c9a75f; border-radius: 10px; background: #fff; font: 500 16px var(--ui); color: var(--tinta); }
-.de34-busca input::placeholder { color: #7a5c3c; opacity: 1; }
+.de34g-busca { position: relative; margin: 4px 20px 0; }
+.de34g-busca svg { position: absolute; left: 13px; top: 14px; color: var(--tinta2); pointer-events: none; }
+.de34g-busca input { width: 100%; height: 46px; padding: 0 12px 0 40px; border: 1px solid #c9a75f; border-radius: 10px; background: #fff; font: 500 16px var(--ui); color: var(--tinta); }
+.de34g-busca input::placeholder { color: #7a5c3c; opacity: 1; }
 .de34-filtro { display: flex; gap: 4px; padding: 10px 20px 8px; }
 .de34-filtro button { flex: 1; min-height: 44px; padding: 0 4px; border: 0; border-radius: 10px; background: none; font-size: 14.5px; font-weight: 700; white-space: nowrap; transition: background-color .15s, transform .15s; }
 .de34-capa .de34-filtro [aria-pressed="true"] { background: #5c0d18; color: #ffe9b8; }
@@ -215,7 +215,7 @@
   .de34-cuenta { top: 8px; left: 18px; right: 12px; display: flex; flex-wrap: wrap; gap: 0 11px; }
   .de34-cuenta > p:first-child { display: flex; align-items: baseline; gap: 7px; flex-basis: 100%; margin: 0; }
   .de34-cuenta__n { gap: 4px; font-size: 14px; }
-  .de34-niveles button { display: grid; justify-items: center; align-content: center; gap: 0; line-height: 1.2; }
+  .de34g-niveles button { display: grid; justify-items: center; align-content: center; gap: 0; line-height: 1.2; }
   .de34-largo { display: none; }
   .de34-breve { display: block; }
   .de34-atajos button { gap: 8px; min-height: 52px; padding: 5px 8px; }
@@ -230,8 +230,8 @@
   .de34-campo { gap: 4px; }
   .de34-formato button { min-height: 52px; padding: 3px 2px; }
   .de34-formato button > [lang="zh"] { display: none; }
-  .de34-niveles { gap: 6px; }
-  .de34-niveles button { min-height: 52px; padding: 9px 2px 3px; }
+  .de34g-niveles { gap: 6px; }
+  .de34g-niveles button { min-height: 52px; padding: 9px 2px 3px; }
   .de34-destrezas button { min-height: 46px; padding-block: 3px; }
   .de34-unidades { min-height: 50px; padding-block: 4px; }
   .de34-enlaces a { font-size: 13.5px; padding: 3px 6px; min-height: 44px; }
@@ -281,8 +281,8 @@
   .de34-formato button > [lang="zh"] { display: none; }
   .de34-formato b { font-size: 15px; }
   .de34-campo { gap: 2px; }
-  .de34-niveles { gap: 6px; }
-  .de34-niveles button { display: grid; justify-items: center; align-content: center; min-height: 48px; padding: 7px 2px 2px; gap: 0; line-height: 1.15; }
+  .de34g-niveles { gap: 6px; }
+  .de34g-niveles button { display: grid; justify-items: center; align-content: center; min-height: 48px; padding: 7px 2px 2px; gap: 0; line-height: 1.15; }
   .de34-destrezas { gap: 6px; }
   .de34-destrezas button { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 58px; padding: 2px 1px; font-size: 13px; text-align: center; }
   .de34-destrezas i { width: 26px; height: 24px; font-size: 16px; }

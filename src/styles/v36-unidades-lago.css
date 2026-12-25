@@ -84,6 +84,8 @@
 .un34p-lugar__txt { position: absolute; display: block; width: max-content; padding: 2px 12px 4px; border-radius: 14px; text-align: center; transform: translateX(-50%); transition: transform 220ms var(--curva); }
 .un34p-lugar__txt b { display: block; white-space: nowrap; font: 800 21px/1.2 var(--tit); }
 .un34p-lugar .un34p-lugar__txt b span { font: 700 18px/1.2 var(--ui); color: #ffd374; }
+/* Con otra lengua de apoyo el nombre no cabe junto al español: debajo, en su línea */
+html[data-ayuda]:not([data-ayuda="zh"]) .un34p-lugar__txt b span { display: block; }
 .un34p-lugar__txt small { display: block; font-weight: 600; font-size: 16px; line-height: 1.3; color: #f6dfbb; }
 @media (hover: hover) { .un34p-lugar:hover .un34p-lugar__txt { transform: translateX(-50%) scale(1.06); } }
 .un34p-lugar.toca .un34p-lugar__txt { background: var(--placa-oro); box-shadow: 0 3px 0 #8a4d12, 0 10px 20px -4px rgba(0, 0, 0, .6); text-shadow: none; }

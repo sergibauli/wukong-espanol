@@ -14,8 +14,9 @@ export const SECCIONES = {
 };
 
 // En producción, `precarga.json` (scripts/vite-precarga-secciones.mjs) dice qué ficheros JS y CSS usa cada
-// sección y se piden con <link rel="prefetch">: quedan en la caché sin ejecutarse ni aplicar su CSS a la
-// pantalla actual (con import() cada hoja recalculaba los estilos de todo el documento). En desarrollo, o si
+// sección y se piden con fetch de baja prioridad: quedan en la caché sin ejecutarse ni aplicar su CSS a la
+// pantalla actual (con import() cada hoja recalculaba los estilos de todo el documento, y también cada
+// <link rel="prefetch"> que se añadía al <head>, por los selectores html:has(…): ~100 ms por fichero en el móvil). En desarrollo, o si
 // el mapa no llega, se usa import() como antes.
 let mapa = null;
 const obtenerMapa = () =>
@@ -25,16 +26,13 @@ const obtenerMapa = () =>
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null));
 const pedidos = new Set();
-const prefetch = (url) =>
-  new Promise((listo) => {
-    if (pedidos.has(url)) return listo();
-    pedidos.add(url);
-    const enlace = document.createElement("link");
-    enlace.rel = "prefetch";
-    enlace.href = `./${url}`;
-    enlace.onload = enlace.onerror = () => listo();
-    document.head.appendChild(enlace);
-  });
+const prefetch = async (url) => {
+  if (pedidos.has(url)) return;
+  pedidos.add(url);
+  try {
+    await (await fetch(`./${url}`, { priority: "low" })).arrayBuffer();
+  } catch {} // sin red: ya se pedirá al entrar
+};
 const descargar = (ruta) =>
   obtenerMapa().then((m) => (m?.[ruta] ? Promise.all(m[ruta].map(prefetch)) : SECCIONES[ruta]()));
 

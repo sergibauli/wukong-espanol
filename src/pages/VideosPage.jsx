@@ -6,8 +6,9 @@ import { sinMovimiento } from "../components/recursos/comun.jsx";
 import { VIDEOS } from "../components/recursos/videos/canales.js";
 import { GloboPlano } from "../components/recursos/videos/GloboPlano.jsx";
 import "../styles/v34-recursos-videos.css";
+import { perezosaAdorno } from "../lib/perezosa.js";
 
-const Globo = React.lazy(() => import("../components/recursos/videos/ObjetoGlobo.jsx"));
+const Globo = perezosaAdorno(() => import("../components/recursos/videos/ObjetoGlobo.jsx"));
 const NIVELES = ["Todos", "A1", "A2", "B1", "B2"];
 const ACENTOS = ["Todos", "España", "México", "Colombia", "Argentina", "Varios"];
 const VUELTA = ["España", "México", "Colombia", "Argentina", "Varios"]; // orden del viaje

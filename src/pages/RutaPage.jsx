@@ -1,4 +1,5 @@
 import * as React from "react";
+import { cadaRato } from "../lib/latido.js";
 import { Link, useSearchParams } from "react-router";
 import { BookOpenIcon, LockIcon } from "lucide-react";
 import { LightShell } from "../components/layout/LightShell.jsx";
@@ -19,7 +20,7 @@ import { MonoViajero } from "../components/ruta/MonoViajero.jsx";
 import { Celebracion } from "../components/ruta/Celebracion.jsx";
 import { TransicionNivel } from "../components/ruta/TransicionNivel.jsx";
 import { fechaSello } from "../components/ruta/SelloPasaporte.jsx";
-import { Pictograma, PaisajeBanda, paisajeDe } from "../components/ruta/paisajes.jsx";
+import { Pictograma, paisajeDe } from "../components/ruta/paisajes.jsx";
 import { ANCHO_CARRIL, FILA, ajustarFila, ARRIBA, AIRE_EXAMEN, entradaDe, puntosCamino, puntosAnchos, entradaAncha, ladoDe, filaAncha, trazado, formaDe } from "../components/ruta/geometria.js";
 import { Medallon, MarcaHecha, GlifoClase } from "../components/ruta/Medallon.jsx";
 import { Recorrido, RecorridoDefs } from "../components/ruta/Recorrido.jsx";
@@ -51,9 +52,10 @@ import "../styles/v34-ruta-vida.css";
 import "../styles/v34-ruta-app.css";
 import "../styles/v34-ruta-tinta.css";
 import "../styles/v34-ruta-escena.css";
+import { perezosaAdorno } from "../lib/perezosa.js";
 
 // Solo la descargan las cuentas nuevas; si no llega, se entra directamente en la Ruta
-const Bienvenida = React.lazy(() => import("../components/bienvenida/Bienvenida.jsx").catch(() => ({ default: () => null })));
+const Bienvenida = perezosaAdorno(() => import("../components/bienvenida/Bienvenida.jsx").catch(() => ({ default: () => null })));
 
 const BASE_URL = import.meta.env.BASE_URL || "./";
 const STOP = Object.fromEntries(STOPS.map((parada) => [parada.n, parada]));
@@ -170,6 +172,17 @@ function useCalma() {
     };
   }, []);
   return calma;
+}
+
+// Destello que recorre el oro cada 8 s. Se lanza solo cuando toca: como animación sin fin de CSS obligaba a rehacer
+// la página en todos los fotogramas aunque el destello no se viera
+function BrilloCamino({ camino }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => cadaRato(8000, 2000, () => {
+    if (!ref.current?.checkVisibility()) return;
+    ref.current.animate([{ offsetDistance: "0%", opacity: 0 }, { opacity: 1, offset: 0.11 }, { opacity: 1, offset: 0.86 }, { offsetDistance: "100%", opacity: 0 }], 2240);
+  }), []);
+  return <span ref={ref} className="rc-brillo-camino" style={{ offsetPath: `path("${camino}")` }} aria-hidden="true" />;
 }
 
 export default function RutaPage() {
@@ -580,7 +593,6 @@ export default function RutaPage() {
               <section key={numero} id={`ruta-u${numero}`} className={`ruta-unit pz-${paisaje.tipo} ${unidadGanada ? "ganada" : ""} ${alcanzada && !(fiesta?.unidad && !enFiesta && fiesta.fase === "sello" && mods[idx - 1]?.numero === fiesta.numero) ? "" : "lejana"} ${escena ? (ladoDe(idx) > 0 ? "pb-der" : "pb-izq") : ""} ${abierta?.startsWith(`${numero}-`) ? "ru-con-pop" : ""}`} style={{ "--pc": paisaje.c, "--pd": paisaje.d, "--ps": paisaje.suelo, "--pt": paisaje.tinta, ...(amplio ? { containIntrinsicBlockSize: `auto ${alto + 174}px` } : null) }}>
                 <header className="ru-estandarte" style={{ "--c": paisaje.c, "--d": paisaje.d }}>
                   <span className="ru-paisaje" aria-hidden="true">
-                    <PaisajeBanda tipo={paisaje.tipo} semilla={numero} />
                     <img className="rt34-vista" src={`${BASE_URL}theme/ruta/mundo/mini-${lv.key}-${vista}.webp`} alt="" loading="lazy" decoding="async" style={{ "--corte": `${(numero * 37) % 100}%` }} />
                   </span>
                   <span className="ru-medallon">
@@ -643,7 +655,7 @@ export default function RutaPage() {
                     <Recorrido forma={forma} pts={pts} hechas={oroHasta} alcanzada={alcanzada} alto={alto} soloBruma />
                     <Sendero nivel={lv.key} idx={idx} pts={pts} forma={forma} alto={alto} hechas={oroHasta} alcanzada={alcanzada} iActual={iActual} trazando={enFiesta && fiesta.fase === "trazo" ? fiesta.i : -1} />
                     {/* Destello que recorre el oro de vez en cuando */}
-                    {alcanzada && (iActual >= 0 || idx === mods.indexOf(modActual) - 1) && <span className="rc-brillo-camino" style={{ offsetPath: `path("${trazado(pts, oroHasta, forma)}")` }} aria-hidden="true" />}
+                    {alcanzada && (iActual >= 0 || idx === mods.indexOf(modActual) - 1) && <BrilloCamino camino={trazado(pts, oroHasta, forma)} />}
                     {/* Sombras de contacto de lo que está de pie (medallones y pabellón): elipses en el suelo, opuestas a la luz */}
                     {pts.map(([x, y], i) => (
                       <span key={`s${i}`} className={`r3-sombra ${i === paradas ? "templo" : ""}`} style={{ left: x, top: y }} aria-hidden="true" />

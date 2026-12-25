@@ -1,6 +1,7 @@
 // Paisaje vivo del nivel detrás del rollo: los fondos 3D de la sala de examen, con agua que ondea, luz que respira, clima y grullas de paso.
 // Las imágenes salen de scripts/sala-arte/paisajes.py.
 import * as React from "react";
+import { pedirLatido, soltarLatido } from "../../lib/latido.js";
 import { useClima } from "../examen/nueva/Ambiente.jsx";
 
 const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -13,10 +14,10 @@ function useAgua(ref, src) {
     const c = ref.current;
     if (!c || !src || quieto()) return;
     const g = c.getContext("2d"), im = new Image();
-    let cuadro = 0, antes = 0, arriba = 0, visible = true;
+    let antes = 0, arriba = 0, visible = true;
     const paso = (ahora) => {
-      cuadro = requestAnimationFrame(paso);
-      if (ahora - antes < 40) return;
+      pedirLatido(paso);
+      if (ahora - antes < 30) return;
       antes = ahora;
       const { width: w, height: h } = c, s = ahora / 1000, alto = 3;
       g.clearRect(0, 0, w, h);
@@ -27,8 +28,8 @@ function useAgua(ref, src) {
       }
     };
     const andar = () => {
-      cancelAnimationFrame(cuadro);
-      if (visible && !document.hidden && im.naturalWidth) cuadro = requestAnimationFrame(paso);
+      soltarLatido(paso);
+      if (visible && !document.hidden && im.naturalWidth) pedirLatido(paso);
     };
     im.onload = () => {
       c.width = im.naturalWidth;
@@ -45,7 +46,7 @@ function useAgua(ref, src) {
     document.addEventListener("visibilitychange", andar);
     return () => {
       im.onload = null;
-      cancelAnimationFrame(cuadro);
+      soltarLatido(paso);
       ojo.disconnect();
       document.removeEventListener("visibilitychange", andar);
     };
@@ -58,14 +59,14 @@ export function PaisajeNivel({ nivel }) {
   useClima(nivel, tierra, clima, { nieve: 0, aves: AVES[nivel] || 0, recorrido: 12, zona: caja });
   useAgua(agua, CON_AGUA.includes(nivel) ? `${base}/agua.webp` : null);
   return (
-    <div ref={caja} className="de34p" data-nivel={nivel} aria-hidden="true">
-      <div ref={tierra} className="de34p-tierra">
+    <div ref={caja} className="de34paisaje" data-nivel={nivel} aria-hidden="true">
+      <div ref={tierra} className="de34paisaje-tierra">
         <img src={`${base}/paisaje.webp`} alt="" decoding="async" fetchPriority="high" onLoad={(e) => e.currentTarget.animate?.({ opacity: [0, 1] }, quieto() ? 0 : 250)} />
-        <canvas ref={agua} className="de34p-agua" />
+        <canvas ref={agua} className="de34paisaje-agua" />
       </div>
-      <div className="de34p-luz" />
+      <div className="de34paisaje-luz" />
       <canvas ref={clima} />
-      <div className="de34p-suelo" />
+      <div className="de34paisaje-suelo" />
     </div>
   );
 }

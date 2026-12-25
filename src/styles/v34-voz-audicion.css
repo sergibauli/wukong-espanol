@@ -32,8 +32,6 @@ html.app-nativa body:has(.vz34-au) { padding-bottom: 0; }
 .vz34-au .hh-segmentos button:active { transform: scale(.96); }
 .vz34-au .hh-segmentos .is-on { color: var(--tinta); background: var(--papel); }
 .vz34-au .hh-segmentos .is-on small { color: var(--tinta-2); }
-.vz34-au .vz34-au-emisoras button, .vz34-au .vz34-au-bandas button { flex: 1 1 0; }
-.vz34-au .vz34-au-emisoras button { min-height: 56px; padding: 0 4px; }
 .vz34-au-oro, .vz34-au-linea { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; padding: 0 20px; border-radius: 15px; font-size: 16px; font-weight: 700; line-height: 1.15; white-space: nowrap; transition: transform .14s, background-color .14s, filter .14s; }
 .vz34-au-oro { border: 0; color: #3a0a12; background: linear-gradient(180deg, #ffdc84, #eeb537); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 3px 0 #a87415; }
 .vz34-au-oro:active { transform: translateY(2px); }
@@ -51,7 +49,6 @@ html.app-nativa body:has(.vz34-au) { padding-bottom: 0; }
 .vz34-au h2 span { margin-left: 6px; font: 600 21px/1.2 var(--kai); color: var(--oro); }
 .vz34-au-ficha p { margin-top: 8px; font-size: 16px; }
 .vz34-au-ficha p span { display: block; margin-top: 2px; font-size: 15px; color: var(--suave); }
-.vz34-au-hecho { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font: 700 16px/1 var(--letra); color: #a5e0b4; white-space: nowrap; }
 
 /* ---------- En el aire ---------- */
 .vz34-au-aire { grid-area: aire; min-width: 0; }

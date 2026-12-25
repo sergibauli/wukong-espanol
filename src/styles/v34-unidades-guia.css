@@ -285,7 +285,7 @@
 .un34e .un34e-tres canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 1; }
 .un34e[data-tres] .un34e-tres { opacity: 1; }
 .un34e[data-tres] p.un34e-dorada { opacity: 0; }
-.un34u .un34e-otra { position: absolute; right: 10px; bottom: 12px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer; color: #ffe9ae; background: rgba(10, 2, 30, .6); box-shadow: inset 0 0 0 1px rgba(255, 224, 138, .6); }
+.un34u .un34e-otra { position: absolute; right: 10px; bottom: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer; color: #ffe9ae; background: rgba(10, 2, 30, .6); box-shadow: inset 0 0 0 1px rgba(255, 224, 138, .6); }
 @container un34guia (max-width: 619.9px) {
   .un34g-cabecera[data-palabra] { min-height: 0; padding-top: 148px; }
   .un34g .un34g-cabecera[data-palabra] > div:last-child, .un34g .un34g-cabecera[data-palabra] > div:last-child > * { max-width: none; }

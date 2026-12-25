@@ -5,10 +5,12 @@ import { BookOpenIcon, HeadphonesIcon, PenLineIcon, MicIcon } from "lucide-react
 import { LightShell } from "../../components/layout/LightShell.jsx";
 import { MesaModelos } from "../../components/dele/MesaModelos.jsx";
 import { i as nivelValido, l as cargarModelos } from "../../lib/oficial-loader.js";
+import { borradoresOficiales } from "../../lib/oficialMio.js";
 import { TITULOS, ambitoDe } from "../../data/oficial/titulos.js";
 import { navidadActiva } from "../../components/navidad/Navidad.jsx";
 import { MODELOS_NAVIDAD } from "../../components/dele/FilaNavidad.jsx";
 import "../../styles/v34-dele-oficial.css";
+import "../../styles/v36-oficial-lista.css";
 
 const NIVELES = {
   A1: { nombre: "Acceso", zh: "入门级", partes: [["Lectura", "45′"], ["Audición", "25′"], ["Escritura", "25′"], ["Oral", "15′"]] },
@@ -31,7 +33,8 @@ export default function OficialNivelPage() {
   const { level: raw = "A1" } = useParams();
   const nivel = NIVELES[String(raw).toUpperCase()] ? String(raw).toUpperCase() : "A1";
   const [params, setParams] = useSearchParams();
-  const [estado, setEstado] = React.useState({ nivel: null, lista: [] });
+  const [estado, setEstado] = React.useState({ nivel: null, lista: [], fallo: false });
+  const [intento, setIntento] = React.useState(0);
   const [busca, setBusca] = React.useState("");
   const [filtro, setFiltro] = React.useState("todos");
   React.useEffect(() => setFiltro("todos"), [nivel]);
@@ -41,12 +44,16 @@ export default function OficialNivelPage() {
     let vivo = true;
     (nivelValido(nivel) ? cargarModelos(nivel) : Promise.resolve([]))
       .then((r) => vivo && setEstado({ nivel, lista: r || [] }))
-      .catch(() => vivo && setEstado({ nivel, lista: [] }));
+      .catch(() => vivo && setEstado({ nivel, lista: [], fallo: true }));
     return () => (vivo = false);
-  }, [nivel]);
+  }, [nivel, intento]);
 
   const cargando = estado.nivel !== nivel;
-  const filas = React.useMemo(() => (cargando ? [] : estado.lista).map((m) => ({ m, r: resultado(nivel, m.id) })), [cargando, estado, nivel]);
+  const filas = React.useMemo(() => {
+    const suyos = new Map(borradoresOficiales().filter((x) => x.nivel === nivel).map((x) => [x.id, x]));
+    // b: lo que hay guardado en la sala; a medias mientras no se corrijan lectura y auditiva
+    return (cargando ? [] : estado.lista).map((m) => ({ m, r: resultado(nivel, m.id), b: suyos.get(Number(m.id)) || null }));
+  }, [cargando, estado, nivel]);
   const hechos = filas.filter((x) => x.r);
   const media = hechos.length ? Math.round(hechos.reduce((a, x) => a + (x.r.total || 0), 0) / hechos.length) : null;
   const mejor = hechos.length ? Math.max(...hechos.map((x) => x.r.total || 0)) : null;
@@ -82,6 +89,7 @@ export default function OficialNivelPage() {
         media={media}
         mejor={mejor}
         cargando={cargando}
+        onReintentar={!cargando && estado.fallo ? () => (setEstado({ nivel: null, lista: [] }), setIntento((v) => v + 1)) : undefined}
         mostrados={mostrados}
         filtros={[
           ["todos", "Todos", "全部", filas.length],

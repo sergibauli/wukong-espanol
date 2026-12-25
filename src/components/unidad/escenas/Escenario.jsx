@@ -3,8 +3,9 @@
 import * as React from "react";
 import { RotateCcwIcon } from "lucide-react";
 import { puede3d } from "../../tres/index.jsx";
+import { perezosaAdorno } from "../../../lib/perezosa.js";
 
-const Palabra3D = React.lazy(() => import("./Palabra3D.jsx"));
+const Palabra3D = perezosaAdorno(() => import("./Palabra3D.jsx"));
 const MARCA = "un34e:lento"; // en esta visita ya se ha visto que el equipo no puede
 
 const apto = () => {

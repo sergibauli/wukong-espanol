@@ -9,7 +9,12 @@ import CATALOG from "../data/modulos/catalog.json";
 import { bancoNivel, registrarItem } from "../lib/banco.js";
 import { useCapaAtras } from "../lib/capaAtras.js";
 import { BrujulaNivel, NOMBRE_NIVEL, SelloNivel } from "../components/dele/BrujulaNivel.jsx";
+import { conReintento } from "../lib/perezosa.js";
+import { nivelAlumno } from "../lib/memoriaDele.js";
+import { hace } from "../lib/oficialMio.js";
+import { simulacroPara } from "../lib/practica.js";
 import "../styles/v34-dele-diagnostico.css";
+import "../styles/v36-herramientas.css";
 
 const nivelDe = (m) => m.nivel || CATALOG.find((c) => c.numero === m.numero)?.nivel;
 
@@ -49,16 +54,47 @@ function makeItem(pools, skill, li) {
 
 const ICONO = { vocabulario: LanguagesIcon, gramatica: PuzzleIcon, audicion: HeadphonesIcon };
 const CORTO = { vocabulario: ["Vocabulario", "词汇"], gramatica: ["Gramática", "语法"], audicion: ["Audición", "听力"] };
+const VIEJA = 40; // respuestas nuevas a partir de las que el resultado se queda antiguo
+const cambio = (antes, ahora) => (ahora > antes ? "sube" : ahora < antes ? "baja" : "igual");
+// Dónde se entrena cada una, al nivel que ha salido
+const ENTRENAR = {
+  vocabulario: (n) => `/examenes/${n}/${simulacroPara(n, "vocabulario") || 1}?p=vocabulario`,
+  gramatica: () => "/gramatica",
+  audicion: (n) => `/examenes/${n}/${simulacroPara(n, "audicion") || 1}?p=audicion`,
+};
 const LETRAS = ["A", "B", "C", "D", "E"];
 const INICIO = { vocabulario: 1, gramatica: 1, audicion: 1 };
+// El test a medias de esta pestaña: si se recarga la página, se sigue por la misma pregunta
+const A_MEDIAS = "wk_diagnostico_a_medias";
+function leerAMedias() {
+  try {
+    const g = JSON.parse(sessionStorage.getItem(A_MEDIAS));
+    const bien = Array.isArray(g?.historial) && g.historial.length < TOTAL && g.historial.every((x) => PLAN.includes(x?.skill) && x.li in LEVELS) && PLAN.every((d) => g.posicion?.[d] in LEVELS);
+    return bien ? g : null;
+  } catch {
+    return null;
+  }
+}
+function guardarAMedias(g) {
+  try {
+    if (g) sessionStorage.setItem(A_MEDIAS, JSON.stringify(g));
+    else sessionStorage.removeItem(A_MEDIAS);
+  } catch {}
+}
 const Zh = ({ children }) => <span lang="zh">{children}</span>;
 
 export default function DiagnosticoPage() {
   const navigate = useNavigate();
   const [pools, setPools] = React.useState(null);
-  const [previo] = React.useState(() => getDele().diag || null);
-  const [posicion, setPosicion] = React.useState(INICIO);
-  const [historial, setHistorial] = React.useState([]);
+  const [previo, setPrevio] = React.useState(() => getDele().diag || null);
+  const desde = React.useMemo(() => { // lo que ha hecho desde la última prueba
+    const d = getDele();
+    return { n: d.answers.filter((a) => a.t > (previo?.t || 0) && a.src !== "diagnóstico").length, nivel: nivelAlumno(d) };
+  }, [previo]);
+  const [sinRed, setSinRed] = React.useState(false); // no han llegado las preguntas
+  const [guardado] = React.useState(leerAMedias);
+  const [posicion, setPosicion] = React.useState(guardado?.posicion || INICIO);
+  const [historial, setHistorial] = React.useState(guardado?.historial || []);
   const [pregunta, setPregunta] = React.useState(null);
   const [elegida, setElegida] = React.useState(null);
   const [enMarcha, setEnMarcha] = React.useState(false); // false = portada (también con el test en pausa)
@@ -70,9 +106,16 @@ export default function DiagnosticoPage() {
   const cajaAntes = React.useRef(null);
   const refTitulo = React.useRef(null);
 
-  React.useEffect(() => {
-    loadAllModules().then(buildPools).then(setPools);
+  const vivo = React.useRef(true);
+  const cargar = React.useCallback(() => {
+    setSinRed(false);
+    conReintento(() => loadAllModules().then(buildPools)).then((p) => vivo.current && setPools(p), () => vivo.current && setSinRed(true));
   }, []);
+  React.useEffect(() => {
+    vivo.current = true;
+    cargar();
+    return () => { vivo.current = false; };
+  }, [cargar]);
   React.useEffect(() => () => { relojes.current.forEach(clearTimeout); sonando.current && stopSpeak(); }, []);
   const luego = (fn, ms) => relojes.current.push(setTimeout(fn, ms));
   const oir = (texto, ms = 0) => luego(() => sonando.current && speak(texto, 0.85), ms);
@@ -86,6 +129,12 @@ export default function DiagnosticoPage() {
     if (nueva.speak) oir(nueva.speak, 300);
   };
 
+  // Test recuperado tras recargar: queda en pausa en la portada, con la pregunta que tocaba
+  React.useEffect(() => {
+    if (pools && guardado?.historial.length && !pregunta && !enMarcha) siguiente(posicion, historial);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pools]);
+
   const responder = (indice) => {
     if (elegida != null) return;
     setElegida(indice);
@@ -94,6 +143,7 @@ export default function DiagnosticoPage() {
     recordAnswer({ skill: pregunta.skill, level: LEVELS[pregunta.li], ok: acierto, src: "diagnóstico", error: { prompt: pregunta.prompt, given: pregunta.options[indice], correct: pregunta.options[pregunta.answer], options: pregunta.options, answer: pregunta.answer, speak: pregunta.speak, type: pregunta.speak ? "listen" : "choice" } });
     const nuevoHistorial = [...historial, { skill: pregunta.skill, li: pregunta.li, ok: acierto }];
     const nuevaPosicion = { ...posicion, [pregunta.skill]: Math.max(0, Math.min(3, posicion[pregunta.skill] + (acierto ? 1 : -1))) };
+    guardarAMedias(nuevoHistorial.length < TOTAL ? { historial: nuevoHistorial, posicion: nuevaPosicion } : null);
     luego(() => {
       medirBrujula();
       setHistorial(nuevoHistorial);
@@ -136,8 +186,10 @@ export default function DiagnosticoPage() {
 
   const empezar = () => {
     medirBrujula();
+    setPrevio(getDele().diag || null); // al repetir se compara con la que acaba de hacer
     sonando.current = true;
     setClavada(false);
+    guardarAMedias(null);
     setPosicion(INICIO);
     setHistorial([]);
     setEnMarcha(true);
@@ -185,10 +237,10 @@ export default function DiagnosticoPage() {
             <h1>¿Cuál es tu nivel?</h1>
             <p className="de34d-sub" lang="zh">5分钟测出你的西班牙语水平</p>
             <p className="de34d-linea">
-              {previo ? <>Tu último resultado fue {previo.nivel}. Repetirlo son unos 5 minutos. <Zh>你上次的水平：{previo.nivel}</Zh></> : <>15 preguntas que se adaptan a ti, unos 5 minutos. <Zh>15道题，难度自动调整</Zh></>}
+              {previo ? <>Tu último resultado fue <b>{previo.nivel}</b>{previo.t ? `, ${hace(previo.t)[0]}` : ""}. {desde.n >= VIEJA ? <>Desde entonces has contestado {desde.n} preguntas: es buen momento para repetirla. <Zh>你又做了{desde.n}题，可以重测了</Zh></> : <>Repetirlo son unos 5 minutos. <Zh>你上次的水平：{previo.nivel}</Zh></>}</> : <>15 preguntas que se adaptan a ti, unos 5 minutos. <Zh>15道题，难度自动调整</Zh></>}
             </p>
-            <button type="button" className="de34d-lleno" disabled={!pools} onClick={enPausa ? continuar : empezar}>
-              {!pools ? <>Preparando preguntas… <Zh>准备中…</Zh></> : enPausa ? <>Continuar en la {historial.length + 1} de {TOTAL} <Zh>继续测试</Zh></> : <>Empezar el diagnóstico <Zh>开始测试</Zh></>}
+            <button type="button" className="de34d-lleno" disabled={!pools && !sinRed} onClick={sinRed ? cargar : enPausa ? continuar : empezar}>
+              {sinRed ? <>Sin conexión: reintentar <Zh>网络断开，点击重试</Zh></> : !pools ? <>Preparando preguntas… <Zh>准备中…</Zh></> : enPausa ? <>Continuar en la {historial.length + 1} de {TOTAL} <Zh>继续测试</Zh></> : <>Empezar el diagnóstico <Zh>开始测试</Zh></>}
               <ArrowRightIcon size={20} strokeWidth={2.6} aria-hidden="true" />
             </button>
             {enPausa && (
@@ -266,18 +318,22 @@ export default function DiagnosticoPage() {
               <h1 id="de34d-tu" ref={refTitulo} tabIndex={-1}>
                 <small>Tu nivel <Zh>你的水平</Zh></small>
                 <b translate="no">{global}</b>
-                <span>{NOMBRE_NIVEL[global][0]} <Zh>{NOMBRE_NIVEL[global][1]}</Zh></span>
+                <span>{NOMBRE_NIVEL[global][0]} <Zh>{NOMBRE_NIVEL[global][1]}</Zh>{previo && previo.nivel !== global && <em className={`pr36-d-cambio ${cambio(previo.nivel, global)}`}>Antes, {previo.nivel} <Zh>上次{previo.nivel}</Zh></em>}</span>
               </h1>
             </header>
             <ul className="de34d-desglose">
               {PLAN.map((destreza) => {
-                const Icono = ICONO[destreza];
+                const Icono = ICONO[destreza], antes = previo?.destrezas?.[destreza];
                 return (
                   <li key={destreza}>
                     <Icono size={22} aria-hidden="true" />
                     <span>{SKILLS[destreza].es} <Zh>{SKILLS[destreza].zh}</Zh></span>
                     <i aria-hidden="true">{LEVELS.map((n, i) => <em key={n} className={i <= resultado[destreza] ? "on" : ""} />)}</i>
                     <b>{LEVELS[resultado[destreza]]}</b>
+                    <small className="pr36-d-antes">
+                      {historial.filter((x) => x.skill === destreza && x.ok).length} de 5 aciertos{antes ? <>. <em className={cambio(antes, LEVELS[resultado[destreza]])}>{antes === LEVELS[resultado[destreza]] ? "Como la otra vez" : `Antes, ${antes}`}</em> <Zh>{antes === LEVELS[resultado[destreza]] ? "与上次相同" : `上次${antes}`}</Zh></> : null}
+                    </small>
+                    <Link to={ENTRENAR[destreza](LEVELS[resultado[destreza]])} className={flojas.includes(destreza) ? "es-floja" : ""} aria-label={`Practicar ${CORTO[destreza][0].toLowerCase()} · 练习${CORTO[destreza][1]}`}>Practicar <Zh>练习</Zh></Link>
                   </li>
                 );
               })}
@@ -290,7 +346,7 @@ export default function DiagnosticoPage() {
                 <ArrowRightIcon size={20} strokeWidth={2.6} aria-hidden="true" />
               </button>
               <div>
-                <Link to="/mi-dele" className="de34d-texto">Ver mi panel <Zh>我的进度</Zh></Link>
+                {historial.some((x) => !x.ok) ? <Link to="/mi-dele?ver=errores" className="de34d-texto">Ver lo que he fallado <Zh>看错题</Zh></Link> : <Link to="/mi-dele" className="de34d-texto">Ver mi panel <Zh>我的进度</Zh></Link>}
                 <button type="button" className="de34d-texto" onClick={empezar}><RotateCcwIcon size={17} aria-hidden="true" /> Repetir <Zh>重测</Zh></button>
               </div>
             </div>

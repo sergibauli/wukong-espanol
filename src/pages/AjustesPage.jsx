@@ -17,8 +17,9 @@ import { sinMovimiento, useAncho } from "../components/recursos/comun.jsx";
 import { RelojPlano } from "../components/recursos/ajustes/RelojPlano.jsx";
 import { Aviso, Idioma, Teclas } from "../components/recursos/ajustes/Controles.jsx";
 import "../styles/v34-recursos-ajustes.css";
+import { perezosaAdorno } from "../lib/perezosa.js";
 
-const PiezaReloj = React.lazy(() => import("../components/recursos/ajustes/ObjetoReloj.jsx"));
+const PiezaReloj = perezosaAdorno(() => import("../components/recursos/ajustes/ObjetoReloj.jsx"));
 const CLAVE_RECORDATORIO = "ajuste_recordatorio"; // "HH:MM" o "" (apagado)
 const CLAVE_HORA = "ajuste_recordatorio_hora"; // última hora elegida, aunque esté apagado
 // Las mismas claves y valores ("true" / "false") que lee la app: lib/sound.jsx en los juegos y lesson/fx.js en las lecciones

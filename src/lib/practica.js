@@ -106,6 +106,16 @@ export function paraSeguir(nivel) {
   );
 }
 
+const SIMULACROS = 50;
+/** El primer simulacro del nivel que tiene esa destreza sin terminar */
+export function simulacroPara(nivel, seccion) {
+  for (let id = 1; id <= SIMULACROS; id += 1) {
+    const ficha = leerFicha(nivel, id);
+    if (!ficha || resumenFicha(ficha).find((x) => x.id === seccion)?.estado !== "hecha") return id;
+  }
+  return null;
+}
+
 /** Los 50 de un nivel: empezados y terminados (lectura y audición corregidas) */
 export function cuentaNivel(nivel) {
   const suyas = Object.entries(fichasPractica()).filter(([k, f]) => k.startsWith(`${nivel}-`) && !k.startsWith(`${nivel}-g:`) && empezada(f));

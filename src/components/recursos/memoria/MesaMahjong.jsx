@@ -9,8 +9,9 @@ import { Objeto, puede3d } from "../../tres/index.jsx";
 import { Hoja, sinMovimiento, useAncho } from "../comun.jsx";
 import { ANCHA, medidas, repartoMano } from "./medidas.js";
 import { MesaPlana } from "./MesaPlana.jsx";
+import { perezosaAdorno } from "../../../lib/perezosa.js";
 
-const Mesa = React.lazy(() => import("./ObjetoMesa.jsx"));
+const Mesa = perezosaAdorno(() => import("./ObjetoMesa.jsx"));
 const ULTIMA = CAJA_ES.length - 1;
 const norma = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const cuando = (caja) => (caja === 0 ? ["ahora mismo", "马上"] : caja === ULTIMA ? ["dominada", "已掌握"] : [`en ${CAJA_ES[caja]}`, `${CAJA_CN[caja]}后`]);

@@ -3,6 +3,7 @@
 import * as React from "react";
 import "../../styles/v30-tres.css";
 import { Espera } from "./espera.jsx";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
 let hayWebGL;
 /** ¿Hay WebGL 2? Se comprueba una vez y se suelta el contexto de prueba. */
@@ -84,7 +85,7 @@ export function Objeto({ Pieza, clase, className = "", style, alternativa, esper
   );
 }
 
-const PiezaMedallon = React.lazy(() => import("./ObjetoMedallon.jsx"));
+const PiezaMedallon = perezosaAdorno(() => import("./ObjetoMedallon.jsx"));
 
 /**
  * Medallón de la unidad. Se inclina con el puntero, gira al arrastrar o con ← →, y al pulsarlo enseña el reverso.
@@ -102,7 +103,7 @@ export function MedallonUnidad({ unidad, nivel = "A1", icono, motivo = "numero",
   );
 }
 
-const PiezaSello = React.lazy(() => import("./ObjetoSello.jsx"));
+const PiezaSello = perezosaAdorno(() => import("./ObjetoSello.jsx"));
 
 /**
  * Sello de jade con la probabilidad de aprobar tallada; al pulsarlo estampa 合格 (≥ umbral) o 加油 en el papel.
@@ -119,7 +120,7 @@ export function SelloApto({ probabilidad, umbral = 60, estampado = false, etique
   );
 }
 
-const PiezaLibro = React.lazy(() => import("./ObjetoLibro.jsx"));
+const PiezaLibro = perezosaAdorno(() => import("./ObjetoLibro.jsx"));
 
 /**
  * Diccionario encuadernado a la china. Cerrado sin palabra; al recibir una se abre, y al cambiarla pasa hojas

@@ -2,7 +2,7 @@ import * as React from "react";
 import { ArrowRightIcon } from "lucide-react";
 import { Link } from "react-router";
 import { PRUEBAS_SX } from "../SalaExamen.jsx";
-import { leerFicha, resumenFicha } from "../../../lib/practica.js";
+import { simulacroPara } from "../../../lib/practica.js";
 import { Zh } from "./Marco.jsx";
 
 // «Qué te conviene ahora»: sale de las respuestas de este examen, nunca de una suposición.
@@ -11,16 +11,6 @@ import { Zh } from "./Marco.jsx";
 const SECCION = { 1: "lectura", 2: "audicion", 3: "escritura", 4: "monologo" };
 const NOMBRE = { 1: "lectura", 2: "auditiva", 3: "escrita", 4: "oral" };
 const BIEN = 0.8; // de aquí en adelante, no hace falta entrenar
-const SIMULACROS = 50;
-
-/** El primer simulacro del nivel que tiene esa destreza sin terminar */
-function simulacroPara(nivel, seccion) {
-  for (let id = 1; id <= SIMULACROS; id += 1) {
-    const ficha = leerFicha(nivel, id);
-    if (!ficha || resumenFicha(ficha).find((x) => x.id === seccion)?.estado !== "hecha") return id;
-  }
-  return null;
-}
 
 /** Los puntos que faltan en un grupo, dichos en aciertos de su prueba de preguntas; null si no se alcanza solo con ella */
 export function aciertosQueFaltan(prueba, falta) {

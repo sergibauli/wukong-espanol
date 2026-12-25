@@ -18,7 +18,8 @@ export const Zh = ({ children }) => <span lang="zh-CN">{children}</span>;
 export function CapaSala({ nivel, prueba, children, raiz, ...resto }) {
   const propia = React.useRef(null);
   const ref = raiz || propia;
-  React.useEffect(() => {
+  // Antes de pintar: al salir, la página de debajo ya vuelve a verse en el mismo fotograma
+  React.useLayoutEffect(() => {
     const html = document.documentElement;
     const app = document.getElementById("root");
     html.classList.add("de34n-abierta");

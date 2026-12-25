@@ -4,8 +4,9 @@ import { PrinterIcon } from "lucide-react";
 import "../../styles/impresion-boton.css";
 import { PuertaDescarga, useDescargaProtegida } from "./PuertaDescarga.jsx";
 import { descargasDesbloqueadas } from "../../lib/claveDescargas.js";
+import { perezosa } from "../../lib/perezosa.js";
 
-const VistaImpresion = React.lazy(() => import("./VistaImpresion.jsx"));
+const VistaImpresion = perezosa(() => import("./VistaImpresion.jsx"));
 
 /**
  * Botón «Imprimir / PDF · 打印 / PDF» que abre la vista previa de impresión.

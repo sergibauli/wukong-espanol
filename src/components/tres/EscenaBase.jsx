@@ -21,10 +21,10 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
       return;
     }
     vista = {
-      canvas, ctx: canvas.getContext("2d"), motor, quieto, visible: false, sucia: true, escena: null, camara: null,
+      canvas, ctx: canvas.getContext("2d"), motor, quieto, tope: 2, visible: false, sucia: true, escena: null, camara: null,
       paso: () => false,
       alPasar: (d) => refPasar.current?.(d),
-      repintar() { this.sucia = true; motor.pedir(); },
+      repintar() { this.sucia = true; motor.seguir(performance.now()); },
       get muerta() { return muerta; },
     };
     refVista.current = vista;
@@ -32,7 +32,7 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
     const medir = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(vista.tope, window.devicePixelRatio || 1);
       const W = Math.round(w * dpr), H = Math.round(h * dpr);
       vista.px = Math.min(W, H);
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
@@ -46,10 +46,12 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
       }
     };
     medir();
+    // la escena puede bajar su nitidez si el aparato no llega: vista.nitidez(1.4)
+    vista.nitidez = (tope) => { vista.tope = tope; medir(); };
 
     const ro = new ResizeObserver(medir);
     ro.observe(caja);
-    const io = new IntersectionObserver(([e]) => { vista.visible = e.isIntersecting; if (e.isIntersecting) vista.repintar(); }, { rootMargin: "40px" });
+    const io = new IntersectionObserver(([e]) => { vista.visible = e.isIntersecting; if (e.isIntersecting) { vista.sucia = true; motor.pedir(); } }, { rootMargin: "40px" });
 
     // --- entrada: puntero y arrastre ---
     let ini = null, movido = false;
@@ -141,7 +143,9 @@ export default function EscenaBase({ crear, valores, raiz, mando, quieto, alPasa
 
   const firma = JSON.stringify(valores);
   React.useEffect(() => {
-    refVista.current?.alCambiar?.(ultimos.current);
+    const vista = refVista.current;
+    vista?.alCambiar?.(ultimos.current);
+    if (vista?.lista) vista.motor.pedir(); // la respuesta a un cambio, a toda velocidad
   }, [firma]);
 
   return <canvas ref={refCanvas} className="tres-lienzo" aria-hidden="true" />;

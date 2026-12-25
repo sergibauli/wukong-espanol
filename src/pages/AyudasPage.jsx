@@ -7,8 +7,9 @@ import { esperaMesa, MesaPlana } from "../components/recursos/ayudas/MesaPlana.j
 import { leerModelo } from "../components/recursos/ayudas/enlaces.js";
 import { Carta, Conectores, Consejos, FichaRapida, Hanzi } from "../components/recursos/ayudas/piezas.jsx";
 import "../styles/v34-recursos-ayudas.css";
+import { perezosaAdorno } from "../lib/perezosa.js";
 
-const Escritorio = React.lazy(() => import("../components/recursos/ayudas/ObjetoEscritorio.jsx"));
+const Escritorio = perezosaAdorno(() => import("../components/recursos/ayudas/ObjetoEscritorio.jsx"));
 const SELLO_TIPO = {
   "Texto narrativo": "叙",
   "Texto descriptivo": "描",

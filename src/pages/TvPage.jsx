@@ -10,10 +10,11 @@ import { FarolPlano } from "../components/recursos/tv/FarolPlano.jsx";
 import { CAMARA, franja, rectVideo } from "../components/recursos/tv/encuadre.js";
 import { cuentaAtras, esNuevo, fechaEstreno, useTv } from "../components/recursos/tv/estado.js";
 import "../styles/v34-recursos-tv.css";
+import { perezosaAdorno } from "../lib/perezosa.js";
 
 // TV · 电视: «El farol giratorio». Cada cara del farol es un episodio; al darle a ver, la cara se descuelga y se convierte en la
 // pantalla. Fases: "farol" (elegir) · "emision" (la cara es el vídeo) · "fin" (visto, con cuenta atrás al siguiente).
-const Farol = React.lazy(() => import("../components/recursos/tv/ObjetoFarol.jsx"));
+const Farol = perezosaAdorno(() => import("../components/recursos/tv/ObjetoFarol.jsx"));
 const SEGUNDOS_AUTOPLAY = 8;
 const FECHA_CORTA = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" });
 const FECHA_ZH = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric" });

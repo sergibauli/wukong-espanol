@@ -2,8 +2,9 @@
 // ocupar sitio ni recibir clics. La alternativa 2D se queda hasta el primer fotograma, y para siempre si no hay WebGL.
 import * as React from "react";
 import { puede3d } from "../tres/index.jsx";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const Pieza = React.lazy(() => import("../tres/ObjetoPerlaRuta.jsx"));
+const Pieza = perezosaAdorno(() => import("../tres/ObjetoPerlaRuta.jsx"));
 
 // Al volver de una lección la Ruta se monta de nuevo: con esto solo se enciende la cuenta recién ganada
 let ultima = { clave: "", hechas: 0 };

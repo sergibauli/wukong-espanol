@@ -5,8 +5,9 @@ import { Objeto } from "../tres/index.jsx";
 import { esperaMascara } from "../tres/esperasSecciones.jsx";
 import fotoMono from "./3d/mascara-mono.webp";
 import fotoJuez from "./3d/mascara-juez.webp";
+import { perezosaAdorno } from "../../lib/perezosa.js";
 
-const PiezaMascara = React.lazy(() => import("./3d/ObjetoMascara.jsx"));
+const PiezaMascara = perezosaAdorno(() => import("./3d/ObjetoMascara.jsx"));
 
 /**
  * <Interlocutor personaje="mono" estado="escucha" etiqueta="…" onPulsar={…} />

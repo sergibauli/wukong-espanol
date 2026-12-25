@@ -294,7 +294,7 @@
   animation: xm-stamp .55s .5s cubic-bezier(.3, 1.6, .5, 1) both;
 }
 .xm-stamp b { font: 700 40px/1 var(--xm-kai); letter-spacing: .04em; }
-.xm-stamp small { margin-top: 6px; font: 900 12.5px/1 var(--xm-cap); letter-spacing: .1em; }
+.xm-stamp small { margin-top: 6px; font: 900 13px/1 var(--xm-cap); letter-spacing: .1em; }
 .xm-stamp.noapto { color: #6b4a2b; border-color: #8a6d4f; rotate: 6deg; }
 @keyframes xm-stamp { from { opacity: 0; transform: scale(2.2); } 70% { opacity: 1; transform: scale(.94); } }
 

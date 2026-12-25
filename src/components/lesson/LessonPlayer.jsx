@@ -2,7 +2,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { XIcon, HeartIcon, CheckIcon } from "lucide-react";
 import { MonoNube } from "../../../packages/imperial/src/index.js";
-import { sfx, confetti } from "./fx.js";
+import { sfx, confetti, stopSpeak } from "./fx.js";
 import { addXp, loseHeart, refillHearts, getGame } from "../../lib/gamification.js";
 import { recordAnswer } from "../../lib/progresoDele.js";
 import { useCapaAtras } from "../../lib/capaAtras.js";
@@ -78,7 +78,7 @@ export function LessonPlayer({ lesson, onClose }) {
       document.documentElement.classList.remove("lp-abierta");
       document.body.style.overflow = "";
       window.scrollTo(0, y);
-      speechSynthesis?.cancel?.();
+      stopSpeak(); // también el MP3 del profesor: al salir seguía hablando
     };
   }, []);
 
@@ -103,7 +103,11 @@ export function LessonPlayer({ lesson, onClose }) {
 
   const anotar = (como) => setCuentas((c) => { const n = [...c]; n[pos] = como; return n; });
   // Se cambia de paso al momento: la entrada del siguiente es solo CSS y nada hace esperar al alumno
+  // Un doble toque en «Comprobar» o «Continuar» caía también en el botón que aparece debajo y se saltaba un paso
+  const ultimoPaso = React.useRef(0);
   const next = () => {
+    if (Date.now() - ultimoPaso.current < 300) return;
+    ultimoPaso.current = Date.now();
     if (!feedback) anotar(step.type === "match" ? "ok" : "visto");
     if (step.type === "learn") setGanadas((g) => [...g, step.es]);
     setFeedback(null);
@@ -111,6 +115,7 @@ export function LessonPlayer({ lesson, onClose }) {
     if (pos + 1 >= queue.length) finish();
     else setPos((p) => p + 1);
   };
+  const cerrarResultado = () => Date.now() - ultimoPaso.current > 600 && onClose(result);
   const saltar = () => {
     anotar("visto");
     setFeedback(null);
@@ -120,6 +125,7 @@ export function LessonPlayer({ lesson, onClose }) {
   };
 
   const check = () => {
+    ultimoPaso.current = Date.now();
     const res = checkAnswer(step, value);
     const vuelve = !res.ok && !retried.has(queue[pos]); // el primer fallo de un ejercicio lo devuelve al final de la cola
     // Progreso por destreza y cuaderno de errores
@@ -186,7 +192,7 @@ export function LessonPlayer({ lesson, onClose }) {
       const boton = e.target.closest?.("button");
       if (boton && raiz.current?.contains(boton) && !boton.classList.contains("un34-btn") && boton.getAttribute("aria-pressed") !== "true" && !boton.disabled) return;
       e.preventDefault();
-      if (result) onClose(result);
+      if (result) cerrarResultado();
       else if (feedback || TEACH.has(step.type)) next();
       else if (canCheck) check();
     };
@@ -297,7 +303,7 @@ export function LessonPlayer({ lesson, onClose }) {
             </p>
           )}
           {result ? (
-            <button type="button" className="un34-btn" onClick={() => onClose(result)}>
+            <button type="button" className="un34-btn" onClick={cerrarResultado}>
               Continuar · 继续
             </button>
           ) : outOfHearts ? (
@@ -314,6 +320,8 @@ export function LessonPlayer({ lesson, onClose }) {
                   setQueue(lesson.steps.map((_, i) => i));
                   setPos(0);
                   setMistakes(0);
+                  retried.clear();
+                  setRacha(0);
                   setFeedback(null);
                   setValue(undefined);
                   setCuentas([]);

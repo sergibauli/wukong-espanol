@@ -86,6 +86,9 @@ function repasar() {
   }
 }
 
+/** ¿Alguno de estos cambios mete elementos (no solo texto)? */
+export const entranElementos = (registros) => registros.some((r) => { for (const n of r.addedNodes) if (n.nodeType === 1) return true; return false; });
+
 export function iniciarMovilLigero() {
   if (typeof window === "undefined" || !window.matchMedia || typeof document.getAnimations !== "function") return;
   const mq = window.matchMedia(MOVIL);
@@ -125,7 +128,8 @@ export function iniciarMovilLigero() {
     html.classList.remove("scroll-bajando");
     programar(900);
   });
-  new MutationObserver(() => programar(600)).observe(document.body, { childList: true, subtree: true });
+  // Un texto que cambia (reloj, letras que se escriben) no trae animaciones: solo cuentan los elementos nuevos
+  new MutationObserver((r) => !espera && entranElementos(r) && programar(600)).observe(document.body, { childList: true, subtree: true });
   window.addEventListener("resize", () => programar(300), { passive: true });
   programar(1200);
 }

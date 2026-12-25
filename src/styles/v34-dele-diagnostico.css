@@ -239,3 +239,7 @@
   .de34d { margin-bottom: -76px; }
 }
 @media (min-width: 768px) { .de34d { margin-bottom: -4px; } }
+/* Móvil: las nubes del fondo pasan por detrás de las tres destrezas; sin esta sombra no se leía «5 preguntas» */
+@media (max-width: 767px) {
+  .de34d-destrezas { margin: 12px -18px -14px; padding: 10px 18px 14px; background: linear-gradient(transparent, rgba(44, 8, 16, .88) 38%); }
+}

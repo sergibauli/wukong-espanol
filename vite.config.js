@@ -27,7 +27,7 @@ const pwa = VitePWA({
       { urlPattern: ({ url, request }) => request.destination === 'script' || url.pathname.includes('/assets/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'ae-codigo', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 24 * 3600 } } },
       // Los audios no se guardan aquí: Safari pide trozos (Range) y una copia entera rompería la reproducción
       { urlPattern: ({ url }) => url.pathname.includes('/i18n/'), handler: 'StaleWhileRevalidate', options: { cacheName: 'ae-idiomas', expiration: { maxEntries: 200 } } },
-      { urlPattern: ({ request }) => request.destination === 'image', handler: 'CacheFirst', options: { cacheName: 'ae-imagenes', expiration: { maxEntries: 300, maxAgeSeconds: 120 * 24 * 3600 } } },
+      { urlPattern: ({ url, request }) => request.destination === 'image' || /\/theme\/.+\.(webp|jpg|png)$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'ae-imagenes', expiration: { maxEntries: 300, maxAgeSeconds: 120 * 24 * 3600 } } },
       { urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com', handler: 'StaleWhileRevalidate', options: { cacheName: 'ae-fuentes', expiration: { maxEntries: 30 } } },
     ],
   },
