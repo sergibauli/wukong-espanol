@@ -300,7 +300,7 @@ export default function ScramblePage() {
           </div>
         )}
           <p className="pd-aviso" aria-live="polite">
-            {fase === "playing" ? (respuesta.length === largo ? <>¿Está bien? Comprueba la palabra · 检查一下</> : <>Toca o arrastra las carpas en orden · 按顺序点或拖动锦鲤</>) : fase === "correct" ? null : <>Las verdes estaban mal puestas · 绿色的放错了</>}
+            {fase === "playing" ? (respuesta.length === largo ? <>¿Está bien? Comprueba la palabra · 检查一下</> : <>Pon las carpas en orden · 把锦鲤排好</>) : fase === "correct" ? null : <>Las verdes estaban mal puestas · 绿色的放错了</>}
           </p>
           <div className="pd-acciones">
             {fase === "playing" ? (
