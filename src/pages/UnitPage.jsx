@@ -7,6 +7,7 @@ import "../styles/v36-unidades-lago.css";
 import "../styles/v34-unidades-salas.css";
 import "../styles/v34-unidades-guia.css";
 import "../styles/v38-unidades-guia.css";
+import "../styles/v38-guia-escenas.css";
 import "../styles/v34-unidades-escena.css";
 import * as React from "react";
 import { useParams, useSearchParams } from "react-router";

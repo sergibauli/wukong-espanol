@@ -137,4 +137,5 @@ TODO = {'abaco-2': lambda: abaco(2), 'abaco-3': lambda: abaco(3), 'cuenta-roja':
   'mesa': mesa, 'tablilla-roja': lambda: tablilla('tablilla-roja', '#8c0b1b', '#b81528'), 'tablilla-jade': lambda: tablilla('tablilla-jade', '#0a5840', '#12795a'), 'tablilla-oro': lambda: tablilla('tablilla-oro', '#f7d68a', '#ffe9b0', .75), 'tablilla-azul': lambda: tablilla('tablilla-azul', '#123f86', '#1c58ad'),
   'tablilla-rosa': lambda: tablilla('tablilla-rosa', '#8f1650', '#c2357a'),
   'manzana': manzana, 'libro': libro, 'silla': silla, 'farol': farol}
-for q in (TODO if arg[1:] in ([], ['todas']) else arg[1:]): TODO[q]()
+if __name__ == '__main__':
+    for q in (TODO if arg[1:] in ([], ['todas']) else arg[1:]): TODO[q]()

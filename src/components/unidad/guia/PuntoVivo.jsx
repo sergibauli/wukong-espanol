@@ -5,6 +5,13 @@ import { Formula, GuiaBloques, Numeros, Rico, Zh } from "../GuiaBloques.jsx";
 import { ActoAbaco } from "./Abaco.jsx";
 import { ActoGenero } from "./Genero.jsx";
 import { ActoY } from "./LaY.jsx";
+import { ActoBaston } from "./Baston.jsx";
+import { ActoCampana } from "./Campana.jsx";
+import { ActoFaroles } from "./Faroles.jsx";
+import { ActoGabinete } from "./Gabinete.jsx";
+import { ActoLugar, ActoReloj, ActoRueda, ActoTorre } from "./Propias.jsx";
+import { ActoPuertas } from "./Puertas.jsx";
+import { ActoTipos } from "./Tipos.jsx";
 
 /** El paisaje del nivel, quieto detrás de todo: una imagen y unas motas de luz en CSS. No gasta en cada fotograma. */
 export const Paraje = React.memo(function Paraje({ nivel }) {
@@ -22,7 +29,10 @@ export const Paraje = React.memo(function Paraje({ nivel }) {
   );
 });
 
-const ACTOS = { abaco: ActoAbaco, genero: ActoGenero, y: ActoY };
+const ACTOS = {
+  abaco: ActoAbaco, genero: ActoGenero, y: ActoY, baston: ActoBaston, puertas: ActoPuertas, gabinete: ActoGabinete, faroles: ActoFaroles,
+  tipos: ActoTipos, campana: ActoCampana, reloj: ActoReloj, rueda: ActoRueda, torre: ActoTorre, lugar: ActoLugar,
+};
 
 export const PuntoVivo = React.memo(function PuntoVivo({ p, total, unidad, leido, onMarcar, brotar }) {
   const mandos = React.useRef(null); // el ábaco del punto: los números de la hoja lo mueven

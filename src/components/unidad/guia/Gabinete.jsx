@@ -1,0 +1,134 @@
+// v38 · Mueble de boticario (百子柜): el chino en la etiqueta y, dentro de cada cajón, la palabra. Primero se piensa y luego se abre.
+import * as React from "react";
+import { ChevronLeftIcon, ChevronRightIcon, SwordsIcon, XIcon } from "lucide-react";
+import { sfx } from "../../lesson/fx.js";
+import { Img, Recado, Vueltas, barajar } from "./piezas.jsx";
+import { suena } from "./sonidos.js";
+import { useVoz } from "./useVoz.js";
+
+const VUELTAS = 3;
+export function ActoGabinete({ acto, brotar }) {
+  const { cuerpos } = acto;
+  const [q, setQ] = React.useState(0);
+  const [abiertos, setAbiertos] = React.useState([]); // «cuerpo-cajón»
+  const [reto, setReto] = React.useState(null); // { lista, van, bien, mal, veces }
+  const decir = useVoz();
+  const reloj = React.useRef(0);
+  const caja = React.useRef(null);
+  React.useEffect(() => () => clearTimeout(reloj.current), []);
+  const c = cuerpos[q];
+  const pide = reto && reto.van < VUELTAS ? c.items[reto.lista[reto.van]] : null;
+  const abierto = (i) => (reto ? reto.lista.slice(0, reto.van + (reto.bien ? 1 : 0)).includes(i) : abiertos.includes(`${q}-${i}`));
+
+  const tocar = (i) => {
+    const x = c.items[i];
+    if (!reto) {
+      const id = `${q}-${i}`;
+      suena("cajon");
+      if (abiertos.includes(id)) return setAbiertos(abiertos.filter((a) => a !== id));
+      setAbiertos([...abiertos, id]);
+      return decir(x.es, 260);
+    }
+    if (!pide || reto.bien) return;
+    if (x.zh !== pide.zh) {
+      suena("no");
+      return setReto({ ...reto, mal: i, veces: reto.veces + 1 });
+    }
+    suena("cajon");
+    sfx("ok");
+    const r = caja.current.getBoundingClientRect();
+    brotar?.("fiesta", r.left + r.width / 2, r.top + r.height / 2);
+    // Dos cajones con el mismo chino valen los dos: se abre el que se ha tocado
+    const lista = reto.lista.map((v, k) => (k === reto.van ? i : v));
+    setReto({ ...reto, lista, bien: true, mal: null });
+    reloj.current = setTimeout(() => {
+      const van = reto.van + 1;
+      setReto({ lista, van, bien: false, mal: null, veces: 0 });
+      if (van < VUELTAS) decir(c.items[lista[van]].es, 200);
+    }, 1700);
+  };
+  const empezar = () => {
+    const lista = barajar(c.items.map((_, i) => i), `${Date.now()}`).slice(0, VUELTAS);
+    setReto({ lista, van: 0, bien: false, mal: null, veces: 0 });
+    decir(c.items[lista[0]].es, 260);
+  };
+  const salir = () => {
+    clearTimeout(reloj.current);
+    setReto(null);
+  };
+  const ir = (d) => {
+    salir();
+    setQ((q + d + cuerpos.length) % cuerpos.length);
+    suena("cajon");
+  };
+  const vistos = abiertos.filter((a) => a.startsWith(`${q}-`)).length;
+  return (
+    <div className="un38g-acto" data-acto="gabinete">
+      <div className="un38g-mueble" ref={caja}>
+        <div className="un38g-cajones" key={q} data-n={c.items.length}>
+          {c.items.map((x, i) => {
+            const on = abierto(i);
+            return (
+              <button key={x.es} type="button" data-abierto={on || undefined} data-mal={reto?.mal === i || undefined} aria-expanded={on} aria-label={on ? `${x.es}, ${x.zh}` : `Cajón: ${x.zh}`} onClick={() => tocar(i)}>
+                <span className="un38g-cajon" key={reto?.mal === i ? reto.veces : 0}>
+                  <em lang="zh" data-largo={x.zh.length > 5 || undefined}>{x.zh}</em>
+                  {on && (
+                    <span className="un38g-fuera">
+                      <Img n="cajon-fuera" loading="eager" />
+                      <b data-largo={x.es.length > 12 || undefined}>{x.es}</b>
+                      <em lang="zh">{x.zh}</em>
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="un38g-frente">
+        {pide ? (
+          <>
+            <p className="un38g-frase" data-voz={pide.es}>{pide.es}</p>
+            {reto.bien ? <Recado es="¡Ese es!" zh="对了！" tono="bien" /> : reto.mal !== null ? <Recado es="Ahí no está: mira otra etiqueta" zh="不在这里，再看看" tono="mal" /> : <Recado es="¿En qué cajón está?" zh="它在哪个抽屉里？" />}
+          </>
+        ) : reto ? (
+          <Recado es="¡Reto superado!" zh="挑战成功！" tono="bien" />
+        ) : (
+          <>
+            {c.t && <p className="un38g-rotulo">{c.t}</p>}
+            {vistos ? <Recado es={`${vistos} de ${c.items.length} cajones abiertos`} zh="已打开的抽屉" /> : <Recado es="Di la palabra y abre el cajón" zh="先说出西语，再打开抽屉" />}
+          </>
+        )}
+        <div className="un38g-mandos">
+          {reto ? (
+            <>
+              <Vueltas n={VUELTAS} i={reto.van} bien={reto.bien} />
+              <button type="button" className="un38g-boton" onClick={salir}>
+                <XIcon size={19} aria-hidden="true" /> Salir del reto <i lang="zh">退出</i>
+              </button>
+            </>
+          ) : (
+            <>
+              {cuerpos.length > 1 && (
+                <button type="button" className="un38g-boton es-redondo" aria-label="Cajones anteriores · 上一组" onClick={() => ir(-1)}>
+                  <ChevronLeftIcon size={24} strokeWidth={2.6} />
+                </button>
+              )}
+              <button type="button" className="un38g-boton es-oro" onClick={empezar}>
+                <SwordsIcon size={19} aria-hidden="true" /> Reto <i lang="zh">挑战</i>
+              </button>
+              {cuerpos.length > 1 && (
+                <>
+                  <button type="button" className="un38g-boton es-redondo" aria-label="Más cajones · 下一组" onClick={() => ir(1)}>
+                    <ChevronRightIcon size={24} strokeWidth={2.6} />
+                  </button>
+                  <span className="un38g-cuenta">{q + 1} / {cuerpos.length}</span>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

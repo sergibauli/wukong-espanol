@@ -8,4 +8,12 @@ for f in sorted(glob.glob(sys.argv[1]+'/*.png')):
     if n == 'mesa': im = ImageEnhance.Brightness(im.crop((0, 36, im.width, 183))).enhance(1.35)  # el tablero y su canto; el frente es de la pantalla
     if n == 'tablilla-oro':  # AgX apaga los cremas: se les devuelve el calor
         r, g, b, a = im.split(); im = Image.merge('RGBA', (r.point(lambda v: min(255, v*1.24)), g.point(lambda v: min(255, v*1.16)), b.point(lambda v: v*.86), a))
+    CREMA = {'farol-luz': (1.3, 1.24, 1.02), 'reloj': (1.12, 1.08, .95), 'tipo': (1.18, 1.1, .92), 'cajon': (1.14, 1.08, 1), 'cajon-fuera': (1.1, 1.05, 1), 'puerta-abierta': (1.12, 1.07, .98), 'puerta-cerrada': (1.12, 1.07, .98), 'torre': (1.1, 1.05, .95)}
+    if n in CREMA: im = Image.merge('RGBA', [c.point(lambda v, k=k: min(255, v*k)) for c, k in zip(im.split(), CREMA[n])]+[im.getchannel('A')])
+    if n in ('baston', 'cornisa'): im = im.crop(im.getbbox())
+    if n == 'lugar-' or n.startswith('lugar-'):  # la sombra del suelo se apaga antes del borde
+        w, h = im.size; import math
+        def borde(v, t): return max(0, min(1, v/t))
+        m = Image.new('L', (w, h)); m.putdata([round(255*min(borde(x, w*.14), borde(w-1-x, w*.14), borde(h-1-y, h*.09), borde(y, h*.05))) for y in range(h) for x in range(w)])
+        from PIL import ImageChops; im.putalpha(ImageChops.multiply(im.getchannel('A'), m))
     s = f'{D}/{n}.webp'; im.save(s, quality=86, method=6); print(n, im.size, os.path.getsize(s)//1024, 'KB')
