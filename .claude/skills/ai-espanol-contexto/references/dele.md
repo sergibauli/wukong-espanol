@@ -23,3 +23,10 @@
 - `useClima` va a 30 imágenes por segundo con `setTimeout` + `requestAnimationFrame`; pedir un fotograma cada vez y saltarse la mitad cuesta casi lo mismo que pintarlos todos.
 - Nada de `:has(…[style*=…])`: cada cambio de estilo en línea (la seda, 30 veces por segundo) obligaba a recalcular toda la página. Las clases de raíz `hay-*` las pone `lib/clasesRaiz.js`.
 - Las hojas de una pantalla siguen cargadas al pasar a otra: `.de34-…` es de las listas de práctica y `.de34g-…` del generador. Repetir un nombre rompe la segunda pantalla solo si se visitó la primera.
+
+## Exámenes modelo (`/oficial`, `/oficial/:nivel`): lo añadido en v36
+- `lib/oficialMio.js` lee lo que guarda la sala: a medias, entregado, media por destreza. «A medias» = algo hecho sin lectura y auditiva corregidas, una redacción de la última semana sin corregir, o un Examen con el reloj en marcha. Manda sobre «Te toca».
+- Práctica o Examen se elige en la ficha: `/oficial/A2/4?modo=examen`. La sala lo ignora si `trabajoDe(...).hay`: nunca cambia el modo ni el reloj de un examen empezado.
+- `PulsoNivel`: media de lectura y auditiva en ese nivel; solo señala la floja si hay datos de las dos.
+- El paisaje usa la clase `.de34paisaje`. No la llames `.de34p`: es el prefijo de Mi progreso y sus estilos se quedan cargados al cambiar de página.
+- Estilos en `styles/v36-oficial-lista.css`, encima de `v34-dele-oficial.css`.

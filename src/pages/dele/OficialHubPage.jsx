@@ -5,8 +5,12 @@ import { ArrowRightIcon, ChartNoAxesColumnIcon, CompassIcon, EarIcon, MicIcon, P
 import { LightShell } from "../../components/layout/LightShell.jsx";
 import { BiomboNiveles } from "../../components/dele/BiomboNiveles.jsx";
 import { FilaNavidad } from "../../components/dele/FilaNavidad.jsx";
+import { PaisajeNivel } from "../../components/dele/PaisajeNivel.jsx";
+import { PulsoNivel } from "../../components/dele/PulsoNivel.jsx";
+import { borradoresOficiales, trabajoEnPalabras, resultadosOficiales } from "../../lib/oficialMio.js";
 import { TITULOS } from "../../data/oficial/titulos.js";
 import "../../styles/v34-dele-oficial.css";
+import "../../styles/v36-oficial-lista.css";
 
 // Solo cuenta los simulacros nuevos por el nombre del archivo (A1-21.json…), sin descargar su contenido
 const NUEVOS = { A1: 0, A2: 0, B1: 0, B2: 0 };
@@ -32,25 +36,10 @@ const HERRAMIENTAS = [
   { to: "/diagnostico", Icono: CompassIcon, es: "¿Qué nivel tengo?", zh: "水平测试" },
 ];
 
-// Resultados guardados por el examen (oficial_res_<nivel>_<id> → { total }), sin cargar los modelos
+// Resultados guardados por el examen, sin cargar los modelos
 function leerProgreso() {
-  const p = {};
-  for (const l of NIVELES) p[l.key] = { hechos: 0, suma: 0, ids: new Set() };
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const clave = localStorage.key(i) || "";
-      const m = /^oficial_res_(A1|A2|B1|B2)_/.exec(clave);
-      if (!m) continue;
-      const r = JSON.parse(localStorage.getItem(clave) || "null");
-      if (!r) continue;
-      p[m[1]].hechos += 1;
-      p[m[1]].ids.add(clave.slice(m[0].length));
-      p[m[1]].suma += Number(r.total) || 0;
-    }
-  } catch {
-    /* sin almacenamiento: todo a cero */
-  }
-  return p;
+  const r = resultadosOficiales();
+  return Object.fromEntries(NIVELES.map((l) => [l.key, { hechos: r[l.key].length, suma: r[l.key].reduce((a, x) => a + (Number(x.total) || 0), 0), ids: new Set(r[l.key].map((x) => x.id)), resultados: r[l.key] }]));
 }
 
 // Primer modelo sin hacer del nivel (null si están todos)
@@ -66,10 +55,13 @@ function nivelRecomendado(progreso) {
 export default function OficialHubPage() {
   const navigate = useNavigate();
   const [progreso] = React.useState(leerProgreso);
-  const recomendado = React.useMemo(() => nivelRecomendado(progreso), [progreso]);
+  const [aMedias] = React.useState(() => borradoresOficiales().filter((x) => !x.entregado));
+  // Manda lo que dejaste a medias; si no hay nada, el nivel que llevas empezado
+  const recomendado = React.useMemo(() => (aMedias.length ? NIVELES.findIndex((l) => l.key === aMedias[0].nivel) : nivelRecomendado(progreso)), [progreso, aMedias]);
   const [elegido, setElegido] = React.useState(() => {
     const g = NIVELES.findIndex((l) => l.key === sessionStorage.getItem("de34o-puerta"));
-    return g < 0 ? recomendado : g;
+    // la puerta que abriste, salvo que después hayas dejado un examen a medias
+    return g < 0 || aMedias[0]?.fecha > Number(sessionStorage.getItem("de34o-puerta-t")) ? recomendado : g;
   });
   const [entrar, setEntrar] = React.useState(false);
   const espera = React.useRef(0);
@@ -79,6 +71,7 @@ export default function OficialHubPage() {
     if (entrar) return;
     setElegido(i);
     sessionStorage.setItem("de34o-puerta", NIVELES[i].key);
+    sessionStorage.setItem("de34o-puerta-t", Date.now());
   };
   const nivel = NIVELES[elegido];
   // La cámara cruza la puerta y, a medio camino, cambia la pantalla
@@ -97,7 +90,9 @@ export default function OficialHubPage() {
   const datos = React.useMemo(() => NIVELES.map((l) => ({ nivel: l.key, zh: l.zh, mundoZh: l.mundoZh, total: l.total, hechos: Math.min(l.total, progreso[l.key].hechos) })), [progreso]);
   const p = progreso[nivel.key];
   const mediaNivel = media(p.hechos, p.suma);
-  const sig = siguienteDe(nivel, p);
+  const medio = aMedias.find((x) => x.nivel === nivel.key && x.id <= nivel.total);
+  const sig = medio?.id ?? siguienteDe(nivel, p);
+  const nuevoAlumno = !hechosTotal && !aMedias.length;
   const titulo = sig && TITULOS[`${nivel.key}-${String(sig).padStart(2, "0")}`];
 
   return (
@@ -122,6 +117,9 @@ export default function OficialHubPage() {
           </header>
 
           <section className="de34o-sala" aria-label="Elige tu nivel · 选择级别">
+            <div className="pr36-mundo" aria-hidden="true">
+              <PaisajeNivel key={nivel.key} nivel={nivel.key} />
+            </div>
             <BiomboNiveles datos={datos} elegido={elegido} entrar={entrar} onElegir={elegir} onEntrar={() => cruzar()} />
             <div className="de34o-puertas" role="group" aria-label="Niveles · 级别">
               {NIVELES.map((l, i) => {
@@ -142,13 +140,17 @@ export default function OficialHubPage() {
             </div>
           </section>
 
-          <section className="de34o-paso" aria-live="polite">
+          <section className="de34o-paso pr36-paso" data-medias={medio ? "" : undefined} aria-live="polite">
             <p className="de34o-paso__nivel">
               <b>
                 {nivel.key} {nivel.nombre}
               </b>
               <span>
-                {p.hechos ? (
+                {p.hechos && medio ? (
+                  <>
+                    {p.hechos} de {nivel.total} hechos <span lang="zh">已完成</span>
+                  </>
+                ) : p.hechos ? (
                   <>
                     {p.hechos} de {nivel.total} hechos, media {mediaNivel} % <span lang="zh">平均{mediaNivel}%</span>
                   </>
@@ -166,7 +168,15 @@ export default function OficialHubPage() {
                 </i>
                 <span>
                   <small>
-                    {elegido === recomendado ? "Te toca" : "Siguiente"}: modelo {sig} <span lang="zh">第{sig}套</span>
+                    {medio ? (
+                      <>
+                        A medias: modelo {[sig, trabajoEnPalabras(medio)].filter(Boolean).join(", ")} <span lang="zh">未完成</span>
+                      </>
+                    ) : (
+                      <>
+                        {elegido === recomendado ? "Te toca" : "Siguiente"}: modelo {sig} <span lang="zh">第{sig}套</span>
+                      </>
+                    )}
                   </small>
                   <b>
                     {titulo?.es || `${nivel.key}, modelo ${sig}`} {titulo && <span lang="zh">{titulo.zh}</span>}
@@ -182,17 +192,37 @@ export default function OficialHubPage() {
                 </span>
               </p>
             )}
-            <Link to={`/oficial/${nivel.key}`} className="de34o-btn" onClick={cruzar}>
-              <span>
-                Entrar en {nivel.key} <span lang="zh">进入</span>
-              </span>
-              <ArrowRightIcon size={20} aria-hidden="true" />
-            </Link>
+            {medio ? (
+              <div className="pr36-dos">
+                <Link to={`/oficial/${nivel.key}/${medio.id}`} className="de34o-btn">
+                  <span>
+                    Seguir <span lang="zh">继续</span>
+                  </span>
+                  <ArrowRightIcon size={20} aria-hidden="true" />
+                </Link>
+                <Link to={`/oficial/${nivel.key}`} className="pr36-otro" onClick={cruzar}>
+                  Ver los {nivel.total} <span lang="zh">全部{nivel.total}套</span>
+                </Link>
+              </div>
+            ) : (
+              <Link to={`/oficial/${nivel.key}`} className="de34o-btn" onClick={cruzar}>
+                <span>
+                  Entrar en {nivel.key} <span lang="zh">进入</span>
+                </span>
+                <ArrowRightIcon size={20} aria-hidden="true" />
+              </Link>
+            )}
+            {p.hechos > 0 && <PulsoNivel nivel={nivel.key} resultados={p.resultados} />}
+            {nuevoAlumno && (
+              <Link to="/diagnostico" className="pr36-nuevo">
+                ¿No sabes tu nivel? <span lang="zh">不知道自己的水平？测一测</span>
+              </Link>
+            )}
           </section>
 
           <nav className="de34o-util" aria-label="Otras formas de prepararte · 更多备考方式">
             {HERRAMIENTAS.map(({ to, Icono, es, zh }) => (
-              <Link key={to} to={to}>
+              <Link key={to} to={to} data-aviso={(nuevoAlumno && to === "/diagnostico") || undefined}>
                 <Icono size={22} aria-hidden="true" />
                 <span>
                   {es} <span lang="zh">{zh}</span>
