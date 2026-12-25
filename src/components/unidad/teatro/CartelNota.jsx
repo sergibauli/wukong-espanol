@@ -16,13 +16,14 @@ export function CartelNota({ result, veredicto, tiempo, titulo, deClase }) {
   }, [apto]);
   return (
     <div className="un38d-nota" data-apto={apto || undefined}>
-      {apto && (
-        <span className="un38d-tambor" aria-hidden="true">
-          <i />
-          <i />
-          <img src={`${ARTE}tambor.webp`} alt="" onError={quita} />
-        </span>
-      )}
+      {apto &&
+        ["es-izq", "es-der"].map((lado) => (
+          <span key={lado} className={`un38d-tambor ${lado}`} aria-hidden="true">
+            <i />
+            <i />
+            <img src={`${ARTE}tambor.webp`} alt="" onError={quita} />
+          </span>
+        ))}
       <div className="un38d-placa">
         <img className="un38d-placa__marco" src={`${ARTE}placa.webp`} alt="" aria-hidden="true" onError={quita} />
         <div className="un38d-placa__txt">

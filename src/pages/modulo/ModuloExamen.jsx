@@ -132,7 +132,7 @@ export default function ModuloExamen({ numero, moduloId, clase = null, modoInici
       ? {
           key: "clase",
           sello: `第${info.n}课`,
-          es: `Examen de la clase ${info.n}`,
+          es: `Examen de la clase\u00a0${info.n}`,
           zh: `第${info.n}课小测验`,
           detalle: info.titulo,
           detalleZh: info.tituloChino,

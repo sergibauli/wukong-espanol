@@ -92,6 +92,7 @@ export const Telon = React.memo(function Telon({ abierto, dura = 1250, recoge = 
   const avisa = React.useRef(alLlegar);
   avisa.current = alLlegar;
   React.useEffect(() => {
+    if (css) return undefined; // sin WebGL ya se ha cambiado a la tela de CSS
     const m = motor(ref.current);
     if (!m) return void setCss(true);
     const e = (est.current = { m, o: 0, recoge, raf: 0, t: 0 });

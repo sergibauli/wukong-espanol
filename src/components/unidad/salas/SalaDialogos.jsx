@@ -20,7 +20,7 @@ function programa({ historia, historiaVista, dialogos, numero }) {
   const quienes = new Map();
   historia.lineas.forEach((l) => CAST[l.quien]?.dibujo && quienes.set(l.nombre || CAST[l.quien].name, CAST[l.quien].dibujo));
   const reparto = [...quienes].slice(0, 3).map(([nombre, id]) => ({ nombre, id, img: `pj-${id}`, ...PERSONAJES[id] }));
-  return [{ id: "historia", titulo: historia.titulo, zh: historia.tituloZh, vista: historiaVista, fondo: fondoDe(temaDeDialogo(historia.titulo, historia.lineas.map((l) => l.es).join(" "))).img, reparto, pie: "Historia de la unidad · 互动故事", cuenta: historiaVista ? "" : "+15 XP" }, ...lista];
+  return [{ id: "historia", titulo: historia.titulo, zh: historia.tituloZh, vista: historiaVista, fondo: fondoDe(temaDeDialogo(historia.titulo, historia.lineas.map((l) => l.es).join(" "))).img, reparto, pie: "Historia · 互动故事", cuenta: historiaVista ? "" : "+15 XP" }, ...lista];
 }
 
 export function SalaDialogos({ historia, historiaVista, dialogos = [], numero, onHistoria, onDialogo, siguiente }) {

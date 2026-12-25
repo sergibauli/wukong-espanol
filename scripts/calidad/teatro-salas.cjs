@@ -10,13 +10,18 @@ const repasa = ([caja, sinImg]) => {
     const r = b.getBoundingClientRect(), n = b.textContent.trim().slice(0, 24);
     if (r.width < 44 || r.height < 44) f.push(`${n}: botón ${Math.round(r.width)}×${Math.round(r.height)}`);
     if (r.left < -1 || r.right > W + 1) f.push(`${n}: se sale`);
-    for (const e of b.querySelectorAll("b, small, em, i[lang], span[lang]")) { const q = e.getBoundingClientRect(); if (!q.height) continue; if (q.left < r.left - 1 || q.right > r.right + 1 || q.bottom > r.bottom + 1) f.push(`${n}: texto fuera («${e.textContent.slice(0, 18)}»)`); if (parseFloat(getComputedStyle(e).fontSize) < 13) f.push(`${n}: letra pequeña`); }
+    for (const e of b.querySelectorAll("b, small, em, i[lang], span[lang]")) { const q = e.getBoundingClientRect(); if (!q.height || e.closest(".un38d-titulo > span")?.offsetWidth === 1) continue; if (q.left < r.left - 1 || q.right > r.right + 1 || q.bottom > r.bottom + 1) f.push(`${n}: texto fuera («${e.textContent.slice(0, 18)}»)`); if (parseFloat(getComputedStyle(e).fontSize) < 13) f.push(`${n}: letra pequeña`); }
   }
   if (!sinImg) for (const i of r0.querySelectorAll("img")) if (i.complete && !i.naturalWidth) f.push("no carga " + i.getAttribute("src"));
   if (r0.querySelector("img[src*=emoji]") || /\p{Extended_Pictographic}/u.test(r0.textContent)) f.push("queda un emoji");
   const h = r0.querySelector(".un38d-titulo > span"), m = r0.querySelector(".un38d-titulo"); if (h && h.offsetHeight > m.offsetHeight + 2) f.push(`el título no cabe en el tablero (${h.offsetHeight} de ${m.offsetHeight})`);
-  if (r0.scrollWidth > r0.clientWidth + 1) f.push("desborda a lo ancho");
+  if (getComputedStyle(r0).overflowX !== "clip" && r0.scrollWidth > r0.clientWidth + 1) f.push("desborda a lo ancho");
   return f;
+};
+// --aprueba: marca la respuesta buena, que la pregunta lleva en sus datos de React
+const contesta = async (p) => {
+  const q = await p.evaluate(() => { const e = document.querySelector(".xm-options button, .xm-input"); let f = e[Object.keys(e).find((k) => k.startsWith("__reactFiber"))]; while (f && !f.memoizedProps?.question) f = f.return; return { n: f.memoizedProps.question.correcta, t: f.memoizedProps.question.respuesta }; });
+  if (await p.locator(".xm-options button").count()) await p.locator(".xm-options button").nth(q.n).click(); else await p.locator(".xm-input").first().fill(q.t);
 };
 (async () => {
   const nav = await chromium.launch({ args: hay("sin-webgl") ? ["--disable-gpu", "--disable-3d-apis"] : ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] }); let mal = 0, n = 0;
@@ -27,7 +32,7 @@ const repasa = ([caja, sinImg]) => {
       const c = await nav.newContext({ viewport: { width: w, height: h }, isMobile: movil, hasTouch: movil, serviceWorkers: "block", reducedMotion: hay("movimiento") ? "no-preference" : "reduce" });
       await c.addInitScript(() => { try { sessionStorage.dele_auth = "true"; sessionStorage.dele_expiry = String(Date.now() + 3600e3); } catch {} });
       const p = await c.newPage(); p.on("pageerror", (e) => /clerk/i.test(e.message) || fallos.push("error: " + e.message.slice(0, 120))); p.on("dialog", (d) => d.accept());
-      await p.route(/^https?:\/\/(?!127)/, (r) => r.abort()); if (sinImg) await p.route(/\.(webp|png|jpg)/, (r) => r.abort());
+      await p.route(/^https?:\/\/(?!127)/, (r) => r.abort()); if (sinImg) await p.route(/\.(webp|png|jpg)/, (r) => (r.request().resourceType() === "image" ? r.abort() : r.continue()));
       const espera = (ms) => p.waitForTimeout(hay("movimiento") ? ms : Math.min(ms, 500)), retrata = (x) => foto && p.screenshot({ path: `${foto}/${x}-${u}-${t}.jpg`, type: "jpeg", quality: 82 });
       try {
         await p.goto(`${base}/modulos/modulo-${u}?clase=${k}&ver=dialogos`); await p.waitForSelector(".un38d-sala", { timeout: 40000 }); await espera(2600);
@@ -46,7 +51,7 @@ const repasa = ([caja, sinImg]) => {
           for (const s of [".un38d-sellos", ".un38d-inciensos"]) { await p.locator(s + " button").last().click(); await p.locator(s + " button").first().click(); }
           await p.locator(".un34u-pie .un34u-btn").last().click(); await p.waitForSelector(".xm-root", { timeout: 15000 });
           for (let i = 0; i < 40; i++) {
-            if (await p.locator(".xm-options button").count()) await p.locator(".xm-options button").first().click(); else if (await p.locator(".xm-input").count()) await p.locator(".xm-input").first().fill("hola");
+            if (hay("aprueba")) await contesta(p); else if (await p.locator(".xm-options button").count()) await p.locator(".xm-options button").first().click(); else if (await p.locator(".xm-input").count()) await p.locator(".xm-input").first().fill("hola");
             if (await p.locator(".xm-q-foot .primary").count()) break; await p.locator(".xm-q-foot .gold").click();
           }
           await p.locator(".xm-q-foot .primary").click(); await p.waitForSelector(".un38d-nota", { timeout: 6000 }); await espera(2600); await p.locator(".un38d-nota").scrollIntoViewIfNeeded(); await retrata("nota");
