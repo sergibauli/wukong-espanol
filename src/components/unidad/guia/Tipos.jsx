@@ -8,7 +8,7 @@ import { useVoz } from "./useVoz.js";
 export function ActoTipos({ acto, brotar }) {
   const { frases } = acto;
   const J = useRondas(frases.length, brotar);
-  const [puestas, setPuestas] = React.useState([]);
+  const [puestas, setPuestas] = React.useState([]); // pieza de cada hueco: al quitar una, las demás no se mueven
   const decir = useVoz();
   const f = frases[J.i];
   const n = f.piezas.length;
@@ -21,21 +21,23 @@ export function ActoTipos({ acto, brotar }) {
   const quitar = (id) => {
     if (J.bien) return;
     suena("tablilla");
-    setPuestas(puestas.filter((p) => p !== id));
+    setPuestas(puestas.map((p) => (p === id ? undefined : p)));
   };
   const poner = (id) => {
     if (J.bien || puestas.includes(id)) return;
-    const van = [...puestas, id];
+    const hueco = Array.from({ length: n }, (_, i) => puestas[i]).indexOf(undefined);
+    const van = Array.from({ length: n }, (_, i) => (i === hueco ? id : puestas[i]));
     suena("tablilla");
     setPuestas(van);
-    if (van.length < n) return;
+    if (van.includes(undefined)) return;
     if (van.map((i) => f.piezas[i]).join(" ") === f.piezas.join(" ")) {
       setTimeout(() => suena("prensa"), 160);
       J.acertar();
       decir(f.es, 700);
     } else J.fallar("orden");
   };
-  const lleno = puestas.length === n;
+  const van = puestas.filter((x) => x !== undefined).length;
+  const lleno = van === n;
   const seguir = () => {
     setPuestas([]);
     J.seguir();
@@ -84,7 +86,7 @@ export function ActoTipos({ acto, brotar }) {
               {J.ultima ? "Otra vez" : "Otra frase"} <i lang="zh">{J.ultima ? "再来" : "下一句"}</i> <ArrowRightIcon size={19} aria-hidden="true" />
             </button>
           ) : (
-            <button type="button" className="un38g-boton" disabled={!puestas.length} onClick={() => setPuestas([])}>
+            <button type="button" className="un38g-boton" disabled={!van} onClick={() => setPuestas([])}>
               <RotateCcwIcon size={18} aria-hidden="true" /> Vaciar <i lang="zh">清空</i>
             </button>
           )}

@@ -4,8 +4,8 @@ import { HAN, limpio, sinParentesis } from "../teoria-tipos.js";
 const L = "(?<!\\p{L})", R = "(?!\\p{L})";
 const palabra = (x, f = "iu") => new RegExp(`${L}(?:${x})${R}`, f);
 const chino = (s) => limpio(s).replace(/\s+/g, " ");
-/** La parte china de una traducción, sin aclaraciones: «病人（男）» → «病人». */
-export const zhCorto = (s) => (HAN.test(sinParentesis(chino(s))) ? sinParentesis(chino(s)) : (chino(s).match(/[（(]([^）)]+)[）)]/) || [])[1] || "").replace(/[（(][^）)]*[）)]?/g, "").replace(/^[^\p{Script=Han}\d]+/u, "").replace(/[。.！!]$/, "").trim();
+/** La parte china de una traducción, sin aclaraciones: «病人（男）» → «病人». Las siglas pegadas al chino son suyas: «U盘», «T恤». */
+export const zhCorto = (s) => (HAN.test(sinParentesis(chino(s))) ? sinParentesis(chino(s)) : (chino(s).match(/[（(]([^）)]+)[）)]/) || [])[1] || "").replace(/[（(][^）)]*[）)]?/g, "").replace(/^(?!.{0,40}?\b[A-Z]{1,3}\p{Script=Han})[^\p{Script=Han}\d]+/u, "").replace(/[。.！!]$/, "").trim();
 export const puro = (s) => HAN.test(s) && !/[a-záéíóúñ]{2,}/i.test(s);
 const bloques = (p) => p.secciones.flatMap((s) => s.bloques.map((b, i) => ({ b, s, sub: [...s.bloques.slice(0, i)].reverse().find((x) => x.tipo === "sub") })));
 const texto = (x) => limpio(x.raw ?? x.term);
@@ -227,7 +227,7 @@ export function farolesDe(p) {
       if (!d || t.length > 30 || t.length < 2 || d.length > 120 || d.length < 3 || /^(in)?correcto|^\d|^[-–]|\.\.\.$|→/i.test(t) || /→/.test(d) || lista6(d) || /^[Yy]\s|^\(|^(También|O)\s/.test(d)) continue;
       if (items.some((y) => y.t === t || y.d === d)) continue;
       // Si la explicación dice la respuesta, se tapa
-      const tapa = d.replace(palabra(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu"), "____");
+      const tapa = t.split(/\s+\/\s+/).reduce((q, y) => q.replace(palabra(y.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu"), "____"), d);
       const zh = chino(x.tr).replace(/^[^：:]{1,20}[：:]\s*/, "");
       items.push({ t, d: tapa, zh: HAN.test(zh) ? zh : "" });
       sec ??= s.id;

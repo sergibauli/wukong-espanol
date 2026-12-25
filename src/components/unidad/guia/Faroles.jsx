@@ -5,14 +5,19 @@ import { Rico, Zh } from "../GuiaBloques.jsx";
 import { Img, Recado, Vueltas, barajar, useRondas } from "./piezas.jsx";
 import { useVoz } from "./useVoz.js";
 
+const igual = (a, b) => {
+  const [p, q] = [a, b].map((t) => t.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim());
+  return p.startsWith(q) || q.startsWith(p);
+};
+
 export function ActoFaroles({ acto, brotar }) {
   const { items } = acto;
   const J = useRondas(items.length, brotar);
   const decir = useVoz();
   const x = items[J.i];
-  // Tres faroles: el suyo y otros dos de la misma lista
+  // Tres faroles: el suyo y otros dos de la misma lista, nunca uno con la misma explicación («¡Perdón!» y «¡Perdón! Fue sin querer»)
   const tres = React.useMemo(() => {
-    const otros = items.length > 3 ? barajar(items.filter((y) => y !== x), x.t).slice(0, 2) : items.filter((y) => y !== x);
+    const otros = items.length > 3 ? barajar(items.filter((y) => y !== x && !igual(y.d, x.d)), x.t).slice(0, 2) : items.filter((y) => y !== x);
     return items.length > 3 ? barajar([x, ...otros], x.d) : items;
   }, [items, x]);
   const malo = J.mal !== null && tres[J.mal];
