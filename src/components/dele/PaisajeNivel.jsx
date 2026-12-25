@@ -59,14 +59,14 @@ export function PaisajeNivel({ nivel }) {
   useClima(nivel, tierra, clima, { nieve: 0, aves: AVES[nivel] || 0, recorrido: 12, zona: caja });
   useAgua(agua, CON_AGUA.includes(nivel) ? `${base}/agua.webp` : null);
   return (
-    <div ref={caja} className="de34p" data-nivel={nivel} aria-hidden="true">
-      <div ref={tierra} className="de34p-tierra">
+    <div ref={caja} className="de34paisaje" data-nivel={nivel} aria-hidden="true">
+      <div ref={tierra} className="de34paisaje-tierra">
         <img src={`${base}/paisaje.webp`} alt="" decoding="async" fetchPriority="high" onLoad={(e) => e.currentTarget.animate?.({ opacity: [0, 1] }, quieto() ? 0 : 250)} />
-        <canvas ref={agua} className="de34p-agua" />
+        <canvas ref={agua} className="de34paisaje-agua" />
       </div>
-      <div className="de34p-luz" />
+      <div className="de34paisaje-luz" />
       <canvas ref={clima} />
-      <div className="de34p-suelo" />
+      <div className="de34paisaje-suelo" />
     </div>
   );
 }

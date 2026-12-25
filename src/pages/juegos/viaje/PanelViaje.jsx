@@ -1,4 +1,5 @@
 // v34 · Viaje del Rey Mono · lo que se lee: la pregunta, el turno del Rey Mono y el final con las palabras que repasar.
+import { HEROES, imagen } from "./personajes.js";
 import * as React from "react";
 import { CheckIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
 import { speak } from "../../../components/lesson/fx.js";
@@ -21,6 +22,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   const opciones = p.opciones.map((o, i) => ({ o, i, bien: sinAcentos(o) === sinAcentos(p.correcta) })).filter((x) => !hecha || x.bien || x.o === elegida);
   return (
+    <div className={`vj-rollo${hecha ? (ok ? " es-bien" : " es-mal") : ""}`}>
     <section className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
       <p className="vj-q__tipo">
         <span className="vj-sello" translate="no" aria-hidden="true">{p.sello}</span>
@@ -35,7 +37,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
       {p.escuchar && <button type="button" className="vj-escucha" onClick={() => speak(p.audio, 0.85)}><Volume2Icon size={26} aria-hidden="true" /> Escuchar <span>再听一遍</span></button>}
       <div className={`vj-q__ops${hecha ? "" : cortas ? " es-dos" : p.opciones.every((o) => o.length <= 30) ? " es-medias" : ""}`}>
         {opciones.map(({ o, i, bien }) => (
-          <button key={o + i} type="button" className={hecha ? (bien ? "es-bien" : "es-mal") : ""} disabled={hecha} onClick={() => onResponder(o)}>
+          <button key={o + i} type="button" style={{ "--i": i }} className={hecha ? (bien ? "es-bien" : "es-mal") : ""} disabled={hecha} onClick={() => onResponder(o)}>
             <i aria-hidden="true">{hecha ? bien ? <CheckIcon size={20} /> : <XIcon size={20} /> : "ABCD"[i]}</i>
             <span>{o}</span>
           </button>
@@ -48,20 +50,23 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
         </div>
       )}
     </section>
+    <i className="vj-rodillo es-arriba" aria-hidden="true" /><i className="vj-rodillo es-abajo" aria-hidden="true" />
+    {ok && hecha && <b className="vj-cuno" translate="no" aria-hidden="true">对</b>}
+    </div>
   );
 }
 
 const DICE = {
-  piensa: ["El Rey Mono piensa…", "美猴王在思考……", "serio"],
+  piensa: ["piensa…", "在思考……", "serio"],
   acierta: ["«¡Esta me la sé!»", "“这题我会！”", "poder"],
   falla: ["«Uy… no me acuerdo»", "“哎呀……我忘了”", "guino"],
 };
-export function MonoPiensa({ mono }) {
-  const [es, zh, pose] = DICE[mono.fase];
+export function MonoPiensa({ mono, color }) {
+  const [es, zh, pose] = DICE[mono.fase], h = HEROES[color], piensa = mono.fase === "piensa";
   return (
     <section className={`vj-mono es-${mono.fase}`} role="status">
-      <img src={`./mono/${pose}.webp`} alt="" />
-      <p>{es}<span>{zh}</span></p>
+      <img src={imagen(color, pose)} alt="" />
+      <p>{piensa && `${h.el} `}{es}<span>{piensa && h.zh}{zh}</span></p>
     </section>
   );
 }
@@ -73,11 +78,11 @@ function Palabra({ es, zh }) {
 export function Final({ f, jugadores, onOtra, onUnidad, onSalir }) {
   const titulo = React.useRef(null);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
-  const [es, zh] = f.ganaHumano ? [f.contra ? "¡Has llegado al Templo del Oeste!" : `¡${f.ganador.nombre} llega al Templo del Oeste!`, "到达西天，取得真经！"] : [f.faltaron === 1 ? "Te faltó 1 casilla" : `Te faltaron ${f.faltaron} casillas`, `美猴王先到了，你只差${f.faltaron}格！`];
+  const [es, zh] = f.ganaHumano ? [f.contra ? "¡Has llegado al Templo del Oeste!" : `¡${f.ganador.nombre} llega al Templo del Oeste!`, "到达西天，取得真经！"] : [f.faltaron === 1 ? "Te faltó 1 casilla" : `Te faltaron ${f.faltaron} casillas`, `${HEROES[f.ganador.color]?.zh || "对手"}先到了，你只差${f.faltaron}格！`];
   return (
     <section className={`vj-final${f.ganaHumano ? " es-gana" : ""}`} aria-label="Final · 结束">
       <div className="vj-final__cabeza">
-        <img src={`./mono/${f.ganaHumano ? "trofeo" : "guino"}.webp`} alt="" />
+        <img src={imagen(f.ganador.color, f.ganaHumano ? "trofeo" : "guino")} alt="" />
         <h2 ref={titulo} tabIndex={-1}>{es}<span>{zh}</span></h2>
       </div>
       {!f.contra && <ol className="vj-final__podio">{[...jugadores].sort((a, b) => b.pos - a.pos).map((j) => <li key={j.id}><span className={`vj-punto es-${j.color}`} />{j.nombre}<b>{j.pos >= META ? "Templo · 终点" : j.pos}</b></li>)}</ol>}

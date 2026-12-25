@@ -180,7 +180,7 @@
    {
     "quien": "Señora",
     "genero": "f",
-    "es": "Tenga. ¿Me da un bolsa, por favor?",
+    "es": "Tenga. ¿Me da una bolsa, por favor?",
     "zh": "给你。请给我一个袋子好吗？",
     "audio": "audio/acentos/a2-mx-8.mp3"
    },
@@ -689,7 +689,7 @@
    {
     "quien": "Marta",
     "genero": "f",
-    "es": "¿Ya has terminado de installarte en el piso nuevo?",
+    "es": "¿Ya has terminado de instalarte en el piso nuevo?",
     "zh": "你已经在新公寓安顿好了吗？",
     "audio": "audio/acentos/b2-es-0.mp3"
    },
