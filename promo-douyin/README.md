@@ -48,3 +48,8 @@ Trabajo por escenas (recomendado para iterar): `sh herramientas/escena.sh <id_se
 - Un solo QR (WeChat) + URL + precio ¥39 en el cierre.
 - Al publicar en Douyin: activar la etiqueta «内容由AI生成» (voz sintética y serie generada).
 - Enseñar las escenas por partes para su aprobación antes del render completo.
+
+## Versión 2 (tableta 3D y secuencias de cine)
+- Entregado en `salida/`: `promo-wukong-v2.mp4` (1080×1920, 99 s), `portada-v2.jpg`, `texto-douyin-v2.md`, `sonido-sin-musica-v2.m4a` (voz y efectos).
+- Código en `v2/` (ver `v2/ESTADO.md`). Orden: `herramientas/grabar.cjs` (graba la web) → `herramientas/film.py` (secuencias de cine en vertical) → `audio/musica.py` y `audio/mezcla.py` → `herramientas/render.cjs fotogramas-r 0 99.375 4` → `herramientas/monta.sh fotogramas-r salida salida`.
+- El dueño no quiere: versión corta, dragón modelado a mano, cambios de figura del mono ni la carrera real del kart (solo su tráiler).
