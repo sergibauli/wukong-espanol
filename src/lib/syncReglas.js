@@ -32,7 +32,7 @@ export const REGLAS = [
   // Récords de juegos: en Escape y Mahjong gana el menor tiempo; en el resto, la puntuación más alta
   { re: /^dele_(escape|mahjong_[\w-]+)_record_[\w-]+$/, tipo: "min" },
   { re: /^dele_[a-z]+_record_[\w-]+$/, tipo: "max" },
-  { re: /^(ahorcado_best|apalabrados_best|scramble_best|kahoot_beststreak)$/, tipo: "max" },
+  { re: /^(tornillos_best|tornillos_nivel|ahorcado_best|apalabrados_best|scramble_best|kahoot_beststreak)$/, tipo: "max" },
   // Último valor gana: indicadores y textos del alumno
   { re: /^(ai-espanol:onboarded|ai-espanol:tutor-level|dele_mahjong_tutorial_visto|dele_pizarra_notes)$/, tipo: "lww" },
   { re: /^dele_clase_actual_\d+$/, tipo: "lww" },

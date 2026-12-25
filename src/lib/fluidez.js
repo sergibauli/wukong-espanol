@@ -12,6 +12,7 @@ const PAGINAS = [
   [/^\/juegos\/ruleta/, () => import("../pages/juegos/RuletaPage.jsx")],
   [/^\/juegos\/ahorcado/, () => import("../pages/juegos/AhorcadoPage.jsx")],
   [/^\/juegos\/memory/, () => import("../pages/juegos/MemoryPage.jsx")],
+  [/^\/juegos\/tornillos/, () => import("../pages/juegos/TornillosPage.jsx")],
   [/^\/juegos\/sopa/, () => import("../pages/juegos/SopaPage.jsx")],
   [/^\/juegos\/scramble/, () => import("../pages/juegos/ScramblePage.jsx")],
   [/^\/juegos\/(palacio-palabras|apalabrados)/, () => import("../pages/juegos/PalacioPalabrasPage.jsx")],

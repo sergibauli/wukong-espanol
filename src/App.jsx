@@ -38,6 +38,7 @@ const RuletaPage = perezosa(() => import("./pages/juegos/RuletaPage.jsx"));
 const AhorcadoPage = perezosa(() => import("./pages/juegos/AhorcadoPage.jsx"));
 const MemoryPage = perezosa(() => import("./pages/juegos/MemoryPage.jsx"));
 const SopaPage = perezosa(() => import("./pages/juegos/SopaPage.jsx"));
+const TornillosPage = perezosa(() => import("./pages/juegos/TornillosPage.jsx"));
 const ScramblePage = perezosa(() => import("./pages/juegos/ScramblePage.jsx"));
 const ConsejosPage = perezosa(() => import("./pages/ConsejosPage.jsx"));
 const GramaticaPage = perezosa(() => import("./pages/GramaticaPage.jsx"));
@@ -454,6 +455,7 @@ function AppRoutes() {
               </RequireAuth>
             }
           />
+          <Route path="/juegos/tornillos" element={<RequireAuth><PageTransition><TornillosPage /></PageTransition></RequireAuth>} />
           <Route path="/juegos/dragon-jade" element={<RequireAuth><DragonJadePage /></RequireAuth>} />
           <Route path="/juegos/escape-palacio" element={<Navigate to="/juegos/turbo-kart" replace />} />
           <Route path="/juegos/fichas-palacio" element={<RequireAuth><MahjongPage /></RequireAuth>} />

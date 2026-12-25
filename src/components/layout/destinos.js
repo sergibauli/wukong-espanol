@@ -60,6 +60,7 @@ const JUEGOS = [
   ["ruleta", "Ruleta de Palabras", "单词轮盘"],
   ["ahorcado", "Ahorcado", "猜词游戏"],
   ["sopa", "Sopa de Letras", "字母寻词"],
+  ["tornillos", "Tornillos", "拧螺丝"],
   ["scramble", "Palabra Desordenada", "单词重组"],
   ["memory", "Memory Match", "记忆配对"],
   ["palacio-palabras", "Palacio de las palabras", "字母宫殿"],

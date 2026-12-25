@@ -14,6 +14,7 @@ import {
   LayersIcon,
   SpadeIcon,
   BrushIcon,
+  WrenchIcon,
   CircleDotIcon,
   CarIcon,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import { JuegosConsola } from "../../components/herramientas/JuegosConsola.jsx";
 // `gradient` e `icon` los usa también la pestaña de juegos de cada unidad (UnitPage).
 export const READY_GAMES = new Set([
   "/juegos/kahoot",
+  "/juegos/tornillos",
   "/juegos/memory",
   "/juegos/ruleta",
   "/juegos/uno",
@@ -84,6 +86,22 @@ const JUEGOS = [
     minutos: 5,
     jugadores: "1",
     path: "/juegos/kahoot",
+  },
+  {
+    id: "tornillos",
+    name: "Tornillos",
+    nameCn: "拧螺丝",
+    desc: "Saca los tornillos, forma las palabras sílaba a sílaba y abre la puerta.",
+    descCn: "拧下螺丝，用音节拼出单词，打开大门。",
+    icon: WrenchIcon,
+    sello: "拧",
+    tono: "jade",
+    category: "letras",
+    habilidad: { es: "Sílabas", zh: "音节" },
+    nivel: 2,
+    minutos: 5,
+    jugadores: "1",
+    path: "/juegos/tornillos",
   },
   {
     id: "ruleta",
