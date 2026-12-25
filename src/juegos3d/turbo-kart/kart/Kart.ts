@@ -91,6 +91,12 @@ const _query: SurfaceQuery = {
   center: new THREE.Vector3(),
 };
 
+/** Nitro al estilo PopKart: derrapar llena la barra, se guardan hasta dos y se sueltan a voluntad. */
+const MAX_NITROS = 2;
+const NITRO_CARGA = 0.48; // por segundo de derrape
+const NITRO_FUERZA = 0.5;
+const NITRO_DURACION = 2.2;
+
 function approachZero(v: number, step: number): number {
   if (v > 0) return Math.max(0, v - step);
   if (v < 0) return Math.min(0, v + step);
@@ -159,6 +165,8 @@ export class Kart implements IKart {
       driftDirection: 0,
       driftCharge: 0,
       driftStage: 0,
+      nitroCarga: 0,
+      nitros: 0,
       isBoosting: false,
       boostTimer: 0,
       boostStrength: 0,
@@ -205,6 +213,7 @@ export class Kart implements IKart {
     i.brake = clamp01(input.brake);
     i.steer = clamp(input.steer, -1, 1);
     i.drift = input.drift;
+    i.nitro = input.nitro;
     i.useItem = input.useItem;
     i.useItemHeld = input.useItemHeld;
     i.lookBack = input.lookBack;
@@ -724,6 +733,12 @@ export class Kart implements IKart {
     const driftPressed = driftHeld && !this.prevDriftHeld;
     this.prevDriftHeld = driftHeld;
 
+    // Nitro guardado: se suelta cuando se quiera, también en pleno derrape
+    if (inp.nitro && canControl && s.nitros > 0 && !(s.isBoosting && s.boostStrength >= NITRO_FUERZA && s.boostTimer > NITRO_DURACION - 0.4)) {
+      s.nitros--;
+      this.applyBoost(NITRO_FUERZA, NITRO_DURACION, 'deposito');
+    }
+
     if (s.isHopping) this.hopTimer += dt;
 
     if (driftPressed && !s.isAirborne && Math.abs(s.speed) > 0.3 * base) {
@@ -745,6 +760,14 @@ export class Kart implements IKart {
     } else if (!s.isAirborne) {
       const inward = clamp01(inp.steer * s.driftDirection);
       this.absCharge += (0.55 + 0.6 * s.character.stats.miniTurbo) * (0.6 + 0.8 * inward) * dt;
+      if (s.nitros < MAX_NITROS) {
+        s.nitroCarga += NITRO_CARGA * (0.8 + 0.4 * s.character.stats.miniTurbo) * (0.6 + 0.6 * inward) * dt;
+        if (s.nitroCarga >= 1) {
+          s.nitros++;
+          s.nitroCarga = s.nitros < MAX_NITROS ? s.nitroCarga - 1 : 0;
+          events.emit('kart:nitroListo', { kartId: s.id, total: s.nitros });
+        }
+      }
       let stage: 0 | 1 | 2 | 3 = 0;
       if (this.absCharge >= DRIFT_STAGE_THRESHOLDS[2]) stage = 3;
       else if (this.absCharge >= DRIFT_STAGE_THRESHOLDS[1]) stage = 2;

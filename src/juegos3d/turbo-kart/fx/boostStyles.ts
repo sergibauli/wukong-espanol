@@ -55,6 +55,7 @@ export function boostTier(source: BoostSource, strength: number, duration: numbe
   switch (source) {
     case 'drift':
       return duration >= 1.6 ? TIER_ULTRA : duration >= 1.0 ? TIER_SUPER : TIER_MINI;
+    case 'deposito':
     case 'nitro':
       return TIER_SUPER;
     case 'golden':

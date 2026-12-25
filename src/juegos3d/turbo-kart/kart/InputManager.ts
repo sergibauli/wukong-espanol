@@ -12,6 +12,7 @@ const KEY_LEFT = ['KeyA', 'ArrowLeft'];
 const KEY_RIGHT = ['KeyD', 'ArrowRight'];
 const KEY_DRIFT = ['Space', 'ShiftLeft', 'ShiftRight'];
 const KEY_ITEM = ['KeyE', 'ControlLeft', 'ControlRight', 'Enter', 'NumpadEnter'];
+const KEY_NITRO = ['KeyF', 'KeyX', 'KeyN'];
 const KEY_LOOKBACK = ['KeyQ'];
 const KEY_PAUSE = ['Escape', 'KeyP'];
 const KEY_BACK = ['Escape', 'KeyP', 'Backspace'];
@@ -60,6 +61,8 @@ export interface TouchInput {
   /** Set true on press; consumed (edge) by the next update(). */
   itemPressed: boolean;
   itemHeld: boolean;
+  /** Como itemPressed, para el nitro. */
+  nitroPressed: boolean;
   pausePressed: boolean;
 }
 
@@ -71,6 +74,7 @@ export class InputManager {
     drift: false,
     itemPressed: false,
     itemHeld: false,
+    nitroPressed: false,
     pausePressed: false,
   };
   private readonly state: InputState = createEmptyInput();
@@ -158,6 +162,8 @@ export class InputManager {
 
     s.useItem = this.anyPressed(KEY_ITEM) || padEdge(PAD_X) || padEdge(PAD_LB) || tc.itemPressed;
     s.pause = this.anyPressed(KEY_PAUSE) || padEdge(PAD_START) || tc.pausePressed;
+    s.nitro = this.anyPressed(KEY_NITRO) || padEdge(PAD_B) || tc.nitroPressed;
+    tc.nitroPressed = false;
     tc.itemPressed = false;
     tc.pausePressed = false;
     s.confirm = this.anyPressed(KEY_CONFIRM) || padEdge(PAD_A);

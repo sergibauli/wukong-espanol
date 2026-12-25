@@ -465,6 +465,7 @@ export class Game {
     const r = this.race;
     if (!r) return;
     if (input.useItem) this.pendingUseItem = true;
+    if (input.nitro) this.pendingNitro = true;
     this.accumulator += dt;
     let steps = 0;
     while (this.accumulator >= FIXED_DT && steps < this.maxSteps) {
@@ -491,6 +492,8 @@ export class Game {
       p.brake = input.brake;
       p.steer = input.steer;
       p.drift = input.drift;
+      p.nitro = this.pendingNitro;
+      this.pendingNitro = false;
       p.useItem = useItem;
       p.useItemHeld = input.useItemHeld;
       p.lookBack = input.lookBack;
@@ -552,6 +555,7 @@ export class Game {
     this.updateSun(r, player);
     this.particles.update(dt, r.karts, this.camera);
     this.audio.update(dt, r.karts, player.state.id, this.camera);
+    this.touchControls?.nitro(player.state.nitroCarga, player.state.nitros);
     r.hud.update(dt, player, r.karts, r.raceManager.raceTime, r.raceManager.totalLaps);
     this.updatePostFxFeel(dt, player);
 
@@ -1156,6 +1160,7 @@ export class Game {
       const dst = r.entradasEstado[j];
       Object.assign(dst, e);
       if (e.useItem) r.usoPendiente[j] = true;
+      if (e.nitro) this.nitroPendiente[j] = true;
       if (e.pause && j > 0) pausa = true;
     }
     return pausa;
@@ -1169,6 +1174,8 @@ export class Game {
     p.brake = src.brake;
     p.steer = src.steer;
     p.drift = src.drift;
+    p.nitro = !!this.nitroPendiente[j];
+    this.nitroPendiente[j] = false;
     p.useItem = r.usoPendiente[j];
     p.useItemHeld = src.useItemHeld;
     p.lookBack = src.lookBack;
@@ -1176,6 +1183,8 @@ export class Game {
     kart.setInput(p);
   }
   private readonly jugadorInput: InputState[] = [];
+  private readonly nitroPendiente: boolean[] = [];
+  private pendingNitro = false;
 
   /** Rectángulos (x, y, w, h) de cada vista, en píxeles CSS, origen abajo-izquierda (WebGL). */
   private rectangulos(n: number, w: number, h: number): [number, number, number, number][] {

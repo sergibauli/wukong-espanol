@@ -620,3 +620,51 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- nitro al estilo PopKart: dos botellas y barra que se llena derrapando */
+.tkr .hud .wk-nitros {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: -34px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.tkr .hud .wk-nitro {
+  width: 30px;
+  transition: transform 0.25s cubic-bezier(0.3, 1.7, 0.5, 1), filter 0.25s;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
+}
+.tkr .hud .wk-nitro svg { display: block; width: 100%; }
+.tkr .hud .wk-nitro .c { fill: rgba(20, 10, 14, 0.72); stroke: #c9a24a; stroke-width: 1.8; }
+.tkr .hud .wk-nitro .b { fill: rgba(255, 255, 255, 0.14); }
+.tkr .hud .wk-nitro .r { fill: rgba(255, 233, 168, 0.35); }
+.tkr .hud .wk-nitros:not([data-n='0']) .wk-nitro:first-child,
+.tkr .hud .wk-nitros[data-n='2'] .wk-nitro {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 9px #35c8ff) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
+}
+.tkr .hud .wk-nitros:not([data-n='0']) .wk-nitro:first-child .c,
+.tkr .hud .wk-nitros[data-n='2'] .wk-nitro .c { fill: #0f86d8; stroke: #ffe08a; }
+.tkr .hud .wk-nitros:not([data-n='0']) .wk-nitro:first-child .b,
+.tkr .hud .wk-nitros[data-n='2'] .wk-nitro .b { fill: rgba(255, 255, 255, 0.55); }
+.tkr .hud .wk-nitros:not([data-n='0']) .wk-nitro:first-child .r,
+.tkr .hud .wk-nitros[data-n='2'] .wk-nitro .r { fill: #fff3a8; }
+.tkr .hud .wk-nitro-tecla {
+  order: -1;
+  min-width: 24px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: #fff3d0;
+  color: #4a0a10;
+  font: 900 14px/1 var(--body, system-ui);
+  text-align: center;
+  box-shadow: 0 3px 0 #b98a34;
+  opacity: 0;
+}
+.tkr .hud .wk-nitros:not([data-n='0']) .wk-nitro-tecla { opacity: 1; }
+.tkr .hud .wk-turbo-marcas { display: none; }
+.tkr .hud:not(.boosting) .wk-vel .wk-turbo-fill { background: linear-gradient(90deg, #0b5bd0, #23b4ff 60%, #d5f6ff); box-shadow: 0 0 10px #23b4ff; }
+.tkr #ui.tactil .hud:not(.wk-split-hud) .wk-nitros,
+.tkr .wk-split-hud .wk-nitro-tecla { display: none; }
+.tkr .wk-split-hud .wk-nitro { width: 20px; }

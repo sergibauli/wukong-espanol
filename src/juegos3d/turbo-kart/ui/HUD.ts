@@ -52,6 +52,9 @@ let secuenciaHud = 0;
 const ROULETTE_FALLBACK_INTERVAL = 0.09;
 const SPEED_MAX_KMH = BASE_TOP_SPEED * 3.6 * 1.7;
 
+const BOTELLA =
+  '<svg viewBox="0 0 24 40" aria-hidden="true"><path class="c" d="M9 3h6v5c4 1.5 6 4.5 6 9v15c0 3-2 5-5 5H8c-3 0-5-2-5-5V17c0-4.5 2-7.5 6-9z"/><path class="b" d="M7 17c0-2.5 1-4 3-5v22H9c-1.3 0-2-.8-2-2z"/><path class="r" d="M13.5 15 9.5 24h3l-1.5 8 5.5-10h-3.300l2.300-7z"/></svg>';
+
 interface TimedNode {
   node: HTMLElement;
   ttl: number;
@@ -109,6 +112,8 @@ export class HUD {
   private readonly aguja: HTMLElement;
   private agujaAng = -120;
   private turboValue = -1;
+  private readonly nitrosNode: HTMLElement;
+  private nitrosVistos = -1;
   private boostGlowApplied = -1;
 
   constructor(
@@ -156,11 +161,13 @@ export class HUD {
     this.aguja = el('div', 'wk-aguja', undefined, speedWrap);
     const turbo = el('div', 'wk-turbo', undefined, speedWrap);
     const etq = el('span', 'wk-turbo-etq', undefined, turbo);
-    el('span', 'wk-turbo-txt', 'TURBO · 加速', etq);
-    el('span', 'wk-turbo-on', '¡TURBO! · 加速中', etq);
+    el('span', 'wk-turbo-txt', 'NITRO · 氮气', etq);
+    el('span', 'wk-turbo-on', '¡NITRO! · 加速中', etq);
     const barra = el('div', 'wk-turbo-barra', undefined, turbo);
     this.turboFill = el('div', 'wk-turbo-fill', undefined, barra);
-    el('div', 'wk-turbo-marcas', undefined, barra);
+    this.nitrosNode = el('div', 'wk-nitros', undefined, speedWrap);
+    for (let i = 0; i < 2; i++) el('span', 'wk-nitro', undefined, this.nitrosNode).innerHTML = BOTELLA;
+    el('kbd', 'wk-nitro-tecla', 'F', this.nitrosNode);
     this.speedWrap = speedWrap;
 
     // Bottom-right: minimap
@@ -276,9 +283,13 @@ export class HUD {
     // Wukong: barra de turbo (carga del derrape o turbo activo).
     const turboV = s.isBoosting
       ? Math.min(1, 0.35 + s.boostTimer / 1.5)
-      : s.isDrifting
-        ? Math.min(1, (s.driftStage + s.driftCharge) / 3)
-        : 0;
+      : s.nitros >= 2
+        ? 1
+        : s.nitroCarga;
+    if (s.nitros !== this.nitrosVistos) {
+      this.nitrosVistos = s.nitros;
+      this.nitrosNode.dataset.n = String(s.nitros);
+    }
     if (Math.abs(turboV - this.turboValue) > 0.01) {
       this.turboValue = turboV;
       this.turboFill.style.transform = `scaleX(${turboV.toFixed(3)})`;

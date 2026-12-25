@@ -255,6 +255,45 @@
   color: #3a1a00;
 }
 
+/* Nitro: anillo que se llena al derrapar; encendido cuando hay alguno guardado */
+.tkr .wk-tactil-v2 .wk-tactil-btn.nitro {
+  left: 104px;
+  bottom: -4px;
+  width: 66px;
+  height: 66px;
+  border: 0;
+  color: #cfeeff;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(8, 30, 60, 0.9) 0 57%, transparent 58%),
+    conic-gradient(#35c8ff var(--carga, 0%), rgba(8, 20, 40, 0.6) 0);
+  box-shadow: 0 0 0 2px #e6b54a, 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+.tkr .wk-tactil-v2 .wk-tactil-btn.nitro .wk-tactil-glifo { font-size: 20px; }
+.tkr .wk-tactil-v2 .wk-tactil-btn.nitro .wk-tactil-etq { font-size: 9px; }
+.tkr .wk-tactil-v2 .wk-tactil-btn.nitro .wk-tactil-etq-zh { display: none; }
+.tkr .wk-tactil-v2 .wk-tactil-btn.nitro:not([data-n='0']) {
+  opacity: 1;
+  color: #fff;
+  background:
+    radial-gradient(circle at 40% 30%, #6fe0ff 0, #0f86d8 40%, #0a3f8c 57%, transparent 58%),
+    conic-gradient(#ffe08a var(--carga, 0%), rgba(8, 20, 40, 0.7) 0);
+  box-shadow: 0 0 0 2px #ffe08a, 0 0 22px #35c8ff;
+}
+.tkr .wk-tactil-v2 .wk-tactil-btn.nitro::after {
+  content: attr(data-n);
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #b3261e;
+  color: #fff;
+  font: 900 13px/22px var(--body, system-ui);
+  box-shadow: 0 0 0 2px #ffe08a;
+}
+.tkr .wk-tactil-v2 .wk-tactil-btn.nitro[data-n='0']::after { display: none; }
+
 .tkr .wk-tactil-v2 .wk-tactil-btn.pulsado {
   opacity: 1;
   transform: scale(0.92);
@@ -377,9 +416,15 @@
   }
   .tkr .wk-tactil-v2 .wk-tactil-btn.objeto {
     left: 94px;
-    bottom: 58px;
+    bottom: 66px;
     width: 60px;
     height: 60px;
+  }
+  .tkr .wk-tactil-v2 .wk-tactil-btn.nitro {
+    left: 94px;
+    bottom: -6px;
+    width: 62px;
+    height: 62px;
   }
   /* AUTO y pausa a la derecha del botón de derrape, en la misma franja baja */
   .tkr .wk-tactil-v2 .wk-tactil-arriba {

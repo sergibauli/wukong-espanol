@@ -16,7 +16,7 @@ import type { TouchInput } from '../kart/InputManager';
 import { events } from '../core/events';
 import { el } from './dom';
 
-type Clave = 'derrape' | 'objeto';
+type Clave = 'derrape' | 'objeto' | 'nitro';
 
 /** Fracción del radio en la que el mando no hace nada. */
 const ZONA_MUERTA = 0.14;
@@ -74,6 +74,17 @@ export class TouchControls {
   private ultimoEstadoFreno = false;
   private readonly offEventos: (() => void)[] = [];
   private ultimaVibracion = 0;
+  private readonly btnNitro: HTMLElement;
+  private nitroPintado = '';
+
+  /** Anillo de carga y nitros guardados en el botón. */
+  nitro(carga: number, n: number): void {
+    const v = `${n}|${Math.round((n >= 2 ? 1 : carga) * 50) * 2}`;
+    if (v === this.nitroPintado) return;
+    this.nitroPintado = v;
+    this.btnNitro.dataset.n = String(n);
+    this.btnNitro.style.setProperty('--carga', `${v.split('|')[1]}%`);
+  }
 
   constructor(
     parent: HTMLElement,
@@ -86,6 +97,9 @@ export class TouchControls {
     const izq = el('div', 'wk-tactil-izq', undefined, this.root);
     this.boton(izq, 'derrape', '漂', 'Derrape · 漂移');
     this.boton(izq, 'objeto', '宝', 'Objeto · 道具');
+    this.boton(izq, 'nitro', '氮', 'Nitro · 氮气');
+    this.btnNitro = izq.querySelector('.nitro') as HTMLElement;
+    this.btnNitro.dataset.n = '0';
 
     // Pulgar derecho: zona del joystick.
     this.zona = el('div', 'wk-joy-zona', undefined, this.root);
@@ -143,6 +157,9 @@ export class TouchControls {
       events.on('kart:boost', (e) => {
         if (e.kartId === KART_JUGADOR && e.source !== 'start') this.vibrar(26);
       }),
+      events.on('kart:nitroListo', (e) => {
+        if (e.kartId === KART_JUGADOR) this.vibrar([20, 50, 20]);
+      }),
     );
   }
 
@@ -173,6 +190,7 @@ export class TouchControls {
       this.activos.get(clave)?.add(e.pointerId);
       b.classList.add('pulsado');
       if (clave === 'objeto') this.touch.itemPressed = true;
+      if (clave === 'nitro') this.touch.nitroPressed = true;
       this.sync();
     };
     const up = (e: PointerEvent): void => {
