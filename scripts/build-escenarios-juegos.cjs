@@ -12,6 +12,7 @@ const ESCENARIOS = {
   ruleta: { fondo: [M + "a2-fondo.webp", 0.5, 0.3, 1.05], capas: [[M + "a2-cerca.webp", 0, 0, 1]] },
   ahorcado: { fondo: [R + "mundo/B1/cielo.webp", 0.5, 0.12, 1], capas: [[R + "mundo/B1/pueblo.webp", 0, 0.3, 1]] },
   sopa: { fondo: [M + "a1-fondo.webp", 0.5, 0.5, 1.05], capas: [[M + "a1-cerca.webp", 0, 0, 1]] },
+  tornillos: { fondo: [M + "a1-fondo.webp", 0.85, 0.35, 1.6] },
   scramble: { fondo: [R + "mundo/A2/cielo.webp", 0.5, 0.1, 1], capas: [[R + "mundo/A2/lejos.webp", 0, 0.36, 1], [R + "mundo/A2/ciudad.webp", 0, 0.36, 1], [R + "mundo/A2/dunas.webp", 0, 0.62, 1]] },
   memory: { fondo: [R + "mundo/B1/cielo.webp", 0.5, 0.2, 1], capas: [[R + "mundo/B1/bund.webp", -0.1, 0.14, 1.2]] },
   "palacio-palabras": { fondo: [R + "mundo/A1/cielo.webp", 0.5, 0.05, 1], capas: [[R + "mundo/A1/cordillera.webp", 0, 0.1, 1], [R + "mundo/A1/ciudad.webp", 0, 0.32, 1]] },
