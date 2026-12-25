@@ -211,7 +211,7 @@ q = e0(24); entra(q, .8); Q(brillo(9, 84), q + .35, .5); Q(caja_madera(1500), q 
 Q(caja_madera(1500), q + 7.7, .9); Q(brillo(12, 88), q + 7.75, .7); [Q(cuerda([79, 84, 88, 91][j], .8), q + 7.8 + j * .1, .6) for j in range(4)]; Q(caja_madera(1500), q + 9.6, .9); Q(soplo(.5, .5, 300, 5000), q + 9.6, .7)
 [Q(caja_madera(700 + 90 * j), q + d, .9, .3) for j, d in enumerate((10.95, 11.2, 11.38, 11.5))]; SALTOS = [13.29, 13.69, 14.04, 14.43, 14.83]  # segundos de cada salto del mono dentro de la escena
 for j, d in enumerate(SALTOS): Q(taiko(80 + 8 * j, .7), q + d, .5); Q(cuerda([72, 76, 79, 84, 88, 91][j % 6], 1.), q + d, .6, .3 * (-1) ** j)
-Q(soplo(.8, .7, 240, 7000), q + 18.1, .9); Q(impacto(1.1), q + 18.6, .9); Q(gong(74, 4.), q + 18.6, .7); Q(brillo(14, 81), q + 18.7, .7)
+Q(soplo(.8, .7, 240, 7000), q + 18.1, .9); Q(impacto(1.1), q + 18.6, .9); Q(gong(74, 4.), q + 18.6, .7); Q(brillo(14, 81), q + 18.7, .7); Q(soplo(2.2, .6, 200, 5200), q + 18.8, .6); Q(impacto(1.1), q + 21., 1.); Q(gong(84, 3.), q + 21., .7); Q(soplo(.5, .5, 260, 3600), q + 21.7, .6)
 q = e0(36); entra(q + 2.75, .8); Q(brillo(9, 84), q + 2.9, .5); entra(q + 5.9, .8); Q(gong(84, 3.), q + 6., .5)  # unidades: nieve y palacio
 for n, H in enumerate(((1.875, 3.75, 4.6875, 5.625), (2.344, 3.75, 5.156, 6.1), (2.344, 3.28, 5.156, 5.9))):  # los tres juegos estrella
     q = e0(40 + 4 * n); entra(q, .8); Q(soplo(.6, .7, 200, 6000), q + .4, .8); Q(impacto(.9), q + .86, .7); Q(soplo(.7, .6, 260, 5200), q + 6.75, .7)
