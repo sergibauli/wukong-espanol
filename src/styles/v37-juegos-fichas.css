@@ -1,0 +1,20 @@
+/* v37 · Fichas del palacio: el estanque de las carpas (pages/juegos/tablero/mahjong/estanque.js) */
+.fe-agua { position: fixed; inset: 0; z-index: 899; overflow: hidden; background: #1c7a74; }
+.fe-agua canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+.fe-agua.esta-lista canvas { opacity: 1; }
+.jt34.jt34-mahjong { background: none; }
+.jt34-mahjong .jt34-cab { background: linear-gradient(rgba(3, 30, 36, .82), rgba(3, 30, 36, .5)); border-bottom-color: rgba(190, 240, 225, .22); }
+.jt34-mahjong .jt34-dato, .jt34-mahjong .jt34-icono { background: rgba(2, 26, 32, .5); }
+.jt34-mahjong-mandos button { color: #14342f; background: linear-gradient(rgba(255, 255, 255, .95), rgba(226, 243, 236, .92)); box-shadow: inset 0 0 0 1px #fff, 0 4px 0 #2b7a5b, 0 10px 18px rgba(2, 30, 34, .35); }
+.jt34-mahjong-mandos button:hover:not(:disabled) { background: #fff; }
+.jt34-mahjong-mandos button:disabled { color: #48655f; background: rgba(222, 236, 230, .72); box-shadow: 0 4px 0 rgba(43, 122, 91, .5); }
+
+/* Entrada: el panel es un cristal oscuro sobre el agua */
+.jt34-mahjong-panel { border-radius: 24px 24px 0 0; padding-top: 16px; background: linear-gradient(rgba(4, 38, 46, .84), rgba(3, 28, 36, .92)); box-shadow: 0 0 0 1px rgba(190, 240, 225, .2), 0 -10px 40px rgba(0, 20, 26, .4); }
+.jt34-mahjong-panel h1 { color: #fff3d6; }
+.jt34-mahjong-opciones button { background: rgba(200, 245, 232, .09); box-shadow: inset 0 0 0 1px rgba(190, 240, 225, .2); }
+.jt34-mahjong-opciones button:hover { background: rgba(200, 245, 232, .17); }
+.jt34-mahjong-opciones [aria-checked="true"] { background: rgba(200, 245, 232, .22); box-shadow: inset 0 0 0 2px #f2c14e; }
+.jt34-mahjong-opciones button > span, .jt34-mahjong-lema span { color: #bfe3d8; }
+@media (min-width: 700px) and (orientation: landscape) { .jt34-mahjong-panel { align-self: center; margin-right: 20px; padding: 24px; border-radius: 24px; box-shadow: 0 0 0 1px rgba(190, 240, 225, .2), 0 24px 60px rgba(0, 20, 26, .5); } }
+@media (min-width: 700px) and (max-height: 500px) and (orientation: landscape) { .jt34-mahjong-panel { margin-right: 8px; padding: 8px 10px 12px; border-radius: 16px; } }

@@ -1,7 +1,7 @@
-// Fichas del palacio · 宫殿麻将 — solitario de fichas de hueso y jade apiladas en capas sobre una mesa de laca.
+// Fichas del palacio · 宫殿麻将 — solitario de fichas de hueso y jade que flotan, en capas, sobre el estanque de palacio.
 // Solo se cogen las fichas libres (nada encima y un lado despejado); se retiran por parejas formadas con el
-// contenido de la unidad (palabra ↔ traducción, pronombre ↔ verbo…) y cada pareja se funde en una pieza de jade.
-// Aquí vive la partida; la mesa, el visor, la entrada y las hojas están en tablero/mahjong/.
+// contenido de la unidad (palabra ↔ traducción, pronombre ↔ verbo…); cada pareja se funde en jade, se zambulle y nace una carpa.
+// Aquí vive la partida; el agua (estanque.js), las fichas (escenaMahjong.js), el visor, la entrada y las hojas están en tablero/mahjong/.
 import * as React from "react";
 import { useLocation, useNavigate } from "react-router";
 import { CircleHelpIcon, LightbulbIcon, RotateCcwIcon, ShuffleIcon, Undo2Icon } from "lucide-react";
@@ -20,7 +20,9 @@ import { letraLegible, medirMesa } from "./tablero/mahjong/medidasMesa.js";
 import { seLee } from "./tablero/mahjong/letraFicha.js";
 import { clac, sonarJade } from "./tablero/mahjong/sonidoFichas.js";
 import "../../styles/v13-juegos-b.css";
+import { EstanqueFondo } from "./tablero/mahjong/Estanque.jsx";
 import "../../styles/v34-juegos-tablero-mahjong.css";
+import "../../styles/v37-juegos-fichas.css";
 
 const CLAVE_DISP = "dele_mahjong_disposicion";
 const CLAVE_TUTORIAL = "dele_mahjong_tutorial_visto";
@@ -40,6 +42,7 @@ const GRAMATICA = new Set(["conj", "art", "qa", "rel"]);
 const CHOQUE = 380; // ms desde que se tocan las dos fichas hasta que se funden (ver FUSION en escenaMahjong.js)
 const formatoTiempo = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
+const PIEL = [0, 3, 1, 5, 4, 2]; // color de la carpa que nace con cada pareja
 const SIN_AYUDAS = { pistas: 0, barajadas: 0, deshechas: 0, errores: 0 };
 /** Tinta de la ficha: chino en rojo, gramática (artículo, pronombre, pregunta) en jade, español en tinta. */
 const conTono = (fichas) => fichas.map((f) => ({ ...f, tono: f.lang === "zh" ? "zh" : GRAMATICA.has(f.kind) && f.lado === "a" ? "jade" : "es" }));
@@ -135,7 +138,7 @@ function JuegoMahjong({ contenido }) {
   const [hechas, setHechas] = React.useState([]); // parejas retiradas, para el repaso final
   const [ultima, setUltima] = React.useState(null); // la recién hecha, para el visor
   const [ayuda, setAyuda] = React.useState(false);
-  const tablero = React.useRef(null);
+  const tablero = React.useRef(null), agua = React.useRef(null);
   const combo = React.useRef({ n: 0, t: 0 });
   const timers = React.useRef(new Set());
   const programar = React.useCallback((fn, ms) => {
@@ -187,6 +190,7 @@ function JuegoMahjong({ contenido }) {
     setInicio(t);
     setAhora(t);
     setFase("juego");
+    agua.current?.orden("vaciar");
   }, []);
 
   const nuevaPartida = React.useCallback((id) => {
@@ -414,6 +418,14 @@ function JuegoMahjong({ contenido }) {
   const alPulsar = React.useCallback((f) => pulsarUltimo.current(f), []);
   const sonido = React.useRef(soundEnabled);
   sonido.current = soundEnabled;
+  /** Lo que pasa en el agua: una pareja se zambulle y nace su carpa, o una ficha vuelve a salir. */
+  const alAgua = React.useCallback((que, x, y, n) => {
+    const a = agua.current;
+    if (!a) return;
+    if (que === "surgir") return a.orden("onda", x, y, n || 0.6);
+    a.orden("chapuzon", x, y, 1);
+    a.orden("sumarCarpa", { x, y, piel: PIEL[(n - 1) % PIEL.length], id: n });
+  }, []);
   const alPosar = React.useCallback((fuerza) => { sonido.current && clac(fuerza); }, []);
 
   if (import.meta.env.DEV) window.__mj = { jugadas: () => posibles.map(([a, b]) => [a.id, b.id]), vivas: vivas.length, fase, pulsar: (id) => pulsar(fichas.find((f) => f.id === id)), escena: () => tablero.current?.escena, fichas }; // solo pruebas locales
@@ -425,10 +437,13 @@ function JuegoMahjong({ contenido }) {
     setFase("inicio");
   };
 
+  const fondo = <EstanqueFondo key="agua" ref={agua} ambiente={dispId} reducido={reducido} />;
+
   // ---------- Pantalla de inicio ----------
   if (fase === "inicio")
     return (
       <>
+        {fondo}
         <EntradaMahjong
           unidad={etiquetaContenido(contenido)}
           elegida={dispId}
@@ -455,6 +470,7 @@ function JuegoMahjong({ contenido }) {
   ];
   return (
     <>
+      {fondo}
       <MarcoPartida
         titulo={partida.tutorial ? "Tutorial" : disp.es}
         tituloZh={estrecha ? (contenido.numero === "todas" ? "A1–B2" : etiquetaContenido(contenido)) : partida.tutorial ? "教程" : disp.zh}
@@ -470,7 +486,7 @@ function JuegoMahjong({ contenido }) {
         acciones={<BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setAyuda(true)}><CircleHelpIcon size={20} aria-hidden="true" /></BotonMarco>}
       >
         <div className={`jt34-mahjong-partida es-${modo}${partida.tutorial ? " es-tutorial" : ""}${fase === "final" ? " es-final" : ""}`}>
-          <TableroMahjong ref={tablero} partida={partida} ganadas={retiradas} fichas={fichas} libres={libresSet} elegida={sel} senaladas={senaladas} guia={guiaId} final={formada} hojaFinal={fase === "final"} modo={modo} reducido={reducido} alPulsar={alPulsar} alPosar={alPosar} />
+          <TableroMahjong ref={tablero} partida={partida} agua={agua} fichas={fichas} libres={libresSet} elegida={sel} senaladas={senaladas} guia={guiaId} final={formada} hojaFinal={fase === "final"} modo={modo} reducido={reducido} alPulsar={alPulsar} alPosar={alPosar} alAgua={alAgua} />
           <div className="jt34-mahjong-lado">
             <Visor ficha={seleccionada} pareja={ultima} mono={mono} fijo={partida.tutorial || formada} posibles={posibles.length} />
             {partida.tutorial && !formada && (
