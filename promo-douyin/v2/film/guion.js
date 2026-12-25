@@ -67,14 +67,14 @@ const CAMARA = [
   [[0, 1.5, 0.55, 0.62, 0.93], [1.1, 1.3, 0.55, 0.62, 0.93], [1.6, 1.13, 0.55, 0.5, 0.93], [3.75, 1.2, 0.55, 0.42, 0.93]],
   [[0, 1.5, 0.45, 0.62, 0.9], [1.6, 1.0, 0.5, 0.4, 0.9], [2.0, 1.2, 0.5, 0.3, 0.9], [3.3, 1.12, 0.5, 0.36, 0.9], [3.75, 1.0, 0.5, 0.4, 0.9], [4.4, 1.35, 0.52, 0.62, 0.9], [5.63, 1.2, 0.5, 0.6, 0.9]],
   [[0, 1.5, 0.5, 0.68, 0.9], [1.8, 1.0, 0.5, 0.4, 0.9], [2.1, 1.15, 0.5, 0.26, 0.9], [3.4, 1.1, 0.5, 0.3, 0.9], [3.75, 1.0, 0.5, 0.4, 0.9], [5.63, 1.1, 0.5, 0.5, 0.9]],
-  [[0, 1.5, 0.4, 0.5, 0.9], [1.9, 1.0, 0.5, 0.4, 0.9], [2.6, 1.25, 0.4, 0.62, 0.9], [4.0, 1.12, 0.5, 0.5, 0.9], [4.7, 1.0, 0.5, 0.4, 0.9], [7.5, 1.08, 0.5, 0.45, 0.9]],
+  [[0, 1.5, 0.4, 0.5, 0.9], [1.9, 1.0, 0.5, 0.4, 0.9], [2.6, 1.25, 0.4, 0.62, 0.9], [4.0, 1.12, 0.5, 0.5, 0.9], [4.7, 1.0, 0.5, 0.4, 0.9], [5.5, 1.0, 0.5, 0.4, 0.9], [6.2, 1.12, 0.5, 0.41, 0.9], [7.5, 2.1, 0.5, 0.41, 0.9]],
 ];
 const TOMAS = [
   [[0, 0], [1.9, 36], [2.6, 54], [3.5, 78], [3.9, 96], [4.6, 111], [5.8, 140], [6.0, 156], [6.35, 168], [7.5, 196]],
   [[0, 5], [1.1, 45], [1.4, 60], [2.2, 88], [3.75, 125]],
   [[0, 5], [1.5, 32], [3.5, 112], [3.75, 122], [4.7, 150], [5.63, 172]],
   [[0, 5], [1.7, 28], [3.5, 100], [3.75, 106], [5.63, 165]],
-  [[0, 5], [1.8, 30], [7.5, 119]],
+  [[0, 16], [1.8, 29], [2.8, 62], [2.9, 100], [3.7, 134], [3.75, 172], [4.7, 214], [4.8, 246], [5.9, 282], [7.5, 316]],
 ];
 export const ESCENAS = [
   // ───────── 1 · el problema: tormenta de apuntes ─────────
@@ -224,7 +224,7 @@ export const ESCENAS = [
       E.ve.forEach((o, i) => { o.visible = n === 1; const a = azar(i) * 6.283, z = ((azar(i + 5) * 60 + t * 90) % 70) - 45; o.position.set(Math.cos(a) * (6 + 3 * azar(i + 3)), Math.sin(a) * 10, z); o.rotation.set(Math.PI / 2, 0, 0); }); E.ch.u.uT.value = t; E.n.vive(t, 0.25, 3.15); E.f0.vive(t, 0.9, 3.15); E.t1.vive(t, 3.45, 5.25); E.k1.vive(t, 3.8, 5.25); E.t2.vive(t, 5.35, 7.5); E.k2.vive(t, 5.7, 7.5); E.t3.vive(t, 7.6, 9.78); E.k3.vive(t, 7.95, 9.78); E.t4.vive(-1, 8.08, 9.0); E.t5.vive(t, 9.9, 99); },
     marcos: (t) => [(t - 3.1) * 30, (t - 4.2) * 30, t * 20, porTramos([[5.3, 28], [5.85, 46], [5.95, 94], [6.35, 108], [7.55, 146]], t), Math.min(90, 50 + (t - 7.55) * 18), 10 + (t - 8.0) * 30] },
   // ───────── 12b · cuatro juegos, jugándose ─────────
-  { id: "jugando", ini: 56 * X + 3.2, fin: 72 * X + 3.2, mundo: "ciudad", clips: [["unonuevo", 234], ["ruletajuego", 126], ["desordenada", 290], ["ahorcado", 175], ["tornillos", 120]],
+  { id: "jugando", ini: 56 * X + 3.2, fin: 72 * X + 3.2, mundo: "ciudad", clips: [["unonuevo", 234], ["ruletajuego", 126], ["desordenada", 290], ["ahorcado", 175], ["tornillos", 322]],
     monta(E) { luces(E, LUZ.ORO, 1.3); E.pe = escenario(E); E.ch = pon(E, particulas("chispa", 260, { color: "#ffe49a", vel: 5 })); E.go = pon(E, particulas("chispa", 260, { color: "#c8f4ff", vel: 9 })); E.br = pon(E, particulas("brasa", 120, { color: "#ff9a4a", vel: 3 })); E.pt = pon(E, particulas("petalo", 60, { color: "#ffb3c4" })); E.on = ondas(E, "#ffe08a");
       E.k = [[["blue", "5", "abuelo"], ["green", "3", "tía"], ["yellow", "8", "cuñada"], ["red", "9", "tío"], ["green", "7", "hija"], ["yellow", "3", "nieta"], ["blue", "2", "pareja"]].map((x) => pon(E, carta(...x))), [..."PRIMA"].map((c) => pon(E, pieza(c))), [..."SUEGRO"].map((c) => pon(E, moneda(c))), [..."福喜春月花好"].map((c) => pon(E, farol(c))), [["pri", "#c4141f"], ["ma", "#128a4a"], ["tí", "#c4141f"], ["o", "#128a4a"], ["a", "#c4141f"], ["bue", "#1a56c4"], ["la", "#d89400"]].map((x) => pon(E, tornillo(...x)))];
       E.t = ["彩牌*大战*", "转盘*拼词*", "锦鲤*跃龙门*", "灯笼*之夜*", "拧螺丝*拼词*"].map((x) => titulo(E, x, { alto: 2.3, max: 9 })); E.f = ["四个世界，*出牌就学单词*", "看中文，*拼西语*", "字母排对，*鱼跃成龙*", "猜出单词，*点亮夜空*", "拆开机关，*打开宫门*"].map((x) => frase(E, x)); },
@@ -234,7 +234,7 @@ export const ESCENAS = [
       // piezas que cruzan la pantalla: tapan el cambio de juego y vuelven en cada golpe
       E.k.forEach((L, q) => L.forEach((o, i) => { o.visible = false; if (q !== n) return; const N = L.length, d = i % 2 ? 1 : -1, w = u - i * 0.05;
         const k = w / 1.15; if (k > 0 && k < 1) { const an = 0.6 + i * 6.283 / N, e = sal(k); o.visible = true; o.position.set(Math.cos(an) * (0.6 + e * 4.4) - 0.2, Math.sin(an) * (0.8 + e * 6.6) - 0.6, -2 + k * k * 17); o.rotation.set(Math.sin(k * 5 + i) * 0.5, (1 - e) * 5 * d + Math.sin(k * 4 + i) * 0.3, d * k * 0.9); o.scale.setScalar((0.35 + e * 0.55) * (1 - ent(tr(k, 0.86, 1)))); return; }
-        const h = G[G.length - 1], b = (u - h - i * 0.07) / (n === 3 ? 2.2 : 1.3); if (b <= 0 || b >= 1) return; o.visible = true;
+        const h = n === 4 ? G[1] : G[G.length - 1], b = (u - h - i * 0.07) / (n === 3 ? 2.2 : 1.3); if (b <= 0 || b >= 1) return; o.visible = true;
         if (n === 3) { o.position.set([-3.6, 3.2, -1.5, 3.9, -4.2, 1.4][i], -10 + b * 21, 1 + (i % 3) * 2.2); o.rotation.set(0, Math.sin(b * 5 + i) * 0.5, Math.sin(b * 6 + i) * 0.1); o.scale.setScalar(0.95); }
         else { const an = 0.35 + i * 6.283 / N, e = sal(b); o.position.set(Math.cos(an) * (0.8 + e * 4.2) - 0.2, 0.5 + Math.sin(an) * (0.8 + e * 6) - b * b * 2.5, 1 + e * 10); o.rotation.set(Math.sin(b * 5 + i) * 0.5, n === 4 ? Math.sin(b * 5) * 0.6 : b * 6.283 * d, n === 4 ? b * 9 * d : d * b * 0.8); o.scale.setScalar((0.3 + e * 0.55) * (1 - ent(tr(b, 0.82, 1)))); } }));
       E.on.forEach((o, i) => { const h = G[(i >> 1) % G.length], k = (u - h - (i % 2) * 0.12) / 0.75; o.visible = k > 0 && k < 1; o.position.set(-0.1, [1.5, 2.5, 0.5, -1, 0][n], 2); o.scale.setScalar(1 + sal(k) * 7.5); o.material.opacity = 0.7 * (1 - k); });
