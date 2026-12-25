@@ -250,7 +250,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
   }, []);
 
   /* ---------- dedo y ratón: tocar levanta, volver a tocar tira; o se agarra la carta y se lanza al disco ---------- */
-  const toque = React.useRef(null), soltada = React.useRef(0);
+  const toque = React.useRef(null), soltada = React.useRef(0), conDedo = React.useRef(false);
   const sitio = (e) => { const r = caja.current.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const cartaEn = (e) => {
     const { x, y } = sitio(e);
@@ -259,7 +259,10 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
   };
   const sobreMesa = (p) => p.y < d.mano.y - (d.bajo ? 4 : 18);
   const dedo = {
+    // El foco que el navegador da después de un toque elegiría la carta que acaba de ocupar ese hueco
+    onMouseDown: (e) => { if (conDedo.current) e.preventDefault(); },
     onPointerDown: (e) => {
+      conDedo.current = e.pointerType !== "mouse";
       if (e.button) return;
       const raton = e.pointerType === "mouse", c = cartaEn(e);
       if (!c) return;

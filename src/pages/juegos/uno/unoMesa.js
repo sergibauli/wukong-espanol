@@ -503,6 +503,7 @@ export class MesaUno {
       malla.rotation.x = -Math.PI / 2 + inc * ks;
       this.vida(malla, color, Math.min(1, t / total), bs <= 0 ? entre(sDe.e, sAire.e, ks) : entre(sAire.e, sFin.e, bs * bs));
       if (q >= 1) {
+        this.enVuelo.entera = true;
         this.posar();
         // La carta recupera su palabra poco a poco
         let ultimo = 1;
@@ -517,6 +518,7 @@ export class MesaUno {
     const v = this.enVuelo;
     if (!v) return;
     this.enVuelo = null;
+    if (!v.entera) this.ahuecar(v.pieza, 0); // vuelo cortado: la carta recupera su palabra ya
     v.soltar();
     this.alPosar?.();
     this.ultimoHueco = v.pieza;
