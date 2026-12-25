@@ -198,3 +198,5 @@
   .jp34-kq__gala { align-content: center; padding: 40px 16px 0 48%; background: linear-gradient(90deg, transparent 38%, rgba(20, 3, 34, 0.8) 60%); }
   .jp34-kq__gala b { font-size: 34px; }
 }
+/* barra de arriba: franja oscura para que el título se lea aunque pase un farol por detrás */
+.jp34-partida[data-juego="kahoot"] .jp34-hud { background: linear-gradient(180deg, rgba(23, 5, 38, 0.92) 55%, rgba(23, 5, 38, 0.72)); }
