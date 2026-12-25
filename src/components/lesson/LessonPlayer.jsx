@@ -115,6 +115,7 @@ export function LessonPlayer({ lesson, onClose }) {
     if (pos + 1 >= queue.length) finish();
     else setPos((p) => p + 1);
   };
+  const cerrarResultado = () => Date.now() - ultimoPaso.current > 600 && onClose(result);
   const saltar = () => {
     anotar("visto");
     setFeedback(null);
@@ -191,7 +192,7 @@ export function LessonPlayer({ lesson, onClose }) {
       const boton = e.target.closest?.("button");
       if (boton && raiz.current?.contains(boton) && !boton.classList.contains("un34-btn") && boton.getAttribute("aria-pressed") !== "true" && !boton.disabled) return;
       e.preventDefault();
-      if (result) onClose(result);
+      if (result) cerrarResultado();
       else if (feedback || TEACH.has(step.type)) next();
       else if (canCheck) check();
     };
@@ -302,7 +303,7 @@ export function LessonPlayer({ lesson, onClose }) {
             </p>
           )}
           {result ? (
-            <button type="button" className="un34-btn" onClick={() => onClose(result)}>
+            <button type="button" className="un34-btn" onClick={cerrarResultado}>
               Continuar · 继续
             </button>
           ) : outOfHearts ? (

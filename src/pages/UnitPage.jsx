@@ -148,7 +148,8 @@ function Unidad({ numero, meta }) {
         },
         { replace: true },
       );
-  }, [numero, clase]);
+    // también al volver a esta misma unidad desde el buscador o el menú, que llegan sin «clase»: sin ella no se abren las salas
+  }, [numero, clase, params.get("clase")]);
 
   React.useEffect(() => {
     window.addEventListener("progreso-clases", refrescar);

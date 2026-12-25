@@ -968,17 +968,17 @@ function IaComponent() {
   const nombreEntrega = modoExamen ? ["Entregar", "交卷"] : ["Corregir", "批改"];
   const anterior = { fin: !previa, onClick: () => previa && irAPregunta(previa.key) };
   // Un doble toque en «Siguiente» pasaba dos preguntas. Si entre los dos toques se ha contestado, el segundo es de verdad
-  const pasar = (key) => {
+  const frenado = (hacer) => () => {
     const { hora, respuestas } = ultimoPase.current;
     if (respuestas === j && Date.now() - hora < 300) return;
     ultimoPase.current = { hora: Date.now(), respuestas: j };
-    irAPregunta(key);
+    hacer();
   };
   const siguiente = proxima
-    ? { es: proxima.tarea === tareaActual?.num ? "Siguiente" : `Tarea ${proxima.tarea}`, zh: proxima.tarea === tareaActual?.num ? "下一题" : `任务${proxima.tarea}`, onClick: () => pasar(proxima.key) }
+    ? { es: proxima.tarea === tareaActual?.num ? "Siguiente" : `Tarea ${proxima.tarea}`, zh: proxima.tarea === tareaActual?.num ? "下一题" : `任务${proxima.tarea}`, onClick: frenado(() => irAPregunta(proxima.key)) }
     : corregida
-      ? { es: "Ver la nota", zh: "成绩", onClick: () => cambiarPrueba("claves") }
-      : { es: nombreEntrega[0], zh: nombreEntrega[1], onClick: () => entregar(numPrueba) };
+      ? { es: "Ver la nota", zh: "成绩", onClick: frenado(() => cambiarPrueba("claves")) }
+      : { es: nombreEntrega[0], zh: nombreEntrega[1], onClick: frenado(() => entregar(numPrueba)) };
   // El dorado es de «Siguiente»; con todo contestado y sin entregar, pasa a «Entregar / Corregir»
   const contestadas = todasPreguntas.filter((p) => j[p.key] !== undefined).length;
   const completa = todasPreguntas.length > 0 && contestadas === todasPreguntas.length && !corregida;

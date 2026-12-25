@@ -28,7 +28,7 @@ const BREVE = { vocabulario: ["Vocabulario", "词汇"], gramatica: ["Gramática"
 const cuenta = (exam) => (exam.lectura?.preguntas.length || 0) + exam.preguntas.length;
 
 export default function ExamGeneratorPage() {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const { role, createHomework } = useCampus();
   const [selected, setSelected] = React.useState(() => deNivel("A1").slice(0, 5));
   const [skills, setSkills] = React.useState(Object.keys(SKILLS));
@@ -50,9 +50,12 @@ export default function ExamGeneratorPage() {
   React.useEffect(() => { vivo.current = true; return () => { vivo.current = false; llegar.current?.(); }; }, []);
   const cerrarHoja = React.useCallback(() => setHoja(false), []);
 
+  // El enlace abre su examen una sola vez: ir y volver por el historial no lo carga otra vez encima de otro
+  const abierto = React.useRef(null);
   const shared = params.get("c");
   React.useEffect(() => {
-    if (!shared) return;
+    if (!shared || abierto.current === shared) return;
+    abierto.current = shared;
     const cfg = decodeExamConfig(shared);
     if (cfg?.modulos?.length) {
       setLoading(true);
@@ -172,7 +175,6 @@ export default function ExamGeneratorPage() {
     if (sinEntregar.current && !confirm("Si sales ahora, pierdes las respuestas de este examen. ¿Salir?\n现在退出，本次作答将不会保存。确定退出吗？")) return false;
     sinEntregar.current = 0;
     setExam(null);
-    if (shared) setParams({}, { replace: true });
     return true;
   };
   useCapaAtras(!!exam, salirDelExamen); // «atrás» del móvil avisa igual que «Salir»
@@ -209,7 +211,6 @@ export default function ExamGeneratorPage() {
             onFinish={(...datos) => ((sinEntregar.current = 0), onFinish(...datos))}
             onAvance={({ answers }) => (sinEntregar.current = Object.keys(answers).length)}
             onRestart={() => {
-              if (shared) setParams({});
               start({ modulos: exam.config.modulos, total: exam.config.total, minutos: exam.minutos, conLectura: exam.config.conLectura, skills: exam.config.skills });
             }}
           />
