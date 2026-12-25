@@ -11,14 +11,14 @@ import { useVoz } from "./useVoz.js";
 
 const RONDAS = 3, SON = { casa: "puerta", ropa: "salto" };
 // En el teléfono el mueble tiene que caber con sus botones: menos cajones por hoja, y más hojas
-const partir = (cuerpos, max) =>
+const partir = (cuerpos, topeDe) =>
   cuerpos.flatMap((c) => {
-    const n = Math.ceil(c.items.length / max), cada = Math.ceil(c.items.length / n);
+    const n = Math.ceil(c.items.length / topeDe(c)), cada = Math.ceil(c.items.length / n);
     return Array.from({ length: n }, (_, i) => ({ ...c, items: c.items.slice(i * cada, (i + 1) * cada) }));
   });
 export function ActoGabinete({ acto, brotar, titulo }) {
   const movil = useMovil(), bajito = useBajito(), tumbado = useTumbado();
-  const cuerpos = React.useMemo(() => partir(acto.cuerpos.map((c) => ({ ...c, lugar: escenarioDe(c.items) })), bajito ? 4 : movil ? 6 : 8), [acto, movil, bajito]);
+  const cuerpos = React.useMemo(() => partir(acto.cuerpos.map((c) => ({ ...c, lugar: escenarioDe(c.items) })), (c) => (bajito ? 4 : movil || (tumbado && c.lugar) ? 6 : 8)), [acto, movil, bajito, tumbado]);
   const [pagina, setQ] = React.useState(0);
   const q = Math.min(pagina, cuerpos.length - 1);
   const [abiertos, setAbiertos] = React.useState([]); // «cuerpo-cajón»
