@@ -50,7 +50,8 @@
 .un38g-abaco > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .un38g-varilla { position: absolute; top: 0; height: 100%; border-radius: 12px; cursor: grab; }
 .un38g-varilla:active { cursor: grabbing; }
-.un38g-varilla:focus-visible { outline: 3px solid #ffe08a; outline-offset: -2px; }
+.un34u .un38g-varilla:focus-visible { outline: none; box-shadow: none; }
+.un38g-varilla:focus-visible::before { content: ""; position: absolute; inset: 17% -2px 5%; border: 3px solid #ffe08a; border-radius: 10px; }
 .un38g-varilla i { position: absolute; inset: 0 0 auto; background: center / contain no-repeat; touch-action: none; transition: transform 190ms cubic-bezier(.3, 1.3, .5, 1), filter 190ms; filter: brightness(.82) saturate(.9); }
 .un38g-varilla i[data-junta] { filter: brightness(1.16) saturate(1.1); }
 .un34g .un38g-cifra { position: absolute; translate: -50% -50%; font: 800 calc(var(--alto) * .085)/1 var(--serif); color: #ffe7ae; text-shadow: 0 2px 3px #000; pointer-events: none; }
@@ -149,6 +150,7 @@
 @container un34papel (min-width: 960px) {
   .un34g[data-viva] { --hoja: min(1040px, 100cqi - 330px); }
 }
+@container un38acto (max-width: 899.9px) { [data-lista] .un38g-mono { display: none; } [data-lista] .un38g-escena { justify-content: center; } }
 /* ---------- Teléfono ---------- */
 @container un38acto (max-width: 619.9px) {
   .un38g-escena { flex-wrap: wrap; gap: 4px 8px; padding: 0 4px; }
@@ -165,6 +167,12 @@
   .un34g .un38g-lista .un38g-numeros em { font-size: 13.5px; }
   .un38g-tablilla { min-height: 64px; padding: 0 3px; }
   .un38g-palabra { gap: 5px; }
+  .un38g-palabra:has(> :nth-child(4)) b { font-size: 19px; }
+  .un38g-palabra:has(> :nth-child(4)) .un38g-tablilla { border-width: 10px; border-image-width: 10px; padding: 0 1px; }
+  .un38g-regla > b + i { display: block; }
+  [data-lista] .un38g-mono { display: block; }
+  .un38g-acto { --alto: clamp(270px, 100dvh - 548px, 420px); }
+  .un38g-dicho { min-height: 70px; }
   .un38g-cosas { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .un34g .un38g-mandos .un38g-cosas button { padding-inline: 0; font-size: 14px; }
   [data-acto="genero"] .un38g-escena { min-height: 0; }
@@ -176,6 +184,32 @@
   .un38g-papel .un38g-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .un34g .un38g-numeros button { padding: 6px 8px; gap: 8px; font-size: 16px; }
   .un34g .un38g-punto h4.un38g-titulo { font-size: 23px; }
+}
+
+/* ---------- Teléfono tumbado: el objeto a un lado y la palabra al otro; la barra de la guía sube a la cabecera ---------- */
+@media (max-height: 520px) and (max-width: 1023px) {
+  .un34u-sala--capa[data-sala="guia"] .un34u-sala__barra { margin-bottom: 0; }
+  .un34u-sala__papel:has(> .un34g[data-viva]) { overflow: visible; }
+  .un34g[data-viva] .un34g-barra { position: absolute; z-index: 3; top: -56px; right: 0; width: 66%; padding: 0 10px; }
+  .un34u .un34g[data-viva] ~ .un34u-pie { padding-block: 5px; }
+  .un34g[data-viva] .un38g-acto { --alto: calc(100dvh - 158px); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 12px; }
+  .un34g[data-viva] .un38g-escena { padding: 0 6px; justify-content: center; }
+  .un34g[data-viva] .un38g-mono { display: none; }
+  .un38g-abaco { margin: 0; }
+  .un38g-frente { padding: 10px 12px 14px; border-radius: 16px; }
+  .un38g-frente::before, .un38g-frente::after { display: none; }
+  .un38g-lista { grid-column: 1 / -1; position: static; translate: none; width: auto; margin-top: 14px; }
+  [data-acto="genero"] .un38g-escena { width: 44cqi; flex-wrap: wrap; }
+  .un38g-estantes { flex-basis: 100%; margin-bottom: 8px; }
+  .un38g-estante img { height: 26px; }
+  .un38g-ultimo { margin: 0; }
+  .un38g-ultimo img { height: 60px; }
+  .un38g-ultimo em { position: absolute; right: -40px; top: 20px; }
+  .un38g-numero { font-size: 120px; padding: 0 10px; }
+  .un38g-cosas { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .un38g-cosas img { height: 26px; }
+  .un38g-tablilla b { font-size: 24px; }
+  .un38g-palabra:has(> :nth-child(4)) b { font-size: 19px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

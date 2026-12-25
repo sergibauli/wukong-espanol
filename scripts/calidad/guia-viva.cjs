@@ -13,7 +13,7 @@ async function una(nav, t) {
   await ctx.addInitScript(() => { sessionStorage.dele_auth = "true"; sessionStorage.dele_expiry = String(Date.now() + 3600e3); });
   const p = await ctx.newPage();
   await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
-  p.on("pageerror", (e) => fallos.push("JS " + e.message.slice(0, 200)));
+  p.on("pageerror", (e) => /clerk/i.test(e.message) || fallos.push("JS " + e.message.slice(0, 200)));
   p.on("console", (m) => m.type() === "error" && !/ERR_FAILED|Failed to load|clerk|WebGL/i.test(m.text()) && fallos.push("consola " + m.text().slice(0, 200)));
   const es = (que, a, b) => a !== b && fallos.push(`${que}: sale «${a}», esperaba «${b}»`);
   const foto = (n) => (dir ? p.screenshot({ path: `${dir}/${t}-${n}.jpg`, type: "jpeg", quality: 82 }) : null);
