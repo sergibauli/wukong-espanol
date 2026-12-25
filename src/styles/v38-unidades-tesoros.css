@@ -75,6 +75,8 @@
 }
 @container un34sala (min-width: 900px) { .un34u .un38s-nichos .un38s-placa em { display: block; margin-top: 2px; } }
 
+@container un34sala (max-width: 619.9px) { .un38s-nichos > :nth-child(odd):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); } }
+
 /* Al encenderse, cada tesoro hace su gesto */
 .un38s-nichos button[aria-pressed="true"] .un38s-tesoro { animation: un38s-salta .5s cubic-bezier(.3, 1.5, .5, 1); }
 .un38s-nichos button[aria-pressed="true"] [data-tesoro="varillas"] { animation: un38s-agita .6s linear; }

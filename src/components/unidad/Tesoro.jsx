@@ -18,4 +18,4 @@ export const TESOROS = {
   emparejar: { img: "aros", es: "Los aros que encajan", zh: "乾坤圈" },
 };
 
-export const Tesoro = ({ de }) => <img className="un38s-tesoro" data-tesoro={TESOROS[de]?.img} src={`./theme/guia/tesoro-${TESOROS[de]?.img}.webp`} alt="" width="240" height="240" decoding="async" draggable="false" />;
+export const Tesoro = ({ de }) => <img className="un38s-tesoro" data-tesoro={TESOROS[de]?.img} src={`./theme/guia/tesoro-${TESOROS[de]?.img}.webp`} alt="" width="240" height="240" decoding="async" draggable="false" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />;
