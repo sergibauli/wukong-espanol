@@ -1,0 +1,109 @@
+/* v38 · Escenarios del vocabulario de la guía (prefijo un38e-): vaporera, perchero y ventanas de la casa. Componentes: guia/Escaparate.jsx */
+.un38e-mueble { --alto-caja: 150px; position: relative; z-index: 1; width: min(100%, 940px); margin: 0 auto; }
+.un38g-cajones.un38e-filas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; background: none; }
+.un38e-fila { position: relative; display: flex; justify-content: center; }
+.un34g .un38e-fila > button { flex: 0 1 calc(100% / var(--col)); min-width: 0; padding: 0 5px; border: 0; background: none; cursor: pointer; }
+.un38e-hueco { position: relative; display: grid; justify-items: center; height: 100%; grid-template-rows: auto 1fr; }
+.un38e-caja { position: relative; display: block; width: min(100%, calc(var(--alto-caja) * 1.11)); height: var(--alto-caja); perspective: 700px; }
+.un38e-caja img { display: block; max-width: none; user-select: none; }
+.un38e-objeto { position: absolute; aspect-ratio: 1; }
+.un38e-objeto img, .un38e-objeto > i { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.un38e-objeto > i { background-size: 600% 600%; }
+.un38e-objeto[data-gira] img { visibility: hidden; }
+
+/* La etiqueta: chino delante; al abrir, se da la vuelta y sale el español */
+.un38e-etiqueta { position: relative; z-index: 4; align-self: start; display: grid; place-content: center; justify-items: center; gap: 1px; width: 100%; max-width: 190px; min-height: 54px; padding: 4px 8px 5px; border: 2px solid #e0ab45; border-radius: 9px; background: linear-gradient(180deg, #fffaf0, #f7e3b8); box-shadow: 0 1px 0 #fff4cf inset, 0 5px 10px rgba(12, 3, 2, .38); }
+.un34g .un38e-etiqueta b { font: 800 17px/1.12 var(--letra); color: #8d1026; text-align: center; overflow-wrap: anywhere; }
+.un34g .un38e-etiqueta b[data-largo] { font-size: 15px; }
+.un34g .un38e-etiqueta em { font: 800 19px/1.2 var(--letra); font-style: normal; color: #5a1a0c; text-align: center; }
+.un34g .un38e-etiqueta[data-on] em { font-size: 14px; font-weight: 700; color: #6b3a1a; }
+.un34g .un38e-fila > button:focus-visible .un38e-etiqueta { outline: 3px solid #ffe08a; outline-offset: 2px; }
+
+/* ---------- Comida: vaporeras sobre baldas de laca ---------- */
+[data-tema="comida"] { padding: 16px 14px 0; border-radius: 22px; background: radial-gradient(90% 70% at 50% 0, rgba(255, 196, 104, .42), transparent 70%), linear-gradient(180deg, #5b1d12, #2c0b08); box-shadow: inset 0 0 0 2px #c98f32, inset 0 0 0 7px #3b100a, 0 20px 36px rgba(6, 2, 1, .45); }
+[data-tema="comida"] .un38e-fila { padding-bottom: 22px; }
+[data-tema="comida"] .un38e-fila::before { content: ""; position: absolute; left: -8px; right: -8px; top: calc(var(--alto-caja) - 17px); height: 20px; border-radius: 5px; background: linear-gradient(180deg, #d2404a 0 2px, #a5182a 2px 45%, #e4b04a 46% 54%, #5e0b16 55%); box-shadow: 0 9px 12px rgba(0, 0, 0, .4); }
+[data-tema="comida"] .un38e-caja > img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+[data-tema="comida"] .un38e-objeto { width: 66%; left: 17%; bottom: 25%; opacity: 0; transform: translateY(14%) scale(.8); }
+[data-abierto] .un38e-hueco .un38e-objeto { opacity: 1; transform: none; }
+.un38e-tapa { transform-origin: 82% 70%; }
+[data-tema="comida"] [data-abierto] .un38e-tapa { opacity: 0; transform: translate(34%, -46%) rotate(38deg); }
+.un38e-vapor { position: absolute; inset: 0 20% 40%; pointer-events: none; }
+.un38e-vapor i { position: absolute; bottom: 0; left: calc(var(--v) * 34%); width: 34%; aspect-ratio: .8; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 252, 240, .8), transparent); opacity: 0; }
+.un38e-vapor i:nth-child(1) { --v: 0; } .un38e-vapor i:nth-child(2) { --v: 1; } .un38e-vapor i:nth-child(3) { --v: 2; }
+
+/* ---------- Ropa: perchero de laca ---------- */
+[data-tema="ropa"] { --alto-caja: 168px; padding: 12px 20px 4px; border-radius: 22px; background: radial-gradient(70% 60% at 50% 26%, rgba(255, 214, 140, .5), transparent 72%), linear-gradient(90deg, rgba(0, 0, 0, .34), transparent 9% 91%, rgba(0, 0, 0, .34)), linear-gradient(180deg, #1e5a4c, #0c2d27); box-shadow: inset 0 0 0 2px #c98f32, inset 0 0 0 7px #0a231e, 0 20px 36px rgba(6, 2, 1, .45); }
+[data-tema="ropa"] .un38e-fila { padding: 8px 0 14px; }
+[data-tema="ropa"] .un38e-fila::before { content: ""; position: absolute; z-index: 0; left: -34px; right: -34px; top: -7px; height: 40px; border: solid transparent; border-width: 0 60px; border-image: url("../../public/theme/guia/barra.webp") 0 132 fill stretch; filter: drop-shadow(0 7px 5px rgba(0, 0, 0, .35)); }
+[data-tema="ropa"] .un38e-caja { width: 100%; transform-origin: 50% 6px; }
+.un34g .un38e-percha { position: absolute; z-index: 1; left: 50%; top: 2px; height: 36%; width: auto; translate: -50% 0; }
+[data-tema="ropa"] .un38e-objeto { z-index: 2; height: 84%; left: 50%; bottom: 0; translate: -50% 0; filter: drop-shadow(0 8px 7px rgba(0, 0, 0, .34)); }
+.un38e-cordon { position: absolute; left: 50%; top: 8px; width: 3px; height: 26%; translate: -50% 0; border-radius: 2px; background: linear-gradient(90deg, #ff6b5a, #a80f20); }
+.un38e-cordon::before { content: ""; position: absolute; left: 50%; top: -5px; width: 15px; height: 15px; translate: -50% 0; border: 3px solid #efbd55; border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+[data-tema="ropa"] .un38e-hueco:not([data-percha]) .un38e-objeto { height: 76%; }
+
+/* ---------- Casa: fachada con ventanas de celosía ---------- */
+[data-tema="casa"] { --alto-caja: 158px; padding: 0 18px 10px; margin-top: 8px; border-radius: 0 0 14px 14px; background: linear-gradient(180deg, rgba(60, 16, 4, .42), transparent 46px), linear-gradient(90deg, #8d1424 0 12px, transparent 12px calc(100% - 12px), #8d1424 calc(100% - 12px)), repeating-linear-gradient(0deg, rgba(150, 96, 40, .1) 0 1px, transparent 1px 22px), linear-gradient(180deg, #f8e6bd, #e2bd7e); box-shadow: 0 20px 36px rgba(6, 2, 1, .45); }
+[data-tema="casa"]::before { content: ""; display: block; height: 96px; margin: 0 -62px -8px; background: url("../../public/theme/guia/alero.webp") center bottom / 100% 100% no-repeat; position: relative; z-index: 3; }
+[data-tema="casa"] .un38e-fila { padding: 8px 0 12px; }
+[data-tema="casa"] .un38e-caja { width: 100%; max-width: 218px; margin-bottom: 6px; }
+.un38e-ventana { position: absolute; inset: 0; perspective: 640px; background: #2a0d08; border-radius: 5px; box-shadow: 0 0 0 5px #8d1424, 0 0 0 7px #e0ab45, 0 9px 14px 5px rgba(50, 14, 4, .34); }
+.un34g .un38e-ventana > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; transform: scale(1); filter: brightness(.6); }
+.un38e-ventana > s { position: absolute; z-index: 1; inset: 0 50% 0 0; background: url("../../public/theme/guia/celosia.webp") center / 100% 100%, #b5182c; transform-origin: 0 50%; transform: var(--un38e-reflejo, scaleX(1)) rotateY(0); backface-visibility: visible; }
+.un38e-ventana > s + s { inset: 0 -50% 0 100%; --un38e-reflejo: scaleX(-1); }
+[data-abierto] .un38e-ventana > s { transform: var(--un38e-reflejo, scaleX(1)) rotateY(-104deg); }
+.un34g [data-abierto] .un38e-ventana > img { filter: none; }
+
+/* ---------- Teléfono ---------- */
+@media (max-width: 640px) and (orientation: portrait) {
+  .un38e-mueble { --alto-caja: 96px; }
+  .un34g .un38e-fila > button { padding: 0 3px; }
+  .un38e-etiqueta { min-height: 50px; padding: 3px 3px 4px; border-width: 1.5px; }
+  .un34g .un38e-etiqueta b { font-size: 15px; letter-spacing: -.2px; }
+  .un34g .un38e-etiqueta b[data-largo] { font-size: 13px; line-height: 1.06; }
+  .un34g .un38e-etiqueta em { font-size: 16px; line-height: 1.12; }
+  .un34g .un38e-etiqueta[data-on] em { font-size: 13px; }
+  [data-tema="comida"] { padding: 9px 8px 0; }
+  [data-tema="comida"] .un38e-fila { padding-bottom: 11px; }
+  [data-tema="comida"] .un38e-fila::before { top: calc(var(--alto-caja) - 11px); height: 14px; }
+  [data-tema="ropa"] { --alto-caja: 108px; padding: 6px 8px 0; }
+  [data-tema="ropa"] .un38e-fila { padding: 6px 0 9px; }
+  [data-tema="ropa"] .un38e-fila::before { left: -12px; right: -12px; top: -4px; height: 28px; border-width: 0 40px; }
+  [data-tema="casa"] { --alto-caja: 92px; padding: 0 12px 4px; margin-top: 0; }
+  [data-tema="casa"]::before { height: 46px; margin: 0 -24px -4px; }
+  [data-tema="casa"] .un38e-fila { padding: 7px 0 8px; }
+  .un34g [data-tema="casa"] .un38e-fila > button { padding: 0 6px; }
+  .un38e-ventana { box-shadow: 0 0 0 3px #8d1424, 0 0 0 4.5px #e0ab45, 0 6px 9px 3px rgba(50, 14, 4, .3); }
+}
+/* ---------- Teléfono tumbado ---------- */
+@media (max-height: 520px) and (max-width: 1023px) {
+  .un38e-mueble { --alto-caja: 82px; margin-bottom: 18px; }
+  .un38e-etiqueta { min-height: 46px; padding: 2px 4px 3px; }
+  .un34g .un38e-etiqueta b { font-size: 14px; } .un34g .un38e-etiqueta b[data-largo] { font-size: 13px; line-height: 1.05; }
+  .un34g .un38e-etiqueta em { font-size: 15px; } .un34g .un38e-etiqueta[data-on] em { font-size: 13px; line-height: 1.1; }
+  [data-tema="comida"] { padding: 8px 10px 0; } [data-tema="comida"] .un38e-fila { padding-bottom: 9px; } [data-tema="comida"] .un38e-fila::before { top: calc(var(--alto-caja) - 9px); height: 12px; }
+  [data-tema="ropa"] { --alto-caja: 92px; padding: 4px 10px 0; } [data-tema="ropa"] .un38e-fila { padding: 5px 0 7px; } [data-tema="ropa"] .un38e-fila::before { left: -10px; right: -10px; top: -5px; height: 26px; border-width: 0 38px; }
+  [data-tema="casa"] { padding: 0 12px 4px; margin-top: 0; } [data-tema="casa"]::before { height: 40px; margin: 0 -20px -4px; } [data-tema="casa"] .un38e-fila { padding: 6px 0 7px; } [data-tema="casa"] .un38e-caja { max-width: 124px; }
+}
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .un38e-tapa { transition: transform 620ms cubic-bezier(.3, .9, .3, 1), opacity 300ms 260ms; }
+  [data-tema="comida"] .un38e-objeto { transition: transform 460ms 160ms cubic-bezier(.2, 1.5, .4, 1), opacity 200ms 120ms; }
+  .un38e-vapor i { animation: un38e-humo 1500ms calc(var(--v) * 130ms) ease-out; }
+  .un38e-ventana > s { transition: transform 760ms cubic-bezier(.3, .85, .3, 1); }
+  .un34g .un38e-ventana > img { transition: filter 500ms 120ms; }
+  .un34g [data-abierto] .un38e-ventana > img { animation: un38e-entra 900ms cubic-bezier(.2, .8, .3, 1); }
+  .un38e-etiqueta[data-on] { animation: un38e-vuelta 420ms cubic-bezier(.2, 1.3, .4, 1); }
+  .un38e-fila > button { animation: un38e-llega 460ms calc(var(--i) * 55ms) cubic-bezier(.2, 1.2, .4, 1) backwards; }
+  [data-tema="ropa"] .un38e-caja { animation: un38e-mece 1500ms calc(var(--i) * 55ms) ease-out; }
+  [data-tema="ropa"] [data-abierto] .un38e-caja { animation: un38e-mece2 1300ms ease-out; }
+  .un38g-cajones button[data-mal] .un38e-hueco { animation: un38g-rebota 340ms; }
+}
+@media (hover: hover) { .un34g .un38e-fila > button:hover .un38e-caja { filter: brightness(1.1); } }
+@keyframes un38e-humo { 0% { opacity: 0; transform: translateY(20%) scale(.5); } 25% { opacity: .95; } 100% { opacity: 0; transform: translateY(-120%) scale(1.7); } }
+@keyframes un38e-entra { from { transform: scale(1.35); } }
+@keyframes un38e-vuelta { from { transform: perspective(300px) rotateX(-92deg); } }
+@keyframes un38e-llega { from { opacity: 0; transform: translateY(-16px); } }
+@keyframes un38e-mece { 0% { rotate: 7deg; } 30% { rotate: -5deg; } 58% { rotate: 3deg; } 80% { rotate: -1.3deg; } 100% { rotate: 0deg; } }
+@keyframes un38e-mece2 { 0% { rotate: 0deg; } 18% { rotate: -7deg; } 45% { rotate: 5deg; } 70% { rotate: -2.4deg; } 100% { rotate: 0deg; } }

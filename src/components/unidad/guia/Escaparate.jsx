@@ -1,0 +1,82 @@
+// v38 · Lo que se ve en cada hueco del escenario: la vaporera que se destapa, la prenda que gira en su percha o la ventana que se abre a la habitación.
+import * as React from "react";
+import { fotoDe } from "../palabras/piezas.js";
+import { Img } from "./piezas.jsx";
+
+const VISTAS = 36, COL = 6, MS = 1500;
+const sinGiro = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData;
+
+/** Una vuelta entera del objeto (tira de 36 vistas): se baja al tocarlo y se suelta al acabar. */
+function Objeto({ nombre, gira }) {
+  const caja = React.useRef(null);
+  React.useEffect(() => {
+    if (!gira || sinGiro()) return undefined;
+    const el = caja.current, capa = el.lastElementChild, tira = new Image();
+    let cuadro = 0, vivo = true;
+    const fin = () => {
+      delete el.dataset.gira;
+      capa.style.backgroundImage = "";
+    };
+    tira.src = fotoDe(nombre, "-giro");
+    tira.decode().then(() => {
+      if (!vivo) return;
+      capa.style.backgroundImage = `url("${tira.src}")`;
+      el.dataset.gira = "";
+      const t0 = performance.now();
+      const paso = (t) => {
+        const u = Math.min(1, Math.max(0, t - t0) / MS), k = Math.round((1 - (1 - u) ** 2.4) * VISTAS);
+        if (u >= 1) return fin();
+        capa.style.backgroundPosition = `${((k % COL) / (COL - 1)) * 100}% ${((Math.floor(k / COL) % COL) / (COL - 1)) * 100}%`;
+        cuadro = requestAnimationFrame(paso);
+      };
+      cuadro = requestAnimationFrame(paso);
+    }, () => {});
+    return () => {
+      vivo = false;
+      cancelAnimationFrame(cuadro);
+      fin();
+    };
+  }, [gira, nombre]);
+  return (
+    <span className="un38e-objeto" ref={caja}>
+      <img src={fotoDe(nombre)} alt="" loading="lazy" decoding="async" draggable={false} />
+      <i />
+    </span>
+  );
+}
+
+const HUECO = {
+  comida: ({ o, on }) => (
+    <>
+      <Img n="vaporera" />
+      <Objeto nombre={o.nombre} gira={on} />
+      <Img n="vaporera-frente" />
+      <Img n="vaporera-tapa" className="un38e-tapa" />
+      {on && <span className="un38e-vapor"><i /><i /><i /></span>}
+    </>
+  ),
+  ropa: ({ o, on }) => (
+    <>
+      {o.percha ? <Img n="percha" className="un38e-percha" /> : <span className="un38e-cordon" />}
+      <Objeto nombre={o.nombre} gira={on} />
+    </>
+  ),
+  casa: ({ o }) => (
+    <span className="un38e-ventana">
+      <Img n={`cuarto-${o.nombre}`} />
+      <s /><s />
+    </span>
+  ),
+};
+export function Hueco({ tema, objeto, x, on }) {
+  const Que = HUECO[tema];
+  return (
+    <span className="un38e-hueco" data-percha={objeto.percha || undefined}>
+      <span className="un38e-caja" aria-hidden="true"><Que o={objeto} on={on} /></span>
+      <span className="un38e-etiqueta" key={String(on)} data-on={on || undefined}>
+        {on && <b data-largo={x.es.length > 13 || undefined}>{x.es.replace(/\//g, "/\u200b")}</b>}
+        <em lang="zh">{x.zh}</em>
+      </span>
+    </span>
+  );
+}

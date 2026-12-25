@@ -13,6 +13,13 @@ for f in sorted(glob.glob(sys.argv[1]+'/*.png')):
     if n in ('hoja', 'peldano'): im = ImageEnhance.Brightness(im.crop(im.getbbox()).convert('RGB')).enhance(1.22); im.thumbnail((300, 460) if n == 'hoja' else (440, 1200), Image.LANCZOS)
     if n.startswith('tesoro-'):  # recortado a lo que se ve y apoyado abajo
         im = im.crop(im.getbbox()); L = max(im.size); q = Image.new('RGBA', (L, L)); q.paste(im, ((L-im.width)//2, L-im.height)); im = q.resize((440, 440), Image.LANCZOS)
+    if n.startswith('vaporera'):  # las tres comparten encuadre: se superponen en CSS
+        r, g, b, a = im.split(); im = Image.merge('RGBA', (r.point(lambda v: min(255, v*1.2)), g.point(lambda v: min(255, v*1.1)), b.point(lambda v: v*.86), a)).resize((400, 360), Image.LANCZOS)
+    if n == 'percha': im = im.crop(im.getbbox()); im.thumbnail((300, 300), Image.LANCZOS)
+    if n == 'celosia': im = ImageEnhance.Brightness(im.convert('RGB')).enhance(1.18); im.thumbnail((240, 340), Image.LANCZOS)
+    if n == 'alero': im = ImageEnhance.Brightness(im.crop(im.getbbox())).enhance(1.15)
+    if n == 'barra': im = im.crop((0, im.getbbox()[1], im.width, im.getbbox()[3]))
+    if n.startswith('cuarto-'): im = ImageEnhance.Color(ImageEnhance.Brightness(im.convert('RGB')).enhance(1.14)).enhance(1.12).resize((440, 330), Image.LANCZOS)
     if n in ('baston', 'cornisa'): im = im.crop(im.getbbox())
     if n == 'lugar-' or n.startswith('lugar-'):  # la sombra del suelo se apaga antes del borde
         w, h = im.size; import math
