@@ -1,5 +1,5 @@
-// Palabra desordenada · 单词重组 (v34): la imprenta del palacio. Los tipos de madera de la caja vuelan al componedor de latón;
-// al acertar, la palabra sale impresa en papel con su sello. Marco común: MarcoPartida; rondas de diez palabras.
+// Palabra desordenada · 单词重组 (v37): la Puerta del Dragón (鲤鱼跃龙门). Cada letra viaja a lomos de una carpa; el alumno las pone en fila
+// al pie de la cascada y, si la palabra está bien, saltan juntas. Aquí van las reglas y los puntos; la poza está en ./desordenada/.
 import * as React from "react";
 import { Link } from "react-router";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, DeleteIcon, FlagIcon, FlameIcon, LayersIcon, RotateCcwIcon, SkipForwardIcon, StarIcon, TimerIcon, Volume2Icon, ZapIcon } from "lucide-react";
@@ -10,9 +10,11 @@ import { speak } from "../../components/lesson/fx.js";
 import { addXp } from "../../lib/gamification.js";
 import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { soloLetras } from "../../components/juegos/LetrasJuego.jsx";
-import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
+import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos } from "../../components/juegos/JuegoFx.jsx";
 import "../../styles/v34-juegos-palabras-letras.css";
-import "../../styles/v34-juegos-palabras-imprenta.css";
+import { Carpas, LienzoPoza, usePoza } from "./desordenada/Poza.jsx";
+import { son } from "./desordenada/sonidos.js";
+import "../../styles/v37-juegos-desordenada.css";
 
 const RONDA = 10;
 
@@ -31,18 +33,6 @@ function desordenar(palabra) {
 }
 
 const barajarIndices = (n) => Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
-/** Qué tipos de la caja (posiciones) están ya colocados */
-function colocados(desordenada, respuesta) {
-  const libres = [...desordenada], usados = [];
-  for (const letra of respuesta) {
-    const k = libres.indexOf(letra);
-    if (k >= 0) {
-      usados.push(k);
-      libres[k] = null;
-    }
-  }
-  return usados;
-}
 const formatoTiempo = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 export default function ScramblePage() {
@@ -51,7 +41,7 @@ export default function ScramblePage() {
   const [palabras, setPalabras] = React.useState([]);
   const [indice, setIndice] = React.useState(0);
   const [desordenada, setDesordenada] = React.useState("");
-  const [respuesta, setRespuesta] = React.useState("");
+  const [orden, setOrden] = React.useState([]); // carpas en la fila, por su número: orden[0] lleva la primera letra
   const [puntos, setPuntos] = React.useState(0);
   const [racha, setRacha] = React.useState(0);
   const [mejorRacha, setMejorRacha] = React.useState(0);
@@ -64,8 +54,8 @@ export default function ScramblePage() {
   const [error, setError] = React.useState("");
   const ordenRef = React.useRef([]);
   const inicioRef = React.useRef(0); // primera palabra de la ronda dentro del orden: la ronda siguiente trae palabras nuevas
-  const vueloRef = React.useRef(null); // de dónde sale el tipo que se acaba de colocar
-  const galeraRef = React.useRef(null);
+  const mando = usePoza();
+  const respuesta = orden.map((i) => desordenada[i]).join("");
   const fx = useJuegoFx({ inicio: ["¡Ordena las letras!", "把字母排好！"] });
 
   const empezar = React.useCallback(
@@ -109,13 +99,24 @@ export default function ScramblePage() {
   const actual = palabras[ordenRef.current[(inicioRef.current + indice) % Math.max(1, palabras.length)]];
   const siguienteUnidad = useSiguienteUnidad(empezar);
 
+  const nueva = (palabra) => {
+    const letras = desordenar(palabra);
+    setDesordenada(letras);
+    setOrden([]);
+    mando.palabra([...letras]);
+  };
+  /** Cambia la fila y manda nadar a las carpas */
+  const poneOrden = (siguiente) => {
+    setOrden(siguiente);
+    mando.ordenar(siguiente);
+  };
   React.useEffect(() => {
     if (pantalla === "playing" && actual) {
-      setDesordenada(desordenar(actual.word));
-      setRespuesta("");
+      nueva(actual.word);
       setFase("playing");
       setVerSignificado(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [indice, pantalla, actual]);
 
   // Reloj: corre mientras se juega
@@ -129,6 +130,9 @@ export default function ScramblePage() {
     if (!respuesta.trim() || fase !== "playing" || !actual) return;
     if (respuesta.trim().toUpperCase() === actual.word) {
       playCorrect();
+      const tarda = mando.poza?.saltar(orden) ?? 0;
+      son.salto(orden.length);
+      if (tarda) setTimeout(() => son.puerta(), tarda - 250);
       const suma = 100 + racha * 10 + Math.floor((multiplicador - 1) * 50);
       const nuevaRacha = racha + 1;
       setFase("correct");
@@ -142,10 +146,12 @@ export default function ScramblePage() {
       setMultiplicador((m) => Math.min(m + 0.5, 3));
       setResultados((r) => [...r, { es: actual.hint, zh: actual.hintCn, ok: true }]);
       setGanados(suma);
-      fx.acierto({ decir: false, desde: galeraRef.current, racha: nuevaRacha });
+      fx.mono(nuevaRacha >= 3 ? "poder" : "feliz");
       setTimeout(() => speak(actual.hint, 0.9), 700);
     } else {
       playWrong();
+      son.fallo();
+      corregir();
       setFase("wrong");
       setRacha(0);
       setMultiplicador(1);
@@ -153,6 +159,15 @@ export default function ScramblePage() {
       fx.fallo({});
       setTimeout(() => speak(actual.hint, 0.85), 700);
     }
+  };
+
+  // Fallo: las carpas se recolocan solas en el orden correcto; las que estaban mal llevan la ficha verde
+  const corregir = () => {
+    const libres = [...orden], buena = [];
+    [...actual.word].forEach((letra, i) => { if (desordenada[orden[i]] === letra) { buena[i] = orden[i]; libres.splice(libres.indexOf(orden[i]), 1); } });
+    [...actual.word].forEach((letra, i) => { if (buena[i] === undefined) buena[i] = libres.splice(libres.findIndex((k) => desordenada[k] === letra), 1)[0]; });
+    buena.forEach((k, i) => orden[i] !== k && mando.poza?.tono(k, "jade"));
+    poneOrden(buena);
   };
 
   const terminar = () => {
@@ -188,7 +203,7 @@ export default function ScramblePage() {
     if (fase !== "playing" || !actual) return;
     if (evento.key === "Backspace") {
       evento.preventDefault();
-      setRespuesta((r) => r.slice(0, -1));
+      if (orden.length) { poneOrden(orden.slice(0, -1)); son.vuelve(); }
       return;
     }
     // Con el IME chino activo la tecla llega como «Process»: se usa el código físico (KeyA → A).
@@ -196,14 +211,8 @@ export default function ScramblePage() {
     if (!letra && /^Key[A-Z]$/.test(evento.code || "")) letra = evento.code.slice(3);
     if (!/^[A-ZÑ]$/.test(letra)) return;
     evento.preventDefault();
-    setRespuesta((r) => {
-      const libres = desordenada.split("");
-      for (const usada of r) {
-        const k = libres.indexOf(usada);
-        if (k >= 0) libres[k] = null;
-      }
-      return libres.includes(letra) && r.length < desordenada.length ? r + letra : r;
-    });
+    const k = [...desordenada].findIndex((l, i) => l === letra && !orden.includes(i));
+    if (k >= 0) poner(k);
   };
   React.useEffect(() => {
     if (pantalla !== "playing") return undefined;
@@ -212,46 +221,20 @@ export default function ScramblePage() {
     return () => window.removeEventListener("keydown", tecla);
   }, [pantalla]);
 
-  // El tipo recién colocado vuela desde su sitio en la caja hasta el componedor
-  const largoAntes = React.useRef(0);
-  React.useLayoutEffect(() => {
-    const crece = respuesta.length > largoAntes.current;
-    largoAntes.current = respuesta.length;
-    if (!crece || sinMovimiento() || !galeraRef.current) return;
-    const hueco = galeraRef.current.children[respuesta.length - 1]?.querySelector(".jp34-tipo");
-    const caja = galeraRef.current.closest(".jp34-imp").querySelector(".jp34-caja");
-    const usadosAhora = colocados(desordenada, respuesta);
-    const origen = caja?.children[vueloRef.current ?? usadosAhora.at(-1)];
-    vueloRef.current = null;
-    if (!hueco || !origen) return;
-    const a = origen.getBoundingClientRect(), b = hueco.getBoundingClientRect();
-    hueco.animate(
-      [
-        { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})`, zIndex: 3 },
-        { transform: `translate(${(a.left - b.left) * 0.35}px, ${(a.top - b.top) * 0.35 - 26}px) scale(1.18) rotate(-5deg)`, offset: 0.6, zIndex: 3 },
-        { transform: "none", zIndex: 3 },
-      ],
-      { duration: 280, easing: "cubic-bezier(.3,.6,.3,1)" },
-    );
-  }, [respuesta, desordenada]);
+  const poner = (i) => {
+    if (fase === "playing" && !orden.includes(i)) poneOrden([...orden, i]);
+  };
+  const quitar = (i) => {
+    if (fase !== "playing") return;
+    son.vuelve();
+    poneOrden(orden.filter((k) => k !== i));
+  };
 
   if (pantalla === "select") {
     return (
       <SelectorTemaJuego juego="scramble" error={error} onIniciar={empezar} />
     );
   }
-
-  const usados = colocados(desordenada, respuesta);
-  const poner = (i) => {
-    if (fase !== "playing" || usados.includes(i)) return;
-    playClick();
-    vueloRef.current = i;
-    setRespuesta((r) => (r.length < desordenada.length ? r + desordenada[i] : r));
-  };
-  const quitar = (posicion) => {
-    if (fase !== "playing") return;
-    setRespuesta(respuesta.slice(0, posicion) + respuesta.slice(posicion + 1));
-  };
 
   const largo = desordenada.length;
   const aciertos = resultados.filter((r) => r.ok).length;
@@ -266,13 +249,10 @@ export default function ScramblePage() {
     setMultiplicador(1);
     setResultados([]);
     setFase("playing");
-    setDesordenada(desordenar(palabras[ordenRef.current[inicioRef.current]].word));
-    setRespuesta("");
+    nueva(palabras[ordenRef.current[inicioRef.current]].word);
     setVerSignificado(false);
     fx.mono("saluda", "¡Otra vez!", "再来一次！");
   };
-
-  const sabe = verSignificado || fase !== "playing";
 
   return (
     <MarcoPartida
@@ -280,6 +260,7 @@ export default function ScramblePage() {
       titulo="Palabra desordenada"
       tituloZh="单词重组"
       onUnidad={empezar}
+      fondo={<LienzoPoza mando={mando} />}
       progreso={total ? resultados.length / total : 0}
       marcador={[
         { icono: <ZapIcon size={17} />, valor: puntos, es: "Puntos", zh: "分" },
@@ -289,84 +270,49 @@ export default function ScramblePage() {
       ]}
       acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: () => (playClick(), terminar()), disabled: fase === "won", confirmar: true }]}
     >
-      <div className="jp34-imp" data-fase={fase} style={{ "--n": largo }}>
-        <div className="jp34-imp__hoja" key={`h${indice}`}>
-          {fase === "wrong" ? (
-            <div className="jp34-imp__prueba">
-              <strong lang="es">{actual?.hint}</strong>
-              <span lang="zh-CN" translate="no">{actual?.hintCn}</span>
-            </div>
-          ) : sabe ? (
-            <p className="jp34-imp__significado"><small>Significado · 意思</small><b lang="zh-CN" translate="no">{actual?.hintCn}</b></p>
-          ) : (
-            <button type="button" className="jp34-imp__lacre" onClick={() => (playClick(), setVerSignificado(true))}>
+      <div className="pd-campo" data-fase={fase} style={{ "--n": largo }}>
+        <Carpas mando={mando} letras={[...desordenada]} orden={orden} activa={fase === "playing"} onPoner={poner} onQuitar={quitar} onMover={setOrden} />
+
+        <div className="pd-roca" key={`h${indice}`}>
+          {fase === "playing" && !verSignificado && (
+            <button type="button" className="pd-sello" onClick={() => (playClick(), setVerSignificado(true))}>
               <i aria-hidden="true" translate="no">意</i>
-              <span><b>Ver el significado</b><small>点击看意思</small></span>
+              <span>Ver el significado<small>看意思</small></span>
             </button>
           )}
-          <button type="button" className="jp34-pista__oir" onClick={() => actual && speak(actual.hint, 0.85)} aria-label="Escuchar la palabra · 听单词"><Volume2Icon size={22} aria-hidden="true" /></button>
+          {fase === "playing" && verSignificado && <p className="pd-cinta" lang="zh-CN" translate="no"><b>{actual?.hintCn}</b></p>}
+          <button type="button" className="pd-sello pd-sello--oir" onClick={() => actual && speak(actual.hint, 0.85)}>
+            <i aria-hidden="true"><Volume2Icon size={26} /></i>
+            <span>Escuchar<small>听单词</small></span>
+          </button>
         </div>
 
-        <div className={`jp34-componedor${fase === "wrong" ? " jp34-tiembla" : ""}`}>
-          <div ref={galeraRef} className="jp34-componedor__canal">
-            {Array.from({ length: largo }, (_x, posicion) => {
-              const letra = respuesta[posicion];
-              const solucion = fase === "wrong" ? actual?.word[posicion] : null;
-              return (
-                <button key={posicion} type="button" data-dado={(solucion && solucion !== letra) || undefined} onClick={() => letra && quitar(posicion)} disabled={!letra || fase !== "playing"} aria-label={letra ? `Quitar ${letra} · 移除` : `Hueco ${posicion + 1} · 空位`} style={{ "--i": posicion }}>
-                  {(solucion || letra) && <span className="jp34-tipo" translate="no">{solucion || letra}</span>}
-                </button>
-              );
-            })}
+        <div className="pd-pie">
+        {fase !== "playing" && fase !== "won" && (
+          <div className={`pd-palabra${fase === "wrong" ? " es-fallo" : ""}`} key={`r${indice}`}>
+            {fase === "wrong" && <img src={`./mono/${fx.estado.mono.pose}.webp`} alt="" aria-hidden="true" />}
+            <div>
+              <small>{fase === "correct" ? <>¡Saltaron la puerta! · 跃过龙门！</> : <>Así se escribe · 正确写法</>}</small>
+              <strong lang="es" style={{ "--l": Math.max(5, ...String(actual?.hint).split(/\s+/).map((p) => p.length)) }}>{actual?.hint}</strong>
+              <span lang="zh-CN" translate="no">{actual?.hintCn}</span>
+              {fase === "correct" && <em>+{ganados} puntos · 分</em>}
+            </div>
           </div>
-        </div>
-        <p className="jp34-lema jp34-imp__aviso" aria-live="polite">
-          {fase === "playing" ? (
-            <>Toca las letras en orden · 按顺序点字母</>
-          ) : fase === "correct" ? (
-            <b>¡Impreso! +{ganados} puntos · 印好了！</b>
-          ) : (
-            <b>Así se escribe · 正确写法</b>
-          )}
-        </p>
-
-        <div className="jp34-caja" key={`c${indice}-${desordenada}`}>
-          {fase !== "playing" && fase !== "wrong" && (
-            // La prensa baja, estampa la palabra compuesta y el papel sale hacia el alumno
-            <div className="jp34-prensa">
-              <div className="jp34-prensa__papel">
-                <strong lang="es" style={{ "--l": Math.max(5, ...String(actual?.hint).split(/\s+/).map((p) => p.length)) }}>{actual?.hint}</strong>
-                <p><span lang="zh-CN" translate="no">{actual?.hintCn}</span><i translate="no" aria-hidden="true">印</i></p>
-              </div>
-              <div className="jp34-prensa__plancha" aria-hidden="true"><b /><u /></div>
-            </div>
-          )}
-          {fase === "wrong" && (
-            <div className="jp34-caja__mono">
-              <img src={`./mono/${fx.estado.mono.pose}.webp`} alt="" aria-hidden="true" />
-              {fx.estado.mono.es && <p>{fx.estado.mono.es}<span translate="no">{fx.estado.mono.zh}</span></p>}
-            </div>
-          )}
-          {fase === "playing" && [...desordenada].map((letra, i) => {
-            const usado = usados.includes(i);
-            return (
-              <button key={i} type="button" className={usado ? "is-usado" : undefined} style={{ "--i": i, "--g": `${((i * 37) % 7) - 3}deg` }} onClick={() => poner(i)} disabled={usado || fase !== "playing"} aria-label={`Letra ${letra} · 字母`}>
-                <span className="jp34-tipo" translate="no">{letra}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="jp34-imp__acciones">
-          {fase === "playing" ? (
-            <>
-              <button type="button" className="jp34-accion jp34-accion--linea" onClick={() => (playClick(), setRespuesta(""))} disabled={!respuesta} aria-label="Borrar todo · 清除"><DeleteIcon size={22} aria-hidden="true" /></button>
-              <button type="button" className="jp34-accion" onClick={comprobar} disabled={respuesta.length !== largo}><CheckIcon size={22} strokeWidth={3} aria-hidden="true" /> Comprobar · 检查</button>
-              <button type="button" className="jp34-accion jp34-accion--linea" onClick={saltar} aria-label="Saltar esta palabra · 跳过"><SkipForwardIcon size={22} aria-hidden="true" /></button>
-            </>
-          ) : (
-            <button type="button" className="jp34-accion" onClick={siguiente} disabled={fase === "won"}>{indice < total - 1 ? "Siguiente · 下一个" : "Ver resultado · 看结果"} <ArrowRightIcon size={22} aria-hidden="true" /></button>
-          )}
+        )}
+          <p className="pd-aviso" aria-live="polite">
+            {fase === "playing" ? (respuesta.length === largo ? <>¿Está bien? Comprueba la palabra · 检查一下</> : <>Toca o arrastra las carpas en orden · 按顺序点或拖动锦鲤</>) : fase === "correct" ? null : <>Las verdes estaban mal puestas · 绿色的放错了</>}
+          </p>
+          <div className="pd-acciones">
+            {fase === "playing" ? (
+              <>
+                <button type="button" className="jp34-accion jp34-accion--linea" onClick={() => (playClick(), poneOrden([]))} disabled={!orden.length} aria-label="Borrar todo · 清除"><DeleteIcon size={22} aria-hidden="true" /></button>
+                <button type="button" className="jp34-accion" onClick={comprobar} disabled={respuesta.length !== largo}><CheckIcon size={22} strokeWidth={3} aria-hidden="true" /> Comprobar · 检查</button>
+                <button type="button" className="jp34-accion jp34-accion--linea" onClick={saltar} aria-label="Saltar esta palabra · 跳过"><SkipForwardIcon size={22} aria-hidden="true" /></button>
+              </>
+            ) : (
+              <button type="button" className="jp34-accion" onClick={siguiente} disabled={fase === "won"}>{indice < total - 1 ? "Siguiente · 下一个" : "Ver resultado · 看结果"} <ArrowRightIcon size={22} aria-hidden="true" /></button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -375,7 +321,7 @@ export default function ScramblePage() {
       {fase === "won" && (
         <PantallaFinal
           estrellas={estrellasPorAciertos(aciertos, total)}
-          sello="印"
+          sello="龙"
           datos={[
             { etiqueta: "Puntos · 得分", valor: puntos },
             { etiqueta: "Aciertos · 答对", valor: `${aciertos}/${total}` },

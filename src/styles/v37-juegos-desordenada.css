@@ -1,0 +1,55 @@
+/* v37 · Palabra desordenada: la poza de la Puerta del Dragón (pages/juegos/desordenada/) */
+.jp34-partida[data-juego="scramble"] { --luz: #1d7f7c; --pared: #0d4f50; --hondo: #06302f; overflow: clip; }
+.jp34-partida[data-juego="scramble"] .jp34-hud { background: linear-gradient(180deg, rgba(3, 38, 38, 0.88), rgba(3, 38, 38, 0.62)); }
+.jp34-partida[data-juego="scramble"] .jp34-hud__marcador { background: rgba(2, 30, 30, 0.7); }
+.jp34-partida[data-juego="scramble"] .jp34-partida__campo { position: absolute; inset: 0; padding: 0; }
+.pd-lienzo { position: absolute; inset: 0; background: center / cover #0f5f5e; }
+.pd-lienzo canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s ease; }
+.pd-lienzo.es-lista canvas { opacity: 1; }
+.pd-campo { position: absolute; inset: 0; pointer-events: none; }
+.pd-campo :is(button, .pd-carpas) { pointer-events: auto; }
+
+/* un botón invisible encima de cada carpa; la ficha con su letra la pinta la escena */
+.pd-carpas { position: absolute; inset: 0; touch-action: none; }
+.pd-letra { --t: max(44px, calc(var(--r, 28) * 2px)); position: absolute; left: 0; top: 0; width: var(--t); height: var(--t); margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2); padding: 0; border: 0; border-radius: 50%; background: none; color: transparent; cursor: grab; touch-action: none; }
+.pd-letra.es-puesta { width: calc(var(--r) * 2px); margin-left: calc(var(--r) * -1px); height: calc(var(--r) * 3.4px); border-radius: calc(var(--r) * 1px); }
+.pd-letra:active { cursor: grabbing; }
+.pd-letra:disabled { cursor: default; }
+[data-plano] .pd-letra span { display: grid; place-items: center; width: calc(var(--r) * 2px); aspect-ratio: 1; margin: auto; border: 3px solid #d9a03f; border-radius: 50%; font: 800 calc(var(--r) * 1.15px) / 1 "Plus Jakarta Sans", sans-serif; color: #8f0c21; background: #fbefd2; box-shadow: 0 5px 10px rgba(0, 30, 34, 0.5); }
+
+/* sellos sobre las rocas, a los lados de la cascada */
+.pd-roca { position: absolute; left: 50%; top: var(--pd-roca, 45%); width: 0; height: 0; }
+.pd-sello { position: absolute; left: calc(var(--pd-lado, 130px) * -1); top: 0; display: grid; justify-items: center; gap: 5px; width: 108px; padding: 0; border: 0; color: #fffaf0; background: none; font: 700 14px/1.25 "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; text-shadow: 0 1px 3px #02201f, 0 0 8px #02201f; transform: translate(-50%, -50%); cursor: pointer; }
+.pd-sello--oir { left: var(--pd-lado, 130px); }
+.pd-sello i { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 18px; font: 700 32px/1 STKaiti, KaiTi, "Noto Serif SC", serif; color: #fff1d6; text-shadow: none; background: linear-gradient(160deg, #e23b45, #a50f25 62%, #7a0a1c); box-shadow: inset 0 0 0 2px #f2c14e, inset 0 0 0 5px rgba(122, 10, 28, 0.55), 0 8px 16px rgba(0, 24, 24, 0.55); transition: transform 0.15s ease; }
+.pd-sello--oir i { border-radius: 50%; color: #4a1a08; background: linear-gradient(160deg, #fff0b8, #e8b340 60%, #b9801f); box-shadow: inset 0 0 0 2px #fff6d8, 0 8px 16px rgba(0, 24, 24, 0.55); }
+.pd-sello:active i { transform: scale(0.92); }
+.pd-campo .pd-sello span { font-size: 15px; color: #fffaf0; } .pd-campo .pd-sello small { display: block; font-size: 14px; font-weight: 600; color: #ffe9b0; }
+@media (hover: hover) { .pd-sello:hover i { transform: translateY(-3px); } }
+/* el significado: un rollo de papel colgado sobre la cascada */
+.pd-cinta { position: absolute; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: min(calc(var(--pd-lado) * 2 - 76px), 460px); margin: 0; padding: 12px 24px; text-align: center; color: #3b1a10; background: linear-gradient(90deg, #7a0a1c 0 9px, #d9a03f 9px 11px, transparent 11px calc(100% - 11px), #d9a03f calc(100% - 11px) calc(100% - 9px), #7a0a1c calc(100% - 9px)), linear-gradient(#fffaf0, #f3e2ba); border-radius: 5px; box-shadow: 0 12px 24px rgba(0, 24, 24, 0.5); transform: translate(-50%, -50%); animation: pd-abre 0.42s cubic-bezier(0.2, 1, 0.3, 1); }
+.pd-cinta b { font: 700 clamp(22px, 6vw, 38px) / 1.2 STKaiti, KaiTi, "Noto Serif SC", serif; }
+@keyframes pd-abre { from { clip-path: inset(0 50%); } to { clip-path: inset(0 -20px -30px); } }
+
+/* la palabra ya hecha */
+.pd-palabra { display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; width: 100%; max-width: 560px; padding: 12px 20px 14px; border-radius: 22px; text-align: center; color: #3b1a10; background: linear-gradient(#fffdf6, #f8ebcd); box-shadow: inset 0 0 0 2px #e0b04a, 0 18px 36px rgba(0, 26, 28, 0.5); animation: pd-sale 0.45s 0.15s cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
+@keyframes pd-sale { from { transform: translateY(40px) scale(0.9); opacity: 0; } }
+.pd-palabra > div { display: grid; gap: 2px; min-width: 0; }
+.pd-palabra small { font-size: 14px; font-weight: 700; color: #8f0c21; }
+.pd-palabra strong { font: 800 min(46px, calc(118vw / var(--l))) / 1.12 "Plus Jakarta Sans", sans-serif; color: #a50f25; overflow-wrap: anywhere; text-wrap: balance; }
+.pd-palabra span { font: 700 24px/1.25 STKaiti, KaiTi, "Noto Serif SC", serif; }
+.pd-palabra em { justify-self: center; margin-top: 4px; padding: 3px 14px; border-radius: 99px; font: 800 15px/1.4 "Plus Jakarta Sans", sans-serif; color: #5a3000; background: #ffd968; }
+.pd-palabra img { flex: none; width: 92px; height: 104px; object-fit: contain; }
+.pd-palabra.es-fallo strong { color: #14603a; }
+
+.pd-pie { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; justify-items: center; padding: 14px 12px max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(2, 36, 38, 0.72) 46%); }
+.pd-aviso { margin: 0; font: 600 15px/1.35 "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; text-align: center; color: #fffbef; text-shadow: 0 1px 4px #02201f, 0 0 10px #02201f; }
+.pd-aviso:empty { display: none; }
+.pd-acciones { display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 10px; width: 100%; max-width: 560px; }
+.pd-acciones .jp34-accion { min-height: 58px; padding: 0 10px; }
+.pd-acciones .jp34-accion--linea { background: rgba(2, 34, 36, 0.72); }
+.pd-acciones > :only-child { grid-column: 1 / -1; }
+@media (max-width: 767px) { .pd-sello { width: 92px; } .pd-sello i { width: 54px; height: 54px; font-size: 28px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .pd-pie { gap: 0; padding: 6px 12px 8px; } .pd-aviso { display: none; } .pd-acciones .jp34-accion { min-height: 46px; } .pd-sello { width: auto; } .pd-sello i { width: 48px; height: 48px; }
+}
