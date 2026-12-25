@@ -109,11 +109,12 @@
 .un34g-vocab { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--l)), 1fr)); gap: 7px; }
 .un34g .un34g-vocab button, .un34g .un34g-cambios button { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 48px; padding: 6px 11px; border: 0; border-radius: 10px; text-align: left; font-size: 17px; line-height: 1.25; color: var(--texto); background: #fff8ea; box-shadow: inset 0 0 0 1px var(--hilo); }
 .un34g-vocab button > span { flex: 1; min-width: 0; }
+.un34g .un34g-vocab button[data-g="m"] { border-left: 5px solid #2a66b8; }
+.un34g .un34g-vocab button[data-g="f"] { border-left: 5px solid #c23a7a; }
 .un34g-vocab b { display: block; font-weight: 700; }
 .un34g-vocab em { display: block; font-size: 16px; line-height: 1.3; }
 .un34g .un34g-vocab .zhx { font-size: 16px; line-height: 1.3; }
 /* Sin dibujo en un grupo que los lleva: su inicial, en un sello */
-.un34g-sello { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; font: 800 19px/1 var(--serif); color: #ffe9b0; background: linear-gradient(160deg, #c8203a, var(--rojo2)); box-shadow: inset 0 0 0 1.5px #e3b04a, 0 2px 4px rgba(60, 14, 4, .25); }
 .un34g-color { flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(40, 20, 10, .35), 0 2px 4px rgba(40, 20, 10, .2); }
 
 /* ---------- «hablar → ¡Habla!» ---------- */

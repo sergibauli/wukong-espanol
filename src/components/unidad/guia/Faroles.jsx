@@ -39,7 +39,7 @@ export function ActoFaroles({ acto, brotar }) {
       </div>
       <div className="un38g-frente">
         <p className="un38g-acertijo" key={J.i} data-doble="">
-          <Rico t={x.d} />
+          <Rico t={x.d[0].toUpperCase() + x.d.slice(1)} />
           <Zh t={x.zh} />
         </p>
         {J.bien ? (

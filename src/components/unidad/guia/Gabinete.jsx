@@ -7,7 +7,7 @@ import { suena } from "./sonidos.js";
 import { useVoz } from "./useVoz.js";
 
 const VUELTAS = 3;
-export function ActoGabinete({ acto, brotar }) {
+export function ActoGabinete({ acto, brotar, titulo }) {
   const { cuerpos } = acto;
   const [q, setQ] = React.useState(0);
   const [abiertos, setAbiertos] = React.useState([]); // «cuerpo-cajón»
@@ -95,7 +95,7 @@ export function ActoGabinete({ acto, brotar }) {
           <Recado es="¡Reto superado!" zh="挑战成功！" tono="bien" />
         ) : (
           <>
-            {c.t && <p className="un38g-rotulo">{c.t}</p>}
+            {c.t && c.t !== titulo && <p className="un38g-rotulo">{c.t}</p>}
             {vistos ? <Recado es={`${vistos} de ${c.items.length} cajones abiertos`} zh="已打开的抽屉" /> : <Recado es="Di la palabra y abre el cajón" zh="先说出西语，再打开抽屉" />}
           </>
         )}

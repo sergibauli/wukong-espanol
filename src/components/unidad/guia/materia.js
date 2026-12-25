@@ -251,14 +251,16 @@ export function piezasDeFrase(es) {
   }
   return g;
 }
+// Primero las del apartado donde está la escena; si faltan, las de antes
+const deAqui = (fs) => { const s = fs.at(-1).sec; return [...fs.filter((f) => f.sec === s), ...fs.filter((f) => f.sec !== s).reverse()].slice(0, 6); };
 export function tiposDe(p) {
   const fs = frasesDe(p, 92).filter((f) => f.es.split(/\s+/).length >= 3).map((f) => ({ ...f, piezas: piezasDeFrase(f.es) })).filter((f) => f.piezas.every((x) => x.length <= 24));
-  return fs.length >= 2 ? { sec: fs.at(-1).sec, frases: fs.slice(-6) } : null;
+  return fs.length >= 2 ? { sec: fs.at(-1).sec, frases: deAqui(fs) } : null;
 }
 export function campanaDe(p) {
   const vistas = new Set();
   const fs = frasesDe(p, 95).filter((f) => f.zh.length <= 32 && !vistas.has(f.zh) && vistas.add(f.zh));
-  return fs.length >= 3 ? { sec: fs.at(-1).sec, frases: fs.slice(-6) } : null;
+  return fs.length >= 3 ? { sec: fs.at(-1).sec, frases: deAqui(fs) } : null;
 }
 
 // ---------- Lugar ----------

@@ -87,6 +87,7 @@ export const PuntoVivo = React.memo(function PuntoVivo({ p, total, unidad, leido
                 acto={s.acto}
                 brotar={brotar}
                 mandos={mandos}
+                titulo={s.titulo || p.titulo}
                 lista={
                   lista && (
                     <div className="un38g-lista" data-bloque="">

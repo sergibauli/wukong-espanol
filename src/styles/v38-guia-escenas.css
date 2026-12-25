@@ -29,7 +29,7 @@
 
 /* ---------- Bastón ---------- */
 [data-acto="baston"] { --alto: clamp(210px, 100dvh - 590px, 330px); }
-.un38g-tronco { position: relative; flex: 1; min-width: 0; display: grid; place-items: center; align-self: center; padding-bottom: 6px; }
+.un38g-tronco { position: relative; flex: 1; min-width: 0; display: grid; place-items: end center; padding-bottom: 14px; }
 .un38g-tronco .un38g-palabra { position: relative; flex-wrap: nowrap; gap: 14px; }
 .un38g-tronco .un38g-tablilla { min-height: 1.9em; font-size: min(86px, calc(118cqi / var(--n))); border-width: 18px; border-image-width: 18px; padding: 0 6px; filter: drop-shadow(0 14px 9px rgba(10, 0, 2, .5)); }
 .un38g-tronco .un38g-tablilla[data-pega] { border-right-width: 0; border-image-width: 18px 0 18px 18px; }
@@ -38,7 +38,7 @@
 .un38g-tronco .un38g-tablilla[data-pegada]::before { top: -16px; bottom: -16px; }
 .un38g-tablilla[data-k="x"] { border-image-source: url("../../public/theme/guia/tablilla-oro.webp"); background-color: #f5e3b4; color: #4a1408; }
 .un38g-tronco .un38g-tablilla.un38g-cae { position: absolute; right: 0; top: 0; pointer-events: none; opacity: 0; }
-.un38g-baston { position: absolute; right: -9%; top: -4%; width: min(62cqi, 520px); transform-origin: 96% 50%; rotate: 20deg; filter: drop-shadow(0 8px 6px rgba(10, 2, 2, .45)); pointer-events: none; }
+.un38g-baston { position: absolute; right: -14%; bottom: 62%; width: min(56cqi, 480px); transform-origin: 96% 50%; rotate: 13deg; filter: drop-shadow(0 8px 6px rgba(10, 2, 2, .45)); pointer-events: none; }
 
 /* ---------- Puertas de luna ---------- */
 [data-acto="puertas"] { --alto: clamp(230px, 100dvh - 560px, 370px); }
@@ -170,7 +170,8 @@
   [data-acto="baston"] { --alto: 210px; }
   [data-acto="baston"] .un38g-escena { flex-wrap: nowrap; }
   [data-acto="baston"] .un38g-mono { position: absolute; right: 0; bottom: 0; height: 92px; }
-  .un38g-tronco { align-self: flex-start; padding-top: 34px; }
+  .un38g-tronco { padding-bottom: 96px; }
+  .un38g-baston { right: -2%; bottom: 78%; width: 74cqi; }
   .un38g-tronco .un38g-tablilla { font-size: min(58px, calc(124cqi / var(--n))); border-width: 13px; border-image-width: 13px; padding: 0 3px; }
   .un38g-tronco .un38g-tablilla[data-pega] { border-image-width: 13px 0 13px 13px; }
   .un38g-tronco .un38g-tablilla[data-pegada] { border-image-width: 13px 13px 13px 0; }
@@ -227,7 +228,7 @@
   .un38g-tronco .un38g-tablilla { font-size: min(52px, calc(56cqi / var(--n))); border-width: 12px; border-image-width: 12px; padding: 0 2px; }
   .un38g-tronco .un38g-tablilla[data-pega] { border-image-width: 12px 0 12px 12px; }
   .un38g-tronco .un38g-tablilla[data-pegada] { border-image-width: 12px 12px 12px 0; }
-  .un38g-baston { width: 34cqi; top: -26px; }
+  .un38g-baston { width: 34cqi; bottom: 66%; }
   .un38g-teclas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .un34g .un38g-teclas button { min-height: 46px; font-size: 14px; }
   .un38g-puerta img { width: 100%; height: auto; max-height: calc(var(--alto) - 20px); }

@@ -308,7 +308,7 @@ function Unidad({ numero, meta }) {
     <p className="un34u-vacio">Cargando… · 加载中</p>
   ) : sala === "guia" ? (
     mod.teoria?.length ? (
-      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} titulo={meta.titulo.split(" - ")[0]} tituloZh={meta.tituloChino?.split(" - ")[0]} clase={clase} teoria={mod.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
+      <SalaGuia key={clase} nivel={String(meta.nivel || "a1").toLowerCase()} clase={clase} teoria={mod.teoria} unidad={modCompleto.teoria} numero={numero} leidos={leidos} marcar={marcarLeido} siguiente={siguiente} />
     ) : (
       <>
         <p className="un34u-vacio">Esta clase no tiene teoría nueva · 本课没有新语法</p>

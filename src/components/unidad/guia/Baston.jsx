@@ -66,7 +66,7 @@ export function ActoBaston({ acto }) {
               </Tablilla>
             )}
           </span>
-          <Img n="baston" key={golpe} className="un38g-baston" data-pega={golpe > 0 || undefined} />
+          <Img n="baston" key={`g${golpe}`} className="un38g-baston" data-pega={golpe > 0 || undefined} />
         </div>
         <img className="un38g-mono" src="./theme/bienvenida/mono.webp" alt="" />
       </div>

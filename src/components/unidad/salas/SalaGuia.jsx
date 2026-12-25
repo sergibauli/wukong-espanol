@@ -3,13 +3,12 @@
 // Un toque se oye; un doble toque (o «Traducción») enseña el chino.
 // Un punto queda «Leído» cuando se han tenido delante todos sus bloques, o con su botón.
 import * as React from "react";
-import { CheckIcon, ChevronDownIcon, ListIcon, PointerIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, ListIcon } from "lucide-react";
 import { speakWait, stopSpeak } from "../../lesson/fx.js";
 import { puntoDe } from "../guia.js";
 import { esRotulo, limpio } from "../teoria-tipos.js";
-import { Formula, GuiaBloques, Rico, Zh } from "../GuiaBloques.jsx";
 import { HojaIndice, Indice } from "../IndiceGuia.jsx";
-import { Escena, nuevoGuion } from "../Mundo.jsx";
+import { nuevoGuion } from "../Mundo.jsx";
 import { Aire } from "../Aire.jsx";
 import { useLanguage } from "../../../lib/i18n.jsx";
 import { teoriaTraducida } from "../../../lib/traductorDom.js";
@@ -17,56 +16,10 @@ import { BotonTraduccion, useVerTraduccion } from "../Traduccion.jsx";
 import { PieSala } from "./PieSala.jsx";
 import { conActos } from "../guia/actos.js";
 import { Paraje, PuntoVivo } from "../guia/PuntoVivo.jsx";
-import { CON_PALABRA } from "../escenas/unidades.js";
-import { fichaDe } from "../escenas/cambios.js";
-import { Escenario } from "../escenas/Escenario.jsx";
-
-const Punto = React.memo(function Punto({ p, total, leido, onMarcar }) {
-  return (
-    <article className="un34g-punto" data-punto={p.n}>
-      <header data-doble="">
-        <p className="un34g-punto__n">
-          <span>
-            Punto {p.n + 1}
-            {total > 1 && ` de ${total}`} <i lang="zh">语法点</i>
-          </span>
-          <button type="button" className={`un34u-leido ${leido ? "on" : ""}`} aria-pressed={leido} onClick={(e) => onMarcar(p.id, e.currentTarget)} title="Marcar como leído · 标记为已读">
-            {leido ? <CheckIcon size={16} strokeWidth={3.4} aria-hidden="true" /> : <i aria-hidden="true" />}
-            <em>{leido ? "Leído" : "Marcar"}</em> <span lang="zh">{leido ? "已读" : "标记"}</span>
-          </button>
-        </p>
-        <h3>{p.titulo}</h3>
-        <Zh t={p.zh} />
-      </header>
-      {p.idea && (
-        <p className="un34g-idea" data-bloque="" data-doble="">
-          <Rico t={p.idea.es} />
-          <Zh t={p.idea.zh} />
-        </p>
-      )}
-      {p.secciones.map((s) => (
-        <section key={s.id} data-seccion={s.id} aria-label={s.titulo || undefined}>
-          {s.titulo && (
-            <h4 data-doble="">
-              {s.titulo}
-              <Zh t={s.zh} />
-            </h4>
-          )}
-          {s.regla && (
-            <p className="un34g-regla">
-              <Formula t={s.regla} />
-            </p>
-          )}
-          <GuiaBloques bloques={s.bloques} />
-        </section>
-      ))}
-    </article>
-  );
-});
 
 const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function SalaGuia({ nivel, titulo, tituloZh, clase, teoria, numero, leidos, marcar, siguiente }) {
+export function SalaGuia({ nivel, clase, teoria, unidad, numero, leidos, marcar, siguiente }) {
   const { ayuda } = useLanguage();
   const [traducida, setTraducida] = React.useState(null);
   React.useEffect(() => {
@@ -78,17 +31,15 @@ export function SalaGuia({ nivel, titulo, tituloZh, clase, teoria, numero, leido
     };
   }, [ayuda, numero]);
 
-  const llanos = React.useMemo(() => teoria.map((t, i) => puntoDe(t, i, traducida?.[t.id])), [teoria, traducida]);
-  // Con escenas que se tocan (guia/actos.js), la hoja deja de ser una sola: escena y, debajo, su papel
-  const vivos = React.useMemo(() => conActos(llanos, numero), [llanos, numero]);
-  const puntos = vivos || llanos;
+  // Las escenas se reparten mirando la unidad entera (guia/actos.js); aquí se quedan los puntos de esta clase, con su propia numeración
+  const puntos = React.useMemo(() => {
+    const suyos = new Set(teoria.map((t) => t.id));
+    return conActos(unidad.map((t, i) => puntoDe(t, i, traducida?.[t.id])), numero)
+      .filter((p) => suyos.has(p.id))
+      .map((p, n) => ({ ...p, n, secciones: p.secciones.map((s, i) => ({ ...s, id: `${n}-${i}`, punto: n })) }));
+  }, [unidad, teoria, traducida, numero]);
   const brotar = React.useCallback((...a) => guion.current?.brotar?.(...a), []);
   const secciones = React.useMemo(() => puntos.flatMap((p) => p.secciones), [puntos]);
-  const palabra = React.useMemo(() => {
-    if (!CON_PALABRA.has(Number(numero))) return null;
-    for (const s of secciones) for (const b of s.bloques) if (b.tipo === "cambio") return fichaDe(b.items[0], !/ar$/.test(limpio(b.items[0].term)));
-    return null;
-  }, [secciones, numero]);
 
   const rollo = React.useRef(null);
   const hilo = React.useRef(null);
@@ -294,8 +245,8 @@ export function SalaGuia({ nivel, titulo, tituloZh, clase, teoria, numero, leido
   const N = nivel.toUpperCase();
   return (
     <>
-      {vivos ? <Paraje nivel={nivel} /> : <Escena nivel={nivel} guion={guion} />}
-      <div className="un34g" data-nivel={N} data-viva={vivos ? "" : undefined}>
+      <Paraje nivel={nivel} />
+      <div className="un34g" data-nivel={N} data-viva="">
         <div className="un34g-lado">
           {indice}
           <BotonTraduccion />
@@ -315,29 +266,8 @@ export function SalaGuia({ nivel, titulo, tituloZh, clase, teoria, numero, leido
         </div>
         <div className="un34g-rollo" ref={rollo} onScroll={mirar} onScrollEnd={llegar} onPointerDown={bajar} onWheel={suelta} onClick={tocar} tabIndex={0} role="region" aria-label="Explicación de la clase · 语法讲解">
           <div className="un34g-hoja" lang="es">
-            {!vivos && (
-            <header className="un34g-cabecera" data-palabra={palabra ? "" : undefined}>
-              {palabra ? <Escenario ficha={palabra} /> : <img src="./theme/bienvenida/mono.webp" alt="" />}
-              <div data-doble="">
-                <p>
-                  Unidad {numero} · Clase {clase}
-                </p>
-                <h2>{titulo}</h2>
-                <Zh t={tituloZh} />
-                <p className="un34g-gesto">
-                  <PointerIcon size={17} aria-hidden="true" />
-                  <span>
-                    <b>Toca</b> para escuchar <i lang="zh">点击听</i> · <b>doble toque</b> para traducir <i lang="zh">双击看翻译</i>
-                  </span>
-                </p>
-              </div>
-            </header>
-            )}
-            {vivos?.map((x) => (
+            {puntos.map((x) => (
               <PuntoVivo key={x.id || x.n} p={x} total={puntos.length} unidad={`Unidad ${numero} · Clase ${clase}`} leido={leidos.has(x.id)} onMarcar={alMarcar} brotar={brotar} />
-            ))}
-            {!vivos && puntos.map((x) => (
-              <Punto key={x.id || x.n} p={x} total={puntos.length} leido={leidos.has(x.id)} onMarcar={alMarcar} />
             ))}
             <footer className="un34g-fin">
               <img src={`./theme/ruta/pabellones/${N}-abierto.webp`} alt="" loading="lazy" />

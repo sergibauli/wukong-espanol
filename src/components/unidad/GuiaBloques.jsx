@@ -1,13 +1,11 @@
 // v34 · Los bloques de la guía, en formato de consulta: filas que se comparan, listas compactas y recuadros discretos.
-//   defs → tabla «expresión · cuándo se usa» · frases → lista en dos columnas · vocab → fichas pequeñas con dibujo
+//   defs → tabla «expresión · cuándo se usa» · frases → lista en dos columnas · vocab → fichas pequeñas, con el género en el canto
 //   cambio → «hablar → ¡Habla!» en columnas · conj → una celda por persona · pasos, reglas, pares y tablas
 // data-voz = lo que se oye al tocar · data-doble = lo que descubre su traducción (.zhx) con doble toque (ver SalaGuia y Traduccion.jsx).
 // Cada bloque lleva data-bloque: de ellos depende qué se ha leído.
 import * as React from "react";
 import { ArrowRightIcon, CheckIcon, LightbulbIcon, TriangleAlertIcon, Volume2Icon, XIcon } from "lucide-react";
-import { Emoji3D } from "../ui/Emoji3D.jsx";
 import { useVerTraduccion } from "./Traduccion.jsx";
-import { emojiDe } from "./emojiPalabra.js";
 import { partirRegla } from "./escenas/cambios.js";
 import { Coloreada } from "./guia/Tablillas.jsx";
 import { HAN, esConj, limpio, sinParentesis, desnudo, esRotulo } from "./teoria-tipos.js";
@@ -22,7 +20,7 @@ const largo = (x) => limpio(x.raw ?? x.term).length;
 
 /** Texto con **negritas**, pronunciación «(VEIN-te)» y expresiones citadas, que se oyen al tocarlas. */
 export function Rico({ t }) {
-  return barras(String(t ?? "").replace(EMOJI, ""))
+  return barras(String(t ?? "").replace(/❌\s?/gu, "✗ ").replace(/✅\s?/gu, "✓ ").replace(EMOJI, ""))
     .split(/(\*\*[^*]+\*\*|«[^»]+»|"[^"]+"|“[^”]+”|\([A-Za-zÁÉÍÓÚÑáéíóúñ-]*[A-ZÁÉÍÓÚÑ]{2,}[A-Za-zÁÉÍÓÚÑáéíóúñ-]*\))/g)
     .map((p, i) =>
       /^\*\*.+\*\*$/.test(p) ? (
@@ -189,23 +187,12 @@ function Frases({ items }) {
 // Un color se enseña con su color
 const COLORES = { rojo: "#d8232f", azul: "#1f5fd0", verde: "#2a9d4a", amarillo: "#f8cf1c", negro: "#1d1b20", blanco: "#ffffff", naranja: "#f5821f", rosa: "#f58bb0", morado: "#7b3fb5", marrón: "#7a4a26", gris: "#8d9199", celeste: "#7cc8f2", turquesa: "#1fbfb8", beige: "#e6d3ae", dorado: "#d9a521", plateado: "#c3c8cf", violeta: "#8a4fc9", fucsia: "#d4148a", burdeos: "#6b1230", caqui: "#a39a62", mostaza: "#d2a01c", granate: "#7a1428", lila: "#b795dd" };
 const colorDe = (x) => COLORES[sinParentesis(x.term).toLowerCase().split(/\s*\/\s*/)[0]];
-// Las que faltan en el diccionario de dibujos y dejaban el grupo cojo
-const DIBUJOS = { dormir: "😴", bostezar: "🥱", corbata: "👔", "gafas de ver": "👓", monedero: "👛", kimono: "👘", "brócoli": "🥦", espinacas: "🥬", harina: "🌾", "ver la televisión": "📺", "cafetería": "☕", bar: "🍺", "la catedral": "⛪", "la fuente": "⛲", "bañera": "🛁", ayuntamiento: "🏛️", "el ayuntamiento": "🏛️", "la estación de tren": "🚉", "la estación de metro": "🚇", "la parada de autobús": "🚏", tienda: "🏪", "WiFi gratis": "📶", "caja fuerte": "🔒", "sala de embarque": "🛫", "pista de aterrizaje": "🛬", "control de pasaportes": "🛂", DNI: "🪪", "farmacéutico": "💊", "centro de salud": "🏥", "pastelería": "🍰", apartamento: "🏢", "la carta de vinos": "🍷" };
-// «cansado/a», «terraza / balcón»: vale el dibujo de cualquiera de sus formas
-const dibujoDe = (x) => {
-  const w = sinParentesis(x.term);
-  for (const v of [w, ...w.split(/\s+\/\s+/), w.replace(/\/\p{L}+/gu, "")]) {
-    const e = DIBUJOS[v] || emojiDe(v, x.tr);
-    if (e) return e;
-  }
-  return null;
-};
+// El artículo dice el género: azul, masculino; rosa, femenino (los mismos colores que en las escenas)
+const generoDe = (w) => (/^(el|los|un|unos)\s/i.test(w) ? "m" : /^(la|las|una|unas)\s/i.test(w) ? "f" : undefined);
 function Palabras({ items }) {
-  // El dibujo solo ayuda si lo llevan casi todas
-  const conDibujo = items.filter((x) => colorDe(x) || dibujoDe(x)).length >= items.length * 0.6;
   // La columna, lo justo para que no se parta ni se salga la palabra más larga
   const palabra = Math.max(...items.map((x) => Math.max(pide(sinParentesis(x.term)), ...[...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => pide(m[1]) * 0.92), pide(x.def) * 0.92)));
-  const ancho = Math.max(150, items.some((x) => sinParentesis(x.term).length > 22) ? 225 : 0, Math.ceil(palabra) + (conDibujo ? 66 : 47));
+  const ancho = Math.max(150, items.some((x) => sinParentesis(x.term).length > 22) ? 225 : 0, Math.ceil(palabra) + (items.some(colorDe) ? 82 : 47));
   return (
     <div className="un34g-vocab" style={{ "--l": `${ancho}px` }}>
       {items.map((x, i) => {
@@ -213,10 +200,9 @@ function Palabras({ items }) {
         const notas = [...limpio(x.term).matchAll(/[（(]([^）)]+)[）)]/g)].map((m) => m[1]).filter((n) => n.toLowerCase() !== palabra.toLowerCase());
         if (x.def && limpio(x.def).toLowerCase() !== palabra.toLowerCase()) notas.push(limpio(x.def));
         const color = colorDe(x);
-        const emoji = !color && dibujoDe(x);
         return (
-          <button key={i} type="button" data-fila="" data-doble="" data-voz={palabra} aria-label={`${[palabra, ...notas].join(", ")}. Toca para escuchar`}>
-            {conDibujo && (color ? <i className="un34g-color" style={{ background: color }} aria-hidden="true" /> : emoji ? <Emoji3D emoji={emoji} size={34} style={{ filter: "none" }} /> : <i className="un34g-sello" aria-hidden="true">{palabra.replace(/^(el|la|los|las)\s+/i, "").charAt(0).toUpperCase()}</i>)}
+          <button key={i} type="button" data-g={generoDe(palabra)} data-fila="" data-doble="" data-voz={palabra} aria-label={`${[palabra, ...notas].join(", ")}. Toca para escuchar`}>
+            {color && <i className="un34g-color" style={{ background: color }} aria-hidden="true" />}
             <span>
               <b>{barras(palabra)}</b>
               {notas.map((n) => (
@@ -224,7 +210,7 @@ function Palabras({ items }) {
               ))}
               <Zh t={x.tr} />
             </span>
-            {!conDibujo && <Volume2Icon className="un34g-eco" size={15} strokeWidth={2.4} aria-hidden="true" />}
+            <Volume2Icon className="un34g-eco" size={15} strokeWidth={2.4} aria-hidden="true" />
           </button>
         );
       })}
