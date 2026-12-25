@@ -160,7 +160,7 @@
   [data-lista] .un38g-escena { justify-content: center; padding-right: 4px; }
   [data-acto="abaco"] .un38g-escena, [data-acto="y"] .un38g-escena { flex-wrap: nowrap; }
   [data-acto="y"] { --alto: 160px; }
-  .un38g-numero { font-size: min(calc(var(--alto) * .84), 32cqi); }
+  .un38g-numero { font-size: min(calc(var(--alto) * .84), 27cqi); }
   .un38g-lista { position: static; translate: none; width: auto; margin: 16px 6px 0; }
   .un38g-lista .un38g-numeros button { min-height: 82px; }
   .un38g-lista .un38g-numeros button > b { font-size: 28px; }
