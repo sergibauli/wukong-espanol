@@ -6,6 +6,16 @@ import { suena } from "./sonidos.js";
 
 export const Img = ({ n, ...x }) => <img src={`./theme/guia/${n}.webp`} alt="" loading="lazy" decoding="async" draggable={false} {...x} />;
 
+/** ¿Teléfono en vertical? ¿Y de los bajitos? Allí la escena manda: se ve entera, con sus mandos, sin bajar. */
+const consulta = (q) => {
+  const m = window.matchMedia(q);
+  const oir = (f) => (m.addEventListener("change", f), () => m.removeEventListener("change", f));
+  return () => React.useSyncExternalStore(oir, () => m.matches);
+};
+export const useMovil = consulta("(max-width: 640px) and (orientation: portrait)");
+export const useBajito = consulta("(max-width: 640px) and (orientation: portrait) and (max-height: 720px)");
+export const useTumbado = consulta("(max-height: 520px) and (max-width: 1023px)");
+
 /** Lo que hay que hacer o lo que acaba de pasar. El chino va siempre a la vista: es una instrucción, no una traducción. */
 export const Recado = ({ es, zh, tono, children }) => (
   <p className="un38g-regla" data-tono={tono} aria-live="polite">

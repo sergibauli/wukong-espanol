@@ -2,14 +2,22 @@
 import * as React from "react";
 import { ChevronLeftIcon, ChevronRightIcon, SwordsIcon, XIcon } from "lucide-react";
 import { sfx } from "../../lesson/fx.js";
-import { Img, Recado, Vueltas, barajar } from "./piezas.jsx";
+import { Img, Recado, Vueltas, barajar, useBajito, useMovil, useTumbado } from "./piezas.jsx";
 import { suena } from "./sonidos.js";
 import { useVoz } from "./useVoz.js";
 
-const VUELTAS = 3;
+const RONDAS = 3;
+// En el teléfono el mueble tiene que caber con sus botones: menos cajones por hoja, y más hojas
+const partir = (cuerpos, max) =>
+  cuerpos.flatMap((c) => {
+    const n = Math.ceil(c.items.length / max), cada = Math.ceil(c.items.length / n);
+    return Array.from({ length: n }, (_, i) => ({ ...c, items: c.items.slice(i * cada, (i + 1) * cada) }));
+  });
 export function ActoGabinete({ acto, brotar, titulo }) {
-  const { cuerpos } = acto;
-  const [q, setQ] = React.useState(0);
+  const movil = useMovil(), bajito = useBajito(), tumbado = useTumbado();
+  const cuerpos = React.useMemo(() => partir(acto.cuerpos, bajito ? 4 : movil ? 6 : 8), [acto, movil, bajito]);
+  const [pagina, setQ] = React.useState(0);
+  const q = Math.min(pagina, cuerpos.length - 1);
   const [abiertos, setAbiertos] = React.useState([]); // «cuerpo-cajón»
   const [reto, setReto] = React.useState(null); // { lista, van, bien, mal, veces }
   const decir = useVoz();
@@ -17,6 +25,8 @@ export function ActoGabinete({ acto, brotar, titulo }) {
   const caja = React.useRef(null);
   React.useEffect(() => () => clearTimeout(reloj.current), []);
   const c = cuerpos[q];
+  const columnas = movil ? 2 : tumbado || [3, 5, 6].includes(c.items.length) ? 3 : 4;
+  const VUELTAS = Math.min(RONDAS, c.items.length);
   const pide = reto && reto.van < VUELTAS ? c.items[reto.lista[reto.van]] : null;
   const abierto = (i) => (reto ? reto.lista.slice(0, reto.van + (reto.bien ? 1 : 0)).includes(i) : abiertos.includes(`${q}-${i}`));
 
@@ -83,6 +93,10 @@ export function ActoGabinete({ acto, brotar, titulo }) {
               </button>
             );
           })}
+          {/* El hueco que sobra lleva un cajón de adorno, para que el mueble quede entero */}
+          {Array.from({ length: (columnas - (c.items.length % columnas)) % columnas }, (_, i) => (
+            <span key={i} className="un38g-cajon es-adorno" aria-hidden="true"><em lang="zh">福</em></span>
+          ))}
         </div>
       </div>
       <div className="un38g-frente">

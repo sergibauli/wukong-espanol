@@ -72,7 +72,7 @@ export function ActoBaston({ acto }) {
       </div>
       <div className="un38g-frente">
         {modo === "verbo" ? (
-          f < 0 ? <Recado es="Elige quién y mira el final" zh="选人称，看词尾变化" /> : <Recado es={`${PERSONAS[f][0]} → ${escrito(piezas)}`} zh={cambia ? "红色不变，绿色变" : "整个词都变"} />
+          f < 0 ? <Recado es="Elige quién:" zh="选人称，看词尾变化" /> : <Recado es={`${PERSONAS[f][0]} → ${escrito(piezas)}`} zh={cambia ? "红色不变，绿色变" : "整个词都变"} />
         ) : modo === "genero" ? (
           <Recado es={c.pais || (cambia ? "Solo cambia el final" : "La palabra, tal cual")} zh={c.zh || (cambia ? "只变词尾" : "")} />
         ) : f < 0 ? (

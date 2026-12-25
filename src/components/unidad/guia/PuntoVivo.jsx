@@ -10,6 +10,7 @@ import { ActoCampana } from "./Campana.jsx";
 import { ActoFaroles } from "./Faroles.jsx";
 import { ActoGabinete } from "./Gabinete.jsx";
 import { ActoLugar, ActoReloj, ActoRueda, ActoTorre } from "./Propias.jsx";
+import { useMovil } from "./piezas.jsx";
 import { ActoPuertas } from "./Puertas.jsx";
 import { ActoTipos } from "./Tipos.jsx";
 
@@ -35,40 +36,50 @@ const ACTOS = {
 };
 
 export const PuntoVivo = React.memo(function PuntoVivo({ p, total, unidad, leido, onMarcar, brotar }) {
+  // En el teléfono, si el punto empieza con una escena, la introducción va debajo: arriba solo queda el título
+  const debajo = useMovil() && Boolean(p.secciones[0]?.acto && ACTOS[p.secciones[0].acto.tipo]);
   const mandos = React.useRef(null); // el ábaco del punto: los números de la hoja lo mueven
   const alTocar = (e) => {
     const n = e.target.closest("[data-numero]")?.dataset.numero;
     if (n) mandos.current?.(Number(n));
   };
+  const fila = (
+    <p className="un34g-punto__n">
+      <span>
+        {p.n === 0 && <>{unidad} · </>}Punto {p.n + 1}
+        {total > 1 && ` de ${total}`} <i lang="zh">语法点</i>
+      </span>
+      <button type="button" className={`un34u-leido ${leido ? "on" : ""}`} aria-pressed={leido} onClick={(e) => onMarcar(p.id, e.currentTarget)} title="Marcar como leído · 标记为已读">
+        {leido ? <CheckIcon size={16} strokeWidth={3.4} aria-hidden="true" /> : <i aria-hidden="true" />}
+        <em>{leido ? "Leído" : "Marcar"}</em> <span lang="zh">{leido ? "已读" : "标记"}</span>
+      </button>
+    </p>
+  );
+  const entrada = (
+    <>
+      {p.idea && (
+        <p className="un38g-idea" data-bloque="">
+          <Rico t={p.idea.es} />
+          <Zh t={p.idea.zh} />
+        </p>
+      )}
+      {p.n === 0 && (
+        <p className="un38g-gesto">
+          <PointerIcon size={17} aria-hidden="true" />
+          <span>
+            <b>Toca</b> para escuchar <i lang="zh">点击听</i> · <b>doble toque</b> para traducir <i lang="zh">双击看翻译</i>
+          </span>
+        </p>
+      )}
+    </>
+  );
   return (
     <article className="un34g-punto un38g-punto" data-punto={p.n} onClick={alTocar}>
       <header data-doble="">
-        <p className="un34g-punto__n">
-          <span>
-            {p.n === 0 && <>{unidad} · </>}Punto {p.n + 1}
-            {total > 1 && ` de ${total}`} <i lang="zh">语法点</i>
-          </span>
-          <button type="button" className={`un34u-leido ${leido ? "on" : ""}`} aria-pressed={leido} onClick={(e) => onMarcar(p.id, e.currentTarget)} title="Marcar como leído · 标记为已读">
-            {leido ? <CheckIcon size={16} strokeWidth={3.4} aria-hidden="true" /> : <i aria-hidden="true" />}
-            <em>{leido ? "Leído" : "Marcar"}</em> <span lang="zh">{leido ? "已读" : "标记"}</span>
-          </button>
-        </p>
+        {!debajo && fila}
         <h3>{p.titulo}</h3>
         <Zh t={p.zh} />
-        {p.idea && (
-          <p className="un38g-idea" data-bloque="">
-            <Rico t={p.idea.es} />
-            <Zh t={p.idea.zh} />
-          </p>
-        )}
-        {p.n === 0 && (
-          <p className="un38g-gesto">
-            <PointerIcon size={17} aria-hidden="true" />
-            <span>
-              <b>Toca</b> para escuchar <i lang="zh">点击听</i> · <b>doble toque</b> para traducir <i lang="zh">双击看翻译</i>
-            </span>
-          </p>
-        )}
+        {!debajo && entrada}
       </header>
       {p.secciones.map((s) => {
         const Acto = s.acto && ACTOS[s.acto.tipo];
@@ -102,6 +113,12 @@ export const PuntoVivo = React.memo(function PuntoVivo({ p, total, unidad, leido
                   )
                 }
               />
+            )}
+            {debajo && s === p.secciones[0] && (
+              <div className="un38g-entrada" data-doble="">
+                {fila}
+                {entrada}
+              </div>
             )}
             {(s.bloques.length > 0 || !Acto) && (
               <div className="un38g-papel">
