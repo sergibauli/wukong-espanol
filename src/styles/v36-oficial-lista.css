@@ -1,0 +1,103 @@
+/* v36 · Exámenes modelo: seguir lo que dejaste, elegir el modo antes de entrar y cómo vas por destreza. Prefijo pr36-. */
+.de34o :is(.pr36-pulso, .pr36-modos, .pr36-paso) em { font-style: normal; }
+
+/* --- las puertas: detrás del biombo, el mundo del nivel abierto --- */
+.pr36-mundo { position: absolute; z-index: -1; inset: 0 0 52px; overflow: hidden; animation: pr36-mundo .5s ease-out; }
+.pr36-mundo .de34paisaje { z-index: 0; }
+.pr36-mundo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 50%, transparent 40%, rgba(24, 4, 10, .5)), linear-gradient(180deg, transparent 72%, rgba(28, 4, 10, .85)); }
+@keyframes pr36-mundo { from { opacity: 0; } }
+.de34o-sala:has(.pr36-mundo)::before { display: none; }
+
+.pr36-dos { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; }
+.pr36-otro { display: grid; place-content: center; min-height: 52px; padding: 6px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--n); color: var(--n-o); font: 700 16px/1.2 var(--ui); text-align: center; text-decoration: none; transition: background-color .16s, transform .14s; }
+.pr36-otro span { font-weight: 500; font-size: 14px; }
+.pr36-otro:hover { background: rgba(120, 78, 30, .1); } .pr36-otro:active { transform: scale(.97); }
+.de34o .de34o-paso .pr36-nuevo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; min-height: 44px; font: 650 15px/1.3 var(--ui); color: #8f0c21; text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- tu media por destreza --- */
+.pr36-pulso { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; color: var(--tinta); }
+.pr36-pulso li > * { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; height: 100%; min-height: 48px; padding: 7px 12px 9px; border-radius: 12px; background: #f3e1bd; color: inherit; text-decoration: none; font: 600 14px/1.25 var(--ui); align-content: center; transition: transform .14s, filter .16s; }
+.pr36-pulso li > a:hover { filter: brightness(1.04); } .pr36-pulso li > a:active { transform: scale(.97); }
+.pr36-pulso b { font: 750 15px/1.2 var(--ui); font-variant-numeric: tabular-nums; }
+.pr36-pulso li > * > i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: rgba(59, 36, 22, .2); overflow: hidden; }
+.pr36-pulso i > i { display: block; height: 100%; border-radius: 3px; background: #1b6b4a; transform-origin: 0 50%; animation: pr36-llena .7s .15s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes pr36-llena { from { transform: scaleX(0); } }
+.pr36-pulso [data-floja] i > i { background: #b3261e; }
+.pr36-pulso em { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; color: #8f0c21; font-weight: 700; }
+.pr36-pulso [data-floja] a { box-shadow: inset 0 0 0 1.5px rgba(143, 12, 33, .55); }
+
+/* --- la mesa: pasar de modelo junto al rollo --- */
+.pr36-pasa { position: absolute; z-index: 2; left: 10px; top: 54%; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(38, 5, 11, .8); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 78, .65); color: #ffe2a4; transition: transform .14s, background-color .16s, opacity .16s; }
+.pr36-pasa.sig { left: auto; right: 10px; }
+.pr36-pasa:not([aria-disabled="true"]):hover { background: rgba(90, 14, 26, .95); } .pr36-pasa:not([aria-disabled="true"]):active { transform: scale(.93); }
+.pr36-pasa[aria-disabled="true"] { opacity: .4; cursor: default; }
+
+/* --- elegir cómo hacerlo --- */
+.pr36-modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pr36-modos a { display: grid; align-content: center; gap: 2px; min-height: 64px; padding: 8px 12px; border-radius: 12px; color: #fff; text-decoration: none; transition: transform .14s, filter .16s; }
+.pr36-modos [data-m="practica"] { background: linear-gradient(180deg, #c8102e, #8f0c21); box-shadow: inset 0 1px 0 rgba(255, 220, 170, .5), 0 8px 16px -8px rgba(143, 12, 33, .9); }
+.pr36-modos [data-m="examen"] { background: linear-gradient(180deg, #4b2a1a, #2b1610); box-shadow: inset 0 0 0 1.5px rgba(242, 193, 78, .7), 0 8px 16px -8px rgba(40, 16, 6, .9); }
+.pr36-modos a:hover { filter: brightness(1.12); } .pr36-modos a:active { transform: scale(.97); }
+.pr36-modos b { font: 700 17px/1.2 var(--ui); }
+.pr36-modos b span { font-weight: 600; font-size: 15px; color: #ffe6b8; }
+.de34o .pr36-modos small span { display: block; }
+.de34o .de34o-btn span[lang] { white-space: nowrap; }
+.de34o .pr36-modos small { color: #ffeccb; opacity: 1; font: 500 13px/1.3 var(--ui); }
+.de34o-ficha__t .pr36-donde { margin: 3px 0; font: 600 14px/1.4 var(--ui); color: #4a2c18; }
+.de34o-tab__cinta.medias { background: var(--n-o); color: #fff; }
+.de34o-mesa > .pr36-pulso { margin: 0 12px 12px; order: 3; }
+
+.de34o-toca small [lang] { white-space: nowrap; }
+@media (max-width: 379px) { .de34o-toca small [lang] { display: none; } }
+@media (max-width: 639px) { .de34o-ficha[data-medias] .de34o-lee { display: none; } }
+@media (min-width: 640px) {
+  .pr36-pulso li > * { grid-template-columns: auto minmax(40px, 1fr) auto; }
+  .pr36-pulso li > * > i { grid-column: 2; grid-row: 1; } .pr36-pulso b { grid-column: 3; grid-row: 1; }
+  .pr36-paso > :is(.pr36-pulso, .pr36-nuevo) { grid-column: 1 / -1; }
+  .pr36-dos { min-width: 380px; } .de34o-paso .pr36-dos .de34o-btn { min-width: 0; }
+  .de34o-mesa > .pr36-pulso { margin: 0 20px 18px; }
+  .pr36-pasa { width: 54px; height: 54px; left: 18px; } .pr36-pasa.sig { right: 18px; }
+}
+@media (min-width: 1024px) {
+  .pr36-pulso li > * { min-height: 44px; padding-block: 6px; }
+  .pr36-pulso li > a { grid-template-columns: auto minmax(40px, 1fr) auto auto; } .pr36-pulso em { grid-column: 4; }
+  .de34o-paso .pr36-nuevo { display: none; } .de34o-util [data-aviso] { background: rgba(255, 236, 200, .12); box-shadow: inset 0 0 0 1.5px var(--oro); } /* en ancho, la prueba de nivel ya está a la vista en la barra */
+  .de34o-paso.pr36-paso { row-gap: 8px; padding: 10px 12px 10px 20px; }
+  .de34o-mesa > .pr36-pulso { grid-area: 1 / 1; align-self: end; order: 0; z-index: 2; margin: 0 16px 14px; }
+  .de34o-mesa > .de34o-esc { grid-area: 1 / 1; } .de34o-mesa > .de34o-ficha { grid-area: 1 / 2; }
+  .de34o-mesa:has(> .pr36-pulso) .de34o-esc { padding-bottom: 60px; } .de34o-mesa:has(> .pr36-pulso) .de34o-esc > .de34-rollo { position: absolute; inset: auto 0 60px; width: 100%; height: calc(88% - 60px); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .pr36-pulso li > * { white-space: nowrap; } .de34o-hub:has(.pr36-pulso) { min-height: 790px; } .pr36-paso[data-medias] { grid-template-columns: minmax(0, 1fr) auto; } .de34o .pr36-paso[data-medias] .de34o-paso__nivel { display: none; } .de34o-mesa > .pr36-pulso { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); margin-inline: 10px; } .de34o-mesa > .pr36-pulso em span { display: none; } .de34o-pruebas small i { display: none; } .de34o-pruebas li { grid-template-columns: 24px 1fr auto auto; } .de34o-ficha { padding-inline: 16px; } }
+/* teléfonos bajos y tumbados: la acción, sin desplazarse */
+@media (max-width: 639px) { .de34o-biombo { height: clamp(210px, 100dvh - 452px, 392px); } }
+@media (max-width: 379px) { .de34o .de34o-cab h1 { font-size: 16px; } .de34o-cab h1 span { font-size: 15px; } .de34o-esc { height: min(212px, 100dvh - 470px); } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .de34o { padding-top: 6px; gap: 8px; } .de34o .de34o-cab { display: none; } .de34o-biombo { height: 180px; } .de34o-puertas button { min-height: 48px; }
+  .de34o-mesa { grid-template-columns: 250px minmax(0, 1fr); } .de34o-esc { height: auto; min-height: 236px; } .de34o-mesa > .pr36-pulso { grid-column: 1 / -1; }
+  .de34o-ficha { padding: 8px 14px; gap: 7px; } .de34o-ficha .de34o-ficha__tema, .de34o .de34o-nota p, .de34o-marcador > span:not([lang]) { display: none; } .de34o .de34o-ficha h1 { font-size: 19px; } .de34o-nota { padding: 4px 12px; }
+}
+@media (min-width: 1024px) and (max-width: 1179px) { .de34o-mesa > .pr36-pulso { grid-template-columns: auto minmax(0, 1fr); } .de34o-mesa > .pr36-pulso li > * > i { display: none; } .de34o-mesa > .pr36-pulso li > a { grid-template-columns: auto auto 1fr; } .de34o-mesa > .pr36-pulso b { grid-column: 2; } .de34o-mesa > .pr36-pulso em { grid-column: 3; justify-content: end; } }
+
+/* --- una sola escena: el rollo, la ficha y las tablillas, dentro del paisaje del nivel --- */
+.pr36-escena { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; border-radius: 22px; overflow: hidden; isolation: isolate; background: var(--n-o); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .34), 0 24px 40px -24px #100002; }
+.pr36-escena > .de34paisaje { z-index: -1; }
+.pr36-escena .de34o-mesa { overflow: visible; background: none; box-shadow: none; }
+.pr36-escena .de34o-esc { background: none; }
+.pr36-escena .de34o-ficha { margin: 0 10px 10px; border-radius: 16px; background: var(--papel); box-shadow: 0 18px 30px -16px rgba(10, 2, 6, .9), inset 0 0 0 1px rgba(255, 246, 220, .9); }
+.pr36-escena .de34o-mesa > .pr36-pulso { margin: 0 10px 10px; }
+.pr36-escena .de34o-cuelga { border-radius: 0; background: linear-gradient(180deg, transparent, rgba(20, 4, 10, .72) 34%, rgba(20, 4, 10, .84)); box-shadow: none; }
+.pr36-escena .de34o-seg { border-radius: 12px; background: rgba(28, 5, 12, .84); }
+.pr36-escena .de34o-azar { background: rgba(28, 5, 12, .84); }
+/* en vertical, el paisaje llena la parte del rollo y se funde con el color del nivel: estirado entero se vería borroso */
+@media (max-width: 1023px) { .pr36-escena > .de34paisaje { bottom: auto; height: 330px; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); } .pr36-escena { background: linear-gradient(180deg, var(--n-o), #1d060d 90%); } }
+@media (min-width: 640px) and (max-width: 1023px) and (min-height: 521px) { .pr36-escena > .de34paisaje { height: 560px; } }
+@media (max-width: 379px) { .de34o-pruebas svg { display: none; } .de34o-pruebas li { grid-template-columns: 1fr; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .de34o-nota dt span { display: none; } }
+@media (min-width: 1024px) {
+  .de34o-nivel { grid-template-rows: auto minmax(0, 1fr); }
+  .pr36-escena { grid-template-rows: minmax(0, 1fr) auto; }
+  .pr36-escena .de34o-ficha { align-self: center; margin: 14px 14px 6px 0; padding-block: 16px; }
+  .pr36-escena .de34o-mesa > .pr36-pulso { margin: 0 14px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .pr36-mundo, .pr36-pulso i > i { animation: none; } }

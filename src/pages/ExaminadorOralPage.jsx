@@ -15,8 +15,11 @@ import { EstadoIA, useIA } from "../components/ui/EstadoIA.jsx";
 import { speakIA, stopSpeak } from "../components/lesson/fx.js";
 import { deepseekFetch, isAIAvailable } from "../lib/deepseekClient.js";
 import { u as useCorrection } from "../components/CorrectionDisplay.jsx";
+import { asuntoOral, nivelAlumno, oralesHechos } from "../lib/memoriaDele.js";
+import { hace } from "../lib/oficialMio.js";
 import "../styles/v34-voz-tutor.css";
 import "../styles/v34-voz-examinador.css";
+import "../styles/v36-herramientas.css";
 
 const TASKS = {
   A1: {
@@ -67,6 +70,10 @@ const PREGUNTAS_FALLBACK = [
   "¿Cómo era antes y cómo es ahora?",
 ];
 
+// Por dónde seguir: el primer tema del nivel sin nota; si todos tienen, el más bajo
+const temaQueToca = (nivel, hechos) => TASKS[nivel].temas.find((t) => !hechos[t]) || [...TASKS[nivel].temas].sort((a, b) => hechos[a].score - hechos[b].score)[0];
+const hechosDe = (nivel) => oralesHechos(nivel, TASKS[nivel].tarea, TASKS[nivel].temas);
+
 const FASES = ["elegir", "preparar", "monologo", "conversacion", "corregir"];
 const NOMBRES_FASE = [
   ["Elegir", "选择"],
@@ -97,8 +104,15 @@ export default function ExaminadorOralPage() {
   })();
   const tareaExterna = params.get("tarea") || "";
   const [fase, setFase] = React.useState("elegir");
-  const [nivel, setNivel] = React.useState(pNivel || "B1");
-  const [tema, setTema] = React.useState(pTema || TASKS[pNivel || "B1"].temas[0]);
+  const [nivel, setNivel] = React.useState(() => pNivel || nivelAlumno() || "A1");
+  const [hechos, setHechos] = React.useState(() => hechosDe(nivel)); // la última nota de cada tema
+  const [tema, setTema] = React.useState(() => pTema || temaQueToca(nivel, hechos));
+  const elegirNivel = (n) => {
+    const suyos = hechosDe(n);
+    setNivel(n);
+    setHechos(suyos);
+    setTema(n === pNivel && pTema ? pTema : temaQueToca(n, suyos));
+  };
   const [rapido, setRapido] = React.useState(true);
   const [puntos, setPuntos] = React.useState([]);
   const [notas, setNotas] = React.useState("");
@@ -381,7 +395,7 @@ export default function ExaminadorOralPage() {
         texto,
         "monologo",
         nivel,
-        `Prueba oral DELE ${nivel}: ${tareaExterna || task.tarea}. Tema: ${tema}`,
+        asuntoOral(nivel, tareaExterna || task.tarea, tema),
         { nivel, puntosGuia: puntos.map((p) => p.es) }
       );
       if (este !== examen.current) return;
@@ -404,6 +418,9 @@ export default function ExaminadorOralPage() {
     stopSpeak();
     urls.current.forEach((u) => URL.revokeObjectURL(u));
     urls.current = [];
+    const suyos = hechosDe(nivel);
+    setHechos(suyos);
+    if (!pTema) setTema(temaQueToca(nivel, suyos)); // el siguiente, no el mismo otra vez
     setFase("elegir");
     setTranscripcion("");
     setMonologo("");
@@ -417,6 +434,13 @@ export default function ExaminadorOralPage() {
     setPuntos([]);
     setNotas("");
   };
+
+  // En el teléfono la lista no cabe entera: se abre por el tema que le toca
+  React.useEffect(() => {
+    if (fase !== "elegir") return;
+    const hoja = hojaRef.current, v = hoja?.querySelector('.vz34-e-varillas [aria-pressed="true"]');
+    if (v) hoja.scrollTop += v.getBoundingClientRect().bottom - hoja.getBoundingClientRect().bottom > -8 ? v.getBoundingClientRect().bottom - hoja.getBoundingClientRect().bottom + 24 : 0;
+  }, [nivel, fase]);
 
   const paso = FASES.indexOf(fase);
   const memoria = React.useRef({});
@@ -499,7 +523,7 @@ export default function ExaminadorOralPage() {
               <>
                 <div className="vz34-e-nivel" role="group" aria-label="Elige tu nivel · 选择你的级别">
                   {Object.keys(TASKS).map((n) => (
-                    <button key={n} type="button" aria-pressed={nivel === n} onClick={() => (setNivel(n), setTema(n === pNivel && pTema ? pTema : TASKS[n].temas[0]))}>
+                    <button key={n} type="button" aria-pressed={nivel === n} onClick={() => elegirNivel(n)}>
                       {n}
                     </button>
                   ))}
@@ -515,10 +539,12 @@ export default function ExaminadorOralPage() {
                     <li key={t}>
                       <button type="button" aria-pressed={tema === t} onClick={() => setTema(t)}>
                         {t}
+                        {hechos[t] && <b className={hechos[t].score >= 60 ? "bien" : ""}>{hechos[t].score}<span className="pr36-oculto"> de 100 · 分</span></b>}
                       </button>
                     </li>
                   ))}
                 </ul>
+                <Memoria tema={tema} hecho={hechos[tema]} task={task} prep={prepTiempo} habla={hablaTiempo} />
               </>
             )}
 
@@ -639,7 +665,7 @@ export default function ExaminadorOralPage() {
               <>
                 {!conIA && !cargando && (
                   <p className="vz34-e-sincuota" role="status">
-                    Sin tu API IA puedes ensayar, pero sin corrección ni nota. <span lang="zh">没有 AI 密钥也可以练习，但没有批改和分数。</span>
+                    Sin tu API IA ensayas sin corrección ni nota. <span lang="zh">没有密钥：只练习，不评分</span>
                   </p>
                 )}
                 <div className="vz34-e-tiempos" role="group" aria-label="Tiempo · 时间">
@@ -687,6 +713,39 @@ export default function ExaminadorOralPage() {
         </section>
       </div>
     </LightShell>
+  );
+}
+
+// Con nota de este tema: cómo fue y qué criterio subir. Sin ella: qué va a pasar en la prueba, con sus tiempos
+function Memoria({ tema, hecho, task, prep, habla }) {
+  if (!hecho)
+    return (
+      <ol className="pr36-e-guion">
+        {[
+          [minutos(prep), "min", "Preparas el tema con notas", "准备，可以做笔记"],
+          [minutos(habla), "min", "Hablas tú solo", "独白"],
+          [task.preguntas, "", "Respondes a sus preguntas", "回答考官的问题"],
+        ].map(([n, u, es, zh]) => (
+          <li key={es}>
+            <b>{n}<small>{u}</small></b>
+            <span>{es} <span lang="zh">{zh}</span></span>
+          </li>
+        ))}
+      </ol>
+    );
+  const [bajo] = (hecho.criterios || []).filter((c) => c.criterio && Number.isFinite(Number(c.nota)) && Number(c.nota) < 3).sort((a, b) => a.nota - b.nota);
+  return (
+    <div className="pr36-e-memoria" key={tema}>
+      <p>
+        Tu última nota en este tema: <b>{hecho.score} de 100</b>, {hace(hecho.t)[0]}. <span lang="zh">上次得分 {hecho.score}</span>
+      </p>
+      {bajo && (
+        <p>
+          Hoy fíjate en: <b>{bajo.criterio}</b> <span lang="zh">重点提高这一项</span>
+          {bajo.comentario && <small>{bajo.comentario}</small>}
+        </p>
+      )}
+    </div>
   );
 }
 

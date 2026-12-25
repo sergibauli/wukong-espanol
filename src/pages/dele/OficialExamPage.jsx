@@ -47,7 +47,8 @@ import { useDatoReproductor, useReproductorExamen } from "../../lib/reproductorE
 import { BotonSeguido, ReproductorAudio, ReproductorPartes } from "../../components/examen/AudioPregunta.jsx";
 import { TranscripcionViva } from "../../components/examen/TranscripcionViva.jsx";
 import { useOlvidarTextoAlSalir } from "../../lib/transcripcionViva.js";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
+import { trabajoDe } from "../../lib/oficialMio.js";
 import { u as u_1, C as C_2 } from "../../components/CorrectionDisplay.jsx";
 import { StarfieldBackground } from "../../components/fx/StarfieldBackground.jsx";
 import { useLanguage } from "../../lib/i18n.jsx";
@@ -636,6 +637,7 @@ function IaComponent() {
   }, []);
   const tareasAudio = (examen && c_2(examen, 2)?.tareas) || [];
   const audio = useAudioTarea(tareasAudio[Math.min(tareaIdx.p2 || 0, Math.max(0, tareasAudio.length - 1))], examen ? claveOficial(examen.nivel || nivel, examen.modelo) : "", modo === "examen" && !O);
+  const [parametros, setParametros] = useSearchParams();
   const claveBorrador = examen ? `dele_oficial_borrador_${nivel}_${examen.modelo}` : null;
   // Cargar el borrador guardado (guardar y continuar)
   React.useEffect(() => {
@@ -657,8 +659,13 @@ function IaComponent() {
     setK(ficha(guardado?.K));
     setN_1(!!guardado?.N);
     setO(!!guardado?.O);
-    setModo(guardado?.modo === "examen" ? "examen" : "practica");
-    setTiempos({ ...base, ...ficha(guardado?.tiempos) });
+    // El modo elegido en la mesa de modelos (?modo=) solo vale si aún no hay nada hecho; se quita de la dirección para que recargar no lo reponga
+    const pedido = parametros.get("modo");
+    const elegidoEnMesa = ["practica", "examen"].includes(pedido) && !trabajoDe(guardado).hay ? pedido : null;
+    const antes = guardado?.modo === "examen" ? "examen" : "practica";
+    setModo(elegidoEnMesa || antes);
+    if (pedido) setParametros((p) => (p.delete("modo"), p), { replace: true });
+    setTiempos({ ...base, ...(!elegidoEnMesa || elegidoEnMesa === antes ? ficha(guardado?.tiempos) : {}) });
     setGuia(ficha(guardado?.guia));
     setTemaOral(ficha(guardado?.temaOral));
     setTareaIdx(ficha(guardado?.tareaIdx));

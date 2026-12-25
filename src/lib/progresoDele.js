@@ -10,9 +10,11 @@ export const SKILLS = {
 };
 export const LEVELS = ["A1", "A2", "B1", "B2"];
 
+const lista = (x) => (Array.isArray(x) ? x.filter((y) => y && typeof y === "object") : []); // un dato estropeado no tumba la pantalla
 function load() {
   try {
-    return { answers: [], errors: [], tasks: [], ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+    const d = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+    return { ...d, answers: lista(d.answers), errors: lista(d.errors), tasks: lista(d.tasks) };
   } catch {
     return { answers: [], errors: [], tasks: [] };
   }
