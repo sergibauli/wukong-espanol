@@ -30,3 +30,11 @@
 - `PulsoNivel`: media de lectura y auditiva en ese nivel; solo señala la floja si hay datos de las dos.
 - El paisaje usa la clase `.de34paisaje`. No la llames `.de34p`: es el prefijo de Mi progreso y sus estilos se quedan cargados al cambiar de página.
 - Estilos en `styles/v36-oficial-lista.css`, encima de `v34-dele-oficial.css`.
+
+## Herramientas con memoria (v36): audición, examinador, prueba de nivel, Mi progreso y generador
+- `lib/memoriaDele.js` solo lee `ai-espanol:dele-v1`: `nivelAlumno()` (el nivel más frecuente en las últimas 60 respuestas posteriores a la prueba de nivel; con menos de 8, el de la prueba; `null` = alumno nuevo), `programasOidos()` y `oralesHechos()`. Las cinco pantallas abren por ese nivel.
+- Audición guarda las tres respuestas de un programa juntas, al terminar, aunque se comprueben una a una: `programasOidos` cuenta con ello. «Oír la frase» solo sale con todo corregido, para no saltarse el límite de dos escuchas.
+- `components/voz/pistasAudicion.js` dice en qué línea del diálogo está cada respuesta. Si cambia `audicion-acentos.json`, hay que repasarlo.
+- El asunto de una prueba oral (`asuntoOral`) se guarda cortado a 80 letras y así se busca: no cambiar su texto, o se pierden las notas por tema.
+- `/mi-dele?ver=errores` abre esa pestaña. Las tareas del plan que apuntaban a `/examenes` abren su destreza en el primer simulacro sin terminar.
+- Las respuestas del generador no se guardan en `ai-espanol:dele-v1`: no mueven la media por destreza.
