@@ -207,8 +207,11 @@ q = e0(8); entra(q); [Q(caja_madera(1700 + 120 * (k % 4)), q + .9 + k * .115, .2
 q = e0(16)
 for k in range(4): entra(q + 3.75 * k, .8); Q(soplo(.6, .5, 200, 4200), q + 3.75 * k + 1.2, .6); Q(impacto(.6), q + 3.75 * k + 1.47, .5)
 [Q(caja_madera(1300 + 90 * k), q + 1. + k * .09, .5, .4 * (-1) ** k) for k in range(7)]; [Q(caja_madera(1900), q + 3.75 + .5 + 2.6 * (k / 26) ** 1.5, .5) for k in range(26)]; Q(motor(2.2) * .25, q + 7.5 + .3, .3); [Q(brillo(5, 86), q + 7.5 + d, .5) for d in (1.1, 2.4)]; Q(gong(84, 3.), q + 11.25 + .2, .6); Q(cuerda(76, 1.2), q + 12.9, .5)
+q = e0(24); entra(q, .8); Q(brillo(7, 84), q + .35, .5); Q(soplo(.8, .7, 180, 6000), q + 1.45, .9); Q(impacto(1.), q + 1.9, .9); [Q(caja_madera(700 + 90 * j), q + d, .9, .3) for j, d in enumerate((2.3, 2.47, 2.6, 2.68))]
+for j in range(5): Q(taiko(80 + 8 * j, .7), q + 3.17 + j * .42, .55); Q(cuerda([72, 76, 79, 84, 88][j], 1.), q + 3.17 + j * .42, .7, .3 * (-1) ** j)
+Q(brillo(12, 86), q + 4.85, .6); Q(soplo(1.05, .85, 240, 7000), q + 4.95, 1.); Q(impacto(1.2), q + 6.02, 1.); Q(gong(74, 4.), q + 6.02, .8); Q(brillo(14, 81), q + 6.1, .7)
 nx = nx.a(); nx = np.tanh((nx + reverb(nx, 2.2, 5000, 5) * .35) * .8)
-INS = [(26.5 * X, 4, 0, 'antes'), (31.5 * X, 4, 4, 'antes'), (36.5 * X, 8, 8, 'antes'), (40 * X + 3.2, 8, 16, 'sigue')]  # (segundo original, compases, sitio en nx, qué trozo se repite)
+INS = [(26.5 * X, 4, 0, 'antes'), (31.5 * X, 4, 4, 'antes'), (36.5 * X, 8, 8, 'antes'), (40 * X + 3.2, 12, 16, 'sigue')]  # (segundo original, compases, sitio en nx, qué trozo se repite)
 def cose(tr):
     z = 480; o = tr[0].copy()
     for b in tr[1:]: k = np.linspace(0, 1, z); o[:, -z:] = o[:, -z:] * (1 - k) + b[:, :z] * k; o = np.concatenate([o, b[:, z:]], 1)
@@ -219,7 +222,7 @@ def inserta(x, nuevo):
         i = int(t * R); L = int(n * X * R); tr.append(x[:, u:i + z])
         if nuevo is not None: tr.append(nuevo[:, int(k * X * R):int(k * X * R) + L + z])
         elif modo == 'antes': tr.append(x[:, i - L:i + z])
-        else: tr += [x[:, i:i + L // 2 + z], x[:, i:i + L // 2 + z]]
+        else: tr += [x[:, i:i + int(4 * X * R) + z]] * (n // 4)
         u = i
     return cose(tr + [x[:, u:]])
 mus = inserta(mus, None); Fx = inserta(Fx, nx); print('dura', mus.shape[1] / R, Fx.shape[1] / R)
