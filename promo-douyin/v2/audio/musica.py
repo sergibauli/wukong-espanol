@@ -207,11 +207,14 @@ q = e0(8); entra(q); [Q(caja_madera(1700 + 120 * (k % 4)), q + .9 + k * .115, .2
 q = e0(16)
 for k in range(4): entra(q + 3.75 * k, .8); Q(soplo(.6, .5, 200, 4200), q + 3.75 * k + 1.2, .6); Q(impacto(.6), q + 3.75 * k + 1.47, .5)
 [Q(caja_madera(1300 + 90 * k), q + 1. + k * .09, .5, .4 * (-1) ** k) for k in range(7)]; [Q(caja_madera(1900), q + 3.75 + .5 + 2.6 * (k / 26) ** 1.5, .5) for k in range(26)]; Q(motor(2.2) * .25, q + 7.5 + .3, .3); [Q(brillo(5, 86), q + 7.5 + d, .5) for d in (1.1, 2.4)]; Q(gong(84, 3.), q + 11.25 + .2, .6); Q(cuerda(76, 1.2), q + 12.9, .5)
-q = e0(24); entra(q, .8); Q(brillo(7, 84), q + .35, .5); Q(soplo(.8, .7, 180, 6000), q + 1.45, .9); Q(impacto(1.), q + 1.9, .9); [Q(caja_madera(700 + 90 * j), q + d, .9, .3) for j, d in enumerate((2.3, 2.47, 2.6, 2.68))]
-for j in range(5): Q(taiko(80 + 8 * j, .7), q + 3.17 + j * .42, .55); Q(cuerda([72, 76, 79, 84, 88][j], 1.), q + 3.17 + j * .42, .7, .3 * (-1) ** j)
-Q(brillo(12, 86), q + 4.85, .6); Q(soplo(1.05, .85, 240, 7000), q + 4.95, 1.); Q(impacto(1.2), q + 6.02, 1.); Q(gong(74, 4.), q + 6.02, .8); Q(brillo(14, 81), q + 6.1, .7)
+q = e0(24); entra(q, .8); Q(brillo(9, 84), q + .35, .5); Q(caja_madera(1500), q + 2.95, 1.); Q(soplo(.8, .7, 180, 6000), q + 2.95, .9); Q(impacto(1.), q + 3.5, .9)  # la montaña: se pulsa y se entra
+Q(caja_madera(1500), q + 7.7, .9); Q(brillo(12, 88), q + 7.75, .7); [Q(cuerda([79, 84, 88, 91][j], .8), q + 7.8 + j * .1, .6) for j in range(4)]; Q(caja_madera(1500), q + 9.6, .9); Q(soplo(.5, .5, 300, 5000), q + 9.6, .7)
+[Q(caja_madera(700 + 90 * j), q + d, .9, .3) for j, d in enumerate((10.6, 10.8, 10.95, 11.05))]; SALTOS = [13.36, 13.74, 14.17, 14.55, 14.93]  # segundos de cada salto del mono dentro de la escena
+for j, d in enumerate(SALTOS): Q(taiko(80 + 8 * j, .7), q + d, .5); Q(cuerda([72, 76, 79, 84, 88, 91][j % 6], 1.), q + d, .6, .3 * (-1) ** j)
+Q(soplo(.8, .7, 240, 7000), q + 18.1, .9); Q(impacto(1.1), q + 18.6, .9); Q(gong(74, 4.), q + 18.6, .7); Q(brillo(14, 81), q + 18.7, .7)
+q = e0(36); entra(q + 2.75, .8); Q(brillo(9, 84), q + 2.9, .5); entra(q + 5.9, .8); Q(gong(84, 3.), q + 6., .5)  # unidades: nieve y palacio
 nx = nx.a(); nx = np.tanh((nx + reverb(nx, 2.2, 5000, 5) * .35) * .8)
-INS = [(26.5 * X, 4, 0, 'antes'), (31.5 * X, 4, 4, 'antes'), (36.5 * X, 8, 8, 'antes'), (40 * X + 3.2, 12, 16, 'sigue')]  # (segundo original, compases, sitio en nx, qué trozo se repite)
+INS = [(9.5 * X + 5.1, 4, 36, 'antes'), (26.5 * X, 4, 0, 'antes'), (31.5 * X, 4, 4, 'antes'), (36.5 * X, 8, 8, 'antes'), (40 * X + 3.2, 20, 16, 'sigue')]  # (segundo original, compases, sitio en nx, qué trozo se repite)
 def cose(tr):
     z = 480; o = tr[0].copy()
     for b in tr[1:]: k = np.linspace(0, 1, z); o[:, -z:] = o[:, -z:] * (1 - k) + b[:, :z] * k; o = np.concatenate([o, b[:, z:]], 1)
@@ -225,5 +228,9 @@ def inserta(x, nuevo):
         else: tr += [x[:, i:i + int(4 * X * R) + z]] * (n // 4)
         u = i
     return cose(tr + [x[:, u:]])
-mus = inserta(mus, None); Fx = inserta(Fx, nx); print('dura', mus.shape[1] / R, Fx.shape[1] / R)
+mus = inserta(mus, None); Fx[:, int((9.5 * X + 5.15) * R):int((9.5 * X + 6.3) * R)] *= .12; Fx = inserta(Fx, nx)
+def suma(x, t, g): x = np.asarray(x); x = np.array([x, x]) if x.ndim == 1 else x; i = int(t * R); n = min(x.shape[1], Fx.shape[1] - i); Fx[:, i:i + n] += x[:, :n] * g
+for k in (26.5, 34.5, 43.5, 60): [suma(caja_madera(520), k * X + d, 1.) or suma(taiko(74, .6), k * X + d, .45) for d in (.12, .4)]; suma(soplo(.8, .4, 120, 2600), k * X + .65, .6); suma(impacto(.8), k * X + .75, .45); suma(brillo(10, 81), k * X + .85, .45)  # puertas
+for j, d in enumerate((1.32, 2.06, 2.79)): suma(impacto(.6), 7 * X + d, .5); suma(brillo(10, 79 + 4 * j), 7 * X + d, .6)  # aros que se encienden al cruzarlos
+Fx = np.tanh(Fx); print('dura', mus.shape[1] / R, Fx.shape[1] / R)
 for n, x in (('musica', mus), ('efectos', Fx)): wavfile.write(f'{S}/{n}.wav', R, (x.T * 32767 * .98).astype('<i2')); print(n, round(np.sqrt((x ** 2).mean()), 3), round(np.abs(x).max(), 3))

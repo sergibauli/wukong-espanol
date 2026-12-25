@@ -23,7 +23,7 @@ const TAPAR = () => { // nada de «DELE», «IA» ni la barra de la clave en el 
     if (!k.vacio) await ctx.addInitScript({ path: path.join(R, '../herramientas/semilla-progreso.js') });
     if (k.antes) await ctx.addInitScript(k.antes);
     const p = await ctx.newPage(); p.on('pageerror', (e) => console.log(nombre, 'ERR', e.message.slice(0, 120)));
-    await p.clock.install(); await p.goto('http://127.0.0.1:5190/' + (k.q || '') + '#' + k.ruta); await p.waitForFunction((s) => document.querySelector(s), k.lista || '#root *', { timeout: 40000 }); await p.waitForTimeout(k.espera || 7000);
+    await p.clock.install(); await p.goto('http://127.0.0.1:' + (k.puerto || 5190) + '/' + (k.q || '') + '#' + k.ruta); await p.waitForFunction((s) => document.querySelector(s), k.lista || '#root *', { timeout: 40000 }); await p.waitForTimeout(k.espera || 7000);
     await p.evaluate(TAPAR); if (k.prepara) await k.prepara(p); await p.waitForTimeout(300);
     const dir = path.join(R, 'capturas', nombre); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     for (let i = 1; ; i++) { try { await p.clock.pauseAt(new Date((await p.evaluate(() => Date.now())) + 1500 * i)); break; } catch (e) { if (i > 8) throw e; } } let n = 0;
