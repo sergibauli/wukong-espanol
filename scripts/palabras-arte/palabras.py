@@ -5,12 +5,13 @@ import os, sys, time, math, random, traceback
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQ, AQ+'/../unidades-arte']
 import tesoros as T
 from base import *
-import comida
-MIAS = {k: v for m in (comida,) for k, v in vars(m).items() if k.startswith('p_')}; T.__dict__.update(MIAS)
-FRENTE = dict(hambre=20, sed=0, desayuno=-6, pescado=-8, carne=-16, pollo=-28, sandia=-14, vino=0, zumo=0, agua=0, cafe=-24, cerveza=-8, sangria=-8, platano=-10, pan=-10)
+import comida, ropa
+MIAS = {k: v for m in (comida, ropa) for k, v in vars(m).items() if k.startswith('p_')}; T.__dict__.update(MIAS)
+FRENTE = dict(hambre=20, sed=0, desayuno=-6, pescado=-8, carne=-16, pollo=-28, sandia=-14, vino=0, zumo=0, agua=0, cafe=-24, cerveza=-8, sangria=-8, platano=-10, pan=-10, gafassol=8, orejeras=10, sombrero=0)
 CERCA = dict(pasta=.12, pescado=.22, ensalada=.1, sopa=.12, pollo=.08, desayuno=.1, cena=.06)  # cuánto se inclina hacia quien mira
+ENCOGE = dict(orejeras=.93, gorro=.94, bufanda=.93)  # lo que roza el borde de la foto
 def monta(n):
-    T.INCLINA[n] = CERCA.get(n, 0); eje, _ = T.monta(n, False); return eje, math.radians(FRENTE.get(n, -14))
+    T.INCLINA[n] = CERCA.get(n, 0); eje, _ = T.monta(n, False); eje.scale *= ENCOGE.get(n, 1); return eje, math.radians(FRENTE.get(n, -14))
 def rodar(n, foto):
     t = time.time(); s0 = ARG[0]; eje, a0 = monta(n); s = C.scene; s.render.use_persistent_data = True; s.view_settings.exposure = .55; s.cycles.adaptive_threshold = .05; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'
     orto(3.4, 640, 640, (0, -10, 2.9), (0, 0, 0)); eje.rotation_euler = (0, 0, a0); s.cycles.samples = int(OP.get('muestras', 32)); s.render.filepath = f'{s0}/{n}.png'
