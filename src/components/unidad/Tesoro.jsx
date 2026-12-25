@@ -15,7 +15,7 @@ export const TESOROS = {
   verdaderoFalso: { img: "espejo", es: "El espejo que no miente", zh: "照妖镜" },
   completar: { img: "jade", es: "Oro para el hueco del jade", zh: "金镶玉" },
   ordenar: { img: "bambu", es: "Las tiras de bambú, en su orden", zh: "竹简" },
-  traducir: { img: "pasaporte", es: "El salvoconducto de dos lenguas", zh: "通关文牒" },
+  traducir: { img: "pasaporte", es: "El pase de dos lenguas", zh: "通关文牒" },
   emparejar: { img: "aros", es: "Los aros que encajan", zh: "乾坤圈" },
 };
 
