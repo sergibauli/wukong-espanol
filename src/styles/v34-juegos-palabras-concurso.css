@@ -13,7 +13,14 @@
 .jp34-plato b { position: absolute; inset: 0; opacity: 0; transition: opacity 260ms ease; }
 .jp34-plato.is-bien b { opacity: 1; background: conic-gradient(from 158deg at var(--foco, 50%) -12%, transparent, rgba(255, 224, 138, 0.42) 10deg 34deg, transparent 44deg); mask-image: linear-gradient(180deg, #000 20%, transparent 78%); }
 .jp34-plato.is-mal b { opacity: 1; background: rgba(12, 0, 18, 0.55); }
-.jp34-plato.is-prisa b { background: radial-gradient(80% 70% at 50% 45%, transparent 40%, rgba(220, 20, 50, 0.6)); animation: jp34-prisa 1s ease-out infinite; }
+.jp34-plato.con-3d b { display: none; }
+/* escenario 3D (pages/juegos/kahoot/): cubre el telón de CSS en cuanto está listo */
+.jp34-escenario { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 350ms; }
+.jp34-escenario.is-listo { opacity: 1; }
+.jp34-plato__luz { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.jp34-plato__luz.is-prisa { background: radial-gradient(80% 70% at 50% 45%, transparent 40%, rgba(220, 20, 50, 0.6)); animation: jp34-prisa 1s ease-out infinite; }
+.jp34-plato__luz.is-bien { background: radial-gradient(70% 70% at var(--foco, 50%) 42%, rgba(255, 238, 190, 0.85), rgba(255, 190, 90, 0.25) 60%, transparent); animation: jp34-fogonazo 700ms 380ms ease-out both; }
+@keyframes jp34-fogonazo { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes jp34-prisa { 0% { opacity: 1; } 100% { opacity: 0.15; } }
 .jp34-kq__ultimos { position: absolute; inset: 0; display: grid; place-items: center; font: 900 min(150px, 34cqh)/1 Cinzel, serif; color: #fff3c6; text-shadow: 0 4px 0 #8f0c21, 0 0 34px #ff4c5e; pointer-events: none; animation: jp34-ultimo 1s cubic-bezier(0.1, 0.8, 0.3, 1) both; }
 @keyframes jp34-ultimo { 0% { transform: scale(2.1); opacity: 0; } 22% { transform: none; opacity: 1; } 70% { opacity: 0.85; } 100% { transform: scale(0.7); opacity: 0; } }
@@ -24,6 +31,12 @@
 .jp34-kq .jp34-pista__papel { margin: 0 6px; min-height: 142px; padding: 42px 24px 12px; gap: 4px; }
 .jp34-kq .jp34-pista__papel strong { font: 700 clamp(19px, calc(330px / var(--largo)), 42px) / 1.25 STKaiti, KaiTi, "Noto Serif SC", serif; text-align: center; text-wrap: balance; }
 .jp34-kq .jp34-pista__papel small { font-size: 14px; font-weight: 600; color: #6d4a22; text-align: center; }
+/* cada pregunta se despliega desde el centro y sus letras se estampan */
+[data-estado="abierta"] .jp34-pista__papel { animation: jp34-despliega 420ms cubic-bezier(0.25, 1.1, 0.35, 1) both; }
+@keyframes jp34-despliega { from { clip-path: inset(-10px 49% -10px 49%); transform: rotateX(35deg); } to { clip-path: inset(-10px -10px -10px -10px); } }
+.jp34-kq .jp34-pista__papel strong i { display: inline-block; font-style: normal; white-space: pre-wrap; animation: jp34-estampa 320ms calc(180ms + var(--i) * 38ms) cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes jp34-estampa { from { transform: perspective(500px) translateZ(260px) rotate(-6deg); opacity: 0; } }
+.jp34-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .jp34-kq__solucion { display: grid; justify-items: center; gap: 2px; animation: jp34-gira-hoja 420ms cubic-bezier(0.3, 1.2, 0.5, 1); }
 .jp34-kq .jp34-kq__solucion strong { font-family: Cinzel, serif; color: #a50f25; }
 .jp34-kq__solucion span { font-size: 16px; font-weight: 600; text-align: center; }
@@ -40,10 +53,11 @@
 @keyframes jp34-sella-reloj { from { transform: scale(1.9) rotate(-24deg); opacity: 0; } }
 
 /* pulsadores de esmalte en engaste de oro */
-.jp34-kq__pulsadores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-bottom: 8px; transition: transform 240ms ease-in, opacity 240ms ease-in; }
+.jp34-kq__pulsadores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-bottom: 8px; perspective: 1000px; transition: transform 240ms ease-in, opacity 240ms ease-in; }
 .jp34-kq__pulsadores.is-fuera { transform: translateY(40px); opacity: 0; }
 .jp34-pulsador { --e: #c8102e; --o: #7d0820; --cl: #ff6a78; position: relative; display: grid; min-width: 0; min-height: clamp(104px, 18cqh, 150px); padding: 5px; border: 0; border-radius: 24px; color: #fff; font: inherit; cursor: pointer;
-  background: linear-gradient(145deg, #fff0b8, #d9a63c 30%, #8a5e10 60%, #f0cf78); box-shadow: 0 7px 0 #5a3a08, 0 16px 22px rgba(0, 0, 0, 0.5); animation: jp34-sube 380ms calc(var(--i) * 60ms) cubic-bezier(0.2, 0.9, 0.2, 1) backwards; }
+  background: linear-gradient(145deg, #fff0b8, #d9a63c 30%, #8a5e10 60%, #f0cf78); box-shadow: 0 7px 0 #5a3a08, 0 16px 22px rgba(0, 0, 0, 0.5); animation: jp34-levanta 520ms calc(140ms + var(--i) * 80ms) cubic-bezier(0.2, 1.25, 0.4, 1) backwards; }
+@keyframes jp34-levanta { from { transform: translate3d(0, 70px, -220px) rotateX(-85deg); opacity: 0; } }
 .jp34-pulsador[data-n="1"] { --e: #1c56c4; --o: #0b2c78; --cl: #6fa4ff; }
 .jp34-pulsador[data-n="2"] { --e: #a85c04; --o: #6a3602; --cl: #ffc05a; }
 .jp34-pulsador[data-n="3"] { --e: #15783f; --o: #0a4623; --cl: #62d493; }
@@ -54,18 +68,58 @@
 .jp34-pulsador__forma.is-marca { fill: none; stroke-width: 4; }
 .jp34-pulsador__texto { position: relative; max-width: 100%; font-size: clamp(15px, calc(300px / var(--largo)), 21px); line-height: 1.2; font-weight: 800; text-align: center; text-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.55); overflow-wrap: break-word; text-wrap: balance; }
 .jp34-pulsador kbd { display: none; }
-.jp34-pulsador:hover:not(:disabled) .jp34-pulsador__cara { filter: brightness(1.1); }
+.jp34-pulsador { transition: transform 180ms, filter 220ms; }
+.jp34-pulsador:focus-visible { outline: 4px solid #fff3c4; outline-offset: 3px; }
+@media (hover: hover) { .jp34-pulsador:hover:not(:disabled) { transform: translateY(-4px) rotateX(8deg); } .jp34-pulsador:hover:not(:disabled) .jp34-pulsador__cara { filter: brightness(1.1); } }
+/* redoble: el elegido tiembla encendido; los demás esperan en penumbra */
+.jp34-pulsador.is-duda { z-index: 2; box-shadow: 0 7px 0 #5a3a08, 0 0 0 3px #fff3c4, 0 0 38px 6px rgba(255, 226, 150, 0.7); animation: jp34-duda 110ms linear infinite; }
+.jp34-pulsador.is-duda .jp34-pulsador__cara { transform: translateY(3px); }
+.jp34-pulsador.is-espera { transform: scale(0.96); filter: brightness(0.5); }
+@keyframes jp34-duda { 25% { transform: translate(1.5px, 1px); } 75% { transform: translate(-1.5px, -1px); } }
 .jp34-pulsador:active:not(:disabled) .jp34-pulsador__cara, .jp34-pulsador:is(.is-mal, .is-apagado) .jp34-pulsador__cara { transform: translateY(3px); box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6), 0 0 0 var(--o); }
 .jp34-pulsador:disabled { cursor: default; }
+.jp34-pulsador.is-apagado { transform: scale(0.94) rotateX(16deg); transition-duration: 400ms; }
 .jp34-pulsador.is-apagado .jp34-pulsador__cara { filter: saturate(0.35) brightness(0.55); }
 .jp34-pulsador.is-mal { animation: jp34-tiembla 420ms ease; }
 .jp34-pulsador.is-mal .jp34-pulsador__cara { --e: #6e1220; --o: #35060d; --cl: #a3303f; }
-.jp34-pulsador.is-bien { z-index: 2; background: linear-gradient(145deg, #fffbe4, #ffd75e 40%, #fff0b8); box-shadow: 0 7px 0 #8a5e10, 0 0 0 4px #ffe08a, 0 0 46px 8px rgba(255, 210, 92, 0.75); animation: jp34-acierta 620ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.jp34-pulsador__grieta { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #1b0207; filter: drop-shadow(1px 1px 0 rgba(255, 200, 200, 0.45)); animation: jp34-raja 340ms ease-out both; }
+.jp34-pulsador__grieta path { vector-effect: non-scaling-stroke; stroke-width: 2.5px; }
+.jp34-pulsador.is-mal :is(.jp34-pulsador__texto, .jp34-pulsador__forma) { z-index: 1; }
+@keyframes jp34-raja { from { clip-path: circle(0 at 50% 40%); } to { clip-path: circle(100% at 50% 40%); } }
+.jp34-pulsador.is-bien { z-index: 3; background: linear-gradient(145deg, #fffbe4, #ffd75e 40%, #fff0b8); box-shadow: 0 7px 0 #8a5e10, 0 0 0 4px #ffe08a, 0 0 46px 8px rgba(255, 210, 92, 0.75); animation: jp34-acierta 820ms cubic-bezier(0.25, 1, 0.35, 1); }
 .jp34-pulsador.is-bien .jp34-pulsador__cara::after { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 45%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent); transform: skewX(-20deg); animation: jp34-brillo 800ms 200ms ease-in-out; }
-@keyframes jp34-acierta { 25% { transform: translateY(5px) scale(0.96); } 60% { transform: translateY(-7px) scale(1.05); } }
+@keyframes jp34-acierta { 45% { transform: translate3d(0, -34px, 240px) rotateY(200deg); } 100% { transform: rotateY(360deg); } }
 @keyframes jp34-brillo { to { left: 130%; } }
 .jp34-kq-suma { position: fixed; left: 0; top: 0; z-index: 70; font: 900 40px/1 "Plus Jakarta Sans", sans-serif; color: #ffe08a; text-shadow: 0 2px 0 #6f4a0a, 0 0 18px rgba(0, 0, 0, 0.8); pointer-events: none; }
 [data-estado="cuenta"] .jp34-pulsador__forma { width: 52px; height: 52px; }
+
+/* gala final: el escenario ocupa toda la pantalla y celebra antes de los resultados */
+[data-estado="gala"] .jp34-kq__gong { grid-area: 1 / 1 / -1 / -1; margin-bottom: 27cqh; }
+[data-estado="gala"] :is(.jp34-kq__pregunta, .jp34-kq__pulsadores) { grid-area: 3 / 1; visibility: hidden; height: 0; overflow: hidden; padding: 0; margin: 0; }
+.jp34-kq__gala { position: absolute; inset: 0; z-index: 9; display: grid; align-content: end; justify-items: center; gap: 2px; width: 100%; padding: 0 14px max(26px, env(safe-area-inset-bottom)); border: 0; color: #fff3d8; font: inherit; text-align: center; cursor: pointer; background: linear-gradient(transparent 52%, rgba(20, 3, 34, 0.88) 84%); }
+.jp34-kq__gala b { font: 900 clamp(32px, min(11vw, 12vh), 104px)/1.05 Cinzel, serif; color: #ffe28a; text-shadow: 0 4px 0 #7a2a06, 0 0 50px rgba(255, 140, 40, 0.95); animation: jp34-estampa 520ms 250ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.jp34-kq__gala span { font: 700 clamp(22px, 4vw, 38px)/1.2 STKaiti, KaiTi, "Noto Serif SC", serif; }
+.jp34-kq__gala strong { font-size: clamp(30px, 5vw, 54px); line-height: 1.15; font-weight: 900; font-variant-numeric: tabular-nums; animation: jp34-estampa 420ms 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both; } .jp34-kq__gala strong small { font-size: 18px; color: #f6e0b4; }
+.jp34-kq__gala i { margin-top: 8px; padding: 10px 18px; border-radius: 99px; font: 700 15px/1.3 "Plus Jakarta Sans", "PingFang SC", sans-serif; background: rgba(20, 3, 34, 0.8); box-shadow: inset 0 0 0 1.5px rgba(255, 226, 150, 0.6); }
+
+/* portada del juego sobre el escenario */
+.jp34-ante--propia[data-juego="kahoot"] { --hondo: #170727; }
+.jp34-kq-mundo { position: absolute; inset: 0; } .jp34-kq-mundo__hueco { position: absolute; inset: 66px 6px 55%; }
+.jp34-kq-mundo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 36%, rgba(23, 7, 39, 0.88) 49%, #170727 70%); }
+@media (min-width: 1024px) {
+  .jp34-kq-mundo__hueco { inset: 70px 46% 60px 2%; }
+  .jp34-kq-mundo::after { background: linear-gradient(270deg, #170727 0%, rgba(23, 7, 39, 0.9) 34%, rgba(23, 7, 39, 0.2) 54%, transparent 64%); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .jp34-kq-mundo__hueco { inset: 20px 52% 10px 2%; }
+  .jp34-kq-mundo::after { background: linear-gradient(270deg, #170727 0%, rgba(23, 7, 39, 0.92) 44%, transparent 62%); }
+}
+
+/* rótulo de racha, sobre el gong */
+.jp34-kq__racha { position: absolute; z-index: 1; left: 0; right: 0; bottom: 36px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 14px; padding: 10px 12px 12px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(60, 6, 40, 0.94) 18% 82%, transparent); box-shadow: inset 0 0 0 0 transparent; animation: jp34-cruza 1.9s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.jp34-kq__racha b { font: 900 clamp(30px, 8cqw, 62px)/1.1 Cinzel, serif; color: #ffe28a; text-shadow: 0 3px 0 #7a2a06, 0 0 34px rgba(255, 130, 30, 0.9); animation: jp34-estampa 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.jp34-kq__racha span { font: 700 clamp(20px, 4cqw, 34px)/1.2 STKaiti, KaiTi, "Noto Serif SC", serif; color: #fff3d8; }
+@keyframes jp34-cruza { 0% { transform: scaleY(0); } 12%, 82% { transform: none; opacity: 1; } 100% { transform: scaleY(0); opacity: 0; } }
 
 @media (hover: hover) and (min-width: 1000px) {
   .jp34-pulsador kbd { position: absolute; right: 10px; top: 9px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font: 800 15px/1 "Plus Jakarta Sans", sans-serif; background: rgba(0, 0, 0, 0.36); }
@@ -104,11 +158,13 @@
 @media (min-width: 1000px) and (min-height: 521px) and (orientation: landscape), (orientation: landscape) and (max-height: 520px) {
   .jp34-kq { grid-template: minmax(0, 1fr) auto auto minmax(0, 1fr) / minmax(0, 0.95fr) minmax(0, 1fr); gap: 0 36px; max-width: 1360px; }
   .jp34-kq__gong { grid-row: 1 / -1; }
+  .jp34-kq__racha { bottom: 1%; }
   .jp34-kq__pregunta { grid-area: 2 / 2; }
   .jp34-kq__pulsadores { grid-area: 3 / 2; margin-top: 30px; }
-  .jp34-plato { --foco: 27%; }
+  .jp34-plato, .jp34-plato__luz { --foco: 27%; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
+  .jp34-kq__racha { padding: 4px; } .jp34-kq__racha b { font-size: 25px; } .jp34-kq__racha span { font-size: 17px; }
   .jp34-kq { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: 0 12px; }
   .jp34-kq__pulsadores { margin-top: 10px; }
   .jp34-kq .jp34-pista__papel { min-height: 100px; }
@@ -123,3 +179,8 @@
   .jp34-kq .jp34-pista__papel { min-height: 220px; }
   .jp34-pulsador { min-height: 176px; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .jp34-kq *, .jp34-plato__luz { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+/* el marcador va casi opaco: por detrás pasan faroles y chispas */
+.jp34-partida[data-juego="kahoot"] .jp34-hud__marcador { background: rgba(23, 5, 38, 0.88); }
