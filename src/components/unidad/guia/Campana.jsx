@@ -28,7 +28,7 @@ export function ActoCampana({ acto, brotar }) {
     <div className="un38g-acto" data-acto="campana">
       <div className="un38g-escena" ref={J.caja}>
         <button type="button" className="un38g-campana" onClick={() => tocar()} aria-label="Tocar la campana y escuchar · 敲钟听句子">
-          <span key={toques} data-suena={toques > 0 || undefined}>
+          <span key={toques} data-tane={toques > 0 || undefined}>
             <img src="./theme/botica/piezas/campana-g.webp" alt="" loading="lazy" decoding="async" draggable={false} />
           </span>
           {toques === 0 && <b>Toca <i lang="zh">敲一下</i></b>}

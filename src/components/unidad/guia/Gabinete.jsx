@@ -71,12 +71,12 @@ export function ActoGabinete({ acto, brotar, titulo }) {
             return (
               <button key={x.es} type="button" data-abierto={on || undefined} data-mal={reto?.mal === i || undefined} aria-expanded={on} aria-label={on ? `${x.es}, ${x.zh}` : `Cajón: ${x.zh}`} onClick={() => tocar(i)}>
                 <span className="un38g-cajon" key={reto?.mal === i ? reto.veces : 0}>
-                  <em lang="zh" data-largo={x.zh.length > 5 || undefined}>{x.zh}</em>
+                  {!on && <em lang="zh" data-largo={x.zh.length > 5 || undefined}>{x.zh}</em>}
                   {on && (
                     <span className="un38g-fuera">
                       <Img n="cajon-fuera" loading="eager" />
                       <b data-largo={x.es.length > 12 || undefined}>{x.es}</b>
-                      <em lang="zh">{x.zh}</em>
+                      <em lang="zh" data-largo={x.zh.length > 5 || undefined}>{x.zh}</em>
                     </span>
                   )}
                 </span>

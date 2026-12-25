@@ -11,7 +11,7 @@ const cuenta = {}, avisos = [];
   const nav = await chromium.launch();
   const hilo = async () => {
     const ctx = await nav.newContext({ viewport: { width, height }, hasTouch: tactil, isMobile: tactil, serviceWorkers: "block", reducedMotion: "reduce" });
-    await ctx.addInitScript(() => { sessionStorage.dele_auth = "true"; sessionStorage.dele_expiry = String(Date.now() + 3600e3); });
+    await ctx.addInitScript(() => { if (location.protocol === "about:") return; sessionStorage.dele_auth = "true"; sessionStorage.dele_expiry = String(Date.now() + 3600e3); });
     const p = await ctx.newPage();
     let u = 0;
     await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
@@ -25,6 +25,12 @@ const cuenta = {}, avisos = [];
         await p.goto(`${BASE}/modulos/modulo-${u}?clase=${c}&ver=guia`, { waitUntil: "domcontentloaded" });
         try { await p.waitForSelector(".un38g-punto", { timeout: c === 1 ? 30000 : 6000 }); } catch { if (c === 1) avisos.push(`${u}: no abre la guía`); break; }
         await p.waitForTimeout(250);
+        // Abiertos los cajones y con la forma más larga de cada verbo, que es cuando menos cabe
+        await p.evaluate(() => {
+          document.querySelectorAll("[data-acto=gabinete] .un38g-cajones button").forEach((b) => b.click());
+          document.querySelectorAll("[data-acto=baston] .un38g-teclas[data-n='6'] button:nth-child(5)").forEach((b) => b.click());
+        });
+        await p.waitForTimeout(500);
         const r = await p.evaluate(() => {
           const out = [], actos = {}, hoja = document.querySelector(".un34g-rollo").getBoundingClientRect(), punto = document.querySelector(".un38g-punto").textContent;
           const ve = (e) => { const s = getComputedStyle(e); return s.visibility !== "hidden" && s.display !== "none" && +s.opacity > 0.05; };
@@ -39,6 +45,7 @@ const cuenta = {}, avisos = [];
               if (!e.closest(".un38g-tira") && (q.right > hoja.right + 2 || q.left < hoja.left - 2)) out.push(`${n}: se sale «${txt.slice(0, 26)}»`);
               if (parseFloat(getComputedStyle(e).fontSize) < 12.9) out.push(`${n}: letra de ${getComputedStyle(e).fontSize} «${txt.slice(0, 20)}»`);
               if (e.scrollWidth > e.clientWidth + 3 && e.clientWidth && getComputedStyle(e).display !== "inline") out.push(`${n}: no cabe «${txt.slice(0, 26)}»`);
+              if (e.closest(".un38g-fuera, .un38g-farol") && getComputedStyle(e).display === "grid") { const z = document.createRange(); z.selectNodeContents(e); const w = z.getBoundingClientRect(); if (w.width > q.width + 1 || w.height > q.height + 3) out.push(`${n}: no cabe «${txt.slice(0, 30)}» (${Math.round(w.width)}x${Math.round(w.height)} en ${Math.round(q.width)}x${Math.round(q.height)})`); }
               if (e.scrollHeight > e.clientHeight + 5 && e.clientHeight && getComputedStyle(e).display === "grid") out.push(`${n}: no cabe de alto «${txt.slice(0, 26)}»`);
             });
           });
