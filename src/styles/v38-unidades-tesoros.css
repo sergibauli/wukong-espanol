@@ -119,3 +119,4 @@
   .un34u .un38s-lecciones .un38s-placa b { font-size: 15px; }
   .un34u .un38s-nichos button { --t: 72px; }
 }
+.un38s-placa em span { white-space: nowrap; }

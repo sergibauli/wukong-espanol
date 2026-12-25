@@ -79,6 +79,11 @@
   .un38d-programa button > i { right: 12px; top: 50%; translate: 0 -50%; }
 }
 /* Teléfono tumbado: el teatro a la izquierda y el programa al lado */
+/* Teléfono bajo: en el tablero solo cabe el título; el chino y los datos están en el programa */
+@media (max-width: 640px) and (max-height: 740px) and (orientation: portrait) {
+  .un34u .un38d-titulo b { font-size: 16px; } .un34u .un38d-titulo[data-largo] b { font-size: 15px; } .un34u .un38d-titulo :is(small, span[lang]) { display: none; }
+  .un34u .un38d-sala[data-n="1"] .un38d-programa { display: grid; }
+}
 @media (max-height: 520px) and (max-width: 1023px) and (orientation: landscape) {
   .un34u.un34u-sala--capa:has(.un38d-sala) .un34u-sala__barra { margin-bottom: 0; }
   .un34u .un34u-cartelera.un38d-sala { flex-direction: row; padding-block: 2px 6px; }
