@@ -1,7 +1,7 @@
-// v34 · Lecciones: la escalinata de la academia. Cinco peldaños; el que toca es el único iluminado.
+// v38 · Lecciones: la escalinata de la academia. En cada peldaño espera un tesoro del «Viaje al Oeste»; el que toca es el único iluminado.
 import * as React from "react";
 import { CheckIcon, PlayIcon } from "lucide-react";
-import { Emoji3D } from "../../ui/Emoji3D.jsx";
+import { Tesoro } from "../Tesoro.jsx";
 import { LESSON_META } from "../../../lib/lessons.js";
 import { PieSala } from "./PieSala.jsx";
 
@@ -10,7 +10,7 @@ export function SalaLecciones({ hechas, listo, onAbrir, siguiente }) {
   const n = hechas.filter(Boolean).length;
   return (
     <>
-      <div className="un34u-cuerpo un34u-escalinata">
+      <div className="un34u-cuerpo un34u-partida un38s-lecciones">
         <p className="un34u-pista">
           <b>{n} de 5</b> · palabras, gramática y frases · <span lang="zh">完成 {n}/5</span>
         </p>
@@ -21,21 +21,21 @@ export function SalaLecciones({ hechas, listo, onAbrir, siguiente }) {
             return (
               <li key={l.key} className={clase} style={{ "--i": i }}>
                 <button type="button" disabled={!listo} onClick={() => onAbrir(i)}>
-                  <span className="un34u-peldano" aria-hidden="true">
-                    <Emoji3D emoji={l.emoji} size={128} style={{ width: "var(--e)", height: "var(--e)" }} />
+                  <span className="un38s-altar" aria-hidden="true">
+                    <Tesoro de={l.key} />
                     {hechas[i] && (
                       <i>
-                        <CheckIcon size={14} strokeWidth={4} />
+                        <CheckIcon size={17} strokeWidth={4} />
                       </i>
                     )}
                   </span>
-                  <span className="un34u-peldano__txt">
+                  <span className="un38s-placa">
                     <b>
                       {i + 1}. {l.es}
                     </b>
                     <small lang="zh">{l.zh}</small>
+                    <em>{hechas[i] ? "Hecha · 已完成" : i === toca ? "Ahora · +10 XP" : "+10 XP"}</em>
                   </span>
-                  <em>{hechas[i] ? "Hecha · 已完成" : i === toca ? "Ahora · +10 XP" : "+10 XP"}</em>
                 </button>
               </li>
             );

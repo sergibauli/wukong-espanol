@@ -10,6 +10,8 @@ for f in sorted(glob.glob(sys.argv[1]+'/*.png')):
         r, g, b, a = im.split(); im = Image.merge('RGBA', (r.point(lambda v: min(255, v*1.24)), g.point(lambda v: min(255, v*1.16)), b.point(lambda v: v*.86), a))
     CREMA = {'farol-luz': (1.3, 1.24, 1.02), 'reloj': (1.12, 1.08, .95), 'tipo': (1.18, 1.1, .92), 'cajon': (1.14, 1.08, 1), 'cajon-fuera': (1.1, 1.05, 1), 'puerta-abierta': (1.12, 1.07, .98), 'puerta-cerrada': (1.12, 1.07, .98), 'torre': (1.1, 1.05, .95)}
     if n in CREMA: im = Image.merge('RGBA', [c.point(lambda v, k=k: min(255, v*k)) for c, k in zip(im.split(), CREMA[n])]+[im.getchannel('A')])
+    if n.startswith('tesoro-'):  # recortado a lo que se ve y apoyado abajo
+        im = im.crop(im.getbbox()); L = max(im.size); q = Image.new('RGBA', (L, L)); q.paste(im, ((L-im.width)//2, L-im.height)); im = q.resize((440, 440), Image.LANCZOS)
     if n in ('baston', 'cornisa'): im = im.crop(im.getbbox())
     if n == 'lugar-' or n.startswith('lugar-'):  # la sombra del suelo se apaga antes del borde
         w, h = im.size; import math

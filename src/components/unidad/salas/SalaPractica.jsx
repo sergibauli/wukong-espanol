@@ -2,7 +2,8 @@
 import * as React from "react";
 import { Link } from "react-router";
 import { CheckIcon, PlayIcon, SparklesIcon, MicIcon, PenLineIcon } from "lucide-react";
-import { Emoji3D } from "../../ui/Emoji3D.jsx";
+import { Tesoro, TESOROS } from "../Tesoro.jsx";
+import { suena } from "../guia/sonidos.js";
 import { PRACTICE_TYPES } from "../../../lib/lessons.js";
 import { GAMES, isReadyGame } from "../../../pages/juegos/JuegosHubPage.jsx";
 import { u as useCorrection, C as CorrectionCard } from "../../CorrectionDisplay.jsx";
@@ -16,17 +17,28 @@ const PARTES = [
 
 function Tipos({ mod, tipos, setTipos }) {
   return (
-    <div className="un34u-tipos" role="group" aria-label="Tipos de ejercicio · 题型">
+    <div className="un38s-nichos" role="group" aria-label="Tipos de ejercicio · 题型">
       {PRACTICE_TYPES.filter((t) => (mod.ejercicios?.[t.key] || []).length).map((t) => {
         const on = tipos.includes(t.key);
+        const alternar = () => {
+          suena(on ? "tablilla" : "soldar");
+          setTipos((l) => (on ? l.filter((x) => x !== t.key) : [...l, t.key]));
+        };
         return (
-          <button key={t.key} type="button" aria-pressed={on} onClick={() => setTipos((l) => (on ? l.filter((x) => x !== t.key) : [...l, t.key]))}>
-            <Emoji3D emoji={t.emoji} size={96} style={{ width: "var(--e)", height: "var(--e)" }} />
-            <b>{t.es}</b>
-            <small>
-              <span lang="zh">{t.zh}</span> · {(mod.ejercicios[t.key] || []).length}
-            </small>
-            <i aria-hidden="true">{on && <CheckIcon size={14} strokeWidth={4} />}</i>
+          <button key={t.key} type="button" aria-pressed={on} onClick={alternar}>
+            <span className="un38s-nicho" aria-hidden="true">
+              <Tesoro de={t.key} />
+              <i>{on && <CheckIcon size={17} strokeWidth={4} />}</i>
+            </span>
+            <span className="un38s-placa">
+              <b>{t.es}</b>
+              <small>
+                <span lang="zh">{t.zh}</span> · {(mod.ejercicios[t.key] || []).length}
+              </small>
+              <em>
+                {TESOROS[t.key].es} <span lang="zh">{TESOROS[t.key].zh}</span>
+              </em>
+            </span>
           </button>
         );
       })}
