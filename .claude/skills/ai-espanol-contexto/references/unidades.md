@@ -49,3 +49,9 @@
   - Arte: `python scripts/palabras-arte/palabras.py SALIDA nombre…` (foto y 36 vistas; unos 25 s por objeto con la máquina libre; `--foto` para mirar), `bloque.py SALIDA` (marco, canto, dorso, placa, plato) y `publicar.py SALIDA` → `public/theme/palabras/` y `palabras/pies.json` (cuánto baja cada objeto para apoyar en su plato). También pinta los tesoros de unidad por su nombre (`cuenco`, `tetera`…). Objeto nuevo = `p_NOMBRE` en `comida.py` (o un fichero hermano) + su línea en `piezas.js`.
   - Trampas: cada bloque son dos grupos con el mismo giro (`-caja` y `-delante`), porque Chrome corta mal las caras si van juntas; los botones de delante se adelantan con `translate`, no con `transform` (el estilo general de botón pulsado cambia `transform` y los manda detrás). La vuelta (~120 KB) solo se baja al quedarse en una palabra, y no con ahorro de datos ni movimiento reducido.
   - Prueba: `node scripts/calidad/palabras-bloques.cjs` (todas las palabras en cinco tamaños; `--sin-imagenes`).
+
+### Escenarios del armario (ropa, comida y casa)
+- `guia/escenarios.js` → `escenarioDe(cuerpos)`: si TODAS las palabras del acto tienen objeto, el armario de cajones pasa a perchero (`ropa`), vaporeras (`comida`) o ventanas (`casa`); si falta una, salen los cajones. Para que una palabra nueva entre, añádela a su mapa (`ROPA`, `COMIDA`, `CUARTOS`) y publica su imagen.
+- `guia/Escaparate.jsx` pinta el hueco; estilos en `v38-guia-escenarios.css` (prefijo `un38e-`). La vuelta usa la tira `-giro.webp` (36 vistas), que solo se baja al tocar; con «menos movimiento» o ahorro de datos no hay vuelta.
+- Arte: muebles y habitaciones en `scripts/guia-arte/escenarios.py` + `publicar.py` → `public/theme/guia`; objetos en `scripts/palabras-arte/` (`ropa.py`, `despensa.py`, `comida.py`) + `publicar.py` → `public/theme/palabras`, compartidos con la sala Palabras.
+- Sin objetos todavía: accesorios de ropa, muebles de la casa (siguen en cajones).

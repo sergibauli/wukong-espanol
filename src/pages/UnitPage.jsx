@@ -8,6 +8,7 @@ import "../styles/v34-unidades-salas.css";
 import "../styles/v34-unidades-guia.css";
 import "../styles/v38-unidades-guia.css";
 import "../styles/v38-guia-escenas.css";
+import "../styles/v38-guia-escenarios.css";
 import "../styles/v38-unidades-tesoros.css";
 import "../styles/v38-unidades-palabras.css";
 import "../styles/v34-unidades-escena.css";
