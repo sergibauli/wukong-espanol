@@ -69,6 +69,7 @@
 .vj-via b { grid-row: 1; grid-column: 2; font-size: 18px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #ffd465; } .vj-via small { font-size: 13px; color: #e6d3a6; }
 .vj-via__riel { grid-column: 1 / -1; height: 6px; border-radius: 9px; overflow: hidden; background: rgba(255, 255, 255, .18); }
 .vj-via__riel i { display: block; height: 100%; border-radius: 9px; background: var(--c); transform-origin: left; transition: transform .28s; }
+@media (max-width: 379px) { .vj-via { left: 8px; right: calc(8px + var(--der, 0px)); gap: 6px; } .vj-via li { padding-inline: 8px; column-gap: 4px; } .vj-via__nombre { gap: 4px; font-size: 13px; } .vj-via b { font-size: 16px; } }
 .vj-racha > b { color: #ff9f52; } .vj-racha { box-shadow: inset 0 0 0 1.5px #ff9f52; }
 
 .vj-paso { position: absolute; z-index: 2; left: 0; top: 0; pointer-events: none; }
