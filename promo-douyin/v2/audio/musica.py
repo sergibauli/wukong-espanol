@@ -232,5 +232,6 @@ mus = inserta(mus, None); Fx[:, int((9.5 * X + 5.15) * R):int((9.5 * X + 6.3) * 
 def suma(x, t, g): x = np.asarray(x); x = np.array([x, x]) if x.ndim == 1 else x; i = int(t * R); n = min(x.shape[1], Fx.shape[1] - i); Fx[:, i:i + n] += x[:, :n] * g
 for k in (26.5, 34.5, 43.5, 60): [suma(caja_madera(520), k * X + d, 1.) or suma(taiko(74, .6), k * X + d, .45) for d in (.12, .4)]; suma(soplo(.8, .4, 120, 2600), k * X + .65, .6); suma(impacto(.8), k * X + .75, .45); suma(brillo(10, 81), k * X + .85, .45)  # puertas
 for j, d in enumerate((1.32, 2.06, 2.79)): suma(impacto(.6), 7 * X + d, .5); suma(brillo(10, 79 + 4 * j), 7 * X + d, .6)  # aros que se encienden al cruzarlos
+for d in (5.6, 7.25): suma(soplo(.5, .5, 260, 3600), 80 * X + d - .05, .5); suma(impacto(.7), 80 * X + d + .03, .5)  # fichas y pinball
 Fx = np.tanh(Fx); print('dura', mus.shape[1] / R, Fx.shape[1] / R)
 for n, x in (('musica', mus), ('efectos', Fx)): wavfile.write(f'{S}/{n}.wav', R, (x.T * 32767 * .98).astype('<i2')); print(n, round(np.sqrt((x ** 2).mean()), 3), round(np.abs(x).max(), 3))
