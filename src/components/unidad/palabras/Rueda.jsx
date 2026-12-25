@@ -4,24 +4,29 @@
 import * as React from "react";
 import { RotateCwIcon, Volume2Icon } from "lucide-react";
 import { speak } from "../../lesson/fx.js";
-import { fotoDe, letraDe, piezaDe } from "./piezas.js";
-import PIES from "./pies.json";
+import { fotoDe, piezaDe, renglonesDe } from "./piezas.js";
 
-const PASO = 50, VISTAS = 36, LADO = 6;
+const PASO = 50, LADO = 6;
 const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const limita = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/** Tipo de barro con la inicial: el cubo de las palabras que no tienen objeto. */
-const Tipo = ({ palabra }) => (
-  <span className="un38p-tipo" translate="no" aria-hidden="true">
-    {["f", "d", "a", "i", "s"].map((c) => (
-      <i key={c} data-c={c}>{c === "s" ? "" : letraDe(palabra)}</i>
-    ))}
-  </span>
-);
+/** Palabra compuesta con tipos de imprenta: un renglón es un listón de barro con sus letras en relieve. Para las palabras sin objeto. */
+function Tipos({ palabra }) {
+  const filas = renglonesDe(palabra), n = Math.max(3, ...filas.map((f) => f.length));
+  return (
+    <span className="un38p-tipos" style={{ "--n": n, "--f": filas.length }} translate="no" aria-hidden="true">
+      {filas.map((f, k) => (
+        <span className="un38p-liston" key={k} style={{ "--l": f.length }}>
+          {["t", "s", "b", "i", "d"].map((c) => <i key={c} data-c={c} />)}
+          <span>{[...f].map((x, m) => (x === " " ? <u key={m} /> : <b key={m}>{x}</b>))}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function Bloque({ v, d, verZh, girada, onTocar, onGirar, refEl, oyendo }) {
-  const pieza = piezaDe(v.espanol), viva = d === 0, larga = Math.max(...v.espanol.split(/\s+/).map((x) => x.length)), largo = Math.max(v.espanol.length, larga > 14 ? 23 : larga > 9 ? 13 : 0);
+  const pieza = piezaDe(v.espanol, v.chino), viva = d === 0, larga = Math.max(...v.espanol.split(/\s+/).map((x) => x.length)), largo = Math.max(v.espanol.length, larga > 14 ? 23 : larga > 9 ? 13 : 0);
   const [falla, setFalla] = React.useState(false);
   return (
     <div className="un38p-bloque" ref={refEl} data-viva={viva || undefined} aria-hidden={!viva || undefined} inert={!viva}>
@@ -35,16 +40,16 @@ function Bloque({ v, d, verZh, girada, onTocar, onGirar, refEl, oyendo }) {
       <i className="un38p-pared der" />
       <i className="un38p-pared sup" />
       <i className="un38p-pared inf" />
-      <span className="un38p-objeto" style={{ "--pie": (pieza && PIES[pieza.nombre]) || 0 }}>
+      <span className="un38p-objeto" data-tipos={!pieza || falla || undefined} style={{ "--pie": pieza && !falla ? pieza.pie : 0 }}>
         <i className="un38p-plato" />
         {pieza && !falla ? (
           <span className="un38p-figura">
             <img src={fotoDe(pieza.nombre, Math.abs(d) > 1 ? "-mini" : "")} alt="" draggable="false" decoding="async" onError={() => setFalla(true)} />
-            <i className="un38p-tira" data-nombre={pieza.nombre} />
+            <i className="un38p-tira" data-vistas={pieza.vistas} style={{ backgroundSize: `600% ${(pieza.vistas / LADO) * 100}%` }} />
             {pieza.humea && viva && <span className="un38p-vapor"><i /><i /><i /></span>}
           </span>
         ) : (
-          <Tipo palabra={v.espanol} />
+          <Tipos palabra={v.espanol} />
         )}
       </span>
       <div className="un38p-dorso" inert={!girada}>
@@ -103,15 +108,20 @@ export function Rueda({ lista, i, setI, verZh }) {
       caja.style.transform = delante.style.transform = `translate3d(${R * Math.sin(r)}px, 0, ${R * (Math.cos(r) - 1) + alza + cerca * mm.w * 0.08}px) rotateX(${mm.my * cerca}deg) rotateY(${total}deg)`;
       el.style.setProperty("--sombra", (Math.min(0.62, Math.abs(o) * 0.5)).toFixed(3));
       el.style.setProperty("--brillo", `${(50 + (a + mm.mx * 3) * 1.6).toFixed(1)}%`);
-      const obj = j === mm.i ? mm.gira : 0, tipo = el.querySelector(".un38p-tipo");
-      if (tipo) { tipo.style.transform = `rotateX(-8deg) rotateY(${-24 + obj + a * 0.4}deg)`; continue; }
+      const obj = j === mm.i ? mm.gira : 0, tipos = el.querySelector(".un38p-tipos");
+      if (tipos) {
+        // Los renglones ruedan uno tras otro y acaban a la vez
+        tipos.style.transform = `rotateX(-9deg) rotateY(${(-13 + a * 0.3).toFixed(1)}deg)`;
+        [...tipos.children].forEach((f, k) => (f.style.transform = `rotateX(${(-limita((obj % 360) - k * 36, 0, 360) * (360 / (360 - k * 36))).toFixed(1)}deg)`));
+        continue;
+      }
       // El objeto mira siempre a quien mira y enseña la vista que toca: por eso parece macizo
       const tira = el.querySelector(".un38p-tira"), fig = el.querySelector(".un38p-figura");
       if (!fig) continue;
-      const k = tira?.dataset.lista ? (((Math.round((obj + a) / 10) % VISTAS) + VISTAS) % VISTAS) : 0;
+      const V = Number(tira?.dataset.vistas) || 36, k = tira?.dataset.lista ? (((Math.round(((obj + a) * V) / 360) % V) + V) % V) : 0;
       fig.dataset.gira = k ? "1" : "";
       fig.parentElement.style.setProperty("--ojo", tira?.dataset.lista ? `${(-a * 0.92).toFixed(2)}deg` : "0deg");
-      if (k) tira.style.backgroundPosition = `${((k % LADO) / (LADO - 1)) * 100}% ${(Math.floor(k / LADO) / (LADO - 1)) * 100}%`;
+      if (k) tira.style.backgroundPosition = `${((k % LADO) / (LADO - 1)) * 100}% ${(Math.floor(k / LADO) / (V / LADO - 1)) * 100}%`;
     }
   }, []);
 
@@ -173,7 +183,7 @@ export function Rueda({ lista, i, setI, verZh }) {
     pinta();
     mueve();
     // La tira de giro solo se baja si uno se queda en la palabra
-    const nombre = piezaDe(lista[i].espanol)?.nombre;
+    const pieza = piezaDe(lista[i].espanol, lista[i].chino), nombre = pieza?.vistas ? pieza.nombre : "";
     if (quieto() || navigator.connection?.saveData) return undefined;
     let vivo = true;
     const vuelta = () => ((mm.giraA += 360), mueve());

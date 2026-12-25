@@ -1,5 +1,5 @@
 # Objetos de la sala Palabras: uno por palabra, con su vuelta entera. Mismo taller que los tesoros de unidad (y los usa también: cualquier p_NOMBRE vale).
-# Uso: python palabras.py SALIDA nombre…|modulo:MÓDULO|todas [--foto] [--falta] [--vistas=24] [--lado=220]   → SALIDA/NOMBRE.png (640) y SALIDA/giro/NOMBRE/00….png
+# Uso: python palabras.py SALIDA nombre…|modulo:MÓDULO|todas [--foto] [--falta] [--vistas=24] [--lado=220]   → SALIDA/NOMBRE.png (512) y SALIDA/giro/NOMBRE/00….png
 #      luego: python publicar.py SALIDA            --foto: solo la foto, para mirar cómo queda · --muestras=N
 import os, sys, time, math, random, traceback, importlib
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQ, AQ+'/../unidades-arte']
@@ -21,15 +21,14 @@ def rodar(n, foto):
     if 'falta' in OP and os.path.exists(f'{s0}/{n}.png') and (foto or os.path.exists(f'{s0}/giro/{n}/{V-1:02d}.png')): return
     eje, a0 = monta(n); s = C.scene; s.render.use_persistent_data = True; s.view_settings.exposure = .55; s.cycles.adaptive_threshold = .05; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'
     if 'HILOS' in os.environ: s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ['HILOS'])
-    orto(3.4, 640, 640, (0, -10, 2.9), (0, 0, 0)); eje.rotation_euler = (0, 0, a0); s.cycles.samples = int(OP.get('muestras', 32)); s.render.filepath = f'{s0}/{n}.png'
+    orto(3.4, 512, 512, (0, -10, 2.9), (0, 0, 0)); eje.rotation_euler = (0, 0, a0); s.cycles.samples = int(OP.get('muestras', 24)); s.render.filepath = f'{s0}/{n}.png'
     if 'mira' in OP: s.render.resolution_x = s.render.resolution_y = 260; s.cycles.samples = 8
     if 'falta' not in OP or not os.path.exists(s.render.filepath): O.render.render(write_still=True)
-    if not foto:
-        L = int(OP.get('lado', 220)); s.render.resolution_x = s.render.resolution_y = L; s.cycles.samples = 12; os.makedirs(f'{s0}/giro/{n}', exist_ok=True)
-        for k in range(V):
-            s.render.filepath = f'{s0}/giro/{n}/{k:02d}.png'
-            if 'falta' in OP and os.path.exists(s.render.filepath): continue
-            eje.rotation_euler = (0, 0, a0+2*math.pi*k/V); O.render.render(write_still=True)
+    if not foto:  # la vuelta va como animación, de una tirada: así Blender prepara la escena una vez y no 24 (de 2,7 a 1 s por vista)
+        L = int(OP.get('lado', 220)); s.render.resolution_x = s.render.resolution_y = L; s.cycles.samples = 5; s.cycles.max_bounces = 3; s.cycles.denoising_quality = 'FAST'; s.cycles.denoising_input_passes = 'RGB'; os.makedirs(f'{s0}/giro/{n}', exist_ok=True)
+        s.frame_start, s.frame_end = 0, V-1; s.render.use_overwrite = 'falta' not in OP; s.render.filepath = f'{s0}/giro/{n}/##'
+        for k in range(V): eje.rotation_euler = (0, 0, a0+2*math.pi*k/V); eje.keyframe_insert('rotation_euler', frame=k)
+        O.render.render(animation=True)
     print('LISTO', n, round(time.time()-t, 1), 's', flush=True)
 if __name__ == '__main__':
     ARG = [a for a in sys.argv[1:] if not a.startswith('--')]; OP = dict((a[2:].split('=')+['1'])[:2] for a in sys.argv[1:] if a.startswith('--')); os.makedirs(ARG[0], exist_ok=True); L = []

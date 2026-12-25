@@ -1,0 +1,732 @@
+# objeto: palabras que lo llevan (sin artículo, en minúsculas). «palabra=中文» solo cuando el español tiene dos sentidos.
+# Lo que no está aquí (gramática, conectores, formas verbales…) se compone con tipos de letra en 3D: no se fuerza un objeto.
+g_hola: hola; saludo
+manana_: buenos días; por la mañana; de la mañana
+sol: buenas tardes; sol; soleado
+noche_: buenas noches; por la noche; de la noche
+g_adios: adiós; chao; despedida; hasta luego; nos vemos
+hpronto: hasta pronto; retraso
+manana_dia: hasta mañana; mañana; para mañana
+g_pregunta: ¿cómo estás?; ¿qué tal?; ¿cómo te va?; ¿todo bien?; ¿qué te pasa?; preguntar si; preguntar qué/dónde/cuándo
+visto: bien; confirmar; corrección; aprobar; sin problema
+aspa: mal; producto defectuoso; equivocarse
+g_genial: fenomenal; genial
+g_gracias: gracias; muchas gracias; muchísimas gracias; mil gracias; gracias de antemano; gracias igualmente; agradecer; te lo agradezco.; gracias por
+amor: cuídate; querido/a…; like / me gusta; dar me gusta; encantar; gustar
+enamorado: un abrazo; echar de menos
+g_pf: por favor
+g_denada: de nada; no hay de qué; no pasa nada.
+g_perdon: perdón; disculpe; disculpa; lo siento; con permiso; perdona / perdone; lo siento mucho; pedir disculpas; perdona que te interrumpa
+campanacocina: ¡buen provecho!; el menú del día; la especialidad de la casa; el segundo plato; delicioso
+regalo: qué detalle; regalo; no tenías que hacerlo
+credencial: me llamo; mi nombre es; ¿cómo te llamas?; ¿cómo se llama usted?; perfil; nacionalidad
+contento: encantado; encantada; mucho gusto; un placer; es un placer; contento; feliz; estar de buen humor; alegrarse; amable; simpático
+g_donde: ¿de dónde eres?; ¿de dónde es usted?; ¿dónde está...?; ¿dónde estará…?; ¿cómo llego a...?
+casa: vivo en...; ¿dónde vives?; ¿dónde vive usted?; casa; vivir; viví; viviré; empadronamiento
+maletin: ¿a qué te dedicas?; trabajar; trabajador; profesión; empresa; tener mucho trabajo; sociedad=公司; experiencia
+g_tu: ¿y tú?; tutear; ¿nos tuteamos?
+n0: cero
+n1: uno / un / una
+n2: dos; el doble
+n3: tres
+n4: cuatro
+n5: cinco
+n6: seis
+n7: siete
+n8: ocho
+n9: nueve
+n10: diez
+n11: once
+n11a15: once, doce, trece, catorce, quince
+n16a19: dieciséis, diecisiete, dieciocho, diecinueve
+n20: veinte
+n21: veintiuno / veintiún / veintiuna
+n30: treinta
+n31: treinta y uno / treinta y un / treinta y una
+n40: cuarenta
+n42: cuarenta y dos
+n50: cincuenta
+n53: cincuenta y tres
+n60: sesenta
+n64: sesenta y cuatro
+n70: setenta
+n75: setenta y cinco
+n80: ochenta
+n86: ochenta y seis
+n90: noventa
+n97: noventa y siete
+cien: cien / ciento
+n108: ciento ocho
+n120: ciento veinte
+cifras: número; matemáticas
+tarta: años; edad; aniversario
+abaco: cantidad
+mas: más
+menos: menos
+por: por
+entre_div: entre / dividido por
+b_china: china; chino / china
+b_espana: españa; español / española
+b_mexico: méxico; mexicano / mexicana
+b_argentina: argentina; argentino / argentina
+b_colombia: colombia; colombiano / colombiana
+b_peru: perú; peruano / peruana
+b_chile: chile; chileno / chilena
+b_eeuu: estados unidos; estadounidense
+b_canada: canadá; canadiense
+b_francia: francia; francés / francesa
+b_italia: italia; italiano / italiana
+b_alemania: alemania; alemán / alemana
+b_japon: japón; japonés / japonesa
+b_corea: corea
+b_brasil: brasil; brasileño / brasileña
+apartamento: apartamento / piso; piso / apartamento; piso; piso compartido
+estudio: estudio
+chalet: chalet
+atico: ático
+duplex: dúplex
+carretera: calle; avenida; toma la primera calle; toma la segunda calle; el final de la calle
+ciudad: ciudad
+barrio: barrio; cuadra; cuadra / manzana
+l_pin: centro; destino
+l_cerca: cerca de; cerca
+l_lejos: lejos de; lejos; allí; la distancia
+l_lado: al lado de
+l_enfrente: enfrente de
+l_detras: detrás de
+l_delante: delante de
+l_entre: entre
+l_dentro: en=在...里/上
+l_encima: sobre
+l_debajo: debajo de
+l_fuera: fuera de
+l_alrededor: alrededor de
+l_aqui: aquí; ahí
+sillon: amueblado; salón; sofá; acogedor; relajarse; reposo; butaca
+bombilla: luminoso; ahorrar energía; innovación; suministros
+medico: médico / médica; médico; prepararse para
+enfermera: enfermero / enfermera
+profesor: profesor / profesora; profesor
+maestra: maestro / maestra
+ingeniero: ingeniero / ingeniera
+arquitecto: arquitecto / arquitecta
+abogado: abogado / abogada
+juez: juez / jueza
+cocinero: cocinero / cocinera; cocinar
+camarero: camarero / camarera; el camarero / la camarera
+policia: policía
+bombero: bombero / bombera
+periodista: periodista; corresponsal
+artista: artista
+musico: músico / música; tocar=演奏; tocar la guitarra; grupo / banda
+escritor: escritor / escritora; autor
+disenador: diseñador / diseñadora
+fotografo: fotógrafo / fotógrafa; hacer fotos
+dentista: dentista
+veterinaria: veterinario / veterinaria; veterinario
+psicologa: psicólogo / psicóloga
+contable: contable / contador
+secretaria: secretario / secretaria; atención al cliente
+dependienta: dependiente / dependienta; dependiente
+vendedor: vendedor / vendedora; vendedor; proveedor
+taxista: taxista
+piloto: piloto
+azafata: azafato / azafata
+peluquera: peluquero / peluquera
+estudiante: estudiante; alumno / alumna; estudiar; aprender
+jubilado: jubilado / jubilada; la persona mayor
+oficina_: oficina
+hospital: hospital
+restaurante: restaurante; comedor universitario
+dl: lunes
+dm: martes
+dx: miércoles
+dj: jueves
+dv: viernes
+ds: sábado
+dd: domingo
+hoy: hoy; ¿qué día es hoy?; un día
+ayer: ayer
+semana: semana; día laborable; entre semana; cada semana; todos los días; jornada
+finde: fin de semana; finde; los fines de semana; este fin de semana
+festivo: día festivo
+m1: enero
+m2: febrero
+m3: marzo
+m4: abril
+m5: mayo
+m6: junio
+m7: julio
+m8: agosto
+m9: septiembre
+m10: octubre
+m11: noviembre
+m12: diciembre
+primavera: primavera
+verano: verano
+otono: otoño
+invierno: invierno
+calendario: fecha; el plan; quedar; convocatoria
+meses: ¿en qué mes estamos?
+mes_ant: el mes pasado; la semana pasada
+mes_sig: el mes que viene; la semana que viene
+mes_ini: a principios de
+mes_fin: a finales de; plazo; plazo de entrega
+ano_ant: el año pasado
+ano_sig: el año que viene
+reloj: ¿qué hora es?; hora; reloj; ¿a qué hora...?; tiempo; puntualidad; ahora; ahora mismo
+h1: la una
+h3: en punto
+hcuarto: y cuarto
+hmedia: y media
+hmenos: menos cuarto
+tarde_: de la tarde; por la tarde
+madrugada: de la madrugada
+mediodia: mediodía
+h12n: medianoche
+relojarena: minuto; segundo; un momento; esperar; ¿me permite un momento?; paciente; duración
+o1: primero / primera; primer
+o2: segundo / segunda
+o3: tercero / tercera; tercer
+o4: cuarto / cuarta
+o5: quinto / quinta
+o6: sexto / sexta
+o7: séptimo / séptima
+o8: octavo / octava
+o9: noveno / novena
+o10: décimo / décima
+o11: undécimo / undécima
+o12: duodécimo / duodécima
+o13: decimotercero / decimotercera
+o14: decimocuarto / decimocuarta
+o20: vigésimo / vigésima
+medalla: puesto; ganar; óptimo; mejor
+edificio: planta / piso
+c_rojo: rojo / roja
+c_azul: azul
+c_verde: verde
+c_amarillo: amarillo / amarilla
+c_negro: negro / negra
+c_blanco: blanco / blanca
+c_naranja: naranja / anaranjado
+c_rosa: rosa / rosado
+c_morado: morado / morada
+c_violeta: violeta
+c_marron: marrón / café
+c_gris: gris
+c_celeste: celeste
+c_claro: claro
+c_oscuro: oscuro
+colores: color; ¿de qué color?; pintura
+padre: padre / papá
+madre: madre / mamá
+hermano: hermano
+hermana: hermana
+abuelo: abuelo
+abuela: abuela
+tio: tío
+tia: tía
+primo: primo
+prima: prima
+sobrino: sobrino
+sobrina: sobrina
+nieto: nieto
+nieta: nieta
+suegro: suegro
+suegra: suegra
+cunado: cuñado
+cunada: cuñada
+yerno: yerno
+nuera: nuera
+familia: familia
+padres: padres
+hijo: hijo
+hija: hija
+novio: esposo / marido
+novia: esposa / mujer
+pareja: pareja
+boda: casado; estado civil
+soltero: soltero; solo
+cocina: cocina
+dormitorio: dormitorio; habitación; residencia de estudiantes
+banera: baño; bañarse; baño privado
+mesa: comedor; mesa
+jardin_: jardín
+sombrilla: terraza
+garaje: garaje
+silla: silla
+cama: cama
+camaind: cama individual
+camamat: cama de matrimonio
+armario_: armario
+nevera: nevera
+television: televisión; telediario; informativo
+lampara_mesa: lámpara
+alfombra: alfombra
+cortina: cortina
+estanteria: estantería; literatura
+microondas: microondas
+lavadora: lavadora
+hambre: hambre; tener hambre
+sed: sed; tener sed
+desayuno: desayuno; desayunar
+cuenco: almuerzo / comida; almorzar / comer
+merienda: merienda
+cena: cena; cenar
+pollo: pollo
+carne: carne
+pescado: pescado
+pan: pan
+arroz: arroz
+pasta: pasta
+tomate: tomate; los tomates
+lechuga: lechuga
+zanahoria: zanahoria; las verduras
+cebolla: cebolla
+manzana: manzana; las manzanas; fresco
+platano: plátano
+naranja: naranja; las naranjas
+fresa: fresa; las fresas
+uva: uva
+sandia: sandía
+huevos: huevos; la docena
+sopa: sopa; el primer plato; gazpacho
+ensalada: ensalada
+agua: agua
+cafe: café; descansar
+tetera: té
+zumo: zumo / jugo; la bebida
+cerveza: cerveza
+vino: vino
+sangria: sangría
+brote: vegetariano; vegetariano / vegetariana; vegano / vegana; sostenible; desarrollo sostenible; sostenibilidad; desarrollo
+camiseta: camiseta
+camisa: camisa; ropa; vestirse
+pantalon: pantalón
+vaqueros: vaqueros / jeans
+falda: falda
+vestido: vestido
+chaqueta: chaqueta; formal
+abrigo: abrigo
+jersey: jersey / suéter
+sudadera: sudadera; informal
+zapatos: zapatos
+zapatillas: zapatillas; a pie; pasear
+botas: botas; senderismo
+sandalias: sandalias
+bufanda: bufanda
+guantes: guantes
+gorro: gorro
+gorra: gorra
+gafas: gafas
+cinturon: cinturón
+pendientes: pendientes
+collar: collar
+pulsera: pulsera
+anillo: anillo
+bolso: bolso
+mochila: mochila; equipaje de mano
+cartera: cartera; el efectivo
+metroc: talla
+espejo: probador
+oferta: rebajas; la oferta; ganga; barato; cupón de descuento
+corto_p: cabeza; pelo corto
+alegre: cara; alegre; divertido; optimista
+ojo: ojo
+nariz: nariz
+boca: boca
+diente: diente
+lengua: lengua
+oreja: oreja
+hombro: hombro
+brazo: brazo
+muneca: muñeca
+mano: mano; echar una mano; hacer un favor
+dedo: dedo
+una_: uña
+espalda: espalda
+estomago: estómago
+pierna: pierna
+rodilla: rodilla
+tobillo: tobillo
+pie: pie
+corazon: corazón
+pulmon: pulmón
+dolor: me duele; dolor; doler
+fiebre: fiebre
+resfriado: resfriado; constipado; gripe; tos
+enfermo: enfermo; encontrarse mal
+balon: fútbol; partido; jugar al fútbol; deporte; hacer deporte
+canasta: baloncesto
+raqueta: tenis
+natacion: natación; nadar
+bici: ciclismo; bicicleta / bici
+corredor: atletismo; correr; tener prisa
+voley: voleibol
+balonmano_: balonmano
+esqui: esquí
+yoga: yoga
+gimnasio: gimnasio
+fuerte: entrenar; ejercicio; fuerte; atlético / atlética; en forma; fortaleza; luchar por
+pesa: pesa
+cinta_correr: cinta de correr
+equipo: equipo; socio
+trofeo: campeón; éxito; oscar; goya
+hincha: aficionado
+coche: coche; conducir; en coche
+autobus: autobús
+tren: tren
+metro_: metro; la estación de metro
+tranvia: tranvía
+avion: avión; vuelo; viajar; estar de viaje
+helicoptero: helicóptero
+barco: barco
+ferry: ferry
+crucero: crucero
+taxi: taxi
+moto: moto
+patinete: patinete
+estacion: estación; terminal
+aeropuerto: aeropuerto
+parada: parada; la parada de autobús
+anden: andén
+embarque: puerta de embarque; tarjeta de embarque; billete / boleto; billete=票
+ida_vuelta: ida y vuelta; el cambio
+f_der: sencillo / ida; derecha
+f_izq: izquierda
+hpronto: llegar tarde; perder el tren
+lluvia: lluvia; lluvioso
+nieve: nieve
+viento: viento; ventoso
+nube: nube
+frio: frío
+calor: calor
+tormenta: tormenta
+niebla: niebla
+arcoiris: arcoíris
+termometro: temperatura; grado
+cielo: despejado; ¿qué tiempo hace?
+nublado: nublado; previsión
+bosque: parque
+biblioteca: biblioteca
+museo: museo
+cine_: cine
+teatro: teatro
+supermercado: supermercado
+mercado: mercado
+farmacia: farmacia
+banco: banco; abrir una cuenta
+colegio: escuela; colegio; instituto
+universidad: universidad; facultad; carrera
+iglesia_: iglesia
+cc: centro comercial
+f_arriba: recto; sigue recto; arriba; subir
+semaforo: semáforo
+senal: esquina; norma
+perro: perro; los perros; mascota
+gato: gato
+pajaro: pájaro
+pez: pez
+conejo: conejo
+hamster: hámster
+tortuga: tortuga
+loro: loro
+leon: león
+leona: leona
+tigre: tigre
+elefante: elefante
+jirafa: jirafa
+mono: mono
+oso: oso
+lobo: lobo
+zorro: zorro
+vaca: vaca
+cerdo: cerdo
+caballo: caballo
+oveja: oveja
+gallina: gallina
+gallo: gallo
+pato: pato
+cabra: cabra
+delfin: delfín
+ballena: ballena
+tiburon: tiburón
+abeja: abeja
+mariposa: mariposa
+arana: araña
+zoo: zoológico
+nota: música; melodía
+notas: canción; villancico
+cantante: cantante; cantar
+g_habla: hablar; hablador; lengua oral; ¡habla!; hablé; hablado; voz
+guitarra: guitarra; festival; flamenco; rock
+piano: piano; música clásica
+tambor: batería=鼓
+violin: violín
+flauta: flauta
+saxofon: saxofón; jazz
+metronomo: ritmo
+disco: banda sonora; pop
+escucha: escuchar; escuchar música
+auriculares: auriculares
+entrada: entrada
+movil: móvil / celular; el móvil; aplicación / app
+ordenador: ordenador / computadora; campus virtual
+portatil: portátil; compra online; navegar por la red; trabajo en grupo; iniciar sesión
+pantalla: pantalla
+cargador: cargador; ponerse las pilas
+raton_: ratón
+teclado: teclado
+impresora: impresora
+esfera: internet; navegar
+wifi: wifi
+candado: contraseña; privacidad; ciberseguridad; cerrar sesión; seguridad
+f_abajo: descargar; abajo
+ciclo: actualizar
+disquete: guardar
+red: compartir; red social; conectarse
+sobre: enviar; recibir; mensaje directo; remitir; destinatario; el destinatario / la destinataria; remitente; carta de presentación
+lupa: buscar; investigación; revisar; seguimiento
+megafono: publicar; difundir; ruidoso
+charla: comentar; la llamada
+lee: leer
+pinta: pintar; dibujar
+claqueta: ver películas; película; las películas; escena; acción; animación; documental
+playa: vacaciones; playa
+montana_: montaña
+campo: campo
+globo: extranjero
+hotel: hotel; hostal; recepción
+sello: pasaporte; certificado; aduana; homologación; certificado de origen
+maleta: maleta; hacer la maleta; equipaje; facturar; facturación
+camara: cámara
+crema: crema solar
+gafassol: gafas de sol
+turista: turismo
+portapapeles: reservar; la reserva; deberes; tarea; encuesta; la encuesta
+despertador: despertarse
+levanta: levantarse; ¡levántate!
+ducha: ducharse; ducha
+peine: peinarse
+jabon: lavarse
+cepillo: lavarse los dientes
+maquinilla: afeitarse
+pintalabios: maquillarse
+secador: secarse el pelo; secador de pelo
+dormido: dormirse; acostarse; hacer la siesta; quedarse dormido; tener sueño
+carta_menu: la carta
+recibo: la cuenta; el recibo; factura; factura comercial
+tenedor: el plato; comer; comí; comido; comeré; ¡come!; probar
+porcion: el postre
+monedas: la propina; el céntimo
+chile: picante; la comida picante
+flexion_: flexión
+largo_p: pelo largo
+liso_p: pelo liso
+rizado_p: pelo rizado
+rubio: pelo rubio
+moreno: pelo moreno
+negro_p: pelo negro
+calvo: calvo
+ojoazul: ojos azules
+ojoverde: ojos verdes
+ojomarron: ojos marrones
+barbudo: barba
+bigotudo: bigote
+pecoso: pecas
+blanca_piel: piel blanca
+morena_piel: piel morena
+cicatriz: cicatriz
+tatuaje: tatuaje
+actor: actor; personaje
+actriz: actriz
+director: director
+guionista: guionista
+palomitas: palomitas; estreno
+mascara: comedia; carnaval; metáfora
+fantasma: terror
+robot: ciencia ficción; prototipo
+arbol: medio ambiente
+diana: finalidad; tener ganas de; ir al grano; es importante que
+bebe: de pequeño
+nino: cuando era niño
+bebe_: beber; tomar
+lapiz: escribir; escrito; apuntes; por escrito; lengua escrita
+puertaab: abrir; abierto
+cerrado: cerrado
+roto: roto
+vuelta: vuelto; devolución
+gira_izq: gira a la izquierda
+gira_der: gira a la derecha
+paso: cruza la calle
+rotonda: la rotonda / glorieta
+puente_: el puente
+fabrica: contaminación; fábrica
+deshielo: cambio climático; calentamiento global
+reciclar: reciclar; residuo cero; ecológico
+gotera: ahorrar agua; gotear
+solar: energía solar; energías renovables; energía renovable
+eolico: energía eólica
+huella: huella de carbono
+hojaeco: biodegradable
+botella: plástico
+hacha: deforestación
+sequia: sequía
+inundacion: inundación; humedades
+cansado: estar hecho polvo; cansado; vago
+piensa: suponer; recordar; dudar; la duda; la suposición; hipótesis; no tener ni idea; ¿en serio?
+idea: tener razón; darse cuenta de; listo; estrategia
+billete_: costar un ojo de la cara; el euro; sacar dinero; sueldo; salario; la moneda; beneficio; beca; caro; reembolso
+enfadado: estar de mal humor; enfadado; antipático; molestar; las molestias; pesimista
+callado: quedarse sin palabras; callado
+carpeta: carpeta; adjuntar
+embarazada_: embarazada
+libreria: librería
+tiendaropa: tienda de ropa
+zapateria: zapatería
+panaderia: panadería
+carniceria: carnicería
+pescaderia: pescadería
+fruteria: frutería
+verduleria: verdulería
+floristeria: floristería
+peluqueria: peluquería
+joyeria: joyería
+ferreteria: ferretería
+papeleria: papelería
+dollar: ¿cuánto cuesta?; costar
+hucha: la cuenta de ahorros; ingresar dinero; inversión; fianza
+tarjeta: la tarjeta; la tarjeta de crédito; la tarjeta de débito; llave electrónica
+cajero: el cajero automático
+transferencia: la transferencia; transferencia bancaria
+datafono: ¿aceptan tarjeta?
+porcentaje: la comisión; el porcentaje
+llavero: llave; alquiler; check-in
+agencia: agencia inmobiliaria
+aire: aire acondicionado
+radiador: calefacción
+toalla: toalla
+piscina: piscina
+aparcamiento: aparcamiento
+control: control de seguridad
+llegada_avion: llegadas
+salida_avion: salidas; check-out
+prohibido: cancelación; ¡no hables!; ¡no comas!; bloquear; negar que
+ventana: ventanilla
+pastillas: medicamento; pastilla
+documento: receta; documento; hoja de reclamaciones; matrícula
+jarabe: jarabe
+ambulancia: ambulancia
+radiografia: radiografía
+panuelos: alergia
+fractura: fractura
+aula: clase; aula
+examen_: examen; prueba; examen parcial
+suspenso: suspender
+nota10: nota=分数; calificación; puntuación
+pergamino: historia; poesía; ley; tradición; patente
+matraz: ciencias; experimento
+libro: libro; novela
+cuaderno: cuaderno
+entrevista_: entrevista; entrevistador; candidato; solicitante
+curriculum: currículum
+contrato: contrato; contrato de alquiler; acuerdo; firma; garantía
+engranaje: habilidad
+birrete: formación
+sube_graf: ascenso; aumentar; el crecimiento; avance; alcanzar un máximo
+baja_graf: disminuir; el descenso
+grafico: el gráfico de barras; datos; los datos; dato; mostrar / reflejar
+circular: el gráfico circular
+mitad: la mitad
+informe: informe; resultado
+periodico: periódico; noticia; titular; portada; reportaje
+revista: revista
+microfono: emisora; el karaoke; concierto
+reportera: reportero
+quiosco: quiosco
+paella: paella
+tortilla: tortilla de patatas
+jamon: jamón ibérico
+churros: churros
+tacos: tacos
+arepa: arepa
+empanada: empanada
+parrilla: asado
+pimiento: pimiento
+ajo: ajo
+patata: patata; las patatas; pelar
+aceite: aceite de oliva
+sal: sal
+sarten: freír
+confeti: fiesta; celebrar; felicitar
+navidad: navidad
+uvas12: nochevieja; uvas
+fuegos: año nuevo
+reyes: día de reyes
+calavera: día de los muertos
+antifaz: disfraz
+turron: turrón
+traje: traje típico
+carrito: carrito; comprador
+paquete: pedido; envío; pago contra reembolso
+caja: embalaje
+camion: flete
+carguero: exportación; importación; conocimiento de embarque
+casera: casero; arrendador
+inquilino: inquilino; arrendatario
+ascensor: ascensor
+obras: reformado
+triste: triste
+nervioso: nervioso; sensible
+preocupado: preocupado; preocuparse por
+sorprendido: sorprendido; ¡no me digas!; de repente
+asustado: asustado
+miedo: tener miedo
+celoso: celoso; tener celos
+avergonzado: avergonzado; tener vergüenza; tímido
+tranquilo: tranquilo; ¡no te preocupes!; no te preocupes.
+emocionado: emocionado
+aburrido: aburrido; dar igual
+orgulloso: orgulloso
+mentiroso: mentiroso; estafa
+debate: negociación; rebatir
+cliente: cliente
+reunion: reunión
+balanza: tan... como; tanto... como; frente a; mantenerse estable; demanda
+adn: biotecnología
+molecula: nanotecnología
+probeta: muestra
+chip: inteligencia artificial
+cochesolo: vehículo autónomo
+vr: realidad virtual
+retrato: arte
+pincel: muralismo; estilo
+rico: rico=有钱的；美味的
+guapo: guapo
+tututu: por teléfono; llamar (por teléfono); contestar
+g_diga: ¿diga? / ¿dígame?
+g_vale: vale; de acuerdo
+infinito: para siempre
+anuncio: anuncio
+cartel: cartel
+dni: nie
+tutor: tutoría; examinador
+campana_: notificación
+cadena: enlace; conector; cohesión
+almohadilla: hashtag
+senala: denunciar; echar la culpa
+virus: virus
+borrador: borrador
+queso: el queso
+chocolate: el chocolate
+bascula: el kilo
+bolsa: la bolsa
+miel: la miel
+sinbateria: quedarse sin batería; tener el móvil apagado
+dado: la probabilidad; quizás / quizá; tal vez; a lo mejor; igual (coloquial); es posible que
+botiquin: sano; ¡que te mejores!
+interrogacion: el desconocido / la desconocida
+tablet: tablet
+mando: jugar a videojuegos; el tiempo libre; la afición
+monumento: plaza
+bolacristal: efectos especiales

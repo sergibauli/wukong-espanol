@@ -1,20 +1,29 @@
-// v38 · Qué objeto 3D lleva cada palabra de la sala Palabras. Las palabras sin objeto salen en un tipo de imprenta (su letra, en relieve).
-// Arte: scripts/palabras-arte → public/theme/palabras/NOMBRE.webp (foto), -mini.webp (lista) y -giro.webp (36 vistas, 6 × 6)
+// v38 · Qué objeto 3D lleva cada palabra de la sala Palabras. Las que no tienen (gramática, conectores…) se componen con tipos de imprenta.
+// Reparto: scripts/palabras-arte/reparto.txt → reparto.js. Arte: scripts/palabras-arte → public/theme/palabras/NOMBRE.webp (foto),
+// -mini.webp (lista) y -giro.webp (vistas de 6 en 6). pies.json: NOMBRE → [cuánto baja hasta su plato, vistas del giro]; si no está ahí, no está pintado.
 import { sinArticulo } from "../emojiPalabra.js";
-
-// Unidades que ya tienen la sala nueva. Al aprobarse la muestra se quita esta lista y entran las 90.
-export const CON_BLOQUES = new Set([16]);
+import REPARTO from "./reparto.js";
+import PIES from "./pies.json";
 
 const HUMEA = new Set(["cafe", "sopa", "cena", "desayuno", "tetera"]);
-const PIEZAS = {
-  hambre: "hambre", sed: "sed", desayuno: "desayuno", "almuerzo / comida": "cuenco", merienda: "merienda", cena: "cena", "¡buen provecho!": "campanacocina", vegetariano: "brote",
-  pollo: "pollo", carne: "carne", pescado: "pescado", pan: "pan", arroz: "arroz", pasta: "pasta", tomate: "tomate", lechuga: "lechuga", zanahoria: "zanahoria", cebolla: "cebolla",
-  manzana: "manzana", plátano: "platano", naranja: "naranja", fresa: "fresa", uva: "uva", sandía: "sandia", huevos: "huevos", sopa: "sopa", ensalada: "ensalada",
-  agua: "agua", café: "cafe", té: "tetera", "zumo / jugo": "zumo", cerveza: "cerveza", vino: "vino", sangría: "sangria",
-};
-export function piezaDe(palabra) {
-  const w = String(palabra || "").trim().toLowerCase(), nombre = PIEZAS[w] || PIEZAS[sinArticulo(w)];
-  return nombre ? { nombre, humea: HUMEA.has(nombre) } : null;
+const MAPA = new Map(Object.entries(REPARTO).flatMap(([objeto, palabras]) => palabras.split("|").map((p) => [p, objeto])));
+
+/** El chino decide cuando el español tiene dos sentidos («nota=分数»). */
+export function piezaDe(palabra, zh) {
+  const w = String(palabra || "").trim().toLowerCase(), s = sinArticulo(w);
+  const nombre = MAPA.get(`${w}=${zh}`) || MAPA.get(`${s}=${zh}`) || MAPA.get(w) || MAPA.get(s);
+  return nombre && PIES[nombre] ? { nombre, pie: PIES[nombre][0], vistas: PIES[nombre][1], humea: HUMEA.has(nombre) } : null;
 }
 export const letraDe = (palabra) => (sinArticulo(palabra).match(/\p{L}|\d/u)?.[0] || "?").toUpperCase();
 export const fotoDe = (n, tipo = "") => `./theme/palabras/${n}${tipo}.webp`;
+
+/** Reparte una palabra o frase en renglones de tipos: cuatro como mucho, sin artículo ni aclaraciones entre paréntesis. */
+export function renglonesDe(palabra) {
+  const limpia = sinArticulo(palabra).replace(/\s*\([^)]*\)/g, "").replace(/…|\.{2,}/g, " ").replace(/[.,]/g, "").trim() || String(palabra);
+  const trozos = limpia.split(/\s+\/\s+/), palabras = limpia.split(/\s+/).filter((x) => x !== "/");
+  const junta = (max) => palabras.reduce((f, p) => (f.length && (f[f.length - 1] + p).length < max ? [...f.slice(0, -1), `${f[f.length - 1]} ${p}`] : [...f, p]), []);
+  if (trozos.length > 1 && trozos.length < 4 && trozos.every((x) => x.length < 12)) return trozos;
+  let max = Math.max(6, ...palabras.map((x) => x.length)), f = junta(max);
+  while (f.length > 4 && max < 40) f = junta((max += 1));
+  return f;
+}
