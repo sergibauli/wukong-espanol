@@ -184,8 +184,9 @@ function ScoreRing({ nota, apto }) {
  * Ejecuta un examen generado. onFinish(resultado, respuestas) se llama una vez al entregar.
  * Props: exam, onFinish, onRestart, compact (sin barra fija; para unidades y deberes).
  * intento + onAvance (opcionales): para dejar el examen a medias y seguir después ({ answers, current, secondsLeft }).
+ * cartel({ result, veredicto, tiempo }): cabecera propia del resultado (unidades).
  */
-export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresion, intento, onAvance }) {
+export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresion, intento, onAvance, cartel }) {
   // impresion: datos extra para la portada impresa (tipo de examen, título…), ver components/impresion/modeloImpresion.js
   const fuenteImpresion = { tipo: "generado", examen: exam, extra: impresion };
   const items = React.useMemo(() => [...(exam.lectura?.preguntas || []), ...exam.preguntas], [exam]);
@@ -268,36 +269,40 @@ export function ExamRunner({ exam, onFinish, onRestart, compact = false, impresi
     <div ref={rootRef} className={`xm-root gm-no-adapt ${compact ? "xm-compact" : ""} ${reviewing ? "xm-reviewing" : ""}`}>
       {result && (
         <section className={`xm-result ${result.apto ? "apto" : "noapto"}`} aria-live="polite">
-          <div className="xm-result-inner">
-            <div className="xm-result-mono">
-              <img src={`./mono/${verdictInfo.mono}.webp`} alt="" />
-            </div>
-            <div className="xm-result-main">
-              <div className="xm-eyebrow">Resultado del examen · 考试成绩</div>
-              <h2 className="xm-result-title">
-                {verdictInfo.es} <span>{verdictInfo.zh}</span>
-              </h2>
-              <p className="xm-result-sub">{exam.titulo}</p>
-              <div className="xm-result-score">
-                <ScoreRing nota={result.nota} apto={result.apto} />
-                <div className={`xm-stamp ${result.apto ? "apto" : "noapto"}`} aria-label={result.apto ? "Apto" : "No apto"}>
-                  <b translate="no">{result.apto ? "通过" : "未过"}</b>
-                  <small>{result.apto ? "APTO" : "NO APTO"}</small>
+          {cartel ? (
+            cartel({ result, veredicto: verdictInfo, tiempo: formatTime(usedSeconds) })
+          ) : (
+            <div className="xm-result-inner">
+              <div className="xm-result-mono">
+                <img src={`./mono/${verdictInfo.mono}.webp`} alt="" />
+              </div>
+              <div className="xm-result-main">
+                <div className="xm-eyebrow">Resultado del examen · 考试成绩</div>
+                <h2 className="xm-result-title">
+                  {verdictInfo.es} <span>{verdictInfo.zh}</span>
+                </h2>
+                <p className="xm-result-sub">{exam.titulo}</p>
+                <div className="xm-result-score">
+                  <ScoreRing nota={result.nota} apto={result.apto} />
+                  <div className={`xm-stamp ${result.apto ? "apto" : "noapto"}`} aria-label={result.apto ? "Apto" : "No apto"}>
+                    <b translate="no">{result.apto ? "通过" : "未过"}</b>
+                    <small>{result.apto ? "APTO" : "NO APTO"}</small>
+                  </div>
+                </div>
+                <div className="xm-facts">
+                  <span>
+                    <b>{result.aciertos}</b> aciertos · 正确
+                  </span>
+                  <span>
+                    <b>{result.total - result.aciertos}</b> fallos · 错误
+                  </span>
+                  <span>
+                    <b>{formatTime(usedSeconds)}</b> tiempo · 用时
+                  </span>
                 </div>
               </div>
-              <div className="xm-facts">
-                <span>
-                  <b>{result.aciertos}</b> aciertos · 正确
-                </span>
-                <span>
-                  <b>{result.total - result.aciertos}</b> fallos · 错误
-                </span>
-                <span>
-                  <b>{formatTime(usedSeconds)}</b> tiempo · 用时
-                </span>
-              </div>
             </div>
-          </div>
+          )}
 
           <div className="xm-skills">
             {Object.entries(result.porSkill).map(([key, value]) => {
