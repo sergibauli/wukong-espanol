@@ -222,8 +222,9 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   }
   // Bosque ilustrado: abajo cerezos y bambú, a media altura pinos, arriba otoño
   const bosque = [], planta = (n, fi, R, y, alto, mas) => { const v = P(fi, R, y, new Vector3()); bosque.push({ n, x: v.x, y: v.y, z: v.z, fi, alto, espejo: r() < 0.5, luz: 0.94 + r() * 0.12, mece: 0.012, ...mas }); }, uno = (l) => l[Math.floor(r() * l.length)];
+  const lumbres = []; // de noche se encienden: [sitio, tamaño, color]
   const LUGAR = { pagoda: ["pagoda", 1.55], laberinto: ["cueva", 1.5], melocoton: ["cerezo", 1.95], nube: ["nube", 0.62] };
-  for (const [k, e] of Object.entries(ESPECIALES)) { const l = LUGAR[e.tipo], q = sitio(+k), bajo = +k > 35 ? 0.66 : 1; if (l) planta(l[0], q.fi, q.r - (e.tipo === "nube" ? 0.45 : 0.62), q.y + (e.tipo === "nube" ? 0.12 : -0.04), l[1] * bajo, e.tipo === "melocoton" ? { espejo: false } : { mece: 0, espejo: false }); }
+  for (const [k, e] of Object.entries(ESPECIALES)) { const l = LUGAR[e.tipo], q = sitio(+k), bajo = +k > 35 ? 0.66 : 1; if (l && e.tipo !== "nube" && e.tipo !== "melocoton") lumbres.push([P(q.fi, q.r - 0.3, q.y + 0.5, new Vector3()), 1.7, e.tipo === "laberinto" ? "#ffb45a" : "#8dffd0"]); if (l) planta(l[0], q.fi, q.r - (e.tipo === "nube" ? 0.45 : 0.62), q.y + (e.tipo === "nube" ? 0.12 : -0.04), l[1] * bajo, e.tipo === "melocoton" ? { espejo: false } : { mece: 0, espejo: false, brilla: e.tipo !== "nube" }); }
   const techo = (s) => { const g = giroDe(s); return (g + TAU <= GFIN ? altoDe(g + TAU) : CIMA.y) - altoDe(g); }; // hueco hasta el sendero de arriba
   for (let i = 0; i < 38; i++) if (!ESPECIALES[i] && i % 2 && techo(i) > 1.7) { const q = sitio(i + 0.45); planta(i < 12 ? uno(["pino1", "pino2", "bambu", "cerezo2"]) : i < 26 ? uno(["pino1", "pino2", "pino3"]) : uno(["pino2", "pino3", "naranjo"]), q.fi, q.r - 0.66, q.y - 0.06, 1.15 + r() * 0.6); }
   for (let i = 0; i < 34; i++) { const s = 1.7 + i * 0.95, hueco = techo(s) - 2.9, sobre = 1.7 + r() * hueco, q = sitio(s); if (hueco < 0.2) continue; planta(uno(["pino1", "pino2", "pino3"]), q.fi, pared(s, sobre) + 0.05, q.y + sobre, 0.7 + r() * 0.6); } // pinos agarrados a la pared
@@ -241,7 +242,8 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     else if (q < 0.88) l.push(...enSitio([0, 1, 2].flatMap((k) => { const x = Math.cos(k * 2.1) * 0.13, y = Math.sin(k * 2.1) * 0.13; return [pieza(new SphereGeometry(0.052, 7, 5), FLOR[(i + (k > 1)) % 4], [x, 0.1, y], [0, 0, 0], [1, 0.55, 1]), pieza(new SphereGeometry(0.02, 5, 4), "#e89a1e", [x, 0.128, y])]; }), a, R, 0, s));
     else l.push(...enSitio([pieza(new IcosahedronGeometry(0.17, 0), "#b9ad97", [0, 0.05, 0], [q * 9, i, 0], [1.2, 0.7, 1]), pieza(new IcosahedronGeometry(0.1, 0), "#8f9a94", [0.19, 0.03, 0.06], [i, q, 0])], a, R, 0, s));
   }
-  planta("oeste", 0, 0, CIMA.y - 0.04, 3.5, { luz: 1.04, mece: 0, espejo: false });
+  planta("oeste", 0, 0, CIMA.y - 0.04, 3.5, { luz: 1.04, mece: 0, espejo: false, brilla: true });
+  lumbres.push([new Vector3(0, CIMA.y + 1, 0), 5.6, "#ff9a3c"], [new Vector3(0, CIMA.y + 2.6, 0), 4.2, "#ffb65a"], ...farolas.map((v) => [v, 1.9, "#ff7a3a"]));
   pon(juntar(l), mPieza);
   const estampas = plantar(mundo, base, bosque, alCargar);
   const mFarol = new MeshStandardMaterial({ color: "#e8263a", emissive: "#ff5a1e", emissiveIntensity: 1.1, roughness: 0.6 });
@@ -255,5 +257,5 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     x.globalCompositeOperation = "destination-in"; const o = x.createLinearGradient(0, 0, w, 0); o.addColorStop(0, "transparent"); o.addColorStop(0.18, "#000"); o.addColorStop(0.82, "#000"); o.addColorStop(1, "transparent"); x.fillStyle = o; x.fillRect(0, 0, w, h);
   }, { repetir: 1 });
   const cascada = pon(manto(6, 16, (u, v) => { const g = (u - 0.5) * 0.2 + 0.0001, a = Math.max(0, g), q = paredDe(a, v); return { p: P(FI0 + g, Math.max(q.r + 0.16, mezcla(5.75, 5, v)), q.y), c: blanco, u: [u, v] }; }), new MeshStandardMaterial({ map: agua, transparent: true, depthWrite: false, side: DoubleSide, emissive: "#9fd8ff", emissiveMap: agua, emissiveIntensity: 0.5, roughness: 0.3 }), false);
-  return { estampas, mapaRoca, cascada: agua, mFarol, mallaCascada: cascada };
+  return { estampas, lumbres, mapaRoca, cascada: agua, mFarol, mallaCascada: cascada };
 }
