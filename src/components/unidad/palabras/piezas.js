@@ -19,11 +19,16 @@ export const fotoDe = (n, tipo = "") => `./theme/palabras/${n}${tipo}.webp`;
 
 /** Reparte una palabra o frase en renglones de tipos: cuatro como mucho, sin artículo ni aclaraciones entre paréntesis. */
 export function renglonesDe(palabra) {
-  const limpia = sinArticulo(palabra).replace(/\s*\([^)]*\)/g, "").replace(/…|\.{2,}/g, " ").replace(/[.,]/g, "").trim() || String(palabra);
-  const trozos = limpia.split(/\s+\/\s+/), palabras = limpia.split(/\s+/).filter((x) => x !== "/");
+  const limpia = sinArticulo(palabra).replace(/\s*\([^)]*\)/g, "").replace(/…|\.{2,}/g, " ").replace(/[.,]/g, "").replace(/\s+(?=[?!])/g, "").trim() || String(palabra);
+  const trozos = limpia.split(/\s+\/\s+/).map(sinArticulo), palabras = limpia.split(/\s+/).filter((x) => x !== "/");
   const junta = (max) => palabras.reduce((f, p) => (f.length && (f[f.length - 1] + p).length < max ? [...f.slice(0, -1), `${f[f.length - 1]} ${p}`] : [...f, p]), []);
   if (trozos.length > 1 && trozos.length < 4 && trozos.every((x) => x.length < 12)) return trozos;
-  let max = Math.max(6, ...palabras.map((x) => x.length)), f = junta(max);
-  while (f.length > 4 && max < 40) f = junta((max += 1));
-  return f;
+  // El reparto que deja los tipos más grandes: el lado lo limitan el renglón más largo (0,74 de ancho) y el número de renglones (0,6 de alto)
+  const lado = (f) => Math.min(0.74 / Math.max(3, ...f.map((x) => x.length)), 0.6 / f.length);
+  let mejor = null;
+  for (let max = Math.max(...palabras.map((x) => x.length)); max <= limpia.length; max++) {
+    const f = junta(max);
+    if (f.length < 5 && (!mejor || lado(f) > lado(mejor) * 1.02)) mejor = f;
+  }
+  return mejor || [limpia];
 }

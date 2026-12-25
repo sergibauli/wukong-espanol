@@ -730,3 +730,18 @@ tablet: tablet
 mando: jugar a videojuegos; el tiempo libre; la afición
 monumento: plaza
 bolacristal: efectos especiales
+# Dobles sentidos: «-» es «sin objeto»
+-: puesto=放了; paciente=受事; el más=最(阳性); la más=最(阴性)
+maletin: puesto=职位
+billete_: el billete=纸币
+bateria: batería=电池
+l_dentro: dentro de=在...里面
+credencial: la cuenta=账户; cuenta=账户
+mascara: teatro=戏剧
+grafico: facturación=营业额
+reloj: las dos=两点
+olla: receta=食谱
+mitad: medio=半（个）
+estudiante: candidato=考生
+microfono: entrevista=采访；访谈
+dollar: oferta=报价

@@ -26,7 +26,7 @@ function Tipos({ palabra }) {
 }
 
 function Bloque({ v, d, verZh, girada, onTocar, onGirar, refEl, oyendo }) {
-  const pieza = piezaDe(v.espanol, v.chino), viva = d === 0, larga = Math.max(...v.espanol.split(/\s+/).map((x) => x.length)), largo = Math.max(v.espanol.length, larga > 14 ? 23 : larga > 9 ? 13 : 0);
+  const pieza = piezaDe(v.espanol, v.chino), viva = d === 0, larga = Math.max(...v.espanol.split(/\s+/).map((x) => x.length)), largo = Math.max(v.espanol.length, larga > 14 ? 23 : larga > 8 ? 13 : 0);
   const [falla, setFalla] = React.useState(false);
   return (
     <div className="un38p-bloque" ref={refEl} data-viva={viva || undefined} aria-hidden={!viva || undefined} inert={!viva}>

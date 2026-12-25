@@ -1,9 +1,9 @@
-# PNG de palabras.py y bloque.py → public/theme/palabras. Uso: python publicar.py CARPETA [nombre…]
+# PNG de palabras.py y bloque.py → public/theme/palabras. Uso: python publicar.py CARPETA [nombre…] [--nuevos]
 #   pies.json (junto a Rueda.jsx): [cuánto hay que bajar el objeto para que apoye en su plato, vistas del giro]
-#   NOMBRE.webp (hasta 512 px) · NOMBRE-mini.webp (128 px, recortada, para la lista) · NOMBRE-giro.webp (las vistas que haya: 24 → 6 × 4 de 176 px; las 36 primeras de comida, 6 × 6 de 240) · bloque-*.webp
+#   NOMBRE.webp (460-512 px) · NOMBRE-mini.webp (128 px, recortada, para la lista) · NOMBRE-giro.webp (las vistas que haya: 24 → 6 × 4 de 176 px; las 36 primeras de comida, 6 × 6 de 240) · bloque-*.webp
 import sys, os, glob, json
 from PIL import Image, ImageEnhance, ImageFilter
-A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public/theme/palabras'); os.makedirs(A, exist_ok=True); E = sys.argv[1]; pide = sys.argv[2:]; T = 176; total = 0; J = os.path.dirname(os.path.abspath(__file__))+'/../../src/components/unidad/palabras/pies.json'; PIES = json.load(open(J)) if os.path.exists(J) else {}
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public/theme/palabras'); os.makedirs(A, exist_ok=True); E = sys.argv[1]; pide = [x for x in sys.argv[2:] if x != '--nuevos']; T = 176; total = 0; J = os.path.dirname(os.path.abspath(__file__))+'/../../src/components/unidad/palabras/pies.json'; PIES = json.load(open(J)) if os.path.exists(J) else {}
 def aviva(im): r, g, b, a = im.split(); c = ImageEnhance.Contrast(ImageEnhance.Color(Image.merge('RGB', (r, g, b))).enhance(1.16)).enhance(1.05); return Image.merge('RGBA', (*c.split(), a))
 CRISTAL = {'sed', 'agua', 'vino', 'zumo', 'cerveza', 'sangria'}  # el vidrio fino sale con grano en la transparencia: se alisa
 def lee(p, n):
@@ -14,6 +14,8 @@ def guarda(im, n, q): global total; f = f'{A}/{n}.webp'; im.save(f, quality=q, a
 for f in sorted(glob.glob(E+'/*.png')):
     n = os.path.basename(f)[:-4]
     if pide and n not in pide: continue
+    if not n.startswith('bloque-') and os.path.isdir(f'{E}/giro/{n}') and len(glob.glob(f'{E}/giro/{n}/*.png')) not in (24, 36): continue  # aún se está pintando
+    if '--nuevos' in sys.argv and PIES.get(n) and os.path.exists(f'{A}/{n}-giro.webp'): continue
     im = lee(f, n)
     if n.startswith('bloque-'):
         if n != 'bloque-placa' and n != 'bloque-tecla': im = Image.merge('RGBA', [c.point(lambda v: min(255, int(v*(1.0 if n == 'bloque-dorso' else 1.16)))) for c in im.split()[:3]]+[im.getchannel('A')])
