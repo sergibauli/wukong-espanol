@@ -1,5 +1,5 @@
 // v34 · Los siete juegos sin objeto propio en su antesala, para el centro de juegos: palacio de fichas, dragón en disco de jade, kart,
-// mahjong, brisca, tablero del viaje y mesa de caligrafía. `crear` por nombre: PALACIO, DRAGON… Mismo contrato que los demás objetos.
+// mahjong, brisca, tablero del viaje y mesa de caligrafía. `crear` por nombre: PALACIO, KART… Mismo contrato que los demás objetos.
 // De aquí salen también las imágenes del catálogo (scripts/build-portadas-juegos.cjs).
 import { BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { suave, tramo } from "../../tres/motor.js";
@@ -114,24 +114,6 @@ export const PALACIO = pieza(async (g) => {
   g.add(malla([tejado(1.32, 0.86, 0.34, { c: 0.8, alza: 0.17, y: 0.86 }), tejado(1.06, 0.72, 0.52, { c: 0.5, alza: 0.18, y: 1.75, tejas: 52 })], mTeja));
   g.add(malla([alero(1.32, 0.86, 0.17, 0.86), alero(1.06, 0.72, 0.18, 1.75), pon(new CapsuleGeometry(0.045, 1, 6, 14), [0, 2.29, 0], [0, 0, Math.PI / 2]), ...[-1, 1].map((s) => pon(new TorusGeometry(0.085, 0.032, 10, 24, Math.PI * 1.5), [s * 0.56, 2.36, 0], [0, 0, s > 0 ? -0.6 : 2.2])), pon(new SphereGeometry(0.09, 24, 16), [0, 2.4, 0])], mOro));
   return { cajas: [[-1.4, 1.4, 0, 1.1, -0.9, 0.9], [-1.1, 1.1, 1.1, 2.46, -0.5, 0.7]], alza: 0.16, giro: -0.36, sombra: [3.5, 2.6] };
-});
-
-/* 玉龙 · disco de jade con el dragón de oro, sobre pie de madera */
-export const DRAGON = pieza(async (g) => {
-  const mOro = oro(256), mMad = matMadera(256), mJade = jade("#0f6b45", { clearcoat: 1, roughness: 0.2, sheen: 0.35, envMapIntensity: 0.8 }), CY = 1.28, img = await imagen("./theme/dragon-luz.webp");
-  const disco = new Group(); disco.position.y = CY; g.add(disco);
-  const plano = (p) => torno(p, 120).rotateX(Math.PI / 2);
-  disco.add(malla([plano([[0, 0.06], [0.82, 0.06], [0.88, 0.1], [1, 0.1], [1.05, 0.05], [1.05, -0.05], [1, -0.1], [0, -0.1]])], mJade));
-  disco.add(malla([pon(new TorusGeometry(1.06, 0.045, 14, 120), [0, 0, 0]), pon(new TorusGeometry(0.85, 0.016, 10, 120), [0, 0, 0.085]), ...Array.from({ length: 24 }, (_, i) => pon(new SphereGeometry(0.03, 14, 10), [Math.cos((i / 24) * TAU) * 0.94, Math.sin((i / 24) * TAU) * 0.94, 0.1]))], mOro));
-  const mapa = textura(img.width * 2, img.height * 2, (x, w, h) => x.drawImage(img, 0, 0, w, h)), alto = 1.86, an = (alto * img.width) / img.height;
-  // el dragón va en cinco láminas: da canto y sombra propia sin modelarlo
-  for (let i = 0; i < 6; i++) { const o = new Mesh(new PlaneGeometry(an, alto), new MeshStandardMaterial({ map: mapa, color: i < 5 ? "#8a5a14" : "#ffe2a8", alphaTest: 0.5, metalness: 0.25, roughness: 0.42, emissive: "#ffb52e", emissiveMap: mapa, emissiveIntensity: i < 5 ? 0 : 0.1 })); o.position.set(0.02, 0.1, 0.13 + i * 0.014); o.castShadow = i === 5; o.receiveShadow = true; disco.add(o); }
-  // nube de oro que recoge la cola
-  disco.add(malla([[0.36, -0.74, 0.17, 0.4], [0.12, -0.8, 0.13, 2.4], [0.6, -0.66, 0.12, 0]].flatMap(([x, y, r, a]) => [voluta(x, y, 0.25, r, a, 1.6, 1, 0.028), pon(new SphereGeometry(r * 0.96, 30, 16), [x, y, 0.2], [0, 0, 0], [1, 1, 0.28])]), mOro));
-  const perla = malla([pon(new SphereGeometry(0.13, 40, 28), [0.5, -0.42, 0.22])], new MeshPhysicalMaterial({ color: "#fff3dc", roughness: 0.12, clearcoat: 1, iridescence: 0.7, emissive: "#ffcf80", emissiveIntensity: 0.25 }));
-  disco.add(perla);
-  g.add(malla([caja(1.7, 0.12, 0.72, [0, 0.06, 0]), caja(1.42, 0.1, 0.54, [0, 0.17, 0]), ...[-1, 1].map((s) => pon(new TorusGeometry(0.3, 0.075, 12, 36, Math.PI * 0.95), [s * 0.62, 0.34, 0], [0, 0, s > 0 ? -1.75 : 1.9]))], mMad), malla([caja(1.72, 0.025, 0.74, [0, 0.125, 0])], mOro));
-  return { cajas: [[-1.12, 1.12, 0, 2.42, -0.3, 0.34]], alza: 0.1, giro: -0.3, sombra: [2.7, 1.7], vivo(t) { perla.position.y = Math.sin(t * 1.4) * 0.03; } };
 });
 
 /* 西游极速 · kart de laca con el piloto del casco rojo */

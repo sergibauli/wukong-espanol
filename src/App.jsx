@@ -56,7 +56,6 @@ const PromoPage = perezosa(() => import("./pages/PromoPage.jsx"));
 const KahootPage = perezosa(() => import("./pages/juegos/KahootPage.jsx"));
 const PalacioPalabrasPage = perezosa(() => import("./pages/juegos/PalacioPalabrasPage.jsx"));
 const UnoPage = perezosa(() => import("./pages/juegos/UnoPage.jsx"));
-const DragonJadePage = perezosa(() => import("./pages/juegos/DragonJadePage.jsx"));
 const MahjongPage = perezosa(() => import("./pages/juegos/MahjongPage.jsx"));
 const BriscaPage = perezosa(() => import("./pages/juegos/BriscaPage.jsx"));
 const ViajeMonoPage = perezosa(() => import("./pages/juegos/ViajeMonoPage.jsx"));
@@ -92,7 +91,7 @@ function QuitaCargadorInicial() {
 }
 // Juegos que leen la unidad completa (teoría, diálogos, ejercicios) con contenidoJuego(): antes de pintarlos
 // con ?m=N se descarga solo esa unidad (antes bajaban las 90 unidades al abrir el juego).
-const JUEGOS_UNIDAD_COMPLETA = /^\/juegos\/(brisca|dragon-jade|fichas-palacio|mapa-mental|palacio-palabras|pincel-magico|teatro|viaje-mono)\/?$/;
+const JUEGOS_UNIDAD_COMPLETA = /^\/juegos\/(brisca|fichas-palacio|mapa-mental|palacio-palabras|pincel-magico|teatro|viaje-mono)\/?$/;
 function ConUnidadJuego({ children }) {
   const { pathname, search } = useLocation();
   const numero = JUEGOS_UNIDAD_COMPLETA.test(pathname) ? Number(new URLSearchParams(search).get("m")) || null : null;
@@ -456,7 +455,7 @@ function AppRoutes() {
             }
           />
           <Route path="/juegos/tornillos" element={<RequireAuth><PageTransition><TornillosPage /></PageTransition></RequireAuth>} />
-          <Route path="/juegos/dragon-jade" element={<RequireAuth><DragonJadePage /></RequireAuth>} />
+          <Route path="/juegos/dragon-jade" element={<Navigate to="/juegos" replace />} />
           <Route path="/juegos/escape-palacio" element={<Navigate to="/juegos/turbo-kart" replace />} />
           <Route path="/juegos/fichas-palacio" element={<RequireAuth><MahjongPage /></RequireAuth>} />
           <Route path="/juegos/brisca" element={<RequireAuth><BriscaPage /></RequireAuth>} />

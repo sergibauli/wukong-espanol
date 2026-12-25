@@ -67,7 +67,6 @@ const JUEGOS = [
   ["uno", "UNO", "UNO 卡牌"],
   ["mapa-mental", "Mapa mental", "思维导图"],
   ["teatro", "Teatro de diálogos", "对话剧场"],
-  ["dragon-jade", "Dragón de jade", "玉龙"],
   ["turbo-kart", "Wukong Turbo Rush", "西游极速"],
   ["fichas-palacio", "Fichas del palacio", "宫殿麻将"],
   ["brisca", "Brisca del Rey Mono", "美猴王纸牌"],

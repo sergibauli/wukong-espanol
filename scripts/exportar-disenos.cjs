@@ -37,7 +37,6 @@ const PANTALLAS = [
   ["22-juegos", "Juegos (hub)", "/juegos", true],
   ["23-juego-mapa-mental", "Juego · Mapa mental", "/juegos/mapa-mental?m=8&clase=1", true],
   ["24-juego-teatro", "Juego · Teatro de diálogos", "/juegos/teatro?m=3&clase=1", true],
-  ["25-juego-dragon-jade", "Juego · Dragón de jade", "/juegos/dragon-jade?m=55&clase=1", true, ["Jugar"]],
   ["26-juego-escape-palacio", "Juego · Escape del palacio", "/juegos/escape-palacio?m=8&clase=1", true],
   ["27-juego-kahoot", "Juego · Kahoot", "/juegos/kahoot", true],
   ["28-juego-memory", "Juego · Memory", "/juegos/memory", true],
