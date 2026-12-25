@@ -1,4 +1,4 @@
-// v34 · Partida de UNO a pantalla completa: mesa 3D (o plana), mis cartas como botones reales encima, el Rey Mono
+// v37 · Partida de UNO a pantalla completa: el mundo del color en juego al fondo, mesa 3D (o plana), mis cartas como botones reales encima, el Rey Mono
 // enfrente y la palabra jugada siempre a la vista, con su traducción y su sonido.
 import * as React from "react";
 import { BanIcon, BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, CircleHelpIcon, HandIcon, LayersIcon, PlusIcon, RotateCcwIcon, StarIcon, Volume2Icon, GamepadIcon, RepeatIcon } from "lucide-react";
@@ -10,7 +10,9 @@ import { cimaDe, estrellasDe, jugablesDe, jugar, MONO, PALOS, repartir, robar, s
 import { letrasListas, MOTIVO, nombreCarta, PALO, trazoSvg } from "./unoCaras.js";
 import { disponer } from "./unoDisposicion.js";
 import UnoPlana from "./UnoPlana.jsx";
+import { Mundo } from "./Mundo.jsx";
 import "../../../styles/v34-juegos-tablero-uno.css";
+import "../../../styles/v37-juegos-uno.css";
 
 const NINGUNA = new Set();
 const menosMovimiento = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -42,31 +44,6 @@ function fraseMono(estado) {
   if (s.robadas) return ["serio", `¡Ay! ${s.robadas} cartas más…`, `哎呀！又多了${s.robadas === 2 ? "两" : "四"}张……`];
   if (s.repite) return ["serio", "¡Eh! Me has saltado.", "哎！你跳过了我。"];
   return ["serio", "Déjame pensar…", "让我想想……"];
-}
-
-/** El salón: biombo con celosía a contraluz y dos faroles, desenfocados detrás de la mesa. */
-function Salon({ x }) {
-  return (
-    <div className="jt34-uno-sala" aria-hidden="true">
-      <svg width="100%" height="100%">
-        <defs>
-          <linearGradient id="jt34UnoLuz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f0a552" /><stop offset=".55" stopColor="#a34a22" /><stop offset="1" stopColor="#4a1512" /></linearGradient>
-          <pattern id="jt34UnoBiombo" width="248" height="520" patternUnits="userSpaceOnUse">
-            <rect width="248" height="520" fill="#2a080b" />
-            <rect x="16" y="16" width="216" height="344" rx="4" fill="url(#jt34UnoLuz)" />
-            <g fill="none" stroke="#3a0c0d" strokeWidth="7">
-              <rect x="44" y="48" width="160" height="280" /><rect x="78" y="98" width="92" height="180" /><circle cx="124" cy="188" r="34" />
-              <path d="M124 16V98M124 278V360M16 188H78M170 188H232M44 98H78M170 98H204M44 278H78M170 278H204M124 98V154M124 222V278" />
-            </g>
-            <rect x="16" y="378" width="216" height="126" rx="4" fill="#45100f" stroke="#6d2118" strokeWidth="4" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#jt34UnoBiombo)" />
-      </svg>
-      <i style={{ left: x }} />
-      <u /><u />
-    </div>
-  );
 }
 
 function useMedidas(ref) {
@@ -140,7 +117,8 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
   const [modo, setModo] = React.useState("cargando"); // 3d | plana
   const [desde, setDesde] = React.useState(0); // primera columna a la vista cuando la mano se desliza
   const [posada, setPosada] = React.useState(null); // paso cuya palabra ya se ha posado en la tarjeta
-  const [borde, setBorde] = React.useState(0); // borde izquierdo de la seda junto a la lista
+  const mundo = React.useRef(null);
+  const [lleva, setLleva] = React.useState(null); // carta que se arrastra: { id, encima }
   const caja = React.useRef(null), lienzo = React.useRef(null), mesa = React.useRef(null);
   const medidas = useMedidas(caja);
 
@@ -151,6 +129,11 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
   const d = React.useMemo(() => medidas && disponer({ ...medidas, nMano: mano.length, nRival: estado.manos[MONO].length, desde }), [medidas, mano.length, estado.manos, desde]);
   const cima = cimaDe(estado);
   const oir = React.useCallback((texto) => { if (soundEnabled && texto) speak(texto); }, [soundEnabled]);
+
+  const irAlMundo = (color, punto, grande) => {
+    const r = caja.current?.getBoundingClientRect();
+    mundo.current?.ir(color, punto && r && { x: punto.x + r.left, y: punto.y + r.top }, grande);
+  };
 
   /* ---------- mesa 3D ---------- */
   React.useEffect(() => {
@@ -172,9 +155,16 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     if (modo !== "3d" || !d || !mesa.current) return;
     mesa.current.disponer(d);
     mesa.current.alPosar = () => setPosada(estado.paso);
-    if (d.lista) setBorde(Math.round(mesa.current.bordeTapete(d.lista.y)));
-    mesa.current.sincronizar(estado, { elegida, jugables, activa: miTurno, quien: miTurno && !hoja ? "roba" : "" });
-  }, [modo, d, estado, elegida, jugables, miTurno, hoja]);
+    mesa.current.alCaer = irAlMundo;
+    mesa.current.sincronizar(estado, { elegida, jugables, activa: miTurno, quien: miTurno && !hoja ? "roba" : "", encima: !!lleva?.encima });
+  }, [modo, d, estado, elegida, jugables, miTurno, hoja, lleva]);
+  // Sin mesa 3D, el mundo cambia cuando la carta plana llega al montón
+  React.useEffect(() => {
+    if (modo !== "plana" || !d) return undefined;
+    const s = estado.suceso, t = setTimeout(() => irAlMundo(estado.color, s.tipo === "juega" ? d.descarte : null, s.robadas > 0), s.tipo === "juega" && !menosMovimiento() ? 380 : 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modo, estado]);
 
   // Si algo detuviera la mesa a mitad de vuelo (pestaña oculta, equipo muy lento), la tarjeta aparece igual
   React.useEffect(() => { const t = setTimeout(() => { mesa.current?.posar(); setPosada(estado.paso); }, 4000); return () => clearTimeout(t); }, [estado.paso]);
@@ -259,26 +249,35 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     return () => window.removeEventListener("keydown", alPulsar);
   }, []);
 
-  /* ---------- dedo: tocar levanta, volver a tocar (o deslizar hacia arriba) tira ---------- */
-  const toque = React.useRef(null);
+  /* ---------- dedo y ratón: tocar levanta, volver a tocar tira; o se agarra la carta y se lanza al disco ---------- */
+  const toque = React.useRef(null), soltada = React.useRef(0);
+  const sitio = (e) => { const r = caja.current.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const cartaEn = (e) => {
-    const r = caja.current.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const { x, y } = sitio(e);
     for (let i = mano.length - 1; i >= 0; i--) { const h = d.mano.cartas[i]; if (Math.abs(x - h.x) <= h.w / 2 && Math.abs(y - h.y) <= h.h / 2) return mano[i]; }
     return null;
   };
+  const sobreMesa = (p) => p.y < d.mano.y - (d.bajo ? 4 : 18);
   const dedo = {
     onPointerDown: (e) => {
-      if (e.pointerType === "mouse") return;
-      const c = cartaEn(e);
+      if (e.button) return;
+      const raton = e.pointerType === "mouse", c = cartaEn(e);
       if (!c) return;
-      toque.current = { x: e.clientX, y: e.clientY, desde: d.mano.desliza?.desde || 0, previa: elegida, carta: c };
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-      setElegida(c.id);
+      toque.current = { raton, x: e.clientX, y: e.clientY, desde: d.mano.desliza?.desde || 0, previa: elegida, carta: c };
+      if (!raton) { e.currentTarget.setPointerCapture?.(e.pointerId); setElegida(c.id); }
     },
     onPointerMove: (e) => {
       const t = toque.current;
-      if (!t || t.y - e.clientY > 28) return;
-      const q = d.mano.desliza, dx = e.clientX - t.x;
+      if (!t) return;
+      const q = d.mano.desliza, dx = e.clientX - t.x, sube = t.y - e.clientY;
+      if (!t.lleva && !t.arrastra && modo === "3d" && miTurno && !hoja && (sube > 22 || (t.raton && Math.hypot(dx, sube) > 9))) { t.lleva = true; e.currentTarget.setPointerCapture?.(e.pointerId); setElegida(t.carta.id); }
+      if (t.lleva) {
+        const p = sitio(e), encima = sobreMesa(p) && jugables.has(t.carta.id);
+        mesa.current?.arrastrar(t.carta.id, p.x, p.y - (t.raton ? 0 : d.mano.h * 0.3));
+        setLleva((v) => (v?.id === t.carta.id && v.encima === encima ? v : { id: t.carta.id, encima }));
+        return;
+      }
+      if (t.raton || sube > 22) return;
       if (q) {
         // Mano que no cabe: arrastrar de lado la desliza
         if (!t.arrastra && Math.abs(dx) > 18) { t.arrastra = true; setElegida(null); }
@@ -291,10 +290,21 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     onPointerUp: (e) => {
       const t = toque.current;
       toque.current = null;
-      if (t && !t.arrastra && (t.y - e.clientY > 44 || t.previa === t.carta.id)) tirar(t.carta);
+      if (!t) return;
+      if (t.lleva) {
+        soltada.current = Date.now();
+        const fuera = sobreMesa(sitio(e));
+        setLleva(null);
+        if (!fuera || !jugables.has(t.carta.id) || t.carta.color === "wild") mesa.current?.soltar();
+        if (fuera) tirar(t.carta);
+        return;
+      }
+      if (!t.raton && !t.arrastra && (t.y - e.clientY > 44 || t.previa === t.carta.id)) tirar(t.carta);
     },
-    onPointerCancel: () => { toque.current = null; },
+    onPointerCancel: () => { if (toque.current?.lleva) { mesa.current?.soltar(); setLleva(null); } toque.current = null; },
   };
+  // El paisaje mira un poco hacia el ratón
+  const alMirar = (e) => e.pointerType === "mouse" && mundo.current?.mirar((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
 
   const [cara, frase, fraseZh] = fraseMono(estado);
   const s = estado.suceso;
@@ -330,9 +340,10 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
         </BotonMarco>
         <BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setHoja("ayuda")}><CircleHelpIcon size={20} aria-hidden="true" /></BotonMarco>
       </>}>
-      <Salon x={d?.mono.x} />
-      <div ref={caja} className="jt34-uno-campo" data-modo={modo} data-chico={d?.chico ? "si" : undefined} data-junto={d?.chico || d?.bajo ? "si" : undefined} data-pieza={d?.pieza ? "si" : undefined} data-bajo={d?.bajo ? "si" : undefined} data-vuela={enAire ? "si" : undefined} data-turno={miTurno ? "yo" : "mono"}>
+      <Mundo ref={mundo} inicial={estado.color} />
+      <div ref={caja} className="jt34-uno-campo" data-modo={modo} data-chico={d?.chico ? "si" : undefined} data-junto={d?.chico || d?.bajo ? "si" : undefined} data-pieza={d?.pieza ? "si" : undefined} data-bajo={d?.bajo ? "si" : undefined} data-vuela={enAire ? "si" : undefined} data-turno={miTurno ? "yo" : "mono"} data-lleva={lleva ? (lleva.encima ? "encima" : "si") : undefined} onPointerMove={alMirar}>
         {d && <img className="jt34-uno-mono" key={cara} data-cara={cara} src={`./mono/${cara}.webp`} alt="" style={{ left: d.mono.x, top: d.mono.y, height: d.mono.h * 1.9, "--h": `${d.mono.h}px` }} />}
+        {d && <img className="un-nube" src="./theme/unidades/nube.webp" alt="" style={{ left: d.mono.x, top: d.mono.y + d.mono.h * 1.12, width: d.mono.h * 2.1 }} />}
         <div className="jt34-lienzo jt34-uno-lienzo"><canvas ref={lienzo} aria-hidden="true" /></div>
         {d && modo === "plana" && <UnoPlana estado={estado} d={d} elegida={elegida} jugables={jugables} activa={miTurno} puedeRobar={miTurno} />}
         {/* La cabeza, otra vez por delante: ninguna carta que vuele le tapa la cara */}
@@ -369,7 +380,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
               </div>
             </section>
             {d.lista && estado.vistas.length > 0 && (
-              <section className="jt34-uno-lista" style={{ ...pos(d.lista), left: Math.max(d.lista.x, borde + 26), width: d.lista.x + d.lista.w - Math.max(d.lista.x, borde + 26) }} aria-label="Últimas palabras · 最近的单词">
+              <section className="jt34-uno-lista" style={{ ...pos(d.lista), }} aria-label="Últimas palabras · 最近的单词">
                 <h2>Palabras <span>单词 · {estado.vistas.length}</span></h2>
                 <ul>{estado.vistas.slice(-d.lista.filas).reverse().map((v) => <li key={v.es}><button type="button" disabled={!soundEnabled} onClick={() => oir(v.voz)} aria-label={`Oír «${v.es}» · 听发音`}><b lang="es">{v.es}</b><span>{v.zh}</span></button></li>)}</ul>
               </section>
@@ -387,15 +398,15 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
             </div>
             {d.bajo && d.mano.desliza && <div className="jt34-uno-mas" style={{ right: 8, top: d.estado.y, width: d.estado.w, height: d.estado.h }}><BotonMas q={d.mano.desliza} alPasar={pasarMano} texto /></div>}
 
-            <div className="jt34-uno-mano" role="group" aria-label={`Tus cartas: ${mano.length} · 你的牌`} {...dedo} onPointerLeave={(e) => e.pointerType === "mouse" && !hoja && setElegida(null)}>
+            <div className="jt34-uno-mano" role="group" aria-label={`Tus cartas: ${mano.length} · 你的牌`} {...dedo} onPointerLeave={(e) => e.pointerType === "mouse" && !hoja && !toque.current?.lleva && setElegida(null)}>
               {mano.map((c, i) => {
                 const h = d.mano.cartas[i];
                 return h && (
                   <button key={c.id} type="button" data-carta={c.id} tabIndex={c.id === elegida || (!cartaElegida && i === 0) ? 0 : -1} aria-disabled={!jugables.has(c.id)}
                     aria-label={`${nombreCarta(c)}${c.word ? `: ${c.word}, ${c.translation}` : ""}${miTurno ? (jugables.has(c.id) ? " · se puede jugar · 可以出" : " · no encaja · 不能出") : ""}`}
                     style={{ left: h.x - h.w / 2, top: h.y - h.h / 2, width: h.w, height: h.h, zIndex: i }}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && !hoja && setElegida(c.id)} onFocus={() => setElegida(c.id)}
-                    onClick={(e) => { if (e.nativeEvent.pointerType !== "touch" && e.nativeEvent.pointerType !== "pen") tirar(c); }} />
+                    onPointerEnter={(e) => e.pointerType === "mouse" && !hoja && !toque.current?.lleva && setElegida(c.id)} onFocus={() => setElegida(c.id)}
+                    onClick={(e) => { if (e.nativeEvent.pointerType !== "touch" && e.nativeEvent.pointerType !== "pen" && Date.now() - soltada.current > 250) tirar(c); }} />
                 );
               })}
             </div>

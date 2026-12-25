@@ -1,0 +1,28 @@
+/* v37 · UNO, «Los cuatro mundos» (pages/juegos/uno/). El paisaje, la nube del Rey Mono y el cristal de los rótulos.
+   La colocación de siempre sigue en v34-juegos-tablero-uno.css. */
+.un-mundo { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #3a0d12; transition: background-color .6s; }
+.un-mundo[data-palo="red"] { background: #5a1614; } .un-mundo[data-palo="green"] { background: #1f5a34; } .un-mundo[data-palo="blue"] { background: #10497f; } .un-mundo[data-palo="yellow"] { background: #c4822c; }
+.un-mundo canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; }
+.un-mundo[data-vivo] canvas { opacity: 1; }
+.un-mundo > i { position: absolute; inset: 0; background: center 22% / cover no-repeat; }
+.un-mundo > i::after { content: ""; position: absolute; inset: 0; background: radial-gradient(75% 75% at 50% 44%, transparent 55%, rgba(12, 2, 6, .55)); }
+.un-mundo > .es-nuevo { animation: unAbre .9s cubic-bezier(.4, 0, .3, 1); }
+@keyframes unAbre { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+
+.jt34-uno .jt34-cab { background: linear-gradient(rgba(16, 3, 8, .72), rgba(16, 3, 8, .34)); border-bottom-color: rgba(255, 226, 150, .22); }
+.jt34-uno .jt34-tablero { z-index: 1; }
+
+/* El Rey Mono llega en su nube */
+.un-nube { position: absolute; z-index: 0; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 10px 14px rgba(20, 4, 10, .35)); animation: unFlota 5s ease-in-out infinite; }
+.jt34-uno-mono { animation: jt34UnoMono .3s var(--jt-curva), unFlota 5s .3s ease-in-out infinite; }
+@keyframes unFlota { 50% { translate: 0 7px; } }
+.jt34-uno-mono:not(.es-cabeza) { filter: drop-shadow(0 6px 12px rgba(20, 4, 10, .4)); }
+
+/* Lista de palabras: cristal oscuro sobre cualquier mundo */
+.jt34-uno .jt34-uno-lista, .jt34-uno.es-yellow .jt34-uno-lista { padding: 12px 14px 8px; border-radius: 20px; color: #fff3d6; background: rgba(22, 5, 12, .62); box-shadow: inset 0 0 0 1px rgba(255, 226, 150, .3), 0 14px 30px rgba(10, 2, 6, .3); height: auto !important; }
+.jt34-uno.es-yellow .jt34-uno-lista li span { color: #f6e2bb; } .jt34-uno.es-yellow .jt34-uno-lista h2 { border-color: var(--palo); }
+
+/* Con una carta en la mano: «suelta aquí» lo dice el propio disco, y el cursor */
+.jt34-uno-mano > button { cursor: grab; } [data-lleva] .jt34-uno-mano > button { cursor: grabbing; }
+[data-lleva] .jt34-uno-color { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .un-nube, .jt34-uno-mono { animation: none; } .un-mundo > .es-nuevo { animation: none; } }

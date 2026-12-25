@@ -1,13 +1,13 @@
-// v34 · Mesa 3D de UNO: tapete de seda que cambia de color desde el punto donde cae la carta, cartas con canto,
-// mazo que mengua, abanicos y el «despertar» de la palabra (onda en el hilo, motivo del palo en relieve, chispas).
-// Las posiciones llegan en píxeles (unoDisposicion.js) y aquí se pasan al mundo: lo de la mesa, al tapete; las manos, a
-// un plano paralelo a la pantalla, para que se lean nítidas y sin deformar.
+// v37 · Mesa 3D de UNO: el disco de los cuatro mundos, que flota delante del paisaje. Su anillo gira para poner delante el
+// sello del color en juego; las cartas tienen canto, se lanzan girando y golpean; la palabra se despega de la suya.
+// Las posiciones llegan en píxeles (unoDisposicion.js) y aquí se pasan al mundo: lo de la mesa, al disco; las manos, a
+// un plano paralelo a la pantalla, para que se lean nítidas y sin deformar. El paisaje es otro lienzo (mundos.js).
 import {
-  AdditiveBlending, BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Points, PointsMaterial,
-  Shape, Vector2, Vector3,
+  AdditiveBlending, BufferGeometry, Color, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Points, PointsMaterial,
+  Shape, TorusGeometry, Vector3,
 } from "three";
 import { Mesa3D } from "../tablero/mesa3d.js";
-import { azar, losa, papel, textura } from "../tablero/materiales.js";
+import { azar, laca, losa, oro, papel, textura } from "../tablero/materiales.js";
 import { alzada } from "./unoDisposicion.js";
 import { banda, DETALLE, dibujarCara, dibujarDorso, MOTIVO, PALO, pintarMotivo, PROPORCION, recorrer, trozosPalabra } from "./unoCaras.js";
 
@@ -32,7 +32,7 @@ export class MesaUno {
     this.piezaMotivo = {};
     this.hacerMazo();
     this.hacerDespertar();
-    this.ondas = { impacto: { value: new Vector2() }, radio: { value: 40 }, viejo: { value: new Color() }, nuevo: { value: new Color() }, hiloV: { value: new Color() }, hiloN: { value: new Color() }, fuerza: { value: 0 } };
+    this.hacerDisco();
   }
 
   /* ---------- mesa y cámara ---------- */
@@ -43,19 +43,16 @@ export class MesaUno {
     const clave = `${d.W}x${d.H}`;
     if (this.claveMesa === clave) return;
     this.claveMesa = clave;
-    const { ancho, fondo } = (this.medidas = this.tamano());
-    if (this.tablero) { m.mundo.remove(this.tablero); soltar(this.tablero); soltar(this.bordado); m.mundo.remove(this.bordado); }
-    this.tablero = m.ponerMesa({ ancho, fondo, tapete: "#858585", hilo: "#ffffff", marco: "#650917", radio: Math.min(1.1, ancho * 0.12), borde: bordeDe(ancho) });
-    Object.assign(this.tablero.children[2].material, { roughness: 0.66, clearcoat: 0.3, clearcoatRoughness: 0.4, envMapIntensity: 0.35 });
-    this.tenirTapete(this.tablero.children[1].material[0]);
+    const { ancho, fondo } = this.tamano();
     this.vista = { ancho: ancho + orla(ancho), fondo: fondo + orla(ancho), centro: [0, 0], inclinacion: mesa.inclinacion, libre: { arriba: mesa.arriba, abajo: mesa.abajo, izq: mesa.lados, der: mesa.lados }, alto: 0.1 };
     m.encuadrar(this.vista);
-    // Bordado del centro: los cuatro palos alrededor del descarte
-    const s = this.suelo(d.descarte.x, d.descarte.y), lado = Math.min(3.5, fondo * 0.8, ancho * 0.72);
-    this.bordado = new Mesh(new PlaneGeometry(lado, lado).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: textura(768, 768, dibujarBordado), transparent: true, depthWrite: false, opacity: 0.42, color: this.hiloActual || "#ffffff" }));
-    const cabe = (v, medida) => Math.max(-(medida - lado) / 2 + 0.12, Math.min((medida - lado) / 2 - 0.12, v));
-    this.bordado.position.set(cabe(s.x, ancho), 0.006, cabe(s.z, fondo));
-    m.mundo.add(this.bordado);
+    // El disco, centrado entre el mazo y el descarte
+    const c = this.suelo(d.disco.x, d.disco.y);
+    this.disco.position.set(c.x, 0, c.z);
+    this.disco.scale.setScalar(d.disco.r / d.wc / RADIO);
+    this.luzBajo.position.set(c.x, -0.9, c.z);
+    this.luzBajo.scale.setScalar(d.disco.r / d.wc / RADIO);
+    m.sol.target.position.set(c.x, 0, c.z); m.sol.position.set(c.x - 5, 13, c.z - 4.5); m.foco.position.set(c.x, 12, c.z + 1); m.foco.target.position.copy(m.sol.target.position);
     this.posar(); // si había una palabra en el aire, se posa ya
     this.recolocar = true; // al girar el móvil, todo salta a su sitio sin animar
   }
@@ -78,54 +75,88 @@ export class MesaUno {
     return { ancho, fondo };
   }
 
-  /** Borde izquierdo de la seda (en píxeles) a la altura y: el rótulo de la lista no puede pisar el marco. */
-  bordeTapete(y) {
-    const { ancho, fondo } = this.medidas, z = Math.max(-fondo / 2, this.suelo(0, y).z), radio = Math.min(1.1, ancho * 0.12), dz = Math.max(0, radio - (z + fondo / 2));
-    return this.m.aPantalla(-ancho / 2 + radio - Math.sqrt(Math.max(0, radio * radio - dz * dz)), 0, z).x;
+  /* ---------- el disco ---------- */
+  hacerDisco() {
+    const m = this.m, g = (this.disco = new Group()), pan = laca("#2a0d1c", { roughness: 0.42 }), mOro = oro({ roughness: 0.3 }), cera = laca("#5c0d20", { roughness: 0.4 });
+    const pon = (geo, mat, y = 0, padre = g) => { const x = new Mesh(geo, mat); x.position.y = y; x.castShadow = x.receiveShadow = true; padre.add(x); return x; };
+    const toro = (r, t, y, padre = g) => pon(new TorusGeometry(r, t, 10, 96).rotateX(-Math.PI / 2), mOro, y, padre);
+    // Plato: laca honda con grabado de oro que toma la luz del color en juego
+    this.matPlato = laca("#ffffff", { map: textura(1024, 1024, dibujarPlato), emissiveMap: textura(1024, 1024, dibujarBrillo), roughness: 0.5, clearcoat: 0.45, envMapIntensity: 0.4 });
+    this.matPlato.emissiveIntensity = 0.55;
+    const plato = pon(new CylinderGeometry(1.74, 1.7, 0.2, 80), [pan, this.matPlato, pan], -0.1);
+    plato.rotation.y = -Math.PI / 2; plato.castShadow = false; // la tapa del cilindro sale girada un cuarto
+    toro(1.76, 0.045, -0.005);
+    // Anillo que gira, con los cuatro sellos de esmalte
+    const a = (this.anillo = new Group()); g.add(a);
+    pon(new CylinderGeometry(RADIO, RADIO * 0.93, 0.26, 96), [cera, new MeshStandardMaterial({ map: textura(1024, 1024, dibujarAnillo), roughness: 0.45, envMapIntensity: 0.6 }), pan], -0.19, a).castShadow = false;
+    toro(RADIO, 0.05, -0.1, a); toro(RADIO * 0.955, 0.03, -0.3, a);
+    this.sellos = {};
+    ["yellow", "blue", "green", "red"].forEach((q, i) => {
+      const s = new Group(), an = (i * Math.PI) / 2;
+      s.position.set(Math.sin(an) * 2.02, -0.06, -Math.cos(an) * 2.02); s.rotation.y = -an;
+      const esmalte = laca(PALO[q].claro, { emissive: PALO[q].claro, emissiveIntensity: 0.1, roughness: 0.3 }), motivo = oro({ emissive: "#c98a20", emissiveIntensity: 0.25 });
+      pon(new CylinderGeometry(0.33, 0.35, 0.16, 40), esmalte, 0.02, s); toro(0.335, 0.032, 0.1, s);
+      const f = pon(this.motivo(q), motivo, 0.09, s); f.rotation.x = -Math.PI / 2; f.scale.set(0.52, 0.52, 0.6);
+      a.add(s); this.sellos[q] = { s, esmalte, motivo };
+    });
+    // Resplandor del mundo por debajo y aro del golpe
+    const luz = (tam, dibujar, y) => { const x = new Mesh(new PlaneGeometry(tam, tam).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: textura(256, 256, dibujar), transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false })); x.position.y = y; return x; };
+    this.luzBajo = luz(8.4, dibujarHaloRedondo, -0.9); this.luzBajo.renderOrder = -1; this.luzBajo.material.opacity = 0.75;
+    this.aro = luz(1, dibujarAro, 0.2); this.aro.visible = false;
+    m.mundo.add(g, this.luzBajo, this.aro);
+    const s = m.sol.shadow.camera; s.left = s.bottom = -4.4; s.right = s.top = 4.4; s.near = 1; s.far = 34; s.updateProjectionMatrix();
+    m.foco.angle = 0.42;
   }
 
-  tenirTapete(mat) {
-    const u = this.ondas;
-    mat.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uImpacto: u.impacto, uRadio: u.radio, uViejo: u.viejo, uNuevo: u.nuevo, uHiloV: u.hiloV, uHiloN: u.hiloN, uFuerza: u.fuerza });
-      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSuelo;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSuelo = (modelMatrix * vec4(position, 1.)).xz;");
-      s.fragmentShader = s.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec2 vSuelo;\nuniform vec2 uImpacto; uniform float uRadio, uFuerza; uniform vec3 uViejo, uNuevo, uHiloV, uHiloN;\nfloat hiloSeda, ondaSeda, dentroSeda;")
-        .replace("#include <map_fragment>", `
-          vec4 seda = texture2D(map, vMapUv);
-          float dSeda = distance(vSuelo, uImpacto);
-          hiloSeda = smoothstep(.34, .72, seda.r);
-          dentroSeda = smoothstep(uRadio + .25, uRadio - .55, dSeda);
-          ondaSeda = exp(-pow((dSeda - uRadio) / .5, 2.)) * uFuerza;
-          diffuseColor.rgb = mix(uViejo, uNuevo, dentroSeda) * (.55 + 1.9 * min(seda.r, .34));`)
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += mix(uHiloV, uHiloN, dentroSeda) * (hiloSeda * (.17 + 2.4 * ondaSeda) + .16 * ondaSeda);");
-    };
-    mat.customProgramCacheKey = () => "seda-uno";
-  }
-
-  /** Color en juego: tapete, hilo y luz. Con `desde`, el color nuevo se extiende en onda desde ese punto. */
-  ponerColor(color, desde, grande) {
-    const p = PALO[color], u = this.ondas, m = this.m;
-    const hilo = new Color(p.hilo), luz = new Color("#ffe2b8").lerp(new Color(p.luz), 0.5);
-    // Con onda, el color nuevo no puede verse hasta que la onda lo destape: primero se cierra el radio y luego se cambia el tinte
-    if (desde && !m.quieto) { u.radio.value = -0.4; u.fuerza.value = grande ? 1.7 : 1; }
-    u.viejo.value.copy(u.nuevo.value); u.hiloV.value.copy(u.hiloN.value);
-    u.nuevo.value.set(p.pano); u.hiloN.value.copy(hilo);
-    const luzAntes = m.foco.color.clone(), hiloAntes = this.bordado.material.color.clone(), n = (this.turnoOnda = (this.turnoOnda || 0) + 1);
-    this.hiloActual = p.hilo;
-    if (!desde || m.quieto) { u.radio.value = 60; u.fuerza.value = 0; m.foco.color.copy(luz); this.bordado.material.color.copy(hilo); m.pedir(); return; }
-    u.impacto.value.set(desde.x, desde.z);
-    m.paso(grande ? 1150 : 950, (t) => {
+  /** Color en juego: gira el anillo hasta su sello y cambia la luz. Con `desde`, además, golpe y aviso para el paisaje. */
+  ponerColor(color, desde, grande, reves) {
+    const p = PALO[color], m = this.m, brillo = new Color(p.hilo), luz = new Color("#ffe2b8").lerp(new Color(p.luz), 0.4), bajo = new Color(p.luz);
+    const n = (this.turnoOnda = (this.turnoOnda || 0) + 1), quiere = { yellow: 0, blue: 1, green: 2, red: 3 }[color] * (Math.PI / 2) + (this.d.disco.giro || 0);
+    const de = this.anillo.rotation.y, sen = reves ? -1 : 1;
+    let gira = (quiere - de) % (Math.PI * 2);
+    if (sen > 0 && gira < -0.01) gira += Math.PI * 2; if (sen < 0 && gira > 0.01) gira -= Math.PI * 2;
+    if (reves && Math.abs(gira) < 1) gira -= Math.PI * 2;
+    const a0 = this.matPlato.emissive.clone(), a1 = m.foco.color.clone(), a2 = this.luzBajo.material.color.clone();
+    const sello = (k) => { for (const q in this.sellos) { const x = this.sellos[q], v = q === color ? k : Math.min(1 - k, x.k || 0); x.k = v; x.s.position.y = -0.06 + 0.10 * v; x.s.scale.setScalar(1 + 0.24 * v); x.esmalte.emissiveIntensity = 0.06 + 0.75 * v; x.motivo.emissiveIntensity = 0.12 + 0.9 * v; } };
+    this.alCaer?.(color, desde ? this.d.descarte : null, grande);
+    const poner = (t) => {
       if (n !== this.turnoOnda) return;
-      u.radio.value = 0.2 + (1 - Math.pow(1 - t, 2.1)) * (grande ? 13 : 11);
-      u.fuerza.value = (grande ? 1.7 : 1) * Math.pow(1 - t, 0.8);
-      m.foco.color.copy(luzAntes).lerp(luz, t);
-      m.foco.intensity = 70 * (1 + (grande ? 1.1 : 0.45) * Math.sin(Math.PI * t));
-      this.bordado.material.color.copy(hiloAntes).lerp(hilo, Math.min(1, t * 3));
-      this.bordado.material.opacity = 0.42 + 0.5 * Math.pow(1 - t, 1.5);
-      if (t >= 1) { u.radio.value = 60; u.fuerza.value = 0; }
+      const k = 1 - Math.pow(1 - t, 3), e = t < 1 ? 1 + 1.9 * Math.pow(t - 1, 3) + 0.9 * Math.pow(t - 1, 2) : 1;
+      this.anillo.rotation.y = de + gira * e;
+      for (const q in this.sellos) this.sellos[q].s.rotation.y = -this.anillo.rotation.y; // el dibujo, siempre derecho
+      this.matPlato.emissive.copy(a0).lerp(brillo, k); m.foco.color.copy(a1).lerp(luz, k); this.luzBajo.material.color.copy(a2).lerp(bajo, k);
+      m.foco.intensity = 60 * (1 + (desde ? (grande ? 1 : 0.5) * Math.sin(Math.PI * t) : 0));
+      sello(k);
+    };
+    if (m.quieto || !desde) { poner(1); m.pedir(); return; }
+    m.paso(grande ? 1100 : 850, poner);
+    // El golpe: la mesa acusa el peso y un aro de luz corre por el disco
+    const F = grande ? 0.16 : 0.08;
+    this.aro.position.set(desde.x, 0.2, desde.z); this.aro.material.color.set(p.luz);
+    m.paso(520, (t) => {
+      m.mundo.position.y = -F * Math.sin(t * Math.PI * 3) * Math.pow(1 - t, 2); m.mundo.rotation.z = 0.35 * F * Math.sin(t * Math.PI * 4) * Math.pow(1 - t, 2) * (n % 2 ? 1 : -1);
+      this.aro.visible = t < 1; this.aro.scale.setScalar(1.2 + 5.4 * (1 - Math.pow(1 - t, 2.4))); this.aro.material.opacity = Math.pow(1 - t, 1.5);
     });
   }
+
+  /* ---------- arrastrar una carta con el dedo o el ratón ---------- */
+  arrastrar(id, x, y) {
+    const p = this.cartas.get(id), m = this.m;
+    if (!p) return;
+    if (this.llevo?.id !== id) { for (const v of m.movs) if (v.obj === p.malla) { m.movs.delete(v); v.ok(false); } this.llevo = { id, x, y, vx: 0, a: x, b: y }; }
+    this.llevo.x = x; this.llevo.y = y;
+    m.alLatir = (dt) => {
+      const q = this.llevo;
+      if (!q) return false;
+      const k = 1 - Math.exp(-dt / 45), a = q.a;
+      q.a += (q.x - q.a) * k; q.b += (q.y - q.b) * k; q.vx += ((q.a - a) / Math.max(8, dt) - q.vx) * 0.25;
+      const f = this.frente({ x: q.a, y: q.b, w: Math.max(this.d.mano.w * 1.12, this.d.wc * 1.05), giro: Math.max(-0.5, Math.min(0.5, q.vx * 0.35)) }, 45);
+      p.malla.position.set(f.x, f.y, f.z); p.malla.rotation.set(f.rx - 0.16, f.ry, f.rz); p.malla.scale.setScalar(f.e); p.malla.visible = true;
+      return Math.abs(q.x - q.a) + Math.abs(q.y - q.b) + Math.abs(q.vx) * 40 > 0.6;
+    };
+    m.pedir();
+  }
+  soltar() { const p = this.cartas.get(this.llevo?.id); this.llevo = null; this.m.alLatir = null; if (p) p.clave = ""; }
 
   /* ---------- píxeles → mundo ---------- */
   rayoDe(px, py) {
@@ -198,7 +229,7 @@ export class MesaUno {
   }
 
   /** Lleva cada carta a donde dice el estado. Solo se mueve lo que ha cambiado de sitio. */
-  sincronizar(estado, { elegida, jugables, activa, quien }) {
+  sincronizar(estado, { elegida, jugables, activa, quien, encima }) {
     const d = this.d, ahora = performance.now(), reparto = estado.suceso.tipo === "reparto" && this.paso !== estado;
     const nuevoSuceso = this.paso !== estado;
     this.paso = estado;
@@ -216,6 +247,7 @@ export class MesaUno {
       vistos.add(carta.id);
       if (visible) this.darCara(p);
       const clave = `${sitio}|${destino.x.toFixed(3)}|${destino.y.toFixed(3)}|${destino.z.toFixed(3)}|${destino.e.toFixed(3)}`;
+      if (this.llevo?.id === carta.id) { if (zonaDe(sitio) === p.zona) return p; this.soltar(); }
       if (clave === p.clave && !sale) return p;
       const zona = sitio.split(":")[0], cambia = p.zona !== zona;
       p.clave = clave; p.zona = zona;
@@ -224,12 +256,13 @@ export class MesaUno {
       if (sale) {
         retraso = reparto ? nuevas * 62 : (estado.suceso.tipo === "juega" ? 860 : 40) + nuevas * 150;
         nuevas++; dura = 460; arco = 1.1;
+        if (!reparto && estado.suceso.tipo === "juega") { dura = 620; arco = 2.3; p.malla.rotation.y = -Math.PI * 2; } // cartas que te lanzan
         p.vuelaHasta = ahora + retraso + dura;
       } else if (!cambia) {
         // Recolocarse en la mano; si aún viene volando del mazo, conserva su salida
         const queda = p.vuelaHasta - ahora;
         if (queda > 0) { retraso = Math.max(0, queda - 460); dura = Math.min(460, queda); arco = 0.5; } else { dura = 200; arco = 0; }
-      } else p.vuelaHasta = ahora + dura;
+      } else { p.vuelaHasta = ahora + dura; if (zona === "descarte" && !this.recolocar) p.malla.rotation.y -= Math.PI * 2; } // se lanza girando
       this.m.mover(p.malla, destino, { ms: dura, retraso, alto: arco, curva: cambia && !sale ? "sale" : "suave" });
       return p;
     };
@@ -280,6 +313,7 @@ export class MesaUno {
     this.haloMazo.position.set(enMazo.x, 0.012, enMazo.z);
     this.haloMazo.rotation.y = 0.05;
     this.haloMazo.visible = quien === "roba";
+    if (encima !== undefined) this.matPlato.emissiveIntensity = encima ? 1.25 : 0.55;
     this.recolocar = false;
 
     if (nuevoSuceso) {
@@ -327,7 +361,7 @@ export class MesaUno {
     const turno = (this.turnoDespertar = (this.turnoDespertar || 0) + 1), vigente = () => turno === this.turnoDespertar;
     if (m.quieto) { this.ponerColor(color); this.alPosar?.(); return; }
     const caida = 420;
-    m.paso(1, () => vigente() && this.ponerColor(color, donde, grande), caida);
+    m.paso(1, () => vigente() && this.ponerColor(color, donde, grande, estado.suceso.carta.type === "reverse"), caida);
     const pieza = this.cartas.get(carta.id);
     if (carta.word && pieza) m.paso(1, () => vigente() && this.despegar(pieza, color, grande, vigente), caida);
     else this.alPosar?.();
@@ -513,17 +547,17 @@ export class MesaUno {
     this.posar();
     for (const p of this.cartas.values()) this.m.mundo.remove(p.malla), p.cara?.map.dispose(), p.cara?.dispose();
     Object.values(this.piezaMotivo).forEach((g) => g.dispose());
+    this.alCaer = null;
     [this.canto, this.blanca, this.dorso, this.dorso.map, this.matHalo, this.matHalo.map, this.geo, this.geoHalo, this.matMotivo, this.matOro].forEach((x) => x.dispose());
     this.m.destruir();
   }
 }
 
+const RADIO = 2.3; // el disco, en anchos de carta
+const zonaDe = (sitio) => sitio.split(":")[0];
 const bordeDe = (ancho) => Math.min(0.5, ancho * 0.07);
 const orla = (ancho) => bordeDe(ancho) * 2 + 0.38; // lo que sobresale el marco de laca y madera
 
-function soltar(grupo) {
-  grupo.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } });
-}
 function dibujarHalo(c, w, h) {
   const mx = (0.15 / 1.3) * w, my = (0.15 / (PROPORCION + 0.3)) * h, r = 0.09 / 1.3 * w;
   c.shadowColor = "rgba(255,196,64,.95)"; c.shadowBlur = w * 0.075;
@@ -539,15 +573,45 @@ function dibujarChispa(c, w) {
   g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.28, "rgba(255,255,255,.75)"); g.addColorStop(1, "rgba(255,255,255,0)");
   c.fillStyle = g; c.fillRect(0, 0, w, w);
 }
-function dibujarBordado(c, w) {
+function dibujarHaloRedondo(c, w) {
+  const g = c.createRadialGradient(w / 2, w / 2, w * 0.12, w / 2, w / 2, w / 2);
+  g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(0.5, "rgba(255,255,255,.32)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = g; c.fillRect(0, 0, w, w);
+}
+function dibujarAro(c, w) {
+  const g = c.createRadialGradient(w / 2, w / 2, w * 0.3, w / 2, w / 2, w / 2);
+  g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.72, "rgba(255,255,255,.4)"); g.addColorStop(0.86, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = g; c.fillRect(0, 0, w, w);
+}
+/** Grabado del plato: rosetón de doce pétalos, anillo de nubes y los cuatro motivos. */
+function grabado(c, w, tinta) {
   const o = w / 2;
-  c.strokeStyle = c.fillStyle = "#fff";
-  for (const [r, a] of [[0.485, 5], [0.455, 2], [0.33, 2]]) { c.lineWidth = a; c.beginPath(); c.arc(o, o, w * r, 0, TAU); c.stroke(); }
-  c.lineWidth = 2.5;
-  for (let i = 0; i < 48; i++) {
-    if (i % 12 < 2 || i % 12 > 10) continue;
-    const a = (i / 48) * TAU - Math.PI / 2, x = o + Math.cos(a) * w * 0.392, y = o + Math.sin(a) * w * 0.392;
-    for (const r of [0.021, 0.011]) { c.beginPath(); c.arc(x, y, w * r, 0, TAU); c.stroke(); }
+  c.strokeStyle = c.fillStyle = tinta;
+  for (const [r, a] of [[0.487, 7], [0.468, 2.5], [0.352, 2.5], [0.338, 5], [0.12, 4]]) { c.lineWidth = a; c.beginPath(); c.arc(o, o, w * r, 0, TAU); c.stroke(); }
+  c.lineWidth = 3;
+  for (let i = 0; i < 12; i++) { c.save(); c.translate(o, o); c.rotate((i * TAU) / 12); c.beginPath(); c.moveTo(0, -w * 0.12); c.bezierCurveTo(w * 0.075, -w * 0.2, w * 0.06, -w * 0.29, 0, -w * 0.335); c.bezierCurveTo(-w * 0.06, -w * 0.29, -w * 0.075, -w * 0.2, 0, -w * 0.12); c.stroke(); c.restore(); }
+  c.lineWidth = 4; c.lineCap = "round";
+  for (let i = 0; i < 24; i++) {
+    c.save(); c.translate(o, o); c.rotate((i * TAU) / 24); c.translate(0, -w * 0.411);
+    if (i % 6 === 0) pintarMotivo(c, ["yellow", "blue", "green", "red"][i / 6], 0, 0, w * 0.042, tinta);
+    else for (const [x, y, r] of [[-20, 8, 17], [6, -4, 24], [30, 10, 14]]) { c.beginPath(); c.arc(x, y, r, Math.PI, TAU * 0.98); c.stroke(); c.beginPath(); c.arc(x, y, r * 0.5, Math.PI, TAU * 0.98); c.stroke(); }
+    c.restore();
   }
-  ["red", "green", "blue", "yellow"].forEach((p, i) => pintarMotivo(c, p, o + Math.cos(i * Math.PI / 2 - Math.PI / 2) * w * 0.392, o + Math.sin(i * Math.PI / 2 - Math.PI / 2) * w * 0.392, w * 0.046, "#fff"));
+}
+function dibujarPlato(c, w) {
+  const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, "#4a1830"); g.addColorStop(0.7, "#2c0d20"); g.addColorStop(1, "#1a0714");
+  c.fillStyle = g; c.fillRect(0, 0, w, w); grabado(c, w, "#c08a34");
+}
+function dibujarBrillo(c, w) {
+  c.fillStyle = "#000"; c.fillRect(0, 0, w, w);
+  const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, "#5a5a5a"); g.addColorStop(0.75, "#1c1c1c"); g.addColorStop(1, "#303030"); c.fillStyle = g; c.fillRect(0, 0, w, w);
+  grabado(c, w, "#fff");
+}
+/** Anillo de fuera: laca roja con greca de oro. */
+function dibujarAnillo(c, w) {
+  const o = w / 2;
+  c.fillStyle = "#5c0d20"; c.fillRect(0, 0, w, w); c.strokeStyle = "#dca544"; c.lineCap = "square";
+  c.lineWidth = 4; for (const r of [0.485, 0.392]) { c.beginPath(); c.arc(o, o, w * r, 0, TAU); c.stroke(); }
+  c.lineWidth = 5;
+  for (let i = 0; i < 56; i++) { c.save(); c.translate(o, o); c.rotate((i * TAU) / 56); c.translate(0, -w * 0.438); c.beginPath(); [[-22, 26], [-22, -26], [18, -26], [18, 14], [-6, 14], [-6, -8]].forEach(([x, y], k) => c[k ? "lineTo" : "moveTo"](x, y)); c.stroke(); c.restore(); }
 }
