@@ -1,3 +1,4 @@
+import { asfalto, cesped } from '../../wukong/realismo/texturas';
 import * as THREE from 'three';
 import type { BuildContext } from './context';
 import { track, trackMesh } from './context';
@@ -86,13 +87,17 @@ export function buildRoad(ctx: BuildContext): THREE.Group {
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeBoundingSphere();
 
-    const tex = makeRoadTextures(def);
+    // Asfalto real en los circuitos de día; la ciudad de noche conserva sus líneas de luz
+    const real = theme === 'neon' ? null : asfalto(def.palette.road, def.palette.roadStripe);
+    const tex = real ? { map: real.map, emissiveMap: null } : makeRoadTextures(def);
+    if (real) track(ctx, real.normalMap);
     track(ctx, tex.map);
     if (tex.emissiveMap) track(ctx, tex.emissiveMap);
     const mat = new THREE.MeshStandardMaterial({
       map: tex.map,
-      roughness: theme === 'snow' ? 0.35 : theme === 'neon' ? 0.55 : 0.92,
-      metalness: theme === 'snow' ? 0.1 : 0.0,
+      normalMap: real?.normalMap ?? null,
+      roughness: theme === 'snow' ? 0.6 : theme === 'neon' ? 0.55 : 0.78,
+      metalness: 0,
       emissive: tex.emissiveMap ? new THREE.Color(0xffffff) : new THREE.Color(0x000000),
       emissiveMap: tex.emissiveMap ?? null,
       emissiveIntensity: tex.emissiveMap ? 1.6 : 0,
@@ -260,10 +265,13 @@ export function buildRoad(ctx: BuildContext): THREE.Group {
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
-    const tex = makeGroundTexture(theme, def.palette.offroad);
+    const hierba = theme === 'grassland' ? cesped() : null;
+    const tex = hierba?.map ?? makeGroundTexture(theme, def.palette.offroad);
     track(ctx, tex);
+    if (hierba) track(ctx, hierba.normalMap);
     const mat = new THREE.MeshStandardMaterial({
       map: tex,
+      normalMap: hierba?.normalMap ?? null,
       roughness: 1,
       metalness: 0,
     });

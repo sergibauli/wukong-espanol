@@ -8,6 +8,8 @@
  *                      bruma y farolillos.
  * Solo decorado: la física sigue usando la pista original.
  */
+import { arbol, canaBambu, copaBambu, islaRoca, mata, picoKarst, volcan, type TonosRoca } from './realismo/naturaleza';
+import { hojasArbol, hojasBambu, mataHierba, rizos, roca, vetasLava } from './realismo/texturas';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ITrack, TrackSample } from '../core/types';
@@ -143,6 +145,17 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+const TONOS: Record<Tema, TonosRoca> = {
+  bambu: { roca: 0xb9b3a2, sombra: 0x77766c, verde: 0x5f9a34 },
+  volcan: { roca: 0x9a7566, sombra: 0x54403c, verde: 0xa8572f },
+  jade: { roca: 0xb4bdc4, sombra: 0x74828f, verde: 0xf4f9ff },
+};
+const COPAS: Record<Tema, { tonos: string[]; flor: boolean }[]> = {
+  bambu: [{ tonos: ['#245a1a', '#3a7d22', '#5a9e2e', '#86bf42', '#b4dc62'], flor: false }, { tonos: ['#c4527e', '#e07aa2', '#f3a4c2', '#fbcadb', '#fff0f5'], flor: true }],
+  volcan: [{ tonos: ['#6e1410', '#a8231a', '#d8431f', '#f0702a', '#ffa648'], flor: false }],
+  jade: [{ tonos: ['#1f5a4a', '#2f7d64', '#4fa184', '#9fd0bd', '#f2fbf8'], flor: false }, { tonos: ['#b9c8e6', '#d6e0f5', '#eaf0fb', '#f8fbff', '#ffffff'], flor: true }],
+};
+
 interface Farolillo {
   x: number;
   y: number;
@@ -179,7 +192,12 @@ export class CircuitosImperiales {
   private readonly q = new THREE.Quaternion();
   private readonly v3 = new THREE.Vector3();
 
-  constructor(private readonly track: ITrack) {
+  private normalAgua: THREE.Texture | null = null;
+
+  constructor(
+    private readonly track: ITrack,
+    private readonly fino = true,
+  ) {
     this.object.name = 'circuitosImperiales';
     this.tema = TEMAS[track.def.id] ?? null;
     this.rnd = aleatorio(track.def.id.length * 7919 + 13);
@@ -437,29 +455,78 @@ export class CircuitosImperiales {
 
   /** Picos kársticos de «montaña de tinta» alrededor del circuito. */
   private picos(n: number, color: number, alturaMin: number, alturaMax: number): void {
-    const geo = this.g(new THREE.CylinderGeometry(0.35, 1, 1, 10, 6));
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i);
-      const k = 1 + Math.sin(y * 9 + pos.getX(i) * 3) * 0.12;
-      pos.setXYZ(i, pos.getX(i) * k, y + 0.5, pos.getZ(i) * k);
-    }
-    geo.computeVertexNormals();
-    const mat = this.m(new THREE.MeshStandardMaterial({ color, roughness: 0.95, flatShading: true }));
+    void color;
+    const mat = this.matRoca();
+    const variantes = [1, 2, 3].map((k) => this.g(picoKarst(k * 1.7, TONOS[this.tema ?? 'bambu'], this.fino)));
     const cx = (this.min.x + this.max.x) / 2;
     const cz = (this.min.y + this.max.y) / 2;
     const rad = Math.max(this.max.x - this.min.x, this.max.y - this.min.y) * 0.55 + 90;
-    const mats: THREE.Matrix4[] = [];
+    const mats: THREE.Matrix4[][] = [[], [], []];
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + this.rnd() * 0.2;
       const r = rad + this.rnd() * 160;
       const h = alturaMin + this.rnd() * (alturaMax - alturaMin);
-      const w = h * (0.22 + this.rnd() * 0.12);
+      const w = h * (0.34 + this.rnd() * 0.2);
       const x = cx + Math.cos(a) * r;
       const z = cz + Math.sin(a) * r;
-      mats.push(this.compon(new THREE.Vector3(x, this.nivelMar - 12, z), this.rnd() * 6, new THREE.Vector3(w, h, w)));
+      mats[i % 3].push(this.compon(new THREE.Vector3(x, this.nivelMar - 12, z), this.rnd() * 6, new THREE.Vector3(w, h, w)));
     }
-    this.instancias(geo, mat, mats);
+    variantes.forEach((geo, k) => this.instancias(geo, mat, mats[k]));
+  }
+
+  private rocaMat: THREE.MeshStandardMaterial | null = null;
+  private matRoca(): THREE.MeshStandardMaterial {
+    if (!this.rocaMat) {
+      const r = roca();
+      this.t(r.map);
+      this.t(r.normalMap);
+      this.rocaMat = this.m(new THREE.MeshStandardMaterial({ map: r.map, normalMap: r.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), vertexColors: true, roughness: 0.95, envMapIntensity: 0.7 }));
+    }
+    return this.rocaMat;
+  }
+
+  private matHojas(tx: THREE.Texture, brillo: number): THREE.MeshStandardMaterial {
+    this.t(tx);
+    const m = this.m(new THREE.MeshStandardMaterial({ map: tx, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, envMapIntensity: 0.6, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: brillo }));
+    // Por detrás también da el sol: sin esto la mitad de las hojas saldría negra
+    m.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', 'float faceDirection = 1.0;');
+    };
+    return m;
+  }
+
+  /** Árboles de copa tupida: sobre las cimas dadas (por isla) o repartidos junto a la pista. */
+  private arboles(sitios: { p: THREE.Vector3; r: number }[], porSitio: number, sueltos = 0): void {
+    const tonos = COPAS[this.tema ?? 'bambu'];
+    const donde: { p: THREE.Vector3; e: number }[] = [];
+    for (const o of sitios) for (let k = 0; k < porSitio; k++) {
+      const a = this.rnd() * 6.283;
+      const d = o.r * (0.55 + this.rnd() * 0.28);
+      donde.push({ p: new THREE.Vector3(o.p.x + Math.cos(a) * d, o.p.y - 0.25, o.p.z + Math.sin(a) * d), e: 0.5 + this.rnd() * 0.4 });
+    }
+    for (let i = 0; i < sueltos * 3 && donde.length < sitios.length * porSitio + sueltos; i++) {
+      const p = this.junto(4, 60, 5);
+      if (!p || p.y < this.nivelMar + 0.6) continue;
+      donde.push({ p: p.setY(p.y - 0.2), e: 0.9 + this.rnd() * 0.7 });
+    }
+    const corteza = this.m(new THREE.MeshStandardMaterial({ color: 0x5b4030, roughness: 0.95 }));
+    tonos.forEach((cfg, k) => {
+      const { tronco, copa } = arbol(k * 7 + 3, this.fino);
+      const mats = donde.filter((_, i) => i % tonos.length === k).map((o) => this.compon(o.p, this.rnd() * 6, o.e));
+      this.instancias(this.g(tronco), corteza, mats, true);
+      this.instancias(this.g(copa), this.matHojas(hojasArbol(cfg.tonos, cfg.flor), 0.1), mats, true);
+    });
+  }
+
+  /** Agua que refleja el cielo, a la altura dada. */
+  private aguaReal(y: number, color: number): void {
+    const n = this.t(rizos());
+    n.repeat.set(260, 260);
+    this.normalAgua = n;
+    const mar = new THREE.Mesh(this.g(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2)), this.m(new THREE.MeshStandardMaterial({ color, roughness: 0.06, metalness: 0.25, normalMap: n, normalScale: new THREE.Vector2(0.35, 0.35), envMapIntensity: 1.25 })));
+    mar.position.set((this.min.x + this.max.x) / 2, y, (this.min.y + this.max.y) / 2);
+    mar.receiveShadow = true;
+    this.object.add(mar);
   }
 
   /** Aros dorados verticales sobre la pista (maqueta 11). */
@@ -520,7 +587,7 @@ export class CircuitosImperiales {
    */
   private carreteraCielo(mar: 'nubes' | 'lava', colorNube: number, colorLuz: number): void {
     this.track.object.traverse((o) => {
-      if (['terrain', 'mountains', 'decor', 'landmarks', 'grandstands'].includes(o.name)) {
+      if (['terrain', 'mountains', 'decor', 'landmarks', 'grandstands', 'skyDome'].includes(o.name)) {
         o.visible = false;
         this.ocultos.push(o);
       }
@@ -636,18 +703,11 @@ export class CircuitosImperiales {
 
   /** Islas flotantes de roca (cono invertido) con la cima plana. Devuelve las cimas. */
   private islas(n: number, colorCima: number, colorRoca: number, dMin: number, dMax: number): { p: THREE.Vector3; r: number }[] {
-    const roca = this.g(new THREE.ConeGeometry(1, 1.6, 9, 4));
-    roca.rotateX(Math.PI);
-    roca.translate(0, -0.8, 0);
-    const rp = roca.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < rp.count; i++) {
-      const k = 1 + (Math.sin(rp.getX(i) * 7 + rp.getY(i) * 5) + Math.cos(rp.getZ(i) * 6)) * 0.08;
-      rp.setXYZ(i, rp.getX(i) * k, rp.getY(i), rp.getZ(i) * k);
-    }
-    roca.computeVertexNormals();
-    const cima = this.g(new THREE.CylinderGeometry(1, 1, 0.25, 12).translate(0, 0.12, 0));
+    void colorCima;
+    void colorRoca;
+    const variantes = [1, 2, 3].map((k) => this.g(islaRoca(k, TONOS[this.tema ?? 'bambu'], this.fino)));
     const out: { p: THREE.Vector3; r: number }[] = [];
-    const mats: THREE.Matrix4[] = [];
+    const mats: THREE.Matrix4[][] = [[], [], []];
     for (let i = 0; i < n * 6 && out.length < n; i++) {
       const p = this.junto(dMin, dMax, 14);
       if (!p) continue;
@@ -655,10 +715,10 @@ export class CircuitosImperiales {
       if (out.some((o) => o.p.distanceTo(p) < o.r + r + 4)) continue;
       p.y = this.pistaMinY + (this.rnd() - 0.4) * 16;
       out.push({ p, r });
-      mats.push(this.compon(p, this.rnd() * 6, new THREE.Vector3(r, r * 1.6, r)));
+      mats[out.length % 3].push(this.compon(p, this.rnd() * 6, new THREE.Vector3(r, r * 1.35, r)));
     }
-    this.instancias(roca, this.m(new THREE.MeshStandardMaterial({ color: colorRoca, roughness: 0.95, flatShading: true })), mats, true);
-    this.instancias(cima, this.m(new THREE.MeshStandardMaterial({ color: colorCima, roughness: 0.9 })), mats);
+    variantes.forEach((geo, k) => this.instancias(geo, this.matRoca(), mats[k], true));
+    this.arboles(out, 3);
     return out;
   }
 
@@ -685,59 +745,56 @@ export class CircuitosImperiales {
 
   // ------------------------------------------------------------------ Valle de Bambú
   private valleBambu(): void {
-    this.carreteraCielo('nubes', 0xfff0dc, 0xffc66a);
-    // Bambú gigante que sube desde la niebla a ambos lados del viaducto.
-    const tallos: THREE.BufferGeometry[] = [];
-    for (let k = 0; k < 5; k++) {
-      const seg = new THREE.CylinderGeometry(0.16, 0.18, 2.6, 6);
-      seg.translate(0, 1.3 + k * 2.7, 0);
-      tallos.push(seg);
-      const nudo = new THREE.CylinderGeometry(0.21, 0.21, 0.12, 6);
-      nudo.translate(0, k * 2.7 + 2.65, 0);
-      tallos.push(nudo);
-    }
-    const tallo = this.g(mergeGeometries(tallos) as THREE.BufferGeometry);
-    for (const x of tallos) x.dispose();
-    const hojas: THREE.BufferGeometry[] = [];
-    for (let k = 0; k < 9; k++) {
-      const h = new THREE.PlaneGeometry(0.9, 3.4);
-      h.translate(0, 1.5, 0);
-      h.rotateZ(0.8 + (k % 3) * 0.3);
-      h.rotateY((k / 9) * Math.PI * 2);
-      h.translate(0, 9.5 + (k % 3) * 1.6, 0);
-      hojas.push(h);
-    }
-    const copa = this.g(mergeGeometries(hojas) as THREE.BufferGeometry);
-    for (const x of hojas) x.dispose();
-    const matTallo = this.m(new THREE.MeshStandardMaterial({ color: 0x8fcf55, roughness: 0.45, emissive: 0x1a3a08, emissiveIntensity: 0.25 }));
-    const matHoja = this.m(new THREE.MeshStandardMaterial({ color: 0x6fbf4a, roughness: 0.6, side: THREE.DoubleSide }));
-    // Arboledas sueltas: el tallo se estira desde la niebla y la copa va arriba a escala normal,
-    // dejando huecos para ver el vacío y el mar de nubes.
-    const matsTallo: THREE.Matrix4[] = [];
-    const matsCopa: THREE.Matrix4[] = [];
-    let arboledas = 0;
-    for (let i = 0; i < 500 && arboledas < 46; i++) {
-      const p = this.junto(5, 38, 4);
-      if (!p) continue;
-      arboledas++;
-      const nCan = 4 + Math.floor(this.rnd() * 5);
-      for (let k = 0; k < nCan; k++) {
-        const base = new THREE.Vector3(p.x + (this.rnd() - 0.5) * 5, this.nivelMar - 2, p.z + (this.rnd() - 0.5) * 5);
-        const alto = this.pistaMinY - this.nivelMar + 8 + this.rnd() * 18;
-        const ey = alto / 13.5;
-        const inc = new THREE.Euler((this.rnd() - 0.5) * 0.08, this.rnd() * 6, (this.rnd() - 0.5) * 0.08);
-        matsTallo.push(new THREE.Matrix4().compose(base, new THREE.Quaternion().setFromEuler(inc), new THREE.Vector3(1.3, ey, 1.3)));
-        const cima = base.clone().add(new THREE.Vector3(0, alto - 10.5, 0));
-        matsCopa.push(new THREE.Matrix4().compose(cima, new THREE.Quaternion().setFromEuler(inc), new THREE.Vector3(1.5, 1.2, 1.5)));
+    // Valle a ras de suelo: césped, lagos, bosque de bambú y picos kársticos
+    this.track.object.traverse((o) => {
+      if (['mountains', 'decor', 'landmarks', 'skyDome'].includes(o.name)) {
+        o.visible = false;
+        this.ocultos.push(o);
+      }
+    });
+    let minY = Infinity;
+    const s = this.muestra(0);
+    for (let i = 0; i < 400; i++) minY = Math.min(minY, this.muestra(i / 400, s).position.y);
+    this.pistaMinY = minY;
+    this.nivelMar = minY - 1.6;
+    this.aguaReal(this.nivelMar, 0x2f8f96);
+
+    const cana = this.g(canaBambu());
+    const copa = this.g(copaBambu());
+    const matCana = this.m(new THREE.MeshStandardMaterial({ color: 0x86b04a, roughness: 0.42 }));
+    const canas: THREE.Matrix4[] = [];
+    const copas: THREE.Matrix4[] = [];
+    const bosques = this.fino ? 95 : 48;
+    for (let i = 0, hechos = 0; i < 600 && hechos < bosques; i++) {
+      const p = this.junto(3, 34, 3);
+      if (!p || p.y < this.nivelMar + 0.4) continue;
+      hechos++;
+      const n = 5 + Math.floor(this.rnd() * 5);
+      for (let k = 0; k < n; k++) {
+        const x = p.x + (this.rnd() - 0.5) * 6;
+        const z = p.z + (this.rnd() - 0.5) * 6;
+        if (this.distPista(x, z) < this.anchoMuro + 1.5) continue;
+        const e = 0.75 + this.rnd() * 0.6;
+        const q = new THREE.Quaternion().setFromEuler(new THREE.Euler((this.rnd() - 0.5) * 0.16, this.rnd() * 6, (this.rnd() - 0.5) * 0.16));
+        const base = new THREE.Vector3(x, this.track.heightAt(x, z) - 0.2, z);
+        canas.push(new THREE.Matrix4().compose(base, q, new THREE.Vector3(1.25, e, 1.25)));
+        copas.push(new THREE.Matrix4().compose(base.clone().add(new THREE.Vector3(0, 12.6 * e, 0).applyQuaternion(q)), q, new THREE.Vector3(1.05, 1.05, 1.05)));
       }
     }
-    this.instancias(tallo, matTallo, matsTallo);
-    this.instancias(copa, matHoja, matsCopa);
+    this.instancias(cana, matCana, canas, true);
+    this.instancias(copa, this.matHojas(hojasBambu(), 0.12), copas, true);
+    this.arboles([], 0, this.fino ? 90 : 46);
 
-    this.picos(40, 0x5f7f6a, 90, 230);
-    const islas = this.islas(14, 0x5a9a3f, 0x6a6052, 22, 95);
-    this.pagodasEnIslas(islas.filter((_, i) => i % 2 === 0), 0x1f6b5a, '#8a1020');
-    this.cascadasEnIslas(islas.filter((_, i) => i % 2 === 1), 0xbfefff);
+    // Hierba alta en el borde
+    const matas: THREE.Matrix4[] = [];
+    for (let i = 0; i < (this.fino ? 5200 : 1500); i++) {
+      const p = this.junto(0.7, i % 3 ? 9 : 26, 0.5);
+      if (p && p.y > this.nivelMar + 0.2) matas.push(this.compon(p, this.rnd() * 6, 0.65 + this.rnd() * 0.7));
+    }
+    this.instancias(this.g(mata()), this.matHojas(mataHierba(), 0.06), matas);
+
+    this.picos(46, 0, 90, 240);
+    this.pagodas(9, 0x1f6b5a, 14, 60);
     this.arosDorados([0.14, 0.3, 0.46, 0.63, 0.82]);
     const roja = this.m(new THREE.MeshStandardMaterial({ color: 0xb30f22, roughness: 0.45, emissive: 0x2a0006 }));
     const tejadoJade = this.m(new THREE.MeshStandardMaterial({ color: 0x1f6b5a, roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide }));
@@ -752,37 +809,13 @@ export class CircuitosImperiales {
     const cx = (this.min.x + this.max.x) / 2;
     const cz = (this.min.y + this.max.y) / 2;
     const rad = Math.max(this.max.x - this.min.x, this.max.y - this.min.y) * 0.55 + 120;
-    const texVetas = this.t(
-      lienzo(
-        256,
-        256,
-        (c) => {
-          c.fillStyle = '#1a0d0a';
-          c.fillRect(0, 0, 256, 256);
-          for (let i = 0; i < 30; i++) {
-            let x = Math.random() * 256;
-            c.strokeStyle = `rgba(255,${80 + Math.random() * 110},20,${0.5 + Math.random() * 0.5})`;
-            c.lineWidth = 1 + Math.random() * 3;
-            c.beginPath();
-            c.moveTo(x, 0);
-            for (let y = 0; y < 256; y += 16) {
-              x += (Math.random() - 0.5) * 14;
-              c.lineTo(x, y);
-            }
-            c.stroke();
-          }
-        },
-        true,
-      ),
-    );
-    const volGeo = this.g(new THREE.CylinderGeometry(16, 100, 200, 26, 12, true));
-    const vp = volGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < vp.count; i++) {
-      const k = 1 + Math.sin(vp.getY(i) * 0.07 + Math.atan2(vp.getZ(i), vp.getX(i)) * 5) * 0.09;
-      vp.setXYZ(i, vp.getX(i) * k, vp.getY(i) + 100, vp.getZ(i) * k);
-    }
-    volGeo.computeVertexNormals();
-    const volMat = this.m(new THREE.MeshStandardMaterial({ color: 0x2a1812, map: texVetas, emissiveMap: texVetas, emissive: 0xff5a10, emissiveIntensity: 1.6, roughness: 0.9 }));
+    const volGeo = this.g(volcan(this.fino));
+    const texVetas = this.t(vetasLava());
+    texVetas.repeat.set(3, 1);
+    const volMat = this.m((this.matRoca()).clone());
+    volMat.emissive.set(0xff5a14);
+    volMat.emissiveMap = texVetas;
+    volMat.emissiveIntensity = 2.4;
     const halo = this.t(
       lienzo(64, 64, (c) => {
         const gr = c.createRadialGradient(32, 32, 1, 32, 32, 31);
@@ -980,6 +1013,7 @@ export class CircuitosImperiales {
 
   // ------------------------------------------------------------------ bucle
   update(dt: number): void {
+    if (this.normalAgua) this.normalAgua.offset.set((this.normalAgua.offset.x + dt * 0.035) % 1, (this.normalAgua.offset.y + dt * 0.022) % 1);
     if (!this.tema) return;
     this.tiempo += dt;
     for (const s of this.shaders) s.uniforms.uTime.value = this.tiempo;

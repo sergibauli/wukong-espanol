@@ -592,6 +592,20 @@
   visibility: hidden;
 }
 
+/* Móvil tumbado: mapa arriba del todo, vuelta y tiempo a su izquierda y velocímetro entre el mapa y la palanca */
+@media (max-height: 480px) {
+  .tkr #ui.tactil .hud:not(.wk-split-hud) .hud-topright {
+    right: calc(max(10px, env(safe-area-inset-right)) + 112px);
+    flex-direction: row;
+  }
+  .tkr #ui.tactil .hud:not(.wk-split-hud) .hud-minimap.wk-mapa {
+    top: 8px;
+  }
+  .tkr #ui.tactil .hud:not(.wk-split-hud) .hud-speed.wk-vel {
+    top: 116px;
+  }
+}
+
 /* ---------------------------------------------------------------- menos movimiento */
 @media (prefers-reduced-motion: reduce) {
   .tkr .hud.boosting .wk-vel .wk-v-brillo,

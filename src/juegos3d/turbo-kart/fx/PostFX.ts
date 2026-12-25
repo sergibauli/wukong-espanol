@@ -19,9 +19,9 @@ import { BOOST_STYLES, boostTier, movimientoReducido } from './boostStyles';
 /** Duración del «golpe» de activación del turbo (viñeta, aro, tirón de desenfoque). */
 const BOOST_KICK_TIME = 0.7;
 
-const BLOOM_STRENGTH = 0.35;
+const BLOOM_STRENGTH = 0.22;
 const BLOOM_RADIUS = 0.35;
-const BLOOM_THRESHOLD = 0.9;
+const BLOOM_THRESHOLD = 1.15;
 const HIT_EVENT_DECAY = 0.6;
 /** Linear-light grain amplitude at rest / added at full boost (~1% / +0.8%). */
 const GRAIN_REST = 0.012;
@@ -102,12 +102,10 @@ export class PostFX implements IPostFX {
     try {
       const bufW = Math.max(1, Math.floor(this.width * this.pixelRatio));
       const bufH = Math.max(1, Math.floor(this.height * this.pixelRatio));
-      // Explicit HDR target with no MSAA (samples: 0) and no stencil: bloom and
-      // the composite pass read it as a texture, so multisampling would only
-      // cost a resolve per frame.
+      // Explicit HDR target with MSAA and no stencil.
       const target = new THREE.WebGLRenderTarget(bufW, bufH, {
         type: THREE.HalfFloatType,
-        samples: 0,
+        samples: Math.min(4, renderer.capabilities.maxSamples), // bordes limpios
         depthBuffer: true,
         stencilBuffer: false,
       });

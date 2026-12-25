@@ -5,6 +5,7 @@
  * nubes bajas y fuegos artificiales. Solo es decoración: la física sigue usando la pista original.
  */
 import * as THREE from 'three';
+import { asfalto, neonMojado } from './realismo/texturas';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { IKart, ITrack, TrackDefinition, TrackSample } from '../core/types';
 import { wrap01 } from '../core/math';
@@ -296,7 +297,7 @@ export class CiudadDragon {
       this.elevada = new CiudadElevada(track);
       this.object.add(this.elevada.object);
     }
-    this.crearCarretera();
+    if (e.ciudad) this.crearCarretera(); // de día manda el asfalto real
     this.crearBarandillas();
     this.crearArco();
     if (e.ciudad) this.crearArco(0.088, 1.35);
@@ -308,7 +309,7 @@ export class CiudadDragon {
       if (e.nubes) this.crearNubes();
     }
     if (e.fuegos || e.noche) this.crearFuegos();
-    this.crearEstelas(karts);
+    if (e.ciudad) this.crearEstelas(karts); // luces traseras: solo de noche
   }
 
   /** Cielo de la ciudad: luna discreta (no un sol blanco), estrellas al 30 % y resplandor urbano naranja en el horizonte. */
@@ -382,7 +383,20 @@ export class CiudadDragon {
     geo.setAttribute('aBorde', new THREE.Float32BufferAttribute(borde, 1));
     geo.setIndex(idx);
     geo.computeBoundingSphere();
-    const mesh = new THREE.Mesh(geo, this.matCarretera);
+    geo.computeVertexNormals();
+    // Asfalto mojado: charcos que devuelven los neones y líneas de luz en los bordes de la calzada
+    const suelo = asfalto(0x6a7078, 0xf2f4ff, false);
+    const luz = neonMojado(borde[0]);
+    this.texs.push(suelo.map, suelo.normalMap, luz.brillo, luz.rugoso);
+    suelo.map.repeat.set(2, 0.75);
+    suelo.normalMap.repeat.set(2, 0.75);
+    luz.brillo.repeat.set(1, 0.1);
+    luz.rugoso.repeat.set(1, 0.25);
+    const mojado = this.m(
+      new THREE.MeshStandardMaterial({ map: suelo.map, color: 0x7f8a9c, normalMap: suelo.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 1, roughnessMap: luz.rugoso, metalness: 0.15, emissive: 0xffffff, emissiveMap: luz.brillo, emissiveIntensity: 1, envMapIntensity: 1.9, side: THREE.DoubleSide }),
+    );
+    const mesh = new THREE.Mesh(geo, mojado);
+    mesh.receiveShadow = true;
     mesh.renderOrder = 2;
     mesh.frustumCulled = false;
     this.object.add(mesh);
@@ -396,7 +410,7 @@ export class CiudadDragon {
     this.texs.push(tex, texLuz);
     // Escamas lacadas retroiluminadas: el centro de cada una brilla en naranja (#ff5a2a × 0,6).
     const mat = this.m(
-      new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: texLuz, emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.2, side: THREE.DoubleSide }),
+      new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: texLuz, emissiveIntensity: this.estilo.ciudad ? 0.6 : 0.05, roughness: 0.3, metalness: 0.2, side: THREE.DoubleSide }),
     );
     const L = this.track.length;
     const paso = 2;
@@ -499,8 +513,9 @@ export class CiudadDragon {
     gn.setIndex(neonIdx);
     const linea = new THREE.Mesh(gn, this.m(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide })));
     linea.frustumCulled = false;
+    linea.visible = this.estilo.ciudad;
     this.object.add(linea);
-    const matOro = this.m(new THREE.MeshStandardMaterial({ color: 0xffd36a, emissive: 0x9a6612, emissiveIntensity: 0.7, metalness: 0.9, roughness: 0.22, side: THREE.DoubleSide }));
+    const matOro = this.m(new THREE.MeshStandardMaterial({ color: 0xffd36a, emissive: 0x9a6612, emissiveIntensity: this.estilo.ciudad ? 0.5 : 0.08, metalness: 0.9, roughness: 0.22, side: THREE.DoubleSide }));
     const go = this.g(new THREE.BufferGeometry());
     go.setAttribute('position', new THREE.Float32BufferAttribute(oroPos, 3));
     go.setIndex(oroIdx);
