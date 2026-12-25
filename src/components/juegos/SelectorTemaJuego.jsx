@@ -14,6 +14,7 @@ import {
   ZapIcon,
   HashIcon,
   CrownIcon,
+  WrenchIcon,
 } from "lucide-react";
 import CATALOGO from "../../data/modulos/catalog.json";
 import "../../styles/v14-fix-juegos.css";
@@ -25,6 +26,7 @@ export const JUEGOS_CLASICOS = {
   ahorcado: { titulo: "Ahorcado", tituloZh: "猜词游戏", sello: "猜", Icono: EyeIcon, desc: "Adivina la palabra antes de que se acaben los intentos.", descZh: "在机会用完之前猜出单词。" },
   memory: { titulo: "Memory", tituloZh: "记忆配对", sello: "忆", Icono: Grid3x3Icon, desc: "Levanta las fichas y une cada palabra con su traducción.", descZh: "翻开卡片，把单词和翻译配成对。" },
   sopa: { titulo: "Sopa de Letras", tituloZh: "字母寻词", sello: "寻", Icono: SearchIcon, desc: "Encuentra las palabras escondidas en la cuadrícula.", descZh: "在字母方阵中找出隐藏的单词。" },
+  tornillos: { titulo: "Tornillos", tituloZh: "拧螺丝", sello: "拧", Icono: WrenchIcon, desc: "Cada tornillo es una sílaba: forma las palabras y abre la puerta.", descZh: "每颗螺丝是一个音节：拼出单词，打开大门。" },
   scramble: { titulo: "Palabra Desordenada", tituloZh: "单词重组", sello: "序", Icono: ShuffleIcon, desc: "Ordena las letras y forma la palabra correcta.", descZh: "把字母排好，拼出正确的单词。" },
   kahoot: { titulo: "Kahoot Quiz", tituloZh: "抢答竞赛", sello: "答", Icono: ZapIcon, desc: "Responde rápido: cuanto antes aciertes, más puntos.", descZh: "快速作答，越快得分越高。" },
   apalabrados: { titulo: "Apalabrados", tituloZh: "拼字棋盘", sello: "字", Icono: HashIcon, desc: "Coloca fichas en el tablero y forma palabras en español.", descZh: "在棋盘上摆放字母，组成西班牙语单词。" },

@@ -29,3 +29,12 @@
 - three ignora `envMapIntensity` si el entorno viene de la escena: el velo blanco se quita con `MATE` en `mesa.js`.
 - Movimiento reducido: `quieto` (sin vuelos, sacudidas ni fuegos). Aparato lento: `medirRitmo` baja la nitidez.
 - Pruebas: en desarrollo, `window.__mm` = `{ vista, paso, api, ver }`; `paso(dt)` avanza la escena a mano.
+
+## Tornillos (`/juegos/tornillos`, v38)
+Rompecabezas de quitar tornillos: cada uno lleva una sílaba; se llenan cajas con el significado en chino, y al soltar una placa cae. Al vaciar la puerta, se abre al paisaje del nivel.
+- `src/pages/juegos/TornillosPage.jsx`: partida, cajas, huecos sueltos y ayudas. La jugada vive en `p.current` (un ref) y se repinta con `pintar()`; `turno` anula lo que siga volando al cambiar de nivel.
+- `tornillos/silabas.js`: parte palabras en sílabas y descarta las que no valen (2–4 sílabas, 5 letras por sílaba). Si la unidad da menos de 12, se completa con las vecinas.
+- `tornillos/formas.js` (siluetas como campo de distancias) y `tornillos/logica.js` (niveles, tornillo tapado, peso). `crearNivel` reparte las sílabas siguiendo un orden de salida comprobado: siempre hay solución. La dificultad sube con `dureza` y con menos huecos (`huecosDelNivel`: 5, 4, 3).
+- `tornillos/taller.js` (3D sobre `Mesa3D`) y `tornillos/TableroPlano.jsx` (SVG sin WebGL): misma interfaz. Los toques son botones HTML colocados encima (`colocarBotones`), así funcionan teclado y lector.
+- El color del tornillo es la posición de la sílaba (rojo 1.ª, verde 2.ª, azul 3.ª, morado 4.ª).
+- Claves: `tornillos_best` (puntos) y `tornillos_nivel`. En desarrollo, `?m=3&nivel=6` empieza en ese nivel.
