@@ -50,8 +50,11 @@
 .pdl-raiz .pdl-reglas li span, .pdl-raiz .pdl-leyenda small { color: #f3d998; }
 .pdl-reglas .pdl-leyenda { padding-top: 4px; }
 .pdl-leyenda small { font-size: 13px; }
-.pdl-leyenda .pdl-celda--muestra { --celda: 34px; width: 34px; height: 34px; flex: none; }
+.pdl-raiz .pdl-leyenda .pdl-celda--muestra, .pdl-modal .pdl-leyenda .pdl-celda--muestra { display: grid; place-items: center; place-content: center; line-height: 1; }
+.pdl-raiz .pdl-leyenda .pdl-premio, .pdl-modal .pdl-leyenda .pdl-premio { display: grid; place-items: center; font-size: 0; }
 .pdl-leyenda .pdl-premio b { display: none; }
+.pdl-raiz .pdl-reglas .pdl-leyenda .pdl-celda--T, .pdl-raiz .pdl-reglas .pdl-leyenda .pdl-celda--T * { color: #6b0a18; }
+.pdl-leyenda .pdl-premio i { font-size: 19px; line-height: 1; }
 
 /* Velo tras los mandos, para que se lean sobre el palacio */
 .pdl-patio::after { content: ""; position: absolute; inset: 0; opacity: 1; transition: opacity .8s; background: linear-gradient(90deg, rgba(14, 7, 32, .85), rgba(14, 7, 32, .6) 30%, transparent 56%); }
