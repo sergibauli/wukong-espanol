@@ -172,3 +172,12 @@ main.game-bg .jp34-ante .jp34-unidad__sello { color: #fff4d2; }
   .jp34-luna__vista { animation: none; }
   .jp34-ante * { transition: none !important; }
 }
+
+/* --- antesala con mundo propio (`juego.mundo`): sin pared ni puerta; la escena ocupa toda la pantalla y cada juego coloca lo suyo --- */
+.jp34-ante--propia { background: var(--hondo); }
+.jp34-ante--propia::before { content: none; }
+.jp34-ante__mundo { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.jp34-ante--propia .jp34-ante__datos { grid-row: 3; }
+.jp34-ante__mundo { transition: transform 340ms cubic-bezier(0.5, 0, 0.8, 0.4), filter 340ms ease; }
+.is-saliendo .jp34-ante__mundo { transform: scale(1.12); filter: brightness(1.15); }
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 520px) { .jp34-ante--propia .jp34-ante__datos { grid-row: 2; } }

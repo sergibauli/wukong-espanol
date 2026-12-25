@@ -2,7 +2,7 @@
 # Uso: deploy.sh nombre=/ruta … → une main, compila, prueba, envía HEAD a main, espera a GitHub Pages y repasa la web
 set -o pipefail
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 1
-API="repos/sergibauli/wukong-espanol/actions/runs"; T=$(mktemp -d)
+API="repos/$(git remote get-url origin | sed -E 's#.*[:/]([^/]+/[^/]+)$#\1#; s#\.git$##')/actions/runs"; T=$(mktemp -d)
 mal() { echo "NO PUBLICADO: $1"; exit 1; }
 [ $# -gt 0 ] || mal "indica al menos una ruta que repasar, p. ej. dele=/oficial/A2/1"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || mal "hay cambios sin guardar"

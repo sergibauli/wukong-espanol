@@ -11,7 +11,7 @@ Encargo: rediseño de `dragon-jade`, `fichas-palacio`, `brisca`, `uno`, `palacio
 | Fichas del palacio | **Publicado sin la 3.ª revisión** | 2.ª revisión, NO PASA: salto 9,0 · momento 8,3 · concepto 8,7 · detalle 8,4 · composición 7,8 · color 8,5 · tipografía 7,6 · uso 8,0 · app 8,8 |
 | Brisca | Sin empezar | auditoría inicial, visual/uso: 5/5 |
 | Palacio de las palabras | Sin empezar | 6/5 |
-| Viaje del Rey Mono | Sin empezar | 6/5 |
+| Viaje del Rey Mono | Rediseñado en `claude/diseno-juegos-v36`, sin publicar; el usuario aún no lo ha visto entero | 9 salto · 8 visual · 8,5 uso (tercera revisión) |
 | Dragón de jade | Sin empezar | 6/6 |
 | Pincel mágico | Sin empezar | 6/6, solo la entrada: la unidad 3 no tiene palabras dibujables, probar otra |
 | Turbo Kart | Sin empezar | 7/6, sin ver una carrera: la captura se quedó en la elección de circuito |

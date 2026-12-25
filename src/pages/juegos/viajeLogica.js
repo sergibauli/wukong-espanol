@@ -43,12 +43,12 @@ export const ESPECIALES = {
   23: { tipo: "nube", sello: "云", es: "Nube voladora", zh: "筋斗云", corto: "Nube" },
   26: { tipo: "laberinto", sello: "迷", es: "Laberinto", zh: "迷宫", corto: "Laberinto", destino: 20 },
   27: { tipo: "pagoda", sello: "塔", es: "Pagoda (casilla segura)", zh: "宝塔 · 安全格", corto: "Pagoda" },
-  29: { tipo: "dragon", sello: "龙", es: "Dragón", zh: "恶龙", corto: "Dragón", destino: 24 },
+  29: { tipo: "viento", sello: "风", es: "Viento del demonio", zh: "妖风", corto: "Viento", destino: 24 },
   30: { tipo: "linterna", sello: "灯", es: "Linterna", zh: "灯笼", corto: "Linterna" },
   32: { tipo: "nube", sello: "云", es: "Nube voladora", zh: "筋斗云", corto: "Nube" },
   34: { tipo: "melocoton", sello: "桃", es: "Melocotón de la inmortalidad", zh: "蟠桃", corto: "Melocotón" },
   35: { tipo: "pagoda", sello: "塔", es: "Pagoda (casilla segura)", zh: "宝塔 · 安全格", corto: "Pagoda" },
-  37: { tipo: "dragon", sello: "龙", es: "Dragón", zh: "恶龙", corto: "Dragón", destino: 31 },
+  37: { tipo: "viento", sello: "风", es: "Viento del demonio", zh: "妖风", corto: "Viento", destino: 31 },
 };
 export const NUBES = Object.keys(ESPECIALES)
   .map(Number)
@@ -62,8 +62,8 @@ export const REGLAS_CASILLAS = [
   { tipo: "linterna", sello: "灯", es: "Linterna: responde otra pregunta; si aciertas (doble acierto), tiras otra vez.", zh: "灯笼：再答一题，连对两题就再掷一次。" },
   { tipo: "pozo", sello: "井", es: "Pozo: para salir necesitas acertar una pregunta extra en tu próximo turno.", zh: "古井：下回合要先答对一道额外的题才能出来。" },
   { tipo: "laberinto", sello: "迷", es: "Laberinto: pregunta extra; si fallas, te pierdes y vuelves al 20.", zh: "迷宫：额外一题，答错就迷路，退回20号。" },
-  { tipo: "dragon", sello: "龙", es: "Dragón: te hace retroceder (29 → 24, 37 → 31).", zh: "恶龙：让你后退（29→24，37→31）。" },
-  { tipo: "melocoton", sello: "桃", es: "Melocotón de la inmortalidad: te protege del próximo dragón.", zh: "蟠桃：保护你躲过下一条恶龙。" },
+  { tipo: "viento", sello: "风", es: "Viento del demonio: te hace retroceder (29 → 24, 37 → 31).", zh: "妖风：把你吹回去（29→24，37→31）。" },
+  { tipo: "melocoton", sello: "桃", es: "Melocotón de la inmortalidad: te protege del próximo viento.", zh: "蟠桃：保护你躲过下一阵妖风。" },
   { tipo: "pagoda", sello: "塔", es: "Pagoda: casilla segura, nadie te puede adelantar.", zh: "宝塔：安全格，别人不能把你赶走。" },
 ];
 
@@ -157,17 +157,21 @@ export function crearPreguntas(c, plus) {
   const add = (p) => {
     if (!p || !p.opciones || p.opciones.length < 2) return;
     if (!p.opciones.some((o) => sinAcentos(o) === sinAcentos(p.correcta))) return;
+    // Lo que se guarda en el pergamino y en el repaso final: la palabra de la unidad o, si no hay, la respuesta en español
+    p.palabra ||= { es: tieneChino(p.correcta) ? p.audio || "" : p.correcta, zh: "" };
+    if (!p.audio && /_{2,}/.test(p.es) && !tieneChino(p.correcta)) p.repaso ||= { es: limpiar(p.es.replace(/_{2,}/, p.correcta)), zh: p.palabra.zh };
+    p.repaso ||= { es: p.audio || (tieneChino(p.correcta) ? p.es : p.correcta), zh: p.palabra.zh };
     p.clave = sinAcentos(`${p.tipo}|${p.es}|${p.correcta}`);
     (grupos[p.tipo] ||= []).push(p);
   };
 
   // Traducir (es → zh) y decir (zh → es)
   for (const v of vocab) {
-    add({ tipo: "traducir", sello: "译", es: `¿Qué significa «${v.es}»?`, zh: "这个词是什么意思？", opciones: opcionesCon(v.zh, zh), correcta: v.zh, audio: v.es, explicacion: `«${v.es}» 的意思是「${v.zh}」。` });
-    add({ tipo: "decir", sello: "说", es: `¿Cómo se dice «${v.zh}» en español?`, zh: "用西班牙语怎么说？", opciones: opcionesCon(v.es, es), correcta: v.es, audio: v.es, explicacion: `「${v.zh}」用西班牙语说 «${v.es}»。` });
+    add({ palabra: { es: v.es, zh: v.zh }, tipo: "traducir", sello: "译", es: `¿Qué significa «${v.es}»?`, zh: "这个词是什么意思？", opciones: opcionesCon(v.zh, zh), correcta: v.zh, audio: v.es, explicacion: `«${v.es}» 的意思是「${v.zh}」。` });
+    add({ palabra: { es: v.es, zh: v.zh }, tipo: "decir", sello: "说", es: `¿Cómo se dice «${v.zh}» en español?`, zh: "用西班牙语怎么说？", opciones: opcionesCon(v.es, es), correcta: v.es, audio: v.es, explicacion: `「${v.zh}」用西班牙语说 «${v.es}»。` });
     // Escuchar y elegir (lo que oyes o su significado)
-    if (Math.random() < 0.5) add({ tipo: "escuchar", sello: "听", es: "Escucha y elige lo que oyes", zh: "听录音，选出你听到的词", opciones: opcionesCon(v.es, es), correcta: v.es, audio: v.es, escuchar: true, explicacion: `你听到的是 «${v.es}»（${v.zh}）。` });
-    else add({ tipo: "escuchar", sello: "听", es: "Escucha y elige el significado", zh: "听录音，选出正确的意思", opciones: opcionesCon(v.zh, zh), correcta: v.zh, audio: v.es, escuchar: true, explicacion: `你听到的是 «${v.es}»，意思是「${v.zh}」。` });
+    if (Math.random() < 0.5) add({ palabra: { es: v.es, zh: v.zh }, tipo: "escuchar", sello: "听", es: "Escucha y elige lo que oyes", zh: "听录音，选出你听到的词", opciones: opcionesCon(v.es, es), correcta: v.es, audio: v.es, escuchar: true, explicacion: `你听到的是 «${v.es}»（${v.zh}）。` });
+    else add({ palabra: { es: v.es, zh: v.zh }, tipo: "escuchar", sello: "听", es: "Escucha y elige el significado", zh: "听录音，选出正确的意思", opciones: opcionesCon(v.zh, zh), correcta: v.zh, audio: v.es, escuchar: true, explicacion: `你听到的是 «${v.es}»，意思是「${v.zh}」。` });
   }
 
   // Artículo correcto
@@ -179,7 +183,7 @@ export function crearPreguntas(c, plus) {
     const serie = def ? DEFINIDOS : INDEFINIDOS;
     const genero = /^(la|las|una|unas)$/.test(art) ? "阴性" : "阳性";
     const numero = /s$/.test(art) ? "复数" : "单数";
-    add({ tipo: "articulo", sello: "冠", es: `Elige el artículo: ___ ${m[2]}`, zh: `选择正确的冠词（${v.zh}）`, opciones: [...serie], correcta: art, audio: v.es, explicacion: `«${m[2]}» 是${genero}${numero}，所以用 «${art}»：${v.es}（${v.zh}）。` });
+    add({ palabra: { es: v.es, zh: v.zh }, tipo: "articulo", sello: "冠", es: `Elige el artículo: ___ ${m[2]}`, zh: `选择正确的冠词（${v.zh}）`, opciones: [...serie], correcta: art, audio: v.es, explicacion: `«${m[2]}» 是${genero}${numero}，所以用 «${art}»：${v.es}（${v.zh}）。` });
   }
 
   // Conjugar: tablas de la teoría y verbos frecuentes que aparecen en la unidad
@@ -263,7 +267,7 @@ export function crearPreguntas(c, plus) {
     const pes = limpiar(e.pregunta);
     const soloZh = tieneChino(pes);
     const correcta = e.respuestaCorrecta ? "Verdadero · 对" : "Falso · 错";
-    add({ tipo: "vf", sello: "判", es: soloZh ? "¿Verdadero o falso?" : pes, zh: soloZh ? pes : zhONada(e.preguntaChino) || "对还是错？", opciones: ["Verdadero · 对", "Falso · 错"], correcta, audio: "", explicacion: zhONada(e.explicacion) || `答案：${correcta}。` });
+    add({ palabra: { es: "", zh: "" }, repaso: soloZh ? { es: "", zh: "" } : { es: pes, zh: `${zhONada(e.preguntaChino)}（${e.respuestaCorrecta ? "对" : "错"}）` }, tipo: "vf", sello: "判", es: soloZh ? "¿Verdadero o falso?" : pes, zh: soloZh ? pes : zhONada(e.preguntaChino) || "对还是错？", opciones: ["Verdadero · 对", "Falso · 错"], correcta, audio: "", explicacion: zhONada(e.explicacion) || `答案：${correcta}。` });
   }
 
   // Frases de la teoría, los diálogos y el plus con un hueco
@@ -284,7 +288,7 @@ export function crearPreguntas(c, plus) {
     const forma = (w) => (mayus ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase());
     const ops = opcionesCon(forma(elegida.p), todasPalabras.filter((p) => Math.abs(p.length - elegida.p.length) <= 4).map(forma));
     const hueco = partes.map((p, i) => (i === elegida.i ? p.replace(elegida.p, "_____") : p)).join(" ");
-    add({ tipo: "frase", sello: "句", es: hueco, zh: tieneChino(f.zh) ? f.zh : "补全句子", opciones: ops, correcta: forma(elegida.p), audio: f.es, explicacion: `完整的句子：«${f.es}»${tieneChino(f.zh) ? `（${f.zh}）` : ""}。` });
+    add({ repaso: { es: f.es, zh: tieneChino(f.zh) ? f.zh : "" }, tipo: "frase", sello: "句", es: hueco, zh: tieneChino(f.zh) ? f.zh : "补全句子", opciones: ops, correcta: forma(elegida.p), audio: f.es, explicacion: `完整的句子：«${f.es}»${tieneChino(f.zh) ? `（${f.zh}）` : ""}。` });
   }
 
   for (const k of Object.keys(grupos)) grupos[k] = barajar(grupos[k]);

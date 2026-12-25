@@ -1,6 +1,6 @@
-// Tablero ilustrado (SVG propio) de «El viaje del Rey Mono»: espiral de 40 casillas hacia el Templo del Oeste.
+// Tablero plano (SVG) del viaje: solo se usa en equipos sin WebGL; con WebGL se juega en la montaña (viaje/montana.js).
 import * as React from "react";
-import { CELDAS, ESPECIALES, LADO } from "./viajeLogica.js";
+import { CELDAS, ESPECIALES, LADO } from "../viajeLogica.js";
 
 const T = 100; // tamaño de casilla en unidades del viewBox
 const BASE = import.meta.env.BASE_URL || "./";
@@ -15,7 +15,7 @@ const TONO = {
   linterna: ["#e0485a", "#8f0c21"],
   pozo: ["#5a4636", "#241510"],
   laberinto: ["#d9a441", "#8a5a1e"],
-  dragon: ["#b3122c", "#5a0814"],
+  viento: ["#6a5bb0", "#2c2358"],
   melocoton: ["#f7b9a3", "#d9705a"],
 };
 
@@ -87,8 +87,8 @@ function Icono({ tipo, id }) {
       );
     case "laberinto":
       return <path d="M-28 -28 H28 V28 H-20 V-20 H20 V20 H-12 V-12 H12 V12 H-4 V-4" fill="none" stroke="#3b2416" strokeWidth="5" strokeLinejoin="round" />;
-    case "dragon":
-      return <image href={img("theme/dragon.webp")} x="-34" y="-38" width="68" height="78" preserveAspectRatio="xMidYMid meet" />;
+    case "viento":
+      return <path d="M-34 -8 H8 a12 12 0 1 0 -12 -12 M-34 6 H22 a11 11 0 1 1 -11 11 M-24 20 H-4 a8 8 0 1 1 -8 8" fill="none" stroke="#f4fbff" strokeWidth="5" strokeLinecap="round" />;
     case "melocoton":
       return (
         <g>
@@ -209,11 +209,8 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
         <g filter={`url(#${id}sombra)`}>
           <path d="M262 428 h176 l-10 22 l10 22 h-176 l10 -22 z" fill="#8f0c21" stroke={`url(#${id}oro)`} strokeWidth="2.5" />
         </g>
-        <text x="350" y="452" textAnchor="middle" className="vm-svg-kai" fontSize="24" fill="#ffe08a" translate="no">
+        <text x="350" y="460" textAnchor="middle" className="vm-svg-kai" fontSize="30" fill="#ffe08a" translate="no">
           西天 · 终点
-        </text>
-        <text x="350" y="468" textAnchor="middle" fontSize="11.5" fill="#fff4dc" fontWeight="700">
-          Templo del Oeste · Meta
         </text>
       </g>
 
@@ -222,7 +219,6 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
         const esp = ESPECIALES[n];
         const r = n === 0 ? 44 : esp ? RE : R;
         const lado = esp ? TONO[esp.tipo][1] : LADO_TONO.normal;
-        const oscuro = esp && esp.tipo !== "melocoton" && esp.tipo !== "laberinto";
         const clases = ["vm-casilla", esp ? `is-${esp.tipo}` : "is-normal", luces?.includes(n) ? "is-luz" : "", destino === n ? "is-destino" : "", objetivo === n ? "is-objetivo" : ""].join(" ");
         return (
           <g key={n} className={clases} data-pos={n}>
@@ -248,18 +244,12 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
                   </g>
                   {n !== 0 && (
                     <g transform={`translate(${cx - r * 0.72} ${cy - r * 0.72})`}>
-                      <circle r="10.5" fill="#fff4dc" stroke="#c8961e" strokeWidth="1.4" />
-                      <text y="4.5" textAnchor="middle" className="vm-svg-num-mini" fontSize="12" fill="#8f0c21">
+                      <circle r="17" fill="#fff4dc" stroke="#c8961e" strokeWidth="1.4" />
+                      <text y="8" textAnchor="middle" className="vm-svg-num-mini" fontSize="24" fill="#8f0c21">
                         {n}
                       </text>
                     </g>
                   )}
-                  <g className="vm-svg-etq">
-                    <path d={`M${cx - 34} ${cy + r - 13} h68 l-6 8 l6 8 h-68 l6 -8 z`} fill={oscuro ? "#3b2416" : "#8f0c21"} stroke="#f2c14e" strokeWidth="1" />
-                    <text x={cx} y={cy + r - 1} textAnchor="middle" fontSize="10.5" fill="#fff4dc" fontWeight="800">
-                      {n === 0 ? "Salida · 起点" : esp.corto}
-                    </text>
-                  </g>
                 </>
               ) : (
                 <text x={cx} y={cy + 11} textAnchor="middle" className="vm-svg-num" fontSize="31" fill="#8f0c21">
@@ -271,36 +261,5 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
         );
       })}
     </svg>
-  );
-});
-
-/** Cubo del dado (caras de dado chino: el 1 grande y el 4 en rojo). El giro lo anima la página. */
-const PUNTOS = {
-  1: [[50, 50]],
-  2: [[28, 28], [72, 72]],
-  3: [[25, 25], [50, 50], [75, 75]],
-  4: [[29, 29], [71, 29], [29, 71], [71, 71]],
-  5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
-  6: [[29, 23], [71, 23], [29, 50], [71, 50], [29, 77], [71, 77]],
-};
-const CARA = { 1: "frente", 6: "atras", 3: "derecha", 4: "izquierda", 5: "arriba", 2: "abajo" };
-export const GIRO_CARA = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 2: [90, 0] };
-
-export const CuboDado = React.forwardRef(function CuboDado({ giro }, ref) {
-  return (
-    <span className="vm-cubo" aria-hidden="true">
-      <span className="vm-cubo-giro" ref={ref} style={{ transform: `rotateX(${giro[0]}deg) rotateY(${giro[1]}deg) rotateZ(${giro[2] || 0}deg)` }}>
-        {Object.keys(CARA).map((n) => (
-          <span key={`n${n}`} className={`vm-cubo-nucleo is-${CARA[n]}`} />
-        ))}
-        {Object.entries(PUNTOS).map(([n, pts]) => (
-          <span key={n} className={`vm-cubo-cara is-${CARA[n]}`}>
-            {pts.map(([x, y], i) => (
-              <i key={i} className={n === "1" ? "is-grande is-rojo" : n === "4" ? "is-rojo" : ""} style={{ left: `${x}%`, top: `${y}%` }} />
-            ))}
-          </span>
-        ))}
-      </span>
-    </span>
   );
 });
