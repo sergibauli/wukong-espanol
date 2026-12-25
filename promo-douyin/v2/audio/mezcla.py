@@ -19,4 +19,7 @@ g = np.interp(np.arange(N), np.arange(len(g)) * b, g); brillo = voz + .28 * hp(v
 def final(x):
     p = np.abs(x).max(0); L = np.minimum(1, .84 / np.maximum(p, 1e-6)); w = 96; m = np.array([L[max(0, i - 240):i + 336].min() for i in range(0, N, w)]); k = np.ones(9) / 9; m = np.interp(np.arange(N), np.arange(len(m)) * w, np.convolve(np.pad(m, 4, 'edge'), k, 'valid')); return np.clip(x * m, -.87, .87)
 for n, m in (('completa', 1), ('sin-musica', 0)): y = final(brillo * 1.0 + mus * m * .5 * (1 - .68 * g) + fx * (.8 if m else .7) * (1 - .45 * g)); wavfile.write(f'{S}/{n}.wav', R, (y.T * 32767).astype('<i2'))
+# corte corto: trozos de la película (segundos) cosidos en el compás; la música sigue seguida hasta el cierre
+C = [(0, 6.5625), (7.5, 10.3125), (80.625, 85.3125), (93.75, 99.375)]; q = lambda a, b: slice(int(a * R), int(b * R)); une = lambda x, L: np.concatenate([(lambda y: (y.__setitem__((..., slice(0, 240)), y[..., :240] * np.linspace(0, 1, 240)), y.__setitem__((..., slice(-240, None)), y[..., -240:] * np.linspace(1, 0, 240)), y)[2])(x[..., q(a, b)].copy()) for a, b in L], -1)
+bc, fc, gc = une(brillo, C), une(fx, C), une(g, C); mc = une(mus, [(0, 14.0625), (93.75, 99.375)]); n = min(bc.shape[-1], mc.shape[-1]); N = n; y = final(bc[:n] + mc[:, :n] * .5 * (1 - .68 * gc[:n]) + fc[:, :n] * .8 * (1 - .45 * gc[:n])); wavfile.write(f'{S}/corto.wav', R, (y.T * 32767).astype('<i2')); print('corto', round(n / R, 2), 's')
 print('voz ocupa', round(on.mean() * 100), '%')
