@@ -16,3 +16,11 @@
 - La página manda órdenes al escenario con `ordenar("acierto", …)`; los cinco faroles se encienden con la racha y se apagan al fallar.
 - Sin WebGL, con movimiento reducido o si el 3D tarda más de 9 s: telón en CSS y gong de `ObjetoJuego`, sin gala.
 - Pruebas: en desarrollo, `window.__plato.manual = true` detiene el bucle y `__plato.fotograma(dt)` avanza a mano.
+
+## Memory v37 (`#/juegos/memory`)
+- **Idea**: bandeja de laca que flota de noche sobre un mar de nubes. Con cada pareja despierta un trozo del cuadro, brota una pieza del decorado, sube la luz del cielo (`--p`) y la figura de la palabra cae y se queda de pie en su hueco. Final: noche de fiesta, el cuadro se despliega en relieve y hay fuegos. Un cuadro por nivel (`CUADROS`, seis).
+- **Ficheros**: `src/pages/juegos/MemoryPage.jsx` (reglas y DOM) y `src/pages/juegos/memory/`: `mesa.js` (escena, cartas, cámara, partículas), `mundo.js` (decorado, nubes, farolillos), `teatro.js` (`placa` con grosor, `crearFiguras`, `crearTeatro` del final), `disposicion.js` (reparto de huecos y cuadros), `arte.js`, `sonidos.js` (sintetizados), `Mesa.jsx`, `MesaPlana.jsx` (sin WebGL). Estilos: `src/styles/v37-juegos-memory.css`. Imágenes: `public/juegos/memory/`.
+- Las cartas son botones reales del DOM encima del 3D (teclado y lector de pantalla). Puntuación, tiempos y `memory_best` no han cambiado.
+- three ignora `envMapIntensity` si el entorno viene de la escena: el velo blanco se quita con `MATE` en `mesa.js`.
+- Movimiento reducido: `quieto` (sin vuelos, sacudidas ni fuegos). Aparato lento: `medirRitmo` baja la nitidez.
+- Pruebas: en desarrollo, `window.__mm` = `{ vista, paso, api, ver }`; `paso(dt)` avanza la escena a mano.
