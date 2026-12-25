@@ -1,20 +1,15 @@
 // v38 · Lo que se ve en cada hueco del escenario: la vaporera que se destapa, la prenda que gira en su percha o la ventana que se abre a la habitación.
 import * as React from "react";
-import { fotoDe } from "../palabras/piezas.js";
+import { fotoDe, vistasDe } from "../palabras/piezas.js";
 import PIES from "../palabras/pies.json";
 import { Img } from "./piezas.jsx";
 
 const COL = 6, MS = 1500;
-// pies.json: cuánto hay que bajar el objeto para que apoye y, si no son 36, cuántas vistas tiene su vuelta ([pie, vistas])
-const medidas = (n) => {
-  const [pie = 0, vistas = 36] = [].concat(PIES[n] ?? 0);
-  return { pie, vistas };
-};
 const sinGiro = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData;
 
 /** Una vuelta entera del objeto (tira de 24 o 36 vistas): se baja al tocarlo y se suelta al acabar. */
 function Objeto({ nombre, gira }) {
-  const caja = React.useRef(null), { pie, vistas } = medidas(nombre), filas = vistas / COL;
+  const caja = React.useRef(null), pie = PIES[nombre] || 0, vistas = vistasDe(nombre), filas = vistas / COL;
   React.useEffect(() => {
     if (!gira || sinGiro()) return undefined;
     const el = caja.current, capa = el.lastElementChild, tira = new Image();

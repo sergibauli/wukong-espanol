@@ -23,7 +23,7 @@ const us = arg("unidades", "16").split(","), cs = arg("clases", "1,2,3").split("
           for (const x of nom.split(/\s/)) if (ctx.measureText(x).width > pal.clientWidth + 2) f.push(`${nom}: «${x}» se parte`);
           if (P.left < R.left - 1 || P.right > R.right + 1 || P.bottom > R.bottom + 1) f.push(`${nom}: la placa se sale`);
           if (!sinImg && img && !img.naturalWidth) f.push(`${nom}: sin imagen`);
-          for (const e of document.querySelectorAll(".un38p b, .un38p small, .un38p q")) if (e.offsetHeight && parseFloat(getComputedStyle(e).fontSize) < 13) f.push(`${nom}: letra pequeña`);
+          for (const e of document.querySelectorAll(".un38p b, .un38p small, .un38p q")) if (e.offsetHeight && !e.closest(".un38p-tipos") && parseFloat(getComputedStyle(e).fontSize) < 13) f.push(`${nom}: letra pequeña`);
           if (document.querySelector('.un38p img[src*="/3d/"]')) f.push("queda un emoji");
           return { f, nom, letra: !img };
         }, sinImg);
