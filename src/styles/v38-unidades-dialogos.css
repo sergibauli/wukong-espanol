@@ -71,6 +71,9 @@
   .un38d-candilejas { left: 14%; right: 14%; top: 56%; }
   .un38d-titulo { left: 17%; right: 13.5%; top: 78.5%; bottom: 3.5%; gap: 10px; text-align: left; justify-content: space-between; }
   .un34u .un38d-titulo b { font-size: clamp(16px, 4.5cqw, 19px); line-height: 1.05; } .un34u .un38d-titulo span[lang] { display: block; font-size: 14.5px; line-height: 1.1; } .un34u .un38d-titulo small { margin-top: 1px; line-height: 1.2; } .un34u .un38d-titulo small > span { display: none; }
+  /* Título largo: algo menor y sin los nombres; el chino, en una línea (entero está en el programa) */
+  .un34u .un38d-titulo[data-largo] b { font-size: 15.5px; } .un34u .un38d-titulo[data-largo] small { display: none; } .un34u .un38d-titulo[data-largo] span[lang] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .un34u .un38d-sala[data-n="1"]:has(.un38d-titulo[data-largo]) .un38d-programa { display: grid; }
   .un34u .un38d-programa { grid-auto-flow: row; gap: 8px; }
   .un34u .un38d-programa button { min-height: 60px; padding: 7px 14px; }
   .un38d-programa button > i { right: 12px; top: 50%; translate: 0 -50%; }

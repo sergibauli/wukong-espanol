@@ -64,7 +64,7 @@ export function Escenario({ escena, onAbrir }) {
           <img key={i} className={`un38d-farol es-alero es-${i ? "der" : "izq"}`} src={`${ARTE}farolillo.webp`} alt="" aria-hidden="true" style={{ "--i": i * 2 }} onError={quita} />
         ))}
         <span className="un38d-candilejas" aria-hidden="true" />
-        <span className="un38d-titulo">
+        <span className="un38d-titulo" data-largo={escena.titulo.length > 22 || undefined}>
           <span>
             <b>{escena.titulo}</b>
             {escena.zh && <span lang="zh">{escena.zh}</span>}

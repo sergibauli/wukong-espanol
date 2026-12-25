@@ -8,6 +8,7 @@ const repasa = ([caja, sinImg]) => {
   const f = [], W = innerWidth, r0 = document.querySelector(caja);
   for (const b of r0.querySelectorAll("button, a")) {
     const r = b.getBoundingClientRect(), n = b.textContent.trim().slice(0, 24);
+    if (!b.offsetParent) continue; // con una sola escena el programa va oculto
     if (r.width < 44 || r.height < 44) f.push(`${n}: botón ${Math.round(r.width)}×${Math.round(r.height)}`);
     if (r.left < -1 || r.right > W + 1) f.push(`${n}: se sale`);
     for (const e of b.querySelectorAll("b, small, em, i[lang], span[lang]")) { const q = e.getBoundingClientRect(); if (!q.height || e.closest(".un38d-titulo > span")?.offsetWidth === 1) continue; if (q.left < r.left - 1 || q.right > r.right + 1 || q.bottom > r.bottom + 1) f.push(`${n}: texto fuera («${e.textContent.slice(0, 18)}»)`); if (parseFloat(getComputedStyle(e).fontSize) < 13) f.push(`${n}: letra pequeña`); }
