@@ -1,0 +1,64 @@
+/* v36 · Audición: el dial con memoria (nueve programas, tres pilotos por programa) y la respuesta con su frase */
+.pr36-au-dial { display: grid; grid-template-columns: 44px repeat(3, minmax(0, 1fr)); align-items: center; gap: 4px; min-width: 0; padding: 8px 10px 10px; border-radius: 16px; background: linear-gradient(#ffe2a4, #eab562); box-shadow: inset 0 0 0 2px #a8701f, inset 0 3px 12px rgba(120, 50, 0, .35), 0 10px 26px -14px #000; color: #4a1208; }
+.pr36-au-cuenta { grid-column: 1 / -1; font-size: 14px; font-weight: 600; text-align: center; }
+.vz34-au .pr36-au-cuenta { margin-bottom: 1px; }
+.pr36-au-ciudad { display: grid; justify-items: center; font-size: 14.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+.pr36-au-dial .pr36-au-ciudad:nth-of-type(1) { grid-column: 2; }
+.pr36-au-ciudad small { font: 500 13px/1.2 var(--letra); color: #5f2a12; }
+.pr36-au-nivel { font: 700 17px/1 Cinzel, serif; text-align: center; }
+.pr36-au-dial .is-on { color: #9a0b1f; }
+.vz34-au .pr36-au-dial button { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 11px; background: rgba(74, 18, 8, .13); transition: background-color .16s, transform .14s; }
+.pr36-au-dial button:active { transform: scale(.95); }
+.vz34-au .pr36-au-dial button[aria-pressed="true"] { background: #6e0a1b; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5); }
+.vz34-au .pr36-au-dial button:focus-visible { outline-color: #6e0a1b; }
+.pr36-au-dial i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #7a4413; background: rgba(255, 246, 220, .45); }
+.pr36-au-dial .is-bien { border-color: #0e4a2a; background: #1f8a50; }
+.pr36-au-dial .is-mal { border-color: #7a4413; background: #6b3a17; }
+.pr36-au-dial [aria-pressed="true"] i { border-color: #ffd98a; background: none; }
+.pr36-au-dial [aria-pressed="true"] .is-bien { border-color: #b8f3cd; background: #57d391; box-shadow: 0 0 9px #57d391; }
+.pr36-au-dial [aria-pressed="true"] .is-mal { border-color: #ffd98a; background: #a3622b; }
+/* el que le toca: un punto rojo de aviso en la esquina */
+.pr36-au-dial .le-toca::after { content: ""; position: absolute; top: -3px; right: -3px; width: 13px; height: 13px; border-radius: 50%; background: #c8102e; box-shadow: 0 0 0 2px #ffe2a4; }
+.vz34-au .vz34-au-ficha .pr36-au-memoria { margin-top: 10px; font-size: 15px; font-weight: 600; color: #ffdf9a; }
+.vz34-au .vz34-au-ficha .pr36-au-memoria.is-bien { color: #a5e0b4; }
+.vz34-au .vz34-au-ficha .pr36-au-memoria span { display: inline; margin-left: 4px; }
+
+.pr36-au-fila { clear: both; position: relative; }
+.pr36-au-fila:has(.pr36-au-ver) .vz34-au-op { padding-right: 116px; }
+.vz34-au .pr36-au-ver { position: absolute; top: 50%; right: 5px; display: grid; justify-items: center; align-content: center; min-width: 104px; height: 44px; margin-top: -22px; border: 0; border-radius: 10px; background: var(--laca); color: #fff3dc; font-size: 14px; font-weight: 700; line-height: 1.15; }
+.pr36-au-ver span { font-size: 13px; font-weight: 500; color: #ffdf9a; }
+.pr36-au-pista { clear: both; position: relative; margin-top: 6px; padding: 10px 14px 12px; border-left: 4px solid var(--oro); border-radius: 0 12px 12px 0; background: #f6e6c2; }
+.pr36-au-pista:focus { outline: none; }
+.pr36-au-pista:focus-visible { outline: 2px solid var(--laca); }
+.pr36-au-pista > p { font-size: 14px; font-weight: 700; color: var(--laca); }
+.pr36-au-pista:has(button) > p { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.pr36-au-pista blockquote { margin: 3px 0 0; font: 500 17px/1.45 var(--lectura); color: var(--tinta); }
+.pr36-au-pista blockquote span { display: block; font: 500 16px/1.4 var(--letra); color: var(--tinta-2); }
+.vz34-au .pr36-au-pista button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; position: absolute; top: 5px; right: 6px; padding: 0 12px; border: 1.5px solid rgba(143, 12, 33, .45); border-radius: 12px; background: none; color: var(--laca); font-size: 15px; font-weight: 700; }
+
+.vz34-au[data-modo="pc"] .vz34-au-elige { grid-template: "dial ficha boton" auto / minmax(350px, 400px) minmax(0, 1fr) auto; }
+.vz34-au[data-modo="pc"] .vz34-au-ficha { height: auto; min-height: 194px; }
+@media (max-width: 1279px) {
+  .vz34-au[data-modo="pc"] .vz34-au-elige { grid-template: "dial ficha" minmax(0, 1fr) "dial boton" auto / minmax(330px, 1fr) minmax(0, 1.2fr); gap: 8px 26px; }
+  .vz34-au[data-modo="pc"] .vz34-au-ficha { height: auto; min-height: 156px; }
+}
+.vz34-au[data-modo="pc"] .pr36-au-dial { grid-area: dial; }
+.vz34-au[data-modo="tableta"] .pr36-au-dial { padding: 12px 18px 16px; gap: 7px; }
+.vz34-au[data-modo="tableta"] .pr36-au-dial button { min-height: 52px; }
+.vz34-au[data-modo="tableta"] .pr36-au-dial i { width: 15px; height: 15px; }
+.vz34-au[data-modo="tableta"] :is(.pr36-au-cuenta, .pr36-au-ciudad) { font-size: 17px; }
+.vz34-au[data-modo="movil"] .vz34-au-ficha { height: auto; min-height: 170px; padding-top: 2px; }
+.vz34-au[data-modo="movil"] .vz34-au-ficha .pr36-au-memoria { margin-top: 5px; }
+.vz34-au[data-modo="movil"]:is(.is-vista, .is-corregido) .vz34-au-panel { height: min(540px, calc(var(--vz34-alto) * .8)); }
+.vz34-au[data-modo="movil"]:is(.is-vista, .is-corregido) { grid-template-rows: auto minmax(60px, 1fr) auto; }
+@media (max-height: 720px) and (max-width: 599px) {
+  .vz34-au[data-modo="movil"] .vz34-au-ficha { height: auto; min-height: 96px; }
+}
+@media (prefers-reduced-motion: reduce) { .pr36-au-dial * { transition: none; } }
+/* Teléfono tumbado: el dial entero desde arriba y «Escuchar» siempre a la vista */
+@media (max-height: 599px) and (min-width: 600px) {
+  .vz34-au[data-modo="movil"] .vz34-au-elige { align-content: start; gap: 6px; padding-bottom: 0; }
+  .vz34-au[data-modo="movil"] .pr36-au-cuenta { display: none; }
+  .vz34-au[data-modo="movil"] .vz34-au-ficha { min-height: 0; }
+  .vz34-au[data-modo="movil"] .vz34-au-elige .is-grande { position: sticky; bottom: 4px; min-height: 48px; z-index: 1; }
+}

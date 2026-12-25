@@ -1,21 +1,35 @@
 // Mi progreso (#/mi-dele): «Las cuatro columnas del aprobado». Un solo marcado para móvil, tableta, ordenador y app:
 // el pabellón con las notas y, al lado o debajo, un panel con tres vistas (Hoy, Semana, Errores).
 import * as React from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import {
   ArrowRightIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, ChevronUpIcon, CompassIcon, HeadphonesIcon, LanguagesIcon, LayersIcon, ListIcon, MapIcon, MicIcon,
   PuzzleIcon, RotateCcwIcon, ScrollTextIcon, SparklesIcon, XIcon,
 } from "lucide-react";
 import { EstadoGuardado } from "../ui/EstadoGuardado.jsx";
 import { SKILLS, LEVELS, errorNotebook } from "../../lib/progresoDele.js";
+import { paraSeguir, simulacroPara, nombreExamen } from "../../lib/practica.js";
+import { borradoresOficiales, DONDE, hace } from "../../lib/oficialMio.js";
+import { SECCIONES } from "../examen/taller/secciones.js";
 import { useCapaAtras } from "../../lib/capaAtras.js";
 import { useMedia } from "./comun.jsx";
 import { PabellonApto, ICONO, NOMBRE, coma } from "./PabellonApto.jsx";
 import { ORDEN } from "./pabellonReglas.js";
 import "../../styles/v34-dele-progreso.css";
+import "../../styles/v36-herramientas.css";
 
 // Dónde se practica cada prueba y con qué se estima mientras no hay datos propios (igual que predict())
-const PRACTICA = { lectura: "/examenes", audicion: "/examenes", escritura: "/examenes", oral: "/examinador-oral" };
+const practicaDe = (clave, nivel) => (clave === "oral" ? "/examinador-oral" : `/examenes/${nivel}/${simulacroPara(nivel, clave) || 1}?p=${clave}`);
+// Una tarea del plan que solo decía «ve a los ejercicios» abre el suyo: esa destreza, en el primer simulacro sin terminar
+const destinoDe = (tarea, nivel) => (tarea.ir === "/examenes" && pruebaDe(tarea) ? practicaDe(pruebaDe(tarea), nivel) : tarea.ir);
+// Lo último que dejó a medias en este nivel, sea un simulacro de práctica o un examen modelo
+function aMedias(nivel) {
+  const p = paraSeguir(nivel), o = borradoresOficiales().find((b) => b.nivel === nivel && !b.entregado);
+  if (o && (!p || o.fecha > p.ficha.t)) return { to: `/oficial/${nivel}/${o.id}`, es: `Examen modelo ${o.id}, ${DONDE[o.prueba]}`, zh: `真题${o.id}`, t: o.fecha };
+  if (!p) return null;
+  const [es, zh, n] = nombreExamen(p.id), s = SECCIONES[p.p];
+  return { to: `/examenes/${nivel}/${p.id}`, es: `${es} ${n}${s ? `, ${s.es.toLowerCase()}` : ""}`, zh: `${zh}${n}${s ? `：${s.zh}` : ""}`, t: p.ficha.t };
+}
 const APOYO = { lectura: "vocabulario", audicion: "vocabulario", escritura: "gramatica", oral: "gramatica" };
 const PAREJA = { lectura: "escritura", escritura: "lectura", audicion: "oral", oral: "audicion" };
 const Zh = ({ children }) => <span lang="zh">{children}</span>;
@@ -64,7 +78,7 @@ function Meta({ valor, max, marca, meta, etiqueta }) {
   );
 }
 
-function DetalleColumna({ clave, prevision, est, lleno }) {
+function DetalleColumna({ clave, nivel, prevision, est, lleno }) {
   const nota = prevision.pruebas[clave], n = est[clave].n, Icono = ICONO[clave];
   const suma = prevision[clave === "lectura" || clave === "escritura" ? "g1" : "g2"];
   return (
@@ -93,7 +107,7 @@ function DetalleColumna({ clave, prevision, est, lleno }) {
           <dd>{suma == null ? "Hacen falta 30 de 50" : `${coma(suma)} de 50${suma >= 30 ? ", llegas" : `, faltan ${coma(30 - suma)}`}`}</dd>
         </div>
       </dl>
-      <Link to={PRACTICA[clave]} className={`de34p-btn ${lleno ? "lleno" : "borde"}`}>
+      <Link to={practicaDe(clave, nivel)} className={`de34p-btn ${lleno ? "lleno" : "borde"}`}>
         Practicar {NOMBRE[clave][0].toLowerCase()} <Zh>去练习</Zh> <ArrowRightIcon size={18} aria-hidden="true" />
       </Link>
     </div>
@@ -132,9 +146,10 @@ function HojaColumna({ abierta, cerrar, children }) {
 function VistaHoy({ datos, nivel, prevision, pasos, primero, tareaHoy, detalle, reto }) {
   const sinNota = prevision.prob == null;
   const guia = sinNota && primero;
+  const sigue = React.useMemo(() => aMedias(nivel), [nivel]);
   const Tarea = ({ principal }) =>
     tareaHoy ? (
-      <Link to={tareaHoy.ir} className={principal ? "de34p-accion" : "de34p-fila"}>
+      <Link to={destinoDe(tareaHoy, nivel)} className={principal ? "de34p-accion" : "de34p-fila"}>
         <span>
           <small>Tarea de hoy <Zh>今日任务</Zh></small>
           <b>{tareaHoy.es}</b>{" "}
@@ -165,6 +180,16 @@ function VistaHoy({ datos, nivel, prevision, pasos, primero, tareaHoy, detalle, 
         </Link>
       ) : (
         <Tarea principal />
+      )}
+      {sigue && (
+        <Link to={sigue.to} className="de34p-fila pr36-m-sigue">
+          <i aria-hidden="true"><RotateCcwIcon size={15} strokeWidth={2.6} /></i>
+          <span>
+            <small>Sigue donde lo dejaste, {hace(sigue.t)?.[0]} <Zh>继续上次</Zh></small>
+            <b>{sigue.es}</b> <Zh>{sigue.zh}</Zh>
+          </span>
+          <ArrowRightIcon size={18} aria-hidden="true" />
+        </Link>
       )}
       {guia && (
         <ol className="de34p-pasos">
@@ -234,7 +259,7 @@ function Base({ estadisticas }) {
   );
 }
 
-function VistaSemana({ datos, hoyIndice, rutas, fichas, abajo }) {
+function VistaSemana({ datos, nivel, hoyIndice, rutas, fichas, abajo }) {
   const [dia, setDia] = React.useState(hoyIndice);
   const plan = datos.semanal?.plan;
   const lunes = new Date();
@@ -269,7 +294,7 @@ function VistaSemana({ datos, hoyIndice, rutas, fichas, abajo }) {
           <div className="de34p-tarea" key={dia}>
             <h2>{dia === hoyIndice ? "Tarea de hoy" : `Tarea del ${t.dia.split(" · ")[0].toLowerCase()}`} <Zh>{dia === hoyIndice ? "今日任务" : `${t.dia.split(" · ")[1] || ""}任务`}</Zh></h2>
             <p>{t.es} <Zh>{t.zh}</Zh></p>
-            <Link to={t.ir} className="de34p-btn lleno">Ir a {rutas[t.ir] || "Ruta"} <Zh>去练习</Zh> <ArrowRightIcon size={18} aria-hidden="true" /></Link>
+            <Link to={destinoDe(t, nivel)} className="de34p-btn lleno">Ir a {rutas[t.ir] || "Ruta"} <Zh>去练习</Zh> <ArrowRightIcon size={18} aria-hidden="true" /></Link>
           </div>
         </>
       ) : (
@@ -370,9 +395,10 @@ export function PanelProgreso(props) {
   const { prob } = prevision;
   const movil = useMedia("(max-width: 767px)");
   const ancho = useMedia("(min-width: 1024px)");
-  const [vista, ponerVista] = React.useState("hoy");
+  const [parametros] = useSearchParams();
+  const [vista, ponerVista] = React.useState(() => (VISTAS.includes(parametros.get("ver")) ? parametros.get("ver") : "hoy")); // ?ver=errores: desde la prueba de nivel
   const [cambiada, setCambiada] = React.useState(false); // la entrada de la pantalla la anima el marco
-  const [plegado, setPlegado] = React.useState(false); // en el teléfono, el pabellón se recoge en una franja
+  const [plegado, setPlegado] = React.useState(() => vista !== "hoy"); // en el teléfono, el pabellón se recoge en una franja
   const setVista = (v) => {
     if (v !== vista) setCambiada(true);
     ponerVista(v);
@@ -396,7 +422,7 @@ export function PanelProgreso(props) {
   const guiado = prob == null && Boolean(primero); // alumno nuevo: primero los pasos
   const faltan = ORDEN.filter((k) => prevision.pruebas[k] == null).length;
   const apoyos = <><RetoMes {...props} /><Base estadisticas={estadisticas} /></>;
-  const detalle = (lleno) => <DetalleColumna clave={elegida} prevision={prevision} est={estadisticas} lleno={lleno} />;
+  const detalle = (lleno) => <DetalleColumna clave={elegida} nivel={nivel} prevision={prevision} est={estadisticas} lleno={lleno} />;
 
   const recogido = movil && plegado;
   return (

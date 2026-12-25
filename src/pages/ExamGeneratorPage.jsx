@@ -6,11 +6,14 @@ import { ExamRunner } from "../components/exam/ExamRunner.jsx";
 import { ElegirUnidades } from "../components/dele/ElegirUnidades.jsx";
 import { COLOR_NIVEL, LETRA_DESTREZA, TuboPalillos, palillosDe, puedeVolar } from "../components/dele/TuboPalillos.jsx";
 import { generateExam, loadAllModules, SKILLS, encodeExamConfig, decodeExamConfig, loadExamHistory, saveExamResult } from "../lib/examGenerator.js";
+import { nivelAlumno } from "../lib/memoriaDele.js";
+import { skillStats } from "../lib/progresoDele.js";
 import { getModuleProgress } from "../lib/progress.js";
 import { useCapaAtras } from "../lib/capaAtras.js";
 import { useCampus } from "../lib/campus.jsx";
 import CATALOG from "../data/modulos/catalog.json";
 import "../styles/v34-dele-generador.css";
+import "../styles/v36-herramientas.css";
 
 const LEVELS = ["A1", "A2", "B1", "B2"];
 const PRESETS = [
@@ -24,13 +27,29 @@ const empezados = () => {
   const progress = getModuleProgress();
   return CATALOG.filter((m) => progress[`modulo-${m.numero}`]?.completed || progress[`modulo-${m.numero}`]?.lastVisited).map((m) => m.numero);
 };
+// El examen que le conviene: su nivel, sus unidades empezadas y lo que menos acierta de lo que este generador pregunta. null: alumno nuevo
+const EN_GENERADOR = { vocabulario: "vocabulario", gramatica: "gramatica", lectura: "comprension" };
+const unidadesDe = (nivel) => {
+  const suyas = deNivel(nivel), mias = empezados().filter((n) => suyas.includes(n));
+  return mias.length ? mias : suyas.slice(0, 5);
+};
+function paraMi() {
+  const nivel = nivelAlumno();
+  if (!nivel) return null;
+  const st = skillStats(nivel);
+  const con = Object.keys(EN_GENERADOR).filter((k) => st[k].pct !== null && st[k].n >= 8).sort((a, b) => st[a].pct - st[b].pct);
+  const floja = con.length > 1 && st[con[0]].pct < 80 && st[con[0]].pct < st[con.at(-1)].pct ? con[0] : null;
+  const lee = floja === "lectura";
+  return { nivel, floja, pct: floja && st[floja].pct, modulos: unidadesDe(nivel), preset: lee ? "estandar" : "rapido", skills: !floja ? Object.keys(SKILLS) : lee ? ["comprension", "uso"] : [EN_GENERADOR[floja]] };
+}
 const BREVE = { vocabulario: ["Vocabulario", "词汇"], gramatica: ["Gramática", "语法"], uso: ["Uso", "运用"], comprension: ["Lectura", "阅读"] };
 const cuenta = (exam) => (exam.lectura?.preguntas.length || 0) + exam.preguntas.length;
 
 export default function ExamGeneratorPage() {
   const [params] = useSearchParams();
   const { role, createHomework } = useCampus();
-  const [selected, setSelected] = React.useState(() => deNivel("A1").slice(0, 5));
+  const [selected, setSelected] = React.useState(() => unidadesDe(nivelAlumno() || "A1"));
+  const [mio] = React.useState(paraMi);
   const [skills, setSkills] = React.useState(Object.keys(SKILLS));
   const [preset, setPreset] = React.useState("estandar");
   const [exam, setExam] = React.useState(null);
@@ -137,6 +156,12 @@ export default function ExamGeneratorPage() {
       setPreset("simulacro");
       start({ modulos: mods, total: 40, minutos: 50, conLectura: true, titulo: `Simulacro ${primero}` });
     }
+  };
+
+  const empezarElMio = () => {
+    const p = PRESETS.find((x) => x.key === mio.preset);
+    // sin tocar lo que el alumno tenga elegido en el panel
+    start({ modulos: mio.modulos, skills: mio.skills, total: p.total, minutos: p.minutos, conLectura: p.conLectura });
   };
 
   const alternarNivel = (nivel) => {
@@ -260,6 +285,25 @@ export default function ExamGeneratorPage() {
           <div className="de34-cont" id="de34-cont" role="tabpanel" aria-labelledby={`de34-t-${vista}`} key={vista}>
             {vista === "preparar" ? (
               <>
+                {mio ? (
+                  <button type="button" className="pr36-g-mio" disabled={loading} onClick={empezarElMio}>
+                    <i lang="zh" aria-hidden="true">{mio.floja ? LETRA_DESTREZA[EN_GENERADOR[mio.floja]] : "练"}</i>
+                    <span>
+                      <b>{mio.floja ? `Para ti: refuerza ${BREVE[EN_GENERADOR[mio.floja]][0].toLowerCase()}` : `Para ti: repaso de ${mio.nivel}`} <span lang="zh">{mio.floja ? `为你推荐：加强${BREVE[EN_GENERADOR[mio.floja]][1]}` : "为你推荐"}</span></b>
+                      <small>{mio.floja ? `Aquí aciertas el ${mio.pct} %. ` : ""}{mio.nivel}, {PRESETS.find((x) => x.key === mio.preset).total} preguntas</small>
+                    </span>
+                    <em>Empezar <span lang="zh">开始</span></em>
+                  </button>
+                ) : (
+                  <Link to="/diagnostico" className="pr36-g-mio es-nuevo">
+                    <i lang="zh" aria-hidden="true">测</i>
+                    <span>
+                      <b>¿No sabes tu nivel? <span lang="zh">不知道自己的水平？</span></b>
+                      <small>Con la prueba, este generador elige por ti <span lang="zh">先测水平，再为你组卷</span></small>
+                    </span>
+                    <em>5 min <span lang="zh">测一测</span></em>
+                  </Link>
+                )}
                 <div className="de34-formato" role="radiogroup" aria-label="Formato · 考试类型" style={{ "--i": PRESETS.indexOf(currentPreset) }}>
                   {PRESETS.map((item, i) => (
                     <button

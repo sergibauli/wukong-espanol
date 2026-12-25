@@ -2,6 +2,7 @@ import * as React from "react";
 import { LightShell } from "../components/layout/LightShell.jsx";
 import { LessonPlayer } from "../components/lesson/LessonPlayer.jsx";
 import { getDele, setDele, predict, skillStats, errorNotebook, markReviewed, weekKey, SKILLS } from "../lib/progresoDele.js";
+import { nivelAlumno } from "../lib/memoriaDele.js";
 import { PanelProgreso } from "../components/progreso/PanelProgreso.jsx";
 
 const RUTAS = { "/ruta": "Ruta", "/modulos": "Unidades", "/examenes": "Ejercicios de examen", "/oficial": "Exámenes", "/juegos": "Juegos", "/pronunciacion": "Pronunciación", "/diccionarios": "Diccionario", "/mi-dele": "Cuaderno de errores", "/examinador-oral": "Examinador oral", "/audicion": "Audición con acentos" };
@@ -39,7 +40,7 @@ const RETOS = [
 
 export default function MiDelePage() {
   const [datos, setDatos] = React.useState(getDele);
-  const [nivel, setNivel] = React.useState(() => getDele().diag?.nivel || "A2");
+  const [nivel, setNivel] = React.useState(() => nivelAlumno() || "A1");
   const [leccion, setLeccion] = React.useState(null);
   const [filtro, setFiltro] = React.useState("");
   const estadisticas = skillStats(nivel);
