@@ -157,6 +157,8 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   }, { repetir: 1 });
   const mPrado = new MeshStandardMaterial({ ...vc, map: pasto, roughness: 0.95, envMapIntensity: 0.4 });
   const mRoca = new MeshStandardMaterial({ ...vc, map: mapaRoca, roughness: 0.92, envMapIntensity: 0.7 }), mPieza = new MeshStandardMaterial({ ...vc, roughness: 0.55, envMapIntensity: 0.7 });
+  // La veta se suaviza: la roca acompaña, no compite con los personajes
+  mRoca.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34, .31, .25), .45);"); };
   const pon = (g, m, sombra = true) => { const o = new Mesh(g, m); o.castShadow = sombra; o.receiveShadow = true; mundo.add(o); return o; };
   const n = movil ? 230 : 320, blanco = new Color("#fff");
   // Pared entre vuelta y vuelta, falda hasta el prado
@@ -240,7 +242,6 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   for (const [k, e] of Object.entries(ESPECIALES)) { const l = LUGAR[e.tipo], q = sitio(+k), bajo = +k > 35 ? 0.66 : 1; if (l && e.tipo !== "nube" && e.tipo !== "melocoton") lumbres.push([P(q.fi, q.r - 0.3, q.y + 0.5, new Vector3()), 1.7, e.tipo === "laberinto" ? "#ffb45a" : "#8dffd0"]); if (l) planta(l[0], q.fi, q.r - (e.tipo === "nube" ? 0.45 : 0.62), q.y + (e.tipo === "nube" ? 0.12 : -0.04), l[1] * bajo, e.tipo === "melocoton" ? { espejo: false } : { mece: 0, espejo: false, brilla: e.tipo !== "nube" }); }
   const techo = (s) => { const g = giroDe(s); return (g + TAU <= GFIN ? altoDe(g + TAU) : CIMA.y) - altoDe(g); }; // hueco hasta el sendero de arriba
   for (let i = 0; i < 38; i++) if (!ESPECIALES[i] && i % 2 && techo(i) > 1.7 && !tallada(i + 0.45)) { const q = sitio(i + 0.45); planta(i < 12 ? uno(["pino1", "pino2", "bambu", "cerezo2"]) : i < 26 ? uno(["pino1", "pino2", "pino3"]) : uno(["pino2", "pino3", "naranjo"]), q.fi, q.r - 0.66, q.y - 0.06, 1.15 + r() * 0.6); }
-  for (let i = 0; i < 34; i++) { const s = 1.7 + i * 0.95, hueco = techo(s) - 2.9, sobre = 1.7 + r() * hueco, q = sitio(s); if (hueco < 0.2) continue; const n = uno(["pino1", "pino2", "pino3"]), alto = 0.7 + r() * 0.6; if (!tallada(s, 0.5)) planta(n, q.fi, pared(s, sobre) + 0.05, q.y + sobre, alto); } // pinos agarrados a la pared
   for (let i = 0; i < 46; i++) { const a = FI0 + 0.75 + r() * (TAU - 1.3), R = 7.3 + r() * 1.25; planta(uno(["cerezo", "cerezo2", "pino1", "pino2", "bambu", "cerezo"]), a, Math.min(R, orilla(a) - 0.2), -0.06, 1.3 + r() * 1.1, { aparta: true }); }
   for (const [a, R, s] of [[-0.5, 7.5, 2.5], [-0.82, 8, 2]]) planta("cerezo", FI0 + a, R, -0.06, s, { aparta: true });
   // Pétalos caídos en el prado y en el sendero
