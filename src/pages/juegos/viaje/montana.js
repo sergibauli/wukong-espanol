@@ -15,6 +15,7 @@ import { caminante, reyMono } from "./mono.js";
 import * as fx from "./efectos.js";
 import { GESTOS, Lote, Vida } from "./vida.js";
 import { Brillo } from "./brillo.js";
+import { MarNubes } from "./isla.js";
 import { FondoVivo } from "./fondoVivo.js";
 import { Loto } from "./loto.js";
 
@@ -85,10 +86,8 @@ export class Montana {
 
   // ---------- cielo de nubes ----------
   nubes() {
-    const r = azar(5), t = this.tNube = texNube(false), g = this.gNubes = new Group();
-    const poner = (R, y, s, op) => { const o = new Sprite(new SpriteMaterial({ map: t, transparent: true, opacity: op, depthWrite: false, toneMapped: false })); const a = r() * TAU; o.userData = { a, R, y, v: (0.006 + r() * 0.012) * (r() > 0.5 ? 1 : -1), op }; o.scale.set(s, s * 0.62, 1); P(a, R, y, o.position); g.add(o); };
-    for (let i = 0; i < 10; i++) poner(8.6 + r() * 2.4, -2.6 - r() * 1.6, 5 + r() * 4, 0.5); // solo jirones bajo la isla: el mar de nubes lo pinta el fondo
-    this.mesa.mundo.add(g);
+    const t = this.tNube = texNube(false);
+    this.mar = new MarNubes(this);
     this.espuma = [[-0.35, 0.5, 1.1], [0.05, 0.62, 1.4], [0.42, 0.48, 1]].map(([x, y, s], i) => { const o = new Sprite(new SpriteMaterial({ map: t, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false })); P(-Math.PI / 2 + x / 5.9, 5.75, y - 0.2, o.position); o.scale.set(s, s * 0.62, 1); o.userData = { y: o.position.y, s, f: i * 2 }; this.mesa.mundo.add(o); return o; }); // vapor al pie de la cascada
   }
 
@@ -122,7 +121,7 @@ export class Montana {
   /** Márgenes en px que tapa el HTML. */
   ponerLibre(l) { if (JSON.stringify(l) === JSON.stringify(this.libre)) return; this.libre = l; this.recolocar(); }
   /** Plano general de la montaña. */
-  general(ya) { this.modo = { tipo: "general" }; this.recolocar(ya); }
+  general(ya) { this.modo = { tipo: "general" }; this.podio = null; this.recolocar(ya); }
   /** Acompaña a la ficha i. `cerca` 0–1. */
   seguir(i, cerca = 0.5) { this.modo = { tipo: "ficha", i, cerca }; this.arrastreFi = 0; this.recolocar(); }
   /** Mira una casilla. */
@@ -135,7 +134,8 @@ export class Montana {
     if (this.modo.tipo === "general") {
       const fi = this.cam ? this.cam.fi : -Math.PI / 2 + 0.35;
       // En un hueco bajo (final en el móvil) la montaña entera sería diminuta: se ve la cima con el templo
-      meta = lh < 260 ? { fi, r: 0, y: CIMA.y + 0.7, d: lejos(8, 5.6), inc: 0.24 } : { fi, r: 0, y: CIMA.y * 0.56, d: lejos(18.4, 20.5), inc: 0.22 };
+      // Final: primero el ganador en la cima, con el loto y los fuegos; después la torre entera, y vuelta a empezar
+      meta = this.podio?.cerca ? { fi, r: 0, y: CIMA.y + 2.2, d: lejos(7.6, 7.8), inc: 0.08 } : lh < 260 ? { fi, r: 0, y: CIMA.y + 0.7, d: lejos(8, 5.6), inc: 0.24 } : { fi, r: 0, y: CIMA.y * 0.42, d: lejos(19.5, 23), inc: 0.22 };
     } else {
       const s = Math.min(META, (this.modo.tipo === "ficha" ? this.fichas[this.modo.i]?.s ?? 0 : this.modo.s) + (this.modo.adelanta || 0)), q = sitio(s), c = this.modo.cerca, alto = s / META, retrato = H > W && lh > H * 0.75;
       // Subiendo, la cámara va detrás y baja: se ve la cuesta por delante. Parado, vuelve de frente
@@ -577,7 +577,7 @@ export class Montana {
     this.fichas.forEach((_, k) => this.gesto(k, k === i ? "baila" : "abatido"));
     await this.mesa.paso(1300, () => {});
     for (const p of this.pergaminos) if (p.fijo) { const e = p.g.scale.x; this.mesa.paso(700, (k) => { p.g.scale.setScalar(e + (1.35 - e) * suave(k)); }); } // de lejos se tienen que leer
-    this.general(); this.gira = 0.16; this.vida?.fiesta();
+    this.general(); this.podio = { cerca: true, hasta: this.t + 9 }; this.recolocar(); this.gira = 0.13; this.vida?.fiesta();
     const de = this.altura; this.mesa.paso(1600, (t) => { this.fiesta = de + (1 - de) * suave(t); this.ponerCamara(); }); // cae la noche: es la hora de los fuegos
   }
 
@@ -585,6 +585,7 @@ export class Montana {
   latir(dt) {
     let sigue = false;
     this.t += dt;
+    if (this.podio && !this.quieto && this.t > this.podio.hasta) { this.podio = { cerca: !this.podio.cerca, hasta: this.t + (this.podio.cerca ? 8 : 11) }; this.recolocar(); }
     const c = this.cam, m = this.meta;
     if (this.bajando) sigue = true;
     else if (m) {
@@ -626,18 +627,15 @@ export class Montana {
       this.objetos.girar(this.cam.fi + (this.arrastreFi || 0), this.quieto ? 0 : this.t, this.quieto); this.estampas.girar(this.cam.fi + (this.arrastreFi || 0), this.t, lim((17 - this.cam.d) / 6, 0, 1));
       this.brisa.value = this.t; this.cascada.offset.y = (this.t * 0.42) % 1;
       for (const o of this.espuma) { const u = o.userData, k = (this.t * 0.45 + u.f) % 1; o.position.y = u.y + k * 0.35; o.material.opacity = 0.75 * Math.sin(Math.PI * k); o.scale.set(u.s * (0.7 + k * 0.6), u.s * 0.62 * (0.7 + k * 0.6), 1); }
-      // Al subir, el mar de nubes sube también: queda a los pies de la cámara
-      const mar = this.modo.tipo === "general" ? 0 : suave(lim((c.y - 3.4) / 1.6, 0, 1)), nivel = c.y - c.d * 0.4; this.mar = (this.mar || 0) + (mar - (this.mar || 0)) * Math.min(1, dt * 1.5);
-      const tinte = cA.set("#ffffff").lerp(cB.set("#ffb9a0"), suave(lim(this.hora * 2, 0, 1)) * 0.75).lerp(cB.set("#5a58a8"), suave(lim(this.hora * 2 - 1, 0, 1)) * 0.85);
       for (const o of this.gHaces.children) { const u = o.userData; o.material.opacity = (0.075 + 0.05 * Math.sin(this.t * 0.5 + u.f)) * (1 - (this.noche || 0)) * (1 - suave(lim(this.hora * 1.5 - 0.5, 0, 1))); o.material.color.set("#ffe9bd").lerp(cB.set("#ff9f6e"), Math.min(1, this.hora * 1.6)); o.scale.x = u.an; o.position.x = u.x * this.mesa.camara.aspect * 0.75 + Math.sin(this.t * 0.17 + u.f) * 0.2; }
-      for (const n of this.gNubes.children) { const u = n.userData; u.a += u.v * dt; P(u.a, u.R, u.y < 0 ? u.y + Math.max(0, nivel + u.y * 0.35 - u.y) * this.mar : u.y, n.position); n.material.color.copy(tinte); if (u.y > 0) { const tapa = this.modo.tipo !== "general" && Math.abs(vuelta(u.a - this.cam.fi)) < 0.75; n.material.opacity += ((tapa ? 0 : u.op) - n.material.opacity) * Math.min(1, dt * 3); } } // las nubes altas se apartan de delante del camino
       if (this.destino != null) { this.aro.material.opacity = 0.65 + 0.35 * Math.sin(this.t * 6); this.aro.scale.setScalar(1 + 0.08 * Math.sin(this.t * 6)); }
       this.medirRitmo(dt, sigue);
       if (!sigue) { clearTimeout(this.reloj); this.reloj = setTimeout(() => this.mesa.pedir(), 40); }
     }
-    if (this.objetos.apartar(this.fichas.map((f) => f.s), dt, this.quieto)) this.mesa.pedir(); this.fondo.pintar(dt);
+    if (this.objetos.apartar(this.fichas.map((f) => f.s), dt, this.quieto)) this.mesa.pedir(); this.fondo.pintar(dt); this.nubarrones();
     return sigue;
   }
+  nubarrones() { const c = this.cam, u = this.fondo.u, p = this.mesa.camara.position; if (c) this.mar.mover(c.fi + (this.arrastreFi || 0), c.d, this.quieto ? 20 : this.t, u.mundo.value, u.mal.value, Math.hypot(p.x, p.z), p.y); }
   /** Si el equipo no llega a unos 28 fotogramas por segundo, se rebaja por escalones: resplandor, resolución y ritmo del cielo. */
   medirRitmo(dt, seguido) {
     if (!this.seguido || !seguido || this.t < 2 || Montana.sinAhorro) { this.seguido = seguido; return; }
@@ -649,5 +647,5 @@ export class Montana {
   /** Centro del dado y de una ficha, en px del lienzo. */
   dondeDado() { return { ...this.mesa.aPantalla(0, 0, 0, this.gDado), px: this.pxDado }; }
   dondeFicha(i, y = 1.7) { const f = this.fichas[i]; return f ? this.mesa.aPantalla(0, y, 0, f.g) : null; }
-  destruir() { clearTimeout(this.reloj); clearTimeout(this.tapa); this.objetos.soltar(); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
+  destruir() { clearTimeout(this.reloj); clearTimeout(this.tapa); this.objetos.soltar(); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.mar.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
 }

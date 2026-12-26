@@ -1,7 +1,7 @@
 // v34 · Viaje del Rey Mono · lo que se lee: la pregunta, el turno del Rey Mono y el final con las palabras que repasar.
 import { HEROES, imagen } from "./personajes.js";
 import * as React from "react";
-import { CheckIcon, LightbulbIcon, PointerIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
+import { BookOpenIcon, CheckIcon, LightbulbIcon, PointerIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
 import { speak } from "../../../components/lesson/fx.js";
 import { sinAcentos } from "../jbComun.jsx";
 import { BotonPartida } from "../tablero/MarcoPartida.jsx";
@@ -88,16 +88,33 @@ function Palabra({ es, zh, oro }) {
   return <li className={oro ? "es-oro" : undefined}><button type="button" onClick={() => speak(es, 0.85)} aria-label={`Escuchar ${es}`}><Volume2Icon size={18} aria-hidden="true" /><span>{es}{zh && <small>{zh}</small>}</span></button></li>;
 }
 
-export function Final({ f, jugadores, onOtra, onUnidad, onSalir }) {
+const titular = (f) => f.ganaHumano ? [f.contra ? "¡Has llegado al Paraíso del Oeste!" : `¡${f.ganador.nombre} llega al Paraíso del Oeste!`, "到达西天，取得真经！"] : [f.faltaron === 1 ? "Te faltó 1 casilla" : `Te faltaron ${f.faltaron} casillas`, `${HEROES[f.ganador.color]?.zh || "对手"}先到了，你只差${f.faltaron}格！`];
+
+/** Lo primero que se ve al acabar: el ganador en la cima y la fiesta, a pantalla completa. Palabras y resultados, solo si se piden. */
+export function Cumbre({ f, onOtra, onDetalle }) {
+  const titulo = React.useRef(null), [es, zh] = titular(f), n = f.repaso.length || f.pergaminos.length;
+  React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
+  return (
+    <section className={`vj-cumbre${f.ganaHumano ? " es-gana" : ""}`} aria-label="Final · 结束">
+      <h2 ref={titulo} tabIndex={-1}>{es}<span>{zh}</span></h2>
+      <div className="vj-cumbre__pie">
+        <button type="button" className="vj-cumbre__mas" onClick={onDetalle} aria-haspopup="true"><BookOpenIcon size={22} aria-hidden="true" /><span>{f.repaso.length ? "Repasar" : n ? "Mis palabras" : "Resultados"}<i>{f.repaso.length ? "要复习的词" : n ? "我的单词" : "成绩"}</i></span>{n > 0 && <b>{n}</b>}</button>
+        <BotonPartida tono="oro" onClick={onOtra}><RotateCcwIcon size={20} aria-hidden="true" /> <span className="vj-cumbre__otra">{f.ganaHumano ? "Otra subida" : "Revancha"} <i>{f.ganaHumano ? "再来一局" : "再战一局"}</i></span></BotonPartida>
+      </div>
+    </section>
+  );
+}
+
+export function Final({ f, jugadores, onOtra, onUnidad, onSalir, onCerrar }) {
   const titulo = React.useRef(null);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
-  const [es, zh] = f.ganaHumano ? [f.contra ? "¡Has llegado al Paraíso del Oeste!" : `¡${f.ganador.nombre} llega al Paraíso del Oeste!`, "到达西天，取得真经！"] : [f.faltaron === 1 ? "Te faltó 1 casilla" : `Te faltaron ${f.faltaron} casillas`, `${HEROES[f.ganador.color]?.zh || "对手"}先到了，你只差${f.faltaron}格！`];
+  const [es, zh] = titular(f);
   return (
     <section className={`vj-final${f.ganaHumano ? " es-gana" : ""}`} aria-label="Final · 结束">
       <div className="vj-final__cabeza">
         <img src={imagen(f.ganador.color, f.ganaHumano ? "trofeo" : "guino")} alt="" />
         <h2 ref={titulo} tabIndex={-1}>{es}<span>{zh}</span></h2>
-        {f.ganaHumano && <img className="vj-final__copa" src={`${import.meta.env.BASE_URL}juegos/viaje/obj-trofeo.webp`} alt="" />}
+        <button type="button" className="vj-final__cerrar" onClick={onCerrar} aria-label="Volver a la cima · 看风景"><XIcon size={24} aria-hidden="true" /></button>
       </div>
       {!f.contra && <ol className="vj-final__podio">{[...jugadores].sort((a, b) => b.pos - a.pos).map((j) => <li key={j.id}><span className={`vj-punto es-${j.color}`} />{j.nombre}<b>{j.pos >= META ? "Templo · 终点" : j.pos}</b></li>)}</ol>}
       <p className="vj-final__datos">

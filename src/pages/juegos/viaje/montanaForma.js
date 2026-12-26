@@ -9,6 +9,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { azar, oro, textura } from "../tablero/materiales.js";
 import { sembrar } from "./naturaleza.js";
 import { GLSL_LAVA, materialPiedra, relieve, uvPiedra } from "./piedra.js";
+import { bloquesIsla, materialBloques } from "./isla.js";
 import { ESPECIALES, META, MUNDOS } from "../viajeLogica.js";
 
 export const TAU = Math.PI * 2;
@@ -154,7 +155,7 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     x.fillStyle = "#e2e2d6"; x.fillRect(0, 0, w, h); const z = azar(31); x.lineCap = "round";
     for (let i = 0; i < 5200; i++) { const a = z() * w, b = z() * h, l = 7 + z() * 15, q = z(); x.strokeStyle = q < 0.4 ? `rgba(70,110,40,${0.1 + z() * 0.2})` : q < 0.8 ? `rgba(255,255,205,${0.12 + z() * 0.25})` : `rgba(150,190,90,${0.2 + z() * 0.2})`; x.lineWidth = 1.2 + z() * 2.2; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + (z() - 0.5) * 7, b - l * 0.6, a + (z() - 0.5) * 14, b - l); x.stroke(); }
   }, { repetir: 1 });
-  const mPrado = new MeshStandardMaterial({ ...vc, map: pasto, roughness: 0.95, envMapIntensity: 0.4 });
+  const mPrado = new MeshStandardMaterial({ ...vc, map: pasto, color: "#b9c79a", roughness: 0.95, envMapIntensity: 0.3 });
   const brisa = { value: 0 }, mRoca = materialPiedra(brisa, mapaRoca, muro), mPieza = new MeshStandardMaterial({ ...vc, roughness: 0.55, envMapIntensity: 0.7 });
   const pon = (g, m, sombra = true) => { const o = new Mesh(g, m); o.castShadow = sombra; o.receiveShadow = true; mundo.add(o); return o; };
   const n = movil ? 300 : 430, blanco = new Color("#fff");
@@ -193,14 +194,16 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   pon(new TubeGeometry(new CatmullRomCurve3(borde), n * 2, 0.042, 8), mFilete);
   // Prado de abajo y su roca, flotando sobre las nubes
   const orilla = (a) => 8.3 + MAS + ruido((a / TAU) * 14, 3, 14) * 1 + ruido((a / TAU) * 37, 8, 37) * 0.45;
-  pon(manto(180, 6, (u, v) => { const a = u * TAU, q = ruido((a / TAU) * 40, v * 9, 40); return { p: P(a, orilla(a) * (0.45 + 0.55 * v), -0.05 + q * 0.09 - v ** 6 * 0.2), c: c1.lerpColors(TONOS.hierba, TONOS.prado, q).clone(), u: [Math.cos(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3, Math.sin(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3] }; }), mPrado, false);
-  pon(manto(180, 8, (u, v) => { const a = u * TAU, q = roca(a, -0.2 - v * 4.4), R = orilla(a) * (1 - v ** 0.8 * 0.72) + (q - 0.5) * 1.1 * Math.sin(Math.PI * v); return { p: P(a, R, -0.2 - v * 4.4), c: tonoRoca(1 - v * 0.7, q).clone(), u: uvPiedra((a - FI0) / TAU, -0.2 - v * 4.4), w: 2 }; }), mRoca, false);
+  // El prado dobla por el borde y cuelga sobre la piedra en mechones desiguales
+  pon(manto(260, 12, (u, v) => { const a = u * TAU, q = ruido((a / TAU) * 40, v * 9, 40), llano = Math.min(1, v / 0.72), c = Math.max(0, (v - 0.72) / 0.28), R = orilla(a) * (0.45 + 0.55 * llano) + 0.2 * Math.sin(Math.min(1, c * 1.6) * Math.PI / 2), cuelga = 0.2 + 0.5 * ruido((a / TAU) * 74, 5, 74) ** 2 + 0.22 * ruido((a / TAU) * 190, 2, 190); return { p: P(a, R, -0.05 + q * 0.09 * (1 - c) - c ** 1.5 * cuelga), c: c1.lerpColors(TONOS.hierba, TONOS.prado, q).multiplyScalar(1 - c * 0.42).clone(), u: [Math.cos(a) * R * 0.3 + c * 0.13, Math.sin(a) * R * 0.3 + c * 0.13] }; }), mPrado, false);
+  const CAUCES = [FI0, FI0 + 2.3, FI0 - 1.9]; // por dónde cae el agua al vacío: el del centro nace en el charco de la cascada
+  pon(bloquesIsla(orilla, CAUCES), materialBloques(mapaRoca), false);
   // Hierba de verdad: miles de briznas en una sola pieza, mecidas por el viento
   const brizna = new PlaneGeometry(0.032, 1, 1, 3).translate(0, 0.5, 0), bp = brizna.attributes.position;
   for (let i = 0; i < bp.count; i++) { const v = bp.getY(i); bp.setX(i, bp.getX(i) * (1 - v * 0.92)); bp.setZ(i, v * v * 0.22); }
   const hierba = new InstancedMesh(brizna, new MeshLambertMaterial({ side: DoubleSide }), movil ? 6500 : 17000), rh = azar(41), hm = new Matrix4(), hq = new Quaternion(), he = new Euler(), hv = new Vector3(), hs = new Vector3(); let nh = 0;
   while (nh < hierba.count) {
-    const a = rh() * TAU, frente = ((FI0 - a) % TAU + TAU) % TAU < 1.1, R = (frente ? 6.05 : 7.02) + MAS + rh() ** 0.8 * 2.4; if (R > orilla(a) - 0.16) continue;
+    const a = rh() * TAU, frente = ((FI0 - a) % TAU + TAU) % TAU < 1.1, R = (frente ? 6.05 : 7.02) + MAS + rh() ** 0.8 * 2.4; if (R > orilla(a) - 0.16 || Math.abs(Math.atan2(Math.sin(a - FI0), Math.cos(a - FI0))) < 0.115) continue; // el arroyo
     const mata = ruido((a / TAU) * 60, R * 2.2, 60), h = 0.05 + mata * 0.15 + rh() * 0.06; hm.compose(P(a, R, -0.04, hv), hq.setFromEuler(he.set((rh() - 0.5) * 0.5, rh() * TAU, (rh() - 0.5) * 0.5)), hs.set(0.8 + rh() * 0.5, h, 0.6)); hierba.setMatrixAt(nh, hm);
     hierba.setColorAt(nh++, c1.set("#56803a").lerp(TONOS.hierba, rh() * 0.8).offsetHSL((rh() - 0.5) * 0.03, 0, (mata - 0.5) * 0.08));
   }
@@ -301,6 +304,15 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const charcos = SALTOS.map(([s, f]) => { const g = giroDe(s) + 0.0001, c = P(FI0 + g, (s ? radioDe(g) - ANCHO + 0.36 : 6.12 + MAS), altoDe(g) + 0.035, new Vector3()), d = new CircleGeometry(0.62, 40).rotateX(-Math.PI / 2).rotateY(FI0 + g + Math.PI / 2).translate(c.x, c.y, c.z); d.setAttribute("aF", new Float32BufferAttribute(new Float32Array(d.attributes.position.count).fill(f), 1)); return d; });
   pon(mergeGeometries(charcos), new ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { brisa }, vertexShader: "attribute float aF; varying float f; varying vec2 v; void main(){ v = uv * 2. - 1.; f = aF; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
     fragmentShader: `varying vec2 v; varying float f; uniform float brisa; ${GLSL_LAVA} void main(){ float r = length(v * vec2(1., 1.25)), a = atan(v.y, v.x), n = vn(vec2(a * 3., r * 4. - brisa * 1.6)) * .5 + vn(v * 7. + brisa * .5) * .5, on = pow(.5 + .5 * sin(r * 17. - brisa * 5. + n * 2.5), 3.), k = (1. - smoothstep(.45, 1., r)) * (.35 + .75 * n) + on * (1. - smoothstep(.55, 1., r)) * .5; vec3 agua = mix(vec3(.55, .84, .95), vec3(1.), smoothstep(.4, .8, k)); gl_FragColor = vec4(mix(agua, lava(clamp(k * 1.15, 0., 1.)) * 1.1, f), clamp(k * 1.25, 0., .92)); \n#include <colorspace_fragment>\n}` }), false).renderOrder = 1;
+  // Del charco al borde y, desde ahí, al vacío: v va de 1 (arriba) a 0 (abajo, donde se deshace)
+  const alVacio = (a0, ancho, desde) => manto(10, 40, (u, v) => { const k = 1 - v, a = a0 + (u - 0.5) * ancho, R1 = orilla(a) + 0.24, llano = desde ? 0.26 : 0.04, t = Math.max(0, (k - llano) / (1 - llano)), x = desde ? mezcla(desde, R1, Math.min(1, k / llano)) : R1 - 0.2 * Math.max(0, 1 - k / llano); return { p: P(a, x + 0.42 * Math.sqrt(t), (desde ? 0.07 : 0) - 0.05 * Math.min(1, k / llano) - t * 0.35 - t * t * 5.2), c: blanco, u: [u, v] }; });
+  pon(mergeGeometries([alVacio(CAUCES[0], 0.2, 6.3 + MAS), alVacio(CAUCES[1], 0.13), alVacio(CAUCES[2], 0.1)]), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { brisa }, vertexShader: "varying vec2 v; varying vec3 q; void main(){ v = uv; q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: `varying vec2 v; varying vec3 q; uniform float brisa; ${GLSL_LAVA} void main(){
+      float k = 1. - v.y, cae = smoothstep(-.12, -.7, q.y), x = v.x * 2. - 1., vel = brisa * mix(.8, 2.6, cae); vec2 p = vec2(x * 2.6, k * 9. - vel);
+      float o = vn(p * vec2(1., 1.2) + vn(p * .8) * 1.4) * .6 + vn(p * vec2(2.4, 2.6) + 7.) * .4, hilo = vn(vec2(x * 11., k * 5. - vel * .7)) * .6 + vn(vec2(x * 27., k * 9. - vel)) * .4;
+      float orilla = .80 + .2 * vn(vec2(k * 26. - vel * .35, step(0., x) * 9.)), a = 1. - smoothstep(orilla - .16, orilla, abs(x)), esp = mix(smoothstep(.60, .74, o) * .8 + smoothstep(orilla - .34, orilla - .08, abs(x)) * .7, smoothstep(.34, .72, hilo), cae);
+      vec3 c = mix(mix(vec3(.10, .46, .58), vec3(.42, .80, .88), smoothstep(.25, .65, o)), mix(vec3(.50, .74, .90), vec3(.70, .88, .97), hilo), cae); c = mix(c, vec3(.96, .99, 1.), clamp(esp, 0., 1.) * .85);
+      gl_FragColor = vec4(c, a * mix(.88, .55 + .45 * hilo, cae) * smoothstep(0., .5, v.y) * smoothstep(0., .02, k)); }` }), false).renderOrder = 1;
   const cascada = pon(mergeGeometries([caida(0), caida(giroDe(19)), caida(giroDe(25))]), new MeshStandardMaterial({ map: agua, transparent: true, depthWrite: false, side: DoubleSide, emissive: "#9fd8ff", emissiveMap: agua, emissiveIntensity: 0.5, roughness: 0.3 }), false);
   // Dos velos de agua a distinta velocidad y espuma en los hilos más densos
   cascada.material.onBeforeCompile = (s) => { s.uniforms.brisa = brisa; s.vertexShader = `varying float vAlto;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vAlto = uv.y;")}`; s.fragmentShader = `uniform float brisa; varying float vAlto;\n${s.fragmentShader.replace("#include <map_fragment>", "vec4 aA = texture2D(map, vMapUv), aB = texture2D(map, vec2(vMapUv.x * .9 + .05, vAlto * .55 + brisa * .78)); float espuma = smoothstep(.35, 1., aA.a * aB.a * 1.6); diffuseColor = vec4(mix(vec3(.66, .86, .98), vec3(1.), espuma), clamp(aA.a * .55 + aB.a * .5 + espuma * .4 + smoothstep(.10, .0, vAlto) * .4, 0., .96) * smoothstep(1., .96, vAlto));")}`; };

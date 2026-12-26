@@ -87,7 +87,7 @@ export class Loto {
   mover(fi, t, dt, hora) {
     this.gana += ((this.meta || 0) - this.gana) * Math.min(1, dt * 1.5);
     const e = this.gana, n = Math.min(1, hora * 1.5), quiere = Math.max(0.5 + 0.28 * (this.m.altura || 0), e); this.abre += (quiere - this.abre) * (this.m.quieto ? 1 : Math.min(1, dt * 1.6)); this.abrirPetalos(this.abre);
-    const y = 1.05 + Math.sin(t * 0.8) * 0.07 + e * 0.85, // al florecer se eleva: el personaje queda debajo, a la vista
+    const y = 1.05 + Math.sin(t * 0.8) * 0.07 + e * 1.55, // al florecer se eleva: el personaje queda debajo, a la vista
        late = 0.92 + 0.08 * Math.sin(t * 1.4), centro = y + 0.75;
     this.flor.position.y = y; this.flor.rotation.y = t * 0.16; this.flor.scale.setScalar(1.3 * (1 + e * 0.12)); this.cara.rotation.y = fi + Math.PI / 2;
     this.mat.emissiveIntensity = 0.16 + n * 0.42 + e * 0.18; this.oro.emissiveIntensity = 0.45 + n * 0.5;

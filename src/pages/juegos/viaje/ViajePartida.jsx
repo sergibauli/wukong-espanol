@@ -10,7 +10,7 @@ import { MarcoPartida, BotonMarco, Dato, HojaPartida } from "../tablero/MarcoPar
 import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
 import { Cielo } from "./Cielo.jsx";
 import { FICHAS, HEROES, imagen, otroHeroe } from "./personajes.js";
-import { Pregunta, MonoPiensa, Final } from "./PanelViaje.jsx";
+import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { Duelo } from "./Duelo.jsx";
 import { Plana } from "./plana.js";
 import { TableroViaje } from "./TableroPlano.jsx";
@@ -27,7 +27,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const { playCorrect, playWrong, playWin, playLose, playClick, playSpell } = useSound();
   const sonido = React.useRef({}); sonido.current = { playCorrect, playWrong, playWin, playLose, playClick, playSpell };
   const [grupos, setGrupos] = React.useState(null);
-  const [lista, setLista] = React.useState(false), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false), [mirando, setMirando] = React.useState(false), mirada = React.useRef(null);
+  const [lista, setLista] = React.useState(false), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false), [detalle, setDetalle] = React.useState(false), [mirando, setMirando] = React.useState(false), mirada = React.useRef(null);
   const [, setTick] = React.useState(0), pintar = React.useCallback(() => setTick((t) => t + 1), []);
   const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null), tocable = React.useRef(0);
   const lienzo = React.useRef(null), cielo = React.useRef(null), zona = React.useRef(null), panel = React.useRef(null), via = React.useRef(null), cuenta = React.useRef(null), dado = React.useRef(null), cifra = React.useRef(null);
@@ -63,7 +63,9 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const z = zona.current?.getBoundingClientRect(), p = panel.current?.getBoundingClientRect(), v = via.current?.getBoundingClientRect();
     if (!z || !escena.current) return;
     const l = { arriba: v ? v.bottom - z.top : 0, abajo: 0, izq: 0, der: 0 };
-    if (p && p.height > 8) { if (p.left - z.left > z.width * 0.3) l.der = z.right - p.left; else l.abajo = z.bottom - p.top; }
+    const g = zona.current.querySelector(".vj-cumbre"); // final: el sitio libre queda entre el título y los botones
+    if (g) { l.arriba = g.querySelector("h2").getBoundingClientRect().bottom - z.top; l.abajo = z.bottom - g.querySelector(".vj-cumbre__pie").getBoundingClientRect().top; }
+    else if (p && p.height > 8) { if (p.left - z.left > z.width * 0.3) l.der = z.right - p.left; else l.abajo = z.bottom - p.top; }
     zona.current.style.setProperty("--der", `${l.der}px`); zona.current.style.setProperty("--abajo", `${l.abajo}px`);
     escena.current.ponerLibre(l);
   }, []);
@@ -348,7 +350,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const repaso = [], pergaminos = [];
     for (const j of humanos) { for (const r of j.repaso) if (!repaso.some((x) => x.es === r.es)) repaso.push(r); for (const r of j.pergaminos) if (!pergaminos.some((x) => x.es === r.es)) pergaminos.push(r); }
     s.final = { ganador: g, ganaHumano, contra: s.modo === "mono", aciertos, fallos, xp, nuevoRecord, subeNivel: premio?.levelUp, repaso, pergaminos, mejor: Math.max(...humanos.map((j) => j.mejor)), faltaron: META - Math.max(...humanos.map((j) => j.pos)) };
-    pintar();
+    setDetalle(false); pintar();
   };
 
   const nueva = React.useCallback(async () => {
@@ -401,8 +403,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   };
 
   const s = st.current, j = s?.jugadores[s.turno], yo = s && (s.modo === "mono" ? s.jugadores[0] : j), e = escena.current;
-  const hayPanel = !!(s && (s.pregunta || s.mono || s.final));
-  React.useLayoutEffect(medir, [hayPanel, !!s, medir]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hayPanel = !!(s && (s.pregunta || s.mono || (s.final && detalle)));
+  React.useLayoutEffect(medir, [hayPanel, !!s, !!s?.final, medir]); // eslint-disable-line react-hooks/exhaustive-deps
   const voz = s?.aviso ? s.aviso.es : s?.valor ? `${j.nombre}: ${s.valor}` : "";
 
   return (
@@ -411,7 +413,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       acciones={<BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setAyuda(true)}><HelpCircleIcon size={20} aria-hidden="true" /></BotonMarco>}>
       <div className={`vj-zona${lista ? " es-lista" : ""}${mirando ? " es-mirando" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
         <Cielo ref={cielo} />
-        {!lista && <div className="vj-espera"><img src="./juegos/viaje/montana.webp" alt="" /><p>Subiendo al valle… <span>正在进山……</span></p></div>}
+        {!lista && <div className="vj-espera"><img src="./juegos/viaje/portada-movil.webp" alt="" /><p>Subiendo al valle… <span>正在进山……</span></p></div>}
         <div className="vj-escena" {...escenaToques}>
           {plana ? s && <Plano e={e} turno={s.turno} /> : <canvas ref={lienzo} aria-hidden="true" />}
         </div>
@@ -433,8 +435,9 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         <div className={`vj-panel${hayPanel ? " es-abierto" : ""}${s?.final ? " es-final" : ""}`} ref={panel}>
           {s?.pregunta && <Pregunta key={`${s.pregunta.p.clave}${s.pregunta.vuelta}`} onPista={pedirPista} q={s.pregunta} varios={s.modo === "varios"} onResponder={responder} onSeguir={() => cerrar()} onTirar={s.dado === "espera" ? () => lanzar() : null} />}
           {!s?.pregunta && s?.mono && !s.final && <MonoPiensa mono={s.mono} color={s.jugadores.find((j) => j.cpu)?.color} />}
-          {s?.final && <Final f={s.final} jugadores={s.jugadores} onOtra={nueva} onUnidad={alCambiarUnidad} onSalir={alSalir} />}
+          {s?.final && detalle && <Final f={s.final} jugadores={s.jugadores} onCerrar={() => setDetalle(false)} onOtra={nueva} onUnidad={alCambiarUnidad} onSalir={alSalir} />}
         </div>
+        {s?.final && !detalle && <Cumbre f={s.final} onOtra={nueva} onDetalle={() => { playClick(); setDetalle(true); }} />}
         <p className="vj-voz" role="status">{voz}</p>
       </div>
       {ayuda && <Reglas alCerrar={() => setAyuda(false)} />}

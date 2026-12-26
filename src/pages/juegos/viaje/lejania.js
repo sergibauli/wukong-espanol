@@ -25,7 +25,7 @@ void main(){
   vec4 h = texture2D(mapa, vU); if (h.a < .02) discard;
   paleta(); vec2 s = vS / vD * .5 + .5; float noche = mundo.w, pie = vPie < 0. ? 1. : smoothstep(.02, .22, fract(vU.y * 2.));
   vec3 c = h.rgb * mix(vec3(1.), luz, .15 + .55 * mundo.z + .45 * noche) * (1. - noche * .38 - mundo.z * .12); c += chispa * h.rgb * .6;
-  float lejos = 1. - exp(-max(0., vD - 16.) / 58.); c = mix(c, mix(medio, bajo, .45), lejos * .72);
+  float lejos = 1. - exp(-max(0., vD - 16.) / 58.); c = mix(c, mix(medio, bajo, .45), lejos * .5); c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.08); c = clamp(c, 0., 1.); c = mix(c, c * c * (3. - 2. * c), .35); // como las láminas del dueño: menos velo y más contraste
   for (int k = 0; k < 4; k++) { float D = distancia(k); vec2 q = capa(k, s); c = mix(c, colorNube(k, q.x), q.y * (k == 3 ? 1. : smoothstep(D - 7., D + 5., vD))); }
   gl_FragColor = vec4(c, h.a * pie);
 }` });
