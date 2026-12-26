@@ -102,15 +102,20 @@ elif PLANO == 'islas':  # las siete islas del mapa de sonidos en un mar de nubes
     q = next(f'{WEB}/public/fuentes/{f}' for f in sorted(os.listdir(f'{WEB}/public/fuentes')) if 'nbounded' in f and f.endswith('.woff2') and 'ext' not in f); tf = f'{TMP}/silabas.ttf'; F = TTFont(q); F.flavor = None
     if 'fvar' in F: F = instancer.instantiateVariableFont(F, {'wght': 800})
     F.save(tf); fu = bpy.data.fonts.load(tf); D_, M_ = bpy.data, N_['mate']; srgb = N_['srgb']
-    oroL = M_('oroL', lambda m: N_['pr'](m, Base_Color=srgb('#ffc648'), Metallic=1, Roughness=.16, Emission_Color=srgb('#ff9a1e'), Emission_Strength=.55)); rojL = M_('rojL', lambda m: N_['pr'](m, Base_Color=srgb('#d4101f'), Roughness=.16, Coat_Weight=1, Emission_Color=srgb('#ff2a1a'), Emission_Strength=.5)); onda = M_('onda', lambda m: m.n('Emission', i={0: srgb('#ffd27a'), 1: 5.}).outputs[0])
-    ISLAS = [('vocales', 'a e i o u', (0, 24, 14.5), 1.55, .1), ('labios', 'ba pe vi fo', (-9, 14, 6.6), 1.35, .75), ('bambu', 'ta de si cho', (9, 13, 6.8), 1.35, .95), ('trueno', 'ra rre rri rro', (-6.6, 4, -.2), 1.15, 1.45), ('campana', 'ma ne ñi ño', (6.6, 3, 0), 1.15, 1.65), ('montana', 'ca gue ji go', (-4.3, -7, -6.2), .84, 2.2), ('linterna', 'la lle yi lo', (4.3, -7.6, -6.2), .84, 2.4)]; LT = []
+    def joya(n, col):  # frente de esmalte y canto de oro: decide la cara según su normal
+        def f(m):
+            z = m.n('SeparateXYZ', i={0: m.n('TexCoord').outputs['Normal']}).outputs[2]; k = m.n('MapRange', i={0: z, 1: .93, 2: .97, 3: 0, 4: 1}).outputs[0]
+            return m.n('MixShader', i={0: k, 1: N_['pr'](m, Base_Color=srgb('#ffbe3a'), Metallic=1, Roughness=.2, Emission_Color=srgb('#ff9a10'), Emission_Strength=.18), 2: N_['pr'](m, Base_Color=srgb(col), Roughness=.22, Coat_Weight=1, Emission_Color=srgb(col), Emission_Strength=.35)}).outputs[0]
+        return M_(n, f)
+    oroL = joya('jadeL', '#00795a'); rojL = joya('rojL', '#d8071a'); onda = M_('onda', lambda m: m.n('Emission', i={0: srgb('#ffd27a'), 1: 5.}).outputs[0])
+    ISLAS = [('vocales', 'a e i o u', (0, 24, 15.4), 1.6, .1), ('labios', 'ba', (-9, 14, 6.6), 1.35, 2.5), ('bambu', 'ta', (9, 13, 6.8), 1.35, 2.6), ('trueno', 'ra rre rri rro', (-6.6, 4, -.2), 1.15, 1.6), ('campana', 'ño', (6.6, 3, 0), 1.15, 2.7), ('montana', 'ca', (-4.5, -7, -6.6), .9, 2.8), ('linterna', 'lla', (4.5, -7.6, -6.6), .9, 2.9)]; LT = []
     def vacio(p, e=1): o = D_.objects.new('nudo', None); s.collection.objects.link(o); o.location = p; o.scale = (e,)*3; return o
     for k, (n, L, p, e, T0) in enumerate(ISLAS):
         a = set(D_.objects); N_['isla'](k+2); N_['objeto'](n); nu = vacio(p, e)
         for o in [o for o in D_.objects if o not in a and o is not nu]: o.parent = nu
         L = L.split(); FI = []
         for j, c in enumerate(L):
-            t = D_.curves.new('t', 'FONT'); t.body = c; t.font = fu; t.size = 2.0 if len(c) < 3 else 1.6; t.extrude = .24; t.bevel_depth = .06; t.bevel_resolution = 3; t.align_x = t.align_y = 'CENTER'; t.materials.append(oroL if (j+k) % 2 else rojL); o = D_.objects.new('t', t); s.collection.objects.link(o); FI.append(o)
+            t = D_.curves.new('t', 'FONT'); t.body = c; t.font = fu; t.size = 2.7 if len(c) < 3 else 2.05; t.extrude = .3; t.bevel_depth = .1; t.bevel_resolution = 3; t.align_x = t.align_y = 'CENTER'; t.materials.append(oroL if (j+k) % 2 else rojL); o = D_.objects.new('t', t); s.collection.objects.link(o); FI.append(o)
         an = N_['toro']((0, 0, 0), 1, .008, onda, (0, 0, 0)); l = D_.lights.new('l', 'POINT'); l.color = (1, .62, .25); l.shadow_soft_size = .6; lo = D_.objects.new('l', l); s.collection.objects.link(lo); lo.location = Vector(p)+Vector((0, -2.6*e, 2.6*e)); LT.append((nu, Vector(p), e, T0, FI, an, l, k))
     MB = []; no = N_['noise']; random.seed(6)  # nubes de algodón: esferas con relieve de ruido, no bolas lisas
     for q in range(6):
@@ -118,19 +123,23 @@ elif PLANO == 'islas':  # las siete islas del mapa de sonidos en un mar de nubes
         for a in range(nv+1):
             for b in range(nu_): d = Vector((math.sin(a/nv*PI)*math.cos(b/nu_*2*PI), math.sin(a/nv*PI)*math.sin(b/nu_*2*PI), math.cos(a/nv*PI))); e = d*1.5+Vector((q*9.1, 3, 7)); V.append(d*(1+.34*abs(no.noise(e*1.3))+.2*abs(no.noise(e*2.9))+.1*abs(no.noise(e*6))))
         FA = [(a*nu_+b, (a+1)*nu_+b, (a+1)*nu_+(b+1) % nu_, a*nu_+(b+1) % nu_) for a in range(nv) for b in range(nu_)]; m_ = D_.meshes.new('nube'); m_.from_pydata(V, [], FA); [setattr(f, 'use_smooth', True) for f in m_.polygons]; m_.materials.append(N_['nube_']); MB.append(m_)
-    for i in range(190):
-        x, y, z = random.uniform(-42, 42), random.uniform(-24, 80), random.uniform(-15, -12.5)
+    for i in range(260):
+        x, y, z = random.uniform(-42, 42), random.uniform(-24, 80), random.uniform(-19, -16)
         for j in range(4): o = D_.objects.new('nube', random.choice(MB)); s.collection.objects.link(o); k = random.uniform(1.5, 3.4); o.location = (x+random.uniform(-4, 4), y+random.uniform(-2, 2), z+random.uniform(0, 1.6)); o.scale = (k*1.5, k*1.1, k*.75); o.rotation_euler = (0, 0, random.uniform(0, 6))
-    for x, y, r_, h, sd in ((-19, 40, 4, 26, 3), (17, 46, 4.5, 31, 5), (-31, 58, 6, 36, 8), (30, 62, 6, 40, 11), (-9, 66, 5, 27, 14), (8, 74, 6, 33, 17)): N_['aguja'](x, y, r_, h, sd, base=-14, det=.8, arb=0)
-    cielo('#ff9d5a', '#ffd08a', '#2f86d8', 1.25); [D_.objects.remove(o) for o in list(D_.objects) if o.type == 'CAMERA']; cam = camara(24); cam.c.clip_end = 900; cam.c.lens *= .6
-    K = [(0, 1.6, 9, 17.2, 0, 24, 18.6), (.8, -1.4, -7, 15.2, -.2, 20, 14.4), (1.7, 1.2, -20, 12, 0, 12, 7.2), (2.6, -.6, -29, 9.6, 0, 5, 3.2), (3.9, 0, -34.5, 9.2, 0, 3, 2.9)]
+    antes = set(D_.objects)
+    for x, y, r_, h, sd in ((-34, 70, 6, 34, 3), (30, 84, 7, 42, 5), (-16, 104, 7, 40, 8), (52, 78, 7, 34, 11), (-58, 92, 8, 44, 14)): N_['aguja'](x, y, r_, h, sd, base=-20, det=.8, arb=0)
+    leja = M_('leja', lambda m: m.n('MixShader', i={0: .62, 1: N_['pr'](m, Base_Color=srgb('#5f8f7a'), Roughness=.9), 2: m.n('Emission', i={0: srgb('#a9d3ee'), 1: .9}).outputs[0]}).outputs[0])
+    for o in D_.objects:
+        if o not in antes and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(leja)
+    cielo('#ffe9c4', '#bfe4fb', '#2a86e0', 1.0); [D_.objects.remove(o) for o in list(D_.objects) if o.type == 'CAMERA']; cam = camara(24); cam.c.clip_end = 900; cam.c.lens *= .97
+    K = [(0, 2.2, 3, 17.5, 0, 24, 17.6), (.6, .8, -2.5, 18, 0, 24, 18.2), (1.15, -.4, -4.5, 17.4, -.4, 22, 17.4), (1.65, -4.2, -15, 4.8, -6.6, 4, 3.4), (2.45, -6.6, -17.5, 4.2, -6.6, 4, 3.3), (3.2, -.4, -34, 9, 0, 3, 4.6), (3.9, 0, -36, 9.4, 0, 3, 4.8)]
     def anima(t):
-        x, y, z, hx, hy, hz = curva(K, t); cam((x, y, z), (hx, hy, hz), math.radians(6)*math.sin(t*1.7)*(1-tr(t, 2.2, 3.3))); R_ = s.camera.rotation_euler.copy()
+        x, y, z, hx, hy, hz = curva(K, t); cam((x, y, z), (hx, hy, hz), math.radians(6)*math.sin(t*1.7)*(1-tr(t, 2.2, 3.1))*.5); R_ = s.camera.rotation_euler.copy()
         for nu, p, e, T0, FI, an, l, k in LT:
-            u = t-T0; nu.location = p+Vector((0, 0, .16*math.sin(t*1.4+k*1.3))); nu.rotation_euler = (0, 0, .10*math.sin(t*.9+k)); w = tr(u, 0, .55); an.location = p+Vector((0, 0, .7*e)); an.scale = (max(.001, e*(1+4*suave(w))) if 0 < u < .55 else .001,)*2+(max(.001, e*3*(1-w)) if 0 < u < .55 else .001,); l.energy = 260*e*e*(.5*lim(u*5)+3.5*max(0, 1-u/.5)*(u > 0))
+            u = t-T0; nu.location = p+Vector((0, 0, .16*math.sin(t*1.4+k*1.3))); nu.rotation_euler = (0, 0, .10*math.sin(t*.9+k)); w = tr(u, 0, .55); an.location = p+Vector((0, 0, .7*e)); an.scale = (max(.001, e*(1+4*suave(w))) if 0 < u < .55 else .001,)*2+(max(.001, e*3*(1-w)) if 0 < u < .55 else .001,); l.energy = 300*e*e*(.4*lim(u*5)+3.5*max(0, 1-u/.5)*(u > 0))
             for j, o in enumerate(FI):  # brotan del centro, se pasan de largo y quedan girando en corona
-                q = lim((u-j*.07)/.55); m = 0 if q <= 0 else 1+2.7*(q-1)**3+1.7*(q-1)**2; n_ = len(FI); a = PI*(.5+(.74 if n_ > 4 else .70)*(.5-j/(n_-1))); Rr = 4.15*e*m; o.location = p+Vector((Rr*math.cos(a), -1.5*e*m, e*(1.7+.12*math.sin(t*2.2+j*1.1+k))+Rr*math.sin(a))); c = max(.001, e*m if q > 0 else 0); o.scale = (c,)*3; o.rotation_euler = R_; o.rotation_euler.rotate_axis('Y', (1-q)**2*7+.22*math.sin(t*1.8+j+k))
-    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.use_denoising = True; rueda(anima, .55, 'AgX - Punchy'); sys.stdout.flush(); os._exit(0)
+                q = lim((u-j*.07)/.55); m = 0 if q <= 0 else 1+2.7*(q-1)**3+1.7*(q-1)**2; n_ = len(FI); a = PI*(.5+(.74 if n_ > 4 else .66)*(.5-j/(n_-1))) if n_ > 1 else PI/2; m *= 1 if k != 3 or j == 3 else 1-suave(tr(t, 2.5, 2.85)); a = mezcla(a, PI/2, suave(tr(t, 2.55, 2.95))) if k == 3 and j == 3 else a; gr = 1.25 if n_ == 1 else 1; Rr = 4.6*e*m; o.location = p+Vector((Rr*math.cos(a), -1.5*e*m, e*(1.7+.12*math.sin(t*2.2+j*1.1+k))+Rr*math.sin(a))); c = max(.001, e*m*gr if q > 0 else 0); o.scale = (c,)*3; o.rotation_euler = R_; o.rotation_euler.rotate_axis('Y', (1-q)**2*7+.22*math.sin(t*1.8+j+k))
+    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.use_denoising = True; s.view_settings.view_transform = 'Standard'; rueda(anima, -.35, 'None'); sys.stdout.flush(); os._exit(0)
 elif PLANO in ('lago', 'feria', 'mundos'):  # los escenarios de la unidad y de la ruleta, por dentro: se montan con su propio código y aquí solo se mueve la cámara
     sys.path[:0] = [f'{WEB}/scripts/juegos-arte', f'{WEB}/scripts/lago-arte']; sys.argv = [sys.argv[0], TMP, 'A1-alto']
     D_ = bpy.data; vivas = lambda m: [n for n in m.node_tree.nodes if n.type == 'EMISSION' and n.name.startswith('viva')]
