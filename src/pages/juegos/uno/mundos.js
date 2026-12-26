@@ -2,6 +2,7 @@
 // dos pinturas (la de ahora y la que llega), cada una con su mapa (R profundidad · G lava o agua · B lo que se mece).
 // El mundo nuevo se abre en círculo desde el punto donde cae la carta. Las partículas viven en la tarjeta gráfica.
 // Arte: scripts/juegos-arte/cuatro_mundos.py + publicar-uno.py → public/juegos/uno/.
+import { PintorDragon } from "./dragon.js";
 const TIPO = { red: 0, green: 1, blue: 2, yellow: 3 };
 const LUZ = { red: [1, 0.55, 0.16], green: [0.82, 1, 0.45], blue: [0.55, 0.95, 1], yellow: [1, 0.86, 0.42] };
 const PARTICULAS = 64;
@@ -137,7 +138,10 @@ export class Mundos {
     this.cuadro = lista([-1, -1, 3, -1, -1, 3]);
     this.semillas = lista(Array.from({ length: PARTICULAS * 4 }, (_, i) => { const x = Math.sin((i + 1) * 78.233) * 43758.5453; return x - Math.floor(x); }));
     gl.enableVertexAttribArray(0);
+    this.pintor = null; // el del dragón, la primera vez que vuela
   }
+  /** El dragón (dragon.js) pasa por detrás de la mesa: x, y = dónde empieza el campo de juego dentro de este lienzo. */
+  conDragon(dragon, x = 0, y = 0) { this.dragon = dragon; this.origen = { x, y }; try { this.pintor ||= new PintorDragon(this.gl); } catch (e) { console.warn("UNO sin dragón:", e); } this.pedir(); }
   medir() {
     const p = this.canvas.parentElement, w = p.clientWidth, h = p.clientHeight;
     if (!w || !h) return;
@@ -197,7 +201,7 @@ export class Mundos {
     if (this.muerto || this.perdido || !this.actual) return;
     const dt = this.antes ? ahora - this.antes : 33;
     // En calma, 30 por segundo; al cambiar de mundo, todos los que dé la pantalla
-    if (!this.nuevo && !this.estalla && dt < 30) { this.pedir(); return; }
+    if (!this.nuevo && !this.estalla && !this.dragon?.activo && dt < 30) { this.pedir(); return; }
     this.antes = ahora;
     const s = Math.min(0.06, dt / 1000);
     this.t += s;
@@ -230,6 +234,7 @@ export class Mundos {
     gl.uniform1f(u.uTipo, TIPO[this.nuevo || this.actual]); gl.uniform1f(u.uPx, this.k); gl.uniform1f(u.uEstalla, this.estalla);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.semillas); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.POINTS, 0, PARTICULAS);
+    if (this.pintor && this.dragon?.calcular()) this.pintor.pintar(this.dragon, false, this.canvas.clientWidth, this.canvas.clientHeight, this.origen.x, this.origen.y);
   }
   destruir() {
     this.muerto = true;

@@ -5,7 +5,7 @@ import { Mundos, rutaMundo } from "./mundos.js";
 
 const quieto = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** ref → { ir(palo, desde, grande, dura), mirar(x, y) }. `inicial`: color con el que empieza. */
+/** ref → { ir(palo, desde, grande, dura), mirar(x, y), conDragon(dragon, x, y) }. `inicial`: color con el que empieza. */
 export const Mundo = React.forwardRef(function Mundo({ inicial, className = "" }, ref) {
   const lienzo = React.useRef(null), motor = React.useRef(null);
   const [plano, setPlano] = React.useState({ palo: inicial, previo: null, n: 0 });
@@ -26,6 +26,8 @@ export const Mundo = React.forwardRef(function Mundo({ inicial, className = "" }
       motor.current?.ir(palo, desde, grande, dura);
       setPlano((p) => (p.palo === palo ? p : { palo, previo: p.palo, n: p.n + 1, x: desde?.x, y: desde?.y }));
     },
+    lento: () => (motor.current?.escala ?? 0) < 0.8, // el equipo va justo (o no hay WebGL): nada de adornos de más
+    conDragon: (dragon, x, y) => motor.current?.conDragon(dragon, x, y),
     mirar: (x, y) => motor.current?.mirar(x, y),
   }), []);
   const alto = window.innerHeight > window.innerWidth * 1.05, foto = (k) => ({ backgroundImage: `url(${rutaMundo(k, alto)})` });
