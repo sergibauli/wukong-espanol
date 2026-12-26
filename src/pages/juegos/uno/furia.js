@@ -1,6 +1,7 @@
 // v39 · UNO · la furia de los cuatro mundos: capa transparente por delante de la mesa. Cada color golpea con su elemento
 // (rojo cometa de fuego, verde vendaval de hojas, azul ola, amarillo rayo) y al ganar estallan fuegos artificiales.
 // Un solo rectángulo de WebGL que únicamente trabaja mientras dura el efecto. Con «menos movimiento» no se crea.
+import { PintorDragon } from "./dragon.js";
 const TIPO = { red: 0, green: 1, blue: 2, yellow: 3 };
 const VERT = "attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }";
 const FRAG = `
@@ -74,7 +75,7 @@ void main() {
   vec3 c = 1. - exp(-max(s.rgb, 0.) * 2.1);
   float k = max(s.a, max(c.r, max(c.g, c.b)));
   // El mundo se apaga un instante y solo brilla el golpe
-  float o = uModo < .5 ? 0. : uModo < 1.5 ? .56 * smoothstep(0., .14, uE) * (1. - smoothstep(.8, 1.5, uE)) : uModo < 2.5 ? .42 * smoothstep(0., .15, uE) * (1. - smoothstep(.7, 1.5, uE)) : .62 * smoothstep(0., .5, uE) * (1. - smoothstep(4.4, 5.3, uE));
+  float o = uModo < .5 ? 0. : uModo < 1.5 ? .56 * smoothstep(0., .14, uE) * (1. - smoothstep(.8, 1.5, uE)) : uModo < 2.5 ? .42 * smoothstep(0., .15, uE) * (1. - smoothstep(.7, 1.5, uE)) : .34 * smoothstep(0., .5, uE) * (1. - smoothstep(4.4, 5.3, uE));
   vec3 no = uTipo < .5 ? vec3(.10, .015, .02) : uTipo < 1.5 ? vec3(.01, .07, .05) : uTipo < 2.5 ? vec3(.0, .03, .12) : vec3(.09, .04, .02); if (uModo > 2.5) no = vec3(.03, .02, .10);
   float r = k + o * (1. - k); gl_FragColor = vec4(min(c, vec3(k)) + no * o * (1. - k), r);
 }`;
@@ -88,24 +89,32 @@ export class Furia {
     for (const [tipo, txt] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(tipo); gl.shaderSource(s, txt); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || "furia"); gl.attachShader(p, s); }
     gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p); gl.useProgram(p);
     this.u = Object.fromEntries(["uRes", "uA", "uB", "uE", "uTipo", "uModo", "uR", "uT"].map((n) => [n, gl.getUniformLocation(p, n)]));
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    this.p = p; this.cuadro = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.cuadro); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     canvas.addEventListener("webglcontextlost", () => this.destruir());
   }
   /** Lanza un efecto: `modo` 0 estallido, 1 vuelo de `a` a `b`, 2 «¡UNO!», 3 fuegos. Puntos en px del lienzo; `radio`, en px. */
-  lanzar(modo, palo, a, b, radio) { this.ef = { modo, tipo: TIPO[palo] ?? 3, a, b: b || a, radio, e: 0 }; this.antes = 0; this.canvas.style.display = "block"; if (!this.raf) this.raf = requestAnimationFrame(this.latido); }
+  lanzar(modo, palo, a, b, radio) { this.ef = { modo, tipo: TIPO[palo] ?? 3, a, b: b || a, radio, e: 0 }; this.antes = 0; this.encender(); }
+  encender() { this.canvas.style.display = "block"; if (!this.raf) this.raf = requestAnimationFrame(this.latido); }
+  /** La mitad del dragón que pasa por delante de la mesa (dragon.js). */
+  conDragon(dragon) { this.dragon = dragon; try { this.pintor ||= new PintorDragon(this.gl); } catch (e) { console.warn("UNO sin dragón:", e); } this.antes = 0; this.encender(); }
   latido = (ahora) => {
-    this.raf = 0; const f = this.ef; if (!f || this.muerto) return;
-    const dt = this.antes ? (ahora - this.antes) / 1000 : 0; this.antes = ahora; f.e += Math.min(dt, 0.12); this.t += Math.min(dt, 0.12);
+    this.raf = 0; const f = this.ef, vuela = this.dragon?.activo; if ((!f && !vuela) || this.muerto) { this.canvas.style.display = "none"; return; }
+    const dt = this.antes ? (ahora - this.antes) / 1000 : 0; this.antes = ahora; if (f) f.e += Math.min(dt, 0.12); this.t += Math.min(dt, 0.12);
     if (dt > 0.045 && this.escala > 0.45 && ++this.lentos > 5) { this.escala -= 0.15; this.lentos = 0; } else if (dt < 0.03) this.lentos = 0;
-    if (f.e >= DURA[f.modo]) { this.ef = null; this.canvas.style.display = "none"; return; }
+    if (f && f.e >= DURA[f.modo]) this.ef = null;
     this.pintar(); this.raf = requestAnimationFrame(this.latido);
   };
   lentos = 0;
   pintar() {
-    const { gl, u, canvas: c, ef: f } = this, w = c.clientWidth, h = c.clientHeight, k = this.escala * Math.min(window.devicePixelRatio || 1, 1.5), W = Math.round(w * k), H = Math.round(h * k); if (!W || !H) return;
+    const { gl, u, canvas: c, ef: f } = this, w = c.clientWidth, h = c.clientHeight, k = f ? this.escala * Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2) /* el dragón solo pesa poco: nítido */, W = Math.round(w * k), H = Math.round(h * k); if (!W || !H) return;
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-    gl.viewport(0, 0, W, H); gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uA, f.a.x * k, (h - f.a.y) * k); gl.uniform2f(u.uB, f.b.x * k, (h - f.b.y) * k);
-    gl.uniform1f(u.uE, f.e); gl.uniform1f(u.uT, this.t); gl.uniform1f(u.uTipo, f.tipo); gl.uniform1f(u.uModo, f.modo); gl.uniform1f(u.uR, f.radio * k); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (f) {
+      gl.useProgram(this.p); gl.disable(gl.BLEND); gl.bindBuffer(gl.ARRAY_BUFFER, this.cuadro); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uA, f.a.x * k, (h - f.a.y) * k); gl.uniform2f(u.uB, f.b.x * k, (h - f.b.y) * k);
+      gl.uniform1f(u.uE, f.e); gl.uniform1f(u.uT, this.t); gl.uniform1f(u.uTipo, f.tipo); gl.uniform1f(u.uModo, f.modo); gl.uniform1f(u.uR, f.radio * k); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    if (this.pintor && this.dragon?.calcular()) this.pintor.pintar(this.dragon, true, w, h);
   }
   destruir() { this.muerto = true; cancelAnimationFrame(this.raf); this.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
 }

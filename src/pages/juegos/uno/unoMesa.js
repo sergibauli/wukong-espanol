@@ -94,9 +94,8 @@ export class MesaUno {
     ["yellow", "blue", "green", "red"].forEach((q, i) => {
       const s = new Group(), an = (i * Math.PI) / 2;
       s.position.set(Math.sin(an) * 2.02, -0.06, -Math.cos(an) * 2.02); s.rotation.y = -an;
-      const esmalte = laca(PALO[q].claro, { emissive: PALO[q].claro, emissiveIntensity: 0.1, roughness: 0.3 }), motivo = oro({ emissive: "#c98a20", emissiveIntensity: 0.25 });
-      pon(new CylinderGeometry(0.33, 0.35, 0.16, 40), esmalte, 0.02, s); toro(0.335, 0.032, 0.1, s);
-      const f = pon(this.motivo(q), motivo, 0.09, s); f.rotation.x = -Math.PI / 2; f.scale.set(0.52, 0.52, 0.6);
+      const esmalte = laca(PALO[q].claro, { emissive: PALO[q].claro, emissiveIntensity: 0.1, roughness: 0.3 }), tapa = textura(256, 256, (c, w) => dibujarSello(c, w, q)), motivo = laca("#ffffff", { map: tapa, emissive: "#ffffff", emissiveMap: tapa, roughness: 0.35, clearcoat: 0.5, envMapIntensity: 0.35 });
+      pon(new CylinderGeometry(0.33, 0.35, 0.16, 40), [esmalte, motivo, esmalte], 0.02, s).rotation.y = Math.PI / 2; toro(0.335, 0.032, 0.1, s);
       a.add(s); this.sellos[q] = { s, esmalte, motivo };
     });
     // Resplandor del mundo por debajo y aro del golpe
@@ -117,7 +116,7 @@ export class MesaUno {
     if (sen > 0 && gira < -0.01) gira += Math.PI * 2; if (sen < 0 && gira > 0.01) gira -= Math.PI * 2;
     if (reves && Math.abs(gira) < 1) gira -= Math.PI * 2;
     const a0 = this.matPlato.emissive.clone(), a1 = m.foco.color.clone(), a2 = this.luzBajo.material.color.clone();
-    const sello = (k) => { for (const q in this.sellos) { const x = this.sellos[q], v = q === color ? k : Math.min(1 - k, x.k || 0); x.k = v; x.s.position.y = -0.06 + 0.10 * v; x.s.scale.setScalar(1 + 0.24 * v); x.esmalte.emissiveIntensity = 0.06 + 0.75 * v; x.motivo.emissiveIntensity = 0.12 + 0.9 * v; } };
+    const sello = (k) => { for (const q in this.sellos) { const x = this.sellos[q], v = q === color ? k : Math.min(1 - k, x.k || 0); x.k = v; x.s.position.y = -0.06 + 0.10 * v; x.s.scale.setScalar(1 + 0.24 * v); x.esmalte.emissiveIntensity = 0.06 + 0.75 * v; x.motivo.emissiveIntensity = 0.16 + 0.5 * v; } };
     this.alCaer?.(color, desde ? this.d.descarte : null, grande);
     const poner = (t) => {
       if (n !== this.turnoOnda) return;
@@ -254,7 +253,7 @@ export class MesaUno {
       if (this.recolocar && !sale) { this.m.mover(p.malla, destino, { ms: 0 }); return p; }
       let retraso = capaMs, dura = ms, arco = alto;
       if (sale) {
-        retraso = reparto ? nuevas * 62 : (estado.suceso.tipo === "juega" ? 860 : 40) + nuevas * 150;
+        retraso = reparto ? nuevas * 62 : (estado.suceso.tipo === "juega" ? (estado.suceso.robadas > 2 && !this.m.quieto ? 1700 : 860) : 40) + nuevas * 150;
         nuevas++; dura = 460; arco = 1.1;
         if (!reparto && estado.suceso.tipo === "juega") { dura = 620; arco = 2.3; p.malla.rotation.y = -Math.PI * 2; } // cartas que te lanzan
         p.vuelaHasta = ahora + retraso + dura;
@@ -603,6 +602,14 @@ function grabado(c, w, tinta) {
 function dibujarPlato(c, w) {
   const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, "#4a1830"); g.addColorStop(0.7, "#2c0d20"); g.addColorStop(1, "#1a0714");
   c.fillStyle = g; c.fillRect(0, 0, w, w); grabado(c, w, "#c08a34");
+}
+/** Sello del anillo: esmalte hondo y el motivo del palo en marfil, para que se reconozca de lejos. */
+function dibujarSello(c, w, q) {
+  const o = w / 2, g = c.createRadialGradient(o, o * 0.7, 0, o, o, o); g.addColorStop(0, PALO[q].claro); g.addColorStop(1, PALO[q].hondo);
+  c.fillStyle = g; c.fillRect(0, 0, w, w);
+  c.strokeStyle = "rgba(255, 236, 190, .55)"; c.lineWidth = w * 0.014; c.beginPath(); c.arc(o, o, w * 0.41, 0, TAU); c.stroke();
+  c.shadowColor = "rgba(20, 4, 10, .6)"; c.shadowBlur = w * 0.03; c.shadowOffsetY = w * 0.014;
+  pintarMotivo(c, q, o, o, w * 0.27, "#fff3d2");
 }
 function dibujarBrillo(c, w) {
   c.fillStyle = "#000"; c.fillRect(0, 0, w, w);
