@@ -248,6 +248,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       if (antes + valor > META) await avisar(id, { sello: "回", tono: "laca", es: "Rebote: hay que llegar justo al 40", zh: "超过终点要反弹：必须正好走到40" }, 1300);
       if (j.pos === META) { s.ganador = j; return false; }
       if (j.pos >= MITAD && !s.nubes && !j.cpu) { s.nubes = true; e.romperNubes(j.id); sonido.current.playSpell?.(); await avisar(id, { sello: "云", tono: "nube", es: `¡Media montaña! ${s.modo === "varios" ? `${j.nombre} pasa` : "Pasas"} por encima de las nubes`, zh: "登山过半，云海之上！" }, 2300); }
+      const hito = !j.cpu && [30, 10].find((n) => j.pos >= n && j.pos < n + 9 && !(j.hitos ||= {})[n]);
+      if (hito) { j.hitos[hito] = true; e.despertar(j.id); sonido.current.playSpell?.(); await avisar(id, { sello: hito === 10 ? "登" : "巅", tono: "oro", es: hito === 10 ? "¡La montaña despierta! Ya llevas 10 casillas" : "¡La cima te llama! Quedan menos de 10", zh: hito === 10 ? "金光开路！已走过10格" : "山顶在望！只剩不到10格" }, 2500); }
       const extra = await resolverCasilla(id, j);
       if (extra === "dado") { ok = true; continue; }
       if (j.lleva) { j.lleva = false; e.colgar(); }

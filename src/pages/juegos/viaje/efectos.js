@@ -227,7 +227,7 @@ export function golpeDado(m, k = 1) {
   if (m.quieto) return;
   const g = m.gDado, pon = (mat, x, y, e, h = e) => { const o = new Sprite(mat); mat.depthTest = false; o.position.set(x, y, 0.2); o.scale.set(e, h, 1); o.renderOrder = 8; g.add(o); return o; };
   const an = pon(oroVivo(tex(m, "anillo")), 0, -0.45, 1, 0.4), br = pon(luz(m.tHalo, "#fff2c8"), 0, -0.35, 5 * k, 3 * k);
-  const l = Array.from({ length: Math.round(10 * k) }, (_, i) => { const o = pon(pinta(m.tNube, 0.95), 0, -0.6, 0.5); o.userData = { a: (i / (10 * k)) * TAU, v: azar(1.6, 2.6) * k, e: azar(0.7, 1.2) }; return o; }), ch = Array.from({ length: Math.round(22 * k) }, () => { const o = pon(luz(m.tHalo, Math.random() < 0.5 ? "#ffd15a" : "#ff8a3c"), 0, -0.4, azar(0.16, 0.34)); o.userData = { x: azar(-3.4, 3.4) * k, y: azar(1.4, 5) * k }; return o; });
+  const l = Array.from({ length: Math.round(6 * k) }, (_, i) => { const o = pon(pinta(m.tNube, 0.8), 0, -0.6, 0.5); o.userData = { a: (i / (6 * k)) * TAU, v: azar(1.6, 2.6) * k, e: azar(0.7, 1.2) }; return o; }), ch = Array.from({ length: Math.round(12 * k) }, () => { const o = pon(luz(m.tHalo, Math.random() < 0.5 ? "#ffd15a" : "#ff8a3c"), 0, -0.4, azar(0.16, 0.34)); o.userData = { x: azar(-3.4, 3.4) * k, y: azar(1.4, 5) * k }; return o; });
   m.mesa.paso(720, (t) => {
     const q = 1 - (1 - t) ** 3; an.scale.set(1 + q * 6.5 * k, (1 + q * 6.5 * k) * 0.36, 1); an.material.opacity = 1 - t; br.material.opacity = (1 - t) ** 3;
     for (const o of l) { const u = o.userData; o.position.set(Math.cos(u.a) * u.v * q, -0.6 + Math.sin(u.a) * u.v * 0.3 * q, 0.1); o.scale.set(u.e * (0.5 + q), u.e * 0.62 * (0.5 + q), 1); o.material.opacity = 0.95 * (1 - t); }

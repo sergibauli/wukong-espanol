@@ -47,8 +47,8 @@ export class Vida {
   /** `m`: la montaña. */
   constructor(m) {
     this.m = m; const mundo = m.mesa.mundo, k = m.movil ? 0.6 : 1;
-    this.hojas = new Lote(mundo, texHojas(), Math.round(90 * k), { marcos: 2 });
-    this.motas = new Lote(mundo, texLuz(), Math.round(56 * k), { aditivo: true });
+    this.hojas = new Lote(mundo, texHojas(), Math.round(30 * k), { marcos: 2 });
+    this.motas = new Lote(mundo, texLuz(), Math.round(34 * k), { aditivo: true });
     this.vuelan = Array.from({ length: this.hojas.n }, () => ({ nace: true, f: azar(0, 9), v: azar(0.35, 0.8), e: azar(0.11, 0.21) }));
     this.brillan = Array.from({ length: this.motas.n }, () => ({ nace: true, f: azar(0, 9), v: azar(0.5, 1.4), e: azar(0.1, 0.24) }));
     this.chispas = []; this.cohetes = [];
@@ -61,12 +61,12 @@ export class Vida {
     const lejos = caja / 4.2;
     this.vuelan.forEach((h, i) => {
       if (h.nace || h.y < T.y - caja || Math.abs(h.y - T.y) > caja * 1.6 || Math.hypot(h.x - T.x, h.z - T.z) > caja * 2) {
-        const a = azar(-1.5, 1.5) * caja, b = azar(-0.1, 0.55) * Math.min(c.d, 9); h.x = T.x + d[0] * a + cam[0] * b; h.z = T.z + d[1] * a + cam[1] * b; h.y = T.y + (h.nace ? azar(-1, 1) : azar(0.7, 1.2)) * caja; h.nace = false; h.vida = 0;
+        const a = azar(-1.5, 1.5) * caja, b = azar(-0.25, 0.32) * Math.min(c.d, 9); h.x = T.x + d[0] * a + cam[0] * b; h.z = T.z + d[1] * a + cam[1] * b; h.y = T.y + (h.nace ? azar(-1, 1) : azar(0.7, 1.2)) * caja; h.nace = false; h.vida = 0;
         h.hoja = Math.random() < lim((alto - 0.22) * 2.6) ? 1 : 0; h.col = (h.hoja ? OTONO : ROSAS)[Math.floor(Math.random() * 3)]; h.oculta = Math.random() < (alto - 0.6) * 1.6;
       }
       h.vida += dt; const viento = 0.55 + 0.35 * Math.sin(t * 0.35);
       h.x += (d[0] * viento + Math.sin(t * h.v + h.f) * 0.35) * dt * lejos; h.z += (d[1] * viento + Math.cos(t * h.v * 0.8 + h.f) * 0.35) * dt * lejos; h.y -= h.v * dt * lejos;
-      const e = h.e * (h.hoja ? 1.35 : 1) * (0.55 + 0.45 * lejos);
+      const e = h.e * (h.hoja ? 0.95 : 1) * (0.55 + 0.45 * lejos);
       this.hojas.poner(i, h.x, h.y, h.z, d, e * (0.35 + 0.65 * Math.abs(Math.cos(t * h.v * 2.6 + h.f))), e, t * h.v * 1.2 + h.f, h.col, h.oculta ? 0 : Math.min(1, h.vida * 2) * (1 - hora * 0.35), h.hoja);
     });
     this.hojas.listo();
@@ -84,7 +84,7 @@ export class Vida {
     // Grullas en V, dando la vuelta al valle
     for (let i = 0; i < 7; i++) { // cruzan el cielo por detrás de la montaña, subiendo y bajando con el aire
       const q = Math.ceil(i / 2), lado = i % 2 ? 1 : -1, en = (dt) => { const u = (t + dt) * 0.05 + 0.35, a = fi + 1.35 - (u - Math.floor(t * 0.05 + 0.35)) * 2.7 + q * 0.15; return P(a + Math.PI, 10.6 + lado * q * 0.95, T.y + caja * 0.4 + Math.sin((t + dt) * 0.4 + i * 0.6) * 0.35 + q * 0.1, dt ? this.rumbo : this.sitio2); };
-      const p = en(0); en(0.1).sub(p); this.ave.poner(i, p, this.rumbo, 0.22 + Math.sin(t * 0.4 + i) * 0.12, 0.95);
+      const p = en(0); en(0.1).sub(p); if (Math.floor(t * 0.05 + 0.35) % 2) p.y = -80; // una pasada sí y otra no this.ave.poner(i, p, this.rumbo, 0.22 + Math.sin(t * 0.4 + i) * 0.12, 0.95);
     }
     this.ave.listo(t);
     if (this.cielo) this.artificio(dt, d, cam, T, caja);

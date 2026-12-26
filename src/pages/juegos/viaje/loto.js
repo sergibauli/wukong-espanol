@@ -83,7 +83,8 @@ export class Loto {
     this.flor.position.y = y; this.flor.rotation.y = t * 0.16; this.flor.scale.setScalar(1.3 * (1 + e * 0.12)); this.cara.rotation.y = fi + Math.PI / 2;
     this.mat.emissiveIntensity = 0.16 + n * 0.42 + e * 0.18; this.oro.emissiveIntensity = 0.45 + n * 0.5;
     this.rayos.position.y = this.aro.position.y = centro + 0.15; this.rayos.rotation.z = t * 0.05; this.aro.rotation.z = -t * 0.035; const s = 1 + e * 0.3; this.rayos.scale.setScalar(s); this.aro.scale.setScalar(s);
-    this.aro.material.opacity = (0.3 + n * 0.36 + e * 0.24) * late; this.rayos.material.opacity = 0.2 + n * 0.3 + e * 0.3;
+    const cerca = Math.max(e, 0.16 + 0.84 * Math.max(0, Math.min(1, ((this.m.altura || 0) - 0.72) / 0.2))); // el halo se enciende al llegar arriba
+    this.aro.material.opacity = (0.3 + n * 0.36 + e * 0.24) * late * cerca; this.rayos.material.opacity = (0.2 + n * 0.3 + e * 0.3) * cerca;
     this.nucleo.position.y = centro - 0.1; this.nucleo.material.opacity = (0.12 + n * 0.22 + this.abre * 0.14) * late; this.haz.position.y = centro - 0.3; this.haz.material.opacity = (0.06 + n * 0.14 + e * 0.5) * late; this.haz.scale.x = 1.5 + e * 1.3;
     this.suelo.material.opacity = 0.2 + n * 0.35 + e * 0.2;
     const r = this.rollo, sale = Math.max(0, Math.min(1, e * 1.5 - 0.35)), lee = Math.max(0, Math.min(1, e * 2.6 - 1.4)); r.visible = sale > 0.01; r.position.y = y + 0.7 + sale * 1.35; r.rotation.y = fi + Math.PI / 2 + (1 - lee) * 6 * sale + Math.sin(t * 0.9) * 0.16; r.scale.setScalar(1.25 * sale + 0.001);

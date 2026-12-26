@@ -1,7 +1,7 @@
 // v39 · Viaje del Rey Mono · articulaciones de las ilustraciones. Cada figura es una malla fina que se deforma por zonas («huesos»):
 // pies que pisan por turnos, cabeza, orejas y cola con inercia, brazos y parpadeo. Medidas en fracción de la imagen recortada,
 // desde arriba a la izquierda: c centro de la zona, r hasta dónde llega, p punto sobre el que gira.
-import { Vector2, Vector4 } from "three";
+import { Vector2, Vector3, Vector4 } from "three";
 const N = 7;
 const mono = (o) => ({ paso: 0.72, gesto: 0.45, pieI: { c: [o.pi, 0.9], r: [0.14, 0.12], p: [o.pi + 0.04, 0.76] }, pieD: { c: [o.pd, 0.9], r: [0.14, 0.12], p: [o.pd - 0.04, 0.76] }, cabeza: { c: [0.5, 0.25], r: [0.62, 0.34], p: [0.5, o.cuello] }, cola: { c: o.cola, r: [0.15, 0.17], p: o.raiz }, brazo: { c: o.brazo, r: o.rb, p: o.hombro }, cara: { c: [(o.ojos[0][0] + o.ojos[1][0]) / 2, o.ojos[0][1] + 0.05], r: [0.26, 0.15] }, ojos: o.ojos, ro: [0.085, 0.092] });
 export const HUESOS = {
@@ -25,20 +25,25 @@ const FRAG = `
   vec2 uvM = vMapUv;
   for (int i = 0; i < 2; i++) { vec4 o = hOjo[i]; if (o.z <= 0. || hCierra <= 0.) continue; vec2 e = (uvM - o.xy) / o.zw; if (abs(e.x) < 1. && abs(e.y) < 1.) uvM.y = o.y + o.w * sign(e.y) * pow(abs(e.y), mix(1., .13, hCierra * (1. - smoothstep(.7, 1., abs(e.x))))); }
   diffuseColor *= texture2D(map, uvM);
+  // Volumen a partir de la silueta: borde encendido por el lado del sol o la luna y sombra suave por el otro
+  vec2 dL = vec2(hSol.x / hAs, hSol.y); float fino = 1. - texture2D(map, uvM + dL * .013).a, ancho = (2. - texture2D(map, uvM - dL * .045).a - texture2D(map, uvM - dL * .085).a) * .5;
+  diffuseColor.rgb *= 1. - ancho * .30 * (vec3(1.) - hBorde * .35); diffuseColor.rgb += hBorde * fino * .55;
 #endif`;
 
 /** Enchufa los huesos a un material con textura. Devuelve { figura(nombre, aspecto), mover(dt, estado) }. */
 export function articular(material) {
-  const u = { hAs: { value: 1 }, hA: { value: Array.from({ length: N }, () => new Vector4()) }, hB: { value: Array.from({ length: N }, () => new Vector4()) }, hO: { value: Array.from({ length: N }, () => new Vector2()) }, hOjo: { value: [new Vector4(), new Vector4()] }, hCierra: { value: 0 }, hResp: { value: 0 }, hAde: { value: 0.6 } };
+  const u = { hAs: { value: 1 }, hA: { value: Array.from({ length: N }, () => new Vector4()) }, hB: { value: Array.from({ length: N }, () => new Vector4()) }, hO: { value: Array.from({ length: N }, () => new Vector2()) }, hOjo: { value: [new Vector4(), new Vector4()] }, hCierra: { value: 0 }, hResp: { value: 0 }, hAde: { value: 0.6 }, hSol: { value: new Vector2(0.8, 0.6) }, hBorde: { value: new Vector3(1, 0.7, 0.35) } };
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = `uniform float hAs, hResp, hAde; uniform vec4 hA[${N}], hB[${N}]; uniform vec2 hO[${N}];\n${s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>${VERT}`).replace("#include <project_vertex>", "#include <project_vertex>\n  vec4 hP = projectionMatrix * (mvPosition + vec4(0., 0., hAde, 0.)); gl_Position.z = hP.z / hP.w * gl_Position.w;")}`;
-    s.fragmentShader = `uniform vec4 hOjo[2]; uniform float hCierra;\n${s.fragmentShader.replace("#include <map_fragment>", FRAG)}`;
+    s.fragmentShader = `uniform vec4 hOjo[2]; uniform float hCierra, hAs; uniform vec2 hSol; uniform vec3 hBorde;\n${s.fragmentShader.replace("#include <map_fragment>", FRAG)}`;
   };
   let def = null, sitio = {}, t = Math.random() * 9, guiño = 1 + Math.random() * 3, muelle = 0, impulso = 0, saluda = 0, prox = 4;
   return {
     /** Cuánto se adelanta en profundidad: así una rama de al lado no lo tapa. En el pozo, 0: el suelo sí. */
     adelanta(k) { u.hAde.value = k; },
+    /** Por dónde llega la luz (−1 izquierda … 1 derecha) y de qué color. */
+    alumbra(x, color) { u.hSol.value.set(x, 0.6); u.hBorde.value.set(color.r, color.g, color.b); },
     figura(nombre, aspecto) {
       def = HUESOS[nombre] || null; sitio = {}; u.hAs.value = aspecto; let i = 0;
       for (const a of u.hA.value) a.set(0, 0, 0, 0); for (const o of u.hOjo.value) o.set(0, 0, 0, 0); if (!def) return;
