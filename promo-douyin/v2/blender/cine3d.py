@@ -1,10 +1,10 @@
 # Planos de cine en 3D real (Blender/Cycles) con los modelos de la propia web: la torre de palabras, el telón del teatro y la puerta imperial.
-# Uso: WEB=/ruta/web/al/día python cine3d.py PLANO SALIDA [--de=0] [--a=N] [--paso=1] [--px=1080] [--m=12]     PLANO = torre | teatro | puerta | islas | lago | feria | mundos (--mundo=red|green|blue|yellow)   (30 fps)
+# Uso: WEB=/ruta/web/al/día python cine3d.py PLANO SALIDA [--de=0] [--a=N] [--paso=1] [--px=1080] [--m=12]     PLANO = torre | teatro | puerta | letras | islas | lago | feria | mundos (--mundo=red|green|blue|yellow)   (30 fps)
 # Necesita: pip install bpy fonttools brotli numpy pillow. WEB = copia de origin/main (usa sus scripts/*-arte y public/).
 import sys, os, math, random, json, time
 WEB = os.environ['WEB']; PLANO, FOTOS = sys.argv[1:3]; OP = dict((a[2:].split('=')+['1'])[:2] for a in sys.argv[3:]); PI = math.pi
 os.makedirs(FOTOS, exist_ok=True); TMP = os.path.join(FOTOS, '..', 'piezas'); os.makedirs(TMP, exist_ok=True); sys.argv = [sys.argv[0], TMP]
-PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165, lago=192, feria=112, mundos=18, islas=116)[PLANO]
+PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165, lago=192, feria=112, mundos=18, islas=116, letras=116)[PLANO]
 lim = lambda x, a=0., b=1.: min(b, max(a, x)); mezcla = lambda a, b, k: a+(b-a)*k; tr = lambda t, a, b: lim((t-a)/(b-a)); suave = lambda x: x*x*(3-2*x)
 def io(x): x = lim(x); return 4*x**3 if x < .5 else 1-(-2*x+2)**3/2
 def curva(K, t):  # puntos (segundo, valor…) unidos con Hermite: la cámara nunca se para en seco
@@ -96,6 +96,74 @@ if PLANO == 'torre':
         cam.c.dof.aperture_fstop = 1.5+q*14; cam.c.lens = 27; lam.location = c+Vector((1.5*math.cos(a)-1, 0, 4)); lam.rotation_euler = (m-lam.location).to_track_quat('-Z', 'Y').to_euler(); lam.data.energy = 700+2600*q
         for g, i, a0 in EJES: g.rotation_euler = (0, 0, a0+.95*(t-(T0+(i+.0)*(T1-T0)/VIS))); g.location.z = 1.12+.10*math.sin(t*3+i)
     rueda(anima, .55)
+elif PLANO == 'letras':  # el valle del eco al amanecer: letras colosales de jade y oro sobre picos de roca; la cámara vuela entre ellas hasta la X, que se enciende y suelta sus sílabas
+    f_ = f'{WEB}/scripts/valle-arte/valle.py'; sys.argv = [f_, 'x', '9', '16', '1', 'movil']; N_ = {'__file__': f_, '__name__': 'valle'}; exec(compile(open(f_).read(), f_, 'exec'), N_); s = bpy.context.scene
+    from fontTools.ttLib import TTFont; from fontTools.varLib import instancer
+    D_, M_, srgb, pr_, nieb = bpy.data, N_['mate'], N_['srgb'], N_['pr'], N_['niebla']; FU = {}
+    for n, w in (('cinzel', 900), ('source-serif-4', 800)):
+        F = TTFont(f'{WEB}/public/fuentes/{n}.woff2'); F.flavor = None
+        if 'fvar' in F: F = instancer.instantiateVariableFont(F, {a.axisTag: (min(w, a.maxValue) if a.axisTag == 'wght' else a.defaultValue) for a in F['fvar'].axes})
+        F.save(f'{TMP}/{n}.ttf'); FU[n] = D_.fonts.load(f'{TMP}/{n}.ttf')
+    oro = M_('oroC', lambda m: nieb(m, pr_(m, Base_Color=srgb('#f5b13a'), Metallic=1, Roughness=m.mapa(m.ruido(1.2, 5), .3, .7, .16, .34), Emission_Color=srgb('#ff9a2a'), Emission_Strength=.16), .35))
+    piedra = M_('piedra', lambda m: nieb(m, pr_(m, Base_Color=m.rampa(m.ruido(.9, 7), [(.3, '#0a3b33'), (.7, '#1f6e5c')]), Roughness=.3, Coat_Weight=.5), .5))
+    def cara(n, a, b, luz_):  # jade (o laca) con vetas y luz por dentro
+        return M_(n, lambda m: nieb(m, pr_(m, Base_Color=m.mix(m.mapa(m.ruido(1.1, 8, (1, 1, .5), 1.2), .42, .66), a, b), Roughness=.16, Coat_Weight=1, Subsurface_Weight=.35, Subsurface_Radius=(.4, 1, .7), Subsurface_Scale=.6, Emission_Color=srgb(luz_), Emission_Strength=.2), .35))
+    pba = lambda mt: next(n for n in mt.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Emission Strength']
+    def nudo(p): o = D_.objects.new('nudo', None); s.collection.objects.link(o); o.location = p; return o
+    def letra(c, fu, tam, padre, mt, base='BOTTOM_BASELINE'):
+        for q, (off, ext, bis, m_) in enumerate(((.012, .10, .02, oro), (-.012, .122, .01, mt))):
+            t = D_.curves.new('t', 'FONT'); t.body = c; t.font = FU[fu]; t.size = tam; t.offset = off*tam; t.extrude = ext*tam; t.bevel_depth = bis*tam; t.bevel_resolution = 4; t.resolution_u = 24; t.align_x = 'CENTER'; t.align_y = base; t.materials.append(m_); o = D_.objects.new('t', t); s.collection.objects.link(o); o.parent = padre; o.rotation_euler = (PI/2, 0, 0)
+    def pico(x, y, r, h, sd):  # aguja del valle con la cima cortada y un pedestal de jade y oro
+        a = set(D_.objects); N_['aguja'](x-r*.5*math.sin(sd*3), y, r, h+6, sd, det=.8, arb=.45); nv = [o for o in D_.objects if o not in a]
+        for o in nv:
+            if o.data in N_['PINOS']:
+                if o.location.z > h-1.2: D_.objects.remove(o)
+            else:
+                for v in o.data.vertices:
+                    if v.co.z > h: v.co.z = h
+        R = r*.86
+        for z, rr, al, mt in ((h+.12, R, .5, piedra), (h+.5, R*.86, .42, piedra)): bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=rr, depth=al, location=(x, y, z)); o = bpy.context.object; o.data.materials.append(mt); b = o.modifiers.new('b', 'BEVEL'); b.width = .08; b.segments = 3
+        for z, rr in ((h+.36, R), (h+.7, R*.86)): bpy.ops.mesh.primitive_torus_add(major_radius=rr, minor_radius=.075, major_segments=128, minor_segments=16, location=(x, y, z)); o = bpy.context.object; o.data.materials.append(oro); bpy.ops.object.shade_smooth()
+        return h+.72
+    ROJ, JAD = ('#a00614', '#5a020a', '#ff1408'), ('#04604a', '#02352c', '#0affa0'); LE = []
+    for c, x, y, r, h, al, sd, col, T0 in (('R', -4.1, 14, 3., 8.6, 6.2, 21, ROJ, .05), ('E', 4.3, 25, 3.1, 9.4, 6.2, 22, JAD, .55), ('V', -4.4, 36, 3.2, 10, 6.4, 23, JAD, 1.0), ('W', 4.9, 47.5, 3.6, 10.2, 6.2, 24, ROJ, 1.45), ('X', .3, 101, 5.2, 14.5, 9., 25, ROJ, 2.3)):
+        z = pico(x, y, r, h, sd); mt = cara('cara'+c, *col); nu = nudo((x, y, z)); letra(c, 'source-serif-4', al/.67, nu, mt); LE.append((nu, z, al, T0, pba(mt)))
+    X = Vector((.3, 101, LE[-1][1]+4.5)); AR = []
+    for R, g in ((7.3, .26), (6.75, .09)): bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=g, major_segments=200, minor_segments=24, location=X+Vector((0, 1.6, 0)), rotation=(PI/2, 0, 0)); o = bpy.context.object; o.data.materials.append(oro); bpy.ops.object.shade_smooth(); AR.append(o)
+    for i in range(24):  # cuentas de jade entre los dos aros de la puerta de luna
+        a = i/24*2*PI; bpy.ops.mesh.primitive_uv_sphere_add(radius=.2, segments=20, ring_count=12, location=X+Vector((7.02*math.cos(a), 1.35, 7.02*math.sin(a)))); o = bpy.context.object; o.data.materials.append(piedra); bpy.ops.object.shade_smooth()
+    def energia(m):  # remolino de oro líquido: ruido en coordenadas polares que gira
+        q = m.n('SeparateXYZ', i={0: m.n('TexCoord').outputs['Object']}); x_, y_ = q.outputs[0], q.outputs[1]; ra = m.ma('SQRT', m.ma('ADD', m.ma('MULTIPLY', x_, x_), m.ma('MULTIPLY', y_, y_)))
+        gi = m.n('Value'); gi.name = 'giro'; al_ = m.n('Value'); al_.name = 'alfa'; an_ = m.ma('ADD', m.ma('MULTIPLY', m.ma('LOGARITHM', m.ma('ADD', ra, .25), 2.718), 2.1), gi.outputs[0])
+        cx = m.ma('SUBTRACT', m.ma('MULTIPLY', x_, m.ma('COSINE', an_)), m.ma('MULTIPLY', y_, m.ma('SINE', an_))); cy = m.ma('ADD', m.ma('MULTIPLY', x_, m.ma('SINE', an_)), m.ma('MULTIPLY', y_, m.ma('COSINE', an_)))
+        f = m.ruido(.62, 8, (1, 1, 1), .9, .6, m.n('CombineXYZ', i={0: cx, 1: cy, 2: 0}).outputs[0]); hu = m.mapa(f, .40, .68, suave=True); bo = m.mapa(ra, 4.6, 6.6, 0, 1, True); ce = m.mapa(ra, 0, 3.2, 1, 0, True); k = m.ma('MINIMUM', m.ma('ADD', m.ma('ADD', hu, m.ma('MULTIPLY', bo, .7)), m.ma('MULTIPLY', ce, .55)), 1.4)
+        col = m.rampa(k, [(0, '#2a0504'), (.35, '#a3260a'), (.75, '#ff8a10'), (1, '#ffc850')]); em = m.n('Emission', i={0: col, 1: m.ma('ADD', .4, m.ma('MULTIPLY', k, 1.25))}).outputs[0]
+        return m.n('MixShader', i={0: m.ma('MULTIPLY', al_.outputs[0], m.mapa(k, 0, .35, .72, 1)), 1: m.n('BsdfTransparent').outputs[0], 2: em}).outputs[0]
+    me_ = M_('energia', energia); bpy.ops.mesh.primitive_circle_add(vertices=160, radius=6.72, fill_type='NGON', location=X+Vector((0, 1.7, 0)), rotation=(PI/2, 0, 0)); po = bpy.context.object; po.data.materials.append(me_); GI, AL = me_.node_tree.nodes['giro'].outputs[0], me_.node_tree.nodes['alfa'].outputs[0]
+    cor = nudo(X+Vector((0, 1.2, 0)))  # corona de rayos de oro que gira alrededor de la puerta
+    for i in range(16):
+        a = i/16*2*PI; L_ = 1.5 if i % 2 else .85; o = N_['malla']('rayo', [(-.2, 0, 0), (.2, 0, 0), (0, 0, L_), (0, -.16, .1)], [(0, 1, 3), (1, 2, 3), (2, 0, 3)], oro, False); o.parent = cor; o.location = (7.62*math.sin(a), 0, 7.62*math.cos(a)); o.rotation_euler = (0, a, 0)
+    SI = []; vocal = cara('vocal', '#00a06a', '#006a48', '#00ff98'); solo = M_('oroM', lambda m: nieb(m, pr_(m, Base_Color=srgb('#ffb52e'), Metallic=1, Roughness=.2, Emission_Color=srgb('#ff9a10'), Emission_Strength=.6), .2))
+    for j, c in enumerate(('xa', 'xe', 'xi', 'xo', 'xu')):
+        nu = nudo((0, 0, 0)); par = []
+        for h_, (q, mt) in enumerate(zip(c, (solo, vocal))): a = set(D_.objects); letra(q, 'source-serif-4', 3.35, nu, mt, 'CENTER'); par.append([o for o in D_.objects if o not in a])
+        bpy.context.view_layer.update(); w0, w1 = [max(o.dimensions.x for o in g) for g in par]
+        for o in par[0]: o.location.x = -w1/2-.03
+        for o in par[1]: o.location.x = w0/2+.03
+        f = j if j < 3 else j-3; SI.append((nu, Vector((.3+(f-1)*4.2 if j < 3 else .3+(f-.5)*4.4, 90, 12.0-(.35 if j == 1 else 0) if j < 3 else 8.9)), 2.5+j*.12, pba(vocal)))
+    chi = M_('chi', lambda m: m.n('Emission', i={0: srgb('#ffc45a'), 1: 9.}).outputs[0]); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1); me = bpy.context.object.data; me.materials.append(chi); bpy.context.object.hide_render = True; random.seed(3); CH = []
+    for i in range(420): o = D_.objects.new('chi', me); s.collection.objects.link(o); d = Vector((random.gauss(0, 1), -abs(random.gauss(0, 1.1)), random.gauss(.15, 1))).normalized(); CH.append((o, d, random.uniform(5, 19), random.uniform(.025, .085), random.uniform(0, .9)))
+    N_['sol']((-.45, -.85, .5), '#ffd09a', 2.0, .15); l = D_.lights.new('l', 'POINT'); l.color = (1, .55, .2); l.shadow_soft_size = 1.2; lo = D_.objects.new('l', l); s.collection.objects.link(lo); lo.location = X+Vector((0, -5, -1))
+    cam = N_['co']; cam.data.dof.use_dof = False
+    K = [(0, .9, -14, 12.8, -1.6, 16, 12.2, 60), (.5, 1.3, 5, 13.8, 2.6, 27, 12.9, 60), (.95, -.6, 16.5, 14.4, -2.6, 38, 13.5, 60), (1.4, .7, 28.5, 15, 2.8, 50, 13.9, 58), (1.9, -.3, 41, 16.4, .3, 101, 15.4, 50), (2.5, .3, 50.5, 16.2, .3, 101, 14.9, 39), (3.95, .3, 53, 15.8, .3, 101, 14.7, 38.5)]
+    def anima(t):
+        x, y, z, hx, hy, hz, fv = curva(K, t); cam.data.angle_y = math.radians(fv); cam.location = (x, y, z); q = (Vector((hx, hy, hz))-cam.location).to_track_quat('-Z', 'Y').to_euler(); q.rotate_axis('Z', math.radians(5)*math.sin(t*2.6)*(1-tr(t, 1.7, 2.4))); cam.rotation_euler = q
+        for i, (nu, z0, al, T0, em) in enumerate(LE): k = lim((t-T0)/.5); nu.rotation_euler = (0, 0, .16*math.sin(t*1.3+i*1.4)*(0 if i == 4 else 1)); em.default_value = .03+.07*suave(k)+(2.6 if i == 4 else .22)*math.exp(-max(0, t-T0-.12)*4.5)*k
+        GI.default_value = t*2.2+2.5*suave(tr(t, 2.1, 3.2)); ab = tr(t, 2.0, 2.5); AL.default_value = ab*.96; po.scale = (max(.001, 1-(1-ab)**3),)*2+(1,); cor.rotation_euler = (0, t*.5+1.6*suave(tr(t, 2.0, 3.)), 0); LE[4][0].rotation_euler = (0, 0, 2*PI*suave(tr(t, 1.95, 2.75)))
+        l.energy = 9000*math.exp(-max(0, t-2.4)*3.2)*tr(t, 2.25, 2.4)+0*tr(t, 2.2, 2.6)
+        for j, (nu, p, T0, em) in enumerate(SI): u = lim((t-T0)/.62); m = 0 if u <= 0 else 1+2.4*(u-1)**3+1.4*(u-1)**2; nu.location = X.lerp(p, m)+Vector((0, -3.5*math.sin(PI*u), 1.6*math.sin(PI*u)+.12*math.sin(t*2.4+j)*u)); c = max(.001, .12+.88*m if u > 0 else 0); nu.scale = (c,)*3; nu.rotation_euler = (0, 0, (1-u)**2*7+.2*math.sin(t*1.9+j*1.1)); em.default_value = .22+1.2*math.exp(-max(0, t-T0-.3)*4)*(u > 0)
+        for o, d, v, e, r0 in CH: u = t-2.33-r0; k = lim(u/1.5); w = v*(1-(1-k)**3); g = 2.6*k+r0*4; o.location = X+Vector((w*(d.x*math.cos(g)-d.z*math.sin(g)), w*d.y*.9, w*(d.x*math.sin(g)+d.z*math.cos(g))-1.2*k*k)); o.scale = (max(.0001, e*(1-k) if u > 0 else 0),)*3
+    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.use_denoising = True; s.view_settings.view_transform = 'AgX'; s.cycles.sample_clamp_indirect = 5; rueda(anima, -.12, 'AgX - Very High Contrast'); sys.stdout.flush(); os._exit(0)
 elif PLANO == 'islas':  # las siete islas del mapa de sonidos en un mar de nubes: la cámara retrocede entre ellas y de cada una brotan sus sílabas en oro
     f_ = f'{WEB}/scripts/valle-arte/islas.py'; sys.argv = [f_, TMP, '64', '4']; N_ = {'__file__': f_, '__name__': 'islas'}; exec(open(f_).read().split('\nbase = set(')[0], N_); s = bpy.context.scene
     from fontTools.ttLib import TTFont; from fontTools.varLib import instancer
