@@ -509,8 +509,8 @@ export class Montana {
       const y = t < T0 ? -0.2 * Math.sin((Math.PI * t) / T0) : t < T2 ? aire * sube : t < T3 ? Math.sin((Math.PI * (t - T2)) / (T3 - T2)) * alto * 0.17 : t < T4 ? Math.sin((Math.PI * (t - T3)) / (T4 - T3)) * alto * 0.05 : 0;
       return [(t < T1 ? lado * Math.sin(v * TAU) * 0.62 * (1 - v * 0.4) : 0) + (t < T2 ? aire * nx : 0), y + Math.sin(flota * Math.PI) * 0.1, 1 + (t < T2 ? aire : 0) * (grande - 1 + flota * 0.3)];
     };
-    const F0 = abrazado ? 0.13 : 0.4, F1 = 0.5; let prende = false, quema = false; // el aliento: de F0 a F1
-    await this.mesa.paso((abrazado ? 3700 : nido ? 3600 : 2600) + fuerza * 300, (t) => {
+    const F0 = abrazado ? 0.2 : 0.42, F1 = 0.53; let prende = false, quema = false; // el aliento: de F0 a F1
+    await this.mesa.paso((abrazado ? 3900 : nido ? 3700 : 2600) + fuerza * 300, (t) => {
       if (nido) { const N = Object.assign(nido, this.nido(antes ? Math.min(0.05, this.t - antes) : 0)); antes = this.t; nx = N.x; sube = N.y; grande = N.dado; }
       if (!salido && t >= T0 * 0.02) { salido = true; alGolpe?.(-1); }
       const [x0, y, e] = donde(t); z.v = t < T0 ? 1 + 9 * (t / T0) : t < T2 ? 7 : 1.2;
@@ -525,11 +525,11 @@ export class Montana {
       const carga = t < T0 ? suave(t / T0) : lim(1 - (t - T0) / 0.05, 0, 1), aire = lim((t - T0) / 0.04, 0, 1) * lim((T2 + 0.02 - t) / 0.02, 0, 1), golpe = lim((t - T2) / 0.3, 0, 1);
       vel.material.opacity = (nido ? 0.74 : this.enArena ? 0.34 : 0.66) * (abrazado ? 0.57 + 0.43 * lim(t / T0, 0, 1) : lim(t / T0, 0, 1)) * (t < T2 ? 1 : lim(1 - (t - T2) / 0.12, 0, 1) * 0.65 + 0.35);
       T.energia(Math.max(carga, t > T2 ? (1 - golpe) ** 2 : aire * 0.35), this.t); z.onda = t < T0 ? 1 - ((t / T0) * 2.5) % 1 : golpe * 1.5; // al cargar, la luz corre hacia el centro; al golpear, hacia fuera
-      if (golpe) T.brillar(this.t, 0, -0.3, 11 * k6, { golpe, fuerza: 1.1 }); else T.brillar(this.t, x0, y, t < T0 ? 7.5 : 4.4 * e, { carga, rayos: aire * lim((t - T0) / 0.15, 0, 1) * (nido ? 0.3 : 1) });
+      if (golpe) T.brillar(this.t, 0, -0.3, 11 * k6, { golpe, fuerza: 1.1 }); else T.brillar(this.t, x0, y, t < T0 ? 7.5 : 4.4 * e, { carga, rayos: aire * lim((t - T0) / 0.15, 0, 1) * (nido ? 0.12 : 1) });
       if (nido) { // se forma mientras el dado sube, ruge con él en el anillo y se deshace al soltarlo
         const forma = (abrazado ? Math.max(this.duerme, lim(t / 0.1, 0, 1)) : suave(lim((t - 0.03) / 0.33, 0, 1))) * (1 - suave(lim((t - T1 - 0.015) / 0.1, 0, 1))), ruge = Math.sin(Math.PI * lim((t - R0) / (T1 - R0 + 0.01), 0, 1)) ** 0.7;
-        T.invocar(nido, forma, ruge, this.t, 0.5 * lim((t - T1) / 0.06, 0, 1), suave(lim((t - R0 + 0.04) / 0.07, 0, 1)), abrazado ? 0.8 : 0); const sale = lim((t - F0) / 0.055, 0, 1), corta = lim((t - F1) / 0.06, 0, 1), arde = lim((t - F0 - 0.04) / 0.07, 0, 1) * (1 - suave(lim((t - T2 - 0.02) / 0.16, 0, 1))); // el dado cae ardiendo
-        const pum = t < T2 ? 0 : Math.max(0, 1 - (t - T2) / 0.12); T.quemar(this.t, d.position.x, d.position.y, e * (1 + pum * (1 - pum) * 3), T.boca(nido, ruge), sale, corta, arde, lim((t - T1) / 0.03, 0, 1)); for (const m of d.material) m.emissiveIntensity = 0.3 + arde * 0.9;
+        T.invocar(nido, forma, ruge, this.t, 0.5 * lim((t - T1) / 0.06, 0, 1), suave(lim((t - R0 + 0.04) / 0.07, 0, 1)), abrazado ? 0.8 : 0); const sale = lim((t - F0) / 0.055, 0, 1), corta = lim((t - F1) / 0.06, 0, 1), arde = lim((t - F0 - 0.04) / 0.07, 0, 1) * (1 - suave(lim((t - T2 - 0.03) / 0.15, 0, 1))); // el dado cae ardiendo
+        T.quemar(this.t, d.position.x, d.position.y, e, sale, corta, arde, lim((t - T1) / 0.03, 0, 1), 1 - (1 - lim((t - T2) / 0.14, 0, 1)) ** 2.4); T.dragon.material.uniforms.inhala.value = suave(lim((t - F0 + 0.13) / 0.13, 0, 1)) * (1 - corta); for (const m of d.material) m.emissiveIntensity = 0.3 + arde * 0.3;
         if (!prende && t >= F0) { prende = true; alGolpe?.(-3); this.sacudir(0.1, 1300); this.fondo.fogonazo(this.puesto === 1 ? "#4f9bff" : "#ff8a2a", 0.55); } if (!quema && t >= F0 + 0.055) { quema = true; T.soltarChispas(x0, y, 1.5); this.fondo.fogonazo(this.puesto === 1 ? "#4f9bff" : "#ff7a1c", 0.7); }
         if (!rugido && t >= R0) { rugido = true; alGolpe?.(-2); this.sacudir(0.07, 700); }
       }

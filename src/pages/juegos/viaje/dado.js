@@ -1,7 +1,7 @@
 // v47 · Viaje del Rey Mono · la tirada. Todo va en las coordenadas del grupo del dado (1 = su lado), delante de la cámara:
 // sello de los ocho trigramas que gira debajo, columna de energía, el dragón del dueño, que lo guarda en su anillo, y una luz que lo rodea
 // (energía que acude, rayos, estallido). `Tirada.poner()` recibe en cada fotograma por dónde va y no guarda estado de tiempo.
-import { BufferAttribute, BufferGeometry, Camera, CanvasTexture, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, HalfFloatType, LinearFilter, LinearMipmapNearestFilter, Mesh, NoBlending, PlaneGeometry, RepeatWrapping, Scene, ShaderMaterial, TextureLoader, Vector2, Vector3, WebGLRenderTarget } from "three";
+import { BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh, PlaneGeometry, ShaderMaterial, TextureLoader } from "three";
 
 const TAU = Math.PI * 2, azar = (a, b) => a + Math.random() * (b - a);
 const VERT = "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
@@ -64,20 +64,38 @@ const V_DRAGON = /* glsl */ `varying vec2 v; uniform float t, ruge, vida, tic; v
   p *= 1. + tic * .035; p += cab * tic * vec2(sin(t * 74.) * .016, cos(t * 61.) * .010 + .018) + vec2(sin(uv.y * 24. - t * 40.) * .009 * centro, 0.) * tic; // respingo
   p += vec2(sin(t * 2.6 + uv.x * 3.), cos(t * 2.3)) * (.012 + tic * .03) * smoothstep(.33, .45, abs(q.x)) * smoothstep(.12, .3, q.y);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0., 1.); }`;
-const DRAGON = /* glsl */ `uniform sampler2D mapa, vela; uniform float t, forma, ruge, tono, brio, despierta, mirada, lumbre; void main(){
-  vec2 w = v * vec2(1., 1.536), o1 = w - vec2(.418, 1.199), o2 = w - vec2(.507, 1.199); float parp = smoothstep(.034, .020, min(length(o1 * vec2(.8, 1.2)), length(o2 * vec2(.8, 1.2))));
-  vec4 m = texture2D(mapa, v); vec2 k = (v - vec2(.1389, .6384)) / vec2(.6771, .3616); // la cabeza despierta va en este recuadro
-  if (despierta + mirada > 0. && k.x > 0. && k.x < 1. && k.y > 0. && k.y < 1.) { float b = smoothstep(0., .08, min(min(k.x, 1. - k.x), k.y)); m = mix(m, texture2D(vela, k), b * max(parp * min(1., mirada * 3.), smoothstep(.0, .5, despierta * 1.5 - distance(k, vec2(.49, .36)) * .9))); } vec3 c = pow(m.rgb, vec3(1.55)) * 1.12; float a = m.a, l = dot(c, vec3(.3, .6, .1)), verde = smoothstep(.0, .22, (c.g - c.r) / max(c.g, .04));
-  c = mix(c, vec3(c.g * 1.25, c.r * .55, c.b * .35), verde * tono);
-  float n = vn(v * vec2(48., 74.)) * .5 + vn(v * vec2(130., 200.) + t) * .5, orden = v.y * .52 + n * .48, d = forma * 1.16 - .08 - orden, ver = smoothstep(.0, .035, d), filo = smoothstep(.12, .02, d) * smoothstep(-.03, .02, d) * step(forma, .995);
-  float banda = pow(.5 + .5 * sin(v.x * 5. + v.y * 9. - t * 3.2), 12.);
-  c *= .96 + brio; c += vec3(1., .80, .38) * banda * l * .6; // la luz recorre las escamas
-  float ojo = exp(-pow(distance(v * vec2(1., 1.536), vec2(.418, 1.199)) / .018, 2.)) + exp(-pow(distance(v * vec2(1., 1.536), vec2(.507, 1.199)) / .018, 2.)); c += vec3(1., .78, .25) * ojo * max((.35 + ruge * 1.4) * despierta, mirada * 1.5);
-  float halo = exp(-dot(o1, o1) / .0009) + exp(-dot(o2, o2) / .0009), raya = exp(-pow(o1.x / .024, 2.) - pow(o1.y / .004, 2.)) + exp(-pow(o2.x / .024, 2.) - pow(o2.y / .004, 2.)); c += (vec3(1., .62, .14) * halo * .8 + vec3(1., .92, .6) * raya * .8) * mirada * mirada;
-  c += vec3(1., .75, .32) * exp(-pow(distance((v - vec2(.505, .441)) * vec2(1., 1.536), vec2(0.)) / .2, 2.)) * (.10 + .10 * sin(t * 6.));
-  { float D = distance(w, vec2(.505, .677)); c *= 1. - .62 * smoothstep(.30, .13, D) * (1. - max(lumbre, min(1., brio * 2.2))); } // sin fuego, el aro pintado solo late
-  { float D = distance(w, vec2(.505, .677)), B = distance(w, vec2(.45, 1.09)); c = c * (1. + lumbre * .5 * exp(-D * 3.)) + c * mix(vec3(2.6, 1., .22), vec3(.3, 1.1, 2.8), tono) * lumbre * (exp(-D * D * 7.) * (.35 + 1.3 * vn(w * 5. - vec2(0., t * 6.))) + exp(-B * B * 60.) * .9); c *= 1. - lumbre * .35 * smoothstep(.35, .9, D); } // el fuego alumbra las escamas y deja lo lejano en sombra
-  gl_FragColor = vec4(c * a * ver + vec3(1., .72, .28) * filo * a * 1.5, a * ver); }`;
+// Cuatro láminas que encajan al píxel: en calma (`mapa`), los ojos encendidos (`ojos`) y soplando (`llama`), que se descubre por zonas: `inhala` sube la brasa por el vientre,
+// `sale`/`corta` abren la boca y sueltan el chorro, `lumbre` prende el anillo. El fuego pintado corre de verdad: cada zona se arrastra en su dirección, en dos relevos.
+const DRAGON = /* glsl */ `uniform sampler2D mapa, ojos, llama; uniform float t, forma, ruge, tono, brio, despierta, mirada, lumbre, inhala, sale, corta; const vec2 B = vec2(.462, 1.03), C = vec2(.489, .655);
+vec4 tinta(vec4 m, float f){ vec3 c = pow(m.rgb, vec3(1.22)) * 1.06; float verde = smoothstep(.0, .22, (c.g - c.r) / max(c.g, .04)); c = mix(c, vec3(c.g * 1.25, c.r * .55, c.b * .35), verde * tono);
+  float cal = f * smoothstep(.10, .45, c.r - c.b) + f * smoothstep(1.7, 2.5, c.r + c.g + c.b); return vec4(mix(c, vec3(c.g * c.g * .55 + c.b * .4, c.g * .80 + c.b * .15, c.r * 1.05), min(cal, 1.) * tono), m.a); } // con el rival, dragón rojo y fuego azul
+void main(){
+  vec2 w = v * vec2(1., 1.536), o1 = w - vec2(.418, 1.199), o2 = w - vec2(.507, 1.199); float parp = smoothstep(.040, .022, min(length(o1 * vec2(.8, 1.2)), length(o2 * vec2(.8, 1.2))));
+  vec4 m = texture2D(mapa, v); vec2 k = (v - vec2(.2539, .6058)) / vec2(.4492, .3814); // los ojos van en este recuadro
+  if (despierta + mirada > 0. && k.x > 0. && k.x < 1. && k.y > 0. && k.y < 1.) { vec4 o = texture2D(ojos, k); m = mix(m, vec4(o.rgb, m.a), smoothstep(.9, 1., o.a) * max(parp * min(1., mirada * 3.), smoothstep(.0, .5, despierta * 1.5 - distance(k, vec2(.49, .36)) * .9))); }
+  vec3 brasa = vec3(0.); float F = 0.;
+  if (inhala + lumbre + sale > 0.) {
+    vec2 eje = normalize(C - B), q = w - B; float largo = distance(B, C), s = dot(q, eje), x = abs(dot(q, vec2(-eje.y, eje.x))), D = distance(w, C + vec2(.01, .02)), n = vn(w * 9. + vec2(0., t * 3.)), n2 = vn(w * 23. - vec2(t * 2., -t * 5.));
+    float jet = smoothstep(.085 + s * .20, .03 + s * .10, x) * smoothstep(-.03, .03, s) * smoothstep(largo + .10, largo - .02, s), cabeza = smoothstep(.25, .17, length((w - vec2(.467, 1.17)) * vec2(1.15, .82))), cuello = smoothstep(.54, .66, w.x) * smoothstep(.86, .98, w.y);
+    vec2 r = (w - C) / max(D, .01), dir = mix(r * .7 + vec2((n - .5) * .8, .55), eje, jet), paso = dir * mix(.026 * smoothstep(.50, .25, D) + .004, .13, jet) / vec2(1., 1.536), rz = (vec2(n, n2) - .5) * (.004 + .012 * smoothstep(.42, .2, D)) * (1. - cabeza);
+    float f = t * mix(2.6, 5.5, jet), a = fract(f), b = fract(f + .5); vec4 g = mix(texture2D(llama, v - paso * (a - .5) + rz), texture2D(llama, v - paso * (b - .5) + rz.yx), abs(a * 2. - 1.)), g0 = texture2D(llama, v); g = mix(g, g0, max(cabeza * (1. - jet), cuello * .6)); g.rgb *= 1. + (n2 - .42) * .7 * max(jet, smoothstep(.36, .2, D));
+    float boca = smoothstep(0., .25, sale) * smoothstep(1., .5, corta), chorro = smoothstep(0., .12, sale * (largo + .2) - s) * smoothstep(-.10, .05, s - corta * (largo + .1)), anillo = lumbre * smoothstep(.12, -.02, D - .62 * smoothstep(.45, 1., sale) - (n - .5) * .1), sube = smoothstep(0., .16, inhala * 1.02 - (w.y - .80) - (n - .5) * .08);
+    F = max(max(cabeza * boca, jet * chorro), max(anillo * (1. - cabeza) * (1. - jet * (1. - chorro)), cuello * sube)); m = mix(m, g, clamp(F, 0., 1.));
+    brasa = vec3(1., .42, .10) * (sube * (1. - lumbre * .5) * exp(-pow(max(0., w.x - .60) / .16, 2.)) * smoothstep(.62, .85, w.y) * smoothstep(.30, .62, m.r) * m.r * .55 + exp(-dot(w - B, w - B) / .004) * inhala * (1. - sale) * 1.1 + exp(-D * D * 9.) * lumbre * .22 * (.7 + .6 * n)); brasa = mix(brasa, brasa.bgr, tono);
+  }
+  m = tinta(m, clamp(F, 0., 1.)); vec3 c = m.rgb; float a = m.a, l = dot(c, vec3(.3, .6, .1));
+  float n = vn(w * 7. + t * .4) * .52 + vn(w * 19. - vec2(0., t * .8)) * .30 + vn(w * 60.) * .18, orden = v.y * .50 + n * .50, d = forma * 1.22 - .11 - orden, ver = smoothstep(.0, .012, d), filo = exp(-max(d, 0.) * 34.) * smoothstep(-.004, .004, d) * step(forma, .995); // se forma y se consume como papel que arde
+  float banda = pow(.5 + .5 * sin(v.x * 5. + v.y * 9. - t * 3.2), 12.) * (1. - F);
+  c *= (.96 + brio) * (1. - lumbre * .30 * smoothstep(.42, .85, distance(w, C)) * (1. - F)); c += vec3(1., .80, .38) * banda * l * .6 + brasa; // la luz recorre las escamas; con fuego, lo lejano queda en sombra
+  float halo = exp(-dot(o1, o1) / .0009) + exp(-dot(o2, o2) / .0009), raya = exp(-pow(o1.x / .024, 2.) - pow(o1.y / .004, 2.)) + exp(-pow(o2.x / .024, 2.) - pow(o2.y / .004, 2.)), mira = max(mirada * mirada, inhala * .9) * (1. - sale) + sale * .25; c += (vec3(1., .55, .12) * halo * .7 + vec3(1., .92, .6) * raya * .8) * mira;
+  c = mix(c, vec3(.10, .03, .02), exp(-pow((d - .075) / .035, 2.)) * step(forma, .995) * .6);
+  c += vec3(1., .75, .32) * exp(-pow(distance(w, C) / .2, 2.)) * (.08 + .08 * sin(t * 6.)) * (1. - lumbre);
+  vec3 borde = mix(vec3(1., .26, .03), vec3(1., .88, .50), filo * filo); gl_FragColor = vec4(c * a * ver * (1. - filo) + mix(borde, borde.bgr, tono) * filo * a * 1.5, a * ver); }`;
+// Estela del dado al caer: la llama real del dueño (llama.webp, sobre negro), que corre hacia arriba en dos relevos
+const COMETA = /* glsl */ `uniform sampler2D mapa; uniform float t, op, tono; void main(){
+  float n = vn(vec2(v.x * 5., v.y * 7. - t * 9.)), n2 = vn(vec2(v.x * 13. + 4., v.y * 17. - t * 15.)); vec2 p = vec2(.5 + (v.x - .5) * mix(.50, 1., smoothstep(.22, .62, v.y)), v.y) + (vec2(n, n2) - .5) * vec2(.10, .02) * smoothstep(.3, .7, v.y); float f = t * 4.5, a = fract(f), b = fract(f + .5);
+  vec3 c = mix(texture2D(mapa, p - vec2(0., .20 * (a - .5))).rgb, texture2D(mapa, vec2(1. - p.x, p.y) - vec2(0., .20 * (b - .5))).rgb, abs(a * 2. - 1.)); c = pow(c, vec3(1.15, 1.3, 1.5)) * 1.9 * smoothstep(.185, .265, v.y + (n - .5) * .03 - abs(v.x - .5) * .18) * smoothstep(1.05, .5, v.y + n * .25) * smoothstep(0., .12, min(v.x, 1. - v.x));
+  c = mix(c, vec3(c.g * c.g * .6, c.g * .85, c.r), tono); float l = max(c.r, c.b); gl_FragColor = vec4(c, min(1., l * 1.1)) * op; }`;
 
 // La lámina de la cabeza: color, tono del rival y formarse o deshacerse en polvo de oro según `orden` (0 primero, 1 último)
 const LAMINA = /* glsl */ `vec4 lamina(vec4 m, float orden, float forma, float tono, float t, vec2 v){ vec3 c = pow(m.rgb, vec3(1.55)) * 1.18; float verde = smoothstep(.0, .22, (c.g - c.r) / max(c.g, .04));
@@ -88,79 +106,12 @@ const V_CABEZA = /* glsl */ `varying vec2 v; uniform float t, ruge; void main(){
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0., 1.); }`;
 const CABEZA = /* glsl */ `uniform sampler2D mapa; uniform float t, forma, ruge, tono; ${LAMINA} void main(){ vec4 c = lamina(texture2D(mapa, v), 1. - distance(v, vec2(.5, .3)) * .9, forma, tono, t, v);
   float ojo = exp(-pow(distance(v, vec2(.485, .552)) / .05, 2.)) + exp(-pow(distance(v, vec2(.673, .55)) / .04, 2.)), boca = exp(-pow(distance(v * vec2(1., .8), vec2(.6, .264)) / .10, 2.)); c.rgb += (vec3(1., .78, .25) * ojo * (.3 + ruge) + vec3(1., .42, .10) * boca * ruge * (.55 + .25 * sin(t * 23.))) * c.a; gl_FragColor = c; }`;
-// v52 · Aliento del dragón: un fluido de verdad. `Gas` simula en la GPU, a baja resolución, el aire (velocidad y presión) y lo que arrastra (calor y hollín):
-// el chorro sale a presión de la boca, choca con el dado —que es sólido y se mueve—, se abre en hongo, sube por su propio calor y rueda por el suelo al caer.
-// `FUEGO` lo pinta: detalle fino que viaja con el gas, llama según el calor y humo alumbrado por dentro. Todo en un cuadrado de lado `lado` (0–1) fijo durante la tirada.
-const V_GAS = "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy * 2., 0., 1.); }";
-const GAS = /* glsl */ `precision highp float; varying vec2 v; uniform sampler2D vel, gas, pre, rui, giro; uniform float t, dt, px, sopla, arde, suelo, cara, azul; uniform vec3 dado; uniform vec2 boca, rumbo, vdado, golpe;
-float solido(vec2 p){ return smoothstep(px * 1.5, -px * 1.5, distance(p, dado.xy) - dado.z); }
-float chorro(vec2 p){ vec2 o = p - boca; float s = clamp(dot(o, rumbo), 0., .11); return exp(-pow(length(o - rumbo * s) / (dado.z * (.21 + s * 2.6)), 2.)) * smoothstep(.16, .03, s) * sopla; }
-void main(){ vec2 X = vec2(px, 0.), Y = vec2(0., px); PASO }`;
-const PASOS = {
-  // Ruido que se repite sin costura: R y G, nubes; B, crestas. Se genera una vez por tirada
-  rui: `vec4 s = vec4(0.); float a = .5, n = 4.; for (int i = 0; i < 6; i++) { vec3 k = vec3(rz(v * n, n), rz(v * n + 17.5, n), rz(v * n + 41.5, n)); s.rg += k.rg * a; s.b += (1. - abs(k.b * 2. - 1.)) * a; a *= .5; n *= 2.; } gl_FragColor = vec4(smoothstep(.2, .8, s.rg), smoothstep(.35, .85, s.b), 1.);`,
-  giro: "gl_FragColor = vec4(texture2D(vel, v + X).y - texture2D(vel, v - X).y - texture2D(vel, v + Y).x + texture2D(vel, v - Y).x, 0., 0., 1.);",
-  vel: `vec2 u = texture2D(vel, v - dt * texture2D(vel, v).xy).xy; vec4 g = texture2D(gas, v); float w = texture2D(giro, v).x;
-    vec2 N = vec2(abs(texture2D(giro, v + X).x) - abs(texture2D(giro, v - X).x), abs(texture2D(giro, v + Y).x) - abs(texture2D(giro, v - Y).x)); N /= length(N) + .001; u += vec2(N.y, -N.x) * w * dt * 9.; // que los remolinos no se mueran
-    u += ((texture2D(rui, v * 1.7 + vec2(t * .31, -t * .9)).rg - .5) * 9. + (texture2D(rui, v * 4.3 - vec2(t * .5, t * 1.3)).rg - .5) * 7.) * min(g.r, 1.) * dt; u.y += (g.r * 5.5 + g.g * .5) * dt; u *= exp(-dt * .9);
-    float c = chorro(v); u = mix(u, rumbo * 4.2 + vec2(-rumbo.y, rumbo.x) * (sin(t * 23.) * .3 + sin(t * 41.) * .3), min(1., c * 1.6));
-    vec2 o = v - dado.xy; u += normalize(o + .0001) * golpe.x * exp(-dot(o, o) / (dado.z * dado.z * 3.)) * dt; u = mix(u, vdado, solido(v)); if (v.y < suelo) u.y = max(u.y, 0.) * .5; gl_FragColor = vec4(u, 0., 1.);`,
-  div: "gl_FragColor = vec4(.5 * (texture2D(vel, v + X).x - texture2D(vel, v - X).x + texture2D(vel, v + Y).y - texture2D(vel, v - Y).y) - texture2D(gas, v).r * .012, 0., 0., 1.);", // lo caliente se dilata
-  pre: "vec2 b = step(vec2(px), v) * step(v, vec2(1. - px)); gl_FragColor = vec4((texture2D(pre, v + X).x + texture2D(pre, v - X).x + texture2D(pre, v + Y).x + texture2D(pre, v - Y).x - texture2D(giro, v).x) * .25 * b.x * b.y, 0., 0., 1.);",
-  gra: "vec2 u = texture2D(vel, v).xy - .5 * vec2(texture2D(pre, v + X).x - texture2D(pre, v - X).x, texture2D(pre, v + Y).x - texture2D(pre, v - Y).x); u = mix(u, vdado, solido(v)); if (v.y < suelo) u.y = max(u.y, 0.); gl_FragColor = vec4(u, 0., 1.);",
-  gas: `vec4 g = texture2D(gas, v - dt * texture2D(vel, v).xy); float n = texture2D(rui, v * 5. - vec2(0., t * 2.)).r, m = texture2D(rui, v * 9. + vec2(t, -t * 3.)).g, r0 = g.r;
-    g.r = max(0., g.r - dt * (.75 + 1.5 * n + (1. - cara) * .8 + smoothstep(.33, .47, abs(v.x - .5)) * 7. + cara * smoothstep(boca.y - .01, boca.y + .05, v.y) * 5.)); g.g = max(0., (g.g + (smoothstep(.0, .3, r0) * smoothstep(.65, .3, r0)) * dt * 2.2) * exp(-dt * 1.5) - dt * .12);
-    vec2 o = v - boca, l = vec2(dot(o, vec2(-rumbo.y, rumbo.x)), dot(o, rumbo)); float h = texture2D(rui, vec2(l.x * 13., l.y * 2.2 - t * 7.)).r * .65 + texture2D(rui, vec2(l.x * 29. + .3, l.y * 5. - t * 11.)).g * .35; // hebras a presión
-    g.r = max(g.r, smoothstep(.05, .5, chorro(v) * 2.6 - (1. - h) * .8) * (.95 + .8 * h)); float a = distance(v, dado.xy) / dado.z; g.r = max(g.r, smoothstep(1.24, .98, a) * (.45 + .75 * n) * arde); gl_FragColor = g;`,
-};
-class Gas {
-  constructor(r, movil) {
-    const N = movil ? 128 : 192, D = movil ? 256 : 384, V = (value) => ({ value }), rt = (n, o = {}) => new WebGLRenderTarget(n, n, { type: HalfFloatType, depthBuffer: false, ...o });
-    Object.assign(this, { r, movil, N, vueltas: movil ? 6 : 12, vivo: false, escena: new Scene(), camara: new Camera(), a: { vel: rt(N), pre: rt(N), gas: rt(D, { minFilter: LinearMipmapNearestFilter, generateMipmaps: true }) }, b: { vel: rt(N), pre: rt(N), gas: rt(D, { minFilter: LinearMipmapNearestFilter, generateMipmaps: true }) }, giro: rt(N) });
-    this.rui = new WebGLRenderTarget(256, 256, { depthBuffer: false, wrapS: RepeatWrapping, wrapT: RepeatWrapping, minFilter: LinearMipmapNearestFilter, magFilter: LinearFilter, generateMipmaps: true });
-    this.u = { vel: V(null), gas: V(null), pre: V(null), giro: V(null), rui: V(this.rui.texture), t: V(0), dt: V(0), px: V(1 / N), nivel: V(Math.log2(D / 384)), sopla: V(0), arde: V(0), suelo: V(0), cara: V(0), azul: V(0), dado: V(new Vector3()), boca: V(new Vector2()), rumbo: V(new Vector2()), vdado: V(new Vector2()), golpe: V(new Vector2()) };
-    const RZ = "float az(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\nfloat rz(vec2 p, float n){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 a = mod(i, n), b = mod(i + 1., n); float s = floor(p.x / 1e3); return mix(mix(az(a), az(vec2(b.x, a.y)), f.x), mix(az(vec2(a.x, b.y)), az(b), f.x), f.y); }\n";
-    this.m = Object.fromEntries(Object.entries(PASOS).map(([k, p]) => [k, new ShaderMaterial({ vertexShader: V_GAS, fragmentShader: GAS.replace("void main", `${k === "rui" ? RZ : ""}void main`).replace("PASO", p), uniforms: this.u, blending: NoBlending, depthTest: false, depthWrite: false, toneMapped: false })]));
-    this.cuadro = new Mesh(new PlaneGeometry(1, 1), this.m.rui); this.cuadro.frustumCulled = false; this.escena.add(this.cuadro); this.encender(0, 0, 0, 1, [0, 1]); this.pasos(0.01, 1); this.vivo = false; // de paso, deja compilados los pases
-  }
-  pasar(k, destino) { this.cuadro.material = this.m[k]; this.r.setRenderTarget(destino); this.r.render(this.escena, this.camara); }
-  /** Pasa `k` y deja el resultado como lectura del siguiente. */
-  doble(k, en = k) { const { a, b, u } = this; this.pasar(k, b[en]); [a[en], b[en]] = [b[en], a[en]]; u[en].value = a[en].texture; }
-  /** Encuadra la tirada, con la boca arriba y el suelo abajo, y vacía el aire. */
-  encender(t, x, y, e, b) {
-    const { r, a, u } = this, bajo = Math.min(-1.3, y - e * 1.9), alto = Math.max(b[1] + e, 1.4), izq = Math.min(x - e * 2.2, -1.3), der = Math.max(x + e * 2.2, 1.3); this.lado = Math.max(alto - bajo, der - izq); this.x = (izq + der) / 2; this.alta = y > 0.5; // cabe todo el viaje, hasta posarse
-     this.y = (alto + bajo) / 2; this.antes = t; this.ux = x; this.uy = y; this.vivo = true;
-    const p = r.getRenderTarget(); for (const o of [a.vel, a.pre, a.gas]) { r.setRenderTarget(o); r.clear(); } for (const k of ["vel", "pre", "gas"]) u[k].value = a[k].texture; r.setRenderTarget(p); u.dt.value = 0; this.limpio = false;
-  }
-  seguir(t, x, y, e, b, sale, corta, arde, estela) {
-    if (!this.vivo) this.encender(t, x, y, e, b); const dt = Math.min(0.045, t - this.antes); if (dt <= 0) return; const { u, lado: L } = this, X = (k) => (k - this.x) / L + 0.5, Y = (k) => (k - this.y) / L + 0.5; this.antes = t;
-    u.boca.value.set(X(b[0]), Y(b[1])); if (corta <= 0) u.rumbo.value.set(x - b[0], y - b[1]).normalize(); u.sopla.value = Math.min(1, sale * 4) * (1 - corta); u.arde.value = arde; u.cara.value = 1 - estela; u.suelo.value = this.alta ? Y(-0.6) : -1;
-    const vy = (y - this.uy) / dt, n = this.movil ? 1 : Math.ceil(dt / 0.024); u.golpe.value.x = this.cae < -3 && vy > this.cae * 0.3 ? 13 : u.golpe.value.x * Math.exp(-dt * 14); this.cae = vy; u.vdado.value.set((x - this.ux) / dt / L, vy / L).clampLength(0, 2.5);
-    for (let i = 1; i <= n; i++) { const k = i / n; u.dado.value.set(X(this.ux + (x - this.ux) * k), Y(this.uy + (y - this.uy) * k), (e * 0.6) / L); u.t.value = t - dt * (1 - k); this.pasos(dt / n, i === n); } this.ux = x; this.uy = y;
-  }
-  pasos(dt) {
-    const { r, u, giro } = this, p = r.getRenderTarget(), ac = r.autoClear; r.autoClear = false; u.dt.value = dt; if (!this.limpio) { this.limpio = true; u.rui.value = null; this.pasar("rui", this.rui); u.rui.value = this.rui.texture; }
-    u.giro.value = null; this.pasar("giro", giro); u.giro.value = giro.texture; this.doble("vel"); u.giro.value = null; this.pasar("div", giro); u.giro.value = giro.texture; for (let i = 0; i < this.vueltas; i++) this.doble("pre"); this.doble("gra", "vel"); this.doble("gas"); r.setRenderTarget(p); r.autoClear = ac;
-  }
-  soltar() { for (const o of [...Object.values(this.a), ...Object.values(this.b), this.giro, this.rui]) o.dispose(); for (const m of Object.values(this.m)) m.dispose(); this.cuadro.geometry.dispose(); }
-}
-const V_FUEGO = "varying vec2 v; varying vec2 g; uniform vec2 sitio; uniform float lado; void main(){ v = uv; g = sitio + position.xy * lado; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
-const FUEGO = /* glsl */ `varying vec2 g; uniform sampler2D vel, gas, rui; uniform float t, px, nivel, azul, delante, op, cara; uniform vec3 dado;
-vec3 brasa(float k){ k = max(k, 0.); return 1. - exp(-mix(vec3(3.4, .78, .16), vec3(.15, .60, 2.7), azul) * k * k * 3.); } // rojo, naranja, amarillo y blanco según el calor
-vec3 detalle(vec2 p, vec2 u, float k){ float f = t * 7., a = fract(f), b = fract(f + .5); vec2 c = vec2(floor(f), floor(f + .5)) * .37; return mix(texture2D(rui, (p - u * a / 7.) * k + c.x).rgb, texture2D(rui, (p - u * b / 7.) * k + c.y).rgb, abs(a * 2. - 1.)); } // ruido que viaja con el gas en dos relevos
-void main(){
-  vec2 p = g, o = g - dado.xy; float r = length(o) / dado.z, tapa = 1.; if (delante > .5) { p = r < 1.15 ? dado.xy + o * (2.3 / max(r, .05) - 1.) : g; tapa = smoothstep(.58, 1.08, r) * smoothstep(2.1, 1.4, r); if (tapa < .01) discard; }
-  vec2 brillo = textureLod(gas, p, 4. + nivel).rg; float luz = brillo.r; if (luz + brillo.g < .02) discard;
-  vec2 w = vec2(px * 1.3), u = (texture2D(vel, p + w).xy + texture2D(vel, p - w).xy) * .5; u /= 1. + length(u) * 1.3; vec3 n = detalle(p, u, 3.2), m = detalle(p + 3.3, u * .55, 8.5); vec2 q = p + (vec2(n.r, m.g) - .5) * .022; vec4 a = texture2D(gas, q), lejos = delante > .5 ? vec4(0.) : textureLod(gas, p + (vec2(m.r, n.g) - .5) * .05, 1.5 + nivel);
-  float hilo = n.b * .6 + m.b * .4, h = a.r * 1.3 - (1. - hilo) * (.44 + .22 * smoothstep(.7, .2, a.r)), f = smoothstep(.0, .16, h) * smoothstep(.05, .24, textureLod(gas, p, 2.5 + nivel).r), h2 = lejos.r * 1.05 - (1. - n.r) * .5, f2 = smoothstep(.0, .25, h2) * .8;
-  float s = clamp((a.g * 1.1 + lejos.g * .5) * (.1 + n.r * 1.2) - .10, 0., 1.) * .42 * (1. - cara * .85); vec3 c = mix(vec3(.05, .032, .028), vec3(.022, .03, .055), azul) * s + brasa(.55) * luz * s * .55 * n.g; float al = s; // hollín, alumbrado desde dentro
-  c = mix(c, brasa(h2 * .62) * .8, f2); al = max(al, f2 * .8); vec3 k = brasa(.04 + h * (.10 + 1.15 * m.r * n.g + .42 * n.r) + max(0., a.r - .8) * 1.1 + luz * .42); c = mix(c, k, f); al = max(al, f * smoothstep(.0, .34, h) * .96);
-  c += brasa(.40) * luz * .30 * (1. - delante);
-  if (delante < .5) for (float i = 0.; i < 2.; i++) { // pavesas: rayitas que siguen la corriente
-    vec2 e = g * (13. + i * 8.) - vec2(sin(t * 1.7 + g.y * 9. + i * 2.) * .5, t * (3.4 + i * 2.)), c0 = floor(e); float z = az(c0 + i * 31.); e = fract(e) - .5 - (vec2(az(c0 + 7.), az(c0 + 13.)) - .5) * .6; vec2 d = normalize(texture2D(vel, p).xy + vec2(0., .25)); float y = dot(e, d), x = dot(e, vec2(-d.y, d.x));
-    c += brasa(.75 + .5 * z) * exp(-x * x * 1100. - y * y * 60.) * step(.66, z) * smoothstep(.015, .12, luz) * 1.6; }
-  vec2 b0 = abs(g - .5); float b = smoothstep(.5, .43, max(b0.x, b0.y)) * tapa * op; gl_FragColor = vec4(c * b, clamp(al, 0., 1.) * b);
-}`;
+// Corona: la misma llama real, repetida alrededor del dado. Con `abre` bajo lo envuelve; al golpear el suelo se abre y revienta
+const CORONA = /* glsl */ `uniform sampler2D mapa; uniform float t, op, abre, tono;
+vec3 capa(vec2 p, float N, float g, float vel){ float a = atan(p.x, p.y) / 6.2832 * N + g, r = length(p), i = floor(a), x = fract(a), h = az(vec2(i, N)); if (h > .5) x = 1. - x; float k = (r - .16 - .10 * abre) / (.24 + .10 * h + .42 * abre * (.7 + .5 * h)); if (k < -.1 || k > 1.2) return vec3(0.);
+  float n = vn(p * 9. - vec2(0., t * 6.) + N), f = t * vel + h, q = fract(f), b = fract(f + .5); vec2 u = vec2(.5 + (x - .5) * .92 + (n - .5) * .16, .20 + k * .62); return mix(texture2D(mapa, u - vec2(0., .22 * (q - .5))).rgb, texture2D(mapa, u - vec2(0., .22 * (b - .5))).rgb, abs(q * 2. - 1.)) * smoothstep(-.1, .06, k) * smoothstep(1.15, .35, k + n * .45); }
+void main(){ vec2 p = (v - .5) * 2.; p.y -= (.10 + .16 * abre) * length(p); p += (vec2(vn(p * 3. + t * 2.), vn(p * 3. + 9. - t * 2.)) - .5) * .30 * length(p); vec3 c = max(capa(p, 5., .3, 3.6), capa(p * .94, 3., .8, 2.6)); c = max(c, capa(p * 1.2, 7., .1, 4.4)); c = pow(c, vec3(1.15, 1.25, 1.4)) * 1.7;
+  c = mix(c, vec3(c.g * c.g * .6, c.g * .85, c.r), tono); gl_FragColor = vec4(c, min(1., max(c.r, c.b))) * op; }`;
 const M = 90, ALTO_DRAGON = 1.536;
 export class Tirada {
   constructor(m) {
@@ -169,13 +120,13 @@ export class Tirada {
     this.sello = pon(new PlaneGeometry(4.3, 4.3), material(SELLO, u({ mapa: this.mapa, t: 0, giro: 0, op: 0, abre: 0, onda: 0 })), 6); this.sello.rotation.x = -1.14; this.sello.position.y = -0.74;
     this.columna = pon(new CylinderGeometry(1.95, 1.7, 2.7, 48, 1, true), material(COLUMNA, u({ t: 0, op: 0 })), 7); this.columna.rotation.x = 0.43; this.columna.position.y = 0.45;
     this.luz = pon(new PlaneGeometry(1, 1), material(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
-    const mat = material(DRAGON, u({ mapa: null, vela: null, t: 0, forma: 0, ruge: 0, despierta: 0, mirada: 0, tic: 0, vida: 1, tono: 0, brio: 0, lumbre: 0 })); mat.vertexShader = V_DRAGON;
+    const mat = material(DRAGON, u({ mapa: null, ojos: null, llama: null, inhala: 0, sale: 0, corta: 0, t: 0, forma: 0, ruge: 0, despierta: 0, mirada: 0, tic: 0, vida: 1, tono: 0, brio: 0, lumbre: 0 })); mat.vertexShader = V_DRAGON;
     this.dragon = pon(new PlaneGeometry(1, ALTO_DRAGON, 36, 54), mat, 7.2);
 const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.webp`, (x) => { x.anisotropy = 4; if (this.suelta) x.dispose(); else { (this.laminas ||= []).push(x); pon(x); } }, undefined, () => {});
-    lee("dragon-dado", (x) => { mat.uniforms.mapa.value = x; }); lee("dragon-despierto", (x) => { mat.uniforms.vela.value = x; });
+    lee("dragon-dado", (x) => { mat.uniforms.mapa.value = x; }); lee("dragon-ojos", (x) => { mat.uniforms.ojos.value = x; }); lee("dragon-fuego", (x) => { mat.uniforms.llama.value = x; });
+    this.cometa = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(COMETA, u({ mapa: null, t: 0, op: 0, tono: 0 })), 8.7); if (this.cometa) lee("llama", (x) => { this.u(this.cometa).mapa.value = this.u(this.corona).mapa.value = x; });
     const mc = material(CABEZA, u({ mapa: null, t: 0, forma: 0, ruge: 0, tono: 0 })); mc.vertexShader = V_CABEZA; this.cabeza = pon(new PlaneGeometry(1, 1, 36, 36), mc, 7.2); lee("dragon-cabeza", (x) => { mc.uniforms.mapa.value = x; });
-    this.gas = m.quieto || !["float", "half_float"].some((k) => m.mesa.renderer.extensions.has(`EXT_color_buffer_${k}`)) ? null : new Gas(m.mesa.renderer, m.movil);
-    this.fuego = this.gas && [0, 1].map((delante) => { const f = material(m.movil ? FUEGO.replace("i < 2.", "i < 1.").replace("detalle(p + 3.3, u * .55, 8.5)", "texture2D(rui, p * 8.5 - vec2(0., t * 2.)).rgb") : FUEGO, { ...this.gas.u, ...u({ lado: 1, delante, op: 0 }), sitio: { value: new Vector2() } }); f.vertexShader = V_FUEGO; return pon(new PlaneGeometry(1, 1), f, delante ? 9.6 : 8.6); });
+    this.corona = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(CORONA, u({ mapa: null, t: 0, op: 0, abre: 0, tono: 0 })), 8.6);
     // Chispas con peso: rayitas orientadas según hacia dónde van
     const geo = new BufferGeometry(), idx = [], uv = new Float32Array(M * 8); this.cp = new BufferAttribute(new Float32Array(M * 12), 3); this.cp.setUsage(DynamicDrawUsage); for (let i = 0; i < M; i++) { uv.set([0, 0, 1, 0, 0, 1, 1, 1], i * 8); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); } geo.setAttribute("position", this.cp); geo.setAttribute("uv", new BufferAttribute(uv, 2)); geo.setIndex(idx);
     this.chispas = pon(geo, material("void main(){ vec2 p = v * 2. - 1.; float a = exp(-p.y * p.y * 5.) * smoothstep(1., .2, abs(p.x)); gl_FragColor = vec4(mix(vec3(1., .40, .08), vec3(1., .95, .75), v.x) * a * 1.5, a * .35); }", {}), 8); this.chispas.visible = false; this.l = Array.from({ length: M }, () => ({}));
@@ -190,16 +141,14 @@ const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.web
   /** El dragón que guarda el dado. `nido`: { x, y, ancho }, con el centro de su anillo en (x, y). `forma` 0–1: cuánto se ha formado. */
   invocar(nido, forma, ruge, t, brio = 0, despierta = 1, mirada = 0, tic = 0) {
     const o = this.dragon, s = this.u(o); o.visible = !!s.mapa.value && forma > 0.005; if (!o.visible) return; const w = nido.ancho * (1 + ruge * 0.05);
-    o.scale.set(w, w, 1); o.position.set(nido.x - 0.005 * w, nido.y + 0.059 * ALTO_DRAGON * w, -0.6); Object.assign(s.t, { value: t }); s.forma.value = forma; s.ruge.value = ruge; s.brio.value = brio; s.despierta.value = s.vela.value ? despierta : 0; s.mirada.value = s.vela.value ? mirada : 0; s.tic.value = tic;
+    o.scale.set(w, w, 1); o.position.set(nido.x - 0.005 * w, nido.y + 0.059 * ALTO_DRAGON * w, -0.6); Object.assign(s.t, { value: t }); s.forma.value = forma; s.ruge.value = ruge; s.brio.value = brio; s.despierta.value = s.ojos.value ? despierta : 0; s.mirada.value = s.ojos.value ? mirada : 0; s.tic.value = tic;
   }
-  /** Dónde queda la boca del dragón formado en `nido`, en lados del dado. */
-  boca(nido, ruge = 0) { const w = nido.ancho * (1 + ruge * 0.05); return [nido.x - 0.055 * w, nido.y + (0.059 * ALTO_DRAGON + 0.33 - 0.066 * ruge) * w]; }
-  /** Fuego: el dado en (x, y) con tamaño `e`, la boca en `b`. `sale` y `corta` 0–1: por dónde van la punta y la cola del chorro; `arde` 0–1: llamas del dado. */
-  quemar(t, x = 0, y = 0, e = 1, b = null, sale = 0, corta = 0, arde = 0, estela = 0) {
-    const D = this.dragon && this.u(this.dragon); if (D) D.lumbre.value = Math.max(arde, sale * (1 - corta)) * (0.85 + 0.15 * Math.sin(t * 31));
-    const G = this.gas; if (!G) return; const hay = b && (arde > 0.01 || (sale > 0 && corta < 1)); this.fuego.forEach((o) => { o.visible = !!hay; }); if (!hay) { G.vivo = false; return; }
-    G.u.azul.value = this.u(this.dragon).tono.value; G.seguir(t, x, y, e, b, sale, corta, arde, estela);
-    this.fuego.forEach((o, i) => { const s = this.u(o), L = i ? e * 2.7 : G.lado; if (i) o.position.set(x, y, 0.7); else o.position.set(G.x, G.y, -0.3); o.scale.setScalar(L); s.lado.value = L / G.lado; s.sitio.value.set((o.position.x - G.x) / G.lado + 0.5, (o.position.y - G.y) / G.lado + 0.5); s.op.value = corta < 1 ? 1 : Math.min(1, arde * 3); });
+  /** Fuego: el dado en (x, y) con tamaño `e`. `sale` y `corta` 0–1: por dónde van la punta y la cola del chorro; `arde` 0–1: llamas del dado; `estela` 0–1: cae como un cometa; `golpe` 0–1: revienta contra el suelo. */
+  quemar(t, x = 0, y = 0, e = 1, sale = 0, corta = 0, arde = 0, estela = 0, golpe = 0) {
+    const D = this.u(this.dragon), pinta = D.llama.value ? 1 : 0; D.lumbre.value = pinta * sale * (1 - corta * 0.35) * Math.min(1, arde * 4) * (1 - estela); D.sale.value = pinta * sale; D.corta.value = corta; if (!this.cometa) return;
+    const poner = (o, op) => { const s = this.u(o); o.visible = !!s.mapa.value && op > 0.01; s.t.value = t; s.op.value = op; s.tono.value = D.tono.value; return o.visible; }, w = e * 4.6, h = w * 2 * (1 - golpe * 0.5);
+    if (poner(this.cometa, estela * Math.min(1, arde * 1.5) * (1 - golpe) ** 2)) { this.cometa.scale.set(w, h, 1); this.cometa.position.set(x, y + h * 0.235, -0.2); }
+    if (poner(this.corona, Math.min(1, arde * 1.4))) { const L = e * (3.7 + golpe * 3.2); this.u(this.corona).abre.value = golpe; this.corona.scale.set(L, L * (1 - golpe * 0.14), 1); this.corona.position.set(x, y, -0.25); }
   }
   /** Con un seis asoma la cabeza del dragón y ruge. `d`: { x, y, lado } en lados del dado. */
   asomar(d, forma, ruge, t, tono) { const o = this.cabeza, s = this.u(o); o.visible = !!s.mapa.value && forma > 0.005; if (!o.visible) return; const w = d.lado * (0.86 + 0.14 * forma + ruge * 0.06); o.scale.set(w, w, 1); o.position.set(d.x, d.y - (1 - forma) * d.lado * 0.12, -0.6); s.t.value = t; s.forma.value = forma; s.ruge.value = ruge; s.tono.value = tono; }
@@ -211,6 +160,6 @@ const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.web
     this.l.forEach((c, i) => { const v = T / c.vida, fr = (1 - Math.exp(-2.2 * T)) / 2.2, x = c.x + c.vx * fr, y = c.y + c.vy * fr - 4.6 * T * T, dx = c.vx * Math.exp(-2.2 * T), dy = c.vy * Math.exp(-2.2 * T) - 9.2 * T, q = Math.hypot(dx, dy) || 1, L = v < 1 ? (0.05 + q * 0.055) * (1 - v * 0.6) : 0, w = v < 1 ? c.e * (1 - v * v) : 0, ux = dx / q, uy = dy / q; if (v < 1) quedan = true; for (let k = 0; k < 4; k++) { const s = k & 1 ? 1 : -1, r = k & 2 ? 1 : -1; a.setXYZ(i * 4 + k, x + ux * L * s - uy * w * r, y + uy * L * s + ux * w * r, 0.4); } });
     a.needsUpdate = true; this.chispas.visible = quedan; return quedan;
   }
-  soltar() { this.suelta = true; this.gas?.soltar(); this.mapa.dispose(); for (const x of this.laminas || []) x.dispose(); this.g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
+  soltar() { this.suelta = true; this.mapa.dispose(); for (const x of this.laminas || []) x.dispose(); this.g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
 }
 
