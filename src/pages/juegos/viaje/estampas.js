@@ -20,9 +20,10 @@ export function plantar(mundo, base, lista, alCargar) {
     malla: o,
     /** `fi`: ángulo de la cámara · `t`: reloj de la brisa · `cerca` 0–1: 0 en el plano general. */
     girar(fi, t = 0, cerca = 1) {
-      const dx = -Math.sin(fi), dz = -Math.cos(fi), cx = Math.cos(fi) * 0.32, cz = -Math.sin(fi) * 0.32, p = pos.array;
+      const p = pos.array;
       for (let i = 0; i < N; i++) {
-        const e = lista[i], k = e.aparta ? 1 - cerca * 0.72 * (1 - suave((Math.abs(vuelta(e.fi - fi)) - 0.45) / 0.45)) : 1, w = (e.ancho * k) / 2, h = e.alto * k, m = e.mece ? Math.sin(t * 1.3 + e.fase) * e.mece * h : 0, j = i * 12, X = e.x + (e.aparta ? 0 : cx), Z = e.z + (e.aparta ? 0 : cz); // las del sendero, un paso hacia la cámara: que la roca no les corte la copa
+        // las del sendero solo giran un poco hacia la cámara: más, y media copa se metería en la roca
+        const e = lista[i], a = e.aparta ? fi : e.fi + Math.max(-0.35, Math.min(0.35, vuelta(fi - e.fi))), dx = -Math.sin(a), dz = -Math.cos(a), cx = Math.cos(a) * 0.32, cz = -Math.sin(a) * 0.32, k = e.aparta ? 1 - cerca * 0.72 * (1 - suave((Math.abs(vuelta(e.fi - fi)) - 0.45) / 0.45)) : 1, w = (e.ancho * k) / 2, h = e.alto * k, m = e.mece ? Math.sin(t * 1.3 + e.fase) * e.mece * h : 0, j = i * 12, X = e.x + (e.aparta ? 0 : cx), Z = e.z + (e.aparta ? 0 : cz); // las del sendero, un paso hacia la cámara: que la roca no les corte la copa
         p[j] = X - dx * w; p[j + 1] = e.y; p[j + 2] = Z - dz * w; p[j + 3] = X + dx * w; p[j + 4] = e.y; p[j + 5] = Z + dz * w;
         p[j + 6] = X + dx * (m - w); p[j + 7] = e.y + h; p[j + 8] = Z + dz * (m - w); p[j + 9] = X + dx * (m + w); p[j + 10] = e.y + h; p[j + 11] = Z + dz * (m + w);
       }
