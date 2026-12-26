@@ -7,23 +7,23 @@ export const VUELTAS = 3, ALTO = 7; // baldosas por vuelta y altura de cada una
 const az = (x, y, k) => { const n = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return n - Math.floor(n); };
 const mod = (a, n) => ((a % n) + n) % n, suave = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 
-/** Una capa de bloques: altura de la cara, distancia a la grieta y número al azar del bloque. */
+/** Una capa de bloques: altura de la cara, distancia a la grieta, número al azar del bloque y carácter de la grieta (0 cerrada … 1 honda). */
 function capa(u, v, nx, ny, k) {
-  const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y); let d1 = 9, d2 = 9, ci = 0, cj = 0, rx = 0, ry = 0;
+  const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y); let d1 = 9, d2 = 9, ci = 0, cj = 0, di = 0, dj = 0, rx = 0, ry = 0;
   for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
     const p = mod(i + a, nx), q = mod(j + b, ny), dx = i + a + 0.14 + 0.72 * az(p, q, k) - x, dy = j + b + 0.1 + 0.8 * az(p, q, k + 1) - y, d = Math.max(Math.abs(dx) * 0.92 + Math.abs(dy) * 0.26, Math.abs(dy) * 0.98 + Math.abs(dx) * 0.2);
-    if (d < d1) { d2 = d1; d1 = d; ci = p; cj = q; rx = dx; ry = dy; } else if (d < d2) d2 = d;
+    if (d < d1) { d2 = d1; di = ci; dj = cj; d1 = d; ci = p; cj = q; rx = dx; ry = dy; } else if (d < d2) { d2 = d; di = p; dj = q; }
   }
   const r = az(ci, cj, k + 2);
-  return [0.5 + 0.34 * r + rx * (az(ci, cj, k + 3) - 0.5) * 0.7 + ry * (0.12 + az(ci, cj, k + 4) * 0.34), d2 - d1, r];
+  return [0.5 + 0.34 * r + rx * (az(ci, cj, k + 3) - 0.5) * 0.7 + ry * (0.12 + az(ci, cj, k + 4) * 0.34), d2 - d1, r, az(ci + di, cj + dj, k + 5) * (Math.abs(ci - di) + Math.abs(cj - dj) > 0 ? 1 : 0)];
 }
 let mapa = null;
 function calcula() {
   if (mapa) return mapa; const alto = new Float32Array(W * H), px = new Uint8Array(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const u = x / W, v = y / H, [h, g, r] = capa(u, v, NX, NY, 3), [h2, g2, r2] = capa(u, v, NX * 3, NY * 3, 11), hondo = suave(g / 0.2), fina = suave(g2 / 0.16), n = y * W + x;
+    const u = x / W, v = y / H, [h, g, r, c] = capa(u, v, NX, NY, 3), [h2, g2, r2] = capa(u, v, NX * 3, NY * 3, 11), abierta = c < 0.34 ? 0.3 : 1, hondo = 1 - abierta * (1 - suave(g / (0.045 + 0.2 * c * c))), fina = suave(g2 / 0.16), n = y * W + x;
     alto[n] = Math.max(0, Math.min(1, (h - 0.16 + (h2 - 0.6) * 0.16) * (0.3 + 0.7 * hondo) - (1 - fina) * 0.05));
-    px[n * 4] = alto[n] * 255; px[n * 4 + 1] = Math.min(1, hondo * (0.84 + 0.16 * fina)) * 255; px[n * 4 + 2] = (r * 0.75 + r2 * 0.25) * 255; px[n * 4 + 3] = 255 * Math.min(1, g / 0.5);
+    px[n * 4] = alto[n] * 255; px[n * 4 + 1] = Math.min(1, hondo * (0.84 + 0.16 * fina)) * 255; px[n * 4 + 2] = (r * 0.75 + r2 * 0.25) * 255; px[n * 4 + 3] = 255 * hondo;
   }
   return (mapa = { alto, px });
 }
@@ -44,14 +44,14 @@ export function materialPiedra(brisa) {
     s.fragmentShader = `varying vec3 vRo; varying float vW; uniform float brisa; vec4 pT; vec4 zM;\n${s.fragmentShader
       .replace("#include <map_fragment>", `
       pT = texture2D(map, vMapUv); zM.y = smoothstep(14.2, 15., vW) * (1. - smoothstep(29.2, 30., vW)); zM.z = smoothstep(29.2, 30., vW) * (1. - smoothstep(44.2, 45., vW)); zM.w = smoothstep(44.2, 45., vW); zM.x = max(0., 1. - zM.y - zM.z - zM.w);
-      vec3 cara = zM.x * vec3(.53, .36, .22) + zM.y * vec3(.10, .33, .36) + zM.z * vec3(.42, .115, .07) + zM.w * vec3(.33, .24, .56), hueco = zM.x * vec3(.17, .09, .10) + zM.y * vec3(.02, .09, .15) + zM.z * vec3(.12, .02, .03) + zM.w * vec3(.10, .05, .24), luzC = zM.x * vec3(.78, .60, .38) + zM.y * vec3(.24, .58, .55) + zM.z * vec3(.66, .24, .12) + zM.w * vec3(.58, .47, .84);
+      vec3 cara = zM.x * vec3(.70, .455, .285) + zM.y * vec3(.10, .33, .36) + zM.z * vec3(.42, .115, .07) + zM.w * vec3(.33, .24, .56), hueco = zM.x * vec3(.30, .14, .13) + zM.y * vec3(.02, .09, .15) + zM.z * vec3(.12, .02, .03) + zM.w * vec3(.10, .05, .24), luzC = zM.x * vec3(1., .74, .47) + zM.y * vec3(.24, .58, .55) + zM.z * vec3(.66, .24, .12) + zM.w * vec3(.58, .47, .84);
       diffuseColor.rgb = mix(hueco, mix(cara, luzC, smoothstep(.45, .95, pT.b) * .55), smoothstep(.05, .85, pT.g)) * (.86 + pT.r * .26);`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, .34, zM.y * .8 + zM.w * step(.8, pT.b) * .9);")
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
       vec3 nW = inverseTransformDirection(normal, viewMatrix); float repisa = smoothstep(.22, .62, nW.y) * smoothstep(.25, .8, pT.g);
-      diffuseColor.rgb = mix(diffuseColor.rgb, zM.x * vec3(.30, .43, .12) + zM.y * vec3(.16, .50, .36) + zM.z * vec3(.74, .33, .16) + zM.w * vec3(.74, .66, .95), repisa * .62);
+      diffuseColor.rgb = mix(diffuseColor.rgb, zM.x * vec3(.44, .58, .16) + zM.y * vec3(.16, .50, .36) + zM.z * vec3(.74, .33, .16) + zM.w * vec3(.74, .66, .95), repisa * .62);
       float grieta = 1. - smoothstep(.0, .5, pT.g), late = .72 + .28 * sin(brisa * 1.3 + vRo.y * 1.7 + vRo.x * .9);
-      totalEmissiveRadiance += zM.z * late * (vec3(1., .20, .03) * grieta * .75 + vec3(1., .62, .20) * pow(grieta, 4.) * 1.5);
+      totalEmissiveRadiance += zM.z * late * (vec3(1., .17, .02) * grieta * .85 + vec3(1., .55, .16) * pow(grieta, 5.) * 1.1);
       totalEmissiveRadiance += zM.w * (vec3(.46, .34, 1.) * grieta * .22 + vec3(.55, .48, 1.) * step(.8, pT.b) * smoothstep(.5, 1., pT.g) * (.10 + .12 * late));
       totalEmissiveRadiance += zM.y * vec3(.05, .34, .40) * grieta * .22 * late;`)}`;
   };
