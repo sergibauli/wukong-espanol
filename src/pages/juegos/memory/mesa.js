@@ -223,8 +223,9 @@ export default async function crear(vista) {
     obj.addScaledVector(v3, d); dist -= d;
     return { obj, dist, alza };
   };
-  const mirar = () => {
+  const mirar = (quieta) => {
     if (!base) return;
+    if (quieta) { colocar(camara, base.obj, base.dist, 0, base.alza); return camara.updateMatrixWorld(); }
     const s = cam.sac > 0.001 ? cam.sac : 0, t = u.uT.value * 47, en = entrada ** 3, f = baseFin ? suave(alFin) : 0;
     colocar(camara, f ? v3.copy(base.obj).lerp(baseFin.obj, f) : base.obj, (f ? base.dist + (baseFin.dist - base.dist) * f : base.dist) * cam.zoom.x * (1 + 0.5 * en), cam.orb.x - 0.5 * en, Math.min(1.5, base.alza + (baseFin ? (baseFin.alza - base.alza) * f : 0) + cam.alz.x - 0.42 * en));
     camara.position.x += Math.sin(t) * s * 0.05; camara.position.y += Math.sin(t * 1.3 + 1) * s * 0.05;
@@ -252,7 +253,7 @@ export default async function crear(vista) {
     // al final la cámara baja casi a la altura de la mesa: es lo que da fondo al desplegable
     baseFin = vidaFinal ? encajar(D.bw < D.bd * 0.8 ? 0.62 : 0.42, { x: W * 0.06, y: libre.y, w: W * 0.88, h: H - libre.y - (bajo ? 78 : 160) }, an, fo, teatro.techo(D.bw, D.bd), cielo) : null;
     base = encajar(D.alza, libre, an, fo, 0.2, cielo);
-    mirar();
+    mirar(true); // los botones van donde acaban las cartas, aunque la cámara aún esté llegando o temblando
     const sitios = [];
     for (let i = 0; i < D.cols * D.filas; i++) {
       const [x, z] = casa(i); let a = 9e9, b = 9e9, c = -9e9, d = -9e9;
@@ -262,6 +263,7 @@ export default async function crear(vista) {
     D.px = sitios[0][2] / D.cw; // píxeles por unidad: decide cuánto crece la carta levantada
     mP.uniforms.uEsc.value = vista.canvas.height / (2 * Math.tan((camara.fov * PI) / 360));
     vista.alPasar({ tipo: "sitios", sitios });
+    mirar();
   };
 
   /* ---------- órdenes de la partida ---------- */
