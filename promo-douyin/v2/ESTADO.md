@@ -67,3 +67,5 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - Agentes UNO, TRES y VALLE terminados y en la rama (escenas-uno, efectos-tres, efectos-valle, poses del mono). Revisión 4 aplicada.
 - Calculando: 6–42 y 56–62 (r21–r23), 78–92, 62–68, 110–122 (r24–r26), 168–216 (r27–r28), 212–238 y 52–60 (r15). `$S/j.sh DESDE HASTA SALIDA` une con sonido.
 - Falta: torre de noche (nube), zona de juegos (usuario la aprueba en su sesión), dragón cian en el clip de karts de `juegosb` (quitar o recortar), limitar audio a −1 dBTP, revisor, montaje.
+- Torre de noche recibida (469f463b) y montada: extraer `cine-torre.mp4` con `eq=gamma=1.3:contrast=1.08:saturation=1.2` a `capturas/cine-torre` (210 fotogramas). Calculando 42–54 (r29).
+- Agente TRES rehace tv, juegos, juegosb, todo y cierre: después calcular 126–138 y 212–238.
