@@ -7,6 +7,8 @@
 .ve35.en-mapa .ve35-mesa { display: none; }
 .ve35.en-mapa .ve35-valle > :not(.ve35-mundo) { visibility: hidden; }
 .mp35 { position: relative; container-type: size; display: flex; flex-direction: column; height: 100%; color: #fff6e4; }
+/* paisaje animado (valle/paisaje.js); hasta que llega se ve su foto */
+.mp35-paisaje { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; pointer-events: none; } .mp35-paisaje canvas { display: block; width: 100%; height: 100%; } .mp35-paisaje.is-vivo { opacity: 1; }
 /* color de cada parte de la boca */
 .mp35 [data-sala] { --c: #d8202a; --c2: #8c0412; } .mp35 [data-sala="vocales"] { --c: #b86200; --c2: #7c3a00; } .mp35 [data-sala="bambu"] { --c: #0d8450; --c2: #03462c; } .mp35 [data-sala="trueno"] { --c: #cc4a0c; --c2: #832204; } .mp35 [data-sala="campana"] { --c: #0c7f8a; --c2: #024252; } .mp35 [data-sala="montana"] { --c: #2a5cd4; --c2: #0f2688; } .mp35 [data-sala="linterna"] { --c: #8a3cd0; --c2: #451088; }
 
