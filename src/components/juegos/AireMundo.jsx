@@ -1,7 +1,7 @@
 import * as React from "react";
 import { sinMovimiento } from "../herramientas/comun.jsx";
 
-// Lo que flota en el mundo elegido del centro de juegos: brasas, burbujas, pétalos, faroles… Un solo lienzo, a 30 imágenes por segundo y parado cuando no se ve.
+// Lo que flota en el mundo elegido del centro de juegos: brasas, burbujas, pétalos, faroles… Un solo lienzo, a 30 imágenes por segundo (20 en el teléfono) y parado cuando no se ve.
 const TAU = Math.PI * 2;
 const azar = (a, b) => a + Math.random() * (b - a);
 // cuantas: en PC (el teléfono pinta la mitad) · vx/vy: rumbo por segundo en tantos de pantalla · r: radio · tintes · forma
@@ -113,9 +113,10 @@ export function AireMundo({ tipo }) {
     if (!lienzo || !aire || sinMovimiento()) return undefined;
     const x = lienzo.getContext("2d");
     const pocas = matchMedia("(max-width: 767px)").matches || (navigator.deviceMemory || 8) <= 3;
-    let w = 0, h = 0, marco = 0, antes = 0, visible = true;
+    const paso = pocas ? 50 : 33;
+    let w = 0, h = 0, marco = 0, reloj = 0, antes = 0, visible = true;
     const medir = () => {
-      const d = Math.min(1.5, devicePixelRatio || 1);
+      const d = pocas ? 1 : Math.min(1.5, devicePixelRatio || 1);
       w = lienzo.clientWidth;
       h = lienzo.clientHeight;
       lienzo.width = Math.max(1, w * d);
@@ -127,8 +128,7 @@ export function AireMundo({ tipo }) {
       return { x: Math.random(), y: Math.random(), vx: azar(...aire.vx) * (0.6 + cerca), vy: azar(...aire.vy) * (0.6 + cerca), r: aire.r[0] + (aire.r[1] - aire.r[0]) * cerca, tinte: aire.tintes[Math.floor(Math.random() * aire.tintes.length)], fase: azar(0, TAU), giro: azar(-1.2, 1.2), alfa: 0.45 + 0.5 * cerca };
     });
     const pinta = (ahora) => {
-      marco = requestAnimationFrame(pinta);
-      if (ahora - antes < 31) return;
+      reloj = setTimeout(() => (marco = requestAnimationFrame(pinta)), paso - 12); // entre imagen e imagen, el móvil descansa
       const dt = Math.min(0.1, (ahora - antes) / 1000);
       antes = ahora;
       const t = ahora / 1000;
@@ -150,6 +150,7 @@ export function AireMundo({ tipo }) {
     };
     const seguir = () => {
       cancelAnimationFrame(marco);
+      clearTimeout(reloj);
       if (visible && !document.hidden) marco = requestAnimationFrame(pinta);
     };
     const ojo = new IntersectionObserver(([e]) => {
@@ -163,6 +164,7 @@ export function AireMundo({ tipo }) {
     document.addEventListener("visibilitychange", seguir);
     return () => {
       cancelAnimationFrame(marco);
+      clearTimeout(reloj);
       ojo.disconnect();
       talla.disconnect();
       document.removeEventListener("visibilitychange", seguir);

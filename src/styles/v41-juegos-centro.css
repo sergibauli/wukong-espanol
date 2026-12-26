@@ -106,7 +106,7 @@ html .light-page.light-page main.app-pantalla:has(> .jc41) { padding: 0; backgro
 .jc41-carta__rayos { position: absolute; left: 50%; top: 42%; width: 240cqmax; height: 240cqmax; margin: -120cqmax; border-radius: 50%; opacity: 0; background: repeating-conic-gradient(color-mix(in srgb, var(--luz) 70%, transparent) 0 9deg, transparent 9deg 20deg); mask-image: radial-gradient(closest-side, #000, transparent 62%); transition: opacity 260ms ease; }
 .jc41-carta__marco { position: absolute; inset: 0; border: 17px solid transparent; border-image: url("/juegos/piezas/marco.webp") 44 / 17px stretch; pointer-events: none; }
 .jc41-carta__pieza { position: absolute; left: 50%; top: -8cqh; width: min(100cqw, 80cqh); height: min(100cqw, 80cqh); max-width: none; margin-left: calc(min(100cqw, 80cqh) / -2); filter: drop-shadow(0 9px 7px rgba(0, 0, 0, 0.5)); transform-origin: 50% 78%; transform: translate(calc(var(--gx) * 7px), calc(var(--gy) * 5px)); transition: transform 300ms var(--muelle); }
-.jc41-carta__pie { position: absolute; inset: auto 14px 13px; display: grid; justify-items: center; padding: 26cqh 0 2px; background: linear-gradient(0deg, var(--hondo) 46%, color-mix(in srgb, var(--hondo) 72%, transparent) 68%, transparent); text-shadow: 0 1px 2px #000, 0 0 8px var(--hondo), 0 0 14px var(--hondo); }
+.jc41-carta__pie { position: absolute; inset: auto 14px 13px; display: grid; justify-items: center; padding: 14cqh 0 2px; background: linear-gradient(0deg, var(--hondo) 56%, color-mix(in srgb, var(--hondo) 66%, transparent) 80%, transparent); text-shadow: 0 1px 2px #000, 0 0 8px var(--hondo), 0 0 14px var(--hondo); }
 .jc41-carta__pie b { font: 900 16px/1.06 "Cinzel", "Times New Roman", serif; font-size: clamp(13.5px, 10cqw, 21px); text-wrap: balance; }
 .jc41-carta__pie small { margin-top: 2px; font-size: clamp(13px, 8.6cqw, 16px); line-height: 1.2; font-weight: 700; letter-spacing: 0.06em; color: #ffe09a; }
 .jc41-carta:active { transform: scale(0.95); }
@@ -200,6 +200,9 @@ html .light-page.light-page main.app-pantalla:has(> .jc41) { padding: 0; backgro
 .es-app :is(.jc41-podio, .jc41-ficha) { translate: var(--dx) 0; transition: translate 260ms var(--curva); }
 .es-app .is-corriendo :is(.jc41-podio, .jc41-ficha) { transition: none; }
 .es-app .jc41-podio { margin-bottom: 9px; }
+/* en el móvil los vaivenes se paran al rato: no gastan batería mientras se mira la lista */
+.es-app .jc41-pieza { animation-iteration-count: 4; }
+.es-app .jc41-jugar::after { animation-iteration-count: 2; }
 .es-app .jc41-ficha__desc, .es-app .es-destreza { display: none; }
 .es-app .jc41-ficha__motivo { position: absolute; left: 50%; top: -27px; margin: 0; translate: -50% 0; white-space: nowrap; }
 .es-app .jc41-ficha__zh { margin-top: 2px; font-size: 17px; }

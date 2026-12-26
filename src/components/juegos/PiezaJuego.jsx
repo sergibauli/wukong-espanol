@@ -3,7 +3,7 @@ import { sinMovimiento } from "../herramientas/comun.jsx";
 
 // La pieza 3D del juego elegido (scripts/juegos-arte/iconos.py). Se ve quieta desde el principio; al asentarse la elección se descarga su
 // acción (30 fotogramas en una tira) y la hace: la rueda gira, el gong suena, el cofre se abre… Se repite cada pocos segundos y al tocarla.
-const LADO = 384, COLUMNAS = 6, FOTOS = 30, DURA = 2100, DESCANSA = 5200;
+const LADO = 384, COLUMNAS = 6, FOTOS = 30, DURA = 2100, DESCANSA = 5200, DESCANSA_MOVIL = 11000;
 const ahorra = () => navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || "");
 
 export function PiezaJuego({ juego }) {
@@ -25,7 +25,7 @@ export function PiezaJuego({ juego }) {
       const f = ((ahora - desde) / DURA) * FOTOS;
       if (f >= FOTOS) {
         parar();
-        espera(DESCANSA);
+        espera(matchMedia("(max-width: 767px)").matches ? DESCANSA_MOVIL : DESCANSA);
         return;
       }
       const i = Math.floor(f);
