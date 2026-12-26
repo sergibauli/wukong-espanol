@@ -14,6 +14,8 @@ const sinClave = (p) => p.evaluate(() => { for (const b of document.querySelecto
 const FIBRA = () => { window.fibra = (sel, f) => { const e = document.querySelector(sel); if (!e) return null; let n = e[Object.keys(e).find((k) => k.startsWith('__reactFiber'))]; for (; n; n = n.return) { const mira = (x) => { try { return f(x); } catch { return null; } }; let r = n.memoizedProps && mira(n.memoizedProps); if (r) return r; let h = n.memoizedState; for (let i = 0; h && typeof h === 'object' && i < 120; i++, h = h.next) if ((r = mira(h.memoizedState))) return r; } return null; }; };
 // azar con semilla: la misma partida cada vez que se graba
 const SEMILLA = (n) => new Function(`let a = ${n} * 7919; Math.random = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };`);
+// sin caritas de emoji (no lucen): cada juego saca su propio dibujo, el sello de laca con el carácter (sopa) o el loto (memory)
+const sinEmojis = async (p) => console.log('emojis fuera', await p.evaluate(async () => { const o = (await import('/src/data/emoji3d.json?import')).default, n = Object.keys(o).length; for (const k in o) delete o[k]; return n; }));
 // Viaje del Rey Mono: piezas comunes de sus dos clips. Se juega de verdad; solo se eligen los dados y las preguntas.
 const VIAJE = { puerto: 5191, tam: [720, 1280], dpr: +process.env.MONTANA_DPR || 1.5, ruta: '/juegos/viaje-mono?m=14', antes: SEMILLA(+process.env.MONTANA_SEMILLA || 5),
   prepara: async (p) => {
@@ -131,14 +133,14 @@ module.exports = {
     await p.evaluate(() => fibra('.jp34-kq', (v) => typeof v === 'object' && Array.isArray(v?.acciones) ? v : null)?.acciones[0].onClick()); console.log('gala', foto()); await marcos(100); } },
   // Los dos entran por la lista de juegos con el reloj parado: así se ve la entrada (el cofre que se abre, el título del nivel) desde su primer fotograma
   memoryjuego: { puerto: 5191, tam: [720, 1280], dpr: 1.5, ruta: '/juegos/memory?m=14', lista: '.mm-mesa button', espera: 9000, antes: new Function(`(${FIBRA})();(${SEMILLA(5)})()`), async accion({ p, marcos, foto }) {
-    await entra(p, '/juegos/memory?m=14', '.mm-mesa button');
+    await sinEmojis(p); await entra(p, '/juegos/memory?m=14', '.mm-mesa button');
     const L = await p.evaluate(() => [...document.querySelectorAll('.mm-mesa button')].map((e) => { let n = e[Object.keys(e).find((k) => k.startsWith('__reactFiber'))]; while (!n.memoizedProps?.carta) n = n.return; return n.memoizedProps.carta; })); const par = {}; L.forEach((c, i) => (par[c.pareja] = par[c.pareja] || []).push([i, c]));
     const toca = (i) => p.evaluate((k) => document.querySelectorAll('.mm-mesa button')[k]?.click(), i), orden = ['abuelo', 'abuela', 'familia', 'hija', 'hijo', 'nieto', 'hermana'], puesto = (x) => (orden.includes(x[0][1].texto) ? orden.indexOf(x[0][1].texto) : 50); const P = Object.values(par).map((x) => x.sort((a, b) => (b[1].es ? 1 : 0) - (a[1].es ? 1 : 0))).sort((a, b) => puesto(a) - puesto(b));
     console.log('título del nivel', foto()); await marcos(88);
     for (let i = 0; i < P.length; i++) { const lento = i < 2, ultima = i === P.length - 1; console.log('pareja', i + 1, P[i][0][1].texto, P[i][1][1].texto, foto()); await toca(P[i][0][0]); await marcos(lento ? 16 : 6); await toca(P[i][1][0]); if (!ultima) await marcos(lento ? 58 : 21); }
     await vigila(p, marcos, foto, 340, 50, [['cuadro despierto y fuegos 真棒', '.mm.is-despierto'], ['pergamino', '.mm-rollo'], ['resultado', '[role=dialog]']]); } },
   sopajuego: { puerto: 5191, tam: [720, 1280], dpr: 1.5, ruta: '/juegos/sopa?m=14', lista: '.sl-marco.is-listo', espera: 9000, antes: new Function(`(${FIBRA})();(${SEMILLA(5)})()`), async accion({ p, marcos, foto }) {
-    await entra(p, '/juegos/sopa?m=14', '.sl-marco.is-listo');
+    await sinEmojis(p); await entra(p, '/juegos/sopa?m=14', '.sl-marco.is-listo');
     const L = await p.evaluate(() => fibra('.sl-rejilla', (v) => (Array.isArray(v?.palabras) && v.palabras[0]?.word && Array.isArray(v.rejilla) ? v.palabras.map((x) => ({ w: x.word, c: x.cells })) : null))); const lado = await p.evaluate(() => fibra('.sl-rejilla', (v) => (Array.isArray(v?.rejilla) ? v.rejilla.length : null)));
     const donde = (c) => p.evaluate(([c, n]) => { const [f, k] = document.querySelector('.sl-lienzo').aRejilla(c), b = document.querySelector('.sl-rejilla').getBoundingClientRect(); return [b.left + ((k + 0.5) / n) * b.width, b.top + ((f + 0.5) / n) * b.height]; }, [c, lado]);
     const suelta = (tipo, [x, y]) => p.evaluate(([t, x, y]) => document.querySelector('.sl-rejilla').dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', button: 0, buttons: t === 'pointerup' ? 0 : 1, isPrimary: true })), [tipo, x, y]);
