@@ -31,7 +31,7 @@ export class Agua {
             for (int i = 0; i < 5; i++) { float k = float(i) - 2.; c += texture2D(tDiffuse, uv + des + vec2(0., k * .0075 * (1. + n.y))).rgb * (i == 2 ? .32 : .17); }
             vec3 mira = normalize(cameraPosition - w); float fr = pow(1. - max(0., mira.y), 3.);
             vec3 hondo = mix(vec3(.004, .008, .028), vec3(.022, .010, .040), uLuz);
-            c = hondo * (1. + a) + c * mix(.42, .92, fr) * vec3(.94, .88, 1.);
+            c = hondo * (1. + a) + c * mix(.34, .80, fr) * vec3(.86, .86, 1.);
             c += vec3(1., .62, .3) * (cresta * (.10 + .30 * uLuz)) + vec3(.35, .42, .8) * smoothstep(.62, .95, a) * .035;
             c = mix(uNiebla, c, exp(-pow(d * uDensidad, 2.)));
             gl_FragColor = vec4(c, 1.);
@@ -58,17 +58,17 @@ export class Cielo {
         float nube(vec2 p) { return ru(p) * .5 + ru(p * 2.1 + 3.) * .27 + ru(p * 4.3 + 9.) * .15 + ru(p * 9.) * .08; }
         void main() {
           vec3 d = normalize(v); float y = d.y, an = atan(d.x, -d.z);
-          vec3 alto = mix(vec3(.006, .010, .034), vec3(.022, .010, .060), uLuz), medio = mix(vec3(.018, .032, .090), vec3(.110, .034, .150), uLuz), bajo = mix(vec3(.040, .058, .130), vec3(.400, .125, .150), uLuz);
+          vec3 alto = mix(vec3(.006, .010, .034), vec3(.010, .006, .036), uLuz), medio = mix(vec3(.018, .032, .090), vec3(.052, .018, .092), uLuz), bajo = mix(vec3(.030, .044, .105), vec3(.200, .058, .092), uLuz);
           vec3 c = mix(bajo, medio, smoothstep(-.02, .20, y)); c = mix(c, alto, smoothstep(.12, .62, y));
           // estrellas
-          vec2 e = vec2(an * 46., y * 60.), ei = floor(e); float s = h(ei + 7.), br = smoothstep(.955, 1., s) * smoothstep(.5, .06, length(fract(e) - .5)); c += vec3(.8, .85, 1.) * br * (.55 + .45 * sin(uT * (1. + s * 3.) + s * 90.)) * smoothstep(.10, .4, y);
+          vec2 e = vec2(an * 95., y * 120.), ei = floor(e); float s = h(ei + 7.), br = smoothstep(.965, 1., s) * smoothstep(.30, .02, length(fract(e) - .5)); c += vec3(.8, .85, 1.) * br * (.55 + .45 * sin(uT * (1. + s * 3.) + s * 90.)) * smoothstep(.10, .4, y);
           // luna llena con mares
-          vec3 L = normalize(vec3(-.20, .335, -1.)); vec3 X = normalize(cross(L, vec3(0., 1., 0.))), Y = cross(X, L); vec2 m = vec2(dot(d, X), dot(d, Y)) / .088; float r = length(m), disco = smoothstep(1.02, .985, r) * step(0., dot(d, L));
+          vec3 L = normalize(vec3(-.235, .272, -1.)); vec3 X = normalize(cross(L, vec3(0., 1., 0.))), Y = cross(X, L); vec2 m = vec2(dot(d, X), dot(d, Y)) / .062; float r = length(m), disco = smoothstep(1.02, .985, r) * step(0., dot(d, L));
           float mar = nube(m * 1.7 + 4.); vec3 luna = mix(vec3(1., .90, .70), vec3(.70, .58, .52), smoothstep(.42, .66, mar)) * (1.02 - .22 * r * r) * 1.05;
-          float halo = exp(-max(0., r - 1.) * .55) * .22 + exp(-max(0., r - 1.) * .16) * .10; c += vec3(1., .74, .55) * halo * step(0., dot(d, L));
+          float halo = exp(-max(0., r - 1.) * .55) * .16 + exp(-max(0., r - 1.) * .16) * .06; c += vec3(1., .74, .55) * halo * step(0., dot(d, L));
           // nubes que cruzan, encendidas por la luna
           float nu = smoothstep(.46, .80, nube(vec2(an * 3.2 + uT * .006, y * 13. - uT * .002))) * smoothstep(.02, .16, y) * smoothstep(.75, .3, y);
-          c = mix(c, luna, disco); vec3 cn = mix(medio * 1.25, vec3(.75, .45, .48), exp(-r * .32) * .75); c = mix(c, cn, nu * (.62 - .35 * disco));
+          c = mix(c, luna, disco); vec3 cn = mix(medio * 1.25, vec3(.42, .24, .30), exp(-r * .28) * .8); c = mix(c, cn, nu * (.62 - .35 * disco));
           // montes en tres distancias
           for (int i = 0; i < 3; i++) { float k = float(i), f = .155 - k * .045, pico = f * (.35 + .95 * nube(vec2(an * (2.6 + k * 1.7) + k * 11., 1.5))); float dentro = smoothstep(pico + .004, pico - .002, y); c = mix(c, mix(bajo * (.62 - k * .17), medio * .5, .35 + k * .2) + bajo * .25 * smoothstep(pico, pico - .07, y), dentro); }
           c += vec3(1., .5, .2) * uFiesta * .13 * exp(-abs(y) * 5.) + uFogonazo * exp(-abs(y - .3) * 2.4);

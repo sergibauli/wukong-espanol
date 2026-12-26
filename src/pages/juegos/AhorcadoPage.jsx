@@ -261,7 +261,7 @@ export default function AhorcadoPage() {
       {suelta && !terminado && (en3D ? (
         <GalaCielo palabras={resultados.filter((r) => r.ok)} escenario={canalRef} alAcabar={() => setTerminado(true)} />
       ) : (
-        <SueltaFinal palabras={resultados.filter((r) => r.ok)} alAcabar={() => setTerminado(true)} />
+        <SueltaFinal palabras={resultados.filter((r) => r.ok).map(({ es, zh }) => ({ es, zh }))} alAcabar={() => setTerminado(true)} />
       ))}
       <CapaJuegoFx fx={fx} conMono={false} />
 

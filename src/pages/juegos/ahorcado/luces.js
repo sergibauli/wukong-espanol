@@ -17,7 +17,7 @@ export class Chispas {
     this.u = { uAlto: { value: 800 } };
     this.malla = new Points(g, new ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: AdditiveBlending,
       vertexShader: "attribute vec3 aC; attribute float aS; uniform float uAlto; varying vec3 c; void main() { c = aC; vec4 m = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; gl_PointSize = aS * uAlto * projectionMatrix[1][1] / max(.5, -m.z); }",
-      fragmentShader: "varying vec3 c; void main() { float d = length(gl_PointCoord * 2. - 1.); float a = smoothstep(1., .0, d); gl_FragColor = vec4(c * (a * a * .8 + smoothstep(.34, .1, d)), 1.);\n#include <colorspace_fragment>\n}" }));
+      fragmentShader: "varying vec3 c; void main() { float d = length(gl_PointCoord * 2. - 1.); float a = smoothstep(1., .0, d); gl_FragColor = vec4(c * (a * a * .9) + mix(c, vec3(1.), .15) * smoothstep(.3, .05, d) * .7, 1.);\n#include <colorspace_fragment>\n}" }));
     this.malla.frustumCulled = false; this.malla.visible = false; this.vivas = 0;
   }
   /** o: { x, y, z, vx, vy, vz, g gravedad, r rozamiento, s tamaño, d duración, c color } */
@@ -31,7 +31,7 @@ export class Chispas {
     this.p.forEach((p, i) => {
       p.t += dt; const k = p.t / p.d; if (k >= 1 || p.t < 0) { s.array[i] = 0; hay ||= p.t < 0; return; } hay = true;
       const f = Math.exp(-p.r * dt); p.vx *= f; p.vz *= f; p.vy = p.vy * f - p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < 0.02 && p.g) p.t = p.d;
-      a.setXYZ(i, p.x, p.y, p.z); const l = (1 - k) * (1 - k * 0.4) * 1.6; c.setXYZ(i, p.c.r * l, p.c.g * l, p.c.b * l); s.array[i] = p.s * (1 - k * 0.5);
+      a.setXYZ(i, p.x, p.y, p.z); const l = (1 - k) ** 0.7 * 1.05; c.setXYZ(i, p.c.r * l, p.c.g * l, p.c.b * l); s.array[i] = p.s * (1 - k * 0.5);
     });
     a.needsUpdate = c.needsUpdate = s.needsUpdate = true; this.malla.visible = hay;
   }
@@ -56,7 +56,7 @@ export class Petalos {
 }
 
 /** Perfil de farol volador: boca abierta abajo, panza y copa redonda */
-const kongming = (r, h, n) => new LatheGeometry([[0.66, 0], [0.8, 0.2], [0.95, 0.5], [1, 0.68], [0.93, 0.83], [0.68, 0.95], [0.3, 0.995], [0, 1]].map(([a, b]) => new Vector2(a * r, b * h)), n);
+const kongming = (r, h, n) => { const g = new LatheGeometry([[0.66, 0], [0.8, 0.2], [0.95, 0.5], [1, 0.68], [0.93, 0.83], [0.68, 0.95], [0.3, 0.995], [0, 1]].map(([a, b]) => new Vector2(a * r, b * h)), n), u = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < u.count; i++) u.setY(i, p.getY(i) / h); return g; };
 
 /** Farolillos lejanos que suben al cielo: tantos como `cuantos` (0–1) */
 export class Farolillos {
@@ -68,7 +68,7 @@ export class Farolillos {
         void main() { float sube = fract(s.y + uT * (.006 + .008 * s.z)), lejos = 16. + 62. * s.z; float e = smoothstep(s.w * .96, s.w * .96 + .04, uCuantos) * smoothstep(0., .06, sube) * smoothstep(1., .93, sube) * (1. + .5 * s.x);
           float an = sin(uT * .5 + s.w * 40.) * .16 + uViento * .1; vec3 p = position * e; p.xy = mat2(cos(an), -sin(an), sin(an), cos(an)) * p.xy;
           p += vec3((s.x * 2. - 1.) * lejos * .62 + sin(uT * .2 + s.w * 20.) * 1.2 + uViento * 1.5, 3. + sube * lejos * .62, uZ - lejos); y = position.y; f = s.w; n = normalMatrix * normal; a = lejos; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-      fragmentShader: `varying float y, a, f; varying vec3 n; uniform float uT; void main() { float l = exp(-y * 1.7) * (.92 + .08 * sin(uT * 6. + f * 60.)); vec3 c = mix(vec3(.55, .07, .015), vec3(1.25, .55, .13), l) * (.7 + .3 * abs(normalize(n).z)); gl_FragColor = vec4(c * mix(1., .72, a / 80.), 1.);
+      fragmentShader: `varying float y, a, f; varying vec3 n; uniform float uT; void main() { float l = exp(-y * 1.7) * (.92 + .08 * sin(uT * 6. + f * 60.)); vec3 c = mix(vec3(.36, .035, .008), vec3(1.15, .36, .05), l) * (.7 + .3 * abs(normalize(n).z)); gl_FragColor = vec4(c * mix(1., .72, a / 80.), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` }));
@@ -81,17 +81,17 @@ export class Farolillos {
 export class Lotos {
   constructor(n) {
     this.n = n; this.i = 0; this.l = Array.from({ length: n }, () => ({ on: false, t: 0, x: 0, z: 0, g: 0, e: 0, vz: 0 }));
-    const petalo = (r, al, ab, ro, y) => { const g = new SphereGeometry(1, 8, 6).scale(ab, al, 0.05).translate(0, al * 0.85, 0).rotateX(ro).translate(0, y, r); return g; }, hojas = [];
+    const petalo = (r, al, ab, ro, y) => { const g = new SphereGeometry(1, 6, 5).scale(ab, al, 0.05).translate(0, al * 0.85, 0).rotateX(ro).translate(0, y, r); return g; }, hojas = [];
     for (const [m, r, al, ab, ro, y, d] of [[9, 0.2, 0.24, 0.12, 1.05, 0.03, 0], [8, 0.14, 0.24, 0.12, 0.62, 0.05, 0.4], [6, 0.08, 0.2, 0.1, 0.28, 0.07, 0]]) for (let i = 0; i < m; i++) hojas.push(petalo(r, al, ab, ro, y).rotateY((i / m) * TAU + d));
-    const g = unir(hojas), m = new MeshStandardMaterial({ color: "#f59abd", emissive: "#ff5a72", emissiveIntensity: 0.75, roughness: 0.6, side: DoubleSide });
-    this.flor = new InstancedMesh(g, m, n); this.vela = new InstancedMesh(new SphereGeometry(0.1, 10, 8).scale(1, 1.5, 1).translate(0, 0.27, 0), new MeshBasicMaterial({ color: new Color(2.6, 1.5, 0.55) }), n);
+    const g = unir(hojas), m = new MeshStandardMaterial({ color: "#e889ae", emissive: "#e0305a", emissiveIntensity: 0.32, roughness: 0.6, side: DoubleSide });
+    this.flor = new InstancedMesh(g, m, n); this.vela = new InstancedMesh(new SphereGeometry(0.1, 10, 8).scale(1, 1.5, 1).translate(0, 0.27, 0), new MeshBasicMaterial({ color: new Color(3.2, 1.5, 0.4) }), n);
     this.grupo = new Group(); for (const q of [this.flor, this.vela]) { q.frustumCulled = false; this.grupo.add(q); } this.M = new Matrix4(); this.Q = new Quaternion(); this.V = new Vector3(); this.E = new Vector3(); this.Y = new Vector3(0, 1, 0); this.pintar(0);
   }
   poner(x, z) { const l = this.l[this.i = (this.i + 1) % this.n]; Object.assign(l, { on: true, t: 0, x, z, vz: 0, g: Math.random() * 6 }); }
   /** Todos salen canal adelante */
   partir() { for (const l of this.l) if (l.on) l.vz = -1.4 - Math.random() * 1.6; }
   pintar(t) {
-    this.l.forEach((l, i) => { const u = l.t, e = l.on ? Math.min(1, u * 3.2) * (1 + 0.45 * Math.exp(-u * 4) * Math.sin(u * 11)) * 1.25 : 0; this.M.compose(this.V.set(l.x, 0.02 + Math.sin(t * 1.6 + l.g) * 0.03, l.z), this.Q.setFromAxisAngle(this.Y, l.g + t * 0.12), this.E.setScalar(Math.max(1e-4, e))); this.flor.setMatrixAt(i, this.M); this.vela.setMatrixAt(i, this.M); });
+    this.l.forEach((l, i) => { const u = l.t, e = l.on ? Math.min(1, u * 3.2) * (1 + 0.45 * Math.exp(-u * 4) * Math.sin(u * 11)) * 0.95 : 0; this.M.compose(this.V.set(l.x, 0.02 + Math.sin(t * 1.6 + l.g) * 0.03, l.z), this.Q.setFromAxisAngle(this.Y, l.g + t * 0.12), this.E.setScalar(Math.max(1e-4, e))); this.flor.setMatrixAt(i, this.M); this.vela.setMatrixAt(i, this.M); });
     this.flor.instanceMatrix.needsUpdate = this.vela.instanceMatrix.needsUpdate = true;
   }
   paso(dt, t) { for (const l of this.l) if (l.on) { l.t += dt; l.z += (l.vz - 0.05) * dt; l.x += Math.sin(t * 0.5 + l.g) * 0.04 * dt; } this.pintar(t); }
@@ -101,14 +101,14 @@ export class Lotos {
 function renglones(x, texto, ancho) { const r = [""]; for (const p of texto.split(/\s+/)) { const n = r.at(-1) ? `${r.at(-1)} ${p}` : p; if (x.measureText(n).width <= ancho || !r.at(-1)) r[r.length - 1] = n; else r.push(p); } return r; }
 /** Farol de papel con la palabra en español y en chino, legible de frente */
 export function farolConPalabra({ es, zh }) {
-  const W = 1024, H = 640, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "#b8320f"); g.addColorStop(0.3, "#ef7a26"); g.addColorStop(0.72, "#ffc766"); g.addColorStop(1, "#fff3c8"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * W; const q = x.createLinearGradient(a - 14, 0, a + 14, 0); q.addColorStop(0, "rgba(130,30,6,0)"); q.addColorStop(0.5, "rgba(130,30,6,.34)"); q.addColorStop(1, "rgba(130,30,6,0)"); x.fillStyle = q; x.fillRect(a - 14, 0, 28, H); }
+  const W = 1536, H = 528, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#8f1d0c"); g.addColorStop(0.28, "#d94f16"); g.addColorStop(0.66, "#f59a35"); g.addColorStop(1, "#ffdc8c"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * W; const q = x.createLinearGradient(a - 20, 0, a + 20, 0); q.addColorStop(0, "rgba(130,30,6,0)"); q.addColorStop(0.5, "rgba(130,30,6,.34)"); q.addColorStop(1, "rgba(130,30,6,0)"); x.fillStyle = q; x.fillRect(a - 20, 0, 40, H); }
   for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(120,30,0,${Math.random() * 0.05})`; x.fillRect(Math.random() * W, Math.random() * H, 30 * Math.random(), 1.5); }
-  const cx = W / 2, an = 372; let t = 104, l; do { t -= 5; x.font = `800 ${t}px "Plus Jakarta Sans", sans-serif`; l = renglones(x, es, an); } while (t > 40 && (l.length > 3 || l.some((r) => x.measureText(r).width > an)));
-  let tz = 60; do { tz -= 3; x.font = `700 ${tz}px ${KAITI}`; } while (tz > 26 && x.measureText(zh).width > an);
-  const alto = l.length * t * 1.06 + tz * 1.3; let y = H * 0.56 - alto / 2 + t * 0.8; x.textAlign = "center"; x.fillStyle = "#4a0f06"; x.font = `800 ${t}px "Plus Jakarta Sans", sans-serif`; for (const r of l) { x.fillText(r, cx, y); y += t * 1.06; }
-  x.font = `700 ${tz}px ${KAITI}`; x.fillStyle = "#7a1c08"; x.fillText(zh, cx, y + tz * 0.2);
+  const cx = W / 2, an = 440; let t = 145, l; do { t -= 5; x.font = `800 ${t}px "Plus Jakarta Sans", sans-serif`; l = renglones(x, es, an); } while (t > 40 && (l.length * t > 285 || l.some((r) => x.measureText(r).width > an)));
+  let tz = 84; do { tz -= 3; x.font = `700 ${tz}px ${KAITI}`; } while (tz > 26 && x.measureText(zh).width > an);
+  const alto = l.length * t * 1.06 + tz * 1.3; let y = H * 0.5 - alto / 2 + t * 0.8; x.textAlign = "center"; x.fillStyle = "#2c0603"; x.font = `800 ${t}px "Plus Jakarta Sans", sans-serif`; for (const r of l) { x.fillText(r, cx, y); y += t * 1.06; }
+  x.font = `700 ${tz}px ${KAITI}`; x.fillStyle = "#4a0c04"; x.fillText(zh, cx, y + tz * 0.2);
   const tx = new CanvasTexture(c); tx.colorSpace = SRGBColorSpace; tx.anisotropy = 8;
   const grupo = new Group(), cuerpo = new Mesh(kongming(1, 2.05, 36), new MeshBasicMaterial({ map: tx, side: DoubleSide, fog: false, toneMapped: false })); cuerpo.rotation.y = Math.PI; cuerpo.scale.z = 0.8;
   const aro = new Mesh(new CylinderGeometry(0.67, 0.67, 0.05, 30, 1, true), new MeshBasicMaterial({ color: "#7a3a10", side: DoubleSide })), llama = new Mesh(new SphereGeometry(0.2, 12, 10).scale(1, 1.5, 1), new MeshBasicMaterial({ color: new Color(3, 1.9, 0.8), fog: false })); llama.position.y = 0.02;
@@ -119,5 +119,5 @@ export function farolConPalabra({ es, zh }) {
 /** Fuegos artificiales: cohete, flor y lluvia, todo con las mismas chispas */
 export function cohete(ch, x, z, alto, color, en = 0) {
   for (let i = 0; i < 9; i++) ch.echar({ x, y: 0.5 + (alto - 0.5) * (i / 9), z, vx: 0, vy: 3, vz: 0, g: 0, r: 1, s: 0.2, d: 0.35, c: "#ffdca0", en: en + i * 0.045 });
-  ch.estallar(x, alto, z, 70, { fuerza: 7.5, color, s: 0.34, d: 1.7, g: 1.7, r: 1.15, en: en + 0.42 }); ch.estallar(x, alto, z, 16, { fuerza: 3, color: ["#ffffff"], s: 0.42, d: 0.8, g: 1, en: en + 0.42 });
+  ch.estallar(x, alto, z, 70, { fuerza: 9.5, color, s: 0.62, d: 1.7, g: 1.7, r: 1.15, en: en + 0.42 }); ch.estallar(x, alto, z, 16, { fuerza: 3, color: ["#ffffff"], s: 0.42, d: 0.8, g: 1, en: en + 0.42 });
 }

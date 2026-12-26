@@ -31,7 +31,7 @@ export class Noche3D {
     Object.assign(this, { quieto, ligero, t: 0, k: 0, z: 0, viaje: null, estado: "jugando", encendidos: 6, gloria: 0, sonido: () => false, vis: { luz: 1, gloria: 0, pena: 0 }, viento: 0, rafaga: 0, ola: null, palabras: [], gala: null, golpe: 0, ahorro: 0, cuadros: 0, px: 0, py: 0, mx: 0, my: 0, salto: 0, listo: false });
     this.zoom = { x: 0, v: 0 }; this.alza = { x: 0, v: 0 }; this.hop = { x: 0, v: 0 }; this.balanceo = { x: 0, v: 0 }; this.v = null; // v: encuadre que se ve
     const r = (this.renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" }));
-    r.debug.checkShaderErrors = Boolean(import.meta.env.DEV); r.outputColorSpace = SRGBColorSpace; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.setClearColor("#0a0618", 1);
+    r.debug.checkShaderErrors = Boolean(import.meta.env.DEV); r.outputColorSpace = SRGBColorSpace; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.setClearColor("#0a0618", 1);
     this.lienzo = r.domElement; this.dpr = Math.min(devicePixelRatio || 1, ligero ? 1.5 : 1.75);
     this.alPerder = (e) => { e.preventDefault(); this.perdido = true; }; this.alVolver = () => { this.perdido = false; this.rtE?.dispose(); this.rtE = entorno(r); this.escena.environment = this.rtE.texture; this.pedir(); };
     this.alVer = () => { this.antes = 0; this.pedir(); }; this.alMover = (e) => { if (e.pointerType !== "mouse") return; this.mx = (e.clientX / innerWidth) * 2 - 1; this.my = (e.clientY / innerHeight) * 2 - 1; };
@@ -58,6 +58,8 @@ export class Noche3D {
     }
     const b = crearBarca(); this.barca = new Group(); this.casco = b.g; this.farolBarca = b.farol; this.barca.add(b.g); e.add(this.barca);
     const llega = new Promise((s) => { this.mono = reyMono(import.meta.env.BASE_URL, () => { if (!this.mono.g.parent) this.barca.add(this.mono.g); this.pedir(); s(); }); }); this.mono.g.scale.setScalar(1.3); // sube a la barca cuando llega su dibujo
+    // la puerta que espera a lo lejos no se refleja: es la mitad del trabajo del reflejo
+    this.camara.layers.enable(1); this.agua.malla.getReflectionCamera(this.camara).layers.set(0); this.capas();
     const h = matHaz(); this.tHaz = h.map; h.dispose();
     this.haz = [0, 1].map((i) => { const s = new Sprite(new SpriteMaterial({ map: this.tHaz, color: i ? "#ff8a3a" : "#ffb35c", blending: 2, transparent: true, depthWrite: false, fog: false, opacity: 0 })); e.add(s); return s; });
     this.chispas = new Chispas(this.ligero ? 420 : 720); this.petalos = new Petalos(this.ligero ? 60 : 120); this.farolillos = new Farolillos(this.ligero ? 60 : 110); this.lotos = new Lotos(16);
@@ -85,7 +87,7 @@ export class Noche3D {
     this.pedir(); if (this.quieto && !this.raf) this.raf = requestAnimationFrame((t) => this.paso(t));
   }
   /** Coloca una cámara a distancia `d` de la puerta que está en z. */
-  sitio(cam, d, z, giro, baja) { const y = mix(2.6 + d * 0.035, 1.75, baja); cam.position.set(Math.sin(giro) * d, y, z + Math.cos(giro) * d); cam.lookAt(0, mix(2.75, 2.35, baja), z); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); }
+  sitio(cam, d, z, giro, baja) { const y = mix(2.9 + d * 0.075, 1.75, baja); cam.position.set(Math.sin(giro) * d, y, z + Math.cos(giro) * d); cam.lookAt(0, mix(2.75, 2.35, baja), z); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); }
 
   // ---- Lo que pasa en la partida ----
   puerta(k = this.k) { return this.puertas[k % 2]; }
@@ -118,14 +120,15 @@ export class Noche3D {
   }
   /** La barca cruza la puerta y sigue hasta la siguiente */
   viajar() {
-    this.k++; for (const p of this.palabras) if (p.t < 2.1) p.t = 2.1;
+    this.k++; this.capas(); for (const p of this.palabras) if (p.t < 2.9) p.t = 2.9;
     if (this.quieto) { this.z = -this.k * TRAMO; this.trasViaje(); this.colocarBarca(0); return; }
     this.viaje = { t: 0, z0: this.z, dejada: this.puerta(this.k + 1).pieza, hecho: false }; this.agua.anillo(this.barca.position.x, this.barca.position.z, 1); this.oir("travesia");
   }
+  capas() { this.puertas.forEach((p, i) => p.g.traverse((o) => o.layers.set(i === this.k % 2 ? 0 : 1))); }
   trasViaje() { const otra = this.puerta(this.k + 1); otra.g.position.z = -(this.k + 1) * TRAMO; otra.pieza.recoger(0); otra.pieza.reponer(); this.ciudad.situar(this.k); }
   /** Final de la ronda: la cámara mira al cielo y suben juntas todas las palabras acertadas */
   soltarTodas(palabras) {
-    if (this.quieto || !this.W) return; for (const p of this.palabras) p.t = Math.max(p.t, 2.1); const n = palabras.length, cols = this.W > this.H ? Math.min(4, n) : Math.min(2, n), filas = Math.ceil(n / cols);
+    if (this.quieto || !this.W) return; for (const p of this.palabras) p.t = Math.max(p.t, 2.9); const n = palabras.length, cols = this.W > this.H ? Math.min(4, n) : Math.min(2, n), filas = Math.ceil(n / cols);
     this.gala = { t: 0, n, cols, filas, f: palabras.map((p, i) => { const g = farolConPalabra(p); g.visible = false; this.escena.add(g); return { g, i }; }) };
     for (let i = 0; i < 5; i++) { cohete(this.chispas, (i % 2 ? 1 : -1) * (6 + i * 3), this.z - 26, 15 + ((i * 5) % 9), [["#ff5a4a", "#ffb070"], ["#ffd76a", "#fff3c0"], ["#58d6a4", "#c8ffe4"], ["#c08aff", "#ffd0ff"]][i % 4], 0.5 + i * 0.55); this.oir("cohete", 0.5 + i * 0.55); }
   }
@@ -156,7 +159,7 @@ export class Noche3D {
     // metas
     vis.luz += (this.luzMeta() - vis.luz) * ac(2.6); vis.gloria += (this.gloria - vis.gloria) * ac(1.5); vis.pena += ((this.estado === "mal" ? 1 : 0) - vis.pena) * ac(1.8);
     this.rafaga *= Math.exp(-dt * 1.3); this.viento += dt * (0.15 + this.rafaga * 7); this.golpe *= Math.exp(-dt * 5);
-    if (dt) { muelle(this.zoom, this.estado === "bien" ? 0.13 : this.estado === "mal" ? 0.2 : 0, dt, 22, 7); muelle(this.alza, this.gala ? 0.5 : this.estado === "bien" && !this.viaje ? 0.035 : 0, dt, 9, 6); muelle(this.balanceo, 0, dt, 26, 2.6); this.hop.v += (-60 * this.hop.x - 7.5 * this.hop.v) * Math.min(dt, 0.03); this.hop.x += this.hop.v * Math.min(dt, 0.03); }
+    if (dt) { muelle(this.zoom, this.estado === "bien" ? 0.13 : this.estado === "mal" ? 0.2 : 0, dt, 22, 7); this.zoom.x = Math.min(0.22, this.zoom.x); muelle(this.alza, this.gala ? 0.5 : this.estado === "bien" && !this.viaje ? 0.035 : 0, dt, 9, 6); muelle(this.balanceo, 0, dt, 26, 2.6); this.hop.v += (-60 * this.hop.x - 7.5 * this.hop.v) * Math.min(dt, 0.03); this.hop.x = Math.min(1.1, this.hop.x + this.hop.v * Math.min(dt, 0.03)); }
     // ola dorada por la ciudad
     const gz = -this.k * TRAMO; if (this.ola) { this.ola.r += dt * 26; const f = this.ola.f * Math.max(0, 1 - this.ola.r / 75); this.u.uOla.value.set(gz, this.ola.r, f); if (f <= 0) this.ola = null; } else this.u.uOla.value.set(0, -99, 0);
     // viaje
@@ -170,10 +173,10 @@ export class Noche3D {
     // luces y ambiente
     const luz = vis.luz, fiesta = Math.min(1, (this.estado === "bien" ? 0.5 : 0) + lleno), az = this.puerta().g.position.z; this.lumbre.position.set(0, 3.3 + this.e, (this.viaje ? this.z : az) + 1.9); this.lumbre.intensity = 44 * luz * (1 + 0.5 * fiesta); this.haz[0].position.set(0, 3.4 + this.e, az + 0.2); this.haz[0].scale.set(15, 9, 1); this.haz[0].material.opacity = 0.13 * luz + 0.1 * fiesta;
     this.frente.position.set(-5, 7, this.z + 15); this.frente.target.position.set(0, 2, this.z); this.luna.position.set(-9, 12, this.z - 16); this.luna.target.position.set(0, 2, this.z); this.frente.intensity = mix(0.3, 1.05, luz); this.frente.color.setRGB(mix(0.45, 1, luz), mix(0.55, 0.78, luz), mix(1, 0.56, luz)); this.luna.intensity = mix(2.6, 1.5, luz); this.ambiente.intensity = mix(0.85, 1.15, luz); this.escena.environmentIntensity = mix(0.36, 0.8, luz);
-    C.setRGB(mix(0.013, 0.105, luz), mix(0.022, 0.03, luz), mix(0.06, 0.09, luz)); this.escena.fog.color.copy(C); this.escena.fog.density = mix(0.021, 0.0145, luz) + vis.pena * 0.005; this.agua.u.uNiebla.value.copy(C); this.agua.u.uDensidad.value = this.escena.fog.density; this.agua.u.uLuz.value = luz; this.agua.u.uViento.value = this.rafaga; this.agua.malla.position.set(0, 0, this.z - 60);
+    C.setRGB(mix(0.012, 0.058, luz), mix(0.02, 0.018, luz), mix(0.052, 0.062, luz)); this.escena.fog.color.copy(C); this.escena.fog.density = mix(0.021, 0.0145, luz) + vis.pena * 0.005; this.agua.u.uNiebla.value.copy(C); this.agua.u.uDensidad.value = this.escena.fog.density; this.agua.u.uLuz.value = luz; this.agua.u.uViento.value = this.rafaga; this.agua.malla.position.set(0, 0, this.z - 60);
     this.u.uT.value = this.t; this.u.uCiudad.value = mix(0.12, 0.84, luz) + 0.2 * vis.gloria * luz; this.mono.luz(mix(0.66, 1, luz));
     this.cielo.malla.position.copy(cam.position).setY(0); this.cielo.u.uT.value = this.t; this.cielo.u.uLuz.value = luz; this.cielo.u.uFiesta.value = fiesta; const fg = this.cielo.u.uFogonazo.value.multiplyScalar(Math.exp(-dt * 5)); if (this.fuegos?.length && this.fuegos[0].en < this.t) fg.set(this.fuegos.shift().c).multiplyScalar(0.16);
-    this.pagoda.position.set(6, 0, this.z - mix(92, 66, vis.gloria)); const px = this.H * this.dpr * 0.5; this.chispas.u.uAlto.value = px; Object.assign(this.petalos.u.uT, { value: this.t }); this.petalos.u.uViento.value = this.viento; this.petalos.u.uCam.value.copy(cam.position); this.petalos.u.uAlto.value = px; this.petalos.u.uLuz.value = luz;
+    this.pagoda.scale.setScalar(1.35); this.pagoda.position.set(7, 0, this.z - mix(92, 66, vis.gloria)); const px = this.H * this.dpr * 0.5; this.chispas.u.uAlto.value = px; Object.assign(this.petalos.u.uT, { value: this.t }); this.petalos.u.uViento.value = this.viento; this.petalos.u.uCam.value.copy(cam.position); this.petalos.u.uAlto.value = px; this.petalos.u.uLuz.value = luz;
     this.farolillos.u.uT.value = this.t; this.farolillos.u.uZ.value = this.z; this.farolillos.u.uCuantos.value = Math.min(1, 0.1 + 0.75 * vis.gloria + 0.12 * fiesta + lleno); this.farolillos.u.uViento.value = this.rafaga;
     this.moverPalabras(dt); if (this.gala) this.moverGala();
     this.renderer.render(this.escena, cam); this.brillo?.pintar(); this.lienzo.classList.add("esta-lista");
@@ -183,22 +186,22 @@ export class Noche3D {
     if (!this.palabras.length) return; this.ejes(); const alto = this.H > this.W;
     this.palabras = this.palabras.filter((p) => {
       p.t += dt; const { g, t } = p; if (t < 0.45) return true; g.visible = true;
-      const a = suave(tramo(t, 0.45, 1.35)), s = Math.max(0, t - 2.9), d = 7.2, tan = Math.tan((this.camara.fov * Math.PI) / 360), hueco = this.hueco?.(), wr = hueco ? hueco.w / this.H : 1, e = Math.min(alto ? 1.05 : 1.3, wr * tan * d * 0.62);
+      const a = suave(tramo(t, 0.45, 1.35)), s = Math.max(0, t - 2.9), d = 7.2, tan = Math.tan((this.camara.fov * Math.PI) / 360), hueco = this.hueco?.(), wr = hueco ? hueco.w / this.H : 1, e = Math.min(1, wr * tan * d * 0.5, ((hueco?.h || this.H) / this.H) * tan * d * 0.5);
       // delante de la cámara el tiempo justo para leerla; luego, al cielo
-      V.copy(this.camara.position).addScaledVector(ADE, d).addScaledVector(ARR, -0.95 * e + (alto ? 0.15 : 0.35) + this.desvio(1) * tan * d * 2).addScaledVector(DER, this.desvio(0) * tan * d * 2);
+      V.copy(this.camara.position).addScaledVector(ADE, d).addScaledVector(ARR, -0.25 * e + this.desvio(1) * tan * d * 2).addScaledVector(DER, this.desvio(0) * tan * d * 2);
       if (s <= 0) { p.at = (p.at || new Vector3()).copy(p.desde).lerp(V, a); g.position.copy(p.at); g.scale.setScalar(mix(0.25, 1, a) * e); g.quaternion.copy(this.camara.quaternion); g.rotateY(Math.sin(this.t * 1.1) * 0.13 * a + (1 - a) * 5); g.rotateZ(Math.sin(this.t * 0.8) * 0.04); return true; }
-      p.at.y += dt * (0.8 + s * 2.4); p.at.z -= dt * (3 + s * 7); p.at.x += dt * 0.7; g.position.copy(p.at); g.scale.setScalar(e); g.rotation.y += dt * 0.25;
+      if (!p.at) p.at = p.desde.clone(); const vz = this.viaje ? (p.zc ?? this.z) - this.z : 0; p.zc = this.z; p.at.y += dt * (this.viaje ? 3.5 + s * 16 : 0.8 + s * 3); p.at.z -= vz + dt * (3 + s * 5); p.at.x += dt * 0.7; g.position.copy(p.at); g.scale.setScalar(e); g.rotation.y += dt * 0.25;
       if (s < 4.5) return true; this.escena.remove(g); g.userData.soltar(); return false;
     });
   }
   /** Lo que se aparta del centro del hueco el centro óptico (fracción del alto) */
   desvio(eje) { const q = this.hueco?.(); if (!q) return 0; return eje ? (this.H / 2 - (q.y + q.h / 2) - this.v.y) / this.H : (q.x + q.w / 2 - this.W / 2 + this.v.x) / this.H; }
   moverGala() {
-    const { t, cols, filas, f, n } = this.gala, d = 13, tan = Math.tan((this.camara.fov * Math.PI) / 360), H = 2 * tan * d, W = H * (this.W / this.H), e = Math.min((W * 0.9) / cols / 2.15, (H * 0.8) / filas / 2.5, 2.1); this.ejes();
+    const { t, cols, filas, f, n } = this.gala, d = 4.6, tan = Math.tan((this.camara.fov * Math.PI) / 360), H = 2 * tan * d, W = H * (this.W / this.H), e = Math.min((W * 0.9) / cols / 2.15, (H * 0.76) / filas / 2.35, H * 0.2); this.ejes();
     f.forEach(({ g, i }) => {
       const c = i % cols, r = (i / cols) | 0, enFila = r === filas - 1 ? n - r * cols : cols, u = tramo(t, 0.25 + i * 0.13, 2 + i * 0.13), s = 1 - (1 - u) ** 3; g.visible = u > 0;
-      const x = (c - (enFila - 1) / 2) * Math.min((W * 0.94) / cols, e * 2.7), y = ((filas - 1) / 2 - r) * Math.min((H * 0.86) / filas, e * 2.9) - e + (H * 0.02) + t * 0.12;
-      g.position.copy(this.camara.position).addScaledVector(ADE, d).addScaledVector(DER, x + Math.sin(this.t * 0.8 + i) * 0.12).addScaledVector(ARR, mix(-H * 0.95, y, s) + Math.sin(this.t * 1.1 + i * 2) * 0.08); g.scale.setScalar(e); g.quaternion.copy(this.camara.quaternion); g.rotateY(Math.sin(this.t * 0.9 + i * 1.7) * 0.16 + (1 - s) * 4); g.rotateZ(Math.sin(this.t * 0.7 + i) * 0.05);
+      const x = (c - (enFila - 1) / 2) * Math.min((W * 0.94) / cols, e * 2.7), y = ((filas - 1) / 2 - r) * Math.min((H * 0.8) / filas, e * 2.9) - e - H * 0.045 + t * H * 0.006;
+      g.position.copy(this.camara.position).addScaledVector(ADE, d).addScaledVector(DER, x + Math.sin(this.t * 0.8 + i) * 0.04).addScaledVector(ARR, mix(-H * 0.95, y, s) + Math.sin(this.t * 1.1 + i * 2) * 0.03); g.scale.setScalar(e); g.quaternion.copy(this.camara.quaternion); g.rotateY(-Math.atan2(x, d) + Math.sin(this.t * 0.9 + i * 1.7) * 0.09 + (1 - s) * 4); g.rotateZ(Math.sin(this.t * 0.7 + i) * 0.05);
     });
   }
   cerrar() {

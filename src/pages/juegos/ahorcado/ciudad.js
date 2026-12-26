@@ -106,7 +106,7 @@ function casa(v) {
 export function crearCiudad(u, ligero) {
   const grupo = new Group(), tFlor = flores(), tTeja = tejas(), tPiedra = sillar();
   const mTeja = new MeshStandardMaterial({ map: tTeja, color: "#aab6dc", roughness: 0.42, metalness: 0.1, side: DoubleSide, envMapIntensity: 0.8 }), mMad = new MeshStandardMaterial({ color: "#5a1d18", roughness: 0.55, envMapIntensity: 0.6 });
-  const mPiedra = new MeshStandardMaterial({ map: tPiedra, color: "#cfc4d2", roughness: 0.82 }), mLuz = viva(new MeshStandardMaterial({ color: "#5a0d08", emissive: "#ff6a1c", emissiveIntensity: 2.1, roughness: 0.6 }), u, 0.2);
+  const mPiedra = new MeshStandardMaterial({ map: tPiedra, color: "#cfc4d2", roughness: 0.82 }), mLuz = viva(new MeshStandardMaterial({ color: "#5a0d08", emissive: "#ff3d08", emissiveIntensity: 1.15, roughness: 0.6 }), u, 0.2);
   const M = new Matrix4(), Q = new Quaternion(), V = new Vector3(), E = new Vector3(1, 1, 1), ARR = new Vector3(0, 1, 0);
   const N = 4; // tramos a la vista
   const por = [[], [], []]; // casas de un tramo por variante
@@ -115,7 +115,7 @@ export function crearCiudad(u, ligero) {
   const inst = (g, m, locales) => { const q = new InstancedMesh(g, m, locales.length * N); q.frustumCulled = false; grupo.add(q); tramos.push([q, locales]); return q; };
   por.forEach((l, v) => {
     const [cv, lv] = fachada(v), c = casa(v), loc = l.map(([x, z, g, e]) => new Matrix4().compose(V.set(x, 0.9, z), Q.setFromAxisAngle(ARR, g), E.set(1, e, 1)));
-    inst(c.cara, viva(new MeshStandardMaterial({ map: cv, emissiveMap: lv, emissive: "#ffb070", emissiveIntensity: 1.35, roughness: 0.75, envMapIntensity: 0.5 }), u), loc); inst(c.tj, mTeja, loc); inst(c.mad, mMad, loc); inst(c.luz, mLuz, loc);
+    inst(c.cara, viva(new MeshStandardMaterial({ map: cv, emissiveMap: lv, emissive: "#ff9a55", emissiveIntensity: 0.62, roughness: 0.75, envMapIntensity: 0.5 }), u), loc); inst(c.tj, mTeja, loc); inst(c.mad, mMad, loc); inst(c.luz, mLuz, loc);
   });
   // Muelles, escaleras y barandillas
   const una = [new Matrix4()], piedra = [], rail = [], luces = [], hilos = [], troncos = [], copas = [];
@@ -136,7 +136,7 @@ export function crearCiudad(u, ligero) {
   for (let k = 0; k < 3; k++) { const z = [-15.5, -7.5, 9][k], y = [7.6, 8.4, 8.8][k], f = 1.5; hilos.push(new TubeGeometry(new CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => { const t = (i / 12) * 2 - 1; return new Vector3(t * (ORILLA + 1.4), y - f * (1 - t * t), z + t * 1.6); })), 24, 0.022, 4)); for (let i = 0; i < 9; i++) { const t = ((i + 0.5) / 9) * 2 - 1; luces.push(farolillo(0.3 + 0.06 * (i % 2)).translate(t * (ORILLA + 1.4), y - f * (1 - t * t) - 0.36, z + t * 1.6)); } }
   inst(unir(piedra), mPiedra, una); inst(unir(rail), mMad, una); inst(unir(luces), mLuz, una); inst(unir(hilos), new MeshBasicMaterial({ color: "#1a0a12" }), una); inst(unir(troncos), new MeshStandardMaterial({ color: "#3b2226", roughness: 0.9 }), una);
   const gC = unir(copas), nC = gC.attributes.normal, pC = gC.attributes.position; for (let i = 0; i < nC.count; i++) { V.set(pC.getX(i) - Math.sign(pC.getX(i)) * (ORILLA + 0.1), pC.getY(i) - 4.2, 0.6).normalize(); nC.setXYZ(i, V.x, V.y, V.z); }
-  inst(gC, new MeshStandardMaterial({ map: tFlor, alphaTest: 0.45, side: DoubleSide, roughness: 0.8, emissive: "#7a2440", emissiveMap: tFlor, emissiveIntensity: 0.55 }), una);
+  inst(gC, new MeshStandardMaterial({ map: tFlor, alphaTest: 0.45, side: DoubleSide, roughness: 0.8, emissive: "#7a2440", emissiveMap: tFlor, emissiveIntensity: 0.3 }), una);
   // Puente de luna
   const R = 5.3, f = new Shape(); f.moveTo(-ORILLA - 2.6, 0.2); f.lineTo(-ORILLA - 2.6, 1.6); f.quadraticCurveTo(-4.6, 6.1, 0, 6.35); f.quadraticCurveTo(4.6, 6.1, ORILLA + 2.6, 1.6); f.lineTo(ORILLA + 2.6, 0.2); f.lineTo(R, 0.2); f.absarc(0, 0.2, R, 0, Math.PI, false); f.lineTo(-ORILLA - 2.6, 0.2);
   const arco = new ExtrudeGeometry(f, { depth: 2.6, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 1, curveSegments: 26 }).translate(0, -0.2, -14.3); { const q = arco.attributes.uv; for (let i = 0; i < q.count; i++) q.setXY(i, q.getX(i) / 3.4, q.getY(i) / 3.4); }
@@ -166,8 +166,8 @@ export function crearPagoda(u) {
   }
   const [c, x] = lienzo(512, 128); x.fillStyle = "#000"; x.fillRect(0, 0, 512, 128);
   for (let i = 0; i < 8; i++) { const q = x.createLinearGradient(0, 20, 0, 118); q.addColorStop(0, "#c65a1a"); q.addColorStop(1, "#ffcf7c"); x.fillStyle = q; x.fillRect(i * 64 + 10, 24, 44, 92); x.fillStyle = "#000"; for (let k = 1; k < 4; k++) { x.fillRect(i * 64 + 10 + k * 11 - 1, 24, 3, 92); x.fillRect(i * 64 + 10, 24 + k * 23, 44, 3); } }
-  const mC = viva(new MeshStandardMaterial({ color: "#5c1420", emissiveMap: tex(c), emissive: "#ffb060", emissiveIntensity: 1.5, roughness: 0.7, fog: false }), u), mT = new MeshStandardMaterial({ color: "#2a3560", roughness: 0.5, side: DoubleSide, fog: false, emissive: "#1c1030", emissiveIntensity: 0.8 });
-  const mL = viva(new MeshStandardMaterial({ color: "#5a0d08", emissive: "#ff7a2a", emissiveIntensity: 2.2, fog: false }), u, 0.2);
+  const mC = viva(new MeshStandardMaterial({ color: "#5c1420", emissiveMap: tex(c), emissive: "#ff9a50", emissiveIntensity: 0.95, roughness: 0.7, fog: false }), u), mT = new MeshStandardMaterial({ color: "#2a3560", roughness: 0.5, side: DoubleSide, fog: false, emissive: "#1c1030", emissiveIntensity: 0.8 });
+  const mL = viva(new MeshStandardMaterial({ color: "#5a0d08", emissive: "#ff4a10", emissiveIntensity: 1.3, fog: false }), u, 0.2);
   g.add(new Mesh(unir(cu), mC), new Mesh(unir(te), mT), new Mesh(unir(or), mL));
   return g;
 }
@@ -183,7 +183,7 @@ export function crearBarca() {
   const [c, x] = lienzo(256); x.fillStyle = "#7d4a2a"; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 8; i++) { x.fillStyle = `rgba(${i % 2 ? "40,16,8" : "255,196,130"},.14)`; x.fillRect(0, i * 32, 256, 32); x.fillStyle = "#2c140c"; x.fillRect(0, i * 32, 256, 3); } for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(30,12,6,${0.08 + azar(i) * 0.14})`; x.fillRect(azar(i + 0.2) * 256, azar(i + 0.6) * 256, 20 + azar(i) * 60, 1.4); }
   const mM = new MeshStandardMaterial({ map: tex(c, true), roughness: 0.52, side: DoubleSide, envMapIntensity: 0.7 });
   g.add(new Mesh(malla(1, 0), mM), new Mesh(malla(0.93, 0.07), mM));
-  const mad = [caja(1.72, 0.07, 2.5, 0, 0.3, 0.5)], bordes = [];
+  const mad = [caja(1.2, 0.07, 2.3, 0, 0.3, 0.3)], bordes = [];
   for (const s of [-1, 1]) bordes.push(new TubeGeometry(new CatmullRomCurve3(Array.from({ length: 21 }, (_, i) => { const t = (i / 20) * 2 - 1; return new Vector3(s * 0.99 * (1 - Math.abs(t) ** 2.7 * 0.72), 0.52 + 0.62 * Math.abs(t) ** 2.6, t * L); })), 40, 0.055, 7));
   for (const s of [-1, 1]) bordes.push(caja(0.62, 0.1, 0.14, 0, 1.14, s * L));
   g.add(new Mesh(unir(mad), mM), new Mesh(unir(bordes), new MeshStandardMaterial({ color: "#a3182c", roughness: 0.35, envMapIntensity: 0.9 })));
@@ -194,7 +194,7 @@ export function crearBarca() {
   toldo.geometry.computeBoundingBox(); if (toldo.geometry.boundingBox.min.y < -0.5) toldo.geometry.rotateZ(Math.PI); toldo.position.set(0, 0.5, -1.25); g.add(toldo);
   // farol de proa, en su pértiga
   g.add(new Mesh(unir([new TubeGeometry(new CatmullRomCurve3([[0.7, 0.4, 1.75], [0.95, 1.6, 1.85], [1.15, 2.35, 1.95], [1.5, 2.55, 2]].map((a) => new Vector3(...a))), 20, 0.035, 6)]), new MeshStandardMaterial({ color: "#5a2a16", roughness: 0.6 })));
-  const farol = new Mesh(farolillo(0.27).translate(0, -0.42, 0), new MeshStandardMaterial({ color: "#5a0d08", emissive: "#ff8a34", emissiveIntensity: 2.6 })); farol.position.set(1.5, 2.55, 2); g.add(farol);
+  const farol = new Mesh(farolillo(0.27).translate(0, -0.42, 0), new MeshStandardMaterial({ color: "#5a0d08", emissive: "#ff4d10", emissiveIntensity: 1.25 })); farol.position.set(1.5, 2.55, 2); g.add(farol);
   return { g, farol };
 }
 
