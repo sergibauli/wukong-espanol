@@ -263,7 +263,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const clave = `dele_viaje_record_${contenido.numero}`, nuevoRecord = ganaHumano && s.modo === "mono" && aciertos > leerNumero(clave);
     if (nuevoRecord) guardarNumero(clave, aciertos);
     s.pregunta = null; s.mono = null; s.celebra = true; pintar();
-    if (ganaHumano) { sonido.current.playWin?.(); speak("¡Enhorabuena! Has llegado al Templo del Oeste.", 0.95); } else { sonido.current.playLose?.(); speak(`¡${HEROES[g.color].el} llega primero! Otra vez será.`, 0.95); }
+    if (ganaHumano) { sonido.current.playWin?.(); speak("¡Enhorabuena! Has llegado al Paraíso del Oeste.", 0.95); } else { sonido.current.playLose?.(); speak(`¡${HEROES[g.color].el} llega primero! Otra vez será.`, 0.95); }
     await escena.current.celebrar(g.id); sigue(id);
     const repaso = [], pergaminos = [];
     for (const j of humanos) { for (const r of j.repaso) if (!repaso.some((x) => x.es === r.es)) repaso.push(r); for (const r of j.pergaminos) if (!pergaminos.some((x) => x.es === r.es)) pergaminos.push(r); }
@@ -280,7 +280,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     e.gira = 0; e.limpiarPergaminos?.(); e.ponerFichas(jugadores); e.general(); pintar();
     try {
       e.bajada();
-      await avisar(id, { sello: "旅", tono: "oro", es: "40 pasos hasta el Templo del Oeste", zh: "四十级山路，直达西天" }, 3700);
+      await avisar(id, { sello: "旅", tono: "oro", es: "40 pasos hasta el Paraíso del Oeste", zh: "四十级山路，直达西天" }, 3700);
       e.cortar();
       const s = st.current;
       for (;;) {
@@ -363,7 +363,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
 /** El camino de un vistazo: quién va por dónde, de 0 a 40. */
 function Via({ jugadores, turno, caja }) {
   return (
-    <ol className="vj-via" ref={caja} aria-label="Camino al templo · 西行进度">
+    <ol className="vj-via" ref={caja} aria-label="Camino a la cima · 西行进度">
       {jugadores.map((j, i) => (
         <li key={j.id} className={i === turno ? "es-turno" : ""} aria-label={`${j.nombre}: casilla ${j.pos} de ${META}`}>
           <span className="vj-via__nombre"><span className={`vj-cara es-${j.color}`}><img src={imagen(j.color)} alt="" /></span>{j.nombre}</span>

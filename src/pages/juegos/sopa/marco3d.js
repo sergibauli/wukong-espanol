@@ -1,7 +1,7 @@
 // v37 · Sopa de letras: el marco del tablero, como una pieza de orfebrería. Greca de oro (回纹) en relieve sobre laca, cantos de
 // oro, nubes ruyi en las esquinas, el sello 寻 arriba y una perla engastada por palabra: apagada hasta que se encuentra.
 import {
-  CatmullRomCurve3, CustomBlending, CylinderGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D,
+  BufferAttribute, CatmullRomCurve3, CustomBlending, CylinderGeometry, Group, InstancedBufferAttribute, InstancedMesh, Mesh, MeshPhysicalMaterial, MeshBasicMaterial, Object3D,
   OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -12,6 +12,8 @@ import { contacto, HANZI, incrustar, meandro, moldura, siluetas, tallar } from "
 export const MARCO = 1;
 /** Luz que se suma; donde el lienzo es transparente solo tapa lo que alumbra */
 export const SUMA = { transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor };
+/** El tablero es un cofre macizo: hasta dónde baja */
+const HONDURA = 3.5;
 const ESTELA = 22, CHISPAS = 40;
 
 const suelto = (g) => { const h = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(h.attributes)) if (!["position", "normal", "uv"].includes(k)) h.deleteAttribute(k); return h; };
@@ -34,15 +36,18 @@ function voluta(cx, cz, radio, sentido, ini, y) {
  * crearMarco(n, { total, laca: [r,g,b], calor (uniform de color), perla: color }) →
  * { grupo, luces (perlas, cometa y chispas; van aparte porque suman luz), paso(dt, t) → sigue?, encender(k, desde, cuando), fijar(cuantas), soltar() }
  */
-export function crearMarco(n, { total = 8, laca, calor, perla, quieto, alEncender }) {
+export function crearMarco(n, { total = 8, laca, calor, perla, pozo, quieto, alEncender }) {
   const W = n + 0.08, grupo = new Group(), R = n / 2 + 0.53;
   const oro = new MeshPhysicalMaterial({ color: "#e2ab48", metalness: 1, roughness: 0.3, envMapIntensity: 1.6 });
   const lacaLisa = new MeshPhysicalMaterial({ color: `rgb(${laca.map((v) => Math.round(v * 0.72)).join()})`, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.3 });
 
   // cuerpo: costado alto, para que se vea grueso al inclinarse
-  const cuerpo = new Mesh(moldura([[0.86, -0.62], [0.97, -0.56], [0.97, 0.3], [0.86, 0.5], [0.16, 0.56], [0.02, 0.54]], W, W, 0.16, { liso: 0.5 }), lacaLisa);
+  const cuerpo = new Mesh(moldura([[0.7, -HONDURA], [0.98, -HONDURA + 0.12], [0.98, -HONDURA + 0.5], [0.84, -HONDURA + 0.62], [0.84, -0.62], [0.97, -0.5], [0.97, 0.3], [0.86, 0.5], [0.16, 0.56], [0.02, 0.54]], W, W, 0.16, { liso: 0.5 }), lacaLisa);
   // pared interior: mate y en sombra, para que las fichas salgan de un hueco profundo
-  const pared = new Mesh(moldura([[0.02, 0.54], [-0.01, 0.4], [-0.03, -0.05]], W, W, 0.16), new MeshStandardMaterial({ color: `rgb(${laca.map((v) => Math.round(v * 0.3)).join()})`, roughness: 0.95, envMapIntensity: 0.15 }));
+  const gPared = moldura([[0.02, 0.54], [-0.01, 0.4], [-0.03, -0.05], [-0.03, -1.2], [-0.03, -2.3], [-0.03, -HONDURA]], W, W, 0.16), pos = gPared.attributes.position, tono = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { const h = Math.max(0, -pos.getY(i) / HONDURA) ** 1.5; laca.forEach((v, c) => { tono[i * 3 + c] = (v / 255) ** 2.2 * 0.22 + [pozo.r, pozo.g, pozo.b][c] * h * 0.75; }); }
+  gPared.setAttribute("color", new BufferAttribute(tono, 3));
+  const pared = new Mesh(gPared, new MeshBasicMaterial({ vertexColors: true }));
   // banda tallada
   const S = 128, c = lienzo(S * 4, S), x = c.getContext("2d");
   x.strokeStyle = x.fillStyle = "#fff";
@@ -55,8 +60,13 @@ export function crearMarco(n, { total = 8, laca, calor, perla, quieto, alEncende
   for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) / alto);
   const banda = new Mesh(gBanda, new MeshPhysicalMaterial({ ...mapas, normalScale: new Vector2(1.6, 1.6), roughness: 1, metalness: 1, clearcoat: 0.55, clearcoatRoughness: 0.14, envMapIntensity: 1.6 }));
 
+  // la misma greca, grande, en el costado del cofre
+  const gLado = moldura([[0.85, -HONDURA + 0.72], [0.875, -HONDURA + 0.9], [0.875, -0.86], [0.85, -0.7]], W, W, 0.16, { u: 6.6, liso: 0.9 }), uvL = gLado.attributes.uv;
+  let altoL = 0; for (let i = 0; i < uvL.count; i++) altoL = Math.max(altoL, uvL.getY(i));
+  for (let i = 0; i < uvL.count; i++) uvL.setY(i, uvL.getY(i) / altoL);
+  const costado = new Mesh(gLado, banda.material);
   // oros: cordones, nubes de las esquinas, engastes y el sello
-  const X = W / 2 + 0.5, nube = siluetas(ruyi, 192), piezas = [cordon(0.9, 0.47, 0.085, W), cordon(0.13, 0.58, 0.05, W), cordon(0.98, -0.5, 0.05, W), cordon(0.985, 0.08, 0.03, W)];
+  const X = W / 2 + 0.5, nube = siluetas(ruyi, 192), piezas = [cordon(0.9, 0.47, 0.085, W), cordon(0.13, 0.58, 0.05, W), cordon(0.98, -0.5, 0.05, W), cordon(0.985, 0.08, 0.03, W), cordon(0.99, -HONDURA + 0.12, 0.07, W), cordon(0.9, -HONDURA + 0.6, 0.05, W)];
   for (let k = 0; k < 4; k++) piezas.push(junta([tallar(nube, 1.72, 0.17, 0.07), voluta(0, -0.36, 0.25, 1, 1.57, 0.2), voluta(-0.43, 0.05, 0.25, -1, -0.6, 0.2), voluta(0.43, 0.05, 0.25, 1, 3.74, 0.2), new SphereGeometry(0.13, 16, 10).scale(1, 0.8, 1).translate(0, 0.17, 0.2), new TorusGeometry(0.17, 0.03, 8, 24).rotateX(Math.PI / 2).translate(0, 0.17, 0.2)]).rotateY(-Math.PI / 4 - (k * Math.PI) / 2).translate((k === 0 || k === 1 ? 1 : -1) * (X - 0.2), 0.57, (k === 0 || k === 3 ? -1 : 1) * (X - 0.2)));
   // ocho sitios, dos por lado: empiezan a la derecha y acaban arriba. Con menos palabras se reparten
   const sitios = Array.from({ length: total }, (_, i) => { const w = Math.round((i * 8) / total) % 8, k = ((w >> 1) + 1) % 4, f = (w % 2 ? 0.5 : -0.5) * R; return [[f, -R], [R, f], [-f, R], [-R, -f]][k]; });
@@ -69,8 +79,8 @@ export function crearMarco(n, { total = 8, laca, calor, perla, quieto, alEncende
   const sello = new Group(); sello.position.set(0, 0.6, -R - 0.06);
   const letra = siluetas((q, T) => { q.font = `900 ${T * 0.8}px ${HANZI}`; q.textAlign = "center"; q.textBaseline = "middle"; q.fillText("寻", T / 2, T * 0.53); }, 128);
   sello.add(new Mesh(new CylinderGeometry(0.66, 0.72, 0.2, 48).toNonIndexed(), lacaLisa), new Mesh(junta([new TorusGeometry(0.66, 0.075, 12, 56).rotateX(Math.PI / 2).translate(0, 0.1, 0), new TorusGeometry(0.54, 0.022, 8, 48).rotateX(Math.PI / 2).translate(0, 0.11, 0), tallar(letra, 1.02, 0.1, 0.03).translate(0, 0.09, 0)]), oro));
-  const sombra = contacto(W + 1.9, W + 1.9, -0.64, 0.85, 1.5);
-  grupo.add(sombra, cuerpo, pared, banda, oros, sello);
+  const sombra = contacto(W + 1.9, W + 1.9, -HONDURA - 0.02, 0.85, 1.5);
+  grupo.add(sombra, cuerpo, pared, banda, costado, oros, sello);
   for (const m of [cuerpo, pared, banda, oros, ...sello.children]) m.castShadow = m.receiveShadow = true;
 
   const gPerla = new SphereGeometry(0.285, 28, 18);
@@ -99,7 +109,7 @@ export function crearMarco(n, { total = 8, laca, calor, perla, quieto, alEncende
   const llega = (p) => { p.meta = 1; p.pico = 1; saltan(p.a, 1, p.b, 16); alEncender?.(p.a, p.b); };
 
   return {
-    grupo, brillos, sombra,
+    grupo, brillos, sombra, pared,
     /** La palabra manda su luz a la perla k */
     encender(k, desde, espera = 0) { const p = perlas[k]; sucio = true; if (!p) return; if (quieto) { p.meta = p.k = 1; return; } cometas.push({ q: -espera, p, de: desde }); },
     fijar(cuantas) { perlas.forEach((p, i) => { p.meta = p.k = i < cuantas ? 1 : 0; p.pico = 0; }); cometas = []; sucio = true; },

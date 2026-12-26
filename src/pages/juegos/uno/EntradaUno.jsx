@@ -2,17 +2,25 @@
 import * as React from "react";
 import { ObjetoJuego } from "../../../components/juegos/tres/index.jsx";
 import { Mundo } from "./Mundo.jsx";
+import { Dragon, rutaPaseo } from "./dragon.js";
 import "../../../styles/v37-juegos-uno.css";
 
 const ORDEN = ["blue", "red", "green", "yellow"];
 
 export default function EntradaUno() {
-  const mundo = React.useRef(null), cartas = React.useRef(null), n = React.useRef(0), [vez, setVez] = React.useState(0);
+  const mundo = React.useRef(null), cartas = React.useRef(null), n = React.useRef(0), [vez, setVez] = React.useState(0), dragon = React.useRef(null);
   const pasar = React.useCallback(() => {
     if (document.hidden) return;
     const r = cartas.current?.getBoundingClientRect();
     n.current = (n.current + 1) % ORDEN.length;
     mundo.current?.ir(ORDEN[n.current], r && { x: r.left + r.width / 2, y: r.top + r.height * 0.45 });
+    // Con cada mundo cruza el dragón de su color, por detrás de las cartas
+    if (r && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      const ancha = window.innerWidth > window.innerHeight, W = ancha ? r.right : window.innerWidth, H = ancha ? window.innerHeight : r.bottom * 1.15;
+      dragon.current ||= new Dragon();
+      dragon.current.volar({ ...rutaPaseo(W, H, n.current % 2 === 0, 1), palo: ORDEN[n.current], hasta: 3000, sale: 1700 });
+      mundo.current?.conDragon(dragon.current);
+    }
   }, []);
   React.useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;

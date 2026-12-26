@@ -7,6 +7,8 @@
 .un-mundo > i { position: absolute; inset: 0; background: center 22% / cover no-repeat; }
 .un-mundo > i::after { content: ""; position: absolute; inset: 0; background: radial-gradient(75% 75% at 50% 44%, transparent 55%, rgba(12, 2, 6, .55)); }
 .un-mundo > .es-nuevo { animation: unAbre .9s cubic-bezier(.4, 0, .3, 1); }
+.un-mundo:not([data-vivo]) > i { inset: -4%; animation: unMece 26s ease-in-out infinite alternate; } .un-mundo:not([data-vivo]) > i.es-nuevo { animation: unAbre .9s cubic-bezier(.4, 0, .3, 1), unMece 26s ease-in-out infinite alternate; }
+@keyframes unMece { from { translate: -1.6% -.8%; scale: 1; } to { translate: 1.6% .8%; scale: 1.05; } }
 @keyframes unAbre { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
 
 .jt34-uno .jt34-cab { background: linear-gradient(rgba(16, 3, 8, .72), rgba(16, 3, 8, .34)); border-bottom-color: rgba(255, 226, 150, .22); }
@@ -25,7 +27,7 @@
 /* Con una carta en la mano: «suelta aquí» lo dice el propio disco, y el cursor */
 .jt34-uno-mano > button { cursor: grab; } [data-lleva] .jt34-uno-mano > button { cursor: grabbing; }
 [data-lleva] .jt34-uno-color { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .un-nube, .jt34-uno-mono { animation: none; } .un-mundo > .es-nuevo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .un-nube, .jt34-uno-mono { animation: none; } .un-mundo.un-mundo > i.es-nuevo, .un-mundo:not([data-vivo]) > i { animation: none; } }
 
 /* ---------- golpes de efecto (Momentos.jsx) ---------- */
 /* La furia de los mundos (furia.js) y la tensión de la última carta */
@@ -38,7 +40,9 @@
 /* +2 y +4: cae grande sobre quien roba */
 .un-castigo { font: 900 var(--t)/1 Cinzel, serif; color: #fff4d2; -webkit-text-stroke: calc(var(--t) * .085) #4a0a18; paint-order: stroke fill; filter: drop-shadow(0 6px 0 rgba(30, 4, 10, .6)) drop-shadow(0 0 22px var(--palo)); animation: unCastigo 1.35s .42s both; }
 @keyframes unCastigo { 0% { opacity: 0; transform: scale(2.6) rotate(-14deg); } 22% { opacity: 1; transform: scale(.92) rotate(-7deg); } 30%, 72% { opacity: 1; transform: rotate(-7deg); } 100% { opacity: 0; transform: translateY(-34px) scale(.9) rotate(-7deg); } }
+.un-castigo.es-dragon { animation-delay: 1.85s; }
 /* Salto: talismán de papel amarillo */
+.un-talisman.es-suyo { margin-top: calc(var(--t) * .55); } /* bajo la cara del Rey Mono */
 .un-talisman { display: grid; justify-items: center; align-content: center; gap: 2px; width: calc(var(--t) * .72); height: calc(var(--t) * 1.34); border-radius: 4px; color: #b3121f; transform-origin: 50% 0;
   background: linear-gradient(#ffdf7a, #f3bd3f); box-shadow: inset 0 0 0 3px #ffe9a8, inset 0 0 0 5px #b3121f, 0 10px 18px rgba(30, 4, 10, .5); animation: unTalisman 1.6s .5s both; }
 .un-talisman i { font: 700 calc(var(--t) * .56)/1 "Kaiti SC", KaiTi, STKaiti, "Noto Serif SC", serif; }

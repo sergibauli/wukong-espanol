@@ -2,6 +2,7 @@
 // dos pinturas (la de ahora y la que llega), cada una con su mapa (R profundidad · G lava o agua · B lo que se mece).
 // El mundo nuevo se abre en círculo desde el punto donde cae la carta. Las partículas viven en la tarjeta gráfica.
 // Arte: scripts/juegos-arte/cuatro_mundos.py + publicar-uno.py → public/juegos/uno/.
+import { PintorDragon } from "./dragon.js";
 const TIPO = { red: 0, green: 1, blue: 2, yellow: 3 };
 const LUZ = { red: [1, 0.55, 0.16], green: [0.82, 1, 0.45], blue: [0.55, 0.95, 1], yellow: [1, 0.86, 0.42] };
 const PARTICULAS = 64;
@@ -21,46 +22,79 @@ float ru(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); r
 vec2 encaja(vec2 q) {
   float img = uAlto > .5 ? .5625 : 1.7778, pan = uRes.x / uRes.y;
   vec2 e = pan > img ? vec2(1., img / pan) : vec2(pan / img, 1.);
-  e *= .965;
+  e *= .93; // aire a los lados: la cámara se mece
   return vec2((q.x - .5) * e.x + .5, 1. - (1. - q.y) * e.y - (1. - e.y) * .22);
+}
+// 1 = cielo limpio, también alrededor: así las nubes no arrastran el filo de las montañas
+float cielo(sampler2D ma, vec2 q) {
+  float r = min(min(texture2D(ma, q).r, texture2D(ma, q - vec2(0., .024)).r), min(texture2D(ma, q + vec2(.018, -.012)).r, texture2D(ma, q - vec2(.018, .012)).r));
+  return smoothstep(.955, .99, r);
 }
 vec3 pinta(sampler2D t, sampler2D ma, float tipo, vec2 q) {
   vec2 u = encaja(q);
   vec3 m = texture2D(ma, u).rgb;
   float cerca = 1. - m.r;
-  u += uMira * (.004 + .02 * cerca) * vec2(1., .6);
+  u += uMira * (.004 + .024 * cerca) * vec2(1., .6);
   m = texture2D(ma, u).rgb; cerca = 1. - m.r;
   vec3 c;
+  // El cielo corre: solo donde no hay nada delante
+  float ci = smoothstep(.93, .985, m.r) * uVida; vec3 nubes = vec3(0.);
+  if (ci > .01 && tipo > -.5 && (tipo < .5 || tipo > 2.5)) {
+    float ti = uT * .045, a = fract(ti), b = fract(ti + .5); vec2 ua = u + vec2((a - .5) * .09, 0.), ub = u + vec2((b - .5) * .09, 0.);
+    vec3 na = texture2D(t, ua).rgb, nb = texture2D(t, ub).rgb; // el sol y su halo no viajan con las nubes
+    vec2 cs = tipo < .5 ? (uAlto > .5 ? vec2(.333, .785) : vec2(.314, .785)) : (uAlto > .5 ? vec2(.49, .815) : vec2(.495, .80)), fs = uAlto > .5 ? vec2(1., 1.7778) : vec2(1.7778, 1.);
+    #define SOL(q) smoothstep(.16, .27, length(((q) - cs) * fs))
+    float ka = cielo(ma, ua) * (1. - abs(a * 2. - 1.)) * SOL(ua), kb = cielo(ma, ub) * (1. - abs(b * 2. - 1.)) * SOL(ub);
+    nubes = (na * ka + nb * kb) / max(.001, ka + kb); ci = uVida * cielo(ma, u) * smoothstep(.0, .5, ka + kb) * SOL(u);
+  } else ci = 0.;
   if (tipo < .5) {                                   // llamas: la lava baja, el aire tiembla
-    float ti = uT * .11, a = fract(ti), b = fract(ti + .5);
-    vec2 r = vec2(ru(u * 14. + uT * .1) - .5, ru(u * 14. + 7.) - .5) * .012, baja = vec2(-.008, .055) * (.25 + cerca);
+    float ti = uT * .17, a = fract(ti), b = fract(ti + .5);
+    vec2 r = vec2(ru(u * 14. + uT * .1) - .5, ru(u * 14. + 7.) - .5) * .012, baja = vec2(-.012, .085) * (.25 + cerca);
     vec2 tiembla = vec2(ru(vec2(u.x * 30., u.y * 26. - uT * 2.2)) - .5, 0.) * .0035 * uVida;
     float k = smoothstep(.25, .75, m.g) * uVida;
     c = texture2D(t, u + tiembla).rgb;
     if (k > .01) { vec3 l = mix(texture2D(t, u + r + baja * a).rgb, texture2D(t, u + r + baja * b).rgb, abs(a * 2. - 1.)); c = mix(c, l * (1.05 + .22 * sin(uT * 1.7 + u.x * 9. + u.y * 5.)), k); }
-    c *= 1. + uVida * .10 * smoothstep(.35, .8, c.r - c.b) * sin(uT * 1.3 + u.x * 6.);
+    c *= 1. + uVida * .10 * smoothstep(.35, .8, c.r - c.b) * sin(uT * 1.3 + u.x * 6.); c = mix(c, nubes, ci);
+    // El volcán: penacho de humo, surtidor de lava y resplandor que late
+    vec2 cr = uAlto > .5 ? vec2(.616, .852) : vec2(.647, .848), w = (u - cr) * (uAlto > .5 ? vec2(1., 1.7778) : vec2(1.7778, 1.)); float lat = .6 + .4 * ru(vec2(uT * 1.8, 3.));
+    if (uVida > .5) {
+      float su = max(0., w.y), an = .035 + su * .55, ej = w.x + su * su * 1.2 - (ru(vec2(su * 7. - uT * .5, 1.)) - .5) * su * .5;
+      float hu = ru(vec2(ej * 13., su * 11. - uT * .9)) * .6 + ru(vec2(ej * 29. + 5., su * 24. - uT * 1.5)) * .4; hu = smoothstep(.28, .72, hu + .28 * smoothstep(1., .0, abs(ej) / an)) * smoothstep(1.15, .35, abs(ej) / an) * smoothstep(-.01, .03, w.y) * smoothstep(.34, .10, su);
+      c = mix(c, mix(vec3(1., .42, .12) * lat, vec3(.20, .06, .07), smoothstep(.0, .11, su)), hu * .85 * smoothstep(.6, .9, m.r));
+      float sb = max(0., w.y + .012), tu = ru(vec2(w.x * 38. + 9., sb * 16. - uT * 3.4)) * .6 + ru(vec2(w.x * 80., sb * 34. - uT * 5.5)) * .4, ax = w.x + (tu - .5) * .035 * smoothstep(0., .06, sb);
+      float ch = exp(-pow(ax / (.011 + sb * .24), 2.)) * exp(-sb * (17. - 6. * lat)) * smoothstep(-.03, .012, w.y) * (.55 + .7 * tu);
+      c = mix(c, vec3(1., .50 + .42 * ch, .12 + .5 * ch * ch), min(1., ch * 1.25)); c += vec3(1., .30, .06) * exp(-dot(w, w) * 60.) * .55 * lat;
+      float ce = ru(vec2(u.x * 4. - uT * .10, u.y * 11. + uT * .03)) * .6 + ru(vec2(u.x * 9. - uT * .19, u.y * 23.)) * .4; c = mix(c, vec3(.42, .10, .05), smoothstep(.52, .95, ce) * .55 * smoothstep(.25, .8, m.r) * smoothstep(.75, .4, u.y));
+    }
   } else if (tipo < 1.5) {                           // bambú: hojas al viento, agua mansa y rayos de sol
     float vi = (sin(uT * .8 + u.x * 9. + u.y * 5.) + .6 * sin(uT * 1.9 + u.x * 23.)) * uVida;
-    vec2 w = vec2(vi * .0026 * m.b * (.4 + cerca) * smoothstep(.35, 1., u.y), 0.);
-    w.x += m.g * uVida * (ru(vec2(u.x * 9., u.y * 70. + uT * 1.1)) - .5) * .014;
+    vec2 w = vec2(vi * .0062 * m.b * (.4 + cerca) * smoothstep(.35, 1., u.y), 0.);
+    w.x += m.g * uVida * (ru(vec2(u.x * 9., u.y * 70. + uT * 1.6)) - .5) * .026;
     c = texture2D(t, u + w).rgb;
     vec2 s = vec2(.40, 1.06) - u; float an = atan(s.x * 1.6, s.y);
     float ra = ru(vec2(an * 11. + uT * .05, uT * .09)) * ru(vec2(an * 27. - uT * .04, 3.));
-    c += vec3(1., .93, .55) * ra * ra * 1.5 * smoothstep(1.15, .1, length(s)) * (.35 + .65 * m.r);
+    c += vec3(1., .93, .55) * ra * ra * 2.3 * smoothstep(1.15, .1, length(s)) * (.35 + .65 * m.r);
+    float ni = ru(vec2(u.x * 3. - uT * .10, u.y * 8. + uT * .02)) * .6 + ru(vec2(u.x * 7. - uT * .17, u.y * 17.)) * .4; // bruma entre las cañas
+    c = mix(c, vec3(.88, 1., .78), uVida * smoothstep(.42, .9, ni) * .62 * smoothstep(.25, .85, m.r) * smoothstep(.78, .45, u.y));
   } else if (tipo < 2.5) {                           // mar: todo ondea y la luz baja desde la superficie
-    vec2 w = vec2(sin(u.y * 17. + uT * .9) + sin(u.y * 41. - uT * 1.3) * .4, cos(u.x * 15. + uT * .7)) * .0017 * uVida;
-    w.x += sin(uT * 1.1 + u.y * 9. + u.x * 13.) * .006 * m.b * uVida;
+    vec2 w = vec2(sin(u.y * 17. + uT * .9) + sin(u.y * 41. - uT * 1.3) * .4, cos(u.x * 15. + uT * .7)) * .0032 * uVida;
+    w.x += sin(uT * 1.1 + u.y * 9. + u.x * 13.) * .013 * m.b * uVida;
     c = texture2D(t, u + w).rgb;
     float an = (u.x - .42) / (1.55 - u.y), ra = ru(vec2(an * 13. + uT * .06, uT * .11)) * ru(vec2(an * 31. - uT * .05, 5.));
-    c += vec3(.5, .95, 1.) * ra * ra * 1.7 * smoothstep(.05, 1., u.y);
+    c += vec3(.5, .95, 1.) * ra * ra * 2.4 * smoothstep(.05, 1., u.y);
     float su = smoothstep(.62, .3, u.y) * smoothstep(.97, .7, m.r); vec2 g = vec2(u.x / (.72 - u.y), 1. / (.72 - u.y)) * 5.;
-    float re = 1. - abs(ru(g + uT * .35) + ru(g * 1.7 - uT * .28) - 1.) * 2.4; c += vec3(.35, .6, .55) * max(0., re * re * re * sign(re)) * su * .32;
+    float re = 1. - abs(ru(g + uT * .35) + ru(g * 1.7 - uT * .28) - 1.) * 2.4; c += vec3(.35, .6, .55) * max(0., re * re * re * sign(re)) * su * .62;
   } else {                                           // cielo: bruma que cruza y sol que respira
-    c = texture2D(t, u + vec2(sin(uT * .22 + u.y * 7.) * .0022 * cerca * uVida, 0.)).rgb;
+    c = texture2D(t, u + vec2(sin(uT * .22 + u.y * 7.) * .0022 * cerca * uVida, 0.)).rgb; c = mix(c, nubes, ci);
+    // Mar de nubes: lo blanco rueda hacia un lado; escaleras y farolas se quedan quietas
+    float no = smoothstep(.12, .4, cerca) * uVida * smoothstep(.55, .75, c.g) * smoothstep(.28, .5, c.b);
+    if (no > .01) { float ti = uT * .10, a = fract(ti), b = fract(ti + .5); vec2 co = vec2(.075, .012) * (.3 + cerca), on = vec2(0., ru(u * 9. + uT * .15) - .5) * .02;
+      vec3 l1 = texture2D(t, u + on + co * (a - .5)).rgb, l2 = texture2D(t, u + on + co * (b - .5)).rgb; float k1 = (1. - abs(a * 2. - 1.)) * smoothstep(.45, .7, l1.g) + .001, k2 = (1. - abs(b * 2. - 1.)) * smoothstep(.45, .7, l2.g) + .001;
+      c = mix(c, (l1 * k1 + l2 * k2) / (k1 + k2), no * smoothstep(.0, .2, k1 + k2)); }
     float ni = ru(vec2(u.x * 3.2 - uT * .06, u.y * 9.)) * .6 + ru(vec2(u.x * 7. - uT * .11, u.y * 19. + 4.)) * .4;
-    c = mix(c, vec3(1., .95, .82), smoothstep(.5, .95, ni) * .5 * smoothstep(.12, .5, u.y) * smoothstep(.72, .5, u.y));
-    vec2 s = vec2(.5, .80) - u; s.x *= 1.6; float an = atan(s.y, s.x);
-    c += vec3(1., .85, .45) * ru(vec2(an * 5. + uT * .06, 2.)) * .20 * smoothstep(.9, .1, length(s));
+    c = mix(c, vec3(1., .95, .82), uVida * smoothstep(.42, .9, ni) * .75 * smoothstep(.12, .45, u.y) * smoothstep(.80, .5, u.y) * smoothstep(.1, .5, m.r));
+    vec2 s = vec2(.5, .80) - u; s.x *= 1.6; vec2 rd = normalize(s + 1e-4);
+    c += vec3(1., .85, .45) * ru(rd * 4.5 + uT * vec2(.10, .07) + 20.) * .42 * smoothstep(.9, .1, length(s));
   }
   return c;
 }
@@ -104,6 +138,49 @@ void main() {
   gl_FragColor = c * a;
 }`;
 
+// Los habitantes de cada mundo: bombas de lava y aves de fuego, grullas, bancos de peces, farolillos que suben al cielo
+const VF = `
+attribute vec4 s; uniform float uT, uTipo, uPx, uAlto; uniform vec2 uRes, uCrater; varying float que, g, dir, luz; varying vec3 tinta;
+void main() {
+  float t = uT, asp = uRes.x / uRes.y, i = s.x; vec2 p; float tam = 0.; que = 1.; dir = 1.; luz = 1.; tinta = vec3(1.); g = t * 5. + i * 2.4;
+  float ave = i - 14.; // las últimas vuelan en bandada
+  if (uTipo < .5 && i < 14.) { // bombas de lava
+    float T = 1.7 + s.z * 1.5, a = fract(t / T + s.w), ts = a * T; que = 0.;
+    p = uCrater + vec2((s.y - .5) * .30 / asp * ts, .24 * (.6 + .6 * s.z) * ts - .17 * ts * ts) * (uAlto > .5 ? .62 : 1.); tam = 7. + 8. * s.z; luz = smoothstep(0., .06, a) * smoothstep(1., .6, a);
+  } else if (uTipo > 1.5 && uTipo < 2.5) { // peces: dos bancos y uno al fondo
+    float b = floor(i / 8.), v = b < 1. ? .045 : b < 2. ? -.034 : .024, x = fract(b * .37 + t * v); que = 2.; dir = v > 0. ? 1. : -1.;
+    vec2 o = vec2((s.y - .5) * .20, (s.z - .5) * .15); p = vec2(x * 1.5 - .25, (b < 1. ? .66 : b < 2. ? .40 : .82) + sin(t * .5 + b * 2.) * .05) + o * vec2(1. / max(asp, .7), 1.) + vec2(0., sin(t * 1.3 + s.w * 6.) * .012);
+    tam = (b < 1. ? 34. : b < 2. ? 44. : 22.) * (.75 + .5 * s.w); g = t * 9. + s.w * 6.; tinta = b < 1. ? vec3(1., .55, .12) : b < 2. ? vec3(1., .85, .35) : vec3(.55, .85, 1.); luz = b < 2. ? 1. : .6;
+  } else if (uTipo > 2.5 && i < 14.) { // farolillos del cielo
+    float y = fract(s.w + t * (.016 + .014 * s.z)); que = 3.; p = vec2(s.y + sin(t * .4 + s.w * 6.) * .02, y * 1.15 - .08); tam = 20. + 30. * s.z * s.z; luz = smoothstep(.0, .12, y) * (.82 + .18 * sin(t * 3. + s.w * 30.)); g = sin(t * .9 + s.w * 6.) * .16;
+  } else if (ave >= 0.) { // bandada en uve
+    float x = fract(t * .022 + (uTipo < 1. ? .55 : uTipo < 2. ? .25 : .7)), f = ceil(ave * .5), l = mod(ave, 2.) < .5 ? 1. : -1.; dir = uTipo > 2. ? -1. : 1.; x = x * 1.6 - .3; if (dir < 0.) x = 1. - x;
+    p = vec2(x - dir * f * .040 / max(asp * .6, .6), .845 + sin(t * .35) * .025 + l * f * .017 - f * .004); tam = (uAlto > .5 ? 30. : 42.) * (1. - f * .05); tinta = uTipo < .5 ? vec3(1., .62, .18) : vec3(1.); if (ave > 6.5) tam = 0.;
+  }
+  gl_Position = vec4(tam > 0. ? p * 2. - 1. : vec2(4.), 0., 1.); gl_PointSize = tam * uPx;
+}`;
+const FF = `
+precision highp float; varying float que, g, dir, luz; varying vec3 tinta;
+void main() {
+  vec2 p = gl_PointCoord * 2. - 1.; p.y = -p.y; vec4 c = vec4(0.); float bo = .05;
+  if (que < .5) { float r = length(p), f = exp(-r * r * 7.); c = vec4(vec3(1., .45 + .5 * f, .1 + .6 * f * f) * f * 1.6, f * .5); }
+  else if (que < 1.5) { // grulla: cuello largo, patas atrás, alas que baten
+    p.x *= dir; float al = sin(g), cu = smoothstep(bo, 0., abs(p.y + .06 * p.x * p.x) - .085 * exp(-p.x * p.x * 14.) - .018) * step(abs(p.x), .88);
+    float h = p.y / (al * .72 + (al < 0. ? -.10 : .10)), ala = step(0., h) * step(h, 1.) * smoothstep(bo, 0., abs(p.x - mix(.02, -.26, h)) - mix(.20, .02, h * h));
+    vec3 k = mix(tinta, tinta * vec3(.16, .14, .2), max(smoothstep(.55, .75, h) * ala, step(.55, abs(p.x)))); if (p.x > .74) k = vec3(.85, .1, .1);
+    float f = max(cu, ala); c = vec4(k * f, f) * .96;
+  } else if (que < 2.5) { // pez
+    p.x *= dir; p.y += sin(p.x * 3. - g) * .10 * (1. - p.x); float cu = smoothstep(bo, 0., abs(p.y) - .30 * sqrt(max(0., 1. - pow((p.x - .15) / .68, 2.)))) * step(-.53, p.x);
+    float co = smoothstep(bo, 0., abs(p.y) - (-.38 - p.x) * .72) * step(-.92, p.x) * step(p.x, -.36), al = smoothstep(bo, 0., abs(p.x + .02 + p.y * .4) - .2) * step(.2, p.y) * step(p.y, .48), f = max(cu, max(co, al) * .85);
+    vec3 k = tinta * (.62 + .75 * smoothstep(-.3, .35, p.y)); k = mix(k, vec3(1., .97, .88), step(.5, fract(p.x * 1.7 + .1)) * cu * .75); k = mix(k, vec3(.05), smoothstep(.075, .05, length(p - vec2(.55, .07)))); c = vec4(k * f, f) * luz;
+  } else { // farolillo de papel
+    float s = sin(g), o = cos(g); p = vec2(p.x * o - p.y * s, p.x * s + p.y * o); float an = .36 + .08 * p.y - .5 * pow(max(0., p.y - .1), 2.), f = smoothstep(bo, 0., abs(p.x) - an) * smoothstep(bo, 0., abs(p.y) - .55), ll = exp(-dot(p - vec2(0., -.42), p - vec2(0., -.42)) * 3.);
+    vec3 k = mix(vec3(.93, .25, .07), vec3(1., .86, .42), ll) * (.88 + .12 * cos(p.x * 26.)); float ha = exp(-dot(p, p) * 3.6) * .5 * smoothstep(1., .7, length(p)); c = vec4(k * f + vec3(1., .5, .15) * ha * (1. - f), f); c *= luz;
+  }
+  gl_FragColor = c;
+}`;
+const FAUNA = 24;
+
 export class Mundos {
   constructor(canvas, { quieto = false } = {}) {
     const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
@@ -132,12 +209,16 @@ export class Mundos {
       for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const { name } = gl.getActiveUniform(p, i); u[name] = gl.getUniformLocation(p, name); }
       return { p, u };
     };
-    this.fondo = programa(VERT, FRAG); this.polvo = programa(VP, FP);
+    this.fondo = programa(VERT, FRAG); this.polvo = programa(VP, FP); this.fauna = programa(VF, FF);
     const lista = (d) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
     this.cuadro = lista([-1, -1, 3, -1, -1, 3]);
     this.semillas = lista(Array.from({ length: PARTICULAS * 4 }, (_, i) => { const x = Math.sin((i + 1) * 78.233) * 43758.5453; return x - Math.floor(x); }));
+    this.vivos = lista(Array.from({ length: FAUNA }, (_, i) => [i, ...[12.9898, 78.233, 39.425].map((k) => { const x = Math.sin((i + 1) * k) * 43758.5453; return x - Math.floor(x); })]).flat());
     gl.enableVertexAttribArray(0);
+    this.pintor = null; // el del dragón, la primera vez que vuela
   }
+  /** El dragón (dragon.js) pasa por detrás de la mesa: x, y = dónde empieza el campo de juego dentro de este lienzo. */
+  conDragon(dragon, x = 0, y = 0) { this.dragon = dragon; this.origen = { x, y }; try { this.pintor ||= new PintorDragon(this.gl); } catch (e) { console.warn("UNO sin dragón:", e); } this.pedir(); }
   medir() {
     const p = this.canvas.parentElement, w = p.clientWidth, h = p.clientHeight;
     if (!w || !h) return;
@@ -197,7 +278,7 @@ export class Mundos {
     if (this.muerto || this.perdido || !this.actual) return;
     const dt = this.antes ? ahora - this.antes : 33;
     // En calma, 30 por segundo; al cambiar de mundo, todos los que dé la pantalla
-    if (!this.nuevo && !this.estalla && dt < 30) { this.pedir(); return; }
+    if (!this.nuevo && !this.estalla && !this.dragon?.activo && dt < 30) { this.pedir(); return; }
     this.antes = ahora;
     const s = Math.min(0.06, dt / 1000);
     this.t += s;
@@ -223,13 +304,22 @@ export class Mundos {
     gl.uniform1f(u.uTA, TIPO[this.actual]); gl.uniform1f(u.uTB, TIPO[this.nuevo || this.actual]);
     gl.uniform1f(u.uRadio, -0.08 + lejos * (0.25 * e + 0.75 * e * e * (3 - 2 * e))); gl.uniform1f(u.uFuerza, (this.fuerza || 1) * Math.min(1, (1 - e) * 2.2));
     gl.uniform1f(u.uAbre, this.nuevo ? 1 : 0); gl.uniform1f(u.uVida, this.quieto ? 0 : 1); gl.uniform1f(u.uAlto, this.alto ? 1 : 0);
-    gl.uniform2f(u.uMira, this.mira.x, this.mira.y); gl.uniform3fv(u.uLuz, LUZ[this.nuevo || this.actual]);
+    { // la cámara se mece sola, despacio, y además sigue al ratón o al móvil
+      const q = (v) => Math.max(-1.2, Math.min(1.2, v)), z = this.quieto ? 0 : 1; gl.uniform2f(u.uMira, q(this.mira.x + z * 0.75 * Math.sin(this.t * 0.33)), q(this.mira.y + z * 0.6 * Math.sin(this.t * 0.24 + 1)));
+    } gl.uniform3fv(u.uLuz, LUZ[this.nuevo || this.actual]);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.cuadro); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (this.quieto) return;
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (!this.nuevo) { // al cambiar de mundo, sus habitantes esperan a que se abra
+      u = poner(this.fauna);
+      const img = this.alto ? 0.5625 : 1.7778, ex = (asp > img ? 1 : asp / img) * 0.93, ey = (asp > img ? img / asp : 1) * 0.93, cr = this.alto ? [0.616, 0.852] : [0.647, 0.848];
+      gl.uniform2f(u.uCrater, (cr[0] - 0.5) / ex + 0.5, 1 - (1 - cr[1] - (1 - ey) * 0.22) / ey); gl.uniform1f(u.uTipo, TIPO[this.actual]); gl.uniform1f(u.uPx, this.k); gl.uniform1f(u.uAlto, this.alto ? 1 : 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.vivos); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.POINTS, 0, FAUNA);
+    }
     u = poner(this.polvo);
     gl.uniform1f(u.uTipo, TIPO[this.nuevo || this.actual]); gl.uniform1f(u.uPx, this.k); gl.uniform1f(u.uEstalla, this.estalla);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.semillas); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.POINTS, 0, PARTICULAS);
+    if (this.pintor && this.dragon?.calcular()) this.pintor.pintar(this.dragon, false, this.canvas.clientWidth, this.canvas.clientHeight, this.origen.x, this.origen.y);
   }
   destruir() {
     this.muerto = true;

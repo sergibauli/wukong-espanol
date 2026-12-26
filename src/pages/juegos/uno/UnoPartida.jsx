@@ -13,12 +13,14 @@ import UnoPlana from "./UnoPlana.jsx";
 import { Mundo } from "./Mundo.jsx";
 import { Momentos } from "./Momentos.jsx";
 import { Furia } from "./furia.js";
+import { Dragon, rutaCastigo, rutaPaseo, rutaVictoria } from "./dragon.js";
 import { rutaMundo } from "./mundos.js";
 import { sonar } from "./sonidos.js";
 import "../../../styles/v34-juegos-tablero-uno.css";
 import "../../../styles/v37-juegos-uno.css";
 
 const NINGUNA = new Set();
+const DRAGON = 1500; // ms que tarda el dragón del +4 en llegar a quien roba
 const menosMovimiento = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function Motivo({ palo, className = "" }) {
@@ -39,6 +41,7 @@ function fraseMono(estado) {
     if (s.tipo === "roba") return s.jugable ? ["feliz", "¡He robado una buena!", "抽到一张好牌！"] : ["serio", "No tengo… Robo y te toca.", "没有能出的，抽一张，轮到你。"];
     if (suyas === 1) return ["guino", "¡UNO! Solo me queda una.", "UNO！我只剩一张了。"];
     if (s.robadas) return ["poder", `¡Toma! Robas ${s.robadas} cartas.`, `你要抽${s.robadas === 2 ? "两" : "四"}张牌！`];
+    if (s.carta.type === "reverse") return ["poder", "¡Media vuelta! Juego otra vez.", "反转！我再出一次！"];
     if (s.repite) return ["poder", "¡Te salto! Juego otra vez.", "跳过你，我再出一次！"];
     if (s.carta.color === "wild") return ["feliz", `Ahora, color ${PALO[s.color].es.toLowerCase()}.`, `现在是${PALO[s.color].zh}。`];
     return ["feliz", "Ahora te toca a ti.", "轮到你了。"];
@@ -46,6 +49,7 @@ function fraseMono(estado) {
   if (s.tipo === "roba") return s.jugable ? ["feliz", "¡Esa carta te sirve!", "这张牌可以出！"] : ["serio", "Me toca a mí.", "轮到我了。"];
   if (mias === 1) return ["serio", "¡Cuidado! Te queda una.", "小心！你只剩一张了。"];
   if (s.robadas) return ["serio", `¡Ay! ${s.robadas} cartas más…`, `哎呀！又多了${s.robadas === 2 ? "两" : "四"}张……`];
+  if (s.carta.type === "reverse") return ["serio", "¡Media vuelta! Juegas otra vez.", "反转！你再出一次。"];
   if (s.repite) return ["serio", "¡Eh! Me has saltado.", "哎！你跳过了我。"];
   return ["serio", "Déjame pensar…", "让我想想……"];
 }
@@ -123,7 +127,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
   const [posada, setPosada] = React.useState(null); // paso cuya palabra ya se ha posado en la tarjeta
   const mundo = React.useRef(null);
   const [lleva, setLleva] = React.useState(null); // carta que se arrastra: { id, encima }
-  const caja = React.useRef(null), lienzo = React.useRef(null), mesa = React.useRef(null), furia = React.useRef(null), capa = React.useRef(null);
+  const caja = React.useRef(null), lienzo = React.useRef(null), mesa = React.useRef(null), furia = React.useRef(null), capa = React.useRef(null), dragon = React.useRef(null);
   const medidas = useMedidas(caja);
 
   const mano = estado.manos[YO];
@@ -140,17 +144,44 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     // El elemento del color golpea: donde cae la carta o, si es de castigo, vuela hasta quien lo sufre
     const s = estado.suceso; if (!punto || s.tipo !== "juega" || estado.fin !== null || !furia.current) return;
     const aMi = s.quien === MONO, fuerte = s.robadas > 0 || s.carta.type === "skip";
-    const victima = aMi ? { x: d.W / 2, y: d.mano.y + Math.min(d.mano.h * 0.5, 90) } : { x: d.mono.x, y: d.mono.y + d.mono.h * 0.62 };
-    furia.current.lanzar(fuerte ? 1 : 0, color, punto, victima, d.disco.r * (s.robadas > 2 ? 1.15 : fuerte ? 0.9 : 0.8));
-    if (s.robadas) caja.current.animate([[0, 0], [9, -7], [-8, 6], [6, 4], [-4, -3], [2, 1], [0, 0]].map(([x, y]) => ({ translate: `${x * (s.robadas > 2 ? 1.3 : 0.7)}px ${y * (s.robadas > 2 ? 1.3 : 0.7)}px` })), { duration: 480, delay: 560, easing: "ease-out" });
+    const victima = aMi ? { x: d.W / 2, y: d.mano.y + Math.min(d.mano.h * 0.5, 90) } : { x: d.abanico.x, y: d.abanico.y };
+    const sacude = (espera) => caja.current.animate([[0, 0], [9, -7], [-8, 6], [6, 4], [-4, -3], [2, 1], [0, 0]].map(([x, y]) => ({ translate: `${x * (s.robadas > 2 ? 1.3 : 0.7)}px ${y * (s.robadas > 2 ? 1.3 : 0.7)}px` })), { duration: 480, delay: espera, easing: "ease-out" });
+    if (s.robadas > 2 && dragon.current) { // +4: lo trae el dragón
+      furia.current.lanzar(0, color, punto, null, d.disco.r * 0.8);
+      volar({ ...rutaCastigo(d, victima, aMi), palo: color, hasta: DRAGON, sale: 1000 });
+      golpe.current = setTimeout(() => furia.current?.lanzar(0, color, victima, null, d.disco.r * 1.25), DRAGON);
+      sacude(DRAGON);
+      return;
+    }
+    furia.current.lanzar(fuerte ? 1 : 0, color, punto, victima, d.disco.r * (fuerte ? 0.9 : 0.8));
+    if (s.robadas) sacude(560);
+  };
+  /** Echa a volar el dragón: lo de detrás de la mesa lo pinta el paisaje; lo de delante, la capa de efectos. */
+  const golpe = React.useRef(0);
+  const volar = (vuelo) => {
+    const r = caja.current?.getBoundingClientRect();
+    if (!dragon.current || !r) return;
+    dragon.current.volar(vuelo);
+    mundo.current?.conDragon(dragon.current, r.left, r.top);
+    furia.current?.conDragon(dragon.current);
   };
 
   /* ---------- efectos por delante ---------- */
   React.useEffect(() => {
     if (menosMovimiento() || !puede3d()) return undefined;
-    try { furia.current = new Furia(capa.current); if (import.meta.env.DEV) window.__furia = furia.current; } catch (e) { console.warn("UNO sin efectos:", e); }
-    return () => { furia.current?.destruir(); furia.current = null; };
+    try { furia.current = new Furia(capa.current); dragon.current = new Dragon(); if (import.meta.env.DEV) { window.__furia = furia.current; window.__dragon = dragon.current; } } catch (e) { console.warn("UNO sin efectos:", e); }
+    return () => { clearTimeout(golpe.current); dragon.current?.parar(); furia.current?.destruir(); furia.current = dragon.current = null; };
   }, []);
+  // El dragón vive en el paisaje: saluda al repartir y, si la partida está tranquila, vuelve a cruzar de vez en cuando
+  const paseo = React.useRef(0);
+  paseo.current ||= 1;
+  const pasear = React.useRef(null);
+  pasear.current = (ms) => { if (!d || dragon.current?.activo || document.hidden || mundo.current?.lento() || estado.fin !== null) return; volar({ ...rutaPaseo(d.W, d.H, paseo.current++ % 2 === 0), palo: estado.color, hasta: ms, sale: ms * 0.55, bruma: 0.22 }); };
+  React.useEffect(() => {
+    if (modo === "cargando" || menosMovimiento()) return undefined;
+    const hola = setTimeout(() => pasear.current(2600), 700), cada = setInterval(() => pasear.current(5200), 38000);
+    return () => { clearTimeout(hola); clearInterval(cada); };
+  }, [modo]);
 
   /* ---------- mesa 3D ---------- */
   React.useEffect(() => {
@@ -200,7 +231,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
       if (soundEnabled) sonar.tirar();
       suena(400, () => sonar.caer(s.color, s.robadas > 0));
       if (s.quien === YO) luego(430, playCorrect);
-      if (s.robadas) suena(420, () => sonar.castigo(s.robadas));
+      if (s.robadas) { const dragones = s.robadas > 2 && dragon.current; if (dragones) suena(430, sonar.dragon); suena(dragones ? 430 + DRAGON - 400 : 420, () => sonar.castigo(s.robadas)); }
       if (s.carta.type === "skip") suena(620, sonar.sello);
       if (s.carta.type === "reverse") suena(420, sonar.giro);
       if (estado.fin === null && estado.manos[s.quien].length === 1) { suena(1250, sonar.uno); if (d) luego(1650, () => furia.current?.lanzar(2, "yellow", { x: d.W < 600 ? d.W / 2 : d.disco.x, y: d.disco.y }, null, d.disco.r)); }
@@ -212,6 +243,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
       // Si ganas, los cuatro mundos pasan a felicitarte antes de la hoja final
       const vuelta = estado.fin === YO && !menosMovimiento() && d;
       if (vuelta) luego(700, () => furia.current?.lanzar(3, "yellow", d.disco, null, Math.min(d.W, d.H) * 0.3));
+      if (vuelta) luego(600, () => volar({ ...rutaVictoria(d), palo: "yellow", hasta: 3600, sale: 1300 }));
       if (vuelta) PALOS.filter((p) => p !== estado.color).forEach((p, i) => luego(1150 + i * 780, () => { irAlMundo(p, d.disco, true, 0.76); if (soundEnabled) sonar.caer(p); }));
       luego(vuelta ? 3700 : 2700, () => setHoja("final"));
     }
@@ -223,7 +255,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
   /* ---------- turno del Rey Mono (espera si hay una hoja abierta) ---------- */
   React.useEffect(() => {
     if (estado.turno !== MONO || estado.fin !== null || hoja) return undefined;
-    const t = setTimeout(() => setEstado(turnoMono), 1700);
+    const t = setTimeout(() => setEstado(turnoMono), estado.suceso.quien === MONO && estado.suceso.robadas > 2 ? 2900 : 1700); // tras su +4 espera al dragón
     return () => clearTimeout(t);
   }, [estado, hoja]);
 
@@ -335,7 +367,21 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     onPointerCancel: () => { if (toque.current?.lleva) { mesa.current?.soltar(); setLleva(null); } toque.current = null; },
   };
   // El paisaje mira un poco hacia el ratón
-  const alMirar = (e) => e.pointerType === "mouse" && mundo.current?.mirar((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
+  const alMirar = (e) => { if (e.pointerType !== "mouse") return; const x = (e.clientX / window.innerWidth) * 2 - 1, y = 1 - (e.clientY / window.innerHeight) * 2; mundo.current?.mirar(x, y); mesa.current?.mirar(x, y); };
+  // En el móvil, inclinarlo mueve el paisaje de las cartas (donde el sistema lo da sin pedir permiso)
+  React.useEffect(() => {
+    if (menosMovimiento() || !window.matchMedia?.("(pointer: coarse)").matches || typeof window.DeviceOrientationEvent?.requestPermission === "function") return undefined;
+    let base = null, antes = 0, ux = 0, uy = 0;
+    const alInclinar = (e) => {
+      if (e.gamma == null || e.timeStamp - antes < 60) return;
+      base ||= { g: e.gamma, b: e.beta }; base.g += (e.gamma - base.g) * 0.02; base.b += (e.beta - base.b) * 0.02;
+      const tope = (v) => Math.max(-1, Math.min(1, v / 16)), x = tope(e.gamma - base.g), y = tope(base.b - e.beta);
+      if (Math.abs(x - ux) + Math.abs(y - uy) < 0.08) return; // quieto en la mano no gasta
+      antes = e.timeStamp; ux = x; uy = y; mesa.current?.mirar(x, y); mundo.current?.mirar(x, y);
+    };
+    window.addEventListener("deviceorientation", alInclinar);
+    return () => window.removeEventListener("deviceorientation", alInclinar);
+  }, []);
 
   const [cara, frase, fraseZh] = fraseMono(estado);
   const s = estado.suceso;
