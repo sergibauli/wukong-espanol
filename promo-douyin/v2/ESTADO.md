@@ -34,3 +34,5 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - La portada de `revela` es vieja («Juega en español»); la actual es «Cruza la puerta del español». Un agente local (director de animación) regraba capturas viejas y mejora 0–138 y 216–236. La sesión principal lleva 138–213 (juegos nuevos).
 - Revisor: ahora aprueba solo con 9 o más en cada escena.
 - Recibidos: cine-puerta (165 f, en `$S/cine/puerta`) y cine-letras-a1 (0–28, en `$S/cine/letras` con color subido). Faltan letras a2 y b, lago, mundos, y las grabaciones montana/sopa/memory.
+- Montados ya cartas (240 f), ruleta (210 f) y gong (420 f) nuevos en `jugando` y `estelar`; `estelar` pasa a noche (`lagoA2`) y tiene fuegos en FIESTA. Render con `$S/v12.sh` (138–150 y 190–198, registro r12.txt). En `estelar` faltan sopa y parejas; en `viajemono`, todo.
+- Sesión nueva pedida por el usuario: rediseño de la zona de juegos de la web (session_01BaUMrwzxQSLLCj45Pj3mVd, rama claude/zona-juegos-espectacular). Cuando se publique, regrabar el clip `juegos`.
