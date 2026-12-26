@@ -165,6 +165,7 @@ export default async function crear(vista, ini) {
   malla(new CircleGeometry(1.1, 64).rotateY(Math.PI).translate(0, 0, -0.165), mNoche, aro);
   // perlas de luz en cazoletas de oro (la de arriba deja sitio al puntero)
   const mPerla = new MeshPhysicalMaterial({ color: "#f3dcb4", roughness: 0.18, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.7, emissive: "#ff9d2e", emissiveIntensity: 2.3 });
+  if (feria) { mPerla.color.set("#5a3a1c"); mPerla.emissiveIntensity = 2.6; mPerla.envMapIntensity = 0.4; }
   const perlas = conLuz(new SphereGeometry(0.026, 12, 9), mPerla, PERLAS), cazos = new InstancedMesh(torno([[0.04, 0], [0.041, 0.014], [0.034, 0.02], [0.028, 0.012]], 16), mOro, PERLAS);
   const halos = new InstancedMesh(new PlaneGeometry(0.3, 0.3), matHalo(feria && { opacity: 0.4 }), PERLAS), M = new Matrix4(), blanco = new Color();
   for (let i = 0; i < PERLAS; i++) {
@@ -220,13 +221,13 @@ export default async function crear(vista, ini) {
   // resplandor del sector ganador (y penumbra en los demás)
   const mPremio = new ShaderMaterial({
     transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
-    uniforms: { c: { value: 0 }, m: { value: 0.3 }, f: { value: 0 }, p: { value: 0 }, h: { value: 0 } },
+    uniforms: { c: { value: 0 }, m: { value: 0.3 }, f: { value: 0 }, p: { value: 0 }, h: { value: 0 }, g: { value: 1 } },
     vertexShader: "varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `varying vec2 q; uniform float c, m, f, p, h;
+    fragmentShader: `varying vec2 q; uniform float c, m, f, p, h, g;
       void main(){ float r = length(q), a = atan(q.x, q.y) - c; a = abs(a - 6.2831853 * floor(a / 6.2831853 + 0.5));
         float d = (m - a) * r, e = fwidth(d) + 0.002, s = smoothstep(-e, e, d);
         float borde = exp(-abs(d) * 34.0), haz = smoothstep(0.1, 0.8, r);
-        vec3 luz = vec3(1.0, 0.56, 0.16) * (s * (0.03 + 0.09 * haz) + borde * 0.8) * (0.85 + p) * f;
+        vec3 luz = vec3(1.0, 0.56, 0.16) * (s * (0.03 + 0.09 * haz) * g + borde * 0.8) * (0.85 + p) * f;
         luz += vec3(1.0, 0.3, 0.05) * h * s * exp(-abs(d) * 9.0) * 1.4;
         gl_FragColor = vec4(luz, max((1.0 - s) * 0.52 * f, s * h * 0.8));
         #include <colorspace_fragment>
@@ -381,7 +382,7 @@ export default async function crear(vista, ini) {
     if (ganador != null) u.c.value = ganador * w;
     resplandor.visible = brillo.x > 0.004;
     premio.intensity = brillo.x * (1 - apagada) * (0.9 + (fiesta ? 2.2 * Math.exp(-fiesta * 1.6) : 0));
-    if (feria) { u.f.value = brillo.x * (1 - 0.35 * apagada); u.h.value = hueco; premio.intensity = brillo.x * 1.1 + (fiesta ? 3 * Math.exp(-fiesta * 1.6) : 0); }
+    if (feria) { u.f.value = brillo.x * (1 - 0.2 * apagada); u.g.value = 0.1; sol.intensity = 1.15; u.h.value = hueco; premio.intensity = brillo.x * 0.12 + (fiesta ? 1.4 * Math.exp(-fiesta * 1.6) : 0); }
     else { escena.environmentIntensity = 1 - 0.45 * apagada; sol.intensity = 1.5 * (1 - 0.5 * apagada); }
     // luces: en reposo respiran; al girar corren en cadena; al ganar, destello general
     const corre = suave(sueno.x);
@@ -497,6 +498,7 @@ export default async function crear(vista, ini) {
         clicar(); vivo = true;
         if (Math.abs(vel) < 0.01 && Math.abs(hueco) < 0.002) { libre = false; vel = 0; }
       } else if (modo !== "juego" && !(fiesta && fiesta < 3.2)) { ganador = null; ang += dt * 0.085; sentido = 1; vel = 0; clicar(); vivo = true; }
+      else vel = 0;
       if (tension(dt)) vivo = true;
       if (muelle(sueno, giro ? 1 : 0, dt, 30, 11)) vivo = true;
       if (sueno.x > 0.01) cadena += sentido * dt * (0.16 + Math.min(0.75, Math.abs(vel) * 0.045));

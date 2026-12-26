@@ -11,7 +11,7 @@ export class Fondo {
       uniforms: this.u, depthTest: false, depthWrite: false,
       vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 1., 1.); }",
       fragmentShader: `varying vec2 v; uniform sampler2D a, b; uniform vec4 marco; uniform vec3 rueda, destello; uniform vec2 mira; uniform float t, luz, foco, onda, calor, aspecto, alto, hay; ${RUIDO}
-        vec3 antiAces(vec3 y) { y = min(y, vec3(.93)); vec3 A = 2.51 - 2.43 * y, B = .03 - .59 * y; return (-B + sqrt(B * B + 4. * A * .14 * y)) / (2. * A); }
+        vec3 antiAces(vec3 y) { y = min(y, vec3(.885)); vec3 A = 2.51 - 2.43 * y, B = .03 - .59 * y; return (-B + sqrt(B * B + 4. * A * .14 * y)) / (2. * A); }
         void main() {
           vec2 s = vec2(v.x, 1. - v.y), z = (s - rueda.xy) * (1. - .05 - .13 * foco) + rueda.xy;
           vec2 q = z * marco.xy + marco.zw + mira * marco.xy;
@@ -24,10 +24,10 @@ export class Fondo {
           float r = length((s - rueda.xy) * vec2(aspecto, 1.)), n = ru(q * vec2(9., 6.)) * .7 + ru(q * vec2(23., 15.)) * .3;
           float m = smoothstep(n - .16, n + .16, luz * 1.32 - .16); m = max(m, .3) ; m = max(m, smoothstep(.34, 0., abs(r - onda)) * .95);
           vec3 c = antiAces(mix(ca, cb, clamp(m, 0., 1.)));
-          float vivo = smoothstep(.5, 1.6, c.r); c *= 1. + vivo * (.34 * (ru(vec2(floor(q.x * 60.) * 3.7, t * 1.7 + floor(q.y * 50.))) - .4) + calor * .3);
+          float vivo = smoothstep(.5, 1.6, c.r); c *= 1. + vivo * (.4 * (ru(vec2(floor(q.x * 60.) * 3.7, t * 1.7 + floor(q.y * 50.))) - .4) + calor * .3);
           c += vec3(1., .66, .3) * pow(ru(vec2(q.x * 40., q.y * 210. - t * 1.7)), 9.) * agua * (.5 + luz + calor * 2.);
-          c += c * vec3(1.5, .85, .4) * exp(-r * r * 5.) * (calor * 1.5 + .2) + vec3(.09, .035, .008) * calor * exp(-r * r * 3.);
-          c += destello * (.05 + .35 * exp(-s.y * 2.4)) + c * destello * .9;
+          c += c * vec3(1.5, .85, .4) * exp(-r * r * 6.) * (calor * .9 + .08) + vec3(.035, .012, .002) * calor * exp(-r * r * 4.);
+          c += destello * (.004 + .05 * exp(-r * r * 5.)) + c * destello * .9;
           c *= mix(1., .3 + .7 * exp(-r * r * 2.6), foco * .85);
           gl_FragColor = vec4(c * hay, 1.);
         }` }));
@@ -49,12 +49,12 @@ const pase = (frag, uniforms) => new ShaderMaterial({ vertexShader: "varying vec
 export class Revelado {
   constructor(renderer, muestras) {
     this.r = renderer; this.muestras = muestras; this.fuerza = 1; this.tam = new Vector2(); this.camara = new OrthographicCamera(-1, 1, 1, -1, 0, 1); this.cuadro = new Mesh(new PlaneGeometry(2, 2)); this.cuadro.frustumCulled = false;
-    this.claro = pase("uniform sampler2D t; uniform vec2 px; void main() { vec3 c = vec3(0.); for (int i = 0; i < 4; i++) { vec3 q = min(texture2D(t, v + px * vec2(i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1.)).rgb, vec3(14.)); float m = max(q.r, max(q.g, q.b)); c += q * smoothstep(1.05, 2.6, m) * .25; } gl_FragColor = vec4(c, 1.); }", { t: { value: null }, px: { value: new Vector2() } });
+    this.claro = pase("uniform sampler2D t; uniform vec2 px; void main() { vec3 c = vec3(0.); for (int i = 0; i < 4; i++) { vec3 q = min(texture2D(t, v + px * vec2(i < 2 ? -1. : 1., i == 0 || i == 2 ? -1. : 1.)).rgb, vec3(14.)); float m = max(q.r, max(q.g, q.b)); c += q * smoothstep(1.2, 3., m) * .25; } gl_FragColor = vec4(c, 1.); }", { t: { value: null }, px: { value: new Vector2() } });
     this.borra = pase("uniform sampler2D t; uniform vec2 d; void main() { vec3 c = texture2D(t, v).rgb * .227; c += (texture2D(t, v + d * 1.385).rgb + texture2D(t, v - d * 1.385).rgb) * .316; c += (texture2D(t, v + d * 3.231).rgb + texture2D(t, v - d * 3.231).rgb) * .0703; gl_FragColor = vec4(c, 1.); }", { t: { value: null }, d: { value: new Vector2() } });
     this.fin = pase(`uniform sampler2D t, b0, b1, b2; uniform float f, veloz, vin, seg; uniform vec2 centro; ${RUIDO}
       void main() {
         vec2 d = v - centro; vec3 c = texture2D(t, v).rgb;
-        if (veloz > .01) { float k = veloz * smoothstep(.12, .6, length(d)); c *= .2; for (int i = 1; i < 5; i++) c += texture2D(t, v - d * k * .028 * float(i)).rgb * .2; }
+        if (veloz > .01) { float k = veloz * smoothstep(.12, .6, length(d)); float j = h(gl_FragCoord.xy + seg); vec3 s = vec3(0.); for (int i = 0; i < 8; i++) s += min(texture2D(t, v - d * k * .012 * (float(i) + j)).rgb, vec3(3.)); c = mix(c, s * .125, .8); }
         c += (texture2D(b0, v).rgb * .5 + texture2D(b1, v).rgb * .42 + texture2D(b2, v).rgb * .4) * f;
         c *= 1. - vin * smoothstep(.35, .95, length(v - .5));
         c = clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.);

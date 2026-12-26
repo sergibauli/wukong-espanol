@@ -69,13 +69,13 @@ export class Decorado {
     this.hojas = Array.from({ length: this.np }, () => ({ x: Math.random() * 8 - 4, y: Math.random() * 5 - 1.6, z: Math.random() * 4.5 - 2.5, f: Math.random() * TAU, v: 0.6 + Math.random() * 0.7, g: 0 }));
     this.viento = 0; this.t = 4;
   }
-  paso(dt, { luz, vel, ancho, fiesta }) {
+  paso(dt, { luz, vel, ancho, fiesta, quieto }) {
     this.t += dt; const t = this.t; this.viento += (Math.min(1, Math.abs(vel) / 12) - this.viento) * Math.min(1, dt * 1.8); const v = this.viento;
     for (const c of this.colgados) { const f = c.userData.f; c.rotation.z = Math.sin(t * 1.5 + f) * 0.05 + v * Math.sin(t * 7 + f) * 0.16 + v * 0.2 * Math.sign(c.position.x); c.rotation.x = Math.sin(t * 1.1 + f * 2) * 0.05 + v * Math.cos(t * 6 + f) * 0.1; }
     this.mFarol.color.setScalar(2.05 + 0.12 * Math.sin(t * 9) * Math.sin(t * 5.3) + fiesta * 0.5);
     const cuantos = 7 + luz * (this.n - 7) + fiesta * 30;
     this.sueltos.forEach((o, i) => {
-      o.e += ((i < cuantos ? 1 : 0) - o.e) * Math.min(1, dt * 1.2 || 1); o.y += dt * 0.017 * o.v * (1 + fiesta * 2.5); if (o.y > 1) o.y -= 1; const prof = 9 - o.z, borde = Math.min(1, o.y * 6, (1 - o.y) * 6);
+      o.e += ((i < cuantos ? 1 : 0) - o.e) * (quieto ? 1 : Math.min(1, dt * 1.2)); o.y += dt * 0.017 * o.v * (1 + fiesta * 2.5); if (o.y > 1) o.y -= 1; const prof = 9 - o.z, borde = Math.min(1, o.y * 6, (1 - o.y) * 6);
       P.set(o.x * ancho * prof * 0.62 + Math.sin(t * 0.3 + o.f) * 0.25, -1.2 + o.y * prof * 0.72, o.z); EU.set(0, o.f, Math.sin(t * 0.8 + o.f) * 0.1);
       this.cielo.setMatrixAt(i, M.compose(P, Q.setFromEuler(EU), E.setScalar(o.s * o.e * borde + 1e-4)));
     });
@@ -93,14 +93,14 @@ export class Decorado {
 export class Pergamino {
   constructor(escena, { oro, laca }) {
     this.g = new Group(); this.g.visible = false; escena.add(this.g); this.c = lienzo(1024, 368); this.tex = new CanvasTexture(this.c); this.tex.colorSpace = SRGBColorSpace; this.tex.anisotropy = 4;
-    this.papel = new Mesh(new PlaneGeometry(2, 0.72), new MeshBasicMaterial({ map: this.tex, side: DoubleSide })); this.papel.material.color.setScalar(0.92); this.rodillos = [];
+    this.papel = new Mesh(new PlaneGeometry(2, 0.72), new MeshBasicMaterial({ map: this.tex, side: DoubleSide })); this.papel.material.color.setRGB(1.12, 1.04, 0.86); this.rodillos = [];
     const rodillo = new CylinderGeometry(0.05, 0.05, 0.78, 20), remates = fundir([0.4, -0.4].flatMap((y) => [mover(new SphereGeometry(0.05, 16, 12), 0, y * 1.07, 0), new CylinderGeometry(0.062, 0.062, 0.05, 20).translate(0, y, 0)]));
     for (let i = 0; i < 2; i++) { const r = new Group(); r.add(new Mesh(rodillo, laca), new Mesh(remates, oro)); this.rodillos.push(r); this.g.add(r); }
     this.g.add(this.papel);
   }
   escribir(texto) {
     const x = this.c.getContext("2d"), W = 1024, H = 368, g = x.createLinearGradient(0, 0, W, 0); for (const [k, c] of [[0, "#d9c28d"], [0.1, "#fbf1dc"], [0.5, "#fffaf0"], [0.9, "#fbf1dc"], [1, "#d9c28d"]]) g.addColorStop(k, c);
-    x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "#c8961e"; x.fillRect(0, 10, W, 7); x.fillRect(0, H - 17, W, 7); x.fillStyle = "#7d0a1e"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "#c8961e"; x.fillRect(0, 10, W, 7); x.fillRect(0, H - 17, W, 7); x.fillStyle = "#3b1a10"; x.textAlign = "center"; x.textBaseline = "middle";
     const l = [...texto], filas = l.length > 7 ? [l.slice(0, Math.ceil(l.length / 2)).join(""), l.slice(Math.ceil(l.length / 2)).join("")] : [texto]; let s = filas.length > 1 ? 140 : 220; x.font = `700 ${s}px ${KAITI}`;
     s *= Math.min(1, 850 / Math.max(...filas.map((f) => x.measureText(f).width))); x.font = `700 ${s}px ${KAITI}`; filas.forEach((f, i) => x.fillText(f, W / 2, H / 2 + (i - (filas.length - 1) / 2) * s * 1.08 + s * 0.04)); this.tex.needsUpdate = true;
   }

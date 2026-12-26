@@ -33,9 +33,9 @@ export class Feria3D {
     this.escena = new Scene(); this.camara = new PerspectiveCamera(24, 1, 0.4, 60);
     this.rt = entorno(r); this.escena.environment = this.rt.texture; this.escena.environmentIntensity = 1;
     this.fondo = new Fondo(() => this.pedir()); this.escena.add(this.fondo.malla);
-    this.escena.add(new HemisphereLight("#7fb4c0", "#7a3412", 0.5));
+    this.escena.add(new HemisphereLight("#7fb4c0", "#7a3412", 0.35));
     this.contra = new DirectionalLight("#6fd0e6", 0.9); this.contra.position.set(3.5, 3, -4); this.escena.add(this.contra);
-    this.lumbre = new PointLight("#ff9a3c", 0, 7, 1.5); this.lumbre.position.set(0, 0.2, 1.5); this.escena.add(this.lumbre);
+    this.lumbre = new PointLight("#ff9a3c", 0, 7, 1.5); this.lumbre.position.set(0, -1.1, 1.35); this.escena.add(this.lumbre);
     const mats = { oro: oro(), laca: laca("#7d0a1e"), ligero: this.ligero };
     this.decorado = new Decorado(this.escena, mats); this.pergamino = new Pergamino(this.escena, mats);
     this.chispas = new Chispas(this.ligero ? 1100 : 2200, SUELO); this.escena.add(this.chispas.malla);
@@ -81,7 +81,7 @@ export class Feria3D {
     this.luzMeta = v.luz ?? 0.2; this.rueda.cargar(v.carga ?? 0); this.rueda.apurar(v.apuro ? 1 : 0); this.rueda.girarSinFin(!!v.final); this.fiestaMeta = v.final ? 1 : 0;
     if (this.quieto) this.luz.x = this.luzMeta;
     if (v.giro && v.giro.id !== antes?.giro?.id) { this.papel = null; this.pergamino.g.visible = false; if (!this.quieto) { son.arranque(); this.salida = 0.36; } }
-    if (v.fase === "escribir" && antes?.fase !== "escribir") { this.rueda.vaciar(true); if (this.papel) this.papel.vuela = 0.0001; }
+    if (v.fase === "escribir" && antes?.fase !== "escribir") { this.rueda.vaciar(false); if (this.papel) this.papel.vuela = 0.0001; }
     if (v.fase === "hecha" || v.fase === "girar") this.rueda.vaciar(false);
   }
   aviso(a) {
@@ -92,6 +92,7 @@ export class Feria3D {
   parada() {
     son.parada(); this.tiembla(9); this.destello("#ffb050", 0.55); this.onda = 0.02; this.luzOnda = true;
     for (const s of [-1, 1]) this.chispas.chorro(70, [s * 0.08, 1.16, 0.2], [s * 0.85, 0.85, 0.35], 2.7, 0.3, { vida: 0.9 });
+    if (this.valores.modo !== "juego") return; // en la entrada solo hay fuego
     this.papel = { t: 0, vuela: 0 }; this.pergamino.escribir(this.valores.sectores?.[this.valores.giro?.indice]?.texto || ""); this.rueda.vaciar(true);
   }
   tiembla(k) { if (!this.quieto) this.temblor = Math.max(this.temblor, k); }
@@ -102,7 +103,7 @@ export class Feria3D {
     if (tipo === "letra") { son.letra(d.racha || 0); if (this.quieto) return; const a = (d.carga || 0) * Math.PI * 2; for (let i = 0; i < 3; i++) { const b = a - i * 0.24; this.chispas.chorro(12, [Math.sin(b) * 1.07, Math.cos(b) * 1.07, 0.14], [Math.sin(b), Math.cos(b), 0.5], 1.5, 0.35, { vida: 0.6, tam: 0.009 }); } this.destello("#ff9a3c", 0.12); return; }
     if (tipo === "fallo") { son.fallo(); this.rueda.fallo(); this.tiembla(6); this.destello("#ff2a10", 0.2); return; }
     if (tipo === "completa") {
-      son.fuego(1); if (this.quieto) return; this.rueda.celebrar(3, 2.1); this.tiembla(8); this.destello("#ffc060", 0.9); this.onda = 0.02; this.chispas.flor(0, 1.2, 0.2, 3.9, 300);
+      son.fuego(1); if (this.quieto) return; this.rueda.celebrar(3, 2.1); this.tiembla(8); this.destello("#ffb050", 0.6); this.onda = 0.02; this.chispas.flor(0, 1.2, 0.2, 3.9, 300);
       const n = Math.min(5, 2 + (d.hechas || 0) % 4), k = this.w / this.h; son.cohete(); for (let i = 0; i < n; i++) this.chispas.cohete((i % 2 ? 1 : -1) * (0.8 + Math.random() * 1.6) * Math.min(2, k + 0.35), 1.9 + Math.random() * 1.5, -5.5 - Math.random() * 2, TINTES[(i + (d.hechas || 0)) % TINTES.length], 0.1 + i * 0.28);
       return;
     }
@@ -141,22 +142,22 @@ export class Feria3D {
       this.ruedaDeFuego(dt, V); this.fuegosDelFinal(dt);
       this.chispas.paso(dt);
     }
-    this.decorado.paso(dt, { luz: this.luz.x, vel, ancho: this.w / this.h, fiesta: this.fiesta });
+    this.decorado.paso(dt, { luz: this.luz.x, vel, ancho: this.w / this.h, fiesta: this.fiesta, quieto });
     this.camarear(); this.llevarPapel(quieto ? 0 : dt);
     const u = this.fondo.u, z = Math.max(0, c.z.x); u.t.value = t; u.luz.value = Math.min(1, this.luz.x + this.fiesta); u.foco.value = this.foco * 0.9; u.mira.value.set(-(c.yaw.x - 0.24) * 0.05, (c.pit.x - 0.1) * 0.05); u.rueda.value.set(this.cx / this.w, this.cy / this.h, z); u.onda.value = this.onda; u.calor.value = this.calor; u.destello.value.set(this.brasa.r, this.brasa.g, this.brasa.b);
-    this.lumbre.intensity = 0.5 + this.calor * 5 + (this.brasa.r + this.brasa.g) * 5; this.lumbre.color.setRGB(1, 0.6 - 0.25 * Math.min(1, Math.max(0, this.brasa.r - this.brasa.g * 1.8) * 5), 0.24);
+    this.lumbre.intensity = 0.4 + this.calor * 2.2 + (this.brasa.r + this.brasa.g) * 1.8; this.lumbre.color.setRGB(1, 0.6 - 0.25 * Math.min(1, Math.max(0, this.brasa.r - this.brasa.g * 1.8) * 5), 0.24);
     this.decorado.charco.material.opacity = 0.16 + this.calor * 0.5 + this.brasa.r * 0.5;
-    this.escena.environmentIntensity = 1.02 - 0.42 * this.foco; this.escena.environmentRotation.y = c.yaw.x * 1.6; this.contra.intensity = 0.9 + this.brasa.b * 3;
-    const f = this.revelado.fin.uniforms; f.veloz.value = this.calor > 0.25 ? (this.calor - 0.25) * 1.3 : 0; f.centro.value.set(this.cx / this.w, 1 - this.cy / this.h); f.vin.value = 0.42 + 0.3 * this.foco; f.seg.value = (t * 60) % 97; this.revelado.fuerza = 0.42 + 0.2 * this.calor + 0.15 * this.fiesta;
+    this.escena.environmentIntensity = 0.74 - 0.2 * this.foco; this.escena.environmentRotation.y = c.yaw.x * 1.6; this.contra.intensity = 0.9 + this.brasa.b * 3;
+    const f = this.revelado.fin.uniforms; f.veloz.value = this.calor > 0.25 ? (this.calor - 0.25) * 0.3 : 0; f.centro.value.set(this.cx / this.w, 1 - this.cy / this.h); f.vin.value = 0.42 + 0.3 * this.foco; f.seg.value = (t * 60) % 97; this.revelado.fuerza = 0.3 + 0.08 * this.calor + 0.06 * this.fiesta;
     this.revelado.pintar(this.escena, this.camara);
   }
   /** Rueda de fuego: con velocidad, el aro suelta hierro fundido por la tangente */
   ruedaDeFuego(dt, V) {
     if (this.salida > 0 && (this.salida -= dt) <= 0) { this.tiembla(5); this.chispas.chorro(90, [0.1, 0.95, 0.16], [0.9, 0.5, 0.45], 3, 0.35, { vida: 0.9 }); this.destello("#ff9a3c", 0.35); }
-    if (V < 4.5) return; const n = Math.min(1, (V - 4.5) / 9) * dt * 420, s = this.rueda.sentido, bocas = 6;
+    if (V < 4.5) return; const n = Math.min(1, (V - 4.5) / 9) * dt * 620, s = this.rueda.sentido, bocas = 6;
     for (let i = this.chispas.cuantas(n); i--;) {
       const a = this.rueda.ang + (Math.floor(Math.random() * bocas) / bocas) * Math.PI * 2 + (Math.random() - 0.5) * 0.12, x = Math.sin(a), y = Math.cos(a), f = V * (0.24 + Math.random() * 0.16);
-      this.chispas.echar(x * 1.0, y * 1.0, 0.16, s * y * f + x * 0.7, -s * x * f + y * 0.7, 0.25 + Math.random() * 0.7, 0.45 + Math.random() * 0.55, 0.006 + Math.random() * 0.007, undefined, 2.4, 0.8, 5);
+      this.chispas.echar(x * 1.0, y * 1.0, 0.16, s * y * f + x * 0.7, -s * x * f + y * 0.7, 0.25 + Math.random() * 0.7, 0.45 + Math.random() * 0.55, 0.006 + Math.random() * 0.007, undefined, 2.4, 0.8, 2.8);
     }
   }
   fuegosDelFinal(dt) {
