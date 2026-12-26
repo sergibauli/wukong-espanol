@@ -1,5 +1,6 @@
 // v34 · Rueda de la fortuna imperial: esmalte tabicado con nervios de oro, clavijas de bronce, aro de perlas de luz,
 // lengüeta de coral que chasquea de verdad contra las clavijas y pie de laca con nubes talladas.
+// En la partida vive dentro de la feria (pages/juegos/ruleta/feria3d.js), que pasa su escena, su cámara y su luz en `vista.feria`.
 // valores: { modo, sectores: [{ texto }], giro: { id, indice, ms } | null, ganador, apagada } · avisos: lanzar, clic, parada
 import {
   CircleGeometry, Color, CustomBlending, CylinderGeometry, DirectionalLight, ExtrudeGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, OneFactor,
@@ -138,7 +139,8 @@ const extruir = (s, d, b, seg = 3) => new ExtrudeGeometry(s, { depth: d, bevelEn
 export default async function crear(vista, ini) {
   const quieto = vista.quieto, S = (vista.px || 400) < 500 && Math.max(vista.canvas.width, vista.canvas.height) < 700 ? 768 : 1024;
   await document.fonts?.load?.("700 40px Cinzel").catch(() => {});
-  const escena = new Scene(), camara = new PerspectiveCamera(24, 1, 0.5, 30);
+  const feria = vista.feria || null; // { escena, camara, caja }
+  const escena = feria?.escena || new Scene(), camara = feria?.camara || new PerspectiveCamera(24, 1, 0.5, 30);
   const sol = new DirectionalLight("#ffe6c0", 1.5);
   sol.position.set(-2.2, 3.4, 4.6); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.radius = 4; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.012;
   Object.assign(sol.shadow.camera, { left: -1.8, right: 1.8, top: 1.9, bottom: -1.9, near: 2, far: 10 });
@@ -164,7 +166,7 @@ export default async function crear(vista, ini) {
   // perlas de luz en cazoletas de oro (la de arriba deja sitio al puntero)
   const mPerla = new MeshPhysicalMaterial({ color: "#f3dcb4", roughness: 0.18, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.7, emissive: "#ff9d2e", emissiveIntensity: 2.3 });
   const perlas = conLuz(new SphereGeometry(0.026, 12, 9), mPerla, PERLAS), cazos = new InstancedMesh(torno([[0.04, 0], [0.041, 0.014], [0.034, 0.02], [0.028, 0.012]], 16), mOro, PERLAS);
-  const halos = new InstancedMesh(new PlaneGeometry(0.3, 0.3), matHalo(), PERLAS), M = new Matrix4(), blanco = new Color();
+  const halos = new InstancedMesh(new PlaneGeometry(0.3, 0.3), matHalo(feria && { opacity: 0.4 }), PERLAS), M = new Matrix4(), blanco = new Color();
   for (let i = 0; i < PERLAS; i++) {
     const a = ((i + 0.5) / PERLAS) * TAU, x = Math.sin(a) * 1.066, y = Math.cos(a) * 1.066;
     cazos.setMatrixAt(i, M.makeTranslation(x, y, 0.06)); perlas.setMatrixAt(i, M.makeTranslation(x, y, 0.08)); halos.setMatrixAt(i, M.makeTranslation(x, y, 0.115)); halos.setColorAt(i, blanco);
@@ -183,7 +185,18 @@ export default async function crear(vista, ini) {
   if (vista.muerta) return { escena, camara, actualizar() {}, paso: () => false };
   const tC = textura(c.base, S, S, { srgb: true, aniso }), tO = textura(c.orm, S, S, { aniso }), tN = textura(c.nor, S, S, { aniso });
   c = null;
-  const cara = malla(new CircleGeometry(RE + 0.004, 96).translate(0, 0, 0.012), new MeshPhysicalMaterial({ map: tC, roughnessMap: tO, metalnessMap: tO, normalMap: tN, roughness: 1, metalness: 1, envMapIntensity: 0.95, clearcoat: 0.55, clearcoatRoughness: 0.12 }), rueda, false);
+  const mCara = new MeshPhysicalMaterial({ map: tC, roughnessMap: tO, metalnessMap: tO, normalMap: tN, roughness: 1, metalness: 1, envMapIntensity: 0.95, clearcoat: 0.55, clearcoatRoughness: 0.12 });
+  // girando deprisa, los dibujos se funden en un barrido (se lee la textura varias veces a lo largo del arco)
+  const barrido = { value: 0 };
+  mCara.onBeforeCompile = (q) => {
+    q.uniforms.uBarrido = barrido;
+    q.fragmentShader = "uniform float uBarrido;\n" + q.fragmentShader.replace("#include <map_fragment>", `
+      { vec4 suma = vec4(0.0); vec2 o = vMapUv - 0.5; float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+        if (uBarrido < 0.004) suma = texture2D(map, vMapUv);
+        else { for (int i = 0; i < 8; i++) { float a = ((float(i) + 0.5 + jit) / 8.0 - 0.5) * uBarrido, c0 = cos(a), s0 = sin(a); suma += texture2D(map, vec2(o.x * c0 - o.y * s0, o.x * s0 + o.y * c0) + 0.5) * 0.125; } }
+        diffuseColor *= suma; }`);
+  };
+  const cara = malla(new CircleGeometry(RE + 0.004, 96).translate(0, 0, 0.012), mCara, rueda, false);
   malla(fundir([junquillo(0.809, 0.013, 0.04, 112, 7), junquillo(0.88, 0.01, 0.04, 112, 7)]), mOro, rueda, false);
   malla(torno([[0.889, -0.1], [0.889, 0.03], [0.882, 0.044], [0.872, 0.046], [0.822, 0.046], [0.812, 0.042], [0.804, 0.028], [0.8, 0.008]], 112), mBorde, rueda);
   // nervios de oro entre sectores y clavijas de bronce
@@ -207,14 +220,15 @@ export default async function crear(vista, ini) {
   // resplandor del sector ganador (y penumbra en los demás)
   const mPremio = new ShaderMaterial({
     transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
-    uniforms: { c: { value: 0 }, m: { value: 0.3 }, f: { value: 0 }, p: { value: 0 } },
+    uniforms: { c: { value: 0 }, m: { value: 0.3 }, f: { value: 0 }, p: { value: 0 }, h: { value: 0 } },
     vertexShader: "varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `varying vec2 q; uniform float c, m, f, p;
+    fragmentShader: `varying vec2 q; uniform float c, m, f, p, h;
       void main(){ float r = length(q), a = atan(q.x, q.y) - c; a = abs(a - 6.2831853 * floor(a / 6.2831853 + 0.5));
         float d = (m - a) * r, e = fwidth(d) + 0.002, s = smoothstep(-e, e, d);
         float borde = exp(-abs(d) * 34.0), haz = smoothstep(0.1, 0.8, r);
         vec3 luz = vec3(1.0, 0.56, 0.16) * (s * (0.03 + 0.09 * haz) + borde * 0.8) * (0.85 + p) * f;
-        gl_FragColor = vec4(luz, (1.0 - s) * 0.52 * f);
+        luz += vec3(1.0, 0.3, 0.05) * h * s * exp(-abs(d) * 9.0) * 1.4;
+        gl_FragColor = vec4(luz, max((1.0 - s) * 0.52 * f, s * h * 0.8));
         #include <colorspace_fragment>
       }`,
   });
@@ -272,6 +286,9 @@ export default async function crear(vista, ini) {
   let ultimoClic = 0, celda = 0, cadena = 0, yaPulsado = 0;
   const leng = { x: 0, v: 0 }, brillo = { x: 0, v: 0 }, ix = { x: 0, v: 0 }, iy = { x: 0, v: 0 }, sueno = { x: 0, v: 0 };
   let mx = 0, my = 0;
+  // solo en la feria: perlas que se cargan con las letras, destello rojo del fallo, asiento tras la parada y vueltas de gala
+  let carga = 0, cargaMeta = 0, enojo = 0, apuro = 0, gala = null, sinfin = false, hueco = 0, huecoMeta = 0;
+  const asiento = { x: 0, v: 0 }, sacude = { x: 0, v: 0 }, ambar = new Color("#ff9d2e"), brasa = new Color("#ff1e0a");
   const V3 = new Vector3();
 
   const repartir = () => {
@@ -296,22 +313,35 @@ export default async function crear(vista, ini) {
 
   // --- perfil del giro: arranque, rozamiento, duda contra la última clavija y caída al centro del sector ---
   function lanzar(id, indice, ms, dir = 1) {
-    const T = Math.max(0.6, ms / 1000), v0 = Math.max(0, vel * dir), vueltas = Math.max(2, Math.round(T * 1.15));
+    const T = Math.max(0.6, ms / 1000), v0 = Math.max(0, vel * dir), vueltas = Math.max(2, Math.round(T * (feria ? 1.4 : 1.15)));
     const meta = -indice * w; // en sentido horario, el sector i está en i·w cuando ang = 0
     let falta = (meta - ang) * dir;
     falta = falta - Math.floor(falta / TAU) * TAU + vueltas * TAU;
+    // en la feria coge impulso: se echa atrás un poco antes de salir (`atras`), nunca si ya venía lanzada con el dedo
     // la última clavija empieza a doblar la lengüeta a D3 + D2 del final
     const D3 = Math.max(0.004, s / 2 - ROCE), D2 = ROCE * 0.5, q = 2.2, Tf = Math.min(1.25, T * 0.3), v1 = (2 * D2 + q * D3) / Tf, T2 = (2 * D2) / v1, T3 = Tf - T2, T1 = T - Tf, D1 = falta - D2 - D3;
-    const ua = Math.min(0.12, 0.45 / T1), kk = 2.1, B = (1 - ua) / (kk + 1), V = (D1 / T1 - (v0 * ua) / 2) / (ua / 2 + B);
-    giro = { id, indice, t0: performance.now(), T, dir, a0: ang, falta, D1, D2, D3, T1, T2, T3, ua, kk, B, V, v0, q, fin: ang + dir * falta };
+    const ua = Math.min(0.12, 0.45 / T1), kk = feria ? 2.9 : 2.1, B = (1 - ua) / (kk + 1), V = (D1 / T1 - (v0 * ua) / 2) / (ua / 2 + B);
+    asiento.x = asiento.v = 0; gala = null;
+    giro = { id, indice, t: 0, T, dir, a0: ang, falta, D1, D2, D3, T1, T2, T3, ua, kk, B, V, v0, q, fin: ang + dir * falta };
     sentido = dir; libre = false; ganador = null; cadena = 0;
   }
+  /** Un toque durante el giro: frena ya, en el mismo sector que estaba decidido */
+  function frenar() {
+    if (!giro || giro.corto || giro.T - giro.t < 1.5) return false;
+    const g = giro, v = Math.max(3, Math.abs(vel));
+    let D = (g.fin - ang) * g.dir; D -= Math.floor(D / TAU) * TAU;
+    while (D < v * 0.3) D += TAU;
+    const T = Math.max(0.75, Math.min(1.35, (2.4 * D) / v));
+    Object.assign(g, { corto: true, t: 0, T, a0: ang, falta: D, k: Math.max(2, (v * T) / D) }); g.fin = ang + g.dir * D;
+    return true;
+  }
   function enGiro(g, t) {
+    if (g.corto) return g.falta * (1 - (1 - Math.min(1, t / g.T)) ** g.k);
     if (t < g.T1) {
-      const u = t / g.T1;
-      if (u < g.ua) { const z = u / g.ua, i = g.ua * (z ** 3 - z ** 4 / 2); return g.T1 * (g.V * i + g.v0 * (u - i)); }
+      const u = t / g.T1, atras = feria && !g.v0 ? -0.17 * Math.sin(Math.PI * Math.min(1, t / 0.62)) ** 2 : 0;
+      if (u < g.ua) { const z = u / g.ua, i = g.ua * (z ** 3 - z ** 4 / 2); return atras + g.T1 * (g.V * i + g.v0 * (u - i)); }
       const z = (u - g.ua) / (1 - g.ua);
-      return g.T1 * (((g.V + g.v0) * g.ua) / 2 + g.V * g.B * (1 - (1 - z) ** (g.kk + 1)));
+      return atras + g.T1 * (((g.V + g.v0) * g.ua) / 2 + g.V * g.B * (1 - (1 - z) ** (g.kk + 1)));
     }
     t -= g.T1;
     if (t < g.T2) { const z = t / g.T2; return g.D1 + g.D2 * z * z - 0.012 * Math.sin(Math.PI * Math.min(1, z / 0.7)) ** 2; }
@@ -319,6 +349,7 @@ export default async function crear(vista, ini) {
   }
   function parar() {
     const g = giro;
+    asiento.v = feria ? g.dir * (g.corto ? 1.5 : 0.8) : 0;
     ang = vuelta(g.fin); celda = Math.floor(ang / s + 0.5); vel = 0; giro = null; ganador = g.indice; fiesta = 0.0001;
     vista.alPasar({ tipo: "parada", id: g.id });
   }
@@ -327,7 +358,7 @@ export default async function crear(vista, ini) {
     if (c2 === celda) return;
     celda = c2;
     const t = performance.now();
-    if (t - ultimoClic >= 60 && (giro || libre || cogida)) { ultimoClic = t; vista.alPasar({ tipo: "clic" }); }
+    if (t - ultimoClic >= (feria ? 34 : 60) && (giro || libre || cogida)) { ultimoClic = t; vista.alPasar({ tipo: "clic", vel }); }
   }
   // la clavija manda mientras toca; al soltar, la lengüeta vuelve sola con su muelle
   function tension(dt) {
@@ -341,16 +372,17 @@ export default async function crear(vista, ini) {
   }
 
   const colocar = () => {
-    rueda.rotation.z = -ang;
-    pivote.rotation.z = leng.x;
-    obj.rotation.set(-0.02 + iy.x * 0.09, -0.27 + ix.x * 0.14, 0);
+    rueda.rotation.z = -(ang + asiento.x);
+    pivote.rotation.z = leng.x - asiento.x * 1.4;
+    if (feria) { obj.rotation.set(0, 0, sacude.x); barrido.value = Math.min(0.34, Math.max(0, Math.abs(vel) - 1.5) * 0.03); mCara.normalScale.setScalar(1 - Math.min(0.85, barrido.value * 4)); mPerla.emissive.lerpColors(ambar, brasa, Math.min(1, enojo + apuro * (0.5 + 0.5 * Math.sin(reloj * 6.3)))); }
+    else obj.rotation.set(-0.02 + iy.x * 0.09, -0.27 + ix.x * 0.14, 0);
     const u = mPremio.uniforms;
     u.f.value = brillo.x * (1 - apagada); u.p.value = fiesta ? 0.45 * Math.exp(-fiesta * 1.1) * (0.5 + 0.5 * Math.cos(fiesta * 11)) : 0;
     if (ganador != null) u.c.value = ganador * w;
     resplandor.visible = brillo.x > 0.004;
     premio.intensity = brillo.x * (1 - apagada) * (0.9 + (fiesta ? 2.2 * Math.exp(-fiesta * 1.6) : 0));
-    escena.environmentIntensity = 1 - 0.45 * apagada;
-    sol.intensity = 1.5 * (1 - 0.5 * apagada);
+    if (feria) { u.f.value = brillo.x * (1 - 0.35 * apagada); u.h.value = hueco; premio.intensity = brillo.x * 1.1 + (fiesta ? 3 * Math.exp(-fiesta * 1.6) : 0); }
+    else { escena.environmentIntensity = 1 - 0.45 * apagada; sol.intensity = 1.5 * (1 - 0.5 * apagada); }
     // luces: en reposo respiran; al girar corren en cadena; al ganar, destello general
     const corre = suave(sueno.x);
     for (let i = 0; i < PERLAS; i++) {
@@ -358,7 +390,8 @@ export default async function crear(vista, ini) {
       const carrera = Math.pow(c2, 3) * 1.5 + 0.06, base = 0.42 + (quieto ? 0 : 0.12 * Math.sin(reloj * 1.3 + i * 0.9));
       let L = entre(base, carrera, corre);
       if (brillo.x > 0) L = entre(L, fiesta && fiesta < 2.4 ? (Math.floor(fiesta * 7) % 2 === i % 2 ? 1.6 : 0.25) : 0.95, brillo.x * (1 - corre));
-      L *= 1 - apagada;
+      if (feria && apagada) L = entre(L, f <= carga + 0.001 ? 1.25 + 0.2 * Math.sin(reloj * 5 - i * 0.7) * (quieto ? 0 : 1) : 0.09 + enojo * 0.9 + apuro * 0.35, apagada);
+      else L *= 1 - apagada;
       perlas.luz.array[i] = L;
       halos.setColorAt(i, blanco.setRGB(L * 0.72, L * 0.6, L * 0.46));
     }
@@ -366,7 +399,7 @@ export default async function crear(vista, ini) {
   };
 
   // --- arrastre circular: el ángulo se mide desde el centro de la rueda en pantalla ---
-  const caja = vista.canvas.parentElement || vista.canvas, dedo = { x: 0, y: 0, cx: 0, cy: 0 };
+  const caja = feria?.caja || vista.canvas.parentElement || vista.canvas, dedo = { x: 0, y: 0, cx: 0, cy: 0 };
   const alBajar = (e) => { dedo.x = e.clientX; dedo.y = e.clientY; };
   caja.addEventListener("pointerdown", alBajar);
   // caja que envuelve todo el objeto, con las inclinaciones extremas
@@ -381,16 +414,28 @@ export default async function crear(vista, ini) {
   repartir();
 
   return {
-    escena, camara,
-    redim(a, b) { encuadrar(camara, puntos, DIR, a / b, 0.93); },
+    escena, camara, obj, sol,
+    get ang() { return ang; }, get vel() { return giro || cogida || libre || gala || sinfin ? vel : 0; }, get sentido() { return sentido; }, get sector() { return w; },
+    /** Segundos que faltan para parar (Infinity si no hay giro) */
+    get resta() { return giro ? giro.T - giro.t : Infinity; },
+    frenar,
+    cargar(k) { cargaMeta = k; if (quieto) carga = k; },
+    fallo() { enojo = 1; sacude.v = 1.5; leng.v += 9; },
+    apurar(k) { apuro = k; },
+    vaciar(si) { huecoMeta = si ? 1 : 0; if (quieto) hueco = huecoMeta; },
+    /** Vueltas de alegría: acaba justo donde estaba */
+    celebrar(vueltas = 2, seg = 1.7) { if (!quieto && !giro) gala = { t: 0, T: seg, a0: ang, D: vueltas * TAU }; },
+    girarSinFin(si) { sinfin = si && !quieto; },
+    redim(a, b) { if (feria) return; encuadrar(camara, puntos, DIR, a / b, 0.93); },
     actualizar(v, primera) {
       modo = v.modo || "demo";
       const nueva = leer(v), f = nueva.map((q) => q.texto).join("|");
       if (f !== firma) { firma = f; lista = nueva; repintar(); if (!giro) ganador = null; }
       apagMeta = v.apagada ? 1 : 0;
       const g = v.giro;
+      if (giro && v.ganador != null && giro.id === g?.id) { ang = vuelta(giro.fin); giro = null; vel = 0; ganador = v.ganador; } // la partida siguió sin esperar al dibujo
       if (g && g.id !== ultimoId) {
-        ultimoId = g.id;
+        ultimoId = g.id; hueco = huecoMeta = 0;
         const nn = lista.length, i = ((Math.round(g.indice) % nn) + nn) % nn;
         if (nn !== n) repartir();
         if (quieto) { ang = vuelta(-i * w); ganador = i; brillo.x = 1; giro = null; colocar(); vista.repintar(); vista.alPasar({ tipo: "parada", id: g.id }); }
@@ -432,10 +477,16 @@ export default async function crear(vista, ini) {
       let vivo = false;
       reloj += dt;
       if (giro) {
-        const t = (performance.now() - giro.t0) / 1000, a = ang;
+        giro.t += dt;
+        const t = giro.t, a = ang;
         if (t >= giro.T) { ang = giro.fin; clicar(); parar(); }
         else { ang = giro.a0 + giro.dir * enGiro(giro, t); vel = dt > 0 ? (ang - a) / dt : vel; clicar(); }
         vivo = true;
+      } else if (sinfin) { vel += (8.5 - vel) * Math.min(1, dt * 1.4); ang += vel * dt; sentido = 1; clicar(); vivo = true; }
+      else if (gala) {
+        gala.t += dt; const u = Math.min(1, gala.t / gala.T), a = ang;
+        ang = gala.a0 + gala.D * (1 - (1 - u) ** 3); vel = dt > 0 ? (ang - a) / dt : 0; sentido = 1; clicar(); vivo = true;
+        if (u >= 1) { ang = vuelta(ang); celda = Math.floor(ang / s + 0.5); gala = null; vel = 0; asiento.v = 0.6; }
       } else if (cogida) vivo = true;
       else if (libre) {
         // rozamiento y, casi parada, la lengüeta la acomoda entre dos clavijas
@@ -450,6 +501,10 @@ export default async function crear(vista, ini) {
       if (muelle(sueno, giro ? 1 : 0, dt, 30, 11)) vivo = true;
       if (sueno.x > 0.01) cadena += sentido * dt * (0.16 + Math.min(0.75, Math.abs(vel) * 0.045));
       if (muelle(brillo, ganador != null && !giro ? 1 : 0, dt, 40, 12.6)) vivo = true;
+      if (feria) {
+        carga += (cargaMeta - carga) * Math.min(1, dt * 7); enojo *= Math.exp(-dt * 3.4); hueco += (huecoMeta - hueco) * Math.min(1, dt * 5);
+        muelle(asiento, 0, dt, 260, 9); muelle(sacude, 0, dt, 520, 11); vivo = true;
+      }
       if (fiesta) { fiesta += dt; if (fiesta > 4) fiesta = 0; else vivo = true; }
       if (muelle(ix, mx, dt, 40, 10)) vivo = true;
       if (muelle(iy, my, dt, 40, 10)) vivo = true;
