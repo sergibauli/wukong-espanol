@@ -1,6 +1,5 @@
 // El viaje del Rey Mono · 美猴王之旅 — tablero (espiral 7×7) y fábrica de preguntas de la unidad.
 import { barajar, limpiar, sinAcentos, tieneChino, respuestaSeleccionar } from "./jbComun.jsx";
-import { todasLasPalabras } from "../../lib/contenidoJuego.js";
 
 // ---------- Tablero ----------
 export const LADO = 7; // cuadrícula 7×7: anillo exterior (24) + anillo interior (16) = 40 casillas; el centro 3×3 es la meta
@@ -74,6 +73,7 @@ const INDEFINIDOS = ["un", "una", "unos", "unas"];
 const PRONOMBRES = /^\s*[•·\-]?\s*(yo|tú|él\/ella\/usted|él\/ella|nosotros\/as|nosotros|vosotros\/as|vosotros|ellos\/ellas\/ustedes|ellos\/as|ellos\/ellas)\s*[:→=]?\s*([a-záéíóúüñ*]+(?: [a-záéíóúüñ*]+)?)\s*(?:$|[=(（,·]|\s-\s)/i;
 const PERSONAS = ["yo", "tú", "él/ella/usted", "nosotros/as", "vosotros/as", "ellos/ellas/ustedes"];
 const PERSONA_ZH = ["我", "你", "他/她/您", "我们", "你们", "他们/她们/您们"];
+const PERSONAS_GUSTAR = ["a mí", "a ti", "a él/ella/usted", "a nosotros/as", "a vosotros/as", "a ellos/ellas/ustedes"]; // «yo me gusta» no se dice
 const personaDe = (p) => {
   const t = p.toLowerCase();
   if (t === "yo") return 0;
@@ -84,7 +84,7 @@ const personaDe = (p) => {
   return 5;
 };
 
-// Presente de verbos muy frecuentes: solo se usan si la unidad contiene alguna de sus formas
+// Presente de verbos muy frecuentes: solo se preguntan si la teoría de la unidad trae la conjugación entera (ver `conjugaEntero`)
 const VERBOS_BASE = {
   ser: ["soy", "eres", "es", "somos", "sois", "son"],
   estar: ["estoy", "estás", "está", "estamos", "estáis", "están"],
@@ -142,20 +142,55 @@ function tablasDeTeoria(teoria) {
   return tablas.filter((t) => t.formas.filter(Boolean).length >= 4);
 }
 
+// Palabras de relleno: no se les pone un hueco salvo que la unidad las enseñe como entrada propia («por», «más»…)
+const DE_RELLENO = new Set("unos unas una uno los las del con sin por para que qué como cómo más muy esta este esto está hay son ser fue mis tus sus nos les ".trim().split(" "));
+const singular = (w) => (/[^aeiouáéíóú]es$/.test(w) ? w.slice(0, -2) : /[aeiouáéíóú]s$/.test(w) ? w.slice(0, -1) : w);
+
+/** Palabras que la unidad enseña (vocabulario y tablas de su teoría), sueltas y en minúscula */
+function palabrasEnsenadas(vocab, tablas) {
+  const out = new Set();
+  const poner = (texto, relleno) => {
+    for (const w of texto.toLowerCase().match(/[a-záéíóúüñ]+/g) || []) if (w.length >= 3 && (relleno || !DE_RELLENO.has(w))) out.add(w);
+  };
+  for (const v of vocab) for (const parte of v.es.split(/\s*[/,]\s*/)) poner(parte, !parte.includes(" "));
+  for (const t of tablas) for (const f of t.formas) if (f && !f.includes(" ")) poner(f, false);
+  return out;
+}
+
+/** ¿La teoría trae las seis formas juntas (en siete líneas seguidas)? Que salgan sueltas en frases de ejemplo no es enseñar el verbo */
+function conjugaEntero(teoria, formas) {
+  const busca = formas.map((f) => new RegExp(`(^|[^a-záéíóúüñ])${f}(?![a-záéíóúüñ])`));
+  return (teoria || []).some((t) => {
+    const lineas = String(t?.descripcion || "").toLowerCase().split("\n");
+    return lineas.some((_, i) => {
+      const trozo = lineas.slice(i, i + 7).join("\n");
+      return busca.every((b) => b.test(trozo));
+    });
+  });
+}
+
+// Preguntas sobre la lectura de la unidad: en el juego no se ve el texto y no se pueden contestar
+const SOBRE_LECTURA = /\b(según|en|de) (el texto|la lectura)\b|\bel texto (dice|aconseja|recomienda|menciona)\b|文中|课文|(根据|按照)(文章|阅读|短文)|文章(说|建议)|阅读中/i;
+const seEntiende = (...textos) => !SOBRE_LECTURA.test(textos.filter(Boolean).join(" "));
+
+// Los «errores típicos» llevan marcas para el profesor (asterisco, notas en chino) que delatarían la respuesta
+const sinMarcas = (t) => limpiar(limpiar(t).replace(/\*/g, "").replace(/[(（][^()（）]*[一-鿿][^()（）]*[)）]?/g, "").replace(/([.?!]) \/ .*$/, "$1"));
+
 /**
  * Crea las preguntas de la unidad. `plus` = datos de src/data/plus/modulo-N.json (o null).
  * Cada pregunta: { tipo, sello, es, zh, opciones, correcta, audio, escuchar?, explicacion (zh), clave }
  */
 export function crearPreguntas(c, plus) {
-  let vocab = (c.vocabulario || []).map((v) => ({ es: limpiar(v.espanol), zh: limpiar(v.chino) })).filter((v) => v.es && v.zh && tieneChino(v.zh) && corta(v.es, 36));
-  // Solo la unidad: otras unidades únicamente si la unidad no llega a 4 palabras (ninguna de las 90 está en ese caso)
-  if (vocab.length < 4)
-    vocab = [...vocab, ...barajar(todasLasPalabras()).slice(0, 30).map((v) => ({ es: limpiar(v.espanol), zh: limpiar(v.chino) })).filter((v) => v.es && v.zh && tieneChino(v.zh))];
+  // Todo sale de la unidad: nunca se completa con palabras de otras
+  const vocab = (c.vocabulario || []).map((v) => ({ es: limpiar(v.espanol), zh: limpiar(v.chino) })).filter((v) => v.es && v.zh && tieneChino(v.zh) && corta(v.es, 36));
   const es = vocab.map((v) => v.es);
   const zh = vocab.map((v) => v.zh);
   const grupos = {};
   const add = (p) => {
-    if (!p || !p.opciones || p.opciones.length < 2) return;
+    if (!p || !p.opciones) return;
+    // Al responder no cuentan mayúsculas ni tildes: «Lunes» al lado de «lunes» serían dos respuestas buenas
+    p.opciones = p.opciones.filter((o) => o === p.correcta || sinAcentos(o) !== sinAcentos(p.correcta));
+    if (p.opciones.length < 2) return;
     if (!p.opciones.some((o) => sinAcentos(o) === sinAcentos(p.correcta))) return;
     // Lo que se guarda en el pergamino y en el repaso final: la palabra de la unidad o, si no hay, la respuesta en español
     p.palabra ||= { es: tieneChino(p.correcta) ? p.audio || "" : p.correcta, zh: "" };
@@ -177,7 +212,7 @@ export function crearPreguntas(c, plus) {
   // Artículo correcto
   for (const v of vocab) {
     const m = v.es.match(ARTICULO);
-    if (!m || m[2].split(" ").length > 3) continue;
+    if (!m || m[2].split(" ").length > 3 || /^(más|menos)$/i.test(m[2])) continue; // «el más / la más» sirve con cualquiera
     const art = m[1].toLowerCase();
     const def = DEFINIDOS.includes(art);
     const serie = def ? DEFINIDOS : INDEFINIDOS;
@@ -186,35 +221,30 @@ export function crearPreguntas(c, plus) {
     add({ palabra: { es: v.es, zh: v.zh }, tipo: "articulo", sello: "冠", es: `Elige el artículo: ___ ${m[2]}`, zh: `选择正确的冠词（${v.zh}）`, opciones: [...serie], correcta: art, audio: v.es, explicacion: `«${m[2]}» 是${genero}${numero}，所以用 «${art}»：${v.es}（${v.zh}）。` });
   }
 
-  // Conjugar: tablas de la teoría y verbos frecuentes que aparecen en la unidad
-  const textoUnidad = sinAcentos(
-    [
-      ...vocab.map((v) => v.es),
-      ...(c.dialogos || []).flatMap((d) => (d?.lineas || []).map((l) => l?.texto || "")),
-      ...(c.teoria || []).flatMap((t) => [t?.descripcion || "", ...(t?.ejemplos || []).map((e) => e?.espanol || "")]),
-    ].join(" "),
-  );
-  const tablas = tablasDeTeoria(c.teoria).map((t) => ({ ...t, verboZh: "" }));
+  // Conjugar: solo lo que la teoría de la unidad conjuga
+  const tablas = tablasDeTeoria(c.teoria);
   for (const [inf, formas] of Object.entries(VERBOS_BASE)) {
-    const presentes = formas.filter((f) => new RegExp(`(^|[^a-z])${sinAcentos(f)}([^a-z]|$)`).test(textoUnidad)).length;
-    if (presentes >= 2 && !tablas.some((t) => t.formas.includes(formas[0]))) tablas.push({ titulo: inf, formas, verboZh: VERBO_ZH[inf], infinitivo: inf });
+    const hecha = tablas.find((t) => formas.every((f, i) => t.formas[i] === f));
+    if (hecha) Object.assign(hecha, { infinitivo: inf, verboZh: VERBO_ZH[inf] });
+    else if (conjugaEntero(c.teoria, formas)) tablas.push({ titulo: inf, formas, verboZh: VERBO_ZH[inf], infinitivo: inf });
   }
   for (const t of tablas) {
+    const quien = t.infinitivo === "gustar" ? PERSONAS_GUSTAR : PERSONAS;
     const llenas = t.formas.map((f, i) => (f ? i : -1)).filter((i) => i >= 0);
     for (const p of barajar(llenas).slice(0, 3)) {
-      const pista = llenas.filter((i) => i !== p).slice(0, 2).map((i) => `${PERSONAS[i].split("/")[0]} ${t.formas[i]}`).join(" · ");
+      const pista = llenas.filter((i) => i !== p).slice(0, 2).map((i) => `${quien[i].split("/")[0]} ${t.formas[i]}`).join(" · ");
       const correcta = t.formas[p];
       const opciones = opcionesCon(correcta, t.formas.filter(Boolean));
       const verbo = t.infinitivo ? `«${t.infinitivo}»${t.verboZh ? `（${t.verboZh}）` : ""}` : `«${t.titulo}»`;
       add({
         tipo: "conjugar",
         sello: "变",
-        es: `Conjuga ${t.infinitivo ? `«${t.infinitivo}»` : "el verbo"}: ${PERSONAS[p]} ___`,
+        es: `Conjuga ${t.infinitivo ? `«${t.infinitivo}»` : "el verbo"}: ${quien[p]} ___`,
         zh: `动词变位（${pista}）→ ${PERSONA_ZH[p]}`,
         opciones,
         correcta,
-        audio: `${PERSONAS[p].split("/")[0]} ${correcta}`,
-        explicacion: `${verbo} 的现在时：${PERSONAS[p]} → ${correcta}。完整变位：${t.formas.map((f, i) => (f ? `${PERSONAS[i].split("/")[0]} ${f}` : "")).filter(Boolean).join("，")}。`,
+        audio: `${quien[p].split("/")[0]} ${correcta}`,
+        explicacion: `${verbo}${t.infinitivo ? " 的现在时" : ""}：${quien[p]} → ${correcta}。完整变位：${t.formas.map((f, i) => (f ? `${quien[i].split("/")[0]} ${f}` : "")).filter(Boolean).join("，")}。`,
       });
     }
   }
@@ -222,11 +252,11 @@ export function crearPreguntas(c, plus) {
   // Completar (ejercicios de la unidad y huecos del plus)
   const huecos = [];
   for (const e of c.ejercicios?.completar || []) {
-    if (!/_{2,}/.test(e?.pregunta || "") || !e?.respuestaCorrecta || !corta(e.respuestaCorrecta, 26)) continue;
+    if (!seEntiende(e?.pregunta, e?.preguntaChino) || !/_{2,}/.test(e?.pregunta || "") || !e?.respuestaCorrecta || !corta(e.respuestaCorrecta, 26)) continue;
     huecos.push({ frase: limpiar(e.pregunta), zh: zhONada(e.preguntaChino) !== limpiar(e.pregunta) ? zhONada(e.preguntaChino) : "", r: limpiar(e.respuestaCorrecta), exp: zhONada(e.explicacion) || zhONada(e.pista) });
   }
   for (const h of plus?.huecos || []) {
-    if (!/_{2,}/.test(h?.frase || "") || !h?.respuesta || !corta(h.respuesta, 26)) continue;
+    if (!seEntiende(h?.frase) || !/_{2,}/.test(h?.frase || "") || !h?.respuesta || !corta(h.respuesta, 26)) continue;
     huecos.push({ frase: limpiar(h.frase), zh: "", r: limpiar(h.respuesta), exp: zhONada(h.pistaZh) });
   }
   const respuestasHuecos = huecos.map((h) => h.r);
@@ -240,8 +270,8 @@ export function crearPreguntas(c, plus) {
   // Elegir (seleccionar de la unidad + banco del plus)
   for (const e of c.ejercicios?.seleccionar || []) {
     const correcta = limpiar(respuestaSeleccionar(e));
-    const opciones = (e.opciones || []).map(limpiar).filter(Boolean);
-    if (!correcta || opciones.length < 2 || opciones.some((o) => o.length > 60)) continue;
+    const opciones = [...new Set((e.opciones || []).map(limpiar).filter(Boolean))]; // algunos ejercicios repiten una opción
+    if (!correcta || opciones.length < 2 || opciones.some((o) => o.length > 60) || !seEntiende(e.pregunta, e.preguntaChino)) continue;
     const resto = opciones.filter((o) => sinAcentos(o) !== sinAcentos(correcta)).slice(0, 3);
     const pes = limpiar(e.pregunta);
     const pzh = limpiar(e.preguntaChino);
@@ -249,44 +279,53 @@ export function crearPreguntas(c, plus) {
     add({ tipo: "elegir", sello: "选", es: soloZh ? "Elige la respuesta correcta" : pes, zh: soloZh ? pes : pzh && pzh !== pes ? pzh : "选择正确答案", opciones: barajar([correcta, ...resto]), correcta, audio: tieneChino(correcta) ? "" : correcta, explicacion: zhONada(e.explicacion) || `正确答案是 «${correcta}»。` });
   }
   for (const b of plus?.banco || []) {
-    const opciones = (b?.opciones || []).map(limpiar).filter(Boolean);
-    const correcta = typeof b?.correcta === "number" ? opciones[b.correcta] : limpiar(b?.correcta);
-    if (!correcta || opciones.length < 2 || opciones.some((o) => o.length > 60) || !b.pregunta) continue;
+    const todas = (b?.opciones || []).map(limpiar);
+    const correcta = typeof b?.correcta === "number" ? todas[b.correcta] : limpiar(b?.correcta);
+    const opciones = [...new Set(todas.filter(Boolean))];
+    if (!correcta || opciones.length < 2 || opciones.some((o) => o.length > 60) || !b.pregunta || !seEntiende(b.pregunta, b.preguntaZh)) continue;
     add({ tipo: "elegir", sello: "选", es: limpiar(b.pregunta), zh: zhONada(b.preguntaZh) || "选择正确答案", opciones: barajar(opciones.slice(0, 4).includes(correcta) ? opciones.slice(0, 4) : [correcta, ...opciones.filter((o) => o !== correcta).slice(0, 3)]), correcta, audio: tieneChino(correcta) ? "" : correcta, explicacion: zhONada(b.explicacionZh) || `正确答案是 «${correcta}»。` });
   }
 
   // Errores típicos del plus: ¿cuál está bien?
   for (const e of plus?.errores || []) {
-    if (!e?.correcto || !e?.incorrecto || !corta(e.correcto, 60)) continue;
-    add({ tipo: "error", sello: "错", es: "¿Qué frase es correcta?", zh: "哪个句子是正确的？", opciones: barajar([limpiar(e.correcto), limpiar(e.incorrecto)]), correcta: limpiar(e.correcto), audio: limpiar(e.correcto), explicacion: zhONada(e.explicacionZh) || `正确的是 «${limpiar(e.correcto)}»。` });
+    const correcta = sinMarcas(e?.correcto);
+    const mala = sinMarcas(e?.incorrecto);
+    // Algunas parejas de los datos son la misma frase dos veces: no hay nada que elegir
+    if (!correcta || !mala || !corta(correcta, 60) || sinAcentos(correcta) === sinAcentos(mala)) continue;
+    add({ tipo: "error", sello: "错", es: "¿Qué frase es correcta?", zh: "哪个句子是正确的？", opciones: barajar([correcta, mala]), correcta, audio: correcta, explicacion: zhONada(e.explicacionZh) || `正确的是 «${correcta}»。` });
   }
 
   // Verdadero o falso
   for (const e of c.ejercicios?.verdaderoFalso || []) {
-    if (typeof e?.respuestaCorrecta !== "boolean" || !e.pregunta || !corta(e.pregunta, 110)) continue;
+    if (typeof e?.respuestaCorrecta !== "boolean" || !e.pregunta || !corta(e.pregunta, 110) || !seEntiende(e.pregunta, e.preguntaChino)) continue;
     const pes = limpiar(e.pregunta);
     const soloZh = tieneChino(pes);
     const correcta = e.respuestaCorrecta ? "Verdadero · 对" : "Falso · 错";
     add({ palabra: { es: "", zh: "" }, repaso: soloZh ? { es: "", zh: "" } : { es: pes, zh: `${zhONada(e.preguntaChino)}（${e.respuestaCorrecta ? "对" : "错"}）` }, tipo: "vf", sello: "判", es: soloZh ? "¿Verdadero o falso?" : pes, zh: soloZh ? pes : zhONada(e.preguntaChino) || "对还是错？", opciones: ["Verdadero · 对", "Falso · 错"], correcta, audio: "", explicacion: zhONada(e.explicacion) || `答案：${correcta}。` });
   }
 
-  // Frases de la teoría, los diálogos y el plus con un hueco
+  // Frases de la teoría, los diálogos y el plus con un hueco: solo en palabras que la unidad enseña, y con la traducción a la vista
   const frases = [];
   for (const t of c.teoria || []) for (const ej of t?.ejemplos || []) if (ej?.espanol && !tieneChino(ej.espanol)) frases.push({ es: limpiar(ej.espanol), zh: limpiar(ej.chino) });
   for (const d of c.dialogos || []) for (const l of d?.lineas || []) if (l?.texto && !tieneChino(l.texto)) frases.push({ es: limpiar(l.texto), zh: limpiar(l.traduccion) });
   for (const f of plus?.frases || []) if (f?.es) frases.push({ es: limpiar(f.es), zh: limpiar(f.zh) });
-  const palabrasVocab = new Set(vocab.flatMap((v) => v.es.toLowerCase().split(" ")));
+  const ensenadas = palabrasEnsenadas(vocab, tablas);
+  const raices = new Set([...ensenadas].map(singular));
   const limpia = (p) => p.replace(/[¿?¡!.,;:«»"()—–]/g, "");
-  const todasPalabras = [...new Set(frases.flatMap((f) => f.es.split(" ").map(limpia)).filter((p) => p.length >= 3 && /^[a-záéíóúüñ]+$/i.test(p)))];
-  for (const f of barajar(frases).slice(0, 24)) {
+  let puestas = 0;
+  for (const f of barajar(frases)) {
+    if (puestas >= 24) break;
     const partes = f.es.split(" ");
-    if (partes.length < 3 || partes.length > 12) continue;
-    const candidatas = partes.map((p, i) => ({ p: limpia(p), i })).filter((x) => x.p.length >= 3 && /^[a-záéíóúüñ]+$/i.test(x.p));
-    if (!candidatas.length) continue;
-    const elegida = candidatas.find((x) => palabrasVocab.has(x.p.toLowerCase())) || [...candidatas].sort((a, b) => b.p.length - a.p.length)[0];
+    if (partes.length < 3 || partes.length > 12 || !tieneChino(f.zh)) continue;
+    const elegida = barajar(partes.map((p, i) => ({ p: limpia(p), i }))).find(({ p }) => {
+      const w = p.toLowerCase();
+      return w.length >= 3 && /^[a-záéíóúüñ]+$/.test(w) && p !== p.toUpperCase() && (ensenadas.has(w) || (!DE_RELLENO.has(w) && raices.has(singular(w))));
+    });
+    if (!elegida) continue;
+    puestas++;
     const mayus = /^[A-ZÁÉÍÓÚÑ]/.test(elegida.p);
     const forma = (w) => (mayus ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase());
-    const ops = opcionesCon(forma(elegida.p), todasPalabras.filter((p) => Math.abs(p.length - elegida.p.length) <= 4).map(forma));
+    const ops = opcionesCon(forma(elegida.p), [...ensenadas].filter((p) => singular(p) !== singular(elegida.p.toLowerCase()) && Math.abs(p.length - elegida.p.length) <= 4).map(forma));
     const hueco = partes.map((p, i) => (i === elegida.i ? p.replace(elegida.p, "_____") : p)).join(" ");
     add({ repaso: { es: f.es, zh: tieneChino(f.zh) ? f.zh : "" }, tipo: "frase", sello: "句", es: hueco, zh: tieneChino(f.zh) ? f.zh : "补全句子", opciones: ops, correcta: forma(elegida.p), audio: f.es, explicacion: `完整的句子：«${f.es}»${tieneChino(f.zh) ? `（${f.zh}）` : ""}。` });
   }
@@ -295,43 +334,51 @@ export function crearPreguntas(c, plus) {
   return grupos;
 }
 
+// Peso de cada tipo: más vocabulario, pero siempre variado
+const PESO = { traducir: 3, decir: 3, escuchar: 3, conjugar: 3, completar: 3, elegir: 3, articulo: 2, frase: 2, error: 2, vf: 1 };
+
 /**
  * Baraja de preguntas sin repetir en la partida: alterna tipos (nunca dos seguidos del mismo si se puede)
  * y, si se agotan todas, vuelve a barajar avisando con `repetida`.
+ * `grupos`: lo que da `crearPreguntas` o, para jugar con varias unidades, una lista de ellos. Con varias, cada
+ * ronda saca una pregunta de cada unidad en orden cambiante: todas salen lo mismo, tengan más o menos preguntas.
  */
 export function crearMazoPreguntas(grupos) {
-  const original = Object.fromEntries(Object.entries(grupos).map(([k, v]) => [k, [...v]]));
-  let colas = Object.fromEntries(Object.entries(original).map(([k, v]) => [k, [...v]]));
-  const usadas = new Set();
+  const copia = (g) => Object.fromEntries(Object.entries(g).map(([k, v]) => [k, barajar(v)]));
+  const unidades = (Array.isArray(grupos) ? grupos : [grupos]).filter((g) => Object.values(g).some((v) => v.length)).map((g) => ({ original: g, colas: copia(g), ronda: 0 }));
+  const usadas = new Set(); // compartidas: dos unidades pueden enseñar la misma palabra
   let ultimo = "";
-  let ronda = 0;
-  const total = Object.values(original).reduce((s, v) => s + v.length, 0);
-  // Peso de cada tipo: más vocabulario, pero siempre variado
-  const PESO = { traducir: 3, decir: 3, escuchar: 3, conjugar: 3, completar: 3, elegir: 3, articulo: 2, frase: 2, error: 2, vf: 1 };
+  let turno = [];
+  let anterior = null;
+  const sacar = (u) => {
+    for (const k of Object.keys(u.colas)) u.colas[k] = u.colas[k].filter((p) => !usadas.has(p.clave));
+    const tipos = Object.keys(u.colas).filter((k) => u.colas[k].length);
+    if (!tipos.length) return null;
+    const candidatos = tipos.length > 1 ? tipos.filter((t) => t !== ultimo) : tipos;
+    const bolsa = candidatos.flatMap((t) => Array(PESO[t] || 1).fill(t));
+    const tipo = bolsa[Math.floor(Math.random() * bolsa.length)];
+    const p = u.colas[tipo].shift();
+    usadas.add(p.clave);
+    ultimo = tipo;
+    return { ...p, opciones: barajar(p.opciones), repetida: u.ronda > 0 };
+  };
   return {
-    total,
+    total: unidades.reduce((s, u) => s + Object.values(u.original).reduce((n, v) => n + v.length, 0), 0),
     siguiente() {
-      for (let intento = 0; intento < 2; intento++) {
-        const tipos = Object.keys(colas).filter((k) => colas[k].some((p) => !usadas.has(p.clave)));
-        if (tipos.length) {
-          const candidatos = tipos.length > 1 ? tipos.filter((t) => t !== ultimo) : tipos;
-          const bolsa = candidatos.flatMap((t) => Array(PESO[t] || 1).fill(t));
-          const tipo = bolsa[Math.floor(Math.random() * bolsa.length)];
-          while (colas[tipo].length) {
-            const p = colas[tipo].shift();
-            if (usadas.has(p.clave)) continue;
-            usadas.add(p.clave);
-            ultimo = tipo;
-            return { ...p, opciones: barajar(p.opciones), repetida: ronda > 0 };
-          }
-          continue;
-        }
-        // Se agotaron: nueva ronda
-        ronda++;
-        usadas.clear();
-        colas = Object.fromEntries(Object.entries(original).map(([k, v]) => [k, barajar(v)]));
+      if (!unidades.length) return null;
+      if (!turno.length) {
+        turno = barajar(unidades);
+        if (turno.length > 1 && turno[0] === anterior) turno.push(turno.shift());
       }
-      return null;
+      const u = turno.shift();
+      anterior = u;
+      const p = sacar(u);
+      if (p) return p;
+      // Esta unidad se agotó: nueva ronda solo para ella
+      u.ronda++;
+      for (const v of Object.values(u.original)) for (const q of v) usadas.delete(q.clave);
+      u.colas = copia(u.original);
+      return sacar(u);
     },
   };
 }
