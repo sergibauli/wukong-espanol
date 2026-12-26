@@ -45,3 +45,10 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - Sin emojis: el tesoro del retrato familiar (14) se cambió por el sillón (15) en unidades y por la guitarra (24) en todo.
 - Corregido: `lago` rompía el render en su transición de entrada (índice negativo de `LAGO`).
 - Hay que volver a renderizar 7,5–138,2 y 213,2–236,25. Nada de esto se ha renderizado a tamaño final ni visto en movimiento, solo en fotogramas sueltos.
+
+## Relevo (26-12, 09:00 UTC)
+- Lista del revisor: `../REVISION-3.md`. Dos agentes la aplican a la vez: bloque UNO (7,5–62,8 s; `film/efectos-uno.js`, `film/escenas-uno.js`) y bloque DOS (62,8–128,4 s; `film/efectos-dos.js`).
+- Hecho por la sesión principal: `viajemono` rehecho con `montana` (655 f) y `montanab` (387 f); `lago` con `cine-lago` definitivo (192 f, aclarado con `eq=gamma=1.28:contrast=1.1:saturation=1.22`); cámara nueva en cartas. Render en marcha 168–192 y 34–42 (`r14.txt`).
+- Falta: sopa y parejas (`rec-sopa`, `rec-memory` con las figuras 3D de main 8c6e5e64) → `estelar` n=1 y n=2; torre nueva de noche (mismo `cine-torre.mp4`, extraer a la carpeta enlazada en `capturas/cine-torre` con el mismo tratamiento); clip `juegos` cuando se publique la zona de juegos.
+- Volver a calcular al acabar los agentes: 6–34, 42–138 y 212–238. No calcular con escenas a medio editar.
+- La luz dorada de la racha está grabada (montanab 311–386) pero no cabe en la escena.
