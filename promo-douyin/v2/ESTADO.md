@@ -29,3 +29,7 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - `FIESTA` al final de `film/guion.js`: fuegos 3D con estela y cometas por escena (segundos relativos). Cierre ahora en noche violeta (`lagoA2`).
 - Falta volver a calcular con esa capa: 7–34, 51–63, 94–130 (todo), 128–135, 221–236. El render está parado para dar CPU a las grabaciones.
 - Viaje del Rey Mono: el usuario pide sin fuego en la racha (solo luz), pregunta más impresionante y tirar el dado tocando, sin botón. Pasado a la sesión que hace ese juego (session_01HMXTSsoUHfWhuowm3MkdLr). La grabación de pregunta+dado espera a que se publique; la cima se graba ya (`rec-montana-a.mp4`).
+
+## Portada vieja y director de animación
+- La portada de `revela` es vieja («Juega en español»); la actual es «Cruza la puerta del español». Un agente local (director de animación) regraba capturas viejas y mejora 0–138 y 216–236. La sesión principal lleva 138–213 (juegos nuevos).
+- Revisor: ahora aprueba solo con 9 o más en cada escena.
