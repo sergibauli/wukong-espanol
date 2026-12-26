@@ -218,6 +218,13 @@ export class Montana {
     this.fichas.forEach((f, i) => { if (f.mono) this.pose(i, "feliz"); });
     this.repartir(true); this.iluminar();
   }
+  /** Qué dibujo toca ahora: lo que está haciendo manda sobre el ánimo. */
+  accion(f) {
+    const g = f.gesto?.tipo;
+    if (f.mira) return "espalda"; if (f.marcha > 0.4) return Math.sin(f.paso) > 0 ? "paso1" : "paso2";
+    if (f.hunde || g === "triste" || g === "abatido") return "triste"; if (g === "baila") return "triunfo";
+    return f.libre || g === "salta" || f.hop > 0.22 ? "salto" : f.pose;
+  }
   /** Gesto de un personaje: salta, triste, baila o abatido. */
   gesto(i, tipo, fuerte) { const f = this.fichas[i]; if (!f || this.quieto) return; f.gesto = { tipo, fuerte, t: 0, dura: GESTOS[tipo] }; this.mesa.pedir(); }
   /** Fichas que comparten casilla se ponen una junto a otra. */
@@ -551,10 +558,11 @@ export class Montana {
   /** Recta final: la mirada sube hasta el templo, se queda un momento y vuelve al personaje. */
   async asomarse(ms = 2400) {
     if (this.quieto) return;
-    const de = { ...this.cam }, id = (this.bajando = {});
-    await this.mesa.paso(ms, (t) => { if (this.bajando !== id) return; const k = suave(lim(t < 0.7 ? t / 0.38 : (1 - t) / 0.3, 0, 1)); this.cam = { ...de, y: de.y + (CIMA.y + 1.3 - de.y) * k, d: de.d + (Math.max(6.4, de.d * 0.9) - de.d) * k, inc: de.inc + (0.06 - de.inc) * k, fi: de.fi + 0.22 * k }; this.ponerCamara(); if (t >= 1) this.bajando = null; });
+    const de = { ...this.cam }, id = (this.bajando = {}), f = this.modo.tipo === "ficha" ? this.fichas[this.modo.i] : null; if (f) f.mira = true; // él también se vuelve a mirar la cima
+    await this.mesa.paso(ms, (t) => { if (this.bajando !== id) return; const k = suave(lim(t < 0.7 ? t / 0.38 : (1 - t) / 0.3, 0, 1)); this.cam = { ...de, y: de.y + (CIMA.y + 1.3 - de.y) * k, d: de.d + (Math.max(6.4, de.d * 0.9) - de.d) * k, inc: de.inc + (0.06 - de.inc) * k, fi: de.fi + 0.22 * k }; this.ponerCamara(); if (f && t > 0.72) f.mira = false; if (t >= 1) this.bajando = null; });
+    if (f) f.mira = false;
   }
-  cortar() { this.bajando = null; this.mesa.pedir(); }
+  cortar() { this.bajando = null; for (const f of this.fichas) f.mira = false; this.mesa.pedir(); }
   /** Recorre la montaña entera, encendiendo a su paso cada pergamino, y se queda en el plano general. */
   async celebrar(i) {
     this.loto.abrir(); // su haz ya hace de pilar de luz: dos juntos queman la cara del personaje
@@ -595,7 +603,7 @@ export class Montana {
     for (const s in this.muelles) { const o = this.muelles[s], d = Math.min(dt, 0.033); o.v += (-o.x * 210 - o.v * 13) * d; o.x += o.v * d; this.pisadas.value[s] = o.x; sigue = true; if (Math.abs(o.x) + Math.abs(o.v) < 0.01) { this.pisadas.value[s] = 0; delete this.muelles[s]; } }
     if (!this.quieto) for (const o of this.flotan) { const u = o.userData; o.position.y = u.y + Math.sin(this.t * 1.1 + u.f) * 0.06; o.scale.setScalar(1 + Math.sin(this.t * 1.7 + u.f) * 0.025); }
     if (!this.quieto) for (const f of this.fichas) { // cuerpo: pasos, inercia y parpadeo
-      const y = f.g.position.y + f.figura.position.y, vy = dt ? (y - f.y0) / dt : 0; f.y0 = y; f.marcha += ((f.meta || 0) - f.marcha) * Math.min(1, dt * 14); f.persona.mover(dt, { marcha: f.marcha, fase: f.paso, vy, alegre: f.gesto && (f.gesto.tipo === "salta" || f.gesto.tipo === "baila") ? 1 : 0 }); sigue = true;
+      const y = f.g.position.y + f.figura.position.y, vy = dt ? (y - f.y0) / dt : 0; f.y0 = y; f.marcha += ((f.meta || 0) - f.marcha) * Math.min(1, dt * 14); f.persona.pose(this.accion(f)); f.persona.mover(dt, { marcha: f.marcha, fase: f.paso, vy, alegre: f.gesto && (f.gesto.tipo === "salta" || f.gesto.tipo === "baila") ? 1 : 0 }); sigue = true;
     }
     this.colocarFichas(); this.llevar(); this.pintarCamino(dt); this.loto.mover(this.cam.fi + (this.arrastreFi || 0), this.quieto ? 0 : this.t, dt, this.hora);
     for (const fn of [...this.vivos]) if (fn(dt)) sigue = true; else this.vivos.delete(fn);
