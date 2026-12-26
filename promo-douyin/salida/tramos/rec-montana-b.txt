@@ -1,0 +1,15 @@
+rec-montana-b.mp4 · Viaje del Rey Mono, parte B (pregunta, dado y racha; web e7444b37) · 1080×1920, 30 fps
+Primer fotograma = 0. «CORTE» = salto de plano en ese fotograma.
+
+0000    0.0 s  entra la pregunta
+0054    1.8 s  acierto: ¿Cómo se dice «婆婆/岳母» en español? → suegra
+0078    2.6 s  toca el dado
+0088    2.9 s  el dado rueda
+0151    5.0 s  sale un 5
+0178    5.9 s  el mono sube
+0251    8.4 s  casilla de la nube
+0265    8.8 s  CORTE · segunda pregunta
+0311   10.4 s  segundo acierto: ¿Cómo se dice «祖父/外公» en español? → abuelo
+0323   10.8 s  luz dorada de la racha
+
+Total: 387 fotogramas (12.9 s)
