@@ -74,7 +74,45 @@ if PLANO == 'torre':
     moldes = {}
     def bola(x, y, z, k, mat, sc=(1, 1, 1)):  # todas las bolas comparten malla: con bpy.ops tardaba minutos
         if mat.name not in moldes:
-            MB = []; no = N_['noise']; random.seed(6)  # nubes de algodón: esferas con relieve de ruido, no bolas lisas
+            import bmesh; bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=1); me = bpy.data.meshes.new('bola'); bm.to_mesh(me); bm.free(); [setattr(q, 'use_smooth', True) for q in me.polygons]; me.materials.append(mat); moldes[mat.name] = me
+        o = bpy.data.objects.new('bola', moldes[mat.name]); s.collection.objects.link(o); o.location = (x, y, z); o.scale = tuple(k*q for q in sc); return o
+    H = N*ALTO; cil(0, 0, H/2-1, .56, H+3, laca, 'Z', .05)  # el bastón del Rey Mono hace de eje
+    for z0, z1 in ((H-.6, H+3.2), (-5.4, -2.2)): cil(0, 0, (z0+z1)/2, .70, z1-z0, l, 'Z', .12); [toro(0, 0, z, .74, .13, l, (0, 0, 0)) for z in (z0+.1, z0+.5, z1-.5, z1-.15)]
+    for i in range(int(H/1.62)+5): toro(0, 0, -5+i*1.62, .57, .06, l, (0, 0, 0)) if -5+i*1.62 < H-1 else None
+    for i in range(110):  # la barandilla de oro que sube con la escalera
+        a = i*PASO/4.4; z = i*ALTO/4.4-.3; bola(2.55*math.sin(a), -2.55*math.cos(a), z-.1, .085, l)
+    random.seed(4); nube = liso('#fff0dc', .9)
+    for i in range(64):
+        a = random.random()*2*PI; al = i > 42; r = (17+random.random()*10) if al else 6+random.random()*18; z = (random.random()*30) if al else -5.6+random.random()*1.2
+        for j in range(7): k = (1.5-.17*j)*(.8+random.random()*.5); bola(r*math.sin(a)+(random.random()-.5)*5.5, -r*math.cos(a)+(random.random()-.5)*2.5, z+random.random()*.7, k, nube, (1.25, 1.1, .72))
+    cielo('#e8895a', '#ffc36a', '#2f63c4', 1.25)
+    luz('SUN', (6, -8, 12), 4.2, '#ffd9a0', .06, (0, 0, 0)); luz('SUN', (-9, 5, 6), 1.5, '#7aa4ff', .1, (0, 0, 0))
+    lam = luz('AREA', (0, -10, 5), 700, '#fff0d6', 5, (0, 0, 0)); cam = camara(30, 1.1)
+    VIS, T0, T1 = 7, .45, 4.75  # la cámara se detiene un instante ante cada una de las siete primeras palabras y luego se aleja para enseñar la torre entera
+    def anima(t):
+        v = VIS*tr(t, T0, T1); f = v-math.floor(v); v = math.floor(v)+mezcla(f, f*f*f*(f*(6*f-15)+10), .8); q = io(tr(t, 4.55, 6.75)); q0 = io(tr(t, -.5, .6))
+        d = 10.9+16.5*q+3*(1-q0); z = mezcla(v*ALTO+1.5, 15.5, q); a = (v+2.1*suave(tr(t, 4.4, 7.2)))*PASO; zh = mezcla(v*ALTO+.62, 11.9, q); r = RAD*(1-q)*.75
+        c = Vector((d*math.sin(a), -d*math.cos(a), z)); m = Vector((r*math.sin(a), -r*math.cos(a), zh)); cam(c, m, math.radians(4)*math.sin(t*1.1)*(1-q), mezcla(d-RAD-.1, d-RAD*.6, q))
+        cam.c.dof.aperture_fstop = 1.5+q*14; cam.c.lens = 27; lam.location = c+Vector((1.5*math.cos(a)-1, 0, 4)); lam.rotation_euler = (m-lam.location).to_track_quat('-Z', 'Y').to_euler(); lam.data.energy = 700+2600*q
+        for g, i, a0 in EJES: g.rotation_euler = (0, 0, a0+.95*(t-(T0+(i+.0)*(T1-T0)/VIS))); g.location.z = 1.12+.10*math.sin(t*3+i)
+    rueda(anima, .55)
+elif PLANO == 'islas':  # las siete islas del mapa de sonidos en un mar de nubes: la cámara retrocede entre ellas y de cada una brotan sus sílabas en oro
+    f_ = f'{WEB}/scripts/valle-arte/islas.py'; sys.argv = [f_, TMP, '64', '4']; N_ = {'__file__': f_, '__name__': 'islas'}; exec(open(f_).read().split('\nbase = set(')[0], N_); s = bpy.context.scene
+    from fontTools.ttLib import TTFont; from fontTools.varLib import instancer
+    q = next(f'{WEB}/public/fuentes/{f}' for f in sorted(os.listdir(f'{WEB}/public/fuentes')) if 'nbounded' in f and f.endswith('.woff2') and 'ext' not in f); tf = f'{TMP}/silabas.ttf'; F = TTFont(q); F.flavor = None
+    if 'fvar' in F: F = instancer.instantiateVariableFont(F, {'wght': 800})
+    F.save(tf); fu = bpy.data.fonts.load(tf); D_, M_ = bpy.data, N_['mate']; srgb = N_['srgb']
+    oroL = M_('oroL', lambda m: N_['pr'](m, Base_Color=srgb('#ffc648'), Metallic=1, Roughness=.16, Emission_Color=srgb('#ff9a1e'), Emission_Strength=.55)); rojL = M_('rojL', lambda m: N_['pr'](m, Base_Color=srgb('#d4101f'), Roughness=.16, Coat_Weight=1, Emission_Color=srgb('#ff2a1a'), Emission_Strength=.5)); onda = M_('onda', lambda m: m.n('Emission', i={0: srgb('#ffd27a'), 1: 5.}).outputs[0])
+    ISLAS = [('vocales', 'a e i o u', (0, 24, 14.5), 1.55, .1), ('labios', 'ba pe vi fo', (-9, 14, 6.6), 1.35, .75), ('bambu', 'ta de si cho', (9, 13, 6.8), 1.35, .95), ('trueno', 'ra rre rri rro', (-6.6, 4, -.2), 1.15, 1.45), ('campana', 'ma ne ñi ño', (6.6, 3, 0), 1.15, 1.65), ('montana', 'ca gue ji go', (-4.3, -7, -6.2), .84, 2.2), ('linterna', 'la lle yi lo', (4.3, -7.6, -6.2), .84, 2.4)]; LT = []
+    def vacio(p, e=1): o = D_.objects.new('nudo', None); s.collection.objects.link(o); o.location = p; o.scale = (e,)*3; return o
+    for k, (n, L, p, e, T0) in enumerate(ISLAS):
+        a = set(D_.objects); N_['isla'](k+2); N_['objeto'](n); nu = vacio(p, e)
+        for o in [o for o in D_.objects if o not in a and o is not nu]: o.parent = nu
+        L = L.split(); FI = []
+        for j, c in enumerate(L):
+            t = D_.curves.new('t', 'FONT'); t.body = c; t.font = fu; t.size = 2.0 if len(c) < 3 else 1.6; t.extrude = .24; t.bevel_depth = .06; t.bevel_resolution = 3; t.align_x = t.align_y = 'CENTER'; t.materials.append(oroL if (j+k) % 2 else rojL); o = D_.objects.new('t', t); s.collection.objects.link(o); FI.append(o)
+        an = N_['toro']((0, 0, 0), 1, .008, onda, (0, 0, 0)); l = D_.lights.new('l', 'POINT'); l.color = (1, .62, .25); l.shadow_soft_size = .6; lo = D_.objects.new('l', l); s.collection.objects.link(lo); lo.location = Vector(p)+Vector((0, -2.6*e, 2.6*e)); LT.append((nu, Vector(p), e, T0, FI, an, l, k))
+    MB = []; no = N_['noise']; random.seed(6)  # nubes de algodón: esferas con relieve de ruido, no bolas lisas
     for q in range(6):
         V, FA, nu_, nv = [], [], 64, 40
         for a in range(nv+1):
