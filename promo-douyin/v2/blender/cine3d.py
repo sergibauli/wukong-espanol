@@ -1,10 +1,10 @@
 # Planos de cine en 3D real (Blender/Cycles) con los modelos de la propia web: la torre de palabras, el telón del teatro y la puerta imperial.
-# Uso: WEB=/ruta/web/al/día python cine3d.py PLANO SALIDA [--de=0] [--a=N] [--paso=1] [--px=1080] [--m=12]     PLANO = torre | teatro | puerta | lago | feria   (30 fps)
+# Uso: WEB=/ruta/web/al/día python cine3d.py PLANO SALIDA [--de=0] [--a=N] [--paso=1] [--px=1080] [--m=12]     PLANO = torre | teatro | puerta | islas | lago | feria | mundos (--mundo=red|green|blue|yellow)   (30 fps)
 # Necesita: pip install bpy fonttools brotli numpy pillow. WEB = copia de origin/main (usa sus scripts/*-arte y public/).
 import sys, os, math, random, json, time
 WEB = os.environ['WEB']; PLANO, FOTOS = sys.argv[1:3]; OP = dict((a[2:].split('=')+['1'])[:2] for a in sys.argv[3:]); PI = math.pi
 os.makedirs(FOTOS, exist_ok=True); TMP = os.path.join(FOTOS, '..', 'piezas'); os.makedirs(TMP, exist_ok=True); sys.argv = [sys.argv[0], TMP]
-PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165, lago=192, feria=112)[PLANO]
+PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165, lago=192, feria=112, mundos=18, islas=116)[PLANO]
 lim = lambda x, a=0., b=1.: min(b, max(a, x)); mezcla = lambda a, b, k: a+(b-a)*k; tr = lambda t, a, b: lim((t-a)/(b-a)); suave = lambda x: x*x*(3-2*x)
 def io(x): x = lim(x); return 4*x**3 if x < .5 else 1-(-2*x+2)**3/2
 def curva(K, t):  # puntos (segundo, valor…) unidos con Hermite: la cámara nunca se para en seco
@@ -96,11 +96,55 @@ if PLANO == 'torre':
         cam.c.dof.aperture_fstop = 1.5+q*14; cam.c.lens = 27; lam.location = c+Vector((1.5*math.cos(a)-1, 0, 4)); lam.rotation_euler = (m-lam.location).to_track_quat('-Z', 'Y').to_euler(); lam.data.energy = 700+2600*q
         for g, i, a0 in EJES: g.rotation_euler = (0, 0, a0+.95*(t-(T0+(i+.0)*(T1-T0)/VIS))); g.location.z = 1.12+.10*math.sin(t*3+i)
     rueda(anima, .55)
-elif PLANO in ('lago', 'feria'):  # los escenarios de la unidad y de la ruleta, por dentro: se montan con su propio código y aquí solo se mueve la cámara
+elif PLANO == 'islas':  # las siete islas del mapa de sonidos en un mar de nubes: la cámara retrocede entre ellas y de cada una brotan sus sílabas en oro
+    f_ = f'{WEB}/scripts/valle-arte/islas.py'; sys.argv = [f_, TMP, '64', '4']; N_ = {'__file__': f_, '__name__': 'islas'}; exec(open(f_).read().split('\nbase = set(')[0], N_); s = bpy.context.scene
+    from fontTools.ttLib import TTFont; from fontTools.varLib import instancer
+    q = next(f'{WEB}/public/fuentes/{f}' for f in sorted(os.listdir(f'{WEB}/public/fuentes')) if 'nbounded' in f and f.endswith('.woff2') and 'ext' not in f); tf = f'{TMP}/silabas.ttf'; F = TTFont(q); F.flavor = None
+    if 'fvar' in F: F = instancer.instantiateVariableFont(F, {'wght': 800})
+    F.save(tf); fu = bpy.data.fonts.load(tf); D_, M_ = bpy.data, N_['mate']; srgb = N_['srgb']
+    def joya(n, col):  # frente de esmalte y canto de oro: decide la cara según su normal
+        def f(m):
+            z = m.n('SeparateXYZ', i={0: m.n('TexCoord').outputs['Normal']}).outputs[2]; k = m.n('MapRange', i={0: z, 1: .93, 2: .97, 3: 0, 4: 1}).outputs[0]
+            return m.n('MixShader', i={0: k, 1: N_['pr'](m, Base_Color=srgb('#ffbe3a'), Metallic=1, Roughness=.2, Emission_Color=srgb('#ff9a10'), Emission_Strength=.18), 2: N_['pr'](m, Base_Color=srgb(col), Roughness=.22, Coat_Weight=1, Emission_Color=srgb(col), Emission_Strength=.35)}).outputs[0]
+        return M_(n, f)
+    oroL = joya('jadeL', '#00795a'); rojL = joya('rojL', '#d8071a'); onda = M_('onda', lambda m: m.n('Emission', i={0: srgb('#ffd27a'), 1: 5.}).outputs[0])
+    ISLAS = [('vocales', 'a e i o u', (0, 24, 15.4), 1.6, .1), ('labios', 'ba', (-9, 14, 6.6), 1.35, 2.68), ('bambu', 'ta', (9, 13, 6.8), 1.35, 2.76), ('trueno', 'ra rre rri rro', (-6.6, 4, -.2), 1.15, 1.6), ('campana', 'ño', (6.6, 3, 0), 1.15, 2.7), ('montana', 'ca', (-4.5, -7, -6.6), .9, 2.8), ('linterna', 'lla', (4.5, -7.6, -6.6), .9, 2.9)]; LT = []
+    def vacio(p, e=1): o = D_.objects.new('nudo', None); s.collection.objects.link(o); o.location = p; o.scale = (e,)*3; return o
+    for k, (n, L, p, e, T0) in enumerate(ISLAS):
+        a = set(D_.objects); N_['isla'](k+2); N_['objeto'](n); nu = vacio(p, e)
+        for o in [o for o in D_.objects if o not in a and o is not nu]: o.parent = nu
+        L = L.split(); FI = []
+        for j, c in enumerate(L):
+            t = D_.curves.new('t', 'FONT'); t.body = c; t.font = fu; t.size = 2.7 if len(c) < 3 else 2.05; t.extrude = .3; t.bevel_depth = .1; t.bevel_resolution = 3; t.align_x = t.align_y = 'CENTER'; t.materials.append(oroL if (j+k) % 2 else rojL); o = D_.objects.new('t', t); s.collection.objects.link(o); FI.append(o)
+        an = N_['toro']((0, 0, 0), 1, .008, onda, (0, 0, 0)); l = D_.lights.new('l', 'POINT'); l.color = (1, .62, .25); l.shadow_soft_size = .6; lo = D_.objects.new('l', l); s.collection.objects.link(lo); lo.location = Vector(p)+Vector((0, -2.6*e, 2.6*e)); LT.append((nu, Vector(p), e, T0, FI, an, l, k))
+    MB = []; no = N_['noise']; random.seed(6)  # nubes de algodón: esferas con relieve de ruido, no bolas lisas
+    for q in range(6):
+        V, FA, nu_, nv = [], [], 64, 40
+        for a in range(nv+1):
+            for b in range(nu_): d = Vector((math.sin(a/nv*PI)*math.cos(b/nu_*2*PI), math.sin(a/nv*PI)*math.sin(b/nu_*2*PI), math.cos(a/nv*PI))); e = d*1.5+Vector((q*9.1, 3, 7)); V.append(d*(1+.34*abs(no.noise(e*1.3))+.2*abs(no.noise(e*2.9))+.1*abs(no.noise(e*6))))
+        FA = [(a*nu_+b, (a+1)*nu_+b, (a+1)*nu_+(b+1) % nu_, a*nu_+(b+1) % nu_) for a in range(nv) for b in range(nu_)]; m_ = D_.meshes.new('nube'); m_.from_pydata(V, [], FA); [setattr(f, 'use_smooth', True) for f in m_.polygons]; m_.materials.append(N_['nube_']); MB.append(m_)
+    for i in range(260):
+        x, y, z = random.uniform(-42, 42), random.uniform(-24, 80), random.uniform(-19, -16)
+        for j in range(4): o = D_.objects.new('nube', random.choice(MB)); s.collection.objects.link(o); k = random.uniform(1.5, 3.4); o.location = (x+random.uniform(-4, 4), y+random.uniform(-2, 2), z+random.uniform(0, 1.6)); o.scale = (k*1.5, k*1.1, k*.75); o.rotation_euler = (0, 0, random.uniform(0, 6))
+    antes = set(D_.objects)
+    for x, y, r_, h, sd in ((-34, 70, 6, 34, 3), (30, 84, 7, 42, 5), (-16, 104, 7, 40, 8), (52, 78, 7, 34, 11), (-58, 92, 8, 44, 14)): N_['aguja'](x, y, r_, h, sd, base=-20, det=.8, arb=0)
+    leja = M_('leja', lambda m: m.n('MixShader', i={0: .62, 1: N_['pr'](m, Base_Color=srgb('#5f8f7a'), Roughness=.9), 2: m.n('Emission', i={0: srgb('#a9d3ee'), 1: .9}).outputs[0]}).outputs[0])
+    for o in D_.objects:
+        if o not in antes and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(leja)
+    cielo('#ffe9c4', '#bfe4fb', '#2a86e0', 1.15); [D_.objects.remove(o) for o in list(D_.objects) if o.type == 'CAMERA']; cam = camara(24); cam.c.clip_end = 900; cam.c.lens *= .97
+    K = [(0, 2.2, 3, 17.5, 0, 24, 17.6), (.6, .8, -2.5, 18, 0, 24, 18.2), (1.15, -.4, -4.5, 17.4, -.4, 22, 17.4), (1.65, 2.4, -13.6, 4.6, -7, 4, 3.4), (2.45, 1.6, -15.6, 4.2, -7, 4, 3.4), (3.2, -.4, -34, 9, 0, 3, 6), (3.9, 0, -36, 9.4, 0, 3, 6.2)]
+    def anima(t):
+        x, y, z, hx, hy, hz = curva(K, t); cam((x, y, z), (hx, hy, hz), math.radians(6)*math.sin(t*1.7)*(1-tr(t, 2.2, 3.1))*.5); R_ = s.camera.rotation_euler.copy()
+        for nu, p, e, T0, FI, an, l, k in LT:
+            u = t-T0; sube = 1 if k == 0 else 1+1.6*(lim((t-(1.1 if k == 3 else T0-.42))/.62)-1)**3+.6*(lim((t-(1.1 if k == 3 else T0-.42))/.62)-1)**2; nu.location = p+Vector((0, 0, .16*math.sin(t*1.4+k*1.3)-50*(1-sube))); nu.rotation_euler = (0, 0, .10*math.sin(t*.9+k)); w = tr(u, 0, .55); an.location = p+Vector((0, 0, .7*e)); an.scale = (max(.001, e*(1+4*suave(w))) if 0 < u < .55 else .001,)*2+(max(.001, e*3*(1-w)) if 0 < u < .55 else .001,); l.energy = 300*e*e*(.4*lim(u*5)+3.5*max(0, 1-u/.5)*(u > 0))
+            for j, o in enumerate(FI):  # brotan del centro, se pasan de largo y quedan girando en corona
+                q = lim((u-j*.07)/.55); m = 0 if q <= 0 else 1+2.7*(q-1)**3+1.7*(q-1)**2; n_ = len(FI); a = PI*(.5+(.74 if n_ > 4 else .66)*(.5-j/(n_-1))) if n_ > 1 else PI/2; m *= 1-suave(tr(t, 1.2, 1.45))*(1-suave(tr(t, 2.6, 2.95))) if k == 0 else 1; m *= 1 if k != 3 or j == 3 else 1-suave(tr(t, 2.5, 2.85)); a = mezcla(a, PI/2, suave(tr(t, 2.55, 2.95))) if k == 3 and j == 3 else a; gr = 1.25 if n_ == 1 else 1; Rr = 4.6*e*m; o.location = p+Vector((Rr*math.cos(a), -1.5*e*m, e*(1.7+.12*math.sin(t*2.2+j*1.1+k))+Rr*math.sin(a))); c = max(.001, e*m*gr if q > 0 else 0); o.scale = (c,)*3; o.rotation_euler = R_; o.rotation_euler.rotate_axis('Y', (1-q)**2*7+.22*math.sin(t*1.8+j+k))
+    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.use_denoising = True; s.view_settings.view_transform = 'Standard'; rueda(anima, -.45, 'None'); sys.stdout.flush(); os._exit(0)
+elif PLANO in ('lago', 'feria', 'mundos'):  # los escenarios de la unidad y de la ruleta, por dentro: se montan con su propio código y aquí solo se mueve la cámara
     sys.path[:0] = [f'{WEB}/scripts/juegos-arte', f'{WEB}/scripts/lago-arte']; sys.argv = [sys.argv[0], TMP, 'A1-alto']
     D_ = bpy.data; vivas = lambda m: [n for n in m.node_tree.nodes if n.type == 'EMISSION' and n.name.startswith('viva')]
     def filma(*a, **k):  # sustituye a la foto del original: la escena ya está entera
-        s = bpy.context.scene; [D_.objects.remove(o) for o in list(D_.objects) if o.type == 'CAMERA']; cam = camara(24); cam.c.clip_end = 900; cam.c.clip_start = .05
+        s = bpy.context.scene; C0 = s.camera.location.copy(); print('CAMARA', tuple(C0), s.camera.data.lens, flush=True); [D_.objects.remove(o) for o in list(D_.objects) if o.type == 'CAMERA']; cam = camara(24); cam.c.clip_end = 900; cam.c.clip_start = .05
         if PLANO == 'lago':
             LUZ = [(vivas(D_.materials[f'luz:{i}']), D_.objects[f'foco{i}']) for i in range(1, 7)]; P0_ = [(o.location.x, o.location.y) for _, o in LUZ]; print('SITIOS', [(round(x, 1), round(y, 1)) for x, y in P0_], flush=True)
             E0 = [o.data.energy for _, o in LUZ]
@@ -112,6 +156,10 @@ elif PLANO in ('lago', 'feria'):  # los escenarios de la unidad y de la ruleta, 
                 bpy.context.view_layer.update(); PS[round(t*30)] = [[round(v, 4) for v in wcv(s, s.camera, Vector((x_, y_-.4, .55)))[:2]] for x_, y_ in P0_]
                 for i, (n, o) in enumerate(LUZ):
                     e = tr(t, A[i], A[i]+.22); g = e*(1+1.6*max(0, 1-(t-A[i])/.6)*(t > A[i])); [setattr(q.inputs[1], 'default_value', .12+2.6*g) for q in n]; o.data.energy = E0[i]*(.05+4.2*g)
+        elif PLANO == 'mundos':
+            q = dict(red=1, green=-1, blue=-1, yellow=1)[OP['mundo']]
+            def anima(t):  # empujón de cámara que arranca rápido y frena, con un leve giro
+                k = 1-(1-lim(t/.6))**2; cam((C0.x+q*(1.6-1.6*k), C0.y+1+5.5*k, C0.z*(.62+.38*k)), (C0.x-q*.5*(1-k), C0.y+30, C0.z*1.15), math.radians(8*q)*(1-k)); cam.c.lens = 17+3*k
         else:
             L_ = [(o, o.data.energy, o.location.y) for o in D_.objects if o.type == 'LIGHT' and o.data.type == 'POINT']; M_ = [(q, n) for q in D_.materials if q.node_tree and q.name.startswith(('luz:', 'farol')) for n in vivas(q)]
             K = [(0, .3, -16.5, .75, 0, -4, 2.2), (.9, -.5, -9.5, 1.0, .2, 4, 2.2), (1.8, .4, 1.5, 1.3, 0, 14, 1.9), (2.7, 0, 12.5, 1.35, 0, 24, 1.9), (3.2, 0, 18.5, 1.45, 0, 32, 2.4), (3.75, 0, 25, 2.6, 0, 40, 4)]
@@ -121,14 +169,14 @@ elif PLANO in ('lago', 'feria'):  # los escenarios de la unidad y de la ruleta, 
                 for o, e, yy in L_: o.data.energy = e*(.05+.95*tr(fr, yy-3, yy+3))
                 for q, n in M_: n.inputs[1].default_value = .16+(1.4 if q.name.startswith('luz:') else 2.2)*on
         if 'pos' in OP: [anima(f/30) for f in range(DUR)]; open(OP['pos'], 'w').write('// sitio de cada pabellón en la imagen, por fotograma (lo saca blender/cine3d.py lago --pos=…)\nexport default '+json.dumps([PS[f] for f in range(DUR)], separators=(',', ':'))+';\n')
-        rueda(anima, .4 if PLANO == 'lago' else .2, 'None'); sys.stdout.flush(); os._exit(0)
+        rueda(anima, dict(lago=.4, feria=.2).get(PLANO, .05), 'None'); sys.stdout.flush(); os._exit(0)
     if PLANO == 'lago':
         import lago as Q
         class Corta: dump = staticmethod(filma)
         Q.json = Corta; Q.lago(OP.get('nivel', 'A2')+'-alto')
     else:
-        import feria as Q
-        Q.foto = filma; Q.OP['una'] = '1'; Q.escena('alto')
+        import feria, cuatro_mundos; Q = feria if PLANO == 'feria' else cuatro_mundos
+        Q.foto = filma; Q.OP['una'] = '1'; Q.escena('alto' if PLANO == 'feria' else OP['mundo']+'-alto')
 else:
     sys.path[:0] = [f'{WEB}/scripts/teatro-arte']; import escena as T
     from escena import *; globals().update(MIO)
