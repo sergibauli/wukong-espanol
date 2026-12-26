@@ -73,3 +73,5 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 ## 26-12, 10:50 UTC · VERSIÓN COMPLETA MONTADA
 - `../salida/promo-wukong-v2.mp4` (235,98 s, 48,2 MB, −13,8 LUFS, pico −1,1 dBTP, QR leído en 230/232/233,5 s, sin negros), `../salida/portada-v2.jpg`, texto y sonido sin música.
 - Pendiente: revisor de 56–168 y 213–236; pantalla nueva de la zona de juegos (cuando el usuario la apruebe y se publique).
+- Voz de ella en `dialogo`: `audio/es/marta.wav` (no va en git) = Fish `s2.1-pro-free`, voz 5e816f5a0658460b960881a24733c418, texto «[alegre] ¿Vienen todos a la cena de Navidad?», temperatura 0.7, sin silencios, `atempo=0.84,volume=1.12`. Después, `audio/mezcla.py`.
+- Revisión 6 aplicada (r51–r64); falta la boca de `dialogo` (agente DOS), recalcular 68–74 y montar.
