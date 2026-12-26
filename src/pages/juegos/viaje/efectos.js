@@ -1,7 +1,7 @@
 // v36 · Viaje del Rey Mono · efectos de las casillas y del dado. Cada función recibe la montaña (`m`, montana.js) y devuelve una promesa.
 // Con «menos movimiento» no se lanza ninguno: la regla se cuenta igual con el aviso.
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector3,
+  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector3,
 } from "three";
 import { P, TAU, sitio } from "./montanaForma.js";
 
@@ -48,6 +48,14 @@ const DIBUJOS = {
     x.strokeStyle = "rgba(150,40,10,.45)"; x.lineWidth = 2; for (const d of [-22, 0, 22]) { x.beginPath(); x.moveTo(80 + d, 48); x.quadraticCurveTo(80 + d * 1.35, 100, 80 + d * 0.8, 154); x.stroke(); }
     x.fillStyle = "#8a2410"; x.fillRect(55, 154, 50, 5);
   }),
+  /** Farolillo de papel claro: cada jugador lo tiñe de su color. */
+  papel: () => lienzo(128, 160, (x, w) => {
+    x.fillStyle = "#6b5a4a"; x.fillRect(48, 22, 32, 9); x.fillRect(48, 128, 32, 9); x.fillRect(61, 6, 6, 18); x.fillStyle = "#e8d8c0"; for (const d of [-9, 0, 9]) x.fillRect(62 + d, 136, 4, 22);
+    const g = x.createRadialGradient(w / 2, 84, 4, w / 2, 79, 56); g.addColorStop(0, "#ffffff"); g.addColorStop(0.5, "#fff6e4"); g.addColorStop(1, "#b7a48c"); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, 79, 51, 50, 0, 0, 7); x.fill();
+    x.strokeStyle = "rgba(90,60,30,.35)"; x.lineWidth = 2.5; for (const r of [16, 35]) { x.beginPath(); x.ellipse(w / 2, 79, r, 50, 0, 0, 7); x.stroke(); }
+  }),
+  /** Nube sin borde, con luz arriba y sombra abajo. */
+  vapor: () => lienzo(320, 220, (x) => { for (const [a, b, r, c] of [[160, 128, 92, "214,200,226"], [92, 132, 72, "226,212,232"], [228, 134, 72, "222,206,228"], [124, 92, 68, "255,250,244"], [196, 88, 64, "255,252,248"], [160, 72, 52, "255,255,255"]]) { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${c},.95)`); g.addColorStop(0.55, `rgba(${c},.6)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(0, 0, 320, 220); } }),
   arco: () => lienzo(4, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); [["#ff5a5a", 0], ["#ffa53c", 0.17], ["#ffe45c", 0.36], ["#6fe08a", 0.55], ["#5cc3ff", 0.75], ["#a98bff", 1]].forEach(([c, q]) => g.addColorStop(0.06 + q * 0.88, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
   cinta: () => lienzo(4, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); [["rgba(255,214,110,0)", 0], ["rgba(255,226,140,.9)", 0.4], ["rgba(255,255,240,1)", 0.5], ["rgba(255,226,140,.9)", 0.6], ["rgba(255,214,110,0)", 1]].forEach(([c, q]) => g.addColorStop(q, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
   espiral: () => lienzo(256, 256, (x, w) => { x.translate(w / 2, w / 2); x.lineCap = "round"; for (const s of [0, Math.PI]) for (let i = 0; i < 120; i++) { const a = s + i * 0.085, r = 6 + i * 0.94, b = a + 0.085, q = r + 0.94; x.strokeStyle = `rgba(255,255,255,${1 - (i / 120) ** 3})`; x.lineWidth = 9 - i * 0.05; x.beginPath(); x.moveTo(Math.cos(a) * r, Math.sin(a) * r); x.lineTo(Math.cos(b) * q, Math.sin(b) * q); x.stroke(); } }),
@@ -60,6 +68,7 @@ const DIBUJOS = {
 
 const luz = (map, color, op = 1) => new SpriteMaterial({ map, color, transparent: true, opacity: op, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
 const pinta = (map, op = 1) => new SpriteMaterial({ map, transparent: true, opacity: op, depthWrite: false, toneMapped: false });
+const oroVivo = (map, op = 1) => new SpriteMaterial({ map, color: "#ffdf86", transparent: true, opacity: op, depthWrite: false, toneMapped: false, fog: false }); // sin sumar: sobre la hierba, el oro sumado sale verde
 function sprite(m, mat, p, e = 1, h = e) { const o = new Sprite(mat); o.position.copy(p); o.scale.set(e, h, 1); m.mesa.mundo.add(o); return o; }
 function quitar(o) { o.removeFromParent(); o.traverse((k) => { k.material?.dispose?.(); if (!k.isSprite) k.geometry?.dispose?.(); }); }
 /** Hacia la cámara y hacia su derecha, en horizontal, desde la ficha. */
@@ -172,6 +181,7 @@ export function laberinto(m, s) {
 /** Rayo quebrado que cae sobre una casilla. */
 export function rayo(m, s) {
   if (m.quieto) return;
+  m.fondo.fogonazo("#b9a6ff", 0.75);
   const q = sitio(s), fin = P(q.fi, q.r, q.y + 0.1, new Vector3()), { cam, der } = ejes(m), N = 13, pts = [];
   const desde = azar(-1.6, 1.6); for (let i = 0; i <= N; i++) { const k = i / N; pts.push(fin.clone().addScaledVector(der, desde * (1 - k) + (i && i < N ? azar(-0.42, 0.42) : 0)).addScaledVector(cam, -0.5 * (1 - k)).add(new Vector3(0, (1 - k) * 8, 0))); }
   const tira = (an, color, op) => { const pos = []; for (const [i, p] of pts.entries()) { const w = an * (0.35 + 0.65 * (1 - i / N)); pos.push(...p.clone().addScaledVector(der, w).toArray(), ...p.clone().addScaledVector(der, -w).toArray()); } const g = new BufferGeometry(), idx = []; for (let i = 0; i < N; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx); const o = new Mesh(g, new MeshBasicMaterial({ color, transparent: true, opacity: op, side: DoubleSide, depthWrite: false, blending: AdditiveBlending, toneMapped: false })); o.frustumCulled = false; o.renderOrder = 4; m.mesa.mundo.add(o); return [o, op]; };
@@ -189,12 +199,32 @@ export function demonio(m, s) {
   return () => { anochecer(m, 0, 700); m.mesa.paso(520, (t) => { poner(1 - suave(t)); if (t >= 1) quitar(o); }); };
 }
 
+/** Golpe contra el suelo al adelantar: estrella, ondas, polvo y chispas. */
+export function impacto(m, s) {
+  const q = sitio(s), { cam } = ejes(m), c = P(q.fi, q.r, q.y + 0.75, new Vector3()).addScaledVector(cam, 0.6), o = sprite(m, oroVivo(tex(m, "rayos")), c, 1), an = sprite(m, luz(tex(m, "anillo"), "#ffe3a0"), c, 1), b = sprite(m, luz(m.tHalo, "#ffd9a0"), c, 7); o.material.depthTest = b.material.depthTest = an.material.depthTest = false; o.renderOrder = an.renderOrder = 6;
+  o.material.rotation = azar(0, 6);
+  m.mesa.paso(560, (t) => { const k = 1 - (1 - t) ** 4; o.scale.setScalar(2 + 6.5 * k); o.material.opacity = 0.9 * (1 - t) ** 1.4; an.scale.setScalar(0.6 + 7.4 * k); an.material.opacity = (1 - t) ** 1.6; b.material.opacity = (1 - t) ** 3 * 0.8; if (t >= 1) [o, an, b].forEach(quitar); });
+  polvareda(m, s, 18, 1.5); m.chispas(c, { n: 46, color: "#ffb24a", fuerza: 4.4, sube: 3.4, vida: 1 });
+  [0, 90, 200].forEach((d) => setTimeout(() => !m.mesa.muerta && m.onda(s, d ? "#ff9a5a" : "#fff0c0", true), d));
+}
+/** Las nubes bajan por delante de la cámara, lo tapan todo y se abren. La promesa acaba cuando está todo tapado. */
+export function mantoDeNubes(m) {
+  const g = new Group(); g.position.z = -4; m.mesa.camara.add(g); const an = Math.max(1, m.mesa.camara.aspect), H = 2.4;
+  const l = Array.from({ length: 30 }, (_, i) => { const o = new Sprite(pinta(tex(m, "vapor"), 0)); o.material.color.set(["#ffffff", "#ffe6d2", "#f7cfd0", "#e2d3ee"][i % 4]); o.material.depthTest = false; o.material.fog = false; o.renderOrder = 12; o.userData = { x: azar(-0.62, 0.62) * H * an, y: azar(-0.6, 0.6) * H, e: azar(1.5, 2.6) * (0.7 + an * 0.3), d: azar(0, 0.16), s: i % 2 ? 1 : -1 }; g.add(o); return o; });
+  let avisa; const tapado = new Promise((ok) => { avisa = ok; });
+  m.mesa.paso(2300, (t) => {
+    for (const o of l) { const u = o.userData, k = suave(lim((t - u.d) / 0.3)), f = suave(lim((t - 0.5 - u.d * 0.6) / 0.38)); o.position.set(u.x + u.s * f * 2.2 * an, u.y + (1 - k) * 3 - f * 1.4, 0); o.scale.set(u.e * (1 + f * 0.6), u.e * 0.66 * (1 + f * 0.6), 1); o.material.opacity = k * (1 - f); }
+    if (t > 0.46) avisa(); if (t >= 1) { avisa(); quitar(g); }
+  });
+  return tapado;
+}
+
 // ---------- dado ----------
 /** Golpe del dado contra la nube: anillo, destello y jirones. En coordenadas del grupo del dado (1 = lado del dado). */
 export function golpeDado(m, k = 1) {
   if (m.quieto) return;
   const g = m.gDado, pon = (mat, x, y, e, h = e) => { const o = new Sprite(mat); mat.depthTest = false; o.position.set(x, y, 0.2); o.scale.set(e, h, 1); o.renderOrder = 8; g.add(o); return o; };
-  const an = pon(luz(tex(m, "anillo"), "#ffe08a"), 0, -0.45, 1, 0.4), br = pon(luz(m.tHalo, "#fff2c8"), 0, -0.35, 5 * k, 3 * k);
+  const an = pon(oroVivo(tex(m, "anillo")), 0, -0.45, 1, 0.4), br = pon(luz(m.tHalo, "#fff2c8"), 0, -0.35, 5 * k, 3 * k);
   const l = Array.from({ length: Math.round(10 * k) }, (_, i) => { const o = pon(pinta(m.tNube, 0.95), 0, -0.6, 0.5); o.userData = { a: (i / (10 * k)) * TAU, v: azar(1.6, 2.6) * k, e: azar(0.7, 1.2) }; return o; }), ch = Array.from({ length: Math.round(22 * k) }, () => { const o = pon(luz(m.tHalo, Math.random() < 0.5 ? "#ffd15a" : "#ff8a3c"), 0, -0.4, azar(0.16, 0.34)); o.userData = { x: azar(-3.4, 3.4) * k, y: azar(1.4, 5) * k }; return o; });
   m.mesa.paso(720, (t) => {
     const q = 1 - (1 - t) ** 3; an.scale.set(1 + q * 6.5 * k, (1 + q * 6.5 * k) * 0.36, 1); an.material.opacity = 1 - t; br.material.opacity = (1 - t) ** 3;
@@ -204,7 +234,7 @@ export function golpeDado(m, k = 1) {
   });
 }
 /** Rayos fijos del dado, detrás de la nube. */
-export function rayosDado(m) { const o = new Sprite(luz(tex(m, "rayos"), "#ffd76a", 0)); o.material.depthTest = false; o.renderOrder = 6; o.scale.setScalar(6); return o; }
+export function rayosDado(m) { const o = new Sprite(oroVivo(tex(m, "rayos"), 0)); o.material.depthTest = false; o.renderOrder = 6; o.scale.setScalar(6); return o; }
 /** Una brasa que el dado deja al volar. */
 export function brasa(m, y, e) {
   const o = new Sprite(luz(m.tHalo, Math.random() < 0.5 ? "#ffb13c" : "#ffe08a")); o.material.depthTest = false; o.renderOrder = 7; const x = azar(-0.35, 0.35) * e, v = azar(-0.5, 0.5); o.position.set(x, y, -0.1); m.gDado.add(o);

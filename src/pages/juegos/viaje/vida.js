@@ -1,6 +1,6 @@
 // v37 · Viaje del Rey Mono · lo que hace que la montaña esté viva: pétalos, hojas y luciérnagas en el aire, grullas, luces que se
 // encienden al anochecer, fuegos artificiales y los gestos de los personajes. Con «menos movimiento» nada de esto se mueve.
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DoubleSide, DynamicDrawUsage, Mesh, MeshBasicMaterial, Sprite, SpriteMaterial, SRGBColorSpace } from "three";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, DynamicDrawUsage, Mesh, MeshBasicMaterial, Sprite, SpriteMaterial, SRGBColorSpace } from "three";
 import { tex } from "./efectos.js";
 import { P, TAU } from "./montanaForma.js";
 
@@ -8,7 +8,7 @@ const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (t) => t *
 function lienzo(w, h, dibujar) { const c = document.createElement("canvas"); c.width = w; c.height = h; dibujar(c.getContext("2d"), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 
 /** Muchos cuadritos de cara a la cámara en un solo dibujado. La textura es una tira de `marcos` dibujos. */
-class Lote {
+export class Lote {
   constructor(mundo, map, n, { marcos = 1, aditivo } = {}) {
     this.n = n; this.marcos = marcos;
     const g = this.g = new BufferGeometry(), idx = [], nuevo = (k) => { const a = new BufferAttribute(new Float32Array(n * 4 * k), k); a.setUsage(DynamicDrawUsage); return a; };
@@ -123,6 +123,7 @@ export class Vida {
     for (const c of this.cohetes) {
       c.k += dt / 0.7; const y = c.y0 + (c.y - c.y0) * (1 - (1 - Math.min(1, c.k)) ** 2);
       if (c.k < 1) { this.chispas.push({ x: c.x + azar(-0.03, 0.03), y, z: c.z, vx: 0, vy: -0.4, vz: 0, k: 0, vida: 0.45, col: [1, 0.85, 0.5], e: 0.22 * esc }); continue; }
+      this.m.fondo.fogonazo(new Color(...c.col), 0.16);
       const n = this.m.movil ? 54 : 96, otro = FUEGOS[Math.floor(Math.random() * FUEGOS.length)];
       for (let i = 0; i < n; i++) { // bola, anillo o palmera
         const an = (i / n) * TAU, el = Math.acos(azar(-1, 1)), v = (c.tipo === 1 ? 4.6 : i % 4 ? azar(3.8, 4.8) : azar(1.6, 3)) * esc, h = c.tipo === 1 ? Math.cos(an) : Math.sin(el) * Math.cos(an * 7), u = c.tipo === 1 ? Math.sin(an) : Math.cos(el);

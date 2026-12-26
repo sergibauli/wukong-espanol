@@ -72,9 +72,14 @@ function manto(n, m, fn) {
   return g;
 }
 
+// Inscripciones talladas en el acantilado (摩崖石刻): casilla, medio ancho en pasos, texto. La roca se alisa debajo.
+const TALLAS = [[5.6, 1.35, "花果山"], [13.6, 1.75, "平步青云"], [22.4, 1.75, "天道酬勤"]], TY = [1.72, 2.72];
+const tallada = (s, m = 0) => TALLAS.some(([c, a]) => Math.abs(s - c) < a + m);
+function liso(s, sobre) { let k = 0; for (const [c, a] of TALLAS) k = Math.max(k, suave(Math.min(1, Math.max(0, (a + 0.45 - Math.abs(s - c)) / 0.4)))); return k * suave(Math.min(1, Math.max(0, (sobre - TY[0] + 0.4) / 0.35))) * suave(Math.min(1, Math.max(0, (TY[1] + 0.4 - sobre) / 0.35))); }
+
 function paredDe(g, v) {
   const a = [radioDe(g) - ANCHO, altoDe(g)], arriba = g + TAU <= GFIN ? [radioDe(g + TAU) + ANCHO, altoDe(g + TAU)] : [CIMA.r - 0.08, CIMA.y - 0.09];
-  const y = mezcla(a[1], arriba[1], v), r = mezcla(a[0], arriba[0], v ** 1.35), q = roca(FI0 + g, y);
+  const y = mezcla(a[1], arriba[1], v), r = mezcla(a[0], arriba[0], v ** 1.35), q = mezcla(roca(FI0 + g, y), 0.6, liso(pasoDe(g), y - a[1]) * 0.93);
   return { r: r + (q - 0.55) * (q > 0.55 ? 0.35 : 1.7) * Math.sin(Math.PI * Math.min(1, v * 1.04)) ** 0.7, y, q };
 }
 /** Radio de la pared a la altura `sobre` por encima de la casilla s. */
@@ -161,6 +166,14 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     const g = u * TAU, y1 = altoDe(g), y = mezcla(-0.1, y1 - 0.02, v), q = roca(FI0 + g, y), k = Math.sin(Math.PI * v) ** 0.7 * Math.min(1, y1 * 0.7);
     return { p: P(FI0 + g, radioDe(g) + ANCHO + (y1 - y) * 0.135 + (q - 0.55) * 0.6 * k, y), c: tonoRoca(y1 < 1.2 ? 0.5 : v, q).clone(), u: [(g / TAU) * 4, y * 0.27] };
   }), mRoca);
+  // Inscripciones: hundidas en la piedra, pintadas de bermellón y perfiladas de oro
+  const letras = textura(1024, 1024, (x, w) => {
+    const z = azar(17), f = w / 4; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; x.font = `700 ${f * 0.8}px STKaiti, KaiTi, 'Kaiti SC', 'Noto Serif SC', serif`;
+    TALLAS.forEach(([, , t], i) => [...t].forEach((c, k) => { const a = ((k + 0.5) / t.length) * w, b = (i + 0.53) * f; x.save(); x.translate(a, b); x.scale(t.length === 4 ? 1.1 : 1.25, 1); x.lineWidth = 20; x.strokeStyle = "rgba(38,18,8,.6)"; x.strokeText(c, -3, -5); x.lineWidth = 11; x.strokeStyle = "#ffd77a"; x.strokeText(c, 0, 0); x.fillStyle = "#c0172b"; x.fillText(c, 0, 0); x.restore(); }));
+    x.globalCompositeOperation = "destination-out"; for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(0,0,0,${z() * 0.5})`; x.fillRect(z() * w, z() * w, 1 + z() * 4, 2 + z() * 14); } // desgaste
+  });
+  const mTalla = new MeshStandardMaterial({ map: letras, emissive: "#ffb060", emissiveMap: letras, emissiveIntensity: 0.1, transparent: true, depthWrite: false, roughness: 0.6, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  TALLAS.forEach(([s, a], i) => pon(manto(40, 10, (u, v) => { const p = s - a + u * a * 2, q = sitio(p), sobre = mezcla(TY[0], TY[1], v); return { p: P(q.fi, pared(p, sobre) + 0.05, q.y + sobre), c: blanco, u: [u, 1 - (i + 1 - v) / 4] }; }), mTalla, false));
   // Sendero: losas de piedra con hierba en los bordes
   const piedra = textura(256, 256, (x, w, h) => {
     x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
@@ -226,8 +239,8 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const LUGAR = { pagoda: ["pagoda", 1.55], laberinto: ["cueva", 1.5], melocoton: ["cerezo", 1.95], nube: ["nube", 0.62] };
   for (const [k, e] of Object.entries(ESPECIALES)) { const l = LUGAR[e.tipo], q = sitio(+k), bajo = +k > 35 ? 0.66 : 1; if (l && e.tipo !== "nube" && e.tipo !== "melocoton") lumbres.push([P(q.fi, q.r - 0.3, q.y + 0.5, new Vector3()), 1.7, e.tipo === "laberinto" ? "#ffb45a" : "#8dffd0"]); if (l) planta(l[0], q.fi, q.r - (e.tipo === "nube" ? 0.45 : 0.62), q.y + (e.tipo === "nube" ? 0.12 : -0.04), l[1] * bajo, e.tipo === "melocoton" ? { espejo: false } : { mece: 0, espejo: false, brilla: e.tipo !== "nube" }); }
   const techo = (s) => { const g = giroDe(s); return (g + TAU <= GFIN ? altoDe(g + TAU) : CIMA.y) - altoDe(g); }; // hueco hasta el sendero de arriba
-  for (let i = 0; i < 38; i++) if (!ESPECIALES[i] && i % 2 && techo(i) > 1.7) { const q = sitio(i + 0.45); planta(i < 12 ? uno(["pino1", "pino2", "bambu", "cerezo2"]) : i < 26 ? uno(["pino1", "pino2", "pino3"]) : uno(["pino2", "pino3", "naranjo"]), q.fi, q.r - 0.66, q.y - 0.06, 1.15 + r() * 0.6); }
-  for (let i = 0; i < 34; i++) { const s = 1.7 + i * 0.95, hueco = techo(s) - 2.9, sobre = 1.7 + r() * hueco, q = sitio(s); if (hueco < 0.2) continue; planta(uno(["pino1", "pino2", "pino3"]), q.fi, pared(s, sobre) + 0.05, q.y + sobre, 0.7 + r() * 0.6); } // pinos agarrados a la pared
+  for (let i = 0; i < 38; i++) if (!ESPECIALES[i] && i % 2 && techo(i) > 1.7 && !tallada(i + 0.45)) { const q = sitio(i + 0.45); planta(i < 12 ? uno(["pino1", "pino2", "bambu", "cerezo2"]) : i < 26 ? uno(["pino1", "pino2", "pino3"]) : uno(["pino2", "pino3", "naranjo"]), q.fi, q.r - 0.66, q.y - 0.06, 1.15 + r() * 0.6); }
+  for (let i = 0; i < 34; i++) { const s = 1.7 + i * 0.95, hueco = techo(s) - 2.9, sobre = 1.7 + r() * hueco, q = sitio(s); if (hueco < 0.2) continue; const n = uno(["pino1", "pino2", "pino3"]), alto = 0.7 + r() * 0.6; if (!tallada(s, 0.5)) planta(n, q.fi, pared(s, sobre) + 0.05, q.y + sobre, alto); } // pinos agarrados a la pared
   for (let i = 0; i < 46; i++) { const a = FI0 + 0.75 + r() * (TAU - 1.3), R = 7.3 + r() * 1.25; planta(uno(["cerezo", "cerezo2", "pino1", "pino2", "bambu", "cerezo"]), a, Math.min(R, orilla(a) - 0.2), -0.06, 1.3 + r() * 1.1, { aparta: true }); }
   for (const [a, R, s] of [[-0.5, 7.5, 2.5], [-0.82, 8, 2]]) planta("cerezo", FI0 + a, R, -0.06, s, { aparta: true });
   // Pétalos caídos en el prado y en el sendero
@@ -257,5 +270,5 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     x.globalCompositeOperation = "destination-in"; const o = x.createLinearGradient(0, 0, w, 0); o.addColorStop(0, "transparent"); o.addColorStop(0.18, "#000"); o.addColorStop(0.82, "#000"); o.addColorStop(1, "transparent"); x.fillStyle = o; x.fillRect(0, 0, w, h);
   }, { repetir: 1 });
   const cascada = pon(manto(6, 16, (u, v) => { const g = (u - 0.5) * 0.2 + 0.0001, a = Math.max(0, g), q = paredDe(a, v); return { p: P(FI0 + g, Math.max(q.r + 0.16, mezcla(5.75, 5, v)), q.y), c: blanco, u: [u, v] }; }), new MeshStandardMaterial({ map: agua, transparent: true, depthWrite: false, side: DoubleSide, emissive: "#9fd8ff", emissiveMap: agua, emissiveIntensity: 0.5, roughness: 0.3 }), false);
-  return { estampas, lumbres, mapaRoca, cascada: agua, mFarol, mallaCascada: cascada };
+  return { estampas, lumbres, mapaRoca, cascada: agua, mFarol, mTalla, mallaCascada: cascada };
 }
