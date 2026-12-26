@@ -60,8 +60,6 @@
   opacity: .12; transition: opacity 1.8s ease .5s;
 }
 .abierta .mk34-haz { opacity: .72; }
-.cambia .mk34-haz { transition: opacity .6s ease; }
-.mk34-puerta[data-mundo] .mk34-haz { background: linear-gradient(180deg, var(--haz), transparent 92%); }
 .mk34-puerta[data-mundo="aprende"] { --haz: rgba(214, 240, 170, .62); --aire: rgba(40, 110, 60, .34); }
 .mk34-puerta[data-mundo="juega"] { --haz: rgba(255, 158, 120, .62); --aire: rgba(72, 28, 120, .5); }
 .mk34-puerta[data-mundo="escucha"] { --haz: rgba(206, 232, 238, .6); --aire: rgba(24, 80, 110, .42); }
@@ -77,12 +75,6 @@
 .mk34-vista-lienzo > picture { position: static; }
 .mk34-vista-pintura { width: calc(var(--p) * 2560); left: calc(var(--p) * -760); top: calc(var(--p) * -370); filter: contrast(1.1) saturate(1.22); }
 @media (max-aspect-ratio: 1/1) { .mk34-vista-pintura { width: calc(var(--p) * 1280); left: calc(var(--p) * -580); } }
-/* Pintura de un nivel: --w ancho y (--fx, --fy) punto que cae en el eje; con «m», en vertical */
-.mk34-vista-nivel { position: absolute; max-width: none; width: calc(var(--p) * var(--w)); transform: translate(calc(var(--fx) * -100%), calc(var(--fy) * -100%)); left: 0; top: 0; }
-@media (max-aspect-ratio: 1/1) { .mk34-vista-nivel { width: calc(var(--p) * var(--wm)); transform: translate(calc(var(--fxm) * -100%), calc(var(--fym) * -100%)); } }
-.mk34-puerta[data-mundo] :is(.mk34-vista-sol, .mk34-vista-rayos) { display: none; }
-.mk34-puerta[data-mundo]:not([data-mundo="escucha"]) .mk34-grullas { display: none; }
-.mk34-puerta[data-mundo] .mk34-vista-nube { opacity: .35; }
 .mk34-vista-rayos {
   left: calc(var(--u) * -260); top: calc(var(--u) * -260); width: calc(var(--u) * 520); height: calc(var(--u) * 520); mix-blend-mode: soft-light;
   background: repeating-conic-gradient(rgba(255, 244, 206, .85) 0 4deg, transparent 9deg 17deg, rgba(255, 244, 206, .5) 21deg 23deg, transparent 27deg 36deg);
@@ -121,8 +113,6 @@
 .mk34-hoja.der img { scale: -1 1; }
 .mk34-hoja.izq { left: calc(var(--u) * -129); transform-origin: 0 50%; }
 .mk34-hoja.der { left: calc(var(--u) * 4); transform-origin: 100% 50%; }
-.cambia .mk34-hoja { transition: transform .55s cubic-bezier(.6, .02, .5, 1); }
-.cambia.abierta .mk34-hoja { transition: transform 1.15s cubic-bezier(.3, .1, .2, 1); }
 .abierta .mk34-hoja.izq { transform: rotateY(68deg); }
 .abierta .mk34-hoja.der { transform: rotateY(-68deg); }
 /* La luz del paisaje entra por el canto libre y el quicio queda en sombra */

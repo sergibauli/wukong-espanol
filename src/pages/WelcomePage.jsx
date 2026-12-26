@@ -3,7 +3,7 @@ import { cadaRato } from "../lib/latido.js";
 import { Navigate, useNavigate } from "react-router";
 import { useAppAuth } from "../lib/auth.jsx";
 import { SelectorIdioma } from "../components/ui/SelectorIdioma.jsx";
-import { EscenaPuerta, precargarAcceso } from "../components/portada/EscenaPuerta.jsx";
+import { precargarAcceso } from "../components/portada/EscenaPuerta.jsx";
 import { MundoHondo, mundoDeLaHora } from "../components/portada/MundoHondo.jsx";
 import { mundoHondo } from "../components/portada/mundoHondo.js";
 import { MUNDOS } from "../components/portada/mundosPuerta.js";
@@ -13,8 +13,8 @@ import "../../packages/imperial/src/tokens.css"; // tipografías (--im-font-*)
 import "../styles/v21-wukong.css";
 import "../styles/v34-marco-portada.css";
 
-// Portada pública, de una sola pantalla. La puerta celestial se abre, la cámara la cruza y quedamos dentro del mundo: cuatro
-// paisajes con profundidad (aprender, escuchar, hablar, jugar). Al entrar, el formulario (#/sign-in) aparece en ese mismo paisaje.
+// Portada pública, de una sola pantalla. Se sale de entre las nubes y aparece el reino del cielo: cuatro islas (aprender, escuchar,
+// hablar, jugar), cada una a su hora del día; al elegir otra, la cámara vuela hasta ella detrás del Rey Mono. Al entrar, el formulario (#/sign-in) aparece en ese mismo paisaje.
 // No hay registro libre: las cuentas las da la academia.
 
 const DENTRO = [
@@ -25,18 +25,7 @@ const DENTRO = [
 ];
 const CLAVES = Object.keys(MUNDOS);
 
-const PASEO = 9000; // ms que se queda cada mundo mientras no se toca nada
-const YA_VISTA = "wk_puerta"; // la apertura se ve una vez por visita
-
-function verPuerta() {
-  try {
-    if (prefiereQuietud() || navigator.connection?.saveData || sessionStorage.getItem(YA_VISTA)) return false;
-    sessionStorage.setItem(YA_VISTA, "1");
-    return Boolean(mundoHondo());
-  } catch {
-    return false;
-  }
-}
+const PASEO = 10000; // ms que se queda cada mundo mientras no se toca nada
 
 // Marca grande: «Wukong» en oro, el bastón que se despliega y el sello 悟空
 function MarcaWukong() {
@@ -116,39 +105,22 @@ const HojaCuenta = React.forwardRef(function HojaCuenta(_, ref) {
 export default function WelcomePage() {
   const { isAuthenticated, isLoading } = useAppAuth();
   const navegar = useNavigate();
-  const refPuerta = React.useRef(null);
   const refHoja = React.useRef(null);
   const [mundo, setMundo] = React.useState(() => mundoDeLaHora());
   const [paseo, setPaseo] = React.useState(() => !prefiereQuietud() && !navigator.connection?.saveData);
-  const [puerta, setPuerta] = React.useState(verPuerta); // true → "fuera" (se desvanece) → false
   const redirige = !isLoading && isAuthenticated;
   useClaseHtml("pc-html", !redirige);
 
-  const pasar = React.useCallback(() => {
-    setPuerta((p) => p && "fuera");
-    setTimeout(() => setPuerta(false), 700);
-  }, []);
-  // Con red lenta no se espera a la puerta: a los 4 s se entra sin ella
-  React.useEffect(() => {
-    if (puerta !== true) return;
-    const reloj = setTimeout(pasar, 4000);
-    return () => clearTimeout(reloj);
-  }, [puerta, pasar]);
-  const alAbrir = () => setTimeout(() => refPuerta.current?.cruzar().then(pasar), 1300);
-
   // Hasta que se toca algo, los mundos van pasando
   React.useEffect(() => {
-    if (!paseo || puerta || redirige) return;
+    if (!paseo || redirige) return;
     const reloj = setTimeout(() => setMundo((m) => CLAVES[(CLAVES.indexOf(m) + 1) % CLAVES.length]), PASEO);
     return () => clearTimeout(reloj);
-  }, [paseo, puerta, redirige, mundo]);
+  }, [paseo, redirige, mundo]);
 
   if (redirige) return <Navigate to="/ruta" replace />;
 
-  const parar = () => {
-    setPaseo(false);
-    if (puerta === true) pasar();
-  };
+  const parar = () => setPaseo(false);
   const entrar = () => {
     precargarAcceso();
     navegar("/sign-in", { state: { cruce: true, mundo } });
@@ -158,11 +130,6 @@ export default function WelcomePage() {
   return (
     <main className="pc">
       <MundoHondo mundo={mundo} vista="portada" />
-      {puerta && (
-        <div className={`pc-puerta ${puerta}`}>
-          <EscenaPuerta ref={refPuerta} mundo={mundo} alAbrir={alAbrir} />
-        </div>
-      )}
       <div className="pc-capa">
         <header className="pc-cabecera">
           <MarcaWukong />
@@ -196,7 +163,7 @@ export default function WelcomePage() {
           </div>
         </div>
 
-        <div className={`pc-mundos ${paseo && !puerta ? "paseo" : ""}`} style={{ "--paseo": `${PASEO}ms` }} role="group" aria-label="Elige un mundo · 选择一个世界">
+        <div className={`pc-mundos ${paseo ? "paseo" : ""}`} style={{ "--paseo": `${PASEO}ms` }} role="group" aria-label="Elige un mundo · 选择一个世界">
           {CLAVES.map((clave) => (
             <button
               key={clave}
@@ -206,9 +173,12 @@ export default function WelcomePage() {
               onPointerEnter={(e) => e.pointerType === "mouse" && mundoHondo()?.preparar(clave)?.catch(() => {})}
               onClick={() => { parar(); setMundo(clave); }}
             >
-              <i aria-hidden="true" />
-              {MUNDOS[clave].es}
-              <span lang="zh-Hans">{MUNDOS[clave].zh}</span>
+              <span className="pc-vineta" aria-hidden="true">
+                <img src={`./theme/reino/${clave}-mini.webp`} alt="" width="96" height="96" draggable="false" />
+                <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47.5" pathLength="100" /></svg>
+              </span>
+              <b>{MUNDOS[clave].es}</b>
+              <small lang="zh-Hans">{MUNDOS[clave].zh}</small>
             </button>
           ))}
         </div>

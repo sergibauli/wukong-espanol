@@ -1,12 +1,11 @@
 import * as React from "react";
 import { prefiereQuietud } from "./vida.js";
-import { MUNDOS, fuentes } from "./mundosPuerta.js";
 import "../../styles/v34-marco-puerta.css";
 
 // La puerta celestial en relieve: capas recortadas de la pintura (mundo al otro lado, hojas de laca, puerta, suelo,
 // Rey Mono y nubes) colocadas a distinta profundidad en CSS 3D. Al llamar a cruzar(), la cámara avanza y atraviesa
-// el arco. «mundo» (clave de MUNDOS) es la pintura que se ve por el arco. Se usa como apertura de la portada y en #/login.
-// Sin JS de terceros ni WebGL: ~220 KB en escritorio y ~140 KB en el móvil, más la pintura de cada nivel que se elige.
+// el arco. Es el fondo de #/login.
+// Sin JS de terceros ni WebGL: ~220 KB en escritorio y ~140 KB en el móvil.
 //
 // Todo se mide en «u»: 1 u = 1 px de la pintura original (1280×720). El eje de la cámara pasa por el centro del arco.
 const FOCO = 1400; // distancia de la cámara a la puerta, en u
@@ -76,25 +75,18 @@ function Hoja({ lado }) {
 }
 
 // La pintura del otro lado, según la pantalla
-function Pintura({ mundo, ...img }) {
-  const f = fuentes(mundo);
+function Pintura(img) {
   return (
     <picture>
-      <source media={f.media} srcSet={f.vertical} />
-      <img src={f.apaisada} alt="" draggable="false" {...img} />
+      <source media="(max-aspect-ratio: 1/1)" srcSet={`${RUTA}mundo-m.webp`} />
+      <img src={`${RUTA}mundo.webp`} alt="" draggable="false" {...img} />
     </picture>
   );
 }
 
-// Tamaño y encuadre de la pintura de un nivel dentro del arco
-function medidas(mundo) {
-  const { pc, movil } = MUNDOS[mundo];
-  return { "--w": pc.ancho, "--fx": pc.foco[0], "--fy": pc.foco[1], "--wm": movil.ancho, "--fxm": movil.foco[0], "--fym": movil.foco[1] };
-}
-
 // alAvanzar(a): 0 en reposo → 1 con la puerta ya atravesada. ref.cruzar(): promesa que se cumple al acabar el cruce;
 // alAbrir(): las hojas empiezan a abrirse. Si la escena no ha cargado o el alumno prefiere quietud, se cumple al momento.
-export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "", alAvanzar, alAbrir }, ref) {
+export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ alAvanzar, alAbrir }, ref) {
   const refEscena = React.useRef(null);
   const refCamara = React.useRef(null);
   const refLuz = React.useRef(null);
@@ -215,12 +207,12 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "",
   }), [pintar]);
 
   return (
-    <div ref={refEscena} className={`mk34-puerta ${lista ? "lista" : ""} ${lista ? "abierta" : ""} ${mundo ? "cambia" : ""}`} data-mundo={mundo || undefined} aria-hidden="true">
+    <div ref={refEscena} className={`mk34-puerta ${lista ? "lista" : ""} ${lista ? "abierta" : ""}`} aria-hidden="true">
       <div className="mk34-lente">
         <div ref={refCamara} className="mk34-camara">
           <Capa z={-2400} clase="mk34-mundo">
             <i className="mk34-mundo-cielo" />
-            <Pintura mundo="" data-clave="" />
+            <Pintura data-clave="" />
             <i className="mk34-sol" />
           </Capa>
           <Capa z={-420} clase="mk34-nubes-tras">
@@ -230,7 +222,7 @@ export const EscenaPuerta = React.forwardRef(function EscenaPuerta({ mundo = "",
           <Capa z={Z_VISTA} clase="mk34-vista">
             <span className="mk34-vista-hueco">
               <span ref={refVista} className="mk34-vista-lienzo" style={{ transform: encuadre(0, 0, 0, 0) }}>
-                {mundo ? <Pintura mundo={mundo} className="mk34-vista-nivel" style={medidas(mundo)} /> : <Pintura mundo="" className="mk34-vista-pintura" />}
+                <Pintura className="mk34-vista-pintura" />
                 <i className="mk34-vista-rayos" />
                 <i className="mk34-vista-sol" />
                 <Grullas />
