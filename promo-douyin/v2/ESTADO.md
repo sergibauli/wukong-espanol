@@ -57,3 +57,8 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - Zona de juegos nueva lista en `claude/zona-juegos-espectacular` (2b007714), SIN publicar: el usuario decide en la otra sesión. Cuando esté en main, regrabar el clip `juegos` (128,4–138,2 s); `herramientas/hub_alta.cjs` apunta a la pantalla antigua.
 - Portadas y escenarios que esa rama borra: copiados a `v2/arte/portadas` y `v2/arte/escenarios`.
 - Sopa y parejas definitivas montadas. Viaje y lago corregidos (recalcular 36–42, 168–172, 184–188). En curso: `ruta` (agente UNO), `pron`, `examen`, `examen2` (agente DOS), torre de noche en la nube.
+
+## 26-12, 09:45 UTC
+- Usuario: la portada salía dos veces (7,8 y 12 s), cosas encimadas, y todo «mucho más espectacular».
+- Revisión 4 en `../REVISION-4.md`. En curso: agente UNO (7–42 s y encimados hasta 62,8), agente TRES (168–213,2 s), agente VALLE (pron, pron2, teatro, entrada de examen). Hasta que informen NO recalcular esos tramos.
+- Después: recalcular 6–62, 62–68, 78–94, 110–114, 168–214; torre nueva; revisor otra vez; montaje.
