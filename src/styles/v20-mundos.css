@@ -84,16 +84,6 @@
   background: linear-gradient(180deg, #fffdf4, #efe3c2); box-shadow: 0 4px 0 #0f7a58, 0 5px 0 #c9b98a, 0 10px 14px rgba(0, 0, 0, 0.4); rotate: var(--r); animation: v20-flota 2.8s ease-in-out infinite; animation-delay: var(--d); }
 .esc-confeti { position: absolute; left: var(--x); top: -8px; width: 6px; height: 10px; border-radius: 2px; background: hsl(var(--h) 90% 62%); animation: v20-confeti 2.6s linear infinite; animation-delay: var(--d); }
 
-/* —— 4 · DELE oficial: laca negra y oro, palacio y el sello 合格 que cae —— */
-  --titulo: #ffd76a; --sub: #f2c14e; --texto: #f3e3c0; --funde: #1a120b; --med: radial-gradient(circle at 35% 30%, #fff3c4, #f2c14e 50%, #8a5a0a); --med-borde: #1a120b; }
-.esc-rayos { position: absolute; left: 50%; top: 60%; width: 180%; aspect-ratio: 1; translate: -50% -50%; opacity: 0.4;
-  background: repeating-conic-gradient(rgba(242, 193, 78, 0.55) 0 5deg, transparent 5deg 18deg); -webkit-mask-image: radial-gradient(closest-side, #000, transparent); mask-image: radial-gradient(closest-side, #000, transparent); animation: v20-gira 24s linear infinite; }
-.esc-sello { position: absolute; right: 9%; top: 14%; width: 64px; height: 64px; display: grid; place-content: center; text-align: center; border-radius: 8px; color: #fff3c4; border: 3px double #fff3c4;
-  background: radial-gradient(circle at 30% 30%, #e8364c, #b3152f 60%, #7a0a1a); box-shadow: 0 0 0 3px #b3152f, 0 6px 14px rgba(0, 0, 0, 0.6); rotate: 10deg; opacity: 0; animation: v20-sello 3.2s cubic-bezier(0.5, 0, 0.6, 1.4) infinite; }
-.esc-sello b { font: 700 21px/1 STKaiti, KaiTi, serif; letter-spacing: 0.05em; }
-.esc-sello small { font: 800 9px/1.3 var(--im-font-ui, sans-serif); letter-spacing: 0.25em; }
-.esc-onda { position: absolute; right: calc(9% + 32px); top: calc(14% + 32px); width: 10px; height: 10px; margin: -5px; border-radius: 50%; border: 2px solid #f2c14e; opacity: 0; animation: v20-onda 3.2s ease-out infinite; }
-
 /* —— 5 · Pronunciación: índigo, ondas de sonido y ecualizador —— */
 .pc-carta--pronunciacion { --fondo: radial-gradient(110% 70% at 50% 0%, #5f7cff, transparent 60%), linear-gradient(180deg, #2a3aa0, #0b1140); --borde: #9fd8ff; --canto: #050a2a;
   --titulo: #fffbe9; --sub: #a9e6ff; --texto: #e3ebff; --funde: #1c2878; --med: radial-gradient(circle at 35% 30%, #c8f2ff, #3ec3f0 50%, #1757b8); --med-borde: #fff3c4; }
@@ -139,8 +129,6 @@
 @keyframes v20-letra { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px) scale(1.2); } }
 @keyframes v20-flota { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(6deg); } }
 @keyframes v20-confeti { from { transform: translateY(0) rotate(0); } to { transform: translateY(150px) rotate(540deg); } }
-@keyframes v20-sello { 0%, 18% { opacity: 0; transform: scale(2.6) rotate(-14deg); } 30% { opacity: 1; transform: scale(0.92) rotate(0); } 36% { transform: scale(1.04); } 42%, 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
-@keyframes v20-onda { 0%, 28% { opacity: 0; transform: scale(1); } 30% { opacity: 1; } 60%, 100% { opacity: 0; transform: scale(12); } }
 @keyframes v20-eco { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(4.5); } }
 @keyframes v20-barra { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
 @keyframes v20-ola { to { transform: translateX(-50%); } }
@@ -157,6 +145,6 @@
 @media (prefers-reduced-motion: reduce) {
   .pc-anillo-vuelo, .pc-anillo-halo, .pc-carta, .pc-carta::after, .pc-carta-destello, .pc-carta-medallon, .pc-carta-medallon::before, .pc-carta-escena * { animation: none !important; }
   .pc-anillo-giro { transition: none; }
-  .esc-sello, .esc-burbuja.izq, .esc-burbuja.der, .esc-letra { opacity: 1; }
+  .esc-burbuja.izq, .esc-burbuja.der, .esc-letra { opacity: 1; }
   .esc-burbuja.escribe { display: none; }
 }
