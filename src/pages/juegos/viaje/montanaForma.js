@@ -47,6 +47,7 @@ function ruido(x, y, per) {
   const i = Math.floor(x), j = Math.floor(y), a = suave(x - i), b = suave(y - j), m = (n) => ((n % per) + per) % per;
   return mezcla(mezcla(azarFijo(m(i), j), azarFijo(m(i + 1), j), a), mezcla(azarFijo(m(i), j + 1), azarFijo(m(i + 1), j + 1), a), b);
 }
+const liso01 = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 /** Relieve del peñón (0–1): los bloques tallados de piedra.js. */
 const roca = (fi, y) => relieve((fi - FI0) / TAU, y);
 const TONOS = { musgo: new Color("#86b452"), hierba: new Color("#9ccb62"), prado: new Color("#5e9f48"), losa: new Color("#f3e2b6"), canto: new Color("#cdbd8c") };
@@ -187,7 +188,7 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const nr = movil ? 460 : 700;
   pon(manto(nr, movil ? 24 : 32, (u, v) => { const g = u * GFIN, q = paredDe(g, v); return { p: P(FI0 + g, q.r, q.y), c: tonoRoca(v, q.q).clone(), u: uvPiedra(g / TAU, q.y), w: pasoDe(g) + (q.q - 0.5) * 0.8 }; }), mRoca);
   pon(manto(nr >> 1, 22, (u, v) => {
-    const g = u * TAU, y1 = altoDe(g), y = mezcla(-0.1, y1 - 0.02, v), q = roca(FI0 + g, y), k = Math.sin(Math.PI * v) ** 0.7 * Math.min(1, y1 * 0.7);
+    const g = u * TAU, y1 = altoDe(g), y = mezcla(-0.1, y1 - 0.02, v), q = roca(FI0 + g, y), k = Math.sin(Math.PI * v) ** 0.7 * Math.min(1, y1 * 0.7) * liso01((y1 - y - 0.24) / 0.7); // bajo la cornisa la roca se retira: la greca queda siempre limpia
     return { p: P(FI0 + g, radioDe(g) + ANCHO + (y1 - y) * 0.135 + (q - 0.5) * 0.7 * k, y), c: tonoRoca(y1 < 1.2 ? 0.5 : v, q).clone(), u: uvPiedra(g / TAU, y), w: 2 };
   }), mRoca);
   // Inscripciones: hundidas en la piedra, pintadas de bermellón y perfiladas de oro

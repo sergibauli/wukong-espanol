@@ -27,12 +27,14 @@ function calcula() {
   }
   return (mapa = { alto, px });
 }
+// Arriba la torre se estrecha y la pared se tumba: allí los bloques se acortan para no estirarse como tejas
+const cota = (y) => y + Math.max(0, y - 9.6) * 1.7;
 /** Relieve (0–1) en vueltas y altura: el mismo que se ve sombreado. */
 export function relieve(vueltas, y) {
-  const { alto } = calcula(), x = mod(vueltas * VUELTAS, 1) * W, z = mod(y / ALTO, 1) * H, i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, p = (m, n) => alto[(n % H) * W + (m % W)];
+  const { alto } = calcula(), x = mod(vueltas * VUELTAS, 1) * W, z = mod(cota(y) / ALTO, 1) * H, i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, p = (m, n) => alto[(n % H) * W + (m % W)];
   return (p(i, j) * (1 - a) + p(i + 1, j) * a) * (1 - b) + (p(i, j + 1) * (1 - a) + p(i + 1, j + 1) * a) * b;
 }
-export const uvPiedra = (vueltas, y) => [vueltas * VUELTAS, y / ALTO];
+export const uvPiedra = (vueltas, y) => [vueltas * VUELTAS, cota(y) / ALTO];
 
 /** Ruido suave en GLSL y el color de la lava según su calor (0 costra … 1 blanco dorado). */
 export const GLSL_LAVA = `
@@ -46,11 +48,19 @@ export function materialPiedra(brisa) {
   m.onBeforeCompile = (s) => {
     s.uniforms.brisa = brisa;
     s.vertexShader = `attribute float aW; varying float vW; varying vec3 vRo;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vRo = position; vW = aW;")}`;
+    // Relieve en tres escalas: bloque, desconchado y grano. El grano se apaga de lejos para que no chispee
+    const relieveFino = `uniform sampler2D bumpMap; uniform float bumpScale;
+      float hP(vec2 q, float cerca){ return texture2D(bumpMap, q).x + cerca * (.085 * texture2D(bumpMap, q * 5.3 + .37).x + .05 * texture2D(bumpMap, q.yx * vec2(13.7, 23.) + .11).x); }
+      vec2 dHdxy_fwd(){ vec2 a = dFdx(vBumpMapUv), b = dFdy(vBumpMapUv); float cerca = 1. - smoothstep(.0012, .006, max(length(a), length(b))), h = hP(vBumpMapUv, cerca); return bumpScale * vec2(hP(vBumpMapUv + a, cerca) - h, hP(vBumpMapUv + b, cerca) - h); }
+      vec3 perturbNormalArb(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDirection){ vec3 vSigmaX = normalize(dFdx(surf_pos.xyz)), vSigmaY = normalize(dFdy(surf_pos.xyz)), vN = surf_norm, R1 = cross(vSigmaY, vN), R2 = cross(vN, vSigmaX); float fDet = dot(vSigmaX, R1) * faceDirection; vec3 vGrad = sign(fDet) * (dHdxy.x * R1 + dHdxy.y * R2); return normalize(abs(fDet) * surf_norm - vGrad); }`;
+    s.fragmentShader = s.fragmentShader.replace("#include <bumpmap_pars_fragment>", relieveFino);
     s.fragmentShader = `varying vec3 vRo; varying float vW; uniform float brisa; vec4 pT; vec4 zM;\n${GLSL_LAVA}\n${s.fragmentShader
       .replace("#include <map_fragment>", `
       pT = texture2D(map, vMapUv); zM.y = smoothstep(14.2, 15., vW) * (1. - smoothstep(29.2, 30., vW)); zM.z = smoothstep(29.2, 30., vW) * (1. - smoothstep(44.2, 45., vW)); zM.w = smoothstep(44.2, 45., vW); zM.x = max(0., 1. - zM.y - zM.z - zM.w);
       vec3 cara = zM.x * vec3(.70, .455, .285) + zM.y * vec3(.10, .33, .36) + zM.z * vec3(.42, .115, .07) + zM.w * vec3(.33, .24, .56), hueco = zM.x * vec3(.30, .14, .13) + zM.y * vec3(.02, .09, .15) + zM.z * vec3(.12, .02, .03) + zM.w * vec3(.10, .05, .24), luzC = zM.x * vec3(1., .74, .47) + zM.y * vec3(.24, .58, .55) + zM.z * vec3(.66, .24, .12) + zM.w * vec3(.58, .47, .84);
-      diffuseColor.rgb = mix(hueco, mix(cara, luzC, smoothstep(.45, .95, pT.b) * .55), smoothstep(.05, .85, pT.g)) * (.86 + pT.r * .26);`)
+      diffuseColor.rgb = mix(hueco, mix(cara, luzC, smoothstep(.45, .95, pT.b) * .55), smoothstep(.05, .85, pT.g)) * (.86 + pT.r * .26);
+      vec4 fG = texture2D(map, vMapUv.yx * vec2(9.1, 15.3) + .21); float veta = vn(vec2(vMapUv.x * 9., vRo.y * 5.5 + pT.b * 6.)), mancha = vn(vMapUv * vec2(21., 12.));
+      diffuseColor.rgb *= (.90 + .20 * fG.r) * mix(.88, 1.10, veta) * mix(.90, 1.08, mancha);`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, .34, zM.y * .8 + zM.w * step(.8, pT.b) * .9);")
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
       vec3 nW = inverseTransformDirection(normal, viewMatrix); float repisa = smoothstep(.22, .62, nW.y) * smoothstep(.25, .8, pT.g);
