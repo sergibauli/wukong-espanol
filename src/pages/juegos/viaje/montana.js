@@ -488,7 +488,7 @@ export class Montana {
     await this.mesa.paso(900, (t) => { const s = Math.sin(Math.min(1, t * 1.6) * Math.PI); a.scale.setScalar(ea * (1 + ((this.mesa.w || 1) < (this.mesa.h || 1) ? 0.12 : 0.32) * suave(Math.min(1, t * 2)) + 0.12 * s)); a.position.y = ya + s * ea * 0.5; a.rotation.y = suave(Math.min(1, t * 1.5)) * TAU; b.scale.setScalar(eb * (1 - 0.38 * suave(t))); b.position.y = yb - suave(t) * eb * 0.35; b.rotation.z = suave(t) * -0.22; });
   }
   mostrarDado() {
-    const z = this.selloDado; this.dado.scale.setScalar(1); this.apagarPuntos(); this.faseDado = "espera"; this.nidoPx = null; this.duerme = 0; this.tirada.dragon.material.uniforms.tono.value = this.puesto === 1 ? 1 : 0; this.gDado.visible = true; this.sitioDado(); this.tirada.quieta(); Object.assign(z, { op: 0.95, abre: 0, onda: 0, v: 0.35, fin: null });
+    const z = this.selloDado; this.dado.scale.setScalar(1); this.apagarPuntos(); this.faseDado = "espera"; this.nidoPx = null; this.duerme = this.velando = 0; this.tirada.dragon.material.uniforms.tono.value = this.puesto === 1 ? 1 : 0; this.gDado.visible = true; this.sitioDado(); this.tirada.quieta(); Object.assign(z, { op: 0.95, abre: 0, onda: 0, v: 0.35, fin: null });
     this.mesa.paso(620, (t) => { const q = lim(t / 0.62, 0, 1), k = q < 1 ? 1 - Math.exp(-6 * q) * Math.cos(q * 9) : 1; z.abre = suave(t) * 1.12; this.gDado.scale.setScalar(Math.max(0.001, this.lado * k)); if (this.quieto) this.tirada.sellar(z.op, z.abre, 0, 0); });
   }
   apagarPuntos() { for (const o of this.ascuas) { o.visible = false; o.material.opacity = 0; } }
@@ -525,7 +525,7 @@ export class Montana {
       if (golpe) T.brillar(this.t, 0, -0.3, 11 * k6, { golpe, fuerza: 1.1 }); else T.brillar(this.t, x0, y, t < T0 ? 7.5 : 4.4 * e, { carga, rayos: aire * lim((t - T0) / 0.15, 0, 1) });
       if (nido) { // se forma mientras el dado sube, ruge con él en el anillo y se deshace al soltarlo
         const forma = (abrazado ? Math.max(this.duerme, lim(t / 0.1, 0, 1)) : suave(lim((t - 0.03) / 0.33, 0, 1))) * (1 - suave(lim((t - T1 - 0.015) / 0.1, 0, 1))), ruge = Math.sin(Math.PI * lim((t - R0) / (T1 - R0 + 0.01), 0, 1)) ** 0.7;
-        T.invocar(nido, forma, ruge, this.t, 0.5 * lim((t - T1) / 0.06, 0, 1), suave(lim((t - R0 + 0.04) / 0.07, 0, 1))); if (!rugido && t >= R0) { rugido = true; alGolpe?.(-2); this.sacudir(0.07, 700); }
+        T.invocar(nido, forma, ruge, this.t, 0.5 * lim((t - T1) / 0.06, 0, 1), suave(lim((t - R0 + 0.04) / 0.07, 0, 1)), abrazado ? 0.8 : 0); if (!rugido && t >= R0) { rugido = true; alGolpe?.(-2); this.sacudir(0.07, 700); }
       }
       for (const m of d.material) m.emissiveIntensity = 0.3 + (t < T0 ? t / T0 : t < T2 ? 0.5 : lim(0.5 - (t - T2) * 5, 0, 1)) * 0.5;
     });
@@ -704,9 +704,10 @@ export class Montana {
     } else if (this.faseDado !== "oculto" && !this.asomado) this.dado.position.x *= this.faseDado === "rodando" ? 1 : 0;
     if (this.faseDado !== "oculto" && !this.quieto) {
       const z = this.selloDado, T = this.tirada, a = this.agita, seis = this.salio === 6; if (this.faseDado === "espera") { z.v += ((a ? 7 : 0.35) - z.v) * Math.min(1, dt * 6); T.energia(0.16 + a * 0.6, this.t);
-        if (T.dragon.material.uniforms.mapa.value) { // el dragón duerme abrazando el dado, que late hasta que lo tocan
-          this.duerme = Math.min(1, this.duerme + dt / 0.8); const N = this.nido(dt), late = 0.5 - 0.5 * Math.cos(this.t * 5.24), v = this.velo2, d = this.dado, q = suave(Math.min(1, this.duerme * 1.6)); d.position.x += N.x * q; d.position.y = d.position.y * (1 - q) + (N.y + Math.sin(this.t * 1.8) * 0.06) * q; d.scale.setScalar(1 + (N.dado * (1 + late * 0.12) - 1) * q);
-          T.invocar(N, this.duerme, 0, this.t * 0.6, late * 0.14, 0); v.visible = true; v.material.opacity = 0.42 * this.duerme; T.brillar(this.t, d.position.x, d.position.y, 5.2 * N.dado, { carga: a * 0.7, rayos: 0.25 + late * 1.5 }); for (const m of d.material) m.emissiveIntensity = 0.2 + late * 1.1;
+        if (T.dragon.material.uniforms.mapa.value) { // el dragón se forma dormido, da un respingo, abre los ojos y vela el dado: laten a la vez hasta que lo tocan
+          this.duerme = Math.min(1, this.duerme + dt / 0.8); const DESPIERTA = 0.85, w0 = this.velando - DESPIERTA; this.velando += dt; const w = this.velando - DESPIERTA, n = Math.floor(w / 2.3), x = w < 0 ? 1 : (w - n * 2.3) / (n ? 0.5 : 0.75), tic = x < 1 ? Math.sin(Math.PI * x ** 0.55) * (n ? 0.65 : 1) : 0; if (w0 < 0 && w >= 0) { const N = this.nido(); this.sacudir(0.09, 420); T.soltarChispas(N.x, N.y, 1.1); this.fondo.fogonazo("#ffd76a", 0.28); }
+          const N = this.nido(dt), late = 0.5 - 0.5 * Math.cos(this.t * 5.24), v = this.velo2, d = this.dado, q = suave(Math.min(1, this.duerme * 1.6)); d.position.x += N.x * q; d.position.y = d.position.y * (1 - q) + (N.y + Math.sin(this.t * 1.8) * 0.06) * q; d.scale.setScalar(1 + (N.dado * (1 + late * 0.12 + tic * 0.16) - 1) * q);
+          T.invocar(N, this.duerme, tic * 0.55, this.t * 0.6, late * 0.14 + tic * 0.2, tic, w < 0 ? 0 : Math.min(1, w * 4) * (0.45 + late * 0.55), tic); v.visible = true; v.material.opacity = 0.42 * this.duerme; T.brillar(this.t, d.position.x, d.position.y, 5.2 * N.dado, { carga: a * 0.7, rayos: 0.25 + late * 1.5 + tic }); for (const m of d.material) m.emissiveIntensity = 0.2 + late * 1.1 + tic * 0.5;
         } else T.brillar(this.t, 0, this.dado.position.y, 5.6, { carga: a * 0.7, rayos: 0.42 }); }
       if (this.faseDado === "resultado") T.brillar(this.t, 0, 0.22, z.fin < 1 ? (seis ? 11 : 7) : 7, { golpe: z.fin ?? 0, rayos: seis ? 1.2 : 0.35, fuerza: seis ? 0.8 : 0.6 });
       z.giro += dt * z.v; T.sellar(z.op, z.abre, z.giro, this.t, z.onda); if (T.volar(dt)) sigue = true;

@@ -169,11 +169,13 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
 
   // ---------- dado y movimiento ----------
   const sonarDado = (j) => (n) => { const u = sonido.current; if (n === -2) u.dado("ruge"); else if (n < 0) { u.dado("sube"); u.voz(j.color, "golpe"); } else if (n < 10) { u.dado("choca", n); if (!n) navigator.vibrate?.(18); } else u.dado("punto", n - 10); };
+  /** El respingo del dragón al despertarse con el dado (Montana.velando). */
+  const grunir = () => setTimeout(() => { const e = escena.current; if (st.current?.dado === "espera" && e?.tirada && !e.quieto) { sonido.current.dado("grune"); navigator.vibrate?.(25); } }, 850);
   /** Una tirada del duelo: `k`, 0 para quien reta y 1 para su rival. Devuelve lo que sale. */
   const tirarDuelo = async (id, j, k) => {
     const s = st.current, e = escena.current; let fuerza = 0.4 + Math.random() * 0.3;
     e.ponerDado(k); e.mostrarDado(); s.dado = j.cpu ? "mono" : "espera"; pintar();
-    if (j.cpu) { await esperar(500, id); e.agitar(true); await esperar(500, id); } else { tocable.current = performance.now() + 450; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
+    if (j.cpu) { await esperar(500, id); e.agitar(true); await esperar(500, id); } else { grunir(); tocable.current = performance.now() + 450; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
     const valor = 1 + Math.floor(Math.random() * 6); s.dado = "rodando"; pintar();
     await e.lanzar(valor, fuerza, sonarDado(j)); sigue(id); e.fijarDado(); s.dado = null; return valor;
   };
@@ -181,7 +183,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const s = st.current, e = escena.current;
     let fuerza = 0.5 + Math.random() * 0.4;
     e.seguir(j.id, 0.4); e.mostrarDado(); s.dado = j.cpu ? "mono" : "espera"; pintar();
-    if (j.cpu) { e.agitar(true); await esperar(550, id); sonido.current.playSpell?.(); } else { tocable.current = performance.now() + 550; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
+    if (j.cpu) { e.agitar(true); await esperar(550, id); sonido.current.playSpell?.(); } else { grunir(); tocable.current = performance.now() + 550; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
     const valor = 1 + Math.floor(Math.random() * 6);
     s.pregunta = null; s.mono = null; s.dado = "rodando"; s.valor = null; pintar();
     e.postura(j.id, "lanza"); await e.lanzar(valor, fuerza, sonarDado(j));
