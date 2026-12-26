@@ -24,11 +24,13 @@
   - `MARCO` (marco3d.js) y `--mol` (CSS) son la misma medida; el lienzo crece al entrar y al acabar (`amplio`).
   - Tras `medir()` ya se ha pintado: si rellenas atributos instanciados después, marca `needsUpdate`.
 
-## Kahoot (`#/juegos/kahoot`, escenario 3D en v37)
+## Kahoot (`#/juegos/kahoot`, escenario 3D en v37, Rey Mono y feria en v40)
 - `src/pages/juegos/KahootPage.jsx` (banco de preguntas + reglas + interfaz; muy largo, busca con grep), `kahoot/Escenario.jsx` (monta el 3D y la portada `MundoKahoot`), `kahoot/escenario3d.js` (three.js a pantalla completa) y `kahoot/sonidos.js` (Web Audio, sin ficheros). Estilos: `v34-juegos-palabras-concurso.css`.
 - **El dueño quiere conservar la cara de la v34**: telón morado, gong grande a la izquierda, pergamino claro y cuatro pulsadores con triángulo, rombo, círculo y cuadrado. Se probó un plató en el palacio con rivales, clasificación y podio, y lo rechazó («lo veía mejor antes»).
 - Fases: `select → cuenta → telon → playing → gala → result`. Al responder hay 0,48 s de redoble (`respondida` sin `revelada`) y luego se revela.
 - La página manda órdenes al escenario con `ordenar("acierto", …)`; los cinco faroles se encienden con la racha y se apagan al fallar.
+- v40: el gong lo toca el Rey Mono (`kahoot/gongista.js`, lámina `theme/hondo/mono-pose.webp`; en teléfonos `juegos/kahoot/mono-s.webp`). Golpea 0,42 s después de la orden, a la vez que el sonido. Cada golpe pone `choque = 0`: la onda recorre telones, faroles y suelo, y empuja el pergamino (`sentirGolpe`).
+- v40: el telón del fondo se abre con la racha (`APERTURA`) y descubre la feria de noche (`kahoot/feriaNoche.js`, `public/juegos/kahoot/feria*.webp`). El mono y la feria cargan aparte: si tardan o faltan, se juega igual con el telón cerrado.
 - Sin WebGL, con movimiento reducido o si el 3D tarda más de 9 s: telón en CSS y gong de `ObjetoJuego`, sin gala.
 - Pruebas: en desarrollo, `window.__plato.manual = true` detiene el bucle y `__plato.fotograma(dt)` avanza a mano.
 

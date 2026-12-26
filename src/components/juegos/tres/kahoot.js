@@ -173,7 +173,8 @@ export default async function crear(vista) {
   const V = (x, y, z) => new Vector3(x, y, z), abajo = V(0, -1, 0), qd = (d) => new Quaternion().setFromUnitVectors(abajo, d.normalize());
   const pose = [[V(1.615, VY - 0.17, 0.06), qd(V(0, -1, 0.02))], [V(1.12, 1.62, 1.02), qd(V(0.25, 0.55, 0.75))], [V(0.72, 1.6, 0.68), qd(V(-0.72, 0.02, -0.52))], [V(0.95, 1.58, 0.95), qd(V(-0.35, 0.3, 0.05))]];
   // gancho de donde cuelga
-  mesa.add(malla([new TubeGeometry(new CatmullRomCurve3([[1.62, VY - 0.05, 0.02], [1.62, VY - 0.1, 0.05], [1.62, VY - 0.155, 0.09], [1.615, VY - 0.13, 0.13]].map((q) => V(...q))), 20, 0.012, 6)], mOro));
+  if (vista.sinMaza) maza.visible = false; // lo golpea el Rey Mono con su bastón
+  else mesa.add(malla([new TubeGeometry(new CatmullRomCurve3([[1.62, VY - 0.05, 0.02], [1.62, VY - 0.1, 0.05], [1.62, VY - 0.155, 0.09], [1.615, VY - 0.13, 0.13]].map((q) => V(...q))), 20, 0.012, 6)], mOro));
   const poner = (t) => {
     const [a, b, e] = t < 0.5 ? [0, 1, suave(t / 0.5)] : t < 0.66 ? [1, 2, ((t - 0.5) / 0.16) ** 2] : t < 0.95 ? [2, 3, 1 - (1 - tramo(t, 0.66, 0.95)) ** 2] : [3, 0, suave(tramo(t, 0.95, 1.75))];
     maza.position.lerpVectors(pose[a][0], pose[b][0], e); maza.quaternion.slerpQuaternions(pose[a][1], pose[b][1], e);
