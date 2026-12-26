@@ -38,7 +38,7 @@ Trabajo por escenas (recomendado para iterar): `sh herramientas/escena.sh <id_se
 - `film/guion.js`: las escenas (`ESC.<id>`). Las de la app usan `escenaVideo({ seq, tramos, tit, es, sub, chips, tarjetas })`: reproduce tramos de una grabación real dentro del móvil 3D y saca recortes de la pantalla en 3D (`tarjetas`). El bucle `window.pintar` añade cámara (dolly, deriva, pulso en cada compás), transición lateral entre escenas y gradación de color.
 - `film/motor.js`: Three.js (móvil con material dorado y reflejos, pantalla con shader, fondo, partículas, decorado 3D: mandala, farolillos, fichas, focos, dragón; `sacarTarjeta`).
 - `film/capa.js`: textos animados (DOM) y efectos 2D (tinta, barrido de luz, velocidad, grado de color).
-- `film/material.js`: qué grabación/captura usa cada escena y las cifras reales (versión 1; las de la versión 2 van en `v2/film/guion.js`: 90 unidades, 95 modelos, 18 juegos).
+- `film/material.js`: qué grabación/captura usa cada escena y las cifras reales (versión 1; las de la versión 2 van en `v2/film/guion.js`: 90 unidades, 95 modelos, 17 juegos).
 - `herramientas/grabar-app.mjs`: graba la app real (necesita `npm run dev` en la raíz, puerto 5173) a 30 fps en `capturas/v2/<nombre>/`; `node herramientas/grabar-app.mjs <nombre…>`.
 - `audio/musica2.mjs` (música), `audio/locucion.json` (guion de voz con segundos), `audio/mezcla.mjs`.
 
@@ -50,8 +50,9 @@ Trabajo por escenas (recomendado para iterar): `sh herramientas/escena.sh <id_se
 - Enseñar las escenas por partes para su aprobación antes del render completo.
 
 ## Versión 2 (tableta 3D y secuencias de cine)
-- Entregado en `salida/`: `promo-wukong-v2.mp4` (1080×1920, 204 s), `portada-v2.jpg`, `texto-douyin-v2.md`, `sonido-sin-musica-v2.m4a` (voz y efectos).
+- Entregado en `salida/`: `promo-wukong-v2.mp4` (1080×1920, 234 s), `portada-v2.jpg`, `texto-douyin-v2.md`, `sonido-sin-musica-v2.m4a` (voz y efectos).
 - Código en `v2/` (ver `v2/ESTADO.md`). Orden: `herramientas/grabar.cjs` (graba la web) → `herramientas/film-puerta.py` (arranque: puerta y un solo dragón), `herramientas/placa.py` (rótulo «悟空西语» en la placa del arco: `film2 film2p` y `filmtab filmtabp`, con `FUENTE=` una fuente china) y `herramientas/film.py kart` (tráiler de los karts) → `audio/musica.py` y `audio/mezcla.py` → `herramientas/render.cjs fotogramas-r 0 204.375 4` → `herramientas/monta.sh fotogramas-r salida salida`.
+- Planos de cine en 3D real (lago, torre de palabras, teatro, puerta y feria): `v2/blender/cine3d.py PLANO SALIDA --px=1080 --m=10` con `pip install bpy` y `WEB` = copia de `main` (usa sus `scripts/*-arte`). Los fotogramas van en `v2/capturas/cine-PLANO/f_NNN.jpg`; los ya hechos están como MP4 en `salida/tramos/` (`ffmpeg -i cine-X.mp4 -start_number 0 -q:v 2 f_%03d.jpg`). `cine3d.py lago --pos=film/lago-pos.js` saca dónde cae cada pabellón, para clavarle el rótulo.
 - El dueño no quiere: versión corta, dragón modelado a mano, dos dragones ni faroles en el arranque, la guía de gramática, cambios de figura del mono ni la carrera real del kart (solo su tráiler).
 
 ### Portales y montaña (última vuelta)
