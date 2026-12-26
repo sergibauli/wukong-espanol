@@ -40,12 +40,6 @@ const texHojas = () => lienzo(256, 128, (x) => {
   x.lineTo(5, 14); x.lineTo(3, 48); x.lineTo(-3, 48); x.lineTo(-5, 14); x.closePath(); x.fill();
 });
 const texLuz = () => lienzo(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 31); g.addColorStop(0, "#fff"); g.addColorStop(0.22, "rgba(255,255,255,.9)"); g.addColorStop(0.5, "rgba(255,255,255,.28)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
-const texLlama = () => lienzo(256, 320, (x) => {
-  x.filter = "blur(7px)"; const lengua = (cx, an, al, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(cx - an, 296); x.bezierCurveTo(cx - an * 1.5, 296 - al * 0.45, cx - an * 0.2, 296 - al * 0.6, cx + an * 0.1, 296 - al); x.bezierCurveTo(cx + an * 0.5, 296 - al * 0.62, cx + an * 1.6, 296 - al * 0.4, cx + an, 296); x.closePath(); x.fill(); };
-  for (const [cx, an, al] of [[128, 78, 272], [70, 38, 190], [188, 38, 204], [44, 22, 120], [214, 22, 128]]) lengua(cx, an, al, "rgba(255,96,20,.62)");
-  for (const [cx, an, al] of [[128, 56, 214], [78, 26, 140], [180, 26, 152]]) lengua(cx, an, al, "rgba(255,176,40,.75)");
-  lengua(128, 34, 150, "rgba(255,244,190,.9)");
-});
 
 const BLANCO = [1, 1, 1], ROSAS = [[1, 1, 1], [1, 0.9, 0.94], [1, 0.8, 0.88]], OTONO = [[1, 1, 1], [1, 0.86, 0.6], [1, 0.72, 0.62]], FUEGOS = [[1, 0.62, 0.12], [1, 0.16, 0.2], [0.12, 0.95, 0.45], [0.2, 0.5, 1], [1, 0.24, 0.72], [0.62, 0.3, 1]];
 
@@ -133,15 +127,9 @@ export class Vida {
     if (t > this.hasta && !this.chispas.length && !this.cohetes.length) L.o.visible = false;
   }
   callar() { this.hasta = 0; this.chispas = []; this.cohetes = []; if (this.cielo) this.cielo.o.visible = this.deseos.o.visible = false; }
-  soltar() { this.muerta = true; if (this.deseos) { this.deseos.o.material.map = null; this.deseos.soltar(); } for (const l of [this.hojas, this.motas, this.ave, this.cielo]) l?.soltar(); this.tLlama?.dispose(); }
+  soltar() { this.muerta = true; if (this.deseos) { this.deseos.o.material.map = null; this.deseos.soltar(); } for (const l of [this.hojas, this.motas, this.ave, this.cielo]) l?.soltar(); }
 
   // ---------- personajes ----------
-  /** Racha de 3 o más: el caminante sube envuelto en llamas (de oro; desde 5, azules). */
-  llamas(f, dt) {
-    const k = f.ardor >= 0.7 ? 1 : 0; if (!k && !f.fuego) return;
-    f.fuego ||= [0, 1].map((n) => { const o = new Sprite(new SpriteMaterial({ map: this.tLlama ||= texLlama(), transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false })); o.center.set(0.5, 0.07); o.position.set(n ? 0.1 : -0.1, 0.04, -0.12 - n * 0.05); f.g.add(o); return o; });
-    f.fuego.forEach((o, n) => { const t = this.m.t * (n ? 9.5 : 7.3) + n * 2; o.material.opacity += ((k ? (n ? 0.5 : 0.72) : 0) - o.material.opacity) * Math.min(1, dt * 5); o.material.color.set(f.ardor >= 1.2 ? "#79a8ff" : "#ffffff"); o.scale.set(2.1 + Math.sin(t * 1.3) * 0.12, 2.75 + Math.sin(t) * 0.2 + Math.sin(t * 2.3) * 0.1, 1); o.material.rotation = Math.sin(t * 0.7) * 0.035; });
-  }
   /** Respiran siempre; además: salta (acierto), triste (fallo), baila (gana), abatido (pierde). */
   animar(f, dt, turno) {
     const t = this.m.t, g = f.persona.g, h = f.gesto; let y = 0, giro = 0, sx = 1, sy = 1, vuelta = 0;
@@ -156,7 +144,6 @@ export class Vida {
     }
     const medio = 0.78, z = giro + vuelta; // la voltereta gira sobre la barriga, no sobre los pies
     g.position.set(vuelta ? Math.sin(vuelta) * medio : 0, y + (vuelta ? (1 - Math.cos(vuelta)) * medio : 0), 0); g.rotation.set(0, 0, z); g.scale.set(sx, sy, 1);
-    this.llamas(f, dt);
   }
 }
 export const GESTOS = { salta: 0.95, triste: 1.3, baila: 99, abatido: 99 };

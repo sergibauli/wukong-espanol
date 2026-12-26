@@ -27,7 +27,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const [grupos, setGrupos] = React.useState(null);
   const [lista, setLista] = React.useState(false), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false);
   const [, setTick] = React.useState(0), pintar = React.useCallback(() => setTick((t) => t + 1), []);
-  const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null);
+  const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null), tocable = React.useRef(0);
   const lienzo = React.useRef(null), cielo = React.useRef(null), zona = React.useRef(null), panel = React.useRef(null), via = React.useRef(null), cuenta = React.useRef(null), dado = React.useRef(null), cifra = React.useRef(null);
 
   // Preguntas: la unidad y su banco «plus»
@@ -83,7 +83,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const avisar = async (id, aviso, ms = 1500) => { st.current.aviso = { ...aviso, k: Math.random() }; pintar(); await esperar(ms, id); st.current.aviso = null; pintar(); };
 
   // ---------- preguntas ----------
-  /** Resuelve a true/false. Si el acierto lleva a tirar, la respuesta se queda a la vista con el botón de tirar debajo. */
+  /** Resuelve a true/false. Si el acierto lleva a tirar, la respuesta se queda a la vista hasta que se tira. */
   const preguntar = async (id, j, motivo) => {
     const s = st.current, e = escena.current, i = j.id;
     if (j.cpu) {
@@ -135,7 +135,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const s = st.current, e = escena.current;
     let fuerza = 0.5 + Math.random() * 0.4;
     e.seguir(j.id, 0.4); e.mostrarDado(); s.dado = j.cpu ? "mono" : "espera"; pintar();
-    if (j.cpu) { e.agitar(true); await esperar(550, id); sonido.current.playSpell?.(); } else { fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
+    if (j.cpu) { e.agitar(true); await esperar(550, id); sonido.current.playSpell?.(); } else { tocable.current = performance.now() + 550; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
     const valor = 1 + Math.floor(Math.random() * 6);
     s.pregunta = null; s.mono = null; s.dado = "rodando"; s.valor = null; pintar();
     await e.lanzar(valor, fuerza, (n) => { sonido.current.playClick?.(); if (!n) navigator.vibrate?.(18); });
@@ -145,7 +145,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     e.ocultarDado(); s.dado = null;
     return valor;
   };
-  const lanzar = (fuerza = 0.5) => { const f = tirar.current; if (!f) return; tirar.current = null; f(fuerza); };
+  /** Se tira tocando el dado, la escena o la propia pregunta. Medio segundo de margen: el toque de responder no puede tirarlo. */
+  const lanzar = (fuerza = 0.55) => { const f = tirar.current; if (!f || performance.now() < tocable.current) return false; tirar.current = null; f(fuerza); return true; };
 
   const caminar = async (id, j, camino, opts = {}) => {
     const s = st.current;
@@ -310,12 +311,13 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const escenaToques = {
     onPointerDown: (ev) => { dedo.current = { x: ev.clientX, x0: ev.clientX }; },
     onPointerMove: (ev) => { const d = dedo.current; if (!d || !ev.buttons) return; if (Math.abs(ev.clientX - d.x0) > 8) { escena.current?.arrastrar(ev.clientX - d.x); d.movido = true; } d.x = ev.clientX; },
-    onPointerUp: () => { if (dedo.current && !dedo.current.movido) saltar.current?.(); dedo.current = null; },
+    onPointerUp: () => { if (dedo.current && !dedo.current.movido && !lanzar()) saltar.current?.(); dedo.current = null; },
   };
   const apretado = React.useRef(0);
   const dadoToques = {
     onPointerDown: (ev) => { ev.currentTarget.setPointerCapture?.(ev.pointerId); apretado.current = performance.now(); escena.current?.agitar(true); },
-    onPointerUp: () => { if (!apretado.current) return; const f = Math.min(1, 0.35 + (performance.now() - apretado.current) / 1600); apretado.current = 0; lanzar(f); },
+    onPointerUp: () => { if (!apretado.current) return; const f = Math.min(1, 0.35 + (performance.now() - apretado.current) / 1600); apretado.current = 0; if (!lanzar(f)) escena.current?.agitar(false); },
+    onClick: (ev) => { if (!ev.detail) lanzar(); }, // teclado y lector de pantalla
     onPointerCancel: () => { apretado.current = 0; escena.current?.agitar(false); },
   };
 
@@ -339,7 +341,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         {s && <Via jugadores={s.jugadores} turno={s.turno} caja={via} />}
         {s?.paso && !plana && <b className="vj-paso" ref={cuenta} key={s.paso.k} aria-hidden="true"><i>{NUMEROS[s.paso.n]}</i></b>}
         {s?.valor && !s.paso && <div className={`vj-valor${s.valor === 6 ? " es-seis" : ""}`} key={s.valor} ref={cifra}><i><b>{s.valor}</b><span>{NUMEROS[s.valor]}</span></i></div>}
-        {s?.dado === "espera" && !plana && <button type="button" className="vj-dado" ref={dado} tabIndex={-1} aria-hidden="true" {...dadoToques} />}
+        {s?.dado === "espera" && <button type="button" className="vj-dado" ref={plana ? null : dado} autoFocus aria-label="Tirar el dado · 掷骰子" {...dadoToques}>{plana && <Dice5Icon size={64} aria-hidden="true" />}</button>}
         {s?.aviso && (
           <div className={`vj-aviso es-${s.aviso.tono || "oro"}`} key={s.aviso.k} aria-hidden="true">
             {s.aviso.ficha ? <span className={`vj-punto es-${s.aviso.ficha}`} /> : <span className="vj-sello" translate="no">{s.aviso.sello}</span>}
@@ -348,8 +350,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         )}
 
         <div className={`vj-panel${hayPanel ? " es-abierto" : ""}${s?.final ? " es-final" : ""}`} ref={panel}>
-          {s?.pregunta && <Pregunta key={s.pregunta.p.clave} q={s.pregunta} varios={s.modo === "varios"} onResponder={responder} onSeguir={() => cerrar()}
-            tirar={s.dado === "espera" && <button type="button" className="vj-tirar" autoFocus onClick={() => lanzar(0.55)}><Dice5Icon size={24} aria-hidden="true" /> Tirar <span>掷骰子</span></button>} />}
+          {s?.pregunta && <Pregunta key={s.pregunta.p.clave} q={s.pregunta} varios={s.modo === "varios"} onResponder={responder} onSeguir={() => cerrar()} onTirar={s.dado === "espera" ? () => lanzar() : null} />}
           {!s?.pregunta && s?.mono && !s.final && <MonoPiensa mono={s.mono} color={s.jugadores.find((j) => j.cpu)?.color} />}
           {s?.final && <Final f={s.final} jugadores={s.jugadores} onOtra={nueva} onUnidad={alCambiarUnidad} onSalir={alSalir} />}
         </div>
