@@ -350,7 +350,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
       return fin + ORBITA;
     },
     /** Se atraviesa el marco: las fichas salen en remolino hacia la cámara y queda el paisaje de la página */
-    atravesar() { if (quieto) { canvas.style.visibility = "hidden"; return; } ido = 0; for (const p of fichas) p.y.v = 0; base.visible = energia.visible = joya.brillos.visible = joya.sombra.visible = false; mover(); },
+    atravesar() { if (quieto) { canvas.style.visibility = "hidden"; return; } ido = 0; for (const p of fichas) p.y.v = 0; base.visible = energia.visible = joya.brillos.visible = joya.sombra.visible = joya.pared.visible = false; mover(); },
     destruir() {
       muerta = true;
       motor.quitar(vista);

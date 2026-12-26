@@ -109,7 +109,7 @@ export function crearMarco(n, { total = 8, laca, calor, perla, pozo, quieto, alE
   const llega = (p) => { p.meta = 1; p.pico = 1; saltan(p.a, 1, p.b, 16); alEncender?.(p.a, p.b); };
 
   return {
-    grupo, brillos, sombra,
+    grupo, brillos, sombra, pared,
     /** La palabra manda su luz a la perla k */
     encender(k, desde, espera = 0) { const p = perlas[k]; sucio = true; if (!p) return; if (quieto) { p.meta = p.k = 1; return; } cometas.push({ q: -espera, p, de: desde }); },
     fijar(cuantas) { perlas.forEach((p, i) => { p.meta = p.k = i < cuantas ? 1 : 0; p.pico = 0; }); cometas = []; sucio = true; },
