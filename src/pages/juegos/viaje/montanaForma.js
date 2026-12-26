@@ -3,7 +3,7 @@
 // Sitio de cada casilla: ángulo `fi`, radio y alto; el eje de la montaña es Y y el sendero gira hacia la derecha de quien mira.
 import {
   BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide, Euler, Float32BufferAttribute, IcosahedronGeometry,
-  LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, MirroredRepeatWrapping, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, TubeGeometry, Vector2, Vector3, InstancedMesh, MeshLambertMaterial, MeshPhysicalMaterial, PlaneGeometry, ShaderMaterial,
+  LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, MirroredRepeatWrapping, Quaternion, RepeatWrapping, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, TorusGeometry, TubeGeometry, Vector2, Vector3, InstancedMesh, MeshLambertMaterial, MeshPhysicalMaterial, PlaneGeometry, ShaderMaterial,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { azar, oro, textura } from "../tablero/materiales.js";
@@ -121,17 +121,6 @@ function tejado(a, h, y, alza = 0.12, f = a) {
 }
 const ORO = "#f0bb4a", LACA = "#b4142c", TEJA = "#e09a22", JADE = "#2f8f62", HUESO = "#f3e6c8", TRONCO = "#6b4128";
 
-/** 迷宫: puerta de luna, con el remolino dentro. Los demás objetos de las casillas son dibujos (objetos.js). */
-const puertaLuna = () => [pieza(new TorusGeometry(0.52, 0.11, 16, 48), "#d9cdb4", [0, 0.66, 0]), pieza(new TorusGeometry(0.42, 0.022, 10, 48), ORO, [0, 0.66, 0.05]), pieza(new TorusGeometry(0.635, 0.014, 8, 48), ORO, [0, 0.66, 0]), pieza(cil(0.1, 0.13, 0.22, 4), "#b9ad94", [-0.45, 0.1, 0]), pieza(cil(0.1, 0.13, 0.22, 4), "#b9ad94", [0.45, 0.1, 0]), pieza(tejado(0.62, 0.17, 1.27, 0.1, 0.2), JADE), pieza(bola(0.06, 12), ORO, [0, 1.47, 0])];
-/** Nube de una sola pieza: lóbulos fundidos (la mayor distancia, suavizada, a un puñado de esferas) y panza plana. */
-function nubeSuave() {
-  const g = new SphereGeometry(1, 56, 36), p = g.attributes.position, d = new Vector3(), L = [[0, 0.06, 0, 0.27], [-0.3, 0.01, 0.02, 0.2], [0.3, 0.03, 0, 0.22], [-0.52, -0.03, 0, 0.12], [0.55, -0.03, 0.02, 0.13], [0.13, 0.17, 0.02, 0.18]];
-  for (let i = 0; i < p.count; i++) {
-    d.fromBufferAttribute(p, i).normalize(); let s = 0.0001; for (const [x, y, z, R] of L) { const b = d.x * x + d.y * y + d.z * z, q = b * b - (x * x + y * y + z * z - R * R); if (q > 0 && b + Math.sqrt(q) > 0) s += Math.exp((b + Math.sqrt(q)) * 26); }
-    const r = Math.log(s) / 26, y = d.y * r; p.setXYZ(i, d.x * r, y < -0.06 ? -0.06 + (y + 0.06) * 0.3 : y, d.z * r * 1.1);
-  }
-  g.computeVertexNormals(); return g;
-}
 /** Atlas con la cara de las losas. */
 function carasLosas(px) {
   const C = 8, F = 8, KAI = "STKaiti, KaiTi, 'Kaiti SC', 'Noto Serif SC', serif";
@@ -259,17 +248,16 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   // Bosque ilustrado: abajo cerezos y bambú, a media altura pinos, arriba otoño
   const bosque = [], planta = (n, fi, R, y, alto, mas) => { const v = P(fi, R, y, new Vector3()); bosque.push({ n, x: v.x, y: v.y, z: v.z, fi, alto, espejo: r() < 0.5, luz: 0.94 + r() * 0.12, mece: 0.012, ...mas }); }, uno = (l) => l[Math.floor(r() * l.length)];
   const lumbres = []; // de noche se encienden: [sitio, tamaño, color]
-  const nubes = [], portales = [], LUMBRE = { pagoda: [1.8, "#ffa24a"], laberinto: [2, "#b06aff"], espejo: [2, "#9a6aff"], cofre: [1.8, "#ffc04a"], linterna: [2.1, "#ff7a3a"], melocoton: [1.9, "#ffb48a"], hechizo: [1.8, "#ffd35e"], puente: [2, "#9ff0e0"] };
+  const nubes = [], LUMBRE = { pagoda: [1.8, "#ffa24a"], laberinto: [2, "#b06aff"], espejo: [2, "#9a6aff"], cofre: [1.8, "#ffc04a"], linterna: [2.1, "#ff7a3a"], melocoton: [1.9, "#ffb48a"], hechizo: [1.8, "#ffd35e"], puente: [2, "#9ff0e0"] };
   for (const [k, e] of Object.entries(ESPECIALES)) {
     const q = sitio(+k), R = q.r - 0.62, s = +k > META - 7 ? 0.85 : 1;
-    if (e.tipo === "laberinto") { l.push(...enSitio(puertaLuna(), q.fi, R, q.y, s)); portales.push(...enSitio([new CircleGeometry(0.42, 40).translate(0, 0.66, 0)], q.fi, R, q.y, s)); }
     if (e.tipo !== "nube" && !e.fin) puestos.push({ s: +k, tipo: e.tipo, p: P(q.fi, R, q.y, new Vector3()), e: s });
     if (LUMBRE[e.tipo]) lumbres.push([P(q.fi, R + 0.35, q.y + 0.7 * s, new Vector3()), ...LUMBRE[e.tipo]]);
     if (e.tipo === "nube") nubes.push(P(q.fi, q.r - 0.5, q.y + 0.42, new Vector3()));
   }
   const techo = (s) => { const g = giroDe(s); return (g + TAU <= GFIN ? altoDe(g + TAU) : CIMA.y) - altoDe(g); }; // hueco hasta el sendero de arriba
-  for (let i = 0; i < META - 2; i++) if (!ESPECIALES[i] && !ESPECIALES[i + 1] && i % 15 !== 14 && techo(i) > 1.7 && !tallada(i + 0.45)) { const q = sitio(i + 0.45); planta(i < 15 ? "cerezo" : i < 30 ? "pino" : i < 45 ? "arce" : "cerezo", q.fi, q.r - 0.64, q.y - 0.04, 1.15 + r() * 0.3); }
-  for (let i = 0; i < 15; i++) { const a = FI0 + 0.75 + r() * (TAU - 1.3), R = 7.3 + MAS + r() * 1.25; planta(uno(["cerezo", "cerezo", "pino"]), a, Math.min(R, orilla(a) - 0.2), -0.06, 1.3 + r() * 1.1, { aparta: true }); }
+  for (let i = 0; i < META - 2; i++) if (!ESPECIALES[i] && !ESPECIALES[i + 1] && i % 15 !== 14 && techo(i) > 1.7 && !tallada(i + 0.45)) { const q = sitio(i + 0.45); planta(i < 15 ? uno(["cerezo", "durazno"]) : i < 30 ? uno(["pino", "bambu"]) : i < 45 ? "arce" : "cristal", q.fi, q.r - 0.64, q.y - 0.04, 1.15 + r() * 0.3); }
+  for (let i = 0; i < 15; i++) { const a = FI0 + 0.75 + r() * (TAU - 1.3), R = 7.3 + MAS + r() * 1.25; planta(uno(["cerezo", "durazno", "cerezo", "pino", "bambu"]), a, Math.min(R, orilla(a) - 0.2), -0.06, 1.3 + r() * 1.1, { aparta: true }); }
   for (const [a, R, s] of [[-0.5, 7.5 + MAS, 2.5], [-0.82, 8 + MAS, 2]]) planta("cerezo", FI0 + a, R, -0.06, s, { aparta: true });
   // Pétalos caídos en el prado y en el sendero
   const petalos = []; for (let i = 0; i < (movil ? 50 : 90); i++) { const a = FI0 - 1.1 + r() * 2.6, R = 5.6 + MAS + r() * 2.7, g = a - FI0, camino = R < radioDe(Math.max(0, g)) + ANCHO; if (camino && (g < 0.05 || R < radioDe(g) - ANCHO + 0.1)) continue; const p = P(a, R, camino ? altoDe(g) + 0.012 : 0.05, new Vector3()); petalos.push(pieza(new CircleGeometry(0.045 + r() * 0.03, 6), uno(["#ffb3cb", "#ff94b6", "#ffe0ea"]), [p.x, p.y, p.z], [-Math.PI / 2, 0, r() * 6], [1, 0.65, 1])); }
@@ -296,14 +284,10 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   pon(juntar(l), mPieza);
   const rotulo = textura(512, 768, (x, w) => { x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 150px STKaiti, KaiTi, 'Kaiti SC', 'Noto Serif SC', serif"; MUNDOS.slice(1).forEach((m, i) => { x.fillStyle = "#ffd773"; x.fillText(m.zh, w / 2, (i + 0.54) * 256, w * 0.94); }); });
   pon(mergeGeometries(letreros), new MeshStandardMaterial({ map: rotulo, emissive: "#ffc860", emissiveMap: rotulo, emissiveIntensity: 0.55, transparent: true, depthWrite: false, roughness: 0.4 }), false);
-  const estampas = sembrar(mundo, bosque, { movil, azar: azar(77) });
-  // Portal del laberinto: un remolino de luz dentro de la puerta de luna
-  const mPortal = new ShaderMaterial({ side: DoubleSide, uniforms: { t: brisa }, vertexShader: "varying vec2 v; void main(){ v = uv - .5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: "varying vec2 v; uniform float t; void main(){ float r = length(v) * 2., a = atan(v.y, v.x), e = a + 3.2 / (r + .25) - t * .9; float b = .5 + .5 * sin(e * 3.), h = .5 + .5 * sin(e * 7. + r * 9. + t); vec3 c = mix(vec3(.10,.03,.26), vec3(.46,.18,.92), b * (1. - r * .4)); c += vec3(1.,.72,.34) * pow(b, 7.) * (.35 + .65 * h); c += vec3(1.,.93,.78) * exp(-r * r * 14.) * (.9 + .1 * sin(t * 3.)); gl_FragColor = vec4(c * (1. - smoothstep(.85, 1., r) * .6), 1.);\n#include <colorspace_fragment>\n}" });
-  if (portales.length) pon(mergeGeometries(portales), mPortal, false);
+  const estampas = sembrar(mundo, bosque, { movil, base, alCargar });
   // Nubes de las casillas: algodón de verdad, que respira
-  const mNube = new MeshStandardMaterial({ color: "#fdfcff", roughness: 1, emissive: "#b9c3ee", emissiveIntensity: 0.22, envMapIntensity: 0.9 }), algodon = nubeSuave();
-  const flotan = nubes.map((v, i) => { const o = pon(algodon, mNube); o.position.copy(v); o.userData = { y: v.y, f: i * 1.9 }; o.rotation.y = Math.atan2(v.x, v.z); return o; });
+  const mNube = new SpriteMaterial({ map: new TextureLoader().load(`${base}juegos/viaje/nube-oro.webp`, alCargar), transparent: true, depthWrite: false, toneMapped: false }); mNube.map.colorSpace = SRGBColorSpace;
+  const flotan = nubes.map((v, i) => { const o = new Sprite(mNube); o.position.copy(v); o.userData = { y: v.y, f: i * 1.9 }; o.scale.set(1.5, 0.65, 1); mundo.add(o); return o; });
 
   // Cortina de agua (水帘洞) detrás de la salida
   const agua = textura(128, 512, (x, w, h) => {

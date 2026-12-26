@@ -47,7 +47,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       cielo.current?.style.setProperty("--alt", (m.altura || 0).toFixed(3)); cielo.current?.style.setProperty("--giro", (m.giro || 0).toFixed(4)); cielo.current?.style.setProperty("--noche", Math.max(m.noche || 0, m.velo || 0).toFixed(2));
       const s = st.current, c = cuenta.current, d = dado.current;
       if (c && s?.paso) { // sobre el pergamino; si ahí no cabe (móvil tumbado), al lado de la ficha
-        const q = m.dondeFicha(s.turno, m.pendiente ? 2.75 + m.pendiente.grande * 0.35 : 2.2), tope = (via.current ? via.current.offsetTop + via.current.offsetHeight : 0) + 44, l = q && q.y < tope && m.dondeFicha(s.turno, 0.7);
+        const q = m.dondeFicha(s.turno, m.pendiente ? m.pendiente.alto + m.pendiente.grande * 0.42 : 2.2), tope = (via.current ? via.current.offsetTop + via.current.offsetHeight : 0) + 44, l = q && q.y < tope && m.dondeFicha(s.turno, 0.7);
         if (q) c.style.transform = l ? `translate(${l.x + Math.max(34, (l.y - q.y) * 0.44)}px, ${l.y}px) translate(0, -50%)` : `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`;
       }
       if (cifra.current && m.pxDado) { const q = m.dondeDado(); cifra.current.style.transform = `translate(${q.x}px, ${q.y - q.px * 0.8}px) translate(-50%, -100%)`; }

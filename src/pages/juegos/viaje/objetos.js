@@ -4,7 +4,7 @@ import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Line
 // Celda del atlas, alto del dibujo dentro de la celda, alto en el mundo y cuánto flota
 const DIBUJO = {
   cofre: [0, 0.797, 0.92], abierto: [1, 0.963, 1.18], reto: [2, 0.977, 1.42], espejo: [3, 0.977, 1.42, 0.16], pagoda: [4, 0.977, 1.95],
-  melocoton: [5, 0.852, 0.86, 0.62], pozo: [6, 0.977, 1.4], linterna: [7, 0.977, 1.22, 0.42], hechizo: [8, 0.977, 1.24, 0.22], puente: [9, 0.666, 1.12], viento: [10, 0.912, 1.35],
+  melocoton: [5, 0.932, 1.0, 0.5], pozo: [6, 0.977, 1.4], linterna: [7, 0.977, 1.22, 0.42], hechizo: [8, 0.977, 1.24, 0.22], puente: [9, 0.666, 1.12], viento: [10, 0.977, 1.4], laberinto: [11, 0.977, 1.5],
 };
 const LADOS = [[-0.5, 0], [0.5, 0], [-0.5, 1], [0.5, 1]];
 

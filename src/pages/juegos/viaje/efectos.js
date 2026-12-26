@@ -90,7 +90,7 @@ export async function llamarNube(m, i) {
   });
 }
 
-export const nubeOro = (m) => ((m.tEfectos ||= {}).nubeOro ||= new TextureLoader().load(`${m.base}theme/hondo/mono-nube.webp`, (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
+export const nubeOro = (m) => ((m.tEfectos ||= {}).nubeOro ||= new TextureLoader().load(`${m.base}juegos/viaje/nube-oro.webp`, (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
 /** Jirón de nube que se queda atrás durante el vuelo. */
 export function jiron(m, p) {
   if (m.quieto) return;
@@ -198,9 +198,11 @@ export function mantoDeNubes(m) {
   const g = new Group(); g.position.z = -4; m.mesa.camara.add(g); const an = Math.max(1, m.mesa.camara.aspect), H = 2.4;
   const l = Array.from({ length: 30 }, (_, i) => { const o = new Sprite(pinta(tex(m, "vapor"), 0)); o.material.color.set(["#ffffff", "#ffe6d2", "#f7cfd0", "#e2d3ee"][i % 4]); o.material.depthTest = false; o.material.fog = false; o.renderOrder = 12; o.userData = { x: azar(-0.62, 0.62) * H * an, y: azar(-0.6, 0.6) * H, e: azar(1.5, 2.6) * (0.7 + an * 0.3), d: azar(0, 0.16), s: i % 2 ? 1 : -1 }; g.add(o); return o; });
   let avisa; const tapado = new Promise((ok) => { avisa = ok; });
-  m.mesa.paso(2300, (t) => {
+  const desde = performance.now(); let fin = false; // en un equipo lento manda el reloj: nunca más de tres segundos en blanco
+  m.mesa.paso(2300, (paso) => {
+    if (fin) return; const t = Math.max(paso, Math.min(1, (performance.now() - desde) / 3000));
     for (const o of l) { const u = o.userData, k = suave(lim((t - u.d) / 0.3)), f = suave(lim((t - 0.5 - u.d * 0.6) / 0.38)); o.position.set(u.x + u.s * f * 2.2 * an, u.y + (1 - k) * 3 - f * 1.4, 0); o.scale.set(u.e * (1 + f * 0.6), u.e * 0.66 * (1 + f * 0.6), 1); o.material.opacity = k * (1 - f); }
-    if (t > 0.46) avisa(); if (t >= 1) { avisa(); quitar(g); }
+    if (t > 0.46) avisa(); if (t >= 1) { fin = true; avisa(); quitar(g); }
   });
   return tapado;
 }
