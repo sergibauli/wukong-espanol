@@ -2,6 +2,7 @@
 // sello de los ocho trigramas que gira debajo, columna de energía, el dragón del dueño, que lo guarda en su anillo, y una luz que lo rodea
 // (energía que acude, rayos, estallido). `Tirada.poner()` recibe en cada fotograma por dónde va y no guarda estado de tiempo.
 import { BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh, PlaneGeometry, ShaderMaterial, TextureLoader } from "three";
+import { Cine } from "./cine.js";
 import { ALTO_DRAGON, crearDragon } from "./dragon.js";
 
 const TAU = Math.PI * 2, azar = (a, b) => a + Math.random() * (b - a);
@@ -86,7 +87,7 @@ export class Tirada {
     this.columna = pon(new CylinderGeometry(1.95, 1.7, 2.7, 48, 1, true), material(COLUMNA, u({ t: 0, op: 0 })), 7); this.columna.rotation.x = 0.43; this.columna.position.y = 0.45;
     this.luz = pon(new PlaneGeometry(1, 1), material(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
     const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.webp`, (x) => { x.anisotropy = 4; if (this.suelta) x.dispose(); else { (this.laminas ||= []).push(x); pon(x); } }, undefined, () => {});
-    this.dragon = crearDragon({ base: m.base, lee, material }); g.add(this.dragon);
+    this.dragon = crearDragon({ base: m.base, lee, material }); g.add(this.dragon); this.cine = m.quieto ? null : new Cine(m, material, () => this.dragon.cargar()); if (this.cine) g.add(this.cine.plano);
     this.cometa = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(COMETA, u({ mapa: null, t: 0, op: 0, tono: 0 })), 8.7); if (this.cometa) lee("llama", (x) => { this.u(this.cometa).mapa.value = this.u(this.corona).mapa.value = x; });
     const mc = material(CABEZA, u({ mapa: null, t: 0, forma: 0, ruge: 0, tono: 0 })); mc.vertexShader = V_CABEZA; this.cabeza = pon(new PlaneGeometry(1, 1, 36, 36), mc, 7.2); lee("dragon-cabeza", (x) => { mc.uniforms.mapa.value = x; });
     this.corona = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(CORONA, u({ mapa: null, t: 0, op: 0, abre: 0, tono: 0 })), 8.6);
@@ -96,8 +97,12 @@ export class Tirada {
     this.quieta();
   }
   u(o) { return o.material.uniforms; }
+  /** Si hay dragón que enseñar: el del vídeo o, de reserva, el de malla. */
+  get hay() { return !!this.cine?.ok || !!this.u(this.dragon).mapa.value; }
+  /** 1: el dragón rojo de fuego azul del rival. */
+  colorear(k) { this.u(this.dragon).tono.value = k; if (this.cine) this.cine.u.tono.value = k; }
   /** Sin tirada en marcha: solo queda el sello. */
-  quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.quemar(0); this.u(this.sello).onda.value = 0; }
+  quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.cine?.parar(); this.quemar(0); this.u(this.sello).onda.value = 0; }
   sellar(op, abre, giro, t, onda = 0) { const s = this.u(this.sello); this.sello.visible = op > 0.01 && !this.sinSello; s.op.value = op; s.abre.value = abre; s.giro.value = giro; s.t.value = t; s.onda.value = onda; }
   energia(op, t) { this.columna.visible = op > 0.01 && !this.sinSello; const s = this.u(this.columna); s.op.value = op; s.t.value = t; }
   brillar(t, x, y, tam, { carga = 0, rayos = 0, golpe = 0, fuerza = 1 }) { const o = this.luz, s = this.u(o); o.visible = carga > 0.01 || rayos > 0.01 || (golpe > 0 && golpe < 1); o.position.set(x, y, -0.2); o.scale.setScalar(tam); s.t.value = t; s.carga.value = carga; s.rayos.value = rayos; s.golpe.value = golpe; s.fuerza.value = fuerza; }
@@ -123,6 +128,6 @@ export class Tirada {
     this.l.forEach((c, i) => { const v = T / c.vida, fr = (1 - Math.exp(-2.2 * T)) / 2.2, x = c.x + c.vx * fr, y = c.y + c.vy * fr - 4.6 * T * T, dx = c.vx * Math.exp(-2.2 * T), dy = c.vy * Math.exp(-2.2 * T) - 9.2 * T, q = Math.hypot(dx, dy) || 1, L = v < 1 ? (0.05 + q * 0.055) * (1 - v * 0.6) : 0, w = v < 1 ? c.e * (1 - v * v) : 0, ux = dx / q, uy = dy / q; if (v < 1) quedan = true; for (let k = 0; k < 4; k++) { const s = k & 1 ? 1 : -1, r = k & 2 ? 1 : -1; a.setXYZ(i * 4 + k, x + ux * L * s - uy * w * r, y + uy * L * s + ux * w * r, 0.4); } });
     a.needsUpdate = true; this.chispas.visible = quedan; return quedan;
   }
-  soltar() { this.suelta = true; this.mapa.dispose(); for (const x of this.laminas || []) x.dispose(); this.g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
+  soltar() { this.suelta = true; this.cine?.soltar(); this.mapa.dispose(); for (const x of this.laminas || []) x.dispose(); this.g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
 }
 

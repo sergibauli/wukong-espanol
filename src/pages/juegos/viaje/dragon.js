@@ -67,19 +67,20 @@ const CHORRO = /* glsl */ `uniform sampler2D candela; uniform float t, sale, cor
   c *= smoothstep(0., .10, sale * 1.25 - u - n * .10) * smoothstep(-.12, .04, u - corta * 1.2) * smoothstep(1., .72, u) * smoothstep(0., .05, u) * smoothstep(.5, .36, abs(x)); c = mix(c, vec3(c.g * c.g * .6, c.g * .85, c.r), tono); gl_FragColor = vec4(c, min(1., max(c.r, c.b) * .95)); }`;
 
 const SITIOS = { atras: [0, 300, 1024, 1273], cuello: [170, 0, 700, 1220], frente: [0, 720, 1024, 690], cara: [140, 30, 700, 600] };
-/** Monta el dragón. `lee(fichero, fn)` carga una lámina, `material(frag, uniforms)` hace el material. Sale como un grupo con los mandos en `material.uniforms`. */
+/** Monta el dragón (reserva de cine.js: nada se descarga hasta `cargar()`). `lee(fichero, fn)` carga una lámina, `material(frag, uniforms)` hace el material. Sale como un grupo con los mandos en `material.uniforms`. */
 export function crearDragon({ base, lee, material }) {
   const V = (value) => ({ value }), com = Object.fromEntries(["t", "forma", "ruge", "despierta", "mirada", "tic", "tono", "brio", "lumbre", "inhala", "sale", "corta", "boca"].map((k) => [k, V(0)])); Object.assign(com, { giro: V(new Vector2()), cab: V(new Vector3()), cabP: V(new Vector3()), mapa: V(null), ojos: V(null), llama: V(null), segunda: V(null), candela: V(null) });
   const g = new Group(), capas = Object.entries(SITIOS).map(([k, [x, y, w, h]], capa) => { const m = material(CAPA, { ...com, lamina: V(null), capa: V(capa), sitio: V(new Vector4(x / 1024 - 0.5, (y - 786.5) / 1024, w / 1024, h / 1024)) }); m.vertexShader = V_CAPA; return { k, m }; });
   const cinta = (n, vert, frag, extra, orden, tumbada) => { const geo = new BufferGeometry(), uv = [], idx = []; for (let i = 0; i <= n; i++) for (const s of [0, 1]) uv.push(...(tumbada ? [i / n, s] : [s, i / n])); for (let i = 0; i < n; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3); geo.setAttribute("position", new BufferAttribute(new Float32Array(uv.length * 1.5), 3)); geo.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2)); geo.setIndex(idx); const m = material(frag, { ...com, ...extra }); m.vertexShader = vert; const o = new Mesh(geo, m); o.frustumCulled = false; o.renderOrder = orden; g.add(o); return o; };
   const chorro = cinta(24, V_CHORRO, CHORRO, {}, 7.26); for (const lado of [-1, 1]) cinta(40, V_BIGOTE, BIGOTE, { lado: V(lado) }, 7.25, true);
   let faltan = 9; const listo = () => { if (!--faltan) com.mapa.value = capas[1].m.uniforms.lamina.value; };
+  g.cargar = () => {
   for (const c of capas) lee(`dragon-${c.k}`, (x) => { c.m.uniforms.lamina.value = x; listo(); }); for (const [k, f] of [["ojos", "dragon-ojos"], ["llama", "dragon-fuego"], ["segunda", "dragon-boca"], ["candela", "llama"]]) lee(f, (x) => { com[k].value = x; listo(); });
   fetch(`${base}juegos/viaje/dragon-malla.bin`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => {
     const n = new Uint16Array(b, 0, 8); let p = 16; capas.forEach(({ m }, i) => {
       const nv = n[i * 2], ni = n[i * 2 + 1], d = new Int16Array(b.slice(p, (p += nv * 20))), geo = new BufferGeometry(), saca = (en, k) => { const a = new Float32Array(nv * k); for (let j = 0; j < nv; j++) for (let q = 0; q < k; q++) a[j * k + q] = d[j * 10 + en + q] / 8192; return new BufferAttribute(a, k); };
       geo.setAttribute("position", saca(0, 3)); geo.setAttribute("relieve", saca(3, 2)); geo.setAttribute("cuerpo", saca(5, 3)); geo.setAttribute("abre", saca(8, 2)); geo.setIndex(new BufferAttribute(new Uint16Array(b.slice(p, (p += ni * 2))), 1)); const o = new Mesh(geo, m); o.frustumCulled = false; o.renderOrder = 7.2 + i * 0.01; g.add(o);
-    }); listo(); }).catch(() => {});
+    }); listo(); }).catch(() => {}); };
   g.material = { uniforms: com, dispose() {} };
   /** Actúa: vela girando despacio, retrocede y se yergue al coger aire, y embiste hacia quien mira al soplar. */
   g.actuar = (t) => {

@@ -239,7 +239,15 @@
 .vj-duelo { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; background: #0a0626; animation: vjDueloEntra .22s both; }
 .es-duelo .jt34-cab, .es-duelo .vj-via, .es-duelo .vj-plano, .es-duelo .vj-fx { opacity: 0; pointer-events: none; } .es-duelo .vj-escena { position: fixed; z-index: 1; } .es-duelo .vj-dado { position: fixed; } .jt34-cab { transition: opacity .2s; }
 .vj-duelo > i, .vj-duelo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.vj-duelo__estadio { background: linear-gradient(rgba(38, 16, 92, .42), rgba(40, 20, 90, .05) 42%, rgba(16, 8, 60, .34)), url(../../public/juegos/viaje/duelo-estadio.webp) 50% 80% / cover no-repeat; }
+.vj-duelo__estadio { background-blend-mode: multiply; background: linear-gradient(#2a1f78, #5a3f9e 34%, #a8707e 56%, #7a4a86 78%, #2b1a60), url(../../public/juegos/viaje/duelo-estadio.webp) 50% 80% / cover no-repeat; }
+/* v55 · Cartel de combate: dos franjas del color de cada rival, partidas por el rayo, que entran de golpe y se retiran */
+.vj-duelo > .vj-duelo__franja { --lejos: 105%; clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%); background: repeating-linear-gradient(97deg, transparent 0 34px, rgba(255, 255, 255, .07) 34px 37px, transparent 37px 61px, rgba(var(--aura), .16) 61px 70px), radial-gradient(70% 80% at 76% 60%, rgba(var(--aura), .78), rgba(var(--aura), .26) 55%, transparent), linear-gradient(#1a0f52, #0b0630); opacity: 0; translate: var(--lejos) 0; transition: translate .45s cubic-bezier(.6, 0, .9, .4), opacity .1s .4s; }
+.vj-duelo > .vj-duelo__franja.es-izq { --lejos: -105%; clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%); background: repeating-linear-gradient(97deg, transparent 0 34px, rgba(255, 255, 255, .07) 34px 37px, transparent 37px 61px, rgba(var(--aura), .16) 61px 70px), radial-gradient(70% 80% at 24% 60%, rgba(var(--aura), .78), rgba(var(--aura), .26) 55%, transparent), linear-gradient(#1a0f52, #0b0630); }
+.vj-duelo.es-cartel > .vj-duelo__franja { opacity: 1; translate: 0 0; animation: vjFranja .5s cubic-bezier(.1, .9, .2, 1) both; }
+@keyframes vjFranja { from { translate: var(--lejos) 0; } }
+.vj-duelo.es-cartel .vj-duelo__lado { scale: 1.16; }
+.vj-duelo__gloria { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 100%; height: 100%; object-fit: cover; object-position: 50% 4%; opacity: 0; transition: opacity .45s; } .vj-duelo__gloria.es-lista { opacity: 1; } .vj-duelo__gloria.es-azul { filter: hue-rotate(188deg) saturate(1.15); }
+.es-cartel .vj-duelo__nombre b { font-size: clamp(28px, 6.4vmin, 58px); font-style: italic; text-transform: uppercase; letter-spacing: -.01em; text-shadow: 0 3px 0 #1a0a45, 0 0 26px rgba(var(--aura), .9); }
 .vj-duelo__lado { --giro: 1; position: absolute; z-index: 1; bottom: 11%; left: 75%; width: min(31vw, 58vh); height: 58%; translate: -50% 0; transition: scale .35s cubic-bezier(.2, .8, .2, 1.3), filter .35s; animation: vjDueloIzq .5s .08s cubic-bezier(.12, .9, .2, 1) both; --x0: 90vw; }
 .vj-duelo__lado.es-izq { --giro: -1; --x0: -90vw; left: 25%; } .vj-duelo__lado.es-tira { scale: 1.06; } .vj-duelo__lado.es-espera { scale: .94; filter: brightness(.68); }
 .vj-duelo__lado img { position: absolute; left: 50%; bottom: 9%; height: 88%; max-width: 100%; object-fit: contain; object-position: bottom; translate: -50% 0; transform-origin: 50% 100%; scale: var(--giro) 1; filter: drop-shadow(0 0 2px rgba(var(--aura), .95)) drop-shadow(0 0 22px rgba(var(--aura), .6)); animation: vjDueloVivo 1.15s .6s ease-in-out infinite alternate; }
@@ -260,10 +268,14 @@
 @media (orientation: portrait) {
   .vj-duelo__lado { width: 56vw; height: 30%; left: 69%; bottom: 48%; } .vj-duelo__lado.es-izq { left: 31%; bottom: 11%; } .vj-duelo__lema { padding-inline: 34px; top: 4%; }
   .vj-duelo__vs { width: 104px; font-size: 66px; } .vj-duelo__nombre, .vj-duelo__nombre.es-der { padding: 4px 14px 5px; } .vj-duelo__nombre { left: 31%; bottom: 7%; } .vj-duelo__nombre.es-der { left: 69%; bottom: 44.5%; }
-  .es-cartel .vj-duelo__nombre, .es-empate .vj-duelo__nombre { opacity: 0; }
+  .es-empate .vj-duelo__nombre { opacity: 0; } .es-cartel .vj-duelo__nombre.es-der { left: 50%; bottom: auto; top: 15.5%; } .es-cartel .vj-duelo__nombre { left: 50%; bottom: 4%; }
+  .vj-duelo > .vj-duelo__franja { clip-path: polygon(0 0, 100% 0, 100% 51%, 0 66%); background: repeating-linear-gradient(172deg, transparent 0 34px, rgba(255, 255, 255, .07) 34px 37px, transparent 37px 61px, rgba(var(--aura), .16) 61px 70px), radial-gradient(90% 34% at 69% 40%, rgba(var(--aura), .78), rgba(var(--aura), .26) 60%, transparent), linear-gradient(#1a0f52, #0b0630); }
+  .vj-duelo > .vj-duelo__franja.es-izq { clip-path: polygon(0 66%, 100% 51%, 100% 100%, 0 100%); background: repeating-linear-gradient(172deg, transparent 0 34px, rgba(255, 255, 255, .07) 34px 37px, transparent 37px 61px, rgba(var(--aura), .16) 61px 70px), radial-gradient(90% 34% at 31% 78%, rgba(var(--aura), .78), rgba(var(--aura), .26) 60%, transparent), linear-gradient(#0b0630, #1a0f52); }
   .vj-duelo__num { left: 75%; top: 57%; } .vj-duelo__num.es-der { left: 24%; top: 20%; }
   .vj-duelo__num.es-gana { scale: 1.1; translate: -50% 0; }   .vj-duelo__estadio { background-size: auto, auto 130%; background-position: 0 0, 50.5% 100%; } .es-empate .vj-duelo__vs { top: 54%; }
 }
+.es-tira .vj-duelo__num { left: 13%; top: 14%; scale: .8; } .es-tira .vj-duelo__num.es-der { left: 87%; }
+@media (orientation: portrait) { .es-tira .vj-duelo__num, .es-tira .vj-duelo__num.es-der { left: 85%; top: 15%; } }
 @media (orientation: landscape) { .es-tira .vj-duelo__lema { top: auto; bottom: 5%; left: 75%; } .es-tira .vj-duelo__lema.es-turno1 { left: 25%; } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-duelo__lado { bottom: 17%; } .vj-duelo__lema { top: 2%; padding-block: 4px 6px; } .es-empate .vj-duelo__vs { top: 37%; width: 58px; height: 58px; font-size: 32px; } .vj-duelo__num { top: 28%; } }
 @keyframes vjGira { to { rotate: 360deg; } } @keyframes vjDueloIzq { from { transform: translateX(var(--x0)); } 70% { transform: translateX(calc(var(--x0) * -.03)); } } @keyframes vjDueloEntra { from { opacity: 0; } } @keyframes vjDueloNum { from { transform: scale(2.8); opacity: 0; } }
