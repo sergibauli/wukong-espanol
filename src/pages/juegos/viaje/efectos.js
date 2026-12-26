@@ -1,7 +1,7 @@
 // v36 · Viaje del Rey Mono · efectos de las casillas y del dado. Cada función recibe la montaña (`m`, montana.js) y devuelve una promesa.
 // Con «menos movimiento» no se lanza ninguno: la regla se cuenta igual con el aviso.
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector3,
+  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, NormalBlending, PlaneGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector3,
 } from "three";
 import { P, TAU, sitio } from "./montanaForma.js";
 
@@ -54,6 +54,8 @@ const DIBUJOS = {
     const g = x.createRadialGradient(w / 2, 84, 4, w / 2, 79, 56); g.addColorStop(0, "#ffffff"); g.addColorStop(0.5, "#fff6e4"); g.addColorStop(1, "#b7a48c"); x.fillStyle = g; x.beginPath(); x.ellipse(w / 2, 79, 51, 50, 0, 0, 7); x.fill();
     x.strokeStyle = "rgba(90,60,30,.35)"; x.lineWidth = 2.5; for (const r of [16, 35]) { x.beginPath(); x.ellipse(w / 2, 79, r, 50, 0, 0, 7); x.stroke(); }
   }),
+  /** Cola de cometa: cabeza abajo, se afina hacia arriba. */
+  cola: () => lienzo(128, 320, (x, w, h) => { for (const [an, al, c] of [[60, 300, "255,96,20"], [40, 270, "255,170,50"], [20, 220, "255,240,190"]]) { const g = x.createLinearGradient(0, h, 0, h - al); g.addColorStop(0, `rgba(${c},.0)`); g.addColorStop(0.12, `rgba(${c},.75)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.filter = "blur(5px)"; x.beginPath(); x.moveTo(w / 2, h - al); x.bezierCurveTo(w / 2 + an * 0.35, h - al * 0.5, w / 2 + an, h - 70, w / 2 + an * 0.8, h - 26); x.quadraticCurveTo(w / 2, h - 4, w / 2 - an * 0.8, h - 26); x.bezierCurveTo(w / 2 - an, h - 70, w / 2 - an * 0.35, h - al * 0.5, w / 2, h - al); x.fill(); } }),
   /** Nube sin borde, con luz arriba y sombra abajo. */
   vapor: () => lienzo(320, 220, (x) => { for (const [a, b, r, c] of [[160, 128, 92, "214,200,226"], [92, 132, 72, "226,212,232"], [228, 134, 72, "222,206,228"], [124, 92, 68, "255,250,244"], [196, 88, 64, "255,252,248"], [160, 72, 52, "255,255,255"]]) { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${c},.95)`); g.addColorStop(0.55, `rgba(${c},.6)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(0, 0, 320, 220); } }),
   arco: () => lienzo(4, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); [["#ff5a5a", 0], ["#ffa53c", 0.17], ["#ffe45c", 0.36], ["#6fe08a", 0.55], ["#5cc3ff", 0.75], ["#a98bff", 1]].forEach(([c, q]) => g.addColorStop(0.06 + q * 0.88, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
@@ -204,8 +206,8 @@ export function impacto(m, s) {
   const q = sitio(s), { cam } = ejes(m), c = P(q.fi, q.r, q.y + 0.75, new Vector3()).addScaledVector(cam, 0.6), o = sprite(m, oroVivo(tex(m, "rayos")), c, 1), an = sprite(m, luz(tex(m, "anillo"), "#ffe3a0"), c, 1), b = sprite(m, luz(m.tHalo, "#ffd9a0"), c, 7); o.material.depthTest = b.material.depthTest = an.material.depthTest = false; o.renderOrder = an.renderOrder = 6;
   o.material.rotation = azar(0, 6);
   m.mesa.paso(560, (t) => { const k = 1 - (1 - t) ** 4; o.scale.setScalar(2 + 6.5 * k); o.material.opacity = 0.9 * (1 - t) ** 1.4; an.scale.setScalar(0.6 + 7.4 * k); an.material.opacity = (1 - t) ** 1.6; b.material.opacity = (1 - t) ** 3 * 0.8; if (t >= 1) [o, an, b].forEach(quitar); });
-  polvareda(m, s, 18, 1.5); m.chispas(c, { n: 46, color: "#ffb24a", fuerza: 4.4, sube: 3.4, vida: 1 });
-  [0, 90, 200].forEach((d) => setTimeout(() => !m.mesa.muerta && m.onda(s, d ? "#ff9a5a" : "#fff0c0", true), d));
+  polvareda(m, s, 9, 1.2); m.chispas(c, { n: 34, color: "#ffb24a", fuerza: 4.4, sube: 3.4, vida: 1 });
+  [40, 180].forEach((d) => setTimeout(() => !m.mesa.muerta && m.onda(s, d > 90 ? "#ff9a5a" : "#ffcf70", true), d));
 }
 /** Las nubes bajan por delante de la cámara, lo tapan todo y se abren. La promesa acaba cuando está todo tapado. */
 export function mantoDeNubes(m) {
@@ -235,6 +237,20 @@ export function golpeDado(m, k = 1) {
 }
 /** Rayos fijos del dado, detrás de la nube. */
 export function rayosDado(m) { const o = new Sprite(oroVivo(tex(m, "rayos"), 0)); o.material.depthTest = false; o.renderOrder = 6; o.scale.setScalar(6); return o; }
+/** Cola de cometa del dado al caer. */
+export function cometa(m) { const o = new Sprite(luz(tex(m, "cola"), "#ffffff")); o.material.depthTest = false; o.renderOrder = 8; o.visible = false; return o; }
+/** La energía acude al dado antes de saltar: aros que se cierran y chispas que convergen. */
+export function acopio(m, ms) {
+  const g = m.gDado, pon = (mat, e) => { const o = new Sprite(mat); mat.depthTest = false; o.renderOrder = 8; o.scale.setScalar(e); g.add(o); return o; };
+  const aros = [0, 0.3].map((d) => Object.assign(pon(luz(tex(m, "anillo"), "#ffc75a", 0), 1), { d })), l = Array.from({ length: 22 }, (_, i) => Object.assign(pon(luz(m.tHalo, i % 3 ? "#ffcf6a" : "#fff"), 0.2), { a: (i / 22) * TAU + azar(-0.1, 0.1), R: azar(2.4, 4.2), d: azar(0, 0.35) }));
+  m.mesa.paso(ms, (t) => {
+    for (const o of aros) { const k = lim((t - o.d) / (1 - o.d)); o.scale.setScalar(5.6 - 4.4 * k ** 1.6); o.material.opacity = k * (k < 0.95 ? 0.9 : 0); }
+    for (const o of l) { const k = lim((t - o.d) / (1 - o.d)) ** 1.8, r = o.R * (1 - k), a = o.a + k * 1.6; o.position.set(Math.cos(a) * r, Math.sin(a) * r * 0.8, 0.1); o.scale.setScalar(0.14 + 0.24 * k); o.material.opacity = Math.min(1, k * 5) * (k < 1 ? 1 : 0); }
+    if (t >= 1) [...aros, ...l].forEach(quitar);
+  });
+}
+/** Aro fino que se abre al quedar el número a la vista. */
+export function anilloDado(m) { const o = new Sprite(luz(tex(m, "anillo"), "#ffca5c")); o.material.blending = NormalBlending; o.material.depthTest = false; o.renderOrder = 8; m.gDado.add(o); m.mesa.paso(620, (t) => { o.scale.setScalar(1.2 + 5.6 * (1 - (1 - t) ** 3)); o.material.opacity = (1 - t) ** 1.5; if (t >= 1) quitar(o); }); }
 /** Una brasa que el dado deja al volar. */
 export function brasa(m, y, e) {
   const o = new Sprite(luz(m.tHalo, Math.random() < 0.5 ? "#ffb13c" : "#ffe08a")); o.material.depthTest = false; o.renderOrder = 7; const x = azar(-0.35, 0.35) * e, v = azar(-0.5, 0.5); o.position.set(x, y, -0.1); m.gDado.add(o);

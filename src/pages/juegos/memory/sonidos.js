@@ -38,3 +38,26 @@ export const son = {
   album() { if (listo()) tono(0, 1175, 1175, 0.3, 0.05), tono(0.06, 1568, 1568, 0.4, 0.04); },
   final() { if (listo()) { NOTAS.slice(0, 9).forEach((f, i) => cuerda(i * 0.075, f, 0.12)); [293.7, 440, 587.3, 740].forEach((f) => cuerda(0.82, f, 0.12)); tono(0.82, 98, 73, 1.6, 0.3); } },
 };
+
+/* Música de fondo improvisada: 古筝 muy suave en la escala pentatónica. Se llena con las parejas (0 a 1) y, al quedar
+   dos por encontrar, entran los tambores. `callada()` dice si toca esperar (pausa). */
+const ESCALA = [146.8, 164.8, 185, 220, 246.9, 293.7, 329.6, 370, 440, 493.9, 587.3];
+let reloj = null, pulso = 0, grado = 5, lleno = 0, tension = false;
+export const musica = {
+  poner(parte, quedan) { lleno = parte; tension = quedan > 0 && quedan <= 2; },
+  sonar(callada) {
+    this.parar();
+    reloj = setInterval(() => {
+      if (document.hidden || callada() || !listo()) return;
+      const i = pulso++, fuerte = i % 8 === 0;
+      if (fuerte) { cuerda(0, ESCALA[[0, 3, 1, 4][(i / 8) % 4]] / 2, 0.055); grado = 5; }
+      if (i % 2 === 0 ? Math.random() < 0.75 : Math.random() < 0.15 + lleno * 0.5) {
+        grado = Math.max(2, Math.min(ESCALA.length - 1, grado + Math.round(Math.random() * 4 - 2)));
+        cuerda(Math.random() * 0.02, ESCALA[grado], 0.034 + lleno * 0.014);
+        if (lleno > 0.4 && Math.random() < 0.4) cuerda(0.19, ESCALA[Math.max(0, grado - 2)], 0.026);
+      }
+      if (tension ? i % 2 === 0 : lleno > 0.6 && i % 4 === 0) { tono(0, 96, 52, 0.26, tension ? 0.15 : 0.08); if (tension && i % 8 === 6) tono(0.19, 112, 60, 0.18, 0.12); }
+    }, 380);
+  },
+  parar() { clearInterval(reloj); reloj = null; pulso = 0; },
+};

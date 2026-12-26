@@ -59,6 +59,8 @@ void main(){
     vec4 n = nubes(vec2(p.x + pan * 1.15, p.y), base + .02 - k * .012, 2.7 - k * .62, .022 + k * .016 + mal * .10, k + 1., luz, mix(sombra, bajo, .35 - k * .12), L); c = mix(c, n.rgb, n.a * (.93 + k * .03));
   }
   vec4 n = nubes(vec2(p.x + giro * .72, p.y), hor - .30, .95, .055 + mal * .12, 6., luz, sombra, L); c = mix(c, n.rgb, n.a);
+  // De noche, farolillos que suben a lo lejos
+  if (noche > .01) for (float k = 0.; k < 14.; k++) { float h = az(k + 3.), s = fract(az(k * 3.7) + t * (.010 + .012 * h)); vec2 o = vec2(mod(az(k * 1.9) * 2.4 + giro * (.25 + .3 * h) + sin(t * .3 + k) * .02, 2.4) - 1.2, hor - .30 + s * 1.1), d = p - o; d.y *= .8; float r = .0045 + .006 * h, l = length(d); if (l < .09) c += vec3(1., .52, .16) * (smoothstep(r, r * .55, l) * 1.1 + exp(-l * 60.) * .28) * noche * smoothstep(0., .12, s) * smoothstep(1., .7, s) * (.85 + .15 * sin(t * 4. + k * 5.)); }
   // Rayos de sol entre las nubes
   vec2 ps = p - sol; float ang = atan(ps.y, ps.x), rz = r2(vec2(ang * 9. + t * .05, 3.)) * r2(vec2(ang * 23. - t * .08, 9.)); c += cs * smoothstep(.16, .62, rz) * exp(-ds * 2.1) * .42 * (1. - noche) * (1. - mal);
   c += chispa * (.35 + .65 * smoothstep(-.3, .5, y));
