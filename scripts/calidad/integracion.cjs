@@ -71,7 +71,7 @@ async function medir(nav, ruta, t) {
         fin: location.hash.slice(1), vacia: document.body.innerText.trim().length < 15 && !document.querySelector("canvas"),
         desborde: document.documentElement.scrollWidth - innerWidth, nodos: document.querySelectorAll("*").length,
         anim: document.getAnimations().filter((a) => a.playState === "running").length,
-        sinNombre: mandos.filter((e) => !(e.innerText || e.getAttribute("aria-label") || e.title || e.getAttribute("aria-labelledby") || e.querySelector("img[alt]:not([alt=''])"))).length,
+        sinNombre: mandos.filter((e) => !e.closest("[aria-hidden=true]") && !(e.innerText || e.getAttribute("aria-label") || e.title || e.getAttribute("aria-labelledby") || e.querySelector("img[alt]:not([alt=''])"))).length,
         chicos: movil ? mandos.filter((e) => { const b = e.getBoundingClientRect(); return b.width < 43.5 || b.height < 43.5; }).length : 0,
       };
     }, movil));

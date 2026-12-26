@@ -235,6 +235,7 @@ function FavoritesPanel() {
     return (
       <button
         data-favorites-toggle
+        aria-label="Favoritos · 收藏"
         onClick={() => setD(true)}
         className="fixed z-50 flex items-center justify-center transition-all hover:scale-110"
         style={{
@@ -266,6 +267,7 @@ function FavoritesPanel() {
     <>
       <button
         data-favorites-toggle
+        aria-label="Favoritos · 收藏"
         onClick={() => setD(!d)}
         className="fixed z-50 flex items-center justify-center transition-all hover:scale-110"
         style={{

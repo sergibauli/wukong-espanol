@@ -78,7 +78,7 @@ export function Tablero({ familia, silaba, todas, oidas, dominadas, elegir, busc
   return (
     <div className="vz34-pr-tablero mp35">
       <div className="vz34-pr-tablero__cab">
-        <button type="button" className="mp35-volver" onClick={volver}><ArrowLeftIcon size={20} aria-hidden="true" /> <span>{portada ? "Salir" : "Volver"} <span lang="zh-Hans">{portada ? "退出" : "返回"}</span></span></button>
+        <button type="button" className="mp35-volver" onClick={volver} aria-label={portada ? "Salir · 退出" : "Volver · 返回"}><ArrowLeftIcon size={20} aria-hidden="true" /> <span>{portada ? "Salir" : "Volver"} <span lang="zh-Hans">{portada ? "退出" : "返回"}</span></span></button>
         <h2 className="mp35-titulo">Elige una sílaba <span lang="zh-Hans">选一个音节</span></h2>
         <div className="vz34-pr-filtro" role="radiogroup" aria-label="Filtro · 筛选" onKeyDown={conFlechas}>
           {[[false, "Todos", "全部", EN_ORDEN.length], [true, "Difíciles", "难点", DIFICILES]].map(([v, es, zh, n]) => (
