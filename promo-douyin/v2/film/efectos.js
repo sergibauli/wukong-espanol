@@ -1,0 +1,41 @@
+// Efectos de cine que comparten las escenas: abanico de rayos, círculo de energía, columna de luz, estallidos con física, gradación del cielo.
+import * as M from "./motor.js";
+const { THREE, lim, mez, azar, sal, tr } = M, suma = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }, VS = `varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+// rayos que giran detrás del protagonista: o.u.a, o.u.T, o.u.c
+export function abanico(lado = 30, color = "#ffb52e", n = 12) {
+  const u = { a: { value: 0 }, T: { value: 0 }, c: { value: new THREE.Color(color) } }, o = new THREE.Mesh(new THREE.PlaneGeometry(lado, lado), new THREE.ShaderMaterial({ ...suma, uniforms: u, vertexShader: VS, fragmentShader: `uniform float a,T;uniform vec3 c;varying vec2 v;void main(){float r=length(v),w=atan(v.y,v.x);float s=pow(.5+.5*sin(w*${n.toFixed(1)}+T*.5),3.)+.55*pow(.5+.5*sin(w*${(n * 2 - 1).toFixed(1)}-T*.8+2.),5.)+.3*pow(.5+.5*sin(w*${(n * 3 + 2).toFixed(1)}+T*1.3),8.);float f=pow(max(0.,1.-r),1.5)*smoothstep(.03,.24,r);gl_FragColor=vec4(c*(s*f*a+a*.3*pow(max(0.,1.-r*1.6),3.)),1.);}` }));
+  o.u = u; o.renderOrder = -20; return o;
+}
+// círculo tallado en luz, con caracteres: se tumba en el suelo o se pone de cara
+export function circulo(radio = 5, signos = "", color = "#ffc25a") {
+  const N = 1024, c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"); x.translate(N / 2, N / 2); x.strokeStyle = x.fillStyle = "#fff"; for (const [r, l] of [[500, 5], [482, 14], [392, 4], [380, 9], [250, 4], [150, 8]]) { x.lineWidth = l; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); }
+  const S = [...signos]; S.forEach((s, i) => { x.save(); x.rotate((i / S.length) * 6.2832); x.font = `900 78px ${M.NT}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(s, 0, -434); x.restore(); });
+  for (let i = 0; i < 8; i++) { x.save(); x.rotate((i / 8) * 6.2832); for (let j = 0; j < 3; j++) { const y = -362 + j * 30; if ((i >> j) & 1) x.fillRect(-46, y, 92, 14); else { x.fillRect(-46, y, 38, 14); x.fillRect(8, y, 38, 14); } } x.lineWidth = 4; x.beginPath(); x.moveTo(0, -250); x.lineTo(177, 177); x.stroke(); x.restore(); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; const u = { t: { value: t }, a: { value: 1 }, k: { value: 1 }, c: { value: new THREE.Color(color) } };
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(radio * 2, radio * 2), new THREE.ShaderMaterial({ ...suma, uniforms: u, vertexShader: VS, fragmentShader: `uniform sampler2D t;uniform float a,k;uniform vec3 c;varying vec2 v;void main(){float r=length(v),w=atan(v.y,v.x)/6.2832+.5;float m=texture2D(t,v*.5+.5).a*step(w,k);gl_FragColor=vec4(c*(m*(.85+.5*sin(w*18.85))+.10*max(0.,1.-r)*step(w,k))*a,1.);}` })); o.u = u; o.renderOrder = -12; return o;
+}
+// columna de luz que sube del círculo
+export function columna(radio = 4, alto = 12, color = "#ffc25a") {
+  const u = { a: { value: 0 }, T: { value: 0 }, c: { value: new THREE.Color(color) } }, g = new THREE.CylinderGeometry(radio * 1.12, radio, alto, 72, 1, true); g.translate(0, alto / 2, 0);
+  const o = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...suma, uniforms: u, vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `uniform float a,T;uniform vec3 c;varying vec2 v;void main(){float s=.35+.65*pow(.5+.5*sin(v.x*75.+sin(v.x*31.)*3.+T),4.);float b=smoothstep(.0,.05,fract(v.y*2.-T*.7+sin(v.x*44.)*.2))*.25;gl_FragColor=vec4(c*a*(s+b)*pow(1.-v.y,2.2),1.);}` })); o.u = u; o.renderOrder = -11; return o;
+}
+// oro que no se apaga a contraluz, para monedas y confeti
+export const doro = () => M.oro({ emissive: "#a8640c", emissiveIntensity: 0.65, roughness: 0.28 });
+// piezas sólidas con física: salen del centro, giran y caen. pon(u, x, y, z, fuerza, caída)
+export function estallido(geo, mat, n = 40, sem = 1) {
+  const o = new THREE.InstancedMesh(geo, mat, n), q = new THREE.Object3D(); o.frustumCulled = false;
+  o.pon = (u, x = 0, y = 0, z = 0, R = 6, cae = 3, dura = 1.6) => { o.visible = u > 0 && u < dura; if (!o.visible) return; const e = 1 - Math.exp(-3.2 * u), f = 1 - tr(u, dura * 0.6, dura); for (let i = 0; i < n; i++) { const a = i * 2.39996 + sem, h = 1 - 2 * ((i + 0.5) / n), r = Math.sqrt(1 - h * h), k = R * (0.45 + 0.75 * azar(i + sem)); q.position.set(x + Math.cos(a) * r * k * e, y + h * k * 1.15 * e - cae * u * u * (0.6 + 0.6 * azar(i * 3 + sem)), z + Math.sin(a) * r * k * e * 0.75); q.rotation.set(u * (3 + 6 * azar(i + 2)) + i, u * (2 + 7 * azar(i + 5)) + i * 2, i); q.scale.setScalar((0.6 + 0.8 * azar(i + 9)) * f * Math.min(1, u * 9) + 0.0001); q.updateMatrix(); o.setMatrixAt(i, q.matrix); } o.instanceMatrix.needsUpdate = true; };
+  // enjambre que cruza el cuadro hacia la cámara y rodea al protagonista
+  o.cruza = (t, vel = 14, radio = 6, hondo = 46, T = 1) => { o.visible = T > 0; for (let i = 0; i < n; i++) { const a = i * 2.39996 + sem, z = ((azar(i + sem) * hondo + t * vel) % hondo) - hondo + 20, r = radio * (0.85 + 0.75 * azar(i * 5 + sem)); q.position.set(Math.cos(a + t * 0.18) * r, Math.sin(a + t * 0.18) * r * 1.6 - 0.8, z); q.rotation.set(t * (1 + 2 * azar(i)) + i, t * (1 + 2 * azar(i + 7)), i); q.scale.setScalar(T * (0.6 + 0.8 * azar(i + 9)) * tr(z, 20 - hondo, 26 - hondo) * (1 - tr(z, 14, 19)) + 0.0001); q.updateMatrix(); o.setMatrixAt(i, q.matrix); } o.instanceMatrix.needsUpdate = true; };
+  return o;
+}
+// multiplica el mundo por un degradado: convierte un cielo beis en atardecer o noche sin tocar las piezas
+export function cielo(arriba = "#6a4dff", abajo = "#ff8a5a", centro = "#ffffff") {
+  const u = { a: { value: 1 }, A: { value: new THREE.Color(arriba) }, B: { value: new THREE.Color(abajo) }, C: { value: new THREE.Color(centro) } };
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(12, 21), new THREE.ShaderMaterial({ transparent: false, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, uniforms: u, vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `uniform float a;uniform vec3 A,B,C;varying vec2 v;void main(){vec3 c=mix(B,C,smoothstep(0.,.45,v.y));c=mix(c,A,smoothstep(.4,1.,v.y));gl_FragColor=vec4(mix(vec3(1.),c,a),1.);}` })); o.u = u; o.renderOrder = -200; return o;
+}
+// aguas de aurora, estrellas y luna con halo: plano sumado sobre el cielo; se apaga por debajo de «corte» (0–1, desde abajo)
+export function noche(corte = 0.6) {
+  const u = { a: { value: 1 }, T: { value: 0 }, k: { value: corte }, L: { value: new THREE.Vector3(0.7, 0.86, 0) } };
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(12, 21), new THREE.ShaderMaterial({ ...suma, transparent: false, depthTest: false, uniforms: u, vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `uniform float a,T,k;uniform vec3 L;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float f(vec2 p){return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.3+3.)*.15;}void main(){float m=smoothstep(k,k+.09,v.y);vec2 p=v*vec2(1.,1.78);vec3 c=vec3(0.);for(int i=0;i<2;i++){float s=i==0?46.:80.;vec2 q=p*s,g=floor(q);float r=h(g+float(i)*9.);vec2 d=fract(q)-.5-(vec2(h(g+3.),h(g+5.))-.5)*.6;c+=step(.86,r)*smoothstep(.13,0.,length(d))*(.5+.5*sin(T*(2.+r*5.)+r*60.))*vec3(1.,.92,.75)*1.1;}float w=f(vec2(v.x*2.4+T*.12,v.y*1.4-T*.05));float y=v.y+w*.22-.98+.08*sin(v.x*5.+T*.6);float b=exp(-pow(y*7.,2.))*(.4+.6*f(vec2(v.x*16.+w*6.,T*.5)));c+=b*mix(vec3(.1,.95,.7),vec3(.75,.25,1.),smoothstep(-.12,.1,y))*.62;float nb=smoothstep(.52,.86,f(vec2(v.x*3.+T*.07,v.y*9.)));c+=nb*vec3(.42,.2,.62)*.5;if(L.z>0.){vec2 e=(v-L.xy)*vec2(1.,1.78);float d=length(e);float cr=f(e*22.+4.);c+=smoothstep(L.z,L.z-.006,d)*(vec3(1.,.9,.68)*(.62+.35*cr)*(.75+.25*sqrt(max(0.,1.-d*d/(L.z*L.z)))));c+=vec3(1.,.72,.36)*.34*exp(-max(0.,d-L.z)*9.);}gl_FragColor=vec4(c*m*a,1.);}` })); o.u = u; o.renderOrder = -48; return o;
+}

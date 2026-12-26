@@ -36,3 +36,12 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - Recibidos: cine-puerta (165 f, en `$S/cine/puerta`) y cine-letras-a1 (0–28, en `$S/cine/letras` con color subido). Faltan letras a2 y b, lago, mundos, y las grabaciones montana/sopa/memory.
 - Montados ya cartas (240 f), ruleta (210 f) y gong (420 f) nuevos en `jugando` y `estelar`; `estelar` pasa a noche (`lagoA2`) y tiene fuegos en FIESTA. Render con `$S/v12.sh` (138–150 y 190–198, registro r12.txt). En `estelar` faltan sopa y parejas; en `viajemono`, todo.
 - Sesión nueva pedida por el usuario: rediseño de la zona de juegos de la web (session_01BaUMrwzxQSLLCj45Pj3mVd, rama claude/zona-juegos-espectacular). Cuando se publique, regrabar el clip `juegos`.
+
+## Director de animación (26 dic)
+- Tocado: `film/guion.js` (0–138 y 213–236), `film/motor.js` (solo el borde de la transición de tinta, `modo 1`, que se quemaba), `film/efectos.js` nuevo (`F.abanico`, `circulo`, `columna`, `estallido`, `cielo`, `noche`, `doro`) y `herramientas/clips.cjs` (clips `portada` y `biombo` desde el puerto 5191).
+- Rehechas: revela, guiaviva (ábaco y cómoda 3D), tesoros, dialogo, sala, dicc2, tv, todo. Reforzadas: ruta, unidades, lago, torre, pron2, examen, juegos, juegosb, cierre y la imagen de portada.
+- `cine-letras` completo en pron2: sílabas quietas desde 93,1 s hasta la transición de 94,2 s.
+- `capturas/cine-sala` es un enlace a `$S/cine/sala2` (119 f, apertura interpolada): si se borra el scratchpad, hay que rehacerlo.
+- Sin emojis: el tesoro del retrato familiar (14) se cambió por el sillón (15) en unidades y por la guitarra (24) en todo.
+- Corregido: `lago` rompía el render en su transición de entrada (índice negativo de `LAGO`).
+- Hay que volver a renderizar 7,5–138,2 y 213,2–236,25. Nada de esto se ha renderizado a tamaño final ni visto en movimiento, solo en fotogramas sueltos.
