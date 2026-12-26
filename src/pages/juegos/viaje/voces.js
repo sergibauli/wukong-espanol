@@ -79,6 +79,7 @@ export function golpeDado(que, k = 0) {
     else if (que === "choca" && !k) { onda("sine", [150, 42], t, 0.55, nudo(t, 0.55, 0.62, 0.003, 0.95)); aire(t, 0.35, 0.34, [2400, 180], 0.6, "lowpass"); [196, 311, 466, 622].forEach((f, i) => onda("sine", [f, f * 0.995], t, 1.5 - i * 0.2, nudo(t, 1.5 - i * 0.2, 0.09 / (1 + i * 0.5), 0.004, 0.99))); }
     else if (que === "choca") { madera(t, 380 - k * 40, 0.3); onda("sine", [130, 70], t, 0.13, nudo(t, 0.13, 0.32, 0.003, 0.95)); }
     else if (que === "punto") campana(t, nota(784, k), 0.13, 0.7);
+    else if (que === "ruge") { [[62, 118, 44], [93, 171, 60], [41, 78, 30]].forEach((f, i) => onda("sawtooth", f, t, 1.15, nudo(t, 1.15, 0.075 - i * 0.015, 0.22, 0.75))); aire(t, 1.1, 0.3, [260, 950], 1.1); aire(t + 0.12, 0.9, 0.16, [1500, 420], 0.8); }
     else if (que === "seis") [0, 2, 4, 5, 7].forEach((n, i) => campana(t + i * 0.06, nota(784, n), 0.13, 1.4));
     else if (que === "duelo") { [98, 147, 233, 349, 523].forEach((f, i) => onda("sine", [f, f * 0.985], t, 2 - i * 0.25, nudo(t, 2 - i * 0.25, 0.2 / (1 + i * 0.7), 0.005, 0.99))); [0, 0.16, 0.32].forEach((s, i) => { onda("sine", [140, 55], t + 0.34 + s, 0.2, nudo(t + 0.34 + s, 0.2, 0.36 + i * 0.08, 0.003, 0.95)); aire(t + 0.34 + s, 0.05, 0.14, 1400, 0.8); }); }
   } catch { /* sin sonido se juega igual */ }

@@ -464,6 +464,11 @@ export class Montana {
   // ---------- duelo de dados: el mundo se esconde (detrás se ve la escena de Duelo.jsx) y quedan los dos dados ----------
   arena(si) { if (!si && !this.enArena) return; const cam = this.mesa.camara.children; if (si) this.veian = cam.filter((o) => o.visible); else for (const o of this.veian || []) o.visible = true; this.enArena = si; this.mesa.mundo.visible = !si; this.puesto = null; this.limpiarArena(); if (!si) { this.dado.material = this.carasRojas; this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos(); } this.sitioDado(); this.mesa.pedir(); }
   limpiarArena() { for (const o of this.fijos || []) { o.removeFromParent(); o.traverse((x) => { if (x.userData.propio) x.material.dispose(); }); } this.fijos = []; }
+  /** Dónde cabe el dragón, en lados del dado y desde su sitio: centro del anillo, ancho del dragón y tamaño del dado dentro. */
+  nido() {
+    const { arriba = 0, abajo = 0, izq = 0, der = 0 } = this.libre, W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, u = this.lado / px, d = this.gDado.userData, lw = W - izq - der, lh = H - arriba - abajo, alto = Math.min(lh * 1.26, lw * 1.12 * 1.536), ancho = alto / 1.536;
+    const x = izq + lw / 2, y = arriba + Math.max(lh / 2, alto / 2) + 0.059 * alto; return { x: (x - (W / 2 + d.x / u)) / px, y: (H / 2 - d.y / u - y) / px, ancho: ancho / px, dado: (ancho * 0.21) / px };
+  }
   /** Prepara el dado de quien tira: 0, rojo; 1, azul. */
   ponerDado(k) { this.puesto = k; this.dado.material = k ? (this.carasAzules ||= this.hacerCaras(LACA.azul)) : this.carasRojas; this.gDado.position.set(0, 0, -5); }
   /** Deja en la mesa el dado que acaba de salir, con sus puntos encendidos, y libera el otro. */
@@ -489,12 +494,13 @@ export class Montana {
     const d = this.dado, z = this.selloDado, T = this.tirada, de = d.quaternion.clone(), fin = new Quaternion().setFromUnitVectors(new Vector3(...NORMALES[valor]), new Vector3(0, 0, 1)), inclina = new Quaternion().setFromEuler(new Euler(0.2, -0.24, 0.03)), meta = inclina.multiply(fin);
     const eje = new Vector3(0.8 + Math.random() * 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), giros = (4 + Math.round(fuerza * 3)) * TAU, q = new Quaternion(), arista = new Vector3(1, 0.25, 0).normalize(), alto = Math.min(this.altoDado - 0.35, 2.7 + fuerza * 1.6), seis = valor === 6, k6 = seis ? 1.25 : 1, lado = Math.random() < 0.5 ? -1 : 1;
     const T0 = 0.18, TA = 0.42, T1 = 0.6, T2 = 0.65, T3 = 0.76, T4 = 0.83, golpes = [T2, T3, 0.965]; let n = 0, salido = false; const vel = this.velo2; vel.visible = !this.quieto;
-    const donde = (t) => { // [x, y, tamaño] del dado en cada momento; los dragones preguntan por el pasado
+    const nido = this.quieto || !T.dragon.material.uniforms.mapa.value ? null : this.nido(), nx = nido ? nido.x : 0, sube = nido ? nido.y : alto, grande = nido ? nido.dado : 2.05; T.dragon.material.uniforms.tono.value = this.puesto === 1 ? 1 : 0; let rugido = false;
+    const donde = (t) => { // [x, y, tamaño] del dado en cada momento; arriba, el centro del anillo del dragón
       const v = lim((t - T0) / (TA - T0), 0, 1), cae = lim((t - T1) / (T2 - T1), 0, 1), aire = t < T1 ? 1 - (1 - v) ** 3 : 1 - cae ** 2, flota = lim((t - TA) / (T1 - TA), 0, 1);
-      const y = t < T0 ? -0.2 * Math.sin((Math.PI * t) / T0) : t < T2 ? aire * alto : t < T3 ? Math.sin((Math.PI * (t - T2)) / (T3 - T2)) * alto * 0.17 : t < T4 ? Math.sin((Math.PI * (t - T3)) / (T4 - T3)) * alto * 0.05 : 0;
-      return [t < T1 ? lado * Math.sin(v * TAU) * 0.62 * (1 - v * 0.4) : 0, y + Math.sin(flota * Math.PI) * 0.1, 1 + (t < T2 ? aire : 0) * (1.05 + flota * 0.35)];
+      const y = t < T0 ? -0.2 * Math.sin((Math.PI * t) / T0) : t < T2 ? aire * sube : t < T3 ? Math.sin((Math.PI * (t - T2)) / (T3 - T2)) * alto * 0.17 : t < T4 ? Math.sin((Math.PI * (t - T3)) / (T4 - T3)) * alto * 0.05 : 0;
+      return [(t < T1 ? lado * Math.sin(v * TAU) * 0.62 * (1 - v * 0.4) : 0) + (t < T2 ? aire * nx : 0), y + Math.sin(flota * Math.PI) * 0.1, 1 + (t < T2 ? aire : 0) * (grande - 1 + flota * 0.3)];
     };
-    await this.mesa.paso(2600 + fuerza * 300, (t) => {
+    await this.mesa.paso((nido ? 3300 : 2600) + fuerza * 300, (t) => {
       if (!salido && t >= T0 * 0.02) { salido = true; alGolpe?.(-1); }
       const [x0, y, e] = donde(t); z.v = t < T0 ? 1 + 9 * (t / T0) : t < T2 ? 7 : 1.2;
       while (n < 3 && t >= golpes[n]) { alGolpe?.(n); if (!n && !this.quieto) { T.soltarChispas(0, -0.45, k6); this.fondo.fogonazo("#ffcf80", 0.6); this.sacudir(seis ? 0.2 : 0.13, 480); } n++; }
@@ -506,10 +512,13 @@ export class Montana {
       d.quaternion.copy(de).slerp(meta, k).premultiply(q.setFromAxisAngle(eje, giros * (k - 1))); if (beta) d.quaternion.premultiply(q.setFromAxisAngle(arista, -beta));
       if (this.quieto) return;
       const carga = t < T0 ? suave(t / T0) : lim(1 - (t - T0) / 0.05, 0, 1), aire = lim((t - T0) / 0.04, 0, 1) * lim((T2 + 0.02 - t) / 0.02, 0, 1), golpe = lim((t - T2) / 0.3, 0, 1);
-      vel.material.opacity = (this.enArena ? 0.34 : 0.66) * lim(t / T0, 0, 1) * (t < T2 ? 1 : lim(1 - (t - T2) / 0.12, 0, 1) * 0.65 + 0.35);
+      vel.material.opacity = (nido ? 0.74 : this.enArena ? 0.34 : 0.66) * lim(t / T0, 0, 1) * (t < T2 ? 1 : lim(1 - (t - T2) / 0.12, 0, 1) * 0.65 + 0.35);
       T.energia(Math.max(carga, t > T2 ? (1 - golpe) ** 2 : aire * 0.35), this.t); z.onda = t < T0 ? 1 - ((t / T0) * 2.5) % 1 : golpe * 1.5; // al cargar, la luz corre hacia el centro; al golpear, hacia fuera
       if (golpe) T.brillar(this.t, 0, -0.3, 11 * k6, { golpe, fuerza: 1.1 }); else T.brillar(this.t, x0, y, t < T0 ? 7.5 : 4.4 * e, { carga, rayos: aire * lim((t - T0) / 0.15, 0, 1) });
-      T.perseguir((s) => donde(Math.max(T0, t - s * 0.14)), aire, this.t, lado * 0 + (t < TA ? (t - T0) * 44 : (TA - T0) * 44 + (t - TA) * 17));
+      if (nido) { // se forma mientras el dado sube, ruge con él en el anillo y se deshace al soltarlo
+        const forma = suave(lim((t - 0.03) / 0.33, 0, 1)) * (1 - suave(lim((t - T1 - 0.015) / 0.1, 0, 1))), ruge = Math.sin(Math.PI * lim((t - TA + 0.02) / (T1 - TA + 0.03), 0, 1)) ** 0.7;
+        T.invocar(nido, forma, ruge, this.t, 0.5 * lim((t - T1) / 0.06, 0, 1)); if (!rugido && t >= TA - 0.02) { rugido = true; alGolpe?.(-2); this.sacudir(0.07, 700); }
+      }
       for (const m of d.material) m.emissiveIntensity = 0.3 + (t < T0 ? t / T0 : t < T2 ? 0.5 : lim(0.5 - (t - T2) * 5, 0, 1)) * 0.5;
     });
     // El número: el dado sube y se acerca, y sus puntos se encienden uno a uno
