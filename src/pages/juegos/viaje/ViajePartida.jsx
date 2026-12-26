@@ -1,7 +1,7 @@
 // v34 · Viaje del Rey Mono · la partida: turnos y reglas. La escena (montana.js, o plana.js sin WebGL) solo obedece órdenes.
 // Acertar → tirar → avanzar. La palabra acertada viaja en un pergamino y se queda colgada donde cae la ficha.
 import * as React from "react";
-import { HelpCircleIcon, Dice5Icon, MountainIcon } from "lucide-react";
+import { HelpCircleIcon, Dice5Icon, MountainIcon, MusicIcon } from "lucide-react";
 import { useSound } from "../../../lib/sound.jsx";
 import { speak, stopSpeak } from "../../../components/lesson/fx.js";
 import { addXp } from "../../../lib/gamification.js";
@@ -9,6 +9,8 @@ import { barajar, leerNumero, guardarNumero, sinAcentos, tieneChino } from "../j
 import { MarcoPartida, BotonMarco, Dato, HojaPartida } from "../tablero/MarcoPartida.jsx";
 import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
 import { Cielo } from "./Cielo.jsx";
+import { montanaLista, tomarMontana } from "./escenario.js";
+import { useMusica } from "./musica.js";
 import { FICHAS, HEROES, imagen, otroHeroe } from "./personajes.js";
 import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { Duelo } from "./Duelo.jsx";
@@ -24,10 +26,10 @@ const PISTAS_MAX = 2, VUELVE_A_LAS = 3; // pistas guardadas como mucho · pregun
 const RECTA = 54; // desde aquí se avisa de que falta poco
 
 export default function ViajePartida({ contenido, config, alSalir, alCambiarUnidad }) {
-  const { playCorrect, playWrong, playWin, playLose, playClick, playSpell } = useSound();
+  const { playCorrect, playWrong, playWin, playLose, playClick, playSpell, musicEnabled, toggleMusic } = useSound();
   const sonido = React.useRef({}); sonido.current = { playCorrect, playWrong, playWin, playLose, playClick, playSpell };
   const [grupos, setGrupos] = React.useState(null);
-  const [lista, setLista] = React.useState(false), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false), [detalle, setDetalle] = React.useState(false), [mirando, setMirando] = React.useState(false), mirada = React.useRef(null);
+  const [lista, setLista] = React.useState(montanaLista), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false), [detalle, setDetalle] = React.useState(false), [mirando, setMirando] = React.useState(false), mirada = React.useRef(null);
   const [, setTick] = React.useState(0), pintar = React.useCallback(() => setTick((t) => t + 1), []);
   const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null), tocable = React.useRef(0);
   const lienzo = React.useRef(null), cielo = React.useRef(null), zona = React.useRef(null), panel = React.useRef(null), via = React.useRef(null), cuenta = React.useRef(null), dado = React.useRef(null), cifra = React.useRef(null);
@@ -41,7 +43,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   }, [contenido]);
 
   // La montaña; si el equipo no puede con ella, el tablero plano
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     let fuera = false;
     const alSeguir = (m) => {
       cielo.current?.style.setProperty("--alt", (m.altura || 0).toFixed(3)); cielo.current?.style.setProperty("--giro", (m.giro || 0).toFixed(4)); cielo.current?.style.setProperty("--noche", Math.max(m.noche || 0, m.velo || 0).toFixed(2));
@@ -53,9 +55,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       if (cifra.current && m.pxDado) { const q = m.dondeDado(); cifra.current.style.transform = `translate(${q.x}px, ${q.y - q.px * 0.8}px) translate(-50%, -100%)`; }
       if (d) { const q = m.dondeDado(), l = q.px * 1.7; d.style.cssText = `width:${l}px;height:${l}px;transform:translate(${q.x - l / 2}px, ${q.y - l / 2}px)`; }
     };
-    import("./montana.js").then(({ Montana }) => { if (!fuera) escena.current = new Montana(lienzo.current, { alSeguir, alListo: () => !fuera && setLista(true) }); })
-      .catch(() => { if (fuera) return; escena.current = new Plana(() => pintar()); setPlana(true); setLista(true); });
-    return () => { fuera = true; clearTimeout(mirada.current?.t); mirada.current = null; partida.current++; stopSpeak(); escena.current?.destruir(); escena.current = null; };
+    const soltar = tomarMontana(lienzo.current, { alSeguir, alTener: (m) => { escena.current = m; }, alListo: () => !fuera && setLista(true), alFallar: () => { escena.current = new Plana(() => pintar()); setPlana(true); setLista(true); } });
+    return () => { fuera = true; clearTimeout(mirada.current?.t); mirada.current = null; partida.current++; stopSpeak(); soltar(); escena.current = null; };
   }, [pintar]);
 
   // Lo que tapa el panel no cuenta para la cámara: la ficha queda siempre centrada en el hueco libre
@@ -402,6 +403,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     onPointerCancel: () => { apretado.current = 0; escena.current?.agitar(false); },
   };
 
+  useMusica(st.current?.final ? "victoria" : "camino");
   const s = st.current, j = s?.jugadores[s.turno], yo = s && (s.modo === "mono" ? s.jugadores[0] : j), e = escena.current;
   const hayPanel = !!(s && (s.pregunta || s.mono || (s.final && detalle)));
   React.useLayoutEffect(medir, [hayPanel, !!s, !!s?.final, medir]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -410,12 +412,16 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   return (
     <MarcoPartida className={`vj${s?.final ? " es-final" : ""}${yo?.pos >= RECTA ? " es-recta" : ""}`} titulo="El viaje del Rey Mono" tituloZh="美猴王之旅" unidad={contenido.rotulo || `U${contenido.numero} · ${contenido.nivel}`} alSalir={alSalir}
       marcadores={yo && <Dato valor={yo.racha} es="Racha" zh="连对" className={yo.racha > 1 ? "vj-racha" : ""} />}
-      acciones={<BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setAyuda(true)}><HelpCircleIcon size={20} aria-hidden="true" /></BotonMarco>}>
+      acciones={<>
+        <BotonMarco etiqueta={musicEnabled ? "Quitar la música · 关闭音乐" : "Poner música · 打开音乐"} aria-pressed={musicEnabled} onClick={toggleMusic} className={musicEnabled ? "" : "vj-sinmusica"}><MusicIcon size={20} aria-hidden="true" /></BotonMarco>
+        <BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setAyuda(true)}><HelpCircleIcon size={20} aria-hidden="true" /></BotonMarco>
+      </>}>
       <div className={`vj-zona${lista ? " es-lista" : ""}${mirando ? " es-mirando" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
         <Cielo ref={cielo} />
         {!lista && <div className="vj-espera"><img src="./juegos/viaje/portada-movil.webp" alt="" /><p>Subiendo al valle… <span>正在进山……</span></p></div>}
         <div className="vj-escena" {...escenaToques}>
-          {plana ? s && <Plano e={e} turno={s.turno} /> : <canvas ref={lienzo} aria-hidden="true" />}
+          {plana && s && <Plano e={e} turno={s.turno} />}
+          <div className="vj-lienzos" ref={lienzo} hidden={plana} />
         </div>
 
         <div className={`vj-fx${s?.fx ? ` es-${s.fx}` : ""}${s?.pregunta && s.pregunta.elegida == null ? " es-pregunta" : ""}`} aria-hidden="true" />

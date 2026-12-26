@@ -7,6 +7,7 @@ import { cargarUnidadJuego, contenidoJuego } from "../../lib/contenidoJuego.js";
 import { ElegirUnidadJuego } from "../../components/juegos/ElegirUnidadJuego.jsx";
 import { MundoViaje } from "./viaje/Cielo.jsx";
 import { ElegirModo, SOLO } from "./viaje/ElegirModo.jsx";
+import { useMusica } from "./viaje/musica.js";
 import ViajePartida from "./viaje/ViajePartida.jsx";
 
 const MAX_UNIDADES = 10; // una partida son unas 20–40 preguntas: con más unidades, muchas no saldrían
@@ -19,7 +20,8 @@ export default function ViajeMonoPage() {
   const deLaRuta = React.useMemo(() => (numero ? leerUnidades(numero, mas) : []), [numero, mas]);
   const [modo, setModo] = React.useState(SOLO);
   const [jugando, setJugando] = React.useState(null); // unidades en juego: «3» o «3,5,8»
-  const [error, setError] = React.useState("");
+  const [error, setError] = React.useState(""), mando = React.useRef(null);
+  useMusica("camino");
   const contenido = React.useMemo(() => {
     const unidades = (jugando || "").split(",").map((n) => n && contenidoJuego(Number(n))).filter(Boolean)
       .map((datos) => ({ ...datos, nivel: datos.nivel || CATALOGO.find((u) => u.numero === datos.numero)?.nivel || "" }));
@@ -40,7 +42,7 @@ export default function ViajeMonoPage() {
   if (contenido) return <ViajePartida key={jugando} contenido={contenido} config={modo} alSalir={() => navigate("/juegos")} alCambiarUnidad={() => setJugando(null)} />;
   return (
     <ElegirUnidadJuego
-      juego={{ clave: "viaje-mono", titulo: "El viaje del Rey Mono", tituloZh: "美猴王之旅", sello: "旅", desc: "Acierta, tira el dado y sube los 60 pasos hasta el Paraíso del Oeste.", descZh: "答对就掷骰子，登上60级台阶，直达西天。", mundo: <MundoViaje />, extra: <ElegirModo valor={modo} onCambiar={setModo} /> }}
+      juego={{ clave: "viaje-mono", titulo: "El viaje del Rey Mono", tituloZh: "美猴王之旅", sello: "旅", desc: "Acierta, tira el dado y sube los 60 pasos hasta el Paraíso del Oeste.", descZh: "答对就掷骰子，登上60级台阶，直达西天。", mundo: <MundoViaje modo={modo} mando={mando} />, alJugar: () => mando.current?.celebrar(), extra: <ElegirModo valor={modo} onCambiar={setModo} /> }}
       unidadActual={numero}
       variasUnidades={MAX_UNIDADES}
       unidadesActuales={deLaRuta}

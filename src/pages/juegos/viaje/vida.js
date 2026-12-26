@@ -2,6 +2,7 @@
 // encienden al anochecer, fuegos artificiales y los gestos de los personajes. Con «menos movimiento» nada de esto se mueve.
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, DynamicDrawUsage, Mesh, MeshBasicMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from "three";
 import { tex } from "./efectos.js";
+import { Fuegos } from "./fuegos.js";
 import { Grullas } from "./grullas.js";
 import { P, TAU } from "./montanaForma.js";
 
@@ -41,7 +42,7 @@ const texHojas = () => lienzo(256, 128, (x) => {
 });
 const texLuz = () => lienzo(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 31); g.addColorStop(0, "#fff"); g.addColorStop(0.22, "rgba(255,255,255,.9)"); g.addColorStop(0.5, "rgba(255,255,255,.28)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
 
-const BLANCO = [1, 1, 1], ROSAS = [[1, 1, 1], [1, 0.9, 0.94], [1, 0.8, 0.88]], OTONO = [[1, 1, 1], [1, 0.86, 0.6], [1, 0.72, 0.62]], FUEGOS = [[1, 0.62, 0.12], [1, 0.16, 0.2], [0.12, 0.95, 0.45], [0.2, 0.5, 1], [1, 0.24, 0.72], [0.62, 0.3, 1]];
+const BLANCO = [1, 1, 1], ROSAS = [[1, 1, 1], [1, 0.9, 0.94], [1, 0.8, 0.88]], OTONO = [[1, 1, 1], [1, 0.86, 0.6], [1, 0.72, 0.62]];
 
 export class Vida {
   /** `m`: la montaña. */
@@ -51,7 +52,6 @@ export class Vida {
     this.motas = new Lote(mundo, texLuz(), Math.round(34 * k), { aditivo: true });
     this.vuelan = Array.from({ length: this.hojas.n }, () => ({ nace: true, f: azar(0, 9), v: azar(0.35, 0.8), e: azar(0.11, 0.21) }));
     this.brillan = Array.from({ length: this.motas.n }, () => ({ nace: true, f: azar(0, 9), v: azar(0.5, 1.4), e: azar(0.1, 0.24) }));
-    this.chispas = []; this.cohetes = [];
     this.ave = new Grullas(mundo); this.rumbo = new Vector3(); this.sitio2 = new Vector3();
   }
   /** Un fotograma. `fi`: ángulo de la cámara · `hora` 0–1: cuánto ha anochecido. */
@@ -88,47 +88,23 @@ export class Vida {
       this.ave.poner(i, p, this.rumbo, 0.22 + Math.sin(t * 0.4 + i) * 0.12, 0.95);
     }
     this.ave.listo(t);
-    if (this.cielo) this.artificio(dt, d, cam, T, caja);
+    if (this.fuegos) this.artificio(dt, d, cam, T, caja);
   }
 
   // ---------- fuegos artificiales ----------
-  fiesta(ms = 16000) {
+  fiesta(ms = 40000) {
     if (this.m.quieto) return;
-    this.cielo ||= new Lote(this.m.mesa.mundo, texLuz(), this.m.movil ? 620 : 1300, { aditivo: true });
-    this.hasta = this.m.t + ms / 1000; this.sigue = this.m.t; this.chispas = []; this.cohetes = []; this.cielo.o.visible = true;
+    this.fuegos ||= new Fuegos(this.m); this.fuegos.empezar(ms); this.hasta = this.m.t + ms / 1000;
     this.deseos ||= new Lote(this.m.mesa.mundo, tex(this.m, "farol"), this.m.movil ? 26 : 44); this.deseos.o.visible = true; this.suben = Array.from({ length: this.deseos.n }, () => ({ a: azar(0, TAU), R: azar(5.4, 10.5), y: azar(-7, 0), v: azar(0.55, 1.05), e: azar(0.45, 0.95), f: azar(0, 6) }));
   }
   artificio(dt, d, cam, T, caja) {
-    const t = this.m.t, L = this.cielo, max = L.n;
-    if (t < this.hasta && t >= this.sigue) {
-      this.sigue = t + azar(0.2, 0.5); const a = azar(-1.05, 1.05) * caja, b = azar(-4.5, -2), x = T.x + d[0] * a + cam[0] * b, z = T.z + d[1] * a + cam[1] * b, y = T.y + azar(0.3, 0.9) * caja;
-      this.cohetes.push({ x, z, y0: T.y - caja * 0.6, y, k: 0, col: FUEGOS[Math.floor(Math.random() * FUEGOS.length)], tipo: Math.floor(Math.random() * 3) });
-    }
-    const esc = caja / 6;
-    for (const c of this.cohetes) {
-      c.k += dt / 0.7; const y = c.y0 + (c.y - c.y0) * (1 - (1 - Math.min(1, c.k)) ** 2);
-      if (c.k < 1) { this.chispas.push({ x: c.x + azar(-0.03, 0.03), y, z: c.z, vx: 0, vy: -0.4, vz: 0, k: 0, vida: 0.45, col: [1, 0.85, 0.5], e: 0.22 * esc }); continue; }
-      this.m.fondo.fogonazo(new Color(...c.col), 0.16);
-      const n = this.m.movil ? 54 : 96, otro = FUEGOS[Math.floor(Math.random() * FUEGOS.length)];
-      for (let i = 0; i < n; i++) { // bola, anillo o palmera
-        const an = (i / n) * TAU, el = Math.acos(azar(-1, 1)), v = (c.tipo === 1 ? 4.6 : i % 4 ? azar(3.8, 4.8) : azar(1.6, 3)) * esc, h = c.tipo === 1 ? Math.cos(an) : Math.sin(el) * Math.cos(an * 7), u = c.tipo === 1 ? Math.sin(an) : Math.cos(el);
-        const r = v * 0.13; // nacen ya separadas: juntas se suman hasta el blanco
-        this.chispas.push({ x: c.x + d[0] * h * r, y: c.y + u * r, z: c.z + d[1] * h * r, vx: d[0] * h * v, vz: d[1] * h * v, vy: u * v + (c.tipo === 2 ? 1.2 * esc : 0), k: 0, vida: azar(1.2, c.tipo === 2 ? 2.3 : 1.8), col: i % 4 ? c.col : otro, e: azar(0.16, 0.26) * esc, brilla: Math.random() < 0.4 });
-      }
-      this.chispas.push({ x: c.x, y: c.y, z: c.z, vx: 0, vy: 0, vz: 0, k: 0, vida: 0.35, col: c.col.map((q) => q * 0.55), e: 6 * esc });
-    }
-    this.cohetes = this.cohetes.filter((c) => c.k < 1);
-    for (const c of this.chispas) { c.k += dt / c.vida; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; const f = Math.exp(-dt * 1.5); c.vx *= f; c.vz *= f; c.vy = c.vy * f - 0.75 * esc * dt; }
-    this.chispas = this.chispas.filter((c) => c.k < 1).slice(-max);
-    for (let i = 0; i < max; i++) { const c = this.chispas[i]; if (c) { const o = (1 - c.k) ** 0.8 * (c.brilla && c.k > 0.45 ? 0.35 + 0.65 * Math.random() : 1), e = c.e * (1 - c.k * 0.45); const h = c.vx * d[0] + c.vz * d[1], v = Math.hypot(h, c.vy); L.poner(i, c.x, c.y, c.z, d, e * (1 + Math.min(6, v * 1.7)), e, Math.atan2(c.vy, h), c.col, o); } else L.poner(i, 0, -50, 0, d, 0, 0, 0, BLANCO, 0); }
-    L.listo();
+    const t = this.m.t; this.fuegosVivos = this.fuegos.latir(dt, d, cam, T, caja);
     // Farolillos de los deseos: suben alrededor de la montaña y se pierden arriba
     const D = this.deseos, op = lim((this.hasta - t) / 2.5); D.o.visible = op > 0;
     if (D.o.visible) { this.suben.forEach((h, i) => { h.y += h.v * dt; if (h.y > caja * 1.5) h.y = -caja; h.a += dt * 0.03; const v = P(h.a, h.R + Math.sin(t * 0.6 + h.f) * 0.2, T.y + h.y); D.poner(i, v.x, v.y, v.z, d, h.e * 0.8, h.e, Math.sin(t * 0.9 + h.f) * 0.1, BLANCO, op * lim((h.y + caja) * 0.8)); }); D.listo(); }
-    if (t > this.hasta && !this.chispas.length && !this.cohetes.length) L.o.visible = false;
   }
-  callar() { this.hasta = 0; this.chispas = []; this.cohetes = []; if (this.cielo) this.cielo.o.visible = this.deseos.o.visible = false; }
-  soltar() { this.muerta = true; if (this.deseos) { this.deseos.o.material.map = null; this.deseos.soltar(); } for (const l of [this.hojas, this.motas, this.ave, this.cielo]) l?.soltar(); }
+  callar() { this.hasta = 0; this.fuegosVivos = false; this.fuegos?.callar(); if (this.deseos) this.deseos.o.visible = false; }
+  soltar() { this.muerta = true; if (this.deseos) { this.deseos.o.material.map = null; this.deseos.soltar(); } for (const l of [this.hojas, this.motas, this.ave, this.fuegos]) l?.soltar(); }
 
   // ---------- personajes ----------
   /** Respiran siempre; además: salta (acierto), triste (fallo), baila (gana), abatido (pierde). */

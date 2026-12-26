@@ -64,6 +64,7 @@ const RAZONES = {
  *     · objeto: nodo que sustituye al objeto 3D (portada propia de un juego)
  *     · mundo: escena propia a pantalla completa (sustituye a la puerta de la luna, la pared y el objeto). La composición de cada
  *       juego se da en su CSS con `.jp34-ante--propia[data-juego="…"]`; debe verse y reconocerse también mientras carga
+ *     · alJugar: función con promesa que se espera al pulsar «Jugar» (la despedida propia del juego); el menú se aparta entretanto
  *     · extra: nodo sobre el botón «Jugar» (p. ej. elegir modo)
  * - `onElegir(numero)`: jugar con esa unidad · `onTodas()` (opcional): jugar con todas
  * - `unidadActual` (opcional): unidad que llega en la ruta · `error` (opcional): aviso bilingüe ya montado
@@ -76,7 +77,8 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
   const [eleccion, setEleccion] = React.useState(() => proponer(Number(unidadActual) || null, progreso, bloqueadas));
   const [hoja, setHoja] = React.useState(false); // false · true (elegir una) · "varias"
   const [mezcla, setMezcla] = React.useState(() => (variasUnidades && unidadesActuales?.length > 1 ? unidadesActuales : [])); // dos o más unidades, o ninguna
-  const [saliendo, setSaliendo] = React.useState(false);
+  const [saliendo, setSaliendo] = React.useState(false), [despedida, setDespedida] = React.useState(false), vivo = React.useRef(true);
+  React.useEffect(() => { vivo.current = true; return () => { vivo.current = false; }; }, []);
   const { soundEnabled, toggleSound, playClick } = useSound();
   const reloj = React.useRef(0);
   const jugarRef = React.useRef(null);
@@ -102,8 +104,17 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
   }, [unidad, mezcla]);
 
   const arrancar = (fn) => {
-    if (saliendo) return;
+    if (saliendo || despedida) return;
     playClick();
+    if (juego.alJugar && !reducido()) {
+      setDespedida(true);
+      requestAnimationFrame(async () => {
+        try { await juego.alJugar(); } catch {}
+        await fn();
+        if (vivo.current) setDespedida(false);
+      });
+      return;
+    }
     if (reducido()) return fn();
     setSaliendo(true);
     reloj.current = setTimeout(() => {
@@ -121,7 +132,7 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
   const cerrarHoja = React.useCallback(() => setHoja(false), []);
 
   return (
-    <div className={`jeu jp34-ante gm-no-adapt${juego.mundo ? " jp34-ante--propia" : ""}${saliendo ? " is-saliendo" : ""}`} data-nivel={nivel} data-juego={juego.clave || "comun"}>
+    <div className={`jeu jp34-ante gm-no-adapt${juego.mundo ? " jp34-ante--propia" : ""}${saliendo ? " is-saliendo" : ""}${despedida ? " es-despedida" : ""}`} data-nivel={nivel} data-juego={juego.clave || "comun"}>
       <header className="jp34-ante__barra">
         <Link to={volver} className="jp34-redondo" aria-label="Volver a juegos · 返回游戏">
           <ArrowLeftIcon size={22} aria-hidden="true" />

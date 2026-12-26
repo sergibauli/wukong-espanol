@@ -13,6 +13,7 @@ import * as hz from "./hechizos.js";
 import { CIMA, P, TAU, juntar, levantar, pared, pieza, sitio } from "./montanaForma.js";
 import { caminante, reyMono } from "./mono.js";
 import * as fx from "./efectos.js";
+import { Tirada } from "./dado.js";
 import { GESTOS, Lote, Vida } from "./vida.js";
 import { Brillo } from "./brillo.js";
 import { MarNubes } from "./isla.js";
@@ -32,12 +33,11 @@ function texBlanda(dibujar, w = 128, h = w) {
 }
 const HALO = [[0, 1], [0.15, 0.6], [0.4, 0.18], [1, 0]], AURA = [[0, 0.95], [0.42, 0.8], [0.62, 0.36], [0.82, 0.1], [1, 0]];
 const halo = (paradas = HALO) => texBlanda((x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); for (const [q, a] of paradas) g.addColorStop(q, `rgba(255,255,255,${a})`); x.fillStyle = g; x.fillRect(0, 0, w, w); });
-/** Nube de panza blanda con volutas de oro. */
-const texNube = (oros) => texBlanda((x, w, h) => {
+/** Nube de panza blanda. */
+const texNube = () => texBlanda((x, w, h) => {
   const b = [[0.5, 0.5, 0.3], [0.3, 0.6, 0.22], [0.71, 0.6, 0.23], [0.17, 0.7, 0.14], [0.85, 0.7, 0.14], [0.42, 0.68, 0.24], [0.6, 0.7, 0.22]];
   x.beginPath(); x.rect(0, 0, w, h * 0.83); x.clip();
-  for (const [a, c, r] of b) { const g = x.createRadialGradient(a * w - r * w * 0.2, c * h - r * w * 0.35, 0, a * w, c * h, r * w * 0.62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.7, oros ? "rgba(255,238,200,.96)" : "rgba(238,246,255,.8)"); g.addColorStop(1, "rgba(230,240,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); }
-  if (oros) { x.strokeStyle = "rgba(214,150,40,.85)"; x.lineWidth = w * 0.012; x.lineCap = "round"; for (const [a, c, r, s] of [[0.4, 0.62, 0.1, 1], [0.64, 0.64, 0.085, -1], [0.22, 0.72, 0.05, 1]]) { x.beginPath(); for (let i = 0; i <= 40; i++) { const q = i / 40, k = r * w * (1 - q * 0.8), t = Math.PI * 0.6 + s * q * 9; x[i ? "lineTo" : "moveTo"](a * w + Math.cos(t) * k, c * h + Math.sin(t) * k); } x.stroke(); } }
+  for (const [a, c, r] of b) { const g = x.createRadialGradient(a * w - r * w * 0.2, c * h - r * w * 0.35, 0, a * w, c * h, r * w * 0.62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.7, "rgba(238,246,255,.8)"); g.addColorStop(1, "rgba(230,240,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); }
 }, 256, 160);
 
 const CARAS_DADO = [3, 4, 5, 2, 1, 6]; // orden de los grupos de la caja: +x −x +y −y +z −z
@@ -49,8 +49,9 @@ const cA = new Color(), cB = new Color(), cC = new Color(), cD = new Color();
 export class Montana {
   /** `mono`: rutas de las poses del Rey Mono. `alSeguir(mesa)`: tras cada fotograma (para colocar HTML). */
   constructor(canvas, { alSeguir, alListo, base = "./" } = {}) {
+    Object.assign(this, { alSeguir, alListo }); // los cambia escenario.js al pasar de la entrada a la partida
     this.movil = Math.min(innerWidth, innerHeight) < 600;
-    const m = this.mesa = new Mesa3D(canvas, { alPintar: () => { if (this.brillo) this.brillo.pintar(); alSeguir?.(this); if (!this.lista) { this.lista = true; alListo?.(); } } });
+    const m = this.mesa = new Mesa3D(canvas, { alPintar: () => { if (this.brillo) this.brillo.pintar(); this.alSeguir?.(this); if (!this.lista) { this.lista = true; this.alListo?.(); } } });
     m.escena.remove(m.foco); m.foco.dispose();
     m.escena.environmentIntensity = 0.62;
     m.sol.intensity = 2.5; m.sol.color.set("#fff0d2");
@@ -86,7 +87,7 @@ export class Montana {
 
   // ---------- cielo de nubes ----------
   nubes() {
-    const t = this.tNube = texNube(false);
+    const t = this.tNube = texNube();
     this.mar = new MarNubes(this);
     this.espuma = [[-0.35, 0.5, 1.1], [0.05, 0.62, 1.4], [0.42, 0.48, 1]].map(([x, y, s], i) => { const o = new Sprite(new SpriteMaterial({ map: t, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false })); P(-Math.PI / 2 + x / 5.9, 5.75, y - 0.2, o.position); o.scale.set(s, s * 0.62, 1); o.userData = { y: o.position.y, s, f: i * 2 }; this.mesa.mundo.add(o); return o; }); // vapor al pie de la cascada
   }
@@ -135,7 +136,9 @@ export class Montana {
       const fi = this.cam ? this.cam.fi : -Math.PI / 2 + 0.35;
       // En un hueco bajo (final en el móvil) la montaña entera sería diminuta: se ve la cima con el templo
       // Final: primero el ganador en la cima, con el loto y los fuegos; después la torre entera, y vuelta a empezar
-      meta = this.podio?.cerca ? { fi, r: 0, y: CIMA.y + 2.2, d: lejos(7.6, 7.8), inc: 0.08 } : lh < 260 ? { fi, r: 0, y: CIMA.y + 0.7, d: lejos(8, 5.6), inc: 0.24 } : { fi, r: 0, y: CIMA.y * 0.42, d: lejos(19.5, 23), inc: 0.22 };
+      meta = this.podio?.cerca ? { fi, r: 0, y: CIMA.y + 2.2, d: lejos(7.6, 7.8), inc: 0.08 } : lh < 260 ? { fi, r: 0, y: CIMA.y + 0.7, d: lejos(8, 5.6), inc: 0.24 } : { fi, r: 0, y: CIMA.y * 0.56, d: lejos(22, 23), inc: 0.22 };
+    } else if (this.modo.tipo === "retrato") { // entrada: el personaje de cerca, a la derecha la cuesta y la torre detrás
+      const q = sitio(0), n = this.modo.n, a = this.modo.salta ? 1.25 : 1; meta = { fi: q.fi - 0.98, tf: q.fi + 0.06, r: q.r + 0.15, y: q.y + (this.modo.salta ? 1.45 : 1.15), d: lejos((2.9 + n * 0.95) * a, 3.5 * a), inc: 0.07 };
     } else {
       const s = Math.min(META, (this.modo.tipo === "ficha" ? this.fichas[this.modo.i]?.s ?? 0 : this.modo.s) + (this.modo.adelanta || 0)), q = sitio(s), c = this.modo.cerca, alto = s / META, retrato = H > W && lh > H * 0.75;
       // Subiendo, la cámara va detrás y baja: se ve la cuesta por delante. Parado, vuelve de frente
@@ -145,8 +148,8 @@ export class Montana {
       const cima = suave(lim((s - META + 1.3) / 1.1, 0, 1)); // la cumbre entra poco a poco
       if (cima) { const f = { fi: q.fi + 0.3, tf: q.fi + 0.3, r: 0.5, y: CIMA.y + 2.15, d: lejos(6, 7.4), inc: 0.2 }; meta.tf ??= meta.fi; for (const p in f) meta[p] += (f[p] - meta[p]) * cima; }
     }
-    meta.tf ??= meta.fi; meta.ox = (der - izq) / 2; meta.oy = (abajo - arriba) / 2;
-    if (this.modo.tipo !== "general" && !this.modo.adelanta) this.encajar(meta, sitio(this.modo.tipo === "ficha" ? this.fichas[this.modo.i]?.s ?? 0 : this.modo.s));
+    this.vaiven = 0; meta.tf ??= meta.fi; meta.ox = (der - izq) / 2; meta.oy = (abajo - arriba) / 2;
+    if (this.modo.tipo !== "general" && this.modo.tipo !== "retrato" && !this.modo.adelanta) this.encajar(meta, sitio(this.modo.tipo === "ficha" ? this.fichas[this.modo.i]?.s ?? 0 : this.modo.s));
     this.meta = meta;
     if (ya || !this.cam || this.quieto) { this.cam = { ...meta }; this.ponerCamara(); }
     this.sitioDado();
@@ -199,6 +202,25 @@ export class Montana {
   }
 
   // ---------- fichas ----------
+  /** Entrada del juego: los elegidos caen del cielo en la salida y saludan. `ya`: sin caída (primera vez). */
+  presentar(jugadores, ya) {
+    const id = (this.presenta = {}); this.gira = 0; this.podio = null; this.bajando = null; this.arrastreFi = 0; this.destino = null; this.faseDado = "oculto"; this.gDado.visible = false; this.ponerFichas(jugadores); this.modo = { tipo: "retrato", n: jugadores.length }; this.recolocar(!this.cam || ya);
+    if (ya || this.quieto) { if (!ya) this.fichas.forEach((_, i) => this.gesto(i, "salta")); return; }
+    fx.rayos(this, 0, "#ffd76a", 1500, 4.6);
+    this.fichas.forEach((f, i) => { f.hop = 5; this.mesa.paso(620 + i * 130, (t) => { if (this.presenta !== id) return; const k = lim((t - i * 0.12) / (1 - i * 0.12), 0, 1); f.hop = 5 * (1 - k * k); f.giro = (1 - suave(k)) * TAU; if (t >= 1) { f.hop = f.giro = 0; fx.polvareda(this, 0, 9, 0.7); this.onda(0, "#ffe28a", true); this.sacudir(0.05, 260); this.gesto(i, "salta"); } }); });
+  }
+  /** Voltereta de celebración antes de empezar: los rayos se abren, dan un salto mortal y caen con chispas. */
+  async despedir() {
+    if (this.quieto || !this.fichas.length) return;
+    this.presenta = {}; this.modo.salta = true; this.recolocar();
+    this.fichas.forEach((f, i) => { f.giro = 0; f.gesto = { tipo: "salta", fuerte: true, t: 0, dura: 1.05 }; fx.rayos(this, i, "#ffd76a", 1700, 5.4); });
+    this.fondo.fogonazo("#ffe2a0", 0.35); let cae = false;
+    await this.mesa.paso(1650, (t) => {
+      const k = lim(t / 0.62, 0, 1); for (const f of this.fichas) f.hop = Math.sin(Math.PI * k) * 0.95;
+      if (k >= 1 && !cae) { cae = true; this.sacudir(0.09, 320); fx.polvareda(this, 0, 14, 1); this.onda(0, "#ffe28a", true); this.fichas.forEach((f, i) => { this.chispas(f.g.position.clone().setY(f.g.position.y + 0.7), { n: 26, color: "#ffd15a", fuerza: 3, sube: 3.2, vida: 1, tam: 0.15 }); this.gesto(i, "baila"); }); }
+    });
+    this.fichas.forEach((f) => { f.gesto = null; f.hop = 0; });
+  }
   pose(i, nombre) {
     const f = this.fichas[i]; if (!f?.mono) return;
     f.pose = nombre; f.mono.pose(this.accion(f)); this.mesa.pedir();
@@ -390,7 +412,7 @@ export class Montana {
     this.mesa.paso(ms, (t) => { o.material.opacity = Math.sin(Math.PI * t) * 0.6; o.scale.set(2.5 - t * 0.7, 5.2, 1); if (t >= 1) { this.mesa.mundo.remove(o); o.material.dispose(); } });
   }
 
-  // ---------- dado sobre la nube ----------
+  // ---------- dado: flota sobre el sello de los ocho trigramas (dado.js) ----------
   /** Laca roja con los puntos y las cantoneras de oro, dentro de un armazón dorado. */
   crearDado() {
     const px = this.movil ? 192 : 256, dibuja = (v, metal) => textura(px, px, (x, w) => {
@@ -409,13 +431,10 @@ export class Montana {
     const g = this.gDado = new Group(), d = this.dado = new Mesh(new RoundedBoxGeometry(1, 1, 1, 5, 0.15), caras), barras = [];
     for (const a of [-1, 1]) for (const b of [-1, 1]) { const q = 0.434; barras.push(pieza(new CylinderGeometry(0.05, 0.05, 0.74, 10), "#fff", [a * q, 0, b * q]), pieza(new CylinderGeometry(0.05, 0.05, 0.74, 10), "#fff", [0, a * q, b * q], [0, 0, Math.PI / 2]), pieza(new CylinderGeometry(0.05, 0.05, 0.74, 10), "#fff", [a * q, b * q, 0], [Math.PI / 2, 0, 0])); for (const c of [-1, 1]) barras.push(pieza(new SphereGeometry(0.088, 14, 10), "#fff", [a * 0.418, b * 0.418, c * 0.418])); }
     const mArmazon = this.mArmazon = new MeshStandardMaterial({ color: "#f3bd45", metalness: 0.85, roughness: 0.24, emissive: "#e08c1c", emissiveIntensity: 0.6, envMapIntensity: 1.5 }), armazon = new Mesh(juntar(barras), mArmazon); d.add(armazon);
-    const n = this.nubeDado = new Sprite(new SpriteMaterial({ map: texNube(true), transparent: true, depthWrite: false, depthTest: false, toneMapped: false })); n.scale.set(3.1, 1.94, 1); n.position.set(0, -0.72, -0.3); n.renderOrder = 8;
     for (const m of [...caras, mArmazon]) { m.depthTest = true; m.transparent = true; m.fog = false; } d.renderOrder = armazon.renderOrder = 9;
-    this.haloDado = new Sprite(new SpriteMaterial({ map: this.tHalo, color: "#ffd15a", transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: AdditiveBlending, toneMapped: false })); this.haloDado.scale.setScalar(4.4); this.haloDado.renderOrder = 7;
     // Velo: durante el lanzamiento el mundo se apaga y solo queda el dado
     this.velo2 = new Mesh(new PlaneGeometry(40, 40), new MeshBasicMaterial({ color: "#0a0626", transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); this.velo2.position.z = -5.2; this.velo2.renderOrder = 5; this.velo2.visible = false; this.mesa.camara.add(this.velo2);
-    this.cometa = fx.cometa(this);
-    this.rayosDado = fx.rayosDado(this); g.add(this.rayosDado, this.haloDado, n, this.cometa, d); g.visible = false; g.scale.setScalar(0.001);
+    this.tirada = new Tirada(this); g.add(this.tirada.g, d); g.visible = false; g.scale.setScalar(0.001); this.selloDado = { giro: 0, v: 0.35, op: 0, abre: 0, onda: 0 };
     d.quaternion.setFromEuler(new Euler(0.5, 0.65, 0.1));
     this.mesa.camara.add(g);
     this.faseDado = "oculto"; this.agita = 0;
@@ -432,38 +451,41 @@ export class Montana {
     if (this.faseDado !== "oculto") this.gDado.scale.setScalar(this.lado);
   }
   mostrarDado() {
-    this.dado.scale.setScalar(1); this.faseDado = "espera"; this.gDado.visible = true; this.sitioDado();
-    this.mesa.paso(380, (t) => { const k = t < 1 ? 1 - Math.exp(-6 * t) * Math.cos(t * 9) : 1; this.gDado.scale.setScalar(Math.max(0.001, this.lado * k)); });
+    const z = this.selloDado; this.dado.scale.setScalar(1); this.faseDado = "espera"; this.gDado.visible = true; this.sitioDado(); this.tirada.quieta(); Object.assign(z, { op: 0.95, abre: 0, onda: 0, v: 0.35, fin: null });
+    this.mesa.paso(620, (t) => { const q = lim(t / 0.62, 0, 1), k = q < 1 ? 1 - Math.exp(-6 * q) * Math.cos(q * 9) : 1; z.abre = suave(t) * 1.12; this.gDado.scale.setScalar(Math.max(0.001, this.lado * k)); if (this.quieto) this.tirada.sellar(z.op, z.abre, 0, 0); });
   }
   agitar(si) { this.agita = si ? 1 : 0; this.mesa.pedir(); }
-  /** Lanza el dado: reúne energía, salta hacia la cámara, cae como un cometa, bota y duda sobre una arista antes de enseñar `valor`. */
+  /** Lanza el dado: el sello se enciende y carga, el dado sale en espiral con dos dragones detrás, flota un instante ante la cámara, cae como un rayo, bota y duda sobre una arista antes de enseñar `valor`. */
   async lanzar(valor, fuerza = 0.5, alGolpe) {
     this.faseDado = "rodando"; this.agita = 0; this.salio = valor;
-    const d = this.dado, de = d.quaternion.clone(), fin = new Quaternion().setFromUnitVectors(new Vector3(...NORMALES[valor]), new Vector3(0, 0, 1)), inclina = new Quaternion().setFromEuler(new Euler(0.13, -0.15, 0.03)), meta = inclina.multiply(fin);
-    const eje = new Vector3(0.8 + Math.random() * 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), giros = (4 + Math.round(fuerza * 3)) * TAU, q = new Quaternion(), arista = new Vector3(1, 0.25, 0).normalize(), alto = Math.min(this.altoDado, 2.8 + fuerza * 1.7), seis = valor === 6, k6 = seis ? 1.5 : 1.15;
-    const T0 = 0.17, T1 = 0.48, T2 = 0.56, T3 = 0.7, T4 = 0.79, golpes = [T2, T3, 0.955]; let n = 0; const vel = this.velo2; vel.visible = !this.quieto;
-    if (!this.quieto) fx.acopio(this, 380);
-    await this.mesa.paso(1900 + fuerza * 300, (t) => {
-      const v = lim((t - T0) / (T1 - T0), 0, 1), cae = lim((t - T1) / (T2 - T1), 0, 1), sube = 1 - (1 - v) ** 3, aire = t < T1 ? sube : 1 - cae ** 2; // sube, queda suspendido y cae a plomo
+    const d = this.dado, z = this.selloDado, T = this.tirada, de = d.quaternion.clone(), fin = new Quaternion().setFromUnitVectors(new Vector3(...NORMALES[valor]), new Vector3(0, 0, 1)), inclina = new Quaternion().setFromEuler(new Euler(0.13, -0.15, 0.03)), meta = inclina.multiply(fin);
+    const eje = new Vector3(0.8 + Math.random() * 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), giros = (4 + Math.round(fuerza * 3)) * TAU, q = new Quaternion(), arista = new Vector3(1, 0.25, 0).normalize(), alto = Math.min(this.altoDado - 0.35, 2.7 + fuerza * 1.6), seis = valor === 6, k6 = seis ? 1.25 : 1, lado = Math.random() < 0.5 ? -1 : 1;
+    const T0 = 0.2, T1 = 0.53, T2 = 0.59, T3 = 0.71, T4 = 0.79, golpes = [T2, T3, 0.955]; let n = 0; const vel = this.velo2; vel.visible = !this.quieto;
+    const donde = (t) => { // [x, y, tamaño] del dado en cada momento; los dragones preguntan por el pasado
+      const v = lim((t - T0) / (T1 - T0), 0, 1), cae = lim((t - T1) / (T2 - T1), 0, 1), aire = t < T1 ? 1 - (1 - v) ** 3 : 1 - cae ** 2;
       const y = t < T0 ? -0.2 * Math.sin((Math.PI * t) / T0) : t < T2 ? aire * alto : t < T3 ? Math.sin((Math.PI * (t - T2)) / (T3 - T2)) * alto * 0.17 : t < T4 ? Math.sin((Math.PI * (t - T3)) / (T4 - T3)) * alto * 0.05 : 0;
-      while (n < 3 && t >= golpes[n]) { alGolpe?.(n); if (!n) { fx.golpeDado(this, k6); this.fondo.fogonazo("#ffcf80", 0.5); this.sacudir(seis ? 0.16 : 0.1, 420); } if (n < 2) this.nubeDado.scale.set(n ? 3.6 : 4.6, n ? 1.6 : 1.15, 1); n++; }
-      this.nubeDado.scale.x += (3.1 - this.nubeDado.scale.x) * 0.12; this.nubeDado.scale.y += (1.94 - this.nubeDado.scale.y) * 0.12;
-      const g = lim(t / T4, 0, 1), k = 1 - (1 - g) ** 2.1, e = 1 + (t < T2 ? aire : 0) * 0.95, ap = t < T0 ? 1 - 0.24 * Math.sin((Math.PI * t) / T0) : n && t < T2 + 0.06 ? 1 - 0.3 * Math.sin((Math.PI * (t - T2)) / 0.06) : 1, tiembla = t < T0 ? 0.05 * (t / T0) : 0;
+      return [t < T1 ? lado * Math.sin(v * TAU) * 0.62 * (1 - v * 0.4) : 0, y, 1 + (t < T2 ? aire : 0) * 1.15];
+    };
+    await this.mesa.paso(2150 + fuerza * 300, (t) => {
+      const [x0, y, e] = donde(t); z.v = t < T0 ? 1 + 9 * (t / T0) : t < T2 ? 7 : 1.2;
+      while (n < 3 && t >= golpes[n]) { alGolpe?.(n); if (!n && !this.quieto) { T.soltarChispas(0, -0.45, k6); this.fondo.fogonazo("#ffcf80", 0.6); this.sacudir(seis ? 0.2 : 0.13, 480); } n++; }
+      const g = lim(t / T4, 0, 1), k = 1 - (1 - g) ** 2.1, ap = t < T0 ? 1 - 0.24 * Math.sin((Math.PI * t) / T0) : n && t < T2 + 0.06 ? 1 - 0.3 * Math.sin((Math.PI * (t - T2)) / 0.06) : 1, tiembla = t < T0 ? 0.07 * (t / T0) : 0;
       // La arista: se queda en equilibrio, tiembla y cae del lado bueno
       const w = lim((t - T4 + 0.09) / 0.11, 0, 1), x = lim((t - 0.9) / 0.055, 0, 1), beta = suave(w) * (0.72 + Math.sin(t * 110) * 0.05 * (1 - x)) * (1 - x ** 2.2);
-      d.position.set((Math.random() - 0.5) * tiembla, y + beta * 0.16, 0); d.scale.setScalar(e * ap);
+      d.position.set(x0 + (Math.random() - 0.5) * tiembla, y + beta * 0.16, 0); d.scale.setScalar(e * ap);
       d.quaternion.copy(de).slerp(meta, k).premultiply(q.setFromAxisAngle(eje, giros * (k - 1))); if (beta) d.quaternion.premultiply(q.setFromAxisAngle(arista, -beta));
       if (this.quieto) return;
-      vel.material.opacity = 0.58 * lim(t / T0, 0, 1) * (t < T2 ? 1 : lim(1 - (t - T2) / 0.12, 0, 1) * 0.75 + 0.25 * lim((1 - t) / 0.06, 0, 1));
-      const c = this.cometa, ca = t > T1 && t < T2 + 0.03 ? Math.sin(Math.PI * lim((t - T1) / (T2 + 0.03 - T1), 0, 1)) : 0; c.visible = ca > 0; c.position.set(0, y + e * 1.5, -0.12); c.scale.set(e * 2.3, e * 5.2, 1); c.material.opacity = ca;
-      if (t > T0 && t < T2) for (let j = 0; j < 2; j++) fx.brasa(this, y, e);
+      const carga = t < T0 ? suave(t / T0) : lim(1 - (t - T0) / 0.05, 0, 1), aire = lim((t - T0) / 0.04, 0, 1) * lim((T2 + 0.02 - t) / 0.02, 0, 1), golpe = lim((t - T2) / 0.3, 0, 1);
+      vel.material.opacity = 0.66 * lim(t / T0, 0, 1) * (t < T2 ? 1 : lim(1 - (t - T2) / 0.12, 0, 1) * 0.65 + 0.35 * lim((1 - t) / 0.06, 0, 1));
+      T.energia(Math.max(carga, t > T2 ? (1 - golpe) ** 2 : aire * 0.35), this.t); z.onda = t < T0 ? 1 - ((t / T0) * 2.5) % 1 : golpe * 1.5; // al cargar, la luz corre hacia el centro; al golpear, hacia fuera
+      if (golpe) T.brillar(this.t, 0, -0.3, 11 * k6, { golpe, fuerza: 1.1 }); else T.brillar(this.t, x0, y, t < T0 ? 7.5 : 4.4 * e, { carga, rayos: aire * lim((t - T0) / 0.15, 0, 1) });
+      T.perseguir((s) => donde(Math.max(T0, t - s * 0.17)), aire, this.t);
       for (const m of d.material) m.emissiveIntensity = 0.4 + (t < T0 ? t / T0 : t < T2 ? 1 : lim(1 - (t - T2) * 5, 0, 1)) * 0.5;
-      if (t >= 1) { d.quaternion.copy(meta); d.position.set(0, 0, 0); d.scale.setScalar(1); }
     });
-    vel.visible = this.cometa.visible = false; d.quaternion.copy(meta); d.position.set(0, 0, 0);
-    this.faseDado = "resultado"; if (!this.quieto) fx.anilloDado(this);
-    this.mesa.paso(520, (t) => { d.scale.setScalar(1 + 0.24 * (1 - Math.exp(-7 * t) * Math.cos(t * 12))); for (const m of d.material) m.emissiveIntensity = 0.4 + Math.sin(Math.PI * t) * 0.9; });
-    if (seis) fx.golpeDado(this, 1.7);
+    vel.visible = false; d.quaternion.copy(meta); d.position.set(0, 0, 0); d.scale.setScalar(1); T.quieta(); z.onda = 0;
+    this.faseDado = "resultado";
+    if (!this.quieto) { this.fondo.fogonazo(seis ? "#ffe08a" : "#ffcf80", seis ? 0.35 : 0.2); if (seis) { T.soltarChispas(0, 0, 1.35); this.sacudir(0.08, 300); } }
+    this.mesa.paso(620, (t) => { z.fin = t; z.onda = t * 1.4; d.scale.setScalar(1 + 0.24 * (1 - Math.exp(-7 * t) * Math.cos(t * 12))); for (const m of d.material) m.emissiveIntensity = 0.4 + Math.sin(Math.PI * t) * 0.9; });
   }
   ocultarDado() { if (this.faseDado === "oculto") return; this.faseDado = "oculto"; this.mesa.paso(220, (t) => { this.gDado.scale.setScalar(Math.max(0.001, this.lado * (1 - t))); if (t >= 1) this.gDado.visible = false; }); }
 
@@ -592,6 +614,7 @@ export class Montana {
       const k = 1 - Math.exp(-dt * 4.2);
       let resto = 0;
       if (this.gira && !this.quieto && this.modo.tipo === "general") { m.fi += this.gira * dt; }
+      if (this.modo.tipo === "retrato" && !this.quieto) { const v = Math.sin(this.t * 0.32) * 0.13; m.fi += v - (this.vaiven || 0); this.vaiven = v; } // la cámara pasea despacio alrededor
       const dfi = vuelta(m.fi - c.fi);
       c.fi += dfi * k; resto += Math.abs(dfi) * 4; const dtf = vuelta(m.tf - (c.tf ?? c.fi)); c.tf = (c.tf ?? c.fi) + dtf * k; resto += Math.abs(dtf);
       for (const p of ["r", "y", "d", "inc"]) { const d = m[p] - c[p]; c[p] += d * k; resto += Math.abs(d); }
@@ -616,14 +639,18 @@ export class Montana {
       const d = this.dado, a = this.agita;
       d.position.y = 0.06 + Math.abs(Math.sin(this.t * (a ? 16 : 2.6))) * (a ? 0.3 : 0.16); d.position.x = a ? Math.sin(this.t * 39) * 0.14 : 0;
       d.quaternion.premultiply(new Quaternion().setFromEuler(new Euler(dt * (a ? 11 : 0.35), dt * (a ? 14 : 0.7), 0)));
-      this.haloDado.material.opacity = 0.3 + 0.16 * Math.sin(this.t * 4) + a * 0.25; sigue = true;
-    } else if (this.faseDado !== "oculto") { this.dado.position.x = 0; this.haloDado.material.opacity = this.faseDado === "resultado" ? 0.5 : 0.12; }
-    if (this.faseDado !== "oculto") { const r = this.rayosDado, fin = this.faseDado === "resultado", o = fin ? (this.salio === 6 ? 0.4 : 0) : this.faseDado === "espera" ? 0.28 + this.agita * 0.5 : 0; r.material.opacity += (o - r.material.opacity) * Math.min(1, dt * 8); r.material.rotation += dt * (fin ? 0.9 : 0.35 + this.agita * 4); r.scale.setScalar(fin ? 7.4 : 5.4 + this.agita); }
+      sigue = true;
+    } else if (this.faseDado !== "oculto") this.dado.position.x *= this.faseDado === "rodando" ? 1 : 0;
+    if (this.faseDado !== "oculto" && !this.quieto) {
+      const z = this.selloDado, T = this.tirada, a = this.agita, seis = this.salio === 6; if (this.faseDado === "espera") { z.v += ((a ? 7 : 0.35) - z.v) * Math.min(1, dt * 6); T.energia(0.16 + a * 0.6, this.t); T.brillar(this.t, 0, this.dado.position.y, 5.6, { carga: a * 0.7, rayos: 0.42 }); }
+      if (this.faseDado === "resultado") T.brillar(this.t, 0, 0, z.fin < 1 ? (seis ? 11 : 7) : 7, { golpe: z.fin ?? 0, rayos: seis ? 1.2 : 0.35, fuerza: seis ? 0.8 : 0.6 });
+      z.giro += dt * z.v; T.sellar(z.op, z.abre, z.giro, this.t, z.onda); if (T.volar(dt)) sigue = true;
+    }
     for (const o of this.lumbres) if (o.visible) { const { p, e } = o.userData, a = this.cam.fi + (this.arrastreFi || 0), k = e > 3 ? 1.9 : 0.1; o.position.set(p.x - Math.cos(a) * k, p.y, p.z + Math.sin(a) * k); } // el resplandor grande va detrás del templo
     // Vida de fondo: nubes, agua y faroles. Despacio (unos 24 fotogramas por segundo) y nunca con «menos movimiento»
     if (!this.quieto) {
-      const turno = this.modo.tipo === "ficha" ? this.modo.i : -1; this.fichas.forEach((f, i) => { this.vida.animar(f, dt, i === turno); if (f.gesto && (f.gesto.dura < 90 || this.vida.cielo?.o.visible)) sigue = true; });
-      this.vida.latir(dt, this.cam.fi + (this.arrastreFi || 0), this.hora); if (this.vida.cielo?.o.visible) sigue = true;
+      const turno = this.modo.tipo === "ficha" ? this.modo.i : -1; this.fichas.forEach((f, i) => { this.vida.animar(f, dt, i === turno); if (f.gesto && (f.gesto.dura < 90 || this.vida.fuegosVivos)) sigue = true; });
+      this.vida.latir(dt, this.cam.fi + (this.arrastreFi || 0), this.hora); if (this.vida.fuegosVivos) sigue = true;
       this.objetos.girar(this.cam.fi + (this.arrastreFi || 0), this.quieto ? 0 : this.t, this.quieto); this.estampas.girar(this.cam.fi + (this.arrastreFi || 0), this.t, lim((17 - this.cam.d) / 6, 0, 1));
       this.brisa.value = this.t; this.cascada.offset.y = (this.t * 0.42) % 1;
       for (const o of this.espuma) { const u = o.userData, k = (this.t * 0.45 + u.f) % 1; o.position.y = u.y + k * 0.35; o.material.opacity = 0.75 * Math.sin(Math.PI * k); o.scale.set(u.s * (0.7 + k * 0.6), u.s * 0.62 * (0.7 + k * 0.6), 1); }
@@ -647,5 +674,5 @@ export class Montana {
   /** Centro del dado y de una ficha, en px del lienzo. */
   dondeDado() { return { ...this.mesa.aPantalla(0, 0, 0, this.gDado), px: this.pxDado }; }
   dondeFicha(i, y = 1.7) { const f = this.fichas[i]; return f ? this.mesa.aPantalla(0, y, 0, f.g) : null; }
-  destruir() { clearTimeout(this.reloj); clearTimeout(this.tapa); this.objetos.soltar(); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.mar.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
+  destruir() { this.tirada.soltar(); clearTimeout(this.reloj); clearTimeout(this.tapa); this.objetos.soltar(); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.mar.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
 }

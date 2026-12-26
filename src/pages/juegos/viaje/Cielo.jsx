@@ -1,5 +1,7 @@
 // v34 · Cielo del viaje: de la mañana del valle a las estrellas del templo, según lo alto que se esté (--alt de 0 a 1).
 import * as React from "react";
+import { tomarMontana } from "./escenario.js";
+import { FICHAS } from "./personajes.js";
 import "../../../styles/v34-juegos-viaje.css";
 
 export const Cielo = React.forwardRef(function Cielo(_, ref) {
@@ -10,19 +12,30 @@ export const Cielo = React.forwardRef(function Cielo(_, ref) {
     </div>
   );
 });
+export const seguirCielo = (el, m) => { const s = el?.style; s?.setProperty("--alt", (m.altura || 0).toFixed(3)); s?.setProperty("--giro", (m.giro || 0).toFixed(4)); s?.setProperty("--noche", Math.max(m.noche || 0, m.velo || 0).toFixed(2)); };
 
-/** Entrada del juego: el vídeo de la torre entre nubes (del dueño de la app, en bucle). Con movimiento reducido o si no arranca, su primer cuadro. */
 const ANCHA = "(min-width: 1024px), (orientation: landscape) and (max-height: 520px)";
-export function MundoViaje() {
-  const [ancha, setAncha] = React.useState(() => matchMedia(ANCHA).matches), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, video = React.useRef(null);
-  React.useEffect(() => { const m = matchMedia(ANCHA), f = () => setAncha(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
-  React.useEffect(() => { const v = video.current; if (v) { v.muted = true; v.play().catch(() => {}); } }, [ancha]);
-  // Mientras se elige la unidad se va trayendo la montaña de la partida
-  React.useEffect(() => { const t = setTimeout(() => import("./montana.js").catch(() => {}), 1500); return () => clearTimeout(t); }, []);
-  const n = `./juegos/viaje/portada${ancha ? "" : "-movil"}`;
+/** Entrada del juego: la misma montaña de la partida, con el personaje elegido en primer plano. Mientras carga, una captura suya.
+ *  `modo`: configuración elegida · `mando.current.celebrar()`: la voltereta de antes de empezar. */
+export function MundoViaje({ modo, mando }) {
+  const caja = React.useRef(null), cielo = React.useRef(null), escena = React.useRef(null), [lista, setLista] = React.useState(false), [ancha] = React.useState(() => matchMedia(ANCHA).matches);
+  const quienes = modo.modo === "varios" ? FICHAS.slice(0, modo.cuantos).map((f) => f.color).join() : modo.heroe, pedidos = React.useRef(quienes), puestos = React.useRef("");
+  const presentar = React.useCallback((ya) => { const m = escena.current, q = pedidos.current; if (!m || puestos.current === q) return; puestos.current = q; m.presentar(q.split(",").map((color) => ({ color })), ya); }, []);
+  React.useEffect(() => { pedidos.current = quienes; if (lista) presentar(); }, [quienes, lista, presentar]);
+  React.useLayoutEffect(() => {
+    const zona = caja.current, medir = () => { // lo que tapa el menú no cuenta: el personaje queda centrado en el hueco
+      const z = zona.getBoundingClientRect(), p = zona.closest(".jp34-ante")?.querySelector(".jp34-ante__datos")?.getBoundingClientRect(); if (!p || !escena.current || !z.width) return;
+      const va = zona.closest(".es-despedida"); escena.current.ponerLibre(va ? {} : p.width < z.width * 0.75 && p.left - z.left < 90 ? { izq: p.right - z.left } : { abajo: Math.max(0, z.bottom - p.top), arriba: 40 });
+    };
+    const soltar = tomarMontana(zona, { alSeguir: (m) => seguirCielo(cielo.current, m), alTener: (m) => { escena.current = m; m.ponerNoche(0); m.limpiarPergaminos(); medir(); puestos.current = ""; presentar(true); }, alListo: () => setLista(true) });
+    const ro = new ResizeObserver(medir), datos = zona.closest(".jp34-ante")?.querySelector(".jp34-ante__datos"); ro.observe(zona); if (datos) ro.observe(datos);
+    if (mando) mando.current = { celebrar: async () => { const m = escena.current; if (!m || !m.lista) return; medir(); await m.despedir(); } };
+    return () => { ro.disconnect(); if (mando) mando.current = null; escena.current = null; soltar(); };
+  }, [mando, presentar]);
   return (
-    <div className="vj-mundo" aria-hidden="true">
-      {quieto ? <img src={`${n}.webp`} alt="" /> : <video key={n} ref={video} src={`${n}.mp4`} poster={`${n}.webp`} autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback tabIndex={-1} />}
+    <div className={`vj-mundo${lista ? " es-lista" : ""}`} aria-hidden="true" ref={caja}>
+      <Cielo ref={cielo} />
+      <img src={`./juegos/viaje/portada${ancha ? "" : "-movil"}.webp`} alt="" />
     </div>
   );
 }

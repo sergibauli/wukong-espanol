@@ -207,39 +207,4 @@ export function mantoDeNubes(m) {
   return tapado;
 }
 
-// ---------- dado ----------
-/** Golpe del dado contra la nube: anillo, destello y jirones. En coordenadas del grupo del dado (1 = lado del dado). */
-export function golpeDado(m, k = 1) {
-  if (m.quieto) return;
-  const g = m.gDado, pon = (mat, x, y, e, h = e) => { const o = new Sprite(mat); mat.depthTest = false; o.position.set(x, y, 0.2); o.scale.set(e, h, 1); o.renderOrder = 8; g.add(o); return o; };
-  const an = pon(oroVivo(tex(m, "anillo")), 0, -0.45, 1, 0.4), br = pon(luz(m.tHalo, "#fff2c8"), 0, -0.35, 5 * k, 3 * k);
-  const l = Array.from({ length: Math.round(6 * k) }, (_, i) => { const o = pon(pinta(m.tNube, 0.8), 0, -0.6, 0.5); o.userData = { a: (i / (6 * k)) * TAU, v: azar(1.6, 2.6) * k, e: azar(0.7, 1.2) }; return o; }), ch = Array.from({ length: Math.round(12 * k) }, () => { const o = pon(luz(m.tHalo, Math.random() < 0.5 ? "#ffd15a" : "#ff8a3c"), 0, -0.4, azar(0.16, 0.34)); o.userData = { x: azar(-3.4, 3.4) * k, y: azar(1.4, 5) * k }; return o; });
-  m.mesa.paso(720, (t) => {
-    const q = 1 - (1 - t) ** 3; an.scale.set(1 + q * 6.5 * k, (1 + q * 6.5 * k) * 0.36, 1); an.material.opacity = 1 - t; br.material.opacity = (1 - t) ** 3;
-    for (const o of l) { const u = o.userData; o.position.set(Math.cos(u.a) * u.v * q, -0.6 + Math.sin(u.a) * u.v * 0.3 * q, 0.1); o.scale.set(u.e * (0.5 + q), u.e * 0.62 * (0.5 + q), 1); o.material.opacity = 0.95 * (1 - t); }
-    for (const o of ch) { const u = o.userData; o.position.set(u.x * q, -0.4 + u.y * t - 5 * t * t, 0.3); o.material.opacity = 1 - t * t; }
-    if (t >= 1) [an, br, ...l, ...ch].forEach(quitar);
-  });
-}
-/** Rayos fijos del dado, detrás de la nube. */
-export function rayosDado(m) { const o = new Sprite(oroVivo(tex(m, "rayos"), 0)); o.material.depthTest = false; o.renderOrder = 6; o.scale.setScalar(6); return o; }
-/** Cola de cometa del dado al caer. */
-export function cometa(m) { const o = new Sprite(luz(tex(m, "cola"), "#ffffff")); o.material.depthTest = false; o.renderOrder = 8; o.visible = false; return o; }
-/** La energía acude al dado antes de saltar: aros que se cierran y chispas que convergen. */
-export function acopio(m, ms) {
-  const g = m.gDado, pon = (mat, e) => { const o = new Sprite(mat); mat.depthTest = false; o.renderOrder = 8; o.scale.setScalar(e); g.add(o); return o; };
-  const aros = [0, 0.3].map((d) => Object.assign(pon(luz(tex(m, "anillo"), "#ffc75a", 0), 1), { d })), l = Array.from({ length: 22 }, (_, i) => Object.assign(pon(luz(m.tHalo, i % 3 ? "#ffcf6a" : "#fff"), 0.2), { a: (i / 22) * TAU + azar(-0.1, 0.1), R: azar(2.4, 4.2), d: azar(0, 0.35) }));
-  m.mesa.paso(ms, (t) => {
-    for (const o of aros) { const k = lim((t - o.d) / (1 - o.d)); o.scale.setScalar(5.6 - 4.4 * k ** 1.6); o.material.opacity = k * (k < 0.95 ? 0.9 : 0); }
-    for (const o of l) { const k = lim((t - o.d) / (1 - o.d)) ** 1.8, r = o.R * (1 - k), a = o.a + k * 1.6; o.position.set(Math.cos(a) * r, Math.sin(a) * r * 0.8, 0.1); o.scale.setScalar(0.14 + 0.24 * k); o.material.opacity = Math.min(1, k * 5) * (k < 1 ? 1 : 0); }
-    if (t >= 1) [...aros, ...l].forEach(quitar);
-  });
-}
-/** Aro fino que se abre al quedar el número a la vista. */
-export function anilloDado(m) { const o = new Sprite(luz(tex(m, "anillo"), "#ffca5c")); o.material.blending = NormalBlending; o.material.depthTest = false; o.renderOrder = 8; m.gDado.add(o); m.mesa.paso(620, (t) => { o.scale.setScalar(1.2 + 5.6 * (1 - (1 - t) ** 3)); o.material.opacity = (1 - t) ** 1.5; if (t >= 1) quitar(o); }); }
-/** Una brasa que el dado deja al volar. */
-export function brasa(m, y, e) {
-  const o = new Sprite(luz(m.tHalo, Math.random() < 0.5 ? "#ffb13c" : "#ffe08a")); o.material.depthTest = false; o.renderOrder = 7; const x = azar(-0.35, 0.35) * e, v = azar(-0.5, 0.5); o.position.set(x, y, -0.1); m.gDado.add(o);
-  m.mesa.paso(430, (t) => { o.position.set(x + v * t, y - t * 0.5, -0.1); o.scale.setScalar(e * 0.8 * (1 - t)); o.material.opacity = 0.9 * (1 - t); if (t >= 1) quitar(o); });
-}
 export function soltarTexturas(m) { for (const t of Object.values(m.tEfectos || {})) t.dispose(); m.tEfectos = null; }
