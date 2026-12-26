@@ -1,10 +1,10 @@
 # Planos de cine en 3D real (Blender/Cycles) con los modelos de la propia web: la torre de palabras, el telón del teatro y la puerta imperial.
-# Uso: WEB=/ruta/web/al/día python cine3d.py PLANO SALIDA [--de=0] [--a=N] [--paso=1] [--px=1080] [--m=12]     PLANO = torre | teatro | puerta | lago | feria | mundos (--mundo=red|green|blue|yellow)   (30 fps)
+# Uso: WEB=/ruta/web/al/día python cine3d.py PLANO SALIDA [--de=0] [--a=N] [--paso=1] [--px=1080] [--m=12]     PLANO = torre | teatro | puerta | islas | lago | feria | mundos (--mundo=red|green|blue|yellow)   (30 fps)
 # Necesita: pip install bpy fonttools brotli numpy pillow. WEB = copia de origin/main (usa sus scripts/*-arte y public/).
 import sys, os, math, random, json, time
 WEB = os.environ['WEB']; PLANO, FOTOS = sys.argv[1:3]; OP = dict((a[2:].split('=')+['1'])[:2] for a in sys.argv[3:]); PI = math.pi
 os.makedirs(FOTOS, exist_ok=True); TMP = os.path.join(FOTOS, '..', 'piezas'); os.makedirs(TMP, exist_ok=True); sys.argv = [sys.argv[0], TMP]
-PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165, lago=192, feria=112, mundos=18)[PLANO]
+PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165, lago=192, feria=112, mundos=18, islas=116)[PLANO]
 lim = lambda x, a=0., b=1.: min(b, max(a, x)); mezcla = lambda a, b, k: a+(b-a)*k; tr = lambda t, a, b: lim((t-a)/(b-a)); suave = lambda x: x*x*(3-2*x)
 def io(x): x = lim(x); return 4*x**3 if x < .5 else 1-(-2*x+2)**3/2
 def curva(K, t):  # puntos (segundo, valor…) unidos con Hermite: la cámara nunca se para en seco
@@ -74,28 +74,25 @@ if PLANO == 'torre':
     moldes = {}
     def bola(x, y, z, k, mat, sc=(1, 1, 1)):  # todas las bolas comparten malla: con bpy.ops tardaba minutos
         if mat.name not in moldes:
-            import bmesh; bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=1); me = bpy.data.meshes.new('bola'); bm.to_mesh(me); bm.free(); [setattr(q, 'use_smooth', True) for q in me.polygons]; me.materials.append(mat); moldes[mat.name] = me
-        o = bpy.data.objects.new('bola', moldes[mat.name]); s.collection.objects.link(o); o.location = (x, y, z); o.scale = tuple(k*q for q in sc); return o
-    H = N*ALTO; cil(0, 0, H/2-1, .56, H+3, laca, 'Z', .05)  # el bastón del Rey Mono hace de eje
-    for z0, z1 in ((H-.6, H+3.2), (-5.4, -2.2)): cil(0, 0, (z0+z1)/2, .70, z1-z0, l, 'Z', .12); [toro(0, 0, z, .74, .13, l, (0, 0, 0)) for z in (z0+.1, z0+.5, z1-.5, z1-.15)]
-    for i in range(int(H/1.62)+5): toro(0, 0, -5+i*1.62, .57, .06, l, (0, 0, 0)) if -5+i*1.62 < H-1 else None
-    for i in range(110):  # la barandilla de oro que sube con la escalera
-        a = i*PASO/4.4; z = i*ALTO/4.4-.3; bola(2.55*math.sin(a), -2.55*math.cos(a), z-.1, .085, l)
-    random.seed(4); nube = liso('#fff0dc', .9)
-    for i in range(64):
-        a = random.random()*2*PI; al = i > 42; r = (17+random.random()*10) if al else 6+random.random()*18; z = (random.random()*30) if al else -5.6+random.random()*1.2
-        for j in range(7): k = (1.5-.17*j)*(.8+random.random()*.5); bola(r*math.sin(a)+(random.random()-.5)*5.5, -r*math.cos(a)+(random.random()-.5)*2.5, z+random.random()*.7, k, nube, (1.25, 1.1, .72))
-    cielo('#e8895a', '#ffc36a', '#2f63c4', 1.25)
-    luz('SUN', (6, -8, 12), 4.2, '#ffd9a0', .06, (0, 0, 0)); luz('SUN', (-9, 5, 6), 1.5, '#7aa4ff', .1, (0, 0, 0))
-    lam = luz('AREA', (0, -10, 5), 700, '#fff0d6', 5, (0, 0, 0)); cam = camara(30, 1.1)
-    VIS, T0, T1 = 7, .45, 4.75  # la cámara se detiene un instante ante cada una de las siete primeras palabras y luego se aleja para enseñar la torre entera
+            MB = []; no = N_['noise']; random.seed(6)  # nubes de algodón: esferas con relieve de ruido, no bolas lisas
+    for q in range(6):
+        V, FA, nu_, nv = [], [], 64, 40
+        for a in range(nv+1):
+            for b in range(nu_): d = Vector((math.sin(a/nv*PI)*math.cos(b/nu_*2*PI), math.sin(a/nv*PI)*math.sin(b/nu_*2*PI), math.cos(a/nv*PI))); e = d*1.5+Vector((q*9.1, 3, 7)); V.append(d*(1+.34*abs(no.noise(e*1.3))+.2*abs(no.noise(e*2.9))+.1*abs(no.noise(e*6))))
+        FA = [(a*nu_+b, (a+1)*nu_+b, (a+1)*nu_+(b+1) % nu_, a*nu_+(b+1) % nu_) for a in range(nv) for b in range(nu_)]; m_ = D_.meshes.new('nube'); m_.from_pydata(V, [], FA); [setattr(f, 'use_smooth', True) for f in m_.polygons]; m_.materials.append(N_['nube_']); MB.append(m_)
+    for i in range(190):
+        x, y, z = random.uniform(-42, 42), random.uniform(-24, 80), random.uniform(-15, -12.5)
+        for j in range(4): o = D_.objects.new('nube', random.choice(MB)); s.collection.objects.link(o); k = random.uniform(1.5, 3.4); o.location = (x+random.uniform(-4, 4), y+random.uniform(-2, 2), z+random.uniform(0, 1.6)); o.scale = (k*1.5, k*1.1, k*.75); o.rotation_euler = (0, 0, random.uniform(0, 6))
+    for x, y, r_, h, sd in ((-19, 40, 4, 26, 3), (17, 46, 4.5, 31, 5), (-31, 58, 6, 36, 8), (30, 62, 6, 40, 11), (-9, 66, 5, 27, 14), (8, 74, 6, 33, 17)): N_['aguja'](x, y, r_, h, sd, base=-14, det=.8, arb=0)
+    cielo('#ff9d5a', '#ffd08a', '#2f86d8', 1.25); [D_.objects.remove(o) for o in list(D_.objects) if o.type == 'CAMERA']; cam = camara(24); cam.c.clip_end = 900; cam.c.lens *= .6
+    K = [(0, 1.6, 9, 17.2, 0, 24, 18.6), (.8, -1.4, -7, 15.2, -.2, 20, 14.4), (1.7, 1.2, -20, 12, 0, 12, 7.2), (2.6, -.6, -29, 9.6, 0, 5, 3.2), (3.9, 0, -34.5, 9.2, 0, 3, 2.9)]
     def anima(t):
-        v = VIS*tr(t, T0, T1); f = v-math.floor(v); v = math.floor(v)+mezcla(f, f*f*f*(f*(6*f-15)+10), .8); q = io(tr(t, 4.55, 6.75)); q0 = io(tr(t, -.5, .6))
-        d = 10.9+16.5*q+3*(1-q0); z = mezcla(v*ALTO+1.5, 15.5, q); a = (v+2.1*suave(tr(t, 4.4, 7.2)))*PASO; zh = mezcla(v*ALTO+.62, 11.9, q); r = RAD*(1-q)*.75
-        c = Vector((d*math.sin(a), -d*math.cos(a), z)); m = Vector((r*math.sin(a), -r*math.cos(a), zh)); cam(c, m, math.radians(4)*math.sin(t*1.1)*(1-q), mezcla(d-RAD-.1, d-RAD*.6, q))
-        cam.c.dof.aperture_fstop = 1.5+q*14; cam.c.lens = 27; lam.location = c+Vector((1.5*math.cos(a)-1, 0, 4)); lam.rotation_euler = (m-lam.location).to_track_quat('-Z', 'Y').to_euler(); lam.data.energy = 700+2600*q
-        for g, i, a0 in EJES: g.rotation_euler = (0, 0, a0+.95*(t-(T0+(i+.0)*(T1-T0)/VIS))); g.location.z = 1.12+.10*math.sin(t*3+i)
-    rueda(anima, .55)
+        x, y, z, hx, hy, hz = curva(K, t); cam((x, y, z), (hx, hy, hz), math.radians(6)*math.sin(t*1.7)*(1-tr(t, 2.2, 3.3))); R_ = s.camera.rotation_euler.copy()
+        for nu, p, e, T0, FI, an, l, k in LT:
+            u = t-T0; nu.location = p+Vector((0, 0, .16*math.sin(t*1.4+k*1.3))); nu.rotation_euler = (0, 0, .10*math.sin(t*.9+k)); w = tr(u, 0, .55); an.location = p+Vector((0, 0, .7*e)); an.scale = (max(.001, e*(1+4*suave(w))) if 0 < u < .55 else .001,)*2+(max(.001, e*3*(1-w)) if 0 < u < .55 else .001,); l.energy = 260*e*e*(.5*lim(u*5)+3.5*max(0, 1-u/.5)*(u > 0))
+            for j, o in enumerate(FI):  # brotan del centro, se pasan de largo y quedan girando en corona
+                q = lim((u-j*.07)/.55); m = 0 if q <= 0 else 1+2.7*(q-1)**3+1.7*(q-1)**2; n_ = len(FI); a = PI*(.5+(.74 if n_ > 4 else .70)*(.5-j/(n_-1))); Rr = 4.15*e*m; o.location = p+Vector((Rr*math.cos(a), -1.5*e*m, e*(1.7+.12*math.sin(t*2.2+j*1.1+k))+Rr*math.sin(a))); c = max(.001, e*m if q > 0 else 0); o.scale = (c,)*3; o.rotation_euler = R_; o.rotation_euler.rotate_axis('Y', (1-q)**2*7+.22*math.sin(t*1.8+j+k))
+    s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.use_denoising = True; rueda(anima, .55, 'AgX - Punchy'); sys.stdout.flush(); os._exit(0)
 elif PLANO in ('lago', 'feria', 'mundos'):  # los escenarios de la unidad y de la ruleta, por dentro: se montan con su propio código y aquí solo se mueve la cámara
     sys.path[:0] = [f'{WEB}/scripts/juegos-arte', f'{WEB}/scripts/lago-arte']; sys.argv = [sys.argv[0], TMP, 'A1-alto']
     D_ = bpy.data; vivas = lambda m: [n for n in m.node_tree.nodes if n.type == 'EMISSION' and n.name.startswith('viva')]
