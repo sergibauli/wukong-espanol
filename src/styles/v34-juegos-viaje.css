@@ -237,18 +237,28 @@
 
 /* v41 · Reto al rival: dos franjas en diagonal que chocan en el centro */
 .es-reto { --s: #b3261e; } .es-hechizo { --s: #a8740a; } .es-espejo { --s: #15756a; } .es-cofre { --s: #8a3b12; }
-.vj-duelo { position: absolute; z-index: 6; inset: 0; overflow: hidden; pointer-events: none; animation: vjDueloFuera .3s 2s both; }
-.vj-duelo__lado { position: absolute; top: 50%; width: 56%; height: min(46%, 330px); translate: 0 -50%; display: flex; align-items: flex-end; box-sizing: border-box; }
-.vj-duelo__lado.es-izq { left: 0; justify-content: center; padding-right: 8%; background: linear-gradient(100deg, #7d0f1c, #d2342c); clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); animation: vjDueloIzq .42s cubic-bezier(.2, .9, .2, 1) both; }
-.vj-duelo__lado.es-der { right: 0; justify-content: center; padding-left: 8%; background: linear-gradient(260deg, #0d2a63, #2f7fd0); clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); animation: vjDueloDer .42s cubic-bezier(.2, .9, .2, 1) both; }
-.vj-duelo__lado img { height: 94%; max-width: 74%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 14px rgba(8, 6, 30, .45)); transition: transform .3s, filter .3s, opacity .3s; }
-.vj-duelo__lado b { position: absolute; bottom: 10px; padding: 4px 14px; border-radius: 99px; font-size: 17px; font-weight: 800; color: #fff6df; background: rgba(9, 12, 38, .86); }
-.vj-duelo__lado.es-izq b { left: 14px; } .vj-duelo__lado.es-der b { right: 14px; }
-.vj-duelo__vs { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: clamp(92px, 17vmin, 148px); aspect-ratio: 1; border-radius: 50%; font: 700 clamp(56px, 10.5vmin, 92px)/1 STKaiti, KaiTi, "Kaiti SC", "Noto Serif SC", serif; color: #6d0b18; background: radial-gradient(circle at 36% 30%, #fff6c9, #f3bf45 58%, #b87a18); box-shadow: 0 0 0 5px #fff1bd, 0 12px 30px rgba(8, 6, 30, .5); animation: vjDueloVs .46s .26s cubic-bezier(.2, .8, .2, 1.4) both; }
-.vj-duelo .es-gana img { transform: scale(1.12); } .vj-duelo .es-pierde img { transform: translateY(8%) scale(.9); filter: grayscale(.8) brightness(.6); }
-@keyframes vjDueloIzq { from { transform: translateX(-100%); } } @keyframes vjDueloDer { from { transform: translateX(100%); } }
-@keyframes vjDueloVs { from { transform: scale(3) rotate(-24deg); opacity: 0; } } @keyframes vjDueloFuera { to { opacity: 0; transform: scale(1.04); } }
-@media (prefers-reduced-motion: reduce) { .vj-duelo, .vj-duelo * { animation-duration: .01s !important; animation-delay: 0s !important; } .vj-duelo { animation: none; } }
+.vj-duelo { --corte: 9%; position: absolute; z-index: 6; inset: 0; overflow: hidden; pointer-events: none; background: #fff1bd; animation: vjDueloFuera .28s 2.02s both; }
+.vj-duelo__lado { position: absolute; inset: 0; animation: vjDueloIzq .44s cubic-bezier(.16, .9, .2, 1) both; }
+.vj-duelo__lado.es-izq { --a: #ff6a4a; --b: #c3202c; --z: #5c0a1a; clip-path: polygon(0 0, calc(50% + var(--corte) - 3px) 0, calc(50% - var(--corte) - 3px) 100%, 0 100%); --x0: -60%; --cx: 25%; }
+.vj-duelo__lado.es-der { --a: #58c4ff; --b: #1f63c4; --z: #0a1c52; clip-path: polygon(calc(50% + var(--corte) + 3px) 0, 100% 0, 100% 100%, calc(50% - var(--corte) + 3px) 100%); --x0: 60%; --cx: 75%; }
+.vj-duelo__lado { background: radial-gradient(circle at var(--cx) 62%, var(--a), var(--b) 36%, var(--z) 88%); }
+.vj-duelo__lado::before { content: ""; position: absolute; left: var(--cx); top: 62%; width: 170vmax; aspect-ratio: 1; translate: -50% -50%; background: repeating-conic-gradient(rgba(255, 255, 255, .11) 0 7deg, transparent 7deg 20deg); mask-image: radial-gradient(#000 8%, transparent 56%); animation: vjGira 26s linear infinite; }
+.vj-duelo__lado img { position: absolute; left: var(--cx); bottom: 13%; translate: -50% 0; height: min(58%, 46vw); max-width: 46%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 18px 16px rgba(8, 6, 30, .45)); animation: vjDueloSalta .62s .16s cubic-bezier(.2, .9, .25, 1.25) both; transition: transform .35s cubic-bezier(.2, .8, .2, 1.5), filter .3s; }
+.vj-duelo__lado b { position: absolute; left: var(--cx); bottom: 5%; translate: -50% 0; padding: 5px 20px 6px; border-radius: 99px; white-space: nowrap; font-size: clamp(17px, 2.6vmin, 26px); font-weight: 800; color: #2c160c; background: linear-gradient(#fff6d2, #f4c65a); box-shadow: 0 4px 12px rgba(8, 6, 30, .4); }
+.vj-duelo__lado.es-oro img { scale: 1.42; transform-origin: 50% 80%; } .vj-duelo__vs { z-index: 2; position: absolute; left: 50%; top: 40%; translate: -50% -50%; display: grid; place-items: center; width: clamp(104px, 21vmin, 190px); aspect-ratio: 1; border-radius: 50%; font: 700 clamp(64px, 13vmin, 118px)/1 STKaiti, KaiTi, "Kaiti SC", "Noto Serif SC", serif; color: #7a0c1b; background: radial-gradient(circle at 36% 28%, #fffbe0, #ffd766 52%, #c9861c); box-shadow: 0 0 0 6px #fff6d2, 0 0 70px rgba(255, 226, 140, .85), 0 14px 34px rgba(8, 6, 30, .5); animation: vjDueloVs .46s .3s cubic-bezier(.2, .8, .2, 1.35) both; }
+.vj-duelo::after { content: ""; position: absolute; inset: 0; background: #fffbe6; opacity: 0; animation: vjDueloLuz .5s .46s ease-out; } @keyframes vjDueloLuz { from { opacity: .9; } }
+.vj-duelo:has(.es-gana) .vj-duelo__vs { scale: .7; } .vj-duelo .es-gana img { transform: scale(1.16); } .vj-duelo .es-pierde { filter: saturate(.25) brightness(.55); } .vj-duelo .es-pierde img { transform: translateY(7%) scale(.86) rotate(-6deg); }
+@media (orientation: portrait) {
+  .vj-duelo__lado.es-izq { clip-path: polygon(0 calc(50% + var(--corte) + 3px), 100% calc(50% - var(--corte) + 3px), 100% 100%, 0 100%); --cx: 34%; --x0: -100%; }
+  .vj-duelo__lado.es-der { clip-path: polygon(0 0, 100% 0, 100% calc(50% - var(--corte) - 3px), 0 calc(50% + var(--corte) - 3px)); --cx: 66%; --x0: 100%; }
+  .vj-duelo__lado.es-izq::before { top: 76%; } .vj-duelo__lado.es-der::before { top: 26%; } .vj-duelo__lado.es-izq { background: radial-gradient(circle at 34% 78%, var(--a), var(--b) 36%, var(--z) 88%); } .vj-duelo__lado.es-der { background: radial-gradient(circle at 66% 24%, var(--a), var(--b) 36%, var(--z) 88%); }
+  .vj-duelo__lado img { height: 33%; max-width: 62%; } .vj-duelo__lado.es-izq img { bottom: 8%; } .vj-duelo__lado.es-der img { bottom: 58%; }
+  .vj-duelo__lado.es-izq b { left: auto; right: 7%; translate: 0 0; bottom: 14%; } .vj-duelo__lado.es-der b { left: 7%; translate: 0 0; bottom: 76%; } .vj-duelo__vs { top: 50%; }
+}
+@media (orientation: landscape) and (max-height: 520px) { .vj-duelo__lado img { bottom: 19%; height: 62%; } }
+@keyframes vjGira { to { rotate: 360deg; } } @keyframes vjDueloIzq { from { transform: translateX(var(--x0)); } } @keyframes vjDueloSalta { from { transform: translateX(var(--x0)) scale(.7); } }
+@keyframes vjDueloVs { from { transform: scale(3.4) rotate(-26deg); opacity: 0; } } @keyframes vjDueloFuera { to { opacity: 0; transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .vj-duelo, .vj-duelo *, .vj-duelo *::before, .vj-duelo::after { animation: none !important; transition: none !important; } }
 /* Los cuatro mundos en la barra del camino */
 .vj-via__riel { position: relative; } .vj-via__riel::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), rgba(9, 18, 46, .95) calc(25% - 2px) 25%); }
 .vj-doble { color: #ffd465; font-size: .5em; }
