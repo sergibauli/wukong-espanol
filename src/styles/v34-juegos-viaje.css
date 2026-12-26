@@ -271,6 +271,7 @@
 /* Apretada: fuera lo que ya se ve en otro sitio (el tipo, la consigna en chino que no es la pregunta y la respuesta repetida) */
 .vj-q[data-prieto] .vj-q__tipo:not(:has(b, .vj-q__quien)) { display: none; } .vj-q[data-prieto].es-mal .vj-q__pie p b, .vj-q[data-prieto].es-bien .vj-q__pie p b { display: none; } .vj-q[data-prieto] .vj-q__pie { gap: 6px; } .vj-q[data-prieto] .vj-q__pie p { line-height: 1.36; } .vj-q[data-prieto] .vj-q__pie > button { min-height: 44px; padding-block: 6px; } .vj-q[data-prieto] h2.es-largo { font-size: 18px; } .vj-q[data-prieto] .vj-escucha { min-height: 46px; padding-block: 6px; }
 @media (min-width: 768px) and (min-height: 521px) { .vj-q[data-prieto] h2.es-largo { font-size: 22px; } }
+@media (max-width: 379px) { .vj-q[data-prieto] .vj-q__ops { gap: 6px; } .vj-q[data-prieto] .vj-q__ops button { padding-block: 9px !important; } }
 @media (max-width: 379px) { .vj-panel { max-height: 90%; } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-panel:has(.vj-rollo) { width: 56%; padding-block: 4px; } .vj-q[data-prieto] h2.es-largo { font-size: 16px; } .vj-q[data-prieto] .vj-q__ops button { padding: 4px 8px 4px 6px !important; line-height: 1.14; } .vj-rollo .vj-q__pie p { font-size: 14px; } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-q[data-prieto] .vj-toca { padding: 0; font-size: 16px; } .vj-q[data-prieto] .vj-toca small { display: none; } .vj-q[data-prieto].es-bien h2.es-largo, .vj-q[data-prieto].es-mal h2.es-largo { font-size: 15px; } .vj-q[data-prieto] .vj-q__pie p:not(.vj-toca) { line-height: 1.28; } }
@@ -285,3 +286,4 @@
 .vj-duelo__lado::before { opacity: .45; }
 .vj-ver { position: absolute; z-index: 4; right: calc(var(--der, 0px) + 12px); bottom: calc(var(--abajo, 0px) + 12px); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1.5px solid rgba(255, 217, 138, .75); border-radius: 50%; background: rgba(14, 22, 58, .78); color: #ffe9ae; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 20, .35); transition: transform .2s, background .2s; }
 .vj-ver:active { transform: scale(.94); } .vj-ver[aria-pressed="true"] { background: #f2b945; color: #3a1604; } .vj-ver:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .es-final .vj-ver { display: none; }
+.vj-q__tipo .vj-pista b { color: #8f0c21; } .vj-q[data-prieto] .vj-q__tipo:has(.vj-pista) { justify-content: space-between; } .vj-q[data-prieto] .vj-pista { padding: 0 11px; } .vj-q[data-prieto] .vj-pista > span { display: none; }
