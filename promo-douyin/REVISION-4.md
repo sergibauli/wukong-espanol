@@ -36,3 +36,8 @@ Imprescindibles: (1) muñecos ampliados en sopa y parejas, (2) telón del gong [
 Opcionales: rótulo en el gong 193,3; recortar 211,5–212,7; trazo de la sopa a 199,3; 90 unidades con menos objetos y más grandes; farolillo que recorra el lago; panel B1 más lleno; primer cajón en 54,5; manzana de la torre 46,0; farol sobre la «A» de A2 en 24,3; pergamino «suegra» en 182,5.
 
 Aplicado tras la revisión 5: los seis imprescindibles y, de los opcionales, 90 unidades, lago, B1 y A2. Sin aplicar: rótulo en el gong, trazo de la sopa, recorte de 211,5–212,7, manzana de la torre, pergamino «suegra». El revisor no ha visto todavía 56–168 ni 213–236 de esta versión.
+
+# Revisión 6 (versión completa 2c499597): media ~8,85
+Imprescindibles: (1) muñecos en el medallón de la sopa 200,7 y 202,0; (2) mahjong 216,2: la pareja debe ser español-chino; (3) tornillos 162,8–165,7 no se entiende; (4) diálogo 67–69 cara cortada a la derecha; (5) corazón cortado 110,2; (6) ficha «el gel» en 98,4; (7) final congelado 234,4.
+Más flojos: tornillos, cartas 140–145, ¥39 quieto 226,2–228,4. Opcional: recortar hasta ~3:45, variar 3–4 entradas de título, menos aros de luz, «suegro» repetido (149–160).
+Preguntas para el dueño: mono realista en cine y karts; promesa 一次付费·永久使用; probar el QR con un móvil.
