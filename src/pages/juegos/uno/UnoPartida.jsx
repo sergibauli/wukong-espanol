@@ -12,6 +12,7 @@ import { disponer } from "./unoDisposicion.js";
 import UnoPlana from "./UnoPlana.jsx";
 import { Mundo } from "./Mundo.jsx";
 import { Momentos } from "./Momentos.jsx";
+import { Furia } from "./furia.js";
 import { rutaMundo } from "./mundos.js";
 import { sonar } from "./sonidos.js";
 import "../../../styles/v34-juegos-tablero-uno.css";
@@ -122,7 +123,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
   const [posada, setPosada] = React.useState(null); // paso cuya palabra ya se ha posado en la tarjeta
   const mundo = React.useRef(null);
   const [lleva, setLleva] = React.useState(null); // carta que se arrastra: { id, encima }
-  const caja = React.useRef(null), lienzo = React.useRef(null), mesa = React.useRef(null);
+  const caja = React.useRef(null), lienzo = React.useRef(null), mesa = React.useRef(null), furia = React.useRef(null), capa = React.useRef(null);
   const medidas = useMedidas(caja);
 
   const mano = estado.manos[YO];
@@ -136,7 +137,20 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
   const irAlMundo = (color, punto, grande, dura) => {
     const r = caja.current?.getBoundingClientRect();
     mundo.current?.ir(color, punto && r && { x: punto.x + r.left, y: punto.y + r.top }, grande, dura);
+    // El elemento del color golpea: donde cae la carta o, si es de castigo, vuela hasta quien lo sufre
+    const s = estado.suceso; if (!punto || s.tipo !== "juega" || estado.fin !== null || !furia.current) return;
+    const aMi = s.quien === MONO, fuerte = s.robadas > 0 || s.carta.type === "skip";
+    const victima = aMi ? { x: d.W / 2, y: d.mano.y + Math.min(d.mano.h * 0.5, 90) } : { x: d.mono.x, y: d.mono.y + d.mono.h * 0.62 };
+    furia.current.lanzar(fuerte ? 1 : 0, color, punto, victima, d.disco.r * (s.robadas > 2 ? 1.15 : fuerte ? 0.9 : 0.8));
+    if (s.robadas) caja.current.animate([[0, 0], [9, -7], [-8, 6], [6, 4], [-4, -3], [2, 1], [0, 0]].map(([x, y]) => ({ translate: `${x * (s.robadas > 2 ? 1.3 : 0.7)}px ${y * (s.robadas > 2 ? 1.3 : 0.7)}px` })), { duration: 480, delay: 560, easing: "ease-out" });
   };
+
+  /* ---------- efectos por delante ---------- */
+  React.useEffect(() => {
+    if (menosMovimiento() || !puede3d()) return undefined;
+    try { furia.current = new Furia(capa.current); if (import.meta.env.DEV) window.__furia = furia.current; } catch (e) { console.warn("UNO sin efectos:", e); }
+    return () => { furia.current?.destruir(); furia.current = null; };
+  }, []);
 
   /* ---------- mesa 3D ---------- */
   React.useEffect(() => {
@@ -189,7 +203,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
       if (s.robadas) suena(420, () => sonar.castigo(s.robadas));
       if (s.carta.type === "skip") suena(620, sonar.sello);
       if (s.carta.type === "reverse") suena(420, sonar.giro);
-      if (estado.fin === null && estado.manos[s.quien].length === 1) suena(1250, sonar.uno);
+      if (estado.fin === null && estado.manos[s.quien].length === 1) { suena(1250, sonar.uno); if (d) luego(1650, () => furia.current?.lanzar(2, "yellow", { x: d.W < 600 ? d.W / 2 : d.disco.x, y: d.disco.y }, null, d.disco.r)); }
       luego(700, () => oir(s.carta.voz));
     } else if (s.tipo === "roba" && soundEnabled) sonar.robar();
     if (estado.fin !== null) {
@@ -197,6 +211,7 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
       luego(500, () => mesa.current?.celebrar(estado.fin === YO));
       // Si ganas, los cuatro mundos pasan a felicitarte antes de la hoja final
       const vuelta = estado.fin === YO && !menosMovimiento() && d;
+      if (vuelta) luego(700, () => furia.current?.lanzar(3, "yellow", d.disco, null, Math.min(d.W, d.H) * 0.3));
       if (vuelta) PALOS.filter((p) => p !== estado.color).forEach((p, i) => luego(1150 + i * 780, () => { irAlMundo(p, d.disco, true, 0.76); if (soundEnabled) sonar.caer(p); }));
       luego(vuelta ? 3700 : 2700, () => setHoja("final"));
     }
@@ -364,15 +379,17 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
         {d && modo === "plana" && <UnoPlana estado={estado} d={d} elegida={elegida} jugables={jugables} activa={miTurno} puedeRobar={miTurno} />}
         {/* La cabeza, otra vez por delante: ninguna carta que vuele le tapa la cara */}
         {d && <img className="jt34-uno-mono es-cabeza" key={`c${cara}`} data-cara={cara} src={`./mono/${cara}.webp`} alt="" style={{ left: d.mono.x, top: d.mono.y, height: d.mono.h * 1.9 }} />}
+        <canvas ref={capa} className="un-furia" aria-hidden="true" />
+        {estado.fin === null && estado.manos.some((m) => m.length === 1) && <i className={`un-tension${estado.manos[MONO].length === 1 ? " es-peligro" : ""}`} aria-hidden="true" />}
         {d && modo !== "cargando" && (
           <>
+            <Momentos estado={estado} d={d} />
             {enAire && <div key={`v${estado.paso}`} className="jt34-uno-velo" aria-hidden="true" style={{ "--x": `${d.palabra.x + d.palabra.w / 2}px`, "--y": `${d.palabra.y + d.palabra.h / 2}px`, "--rx": `${d.palabra.w * 0.95}px`, "--ry": `${d.palabra.h * 1.7}px` }} />}
             <div className={`jt34-uno-placa${estado.turno === MONO && estado.fin === null ? " es-turno" : ""}`} style={{ left: d.placa.x, top: d.placa.y, width: d.placa.w }}>
               <p><b>Rey Mono</b> <span>美猴王</span> <em aria-label={`${estado.manos[MONO].length} cartas · 张牌`}>{estado.manos[MONO].length}</em></p>
               <p key={estado.paso} className={`jt34-uno-globo${despierta ? " es-luego" : ""}`} role="status">{frase}<span>{fraseZh}</span></p>
             </div>
 
-            <Momentos estado={estado} d={d} />
             <button type="button" className="jt34-uno-mazo" disabled={!miTurno} onClick={robarCarta} aria-label={`Robar una carta del mazo (quedan ${estado.mazo.length}) · 抽牌`}
               style={{ left: d.mazo.x - d.wc / 2, top: d.mazo.y - d.wc * 0.62, width: d.wc, height: d.wc * 1.24 }}>
               <span style={d.cuentaCorre ? { marginLeft: d.cuentaCorre } : undefined}>{estado.mazo.length} cartas <i>张牌</i></span>
