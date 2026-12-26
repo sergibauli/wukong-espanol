@@ -1,0 +1,17 @@
+rec-montana-a.mp4 · Viaje del Rey Mono, parte A (sin pregunta ni dado) · 1080×1920, 30 fps
+Primer fotograma = 0. «CORTE» = salto de plano en ese fotograma.
+
+0000    0.0 s  menú
+0012    0.4 s  elige Rey Mono
+0028    0.9 s  CORTE · entrada: la cámara baja del loto a la salida
+0138    4.6 s  CORTE · echa a andar (5 pasos)
+0209    7.0 s  nube voladora
+0225    7.5 s  salto en la nube
+0289    9.6 s  aterriza en la 14
+0295    9.8 s  CORTE · sube 6 pasos más
+0378   12.6 s  atraviesa las nubes (casilla 20)
+0470   15.7 s  CORTE · últimos cuatro pasos (36 → 40)
+0505   16.8 s  cima: se abre el loto
+0545   18.2 s  final: ¡Has llegado al Paraíso del Oeste!
+
+Total: 655 fotogramas (21.8 s)

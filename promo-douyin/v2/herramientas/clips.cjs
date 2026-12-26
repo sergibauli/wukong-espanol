@@ -17,11 +17,11 @@ const SEMILLA = (n) => new Function(`let a = ${n} * 7919; Math.random = () => { 
 // sin caritas de emoji (no lucen): cada juego saca su propio dibujo, el sello de laca con el carácter (sopa) o el loto (memory)
 const sinEmojis = async (p) => console.log('emojis fuera', await p.evaluate(async () => { const o = (await import('/src/data/emoji3d.json?import')).default, n = Object.keys(o).length; for (const k in o) delete o[k]; return n; }));
 // Viaje del Rey Mono: piezas comunes de sus dos clips. Se juega de verdad; solo se eligen los dados y las preguntas.
-const VIAJE = { puerto: 5191, tam: [720, 1280], dpr: +process.env.MONTANA_DPR || 1.5, ruta: '/juegos/viaje-mono?m=14', antes: SEMILLA(+process.env.MONTANA_SEMILLA || 5),
+const VIAJE = { puerto: +process.env.MONTANA_PUERTO || 5191, tam: [720, 1280], dpr: +process.env.MONTANA_DPR || 1.5, ruta: '/juegos/viaje-mono?m=14', antes: SEMILLA(+process.env.MONTANA_SEMILLA || 5),
   prepara: async (p) => {
-    await p.addScriptTag({ content: `(${FIBRA})()` }); await p.addStyleTag({ content: '.mk34-nav,[class*=v18-fondo],.light-page::before,.light-page::after{display:none!important}html,body,.light-page{background:#0a1835!important}.vj h2:focus{outline:0!important}' }); // sin la barra de iconos de abajo ni el borde de foco
+    await p.addScriptTag({ content: `(${FIBRA})()` }); await p.addStyleTag({ content: '.mk34-nav,[class*=v18-fondo],.light-page::before,.light-page::after{display:none!important}html,body,.light-page{background:#0a1835!important}.vj :focus{outline:0!important}' }); // sin la barra de iconos de abajo ni el borde de foco
     await p.evaluate(async () => {
-      const { Montana } = await import('/src/pages/juegos/viaje/montana.js'); Montana.sinAhorro = true; Montana.prototype.arder = () => {}; /* sin fuego en el personaje, como lo pidió el dueño */ // sin rebajar calidad: aquí el reloj es falso
+      const { Montana } = await import('/src/pages/juegos/viaje/montana.js'); Montana.sinAhorro = true; // sin rebajar calidad: aquí el reloj es falso
       const r = Math.random; window.__azar = []; Math.random = () => (window.__azar.length ? window.__azar.shift() : r());
       window.__viaje = () => { if (window.__vj?.e.mesa && !window.__vj.e.mesa.muerta) return window.__vj; const e = fibra('.vj', (x) => x?.current?.mesa && x.current.andar && x.current), st = fibra('.vj', (x) => x?.current?.jugadores && x.current.mazo && x); return (window.__vj = e && st ? { e, get s() { return st.current; } } : null); };
     });
@@ -44,7 +44,7 @@ const viaje = ({ p, marcos, clic, pasa, foto }) => {
     // siempre las mismas tres palabras («¿Cómo se dice…?», cuatro gemas): así coinciden los pergaminos y el final aunque se grabe por trozos
     const mazo = () => mira(() => { const m = window.__viaje().s.mazo, sig = m.siguiente.bind(m), quiero = ['suegra', 'abuelo', 'hija']; m.siguiente = () => { const t = quiero.shift(); let q = sig(); for (let i = 0; t && i < 1500 && !(q.tipo === 'decir' && q.correcta === t); i++) q = sig(); return q; }; });
     // contesta bien y tira sin grabarlo: el clip sigue justo al echar a andar
-    const turnoOculto = async (n) => { await salta(() => document.querySelector('.vj-q__ops button'), 200); await corre(1500); console.log(await responde()); await salta(() => window.__viaje().s.dado === 'espera', 60); await corre(500); await tira(n); await salta(() => window.__viaje().s.dado === 'resultado', 60); await toca(); await salta(() => window.__viaje().s.paso, 60); };
+    const turnoOculto = async (n) => { await salta(() => document.querySelector('.vj-q__ops button'), 200); await corre(1500); console.log(await responde()); await salta(() => window.__viaje().s.dado === 'espera', 60); await corre(800); await tira(n); await salta(() => window.__viaje().s.dado === 'resultado', 60); await toca(); await salta(() => window.__viaje().s.paso, 60); };
     return { trozo, marca, mira, rueda, hasta, salta, toca, responde, tira, listo, mazo, turnoOculto };
 };
 // vuelve a entrar en un juego con el reloj casi parado: lo pesado ya está en la caché y la entrada empieza cuando se graba
@@ -100,16 +100,16 @@ module.exports = {
     await salta(() => window.__viaje().s.pregunta, 200); await turnoOculto(4); trozo(4); marca('CORTE · últimos cuatro pasos (36 → 40)');
     await hasta(() => window.__viaje().s.celebra, 150); marca('cima: se abre el loto'); await hasta(() => window.__viaje().s.final, 120); marca('final: ¡Has llegado al Paraíso del Oeste!'); await rueda(110); marca('fin');
   } },
-  // montanab: pregunta, respuesta y dado. PENDIENTE: grabar cuando la pregunta y el dado nuevos estén en main.
+  // montanab (web desde e7444b37): la pregunta entra, acierto, se toca el dado, rueda y el mono sube; segundo acierto con la luz dorada de la racha.
   montanab: { ...VIAJE, async accion(k) {
-    const { clic } = k, { marca, rueda, hasta, salta, toca, responde, tira, listo, mazo } = viaje(k);
-    await clic({ txt: 'Rey Mono', en: '.vj-heroes button' }); await clic({ txt: 'Jugar' }); await listo(); await mazo(); await salta(() => window.__viaje().s.pregunta, 100);
-    for (const [n, lee] of [[5, 36], [6, 28]]) {
-      await hasta(() => window.__viaje().s.pregunta, 150); marca('pregunta'); await rueda(lee); marca('respuesta correcta: ' + (await responde())); await rueda(16); await hasta(() => window.__viaje().s.dado === 'espera', 60); await rueda(8);
-      marca('toca el dado'); await tira(n, 10); marca('lanza'); await hasta(() => window.__viaje().s.dado === 'resultado', 120); marca('sale un ' + n); await rueda(14); await toca(); await hasta(() => window.__viaje().s.paso, 60); marca('echa a andar');
-      if (n === 5) await salta(() => window.__viaje().s.pregunta && !window.__viaje().s.dado, 200);
-    }
-    await rueda(20); marca('fin');
+    const { clic } = k, { trozo, marca, rueda, hasta, salta, toca, responde, tira, listo, mazo, turnoOculto } = viaje(k), hay = () => window.__viaje().s.pregunta, espera = () => window.__viaje().s.dado === 'espera';
+    await clic({ txt: 'Rey Mono', en: '.vj-heroes button' }); await clic({ txt: 'Jugar' }); await listo(); await mazo(); await salta(hay, 100);
+    if (+process.env.MONTANA_TROZO !== 2) {
+      trozo(1); marca('entra la pregunta'); await rueda(54); marca('acierto: ' + (await responde())); await hasta(espera, 60); await rueda(24);
+      marca('toca el dado'); await tira(5, 10); marca('el dado rueda'); await hasta(() => window.__viaje().s.dado === 'resultado', 120); marca('sale un 5'); await rueda(14); await toca(); await hasta(() => window.__viaje().s.paso, 60); marca('el mono sube');
+      await hasta(() => window.__viaje().s.aviso, 120); marca('casilla de la nube');
+    } else await turnoOculto(5);
+    await salta(() => window.__viaje().s.pregunta && !window.__viaje().s.dado, 200); trozo(2); marca('CORTE · segunda pregunta'); await rueda(46); marca('segundo acierto: ' + (await responde())); await rueda(12); marca('luz dorada de la racha'); await rueda(64); marca('fin');
   } },
   // ── juegos a pantalla completa (versión 3D nueva): partidas reales ──
   unonuevo: { puerto: 5191, tam: [720, 1280], dpr: 1.5, ruta: '/juegos/uno?m=14', lista: '.jt34-uno-mano button', espera: 9000, antes: SEMILLA(5), async accion({ p, marcos, foto }) {
