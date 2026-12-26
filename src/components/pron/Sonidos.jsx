@@ -70,7 +70,7 @@ function useValle(valle, lienzo, fondo, luces, apagadas) {
       const f = fondo.current; paisaje = new Paisaje(f, { // crea su propio lienzo: el buscador desmonta el valle pero no el tablero
         quieto, alto: matchMedia("(orientation: portrait)").matches, alListo: () => f.classList.add("is-vivo") }); paisaje.medir();
       m.current = new Cumbres(lienzo.current, { cimas: CIMAS, quieto, movil: matchMedia("(pointer: coarse)").matches, alListo: () => vivo && setVista("3d"), alFallar: fallo });
-      if (import.meta.env.DEV) window.__cumbres = m.current;
+      if (import.meta.env.DEV) (window.__cumbres = m.current), (window.__paisaje = paisaje);
       if (sitio) m.current.colocar(sitio); raf = requestAnimationFrame(cuadro);
     }).catch(fallo);
     const raton = (e) => { if (e.pointerType !== "mouse" || quieto) return; mira.x = (e.clientX / window.innerWidth) * 2 - 1; mira.y = (e.clientY / window.innerHeight) * 2 - 1; m.current?.mirar(mira.x, mira.y); }, perdido = (e) => { e.preventDefault(); fallo(); }, c = lienzo.current;
