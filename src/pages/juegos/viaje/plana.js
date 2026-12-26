@@ -15,9 +15,10 @@ export class Plana {
   async pergamino(i, es, zh) { this.palabras = [{ es, zh }, ...this.palabras]; this.pintar(); }
   async casilla(_tipo, _i, alEstallar) { alEstallar?.(); }
   async colgar() {}
+  async choque(_i, _o, alGolpe) { alGolpe?.(); }
   async viento(_s, { alGolpe } = {}) { alGolpe?.(); await espera(300); }
   async celebrar() { await espera(300); }
   dondeFicha() { return null; }
   dondeDado() { return null; }
 }
-for (const n of ["ponerLibre", "general", "seguir", "mirar", "recolocar", "arrastrar", "sacudir", "pose", "arder", "onda", "destello", "pilar", "agitar", "ocultarDado", "limpiarPergaminos", "destruir", "gesto", "cortar", "bajada", "asomarse"]) Plana.prototype[n] = () => {};
+for (const n of ["ponerLibre", "general", "seguir", "mirar", "recolocar", "arrastrar", "sacudir", "pose", "arder", "onda", "destello", "pilar", "agitar", "ocultarDado", "limpiarPergaminos", "destruir", "gesto", "cortar", "bajada", "asomarse", "senda", "romperNubes"]) Plana.prototype[n] = () => {};

@@ -1,7 +1,7 @@
 // v34 · Viaje del Rey Mono · la escena viva: cámara que acompaña a la ficha, saltos, dado sobre la nube, pergaminos
 // con las palabras acertadas y el remolino del demonio que hace retroceder. La partida (reglas y turnos) está en ViajePartida.jsx.
 import {
-  Color,
+  Color, DirectionalLight, Fog,
   AdditiveBlending, BackSide, CanvasTexture, CircleGeometry, CylinderGeometry, DoubleSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, Euler, RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -11,9 +11,13 @@ import { META } from "../viajeLogica.js";
 import { CIMA, P, TAU, juntar, levantar, pared, pieza, sitio } from "./montanaForma.js";
 import { caminante, reyMono } from "./mono.js";
 import * as fx from "./efectos.js";
-import { GESTOS, Vida } from "./vida.js";
+import { GESTOS, Lote, Vida } from "./vida.js";
+import { Brillo } from "./brillo.js";
+import { FondoVivo } from "./fondoVivo.js";
 
 const COLOR = { jade: "#2c9a63", oro: "#e8b13a", laca: "#cf2338", lapis: "#2f62c9" };
+const PAPEL = { jade: [0.45, 1, 0.68], oro: [1, 0.78, 0.3], laca: [1, 0.46, 0.4], lapis: [0.48, 0.7, 1] }; // farolillos del camino, por jugador
+const BRUMA = ["#d9e6e2", "#c98a94", "#2c2a70"]; // día, tarde y noche: el color del cielo de detrás
 const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 const suave = (t) => t * t * (3 - 2 * t);
 const vuelta = (a) => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
@@ -35,13 +39,13 @@ const CARAS_DADO = [3, 4, 5, 2, 1, 6]; // orden de los grupos de la caja: +x −
 const NORMALES = { 3: [1, 0, 0], 4: [-1, 0, 0], 5: [0, 1, 0], 2: [0, -1, 0], 1: [0, 0, 1], 6: [0, 0, -1] };
 const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
 
-const cA = new Color();
+const cA = new Color(), cB = new Color();
 
 export class Montana {
   /** `mono`: rutas de las poses del Rey Mono. `alSeguir(mesa)`: tras cada fotograma (para colocar HTML). */
   constructor(canvas, { alSeguir, alListo, base = "./" } = {}) {
     this.movil = Math.min(innerWidth, innerHeight) < 600;
-    const m = this.mesa = new Mesa3D(canvas, { alPintar: () => { alSeguir?.(this); if (!this.lista) { this.lista = true; alListo?.(); } } });
+    const m = this.mesa = new Mesa3D(canvas, { alPintar: () => { if (this.brillo) this.brillo.pintar(); alSeguir?.(this); if (!this.lista) { this.lista = true; alListo?.(); } } });
     m.escena.remove(m.foco); m.foco.dispose();
     m.escena.environmentIntensity = 0.62;
     m.sol.intensity = 2.5; m.sol.color.set("#fff0d2");
@@ -56,6 +60,10 @@ export class Montana {
     Object.assign(this, levantar(m.mundo, { movil: this.movil, base, alCargar: () => m.pedir() }));
     this.nubes();
     this.hora = 0;
+    m.escena.fog = new Fog(BRUMA[0], 10, 40); // lo que se aleja se funde con el cielo
+    this.brillo = new Brillo(m); this.fondo = new FondoVivo(this);
+    this.contra = new DirectionalLight("#ffe2b0", 1.5); m.escena.add(this.contra, this.contra.target); // a contraluz: perfila la roca y los tejados
+    this.camino(); if (!this.quieto) this.haces();
     this.lumbres = this.lumbres.map(([p, e, c]) => { const o = new Sprite(new SpriteMaterial({ map: this.tHalo, color: c, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false })); o.userData = { p, e }; o.position.copy(p); o.scale.setScalar(e); o.visible = false; m.mundo.add(o); return o; });
     if (!this.quieto) this.vida = new Vida(this);
     this.aro = new Mesh(new RingGeometry(0.56, 0.72, 48), new MeshBasicMaterial({ color: "#ffe28a", transparent: true, opacity: 0, side: DoubleSide, depthWrite: false, blending: AdditiveBlending, toneMapped: false }));
@@ -80,6 +88,31 @@ export class Montana {
     this.espuma = [[-0.35, 0.5, 1.1], [0.05, 0.62, 1.4], [0.42, 0.48, 1]].map(([x, y, s], i) => { const o = new Sprite(new SpriteMaterial({ map: t, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false })); P(-Math.PI / 2 + x / 5.9, 5.75, y - 0.2, o.position); o.scale.set(s, s * 0.62, 1); o.userData = { y: o.position.y, s, f: i * 2 }; this.mesa.mundo.add(o); return o; }); // vapor al pie de la cascada
   }
 
+  // ---------- el camino recorrido ----------
+  /** Cada casilla pisada enciende un farolillo en la barandilla, del color de quien llegó antes. */
+  camino() {
+    this.papeles = new Lote(this.mesa.mundo, fx.tex(this, "papel"), META); this.auras = new Lote(this.mesa.mundo, this.tHalo, META, { aditivo: true }); this.encendidas = [];
+  }
+  encender(s, i) { const c = Math.round(s), f = this.fichas[i]; if (c < 1 || c >= META || !f || this.encendidas[c]) return; this.encendidas[c] = { k: this.quieto ? 1 : 0, col: PAPEL[f.quien] || PAPEL.oro }; this.mesa.pedir(); }
+  pintarCamino(dt) {
+    const fi = this.cam.fi + (this.arrastreFi || 0), d = [-Math.sin(fi), -Math.cos(fi)], v = new Vector3(), lejos = lim((this.cam.d - 14) / 14, 0, 1);
+    for (let s = 0; s < META; s++) {
+      const e = this.encendidas[s]; if (!e) { this.papeles.poner(s, 0, -60, 0, d, 0, 0, 0, [1, 1, 1], 0); this.auras.poner(s, 0, -60, 0, d, 0, 0, 0, [1, 1, 1], 0); continue; }
+      e.k = Math.min(1, e.k + dt * 2.2); const q = sitio(s), b = e.k < 1 ? 1 - Math.exp(-6 * e.k) * Math.cos(e.k * 11) : 1, t = this.quieto ? 0 : this.t, y = q.y + 0.66 + (1 - e.k) * 0.5 + Math.sin(t * 1.6 + s) * 0.02, g = 0.5 * b * (1 + lejos * 0.6), prende = Math.sin(Math.PI * e.k);
+      P(q.fi, q.r + 0.62, y, v); const tapa = v.x * Math.cos(fi) - v.z * Math.sin(fi) > 0 ? 1 : 0;
+      this.papeles.poner(s, v.x, v.y, v.z, d, g * 0.8, g, Math.sin(t * 1.3 + s) * 0.08, e.col, 1);
+      this.auras.poner(s, v.x, v.y, v.z, d, g * (3 - lejos * 0.8 + prende * 5), g * (3 - lejos * 0.8 + prende * 5), 0, e.col, tapa * ((0.16 + this.hora * 0.34) * (0.88 + 0.12 * Math.sin(t * 3 + s * 2)) + prende * 0.5));
+    }
+    this.papeles.listo(); this.auras.listo();
+  }
+  /** Haces de sol que cruzan la escena en diagonal. */
+  haces() {
+    const t = this.tHaz = texBlanda((x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); for (let i = 0; i <= 12; i++) g.addColorStop(i / 12, `rgba(255,255,255,${Math.sin((Math.PI * i) / 12) ** 2})`); x.fillStyle = g; x.fillRect(0, 0, w, h); x.globalCompositeOperation = "destination-in"; const v = x.createLinearGradient(0, 0, 0, h); v.addColorStop(0, "#000"); v.addColorStop(1, "transparent"); x.fillStyle = v; x.fillRect(0, 0, w, h); }, 64, 256);
+    this.gHaces = new Group(); this.gHaces.position.z = -6;
+    for (const [x, an, f] of [[-2.5, 0.9, 0], [-1.35, 0.45, 2], [-0.5, 1.2, 4], [0.9, 0.55, 1]]) { const o = new Mesh(new PlaneGeometry(1, 5.4).translate(0, -2.7, 0), new MeshBasicMaterial({ map: t, color: "#ffe9bd", transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false, blending: AdditiveBlending, toneMapped: false })); o.position.set(x, 2.5, 0); o.rotation.z = 0.52; o.renderOrder = 5; o.userData = { an, f, x }; this.gHaces.add(o); }
+    this.mesa.camara.add(this.gHaces);
+  }
+
   // ---------- cámara ----------
   /** Márgenes en px que tapa el HTML. */
   ponerLibre(l) { if (JSON.stringify(l) === JSON.stringify(this.libre)) return; this.libre = l; this.recolocar(); }
@@ -101,7 +134,7 @@ export class Montana {
     } else {
       const s = this.modo.tipo === "ficha" ? this.fichas[this.modo.i]?.s ?? 0 : this.modo.s, q = sitio(s), c = this.modo.cerca, alto = s / META;
       meta = s >= 39.2 ? { fi: q.fi - 0.1, r: 0.4, y: CIMA.y + 0.9, d: lejos(5.4, 5), inc: 0.34 }
-        : { fi: q.fi + 0.16, r: q.r * 0.94, y: q.y + (H > W && lh > H * 0.75 ? 1.7 : 0.95) + (this.modo.alza || 0), d: lejos(8 - c * 3, 6.4 - c * 2) * (this.modo.vuelo ? 1.35 : 1), inc: 0.37 + alto * 0.02 };
+        : { fi: q.fi + 0.16, r: q.r * 0.94, y: q.y + (H > W && lh > H * 0.75 ? 1.7 : 0.95) + (this.modo.alza || 0), d: lejos(8 - c * 3, 6.4 - c * 2) * (this.modo.vuelo ? 1.35 : 1) * (this.modo.lejos || 1), inc: 0.37 + alto * 0.02 };
     }
     meta.ox = (der - izq) / 2; meta.oy = (abajo - arriba) / 2;
     this.meta = meta;
@@ -117,14 +150,16 @@ export class Montana {
     m.camara.far = Math.max(120, c.d + 60); // si se aleja mucho, que la montaña no quede tras el plano lejano
     m.camara.setViewOffset(m.w, m.h, c.ox, c.oy, m.w, m.h);
     m.camara.updateMatrixWorld();
+    const lejos = this.modo?.tipo === "general"; m.escena.fog.near = c.d + (lejos ? -1 : 0.6); m.escena.fog.far = c.d + (lejos ? 26 : 13);
     this.giro = fi / TAU; this.estampas.girar(fi, this.t, lim((17 - c.d) / 6, 0, 1));
     // El sol acompaña a la cámara: la cara que se mira siempre está iluminada, por la izquierda
     const a = fi - 0.75, e = lim(c.d * 0.42, 5, 11), s = m.sol.shadow.camera;
     m.sol.target.position.copy(T); P(a, 11, c.y + 13, m.sol.position);
+    this.contra.target.position.copy(T); P(fi + 2.35, 12, c.y + 5, this.contra.position);
     if (s.right !== e) { s.left = -e; s.right = e; s.top = e; s.bottom = -e; s.near = 1; s.far = 40; s.updateProjectionMatrix(); }
     this.altura = Math.max(lim((c.y - 1) / 8, 0, 1), this.fiesta || 0);
     this.velo = Math.max(this.fiesta ? this.fiesta * 0.82 : 0, suave(lim((this.altura - 0.6) / 0.4, 0, 1)) * 0.45); // cuánto se apaga el cielo de detrás
-    const h = suave(lim((this.altura - 0.42) / 0.5, 0, 1)); if (Math.abs(h - this.hora) > 0.008) { this.hora = h; this.iluminar(); }
+    const h = suave(lim((this.altura - 0.24) / 0.6, 0, 1)); if (Math.abs(h - this.hora) > 0.008) { this.hora = h; this.iluminar(); }
   }
   /** Girar la montaña con el dedo: vuelve sola a su sitio al empezar un movimiento. */
   arrastrar(dx) { this.arrastreFi = (this.arrastreFi || 0) - dx * 0.006; this.ponerCamara(); this.mesa.pedir(); }
@@ -136,6 +171,10 @@ export class Montana {
     const n = this.noche || 0, h = this.hora, m = this.mesa, tarde = 1 - Math.abs(h - 0.5) * 2;
     m.sol.color.set("#fff0d2").lerp(cA.set("#ff9c5c"), Math.max(0, tarde) * 0.75).lerp(cA.set("#aebcff"), suave(lim((h - 0.5) * 2, 0, 1)) * 0.85);
     m.sol.intensity = (2.5 - h * 1.25) * (1 - n * 0.82); m.escena.environmentIntensity = (0.62 - h * 0.24) * (1 - n * 0.62);
+    m.escena.fog.color.set(BRUMA[0]).lerp(cA.set(BRUMA[1]), suave(lim(h * 2, 0, 1))).lerp(cA.set(BRUMA[2]), Math.max(n * 0.9, suave(lim(h * 2 - 1, 0, 1))));
+    this.contra.color.set("#ffeccb").lerp(cA.set("#ff8b4a"), suave(lim(h * 2, 0, 1))).lerp(cA.set("#8ea6ff"), suave(lim(h * 2 - 1, 0, 1))); this.contra.intensity = (1.5 + tarde * 1.6) * (1 - n * 0.6);
+    if (this.mTalla) this.mTalla.emissiveIntensity = 0.08 + Math.max(h, n) * 0.75; // de noche, las inscripciones arden
+    const os = Math.max(h, n * 0.8); if (this.brillo) { this.brillo.umbral = 0.93 - os * 0.27; this.brillo.fuerza = 0.42 + os * 0.45; }
     for (const f of this.fichas) f.persona.luz((1 - n * 0.22) * (1 - h * 0.05)); this.estampas.luz((1 - n * 0.6) * (1 - h * 0.36));
     const k = Math.max(h, n * 0.8); for (const o of this.lumbres) { o.visible = k > 0.02; o.material.opacity = k * 0.62; }
     m.pedir();
@@ -147,7 +186,7 @@ export class Montana {
     f.pose = nombre; f.mono.pose(nombre); this.mesa.pedir();
   }
   ponerFichas(jugadores) {
-    this.fiesta = 0; this.vida?.callar();
+    this.fiesta = 0; this.vida?.callar(); this.encendidas = [];
     for (const f of this.fichas) { this.mesa.mundo.remove(f.g); f.persona.soltar(); }
     this.fichas = jugadores.map((j) => {
       const g = new Group(), figura = new Group(), color = COLOR[j.color]; g.add(figura);
@@ -158,7 +197,7 @@ export class Montana {
       const luz = new Sprite(new SpriteMaterial({ map: this.tHalo, color: "#ffcf5a", transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false })); luz.scale.setScalar(2.6); luz.position.set(0, 0.95, -0.2); g.add(luz);
       const burbuja = new Mesh(new SphereGeometry(1.16, 40, 26), new MeshPhysicalMaterial({ color: "#ffd0dc", transparent: true, opacity: 0.2, roughness: 0.05, clearcoat: 1, emissive: "#ff8fb0", emissiveIntensity: 0.18, depthWrite: false })); burbuja.position.y = 1.02; burbuja.visible = false; g.add(burbuja);
       this.mesa.mundo.add(g);
-      return { g, figura, luz, burbuja, persona, mono: j.color === "oro" ? persona : null, pose: "feliz", s: j.pos || 0, lado: 0, hop: 0, hunde: 0, color, fase: Math.random() * 6 };
+      return { quien: j.color, g, figura, luz, burbuja, persona, mono: j.color === "oro" ? persona : null, pose: "feliz", s: j.pos || 0, lado: 0, hop: 0, hunde: 0, color, fase: Math.random() * 6 };
     });
     this.fichas.forEach((f, i) => { if (f.mono) this.pose(i, "feliz"); });
     this.repartir(true); this.iluminar();
@@ -196,6 +235,7 @@ export class Montana {
         this.recolocar();
       });
       f.figura.scale.setScalar(1); f.figura.rotation.z = 0; f.giro = 0; f.hop = 0; if (!golpe) fx.polvareda(this, a, 5, 0.42);
+      if (!golpe) this.encender(a, i);
       alPisar?.(a, k);
       this.onda(a, golpe ? "#ff9a6a" : "#ffe28a");
     }
@@ -218,13 +258,28 @@ export class Montana {
       n.position.copy(f.g.position); n.position.y -= 0.02; n.material.opacity = Math.min(1, (1 - t) * 6);
       modo.alza = Math.sin(Math.PI * k) * alto * 0.7; cinta?.hasta(t); if (t - soltada > 0.045 && t < 0.94) { soltada = t; fx.jiron(this, n.position); }
       f.s = de + (destino - de) * k;
-      this.estela(f.g.position);
+      this.estela(f.g.position); if (f.s > de + 0.5) this.encender(Math.floor(f.s), i);
       this.recolocar();
     });
     f.figura.rotation.z = 0; f.figura.position.y = 0; modo.vuelo = false; modo.alza = 0; cinta?.soltar();
     this.mesa.mundo.remove(n); f.libre = false; f.g.rotation.set(0, 0, 0); f.s = destino;
     this.onda(destino, "#ffe28a", true); fx.polvareda(this, destino); this.sacudir(0.05); this.repartir();
   }
+  /** El camino que toca andar se enciende losa a losa. */
+  senda(camino) { if (!this.quieto) camino.forEach((s, k) => setTimeout(() => !this.mesa.muerta && this.onda(s, "#fff0b0"), k * 85)); }
+  /** Adelantar: `i` salta por encima de `otro` y cae a plomo a su lado. `alGolpe`, en el impacto. */
+  async choque(i, otro, alGolpe) {
+    const f = this.fichas[i], r = this.fichas[otro]; if (!f || !r || this.quieto) { alGolpe?.(); return; }
+    this.repartir(); this.mirar(f.s, 0.95); this.pose(i, "poder"); let dado = false;
+    await this.mesa.paso(1050, (t) => {
+      const u = lim(t / 0.62, 0, 1), sube = u < 0.6 ? 1 - (1 - u / 0.6) ** 3 : 1 - ((u - 0.6) / 0.4) ** 3; f.hop = sube * 2.1; f.figura.rotation.z = -suave(lim((u - 0.15) / 0.75, 0, 1)) * TAU; f.figura.position.y = Math.sin((f.figura.rotation.z / TAU) * -Math.PI) * 0.75;
+      if (!dado && t >= 0.62) { dado = true; alGolpe?.(); fx.impacto(this, f.s); this.sacudir(0.16, 460); }
+      const k = lim((t - 0.62) / 0.38, 0, 1); if (dado) { f.figura.scale.set(1 + 0.24 * (1 - k) ** 2, 1 - 0.3 * (1 - k) ** 2, 1); r.hop = Math.sin(Math.PI * k) * 0.55; r.giro = Math.sin(k * Math.PI * 5) * 0.5 * (1 - k); }
+    });
+    f.hop = r.hop = r.giro = 0; f.figura.rotation.z = 0; f.figura.position.y = 0; f.figura.scale.setScalar(1); this.mesa.pedir();
+  }
+  /** A media montaña se atraviesan las nubes: todo blanco un instante y, al abrirse, el atardecer. */
+  romperNubes(i) { if (this.quieto) return Promise.resolve(); this.modo.alza = 0.5; this.modo.lejos = 1.45; this.recolocar(); return fx.mantoDeNubes(this).then(() => { this.modo.alza = 0; this.modo.lejos = 1; this.recolocar(); fx.rayos(this, i, "#ffd9a0", 1500, 6); }); }
   /** Golpe seco de cámara. */
   sacudir(f = 0.05, ms = 260) { if (this.quieto) return; this.mesa.paso(ms, (t) => { this.tiembla = t >= 1 ? 0 : f * (1 - t); }); }
   /** Lo que pasa al caer en una casilla especial. */
@@ -393,7 +448,7 @@ export class Montana {
     const q = sitio(s), g = this.gViento ||= this.crearViento(), { anillos, hojas, mats } = g.userData, presa = this.fichas.filter((f) => Math.abs(f.s - s) < 0.4);
     this.mesa.mundo.add(g); this.mirar(s, 0.25);
     const adios = fx.demonio(this, s); let rayos = 0;
-    let dado = false, antes = 0;
+    let dado = false, antes = 0; this.tormenta = 1; setTimeout(() => { this.tormenta = 0; }, 2500);
     await this.mesa.paso(2500, (t) => {
       if ((!rayos && t > 0.2) || (rayos === 1 && t > 0.42)) { fx.rayo(this, rayos ? s : Math.max(1, s - 1.6)); rayos++; }
       const llega = suave(lim(t / 0.45, 0, 1)), sale = suave(lim((t - 0.62) / 0.38, 0, 1)), dt = (t - antes) * 2; antes = t;
@@ -460,7 +515,7 @@ export class Montana {
       const d = (f.ladoMeta || 0) - f.lado; if (Math.abs(d) > 0.003) { f.lado += d * (1 - Math.exp(-dt * 9)); sigue = true; }
       const o = f.ardor ? Math.min(1, f.ardor) * (0.55 + 0.12 * Math.sin(this.t * 9)) : 0; f.luz.material.opacity += (o - f.luz.material.opacity) * Math.min(1, dt * 6);
     }
-    this.colocarFichas(); this.llevar();
+    this.colocarFichas(); this.llevar(); this.pintarCamino(dt);
     for (const fn of [...this.vivos]) if (fn(dt)) sigue = true; else this.vivos.delete(fn);
     if (this.faseDado === "espera" && !this.quieto) {
       const d = this.dado, a = this.agita;
@@ -478,14 +533,28 @@ export class Montana {
       this.cascada.offset.y = (this.t * 0.42) % 1;
       for (const o of this.espuma) { const u = o.userData, k = (this.t * 0.45 + u.f) % 1; o.position.y = u.y + k * 0.35; o.material.opacity = 0.75 * Math.sin(Math.PI * k); o.scale.set(u.s * (0.7 + k * 0.6), u.s * 0.62 * (0.7 + k * 0.6), 1); }
       this.mFarol.emissiveIntensity = 1.05 + Math.sin(this.t * 1.1) * 0.25;
-      for (const n of this.gNubes.children) { const u = n.userData; u.a += u.v * dt; P(u.a, u.R, u.y, n.position); if (u.y > 0) { const tapa = this.modo.tipo !== "general" && Math.abs(vuelta(u.a - this.cam.fi)) < 0.75; n.material.opacity += ((tapa ? 0 : u.op) - n.material.opacity) * Math.min(1, dt * 3); } } // las nubes altas se apartan de delante del camino
+      // Al subir, el mar de nubes sube también: queda a los pies de la cámara
+      const mar = this.modo.tipo === "general" ? 0 : suave(lim((c.y - 3.4) / 1.6, 0, 1)), nivel = c.y - c.d * 0.4; this.mar = (this.mar || 0) + (mar - (this.mar || 0)) * Math.min(1, dt * 1.5);
+      const tinte = cA.set("#ffffff").lerp(cB.set("#ffb9a0"), suave(lim(this.hora * 2, 0, 1)) * 0.75).lerp(cB.set("#5a58a8"), suave(lim(this.hora * 2 - 1, 0, 1)) * 0.85);
+      for (const o of this.gHaces.children) { const u = o.userData; o.material.opacity = (0.075 + 0.05 * Math.sin(this.t * 0.5 + u.f)) * (1 - (this.noche || 0)) * (1 - suave(lim(this.hora * 1.5 - 0.5, 0, 1))); o.material.color.set("#ffe9bd").lerp(cB.set("#ff9f6e"), Math.min(1, this.hora * 1.6)); o.scale.x = u.an; o.position.x = u.x * this.mesa.camara.aspect * 0.75 + Math.sin(this.t * 0.17 + u.f) * 0.2; }
+      for (const n of this.gNubes.children) { const u = n.userData; u.a += u.v * dt; P(u.a, u.R, u.y < 0 ? u.y + Math.max(0, nivel + u.y * 0.35 - u.y) * this.mar : u.y, n.position); n.material.color.copy(tinte); if (u.y > 0) { const tapa = this.modo.tipo !== "general" && Math.abs(vuelta(u.a - this.cam.fi)) < 0.75; n.material.opacity += ((tapa ? 0 : u.op) - n.material.opacity) * Math.min(1, dt * 3); } } // las nubes altas se apartan de delante del camino
       if (this.destino != null) { this.aro.material.opacity = 0.65 + 0.35 * Math.sin(this.t * 6); this.aro.scale.setScalar(1 + 0.08 * Math.sin(this.t * 6)); }
+      this.medirRitmo(dt, sigue);
       if (!sigue) { clearTimeout(this.reloj); this.reloj = setTimeout(() => this.mesa.pedir(), 40); }
     }
+    this.fondo.pintar(dt);
     return sigue;
+  }
+  /** Si el equipo no llega a unos 28 fotogramas por segundo, se rebaja por escalones: resplandor, resolución y ritmo del cielo. */
+  medirRitmo(dt, seguido) {
+    if (!this.seguido || !seguido || this.t < 2 || Montana.sinAhorro) { this.seguido = seguido; return; }
+    this.ritmo = (this.ritmo ?? 0.016) * 0.97 + dt * 0.03;
+    if (this.ritmo < 0.036) return;
+    this.ritmo = 0.016; this.ahorro = (this.ahorro || 0) + 1; const f = this.fondo;
+    if (this.ahorro === 1) { this.brillo?.soltar(); this.brillo = null; f.escala *= 0.75; f.cada = 2; } else if (this.ahorro === 2) { this.mesa.dprMax = Math.min(this.mesa.dprMax, 1.25); f.cada = 4; this.mesa.medir(); } else if (this.ahorro === 3) { this.mesa.dprMax = 1; f.escala = 0.25; f.cada = 8; this.gHaces.visible = false; this.mesa.medir(); }
   }
   /** Centro del dado y de una ficha, en px del lienzo. */
   dondeDado() { return { ...this.mesa.aPantalla(0, 0, 0, this.gDado), px: this.pxDado }; }
   dondeFicha(i, y = 1.7) { const f = this.fichas[i]; return f ? this.mesa.aPantalla(0, y, 0, f.g) : null; }
-  destruir() { clearTimeout(this.reloj); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tNube, this.tPilar, this.tViento].forEach((t) => t?.dispose()); }
+  destruir() { clearTimeout(this.reloj); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
 }

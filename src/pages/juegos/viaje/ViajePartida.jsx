@@ -18,6 +18,7 @@ import "../../../styles/v34-juegos-viaje.css";
 const PLUS = import.meta.glob("../../../data/plus/*.json", { import: "default" });
 const NUMEROS = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"];
 const LUZ = { nube: "#9fc4ff", puente: "#7fe0a6", linterna: "#ff8a5c", pozo: "#6e95e0", laberinto: "#ffd766", viento: "#b9a8ff", melocoton: "#ffb3c1", pagoda: "#7fe0a6" };
+const MITAD = 20; // aquí se atraviesan las nubes
 const RECTA = 34; // desde aquí se avisa de que falta poco
 
 export default function ViajePartida({ contenido, config, alSalir, alCambiarUnidad }) {
@@ -161,7 +162,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     if (j.pos === META) return false;
     if (!esSegura(j.pos)) for (const otro of s.jugadores) {
       if (otro === j || otro.pos !== j.pos) continue;
-      son.playWrong?.(); e.destello(j.pos, "#ff9a5a", 34); navigator.vibrate?.([20, 40, 20]);
+      await e.choque(i, otro.id, () => { son.playWrong?.(); navigator.vibrate?.([20, 40, 60]); }); sigue(id);
       await avisar(id, { sello: "超", tono: "laca", es: otro.cpu ? `¡Adelantas ${HEROES[otro.color].a}! Retrocede 4` : j.cpu ? `¡${HEROES[j.color].el} te adelanta! Retrocedes 4` : `¡${j.nombre} adelanta a ${otro.nombre}! Retrocede 4`, zh: j.cpu ? `${HEROES[j.color].zh}超过你！你后退4格` : "超过对手！对手后退4格" }, 1300);
       await retroceder(id, otro, Math.max(0, otro.pos - 4), true);
       e.seguir(i, 0.5);
@@ -239,12 +240,13 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     for (;;) {
       if (!ok) { s.mono = null; pintar(); return false; }
       const valor = await tirarDado(id, j), antes = j.pos, camino = recorrido(j.pos, valor);
-      e.objetivo(camino[camino.length - 1]); e.pose(j.id, "poder");
+      e.objetivo(camino[camino.length - 1]); e.senda(camino); e.pose(j.id, "poder");
       await caminar(id, j, camino);
       s.paso = null; s.valor = null; e.objetivo(null); e.pose(j.id, "feliz"); pintar();
       if (j.lleva) { j.lleva = false; e.colgar(); }
       if (antes + valor > META) await avisar(id, { sello: "回", tono: "laca", es: "Rebote: hay que llegar justo al 40", zh: "超过终点要反弹：必须正好走到40" }, 1300);
       if (j.pos === META) { s.ganador = j; return false; }
+      if (j.pos >= MITAD && !s.nubes && !j.cpu) { s.nubes = true; e.romperNubes(j.id); sonido.current.playSpell?.(); await avisar(id, { sello: "云", tono: "nube", es: `¡Media montaña! ${s.modo === "varios" ? `${j.nombre} pasa` : "Pasas"} por encima de las nubes`, zh: "登山过半，云海之上！" }, 2300); }
       const extra = await resolverCasilla(id, j);
       if (extra === "dado") { ok = true; continue; }
       if (j.lleva) { j.lleva = false; e.colgar(); }

@@ -28,6 +28,11 @@
 @media (prefers-reduced-motion: reduce) { .un-nube, .jt34-uno-mono { animation: none; } .un-mundo > .es-nuevo { animation: none; } }
 
 /* ---------- golpes de efecto (Momentos.jsx) ---------- */
+/* La furia de los mundos (furia.js) y la tensión de la última carta */
+.un-furia { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 2; pointer-events: none; }
+.un-tension { position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 0 120px 18px rgba(255, 196, 70, .55); animation: unLatido 1.5s ease-in-out infinite; } .un-tension.es-peligro { box-shadow: inset 0 0 130px 26px rgba(214, 20, 44, .7); animation-duration: 1.05s; }
+@keyframes unLatido { 0%, 100% { opacity: .45; } 18% { opacity: 1; } 34% { opacity: .6; } 48% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .un-tension { animation: none; opacity: .7; } }
 .un-momentos { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 .un-momentos > * { position: absolute; translate: -50% -50%; opacity: 0; }
 /* +2 y +4: cae grande sobre quien roba */
