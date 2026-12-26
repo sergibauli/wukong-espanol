@@ -363,6 +363,8 @@ export class Montana {
   congelar(k, si = true) { if (si) this.seguir(k, 0.8); return si ? hz.congelar(this, k) : hz.soltar(this, k); }
   cerrarAgujero() { this.hoyo?.cerrar(); this.hoyo = null; }
   /** El agujero negro se traga la ficha `i` y la escupe en la casilla `a`. */
+  /** Aparece en la casilla `a` sin recorrido: el viaje ya se ha visto en la cinemática. */
+  aparecer(i, a) { this.cerrarAgujero(); this.fichas[i].s = a; this.repartir(true); this.seguir(i, 0.7); this.onda(a, "#b98bff", true); this.mesa.pedir(); }
   tragar(i, a) { const h = this.hoyo; this.hoyo = null; return portal.tragar(this, h, i, a); }
   cambiar(i, k) { const h = this.hoyo; this.hoyo = null; return portal.cambiar(this, h, i, k); }
   sacudir(f = 0.05, ms = 260) { if (this.quieto) return; this.mesa.paso(ms, (t) => { this.tiembla = t >= 1 ? 0 : f * (1 - t); }); }

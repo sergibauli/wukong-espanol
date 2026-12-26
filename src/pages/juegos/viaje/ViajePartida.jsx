@@ -14,6 +14,7 @@ import { useMusica } from "./musica.js";
 import { FICHAS, HEROES, imagen, otroHeroe } from "./personajes.js";
 import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { DueloEscena, DueloFrente } from "./Duelo.jsx";
+import { Cinematica, hayCine, prepararCines, soltarCines } from "./Cinematica.jsx";
 import { decirChino, FRASES, golpeDado, prepararFrases, voz as hablar } from "./voces.js";
 import { Plana } from "./plana.js";
 import { TableroViaje } from "./TableroPlano.jsx";
@@ -57,7 +58,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       if (d) { const q = m.dondeDado(), l = q.px * 1.7; d.style.cssText = `width:${l}px;height:${l}px;transform:translate(${q.x - l / 2}px, ${q.y - l / 2}px)`; }
     };
     const soltar = tomarMontana(lienzo.current, { alSeguir, alTener: (m) => { escena.current = m; }, alListo: () => !fuera && setLista(true), alFallar: () => { escena.current = new Plana(() => pintar()); setPlana(true); setLista(true); } });
-    return () => { fuera = true; clearTimeout(mirada.current?.t); mirada.current = null; partida.current++; stopSpeak(); soltar(); escena.current = null; };
+    return () => { fuera = true; clearTimeout(mirada.current?.t); mirada.current = null; partida.current++; stopSpeak(); soltarCines(); soltar(); escena.current = null; };
   }, [pintar]);
 
   // Lo que tapa el panel no cuenta para la cámara: la ficha queda siempre centrada en el hueco libre
@@ -208,6 +209,12 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   };
   const retroceder = (id, j, destino, golpe = false) => { const c = []; for (let p = j.pos - 1; p >= destino; p--) c.push(p); return caminar(id, j, c, { ms: golpe ? 120 : 170, golpe }); };
 
+  /** Cinemática de una casilla (Cinematica.jsx). `a` puede hacer algo por detrás mientras se ve. Devuelve si se ha visto; si no, toca el efecto de siempre. */
+  const cine = async (id, n, o = {}) => {
+    if (!hayCine(n)) return false; const s = st.current;
+    const visto = await new Promise((ok) => { s.cine = { n, ...o, alFin: ok }; pintar(); }); if (st.current === s) { s.cine = null; pintar(); } sigue(id); return visto;
+  };
+
   /** El rival más cercano en el camino. */
   const cercano = (j) => st.current.jugadores.filter((o) => o !== j).sort((a, b) => Math.abs(a.pos - j.pos) - Math.abs(b.pos - j.pos))[0];
 
@@ -231,19 +238,19 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         const destino = esp.destino ?? NUBES.find((n) => n > j.pos);
         son.playSpell?.();
         if (!destino) { await di("Nube voladora: ¡vuelves a jugar!", "筋斗云：再玩一次！"); return true; }
-        e.casilla(esp.tipo, i);
-        await di(esp.tipo === "nube" ? "¡De nube en nube! Vuelas y vuelves a jugar" : "¡De puente a puente! Cruzas al 12 y vuelves a jugar", esp.tipo === "nube" ? "筋斗云！飞到下一朵云，再玩一次" : "过仙桥！到12号，再玩一次", 1200);
+        if (!(await cine(id, esp.tipo, { color: j.color, alGolpe: (k) => { son.dado(k ? "sube" : "punto", 2); navigator.vibrate?.(k ? 40 : 12); } }))) { e.casilla(esp.tipo, i);
+        await di(esp.tipo === "nube" ? "¡De nube en nube! Vuelas y vuelves a jugar" : "¡De puente a puente! Cruzas al 12 y vuelves a jugar", esp.tipo === "nube" ? "筋斗云！飞到下一朵云，再玩一次" : "过仙桥！到12号，再玩一次", 1200); }
         s.fx = "vuelo"; s.mueve = j.id; pintar(); son.playSlice?.();
         await e.volar(i, destino, { arco: esp.tipo === "puente" }); sigue(id); s.fx = null; s.mueve = null; navigator.vibrate?.(24); j.pos = destino; pintar();
         return true;
       }
       case "linterna": {
-        son.playSpell?.(); e.casilla("linterna", i);
+        if (!(await cine(id, "farol", { alGolpe: (k) => { son.dado(k ? "fuego" : "punto", 2); navigator.vibrate?.(k ? 50 : 12); } }))) { son.playSpell?.(); e.casilla("linterna", i); }
         await di("¡Linterna! Acierta otra y tiras otra vez", "灯笼！再答对一题就再掷一次", 1900);
         return (await preguntar(id, j, "linterna")) ? "dado" : false;
       }
       case "pozo":
-        j.pozo = true; e.pose(i, "serio"); e.hundir(i, true); e.casilla("pozo", i); son.playLose?.();
+        j.pozo = true; { const vio = await cine(id, "pozo", { color: j.color, alGolpe: (k) => { k ? son.voz(j.color, "golpe") : son.dado("agujero"); navigator.vibrate?.(k ? 60 : 20); } }); e.pose(i, "serio"); e.hundir(i, true); if (!vio) e.casilla("pozo", i); } son.playLose?.();
         await di("¡Al pozo! Una pregunta extra para salir", "掉进井里！下回合要多答一题才能出来", 1700);
         return false;
       case "laberinto":
@@ -252,36 +259,37 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         if (await preguntar(id, j, "laberinto")) { e.cerrarAgujero(); return false; } s.mono = null;
         await di(`${j.cpu ? "Se pierde… vuelve" : "Te pierdes… vuelves"} al ${esp.destino}`, `迷路了……退回${esp.destino}号`, 1200);
         if (j.lleva) { j.lleva = false; e.colgar(); }
-        pintar(); son.dado("agujero"); navigator.vibrate?.([12, 60, 24]); await e.tragar(i, esp.destino); sigue(id); j.pos = esp.destino; son.voz(j.color, "golpe"); pintar();
+        pintar(); son.dado("agujero"); navigator.vibrate?.([12, 60, 24]); if (await cine(id, "agujero", { color: j.color, alGolpe: (k) => { if (k === 1) son.dado("agujero"); navigator.vibrate?.(k ? 60 : 15); } })) e.aparecer(i, esp.destino); else await e.tragar(i, esp.destino); sigue(id); j.pos = esp.destino; son.voz(j.color, "golpe"); pintar();
         return false;
       case "viento":
+        const vio = await cine(id, "piedra", { alGolpe: (k) => { if (k === 2) son.dado("ruge"); else son.dado(k ? "choca" : "grune", 0); navigator.vibrate?.(k === 2 ? [80, 30, 160] : 25); } });
         if (j.escudo) {
           j.escudo = false;
-          son.dado("grune");
-          await e.viento(j.pos, { huye: true, alRugir: () => son.dado("ruge"), alGolpe: () => { son.playSpell?.(); e.escudo(i, false); } }); sigue(id);
+          if (vio) { son.playSpell?.(); e.escudo(i, false); } else son.dado("grune");
+          if (!vio) await e.viento(j.pos, { huye: true, alRugir: () => son.dado("ruge"), alGolpe: () => { son.playSpell?.(); e.escudo(i, false); } }); sigue(id);
           await di("¡El melocotón te protege del viento!", "蟠桃护身，妖风吹不动！", 1500, "桃");
           return false;
         }
-        son.dado("grune");
-        await e.viento(j.pos, { alRugir: () => { son.dado("ruge"); navigator.vibrate?.([80, 30, 160]); }, alGolpe: () => { son.playWrong?.(); navigator.vibrate?.([30, 40, 60]); } }); sigue(id);
+        if (vio) { e.sacudir(0.16, 700); son.playWrong?.(); } else son.dado("grune");
+        if (!vio) await e.viento(j.pos, { alRugir: () => { son.dado("ruge"); navigator.vibrate?.([80, 30, 160]); }, alGolpe: () => { son.playWrong?.(); navigator.vibrate?.([30, 40, 60]); } }); sigue(id);
         await di(j.cpu ? `¡El rugido del dragón lleva ${HEROES[j.color].a} a la casilla ${esp.destino}!` : `¡El rugido del dragón te lleva al ${esp.destino}!`, `龙吼吹回${esp.destino}号！`, 1200);
         await retroceder(id, j, esp.destino, true);
         return false;
       case "melocoton":
         son.playSpell?.();
-        await e.casilla("melocoton", i, () => { e.escudo(i, true); son.playCorrect?.(); navigator.vibrate?.([12, 40, 24]); }); sigue(id);
+        if (await cine(id, "melo", { alGolpe: (k) => { if (k) son.playCorrect?.(); } })) e.escudo(i, true); else await e.casilla("melocoton", i, () => { e.escudo(i, true); son.playCorrect?.(); navigator.vibrate?.([12, 40, 24]); }); sigue(id);
         j.escudo = true; pintar();
         await di(`¡Melocotón de la inmortalidad! Protege del próximo viento`, "蟠桃！能挡住下一阵妖风", 1600);
         return false;
       case "pagoda":
-        e.casilla("pagoda", i);
+        if (!(await cine(id, "pagoda", { alGolpe: (k) => (k ? son.playSpell?.() : son.dado("punto", 3)) }))) e.casilla("pagoda", i);
         await di("Pagoda: aquí nadie te adelanta", "宝塔：安全格", 900);
         return false;
       case "reto": {
         const otro = cercano(j); if (!otro) return false;
         // Duelo de dados: sin preguntas. Tira cada uno el suyo, gana el más alto y, si empatan, se repite
         const dos = [j, otro], pone = (o) => { s.duelo = { a: j, b: otro, val: [], ...o }; pintar(); };
-        e.casilla("reto", i); await esperar(650, id); son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 700); setTimeout(() => son.voz(otro.color, "elige"), 1250);
+        if (!(await cine(id, "tambor", { alGolpe: (k) => { son.dado("choca", 0); navigator.vibrate?.(k > 1 ? [40, 30, 80] : 40); } }))) { e.casilla("reto", i); await esperar(650, id); } son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 700); setTimeout(() => son.voz(otro.color, "elige"), 1250);
         for (const x of dos) if (x.lleva) { x.lleva = false; e.colgar(); }
         pone({ fase: "cartel" }); e.arena(true); await esperar(2500, id);
         let val;
@@ -301,7 +309,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       case "hechizo": {
         const otro = cercano(j); if (!otro) return false; son.playSpell?.();
         if (esSegura(otro.pos) || otro.helado) { await di(otro.helado ? "El hechizo ya estaba echado" : "La pagoda protege del hechizo", otro.helado ? "对手已经被定住了" : "对手在宝塔里，定不住", 1500); return false; }
-        await di("¡Hechizo de inmovilidad!", "定身法！", 900);
+        if (!(await cine(id, "talisman", { color: otro.color, alGolpe: (k) => { son.dado(k === 1 ? "fuego" : k ? "choca" : "punto", 0); navigator.vibrate?.(k * 30 || 12); } }))) await di("¡Hechizo de inmovilidad!", "定身法！", 900);
         otro.helado = true; navigator.vibrate?.(24); await e.congelar(otro.id); sigue(id);
         await di(otro.cpu ? `¡Quieto! ${HEROES[otro.color].el[0].toUpperCase()}${HEROES[otro.color].el.slice(1)} pierde un turno` : j.cpu ? "¡Te han hechizado! Pierdes un turno" : `¡Quieto! ${otro.nombre} pierde un turno`, otro.cpu || !j.cpu ? "定！对手停一回合" : "你被定住，停一回合", 1500); e.seguir(i, 0.4);
         return false;
@@ -312,16 +320,17 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         if (!(await preguntar(id, j, "espejo"))) { e.cerrarAgujero(); return false; } s.mono = null; pintar();
         if (j.lleva) { j.lleva = false; e.colgar(); }
         if (lider === j) { e.cerrarAgujero(); const c = []; for (let n = j.pos + 1; n <= Math.min(META - 1, j.pos + 2); n++) c.push(n); await caminar(id, j, c); s.paso = null; pintar(); return false; }
-        navigator.vibrate?.([12, 60, 24]); son.dado("agujero"); await e.cambiar(i, lider.id); sigue(id); [j.pos, lider.pos] = [lider.pos, j.pos]; son.playCorrect?.(); pintar();
+        navigator.vibrate?.([12, 60, 24]); son.dado("agujero"); if (await cine(id, "espejo", { color: j.color, otro: lider.color, alGolpe: (k) => navigator.vibrate?.(k ? 60 : 20) })) { e.aparecer(lider.id, j.pos); e.aparecer(i, lider.pos); } else await e.cambiar(i, lider.id); sigue(id); [j.pos, lider.pos] = [lider.pos, j.pos]; son.playCorrect?.(); pintar();
         await di(j.cpu ? "¡Os cambiáis el sitio!" : `¡Cambio! Ahora estás en la ${j.pos}`, j.cpu ? "互换位置！" : `换位成功！你到了${j.pos}号`, 1300);
         return false;
       }
       case "cofre": {
         const premio = ["doble", "melocoton", "pasos"][Math.floor(Math.random() * 3)]; son.playSpell?.(); navigator.vibrate?.([12, 40, 24]);
-        await e.casilla("cofre", i, { doble: "×2", melocoton: "桃", pasos: "+3" }[premio]); sigue(id); son.playCorrect?.();
-        if (premio === "doble") { j.doble = true; pintar(); await di("¡Tesoro! Tu próximo dado vale doble", "宝箱！下次骰子点数翻倍", 1600); }
-        else if (premio === "melocoton") { j.escudo = true; e.escudo(i, true); pintar(); await di("¡Tesoro! Un melocotón que te protege del viento", "宝箱！得到蟠桃，能挡妖风", 1600); }
-        else { await di("¡Tesoro! Tres pasos más", "宝箱！再前进3格", 1200); const c = []; for (let n = j.pos + 1; n <= Math.min(META - 1, j.pos + 3); n++) c.push(n); await caminar(id, j, c); s.paso = null; pintar(); }
+        const PREMIO = { doble: ["×2", "Tu próximo dado vale doble", "下次骰子点数翻倍"], melocoton: ["桃", "Un melocotón te protege del viento", "得到蟠桃，能挡妖风"], pasos: ["+3", "Tres pasos más", "再前进3格"] }[premio];
+        const vio = await cine(id, "cofre", { premio: { signo: PREMIO[0], es: PREMIO[1], zh: PREMIO[2] }, alGolpe: (k) => { son.dado("choca", 1); if (k) { son.playCorrect?.(); navigator.vibrate?.([12, 40, 60]); } } }); if (!vio) { await e.casilla("cofre", i, PREMIO[0]); sigue(id); son.playCorrect?.(); }
+        if (premio === "doble") { j.doble = true; pintar(); if (!vio) await di("¡Tesoro! Tu próximo dado vale doble", "宝箱！下次骰子点数翻倍", 1600); }
+        else if (premio === "melocoton") { j.escudo = true; e.escudo(i, true); pintar(); if (!vio) await di("¡Tesoro! Un melocotón que te protege del viento", "宝箱！得到蟠桃，能挡妖风", 1600); }
+        else { if (!vio) await di("¡Tesoro! Tres pasos más", "宝箱！再前进3格", 1200); const c = []; for (let n = j.pos + 1; n <= Math.min(META - 1, j.pos + 3); n++) c.push(n); await caminar(id, j, c); s.paso = null; pintar(); }
         return false;
       }
       default:
@@ -391,7 +400,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const jugadores = (config.modo === "mono" ? [{ nombre: "Tú", color: config.heroe }, { nombre: HEROES[otroHeroe(config.heroe)].nombre, color: otroHeroe(config.heroe), cpu: true }] : FICHAS.slice(0, config.cuantos).map((f, i) => ({ nombre: config.nombres[i] || `Jugador ${i + 1}`, color: f.color })))
       .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, helado: false, doble: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, pistas: 1, hechas: 0, vuelven: [], repaso: [], pergaminos: [] }));
     e.arena(false); e.ponerNoche?.(0);
-    st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) }; if (soundEnabled) prepararFrases(jugadores.map((j) => j.color));
+    st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) }; if (soundEnabled) prepararFrases(jugadores.map((j) => j.color)); setTimeout(prepararCines, 2500);
     e.gira = 0; e.limpiarPergaminos?.(); e.ponerFichas(jugadores); e.general(); pintar();
     try {
       e.bajada();
@@ -465,6 +474,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         {s?.dado === "espera" && !s.duelo && (s.tiros || 0) < 2 && <p className="vj-tocadado"><PointerIcon size={24} aria-hidden="true" /><span>Toca el dado<small lang="zh-CN">点一下骰子</small></span></p>}
         {s && !plana && lista && !s.duelo && <button type="button" className="vj-ver" onClick={verMontana} aria-pressed={mirando} aria-label="Ver la montaña entera · 看全景" title="Ver la montaña · 看全景"><MountainIcon size={24} aria-hidden="true" /></button>}
         {s?.duelo && <DueloFrente d={s.duelo} />}
+        {s?.cine && <Cinematica key={s.cine.n} c={s.cine} />}
         {s?.aviso && (
           <div className={`vj-aviso es-${s.aviso.tono || "oro"}`} key={s.aviso.k} aria-hidden="true">
             {s.aviso.ficha ? <span className={`vj-punto es-${s.aviso.ficha}`} /> : <span className="vj-sello" translate="no">{s.aviso.sello}</span>}
