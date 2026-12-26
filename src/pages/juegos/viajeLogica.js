@@ -1,12 +1,12 @@
-// El viaje del Rey Mono · 美猴王之旅 — tablero (espiral 7×7) y fábrica de preguntas de la unidad.
+// El viaje del Rey Mono · 美猴王之旅 — tablero (espiral 8×8) y fábrica de preguntas de la unidad.
 import { barajar, limpiar, sinAcentos, tieneChino, respuestaSeleccionar } from "./jbComun.jsx";
 import { todasLasPalabras } from "../../lib/contenidoJuego.js";
 
 // ---------- Tablero ----------
-export const LADO = 7; // cuadrícula 7×7: anillo exterior (24) + anillo interior (16) = 40 casillas; el centro 3×3 es la meta
-export const META = 40;
+export const LADO = 8; // tablero plano: cuadrícula 8×8 en espiral, 28 + 20 + 12 = 60 casillas; el centro 2×2 es la meta
+export const META = 60;
 
-/** Coordenadas [columna, fila] de las casillas 0…39 en espiral (sentido horario desde la esquina superior izquierda) */
+/** Coordenadas [columna, fila] de las casillas 0…59 en espiral (sentido horario desde la esquina superior izquierda) */
 export const CELDAS = (() => {
   const out = [];
   const anillo = (a, b) => {
@@ -15,56 +15,99 @@ export const CELDAS = (() => {
     for (let c = b - 1; c >= a; c--) out.push([c, b]);
     for (let f = b - 1; f > a; f--) out.push([a, f]);
   };
-  anillo(0, 6);
-  anillo(1, 5);
+  anillo(0, 7);
+  anillo(1, 6);
+  anillo(2, 5);
   return out;
 })();
 
-/** Centro (en % del tablero) de una posición 0…40 */
+/** Centro (en % del tablero) de una posición 0…60 */
 export function centroDe(pos) {
   if (pos >= META) return { x: 50, y: 50 };
   const [c, f] = CELDAS[pos];
   return { x: ((c + 0.5) / LADO) * 100, y: ((f + 0.5) / LADO) * 100 };
 }
 
+/** Los cuatro mundos de la torre: 15 pasos cada uno, con un arco a la entrada. */
+export const MUNDOS = [
+  { desde: 0, sello: "山", es: "Monte de Flores y Frutos", zh: "花果山" },
+  { desde: 15, sello: "水", es: "Cueva de la Cortina de Agua", zh: "水帘洞" },
+  { desde: 30, sello: "火", es: "Montañas de Fuego", zh: "火焰山" },
+  { desde: 45, sello: "天", es: "Palacio Celestial", zh: "天宫" },
+];
+
 // Casillas especiales (mezcla de oca y parchís, con temas del Viaje al Oeste)
+const TIPOS = {
+  salida: { sello: "山", es: "Monte de Flores y Frutos", zh: "花果山", corto: "Salida" },
+  melocoton: { sello: "桃", es: "Melocotón de la inmortalidad", zh: "蟠桃", corto: "Melocotón" },
+  nube: { sello: "云", es: "Nube voladora", zh: "筋斗云", corto: "Nube" },
+  puente: { sello: "桥", es: "Puente", zh: "仙桥", corto: "Puente" },
+  pagoda: { sello: "塔", es: "Pagoda (casilla segura)", zh: "宝塔 · 安全格", corto: "Pagoda" },
+  linterna: { sello: "灯", es: "Linterna", zh: "灯笼", corto: "Linterna" },
+  pozo: { sello: "井", es: "Pozo", zh: "古井", corto: "Pozo" },
+  laberinto: { sello: "迷", es: "Laberinto", zh: "迷宫", corto: "Laberinto" },
+  viento: { sello: "风", es: "Viento del demonio", zh: "妖风", corto: "Viento" },
+  reto: { sello: "战", es: "Reto al rival", zh: "挑战对手", corto: "Reto" },
+  hechizo: { sello: "定", es: "Hechizo de inmovilidad", zh: "定身法", corto: "Hechizo" },
+  espejo: { sello: "换", es: "Espejo mágico", zh: "换位宝镜", corto: "Espejo" },
+  cofre: { sello: "宝", es: "Cofre del tesoro", zh: "宝箱", corto: "Cofre" },
+};
+const casilla = (tipo, mas) => ({ tipo, ...TIPOS[tipo], ...mas });
 export const ESPECIALES = {
-  0: { tipo: "salida", sello: "山", es: "Monte de Flores y Frutos", zh: "花果山", corto: "Salida" },
-  3: { tipo: "melocoton", sello: "桃", es: "Melocotón de la inmortalidad", zh: "蟠桃", corto: "Melocotón" },
-  5: { tipo: "nube", sello: "云", es: "Nube voladora", zh: "筋斗云", corto: "Nube" },
-  6: { tipo: "puente", sello: "桥", es: "Puente", zh: "仙桥", corto: "Puente", destino: 12 },
-  9: { tipo: "pagoda", sello: "塔", es: "Pagoda (casilla segura)", zh: "宝塔 · 安全格", corto: "Pagoda" },
-  10: { tipo: "linterna", sello: "灯", es: "Linterna", zh: "灯笼", corto: "Linterna" },
-  12: { tipo: "puente", sello: "桥", es: "Puente", zh: "仙桥", corto: "Puente", fin: true },
-  14: { tipo: "nube", sello: "云", es: "Nube voladora", zh: "筋斗云", corto: "Nube" },
-  16: { tipo: "pozo", sello: "井", es: "Pozo", zh: "古井", corto: "Pozo" },
-  18: { tipo: "pagoda", sello: "塔", es: "Pagoda (casilla segura)", zh: "宝塔 · 安全格", corto: "Pagoda" },
-  21: { tipo: "linterna", sello: "灯", es: "Linterna", zh: "灯笼", corto: "Linterna" },
-  23: { tipo: "nube", sello: "云", es: "Nube voladora", zh: "筋斗云", corto: "Nube" },
-  26: { tipo: "laberinto", sello: "迷", es: "Laberinto", zh: "迷宫", corto: "Laberinto", destino: 20 },
-  27: { tipo: "pagoda", sello: "塔", es: "Pagoda (casilla segura)", zh: "宝塔 · 安全格", corto: "Pagoda" },
-  29: { tipo: "viento", sello: "风", es: "Viento del demonio", zh: "妖风", corto: "Viento", destino: 24 },
-  30: { tipo: "linterna", sello: "灯", es: "Linterna", zh: "灯笼", corto: "Linterna" },
-  32: { tipo: "nube", sello: "云", es: "Nube voladora", zh: "筋斗云", corto: "Nube" },
-  34: { tipo: "melocoton", sello: "桃", es: "Melocotón de la inmortalidad", zh: "蟠桃", corto: "Melocotón" },
-  35: { tipo: "pagoda", sello: "塔", es: "Pagoda (casilla segura)", zh: "宝塔 · 安全格", corto: "Pagoda" },
-  37: { tipo: "viento", sello: "风", es: "Viento del demonio", zh: "妖风", corto: "Viento", destino: 31 },
+  0: casilla("salida"),
+  3: casilla("melocoton"),
+  5: casilla("nube"),
+  6: casilla("puente", { destino: 12 }),
+  8: casilla("cofre"),
+  10: casilla("pagoda"),
+  12: casilla("puente", { fin: true }),
+  13: casilla("nube"),
+  16: casilla("linterna"),
+  18: casilla("reto"),
+  20: casilla("pagoda"),
+  22: casilla("nube"),
+  24: casilla("pozo"),
+  26: casilla("hechizo"),
+  28: casilla("laberinto", { destino: 21 }),
+  31: casilla("cofre"),
+  33: casilla("nube"),
+  35: casilla("reto"),
+  36: casilla("linterna"),
+  38: casilla("pagoda"),
+  40: casilla("espejo"),
+  42: casilla("viento", { destino: 34 }),
+  43: casilla("nube"),
+  46: casilla("cofre"),
+  48: casilla("pagoda"),
+  50: casilla("linterna"),
+  51: casilla("hechizo"),
+  52: casilla("melocoton"),
+  53: casilla("reto"),
+  55: casilla("espejo"),
+  56: casilla("pagoda"),
+  57: casilla("viento", { destino: 49 }),
 };
 export const NUBES = Object.keys(ESPECIALES)
   .map(Number)
   .filter((n) => ESPECIALES[n].tipo === "nube");
 export const esSegura = (pos) => pos === 0 || ESPECIALES[pos]?.tipo === "pagoda";
+export const PREMIO_RETO = 3; // pasos que gana quien vence y pierde quien cae
+export const RACHA_DOBLE = 3; // cada tantos aciertos seguidos, el dado vale doble
 
 /** Reglas de cada casilla especial (para la ayuda y la leyenda) */
 export const REGLAS_CASILLAS = [
+  { tipo: "reto", sello: "战", es: "Reto: respondéis los dos. Si solo acierta uno, avanza 3 y el otro retrocede 3.", zh: "挑战：双方各答一题。只有一方答对时，他前进3格，对手后退3格。" },
+  { tipo: "hechizo", sello: "定", es: "Hechizo: tu rival más cercano pierde un turno.", zh: "定身法：离你最近的对手停一回合。" },
+  { tipo: "espejo", sello: "换", es: "Espejo: si aciertas, cambias de sitio con quien va primero. Si ya vas en cabeza, avanzas 2.", zh: "宝镜：答对就和领先者互换位置；你已领先就前进2格。" },
+  { tipo: "cofre", sello: "宝", es: "Cofre: dado doble, un melocotón o 3 pasos más.", zh: "宝箱：双倍骰子、蟠桃或前进3格。" },
   { tipo: "nube", sello: "云", es: "Nube voladora: vuelas a la siguiente nube y vuelves a jugar.", zh: "筋斗云：飞到下一朵云，再玩一次。" },
   { tipo: "puente", sello: "桥", es: "De puente a puente: del 6 al 12 y vuelves a jugar.", zh: "仙桥：从6号飞到12号，再玩一次。" },
-  { tipo: "linterna", sello: "灯", es: "Linterna: responde otra pregunta; si aciertas (doble acierto), tiras otra vez.", zh: "灯笼：再答一题，连对两题就再掷一次。" },
+  { tipo: "linterna", sello: "灯", es: "Linterna: responde otra pregunta; si aciertas, tiras otra vez.", zh: "灯笼：再答一题，答对就再掷一次。" },
   { tipo: "pozo", sello: "井", es: "Pozo: para salir necesitas acertar una pregunta extra en tu próximo turno.", zh: "古井：下回合要先答对一道额外的题才能出来。" },
-  { tipo: "laberinto", sello: "迷", es: "Laberinto: pregunta extra; si fallas, te pierdes y vuelves al 20.", zh: "迷宫：额外一题，答错就迷路，退回20号。" },
-  { tipo: "viento", sello: "风", es: "Viento del demonio: te hace retroceder (29 → 24, 37 → 31).", zh: "妖风：把你吹回去（29→24，37→31）。" },
+  { tipo: "laberinto", sello: "迷", es: "Laberinto: pregunta extra; si fallas, te pierdes y vuelves al 21.", zh: "迷宫：额外一题，答错就迷路，退回21号。" },
+  { tipo: "viento", sello: "风", es: "Viento del demonio: te hace retroceder (42 → 34, 57 → 49).", zh: "妖风：把你吹回去（42→34，57→49）。" },
   { tipo: "melocoton", sello: "桃", es: "Melocotón de la inmortalidad: te protege del próximo viento.", zh: "蟠桃：保护你躲过下一阵妖风。" },
-  { tipo: "pagoda", sello: "塔", es: "Pagoda: casilla segura, nadie te puede adelantar.", zh: "宝塔：安全格，别人不能把你赶走。" },
+  { tipo: "pagoda", sello: "塔", es: "Pagoda: casilla segura. Aquí nadie te hace retroceder ni te hechiza.", zh: "宝塔：安全格，不会被赶走，也不会被定住。" },
 ];
 
 // ---------- Fábrica de preguntas ----------

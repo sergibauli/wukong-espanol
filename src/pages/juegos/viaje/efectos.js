@@ -68,8 +68,8 @@ const DIBUJOS = {
   }),
 };
 
-const luz = (map, color, op = 1) => new SpriteMaterial({ map, color, transparent: true, opacity: op, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
-const pinta = (map, op = 1) => new SpriteMaterial({ map, transparent: true, opacity: op, depthWrite: false, toneMapped: false });
+export const luz = (map, color, op = 1) => new SpriteMaterial({ map, color, transparent: true, opacity: op, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
+export const pinta = (map, op = 1) => new SpriteMaterial({ map, transparent: true, opacity: op, depthWrite: false, toneMapped: false });
 const oroVivo = (map, op = 1) => new SpriteMaterial({ map, color: "#ffdf86", transparent: true, opacity: op, depthWrite: false, toneMapped: false, fog: false }); // sin sumar: sobre la hierba, el oro sumado sale verde
 function sprite(m, mat, p, e = 1, h = e) { const o = new Sprite(mat); o.position.copy(p); o.scale.set(e, h, 1); m.mesa.mundo.add(o); return o; }
 function quitar(o) { o.removeFromParent(); o.traverse((k) => { k.material?.dispose?.(); if (!k.isSprite) k.geometry?.dispose?.(); }); }

@@ -8,6 +8,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { Mesa3D } from "../tablero/mesa3d.js";
 import { azar, escribir, laca, textura } from "../tablero/materiales.js";
 import { META } from "../viajeLogica.js";
+import * as hz from "./hechizos.js";
 import { CIMA, P, TAU, juntar, levantar, pared, pieza, sitio } from "./montanaForma.js";
 import { caminante, reyMono } from "./mono.js";
 import * as fx from "./efectos.js";
@@ -132,14 +133,14 @@ export class Montana {
     if (this.modo.tipo === "general") {
       const fi = this.cam ? this.cam.fi : -Math.PI / 2 + 0.35;
       // En un hueco bajo (final en el móvil) la montaña entera sería diminuta: se ve la cima con el templo
-      meta = lh < 260 ? { fi, r: 0, y: CIMA.y + 0.7, d: lejos(8, 5.6), inc: 0.24 } : { fi, r: 0, y: 4.75, d: lejos(15.6, 16), inc: 0.22 };
+      meta = lh < 260 ? { fi, r: 0, y: CIMA.y + 0.7, d: lejos(8, 5.6), inc: 0.24 } : { fi, r: 0, y: CIMA.y * 0.56, d: lejos(18.4, 20.5), inc: 0.22 };
     } else {
       const s = Math.min(META, (this.modo.tipo === "ficha" ? this.fichas[this.modo.i]?.s ?? 0 : this.modo.s) + (this.modo.adelanta || 0)), q = sitio(s), c = this.modo.cerca, alto = s / META, retrato = H > W && lh > H * 0.75;
       // Subiendo, la cámara va detrás y baja: se ve la cuesta por delante. Parado, vuelve de frente
       meta = this.modo.sube ? { fi: q.fi - (retrato ? 0.62 : 0.72), tf: q.fi + (retrato ? 0.02 : 0.2), r: q.r * 0.96, y: q.y + (retrato ? 1.5 : 1.6), d: retrato ? lejos(3.9, 4.3) : lejos(4.6, 4.3) * 1.32, inc: 0.24 } // en apaisado, sitio arriba para el pergamino
         : { fi: q.fi - (retrato ? 0.56 : 0.5), tf: q.fi + (retrato ? 0.05 : 0.17), r: q.r + (retrato ? 0.6 : 0.3), // de lado: el sendero se aleja hacia el valle
            y: q.y + (H > W && lh > H * 0.75 ? 1.7 : 0.95) + (this.modo.alza || 0), d: lejos(8 - c * 3, 6.4 - c * 2) * (this.modo.vuelo ? 1.35 : 1) * (this.modo.lejos || 1), inc: 0.23 + alto * 0.03 };
-      const cima = suave(lim((s - 38.7) / 1.1, 0, 1)); // la cumbre entra poco a poco
+      const cima = suave(lim((s - META + 1.3) / 1.1, 0, 1)); // la cumbre entra poco a poco
       if (cima) { const f = { fi: q.fi - 0.1, tf: q.fi - 0.1, r: 0.5, y: CIMA.y + 1.5, d: lejos(5.4, 5.6), inc: 0.3 }; meta.tf ??= meta.fi; for (const p in f) meta[p] += (f[p] - meta[p]) * cima; }
     }
     meta.tf ??= meta.fi; meta.ox = (der - izq) / 2; meta.oy = (abajo - arriba) / 2;
@@ -171,7 +172,7 @@ export class Montana {
     m.sol.target.position.copy(T); P(a, 11, c.y + 13, m.sol.position);
     this.contra.target.position.copy(T); P(fi + 2.35, 12, c.y + 5, this.contra.position);
     if (s.right !== e) { s.left = -e; s.right = e; s.top = e; s.bottom = -e; s.near = 1; s.far = 40; s.updateProjectionMatrix(); }
-    this.altura = Math.max(lim((c.y - 1) / 8, 0, 1), this.fiesta || 0);
+    this.altura = Math.max(lim((c.y - 1) / (CIMA.y - 0.2), 0, 1), this.fiesta || 0);
     this.velo = Math.max(this.fiesta ? this.fiesta * 0.82 : 0, suave(lim((this.altura - 0.6) / 0.4, 0, 1)) * 0.45); // cuánto se apaga el cielo de detrás
     const h = suave(lim((this.altura - 0.24) / 0.6, 0, 1)); if (Math.abs(h - this.hora) > 0.008) { this.hora = h; this.iluminar(); }
   }
@@ -322,10 +323,14 @@ export class Montana {
     });
     this.pulso.value = -1; this.corona = false; modo.adelanta = 0; modo.lejos = 1; modo.alza = 0; if (this.modo === modo) this.recolocar();
   }
+  congelar(k, si = true) { if (si) this.seguir(k, 0.8); return si ? hz.congelar(this, k) : hz.soltar(this, k); }
+  cambiar(i, k) { return hz.cambiar(this, i, k); }
   sacudir(f = 0.05, ms = 260) { if (this.quieto) return; this.mesa.paso(ms, (t) => { this.tiembla = t >= 1 ? 0 : f * (1 - t); }); }
   /** Lo que pasa al caer en una casilla especial. */
   async casilla(tipo, i, alEstallar) {
     const s = Math.round(this.fichas[i].s);
+    if (tipo === "cofre") return hz.cofre(this, i, alEstallar); // aquí el tercer dato es la letra del premio
+    if (tipo === "reto") return hz.retar(this, s);
     if (tipo === "nube") return fx.llamarNube(this, i);
     if (tipo === "melocoton") { const m = this.modo; m.alza = 0.75; this.recolocar(); await fx.melocoton(this, i, alEstallar); m.alza = 0; this.recolocar(); return undefined; }
     if (tipo === "linterna") fx.farolillos(this, s); else if (tipo === "pozo") fx.chapuzon(this, s); else if (tipo === "laberinto") fx.laberinto(this, s); else fx.rayos(this, i, tipo === "puente" ? "#8fe8b0" : "#ffd76a");
@@ -487,7 +492,7 @@ export class Montana {
     const s = Math.min(39, this.fichas[p.i].s), q = sitio(s), cerca = this.pergaminos.filter((o) => o !== p && o.fijo && Math.abs(o.s - s) < 1.3);
     // Vecinos: tres alturas; si ya están las tres ocupadas, deja sitio el más antiguo
     if (cerca.length > 2) { const v = cerca.shift(); this.mesa.mundo.remove(v.g); this.pergaminos.splice(this.pergaminos.indexOf(v), 1); }
-    const piso = [0, 1, 2].find((n) => !cerca.some((o) => o.piso === n)) ?? 0, y = q.y + 1.5 + piso * 0.44, libreAlto = s > 31 ? CIMA.y + 0.5 : 99;
+    const piso = [0, 1, 2].find((n) => !cerca.some((o) => o.piso === n)) ?? 0, y = q.y + 1.5 + piso * 0.44, libreAlto = s > META - 9 ? CIMA.y + 0.5 : 99;
     p.s = s; p.piso = piso; const Y = Math.min(y, libreAlto), r = Math.max(pared(s, Y - q.y), q.r - 0.7) + 0.2, a = p.g.position.clone(), b = P(q.fi, r, Y, new Vector3()), giro = q.fi + Math.PI / 2;
     await this.mesa.paso(480, (t) => { const k = suave(t); p.g.position.lerpVectors(a, b, k); p.g.position.y += Math.sin(Math.PI * k) * 0.35; p.g.rotation.y = giro; p.g.scale.setScalar(p.grande + (0.8 - p.grande) * k); });
     p.luz.material.opacity = 0.28;
@@ -520,7 +525,7 @@ export class Montana {
     await this.mesa.paso(2500, (t) => {
       if ((!rayos && t > 0.2) || (rayos === 1 && t > 0.42)) { fx.rayo(this, rayos ? s : Math.max(1, s - 1.6)); rayos++; }
       const llega = suave(lim(t / 0.45, 0, 1)), sale = suave(lim((t - 0.62) / 0.38, 0, 1)), dt = (t - antes) * 2; antes = t;
-      const c = sitio(Math.min(39, s + (1 - llega) * 3.2)), op = Math.min(1, t * 5) * (1 - sale);
+      const c = sitio(Math.min(META - 1, s + (1 - llega) * 3.2)), op = Math.min(1, t * 5) * (1 - sale);
       P(c.fi, c.r + (huye ? 0.75 * llega + sale * 2.6 : 0), c.y + (huye ? sale * 1.8 : 0), g.position);
       g.scale.setScalar(0.65 + 0.7 * llega + sale * 0.3);
       for (const o of anillos) { const u = o.userData; o.rotation.y -= u.v * dt; o.position.x = Math.sin(t * 13 - u.k * 2.6) * 0.13 * u.k; o.position.z = Math.cos(t * 11 - u.k * 2.6) * 0.11 * u.k; o.material.opacity = op * (0.85 - u.k * 0.3); }

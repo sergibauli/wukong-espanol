@@ -17,6 +17,10 @@ const TONO = {
   laberinto: ["#d9a441", "#8a5a1e"],
   viento: ["#6a5bb0", "#2c2358"],
   melocoton: ["#f7b9a3", "#d9705a"],
+  reto: ["#e0483a", "#7d0f1c"],
+  hechizo: ["#f0c04a", "#8a5a10"],
+  espejo: ["#2fb39c", "#0f4f48"],
+  cofre: ["#c8702c", "#5e2508"],
 };
 
 function Icono({ tipo, id }) {
@@ -98,6 +102,8 @@ function Icono({ tipo, id }) {
           <path d="M-2 -20 Q-14 -34 -24 -26 Q-14 -18 -2 -20 Z" fill="#3f9a63" />
         </g>
       );
+    case "reto": case "hechizo": case "espejo": case "cofre":
+      return <text textAnchor="middle" y="17" className="vm-svg-kai" fontSize="50" fontWeight="700" fill="#fff6df" translate="no">{{ reto: "战", hechizo: "定", espejo: "换", cofre: "宝" }[tipo]}</text>;
     default:
       return null;
   }
@@ -115,9 +121,9 @@ const RE = 41; // radio de las casillas especiales
 export const TableroViaje = React.memo(function TableroViaje({ luces, destino, objetivo }) {
   const id = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const puntos = CELDAS.map(([c, f]) => [c * T + T / 2, f * T + T / 2]);
-  const camino = [...puntos, [2.35 * T, 2.5 * T]].map((p) => p.join(",")).join(" ");
+  const camino = [...puntos, [3.3 * T, 3.5 * T]].map((p) => p.join(",")).join(" ");
   return (
-    <svg className="vm-svg" viewBox={`0 0 ${LADO * T} ${LADO * T}`} role="img" aria-label="Tablero del viaje: 40 casillas en espiral hasta el Paraíso del Oeste · 40格螺旋棋盘，终点是西天">
+    <svg className="vm-svg" viewBox={`0 0 ${LADO * T} ${LADO * T}`} role="img" aria-label="Tablero del viaje: 60 casillas en espiral hasta el Paraíso del Oeste · 60格螺旋棋盘，终点是西天">
       <defs>
         <linearGradient id={`${id}oro`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff1b8" />
@@ -169,10 +175,10 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
       </defs>
 
       {/* Mapa de tinta de fondo */}
-      <rect width="700" height="700" fill="#ead7a8" />
-      <image href={img("theme/mapa-china.webp")} x="-40" y="-40" width="780" height="780" preserveAspectRatio="xMidYMid slice" opacity=".92" />
-      <rect width="700" height="700" fill="#f3e2bb" opacity=".22" />
-      <rect width="700" height="700" fill={`url(#${id}vineta)`} />
+      <rect width={LADO * T} height={LADO * T} fill="#ead7a8" />
+      <image href={img("theme/mapa-china.webp")} x="-40" y="-40" width="880" height="880" preserveAspectRatio="xMidYMid slice" opacity=".92" />
+      <rect width={LADO * T} height={LADO * T} fill="#f3e2bb" opacity=".22" />
+      <rect width={LADO * T} height={LADO * T} fill={`url(#${id}vineta)`} />
 
       {/* Camino de piedra dorada */}
       <g className="vm-camino" fill="none" strokeLinejoin="round" strokeLinecap="round">
@@ -184,7 +190,7 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
       </g>
 
       {/* Meta: el Templo del Oeste */}
-      <g className="vm-meta">
+      <g className="vm-meta" transform="translate(400 400) scale(.66) translate(-350 -350)">
         <rect x={2 * T + 4} y={2 * T + 4} width={3 * T - 8} height={3 * T - 8} rx="44" fill="#8a5a1e" />
         <rect x={2 * T + 10} y={2 * T + 10} width={3 * T - 20} height={3 * T - 20} rx="40" fill={`url(#${id}cielo)`} />
         <g clipPath={`url(#${id}meta)`}>

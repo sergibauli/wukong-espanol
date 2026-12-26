@@ -5,6 +5,7 @@ import { CheckIcon, PointerIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucid
 import { speak } from "../../../components/lesson/fx.js";
 import { sinAcentos } from "../jbComun.jsx";
 import { BotonPartida } from "../tablero/MarcoPartida.jsx";
+import { useAjuste } from "./ajuste.js";
 import { META, ETIQUETA } from "../viajeLogica.js";
 
 const MOTIVO = {
@@ -12,10 +13,12 @@ const MOTIVO = {
   pozo: ["Acierta para salir del pozo", "答对才能出井"],
   linterna: ["Acierta otra y tiras otra vez", "再答对一题就再掷一次"],
   laberinto: ["Acierta para encontrar la salida", "答对才能找到出口"],
+  reto: ["Reto: acierta para ganar", "挑战：答对才能赢"],
+  espejo: ["Acierta para usar el espejo", "答对才能使用宝镜"],
 };
 const ESTRELLAS = [[7, 14], [18, 40], [30, 9], [71, 12], [86, 33], [94, 10], [5, 66], [95, 62], [50, 52], [38, 80], [64, 88]];
 const CLAVE = new Set(["elegir", "vf", "completar", "frase"]); // en estas la pregunta de verdad (o media) va en la línea china
-const FALLO = { tirar: ["Pasa el turno", "换人"], pozo: ["Sigues en el pozo", "还在井里"], linterna: ["Seguir", "继续"], laberinto: ["Seguir", "继续"] };
+const FALLO = { tirar: ["Pasa el turno", "换人"], pozo: ["Sigues en el pozo", "还在井里"], linterna: ["Seguir", "继续"], laberinto: ["Seguir", "继续"], reto: ["Seguir", "继续"], espejo: ["Seguir", "继续"] };
 
 /** La pregunta, con lo importante en oro: la palabra entre «» y el hueco, que al responder se llena con la respuesta correcta. */
 function Enunciado({ texto, correcta, hecha }) {
@@ -25,14 +28,15 @@ function Enunciado({ texto, correcta, hecha }) {
 
 export function Pregunta({ q, varios, onResponder, onSeguir, onTirar }) {
   const { p, jugador, motivo, elegida, ok } = q, hecha = elegida != null, m = MOTIVO[motivo], titulo = React.useRef(null);
-  const cortas = p.opciones.every((o) => o.length <= 14);
+  const cortas = p.opciones.every((o) => o.length <= 14), caja = React.useRef(null);
+  useAjuste(caja, !hecha && cortas, `${hecha}${!!onTirar}`);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   const opciones = p.opciones.map((o, i) => ({ o, i, bien: sinAcentos(o) === sinAcentos(p.correcta) })).filter((x) => !hecha || x.bien || x.o === elegida);
   return (
     <div className={`vj-rollo es-tablilla${hecha ? (ok ? " es-bien" : " es-mal") : ""}${onTirar ? " es-tirar" : ""}`} onClick={onTirar ? (ev) => { if (!ev.target.closest("button:not(:disabled)")) onTirar(); } : undefined}>
     <span className="vj-fondo" aria-hidden="true">{ESTRELLAS.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.7}s` }} />)}</span>
     <span className="vj-blason" aria-hidden="true"><i /><b key={hecha ? "r" : "p"} translate="no">{hecha ? (ok ? "对" : "错") : p.sello === "错" ? "辨" : p.sello}</b></span>
-    <section className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
+    <section ref={caja} className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
       <p className="vj-q__tipo">
         <span>{m ? <><b>{m[0]}</b> {m[1]}</> : ETIQUETA[p.tipo]}</span>
         {varios && <span className="vj-q__quien"><span className={`vj-punto es-${jugador.color}`} />{jugador.nombre}</span>}
@@ -43,7 +47,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, onTirar }) {
       </h2>
       {p.zh && (!hecha || CLAVE.has(p.tipo)) && <p className={`vj-q__zh${CLAVE.has(p.tipo) && /elige|verdad|cuál/i.test(p.es) ? " es-clave" : ""}`}>{p.zh}</p>}
       {p.escuchar && <button type="button" className="vj-escucha" onClick={() => speak(p.audio, 0.85)}><Volume2Icon size={26} aria-hidden="true" /> Escuchar <span>再听一遍</span></button>}
-      <div className={`vj-q__ops${hecha ? "" : cortas ? " es-dos" : p.opciones.every((o) => o.length <= 30) ? " es-medias" : ""}`}>
+      <div className="vj-q__ops">
         {opciones.map(({ o, i, bien }) => (
           <button key={o + i} type="button" style={{ "--i": i }} className={`es-gema${i % 4}${hecha ? (bien ? " es-bien" : " es-mal") : ""}`} disabled={hecha} onClick={() => onResponder(o)}>
             <i aria-hidden="true">{hecha ? bien ? <CheckIcon size={20} /> : <XIcon size={20} /> : "ABCD"[i]}</i>
