@@ -94,7 +94,22 @@ export function ponerTransform(nodo, valor) {
   }
   const claves = [{ transform: valor }, { transform: valor }];
   if (nodo.__an && nodo.__an.playState !== "idle" && nodo.__an.effect) nodo.__an.effect.setKeyframes(claves);
-  else nodo.__an = nodo.animate(claves, { duration: 1e9, fill: "both" });
+  else {
+    nodo.__an = nodo.animate(claves, { duration: 1e9, fill: "both" });
+    animados.add(nodo);
+  }
+}
+
+// El navegador conserva una animación sin fin aunque su elemento ya no esté en la página, y con él toda la Ruta (unos
+// 4 300 elementos por visita). Las de los nodos que ya se han ido se cancelan.
+const animados = new Set();
+function soltarAnimados() {
+  for (const nodo of animados) {
+    if (nodo.isConnected) continue;
+    nodo.__an?.cancel();
+    nodo.__an = nodo.__tr = null;
+    animados.delete(nodo);
+  }
 }
 
 /** Coloca un cartel (lo usa el Rey Mono en cada fotograma de su viaje) con la cámara actual de su tablero */
@@ -325,6 +340,7 @@ export function crearDirector(raiz) {
           ojo?.unobserve(el);
         }
       }
+      soltarAnimados();
       despertar();
     },
     /** Vuelo de cámara en los tableros: «acercar» (al cargar, hacia la clase actual) o «vuelo» (cambio de nivel) */
@@ -388,6 +404,7 @@ export function crearDirector(raiz) {
     },
     destruir() {
       cancelAnimationFrame(raf);
+      setTimeout(soltarAnimados, 0); // cuando React ya ha quitado los nodos
       ojo?.disconnect();
       clearInterval(remedir);
       window.removeEventListener("scroll", alScroll, { capture: true });

@@ -6,6 +6,7 @@ import {
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, Scene, SphereGeometry, SpotLight, SRGBColorSpace,
   Vector2, Vector3, WebGLRenderer, DoubleSide, ExtrudeGeometry, Path,
 } from "three";
+import { prepararEscena, soltarContexto } from "../../../lib/compilar3d.js";
 import { formaRedondeada, laca, losa, oro, texMadera, texSeda } from "./materiales.js";
 
 export const CURVAS = {
@@ -44,6 +45,7 @@ export class Mesa3D {
     const movil = Math.min(window.innerWidth, window.innerHeight) < 600;
     this.renderer = new WebGLRenderer({ canvas, alpha: !fondo, antialias: true, powerPreference: "high-performance" });
     const r = this.renderer;
+    r.debug.checkShaderErrors = Boolean(import.meta.env.DEV); // pedir el informe de cada sombreador para la página: solo al desarrollar
     r.outputColorSpace = SRGBColorSpace;
     r.toneMapping = NeutralToneMapping;
     r.toneMappingExposure = 1;
@@ -234,6 +236,11 @@ export class Mesa3D {
   latido = (ahora) => {
     this.cuadro = 0;
     if (this.muerta || this.perdido) return;
+    if (!this.lista) {
+      // Antes del primer fotograma, los sombreadores se preparan aparte; la mesa aparece en cuanto están
+      this.espera ||= prepararEscena(this.renderer, this.escena, this.camara).then(() => { this.lista = true; this.pedir(); });
+      return;
+    }
     const dt = this.antes ? Math.min(50, ahora - this.antes) : 16;
     this.antes = ahora;
     let sigue = false;
@@ -305,6 +312,7 @@ export class Mesa3D {
     });
     this.rt.dispose();
     this.renderer.dispose();
+    soltarContexto(this.renderer);
     for (const m of [...this.movs, ...this.pasos]) m.ok(false);
     this.movs.clear(); this.pasos.clear();
   }

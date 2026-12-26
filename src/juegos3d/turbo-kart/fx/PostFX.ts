@@ -163,6 +163,11 @@ export class PostFX implements IPostFX {
     if (this.renderPass) this.renderPass.camera = camera;
   }
 
+  /** Buffer the scene is really drawn into (null = straight to screen): shaders must be compiled for it. */
+  destino(): THREE.WebGLRenderTarget | null {
+    return this.enabled && !this.failed && this.composer ? this.composer.readBuffer : null;
+  }
+
   render(dt: number): void {
     const renderer = this.renderer;
     const scene = this.scene;

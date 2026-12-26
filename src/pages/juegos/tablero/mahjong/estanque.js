@@ -6,6 +6,7 @@ import {
   AddEquation, CustomBlending, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearSRGBColorSpace, Mesh, MirroredRepeatWrapping, NoColorSpace, NormalBlending,
   OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PlaneGeometry, RepeatWrapping, RGBAFormat, Scene, ShaderMaterial, TextureLoader, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, ZeroFactor,
 } from "three";
+import { soltarContexto } from "../../../../lib/compilar3d.js";
 import { azar } from "../materiales.js";
 
 const RUTA = "./juegos/fichas/";
@@ -61,6 +62,7 @@ export class Estanque {
     this.quieto = quieto;
     this.movil = Math.min(innerWidth, innerHeight) < 600;
     const r = (this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power", stencil: false, depth: false }));
+    r.debug.checkShaderErrors = Boolean(import.meta.env.DEV); // pedir el informe de cada sombreador para la página: solo al desarrollar
     r.autoClear = false;
     r.outputColorSpace = LinearSRGBColorSpace; // se trabaja directamente en el color de las imágenes
     this.nitidez = this.movil ? 1.25 : 1.4;
@@ -426,5 +428,6 @@ export class Estanque {
     this.texturas?.forEach((t) => t.dispose());
     this.rtOnda.dispose(); this.rtFondo.dispose();
     this.renderer.dispose();
+    soltarContexto(this.renderer);
   }
 }

@@ -6,6 +6,7 @@ import {
   ACESFilmicToneMapping, AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
   MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Points, Quaternion, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
+import { prepararEscena, soltarContexto } from "../../../lib/compilar3d.js";
 import crearGong from "../../../components/juegos/tres/kahoot.js";
 import { borla, halo, malla, oro, pon, seda as sedaRoja, TAU, texHalo, torno } from "../../../components/juegos/tres/utiles-demo.js";
 import { limpiar, tramo } from "../../../components/tres/motor.js";
@@ -93,6 +94,7 @@ export class Escenario {
   constructor(lienzo, { avisar } = {}) {
     this.c = lienzo; this.avisar = avisar || (() => {}); this.ligero = Math.min(window.innerWidth, window.innerHeight) < 600 || (navigator.hardwareConcurrency || 8) <= 4;
     const r = (this.r = new WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: "high-performance" }));
+    r.debug.checkShaderErrors = Boolean(import.meta.env.DEV); // pedir el informe de cada sombreador para la página: solo al desarrollar
     r.outputColorSpace = SRGBColorSpace; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1.1; r.shadowMap.enabled = !this.ligero; r.shadowMap.type = PCFShadowMap; r.setClearColor("#170727"); r.debug.checkShaderErrors = Boolean(import.meta.env.DEV);
     this.dpr = Math.min(this.ligero ? 1.75 : 2, window.devicePixelRatio || 1); this.lentos = 0; this.t = 0; this.tareas = []; this.q = 0; this.racha = 0; this.sacude = 0; this.latido = 0;
     this.oscuro = { x: 0, m: 0 }; this.rojo = { x: 0, m: 0 }; this.telon = { x: 0, m: 0, v: 0 }; this.fuego = { x: 0, m: 0 }; this.raton = { x: 0, y: 0, a: 0, b: 0 }; this.modo = "calma";
@@ -244,9 +246,9 @@ export class Escenario {
     if (crudo > 0.027 && crudo < 0.5) this.lentos++; else this.lentos = Math.max(0, this.lentos - 0.5); if (this.lentos > 20 && this.dpr > 0.75) { this.dpr = Math.max(0.75, this.dpr * 0.8); this.lentos = 0; this.medir(); }
     this.seguir();
   };
-  async listoYa() { await this.r.compileAsync(this.e, this.camara).catch(() => {}); }
+  async listoYa() { await prepararEscena(this.r, this.e, this.camara); }
   fuera() {
     this.fin = true; cancelAnimationFrame(this.id); window.removeEventListener("pointermove", this.alMover); document.removeEventListener("visibilitychange", this.alVer); this.c.removeEventListener("webglcontextlost", this.perdido);
-    if (this.e) { this.gongO?.fuera?.(); limpiar(this.e); } this.rt?.dispose(); this.r.dispose(); this.r.forceContextLoss();
+    if (this.e) { this.gongO?.fuera?.(); limpiar(this.e); } this.rt?.dispose(); this.r.dispose(); this.r.forceContextLoss(); soltarContexto(this.r);
   }
 }
