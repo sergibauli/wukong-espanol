@@ -6,6 +6,7 @@ import CATALOGO from "../../data/modulos/catalog.json";
 import { HojaInferior } from "../app/HojaInferior.jsx";
 import { cargarUnidadJuego } from "../../lib/unidadJuego.js";
 import "../../styles/v34-juegos-palabras-hoja.css";
+import "../../styles/v41-juegos-varias-unidades.css";
 
 const NIVELES = [["A1", "入门"], ["A2", "初级"], ["B1", "中级"], ["B2", "中高级"]];
 const sinAcentos = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -13,12 +14,23 @@ const sinAcentos = (t) => String(t || "").toLowerCase().normalize("NFD").replace
 /**
  * <HojaUnidades abierta onCerrar={…} actual={3} onElegir={(n) => …} onTodas={…} progreso={{ 3: 40 }} bloqueadas={Map} />
  * - `onTodas` (opcional): primera fila «Mezclar todas las unidades» · `progreso` (opcional): % por unidad
+ * - `varias` (opcional): { max, elegidas } → se marcan varias unidades y se confirma con un botón: `onVarias(lista)`, ordenada
  */
-export function HojaUnidades({ abierta, onCerrar, actual = null, onElegir, onTodas, progreso = {}, bloqueadas = null }) {
+export function HojaUnidades({ abierta, onCerrar, actual = null, onElegir, onTodas, progreso = {}, bloqueadas = null, varias: pedidas = null, onVarias }) {
   const nivelActual = CATALOGO.find((u) => u.numero === actual)?.nivel || "A1";
   const [nivel, setNivel] = React.useState(nivelActual);
   const [busqueda, setBusqueda] = React.useState("");
   const listaRef = React.useRef(null);
+  // Mientras la hoja se cierra, `pedidas` ya no llega: se conserva para que no cambie a la vista
+  const guardadas = React.useRef(null);
+  if (abierta) guardadas.current = pedidas;
+  const varias = guardadas.current;
+  const [marcadas, setMarcadas] = React.useState([]);
+  React.useEffect(() => {
+    if (abierta && pedidas) setMarcadas(pedidas.elegidas);
+  }, [abierta]); // eslint-disable-line react-hooks/exhaustive-deps
+  const llena = !!varias && marcadas.length >= varias.max;
+  const marcar = (n) => setMarcadas((l) => (l.includes(n) ? l.filter((x) => x !== n) : l.length < varias.max ? [...l, n].sort((a, b) => a - b) : l));
   React.useEffect(() => {
     if (!abierta) return;
     setNivel(nivelActual);
@@ -34,7 +46,7 @@ export function HojaUnidades({ abierta, onCerrar, actual = null, onElegir, onTod
   React.useEffect(() => {
     if (!abierta) return undefined;
     const t = setTimeout(() => {
-      const fila = listaRef.current?.querySelector("[aria-current]") || listaRef.current?.querySelector("button");
+      const fila = listaRef.current?.querySelector("[aria-current], [aria-checked=true]") || listaRef.current?.querySelector("button");
       fila?.scrollIntoView({ block: "center" });
       if (!window.matchMedia("(pointer: coarse)").matches) fila?.focus({ preventScroll: true });
     }, 60);
@@ -65,11 +77,11 @@ export function HojaUnidades({ abierta, onCerrar, actual = null, onElegir, onTod
   };
 
   return (
-    <HojaInferior abierta={abierta} onCerrar={onCerrar} className="jp34-hoja gm-no-adapt" etiqueta="Elegir unidad · 选择单元">
+    <HojaInferior abierta={abierta} onCerrar={onCerrar} className="jp34-hoja gm-no-adapt" etiqueta={varias ? "Elegir varias unidades · 选择多个单元" : "Elegir unidad · 选择单元"}>
       <div className="jp34-hoja__todo" onKeyDown={teclas}>
         <div className="jp34-hoja__fijo">
           <div className="jp34-hoja__cab">
-            <h2>Elige la unidad <span>选择单元</span></h2>
+            <h2>{varias ? "Elige varias" : "Elige la unidad"} <span>{varias ? "选择多个单元" : "选择单元"}</span></h2>
             <button type="button" className="jp34-hoja__cerrar" onClick={onCerrar} aria-label="Cerrar · 关闭"><XIcon size={22} aria-hidden="true" /></button>
           </div>
           <label className="jp34-buscar">
@@ -97,22 +109,35 @@ export function HojaUnidades({ abierta, onCerrar, actual = null, onElegir, onTod
           {unidades.map((u) => {
             const pega = bloqueadas?.get(u.numero);
             const pct = progreso[u.numero] || 0;
+            const puesta = varias ? marcadas.includes(u.numero) : u.numero === actual;
             return (
               <li key={u.numero}>
-                <button type="button" className="jp34-fila" data-nivel={u.nivel} disabled={!!pega} aria-current={u.numero === actual || undefined} onPointerDown={() => cargarUnidadJuego(u.numero)} onClick={() => onElegir(u.numero)}>
+                <button type="button" className="jp34-fila" data-nivel={u.nivel} disabled={!!pega || (llena && !puesta)} {...(varias ? { role: "checkbox", "aria-checked": puesta } : { "aria-current": puesta || undefined })} onPointerDown={() => cargarUnidadJuego(u.numero)} onClick={() => (varias ? marcar(u.numero) : onElegir(u.numero))}>
                   <span className="jp34-fila__sello" translate="no" style={{ "--pct": pct }}>{u.numero}</span>
                   <span className="jp34-fila__txt">
                     <b>{u.titulo}</b>
                     <i translate="no">{u.tituloChino}</i>
                     {pega && <em>{pega.es} · <span translate="no">{pega.zh}</span></em>}
                   </span>
-                  {u.numero === actual ? <CheckIcon size={22} className="jp34-fila__si" aria-hidden="true" /> : pct > 0 ? <small>{pct} %</small> : null}
+                  {varias ? <span className="jp34-fila__casilla" aria-hidden="true">{puesta && <CheckIcon size={18} strokeWidth={3} />}</span> : puesta ? <CheckIcon size={22} className="jp34-fila__si" aria-hidden="true" /> : pct > 0 ? <small>{pct} %</small> : null}
                 </button>
               </li>
             );
           })}
         </ul>
         {unidades.length === 0 && <p className="jp34-vacio">No hay unidades con «{busqueda}» · 没有找到相关单元</p>}
+        {varias && (
+          <div className="jp34-hoja__pie">
+            <p role="status">
+              {marcadas.length ? marcadas.map((n) => `U${n}`).join(" · ") : "Toca las unidades que quieras · 点选单元"}
+              {llena && <span>Máximo {varias.max} · 最多{varias.max}个</span>}
+            </p>
+            <div>
+              <button type="button" className="jp34-hoja__quitar" disabled={!marcadas.length} onClick={() => setMarcadas([])}>Quitar todas <i>清空</i></button>
+              <button type="button" className="jp34-hoja__listo" disabled={!marcadas.length} onClick={() => onVarias(marcadas)}>Listo ({marcadas.length}) <i>好了</i></button>
+            </div>
+          </div>
+        )}
       </div>
     </HojaInferior>
   );

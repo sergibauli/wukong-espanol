@@ -31,11 +31,11 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null), tocable = React.useRef(0);
   const lienzo = React.useRef(null), cielo = React.useRef(null), zona = React.useRef(null), panel = React.useRef(null), via = React.useRef(null), cuenta = React.useRef(null), dado = React.useRef(null), cifra = React.useRef(null);
 
-  // Preguntas: la unidad y su banco «plus»
+  // Preguntas: la unidad (o las unidades elegidas) y su banco «plus»
   React.useEffect(() => {
     let fuera = false;
-    const cargar = PLUS[`../../../data/plus/modulo-${contenido.numero}.json`];
-    (cargar ? cargar().catch(() => null) : Promise.resolve(null)).then((plus) => { if (!fuera) setGrupos(crearPreguntas(contenido, plus)); });
+    const plusDe = (n) => PLUS[`../../../data/plus/modulo-${n}.json`]?.().catch(() => null) ?? null;
+    Promise.all((contenido.unidades || [contenido]).map(async (u) => crearPreguntas(u, await plusDe(u.numero)))).then((g) => { if (!fuera) setGrupos(g); });
     return () => { fuera = true; };
   }, [contenido]);
 
@@ -315,7 +315,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const aciertos = suma("aciertos"), fallos = suma("fallos"), ganaHumano = !g.cpu, xp = Math.max(5, aciertos * 2 + (ganaHumano ? 25 : 8));
     let premio = null;
     try { premio = addXp(xp); } catch { /* sin progreso guardado */ }
-    const clave = `dele_viaje_record_${contenido.numero}`, nuevoRecord = ganaHumano && s.modo === "mono" && aciertos > leerNumero(clave);
+    // El récord es de cada unidad: una partida con varias mezcladas no lo toca
+    const clave = `dele_viaje_record_${contenido.numero}`, nuevoRecord = !contenido.unidades && ganaHumano && s.modo === "mono" && aciertos > leerNumero(clave);
     if (nuevoRecord) guardarNumero(clave, aciertos);
     s.pregunta = null; s.mono = null; s.celebra = true; pintar();
     if (ganaHumano) { sonido.current.playWin?.(); speak("¡Enhorabuena! Has llegado al Paraíso del Oeste.", 0.95); } else { sonido.current.playLose?.(); speak(`¡${HEROES[g.color].el} llega primero! Otra vez será.`, 0.95); }
@@ -381,7 +382,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const voz = s?.aviso ? s.aviso.es : s?.valor ? `${j.nombre}: ${s.valor}` : "";
 
   return (
-    <MarcoPartida className={`vj${s?.final ? " es-final" : ""}${yo?.pos >= RECTA ? " es-recta" : ""}`} titulo="El viaje del Rey Mono" tituloZh="美猴王之旅" unidad={`U${contenido.numero} · ${contenido.nivel}`} alSalir={alSalir}
+    <MarcoPartida className={`vj${s?.final ? " es-final" : ""}${yo?.pos >= RECTA ? " es-recta" : ""}`} titulo="El viaje del Rey Mono" tituloZh="美猴王之旅" unidad={contenido.rotulo || `U${contenido.numero} · ${contenido.nivel}`} alSalir={alSalir}
       marcadores={yo && <Dato valor={yo.racha} es="Racha" zh="连对" className={yo.racha > 1 ? "vj-racha" : ""} />}
       acciones={<BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setAyuda(true)}><HelpCircleIcon size={20} aria-hidden="true" /></BotonMarco>}>
       <div className={`vj-zona${lista ? " es-lista" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
