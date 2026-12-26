@@ -1,6 +1,7 @@
-// Fichas del Viaje: ilustraciones de la app (el Rey Mono de public/mono y los personajes de los diálogos), recortadas y de pie
-// sobre su peana. Siempre miran a la cámara (lo hace montana.js).
+// Fichas del Viaje: ilustraciones de la app (el Rey Mono de public/mono y los personajes de los diálogos), recortadas, de pie
+// y articuladas (huesos.js). Siempre miran a la cámara (lo hace montana.js).
 import { CanvasTexture, DoubleSide, Group, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
+import { articular } from "./huesos.js";
 
 /** Imagen sin el aire de alrededor: así pisa la peana y todas las poses miden lo mismo. */
 async function recortar(ruta, alto) {
@@ -14,21 +15,21 @@ async function recortar(ruta, alto) {
   const W = b - a + 1, H = f - e + 1, k = 640 / H, o = document.createElement("canvas"); o.width = Math.round(W * k); o.height = 640;
   const q = o.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(i, a, e, W, H, 0, 0, o.width, 640);
   const t = new CanvasTexture(o); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter;
-  return { t, ancho: (W / H) * alto, dx: (0.5 - (s / Math.max(1, n) - a) / W) * (W / H) * alto };
+  return { t, as: W / H, ancho: (W / H) * alto, dx: (0.5 - (s / Math.max(1, n) - a) / W) * (W / H) * alto };
 }
 
 /** `rutas`: { pose: imagen }. `alCambiar`: avisa de que hay que repintar (cada pose llega cuando se descarga). */
 function figura(rutas, alto, alCambiar) {
   const g = new Group(), poses = {}, base = Object.keys(rutas)[0]; let actual = base, muerta = false;
-  const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ transparent: true, alphaTest: 0.35, side: DoubleSide, toneMapped: false })); m.castShadow = true; m.visible = false; g.add(m);
-  const poner = () => { const p = poses[actual] || poses[base]; if (!p) return; m.material.map = p.t; m.material.needsUpdate = true; m.scale.set(p.ancho, alto, 1); m.position.set(p.dx, 0.07 + alto / 2, 0.03); m.visible = true; alCambiar?.(); };
+  const m = new Mesh(new PlaneGeometry(1, 1, 36, 44), new MeshBasicMaterial({ transparent: true, alphaTest: 0.35, side: DoubleSide, toneMapped: false })); m.castShadow = true; m.visible = false; m.frustumCulled = false; g.add(m); const huesos = articular(m.material);
+  const poner = () => { const p = poses[actual] || poses[base]; if (!p) return; if (!m.material.map) m.material.needsUpdate = true; m.material.map = p.t; huesos.figura(poses[actual] ? actual : base, p.as); m.scale.set(p.ancho, alto, 1); m.position.set(p.dx, 0.012 + alto / 2, 0.03); m.visible = true; alCambiar?.(); };
   for (const n in rutas) recortar(rutas[n], alto).then((p) => { if (muerta) { p.t.dispose(); return; } poses[n] = p; if (n === actual || n === base) poner(); }).catch(() => {});
   return {
-    g, pose(n) { actual = n; poner(); },
+    g, mover: huesos.mover, adelanta: huesos.adelanta, pose(n) { actual = n; poner(); },
     /** Con la noche se apaga un poco, sin perderse. */
     luz(k) { m.material.color.setScalar(k); },
     soltar() { muerta = true; for (const p of Object.values(poses)) p.t.dispose(); m.geometry.dispose(); m.material.dispose(); },
   };
 }
 export const reyMono = (base, alCambiar) => figura(Object.fromEntries(["feliz", "poder", "serio", "trofeo", "guino"].map((n) => [n, `${base}mono/${n}.webp`])), 1.72, alCambiar);
-export const caminante = (base, color, alCambiar) => figura({ pie: `${base}juegos/viaje/ficha-${color}.webp` }, color === "jade" ? 1.42 : 1.98, alCambiar);
+export const caminante = (base, color, alCambiar) => figura({ [color]: `${base}juegos/viaje/ficha-${color}.webp` }, color === "jade" ? 1.42 : 1.98, alCambiar);

@@ -115,7 +115,7 @@ export default function PalacioPalabrasPage() {
     Promise.all([import("../../data/palacio-lexico.json"), cargarDiccionario()])
       .then(([json, dic]) => {
         if (!vivo) return;
-        setEstado({ lexico: prepararLexico(completarLexico(json.default || json), dic.palabras, { conIndice: false }), datos: dic.datos, error: false });
+        setEstado({ lexico: (dic.lexico ||= prepararLexico(completarLexico(json.default || json), dic.validas, { conIndice: false })), datos: dic.datos, error: false });
       })
       .catch(() => vivo && setEstado({ lexico: null, datos: null, error: true }));
     return () => {

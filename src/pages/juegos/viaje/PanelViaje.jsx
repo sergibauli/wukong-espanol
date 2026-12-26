@@ -16,13 +16,19 @@ const MOTIVO = {
 const CLAVE = new Set(["elegir", "vf", "completar", "frase"]); // en estas la pregunta de verdad (o media) va en la línea china
 const FALLO = { tirar: ["Pasa el turno", "换人"], pozo: ["Sigues en el pozo", "还在井里"], linterna: ["Seguir", "继续"], laberinto: ["Seguir", "继续"] };
 
+/** La pregunta, con lo importante en oro: la palabra entre «» y el hueco, que al responder se llena con la respuesta correcta. */
+function Enunciado({ texto, correcta, hecha }) {
+  const uno = (texto.match(/_{2,}/g) || []).length === 1;
+  return texto.split(/(«[^»]+»|_{2,})/).map((t, i) => (/^_{2,}$/.test(t) ? <span key={i} className={`vj-hueco${hecha && uno ? " es-lleno" : ""}`} lang="es">{hecha && uno ? correcta : "\u00a0"}</span> : /^«/.test(t) ? <em key={i}>{t}</em> : <React.Fragment key={i}>{t}</React.Fragment>));
+}
+
 export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
   const { p, jugador, motivo, elegida, ok } = q, hecha = elegida != null, m = MOTIVO[motivo], titulo = React.useRef(null);
   const cortas = p.opciones.every((o) => o.length <= 14);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   const opciones = p.opciones.map((o, i) => ({ o, i, bien: sinAcentos(o) === sinAcentos(p.correcta) })).filter((x) => !hecha || x.bien || x.o === elegida);
   return (
-    <div className={`vj-rollo${hecha ? (ok ? " es-bien" : " es-mal") : ""}`}>
+    <div className={`vj-rollo es-tablilla${hecha ? (ok ? " es-bien" : " es-mal") : ""}`}>
     <section className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
       <p className="vj-q__tipo">
         <span className="vj-sello" translate="no" aria-hidden="true">{p.sello}</span>
@@ -30,14 +36,14 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
         {varios && <span className="vj-q__quien"><span className={`vj-punto es-${jugador.color}`} />{jugador.nombre}</span>}
       </p>
       <h2 ref={titulo} tabIndex={-1} className={p.es.length > 60 ? "es-largo" : ""}>
-        <span>{p.es}</span>
+        <span><Enunciado texto={p.es} correcta={p.correcta} hecha={hecha} /></span>
         {p.audio && !p.escuchar && (p.tipo === "traducir" || hecha) && <button type="button" className="vj-oir" onClick={() => speak(p.audio, 0.85)} aria-label="Escuchar · 听"><Volume2Icon size={20} aria-hidden="true" /></button>}
       </h2>
       {p.zh && (!hecha || CLAVE.has(p.tipo)) && <p className={`vj-q__zh${CLAVE.has(p.tipo) && /elige|verdad|cuál/i.test(p.es) ? " es-clave" : ""}`}>{p.zh}</p>}
       {p.escuchar && <button type="button" className="vj-escucha" onClick={() => speak(p.audio, 0.85)}><Volume2Icon size={26} aria-hidden="true" /> Escuchar <span>再听一遍</span></button>}
       <div className={`vj-q__ops${hecha ? "" : cortas ? " es-dos" : p.opciones.every((o) => o.length <= 30) ? " es-medias" : ""}`}>
         {opciones.map(({ o, i, bien }) => (
-          <button key={o + i} type="button" style={{ "--i": i }} className={hecha ? (bien ? "es-bien" : "es-mal") : ""} disabled={hecha} onClick={() => onResponder(o)}>
+          <button key={o + i} type="button" style={{ "--i": i }} className={`es-gema${i % 4}${hecha ? (bien ? " es-bien" : " es-mal") : ""}`} disabled={hecha} onClick={() => onResponder(o)}>
             <i aria-hidden="true">{hecha ? bien ? <CheckIcon size={20} /> : <XIcon size={20} /> : "ABCD"[i]}</i>
             <span>{o}</span>
           </button>
@@ -50,7 +56,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
         </div>
       )}
     </section>
-    <i className="vj-rodillo es-arriba" aria-hidden="true" /><i className="vj-rodillo es-abajo" aria-hidden="true" />
+    {ok && hecha && <span className="vj-gloria" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ "--a": `${i * 20 + (i % 3) * 7}deg`, "--r": `${110 + (i % 4) * 46}px`, "--d": `${(i % 5) * 28}ms` }} />)}</span>}
     {ok && hecha && <b className="vj-cuno" translate="no" aria-hidden="true">对</b>}
     </div>
   );
@@ -78,7 +84,7 @@ function Palabra({ es, zh }) {
 export function Final({ f, jugadores, onOtra, onUnidad, onSalir }) {
   const titulo = React.useRef(null);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
-  const [es, zh] = f.ganaHumano ? [f.contra ? "¡Has llegado al Templo del Oeste!" : `¡${f.ganador.nombre} llega al Templo del Oeste!`, "到达西天，取得真经！"] : [f.faltaron === 1 ? "Te faltó 1 casilla" : `Te faltaron ${f.faltaron} casillas`, `${HEROES[f.ganador.color]?.zh || "对手"}先到了，你只差${f.faltaron}格！`];
+  const [es, zh] = f.ganaHumano ? [f.contra ? "¡Has llegado al Paraíso del Oeste!" : `¡${f.ganador.nombre} llega al Paraíso del Oeste!`, "到达西天，取得真经！"] : [f.faltaron === 1 ? "Te faltó 1 casilla" : `Te faltaron ${f.faltaron} casillas`, `${HEROES[f.ganador.color]?.zh || "对手"}先到了，你只差${f.faltaron}格！`];
   return (
     <section className={`vj-final${f.ganaHumano ? " es-gana" : ""}`} aria-label="Final · 结束">
       <div className="vj-final__cabeza">

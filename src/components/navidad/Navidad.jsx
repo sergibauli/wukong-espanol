@@ -66,13 +66,20 @@ function Nieve() {
     const mover = (e) => Object.assign(mano, { x: e.clientX, y: e.clientY, hasta: performance.now() + 700 });
     window.addEventListener("pointermove", mover, { passive: true });
     window.addEventListener("pointerdown", mover, { passive: true });
-    let espera = 0;
     let ultimo = performance.now();
     // Con el reloj común de los adornos (unas 30 imágenes por segundo): así la página entera no se compone a 60.
-    // Tapada (sala de examen, ventana de una lección) no pinta: solo mira de vez en cuando si vuelve a verse.
-    const parar = () => (clearTimeout(espera), soltarLatido(pintar));
+    // Tapada (sala de examen, ventana de una lección) no pinta. Lo avisa un observador: leer clientWidth en cada fotograma
+    // obligaba a recalcular la página entera (en la Ruta, 0,3 s de la carga en un ordenador y más de 1 s en un móvil).
+    let tapada = false;
+    const ojo = new ResizeObserver(([e]) => {
+      const antes = tapada;
+      tapada = !e.contentRect.width;
+      if (antes && !tapada) visibilidad();
+    });
+    ojo.observe(lienzo);
+    const parar = () => soltarLatido(pintar);
     const pintar = (ahora) => {
-      if (!lienzo.clientWidth) return void (espera = setTimeout(() => pedirLatido(pintar), 600));
+      if (tapada) return;
       const dt = Math.min(120, ahora - ultimo) / 16.7;
       ultimo = ahora;
       ctx.clearRect(0, 0, ancho, alto);
@@ -107,6 +114,7 @@ function Nieve() {
     pedirLatido(pintar);
     return () => {
       parar();
+      ojo.disconnect();
       window.removeEventListener("resize", ajustar);
       window.removeEventListener("pointermove", mover);
       window.removeEventListener("pointerdown", mover);

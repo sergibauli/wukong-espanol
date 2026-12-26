@@ -91,7 +91,7 @@ export function Sello({ children, className = "", grande = false }) {
 
 export function Volver({ to = "/juegos" }) {
   return (
-    <Link to={to} className="jb-volver">
+    <Link to={to} className="jb-volver" aria-label="Volver · 返回">
       <ArrowLeftIcon size={18} aria-hidden="true" />
       <span>Volver · 返回</span>
     </Link>

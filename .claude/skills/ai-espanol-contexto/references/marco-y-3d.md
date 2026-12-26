@@ -30,3 +30,8 @@
 - La nieve de Navidad (`navidad/Navidad.jsx`) se aparta del puntero.
 - **Ruta, mundo vivo (v35)**: `components/ruta/mundoVivo.js` pinta en un solo lienzo WebGL (sin Three) el dragón que persigue la perla, el mar de nubes y la tinta de la frontera. Las piezas del dragón salen de `scripts/ruta/dragon.py`. No arranca con «reducir movimiento», ahorro de datos o equipo lento, y el dragón se retira solo si no llega a unas 40 imágenes por segundo. Para verlo sin tarjeta gráfica: `#/ruta?vivo=1&nivel=B1`; `__mundoVivo.ir(px, ruta)` lo coloca en un punto del recorrido.
 - **Ruta, lo bloqueado y la fluidez (24-12)**: lo cerrado no lleva enlace (`Paso` en `components/ruta/AvisoCerrado.jsx`: botón que sacude y avisa qué falta; vale para clase, examen y guía). Para no perder fluidez: el tablero no se reinclina con el scroll, la hoja de tinta se recorta con `overflow: clip` (no `clip-path`), sin filtros animados a pantalla completa. `mundoVivo.js` baja la nitidez, luego quita el dragón y luego todo si no llega a ~50 imágenes por segundo.
+
+## Juegos y salas 3D con contexto propio: arrancar sin parones y cerrar sin fugas
+- `src/lib/compilar3d.js`: `prepararEscena(renderer, escena, camara, { destino })` antes del primer `render()` (con posprocesado, `destino` es el lienzo intermedio: sus sombreadores son otros) y `soltarContexto(renderer)` después de `dispose()`. Lo usan Mesa3D, el estanque, Kahoot, el valle y Turbo Kart. Todo `WebGLRenderer` nuevo lleva `debug.checkShaderErrors = import.meta.env.DEV`: si no, cada sombreador para la página.
+- Una animación WAAPI sin fin retiene su elemento aunque salga de la página: hay que cancelarla (`soltarAnimados` en `ruta/camara3d.js`).
+- `useCapaAtras` no hace nada si la dirección ya es de otra pantalla.

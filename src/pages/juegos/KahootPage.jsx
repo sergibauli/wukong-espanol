@@ -8818,6 +8818,13 @@ function subirPuntos(texto, desde) {
   ).onfinish = () => el.remove();
 }
 
+/** La onda del gong también empuja el pergamino y los pulsadores */
+function sentirGolpe() {
+  document.querySelectorAll(".jp34-kq__pregunta, .jp34-kq__pulsadores").forEach((el, i) =>
+    el.animate([{ translate: "0 0", scale: "1" }, { translate: "10px 0", scale: "1.018", offset: 0.22 }, { translate: "-4px 0", scale: "0.997", offset: 0.5 }, { translate: "0 0", scale: "1" }], { duration: 460, delay: 40 + i * 50, easing: "ease-out" }),
+  );
+}
+
 function barajar(lista) {
   const copia = [...lista];
   for (let k = copia.length - 1; k > 0; k--) {
@@ -9014,8 +9021,7 @@ export default function KahootPage() {
           setMultiplicador((x) => Math.min(x + 0.5, 4));
           setGanados({ puntos: ganados, rapido: rapidez > 200 });
           setGolpes((g) => g + 1);
-          const b = document.querySelector(`.jp34-pulsador[data-n="${buena}"]`)?.getBoundingClientRect();
-          ordenar("acierto", buena, nuevaRacha, b && { x: b.left + b.width / 2, y: b.top + b.height / 2 });
+          ordenar("acierto", buena, nuevaRacha);
           sonido.acierto(nuevaRacha);
           luego(() => sonido.gong(1), 400);
           if (nuevaRacha >= 3) sonido.aplausos(1.4, 0.7);
@@ -9039,7 +9045,8 @@ export default function KahootPage() {
       revelarRef.current = revelar;
       const redoble = respuesta === null || sinMovimiento() ? 0 : 480;
       if (redoble) {
-        ordenar("encerrar", pregunta.opciones.indexOf(respuesta));
+        const n = pregunta.opciones.indexOf(respuesta), b = document.querySelector(`.jp34-pulsador[data-n="${n}"]`)?.getBoundingClientRect();
+        ordenar("encerrar", n, b && { x: b.left + b.width / 2, y: b.top + b.height / 2 });
         sonido.encierra();
         luego(revelar, redoble);
       } else revelar();
@@ -9147,7 +9154,7 @@ export default function KahootPage() {
       fondo={
         <>
           <div className={`jp34-plato is-${estado}${prisa ? " is-prisa" : ""}${con3d ? " con-3d" : ""}`}><i /><i /><b /></div>
-          {con3d && <Escenario momento={momento} hueco={hueco} tension={fase === "playing" && !respondida ? 1 - segundos / TIEMPO_PREGUNTA : 0} latido={prisa ? segundos : 0} alEstar={setEscena} alAvisar={(que) => que === "cohete" && sonido.cohete()} />}
+          {con3d && <Escenario momento={momento} hueco={hueco} tension={fase === "playing" && !respondida ? 1 - segundos / TIEMPO_PREGUNTA : 0} latido={prisa ? segundos : 0} alEstar={setEscena} alAvisar={(que) => (que === "cohete" ? sonido.cohete() : que === "golpe" && sentirGolpe())} />}
           <div className={`jp34-plato__luz is-${estado}${prisa ? " is-prisa" : ""}`} />
         </>
       }

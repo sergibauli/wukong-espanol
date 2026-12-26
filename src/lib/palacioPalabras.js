@@ -111,7 +111,7 @@ export function prepararLexico(datos, palabras = [], { conIndice = true } = {}) 
     const [es, zh = ""] = String(v).split("|");
     mapa.set(k, { es, zh });
   }
-  const validas = new Set(palabras);
+  const validas = palabras instanceof Set ? palabras : new Set(palabras); // un Set se aprovecha tal cual: copiarlo son 590 000 palabras
   // Las palabras del curso con traducción también valen (aunque no estén en la lista)
   const extra = new Set();
   for (const [k, v] of mapa)
