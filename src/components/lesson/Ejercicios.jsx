@@ -1,6 +1,5 @@
 import * as React from "react";
 import { Volume2Icon, SnailIcon, MicIcon, XIcon } from "lucide-react";
-import { Emoji3D } from "../ui/Emoji3D.jsx";
 import { sfx, speak, speakWait, stopSpeak } from "./fx.js";
 import { recordAnswer } from "../../lib/progresoDele.js";
 import { esMujer } from "../../lib/lessons.js";
@@ -144,9 +143,11 @@ function Ejercicio({ tipo, rotulo, enunciado, children }) {
 
 // El dibujo toma el tamaño del CSS (--obj, --arte), que depende del hueco disponible
 const A_MEDIDA = { width: "var(--obj)", height: "var(--obj)", fontSize: "calc(var(--obj) * .8)", filter: "none", display: "grid", placeItems: "center" };
+const Dibujo = ({ src, style }) => <img src={src} alt="" decoding="async" draggable={false} style={{ objectFit: "contain", ...style }} />;
+const CONVERSA = "./theme/palabras/g_habla.webp"; // frases y palabras sin figura propia
 const DE_CARTA = { ...A_MEDIDA, width: "var(--arte)", height: "var(--arte)", fontSize: "calc(var(--arte) * .8)", filter: "drop-shadow(0 7px 7px rgba(90,40,0,.35))" };
 
-function Protagonista({ emoji, texto, oro }) {
+function Protagonista({ dibujo, texto, oro }) {
   const ref = React.useRef(null);
   // El objeto mira hacia el dedo o el puntero
   const inclinar = (e) => {
@@ -165,8 +166,8 @@ function Protagonista({ emoji, texto, oro }) {
         <i />
       </span>
       <span className="un34-prota__objeto">
-        <span className="es-sombra"><Emoji3D emoji={emoji || "💬"} size={150} style={A_MEDIDA} /></span>
-        <span><Emoji3D emoji={emoji || "💬"} size={150} style={A_MEDIDA} /></span>
+        <span className="es-sombra"><Dibujo src={dibujo || CONVERSA} style={A_MEDIDA} /></span>
+        <span><Dibujo src={dibujo || CONVERSA} style={A_MEDIDA} /></span>
       </span>
     </button>
   );
@@ -185,7 +186,7 @@ function Palabra({ tipo, rotulo, step, level, onNext, pista, auto, espera }) {
     <div className={`un34-ej un34-ej--palabra is-${voz}`}>
       <section className="un34-ej__pregunta">
         <Rotulo tipo={tipo} es={rotulo[0]} zh={rotulo[1]} />
-        <Protagonista emoji={step.emoji} texto={step.es} oro={voz === "bien"} />
+        <Protagonista dibujo={step.dibujo} texto={step.es} oro={voz === "bien"} />
       </section>
       <section className="un34-ej__piezas un34-palabra">
         <h2 className={largo(step.es, 16)}>{step.es}</h2>
@@ -379,7 +380,7 @@ export function Pictures({ step, value, onChange, locked }) {
         {step.options.map((o, i) => (
           <Pieza key={i} disabled={locked} aria-pressed={value === i} style={{ "--i": i }} estado={estadoDe(locked, value, i, step.answer)} className="un34-carta" onClick={() => { sfx("tap"); vibrar("toque"); speak(o, 1); onChange(i); }}>
             <span className="un34-num" aria-hidden="true">{i + 1}</span>
-            <span className="un34-carta__arte"><Emoji3D emoji={step.pics[i]} size={104} style={DE_CARTA} /></span>
+            <span className="un34-carta__arte"><Dibujo src={step.pics[i]} style={DE_CARTA} /></span>
             <span className="un34-carta__pie">{o}</span>
           </Pieza>
         ))}

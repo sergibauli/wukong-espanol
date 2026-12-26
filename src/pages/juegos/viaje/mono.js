@@ -27,7 +27,8 @@ function figura(rutas, alto, alCambiar) {
   return {
     g, mover: huesos.mover, adelanta: huesos.adelanta, pose(n) { actual = n; poner(); },
     /** Con la noche se apaga un poco, sin perderse. */
-    luz(k) { m.material.color.setScalar(k); },
+    /** `calor` 0–1: la racha lo baña de luz cálida, sin quemar los blancos. */
+    luz(k, calor = 0) { m.material.color.setRGB(k * (1 + calor * 0.12), k * (1 + calor * 0.05), k * (1 - calor * 0.1)); },
     soltar() { muerta = true; for (const p of Object.values(poses)) p.t.dispose(); m.geometry.dispose(); m.material.dispose(); },
   };
 }

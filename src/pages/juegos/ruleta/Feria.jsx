@@ -1,9 +1,12 @@
 // v36 · Ruleta de palabras · la feria de los farolillos (元宵灯会): el río de noche que se va encendiendo con cada palabra,
 // la guirnalda con un farolillo por palabra, la suelta final y la rueda plana para equipos sin WebGL.
 import * as React from "react";
-import { ObjetoJuego } from "../../../components/juegos/tres/index.jsx";
+import { puede3d } from "../../../components/tres/index.jsx";
+import { useSound } from "../../../lib/sound.jsx";
+import { abrir, silenciar } from "./sonidos.js";
 import { sinMovimiento } from "../../../components/juegos/JuegoFx.jsx";
 import "../../../styles/v36-juegos-ruleta.css";
+import "../../../styles/v40-juegos-ruleta-fuego.css";
 
 const TAU = Math.PI * 2;
 function azar(s) { return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -90,12 +93,62 @@ export function RuedaPlana({ sectores = DEMO, giro = null, apagada = false }) {
   );
 }
 
-/** Entrada: la rueda en la orilla, con la feria a medio encender. */
-export function MundoFeria() {
-  return (
-    <div className="rf-mundo">
-      <Feria luz={0.5} />
-      <div className="rf-mundo__rueda"><ObjetoJuego juego="ruleta" etiqueta="Ruleta de palabras: tócala para verla girar · 单词轮盘：点击转动" alternativa={<RuedaPlana />} /></div>
-    </div>
+/**
+ * La feria en 3D a pantalla completa (feria3d.js) detrás del juego, y el mando: un botón transparente encima de la rueda.
+ * Devuelve { capa, mando, api, lista }: `capa` va en el fondo, `mando` en el hueco de la rueda y `api.current` es la escena
+ * (null si no hay WebGL, si aún carga o si ha fallado: entonces se ve la feria pintada con la rueda plana).
+ * `activa`: solo se monta mientras hay partida. `encuadre()` → { sol, suelto } según la composición de cada momento; `clave` cambia cuando cambia la composición.
+ */
+export function useFeria3D({ activa = true, valores, luz, clave, encuadre, etiqueta, plana, onPulsar, onAviso }) {
+  const lienzo = React.useRef(null), boton = React.useRef(null), api = React.useRef(null), ult = React.useRef({}), [estado, setEstado] = React.useState("espera"), { soundEnabled } = useSound();
+  const [quieto] = React.useState(sinMovimiento); ult.current = { valores, encuadre, onAviso, onPulsar };
+  React.useEffect(() => silenciar(!soundEnabled), [soundEnabled]);
+  const medir = React.useCallback(() => {
+    const e = api.current, a = boton.current?.getBoundingClientRect(), b = lienzo.current?.getBoundingClientRect(); if (!e || !a?.width || !b) return;
+    e.encuadrar({ x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height, ...ult.current.encuadre?.() });
+  }, []);
+  React.useEffect(() => {
+    if (!activa) return undefined;
+    if (!puede3d()) { setEstado("fallo"); return undefined; }
+    let viva = true, escena = null, ro = null; const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); lienzo.current.append(c);
+    const soltar = () => { ro?.disconnect(); escena?.cerrar(); c.remove(); if (api.current === escena) api.current = null; escena = null; };
+    import("./feria3d.js").then(({ Feria3D }) => {
+      if (!viva) return;
+      escena = new Feria3D(c, { quieto, ruta: arte, caja: boton.current, valores: ult.current.valores, alPasar: (a) => ult.current.onAviso?.(a), alListo: () => viva && setEstado("listo"), alFallar: (e) => { if (!viva) return; if (e) console.warn("La feria se queda pintada:", e); setEstado("fallo"); soltar(); } });
+      escena.destinoPapel = () => { const p = document.querySelector(".jp34-partida .jp34-pista__papel"), b = lienzo.current?.getBoundingClientRect(); if (!p || !b) return null; const q = p.getBoundingClientRect(); return { x: q.left - b.left + q.width / 2, y: q.top - b.top + q.height / 2, w: q.width }; };
+      api.current = escena; if (import.meta.env.DEV) window.__feria = escena;
+      ro = new ResizeObserver(() => { escena?.medir(); medir(); }); ro.observe(lienzo.current); ro.observe(boton.current); medir();
+    }).catch((e) => { console.warn("La feria se queda pintada:", e); if (viva) { setEstado("fallo"); soltar(); } });
+    return () => { viva = false; soltar(); setEstado("espera"); };
+  }, [activa, quieto, medir]);
+  React.useLayoutEffect(medir, [clave, estado, medir]);
+  const firma = JSON.stringify(valores); React.useEffect(() => { api.current?.poner(ult.current.valores); }, [firma]);
+
+  // arrastrar la rueda con el dedo o el ratón; un arrastre no cuenta como toque
+  const d = React.useRef({}).current;
+  const mando = (
+    <button type="button" ref={boton} className="rf-mando" aria-label={etiqueta}
+      onPointerDown={(e) => { if (e.button) return; abrir(); d.id = e.pointerId; d.x = d.ux = e.clientX; d.y = d.uy = e.clientY; d.t = e.timeStamp; d.movido = false; }}
+      onPointerMove={(e) => {
+        if (d.id !== e.pointerId) { if (e.pointerType === "mouse") api.current?.puntero((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); return; }
+        if (!d.movido && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) { d.movido = true; e.currentTarget.setPointerCapture?.(e.pointerId); api.current?.arrastre("inicio", 0, 0); }
+        if (d.movido) api.current?.arrastre("mueve", e.clientX - d.ux, e.clientY - d.uy, Math.max(1, e.timeStamp - d.t));
+        d.ux = e.clientX; d.uy = e.clientY; d.t = e.timeStamp;
+      }}
+      onPointerUp={(e) => { if (d.id === e.pointerId && d.movido) api.current?.arrastre("fin", 0, 0, Math.max(1, e.timeStamp - d.t)); d.id = null; }}
+      onPointerCancel={() => { if (d.movido) api.current?.arrastre("fin", 0, 0, 999); d.id = null; }}
+      onPointerLeave={() => api.current?.puntero(0, 0)}
+      onClick={(e) => { if (d.movido && e.detail) { d.movido = false; return; } abrir(); api.current?.pulsar(); onPulsar?.(); }}>
+      {estado !== "listo" && <span className={`rf-mando__plana${estado === "espera" ? " es-espera" : ""}`} aria-hidden="true">{plana}</span>}
+    </button>
   );
+  const capa = <>{estado !== "listo" && <Feria luz={luz} />}<div className={`rf-tres${estado === "listo" ? " es-lista" : ""}`} ref={lienzo} aria-hidden="true" /></>;
+  return { capa, mando, api, lista: estado === "listo" };
+}
+
+/** Entrada: la rueda en la orilla, con la feria a medio encender. Tocarla o arrastrarla la hace girar. */
+const ENTRADA = { modo: "demo", luz: 0.55 };
+export function MundoFeria() {
+  const { capa, mando, lista } = useFeria3D({ valores: ENTRADA, luz: 0.5, clave: "entrada", etiqueta: "Ruleta de palabras: tócala para verla girar · 单词轮盘：点击转动", plana: <RuedaPlana /> });
+  return <div className={`rf-mundo${lista ? " es-3d" : ""}`}>{capa}<div className="rf-mundo__rueda">{mando}</div></div>;
 }

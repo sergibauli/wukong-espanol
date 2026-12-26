@@ -27,7 +27,8 @@ function texBlanda(dibujar, w = 128, h = w) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; dibujar(c.getContext("2d"), w, h);
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
 }
-const halo = () => texBlanda((x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); for (const [q, a] of [[0, 1], [0.15, 0.6], [0.4, 0.18], [1, 0]]) g.addColorStop(q, `rgba(255,255,255,${a})`); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+const HALO = [[0, 1], [0.15, 0.6], [0.4, 0.18], [1, 0]], AURA = [[0, 0.95], [0.42, 0.8], [0.62, 0.36], [0.82, 0.1], [1, 0]];
+const halo = (paradas = HALO) => texBlanda((x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); for (const [q, a] of paradas) g.addColorStop(q, `rgba(255,255,255,${a})`); x.fillStyle = g; x.fillRect(0, 0, w, w); });
 /** Nube de panza blanda con volutas de oro. */
 const texNube = (oros) => texBlanda((x, w, h) => {
   const b = [[0.5, 0.5, 0.3], [0.3, 0.6, 0.22], [0.71, 0.6, 0.23], [0.17, 0.7, 0.14], [0.85, 0.7, 0.14], [0.42, 0.68, 0.24], [0.6, 0.7, 0.22]];
@@ -57,7 +58,7 @@ export class Montana {
     this.vivos = new Set(); // efectos: fn(dt) → sigue
     this.fichas = [];
     this.pergaminos = [];
-    this.tHalo = halo();
+    this.tHalo = halo(); this.tAura = halo(AURA);
     Object.assign(this, levantar(m.mundo, { movil: this.movil, base, alCargar: () => m.pedir() }));
     this.nubes();
     this.hora = 0;
@@ -179,7 +180,7 @@ export class Montana {
     this.contra.color.set("#ffeccb").lerp(cA.set("#ff8b4a"), suave(lim(h * 2, 0, 1))).lerp(cA.set("#8ea6ff"), suave(lim(h * 2 - 1, 0, 1))); this.contra.intensity = (1.5 + tarde * 1.6) * (1 - n * 0.6);
     if (this.mTalla) this.mTalla.emissiveIntensity = 0.08 + Math.max(h, n) * 0.75; // de noche, las inscripciones arden
     const os = Math.max(h, n * 0.8); if (this.brillo) { this.brillo.umbral = 0.93 - os * 0.27; this.brillo.fuerza = 0.42 + os * 0.45; }
-    for (const f of this.fichas) f.persona.luz((1 - n * 0.22) * (1 - h * 0.05)); this.mVentana.emissiveIntensity = 0.7 + Math.max(h, n) * 1.6;
+    this.luzFichas = (1 - n * 0.22) * (1 - h * 0.05); for (const f of this.fichas) f.persona.luz(this.luzFichas, f.calor); this.mVentana.emissiveIntensity = 0.7 + Math.max(h, n) * 1.6;
     const k = Math.max(h, n * 0.8); for (const o of this.lumbres) { o.visible = k > 0.02; o.material.opacity = k * 0.62; }
     m.pedir();
   }
@@ -197,7 +198,7 @@ export class Montana {
       const sombra = new Mesh(new PlaneGeometry(1.25, 0.8).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: this.tHalo, color: "#1a0d1e", transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false })); sombra.position.y = 0.016; g.add(sombra);
       const aro = new Mesh(new RingGeometry(0.4, 0.46, 56).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false })); g.add(aro); // el color de quien juega
       const repintar = () => this.mesa.pedir(), persona = j.color === "oro" ? reyMono(this.base, repintar) : caminante(this.base, j.color, repintar); figura.add(persona.g);
-      const luz = new Sprite(new SpriteMaterial({ map: this.tHalo, color: "#ffcf5a", transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false })); luz.scale.setScalar(2.6); luz.position.set(0, 0.95, -0.2); g.add(luz);
+      const luz = new Sprite(new SpriteMaterial({ map: this.tAura, color: "#ffe28f", transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); luz.scale.set(3.5, 3.6, 1); /* sin sumar: así se ve también de día */ luz.position.set(0, 0.9, -0.2); g.add(luz);
       const burbuja = new Mesh(new SphereGeometry(1.16, 40, 26), new MeshPhysicalMaterial({ color: "#ffd0dc", transparent: true, opacity: 0.2, roughness: 0.05, clearcoat: 1, emissive: "#ff8fb0", emissiveIntensity: 0.18, depthWrite: false })); burbuja.position.y = 1.02; burbuja.visible = false; g.add(burbuja);
       this.mesa.mundo.add(g);
       return { quien: j.color, g, figura, luz, aro, sombra, y0: 0, marcha: 0, paso: 0, burbuja, persona, mono: j.color === "oro" ? persona : null, pose: "feliz", s: j.pos || 0, lado: 0, hop: 0, hunde: 0, color, fase: Math.random() * 6 };
@@ -557,7 +558,10 @@ export class Montana {
     }
     for (const f of this.fichas) {
       const d = (f.ladoMeta || 0) - f.lado; if (Math.abs(d) > 0.003) { f.lado += d * (1 - Math.exp(-dt * 9)); sigue = true; }
-      const o = f.ardor ? Math.min(1, f.ardor) * (0.55 + 0.12 * Math.sin(this.t * 9)) : 0; f.luz.material.opacity += (o - f.luz.material.opacity) * Math.min(1, dt * 6);
+      // Racha (desde 2 aciertos): un resplandor suave que respira detrás y el personaje bañado en luz cálida
+      const o = f.ardor >= 0.5 ? Math.min(1, 0.4 + f.ardor * 0.6) : 0, c = f.calor || 0;
+      if (Math.abs(o - c) > 0.004) { f.calor = c + (o - c) * (1 - Math.exp(-dt * 3.5)); f.persona.luz(this.luzFichas ?? 1, f.calor); sigue = true; }
+      f.luz.material.opacity = (f.calor || 0) * (0.9 + (this.quieto ? 0 : 0.1 * Math.sin(this.t * 1.7)));
     }
     // Losas pisadas: muelle amortiguado
     for (const s in this.muelles) { const o = this.muelles[s], d = Math.min(dt, 0.033); o.v += (-o.x * 210 - o.v * 13) * d; o.x += o.v * d; this.pisadas.value[s] = o.x; sigue = true; if (Math.abs(o.x) + Math.abs(o.v) < 0.01) { this.pisadas.value[s] = 0; delete this.muelles[s]; } }
@@ -606,5 +610,5 @@ export class Montana {
   /** Centro del dado y de una ficha, en px del lienzo. */
   dondeDado() { return { ...this.mesa.aPantalla(0, 0, 0, this.gDado), px: this.pxDado }; }
   dondeFicha(i, y = 1.7) { const f = this.fichas[i]; return f ? this.mesa.aPantalla(0, y, 0, f.g) : null; }
-  destruir() { clearTimeout(this.reloj); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
+  destruir() { clearTimeout(this.reloj); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
 }
