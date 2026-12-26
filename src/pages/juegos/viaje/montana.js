@@ -17,8 +17,8 @@ import { Brillo } from "./brillo.js";
 import { FondoVivo } from "./fondoVivo.js";
 import { Loto } from "./loto.js";
 
-const COLOR = { jade: "#2c9a63", oro: "#e8b13a", laca: "#cf2338", lapis: "#2f62c9" };
-const PAPEL = { jade: [0.45, 1, 0.68], oro: [1, 0.78, 0.3], laca: [1, 0.46, 0.4], lapis: [0.48, 0.7, 1] }; // farolillos del camino, por jugador
+const COLOR = { jade: "#2c9a63", oro: "#e8b13a", laca: "#cf2338", lapis: "#2f62c9", hoja: "#86c232" };
+const PAPEL = { jade: [0.45, 1, 0.68], oro: [1, 0.78, 0.3], laca: [1, 0.46, 0.4], lapis: [0.48, 0.7, 1], hoja: [0.75, 1, 0.4] }; // farolillos del camino, por jugador
 const BRUMA = ["#d9e6e2", "#c98a94", "#2c2a70"]; // día, tarde y noche: el color del cielo de detrás
 const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 const suave = (t) => t * t * (3 - 2 * t);
