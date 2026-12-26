@@ -190,6 +190,17 @@ export function NotaEdicto({ nivel, pruebas, grupo1, grupo2, minimo, apto, entra
       <span>Otro modelo <Zh>换一套</Zh></span> {clase === "oro" && <ArrowRightIcon size={19} aria-hidden="true" />}
     </Link>
   );
+  // Con doble clic en «Corregir», el segundo caía aquí («Hacer», «Otro modelo»…) y se iba sin ver la nota
+  React.useEffect(() => {
+    const sala = raiz?.current;
+    if (!sala) return undefined;
+    const aunNo = (e) => { if (e.detail) { e.preventDefault(); e.stopPropagation(); } }; // con teclado, detail es 0
+    const quita = () => sala.removeEventListener("click", aunNo, true);
+    sala.addEventListener("click", aunNo, true);
+    const reloj = setTimeout(quita, 600);
+    return () => { clearTimeout(reloj); quita(); };
+  }, [raiz]);
+
   return (
     <>
       {apto === true && <i className="de34nn-rayos" data-entra={entra || undefined} aria-hidden="true" />}
