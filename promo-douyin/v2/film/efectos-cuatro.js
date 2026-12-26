@@ -9,7 +9,7 @@ const caja = (w, h, d, m, r = 0.1) => new THREE.Mesh(new M.RoundedBoxGeometry(w,
 const pica = (t, L, d) => L.reduce((s, a) => s + golpe(t, a, d), 0);
 // el Rey Mono de las 12 poses: planta(pose, x, y de los pies, z, alto, estirón, giro)
 const POSE = { pie: 0, agacha: 1, sube: 2, encoge: 3, cae: 4, senala: 7, triunfo: 8, brilla: 9, nube: 11 };
-const reyMono = (orden = 60) => { const o = modela(tira(AR + "mono-poses.webp", 1, 4, 3, 12), 4, 3); o.renderOrder = orden; o.planta = (k, x, y, z, alto, sy = 1, giro = 0) => { const h = alto / 0.794, H = h * sy; o.paso(POSE[k]); o.scale.set(h * 0.7647 / Math.sqrt(sy), H, 1); o.position.set(x, y + 0.412 * H, z); o.rotation.z = giro; }; return o; };
+export const reyMono = (orden = 60) => { const o = modela(tira(AR + "mono-poses.webp", 1, 4, 3, 12), 4, 3); o.renderOrder = orden; o.planta = (k, x, y, z, alto, sy = 1, giro = 0) => { const h = alto / 0.794, H = h * sy; o.paso(POSE[k]); o.scale.set(h * 0.7647 / Math.sqrt(sy), H, 1); o.position.set(x, y + 0.412 * H, z); o.rotation.z = giro; }; return o; };
 const PORTADAS = ["turbo-kart", "sopa", "uno", "ruleta", "fichas-palacio", "tornillos", "viaje-mono", "memory", "kahoot", "brisca", "ahorcado", "pincel-magico", "azar", "palacio-palabras", "scramble", "mapa-mental"];
 
 // ───────── 11 · tv: una sala de cine con su proyector ─────────
