@@ -6,7 +6,7 @@
 .sl-mundo { overflow: hidden; background: #06130f; }
 .sl-mundo > i { background-size: cover; background-repeat: no-repeat; }
 .sl-mundo[data-mundo="A2"] { background: #150a2b; } .sl-mundo[data-mundo="B1"] { background: #0b2029; } .sl-mundo[data-mundo="B2"] { background: #2a0a1c; }
-.sl-mundo__noche { filter: saturate(0.6) brightness(0.58); }
+.sl-mundo__noche { filter: saturate(0.8) brightness(0.74); }
 .sl-mundo__dia { transition: opacity 1400ms ease; }
 .sl-mundo__niebla { inset: auto -30% 0 !important; height: 46%; background: url("/theme/ruta/niebla-blanca.webp") center / 100% 100% !important; opacity: 0.34; transition: opacity 1800ms ease; animation: sl-niebla 46s ease-in-out infinite alternate; }
 .sl-mundo[data-mundo="A2"] .sl-mundo__niebla, .sl-mundo[data-mundo="B2"] .sl-mundo__niebla { background-image: url("/theme/ruta/niebla-noche.webp") !important; }

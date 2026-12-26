@@ -24,7 +24,7 @@ export default function ViajeMonoPage() {
   if (contenido) return <ViajePartida key={contenido.numero} contenido={contenido} config={modo} alSalir={() => navigate("/juegos")} alCambiarUnidad={() => setJugando(null)} />;
   return (
     <ElegirUnidadJuego
-      juego={{ clave: "viaje-mono", titulo: "El viaje del Rey Mono", tituloZh: "美猴王之旅", sello: "旅", desc: "Acierta, tira el dado y sube los 40 pasos hasta el Templo del Oeste.", descZh: "答对就掷骰子，登上40级台阶，直达西天。", mundo: <MundoViaje />, extra: <ElegirModo valor={modo} onCambiar={setModo} /> }}
+      juego={{ clave: "viaje-mono", titulo: "El viaje del Rey Mono", tituloZh: "美猴王之旅", sello: "旅", desc: "Acierta, tira el dado y sube los 40 pasos hasta el Paraíso del Oeste.", descZh: "答对就掷骰子，登上40级台阶，直达西天。", mundo: <MundoViaje />, extra: <ElegirModo valor={modo} onCambiar={setModo} /> }}
       unidadActual={numero}
       onElegir={(n) => { setJugando(n); if (n !== numero) navigate(`${location.pathname}?m=${n}`); }}
     />

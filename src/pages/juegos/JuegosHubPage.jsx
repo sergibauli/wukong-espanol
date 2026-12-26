@@ -297,7 +297,7 @@ const JUEGOS = [
     id: "viaje-mono",
     name: "El viaje del Rey Mono",
     nameCn: "美猴王之旅",
-    desc: "Tablero de recorrido: acierta una pregunta de la unidad para tirar el dado y llega al Templo del Oeste.",
+    desc: "Tablero de recorrido: acierta una pregunta de la unidad para tirar el dado y llega al Paraíso del Oeste.",
     descCn: "答对本单元的题才能掷骰子，一路走到西天。",
     icon: Dice5Icon,
     sello: "旅",

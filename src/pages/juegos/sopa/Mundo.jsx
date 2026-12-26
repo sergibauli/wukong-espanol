@@ -31,7 +31,7 @@ export const MundoSopa = React.memo(React.forwardRef(function MundoSopa({ nivel 
   return (
     <div ref={ref} className={`sl-mundo${abierto ? " is-abierto" : ""}`} data-mundo={nivel} aria-hidden="true">
       <i className="sl-mundo__noche" style={foto} />
-      <i className="sl-mundo__dia" style={{ ...foto, opacity: abierto ? 1 : 0.1 + luz * 0.62 }} />
+      <i className="sl-mundo__dia" style={{ ...foto, opacity: abierto ? 1 : 0.42 + luz * 0.5 }} />
       <i className="sl-mundo__niebla" />
       <Vida key={abierto} mundo={nivel === "B2" && !abierto ? "A1" : nivel} />
       <span className="sl-grullas">{[0, 1, 2].map((i) => <i key={i} />)}</span>

@@ -10,12 +10,14 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { muelle, suave, tramo } from "../../../components/tres/motor.js";
 import { lienzo, respiro } from "../../../components/tres/relieve.js";
 import { colocar, cotas, dado, fuentes, incrustar, luzMesa, madera, meandro, moldura, rectRedondo } from "../../../components/juegos/tres/taller.js";
-import { aura, cara, chispa, dorso, hojas, rayos } from "./arte.js";
+import { aura, chispa, hojas, rayos } from "./arte.js";
+import { crearCaras, crearDorso } from "./fichas.js";
 import { HX, HZ } from "./disposicion.js";
 import { crearFiguras, crearTeatro, placa } from "./teatro.js";
 import { crearMundo } from "./mundo.js";
+import { trazos } from "./arte.js";
 
-const T = 0.135, SUELO = -0.045, G = 27, MAX = 36, N = 1300;
+const T = 0.135, SUELO = -0.045, G = 27, MAX = 36, N = 2600;
 const PI = Math.PI;
 const ORO = new Color("#ffc24a"), ROJO = new Color("#ff3b2f"), JADE = new Color("#ffd977");
 
@@ -39,6 +41,7 @@ export default async function crear(vista) {
           wq = instanceMatrix * wq;
         #endif
         vMundo = (modelMatrix * wq).xyz; }`);
+      for (const [k, codigo] of Object.entries(extra?.tras || {})) s.fragmentShader = s.fragmentShader.replace(`#include <${k}>`, `#include <${k}>\n${codigo}`);
       s.fragmentShader = s.fragmentShader
         .replace("#include <common>", `#include <common>
           varying vec3 vMundo; uniform sampler2D uHojas; uniform float uT; uniform vec4 uOnda; uniform vec3 uLuz; ${extra?.cabeza || ""}`)
@@ -121,7 +124,7 @@ export default async function crear(vista) {
   const az = Math.random;
 
   /* ---------- montaje: cambia con el tamaño de pantalla y con cada reparto ---------- */
-  let D = null, cartas = [], pila = new Group(), fijo = null, cuerpos = null, dorsos = null, gCara = null, gAura = null, matsDorso = new Map(), sitio = null, base = null, W = 1, H = 1, libre = null;
+  let D = null, cartas = [], pila = new Group(), fijo = null, cuerpos = null, dorsos = null, gCara = null, gAura = null, reverso = null, caras = null, sitio = null, base = null, W = 1, H = 1, libre = null;
   const auras = []; // filo de luz de las cartas levantadas
   const fig = placa(), teatro = crearTeatro(escena, texturas, () => vista.repintar()); escena.add(fig.g);
   const figuras = crearFiguras(escena, texturas, () => vista.repintar(), { laca: mRoja, oro: mOro });
@@ -161,6 +164,15 @@ export default async function crear(vista) {
     return { g, vara, brasa, L: 1, f: 0, meta: 0, encendido: false, humo: 0 };
   })();
 
+  // la baraja del mundo: se rehace al cambiar de cuadro o de forma de carta
+  const ponerBaraja = () => {
+    const templo = api.mundo?.piezas[0][0] || "templo-bambu", clave = `${templo}·${D.k}`, url = api.pedido;
+    if (reverso?.clave !== clave) {
+      reverso?.fuera(); reverso = crearDorso(viva, D.k, templo, () => vista.repintar()); reverso.clave = clave;
+      if (dorsos) dorsos.material = reverso.mat;
+    }
+    if (url && caras?.clave !== clave + url) { for (const c of cartas) quitarCara(c); caras?.fuera(); caras = crearCaras(viva, D.k, url, () => { caras.preparar(); vista.repintar(); }); caras.clave = clave + url; }
+  };
   const montarCartas = () => {
     const { cw, ch, k } = D;
     if (cuerpos) { escena.remove(cuerpos, dorsos); cuerpos.dispose(); dorsos.dispose(); cuerpos.geometry.dispose(); dorsos.geometry.dispose(); gCara.dispose(); }
@@ -173,8 +185,8 @@ export default async function crear(vista) {
     gp.rotateX(-PI / 2);
     gCara = gp.clone().rotateZ(PI).translate(0, -T / 2 - 0.002, 0);
     gp.translate(0, T / 2 + 0.002, 0);
-    if (!matsDorso.has(k)) matsDorso.set(k, viva(new MeshPhysicalMaterial({ ...dorso(k), metalness: 1, roughness: 1, clearcoat: 0.4, clearcoatRoughness: 0.2 }), MATE));
-    cuerpos = new InstancedMesh(gc, mCanto, MAX); dorsos = new InstancedMesh(gp, matsDorso.get(k), MAX);
+    ponerBaraja();
+    cuerpos = new InstancedMesh(gc, mCanto, MAX); dorsos = new InstancedMesh(gp, reverso.mat, MAX);
     cuerpos.castShadow = cuerpos.receiveShadow = dorsos.receiveShadow = true;
     cuerpos.frustumCulled = dorsos.frustumCulled = false;
     escena.add(cuerpos, dorsos);
@@ -192,8 +204,9 @@ export default async function crear(vista) {
   };
   const darCara = (c) => {
     if (c.cara) return;
-    c.cara = new Mesh(gCara, viva(new MeshStandardMaterial({ map: cara(c.texto, c.es, D.k), roughness: 0.8, envMapIntensity: 0.42, emissive: "#ffffff", emissiveIntensity: 0.12 })));
-    c.cara.material.emissiveMap = c.cara.material.map;
+    if (!caras) return;
+    const { mat, rev } = caras.cara(c.texto, c.es);
+    c.cara = new Mesh(gCara, mat); c.rev = rev; if (quieto || c.hecha) rev.value = 1;
     c.cara.receiveShadow = true; c.cara.visible = false; pila.add(c.cara);
   };
   const quitarCara = (c) => { if (!c.cara) return; pila.remove(c.cara); c.cara.material.map.dispose(); c.cara.material.dispose(); c.cara = null; };
@@ -222,8 +235,9 @@ export default async function crear(vista) {
     obj.addScaledVector(v3, d); dist -= d;
     return { obj, dist, alza };
   };
-  const mirar = () => {
+  const mirar = (quieta) => {
     if (!base) return;
+    if (quieta) { colocar(camara, base.obj, base.dist, 0, base.alza); return camara.updateMatrixWorld(); }
     const s = cam.sac > 0.001 ? cam.sac : 0, t = u.uT.value * 47, en = entrada ** 3, f = baseFin ? suave(alFin) : 0;
     colocar(camara, f ? v3.copy(base.obj).lerp(baseFin.obj, f) : base.obj, (f ? base.dist + (baseFin.dist - base.dist) * f : base.dist) * cam.zoom.x * (1 + 0.5 * en), cam.orb.x - 0.5 * en, Math.min(1.5, base.alza + (baseFin ? (baseFin.alza - base.alza) * f : 0) + cam.alz.x - 0.42 * en));
     camara.position.x += Math.sin(t) * s * 0.05; camara.position.y += Math.sin(t * 1.3 + 1) * s * 0.05;
@@ -244,14 +258,15 @@ export default async function crear(vista) {
     // El decorado ocupa lo que deje libre la bandeja: en el teléfono, vertical, puede ser enorme
     const an = D.bw + 0.72 * D.mr, fo = D.bd + 0.72 * D.mr, bajo = H < 480;
     const u = cotas((libre.h / (libre.w / an) - fo * Math.sin(D.alza) - 0.4) / 1.15, bajo ? 1.5 : 1.75, 3.4);
-    if (u !== D.u || D.zona !== api.zona) { D.u = u; D.zona = api.zona; mundo.montar({ bw: D.bw, bd: D.bd, u, zona: api.zona || "A1", hechas: brotes() }); mundo.dia(encontradas(), true); }
+    if (u !== D.u || D.mundo !== api.mundo) { D.u = u; D.mundo = api.mundo; if (api.mundo) mundo.montar({ bw: D.bw, bd: D.bd, u, mundo: api.mundo, hechas: brotes() }); mundo.dia(encontradas(), true); }
     const cielo = [[0, u * 1.02, -D.bd / 2 - u * 0.62 - 0.35]];
     // el reflejo del estudio gira con el picado: cruza la laca en diagonal en vez de velarla entera
     escena.environmentRotation.set(0.12 + (D.alza - 0.76) * 0.65, 0.5 + (D.alza - 0.76) * 0.9, 0);
     // al final la cámara baja casi a la altura de la mesa: es lo que da fondo al desplegable
     baseFin = vidaFinal ? encajar(D.bw < D.bd * 0.8 ? 0.62 : 0.42, { x: W * 0.06, y: libre.y, w: W * 0.88, h: H - libre.y - (bajo ? 78 : 160) }, an, fo, teatro.techo(D.bw, D.bd), cielo) : null;
     base = encajar(D.alza, libre, an, fo, 0.2, cielo);
-    mirar();
+    reverso?.mira.set(0, 1 / Math.tan(D.alza)); // desde aquí las capas del reverso quedan centradas
+    mirar(true); // los botones van donde acaban las cartas, aunque la cámara aún esté llegando o temblando
     const sitios = [];
     for (let i = 0; i < D.cols * D.filas; i++) {
       const [x, z] = casa(i); let a = 9e9, b = 9e9, c = -9e9, d = -9e9;
@@ -261,6 +276,7 @@ export default async function crear(vista) {
     D.px = sitios[0][2] / D.cw; // píxeles por unidad: decide cuánto crece la carta levantada
     mP.uniforms.uEsc.value = vista.canvas.height / (2 * Math.tan((camara.fov * PI) / 360));
     vista.alPasar({ tipo: "sitios", sitios });
+    mirar();
   };
 
   /* ---------- órdenes de la partida ---------- */
@@ -276,13 +292,57 @@ export default async function crear(vista) {
       grano({ x, y, z, vx: Math.cos(a) * s * (1 - arr * 0.4), vy: arr * s, vz: Math.sin(a) * s * (1 - arr * 0.4), g: 5, roce: 2.2, tam: 0.05 + az() ** 3 * 0.2, vida: 0.5 + az() * 0.8, r: 1, v: 0.62 + az() * 0.3, b: 0.2 + az() * 0.3, ...extra });
     }
   };
-  // fuegos artificiales sobre el decorado
-  const cohetes = [], COL = [[1, 0.72, 0.25], [1, 0.3, 0.25], [0.45, 0.85, 1], [1, 0.5, 0.85], [0.6, 1, 0.55]];
-  const cohete = () => {
-    const w = Math.max(D.bw, D.u * 2.6), lado = az() < 0.5 ? -1 : 1, x = lado * (0.18 + az() * 0.5) * w, y = D.u * (0.75 + az() * 0.6), z = -D.bd / 2 - D.u * (0.9 + az() * 0.5), c = COL[Math.floor(az() * COL.length)], f = D.u * (1.5 + az() * 0.7);
-    grano({ x, y, z, tam: D.u * 1.5, vida: 0.22, r: c[0], v: c[1], b: c[2], fuerza: 0.9 });
-    for (let i = 0; i < 90; i++) { const b = az() * 6.283, h = az() * 2 - 1, q = Math.sqrt(1 - h * h), s = f * (i % 4 ? 1.6 : 0.8) * (0.92 + az() * 0.16), k = i % 4 ? c : [1, 0.95, 0.8]; grano({ x, y, z, vx: Math.cos(b) * q * s, vy: h * s + 0.35, vz: Math.sin(b) * q * s, g: 0.85, roce: 1.35, tam: D.u * (0.075 + az() * 0.06), vida: 1.1 + az() * 0.8, r: k[0], v: k[1], b: k[2], fuerza: 1.7 }); }
+  // Fuegos artificiales: el cohete sube con su estela y revienta. Se apunta a un sitio de la pantalla, así siempre se ven
+  const cohetes = [], COL = [[1, 0.72, 0.25], [1, 0.26, 0.22], [0.35, 0.8, 1], [1, 0.42, 0.82], [0.5, 1, 0.5], [0.72, 0.5, 1]];
+  const rayo = new Vector3();
+  const alCielo = (px, py, z = -D.bd / 2 - D.u * 1.1) => { // px, py: fracción del hueco libre; devuelve el punto del plano de detrás del decorado
+    rayo.set(((libre.x + libre.w * px) / W) * 2 - 1, 1 - ((libre.y + libre.h * py) / H) * 2, 0.5).unproject(camara).sub(camara.position);
+    const k = (z - camara.position.z) / rayo.z;
+    return { x: camara.position.x + rayo.x * k, y: camara.position.y + rayo.y * k, z };
+  };
+  const COLA = 5; // cada chispa deja detrás copias más lentas y pequeñas: eso dibuja la estela
+  const chispaLarga = (o, vx, vy, vz, tam, vida) => { for (let k = 0; k < COLA; k++) { const q = 1 - k * 0.055; grano({ ...o, vx: vx * q, vy: vy * q, vz: vz * q, tam: tam * (1 - k * 0.15), vida: vida * (1 - k * 0.06), fuerza: (o.fuerza || 1) * (1 - k * 0.17) }); } };
+  // las letras van por delante de todo y a lo ancho de la pantalla entera (al final ya no hay paneles)
+  const alEscrito = (d) => { const p = alCielo((d * W - libre.x) / libre.w, 0.02 + ladoLetra() / 2 / libre.h, D.bd * 0.1), q = alCielo((d * W - libre.x + ladoLetra()) / libre.w, 0.1, D.bd * 0.1), o = alCielo((d * W - libre.x) / libre.w, 0.1, D.bd * 0.1); return { ...p, l: q.x - o.x }; };
+  const ladoLetra = () => Math.min(W * 0.3, libre.h * 0.34, 210);
+  const lanzar = (letra, donde) => {
+    const p = letra ? alEscrito(donde) : alCielo(...(donde || [0.08 + az() * 0.84, 0.03 + az() * 0.2])), t = 0.5, alto = D.u * 1.3;
+    for (let k = 0; k < 9; k++) grano({ x: p.x, y: p.y - alto - k * 0.05 * D.u, z: p.z, vy: alto / t, roce: 0, tam: D.u * (0.075 - k * 0.006), vida: t, v: 0.8, b: 0.45, fuerza: 1.2 - k * 0.12 });
+    cohetes.push({ t, p, letra });
+  };
+  const reventar = ({ p, letra }) => {
+    const c = COL[Math.floor(az() * COL.length)], f = D.u * (1.7 + az() * 0.7), giro = az() * 3;
+    grano({ ...p, tam: D.u * 2, vida: 0.24, r: c[0], v: c[1], b: c[2], fuerza: 0.9 });
     vista.alPasar({ tipo: "cohete" });
+    if (letra) { // el carácter se abre desde el centro y se queda colgado en el cielo
+      const { l } = p;
+      for (const [x, y] of trazos(letra)) grano({ ...p, vx: x * l * 4.2, vy: y * l * 4.2, roce: 4.2, tam: l * 0.075, vida: 2.8 + az() * 0.5, r: 1, v: 0.6 + az() * 0.2, b: 0.16, fuerza: ladoLetra() > 150 ? 1.25 : 0.8 });
+      return;
+    }
+    const tipo = Math.floor(az() * 3), n = tipo === 2 ? 46 : 58;
+    for (let i = 0; i < n; i++) {
+      const b = tipo === 1 ? (i / n) * 6.283 : az() * 6.283, h = tipo === 1 ? 0 : 1 - (2 * (i + 0.5)) / n, q = Math.sqrt(1 - h * h), s = f * (0.94 + az() * 0.12);
+      let x = Math.cos(b) * q * s, y = h * s, z = Math.sin(b) * q * s;
+      if (tipo === 1) { const e = Math.sin(giro) * 0.5; y = z * 0.8 + x * e; z *= 0.5; } // anillo inclinado
+      const w = tipo === 2; // sauce: oro que cae despacio
+      const o = { ...p, r: w ? 1 : c[0], v: w ? 0.7 : c[1], b: w ? 0.28 : c[2], g: w ? 1.1 : 0.7, roce: w ? 1.15 : 1.5, fuerza: 1.5 };
+      chispaLarga(o, x, y, z, D.u * 0.06, (w ? 1.7 : 1.15) + az() * 0.4);
+    }
+    if (tipo === 1) for (let i = 0; i < 26; i++) { const b = az() * 6.283, s = f * 0.4 * az(); grano({ ...p, vx: Math.cos(b) * s, vy: Math.sin(b) * s, roce: 1.4, g: 0.6, tam: D.u * 0.08, vida: 0.9 + az() * 0.5, r: 1, v: 0.95, b: 0.8, fuerza: 1.4 }); }
+  };
+  // lo que flota en el aire de cada mundo: [por segundo, sale de…, datos]
+  let aire = 0;
+  const CLIMA = {
+    luciernagas: [9, () => ({ y: 0.1 + az() * D.u, vy: 0.08, aleteo: 1.1, tam: 0.07 + az() * 0.07, vida: 3 + az() * 2, r: 0.75, v: 1, b: 0.3, fuerza: 1.1 })],
+    brasas: [13, () => ({ y: -0.4, vy: 0.7 + az() * 0.7, aleteo: 0.9, tam: 0.05 + az() * 0.07, vida: 2.5 + az() * 2, r: 1, v: 0.45 + az() * 0.3, b: 0.12, fuerza: 1.1 })],
+    petalos: [11, () => ({ y: D.u * 1.5, vy: -0.55 - az() * 0.35, vx: 0.35, aleteo: 1.5, tam: 0.1 + az() * 0.08, vida: 5, r: 1, v: 0.6, b: 0.74, tapa: 0.95, fuerza: 0.95 })],
+    nieve: [18, () => ({ y: D.u * 1.5, vy: -0.45 - az() * 0.3, vx: 0.1, aleteo: 0.8, tam: 0.06 + az() * 0.07, vida: 6, r: 0.95, v: 0.97, b: 1, tapa: 0.8, fuerza: 0.9 })],
+    hojas: [8, () => ({ y: D.u * 1.5, vy: -0.6 - az() * 0.35, vx: -0.4, aleteo: 1.9, tam: 0.1 + az() * 0.09, vida: 5, r: 1, v: 0.5 + az() * 0.25, b: 0.12, tapa: 0.95, fuerza: 0.95 })],
+    destellos: [10, () => ({ y: az() * D.u * 1.2, vy: 0.12, aleteo: 0.6, tam: 0.06 + az() * 0.12, vida: 1.6 + az() * 1.6, r: 1, v: 0.9, b: 0.6, fuerza: 1 })],
+  };
+  const soplar = (dt) => {
+    const [ritmo, hacer] = CLIMA[api.mundo?.clima] || []; if (!ritmo) return;
+    for (aire += dt * ritmo; aire >= 1; aire--) grano({ x: (az() - 0.5) * Math.max(D.bw, D.u * 2.6) * 1.5, z: az() < 0.8 ? -D.bd / 2 - az() * D.u : (az() - 0.5) * D.bd, roce: 0, ...hacer() });
   };
   const saltar = (x, z, f, alcance, menos) => {
     if (quieto) return;
@@ -333,8 +393,8 @@ export default async function crear(vista) {
     },
     /** El hueco ha cambiado de tamaño pero la disposición es la misma: solo se mueve la cámara */
     ajustar(m) { libre = m.libre; encuadrar(); repartirAlto(); vista.motor.pedir(); },
-    cuadro(url, piezas, zona) {
-      api.piezas = piezas; api.zona = zona; if (D && base) encuadrar();
+    cuadro(url, piezas, elMundo) {
+      api.piezas = piezas; api.mundo = elMundo; api.pedido = url; if (D && cuerpos) ponerBaraja(); if (D && base) encuadrar();
       p.uCuadro.value = color0;
       const pedido = (api.pedido = url);
       texturas.load(url, (t) => { if (vista.muerta || api.pedido !== pedido) return t.dispose(); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; if (p.uCuadro.value !== color0) p.uCuadro.value.dispose(); p.uCuadro.value = t; vista.repintar(); });
@@ -369,7 +429,7 @@ export default async function crear(vista) {
     revelar() {
       const n = D.cols * D.filas, o = pares.at(-1)?.a || { hx: 0, hz: 0 };
       for (let i = 0; i < n; i++) { const [x, z] = casa(i); objetivo[i] = 1; retraso[i] = quieto ? 0 : Math.hypot(x - o.hx, z - o.hz) * 0.05; }
-      metaVida = 1; vidaFinal = true; metaCalor = 1; revela = 0; mundo.dia(0.45); mundo.fiesta(quieto); if (!quieto) for (let i = 0; i < 15; i++) cohetes.push(0.5 + i * 0.36); alFin = quieto ? 1 : 0;
+      metaVida = 1; vidaFinal = true; metaCalor = 1; revela = 0; mundo.dia(0.45); mundo.fiesta(quieto); if (!quieto) { for (let i = 0; i < 13; i++) cohetes.push({ t: 0.3 + i * 0.42 }); cohetes.push({ t: 1.5, letra: "真", donde: 0.23 }, { t: 1.85, letra: "棒", donde: 0.77 }); } alFin = quieto ? 1 : 0;
       figuras.irse(); teatro.abrir({ bw: D.bw, bd: D.bd, suelo: SUELO, quieto }); encuadrar();
       lanzarOnda(0, 0, 1.3); vista.motor.pedir();
     },
@@ -460,7 +520,7 @@ export default async function crear(vista) {
           lanzarOnda(q3.x, q3.z - 0.6, 0.9 + par.racha * 0.12); saltar(q3.x, q3.z - 0.6, 1.5 + Math.min(1.6, par.racha * 0.3), 9);
           golpeLuz.position.copy(q3); golpeLuz.intensity = 16 + par.racha * 3; cam.sac = Math.min(1, 0.5 + par.racha * 0.1);
           if (par.ultima) { lento = 0.3; lentoT = 0.34; }
-          cam.zoom.v -= 1.1; if (par.racha >= 3) for (let i = 0; i < Math.min(3, par.racha - 2); i++) cohetes.push(0.1 + i * 0.28);
+          cam.zoom.v -= 1.1; if (par.racha >= 3) for (let i = 0; i < Math.min(3, par.racha - 2); i++) cohetes.push({ t: 0.1 + i * 0.28 });
         }
       }
       if (par.fase === "unida") {
@@ -501,6 +561,7 @@ export default async function crear(vista) {
   };
 
   const M = new Group();
+  let dtAhora = 0;
   const posar = () => {
     let n = 0, na = 0;
     for (const c of cartas) {
@@ -510,7 +571,7 @@ export default async function crear(vista) {
       M.rotation.set(c.incl.x + c.hov.x * 0.13, c.ry.x + c.tuerce * (c.modo === "casa" ? 1 : 0), c.giro.x + c.lado.x + tem * 0.9);
       M.scale.setScalar(c.esc.x); M.updateMatrixWorld();
       cuerpos.setMatrixAt(n, M.matrixWorld); dorsos.setMatrixAt(n++, M.matrixWorld);
-      if (c.cara) { c.cara.position.copy(M.position); c.cara.rotation.copy(M.rotation); c.cara.scale.copy(M.scale); c.cara.visible = Math.cos(c.giro.x) < 0.5; c.cara.material.emissiveIntensity = 0.1 + Math.max(0, c.luz.x) * 0.14; }
+      if (c.cara) { c.cara.position.copy(M.position); c.cara.rotation.copy(M.rotation); c.cara.scale.copy(M.scale); c.cara.visible = Math.cos(c.giro.x) < 0.5; c.cara.material.emissiveIntensity = 0.1 + Math.max(0, c.luz.x) * 0.16; if (c.rev.value < 1 && Math.cos(c.giro.x) < -0.1) { c.rev.value = Math.min(1, c.rev.value + dtAhora / 0.6); vista.motor.pedir(); } }
       if (c.luz.x > 0.02 && auras[na]) { const h = auras[na++]; h.visible = true; h.position.copy(M.position); h.rotation.copy(M.rotation); h.scale.copy(M.scale); h.material.opacity = Math.min(1, c.luz.x) * 0.55; h.material.color.copy(c.tono); }
     }
     for (; na < auras.length; na++) auras[na].visible = false;
@@ -545,9 +606,10 @@ export default async function crear(vista) {
       for (const q of [...pares]) vivo = moverPar(q, h) || vivo;
     }
     if (vivo && !document.hidden) medirRitmo();
-    for (let i = cohetes.length - 1; i >= 0; i--) if ((cohetes[i] -= dt) <= 0) { cohetes.splice(i, 1); cohete(); }
+    for (let i = cohetes.length - 1; i >= 0; i--) if ((cohetes[i].t -= dt) <= 0) { const [c] = cohetes.splice(i, 1); if (c.p) reventar(c); else lanzar(c.letra, c.donde); }
+    if (!quieto && !api.pausa) soplar(dt);
     if (entrada > 0) { entrada = Math.max(0, entrada - dt / 2.4); vivo = true; }
-    mundo.paso(dt, u.uT.value, camara, quieto);
+    mundo.paso(dt, u.uT.value, camara, quieto); dtAhora = dt;
     // el color vuelve al cuadro
     if (mRayos.visible) { if (!pares.some((q) => q.fase === "unida")) alRayos.x -= dt * 4; mRayos.material.opacity = Math.max(0, alRayos.x) * 0.9; if (alRayos.x <= 0) { alRayos.x = 0; mRayos.visible = false; } vivo = true; }
     let cambia = false;
@@ -586,7 +648,7 @@ export default async function crear(vista) {
         g.vx *= q; g.vz *= q; g.vy = g.vy * q - g.g * dt;
         g.x += (g.vx + Math.sin(g.vida * 5 + k) * g.aleteo * 0.5) * dt; g.y += g.vy * dt; g.z += g.vz * dt; g.tam += g.crece * dt;
         const f = Math.max(0, Math.min(1, (g.vida / g.total) * 1.6)) * Math.min(1, (1 - g.vida / g.total) * 9 + 0.1) * g.fuerza;
-        pPos.set([g.x, g.y, g.z], k * 3); pCol.set([g.r * f, g.v * f, g.b * f, g.tapa * f], k * 4); pTam[k] = Math.max(0, g.tam); vivo = true;
+        const a = k * 3, b = k * 4; pPos[a] = g.x; pPos[a + 1] = g.y; pPos[a + 2] = g.z; pCol[b] = g.r * f; pCol[b + 1] = g.v * f; pCol[b + 2] = g.b * f; pCol[b + 3] = g.tapa * f; pTam[k] = Math.max(0, g.tam); vivo = true;
       } else pTam[k] = 0;
       k++;
     }
@@ -603,6 +665,6 @@ export default async function crear(vista) {
     redim() { W = vista.canvas.clientWidth; H = vista.canvas.clientHeight; vista.alPasar({ tipo: "tamano" }); },
     actualizar(_, primera) { if (primera) vista.alPasar({ tipo: "api", api }); },
     paso,
-    fuera() { fig.fuera(); figuras.fuera(); teatro.fuera(); mundo.fuera(); for (const m of matsDorso.values()) { for (const k of ["map", "normalMap", "roughnessMap"]) m[k]?.dispose(); m.dispose(); } u.uHojas.value.dispose(); mP.uniforms.uMapa.value.dispose(); mascara?.dispose(); color0.dispose(); if (p.uCuadro.value !== color0) p.uCuadro.value.dispose(); },
+    fuera() { fig.fuera(); figuras.fuera(); teatro.fuera(); mundo.fuera(); reverso?.fuera(); caras?.fuera(); u.uHojas.value.dispose(); mP.uniforms.uMapa.value.dispose(); mascara?.dispose(); color0.dispose(); if (p.uCuadro.value !== color0) p.uCuadro.value.dispose(); },
   };
 }

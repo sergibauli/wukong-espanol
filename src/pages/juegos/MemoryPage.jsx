@@ -14,9 +14,10 @@ import { puede3d } from "../../components/tres/index.jsx";
 import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { PantallaFinal, BotonFx, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
-import { cuadroDe, disponer, imagenCuadro } from "./memory/disposicion.js";
+import { baraja, cuadroDe, disponer, imagenCuadro, MUNDOS } from "./memory/disposicion.js";
 import { CartaPlana, DuoPlano } from "./memory/MesaPlana.jsx";
-import { son } from "./memory/sonidos.js";
+import { Racha, Rollo, TituloNivel } from "./memory/Rotulos.jsx";
+import { musica, son } from "./memory/sonidos.js";
 import "../../styles/v37-juegos-memory.css";
 
 const LienzoMesa = React.lazy(() => import("./memory/Mesa.jsx")); // si no se descarga, <Red> pasa a la mesa plana
@@ -52,7 +53,8 @@ const enCss = (ruta) => `url("${new URL(ruta, document.baseURI).href}")`;
 
 /** Paisaje al fondo: de noche al empezar, amanece con las parejas */
 function Paisaje({ cuadro, progreso }) {
-  const foto = { "--a": enCss(imagenCuadro(cuadro)), "--p": progreso };
+  const { noche, alba } = MUNDOS[cuadro.id];
+  const foto = { "--a": enCss(imagenCuadro(cuadro)), "--p": progreso, "--n1": noche[0], "--n2": noche[1], "--s1": alba[0], "--s2": alba[1] };
   return <div className="mm-paisaje" style={foto}><i /><i /></div>;
 }
 
@@ -163,6 +165,13 @@ export default function MemoryPage() {
   }, [enMarcha]);
 
   const cuantas = cartas.length / 2 || total;
+  // música: suena mientras se juega y crece con las parejas
+  React.useEffect(() => { musica.poner(parejas.size / cuantas, cuantas - parejas.size); }, [parejas, cuantas]);
+  React.useEffect(() => {
+    if (!enMarcha) return undefined;
+    musica.sonar(enPausa);
+    return () => musica.parar();
+  }, [enMarcha, mano]);
   const base = Math.max(1000 - pasos * 10 - segundos * 5, 100);
   const factor = 1 + (nivel - 1) * 0.5;
   const puntos = Math.floor((base + comboMax * 150) * factor);
@@ -190,7 +199,7 @@ export default function MemoryPage() {
 
   /* ---------- mesa 3D: medir el hueco, montar y colocar los botones ---------- */
   const nivelUnidad = CATALOGO.find((u) => u.numero === parametrosJuego().numero)?.nivel || "A1";
-  const cuadro = cuadroDe(nivelUnidad, nivel), paisaje = cuadroDe(nivelUnidad, 1);
+  const cuadro = cuadroDe(nivelUnidad, nivel);
   const estadoRef = React.useRef(null);
   estadoRef.current = { cartas, abiertas, parejas, mano };
   const medir = React.useCallback(() => {
@@ -222,8 +231,10 @@ export default function MemoryPage() {
   }, [pantalla, medir]);
   const cuadroVertical = D ? D.bw / D.bd < 0.95 : false;
   const urlCuadro = imagenCuadro(cuadro, cuadroVertical);
+  const templo = MUNDOS[cuadro.id].piezas[0][0], tonos = baraja(templo);
+  const deBaraja = { "--laca": `rgb(${tonos.laca})`, "--luz": `rgb(${tonos.luz})`, "--templo": enCss(`./juegos/memory/pieza-${templo}.webp`) };
   const pintarRef = React.useRef(null);
-  pintarRef.current = () => { api.current?.cuadro(urlCuadro, cuadro.piezas, nivelUnidad); api.current?.luz(cuadro.luz); };
+  pintarRef.current = () => { api.current?.cuadro(urlCuadro, cuadro.piezas, MUNDOS[cuadro.id]); api.current?.luz(cuadro.luz); };
   React.useEffect(() => pintarRef.current(), [urlCuadro]);
   React.useEffect(() => { api.current?.tiempo(segundos / meta, enMarcha); }, [segundos, meta, enMarcha, mano]);
   const guardar = React.useCallback((pareja) => {
@@ -355,11 +366,11 @@ export default function MemoryPage() {
       acciones={[{ icono: <RotateCcwIcon size={20} />, es: "Repartir de nuevo", zh: "重新发牌", onClick: () => (playClick(), repartir(palabras, tamano, 1)) }]}
       className={`mm${plana ? " is-plana" : ""}${despierto ? " is-despierto" : ""}${combo >= 3 ? " is-racha" : ""}`}
       fondo={<>
-        <Paisaje cuadro={paisaje} progreso={parejas.size / cuantas} />
+        <Paisaje cuadro={cuadro} progreso={parejas.size / cuantas} />
         {!plana && <Red onFallo={sinLienzo}><React.Suspense fallback={null}><LienzoMesa quieto={sinMovimiento()} onAviso={alAvisar} onFallo={sinLienzo} /></React.Suspense></Red>}
       </>}
     >
-      <div className="mm-campo">
+      <div className="mm-campo" style={deBaraja}>
         <div className="mm-ajustes" role="group" aria-label="Tamaño · 难度">
           <strong>Nivel {nivel} <span>第 {nivel} 关</span></strong>
           <div>
@@ -404,15 +415,12 @@ export default function MemoryPage() {
         <p className="mm-voz" role="status" aria-live="polite">{aviso}</p>
       </div>
 
-      {grito && !despierto && (
-        <div className="mm-grito" key={grito.id} aria-hidden="true" translate="no" onAnimationEnd={(e) => e.target === e.currentTarget && setGrito(null)}>
-          <b>¡Racha ×{grito.n}!</b> <span>{grito.n} 连击</span>
-        </div>
-      )}
+      {grito && !despierto && <Racha key={grito.id} n={grito.n} onFin={() => setGrito(null)} />}
+      {(plana ? D : sitios) && !pasos && !abiertas.length && <TituloNivel key={`t${mano}`} nivel={nivel} cuadro={cuadro} />}
       {((grito && grito.n % 3 === 0) || despierto) && <div className="mm-vuelo" key={despierto ? "fin" : `v${grito.id}`} aria-hidden="true"><img src="./theme/hondo/mono-nube.webp" alt="" /><img src="./juegos/memory/mono-vuela.webp" alt="" /></div>}
       {despierto && !final && (
         <button type="button" className="mm-despierto" autoFocus onClick={() => setFinal(resultadoRef.current)}>
-          <span><small>¡El cuadro ha despertado! 画卷苏醒了！</small><b>{cuadro.es}</b><i translate="no">{cuadro.zh}</i><em>Ver resultado · 查看成绩 <ChevronRightIcon size={18} aria-hidden="true" /></em></span>
+          <Rollo cuadro={cuadro} />
         </button>
       )}
 

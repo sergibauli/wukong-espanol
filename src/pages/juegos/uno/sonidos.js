@@ -36,6 +36,8 @@ export const sonar = {
   robar: () => { aire(0.2, 0.13, 2200, 5200); nota(300, 0.06, 0.05, { a: 180, tipo: "triangle", en: 0.38 }); },
   caer: (color, fuerte) => { nota(150, 0.18, fuerte ? 0.4 : 0.26, { a: 52 }); aire(0.07, 0.16, 1400, 500, { ataque: 0.003 }); MUNDO[color]?.(); },
   castigo: (n) => { for (let i = 0; i < n; i++) { const en = 0.44 + i * 0.15; aire(0.16, 0.12, 1500, 4200, { en }); nota(210 - i * 12, 0.12, 0.14, { a: 90, tipo: "triangle", en: en + 0.1 }); } },
+  // El dragón: ruge hondo al salir, ruge su vuelo y cae
+  dragon: () => { nota(92, 1.1, 0.2, { a: 48, tipo: "sawtooth" }); nota(139, 0.9, 0.08, { a: 70, tipo: "sawtooth", en: 0.05 }); aire(1.5, 0.2, 160, 1300, { q: 0.7, ataque: 0.5 }); nota(70, 0.5, 0.42, { a: 34, en: 1.5 }); },
   sello: () => { nota(196, 0.5, 0.16, { a: 98, tipo: "triangle" }); aire(0.12, 0.16, 3000, 900, { ataque: 0.003 }); },
   giro: () => { aire(0.42, 0.13, 500, 3000); aire(0.42, 0.12, 3000, 500, { en: 0.3 }); },
   uno: () => [[131, 0.2], [196, 0.13], [277, 0.09], [392, 0.07], [587, 0.04]].forEach(([f, v]) => nota(f, 1.9, v, { a: f * 0.985 })),
