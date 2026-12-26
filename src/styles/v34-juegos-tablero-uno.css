@@ -24,7 +24,7 @@
 
 .jt34-uno-placa { position: absolute; z-index: 2; box-sizing: border-box; pointer-events: none; }
 .jt34-uno-placa p { margin: 0; }
-.jt34-uno-placa > p:first-child { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: #fff3d6; text-shadow: 0 1px 3px #2a070d, 0 0 8px #2a070d; white-space: nowrap; }
+.jt34-uno-placa > p:first-child { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; color: #fff3d6; white-space: nowrap; width: max-content; box-sizing: border-box; padding: 3px 4px 3px 12px; border-radius: 10px; background: rgba(42, 7, 13, .78); }
 .jt34-uno-placa > p:first-child span { font-weight: 500; }
 .jt34-uno-placa em { display: inline-grid; place-items: center; min-width: 26px; height: 30px; padding: 0 3px; box-sizing: border-box; margin-left: 4px; border-radius: 5px; font: 800 16px/1 var(--jt-letra); color: #ffe9b8; text-shadow: none;
   background: #a01129; box-shadow: 0 0 0 2px #f7ead0, 3px 2px 0 1px rgba(20, 3, 7, .5); font-variant-numeric: tabular-nums; }

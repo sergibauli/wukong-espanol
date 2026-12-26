@@ -59,7 +59,7 @@ export class Dragon {
     // Punto del lomo a distancia d de la cabeza. `vuelta`: 1 = cresta a la izquierda de la marcha, −1 = a la derecha; en los
     // giros pasa de una a otra rodando sobre sí mismo, y la cresta queda siempre hacia arriba
     const nudo = (d) => {
-      const s = s0 - d, a = this.en(s - 4), b = this.en(s + 4), q = this.en(s);
+      const s = s0 - d, a = this.en(s - base * 0.3), b = this.en(s + base * 0.3), q = this.en(s);
       let dx = b[0] - a[0], dy = b[1] - a[1];
       const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
       const nx = dy, ny = -dx, onda = Math.sin(d * 1.55 / base - t * 7.5) * base * 0.13 * Math.min(1, d / (base * 2)) * q[3], c = d / cuerpo;
