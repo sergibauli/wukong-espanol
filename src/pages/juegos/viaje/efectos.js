@@ -44,12 +44,6 @@ const DIBUJOS = {
   vapor: () => lienzo(320, 220, (x) => { for (const [a, b, r, c] of [[160, 128, 92, "214,200,226"], [92, 132, 72, "226,212,232"], [228, 134, 72, "222,206,228"], [124, 92, 68, "255,250,244"], [196, 88, 64, "255,252,248"], [160, 72, 52, "255,255,255"]]) { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${c},.95)`); g.addColorStop(0.55, `rgba(${c},.6)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(0, 0, 320, 220); } }),
   arco: () => lienzo(4, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); [["#ff5a5a", 0], ["#ffa53c", 0.17], ["#ffe45c", 0.36], ["#6fe08a", 0.55], ["#5cc3ff", 0.75], ["#a98bff", 1]].forEach(([c, q]) => g.addColorStop(0.06 + q * 0.88, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
   cinta: () => lienzo(4, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); [["rgba(255,214,110,0)", 0], ["rgba(255,226,140,.9)", 0.4], ["rgba(255,255,240,1)", 0.5], ["rgba(255,226,140,.9)", 0.6], ["rgba(255,214,110,0)", 1]].forEach(([c, q]) => g.addColorStop(q, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
-  espiral: () => lienzo(256, 256, (x, w) => { x.translate(w / 2, w / 2); x.lineCap = "round"; for (const s of [0, Math.PI]) for (let i = 0; i < 120; i++) { const a = s + i * 0.085, r = 6 + i * 0.94, b = a + 0.085, q = r + 0.94; x.strokeStyle = `rgba(255,255,255,${1 - (i / 120) ** 3})`; x.lineWidth = 9 - i * 0.05; x.beginPath(); x.moveTo(Math.cos(a) * r, Math.sin(a) * r); x.lineTo(Math.cos(b) * q, Math.sin(b) * q); x.stroke(); } }),
-  /** Nubarrón del demonio: solo se le ven los ojos. */
-  demonio: () => lienzo(512, 320, (x) => {
-    for (const [a, b, r] of [[256, 150, 130], [150, 180, 100], [362, 180, 100], [76, 208, 66], [440, 208, 66], [205, 96, 82], [312, 92, 84], [256, 226, 92]]) { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, "rgba(38,20,66,.95)"); g.addColorStop(0.6, "rgba(48,28,84,.72)"); g.addColorStop(1, "rgba(70,46,120,0)"); x.fillStyle = g; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }
-    for (const s of [-1, 1]) { x.save(); x.translate(256 + s * 62, 158); x.scale(s, 1); x.shadowColor = "#ff3b1e"; x.shadowBlur = 34; const g = x.createLinearGradient(0, -20, 0, 20); g.addColorStop(0, "#ffdf6a"); g.addColorStop(1, "#ff4a1c"); x.fillStyle = g; for (let k = 0; k < 2; k++) { x.beginPath(); x.moveTo(-34, 14); x.quadraticCurveTo(0, -14, 46, -26); x.quadraticCurveTo(34, 16, 2, 22); x.quadraticCurveTo(-18, 24, -34, 14); x.fill(); } x.shadowBlur = 0; x.fillStyle = "#3a0710"; x.beginPath(); x.ellipse(5, 2, 5, 15, 0.2, 0, 7); x.fill(); x.restore(); }
-  }),
 };
 
 export const luz = (map, color, op = 1) => new SpriteMaterial({ map, color, transparent: true, opacity: op, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
@@ -152,18 +146,6 @@ export function chapuzon(m, s) {
   [0, 160, 320].forEach((d) => setTimeout(() => !m.mesa.muerta && m.onda(s, "#8fd0ff", true), d));
 }
 
-/** 迷宫: una espiral de oro gira en el suelo y la niebla cierra el paso. */
-export function laberinto(m, s) {
-  if (m.quieto) return;
-  const q = sitio(s), c = P(q.fi, q.r, q.y + 0.16, new Vector3()), o = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: tex(m, "espiral"), color: "#ffd766", transparent: true, opacity: 0, side: DoubleSide, depthWrite: false, blending: AdditiveBlending, toneMapped: false })); o.rotation.x = -Math.PI / 2; o.position.copy(c); m.mesa.mundo.add(o);
-  const l = Array.from({ length: 12 }, (_, i) => { const n = sprite(m, pinta(m.tNube, 0), c, 1.3, 0.8); n.userData = { a: (i / 12) * TAU, r: azar(0.9, 1.5), y: azar(0, 0.55) }; return n; });
-  m.mesa.paso(2300, (t) => {
-    const op = Math.min(1, t * 4) * (1 - suave(lim((t - 0.7) / 0.3))); o.rotation.z = -t * 8; o.scale.setScalar(1 + sube(lim(t * 2.4)) * 2); o.material.opacity = op;
-    for (const n of l) { const u = n.userData, a = u.a + t * 3.4; n.position.set(c.x + Math.cos(a) * u.r, c.y + u.y, c.z + Math.sin(a) * u.r); n.material.opacity = op * 0.8; }
-    if (t >= 1) { quitar(o); l.forEach(quitar); }
-  });
-}
-
 /** Rayo quebrado que cae sobre una casilla. */
 export function rayo(m, s) {
   if (m.quieto) return;
@@ -174,15 +156,6 @@ export function rayo(m, s) {
   const l = [tira(0.26, "#8a6bff", 0.45), tira(0.12, "#c9b8ff", 0.8), tira(0.05, "#ffffff", 1)], b = sprite(m, luz(m.tHalo, "#d8ccff"), fin, 5);
   m.mesa.paso(480, (t) => { const v = t < 0.12 ? 1 : t < 0.2 ? 0.35 : 1 - (t - 0.2) / 0.8; for (const [o, op] of l) o.material.opacity = op * v; b.material.opacity = v; if (t >= 1) { l.forEach(([o]) => quitar(o)); quitar(b); } });
   m.onda(s, "#c9b8ff", true);
-}
-
-/** 妖风: el nubarrón del demonio asoma detrás de la casilla. Devuelve cómo despedirlo. */
-export function demonio(m, s) {
-  if (m.quieto) return () => {};
-  const q = sitio(s), o = sprite(m, pinta(tex(m, "demonio"), 0), P(q.fi, q.r, q.y + 3, new Vector3()), 1); o.renderOrder = 2; o.material.depthTest = false; anochecer(m, 1, 420);
-  const poner = (k) => { const { cam } = ejes(m); P(q.fi, q.r, q.y + 3.05 + (1 - k) * 1.6, o.position).addScaledVector(cam, -0.3); o.material.opacity = k * 0.96; o.scale.set(5.4 * (0.7 + 0.3 * k), 3.4 * (0.7 + 0.3 * k), 1); };
-  m.mesa.paso(700, (t) => poner(suave(t)));
-  return () => { anochecer(m, 0, 700); m.mesa.paso(520, (t) => { poner(1 - suave(t)); if (t >= 1) quitar(o); }); };
 }
 
 /** Golpe contra el suelo al adelantar: estrella, ondas, polvo y chispas. */

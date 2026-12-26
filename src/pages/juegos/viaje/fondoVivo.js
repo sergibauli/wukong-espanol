@@ -1,6 +1,6 @@
 // v43 · Viaje del Rey Mono · el cielo de detrás: un panorama por mundo (cielo-1…4.webp, pintados por el dueño de la app, en bucle) que gira
 // con la torre y se funde con el siguiente al subir. Encima, en vivo y a menos resolución (`lienzo`, con su transparencia): bancos de nubes,
-// estrellas, fugaces, farolillos y tormenta. Las islas (lejania.js) toman de aquí la paleta y los bancos de nubes (`capas`).
+// estrellas, fugaces y tormenta. Las islas (lejania.js) toman de aquí la paleta y los bancos de nubes (`capas`).
 import { Lejania } from "./lejania.js";
 import { Color, DataTexture, LinearFilter, Mesh, OrthographicCamera, LinearMipmapLinearFilter, PlaneGeometry, RedFormat, RepeatWrapping, ShaderMaterial, TextureLoader, Vector2, Vector3, Vector4, WebGLRenderTarget } from "three";
 
@@ -49,8 +49,6 @@ void main(){
   // Tormenta: nubarrones que cierran el cielo
   if (mal > .01) { vec2 h = vec2(p.x * 1.5 - fi * .5 + t * .012, p.y * 6.5); h.x += fbm(h * .8) * .9; capaDe(vec3(.16, .11, .27) + fbm(h * 1.6 + t * .1) * .24, mal * smoothstep(.30, .62, fbm(h * .7 + t * .05)) * .85); }
   for (int k = 0; k < 4; k++) { vec2 q = capa(k, v); capaDe(colorNube(k, q.x), q.y * (k < 2 ? .22 + .4 * mal : .8)); }
-  // De noche, farolillos que suben a lo lejos
-  if (noche > .01) for (float k = 0.; k < 14.; k++) { float h = az(k + 3.), s = fract(az(k * 3.7) + t * (.010 + .012 * h)); vec2 o = vec2(mod(az(k * 1.9) * 2.4 + -fi * (.5 + .5 * h) + sin(t * .3 + k) * .02, 2.4) - 1.2, hor - .30 + s * 1.1), d = p - o; d.y *= .8; float r = .0045 + .006 * h, l = length(d); if (l < .09) c.rgb += vec3(1., .52, .16) * (smoothstep(r, r * .55, l) * 1.1 + exp(-l * 60.) * .28) * noche * smoothstep(0., .12, s) * smoothstep(1., .7, s) * (.85 + .15 * sin(t * 4. + k * 5.)); }
   c.rgb += chispa * (.35 + .65 * smoothstep(-.3, .5, y));
   gl_FragColor = c;
 }`;

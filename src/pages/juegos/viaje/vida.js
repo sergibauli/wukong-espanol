@@ -1,7 +1,6 @@
 // v37 · Viaje del Rey Mono · lo que hace que la montaña esté viva: pétalos, hojas y luciérnagas en el aire, grullas, luces que se
 // encienden al anochecer, fuegos artificiales y los gestos de los personajes. Con «menos movimiento» nada de esto se mueve.
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, DynamicDrawUsage, Mesh, MeshBasicMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from "three";
-import { tex } from "./efectos.js";
 import { Fuegos } from "./fuegos.js";
 import { Grullas } from "./grullas.js";
 import { P, TAU } from "./montanaForma.js";
@@ -95,16 +94,12 @@ export class Vida {
   fiesta(ms = 40000) {
     if (this.m.quieto) return;
     this.fuegos ||= new Fuegos(this.m); this.fuegos.empezar(ms); this.hasta = this.m.t + ms / 1000;
-    this.deseos ||= new Lote(this.m.mesa.mundo, tex(this.m, "farol"), this.m.movil ? 26 : 44); this.deseos.o.visible = true; this.suben = Array.from({ length: this.deseos.n }, () => ({ a: azar(0, TAU), R: azar(5.4, 10.5), y: azar(-7, 0), v: azar(0.55, 1.05), e: azar(0.45, 0.95), f: azar(0, 6) }));
   }
   artificio(dt, d, cam, T, caja) {
     const t = this.m.t; this.fuegosVivos = this.fuegos.latir(dt, d, cam, T, caja);
-    // Farolillos de los deseos: suben alrededor de la montaña y se pierden arriba
-    const D = this.deseos, op = lim((this.hasta - t) / 2.5); D.o.visible = op > 0;
-    if (D.o.visible) { this.suben.forEach((h, i) => { h.y += h.v * dt; if (h.y > caja * 1.5) h.y = -caja; h.a += dt * 0.03; const v = P(h.a, h.R + Math.sin(t * 0.6 + h.f) * 0.2, T.y + h.y); D.poner(i, v.x, v.y, v.z, d, h.e * 0.8, h.e, Math.sin(t * 0.9 + h.f) * 0.1, BLANCO, op * lim((h.y + caja) * 0.8)); }); D.listo(); }
   }
-  callar() { this.hasta = 0; this.fuegosVivos = false; this.fuegos?.callar(); if (this.deseos) this.deseos.o.visible = false; }
-  soltar() { this.muerta = true; if (this.deseos) { this.deseos.o.material.map = null; this.deseos.soltar(); } for (const l of [this.hojas, this.motas, this.ave, this.fuegos]) l?.soltar(); }
+  callar() { this.hasta = 0; this.fuegosVivos = false; this.fuegos?.callar(); }
+  soltar() { this.muerta = true; for (const l of [this.hojas, this.motas, this.ave, this.fuegos]) l?.soltar(); }
 
   // ---------- personajes ----------
   /** Respiran siempre; además: salta (acierto), triste (fallo), baila (gana), abatido (pierde). */

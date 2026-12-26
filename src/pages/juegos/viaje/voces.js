@@ -79,6 +79,7 @@ export function golpeDado(que, k = 0) {
     else if (que === "choca" && !k) { onda("sine", [150, 42], t, 0.55, nudo(t, 0.55, 0.62, 0.003, 0.95)); aire(t, 0.35, 0.34, [2400, 180], 0.6, "lowpass"); [196, 311, 466, 622].forEach((f, i) => onda("sine", [f, f * 0.995], t, 1.5 - i * 0.2, nudo(t, 1.5 - i * 0.2, 0.09 / (1 + i * 0.5), 0.004, 0.99))); }
     else if (que === "choca") { madera(t, 380 - k * 40, 0.3); onda("sine", [130, 70], t, 0.13, nudo(t, 0.13, 0.32, 0.003, 0.95)); }
     else if (que === "punto") campana(t, nota(784, k), 0.13, 0.7);
+    else if (que === "agujero") { onda("sine", [240, 38], t, 1.5, nudo(t, 1.5, 0.4, 0.25, 0.8)); onda("sawtooth", [70, 34, 58], t, 1.6, nudo(t, 1.6, 0.05, 0.4, 0.8)); aire(t, 1.5, 0.26, [180, 1900], 1.2); [660, 990, 1320].forEach((f, i) => onda("sine", [f, f * 0.5], t + 0.15 + i * 0.12, 1.1, nudo(t + 0.15 + i * 0.12, 1.1, 0.05, 0.1, 0.9))); }
     else if (que === "grune") { [[70, 96, 52], [104, 140, 76]].forEach((f, i) => onda("sawtooth", f, t, 0.5, nudo(t, 0.5, 0.05 - i * 0.015, 0.25, 0.7))); aire(t, 0.45, 0.14, [300, 800], 1); }
     else if (que === "ruge") { [[62, 118, 44], [93, 171, 60], [41, 78, 30]].forEach((f, i) => onda("sawtooth", f, t, 1.15, nudo(t, 1.15, 0.075 - i * 0.015, 0.22, 0.75))); aire(t, 1.1, 0.3, [260, 950], 1.1); aire(t + 0.12, 0.9, 0.16, [1500, 420], 0.8); }
     else if (que === "seis") [0, 2, 4, 5, 7].forEach((n, i) => campana(t + i * 0.06, nota(784, n), 0.13, 1.4));

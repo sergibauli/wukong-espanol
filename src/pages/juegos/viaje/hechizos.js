@@ -1,4 +1,4 @@
-// v41 · Viaje del Rey Mono: efectos de las casillas que miran al rival (reto 战, hechizo 定, espejo 换) y del cofre 宝.
+// v41 · Viaje del Rey Mono: efectos de las casillas que miran al rival (reto 战, hechizo 定) y del cofre 宝.
 import { Sprite, Vector3 } from "three";
 import { textura } from "../tablero/materiales.js";
 import { P, TAU, sitio } from "./montanaForma.js";
@@ -48,19 +48,6 @@ export async function cofre(m, i, letra) {
     const e = 0.95 * a * (1 - s * 0.75); o.scale.set(e * Math.max(0.06, Math.abs(Math.cos((1 - a) * 8))), e, 1); o.material.opacity = Math.min(1, t * 8) * (1 - s ** 3); h.scale.setScalar(2.6 * a); h.material.opacity = 0.6 * (1 - s);
   });
   quita(o); quita(h);
-}
-/** 换: dos remolinos de jade se tragan a los dos y cada uno sale en el sitio del otro. */
-export async function cambiar(m, i, k) {
-  const a = m.fichas[i], b = m.fichas[k]; if (!a || !b) return; const [sa, sb] = [a.s, b.s], canje = () => { a.s = sb; b.s = sa; };
-  if (m.quieto) { canje(); m.repartir(true); m.recolocar(); return; }
-  const anillos = [a, b].map((f) => { const o = pon(m, luz(tex(m, "rayos"), "#7ff0c8", 0), 5); o.userData = { p: f.g.position.clone().setY(f.g.position.y + 0.9) }; return o; });
-  const gira = (ms, entra) => m.mesa.paso(ms, (t) => {
-    const e = entra ? suave(t) : 1 - suave(t); for (const f of [a, b]) { f.figura.scale.setScalar(Math.max(0.01, e)); f.giro = (1 - e) * TAU * 1.5; }
-    for (const o of anillos) { o.position.copy(o.userData.p); o.scale.setScalar(1.2 + (1 - e) * 2.6); o.material.rotation -= 0.09; o.material.opacity = 0.95 * Math.sin(Math.PI * (entra ? 0.5 + t / 2 : t / 2)); }
-  });
-  await gira(760, false); canje(); m.repartir(true); m.recolocar(); m.fondo.fogonazo("#7ff0c8", 0.3); await m.mesa.paso(520, () => {});
-  for (const s of [sa, sb]) { m.onda(s, "#7ff0c8", true); polvareda(m, s, 8, 0.7); } await gira(620, true);
-  for (const f of [a, b]) { f.giro = 0; f.figura.scale.setScalar(1); } anillos.forEach(quita); m.mesa.pedir();
 }
 /** 战: redoble; dos ráfagas, roja y azul, chocan sobre la casilla. */
 export async function retar(m, s) {

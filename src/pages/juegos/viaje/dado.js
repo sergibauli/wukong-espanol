@@ -77,7 +77,7 @@ const DRAGON = /* glsl */ `uniform sampler2D mapa, vela; uniform float t, forma,
   c += vec3(1., .75, .32) * exp(-pow(distance((v - vec2(.505, .441)) * vec2(1., 1.536), vec2(0.)) / .2, 2.)) * (.10 + .10 * sin(t * 6.));
   gl_FragColor = vec4(c * a * ver + vec3(1., .72, .28) * filo * a * 1.5, a * ver); }`;
 
-// Lo común a las otras dos láminas del dragón: color, tono del rival y formarse o deshacerse en polvo de oro según `orden` (0 primero, 1 último)
+// La lámina de la cabeza: color, tono del rival y formarse o deshacerse en polvo de oro según `orden` (0 primero, 1 último)
 const LAMINA = /* glsl */ `vec4 lamina(vec4 m, float orden, float forma, float tono, float t, vec2 v){ vec3 c = pow(m.rgb, vec3(1.55)) * 1.18; float verde = smoothstep(.0, .22, (c.g - c.r) / max(c.g, .04));
   c = mix(c, vec3(c.g * 1.25, c.r * .55, c.b * .35), verde * tono); float n = vn(v * vec2(60., 60.)) * .5 + vn(v * vec2(150., 150.) + t) * .5, d = forma * 1.16 - .08 - orden * .55 - n * .45, ver = smoothstep(.0, .035, d), filo = smoothstep(.12, .02, d) * smoothstep(-.03, .02, d) * step(forma, .995);
   c += vec3(1., .80, .38) * pow(.5 + .5 * sin(v.x * 9. - v.y * 5. + t * 4.), 12.) * dot(c, vec3(.3, .6, .1)) * .6; return vec4(c * m.a * ver + vec3(1., .72, .28) * filo * m.a * 1.5, m.a * ver); }`;
@@ -86,20 +86,6 @@ const V_CABEZA = /* glsl */ `varying vec2 v; uniform float t, ruge; void main(){
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0., 1.); }`;
 const CABEZA = /* glsl */ `uniform sampler2D mapa; uniform float t, forma, ruge, tono; ${LAMINA} void main(){ vec4 c = lamina(texture2D(mapa, v), 1. - distance(v, vec2(.5, .3)) * .9, forma, tono, t, v);
   float ojo = exp(-pow(distance(v, vec2(.485, .552)) / .05, 2.)) + exp(-pow(distance(v, vec2(.673, .55)) / .04, 2.)), boca = exp(-pow(distance(v * vec2(1., .8), vec2(.6, .264)) / .10, 2.)); c.rgb += (vec3(1., .78, .25) * ojo * (.3 + ruge) + vec3(1., .42, .10) * boca * ruge * (.55 + .25 * sin(t * 23.))) * c.a; gl_FragColor = c; }`;
-const V_VUELO = /* glsl */ `varying vec2 v; uniform float t, ruge; void main(){ v = uv; vec2 p = position.xy; float cuerpo = smoothstep(.12, .75, uv.x), pata = smoothstep(.30, .12, uv.y);
-  p.y += sin(uv.x * 8. - t * 5.2) * (.012 + .05 * cuerpo); p.x += cos(uv.x * 8. - t * 5.2) * .012 * cuerpo; p.x += pata * sin(t * 6. + uv.x * 5.) * .016; p.y -= smoothstep(.62, .50, uv.y) * smoothstep(.20, .08, uv.x) * smoothstep(.40, .55, uv.y) * ruge * .02; p.y += smoothstep(.72, .86, uv.y) * smoothstep(.3, .5, uv.x) * sin(uv.x * 20. - t * 8.) * .02;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0., 1.); }`;
-const VUELO = /* glsl */ `uniform sampler2D mapa; uniform float t, forma, tono; ${LAMINA} void main(){ vec4 c = lamina(texture2D(mapa, v), v.x, forma, tono, t, v); c.rgb += vec3(1., .75, .25) * exp(-pow(distance(v * vec2(1., .5625), vec2(.131, .381)) / .02, 2.)) * c.a; gl_FragColor = c; }`;
-/** El dragón entero cruza la pantalla, delante de todo. Va colgado de la cámara. */
-export function volar(m, tono = 0) {
-  const cam = m.mesa.camara, z = 5, H = m.mesa.h || 1, W = m.mesa.w || 1, u = (2 * z * Math.tan((cam.fov * Math.PI) / 360)) / H, w = Math.min(H * 1.15, W * 1.9), k = Math.sin(Date.now()) > 0 ? 1 : -1;
-  return new Promise((ok) => new TextureLoader().load(`${m.base}juegos/viaje/dragon-vuela.webp`, (x) => {
-    if (m.mesa.muerta) { x.dispose(); return; } const mat = material(VUELO, { mapa: { value: x }, t: { value: 0 }, forma: { value: 0.86 }, ruge: { value: 0 }, tono: { value: tono } }); mat.vertexShader = V_VUELO;
-    const o = new Mesh(new PlaneGeometry(1, 0.5625, 72, 24), mat); o.renderOrder = 20; o.frustumCulled = false; o.scale.set(w * u, w * u, 1); cam.add(o); const lejos = (W + w * 1.05) / 2; ok();
-    m.mesa.paso(2700, (q) => { const e = q + Math.sin(q * Math.PI * 2) * -0.05; o.position.set((lejos - e * lejos * 2) * u, (Math.sin(q * Math.PI) * 0.10 - 0.02) * H * u, -z); o.rotation.z = Math.cos(q * Math.PI) * -0.10 * k * 0.6 - 0.02; mat.uniforms.t.value = m.t; mat.uniforms.ruge.value = Math.sin(q * Math.PI); if (q >= 1) { o.removeFromParent(); o.geometry.dispose(); mat.dispose(); x.dispose(); } });
-  }, undefined, () => ok()));
-}
-
 const M = 90, ALTO_DRAGON = 1.536;
 export class Tirada {
   constructor(m) {

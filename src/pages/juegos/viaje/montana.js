@@ -13,7 +13,8 @@ import * as hz from "./hechizos.js";
 import { CIMA, P, TAU, juntar, levantar, pared, pieza, sitio } from "./montanaForma.js";
 import { caminante, reyMono } from "./mono.js";
 import * as fx from "./efectos.js";
-import { Tirada, volar } from "./dado.js";
+import * as portal from "./portales.js";
+import { Tirada } from "./dado.js";
 import { GESTOS, Lote, Vida } from "./vida.js";
 import { Brillo } from "./brillo.js";
 import { MarNubes } from "./isla.js";
@@ -359,7 +360,10 @@ export class Montana {
     this.pulso.value = -1; this.corona = false; modo.adelanta = 0; modo.lejos = 1; modo.alza = 0; if (this.modo === modo) this.recolocar();
   }
   congelar(k, si = true) { if (si) this.seguir(k, 0.8); return si ? hz.congelar(this, k) : hz.soltar(this, k); }
-  cambiar(i, k) { return hz.cambiar(this, i, k); }
+  cerrarAgujero() { this.hoyo?.cerrar(); this.hoyo = null; }
+  /** El agujero negro se traga la ficha `i` y la escupe en la casilla `a`. */
+  tragar(i, a) { const h = this.hoyo; this.hoyo = null; return portal.tragar(this, h, i, a); }
+  cambiar(i, k) { const h = this.hoyo; this.hoyo = null; return portal.cambiar(this, h, i, k); }
   sacudir(f = 0.05, ms = 260) { if (this.quieto) return; this.mesa.paso(ms, (t) => { this.tiembla = t >= 1 ? 0 : f * (1 - t); }); }
   /** Lo que pasa al caer en una casilla especial. */
   async casilla(tipo, i, alEstallar) {
@@ -368,7 +372,7 @@ export class Montana {
     if (tipo === "reto") return hz.retar(this, s);
     if (tipo === "nube") return fx.llamarNube(this, i);
     if (tipo === "melocoton") { const m = this.modo; m.alza = 0.75; this.recolocar(); await fx.melocoton(this, i, alEstallar); m.alza = 0; this.recolocar(); return undefined; }
-    if (tipo === "linterna") fx.farolillos(this, s); else if (tipo === "pozo") fx.chapuzon(this, s); else if (tipo === "laberinto") fx.laberinto(this, s); else fx.rayos(this, i, tipo === "puente" ? "#8fe8b0" : "#ffd76a");
+    if (tipo === "linterna") fx.farolillos(this, s); else if (tipo === "pozo") fx.chapuzon(this, s); else if (tipo === "laberinto" || tipo === "espejo") { if (!this.quieto) { this.cerrarAgujero(); this.hoyo = portal.agujero(this, s); this.sacudir(0.05, 500); this.mirar(s, 0.9); } } else fx.rayos(this, i, tipo === "puente" ? "#8fe8b0" : "#ffd76a");
   }
   hundir(i, si) { const f = this.fichas[i], de = f.hunde, a = si ? 0.62 : 0; this.mesa.paso(500, (t) => { f.hunde = de + (a - de) * suave(t); this.colocarFichas(); }); }
   escudo(i, si) { const b = this.fichas[i].burbuja; b.visible = true; this.mesa.paso(520, (t) => { b.scale.setScalar(si ? 1 - Math.exp(-6 * t) * Math.cos(t * 11) : 1 + t * 0.9); b.material.opacity = si ? 0.24 : 0.24 * (1 - t); if (t >= 1) { b.visible = si; b.scale.setScalar(1); } }); }
@@ -473,8 +477,6 @@ export class Montana {
   /** Lo que la cámara ya va desplazada (px) para centrar la escena en el hueco libre. */
   corrido() { const v = this.mesa.camara.view; return v?.enabled ? [v.offsetX, v.offsetY] : [0, 0]; }
   sitioCabeza(cx, arriba, lw, lh) { const { px, x, y } = { px: this.pxDado, x: this.gDado.userData.x, y: this.gDado.userData.y }, u = this.lado / px, W = this.mesa.w || 1, H = this.mesa.h || 1, lado = Math.min(lh * 1.02, lw * 1.12), [ox, oy] = this.corrido(); return { x: (cx + ox - lado * 0.06 - (W / 2 + x / u)) / px, y: (H / 2 - y / u - oy - (arriba + (lw > lh ? lh * 0.5 : lh * 0.42))) / px, lado: lado / px }; }
-  /** El dragón cruza la pantalla. */
-  async volarDragon(tono) { if (!this.quieto) await volar(this, tono); }
   /** Prepara el dado de quien tira: 0, rojo; 1, azul. */
   ponerDado(k) { this.puesto = k; this.dado.material = k ? (this.carasAzules ||= this.hacerCaras(LACA.azul)) : this.carasRojas; this.gDado.position.set(0, 0, -5); }
   /** Deja en la mesa el dado que acaba de salir, con sus puntos encendidos, y libera el otro. */
@@ -614,8 +616,8 @@ export class Montana {
   async viento(s, { huye = false, alGolpe } = {}) {
     if (this.quieto) { alGolpe?.(); return; }
     const q = sitio(s), g = this.gViento ||= this.crearViento(), { anillos, hojas, mats } = g.userData, presa = this.fichas.filter((f) => Math.abs(f.s - s) < 0.4);
-    this.mesa.mundo.add(g); this.mirar(s, 0.25);
-    const adios = fx.demonio(this, s); let rayos = 0;
+    this.mirar(s, 0.35); for (const m of mats) m.opacity = 0; this.mesa.mundo.add(g); g.position.y = -90;
+    this.objetos.saltar(s); const calma = portal.furia(this, s); fx.anochecer(this, 1, 420); const adios = () => { calma(); fx.anochecer(this, 0, 700); }; this.sacudir(0.06, 900); let rayos = 0; await this.mesa.paso(1100, () => {}); // el dragón de piedra despierta y crece antes de soplar
     let dado = false, antes = 0; this.tormenta = 1; setTimeout(() => { this.tormenta = 0; }, 2500);
     await this.mesa.paso(2500, (t) => {
       if ((!rayos && t > 0.2) || (rayos === 1 && t > 0.42)) { fx.rayo(this, rayos ? s : Math.max(1, s - 1.6)); rayos++; }

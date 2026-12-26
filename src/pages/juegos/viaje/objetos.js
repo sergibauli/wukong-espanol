@@ -14,12 +14,13 @@ float latido(float t){ t = fract(t / 1.7) * 1.7; return exp(-t * 9.) + .7 * exp(
 float brinco(float t){ t = fract(t / 3.4) * 3.4; return t < .5 ? sin(t / .5 * 3.1416) : t < .78 ? .35 * sin((t - .5) / .28 * 3.1416) : 0.; }`;
 const VERT = /* glsl */ `
 attribute vec3 aP; attribute vec4 aE; attribute float aR; // sitio · celda, lado, fase, aparición · cuándo ha llegado alguien
-uniform sampler2D volumen; uniform float reloj, mira, quieto; varying vec2 vL; varying vec3 vN, vV; varying float vCara, vK, vF, vR;
+uniform sampler2D volumen; uniform float reloj, mira, quieto; varying vec2 vL; varying vec3 vN, vV; varying float vCara, vK, vF, vR, vD;
 ${VIDA}
 void main(){
   vec2 c = vec2(mod(aE.x, 4.), floor(aE.x / 4.)), l = uv; vL = l; vCara = position.z; vK = aE.x; vF = aE.z; vec2 u = vec2((c.x + l.x) / 4., 1. - (c.y + 1. - l.y) / 4.);
   float T = reloj + aE.z * 1.3, vivo = 1. - quieto, d = texture2D(volumen, u).r * .5, g = sin(reloj * .62 + aE.z) * .5; vec3 q = vec3(l - .5, d * position.z); float alto = .05 * sin(reloj * 1.4 + aE.z * 2.), K = aE.x;
   float cofre = es(K, 0.), tambor = es(K, 2.), pesca = es(K, 5.), farol = es(K, 7.), papel = es(K, 8.), dragon = es(K, 10.), nube = es(K, 12.), pozo = es(K, 6.);
+  float x = reloj - aR, D = vD = dragon * step(.0001, aR) * vivo * smoothstep(.05, .8, x) * (1. - smoothstep(3.3, 4., x)); // el dragón de piedra despierta: crece, ruge y se agrieta de luz
   float b = brinco(T), lt = latido(T), sx = 1., sy = 1., ang = 0.;
   alto += cofre * b * .16 * vivo; ang += cofre * sin(T * 34.) * .07 * smoothstep(2.7, 3., fract(T / 3.4) * 3.4); sy += cofre * (b * .10 - .10 * exp(-pow((fract(T / 3.4) * 3.4 - .5) * 16., 2.)));
   sx += tambor * lt * .10; sy += tambor * lt * .05; q.z *= 1. + tambor * lt * .5;
@@ -31,13 +32,13 @@ void main(){
   q.xy = vec2(q.x * sx, (q.y + .5) * sy - .5);
   if (farol > .5) ang += sin(T * 1.8) * .20; vec2 eje = farol > .5 ? vec2(0., .48) : vec2(0., -.5); float sa = sin(ang * vivo), ca = cos(ang * vivo); q.xy = eje + mat2(ca, sa, -sa, ca) * (q.xy - eje);
   float w = fract((reloj + aE.z * 2.3) / 12.) * 12., vuelta = smoothstep(0., 1.1, w) * (pesca + farol), r = aR > 0. ? clamp((reloj - aR) / 1.15, 0., 1.) : 1.; vR = 1. - r;
-  g = g * vivo + (vuelta * 6.2832 + 6.2832 * (1. - pow(1. - r, 3.))) * vivo + mira; alto = (alto + sin(vuelta * 3.1416) * .14 + sin(r * 3.1416) * .55) * vivo;
-  q *= aE.y * aE.w * (1. + .28 * sin(r * 3.1416) * vivo); float s = sin(g), k = cos(g), sube = .20 + aE.y * .5 + alto;
+  g = g * vivo + (vuelta * 6.2832 + 6.2832 * (1. - pow(1. - r, 3.)) * (1. - dragon)) * vivo + mira; alto = (alto + sin(vuelta * 3.1416) * .14 + sin(r * 3.1416) * .55 * (1. - dragon) + D * (1.3 + .06 * sin(reloj * 3.))) * vivo; q.xy += D * vec2(sin(reloj * 47.), cos(reloj * 41.)) * .008; q.x -= D * l.y * l.y * .10 * sin(reloj * 2.2);
+  q *= aE.y * aE.w * (1. + .28 * sin(r * 3.1416) * vivo * (1. - dragon) + D * 2.3); float s = sin(g), k = cos(g), sube = .20 + aE.y * .5 + alto;
   vec3 pf = aP + vec3(q.x * k + q.z * s, q.y + sube, -q.x * s + q.z * k);
   vN = vec3(k, 0., -s); vec4 mv = modelViewMatrix * vec4(pf, 1.); vV = -mv.xyz; gl_Position = projectionMatrix * mv;
 }`;
 const FRAG = /* glsl */ `
-uniform sampler2D mapa, volumen; uniform vec3 tinte, borde; uniform float reloj, quieto; varying vec2 vL; varying vec3 vN, vV; varying float vCara, vK, vF, vR;
+uniform sampler2D mapa, volumen; uniform vec3 tinte, borde; uniform float reloj, quieto; varying vec2 vL; varying vec3 vN, vV; varying float vCara, vK, vF, vR, vD;
 ${VIDA}
 vec2 celda(vec2 l){ float k = floor(vK + .5); vec2 c = vec2(mod(k, 4.), floor((k + .1) / 4.)); /* redondeado: interpolado llega 11,9999 y saldría la celda de otro */ return vec2((c.x + l.x) / 4., 1. - (c.y + 1. - l.y) / 4.); }
 vec3 iris(float h){ return .5 + .5 * cos(6.2832 * (h + vec3(0., .33, .67))); }
@@ -54,12 +55,13 @@ void main(){
   if (es(vK, 7.) > .5) { float f = .8 + .14 * sin(T * 9.) + .10 * sin(T * 23.); luz += vec3(1., .42, .10) * exp(-dot(vL - vec2(.45, .52), vL - vec2(.45, .52)) * 26.) * f * .75; }
   if (es(vK, 8.) > .5) { float tinta = smoothstep(.42, .16, c.g) * smoothstep(.3, .6, c.r); luz += vec3(1., .35, .10) * tinta * (.3 + 1.2 * pow(.5 + .5 * sin(vL.y * 9. + T * 3.), 4.)); }
   if (es(vK, 9.) > .5) luz += c.rgb * iris(vL.x * .9 - T * .22) * .28;
-  if (es(vK, 10.) > .5) { vec2 o = (vL - vec2(.325, .605)) * vec2(1., 1.5); luz += vec3(.35, .95, 1.) * (exp(-dot(o, o) * 1500.) * 2.2 + exp(-dot(vL - vec2(.24, .47), vL - vec2(.24, .47)) * 120.) * .5 * (.6 + .4 * sin(T * 3.))); }
+  if (es(vK, 10.) > .5) { vec2 o = (vL - vec2(.325, .605)) * vec2(1., 1.5); luz += vec3(.35, .95, 1.) * (exp(-dot(o, o) * 1500.) * 2.2 + exp(-dot(vL - vec2(.24, .47), vL - vec2(.24, .47)) * 120.) * .5 * (.6 + .4 * sin(T * 3.))) * (1. + vD * 2.5);
+    float gr = dot(c.rgb, vec3(.33)), corre = .55 + .45 * sin(vL.y * 16. - reloj * 7.), boca = exp(-dot(vL - vec2(.24, .47), vL - vec2(.24, .47)) * 70.); luz += vD * (mix(vec3(.0, .38, 1.), vec3(.30, .92, 1.), corre) * smoothstep(.30, .12, gr) * (.35 + .75 * corre) + vec3(.55, .95, 1.) * boca * (.65 + .2 * sin(reloj * 29.))); }
   if (es(vK, 6.) > .5) luz += vec3(.25, .75, 1.) * exp(-dot((vL - vec2(.41, .435)) * vec2(1., 2.1), (vL - vec2(.41, .435)) * vec2(1., 2.1)) * 90.) * (.75 + .35 * sin(T * 2.4));
   if (es(vK, 0.) > .5) luz += vec3(1., .78, .30) * smoothstep(.03, .0, abs(vL.y - .565 - (vL.x - .5) * .02)) * (.35 + .9 * brinco(T));
   float pasa = exp(-pow((vL.x + vL.y * .5 - mod(T, 5.) * 1.1 + .4) * 11., 2.)); // un destello recorre la pieza
   vec3 o = c.rgb * tinte * (.62 + .56 * dif * (1. - claro * .55) + .10 * nv.y); o += c.rgb * metal * pow(max(0., dot(nv, H)), 26.) * 1.5 + pow(max(0., dot(nv, H)), 60.) * .24 * (1. - claro); o += borde * roce * .38 * (1. - claro * .7);
-  o += (luz + c.rgb * (metal * .9 + .16) * pasa) * (1. - quieto * .6) + (c.rgb * .5 + .12) * vR * vR;
+  o += (luz + c.rgb * (metal * .9 + .16) * pasa) * (1. - quieto * .6) + (c.rgb * .5 + .12) * vR * vR + vec3(.25, .75, 1.) * roce * vD * .35;
   gl_FragColor = vec4(o, 1.);
 }`;
 // Detrás de cada objeto, siempre de cara a quien mira: su luz y un dibujo propio (rayos, ondas del tambor, remolino, pétalos, gotas, brasas, runas, arcoíris, ráfagas)
