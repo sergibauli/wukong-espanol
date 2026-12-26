@@ -201,7 +201,7 @@ export class Montana {
   // ---------- fichas ----------
   pose(i, nombre) {
     const f = this.fichas[i]; if (!f?.mono) return;
-    f.pose = nombre; f.mono.pose(nombre); this.mesa.pedir();
+    f.pose = nombre; f.mono.pose(this.accion(f)); this.mesa.pedir();
   }
   ponerFichas(jugadores) {
     this.fiesta = 0; this.loto.abrir(false); this.vida?.callar(); this.encendidas = [];
@@ -225,7 +225,10 @@ export class Montana {
     const g = f.gesto?.tipo;
     if (f.mira) return "espalda"; if (f.marcha > 0.4) return Math.sin(f.paso) > 0 ? "paso1" : "paso2";
     if (f.hunde || g === "triste" || g === "abatido") return "triste"; if (g === "baila") return "triunfo";
-    return f.libre || g === "salta" || f.hop > 0.22 ? "salto" : f.pose;
+    return f.libre || g === "salta" || f.hop > 0.22 ? "salto" : f.postura || { feliz: "frente", serio: "piensa" }[f.pose] || f.pose; // si falta un dibujo, sale el de base
+  }
+  /** Lo que hace con el cuerpo mientras espera: "piensa", "lanza" o nada. */
+  postura(i, cual) { const f = this.fichas[i]; if (!f) return; f.postura = cual || null; f.persona.pose(this.accion(f)); this.mesa.pedir();
   }
   /** Gesto de un personaje: salta, triste, baila o abatido. */
   gesto(i, tipo, fuerte) { const f = this.fichas[i]; if (!f || this.quieto) return; f.gesto = { tipo, fuerte, t: 0, dura: GESTOS[tipo] }; this.mesa.pedir(); }

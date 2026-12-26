@@ -87,6 +87,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   // ---------- preguntas ----------
   /** Resuelve a true/false. Si el acierto lleva a tirar, la respuesta se queda a la vista hasta que se tira. */
   const preguntar = async (id, j, motivo) => {
+    const e = escena.current; if (!j.cpu) e.postura(j.id, "piensa");
+    try { return await resolver(id, j, motivo); } finally { e.postura(j.id, null); }
+  };
+  const resolver = async (id, j, motivo) => {
     const s = st.current, e = escena.current, i = j.id;
     if (j.cpu) {
       s.mono = { fase: "piensa" }; e.pose(i, "serio"); pintar();
@@ -159,8 +163,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     if (j.cpu) { e.agitar(true); await esperar(550, id); sonido.current.playSpell?.(); } else { tocable.current = performance.now() + 550; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
     const valor = 1 + Math.floor(Math.random() * 6);
     s.pregunta = null; s.mono = null; s.dado = "rodando"; s.valor = null; pintar();
-    await e.lanzar(valor, fuerza, (n) => { sonido.current.playClick?.(); if (!n) navigator.vibrate?.(18); });
-    sigue(id);
+    e.postura(j.id, "lanza"); await e.lanzar(valor, fuerza, (n) => { sonido.current.playClick?.(); if (!n) navigator.vibrate?.(18); });
+    e.postura(j.id, null); sigue(id);
     s.dado = "resultado"; s.valor = valor; s.doble = !!j.doble; if (j.doble) { sonido.current.playSpell?.(); e.fogon?.(j.id); } pintar();
     await esperar(j.cpu ? 550 : 700, id);
     e.ocultarDado(); s.dado = null;
