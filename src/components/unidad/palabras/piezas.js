@@ -42,3 +42,9 @@ export function renglonesDe(palabra) {
   }
   return mejor || [limpia];
 }
+
+/** Figura propia de una palabra para juegos y lecciones: { src, mini } o null (nunca un emoji). `otra`: la palabra tal como está en la unidad. */
+export function figuraDe(palabra, zh, otra) {
+  const o = (otra && objetoDe(otra, zh)) || objetoDe(palabra, zh);
+  return o ? { src: fotoDe(o.nombre), mini: fotoDe(o.nombre, "-mini") } : null;
+}

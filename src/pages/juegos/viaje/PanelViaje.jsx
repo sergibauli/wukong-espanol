@@ -1,7 +1,7 @@
 // v34 · Viaje del Rey Mono · lo que se lee: la pregunta, el turno del Rey Mono y el final con las palabras que repasar.
 import { HEROES, imagen } from "./personajes.js";
 import * as React from "react";
-import { CheckIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
+import { CheckIcon, PointerIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
 import { speak } from "../../../components/lesson/fx.js";
 import { sinAcentos } from "../jbComun.jsx";
 import { BotonPartida } from "../tablero/MarcoPartida.jsx";
@@ -13,6 +13,7 @@ const MOTIVO = {
   linterna: ["Acierta otra y tiras otra vez", "再答对一题就再掷一次"],
   laberinto: ["Acierta para encontrar la salida", "答对才能找到出口"],
 };
+const ESTRELLAS = [[7, 14], [18, 40], [30, 9], [71, 12], [86, 33], [94, 10], [5, 66], [95, 62], [50, 52], [38, 80], [64, 88]];
 const CLAVE = new Set(["elegir", "vf", "completar", "frase"]); // en estas la pregunta de verdad (o media) va en la línea china
 const FALLO = { tirar: ["Pasa el turno", "换人"], pozo: ["Sigues en el pozo", "还在井里"], linterna: ["Seguir", "继续"], laberinto: ["Seguir", "继续"] };
 
@@ -22,16 +23,17 @@ function Enunciado({ texto, correcta, hecha }) {
   return texto.split(/(«[^»]+»|_{2,})/).map((t, i) => (/^_{2,}$/.test(t) ? <span key={i} className={`vj-hueco${hecha && uno ? " es-lleno" : ""}`} lang="es">{hecha && uno ? correcta : "\u00a0"}</span> : /^«/.test(t) ? <em key={i}>{t}</em> : <React.Fragment key={i}>{t}</React.Fragment>));
 }
 
-export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
+export function Pregunta({ q, varios, onResponder, onSeguir, onTirar }) {
   const { p, jugador, motivo, elegida, ok } = q, hecha = elegida != null, m = MOTIVO[motivo], titulo = React.useRef(null);
   const cortas = p.opciones.every((o) => o.length <= 14);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   const opciones = p.opciones.map((o, i) => ({ o, i, bien: sinAcentos(o) === sinAcentos(p.correcta) })).filter((x) => !hecha || x.bien || x.o === elegida);
   return (
-    <div className={`vj-rollo es-tablilla${hecha ? (ok ? " es-bien" : " es-mal") : ""}`}>
+    <div className={`vj-rollo es-tablilla${hecha ? (ok ? " es-bien" : " es-mal") : ""}${onTirar ? " es-tirar" : ""}`} onClick={onTirar ? (ev) => { if (!ev.target.closest("button:not(:disabled)")) onTirar(); } : undefined}>
+    <span className="vj-fondo" aria-hidden="true">{ESTRELLAS.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.7}s` }} />)}</span>
+    <span className="vj-blason" aria-hidden="true"><i /><b key={hecha ? "r" : "p"} translate="no">{hecha ? (ok ? "对" : "错") : p.sello === "错" ? "辨" : p.sello}</b></span>
     <section className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
       <p className="vj-q__tipo">
-        <span className="vj-sello" translate="no" aria-hidden="true">{p.sello}</span>
         <span>{m ? <><b>{m[0]}</b> {m[1]}</> : ETIQUETA[p.tipo]}</span>
         {varios && <span className="vj-q__quien"><span className={`vj-punto es-${jugador.color}`} />{jugador.nombre}</span>}
       </p>
@@ -52,12 +54,12 @@ export function Pregunta({ q, varios, onResponder, onSeguir, tirar }) {
       {hecha && (
         <div className="vj-q__pie" role="alert">
           <p lang="zh-CN"><b>{ok ? "¡Correcto! 答对了！" : "正确答案："}{!ok && <span lang="es">{p.correcta}</span>}</b> {p.explicacion}</p>
-          {tirar || (!ok && <BotonPartida tono="papel" autoFocus onClick={onSeguir}>{FALLO[motivo][0]} · {FALLO[motivo][1]}</BotonPartida>)}
+          {onTirar && <p className="vj-toca"><PointerIcon size={26} aria-hidden="true" /><span>Toca para tirar el dado<small>点一下，掷骰子</small></span></p>}
+          {!ok && (<BotonPartida tono="papel" autoFocus onClick={onSeguir}>{FALLO[motivo][0]} · {FALLO[motivo][1]}</BotonPartida>)}
         </div>
       )}
     </section>
     {ok && hecha && <span className="vj-gloria" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ "--a": `${i * 20 + (i % 3) * 7}deg`, "--r": `${110 + (i % 4) * 46}px`, "--d": `${(i % 5) * 28}ms` }} />)}</span>}
-    {ok && hecha && <b className="vj-cuno" translate="no" aria-hidden="true">对</b>}
     </div>
   );
 }

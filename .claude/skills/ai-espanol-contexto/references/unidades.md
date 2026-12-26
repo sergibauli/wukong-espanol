@@ -65,3 +65,4 @@
 - Arte: muebles y habitaciones en `scripts/guia-arte/escenarios.py` + `publicar.py` → `public/theme/guia`; objetos en `scripts/palabras-arte/` (`ropa.py`, `despensa.py`, `comida.py`, `hogar.py`, `accesorios.py`) + `publicar.py` → `public/theme/palabras`, compartidos con la sala Palabras.
 - Los muebles salen dentro de `cuarto-vacio`, tras la misma ventana. El escenario se decide grupo a grupo (los verbos de un punto de ropa siguen en cajones).
 - La Guía y Palabras comparten objetos: `pies.json` (cuánto baja cada uno) y `giros24.json` (los que dan la vuelta en 24 vistas; los demás, 36).
+- Lecciones (`lib/lessons.js` → `Ejercicios.jsx`): «palabra nueva», «di en voz alta» y «¿cuál es?» usan `figuraDe` (figuras de la sala Palabras), no emojis. Sin figura: el tesoro de la unidad o `g_habla`. Los logros siguen con `Emoji3D`.
