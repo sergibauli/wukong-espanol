@@ -1,0 +1,100 @@
+// v48 · Viaje del Rey Mono · la voz de cada personaje y los golpes del dado, hechos al momento con WebAudio (sin descargas).
+// Una «sílaba» es una garganta (onda con el tono en curva y vibrato) que pasa por dos resonancias, las de la vocal, más un poco de aire.
+// Cada cual tiene su timbre: Yumimi, balido dulce; Rey Mono, «u-u-a-a» de mono; Luz, chillido con campanilla; Hoja, ocarina con hojas; Nube, soplo redondo.
+let ctx = null, salida = null, ruido = null, fuerza = 1;
+const VOCAL = { i: [330, 2500], e: [480, 2100], a: [820, 1350], o: [500, 950], u: [350, 780] }, ESCALA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // pentatónica: al andar, los pasos hacen melodía
+
+export function montar(c, fin) { // aparte, para poder medirlo con un OfflineAudioContext
+  ctx = c; salida = c.createDynamicsCompressor(); salida.threshold.value = -14; salida.ratio.value = 5; salida.attack.value = 0.003; salida.release.value = 0.16; const v = c.createGain(); v.gain.value = 0.8; salida.connect(v).connect(fin || c.destination);
+  ruido = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+function listo() { try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return false; montar(new C()); } if (ctx.state === "suspended") ctx.resume?.().catch?.(() => {}); return true; } catch { return false; } }
+
+const nudo = (t, dur, v, sube = 0.02, cae = 0.6) => { const vol = v * fuerza; const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + sube); g.gain.setValueAtTime(vol, t + Math.max(sube, dur * (1 - cae))); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); g.connect(salida); return g; };
+const curva = (p, puntos, t, dur) => { p.setValueAtTime(puntos[0], t); puntos.slice(1).forEach((f, i) => p.exponentialRampToValueAtTime(f, t + (dur * (i + 1)) / (puntos.length - 1))); };
+const onda = (tipo, f, t, dur, destino, { vib = 0, ritmo = 6, desafina = 0 } = {}) => { const o = ctx.createOscillator(); o.type = tipo; curva(o.frequency, f, t, dur); o.detune.value = desafina; if (vib) { const l = ctx.createOscillator(), g = ctx.createGain(); l.frequency.value = ritmo; g.gain.value = vib; l.connect(g).connect(o.detune); l.start(t); l.stop(t + dur + 0.05); } o.connect(destino); o.start(t); o.stop(t + dur + 0.05); };
+const aire = (t, dur, vol, f, q = 1, tipo = "bandpass") => { const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(); s.buffer = ruido; s.loop = true; b.type = tipo; b.Q.value = q; curva(b.frequency, [].concat(f, f).slice(0, Array.isArray(f) ? f.length : 2), t, dur); s.connect(b).connect(nudo(t, dur, vol, Math.min(0.03, dur / 3), 0.7)); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05); };
+/** Sílaba: `f` tono en curva (Hz), `v` vocales por las que pasa («ua»). */
+function silaba(t, dur, f, v, { tipo = "sawtooth", vol = 0.3, vib = 25, ritmo = 7, soplo = 0.02, puro = 0.35 } = {}) {
+  const g = nudo(t, dur, vol, 0.018, 0.55), garganta = ctx.createGain();
+  [0, 1].forEach((k) => { const b = ctx.createBiquadFilter(), n = ctx.createGain(); b.type = "bandpass"; b.Q.value = k ? 7 : 4; curva(b.frequency, [...v, ...v].slice(0, Math.max(2, v.length)).map((x) => VOCAL[x][k]), t, dur); n.gain.value = k ? 1.3 : 2; garganta.connect(b).connect(n).connect(g); });
+  onda(tipo, f, t, dur, garganta, { vib, ritmo }); onda(tipo, f, t, dur, garganta, { vib, ritmo, desafina: 9 });
+  if (puro) { const p = ctx.createGain(); p.gain.value = puro; p.connect(g); onda("sine", f, t, dur, p, { vib, ritmo }); }
+  if (soplo) aire(t, dur, soplo, 3200, 0.7);
+}
+const campana = (t, f, vol = 0.14, dur = 0.9) => [[1, 1], [2.76, 0.42], [5.4, 0.18]].forEach(([m, a]) => onda("sine", [f * m, f * m], t, dur / Math.sqrt(m), nudo(t, dur / Math.sqrt(m), vol * a, 0.004, 0.98)));
+const flauta = (t, dur, f, vol = 0.2) => { onda("sine", f, t, dur, nudo(t, dur, vol, 0.03, 0.4), { vib: 22, ritmo: 5.5 }); onda("triangle", f.map((x) => x * 2), t, dur, nudo(t, dur, vol * 0.16, 0.03, 0.4)); aire(t, dur, vol * 0.13, f.map((x) => x * 2), 3); };
+const madera = (t, f, vol = 0.24) => { onda("sine", [f, f * 0.82], t, 0.07, nudo(t, 0.07, vol, 0.002, 0.95)); aire(t, 0.025, vol * 0.5, f * 2.2, 2); };
+const nota = (f, k) => f * 2 ** (ESCALA[k % ESCALA.length] / 12);
+
+const VOZ = {
+  jade: { // Yumimi
+    elige: (t) => { silaba(t, 0.2, [520, 640], "ui", { vib: 60, ritmo: 13 }); silaba(t + 0.21, 0.42, [620, 900, 820], "ie", { vib: 70, ritmo: 12 }); },
+    acierta: (t) => { [600, 720, 960].forEach((f, i) => silaba(t + i * 0.13, i < 2 ? 0.12 : 0.36, [f, f * 1.12], i < 2 ? "i" : "ie", { vib: i < 2 ? 10 : 65, ritmo: 12 })); },
+    falla: (t) => silaba(t, 0.62, [640, 560, 410], "ieu", { vib: 90, ritmo: 9, vol: 0.24 }),
+    golpe: (t) => silaba(t, 0.22, [880, 520], "ie", { vib: 90, ritmo: 18 }),
+    paso: (t, k) => { onda("sine", [nota(330, k) * 1.25, nota(330, k)], t, 0.1, nudo(t, 0.1, 0.26, 0.004, 0.95)); aire(t, 0.05, 0.05, 900, 1); },
+  },
+  oro: { // Rey Mono
+    elige: (t) => { silaba(t, 0.13, [300, 420], "u"); silaba(t + 0.15, 0.13, [340, 470], "u"); silaba(t + 0.31, 0.3, [470, 760, 620], "ua", { vib: 45, ritmo: 16, soplo: 0.05 }); },
+    acierta: (t) => { [380, 430, 500, 590].forEach((f, i) => silaba(t + i * 0.105, 0.1 + (i === 3) * 0.2, [f, f * 1.45, f * 1.2], i % 2 ? "a" : "ua", { soplo: 0.05, vib: 30, ritmo: 18 })); },
+    falla: (t) => { silaba(t, 0.18, [420, 330], "ou"); silaba(t + 0.22, 0.42, [360, 210], "uou", { vib: 40, ritmo: 6 }); },
+    golpe: (t) => silaba(t, 0.26, [820, 480, 390], "ia", { soplo: 0.08, vib: 60, ritmo: 22 }),
+    paso: (t, k) => { madera(t, nota(520, k)); madera(t + 0.055, nota(780, k), 0.09); },
+  },
+  laca: { // Luz
+    elige: (t) => { [0, 2, 4].forEach((n, i) => campana(t + i * 0.08, nota(1046, n), 0.12)); silaba(t + 0.2, 0.26, [760, 1180, 1040], "ei", { tipo: "triangle", puro: 0.7, vib: 30, ritmo: 11 }); },
+    acierta: (t) => { silaba(t, 0.12, [820, 1200], "i", { tipo: "triangle", puro: 0.7 }); silaba(t + 0.15, 0.22, [960, 1460], "i", { tipo: "triangle", puro: 0.7 }); [0, 2, 3, 5].forEach((n, i) => campana(t + 0.1 + i * 0.07, nota(1318, n), 0.11)); },
+    falla: (t) => { silaba(t, 0.4, [860, 700, 540], "iu", { tipo: "triangle", puro: 0.7, vib: 50, ritmo: 8 }); campana(t + 0.06, 740, 0.1); campana(t + 0.24, 587, 0.1); },
+    golpe: (t) => silaba(t, 0.18, [1300, 760], "i", { tipo: "triangle", puro: 0.7 }),
+    paso: (t, k) => campana(t, nota(1046, k), 0.12, 0.4),
+  },
+  hoja: { // Hoja
+    elige: (t) => { flauta(t, 0.14, [587, 587]); flauta(t + 0.15, 0.14, [784, 784]); flauta(t + 0.3, 0.42, [880, 1175, 1175]); aire(t, 0.5, 0.05, [2600, 6000], 1.5); },
+    acierta: (t) => { [784, 988, 784, 988, 1318].forEach((f, i) => flauta(t + i * 0.07, i < 4 ? 0.075 : 0.38, [f, f])); aire(t, 0.45, 0.06, [3000, 7000], 1.5); },
+    falla: (t) => { flauta(t, 0.24, [784, 698]); flauta(t + 0.26, 0.5, [622, 494]); },
+    golpe: (t) => { flauta(t, 0.2, [1318, 620]); aire(t, 0.3, 0.12, [5000, 1800], 1); },
+    paso: (t, k) => { aire(t, 0.09, 0.13, [4200, 2400], 1.2); onda("triangle", [nota(392, k), nota(392, k)], t, 0.1, nudo(t, 0.1, 0.16, 0.004, 0.95)); },
+  },
+  lapis: { // Nube
+    elige: (t) => { silaba(t, 0.5, [440, 700, 660], "uo", { tipo: "sine", puro: 0.8, soplo: 0.09, vib: 30, ritmo: 5 }); silaba(t + 0.06, 0.5, [660, 1050, 990], "u", { tipo: "sine", puro: 0.4, soplo: 0, vib: 30, ritmo: 5, vol: 0.16 }); },
+    acierta: (t) => { [523, 659, 880].forEach((f, i) => { onda("sine", [f * 0.7, f * 1.3], t + i * 0.1, 0.09, nudo(t + i * 0.1, 0.09, 0.24, 0.006, 0.9)); }); silaba(t + 0.3, 0.42, [700, 1050, 980], "uo", { tipo: "sine", puro: 0.8, soplo: 0.09, vib: 35, ritmo: 6 }); },
+    falla: (t) => { silaba(t, 0.7, [620, 520, 330], "ou", { tipo: "sine", puro: 0.8, soplo: 0.12, vib: 25, ritmo: 4 }); },
+    golpe: (t) => { aire(t, 0.3, 0.2, [900, 3200], 0.8); silaba(t, 0.2, [900, 500], "o", { tipo: "sine", puro: 0.8 }); },
+    paso: (t, k) => onda("sine", [nota(420, k) * 0.7, nota(420, k) * 1.5], t, 0.085, nudo(t, 0.085, 0.24, 0.006, 0.9)),
+  },
+};
+const PAREJO = { jade: 1.9, oro: 0.85, laca: 1.3, hoja: 1.6, lapis: 0.55 }; // para que todos suenen igual de fuerte
+/** Dice algo el personaje `color`: elige, acierta, falla, golpe, gana o paso (con `k`, cuántos lleva). */
+export function voz(color, que, k = 0) {
+  const v = VOZ[color]; if (!v || !listo()) return; const t = ctx.currentTime + 0.01;
+  fuerza = que === "paso" ? 2 : PAREJO[color];
+  try { if (que === "gana") { v.elige(t); v.acierta(t + 0.7); v.acierta(t + 1.35); } else v[que]?.(t, k); } catch { /* sin voz se juega igual */ } fuerza = 1;
+}
+/** El dado: sube (carga y despegue), choca (0 fuerte, 1 y 2 rebotes), punto (cada punto que se enciende), seis. También el gong del reto. */
+export function golpeDado(que, k = 0) {
+  if (!listo()) return; const t = ctx.currentTime + 0.005;
+  try {
+    if (que === "sube") { aire(t, 0.42, 0.13, [300, 2600], 1.4); onda("sine", [90, 240], t, 0.42, nudo(t, 0.42, 0.2, 0.2, 0.2)); aire(t + 0.42, 0.7, 0.22, [3600, 500], 0.9); onda("sawtooth", [180, 520, 240], t + 0.42, 0.6, nudo(t + 0.42, 0.6, 0.035, 0.05, 0.7)); }
+    else if (que === "choca" && !k) { onda("sine", [150, 42], t, 0.55, nudo(t, 0.55, 0.62, 0.003, 0.95)); aire(t, 0.35, 0.34, [2400, 180], 0.6, "lowpass"); [196, 311, 466, 622].forEach((f, i) => onda("sine", [f, f * 0.995], t, 1.5 - i * 0.2, nudo(t, 1.5 - i * 0.2, 0.09 / (1 + i * 0.5), 0.004, 0.99))); }
+    else if (que === "choca") { madera(t, 380 - k * 40, 0.3); onda("sine", [130, 70], t, 0.13, nudo(t, 0.13, 0.32, 0.003, 0.95)); }
+    else if (que === "punto") campana(t, nota(784, k), 0.13, 0.7);
+    else if (que === "seis") [0, 2, 4, 5, 7].forEach((n, i) => campana(t + i * 0.06, nota(784, n), 0.13, 1.4));
+    else if (que === "duelo") { [98, 147, 233, 349, 523].forEach((f, i) => onda("sine", [f, f * 0.985], t, 2 - i * 0.25, nudo(t, 2 - i * 0.25, 0.2 / (1 + i * 0.7), 0.005, 0.99))); [0, 0.16, 0.32].forEach((s, i) => { onda("sine", [140, 55], t + 0.34 + s, 0.2, nudo(t + 0.34 + s, 0.2, 0.36 + i * 0.08, 0.003, 0.95)); aire(t + 0.34 + s, 0.05, 0.14, 1400, 0.8); }); }
+  } catch { /* sin sonido se juega igual */ }
+}
+
+// Frases en chino (scripts/frases-viaje.py): dos para celebrar un acierto y dos para reírse del rival que falla. El texto sale en su bocadillo.
+export const FRASES = { listo: ["我真聪明！", "我太聪明啦！"], tonto: ["你真笨！", "你好笨呀！"] };
+const grabadas = {};
+const grabada = (f) => { if (!grabadas[f]) { const c = ctx; grabadas[f] = fetch(`./juegos/viaje/frases/${f}.mp3`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }).then((d) => new Promise((ok, no) => c.decodeAudioData(d, ok, no))); grabadas[f].catch(() => { delete grabadas[f]; }); } return grabadas[f]; };
+/** Dice en chino la frase `n` (0 o 1) de `tipo`, «listo» o «tonto», con la voz de `color`. `espera` en segundos. */
+export async function decirChino(color, tipo, n, espera = 0) {
+  if (!listo()) return; const f = `${color}${n + (tipo === "tonto" ? 2 : 0)}`, c = ctx, cuando = c.currentTime + espera;
+  try {
+    const b = await grabada(f);
+    if (c.currentTime > cuando + 1.2) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = 0.95; s.connect(g).connect(salida); s.start(Math.max(cuando, c.currentTime));
+  } catch { /* queda el bocadillo */ }
+}
+/** Deja preparadas las frases de quienes juegan. */
+export const prepararFrases = (colores) => { if (listo()) for (const c of colores) for (let i = 0; i < 4; i++) grabada(`${c}${i}`); };

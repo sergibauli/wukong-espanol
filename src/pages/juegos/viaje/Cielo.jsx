@@ -2,6 +2,8 @@
 import * as React from "react";
 import { tomarMontana } from "./escenario.js";
 import { FICHAS } from "./personajes.js";
+import { useSound } from "../../../lib/sound.jsx";
+import { voz } from "./voces.js";
 import "../../../styles/v34-juegos-viaje.css";
 
 export const Cielo = React.forwardRef(function Cielo(_, ref) {
@@ -20,7 +22,8 @@ const ANCHA = "(min-width: 1024px), (orientation: landscape) and (max-height: 52
 export function MundoViaje({ modo, mando }) {
   const caja = React.useRef(null), cielo = React.useRef(null), escena = React.useRef(null), [lista, setLista] = React.useState(false), [ancha] = React.useState(() => matchMedia(ANCHA).matches);
   const quienes = modo.modo === "varios" ? FICHAS.slice(0, modo.cuantos).map((f) => f.color).join() : modo.heroe, pedidos = React.useRef(quienes), puestos = React.useRef("");
-  const presentar = React.useCallback((ya) => { const m = escena.current, q = pedidos.current; if (!m || puestos.current === q) return; puestos.current = q; m.presentar(q.split(",").map((color) => ({ color })), ya); }, []);
+  const { soundEnabled } = useSound(), suena = React.useRef(soundEnabled); suena.current = soundEnabled;
+  const presentar = React.useCallback((ya) => { const m = escena.current, q = pedidos.current; if (!m || puestos.current === q) return; puestos.current = q; if (!ya && suena.current) voz(q.split(",").pop(), "elige"); m.presentar(q.split(",").map((color) => ({ color })), ya); }, []);
   React.useEffect(() => { pedidos.current = quienes; if (lista) presentar(); }, [quienes, lista, presentar]);
   React.useLayoutEffect(() => {
     const zona = caja.current, medir = () => { // lo que tapa el menú no cuenta: el personaje queda centrado en el hueco
@@ -29,7 +32,7 @@ export function MundoViaje({ modo, mando }) {
     };
     const soltar = tomarMontana(zona, { alSeguir: (m) => seguirCielo(cielo.current, m), alTener: (m) => { escena.current = m; m.ponerNoche(0); m.limpiarPergaminos(); medir(); puestos.current = ""; presentar(true); }, alListo: () => setLista(true) });
     const ro = new ResizeObserver(medir), datos = zona.closest(".jp34-ante")?.querySelector(".jp34-ante__datos"); ro.observe(zona); if (datos) ro.observe(datos);
-    if (mando) mando.current = { celebrar: async () => { const m = escena.current; if (!m || !m.lista) return; medir(); await m.despedir(); } };
+    if (mando) mando.current = { celebrar: async () => { const m = escena.current; if (!m || !m.lista) return; medir(); if (suena.current) pedidos.current.split(",").forEach((c, i) => setTimeout(() => voz(c, "acierta"), i * 160)); await m.despedir(); } };
     return () => { ro.disconnect(); if (mando) mando.current = null; escena.current = null; soltar(); };
   }, [mando, presentar]);
   return (

@@ -13,12 +13,11 @@ const MOTIVO = {
   pozo: ["Acierta para salir del pozo", "答对才能出井"],
   linterna: ["Acierta otra y tiras otra vez", "再答对一题就再掷一次"],
   laberinto: ["Acierta para encontrar la salida", "答对才能找到出口"],
-  reto: ["Reto: acierta para ganar", "挑战：答对才能赢"],
   espejo: ["Acierta para usar el espejo", "答对才能使用宝镜"],
 };
 const ESTRELLAS = [[7, 14], [18, 40], [30, 9], [71, 12], [86, 33], [94, 10], [5, 66], [95, 62], [50, 52], [38, 80], [64, 88]];
 const CLAVE = new Set(["elegir", "vf", "completar", "frase"]); // en estas la pregunta de verdad (o media) va en la línea china
-const FALLO = { tirar: ["Pasa el turno", "换人"], pozo: ["Sigues en el pozo", "还在井里"], linterna: ["Seguir", "继续"], laberinto: ["Seguir", "继续"], reto: ["Seguir", "继续"], espejo: ["Seguir", "继续"] };
+const FALLO = { tirar: ["Pasa el turno", "换人"], pozo: ["Sigues en el pozo", "还在井里"], linterna: ["Seguir", "继续"], laberinto: ["Seguir", "继续"], espejo: ["Seguir", "继续"] };
 
 /** La pregunta, con lo importante en oro: la palabra entre «» y el hueco, que al responder se llena con la respuesta correcta. */
 function Enunciado({ texto, correcta, hecha }) {
@@ -44,7 +43,6 @@ export function Pregunta({ q, varios, onResponder, onSeguir, onTirar, onPista })
       </p>
       <h2 ref={titulo} tabIndex={-1} className={p.es.length > 60 ? "es-largo" : ""}>
         <span><Enunciado texto={p.es} correcta={p.correcta} hecha={hecha} /></span>
-        {p.audio && !p.escuchar && (p.tipo === "traducir" || hecha) && <button type="button" className="vj-oir" onClick={() => speak(p.audio, 0.85)} aria-label="Escuchar · 听"><Volume2Icon size={20} aria-hidden="true" /></button>}
       </h2>
       {p.zh && (!hecha || CLAVE.has(p.tipo)) && <p className={`vj-q__zh${CLAVE.has(p.tipo) && /elige|verdad|cuál/i.test(p.es) ? " es-clave" : ""}`}>{p.zh}</p>}
       {p.escuchar && <button type="button" className="vj-escucha" onClick={() => speak(p.audio, 0.85)}><Volume2Icon size={26} aria-hidden="true" /> Escuchar <span>再听一遍</span></button>}

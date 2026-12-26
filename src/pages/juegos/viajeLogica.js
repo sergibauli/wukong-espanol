@@ -95,7 +95,7 @@ export const RACHA_DOBLE = 3; // cada tantos aciertos seguidos, el dado vale dob
 
 /** Reglas de cada casilla especial (para la ayuda y la leyenda) */
 export const REGLAS_CASILLAS = [
-  { tipo: "reto", sello: "战", es: "Reto: respondéis los dos. Si solo acierta uno, avanza 3 y el otro retrocede 3.", zh: "挑战：双方各答一题。只有一方答对时，他前进3格，对手后退3格。" },
+  { tipo: "reto", sello: "战", es: "Reto: duelo de dados. Gana el número más alto y, si empatáis, se repite. Quien gana avanza 3 y el otro retrocede 3.", zh: "挑战：掷骰子对决，点数大的赢，平局重掷。赢家前进3格，输家后退3格。" },
   { tipo: "hechizo", sello: "定", es: "Hechizo: tu rival más cercano pierde un turno.", zh: "定身法：离你最近的对手停一回合。" },
   { tipo: "espejo", sello: "换", es: "Espejo: si aciertas, cambias de sitio con quien va primero. Si ya vas en cabeza, avanzas 2.", zh: "宝镜：答对就和领先者互换位置；你已领先就前进2格。" },
   { tipo: "cofre", sello: "宝", es: "Cofre: dado doble, un melocotón o 3 pasos más.", zh: "宝箱：双倍骰子、蟠桃或前进3格。" },
