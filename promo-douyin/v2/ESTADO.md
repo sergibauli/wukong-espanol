@@ -62,3 +62,8 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - Usuario: la portada salía dos veces (7,8 y 12 s), cosas encimadas, y todo «mucho más espectacular».
 - Revisión 4 en `../REVISION-4.md`. En curso: agente UNO (7–42 s y encimados hasta 62,8), agente TRES (168–213,2 s), agente VALLE (pron, pron2, teatro, entrada de examen). Hasta que informen NO recalcular esos tramos.
 - Después: recalcular 6–62, 62–68, 78–94, 110–114, 168–214; torre nueva; revisor otra vez; montaje.
+
+## 26-12, 10:00 UTC
+- Agentes UNO, TRES y VALLE terminados y en la rama (escenas-uno, efectos-tres, efectos-valle, poses del mono). Revisión 4 aplicada.
+- Calculando: 6–42 y 56–62 (r21–r23), 78–92, 62–68, 110–122 (r24–r26), 168–216 (r27–r28), 212–238 y 52–60 (r15). `$S/j.sh DESDE HASTA SALIDA` une con sonido.
+- Falta: torre de noche (nube), zona de juegos (usuario la aprueba en su sesión), dragón cian en el clip de karts de `juegosb` (quitar o recortar), limitar audio a −1 dBTP, revisor, montaje.
