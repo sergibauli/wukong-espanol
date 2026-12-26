@@ -29,3 +29,8 @@ Notas: final del mono 9,0 · presentación 8,7 · aros 8,3 · piedras 8,6 · 90 
 11. Sopa: caja vacía en 198,3–199,1 y cortada por la izquierda en 204,0–204,8.
 
 Sonido: −14,3 y −13,3 LUFS; picos −2,2 y −1,0 dBFS. Correcto.
+
+# Revisión 5 (tramos 6–56 y 168–214)
+13 de 23 escenas llegan a 9. Notas: mono 9 · presentación 9 · aros 9 · piedras 8,6 · 90 unidades 8,7 · A1 9,1 · A2 9 · B1 9 · B2 9,1 · cuatro mundos 8,8 · lago 8,8 · prisma 9 · torre 9 · animales 8,8 · ábaco 8,7 · cajones 8,7 · Viaje 9/9/9,1/9 · gong 8,5 · sopa 8,6 · parejas 8,3.
+Imprescindibles: (1) muñecos ampliados en sopa y parejas, (2) telón del gong [hecho], (3) franja amarilla 15,33, (4) cifras del ábaco, (5) cartel de racha sobre el mono y joyas, (6) pez sobre «pez».
+Opcionales: rótulo en el gong 193,3; recortar 211,5–212,7; trazo de la sopa a 199,3; 90 unidades con menos objetos y más grandes; farolillo que recorra el lago; panel B1 más lleno; primer cajón en 54,5; manzana de la torre 46,0; farol sobre la «A» de A2 en 24,3; pergamino «suegra» en 182,5.
