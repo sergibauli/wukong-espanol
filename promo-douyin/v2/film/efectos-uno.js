@@ -142,3 +142,26 @@ export function comoda(nombres, chino) {
   g.abre = (i, u) => { const q = g.c[i], k = u < 0 ? 0.05 * tr(u, -0.34, -0.26) + 0.95 * Math.pow(tr(u, -0.24, 0), 2.2) : 1 - 0.09 * Math.exp(-u * 8) * Math.abs(Math.sin(u * 17)), z = k * 2.1, s = reb(tr(u, -0.02, 0.36)), a = sal(tr(u, -0.02, 0.4)); q.c.position.z = z; q.c.rotation.x = u > 0 ? 0.05 * Math.exp(-u * 9) * Math.cos(u * 30) : 0; q.r.visible = u > -0.04; q.r.position.set(q.x, q.y + mez(0, 2.42, s), mez(1.0, 1.75, a)); q.r.scale.setScalar(mez(0.35, 1.06, a)); q.r.rotation.set(0, (1 - a) * -5.5, 0); q.l.u.a.value = 0.95 * tr(u, -0.1, 0.15); q.fo.material.color.setRGB(...[0.16, 0.04, 0.03].map((x, j) => x + [0.84, 0.42, 0.12][j] * tr(u, -0.1, 0.2))); return z; };
   return g;
 }
+
+// ───────── ruta · suelo de «montaña azul y verde»: orillas de jade con vetas de oro y un río que corre ─────────
+export function sueloJade(ancho, largo) {
+  const T = { value: 0 }, m = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.75, side: THREE.DoubleSide, clearcoat: 0 }); m.T = T;
+  m.onBeforeCompile = (s) => { s.uniforms.uT = T;
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vS;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvS=position.xy;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
+varying vec2 vS;uniform float uT;float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}float ff(vec2 p){return nn(p)*.55+nn(p*2.1+7.)*.3+nn(p*4.3+3.)*.15;}`)
+      .replace("#include <color_fragment>", `#include <color_fragment>
+float bo=abs(vS.x-sin(vS.y*.62)*.55)-(3.15+(ff(vS*.8)-.5)*1.7),ag=smoothstep(.06,-.06,bo);
+float al=ff(vS*.75+4.),cu=abs(fract(al*7.)-.5);vec3 ti=mix(vec3(.012,.13,.10),vec3(.05,.36,.2),al*1.5-.2);ti=mix(ti,vec3(.02,.16,.30),smoothstep(.55,.8,ff(vS*.45+11.)));ti=mix(ti,vec3(.95,.58,.14),smoothstep(.05,.0,cu)*.5);
+vec2 w=vec2(vS.x*.75+sin(vS.y*.8+uT)*.2,vS.y*1.9+uT*2.2);float o1=nn(w*2.+vec2(uT*.3,0.)),o2=nn(w*vec2(2.6,3.6)+5.-vec2(uT*.4,0.)),re=pow(1.-abs(o1-o2),11.)*smoothstep(.25,.75,nn(w*.6-uT*.5));
+vec3 av=mix(vec3(.012,.10,.20),vec3(.07,.05,.24),smoothstep(2.,14.,vS.y));av=mix(av,vec3(.02,.42,.42),smoothstep(-1.,0.,bo)*.8);
+diffuseColor.rgb=mix(ti,av,ag);float or=smoothstep(.13,.03,abs(bo-.02));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.68,.24),or*.85);`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor=mix(.8,.3,ag);")
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+float so=exp(-pow((vS.x-1.2)*.55,2.));totalEmissiveRadiance+=ag*re*mix(vec3(.05,.30,.34),vec3(1.25,.55,.16),so)*.75+or*vec3(.2,.08,.01);`); };
+  return m;
+}
+// da volumen a un personaje recortado: luz cálida por la derecha, contraluz violeta por la izquierda
+export function modela(o, cols, filas) { const m = o.material; m.fragmentShader = m.fragmentShader.replace("gl_FragColor=", `vec2 e=vec2(.05/${cols.toFixed(1)},.05/${filas.toFixed(1)});float dx=textureLod(t,v-vec2(e.x,0.),3.).a-textureLod(t,v+vec2(e.x,0.),3.).a,dy=textureLod(t,v-vec2(0.,e.y),3.).a-textureLod(t,v+vec2(0.,e.y),3.).a;float lz=clamp(dx*.9+dy*.45,-1.,1.);q.rgb=q.rgb*(1.+.35*lz)+max(lz,0.)*vec3(.5,.26,.06)+max(-dx,0.)*vec3(.16,.05,.34);gl_FragColor=`); return o; }
+// monte pintado: contraste en la roca, ladera de sol a la derecha y pie que se funde con la bruma
+export function monte(o, alto, bajo) { const m = o.material; m.uniforms.c1 = { value: new THREE.Color(alto) }; m.uniforms.c2 = { value: new THREE.Color(bajo) }; m.fragmentShader = m.fragmentShader.replace("uniform vec3 c;", "uniform vec3 c,c1,c2;").replace("gl_FragColor=", `float g=dot(q.rgb,vec3(.33)),re=g-dot(textureLod(t,v,4.).rgb,vec3(.33)),bd=textureLod(t,v-vec2(.012,0.),2.5).a-textureLod(t,v+vec2(.012,0.),2.5).a,ca=textureLod(t,v+vec2(-.01,.035),2.).a;q.rgb=mix(c2,c1,smoothstep(.05,.85,v.y))*clamp(.72+re*5.5,.25,1.7)+vec3(1.,.55,.2)*(max(bd,0.)*.55+(1.-ca)*.3*smoothstep(.3,.6,v.y));gl_FragColor=`); return o; }
