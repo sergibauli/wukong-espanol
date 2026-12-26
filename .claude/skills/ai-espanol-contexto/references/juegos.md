@@ -21,6 +21,8 @@
 - Sopa de letras (v37, prefijo `sl-`): `SopaPage.jsx` = reglas y puntos (sin cambios); lo que se ve está en `src/pages/juegos/sopa/` + `styles/v37-juegos-sopa.css`. `Tablero.jsx` = rejilla HTML (dedo, teclado, lectores y alternativa sin WebGL, cuyas fichas están en `v34-juegos-palabras-sopa.css`) con el tablero 3D encima (`tablero3d.js`: fichas instanciadas, trazo, vuelo de la palabra, final; `marco3d.js`: marco y una perla por palabra). `Mundo.jsx` = paisaje del nivel (`theme/sala`), `significado.js` = persona / dibujo / sello de cada palabra y su `ambiente` (`efectos.js`).
   - El tablero descansa inclinado: la celda que se ve no está donde dice el HTML. Convierte siempre con `aCelda` / `aRejilla` (en desarrollo, `canvas.aRejilla` para las pruebas).
   - `MARCO` (marco3d.js) y `--mol` (CSS) son la misma medida; el lienzo crece al entrar y al acabar (`amplio`).
+  - v38, `relieve3d.js`: pilares y pozo de luz bajo las fichas, haces, resplandor (segunda pasada pequeña con la capa `LUZ`) y el paisaje del final en columnas 4 × 4 por ficha con `ShaderMaterial` propio. Un `//` dentro de su GLSL anula el resto de la línea y el relieve desaparece sin más aviso que la consola.
+  - Calidad automática en `paso()`: por debajo de 22 imágenes/s quita el resplandor y luego sombras y definición (`calidad`).
   - Tras `medir()` ya se ha pintado: si rellenas atributos instanciados después, marca `needsUpdate`.
 
 ## Kahoot (`#/juegos/kahoot`, escenario 3D en v37)

@@ -1,4 +1,4 @@
-// v37 · Sopa de letras: el tablero en 3D. Fichas de marfil talladas en un marco de palisandro y latón; bajo ellas, el paisaje
+// v38 · Sopa de letras: el tablero en 3D (pilares, haces, relieve y resplandor en relieve3d.js). Fichas de marfil talladas en un marco de palisandro y latón; bajo ellas, el paisaje
 // del nivel. La luz sigue al dedo, las fichas se hunden y se inclinan a su paso, la palabra hallada salta y se esmalta, y al
 // completar la sopa todas se dan la vuelta y enseñan el paisaje. Usa el motor único (components/tres). Sin WebGL queda el
 // tablero de HTML (Tablero.jsx), que además es el que leen los lectores de pantalla y el teclado.
@@ -11,13 +11,16 @@ import { limpiar, muelle, soltarMotor, tomarMotor } from "../../../components/tr
 import { alfaDe, desenfocar, distancia, lienzo, normales, respiro, ruido, textura } from "../../../components/tres/relieve.js";
 import { fuentes } from "../../../components/juegos/tres/taller.js";
 import { crearMarco, MARCO, SUMA } from "./marco3d.js";
+import { crearHaces, crearPilares, crearRelieve, crearResplandor, HONDO, LUZ } from "./relieve3d.js";
 
 const LETRAS = [..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"], NA = 6;
-const L = 0.93, ALTO = 0.5, CAPS = 9;
+const L = 0.89, ALTO = 0.5, CAPS = 9;
 /** El tablero descansa inclinado, como en un atril: se ven el canto de las fichas y el marco */
-const INCLINA = 0.36, CORRE = -0.3;
+const INCLINA = 0.44, CORRE = -0.35;
 /** Vuelo de la palabra hallada, en segundos: sube y se forma, se lee, y vuelve a su hueco */
 const SUBE = 0.6, LEE = 1.3, BAJA = 0.42;
+/** Segundos que se pasea la cámara alrededor del paisaje en relieve */
+const ORBITA = 3;
 const suave = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2), pasa = (u) => 1 + 2.1 * (u - 1) ** 3 + 1.1 * (u - 1) ** 2;
 
 let mapas = null, atlasPromesa = null;
@@ -65,7 +68,7 @@ function materialFicha(cara, U, opciones) {
       varying vec4 vVida; varying vec2 vCara, vSitio; varying vec3 vPunto;
       varying float vAlto;
       #define ALTO_CAPA -.03
-      uniform sampler2D uLetras, uPaisaje; uniform vec4 uVista; uniform vec3 uEsmalte, uEsmalte2, uCalor; uniform float uN, uHay, uT;
+      uniform sampler2D uLetras, uPaisaje; uniform vec4 uVista; uniform vec3 uEsmalte, uEsmalte2, uCalor, uPozo; uniform float uN, uHay, uT;
       vec3 paisaje(vec2 p) { return texture2D(uPaisaje, uVista.xy + p * uVista.zw).rgb; }
       float gTinta; float gBorde;`)
       .replace("#include <map_fragment>", cara === 1 ? /* glsl */ `
@@ -88,7 +91,7 @@ function materialFicha(cara, U, opciones) {
         diffuseColor.rgb = uHay > .5 ? paisaje(donde) : mix(uEsmalte, uEsmalte2, donde.y);` : /* glsl */ `
         // ficha de mahjong: marfil arriba, el color del nivel abajo y un filo claro en la unión
         float capa = smoothstep(-.015, .0, vAlto - ALTO_CAPA);
-        diffuseColor.rgb = mix(uEsmalte2 * 1.25 + .02, diffuseColor.rgb, capa);
+        diffuseColor.rgb = mix(uEsmalte2 * 1.3 + .03, diffuseColor.rgb, capa);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .70, .24), max(vVida.x * capa, vVida.y * .8));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.45, .02, .06), vVida.z);`)
       .replace("#include <metalnessmap_fragment>", cara === 1 ? "#include <metalnessmap_fragment>\nmetalnessFactor = vVida.x * max(gTinta, smoothstep(.80, .84, gBorde) * (1. - smoothstep(.90, .94, gBorde))) * .55;" : cara === 0 ? "#include <metalnessmap_fragment>\nmetalnessFactor = vVida.x * .8;" : "#include <metalnessmap_fragment>")
@@ -96,7 +99,7 @@ function materialFicha(cara, U, opciones) {
         totalEmissiveRadiance += uCalor * vVida.y * (1. - gTinta) * (.10 + .22 * gBorde);
         totalEmissiveRadiance += diffuseColor.rgb * vVida.x * (.16 + .62 * gTinta);
         totalEmissiveRadiance += vec3(.75, .02, .05) * vVida.z * (1. - gTinta) * .5;
-        totalEmissiveRadiance += vec3(.02, .55, .26) * vVida.w * (1. - gTinta) * (.35 + .9 * smoothstep(.55, 1., gBorde));` : cara === 2 ? "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * .72; diffuseColor.rgb *= .12;" : "#include <emissivemap_fragment>\ntotalEmissiveRadiance += uCalor * vVida.y * .35;");
+        totalEmissiveRadiance += vec3(.02, .55, .26) * vVida.w * (1. - gTinta) * (.35 + .9 * smoothstep(.55, 1., gBorde));` : cara === 2 ? "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 1.02; diffuseColor.rgb *= .12;" : "#include <emissivemap_fragment>\ntotalEmissiveRadiance += uCalor * vVida.y * .35 + (uPozo * .34 + uEsmalte2 * .2) * smoothstep(.0, -.25, vAlto) * (1. - vVida.x);");
   };
   return m;
 }
@@ -112,16 +115,16 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
   let muerta = false, motor;
   try { motor = tomarMotor(); } catch (e) { alFallar?.(e); return null; }
   const escena = new Scene(), camara = new PerspectiveCamera(20, 1, 1, 200);
-  escena.environmentIntensity = 0.62;
+  escena.environmentIntensity = 0.85;
   escena.environmentRotation.set(0.25, 0.7, 0);
   const vista = { canvas, ctx: canvas.getContext("2d"), motor, escena, camara, visible: true, sucia: true, paso: () => false };
   const U = {
     uLetras: { value: null }, uPaisaje: { value: null }, uVista: { value: new Vector4(0, 0, 1, 1) }, uN: { value: 10 }, uHay: { value: 0 }, uT: { value: 0 },
-    uEsmalte: { value: new Color(esmalte[0]) }, uEsmalte2: { value: new Color(esmalte[1]) }, uCalor: { value: new Color("#ff9d2e") },
+    uEsmalte: { value: new Color(esmalte[0]) }, uEsmalte2: { value: new Color(esmalte[1]) }, uCalor: { value: new Color("#ff9d2e") }, uPozo: { value: new Color(perla).lerp(new Color(esmalte[1]), 0.35) },
   };
 
   // luces: una que da sombra, relleno y la del dedo
-  const sol = new DirectionalLight("#fff0d8", 1.55), relleno = new AmbientLight("#ffe9cf", 0.32), dedo = new PointLight("#ffb84d", 0, 7, 1.6);
+  const sol = new DirectionalLight("#fff0d8", 2.1), relleno = new AmbientLight("#ffe9cf", 0.32), dedo = new PointLight("#ffb84d", 0, 7, 1.6);
   const golpe = new PointLight("#fff0b0", 0, 14, 1.3);
   sol.castShadow = true; sol.shadow.bias = -0.0008; sol.shadow.normalBias = 0.02; sol.shadow.radius = 3;
   escena.add(sol, sol.target, relleno, dedo, golpe);
@@ -135,6 +138,11 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
   const luz = { x: { x: 0, v: 0 }, z: { x: 0, v: 0 }, i: { x: 0, v: 0 }, mx: 0, mz: 0, mi: 0 }, destello = { i: 0 }, ladeo = { x: { x: 0, v: 0 }, z: { x: 0, v: 0 }, mx: 0, mz: 0 };
   const caps = Array.from({ length: CAPS }, () => new Vector4()), fuerza = new Float32Array(CAPS), metaFuerza = new Float32Array(CAPS);
   let temblor = 0;
+  // v38: pilares, haces, el paisaje en relieve y la cámara que se asoma
+  const resplandor = crearResplandor(), asoma = { x: 0, v: 0, m: 0, hasta: 0 }, haces = [];
+  // equipos lentos: si va a menos de 22 imágenes por segundo se quita el resplandor y después se baja la definición
+  let calidad = 2, lentos = 0;
+  let finVuelta = 0, pilares, luces, relieve = null, foto = null, orbita = -1;
 
   const x = (c) => c - (n - 1) / 2, z = (f) => f - (n - 1) / 2;
   const mover = () => { ultimoGesto = t; motor.pedir(); };
@@ -147,21 +155,21 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
     n = lado; U.uN.value = n;
     const g = (montado = new Object3D()), W = n + 0.06;
     joya?.soltar();
-    joya = crearMarco(n, { total, laca, perla, calor: U.uCalor, quieto, alEncender: (a, b) => { golpe.position.set(a, 2.4, b); destello.i = 42; ladeo.x.v += (b / n) * 0.5; ladeo.z.v -= (a / n) * 0.5; alEncender?.(); } });
+    joya = crearMarco(n, { total, laca, perla, pozo: U.uPozo.value, calor: U.uCalor, quieto, alEncender: (a, b) => { golpe.position.set(a, 2.4, b); destello.i = 42; ladeo.x.v += (b / n) * 0.5; ladeo.z.v -= (a / n) * 0.5; alEncender?.(); } });
     aro = joya.grupo;
     // bajo las fichas: el paisaje, como una ventana encendida que asoma por las juntas
     base = new Mesh(new PlaneGeometry(W + 0.1, W + 0.1).rotateX(-Math.PI / 2), new ShaderMaterial({
       uniforms: { ...U, uCaps: { value: caps }, uFuerza: { value: fuerza }, uAbre: { value: 0 } },
       vertexShader: "varying vec2 vP; varying vec2 vU; void main(){ vP = position.xz; vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-      fragmentShader: `uniform sampler2D uPaisaje; uniform vec4 uVista; uniform vec3 uEsmalte2, uCalor; uniform float uHay, uAbre; uniform vec4 uCaps[${CAPS}]; uniform float uFuerza[${CAPS}]; varying vec2 vP, vU;
+      fragmentShader: `uniform sampler2D uPaisaje; uniform vec4 uVista; uniform vec3 uEsmalte2, uCalor, uPozo; uniform float uHay, uAbre; uniform vec4 uCaps[${CAPS}]; uniform float uFuerza[${CAPS}]; varying vec2 vP, vU;
         float seg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0., 1.)); }
-        void main(){ vec3 c = uHay > .5 ? texture2D(uPaisaje, uVista.xy + vU * uVista.zw).rgb : uEsmalte2; c = c * mix(.34, 1., uAbre);
+        void main(){ vec3 c = uHay > .5 ? texture2D(uPaisaje, uVista.xy + vU * uVista.zw).rgb : uEsmalte2; c = mix(c * .5 + uPozo * .55, c, uAbre);
           float s = 0.; for (int i = 0; i < ${CAPS}; i++) s += uFuerza[i] * smoothstep(1.15, .2, seg(vP, uCaps[i].xy, uCaps[i].zw));
           gl_FragColor = vec4(c + uCalor * min(s, 1.) * vec3(.62, .5, .4), 1.);
           #include <colorspace_fragment>
         }`,
     }));
-    base.position.y = -0.02;
+    base.position.y = -HONDO;
     // energía sobre las fichas: filo de luz que recorre el trazo y halo alrededor
     energia = new Mesh(new PlaneGeometry(n + 4, n + 4).rotateX(-Math.PI / 2), new ShaderMaterial({
       uniforms: { uCaps: { value: caps }, uFuerza: { value: fuerza }, uT: U.uT, uCalor: U.uCalor, uN: U.uN, uMecha }, ...SUMA,
@@ -191,20 +199,21 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
               + vec3(1., .95, .8) * exp(-d * d * 60.) * 2.2 + uCalor * exp(-d * 3.4) * (.7 + 1.1 * chispa)); }
           gl_FragColor = vec4(c, clamp(max(c.r, max(c.g, c.b)), 0., 1.)); }`,
     }));
-    energia.position.y = ALTO + 0.34; energia.renderOrder = 5;
+    energia.position.y = ALTO + 0.34; energia.renderOrder = 5; energia.layers.enable(LUZ); joya.brillos.layers.enable(LUZ);
 
     const N = n * n, b = (m) => new InstancedBufferAttribute(new Float32Array(N * m), m);
     vida = b(4); sitios = b(2); celdas = b(2);
     const gC = new RoundedBoxGeometry(L, ALTO, L, 4, 0.11), gA = new PlaneGeometry(L - 0.12, L - 0.12).rotateX(-Math.PI / 2).translate(0, ALTO / 2 + 0.003, 0), gB = new PlaneGeometry(L + 0.075, L + 0.075).rotateX(Math.PI / 2).translate(0, -ALTO / 2 - 0.003, 0);
     for (const q of [gC, gA, gB]) { q.setAttribute("aVida", vida); q.setAttribute("aSitio", sitios); q.setAttribute("aCelda", celdas); }
     cuerpos = new InstancedMesh(gC, materialFicha(0, U, { color: "#f0d9a8", roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.25 }), N);
-    caras = new InstancedMesh(gA, materialFicha(1, U, { roughness: 0.55, clearcoat: 0.1, clearcoatRoughness: 0.35, envMapIntensity: 0.5, normalMap: mapas.nor, normalScale: new Vector2(1.5, 1.5), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), N);
+    caras = new InstancedMesh(gA, materialFicha(1, U, { roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.24, envMapIntensity: 0.6, normalMap: mapas.nor, normalScale: new Vector2(1.5, 1.5), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), N);
     reversos = new InstancedMesh(gB, materialFicha(2, U, { roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), N);
     for (const m of [cuerpos, caras, reversos]) { m.frustumCulled = false; m.receiveShadow = true; g.add(m); }
     cuerpos.castShadow = true;
-    g.add(aro, joya.brillos, base, energia);
+    pilares = crearPilares(n, U); luces = crearHaces(24, U.uCalor); haces.length = 0; relieve = null; orbita = -1;
+    g.add(aro, joya.brillos, base, energia, pilares.malla, luces.malla);
     escena.add(g);
-    fichas = Array.from({ length: N }, (_, i) => ({ f: Math.floor(i / n), c: i % n, y: { x: 0, v: 0 }, rx: { x: 0, v: 0 }, rz: { x: 0, v: 0 }, metaY: 0, mrx: 0, mrz: 0, esm: 0, calor: 0, fallo: 0, pista: 0, hecha: false, viva: false, mala: 0, guia: -1, salto: null, vuelta: null }));
+    fichas = Array.from({ length: N }, (_, i) => ({ f: Math.floor(i / n), c: i % n, y: { x: 0, v: 0 }, col: { x: 0, v: 0 }, haz: 0, rx: { x: 0, v: 0 }, rz: { x: 0, v: 0 }, metaY: 0, mrx: 0, mrz: 0, esm: 0, calor: 0, fallo: 0, pista: 0, hecha: false, viva: false, mala: 0, guia: -1, salto: null, vuelta: null }));
     const s = n / 2 + 1.5;
     Object.assign(sol.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 40 });
     sol.shadow.camera.updateProjectionMatrix();
@@ -218,7 +227,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
     medida = m;
     // `amplio`: al empezar y al acabar las fichas vuelan fuera del marco y el lienzo crece para no cortarlas
     const aire = Math.max(m.aire, amplio === "todo" ? m.lejos || 0 : amplio ? m.px * 0.3 : 0), total = m.px + 2 * aire;
-    const dpr = Math.min(motor.ligero ? 1.75 : 2, window.devicePixelRatio || 1, amplio ? (motor.ligero ? 1300 : 2100) / total : 9), W = Math.round(total * dpr);
+    const dpr = Math.min(motor.ligero ? 1.75 : 2, window.devicePixelRatio || 1, calidad < 1 ? 1 : 9, amplio ? (motor.ligero ? 1300 : 2100) / total : 9), W = Math.round(total * dpr);
     if (canvas.width !== W) { canvas.width = W; canvas.height = W; canvas.style.width = canvas.style.height = `${total}px`; }
     if (!n) return;
     // la cara de arriba de las fichas coincide al píxel con la rejilla de HTML que recibe el dedo
@@ -233,6 +242,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
     motor.pedir();
   }
 
+  const brilla = () => { if (calidad > 1) resplandor(vista, 1); };
   const ficha = ([f, c]) => fichas[f * n + c];
   const onda = (f0, c0, fuerza0, veloc = 11) => {
     if (quieto) return;
@@ -265,7 +275,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
       letras.forEach((fila, f) => fila.forEach((l, c) => {
         const i = f * n + c, k = Math.max(0, LETRAS.indexOf(l)), p = fichas[i];
         celdas.setXY(i, k % NA, NA - 1 - Math.floor(k / NA)); sitios.setXY(i, c + 0.5, f + 0.5);
-        if (entrada && !quieto) { p.y.x = 11 + (f + c) * 0.2; p.espera = t + 0.3 + (f + c) * 0.045 + ((i * 37) % 11) * 0.012; p.rx.x = (((i * 53) % 13) / 13 - 0.5) * 5; p.rz.x = (((i * 29) % 17) / 17 - 0.5) * 5; }
+        if (entrada && !quieto) { p.y.x = 11 + (f + c) * 0.2; p.col.x = -HONDO - 0.15; p.espera = t + 0.3 + (f + c) * 0.045 + ((i * 37) % 11) * 0.012; p.rx.x = (((i * 53) % 13) / 13 - 0.5) * 5; p.rz.x = (((i * 29) % 17) / 17 - 0.5) * 5; }
       }));
       for (const c of hechas) { for (const q of c) { ficha(q).hecha = true; ficha(q).esm = 1; } }
       celdas.needsUpdate = sitios.needsUpdate = true; // medir() ya pudo pintar (y subir) las fichas sin letra
@@ -275,7 +285,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
       if (!listo3d) {
         // los sombreadores se compilan aparte para no parar la pantalla
         motor.poner(vista);
-        const lista3 = () => { if (muerta) return; listo3d = true; vista.paso = paso; for (const p of fichas) if (p.espera) p.espera += t; vista.pintada = () => { vista.pintada = null; alListo?.(); }; vista.sucia = true; mover(); };
+        const lista3 = () => { if (muerta) return; listo3d = true; vista.paso = paso; for (const p of fichas) if (p.espera) p.espera += t; vista.pintada = () => { brilla(); vista.pintada = brilla; alListo?.(); }; vista.sucia = true; mover(); };
         motor.renderer.compileAsync(escena, camara).then(lista3, lista3);
       }
     },
@@ -295,6 +305,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
     trazo(sel, punta) {
       if (!n) return;
       const v = new Set(sel.map(([f, c]) => f * n + c));
+      if (sel.length) { asoma.m = 0; asoma.prisa = true; }
       if (sel.length) for (const p of fichas) if (p.salto) { p.salto.prisa = true; joya.prisa(); } // el alumno sigue: la palabra anterior se recoge deprisa
       fichas.forEach((p, i) => { const s = v.has(i); if (s && !p.viva && !quieto) p.y.v += 3.2; p.viva = s; });
       if (sel.length) poner(0, sel[0], punta || sel.at(-1), 1); else metaFuerza[0] = 0;
@@ -305,6 +316,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
     fallo(sel) { for (const q of sel) { ficha(q).mala = 1; ficha(q).y.v -= 2.5; } temblor = 1; mover(); },
     /** La palabra salta hacia la cámara, da una vuelta y cae esmaltada; la onda recorre el tablero */
     hallada(sel, indice, combo = 1, orden = 0) {
+      const m0 = sel[Math.floor(sel.length / 2)];
       metaFuerza[0] = 0; fuerza[0] = 0;
       poner(1 + (indice % 8), sel[0], sel.at(-1), 0.5); fuerza[1 + (indice % 8)] = quieto ? 0.5 : 2.4;
       sel.forEach((q, i) => { const p = ficha(q); p.viva = false; p.guia = -1; p.hecha = true; 
@@ -312,9 +324,14 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
         const e = Math.min(1.75, (n * 0.98) / sel.length);
         p.salto = { q: -i * 0.055, x: (i - (sel.length - 1) / 2) * e, z: -n * 0.31, y: 3, e, de: p.lugar ? [...p.lugar] : null, i };
       });
+      if (!quieto) {
+        const cx = x(m0[1]), cz = z(m0[0]); asoma.m = 1; asoma.hasta = t + SUBE + 0.75; asoma.lado = cx / n;
+        sel.forEach((q, i) => { const p = ficha(q); p.haz = t + i * 0.04; haces.push({ x: x(p.c), z: z(p.f), t: -i * 0.045, d: Math.hypot(x(p.c) - cx, z(p.f) - cz) }); });
+        while (haces.length > 24) haces.shift();
+      }
       joya.encender(orden, [0, 3.6, -n * 0.31], SUBE + 0.55);
       const m = sel[Math.floor(sel.length / 2)];
-      if (!quieto) { ladeo.x.v += (z(m[0]) / n) * 1.5 - 0.5; ladeo.z.v -= (x(m[1]) / n) * 1.5; destello.i = 60 + Math.min(combo, 8) * 8; golpe.position.set(x(m[1]), 2.6, z(m[0])); onda(...m, 1.7 + Math.min(combo, 6) * 0.22); }
+      if (!quieto) { ladeo.x.v += (z(m[0]) / n) * 1.5 - 0.5; ladeo.z.v -= (x(m[1]) / n) * 1.5; destello.i = 30 + Math.min(combo, 8) * 6; golpe.position.set(x(m[1]), 2.6, z(m[0])); onda(...m, 4.6 + Math.min(combo, 6) * 0.45); }
       mover();
     },
     /** Una palabra ya hallada se saluda desde la lista */
@@ -326,10 +343,14 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
       for (const p of fichas) { const d = Math.hypot(p.f - desde[0], p.c - desde[1]); p.guia = -1; p.vuelta = { t: quieto ? t - 9 : t + d * 0.085, ini: false }; fin = Math.max(fin, d * 0.085 + 0.75); }
       if (!quieto) { destello.i = 160; golpe.position.set(x(desde[1]), 3.4, z(desde[0])); }
       mover();
-      return quieto ? 0 : fin;
+      if (quieto || !foto) return quieto ? 0 : fin;
+      // cuando están todas vueltas, el paisaje se levanta en relieve y la cámara lo rodea
+      relieve = crearRelieve(n, U, foto, ALTO, D); montado.add(relieve.malla); finVuelta = t + fin;
+      motor.renderer.compileAsync(escena, camara).catch(() => {});
+      return fin + ORBITA;
     },
     /** Se atraviesa el marco: las fichas salen en remolino hacia la cámara y queda el paisaje de la página */
-    atravesar() { if (quieto) { canvas.style.visibility = "hidden"; return; } ido = 0; base.visible = energia.visible = joya.brillos.visible = joya.sombra.visible = false; mover(); },
+    atravesar() { if (quieto) { canvas.style.visibility = "hidden"; return; } ido = 0; for (const p of fichas) p.y.v = 0; base.visible = energia.visible = joya.brillos.visible = joya.sombra.visible = false; mover(); },
     destruir() {
       muerta = true;
       motor.quitar(vista);
@@ -340,6 +361,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
 
   function paso(dt) {
     t += dt; U.uT.value = t;
+    if (motor.toque && performance.now() - motor.toque < 3500) { lentos = dt > 0.045 ? lentos + 1 : Math.max(0, lentos - 2); if (lentos > 24 && calidad > 0) { calidad--; lentos = 0; if (!calidad) { sol.castShadow = false; queueMicrotask(() => !muerta && medir(medida)); } } }
     let vivo = false;
     const m = (s, meta, k, c) => { if (quieto) { const q = s.x !== meta; s.x = meta; s.v = 0; return q; } return muelle(s, meta, dt, k, c); };
     vivo = m(luz.x, luz.mx, 420, 34) || vivo; vivo = m(luz.z, luz.mz, 420, 34) || vivo; vivo = m(luz.i, luz.mi, 90, 18) || vivo;
@@ -354,19 +376,28 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
     if (metaFuerza[0] > 0 && !quieto) vivo = true; // la energía corre mientras hay trazo
     vivo = joya.paso(dt, t) || vivo;
     if (uMecha.value.y > 0) { if (uMecha.value.x > 0 && !abierto) uMecha.value.x = Math.max(0, uMecha.value.x - dt / 10); if (uMecha.value.x <= 0 || abierto) uMecha.value.y = Math.max(0, uMecha.value.y - dt * 3); vivo = true; }
+    if (!quieto && !abierto) { vivo = true; escena.environmentRotation.y = 0.7 + Math.sin(t * 0.32) * 0.75; } // los reflejos se pasean por el oro
+    if (asoma.m && t > asoma.hasta) asoma.m = 0;
+    vivo = m(asoma, asoma.m, asoma.prisa ? 130 : 34, asoma.prisa ? 23 : 10.5) || vivo; if (asoma.m) asoma.prisa = false;
+    if (relieve && orbita < 0 && t >= finVuelta) { orbita = 0; relieve.malla.visible = true; cuerpos.visible = caras.visible = reversos.visible = base.visible = pilares.malla.visible = false; joya.todas(); }
+    if (orbita >= 0) { orbita += dt; relieve.uniforms.uSube.value = Math.min(1, orbita / 1.5); if (ido >= 0) relieve.uniforms.uIdo.value = ido + 0.0001; vivo = true; }
+    for (let i = 0; i < 24; i++) { const h = haces[i]; if (!h) { luces.poner(i, 0, 0, 0, 0); continue; } h.t += dt; const q = Math.max(0, h.t); luces.poner(i, h.x, h.z, q > 0 ? Math.min(1, q * 9) * Math.exp(-q * 1.5) * 1.5 : 0, 7.5 * (1 - Math.exp(-q * 6))); }
+    if (haces.length) { vivo = true; if (haces.at(-1).t > 3.2) haces.length = 0; } luces.listo();
     if (abierto && plano < 1) { plano = quieto ? 1 : Math.min(1, plano + dt / 0.9); vivo = true; }
     if (pose < 1) { pose = Math.min(1, pose + dt / 1.9); vivo = true; if (pose === 1) finEntrada = t + 0.5; }
     if (finEntrada) { vivo = true; if (t > finEntrada) { finEntrada = 0; if (amplio === "entrada") { amplio = null; queueMicrotask(() => !muerta && medir(medida)); } } }
     if (ido >= 0) { ido += dt; vivo = ido < 2; if (!vivo) canvas.style.visibility = "hidden"; const g = Math.min(1, ido / 1.35) ** 2; aro.position.y = g * D * 0.8; aro.rotation.y = g * 0.5; }
     if (temblor > 0) { temblor = Math.max(0, temblor - dt * 2.8); vivo = true; }
     const uA = base.material.uniforms.uAbre; if (abierto && uA.value < 1) { uA.value = quieto ? 1 : Math.min(1, uA.value + dt * 0.9); vivo = true; }
+    base.position.y = -HONDO + (HONDO - 0.02) * suave(uA.value);
     fichas.forEach((p, i) => {
       if (p.espera) { if (t < p.espera) { vivo = true; } else p.espera = 0; }
       // a su paso, la luz aparta y hunde las fichas de alrededor; las del trazo se levantan
-      let my = p.viva ? 0.26 : p.foco ? 0.2 : p.hecha ? 0.05 : 0, rx = 0, rz = 0;
+      let my = p.viva ? 0.5 : p.foco ? 0.3 : p.hecha ? 0.12 : 0, rx = 0, rz = 0;
+      if (!quieto && !abierto && !p.viva) my += Math.sin(t * 1.15 + p.c * 0.62 + p.f * 0.48) * 0.11 + Math.sin(t * 0.8 - p.c * 0.35 + p.f * 0.7) * 0.09;
       if (luz.fuerte && !abierto) {
         const dx = x(p.c) - luz.x.x, dz = z(p.f) - luz.z.x, d2 = dx * dx + dz * dz, k = Math.exp(-d2 / 3.2);
-        if (!p.viva && !p.hecha) my -= 0.1 * k;
+        if (!p.viva) my -= 0.36 * k;
         if (k > 0.02) { const s = p.viva ? 0.1 : 0.2; rx = dz * k * s; rz = -dx * k * s; }
       }
       if (p.guia >= 0 && !quieto) { const s = Math.sin(t * 4.4 - p.guia * 0.55); my += 0.2 * Math.max(0, s); vivo = true; }
@@ -382,6 +413,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
           if (s.de && q < SUBE) { const w = (1 - q / SUBE) ** 2; ox += s.de[0] * w; ay += s.de[1] * w; oz += s.de[2] * w; }
           arx = -suave(Math.min(1, q / (SUBE * 1.15))) * Math.PI * 2 - v * Math.PI * 2;
           if (!v) { const w = q - s.i * 0.02; ary = Math.sin(w * 5 + s.i) * 0.05 * u; arz = Math.sin(w * 3.6 + s.i * 0.7) * 0.16 * u; oz += Math.sin(w * 5 - s.i * 0.8) * 0.09 * u; }
+          oz += asoma.x * n * 0.17 * u; // la cámara se asoma: la palabra baja para no tapar la cabecera
           p.lugar = [ox, ay, oz];
         }
       }
@@ -397,23 +429,32 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
       }
       if (!p.espera) vivo = m(p.y, my, p.viva ? 260 : 170, p.viva ? 17 : 12.5) || vivo;
       vivo = m(p.rx, p.espera ? p.rx.x : rx, 150, 12) || vivo; vivo = m(p.rz, p.espera ? p.rz.x : rz, 150, 12) || vivo;
-      if (p.y.x < -0.14) { p.y.x = -0.14; p.y.v *= -0.3; }
+      if (p.y.x < -0.95) { p.y.x = -0.95; p.y.v *= -0.3; }
       const lerp = (a, b, k) => { const d = b - a; if (Math.abs(d) < 0.004) return b; vivo = true; return quieto ? b : a + d * Math.min(1, dt * k); };
       const enAire = p.salto && p.salto.q < 0.22;
       p.esm = lerp(p.esm, p.hecha && !enAire ? 1 : 0, 14); p.calor = lerp(p.calor, p.viva || (p.salto && enAire) ? 1 : 0, p.viva ? 30 : 9);
       if (p.mala > 0) { p.mala = Math.max(0, p.mala - dt * (quieto ? 1.6 : 2.1)); vivo = true; }
       const tb = p.mala > 0 && !quieto ? Math.sin(t * 62 + p.c) * 0.075 * p.mala : 0;
-      o3.position.set(x(p.c) + tb + ox, ALTO / 2 + Math.max(-0.15, p.y.x) + ay, z(p.f) + oz); o3.rotation.set(p.rx.x + arx + gx + (p.lugar ? INCLINA * 0.8 * (esc - 1) / Math.max(0.01, p.salto.e - 1) : 0), ary, p.rz.x + arz);
+      o3.position.set(x(p.c) + tb + ox, ALTO / 2 + p.y.x + ay, z(p.f) + oz); o3.rotation.set(p.rx.x + arx + gx + (p.lugar ? INCLINA * 0.8 * (esc - 1) / Math.max(0.01, p.salto.e - 1) : 0), ary, p.rz.x + arz);
       o3.scale.setScalar(esc); o3.updateMatrix();
       cuerpos.setMatrixAt(i, o3.matrix); caras.setMatrixAt(i, o3.matrix); reversos.setMatrixAt(i, o3.matrix);
+      // el pilar sostiene la ficha; si vuela, se hunde y deja ver el pozo
+      vivo = m(p.col, abierto || p.espera || (p.salto && p.salto.q > 0 && p.salto.q < SUBE + LEE - 0.25) ? -HONDO - 0.15 : Math.min(p.y.x, 0.9), p.espera ? 20 : 120, 15) || vivo;
+      o3.position.set(x(p.c), Math.min(p.col.x, p.y.x + ay + 0.02), z(p.f)); o3.rotation.set(0, 0, 0); o3.scale.setScalar(1); o3.updateMatrix(); pilares.malla.setMatrixAt(i, o3.matrix); pilares.dato.setX(i, Math.max(p.calor, p.salto ? 0.8 : 0));
       vida.setXYZW(i, p.esm, p.calor, Math.min(1, p.mala * 1.6), p.guia >= 0 ? (quieto ? 1 : 0.55 + 0.45 * Math.sin(t * 4.4 - p.guia * 0.55)) : p.foco ? 1 : 0);
     });
-    if (vivo || vista.sucia) { cuerpos.instanceMatrix.needsUpdate = caras.instanceMatrix.needsUpdate = reversos.instanceMatrix.needsUpdate = vida.needsUpdate = true; }
+    if (vivo || vista.sucia) { cuerpos.instanceMatrix.needsUpdate = caras.instanceMatrix.needsUpdate = reversos.instanceMatrix.needsUpdate = vida.needsUpdate = pilares.malla.instanceMatrix.needsUpdate = pilares.dato.needsUpdate = true; }
     // entrada: la cámara llega de frente a la mesa y sube hasta verla desde arriba
     const e = 1 - suave(pose);
     const a = 1 - suave(plano);
     montado.rotation.set(ladeo.x.x - INCLINA * a - e * 0.78, e * 0.55, ladeo.z.x + e * 0.12); montado.position.set(0, -e * n * 0.35, CORRE * a);
     montado.position.x = temblor > 0 && !quieto ? Math.sin(t * 48) * 0.07 * temblor : 0;
+    if (asoma.x > 0.001) { montado.rotation.x -= asoma.x * 0.3; montado.rotation.y -= asoma.x * (asoma.lado || 0) * 0.5; montado.position.z -= asoma.x * n * 0.02; montado.position.y -= asoma.x * n * 0.12; }
+    if (orbita >= 0) {
+      // sube de golpe a vista de pájaro y da media vuelta alrededor; al estallar vuelve de frente
+      const o = suave(Math.min(1, orbita / 1.1)) * (ido < 0 ? 1 : 1 - suave(Math.min(1, ido / 1.2)));
+      montado.rotation.x -= o * 0.86; montado.rotation.y += o * (0.62 - orbita * 0.36); montado.position.y -= o * n * 0.62; montado.position.z += o * n * 0.1;
+    }
     return vivo;
   }
 
@@ -431,7 +472,7 @@ export function crearTablero(canvas, { quieto = false, esmalte, laca = [128, 10,
   if (imagen) cargar(imagen).then((im) => {
     if (muerta) return;
     const tx = new Texture(im); tx.colorSpace = SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = 1006; tx.needsUpdate = true;
-    U.uPaisaje.value = tx; U.uHay.value = 1; vista.sucia = true; motor.pedir();
+    foto = im; U.uPaisaje.value = tx; U.uHay.value = 1; vista.sucia = true; motor.pedir();
   }).catch(() => {});
   return api;
 }
