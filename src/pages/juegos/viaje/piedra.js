@@ -23,7 +23,7 @@ function calcula() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const u = x / W, v = y / H, [h, g, r, c] = capa(u, v, NX, NY, 3), [h2, g2, r2] = capa(u, v, NX * 3, NY * 3, 11), abierta = c < 0.34 ? 0.3 : 1, hondo = 1 - abierta * (1 - suave(g / (0.045 + 0.2 * c * c))), fina = suave(g2 / 0.16), n = y * W + x;
     alto[n] = Math.max(0, Math.min(1, (h - 0.16 + (h2 - 0.6) * 0.16) * (0.3 + 0.7 * hondo) - (1 - fina) * 0.05));
-    px[n * 4] = alto[n] * 255; px[n * 4 + 1] = Math.min(1, hondo * (0.84 + 0.16 * fina)) * 255; px[n * 4 + 2] = (r * 0.75 + r2 * 0.25) * 255; px[n * 4 + 3] = 255 * hondo;
+    px[n * 4] = alto[n] * 255; px[n * 4 + 1] = Math.min(1, hondo * (0.84 + 0.16 * fina)) * 255; px[n * 4 + 2] = (r * 0.75 + r2 * 0.25) * 255; px[n * 4 + 3] = 255 * (1 - abierta * c * (1 - suave(g / 0.42)));
   }
   return (mapa = { alto, px });
 }
@@ -34,6 +34,11 @@ export function relieve(vueltas, y) {
 }
 export const uvPiedra = (vueltas, y) => [vueltas * VUELTAS, y / ALTO];
 
+/** Ruido suave en GLSL y el color de la lava según su calor (0 costra … 1 blanco dorado). */
+export const GLSL_LAVA = `
+float az2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(az2(i), az2(i + vec2(1., 0.)), f.x), mix(az2(i + vec2(0., 1.)), az2(i + 1.), f.x), f.y); }
+vec3 lava(float k){ return mix(mix(vec3(.16, .008, .0), vec3(.95, .13, .01), smoothstep(.12, .5, k)), vec3(1., .72, .26), smoothstep(.55, .98, k)); }`;
 /** Material: `aW` (casilla) decide el mundo. Musgo, piedra mojada, lava o cristal viven en las grietas o en las repisas, no por encima de todo. */
 export function materialPiedra(brisa) {
   const { px } = calcula(), t = new DataTexture(px, W, H, RGBAFormat); t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
@@ -41,7 +46,7 @@ export function materialPiedra(brisa) {
   m.onBeforeCompile = (s) => {
     s.uniforms.brisa = brisa;
     s.vertexShader = `attribute float aW; varying float vW; varying vec3 vRo;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vRo = position; vW = aW;")}`;
-    s.fragmentShader = `varying vec3 vRo; varying float vW; uniform float brisa; vec4 pT; vec4 zM;\n${s.fragmentShader
+    s.fragmentShader = `varying vec3 vRo; varying float vW; uniform float brisa; vec4 pT; vec4 zM;\n${GLSL_LAVA}\n${s.fragmentShader
       .replace("#include <map_fragment>", `
       pT = texture2D(map, vMapUv); zM.y = smoothstep(14.2, 15., vW) * (1. - smoothstep(29.2, 30., vW)); zM.z = smoothstep(29.2, 30., vW) * (1. - smoothstep(44.2, 45., vW)); zM.w = smoothstep(44.2, 45., vW); zM.x = max(0., 1. - zM.y - zM.z - zM.w);
       vec3 cara = zM.x * vec3(.70, .455, .285) + zM.y * vec3(.10, .33, .36) + zM.z * vec3(.42, .115, .07) + zM.w * vec3(.33, .24, .56), hueco = zM.x * vec3(.30, .14, .13) + zM.y * vec3(.02, .09, .15) + zM.z * vec3(.12, .02, .03) + zM.w * vec3(.10, .05, .24), luzC = zM.x * vec3(1., .74, .47) + zM.y * vec3(.24, .58, .55) + zM.z * vec3(.66, .24, .12) + zM.w * vec3(.58, .47, .84);
@@ -51,9 +56,11 @@ export function materialPiedra(brisa) {
       vec3 nW = inverseTransformDirection(normal, viewMatrix); float repisa = smoothstep(.22, .62, nW.y) * smoothstep(.25, .8, pT.g);
       diffuseColor.rgb = mix(diffuseColor.rgb, zM.x * vec3(.44, .58, .16) + zM.y * vec3(.16, .50, .36) + zM.z * vec3(.74, .33, .16) + zM.w * vec3(.74, .66, .95), repisa * .62);
       float grieta = 1. - smoothstep(.0, .5, pT.g), late = .72 + .28 * sin(brisa * 1.3 + vRo.y * 1.7 + vRo.x * .9);
-      totalEmissiveRadiance += zM.z * late * (vec3(1., .17, .02) * grieta * .85 + vec3(1., .55, .16) * pow(grieta, 5.) * 1.1);
+      if (zM.z > .01) { // la lava baja despacio por las grietas, con costra oscura que se rompe; la piedra de al lado se calienta a su paso
+        vec2 q = vMapUv * vec2(30., 17.); float n = vn(q + vec2(vn(q * .6 + brisa * .12) * 1.6, brisa * .55)) * .62 + vn(q * 2.4 + vec2(-brisa * .16, brisa * 1.05)) * .38, ola = .5 + .5 * sin(vRo.y * 1.5 + brisa * .85 + vRo.x * .6);
+        totalEmissiveRadiance += zM.z * (lava(clamp(n * .85 + pow(grieta, 3.) * .34 + ola * .14, 0., 1.)) * smoothstep(.12, .55, grieta) * 1.35 + vec3(1., .16, .02) * (1. - pT.a) * (.10 + .26 * ola) * (1. - grieta)); }
       totalEmissiveRadiance += zM.w * (vec3(.46, .34, 1.) * grieta * .22 + vec3(.55, .48, 1.) * step(.8, pT.b) * smoothstep(.5, 1., pT.g) * (.10 + .12 * late));
-      totalEmissiveRadiance += zM.y * vec3(.05, .34, .40) * grieta * .22 * late;`)}`;
+      totalEmissiveRadiance += zM.y * vec3(.20, .85, .95) * grieta * pow(vn(vMapUv * vec2(34., 20.) + vec2(0., brisa * 1.4)), 3.) * .8; // hilos de agua que brillan al bajar`)}`;
   };
   return m;
 }

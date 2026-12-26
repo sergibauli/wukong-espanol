@@ -71,13 +71,13 @@ export class Vida {
     });
     this.hojas.listo();
     // Luciérnagas: nacen con la noche
-    const noche = Math.max(hora, (m.noche || 0) * 0.7);
+    const fuego = lim((c.y - 6.2) / 1) * lim((10.2 - c.y) / 1) * (m.modo?.tipo === "general" ? 0 : 1), noche = Math.max(hora, (m.noche || 0) * 0.7, fuego); // en las Montañas de Fuego, las motas son brasas que suben
     this.motas.o.visible = noche > 0.03;
     if (this.motas.o.visible) {
       this.brillan.forEach((h, i) => {
         if (h.nace || Math.abs(h.y - T.y) > caja * 1.4 || Math.hypot(h.x - T.x, h.z - T.z) > caja * 2) { const a = azar(-1.3, 1.3) * caja, b = azar(-0.1, 0.5) * Math.min(c.d, 9); h.x = T.x + d[0] * a + cam[0] * b; h.z = T.z + d[1] * a + cam[1] * b; h.y = T.y + azar(-1, 1) * caja; h.nace = false; }
-        h.x += Math.sin(t * h.v + h.f) * dt * 0.5; h.z += Math.cos(t * h.v * 0.7 + h.f * 2) * dt * 0.5; h.y += (0.12 + Math.sin(t * h.v * 1.3 + h.f) * 0.3) * dt;
-        const e = h.e * (0.6 + 0.4 * lejos); this.motas.poner(i, h.x, h.y, h.z, d, e, e, 0, [1, 0.86, 0.42], noche * (0.25 + 0.75 * Math.max(0, Math.sin(t * h.v * 1.7 + h.f)) ** 2));
+        h.x += Math.sin(t * h.v + h.f) * dt * 0.5; h.z += Math.cos(t * h.v * 0.7 + h.f * 2) * dt * 0.5; h.y += (0.12 + Math.sin(t * h.v * 1.3 + h.f) * 0.3 + fuego * (0.7 + h.e * 2)) * dt;
+        const e = h.e * (0.6 + 0.4 * lejos); this.motas.poner(i, h.x, h.y, h.z, d, e, e, 0, fuego > 0.5 ? [1, 0.36 + 0.2 * Math.sin(h.f), 0.08] : [1, 0.86, 0.42], noche * (0.25 + 0.75 * Math.max(0, Math.sin(t * h.v * 1.7 + h.f)) ** 2));
       });
       this.motas.listo();
     }
