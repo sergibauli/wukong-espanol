@@ -7,6 +7,8 @@
 .un-mundo > i { position: absolute; inset: 0; background: center 22% / cover no-repeat; }
 .un-mundo > i::after { content: ""; position: absolute; inset: 0; background: radial-gradient(75% 75% at 50% 44%, transparent 55%, rgba(12, 2, 6, .55)); }
 .un-mundo > .es-nuevo { animation: unAbre .9s cubic-bezier(.4, 0, .3, 1); }
+.un-mundo:not([data-vivo]) > i { inset: -4%; animation: unMece 26s ease-in-out infinite alternate; } .un-mundo:not([data-vivo]) > i.es-nuevo { animation: unAbre .9s cubic-bezier(.4, 0, .3, 1), unMece 26s ease-in-out infinite alternate; }
+@keyframes unMece { from { translate: -1.6% -.8%; scale: 1; } to { translate: 1.6% .8%; scale: 1.05; } }
 @keyframes unAbre { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
 
 .jt34-uno .jt34-cab { background: linear-gradient(rgba(16, 3, 8, .72), rgba(16, 3, 8, .34)); border-bottom-color: rgba(255, 226, 150, .22); }
@@ -25,7 +27,7 @@
 /* Con una carta en la mano: «suelta aquí» lo dice el propio disco, y el cursor */
 .jt34-uno-mano > button { cursor: grab; } [data-lleva] .jt34-uno-mano > button { cursor: grabbing; }
 [data-lleva] .jt34-uno-color { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .un-nube, .jt34-uno-mono { animation: none; } .un-mundo > .es-nuevo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .un-nube, .jt34-uno-mono { animation: none; } .un-mundo.un-mundo > i.es-nuevo, .un-mundo:not([data-vivo]) > i { animation: none; } }
 
 /* ---------- golpes de efecto (Momentos.jsx) ---------- */
 /* La furia de los mundos (furia.js) y la tensión de la última carta */

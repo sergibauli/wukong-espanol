@@ -3,15 +3,16 @@
 // Las posiciones llegan en píxeles (unoDisposicion.js) y aquí se pasan al mundo: lo de la mesa, al disco; las manos, a
 // un plano paralelo a la pantalla, para que se lean nítidas y sin deformar. El paisaje es otro lienzo (mundos.js).
 import {
-  AdditiveBlending, BufferGeometry, Color, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Points, PointsMaterial,
-  Shape, TorusGeometry, Vector3,
+  AdditiveBlending, BufferGeometry, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
+  NoColorSpace, Object3D, PlaneGeometry, Points, PointsMaterial, Shape, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, Vector3,
 } from "three";
 import { Mesa3D } from "../tablero/mesa3d.js";
 import { azar, laca, losa, oro, papel, textura } from "../tablero/materiales.js";
+import { Baraja3D } from "./unoCarta3d.js";
 import { alzada } from "./unoDisposicion.js";
-import { banda, DETALLE, dibujarCara, dibujarDorso, MOTIVO, PALO, pintarMotivo, PROPORCION, recorrer, trozosPalabra } from "./unoCaras.js";
+import { banda, DETALLE, dibujarCara, MOTIVO, PALO, pintarMotivo, PROPORCION, recorrer, trozosPalabra } from "./unoCaras.js";
 
-const GROSOR = 0.022;
+const GROSOR = 0.03;
 const PILA = 8; // cartas del descarte que se ven
 const POR_CARTA = 0.0062; // alto que añade cada carta al mazo
 const LUZ_MANO = 0.34; // luz propia de mi mano: la lámpara le da de canto y tiene que leerse
@@ -24,8 +25,9 @@ export class MesaUno {
     this.geo = losa(1, PROPORCION, GROSOR, 0.09, 0.005, 2);
     const movil = Math.min(window.innerWidth, window.innerHeight) < 600;
     this.px = movil ? 336 : 440;
-    this.canto = papel({ color: "#efe0c0" });
-    this.dorso = papel({ map: textura(256, 364, dibujarDorso), roughness: 0.42 });
+    this.baraja = new Baraja3D(this.px); this.baraja.alCargar = () => this.m.pedir();
+    this.canto = oro({ color: "#e8b651", roughness: 0.34 }); // canto dorado
+    this.dorso = this.baraja.dorso();
     this.blanca = papel({ color: "#fffaf0" });
     this.matHalo = new MeshBasicMaterial({ map: textura(256, 340, dibujarHalo), transparent: true, depthWrite: false, toneMapped: false });
     this.geoHalo = new PlaneGeometry(1.3, PROPORCION + 0.3).rotateX(-Math.PI / 2);
@@ -83,12 +85,22 @@ export class MesaUno {
     // Plato: laca honda con grabado de oro que toma la luz del color en juego
     this.matPlato = laca("#ffffff", { map: textura(1024, 1024, dibujarPlato), emissiveMap: textura(1024, 1024, dibujarBrillo), roughness: 0.5, clearcoat: 0.45, envMapIntensity: 0.4 });
     this.matPlato.emissiveIntensity = 0.55;
+    // Los dos dragones, la perla y el loto (scripts/juegos-arte/disco-uno.py). Mientras llegan, el grabado de siempre
+    const cargador = new TextureLoader(), trae = (n, color) => new Promise((ok, no) => cargador.load(`./juegos/uno/${n}.webp`, (t) => { t.colorSpace = color; t.anisotropy = 8; ok(t); }, undefined, no));
+    Promise.all([trae("disco", SRGBColorSpace), trae("disco-relieve", NoColorSpace)]).then(([color, relieve]) => {
+      if (m.muerta) { color.dispose(); relieve.dispose(); return; }
+      const v = this.matPlato; v.map.dispose(); v.emissiveMap.dispose();
+      v.map = v.emissiveMap = color; v.normalMap = relieve; v.normalScale.set(1.25, 1.25); v.metalness = 0.35; v.roughness = 0.36; v.envMapIntensity = 0.75; v.needsUpdate = true; m.pedir();
+    }).catch(() => {});
     const plato = pon(new CylinderGeometry(1.74, 1.7, 0.2, 80), [pan, this.matPlato, pan], -0.1);
-    plato.rotation.y = -Math.PI / 2; plato.castShadow = false; // la tapa del cilindro sale girada un cuarto
+    plato.rotation.y = Math.PI / 2; plato.castShadow = false; // la tapa del cilindro sale girada un cuarto
     toro(1.76, 0.045, -0.005);
     // Anillo que gira, con los cuatro sellos de esmalte
-    const a = (this.anillo = new Group()); g.add(a);
-    pon(new CylinderGeometry(RADIO, RADIO * 0.93, 0.26, 96), [cera, new MeshStandardMaterial({ map: textura(1024, 1024, dibujarAnillo), roughness: 0.45, envMapIntensity: 0.6 }), pan], -0.19, a).castShadow = false;
+    const a = (this.anillo = new Group()), relAnillo = textura(1024, 1024, (c, w) => dibujarAnillo(c, w, true), { datos: true }); g.add(a);
+    this.ponerPetalos(g);
+    const domo = new SphereGeometry(0.5, 40, 12, 0, TAU, 0, Math.PI * 0.21), base = 0.5 * Math.cos(Math.PI * 0.21); domo.translate(0, -base, 0); // casquete de la gema
+    const vidrio = new MeshPhysicalMaterial({ color: "#000000", transparent: true, blending: AdditiveBlending, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2, depthWrite: false });
+    pon(new CylinderGeometry(RADIO, RADIO * 0.93, 0.26, 96), [cera, new MeshStandardMaterial({ map: textura(1024, 1024, dibujarAnillo), bumpMap: relAnillo, bumpScale: 0.9, metalnessMap: relAnillo, metalness: 0.6, roughness: 0.36, envMapIntensity: 0.9 }), pan], -0.19, a).castShadow = false;
     toro(RADIO, 0.05, -0.1, a); toro(RADIO * 0.955, 0.03, -0.3, a);
     this.sellos = {};
     ["yellow", "blue", "green", "red"].forEach((q, i) => {
@@ -96,6 +108,7 @@ export class MesaUno {
       s.position.set(Math.sin(an) * 2.02, -0.06, -Math.cos(an) * 2.02); s.rotation.y = -an;
       const esmalte = laca(PALO[q].claro, { emissive: PALO[q].claro, emissiveIntensity: 0.1, roughness: 0.3 }), tapa = textura(256, 256, (c, w) => dibujarSello(c, w, q)), motivo = laca("#ffffff", { map: tapa, emissive: "#ffffff", emissiveMap: tapa, roughness: 0.35, clearcoat: 0.5, envMapIntensity: 0.35 });
       pon(new CylinderGeometry(0.33, 0.35, 0.16, 40), [esmalte, motivo, esmalte], 0.02, s).rotation.y = Math.PI / 2; toro(0.335, 0.032, 0.1, s);
+      const cupula = new Mesh(domo, vidrio); cupula.position.y = 0.1; cupula.scale.set(1.04, 1.25, 1.04); s.add(cupula);
       a.add(s); this.sellos[q] = { s, esmalte, motivo };
     });
     // Resplandor del mundo por debajo y aro del golpe
@@ -107,6 +120,23 @@ export class MesaUno {
     m.foco.angle = 0.42;
   }
 
+  /** La mesa es un loto: dos coronas de pétalos con el filo de oro, por debajo del anillo, que toman el color en juego. */
+  ponerPetalos(g) {
+    const F = new PlaneGeometry(1, 1, 8, 12), p = F.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) * 2, v = p.getY(i) + 0.5, w = 0.5 * Math.pow(Math.sin(Math.min(1, 0.16 + v * 0.84) * Math.PI), 0.62);
+      p.setXYZ(i, u * w, 0.2 * u * u * w * 2 + 0.34 * v * v - 0.1 * v, v); // cuenco, con la punta hacia arriba
+    }
+    F.computeVertexNormals();
+    this.matPetalo = laca("#c8283c", { map: textura(128, 256, dibujarPetalo), emissive: "#ffffff", emissiveMap: textura(128, 256, dibujarFilo), emissiveIntensity: 0.85, side: DoubleSide, roughness: 0.36, clearcoat: 0.5 });
+    const n = 20, malla = new InstancedMesh(F, this.matPetalo, n * 2), o = new Object3D();
+    for (let k = 0; k < n * 2; k++) {
+      const an = ((k % n) + (k < n ? 0 : 0.5)) * (TAU / n), r = k < n ? RADIO * 0.86 : RADIO * 0.82;
+      o.position.set(Math.sin(an) * r, k < n ? -0.3 : -0.44, Math.cos(an) * r); o.rotation.set(0, an, 0); o.scale.set(0.86, k < n ? 0.62 : 0.4, k < n ? 0.62 : 0.86); o.updateMatrix(); malla.setMatrixAt(k, o.matrix);
+    }
+    malla.receiveShadow = true; g.add(malla);
+  }
+
   /** Color en juego: gira el anillo hasta su sello y cambia la luz. Con `desde`, además, golpe y aviso para el paisaje. */
   ponerColor(color, desde, grande, reves) {
     const p = PALO[color], m = this.m, brillo = new Color(p.hilo), luz = new Color("#ffe2b8").lerp(new Color(p.luz), 0.4), bajo = new Color(p.luz);
@@ -115,7 +145,7 @@ export class MesaUno {
     let gira = (quiere - de) % (Math.PI * 2);
     if (sen > 0 && gira < -0.01) gira += Math.PI * 2; if (sen < 0 && gira > 0.01) gira -= Math.PI * 2;
     if (reves && Math.abs(gira) < 1) gira -= Math.PI * 2;
-    const a0 = this.matPlato.emissive.clone(), a1 = m.foco.color.clone(), a2 = this.luzBajo.material.color.clone();
+    const a0 = this.matPlato.emissive.clone(), a1 = m.foco.color.clone(), a2 = this.luzBajo.material.color.clone(), a3 = this.matPetalo.color.clone(), petalo = new Color(p.claro).lerp(new Color(p.hondo), 0.3);
     const sello = (k) => { for (const q in this.sellos) { const x = this.sellos[q], v = q === color ? k : Math.min(1 - k, x.k || 0); x.k = v; x.s.position.y = -0.06 + 0.10 * v; x.s.scale.setScalar(1 + 0.24 * v); x.esmalte.emissiveIntensity = 0.06 + 0.75 * v; x.motivo.emissiveIntensity = 0.16 + 0.5 * v; } };
     this.alCaer?.(color, desde ? this.d.descarte : null, grande);
     const poner = (t) => {
@@ -123,7 +153,7 @@ export class MesaUno {
       const k = 1 - Math.pow(1 - t, 3), e = t < 1 ? 1 + 1.9 * Math.pow(t - 1, 3) + 0.9 * Math.pow(t - 1, 2) : 1;
       this.anillo.rotation.y = de + gira * e;
       for (const q in this.sellos) this.sellos[q].s.rotation.y = -this.anillo.rotation.y; // el dibujo, siempre derecho
-      this.matPlato.emissive.copy(a0).lerp(brillo, k); m.foco.color.copy(a1).lerp(luz, k); this.luzBajo.material.color.copy(a2).lerp(bajo, k);
+      this.matPlato.emissive.copy(a0).lerp(brillo, k); m.foco.color.copy(a1).lerp(luz, k); this.luzBajo.material.color.copy(a2).lerp(bajo, k); this.matPetalo.color.copy(a3).lerp(petalo, k);
       m.foco.intensity = 60 * (1 + (desde ? (grande ? 1 : 0.5) * Math.sin(Math.PI * t) : 0));
       sello(k);
     };
@@ -136,6 +166,19 @@ export class MesaUno {
       m.mundo.position.y = -F * Math.sin(t * Math.PI * 3) * Math.pow(1 - t, 2); m.mundo.rotation.z = 0.35 * F * Math.sin(t * Math.PI * 4) * Math.pow(1 - t, 2) * (n % 2 ? 1 : -1);
       this.aro.visible = t < 1; this.aro.scale.setScalar(1.2 + 5.4 * (1 - Math.pow(1 - t, 2.4))); this.aro.material.opacity = Math.pow(1 - t, 1.5);
     });
+  }
+
+  /** Por dónde se mira (−1…1): el paisaje de dentro de las cartas se desplaza y el oro cambia de brillo. */
+  mirar(x, y) {
+    const v = this.baraja.u.uMira.value, n = (this.nMira = (this.nMira || 0) + 1), a = v.x, b = v.y;
+    if (this.m.quieto) return;
+    this.m.paso(320, (t) => { if (n === this.nMira) { const k = 1 - (1 - t) * (1 - t); v.set(a + (x - a) * k, b + (y - b) * k); } });
+  }
+  /** Empieza mi turno: un destello barre las cartas que valen y sus paisajes se asoman. */
+  destello() {
+    const u = this.baraja.u, n = (this.nBarre = (this.nBarre || 0) + 1);
+    if (this.m.quieto) return;
+    this.m.paso(1500, (t) => { if (n !== this.nBarre) return; u.uBrillo.value = t; u.uGiro.value = 0.25 * (1 - Math.pow(1 - t, 3)); if (!this.nMira) u.uMira.value.set(Math.sin(t * TAU) * 0.8 * (1 - t), 0); });
   }
 
   /* ---------- arrastrar una carta con el dedo o el ratón ---------- */
@@ -178,12 +221,12 @@ export class MesaUno {
 
   /* ---------- cartas ---------- */
   hacerMazo() {
-    const rayas = textura(8, 256, (c, w, h) => {
-      c.fillStyle = "#f1e3c4"; c.fillRect(0, 0, w, h);
+    const rayas = textura(8, 256, (c, w, h) => { // cantos dorados, carta a carta
+      c.fillStyle = "#f0c465"; c.fillRect(0, 0, w, h);
       const r = azar(4);
-      for (let y = 0; y < h; y += 5) { c.fillStyle = `rgba(110,60,20,${0.25 + r() * 0.35})`; c.fillRect(0, y, w, 1.6); }
+      for (let y = 0; y < h; y += 5) { c.fillStyle = `rgba(90,40,8,${0.3 + r() * 0.45})`; c.fillRect(0, y, w, 1.8); c.fillStyle = `rgba(255,246,200,${r() * 0.6})`; c.fillRect(0, y + 2, w, 1.2); }
     }, { repetir: [1, 1] });
-    this.mazo = new Mesh(losa(1, PROPORCION, 1, 0.09, 0), [this.dorso, papel({ map: rayas }), this.canto]);
+    this.mazo = new Mesh(losa(1, PROPORCION, 1, 0.09, 0), [this.dorso, papel({ map: rayas, roughness: 0.4, metalness: 0.15, emissive: "#ffffff", emissiveMap: rayas, emissiveIntensity: 0.38 }), this.canto]);
     this.mazo.castShadow = this.mazo.receiveShadow = true;
     this.haloMazo = new Mesh(this.geoHalo, this.matHalo);
     this.haloMazo.visible = false;
@@ -206,10 +249,8 @@ export class MesaUno {
   /** La cara se pinta la primera vez que se va a ver; las del Rey Mono no se pintan nunca antes de tiempo. */
   darCara(pieza) {
     if (pieza.cara) return;
-    const w = this.px, h = Math.round(w * PROPORCION);
     pieza.enPantalla = this.d.letraCarta;
-    pieza.cara = papel({ map: textura(w, h, (c) => dibujarCara(c, w, h, pieza.carta, pieza.enPantalla)), roughness: 0.5 });
-    pieza.cara.emissiveMap = pieza.cara.map; pieza.cara.emissive.set("#ffffff"); pieza.cara.emissiveIntensity = 0;
+    pieza.cara = this.baraja.cara(pieza.carta, pieza.enPantalla);
     pieza.malla.material = [pieza.cara, this.canto, this.dorso];
   }
   /** Vuelve a pintar la cara con el hueco de la palabra más o menos encendido (0 = con su palabra). */
@@ -275,6 +316,7 @@ export class MesaUno {
       const p = poner(carta, "descarte", destino, { visible: true, alto: 1.5, ms: 440 });
       p.halo.visible = false;
       p.malla.visible = true;
+      p.cara.userData.u.uVale.value = 0;
       p.cara.color.set(cima ? "#ffffff" : "#d8cbb8");
       p.cara.emissiveIntensity = 0.06;
     });
@@ -288,6 +330,7 @@ export class MesaUno {
         : { ...h, y: h.y - (vale ? h.h * (d.mano.filas > 1 ? 0.03 : 0.07) : 0) };
       const p = poner(carta, "mano", this.frente(px, sube ? 40 : i), { visible: true, alto: 0.4 });
       p.halo.visible = !!vale;
+      p.cara.userData.u.uVale.value = vale ? 1 : 0;
       p.malla.visible = !(h.fuera && d.bajo); // al deslizar en apaisado, nada asoma por debajo de los botones
       // Las que no valen se apagan un poco, pero se leen igual
       p.cara.color.set(!activa ? "#e6dccd" : vale || sube ? "#ffffff" : "#e2dacd");
@@ -317,6 +360,7 @@ export class MesaUno {
 
     if (nuevoSuceso) {
       const s = estado.suceso;
+      if (estado.turno === 0 && estado.fin === null) setTimeout(() => !this.m.muerta && this.destello(), s.tipo === "reparto" ? 1100 : 500);
       if (s.tipo === "juega") {
         const grande = s.robadas > 0 || estado.fin !== null;
         this.despertar(estado, grande);
@@ -547,6 +591,7 @@ export class MesaUno {
     this.alPosar = null;
     this.posar();
     for (const p of this.cartas.values()) this.m.mundo.remove(p.malla), p.cara?.map.dispose(), p.cara?.dispose();
+    this.baraja.soltar();
     Object.values(this.piezaMotivo).forEach((g) => g.dispose());
     this.alCaer = null;
     [this.canto, this.blanca, this.dorso, this.dorso.map, this.matHalo, this.matHalo.map, this.geo, this.geoHalo, this.matMotivo, this.matOro].forEach((x) => x.dispose());
@@ -616,10 +661,18 @@ function dibujarBrillo(c, w) {
   const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, "#5a5a5a"); g.addColorStop(0.75, "#1c1c1c"); g.addColorStop(1, "#303030"); c.fillStyle = g; c.fillRect(0, 0, w, w);
   grabado(c, w, "#fff");
 }
+/** Pétalo: hondo en la base, claro en la punta, con sus venas; el filo de oro va aparte para que no se tiña. */
+function dibujarPetalo(c, w, h) {
+  const g = c.createLinearGradient(0, h, 0, 0); g.addColorStop(0, "#3a3a3a"); g.addColorStop(0.45, "#9a9a9a"); g.addColorStop(1, "#ffffff"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.strokeStyle = "rgba(0,0,0,.22)"; c.lineWidth = 2; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(w / 2 + i * 6, h); c.quadraticCurveTo(w / 2 + i * 22, h * 0.45, w / 2 + i * 12, 0); c.stroke(); }
+  filoPetalo(c, w, h, "#000");
+}
+function dibujarFilo(c, w, h) { c.fillStyle = "#000"; c.fillRect(0, 0, w, h); filoPetalo(c, w, h, "#e0a040"); }
+function filoPetalo(c, w, h, tinta) { c.fillStyle = tinta; c.fillRect(0, 0, w * 0.075, h); c.fillRect(w * 0.925, 0, w * 0.075, h); c.fillRect(0, 0, w, h * 0.045); }
 /** Anillo de fuera: laca roja con greca de oro. */
-function dibujarAnillo(c, w) {
+function dibujarAnillo(c, w, relieve) {
   const o = w / 2;
-  c.fillStyle = "#5c0d20"; c.fillRect(0, 0, w, w); c.strokeStyle = "#dca544"; c.lineCap = "square";
+  c.fillStyle = relieve ? "#000" : "#5c0d20"; c.fillRect(0, 0, w, w); c.strokeStyle = relieve ? "#fff" : "#f0bc55"; c.lineCap = "square";
   c.lineWidth = 4; for (const r of [0.485, 0.392]) { c.beginPath(); c.arc(o, o, w * r, 0, TAU); c.stroke(); }
   c.lineWidth = 5;
   for (let i = 0; i < 56; i++) { c.save(); c.translate(o, o); c.rotate((i * TAU) / 56); c.translate(0, -w * 0.438); c.beginPath(); [[-22, 26], [-22, -26], [18, -26], [18, 14], [-6, 14], [-6, -8]].forEach(([x, y], k) => c[k ? "lineTo" : "moveTo"](x, y)); c.stroke(); c.restore(); }
