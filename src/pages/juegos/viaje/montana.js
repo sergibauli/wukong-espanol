@@ -191,7 +191,6 @@ export class Montana {
     m.sol.intensity = (2.5 - h * 1.25) * (1 - n * 0.82); m.escena.environmentIntensity = (0.62 - h * 0.24) * (1 - n * 0.62);
     m.escena.fog.color.set(BRUMA[0]).lerp(cA.set(BRUMA[1]), suave(lim(h * 2, 0, 1))).lerp(cA.set(BRUMA[2]), Math.max(n * 0.9, suave(lim(h * 2 - 1, 0, 1))));
     this.contra.color.set("#ffeccb").lerp(cA.set("#ff8b4a"), suave(lim(h * 2, 0, 1))).lerp(cA.set("#8ea6ff"), suave(lim(h * 2 - 1, 0, 1))); this.contra.intensity = (1.5 + tarde * 1.6) * (1 - n * 0.6);
-    if (this.mTalla) this.mTalla.emissiveIntensity = 0.08 + Math.max(h, n) * 0.75; // de noche, las inscripciones arden
     const os = Math.max(h, n * 0.8); if (this.brillo) { this.brillo.umbral = 0.97 - os * 0.31; this.brillo.fuerza = 0.26 + os * 0.58; }
     this.luzFichas = (1 - n * 0.22) * (1 - h * 0.05); const luna = suave(lim(h * 2 - 1, 0, 1)); cC.set("#ffffff").lerp(cA.set("#ffe6d2"), Math.max(0, tarde)).lerp(cA.set("#cfd2ff"), luna * 0.9); cD.set("#ffd9a0").lerp(cA.set("#ff9a5c"), Math.max(0, tarde)).lerp(cA.set("#8fa6ff"), luna);
     for (const f of this.fichas) { f.persona.luz(this.luzFichas, f.calor, cC); f.persona.alumbra(0.8 - luna * 1.6, cD); } this.objetos.luz(1.02 - n * 0.1, cC, this.contra.color); this.estampas.luz(0.98 - n * 0.14, cC);
