@@ -52,3 +52,8 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - Falta: sopa y parejas (`rec-sopa`, `rec-memory` con las figuras 3D de main 8c6e5e64) → `estelar` n=1 y n=2; torre nueva de noche (mismo `cine-torre.mp4`, extraer a la carpeta enlazada en `capturas/cine-torre` con el mismo tratamiento); clip `juegos` cuando se publique la zona de juegos.
 - Volver a calcular al acabar los agentes: 6–34, 42–138 y 212–238. No calcular con escenas a medio editar.
 - La luz dorada de la racha está grabada (montanab 311–386) pero no cabe en la escena.
+
+## 26-12, 09:20 UTC
+- Zona de juegos nueva lista en `claude/zona-juegos-espectacular` (2b007714), SIN publicar: el usuario decide en la otra sesión. Cuando esté en main, regrabar el clip `juegos` (128,4–138,2 s); `herramientas/hub_alta.cjs` apunta a la pantalla antigua.
+- Portadas y escenarios que esa rama borra: copiados a `v2/arte/portadas` y `v2/arte/escenarios`.
+- Sopa y parejas definitivas montadas. Viaje y lago corregidos (recalcular 36–42, 168–172, 184–188). En curso: `ruta` (agente UNO), `pron`, `examen`, `examen2` (agente DOS), torre de noche en la nube.
