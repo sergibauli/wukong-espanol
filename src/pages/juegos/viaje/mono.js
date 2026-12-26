@@ -25,7 +25,7 @@ function figura(rutas, alto, alCambiar) {
   const poner = () => { const p = poses[actual] || poses[base]; if (!p) return; if (!m.material.map) m.material.needsUpdate = true; m.material.map = p.t; huesos.figura(poses[actual] ? actual : base, p.as); m.scale.set(p.ancho, alto, 1); m.position.set(p.dx, 0.012 + alto / 2, 0.03); m.visible = true; alCambiar?.(); };
   for (const n in rutas) recortar(rutas[n], alto).then((p) => { if (muerta) { p.t.dispose(); return; } poses[n] = p; if (n === actual || n === base) poner(); }).catch(() => {});
   return {
-    g, mover: huesos.mover, pose(n) { actual = n; poner(); },
+    g, mover: huesos.mover, adelanta: huesos.adelanta, pose(n) { actual = n; poner(); },
     /** Con la noche se apaga un poco, sin perderse. */
     luz(k) { m.material.color.setScalar(k); },
     soltar() { muerta = true; for (const p of Object.values(poses)) p.t.dispose(); m.geometry.dispose(); m.material.dispose(); },

@@ -117,7 +117,7 @@ export const TableroViaje = React.memo(function TableroViaje({ luces, destino, o
   const puntos = CELDAS.map(([c, f]) => [c * T + T / 2, f * T + T / 2]);
   const camino = [...puntos, [2.35 * T, 2.5 * T]].map((p) => p.join(",")).join(" ");
   return (
-    <svg className="vm-svg" viewBox={`0 0 ${LADO * T} ${LADO * T}`} role="img" aria-label="Tablero del viaje: 40 casillas en espiral hasta el Templo del Oeste · 40格螺旋棋盘，终点是西天">
+    <svg className="vm-svg" viewBox={`0 0 ${LADO * T} ${LADO * T}`} role="img" aria-label="Tablero del viaje: 40 casillas en espiral hasta el Paraíso del Oeste · 40格螺旋棋盘，终点是西天">
       <defs>
         <linearGradient id={`${id}oro`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff1b8" />
