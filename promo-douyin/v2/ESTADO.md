@@ -7,3 +7,5 @@ Encargo en curso: actualizar el tráiler con la web nueva, que sea más espectac
 - Juegos: 17 (se retiró Dragón de jade).
 - Revisor: sesión «Revisor de arte · tráiler Wukong Español». Se le mandan tramos en `promo-douyin/salida/tramos/`.
 - Reglas del revisor: en reposo todo lo legible cabe en x 60–940 e y 250–1520; un objeto sale entero o al menos un 60 %; golpes de luz solo en tres momentos.
+- Hecho: cortes arreglados en juegos, cierre, diccionario, exámenes; `dialogo` rehecho con `telonv` (vertical) y voces reales marta/javier.
+- 26-dic: el usuario pide «aún más espectacular» en animaciones y diseño. Render final parado (`fotogramas-s/` guarda los trozos que valían). Plan: más planos de Blender (entrada a los juegos y final), transiciones distintas por sección, cámara más atrevida.

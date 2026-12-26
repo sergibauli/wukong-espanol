@@ -1,10 +1,10 @@
 # Planos de cine en 3D real (Blender/Cycles) con los modelos de la propia web: la torre de palabras, el telón del teatro y la puerta imperial.
-# Uso: WEB=/ruta/web/al/día python cine3d.py PLANO SALIDA [--de=0] [--a=N] [--paso=1] [--px=1080] [--m=12]     PLANO = torre | teatro | puerta   (30 fps)
+# Uso: WEB=/ruta/web/al/día python cine3d.py PLANO SALIDA [--de=0] [--a=N] [--paso=1] [--px=1080] [--m=12]     PLANO = torre | teatro | puerta | lago | feria   (30 fps)
 # Necesita: pip install bpy fonttools brotli numpy pillow. WEB = copia de origin/main (usa sus scripts/*-arte y public/).
 import sys, os, math, random, json, time
 WEB = os.environ['WEB']; PLANO, FOTOS = sys.argv[1:3]; OP = dict((a[2:].split('=')+['1'])[:2] for a in sys.argv[3:]); PI = math.pi
 os.makedirs(FOTOS, exist_ok=True); TMP = os.path.join(FOTOS, '..', 'piezas'); os.makedirs(TMP, exist_ok=True); sys.argv = [sys.argv[0], TMP]
-PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165)[PLANO]
+PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165, lago=192, feria=112)[PLANO]
 lim = lambda x, a=0., b=1.: min(b, max(a, x)); mezcla = lambda a, b, k: a+(b-a)*k; tr = lambda t, a, b: lim((t-a)/(b-a)); suave = lambda x: x*x*(3-2*x)
 def io(x): x = lim(x); return 4*x**3 if x < .5 else 1-(-2*x+2)**3/2
 def curva(K, t):  # puntos (segundo, valor…) unidos con Hermite: la cámara nunca se para en seco
@@ -96,6 +96,39 @@ if PLANO == 'torre':
         cam.c.dof.aperture_fstop = 1.5+q*14; cam.c.lens = 27; lam.location = c+Vector((1.5*math.cos(a)-1, 0, 4)); lam.rotation_euler = (m-lam.location).to_track_quat('-Z', 'Y').to_euler(); lam.data.energy = 700+2600*q
         for g, i, a0 in EJES: g.rotation_euler = (0, 0, a0+.95*(t-(T0+(i+.0)*(T1-T0)/VIS))); g.location.z = 1.12+.10*math.sin(t*3+i)
     rueda(anima, .55)
+elif PLANO in ('lago', 'feria'):  # los escenarios de la unidad y de la ruleta, por dentro: se montan con su propio código y aquí solo se mueve la cámara
+    sys.path[:0] = [f'{WEB}/scripts/juegos-arte', f'{WEB}/scripts/lago-arte']; sys.argv = [sys.argv[0], TMP, 'A1-alto']
+    D_ = bpy.data; vivas = lambda m: [n for n in m.node_tree.nodes if n.type == 'EMISSION' and n.name.startswith('viva')]
+    def filma(*a, **k):  # sustituye a la foto del original: la escena ya está entera
+        s = bpy.context.scene; [D_.objects.remove(o) for o in list(D_.objects) if o.type == 'CAMERA']; cam = camara(24); cam.c.clip_end = 900; cam.c.clip_start = .05
+        if PLANO == 'lago':
+            LUZ = [(vivas(D_.materials[f'luz:{i}']), D_.objects[f'foco{i}']) for i in range(1, 7)]; P0_ = [(o.location.x, o.location.y) for _, o in LUZ]; print('SITIOS', [(round(x, 1), round(y, 1)) for x, y in P0_], flush=True)
+            E0 = [o.data.energy for _, o in LUZ]
+            # a ras de agua entre los pabellones, subiendo; al final el lago entero con los seis encendidos
+            K = [(0, .9, -26.5, .5, -.6, -14, 2.2), (.8, .4, -21.6, .8, -.3, -10, 1.9), (1.4, .3, -19.9, 3.0, 0, -9, 1.2), (2.1, .2, -21.8, 6.4, .1, -8.6, .6), (3.4, .7, -24.6, 8.8, .1, -8.6, .2), (6.4, -.5, -27.2, 10.6, 0, -8.4, 0)]
+            A = [1.95, 2.55, 3.2, 3.85, 4.45, 5.05]; from bpy_extras.object_utils import world_to_camera_view as wcv; PS = {}
+            def anima(t):
+                x, y, z, hx, hy, hz = curva(K, t); cam((x, y, z), (hx, hy, hz), math.radians(7)*math.sin(t*1.5)*(1-tr(t, 1.4, 2.6))); cam.c.lens = mezcla(19, 24, suave(tr(t, 1.6, 4)))
+                bpy.context.view_layer.update(); PS[round(t*30)] = [[round(v, 4) for v in wcv(s, s.camera, Vector((x_, y_-.4, .55)))[:2]] for x_, y_ in P0_]
+                for i, (n, o) in enumerate(LUZ):
+                    e = tr(t, A[i], A[i]+.22); g = e*(1+1.6*max(0, 1-(t-A[i])/.6)*(t > A[i])); [setattr(q.inputs[1], 'default_value', .12+2.6*g) for q in n]; o.data.energy = E0[i]*(.05+4.2*g)
+        else:
+            L_ = [(o, o.data.energy, o.location.y) for o in D_.objects if o.type == 'LIGHT' and o.data.type == 'POINT']; M_ = [(q, n) for q in D_.materials if q.node_tree and q.name.startswith(('luz:', 'farol')) for n in vivas(q)]
+            K = [(0, .3, -16.5, .75, 0, -4, 2.2), (.9, -.5, -9.5, 1.0, .2, 4, 2.2), (1.8, .4, 1.5, 1.3, 0, 14, 1.9), (2.7, 0, 12.5, 1.35, 0, 24, 1.9), (3.2, 0, 18.5, 1.45, 0, 32, 2.4), (3.75, 0, 25, 2.6, 0, 40, 4)]
+            def anima(t):
+                x, y, z, hx, hy, hz = curva(K, t); cam((x, y, z), (hx, hy, hz), math.radians(9)*math.sin(t*2.1)*(1-tr(t, 2.2, 3))); cam.c.lens = 20
+                on = tr(t, .15, 1.0); fr = -14+70*io(on)
+                for o, e, yy in L_: o.data.energy = e*(.05+.95*tr(fr, yy-3, yy+3))
+                for q, n in M_: n.inputs[1].default_value = .16+(1.4 if q.name.startswith('luz:') else 2.2)*on
+        if 'pos' in OP: [anima(f/30) for f in range(DUR)]; open(OP['pos'], 'w').write('// sitio de cada pabellón en la imagen, por fotograma (lo saca blender/cine3d.py lago --pos=…)\nexport default '+json.dumps([PS[f] for f in range(DUR)], separators=(',', ':'))+';\n')
+        rueda(anima, .4 if PLANO == 'lago' else .2, 'None'); sys.stdout.flush(); os._exit(0)
+    if PLANO == 'lago':
+        import lago as Q
+        class Corta: dump = staticmethod(filma)
+        Q.json = Corta; Q.lago(OP.get('nivel', 'A2')+'-alto')
+    else:
+        import feria as Q
+        Q.foto = filma; Q.OP['una'] = '1'; Q.escena('alto')
 else:
     sys.path[:0] = [f'{WEB}/scripts/teatro-arte']; import escena as T
     from escena import *; globals().update(MIO)
