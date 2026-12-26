@@ -104,7 +104,7 @@ elif PLANO == 'letras':  # el valle del eco al amanecer: letras colosales de jad
     D_, M_, srgb, pr_, nieb = bpy.data, N_['mate'], N_['srgb'], N_['pr'], N_['niebla']; FU = {}
     for n, w in (('cinzel', 900), ('source-serif-4', 800)):
         F = TTFont(f'{WEB}/public/fuentes/{n}.woff2'); F.flavor = None
-        if 'fvar' in F: F = instancer.instantiateVariableFont(F, {a.axisTag: (min(w, a.maxValue) if a.axisTag == 'wght' else a.defaultValue) for a in F['fvar'].axes})
+        if 'fvar' in F: F = instancer.instantiateVariableFont(F, {a.axisTag: (min(w, a.maxValue) if a.axisTag == 'wght' else a.defaultValue) for a in F['fvar'].axes}, overlap=instancer.OverlapMode.REMOVE)  # sin esto las letras de varios trazos salen rotas (pip install skia-pathops)
         F.save(f'{TMP}/{n}.ttf'); FU[n] = D_.fonts.load(f'{TMP}/{n}.ttf')
     oro = M_('oroC', lambda m: nieb(m, pr_(m, Base_Color=srgb('#f5b13a'), Metallic=1, Roughness=m.mapa(m.ruido(1.2, 5), .3, .7, .16, .34), Emission_Color=srgb('#ffa01a'), Emission_Strength=.34), .35))
     piedra = M_('piedra', lambda m: nieb(m, pr_(m, Base_Color=m.rampa(m.ruido(.9, 7), [(.3, '#0a3b33'), (.7, '#1f6e5c')]), Roughness=.3, Coat_Weight=.5), .5))
