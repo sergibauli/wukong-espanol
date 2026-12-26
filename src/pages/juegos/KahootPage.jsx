@@ -710,7 +710,7 @@ const BANCO = {
           tipo: "vocabulario",
           preguntaChino: "101",
           correcta: "ciento uno",
-          incorrectas: ["cien uno", "ciento uno", "cien"],
+          incorrectas: ["cien uno", "ciento once", "cien"],
         },
         {
           id: 16,
@@ -5922,7 +5922,7 @@ const BANCO = {
           tipo: "vocabulario",
           preguntaChino: "我们说了",
           correcta: "hablamos",
-          incorrectas: ["hablamos", "hablábamos", "hablaremos"],
+          incorrectas: ["hablaron", "hablábamos", "hablaremos"],
         },
         {
           id: 5,
@@ -5971,7 +5971,7 @@ const BANCO = {
           tipo: "vocabulario",
           preguntaChino: "我们住了",
           correcta: "vivimos",
-          incorrectas: ["vivimos", "vivíamos", "viviremos"],
+          incorrectas: ["vivieron", "vivíamos", "viviremos"],
         },
         {
           id: 12,
@@ -6068,7 +6068,7 @@ const BANCO = {
           tipo: "vocabulario",
           preguntaChino: "我们说/过去常说",
           correcta: "hablábamos",
-          incorrectas: ["hablamos", "hablamos", "hablaremos"],
+          incorrectas: ["hablamos", "hablaban", "hablaremos"],
         },
         {
           id: 5,
@@ -6124,7 +6124,7 @@ const BANCO = {
           tipo: "vocabulario",
           preguntaChino: "我们住/过去常住",
           correcta: "vivíamos",
-          incorrectas: ["vivimos", "vivimos", "viviremos"],
+          incorrectas: ["vivimos", "vivían", "viviremos"],
         },
         {
           id: 13,
@@ -6222,7 +6222,7 @@ const BANCO = {
           tipo: "vocabulario",
           preguntaChino: "我们会说",
           correcta: "hablaremos",
-          incorrectas: ["hablamos", "hablábamos", "hablamos"],
+          incorrectas: ["hablamos", "hablábamos", "hablarán"],
         },
         {
           id: 5,
@@ -6278,7 +6278,7 @@ const BANCO = {
           tipo: "vocabulario",
           preguntaChino: "我们会住",
           correcta: "viviremos",
-          incorrectas: ["vivimos", "vivíamos", "vivimos"],
+          incorrectas: ["vivimos", "vivíamos", "vivirán"],
         },
         {
           id: 13,
