@@ -2,7 +2,7 @@
 
 El tráiler sirve de referencia visual para la web. Todo está en la rama `claude/promo-douyin-v2`.
 
-**Vídeo completo:** [`salida/promo-wukong-v2.mp4`](https://github.com/sergibauli/wukong-espanol/raw/claude/promo-douyin-v2/promo-douyin/salida/promo-wukong-v2.mp4) (3 min 56 s, 48 MB). Copia local: `git fetch origin claude/promo-douyin-v2` y `git checkout claude/promo-douyin-v2`.
+**Vídeo completo:** [`salida/promo-wukong-v2.mp4`](https://github.com/sergibauli/wukong-espanol/raw/claude/promo-douyin-v2/promo-douyin/salida/promo-wukong-v2.mp4) (3 min 56 s, 48 MB). Clip solo de pronunciación: [`salida/pronunciacion-v2.mp4`](https://github.com/sergibauli/wukong-espanol/raw/claude/promo-douyin-v2/promo-douyin/salida/pronunciacion-v2.mp4). Copia local: `git fetch origin claude/promo-douyin-v2` y `git checkout claude/promo-douyin-v2`.
 
 ## Pronunciación: qué mirar (1:19–1:35)
 | Momento | Qué se ve | Código del vídeo |
