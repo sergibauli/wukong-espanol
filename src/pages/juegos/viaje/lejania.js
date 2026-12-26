@@ -23,7 +23,7 @@ function pilar(s, movil) {
   const b = bolsa(), r = semilla(s * 977 + 5), A = movil ? 26 : 44, H = movil ? 34 : 60, ALTO = 30, R0 = 2.5 + r() * 1.3, chato = 0.72 + r() * 0.35, incl = (r() - 0.5) * 2.4;
   const forma = (a, t, sal) => { // t: 0 cumbre … 1 pie
     const x = Math.cos(a), z = Math.sin(a), y = -t * ALTO, cop = t < 0.075 ? Math.sqrt(1 - (1 - t / 0.075) ** 2.4) : 1, esc = ruido(s * 3, y * 0.42, 1) * 0.7 + ruido(x * 1.4 + s, y * 0.55, z * 1.4) * 0.6;
-    const estria = Math.abs(ruido(x * 5.5 + s * 7, y * 0.13, z * 5.5) - 0.5) * 1.5, R = R0 * cop * (0.62 + t * 0.55 + (ruido(x * 1.3 + s * 5, y * 0.09, z * 1.3) - 0.5) * 0.75 + Math.floor(esc * 5) * 0.055 - (0.35 - Math.min(0.35, estria)) * 0.5 + (ruido(x * 11, y * 1.3, z * 11 + s) - 0.5) * 0.13);
+    const estria = Math.abs(ruido(x * 5.5 + s * 7, y * 0.13, z * 5.5) - 0.5) * 2, R = R0 * cop * (0.62 + t * 0.55 + (ruido(x * 1.3 + s * 5, y * 0.09, z * 1.3) - 0.5) * 0.75 + Math.floor(esc * 5) * 0.055 - (0.35 - Math.min(0.35, estria)) * 0.5 + (ruido(x * 5, y * 0.5, z * 5 + s) - 0.5) * 0.3);
     return sal.set(x * R + Math.sin(t * 2.6) * incl, y + (ruido(x * 3 + s, 7, z * 3) - 0.5) * 1.3 * (1 - t), z * R * chato);
   };
   const v = new Vector3(), n = new Vector3(), e1 = new Vector3(), e2 = new Vector3(), q = new Vector3();
@@ -57,10 +57,10 @@ function pagoda() {
 
 const VERT = /* glsl */ `
 attribute vec3 tono; attribute float clase; uniform vec3 ojo, der, adel; uniform float foco, asp, hor, t;
-varying vec2 vU; varying vec3 vN, vC; varying float vK, vD; varying vec2 vS;
+varying vec2 vU; varying vec3 vN, vC, vQ; varying float vK, vD; varying vec2 vS;
 void main(){
   vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); if (clase > .5 && clase < 1.5) w.x += sin(t * 1.3 + w.y * 2. + w.z) * .05;
-  vec3 n = normalize(mat3(instanceMatrix) * normal), q = w.xyz - ojo; float d = dot(q, adel); vN = vec3(dot(n, der), n.y, -dot(n, adel)); vD = d; vU = uv; vC = tono; vK = clase;
+  vec3 n = normalize(mat3(instanceMatrix) * normal), q = w.xyz - ojo; float d = dot(q, adel); vN = vec3(dot(n, der), n.y, -dot(n, adel)); vD = d; vU = uv; vC = tono; vK = clase; vQ = vec3(dot(q, der), q.y, -d);
   gl_Position = vec4(dot(q, der) * foco / asp, q.y * foco + (2. * hor - 1.) * d, .9998 * d - .028, d); vS = gl_Position.xy;
 }`;
 
@@ -68,13 +68,13 @@ export class Lejania {
   /** `fondo`: FondoVivo, del que salen la paleta, las nubes y la hora. */
   constructor(m, fondo, { glsl, roca }) {
     this.m = m; this.fondo = fondo; const r = semilla(41), F = fondo.u;
-    this.u = { ...F, ojo: { value: new Vector3() }, der: { value: new Vector3() }, adel: { value: new Vector3() }, foco: { value: 3.5 }, hor: { value: 0.47 }, roca: { value: roca }, ramas: { value: texRamas() }, capas: { value: fondo.capas.texture } };
+    this.u = { ...F, ojo: { value: new Vector3() }, der: { value: new Vector3() }, adel: { value: new Vector3() }, foco: { value: 3.5 }, hor: { value: 0.47 }, ramas: { value: texRamas() }, capas: { value: fondo.capas.texture } };
     this.material = new ShaderMaterial({ side: DoubleSide, uniforms: this.u, vertexShader: VERT, fragmentShader: `${glsl}
-varying vec2 vU; varying vec3 vN, vC; varying float vK, vD; varying vec2 vS; uniform sampler2D roca, ramas;
+varying vec2 vU; varying vec3 vN, vC, vQ; varying float vK, vD; varying vec2 vS; uniform sampler2D ramas;
 void main(){
-  paleta(); vec2 s = vS / vD * .5 + .5; float noche = smoothstep(.45, .95, hora); vec3 n = normalize(vN); if (vK < .5 && n.z < 0.) n.z = -n.z;
+  paleta(); vec2 s = vS / vD * .5 + .5; float noche = smoothstep(.45, .95, hora); vec3 n = normalize(vN); if (vK < .5) { vec3 cara = normalize(cross(dFdx(vQ), dFdy(vQ))); if (cara.z < 0.) cara = -cara; if (n.z < 0.) n.z = -n.z; n = normalize(mix(n, cara, .75)); } // facetas: piedra cortada, como la montaña
   vec3 L = normalize(mix(vec3(.78, .42, .10), vec3(-.70, .45, .22), noche)); float dif = clamp(dot(n, L) * .75 + .25, 0., 1.), borde = pow(1. - clamp(n.z, 0., 1.), 2.5) * step(0., n.x * L.x + .15), brilla = 0.; vec3 alb;
-  if (vK < .5) { vec3 x = sqrt(texture2D(roca, vU * vec2(.5, 1.)).rgb), g = sqrt(texture2D(roca, vU * vec2(1.9, 3.1) + .3).rgb); alb = x * (.45 + g * .75) * vec3(1.02, .98, .92); alb = mix(alb, vec3(.24, .40, .16) * (.6 + g.g * .8), vC.r); }
+  if (vK < .5) { alb = mix(vec3(.60, .62, .60), vec3(.74, .68, .58), smoothstep(-.4, .5, n.x)); alb = mix(alb, vec3(.30, .54, .20), smoothstep(.35, .75, vC.r)); }
   else if (vK < 1.5) { vec4 h = texture2D(ramas, vU); if (h.a < .4) discard; alb = mix(vec3(.30, .60, .22), vec3(.98, .50, .58), vC.g) * vC.r * (.35 + h.r * 1.05); dif = dif * .8 + .2; }
   else if (vK < 2.5) { float a = r2(vec2(vU.x * 9., vU.y * 9. + t * 2.1)) * .6 + r2(vec2(vU.x * 21., vU.y * 26. + t * 3.4)) * .4, b = abs(vU.x * 2. - 1.); if (a + .25 < b) discard; alb = mix(vec3(.62, .80, .92), vec3(1.), smoothstep(.35, .75, a)); dif = .75; brilla = .12; }
   else if (vK < 3.5) { alb = vec3(1., .62, .24); brilla = .25 + .9 * smoothstep(.2, .7, hora); }

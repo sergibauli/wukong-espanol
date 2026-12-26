@@ -10,7 +10,7 @@ const RAMITO = {
   pino: (x, r) => { x.lineCap = "round"; for (let i = 0; i < 11; i++) { const cx = 60 + r() * 136, cy = 60 + r() * 136; for (let k = 0; k < 34; k++) { const a = r() * TAU, l = 26 + r() * 30; x.strokeStyle = ["#2f7d4c", "#3f9a58", "#1f5f3e", "#6cbf6c"][k % 4]; x.lineWidth = 3 + r() * 2.4; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); x.stroke(); } } },
 };
 // Tres valores por copa: sombra, medio y luz. Se leen como masas, no como confeti
-const TINTE = { cerezo: ["#a0527e", "#f3a3bd", "#ffffff"], arce: ["#9c3a2a", "#f0a060", "#fff3da"], pino: ["#3c6a66", "#a8cfa0", "#f4ffdc"] };
+const TINTE = { cerezo: ["#8f3f78", "#ff9cc0", "#fff4f0"], arce: ["#9c3a2a", "#f0a060", "#fff3da"], pino: ["#3c6a66", "#a8cfa0", "#f4ffdc"] };
 
 /** Acumulador de geometría: sitio, normal, uv, color y el árbol al que pertenece (base + si se aparta). */
 const bolsa = () => ({ p: [], n: [], u: [], c: [], t: [], i: [] });
@@ -35,7 +35,7 @@ function copa(b, base, c, R, chata, n, tam, tinte, r, alto) {
     const y = chata < 0.5 ? r() * 1.5 - 0.5 : r() * 1.75 - 0.75, a = r() * TAU, q = Math.sqrt(1 - Math.min(1, y * y)); v1.set(Math.cos(a) * q, y, Math.sin(a) * q); const k = R * (0.68 + r() * 0.36), px = base.x + c[0] + v1.x * k, py = base.y + c[1] + v1.y * k * chata, pz = base.z + c[2] + v1.z * k;
     v4.copy(v1); v4.y += 0.35; v4.normalize(); // luz
     v1.x += (r() - 0.5) * 1.1; v1.y += (r() - 0.5) * 1.1 + (chata < 0.5 ? 0.9 : 0); v1.z += (r() - 0.5) * 1.1; v1.normalize();
-    v2.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(v1).normalize(); v3.crossVectors(v1, v2); const s = tam * (0.75 + r() * 0.55), i0 = b.p.length / 3, k3 = Math.max(0, Math.min(1, 0.5 + y * 0.52 + (r() - 0.5) * 0.18 + ((py - base.y) / alto - 0.7) * 0.7));
+    v2.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(v1).normalize(); v3.crossVectors(v1, v2); const s = tam * (0.75 + r() * 0.55), i0 = b.p.length / 3, k3 = Math.max(0, Math.min(1, 0.5 + y * 0.66 + (r() - 0.5) * 0.05 + ((py - base.y) / alto - 0.7) * 0.7));
     if (k3 < 0.5) col.set(tinte[0]).lerp(col2.set(tinte[1]), k3 * 2); else col.set(tinte[1]).lerp(col2.set(tinte[2]), k3 * 2 - 1);
     for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { b.p.push(px + (v2.x * e + v3.x * f) * s, py + (v2.y * e + v3.y * f) * s, pz + (v2.z * e + v3.z * f) * s); b.n.push(v4.x, v4.y, v4.z); b.u.push((e + 1) / 2, (f + 1) / 2); b.c.push(col.r, col.g, col.b); b.t.push(base.x, base.y, base.z, base.w); }
     b.i.push(i0, i0 + 1, i0 + 2, i0, i0 + 2, i0 + 3);
@@ -49,7 +49,7 @@ function arbol(troncos, hojas, { n: tipo, x, y, z, alto: H, aparta }, r, movil) 
     return;
   }
   rama(troncos, base, [[0, 0, 0], pol(0, 0.05, 0.16), pol(2.4, 0.03, 0.32), pol(1, 0.02, 0.48)], 0.05 * H, 0.026 * H, color);
-  const n = 6; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + r() * 0.5, R = 0.24 + r() * 0.1, h = 0.56 + r() * 0.16, c = pol(a, R, h); rama(troncos, base, [pol(1, 0.02, 0.36 + r() * 0.08), pol(a, R * 0.5, 0.5), c], 0.02 * H, 0.007 * H, color); copa(hojas, base, c, (0.165 + r() * 0.045) * H, 0.74, q(38), 0.108 * H * tam, TINTE[tipo], r, H); }
+  const n = 5; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + r() * 0.5, R = 0.24 + r() * 0.1, h = 0.56 + r() * 0.16, c = pol(a, R, h); rama(troncos, base, [pol(1, 0.02, 0.36 + r() * 0.08), pol(a, R * 0.5, 0.5), c], 0.02 * H, 0.007 * H, color); copa(hojas, base, c, (0.18 + r() * 0.05) * H, 0.80, q(52), 0.088 * H * tam, TINTE[tipo], r, H); }
   copa(hojas, base, pol(0, 0.03, 0.82), 0.22 * H, 0.74, q(54), 0.108 * H * tam, TINTE[tipo], r, H);
 }
 

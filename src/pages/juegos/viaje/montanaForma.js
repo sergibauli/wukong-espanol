@@ -84,7 +84,7 @@ const REMATE = 0.95, fundeA = (g) => suave(Math.min(1, Math.max(0, (g - GFIN) / 
 const bordeDe = (g) => mezcla(radioDe(Math.min(g, GFIN)) + ANCHO, CIMA.r - 0.06, fundeA(g)), cotaDe = (g) => mezcla(altoDe(Math.min(g, GFIN)), CIMA.y - 0.1, fundeA(g));
 function paredDe(g, v) {
   const a = [radioDe(g) - ANCHO, altoDe(g)], arriba = [bordeDe(g + TAU), cotaDe(g + TAU)];
-  const y = mezcla(a[1], arriba[1], v), r = mezcla(a[0], arriba[0], v ** 1.35), q = mezcla(roca(FI0 + g, y), 0.6, liso(pasoDe(g), y - a[1]) * 0.93);
+  const y = mezcla(a[1] - 0.1, arriba[1], v), r = mezcla(a[0], arriba[0], v ** 1.35), q = mezcla(roca(FI0 + g, y), 0.6, liso(pasoDe(g), y - a[1]) * 0.93);
   return { r: r + (q - 0.5) * 0.95 * Math.sin(Math.PI * Math.min(1, v * 1.04)) ** 0.7, y, q };
 }
 /** Radio de la pared a la altura `sobre` por encima de la casilla s. */
@@ -119,6 +119,8 @@ function tejado(a, h, y, alza = 0.12, f = a) {
   g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
+/** Estandarte ondeante acabado en dos puntas; el asta queda en x = 0. */
+function estandarte() { const g = new PlaneGeometry(0.62, 0.52, 14, 4).translate(0.31, 0, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.62, v = p.getY(i) / 0.26; p.setXYZ(i, p.getX(i) - Math.max(0, u - 0.7) * (1 - Math.abs(v)) * 0.55, p.getY(i) * (1 - u * 0.12) - u * u * 0.07, Math.sin(u * 6.5) * 0.075 * u); } g.computeVertexNormals(); return g; }
 const PISOS = [[0.1, 0.33], [0.5, 0.26], [0.88, 0.19]]; // pagoda: [alto del suelo, medio lado]
 const ORO = "#f0bb4a", LACA = "#b4142c", TEJA = "#e09a22", JADE = "#2f8f62", HUESO = "#f3e6c8", TRONCO = "#6b4128";
 
@@ -129,7 +131,7 @@ const ADORNOS = {
   linterna: () => [pieza(cil(0.03, 0.04, 1.1, 8), TRONCO, [-0.28, 0.55, 0]), pieza(cil(0.022, 0.022, 0.5, 6), TRONCO, [-0.08, 1.06, 0], [0, 0, Math.PI / 2]), pieza(cil(0.1, 0.1, 0.04), ORO, [0.12, 0.97, 0]), pieza(cil(0.1, 0.1, 0.04), ORO, [0.12, 0.61, 0]), pieza(new ConeGeometry(0.03, 0.2, 8), LACA, [0.12, 0.49, 0])],
   pozo: () => [pieza(torno([[0.2, 0], [0.3, 0], [0.32, 0.26], [0.24, 0.3], [0.2, 0.26], [0.2, 0]]), "#a99a86"), pieza(cil(0.2, 0.2, 0.02), "#0c2338", [0, 0.16, 0]), pieza(cil(0.025, 0.025, 0.7, 6), TRONCO, [-0.25, 0.42, 0]), pieza(cil(0.025, 0.025, 0.7, 6), TRONCO, [0.25, 0.42, 0]), pieza(tejado(0.4, 0.2, 0.74, 0.08, 0.28), LACA)],
   // Tambor de guerra con dos estandartes cruzados
-  reto: () => [pieza(cil(0.36, 0.36, 0.34, 28), LACA, [0, 0.66, 0], [Math.PI / 2, 0, 0]), pieza(cil(0.31, 0.31, 0.37, 28), HUESO, [0, 0.66, 0], [Math.PI / 2, 0, 0]), ...[-0.15, 0.15].map((z) => pieza(new TorusGeometry(0.355, 0.03, 8, 32), ORO, [0, 0.66, z])), ...[-1, 1].flatMap((k) => [pieza(cil(0.03, 0.035, 0.8, 8), TRONCO, [k * 0.2, 0.33, 0], [0, 0, k * 0.5]), pieza(cil(0.018, 0.022, 1.9, 8), ORO, [k * 0.42, 0.95, 0.06], [0, 0, -k * 0.16]), pieza(new BoxGeometry(0.36, 0.5, 0.015), k < 0 ? "#d2342c" : "#2f74c4", [k * 0.73, 1.56, 0.06], [0, 0, -k * 0.16])])],
+  reto: () => [pieza(cil(0.36, 0.36, 0.34, 28), LACA, [0, 0.66, 0], [Math.PI / 2, 0, 0]), pieza(cil(0.31, 0.31, 0.37, 28), HUESO, [0, 0.66, 0], [Math.PI / 2, 0, 0]), ...[-0.15, 0.15].map((z) => pieza(new TorusGeometry(0.355, 0.03, 8, 32), ORO, [0, 0.66, z])), ...[-1, 1].flatMap((k) => [pieza(cil(0.03, 0.035, 0.8, 8), TRONCO, [k * 0.2, 0.33, 0], [0, 0, k * 0.5]), pieza(cil(0.018, 0.022, 1.9, 8), ORO, [k * 0.42, 0.95, 0.06], [0, 0, -k * 0.16]), pieza(estandarte(), k < 0 ? "#e23a30" : "#2f7fe0", [k * 0.57, 1.5, 0.06], [0, k < 0 ? Math.PI : 0, -k * 0.16])])],
   // Estela con el talismán amarillo del hechizo
   hechizo: () => [pieza(cil(0.42, 0.5, 0.16, 4), "#b9ad94", [0, 0.08, 0], [0, Math.PI / 4, 0], [1, 1, 0.7]), pieza(new BoxGeometry(0.56, 1.0, 0.18), "#8d8fa3", [0, 0.64, 0]), pieza(tejado(0.46, 0.18, 1.14, 0.08, 0.2), JADE), pieza(bola(0.05, 10), ORO, [0, 1.35, 0]), pieza(new BoxGeometry(0.28, 0.66, 0.02), "#ffd34a", [0, 0.68, 0.1]), ...[0.86, 0.72, 0.58, 0.46].map((y, i) => pieza(new BoxGeometry([0.16, 0.05, 0.18, 0.05][i], 0.03, 0.02), LACA, [0, y, 0.112])), pieza(new BoxGeometry(0.03, 0.44, 0.02), LACA, [0, 0.66, 0.111])],
   // Espejo de bronce en su pie
@@ -203,8 +205,8 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const piedra = textura(256, 256, (x, w, h) => {
     x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
     const z = azar(4);
-    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(120,80,40,${z() * 0.09})`; x.fillRect(z() * w, z() * h, 2 + z() * 9, 1 + z() * 3); }
-    x.strokeStyle = "rgba(96,62,26,.26)"; x.lineWidth = 4; for (const y of [0, 86, 170, 256]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
+    for (const [a, b, c, d] of [[0, 0, 90, 86], [90, 0, 166, 86], [0, 86, 170, 84], [170, 86, 86, 84], [0, 170, 60, 86], [60, 170, 196, 86]]) { x.fillStyle = `rgba(150,100,50,${0.02 + z() * 0.09})`; x.fillRect(a, b, c, d); }
+    x.strokeStyle = "rgba(96,62,26,.34)"; x.lineWidth = 3; for (const y of [0, 86, 170, 256]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
     x.lineWidth = 3; for (const [a, b, c] of [[90, 0, 86], [170, 86, 170], [60, 170, 256]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a, c); x.stroke(); }
   }, { repetir: 1 });
   pon(manto(n, 6, (u, v) => {
@@ -216,14 +218,14 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     x.fillStyle = "#efe2c4"; x.fillRect(0, 0, w, h); x.fillStyle = "#cdb688"; x.fillRect(0, 0, w, 5); x.fillRect(0, h - 5, w, 5); x.lineWidth = 5.5; x.lineJoin = "miter"; x.strokeStyle = "#8d3a2a";
     for (let k = 0; k < 4; k++) { const a = k * 64; x.beginPath(); x.moveTo(a, 50); x.lineTo(a + 10, 50); x.lineTo(a + 10, 15); x.lineTo(a + 52, 15); x.lineTo(a + 52, 40); x.lineTo(a + 25, 40); x.lineTo(a + 25, 28); x.lineTo(a + 39, 28); x.stroke(); x.beginPath(); x.moveTo(a + 10, 50); x.lineTo(a + 64, 50); x.stroke(); }
   }, { repetir: 1 });
-  pon(manto(n, 3, (u, v) => { const g = u * (GFIN + REMATE), k = [0, 0.05, 0.95, 1][Math.round(v * 3)], fuera = v < 0.1 ? -0.12 : 0.035; return { p: P(FI0 + g, bordeDe(g) + fuera, cotaDe(g) - 0.27 + k * 0.25), c: blanco, u: [pasoDe(Math.min(g, GFIN + 0.5)) * 0.62, k] }; }), new MeshStandardMaterial({ map: greca, side: DoubleSide, roughness: 0.62, envMapIntensity: 0.6 }), false);
+  pon(manto(n, 3, (u, v) => { const g = u * (GFIN + REMATE), k = [0, 0.05, 0.95, 1][Math.round(v * 3)], fuera = v < 0.1 ? -0.12 : 0.055; return { p: P(FI0 + g, bordeDe(g) + fuera, cotaDe(g) - 0.27 + k * 0.25), c: blanco, u: [pasoDe(Math.min(g, GFIN + 0.5)) * 0.62, k] }; }), new MeshStandardMaterial({ map: greca, side: DoubleSide, roughness: 0.62, envMapIntensity: 0.6 }), false);
   // Filete de oro en el borde, como el trazo de 金碧山水
   const borde = [];
   for (let i = 0; i <= 220; i++) { const g = (i / 220) * (GFIN + REMATE); borde.push(P(FI0 + g, bordeDe(g), cotaDe(g) - 0.02, new Vector3())); }
   const mOro = oro({ roughness: 0.34 });
   // Por el filete corre una luz (`pulso`: 0–1 a lo largo del camino; menos de 0, apagada)
   const pulso = { value: -1 }, mFilete = oro({ roughness: 0.34 }); mFilete.onBeforeCompile = (s) => { s.uniforms.pulso = pulso; s.vertexShader = `varying float vF;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vF = uv.x;")}`; s.fragmentShader = `varying float vF; uniform float pulso;\n${s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  if (pulso > 0.) { float a = pulso - vF; totalEmissiveRadiance += vec3(1., .72, .26) * (a > 0. ? exp(-a * 16.) * 3. : exp(a * 160.) * 3.); }")}`; };
-  pon(new TubeGeometry(new CatmullRomCurve3(borde), n * 2, 0.045, 6), mFilete);
+  pon(new TubeGeometry(new CatmullRomCurve3(borde), n * 2, 0.07, 10), mFilete);
   // Prado de abajo y su roca, flotando sobre las nubes
   const orilla = (a) => 8.3 + MAS + ruido((a / TAU) * 14, 3, 14) * 1 + ruido((a / TAU) * 37, 8, 37) * 0.45;
   pon(manto(180, 6, (u, v) => { const a = u * TAU, q = ruido((a / TAU) * 40, v * 9, 40); return { p: P(a, orilla(a) * (0.45 + 0.55 * v), -0.05 + q * 0.09 - v ** 6 * 0.2), c: c1.lerpColors(TONOS.hierba, TONOS.prado, q).clone(), u: [Math.cos(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3, Math.sin(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3] }; }), mPrado, false);

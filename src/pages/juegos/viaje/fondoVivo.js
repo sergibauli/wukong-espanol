@@ -51,7 +51,7 @@ void main(){
   float an = min(asp, 1.35);
   vec2 sol = vec2(.33 * an, hor + .33 - hora * .50), luna = vec2(-.30 * an, hor + .02 + (hora - .5) * .62);
   float ds = length(p - sol) / min(1., .45 + asp * .55), dl = length(p - luna), noche = smoothstep(.45, .95, hora), dia = 1. - smoothstep(.35, .72, hora);
-  vec3 c = mix(bajo, medio, smoothstep(-.02, .24, y)); c = mix(c, arriba, smoothstep(.18, .62, y));
+  float libre = 1.; vec3 c = mix(bajo, medio, smoothstep(-.02, .24, y)); c = mix(c, arriba, smoothstep(.18, .62, y));
   // Estrellas y Vía Láctea
   if (noche > .01) {
     vec2 e = vec2(p.x + -fi * .3, p.y); float via = fbm(e * 5. + 3.) * exp(-pow((e.y - .62 - .42 * p.x) * 5., 2.)); c += noche * (1. - mal) * via * mix(vec3(.30, .26, .62), vec3(.72, .42, .62), fbm(e * 9.)) * .95;
@@ -64,13 +64,14 @@ void main(){
   // Cirros
   vec2 L = normalize(mix(sol, luna, noche) - p + .001); vec2 h = vec2(p.x * 1.5 - fi * .5 + t * .012, p.y * 6.5); h.x += fbm(h * .8) * .9; float ci = smoothstep(.50, .84, fbm(h)) * smoothstep(.05, .3, y); c = mix(c, mix(luz, vec3(1.), .3), ci * (.62 - noche * .34)); c = mix(c, vec3(.16, .11, .27) + fbm(h * 1.6 + t * .1) * .24, mal * smoothstep(.30, .62, fbm(h * .7 + t * .05)) * .85);
   // Cordillera del fondo, casi del color del aire (los pilares cercanos son 3D: lejania.js)
-  { float e = 3.6, pan = -fi * 1.45; vec2 q = vec2(p.x + pan, y + .07); vec3 a = picos(q, 1., e); float veta = r2(vec2(q.x * e * 26., q.y * e * 5.)); vec3 m = piedra * (.7 + veta * .4) + luz * pow(.5 + .5 * a.y * sign(mix(sol, luna, noche).x - p.x + .2), 3.) * .2; m = mix(m, mix(bajo, medio, .4), .74); m = mix(m, mix(luz, bajo, .4), smoothstep(.42, -.05, a.z) * .7); c = mix(c, m, a.x); }
-  for (int k = 0; k < 4; k++) { vec2 q = capa(k, v); c = mix(c, colorNube(k, q.x), q.y); }
+  { float e = 3.6, pan = -fi * 1.45; vec2 q = vec2(p.x + pan, y + .07); vec3 a = picos(q, 1., e); float veta = r2(vec2(q.x * e * 26., q.y * e * 5.)); vec3 m = piedra * (.7 + veta * .4) + luz * pow(.5 + .5 * a.y * sign(mix(sol, luna, noche).x - p.x + .2), 3.) * .2; m = mix(m, mix(bajo, medio, .4), .74); m = mix(m, mix(luz, bajo, .4), smoothstep(.42, -.05, a.z) * .7); c = mix(c, m, a.x); libre *= 1. - a.x; }
+  for (int k = 0; k < 4; k++) { vec2 q = capa(k, v); c = mix(c, colorNube(k, q.x), q.y); libre *= 1. - q.y; }
   // De noche, farolillos que suben a lo lejos
   if (noche > .01) for (float k = 0.; k < 14.; k++) { float h = az(k + 3.), s = fract(az(k * 3.7) + t * (.010 + .012 * h)); vec2 o = vec2(mod(az(k * 1.9) * 2.4 + -fi * (.5 + .5 * h) + sin(t * .3 + k) * .02, 2.4) - 1.2, hor - .30 + s * 1.1), d = p - o; d.y *= .8; float r = .0045 + .006 * h, l = length(d); if (l < .09) c += vec3(1., .52, .16) * (smoothstep(r, r * .55, l) * 1.1 + exp(-l * 60.) * .28) * noche * smoothstep(0., .12, s) * smoothstep(1., .7, s) * (.85 + .15 * sin(t * 4. + k * 5.)); }
   // Rayos de sol entre las nubes
-  vec2 ps = p - sol; float ang = atan(ps.y, ps.x), rz = r2(vec2(ang * 2.7 + t * .035, 3.)); c += cs * smoothstep(.42, .95, rz) * exp(-ds * 1.9) * mix(.15, .30, smoothstep(.1, .4, hora)) * (1. - noche) * (1. - mal);
-  vec3 ex = max(c - .86, 0.); c = min(c, .86) + ex * .3; // el blanco puro se queda para los personajes
+  vec2 ps = p - sol; float ang = atan(ps.y, ps.x), rz = r2(vec2(ang * 2.7 + t * .035, 3.)); c += cs * smoothstep(.30, .90, rz) * smoothstep(.05, .22, ds) * exp(-ds * 1.7) * mix(.07, .18, smoothstep(.1, .4, hora)) * (1. - noche) * (1. - mal);
+  vec3 ex = max(c - .86, 0.); c = min(c, .86) + ex * .3; // el blanco puro se queda para los personajes y para el sol
+  { float d = length(p - sol) / min(1., .45 + asp * .55), k = (1. - noche) * (1. - mal) * libre; c = mix(c, mix(vec3(1., .99, .93), vec3(1., .86, .58), smoothstep(.2, .6, hora)), smoothstep(.060, .052, d) * k); c += cs * exp(-max(0., d - .055) * 22.) * .34 * k * step(.055, d); }
   c += chispa * (.35 + .65 * smoothstep(-.3, .5, y));
   gl_FragColor = vec4(c, 1.);
 }`;

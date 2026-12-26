@@ -52,7 +52,7 @@ export class Montana {
     m.escena.remove(m.foco); m.foco.dispose();
     m.escena.environmentIntensity = 0.62;
     m.sol.intensity = 2.5; m.sol.color.set("#fff0d2");
-    m.sol.shadow.mapSize.setScalar(this.movil ? 1024 : 2048); m.sol.shadow.radius = 3;
+    m.sol.shadow.mapSize.setScalar(this.movil ? 1024 : 2048); m.sol.shadow.radius = 3; m.sol.shadow.normalBias = 0.05;
     this.quieto = m.quieto;
     this.base = base;
     this.t = 0;
@@ -169,7 +169,7 @@ export class Montana {
     this.giro = fi / TAU; this.estampas.girar(fi, this.t, lim((17 - c.d) / 6, 0, 1));
     // El sol acompaña a la cámara: la cara que se mira siempre está iluminada, por la izquierda
     const a = fi - 0.75, e = lim(c.d * 0.42, 5, 11), s = m.sol.shadow.camera;
-    m.sol.target.position.copy(T); P(a, 11, c.y + 13, m.sol.position);
+    m.sol.target.position.copy(T); P(a, 13, c.y + 9, m.sol.position);
     this.contra.target.position.copy(T); P(fi + 2.35, 12, c.y + 5, this.contra.position);
     if (s.right !== e) { s.left = -e; s.right = e; s.top = e; s.bottom = -e; s.near = 1; s.far = 40; s.updateProjectionMatrix(); }
     this.altura = Math.max(lim((c.y - 1) / (CIMA.y - 0.2), 0, 1), this.fiesta || 0);
