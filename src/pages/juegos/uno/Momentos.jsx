@@ -20,14 +20,14 @@ export function Momentos({ estado, d }) {
 
 function Golpe({ s, d }) {
   const [fuera, setFuera] = React.useState(false); // con «menos movimiento» no hay animación que lo retire
-  React.useEffect(() => { const t = setTimeout(() => setFuera(true), 2300); return () => clearTimeout(t); }, []);
+  React.useEffect(() => { const t = setTimeout(() => setFuera(true), s.robadas > 2 ? 3700 : 2300); return () => clearTimeout(t); }, []);
   const aMi = s.quien === MONO, r = d.disco.r;
-  const victima = aMi ? { left: d.W / 2, top: d.mano.y + Math.min(d.mano.h * 0.5, 90) } : { left: d.mono.x, top: d.mono.y + d.mono.h * 0.62 };
+  const victima = aMi ? { left: d.W / 2, top: d.mano.y + Math.min(d.mano.h * 0.5, 90) } : { left: d.abanico.x, top: d.abanico.y }; // sobre sus cartas: la cara queda libre
   if (fuera) return null;
   return (
     <>
-      {s.robadas > 0 && <b className={`un-castigo es-${s.color}`} style={victima}>+{s.robadas}</b>}
-      {s.carta.type === "skip" && <span className="un-talisman" style={victima}><i translate="no">定</i><small>¡Quieto!</small></span>}
+      {s.robadas > 0 && <b className={`un-castigo es-${s.color} ${s.robadas > 2 ? "es-dragon" : ""}`} style={victima}>+{s.robadas}</b>}
+      {s.carta.type === "skip" && <span className={`un-talisman ${aMi ? "" : "es-suyo"}`} style={victima}><i translate="no">定</i><small>¡Quieto!</small></span>}
       {s.carta.type === "reverse" && (
         <svg className="un-giro" viewBox="-110 -110 220 220" style={{ left: d.disco.x, top: d.disco.y, width: r * 2.1, height: r * 2.1, "--plano": Math.cos((d.mesa.inclinacion * Math.PI) / 180).toFixed(3) }}>
           <g>{[0, 180].map((a) => <g key={a} transform={`rotate(${a})`}><path className="es-borde" d="M-94 -8A94 94 0 0 1 58 -74M-107 -24L-94 -4L-77 -21" /><path d="M-94 -8A94 94 0 0 1 58 -74M-107 -24L-94 -4L-77 -21" /></g>)}</g>
