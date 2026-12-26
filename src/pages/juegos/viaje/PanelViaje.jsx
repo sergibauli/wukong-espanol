@@ -25,14 +25,14 @@ function Enunciado({ texto, correcta, hecha }) {
   return texto.split(/(«[^»]+»|_{2,})/).map((t, i) => (/^_{2,}$/.test(t) ? <span key={i} className={`vj-hueco${hecha && uno ? " es-lleno" : ""}`} lang="es">{hecha && uno ? correcta : "\u00a0"}</span> : /^«/.test(t) ? <em key={i}>{t}</em> : <React.Fragment key={i}>{t}</React.Fragment>));
 }
 
-export function Pregunta({ q, varios, onResponder, onSeguir, onTirar, onPista }) {
+export function Pregunta({ q, varios, onResponder, onSeguir, toca, onPista }) {
   const { p, jugador, motivo, elegida, ok, vuelta, quitadas } = q, hecha = elegida != null, m = MOTIVO[motivo], titulo = React.useRef(null);
   const cortas = p.opciones.every((o) => o.length <= 14), caja = React.useRef(null);
-  useAjuste(caja, !hecha && cortas, `${hecha}${!!onTirar}`);
+  useAjuste(caja, !hecha && cortas, `${hecha}${!!toca}`);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   const opciones = p.opciones.map((o, i) => ({ o, i, bien: sinAcentos(o) === sinAcentos(p.correcta) })).filter((x) => !hecha || x.bien || x.o === elegida);
   return (
-    <div className={`vj-rollo es-tablilla${hecha ? (ok ? " es-bien" : " es-mal") : ""}${onTirar ? " es-tirar" : ""}`} onClick={onTirar ? (ev) => { if (!ev.target.closest("button:not(:disabled)")) onTirar(); } : undefined}>
+    <div className={`vj-rollo es-tablilla${hecha ? (ok ? " es-bien" : " es-mal") : ""}${toca ? " es-tirar" : ""}`}>
     <span className="vj-fondo" aria-hidden="true">{ESTRELLAS.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.7}s` }} />)}</span>
     <span className="vj-blason" aria-hidden="true"><i /><b key={hecha ? "r" : "p"} translate="no">{hecha ? (ok ? "对" : "错") : p.sello === "错" ? "辨" : p.sello}</b></span>
     <section ref={caja} className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
@@ -57,7 +57,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, onTirar, onPista })
       {hecha && (
         <div className="vj-q__pie" role="alert">
           <p lang="zh-CN"><b>{ok ? "¡Correcto! 答对了！" : "正确答案："}{!ok && <span lang="es">{p.correcta}</span>}</b> {p.explicacion}</p>
-          {onTirar && <p className="vj-toca"><PointerIcon size={26} aria-hidden="true" /><span>Toca para tirar el dado<small>点一下，掷骰子</small></span></p>}
+          {toca && <p className="vj-toca"><PointerIcon size={26} aria-hidden="true" /><span>Toca el dado para tirarlo<small>点一下骰子</small></span></p>}
           {!ok && (<BotonPartida tono="papel" autoFocus onClick={onSeguir}>{FALLO[motivo][0]} · {FALLO[motivo][1]}</BotonPartida>)}
         </div>
       )}

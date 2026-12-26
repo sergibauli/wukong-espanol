@@ -1,4 +1,4 @@
-// v48 · Viaje del Rey Mono · el reto 战 es un duelo de dados a pantalla completa, sin preguntas: el cielo del mundo en que se retan, cada rival con su aura de color,
+// v48 · Viaje del Rey Mono · el reto 战 es un duelo de dados a pantalla completa, sin preguntas: el estadio de jade del dueño, cada rival con su aura de color,
 // el rayo que parte el cielo entre los dos y el sello que cae de golpe. Los dados son los de la montaña 3D
 // (Montana.arena): su lienzo, transparente, queda entre DueloEscena (detrás) y DueloFrente (delante).
 import * as React from "react";
@@ -8,11 +8,18 @@ const AURA = { jade: "255,214,226", oro: "255,176,48", laca: "255,226,110", hoja
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const dibujo = (color, pose) => `./juegos/viaje/personajes/${QUIEN[color]}-${pose}.webp`;
 
+/** Vida del estadio (duelo-estadio.webp, colocado en el CSS): el fuego de los dos dragones y la luz que corre por el aro del suelo. */
+function estadio(x, W, H, t, alto) {
+  const e = alto ? (H * 1.3) / 1080 : Math.max(W / 1920, H / 1080), ox = (W - 1920 * e) * (alto ? 0.505 : 0.5), oy = (H - 1080 * e) * (alto ? 1 : 0.8), X = (a) => ox + a * 1920 * e, Y = (a) => oy + a * 1080 * e;
+  for (const [sx, k] of [[0.175, 0], [0.823, 9]]) for (let i = 0; i < 16; i++) { const h = Math.sin(i * 53.3 + k) * 0.5 + 0.5, v = (t * (0.45 + h * 0.5) + i * 0.173) % 1, r = (26 + h * 34) * e * (1 - v * 0.7), px = X(sx + (h - 0.5) * 0.075 * (1 - v) + Math.sin(t * 3 + i) * 0.004), py = Y(0.56 - v * 0.42), g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(255,205,110,${0.42 * Math.sin(v * Math.PI)})`); g.addColorStop(1, "rgba(255,130,40,0)"); x.fillStyle = g; x.beginPath(); x.ellipse(px, py, r * 0.6, r * 1.5, 0, 0, 7); x.fill(); }
+  x.lineCap = "round"; for (let i = 0; i < 3; i++) for (let n = 0; n < 14; n++) { const a = t * 1.1 + i * 2.094 - n * 0.055; x.strokeStyle = `rgba(190,255,238,${0.6 * (1 - n / 14) ** 2})`; x.lineWidth = (11 - n * 0.5) * e; x.beginPath(); x.ellipse(X(0.507), Y(0.795), 0.40 * 1920 * e, 0.172 * 1080 * e, 0, a, a + 0.06); x.stroke(); }
+}
+
 /** Energía de los dos lados y el rayo del centro. `gana`: null, 0 (izquierda) o 1; `turno`: quién tira. */
 function pintar(x, W, H, t, a, b, { gana, turno }, alto) {
-  x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter"; const u = Math.min(W, H) / 400;
+  x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter"; const u = Math.min(W, H) / 400; estadio(x, W, H, t, alto);
   // Dónde está cada uno y por dónde pasa la línea que los separa
-  const sitio = alto ? [[W * 0.3, H * 0.76], [W * 0.7, H * 0.36]] : [[W * 0.2, H * 0.64], [W * 0.8, H * 0.64]], corte = alto ? [[0, H * 0.60], [W, H * 0.47]] : [[W * 0.56, 0], [W * 0.44, H]];
+  const sitio = alto ? [[W * 0.3, H * 0.76], [W * 0.7, H * 0.42]] : [[W * 0.25, H * 0.62], [W * 0.75, H * 0.62]], corte = alto ? [[0, H * 0.66], [W, H * 0.51]] : [[W * 0.56, 0], [W * 0.44, H]];
   [a, b].forEach((c, i) => {
     if (gana != null && gana !== i) return; const [cx, cy] = sitio[i], f = gana === i ? 1.5 : turno === i ? 1.2 : turno == null ? 1 : 0.7, R = (alto ? H * 0.2 : H * 0.42) * f, g = x.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, `rgba(${c},.55)`); g.addColorStop(0.5, `rgba(${c},.18)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(cx - R, cy - R, R * 2, R * 2);
     for (let k = 0; k < 34; k++) { // llamas del aura que suben
@@ -27,8 +34,8 @@ function pintar(x, W, H, t, a, b, { gana, turno }, alto) {
   }
 }
 
-/** Detrás de los dados 3D: el cielo del mundo en que se retan y los dos rivales.
- *  `d`: { a, b, mundo, fase: cartel | tira | sale | empate | fin, turno (0 o 1), val: [de a, de b], ronda, ganador? } con `a` quien reta. */
+/** Detrás de los dados 3D: el estadio y los dos rivales.
+ *  `d`: { a, b, fase: cartel | tira | sale | empate | fin, turno (0 o 1), val: [de a, de b], ronda, ganador?, burla? } con `a` quien reta. */
 export function DueloEscena({ d }) {
   const lienzo = React.useRef(null), hay = d.ganador != null, gana = !hay ? null : d.ganador === d.a.id ? 0 : 1, ahora = React.useRef(null), { fase, turno } = d; ahora.current = { gana, turno: fase === "tira" || fase === "sale" ? turno : null };
   React.useEffect(() => {
@@ -37,7 +44,7 @@ export function DueloEscena({ d }) {
     r = requestAnimationFrame(paso); return () => cancelAnimationFrame(r);
   }, [d.a.color, d.b.color]);
   const lado = (j, k, i) => {
-    const pose = hay ? (gana === i ? "triunfo" : "triste") : fase === "empate" ? "piensa" : fase === "tira" && turno !== i ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
+    const pose = hay ? (gana === i ? (d.burla && d[i ? "b" : "a"].color !== "laca" ? "rie" : "triunfo") : "triste") : fase === "empate" ? "piensa" : fase === "tira" && turno !== i ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
     return (
       <div className={`vj-duelo__lado es-${k}${hay ? (gana === i ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : ""}`} style={{ "--aura": AURA[j.color] }}>
         <i className="vj-duelo__risco" /><img src={dibujo(j.color, pose)} alt="" />
@@ -46,7 +53,7 @@ export function DueloEscena({ d }) {
   };
   return (
     <div className="vj-duelo" aria-hidden="true">
-      <i className="vj-duelo__cielo" style={{ backgroundImage: `linear-gradient(rgba(14, 6, 52, .5), rgba(10, 4, 36, .22) 45%, rgba(10, 4, 34, .85)), url(./juegos/viaje/cielo-${d.mundo + 1}.webp)` }} /><i className="vj-duelo__nubes" /><canvas ref={lienzo} />
+      <i className="vj-duelo__estadio" /><canvas ref={lienzo} />
       {lado(d.a, "izq", 0)}{lado(d.b, "der", 1)}
     </div>
   );
@@ -61,7 +68,7 @@ export function DueloFrente({ d }) {
     <div className={`vj-frente es-${fase}`} role="status">
       {(fase === "cartel" || fase === "empate") && <><span className="vj-duelo__vs" key={fase + d.ronda} translate="no" aria-hidden="true"><b>{fase === "cartel" ? "战" : "平"}</b></span><i className="vj-duelo__golpe" key={`g${fase}${d.ronda}`} /></>}
       {fase === "fin" && <i className="vj-duelo__golpe" />}
-      {lema && <p className="vj-duelo__lema" key={lema[0]}><b>{lema[0]}</b><span lang="zh-CN">{lema[1]}</span></p>}
+      {lema && <p className={`vj-duelo__lema es-turno${d.turno ?? ""}`} key={lema[0]}><b>{lema[0]}</b><span lang="zh-CN">{lema[1]}</span></p>}
       {[d.a, d.b].map((j, i) => <p key={i} className={`vj-duelo__nombre es-${i ? "der" : "izq"}`} style={{ "--aura": AURA[j.color] }}><b>{j.nombre}</b><span>{HEROES[j.color].mote}</span></p>)}
       {[0, 1].map((i) => d.val[i] && <p key={`v${i}${d.ronda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "fin" ? (d.val[i] > d.val[1 - i] ? " es-gana" : " es-pierde") : ""}`}><b>{d.val[i]}</b><span>{NUMERO[d.val[i]]}</span></p>)}
     </div>

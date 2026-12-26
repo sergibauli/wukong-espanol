@@ -94,8 +94,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const s = st.current, quien = bien ? j : cercano(j); if (!quien) return;
     const tipo = bien ? "listo" : "tonto", n = (s.turnoFrase = (s.turnoFrase || 0) + 1) % 2, clave = Math.random();
     s.dice = { id: quien.id, zh: FRASES[tipo][n], tipo, clave }; sonido.current.voz(j.color, bien ? "acierta" : "falla"); sonido.current.chino(quien.color, tipo, n, 0.55);
-    if (!bien && !s.pregunta?.p.escuchar) escena.current.gesto(quien.id, "salta");
-    setTimeout(() => { if (st.current === s && s.dice?.clave === clave) { s.dice = null; pintar(); } }, 2300);
+    if (!bien) escena.current.postura(quien.id, "rie"); // se ríe del que falla
+    setTimeout(() => { if (!bien) escena.current?.postura(quien.id, null); if (st.current === s && s.dice?.clave === clave) { s.dice = null; pintar(); } }, 2300);
   };
 
   // ---------- preguntas ----------
@@ -193,7 +193,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const pasos = j.doble ? valor * 2 : valor; j.doble = false;
     return pasos;
   };
-  /** Se tira tocando el dado, la escena o la propia pregunta. Medio segundo de margen: el toque de responder no puede tirarlo. */
+  /** Solo se tira tocando el dado, que late hasta entonces. Medio segundo de margen: el toque de responder no puede tirarlo. */
   const lanzar = (fuerza = 0.55) => { const f = tirar.current; if (!f || performance.now() < tocable.current) return false; tirar.current = null; f(fuerza); return true; };
 
   const caminar = async (id, j, camino, opts = {}) => {
@@ -257,6 +257,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
           await di("¡El melocotón te protege del viento!", "蟠桃护身，妖风吹不动！", 1500, "桃");
           return false;
         }
+        son.dado("ruge"); e.volarDragon(1); await esperar(650, id); // lo trae el dragón rojo
         await e.viento(j.pos, { alGolpe: () => { son.playWrong?.(); navigator.vibrate?.([30, 40, 60]); } }); sigue(id);
         await di(j.cpu ? `¡El viento del demonio lleva ${HEROES[j.color].a} a la casilla ${esp.destino}!` : `¡El viento del demonio te lleva al ${esp.destino}!`, `妖风吹回${esp.destino}号！`, 1200);
         await retroceder(id, j, esp.destino, true);
@@ -274,7 +275,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       case "reto": {
         const otro = cercano(j); if (!otro) return false;
         // Duelo de dados: sin preguntas. Tira cada uno el suyo, gana el más alto y, si empatan, se repite
-        const dos = [j, otro], pone = (o) => { s.duelo = { a: j, b: otro, mundo: Math.max(0, MUNDOS.findLastIndex((m) => j.pos >= m.desde)), val: [], ...o }; pintar(); };
+        const dos = [j, otro], pone = (o) => { s.duelo = { a: j, b: otro, val: [], ...o }; pintar(); };
         e.casilla("reto", i); await esperar(650, id); son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 700); setTimeout(() => son.voz(otro.color, "elige"), 1250);
         for (const x of dos) if (x.lleva) { x.lleva = false; e.colgar(); }
         pone({ fase: "cartel" }); e.arena(true); await esperar(2500, id);
@@ -286,7 +287,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
           son.dado("duelo"); pone({ fase: "empate", val, ronda }); await esperar(1900, id);
         }
         const g = val[0] > val[1] ? j : otro, p = g === j ? otro : j, a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
-        pone({ fase: "fin", ganador: g.id, val }); e.premiar(dos.indexOf(g)); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "acierta"); son.chino(g.color, "listo", 0, 0.7); await esperar(2700, id); s.duelo = null; e.arena(false); pintar();
+        pone({ fase: "fin", ganador: g.id, val }); e.premiar(dos.indexOf(g)); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "acierta"); son.chino(g.color, "listo", 0, 0.7); await esperar(2300, id);
+        pone({ fase: "fin", burla: true, ganador: g.id, val }); son.chino(g.color, "tonto", 0, 0); await esperar(1900, id); s.duelo = null; e.arena(false); pintar();
         if (!esSegura(p.pos)) { e.seguir(p.id, 0.5); await retroceder(id, p, Math.max(0, p.pos - PREMIO_RETO), true); }
         e.seguir(g.id, 0.5); e.gesto(g.id, "salta", true); await caminar(id, g, c); s.paso = null; pintar(); e.seguir(i, 0.4);
         return false;
@@ -372,7 +374,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     if (nuevoRecord) guardarNumero(clave, aciertos);
     s.pregunta = null; s.mono = null; s.celebra = true; pintar();
     if (ganaHumano) { sonido.current.playWin?.(); speak("¡Enhorabuena! Has llegado al Paraíso del Oeste.", 0.95); } else { sonido.current.playLose?.(); speak(`¡${HEROES[g.color].el} llega primero! Otra vez será.`, 0.95); }
-    setTimeout(() => sonido.current.voz(g.color, "gana"), 900); await escena.current.celebrar(g.id); sigue(id);
+    setTimeout(() => sonido.current.voz(g.color, "gana"), 900); setTimeout(() => { if (st.current === s) { sonido.current.dado("ruge"); escena.current?.volarDragon(0); } }, 1500); await escena.current.celebrar(g.id); sigue(id);
     const repaso = [], pergaminos = [];
     for (const j of humanos) { for (const r of j.repaso) if (!repaso.some((x) => x.es === r.es)) repaso.push(r); for (const r of j.pergaminos) if (!pergaminos.some((x) => x.es === r.es)) pergaminos.push(r); }
     s.final = { ganador: g, ganaHumano, contra: s.modo === "mono", aciertos, fallos, xp, nuevoRecord, subeNivel: premio?.levelUp, repaso, pergaminos, mejor: Math.max(...humanos.map((j) => j.mejor)), faltaron: META - Math.max(...humanos.map((j) => j.pos)) };
@@ -418,7 +420,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const escenaToques = {
     onPointerDown: (ev) => { dedo.current = { x: ev.clientX, x0: ev.clientX }; },
     onPointerMove: (ev) => { const d = dedo.current; if (!d || !ev.buttons) return; if (Math.abs(ev.clientX - d.x0) > 8) { escena.current?.arrastrar(ev.clientX - d.x); d.movido = true; } d.x = ev.clientX; },
-    onPointerUp: () => { if (mirada.current) { dejarDeMirar(); dedo.current = null; return; } if (dedo.current && !dedo.current.movido && !lanzar()) saltar.current?.(); dedo.current = null; },
+    onPointerUp: () => { if (mirada.current) { dejarDeMirar(); dedo.current = null; return; } if (dedo.current && !dedo.current.movido && !tirar.current) saltar.current?.(); dedo.current = null; },
   };
   const apretado = React.useRef(0);
   const dadoToques = {
@@ -465,7 +467,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         )}
 
         <div className={`vj-panel${hayPanel ? " es-abierto" : ""}${s?.final ? " es-final" : ""}`} ref={panel}>
-          {s?.pregunta && <Pregunta key={`${s.pregunta.p.clave}${s.pregunta.vuelta}`} onPista={pedirPista} q={s.pregunta} varios={s.modo === "varios"} onResponder={responder} onSeguir={() => cerrar()} onTirar={s.dado === "espera" ? () => lanzar() : null} />}
+          {s?.pregunta && <Pregunta key={`${s.pregunta.p.clave}${s.pregunta.vuelta}`} onPista={pedirPista} q={s.pregunta} varios={s.modo === "varios"} onResponder={responder} onSeguir={() => cerrar()} toca={s.dado === "espera"} />}
           {!s?.pregunta && s?.mono && !s.final && <MonoPiensa mono={s.mono} color={s.jugadores.find((j) => j.cpu)?.color} />}
           {s?.final && detalle && <Final f={s.final} jugadores={s.jugadores} onCerrar={() => setDetalle(false)} onOtra={nueva} onUnidad={alCambiarUnidad} onSalir={alSalir} />}
         </div>

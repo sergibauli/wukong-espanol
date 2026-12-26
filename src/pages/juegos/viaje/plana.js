@@ -23,4 +23,4 @@ export class Plana {
   dondeFicha() { return null; }
   dondeDado() { return null; }
 }
-for (const n of ["arena", "limpiarArena", "ponerDado", "fijarDado", "premiar", "ponerLibre", "general", "seguir", "mirar", "recolocar", "arrastrar", "sacudir", "pose", "postura", "arder", "onda", "destello", "pilar", "agitar", "ocultarDado", "limpiarPergaminos", "destruir", "gesto", "cortar", "bajada", "asomarse", "senda", "romperNubes", "despertar"]) Plana.prototype[n] = () => {};
+for (const n of ["arena", "volarDragon", "limpiarArena", "ponerDado", "fijarDado", "premiar", "ponerLibre", "general", "seguir", "mirar", "recolocar", "arrastrar", "sacudir", "pose", "postura", "arder", "onda", "destello", "pilar", "agitar", "ocultarDado", "limpiarPergaminos", "destruir", "gesto", "cortar", "bajada", "asomarse", "senda", "romperNubes", "despertar"]) Plana.prototype[n] = () => {};
