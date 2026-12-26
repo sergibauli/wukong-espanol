@@ -201,7 +201,7 @@ export class Noche3D {
     f.forEach(({ g, i }) => {
       const c = i % cols, r = (i / cols) | 0, enFila = r === filas - 1 ? n - r * cols : cols, u = tramo(t, 0.25 + i * 0.13, 2 + i * 0.13), s = 1 - (1 - u) ** 3; g.visible = u > 0;
       const x = (c - (enFila - 1) / 2) * Math.min((W * 0.94) / cols, e * 2.7), y = ((filas - 1) / 2 - r) * Math.min((H * 0.8) / filas, e * 2.9) - e - H * 0.045 + t * H * 0.006;
-      g.position.copy(this.camara.position).addScaledVector(ADE, d).addScaledVector(DER, x + Math.sin(this.t * 0.8 + i) * 0.04).addScaledVector(ARR, mix(-H * 0.95, y, s) + Math.sin(this.t * 1.1 + i * 2) * 0.03); g.scale.setScalar(e); g.quaternion.copy(this.camara.quaternion); g.rotateY(-Math.atan2(x, d) + Math.sin(this.t * 0.9 + i * 1.7) * 0.09 + (1 - s) * 4); g.rotateZ(Math.sin(this.t * 0.7 + i) * 0.05);
+      g.position.copy(this.camara.position).addScaledVector(ADE, d).addScaledVector(DER, x + Math.sin(this.t * 0.8 + i) * 0.04).addScaledVector(ARR, mix(-H * 0.95, y, s) + Math.sin(this.t * 1.1 + i * 2) * 0.03); g.scale.setScalar(e); g.quaternion.copy(this.camara.quaternion); g.rotateY(-Math.atan2(x, d) + Math.sin(this.t * 0.9 + i * 1.7) * 0.09 + (1 - s) ** 2 * 1.6); g.rotateZ(Math.sin(this.t * 0.7 + i) * 0.05);
     });
   }
   cerrar() {
