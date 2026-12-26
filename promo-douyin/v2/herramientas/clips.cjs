@@ -44,10 +44,44 @@ module.exports = {
   pinball3: { ruta: '/juegos/pinball-dragon?m=14', lista: 'button', espera: 9000, async accion({ p, marcos, clic, pasa }) { await p.evaluate((s) => { let a = s * 7919; Math.random = () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; }, 3); await clic({ txt: 'Jugar' }); await pasa(1800); await p.keyboard.down('Space'); await marcos(16); await p.keyboard.up('Space'); await marcos(75, async (k, i) => { if (i % 14 === 6) { await p.keyboard.down('ArrowLeft'); await p.keyboard.down('ArrowRight'); } if (i % 14 === 10) { await p.keyboard.up('ArrowLeft'); await p.keyboard.up('ArrowRight'); } }); console.log(await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(-260))); } },
   uno: { ruta: '/juegos/uno?m=14', lista: 'button', espera: 9000, async accion({ marcos, clic }) { await clic({ txt: 'Jugar' }); await marcos(80); } },
   // versión nueva del juego (montaña 3D): se graba de una copia de main servida en el puerto 5191
-  montana: { puerto: 5191, tam: [720, 1280], dpr: 1.5, ruta: '/juegos/viaje-mono?m=14', async accion({ p, marcos, clic, pasa, foto }) { const hay = async (q, n) => { for (let i = 0; i < n && !(await p.$(q)); i++) await marcos(2); console.log(q, 'en', foto()); };
-    await marcos(24); await clic({ txt: 'Rey Mono' }); await marcos(16); await clic({ txt: 'Jugar' }); await marcos(90); await hay('.vj-q__ops button', 60); await marcos(26);
-    await p.evaluate(() => { const l = [...document.querySelectorAll('.vj-q__ops button')]; let f = l[0][Object.keys(l[0]).find((k) => k.startsWith('__reactFiber'))], c; while (f && !c) { const q = f.memoizedProps || {}; for (const k in q) { const v = q[k]; c = c || (v && (v.correcta || (v.p && v.p.correcta) || (v.pregunta && v.pregunta.correcta) || (v.pregunta && v.pregunta.p && v.pregunta.p.correcta))); } f = f.return; } console.log('respuesta', c); (l.find((b) => b.textContent.includes(c)) || l[0]).click(); }); console.log('responde', foto());
-    await marcos(24); await hay('.vj-tirar', 30); await clic('.vj-tirar'); console.log('tira', foto()); await marcos(190); } },
+  // Viaje del Rey Mono (v41): dos aciertos (5 → nube voladora, 6 → sobre las nubes) y, tras un corte, los últimos 4 pasos y el final.
+  // Se juega de verdad; solo se eligen los dados, se hace fallar al rival y, en el corte, la ficha pasa a la casilla 36.
+  montana: { puerto: 5191, tam: [720, 1280], dpr: +process.env.MONTANA_DPR || 1.5, ruta: '/juegos/viaje-mono?m=14', antes: SEMILLA(+process.env.MONTANA_SEMILLA || 5), async prepara(p) {
+    await p.addScriptTag({ content: `(${FIBRA})()` }); await p.addStyleTag({ content: '.mk34-nav{display:none!important}.vj h2:focus{outline:0!important}' }); // sin la barra de iconos de abajo ni el borde de foco
+    await p.evaluate(async () => {
+      const { Montana } = await import('/src/pages/juegos/viaje/montana.js'); Montana.sinAhorro = true; // sin rebajar calidad: aquí el reloj es falso
+      const r = Math.random; window.__azar = []; Math.random = () => (window.__azar.length ? window.__azar.shift() : r());
+      window.__viaje = () => { if (window.__vj?.e.mesa && !window.__vj.e.mesa.muerta) return window.__vj; const e = fibra('.vj', (x) => x?.current?.mesa && x.current.andar && x.current), st = fibra('.vj', (x) => x?.current?.jugadores && x.current.mazo && x); return (window.__vj = e && st ? { e, get s() { return st.current; } } : null); };
+    });
+  }, async accion({ p, marcos, clic, pasa, foto }) {
+    const marca = (t) => console.log('MARCA', String(foto()).padStart(3, '0'), t), mira = (f, a) => p.evaluate(f, a);
+    // un fotograma del lienzo por fotograma del vídeo, también cuando la escena reposa
+    const pinta = () => mira(() => { const m = window.__viaje()?.e.mesa; if (m) { m.antes ||= performance.now(); m.pedir(); } });
+    const rueda = (n) => marcos(n, pinta), hasta = async (f, max) => { for (let i = 0; i < max; i++) { if (await mira(f)) return true; await rueda(1); } console.log('NO LLEGA', String(f)); return false; };
+    const salta = async (f, max) => { for (let i = 0; i < max; i++) { if (await mira(f)) return true; await pasa(100, 5); } console.log('NO SALTA', String(f)); return false; };
+    const toca = () => mira(() => { const e = document.querySelector('.vj-escena'), o = { bubbles: true, clientX: 300, clientY: 500, pointerId: 1 }; e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new PointerEvent('pointerup', o)); });
+    const responde = () => mira(() => { const { p } = window.__viaje().s.pregunta; console.log(p.es); const b = [...document.querySelectorAll('.vj-q__ops button')].find((x) => x.querySelector('span').textContent === p.correcta); b.click(); return p.es + ' → ' + p.correcta; });
+    const tira = (n) => mira((v) => { const b = document.querySelector('.vj-tirar'); window.__azar = [(v - 0.5) / 6]; b.click(); }, n);
+    const turno = async (n, lee) => {
+      await hasta(() => document.querySelector('.vj-q__ops button'), 60); marca('pregunta'); await rueda(lee); const q = await responde(); marca('respuesta correcta: ' + q);
+      await rueda(16); await hasta(() => document.querySelector('.vj-tirar'), 30); await tira(n); marca('tira el dado');
+      await hasta(() => window.__viaje().s.dado === 'resultado', 120); marca('sale un ' + n); await rueda(11); await toca(); await hasta(() => window.__viaje().s.paso, 60); marca('empieza a andar');
+    };
+    marca('menú'); await marcos(8); await clic({ txt: 'Rey Mono', en: '.vj-heroes button' }); marca('elige Rey Mono'); await marcos(12); await clic({ txt: 'Jugar' });
+    await salta(() => window.__viaje()?.e.mesa.lista && window.__viaje().s, 600); marca('entrada: la cámara baja del templo');
+    // del mazo salen antes las preguntas de cuatro gemas que mejor se leen: «¿Cómo se dice…?» y una de rellenar el hueco
+    await mira(() => { const m = window.__viaje().s.mazo, sig = m.siguiente.bind(m), quiero = ['decir', 'conjugar', 'decir']; m.siguiente = () => { const t = quiero.shift(); let q = sig(); for (let i = 0; t && i < 150 && !(q.tipo === t && q.opciones.length === 4 && q.opciones.every((o) => o.length <= 14)); i++) q = sig(); return q; }; }); await rueda(62); await toca();
+    await turno(5, 34); await hasta(() => window.__viaje().s.aviso, 120); marca('nube voladora'); await rueda(16); await toca(); await hasta(() => window.__viaje().s.fx === 'vuelo', 60); marca('salto en la nube');
+    await hasta(() => !window.__viaje().s.fx, 120); marca('aterriza en la 14');
+    await turno(6, 26); await hasta(() => window.__viaje().s.nubes, 150); marca('atraviesa las nubes (casilla 20)'); await rueda(48);
+    // corte: el rival falla y la ficha ya está en la 36
+    await mira(() => { window.__azar = []; const s = window.__viaje().s; s.jugadores[1].cpu = true; }); await toca();
+    await salta(() => window.__viaje().s.mono?.fase === 'piensa', 200); await mira(() => { window.__azar = [0.99]; }); await salta(() => window.__viaje().s.mono?.fase === 'falla', 100);
+    await mira(() => { const { e, s } = window.__viaje(), j = s.jugadores[0]; j.pos = 36; s.jugadores[1].pos = 27; j.recta = true; e.ponerFichas(s.jugadores); for (let k = 21; k < 37; k++) e.encender(k, 0); });
+    await salta(() => window.__viaje().s.pregunta, 200); await pasa(1500, 5); console.log(await responde()); await salta(() => document.querySelector('.vj-tirar'), 60); await pasa(500, 5); await tira(4);
+    await salta(() => window.__viaje().s.dado === 'resultado', 60); marca('CORTE · recta final, sale un 4'); await rueda(8); await toca(); await hasta(() => window.__viaje().s.paso, 60); marca('últimos cuatro pasos');
+    await hasta(() => window.__viaje().s.celebra, 150); marca('cima: se abre el loto'); await hasta(() => window.__viaje().s.final, 120); marca('final: ¡Has llegado al Paraíso del Oeste!'); await rueda(100); marca('fin');
+  } },
   // ── juegos a pantalla completa (versión 3D nueva): partidas reales ──
   unonuevo: { puerto: 5191, tam: [720, 1280], dpr: 1.5, ruta: '/juegos/uno?m=14', lista: '.jt34-uno-mano button', espera: 9000, antes: SEMILLA(5), async accion({ p, marcos, foto }) {
     await marcos(40); for (let i = 0; i < 7; i++) { let r = ''; for (let k = 0; k < 40 && !(r = await p.evaluate(() => { const l = [...document.querySelectorAll('.jt34-uno-mano button[data-carta]')].filter((x) => /se puede jugar/.test(x.getAttribute('aria-label'))); const e = l.find((x) => !/Comod/.test(x.getAttribute('aria-label'))) || l[0]; if (e) { e.click(); return e.getAttribute('aria-label'); } const rb = [...document.querySelectorAll('button')].find((x) => /^\s*Robar\s/.test(x.innerText) && !x.disabled); if (rb && document.querySelector('.jt34-uno-mano button[data-carta]')) { rb.click(); return 'roba'; } return ''; })); k++) await marcos(3); console.log('uno', foto(), r); await marcos(18); if (/Comod/.test(r)) { console.log(await p.evaluate(() => { const e = [...document.querySelectorAll('.jt34-uno-ficha')][1]; e?.click(); return !!e; })); await marcos(30); } await marcos(40); } } },
