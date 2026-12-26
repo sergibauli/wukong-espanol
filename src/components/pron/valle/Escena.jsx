@@ -15,12 +15,15 @@ const conMargen = (o) => o && { ...o, a: o.a - MARGEN * POR_S, dura: o.dura + MA
 export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, senal, golpes, una, quieto, cumbre, fuegos = false, luces = 0, mapa = false, pie }) {
   const lienzo = React.useRef(null), hondo = React.useRef(null), mono = React.useRef(null), brote = React.useRef({ de: null, t: 0 }), pos = React.useRef({ x: null, y: null, g: 0 }), mundo = React.useRef(null), ahora_ = React.useRef({}), golpe = React.useRef(0), eco = React.useRef({ de: null, t: 9, punto: null, luz: 0 }), paseo = React.useRef({ u: 2, cual: 0, iba: false });
   const [plano, setPlano] = React.useState(quieto), [listo, setListo] = React.useState(false), en3d = listo && !plano;
+  // con el mapa delante (que tiene su propio 3D) este mundo se baja más tarde y, ya listo, no se pinta
+  const [pide, setPide] = React.useState(!mapa), tapado = React.useRef(0);
+  React.useEffect(() => { if (pide) return undefined; if (!mapa) return void setPide(true); const id = setTimeout(() => setPide(true), 6000); return () => clearTimeout(id); }, [mapa, pide]);
   const bmodelo = React.useMemo(() => conMargen(modelo), [modelo]), bmia = React.useMemo(() => conMargen(mia), [mia]);
   ahora_.current = { latido: ahora_.current.latido, modelo: bmodelo, mia: bmia, suena, grabando, tono, senal, golpes, una, mapa };
 
   // el mundo 3D se baja aparte: mientras llega, el lienzo plano ya funciona
   React.useEffect(() => {
-    if (quieto) return undefined;
+    if (quieto || !pide) return undefined;
     let vivoAqui = true;
     // red lenta o foto caída: a los 12 s se queda el lienzo plano, que ya funcionaba
     const tope = setTimeout(() => vivoAqui && !mundo.current?.listo && setPlano(true), 12000);
@@ -34,7 +37,7 @@ export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, sen
     const c = hondo.current, perdido = (e) => { e.preventDefault(); if (vivoAqui) setPlano(true); };
     c?.addEventListener("webglcontextlost", perdido);
     return () => { vivoAqui = false; clearTimeout(tope); setListo(false); c?.removeEventListener("webglcontextlost", perdido); mundo.current?.destruir(); mundo.current = null; };
-  }, [quieto]);
+  }, [quieto, pide]);
   React.useEffect(() => { if (plano) (mundo.current?.destruir(), (mundo.current = null)); }, [plano]);
 
   // el paisaje llega hasta los bordes: pasa por debajo de la cabecera y de los mandos
@@ -66,6 +69,7 @@ export function Escena({ modelo, mia, suena, audioMio, grabando, vivo, tono, sen
     const pinta = (ahora) => {
       raf = 0;
       if (parado) return;
+      if (!ahora_.current.mapa) tapado.current = 0; else if (!tapado.current) tapado.current = ahora; else if (ahora - tapado.current > 700 && (!mundo.current || mundo.current.listo)) return void ((antes = ahora), (raf = requestAnimationFrame(cuadro)));
       // mientras se graba manda el micrófono: si el equipo va justo, se pinta un tercio
       if (grabando && mundo.current?.lento > 24 && ahora - antes < 60 + mundo.current.lento * 2.5) return void (raf = requestAnimationFrame(cuadro));
       const real = ahora - antes, dt = Math.min(0.1, real / 1000), e = ahora_.current;

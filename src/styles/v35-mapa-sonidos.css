@@ -1,65 +1,78 @@
-/* El mapa de los sonidos: islas flotantes sobre el mar de nubes, una por parte de la boca. Arte: scripts/valle-arte/islas.py */
-.mp35-hoja { --oro: #f2c14e; --noche: #0c2f30; }
-.mp35-hoja .m3-hoja__panel.m3-hoja__panel { inset: 0; left: 0; right: 0; width: auto; max-width: none; height: 100%; max-height: none; margin: 0; border-radius: 0; padding: 0; color: #fff6e4; background: linear-gradient(rgba(9, 36, 40, .5), rgba(9, 36, 40, .06) 30%, rgba(9, 40, 44, .2) 60%, rgba(8, 34, 38, .72)), url(/theme/valle/fondo.webp) center 20% / cover, linear-gradient(#5d8286, #e2bb98 45%, #7fa0a4 75%, #1c4a4c); }
+/* El mapa de los sonidos: el valle al atardecer, una montaña por sonido (valle/cumbres.js). Arte: scripts/valle-arte/ocaso.cjs */
+.mp35-hoja { --oro: #ffcf6a; }
+.mp35-hoja .m3-hoja__panel.m3-hoja__panel { inset: 0; left: 0; right: 0; width: auto; max-width: none; height: 100%; max-height: none; margin: 0; border-radius: 0; padding: 0; color: #fff6e4; background: url(/theme/valle/ocaso.webp) center / cover, linear-gradient(#2a1458, #8a2c6c 22%, #e8566a 38%, #8c3f80 52%, #6c2f74); }
 .mp35-hoja .m3-hoja__asa { display: none; }
 .mp35-hoja .m3-hoja__cuerpo { height: 100%; max-height: none; padding: 0; overflow: hidden; }
-.mp35 { position: relative; container-type: size; display: flex; flex-direction: column; height: 100%; color: #fff6e4; }
-/* con el valle en 3D detrás, el mapa flota sobre el fondo vivo */
-body:has(.ve35-mundo.is-listo) .mp35-hoja .m3-hoja__panel.m3-hoja__panel { background: linear-gradient(rgba(9, 36, 40, .42), rgba(9, 36, 40, .04) 30%, rgba(9, 40, 44, .10) 70%, rgba(12, 52, 56, .5)); }
 .mp35-hoja .m3-hoja__velo { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .ve35.en-mapa .ve35-mesa { display: none; }
 .ve35.en-mapa .ve35-valle > :not(.ve35-mundo) { visibility: hidden; }
-/* nubes que pasan por delante y por detrás */
-.mp35::before, .mp35::after { content: ""; position: absolute; left: -60%; width: 220%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 240, 220, .75), transparent) 0 60% / 34% 60% repeat-x, radial-gradient(closest-side, rgba(255, 246, 232, .6), transparent) 16% 100% / 24% 80% repeat-x; animation: mp35-nubes 90s linear infinite; }
-.mp35::before { top: 38%; height: 26%; opacity: .55; } .mp35::after { bottom: -9%; height: 24%; opacity: .7; animation-duration: 60s; animation-direction: reverse; }
-@keyframes mp35-nubes { to { transform: translate3d(15.4%, 0, 0); } }
-.mp35 .vz34-pr-tablero__cab { position: relative; z-index: 3; flex: none; display: flex; flex-direction: row; align-items: center; gap: 12px; margin: 0; padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px; background: linear-gradient(#0c2f30, #123c3c); border-bottom: 2px solid #c8961e; box-shadow: 0 6px 24px rgba(4, 20, 22, .4); }
-.mp35-volver { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #fff6e4; background: rgba(255, 255, 255, .13); }
-.mp35-titulo { flex: 1; font: 700 22px/1.15 var(--titulo, "Cinzel", serif); color: var(--oro); } .mp35-titulo span { font-family: inherit; font-size: 17px; color: #fff6e4; }
-.mp35 .vz34-pr-filtro { flex: none; background: rgba(255, 255, 255, .12); } .mp35 .vz34-pr-filtro button { min-height: 44px; color: #fff6e4; } .mp35 .vz34-pr-filtro button[aria-checked="true"] { color: #2c1c08; background: #ffd466; } .mp35 .vz34-pr-filtro small { font-size: 13px; color: inherit; }
+.mp35 { position: relative; container-type: size; display: flex; flex-direction: column; height: 100%; color: #fff6e4; }
+/* paisaje animado (valle/paisaje.js); hasta que llega se ve su foto */
+.mp35-paisaje { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; pointer-events: none; } .mp35-paisaje canvas { display: block; width: 100%; height: 100%; } .mp35-paisaje.is-vivo { opacity: 1; }
+/* color de cada parte de la boca */
+.mp35 [data-sala] { --c: #d8202a; --c2: #8c0412; } .mp35 [data-sala="vocales"] { --c: #b86200; --c2: #7c3a00; } .mp35 [data-sala="bambu"] { --c: #0d8450; --c2: #03462c; } .mp35 [data-sala="trueno"] { --c: #cc4a0c; --c2: #832204; } .mp35 [data-sala="campana"] { --c: #0c7f8a; --c2: #024252; } .mp35 [data-sala="montana"] { --c: #2a5cd4; --c2: #0f2688; } .mp35 [data-sala="linterna"] { --c: #8a3cd0; --c2: #451088; }
+
+.mp35 .vz34-pr-tablero__cab { position: relative; z-index: 3; flex: none; display: flex; flex-direction: row; align-items: center; gap: 12px; margin: 0; padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 8px; background: linear-gradient(rgba(30, 12, 68, .92), rgba(52, 18, 84, .78)); }
+.mp35-volver { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 700; color: #fff6e4; background: rgba(255, 255, 255, .15); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+.mp35-titulo { flex: 1; min-width: 0; } .mp35-titulo h2 { font: 700 22px/1.15 var(--titulo, "Cinzel", serif); color: var(--oro); } .mp35-titulo h2 span { font-family: inherit; font-size: 17px; color: #fff6e4; } .mp35-titulo p { margin-top: 2px; font-size: 14px; line-height: 1.25; color: #f6dcea; }
+.mp35 .vz34-pr-filtro { flex: none; background: rgba(255, 255, 255, .15); } .mp35 .vz34-pr-filtro button { min-height: 44px; color: #fff6e4; } .mp35 .vz34-pr-filtro button[aria-checked="true"] { color: #2c1c08; background: #ffd466; } .mp35 .vz34-pr-filtro small { font-size: 13px; color: inherit; }
 .mp35 .vz34-pr-buscar { flex: 0 1 270px; min-width: 0; background: #fffaf0; color: #3b2416; }
-.mp35-islas { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 14px 20px 26px; scrollbar-width: thin; scrollbar-color: #c8961e transparent; }
-.mp35-islas > div { column-count: 4; column-gap: 16px; }
-/* cada isla es una losa de laca con su color; el objeto flota y asoma por arriba */
-.mp35-isla { --c: #b5122a; --c2: #7d0a1c; break-inside: avoid; margin-bottom: 14px; padding: 8px 12px 14px; border-radius: 20px; background: linear-gradient(rgba(12, 47, 48, .9), rgba(7, 31, 34, .94)); box-shadow: inset 0 0 0 1.5px rgba(232, 184, 82, .6), inset 0 0 0 4px rgba(6, 26, 28, .7), 0 14px 26px rgba(6, 28, 32, .4); animation: mp35-sale .7s cubic-bezier(.2, .9, .25, 1.08) both; animation-delay: calc(var(--n) * 55ms); }
-.mp35-isla.is-aqui { box-shadow: inset 0 0 0 2px #ffd466, inset 0 0 0 5px rgba(6, 26, 28, .7), 0 0 26px rgba(255, 206, 100, .5); }
-.mp35-isla[data-sala="vocales"] { --c: #b86a08; --c2: #7a4300; } .mp35-isla[data-sala="bambu"] { --c: #26834f; --c2: #0f4f2c; } .mp35-isla[data-sala="trueno"] { --c: #b8431a; --c2: #77260a; } .mp35-isla[data-sala="campana"] { --c: #167f7c; --c2: #0a4b4c; } .mp35-isla[data-sala="montana"] { --c: #2f69ad; --c2: #17406f; } .mp35-isla[data-sala="linterna"] { --c: #8447ad; --c2: #502472; }
-@keyframes mp35-sale { from { opacity: 0; transform: translate3d(0, 60px, 0) scale(.94); } }
-.mp35-isla header { display: flex; align-items: center; gap: 10px; min-height: 74px; }
-.mp35-isla h3 { flex: 1; font-size: 18px; font-weight: 700; line-height: 1.2; color: #ffe3a0; } .mp35-isla h3 span { display: block; font-size: 15px; font-weight: 500; color: #e6efe6; }
-.mp35-isla header p { font-size: 14px; color: #d5e4dc; } .mp35-isla header p b { font-size: 18px; color: #ffd466; }
-.mp35-vista { position: relative; flex: none; width: 82px; aspect-ratio: 1; margin: -4px 0 -4px -4px; animation: mp35-flota calc(6s + var(--n) * .55s) ease-in-out infinite alternate; animation-delay: calc(var(--n) * -1.3s); }
-@keyframes mp35-flota { from { transform: translate3d(0, -3px, 0) rotate(-1deg); } to { transform: translate3d(0, 4px, 0) rotate(1deg); } }
-.mp35-vista > img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 16px rgba(12, 40, 44, .38)); transition: transform .45s cubic-bezier(.2, .9, .3, 1.2), filter .3s; }
-/* sol detrás de la isla: crece con las sílabas dominadas */
-.mp35-vista::before { content: ""; position: absolute; inset: -12% -12% 4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 222, 130, .95), rgba(255, 196, 90, .35) 55%, transparent); opacity: calc(var(--luz) * .9); }
-.mp35-isla.is-aqui .mp35-vista::before { opacity: max(.55, calc(var(--luz) * .9)); }
-.mp35-isla:is(:hover, :focus-within) .mp35-vista > img { transform: translateY(-8px) scale(1.06); filter: drop-shadow(0 26px 20px rgba(12, 40, 44, .42)) brightness(1.08); }
-.mp35-mono { position: absolute; left: 3%; top: 20%; width: 30%; animation: mp35-salta 2.6s ease-in-out infinite; } .mp35-mono img { width: 100%; filter: drop-shadow(0 6px 5px rgba(20, 20, 20, .4)); }
-@keyframes mp35-salta { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-14px) rotate(-5deg); } 88% { transform: translateY(2px) scaleY(.96); } }
-.mp35-piedras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 7px; margin-top: 6px; }
-/* piedra pulida del color de su isla, con canto de oro */
-.mp35-piedra { position: relative; min-width: 0; height: 46px; padding: 0 0 3px; border-radius: 12px; color: #fff; background: linear-gradient(160deg, rgba(255, 255, 255, .28), transparent 45%), linear-gradient(var(--c), var(--c2)); box-shadow: inset 0 0 0 1.5px rgba(255, 222, 150, .55), 0 4px 0 rgba(3, 18, 20, .75); transition: transform .14s, filter .14s; }
-.mp35-piedra b { font: 700 22px/1 "Source Serif 4", serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+
+/* partes de la boca: resaltan sus montañas */
+.mp35-zonas { position: relative; z-index: 3; flex: none; display: flex; justify-content: safe center; gap: 7px; padding: 4px 16px 9px; overflow: auto hidden; scrollbar-width: none; background: linear-gradient(rgba(52, 18, 84, .78), rgba(70, 22, 92, .5)); box-shadow: 0 1px 0 rgba(255, 207, 106, .55); }
+.mp35-zonas button { flex: none; display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 5px 13px 5px 9px; border-radius: 14px; text-align: left; font-size: 14px; font-weight: 700; line-height: 1.2; color: #fff6e4; background: rgba(28, 10, 60, .62); box-shadow: inset 0 0 0 1px rgba(255, 220, 190, .28); transition: background-color .18s, box-shadow .18s; }
+.mp35-zonas i { flex: none; width: 15px; height: 30px; border-radius: 6px; background: linear-gradient(var(--c), var(--c2)); box-shadow: 0 0 0 1.5px var(--oro); }
+.mp35-zonas small { display: block; font-size: 13px; font-weight: 500; color: #f3d9e6; } .mp35-zonas small b { margin-left: 3px; color: var(--oro); }
+.mp35-zonas button[aria-pressed="true"] { background: linear-gradient(var(--c), var(--c2)); box-shadow: inset 0 0 0 2px var(--oro); } .mp35-zonas button[aria-pressed="true"] small { color: #fff; }
+
+.mp35-islas { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffcf6a transparent; }
+.mp35-valle { --u: 30px; position: relative; overflow: clip; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: minmax(222px, 1fr); min-height: 100%; padding: 12px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+.mp35-lienzo { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .mp35-lienzo canvas { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .35s; } .is-3d .mp35-lienzo canvas { opacity: 1; }
+.mp35-cima { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding-bottom: 12px; } .mp35-cima.is-ancha { grid-column: span 2; }
+.mp35-letra { position: relative; flex: 1; width: 100%; max-width: calc(var(--u) * 6); min-height: 0; border-radius: 20px; -webkit-tap-highlight-color: transparent; }
+/* montañas ya dibujadas: mientras llega el 3D, o si no hay */
+.mp35-letra::before { content: ""; position: absolute; left: 50%; top: calc(100% - var(--u) * 4.95); width: calc(var(--u) * 9); height: calc(var(--u) * 13); margin-left: calc(var(--u) * -4.5); pointer-events: none; background: url(/theme/valle/cima-0.webp) center / 100% 100%; opacity: 0; transition: opacity .4s; }
+.mp35-letra[data-foto="1"]::before { background-image: url(/theme/valle/cima-1.webp); } .mp35-letra[data-foto="2"]::before { background-image: url(/theme/valle/cima-2.webp); } .mp35-letra[data-foto="3"]::before { background-image: url(/theme/valle/cima-3.webp); }
+.is-foto .mp35-letra::before { opacity: 1; }
+.mp35-letra > b { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * .5); font: 900 calc(var(--u) * 2.9)/.9 "Unbounded", sans-serif; letter-spacing: -.04em; color: var(--c); -webkit-text-stroke: calc(var(--u) * .09) #ffcf6a; paint-order: stroke fill; filter: drop-shadow(0 calc(var(--u) * .12) 0 #a8560c); opacity: 0; transition: opacity .3s; } .is-foto .mp35-letra > b { opacity: 1; }
+.mp35-piedras > i { position: absolute; z-index: 3; left: -9px; top: -11px; pointer-events: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; font-style: normal; font-weight: 700; color: #fff; background: #b5122a; box-shadow: 0 0 0 1.5px #ffe0a0, 0 3px 6px rgba(40, 6, 40, .5); }
+.mp35-mono { position: absolute; left: calc(50% - var(--u) * 2.15); bottom: calc(var(--u) * .32); width: calc(var(--u) * 1.35); animation: mp35-salta 2.6s ease-in-out infinite; } .mp35-mono img { width: 100%; filter: drop-shadow(0 4px 4px rgba(40, 10, 40, .5)); }
+@keyframes mp35-salta { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-12px) rotate(-5deg); } 88% { transform: translateY(2px) scaleY(.96); } }
+
+/* fichas de laca con canto de oro, apoyadas en la roca */
+.mp35-piedras { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; width: 156px; }
+.is-ancha .mp35-piedras { width: 208px; }
+.mp35-piedra { position: relative; flex: none; width: 46px; height: 44px; padding: 0 0 2px; border-radius: 11px; color: #fff; background: radial-gradient(90% 60% at 50% 0, rgba(255, 255, 255, .34), transparent 70%), linear-gradient(var(--c), var(--c2)); box-shadow: inset 0 0 0 1.5px #ffcf6a, 0 4px 0 #a45a10, 0 8px 12px rgba(44, 8, 44, .5); transition: transform .14s, filter .14s; }
+.mp35-piedra b { font: 700 21px/1 "Source Serif 4", serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
 .mp35-piedra.is-oida::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 3px; margin-left: -8px; border-radius: 3px; background: #ffd466; }
-.mp35-piedra i { position: absolute; right: -4px; top: -7px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 13px; font-style: normal; font-weight: 700; color: #fff; background: #b5122a; box-shadow: 0 0 0 1.5px #ffe0a0; }
-.mp35-piedra:hover { transform: translateY(-3px); filter: brightness(1.18); } .mp35-piedra:active { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px rgba(240, 196, 98, .75), 0 1px 0 #071f21; }
-.mp35-piedra:focus-visible, .mp35-volver:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.mp35-piedra.is-hecha { color: #3a2204; background: linear-gradient(160deg, #fff0b8, #f0b93f 45%, #b97c18); } .mp35-piedra.is-hecha b { text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
-.mp35-piedra[aria-current] { color: #fff; background: linear-gradient(160deg, #ef4a55, #b80f27 50%, #7d0a1c); box-shadow: inset 0 0 0 2px #ffd466, 0 4px 0 #3e0610, 0 0 18px rgba(255, 190, 90, .7); }
-.mp35-piedra.is-apagada { opacity: .34; }
-.mp35 .vz34-pr-halladas { position: relative; z-index: 1; flex: 1; align-content: start; max-height: none; padding: 20px; overflow: hidden auto; } .mp35 .vz34-pr-halladas button { min-height: 66px; color: #fff6e4; background: rgba(9, 40, 43, .92); box-shadow: inset 0 0 0 1.5px rgba(232, 184, 82, .6); } .mp35 .vz34-pr-halladas :is(b, small) { color: inherit; }
-.mp35 .vz34-pr-nada { position: relative; z-index: 1; margin: 30px auto; padding: 14px 18px; border-radius: 14px; font-size: 16px; color: #fff6e4; background: rgba(9, 40, 43, .92); }
-.mp35-piedra.is-primera { grid-column-start: 1; }
-@container (min-width: 1081px) { .mp35-isla:is([data-sala="bambu"], [data-sala="trueno"], [data-sala="montana"]) { break-before: column; } .mp35-isla header { min-height: 88px; } .mp35-vista { width: 100px; } .mp35-islas { display: grid; align-content: safe center; } }
-@container (max-width: 1080px) { .mp35-islas { padding-inline: 14px; } .mp35-islas > div { column-count: 3; column-gap: 12px; } }
-@container (max-width: 900px) { .mp35-islas > div { column-count: 2; } .mp35 .vz34-pr-tablero__cab { flex-wrap: wrap; } .mp35-titulo { flex: 1 1 50%; } .mp35 .vz34-pr-buscar { flex: 1 1 200px; } }
-@container (max-width: 600px) {
-  .mp35 .vz34-pr-tablero__cab { gap: 8px; padding-inline: 12px; } .mp35-volver { min-width: 46px; padding: 0 12px; } .mp35-volver > span { display: none; }
-  .mp35-titulo { font-size: 18px; } .mp35-titulo span { font-size: 15px; white-space: nowrap; } .mp35 .vz34-pr-filtro button { padding: 0 9px; font-size: 14px; } .mp35 .vz34-pr-filtro small { display: none; } .mp35 .vz34-pr-buscar { flex: 1 1 120px; }
-  .mp35-islas > div { column-count: 1; } .mp35-islas { padding: 10px 10px calc(22px + env(safe-area-inset-bottom, 0px)); }
+.mp35-piedra:active { transform: translateY(3px); }
+.mp35 :is(.mp35-piedra, .mp35-volver, .mp35-letra, .mp35-zonas button):focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .mp35 .mp35-letra:focus-visible { outline-offset: -4px; } .mp35 .mp35-zonas button:focus-visible { outline-offset: -3px; }
+.mp35-piedra.is-hecha { color: #3a2204; background: linear-gradient(160deg, #fff0b8, #f0b93f 45%, #d08f24); box-shadow: inset 0 0 0 1.5px #fff3c4, 0 4px 0 #7c4c0a, 0 0 16px rgba(255, 206, 100, .8); } .mp35-piedra.is-hecha b { text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+.mp35-piedra[aria-current] { box-shadow: inset 0 0 0 2.5px #fff3c4, 0 4px 0 #a45a10, 0 0 20px 4px rgba(255, 214, 110, .85); }
+.mp35-piedra.is-suena { color: #3a2204; background: linear-gradient(#fffbe6, #ffd466); box-shadow: inset 0 0 0 2px #fff, 0 4px 0 #a45a10, 0 0 30px 8px rgba(255, 224, 130, .95); transform: translateY(-9px) scale(1.16); z-index: 2; } .mp35-piedra.is-suena b { text-shadow: none; }
+.mp35-cima.is-apagada :is(.mp35-piedra, .mp35-mono, .mp35-piedras > i) { opacity: .5; } .is-foto .is-apagada .mp35-letra { opacity: .38; }
+
+.mp35 .vz34-pr-halladas { position: relative; z-index: 1; flex: 1; align-content: start; max-height: none; padding: 20px; overflow: hidden auto; } .mp35 .vz34-pr-halladas button { min-height: 66px; color: #fff6e4; background: rgba(44, 14, 78, .92); box-shadow: inset 0 0 0 1.5px rgba(255, 207, 106, .7); } .mp35 .vz34-pr-halladas :is(b, small) { color: inherit; }
+.mp35 .vz34-pr-nada { position: relative; z-index: 1; margin: 30px auto; padding: 14px 18px; border-radius: 14px; font-size: 16px; color: #fff6e4; background: rgba(44, 14, 78, .92); }
+
+/* 24 huecos (la J ocupa dos): 8, 6, 4 o 2 columnas siempre cuadran */
+@container (min-width: 1500px) and (min-height: 860px) { .mp35-piedras { width: 192px; } .is-ancha .mp35-piedras { width: 256px; } .mp35-piedra { width: 58px; height: 54px; } .mp35-piedra b { font-size: 26px; } }
+@container (max-width: 1239px) { .mp35-valle { grid-template-columns: repeat(6, minmax(0, 1fr)); } .mp35-zonas { justify-content: flex-start; } }
+@container (max-width: 980px) { .mp35-valle { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(236px, 1fr); } .mp35 .vz34-pr-tablero__cab { flex-wrap: wrap; } .mp35-titulo { flex: 1 1 50%; } .mp35 .vz34-pr-buscar { flex: 1 1 200px; } }
+@container (max-width: 980px) and (max-height: 520px) { .mp35 .vz34-pr-tablero__cab { flex-wrap: nowrap; padding-bottom: 6px; } .mp35-titulo { flex: 1 1 0; } .mp35-titulo h2 { font-size: 18px; } .mp35-titulo :is(p, h2 span) { display: none; } .mp35 .vz34-pr-buscar { flex: 0 1 200px; } .mp35-zonas { display: none; } }
+@container (max-width: 640px) {
+  .mp35-valle { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 250px; padding-inline: 4px; }
+  .mp35 .vz34-pr-tablero__cab { gap: 8px; padding-inline: 12px; } .mp35-volver { min-width: 46px; padding: 0 12px; } .mp35-volver > span { display: none; } .mp35-zonas { padding-inline: 12px; }
+  .mp35-titulo h2 { font-size: 18px; } .mp35-titulo h2 span { font-size: 15px; white-space: nowrap; } .mp35-titulo p { font-size: 13px; } .mp35 .vz34-pr-filtro button { padding: 0 9px; font-size: 14px; } .mp35 .vz34-pr-filtro small { display: none; } .mp35 .vz34-pr-buscar { flex: 1 1 120px; }
 }
-@media (prefers-reduced-motion: reduce) { .mp35::before, .mp35::after, .mp35-isla, .mp35-vista, .mp35-mono { animation: none; } .mp35-piedra, .mp35-vista > img { transition: none; } }
+@media (orientation: portrait) { .mp35-hoja .m3-hoja__panel.m3-hoja__panel { background-image: url(/theme/valle/ocaso-movil.webp), linear-gradient(#2a1458, #8a2c6c 22%, #e8566a 38%, #8c3f80 52%, #6c2f74); } }
+@media (prefers-reduced-motion: no-preference) { .mp35-piedra { animation: mp35-brota .5s cubic-bezier(.2, .9, .3, 1.5) both; animation-delay: calc(var(--n) * 28ms + var(--i) * 40ms + 200ms); } @keyframes mp35-brota { from { opacity: 0; transform: translateY(18px) scale(.4); } } }
+@media (prefers-reduced-motion: reduce) { .mp35-mono { animation: none; } .mp35-piedra { transition: none; } }
+@media (hover: hover) { .mp35-piedra:hover { transform: translateY(-4px) scale(1.1); filter: brightness(1.15); z-index: 2; } }
+.mp35-vuelo, .mp35-aro { position: fixed; z-index: 400; pointer-events: none; }
+.mp35-vuelo { display: grid; place-items: center; border-radius: 14px; color: #fff; background: radial-gradient(90% 60% at 50% 0, rgba(255, 255, 255, .5), transparent 70%), linear-gradient(var(--c, #b5122a), var(--c2, #7d0a1c)); box-shadow: 0 0 0 1.5px #ffd466, 0 0 26px 6px rgba(255, 214, 120, .85); } .mp35-vuelo b { font: 700 24px/1 "Source Serif 4", serif; } .mp35-vuelo i { display: none; }
+.mp35-aro { border-radius: 14px; border: 2px solid #ffe09a; }
+
 
 /* «Más palabras»: tablillas de laca sobre el mismo valle */
 .ve35-hoja { --papel: #0d3536; --tinta: #fff6e4; --tinta-2: #cfe0d6; --laca: #ffd98a; --viva: #f2c14e; --jade: #9fe0b8; }
@@ -78,22 +91,3 @@ body:has(.ve35-mundo.is-listo) .mp35-hoja .m3-hoja__panel.m3-hoja__panel { backg
 .ve35-hoja .vz34-pr-lista li:not(.is-abierta) .is-extra:not(.is-fav) { display: none; }
 .ve35-hoja .vz34-pr-botones .is-decir { color: #fff6e4; background: linear-gradient(#c8102e, #8f0c21); box-shadow: 0 3px 8px rgba(2, 16, 18, .4); }
 .ve35-hoja .vz34-pr-botones button { margin: 0 2px; }
-@container (min-width: 1081px) and (min-height: 880px) { .mp35-piedra { height: 58px; } .mp35-piedra b { font-size: 26px; } }
-
-/* espectáculo: piedras que brotan en cascada, luz del color de la isla y destello que las recorre */
-@media (prefers-reduced-motion: no-preference) {
-  .mp35-piedra { animation: mp35-brota .5s cubic-bezier(.2, .9, .3, 1.5) both; animation-delay: calc(var(--n) * 55ms + var(--i) * 32ms + 160ms); }
-  @keyframes mp35-brota { from { opacity: 0; transform: translateY(16px) scale(.4) rotate(-9deg); } }
-  .mp35-piedras { position: relative; overflow: clip; overflow-clip-margin: 14px; }
-  .mp35-piedras::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; pointer-events: none; background: linear-gradient(105deg, transparent 20%, rgba(255, 246, 220, .38) 50%, transparent 80%); transform: translateX(-120%); animation: mp35-destello 9s calc(1.6s + var(--n) * .7s) ease-in-out infinite; }
-  @keyframes mp35-destello { 0% { transform: translateX(-120%); } 16%, 100% { transform: translateX(420%); } }
-  .mp35-isla { transition: transform .35s cubic-bezier(.2, .9, .3, 1.2); }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .mp35-isla:hover { translate: 0 -5px; } .mp35-isla:hover .mp35-vista > img { transform: translateY(-10px) scale(1.28); } .mp35-piedra:hover { scale: 1.14; z-index: 2; box-shadow: inset 0 0 0 2px #ffe9b0, 0 6px 0 rgba(3, 18, 20, .75), 0 0 24px 4px var(--c); } }
-.mp35-isla { background: radial-gradient(120px 90px at 52px 40px, color-mix(in srgb, var(--c) 75%, #ffd98a), transparent 72%), linear-gradient(rgba(12, 47, 48, .9), rgba(7, 31, 34, .94)); }
-.mp35-piedra { background: radial-gradient(90% 60% at 50% 0, rgba(255, 255, 255, .42), transparent 70%), linear-gradient(var(--c), var(--c2)); box-shadow: inset 0 0 0 1.5px rgba(255, 222, 150, .6), inset 0 -7px 10px -4px rgba(0, 0, 0, .4), 0 5px 0 rgba(3, 18, 20, .78), 0 8px 12px rgba(2, 16, 18, .4); }
-.mp35-piedra.is-hecha { background: linear-gradient(160deg, #fff0b8, #f0b93f 45%, #b97c18); box-shadow: inset 0 0 0 1.5px #fff3c4, 0 5px 0 #6b430a, 0 0 18px rgba(255, 206, 100, .75); }
-.mp35-piedra[aria-current] { background: linear-gradient(160deg, #ef4a55, #b80f27 50%, #7d0a1c); }
-.mp35-vuelo, .mp35-aro { position: fixed; z-index: 400; pointer-events: none; }
-.mp35-vuelo { display: grid; place-items: center; border-radius: 14px; color: #fff; background: radial-gradient(90% 60% at 50% 0, rgba(255, 255, 255, .5), transparent 70%), linear-gradient(var(--c, #b5122a), var(--c2, #7d0a1c)); box-shadow: 0 0 0 1.5px #ffd466, 0 0 26px 6px rgba(255, 214, 120, .85); } .mp35-vuelo b { font: 700 24px/1 "Source Serif 4", serif; } .mp35-vuelo i { display: none; }
-.mp35-aro { border-radius: 14px; border: 2px solid #ffe09a; }
