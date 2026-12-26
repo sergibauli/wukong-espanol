@@ -1,0 +1,28 @@
+/* v41 · Elegir varias unidades para una partida (opción `variasUnidades` de ElegirUnidadJuego; de momento solo el Viaje) */
+.jp34-mezclar { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin: -6px 0; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: #ffe9b0; font: 700 15px/1.2 "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; cursor: pointer; }
+.jp34-mezclar i { margin-left: 4px; font-style: normal; font-weight: 500; color: #f1dcb0; }
+.jp34-mezclar:hover { background: rgba(255, 233, 176, 0.1); }
+.jp34-mezclar:active { background: rgba(255, 233, 176, 0.18); }
+.jp34-unidad__sello.es-mezcla { box-shadow: inset 0 0 0 2px rgba(255, 224, 138, 0.55), 4px -4px 0 -1px #f6e6c2, 4px -4px 0 0 #8f0c21; }
+
+.jp34-fila[role="checkbox"][aria-checked="true"] { background: #fff; box-shadow: inset 0 0 0 2px #8f0c21; }
+.jp34-hoja li + li:has([aria-checked="true"]) { margin-top: 4px; }
+.jp34-fila[role="checkbox"] { scroll-margin: 190px 0 120px; } /* que ni la cabecera ni el pie tapen la fila enfocada */
+.jp34-fila__casilla { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: #fff4d2; box-shadow: inset 0 0 0 2px #7a4a22; }
+[aria-checked="true"] > .jp34-fila__casilla { background: #8f0c21; box-shadow: none; }
+.jp34-hoja__pie { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 8px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: #fbf1dc; box-shadow: 0 -1px 0 rgba(143, 12, 33, 0.14); }
+.jp34-hoja__pie p { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; color: #3b2416; }
+.jp34-hoja__pie p span { margin-left: 8px; font-weight: 600; color: #8f0c21; }
+.jp34-hoja__pie > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+.jp34-hoja__pie button { min-height: 50px; padding: 0 16px; border: 0; border-radius: 14px; font: 800 16px/1.2 "Plus Jakarta Sans", "PingFang SC", "Noto Sans SC", sans-serif; cursor: pointer; }
+.jp34-hoja__pie button i { font-style: normal; font-weight: 600; }
+.jp34-hoja__quitar { color: #8f0c21; background: rgba(143, 12, 33, 0.08); }
+.jp34-hoja__listo { color: #4a0712; background: linear-gradient(180deg, #ffeaa6, #f2c14e 48%, #dba329); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 3px 0 #8a5a0c; }
+.jp34-hoja__listo:active { transform: translateY(2px); }
+.jp34-hoja__pie button:disabled { cursor: not-allowed; color: #5a3a20; background: #ead9b2; box-shadow: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .jp34-ante__datos:has(.jp34-mezclar) { gap: 4px; }
+  .jp34-mezclar { margin: -4px 0; }
+  .jp34-hoja__pie { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 6px; }
+  .jp34-hoja__pie button { min-height: 44px; }
+}

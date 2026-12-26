@@ -1,10 +1,11 @@
 // v34 · Viaje del Rey Mono · lo que se lee: la pregunta, el turno del Rey Mono y el final con las palabras que repasar.
 import { HEROES, imagen } from "./personajes.js";
 import * as React from "react";
-import { CheckIcon, PointerIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
+import { BookOpenIcon, CheckIcon, LightbulbIcon, PointerIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
 import { speak } from "../../../components/lesson/fx.js";
 import { sinAcentos } from "../jbComun.jsx";
 import { BotonPartida } from "../tablero/MarcoPartida.jsx";
+import { useAjuste } from "./ajuste.js";
 import { META, ETIQUETA } from "../viajeLogica.js";
 
 const MOTIVO = {
@@ -12,10 +13,12 @@ const MOTIVO = {
   pozo: ["Acierta para salir del pozo", "答对才能出井"],
   linterna: ["Acierta otra y tiras otra vez", "再答对一题就再掷一次"],
   laberinto: ["Acierta para encontrar la salida", "答对才能找到出口"],
+  reto: ["Reto: acierta para ganar", "挑战：答对才能赢"],
+  espejo: ["Acierta para usar el espejo", "答对才能使用宝镜"],
 };
 const ESTRELLAS = [[7, 14], [18, 40], [30, 9], [71, 12], [86, 33], [94, 10], [5, 66], [95, 62], [50, 52], [38, 80], [64, 88]];
 const CLAVE = new Set(["elegir", "vf", "completar", "frase"]); // en estas la pregunta de verdad (o media) va en la línea china
-const FALLO = { tirar: ["Pasa el turno", "换人"], pozo: ["Sigues en el pozo", "还在井里"], linterna: ["Seguir", "继续"], laberinto: ["Seguir", "继续"] };
+const FALLO = { tirar: ["Pasa el turno", "换人"], pozo: ["Sigues en el pozo", "还在井里"], linterna: ["Seguir", "继续"], laberinto: ["Seguir", "继续"], reto: ["Seguir", "继续"], espejo: ["Seguir", "继续"] };
 
 /** La pregunta, con lo importante en oro: la palabra entre «» y el hueco, que al responder se llena con la respuesta correcta. */
 function Enunciado({ texto, correcta, hecha }) {
@@ -23,18 +26,20 @@ function Enunciado({ texto, correcta, hecha }) {
   return texto.split(/(«[^»]+»|_{2,})/).map((t, i) => (/^_{2,}$/.test(t) ? <span key={i} className={`vj-hueco${hecha && uno ? " es-lleno" : ""}`} lang="es">{hecha && uno ? correcta : "\u00a0"}</span> : /^«/.test(t) ? <em key={i}>{t}</em> : <React.Fragment key={i}>{t}</React.Fragment>));
 }
 
-export function Pregunta({ q, varios, onResponder, onSeguir, onTirar }) {
-  const { p, jugador, motivo, elegida, ok } = q, hecha = elegida != null, m = MOTIVO[motivo], titulo = React.useRef(null);
-  const cortas = p.opciones.every((o) => o.length <= 14);
+export function Pregunta({ q, varios, onResponder, onSeguir, onTirar, onPista }) {
+  const { p, jugador, motivo, elegida, ok, vuelta, quitadas } = q, hecha = elegida != null, m = MOTIVO[motivo], titulo = React.useRef(null);
+  const cortas = p.opciones.every((o) => o.length <= 14), caja = React.useRef(null);
+  useAjuste(caja, !hecha && cortas, `${hecha}${!!onTirar}`);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   const opciones = p.opciones.map((o, i) => ({ o, i, bien: sinAcentos(o) === sinAcentos(p.correcta) })).filter((x) => !hecha || x.bien || x.o === elegida);
   return (
     <div className={`vj-rollo es-tablilla${hecha ? (ok ? " es-bien" : " es-mal") : ""}${onTirar ? " es-tirar" : ""}`} onClick={onTirar ? (ev) => { if (!ev.target.closest("button:not(:disabled)")) onTirar(); } : undefined}>
     <span className="vj-fondo" aria-hidden="true">{ESTRELLAS.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.7}s` }} />)}</span>
     <span className="vj-blason" aria-hidden="true"><i /><b key={hecha ? "r" : "p"} translate="no">{hecha ? (ok ? "对" : "错") : p.sello === "错" ? "辨" : p.sello}</b></span>
-    <section className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
+    <section ref={caja} className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
       <p className="vj-q__tipo">
-        <span>{m ? <><b>{m[0]}</b> {m[1]}</> : ETIQUETA[p.tipo]}</span>
+        <span>{m ? <><b>{m[0]}</b> {m[1]}</> : vuelta ? <><b>Esta ya la viste</b> 这题见过</> : ETIQUETA[p.tipo]}</span>
+        {!hecha && p.opciones.length > 2 && (jugador.pistas > 0 || quitadas.length > 0) && <button type="button" className="vj-pista" onClick={onPista} disabled={quitadas.length > 0} aria-label={`Pista del maestro: quita opciones falsas. Te quedan ${jugador.pistas} · 师父提示`}><LightbulbIcon size={18} aria-hidden="true" /> Pista <span lang="zh-CN">提示</span> <b>×{jugador.pistas}</b></button>}
         {varios && <span className="vj-q__quien"><span className={`vj-punto es-${jugador.color}`} />{jugador.nombre}</span>}
       </p>
       <h2 ref={titulo} tabIndex={-1} className={p.es.length > 60 ? "es-largo" : ""}>
@@ -43,9 +48,9 @@ export function Pregunta({ q, varios, onResponder, onSeguir, onTirar }) {
       </h2>
       {p.zh && (!hecha || CLAVE.has(p.tipo)) && <p className={`vj-q__zh${CLAVE.has(p.tipo) && /elige|verdad|cuál/i.test(p.es) ? " es-clave" : ""}`}>{p.zh}</p>}
       {p.escuchar && <button type="button" className="vj-escucha" onClick={() => speak(p.audio, 0.85)}><Volume2Icon size={26} aria-hidden="true" /> Escuchar <span>再听一遍</span></button>}
-      <div className={`vj-q__ops${hecha ? "" : cortas ? " es-dos" : p.opciones.every((o) => o.length <= 30) ? " es-medias" : ""}`}>
+      <div className="vj-q__ops">
         {opciones.map(({ o, i, bien }) => (
-          <button key={o + i} type="button" style={{ "--i": i }} className={`es-gema${i % 4}${hecha ? (bien ? " es-bien" : " es-mal") : ""}`} disabled={hecha} onClick={() => onResponder(o)}>
+          <button key={o + i} type="button" style={{ "--i": i }} className={`es-gema${i % 4}${hecha ? (bien ? " es-bien" : " es-mal") : quitadas.includes(o) ? " es-fuera" : ""}`} disabled={hecha || quitadas.includes(o)} onClick={() => onResponder(o)}>
             <i aria-hidden="true">{hecha ? bien ? <CheckIcon size={20} /> : <XIcon size={20} /> : "ABCD"[i]}</i>
             <span>{o}</span>
           </button>
@@ -79,19 +84,37 @@ export function MonoPiensa({ mono, color }) {
   );
 }
 
-function Palabra({ es, zh }) {
-  return <li><button type="button" onClick={() => speak(es, 0.85)} aria-label={`Escuchar ${es}`}><Volume2Icon size={18} aria-hidden="true" /><span>{es}{zh && <small>{zh}</small>}</span></button></li>;
+function Palabra({ es, zh, oro }) {
+  return <li className={oro ? "es-oro" : undefined}><button type="button" onClick={() => speak(es, 0.85)} aria-label={`Escuchar ${es}`}><Volume2Icon size={18} aria-hidden="true" /><span>{es}{zh && <small>{zh}</small>}</span></button></li>;
 }
 
-export function Final({ f, jugadores, onOtra, onUnidad, onSalir }) {
+const titular = (f) => f.ganaHumano ? [f.contra ? "¡Has llegado al Paraíso del Oeste!" : `¡${f.ganador.nombre} llega al Paraíso del Oeste!`, "到达西天，取得真经！"] : [f.faltaron === 1 ? "Te faltó 1 casilla" : `Te faltaron ${f.faltaron} casillas`, `${HEROES[f.ganador.color]?.zh || "对手"}先到了，你只差${f.faltaron}格！`];
+
+/** Lo primero que se ve al acabar: el ganador en la cima y la fiesta, a pantalla completa. Palabras y resultados, solo si se piden. */
+export function Cumbre({ f, onOtra, onDetalle }) {
+  const titulo = React.useRef(null), [es, zh] = titular(f), n = f.repaso.length || f.pergaminos.length;
+  React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
+  return (
+    <section className={`vj-cumbre${f.ganaHumano ? " es-gana" : ""}`} aria-label="Final · 结束">
+      <h2 ref={titulo} tabIndex={-1}>{es}<span>{zh}</span></h2>
+      <div className="vj-cumbre__pie">
+        <button type="button" className="vj-cumbre__mas" onClick={onDetalle} aria-haspopup="true"><BookOpenIcon size={22} aria-hidden="true" /><span>{f.repaso.length ? "Repasar" : n ? "Mis palabras" : "Resultados"}<i>{f.repaso.length ? "要复习的词" : n ? "我的单词" : "成绩"}</i></span>{n > 0 && <b>{n}</b>}</button>
+        <BotonPartida tono="oro" onClick={onOtra}><RotateCcwIcon size={20} aria-hidden="true" /> <span className="vj-cumbre__otra">{f.ganaHumano ? "Otra subida" : "Revancha"} <i>{f.ganaHumano ? "再来一局" : "再战一局"}</i></span></BotonPartida>
+      </div>
+    </section>
+  );
+}
+
+export function Final({ f, jugadores, onOtra, onUnidad, onSalir, onCerrar }) {
   const titulo = React.useRef(null);
   React.useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
-  const [es, zh] = f.ganaHumano ? [f.contra ? "¡Has llegado al Paraíso del Oeste!" : `¡${f.ganador.nombre} llega al Paraíso del Oeste!`, "到达西天，取得真经！"] : [f.faltaron === 1 ? "Te faltó 1 casilla" : `Te faltaron ${f.faltaron} casillas`, `${HEROES[f.ganador.color]?.zh || "对手"}先到了，你只差${f.faltaron}格！`];
+  const [es, zh] = titular(f);
   return (
     <section className={`vj-final${f.ganaHumano ? " es-gana" : ""}`} aria-label="Final · 结束">
       <div className="vj-final__cabeza">
         <img src={imagen(f.ganador.color, f.ganaHumano ? "trofeo" : "guino")} alt="" />
         <h2 ref={titulo} tabIndex={-1}>{es}<span>{zh}</span></h2>
+        <button type="button" className="vj-final__cerrar" onClick={onCerrar} aria-label="Volver a la cima · 看风景"><XIcon size={24} aria-hidden="true" /></button>
       </div>
       {!f.contra && <ol className="vj-final__podio">{[...jugadores].sort((a, b) => b.pos - a.pos).map((j) => <li key={j.id}><span className={`vj-punto es-${j.color}`} />{j.nombre}<b>{j.pos >= META ? "Templo · 终点" : j.pos}</b></li>)}</ol>}
       <p className="vj-final__datos">

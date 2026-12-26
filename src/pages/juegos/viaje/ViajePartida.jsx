@@ -1,40 +1,42 @@
 // v34 · Viaje del Rey Mono · la partida: turnos y reglas. La escena (montana.js, o plana.js sin WebGL) solo obedece órdenes.
 // Acertar → tirar → avanzar. La palabra acertada viaja en un pergamino y se queda colgada donde cae la ficha.
 import * as React from "react";
-import { HelpCircleIcon, Dice5Icon } from "lucide-react";
+import { HelpCircleIcon, Dice5Icon, MountainIcon } from "lucide-react";
 import { useSound } from "../../../lib/sound.jsx";
 import { speak, stopSpeak } from "../../../components/lesson/fx.js";
 import { addXp } from "../../../lib/gamification.js";
-import { leerNumero, guardarNumero, sinAcentos, tieneChino } from "../jbComun.jsx";
+import { barajar, leerNumero, guardarNumero, sinAcentos, tieneChino } from "../jbComun.jsx";
 import { MarcoPartida, BotonMarco, Dato, HojaPartida } from "../tablero/MarcoPartida.jsx";
-import { META, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
+import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
 import { Cielo } from "./Cielo.jsx";
 import { FICHAS, HEROES, imagen, otroHeroe } from "./personajes.js";
-import { Pregunta, MonoPiensa, Final } from "./PanelViaje.jsx";
+import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
+import { Duelo } from "./Duelo.jsx";
 import { Plana } from "./plana.js";
 import { TableroViaje } from "./TableroPlano.jsx";
 import "../../../styles/v34-juegos-viaje.css";
 
 const PLUS = import.meta.glob("../../../data/plus/*.json", { import: "default" });
 const NUMEROS = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"];
-const LUZ = { nube: "#9fc4ff", puente: "#7fe0a6", linterna: "#ff8a5c", pozo: "#6e95e0", laberinto: "#ffd766", viento: "#b9a8ff", melocoton: "#ffb3c1", pagoda: "#7fe0a6" };
-const MITAD = 20; // aquí se atraviesan las nubes
-const RECTA = 34; // desde aquí se avisa de que falta poco
+const LUZ = { nube: "#9fc4ff", puente: "#7fe0a6", linterna: "#ff8a5c", pozo: "#6e95e0", laberinto: "#ffd766", viento: "#b9a8ff", melocoton: "#ffb3c1", pagoda: "#7fe0a6", reto: "#ff7a5c", hechizo: "#ffd35e", espejo: "#7ff0c8", cofre: "#ffcf5a" };
+const MITAD = 30; // aquí se atraviesan las nubes
+const PISTAS_MAX = 2, VUELVE_A_LAS = 3; // pistas guardadas como mucho · preguntas que pasan hasta que vuelve una fallada
+const RECTA = 54; // desde aquí se avisa de que falta poco
 
 export default function ViajePartida({ contenido, config, alSalir, alCambiarUnidad }) {
   const { playCorrect, playWrong, playWin, playLose, playClick, playSpell } = useSound();
   const sonido = React.useRef({}); sonido.current = { playCorrect, playWrong, playWin, playLose, playClick, playSpell };
   const [grupos, setGrupos] = React.useState(null);
-  const [lista, setLista] = React.useState(false), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false);
+  const [lista, setLista] = React.useState(false), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false), [detalle, setDetalle] = React.useState(false), [mirando, setMirando] = React.useState(false), mirada = React.useRef(null);
   const [, setTick] = React.useState(0), pintar = React.useCallback(() => setTick((t) => t + 1), []);
   const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null), tocable = React.useRef(0);
   const lienzo = React.useRef(null), cielo = React.useRef(null), zona = React.useRef(null), panel = React.useRef(null), via = React.useRef(null), cuenta = React.useRef(null), dado = React.useRef(null), cifra = React.useRef(null);
 
-  // Preguntas: la unidad y su banco «plus»
+  // Preguntas: la unidad (o las unidades elegidas) y su banco «plus»
   React.useEffect(() => {
     let fuera = false;
-    const cargar = PLUS[`../../../data/plus/modulo-${contenido.numero}.json`];
-    (cargar ? cargar().catch(() => null) : Promise.resolve(null)).then((plus) => { if (!fuera) setGrupos(crearPreguntas(contenido, plus)); });
+    const plusDe = (n) => PLUS[`../../../data/plus/modulo-${n}.json`]?.().catch(() => null) ?? null;
+    Promise.all((contenido.unidades || [contenido]).map(async (u) => crearPreguntas(u, await plusDe(u.numero)))).then((g) => { if (!fuera) setGrupos(g); });
     return () => { fuera = true; };
   }, [contenido]);
 
@@ -42,10 +44,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   React.useEffect(() => {
     let fuera = false;
     const alSeguir = (m) => {
-      cielo.current?.style.setProperty("--alt", m.altura.toFixed(3)); cielo.current?.style.setProperty("--giro", (m.giro || 0).toFixed(4)); cielo.current?.style.setProperty("--noche", Math.max(m.noche || 0, m.velo || 0).toFixed(2));
+      cielo.current?.style.setProperty("--alt", (m.altura || 0).toFixed(3)); cielo.current?.style.setProperty("--giro", (m.giro || 0).toFixed(4)); cielo.current?.style.setProperty("--noche", Math.max(m.noche || 0, m.velo || 0).toFixed(2));
       const s = st.current, c = cuenta.current, d = dado.current;
       if (c && s?.paso) { // sobre el pergamino; si ahí no cabe (móvil tumbado), al lado de la ficha
-        const q = m.dondeFicha(s.turno, m.pendiente ? 2.75 + m.pendiente.grande * 0.35 : 2.2), tope = (via.current ? via.current.offsetTop + via.current.offsetHeight : 0) + 44, l = q && q.y < tope && m.dondeFicha(s.turno, 0.7);
+        const q = m.dondeFicha(s.turno, m.pendiente ? m.pendiente.alto + m.pendiente.grande * 0.42 : 2.2), tope = (via.current ? via.current.offsetTop + via.current.offsetHeight : 0) + 44, l = q && q.y < tope && m.dondeFicha(s.turno, 0.7);
         if (q) c.style.transform = l ? `translate(${l.x + Math.max(34, (l.y - q.y) * 0.44)}px, ${l.y}px) translate(0, -50%)` : `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`;
       }
       if (cifra.current && m.pxDado) { const q = m.dondeDado(); cifra.current.style.transform = `translate(${q.x}px, ${q.y - q.px * 0.8}px) translate(-50%, -100%)`; }
@@ -53,7 +55,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     };
     import("./montana.js").then(({ Montana }) => { if (!fuera) escena.current = new Montana(lienzo.current, { alSeguir, alListo: () => !fuera && setLista(true) }); })
       .catch(() => { if (fuera) return; escena.current = new Plana(() => pintar()); setPlana(true); setLista(true); });
-    return () => { fuera = true; partida.current++; stopSpeak(); escena.current?.destruir(); escena.current = null; };
+    return () => { fuera = true; clearTimeout(mirada.current?.t); mirada.current = null; partida.current++; stopSpeak(); escena.current?.destruir(); escena.current = null; };
   }, [pintar]);
 
   // Lo que tapa el panel no cuenta para la cámara: la ficha queda siempre centrada en el hueco libre
@@ -61,7 +63,9 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const z = zona.current?.getBoundingClientRect(), p = panel.current?.getBoundingClientRect(), v = via.current?.getBoundingClientRect();
     if (!z || !escena.current) return;
     const l = { arriba: v ? v.bottom - z.top : 0, abajo: 0, izq: 0, der: 0 };
-    if (p && p.height > 8) { if (p.left - z.left > z.width * 0.3) l.der = z.right - p.left; else l.abajo = z.bottom - p.top; }
+    const g = zona.current.querySelector(".vj-cumbre"); // final: el sitio libre queda entre el título y los botones
+    if (g) { l.arriba = g.querySelector("h2").getBoundingClientRect().bottom - z.top; l.abajo = z.bottom - g.querySelector(".vj-cumbre__pie").getBoundingClientRect().top; }
+    else if (p && p.height > 8) { if (p.left - z.left > z.width * 0.3) l.der = z.right - p.left; else l.abajo = z.bottom - p.top; }
     zona.current.style.setProperty("--der", `${l.der}px`); zona.current.style.setProperty("--abajo", `${l.abajo}px`);
     escena.current.ponerLibre(l);
   }, []);
@@ -85,6 +89,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   // ---------- preguntas ----------
   /** Resuelve a true/false. Si el acierto lleva a tirar, la respuesta se queda a la vista hasta que se tira. */
   const preguntar = async (id, j, motivo) => {
+    const e = escena.current; if (!j.cpu) e.postura(j.id, "piensa");
+    try { return await resolver(id, j, motivo); } finally { e.postura(j.id, null); }
+  };
+  const resolver = async (id, j, motivo) => {
     const s = st.current, e = escena.current, i = j.id;
     if (j.cpu) {
       s.mono = { fase: "piensa" }; e.pose(i, "serio"); pintar();
@@ -95,31 +103,50 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       await esperar(ok ? 700 : 1300, id);
       return ok;
     }
-    const p = s.mazo.siguiente();
+    // Segunda oportunidad: lo fallado vuelve unas preguntas después
+    const v = j.vuelven.findIndex((x) => x.cuando <= j.hechas), vuelta = v >= 0, p = vuelta ? { ...j.vuelven[v].p } : s.mazo.siguiente();
     if (!p) return true;
+    if (vuelta) { j.vuelven.splice(v, 1); p.opciones = barajar(p.opciones); }
+    j.hechas++;
     s.mono = null;
     const ok = await new Promise((resolver) => {
-      s.pregunta = { p, jugador: j, motivo, elegida: null, resolver }; pintar();
+      s.pregunta = { p, jugador: j, motivo, elegida: null, resolver, vuelta, quitadas: [] }; pintar();
       if (p.escuchar) setTimeout(() => id === partida.current && s.pregunta?.p === p && s.pregunta.elegida == null && speak(p.audio, 0.85), 450);
     });
     sigue(id);
     return ok;
   };
 
+  /** Pista del maestro: quita dos opciones falsas (una si solo hay tres). Con pista, el acierto no suma racha. */
+  const pedirPista = () => {
+    const q = st.current?.pregunta, j = q?.jugador;
+    if (!q || q.elegida != null || q.quitadas.length || !j.pistas || q.p.opciones.length < 3) return;
+    const malas = barajar(q.p.opciones.filter((o) => sinAcentos(o) !== sinAcentos(q.p.correcta)));
+    q.quitadas = malas.slice(0, Math.min(2, malas.length - 1)); j.pistas--; sonido.current.playSpell?.(); navigator.vibrate?.(12); pintar();
+  };
+  /** Ver la montaña entera un momento, sin perder la pregunta. */
+  const verMontana = () => {
+    const e = escena.current; if (mirada.current) return dejarDeMirar();
+    if (!e?.modo || !st.current || st.current.final || !["espera", undefined, null].includes(st.current.dado) || st.current.paso || st.current.aviso) return;
+    mirada.current = { modo: e.modo, t: setTimeout(dejarDeMirar, 4200) }; setMirando(true); e.ponerLibre({ arriba: 60, abajo: 0, izq: 0, der: 0 }); e.general();
+  };
+  const dejarDeMirar = () => { const m = mirada.current, e = escena.current; if (!m) return; clearTimeout(m.t); mirada.current = null; setMirando(false); if (e?.modo?.tipo === "general") { e.modo = m.modo; e.recolocar(); } medir(); };
+
   const responder = (opcion) => {
     const s = st.current, q = s?.pregunta, e = escena.current;
-    if (!q || q.elegida != null) return;
+    if (!q || q.elegida != null || q.quitadas.includes(opcion)) return;
     const j = q.jugador, id = partida.current;
     q.elegida = opcion; q.ok = sinAcentos(opcion) === sinAcentos(q.p.correcta); q.tira = q.ok && (q.motivo === "tirar" || q.motivo === "linterna");
     if (q.ok) {
-      j.aciertos++; j.racha++; j.mejor = Math.max(j.mejor, j.racha);
+      j.aciertos++; if (!q.quitadas.length) { j.racha++; j.mejor = Math.max(j.mejor, j.racha); if (j.racha % RACHA_DOBLE === 0) j.doble = true; if (j.racha % 5 === 0) j.pistas = Math.min(PISTAS_MAX, j.pistas + 1); }
+      if (q.vuelta) j.repaso = j.repaso.filter((r) => r.es !== q.p.repaso.es);
       sonido.current.playCorrect?.(); navigator.vibrate?.(12);
       if (q.p.audio) speak(q.p.audio, 0.9);
       e.arder(j.id, j.racha / 4); e.gesto(j.id, "salta", j.racha >= 3);
       const { es, zh } = q.p.palabra;
-      if (es && es.length <= 48) { j.pergaminos.push({ es, zh }); j.lleva = true; e.pergamino(j.id, es, zh); } else e.destello(j.pos, "#ffe28a", 18);
+      if (es && es.length <= 48) { j.pergaminos.push({ es, zh, oro: q.vuelta }); j.lleva = true; e.pergamino(j.id, es, zh); } else e.destello(j.pos, "#ffe28a", 18);
     } else {
-      j.fallos++; j.racha = 0; e.arder(j.id, 0); e.gesto(j.id, "triste");
+      j.fallos++; j.racha = 0; if (!q.vuelta) j.vuelven.push({ p: q.p, cuando: j.hechas + VUELVE_A_LAS }); e.arder(j.id, 0); e.gesto(j.id, "triste");
       if (q.p.repaso.es && !tieneChino(q.p.repaso.es) && !j.repaso.some((r) => r.es === q.p.repaso.es)) j.repaso.push(q.p.repaso);
       sonido.current.playWrong?.();
       if (q.p.audio) setTimeout(() => id === partida.current && speak(q.p.audio, 0.85), 500);
@@ -138,12 +165,13 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     if (j.cpu) { e.agitar(true); await esperar(550, id); sonido.current.playSpell?.(); } else { tocable.current = performance.now() + 550; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
     const valor = 1 + Math.floor(Math.random() * 6);
     s.pregunta = null; s.mono = null; s.dado = "rodando"; s.valor = null; pintar();
-    await e.lanzar(valor, fuerza, (n) => { sonido.current.playClick?.(); if (!n) navigator.vibrate?.(18); });
-    sigue(id);
-    s.dado = "resultado"; s.valor = valor; pintar();
+    e.postura(j.id, "lanza"); await e.lanzar(valor, fuerza, (n) => { sonido.current.playClick?.(); if (!n) navigator.vibrate?.(18); });
+    e.postura(j.id, null); sigue(id);
+    s.dado = "resultado"; s.valor = valor; s.doble = !!j.doble; if (j.doble) { sonido.current.playSpell?.(); e.fogon?.(j.id); } pintar();
     await esperar(j.cpu ? 550 : 700, id);
     e.ocultarDado(); s.dado = null;
-    return valor;
+    const pasos = j.doble ? valor * 2 : valor; j.doble = false;
+    return pasos;
   };
   /** Se tira tocando el dado, la escena o la propia pregunta. Medio segundo de margen: el toque de responder no puede tirarlo. */
   const lanzar = (fuerza = 0.55) => { const f = tirar.current; if (!f || performance.now() < tocable.current) return false; tirar.current = null; f(fuerza); return true; };
@@ -156,6 +184,9 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     j.pos = camino[camino.length - 1];
   };
   const retroceder = (id, j, destino, golpe = false) => { const c = []; for (let p = j.pos - 1; p >= destino; p--) c.push(p); return caminar(id, j, c, { ms: golpe ? 120 : 170, golpe }); };
+
+  /** El rival más cercano en el camino. */
+  const cercano = (j) => st.current.jugadores.filter((o) => o !== j).sort((a, b) => Math.abs(a.pos - j.pos) - Math.abs(b.pos - j.pos))[0];
 
   /** Efecto de la casilla donde cae `j`. true: vuelve a jugar · "dado": vuelve a tirar sin pregunta. */
   const resolverCasilla = async (id, j) => {
@@ -220,6 +251,46 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         e.casilla("pagoda", i);
         await di("Pagoda: aquí nadie te adelanta", "宝塔：安全格", 900);
         return false;
+      case "reto": {
+        const otro = cercano(j); if (!otro) return false;
+        e.casilla("reto", i); son.playSpell?.(); s.duelo = { a: j, b: otro }; pintar(); await esperar(2300, id); s.duelo = null; pintar();
+        const uno = await preguntar(id, j, "reto"); s.mono = null; e.seguir(otro.id, 0.4);
+        if (!otro.cpu && s.modo === "varios") await avisar(id, { ficha: otro.color, es: `Ahora responde ${otro.nombre}`, zh: "轮到对手答题" }, 1300);
+        const dos = await preguntar(id, otro, "reto"); s.mono = null; pintar();
+        for (const x of [j, otro]) if (x.lleva) { x.lleva = false; e.colgar(); }
+        if (uno === dos) { await avisar(id, { sello: "平", tono: "reto", es: uno ? "¡Empate! Los dos acertáis" : "¡Empate! Nadie acierta", zh: uno ? "平局！双方都答对了" : "平局！双方都答错了" }, 1500); e.seguir(i, 0.4); return false; }
+        const g = uno ? j : otro, p = uno ? otro : j, a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
+        s.duelo = { a: j, b: otro, ganador: g.id }; g.cpu ? son.playLose?.() : son.playWin?.(); pintar(); await esperar(1500, id); s.duelo = null; pintar();
+        if (!esSegura(p.pos)) { e.seguir(p.id, 0.5); await retroceder(id, p, Math.max(0, p.pos - PREMIO_RETO), true); }
+        e.seguir(g.id, 0.5); e.gesto(g.id, "salta", true); await caminar(id, g, c); s.paso = null; pintar(); e.seguir(i, 0.4);
+        return false;
+      }
+      case "hechizo": {
+        const otro = cercano(j); if (!otro) return false; son.playSpell?.();
+        if (esSegura(otro.pos) || otro.helado) { await di(otro.helado ? "El hechizo ya estaba echado" : "La pagoda protege del hechizo", otro.helado ? "对手已经被定住了" : "对手在宝塔里，定不住", 1500); return false; }
+        await di("¡Hechizo de inmovilidad!", "定身法！", 900);
+        otro.helado = true; navigator.vibrate?.(24); await e.congelar(otro.id); sigue(id);
+        await di(otro.cpu ? `¡Quieto! ${HEROES[otro.color].el[0].toUpperCase()}${HEROES[otro.color].el.slice(1)} pierde un turno` : j.cpu ? "¡Te han hechizado! Pierdes un turno" : `¡Quieto! ${otro.nombre} pierde un turno`, otro.cpu || !j.cpu ? "定！对手停一回合" : "你被定住，停一回合", 1500); e.seguir(i, 0.4);
+        return false;
+      }
+      case "espejo": {
+        const lider = s.jugadores.reduce((a, b) => (b.pos > a.pos ? b : a), j); son.playSpell?.();
+        await di(lider === j ? "¡Espejo! Vas en cabeza: acierta y avanzas 2" : `¡Espejo! Acierta y cambias de sitio con ${lider.cpu ? HEROES[lider.color].el : lider.nombre === "Tú" ? "tu ficha" : lider.nombre}`, lider === j ? "宝镜！你领先：答对前进2格" : "宝镜！答对就和领先者互换位置", 1800);
+        if (!(await preguntar(id, j, "espejo"))) return false; s.mono = null; pintar();
+        if (j.lleva) { j.lleva = false; e.colgar(); }
+        if (lider === j) { const c = []; for (let n = j.pos + 1; n <= Math.min(META - 1, j.pos + 2); n++) c.push(n); await caminar(id, j, c); s.paso = null; pintar(); return false; }
+        navigator.vibrate?.([12, 60, 24]); await e.cambiar(i, lider.id); sigue(id); [j.pos, lider.pos] = [lider.pos, j.pos]; son.playCorrect?.(); pintar();
+        await di(j.cpu ? "¡Os cambiáis el sitio!" : `¡Cambio! Ahora estás en la ${j.pos}`, j.cpu ? "互换位置！" : `换位成功！你到了${j.pos}号`, 1300);
+        return false;
+      }
+      case "cofre": {
+        const premio = ["doble", "melocoton", "pasos"][Math.floor(Math.random() * 3)]; son.playSpell?.(); navigator.vibrate?.([12, 40, 24]);
+        await e.casilla("cofre", i, { doble: "×2", melocoton: "桃", pasos: "+3" }[premio]); sigue(id); son.playCorrect?.();
+        if (premio === "doble") { j.doble = true; pintar(); await di("¡Tesoro! Tu próximo dado vale doble", "宝箱！下次骰子点数翻倍", 1600); }
+        else if (premio === "melocoton") { j.escudo = true; e.escudo(i, true); pintar(); await di("¡Tesoro! Un melocotón que te protege del viento", "宝箱！得到蟠桃，能挡妖风", 1600); }
+        else { await di("¡Tesoro! Tres pasos más", "宝箱！再前进3格", 1200); const c = []; for (let n = j.pos + 1; n <= Math.min(META - 1, j.pos + 3); n++) c.push(n); await caminar(id, j, c); s.paso = null; pintar(); }
+        return false;
+      }
       default:
         return false;
     }
@@ -231,6 +302,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     e.seguir(j.id, 0.3); if (j.cpu) e.pose(j.id, "feliz");
     if (s.modo === "varios" && s.avisado !== j.id) { s.avisado = j.id; await avisar(id, { ficha: j.color, es: `Te toca, ${j.nombre}`, zh: "轮到你了" }, 1300); }
     if (j.pos >= RECTA && !j.recta) { j.recta = true; e.asomarse(); await avisar(id, { sello: "西", tono: "oro", es: `¡Recta final! ${j.cpu ? `${HEROES[j.color].a[0].toUpperCase()}${HEROES[j.color].a.slice(1)} le` : "Te"} faltan ${META - j.pos}`, zh: `最后冲刺！还差${META - j.pos}格` }, 2400); e.cortar(); }
+    if (j.helado) { // 定身法: este turno no juega
+      j.helado = false; e.gesto(j.id, "triste"); await avisar(id, { sello: "定", tono: "hechizo", es: j.cpu ? `${HEROES[j.color].el[0].toUpperCase()}${HEROES[j.color].el.slice(1)} está hechizado y pierde el turno` : `${s.modo === "varios" ? `${j.nombre}, el` : "El"} hechizo te deja sin turno`, zh: j.cpu ? `${HEROES[j.color].zh}被定住，停一回合` : "你被定住，停一回合" }, 1700);
+      e.congelar(j.id, false); return false;
+    }
     if (j.pozo) {
       if (!(await preguntar(id, j, "pozo"))) { s.mono = null; return false; }
       j.pozo = false; e.hundir(j.id, false); e.destello(j.pos, "#9fd0ff"); sonido.current.playSpell?.(); s.mono = null;
@@ -245,9 +320,14 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       await caminar(id, j, camino);
       s.paso = null; s.valor = null; e.objetivo(null); e.pose(j.id, "feliz"); pintar();
       if (j.lleva) { j.lleva = false; e.colgar(); }
-      if (antes + valor > META) await avisar(id, { sello: "回", tono: "laca", es: "Rebote: hay que llegar justo al 40", zh: "超过终点要反弹：必须正好走到40" }, 1300);
+      if (antes + valor > META) await avisar(id, { sello: "回", tono: "laca", es: "Rebote: hay que llegar justo al 60", zh: "超过终点要反弹：必须正好走到60" }, 1300);
       if (j.pos === META) { s.ganador = j; return false; }
-      if (j.pos >= MITAD && !s.nubes && !j.cpu) { s.nubes = true; e.romperNubes(j.id); sonido.current.playSpell?.(); await avisar(id, { sello: "云", tono: "nube", es: `¡Media montaña! ${s.modo === "varios" ? `${j.nombre} pasa` : "Pasas"} por encima de las nubes`, zh: "登山过半，云海之上！" }, 2300); }
+      // Cada mundo nuevo se estrena una vez, con la primera persona que llega: a media torre se rompen las nubes; en los otros despierta la montaña
+      const mundo = MUNDOS.findLastIndex((m) => j.pos >= m.desde);
+      if (mundo > (s.mundo || 0) && !j.cpu) {
+        s.mundo = mundo; const w = MUNDOS[mundo]; if (j.pos >= MITAD && !s.nubes) { s.nubes = true; e.romperNubes(j.id); } else e.despertar(j.id);
+        sonido.current.playSpell?.(); await avisar(id, { sello: w.sello, tono: "oro", es: `Mundo ${mundo + 1} de 4: ${w.es}`, zh: `第${mundo + 1}重天：${w.zh}` }, 2500);
+      }
       const extra = await resolverCasilla(id, j);
       if (extra === "dado") { ok = true; continue; }
       if (j.lleva) { j.lleva = false; e.colgar(); }
@@ -261,7 +341,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const aciertos = suma("aciertos"), fallos = suma("fallos"), ganaHumano = !g.cpu, xp = Math.max(5, aciertos * 2 + (ganaHumano ? 25 : 8));
     let premio = null;
     try { premio = addXp(xp); } catch { /* sin progreso guardado */ }
-    const clave = `dele_viaje_record_${contenido.numero}`, nuevoRecord = ganaHumano && s.modo === "mono" && aciertos > leerNumero(clave);
+    // El récord es de cada unidad: una partida con varias mezcladas no lo toca
+    const clave = `dele_viaje_record_${contenido.numero}`, nuevoRecord = !contenido.unidades && ganaHumano && s.modo === "mono" && aciertos > leerNumero(clave);
     if (nuevoRecord) guardarNumero(clave, aciertos);
     s.pregunta = null; s.mono = null; s.celebra = true; pintar();
     if (ganaHumano) { sonido.current.playWin?.(); speak("¡Enhorabuena! Has llegado al Paraíso del Oeste.", 0.95); } else { sonido.current.playLose?.(); speak(`¡${HEROES[g.color].el} llega primero! Otra vez será.`, 0.95); }
@@ -269,19 +350,19 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const repaso = [], pergaminos = [];
     for (const j of humanos) { for (const r of j.repaso) if (!repaso.some((x) => x.es === r.es)) repaso.push(r); for (const r of j.pergaminos) if (!pergaminos.some((x) => x.es === r.es)) pergaminos.push(r); }
     s.final = { ganador: g, ganaHumano, contra: s.modo === "mono", aciertos, fallos, xp, nuevoRecord, subeNivel: premio?.levelUp, repaso, pergaminos, mejor: Math.max(...humanos.map((j) => j.mejor)), faltaron: META - Math.max(...humanos.map((j) => j.pos)) };
-    pintar();
+    setDetalle(false); pintar();
   };
 
   const nueva = React.useCallback(async () => {
     const id = ++partida.current, e = escena.current;
     const jugadores = (config.modo === "mono" ? [{ nombre: "Tú", color: config.heroe }, { nombre: HEROES[otroHeroe(config.heroe)].nombre, color: otroHeroe(config.heroe), cpu: true }] : FICHAS.slice(0, config.cuantos).map((f, i) => ({ nombre: config.nombres[i] || `Jugador ${i + 1}`, color: f.color })))
-      .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, repaso: [], pergaminos: [] }));
+      .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, helado: false, doble: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, pistas: 1, hechas: 0, vuelven: [], repaso: [], pergaminos: [] }));
     e.ponerNoche?.(0);
     st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) };
     e.gira = 0; e.limpiarPergaminos?.(); e.ponerFichas(jugadores); e.general(); pintar();
     try {
       e.bajada();
-      await avisar(id, { sello: "旅", tono: "oro", es: "40 pasos hasta el Paraíso del Oeste", zh: "四十级山路，直达西天" }, 3700);
+      await avisar(id, { sello: "旅", tono: "oro", es: "60 pasos y cuatro mundos hasta el Paraíso del Oeste", zh: "六十级山路，四重天地，直达西天" }, 3700);
       e.cortar();
       const s = st.current;
       for (;;) {
@@ -311,7 +392,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const escenaToques = {
     onPointerDown: (ev) => { dedo.current = { x: ev.clientX, x0: ev.clientX }; },
     onPointerMove: (ev) => { const d = dedo.current; if (!d || !ev.buttons) return; if (Math.abs(ev.clientX - d.x0) > 8) { escena.current?.arrastrar(ev.clientX - d.x); d.movido = true; } d.x = ev.clientX; },
-    onPointerUp: () => { if (dedo.current && !dedo.current.movido && !lanzar()) saltar.current?.(); dedo.current = null; },
+    onPointerUp: () => { if (mirada.current) { dejarDeMirar(); dedo.current = null; return; } if (dedo.current && !dedo.current.movido && !lanzar()) saltar.current?.(); dedo.current = null; },
   };
   const apretado = React.useRef(0);
   const dadoToques = {
@@ -322,17 +403,17 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   };
 
   const s = st.current, j = s?.jugadores[s.turno], yo = s && (s.modo === "mono" ? s.jugadores[0] : j), e = escena.current;
-  const hayPanel = !!(s && (s.pregunta || s.mono || s.final));
-  React.useLayoutEffect(medir, [hayPanel, !!s, medir]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hayPanel = !!(s && (s.pregunta || s.mono || (s.final && detalle)));
+  React.useLayoutEffect(medir, [hayPanel, !!s, !!s?.final, medir]); // eslint-disable-line react-hooks/exhaustive-deps
   const voz = s?.aviso ? s.aviso.es : s?.valor ? `${j.nombre}: ${s.valor}` : "";
 
   return (
-    <MarcoPartida className={`vj${s?.final ? " es-final" : ""}${yo?.pos >= RECTA ? " es-recta" : ""}`} titulo="El viaje del Rey Mono" tituloZh="美猴王之旅" unidad={`U${contenido.numero} · ${contenido.nivel}`} alSalir={alSalir}
+    <MarcoPartida className={`vj${s?.final ? " es-final" : ""}${yo?.pos >= RECTA ? " es-recta" : ""}`} titulo="El viaje del Rey Mono" tituloZh="美猴王之旅" unidad={contenido.rotulo || `U${contenido.numero} · ${contenido.nivel}`} alSalir={alSalir}
       marcadores={yo && <Dato valor={yo.racha} es="Racha" zh="连对" className={yo.racha > 1 ? "vj-racha" : ""} />}
       acciones={<BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setAyuda(true)}><HelpCircleIcon size={20} aria-hidden="true" /></BotonMarco>}>
-      <div className={`vj-zona${lista ? " es-lista" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
+      <div className={`vj-zona${lista ? " es-lista" : ""}${mirando ? " es-mirando" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
         <Cielo ref={cielo} />
-        {!lista && <div className="vj-espera"><img src="./juegos/viaje/montana.webp" alt="" /><p>Subiendo al valle… <span>正在进山……</span></p></div>}
+        {!lista && <div className="vj-espera"><img src="./juegos/viaje/portada-movil.webp" alt="" /><p>Subiendo al valle… <span>正在进山……</span></p></div>}
         <div className="vj-escena" {...escenaToques}>
           {plana ? s && <Plano e={e} turno={s.turno} /> : <canvas ref={lienzo} aria-hidden="true" />}
         </div>
@@ -340,8 +421,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         <div className={`vj-fx${s?.fx ? ` es-${s.fx}` : ""}${s?.pregunta && s.pregunta.elegida == null ? " es-pregunta" : ""}`} aria-hidden="true" />
         {s && <Via jugadores={s.jugadores} turno={s.turno} caja={via} />}
         {s?.paso && !plana && <b className="vj-paso" ref={cuenta} key={s.paso.k} aria-hidden="true"><i>{NUMEROS[s.paso.n]}</i></b>}
-        {s?.valor && !s.paso && <div className={`vj-valor${s.valor === 6 ? " es-seis" : ""}`} key={s.valor} ref={cifra}><i><b>{s.valor}</b><span>{NUMEROS[s.valor]}</span></i></div>}
+        {s?.valor && !s.paso && <div className={`vj-valor${s.valor === 6 ? " es-seis" : ""}`} key={s.valor} ref={cifra}><i><b>{s.valor}{s.doble && <span className="vj-doble"> ×2</span>}</b><span>{NUMEROS[s.valor]}</span></i></div>}
         {s?.dado === "espera" && <button type="button" className="vj-dado" ref={plana ? null : dado} autoFocus aria-label="Tirar el dado · 掷骰子" {...dadoToques}>{plana && <Dice5Icon size={64} aria-hidden="true" />}</button>}
+        {s && !plana && lista && !s.duelo && <button type="button" className="vj-ver" onClick={verMontana} aria-pressed={mirando} aria-label="Ver la montaña entera · 看全景" title="Ver la montaña · 看全景"><MountainIcon size={24} aria-hidden="true" /></button>}
+        {s?.duelo && <Duelo d={s.duelo} />}
         {s?.aviso && (
           <div className={`vj-aviso es-${s.aviso.tono || "oro"}`} key={s.aviso.k} aria-hidden="true">
             {s.aviso.ficha ? <span className={`vj-punto es-${s.aviso.ficha}`} /> : <span className="vj-sello" translate="no">{s.aviso.sello}</span>}
@@ -350,10 +433,11 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         )}
 
         <div className={`vj-panel${hayPanel ? " es-abierto" : ""}${s?.final ? " es-final" : ""}`} ref={panel}>
-          {s?.pregunta && <Pregunta key={s.pregunta.p.clave} q={s.pregunta} varios={s.modo === "varios"} onResponder={responder} onSeguir={() => cerrar()} onTirar={s.dado === "espera" ? () => lanzar() : null} />}
+          {s?.pregunta && <Pregunta key={`${s.pregunta.p.clave}${s.pregunta.vuelta}`} onPista={pedirPista} q={s.pregunta} varios={s.modo === "varios"} onResponder={responder} onSeguir={() => cerrar()} onTirar={s.dado === "espera" ? () => lanzar() : null} />}
           {!s?.pregunta && s?.mono && !s.final && <MonoPiensa mono={s.mono} color={s.jugadores.find((j) => j.cpu)?.color} />}
-          {s?.final && <Final f={s.final} jugadores={s.jugadores} onOtra={nueva} onUnidad={alCambiarUnidad} onSalir={alSalir} />}
+          {s?.final && detalle && <Final f={s.final} jugadores={s.jugadores} onCerrar={() => setDetalle(false)} onOtra={nueva} onUnidad={alCambiarUnidad} onSalir={alSalir} />}
         </div>
+        {s?.final && !detalle && <Cumbre f={s.final} onOtra={nueva} onDetalle={() => { playClick(); setDetalle(true); }} />}
         <p className="vj-voz" role="status">{voz}</p>
       </div>
       {ayuda && <Reglas alCerrar={() => setAyuda(false)} />}
@@ -361,7 +445,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   );
 }
 
-/** El camino de un vistazo: quién va por dónde, de 0 a 40. */
+/** El camino de un vistazo: quién va por dónde, de 0 a 60. */
 function Via({ jugadores, turno, caja }) {
   return (
     <ol className="vj-via" ref={caja} aria-label="Camino a la cima · 西行进度">
@@ -392,8 +476,13 @@ function Reglas({ alCerrar }) {
     <HojaPartida titulo="Cómo se juega" tituloZh="玩法" alCerrar={alCerrar}>
       <ol className="vj-reglas">
         <li>Acierta la pregunta y tira el dado. Si fallas, pasa el turno.<span>答对就掷骰子；答错就换人。</span></li>
-        <li>Gana quien llegue primero al 40. Hay que llegar justo: si te pasas, rebotas.<span>先到第40格获胜；必须正好走到，多了要往回退。</span></li>
+        <li>Cada 3 aciertos seguidos, el dado vale doble.<span>每连对3题，骰子点数翻倍。</span></li>
+        <li>Gana quien llegue primero al 60. Hay que llegar justo: si te pasas, rebotas.<span>先到第60格获胜；必须正好走到，多了要往回退。</span></li>
         <li>Si caes donde está otro jugador, retrocede 4 casillas.<span>落在对手的格子上，对手后退4格。</span></li>
+      </ol>
+      <ol className="vj-reglas">
+        <li>Pista del maestro: quita dos opciones. Ganas otra cada 5 aciertos seguidos; con pista no sube la racha.<span>师父提示：去掉两个错误选项。每连对5题再得一次；用提示不计连对。</span></li>
+        <li>Lo que fallas vuelve unas preguntas después. Si lo aciertas, sale de «Para repasar».<span>答错的题过几题会再出现；答对就从复习单里去掉。</span></li>
       </ol>
       <ul className="vj-leyenda">
         {REGLAS_CASILLAS.map((r) => <li key={r.tipo}><span className={`vj-sello es-${r.tipo}`} translate="no" aria-hidden="true">{r.sello}</span><p>{r.es}<span>{r.zh}</span></p></li>)}

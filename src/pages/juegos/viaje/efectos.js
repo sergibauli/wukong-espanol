@@ -14,6 +14,8 @@ function lienzo(w, h, dibujar) {
 }
 /** Texturas compartidas: se pintan la primera vez y se tiran con la montaña. */
 export const tex = (m, n) => (m.tEfectos ||= {})[n] ||= DIBUJOS[n]();
+/** Ilustración suelta: `melocoton` o `talisman`. */
+export const dibujo = (m, n) => ((m.tEfectos ||= {})[n] ||= new TextureLoader().load(`${m.base}juegos/viaje/obj-${n}.webp`, (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
 const DIBUJOS = {
   /** Rayos de sol que giran detrás de lo importante. */
   rayos: () => lienzo(512, 512, (x, w) => {
@@ -21,24 +23,6 @@ const DIBUJOS = {
     for (let i = 0; i < 18; i++) { x.rotate(TAU / 18); const a = i % 2 ? 0.075 : 0.13, l = w * (i % 2 ? 0.4 : 0.49), g = x.createLinearGradient(0, 0, l, 0); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(0.35, "rgba(255,255,255,.4)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(l, -l * a); x.lineTo(l, l * a); x.fill(); }
   }),
   anillo: () => lienzo(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, w * 0.3, w / 2, w / 2, w / 2); for (const [q, a] of [[0, 0], [0.55, 0.18], [0.82, 1], [0.9, 0.9], [1, 0]]) g.addColorStop(q, `rgba(255,255,255,${a})`); x.fillStyle = g; x.fillRect(0, 0, w, w); }),
-  /** Melocotón de la inmortalidad (寿桃) pintado como las fichas: punta, surco, pelusa y dos hojas. */
-  melocoton: () => lienzo(640, 640, (x) => {
-    const hoja = (gx, gy, rot, e, s) => {
-      x.save(); x.translate(gx, gy); x.rotate(rot); x.scale(e * s, e); const g = x.createLinearGradient(0, -50, 0, 50); g.addColorStop(0, "#9ad65a"); g.addColorStop(0.5, "#46a03f"); g.addColorStop(1, "#1d6b38"); x.fillStyle = g; x.strokeStyle = "#17502c"; x.lineWidth = 6; x.lineJoin = "round";
-      x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(50, -78, 160, -84, 236, -8); x.bezierCurveTo(170, 48, 60, 62, 0, 0); x.fill(); x.stroke(); x.lineWidth = 4; x.strokeStyle = "rgba(215,245,160,.85)"; x.beginPath(); x.moveTo(12, -2); x.quadraticCurveTo(110, -28, 214, -9); x.stroke();
-      x.lineWidth = 2.5; for (const k of [60, 100, 140]) { x.beginPath(); x.moveTo(k, -16); x.lineTo(k + 26, -44); x.moveTo(k, -14); x.lineTo(k + 30, 12); x.stroke(); } x.restore();
-    };
-    hoja(330, 520, 0.12, 1.02, 1); hoja(310, 520, -0.12, 1.02, -1);
-    const cuerpo = () => { x.beginPath(); x.moveTo(338, 52); x.bezierCurveTo(372, 128, 566, 168, 562, 348); x.bezierCurveTo(560, 492, 430, 566, 320, 556); x.bezierCurveTo(206, 566, 80, 492, 78, 348); x.bezierCurveTo(74, 168, 292, 140, 338, 52); x.closePath(); };
-    x.save(); cuerpo(); x.clip();
-    let g = x.createLinearGradient(0, 60, 0, 560); for (const [q, c] of [[0, "#e42d63"], [0.3, "#f45d84"], [0.62, "#ff9f97"], [0.85, "#ffd29c"], [1, "#ffe9b4"]]) g.addColorStop(q, c); x.fillStyle = g; x.fillRect(0, 0, 640, 640);
-    g = x.createRadialGradient(210, 250, 20, 210, 250, 230); g.addColorStop(0, "rgba(255,240,226,.85)"); g.addColorStop(1, "rgba(255,220,210,0)"); x.fillStyle = g; x.fillRect(0, 0, 640, 640);
-    g = x.createRadialGradient(260, 260, 200, 300, 310, 330); g.addColorStop(0, "rgba(190,20,70,0)"); g.addColorStop(1, "rgba(176,18,66,.62)"); x.fillStyle = g; x.fillRect(0, 0, 640, 640);
-    x.lineCap = "round"; for (const [an, c] of [[46, "rgba(200,30,80,.16)"], [22, "rgba(190,24,72,.3)"], [7, "rgba(150,14,54,.75)"]]) { x.strokeStyle = c; x.lineWidth = an; x.beginPath(); x.moveTo(338, 60); x.bezierCurveTo(352, 190, 470, 330, 352, 556); x.stroke(); }
-    x.strokeStyle = "rgba(255,232,226,.55)"; x.lineWidth = 7; x.beginPath(); x.moveTo(350, 150); x.bezierCurveTo(392, 260, 440, 360, 384, 500); x.stroke();
-    x.fillStyle = "rgba(255,255,255,.8)"; x.beginPath(); x.ellipse(168, 262, 24, 52, 0.42, 0, 7); x.fill(); x.beginPath(); x.ellipse(148, 346, 10, 17, 0.1, 0, 7); x.fill(); x.restore();
-    cuerpo(); x.strokeStyle = "#8e1240"; x.lineWidth = 7; x.lineJoin = "round"; x.stroke();
-  }),
   petalo: () => lienzo(64, 64, (x) => { const g = x.createLinearGradient(0, 8, 0, 60); g.addColorStop(0, "#fff0f4"); g.addColorStop(1, "#f47c9f"); x.fillStyle = g; x.beginPath(); x.moveTo(32, 60); x.bezierCurveTo(2, 40, 8, 6, 28, 6); x.lineTo(32, 13); x.lineTo(36, 6); x.bezierCurveTo(56, 6, 62, 40, 32, 60); x.fill(); }),
   /** Farolillo de los deseos (孔明灯) encendido por dentro. */
   farol: () => lienzo(160, 200, (x, w) => {
@@ -68,8 +52,8 @@ const DIBUJOS = {
   }),
 };
 
-const luz = (map, color, op = 1) => new SpriteMaterial({ map, color, transparent: true, opacity: op, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
-const pinta = (map, op = 1) => new SpriteMaterial({ map, transparent: true, opacity: op, depthWrite: false, toneMapped: false });
+export const luz = (map, color, op = 1) => new SpriteMaterial({ map, color, transparent: true, opacity: op, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
+export const pinta = (map, op = 1) => new SpriteMaterial({ map, transparent: true, opacity: op, depthWrite: false, toneMapped: false });
 const oroVivo = (map, op = 1) => new SpriteMaterial({ map, color: "#ffdf86", transparent: true, opacity: op, depthWrite: false, toneMapped: false, fog: false }); // sin sumar: sobre la hierba, el oro sumado sale verde
 function sprite(m, mat, p, e = 1, h = e) { const o = new Sprite(mat); o.position.copy(p); o.scale.set(e, h, 1); m.mesa.mundo.add(o); return o; }
 function quitar(o) { o.removeFromParent(); o.traverse((k) => { k.material?.dispose?.(); if (!k.isSprite) k.geometry?.dispose?.(); }); }
@@ -106,7 +90,7 @@ export async function llamarNube(m, i) {
   });
 }
 
-export const nubeOro = (m) => ((m.tEfectos ||= {}).nubeOro ||= new TextureLoader().load(`${m.base}theme/hondo/mono-nube.webp`, (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
+export const nubeOro = (m) => ((m.tEfectos ||= {}).nubeOro ||= new TextureLoader().load(`${m.base}juegos/viaje/nube-oro.webp`, (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
 /** Jirón de nube que se queda atrás durante el vuelo. */
 export function jiron(m, p) {
   if (m.quieto) return;
@@ -125,7 +109,7 @@ export function cinta(m, punto, arco) {
 /** 蟠桃: baja del cielo girando, late y estalla en pétalos que se quedan rodeando al caminante. `alEstallar` enciende el escudo. */
 export async function melocoton(m, i, alEstallar) {
   const f = m.fichas[i]; if (!f || m.quieto) { alEstallar?.(); return; }
-  const g = new Mesh(new PlaneGeometry(1.75, 1.75), new MeshBasicMaterial({ map: tex(m, "melocoton"), transparent: true, side: DoubleSide, depthWrite: false, toneMapped: false })); g.renderOrder = 5; m.mesa.mundo.add(g);
+  const g = new Mesh(new PlaneGeometry(1.75, 1.75), new MeshBasicMaterial({ map: dibujo(m, "melocoton"), transparent: true, side: DoubleSide, depthWrite: false, toneMapped: false })); g.renderOrder = 5; m.mesa.mundo.add(g);
   const halo = sprite(m, luz(m.tHalo, "#ff9fbd", 0), f.g.position, 4.4), sol = sprite(m, luz(tex(m, "rayos"), "#ffd0a0", 0), f.g.position, 4.6);
   await m.mesa.paso(1500, (t) => {
     const { cam } = ejes(m), baja = 1 - (1 - lim(t / 0.5)) ** 3, late = t > 0.5 ? Math.sin((t - 0.5) * 44) * 0.07 * lim((t - 0.5) * 3) : 0, fin = suave(lim((t - 0.86) / 0.14));
@@ -214,9 +198,11 @@ export function mantoDeNubes(m) {
   const g = new Group(); g.position.z = -4; m.mesa.camara.add(g); const an = Math.max(1, m.mesa.camara.aspect), H = 2.4;
   const l = Array.from({ length: 30 }, (_, i) => { const o = new Sprite(pinta(tex(m, "vapor"), 0)); o.material.color.set(["#ffffff", "#ffe6d2", "#f7cfd0", "#e2d3ee"][i % 4]); o.material.depthTest = false; o.material.fog = false; o.renderOrder = 12; o.userData = { x: azar(-0.62, 0.62) * H * an, y: azar(-0.6, 0.6) * H, e: azar(1.5, 2.6) * (0.7 + an * 0.3), d: azar(0, 0.16), s: i % 2 ? 1 : -1 }; g.add(o); return o; });
   let avisa; const tapado = new Promise((ok) => { avisa = ok; });
-  m.mesa.paso(2300, (t) => {
+  const desde = performance.now(); let fin = false; // en un equipo lento manda el reloj: nunca más de tres segundos en blanco
+  m.mesa.paso(2300, (paso) => {
+    if (fin) return; const t = Math.max(paso, Math.min(1, (performance.now() - desde) / 3000));
     for (const o of l) { const u = o.userData, k = suave(lim((t - u.d) / 0.3)), f = suave(lim((t - 0.5 - u.d * 0.6) / 0.38)); o.position.set(u.x + u.s * f * 2.2 * an, u.y + (1 - k) * 3 - f * 1.4, 0); o.scale.set(u.e * (1 + f * 0.6), u.e * 0.66 * (1 + f * 0.6), 1); o.material.opacity = k * (1 - f); }
-    if (t > 0.46) avisa(); if (t >= 1) { avisa(); quitar(g); }
+    if (t > 0.46) avisa(); if (t >= 1) { fin = true; avisa(); quitar(g); }
   });
   return tapado;
 }
@@ -227,7 +213,7 @@ export function golpeDado(m, k = 1) {
   if (m.quieto) return;
   const g = m.gDado, pon = (mat, x, y, e, h = e) => { const o = new Sprite(mat); mat.depthTest = false; o.position.set(x, y, 0.2); o.scale.set(e, h, 1); o.renderOrder = 8; g.add(o); return o; };
   const an = pon(oroVivo(tex(m, "anillo")), 0, -0.45, 1, 0.4), br = pon(luz(m.tHalo, "#fff2c8"), 0, -0.35, 5 * k, 3 * k);
-  const l = Array.from({ length: Math.round(10 * k) }, (_, i) => { const o = pon(pinta(m.tNube, 0.95), 0, -0.6, 0.5); o.userData = { a: (i / (10 * k)) * TAU, v: azar(1.6, 2.6) * k, e: azar(0.7, 1.2) }; return o; }), ch = Array.from({ length: Math.round(22 * k) }, () => { const o = pon(luz(m.tHalo, Math.random() < 0.5 ? "#ffd15a" : "#ff8a3c"), 0, -0.4, azar(0.16, 0.34)); o.userData = { x: azar(-3.4, 3.4) * k, y: azar(1.4, 5) * k }; return o; });
+  const l = Array.from({ length: Math.round(6 * k) }, (_, i) => { const o = pon(pinta(m.tNube, 0.8), 0, -0.6, 0.5); o.userData = { a: (i / (6 * k)) * TAU, v: azar(1.6, 2.6) * k, e: azar(0.7, 1.2) }; return o; }), ch = Array.from({ length: Math.round(12 * k) }, () => { const o = pon(luz(m.tHalo, Math.random() < 0.5 ? "#ffd15a" : "#ff8a3c"), 0, -0.4, azar(0.16, 0.34)); o.userData = { x: azar(-3.4, 3.4) * k, y: azar(1.4, 5) * k }; return o; });
   m.mesa.paso(720, (t) => {
     const q = 1 - (1 - t) ** 3; an.scale.set(1 + q * 6.5 * k, (1 + q * 6.5 * k) * 0.36, 1); an.material.opacity = 1 - t; br.material.opacity = (1 - t) ** 3;
     for (const o of l) { const u = o.userData; o.position.set(Math.cos(u.a) * u.v * q, -0.6 + Math.sin(u.a) * u.v * 0.3 * q, 0.1); o.scale.set(u.e * (0.5 + q), u.e * 0.62 * (0.5 + q), 1); o.material.opacity = 0.95 * (1 - t); }

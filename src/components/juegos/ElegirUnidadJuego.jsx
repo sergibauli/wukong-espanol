@@ -2,7 +2,7 @@
 // el mundo de la unidad propuesta. Se juega con un toque; cambiar de unidad es una hoja (panel lateral en PC).
 import * as React from "react";
 import { Link } from "react-router";
-import { ArrowLeftIcon, ChevronRightIcon, PlayIcon, ShuffleIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
+import { ArrowLeftIcon, ChevronRightIcon, LayersIcon, PlayIcon, ShuffleIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
 import CATALOGO from "../../data/modulos/catalog.json";
 import { ESCENAS } from "../dele/EscenasNivel.jsx";
 import { ParticulasNivel } from "../ui/ParticulasNivel.jsx";
@@ -68,11 +68,14 @@ const RAZONES = {
  * - `onElegir(numero)`: jugar con esa unidad · `onTodas()` (opcional): jugar con todas
  * - `unidadActual` (opcional): unidad que llega en la ruta · `error` (opcional): aviso bilingüe ya montado
  * - `volver`: ruta del botón volver · `bloqueadas` (opcional): Map número → { es, zh } que este juego no puede usar
+ * - `variasUnidades` (opcional): cuántas unidades se pueden mezclar como mucho. Sin él se elige una sola, como siempre.
+ *     Con él, `onElegir(primera, lista)` recibe además la lista cuando hay más de una; `unidadesActuales`: las que llegan en la ruta
  */
-export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = null, error = "", volver = "/juegos", bloqueadas = null }) {
+export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = null, error = "", volver = "/juegos", bloqueadas = null, variasUnidades = 0, unidadesActuales = null }) {
   const progreso = React.useMemo(progresoDeTodas, []);
   const [eleccion, setEleccion] = React.useState(() => proponer(Number(unidadActual) || null, progreso, bloqueadas));
-  const [hoja, setHoja] = React.useState(false);
+  const [hoja, setHoja] = React.useState(false); // false · true (elegir una) · "varias"
+  const [mezcla, setMezcla] = React.useState(() => (variasUnidades && unidadesActuales?.length > 1 ? unidadesActuales : [])); // dos o más unidades, o ninguna
   const [saliendo, setSaliendo] = React.useState(false);
   const { soundEnabled, toggleSound, playClick } = useSound();
   const reloj = React.useRef(0);
@@ -95,7 +98,8 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
   // La unidad propuesta se va descargando: el toque en «Jugar» no espera
   React.useEffect(() => {
     if (unidad) cargarUnidadJuego(unidad.numero);
-  }, [unidad]);
+    mezcla.forEach((n) => cargarUnidadJuego(n));
+  }, [unidad, mezcla]);
 
   const arrancar = (fn) => {
     if (saliendo) return;
@@ -112,7 +116,7 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
     try {
       localStorage.setItem(CLAVE_ULTIMA, String(unidad.numero));
     } catch {}
-    arrancar(() => onElegir(unidad.numero));
+    arrancar(() => (mezcla.length ? onElegir(mezcla[0], mezcla) : onElegir(unidad.numero)));
   };
   const cerrarHoja = React.useCallback(() => setHoja(false), []);
 
@@ -155,8 +159,17 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
 
         {error && <p className="jp34-aviso" role="alert">{error}</p>}
 
-        <button type="button" className="jp34-unidad" onClick={() => { playClick(); setHoja(true); }} aria-haspopup="dialog" aria-expanded={hoja}>
-          {unidad ? (
+        <button type="button" className="jp34-unidad" onClick={() => { playClick(); setHoja(mezcla.length ? "varias" : true); }} aria-haspopup="dialog" aria-expanded={!!hoja}>
+          {mezcla.length ? (
+            <>
+              <span className="jp34-unidad__sello es-mezcla" translate="no" aria-hidden="true">{mezcla.length}</span>
+              <span className="jp34-unidad__txt">
+                <small>Unidades mezcladas <span>混合单元</span></small>
+                <b>{mezcla.map((n) => `U${n}`).join(" · ")}</b>
+                <i translate="no">{mezcla.map((n) => CATALOGO.find((u) => u.numero === n)?.tituloChino.split(/\s[-–]\s/)[0]).join("、")}</i>
+              </span>
+            </>
+          ) : unidad ? (
             <>
               <span className="jp34-unidad__sello" translate="no" aria-hidden="true">{unidad.numero}</span>
               <span className="jp34-unidad__txt">
@@ -170,7 +183,13 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
           )}
           <span className="jp34-unidad__cambiar"><span>Cambiar<i>更换</i></span><ChevronRightIcon size={18} aria-hidden="true" /></span>
         </button>
-        {unidad && (
+        {variasUnidades > 1 && (
+          <button type="button" className="jp34-mezclar" onClick={() => { playClick(); setHoja(mezcla.length ? true : "varias"); }} aria-haspopup="dialog">
+            <LayersIcon size={18} aria-hidden="true" />
+            {mezcla.length ? <span>Jugar con una sola <i>只选一个单元</i></span> : <span>Mezclar unidades <i>混合多个单元</i></span>}
+          </button>
+        )}
+        {unidad && !(variasUnidades > 1) && (
           <p className="jp34-ante__meta">
             <b>{nivel}</b> {mundo} <span translate="no">{mundoZh}</span> · {unidad.vocabularioCount || 0} palabras · {unidad.vocabularioCount || 0} 词{progreso[unidad.numero] ? ` · ${progreso[unidad.numero]} %` : ""}
           </p>
@@ -191,9 +210,17 @@ export function ElegirUnidadJuego({ juego, onElegir, onTodas, unidadActual = nul
         </div>
       </div>
 
-      <HojaUnidades abierta={hoja} onCerrar={cerrarHoja} actual={unidad?.numero} progreso={progreso} bloqueadas={bloqueadas}
+      <HojaUnidades abierta={!!hoja} onCerrar={cerrarHoja} actual={unidad?.numero} progreso={progreso} bloqueadas={bloqueadas}
+        varias={hoja === "varias" ? { max: variasUnidades, elegidas: mezcla.length ? mezcla : [unidad?.numero].filter(Boolean) } : null}
+        onVarias={(lista) => {
+          setEleccion({ numero: lista[0], razon: "elegida" });
+          setMezcla(lista.length > 1 ? lista : []);
+          setHoja(false);
+          setTimeout(() => jugarRef.current?.focus({ preventScroll: true }), 220);
+        }}
         onElegir={(n) => {
           setEleccion({ numero: n, razon: "elegida" });
+          setMezcla([]);
           setHoja(false);
           setTimeout(() => jugarRef.current?.focus({ preventScroll: true }), 220);
         }} />

@@ -1,10 +1,15 @@
-// v36 · Viaje del Rey Mono · quién es cada ficha. Jade = Yumimi (personaje original del dueño de la app), oro = Rey Mono.
-export const FICHAS = [{ color: "jade", es: "Yumimi", zh: "Yumimi" }, { color: "oro", es: "Rey Mono", zh: "美猴王" }, { color: "laca", es: "Rojo", zh: "红" }, { color: "lapis", es: "Azul", zh: "蓝" }];
-/** Los dos que se pueden elegir contra la máquina; el otro es el rival. `el` y `a`: cómo se nombra en una frase. */
+// v43 · Viaje del Rey Mono · quién es cada ficha. Todos los dibujos son del dueño de la app. `color` identifica al jugador.
+export const QUIEN = { jade: "yumimi", oro: "mono", laca: "luz", lapis: "nube", hoja: "hoja" };
+/** Los que se pueden elegir. Contra la máquina el rival es el Rey Mono (o Yumimi, si eliges al Rey Mono). `el` y `a`: cómo se nombra en una frase. */
 export const HEROES = {
-  jade: { nombre: "Yumimi", el: "Yumimi", a: "a Yumimi", zh: "Yumimi" },
-  oro: { nombre: "Rey Mono", el: "El Rey Mono", a: "al Rey Mono", zh: "美猴王" },
+  jade: { nombre: "Yumimi", el: "Yumimi", a: "a Yumimi", zh: "Yumimi", mote: "小伙伴" },
+  oro: { nombre: "Rey Mono", el: "El Rey Mono", a: "al Rey Mono", zh: "美猴王", mote: "美猴王" },
+  laca: { nombre: "Luz", el: "Luz", a: "a Luz", zh: "小光", mote: "小光" },
+  hoja: { nombre: "Hoja", el: "Hoja", a: "a Hoja", zh: "小叶", mote: "小叶" },
+  lapis: { nombre: "Nube", el: "Nube", a: "a Nube", zh: "小云", mote: "小云" },
 };
+/** Partida de 2 a 4 personas: en este orden. */
+export const FICHAS = ["jade", "oro", "laca", "lapis"].map((color) => ({ color, es: HEROES[color].nombre, zh: HEROES[color].zh }));
 export const otroHeroe = (color) => (color === "oro" ? "jade" : "oro");
-/** Ilustración de una ficha; el Rey Mono tiene varias poses. */
-export const imagen = (color, pose = "feliz") => (color === "oro" ? `./mono/${pose}.webp` : `./juegos/viaje/ficha-${color}.webp`);
+/** Ilustración de una ficha; `pose` es la del Rey Mono, y al ganar todos levantan los brazos. */
+export const imagen = (color, pose = "feliz") => (color === "oro" ? `./mono/${pose}.webp` : pose === "trofeo" ? `./juegos/viaje/personajes/${QUIEN[color]}-triunfo.webp` : color === "jade" ? "./juegos/viaje/ficha-jade.webp" : `./juegos/viaje/personajes/${QUIEN[color]}-frente.webp`);

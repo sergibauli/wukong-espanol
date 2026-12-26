@@ -13,7 +13,9 @@ export class Plana {
   mostrarDado() { this.valor = null; this.pintar(); }
   async lanzar(valor, _f, alGolpe) { await espera(450); alGolpe?.(0); this.valor = valor; this.pintar(); }
   async pergamino(i, es, zh) { this.palabras = [{ es, zh }, ...this.palabras]; this.pintar(); }
-  async casilla(_tipo, _i, alEstallar) { alEstallar?.(); }
+  async casilla(_tipo, _i, alEstallar) { if (typeof alEstallar === "function") alEstallar(); }
+  async congelar() {}
+  async cambiar(i, k) { const a = this.fichas[i].s; this.fichas[i].s = this.fichas[k].s; this.fichas[k].s = a; this.pintar(); await espera(500); }
   async colgar() {}
   async choque(_i, _o, alGolpe) { alGolpe?.(); }
   async viento(_s, { alGolpe } = {}) { alGolpe?.(); await espera(300); }
@@ -21,4 +23,4 @@ export class Plana {
   dondeFicha() { return null; }
   dondeDado() { return null; }
 }
-for (const n of ["ponerLibre", "general", "seguir", "mirar", "recolocar", "arrastrar", "sacudir", "pose", "arder", "onda", "destello", "pilar", "agitar", "ocultarDado", "limpiarPergaminos", "destruir", "gesto", "cortar", "bajada", "asomarse", "senda", "romperNubes"]) Plana.prototype[n] = () => {};
+for (const n of ["ponerLibre", "general", "seguir", "mirar", "recolocar", "arrastrar", "sacudir", "pose", "postura", "arder", "onda", "destello", "pilar", "agitar", "ocultarDado", "limpiarPergaminos", "destruir", "gesto", "cortar", "bajada", "asomarse", "senda", "romperNubes", "despertar"]) Plana.prototype[n] = () => {};

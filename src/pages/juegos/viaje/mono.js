@@ -2,6 +2,7 @@
 // y articuladas (huesos.js). Siempre miran a la cámara (lo hace montana.js).
 import { CanvasTexture, DoubleSide, Group, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
 import { articular } from "./huesos.js";
+import { QUIEN } from "./personajes.js";
 
 /** Imagen sin el aire de alrededor: así pisa la peana y todas las poses miden lo mismo. */
 async function recortar(ruta, alto) {
@@ -18,19 +19,23 @@ async function recortar(ruta, alto) {
   return { t, as: W / H, ancho: (W / H) * alto, dx: (0.5 - (s / Math.max(1, n) - a) / W) * (W / H) * alto };
 }
 
+/** Poses de acción y su altura respecto a la de reposo: la cabeza mide lo mismo en todas. */
+const ALTOS = { frente: { yumimi: 1, mono: 1, luz: 1, hoja: 1, nube: 0.98 }, piensa: { yumimi: 0.99, mono: 0.99, luz: 1, hoja: 1, nube: 0.99 }, lanza: { yumimi: 1.02, mono: 0.99, luz: 0.975, hoja: 0.96, nube: 0.968 }, paso1: { yumimi: 1.02, mono: 1, luz: 1.0, hoja: 1.0, nube: 1.0 }, paso2: { yumimi: 1.02, mono: 1, luz: 1.014, hoja: 0.981, nube: 1.011 }, espalda: { yumimi: 0.99, mono: 1, luz: 0.997, hoja: 0.987, nube: 1.005 }, salto: { yumimi: 0.99, mono: 0.9, luz: 0.922, hoja: 1.03, nube: 0.925 }, triunfo: { yumimi: 1.05, mono: 1.03, luz: 1.01, hoja: 1.028, nube: 0.989 }, triste: { yumimi: 0.98, mono: 1, luz: 1.002, hoja: 1.009, nube: 0.993 } };
+const accion = (base, quien) => Object.fromEntries(Object.keys(ALTOS).map((n) => [n, `${base}juegos/viaje/personajes/${quien}-${n}.webp`]));
 /** `rutas`: { pose: imagen }. `alCambiar`: avisa de que hay que repintar (cada pose llega cuando se descarga). */
-function figura(rutas, alto, alCambiar) {
+function figura(rutas, alto, alCambiar, quien) {
   const g = new Group(), poses = {}, base = Object.keys(rutas)[0]; let actual = base, muerta = false;
   const m = new Mesh(new PlaneGeometry(1, 1, 36, 44), new MeshBasicMaterial({ transparent: true, alphaTest: 0.35, side: DoubleSide, toneMapped: false })); m.castShadow = true; m.visible = false; m.frustumCulled = false; g.add(m); const huesos = articular(m.material);
-  const poner = () => { const p = poses[actual] || poses[base]; if (!p) return; if (!m.material.map) m.material.needsUpdate = true; m.material.map = p.t; huesos.figura(poses[actual] ? actual : base, p.as); m.scale.set(p.ancho, alto, 1); m.position.set(p.dx, 0.012 + alto / 2, 0.03); m.visible = true; alCambiar?.(); };
+  const poner = () => { const p = poses[actual] || poses[base]; if (!p) return; if (!m.material.map) m.material.needsUpdate = true; m.material.map = p.t; huesos.figura(poses[actual] ? (actual in ALTOS ? `${quien}-${actual}` : actual) : base, p.as); const k = (poses[actual] && ALTOS[actual]?.[quien]) || 1; m.scale.set(p.ancho * k, alto * k, 1); m.position.set(p.dx * k, 0.012 + (alto * k) / 2, 0.03); m.visible = true; alCambiar?.(); };
   for (const n in rutas) recortar(rutas[n], alto).then((p) => { if (muerta) { p.t.dispose(); return; } poses[n] = p; if (n === actual || n === base) poner(); }).catch(() => {});
   return {
-    g, mover: huesos.mover, adelanta: huesos.adelanta, pose(n) { actual = n; poner(); },
+    g, mover: huesos.mover, adelanta: huesos.adelanta, alumbra: huesos.alumbra, pose(n) { if (n === actual) return; actual = n; poner(); },
     /** Con la noche se apaga un poco, sin perderse. */
     /** `calor` 0–1: la racha lo baña de luz cálida, sin quemar los blancos. */
-    luz(k, calor = 0) { m.material.color.setRGB(k * (1 + calor * 0.12), k * (1 + calor * 0.05), k * (1 - calor * 0.1)); },
+    /** `tinte`: el color de la hora. */
+    luz(k, calor = 0, tinte) { m.material.color.setRGB(k * (1 + calor * 0.12), k * (1 + calor * 0.05), k * (1 - calor * 0.1)); if (tinte) m.material.color.multiply(tinte); },
     soltar() { muerta = true; for (const p of Object.values(poses)) p.t.dispose(); m.geometry.dispose(); m.material.dispose(); },
   };
 }
-export const reyMono = (base, alCambiar) => figura(Object.fromEntries(["feliz", "poder", "serio", "trofeo", "guino"].map((n) => [n, `${base}mono/${n}.webp`])), 1.72, alCambiar);
-export const caminante = (base, color, alCambiar) => figura({ [color]: `${base}juegos/viaje/ficha-${color}.webp` }, color === "jade" ? 1.42 : 1.98, alCambiar);
+export const reyMono = (base, alCambiar) => figura({ ...Object.fromEntries(["feliz", "poder", "serio", "trofeo", "guino"].map((n) => [n, `${base}mono/${n}.webp`])), ...accion(base, "mono") }, 1.72, alCambiar, "mono");
+export const caminante = (base, color, alCambiar) => { const q = QUIEN[color]; return figura({ ...(color === "jade" ? { jade: `${base}juegos/viaje/ficha-jade.webp` } : null), ...accion(base, q) }, { yumimi: 1.42, luz: 1.86, hoja: 1.62, nube: 1.8 }[q], alCambiar, q); };

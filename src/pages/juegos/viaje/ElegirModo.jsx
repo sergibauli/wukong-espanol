@@ -1,7 +1,7 @@
-// v34 · Viaje del Rey Mono: contra la máquina (se elige ser Yumimi o el Rey Mono; el otro es el rival) o 2–4 personas en el mismo dispositivo.
+// v34 · Viaje del Rey Mono: contra la máquina (se elige entre cinco personajes; el rival es el Rey Mono, o Yumimi si eres él) o 2–4 personas en el mismo dispositivo.
 import * as React from "react";
 import { UsersIcon } from "lucide-react";
-import { FICHAS, HEROES, imagen, otroHeroe } from "./personajes.js";
+import { FICHAS, HEROES, imagen } from "./personajes.js";
 import { HojaPartida, BotonPartida } from "../tablero/MarcoPartida.jsx";
 
 export const SOLO = { modo: "mono", heroe: "jade", cuantos: 1, nombres: [] };
@@ -16,7 +16,7 @@ export function ElegirModo({ valor, onCambiar }) {
       <div className="vj-heroes" role="radiogroup" aria-label="¿Quién sube? · 谁来登山？">
         {Object.entries(HEROES).map(([c, h]) => (
           <button key={c} type="button" role="radio" className={`es-${c}`} aria-checked={!varios && valor.heroe === c} onClick={() => onCambiar({ ...SOLO, heroe: c })}>
-            <img src={imagen(c)} alt="" /><span>{h.nombre} <i>{HEROES[otroHeroe(c)].zh === "美猴王" ? "挑战美猴王" : "挑战Yumimi"}</i></span>
+            <img src={imagen(c, c === "oro" || c === "jade" ? undefined : "trofeo")} alt="" /><span>{h.nombre} <i>{h.mote}</i></span>
           </button>
         ))}
         <button type="button" role="radio" aria-checked={varios} aria-label="De 2 a 4 jugadores en este dispositivo · 2–4人同屏" onClick={() => setHoja(true)}>

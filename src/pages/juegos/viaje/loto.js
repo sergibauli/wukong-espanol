@@ -1,6 +1,6 @@
 // v40 · Viaje del Rey Mono · la meta: un loto gigante en 3D que flota sobre la cima. Se va abriendo según sube la partida y, en la
 // victoria, florece del todo y entrega el pergamino sagrado (真经). Detrás, un halo de oro; alrededor, polen de luz en espiral.
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, Points, Quaternion, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector3, Euler } from "three";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, Points, Quaternion, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, Euler } from "three";
 import { CIMA, TAU } from "./montanaForma.js";
 
 const lienzo = (n, dibuja, h = n) => { const c = document.createElement("canvas"); c.width = n; c.height = h; dibuja(c.getContext("2d"), n, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -62,6 +62,15 @@ export class Loto {
     this.rayos = lam(mandala(false), -0.7, 5.4); this.aro = lam(mandala(true), -0.66, 5.4); this.nucleo = lam(m.tHalo, 0.1, 2.6, "#ffb45a");
     this.haz = new Mesh(new PlaneGeometry(1, 1).translate(0, 0.5, 0), new MeshBasicMaterial({ map: haz(), color: "#ffd58a", transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false, fog: false, side: DoubleSide })); this.haz.position.z = -0.4; this.haz.scale.set(1.5, 12, 1); cara.add(this.haz);
     this.suelo = new Mesh(new PlaneGeometry(4.4, 4.4).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: m.tHalo, color: "#ff9fb0", transparent: true, opacity: 0.4, depthWrite: false, blending: AdditiveBlending, toneMapped: false, fog: false })); this.suelo.position.y = 0.03;
+    // El palacio celestial (dibujo del dueño de la app) vive dentro del loto: los pétalos lo rodean por delante y por detrás, y se descubre al abrirse
+    const tp = new TextureLoader().load(`${m.base}juegos/viaje/palacio.webp`, () => m.mesa.pedir()); tp.colorSpace = SRGBColorSpace; tp.anisotropy = 8;
+    const pal = this.palacio = new Mesh(new PlaneGeometry(1, 0.735).translate(0, 0.3675, 0), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, uniforms: { f: { value: tp }, t: { value: 0 }, n: { value: 0 } },
+      vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+      fragmentShader: `varying vec2 v; uniform sampler2D f; uniform float t, n; void main(){ vec4 c = texture2D(f, v); if (c.a < .02) discard;
+        float vent = smoothstep(.82, .98, c.r) * smoothstep(.45, .75, c.g) * smoothstep(.75, .35, c.b), pasa = exp(-pow((v.x + v.y * .35 - fract(t * .11) * 2.4 + .5) * 9., 2.)); // ventanas encendidas y un brillo que cruza los tejados
+        vec3 col = c.rgb * (.94 - n * .16) + vec3(1., .62, .22) * vent * (.1 + n * .45) * (.85 + .15 * sin(t * 2.3 + v.x * 30.)) + vec3(1., .86, .55) * pasa * .3 * c.r;
+        gl_FragColor = vec4(col, c.a); #include <colorspace_fragment>
+      }`.replace("; #include", ";\n#include") })); pal.renderOrder = 1; cara.add(pal);
     // Polen de luz: sube en espiral
     const n = m.movil ? 70 : 150, geo = new BufferGeometry(), az = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) az[i] = Math.random(); geo.setAttribute("position", new BufferAttribute(az, 3));
     this.polen = new Points(geo, new ShaderMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { t: { value: 0 }, k: { value: 0 }, px: { value: 1 } },
@@ -77,18 +86,20 @@ export class Loto {
   abrir(si = true) { this.meta = si ? 1 : 0; if (this.m.quieto) this.gana = this.meta; }
   mover(fi, t, dt, hora) {
     this.gana += ((this.meta || 0) - this.gana) * Math.min(1, dt * 1.5);
-    const e = this.gana, n = Math.min(1, hora * 1.5), quiere = Math.max(0.12 + 0.55 * (this.m.altura || 0), e); this.abre += (quiere - this.abre) * (this.m.quieto ? 1 : Math.min(1, dt * 1.6)); this.abrirPetalos(this.abre);
-    const y = 1.05 + Math.sin(t * 0.8) * 0.07 + e * 1.2, // al florecer se eleva: el personaje queda debajo, a la vista
+    const e = this.gana, n = Math.min(1, hora * 1.5), quiere = Math.max(0.5 + 0.28 * (this.m.altura || 0), e); this.abre += (quiere - this.abre) * (this.m.quieto ? 1 : Math.min(1, dt * 1.6)); this.abrirPetalos(this.abre);
+    const y = 1.05 + Math.sin(t * 0.8) * 0.07 + e * 1.55, // al florecer se eleva: el personaje queda debajo, a la vista
        late = 0.92 + 0.08 * Math.sin(t * 1.4), centro = y + 0.75;
     this.flor.position.y = y; this.flor.rotation.y = t * 0.16; this.flor.scale.setScalar(1.3 * (1 + e * 0.12)); this.cara.rotation.y = fi + Math.PI / 2;
     this.mat.emissiveIntensity = 0.16 + n * 0.42 + e * 0.18; this.oro.emissiveIntensity = 0.45 + n * 0.5;
     this.rayos.position.y = this.aro.position.y = centro + 0.15; this.rayos.rotation.z = t * 0.05; this.aro.rotation.z = -t * 0.035; const s = 1 + e * 0.3; this.rayos.scale.setScalar(s); this.aro.scale.setScalar(s);
-    this.aro.material.opacity = (0.3 + n * 0.36 + e * 0.24) * late; this.rayos.material.opacity = 0.2 + n * 0.3 + e * 0.3;
+    const cerca = Math.max(e, 0.16 + 0.84 * Math.max(0, Math.min(1, ((this.m.altura || 0) - 0.72) / 0.2))); // el halo se enciende al llegar arriba
+    this.aro.material.opacity = (0.08 + n * 0.1 + e * 0.3) * late * cerca; this.rayos.material.opacity = (0.03 + n * 0.05 + e * 0.35) * cerca;
     this.nucleo.position.y = centro - 0.1; this.nucleo.material.opacity = (0.12 + n * 0.22 + this.abre * 0.14) * late; this.haz.position.y = centro - 0.3; this.haz.material.opacity = (0.06 + n * 0.14 + e * 0.5) * late; this.haz.scale.x = 1.5 + e * 1.3;
+    const asoma = Math.max(0, Math.min(1, (this.abre - 0.1) / 0.3)), pl = this.palacio, g = (2.3 + e * 0.35) * (0.6 + 0.4 * asoma); pl.position.y = y + 0.42 - (1 - asoma) * 0.5; pl.scale.setScalar(g); pl.material.uniforms.t.value = t; pl.material.uniforms.n.value = n;
     this.suelo.material.opacity = 0.2 + n * 0.35 + e * 0.2;
-    const r = this.rollo, sale = Math.max(0, Math.min(1, e * 1.5 - 0.35)), lee = Math.max(0, Math.min(1, e * 2.6 - 1.4)); r.visible = sale > 0.01; r.position.y = y + 0.7 + sale * 1.35; r.rotation.y = fi + Math.PI / 2 + (1 - lee) * 6 * sale + Math.sin(t * 0.9) * 0.16; r.scale.setScalar(1.25 * sale + 0.001);
+    const r = this.rollo, sale = Math.max(0, Math.min(1, e * 1.5 - 0.35)), lee = Math.max(0, Math.min(1, e * 2.6 - 1.4)); r.visible = sale > 0.01; r.position.y = y + 1 + sale * 2.25; r.rotation.y = fi + Math.PI / 2 + (1 - lee) * 6 * sale + Math.sin(t * 0.9) * 0.16; r.scale.setScalar(1.25 * sale + 0.001);
     this.hoja.scale.y = 0.04 + lee * 0.96; for (const v of this.varas) v.position.y = v.userData.s * (0.06 + lee * 0.42);
     const u = this.polen.material.uniforms; u.t.value = t; u.k.value = e; u.px.value = this.m.mesa.renderer.domElement.height * 1.5;
   }
-  soltar() { this.g.traverse((o) => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); if (o.material && o.material.map !== this.m.tHalo) o.material.map?.dispose(); o.material?.dispose(); }); this.brillo.dispose(); this.g.removeFromParent(); }
+  soltar() { this.g.traverse((o) => { if (o.isInstancedMesh) o.dispose(); o.geometry?.dispose(); if (o.material && o.material.map !== this.m.tHalo) o.material.map?.dispose(); o.material?.uniforms?.f?.value?.dispose(); o.material?.dispose(); }); this.brillo.dispose(); this.g.removeFromParent(); }
 }

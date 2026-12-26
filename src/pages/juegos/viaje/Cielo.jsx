@@ -11,27 +11,18 @@ export const Cielo = React.forwardRef(function Cielo(_, ref) {
   );
 });
 
-/** Entrada del juego: la montaña entera, girando despacio. Mientras se construye (o sin WebGL) se ve su retrato, en el mismo sitio. */
+/** Entrada del juego: el vídeo de la torre entre nubes (del dueño de la app, en bucle). Con movimiento reducido o si no arranca, su primer cuadro. */
+const ANCHA = "(min-width: 1024px), (orientation: landscape) and (max-height: 520px)";
 export function MundoViaje() {
-  const lienzo = React.useRef(null), caja = React.useRef(null), cielo = React.useRef(null);
-  const [lista, setLista] = React.useState(false);
-  React.useEffect(() => {
-    let fuera = false, m = null, ro = null;
-    import("./montana.js").then(({ Montana }) => {
-      if (fuera) return;
-      m = new Montana(lienzo.current, { alSeguir: (e) => cielo.current?.style.setProperty("--giro", (e.giro || 0).toFixed(4)), alListo: () => !fuera && setLista(true) });
-      m.ponerFichas([{ color: "jade" }, { color: "oro", cpu: true }]);
-      m.gira = 0.05;
-      const medir = () => { const a = lienzo.current?.getBoundingClientRect(), b = caja.current?.getBoundingClientRect(); if (a && b) { m.ponerLibre({ arriba: b.top - a.top, abajo: a.bottom - b.bottom, izq: b.left - a.left, der: a.right - b.right }); m.recolocar(true); } };
-      medir(); ro = new ResizeObserver(medir); ro.observe(lienzo.current.parentElement); ro.observe(caja.current);
-    }).catch(() => {});
-    return () => { fuera = true; ro?.disconnect(); m?.destruir(); };
-  }, []);
+  const [ancha, setAncha] = React.useState(() => matchMedia(ANCHA).matches), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, video = React.useRef(null);
+  React.useEffect(() => { const m = matchMedia(ANCHA), f = () => setAncha(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  React.useEffect(() => { const v = video.current; if (v) { v.muted = true; v.play().catch(() => {}); } }, [ancha]);
+  // Mientras se elige la unidad se va trayendo la montaña de la partida
+  React.useEffect(() => { const t = setTimeout(() => import("./montana.js").catch(() => {}), 1500); return () => clearTimeout(t); }, []);
+  const n = `./juegos/viaje/portada${ancha ? "" : "-movil"}`;
   return (
-    <div className={`vj-mundo${lista ? " es-lista" : ""}`} aria-hidden="true">
-      <Cielo ref={cielo} />
-      <div className="vj-mundo__caja" ref={caja}><img src="./juegos/viaje/montana.webp" alt="" /></div>
-      <div className="vj-mundo__lienzo"><canvas ref={lienzo} /></div>
+    <div className="vj-mundo" aria-hidden="true">
+      {quieto ? <img src={`${n}.webp`} alt="" /> : <video key={n} ref={video} src={`${n}.mp4`} poster={`${n}.webp`} autoPlay muted loop playsInline disablePictureInPicture disableRemotePlayback tabIndex={-1} />}
     </div>
   );
 }
