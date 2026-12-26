@@ -1,6 +1,6 @@
 // v50 · Viaje del Rey Mono · el agujero negro de los portales (迷 y 换) y la furia del dragón de piedra (风).
 // Son planos que miran siempre a la cámara; todo el dibujo está en el sombreador. Luz premultiplicada: el centro tapa y lo demás suma.
-import { Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from "three";
+import { Euler, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, ShaderMaterial, Vector3 } from "three";
 import { P, TAU, sitio } from "./montanaForma.js";
 import { anochecer } from "./efectos.js";
 
@@ -43,9 +43,40 @@ void main(){
     float tiras = pow(smoothstep(.45, .85, vn(gira(-t * .9 - 2.4 / (r + .25)) * n * 4.)), 1.6) * smoothstep(.45, .75, r) * smoothstep(1., .8, r); c += vec3(.52, .24, 1.) * tiras * .9; // jirones que caen desde el borde
     al = borde; c *= borde; float filo = exp(-pow((borde - .30) / .22, 2.)); c += mix(vec3(.46, .16, 1.), vec3(1., .5, .9), rasga) * filo * .42 * smoothstep(1., .85, r);
   }
+  { vec2 j = gira(-.30) * n; float h = abs(j.y), w = .012 + h * .075, nudo = .55 + .75 * vn(vec2(h * 9. - t * 7., 3. + step(0., j.y) * 9.)), chorro = smoothstep(.20, .34, h) * smoothstep(1., .45, r) * (exp(-abs(j.x) / w) + .35 * exp(-abs(j.x) / (w * 4.))) * nudo * (.75 + traga * .4); c += mix(vec3(.80, .95, 1.), vec3(.36, .30, 1.), smoothstep(.3, .9, h)) * chorro; al = max(al, chorro * .45 * step(r, 1.)); } // dos chorros de energía salen por los polos
   c += (vec3(.95, .86, 1.) * exp(-l * 7.) * 1.6 + vec3(.72, .50, 1.) * exp(-pow((l - (1. - golpe) * .95) / .03, 2.)) * smoothstep(1., .8, l)) * golpe; al = max(al, exp(-l * 5.) * golpe * .7);
   gl_FragColor = vec4(c, clamp(al, 0., 1.));
 }`;
+// El viaje: túnel de estrellas a toda pantalla. `abre` y `sale`: radio por el que entra y por el que se vuelve a ver el mundo
+const TUNEL = /* glsl */ `uniform float t, abre, sale, asp;
+void main(){
+  vec2 q = p * vec2(max(asp, 1.), max(1. / asp, 1.)); float r = length(q), a = atan(q.y, q.x) + .5 / (r + .3), z = .55 / (r + .03) + t * 5.; vec2 u = vec2(cos(a), sin(a));
+  float n = vn(u * 2.2 + z * .55) * .55 + vn(u * 5. - z * .9) * .3 + vn(u * 11. + z * 1.7) * .15, m = vn(u * 3. + z * .3 + 20.);
+  vec3 c = mix(vec3(.03, .01, .12), mix(vec3(.42, .10, .95), vec3(.06, .50, .95), m), smoothstep(.40, .80, n)) * smoothstep(.0, .5, r + .12); c += mix(vec3(1., .35, .75), vec3(1., .78, .35), m) * pow(smoothstep(.56, .86, n), 2.) * .9;
+  for (float k = 0.; k < 3.; k++) { float N = 46. + k * 34., i = floor((a / 6.2832 + 8.) * N), h = az(vec2(mod(i, N), k + 2.)), f = fract((a / 6.2832 + 8.) * N) - .5, s = fract(.16 / (r + .05) + t * (1.1 + h) + h * 7.); c += mix(vec3(.75, .85, 1.), vec3(1., .90, .70), h) * smoothstep(.42, .0, abs(f)) * smoothstep(.55, 1., s) * smoothstep(1., .97, s) * step(.45, h) * smoothstep(.05, .5, r) * 1.7; }
+  c += vec3(.95, .88, 1.) * exp(-r * 6.) * (.8 + sale * 1.5); float ra = (n - .5) * .3, ve = smoothstep(abre, abre - .16, r + ra) * smoothstep(sale - .16, sale, r + ra + step(sale, .001)), filo = exp(-pow((r + ra - abre + .08) / .06, 2.)) + step(.001, sale) * exp(-pow((r + ra - sale + .06) / .06, 2.));
+  c += vec3(.80, .55, 1.) * filo * .9; float al = max(ve, min(1., filo * .8)); gl_FragColor = vec4(min(c, 1.4) * al, al);
+}`;
+const PLANO = "varying vec2 p; void main(){ p = position.xy * 2.; gl_Position = vec4(position.xy * 2., 0., 1.); }";
+/** Cruza el túnel. `alMedio`: con la pantalla tapada, para mover al personaje y la cámara. */
+async function tunel(m, alMedio, ms = 1700) {
+  const o = plano(TUNEL, { abre: { value: 0 }, sale: { value: 0 }, asp: { value: (m.mesa.w || 1) / (m.mesa.h || 1) } }, 1, 30), u = o.material.uniforms; o.material.vertexShader = PLANO; m.mesa.mundo.add(o); let hecho = false;
+  await m.mesa.paso(ms, (t) => { u.t.value = t * 1.7; u.abre.value = suave(lim(t / 0.22)) * 2.9; u.sale.value = suave(lim((t - 0.8) / 0.2)) * 2.9; if (!hecho && t > 0.24) { hecho = true; alMedio(); } });
+  o.removeFromParent(); o.geometry.dispose(); o.material.dispose();
+}
+/** Rocas arrancadas del camino que caen al agujero en espiral. Devuelve cómo moverlas y cómo quitarlas. */
+function rocas(m, c, n) {
+  const geo = new IcosahedronGeometry(1, 1), G = geo.attributes.position; for (let i = 0; i < G.count; i++) { const a = G.getX(i), b = G.getY(i), d = G.getZ(i), f = 0.78 + 0.34 * Math.sin(a * 5.1 + b * 3.7) * Math.cos(d * 4.3 - b * 2.9) + 0.12 * Math.sin(d * 11 + a * 9); G.setXYZ(i, a * f, b * f * 0.72, d * f * 0.9); } geo.computeVertexNormals();
+  const o = new InstancedMesh(geo, new MeshStandardMaterial({ color: "#5a4a5e", emissive: "#1a0c26", roughness: 0.9, flatShading: true, transparent: true, toneMapped: false }), n), x = new Vector3(), y = new Vector3(), z = new Vector3(), q = new Quaternion(), e = new Vector3(), M4 = new Matrix4(), eu = new Euler(); o.renderOrder = 0; o.frustumCulled = false; m.mesa.mundo.add(o);
+  const l = Array.from({ length: n }, () => ({ a: Math.random() * TAU, k: Math.random(), v: 0.16 + Math.random() * 0.2, e: 0.03 + Math.random() ** 3 * 0.15, i: (Math.random() - 0.5) * 0.9, g: Math.random() * 9 }));
+  return {
+    mover(dt, abre, traga) {
+      m.mesa.camara.matrixWorld.extractBasis(x, y, z); l.forEach((h, i) => { h.k += dt * h.v * (1 + traga * 1.5) * (0.6 + h.k * 1.6); if (h.k > 1) { h.k = 0; h.a = Math.random() * TAU; } const R = (0.55 + 2.3 * (1 - h.k ** 1.6)) * abre; h.a -= (dt * 2.6) / Math.max(0.35, R * R * 0.45); const s = Math.sin(h.a) * R, k = Math.cos(h.a) * R, g = h.e * lim(h.k * 6) * lim((1 - h.k) * 5) * abre;
+        e.copy(c).addScaledVector(x, k).addScaledVector(y, s * (0.5 + h.i * 0.4) - k * 0.28).addScaledVector(z, 0.35 + s * 0.5); q.setFromEuler(eu.set(h.g + h.a, h.g * 2 + h.a * 0.7, 0)); o.setMatrixAt(i, M4.compose(e, q, y.clone().setScalar(Math.max(0.0001, g)))); }); o.instanceMatrix.needsUpdate = true;
+    },
+    quitar() { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); o.dispose(); },
+  };
+}
 // Luz helada que sale del dragón: rayos que se quiebran, ondas y haces
 const FURIA = /* glsl */ `uniform float t, op, golpe;
 void main(){
@@ -60,13 +91,13 @@ void main(){
 
 /** Abre un agujero negro sobre la casilla `s`, detrás de quien esté en ella. Devuelve { cerrar(), traga } y sigue vivo hasta que se cierra. */
 export function agujero(m, s, tam = 5.9) {
-  const q = sitio(s), u = { abre: { value: 0.02 }, traga: { value: 0 }, golpe: { value: 1 } }, o = plano(HOYO.replace("PASOS", m.movil ? "34" : "46"), u, tam, -1); P(q.fi, q.r, q.y + 1.55, o.position); m.mesa.mundo.add(o);
+  const q = sitio(s), u = { abre: { value: 0.02 }, traga: { value: 0 }, golpe: { value: 1 } }, o = plano(HOYO.replace("PASOS", m.movil ? "34" : "46"), u, tam, -1); P(q.fi, q.r, q.y + 1.55, o.position); m.mesa.mundo.add(o); const caen = rocas(m, o.position, m.movil ? 22 : 36);
   let meta = 1, abre = 0, vel = 0, cerrado = false; const O = m.objetos, k = O.puestos.findIndex((x) => x.s === s), e0 = k < 0 ? 0 : (O.puestos[k].e0 ||= O.puestos[k].e), objeto = (e) => { if (k >= 0) { O.puestos[k].e = e; O.poner(k); } }; objeto(0.001); // se traga hasta el objeto de la casilla
-  const fin = () => { objeto(e0); o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); };
+  const fin = () => { objeto(e0); caen.quitar(); o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); };
   m.vivos.add((dt) => {
     if (cerrado && abre < 0.03 && u.golpe.value <= 0) { fin(); return false; }
     vel += ((meta - abre) * (cerrado ? 70 : 46) - vel * (cerrado ? 15 : 8.5)) * Math.min(dt, 0.04); abre = Math.max(0.001, abre + vel * Math.min(dt, 0.04)); // se abre con rebote
-    o.material.uniforms.t.value += dt; u.abre.value = abre * (1 + Math.sin(m.t * 2.6) * 0.025); u.golpe.value = Math.max(0, u.golpe.value - dt * 1.7); return true;
+    o.material.uniforms.t.value += dt; u.abre.value = abre * (1 + Math.sin(m.t * 2.6) * 0.025); caen.mover(Math.min(dt, 0.05), Math.min(1, abre), u.traga.value); u.golpe.value = Math.max(0, u.golpe.value - dt * 1.7); return true;
   });
   anochecer(m, 0.75, 500); m.mesa.pedir();
   return { s, o, u, cerrar() { if (cerrado) return; cerrado = true; meta = 0; anochecer(m, 0, 900); u.golpe.value = 1; m.mesa.pedir(); } };
@@ -79,8 +110,8 @@ const viaje = (m, hoyo, f, ms, entra) => m.mesa.paso(ms, (t) => {
 /** El agujero se traga al personaje `i` y otro lo escupe en la casilla `a`. */
 export async function tragar(m, hoyo, i, a) {
   const f = m.fichas[i]; if (m.quieto) { f.s = a; m.repartir(true); m.seguir(i, 0.7); return; }
-  hoyo ||= agujero(m, f.s); m.sacudir(0.05, 700); await viaje(m, hoyo, f, 950, true); hoyo.cerrar(); m.fondo.fogonazo("#a45bff", 0.35); await m.mesa.paso(260, () => {});
-  f.s = a; m.repartir(true); m.seguir(i, 0.7); await m.mesa.paso(750, () => {}); const sale = agujero(m, a); await m.mesa.paso(420, () => {});
+  hoyo ||= agujero(m, f.s); m.sacudir(0.05, 700); await viaje(m, hoyo, f, 950, true); m.fondo.fogonazo("#a45bff", 0.35);
+  let sale; await tunel(m, () => { hoyo.cerrar(); f.s = a; m.repartir(true); m.seguir(i, 0.7); setTimeout(() => { if (!m.mesa.muerta) sale = agujero(m, a); }, 450); }); sale ||= agujero(m, a); await m.mesa.paso(120, () => {});
   await viaje(m, sale, f, 620, false); sale.cerrar(); m.onda(a, "#b98bff", true); m.sacudir(0.06, 260); m.mesa.pedir();
 }
 /** 换: un agujero para cada uno; se cruzan por dentro. */
@@ -88,7 +119,7 @@ export async function cambiar(m, hoyo, i, k) {
   const a = m.fichas[i], b = m.fichas[k]; if (!a || !b) return; const canje = () => { const s = a.s; a.s = b.s; b.s = s; m.repartir(true); m.seguir(i, 0.7); };
   if (m.quieto) { canje(); return; }
   const ha = hoyo || agujero(m, a.s), hb = agujero(m, b.s); await m.mesa.paso(420, () => {}); m.sacudir(0.05, 700); await Promise.all([viaje(m, ha, a, 950, true), viaje(m, hb, b, 950, true)]);
-  canje(); m.fondo.fogonazo("#a45bff", 0.4); await m.mesa.paso(620, () => {}); await Promise.all([viaje(m, hb, a, 620, false), viaje(m, ha, b, 620, false)]); // cada uno sale por el agujero del otro
+  m.fondo.fogonazo("#a45bff", 0.4); await tunel(m, canje); await Promise.all([viaje(m, hb, a, 620, false), viaje(m, ha, b, 620, false)]); // cada uno sale por el agujero del otro
   ha.cerrar(); hb.cerrar(); for (const f of [a, b]) m.onda(f.s, "#b98bff", true); m.mesa.pedir();
 }
 /** 风: luz, rayos y ondas detrás del dragón de piedra mientras está despierto. Devuelve cómo apagarla. */

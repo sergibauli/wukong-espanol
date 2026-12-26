@@ -168,7 +168,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const cerrar = (q = st.current?.pregunta) => { const s = st.current; if (!q || s?.pregunta !== q || q.elegida == null) return; s.pregunta = null; pintar(); q.resolver(q.ok); };
 
   // ---------- dado y movimiento ----------
-  const sonarDado = (j) => (n) => { const u = sonido.current; if (n === -2) u.dado("ruge"); else if (n < 0) { u.dado("sube"); u.voz(j.color, "golpe"); } else if (n < 10) { u.dado("choca", n); if (!n) navigator.vibrate?.(18); } else u.dado("punto", n - 10); };
+  const sonarDado = (j) => (n) => { const u = sonido.current; if (n === -3) { u.dado("fuego"); navigator.vibrate?.([30, 30, 60, 30, 90]); } else if (n === -2) u.dado("ruge"); else if (n < 0) { u.dado("sube"); u.voz(j.color, "golpe"); } else if (n < 10) { u.dado("choca", n); if (!n) navigator.vibrate?.(18); } else u.dado("punto", n - 10); };
   /** El respingo del dragón al despertarse con el dado (Montana.velando). */
   const grunir = () => setTimeout(() => { const e = escena.current; if (st.current?.dado === "espera" && e?.tirada && !e.quieto) { sonido.current.dado("grune"); navigator.vibrate?.(25); } }, 850);
   /** Una tirada del duelo: `k`, 0 para quien reta y 1 para su rival. Devuelve lo que sale. */

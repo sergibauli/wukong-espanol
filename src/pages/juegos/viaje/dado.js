@@ -1,7 +1,7 @@
 // v47 · Viaje del Rey Mono · la tirada. Todo va en las coordenadas del grupo del dado (1 = su lado), delante de la cámara:
 // sello de los ocho trigramas que gira debajo, columna de energía, el dragón del dueño, que lo guarda en su anillo, y una luz que lo rodea
 // (energía que acude, rayos, estallido). `Tirada.poner()` recibe en cada fotograma por dónde va y no guarda estado de tiempo.
-import { BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh, PlaneGeometry, ShaderMaterial, TextureLoader } from "three";
+import { BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh, PlaneGeometry, ShaderMaterial, TextureLoader, Vector2 } from "three";
 
 const TAU = Math.PI * 2, azar = (a, b) => a + Math.random() * (b - a);
 const VERT = "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
@@ -64,7 +64,7 @@ const V_DRAGON = /* glsl */ `varying vec2 v; uniform float t, ruge, vida, tic; v
   p *= 1. + tic * .035; p += cab * tic * vec2(sin(t * 74.) * .016, cos(t * 61.) * .010 + .018) + vec2(sin(uv.y * 24. - t * 40.) * .009 * centro, 0.) * tic; // respingo
   p += vec2(sin(t * 2.6 + uv.x * 3.), cos(t * 2.3)) * (.012 + tic * .03) * smoothstep(.33, .45, abs(q.x)) * smoothstep(.12, .3, q.y);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0., 1.); }`;
-const DRAGON = /* glsl */ `uniform sampler2D mapa, vela; uniform float t, forma, ruge, tono, brio, despierta, mirada; void main(){
+const DRAGON = /* glsl */ `uniform sampler2D mapa, vela; uniform float t, forma, ruge, tono, brio, despierta, mirada, lumbre; void main(){
   vec2 w = v * vec2(1., 1.536), o1 = w - vec2(.418, 1.199), o2 = w - vec2(.507, 1.199); float parp = smoothstep(.034, .020, min(length(o1 * vec2(.8, 1.2)), length(o2 * vec2(.8, 1.2))));
   vec4 m = texture2D(mapa, v); vec2 k = (v - vec2(.1389, .6384)) / vec2(.6771, .3616); // la cabeza despierta va en este recuadro
   if (despierta + mirada > 0. && k.x > 0. && k.x < 1. && k.y > 0. && k.y < 1.) { float b = smoothstep(0., .08, min(min(k.x, 1. - k.x), k.y)); m = mix(m, texture2D(vela, k), b * max(parp * min(1., mirada * 3.), smoothstep(.0, .5, despierta * 1.5 - distance(k, vec2(.49, .36)) * .9))); } vec3 c = pow(m.rgb, vec3(1.55)) * 1.12; float a = m.a, l = dot(c, vec3(.3, .6, .1)), verde = smoothstep(.0, .22, (c.g - c.r) / max(c.g, .04));
@@ -75,6 +75,8 @@ const DRAGON = /* glsl */ `uniform sampler2D mapa, vela; uniform float t, forma,
   float ojo = exp(-pow(distance(v * vec2(1., 1.536), vec2(.418, 1.199)) / .018, 2.)) + exp(-pow(distance(v * vec2(1., 1.536), vec2(.507, 1.199)) / .018, 2.)); c += vec3(1., .78, .25) * ojo * max((.35 + ruge * 1.4) * despierta, mirada * 1.5);
   float halo = exp(-dot(o1, o1) / .0009) + exp(-dot(o2, o2) / .0009), raya = exp(-pow(o1.x / .024, 2.) - pow(o1.y / .004, 2.)) + exp(-pow(o2.x / .024, 2.) - pow(o2.y / .004, 2.)); c += (vec3(1., .62, .14) * halo * .8 + vec3(1., .92, .6) * raya * .8) * mirada * mirada;
   c += vec3(1., .75, .32) * exp(-pow(distance((v - vec2(.505, .441)) * vec2(1., 1.536), vec2(0.)) / .2, 2.)) * (.10 + .10 * sin(t * 6.));
+  { float D = distance(w, vec2(.505, .677)); c *= 1. - .62 * smoothstep(.30, .13, D) * (1. - max(lumbre, min(1., brio * 2.2))); } // sin fuego, el aro pintado solo late
+  { float D = distance(w, vec2(.505, .677)), B = distance(w, vec2(.45, 1.09)); c = c * (1. + lumbre * .5 * exp(-D * 3.)) + c * mix(vec3(2.6, 1., .22), vec3(.3, 1.1, 2.8), tono) * lumbre * (exp(-D * D * 9.) * 1.7 + exp(-B * B * 60.) * .9); c *= 1. - lumbre * .35 * smoothstep(.35, .9, D); } // el fuego alumbra las escamas y deja lo lejano en sombra
   gl_FragColor = vec4(c * a * ver + vec3(1., .72, .28) * filo * a * 1.5, a * ver); }`;
 
 // La lámina de la cabeza: color, tono del rival y formarse o deshacerse en polvo de oro según `orden` (0 primero, 1 último)
@@ -86,6 +88,32 @@ const V_CABEZA = /* glsl */ `varying vec2 v; uniform float t, ruge; void main(){
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0., 1.); }`;
 const CABEZA = /* glsl */ `uniform sampler2D mapa; uniform float t, forma, ruge, tono; ${LAMINA} void main(){ vec4 c = lamina(texture2D(mapa, v), 1. - distance(v, vec2(.5, .3)) * .9, forma, tono, t, v);
   float ojo = exp(-pow(distance(v, vec2(.485, .552)) / .05, 2.)) + exp(-pow(distance(v, vec2(.673, .55)) / .04, 2.)), boca = exp(-pow(distance(v * vec2(1., .8), vec2(.6, .264)) / .10, 2.)); c.rgb += (vec3(1., .78, .25) * ojo * (.3 + ruge) + vec3(1., .42, .10) * boca * ruge * (.55 + .25 * sin(t * 23.))) * c.a; gl_FragColor = c; }`;
+// v51 · Aliento del dragón: chorro que sale de la boca (`boca`, vista desde el dado), revienta contra el dado y lo deja ardiendo. `delante` 1: las llamas que pasan por delante del dado.
+const FUEGO = /* glsl */ `uniform float t, lado, dado, sale, corta, arde, estela, azul, delante; uniform vec2 boca;
+float fb(vec2 q){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += vn(q) * a; q = mat2(1.6, 1.2, -1.2, 1.6) * q + 3.7; a *= .5; } return s / .97; }
+float lenguas(vec2 q, float sube){ vec2 w = vec2(fb(q * .8 + vec2(0., -sube * .5)), fb(q * .8 + vec2(5.2, -sube * .6))) - .5; return fb(q * vec2(1.5, .72) + w * 1.25 - vec2(0., sube)); } // lenguas largas, que se enroscan
+vec3 brasa(float k){ k = max(k, 0.); vec3 r = 1. - exp(-vec3(3.6, 1.02, .20) * k * k * 3.4); return mix(r, 1. - exp(-vec3(.34, 1.25, 3.6) * k * k * 3.4), azul); } // rojo, naranja, amarillo y blanco según el calor
+void main(){
+  vec2 p = (v - .5) * lado, b0 = abs(v - .5); vec3 c = vec3(0.); float al = 0., L = max(length(boca), .01); vec2 d = -boca / L, o = p - boca, q = p / dado; float s = dot(o, d) / L, w = dot(o, vec2(-d.y, d.x)), r = length(q); bool cerca = r < 3.1, tubo = s > -.15 && s < 1.25 && abs(w) < 1.9 * dado; if (!cerca && !tubo) discard;
+  if (arde > 0. && delante < .5 && cerca) { // humo que se levanta por detrás
+    float h = fb(q * vec2(.9, .7) - vec2(t * .15, t * 1.1)), a = smoothstep(.42, .80, h) * smoothstep(3.1, .8, length(q * vec2(1.15, .72) - vec2(0., .7))) * arde * .55; c = mix(vec3(.10, .05, .035), vec3(.04, .05, .10), azul) * a; al = a;
+  }
+  if (delante < .5 && sale > 0. && corta < 1. && tubo) { // el chorro: a presión en la garganta, abierto y roto al llegar
+    float an = mix(.10, .98, pow(clamp(s, 0., 1.), .8)) * dado, n = lenguas(vec2(w / dado * (3.4 - 1.6 * s), s * 2.1), t * 6.4) - .5, m = fb(vec2(w / dado * 6., s * 6. - t * 13.)) - .5, x = (w + n * .5 * dado * smoothstep(.1, 1., s)) / an;
+    float h = 1.05 - x * x + n * mix(.5, 1.7, smoothstep(.15, .95, s)) + m * .7 * s, llega = smoothstep(0., -.12, s - sale * 1.25 + n * .3) * smoothstep(-.03, .02, s) * smoothstep(-.08, .08, s - corta * 1.25 + m * .3) * smoothstep(1.18, .92, s), f = smoothstep(.0, .42, h) * llega;
+    vec3 k = brasa(clamp(h * .78 + .42 * (1. - s), 0., 1.25)) * f; c = c * (1. - f * .9) + k * 1.1; al = max(al, f * .88 * smoothstep(-.05, .5, h));
+    float bo = exp(-dot(o, o) / (.045 * dado * dado)) * smoothstep(0., .3, sale) * (1. - smoothstep(.4, 1., corta)); c += brasa(1.1) * bo; al = max(al, bo * .6); // la garganta, al blanco
+    c += brasa(.36) * exp(-abs(w) / (.7 * dado)) * smoothstep(-.25, .15, s) * smoothstep(1.4, .6, s) * step(s, sale * 1.25) * (1. - corta) * .35;
+  }
+  if (arde > 0. && cerca) { // revienta contra el dado, lo envuelve y, al caer, deja estela
+    float n = lenguas(q * vec2(1.15, 1.), t * 3.3) - .5, m = fb(q * vec2(4.2, 2.6) - vec2(3., t * 7.)) - .5; vec2 e = vec2(q.x * (1. + .30 * max(q.y, 0.)), q.y > 0. ? q.y * mix(sale > 0. ? .95 : .52, mix(.52, .34, estela), corta) : q.y * 1.02);
+    float h = 1.18 * (.5 + .5 * arde) - length(e) + n * 2.3 + m * .8, f = smoothstep(.0, .38, h) * arde * mix(1., smoothstep(.42, .98, r + n * .3) * .82, delante); vec3 k = brasa(clamp(h * .72 + .12 * (1. - r), 0., 1.2)) * f; c = c * (1. - f * .8) + k; al = max(al, f * .84 * smoothstep(.0, .5, h));
+    c += brasa(.42) * exp(-r * 1.25) * arde * .5 * (1. - delante);
+  }
+  if (delante > .5 && arde > 0.) for (float k = 0.; k < 3.; k++) { // pavesas
+    vec2 g = q * (1.5 + k * .7) - vec2(sin(t * 2. + q.y * 1.7 + k) * .35, t * (2.2 + k)), i = floor(g), f = fract(g) - .5; float h = az(i + k * 17.); vec2 u = f - (vec2(az(i + 2.), az(i + 5.)) - .5) * .7; c += brasa(.95) * exp(-dot(u * vec2(1.5, .7), u) * 420.) * step(.62, h) * (.5 + .5 * sin(t * 19. + h * 50.)) * smoothstep(3., .9, r) * arde * 1.5; }
+  float b = smoothstep(.5, .40, max(b0.x, b0.y)); gl_FragColor = vec4(c * b, clamp(al, 0., 1.) * b);
+}`;
 const M = 90, ALTO_DRAGON = 1.536;
 export class Tirada {
   constructor(m) {
@@ -94,11 +122,12 @@ export class Tirada {
     this.sello = pon(new PlaneGeometry(4.3, 4.3), material(SELLO, u({ mapa: this.mapa, t: 0, giro: 0, op: 0, abre: 0, onda: 0 })), 6); this.sello.rotation.x = -1.14; this.sello.position.y = -0.74;
     this.columna = pon(new CylinderGeometry(1.95, 1.7, 2.7, 48, 1, true), material(COLUMNA, u({ t: 0, op: 0 })), 7); this.columna.rotation.x = 0.43; this.columna.position.y = 0.45;
     this.luz = pon(new PlaneGeometry(1, 1), material(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
-    const mat = material(DRAGON, u({ mapa: null, vela: null, t: 0, forma: 0, ruge: 0, despierta: 0, mirada: 0, tic: 0, vida: 1, tono: 0, brio: 0 })); mat.vertexShader = V_DRAGON;
+    const mat = material(DRAGON, u({ mapa: null, vela: null, t: 0, forma: 0, ruge: 0, despierta: 0, mirada: 0, tic: 0, vida: 1, tono: 0, brio: 0, lumbre: 0 })); mat.vertexShader = V_DRAGON;
     this.dragon = pon(new PlaneGeometry(1, ALTO_DRAGON, 36, 54), mat, 7.2);
 const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.webp`, (x) => { x.anisotropy = 4; if (this.suelta) x.dispose(); else { (this.laminas ||= []).push(x); pon(x); } }, undefined, () => {});
     lee("dragon-dado", (x) => { mat.uniforms.mapa.value = x; }); lee("dragon-despierto", (x) => { mat.uniforms.vela.value = x; });
     const mc = material(CABEZA, u({ mapa: null, t: 0, forma: 0, ruge: 0, tono: 0 })); mc.vertexShader = V_CABEZA; this.cabeza = pon(new PlaneGeometry(1, 1, 36, 36), mc, 7.2); lee("dragon-cabeza", (x) => { mc.uniforms.mapa.value = x; });
+    this.fuego = [0, 1].map((delante) => pon(new PlaneGeometry(1, 1), material(m.movil ? FUEGO.replace("i < 5", "i < 3").replace("/ .97", "/ .875") : FUEGO.replace("i < 5", "i < 4").replace("/ .97", "/ .94"), { ...u({ t: 0, lado: 1, dado: 1, sale: 0, corta: 0, arde: 0, estela: 0, azul: 0, delante }), boca: { value: new Vector2() } }), delante ? 9.6 : 8.6));
     // Chispas con peso: rayitas orientadas según hacia dónde van
     const geo = new BufferGeometry(), idx = [], uv = new Float32Array(M * 8); this.cp = new BufferAttribute(new Float32Array(M * 12), 3); this.cp.setUsage(DynamicDrawUsage); for (let i = 0; i < M; i++) { uv.set([0, 0, 1, 0, 0, 1, 1, 1], i * 8); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); } geo.setAttribute("position", this.cp); geo.setAttribute("uv", new BufferAttribute(uv, 2)); geo.setIndex(idx);
     this.chispas = pon(geo, material("void main(){ vec2 p = v * 2. - 1.; float a = exp(-p.y * p.y * 5.) * smoothstep(1., .2, abs(p.x)); gl_FragColor = vec4(mix(vec3(1., .40, .08), vec3(1., .95, .75), v.x) * a * 1.5, a * .35); }", {}), 8); this.chispas.visible = false; this.l = Array.from({ length: M }, () => ({}));
@@ -106,7 +135,7 @@ const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.web
   }
   u(o) { return o.material.uniforms; }
   /** Sin tirada en marcha: solo queda el sello. */
-  quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.u(this.sello).onda.value = 0; }
+  quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.quemar(0); this.u(this.sello).onda.value = 0; }
   sellar(op, abre, giro, t, onda = 0) { const s = this.u(this.sello); this.sello.visible = op > 0.01 && !this.sinSello; s.op.value = op; s.abre.value = abre; s.giro.value = giro; s.t.value = t; s.onda.value = onda; }
   energia(op, t) { this.columna.visible = op > 0.01 && !this.sinSello; const s = this.u(this.columna); s.op.value = op; s.t.value = t; }
   brillar(t, x, y, tam, { carga = 0, rayos = 0, golpe = 0, fuerza = 1 }) { const o = this.luz, s = this.u(o); o.visible = carga > 0.01 || rayos > 0.01 || (golpe > 0 && golpe < 1); o.position.set(x, y, -0.2); o.scale.setScalar(tam); s.t.value = t; s.carga.value = carga; s.rayos.value = rayos; s.golpe.value = golpe; s.fuerza.value = fuerza; }
@@ -114,6 +143,13 @@ const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.web
   invocar(nido, forma, ruge, t, brio = 0, despierta = 1, mirada = 0, tic = 0) {
     const o = this.dragon, s = this.u(o); o.visible = !!s.mapa.value && forma > 0.005; if (!o.visible) return; const w = nido.ancho * (1 + ruge * 0.05);
     o.scale.set(w, w, 1); o.position.set(nido.x - 0.005 * w, nido.y + 0.059 * ALTO_DRAGON * w, -0.6); Object.assign(s.t, { value: t }); s.forma.value = forma; s.ruge.value = ruge; s.brio.value = brio; s.despierta.value = s.vela.value ? despierta : 0; s.mirada.value = s.vela.value ? mirada : 0; s.tic.value = tic;
+  }
+  /** Dónde queda la boca del dragón formado en `nido`, en lados del dado. */
+  boca(nido, ruge = 0) { const w = nido.ancho * (1 + ruge * 0.05); return [nido.x - 0.055 * w, nido.y + (0.059 * ALTO_DRAGON + 0.33 - 0.066 * ruge) * w]; }
+  /** Fuego: el dado en (x, y) con tamaño `e`, la boca en `b`. `sale` y `corta` 0–1: por dónde van la punta y la cola del chorro; `arde` 0–1: llamas del dado. */
+  quemar(t, x = 0, y = 0, e = 1, b = null, sale = 0, corta = 0, arde = 0, estela = 0) {
+    const D = this.dragon && this.u(this.dragon); if (D) D.lumbre.value = Math.max(arde, sale * (1 - corta)) * (0.85 + 0.15 * Math.sin(t * 31));
+    this.fuego?.forEach((o, i) => { const s = this.u(o); o.visible = i ? arde > 0.01 : arde > 0.01 || (sale > 0 && corta < 1); if (!o.visible) return; const bx = b ? b[0] - x : 0, by = b ? b[1] - y : 1, L = 2 * Math.max(e * 3.1, i ? 0 : Math.hypot(bx, by) + e * 0.9); o.position.set(x, y, i ? 0.7 : -0.3); o.scale.setScalar(L); s.lado.value = L; s.dado.value = e; s.boca.value.set(bx, by); s.t.value = t; s.sale.value = sale; s.corta.value = corta; s.arde.value = arde; s.estela.value = estela; s.azul.value = this.u(this.dragon).tono.value; });
   }
   /** Con un seis asoma la cabeza del dragón y ruge. `d`: { x, y, lado } en lados del dado. */
   asomar(d, forma, ruge, t, tono) { const o = this.cabeza, s = this.u(o); o.visible = !!s.mapa.value && forma > 0.005; if (!o.visible) return; const w = d.lado * (0.86 + 0.14 * forma + ruge * 0.06); o.scale.set(w, w, 1); o.position.set(d.x, d.y - (1 - forma) * d.lado * 0.12, -0.6); s.t.value = t; s.forma.value = forma; s.ruge.value = ruge; s.tono.value = tono; }
