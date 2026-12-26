@@ -12,3 +12,9 @@ Encargo en curso: actualizar el tráiler con la web nueva, que sea más espectac
 - Sesiones de render en la nube (suben MP4 a `salida/tramos/`): cine-torre, cine-puerta, cine-lago, cine-feria, cine-mundos, cine-letras-b (fotogramas 58–115; 0–57 se hacen aquí en `$S/cine/letras`). El plano `islas` quedó descartado: vale `letras`. El teatro ya está hecho en `$S/cine/teatro`.
 - Render final por trozos en `fotogramas-s/` (guion v7). Después: tramo al revisor → `herramientas/monta.sh` (1420k para bajar de 50 MB) → portada (235,3) → entrega.
 - Plano `letras` (pronunciación): al juntar las dos mitades, pasar por `ffmpeg -vf eq=contrast=1.12:saturation=1.18` antes de dejarlo en `capturas/cine-letras`. Trozos a hacer después: 90–96.
+
+## Corrección tras el informe del revisor (A 8,2 · B 7,6 · C 7,7)
+- Hechos en `film/guion.js`: ruleta sin barra de menú, cartas/gong/sopa enteros (cabecera del juego tapada con `h`/`hc` en `escenario`), oral en oro, carpas (`arte/carpa.webp`), aros con chispas, tesoros en fila, 猫 a pincel (`E.ga`), lupas a líneas completas, sello 对. Piezas a cámara solo en cartas y tornillos (parejas, menos).
+- Sonido: `audio/mezcla.py` baja la música antes de cada puerta y en 138–216.
+- Torre definitiva: `salida/tramos/cine-torre.mp4` + filtro (contrast 1.16, saturation 1.38, colorbalance) → `$S/cine/torre2`.
+- Render en curso: 138–156, 190–214, 94–112, 114–130, 12–36, 42–52. Después: letras, lago, puerta y mundos; reenviar al revisor.
