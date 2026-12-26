@@ -1,18 +1,14 @@
-rec-memory.mp4 · PROVISIONAL (sin emojis, con lotos) · 1080×1920 · 30 fps · 650 fotogramas (0–649) · crf 19 para bajar de 45 MB
-Web grabada: origin/main bb0bae84. Fotogramas contados desde 0.
-0    entrada: la mesa asoma de la niebla (0–15 casi solo el fondo; para cortar, empezar en 16)
-0    título del nivel: 竹林小桥 completo hacia 35–70, se va hacia 88
-88   pareja 1, lenta: hijo / 儿子 (unidas y de frente ~130–155)
-162  pareja 2, lenta: nuera / 儿媳
-236  pareja 3: cuñado; empieza la racha (cartel 好 ×3 hacia 275)
-263  pareja 4: sobrino
-290  pareja 5: primo
-317  pareja 6: suegra
-344  pareja 7: yerno
-371  pareja 8, la última: padres / 父母 (cartel 无敌 ×8 hacia 410–440)
-460  el cuadro despierta y se levanta en relieve; cruza el Rey Mono (~472–515)
-478  se abre el pergamino (abierto del todo hacia 495)
-484  primeros fuegos
-524  los fuegos escriben 真; 棒 desde ~536; 真棒 entero 545–580
-599  panel de resultado (tres estrellas hacia 635)
-649  fin
+rec-memory.mp4 · 1080x1920, 30 fps, 436 fotogramas (0-435) · web: main 8c6e5e64
+Unidad 14 (la familia), figuras 3D propias. Fotogramas contados desde 0.
+
+0        entrada; título del nivel 竹林小桥 (completo ~13-52)
+62       pareja 1: familia / 家庭 (con su figura ~117-135)
+140      pareja 2: abuela / 祖母·外婆 (figura en grande ~195-215)
+218      CORTE: última pareja, tía; todas las figuras en pie, 无敌 racha x8
+256      el cuadro despierta
+273-310  cruza el Rey Mono; se abre el pergamino (abierto ~290-299)
+286      primeros fuegos artificiales
+320      los fuegos escriben 真; 棒 desde 330
+340-375  真棒 entero
+395      panel de resultado (tres estrellas ~430)
+435      fin

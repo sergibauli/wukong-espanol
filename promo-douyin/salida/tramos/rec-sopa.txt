@@ -1,0 +1,12 @@
+rec-sopa.mp4 · 1080x1920, 30 fps, 494 fotogramas (0-493) · web: main 8c6e5e64
+Unidad 14 (la familia), figuras 3D propias. Fotogramas contados desde 0.
+
+0        entrada del cofre con pozo de luz (fichas cayendo ~13-30, tablero listo ~39)
+62       palabra 1: FAMILIA (figura en grande ~104-115)
+136      palabra 2: ABUELA (figura en grande ~169-185)
+207      CORTE: última palabra, ABUELO; «¡Sopa completa!», racha x8
+248      las fichas se dan la vuelta y se abre al paisaje
+312-375  paisaje en relieve, la cámara gira alrededor
+376      pasa el Rey Mono y se atraviesa el marco (centro ~390-405)
+445      resultado (tres estrellas ~480)
+493      fin
