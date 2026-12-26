@@ -119,27 +119,10 @@ function tejado(a, h, y, alza = 0.12, f = a) {
   g.setAttribute("position", new Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
-/** Estandarte ondeante acabado en dos puntas; el asta queda en x = 0. */
-function estandarte() { const g = new PlaneGeometry(0.62, 0.52, 14, 4).translate(0.31, 0, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.62, v = p.getY(i) / 0.26; p.setXYZ(i, p.getX(i) - Math.max(0, u - 0.7) * (1 - Math.abs(v)) * 0.55, p.getY(i) * (1 - u * 0.12) - u * u * 0.07, Math.sin(u * 6.5) * 0.075 * u); } g.computeVertexNormals(); return g; }
-const PISOS = [[0.1, 0.33], [0.5, 0.26], [0.88, 0.19]]; // pagoda: [alto del suelo, medio lado]
 const ORO = "#f0bb4a", LACA = "#b4142c", TEJA = "#e09a22", JADE = "#2f8f62", HUESO = "#f3e6c8", TRONCO = "#6b4128";
 
-/** Lo que acompaña a cada casilla especial: detrás de ella, contra la pared. +z mira hacia fuera. */
-const ADORNOS = {
-  pagoda: () => [pieza(cil(0.62, 0.68, 0.1, 4), "#cfc3a8", [0, 0.05, 0], [0, Math.PI / 4, 0]), ...PISOS.flatMap(([y, w]) => [pieza(cil(w * 1.24, w * 1.24, 0.28, 4), "#9d1a2c", [0, y + 0.14, 0], [0, Math.PI / 4, 0]), ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => [pieza(cil(0.025, 0.028, 0.28, 8), "#d8324a", [a * w * 0.95, y + 0.14, b * w * 0.95]), pieza(bola(0.03, 8), ORO, [a * (w + 0.2) * 1.1, y + 0.37, b * (w + 0.2) * 1.1])]), pieza(tejado(w + 0.2, 0.15, y + 0.27, 0.09), "#1f7f5e"), pieza(cil((w + 0.03) * 1.3, (w + 0.03) * 1.3, 0.03, 4), ORO, [0, y + 0.265, 0], [0, Math.PI / 4, 0])]), pieza(cil(0.012, 0.03, 0.26, 8), ORO, [0, 1.4, 0]), pieza(bola(0.055, 12), ORO, [0, 1.36, 0]), pieza(bola(0.035, 10), ORO, [0, 1.52, 0])],
-  laberinto: () => [pieza(new TorusGeometry(0.52, 0.11, 16, 48), "#d9cdb4", [0, 0.66, 0]), pieza(new TorusGeometry(0.42, 0.022, 10, 48), ORO, [0, 0.66, 0.05]), pieza(new TorusGeometry(0.635, 0.014, 8, 48), ORO, [0, 0.66, 0]), pieza(cil(0.1, 0.13, 0.22, 4), "#b9ad94", [-0.45, 0.1, 0]), pieza(cil(0.1, 0.13, 0.22, 4), "#b9ad94", [0.45, 0.1, 0]), pieza(tejado(0.62, 0.17, 1.27, 0.1, 0.2), JADE), pieza(bola(0.06, 12), ORO, [0, 1.47, 0])],
-  linterna: () => [pieza(cil(0.03, 0.04, 1.1, 8), TRONCO, [-0.28, 0.55, 0]), pieza(cil(0.022, 0.022, 0.5, 6), TRONCO, [-0.08, 1.06, 0], [0, 0, Math.PI / 2]), pieza(cil(0.1, 0.1, 0.04), ORO, [0.12, 0.97, 0]), pieza(cil(0.1, 0.1, 0.04), ORO, [0.12, 0.61, 0]), pieza(new ConeGeometry(0.03, 0.2, 8), LACA, [0.12, 0.49, 0])],
-  pozo: () => [pieza(torno([[0.2, 0], [0.3, 0], [0.32, 0.26], [0.24, 0.3], [0.2, 0.26], [0.2, 0]]), "#a99a86"), pieza(cil(0.2, 0.2, 0.02), "#0c2338", [0, 0.16, 0]), pieza(cil(0.025, 0.025, 0.7, 6), TRONCO, [-0.25, 0.42, 0]), pieza(cil(0.025, 0.025, 0.7, 6), TRONCO, [0.25, 0.42, 0]), pieza(tejado(0.4, 0.2, 0.74, 0.08, 0.28), LACA)],
-  // Tambor de guerra con dos estandartes cruzados
-  reto: () => [pieza(cil(0.36, 0.36, 0.34, 28), LACA, [0, 0.66, 0], [Math.PI / 2, 0, 0]), pieza(cil(0.31, 0.31, 0.37, 28), HUESO, [0, 0.66, 0], [Math.PI / 2, 0, 0]), ...[-0.15, 0.15].map((z) => pieza(new TorusGeometry(0.355, 0.03, 8, 32), ORO, [0, 0.66, z])), ...[-1, 1].flatMap((k) => [pieza(cil(0.03, 0.035, 0.8, 8), TRONCO, [k * 0.2, 0.33, 0], [0, 0, k * 0.5]), pieza(cil(0.018, 0.022, 1.9, 8), ORO, [k * 0.42, 0.95, 0.06], [0, 0, -k * 0.16]), pieza(estandarte(), k < 0 ? "#e23a30" : "#2f7fe0", [k * 0.57 - (k > 0 ? 0.03 : 0), 1.5, 0.06], [0, Math.PI, k > 0 ? 0.16 : 0.16])])],
-  // Estela con el talismán amarillo del hechizo
-  hechizo: () => [pieza(cil(0.42, 0.5, 0.16, 4), "#b9ad94", [0, 0.08, 0], [0, Math.PI / 4, 0], [1, 1, 0.7]), pieza(new BoxGeometry(0.56, 1.0, 0.18), "#8d8fa3", [0, 0.64, 0]), pieza(tejado(0.46, 0.18, 1.14, 0.08, 0.2), JADE), pieza(bola(0.05, 10), ORO, [0, 1.35, 0]), pieza(new BoxGeometry(0.28, 0.66, 0.02), "#ffd34a", [0, 0.68, 0.1]), ...[0.86, 0.72, 0.58, 0.46].map((y, i) => pieza(new BoxGeometry([0.16, 0.05, 0.18, 0.05][i], 0.03, 0.02), LACA, [0, y, 0.112])), pieza(new BoxGeometry(0.03, 0.44, 0.02), LACA, [0, 0.66, 0.111])],
-  // Espejo de bronce en su pie
-  espejo: () => [pieza(cil(0.24, 0.34, 0.12, 24), TRONCO, [0, 0.06, 0]), pieza(cil(0.05, 0.07, 0.3, 10), ORO, [0, 0.25, 0]), pieza(new TorusGeometry(0.46, 0.06, 14, 48), ORO, [0, 0.86, 0]), pieza(cil(0.45, 0.45, 0.03, 40), "#1c6a60", [0, 0.86, -0.02], [Math.PI / 2, 0, 0]), ...[...Array(8)].map((_, i) => pieza(bola(0.045, 8), JADE, [Math.cos((i / 8) * TAU) * 0.46, 0.86 + Math.sin((i / 8) * TAU) * 0.46, 0.05]))],
-  // Cofre entreabierto, lleno de oro
-  cofre: () => [pieza(new BoxGeometry(0.84, 0.36, 0.5), "#9a2a1e", [0, 0.2, 0]), ...[-0.3, 0.3].flatMap((x) => [pieza(new BoxGeometry(0.08, 0.39, 0.53), ORO, [x, 0.2, 0]), pieza(cil(0.268, 0.268, 0.08, 24), ORO, [x, 0.46, -0.13], [0.55, 0, Math.PI / 2])]), pieza(new CylinderGeometry(0.25, 0.25, 0.84, 24, 1, false, 0, Math.PI), "#b3301f", [0, 0.46, -0.13], [-0.95, 0, Math.PI / 2]), pieza(bola(0.3, 20), "#ffcf4a", [0, 0.36, 0.02], [0, 0, 0], [1.2, 0.45, 0.72]), pieza(new BoxGeometry(0.13, 0.15, 0.04), ORO, [0, 0.29, 0.27]), ...[[-0.24, 0.51, 0.1], [0.05, 0.53, 0.08], [0.22, 0.49, 0.14]].map((p, i) => pieza(cil(0.07, 0.07, 0.02, 16), "#ffe28a", p, [1.1, i, 0.3]))],
-  puente: () => [pieza(new TorusGeometry(0.42, 0.055, 8, 28, Math.PI), LACA, [0, 0.42, 0]), pieza(cil(0.055, 0.07, 0.44), LACA, [-0.42, 0.22, 0]), pieza(cil(0.055, 0.07, 0.44), LACA, [0.42, 0.22, 0]), pieza(tejado(0.6, 0.16, 0.9, 0.12, 0.2), JADE), pieza(bola(0.06, 10), ORO, [0, 1.08, 0]), pieza(new CapsuleGeometry(0.03, 0.8, 4, 8), ORO, [0, 0.62, 0], [0, 0, Math.PI / 2])],
-};
+/** 迷宫: puerta de luna, con el remolino dentro. Los demás objetos de las casillas son dibujos (objetos.js). */
+const puertaLuna = () => [pieza(new TorusGeometry(0.52, 0.11, 16, 48), "#d9cdb4", [0, 0.66, 0]), pieza(new TorusGeometry(0.42, 0.022, 10, 48), ORO, [0, 0.66, 0.05]), pieza(new TorusGeometry(0.635, 0.014, 8, 48), ORO, [0, 0.66, 0]), pieza(cil(0.1, 0.13, 0.22, 4), "#b9ad94", [-0.45, 0.1, 0]), pieza(cil(0.1, 0.13, 0.22, 4), "#b9ad94", [0.45, 0.1, 0]), pieza(tejado(0.62, 0.17, 1.27, 0.1, 0.2), JADE), pieza(bola(0.06, 12), ORO, [0, 1.47, 0])];
 /** Nube de una sola pieza: lóbulos fundidos (la mayor distancia, suavizada, a un puñado de esferas) y panza plana. */
 function nubeSuave() {
   const g = new SphereGeometry(1, 56, 36), p = g.attributes.position, d = new Vector3(), L = [[0, 0.06, 0, 0.27], [-0.3, 0.01, 0.02, 0.2], [0.3, 0.03, 0, 0.22], [-0.52, -0.03, 0, 0.12], [0.55, -0.03, 0.02, 0.13], [0.13, 0.17, 0.02, 0.18]];
@@ -174,7 +157,7 @@ function carasLosas(px) {
 
 const enSitio = (l, fi, r, y, s = 1) => { const m = new Matrix4().compose(P(fi, r, y, new Vector3()), new Quaternion().setFromEuler(new Euler(0, fi + Math.PI / 2, 0)), new Vector3(s, s, s)); return l.map((g) => g.applyMatrix4(m)); };
 
-/** Levanta la montaña entera en `mundo`. Devuelve lo que se anima: { cascada, farolas, luzTemplo }. */
+/** Levanta la montaña entera en `mundo`. Devuelve lo que se anima: lo que usa montana.js. */
 export function levantar(mundo, { movil, base = "./", alCargar }) {
   const r = azar(11), vc = { vertexColors: true, side: DoubleSide };
   const mapaRoca = new TextureLoader().load(`${base}juegos/viaje/roca.webp`, alCargar); mapaRoca.colorSpace = SRGBColorSpace; mapaRoca.wrapS = RepeatWrapping; mapaRoca.wrapT = MirroredRepeatWrapping; mapaRoca.anisotropy = 8;
@@ -272,24 +255,16 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   pon(mergeGeometries(cantos), pulsa(new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, envMapIntensity: 0.8 }), false));
 
   // Adornos, pinos y templo
-  const l = [], farolas = [];
-  for (const [k, e] of Object.entries(ESPECIALES)) {
-    if (!ADORNOS[e.tipo]) continue;
-    const q = sitio(+k), R = q.r - 0.62;
-    l.push(...enSitio(ADORNOS[e.tipo](), q.fi, R, q.y, +k > META - 7 ? 0.85 : 1));
-    if (e.tipo === "linterna") { const v = P(q.fi, R, q.y + 0.79, new Vector3()); v.add(new Vector3(-Math.sin(q.fi), 0, -Math.cos(q.fi)).multiplyScalar(0.12)); farolas.push(v); }
-  }
+  const l = [], puestos = []; // `puestos`: dónde va cada objeto ilustrado (objetos.js)
   // Bosque ilustrado: abajo cerezos y bambú, a media altura pinos, arriba otoño
   const bosque = [], planta = (n, fi, R, y, alto, mas) => { const v = P(fi, R, y, new Vector3()); bosque.push({ n, x: v.x, y: v.y, z: v.z, fi, alto, espejo: r() < 0.5, luz: 0.94 + r() * 0.12, mece: 0.012, ...mas }); }, uno = (l) => l[Math.floor(r() * l.length)];
   const lumbres = []; // de noche se encienden: [sitio, tamaño, color]
-  const nubes = [], portales = [], ventanas = [];
+  const nubes = [], portales = [], LUMBRE = { pagoda: [1.8, "#ffa24a"], laberinto: [2, "#b06aff"], espejo: [2, "#9a6aff"], cofre: [1.8, "#ffc04a"], linterna: [2.1, "#ff7a3a"], melocoton: [1.9, "#ffb48a"], hechizo: [1.8, "#ffd35e"], puente: [2, "#9ff0e0"] };
   for (const [k, e] of Object.entries(ESPECIALES)) {
     const q = sitio(+k), R = q.r - 0.62, s = +k > META - 7 ? 0.85 : 1;
-    if (e.tipo === "melocoton") planta("cerezo", q.fi, R, q.y - 0.04, 1.9 * s);
-    if (e.tipo === "pagoda") { for (const [y, w] of PISOS) for (let c = 0; c < 4; c++) ventanas.push(...enSitio([new PlaneGeometry(w * 1.15, 0.13).translate(0, y + 0.14, w * 0.9).rotateY((c * Math.PI) / 2)], q.fi, R, q.y, s)); lumbres.push([P(q.fi, R + 0.5, q.y + 0.6, new Vector3()), 1.8, "#ffa24a"]); }
-    if (e.tipo === "laberinto") { portales.push(...enSitio([new CircleGeometry(0.42, 40).translate(0, 0.66, 0)], q.fi, R, q.y)); lumbres.push([P(q.fi, R + 0.3, q.y + 0.66, new Vector3()), 2, "#b06aff"]); }
-    if (e.tipo === "espejo") { portales.push(...enSitio([new CircleGeometry(0.42, 40).translate(0, 0.86, 0.02)], q.fi, R, q.y, s)); lumbres.push([P(q.fi, R + 0.3, q.y + 0.86, new Vector3()), 2, "#4fe0c0"]); }
-    if (e.tipo === "cofre") lumbres.push([P(q.fi, R + 0.3, q.y + 0.5, new Vector3()), 1.8, "#ffc04a"]);
+    if (e.tipo === "laberinto") { l.push(...enSitio(puertaLuna(), q.fi, R, q.y, s)); portales.push(...enSitio([new CircleGeometry(0.42, 40).translate(0, 0.66, 0)], q.fi, R, q.y, s)); }
+    if (e.tipo !== "nube" && !e.fin) puestos.push({ s: +k, tipo: e.tipo, p: P(q.fi, R, q.y, new Vector3()), e: s });
+    if (LUMBRE[e.tipo]) lumbres.push([P(q.fi, R + 0.35, q.y + 0.7 * s, new Vector3()), ...LUMBRE[e.tipo]]);
     if (e.tipo === "nube") nubes.push(P(q.fi, q.r - 0.5, q.y + 0.42, new Vector3()));
   }
   const techo = (s) => { const g = giroDe(s); return (g + TAU <= GFIN ? altoDe(g + TAU) : CIMA.y) - altoDe(g); }; // hueco hasta el sendero de arriba
@@ -308,7 +283,7 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     else if (q < 0.88) l.push(...enSitio([0, 1, 2].flatMap((k) => { const x = Math.cos(k * 2.1) * 0.13, y = Math.sin(k * 2.1) * 0.13; return [pieza(new SphereGeometry(0.052, 7, 5), FLOR[(i + (k > 1)) % 4], [x, 0.1, y], [0, 0, 0], [1, 0.55, 1]), pieza(new SphereGeometry(0.02, 5, 4), "#e89a1e", [x, 0.128, y])]; }), a, R, 0, s));
     else l.push(...enSitio([pieza(new IcosahedronGeometry(0.17, 0), "#b9ad97", [0, 0.05, 0], [q * 9, i, 0], [1.2, 0.7, 1]), pieza(new IcosahedronGeometry(0.1, 0), "#8f9a94", [0.19, 0.03, 0.06], [i, q, 0])], a, R, 0, s));
   }
-  lumbres.push([new Vector3(0, CIMA.y + 1, 0), 5, "#ff8a70"], ...farolas.map((v) => [v, 1.9, "#ff7a3a"]));
+  lumbres.push([new Vector3(0, CIMA.y + 1, 0), 5, "#ff8a70"]);
   // Arcos de entrada a cada mundo (牌坊), a caballo del sendero entre dos casillas
   const letreros = [];
   MUNDOS.slice(1).forEach((w, i) => {
@@ -322,7 +297,6 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const rotulo = textura(512, 768, (x, w) => { x.textAlign = "center"; x.textBaseline = "middle"; x.font = "700 150px STKaiti, KaiTi, 'Kaiti SC', 'Noto Serif SC', serif"; MUNDOS.slice(1).forEach((m, i) => { x.fillStyle = "#ffd773"; x.fillText(m.zh, w / 2, (i + 0.54) * 256, w * 0.94); }); });
   pon(mergeGeometries(letreros), new MeshStandardMaterial({ map: rotulo, emissive: "#ffc860", emissiveMap: rotulo, emissiveIntensity: 0.55, transparent: true, depthWrite: false, roughness: 0.4 }), false);
   const estampas = sembrar(mundo, bosque, { movil, azar: azar(77) });
-  const mVentana = new MeshStandardMaterial({ color: "#5a2a10", emissive: "#ffb250", emissiveIntensity: 0.9, roughness: 0.5, side: DoubleSide }); pon(mergeGeometries(ventanas), mVentana, false);
   // Portal del laberinto: un remolino de luz dentro de la puerta de luna
   const mPortal = new ShaderMaterial({ side: DoubleSide, uniforms: { t: brisa }, vertexShader: "varying vec2 v; void main(){ v = uv - .5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
     fragmentShader: "varying vec2 v; uniform float t; void main(){ float r = length(v) * 2., a = atan(v.y, v.x), e = a + 3.2 / (r + .25) - t * .9; float b = .5 + .5 * sin(e * 3.), h = .5 + .5 * sin(e * 7. + r * 9. + t); vec3 c = mix(vec3(.10,.03,.26), vec3(.46,.18,.92), b * (1. - r * .4)); c += vec3(1.,.72,.34) * pow(b, 7.) * (.35 + .65 * h); c += vec3(1.,.93,.78) * exp(-r * r * 14.) * (.9 + .1 * sin(t * 3.)); gl_FragColor = vec4(c * (1. - smoothstep(.85, 1., r) * .6), 1.);\n#include <colorspace_fragment>\n}" });
@@ -330,8 +304,6 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   // Nubes de las casillas: algodón de verdad, que respira
   const mNube = new MeshStandardMaterial({ color: "#fdfcff", roughness: 1, emissive: "#b9c3ee", emissiveIntensity: 0.22, envMapIntensity: 0.9 }), algodon = nubeSuave();
   const flotan = nubes.map((v, i) => { const o = pon(algodon, mNube); o.position.copy(v); o.userData = { y: v.y, f: i * 1.9 }; o.rotation.y = Math.atan2(v.x, v.z); return o; });
-  const mFarol = new MeshStandardMaterial({ color: "#e8263a", emissive: "#ff5a1e", emissiveIntensity: 1.1, roughness: 0.6 });
-  pon(mergeGeometries(farolas.map((v) => new SphereGeometry(0.19, 18, 12).scale(1, 0.92, 1).translate(v.x, v.y, v.z))), mFarol, false);
 
   // Cortina de agua (水帘洞) detrás de la salida
   const agua = textura(128, 512, (x, w, h) => {
@@ -360,5 +332,5 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const cascada = pon(mergeGeometries([caida(0), caida(giroDe(19)), caida(giroDe(25))]), new MeshStandardMaterial({ map: agua, transparent: true, depthWrite: false, side: DoubleSide, emissive: "#9fd8ff", emissiveMap: agua, emissiveIntensity: 0.5, roughness: 0.3 }), false);
   // Dos velos de agua a distinta velocidad y espuma en los hilos más densos
   cascada.material.onBeforeCompile = (s) => { s.uniforms.brisa = brisa; s.vertexShader = `varying float vAlto;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vAlto = uv.y;")}`; s.fragmentShader = `uniform float brisa; varying float vAlto;\n${s.fragmentShader.replace("#include <map_fragment>", "vec4 aA = texture2D(map, vMapUv), aB = texture2D(map, vec2(vMapUv.x * .9 + .05, vAlto * .55 + brisa * .78)); float espuma = smoothstep(.35, 1., aA.a * aB.a * 1.6); diffuseColor = vec4(mix(vec3(.66, .86, .98), vec3(1.), espuma), clamp(aA.a * .55 + aB.a * .5 + espuma * .4 + smoothstep(.10, .0, vAlto) * .4, 0., .96) * smoothstep(1., .96, vAlto));")}`; };
-  return { brisa, pisadas, pulso, largoDe: (s) => giroDe(s) / (GFIN + REMATE), mVentana, flotan, estampas, lumbres, mapaRoca, cascada: agua, mFarol, mTalla, mallaCascada: cascada };
+  return { brisa, pisadas, pulso, largoDe: (s) => giroDe(s) / (GFIN + REMATE), flotan, estampas, lumbres, mapaRoca, cascada: agua, mTalla, puestos, mallaCascada: cascada };
 }

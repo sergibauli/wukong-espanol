@@ -14,6 +14,8 @@ function lienzo(w, h, dibujar) {
 }
 /** Texturas compartidas: se pintan la primera vez y se tiran con la montaña. */
 export const tex = (m, n) => (m.tEfectos ||= {})[n] ||= DIBUJOS[n]();
+/** Ilustración suelta: `melocoton` o `talisman`. */
+export const dibujo = (m, n) => ((m.tEfectos ||= {})[n] ||= new TextureLoader().load(`${m.base}juegos/viaje/obj-${n}.webp`, (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
 const DIBUJOS = {
   /** Rayos de sol que giran detrás de lo importante. */
   rayos: () => lienzo(512, 512, (x, w) => {
@@ -21,24 +23,6 @@ const DIBUJOS = {
     for (let i = 0; i < 18; i++) { x.rotate(TAU / 18); const a = i % 2 ? 0.075 : 0.13, l = w * (i % 2 ? 0.4 : 0.49), g = x.createLinearGradient(0, 0, l, 0); g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(0.35, "rgba(255,255,255,.4)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(l, -l * a); x.lineTo(l, l * a); x.fill(); }
   }),
   anillo: () => lienzo(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, w * 0.3, w / 2, w / 2, w / 2); for (const [q, a] of [[0, 0], [0.55, 0.18], [0.82, 1], [0.9, 0.9], [1, 0]]) g.addColorStop(q, `rgba(255,255,255,${a})`); x.fillStyle = g; x.fillRect(0, 0, w, w); }),
-  /** Melocotón de la inmortalidad (寿桃) pintado como las fichas: punta, surco, pelusa y dos hojas. */
-  melocoton: () => lienzo(640, 640, (x) => {
-    const hoja = (gx, gy, rot, e, s) => {
-      x.save(); x.translate(gx, gy); x.rotate(rot); x.scale(e * s, e); const g = x.createLinearGradient(0, -50, 0, 50); g.addColorStop(0, "#9ad65a"); g.addColorStop(0.5, "#46a03f"); g.addColorStop(1, "#1d6b38"); x.fillStyle = g; x.strokeStyle = "#17502c"; x.lineWidth = 6; x.lineJoin = "round";
-      x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(50, -78, 160, -84, 236, -8); x.bezierCurveTo(170, 48, 60, 62, 0, 0); x.fill(); x.stroke(); x.lineWidth = 4; x.strokeStyle = "rgba(215,245,160,.85)"; x.beginPath(); x.moveTo(12, -2); x.quadraticCurveTo(110, -28, 214, -9); x.stroke();
-      x.lineWidth = 2.5; for (const k of [60, 100, 140]) { x.beginPath(); x.moveTo(k, -16); x.lineTo(k + 26, -44); x.moveTo(k, -14); x.lineTo(k + 30, 12); x.stroke(); } x.restore();
-    };
-    hoja(330, 520, 0.12, 1.02, 1); hoja(310, 520, -0.12, 1.02, -1);
-    const cuerpo = () => { x.beginPath(); x.moveTo(338, 52); x.bezierCurveTo(372, 128, 566, 168, 562, 348); x.bezierCurveTo(560, 492, 430, 566, 320, 556); x.bezierCurveTo(206, 566, 80, 492, 78, 348); x.bezierCurveTo(74, 168, 292, 140, 338, 52); x.closePath(); };
-    x.save(); cuerpo(); x.clip();
-    let g = x.createLinearGradient(0, 60, 0, 560); for (const [q, c] of [[0, "#e42d63"], [0.3, "#f45d84"], [0.62, "#ff9f97"], [0.85, "#ffd29c"], [1, "#ffe9b4"]]) g.addColorStop(q, c); x.fillStyle = g; x.fillRect(0, 0, 640, 640);
-    g = x.createRadialGradient(210, 250, 20, 210, 250, 230); g.addColorStop(0, "rgba(255,240,226,.85)"); g.addColorStop(1, "rgba(255,220,210,0)"); x.fillStyle = g; x.fillRect(0, 0, 640, 640);
-    g = x.createRadialGradient(260, 260, 200, 300, 310, 330); g.addColorStop(0, "rgba(190,20,70,0)"); g.addColorStop(1, "rgba(176,18,66,.62)"); x.fillStyle = g; x.fillRect(0, 0, 640, 640);
-    x.lineCap = "round"; for (const [an, c] of [[46, "rgba(200,30,80,.16)"], [22, "rgba(190,24,72,.3)"], [7, "rgba(150,14,54,.75)"]]) { x.strokeStyle = c; x.lineWidth = an; x.beginPath(); x.moveTo(338, 60); x.bezierCurveTo(352, 190, 470, 330, 352, 556); x.stroke(); }
-    x.strokeStyle = "rgba(255,232,226,.55)"; x.lineWidth = 7; x.beginPath(); x.moveTo(350, 150); x.bezierCurveTo(392, 260, 440, 360, 384, 500); x.stroke();
-    x.fillStyle = "rgba(255,255,255,.8)"; x.beginPath(); x.ellipse(168, 262, 24, 52, 0.42, 0, 7); x.fill(); x.beginPath(); x.ellipse(148, 346, 10, 17, 0.1, 0, 7); x.fill(); x.restore();
-    cuerpo(); x.strokeStyle = "#8e1240"; x.lineWidth = 7; x.lineJoin = "round"; x.stroke();
-  }),
   petalo: () => lienzo(64, 64, (x) => { const g = x.createLinearGradient(0, 8, 0, 60); g.addColorStop(0, "#fff0f4"); g.addColorStop(1, "#f47c9f"); x.fillStyle = g; x.beginPath(); x.moveTo(32, 60); x.bezierCurveTo(2, 40, 8, 6, 28, 6); x.lineTo(32, 13); x.lineTo(36, 6); x.bezierCurveTo(56, 6, 62, 40, 32, 60); x.fill(); }),
   /** Farolillo de los deseos (孔明灯) encendido por dentro. */
   farol: () => lienzo(160, 200, (x, w) => {
@@ -125,7 +109,7 @@ export function cinta(m, punto, arco) {
 /** 蟠桃: baja del cielo girando, late y estalla en pétalos que se quedan rodeando al caminante. `alEstallar` enciende el escudo. */
 export async function melocoton(m, i, alEstallar) {
   const f = m.fichas[i]; if (!f || m.quieto) { alEstallar?.(); return; }
-  const g = new Mesh(new PlaneGeometry(1.75, 1.75), new MeshBasicMaterial({ map: tex(m, "melocoton"), transparent: true, side: DoubleSide, depthWrite: false, toneMapped: false })); g.renderOrder = 5; m.mesa.mundo.add(g);
+  const g = new Mesh(new PlaneGeometry(1.75, 1.75), new MeshBasicMaterial({ map: dibujo(m, "melocoton"), transparent: true, side: DoubleSide, depthWrite: false, toneMapped: false })); g.renderOrder = 5; m.mesa.mundo.add(g);
   const halo = sprite(m, luz(m.tHalo, "#ff9fbd", 0), f.g.position, 4.4), sol = sprite(m, luz(tex(m, "rayos"), "#ffd0a0", 0), f.g.position, 4.6);
   await m.mesa.paso(1500, (t) => {
     const { cam } = ejes(m), baja = 1 - (1 - lim(t / 0.5)) ** 3, late = t > 0.5 ? Math.sin((t - 0.5) * 44) * 0.07 * lim((t - 0.5) * 3) : 0, fin = suave(lim((t - 0.86) / 0.14));

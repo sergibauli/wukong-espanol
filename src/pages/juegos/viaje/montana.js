@@ -1,5 +1,6 @@
 // v34 · Viaje del Rey Mono · la escena viva: cámara que acompaña a la ficha, saltos, dado sobre la nube, pergaminos
 // con las palabras acertadas y el remolino del demonio que hace retroceder. La partida (reglas y turnos) está en ViajePartida.jsx.
+import { Objetos } from "./objetos.js";
 import {
   Color, DirectionalLight, Fog,
   AdditiveBlending, BackSide, CanvasTexture, CircleGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, Euler, RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3,
@@ -61,6 +62,7 @@ export class Montana {
     this.pergaminos = [];
     this.tHalo = halo(); this.tAura = halo(AURA);
     Object.assign(this, levantar(m.mundo, { movil: this.movil, base, alCargar: () => m.pedir() }));
+    this.objetos = new Objetos(m.mundo, this.puestos, { base, movil: this.movil, alCargar: () => m.pedir() });
     this.nubes();
     this.hora = 0;
     m.escena.fog = new Fog(BRUMA[0], 10, 40); // lo que se aleja se funde con el cielo
@@ -166,7 +168,7 @@ export class Montana {
     m.camara.setViewOffset(m.w, m.h, c.ox, c.oy, m.w, m.h);
     m.camara.updateMatrixWorld();
     const lejos = this.modo?.tipo === "general"; m.escena.fog.near = c.d + (lejos ? -1 : 0.6); m.escena.fog.far = c.d + (lejos ? 26 : 13);
-    this.giro = fi / TAU; this.estampas.girar(fi, this.t, lim((17 - c.d) / 6, 0, 1));
+    this.giro = fi / TAU; this.objetos.girar(fi, this.quieto ? 0 : this.t); this.estampas.girar(fi, this.t, lim((17 - c.d) / 6, 0, 1));
     // El sol acompaña a la cámara: la cara que se mira siempre está iluminada, por la izquierda
     const a = fi - 0.75, e = lim(c.d * 0.42, 5, 11), s = m.sol.shadow.camera;
     m.sol.target.position.copy(T); P(a, 13, c.y + 9, m.sol.position);
@@ -191,7 +193,7 @@ export class Montana {
     if (this.mTalla) this.mTalla.emissiveIntensity = 0.08 + Math.max(h, n) * 0.75; // de noche, las inscripciones arden
     const os = Math.max(h, n * 0.8); if (this.brillo) { this.brillo.umbral = 0.97 - os * 0.31; this.brillo.fuerza = 0.26 + os * 0.58; }
     this.luzFichas = (1 - n * 0.22) * (1 - h * 0.05); const luna = suave(lim(h * 2 - 1, 0, 1)); cC.set("#ffffff").lerp(cA.set("#ffe6d2"), Math.max(0, tarde)).lerp(cA.set("#cfd2ff"), luna * 0.9); cD.set("#ffd9a0").lerp(cA.set("#ff9a5c"), Math.max(0, tarde)).lerp(cA.set("#8fa6ff"), luna);
-    for (const f of this.fichas) { f.persona.luz(this.luzFichas, f.calor, cC); f.persona.alumbra(0.8 - luna * 1.6, cD); } this.mVentana.emissiveIntensity = 0.7 + Math.max(h, n) * 1.6;
+    for (const f of this.fichas) { f.persona.luz(this.luzFichas, f.calor, cC); f.persona.alumbra(0.8 - luna * 1.6, cD); } this.objetos.luz(0.98 - n * 0.1, cC);
     const k = Math.max(h, n * 0.8); for (const o of this.lumbres) { o.visible = k > 0.02; o.material.opacity = k * 0.62; }
     m.pedir();
   }
@@ -336,7 +338,7 @@ export class Montana {
   /** Lo que pasa al caer en una casilla especial. */
   async casilla(tipo, i, alEstallar) {
     const s = Math.round(this.fichas[i].s);
-    if (tipo === "cofre") return hz.cofre(this, i, alEstallar); // aquí el tercer dato es la letra del premio
+    if (tipo === "cofre") { const s = this.fichas[i]?.s; this.objetos.abrir(s); clearTimeout(this.tapa); this.tapa = setTimeout(() => { if (!this.mesa.muerta) { this.objetos.abrir(null); this.mesa.pedir(); } }, 6000); return hz.cofre(this, i, alEstallar); } // aquí el tercer dato es la letra del premio
     if (tipo === "reto") return hz.retar(this, s);
     if (tipo === "nube") return fx.llamarNube(this, i);
     if (tipo === "melocoton") { const m = this.modo; m.alza = 0.75; this.recolocar(); await fx.melocoton(this, i, alEstallar); m.alza = 0; this.recolocar(); return undefined; }
@@ -619,10 +621,9 @@ export class Montana {
     if (!this.quieto) {
       const turno = this.modo.tipo === "ficha" ? this.modo.i : -1; this.fichas.forEach((f, i) => { this.vida.animar(f, dt, i === turno); if (f.gesto && (f.gesto.dura < 90 || this.vida.cielo?.o.visible)) sigue = true; });
       this.vida.latir(dt, this.cam.fi + (this.arrastreFi || 0), this.hora); if (this.vida.cielo?.o.visible) sigue = true;
-      this.estampas.girar(this.cam.fi + (this.arrastreFi || 0), this.t, lim((17 - this.cam.d) / 6, 0, 1));
+      this.objetos.girar(this.cam.fi + (this.arrastreFi || 0), this.quieto ? 0 : this.t); this.estampas.girar(this.cam.fi + (this.arrastreFi || 0), this.t, lim((17 - this.cam.d) / 6, 0, 1));
       this.brisa.value = this.t; this.cascada.offset.y = (this.t * 0.42) % 1;
       for (const o of this.espuma) { const u = o.userData, k = (this.t * 0.45 + u.f) % 1; o.position.y = u.y + k * 0.35; o.material.opacity = 0.75 * Math.sin(Math.PI * k); o.scale.set(u.s * (0.7 + k * 0.6), u.s * 0.62 * (0.7 + k * 0.6), 1); }
-      this.mFarol.emissiveIntensity = 1.05 + Math.sin(this.t * 1.1) * 0.25;
       // Al subir, el mar de nubes sube también: queda a los pies de la cámara
       const mar = this.modo.tipo === "general" ? 0 : suave(lim((c.y - 3.4) / 1.6, 0, 1)), nivel = c.y - c.d * 0.4; this.mar = (this.mar || 0) + (mar - (this.mar || 0)) * Math.min(1, dt * 1.5);
       const tinte = cA.set("#ffffff").lerp(cB.set("#ffb9a0"), suave(lim(this.hora * 2, 0, 1)) * 0.75).lerp(cB.set("#5a58a8"), suave(lim(this.hora * 2 - 1, 0, 1)) * 0.85);
@@ -646,5 +647,5 @@ export class Montana {
   /** Centro del dado y de una ficha, en px del lienzo. */
   dondeDado() { return { ...this.mesa.aPantalla(0, 0, 0, this.gDado), px: this.pxDado }; }
   dondeFicha(i, y = 1.7) { const f = this.fichas[i]; return f ? this.mesa.aPantalla(0, y, 0, f.g) : null; }
-  destruir() { clearTimeout(this.reloj); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
+  destruir() { clearTimeout(this.reloj); clearTimeout(this.tapa); this.objetos.soltar(); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
 }

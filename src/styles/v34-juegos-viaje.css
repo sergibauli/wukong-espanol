@@ -123,6 +123,7 @@
 
 .vj-final { display: grid; grid-template-rows: auto auto; gap: 12px; min-height: 0; overflow: auto; }
 .vj-final__cabeza { display: flex; align-items: center; gap: 14px; } .vj-final__cabeza img { flex: none; width: 82px; height: 92px; object-fit: contain; }
+.vj-final__cabeza h2 { flex: 1; min-width: 0; } .vj-final__cabeza .vj-final__copa { filter: drop-shadow(0 6px 18px rgba(255, 190, 70, .45)); }
 .vj-final h2 { margin: 0; font: 700 25px/1.15 Cinzel, "Noto Serif SC", serif; color: #8f0c21; outline: 0; text-wrap: balance; } .vj-final h2 span { display: block; margin-top: 4px; font: 700 16px/1.3 var(--jt-letra); color: #75481a; }
 .vj-final__datos { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: 15px; color: #5b3517; } .vj-final__datos b { font-size: 20px; color: #2c160c; } .vj-final__datos .es-xp, .vj-final__datos .es-xp b { font-weight: 800; color: #14613a; }
 .vj-final__record { margin: 0; font-size: 15px; font-weight: 700; color: #8f0c21; }

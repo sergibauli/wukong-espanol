@@ -97,6 +97,7 @@ export function Final({ f, jugadores, onOtra, onUnidad, onSalir }) {
       <div className="vj-final__cabeza">
         <img src={imagen(f.ganador.color, f.ganaHumano ? "trofeo" : "guino")} alt="" />
         <h2 ref={titulo} tabIndex={-1}>{es}<span>{zh}</span></h2>
+        {f.ganaHumano && <img className="vj-final__copa" src={`${import.meta.env.BASE_URL}juegos/viaje/obj-trofeo.webp`} alt="" />}
       </div>
       {!f.contra && <ol className="vj-final__podio">{[...jugadores].sort((a, b) => b.pos - a.pos).map((j) => <li key={j.id}><span className={`vj-punto es-${j.color}`} />{j.nombre}<b>{j.pos >= META ? "Templo · 终点" : j.pos}</b></li>)}</ol>}
       <p className="vj-final__datos">

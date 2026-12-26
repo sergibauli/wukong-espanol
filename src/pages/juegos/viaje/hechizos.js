@@ -2,19 +2,14 @@
 import { Sprite, Vector3 } from "three";
 import { textura } from "../tablero/materiales.js";
 import { P, TAU, sitio } from "./montanaForma.js";
-import { luz, pinta, polvareda, rayos, tex } from "./efectos.js";
+import { dibujo, luz, pinta, polvareda, rayos, tex } from "./efectos.js";
 
 const suave = (t) => t * t * (3 - 2 * t), lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const KAI = "STKaiti, KaiTi, 'Kaiti SC', 'Noto Serif SC', serif";
 const guarda = (m, n, w, h, f) => ((m.tEfectos ||= {})[n] ||= textura(w, h, f));
 
-/** Talismán de papel amarillo con el carácter del hechizo. */
-const talisman = (m) => guarda(m, "talisman", 256, 512, (x) => {
-  x.fillStyle = "#ffd74f"; x.beginPath(); x.roundRect(28, 10, 200, 492, 10); x.fill();
-  x.strokeStyle = "#c3182c"; x.lineWidth = 7; x.strokeRect(44, 26, 168, 460); x.fillStyle = "#c3182c"; x.textAlign = "center"; x.textBaseline = "middle";
-  x.font = `700 58px ${KAI}`; x.fillText("敕令", 128, 74); x.font = `700 158px ${KAI}`; x.fillText("定", 128, 206);
-  x.lineWidth = 9; x.lineCap = "round"; x.beginPath(); x.moveTo(128, 296); x.bezierCurveTo(60, 316, 196, 344, 128, 366); x.bezierCurveTo(56, 390, 200, 410, 128, 432); x.lineTo(128, 462); x.stroke();
-});
+/** Talismán de papel (ilustración). */
+const talisman = (m) => dibujo(m, "talisman");
 /** Medallón con lo que sale del cofre. */
 const medallon = (m, letra) => guarda(m, `med${letra}`, 256, 256, (x) => {
   const g = x.createRadialGradient(100, 84, 10, 128, 128, 122); g.addColorStop(0, "#fff3b8"); g.addColorStop(0.55, "#f2bd42"); g.addColorStop(1, "#a96a12");
@@ -29,11 +24,11 @@ const quita = (o) => { o.removeFromParent(); o.material.dispose(); };
 export async function congelar(m, k) {
   const f = m.fichas[k]; if (!f || f.talisman) return;
   const o = f.talisman = pon(m, pinta(talisman(m), 0)), y = 0.92; f.g.add(o); o.position.set(0.02, y, 0.3);
-  if (m.quieto) { o.material.opacity = 1; o.scale.set(0.42, 0.84, 1); f.helado = true; return; }
+  if (m.quieto) { o.material.opacity = 1; o.scale.set(0.78, 0.9, 1); f.helado = true; return; }
   let dado = false;
   await m.mesa.paso(1150, (t) => {
     const a = suave(lim(t / 0.55)), b = lim((t - 0.55) / 0.45); o.material.opacity = Math.min(1, t * 6); o.position.y = y + (1 - a) * 3.4; o.material.rotation = (1 - a) * 2.2 + (b > 0 ? Math.sin(b * 14) * 0.12 * (1 - b) : 0);
-    const e = 1 + (1 - a) * 1.5 + (b > 0 ? Math.sin(Math.PI * lim(b * 2)) * 0.22 : 0); o.scale.set(0.42 * e * (0.25 + 0.75 * Math.abs(Math.cos((1 - a) * 9))), 0.84 * e, 1);
+    const e = 1 + (1 - a) * 1.5 + (b > 0 ? Math.sin(Math.PI * lim(b * 2)) * 0.22 : 0); o.scale.set(0.78 * e * (0.25 + 0.75 * Math.abs(Math.cos((1 - a) * 9))), 0.9 * e, 1);
     if (!dado && t >= 0.55) { dado = true; f.helado = true; m.onda(f.s, "#ffd35e", true); m.sacudir(0.07, 300); m.chispas(P(sitio(f.s).fi, sitio(f.s).r, sitio(f.s).y + 0.9, new Vector3()), { n: 18, color: "#ffd35e", fuerza: 2 }); }
   });
 }
