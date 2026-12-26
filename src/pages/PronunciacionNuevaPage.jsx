@@ -424,7 +424,7 @@ export default function PronunciacionNuevaPage() {
       </footer>
 
       <HojaInferior className="vz34-pr mp35-hoja" abierta={hoja === "sonidos"} onCerrar={cerrarMapa} etiqueta="El mapa de los sonidos · 发音地图">
-        <Tablero familia={familia} silaba={silaba} oidas={oidas} dominadas={dominadas} elegir={elegir} todas={TODAS} volver={cerrarMapa} portada={portada} />
+        <Tablero familia={familia} silaba={silaba} oidas={oidas} dominadas={dominadas} elegir={elegir} todas={TODAS} volver={cerrarMapa} portada={portada} decir={(t) => voz.hablar(t, 0.9)} callar={callar} />
       </HojaInferior>
       <HojaInferior className="vz34-pr vz34-pr-hoja ve35-hoja" abierta={hoja === "material"} onCerrar={() => setHoja("")} titulo={`Más con «${silaba.s}»`} subtitulo="单词 · 句子 · 短文">
         <Material familia={familia} silaba={silaba} voz={voz} perfectas={perfectas} conConsejo onPracticar={(item, kind) => (setHoja(""), practicar(item, kind))} />
