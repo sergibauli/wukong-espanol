@@ -1,0 +1,164 @@
+# Planos de cine en 3D real (Blender/Cycles) con los modelos de la propia web: la torre de palabras, el telón del teatro y la puerta imperial.
+# Uso: WEB=/ruta/web/al/día python cine3d.py PLANO SALIDA [--de=0] [--a=N] [--paso=1] [--px=1080] [--m=12]     PLANO = torre | teatro | puerta   (30 fps)
+# Necesita: pip install bpy fonttools brotli numpy pillow. WEB = copia de origin/main (usa sus scripts/*-arte y public/).
+import sys, os, math, random, json, time
+WEB = os.environ['WEB']; PLANO, FOTOS = sys.argv[1:3]; OP = dict((a[2:].split('=')+['1'])[:2] for a in sys.argv[3:]); PI = math.pi
+os.makedirs(FOTOS, exist_ok=True); TMP = os.path.join(FOTOS, '..', 'piezas'); os.makedirs(TMP, exist_ok=True); sys.argv = [sys.argv[0], TMP]
+PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165)[PLANO]
+lim = lambda x, a=0., b=1.: min(b, max(a, x)); mezcla = lambda a, b, k: a+(b-a)*k; tr = lambda t, a, b: lim((t-a)/(b-a)); suave = lambda x: x*x*(3-2*x)
+def io(x): x = lim(x); return 4*x**3 if x < .5 else 1-(-2*x+2)**3/2
+def curva(K, t):  # puntos (segundo, valor…) unidos con Hermite: la cámara nunca se para en seco
+    n = len(K); i = max(0, min(n-2, sum(1 for k in K if k[0] <= t)-1)); a, b = K[i], K[i+1]; h = b[0]-a[0]; u = lim((t-a[0])/h); out = []
+    for c in range(1, len(a)):
+        m = lambda j: 0 if j in (0, n-1) else (K[j+1][c]-K[j-1][c])/(K[j+1][0]-K[j-1][0])
+        out.append((2*u**3-3*u*u+1)*a[c]+(u**3-2*u*u+u)*h*m(i)+(-2*u**3+3*u*u)*b[c]+(u**3-u*u)*h*m(i+1))
+    return out
+import bpy
+from mathutils import Vector, Matrix
+def fuentes():
+    from fontTools.ttLib import TTFont
+    r = {}
+    for k, p in dict(es='fuentes', zh='theme/impresion/pincel.woff2').items():
+        s = f'{TMP}/{k}.ttf'; q = f'{WEB}/public/{p}'
+        if k == 'es': q = next(os.path.join(q, f) for f in sorted(os.listdir(q)) if 'inzel' in f and f.endswith('.woff2'))
+        if not os.path.exists(s): f = TTFont(q); f.flavor = None; f.save(s)
+        r[k] = s
+    return r
+def camara(lente, f=None):
+    s = bpy.context.scene; c = bpy.data.cameras.new('cine'); c.lens = lente; c.clip_end = 400; o = bpy.data.objects.new('cine', c); s.collection.objects.link(o); s.camera = o
+    if f: c.dof.use_dof = True; c.dof.aperture_fstop = f
+    def pon(loc, hacia, rueda=0, foco=None):
+        o.location = loc; o.rotation_euler = ((Vector(hacia)-Vector(loc)).to_track_quat('-Z', 'Y') @ Matrix.Rotation(rueda, 3, 'Z').to_quaternion()).to_euler()
+        if f: c.dof.focus_distance = foco or (Vector(hacia)-Vector(loc)).length
+    pon.c = c; return pon
+def cielo(abajo, medio, arriba, fuerza=1.):
+    w = bpy.data.worlds.new('cielo'); bpy.context.scene.world = w; w.use_nodes = True; n, l = w.node_tree.nodes, w.node_tree.links; n.clear(); g = n.new('ShaderNodeTexCoord'); x = n.new('ShaderNodeSeparateXYZ'); r = n.new('ShaderNodeValToRGB'); b = n.new('ShaderNodeBackground'); o = n.new('ShaderNodeOutputWorld')
+    l.new(g.outputs['Generated'], x.inputs[0]); h = n.new('ShaderNodeMath'); h.operation = 'MULTIPLY_ADD'; h.inputs[1].default_value = .5; h.inputs[2].default_value = .5; l.new(x.outputs[2], h.inputs[0]); l.new(h.outputs[0], r.inputs[0]); l.new(r.outputs[0], b.inputs[0]); l.new(b.outputs[0], o.inputs[0]); e = r.color_ramp.elements
+    lin = lambda h: tuple((int(h[i:i+2], 16)/255)**2.2 for i in (1, 3, 5))+(1,)
+    e[0].position = .34; e[0].color = lin(abajo); e[1].position = .72; e[1].color = lin(arriba); m = e.new(.50); m.color = lin(medio); b.inputs[1].default_value = fuerza
+def rueda(anima, exp=.4, look='AgX - Punchy'):
+    s = bpy.context.scene; s.render.resolution_x = PX; s.render.resolution_y = PX*16//9; s.render.resolution_percentage = 100; s.render.film_transparent = False; s.cycles.samples = MU; s.cycles.max_bounces = 4; s.cycles.adaptive_threshold = .06; s.cycles.denoising_quality = 'BALANCED'; s.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
+    s.render.threads_mode = 'FIXED'; s.render.threads = int(OP.get('hilos', os.cpu_count())); s.render.use_persistent_data = True; s.view_settings.look = look; s.view_settings.exposure = exp; s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 95; s.render.image_settings.color_mode = 'RGB'; s.render.use_motion_blur = False
+    for f in range(int(OP.get('de', 0)), int(OP.get('a', DUR)), int(OP.get('paso', 1))):
+        d = f'{FOTOS}/f_{f:03d}.jpg'
+        if os.path.exists(d): continue
+        t0 = time.time(); anima(f/30); s.render.filepath = d; bpy.ops.render.render(write_still=True); print('FOTO', f, round(time.time()-t0, 1), flush=True)
+
+MIO = {k: v for k, v in globals().items() if callable(v) and k in 'lim tr mezcla suave io curva camara cielo rueda fuentes'.split()}  # los módulos de arte traen funciones con el mismo nombre
+if PLANO == 'torre':
+    LISTA = [('gato', 'gato', '猫'), ('guitarra', 'guitarra', '吉他'), ('paella', 'paella', '海鲜饭'), ('avion', 'avión', '飞机'), ('elefante', 'elefante', '大象'), ('camara', 'cámara', '相机'), ('manzana', 'manzana', '苹果'), ('reloj', 'reloj', '钟'), ('regalo', 'regalo', '礼物'), ('coche', 'coche', '汽车'), ('loro', 'loro', '鹦鹉'), ('libro', 'libro', '书'), ('abuela', 'abuela', '奶奶'), ('piano', 'piano', '钢琴'), ('sandia', 'sandía', '西瓜'), ('mariposa', 'mariposa', '蝴蝶')]
+    sys.path[:0] = [f'{WEB}/scripts/palabras-arte', f'{WEB}/scripts/unidades-arte']
+    import palabras as W, base as B, tesoros as T_
+    from base import *; globals().update(MIO)
+    for n, *_ in LISTA:
+        p = f'{TMP}/{n}.blend'
+        if os.path.exists(p): continue
+        W.ARG = [TMP]; W.OP = {}; eje, a0 = W.monta(n); eje.rotation_euler = (0, 0, 0); eje.name = 'EJE_'+n
+        bpy.data.libraries.write(p, {eje, *[o for o in bpy.data.objects if o.parent]}, fake_user=False); print('PIEZA', n, flush=True)
+    nueva(); s = bpy.context.scene; ft = fuentes(); fe, fz = bpy.data.fonts.load(ft['es']), bpy.data.fonts.load(os.environ.get('LETRA_ZH', '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'))
+    l = oro(); laca = liso('#7d0b14', .16); tinta = liso('#0c1420', .1)
+    def letrero(t, f, tam, mat, x, y, z, padre):
+        c = bpy.data.curves.new('t', 'FONT'); c.body = t; c.font = f; c.size = tam; c.extrude = .03 if f == fe else .008; c.bevel_depth = .008 if f == fe else 0; c.align_x = 'CENTER'; c.align_y = 'CENTER'; o = bpy.data.objects.new('t', c); s.collection.objects.link(o); c.materials.append(mat); o.location = (x, y, z); o.rotation_euler = (PI/2, 0, 0); o.parent = padre; return o
+    N, PASO, ALTO, RAD = len(LISTA), math.radians(47), 1.62, 4.3; EJES = []
+    def malla(f):
+        a = set(bpy.data.objects); f(); return [o for o in bpy.data.objects if o not in a]
+    for i, (n, es, zh) in enumerate(LISTA):
+        with bpy.data.libraries.load(f'{TMP}/{n}.blend') as (de, a): a.objects = list(de.objects)
+        ps = [o for o in a.objects if o]; [s.collection.objects.link(o) for o in ps]; eje = next(o for o in ps if o.name.startswith('EJE_'))
+        nudo = bpy.data.objects.new('nudo', None); s.collection.objects.link(nudo); an = i*PASO; z = i*ALTO
+        g = malla(lambda: (cil(0, 0, -.18, 1.5, .3, laca, 'Z', .06), toro(0, 0, -.04, 1.5, .07, l, (0, 0, 0)), toro(0, 0, -.32, 1.44, .05, l, (0, 0, 0)), cil(0, 0, -.02, 1.36, .05, jade('#0c5a3c', '#1f8a5c', '#5cc496'), 'Z', .02), caja(0, -1.56, -.52, 2.7, .12, 1.0, l, .06), caja(0, -1.62, -.52, 2.52, .08, .84, tinta, .03)))
+        for o in g: o.parent = nudo
+        letrero(es, fe, .54 if len(es) < 7 else .42, l, 0, -1.68, -.32, nudo); letrero(zh, fz, .38, emite('#fff0cf', 1.1), 0, -1.69, -.77, nudo)
+        gi = bpy.data.objects.new('gi', None); s.collection.objects.link(gi); gi.parent = nudo; gi.location = (0, 0, 1.12); k = .74; gi.scale = (k,)*3; eje.parent = gi
+        nudo.location = (RAD*math.sin(an), -RAD*math.cos(an), z); nudo.rotation_euler = (0, 0, an); EJES.append((gi, i, math.radians(W.FRENTE.get(n, T_.GIRO0.get(n, -14)))))
+    moldes = {}
+    def bola(x, y, z, k, mat, sc=(1, 1, 1)):  # todas las bolas comparten malla: con bpy.ops tardaba minutos
+        if mat.name not in moldes:
+            import bmesh; bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=1); me = bpy.data.meshes.new('bola'); bm.to_mesh(me); bm.free(); [setattr(q, 'use_smooth', True) for q in me.polygons]; me.materials.append(mat); moldes[mat.name] = me
+        o = bpy.data.objects.new('bola', moldes[mat.name]); s.collection.objects.link(o); o.location = (x, y, z); o.scale = tuple(k*q for q in sc); return o
+    H = N*ALTO; cil(0, 0, H/2-1, .56, H+3, laca, 'Z', .05)  # el bastón del Rey Mono hace de eje
+    for z0, z1 in ((H-.6, H+3.2), (-5.4, -2.2)): cil(0, 0, (z0+z1)/2, .70, z1-z0, l, 'Z', .12); [toro(0, 0, z, .74, .13, l, (0, 0, 0)) for z in (z0+.1, z0+.5, z1-.5, z1-.15)]
+    for i in range(int(H/1.62)+5): toro(0, 0, -5+i*1.62, .57, .06, l, (0, 0, 0)) if -5+i*1.62 < H-1 else None
+    for i in range(110):  # la barandilla de oro que sube con la escalera
+        a = i*PASO/4.4; z = i*ALTO/4.4-.3; bola(2.55*math.sin(a), -2.55*math.cos(a), z-.1, .085, l)
+    random.seed(4); nube = liso('#fff0dc', .9)
+    for i in range(64):
+        a = random.random()*2*PI; al = i > 42; r = (17+random.random()*10) if al else 6+random.random()*18; z = (random.random()*30) if al else -5.6+random.random()*1.2
+        for j in range(7): k = (1.5-.17*j)*(.8+random.random()*.5); bola(r*math.sin(a)+(random.random()-.5)*5.5, -r*math.cos(a)+(random.random()-.5)*2.5, z+random.random()*.7, k, nube, (1.25, 1.1, .72))
+    cielo('#e8895a', '#ffc36a', '#2f63c4', 1.25)
+    luz('SUN', (6, -8, 12), 4.2, '#ffd9a0', .06, (0, 0, 0)); luz('SUN', (-9, 5, 6), 1.5, '#7aa4ff', .1, (0, 0, 0))
+    lam = luz('AREA', (0, -10, 5), 700, '#fff0d6', 5, (0, 0, 0)); cam = camara(30, 1.1)
+    VIS, T0, T1 = 7, .45, 4.75  # la cámara se detiene un instante ante cada una de las siete primeras palabras y luego se aleja para enseñar la torre entera
+    def anima(t):
+        v = VIS*tr(t, T0, T1); f = v-math.floor(v); v = math.floor(v)+mezcla(f, f*f*f*(f*(6*f-15)+10), .8); q = io(tr(t, 4.55, 6.75)); q0 = io(tr(t, -.5, .6))
+        d = 10.9+16.5*q+3*(1-q0); z = mezcla(v*ALTO+1.5, 15.5, q); a = (v+2.1*suave(tr(t, 4.4, 7.2)))*PASO; zh = mezcla(v*ALTO+.62, 11.9, q); r = RAD*(1-q)*.75
+        c = Vector((d*math.sin(a), -d*math.cos(a), z)); m = Vector((r*math.sin(a), -r*math.cos(a), zh)); cam(c, m, math.radians(4)*math.sin(t*1.1)*(1-q), mezcla(d-RAD-.1, d-RAD*.6, q))
+        cam.c.dof.aperture_fstop = 1.5+q*14; cam.c.lens = 27; lam.location = c+Vector((1.5*math.cos(a)-1, 0, 4)); lam.rotation_euler = (m-lam.location).to_track_quat('-Z', 'Y').to_euler(); lam.data.energy = 700+2600*q
+        for g, i, a0 in EJES: g.rotation_euler = (0, 0, a0+.95*(t-(T0+(i+.0)*(T1-T0)/VIS))); g.location.z = 1.12+.10*math.sin(t*3+i)
+    rueda(anima, .55)
+else:
+    sys.path[:0] = [f'{WEB}/scripts/teatro-arte']; import escena as T
+    from escena import *; globals().update(MIO)
+    nueva(); s = bpy.context.scene; nada = lambda *a, **k: None
+    for m in ('escena', 'saca', 'nueva', 'mundo', 'persp'): setattr(T, m, nada)
+    def noche(y, z, R):  # luna enorme, montañas de papel y mar de nubes
+        bola(0, y, z, R, emite('#ffe9bd', 1.25)); random.seed(7)
+        for k, (d, h, c) in enumerate(((y-8, 17, '#4a3a78'), (y-18, 12, '#33285c'))):
+            n = 60; pts = [(-70+140*i/n, 0, -6+h*(.35+.65*abs(math.sin(i*.55+k*1.7))*abs(math.cos(i*.21+k)))) for i in range(n+1)]; me = bpy.data.meshes.new('m'); me.from_pydata(pts+[(x, 0, -12) for x, _, _ in pts], [], [(i, i+1, n+2+i, n+1+i) for i in range(n)]); m = emite(c, .5); me.materials.append(m); o = bpy.data.objects.new('m', me); C.collection.objects.link(o); o.location = (0, d, 0)
+        nb = liso('#b9a4d8', .9)
+        for i in range(34):
+            q = random.choice((-1, 1)); x = q*(11+random.random()*22); yy = 4+random.random()*(y-26)
+            for j in range(6): bola(x+(random.random()-.5)*6, yy+random.random()*2, -1.6+random.random()*1.6, 1.1+random.random()*1.3, nb, (1.5, 1, .7))
+    def ocultas():  # los paneles de luz iluminan pero no se ven ni se reflejan
+        for o in C.collection.objects:
+            if o.type == 'LIGHT' and o.data.type == 'AREA': o.visible_camera = False; o.visible_glossy = o.location.y < 3 and o.location.z > 3
+    if PLANO == 'puerta':
+        T.p_puerta(); piso = M('piso'); r = piso.ruido(piso.pos(), .5, 6); caja(0, -22, -1.42, 90, 42, .3, piso.fin(Base_Color=piso.rampa(r, [(.3, '#1a1626'), (.7, '#3a3048')]), Roughness=.13, Coat_Weight=1), 0)
+        sal_ = nuevos(T.p_salon); s.render.film_transparent = False
+        for o in sal_: o.location += Vector((0, 5.0, .02))
+        BIS = []
+        for q in (-1, 1):  # las dos hojas, cada una en su bisagra
+            h = nuevos(T.p_hoja); b = bpy.data.objects.new('bis', None); C.collection.objects.link(b); C.view_layer.update()
+            for o in h: o.matrix_world = Matrix.Translation((PW/2, 0, 0)) @ o.matrix_world; o.parent = b
+            b.scale = (-q, 1, 1); b.location = (q*PW, .3, 0); BIS.append((b, q))
+        g = liso('#ffb050', .5)
+        for q in (-1, 1):
+            for k in range(6):  # avenida de faroles de piedra que lleva a la puerta
+                x, y = q*4.4, -7-4.6*k; caja(x, y, -1.0, 1, 1, .5, piedra(), .06); caja(x, y, -.1, .34, .34, 1.4, piedra(), .04); caja(x, y, .95, .66, .66, .62, emite('#ff9a3c', 5), .05); caja(x, y, 1.38, 1.15, 1.15, .18, carmin(), .05); bola(x, y, 1.58, .16, oro()); luz('POINT', (x-q*.7, y-.6, 1.0), 70, '#ff9a48', .3)
+        cielo('#2a1c48', '#b0567a', '#141c5a', .8); luz('SUN', (-12, -20, 22), 1.5, '#a9c0ff', .05, (0, 0, 3)); luz('AREA', (-9, -13, 11), 1900, '#ffd9a0', 5, (0, 0, 4)); luz('AREA', (10, -11, 5), 800, '#ff8f5a', 5, (0, 0, 4)); den = luz('AREA', (0, 5.5, 3.2), 10, '#ffc873', 3.6, (0, -8, .5)); luz('AREA', (0, 10, 6.0), 500, '#ffcf80', 5, (0, 12, 0))
+        noche(70, 27, 11); ocultas(); cam = camara(25)
+        K = [(0, -2.6, -29, .2, 0, 4.6), (1.5, -.7, -18.5, .9, 0, 4.0), (2.7, 0, -10.5, 1.9, 0, 3.1), (3.7, 0, -1.6, 2.4, 0, 3.0), (4.7, 0, 10, 2.9, 0, 3.3), (5.5, 0, 15.6, 3.1, 0, 3.15)]
+        def anima(t):
+            x, y, z, hx, hz = curva(K, t); cam((x, y, z), (hx, max(4, y+9) if y > -6 else 4, hz), math.radians(-5)*(1-tr(t, 0, 2.6)))
+            a = io(tr(t, 1.5, 3.25))*1.75-.06*suave(tr(t, 1.1, 1.5))*(1-tr(t, 1.5, 1.6)); den.data.energy = 30+5200*tr(t, 1.5, 2.6)*(1-.85*tr(t, 3.1, 3.7))
+            for b, q in BIS: b.rotation_euler = (0, 0, -q*max(0, a))
+        rueda(anima, .75)
+    if PLANO == 'teatro':
+        T.teatro(3.85, 0, 7.05, 5); T.proa(3.85, -3.0, -.12, oro()); l = oro()
+        caja(0, 2.4, -.1, 8.4, 5.4, .16, pintura('#5a2410', '#8a3e1c', .2), 0); caja(0, 5.0, 3, 9, .2, 8, pintura('#3a0a12', '#7a1a1e', .6), 0); cil(0, 4.8, 3.5, 2.1, .1, emite('#ffb85a', 1.5), 'Y', 0); toro(0, 4.7, 3.5, 2.15, .12, l)
+        for q in (-1, 1): caja(q*4.1, 2.4, 3, .2, 5.4, 8, carmin(), 0); [(cil(q*3.1, 2.9, 5.0-k*.0, .34, .5, emite('#ff5a1e', 2.2), 'Z', .1)) for k in range(1)]
+        def actor(f, x, y, alto):
+            im = bpy.data.images.load(f); a = im.size[0]/im.size[1]; me = bpy.data.meshes.new('a'); w = alto*a/2; me.from_pydata([(-w, 0, 0), (w, 0, 0), (w, 0, alto), (-w, 0, alto)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', c) for i, c in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)])]
+            m = bpy.data.materials.new('a'); m.use_nodes = True; n, k = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; tx = n.new('ShaderNodeTexImage'); tx.image = im; k.new(tx.outputs[0], b.inputs['Base Color']); k.new(tx.outputs[1], b.inputs['Alpha']); k.new(tx.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .55; b.inputs['Roughness'].default_value = .8
+            me.materials.append(m); o = bpy.data.objects.new('a', me); C.collection.objects.link(o); o.location = (x, y, .0); return o
+        A = [actor(f'{WEB}/public/dialogo/pj-rosa.webp', -1.5, 1.4, 4.9), actor(f'{WEB}/public/dialogo/{OP.get("el", "pj-maestro.webp")}', 1.5, 1.45, 5.2)]
+        tela = M('tela'); tm = tela.fin(Base_Color=tela.rampa(tela.ruido(tela.pos(), 3, 4), [(.3, '#8a0a14'), (.7, '#c01422')]), Roughness=.42, Sheen_Weight=.8)
+        def telon(q):  # paño con pliegues de verdad; al abrirse se recoge y los pliegues se aprietan
+            NX, NZ = 160, 24; me = bpy.data.meshes.new('telon'); me.from_pydata([(0, 0, 0)]*((NX+1)*(NZ+1)), [], [(i+j*(NX+1), i+1+j*(NX+1), i+1+(j+1)*(NX+1), i+(j+1)*(NX+1)) for j in range(NZ) for i in range(NX)]); [setattr(p, 'use_smooth', True) for p in me.polygons]; me.materials.append(tm); o = bpy.data.objects.new('telon', me); C.collection.objects.link(o)
+            def vive(a, t):
+                W_ = 3.55; w = W_*(1-.80*a); co = []
+                for j in range(NZ+1):
+                    v = j/NZ; ret = 1+.10*math.sin(v*PI)*a
+                    for i in range(NX+1):
+                        u = i/NX; x = W_-u*w*ret+(1-v)*.35*math.sin(PI*a)*(1 if u > .3 else u/.3); y = .55+(.14+.17*a)*math.sin(u*PI*2*8.5+.6*math.sin(t*2+v*3))+.05*math.sin(t*3+v*4+u*5); co += [q*x, y, .02+v*5.6]
+                me.vertices.foreach_set('co', co); me.update()
+            return vive
+        TE = [telon(-1), telon(1)]
+        piso = M('piso'); r_ = piso.ruido(piso.pos(), .5, 6); caja(0, -14, -3.3, 90, 60, .3, piso.fin(Base_Color=piso.rampa(r_, [(.3, '#1a1626'), (.7, '#3a3048')]), Roughness=.1, Coat_Weight=1), 0); vivo = emite('#ffd27a', 1.6); setattr(letra('¡Hola!', -1.15, -1.70, -1.42, 1.02, vivo, .05).data, 'font', bpy.data.fonts.load(fuentes()['es'])); letra('你好', 1.6, -1.70, -1.44, 1.15, vivo, .05); noche(60, 19, 11); cielo('#2a1c48', '#b0567a', '#141c5a', .8)
+        for i in range(26): q = random.choice((-1, 1)); bola(q*(4.6+random.random()*9), 3+random.random()*22, 1+random.random()*15, .34+random.random()*.2, emite('#ff8a34', 3.2), (1, 1, 1.25))
+        luz('AREA', (-5, -11, 11), 2300, '#ffe0b0', 4, (0, 0, 3)); luz('AREA', (7, -9, 4), 500, '#ff9a6a', 4, (0, 0, 3)); foco = luz('AREA', (0, 1.2, 6.2), 0, '#ffe6b8', 1.6, (0, 2, 1.5)); fr = luz('AREA', (0, -8, 2), 0, '#fff0d8', 3, (0, 1.6, 2.4)); ocultas(); cam = camara(30)
+        K = [(0, 2.4, -21, .2, 0, 3.4), (1.2, .9, -17, 1.2, 0, 3.2), (2.4, 0, -13.4, 2.3, 0, 3.0), (3.5, 0, -11.8, 2.6, 0, 2.95)]
+        def anima(t):
+            x, y, z, hx, hz = curva(K, t); cam((x, y, z), (hx, 0, hz), math.radians(3)*(1-tr(t, 0, 2.4))); a = io(tr(t, .75, 2.3)); [v(a, t) for v in TE]; foco.data.energy = 900*tr(t, .9, 1.7); fr.data.energy = 420*tr(t, 1.0, 2.0)
+            for k, o in enumerate(A): o.scale = (1+.006*math.sin(t*3+k*2),)*2+(1+.012*math.sin(t*3+k*2),); o.location.z = 0
+        rueda(anima, .75)

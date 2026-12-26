@@ -249,5 +249,21 @@ def suma(x, t, g): x = np.asarray(x); x = np.array([x, x]) if x.ndim == 1 else x
 for k in (26.5, 34.5, 43.5, 56): [suma(caja_madera(520), k * X + d, 1.) or suma(taiko(74, .6), k * X + d, .45) for d in (.12, .4)]; suma(soplo(.8, .4, 120, 2600), k * X + .65, .6); suma(impacto(.8), k * X + .75, .45); suma(brillo(10, 81), k * X + .85, .45)  # puertas
 for j, d in enumerate((.9, 1.4, 1.9, 2.4)): suma(impacto(.6), 7 * X + d, .5); suma(brillo(10, 79 + 4 * j), 7 * X + d, .6)  # aros que se encienden al cruzarlos
 for d in (5.3, 7.55): suma(soplo(.5, .5, 260, 3600), 96 * X + d - .05, .5); suma(impacto(.7), 96 * X + d + .03, .5)  # fichas y pinball
+# salas nuevas: 13 compases tras el lago (22,5) y 3 tras los diálogos (26,5). La música se toma de compases con fuerza ya montados; los efectos, a medida
+def abre(x, t, n, de):
+    z = 480; i = int(t * X * R); L = int(n * X * R); m = np.zeros((2, L + z)) if de is None else x[:, int(de * X * R):int(de * X * R) + L + z].copy(); return cose([x[:, :i + z], m, x[:, i:]])
+mus0 = mus; mus = abre(abre(mus, 26.5, 3, 61), 22.5, 13, 72); Fx = abre(abre(Fx, 26.5, 3, None), 22.5, 13, None); q = 22.5 * X
+suma(soplo(.9, .5, 200, 4200), q - .3, .6); suma(impacto(.9), q + .1, .6)
+for i in range(7): suma(taiko(70 + 3 * i, .5), q + .5 + i * .614, .45); suma(brillo(10, 76 + 2 * i), q + .52 + i * .614, .7); suma(soplo(.35, .4, 500, 3600), q + .24 + i * .614, .35)
+suma(soplo(1.6, .5, 200, 5200), q + 4.6, .6); suma(impacto(1.), q + 6.6, .7); suma(brillo(18, 80), q + 6.7, .8)
+g = 27.5 * X; suma(soplo(.6, .4, 260, 3600), g - .2, .5)
+for i in range(5): [suma(caja_madera(1500 + 180 * i + 90 * j), g + .55 + i * .4 + j * .045, .9) for j in range(3)]; suma(brillo(6, 80 + i), g + .57 + i * .4, .4)
+suma(soplo(.5, .5, 300, 4200), g + 2.5, .6)
+for i in range(4): suma(caja_madera(520 + 60 * i), g + 3.3 + i * .42, .9); suma(brillo(9, 78 + 3 * i), g + 3.36 + i * .42, .7); suma(impacto(.4), g + 3.32 + i * .42, .35)
+g = 30.5 * X
+for i in range(6): suma(soplo(.3, .4, 700, 5200), g + .08 + i * .52, .5); suma(impacto(.6), g + .16 + i * .52, .5); suma(cuerda([72, 76, 79, 84, 88, 91][i], 1.), g + .2 + i * .52, .7); suma(brillo(12, 78 + 2 * i), g + .2 + i * .52, .6)
+suma(impacto(1.), g + 3.4, .7); [suma(caja_madera(420), g + 3.6 + j * .23, .8) or suma(brillo(8, 80 + j), g + 3.66 + j * .23, .6) for j in range(6)]
+g = 33.5 * X; suma(gong(62, 4.), g + .12, .9); suma(impacto(.8), g + .12, .6); suma(soplo(1.5, .5, 160, 2600), g + .75, .8); suma(brillo(18, 81), g + 1.6, .8)
+g = 39.5 * X; suma(soplo(1.6, .6, 120, 1800), g + .1, .6); [suma(taiko(56, .7), g + d, .8) for d in (.5, .95, 1.4)]; suma(caja_madera(300), g + 1.5, 1.); suma(soplo(1.7, .5, 90, 1500), g + 1.55, .9); suma(gong(55, 4.5), g + 1.62, .9); suma(soplo(.9, .4, 300, 5200), g + 3.0, .8); suma(impacto(1.2), g + 3.6, .8); suma(brillo(20, 82), g + 4.2, .9)
 Fx = np.tanh(Fx); print('dura', mus.shape[1] / R, Fx.shape[1] / R)
 for n, x in (('musica', mus), ('efectos', Fx)): wavfile.write(f'{S}/{n}.wav', R, (x.T * 32767 * .98).astype('<i2')); print(n, round(np.sqrt((x ** 2).mean()), 3), round(np.abs(x).max(), 3))
