@@ -1,6 +1,6 @@
 // v34 · Los siete juegos sin objeto propio en su antesala, para el centro de juegos: palacio de fichas, dragón en disco de jade, kart,
 // mahjong, brisca, tablero del viaje y mesa de caligrafía. `crear` por nombre: PALACIO, KART… Mismo contrato que los demás objetos.
-// De aquí salen también las imágenes del catálogo (scripts/build-portadas-juegos.cjs).
+// Los usan las antesalas; el centro de juegos tiene sus propias piezas (scripts/juegos-arte/iconos.py).
 import { BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, CylinderGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { suave, tramo } from "../../tres/motor.js";
 import { respiro } from "../../tres/relieve.js";

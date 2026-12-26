@@ -1,8 +1,8 @@
 import * as React from "react";
 import { escribiendo } from "./comun.jsx";
-import { BuscarJuego, EscenarioJuego, Hueco, HuecoAzar, SinJuegos, Tablillas, useCatalogo } from "../juegos/PabellonJuegos.jsx";
+import { BuscarJuego, Carta, CartaAzar, EscenarioJuego, Medallones, MundoJuego, SinJuegos, useCatalogo, useInclinaCartas, useSaltos } from "../juegos/PabellonJuegos.jsx";
 
-// Pabellón de juegos en PC y tableta: arriba, el juego elegido dentro de su paisaje; debajo, la cartelera con todos. Las flechas mueven la elección y Enter juega; con el dedo, un toque elige y el segundo juega.
+// Centro de juegos en PC y tableta: a la izquierda, el juego elegido en su pedestal; a la derecha, los carteles de todos (en vertical, uno encima de otro). Las flechas mueven la elección y Enter juega; con el dedo, un toque elige y el segundo juega.
 export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, buscarEn, onJugar, onAzar, tirando }) {
   const { categoria, setCategoria, consulta, setConsulta, filtrar, opciones, lista } = useCatalogo({ juegos, categorias, recientes, buscarEn });
   const [elegido, setElegido] = React.useState(() => (recientes[0] || delDia).id);
@@ -10,6 +10,13 @@ export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, 
   const espera = React.useRef(0);
   const dedo = React.useRef(false);
   React.useEffect(() => () => clearTimeout(espera.current), []);
+  useInclinaCartas(rejilla);
+  const salto = useSaltos(tirando, lista);
+  // De qué cartel sale el mundo nuevo
+  const origen = () => {
+    const r = rejilla.current?.querySelector(`[data-juego="${elegido}"]`)?.getBoundingClientRect();
+    return r && { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
 
   const juego = juegos.find((j) => j.id === elegido);
   const seguir = juego.id === recientes[0]?.id;
@@ -51,13 +58,14 @@ export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, 
 
   const alcanzable = lista.some((x) => x.id === elegido) ? elegido : lista[0]?.id;
   return (
-    <div className="jp34-hub es-consola gm-no-adapt">
-      <h1 className="jp34-oculto">Juegos <span lang="zh-Hans">游戏</span></h1>
-      <div className="jp34-hub__dos">
+    <div className="jc41 es-consola gm-no-adapt">
+      <MundoJuego juego={juego} origen={origen} />
+      <h1 className="jc41-oculto">Juegos <span lang="zh-Hans">游戏</span></h1>
+      <div className="jc41-dos">
         <EscenarioJuego juego={juego} motivo={motivo} seguir={seguir} niveles={niveles} onJugar={onJugar} onAzar={onAzar} tirando={tirando} />
-        <section className="jp34-mueble" aria-label="Catálogo de juegos · 全部游戏">
-          <div className="jp34-mueble__cab">
-            <Tablillas opciones={opciones} valor={categoria} onCambiar={(c) => cambiarFiltro(c, consulta)} />
+        <section className="jc41-catalogo" aria-label="Catálogo de juegos · 全部游戏">
+          <div className="jc41-cab">
+            <Medallones opciones={opciones} valor={categoria} onCambiar={(c) => cambiarFiltro(c, consulta)} />
             <BuscarJuego
               valor={consulta}
               onCambiar={(q) => cambiarFiltro("todos", q)}
@@ -70,7 +78,8 @@ export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, 
           {lista.length ? (
             <div
               ref={rejilla}
-              className="jp34-mueble__huecos"
+              className="jc41-cartas"
+              data-pocas={lista.length < 7 || undefined}
               role="group"
               aria-label="Juegos · 游戏"
               onKeyDown={(e) => {
@@ -78,11 +87,13 @@ export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, 
               }}
               onPointerLeave={() => clearTimeout(espera.current)}
             >
-              {lista.map((j) => (
-                <Hueco
+              {lista.map((j, i) => (
+                <Carta
                   key={j.id}
                   juego={j}
+                  i={i}
                   elegido={j.id === elegido}
+                  salto={j.id === salto}
                   tabIndex={j.id === alcanzable ? 0 : -1}
                   aria-current={j.id === elegido || undefined}
                   onPointerDown={(e) => {
@@ -106,7 +117,7 @@ export function JuegosConsola({ juegos, categorias, niveles, recientes, delDia, 
                   }}
                 />
               ))}
-              {lista.length === juegos.length && <HuecoAzar onAzar={onAzar} tirando={tirando} />}
+              {lista.length === juegos.length && <CartaAzar i={lista.length} onAzar={onAzar} tirando={tirando} />}
             </div>
           ) : (
             <SinJuegos consulta={consulta} onTodos={() => cambiarFiltro("todos", "")} />
