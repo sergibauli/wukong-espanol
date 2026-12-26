@@ -9,5 +9,28 @@ Encargo en curso: actualizar el tráiler con la web nueva, que sea más espectac
 - Reglas del revisor: en reposo todo lo legible cabe en x 60–940 e y 250–1520; un objeto sale entero o al menos un 60 %; golpes de luz solo en tres momentos.
 - Hecho: cortes arreglados en juegos, cierre, diccionario, exámenes; `dialogo` rehecho con `telonv` (vertical) y voces reales marta/javier.
 - 26-dic: el usuario pide «aún más espectacular» en animaciones y diseño. Render final parado (`fotogramas-s/` guarda los trozos que valían). Plan: más planos de Blender (entrada a los juegos y final), transiciones distintas por sección, cámara más atrevida.
-- Sesiones de render en la nube (suben MP4 a `salida/tramos/`): cine-torre, cine-puerta, cine-lago, cine-feria. El teatro se hace aquí. Al llegar: extraer a `capturas/cine-X/f_NNN.jpg` y hacer los trozos 34–52, 62–68, 74–82, 134–138.
+- Sesiones de render en la nube (suben MP4 a `salida/tramos/`): cine-torre, cine-puerta, cine-lago, cine-feria, cine-mundos, cine-letras-b (fotogramas 58–115; 0–57 se hacen aquí en `$S/cine/letras`). El plano `islas` quedó descartado: vale `letras`. El teatro ya está hecho en `$S/cine/teatro`.
 - Render final por trozos en `fotogramas-s/` (guion v7). Después: tramo al revisor → `herramientas/monta.sh` (1420k para bajar de 50 MB) → portada (235,3) → entrega.
+- Plano `letras` (pronunciación): al juntar las dos mitades, pasar por `ffmpeg -vf eq=contrast=1.12:saturation=1.18` antes de dejarlo en `capturas/cine-letras`. Trozos a hacer después: 90–96.
+
+## Corrección tras el informe del revisor (A 8,2 · B 7,6 · C 7,7)
+- Hechos en `film/guion.js`: ruleta sin barra de menú, cartas/gong/sopa enteros (cabecera del juego tapada con `h`/`hc` en `escenario`), oral en oro, carpas (`arte/carpa.webp`), aros con chispas, tesoros en fila, 猫 a pincel (`E.ga`), lupas a líneas completas, sello 对. Piezas a cámara solo en cartas y tornillos (parejas, menos).
+- Sonido: `audio/mezcla.py` baja la música antes de cada puerta y en 138–216.
+- Torre definitiva: `salida/tramos/cine-torre.mp4` + filtro (contrast 1.16, saturation 1.38, colorbalance) → `$S/cine/torre2`.
+- Render en curso: 138–156, 190–214, 94–112, 114–130, 12–36, 42–52. Después: letras, lago, puerta y mundos; reenviar al revisor.
+
+## Juegos nuevos de la web (26-12, tarde): se regraban seis
+Cartas, ruleta (v40), gong (v40), sopa (v38), memory y Viaje. Worktree `$S/web` ya en origin/main bb0bae84, Vite en 5191.
+Aquí se graban `unonuevo`, `ruletajuego`, `gongjuego` (registros `$S/g-*.log` con los fotogramas clave). En la nube: `rec-montana.mp4` (session_01BaUMrxe1MktbRG1nD4kjtX), `rec-sopa.mp4` y `rec-memory.mp4` (session_01BaUMrzPnea72KmXUghXy2S). Versiones viejas en `$S/viejas`.
+Después: ajustar `TOMAS`/`CAMARA`/`marcos` de `jugando`, `viajemono` y `estelar`, rehacer 138–216 y subir el nivel del resto (problema, revela, guía, tesoros, diálogo, todo, cierre).
+Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
+
+## Capa de espectáculo y Viaje
+- `FIESTA` al final de `film/guion.js`: fuegos 3D con estela y cometas por escena (segundos relativos). Cierre ahora en noche violeta (`lagoA2`).
+- Falta volver a calcular con esa capa: 7–34, 51–63, 94–130 (todo), 128–135, 221–236. El render está parado para dar CPU a las grabaciones.
+- Viaje del Rey Mono: el usuario pide sin fuego en la racha (solo luz), pregunta más impresionante y tirar el dado tocando, sin botón. Pasado a la sesión que hace ese juego (session_01HMXTSsoUHfWhuowm3MkdLr). La grabación de pregunta+dado espera a que se publique; la cima se graba ya (`rec-montana-a.mp4`).
+
+## Portada vieja y director de animación
+- La portada de `revela` es vieja («Juega en español»); la actual es «Cruza la puerta del español». Un agente local (director de animación) regraba capturas viejas y mejora 0–138 y 216–236. La sesión principal lleva 138–213 (juegos nuevos).
+- Revisor: ahora aprueba solo con 9 o más en cada escena.
+- Recibidos: cine-puerta (165 f, en `$S/cine/puerta`) y cine-letras-a1 (0–28, en `$S/cine/letras` con color subido). Faltan letras a2 y b, lago, mundos, y las grabaciones montana/sopa/memory.
