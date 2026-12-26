@@ -84,7 +84,7 @@ export class Vida {
     // Grullas en V, dando la vuelta al valle
     for (let i = 0; i < 7; i++) { // cruzan el cielo por detrás de la montaña, subiendo y bajando con el aire
       const q = Math.ceil(i / 2), lado = i % 2 ? 1 : -1, en = (dt) => { const u = (t + dt) * 0.05 + 0.35, a = fi + 1.35 - (u - Math.floor(t * 0.05 + 0.35)) * 2.7 + q * 0.15; return P(a + Math.PI, 10.6 + lado * q * 0.95, T.y + caja * 0.4 + Math.sin((t + dt) * 0.4 + i * 0.6) * 0.35 + q * 0.1, dt ? this.rumbo : this.sitio2); };
-      const p = en(0); en(0.1).sub(p); if (Math.floor(t * 0.05 + 0.35) % 2) p.y = -80; // una pasada sí y otra no
+      const p = en(0); en(0.1).sub(p); if (T.y > 8.5 || Math.floor(t * 0.05 + 0.35) % 2) p.y = -80; // una pasada sí y otra no
       this.ave.poner(i, p, this.rumbo, 0.22 + Math.sin(t * 0.4 + i) * 0.12, 0.95);
     }
     this.ave.listo(t);

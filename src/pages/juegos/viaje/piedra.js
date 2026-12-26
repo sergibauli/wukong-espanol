@@ -50,14 +50,14 @@ export function materialPiedra(brisa) {
       vec3 cR = zM.x * vec3(.60, .43, .28) + zM.y * vec3(.12, .40, .42) + zM.z * vec3(.23, .075, .07) + zM.w * vec3(.45, .36, .76);
       cR *= .92 + b1.z * .10 + b2.z * .06; cR *= 1. + .30 * smoothstep(-.1, .8, cara.y) - .18 * smoothstep(.1, -.7, cara.y); // las caras que miran al cielo, más claras
       if (zM.x > .01) { // Monte de las Flores: estratos de colores, como las montañas Danxia (丹霞)
-        float e = vRo.y + (vn(pR * vec2(5., 1.4)) - .5) * .55 + (b1.z - .5) * .16, lejos = fwidth(e), s1 = vn(vec2(e * 2.3, 4.5)), s2 = vn(vec2(e * 8.5, 9.5)), s3 = vn(vec2(e * 27., 2.5)), f2 = 1. - smoothstep(.03, .10, lejos), f3 = 1. - smoothstep(.008, .03, lejos);
-        vec3 k = mix(vec3(.66, .25, .14), vec3(.86, .50, .24), smoothstep(.28, .50, s1)); k = mix(k, vec3(.97, .78, .52), smoothstep(.56, .74, s1)); k = mix(k, vec3(.52, .20, .17), smoothstep(.62, .82, s2) * .55 * f2); k = mix(k, vec3(1., .88, .66), smoothstep(.70, .86, 1. - s2) * .42 * f2);
-        k *= .93 + b1.z * .08 + (s3 - .5) * .22 * f3 + (g0 - .5) * .16 * f3; cR = mix(cR, k * (1. + .22 * smoothstep(-.1, .8, cara.y) - .16 * smoothstep(.1, -.7, cara.y)), zM.x);
+        float e = vRo.y + sin(pR.x * 3.14159 + pR.y * 1.3) * .11 + sin(pR.x * 7.85398 - pR.y * 2.1 + 1.) * .06 + (b1.z - .5) * .42 + (b2.z - .5) * .12, lejos = fwidth(e), s1 = vn(vec2(e * 2.3, 4.5)), s2 = vn(vec2(e * 8.5, 9.5)), s3 = vn(vec2(e * 27., 2.5)), f2 = 1. - smoothstep(.03, .10, lejos), f3 = 1. - smoothstep(.008, .03, lejos), tramo = smoothstep(.34, .66, vn(vec2(pR.x * 11., vRo.y * 1.7))), surco = smoothstep(.62, .90, vn(vec2(pR.x * 21. + sin(vRo.y * 2.) * .5, vRo.y * .55))); // tramos sin vetas y surcos de lluvia: sin ellos parece madera
+        vec3 k = mix(vec3(.66, .25, .14), vec3(.86, .50, .24), smoothstep(.28, .50, s1)); k = mix(k, vec3(.97, .78, .52), smoothstep(.56, .74, s1)); k = mix(k, vec3(.52, .20, .17), smoothstep(.62, .82, s2) * .55 * f2 * tramo); k = mix(k, vec3(1., .88, .66), smoothstep(.70, .86, 1. - s2) * .42 * f2 * tramo);
+        k *= .95 + b1.z * .14 - surco * .24 + (b2.z - .5) * .10 + (s3 - .5) * .22 * f3 + (g0 - .5) * .16 * f3; cR = mix(cR, k * (1. + .22 * smoothstep(-.1, .8, cara.y) - .16 * smoothstep(.1, -.7, cara.y)), zM.x);
         cara.y += zM.x * ((vn(vec2(e * 8.5 + .3, 9.5)) - s2) * 1.5 * f2 + (vn(vec2(e * 27. + .4, 2.5)) - s3) * .9 * f3); }
       if (zM.y > .01) { vec2 q = pR * vec2(8., 3.); float h = vn(q + vn(q * .7 + 3.) * 2.2), v2 = vn(q * 2.6 + h * 1.5); // jade con vetas lechosas
         cR = mix(cR, vec3(.46, .86, .74), zM.y * (smoothstep(.055, .0, abs(h - .5)) * .42 + smoothstep(.03, .0, abs(v2 - .52)) * .16)); cR *= 1. + zM.y * (v2 - .5) * .22; }
       diffuseColor.rgb = cR * (1. + .13 * smoothstep(.07, .02, b1.w)); // canto gastado: la arista coge luz, nunca se dibuja en negro`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, .42, zM.y * .8 + zM.w * .7);")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, .64, zM.y), .42, zM.w * .7);")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
       { vec3 fu = normalize(vec3(vRo.x, 0., vRo.z)), ta = vec3(-fu.z, 0., fu.x); normal = normalize(normal + (viewMatrix * vec4(ta * cara.x + vec3(0., cara.y, 0.), 0.)).xyz); }`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
