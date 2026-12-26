@@ -9,7 +9,7 @@ export function ajustar(q, dos) {
   const pon = (c, prieto, k) => { ops.dataset.cols = c; q.toggleAttribute("data-prieto", prieto); q.style.zoom = k === 1 ? "" : k; };
   q.dataset.midiendo = ""; pon(1, false, 1);
   const letra = Math.min(...[...q.querySelectorAll("p, small, .vj-q__ops button")].map((e) => parseFloat(getComputedStyle(e).fontSize))), suelo = Math.min(1, MINIMO / letra);
-  const parte = () => [...ops.querySelectorAll("button > span"), q.querySelector("h2 > span")].some((e) => e && e.scrollWidth > e.clientWidth + 1), sobra = () => q.scrollHeight - q.clientHeight;
+  const parte = () => q.scrollWidth > q.clientWidth + 1 || [...ops.querySelectorAll("button > span"), q.querySelector("h2 > span")].some((e) => e && e.scrollWidth > e.clientWidth + 1), sobra = () => q.scrollHeight - q.clientHeight;
   const a = dos ? [2, 1] : [1, 2], pruebas = [];
   for (const [prieto, k] of [[false, 1], [true, 1], [true, 0.92], [true, 0.85], [true, 0.78]]) for (const c of a) if (k >= suelo || k === 1) pruebas.push([c, prieto, k]);
   if (suelo < 1) for (const c of a) pruebas.push([c, true, Math.round(suelo * 1000) / 1000]);

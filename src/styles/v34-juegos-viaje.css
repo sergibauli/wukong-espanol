@@ -94,11 +94,11 @@
 .vj-mono, .vj-final { box-sizing: border-box; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: linear-gradient(#fffaf0, #f8ebce); box-shadow: 0 -2px 0 #d29a2c, 0 -16px 40px rgba(10, 14, 40, .35); animation: vjSube .3s cubic-bezier(.2, .8, .2, 1); }
 @keyframes vjSube { from { transform: translateY(40px); opacity: 0; } }
 @media (orientation: portrait) { .vj-final { max-height: 62dvh; } }
-.vj-q { display: grid; align-content: start; gap: 10px; min-height: 0; overflow: auto; }
+.vj-q { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; min-height: 0; overflow: auto; }
 .vj-q__tipo { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 14px; font-weight: 600; color: #75481a; } .vj-q__tipo b { color: #8f0c21; }
 .vj-q__tipo .vj-sello { width: 30px; height: 30px; font-size: 19px; border-radius: 8px; }
 .vj-q__quien { display: flex; align-items: center; gap: 8px; margin-left: auto; font-weight: 800; color: #3b2416; }
-.vj-q h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; word-break: keep-all; overflow-wrap: anywhere; font-size: 23px; font-weight: 800; line-height: 1.25; color: #2c160c; outline: 0; text-wrap: balance; } .vj-q h2.es-largo { font-size: 19px; text-wrap: pretty; }
+.vj-q h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; word-break: normal; line-break: strict; overflow-wrap: anywhere; font-size: 23px; font-weight: 800; line-height: 1.25; color: #2c160c; outline: 0; text-wrap: balance; } .vj-q h2.es-largo { font-size: 19px; text-wrap: pretty; }
 .vj-q__zh { margin: -4px 0 0; font-size: 15px; color: #75481a; }
 .vj-q__zh.es-clave { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.4; color: #2c160c; }
 .vj-q__pie > button { position: sticky; bottom: 0; }
@@ -274,3 +274,14 @@
 @media (max-width: 379px) { .vj-panel { max-height: 90%; } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-panel:has(.vj-rollo) { width: 56%; padding-block: 4px; } .vj-q[data-prieto] h2.es-largo { font-size: 16px; } .vj-q[data-prieto] .vj-q__ops button { padding: 4px 8px 4px 6px !important; line-height: 1.14; } .vj-rollo .vj-q__pie p { font-size: 14px; } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-q[data-prieto] .vj-toca { padding: 0; font-size: 16px; } .vj-q[data-prieto] .vj-toca small { display: none; } .vj-q[data-prieto].es-bien h2.es-largo, .vj-q[data-prieto].es-mal h2.es-largo { font-size: 15px; } .vj-q[data-prieto] .vj-q__pie p:not(.vj-toca) { line-height: 1.28; } }
+
+/* v42 · Un solo color hasta responder (rojo y verde quedan para mal y bien), pista del maestro y vista de la montaña */
+.vj-q__ops button:not(.es-bien):not(.es-mal) { --gema: url("/juegos/viaje/pregunta/gema1.webp"); --g: #0f53a6; }
+.vj-q__ops button.es-fuera { opacity: .28; filter: grayscale(1); transform: scale(.96); transition: opacity .35s, transform .35s; animation: none !important; } .vj-q__ops button.es-fuera::after { display: none; } .vj-q__ops button.es-fuera span { text-decoration: line-through; }
+.vj-q__tipo { align-items: center; } .vj-pista { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin: -8px 0; padding: 0 14px; border: 1.5px solid #ffd98a; border-radius: 99px; background: linear-gradient(#ffe9ae, #f2b945); color: #4a1c06; font: 800 14px/1 "Plus Jakarta Sans", sans-serif; cursor: pointer; box-shadow: 0 3px 0 #a5650f, 0 6px 14px rgba(0, 0, 20, .35); white-space: nowrap; }
+.vj-pista:active { transform: translateY(2px); box-shadow: 0 1px 0 #a5650f; } .vj-pista:disabled { opacity: .55; box-shadow: none; cursor: default; } .vj-pista:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.vj-final__listas li.es-oro button { box-shadow: inset 0 0 0 2px #e8b23a; }
+.vj-panel, .vj-via, .vj-dado, .vj-fx { transition: opacity .3s; } .es-mirando .vj-panel, .es-mirando .vj-dado, .es-mirando .vj-fx { opacity: 0; pointer-events: none; }
+.vj-duelo__lado::before { opacity: .45; }
+.vj-ver { position: absolute; z-index: 4; right: calc(var(--der, 0px) + 12px); bottom: calc(var(--abajo, 0px) + 12px); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1.5px solid rgba(255, 217, 138, .75); border-radius: 50%; background: rgba(14, 22, 58, .78); color: #ffe9ae; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 20, .35); transition: transform .2s, background .2s; }
+.vj-ver:active { transform: scale(.94); } .vj-ver[aria-pressed="true"] { background: #f2b945; color: #3a1604; } .vj-ver:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .es-final .vj-ver { display: none; }

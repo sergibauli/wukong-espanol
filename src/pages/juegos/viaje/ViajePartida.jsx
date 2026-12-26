@@ -1,11 +1,11 @@
 // v34 · Viaje del Rey Mono · la partida: turnos y reglas. La escena (montana.js, o plana.js sin WebGL) solo obedece órdenes.
 // Acertar → tirar → avanzar. La palabra acertada viaja en un pergamino y se queda colgada donde cae la ficha.
 import * as React from "react";
-import { HelpCircleIcon, Dice5Icon } from "lucide-react";
+import { HelpCircleIcon, Dice5Icon, MountainIcon } from "lucide-react";
 import { useSound } from "../../../lib/sound.jsx";
 import { speak, stopSpeak } from "../../../components/lesson/fx.js";
 import { addXp } from "../../../lib/gamification.js";
-import { leerNumero, guardarNumero, sinAcentos, tieneChino } from "../jbComun.jsx";
+import { barajar, leerNumero, guardarNumero, sinAcentos, tieneChino } from "../jbComun.jsx";
 import { MarcoPartida, BotonMarco, Dato, HojaPartida } from "../tablero/MarcoPartida.jsx";
 import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
 import { Cielo } from "./Cielo.jsx";
@@ -20,13 +20,14 @@ const PLUS = import.meta.glob("../../../data/plus/*.json", { import: "default" }
 const NUMEROS = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"];
 const LUZ = { nube: "#9fc4ff", puente: "#7fe0a6", linterna: "#ff8a5c", pozo: "#6e95e0", laberinto: "#ffd766", viento: "#b9a8ff", melocoton: "#ffb3c1", pagoda: "#7fe0a6", reto: "#ff7a5c", hechizo: "#ffd35e", espejo: "#7ff0c8", cofre: "#ffcf5a" };
 const MITAD = 30; // aquí se atraviesan las nubes
+const PISTAS_MAX = 2, VUELVE_A_LAS = 3; // pistas guardadas como mucho · preguntas que pasan hasta que vuelve una fallada
 const RECTA = 54; // desde aquí se avisa de que falta poco
 
 export default function ViajePartida({ contenido, config, alSalir, alCambiarUnidad }) {
   const { playCorrect, playWrong, playWin, playLose, playClick, playSpell } = useSound();
   const sonido = React.useRef({}); sonido.current = { playCorrect, playWrong, playWin, playLose, playClick, playSpell };
   const [grupos, setGrupos] = React.useState(null);
-  const [lista, setLista] = React.useState(false), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false);
+  const [lista, setLista] = React.useState(false), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false), [mirando, setMirando] = React.useState(false), mirada = React.useRef(null);
   const [, setTick] = React.useState(0), pintar = React.useCallback(() => setTick((t) => t + 1), []);
   const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null), tocable = React.useRef(0);
   const lienzo = React.useRef(null), cielo = React.useRef(null), zona = React.useRef(null), panel = React.useRef(null), via = React.useRef(null), cuenta = React.useRef(null), dado = React.useRef(null), cifra = React.useRef(null);
@@ -54,7 +55,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     };
     import("./montana.js").then(({ Montana }) => { if (!fuera) escena.current = new Montana(lienzo.current, { alSeguir, alListo: () => !fuera && setLista(true) }); })
       .catch(() => { if (fuera) return; escena.current = new Plana(() => pintar()); setPlana(true); setLista(true); });
-    return () => { fuera = true; partida.current++; stopSpeak(); escena.current?.destruir(); escena.current = null; };
+    return () => { fuera = true; clearTimeout(mirada.current?.t); mirada.current = null; partida.current++; stopSpeak(); escena.current?.destruir(); escena.current = null; };
   }, [pintar]);
 
   // Lo que tapa el panel no cuenta para la cámara: la ficha queda siempre centrada en el hueco libre
@@ -96,31 +97,50 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       await esperar(ok ? 700 : 1300, id);
       return ok;
     }
-    const p = s.mazo.siguiente();
+    // Segunda oportunidad: lo fallado vuelve unas preguntas después
+    const v = j.vuelven.findIndex((x) => x.cuando <= j.hechas), vuelta = v >= 0, p = vuelta ? { ...j.vuelven[v].p } : s.mazo.siguiente();
     if (!p) return true;
+    if (vuelta) { j.vuelven.splice(v, 1); p.opciones = barajar(p.opciones); }
+    j.hechas++;
     s.mono = null;
     const ok = await new Promise((resolver) => {
-      s.pregunta = { p, jugador: j, motivo, elegida: null, resolver }; pintar();
+      s.pregunta = { p, jugador: j, motivo, elegida: null, resolver, vuelta, quitadas: [] }; pintar();
       if (p.escuchar) setTimeout(() => id === partida.current && s.pregunta?.p === p && s.pregunta.elegida == null && speak(p.audio, 0.85), 450);
     });
     sigue(id);
     return ok;
   };
 
+  /** Pista del maestro: quita dos opciones falsas (una si solo hay tres). Con pista, el acierto no suma racha. */
+  const pedirPista = () => {
+    const q = st.current?.pregunta, j = q?.jugador;
+    if (!q || q.elegida != null || q.quitadas.length || !j.pistas || q.p.opciones.length < 3) return;
+    const malas = barajar(q.p.opciones.filter((o) => sinAcentos(o) !== sinAcentos(q.p.correcta)));
+    q.quitadas = malas.slice(0, Math.min(2, malas.length - 1)); j.pistas--; sonido.current.playSpell?.(); navigator.vibrate?.(12); pintar();
+  };
+  /** Ver la montaña entera un momento, sin perder la pregunta. */
+  const verMontana = () => {
+    const e = escena.current; if (mirada.current) return dejarDeMirar();
+    if (!e?.modo || !st.current || st.current.final || !["espera", undefined, null].includes(st.current.dado) || st.current.paso || st.current.aviso) return;
+    mirada.current = { modo: e.modo, t: setTimeout(dejarDeMirar, 4200) }; setMirando(true); e.ponerLibre({ arriba: 60, abajo: 0, izq: 0, der: 0 }); e.general();
+  };
+  const dejarDeMirar = () => { const m = mirada.current, e = escena.current; if (!m) return; clearTimeout(m.t); mirada.current = null; setMirando(false); if (e?.modo?.tipo === "general") { e.modo = m.modo; e.recolocar(); } medir(); };
+
   const responder = (opcion) => {
     const s = st.current, q = s?.pregunta, e = escena.current;
-    if (!q || q.elegida != null) return;
+    if (!q || q.elegida != null || q.quitadas.includes(opcion)) return;
     const j = q.jugador, id = partida.current;
     q.elegida = opcion; q.ok = sinAcentos(opcion) === sinAcentos(q.p.correcta); q.tira = q.ok && (q.motivo === "tirar" || q.motivo === "linterna");
     if (q.ok) {
-      j.aciertos++; j.racha++; j.mejor = Math.max(j.mejor, j.racha); if (j.racha % RACHA_DOBLE === 0) j.doble = true;
+      j.aciertos++; if (!q.quitadas.length) { j.racha++; j.mejor = Math.max(j.mejor, j.racha); if (j.racha % RACHA_DOBLE === 0) j.doble = true; if (j.racha % 5 === 0) j.pistas = Math.min(PISTAS_MAX, j.pistas + 1); }
+      if (q.vuelta) j.repaso = j.repaso.filter((r) => r.es !== q.p.repaso.es);
       sonido.current.playCorrect?.(); navigator.vibrate?.(12);
       if (q.p.audio) speak(q.p.audio, 0.9);
       e.arder(j.id, j.racha / 4); e.gesto(j.id, "salta", j.racha >= 3);
       const { es, zh } = q.p.palabra;
-      if (es && es.length <= 48) { j.pergaminos.push({ es, zh }); j.lleva = true; e.pergamino(j.id, es, zh); } else e.destello(j.pos, "#ffe28a", 18);
+      if (es && es.length <= 48) { j.pergaminos.push({ es, zh, oro: q.vuelta }); j.lleva = true; e.pergamino(j.id, es, zh); } else e.destello(j.pos, "#ffe28a", 18);
     } else {
-      j.fallos++; j.racha = 0; e.arder(j.id, 0); e.gesto(j.id, "triste");
+      j.fallos++; j.racha = 0; if (!q.vuelta) j.vuelven.push({ p: q.p, cuando: j.hechas + VUELVE_A_LAS }); e.arder(j.id, 0); e.gesto(j.id, "triste");
       if (q.p.repaso.es && !tieneChino(q.p.repaso.es) && !j.repaso.some((r) => r.es === q.p.repaso.es)) j.repaso.push(q.p.repaso);
       sonido.current.playWrong?.();
       if (q.p.audio) setTimeout(() => id === partida.current && speak(q.p.audio, 0.85), 500);
@@ -330,7 +350,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const nueva = React.useCallback(async () => {
     const id = ++partida.current, e = escena.current;
     const jugadores = (config.modo === "mono" ? [{ nombre: "Tú", color: config.heroe }, { nombre: HEROES[otroHeroe(config.heroe)].nombre, color: otroHeroe(config.heroe), cpu: true }] : FICHAS.slice(0, config.cuantos).map((f, i) => ({ nombre: config.nombres[i] || `Jugador ${i + 1}`, color: f.color })))
-      .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, helado: false, doble: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, repaso: [], pergaminos: [] }));
+      .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, helado: false, doble: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, pistas: 1, hechas: 0, vuelven: [], repaso: [], pergaminos: [] }));
     e.ponerNoche?.(0);
     st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) };
     e.gira = 0; e.limpiarPergaminos?.(); e.ponerFichas(jugadores); e.general(); pintar();
@@ -366,7 +386,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const escenaToques = {
     onPointerDown: (ev) => { dedo.current = { x: ev.clientX, x0: ev.clientX }; },
     onPointerMove: (ev) => { const d = dedo.current; if (!d || !ev.buttons) return; if (Math.abs(ev.clientX - d.x0) > 8) { escena.current?.arrastrar(ev.clientX - d.x); d.movido = true; } d.x = ev.clientX; },
-    onPointerUp: () => { if (dedo.current && !dedo.current.movido && !lanzar()) saltar.current?.(); dedo.current = null; },
+    onPointerUp: () => { if (mirada.current) { dejarDeMirar(); dedo.current = null; return; } if (dedo.current && !dedo.current.movido && !lanzar()) saltar.current?.(); dedo.current = null; },
   };
   const apretado = React.useRef(0);
   const dadoToques = {
@@ -385,7 +405,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     <MarcoPartida className={`vj${s?.final ? " es-final" : ""}${yo?.pos >= RECTA ? " es-recta" : ""}`} titulo="El viaje del Rey Mono" tituloZh="美猴王之旅" unidad={contenido.rotulo || `U${contenido.numero} · ${contenido.nivel}`} alSalir={alSalir}
       marcadores={yo && <Dato valor={yo.racha} es="Racha" zh="连对" className={yo.racha > 1 ? "vj-racha" : ""} />}
       acciones={<BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setAyuda(true)}><HelpCircleIcon size={20} aria-hidden="true" /></BotonMarco>}>
-      <div className={`vj-zona${lista ? " es-lista" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
+      <div className={`vj-zona${lista ? " es-lista" : ""}${mirando ? " es-mirando" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
         <Cielo ref={cielo} />
         {!lista && <div className="vj-espera"><img src="./juegos/viaje/montana.webp" alt="" /><p>Subiendo al valle… <span>正在进山……</span></p></div>}
         <div className="vj-escena" {...escenaToques}>
@@ -397,6 +417,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         {s?.paso && !plana && <b className="vj-paso" ref={cuenta} key={s.paso.k} aria-hidden="true"><i>{NUMEROS[s.paso.n]}</i></b>}
         {s?.valor && !s.paso && <div className={`vj-valor${s.valor === 6 ? " es-seis" : ""}`} key={s.valor} ref={cifra}><i><b>{s.valor}{s.doble && <span className="vj-doble"> ×2</span>}</b><span>{NUMEROS[s.valor]}</span></i></div>}
         {s?.dado === "espera" && <button type="button" className="vj-dado" ref={plana ? null : dado} autoFocus aria-label="Tirar el dado · 掷骰子" {...dadoToques}>{plana && <Dice5Icon size={64} aria-hidden="true" />}</button>}
+        {s && !plana && lista && !s.duelo && <button type="button" className="vj-ver" onClick={verMontana} aria-pressed={mirando} aria-label="Ver la montaña entera · 看全景" title="Ver la montaña · 看全景"><MountainIcon size={24} aria-hidden="true" /></button>}
         {s?.duelo && <Duelo d={s.duelo} />}
         {s?.aviso && (
           <div className={`vj-aviso es-${s.aviso.tono || "oro"}`} key={s.aviso.k} aria-hidden="true">
@@ -406,7 +427,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         )}
 
         <div className={`vj-panel${hayPanel ? " es-abierto" : ""}${s?.final ? " es-final" : ""}`} ref={panel}>
-          {s?.pregunta && <Pregunta key={s.pregunta.p.clave} q={s.pregunta} varios={s.modo === "varios"} onResponder={responder} onSeguir={() => cerrar()} onTirar={s.dado === "espera" ? () => lanzar() : null} />}
+          {s?.pregunta && <Pregunta key={`${s.pregunta.p.clave}${s.pregunta.vuelta}`} onPista={pedirPista} q={s.pregunta} varios={s.modo === "varios"} onResponder={responder} onSeguir={() => cerrar()} onTirar={s.dado === "espera" ? () => lanzar() : null} />}
           {!s?.pregunta && s?.mono && !s.final && <MonoPiensa mono={s.mono} color={s.jugadores.find((j) => j.cpu)?.color} />}
           {s?.final && <Final f={s.final} jugadores={s.jugadores} onOtra={nueva} onUnidad={alCambiarUnidad} onSalir={alSalir} />}
         </div>
@@ -451,6 +472,10 @@ function Reglas({ alCerrar }) {
         <li>Cada 3 aciertos seguidos, el dado vale doble.<span>每连对3题，骰子点数翻倍。</span></li>
         <li>Gana quien llegue primero al 60. Hay que llegar justo: si te pasas, rebotas.<span>先到第60格获胜；必须正好走到，多了要往回退。</span></li>
         <li>Si caes donde está otro jugador, retrocede 4 casillas.<span>落在对手的格子上，对手后退4格。</span></li>
+      </ol>
+      <ol className="vj-reglas">
+        <li>Pista del maestro: quita dos opciones. Ganas otra cada 5 aciertos seguidos; con pista no sube la racha.<span>师父提示：去掉两个错误选项。每连对5题再得一次；用提示不计连对。</span></li>
+        <li>Lo que fallas vuelve unas preguntas después. Si lo aciertas, sale de «Para repasar».<span>答错的题过几题会再出现；答对就从复习单里去掉。</span></li>
       </ol>
       <ul className="vj-leyenda">
         {REGLAS_CASILLAS.map((r) => <li key={r.tipo}><span className={`vj-sello es-${r.tipo}`} translate="no" aria-hidden="true">{r.sello}</span><p>{r.es}<span>{r.zh}</span></p></li>)}
