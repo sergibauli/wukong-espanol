@@ -1,0 +1,22 @@
+/* ===== v39 · Portada con el vídeo de la puerta celestial: medidas de la marca (--mw la usa v21-wukong.css) ===== */
+.pc-intro { --mw: clamp(64px, 8.4vw, 124px); }
+@media (min-width: 900px) {
+  .pc-intro .pc-titulo-es { font-size: clamp(30px, 3.1vw, 46px); }
+  .pc-intro .mw { justify-self: start; }
+}
+@media (max-width: 899px) {
+  .pc-intro { --mw: clamp(46px, 14.5vw, 72px); }
+  .pc-intro .mw { padding-right: 26px; margin-bottom: 10px; }
+  .pc-intro .mw-es { font-size: 18px; gap: 10px; letter-spacing: .24em; }
+  .pc-intro .mw-es i { width: 20px; }
+  .pc-intro .mw-tope { width: 22px; height: 12px; }
+  .pc-intro .mw-baston { height: 12px; margin-top: 6px; }
+  .pc-intro .mw-vara { height: 6px; }
+}
+/* En vertical el texto cae sobre el arco iluminado: sombra de lectura detrás */
+@media (max-aspect-ratio: 1/1) {
+  .pc-intro .pc-sub { position: relative; text-shadow: 0 1px 3px rgba(20, 12, 8, .95), 0 0 14px rgba(20, 12, 8, .8); }
+  .pc-intro .pc-sub::before { content: ""; position: absolute; inset: -14px -16px; z-index: -1; background: radial-gradient(closest-side, rgba(24, 16, 12, .62), rgba(24, 16, 12, .4) 60%, transparent); }
+}
+/* El botón de idioma no parte «中文» en teléfonos estrechos */
+.pc-barra button, .pc-barra button * { white-space: nowrap; }
