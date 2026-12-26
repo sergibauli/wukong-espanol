@@ -4,12 +4,11 @@ import * as React from "react";
 import { Link } from "react-router";
 import { ArrowLeftIcon, ArrowRightIcon, ChevronRightIcon, FlameIcon, FootprintsIcon, LayersIcon, RotateCcwIcon, TimerIcon, Volume2Icon, ZapIcon } from "lucide-react";
 import CATALOGO from "../../data/modulos/catalog.json";
-import INDICE_3D from "../../data/emoji3d.json";
 import { a as palabrasParaJuego } from "../../lib/juegos-utils.js";
 import { parametrosJuego } from "../../lib/vocabularioJuegos.js";
 import { useSound } from "../../lib/sound.jsx";
 import { speak } from "../../components/lesson/fx.js";
-import { emojiDe } from "../../components/unidad/emojiPalabra.js";
+import { figuraDe as piezaDe } from "../../components/unidad/palabras/piezas.js";
 import { puede3d } from "../../components/tres/index.jsx";
 import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
@@ -35,10 +34,7 @@ const barajar = (lista) => {
   return l;
 };
 const reloj = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-const figuraDe = (es, zh) => {
-  const e = emojiDe(es, zh), f = e && (INDICE_3D[e] || INDICE_3D[e.replace(/\uFE0F/g, "")]);
-  return f ? `./3d/${f}.webp` : null;
-};
+const figuraDe = (es, zh) => piezaDe(es, zh)?.src || null; // la figura propia de la sala Palabras; sin ella brota un loto
 
 /** Si la escena 3D no se descarga o falla, sigue la partida con la mesa plana */
 class Red extends React.Component {

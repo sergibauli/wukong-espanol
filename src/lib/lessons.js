@@ -3,10 +3,11 @@
 // Reciben el módulo ya filtrado por clase (moduloDeClase en lib/clases.js), así que usan solo su contenido.
 import { rng } from "./examGenerator.js";
 import { idLeccion } from "./clases.js";
-import VOCAB_EMOJI from "../data/vocab-emoji.json";
+import { figuraDe } from "../components/unidad/palabras/piezas.js";
 
 const CHARS = ["lucia", "liwei", "carlos", "mei", "carmen"];
-const pic = (w) => VOCAB_EMOJI[String(w || "").trim()];
+// Figura 3D propia de la palabra (sala Palabras), no un emoji; sin ella, quien la pinta pone el tesoro de la unidad
+const pic = (v) => figuraDe(v.espanol, v.chino)?.src;
 
 export const LESSONS_PER_MODULE = 5;
 export const LESSON_META = [
@@ -67,14 +68,14 @@ function hueco(v) {
 }
 function vocabExercise(kind, v, all, rand, pool) {
   // Cada carta con su dibujo: «Adiós» y «Hasta luego» comparten 👋 y no se distinguían
-  const dibujos = new Set([pic(v.espanol)]);
+  const dibujos = new Set([pic(v)]);
   const withPic = kind !== "pictures" ? [] : shuffle(all, rand).filter((o) => {
-    const d = pic(o.espanol);
+    const d = pic(o);
     return o.espanol !== v.espanol && o.chino !== v.chino && d && !dibujos.has(d) && dibujos.add(d);
   });
-  if (kind === "pictures" && pic(v.espanol) && withPic.length >= 2) {
+  if (kind === "pictures" && pic(v) && withPic.length >= 2) {
     const opts = shuffle([v, ...withPic.slice(0, 2)], rand);
-    return { type: "pictures", prompt: `哪一个是「${v.chino}」？`, promptZh: `¿Cuál de estos es «${v.chino}»?`, options: opts.map((o) => o.espanol), pics: opts.map((o) => pic(o.espanol)), answer: opts.indexOf(v), speakOptions: true };
+    return { type: "pictures", prompt: `哪一个是「${v.chino}」？`, promptZh: `¿Cuál de estos es «${v.chino}»?`, options: opts.map((o) => o.espanol), pics: opts.map((o) => pic(o)), answer: opts.indexOf(v), speakOptions: true };
   }
   if (kind === "cloze" && hueco(v)) return choice(rand, v.espanol, pool(v, "espanol"), { type: "choice", prompt: `Completa: «${hueco(v)}»`, promptZh: `填空：${v.chino}`, explain: `«${clean(v.ejemplo)}»` });
   if (kind === "tf") {
@@ -84,7 +85,7 @@ function vocabExercise(kind, v, all, rand, pool) {
   }
   if (kind === "type" && words(v.espanol).length <= 2 && v.espanol.length <= 16)
     return { character: CHARS[Math.floor(rand() * CHARS.length)], type: "type", prompt: `Escribe en español: ${v.chino}`, promptZh: "用西班牙语写出", answer: v.espanol, hint: `${v.espanol[0]}${"_".repeat(Math.max(0, v.espanol.length - 1))}` };
-  if (kind === "speak" && HABLA) return { type: "speak", es: v.espanol, zh: v.chino, emoji: pic(v.espanol) };
+  if (kind === "speak" && HABLA) return { type: "speak", es: v.espanol, zh: v.chino, dibujo: pic(v) };
   if (kind === "listen") return choice(rand, v.espanol, pool(v, "espanol"), { type: "listen", prompt: "Escucha y elige · 听音选择", speak: v.espanol });
   if (kind === "reverse") return choice(rand, v.espanol, pool(v, "espanol"), { type: "choice", prompt: `¿Cómo se dice «${v.chino}»?`, promptZh: "选择正确的西班牙语" });
   return choice(rand, v.chino, pool(v, "chino"), { type: "choice", prompt: `¿Qué significa «${v.espanol}»?`, promptZh: "选择正确的意思", speak: v.espanol });
@@ -99,7 +100,7 @@ function vocabSteps(mod, vocab, rand) {
   // Presentación: 2 palabras, practicar, 2 más, practicar… con un tipo de ejercicio distinto en cada intento
   for (let i = 0; i < vocab.length; i += 2) {
     const pair = vocab.slice(i, i + 2);
-    pair.forEach((v) => steps.push({ type: "learn", es: v.espanol, zh: v.chino, example: v.ejemplo, emoji: pic(v.espanol) || mod.icono }));
+    pair.forEach((v) => steps.push({ type: "learn", es: v.espanol, zh: v.chino, example: v.ejemplo, dibujo: pic(v) || `./theme/unidades/tesoros/${mod.numero}.webp` }));
     // Con muchas palabras se practica una de cada pareja; la otra sale en el repaso
     (vocab.length > 8 ? [pair[Math.floor(rand() * pair.length)]] : pair).forEach((v) => {
       const kinds = shuffle(KINDS.filter((k) => k !== previo), rand);
@@ -184,7 +185,7 @@ function phraseSteps(mod, plus, rand) {
     if (s) steps.push(s);
   }
   (plus?.frases || []).slice(0, 4).forEach((f, i) => {
-    if (i % 2 === 0) steps.push({ type: "learn", es: f.es, zh: f.zh, example: f.situacion ? `📍 ${f.situacion}` : "", emoji: "💬" });
+    if (i % 2 === 0) steps.push({ type: "learn", es: f.es, zh: f.zh, example: f.situacion ? `📍 ${f.situacion}` : "" });
     else {
       const s = buildStep(rand, f.es, f.zh);
       if (s) steps.push(s);
