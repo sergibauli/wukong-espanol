@@ -78,7 +78,7 @@ export class FondoVivo {
     this.valle = new Lejania(m, this, { glsl: COMUN, base: m.base });
   }
   /** Fogonazo que ilumina las nubes: rayos y fuegos artificiales. */
-  fogonazo(color, k = 0.5) { this.cA.set(color); this.luz.x = Math.min(0.8, this.luz.x + this.cA.r * k); this.luz.y = Math.min(0.8, this.luz.y + this.cA.g * k); this.luz.z = Math.min(0.8, this.luz.z + this.cA.b * k); }
+  fogonazo(color, k = 0.5) { if (this.m.quieto) return; /* sin repintar, se quedaría encendido */ this.cA.set(color); this.luz.x = Math.min(0.8, this.luz.x + this.cA.r * k); this.luz.y = Math.min(0.8, this.luz.y + this.cA.g * k); this.luz.z = Math.min(0.8, this.luz.z + this.cA.b * k); }
   pintar(dt) {
     const m = this.m, r = m.mesa.renderer, u = this.u, c = m.cam; if (!c) return;
     const t = r.getDrawingBufferSize(this.tam), w = Math.max(2, Math.round(t.x * this.escala)), h = Math.max(2, Math.round(t.y * this.escala)); if (this.lienzo.width !== w || this.lienzo.height !== h) this.lienzo.setSize(w, h);

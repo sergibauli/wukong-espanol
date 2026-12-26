@@ -143,7 +143,7 @@ export class Montana {
         : { fi: q.fi - (retrato ? 0.56 : 0.5), tf: q.fi + (retrato ? 0.05 : 0.17), r: q.r + (retrato ? 0.6 : 0.3), // de lado: el sendero se aleja hacia el valle
            y: q.y + (H > W && lh > H * 0.75 ? 1.7 : 0.95) + (this.modo.alza || 0), d: lejos(8 - c * 3, 6.4 - c * 2) * (this.modo.vuelo ? 1.35 : 1) * (this.modo.lejos || 1), inc: 0.23 + alto * 0.03 };
       const cima = suave(lim((s - META + 1.3) / 1.1, 0, 1)); // la cumbre entra poco a poco
-      if (cima) { const f = { fi: q.fi - 0.1, tf: q.fi - 0.1, r: 0.5, y: CIMA.y + 2.15, d: lejos(6, 7.4), inc: 0.2 }; meta.tf ??= meta.fi; for (const p in f) meta[p] += (f[p] - meta[p]) * cima; }
+      if (cima) { const f = { fi: q.fi + 0.3, tf: q.fi + 0.3, r: 0.5, y: CIMA.y + 2.15, d: lejos(6, 7.4), inc: 0.2 }; meta.tf ??= meta.fi; for (const p in f) meta[p] += (f[p] - meta[p]) * cima; }
     }
     meta.tf ??= meta.fi; meta.ox = (der - izq) / 2; meta.oy = (abajo - arriba) / 2;
     if (this.modo.tipo !== "general" && !this.modo.adelanta) this.encajar(meta, sitio(this.modo.tipo === "ficha" ? this.fichas[this.modo.i]?.s ?? 0 : this.modo.s));
@@ -168,7 +168,7 @@ export class Montana {
     m.camara.setViewOffset(m.w, m.h, c.ox, c.oy, m.w, m.h);
     m.camara.updateMatrixWorld();
     const lejos = this.modo?.tipo === "general"; m.escena.fog.near = c.d + (lejos ? -1 : 0.6); m.escena.fog.far = c.d + (lejos ? 26 : 13);
-    this.giro = fi / TAU; this.objetos.girar(fi, this.quieto ? 0 : this.t); this.estampas.girar(fi, this.t, lim((17 - c.d) / 6, 0, 1));
+    this.giro = fi / TAU; this.objetos.girar(fi, this.quieto ? 0 : this.t, this.quieto); this.estampas.girar(fi, this.t, lim((17 - c.d) / 6, 0, 1));
     // El sol acompaña a la cámara: la cara que se mira siempre está iluminada, por la izquierda
     const a = fi - 0.75, e = lim(c.d * 0.42, 5, 11), s = m.sol.shadow.camera;
     m.sol.target.position.copy(T); P(a, 13, c.y + 9, m.sol.position);
@@ -194,7 +194,7 @@ export class Montana {
     if (this.mTalla) this.mTalla.emissiveIntensity = 0.08 + Math.max(h, n) * 0.75; // de noche, las inscripciones arden
     const os = Math.max(h, n * 0.8); if (this.brillo) { this.brillo.umbral = 0.97 - os * 0.31; this.brillo.fuerza = 0.26 + os * 0.58; }
     this.luzFichas = (1 - n * 0.22) * (1 - h * 0.05); const luna = suave(lim(h * 2 - 1, 0, 1)); cC.set("#ffffff").lerp(cA.set("#ffe6d2"), Math.max(0, tarde)).lerp(cA.set("#cfd2ff"), luna * 0.9); cD.set("#ffd9a0").lerp(cA.set("#ff9a5c"), Math.max(0, tarde)).lerp(cA.set("#8fa6ff"), luna);
-    for (const f of this.fichas) { f.persona.luz(this.luzFichas, f.calor, cC); f.persona.alumbra(0.8 - luna * 1.6, cD); } this.objetos.luz(0.98 - n * 0.1, cC); this.estampas.luz(0.98 - n * 0.14, cC);
+    for (const f of this.fichas) { f.persona.luz(this.luzFichas, f.calor, cC); f.persona.alumbra(0.8 - luna * 1.6, cD); } this.objetos.luz(1.02 - n * 0.1, cC, this.contra.color); this.estampas.luz(0.98 - n * 0.14, cC);
     const k = Math.max(h, n * 0.8); for (const o of this.lumbres) { o.visible = k > 0.02; o.material.opacity = k * 0.62; }
     m.pedir();
   }
@@ -607,7 +607,6 @@ export class Montana {
     }
     // Losas pisadas: muelle amortiguado
     for (const s in this.muelles) { const o = this.muelles[s], d = Math.min(dt, 0.033); o.v += (-o.x * 210 - o.v * 13) * d; o.x += o.v * d; this.pisadas.value[s] = o.x; sigue = true; if (Math.abs(o.x) + Math.abs(o.v) < 0.01) { this.pisadas.value[s] = 0; delete this.muelles[s]; } }
-    if (!this.quieto) for (const o of this.flotan) { const u = o.userData; o.position.y = u.y + Math.sin(this.t * 1.1 + u.f) * 0.06; const k = 1 + Math.sin(this.t * 1.7 + u.f) * 0.03; o.scale.set(1.5 * k, 0.65 * k, 1); }
     if (!this.quieto) for (const f of this.fichas) { // cuerpo: pasos, inercia y parpadeo
       const y = f.g.position.y + f.figura.position.y, vy = dt ? (y - f.y0) / dt : 0; f.y0 = y; f.marcha += ((f.meta || 0) - f.marcha) * Math.min(1, dt * 14); f.persona.pose(this.accion(f)); f.persona.mover(dt, { marcha: f.marcha, fase: f.paso, vy, alegre: f.gesto && (f.gesto.tipo === "salta" || f.gesto.tipo === "baila") ? 1 : 0 }); sigue = true;
     }
@@ -625,7 +624,7 @@ export class Montana {
     if (!this.quieto) {
       const turno = this.modo.tipo === "ficha" ? this.modo.i : -1; this.fichas.forEach((f, i) => { this.vida.animar(f, dt, i === turno); if (f.gesto && (f.gesto.dura < 90 || this.vida.cielo?.o.visible)) sigue = true; });
       this.vida.latir(dt, this.cam.fi + (this.arrastreFi || 0), this.hora); if (this.vida.cielo?.o.visible) sigue = true;
-      this.objetos.girar(this.cam.fi + (this.arrastreFi || 0), this.quieto ? 0 : this.t); this.estampas.girar(this.cam.fi + (this.arrastreFi || 0), this.t, lim((17 - this.cam.d) / 6, 0, 1));
+      this.objetos.girar(this.cam.fi + (this.arrastreFi || 0), this.quieto ? 0 : this.t, this.quieto); this.estampas.girar(this.cam.fi + (this.arrastreFi || 0), this.t, lim((17 - this.cam.d) / 6, 0, 1));
       this.brisa.value = this.t; this.cascada.offset.y = (this.t * 0.42) % 1;
       for (const o of this.espuma) { const u = o.userData, k = (this.t * 0.45 + u.f) % 1; o.position.y = u.y + k * 0.35; o.material.opacity = 0.75 * Math.sin(Math.PI * k); o.scale.set(u.s * (0.7 + k * 0.6), u.s * 0.62 * (0.7 + k * 0.6), 1); }
       // Al subir, el mar de nubes sube también: queda a los pies de la cámara
@@ -637,7 +636,7 @@ export class Montana {
       this.medirRitmo(dt, sigue);
       if (!sigue) { clearTimeout(this.reloj); this.reloj = setTimeout(() => this.mesa.pedir(), 40); }
     }
-    this.fondo.pintar(dt);
+    if (this.objetos.apartar(this.fichas.map((f) => f.s), dt, this.quieto)) this.mesa.pedir(); this.fondo.pintar(dt);
     return sigue;
   }
   /** Si el equipo no llega a unos 28 fotogramas por segundo, se rebaja por escalones: resplandor, resolución y ritmo del cielo. */
