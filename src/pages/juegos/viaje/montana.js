@@ -617,11 +617,13 @@ export class Montana {
     return g;
   }
   /** El remolino baja por el camino hasta la casilla y levanta a quien esté en ella. `huye`: el melocotón lo desvía. */
-  async viento(s, { huye = false, alGolpe } = {}) {
-    if (this.quieto) { alGolpe?.(); return; }
+  async viento(s, { huye = false, alGolpe, alRugir } = {}) {
+    if (this.quieto) { alRugir?.(); alGolpe?.(); return; }
     const q = sitio(s), g = this.gViento ||= this.crearViento(), { anillos, hojas, mats } = g.userData, presa = this.fichas.filter((f) => Math.abs(f.s - s) < 0.4);
     this.mirar(s, 0.35); for (const m of mats) m.opacity = 0; this.mesa.mundo.add(g); g.position.y = -90;
-    this.objetos.saltar(s); const calma = portal.furia(this, s); fx.anochecer(this, 1, 420); const adios = () => { calma(); fx.anochecer(this, 0, 700); }; this.sacudir(0.06, 900); let rayos = 0; await this.mesa.paso(1100, () => {}); // el dragón de piedra despierta y crece antes de soplar
+    this.objetos.saltar(s); const calma = portal.furia(this, s); fx.anochecer(this, 1, 420); const adios = () => { calma(); fx.anochecer(this, 0, 700); }; this.sacudir(0.06, 900); let rayos = 0; await this.mesa.paso(1000, () => {}); // el dragón de piedra despierta, se agrieta y sale vivo, rugiendo
+    const delante = (n) => this.fichas.forEach((f) => f.g.traverse((o) => { o.renderOrder += n; })); delante(3); // los personajes, por delante del dragón
+    const asusta = (x) => this.fichas.forEach((f, i) => { if (presa.includes(f)) this.postura(i, x); }), adiosDragon = await portal.dragon(this, s, () => { asusta("triste"); alRugir?.(); }); let ido = false;
     let dado = false, antes = 0; this.tormenta = 1; setTimeout(() => { this.tormenta = 0; }, 2500);
     await this.mesa.paso(2500, (t) => {
       if ((!rayos && t > 0.2) || (rayos === 1 && t > 0.42)) { fx.rayo(this, rayos ? s : Math.max(1, s - 1.6)); rayos++; }
@@ -632,12 +634,13 @@ export class Montana {
       for (const o of anillos) { const u = o.userData; o.rotation.y -= u.v * dt; o.position.x = Math.sin(t * 13 - u.k * 2.6) * 0.13 * u.k; o.position.z = Math.cos(t * 11 - u.k * 2.6) * 0.11 * u.k; o.material.opacity = op * (0.85 - u.k * 0.3); }
       for (const o of hojas) { const u = o.userData; u.a -= u.v * dt; u.k = (u.k + dt * 0.35) % 1; const R = 0.32 + u.k ** 1.35 * 0.95 + u.d; o.position.set(Math.cos(u.a) * R, 0.15 + u.k * 2.6, Math.sin(u.a) * R); o.rotation.set(u.a * 1.7, u.a, u.a * 0.8); }
       for (const m of mats) m.opacity = op;
+      if (!ido && t > 0.3) { ido = true; adiosDragon(); }
       if (!dado && t >= 0.42) { dado = true; alGolpe?.(); this.chispas(P(q.fi, q.r, q.y + 0.6, new Vector3()), { n: 20, color: huye ? "#ffb3c6" : "#dff0ff", fuerza: 2.4 }); }
       const e = huye ? 0 : lim((t - 0.42) / 0.5, 0, 1); for (const f of presa) { f.hop = Math.sin(Math.PI * e) * 0.95; f.giro = -suave(e) * TAU * 2; }
       this.tiembla = !huye && t > 0.4 && t < 0.7 ? 0.06 : 0;
     });
     for (const f of presa) { f.hop = 0; f.giro = 0; }
-    this.tiembla = 0; this.mesa.mundo.remove(g); adios();
+    this.tiembla = 0; this.mesa.mundo.remove(g); adios(); asusta(null); delante(-3);
   }
 
   // ---------- salida y llegada ----------

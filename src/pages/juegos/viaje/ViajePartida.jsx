@@ -257,13 +257,14 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       case "viento":
         if (j.escudo) {
           j.escudo = false;
-          await e.viento(j.pos, { huye: true, alGolpe: () => { son.playSpell?.(); e.escudo(i, false); } }); sigue(id);
+          son.dado("grune");
+          await e.viento(j.pos, { huye: true, alRugir: () => son.dado("ruge"), alGolpe: () => { son.playSpell?.(); e.escudo(i, false); } }); sigue(id);
           await di("¡El melocotón te protege del viento!", "蟠桃护身，妖风吹不动！", 1500, "桃");
           return false;
         }
-        son.dado("ruge");
-        await e.viento(j.pos, { alGolpe: () => { son.playWrong?.(); navigator.vibrate?.([30, 40, 60]); } }); sigue(id);
-        await di(j.cpu ? `¡El viento del demonio lleva ${HEROES[j.color].a} a la casilla ${esp.destino}!` : `¡El viento del demonio te lleva al ${esp.destino}!`, `妖风吹回${esp.destino}号！`, 1200);
+        son.dado("grune");
+        await e.viento(j.pos, { alRugir: () => { son.dado("ruge"); navigator.vibrate?.([80, 30, 160]); }, alGolpe: () => { son.playWrong?.(); navigator.vibrate?.([30, 40, 60]); } }); sigue(id);
+        await di(j.cpu ? `¡El rugido del dragón lleva ${HEROES[j.color].a} a la casilla ${esp.destino}!` : `¡El rugido del dragón te lleva al ${esp.destino}!`, `龙吼吹回${esp.destino}号！`, 1200);
         await retroceder(id, j, esp.destino, true);
         return false;
       case "melocoton":

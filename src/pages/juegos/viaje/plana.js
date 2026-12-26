@@ -19,7 +19,7 @@ export class Plana {
   async tragar(i, a) { this.fichas[i].s = a; this.pintar(); await espera(400); }
   async colgar() {}
   async choque(_i, _o, alGolpe) { alGolpe?.(); }
-  async viento(_s, { alGolpe } = {}) { alGolpe?.(); await espera(300); }
+  async viento(_s, { alGolpe, alRugir } = {}) { alRugir?.(); alGolpe?.(); await espera(300); }
   async celebrar() { await espera(300); }
   dondeFicha() { return null; }
   dondeDado() { return null; }

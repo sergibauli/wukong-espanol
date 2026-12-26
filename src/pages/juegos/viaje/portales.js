@@ -128,3 +128,49 @@ export function furia(m, s) {
   m.vivos.add((dt) => { u.op.value += (meta - u.op.value) * Math.min(1, dt * 5); u.golpe.value = Math.max(0, u.golpe.value - dt * 1.3); o.material.uniforms.t.value += dt; if (meta || u.op.value > 0.02) return true; o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); return false; });
   return () => { meta = 0; };
 }
+
+// 风: el dragón sale vivo de la estatua y ruge. Plano grande con la cabeza (dragon-cabeza.webp) en el centro (`h`, 0–1) y las ondas del rugido alrededor
+const V_RUGE = /* glsl */ `uniform float t, tam, ruge, sale; varying vec2 p, h; void main(){
+  p = position.xy * 2.; h = p * .93 + vec2(.46, .44); vec2 q = position.xy; float crin = smoothstep(.45, .05, h.x) + smoothstep(.62, .95, h.y) * .7, mand = smoothstep(.40, .16, h.y) * smoothstep(.36, .52, h.x) * smoothstep(1., .8, h.x), big = smoothstep(.34, .52, abs(h.x - .5)) * smoothstep(.3, .45, h.y) * smoothstep(.7, .5, h.y), cu = smoothstep(.35, 0., h.y) * smoothstep(.55, .3, h.x);
+  q.y -= mand * ruge * .026 * (1. + .3 * sin(t * 37.)); q += crin * vec2(sin(t * 7. + h.y * 12.), cos(t * 6. + h.x * 10.)) * .007 * (1. + ruge * 1.6); q.y += big * sin(t * 6. + h.x * 9.) * .016; q.x += cu * sin(t * 2.6 + h.y * 6.) * .012;
+  q += (h - vec2(.56, .42)) * ruge * vec2(.05, .06) + vec2(sin(t * 61.), cos(t * 53.)) * .0035 * ruge; // embiste hacia aquí
+  vec4 m = modelViewMatrix * vec4(0., 0., 0., 1.); m.xy += q * tam; gl_Position = projectionMatrix * m; }`;
+const RUGE = /* glsl */ `varying vec2 h; uniform sampler2D mapa; uniform float t, ruge, sale, piedra, rayo, op;
+float lz(vec2 q){ vec4 m = texture2D(mapa, q); return dot(m.rgb, vec3(.3, .6, .1)) * m.a; }
+float fb(vec2 q){ return vn(q) * .5 + vn(q * 2.1 + 5.) * .28 + vn(q * 4.3 + 9.) * .22; }
+void main(){
+  vec3 c = vec3(0.); float al = 0., n = fb(h * 7. + vec2(0., -t * .8)); vec2 b = h - vec2(.60, .30); float R = length(b); vec2 u = b / max(R, .001);
+  { vec2 k = (h - vec2(.36, .06)) * vec2(1., 1.35); float g = length(k), a = atan(k.y, k.x), w = fb(vec2(cos(a - t * .9 + g * 7.), sin(a - t * .9 + g * 7.)) * 2.2 + g * 5.), d = smoothstep(.46, .10, g + (w - .5) * .30) * sale; c = mix(vec3(.05, .07, .15), vec3(.34, .46, .66), w * w * 1.5 + rayo * .35) * d; al = d * .92; } // nubarrón del que sale el cuello
+  if (h.x > 0. && h.x < 1. && h.y > 0. && h.y < 1.) {
+    vec4 m = texture2D(mapa, h); float e = .004, l0 = lz(h), gx = l0 - lz(h + vec2(e, 0.)), gy = l0 - lz(h + vec2(0., e)); vec3 N = normalize(vec3(gx * 7., gy * 7., 1.)), v = pow(m.rgb, vec3(1.7)) * 1.25; float l = dot(v, vec3(.3, .6, .1));
+    v *= mix(vec3(.62, .78, 1.), vec3(1.), .45) * (.55 + .75 * max(dot(N, normalize(vec3(-.45, .6, .65))), 0.)); // noche de tormenta, con relieve
+    v += vec3(.55, .82, 1.) * pow(max(dot(N, normalize(vec3(.75, .5, .25))), 0.), 2.2) * (.35 + rayo * 1.9) * (.25 + l); // relámpagos a contraluz
+    float canto = m.a - texture2D(mapa, h + vec2(.007, .006)).a; v += vec3(.50, .85, 1.) * max(canto, 0.) * (.6 + rayo * 1.6);
+    float boca = exp(-dot(b * vec2(1., .85), b * vec2(1., .85)) * 95.); v = mix(v, v * .55, boca * .5) + vec3(.22, .72, 1.) * boca * ruge * (.55 + .3 * sin(t * 41.) + n * .5); // energía en la garganta
+    vec2 o1 = h - vec2(.485, .552), o2 = h - vec2(.673, .55); float ojo = exp(-dot(o1, o1) * 1500.) + exp(-dot(o2, o2) * 2200.), raya = exp(-pow(o1.x / .075, 2.) - pow(o1.y / .0045, 2.)) + exp(-pow(o2.x / .06, 2.) - pow(o2.y / .004, 2.)); v += (vec3(.30, .80, 1.) * ojo * .9 + vec3(.25, .7, 1.) * raya * .6) * (.6 + ruge * .4) * (1. - piedra);
+    vec3 roca = vec3(.80, .74, .68) * (l0 * .8 + .10) * (.75 + .4 * n); float grieta = smoothstep(.035, .0, abs(fb(h * 13.) - .5)); roca += vec3(.3, .85, 1.) * grieta * 1.4; v = mix(v, roca, smoothstep(0., .25, piedra * 1.25 - n * .3 + .02 - .27 * (1. - piedra))); // de piedra a escama
+    float a = m.a * smoothstep(.02, .24, h.y + (n - .5) * .18) * smoothstep(0., .12, sale); c = c * (1. - a) + v * a; al = al * (1. - a) + a;
+  }
+  float br = .5 + .5 * vn(u * 5. + t * 3.); for (float k = 0.; k < 4.; k++) { float f = fract(t * 1.35 + k * .25), r = f * 1.05, w = .010 + f * .030; c += vec3(.62, .88, 1.) * exp(-pow((R - r + (n - .5) * .02) / w, 2.)) * (1. - f) * (1. - f) * smoothstep(.05, .18, f) * ruge * br * .9; } // ondas del rugido
+  float N2 = 300., a2 = atan(u.y, u.x) / 6.2832 + .5, i = floor(a2 * N2), hh = az(vec2(i, 4.)), s = R - fract(t * (1.5 + hh) + hh * 5.) * 1.1; c += vec3(.80, .93, 1.) * smoothstep(.5, .0, abs(fract(a2 * N2) - .5)) * pow(smoothstep(-.26, 0., s), 2.) * step(s, 0.) * step(.66, hh) * smoothstep(.12, .35, R) * smoothstep(1., .5, R) * ruge * (.18 + .3 * hh); // viento
+  float ver = op * smoothstep(1., .82, max(abs(p.x), abs(p.y))); gl_FragColor = vec4(c, min(al, 1.)) * ver;
+}`;
+/** Sale el dragón de la casilla `s`. `alRugir()` cuando abre la boca. Devuelve cómo despedirlo (se deshace en el viento). */
+export async function dragon(m, s, alRugir) {
+  const mapa = m.tirada.cabeza.material.uniforms.mapa.value, k = m.objetos.puestos.findIndex((x) => x.s === s), O = m.objetos.puestos[k], e0 = O && (O.e0 ||= O.e), estatua = (e) => { if (O) { O.e = e; m.objetos.poner(k); } }; if (!mapa) { alRugir?.(); return () => {}; }
+  const q = sitio(s), u = Object.fromEntries(Object.entries({ mapa, ruge: 0, sale: 0, piedra: 1, rayo: 0, op: 1 }).map(([a, v]) => [a, { value: v }])), o = plano(RUGE, u, 1, 2.2), U = o.material.uniforms; o.material.vertexShader = V_RUGE; o.geometry.dispose(); o.geometry = new PlaneGeometry(1, 1, 56, 56); m.mesa.mundo.add(o);
+  const cima = new Vector3(), pie = P(q.fi, q.r - 0.2, q.y + 1.5, new Vector3()), v = new Vector3(), ejeY = new Vector3(), ejeX = new Vector3(); let grande = 1;
+  /** Encuadre: la cabeza entera cabe siempre en el hueco libre, con el cuello en la casilla. */
+  const encuadra = () => {
+    const c = m.mesa.camara, W = m.mesa.w || 1, H = m.mesa.h || 1; v.copy(pie).applyMatrix4(c.matrixWorldInverse); const alto = 2 * -v.z * Math.tan((c.fov * Math.PI) / 360), ancho = (alto * W) / H, techo = 1 - (2 * ((m.libre.arriba || 0) + 6)) / H; grande = Math.min((alto * 0.70 * (techo + 1)) / 1.08, ancho * 1.62);
+    const e = (2 * grande) / alto, ex = (2 * grande) / ancho, y0 = v.y / (alto / 2), x0 = v.x / (ancho / 2), dy = Math.min(techo - 0.345 * e, y0 + 0.22 * e) - y0, tope = Math.max(0, 1 - 0.29 * ex), dx = lim(x0 + (W > H ? 0.15 : 0.04) * ex, -tope, tope) - x0; c.matrixWorld.extractBasis(ejeX, ejeY, cima); cima.copy(pie).addScaledVector(ejeY, (dy * alto) / 2).addScaledVector(ejeX, (dx * ancho) / 2);
+  };
+  encuadra(); let sigue = true, f = 0;
+  m.vivos.add((dt) => { U.t.value += dt; f -= dt; if (f < -0.12) f = 0.16 + Math.random() * 0.3; U.rayo.value = Math.max(0, f > 0 ? 0 : 1 + f * 8) * (0.4 + 0.6 * Math.random()); return sigue; });
+  m.fondo.fogonazo("#bfe6ff", 0.7); m.sacudir(0.12, 500); estatua(0.001); m.chispas(pie, { n: 40, color: "#cbbcab", fuerza: 4.2, sube: 2.6 }); let ya = false;
+  await m.mesa.paso(1900, (t) => {
+    const a = lim(t / 0.3), sube = 1 - (1 - a) ** 3, r = suave(lim((t - 0.24) / 0.12)) * (1 - 0.25 * suave(lim((t - 0.85) / 0.15))); U.sale.value = sube; U.piedra.value = 1 - suave(lim((t - 0.06) / 0.24)); U.ruge.value = r;
+    encuadra(); o.position.lerpVectors(pie, cima, sube); U.tam.value = grande * (0.16 + 0.84 * sube + Math.sin(Math.PI * lim((t - 0.05) / 0.4)) * 0.10) * (1 + r * 0.10); if (!ya && t > 0.25) { ya = true; alRugir?.(); m.sacudir(0.2, 1300); m.fondo.fogonazo("#8fd0ff", 0.6); }
+  });
+  return () => m.mesa.paso(900, (t) => { U.op.value = 1 - suave(t); U.ruge.value = 0.75 * (1 - t); U.tam.value *= 1.004; if (t >= 1) { sigue = false; estatua(e0); o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } });
+}
