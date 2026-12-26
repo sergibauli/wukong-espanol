@@ -1,68 +1,13 @@
-// v37 · Memory: texturas dibujadas. Reverso de laca con oro en relieve, caras de papel, hojas de bambú para la sombra,
+// v37 · Memory: texturas dibujadas (las fichas, en fichas.js): hojas de bambú para la sombra,
 // chispas y halos. Todo sale de un lienzo 2D (mismas técnicas que la portada: components/juegos/tres/taller.js).
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { lienzo, ruido } from "../../../components/tres/relieve.js";
-import { dado, HANZI, incrustar, meandro, pincel, texCanvas } from "../../../components/juegos/tres/taller.js";
+import { lienzo } from "../../../components/tres/relieve.js";
+import { dado } from "../../../components/juegos/tres/taller.js";
 
 const marco = (x, a, b, w, h, r) => { const p = new Path2D(); p.roundRect(a, b, w, h, r); x.stroke(p); };
-// «忆» a pincel
-const YI = [[[16, 34, 5], [12, 45, 9], [11, 56, 5]], [[36, 28, 6], [42, 36, 9], [44, 44, 4]], [[27, 8, 9], [27.5, 30, 7], [27, 60, 7], [27, 95, 5]],
-  [[50, 24, 9], [66, 21, 6], [84, 18, 9]], [[84, 18, 10], [70, 40, 7], [56, 62, 7], [49, 78, 9], [56, 87, 9], [76, 88, 8], [91, 85, 9], [93, 76, 7], [93, 66, 3]]];
-
-/** Reverso: laca de cinabrio con greca, nubes ruyi y sol de pétalos en oro. `prop` = ancho / alto de la carta. */
-export function dorso(prop) {
-  const C = 384, W = prop < 1 ? C : Math.round(C * prop), H = prop < 1 ? Math.round(C / prop) : C;
-  const c = lienzo(W, H), x = c.getContext("2d", { willReadFrequently: true }), cx = W / 2, cy = H / 2;
-  x.strokeStyle = x.fillStyle = "#fff";
-  x.lineWidth = 7; marco(x, 12, 12, W - 24, H - 24, 28);
-  const a = 27, m = 27, nx = Math.round((W - 2 * m - 2 * a - 8) / a), ny = Math.round((H - 2 * m - 2 * a - 8) / a), ax = (W - 2 * m - 2 * a - 8) / nx, ay = (H - 2 * m - 2 * a - 8) / ny;
-  for (let k = 0; k < 4; k++) {
-    x.save(); x.translate(cx, cy); x.rotate((k * Math.PI) / 2);
-    const [L, A, n, q] = k % 2 ? [H, W, ny, ay] : [W, H, nx, ax];
-    meandro(x, -L / 2 + m + a + 4, -A / 2 + m, q, n, 4.4);
-    x.lineWidth = 4.4; x.strokeRect(-L / 2 + m + 2, -A / 2 + m + 2, a - 5, a - 5); x.fillRect(-L / 2 + m + 9, -A / 2 + m + 9, a - 19, a - 19);
-    x.restore();
-  }
-  x.lineWidth = 3.5; x.strokeRect(m + a + 9, m + a + 9, W - 2 * (m + a + 9), H - 2 * (m + a + 9));
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-    x.save(); x.translate(cx + sx * (cx - m - a - 20), cy + sy * (cy - m - a - 20)); x.scale(-sx * 0.92, -sy * 0.92); x.lineWidth = 5; x.lineCap = "round";
-    x.beginPath(); x.moveTo(2, 70); x.bezierCurveTo(4, 50, 26, 54, 25, 38); x.bezierCurveTo(24, 26, 10, 27, 11, 37); x.stroke();
-    x.beginPath(); x.moveTo(70, 2); x.bezierCurveTo(50, 4, 54, 26, 38, 25); x.bezierCurveTo(26, 24, 27, 10, 37, 11); x.stroke();
-    x.beginPath(); x.arc(13, 13, 7, 0, 7); x.fill(); x.restore();
-  }
-  // medallón con doce pétalos: se reconoce aunque la carta mida 60 px
-  const R = 84;
-  for (let i = 0; i < 12; i++) {
-    x.save(); x.translate(cx, cy); x.rotate((i / 12) * 6.2832); x.translate(0, -R - 3); x.lineWidth = 4.5;
-    x.beginPath(); x.moveTo(-17, 0); x.bezierCurveTo(-20, -15, -7, -22, 0, -29); x.bezierCurveTo(7, -22, 20, -15, 17, 0); x.stroke();
-    x.beginPath(); x.arc(0, -9, 3.6, 0, 7); x.fill(); x.restore();
-  }
-  x.lineWidth = 8; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
-  x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, R - 14, 0, 7); x.stroke();
-  pincel(x, YI, cx - 60, cy - 58, 1.16);
-  const n = ruido(W, H, 5, 9, 4);
-  return incrustar(c, (i) => {
-    const px = i % W, py = Math.floor(i / W), u = Math.abs(((px + py) % 24) - 12), v = Math.abs((((px - py) % 24) + 24) % 24 - 12), dentro = Math.hypot(px - cx, py - cy) < R - 14;
-    const k = 0.92 + n[i] * 0.3 - (dentro ? 0.4 : u < 1.6 || v < 1.6 ? 0.28 : u > 8 && v > 8 ? -0.16 : 0);
-    return [182 * k, 10 * k, 26 * k];
-  }, { alto: 0.008, ancho: 0.008 });
-}
-
-let papelBase = null;
-function papel(W, H) {
-  if (papelBase?.width === W && papelBase.height === H) return papelBase;
-  const c = lienzo(W, H), x = c.getContext("2d"), d = x.createImageData(W, H), n = ruido(W, H, 7, 6, 5), az = dado(3);
-  for (let i = 0; i < n.length; i++) {
-    const v = (n[i] - 0.5) * 18 + (az() - 0.5) * 6, b = Math.min(i % W, W - 1 - (i % W), Math.floor(i / W), H - 1 - Math.floor(i / W)), s = 18 * Math.exp(-b / 18);
-    d.data.set([253 + v - s, 243 + v - s * 1.5, 221 + v - s * 2.4, 255], i * 4);
-  }
-  x.putImageData(d, 0, 0);
-  return (papelBase = c);
-}
-
 /** Reparte el texto en las líneas que dejan la letra más grande. */
-function componer(x, texto, fuente, maxW, maxH, tope, es) {
-  const partes = es ? texto.split(/\s+/) : [...texto];
+export function componer(x, texto, fuente, maxW, maxH, tope, es) {
+  const partes = es ? texto.split(/\s+/) : texto.match(/\.+|…+|./gu); // «在...之间»: los puntos no se parten
   const opciones = [];
   for (let n = 1; n <= Math.min(es ? 3 : 4, partes.length); n++) {
     const lineas = [], por = partes.length / n;
@@ -73,23 +18,6 @@ function componer(x, texto, fuente, maxW, maxH, tope, es) {
   }
   // una línea más solo si de verdad agranda la letra
   return opciones.reduce((a, b) => (b.tam > a.tam * 1.12 ? b : a));
-}
-
-/** Cara de papel: español en tinta con filo rojo; chino en cinabrio con filo de jade. */
-export function cara(texto, es, prop) {
-  const C = 352, W = prop < 1 ? C : Math.round(C * prop), H = prop < 1 ? Math.round(C / prop) : C;
-  const c = lienzo(W, H), x = c.getContext("2d"), tono = es ? "#a3141f" : "#1d6339";
-  x.drawImage(papel(W, H), 0, 0);
-  x.strokeStyle = x.fillStyle = tono;
-  x.lineWidth = 7; marco(x, 15, 15, W - 30, H - 30, 20);
-  x.lineWidth = 2; marco(x, 25, 25, W - 50, H - 50, 13);
-  for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { x.save(); x.translate(sx ? W - 35 : 35, sy ? H - 35 : 35); x.scale(sx ? -1 : 1, sy ? -1 : 1); x.lineWidth = 3.5; x.beginPath(); x.moveTo(0, 30); x.lineTo(0, 0); x.lineTo(30, 0); x.moveTo(9, 20); x.lineTo(9, 9); x.lineTo(20, 9); x.stroke(); x.restore(); }
-  const f = es ? (t) => `800 ${t}px "Plus Jakarta Sans", sans-serif` : (t) => `700 ${t}px ${HANZI}`;
-  const { lineas, tam } = componer(x, texto, f, W - 78, H - 104, es ? 118 : 168, es);
-  x.font = f(tam); x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = es ? "#24110b" : "#8f0c18";
-  const paso = tam * (es ? 1.08 : 1.14), y0 = H / 2 - ((lineas.length - 1) * paso) / 2;
-  lineas.forEach((l, i) => x.fillText(l, W / 2, y0 + i * paso + tam * 0.35));
-  return texCanvas(c);
 }
 
 /** Sombra de hojas de bambú: gris; se multiplica sobre la luz de la mesa. Repetible. */

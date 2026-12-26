@@ -56,3 +56,14 @@ export const MUNDOS = {
   nubes: { noche: ["#24489a", "#16306e"], alba: ["255,220,130", "250,160,90"], clima: "destellos",
     piezas: [["templo-montana", 0, 0.62, 1.12], ["isla-montana", -0.37, 0.42, 0.8, 0.16], ["isla-bambu", 0.37, 0.42, 0.78, 0.2], ["isla-vocales", 0.64, 0.75, 0.72, 0.42], ["isla-linterna", -0.64, 0.75, 0.7, 0.46], ["arbol-B2", 0.8, 0.1, 0.76], ["isla-campana", -0.84, 0.25, 0.66, 0.1], ["pagoda", 0.94, 0.5, 0.8]] },
 };
+
+/** Color de las fichas de cada mundo, por su templo. laca: borde de la carta; luz: el cielo junto al sol. Cada color contrasta con el cuadro que hay debajo. */
+const BARAJAS = {
+  "templo-bambu": { laca: [150, 8, 24], luz: [236, 60, 34] },
+  "templo-labios": { laca: [58, 16, 128], luz: [150, 64, 214] },
+  "templo-campana": { laca: [4, 74, 92], luz: [28, 158, 170] },
+  "templo-trueno": { laca: [120, 8, 50], luz: [226, 62, 92] },
+  "templo-linterna": { laca: [6, 78, 56], luz: [40, 164, 104] },
+  "templo-montana": { laca: [18, 44, 140], luz: [70, 132, 232] },
+};
+export const baraja = (templo) => BARAJAS[templo] || BARAJAS["templo-bambu"];

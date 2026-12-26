@@ -14,8 +14,9 @@ import { puede3d } from "../../components/tres/index.jsx";
 import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { PantallaFinal, BotonFx, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
-import { cuadroDe, disponer, imagenCuadro, MUNDOS } from "./memory/disposicion.js";
+import { baraja, cuadroDe, disponer, imagenCuadro, MUNDOS } from "./memory/disposicion.js";
 import { CartaPlana, DuoPlano } from "./memory/MesaPlana.jsx";
+import { Racha, Rollo, TituloNivel } from "./memory/Rotulos.jsx";
 import { musica, son } from "./memory/sonidos.js";
 import "../../styles/v37-juegos-memory.css";
 
@@ -230,6 +231,8 @@ export default function MemoryPage() {
   }, [pantalla, medir]);
   const cuadroVertical = D ? D.bw / D.bd < 0.95 : false;
   const urlCuadro = imagenCuadro(cuadro, cuadroVertical);
+  const templo = MUNDOS[cuadro.id].piezas[0][0], tonos = baraja(templo);
+  const deBaraja = { "--laca": `rgb(${tonos.laca})`, "--luz": `rgb(${tonos.luz})`, "--templo": enCss(`./juegos/memory/pieza-${templo}.webp`) };
   const pintarRef = React.useRef(null);
   pintarRef.current = () => { api.current?.cuadro(urlCuadro, cuadro.piezas, MUNDOS[cuadro.id]); api.current?.luz(cuadro.luz); };
   React.useEffect(() => pintarRef.current(), [urlCuadro]);
@@ -367,7 +370,7 @@ export default function MemoryPage() {
         {!plana && <Red onFallo={sinLienzo}><React.Suspense fallback={null}><LienzoMesa quieto={sinMovimiento()} onAviso={alAvisar} onFallo={sinLienzo} /></React.Suspense></Red>}
       </>}
     >
-      <div className="mm-campo">
+      <div className="mm-campo" style={deBaraja}>
         <div className="mm-ajustes" role="group" aria-label="Tamaño · 难度">
           <strong>Nivel {nivel} <span>第 {nivel} 关</span></strong>
           <div>
@@ -412,15 +415,12 @@ export default function MemoryPage() {
         <p className="mm-voz" role="status" aria-live="polite">{aviso}</p>
       </div>
 
-      {grito && !despierto && (
-        <div className="mm-grito" key={grito.id} aria-hidden="true" translate="no" onAnimationEnd={(e) => e.target === e.currentTarget && setGrito(null)}>
-          <b>¡Racha ×{grito.n}!</b> <span>{grito.n} 连击</span>
-        </div>
-      )}
+      {grito && !despierto && <Racha key={grito.id} n={grito.n} onFin={() => setGrito(null)} />}
+      {(plana ? D : sitios) && !pasos && !abiertas.length && <TituloNivel key={`t${mano}`} nivel={nivel} cuadro={cuadro} />}
       {((grito && grito.n % 3 === 0) || despierto) && <div className="mm-vuelo" key={despierto ? "fin" : `v${grito.id}`} aria-hidden="true"><img src="./theme/hondo/mono-nube.webp" alt="" /><img src="./juegos/memory/mono-vuela.webp" alt="" /></div>}
       {despierto && !final && (
         <button type="button" className="mm-despierto" autoFocus onClick={() => setFinal(resultadoRef.current)}>
-          <span><small>¡El cuadro ha despertado! 画卷苏醒了！</small><b>{cuadro.es}</b><i translate="no">{cuadro.zh}</i><em>Ver resultado · 查看成绩 <ChevronRightIcon size={18} aria-hidden="true" /></em></span>
+          <Rollo cuadro={cuadro} />
         </button>
       )}
 
