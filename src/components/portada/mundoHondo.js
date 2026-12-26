@@ -45,7 +45,7 @@ float hondura(sampler2D m, vec2 q){ q+=pizca; vec2 t=vec2(textureSize(m,0)); q=v
 
 // Busca qué punto de la pintura se ve por este píxel con la cámara desplazada
 vec2 mirar(sampler2D m, vec2 uv, vec2 v, out float d, out bool tras){
-  vec2 tam=vec2(textureSize(m,0)); pizca=(vec2(azar(gl_FragCoord.xy),azar(gl_FragCoord.yx+7.))-.5)*1.1/vec2(tam.x,tam.y/4.); // deshace el escalón del mapa
+  vec2 tam=vec2(textureSize(m,0)); pizca=(vec2(azar(gl_FragCoord.xy),azar(gl_FragCoord.yx+7.))-.5)*.5/vec2(tam.x,tam.y/4.); // deshace el escalón del mapa
   float paso=1./float(PASOS), h=1., antes=1., dAntes=0.; tras=false; vec2 q=uv-v*(1.-D0); d=hondura(m,q); bool toca=d>=h-paso;
   for(int i=0;i<PASOS&&!toca;i++){
     antes=h; dAntes=d; h-=paso; q=uv-v*(h-D0); d=hondura(m,q);
@@ -87,7 +87,7 @@ vec3 fuegos(vec2 q, vec2 esc){
     for(int j=0;j<2;j++){
       float N=j==0?26.:15., Rj=R*(j==0?1.:.56), a=atan(l.y,l.x)/6.2832*N+fi, id=floor(a); float ja=azar(vec2(id,n+float(j)*3.));
       vec2 g=vec2((fract(a)-.5)*6.2832*r/N,r-Rj*(.9+.2*ja)); float cola=g.y<0.?.16:1.; g.y*=cola;
-      float br=exp(-dot(g,g)*mix(60000.,26000.,k)); s+=mix(co,vec3(1.,.93,.75),j==0?.25:.7)*br*(1.-k)*(1.+.7*sin(uT*30.+ja*60.)*k)*1.6;
+      float br=exp(-dot(g,g)*mix(130000.,60000.,k)); s+=mix(co,vec3(1.,.93,.75),j==0?.25:.7)*br*(1.-k)*(1.+.7*sin(uT*30.+ja*60.)*k)*1.6;
     }
     s+=co*exp(-r*r*900.)*max(0.,1.-k*5.)*1.5+co*exp(-r*r*50.)*.16*(1.-k)*(1.-k);
   }
@@ -293,7 +293,7 @@ function crear() {
   const quieto = prefiereQuietud();
   const pequeno = Math.min(innerWidth, innerHeight) < 600;
   // El sombreador es largo: se compila mientras la página se pinta y, hasta que está, se ve la pintura fija
-  const prog = pedirPrograma(gl, VERTICE, pixel(pequeno ? 14 : 22), { a: 0 });
+  const prog = pedirPrograma(gl, VERTICE, pixel(pequeno ? 16 : 30), { a: 0 });
   let compilado = false;
   programasListos(gl, [prog]).then(
     () => {

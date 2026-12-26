@@ -11,9 +11,9 @@ for k in ('aprende', 'escucha', 'habla', 'juega'):
         if not (D/f'{n}-tras.png').exists(): continue
         im = Image.open(D/f'{n}.png').convert('RGB'); w, h = im.size; pon(im.filter(ImageFilter.UnsharpMask(1.2, 60, 2)), n+'.webp', 80)
         pon(Image.open(D/f'{n}-tras.png').convert('RGB'), n+'-tras.webp', 66)
-        t = (w//2, h//2) if not v else (w*3//4//2*2, h*3//4//2*2); r, g, b = Image.open(D/f'{n}-mapa.png').convert('RGB').split(); f = Image.open(D/f'{n}-mapa-tras.png').convert('RGB').split()[0]
+        t = (w*4//5, h*4//5) if not v else (w*3//4, h*3//4); r, g, b = Image.open(D/f'{n}-mapa.png').convert('RGB').split(); f = Image.open(D/f'{n}-mapa-tras.png').convert('RGB').split()[0]
         p = Image.new('L', (t[0], t[1]*4)); p.paste(r.resize(t, Image.NEAREST), (0, 0))
         for i, c in ((1, g), (2, b), (3, f)): p.paste(c.resize(t, Image.BOX), (0, t[1]*i))
-        pon(p.convert('RGB'), n+'-mapa.webp', 84)
+        pon(p.convert('RGB'), n+'-mapa.webp', 90)
         if not v: x, y, m = int(w*.65), int(h*.46), int(h*.33); pon(im.crop((x-m, y-m, x+m, y+m)).resize((192, 192), Image.LANCZOS), k+'-mini.webp', 82)
 print(round(peso/1024), 'KB')
