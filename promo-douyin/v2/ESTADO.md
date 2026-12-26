@@ -24,3 +24,13 @@ Cartas, ruleta (v40), gong (v40), sopa (v38), memory y Viaje. Worktree `$S/web` 
 Aquí se graban `unonuevo`, `ruletajuego`, `gongjuego` (registros `$S/g-*.log` con los fotogramas clave). En la nube: `rec-montana.mp4` (session_01BaUMrxe1MktbRG1nD4kjtX), `rec-sopa.mp4` y `rec-memory.mp4` (session_01BaUMrzPnea72KmXUghXy2S). Versiones viejas en `$S/viejas`.
 Después: ajustar `TOMAS`/`CAMARA`/`marcos` de `jugando`, `viajemono` y `estelar`, rehacer 138–216 y subir el nivel del resto (problema, revela, guía, tesoros, diálogo, todo, cierre).
 Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
+
+## Capa de espectáculo y Viaje
+- `FIESTA` al final de `film/guion.js`: fuegos 3D con estela y cometas por escena (segundos relativos). Cierre ahora en noche violeta (`lagoA2`).
+- Falta volver a calcular con esa capa: 7–34, 51–63, 94–130 (todo), 128–135, 221–236. El render está parado para dar CPU a las grabaciones.
+- Viaje del Rey Mono: el usuario pide sin fuego en la racha (solo luz), pregunta más impresionante y tirar el dado tocando, sin botón. Pasado a la sesión que hace ese juego (session_01HMXTSsoUHfWhuowm3MkdLr). La grabación de pregunta+dado espera a que se publique; la cima se graba ya (`rec-montana-a.mp4`).
+
+## Portada vieja y director de animación
+- La portada de `revela` es vieja («Juega en español»); la actual es «Cruza la puerta del español». Un agente local (director de animación) regraba capturas viejas y mejora 0–138 y 216–236. La sesión principal lleva 138–213 (juegos nuevos).
+- Revisor: ahora aprueba solo con 9 o más en cada escena.
+- Recibidos: cine-puerta (165 f, en `$S/cine/puerta`) y cine-letras-a1 (0–28, en `$S/cine/letras` con color subido). Faltan letras a2 y b, lago, mundos, y las grabaciones montana/sopa/memory.
