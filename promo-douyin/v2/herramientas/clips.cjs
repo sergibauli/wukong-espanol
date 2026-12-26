@@ -17,7 +17,7 @@ const SEMILLA = (n) => new Function(`let a = ${n} * 7919; Math.random = () => { 
 // Viaje del Rey Mono: piezas comunes de sus dos clips. Se juega de verdad; solo se eligen los dados y las preguntas.
 const VIAJE = { puerto: 5191, tam: [720, 1280], dpr: +process.env.MONTANA_DPR || 1.5, ruta: '/juegos/viaje-mono?m=14', antes: SEMILLA(+process.env.MONTANA_SEMILLA || 5),
   prepara: async (p) => {
-    await p.addScriptTag({ content: `(${FIBRA})()` }); await p.addStyleTag({ content: '.mk34-nav{display:none!important}.vj h2:focus{outline:0!important}' }); // sin la barra de iconos de abajo ni el borde de foco
+    await p.addScriptTag({ content: `(${FIBRA})()` }); await p.addStyleTag({ content: '.mk34-nav,[class*=v18-fondo],.light-page::before,.light-page::after{display:none!important}html,body,.light-page{background:#0a1835!important}.vj h2:focus{outline:0!important}' }); // sin la barra de iconos de abajo ni el borde de foco
     await p.evaluate(async () => {
       const { Montana } = await import('/src/pages/juegos/viaje/montana.js'); Montana.sinAhorro = true; Montana.prototype.arder = () => {}; /* sin fuego en el personaje, como lo pidió el dueño */ // sin rebajar calidad: aquí el reloj es falso
       const r = Math.random; window.__azar = []; Math.random = () => (window.__azar.length ? window.__azar.shift() : r());
