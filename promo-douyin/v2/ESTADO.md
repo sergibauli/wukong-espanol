@@ -69,3 +69,7 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - Falta: torre de noche (nube), zona de juegos (usuario la aprueba en su sesión), dragón cian en el clip de karts de `juegosb` (quitar o recortar), limitar audio a −1 dBTP, revisor, montaje.
 - Torre de noche recibida (469f463b) y montada: extraer `cine-torre.mp4` con `eq=gamma=1.3:contrast=1.08:saturation=1.2` a `capturas/cine-torre` (210 fotogramas). Calculando 42–54 (r29).
 - Agente TRES rehace tv, juegos, juegosb, todo y cierre: después calcular 126–138 y 212–238.
+
+## 26-12, 10:50 UTC · VERSIÓN COMPLETA MONTADA
+- `../salida/promo-wukong-v2.mp4` (235,98 s, 48,2 MB, −13,8 LUFS, pico −1,1 dBTP, QR leído en 230/232/233,5 s, sin negros), `../salida/portada-v2.jpg`, texto y sonido sin música.
+- Pendiente: revisor de 56–168 y 213–236; pantalla nueva de la zona de juegos (cuando el usuario la apruebe y se publique).
