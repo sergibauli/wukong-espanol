@@ -206,9 +206,9 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   for (let g = 0.12; g < giroDe(39.6); g += 0.69 / radioDe(g)) { const a = P(FI0 + g, radioDe(g) + ANCHO - 0.02, altoDe(g) + 0.055, new Vector3()).toArray(); cuentas.push(pieza(bola(0.05, 10), ORO, a)); }
   pon(juntar(cuentas), mPieza);
   // Prado de abajo y su roca, flotando sobre las nubes
-  const orilla = (a) => 8.3 + ruido((a / TAU) * 14, 3, 14) * 1.3;
-  pon(manto(90, 6, (u, v) => { const a = u * TAU, q = ruido((a / TAU) * 40, v * 9, 40); return { p: P(a, orilla(a) * (0.45 + 0.55 * v), -0.05 + q * 0.09 - v ** 6 * 0.2), c: c1.lerpColors(TONOS.hierba, TONOS.prado, q).clone(), u: [Math.cos(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3, Math.sin(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3] }; }), mPrado, false);
-  pon(manto(90, 8, (u, v) => { const a = u * TAU, q = roca(a, v * 4 + 30), R = orilla(a) * (1 - v ** 0.8 * 0.72) + (q - 0.5) * 1.1 * Math.sin(Math.PI * v); return { p: P(a, R, -0.2 - v * 4.4), c: tonoRoca(1 - v * 0.7, q).clone(), u: [(a / TAU) * 4, v * 0.95] }; }), mRoca, false);
+  const orilla = (a) => 8.3 + ruido((a / TAU) * 14, 3, 14) * 1 + ruido((a / TAU) * 37, 8, 37) * 0.45;
+  pon(manto(180, 6, (u, v) => { const a = u * TAU, q = ruido((a / TAU) * 40, v * 9, 40); return { p: P(a, orilla(a) * (0.45 + 0.55 * v), -0.05 + q * 0.09 - v ** 6 * 0.2), c: c1.lerpColors(TONOS.hierba, TONOS.prado, q).clone(), u: [Math.cos(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3, Math.sin(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3] }; }), mPrado, false);
+  pon(manto(180, 8, (u, v) => { const a = u * TAU, q = roca(a, v * 4 + 30), R = orilla(a) * (1 - v ** 0.8 * 0.72) + (q - 0.5) * 1.1 * Math.sin(Math.PI * v); return { p: P(a, R, -0.2 - v * 4.4), c: tonoRoca(1 - v * 0.7, q).clone(), u: [(a / TAU) * 4, v * 0.95] }; }), mRoca, false);
   // Hierba de verdad: miles de briznas en una sola pieza, mecidas por el viento
   const brizna = new PlaneGeometry(0.032, 1, 1, 3).translate(0, 0.5, 0), bp = brizna.attributes.position, brisa = { value: 0 };
   for (let i = 0; i < bp.count; i++) { const v = bp.getY(i); bp.setX(i, bp.getX(i) * (1 - v * 0.92)); bp.setZ(i, v * v * 0.22); }

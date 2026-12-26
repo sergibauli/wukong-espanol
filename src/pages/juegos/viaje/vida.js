@@ -1,7 +1,8 @@
 // v37 · Viaje del Rey Mono · lo que hace que la montaña esté viva: pétalos, hojas y luciérnagas en el aire, grullas, luces que se
 // encienden al anochecer, fuegos artificiales y los gestos de los personajes. Con «menos movimiento» nada de esto se mueve.
-import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, DynamicDrawUsage, Mesh, MeshBasicMaterial, Sprite, SpriteMaterial, SRGBColorSpace } from "three";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, DynamicDrawUsage, Mesh, MeshBasicMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3 } from "three";
 import { tex } from "./efectos.js";
+import { Grullas } from "./grullas.js";
 import { P, TAU } from "./montanaForma.js";
 
 const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = (t) => t * t * (3 - 2 * t), azar = (a, b) => a + Math.random() * (b - a);
@@ -57,15 +58,7 @@ export class Vida {
     this.vuelan = Array.from({ length: this.hojas.n }, () => ({ nace: true, f: azar(0, 9), v: azar(0.35, 0.8), e: azar(0.11, 0.21) }));
     this.brillan = Array.from({ length: this.motas.n }, () => ({ nace: true, f: azar(0, 9), v: azar(0.5, 1.4), e: azar(0.1, 0.24) }));
     this.chispas = []; this.cohetes = [];
-    this.grullas();
-  }
-  grullas() {
-    const l = ["a", "b"].map((n) => { const i = new Image(); i.src = `${this.m.base}theme/ruta/mundo/A1/grulla-${n}.webp`; return i; });
-    Promise.all(l.map((i) => i.decode())).then(() => {
-      if (this.muerta) return;
-      const map = lienzo(480, 140, (x) => l.forEach((i, k) => x.drawImage(i, k * 240, 0, 240, 140)));
-      this.ave = new Lote(this.m.mesa.mundo, map, 7, { marcos: 2 }); this.m.mesa.pedir();
-    }).catch(() => {});
+    this.ave = new Grullas(mundo); this.rumbo = new Vector3(); this.sitio2 = new Vector3();
   }
   /** Un fotograma. `fi`: ángulo de la cámara · `hora` 0–1: cuánto ha anochecido. */
   latir(dt, fi, hora) {
@@ -95,14 +88,11 @@ export class Vida {
       this.motas.listo();
     }
     // Grullas en V, dando la vuelta al valle
-    if (this.ave) {
-      for (let i = 0; i < 7; i++) {
-        const q = Math.ceil(i / 2), lado = i % 2 ? 1 : -1, a = fi + 1.2 - ((t * 0.075 + 0.35) % 1) * 2.4 + q * 0.095, R = 10.2 + lado * q * 0.55, y = T.y + caja * 0.42 + Math.sin(t * 0.5 + i) * 0.18 + q * lado * 0.24, v = P(a + Math.PI, R, y); // cruzan el cielo por detrás de la montaña
-        const ala = Math.sin(t * 5.4 + i * 0.9) > 0 ? 0 : 1, e = 1.5;
-        this.ave.poner(i, v.x, v.y, v.z, d, -e, e * 0.58, 0, [1 - noche * 0.35, 1 - noche * 0.32, 1 - noche * 0.12], 1, ala);
-      }
-      this.ave.listo();
+    for (let i = 0; i < 7; i++) { // cruzan el cielo por detrás de la montaña, subiendo y bajando con el aire
+      const q = Math.ceil(i / 2), lado = i % 2 ? 1 : -1, en = (dt) => { const u = (t + dt) * 0.05 + 0.35, a = fi + 1.35 - (u - Math.floor(t * 0.05 + 0.35)) * 2.7 + q * 0.15; return P(a + Math.PI, 10.6 + lado * q * 0.95, T.y + caja * 0.4 + Math.sin((t + dt) * 0.4 + i * 0.6) * 0.35 + q * 0.1, dt ? this.rumbo : this.sitio2); };
+      const p = en(0); en(0.1).sub(p); this.ave.poner(i, p, this.rumbo, 0.22 + Math.sin(t * 0.4 + i) * 0.12, 0.95);
     }
+    this.ave.listo(t);
     if (this.cielo) this.artificio(dt, d, cam, T, caja);
   }
 

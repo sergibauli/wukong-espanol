@@ -83,8 +83,7 @@ export class Montana {
   nubes() {
     const r = azar(5), t = this.tNube = texNube(false), g = this.gNubes = new Group();
     const poner = (R, y, s, op) => { const o = new Sprite(new SpriteMaterial({ map: t, transparent: true, opacity: op, depthWrite: false, toneMapped: false })); const a = r() * TAU; o.userData = { a, R, y, v: (0.006 + r() * 0.012) * (r() > 0.5 ? 1 : -1), op }; o.scale.set(s, s * 0.62, 1); P(a, R, y, o.position); g.add(o); };
-    for (let i = 0; i < 26; i++) poner(9 + r() * 5, -1.4 - r() * 2.2, 5 + r() * 5, 0.92);
-    for (let i = 0; i < 9; i++) poner(7.4 + r() * 2.2, 2.6 + r() * 4.6, 1.8 + r() * 2, 0.75);
+    for (let i = 0; i < 10; i++) poner(8.6 + r() * 2.4, -2.6 - r() * 1.6, 5 + r() * 4, 0.5); // solo jirones bajo la isla: el mar de nubes lo pinta el fondo
     this.mesa.mundo.add(g);
     this.espuma = [[-0.35, 0.5, 1.1], [0.05, 0.62, 1.4], [0.42, 0.48, 1]].map(([x, y, s], i) => { const o = new Sprite(new SpriteMaterial({ map: t, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false })); P(-Math.PI / 2 + x / 5.9, 5.75, y - 0.2, o.position); o.scale.set(s, s * 0.62, 1); o.userData = { y: o.position.y, s, f: i * 2 }; this.mesa.mundo.add(o); return o; }); // vapor al pie de la cascada
   }
@@ -135,8 +134,9 @@ export class Montana {
     } else {
       const s = this.modo.tipo === "ficha" ? this.fichas[this.modo.i]?.s ?? 0 : this.modo.s, q = sitio(s), c = this.modo.cerca, alto = s / META, retrato = H > W && lh > H * 0.75;
       // Subiendo, la cámara va detrás y baja: se ve la cuesta por delante. Parado, vuelve de frente
-      meta = this.modo.sube ? { fi: q.fi - (retrato ? 0.62 : 0.72), tf: q.fi + (retrato ? 0.02 : 0.2), r: q.r * 0.96, y: q.y + (retrato ? 1.5 : 1.05), d: retrato ? lejos(3.9, 4.3) : lejos(4.6, 4.3), inc: 0.24 }
-        : { fi: q.fi + 0.16, tf: q.fi + (retrato ? 0.03 : 0.16), r: q.r * 0.94, y: q.y + (H > W && lh > H * 0.75 ? 1.7 : 0.95) + (this.modo.alza || 0), d: lejos(8 - c * 3, 6.4 - c * 2) * (this.modo.vuelo ? 1.35 : 1) * (this.modo.lejos || 1), inc: 0.37 + alto * 0.02 };
+      meta = this.modo.sube ? { fi: q.fi - (retrato ? 0.62 : 0.72), tf: q.fi + (retrato ? 0.02 : 0.2), r: q.r * 0.96, y: q.y + (retrato ? 1.5 : 1.6), d: retrato ? lejos(3.9, 4.3) : lejos(4.6, 4.3) * 1.32, inc: 0.24 } // en apaisado, sitio arriba para el pergamino
+        : { fi: q.fi - (retrato ? 0.56 : 0.5), tf: q.fi + (retrato ? 0.05 : 0.17), r: q.r + (retrato ? 0.6 : 0.3), // de lado: el sendero se aleja hacia el valle
+           y: q.y + (H > W && lh > H * 0.75 ? 1.7 : 0.95) + (this.modo.alza || 0), d: lejos(8 - c * 3, 6.4 - c * 2) * (this.modo.vuelo ? 1.35 : 1) * (this.modo.lejos || 1), inc: 0.23 + alto * 0.03 };
       const cima = suave(lim((s - 38.7) / 1.1, 0, 1)); // la cumbre entra poco a poco
       if (cima) { const f = { fi: q.fi - 0.1, tf: q.fi - 0.1, r: 0.5, y: CIMA.y + 1.5, d: lejos(5.4, 5.6), inc: 0.3 }; meta.tf ??= meta.fi; for (const p in f) meta[p] += (f[p] - meta[p]) * cima; }
     }
@@ -454,7 +454,7 @@ export class Montana {
     const f = this.fichas[p.i]; if (!f) return;
     if (p.abierto && this.cam) { const c = this.mesa.camara; p.g.scale.setScalar(Math.min(p.grande, (0.8 * 2 * Math.tan((c.fov * Math.PI) / 360) * c.aspect * this.cam.d) / (p.ancho + 0.3))); } // que quepa entera en pantallas estrechas
     const a = this.cam?.fi ?? 0; // un poco hacia la cámara: ninguna ficha tapa la palabra
-    p.g.position.set(f.g.position.x + Math.cos(a) * 0.42, f.g.position.y + (f.mono ? 2.25 : 2.6) + (p.grande - 1) * 0.25 + Math.sin(this.t * 2.4) * 0.05, f.g.position.z - Math.sin(a) * 0.42); p.g.rotation.y = f.g.rotation.y - (f.giro || 0); // aunque la ficha dé vueltas, la palabra sigue de frente
+    p.g.position.set(f.g.position.x + Math.cos(a) * 0.42, f.g.position.y + (f.mono ? 2.25 : 2.6) - (this.mesa.camara.aspect > 1 ? 0.4 : 0) + (p.grande - 1) * 0.25 + Math.sin(this.t * 2.4) * 0.05, f.g.position.z - Math.sin(a) * 0.42); p.g.rotation.y = f.g.rotation.y - (f.giro || 0); // aunque la ficha dé vueltas, la palabra sigue de frente
   }
   /** Lo cuelga en la pared, sobre la casilla: ahí se queda toda la partida. */
   async colgar() {

@@ -367,7 +367,21 @@ export default function UnoPartida({ palabras, unidad, alSalir, alCambiarUnidad 
     onPointerCancel: () => { if (toque.current?.lleva) { mesa.current?.soltar(); setLleva(null); } toque.current = null; },
   };
   // El paisaje mira un poco hacia el ratón
-  const alMirar = (e) => e.pointerType === "mouse" && mundo.current?.mirar((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
+  const alMirar = (e) => { if (e.pointerType !== "mouse") return; const x = (e.clientX / window.innerWidth) * 2 - 1, y = 1 - (e.clientY / window.innerHeight) * 2; mundo.current?.mirar(x, y); mesa.current?.mirar(x, y); };
+  // En el móvil, inclinarlo mueve el paisaje de las cartas (donde el sistema lo da sin pedir permiso)
+  React.useEffect(() => {
+    if (menosMovimiento() || !window.matchMedia?.("(pointer: coarse)").matches || typeof window.DeviceOrientationEvent?.requestPermission === "function") return undefined;
+    let base = null, antes = 0, ux = 0, uy = 0;
+    const alInclinar = (e) => {
+      if (e.gamma == null || e.timeStamp - antes < 60) return;
+      base ||= { g: e.gamma, b: e.beta }; base.g += (e.gamma - base.g) * 0.02; base.b += (e.beta - base.b) * 0.02;
+      const tope = (v) => Math.max(-1, Math.min(1, v / 16)), x = tope(e.gamma - base.g), y = tope(base.b - e.beta);
+      if (Math.abs(x - ux) + Math.abs(y - uy) < 0.08) return; // quieto en la mano no gasta
+      antes = e.timeStamp; ux = x; uy = y; mesa.current?.mirar(x, y); mundo.current?.mirar(x, y);
+    };
+    window.addEventListener("deviceorientation", alInclinar);
+    return () => window.removeEventListener("deviceorientation", alInclinar);
+  }, []);
 
   const [cara, frase, fraseZh] = fraseMono(estado);
   const s = estado.suceso;
