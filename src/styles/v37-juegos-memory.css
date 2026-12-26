@@ -8,13 +8,13 @@
 /* paisaje al fondo: la pintura de noche, a la luz de la luna; `--p` (parejas) trae el día */
 .mm-paisaje { position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden; background: #0b1030; }
 .mm-paisaje i { position: absolute; inset: -14px; background: var(--a) 50% 30% / cover; filter: brightness(0.5) saturate(0.85); }
-.mm-paisaje::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, #1b2a78, #101a55); mix-blend-mode: color; opacity: 0.8; }
+.mm-paisaje::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, var(--n1), var(--n2)); mix-blend-mode: color; opacity: 0.85; }
 .mm-paisaje i + i { z-index: 2; filter: saturate(1.25); opacity: calc(var(--p) * 0.95); transition: opacity 1.6s ease; }
 /* amanece detrás del pabellón */
-.mm-paisaje::after { content: ""; position: absolute; inset: 0; z-index: 3; background: radial-gradient(70% 55% at 42% 22%, rgba(255, 190, 84, calc(var(--p) * 0.75)), rgba(255, 122, 62, calc(var(--p) * 0.3)) 45%, transparent 75%), linear-gradient(180deg, transparent 45%, rgba(10, 14, 48, 0.75)); }
+.mm-paisaje::after { content: ""; position: absolute; inset: 0; z-index: 3; background: radial-gradient(70% 55% at 42% 22%, rgba(var(--s1), calc(var(--p) * 0.7)), rgba(var(--s2), calc(var(--p) * 0.4)) 45%, transparent 75%), linear-gradient(180deg, transparent 45%, rgba(10, 14, 48, 0.75)); }
 /* el final es de noche y de fiesta: los fuegos necesitan cielo oscuro */
 .mm.is-despierto:not(.is-plana) .mm-paisaje i + i { opacity: 0.12; }
-.mm.is-despierto:not(.is-plana) .mm-paisaje::after { background: radial-gradient(60% 45% at 50% 34%, rgba(255, 150, 70, 0.5), rgba(190, 50, 110, 0.28) 50%, transparent 80%), linear-gradient(180deg, transparent 45%, rgba(10, 14, 48, 0.75)); }
+.mm.is-despierto:not(.is-plana) .mm-paisaje::after { background: radial-gradient(60% 45% at 50% 34%, rgba(var(--s1), 0.42), rgba(var(--s2), 0.26) 50%, transparent 80%), linear-gradient(180deg, transparent 45%, rgba(10, 14, 48, 0.75)); }
 .mm-lienzo { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms ease; }
 .mm-lienzo.is-lista { opacity: 1; }
 .jp34-partida .mm-lienzo canvas { position: absolute; inset: 0; opacity: 1; transform: none;  display: block; width: 100%; height: 100%; }
@@ -128,7 +128,7 @@
 .mm-despierto em { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-style: normal; font-size: 14px; font-weight: 700; color: #fff1d0; }
 .mm-despierto:focus-visible em { outline: 3px solid #ffe08a; outline-offset: 4px; border-radius: 6px; }
 @keyframes mm-cartela { from { transform: translateY(40px); opacity: 0; } }
-@media (orientation: landscape) and (max-height: 520px) { .mm-vuelo { top: 15%; width: 128px; } .mm-despierto { padding-bottom: 12px; } .mm-despierto > span { grid-template-columns: auto auto; align-items: baseline; gap: 0 14px; padding: 7px 22px 9px; } .mm-despierto :is(small, em) { grid-column: 1 / -1; justify-self: center; } .mm-despierto b { font-size: 21px; } .mm-despierto i { font-size: 18px; } .mm-despierto em { margin-top: 0; } .mm-grito { left: 216px; top: calc(var(--hud) + 56px); padding: 8px 16px; border-radius: 18px; text-align: center; font-size: 18px; line-height: 1.2; } .mm-grito span { display: block; font-size: 16px; } }
+@media (orientation: landscape) and (max-height: 520px) { .mm-vuelo { top: 15%; width: 128px; } .mm-despierto:focus-visible em { outline-width: 2px; outline-offset: 0; padding-inline: 8px; } .mm-despierto { padding-bottom: 12px; } .mm-despierto > span { grid-template-columns: auto auto; align-items: baseline; gap: 0 14px; padding: 7px 22px 9px; } .mm-despierto :is(small, em) { grid-column: 1 / -1; justify-self: center; } .mm-despierto b { font-size: 21px; } .mm-despierto i { font-size: 18px; } .mm-despierto em { margin-top: 0; } .mm-grito { left: 216px; top: calc(var(--hud) + 56px); padding: 8px 16px; border-radius: 18px; text-align: center; font-size: 18px; line-height: 1.2; } .mm-grito span { display: block; font-size: 16px; } }
 
 /* --- mesa plana (sin WebGL) --- */
 .mm-bandeja, .mm-mesa--plana { position: absolute; inset: 0; margin: auto; height: auto; max-height: calc(100% - 20px); }

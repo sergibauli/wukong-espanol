@@ -14,9 +14,9 @@ import { puede3d } from "../../components/tres/index.jsx";
 import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx";
 import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { PantallaFinal, BotonFx, sinMovimiento } from "../../components/juegos/JuegoFx.jsx";
-import { cuadroDe, disponer, imagenCuadro } from "./memory/disposicion.js";
+import { cuadroDe, disponer, imagenCuadro, MUNDOS } from "./memory/disposicion.js";
 import { CartaPlana, DuoPlano } from "./memory/MesaPlana.jsx";
-import { son } from "./memory/sonidos.js";
+import { musica, son } from "./memory/sonidos.js";
 import "../../styles/v37-juegos-memory.css";
 
 const LienzoMesa = React.lazy(() => import("./memory/Mesa.jsx")); // si no se descarga, <Red> pasa a la mesa plana
@@ -52,7 +52,8 @@ const enCss = (ruta) => `url("${new URL(ruta, document.baseURI).href}")`;
 
 /** Paisaje al fondo: de noche al empezar, amanece con las parejas */
 function Paisaje({ cuadro, progreso }) {
-  const foto = { "--a": enCss(imagenCuadro(cuadro)), "--p": progreso };
+  const { noche, alba } = MUNDOS[cuadro.id];
+  const foto = { "--a": enCss(imagenCuadro(cuadro)), "--p": progreso, "--n1": noche[0], "--n2": noche[1], "--s1": alba[0], "--s2": alba[1] };
   return <div className="mm-paisaje" style={foto}><i /><i /></div>;
 }
 
@@ -163,6 +164,13 @@ export default function MemoryPage() {
   }, [enMarcha]);
 
   const cuantas = cartas.length / 2 || total;
+  // música: suena mientras se juega y crece con las parejas
+  React.useEffect(() => { musica.poner(parejas.size / cuantas, cuantas - parejas.size); }, [parejas, cuantas]);
+  React.useEffect(() => {
+    if (!enMarcha) return undefined;
+    musica.sonar(enPausa);
+    return () => musica.parar();
+  }, [enMarcha, mano]);
   const base = Math.max(1000 - pasos * 10 - segundos * 5, 100);
   const factor = 1 + (nivel - 1) * 0.5;
   const puntos = Math.floor((base + comboMax * 150) * factor);
@@ -190,7 +198,7 @@ export default function MemoryPage() {
 
   /* ---------- mesa 3D: medir el hueco, montar y colocar los botones ---------- */
   const nivelUnidad = CATALOGO.find((u) => u.numero === parametrosJuego().numero)?.nivel || "A1";
-  const cuadro = cuadroDe(nivelUnidad, nivel), paisaje = cuadroDe(nivelUnidad, 1);
+  const cuadro = cuadroDe(nivelUnidad, nivel);
   const estadoRef = React.useRef(null);
   estadoRef.current = { cartas, abiertas, parejas, mano };
   const medir = React.useCallback(() => {
@@ -223,7 +231,7 @@ export default function MemoryPage() {
   const cuadroVertical = D ? D.bw / D.bd < 0.95 : false;
   const urlCuadro = imagenCuadro(cuadro, cuadroVertical);
   const pintarRef = React.useRef(null);
-  pintarRef.current = () => { api.current?.cuadro(urlCuadro, cuadro.piezas, nivelUnidad); api.current?.luz(cuadro.luz); };
+  pintarRef.current = () => { api.current?.cuadro(urlCuadro, cuadro.piezas, MUNDOS[cuadro.id]); api.current?.luz(cuadro.luz); };
   React.useEffect(() => pintarRef.current(), [urlCuadro]);
   React.useEffect(() => { api.current?.tiempo(segundos / meta, enMarcha); }, [segundos, meta, enMarcha, mano]);
   const guardar = React.useCallback((pareja) => {
@@ -355,7 +363,7 @@ export default function MemoryPage() {
       acciones={[{ icono: <RotateCcwIcon size={20} />, es: "Repartir de nuevo", zh: "重新发牌", onClick: () => (playClick(), repartir(palabras, tamano, 1)) }]}
       className={`mm${plana ? " is-plana" : ""}${despierto ? " is-despierto" : ""}${combo >= 3 ? " is-racha" : ""}`}
       fondo={<>
-        <Paisaje cuadro={paisaje} progreso={parejas.size / cuantas} />
+        <Paisaje cuadro={cuadro} progreso={parejas.size / cuantas} />
         {!plana && <Red onFallo={sinLienzo}><React.Suspense fallback={null}><LienzoMesa quieto={sinMovimiento()} onAviso={alAvisar} onFallo={sinLienzo} /></React.Suspense></Red>}
       </>}
     >

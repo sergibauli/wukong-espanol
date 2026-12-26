@@ -139,3 +139,13 @@ export function rayos(S = 512) {
   x.globalAlpha = 0.7; x.fillStyle = h; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
 }
+
+/** Un carácter convertido en puntos (de -0,5 a 0,5) para escribirlo con fuegos artificiales */
+export function trazos(letra) {
+  const n = 28, c = document.createElement("canvas"); c.width = c.height = n;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.font = `400 ${n * 0.95}px "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(letra, n / 2, n / 2 + 1);
+  const d = g.getImageData(0, 0, n, n).data, l = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 105) l.push([(x + 0.5) / n - 0.5, 0.5 - (y + 0.5) / n]);
+  return l;
+}
