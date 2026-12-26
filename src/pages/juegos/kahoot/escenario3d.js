@@ -6,6 +6,7 @@ import {
   ACESFilmicToneMapping, AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
   MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Points, Quaternion, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
+import { prepararEscena, soltarContexto } from "../../../lib/compilar3d.js";
 import crearGong from "../../../components/juegos/tres/kahoot.js";
 import { borla, halo, malla, oro, pon, seda as sedaRoja, TAU, texHalo, torno } from "../../../components/juegos/tres/utiles-demo.js";
 import { limpiar, tramo } from "../../../components/tres/motor.js";
@@ -244,9 +245,9 @@ export class Escenario {
     if (crudo > 0.027 && crudo < 0.5) this.lentos++; else this.lentos = Math.max(0, this.lentos - 0.5); if (this.lentos > 20 && this.dpr > 0.75) { this.dpr = Math.max(0.75, this.dpr * 0.8); this.lentos = 0; this.medir(); }
     this.seguir();
   };
-  async listoYa() { await this.r.compileAsync(this.e, this.camara).catch(() => {}); }
+  async listoYa() { await prepararEscena(this.r, this.e, this.camara); }
   fuera() {
     this.fin = true; cancelAnimationFrame(this.id); window.removeEventListener("pointermove", this.alMover); document.removeEventListener("visibilitychange", this.alVer); this.c.removeEventListener("webglcontextlost", this.perdido);
-    if (this.e) { this.gongO?.fuera?.(); limpiar(this.e); } this.rt?.dispose(); this.r.dispose(); this.r.forceContextLoss();
+    if (this.e) { this.gongO?.fuera?.(); limpiar(this.e); } this.rt?.dispose(); this.r.dispose(); this.r.forceContextLoss(); soltarContexto(this.r);
   }
 }

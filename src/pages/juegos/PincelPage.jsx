@@ -188,7 +188,7 @@ function Pincel({ unidad }) {
   return (
     <div className={`pm-raiz gm-no-adapt ${reducido ? "is-reducido" : ""}`}>
       <div className="pm-barra">
-        <Link to="/juegos" className="pm-volver">
+        <Link to="/juegos" className="pm-volver" aria-label="Volver a los juegos · 返回游戏">
           <ArrowLeftIcon size={18} aria-hidden="true" /> <span>Juegos · 游戏</span>
         </Link>
         <span className="pm-unidad">{etiquetaContenido(unidad)}</span>
@@ -483,7 +483,7 @@ function PartidaSolo({ unidad, rondas, clave, record, onRecord, onSalir, onOtra,
   return (
     <div className={`pm-juego is-${fase}`}>
       <div className="pm-barra">
-        <button type="button" className="pm-volver" onClick={onSalir}>
+        <button type="button" className="pm-volver" onClick={onSalir} aria-label="Salir · 退出">
           <ArrowLeftIcon size={18} aria-hidden="true" /> <span>Salir · 退出</span>
         </button>
         <span className="pm-barra__titulo">

@@ -221,6 +221,7 @@ function Pizarra() {
     <>
       <button
         data-pizarra-toggle
+        aria-label="Pizarra · 白板"
         onClick={() => {
           setI(!i);
           setC(false);

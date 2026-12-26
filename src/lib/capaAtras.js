@@ -20,6 +20,8 @@ if (typeof window !== "undefined") {
   });
 }
 
+const pantalla = () => window.location.hash.split("?")[0];
+
 export function useCapaAtras(abierta, cerrar) {
   const cerrarRef = React.useRef(cerrar);
   cerrarRef.current = cerrar;
@@ -29,9 +31,13 @@ export function useCapaAtras(abierta, cerrar) {
     const poner = () => window.history.pushState({ ...(window.history.state || {}), capa: marca }, "", window.location.href);
     poner();
     let cerradaPorAtras = false;
+    const mia = pantalla();
     const alVolver = () => {
       if (popPropio) return; // es el «atrás» con el que otra capa quitó su entrada
       if (window.history.state?.capa === marca) return; // se ha vuelto a esta misma capa (adelante)
+      // Se va a otra pantalla (un enlace #/… o la barra de direcciones también lanzan popstate): no es «atrás», y al cerrar
+      // Pronunciación, que lleva a la Ruta, el alumno acababa allí en vez de donde había pedido
+      if (pantalla() !== mia) return;
       if (cerrarRef.current() === false) poner();
       else cerradaPorAtras = true;
     };

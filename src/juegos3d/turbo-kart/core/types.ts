@@ -475,6 +475,8 @@ export interface IParticleSystem {
 export interface IPostFX {
   init(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void;
   setCamera(camera: THREE.Camera): void;
+  /** Render target the scene is drawn into, or null for the screen. */
+  destino(): THREE.WebGLRenderTarget | null;
   render(dt: number): void;
   setSize(width: number, height: number, pixelRatio: number): void;
   /** 0..1 speed feel: speed lines / subtle radial blur / vignette. */

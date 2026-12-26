@@ -25,8 +25,13 @@ export async function descargarDiccionario(url = urlDiccionario()) {
   return datos;
 }
 
-/** ArrayBuffer (gzip o ya descomprimido por el servidor) → lista de palabras ordenada. */
-export async function descomprimirDiccionario(datos) {
+const respiro = () => new Promise((ok) => setTimeout(ok, 0));
+
+/**
+ * ArrayBuffer (gzip o ya descomprimido por el servidor) → lista de palabras ordenada. Con `validas` llena también ese Set.
+ * Va por tandas de unos 12 ms: de una vez dejaba el móvil sin responder un par de segundos al abrir el juego.
+ */
+export async function descomprimirDiccionario(datos, validas = null) {
   const bytes = new Uint8Array(datos);
   let texto;
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
@@ -34,24 +39,34 @@ export async function descomprimirDiccionario(datos) {
     texto = await new Response(flujo).text();
   } else texto = new TextDecoder().decode(bytes);
   const palabras = [];
-  let previa = "";
-  for (const linea of texto.split("\n")) {
-    if (!linea) continue;
-    const w = previa.slice(0, linea.charCodeAt(0) - 48) + linea.slice(1);
-    palabras.push(w);
-    previa = w;
+  let previa = "", ini = 0, tope = performance.now() + 12;
+  while (ini < texto.length) {
+    let fin = texto.indexOf("\n", ini);
+    if (fin < 0) fin = texto.length;
+    if (fin > ini) {
+      const w = previa.slice(0, texto.charCodeAt(ini) - 48) + texto.slice(ini + 1, fin);
+      palabras.push(w);
+      validas?.add(w);
+      previa = w;
+      if (!(palabras.length & 511) && performance.now() > tope) {
+        await respiro();
+        tope = performance.now() + 12;
+      }
+    }
+    ini = fin + 1;
   }
   return palabras;
 }
 
 let promesa = null;
-/** Carga única por sesión: { datos (ArrayBuffer gzip para el Worker), palabras, validas: Set } */
+/** Carga única por sesión: { datos (ArrayBuffer gzip para el Worker), validas: Set, lexico (lo guarda la página) } */
 export function cargarDiccionario() {
   if (!promesa)
     promesa = descargarDiccionario()
       .then(async (datos) => {
-        const palabras = await descomprimirDiccionario(datos);
-        return { datos, palabras, validas: new Set(palabras) };
+        const validas = new Set();
+        await descomprimirDiccionario(datos, validas);
+        return { datos, validas };
       })
       .catch((e) => {
         promesa = null;

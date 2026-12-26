@@ -1,6 +1,7 @@
 // El valle en 3D (Three.js, contexto propio: ocupa toda la sala). La foto del amanecer se mueve con su mapa de profundidad, las nubes
 // corren, y la voz levanta un relieve de roca de verdad. Todo sale de un perfil de 256 columnas (altura y aire) que se actualiza en vivo.
 import { Letras } from "./letras.js";
+import { prepararEscena, soltarContexto } from "../../../lib/compilar3d.js";
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, DataUtils, DoubleSide, DynamicDrawUsage, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry,
   LinearFilter, LinearMipmapLinearFilter, Mesh, NormalBlending, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, RGBAFormat, RepeatWrapping, Scene, ShaderMaterial, TextureLoader, UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderer,
@@ -256,6 +257,7 @@ function geoGrulla() {
 export class Mundo {
   constructor(lienzo, { alListo, alFallar, movil } = {}) {
     const r = (this.r = new WebGLRenderer({ canvas: lienzo, alpha: true, antialias: true, powerPreference: "high-performance" }));
+    r.debug.checkShaderErrors = Boolean(import.meta.env.DEV); // pedir el informe de cada sombreador para la página: solo al desarrollar
     r.setClearColor(0, 0);
     this.lienzo = lienzo; this.escena = new Scene(); this.cam = new PerspectiveCamera(38, 1, 0.5, 80);
     this.t = 0; this.W = this.H = 0; this.dpr = Math.min(movil ? 1.6 : 1.5, window.devicePixelRatio || 1); this.lento = 0; this.pintados = 0;
@@ -380,6 +382,10 @@ export class Mundo {
 
   /** Un fotograma. e: { modelo, mia, total, am, au (s o null), directo, animo, golpes, nivel } */
   cuadro(dt, e) {
+    if (!this.lista) { // antes del primer fotograma, los sombreadores se preparan sin parar la página
+      this.espera ||= prepararEscena(this.r, this.escena, this.cam).then(() => (this.lista = true));
+      return;
+    }
     this.t += dt; this.entra = Math.min(1, this.entra + dt / 2.6);
     const t = this.t, k = (v) => 1 - Math.exp(-dt * v), u = this.u, [M, Y, AM, AY] = this.meta;
     const pon = (o, H, A, detalle) => {
@@ -453,6 +459,6 @@ export class Mundo {
   destruir() {
     window.removeEventListener("pointermove", this.alMover);
     this.letras.destruir(); this.escena.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
-    this.basura.forEach((t) => t.dispose()); this.r.dispose(); this.r.forceContextLoss();
+    this.basura.forEach((t) => t.dispose()); this.r.dispose(); this.r.forceContextLoss(); soltarContexto(this.r);
   }
 }

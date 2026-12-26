@@ -4,6 +4,7 @@
  * concrete classes; everything is typed against the core interfaces.
  */
 import { CIELOS, crearCielo } from '../wukong/realismo/cielo';
+import { prepararEscena } from '../../../lib/compilar3d.js';
 import * as THREE from 'three';
 import type {
   CharacterDef,
@@ -150,6 +151,7 @@ export class Game {
   private loadingFrames = 0;
   private loadingProgress = 0;
   private shadersReady = false;
+  private menuListo = false;
 
   private rafId = 0;
   private lastTime = -1;
@@ -195,6 +197,7 @@ export class Game {
 
     // ---------------------------------------------------------- renderer
     this.renderer = new THREE.WebGLRenderer({ antialias: !this.mobile, powerPreference: 'high-performance' });
+    this.renderer.debug.checkShaderErrors = Boolean(import.meta.env.DEV); // asking for each shader log blocks the page
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.05;
@@ -364,7 +367,8 @@ export class Game {
         this.backdrop.update(dt, this.camera);
         this.particles.update(dt, EMPTY_KARTS, this.camera);
         this.audio.update(dt, EMPTY_KARTS, -1, this.camera);
-        this.render(dt);
+        // The title art covers the whole canvas: drawing the 3D backdrop behind it only burns battery.
+        if (this.menuListo && this.state !== 'title') this.render(dt);
         return;
       case 'loading':
         this.frameLoading(dt);
@@ -439,25 +443,10 @@ export class Game {
     const r = this.race;
     this.shadersReady = false;
     if (!r) return;
-    const renderer = this.renderer as { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
-    if (typeof renderer.compileAsync !== 'function') {
-      this.shadersReady = true;
-      return;
-    }
-    let promise: Promise<unknown>;
-    try {
-      promise = renderer.compileAsync.call(this.renderer, this.scene, this.camera);
-    } catch (err) {
-      console.warn('[Game] compileAsync threw; falling back to synchronous compile', err);
-      this.shadersReady = true;
-      return;
-    }
-    const done = (): void => {
+    // Split screen draws straight to the canvas; otherwise the scene goes through the post-processing buffer.
+    const destino = r.humanos > 1 || !this.postfxOk ? null : this.postfx.destino();
+    void prepararEscena(this.renderer, this.scene, this.camera, { destino, tope: MAX_COMPILE_WAIT_SECONDS * 1000 }).then(() => {
       if (this.race === r) this.shadersReady = true;
-    };
-    promise.then(done, (err: unknown) => {
-      console.warn('[Game] compileAsync failed; falling back to synchronous compile', err);
-      done();
     });
   }
 
@@ -645,9 +634,19 @@ export class Game {
     this.backdrop.setCharacter(this.mainMenu.highlightedCharacter);
     this.backdrop.setFraming(framingFor(panel), true);
     this.backdrop.attach(this.scene, this.camera, this.renderer);
+    this.prepararMenu();
     this.mainMenu.show(panel);
     this.setState(panel);
     this.playMusic('menu');
+  }
+
+  /** The menu answers right away; its 3D backdrop shows up once the shaders are ready. */
+  private prepararMenu(): void {
+    this.menuListo = false;
+    const destino = this.postfxOk ? this.postfx.destino() : null;
+    void prepararEscena(this.renderer, this.scene, this.camera, { destino }).then(() => {
+      this.menuListo = true;
+    });
   }
 
   private onMenuPanel(panel: MenuPanel): void {

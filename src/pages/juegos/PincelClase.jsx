@@ -348,7 +348,7 @@ export function ModoClase({ unidad, reparto, onSalir, avisoRelleno }) {
 
   const barra = ({ titulo = "Dibuja para la clase", zh = "你画我猜" } = {}) => (
     <div className="pm-barra">
-      <button type="button" className="pm-volver" onClick={onSalir}>
+      <button type="button" className="pm-volver" onClick={onSalir} aria-label="Salir · 退出">
         <ArrowLeftIcon size={18} aria-hidden="true" /> <span>Salir · 退出</span>
       </button>
       <span className="pm-barra__titulo">
