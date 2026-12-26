@@ -18,3 +18,9 @@ Encargo en curso: actualizar el tráiler con la web nueva, que sea más espectac
 - Sonido: `audio/mezcla.py` baja la música antes de cada puerta y en 138–216.
 - Torre definitiva: `salida/tramos/cine-torre.mp4` + filtro (contrast 1.16, saturation 1.38, colorbalance) → `$S/cine/torre2`.
 - Render en curso: 138–156, 190–214, 94–112, 114–130, 12–36, 42–52. Después: letras, lago, puerta y mundos; reenviar al revisor.
+
+## Juegos nuevos de la web (26-12, tarde): se regraban seis
+Cartas, ruleta (v40), gong (v40), sopa (v38), memory y Viaje. Worktree `$S/web` ya en origin/main bb0bae84, Vite en 5191.
+Aquí se graban `unonuevo`, `ruletajuego`, `gongjuego` (registros `$S/g-*.log` con los fotogramas clave). En la nube: `rec-montana.mp4` (session_01BaUMrxe1MktbRG1nD4kjtX), `rec-sopa.mp4` y `rec-memory.mp4` (session_01BaUMrzPnea72KmXUghXy2S). Versiones viejas en `$S/viejas`.
+Después: ajustar `TOMAS`/`CAMARA`/`marcos` de `jugando`, `viajemono` y `estelar`, rehacer 138–216 y subir el nivel del resto (problema, revela, guía, tesoros, diálogo, todo, cierre).
+Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
