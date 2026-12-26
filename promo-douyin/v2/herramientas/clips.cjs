@@ -51,7 +51,11 @@ const entra = async (p, ruta, q) => { await p.evaluate(() => { location.hash = '
 const vigila = async (p, marcos, foto, tope, cola, ms) => { const f = []; for (let i = 0; i < tope && f.length < ms.length; i++) { await marcos(1); while (f.length < ms.length && (await p.$(ms[f.length][1]))) { console.log(ms[f.length][0], foto() - 1); f.push(1); } } await marcos(cola); console.log('fin', foto()); };
 module.exports = {
   prueba: { ruta: '/modulos', lista: '[class*=un36l-]', async accion({ marcos, clic }) { await marcos(3); await clic(SIG); await marcos(9); } },
-  portada: { ruta: '/', fuera: true, espera: 9000, async accion({ marcos }) { await marcos(75); } },
+  // portada actual «Cruza la puerta del español»: el vídeo de la puerta avanza a mano (espera a cada fotograma) y el título entra desde cero
+  portada: { puerto: 5191, ruta: '/', fuera: true, espera: 6000, lista: '.pc-titulo', async accion({ p, marcos }) {
+    await p.addStyleTag({ content: '.pc-barra,.pc-baja{display:none!important}' });
+    await p.evaluate(() => { const v = document.querySelector('.pc-fondo-video video, video.pc-fondo-video, video'); v.pause(); v.play = () => Promise.resolve(); window.__v = v; for (const a of document.getAnimations()) { const e = a.effect?.target; if (e?.closest?.('.pc-intro') && a.effect.getComputedTiming().iterations !== Infinity) { a.currentTime = 0; a.play(); } } });
+    await marcos(105, (k, i) => p.evaluate((t) => new Promise((ok) => { const v = window.__v; v.style.opacity = 1; v.pause(); v.addEventListener('seeked', () => ok(), { once: true }); v.currentTime = t; setTimeout(ok, 1500); }), Math.min(3.45, 0.04 + i / 30))); } },
   unidades: { ruta: '/modulos', lista: '[class*=un36l-]', async accion({ marcos, clic }) { await marcos(6); await clic(SIG); await marcos(42); await clic(SIG); await marcos(42); } },
   niveles: { ruta: '/modulos', lista: '[class*=un36l-]', async accion({ marcos, clic, pasa }) { await marcos(2); for (const n of ['A2', 'B1', 'B2']) { await clic(nivel(n)); await marcos(45); await pasa(600); await marcos(4); } } },
   // salas nuevas de la unidad (web de diciembre): rueda de palabras, guía que se toca, tesoros y teatro
@@ -70,7 +74,7 @@ module.exports = {
   sonidos: { ruta: '/pronunciacion', lista: '.mp35-piedra', async accion({ p, marcos }) { await marcos(8); await marcos(50, (k) => baja(p, 700 * io(k))); } },
   rra: { ruta: '/pronunciacion?f=rr&s=rra', antes: AUDIO, lista: '.ve35-placa', espera: 9000, async accion({ marcos, clic }) { await marcos(20); await clic({ txt: 'Escucha', en: '.ve35-placa' }); await marcos(80); } },
   ruta: { ruta: '/ruta', lista: '.path-node', espera: 9000, async accion({ p, marcos }) { await marcos(100, (k) => baja(p, 2600 * io(k))); } },
-  biombo: { ruta: '/oficial', lista: '.de34o-btn', espera: 9000, async accion({ marcos, clic }) { await marcos(20); for (const n of ['B2', 'A2']) { await clic(nivel(n)); await marcos(40); } } },
+  biombo: { puerto: 5191, ruta: '/oficial', lista: '.de34o-btn', espera: 9000, async accion({ marcos, clic }) { await marcos(20); for (const n of ['B2', 'A2']) { await clic(nivel(n)); await marcos(40); } } },
   lectura: { ruta: '/oficial/A2/1', lista: '.de34n-op', async accion({ marcos, clic }) { await marcos(12); await clic({ txt: 'En Prado', en: '.de34n-op' }); await marcos(18); await clic({ txt: 'Comprobar' }); await marcos(34); } },
   auditiva: { ruta: '/oficial/A2/1', lista: '.de34n-op', antes: AUDIO, async accion({ p, marcos, clic, pasa }) { await clic({ txt: 'Auditiva', en: 'button,[role=tab],a' }); await pasa(3000); await clic({ txt: 'Ver el texto' }); await pasa(1500); await p.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Tocar|gong|Escuchar|Reproducir/i.test(b.getAttribute('aria-label') || '') && b.getBoundingClientRect().width > 120)?.click()); await marcos(110); for (const f of ['¿Lo miramos juntos', 'Sí, Santiago']) { await p.evaluate((f) => { const e = [...document.querySelectorAll('button,p,span,li')].filter((x) => x.textContent.trim().startsWith(f)).pop(); (e.closest('button,[role=button]') || e).click(); }, f); await marcos(30); }; } },
   tv: { ruta: '/tv', lista: '.re34-principal', espera: 9000, async accion({ marcos, clic }) { await marcos(20); await clic('[aria-label^="Cara siguiente"]'); await marcos(50); } },
