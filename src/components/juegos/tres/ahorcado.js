@@ -1,5 +1,7 @@
 // v34 · Puerta pailou (牌楼) de laca con seis faroles de seda: cada fallo apaga uno (la llama duda, se va y suelta su hilo de humo).
 // valores: { modo, encendidos: 0–6, fiesta: contador, derrota, letras: seis hanzi } · sin avisos propios
+// Con `agua` (altura del canal) la puerta va en la noche del Ahorcado (pages/juegos/ahorcado/noche3d.js): sin suelo ni luces
+// propias, y el farol que se apaga se suelta, cae al agua y flota; avisa con vista.alCaer({ i, x, y, z }).
 import {
   BufferGeometry, CircleGeometry, Color, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Group, HemisphereLight, InstancedBufferAttribute, InstancedMesh, LatheGeometry, Matrix4, Mesh,
   MeshPhysicalMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PointLight, Quaternion, Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3,
@@ -89,7 +91,7 @@ function letrero(W, H) {
   return new MeshPhysicalMaterial({ map: textura(b, W, H, { srgb: true, aniso: 8 }), roughnessMap: orm, metalnessMap: orm, normalMap: textura(normales(al, W, H), W, H, { aniso: 8 }), roughness: 1, metalness: 1, clearcoat: 0.7, clearcoatRoughness: 0.1, emissive: "#ffb347", emissiveMap: textura(o.map((v, i) => (i % 4 === 3 ? 255 : a[i >> 2] * 255)), W, H), emissiveIntensity: 0.22 });
 }
 
-function piedra(S) {
+export function piedra(S) {
   const a = ruido(S, S, 5, 31, 6), f = ruido(S, S, 40, 8, 2), b = new Uint8Array(S * S * 4), al = new Float32Array(S * S);
   for (let i = 0; i < a.length; i++) { const v = 62 + 74 * a[i] + 34 * (f[i] - 0.5); b[i * 4] = v * 1.04; b[i * 4 + 1] = v * 0.97; b[i * 4 + 2] = v * 0.9; b[i * 4 + 3] = 255; al[i] = a[i] * 4 + f[i] * 1.6; }
   // juntas de sillería a matajunta
@@ -152,7 +154,7 @@ const matFarol = (mapa) => {
 };
 
 export default async function crear(vista, ini) {
-  const quieto = vista.quieto, chico = (vista.px || 400) < 500;
+  const agua = ini.agua ?? null, conAgua = agua !== null, quieto = vista.quieto, chico = (vista.px || 400) < 500;
   const escena = new Scene(), camara = new PerspectiveCamera(20, 1, 1, 60);
   const sol = new DirectionalLight("#ffe2ba", 1.5), noche = new HemisphereLight("#4f7be0", "#101a4a", 0);
   sol.position.set(-3, 5.4, 6.5); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.radius = 5; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.02;
@@ -160,7 +162,7 @@ export default async function crear(vista, ini) {
   const obj = new Group(), alta = new Group(); // `alta`: lo que sube cuando el encuadre es vertical
   obj.add(alta);
   escena.add(obj, sol, noche);
-  const vanos = [-1.34, 0, 1.34].map((x) => { const l = new PointLight("#ff9440", 0, 3.4, 1.5); l.position.set(x, 1.05, 0.62); alta.add(l); return l; });
+  const vanos = [-1.34, 0, 1.34].map((x) => { const l = new PointLight("#ff9440", 0, 3.4, 1.5); l.position.set(x, 1.05, 0.62); if (!conAgua) alta.add(l); return l; });
   const malla = (g, m, padre, da = true) => { const q = new Mesh(g, m); q.castShadow = da; q.receiveShadow = true; padre.add(q); return q; };
 
   const mLaca = laca("#8a0c20", chico ? 128 : 256), mOro = oro({ roughness: 0.3 }), mPiedra = piedra(256);
@@ -172,7 +174,7 @@ export default async function crear(vista, ini) {
   const gBase = fundir([caja(4.86, 0.08, 1.36, 0, 0.04, 0, 0.018), caja(4.56, 0.075, 1.04, 0, 0.115, 0, 0.018), caja(1.0, 0.04, 0.2, 0, 0.02, 0.74, 0.012),
     ...COL.flatMap((x) => [caja(0.3, 0.07, 0.32, x, 0.185, 0, 0.02), new LatheGeometry([[0.12, 0], [0.142, 0.02], [0.146, 0.05], [0.128, 0.08], [0.1, 0.09], [0.094, 0.115], [0.07, 0.12]].map(([a, b]) => new Vector2(a, b)), 28).translate(x, 0.215, 0)])]);
   { const q = gBase.attributes, n = q.normal; for (let i = 0; i < n.count; i++) { const x = q.position.getX(i), y = q.position.getY(i), z = q.position.getZ(i), ay = Math.abs(n.getY(i)) > 0.6, ax = Math.abs(n.getX(i)) > 0.7; q.uv.setXY(i, (ax ? z : x) * 2.7, ay ? z * 2.7 : y * 6.4); } }
-  malla(gBase, mPiedra, obj);
+  const base = malla(gBase, mPiedra, obj); base.visible = !conAgua;
 
   // --- columnas (se estiran con el encuadre) ---
   const gCol = fundir(COL.map((x, i) => cil(0.062, 0.07, 1, x, 0.5, 0, 28))), cols = malla(gCol, mLaca, obj);
@@ -222,7 +224,7 @@ export default async function crear(vista, ini) {
   men.forEach(([x, y], i) => { iMen.setMatrixAt(i, M.makeTranslation(x, y, 0.03)); iMen.setColorAt(i, C.set(i % 2 ? "#1c5a86" : "#1d7350")); });
   madera.length = 0;
   malla(fundir([caja(1.5, 0.1, 0.1, 0, TC - 0.075, 0, 0.01), ...[-1, 1].map((s) => caja(1.26, 0.13, 0.1, s * 1.4, TS - 0.1, 0, 0.01))]), mLaca, alta, false);
-  obj.add(sombraSuelo(6.6, 2.9, 0.001, 0.8));
+  if (!conAgua) obj.add(sombraSuelo(6.6, 2.9, 0.001, 0.8));
 
   // --- faroles: todo por instancias, cada pieza con la matriz de su péndulo ---
   let letras = "";
@@ -245,7 +247,7 @@ export default async function crear(vista, ini) {
   const halos = inst(new PlaneGeometry(1.5, 1.5), matHalo({ depthTest: true }), NF, alta); halos.receiveShadow = false; halos.renderOrder = 3;
   for (let i = 0; i < NF; i++) halos.setColorAt(i, C.set(0));
   // reflejo cálido de cada farol en la piedra
-  const charcos = inst(new PlaneGeometry(1.15, 0.8).rotateX(-Math.PI / 2), matHalo({ map: halo([[0, "rgba(255,120,40,.62)"], [0.4, "rgba(255,90,24,.24)"], [1, "rgba(255,60,10,0)"]]) }), NF, obj); charcos.receiveShadow = false; charcos.renderOrder = 2;
+  const charcos = inst(new PlaneGeometry(1.15, 0.8).rotateX(-Math.PI / 2), matHalo({ map: halo([[0, "rgba(255,120,40,.62)"], [0.4, "rgba(255,90,24,.24)"], [1, "rgba(255,60,10,0)"]]) }), NF, obj); charcos.receiveShadow = false; charcos.renderOrder = 2; charcos.visible = !conAgua;
   for (let i = 0; i < NF; i++) { charcos.setMatrixAt(i, M.makeTranslation(FX[i], 0.153, 0.2)); charcos.setColorAt(i, C.set(0)); }
   // humo y chispas: bocanadas que se deshilachan
   const NH = 72, gH = new PlaneGeometry(1, 1), opH = new InstancedBufferAttribute(new Float32Array(NH), 1), chH = new InstancedBufferAttribute(new Float32Array(NH), 1);
@@ -263,7 +265,8 @@ export default async function crear(vista, ini) {
   const soplar = (x, y, z, ch, d, vx, vy) => { Object.assign(nubesH[sigH = (sigH + 1) % NH], { t: 0, d, x, y, z, vx, vy, f: Math.random() * 6.3, ch }); };
 
   // ---- Estado ----
-  const F = FX.map((x, i) => ({ x, y: Math.abs(x) < 1 && Math.abs(x) < 0.6 ? YC : YS, on: true, luz: 1, t: 9, salto: 0, a: { x: 0, v: 0 }, b: { x: 0, v: 0 }, q: { x: 0, v: 0 }, f: i * 1.7, humo: 0, l: 0.12, e: 1 }));
+  const F = FX.map((x, i) => ({ x, y: Math.abs(x) < 1 && Math.abs(x) < 0.6 ? YC : YS, on: true, luz: 1, t: 9, salto: 0, a: { x: 0, v: 0 }, b: { x: 0, v: 0 }, q: { x: 0, v: 0 }, f: i * 1.7, humo: 0, l: 0.12, e: 1, cae: null }));
+  let recoge = 0; // 0–1: los cordones se recogen para dejar pasar la barca
   let modo = ini.modo || "demo", fiesta = null, derrota = 0, metaD = 0, reloj = 0, guion = [], estira = 0, mx = 0, my = 0;
   const ix = { x: 0, v: 0 }, iy = { x: 0, v: 0 };
 
@@ -271,11 +274,12 @@ export default async function crear(vista, ini) {
     const f = F[i];
     if (f.on === on && !seco) return;
     f.on = on; f.t = seco ? 9 : 0; f.humo = 0;
-    if (seco) f.luz = on ? 1 : 0;
+    if (seco) { f.luz = on ? 1 : 0; f.cae = null; }
+    else if (on && f.cae) Object.assign(f.cae, { sube: 0, x0: f.cae.x, y0: f.cae.y, z0: f.cae.z, g0: f.cae.g });
     else { f.a.v += (i % 2 ? 1 : -1) * (on ? 0.35 : 1.25); f.b.v += on ? 0.3 : 0.9; f.q.v += on ? 0 : 2.2; }
   };
   const colocar = () => {
-    obj.rotation.set(0.01 + iy.x * 0.035, -0.11 + ix.x * 0.13, 0);
+    if (!conAgua) obj.rotation.set(0.01 + iy.x * 0.035, -0.11 + ix.x * 0.13, 0);
     const suma = [0, 0, 0];
     F.forEach((f, i) => {
       const L = Math.max(0, f.luz);
@@ -284,9 +288,16 @@ export default async function crear(vista, ini) {
       // péndulo: el gancho está en el dintel y el farol cuelga del cordón
       Q.set(Math.sin(f.b.x / 2), 0, Math.sin(f.a.x / 2), 1).normalize();
       M.compose(V.set(f.x, f.y + 0.01, 0.02), Q, U);
-      cordon.setMatrixAt(i, M2.copy(M).scale(V.set(1, f.l, 1)));
-      const e = f.e, cy = -f.l - (h2 + 0.09) * e;
+      const l = f.l * (1 - 0.92 * recoge);
+      cordon.setMatrixAt(i, M2.copy(M).scale(V.set(1, l * (f.cae ? 0.45 : 1), 1)));
+      const e = f.e, cy = -l - (h2 + 0.09) * e;
       M2.copy(M).multiply(M3.makeTranslation(0, cy, 0)).scale(V.set(e, e, e));
+      if (f.cae) {
+        const c = f.cae, k = c.sube == null ? 0 : suave(c.sube);
+        V.setFromMatrixPosition(M2);
+        if (k) { c.x = entre(c.x0, V.x, k); c.y = entre(c.y0, V.y, k) + Math.sin(k * Math.PI) * 0.12; c.z = entre(c.z0, V.z, k) + Math.sin(k * Math.PI) * 0.3; c.g = c.g0 * (1 - k); }
+        M2.compose(V.set(c.x, c.y, c.z), Q.setFromAxisAngle(V2.set(0.5, 0, 0.87), c.g), U).scale(V.set(e, e, e));
+      }
       faroles.setMatrixAt(i, M2); tapas.setMatrixAt(i, M2);
       V.setFromMatrixPosition(M2); f.px = V.x; f.py = V.y; f.pz = V.z;
       halos.setMatrixAt(i, M.makeTranslation(V.x, V.y - 0.02, V.z + 0.27 * e).scale(V.set(e, e, e)));
@@ -339,7 +350,13 @@ export default async function crear(vista, ini) {
   alzar(0);
 
   return {
-    escena, camara,
+    escena, camara, grupo: obj, alzar,
+    recoger(k) { recoge = k; },
+    /** Todos encendidos al instante (la puerta que espera más adelante) */
+    reponer() { guion = []; metaD = derrota = 0; F.forEach((_, i) => poner(i, true, true)); colocar(); },
+    /** Un soplo de viento (fuerza con signo) */
+    soplar(v) { F.forEach((f, i) => { f.a.v += v * (0.7 + 0.3 * Math.sin(i * 2.3)); f.b.v += Math.abs(v) * 0.5; }); },
+    pulso(k) { F.forEach((f) => { if (f.on) { f.salto = Math.max(f.salto, k); f.b.v += k * 0.4; } }); },
     redim(a, b) { const r = a / b; alzar(Math.max(0, Math.min(2, 4.95 / r - 3.05))); encuadrar(camara, cajaPuntos(), DIR, r, 0.95); colocar(); },
     actualizar(v, primera) {
       modo = v.modo || "demo";
@@ -393,6 +410,7 @@ export default async function crear(vista, ini) {
         const tope = Math.min(0.17, 0.13 / L);
         if (Math.abs(f.a.x) > tope) { f.a.x = Math.sign(f.a.x) * tope; f.a.v *= -0.3; }
         f.q.x = Math.max(-0.6, Math.min(0.6, f.q.x));
+        if (conAgua) soltarse(f, i, dt);
         f.salto *= Math.exp(-dt * 2.6);
         if (f.on) {
           const u = f.t, sube = u > 1.2 ? 1 : suave(u / 0.16) * (1 + 0.75 * Math.exp(-u * 4.5) * Math.cos(u * 9));
@@ -412,6 +430,23 @@ export default async function crear(vista, ini) {
       return true; // el viento no para
     },
   };
+
+  // La llama se va, el cordón cede y el farol cae al canal, donde se queda flotando de lado. Al reencenderse vuelve a su gancho.
+  function soltarse(f, i, dt) {
+    if (!f.on && !f.cae && f.t > 0.55 && f.t < 5) f.cae = { x: f.px, y: f.py, z: f.pz, g: 0, vy: 0.25, vg: 0, moja: 0, sube: null, lado: i % 2 ? 1 : -1 };
+    const c = f.cae; if (!c) return;
+    if (c.sube != null) { c.sube += dt / 0.85; if (c.sube >= 1) f.cae = null; return; }
+    const nivel = agua - estira + 0.07;
+    if (!c.moja) {
+      c.vy -= 5.4 * dt; c.y += c.vy * dt; c.g += c.lado * 0.7 * dt;
+      if (c.y <= nivel) { c.moja = 1e-3; c.vy *= 0.42; vista.alCaer?.({ i, x: c.x, y: agua, z: c.z }); }
+    } else {
+      c.moja += dt; const h = Math.min(dt, 0.03);
+      c.vy += (-46 * (c.y - nivel - Math.sin(reloj * 1.3 + i) * 0.012) - 4.2 * c.vy) * h; c.y += c.vy * h;
+      c.vg += (-9 * (c.g - c.lado * (1.12 + 0.08 * Math.sin(reloj * 0.9 + i * 2))) - 2.6 * c.vg) * h; c.g += c.vg * h;
+      c.z += 0.05 * dt * Math.exp(-c.moja * 0.12); c.x += Math.sin(reloj * 0.4 + i) * 0.006 * dt;
+    }
+  }
 
   function celebrar() {
     F.forEach((f, i) => {

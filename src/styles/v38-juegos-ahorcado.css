@@ -38,12 +38,19 @@
 .jp34-ante--propia[data-juego="ahorcado"] { --hondo: #160c2e; }
 .ah-entrada, .ah-entrada .ah-canal { position: absolute; inset: 0; }
 .ah-entrada__puerta { position: absolute; }
-.ah-entrada__puerta > .jp34-obj { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ah-entrada__fondo { position: absolute; inset: 0; }
 @media (prefers-reduced-motion: reduce) { .ah-suelta { display: none; } }
 .ah-entrada__puerta { inset: 7% 2% 53%; }
 .ah-entrada::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(22, 12, 46, .5), transparent 16%, transparent 46%, rgba(22, 12, 46, .92) 66%); }
 @media (min-width: 1024px), (orientation: landscape) and (max-height: 520px) { .ah-entrada__puerta { inset: 6% 44% 5% 2%; } .ah-entrada::after { background: linear-gradient(270deg, rgba(22, 12, 46, .93) 20%, rgba(22, 12, 46, .6) 42%, transparent 58%); } }
 .jp34-partida[data-juego="ahorcado"] .jp34-partida__fondo::after { content: ""; position: absolute; inset: 0 0 auto; height: 130px; background: linear-gradient(rgba(18, 8, 36, .85), rgba(18, 8, 36, .5) 60%, transparent); }
+/* Final de la ronda en 3D: el panel se aparta y solo queda el cielo */
+.jp34-ah .jp34-letras__panel { transition: opacity .45s, transform .45s; }
+.jp34-ah[data-gala][data-3d] > .jp34-letras__panel { opacity: 0; transform: translateY(40px); pointer-events: none; }
+.jp34-ah[data-3d] .jp34-pista { grid-template-columns: 0 minmax(0, 1fr) auto; }
+.ah-gala { position: fixed; inset: 0; z-index: 1150; width: 100%; padding: 0 0 max(26px, env(safe-area-inset-bottom)); border: 0; display: grid; place-items: end center; background: none; cursor: pointer; }
+.ah-gala:focus-visible { outline: none; }
+.ah-gala span { padding: 12px 20px; border-radius: 999px; font: 700 15px/1.2 "Plus Jakarta Sans", "PingFang SC", sans-serif; color: #fff3d6; background: rgba(20, 8, 34, .62); animation: ah-anochece .5s 1.2s both; }
 /* sin 3D */
 .ah-guirnalda { position: absolute; inset: 0; container-type: size; display: flex; align-items: center; justify-content: center; gap: 2.5cqw; }
 .ah-guirnalda::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 11cqw); height: 5cqw; border-bottom: 2px solid #3a1220; border-radius: 50%; }

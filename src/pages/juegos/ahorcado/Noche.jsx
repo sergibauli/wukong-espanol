@@ -1,39 +1,61 @@
-// Ahorcado · «La noche de los faroles»: el canal de fondo, la chispa que vuela de la tecla a su casilla, el farol que sube con
-// la palabra resuelta y la suelta final con todas las de la ronda. El pórtico es components/juegos/tres/ahorcado.js.
+// Ahorcado · «La noche de los faroles»: lo que une la partida con el canal en 3D (noche3d.js) y lo que se ve sin él: pintura de fondo,
+// guirnalda de seis faroles, farol que sube y suelta final. También la chispa que vuela de la tecla a su casilla.
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { ObjetoJuego } from "../../../components/juegos/tres/index.jsx";
-import { Canal, FOTOS } from "./canal.js";
+import { FOTOS } from "./canal.js";
 import { FarolPalabra } from "./Faroles.jsx";
 import "../../../styles/v38-juegos-ahorcado.css";
 export { SueltaFinal } from "./Faroles.jsx";
 
 export const pocoMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export const FondoCanal = React.forwardRef(function FondoCanal({ luz = 1, gloria = 0 }, ref) {
-  const lienzo = React.useRef(null), canal = React.useRef(null), [plano, setPlano] = React.useState(false);
-  React.useEffect(() => {
-    try { canal.current = new Canal(lienzo.current, { quieto: pocoMovimiento() }); } catch { setPlano(true); return undefined; }
-    return () => { canal.current?.cerrar(); canal.current = null; };
-  }, []);
-  React.useEffect(() => { canal.current?.poner({ luz, gloria }); }, [luz, gloria]);
-  React.useImperativeHandle(ref, () => ({ soplar: () => canal.current?.soplar(), celebrar: () => canal.current?.celebrar() }), []);
-  return (
-    <div className="ah-canal" style={{ "--movil": `url(${FOTOS.movil})`, "--ancha": `url(${FOTOS.ancha})`, "--luz": luz }}>
-      {!plano && <canvas ref={lienzo} />}
-    </div>
-  );
-});
-
 let con3D = null;
 const hayWebgl = () => {
-  if (con3D === null) { const gl = document.createElement("canvas").getContext("webgl"); con3D = !!gl; gl?.getExtension("WEBGL_lose_context")?.loseContext(); }
+  if (con3D === null) { const gl = document.createElement("canvas").getContext("webgl2"); con3D = !!gl; gl?.getExtension("WEBGL_lose_context")?.loseContext(); }
   return con3D;
 };
-/** El pórtico; sin WebGL, una guirnalda con los seis faroles dibujados */
-export function Portico({ encendidos = 6, fiesta = 0, derrota = false, demo = false, etiqueta }) {
-  if (hayWebgl()) return <ObjetoJuego juego="ahorcado" valores={demo ? { modo: "demo" } : { modo: "juego", encendidos, fiesta, derrota }} etiqueta={etiqueta} />;
-  return <div className="ah-guirnalda" role="img" aria-label={etiqueta} translate="no">{[..."加油好运常在"].map((l, i) => <span key={l} className={!derrota && i < encendidos ? "es-viva" : undefined} style={{ "--i": i }}><b>{l}</b></span>)}</div>;
+
+/**
+ * El canal en 3D, a pantalla completa (noche3d.js se descarga aparte). Mientras llega, o sin WebGL, queda la pintura del canal y la
+ * página enseña la `Guirnalda`. `hueco`: selector del sitio libre en el que deben verse la puerta y la barca. `alEstar(true)`: ya se ve.
+ */
+export const Escenario = React.forwardRef(function Escenario({ encendidos = 6, estado = "jugando", gloria = 0, viaje = 0, pose = "feliz", hueco, sonido = false, alEstar }, ref) {
+  const caja = React.useRef(null), noche = React.useRef(null), datos = React.useRef({});
+  datos.current = { encendidos, estado, gloria, viaje, pose, sonido, alEstar };
+  React.useEffect(() => {
+    if (!hayWebgl()) return undefined;
+    let fuera = false, tomada = null;
+    import("./noche3d.js").then((m) => {
+      if (fuera) return undefined;
+      tomada = m;
+      return m.tomarNoche(pocoMovimiento()).then((n) => {
+        if (fuera) return;
+        noche.current = n; n.sonido = () => datos.current.sonido; n.nViaje = null; n.poner(datos.current);
+        n.montar(caja.current, () => {
+          const q = caja.current?.parentElement?.parentElement?.querySelector(hueco)?.getBoundingClientRect(), c = caja.current?.getBoundingClientRect();
+          return q && q.width > 40 && q.height > 40 ? { x: q.left - c.left, y: q.top - c.top, w: q.width, h: q.height } : null;
+        });
+        datos.current.alEstar?.(true);
+      });
+    }).catch((e) => console.warn("El canal se queda en pintura:", e));
+    return () => { fuera = true; if (noche.current) { noche.current.acabarGala(); noche.current.desmontar(); noche.current = null; } tomada?.soltarNoche(); };
+  }, [hueco]);
+  React.useEffect(() => { noche.current?.poner({ encendidos, estado, gloria, viaje, pose }); }, [encendidos, estado, gloria, viaje, pose]);
+  React.useImperativeHandle(ref, () => ({
+    acierto: (n) => noche.current?.acierto(n), fallo: () => noche.current?.fallo(), ganar: (p) => noche.current?.ganar(p),
+    soltarTodas: (l) => noche.current?.soltarTodas(l), acabarGala: () => noche.current?.acabarGala(),
+  }), []);
+  return <div ref={caja} className="ah-canal" style={{ "--movil": `url(${FOTOS.movil})`, "--ancha": `url(${FOTOS.ancha})`, "--luz": encendidos / 6 }} />;
+});
+
+/** Los seis faroles dibujados: mientras llega el 3D y en equipos sin WebGL */
+export const Guirnalda = ({ encendidos = 6 }) => <div className="ah-guirnalda" aria-hidden="true" translate="no">{[..."加油好运常在"].map((l, i) => <span key={l} className={i < encendidos ? "es-viva" : undefined} style={{ "--i": i }}><b>{l}</b></span>)}</div>;
+
+/** Final de ronda en 3D: el cielo se llena con las palabras acertadas. Un toque lo salta. */
+export function GalaCielo({ palabras, escenario, alAcabar }) {
+  const fin = React.useRef(alAcabar); fin.current = alAcabar;
+  React.useEffect(() => { const e = escenario.current; e?.soltarTodas(palabras); const t = setTimeout(() => fin.current(), 5200); return () => { clearTimeout(t); e?.acabarGala(); }; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
+  return createPortal(<button type="button" className="ah-gala" onClick={() => fin.current()} aria-label={`Palabras de la ronda: ${palabras.map((p) => p.es).join(", ")}. Ver el resultado · 查看结果`} autoFocus><span>Toca para seguir · 点击继续</span></button>, document.body);
 }
 
 const centro = (r) => [r.left + r.width / 2, r.top + r.height / 2];
@@ -65,7 +87,8 @@ export function FarolQueSube({ palabra }) {
   return createPortal(<div className="ah-sube" aria-hidden="true" translate="no" key={palabra.es}><FarolPalabra {...palabra} /></div>, document.body);
 }
 
-/** Antesala: el pórtico encendido sobre el canal */
+/** Antesala: el mismo canal, con la barca esperando delante de la puerta */
 export function EntradaCanal() {
-  return <div className="ah-entrada"><FondoCanal gloria={0.7} /><div className="ah-entrada__puerta"><Portico demo etiqueta="Pórtico con seis faroles · 六盏灯笼的牌楼" /></div></div>;
+  const [lista, setLista] = React.useState(false);
+  return <div className="ah-entrada"><div className="ah-entrada__fondo"><Escenario gloria={0.7} hueco=".ah-entrada__puerta" alEstar={setLista} /></div><div className="ah-entrada__puerta" role="img" aria-label="Puerta con seis faroles sobre el canal · 运河上挂着六盏灯笼的牌楼">{!lista && <Guirnalda />}</div></div>;
 }

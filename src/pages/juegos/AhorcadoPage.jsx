@@ -1,5 +1,5 @@
-// Ahorcado · 猜词游戏 (v38, «La noche de los faroles»): pórtico con seis faroles en 3D (components/juegos/tres/ahorcado.js) sobre un
-// canal vivo (ahorcado/Noche.jsx). Cada fallo apaga un farol; cada palabra resuelta sube al cielo en el suyo.
+// Ahorcado · 猜词游戏 (v40, «La noche de los faroles»): el Rey Mono navega por un canal en 3D (ahorcado/noche3d.js) de puerta en puerta.
+// Cada fallo suelta un farol, que cae al agua; cada palabra resuelta sube al cielo en el suyo y la barca pasa a la puerta siguiente.
 // Rondas de ocho palabras: cada palabra se resuelve en la misma pantalla y al acabar la ronda llega el repaso con audio.
 import * as React from "react";
 import { Link } from "react-router";
@@ -11,7 +11,7 @@ import { SelectorTemaJuego } from "../../components/juegos/SelectorTemaJuego.jsx
 import { MarcoPartida, enPausa, useSiguienteUnidad } from "../../components/juegos/MarcoPartida.jsx";
 import { Casillas, Mecha, PergaminoPista, TecladoLetras, soloLetras } from "../../components/juegos/LetrasJuego.jsx";
 import { useJuegoFx, CapaJuegoFx, PantallaFinal, BotonFx, estrellasPorAciertos } from "../../components/juegos/JuegoFx.jsx";
-import { EntradaCanal, FarolQueSube, FondoCanal, Portico, SueltaFinal, lanzarLetra, pocoMovimiento } from "./ahorcado/Noche.jsx";
+import { EntradaCanal, Escenario, FarolQueSube, GalaCielo, Guirnalda, SueltaFinal, lanzarLetra, pocoMovimiento } from "./ahorcado/Noche.jsx";
 
 const TIEMPO = 90;
 const FAROLES = 6;
@@ -26,7 +26,7 @@ const leerRecord = () => {
 };
 
 export default function AhorcadoPage() {
-  const { playCorrect, playWrong, playWin, playLose, playClick } = useSound();
+  const { playCorrect, playWrong, playWin, playLose, playClick, soundEnabled } = useSound();
   const [pantalla, setPantalla] = React.useState("select"); // select | playing
   const [error, setError] = React.useState("");
   const [todas, setTodas] = React.useState([]);
@@ -46,6 +46,8 @@ export default function AhorcadoPage() {
   const [terminado, setTerminado] = React.useState(false);
   const [suelta, setSuelta] = React.useState(false); // las palabras de la ronda suben juntas antes del repaso
   const [temblor, setTemblor] = React.useState(0);
+  const [viaje, setViaje] = React.useState(0); // puertas cruzadas: cada palabra nueva es la siguiente puerta del canal
+  const [en3D, setEn3D] = React.useState(false);
   const repetida = React.useRef(false); // un reintento da puntos, pero la palabra sigue en el repaso
   const vistas = React.useRef(new Set());
   const panelRef = React.useRef(null);
@@ -79,6 +81,7 @@ export default function AhorcadoPage() {
     setResultados([]);
     setTerminado(false);
     setSuelta(false);
+    setViaje((v) => v + 1);
     repetida.current = false;
     preparar();
     fx.mono("saluda");
@@ -134,7 +137,7 @@ export default function AhorcadoPage() {
       } catch {}
     }
     playWin();
-    canalRef.current?.celebrar();
+    canalRef.current?.ganar(actual);
     fx.acierto({ decir: false, desde: panelRef.current, racha: nueva });
   };
 
@@ -159,13 +162,14 @@ export default function AhorcadoPage() {
     lanzarLetra(cajaRef.current, letra, [...actual.word].flatMap((l, i) => (l === letra ? [i] : [])), restantes - 1);
     if (actual.word.includes(letra)) {
       playCorrect();
+      canalRef.current?.acierto([...actual.word].filter((l) => l === letra).length);
       setSeguidas((s) => s + 1);
       if ([...actual.word].every((l) => nuevas.has(l))) cerrar(true, fallos);
       else fx.mono("feliz");
       return;
     }
     playWrong();
-    canalRef.current?.soplar();
+    canalRef.current?.fallo();
     setSeguidas(0);
     setTemblor((t) => t + 1);
     setFallos(fallos + 1);
@@ -186,6 +190,7 @@ export default function AhorcadoPage() {
     playClick();
     repetida.current = false;
     setN(n + 1);
+    setViaje((v) => v + 1);
     preparar();
     fx.mono("saluda");
     return undefined;
@@ -212,7 +217,7 @@ export default function AhorcadoPage() {
       tituloZh="猜词游戏"
       onUnidad={empezar}
       progreso={ronda.length ? resultados.length / ronda.length : 0}
-      fondo={<FondoCanal ref={canalRef} luz={(estado === "mal" ? 0 : estado === "bien" ? FAROLES : restantes) / FAROLES} gloria={ronda.length ? aciertos / ronda.length : 0} />}
+      fondo={<Escenario ref={canalRef} encendidos={restantes} estado={estado} gloria={ronda.length ? aciertos / ronda.length : 0} viaje={viaje} pose={estado === "bien" || suelta ? "trofeo" : estado === "mal" ? "serio" : fx.estado.mono?.pose} hueco=".jp34-letras__objeto" sonido={soundEnabled} alEstar={setEn3D} />}
       marcador={[
         { icono: <LampIcon size={17} />, valor: `${restantes}/${FAROLES}`, es: "Faroles", zh: "灯笼", tono: "rojo", pulso: restantes <= 2 && estado === "jugando" },
         { icono: <ZapIcon size={17} />, valor: puntos, es: "Puntos", zh: "分" },
@@ -221,13 +226,13 @@ export default function AhorcadoPage() {
       ]}
       acciones={[{ icono: <FlagIcon size={20} />, es: "Terminar la partida", zh: "结束游戏", onClick: terminar, disabled: terminado, confirmar: true }]}
     >
-      <div className="jp34-letras jp34-ah" data-estado={estado} ref={cajaRef}>
-        <div className="jp34-letras__objeto">
-          <Portico encendidos={ estado === "bien" ? FAROLES : restantes} fiesta={estado === "bien" ? n + 1 : 0} derrota={estado === "mal"} etiqueta={`Faroles encendidos: ${restantes} de ${FAROLES} · 还亮着 ${restantes} 盏灯`} />
+      <div className="jp34-letras jp34-ah" data-estado={estado} data-gala={suelta || undefined} data-3d={en3D || undefined} ref={cajaRef}>
+        <div className="jp34-letras__objeto" role="img" aria-label={`Faroles encendidos: ${restantes} de ${FAROLES} · 还亮着 ${restantes} 盏灯`}>
+          {!en3D && <Guirnalda encendidos={estado === "bien" ? FAROLES : estado === "mal" ? 0 : restantes} />}
         </div>
         <div className="jp34-letras__panel" ref={panelRef}>
           <div className="jp34-letras__panel jp34-entra" key={`${actual.word}-${n}`}>
-            <PergaminoPista zh={actual.zh} mono={fx.estado.mono} es={estado === "jugando" ? "" : actual.es} ayuda={ayuda} />
+            <PergaminoPista zh={actual.zh} mono={en3D ? null : fx.estado.mono} es={estado === "jugando" ? "" : actual.es} ayuda={ayuda} />
             <div key={temblor} className={temblor && estado === "jugando" ? "jp34-tiembla" : undefined}>
               <Casillas texto={actual.es} probadas={probadas} estado={estado} />
             </div>
@@ -252,8 +257,12 @@ export default function AhorcadoPage() {
         </div>
       </div>
 
-      {estado === "bien" && !suelta && !terminado && <FarolQueSube palabra={actual} />}
-      {suelta && !terminado && <SueltaFinal palabras={resultados.filter((r) => r.ok)} alAcabar={() => setTerminado(true)} />}
+      {!en3D && estado === "bien" && !suelta && !terminado && <FarolQueSube palabra={actual} />}
+      {suelta && !terminado && (en3D ? (
+        <GalaCielo palabras={resultados.filter((r) => r.ok)} escenario={canalRef} alAcabar={() => setTerminado(true)} />
+      ) : (
+        <SueltaFinal palabras={resultados.filter((r) => r.ok)} alAcabar={() => setTerminado(true)} />
+      ))}
       <CapaJuegoFx fx={fx} conMono={false} />
 
       {terminado && (
