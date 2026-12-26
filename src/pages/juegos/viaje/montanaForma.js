@@ -11,7 +11,8 @@ import { plantar } from "./estampas.js";
 import { ESPECIALES, META } from "../viajeLogica.js";
 
 export const TAU = Math.PI * 2;
-const R0 = 6.2, MENGUA = 2, PASO = 1.38, H0 = 0.14, SUBE = 0.2, FI0 = -Math.PI / 2;
+// MENGUA: con más, las últimas casillas quedarían debajo de la explanada y no se vería llegar
+const R0 = 6.2, MENGUA = 1.7, PASO = 1.38, H0 = 0.14, SUBE = 0.2, FI0 = -Math.PI / 2;
 export const ANCHO = 0.7; // medio ancho del sendero
 export const CIMA = { r: 2.35, y: H0 + SUBE * 40 + 0.06 };
 
@@ -73,7 +74,7 @@ function manto(n, m, fn) {
 }
 
 // Inscripciones talladas en el acantilado (摩崖石刻): casilla, medio ancho en pasos, texto. La roca se alisa debajo.
-const TALLAS = [[5.6, 1.35, "花果山"], [13.6, 1.75, "平步青云"], [22.4, 1.75, "天道酬勤"]], TY = [1.72, 2.72];
+const TALLAS = [[5.6, 1.35, "花果山"]], TY = [1.72, 2.72];
 const tallada = (s, m = 0) => TALLAS.some(([c, a]) => Math.abs(s - c) < a + m);
 function liso(s, sobre) { let k = 0; for (const [c, a] of TALLAS) k = Math.max(k, suave(Math.min(1, Math.max(0, (a + 0.45 - Math.abs(s - c)) / 0.4)))); return k * suave(Math.min(1, Math.max(0, (sobre - TY[0] + 0.4) / 0.35))) * suave(Math.min(1, Math.max(0, (TY[1] + 0.4 - sobre) / 0.35))); }
 
@@ -125,10 +126,10 @@ const ADORNOS = {
 /** Atlas con la cara de las 40 losas. */
 function carasLosas(px) {
   const C = 7, F = 6, KAI = "STKaiti, KaiTi, 'Kaiti SC', 'Noto Serif SC', serif";
-  const TONO = { salida: "#2f8f52", nube: "#2b62a8", puente: "#1f7d6a", pagoda: "#2f7f4a", linterna: "#c8202f", pozo: "#4a4f5c", laberinto: "#8a5a1e", viento: "#4b3f86", melocoton: "#e0668a" };
+  const TONO = { salida: "#2f8f52", nube: "#2b62a8", puente: "#1f7d6a", pagoda: "#2f7f4a", linterna: "#c8202f", pozo: "#4a4f5c", laberinto: "#8a5a1e", viento: "#4b3f86", melocoton: "#e0668a", meta: "#b4142c" };
   return { C, F, mapa: textura(C * px, F * px, (x) => {
-    for (let n = 0; n < META; n++) {
-      const cx = ((n % C) + 0.5) * px, cy = (Math.floor(n / C) + 0.5) * px, e = ESPECIALES[n], r = px / 2;
+    for (let n = 0; n <= META; n++) {
+      const cx = ((n % C) + 0.5) * px, cy = (Math.floor(n / C) + 0.5) * px, e = n === META ? { tipo: "meta", sello: "终" } : ESPECIALES[n], r = px / 2;
       x.save(); x.beginPath(); x.rect(cx - r, cy - r, px, px); x.clip();
       x.fillStyle = e ? "#f2c14e" : "#c99a45"; x.fillRect(cx - r, cy - r, px, px);
       const g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.4, r * 0.1, cx, cy, r);
@@ -158,7 +159,7 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const mPrado = new MeshStandardMaterial({ ...vc, map: pasto, roughness: 0.95, envMapIntensity: 0.4 });
   const mRoca = new MeshStandardMaterial({ ...vc, map: mapaRoca, roughness: 0.92, envMapIntensity: 0.7 }), mPieza = new MeshStandardMaterial({ ...vc, roughness: 0.55, envMapIntensity: 0.7 });
   // La veta se suaviza: la roca acompaña, no compite con los personajes
-  mRoca.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34, .31, .25), .45);"); };
+  mRoca.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.47, .49, .48), .66);"); };
   const pon = (g, m, sombra = true) => { const o = new Mesh(g, m); o.castShadow = sombra; o.receiveShadow = true; mundo.add(o); return o; };
   const n = movil ? 230 : 320, blanco = new Color("#fff");
   // Pared entre vuelta y vuelta, falda hasta el prado
@@ -181,7 +182,7 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     x.fillStyle = "#fff"; x.fillRect(0, 0, w, h);
     const z = azar(4);
     for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(120,80,40,${z() * 0.09})`; x.fillRect(z() * w, z() * h, 2 + z() * 9, 1 + z() * 3); }
-    x.strokeStyle = "rgba(96,62,26,.5)"; x.lineWidth = 5; for (const y of [0, 86, 170, 256]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
+    x.strokeStyle = "rgba(96,62,26,.26)"; x.lineWidth = 4; for (const y of [0, 86, 170, 256]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
     x.lineWidth = 3; for (const [a, b, c] of [[90, 0, 86], [170, 86, 170], [60, 170, 256]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a, c); x.stroke(); }
   }, { repetir: 1 });
   pon(manto(n, 6, (u, v) => {
@@ -193,13 +194,10 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   for (let i = 0; i <= 150; i++) { const g = (i / 150) * GFIN; borde.push(P(FI0 + g, radioDe(g) + ANCHO, altoDe(g) - 0.02, new Vector3())); }
   const mOro = oro({ roughness: 0.34 });
   pon(new TubeGeometry(new CatmullRomCurve3(borde), n * 2, 0.045, 6), mOro);
-  // Barandilla lacada con remates de oro
-  const postes = [], riel = [[], []];
-  const FINB = giroDe(38.7);
-  for (let g = 0.12; g < FINB; g += 0.98 / radioDe(g)) { const a = P(FI0 + g, radioDe(g) + ANCHO - 0.03, altoDe(g), new Vector3()).toArray(); postes.push(pieza(cil(0.04, 0.045, 0.36, 8), "#c21f36", [a[0], a[1] + 0.18, a[2]]), pieza(bola(0.062, 10), ORO, [a[0], a[1] + 0.4, a[2]])); }
-  for (let i = 0; i <= 200; i++) { const g = 0.12 + (i / 200) * (FINB - 0.12); [0.3, 0.15].forEach((h, k) => riel[k].push(P(FI0 + g, radioDe(g) + ANCHO - 0.03, altoDe(g) + h, new Vector3()))); }
-  riel.forEach((l, k) => postes.push(pieza(new TubeGeometry(new CatmullRomCurve3(l), n * 2, k ? 0.016 : 0.026, 5), k ? "#a3172c" : "#d42a42")));
-  pon(juntar(postes), mPieza);
+  // Un hilo de cuentas de oro marca el borde: guía la vista cuesta arriba sin tapar casillas ni pies
+  const cuentas = [];
+  for (let g = 0.12; g < giroDe(39.6); g += 0.69 / radioDe(g)) { const a = P(FI0 + g, radioDe(g) + ANCHO - 0.02, altoDe(g) + 0.055, new Vector3()).toArray(); cuentas.push(pieza(bola(0.05, 10), ORO, a)); }
+  pon(juntar(cuentas), mPieza);
   // Prado de abajo y su roca, flotando sobre las nubes
   const orilla = (a) => 8.3 + ruido((a / TAU) * 14, 3, 14) * 1.3;
   pon(manto(90, 6, (u, v) => { const a = u * TAU, q = ruido((a / TAU) * 40, v * 9, 40); return { p: P(a, orilla(a) * (0.45 + 0.55 * v), -0.05 + q * 0.09 - v ** 6 * 0.2), c: c1.lerpColors(TONOS.hierba, TONOS.prado, q).clone(), u: [Math.cos(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3, Math.sin(a) * orilla(a) * (0.45 + 0.55 * v) * 0.3] }; }), mPrado, false);
@@ -217,8 +215,8 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
 
   // Losas numeradas
   const { C, F, mapa } = carasLosas(movil ? 192 : 256), caras = [], cantos = [];
-  for (let i = 0; i < META; i++) {
-    const q = sitio(i), radio = ESPECIALES[i] ? 0.54 : 0.47, g = new CircleGeometry(radio, 36), uv = g.attributes.uv, m = new Matrix4();
+  for (let i = 0; i <= META; i++) {
+    const q = sitio(i), radio = i === META ? 0.66 : ESPECIALES[i] ? 0.54 : 0.47, g = new CircleGeometry(radio, 36), uv = g.attributes.uv, m = new Matrix4();
     for (let k = 0; k < uv.count; k++) uv.setXY(k, ((i % C) + 0.03 + uv.getX(k) * 0.94) / C, 1 - (Math.floor(i / C) + 1 - 0.03 - uv.getY(k) * 0.94) / F);
     m.compose(P(q.fi, q.r, q.y + 0.106), new Quaternion().setFromEuler(new Euler(0, q.fi + Math.PI / 2, 0)), new Vector3(1, 1, 1)).multiply(new Matrix4().makeRotationX(-Math.PI / 2));
     caras.push(g.applyMatrix4(m));
@@ -241,22 +239,21 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const LUGAR = { pagoda: ["pagoda", 1.55], laberinto: ["cueva", 1.5], melocoton: ["cerezo", 1.95], nube: ["nube", 0.62] };
   for (const [k, e] of Object.entries(ESPECIALES)) { const l = LUGAR[e.tipo], q = sitio(+k), bajo = +k > 35 ? 0.66 : 1; if (l && e.tipo !== "nube" && e.tipo !== "melocoton") lumbres.push([P(q.fi, q.r - 0.3, q.y + 0.5, new Vector3()), 1.7, e.tipo === "laberinto" ? "#ffb45a" : "#8dffd0"]); if (l) planta(l[0], q.fi, q.r - (e.tipo === "nube" ? 0.45 : 0.62), q.y + (e.tipo === "nube" ? 0.12 : -0.04), l[1] * bajo, e.tipo === "melocoton" ? { espejo: false } : { mece: 0, espejo: false, brilla: e.tipo !== "nube" }); }
   const techo = (s) => { const g = giroDe(s); return (g + TAU <= GFIN ? altoDe(g + TAU) : CIMA.y) - altoDe(g); }; // hueco hasta el sendero de arriba
-  for (let i = 0; i < 38; i++) if (!ESPECIALES[i] && i % 2 && techo(i) > 1.7 && !tallada(i + 0.45)) { const q = sitio(i + 0.45); planta(i < 12 ? uno(["pino1", "pino2", "bambu", "cerezo2"]) : i < 26 ? uno(["pino1", "pino2", "pino3"]) : uno(["pino2", "pino3", "naranjo"]), q.fi, q.r - 0.66, q.y - 0.06, 1.15 + r() * 0.6); }
-  for (let i = 0; i < 46; i++) { const a = FI0 + 0.75 + r() * (TAU - 1.3), R = 7.3 + r() * 1.25; planta(uno(["cerezo", "cerezo2", "pino1", "pino2", "bambu", "cerezo"]), a, Math.min(R, orilla(a) - 0.2), -0.06, 1.3 + r() * 1.1, { aparta: true }); }
+  for (let i = 0; i < 38; i++) if (!ESPECIALES[i] && i % 6 === 1 && techo(i) > 1.7 && !tallada(i + 0.45)) { const q = sitio(i + 0.45); planta(i < 12 ? uno(["pino1", "pino2", "bambu", "cerezo2"]) : i < 26 ? uno(["pino1", "pino2", "pino3"]) : uno(["pino2", "pino3", "naranjo"]), q.fi, q.r - 0.66, q.y - 0.06, 1.15 + r() * 0.6); }
+  for (let i = 0; i < 15; i++) { const a = FI0 + 0.75 + r() * (TAU - 1.3), R = 7.3 + r() * 1.25; planta(uno(["cerezo", "cerezo2", "cerezo", "pino1"]), a, Math.min(R, orilla(a) - 0.2), -0.06, 1.3 + r() * 1.1, { aparta: true }); }
   for (const [a, R, s] of [[-0.5, 7.5, 2.5], [-0.82, 8, 2]]) planta("cerezo", FI0 + a, R, -0.06, s, { aparta: true });
   // Pétalos caídos en el prado y en el sendero
-  const petalos = []; for (let i = 0; i < (movil ? 160 : 320); i++) { const a = FI0 - 1.1 + r() * 2.6, R = 5.6 + r() * 2.7, g = a - FI0, camino = R < radioDe(Math.max(0, g)) + ANCHO; if (camino && (g < 0.05 || R < radioDe(g) - ANCHO + 0.1)) continue; const p = P(a, R, camino ? altoDe(g) + 0.012 : 0.05, new Vector3()); petalos.push(pieza(new CircleGeometry(0.045 + r() * 0.03, 6), uno(["#ffb3cb", "#ff94b6", "#ffe0ea"]), [p.x, p.y, p.z], [-Math.PI / 2, 0, r() * 6], [1, 0.65, 1])); }
+  const petalos = []; for (let i = 0; i < (movil ? 50 : 90); i++) { const a = FI0 - 1.1 + r() * 2.6, R = 5.6 + r() * 2.7, g = a - FI0, camino = R < radioDe(Math.max(0, g)) + ANCHO; if (camino && (g < 0.05 || R < radioDe(g) - ANCHO + 0.1)) continue; const p = P(a, R, camino ? altoDe(g) + 0.012 : 0.05, new Vector3()); petalos.push(pieza(new CircleGeometry(0.045 + r() * 0.03, 6), uno(["#ffb3cb", "#ff94b6", "#ffe0ea"]), [p.x, p.y, p.z], [-Math.PI / 2, 0, r() * 6], [1, 0.65, 1])); }
   pon(juntar(petalos), new MeshStandardMaterial({ vertexColors: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), false);
   // Prado vivo: matas, flores, piedras y una charca al pie de la cascada
   const z = azar(23), FLOR = ["#fff6e2", "#ffd35e", "#ff9fb4", "#e9566f"];
-  for (let i = 0; i < (movil ? 110 : 190); i++) {
+  for (let i = 0; i < (movil ? 36 : 60); i++) {
     const a = z() * TAU, R = 6.15 + z() * 2.1, q = z(), s = 0.7 + z() * 0.7;
     if (R > orilla(a) - 0.25) continue;
     if (q < 0.5) l.push(...enSitio([-0.35, 0, 0.38].map((k) => pieza(new ConeGeometry(0.03, 0.24, 4), k ? "#4f9a3c" : "#8cc75a", [k * 0.14, 0.09, 0], [0, 0, -k])), a, R, 0, s));
     else if (q < 0.88) l.push(...enSitio([0, 1, 2].flatMap((k) => { const x = Math.cos(k * 2.1) * 0.13, y = Math.sin(k * 2.1) * 0.13; return [pieza(new SphereGeometry(0.052, 7, 5), FLOR[(i + (k > 1)) % 4], [x, 0.1, y], [0, 0, 0], [1, 0.55, 1]), pieza(new SphereGeometry(0.02, 5, 4), "#e89a1e", [x, 0.128, y])]; }), a, R, 0, s));
     else l.push(...enSitio([pieza(new IcosahedronGeometry(0.17, 0), "#b9ad97", [0, 0.05, 0], [q * 9, i, 0], [1.2, 0.7, 1]), pieza(new IcosahedronGeometry(0.1, 0), "#8f9a94", [0.19, 0.03, 0.06], [i, q, 0])], a, R, 0, s));
   }
-  planta("oeste", 0, 0, CIMA.y - 0.04, 3.5, { luz: 1.04, mece: 0, espejo: false, brilla: true });
   lumbres.push([new Vector3(0, CIMA.y + 1, 0), 5.6, "#ff9a3c"], [new Vector3(0, CIMA.y + 2.6, 0), 4.2, "#ffb65a"], ...farolas.map((v) => [v, 1.9, "#ff7a3a"]));
   pon(juntar(l), mPieza);
   const estampas = plantar(mundo, base, bosque, alCargar);
@@ -270,6 +267,6 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     for (let i = 0; i < 110; i++) { const a = z() * w, b = z() * h, g = 120 + z() * 300, k = 0.2 + z() * 0.4, an = 2 + z() * 7; for (const d of [0, -h]) { const s = x.createLinearGradient(0, b + d, 0, b + d + g); s.addColorStop(0, "rgba(255,255,255,0)"); s.addColorStop(0.4, `rgba(255,255,255,${k})`); s.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = s; x.fillRect(a, b + d, an, g); } }
     x.globalCompositeOperation = "destination-in"; const o = x.createLinearGradient(0, 0, w, 0); o.addColorStop(0, "transparent"); o.addColorStop(0.18, "#000"); o.addColorStop(0.82, "#000"); o.addColorStop(1, "transparent"); x.fillStyle = o; x.fillRect(0, 0, w, h);
   }, { repetir: 1 });
-  const cascada = pon(manto(6, 16, (u, v) => { const g = (u - 0.5) * 0.2 + 0.0001, a = Math.max(0, g), q = paredDe(a, v); return { p: P(FI0 + g, Math.max(q.r + 0.16, mezcla(5.75, 5, v)), q.y), c: blanco, u: [u, v] }; }), new MeshStandardMaterial({ map: agua, transparent: true, depthWrite: false, side: DoubleSide, emissive: "#9fd8ff", emissiveMap: agua, emissiveIntensity: 0.5, roughness: 0.3 }), false);
+  const cascada = pon(manto(6, 16, (u, v) => { const g = (u - 0.5) * 0.2 + 0.0001, a = Math.max(0, g), q = paredDe(a, v); return { p: P(FI0 + g, Math.max(q.r + 0.16, mezcla(6.1, 5.45, v)), q.y), c: blanco, u: [u, v] }; }), new MeshStandardMaterial({ map: agua, transparent: true, depthWrite: false, side: DoubleSide, emissive: "#9fd8ff", emissiveMap: agua, emissiveIntensity: 0.5, roughness: 0.3 }), false);
   return { estampas, lumbres, mapaRoca, cascada: agua, mFarol, mTalla, mallaCascada: cascada };
 }

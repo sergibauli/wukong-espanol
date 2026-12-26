@@ -46,7 +46,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       const s = st.current, c = cuenta.current, d = dado.current;
       if (c && s?.paso) { // sobre el pergamino; si ahí no cabe (móvil tumbado), al lado de la ficha
         const q = m.dondeFicha(s.turno, m.pendiente ? 2.75 + m.pendiente.grande * 0.35 : 2.2), tope = (via.current ? via.current.offsetTop + via.current.offsetHeight : 0) + 44, l = q && q.y < tope && m.dondeFicha(s.turno, 0.7);
-        if (q) c.style.transform = l ? `translate(${l.x + 34}px, ${l.y}px) translate(0, -50%)` : `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`;
+        if (q) c.style.transform = l ? `translate(${l.x + Math.max(34, (l.y - q.y) * 0.44)}px, ${l.y}px) translate(0, -50%)` : `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`;
       }
       if (cifra.current && m.pxDado) { const q = m.dondeDado(); cifra.current.style.transform = `translate(${q.x}px, ${q.y - q.px * 0.8}px) translate(-50%, -100%)`; }
       if (d) { const q = m.dondeDado(), l = q.px * 1.7; d.style.cssText = `width:${l}px;height:${l}px;transform:translate(${q.x - l / 2}px, ${q.y - l / 2}px)`; }
@@ -240,7 +240,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     for (;;) {
       if (!ok) { s.mono = null; pintar(); return false; }
       const valor = await tirarDado(id, j), antes = j.pos, camino = recorrido(j.pos, valor);
-      e.objetivo(camino[camino.length - 1]); e.senda(camino); e.pose(j.id, "poder");
+      e.objetivo(camino[camino.length - 1]); e.senda(camino);
       await caminar(id, j, camino);
       s.paso = null; s.valor = null; e.objetivo(null); e.pose(j.id, "feliz"); pintar();
       if (j.lleva) { j.lleva = false; e.colgar(); }
