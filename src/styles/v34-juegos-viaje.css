@@ -376,3 +376,8 @@
 /* v58 · Estadio vivo del reto */
 .vj-duelo__arena { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; opacity: 0; transition: opacity .3s; } .vj-duelo__arena.es-lista { opacity: 1; }
 @media (max-height: 700px) and (orientation: portrait) { .vj-zona:has(.vj-rollo:is(.es-mal, .es-bien)) .vj-ver { display: none; } }
+/* Pregunta apretada: el medallón encoge para no tapar el enunciado */
+.vj-rollo:has(.vj-q[data-prieto]) .vj-blason { width: 158px; } .vj-rollo:has(.vj-q[data-prieto]) .vj-blason b { font-size: 26px; }
+@media (min-width: 768px) and (min-height: 521px) { .vj-rollo:has(.vj-q[data-prieto]) .vj-blason { width: 184px; } .vj-rollo:has(.vj-q[data-prieto]) .vj-blason b { font-size: 30px; } .vj-q[data-prieto] { padding-top: 36px !important; } }
+@media (orientation: landscape) and (max-height: 520px) { .vj-rollo:has(.vj-q[data-prieto]) .vj-blason { width: 100px; } .vj-rollo:has(.vj-q[data-prieto]) .vj-blason b { font-size: 17px; } }
+@media (orientation: landscape) and (min-height: 521px) and (max-width: 1180px) { .vj-rollo { --m: 28px; margin-top: 46px; } .vj-panel > .vj-rollo { max-height: calc(100% - 46px); } .vj-rollo .vj-q { padding-inline: 10px; } .vj-q__ops button { padding-inline: 12px; } .vj-blason { width: 214px; top: 12px; } .vj-blason b { font-size: 34px; } }
