@@ -232,7 +232,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     e.arena(true); if (visto) { pone({ fase: "entra" }); await esperar(450, id); } else { son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 500); pone({ fase: "cartel" }); await esperar(2300, id); }
     const vida = [RONDAS, RONDAS], usadas = [new Set(), new Set()]; let val, g, p, orbes, efecto;
     for (let ronda = 1, tanda = 0; ; tanda++) { // `tanda` cuenta también los empates
-      e.campo?.ventaja?.(vida[0] - vida[1]); const va = (o) => pone({ ronda, tanda, vida: [...vida], ...o }); val = []; orbes = []; e.limpiarArena();
+      const va = (o) => pone({ ronda, tanda, vida: [...vida], ...o }); val = []; orbes = []; e.limpiarArena();
       if (tanda) { son.dado("tambor", 1); va({ fase: "ronda" }); await esperar(1000, id); }
       for (const k of tanda % 2 ? [1, 0] : [0, 1]) { // se turnan para tirar primero: quien va después elige sabiendo lo que ha salido
         const lista = posibles(vida[k], RONDAS, usadas[k]), j = dos[k]; let bola;
@@ -246,10 +246,11 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         const k = 1 - sopla; son.voz(dos[sopla].color, "elige"); son.dado("ruge"); navigator.vibrate?.([40, 60, 40, 60, 90]); va({ fase: "vendaval", turno: k, val: [...val], orbes: [...orbes] }); e.sacudir?.(0.08, 900); e.soplar(k); await esperar(2500, id);
         va({ fase: "tira", turno: k, val: [], orbes: [...orbes] }); val[k] = await tirarDuelo(id, dos[k], k); va({ fase: "sale", turno: k, val: [...val], orbes: [...orbes] }); await esperar(650, id);
       }
-      // Con los dos dados fuera chocan fuego y hielo: quien ha sacado más arrolla al otro y le quita un tercio de la vida
-      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; efecto = k == null ? null : tactica(orbes[k], orbes[1 - k], val[k]); va({ fase: "choque", val, orbes, efecto }); avivar(1); e.enfrentar(); e.campo?.luchar(k, (n) => { son.dado(n ? "choca" : "tambor", n); e.sacudir?.(0.1 + n * 0.04, 380); navigator.vibrate?.(40 + n * 25); }); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE + (efecto?.devuelve ? DEVUELTO : 0), id);
-      son.dado("tambor", 3); son.dado("choca"); e.campo?.romper(efecto?.quita ? (efecto.devuelve ? 1 - k : k) : null); navigator.vibrate?.([140, 50, 60]);
-      if (k == null) { va({ fase: "empate", val, orbes }); avivar(0); await esperar(1300, id); continue; }
+      // Un solo ataque por ronda: el de quien ha sacado más. El otro se cubre y, si su bola es de defensa, le vale ahora
+      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; efecto = k == null ? null : tactica(orbes[k], orbes[1 - k], val[k]); e.enfrentar();
+      if (k == null) { son.dado("tambor", 2); va({ fase: "empate", val, orbes }); await esperar(1300, id); continue; } // nadie ataca
+      va({ fase: "choque", ataca: k, val, orbes, efecto }); avivar(1); e.campo?.atacar?.(k); son.voz(dos[k].color, "elige"); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE + (efecto.devuelve ? DEVUELTO : 0), id);
+      son.dado("tambor", 3); son.dado("choca"); e.campo?.golpe?.(2); navigator.vibrate?.([140, 50, 60]);
       const cae = efecto.devuelve ? k : 1 - k; g = dos[1 - cae]; p = dos[cae]; const quita = (efecto.quita = Math.min(vida[cae], efecto.quita)); vida[cae] -= quita; if (!efecto.devuelve) vida[k] = Math.min(RONDAS, vida[k] + efecto.cura); va({ fase: "golpe", ganador: g.id, val, orbes, efecto, ko: !vida[cae] }); if (quita) son.voz(p.color, "golpe"); else son.playSpell?.(); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[cae] ? 2100 : 2000, id); avivar(0);
       if (!vida[cae] && orbes[cae] === "fenix") { son.playSpell?.(); son.dado("fuego"); navigator.vibrate?.([30, 40, 60, 40, 120]); setTimeout(() => son.voz(p.color, "acierta"), 1100); va({ fase: "fenix", turno: cae, val, orbes }); await esperar(850, id); vida[cae] = 1; va({ fase: "fenix", alza: true, turno: cae, val, orbes }); await esperar(1800, id); }
       if (!vida[cae]) break; ronda++;

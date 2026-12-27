@@ -278,15 +278,15 @@ const GUIONES = {
   },
   /** Mira cómo tira el otro: se echa adelante, curiosea y golpea el suelo con el pie. */
   espera(t, q) { q.to += 0.035 + 0.025 * Math.sin(t * 0.8); q.ce += 0.06 * Math.sin(t * 1.3); q.cx -= 0.012; q.mx -= 0.08; const c = t % 3.6; if (c > 1.7) q.punta = Math.max(0, Math.sin((c - 1.7) * TAU * 2.1)) * (c < 3.1 ? 1 : 0); return "a1"; },
-  /** Antes del dado, en guardia y balanceándose. Al soltarlo, los seis dibujos del ataque: 1 → 2 → 3 → 4 → 5 → 6. */
+  /** Sostiene el dado entre las manos y se balancea. Al tocarlo, se encoge, salta y lo arroja con todo el cuerpo: aquí no hay bola de energía, lo que vuela es el dado (manos.js). */
   tira(t, q, m) {
-    if (m.tl == null) { const f = t * TAU * 1.1; q.hy -= 0.012 + 0.012 * Math.sin(f * 2); q.hx += 0.02 * Math.sin(f); q.to -= 0.02 + 0.025 * Math.sin(f); q.aa += 0.1 * Math.sin(f * 2 - 0.7); q.ab += 0.1 * Math.sin(f * 2 - 1); q.ce += 0.04 * Math.sin(f - 0.5); q.mx -= 0.1; return "a1"; }
-    if (m.ocho) return vuela(m.t - m.tl, q, m, [0, 0.13, 0.28, 0.42, 0.6, 0.78, 1.06, 1.75]);
+    if (m.tl == null) { q.bola = q.cometa = 0; const f = t * TAU * 1.1; q.hy -= 0.012 + 0.012 * Math.sin(f * 2); q.hx += 0.02 * Math.sin(f); q.to -= 0.02 + 0.025 * Math.sin(f); q.aa += 0.1 * Math.sin(f * 2 - 0.7); q.ab += 0.1 * Math.sin(f * 2 - 1); q.ce += 0.04 * Math.sin(f - 0.5); q.mx -= 0.1; q.viento += 0.15; return m.ocho ? "a4" : "a3"; } // el dado (montana.js) flota entre sus manos
+    if (m.ocho) { const p = vuela(m.t - m.tl, q, m, [0, 0.04, 0.15, 0.34, 0.5, 0.68, 0.96, 1.62]); q.bola = q.cometa = 0; return p === "a2" || p === "a3" ? "a4" : p; }
     const s = m.t - m.tl; // se agacha y reúne · crece · se la echa atrás · la empuja · sale · acompaña y vuelve a la guardia
     q.hy -= pista(s, 0, 0, 0.14, 0.04, 0.3, 0.012, 0.5, 0.03, 0.62, -0.015, 0.8, 0.02, 1.2, 0); q.hx += pista(s, 0, 0, 0.16, 0.03, 0.5, 0.055, 0.64, -0.08, 0.9, -0.05, 1.35, 0); q.sq += pista(s, 0, 0, 0.14, 0.08, 0.3, -0.03, 0.5, 0.05, 0.62, -0.09, 0.76, 0.05, 1, 0); q.to += pista(s, 0, 0, 0.16, 0.05, 0.5, -0.1, 0.64, 0.17, 0.95, 0.08, 1.35, 0); q.ce += pista(s, 0, 0, 0.5, 0.07, 0.66, -0.09, 1, 0);
     q.aa += pista(s, 0.5, 0, 0.6, 0.14, 0.68, -0.12, 0.85, 0.08, 1.2, 0); q.as += pista(s, 0.56, 0, 0.67, 0.16, 0.95, 0.02, 1.2, 0); q.ab += pista(s, 0, 0, 0.55, -0.12, 0.68, 0.2, 1.1, 0); q.y = salto(s, 0.6, 0.2, 0.05); q.abre += pista(s, 0.5, 0, 0.62, 0.45, 1, 0); q.ojo = Math.max(q.ojo, pista(s, 0, 0, 0.15, 0.3, 0.5, 0.2, 0.62, 0));
-    q.bola = pista(s, 0.04, 0, 0.2, 0.6, 0.45, 0.9, 0.62, 1); if (s > 0.66) q.bola = 0; q.crece = 0.06 * Math.sin(s * 30) + pista(s, 0.3, 0, 0.6, 0.1); q.fulgor += q.bola * 0.5 + 0.9 * golpe(s, 0.64, 0.3) + pista(s, 1, 0, 1.4, 0.75, 2.7, 0.75, 3.5, 0); q.viento += 0.4 * q.bola + 0.9 * golpe(s, 0.64, 0.35); m.dispara(s, 0.66); m.cae(s, 0.8, 0.5);
-    return s < 0.2 ? "a2" : s < 0.38 ? "a3" : s < 0.57 ? "a4" : s < 0.67 ? "a5" : s < 1.3 ? "a6" : "a1";
+    q.bola = pista(s, 0.04, 0, 0.2, 0.6, 0.45, 0.9, 0.62, 1); if (s > 0.66) q.bola = 0; q.crece = 0.06 * Math.sin(s * 30) + pista(s, 0.3, 0, 0.6, 0.1); q.fulgor += q.bola * 0.5 + 0.9 * golpe(s, 0.64, 0.3) + pista(s, 1, 0, 1.4, 0.75, 2.7, 0.75, 3.5, 0); q.viento += 0.4 * q.bola + 0.9 * golpe(s, 0.64, 0.35); q.bola = 0; m.dispara(s, 0.66); m.cae(s, 0.8, 0.5);
+    return s < 0.38 ? "a3" : s < 0.57 ? "a4" : s < 0.67 ? "a5" : s < 1.3 ? "a6" : "a1";
   },
   /** El choque: carga la bola, la sostiene mientras late y crece, y la suelta justo antes del golpe (CHOQUE, en Ataque.jsx, 2,3 s). */
   ataca(t, q, m) {
@@ -295,6 +295,11 @@ const GUIONES = {
     q.hy -= pista(t, 0, 0, 0.18, 0.045, 0.4, 0.01, 0.75, 0.02, 1.86, 0.045, 1.98, -0.02, 2.3, 0.02) + 0.006 * al * late; q.hx += pista(t, 0, 0, 0.2, 0.03, 0.8, 0.035, 1.86, 0.075, 2, -0.09, 2.3, -0.06); q.to += pista(t, 0, 0, 0.2, 0.05, 0.8, -0.04, 1.86, -0.13, 2, 0.18, 2.3, 0.12) + 0.014 * al * late; q.ce += pista(t, 0, 0, 0.8, 0.02, 1.86, 0.08, 2.02, -0.1);
     q.sq += pista(t, 0, 0, 0.16, 0.08, 0.34, -0.03, 0.7, 0, 1.86, 0.05, 1.97, -0.09, 2.15, 0.03); q.aa += 0.03 * al * late + pista(t, 1.86, 0, 1.94, 0.14, 2.03, -0.12, 2.25, 0); q.as += pista(t, 1.9, 0, 2.02, 0.17, 2.3, 0.05); q.ab += 0.03 * al * late; q.tiembla = pista(t, 0.3, 0, 1.8, 1.15, 1.98, 0.3); q.ojo = Math.max(q.ojo, pista(t, 0.6, 0, 0.9, 0.22, 1.85, 0.34, 1.98, 0)); q.abre += pista(t, 0.6, 0, 1.8, 0.3, 2, 0.6);
     q.bola = pista(t, 0.05, 0, 0.3, 0.6, 0.7, 0.9, 1.8, 1); if (t > 1.92) q.bola = 0; q.crece = 0.05 * late * (0.5 + 0.5 * c) + 0.24 * c; q.viento += 0.35 + 0.9 * c; q.fulgor += 0.3 + 0.7 * c + 0.18 * late * al; m.dispara(t, 1.92); m.cae(t, 0.2, 0.3); return t < 0.28 ? "a2" : t < 0.68 ? "a3" : t < 1.9 ? "a4" : t < 2.01 ? "a5" : "a6";
+  },
+  /** Le toca aguantar: ve venir el golpe, se agazapa, cruza las patas delante del pecho y aprieta los ojos justo antes de que llegue. */
+  cubre(t, q, m) {
+    const c = suave((t - 0.25) / 0.5), v = suave((t - 1.75) / 0.4), late = Math.sin(t * TAU * 1.4); q.hy -= 0.055 * c + 0.035 * v + 0.006 * late * c; q.hx += 0.05 * c + 0.05 * v; q.to -= 0.07 * c + 0.07 * v; q.ce += 0.06 * c + 0.09 * v; q.sq += pista(t, 0.2, 0, 0.42, 0.09, 0.7, 0.03, 1.8, 0.04, 2.15, 0.1); q.x = pista(t, 0.25, 0, 0.55, 0.05, 1.8, 0.05, 2.1, 0.08);
+    q.aa += 0.05 * late * c; q.ojo = Math.max(q.ojo, 0.18 * c + 0.7 * v); q.tiembla = 0.5 * c + 1.1 * v; q.fulgor += 0.35 * c + 0.5 * v; q.viento += 0.2 * c + 0.8 * v; q.mx -= 0.12; q.bola = 0; m.cae(t, 0.42, 0.4); return t < 0.3 ? "a1" : m.ocho ? "a2" : "a3";
   },
   /** Su golpe llega: último empujón, y luego se yergue orgulloso. */
   remata(t, q, m) {
@@ -381,12 +386,14 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     cae(t, en, f = 1) { if (t >= en && t - m.dt < en) m.polvo(Math.round(3 + 4 * f), f); },
     polvo(n, f = 1) { for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; motas.push({ x: val.x + s * (0.1 + azar() * 0.12), y: 0.015, vx: s * (0.35 + azar() * 0.6) * f, vy: 0.12 + azar() * 0.25, r: 0.04 + azar() * 0.045, t: 0, d: 0.45 + azar() * 0.3 }); } },
     /** Suelta la bola hacia el rival, una vez, al pasar por `en`. */
-    dispara(t, en) { if (t >= en && t - m.dt < en && ultima) { tiro = { t: 0, x: ultima[0], y: ultima[1], r: ultima[2], g: val.giro, mudo: guion === "ataca" && !!m.alSoltar?.({ x: ultima[0], y: ultima[1], r: ultima[2], foto: fotos[1] || fotos[0], cola: fotos[1] && COMETA[quien] }) }; m.polvo(4, 0.7); } }, // en el choque, el vuelo lo pinta Ataque.jsx, que llega hasta el rival
+    dispara(t, en) { if (guion === "tira") { if (t >= en) m.suelta = true; return; } if (t >= en && t - m.dt < en && ultima) { tiro = { t: 0, x: ultima[0], y: ultima[1], r: ultima[2], g: val.giro, mudo: guion === "ataca" && !!m.alSoltar?.({ x: ultima[0], y: ultima[1], r: ultima[2], foto: fotos[1] || fotos[0], cola: fotos[1] && COMETA[quien] }) }; m.polvo(4, 0.7); } }, // en el choque, el vuelo lo pinta Ataque.jsx, que llega hasta el rival
     reguero() { ruido += m.dt; if (ruido > 0.035) { ruido = 0; motas.push({ x: val.x - 0.05 + azar() * 0.12, y: 0.015, vx: -0.3 - azar() * 0.4, vy: 0.15 + azar() * 0.25, r: 0.035 + azar() * 0.05, t: 0, d: 0.5 + azar() * 0.25 }); } },
     /** `estado` nuevo (o la misma tanda de golpe otra vez). */
     pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; m.quiere = GUIONES[estado] ? estado : "normal"; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko"; m.xCaido = val.x; } m.trae = act?.nombre; guion = e; m.t = 0; m.tl = null; if ((e === "herido" || e === "electro" || e === "ko") && (listos.v1 || listos.golpe)) { const c = listos.v1 ? "v1" : "golpe"; act = { nombre: c, f: listos[c] }; sal = null; mez = 1; } }, // el dolor sale en el mismo fotograma del contacto
     /** Suelta el dado. */
-    lanza() { if (guion === "tira" && m.tl == null) m.tl = m.t; },
+    lanza() { if (guion === "tira" && m.tl == null) { m.tl = m.t; m.suelta = false; } },
+    /** El hueco entre las manos mientras tira: x, y y radio, en cuerpos. */
+    get mano() { return guion === "tira" ? ultima : null; },
     get cargando() { return guion === "tira" && m.tl == null; }, get segundos() { return m.t; }, get dibujo() { return act?.nombre; },
     /** `u`: píxeles CSS que mide el personaje de pie; `dpr`; ancho y alto del lienzo en píxeles CSS; ancho de la pantalla, en cuerpos; techo: del suelo al filo de arriba. */
     mide(u, dpr, w, h, ancho = 9, techo = 9) { U = u; D = dpr; pw = Math.round(w * dpr); ph = Math.round(h * dpr); if (canvas.width !== pw) canvas.width = pw; if (canvas.height !== ph) canvas.height = ph; m.ancho = ancho; m.techo = techo; },

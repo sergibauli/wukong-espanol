@@ -1,6 +1,7 @@
 // v67 · Viaje del Rey Mono · un rival del duelo, vivo: su dibujo articulado en un lienzo propio (cuerpo.js). Sin WebGL2 o con «menos movimiento», el dibujo quieto de siempre.
 import * as React from "react";
 import { QUIEN } from "./personajes.js";
+import { manos } from "./manos.js";
 import { LIENZO, crearCuerpo, preparar, ruta } from "./cuerpo.js";
 import "../../../styles/v67-viaje-cuerpo.css";
 
@@ -22,7 +23,8 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) 
     const el = caja.current, frente = el.closest(".vj-frente") || document.body, lienzo = document.createElement("canvas"); lienzo.setAttribute("aria-hidden", "true"); el.append(lienzo);
     let m = null; try { m = crearCuerpo(lienzo, { color, lado }); } catch { /* sin WebGL */ } if (!m) { lienzo.remove(); pon("quieto"); return undefined; }
     motor.current = m; m.pon(...ahora.current);
-    m.alSoltar = (b) => { const r = lienzo.getBoundingClientRect(), f = frente.getBoundingClientRect(), L = LIENZO[lado], e = r.height / L.alto; return !frente.dispatchEvent(new CustomEvent("vj-tiro", { cancelable: true, detail: { ...b, k: lado, x: r.left - f.left + (lado ? L.delante + b.x : L.detras - b.x) * e, y: r.bottom - f.top - (L.suelo + b.y) * e, r: b.r * e } })); };
+    const enPantalla = (x, y, r) => { const c = lienzo.getBoundingClientRect(), f = frente.getBoundingClientRect(), L = LIENZO[lado], e = c.height / L.alto; return { x: c.left - f.left + (lado ? L.delante + x : L.detras - x) * e, y: c.bottom - f.top - (L.suelo + y) * e, r: r * e }; };
+    m.alSoltar = (b) => !frente.dispatchEvent(new CustomEvent("vj-tiro", { cancelable: true, detail: { ...b, k: lado, ...enPantalla(b.x, b.y, b.r) } }));
     let U = 200, raf = 0, antes = 0, visto = false, vivo = false;
     const donde = () => { const a = el.getBoundingClientRect(), b = frente.getBoundingClientRect(); return a.left + a.width / 2 - b.left; };
     const medir = () => {
@@ -33,8 +35,9 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) 
     const mira = new ResizeObserver(medir); mira.observe(el); medir(); m.medir = medir;
     const pinta = (t) => {
       raf = requestAnimationFrame(pinta); const dt = antes ? Math.min(0.1, (t - antes) / 1000) : 0; antes = t;
-      if (m.cargando) { const boton = document.querySelector("button.vj-dado"); if (boton) visto = true; else if (visto || m.segundos > 1) { visto = false; m.lanza(); } } // suelta el dado cuando lo suelta la partida
+      const M = manos[lado]; if (m.cargando && manos.manda) { if (M.va) { M.va = false; m.lanza(); } } else if (m.cargando) { const boton = document.querySelector("button.vj-dado"); if (boton) visto = true; else if (visto || m.segundos > 1) { visto = false; m.lanza(); } } // suelta el dado cuando lo suelta la partida
       if (m.paso(dt, donde() / U) && !vivo) { vivo = true; pon("vivo"); }
+      if (m.mano) { Object.assign(M, enPantalla(...m.mano), { t }); if (m.suelta) M.suelta = true; }
     };
     raf = requestAnimationFrame(pinta);
     const plan = setTimeout(() => { if (!vivo) pon((x) => (x === "carga" ? "lento" : x)); }, 1500), perdido = (e) => { e.preventDefault(); cancelAnimationFrame(raf); pon("quieto"); }; lienzo.addEventListener("webglcontextlost", perdido);

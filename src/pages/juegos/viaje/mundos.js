@@ -20,6 +20,7 @@ export function encaje(W, H, k, solo) {
 }
 /** `mundoVivo(lamina, p, k, caja, cab, boca, ojo, gesto)`: el color del mundo en el punto `p` de la pantalla. `gesto`: x, cuánto toma aire (0–1); y, cuánto sopla; z, brío. La cabeza echa atrás y se lanza; la crin ondea, la lava corre, el agua y el hielo brillan y el fondo se mueve menos que el primer plano. Pide az, vn (campo.js) y `t`. */
 export const VIVO = /* glsl */ `
+float alfaVivo; // lo que tapa la lámina en ese punto (las recortadas de cine.js), 0 fuera de ella
 vec2 dobla(vec2 q){ return clamp(1. - abs(1. - mod(q, 2.)), .0015, .9985); }
 vec3 mundoVivo(sampler2D mapa, vec2 p, float as, float k, vec4 caja, vec3 cab, vec2 boca, vec2 ojo, vec3 gesto){
   vec2 A = vec2(as, 1.), e = (p - cab.xy) * A, b = (p - boca) * A, dir = normalize((boca - cab.xy) * A); float R = cab.z * as;
@@ -29,7 +30,7 @@ vec3 mundoVivo(sampler2D mapa, vec2 p, float as, float k, vec4 caja, vec3 cab, v
   float lado = dot(b, vec2(-dir.y, dir.x)) * (dir.x > 0. ? 1. : -1.), man = exp(-dot(b, b) / (R * R * .22)) * smoothstep(-.1 * R, .16 * R, lado); mueve.y += R * .10 * man * max(gesto.y, gesto.x * .45); // baja la mandíbula
   vec2 q = (p - mueve / A - caja.xy) / caja.zw; float bajo = smoothstep(.55, 1., q.y);
   vec2 aire = (vec2(vn(q * vec2(26., 20.) + vec2(0., t * 1.7)), vn(q * vec2(22., 26.) + vec2(9., t * 1.9))) - .5) * .0022; q += aire; q.x += sin(q.y * 90. - t * 2.2 + q.x * 14.) * .0011 * bajo * k;
-  q = dobla(q); vec3 c = texture2D(mapa, vec2(q.x, 1. - q.y)).rgb; float l = dot(c, vec3(.3, .55, .15));
+  vec2 q0 = step(vec2(0.), q) * step(q, vec2(1.)); q = dobla(q); vec4 tx = texture2D(mapa, vec2(q.x, 1. - q.y)); alfaVivo = tx.a * q0.x * q0.y; vec3 c = tx.rgb; float l = dot(c, vec3(.3, .55, .15));
   float brasa = (1. - k) * smoothstep(.45, .95, c.r) * smoothstep(.15, .5, c.g), corre = vn(vec2(q.x * 26., q.y * 19. - t * .7)) * vn(vec2(q.x * 55. + 7., q.y * 34. - t * 1.5)); { float x = brasa * (corre * 1.5 - .34); c *= vec3(1. + x * .7, 1. + x * 1.25, 1. + x * 1.2); } // la lava corre
   float vela = k * smoothstep(.62, .95, l), dest = pow(vn(q * vec2(150., 120.) + vec2(t * .7, -t * .4)), 5.); c += vela * dest * vec3(.75, .9, 1.) * 1.5; // el hielo chispea
   vec2 o = (p - ojo - mueve / A) * A / R; float mira = exp(-dot(o, o) * 90.), halo = exp(-dot(o, o) * 14.); c += mix(vec3(1., .62, .16), vec3(.45, .85, 1.), k) * (mira * (.45 + .25 * sin(w * 1.3) + 1.3 * gesto.y + .9 * gesto.x) + halo * (.10 + .5 * gesto.z + .3 * gesto.y));
