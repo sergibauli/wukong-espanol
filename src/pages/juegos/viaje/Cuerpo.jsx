@@ -1,13 +1,14 @@
 // v67 · Viaje del Rey Mono · un rival del duelo, vivo: su dibujo articulado en un lienzo propio (cuerpo.js). Sin WebGL2 o con «menos movimiento», el dibujo quieto de siempre.
 import * as React from "react";
 import { QUIEN } from "./personajes.js";
-import { LIENZO, crearCuerpo, preparar } from "./cuerpo.js";
+import { LIENZO, crearCuerpo, preparar, ruta } from "./cuerpo.js";
 import "../../../styles/v67-viaje-cuerpo.css";
 
 const sinAnimar = () => matchMedia("(prefers-reduced-motion: reduce)").matches || typeof WebGL2RenderingContext === "undefined";
 /** Los mismos personajes del combate vivo, quietos: recortados de la hoja de ataque. */
-/** Qué dibujo del combate hace de cada pose quieta; Yumimi tiene además uno de celebrar. */
-const guardia = (color, pose) => GUARDIA[pose] || (pose === "triunfo" && QUIEN[color] === "yumimi" ? "a8" : null);
+const suelto = (color, pose) => ruta(`${QUIEN[color]}-${pose === "rie" && QUIEN[color] === "mono" ? "triunfo" : pose}`);
+/** Qué dibujo del combate hace de cada pose quieta. */
+const guardia = (color, pose) => GUARDIA[pose];
 const GUARDIA = { frente: "a1", piensa: "a1", salto: "a2", lanza: "a5" }, fotos = new Map();
 const recorte = (n) => { if (!fotos.has(n)) fotos.set(n, preparar(n).then((d) => { const m = Math.round((Math.max(d.W, d.A) / 1.18) * 0.09), c = document.createElement("canvas"); c.width = d.W - 2 * m; c.height = d.A - 2 * m; c.getContext("2d").drawImage(d.lienzo, -m, -m); return c.toDataURL(); })); return fotos.get(n); };
 const TOPE = 2.4e6; // píxeles del lienzo: en pantallas enormes baja la densidad, no los fotogramas
@@ -40,8 +41,8 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) 
   }, [color, lado, modo === "quieto"]);
   React.useEffect(() => { const m = motor.current; if (m) { m.medir?.(); m.pon(estado, pose, clave); } }, [estado, pose, clave]);
   const [suya, trae] = React.useState(null), quietos = modo === "quieto";
-  React.useEffect(() => { let vale = true; if (quietos && guardia(color, pose)) recorte(`${QUIEN[color]}-${guardia(color, pose)}`).then((u) => vale && trae([pose, u])).catch(() => vale && trae([pose, `./juegos/viaje/personajes/${QUIEN[color]}-${pose}.webp`])); return () => { vale = false; }; }, [quietos, color, pose]);
-  const foto = quietos && guardia(color, pose) ? suya?.[1] : `./juegos/viaje/personajes/${QUIEN[color]}-${pose}.webp`;
+  React.useEffect(() => { let vale = true; if (quietos && guardia(color, pose)) recorte(`${QUIEN[color]}-${guardia(color, pose)}`).then((u) => vale && trae([pose, u])).catch(() => vale && trae([pose, suelto(color, pose)])); return () => { vale = false; }; }, [quietos, color, pose]);
+  const foto = quietos && guardia(color, pose) ? suya?.[1] : suelto(color, pose);
   return (
     <>
       {(modo === "quieto" || modo === "lento") && foto && <div className="vj-cuerpo" key={estado === "herido" || estado === "ko" ? `g${clave}` : "c"} style={{ "--foto": `url(${foto})` }}><img src={foto} alt="" /><i /></div>}

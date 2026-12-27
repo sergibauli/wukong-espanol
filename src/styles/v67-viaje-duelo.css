@@ -51,7 +51,7 @@
 /* Dibujos quietos (sin 3D): la luz de su campo los roza, no los tiñe */
 .vj-duelo__lado .vj-cuerpo i { opacity: .42; } .vj-mundos .es-hielo { filter: brightness(.74) saturate(1.05); } .vj-mundos .es-fuego { filter: brightness(.84); }
 .es-duelo .vj-dado:focus-visible { outline: 0; box-shadow: none; border-radius: 0; } .es-duelo .vj-dado:focus-visible::before { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ff7a12); }
-@media (max-aspect-ratio: 9/10) { .vj-caja em { right: 4%; top: -34%; } }
+@media (max-aspect-ratio: 9/10) { .vj-caja em { right: 2%; top: -62%; } }
 /* v68 · En apaisado cada uno pisa la meseta de su propio mundo (Duelo.jsx la busca con mundos.js: --mx, --my, --mw); en vertical, su roca */
 .vj-mundos .es-fuego, .vj-mundos .es-hielo { background-repeat: no-repeat; background-color: #14061c; }
 @media (min-aspect-ratio: 9/10) {
@@ -82,9 +82,9 @@
 @media (prefers-reduced-motion: reduce) { .vj-elige, .vj-elige *, .vj-placa__orbe { animation: none !important; transition: none !important; } }
 .vj-frente.vj-frente.es-elige .vj-placa.es-izq { z-index: 7; } @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente.es-elige .vj-placa.es-izq { left: auto; right: 1.5%; bottom: calc(min(25vw, 104px) + 226px); scale: .9; transform-origin: right bottom; } }
 /* v68 · La cúpula del escudo y la flor de loto, sobre quien las eligió */
-.vj-poder { position: absolute; z-index: 3; left: 50%; bottom: -24%; height: 150%; aspect-ratio: 1; translate: -50% 0; pointer-events: none; opacity: 0; } .vj-poder.es-ya { animation: vjPoder 1.9s ease-out both; } .vj-poder.es-loto { bottom: 24%; } .vj-poder canvas, .vj-poder img { width: 100%; height: 100%; object-fit: contain; } .vj-poder img { opacity: .9; scale: .7; } .vj-poder.es-loto img { scale: .4; }
-@keyframes vjPoder { 0% { opacity: 0; } 8%, 72% { opacity: 1; } 100% { opacity: 0; } } @media (prefers-reduced-motion: reduce) { .vj-poder.vj-poder { animation: none; opacity: 1; } }
+.vj-poder { position: absolute; z-index: 3; left: 50%; bottom: -19%; height: 156%; aspect-ratio: 1; translate: -50% 0; pointer-events: none; } .vj-poder canvas { display: block; width: 100%; height: 100%; } .vj-poder.es-fuego.es-escudo canvas { scale: -1 1; } /* el golpe le llega por la derecha */
+.vj-poder.es-hielo.es-escudo canvas { scale: 1 -1; filter: hue-rotate(158deg) saturate(1.5) brightness(1.1); } .vj-poder.es-loto { bottom: 54%; height: 104%; }
 .vj-bola__hueco { position: relative; } .vj-bola__hueco::after { content: ""; position: absolute; inset: 1%; border-radius: 50%; border: 2px solid #ffe08a; box-shadow: 0 0 14px rgba(255, 200, 90, .8), inset 0 0 10px rgba(255, 200, 90, .5); opacity: 0; scale: .9; transition: opacity .2s, scale .25s; } .vj-bola:focus-visible .vj-bola__hueco::after, .vj-bola:hover:not(:disabled) .vj-bola__hueco::after, .vj-bola.es-si .vj-bola__hueco::after { opacity: 1; scale: 1; } .vj-bola:focus-visible b { text-decoration: none; }
 .vj-frente .vj-caja i { position: relative; top: 7px; } .vj-frente .vj-caja { bottom: calc(1.5% + 6px); }
 @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente.es-elige .vj-duelo__lado.es-izq { bottom: 28.5%; } .vj-bola { padding-inline: 4px; } }
-@media (min-aspect-ratio: 9/10) { .es-der .vj-poder.es-loto { z-index: -1; bottom: -4%; } } /* arriba está su placa: el loto se abre detrás de su cabeza */
+@media (min-aspect-ratio: 9/10) { .es-der .vj-poder.es-loto { z-index: -1; bottom: 24%; } } /* arriba está su placa: el loto se abre detrás de su cabeza */

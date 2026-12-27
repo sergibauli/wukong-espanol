@@ -3,3 +3,5 @@
 .vj-duelo__lado.es-gana .vj-cuerpo.es-vivo, .vj-duelo__lado.es-pierde .vj-cuerpo.es-vivo, .vj-duelo__lado.es-herido .vj-cuerpo.es-vivo, .vj-duelo__lado.es-ko .vj-cuerpo.es-vivo, .vj-duelo__lado.es-ataca .vj-cuerpo.es-vivo { filter: none; animation: none; }
 .vj-cuerpo.es-vivo canvas { position: absolute; display: block; max-width: none; }
 .vj-duelo__lado:has(.es-vivo) .vj-duelo__risco::before { opacity: 0; } /* la sombra la pinta el lienzo, y se encoge al saltar */
+/* Vencido, en la versión quieta: el dibujo ya está sentado, así que solo se apaga un poco */
+.vj-duelo__lado.es-ko .vj-cuerpo:not(.es-vivo) { animation: vjHerido .62s linear both, vjAbatido .6s .75s ease-in forwards; } @keyframes vjAbatido { to { transform: none; filter: saturate(.6) brightness(.8); } }

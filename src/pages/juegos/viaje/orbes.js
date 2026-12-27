@@ -19,7 +19,6 @@ vec4 loto(vec2 p){ vec4 o = vec4(0.); p.y += .30; p *= .80; for (float j = 0.; j
   float co = exp(-dot((p - vec2(0., .10)) * vec2(1.5, 3.4), (p - vec2(0., .10)) * vec2(1.5, 3.4)) * 9.); o.rgb = mix(o.rgb, vec3(1., .86, .32), co * .8); o.a = max(o.a, co); return o; }
 void main(){
   vec2 p = (gl_FragCoord.xy - centro) / radio; float r = length(p); vec3 tono = tipo > 2.5 && tipo < 3.5 ? vec3(1., .48, .72) : tipo > 1.5 ? mix(vec3(1., .74, .24), vec3(.45, .92, 1.), k) : mix(vec3(1., .42, .08), vec3(.20, .58, 1.), k);
-  if (tipo > 4.5) { abreL = viva; vec4 f = loto(p); float lejos = smoothstep(1.42, .9, r), ha = exp(-r * r * 3.2) * .55 * lejos, cae = exp(-p.x * p.x * (5. + 3. * vn(vec3(p.x * 9., t, 2.)))) * smoothstep(.1, -.5, p.y) * smoothstep(-1.42, -.7, p.y) * .42; vec2 g = p * 6. + vec2(0., t * 1.3), id = floor(g), fr = fract(g) - .5; float mota = exp(-dot(fr, fr) * 70.) * step(.72, az(id)) * lejos; vec3 c = (vec3(1., .52, .74) * ha + vec3(1., .80, .72) * cae + vec3(1., .9, .7) * mota) * viva; gl_FragColor = vec4(f.rgb * f.a + c * (1. - f.a), max(f.a, max(c.r, c.g) * .5)); return; } // la flor suelta, que se abre con viva y deja caer su luz
   float w = r - 1., halo = exp(-max(w, 0.) * 7.) * (.26 + .20 * viva) * smoothstep(1.42, 1., r), n0 = fb(vec3(normalize(p + 1e-4) * 2.2, t * .8 + r)); vec4 sal = vec4(tono * halo * (.5 + n0), halo * .25);
   if (tipo < 1.5) { float leng = smoothstep(1.34 - .10 * viva, 1., r + n0 * .34 - .16) * smoothstep(.97, 1.0, r); sal += vec4(tinta(leng * .75), .5) * leng * .45 * viva; }
   if (r < 1.) {
@@ -35,7 +34,7 @@ void main(){
     vec2 a = p - vec2(-.34, .50); a = g2(.62) * a; float br = smoothstep(1., .55, length(a * vec2(2.5, 5.2))) * .72; vec2 b = p - vec2(-.02, .74); c += vec3(1.) * (br + smoothstep(1., .3, length(b * vec2(9., 15.))) * .5); c += tono * smoothstep(.62, .95, length(p + vec2(.10, -.16))) * smoothstep(0., -.7, p.y + p.x * .3) * .55; // brillos: ventana arriba y luz recogida abajo
     float bo = smoothstep(1., 1. - 2.2 / radio, r); vec4 g = vec4(min(c, 1.), tipo > 3.5 ? .10 : .94); if (tipo > 3.5) g.rgb = min(c * .8, 1.) + vec3(.02, .03, .04); sal = mix(sal, g, bo); }
   gl_FragColor = vec4(min(sal.rgb, 1.), clamp(max(sal.a, max(sal.r, max(sal.g, sal.b)) * .55), 0., 1.)); }`;
-/** Pinta esferas en `lienzo`. `pintar(lista, t)`, con lista de { x, y, r (px CSS, y hacia abajo), tipo (0–3; 4, la cúpula transparente del escudo; 5, la flor de loto suelta), k (0 fuego, 1 hielo), viva (0–1) }. Lanza un error si no hay WebGL. */
+/** Pinta esferas en `lienzo`. `pintar(lista, t)`, con lista de { x, y, r (px CSS, y hacia abajo), tipo (0–3; 4, la cúpula transparente del escudo), k (0 fuego, 1 hielo), viva (0–1) }. Lanza un error si no hay WebGL. */
 export class Orbes {
   constructor(lienzo) {
     this.c = lienzo; const gl = (this.gl = lienzo.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: !!lienzo.dataset.guarda })); if (!gl) throw new Error("sin WebGL"); const P = (this.P = gl.createProgram());
