@@ -15,6 +15,7 @@ import { FICHAS, HEROES, QUIEN, imagen, cara, otroHeroe } from "./personajes.js"
 import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { CHOQUE } from "./Ataque.jsx";
 import { DueloEscena, DueloFrente, RONDAS } from "./Duelo.jsx";
+import { piensa, posibles, tactica } from "./Elige.jsx";
 import { Cinematica, hayCine, prepararCines, soltarCines } from "./Cinematica.jsx";
 import { decirChino, FRASES, golpeDado, prepararFrases, voz as hablar } from "./voces.js";
 import { Plana } from "./plana.js";
@@ -34,7 +35,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const [grupos, setGrupos] = React.useState(null);
   const [lista, setLista] = React.useState(montanaLista), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false), [detalle, setDetalle] = React.useState(false), [mirando, setMirando] = React.useState(false), mirada = React.useRef(null);
   const [, setTick] = React.useState(0), pintar = React.useCallback(() => setTick((t) => t + 1), []);
-  const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null), tocable = React.useRef(0);
+  const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null), escoge = React.useRef(null), tocable = React.useRef(0);
   const lienzo = React.useRef(null), cielo = React.useRef(null), zona = React.useRef(null), panel = React.useRef(null), via = React.useRef(null), cuenta = React.useRef(null), dado = React.useRef(null), cifra = React.useRef(null);
 
   // Preguntas: la unidad (o las unidades elegidas) y su banco «plus»
@@ -229,16 +230,21 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     if (!visto && casilla) { e.casilla("reto", i); await esperar(650, id); }
     for (const x of dos) if (x.lleva) { x.lleva = false; e.colgar(); }
     e.arena(true); if (visto) { pone({ fase: "entra" }); await esperar(450, id); } else { son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 500); pone({ fase: "cartel" }); await esperar(2300, id); }
-    const vida = [RONDAS, RONDAS]; let val, g, p;
+    const vida = [RONDAS, RONDAS], usadas = [new Set(), new Set()]; let val, g, p, orbes, efecto;
     for (let ronda = 1, tanda = 0; ; tanda++) { // `tanda` cuenta también los empates
-      e.campo?.ventaja?.(vida[0] - vida[1]); const va = (o) => pone({ ronda, tanda, vida: [...vida], ...o }); val = []; e.limpiarArena();
+      e.campo?.ventaja?.(vida[0] - vida[1]); const va = (o) => pone({ ronda, tanda, vida: [...vida], ...o }); val = []; orbes = []; e.limpiarArena();
       if (tanda) { son.dado("tambor", 1); va({ fase: "ronda" }); await esperar(1000, id); }
-      for (const k of [0, 1]) { va({ fase: "tira", turno: k, val: [...val] }); val[k] = await tirarDuelo(id, dos[k], k); va({ fase: "sale", turno: k, val: [...val] }); await esperar(tanda ? 550 : 700, id); }
+      for (const k of tanda % 2 ? [1, 0] : [0, 1]) { // se turnan para tirar primero: quien va después elige sabiendo lo que ha salido
+        const lista = posibles(vida[k], RONDAS, usadas[k]), j = dos[k]; let bola;
+        if (j.cpu) { va({ fase: "elige", turno: k, val: [...val], orbes: [...orbes] }); await esperar(700, id); bola = piensa(lista, vida[k], vida[1 - k], val[1 - k]); }
+        else { son.dado("punto", 2); bola = await new Promise((ok) => { escoge.current = ok; va({ fase: "elige", turno: k, val: [...val], orbes: [...orbes], lista }); }); escoge.current = null; sigue(id); }
+        orbes[k] = bola; if (bola === "escudo" || bola === "loto") usadas[k].add(bola); son.playSpell?.(); navigator.vibrate?.(20);
+        va({ fase: "tira", turno: k, val: [...val], orbes: [...orbes] }); val[k] = await tirarDuelo(id, dos[k], k); va({ fase: "sale", turno: k, val: [...val], orbes: [...orbes] }); await esperar(tanda ? 550 : 700, id); }
       // Con los dos dados fuera chocan fuego y hielo: quien ha sacado más arrolla al otro y le quita un tercio de la vida
-      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; va({ fase: "choque", val }); avivar(1); e.enfrentar(); e.campo?.luchar(k, (n) => { son.dado(n ? "choca" : "tambor", n); e.sacudir?.(0.1 + n * 0.04, 380); navigator.vibrate?.(40 + n * 25); }); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE, id);
-      son.dado("tambor", 3); son.dado("choca"); e.campo?.romper(k); navigator.vibrate?.([140, 50, 60]);
-      if (k == null) { va({ fase: "empate", val }); avivar(0); await esperar(1300, id); continue; }
-      g = dos[k]; p = dos[1 - k]; vida[1 - k]--; va({ fase: "golpe", ganador: g.id, val, ko: !vida[1 - k] }); son.voz(p.color, "golpe"); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[1 - k] ? 2100 : 2000, id); avivar(0);
+      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; efecto = k == null ? null : tactica(orbes[k], orbes[1 - k]); va({ fase: "choque", val, orbes }); avivar(1); e.enfrentar(); e.campo?.luchar(k, (n) => { son.dado(n ? "choca" : "tambor", n); e.sacudir?.(0.1 + n * 0.04, 380); navigator.vibrate?.(40 + n * 25); }); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE, id);
+      son.dado("tambor", 3); son.dado("choca"); e.campo?.romper(efecto?.quita ? k : null); navigator.vibrate?.([140, 50, 60]);
+      if (k == null) { va({ fase: "empate", val, orbes }); avivar(0); await esperar(1300, id); continue; }
+      g = dos[k]; p = dos[1 - k]; const quita = (efecto.quita = Math.min(vida[1 - k], efecto.quita)); vida[1 - k] -= quita; vida[k] = Math.min(RONDAS, vida[k] + efecto.cura); va({ fase: "golpe", ganador: g.id, val, orbes, efecto, ko: !vida[1 - k] }); if (quita) son.voz(p.color, "golpe"); else son.playSpell?.(); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[1 - k] ? 2100 : 2000, id); avivar(0);
       if (!vida[1 - k]) break; ronda++;
     }
     e.premiar(dos.indexOf(g)); son.dado("ruge"); const a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
@@ -491,7 +497,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         {s?.dado === "espera" && <button type="button" className="vj-dado" ref={plana ? null : dado} autoFocus aria-label="Tirar el dado · 掷骰子" {...dadoToques}>{plana && <Dice5Icon size={64} aria-hidden="true" />}</button>}
         {s?.dado === "espera" && !s.duelo && (s.tiros || 0) < 2 && <p className="vj-tocadado"><PointerIcon size={24} aria-hidden="true" /><span>Toca el dado<small lang="zh-CN">点一下骰子</small></span></p>}
         {s && !plana && lista && !s.duelo && <button type="button" className="vj-ver" onClick={verMontana} aria-pressed={mirando} aria-label="Ver la montaña entera · 看全景" title="Ver la montaña · 看全景"><MountainIcon size={24} aria-hidden="true" /></button>}
-        {s?.duelo && <DueloFrente d={s.duelo} />}
+        {s?.duelo && <DueloFrente d={s.duelo} alElegir={(b) => escoge.current?.(b)} />}
         {s?.cine && <Cinematica key={s.cine.n} c={s.cine} />}
         {s?.aviso && (
           <div className={`vj-aviso es-${s.aviso.tono || "oro"}`} key={s.aviso.k} aria-hidden="true">

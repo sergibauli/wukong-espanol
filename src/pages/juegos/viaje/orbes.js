@@ -1,0 +1,48 @@
+// v68 · Las bolas del duelo: esferas de cristal con el poder vivo por dentro (llama, tormenta, escudo o flor de loto). Un solo lienzo WebGL las dibuja en fila (Elige.jsx).
+// Las mismas, quietas, están en public/juegos/viaje/orbe-*.webp para cuando no hay WebGL y para los marcadores.
+export const ORBES = ["ataque", "tormenta", "escudo", "loto"];
+const FRAG = /* glsl */ `precision highp float; uniform vec2 centro; uniform float radio, t, k, tipo, viva;
+float az(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float az3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.); return mix(mix(mix(az3(i), az3(i + e.yxx), f.x), mix(az3(i + e.xyx), az3(i + e.yyx), f.x), f.y), mix(mix(az3(i + e.xxy), az3(i + e.yxy), f.x), mix(az3(i + e.xyy), az3(i + 1.), f.x), f.y), f.z); }
+float fb(vec3 p){ return vn(p) * .55 + vn(p * 2.1 + 5.) * .28 + vn(p * 4.3 + 9.) * .17; }
+mat2 g2(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+vec3 calor(float x){ return mix(mix(mix(vec3(.16, .005, .0), vec3(.95, .16, .01), smoothstep(0., .4, x)), vec3(1., .62, .10), smoothstep(.35, .7, x)), vec3(1., .96, .74), smoothstep(.7, 1., x)); }
+vec3 frio(float x){ return mix(mix(mix(vec3(.0, .02, .20), vec3(.03, .30, .92), smoothstep(0., .4, x)), vec3(.35, .78, 1.), smoothstep(.35, .7, x)), vec3(.94, 1., 1.), smoothstep(.7, 1., x)); }
+vec3 tinta(float x){ return k > .5 ? frio(x) : calor(x); }
+float adarga(vec2 p){ p.y += .06; float w = p.y > 0. ? .60 : .60 * pow(max(0., 1. - pow(-p.y / .80, 1.9)), .62); return max(abs(p.x) / max(w, .001), max((p.y - .06 * cos(p.x * 5.2)) / .56, -p.y / .80)); } // la silueta de un escudo
+float hex(vec2 p){ p = abs(p); return max(p.x * .866 + p.y * .5, p.y); }
+float panal(vec2 p){ vec2 s = vec2(1., 1.7320508), a = mod(p, s) - s * .5, b = mod(p + s * .5, s) - s * .5; vec2 h = dot(a, a) < dot(b, b) ? a : b; h = abs(h); return max(h.x, h.x * .5 + h.y * .8660254) * 2.; }
+// pétalos de loto: capas en corona, cada una más abierta
+vec4 loto(vec2 p){ vec4 o = vec4(0.); p.y += .30; p *= .80; for (float j = 0.; j < 3.; j++) { float n = 3. - j, ab = 1.12 - j * .33, la = .74 - j * .10; for (float i = 0.; i < 7.; i++) { float q = (i < 1. ? -3. : i < 2. ? 3. : i < 3. ? -2. : i < 4. ? 2. : i < 5. ? -1. : i < 6. ? 1. : 0.); if (abs(q) > n) continue; float an = q / max(n, 1.) * ab + .03 * sin(t * 1.6 + q + j); vec2 r = g2(-an) * p; float y = r.y / (la * (1. - .10 * abs(q) / n)), w = .185 * pow(max(0., sin(3.1416 * pow(clamp(y, 0., 1.), .72))), .8) * (1. - .35 * y); float d = abs(r.x) - w; if (y < 0. || y > 1.) continue; float al = smoothstep(.016, -.016, d); vec3 c = mix(vec3(1., .90, .97), vec3(1., .26, .55), smoothstep(.25, 1., y)) * (.62 + .30 * j / 2. + .2 * smoothstep(w, .0, abs(r.x))); c += vec3(1., .8, .9) * smoothstep(.018, .0, abs(d + .012)) * .55 - .16 * exp(-abs(r.x) * 70.) * smoothstep(1., .3, y); o = vec4(mix(o.rgb, c, al), max(o.a, al)); } } 
+  float co = exp(-dot((p - vec2(0., .10)) * vec2(1.5, 3.4), (p - vec2(0., .10)) * vec2(1.5, 3.4)) * 9.); o.rgb = mix(o.rgb, vec3(1., .86, .32), co * .8); o.a = max(o.a, co); return o; }
+void main(){
+  vec2 p = (gl_FragCoord.xy - centro) / radio; float r = length(p); vec3 tono = tipo > 2.5 ? vec3(1., .48, .72) : tipo > 1.5 ? mix(vec3(1., .74, .24), vec3(.45, .92, 1.), k) : mix(vec3(1., .42, .08), vec3(.20, .58, 1.), k);
+  float w = r - 1., halo = exp(-max(w, 0.) * 7.) * (.26 + .20 * viva) * smoothstep(1.42, 1., r), n0 = fb(vec3(normalize(p + 1e-4) * 2.2, t * .8 + r)); vec4 sal = vec4(tono * halo * (.5 + n0), halo * .25);
+  if (tipo < 1.5) { float leng = smoothstep(1.34 - .10 * viva, 1., r + n0 * .34 - .16) * smoothstep(.97, 1.0, r); sal += vec4(tinta(leng * .75), .5) * leng * .45 * viva; }
+  if (r < 1.) {
+    float z = sqrt(1. - r * r); vec3 N = vec3(p, z), rd = normalize(refract(vec3(0., 0., -1.), N, .80)), q = N; vec3 c = vec3(0.); float tr = 1.;
+    if (tipo < 1.5) for (int i = 0; i < 14; i++) { q += rd * .125; float rr = length(q); if (rr > 1.) break; vec3 s = q; float to = tipo < .5 ? 0. : 1.; s.xz = g2(t * (.35 + to * .9) + rr * (1. + to * 3.5)) * s.xz; if (to > .5) s.xy = g2(rr * 2.2 - t * .8) * s.xy;
+        float v = fb(s * 2.3 + vec3(0., -t * (1.3 - to * .9), t * .2)), ri = 1. - abs(2. * fb(s * 2.9 + v * 2. + vec3(0., -t * .7, 3.)) - 1.), de = smoothstep(.42, .75, v + (1. - rr) * .30 - .06); float ca = de * .55 + pow(ri, 6.) * .75 * (1. - .3 * rr) + exp(-rr * rr * 9.) * .34; if (to > .5) ca = de * .16 + pow(ri, 12.) * .34 + exp(-rr * rr * 30.) * .55;
+        c += tinta(clamp(ca, 0., 1.)) * ca * tr * .46; tr *= 1. - de * .16; }
+    if (tipo > .5 && tipo < 1.5) for (float i = 0.; i < 5.; i++) { float e = floor(t * (2.6 + i * .7) + i * .4), vi = pow(1. - fract(t * (2.6 + i * .7) + i * .4), 1.5), an = az(vec2(e, i)) * 6.283; vec2 a = g2(an) * p; float x = clamp(a.x, 0., 1.), y = a.y + ((vn(vec3(x * 7., e, i)) - .5) * .5 + (vn(vec3(x * 21., e, i + 4.)) - .5) * .13) * smoothstep(0., .2, x); if (a.x > 0.) c += (tono * exp(-abs(y) * 26.) * .8 + vec3(1.) * smoothstep(.034, .0, abs(y))) * vi * smoothstep(1., .8, a.x); }
+    if (tipo > 1.5 && tipo < 2.5) { vec3 s = N; s.xz = g2(t * .30) * s.xz; for (float j = 0.; j < 2.; j++) { vec3 m = j < 1. ? vec3(N.xy, -N.z) : N; m.xz = g2(t * .30) * m.xz; vec2 uv = vec2(atan(m.x, m.z) * 2.86479, asin(clamp(m.y, -1., 1.)) * 3.2); float h = panal(uv * 1.35), linea = smoothstep(.88, .97, h) , id = az(floor(uv * .7)); float onda = exp(-pow(fract(t * .45) * 2.8 - 1.2 - m.y, 2.) * 14.); c += tono * (linea * (.22 + .62 * j) + .05 + .15 * j * onda) + vec3(1.) * linea * onda * .8 * j; } vec2 ch = g2(sin(t * .7) * .07) * p * vec2(1.12, 1.); float nuc = adarga(ch), den = adarga(ch * 1.34); c += tono * smoothstep(1.02, .96, nuc) * (.50 + .30 * ch.y + .25 * step(0., ch.x)) + vec3(1., .98, .90) * smoothstep(.06, .0, abs(nuc - .96)) * .95 + tono * exp(-r * r * 5.) * .5; c += mix(tono, vec3(1.), .5) * (smoothstep(.05, .0, abs(den - .96)) * .55 + smoothstep(.016, .0, abs(ch.x)) * step(den, .96) * .5); }
+    if (tipo > 2.5) { float v = fb(vec3(p * 2.2, t * .25)); c += mix(vec3(.16, .02, .16), vec3(.72, .16, .46), v * (1. - r * .4)) * .8 + vec3(1., .72, .5) * exp(-dot(p + vec2(0., .1), p + vec2(0., .1)) * 5.) * .55; vec4 f = loto(p * 1.12); c = mix(c, f.rgb, f.a); vec2 g = p * 7. + vec2(0., -t * .7), id = floor(g); vec2 fr = fract(g) - .5; c += vec3(1., .88, .6) * exp(-dot(fr, fr) * 60.) * step(.80, az(id)) * (.5 + .5 * sin(t * 4. + az(id + 3.) * 20.)); }
+    float fre = pow(1. - z, 2.4); c = c * (1. - .35 * fre) + tono * fre * .95 + vec3(1.) * pow(1. - z, 7.) * .55; // el cristal
+    vec2 a = p - vec2(-.34, .50); a = g2(.62) * a; float br = smoothstep(1., .55, length(a * vec2(2.5, 5.2))) * .72; vec2 b = p - vec2(-.02, .74); c += vec3(1.) * (br + smoothstep(1., .3, length(b * vec2(9., 15.))) * .5); c += tono * smoothstep(.62, .95, length(p + vec2(.10, -.16))) * smoothstep(0., -.7, p.y + p.x * .3) * .55; // brillos: ventana arriba y luz recogida abajo
+    float bo = smoothstep(1., 1. - 2.2 / radio, r); vec4 g = vec4(min(c, 1.), .94); sal = mix(sal, g, bo); }
+  gl_FragColor = vec4(min(sal.rgb, 1.), clamp(max(sal.a, max(sal.r, max(sal.g, sal.b)) * .55), 0., 1.)); }`;
+/** Pinta esferas en `lienzo`. `pintar(lista, t)`, con lista de { x, y, r (px CSS, y hacia abajo), tipo (0–3), k (0 fuego, 1 hielo), viva (0–1) }. Lanza un error si no hay WebGL. */
+export class Orbes {
+  constructor(lienzo) {
+    this.c = lienzo; const gl = (this.gl = lienzo.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: !!lienzo.dataset.guarda })); if (!gl) throw new Error("sin WebGL"); const P = (this.P = gl.createProgram());
+    for (const [t, s] of [[gl.VERTEX_SHADER, "attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }"], [gl.FRAGMENT_SHADER, FRAG]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(P, o); }
+    gl.linkProgram(P); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, "a"); const l = gl.getAttribLocation(P, "a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.enable(gl.SCISSOR_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.u = Object.fromEntries(["centro", "radio", "t", "k", "tipo", "viva"].map((n) => [n, gl.getUniformLocation(P, n)]));
+  }
+  pintar(lista, t) {
+    const { gl, c, u } = this, e = Math.min(2, window.devicePixelRatio || 1), W = Math.round(c.clientWidth * e), H = Math.round(c.clientHeight * e); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } gl.viewport(0, 0, W, H); gl.scissor(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    for (const o of lista) { const x = o.x * e, y = H - o.y * e, r = o.r * e, m = r * 1.45; gl.scissor(Math.floor(x - m), Math.floor(y - m), Math.ceil(m * 2), Math.ceil(m * 2)); gl.uniform2f(u.centro, x, y); gl.uniform1f(u.radio, r); gl.uniform1f(u.t, t + o.tipo * 3); gl.uniform1f(u.k, o.k); gl.uniform1f(u.tipo, o.tipo); gl.uniform1f(u.viva, o.viva ?? 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  }
+  soltar() { this.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
+}

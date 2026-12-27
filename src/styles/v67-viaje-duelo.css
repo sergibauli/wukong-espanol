@@ -3,14 +3,11 @@
 .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 63%; bottom: 5%; left: 20%; z-index: 1; }
 .vj-frente.vj-frente .vj-duelo__lado.es-tira { scale: .84; left: 87%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-tira { left: 12%; }
 .vj-frente.vj-frente .vj-duelo__num { left: 40%; top: 50%; } .vj-frente.vj-frente .vj-duelo__num.es-der { left: 57%; top: 13%; }
-.vj-duelo .vj-duelo__gloria.vj-duelo__gloria { inset: 0; left: 0; right: 0; top: 0; bottom: 0; width: 100%; height: 100%; translate: none; object-fit: contain; object-position: 0 100%; -webkit-mask: linear-gradient(90deg, #000 24%, transparent 40%); mask: linear-gradient(90deg, #000 24%, transparent 40%); }
-.vj-duelo .vj-duelo__gloria.vj-duelo__gloria.es-der { object-position: 100% 0; -webkit-mask: linear-gradient(270deg, #000 24%, transparent 40%); mask: linear-gradient(270deg, #000 24%, transparent 40%); }
 @media (max-aspect-ratio: 9/10) {
   .vj-frente.vj-frente .vj-duelo__lado { width: 54vw; height: 27%; bottom: 51%; left: 73%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { width: 62vw; height: 34%; bottom: 9%; left: 30%; }
   .vj-frente.vj-frente .vj-duelo__lado.es-tira { scale: .8; left: 83%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-tira { left: 21%; }
   .vj-frente .vj-placa { top: 61.5%; } .vj-frente .vj-placa.es-der { top: 1.4%; }
   .vj-frente.vj-frente .vj-duelo__num { left: 77%; top: 71.5%; } .vj-frente.vj-frente .vj-duelo__num.es-der { left: 25%; top: 14%; }
-  .vj-duelo .vj-duelo__gloria.vj-duelo__gloria { -webkit-mask: linear-gradient(0deg, #000 42%, transparent 60%); mask: linear-gradient(0deg, #000 42%, transparent 60%); } .vj-duelo .vj-duelo__gloria.vj-duelo__gloria.es-der { -webkit-mask: linear-gradient(180deg, #000 42%, transparent 60%); mask: linear-gradient(180deg, #000 42%, transparent 60%); }
 }
 @media (orientation: landscape) and (max-height: 520px) { .vj-frente.vj-frente .vj-duelo__lado { height: 46%; bottom: 31%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 60%; bottom: 7%; } }
 /* La roca que pisan: la meseta de su escenario (scratch/plat.py), y la misma helada para el rival */
@@ -43,9 +40,6 @@
 @media (prefers-reduced-motion: reduce) { .vj-caja em { animation: none; rotate: 9deg; } }
 /* Sin 3D: los dos mundos en foto y la grieta pintada encima (CampoPlano) */
 .vj-mundos, .vj-mundos > *, .vj-mundos__noche { position: absolute; inset: 0; width: 100%; height: 100%; } .vj-mundos canvas { mix-blend-mode: screen; } .vj-vs .vj-mundos { pointer-events: none; mix-blend-mode: screen; } .vj-mundos__noche { background: linear-gradient(200deg, #0b0a3a, #1a0503); }
-.vj-mundos .es-fuego { background: url(/juegos/viaje/mundo-fuego.webp) 100% 100% / auto 128% no-repeat; transform: scaleX(-1); } .vj-mundos .es-hielo { background: none; } .vj-mundos .es-hielo::before { content: ""; position: absolute; inset: 0; transform: scaleX(-1); background: url(/juegos/viaje/mundo-hielo.webp) 0 0 / auto 122% no-repeat; }
-@media (min-aspect-ratio: 13/10) { .vj-mundos .es-fuego { background-size: 100% auto; background-position: 0 88%; } .vj-mundos .es-hielo::before { background-size: 100% auto; background-position: 0 24%; } }
-@media (max-aspect-ratio: 9/10) { .vj-mundos .es-fuego { background-size: auto 92%; background-position: 100% 100%; } .vj-mundos .es-hielo::before { background-size: auto 78%; } }
 .es-plana.es-duelo .vj-dado, .es-duelo .es-plana .vj-dado, .es-duelo.es-plana .vj-dado { left: 47%; top: 66%; width: clamp(104px, 25vmin, 170px); height: auto; aspect-ratio: 1; background: url(/juegos/viaje/dado-rojo.webp) center / contain no-repeat; box-shadow: none; border: 0; outline: 0; border-radius: 0; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .6)) drop-shadow(0 0 18px rgba(255, 190, 70, .8)); } .es-duelo .es-plana .vj-dado svg, .es-plana.es-duelo .vj-dado svg { display: none; }
 @media (max-aspect-ratio: 9/10) { .es-plana.es-duelo .vj-dado, .es-duelo .es-plana .vj-dado { left: 76%; top: 76%; } }
 /* El tramo de vida perdido solo destella al recibir el golpe, no cada vez que se pinta el marcador */
@@ -58,3 +52,32 @@
 .vj-duelo__lado .vj-cuerpo i { opacity: .42; } .vj-mundos .es-hielo { filter: brightness(.74) saturate(1.05); } .vj-mundos .es-fuego { filter: brightness(.84); }
 .es-duelo .vj-dado:focus-visible { outline: 0; box-shadow: none; border-radius: 0; } .es-duelo .vj-dado:focus-visible::before { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ff7a12); }
 @media (max-aspect-ratio: 9/10) { .vj-caja em { right: 4%; top: -34%; } }
+/* v68 · En apaisado cada uno pisa la meseta de su propio mundo (Duelo.jsx la busca con mundos.js: --mx, --my, --mw); en vertical, su roca */
+.vj-mundos .es-fuego, .vj-mundos .es-hielo { background-repeat: no-repeat; background-color: #14061c; }
+@media (min-aspect-ratio: 9/10) {
+  .vj-frente.vj-frente .vj-duelo__lado.vj-duelo__lado, .vj-frente.vj-frente .vj-duelo__lado.vj-duelo__lado.es-tira { left: var(--mx); bottom: calc(100% - var(--my)); width: calc(var(--mw) * .92); height: calc(var(--mw) * .82); scale: 1; translate: calc(-50% + var(--cede, 0) * 1vw) 9%; }
+  .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der, .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-tira { width: calc(var(--mw) * .8); height: calc(var(--mw) * .7); }
+  .vj-frente.vj-frente .vj-duelo__lado .vj-duelo__risco { width: 74%; bottom: 3%; aspect-ratio: 6; background: radial-gradient(closest-side, rgba(0, 0, 0, .62), rgba(0, 0, 0, .3) 55%, transparent); } .vj-frente .vj-duelo__risco::before { display: none; }
+  .vj-frente.es-sale .vj-duelo__num { left: 55.5%; top: 71%; } .vj-frente.es-sale .vj-duelo__num.es-der { left: 47%; top: 56%; }
+  .vj-frente.es-choque .vj-duelo__num, .vj-frente.es-golpe .vj-duelo__num, .vj-frente.es-empate .vj-duelo__num { left: 54.5%; top: 63%; } .vj-frente.es-choque .vj-duelo__num.es-der, .vj-frente.es-golpe .vj-duelo__num.es-der, .vj-frente.es-empate .vj-duelo__num.es-der { left: 50%; top: 26%; }
+}
+@media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 27%; bottom: 21%; } }
+@media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-placa.es-der { left: auto; right: 1.5%; } }
+/* v68 · Elegir bola (Elige.jsx): esferas de cristal que flotan al pie de la escena, sin caja; solo la que se toca se enciende */
+.vj-elige { --b: clamp(84px, 17vmin, 148px); --tono: 255, 150, 50; position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; gap: 2px; padding: 46px 10px max(10px, env(safe-area-inset-bottom)); pointer-events: auto; background: linear-gradient(transparent, rgba(16, 4, 12, .62) 34%, rgba(12, 3, 14, .9)); animation: vjEligeSube .4s cubic-bezier(.2, .9, .25, 1) both; } .vj-elige.es-hielo { --tono: 90, 180, 255; }
+@keyframes vjEligeSube { from { opacity: 0; transform: translateY(40px); } }
+.vj-elige canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vj-frente .vj-elige__lema { position: static; display: flex; align-items: baseline; gap: 12px; } .vj-elige__lema b { font: italic 900 clamp(22px, 3.6vmin, 32px)/1.2 "Source Serif 4", Georgia, serif; background: linear-gradient(#fffbe0 12%, #ffe48a 40%, #ffb93a 60%, #ffe07c 78%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 3px #2a0602); } .vj-elige__lema span { font-size: 15px; color: #ffe9b8; }
+.vj-elige__fila { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 176px)); justify-content: center; width: 100%; }
+.vj-bola { display: grid; justify-items: center; align-content: start; gap: 1px; min-width: 0; padding: 0 2px 4px; border: 0; background: none; color: #fff8e6; cursor: pointer; font-family: "Plus Jakarta Sans", sans-serif; touch-action: manipulation; transition: opacity .3s, transform .3s cubic-bezier(.2, .8, .2, 1.3); }
+.vj-bola__hueco { display: block; width: var(--b); max-width: 100%; aspect-ratio: 1; } .vj-bola__hueco img { width: 100%; height: 100%; object-fit: contain; }
+.vj-bola b { font-size: clamp(14px, 2.1vmin, 18px); line-height: 1.2; font-weight: 800; text-shadow: 0 1px 4px #000; } .vj-bola > i { font-style: normal; font-size: 14px; line-height: 1.3; color: #ffdf9c; } .vj-bola__hace { display: grid; font-size: 13.5px; line-height: 1.3; font-weight: 600; color: #fff; text-wrap: balance; } .vj-bola__hace small { font-size: 13px; font-weight: 500; color: #e9d9ef; }
+.vj-bola:hover:not(:disabled), .vj-bola:focus-visible { transform: translateY(-5px); outline: 0; } .vj-bola:focus-visible b { text-decoration: underline 2px; text-underline-offset: 4px; } .vj-bola:active:not(:disabled) { transform: scale(.95); }
+.vj-elige.es-elegida .vj-bola:not(.es-si) { opacity: .18; } .vj-elige.es-elegida .vj-bola.es-si { transform: translateY(-14px) scale(1.08); } .vj-elige.es-elegida { animation: vjEligeBaja .5s .05s cubic-bezier(.5, 0, .8, .4) forwards; } @keyframes vjEligeBaja { 60% { opacity: 1; } to { opacity: 0; transform: translateY(-30px); } }
+.vj-frente.es-elige .vj-placa.es-izq { opacity: 1; } @media (max-aspect-ratio: 9/10) { .vj-elige { --b: min(25vw, 104px); padding-inline: 4px; } .vj-elige__fila { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+@media (min-aspect-ratio: 9/10) { .vj-elige { left: 0; padding-left: clamp(200px, 29vw, 350px); } } @media (orientation: landscape) and (max-height: 520px) { .vj-elige { --b: 84px; padding: 30px 8px 6px 220px; } .vj-elige__lema b { font-size: 20px; } .vj-bola__hace small { display: none; } }
+/* La bola que ha elegido cada uno, en su marcador */
+.vj-frente .vj-placa__orbe { position: absolute; z-index: 1; width: 25%; right: -15%; top: -34%; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); animation: vjOrbeCae .5s cubic-bezier(.2, .9, .25, 1.4) both; } .vj-frente .vj-placa.es-der .vj-placa__orbe { right: auto; left: -9%; top: 58%; } @keyframes vjOrbeCae { from { opacity: 0; transform: scale(2.4); } }
+.vj-placa__vida i.es-cura::after { background: linear-gradient(#fff, #ff9ccb); box-shadow: 0 0 18px #ff86c0; animation: vjCura 1.5s .15s ease-out both; } @keyframes vjCura { 0% { opacity: 1; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vj-elige, .vj-elige *, .vj-placa__orbe { animation: none !important; transition: none !important; } }
+.vj-frente.vj-frente.es-elige .vj-placa.es-izq { z-index: 7; } @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente.es-elige .vj-placa.es-izq { left: auto; right: 1.5%; bottom: calc(min(25vw, 104px) + 186px); } }
