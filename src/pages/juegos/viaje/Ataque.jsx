@@ -9,7 +9,7 @@ export const brasa = (rgb) => { const c = document.createElement("canvas"); c.wi
 let sellos = null;
 
 /** El aura de cada uno y dónde le dan, en partes de la pantalla. */
-const SITIOS = (alto) => (alto ? { aura: [[0.36, 0.7], [0.64, 0.35]], cuerpo: [[0.31, 0.76], [0.69, 0.33]] } : { aura: [[0.21, 0.55], [0.79, 0.55]], cuerpo: [[0.21, 0.6], [0.79, 0.6]] });
+const SITIOS = (alto) => (alto ? { aura: [[0.31, 0.75], [0.72, 0.34]], cuerpo: [[0.3, 0.77], [0.73, 0.35]] } : { aura: [[0.21, 0.62], [0.8, 0.4]], cuerpo: [[0.2, 0.64], [0.8, 0.42]] });
 export const CHOQUE = 2300; // ms hasta que da en quien pierde, o estalla el empate
 
 /** `val`: lo que ha sacado cada uno. */

@@ -11,7 +11,7 @@ import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASIL
 import { Cielo, Subiendo } from "./Cielo.jsx";
 import { montanaLista, tomarMontana } from "./escenario.js";
 import { avivar, useMusica } from "./musica.js";
-import { FICHAS, HEROES, QUIEN, imagen, otroHeroe } from "./personajes.js";
+import { FICHAS, HEROES, QUIEN, imagen, cara, otroHeroe } from "./personajes.js";
 import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { CHOQUE } from "./Ataque.jsx";
 import { DueloEscena, DueloFrente, RONDAS } from "./Duelo.jsx";
@@ -519,7 +519,7 @@ function Via({ jugadores, turno, mueve, dice, caja }) {
     <ol className={`vj-via${jugadores.length > 2 ? " es-varios" : ""}`} ref={caja} aria-label="Camino a la cima · 西行进度">
       {jugadores.map((j, i) => (
         <li key={j.id} className={`es-${j.color}${i === turno ? " es-turno" : ""}${mueve === j.id ? " es-mueve" : ""}`} aria-label={`${j.nombre}: casilla ${j.pos} de ${META}`}>
-          <span className={`vj-cara es-${j.color}`}><img src={imagen(j.color)} alt="" /></span>
+          <span className={`vj-cara es-${j.color}`}><img src={cara(j.color)} alt="" /></span>
           <span className="vj-via__nombre">{j.nombre}</span>
           <span className="vj-via__riel">{[0, 1, 2, 3, 4].map((n) => <i key={n} style={{ "--va": Math.max(0, Math.min(1, (j.pos / META) * 5 - n)) }} />)}</span>
           <b><span key={j.pos}>{j.pos}</span><small>/{META}</small></b>

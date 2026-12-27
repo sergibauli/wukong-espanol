@@ -1,0 +1,28 @@
+/* v67 · Viaje del Rey Mono · la escena del tambor que abre el duelo (tamborGL.js) y los rivales vivos del VS (rivalesGL.js) */
+.vj-cine .vj-tambor { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: none; transform: none; -webkit-mask: none; mask: none; pointer-events: none; }
+.vj-cine.es-tambor { transition-duration: .12s; }
+.vj-cine.es-tambor.es-fuera { transition-duration: .3s; }
+
+/* Los rivales: el lienzo va por encima de los dibujos, que solo guardan el sitio */
+.vj-vs .vj-vs__vivos, .vj-cine .vj-vs__vivos { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; filter: none; transform: none; -webkit-mask: none; mask: none; }
+.vj-vs.es-vivo .vj-vs__cuerpo { visibility: hidden; animation: none; }
+.vj-vs.es-paso0 .vj-vs__cuerpo { visibility: hidden; }
+.vj-vs__ser p { z-index: 1; }
+.vj-vs .es-rojo img { scale: -1 1; } .vj-vs .es-azul img { scale: 1 1; } /* se miran el uno al otro */
+.vj-vs.es-puesto .vj-vs__campo i { animation: none; }
+.vj-vs.es-puesto .vj-vs__campo { animation: vjVsAcerca 6s linear both; } @keyframes vjVsAcerca { from { transform: scale(1.02); } to { transform: scale(1.14); } }
+.vj-vs.es-puesto.es-paso0 .vj-vs__luz { opacity: 0; }
+
+/* En vertical, en diagonal como sus dragones: el rojo abajo a la izquierda y el azul arriba a la derecha */
+@media (max-aspect-ratio: 9/10) {
+  .vj-vs .vj-vs__ser { width: 70%; height: 41%; } .vj-vs .vj-vs__ser.es-rojo { left: -3%; bottom: 2%; } .vj-vs .vj-vs__ser.es-azul { right: -3%; top: max(1.5%, env(safe-area-inset-top)); bottom: auto; }
+  .vj-vs .vj-vs__ser p { min-width: 62%; }
+  .vj-vs .vj-vs__letras, .vj-vs.es-solo .vj-vs__letras { top: 50%; width: min(66%, 54vmin); }
+  .vj-vs__golpe { background: radial-gradient(circle at 50% 50%, #fff 10%, rgba(255, 238, 190, .85) 34%, transparent 78%); }
+  .vj-vs .vj-vs__luz { background: radial-gradient(80% 40% at 0 100%, rgba(255, 92, 20, .62), transparent), radial-gradient(80% 40% at 100% 0, rgba(40, 140, 255, .62), transparent); }
+  .vj-cine:has(.vj-vs) .vj-cine__saltar { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (min-aspect-ratio: 9/10) { .vj-vs .vj-vs__ser { width: 38%; height: 82%; } .vj-vs .vj-vs__ser.es-rojo { left: 0; } .vj-vs .vj-vs__ser.es-azul { right: 0; } }
+@media (orientation: landscape) and (max-height: 520px) { .vj-vs .vj-vs__ser { height: 88%; } }
+/* Las ondas del golpe: aire caliente, no un aro dibujado */
+.vj-vs .vj-vs__onda { border: 0; box-shadow: none; background: radial-gradient(circle, transparent 50%, rgba(255, 170, 80, .28) 60%, rgba(255, 248, 236, .8) 66%, rgba(120, 200, 255, .34) 69%, transparent 71%); filter: blur(3px); }

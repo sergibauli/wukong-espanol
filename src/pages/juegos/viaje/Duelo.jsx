@@ -1,13 +1,14 @@
-// v60, v65 · Viaje del Rey Mono · el reto 战 es un duelo de dados a pantalla partida, sin preguntas: cada rival en su mitad, con su dragón detrás, y fuego y hielo chocando entre los dos. Se cuenta como un combate por turnos: vida, golpe y caja de texto.
+// v60, v65 · Viaje del Rey Mono · el reto 战 es un duelo de dados en diagonal, sin preguntas: quien reta, abajo a la izquierda y cerca; el rival, arriba a la derecha y al fondo; cada uno con su dragón detrás, y fuego y hielo chocando entre los dos. Se cuenta como un combate por turnos: vida, golpe y caja de texto.
 // El campo y la frontera son un shader (campo.js) en el lienzo de la montaña, que queda entre DueloEscena (detrás) y DueloFrente (delante). Sin WebGL los dibujan estas piezas.
 import * as React from "react";
-import { HEROES, QUIEN, imagen } from "./personajes.js";
+import "../../../styles/v67-viaje-duelo.css";
+import { HEROES, QUIEN, cara } from "./personajes.js";
 import { Ataque } from "./Ataque.jsx";
+import { Cuerpo } from "./Cuerpo.jsx";
 import { Frontera, Mitades, Versus } from "./Versus.jsx";
 
 const LADO = ["255,120,40", "80,170,255"]; // rojo, quien reta; azul, el rival
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const dibujo = (color, pose) => `./juegos/viaje/personajes/${QUIEN[color]}-${pose}.webp`;
 
 /** Sin WebGL: el dragón de quien gana, atacando en su mitad (con WebGL lo pinta campo.js). Si no arranca, se queda el campo. */
 function Gloria({ src, lado }) {
@@ -15,6 +16,9 @@ function Gloria({ src, lado }) {
   React.useEffect(() => { const x = v.current; x.muted = true; x.play().then(() => pon(true)).catch(() => {}); return () => x.pause(); }, []);
   return <video ref={v} className={`vj-duelo__gloria es-${lado}${va ? " es-lista" : ""}`} src={src} muted loop playsInline preload="auto" />;
 }
+
+/** La misma diagonal que en campo.js: el rival, arriba a la derecha; quien reta, abajo a la izquierda. */
+const DIAGONAL = (W, H) => (W < H * 0.9 ? [0, H * 0.35, W, H * 0.65] : [W * 0.2, 0, W * 0.8, H]);
 
 /** Detrás del lienzo: las dos mitades en foto fija.
  *  `d`: { a, b, fase: cartel (solo si no hay vídeo) | entra | ronda | tira | sale | choque | golpe | empate | fin, turno (0 o 1), val: [de a, de b], ronda, tanda, vida: [de a, de b], ganador?, ko?, burla? } con `a` quien reta. */
@@ -24,7 +28,7 @@ export function DueloEscena({ d, plana }) {
     <div className="vj-duelo" aria-hidden="true">
       <Mitades />
       {plana && gana && !quieto() && <Gloria src={`./juegos/viaje/cine-ataca-${gana === "izq" ? "rojo" : "azul"}.mp4`} lado={gana} />}
-      {plana && <Frontera />}
+      {plana && <Frontera linea={DIAGONAL} />}
     </div>
   );
 }
@@ -34,9 +38,10 @@ function Rival({ d, i }) {
   const [va, vb] = d.vida || [RONDAS, RONDAS], cede = i ? va - vb : vb - va; // el que va perdiendo retrocede hacia su esquina, y el otro avanza
   const { fase, turno } = d, j = i ? d.b : d.a, mio = d.ganador === j.id, fin = fase === "fin", herido = fase === "golpe" && !mio;
   const pose = fin ? (mio ? (d.burla && j.color !== "laca" ? "rie" : "triunfo") : "triste") : herido ? "triste" : fase === "empate" ? "piensa" : fase === "tira" && turno !== i ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
+  const estado = fin ? (mio ? "gana" : "pierde") : fase === "tira" ? (turno === i ? "tira" : "espera") : fase === "golpe" ? (mio ? "remata" : d.ko ? "ko" : "herido") : fase === "choque" ? "ataca" : "normal"; // lo que hace su cuerpo (cuerpo.js)
   return (
     <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${fin ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : herido ? ` es-herido${d.ko ? " es-ko" : ""}` : fase === "choque" ? " es-ataca" : ""}`} style={{ "--aura": LADO[i], "--cede": i ? cede : -cede }}>
-      <i className="vj-duelo__risco" /><div className="vj-cuerpo" key={fase === "golpe" ? `g${d.tanda}` : "c"} style={{ "--foto": `url(${dibujo(j.color, pose)})` }}><img src={dibujo(j.color, pose)} alt="" /><i /></div>
+      <i className="vj-duelo__risco" /><Cuerpo color={j.color} pose={pose} estado={estado} lado={i} clave={d.tanda} />
     </div>
   );
 }
@@ -46,7 +51,7 @@ export const RONDAS = 3;
 function Placa({ j, i, vida }) {
   return (
     <div className={`vj-placa es-${i ? "der" : "izq"} ${i ? "es-zafiro" : "es-fuego"}${vida === 1 ? " es-poca" : ""}`} style={{ "--aura": LADO[i] }}>
-      <span className={`vj-cara es-${j.color}`}><img src={imagen(j.color)} alt="" /></span>
+      <span className={`vj-cara es-${j.color}`}><img src={cara(j.color)} alt="" /></span>
       <p><b>{j.nombre}</b><span lang="zh-CN">{HEROES[j.color].mote}</span></p>
       <div className="vj-placa__vida" role="img" aria-label={`Vida de ${j.nombre}: ${vida} de ${RONDAS}`}>{Array.from({ length: RONDAS }, (_, n) => <i key={n} className={n < vida ? "" : "es-vacia"} />)}</div>
     </div>

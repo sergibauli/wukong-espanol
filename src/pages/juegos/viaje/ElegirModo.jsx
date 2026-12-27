@@ -1,7 +1,7 @@
 // v34 · Viaje del Rey Mono: contra la máquina (se elige entre cinco personajes; el rival es el Rey Mono, o Yumimi si eres él) o 2–4 personas en el mismo dispositivo.
 import * as React from "react";
 import { UsersIcon } from "lucide-react";
-import { FICHAS, HEROES, imagen } from "./personajes.js";
+import { FICHAS, HEROES, imagen, cara } from "./personajes.js";
 import { HojaPartida, BotonPartida } from "../tablero/MarcoPartida.jsx";
 
 export const SOLO = { modo: "mono", heroe: "jade", cuantos: 1, nombres: [] };
@@ -32,7 +32,7 @@ export function ElegirModo({ valor, onCambiar }) {
           <div className="vj-nombres">
             {FICHAS.slice(0, cuantos).map((f, i) => (
               <label key={f.color}>
-                <span className={`vj-cara es-${f.color}`} aria-hidden="true"><img src={imagen(f.color)} alt="" /></span>
+                <span className={`vj-cara es-${f.color}`} aria-hidden="true"><img src={cara(f.color)} alt="" /></span>
                 <input value={nombres[i]} maxLength={12} placeholder={`Jugador ${i + 1} · 玩家${i + 1}`} aria-label={`Nombre del jugador ${i + 1} · 玩家${i + 1}的名字`} onChange={(e) => setNombres((l) => l.map((x, k) => (k === i ? e.target.value : x)))} />
               </label>
             ))}

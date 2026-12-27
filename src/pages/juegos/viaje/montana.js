@@ -458,7 +458,7 @@ export class Montana {
     // Delante de la cámara, en la parte baja del hueco libre; el tamaño es constante en pantalla
     const m = this.mesa, { arriba = 0, abajo = 0, izq = 0, der = 0 } = this.libre, H = m.h || 1, W = m.w || 1, z = 5, u = (2 * z * Math.tan((m.camara.fov * Math.PI) / 360)) / H; // unidades por px
     if (this.puesto != null) { // en el duelo cada uno tiene su sitio: a la izquierda (o abajo, en vertical) quien reta
-      const alto = W < H * 0.9, k = this.puesto, px = alto ? lim(Math.min(W * 0.17, H * 0.1), 46, 120) : lim(Math.min(W * 0.075, H * 0.155), 42, 124), cx = W * (alto ? (k ? 0.24 : 0.75) : k ? 0.6 : 0.415), cy = H * (alto ? (k ? 0.4 : 0.79) : 0.74);
+      const alto = W < H * 0.9, k = this.puesto, px = alto ? lim(Math.min(W * 0.17, H * 0.1), 46, 120) : lim(Math.min(W * 0.075, H * 0.155), 42, 124), cx = W * (alto ? (k ? 0.27 : 0.74) : k ? 0.59 : 0.44), cy = H * (alto ? (k ? 0.36 : 0.81) : k ? 0.46 : 0.76);
       this.lado = px * u; this.pxDado = px; this.altoDado = Math.max(1, cy / px - 1.4); this.gDado.userData = { x: (cx - W / 2) * u, y: (H / 2 - cy) * u, z: -z }; this.gDado.position.set(this.gDado.userData.x, this.gDado.userData.y, -z); if (this.faseDado !== "oculto") this.gDado.scale.setScalar(this.lado); return;
     }
     const lw = W - izq - der, lh = H - arriba - abajo, px = lim(Math.min(lw * 0.21, lh * 0.22), 48, 124);
@@ -485,7 +485,7 @@ export class Montana {
   /** En el duelo, el dragón ataca dentro de la mitad de quien tira y el dado flota en su llamarada, hacia el rayo. */
   nidoDuelo(dt, cine) {
     const W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, u = this.lado / px, d = this.gDado.userData, k = this.puesto, alto = W < H * 0.9, aw = cine ? (alto ? Math.min(W * (k ? 0.78 : 0.88), H * (k ? 0.36 : 0.41)) : H * 0.62) : alto ? W * 0.62 : Math.min(W * 0.4, H * 0.62);
-    const suyo = this.dragonDado === this.campo, x = W * (suyo ? (alto ? (k ? 0.27 : 0.73) : k ? 0.57 : 0.43) : alto ? (k ? 0.4 : 0.6) : k ? 0.67 : 0.33), y = H * (suyo ? (alto ? (k ? 0.37 : 0.8) : 0.55) : alto ? (k ? 0.4 : 0.86) : cine ? 0.7 : 0.55), [ox, oy] = this.corrido();
+    const suyo = this.dragonDado === this.campo, x = W * (suyo ? (alto ? (k ? 0.31 : 0.72) : k ? 0.575 : 0.44) : alto ? (k ? 0.4 : 0.6) : k ? 0.67 : 0.33), y = H * (suyo ? (alto ? (k ? 0.33 : 0.78) : k ? 0.38 : 0.64) : alto ? (k ? 0.4 : 0.86) : cine ? 0.7 : 0.55), [ox, oy] = this.corrido();
     return { x: (x + ox - (W / 2 + d.x / u)) / px, y: (H / 2 - d.y / u - y - oy) / px, ancho: aw / px, anchos: cine ? (W * 1.3) / aw : 1, dado: Math.max(0.85, (aw * 0.205) / px), cabeza: this.sitioCabeza(x, alto ? (k ? 0 : H * 0.5) : 0, alto ? W * 0.8 : W * 0.46, alto ? H * 0.5 : H) };
   }
   /** Lo que la cámara ya va desplazada (px) para centrar la escena en el hueco libre. */

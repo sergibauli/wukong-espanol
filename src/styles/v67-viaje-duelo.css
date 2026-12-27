@@ -1,0 +1,28 @@
+/* v67 · Duelo en diagonal: quien reta, abajo a la izquierda, cerca; el rival, arriba a la derecha, al fondo. La línea es la de EJE en campo.js */
+.vj-frente.vj-frente .vj-duelo__lado { width: min(33vw, 66vh); height: 44%; bottom: 35%; left: 80%; z-index: 0; translate: calc(-50% + var(--cede, 0) * 1.7vw) calc(var(--cede, 0) * -1.3vh); }
+.vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 63%; bottom: 5%; left: 20%; z-index: 1; }
+.vj-frente.vj-frente .vj-duelo__lado.es-tira { scale: .84; left: 87%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-tira { left: 12%; }
+.vj-frente.vj-frente .vj-duelo__num { left: 40%; top: 50%; } .vj-frente.vj-frente .vj-duelo__num.es-der { left: 57%; top: 13%; }
+/* Sin 3D: la misma escena en foto, en espejo */
+.vj-duelo .vj-mitad { transform: scaleX(-1); background: url(../../public/juegos/viaje/campo-v.webp) 0 88% / 72% auto no-repeat, #1a0503; clip-path: polygon(80.2% 0, 100% 0, 100% 100%, 20.2% 100%); background-position: 100% 88%; }
+.vj-duelo .vj-mitad.es-der { background: url(../../public/juegos/viaje/campo-v.webp) 0 13% / 82% auto no-repeat, #0b0a3a; clip-path: polygon(0 0, 80% 0, 20% 100%, 0 100%); }
+.vj-duelo .vj-duelo__gloria.vj-duelo__gloria { inset: 0; left: 0; right: 0; top: 0; bottom: 0; width: 100%; height: 100%; translate: none; object-fit: contain; object-position: 0 100%; -webkit-mask: linear-gradient(90deg, #000 24%, transparent 40%); mask: linear-gradient(90deg, #000 24%, transparent 40%); }
+.vj-duelo .vj-duelo__gloria.vj-duelo__gloria.es-der { object-position: 100% 0; -webkit-mask: linear-gradient(270deg, #000 24%, transparent 40%); mask: linear-gradient(270deg, #000 24%, transparent 40%); }
+@media (max-aspect-ratio: 9/10) {
+  .vj-frente.vj-frente .vj-duelo__lado { width: 54vw; height: 27%; bottom: 51%; left: 73%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { width: 62vw; height: 34%; bottom: 9%; left: 30%; }
+  .vj-frente.vj-frente .vj-duelo__lado.es-tira { scale: .8; left: 83%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-tira { left: 21%; }
+  .vj-frente .vj-placa { top: 61.5%; } .vj-frente .vj-placa.es-der { top: 1.4%; }
+  .vj-frente.vj-frente .vj-duelo__num { left: 77%; top: 71.5%; } .vj-frente.vj-frente .vj-duelo__num.es-der { left: 25%; top: 14%; }
+  .vj-duelo .vj-mitad { background: url(../../public/juegos/viaje/campo-v.webp) 60% 100% / auto 118% no-repeat, #1a0503; clip-path: polygon(0 65.2%, 100% 35.2%, 100% 100%, 0 100%); } .vj-duelo .vj-mitad.es-der { background: url(../../public/juegos/viaje/campo-v.webp) 0 30% / auto 124% no-repeat, #0b0a3a; clip-path: polygon(0 0, 100% 0, 100% 35%, 0 65%); }
+  .vj-duelo .vj-duelo__gloria.vj-duelo__gloria { -webkit-mask: linear-gradient(0deg, #000 42%, transparent 60%); mask: linear-gradient(0deg, #000 42%, transparent 60%); } .vj-duelo .vj-duelo__gloria.vj-duelo__gloria.es-der { -webkit-mask: linear-gradient(180deg, #000 42%, transparent 60%); mask: linear-gradient(180deg, #000 42%, transparent 60%); }
+}
+@media (orientation: landscape) and (max-height: 520px) { .vj-frente.vj-frente .vj-duelo__lado { height: 46%; bottom: 31%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 60%; bottom: 7%; } }
+/* La roca que pisan: la meseta de su escenario (scratch/plat.py), y la misma helada para el rival */
+.vj-frente.vj-frente .vj-duelo__risco { width: 104%; bottom: -5.5%; aspect-ratio: 530 / 205; border-radius: 0; opacity: 1; background: url(../../public/juegos/viaje/roca-hielo.webp) center / 100% 100% no-repeat; } .vj-frente.vj-frente .es-izq .vj-duelo__risco { width: 100%; bottom: -4%; background-image: url(../../public/juegos/viaje/roca-fuego.webp); }
+.vj-frente .vj-duelo__risco::before { left: 24%; top: 6%; width: 52%; height: 34%; }
+@media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado { bottom: 53%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { bottom: 11%; } }
+.es-duelo .vj-dado { border-radius: 50%; } .vj-frente.vj-frente .vj-duelo__lado.es-espera { filter: brightness(.82) saturate(.92); }
+/* El marcador de quien reta, abajo, a los pies de su personaje; el del rival, arriba */
+.vj-frente.vj-frente .vj-placa.es-izq { top: auto; bottom: 1.5%; left: 1.5%; right: auto; z-index: 4; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 58%; bottom: 17%; }
+@media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-placa.es-izq { bottom: 14.5%; left: 1.5%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 31%; bottom: 22%; } .vj-frente.vj-frente .vj-duelo__num { top: 62%; } .vj-frente.vj-frente .vj-duelo__num.es-der { top: 14%; } }
+@media (orientation: landscape) and (max-height: 520px) { .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 55%; bottom: 20%; } }

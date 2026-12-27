@@ -35,7 +35,7 @@ export class Cine {
   constructor(m, material, alFallar) {
     this.m = m; this.k = 0; const V = (value) => ({ value }), base = m.base; this.ataques = m.campo.traerAtaques() || [];
     this.esperas = ["rojo", "azul"].map((n) => { const v = video(base, `espera-${n}`, true), tex = new VideoTexture(v); tex.generateMipmaps = false; const x = { v, tex, ok: false }; x.lista = probar(v).then(() => { x.ok = !this.suelto; }); return x; });
-    this.u = { a: V(this.esperas[0].tex), b: V(null), t: V(0), mezcla: V(0), forma: V(0), op: V(1), brio: V(0), k: V(0), caja: V(new Vector4(0, 0, 1, 1)), dado: V(new Vector2(0.5, 0.5)), ...Object.fromEntries(["res", "corte", "alta"].map((n) => [n, m.campo.u[n]])) };
+    this.u = { a: V(this.esperas[0].tex), b: V(null), t: V(0), mezcla: V(0), forma: V(0), op: V(1), brio: V(0), k: V(0), caja: V(new Vector4(0, 0, 1, 1)), dado: V(new Vector2(0.5, 0.5)), ...Object.fromEntries(["res", "corte", "alta", "eje", "nor", "medida"].map((n) => [n, m.campo.u[n]])) };
     const mat = material(FRAG, this.u); mat.vertexShader = "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }"; this.plano = new Mesh(new PlaneGeometry(2, 2), mat); this.plano.renderOrder = 7.2; this.plano.frustumCulled = false; this.plano.visible = false;
     let avisado = false; const falla = () => { if (!avisado && !this.ok && !this.suelto) { avisado = true; alFallar(); } }; this.reloj = setTimeout(falla, 15000); Promise.all(this.esperas.map((x) => x.lista)).catch(falla);
   }

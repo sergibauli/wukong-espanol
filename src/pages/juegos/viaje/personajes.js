@@ -12,4 +12,6 @@ export const HEROES = {
 export const FICHAS = ["jade", "oro", "laca", "lapis"].map((color) => ({ color, es: HEROES[color].nombre, zh: HEROES[color].zh }));
 export const otroHeroe = (color) => (color === "oro" ? "jade" : "oro");
 /** Ilustración de una ficha; `pose` es la del Rey Mono, y al ganar todos levantan los brazos. */
+/** La cara, recortada en cuadrado de su lámina de frente (cara-*.webp): para los marcadores redondos. */
+export const cara = (color) => `./juegos/viaje/cara-${QUIEN[color]}.webp`;
 export const imagen = (color, pose = "feliz") => (color === "oro" ? `./mono/${pose}.webp` : pose === "trofeo" ? `./juegos/viaje/personajes/${QUIEN[color]}-triunfo.webp` : color === "jade" ? "./juegos/viaje/ficha-jade.webp" : `./juegos/viaje/personajes/${QUIEN[color]}-frente.webp`);

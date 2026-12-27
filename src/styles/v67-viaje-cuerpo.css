@@ -1,0 +1,5 @@
+/* v67 · Viaje del Rey Mono · los rivales del duelo se mueven dentro de su lienzo (cuerpo.js): aquí se quitan el volteo, el resplandor y las animaciones que llevaba la foto fija */
+.vj-duelo__lado .vj-cuerpo.es-vivo { scale: none; filter: none; animation: none; transform: none; pointer-events: none; }
+.vj-duelo__lado.es-gana .vj-cuerpo.es-vivo, .vj-duelo__lado.es-pierde .vj-cuerpo.es-vivo, .vj-duelo__lado.es-herido .vj-cuerpo.es-vivo, .vj-duelo__lado.es-ko .vj-cuerpo.es-vivo, .vj-duelo__lado.es-ataca .vj-cuerpo.es-vivo { filter: none; animation: none; }
+.vj-cuerpo.es-vivo canvas { position: absolute; display: block; max-width: none; }
+.vj-duelo__lado:has(.es-vivo) .vj-duelo__risco::before { opacity: 0; } /* la sombra la pinta el lienzo, y se encoge al saltar */
