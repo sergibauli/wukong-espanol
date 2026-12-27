@@ -1,4 +1,4 @@
-// v67 · Los dos rivales del VS, vivos: respiran, se mecen y aprietan el puño, arden en su propio fuego o hielo y reciben en el filo la luz del contrario.
+// v67 · Los dos rivales del VS, vivos: respiran, se mecen y aprietan el puño, arden a lenguas en su propio fuego o hielo y reciben en el filo la luz del contrario.
 // Un solo lienzo WebGL2 para los dos, encima del vídeo y debajo de los nombres. Sin WebGL2, Versus.jsx deja los dibujos de siempre.
 import { ruidoBase } from "./tamborGL.js";
 
@@ -7,7 +7,7 @@ in vec2 p; uniform vec2 med; uniform vec4 zona; out vec2 P; void main(){ P = zon
 // `caja`: dónde cae el dibujo con su margen (x, y, ancho, alto) · `k`: 0 fuego, 1 hielo · `x`: segundos desde que entra · `y`: segundos desde que cae el VS
 const FRAG = /* glsl */ `#version 300 es
 precision highp float; in vec2 P; out vec4 sale; uniform sampler2D ser, ruido; uniform vec4 caja; uniform float k, x, y, t, m, lado;
-float vn(vec2 p){ return texture(ruido, p).r; }
+float vn(vec2 p){ return texture(ruido, p).r; } float vl(vec2 p){ return clamp((textureLod(ruido, p, 3.2).r - .5) * 1.5 + .5, 0., 1.); } // vl: sin grano, para formas grandes
 vec3 llama(float v, float q){ vec3 f = mix(mix(vec3(.45, .03, 0.), vec3(1., .32, .03), smoothstep(0., .5, v)), vec3(1., .86, .45), smoothstep(.5, 1., v)), h = mix(mix(vec3(.02, .07, .5), vec3(.08, .45, 1.), smoothstep(0., .5, v)), vec3(.72, .95, 1.), smoothstep(.5, 1., v)); return mix(f, h, q); }
 void main(){
   float ent = 1. - pow(1. - clamp(x / .30, 0., 1.), 3.), vel = pow(1. - clamp(x / .30, 0., 1.), 2.), cae = x > .26 ? exp(-(x - .26) * 7.) * cos((x - .26) * 19.) : 0., gol = y > 0. ? exp(-y * 6.) : 0., gb = y > 0. ? gol * cos(y * 23.) : 0.;
@@ -16,12 +16,16 @@ void main(){
   float a = clamp((.86 - u.y) / .72, 0., 1.), resp = sin(t * 3.3 + k * 1.7), sy = 1. + .017 * resp - .13 * cae - .05 * gb; vec2 w = u; w.y = .86 - (.86 - u.y) / sy; w.x = .5 + (u.x - .5) * (1. + .012 * resp * a + (sy - 1.) * .6);
   w.x += a * a * (.020 * sin(t * 1.9 + k * 2.4) + .05 * cae + .05 * gb); float del = smoothstep(.52, .16, w.x) * smoothstep(.10, .5, a) * smoothstep(1., .7, a); w += vec2(.018 * sin(t * 4.1 + 1.), .012 * sin(t * 4.1)) * del; w += vec2(vn(vec2(w.y * .9, t * .45 + k)) - .5, 0.) * .022 * a * a; w.y += (vn(vec2(w.x * .8, t * .5)) - .5) * .014 * a * a;
   vec4 c = vec4(0.); if (vel > .01) { float ju = fract(sin(dot(P, vec2(12.99, 78.23))) * 43758.5); for (int i = 0; i < 10; i++) { float f = float(i) + ju; c += texture(ser, w + vec2(f * vel * .042, 0.)) * (1. - f / 11.); } c /= 5.4; c = min(c, 1.); } else c = texture(ser, w, -.4);
-  // Aura: la silueta desenfocada, empujada hacia arriba por el ruido
-  float n = vn(vec2(w.x * 1.1, w.y * .8 + t * .75)), n2 = vn(vec2(w.x * 2.9 + .4, w.y * 2. + t * 1.35)), sube = .05 + .15 * n; vec2 q = w + vec2((n - .5) * .16 + (n2 - .5) * .05, sube * .75); float s1 = textureLod(ser, q, 4.).a, s2 = textureLod(ser, w + vec2((n2 - .5) * .06, .03), 5.2).a, ll = clamp(s1 * 1.25 - .30 - n2 * .62, 0., 1.) * 1.5; ll = min(ll, 1.) * smoothstep(.0, .16, min(u.x, 1. - u.x)) * smoothstep(.0, .12, u.y);
-  float hal = s2 * s2 * .42 * smoothstep(.0, .2, min(u.x, 1. - u.x)) * smoothstep(0., .15, min(u.y, 1. - u.y)); float viva = (.85 + .7 * gol + .5 * exp(-max(x - .2, 0.) * 5.)) * ent; vec3 fu = llama(ll * .95, k) * ll * viva + mix(vec3(1., .26, .04), vec3(.05, .34, 1.), k) * hal * viva; float af = clamp(ll * .55 + hal * .45, 0., 1.) * min(viva, 1.);
+  // El fuego: cada punto mira hacia abajo y hacia dentro, por un camino que serpentea, a qué distancia queda el contorno (dis). Las lenguas, estrechas, llegan más o menos lejos según un ruido que sube; dentro llevan hebras y se apagan sin borde
+  float n1 = vl(vec2(w.x * .8 + k * .37, w.y * .5 + t * .42)), n2 = vl(vec2(w.x * 1.9 + .2, w.y * 1.3 + t * .85)), dis = 0., ll = 0., v = 0.; const float LEJOS = .34;
+  if (c.a < .985) { vec2 sen = vec2(-(w.x - .5) * .70 + (n1 - .5) * 1.1 + (n2 - .5) * .55, 1.); for (int i = 0; i < 14; i++) { float h = (float(i) + .5) / 14. * LEJOS; dis += 1. - smoothstep(.10, .85, textureLod(ser, w + sen * h, 3.3 + 3.5 * h).a); } dis /= 14.;
+    float x1 = w.x * 2.1 + (n1 - .5) * .55 + (n2 - .5) * .18, le = vl(vec2(x1, w.y * .22 + t * .55)), le2 = vl(vec2(x1 * 2.3 + .4, w.y * .5 + t * 1.05)), al = .07 + 1.05 * pow(clamp(le * .72 + le2 * .5 - .16, 0., 1.), 1.7), f = clamp(1. - dis / al, 0., 1.); // al: hasta dónde llega la lengua en esta columna
+    float heb = vl(vec2(w.x * 4.6 + (n2 - .5) * .9 + (n1 - .5), w.y * .75 + t * 1.3)), heb2 = vn(vec2(w.x * 5.5 + (n2 - .5) * 1.2, w.y * .9 + t * 1.75)), ve = heb * .62 + heb2 * .38; v = pow(f, 1.25) * (.42 + .95 * ve); ll = smoothstep(0., .62, f * (.30 + 1.25 * ve) - .06 * (1. - f)) * smoothstep(1., .55, dis) * smoothstep(.97, .78, u.y) * mix(.45, 1., smoothstep(.25, .6, ve)); }
+  float s2 = textureLod(ser, w + vec2(0., .02), 5.4).a, viva = (.88 + .5 * gol + .4 * exp(-max(x - .2, 0.) * 5.)) * ent, hal = s2 * s2 * .20 * smoothstep(0., .25, min(u.x, 1. - u.x)) * smoothstep(1., .82, u.y); vec3 fu = llama(v, k) * ll * viva + mix(vec3(1., .26, .04), vec3(.05, .34, 1.), k) * hal * viva; float af = clamp(ll * .70 + hal * .8, 0., 1.) * min(viva, 1.);
+  { vec2 g = vec2(u.x * 11., u.y * 9. + t * 1.9 + sin(u.x * 9. + t) * .3), nn = floor(g); float h1 = fract(sin(dot(nn, vec2(127.1, 311.7))) * 43758.5), h2 = fract(h1 * 57.3); vec2 e = fract(g) - vec2(.25 + .5 * h1, .25 + .5 * h2); float ch = exp(-dot(e, e) * (260. - 160. * h2)) * step(.66, h1) * smoothstep(.05, .35, textureLod(ser, w + vec2(0., .10), 6.).a); fu += llama(.75 + .3 * h2, k) * ch * viva * (.6 + .4 * sin(t * 9. + h1 * 40.)); } // chispas que se sueltan
   // La luz: propia por la espalda, la del contrario por delante, y los pies en la sombra
   vec3 b = c.a > .004 ? c.rgb / c.a : vec3(0.); float d1 = textureLod(ser, w + vec2(.030, -.014), 3.2).a, d2 = textureLod(ser, w + vec2(-.030, -.008), 3.2).a, fl = .85 + .3 * vn(vec2(t * .8, w.y * .5)); vec3 mio = mix(vec3(1., .46, .10), vec3(.18, .58, 1.), k), otro = mix(vec3(.24, .60, 1.), vec3(1., .50, .16), k);
-  float vol = textureLod(ser, w, 5.5).a; b = pow(b, vec3(1.10)) * mix(vec3(.74), vec3(.98), smoothstep(.95, .25, u.y)); b *= mix(vec3(1.), mix(vec3(1.10, .93, .80), vec3(.82, .95, 1.14), k), .75); b += mio * pow(clamp(1. - d1, 0., 1.), 1.7) * 1.35 * fl + otro * pow(clamp(1. - d2, 0., 1.), 2.) * (.75 + 1.1 * gol) * fl; b += mio * .10 * (1. - vol); b = mix(b, mio * .22, smoothstep(.76, .92, u.y) * .6); b += vec3(1., .96, .9) * gol * .28;
+  float vol = textureLod(ser, w, 5.5).a; b = pow(b, vec3(1.10)) * mix(vec3(.74), vec3(.98), smoothstep(.95, .25, u.y)); b *= mix(vec3(1.), mix(vec3(1.10, .93, .80), vec3(.82, .95, 1.14), k), .75); b += mio * pow(clamp(1. - d1, 0., 1.), 1.9) * .92 * fl + otro * pow(clamp(1. - d2, 0., 1.), 2.2) * (.62 + 1.1 * gol) * fl; b += mio * .10 * (1. - vol); b = mix(b, mio * .22, smoothstep(.76, .92, u.y) * .6); b += vec3(1., .96, .9) * gol * .28;
   vec3 r = fu * (1. - c.a) + min(b, 1.) * c.a; float al = c.a + af * (1. - c.a);
   // Polvo al plantarse
   float z = max(x - .24, 0.); vec2 e = (u - vec2(.5, .87)) * vec2(1., 2.6); float pr = length(e), po = z > 0. ? smoothstep(.16, .0, abs(pr - .10 - .42 * (1. - exp(-z * 4.)))) * exp(-z * 3.2) * smoothstep(.30, .72, vn(u * vec2(1.4, 2.4) + vec2(0., z * .3))) * smoothstep(.0, .12, min(u.x, 1. - u.x)) * smoothstep(1., .90, u.y) : 0.; r = mix(r, mix(vec3(.90, .52, .30), vec3(.50, .70, 1.), k), po * .8); al = max(al, po * .8);
@@ -44,7 +48,7 @@ export class Rivales {
   /** `x`: segundos desde que entran · `y`: desde que cae el VS (negativo, todavía no). */
   pintar(x, y) {
     const { gl, u, W, H } = this; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(u.med, W, H); gl.uniform1f(u.m, Math.min(W, H)); gl.uniform1f(u.y, y); gl.uniform1f(u.t, x + 3);
-    this.seres.forEach((c, i) => { const xi = x - i * 0.1; if (xi <= 0) return; gl.uniform1i(u.ser, i); gl.uniform4f(u.caja, ...c); gl.uniform4f(u.zona, c[0] - (i ? 0 : c[2] * 1.4), c[1], c[2] * 2.4, c[3]); gl.uniform1f(u.k, i); gl.uniform1f(u.lado, i ? 1 : -1); gl.uniform1f(u.x, xi); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
+    this.seres.forEach((c, i) => { const xi = x - i * 0.1; if (xi <= 0) return; gl.uniform1i(u.ser, i); gl.uniform4f(u.caja, ...c); gl.uniform4f(u.zona, c[0] - (i ? 0 : c[2] * 1.4), c[1] - c[3] * 0.25, c[2] * 2.4, c[3] * 1.25); gl.uniform1f(u.k, i); gl.uniform1f(u.lado, i ? 1 : -1); gl.uniform1f(u.x, xi); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
   }
   soltar() { this.gl?.getExtension("WEBGL_lose_context")?.loseContext(); this.gl = null; this.lienzo.width = this.lienzo.height = 1; }
 }

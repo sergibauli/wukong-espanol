@@ -31,3 +31,13 @@
 @media (orientation: landscape) and (max-height: 520px) { .vj-vs .vj-vs__ser { height: 88%; } }
 /* Las ondas del golpe: aire caliente, no un aro dibujado */
 .vj-vs .vj-vs__onda { border: 0; box-shadow: none; background: radial-gradient(circle, transparent 50%, rgba(255, 170, 80, .28) 60%, rgba(255, 248, 236, .8) 66%, rgba(120, 200, 255, .34) 69%, transparent 71%); filter: blur(3px); }
+
+/* El campo del duelo, detrás del tambor y del VS (Mundo, en tamborGL.js). A pantalla completa, como el duelo, para que al empezar nada se mueva de sitio; por eso sobran el vídeo, el campo pintado y la grieta 2D */
+.vj-cine.es-mundo { position: fixed; background: #05030f; } .vj:has(.vj-cine.es-mundo, .vj-relevo) .jt34-cab { opacity: 0; pointer-events: none; }
+.vj-cine .vj-mundo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: none; -webkit-mask: none; mask: none; pointer-events: none; }
+.es-mundo .vj-cine__caja, .es-mundo .vj-vs__campo.vj-vs__campo { display: none !important; } .es-mundo .vj-vs .vj-mundos { inset: 0 auto auto 0; width: 8px; height: 8px; visibility: hidden; } /* la grieta 2D no admite medir cero: así no cuesta nada */ .es-tapado .vj-mundo { visibility: hidden; }
+.vj-relevo { position: fixed; z-index: 20; inset: 0; width: 100%; height: 100%; pointer-events: none; } .vj-relevo.es-debajo { z-index: 1; } /* debajo: ya están los luchadores del duelo */
+.vj-cine.es-mundo.es-fuera { opacity: 1; } .es-mundo .vj-vs, .es-mundo .vj-tambor { transition: opacity .3s; } .es-mundo.es-fuera .vj-vs, .es-mundo.es-fuera .vj-tambor, .es-mundo.es-fuera .vj-cine__saltar { opacity: 0; }
+/* La luz del VS no pinta nada encima del campo: solo apaga un poco el suelo para que se lean los nombres */
+.es-mundo .vj-vs .vj-vs__luz { background: linear-gradient(transparent 72%, rgba(8, 2, 20, .6)); }
+@media (min-aspect-ratio: 9/10) { .es-mundo .vj-vs .vj-vs__ser { height: 74%; } .es-mundo .vj-vs .vj-vs__ser.es-rojo { left: 1%; bottom: 2.5%; } .es-mundo .vj-vs .vj-vs__ser.es-azul { right: 1%; bottom: auto; top: 3%; } .es-mundo .vj-vs .vj-vs__letras { top: 50%; } .vj-cine.es-mundo .vj-cine__saltar { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); } } /* en la diagonal del campo */
