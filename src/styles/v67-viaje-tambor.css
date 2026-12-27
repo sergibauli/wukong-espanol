@@ -3,13 +3,16 @@
 .vj-cine.es-tambor { transition-duration: .12s; }
 .vj-cine.es-tambor.es-fuera { transition-duration: .3s; }
 
+/* Hasta que el tambor se raja, nada de lo que hay detrás */
+.vj-cine.es-tapado { background: #0a0618; } .es-tapado .vj-cine__caja, .es-tapado > canvas:not(.vj-tambor) { visibility: hidden; }
+
 /* Los rivales: el lienzo va por encima de los dibujos, que solo guardan el sitio */
 .vj-vs .vj-vs__vivos, .vj-cine .vj-vs__vivos { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; filter: none; transform: none; -webkit-mask: none; mask: none; }
 .vj-vs.es-vivo .vj-vs__cuerpo { visibility: hidden; animation: none; }
 .vj-vs.es-paso0 .vj-vs__cuerpo { visibility: hidden; }
 .vj-vs__ser p { z-index: 1; }
 .vj-vs .es-rojo img { scale: -1 1; } .vj-vs .es-azul img { scale: 1 1; } /* se miran el uno al otro */
-.vj-vs.es-puesto .vj-vs__campo i { animation: none; }
+@media (min-aspect-ratio: 9/10) { .vj-vs.es-puesto .vj-vs__campo i { animation: none; } }
 .vj-vs.es-puesto .vj-vs__campo { animation: vjVsAcerca 6s linear both; } @keyframes vjVsAcerca { from { transform: scale(1.02); } to { transform: scale(1.14); } }
 .vj-vs.es-puesto.es-paso0 .vj-vs__luz { opacity: 0; }
 
@@ -20,6 +23,8 @@
   .vj-vs .vj-vs__letras, .vj-vs.es-solo .vj-vs__letras { top: 50%; width: min(66%, 54vmin); }
   .vj-vs__golpe { background: radial-gradient(circle at 50% 50%, #fff 10%, rgba(255, 238, 190, .85) 34%, transparent 78%); }
   .vj-vs .vj-vs__luz { background: radial-gradient(80% 40% at 0 100%, rgba(255, 92, 20, .62), transparent), radial-gradient(80% 40% at 100% 0, rgba(40, 140, 255, .62), transparent); }
+  .vj-vs.es-abre:not(.es-solo) .vj-vs__campo { display: block; animation: vjVsSale .5s ease-out both; } .vj-vs.es-abre .vj-vs__campo i { animation: none; } /* el estallido blanco se enfría y queda su campo de batalla */
+  @keyframes vjVsSale { from { opacity: 0; filter: brightness(5); transform: scale(1.12); } to { opacity: 1; filter: brightness(1); transform: scale(1.02); } }
   .vj-cine:has(.vj-vs) .vj-cine__saltar { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); }
 }
 @media (min-aspect-ratio: 9/10) { .vj-vs .vj-vs__ser { width: 38%; height: 82%; } .vj-vs .vj-vs__ser.es-rojo { left: 0; } .vj-vs .vj-vs__ser.es-azul { right: 0; } }

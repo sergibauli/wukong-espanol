@@ -31,37 +31,39 @@ export const bordes = (g, x) => { const w = x.videoWidth, h = x.videoHeight; g.d
 /** `c`: { n, color?, otro?, premio?: { signo, es, zh }, alGolpe(i), alFin(visto), versus?: [reta, rival], desde?: segundo en que empieza }. */
 export function Cinematica({ c }) {
   const v = React.useRef(null), luz = React.useRef(null), caja = React.useRef(null), parche = React.useRef(null), [va, pon] = React.useState(false), [cierra, cerrar] = React.useState(false), [paso, pasar] = React.useState(0), fin = React.useRef(false);
-  const [tambor, ponTambor] = React.useState(() => c.n === "reto" && !c.desde && hayTambor()); // la escena del tambor va delante del vídeo, que espera en los dragones
+  const [tambor, ponTambor] = React.useState(() => c.n === "reto" && !c.desde && hayTambor()), [abierto, abrir] = React.useState(false); // la escena del tambor va delante del vídeo, que espera escondido en los dragones hasta el tercer golpe (`abierto`)
   const acabar = React.useCallback((visto, ya) => { if (fin.current) return; fin.current = true; if (ya) { c.alFin(visto); return; } cerrar(true); setTimeout(() => c.alFin(visto), 330); }, [c]);
   React.useEffect(() => {
     const x = v.current; let r = 0, i = 0, tope = 0, escena = null; x.muted = true; const g = luz.current.offsetWidth ? luz.current.getContext("2d") : null, prisa = vistos.has(c.n) ? 1.35 : 1;
     if (tambor) { try { escena = new EscenaTambor(parche.current); escena.pintar(0); } catch { escena = null; ponTambor(false); } }
     const G = (!escena && CINES[c.n].solo) || CINES[c.n].golpes, salta = escena ? TAMBOR.corte : c.desde && c.n === "reto" ? Math.max(c.desde, TAMBOR.corte) : c.desde; // los dragones, siempre desde su primer fotograma limpio
     if (g) g.imageSmoothingQuality = "high"; if (salta && !escena) { x.currentTime = salta; while (G[i] < salta) i++; }
-    let T = 0, antes = 0, lento = 0, n = 0, dragones = !escena; // T: el segundo de la escena del tambor
+    let T = 0, antes = 0, lento = 0, n = 0, visto = false, dragones = !escena; // T: el segundo de la escena del tambor
     const suena = (s) => { while (i < G.length && s >= G[i]) { c.alGolpe?.(i); i++; } };
     const redoble = (ahora) => { // devuelve si la escena sigue
       const dt = antes ? ahora - antes : 0; antes = ahora; T += (Math.min(dt, 100) / 1000) * prisa; if (T >= TAMBOR.fin) { escena.soltar(); escena = null; ponTambor(false); return; }
-      escena.pintar(T); if (n++ > 3) lento += dt; if (n % 8 === 0) { if (lento / 8 > 26) escena.aligerar(); lento = 0; } // si el móvil no llega, menos puntos
+      if (n++ > 3) lento += dt; if (n % 8 === 0) { if (lento / 8 > 26) escena.aligerar(); lento = 0; } // si el móvil no llega, menos puntos (antes de pintar: cambiar de tamaño borra el lienzo)
+      escena.pintar(T);
+      if (!visto && T > TAMBOR.golpes[2] - 0.15) { visto = true; abrir(true); }
       if (!dragones && T >= TAMBOR.video) { dragones = true; x.play().then(() => { x.playbackRate = prisa; }).catch(() => acabar(true)); }
     };
     const mira = (ahora) => {
-      if (escena) redoble(ahora); if (g) bordes(g, x); suena(!dragones ? T : G === CINES[c.n].solo || c.n !== "reto" ? x.currentTime : Math.max(T, x.currentTime - TAMBOR.corte + TAMBOR.video)); if (c.versus && dragones) pasar(x.currentTime > 2.85 ? 2 : x.currentTime > 1.85 ? 1 : 0);
+      if (escena) redoble(ahora); if (g) bordes(g, x); suena(!dragones ? T : G === CINES[c.n].solo || c.n !== "reto" ? x.currentTime : Math.max(T, x.currentTime - TAMBOR.corte + TAMBOR.video)); if (c.versus && dragones) pasar(x.currentTime > 4 ? 3 : x.currentTime > 2.85 ? 2 : x.currentTime > 1.85 ? 1 : 0);
       if (dragones && (x.ended || (x.duration && x.currentTime > x.duration - 0.05))) { if (c.premio || c.versus) r = setTimeout(() => acabar(true), c.versus ? 750 : 1000); else acabar(true); return; } r = requestAnimationFrame(mira);
     };
     const falla = setTimeout(() => acabar(false, true), 1500); // no arranca: sigue la partida
     x.play().then(() => { clearTimeout(falla); if (fin.current) return; if (escena) { x.pause(); x.currentTime = salta; } pon(true); vistos.add(c.n); if (prisa > 1) { x.playbackRate = prisa; requestAnimationFrame(() => caja.current?.getAnimations({ subtree: true }).forEach((a) => { a.playbackRate = prisa; })); } tope = setTimeout(() => acabar(true), escena ? 9000 : 7000); r = requestAnimationFrame(mira); }).catch(() => acabar(false, true));
-    const mide = () => escena?.medir(); window.addEventListener("resize", mide);
+    const mide = () => { if (escena) { escena.medir(); escena.pintar(T); } }; window.addEventListener("resize", mide);
     return () => { window.removeEventListener("resize", mide); clearTimeout(falla); clearTimeout(tope); cancelAnimationFrame(r); clearTimeout(r); x.pause(); escena?.soltar(); acabar(false, true); };
   }, [c, acabar]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className={`vj-cine es-${c.n}${va ? " es-lista" : ""}${cierra ? " es-fuera" : ""}${tambor ? " es-tambor" : ""}`} onClick={() => va && acabar(true)}>
+    <div className={`vj-cine es-${c.n}${va ? " es-lista" : ""}${cierra ? " es-fuera" : ""}${tambor ? ` es-tambor${abierto ? "" : " es-tapado"}` : ""}`} onClick={() => va && acabar(true)}>
       <canvas ref={luz} width="2" height="16" aria-hidden="true" />
       <div className="vj-cine__caja" ref={caja}>
         <video ref={v} src={lote.get(c.n)} muted playsInline preload="auto" aria-hidden="true" />
         {va && [c.color, c.otro].map((k, i) => k && <img key={i} className={`vj-cine__ser${i ? " es-otro" : ""}`} src={`./juegos/viaje/personajes/${QUIEN[k]}-${POSE[c.n]}.webp`} alt="" />)}
       </div>
-      {c.versus && <Versus a={c.versus[0]} b={c.versus[1]} paso={paso} campo={c.n === "reto" && !c.desde} />}
+      {c.versus && <Versus a={c.versus[0]} b={c.versus[1]} paso={paso} campo={abierto} />}
       {tambor && <canvas ref={parche} className="vj-tambor" aria-hidden="true" />}
       {va && c.premio && <p className="vj-cine__premio" role="status"><b translate="no">{c.premio.signo}</b><span>{c.premio.es}<small lang="zh-CN">{c.premio.zh}</small></span></p>}
       {c.n === "agujero" && va && <i className="vj-cine__luz" />}

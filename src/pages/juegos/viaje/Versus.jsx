@@ -50,11 +50,11 @@ function Vivos({ paso, alListo, alFallar }) {
   return <canvas ref={lienzo} className="vj-vs__vivos" aria-hidden="true" />;
 }
 
-/** `paso`: 0 nada · 1 entran los dos rivales · 2 cae el VS. `a` reta y va con el rojo (izquierda o abajo); `b`, con el azul (derecha o arriba). `campo`: su campo ya está puesto desde el principio, sin entrar. */
+/** `paso`: 0 nada · 1 entran los dos rivales · 2 cae el VS · 3 el estallido del vídeo deja paso a su campo de batalla. `a` reta y va con el rojo (izquierda o abajo); `b`, con el azul (derecha o arriba). `campo`: su campo ya está puesto desde el principio, sin entrar. */
 export function Versus({ a, b, paso = 2, solo, campo }) {
   const [vivos, pon] = React.useState(() => (quieto() ? "no" : "")); // "" se preparan · "si" · "no": los dibujos
   return (
-    <div className={`vj-vs es-paso${paso}${solo ? " es-solo" : ""}${campo ? " es-puesto" : ""}${vivos === "no" ? "" : " es-vivo"}`} role="img" aria-label={`Duelo: ${a.nombre} contra ${b.nombre} · 对决`}>
+    <div className={`vj-vs es-paso${Math.min(paso, 2)}${paso > 2 ? " es-abre" : ""}${solo ? " es-solo" : ""}${campo ? " es-puesto" : ""}${vivos === "no" ? "" : " es-vivo"}`} role="img" aria-label={`Duelo: ${a.nombre} contra ${b.nombre} · 对决`}>
       {(paso > 0 || campo) && <div className="vj-vs__campo"><Mitades /></div>}
       <i className="vj-vs__luz" />
       {paso > 1 && <Frontera linea={ENTRE} />}
