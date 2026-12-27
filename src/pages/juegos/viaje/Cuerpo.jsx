@@ -40,7 +40,7 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) 
     const plan = setTimeout(() => { if (!vivo) pon((x) => (x === "carga" ? "lento" : x)); }, 1500), perdido = (e) => { e.preventDefault(); cancelAnimationFrame(raf); pon("quieto"); }; lienzo.addEventListener("webglcontextlost", perdido);
     return () => { cancelAnimationFrame(raf); clearTimeout(plan); mira.disconnect(); lienzo.removeEventListener("webglcontextlost", perdido); m.soltar(); lienzo.remove(); motor.current = null; };
   }, [color, lado, modo === "quieto"]);
-  React.useEffect(() => { const m = motor.current; if (m) { m.medir?.(); m.pon(estado, pose, clave); } }, [estado, pose, clave]);
+  React.useLayoutEffect(() => { const m = motor.current; if (m) { m.medir?.(); m.pon(estado, pose, clave); } }, [estado, pose, clave]);
   const [suya, trae] = React.useState(null), quietos = modo === "quieto";
   React.useEffect(() => { let vale = true; if (quietos && guardia(color, pose)) recorte(`${QUIEN[color]}-${guardia(color, pose)}`).then((u) => vale && trae([pose, u])).catch(() => vale && trae([pose, suelto(color, pose)])); return () => { vale = false; }; }, [quietos, color, pose]);
   const foto = quietos && guardia(color, pose) ? suya?.[1] : suelto(color, pose);
