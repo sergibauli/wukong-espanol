@@ -12,12 +12,12 @@ const HUESOS = [{ base: [0.4, 0.84], nuca: [0.42, 0.26], morro: [0.835, 0.46], q
 /** Dónde va, en su lámina, el trozo con la boca abierta del de hielo (dragon-boca-hielo.webp). */
 const BOCA_ABIERTA = [250 / 1536, 500 / 1536, 550 / 1536, 550 / 1536];
 /** Hacia dónde tira cada articulación en el segundo `s` de la tirada (null: espera): cuello y cabeza (positivo, atrás y arriba) y mandíbula (positivo, abierta), en radianes. */
-function postura(s, t, brio) {
+function postura(s, t, brio, k) {
   if (s == null) return [0.03 * Math.sin(t * 0.9) + brio * 0.05, 0.05 * Math.sin(t * 0.9 - 0.9) - 0.03 + brio * 0.16, -0.2 + brio * 0.3];
   if (s < 0.82) return [-0.03, -0.02, 0.2]; // abre la boca y aspira el dado
   if (s < CINE.chorro - 0.1) return [0.13, 0.19, -0.24]; // se lo traga y se echa atrás
   if (s < CINE.estalla - 0.1) { const f = Math.exp(-(s - CINE.chorro) * 1.6); return [-0.05 - 0.05 * f + 0.022 * Math.sin(t * 9), -0.05 - 0.08 * f + 0.034 * Math.sin(t * 9 - 1.1) + 0.012 * Math.sin(t * 23), 0.2 + 0.03 * Math.sin(t * 31)]; }
-  if (s < CINE.estalla + 0.3) return [0.08, 0.14, -0.05];
+  if (s < CINE.estalla + 0.3) return [0.08, 0.14, k ? 0.12 : -0.05]; // el de hielo no cierra la boca hasta que se acaba el aliento
   return [0, -0.12, -0.24];
 }
 /** Lo que el aire hace con el dado: [x, y] de más, en altos de pantalla (x, hacia la boca; y, hacia arriba) y `dentro`: 0, en su sitio; 1, en la boca del dragón. Lo aspira, se lo traga y lo escupe con el chorro, que lo mantiene temblando en el aire. */
@@ -45,7 +45,17 @@ export function encuadre(W, H, k, z = 1, falta = 0) {
   const m = ASOMA[k], alta = esAlta(W, H), as = W / H, larga = as > 1.9, w = alta ? 1.12 : larga ? 1.02 / as : Math.min(0.5, m.ancho / as), h = (w * as) / m.as, x = (alta ? (k ? 0.17 : -0.225) : k ? 1.06 - w : -0.06) + falta * (k ? 0.46 : -0.4), y = (alta ? 0.405 - m.boca[1] * h : larga ? 0.03 : 0.05) + falta * 0.1, dado = alta ? (k ? [0.43, 0.7] : [0.57, 0.72]) : larga ? (k ? [0.47, 0.77] : [0.53, 0.77]) : k ? [0.42, 0.77] : [0.58, 0.77];
   const [cx, cy] = dado, a = ([p, q, r]) => [cx + (x + p * w - cx) * z, cy + (y + q * h - cy) * z, ...(r ? [r * w * z] : [])], [X, Y] = a([0, 0]); return { x: X, y: Y, w: w * z, h: h * z, alta, boca: a(m.boca), ojo: a(m.ojo), cab: a(m.cab), dado, dadoX: cx, dadoY: cy };
 }
-const FRAG = /* glsl */ `uniform vec2 res; uniform sampler2D mapa; uniform float t, k, forma, op, brio; uniform vec4 caja; uniform vec3 cab, gesto, cabV; uniform vec2 boca, ojo; uniform float asl; ${UNIFORMES} ${BANA} uniform sampler2D mapa2; uniform float abre, ida; uniform vec4 trozo; vec4 leeHoja(sampler2D m, vec2 q){ vec4 c = texture2D(m, vec2(q.x, 1. - q.y)); vec2 z = (q - trozo.xy) / trozo.zw; if (abre > .001 && z.x > 0. && z.y > 0. && z.x < 1. && z.y < 1.) { vec4 b = texture2D(mapa2, vec2(z.x, 1. - z.y)); b.rgb += (1. - smoothstep(.02, .30, max(b.g, b.b))) * vec3(.22, .58, .95) * (gesto.y * .85 + gesto.x * .25); c = mix(c, b, abre); } return c; } ${VIVO.replace("texture2D(mapa, vec2(q.x, 1. - q.y))", "leeHoja(mapa, q)").replace("vec3(.75, .9, 1.) * 1.5", "vec3(.75, .9, 1.) * .22")} ${DOBLA}
+/** La boca del de hielo se abre como una mandíbula: el labio de abajo gira desde la bisagra (`BI`) y detrás asoma la garganta de la lámina abierta. Nunca se funden dos bocas distintas: en ángulos desde la bisagra
+ *  (0, hacia el hocico; positivo, hacia abajo), las dos quijadas se llevan antes al mismo sitio. `LA`: labio de arriba; `LB`: el de abajo, abierto; `BA`: barbilla, que no se mueve. */
+const MANDIBULA = /* glsl */ `const vec2 BI = vec2(.375, .405); const float LA = .47, BA = 1.31; vec2 dqx, dqy;
+vec4 hojaA(sampler2D m, vec2 q){ return texture2DGradEXT(m, vec2(q.x, 1. - q.y), dqx, dqy); }
+vec4 hojaB(sampler2D m, vec2 q){ vec2 z = (q - trozo.xy) / trozo.zw; if (z.x <= 0. || z.y <= 0. || z.x >= 1. || z.y >= 1.) return hojaA(m, q); vec4 b = texture2DGradEXT(mapa2, vec2(z.x, 1. - z.y), dqx / trozo.zw, dqy / trozo.zw); b.rgb += (1. - smoothstep(.02, .30, max(b.g, b.b))) * vec3(.22, .58, .95) * (gesto.y * .85 + gesto.x * .25); return b; }
+vec4 leeHoja(sampler2D m, vec2 q){
+  dqx = dFdx(q) * vec2(1., -1.); dqy = dFdy(q) * vec2(1., -1.); vec2 d = q - BI; float r = length(d), an = atan(d.y, -d.x), w = smoothstep(.15, .6, abre);
+  if (abre < .001 || r > .24) return hojaA(m, q); if (an <= LA || an >= BA) return mix(hojaA(m, q), hojaB(m, q), w);
+  float LB = mix(1., .80, smoothstep(.10, .135, r)), labio = mix(LA, LB, abre), u = clamp((an - labio) / (BA - labio), 0., 1.), c = mix(LA, BA, u), o = mix(LB, BA, u), h = an - LA < labio - an ? an : LB - (labio - an);
+  vec4 quij = mix(hojaA(m, BI + r * vec2(-cos(c), sin(c))), hojaB(m, BI + r * vec2(-cos(o), sin(o))), w); float punta = max(smoothstep(.2, .5, abre), smoothstep(.118, .098, r)); /* casi cerrada, los labios se juntan en la punta del hocico */ return mix(mix(quij, hojaB(m, BI + r * vec2(-cos(h), sin(h))), punta), quij, smoothstep(-.03, .01, an - labio)); }`;
+const FRAG = /* glsl */ `uniform vec2 res; uniform sampler2D mapa; uniform float t, k, forma, op, brio; uniform vec4 caja; uniform vec3 cab, gesto, cabV; uniform vec2 boca, ojo; uniform float asl; ${UNIFORMES} ${BANA} uniform sampler2D mapa2; uniform float abre, ida; uniform vec4 trozo; ${MANDIBULA} ${VIVO.replace("texture2D(mapa, vec2(q.x, 1. - q.y))", "leeHoja(mapa, q)").replace("vec3(.75, .9, 1.) * 1.5", "vec3(.75, .9, 1.) * .22")} ${DOBLA}
 float az2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main(){
   vec2 p = gl_FragCoord.xy / res; p.y = 1. - p.y; float as = res.x / res.y; vec2 ba = bana(gl_FragCoord.xy); vec3 tono = mix(vec3(1., .42, .10), vec3(.25, .62, 1.), k);
@@ -74,7 +84,7 @@ export class Cine {
   de(k) { if (k === this.k) return; this.parar(); this.k = k; }
   /** Lleva las articulaciones hacia su postura con muelles: el cuello manda, la cabeza llega después y se pasa un poco. */
   mover(s, t, brio) {
-    const meta = postura(s, t, brio), dt = Math.max(0, Math.min(0.1, t - this.antes)); this.antes = t;
+    const meta = postura(s, t, brio, this.k), dt = Math.max(0, Math.min(0.1, t - this.antes)); this.antes = t;
     for (let i = 0, n = Math.max(1, Math.ceil(dt / 0.008)); i < n; i++) for (let j = 0; j < 3; j++) { const w = [11, 13, 21][j] * (s == null || s < CINE.chorro - 0.12 ? 0.55 : 1), z = [0.62, 0.5, 0.6][j]; this.vel[j] += (w * w * (meta[j] - this.pose[j]) - 2 * z * w * this.vel[j]) * (dt / n); this.pose[j] += this.vel[j] * (dt / n); }
     return this.pose;
   }
@@ -82,7 +92,7 @@ export class Cine {
   poner(n, t, { seg = null, forma = 1, op = 1, brio = 0 }) {
     const u = this.u, r = u.res.value; this.plano.visible = !!n.pantalla && forma > 0.005 && op > 0.005; if (!this.plano.visible) { this.campo.aliento.parar(); return; }
     const s = seg ?? 0, sale = Math.max(0, Math.min(1, (s - CINE.chorro) / 1.1)), z = 1 + 0.03 * Math.min(1, s / CINE.chorro) + 0.05 * sale * sale * (3 - 2 * sale), v = Math.min(forma, op), falta = (1 - v) ** 2 * 3.3, e = encuadre(r.x, r.y, this.k, z, falta); const g = this.mover(seg, t, brio), h = HUESOS[this.k], a = ASOMA[this.k], en = (p) => { const [x, y] = mueveHuesos(this.k, p, g); return [e.x + x * e.w, e.y + y * e.h]; }, P = ([x, y]) => [x * a.as, y]; u.mapa.value = this.hojas[this.k];
-    u.asl.value = a.as; u.hueso.value.set(...P(h.base), ...P(h.nuca)); u.quija.value.set(...P(h.quijada), ...P(h.punta)); u.morro.value.set(...P(h.morro)); const abre = this.k ? Math.max(0, Math.min(1, (g[2] + 0.12) / 0.2)) : 0; u.mapa2.value = this.hojas[2]; u.abre.value = abre; u.giro.value.set(g[0], g[1], this.k ? 0 : g[2]); u.cabV.value.set(...en(a.cab), e.cab[2]);
+    u.asl.value = a.as; u.hueso.value.set(...P(h.base), ...P(h.nuca)); u.quija.value.set(...P(h.quijada), ...P(h.punta)); u.morro.value.set(...P(h.morro)); const abre = this.k ? Math.max(0, Math.min(1, (g[2] + 0.12) / 0.34)) : 0; u.mapa2.value = this.hojas[2]; u.abre.value = abre; u.giro.value.set(g[0], g[1], this.k ? 0 : g[2]); u.cabV.value.set(...en(a.cab), e.cab[2]);
     u.k.value = this.k; u.caja.value.set(e.x, e.y, e.w, e.h); u.cab.value.set(...e.cab); u.boca.value.set(...e.boca); u.ojo.value.set(...e.ojo); u.t.value = t % 600; u.forma.value = 1; u.op.value = Math.min(1, v * 6); u.ida.value = 1 - v; u.brio.value = brio; let mengua = 1; if (seg != null) { if (seg >= CINE.chorro && seg <= CINE.sale) { const f = empuje(seg)[2] * 0.9, b = en(a.boca); e.dado = [e.dado[0] + (b[0] - e.dado[0]) * f, e.dado[1] + (b[1] - e.dado[1]) * f]; mengua = 1 - 0.75 * f; } /* el dado va en la punta del chorro */ if (seg > CINE.sale) { const [dx, dy] = empuje(seg), lado = this.k ? -1 : 1; e.dado = [e.dado[0] + (lado * dx * r.y) / r.x, e.dado[1] - dy]; } } e.boca = this.boca = en(a.boca); this.campo.aliento.poner(e, this.k, t, seg, n.radio * mengua, brio);
   }
   parar() { if (this.plano.visible) this.campo.aliento.parar(); this.plano.visible = false; }

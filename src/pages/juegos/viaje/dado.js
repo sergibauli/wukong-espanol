@@ -144,12 +144,12 @@ export class Tirada {
   }
   /** Con un seis asoma la cabeza del dragón y ruge. `d`: { x, y, lado } en lados del dado. */
   asomar(d, forma, ruge, t, tono) { const o = this.cabeza, s = this.u(o); o.visible = !!s.mapa.value && forma > 0.005; if (!o.visible) return; const w = d.lado * (0.86 + 0.14 * forma + ruge * 0.06); o.scale.set(w, w, 1); o.position.set(d.x, d.y - (1 - forma) * d.lado * 0.12, -0.6); s.t.value = t; s.forma.value = forma; s.ruge.value = ruge; s.tono.value = tono; }
-  /** Reparte las chispas de un golpe en (x, y). */
-  soltarChispas(x, y, k) { this.l.forEach((c, i) => { const a = azar(0, TAU), f = (1.2 + 7.5 * Math.random() ** 2) * k; Object.assign(c, { x, y, vx: Math.cos(a) * f, vy: Math.abs(Math.sin(a)) * f * 1.05 + 1, e: azar(0.014, 0.05), vida: i % 9 < 4 ? azar(0.35, 1.15) : 0.001 }); }); this.hace = 0; this.chispas.visible = true; }
+  /** Reparte las chispas de un golpe en (x, y). `dura`: cuánto viven; con menos de 1 se apagan antes de caer como lluvia. */
+  soltarChispas(x, y, k, dura = 1) { this.corta = dura < 1 ? 0.3 : 9; this.l.forEach((c, i) => { const a = azar(0, TAU), f = (1.2 + 7.5 * Math.random() ** 2) * k; Object.assign(c, { x, y, vx: Math.cos(a) * f, vy: Math.abs(Math.sin(a)) * f * 1.05 + 1, e: azar(0.014, 0.05), vida: i % 9 < 4 ? azar(0.35, 1.15) * dura : 0.001 }); }); this.hace = 0; this.chispas.visible = true; }
   /** Las chispas vuelan por su cuenta: dt en segundos. Devuelve si quedan. */
   volar(dt) {
     if (!this.chispas.visible) return false; const T = (this.hace += dt), a = this.cp; let quedan = false;
-    this.l.forEach((c, i) => { const v = T / c.vida, fr = (1 - Math.exp(-2.2 * T)) / 2.2, x = c.x + c.vx * fr, y = c.y + c.vy * fr - 4.6 * T * T, dx = c.vx * Math.exp(-2.2 * T), dy = c.vy * Math.exp(-2.2 * T) - 9.2 * T, q = Math.hypot(dx, dy) || 1, L = v < 1 ? (0.05 + q * 0.055) * (1 - v * 0.6) : 0, w = v < 1 ? c.e * (1 - v * v) : 0, ux = dx / q, uy = dy / q; if (v < 1) quedan = true; for (let k = 0; k < 4; k++) { const s = k & 1 ? 1 : -1, r = k & 2 ? 1 : -1; a.setXYZ(i * 4 + k, x + ux * L * s - uy * w * r, y + uy * L * s + ux * w * r, 0.4); } });
+    this.l.forEach((c, i) => { const v = T / c.vida, fr = (1 - Math.exp(-2.2 * T)) / 2.2, x = c.x + c.vx * fr, y = c.y + c.vy * fr - 4.6 * T * T, dx = c.vx * Math.exp(-2.2 * T), dy = c.vy * Math.exp(-2.2 * T) - 9.2 * T, q = Math.hypot(dx, dy) || 1, L = v < 1 && y > (this.piso ?? -99) ? Math.min(this.corta, 0.05 + q * 0.055) * (1 - v * 0.6) : 0, w = v < 1 && y > (this.piso ?? -99) ? c.e * (1 - v * v) : 0, ux = dx / q, uy = dy / q; if (v < 1) quedan = true; for (let k = 0; k < 4; k++) { const s = k & 1 ? 1 : -1, r = k & 2 ? 1 : -1; a.setXYZ(i * 4 + k, x + ux * L * s - uy * w * r, y + uy * L * s + ux * w * r, 0.4); } });
     a.needsUpdate = true; this.chispas.visible = quedan; return quedan;
   }
   soltar() { this.suelta = true; this.cine?.soltar(); this.mapa.dispose(); for (const x of this.laminas || []) x.dispose(); this.g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
