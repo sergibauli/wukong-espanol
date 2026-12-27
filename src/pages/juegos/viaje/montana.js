@@ -573,9 +573,9 @@ export class Montana {
     g.add(c); g.position.copy(this.gDado.position); g.scale.copy(this.gDado.scale); g.userData.k = this.puesto; g.traverse((o) => o.layers.set(0)); this.mesa.camara.add(g); this.fijos.push(g); this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos();
   }
   /** Para el choque los dos dados se apartan, más pequeños: cada uno junto a su número y en su campo (v67-viaje-duelo.css los coloca igual). */
-  enfrentar() {
-    const m = this.mesa, W = m.w || 1, H = m.h || 1, alto = W < H * 0.9, u = (10 * Math.tan((m.camara.fov * Math.PI) / 360)) / H, sitio = [0, 1].map((k) => sitioDuelo(k, alto)); // no se mueven: solo encogen un poco
-    this.fijos.forEach((g, n) => { if (g.userData.aparte) return; g.userData.aparte = true; const i = g.userData.k ?? n, [x, y] = sitio[i], a = g.position.clone(), b = a.clone().set((x - 0.5) * W * u, (0.5 - y) * H * u, a.z), e = g.scale.x; m.paso(this.quieto ? 1 : 420, (t) => { const k = suave(t); g.position.lerpVectors(a, b, k); g.position.y += Math.sin(Math.PI * k) * e * 0.35; g.scale.setScalar(e * (1 - 0.12 * k)); g.rotation.z = Math.sin(Math.PI * k) * (i ? -0.3 : 0.3); }); });
+  enfrentar(espejo = -1) { // `espejo`: quien devuelve el golpe; su dado deja el sitio al espejo
+    const m = this.mesa, W = m.w || 1, H = m.h || 1, alto = W < H * 0.9, u = (10 * Math.tan((m.camara.fov * Math.PI) / 360)) / H, sitio = [0, 1].map((k) => { const [x, y] = sitioDuelo(k, alto), d = (alto ? 0.09 : 0.03) * (k ? -1 : 1); return [x + d, y + (alto ? 0.012 : 0)]; }); // se apartan de la mano que lanza
+    this.fijos.forEach((g, n) => { if (g.userData.aparte) return; g.userData.aparte = true; const i = g.userData.k ?? n, [x, y] = sitio[i], a = g.position.clone(), b = a.clone().set((x - 0.5) * W * u, (0.5 - y) * H * u, a.z), e = g.scale.x; m.paso(this.quieto ? 1 : 420, (t) => { const k = suave(t); g.position.lerpVectors(a, b, k); g.position.y += Math.sin(Math.PI * k) * e * 0.35; g.scale.setScalar(Math.max(0.001, e * (1 - (i === espejo ? 1 : 0.27) * k))); g.rotation.z = Math.sin(Math.PI * k) * (i ? -0.3 : 0.3); }); });
   }
   /** El vendaval del abanico se lleva por los aires el dado ya tirado de `k`. */
   soplar(k) {

@@ -247,7 +247,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         va({ fase: "tira", turno: k, val: [], orbes: [...orbes] }); val[k] = await tirarDuelo(id, dos[k], k); va({ fase: "sale", turno: k, val: [...val], orbes: [...orbes] }); await esperar(650, id);
       }
       // Un solo ataque por ronda: el de quien ha sacado más. El otro se cubre y, si su bola es de defensa, le vale ahora
-      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; efecto = k == null ? null : tactica(orbes[k], orbes[1 - k], val[k]); e.enfrentar();
+      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; efecto = k == null ? null : tactica(orbes[k], orbes[1 - k], val[k]); e.enfrentar(efecto?.devuelve ? 1 - k : -1);
       if (k == null) { son.dado("tambor", 2); va({ fase: "empate", val, orbes }); await esperar(1300, id); continue; } // nadie ataca
       va({ fase: "choque", ataca: k, val, orbes, efecto }); avivar(1); e.campo?.atacar?.(k); son.voz(dos[k].color, "elige"); son.dado("grune", k); setTimeout(() => son.dado("fuego", k), 300); await esperar(CHOQUE + (efecto.devuelve ? DEVUELTO : 0), id);
       son.dado("tambor", 3); son.dado("choca"); e.campo?.golpe?.(2); navigator.vibrate?.([140, 50, 60]);
@@ -483,13 +483,13 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const voz = s?.aviso ? s.aviso.es : s?.valor ? `${j.nombre}: ${s.valor}` : "";
 
   return (
-    <MarcoPartida className={`vj${s?.final ? " es-final" : ""}${yo?.pos >= RECTA ? " es-recta" : ""}${s?.duelo ? " es-duelo" : ""}`} titulo="El viaje del Rey Mono" tituloZh="美猴王之旅" unidad={contenido.rotulo || `U${contenido.numero} · ${contenido.nivel}`} alSalir={alSalir}
+    <MarcoPartida className={`vj${s?.final ? " es-final" : ""}${yo?.pos >= RECTA ? " es-recta" : ""}${s?.duelo ? " es-duelo" : ""}`} titulo="Viaje del Rey Mono" tituloZh="美猴王之旅" unidad={contenido.rotulo || `U${contenido.numero} · ${contenido.nivel}`} alSalir={alSalir}
       marcadores={yo && <Dato valor={yo.racha} es="Racha" zh="连对" className={yo.racha > 1 ? "vj-racha" : ""} />}
       acciones={<>
         <BotonMarco etiqueta={musicEnabled ? "Quitar la música · 关闭音乐" : "Poner música · 打开音乐"} aria-pressed={musicEnabled} onClick={toggleMusic} className={musicEnabled ? "" : "vj-sinmusica"}><MusicIcon size={20} aria-hidden="true" /></BotonMarco>
         <BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setAyuda(true)}><HelpCircleIcon size={20} aria-hidden="true" /></BotonMarco>
       </>}>
-      <div className={`vj-zona${lista ? " es-lista" : ""}${mirando ? " es-mirando" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
+      <div className={`vj-zona${lista ? " es-lista" : ""}${mirando ? " es-mirando" : ""}${plana ? " es-plana" : ""}${s?.dado === "rodando" || s?.dado === "resultado" ? " es-rodando" : ""}`} ref={zona}>
         <Cielo ref={cielo} />
         {s?.duelo && <DueloEscena d={s.duelo} plana={plana} />}
         {!lista && <Subiendo />}

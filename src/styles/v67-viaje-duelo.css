@@ -117,18 +117,10 @@
 .vj-duelo__risco img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; } .vj-duelo__risco img.es-esta { opacity: 1; }
 .vj-duelo__risco.es-rota img.es-esta { mask-image: linear-gradient(#000 50%, transparent 60%); } .vj-duelo__risco img.es-suelta { opacity: 1; mask-image: linear-gradient(transparent 46%, #000 54%); transform-origin: 46% 60%; animation: vjDesprende 1.5s .1s cubic-bezier(.5, 0, .9, .6) both; } @keyframes vjDesprende { 12% { transform: translateY(1.5%) rotate(.8deg); } 22% { transform: translateY(2%) rotate(-.6deg); opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(150%) rotate(-19deg) scale(.86); opacity: 0; } }
 .vj-poder.es-derrumbe { z-index: auto; height: 190%; bottom: -128%; } .vj-poder.es-polvo { height: 132%; bottom: -52%; opacity: .72; } .vj-poder.es-polvo.es-fuego canvas { filter: sepia(.5) hue-rotate(-18deg) saturate(1.3) brightness(.82); } .vj-poder.es-polvo.es-hielo canvas { filter: brightness(1.15) hue-rotate(170deg) saturate(1.4); }
-/* Islas a lo lejos (islas-fuego, islas-hielo: cuatro en fila), más apagadas cuanto más lejos, cada una en su mundo */
-.vj-islas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } .vj-islas i { position: absolute; left: var(--x); top: var(--y); width: var(--w); aspect-ratio: 300 / 440; translate: -50% -50%; background: url(../../public/juegos/viaje/islas-fuego.webp) calc(var(--n) * 100% / 3) 0 / 400% 100% no-repeat; filter: brightness(var(--luz, .78)) saturate(.85) blur(var(--b, .5px)); animation: vjIsla 7s calc(var(--n) * -2.3s) ease-in-out infinite alternate; } .vj-islas .es-hielo { background-image: url(../../public/juegos/viaje/islas-hielo.webp); animation-duration: 8.6s; } @keyframes vjIsla { from { transform: translateY(5%) rotate(-.7deg); } to { transform: translateY(-5%) rotate(.7deg); } }
-.vj-islas .es-fuego.es-n0 { --x: 37%; --y: 15%; --w: 5vw; } .vj-islas .es-fuego.es-n1 { --x: 5%; --y: 40%; --w: 6vw; } .vj-islas .es-fuego.es-n2 { --x: 45%; --y: 84%; --w: 9vw; --luz: .88; } .vj-islas .es-fuego.es-n3 { --x: 12%; --y: 13%; --w: 3.6vw; --luz: .65; }
-.vj-islas .es-hielo.es-n0 { --x: 63%; --y: 30%; --w: 6vw; } .vj-islas .es-hielo.es-n1 { --x: 95%; --y: 36%; --w: 6.5vw; } .vj-islas .es-hielo.es-n2 { --x: 70%; --y: 80%; --w: 8.5vw; --luz: .88; } .vj-islas .es-hielo.es-n3 { --x: 72%; --y: 12%; --w: 3.6vw; --luz: .65; }
 @media (max-aspect-ratio: 9/10) {
-  .vj-islas .es-fuego.es-n0 { --x: 93%; --y: 65%; --w: 11vw; } .vj-islas .es-fuego.es-n1 { --x: 8%; --y: 55%; --w: 11vw; } .vj-islas .es-fuego { display: none; } .vj-frente.es-fin .vj-islas { opacity: 0; }
   .vj-frente.vj-frente:not(.es-escoge) .vj-placa.es-izq { left: auto; right: 1.5%; } /* enfrente de su luchador, como la del rival: así se ve entera su plataforma */ .vj-frente:not(.es-escoge) .vj-placa.es-izq .vj-placa__orbe { right: auto; left: -9%; }
-  .vj-islas .es-hielo.es-n0 { --x: 12%; --y: 37%; --w: 13vw; } .vj-islas .es-hielo.es-n1 { --x: 40%; --y: 30%; --w: 10vw; } .vj-islas .es-hielo.es-n2 { --x: 94%; --y: 50%; --w: 14vw; } .vj-islas .es-hielo.es-n3 { --x: 48%; --y: 9%; --w: 8vw; --luz: .65; }
 }
-@media (prefers-reduced-motion: reduce) { .vj-islas i, .vj-duelo__risco img.es-suelta { animation: none; } .vj-duelo__risco img.es-suelta { display: none; } }
-/* El dado vive en el lienzo de detrás: las islas de en medio se apartan mientras está en juego */
-.vj-islas, .vj-islas i { transition: opacity .35s; } .vj-frente:is(.es-tira, .es-sale, .es-choque, .es-golpe, .es-empate) .vj-islas :is(.es-hielo.es-n0, .es-hielo.es-n1, .es-hielo.es-n2, .es-fuego.es-n0, .es-fuego.es-n2) { opacity: 0; } @media (max-aspect-ratio: 9/10) { .vj-frente:is(.es-choque, .es-golpe, .es-empate) .vj-islas .es-hielo.es-n0 { opacity: 1; } } @media (min-aspect-ratio: 9/10) { .vj-frente .vj-islas .es-hielo.es-n1.es-n1.es-n1 { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vj-duelo__risco img.es-suelta { animation: none; } .vj-duelo__risco img.es-suelta { display: none; } }
 
 /* v75 · El dado que lanzan con las manos vuela por delante de los luchadores y de sus rocas (montana.js, pintarEncima) */
 .vj-dado-encima { position: fixed; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -148,3 +140,7 @@
 /* Yumimi no crece ni se corre de sitio entre su tirada y la del otro: pisaba el dado */
 @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-izq, .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-tira { left: 27%; scale: .86; } }
 .vj-poder.es-hielo.es-escudo { left: 42%; } .vj-poder.es-fuego.es-escudo { left: 53%; }
+.vj-elige__lema span { padding: 1px 10px; border-radius: 99px; background: rgba(12, 5, 14, .62); }
+/* v78 · Menos cosas a la vez: sin islas detrás de los dados; mientras rueda el dado, el botón del mapa se aparta */
+.es-rodando .vj-ver { opacity: 0; pointer-events: none; transition: opacity .2s; }
+@media (max-width: 420px) { .vj .jt34-titulo b { font-size: 13px; letter-spacing: -.02em; } }

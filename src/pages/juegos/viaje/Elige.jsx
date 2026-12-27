@@ -9,7 +9,7 @@ export const BOLAS = {
   tormenta: { es: ["Tormenta", "Ventisca"], zh: ["风暴", "暴雪"], hace: ["Quita 2 o los pierdes", "胜 −2 · 败 −2"] },
   escudo: { es: ["Escudo", "Escudo"], zh: ["护盾", "护盾"], hace: ["Ataca y te protege", "攻守兼备"] },
   loto: { es: ["Flor de loto", "Flor de loto"], zh: ["莲花", "莲花"], hace: ["Recupera 1 vida", "恢复 1 命"] },
-  baston: { es: ["Bastón gigante", "Bastón gigante"], zh: ["金箍棒", "金箍棒"], hace: ["Quita 1 y rompe escudos", "−1 命 · 破盾"] },
+  baston: { es: ["Bastón", "Bastón"], zh: ["金箍棒", "金箍棒"], hace: ["Rompe escudos", "−1 命 · 破盾"] },
   rayo: { es: ["Rayo", "Rayo"], zh: ["天雷", "天雷"], hace: ["Con 5 o 6 quita 2", "5、6点 −2 命"] },
   abanico: { es: ["Abanico", "Abanico"], zh: ["芭蕉扇", "芭蕉扇"], hace: ["El rival repite", "输则对手重掷"] },
   espejo: { es: ["Espejo", "Espejo"], zh: ["八角镜", "八角镜"], hace: ["Devuelve el golpe", "输则反弹攻击"] },
