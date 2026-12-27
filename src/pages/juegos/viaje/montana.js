@@ -641,7 +641,7 @@ export class Montana {
   get azul() { return this.enArena ? this.puesto === 1 : this.dragonDe === 1; }
   mostrarDado(k) {
     if (k != null) this.dragonDe = k; if (!this.enArena) this.dado.material = this.azul ? (this.carasAzules ||= this.hacerCaras(LACA.azul)) : this.carasRojas;
-    const z = this.selloDado; this.dado.scale.setScalar(1); this.apagarPuntos(); this.faseDado = "espera"; this.nidoPx = null; this.duerme = this.velando = 0; this.tirada.colorear(this.azul ? -1 : 1); if (this.dragonDado) for (const o of this.fijos || []) o.visible = false; this.gDado.visible = true; this.sitioDado(); this.tirada.quieta(); this.tirada.chispas.visible = false; Object.assign(z, { op: 0.95, abre: 0, onda: 0, v: 0.35, fin: null });
+    const z = this.selloDado; this.dado.scale.setScalar(1); this.apagarPuntos(); this.faseDado = "espera"; this.nidoPx = null; this.duerme = this.velando = 0; this.tirada.colorear(this.azul ? -1 : 1); if (this.dragonDado && !this.enArena) for (const o of this.fijos || []) o.visible = false; /* en el duelo, el dado del otro se queda a la vista: hay que ganarle */ this.gDado.visible = true; this.sitioDado(); this.tirada.quieta(); this.tirada.chispas.visible = false; Object.assign(z, { op: 0.95, abre: 0, onda: 0, v: 0.35, fin: null });
     this.mesa.paso(620, (t) => { const q = lim(t / 0.62, 0, 1), k = q < 1 ? 1 - Math.exp(-6 * q) * Math.cos(q * 9) : 1; z.abre = suave(t) * 1.12; this.brota = k; this.gDado.scale.setScalar(this.enMano ? this.lado : Math.max(0.001, this.lado * k)); if (this.quieto) this.tirada.sellar(z.op, z.abre, 0, 0); });
   }
   apagarPuntos() { for (const o of this.ascuas) { o.visible = false; o.material.opacity = 0; } }
