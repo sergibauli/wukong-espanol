@@ -2,12 +2,12 @@
 // (flujo alrededor de un cilindro), con una capa por detrás de él y otra, más fina, por delante. `u` lo leen también los mundos, para que la luz bañe la escena y el aire tiemble a su paso.
 import { Mesh, PlaneGeometry, ShaderMaterial, TextureLoader, Vector2, Vector3 } from "three";
 /** Segundos de la tirada: abre la boca, sale el chorro, llega al dado, estalla y se acaba. `foco`, solo para el dragón de malla. */
-export const CINE = { boca: 0.5, chorro: 1.3, prende: 1.5, estalla: 2.8, fin: 3.8, foco: 0.665 };
+export const CINE = { boca: 0.5, chorro: 1.3, prende: 1.5, sale: 1.62, estalla: 2.8, fin: 3.8, foco: 0.665 };
 export const UNIFORMES = /* glsl */ `uniform vec2 aBoca, aDado; uniform float aRadio, aSale, aCorta, aFuerza;`;
 /** `baña(P)`: la luz que echa el chorro en el píxel P; x, cerca del chorro; y, cerca del dado. */
 export const BANA = /* glsl */ `vec2 bana(vec2 P){ vec2 D = aDado - aBoca; float L = length(D) + 1., s = clamp(dot(P - aBoca, D) / (L * L), aCorta, max(aCorta, aSale)), r = length(P - aBoca - D * s) / aRadio, q = length(P - aDado) / aRadio; return vec2(exp(-r * .62) * step(.001, aSale) * (1. - aCorta), exp(-q * .42) * smoothstep(.85, 1., aSale) * (1. - aCorta)) * aFuerza; }`;
 const VERT = /* glsl */ `uniform vec2 res, aBoca, aDado; uniform float aRadio, larga; void main(){ vec2 m = vec2(aRadio * (4.6 + max(larga, 0.) * 5.)), a = min(aBoca, aDado) - m, b = max(aBoca, aDado) + m; gl_Position = vec4(mix(a, b, uv) / res * 2. - 1., 0., 1.); }`;
-const FRAG = (delante) => /* glsl */ `precision highp float; ${UNIFORMES} uniform vec2 res; uniform float t, k, toma, larga; uniform sampler2D niebla;
+const FRAG = (delante) => /* glsl */ `precision highp float; ${UNIFORMES} uniform vec2 res; uniform float t, k, toma, larga; uniform sampler2D niebla, chorro; uniform float hayChorro;
 vec3 cuadro(float f, vec2 p){ return texture2D(niebla, vec2((mod(f, 4.) + p.x) * .25, 1. - (floor(f / 4.) + 1. - p.y) * .5)).rgb; } // los ocho instantes de la niebla del dueño (aliento-niebla.webp)
 float az(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(az(i), az(i + vec2(1., 0.)), f.x), mix(az(i + vec2(0., 1.)), az(i + 1.), f.x), f.y); }
@@ -32,8 +32,12 @@ void main(){
     vec3 col = mix(ascua(calor * .97 + .07), helada(calor * .96 + .10), k) * (1. + .25 * smoothstep(.80, 1., calor)); vec3 humo = mix(vec3(.10, .035, .02), vec3(.55, .78, 1.), k); float hu = step(-.01, larga) * smoothstep(.02, .22, dens) * (1. - al) * (.10 + .22 * k); al *= smoothstep(.04, .44, calor) * .97 + .03; 
     sal = vec4(col * al + humo * hu * (.35 + .65 * relieve), al * mix(.86, .80, k) + hu * .7);
     ${delante ? "" : `if (k > .5 && abs(larga) < .01) { // el cuerpo del aliento helado: bocanadas que se relevan mientras sopla y rodean el dado
-      float lleva = aCorta > .01 ? 4. + aCorta * 3. : aSale < 1. ? aSale * 3. : 3. + abs(fract(t * 1.6) * 2. - 1.) * 1.0, f0 = floor(lleva), en = x / (L + R * 3.2); vec2 p = vec2(1. - en, .5 + psi / 6.4) + w * vec2(.05, .07) * smoothstep(0., .4, en); float acaba = smoothstep(1., .72, en) * smoothstep(.488, .36, abs(p.y - .5)); p.x += (fract(t * 1.6) - .5) * .05 * en;
+      float lleva = aCorta > .01 ? 4. + aCorta * 3. : aSale < 1. ? aSale * 3. : 3. + abs(fract(t * 1.6) * 2. - 1.) * 1.0, f0 = floor(lleva), en = x / (L + R * 3.2); vec2 p = vec2(1. - en, .5 + psi / 6.4) + w * vec2(.05, .07) * smoothstep(0., .4, en); float boq = .03 + max(0., en) * 1.4, acaba = smoothstep(0., .09, en) * smoothstep(boq, boq * .3, abs(p.y - .5)) * smoothstep(1., .72, en) * smoothstep(.488, .36, abs(p.y - .5)); p.x += (fract(t * 1.6) - .5) * .05 * en;
       if (en > 0. && en < 1. && abs(p.y - .5) < .488) { p = clamp(p, .012, .988); vec3 z = mix(cuadro(f0, p), cuadro(min(7., f0 + 1.), p), lleva - f0) * hasta * acaba; z = z * 1.15 + z * z * .5; sal.rgb = sal.rgb * (1. - z.b * .35) + z * .85; sal.a = max(sal.a, min(1., z.b) * .85); } }`}
+    ${delante ? "" : `if (hayChorro > .5 && abs(larga) < .01) { // el chorro del dueño (chorro-*.webp): se abre desde la boca sin parar, en dos relevos que crecen, y rodea el dado
+      float LL = L + R * 2.1, f1 = fract(t * 2.3), f2 = fract(f1 + .5), m = abs(f1 * 2. - 1.), en = x / LL; vec2 e = vec2(en, (psi * R) / LL * mix(mix(1.35, 2.3, k), mix(1.2, 1.35, k), clamp(en * 1.4, 0., 1.)) + (w.y * .20 + sin(en * 9. - t * 11.) * .022) * smoothstep(0., .35, en));
+      vec2 e1 = e * exp(-(f1 - .5) * .75), e2 = e * exp(-(f2 - .5) * .75); vec4 za = texture2D(chorro, vec2(e1.x + .008, .5 + e1.y / .62)), zb = texture2D(chorro, vec2(e2.x + .008, .5 - e2.y / .62)); za.rgb *= za.a; zb.rgb *= zb.a;
+      float cono = .07 + max(0., en) * 1.5; vec4 z = mix(za, zb, m) * smoothstep(0., .07, en) * smoothstep(cono, cono * .35, abs(e.y)) /* nace estrecho: el borde de la lámina no se ve */ * hasta * desde * smoothstep(1.06, .70, en) * smoothstep(.31, .24, abs(e.y)); z.rgb *= mix(vec3(1.), mix(vec3(1.05, .74, .38), vec3(.16, .52, .98), k), smoothstep(.45, .85, min(z.r, min(z.g, z.b))) * smoothstep(mix(.42, .30, k), mix(.62, .52, k), a1 + .16 * hebra) * mix(1., .9, k)) * 1.2; sal = vec4(z.rgb + sal.rgb * (1. - z.a * .72), max(sal.a * .8, z.a)); }`}
     for (float i = 0.; i < 2.; i++) { vec2 g = vec2((phi + L / R) * (1.5 + i) - t * vel * (1.7 + i * .8), psi * (3.2 + 2.4 * i)) + i * 9.; vec2 id = floor(g); float h = az(id + i * 31.), h2 = fract(h * 91.7); vec2 f = fract(g) - vec2(.5, .3 + .4 * h2); float lar = mix(2.2, 5., k); float br = exp(-(f.x * f.x * lar + f.y * f.y * mix(70., 160., k)) * 3.) * step(.80, h); sal.rgb += mix(vec3(1., .72, .28), vec3(.86, .97, 1.), k) * br * 1.5 * hasta * desde * cola * smoothstep(1.9, .5, abs(n)) * step(0., s) ${delante ? "* smoothstep(2.6, 1.4, r) * step(abs(larga), .01)" : ""}; } // chispas o agujas de hielo que arrastra
   }
   ${delante ? "" : `float g = length(d) / R; vec3 tono = mix(vec3(1., .50, .12), vec3(.35, .75, 1.), k); float brota = max(toma, step(.001, aSale) * (1. - aCorta) * .9) * step(abs(larga), .01); // la garganta se enciende antes de soplar y se traga las brasas
@@ -43,12 +47,14 @@ void main(){
 const lim = (x) => Math.max(0, Math.min(1, x)), suave = (x) => x * x * (3 - 2 * x);
 export class Aliento {
   constructor(camara, res, base) {
-    const V = (value) => ({ value }); this.u = { res, niebla: V(null), t: V(0), k: V(0), toma: V(0), larga: V(0), aBoca: V(new Vector2()), aDado: V(new Vector2()), aRadio: V(60), aSale: V(0), aCorta: V(0), aFuerza: V(1) }; this.gesto = new Vector3(); if (base != null) new TextureLoader().load(`${base}juegos/viaje/aliento-niebla.webp`, (x) => { x.anisotropy = 4; if (this.fuera) x.dispose(); else this.u.niebla.value = x; }, undefined, () => {});
+    const V = (value) => ({ value }); this.u = { res, niebla: V(null), chorro: V(null), hayChorro: V(0), t: V(0), k: V(0), toma: V(0), larga: V(0), aBoca: V(new Vector2()), aDado: V(new Vector2()), aRadio: V(60), aSale: V(0), aCorta: V(0), aFuerza: V(1) }; this.gesto = new Vector3(); if (base != null) new TextureLoader().load(`${base}juegos/viaje/aliento-niebla.webp`, (x) => { x.anisotropy = 4; if (this.fuera) x.dispose(); else this.u.niebla.value = x; }, undefined, () => {});
     this.piezas = [false, true].map((delante) => { const o = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG(delante), uniforms: this.u, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); o.frustumCulled = false; o.renderOrder = delante ? 9.4 : 8.4; o.visible = false; camara.add(o); return o; });
   }
+  /** Los dos chorros del dueño (solo la tirada de la torre los usa). */
+  traerChorros() { this.chorros = []; ["fuego", "hielo"].forEach((n, i) => new TextureLoader().load(`./juegos/viaje/chorro-${n}.webp`, (x) => { x.anisotropy = 4; if (this.fuera) x.dispose(); else this.chorros[i] = x; }, undefined, () => {})); }
   /** `e`: encaje (mundos.js). `seg`: segundo de la tirada o null si espera. `radio`: medio dado, en partes del alto. */
   poner(e, k, t, seg, radio, brio = 0) {
-    const u = this.u, { x: W, y: H } = u.res.value; u.k.value = k; u.t.value = t % 600; u.aBoca.value.set(e.boca[0] * W, (1 - e.boca[1]) * H); u.aDado.value.set(e.dado[0] * W, (1 - e.dado[1]) * H); u.aRadio.value = Math.max(8, radio * H);
+    const u = this.u, { x: W, y: H } = u.res.value; const ch = this.chorros?.[k]; u.chorro.value = ch || null; u.hayChorro.value = ch ? 1 : 0; u.k.value = k; u.t.value = t % 600; u.aBoca.value.set(e.boca[0] * W, (1 - e.boca[1]) * H); u.aDado.value.set(e.dado[0] * W, (1 - e.dado[1]) * H); u.aRadio.value = Math.max(8, radio * H);
     const s = seg ?? 0; u.toma.value = seg == null ? brio * 0.5 : suave(lim((s - CINE.boca + 0.35) / 0.85)) * (1 - lim((s - CINE.chorro) / 0.12)); u.aSale.value = seg == null ? 0 : lim((s - CINE.chorro) / (CINE.prende - CINE.chorro)); u.aCorta.value = seg == null ? 0 : suave(lim((s - CINE.estalla + 0.12) / 0.42));
     this.gesto.set(u.toma.value, u.aSale.value * (1 - u.aCorta.value), brio); const ver = seg != null ? s < CINE.estalla + 0.32 : brio > 0.02; for (const o of this.piezas) o.visible = ver && (o === this.piezas[0] || (u.aSale.value > 0.5 && u.aCorta.value < 0.98));
   }
@@ -57,5 +63,5 @@ export class Aliento {
     const u = this.u, { x: W, y: H } = u.res.value, r = radio * H, n = Math.hypot(vx, vy) || 1; for (const o of this.piezas) o.visible = op > 0.01; u.larga.value = larga; u.k.value = k; u.t.value = t % 600; u.aRadio.value = Math.max(8, r); u.aDado.value.set(x * W, (1 - y) * H); u.aBoca.value.set(x * W + (vx / n) * r * 1.5, (1 - y) * H - (vy / n) * r * 1.5); u.aSale.value = 1; u.aCorta.value = 0; u.aFuerza.value = op;
   }
   parar() { this.u.aSale.value = this.u.toma.value = 0; this.gesto.set(0, 0, 0); for (const o of this.piezas) o.visible = false; }
-  soltar() { this.fuera = true; this.u.niebla.value?.dispose(); for (const o of this.piezas) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } }
+  soltar() { this.fuera = true; for (const x of this.chorros || []) x?.dispose(); this.u.niebla.value?.dispose(); for (const o of this.piezas) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } }
 }
