@@ -148,6 +148,8 @@
 /* v78 · El Rey Mono, más arriba: su plataforma queda entera en su mitad y no se mete en la de quien juega */
 @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { bottom: 60.5%; } }
 @media (min-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der, .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der.es-tira { translate: calc(-50% + var(--cede, 0) * 1vw) 1%; } }
+/* v79 · Su roca, algo menor y más a la derecha: deja sitio a su dado, que cae en el centro, arrimado al rayo */
+@media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { left: 77%; } .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-tira { left: 83%; } .vj-frente.vj-frente .vj-duelo__lado.es-der .vj-duelo__risco.vj-duelo__risco { width: 122%; } }
 /* en pantallas bajas, lo justo para que su cabeza no se meta bajo su placa */
-@media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 54/100) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { bottom: 57%; } }
+@media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 54/100) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { bottom: 57%; } .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der .vj-duelo__risco.vj-duelo__risco { width: 108%; } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der, .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der.es-tira { translate: calc(-50% + var(--cede, 0) * 1vw) 12%; } }
