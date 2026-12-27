@@ -31,7 +31,7 @@ void main(){
   float mitad = smoothstep(-.05, .05, delante > .5 ? -p.y : p.y); haz *= mitad; nucleo *= mitad;
   vec3 c = mix(mix(vec3(1., .22, .02), vec3(1., .74, .24), haz), mix(vec3(.12, .48, 1.), vec3(.74, .94, 1.), haz), frio) * haz * 1.35 + vec3(1., .97, .92) * nucleo * 1.1;
   vec2 g = vec2(an * 40. + t * 14., r * 9.), n = floor(g); vec2 h = az2(n); c += mix(vec3(1., .66, .22), vec3(.8, .95, 1.), frio) * smoothstep(.16, .0, length((fract(g) - .2 - .6 * h) * vec2(.5, 1.))) * step(.86, h.x) * smoothstep(.34, .0, abs(r - .78)) * mitad * 1.2; // chispas sueltas
-  float a = max(max(c.r, c.g), c.b) * .55, osc = delante > .5 ? 0. : fondo * mix(.78, .55, frio) * smoothstep(.92, .38, lejos); gl_FragColor = vec4(c * op, max(a * op, osc)); }`;
+  float a = max(max(c.r, c.g), c.b) * .55, osc = delante > .5 ? 0. : fondo * mix(.34, .28, frio) * smoothstep(.86, .2, lejos); gl_FragColor = vec4(c * op, max(a * op, osc)); }`;
 const VERT = "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
 const N = 26, m4 = new Matrix4(), qa = new Quaternion(), pa = new Vector3(), ea = new Vector3(), aleat = (a, b) => a + Math.random() * (b - a);
 
