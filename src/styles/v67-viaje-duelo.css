@@ -26,3 +26,6 @@
 .vj-frente.vj-frente .vj-placa.es-izq { top: auto; bottom: 1.5%; left: 1.5%; right: auto; z-index: 4; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 58%; bottom: 17%; }
 @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-placa.es-izq { bottom: 14.5%; left: 1.5%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 31%; bottom: 22%; } .vj-frente.vj-frente .vj-duelo__num { top: 62%; } .vj-frente.vj-frente .vj-duelo__num.es-der { top: 14%; } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 55%; bottom: 20%; } }
+/* Los números, al lado de su dado y sin taparlo; el cartel grande, a la derecha del marcador */
+@media (min-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__num { left: 56%; top: 51%; } .vj-frente.vj-frente .vj-duelo__num.es-der { left: 50%; top: 5%; } .vj-frente .vj-caja { left: 59%; } }
+@media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__num { top: 57%; } }
