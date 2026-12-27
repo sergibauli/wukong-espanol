@@ -21,7 +21,6 @@ export function Ataque({ val: [va, vb] }) {
     const meta = gana == null ? [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2] : px(sitio.cuerpo[1 - gana]);
     const echa = (k, p, vx, vy, r, vida, o) => P.push({ k, x: p[0], y: p[1], vx, vy, r, vida, t: 0, giro: azar(0, TAU), ...o });
     const pinta = (s, p, rad, al) => { if (al <= 0) return; x.globalAlpha = Math.min(1, al); x.drawImage(s, p[0] - rad, p[1] - rad, rad * 2, rad * 2); };
-    const chispazo = (k, p, largo, ang, ancho) => { x.beginPath(); x.moveTo(...p); let [a, b] = p, d = 0; for (let i = 1; i <= 9; i++) { d += azar(-0.55, 0.55); a += Math.cos(ang + d) * (largo / 9); b += Math.sin(ang + d) * (largo / 9); x.lineTo(a, b); } x.globalAlpha = 0.28; x.strokeStyle = `rgb(${TONOS[k][2]})`; x.lineWidth = ancho * 5; x.stroke(); x.globalAlpha = 0.95; x.strokeStyle = "#fff"; x.lineWidth = ancho; x.stroke(); };
     let r = 0, antes = t0, dado = false;
     const paso = (ahora) => {
       const dt = Math.max(0, Math.min(0.05, (ahora - antes) / 1000)), ms = Math.max(0, ahora - t0), t = ms / 1000; antes = ahora;
@@ -37,7 +36,7 @@ export function Ataque({ val: [va, vb] }) {
       }
       if (dado) { const w = t - CHOQUE / 1000, on = Math.min(1, w / 0.5), d = 1 - (1 - on) ** 3, k = gana ?? 0; pinta(S[k][0], meta, 120 * u * (0.7 + d * 0.5), 1 - w / 0.13); pinta(S[k][2], meta, 170 * u, 0.6 - w / 0.45);
         for (const [m, lw, n] of [[1, 5, k], [0.7, 2.2, gana ?? 1]]) if (on < 1) { x.globalAlpha = (1 - on) ** 1.3; x.beginPath(); x.arc(meta[0], meta[1], 190 * u * d * m, 0, TAU); x.strokeStyle = `rgb(${TONOS[n][1]})`; x.lineWidth = lw * u * (1 - on * 0.7); x.stroke(); }
-        if (w < 0.7) for (let i = 0; i < 3; i++) if (Math.random() < 0.7) { const an = azar(0, TAU); chispazo(gana ?? i % 2, [meta[0] + Math.cos(an) * 30 * u, meta[1] + Math.sin(an) * 40 * u], azar(50, 110) * u, an, 1.2 * u); } }
+      }
       for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; const v = p.t / p.vida; if (v >= 1) { P[i] = P[P.length - 1]; P.pop(); continue; }
         const fr = Math.exp(-dt * p.frena); p.vx *= fr; p.vy = p.vy * fr + (p.cae || (p.k ? 30 : -90) * u) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
         if (p.esquirla) { p.giro += p.gira * dt; const s = p.r * (1 - v * 0.5); x.globalAlpha = 1 - v; x.fillStyle = `rgb(${TONOS[p.k][v < 0.3 ? 0 : 1]})`; x.beginPath(); for (const [n, m] of [[0, 1.9], [1.8, 0.7], [Math.PI, 1.5], [4.4, 0.6]]) x.lineTo(p.x + Math.cos(p.giro + n) * s * m, p.y + Math.sin(p.giro + n) * s * m); x.fill(); }

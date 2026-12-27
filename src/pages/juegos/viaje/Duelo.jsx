@@ -52,6 +52,11 @@ function Placa({ j, i, vida }) {
   );
 }
 
+/** Lo que se lee abajo. Tres carteles vienen ya pintados con su letra (`dibujo`); los demás, el mismo marco vacío y el texto encima. */
+function Letrero({ texto: [es, zh], dibujo, lado, grande }) {
+  return <div className={`vj-caja ${lado ? "es-hielo" : "es-fuego"}${grande ? " es-grande" : ""}`} role="status">{dibujo ? <img src={`./juegos/viaje/cartel-${dibujo}.webp`} alt={es} /> : <b><span>{es}</span></b>}<i lang="zh-CN">{zh}</i></div>;
+}
+
 const NUMERO = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"], CIFRA = "〇一二三四五六";
 // El golpe se llama según lo que ha salido en el dado: [fuego, hielo]
 const GOLPES = [[["Chispa", "火花"], ["Llamarada", "烈焰"], ["Tormenta de fuego", "火焰风暴"]], [["Escarcha", "寒霜"], ["Aliento helado", "冰息"], ["Ventisca", "暴风雪"]]], FURIA = ["¡Furia del dragón!", "神龙之怒！"];
@@ -78,9 +83,9 @@ export function DueloFrente({ d }) {
       <Rival d={d} i={0} /><Rival d={d} i={1} />
       {fase !== "fin" && [d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} />)}
       {(fase === "golpe" || fase === "empate") && <i className="vj-duelo__golpe" />}
-      {[0, 1].map((i) => ((fase === "sale" && turno === i) || lucha) && <p key={`v${i}${d.tanda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "golpe" ? (i === k ? " es-gana" : " es-pierde") : ""}`} aria-hidden="true"><b>{val[i]}</b></p>)}
+      {[0, 1].map((i) => ((fase === "sale" && turno === i) || lucha) && <p key={`v${i}${d.tanda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "golpe" ? (i === k ? " es-gana" : " es-pierde") : ""}`} aria-hidden="true"><b style={{ "--n": val[i] - 1 }} /></p>)}
       {lema && <p className="vj-duelo__lema" role="status"><b>{lema[0]}<em> +3</em></b><span lang="zh-CN">{lema[1]}</span></p>}
-      {texto && <div className="vj-caja" role="status" style={{ "--aura": LADO[fase === "golpe" ? k : turno ?? 0] }}><p key={`${fase}${turno}${d.tanda}`} style={{ "--letras": texto[0].length }}><b>{texto[0]}</b><span lang="zh-CN">{texto[1]}</span></p></div>}
+      {texto && <Letrero key={`${fase}${turno}${d.tanda}`} texto={texto} dibujo={fase === "choque" ? "choque" : fase === "golpe" && k === 0 ? (val[0] === 6 ? "furia" : val[0] > 3 ? "tormenta" : null) : null} lado={fase === "golpe" ? k : turno ?? 0} grande={fase === "golpe" || fase === "empate" || fase === "ronda"} />}
     </div>
   );
 }

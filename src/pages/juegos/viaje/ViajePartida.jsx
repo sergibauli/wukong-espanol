@@ -184,7 +184,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const tirarDado = async (id, j) => {
     const s = st.current, e = escena.current;
     let fuerza = 0.5 + Math.random() * 0.4;
-    e.seguir(j.id, 0.4); e.mostrarDado(); s.dado = j.cpu ? "mono" : "espera"; pintar();
+    e.seguir(j.id, 0.4); e.mostrarDado(s.jugadores.indexOf(j) % 2); s.dado = j.cpu ? "mono" : "espera"; pintar();
     if (j.cpu) { e.agitar(true); await esperar(550, id); sonido.current.playSpell?.(); } else { grunir(); tocable.current = performance.now() + 550; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
     const valor = 1 + Math.floor(Math.random() * 6);
     if (!j.cpu) s.tiros = (s.tiros || 0) + 1;
@@ -223,7 +223,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const duelar = async (id, j, otro, casilla = true) => {
     const s = st.current, e = escena.current, i = j.id, son = sonido.current;
     // Duelo de dados: sin preguntas. Tira cada uno el suyo, gana el más alto y, si empatan, se repite
-    const dos = [j, otro], pone = (o) => { s.duelo = { a: j, b: otro, val: [], ...o }; pintar(); };
+    const dos = [j, otro].sort((x, y) => s.jugadores.indexOf(x) - s.jugadores.indexOf(y)), pone = (o) => { s.duelo = { a: dos[0], b: dos[1], val: [], ...o }; pintar(); };
     if (casilla) { son.dado("tambor", 2); e.sacudir?.(0.12, 700); navigator.vibrate?.(140); }
     const visto = await cine(id, "reto", { versus: dos, desde: casilla ? 0 : 1.32, alGolpe: (k) => { son.dado(["tambor", "tambor", "grune", "duelo", "ruge"][k], k); if (k === 2) son.dado("tambor", 2); if (k === 2) { son.voz(j.color, "elige"); setTimeout(() => son.voz(otro.color, "elige"), 420); } navigator.vibrate?.(k > 2 ? [60, 30, 160] : 40); } });
     if (!visto && casilla) { e.casilla("reto", i); await esperar(650, id); }
@@ -231,7 +231,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     e.arena(true); if (visto) { pone({ fase: "entra" }); await esperar(450, id); } else { son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 500); pone({ fase: "cartel" }); await esperar(2300, id); }
     const vida = [RONDAS, RONDAS]; let val, g, p;
     for (let ronda = 1, tanda = 0; ; tanda++) { // `tanda` cuenta también los empates
-      const va = (o) => pone({ ronda, tanda, vida: [...vida], ...o }); val = []; e.limpiarArena();
+      e.campo?.ventaja?.(vida[0] - vida[1]); const va = (o) => pone({ ronda, tanda, vida: [...vida], ...o }); val = []; e.limpiarArena();
       if (tanda) { son.dado("tambor", 1); va({ fase: "ronda" }); await esperar(1000, id); }
       for (const k of [0, 1]) { va({ fase: "tira", turno: k, val: [...val] }); val[k] = await tirarDuelo(id, dos[k], k); va({ fase: "sale", turno: k, val: [...val] }); await esperar(tanda ? 550 : 700, id); }
       // Con los dos dados fuera chocan fuego y hielo: quien ha sacado más arrolla al otro y le quita un tercio de la vida

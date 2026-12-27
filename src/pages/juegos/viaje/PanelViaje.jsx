@@ -35,6 +35,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, onPista }) {
     <div className={`vj-rollo es-tablilla${hecha ? (ok ? " es-bien" : " es-mal") : ""}`}>
     <span className="vj-fondo" aria-hidden="true">{ESTRELLAS.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.7}s` }} />)}</span>
     <span className="vj-blason" aria-hidden="true"><i /><b key={hecha ? "r" : "p"} translate="no">{hecha ? (ok ? "对" : "错") : p.sello === "错" ? "辨" : p.sello}</b></span>
+    <span className="vj-remate" aria-hidden="true" />
     <section ref={caja} className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
       <p className="vj-q__tipo">
         <span>{m ? <><b>{m[0]}</b> {m[1]}</> : vuelta ? <><b>Esta ya la viste</b> 这题见过</> : ETIQUETA[p.tipo]}</span>

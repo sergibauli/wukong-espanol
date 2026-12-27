@@ -22,6 +22,8 @@ export function Frontera({ linea = PARTIDA }) {
     const paso = (ahora) => {
       const dt = Math.max(0, Math.min(0.05, (ahora - antes) / 1000)); antes = ahora; x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter";
       for (const p of P) { p.t += dt; if (p.t > p.vida) nace(p); p.x += p.vx * dt; p.y += p.vy * dt; const v = p.t / p.vida, z = p.r * (0.6 + v * 0.8); x.globalAlpha = Math.min(1, v * 8) * (1 - v) * 0.62; x.drawImage(S[p.k][v < 0.12 ? 0 : v < 0.34 ? 1 : v < 0.72 ? 2 : 3], p.x - z, p.y - z, z * 2, z * 2); }
+      // el rayo: tres hilos quebrados que se trenzan sobre la línea y cambian sin parar
+      const T = ahora / 1000; for (let h = 0; h < 3; h++) { const n = 34, q = Math.floor(T * 16) + h * 31, al = (i) => { const v = Math.sin((i + 1) * 91.7 + q * 47.3) * 43758.5; return v - Math.floor(v) - 0.5; }; x.beginPath(); for (let i = 0; i <= n; i++) { const g = i / n, o = (Math.sin(g * 9 + T * (2.1 + h) + h * 2) * (9 + h * 6) + Math.sin(g * 23 - T * 5 + h) * 5 + al(i) * 22) * u, px = x0 + (x1 - x0) * g + nx * o, py = y0 + (y1 - y0) * g + ny * o; if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.lineJoin = "round"; const vivo = 0.55 + 0.45 * Math.abs(al(h)) * 2; for (const [w, c, k] of [[13, h === 1 ? "#ff6a1a" : "#3a8bff", 0.16], [5, h === 1 ? "#ffb060" : "#8fc4ff", 0.4], [h ? 1 : 1.8, "#fff", 0.95]]) { x.globalAlpha = k * vivo; x.lineWidth = w * u; x.strokeStyle = c; x.stroke(); } }
       if (!quieto()) r = requestAnimationFrame(paso);
     };
     r = requestAnimationFrame(paso); return () => cancelAnimationFrame(r);

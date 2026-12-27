@@ -14,7 +14,7 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); re
 /** La frontera de verdad: la línea, mordida por el fuego y el hielo. En la lucha se retuerce mucho más. Nada recto entre los dos. */
 const FRENTE = /* glsl */ `uniform float t, sube, pulso, lucha;
 float fb(vec2 p){ float r = 0., k = .5; for (int i = 0; i < 4; i++) { r += k * vn(p); p = p * 2.03 + vec2(17., 9.); k *= .5; } return r / .9375; }
-float frente(){ float u = min(res.x, res.y) / 400., s = (alta > .5 ? gl_FragCoord.x : gl_FragCoord.y) / (100. * u); return linea() + ((vn(vec2(s * .9, t * .5)) - .5) * (34. + 70. * lucha) + (vn(vec2(s * 2.6 + 9., t * 1.1)) - .5) * (22. + 34. * lucha) + (vn(vec2(s * 7. + 4., t * 2.2)) - .5) * 9.) * u; }`;
+float frente(){ float u = min(res.x, res.y) / 400., s = (alta > .5 ? gl_FragCoord.x : gl_FragCoord.y) / (100. * u); return linea() + ((vn(vec2(s * .9, t * .5)) - .5) * (74. + 40. * lucha) + (vn(vec2(s * 2.6 + 9., t * 1.1)) - .5) * (40. + 22. * lucha) + (vn(vec2(s * 7. + 4., t * 2.2)) - .5) * 16.) * u; }`;
 /** Cada poco más de un segundo, el rayo descarga e ilumina los dos campos. */
 const DESCARGA = /* glsl */ `float descarga(float t){ float k = t * .8, n = floor(k), f = fract(k - .3 * az(vec2(n, 3.))); return exp(-f * 7.) * (.65 + .35 * step(.5, fract(f * 11.))); }`;
 const SUELO = /* glsl */ `uniform sampler2D foto, vivo, atacaR, atacaA; uniform float hay; uniform vec2 luz, ata;
@@ -46,9 +46,11 @@ void main(){
   vec3 f = mix(mix(vec3(.24, .01, .0), vec3(.86, .13, .01), smoothstep(.02, .30, calor)), mix(vec3(1., .50, .07), vec3(1., .93, .68), smoothstep(.52, .84, calor)), smoothstep(.24, .56, calor));
   vec3 g = mix(mix(vec3(.01, .05, .26), vec3(.05, .30, .88), smoothstep(.02, .34, calor)), mix(vec3(.36, .74, 1.), vec3(.92, .98, 1.), smoothstep(.58, .95, calor)), smoothstep(.30, .66, calor)), c = mix(f, g, k);
   float al = smoothstep(.0, mix(.46, .34, k), den) * .95; c *= al;
-  float pl = vn(vec2(s * 5., t * 4.)) * .55 + vn(vec2(s * 13. - t * 3., t * 6.)) * .45, viva = smoothstep(.44, .74, pl), gr = (1.5 + 3.5 * viva + (5. * cen * lucha + 3.5 * des) * viva) * u; // donde se tocan salta el plasma, a tramos
-  c += mix(vec3(1., .5, .16), vec3(.35, .68, 1.), smoothstep(-8. * u, 8. * u, d)) * exp(-a / (gr * 3.2)) * viva * (.42 + .25 * lucha) + vec3(1., .97, .95) * exp(-a * a / (gr * gr)) * viva * 1.1;
-  for (float i = 0.; i < 6.; i++) { // relámpagos que saltan de un campo al otro y se apagan
+  float T = floor(t * 18.), pl = vn(vec2(s * 5., t * 4.)) * .55 + vn(vec2(s * 13. - t * 3., t * 6.)) * .45, viva = smoothstep(.30, .72, pl), corre = .55 + .45 * sin(s * 2.4 - t * 9.) * sin(s * 1.1 + t * 5.); // la frontera, electrificada: tres hilos quebrados que se trenzan, corren y chisporrotean sin parar
+  for (float i = 0.; i < 3.; i++) { float qs = s * (5.5 + i * 3.1) + i * 13., tr = ((vn(vec2(s * (1.7 + i * .6) + i * 9., t * (1.4 + i * .5))) - .5) * (30. + 22. * i) + (mix(az(vec2(floor(qs), T + i)), az(vec2(floor(qs) + 1., T + i)), fract(qs)) - .5) * (17. + 7. * i) + (vn(vec2(s * 38., T * 1.7 + i)) - .5) * 5.) * u, b = abs(d - tr * (1. + .6 * lucha)), f0 = (i < .5 ? 1. : smoothstep(.38, .62, vn(vec2(s * 1.6 + i * 5., t * 1.3 + i)))) * (.62 + .38 * corre) * (.7 + .3 * az(vec2(T, i))), gr = (i < .5 ? 1.7 : 1.) * (1. + .9 * des + .7 * lucha) * u;
+    c += (mix(vec3(1., .42, .12), vec3(.26, .60, 1.), smoothstep(-10. * u, 10. * u, d + (i - 1.) * 8. * u)) * (exp(-b / (7. * u)) * .85 + exp(-b / (24. * u)) * .28) + vec3(1., .98, .96) * exp(-b * b / (gr * gr)) * 1.25) * f0; }
+  c += mix(vec3(1., .5, .16), vec3(.35, .68, 1.), k) * exp(-a / (20. * u)) * viva * .4;
+  for (float i = 0.; i < 7.; i++) { // relámpagos que saltan de un campo al otro y se apagan
     float z = t * (1.5 + i * .33 + lucha * 1.3) + i * .37, e = floor(z), vida = pow(1. - fract(z), 1.6), h1 = az(vec2(e, i + 3.)), h2 = az(vec2(i, e + 5.)); if (h2 < .30 - .30 * lucha) continue;
     float s0 = mix(h1 * L, L * (.32 + .36 * h1), lucha), lar = (52. + 90. * h2 + 70. * lucha) * u, m = clamp(d / lar, -1., 1.), eje = s0 + m * (h2 - .5) * 1.5 + ((vn(vec2(d / (26. * u), e * 3. + i)) - .5) * .62 + (vn(vec2(d / (9. * u), e * 5. + i)) - .5) * .20) * (1. - .4 * abs(m)), b = abs(s - eje) * 100. * u, afina = 1. - abs(m); if (abs(d) > lar) continue;
     c += (mix(vec3(1., .46, .14), vec3(.30, .62, 1.), k) * exp(-b / (9. * u)) * .8 + vec3(1.) * smoothstep(2.3 * u * (.25 + afina), .3 * u, b) * 1.25) * vida * smoothstep(0., .35, afina) * (.65 + .35 * az(vec2(floor(t * 22.), i))); }
@@ -56,18 +58,20 @@ void main(){
   c *= ver; al = max(al, min(1., max(c.r, max(c.g, c.b)) * .45)) * ver; gl_FragColor = vec4(c, al); }`;
 export class Campo {
   constructor(mesa, base, quieto) {
-    const V = (value) => ({ value }); this.mesa = mesa; this.base = base; this.quieto = quieto; this.meta = 0.5; this.brillo = [1, 1];
+    const V = (value) => ({ value }); this.mesa = mesa; this.base = base; this.quieto = quieto; this.meta = this.medio = 0.5; this.brillo = [1, 1];
     this.u = { res: V(new Vector2(1, 1)), corte: V(0.5), alta: V(0), lado: V(0), t: V(1.2), sube: V(0), pulso: V(0), lucha: V(0), foto: V(null), vivo: V(null), atacaR: V(null), atacaA: V(null), hay: V(0), ata: V(new Vector2()), luz: V(new Vector2(1, 1)) };
     const pon = (frag, orden) => { const o = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: "void main(){ gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: `${RUIDO}\n${DESCARGA}\n${LINEA}\n${FRENTE}\n${frag}`, uniforms: this.u, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); o.frustumCulled = false; o.renderOrder = orden; o.visible = false; mesa.camara.add(o); return o; };
     this.suelo = pon(SUELO, 4); this.rayo = pon(RAYO, 7.6); this.piezas = [this.suelo, this.rayo];
   }
   /** Se descarga al acercarse a un reto o, como tarde, al abrirse; al girar el móvil, la otra escena. Primero la foto y encima, cuando corre, el vídeo. */
   preparar() {
-    const v = (this.mesa.w || innerWidth) < (this.mesa.h || innerHeight) * 0.9 ? "v" : "h", u = this.u; if (!this.quieto && !navigator.connection?.saveData && !this.ataques) this.ataques = ["rojo", "azul"].map((n, i) => { const x = this.pelicula(`ataca-${n}`, false, () => { u[i ? "atacaA" : "atacaR"].value = x.tex; }); return x; });
+    const v = (this.mesa.w || innerWidth) < (this.mesa.h || innerHeight) * 0.9 ? "v" : "h", u = this.u; this.traerAtaques();
     if (this.pide === v) return; this.pide = v;
     new TextureLoader().loadAsync(`${this.base}juegos/viaje/campo-${v}.webp`).then((x) => { if (this.suelto || this.pide !== v) return x.dispose(); u.foto.value?.dispose(); u.foto.value = x; if (this.si) this.abrir(true); this.mesa.pedir(); }).catch(() => { this.pide = null; });
     if (!this.ataques) return; this.tira(this.fondo); u.hay.value = 0; const x = (this.fondo = this.pelicula(`campo-${v}`, true, () => { if (this.fondo === x) u.vivo.value = x.tex; }));
   }
+  /** Los dos ataques: los usan el duelo y cada tirada (cine.js). */
+  traerAtaques() { if (!this.quieto && !navigator.connection?.saveData) this.ataques ||= ["rojo", "azul"].map((n, i) => { const x = this.pelicula(`ataca-${n}`, false, () => { this.u[i ? "atacaA" : "atacaR"].value = x.tex; }); return x; }); return this.ataques; }
   pelicula(n, bucle, alListo) { const v = video(this.base, n, bucle), x = { v, ok: false }; probar(v).then(() => { if (x.fuera) return; x.tex = new VideoTexture(v); x.tex.generateMipmaps = false; x.ok = true; alListo(); this.mesa.pedir(); }).catch(() => {}); return x; }
   tira(x) { if (!x) return; x.fuera = true; x.ok = false; x.v.pause(); x.v.removeAttribute("src"); x.v.load(); x.tex?.dispose(); }
   /** ¿Pueden atacar los dragones del campo? Si no, ataca el de jade (cine.js). */
@@ -79,11 +83,13 @@ export class Campo {
     const ahora = performance.now(); if (Math.abs(a.v.currentTime - seg) > 0.22 && !a.v.seeking && a.v.seekable.length && a.v.seekable.end(0) > seg && ahora - (this.salto || 0) > 600) { this.salto = ahora; a.v.currentTime = seg; }
   }
   parar() {}
-  abrir(si) { this.preparar(); this.si = si; if (!si || !this.abierto) { this.u.sube.value = si && this.quieto ? 1 : 0; this.u.corte.value = this.meta = 0.5; this.brillo = [1, 1]; this.u.luz.value.set(1, 1); this.u.ata.value.set(0, 0); this.toca = null; this.lanza = false; } this.abierto = si && !!this.u.foto.value; this.suelo.visible = this.abierto; this.rayo.visible = si; if (!si) { this.u.lado.value = 0; for (const x of [this.fondo, ...(this.ataques || [])]) x?.v.pause(); } this.mesa.pedir(); }
+  abrir(si) { this.preparar(); this.si = si; if (!si || !this.abierto) { this.u.sube.value = si && this.quieto ? 1 : 0; this.u.corte.value = this.meta = this.medio = 0.5; this.brillo = [1, 1]; this.u.luz.value.set(1, 1); this.u.ata.value.set(0, 0); this.toca = null; this.lanza = false; } this.abierto = si && !!this.u.foto.value; this.suelo.visible = this.abierto; this.rayo.visible = si; if (!si) { this.u.lado.value = 0; for (const x of [this.fondo, ...(this.ataques || [])]) x?.v.pause(); } this.mesa.pedir(); }
   /** `k`: quién ataca (0 reta, 1 rival) o null. La línea cede un poco ante él y su lado se enciende. */
-  turno(k) { const a = 0.03; this.pelea = null; this.arrolla = 0; this.meta = k == null ? 0.5 : k ? 0.5 - a : 0.5 + a; this.brillo = k == null ? [1, 1] : k ? [0.42, 1.12] : [1.12, 0.42]; this.u.lado.value = k == null ? 0 : k ? 1 : -1; this.toca = k; this.lanza = false; if (k != null && this.ok) { const v = this.ataques[k].v; v.pause(); v.currentTime = 0; } if (this.quieto) this.fijar(); }
+  turno(k) { const a = 0.03; this.pelea = null; this.arrolla = 0; this.meta = this.medio + (k == null ? 0 : k ? -a : a); this.brillo = k == null ? [1, 1] : k ? [0.42, 1.12] : [1.12, 0.42]; this.u.lado.value = k == null ? 0 : k ? 1 : -1; this.toca = k; this.lanza = false; if (k != null && this.ok) { const v = this.ataques[k].v; v.pause(); v.currentTime = 0; } if (this.quieto) this.fijar(); }
+  /** `n`: las rondas que lleva de ventaja quien va a la izquierda (o abajo). La frontera descansa en el campo de quien va perdiendo. */
+  ventaja(n) { this.medio = 0.5 + 0.045 * n; if (this.pelea == null && !(this.arrolla > 0)) this.meta = this.medio; if (this.quieto) this.fijar(); }
   /** El lado que gana empuja la línea y su dragón vuelve a rugir. */
-  ganar(k) { this.turno(k); this.brillo = k ? [0.22, 1.15] : [1.15, 0.22]; this.u.lado.value = 0; this.golpe(1.6); if (this.quieto) return this.fijar(); if (this.ok) { this.lanza = true; this.ataques[k].v.currentTime = 0.8; this.ataques[k].v.play().catch(() => {}); } }
+  ganar(k) { this.medio = k ? 0.4 : 0.6; this.turno(k); this.brillo = k ? [0.3, 1.15] : [1.15, 0.3]; this.u.lado.value = 0; this.golpe(1.6); if (this.quieto) return this.fijar(); if (this.ok) { this.lanza = true; this.ataques[k].v.currentTime = 0.8; this.ataques[k].v.play().catch(() => {}); } }
   /** Los dos campos se echan uno contra otro. `luchar()` empieza; `romper(k)` lo decide: el campo de `k` inunda el del otro y luego se retira; sin `k`, empate. */
   luchar() { if (this.quieto) return; this.turno(null); this.pelea = 0; this.brillo = [1.05, 1.05]; this.golpe(1.2); }
   romper(k = null) { if (this.quieto || this.pelea == null) return; this.pelea = null; this.golpe(2.4); if (k == null) return; this.arrolla = 0.95; this.meta = k ? 0.13 : 0.87; }
@@ -92,7 +98,7 @@ export class Campo {
   /** Cada fotograma. El tamaño real del lienzo, porque gl_FragCoord va en píxeles de verdad. */
   mover(t, dt, lienzo) {
     const u = this.u; u.res.value.set(lienzo.width, lienzo.height); if (!this.si) return; const alta = lienzo.width < lienzo.height * 0.9 ? 1 : 0; if (alta !== u.alta.value) { u.alta.value = alta; this.preparar(); } if (this.quieto) return;
-    const luchan = this.pelea != null; if (luchan) { this.pelea += dt; const p = this.pelea; this.meta = 0.5 + (Math.sin(p * 9) * 0.045 + Math.sin(p * 17) * 0.02) * Math.min(1, p * 1.6); } else if (this.arrolla > 0 && (this.arrolla -= dt) <= 0) this.meta = 0.5;
+    const luchan = this.pelea != null; if (luchan) { this.pelea += dt; const p = this.pelea; this.meta = this.medio + (Math.sin(p * 9) * 0.045 + Math.sin(p * 17) * 0.02) * Math.min(1, p * 1.6); } else if (this.arrolla > 0 && (this.arrolla -= dt) <= 0) this.meta = this.medio;
     u.lucha.value += ((luchan || this.arrolla > 0 ? 1 : 0) - u.lucha.value) * (1 - Math.exp(-dt * (luchan ? 5.5 : 3.2))); const k = 1 - Math.exp(-dt * (luchan || this.arrolla > 0 ? 9 : 5)), l = u.luz.value; u.t.value = t % 600; u.sube.value = Math.min(1, u.sube.value + dt * 2.4); u.pulso.value *= Math.exp(-dt * 3.2); u.corte.value += (this.meta - u.corte.value) * k; l.x += (this.brillo[0] - l.x) * k; l.y += (this.brillo[1] - l.y) * k; const f = this.fondo;
     if (f?.ok) { if (f.v.paused) f.v.play().catch(() => {}); if (f.v.currentTime > 0) u.hay.value = Math.min(1, u.hay.value + dt * 2); }
     ["x", "y"].forEach((e, i) => { const v = this.ataques?.[i].v, va = this.ok && this.toca === i && (alta || (this.lanza && !v.ended && v.currentTime < v.duration - 0.35)) ? 1 : 0; u.ata.value[e] += Math.sign(va - u.ata.value[e]) * Math.min(Math.abs(va - u.ata.value[e]), dt * (va && this.lanza ? 7 : 2.6)); });

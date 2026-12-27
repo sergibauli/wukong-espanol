@@ -14,6 +14,9 @@ vec3 fuego(float k){ return mix(mix(vec3(.55, .02, .04), vec3(1., .34, .05), smo
 // Luz ya multiplicada por su cobertura: de día tapa lo justo para que el oro no se pierda contra el cielo claro
 const material = (frag, uniforms) => new ShaderMaterial({ vertexShader: VERT, fragmentShader: `${RUIDO}\n${frag}`, uniforms, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, side: DoubleSide, fog: false, toneMapped: false });
 
+// El dragón de hielo lo enfría todo: los mismos fuegos, en azul
+const HIELO = { value: 0 }, helado = (frag, uniforms) => material(`uniform float hielo;\n${frag.replace(/\}\s*$/, "\n { vec3 z = gl_FragColor.rgb; gl_FragColor.rgb = mix(z, vec3(z.b * .9 + z.r * .06, z.g * .72 + z.r * .28, max(z.r, z.b)), hielo); } }")}`, { ...uniforms, hielo: HIELO });
+
 /** Sello: en rojo, el aro de los ocho trigramas; en verde, la flor del centro. Cada uno gira por su lado. */
 function sello(n) {
   const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"), u = n / 1024; x.translate(n / 2, n / 2); x.scale(u, u); x.globalCompositeOperation = "lighter";
@@ -84,23 +87,23 @@ export class Tirada {
     const g = this.g = new Group(), u = (o) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, { value: x }])), pon = (geo, mat, orden) => { const o = new Mesh(geo, mat); o.renderOrder = orden; o.frustumCulled = false; g.add(o); return o; };
     this.mapa = sello(m.movil ? 768 : 1024);
     this.sello = pon(new PlaneGeometry(4.3, 4.3), material(SELLO, u({ mapa: this.mapa, t: 0, giro: 0, op: 0, abre: 0, onda: 0 })), 6); this.sello.rotation.x = -1.14; this.sello.position.y = -0.74;
-    this.columna = pon(new CylinderGeometry(1.95, 1.7, 2.7, 48, 1, true), material(COLUMNA, u({ t: 0, op: 0 })), 7); this.columna.rotation.x = 0.43; this.columna.position.y = 0.45;
-    this.luz = pon(new PlaneGeometry(1, 1), material(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
+    this.columna = pon(new CylinderGeometry(1.95, 1.7, 2.7, 48, 1, true), helado(COLUMNA, u({ t: 0, op: 0 })), 7); this.columna.rotation.x = 0.43; this.columna.position.y = 0.45;
+    this.luz = pon(new PlaneGeometry(1, 1), helado(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
     const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.webp`, (x) => { x.anisotropy = 4; if (this.suelta) x.dispose(); else { (this.laminas ||= []).push(x); pon(x); } }, undefined, () => {});
     this.dragon = crearDragon({ base: m.base, lee, material }); g.add(this.dragon); this.cine = m.quieto ? null : new Cine(m, material, () => this.dragon.cargar()); if (this.cine) g.add(this.cine.plano);
-    this.cometa = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(COMETA, u({ mapa: null, t: 0, op: 0 })), 8.7); if (this.cometa) lee("llama", (x) => { this.u(this.cometa).mapa.value = this.u(this.corona).mapa.value = x; });
+    this.cometa = m.quieto ? null : pon(new PlaneGeometry(1, 1), helado(COMETA, u({ mapa: null, t: 0, op: 0 })), 8.7); if (this.cometa) lee("llama", (x) => { this.u(this.cometa).mapa.value = this.u(this.corona).mapa.value = x; });
     const mc = material(CABEZA, u({ mapa: null, t: 0, forma: 0, ruge: 0, tono: 0 })); mc.vertexShader = V_CABEZA; this.cabeza = pon(new PlaneGeometry(1, 1, 36, 36), mc, 7.2); lee("dragon-cabeza", (x) => { mc.uniforms.mapa.value = x; });
-    this.corona = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(CORONA, u({ mapa: null, t: 0, op: 0, abre: 0 })), 8.6);
+    this.corona = m.quieto ? null : pon(new PlaneGeometry(1, 1), helado(CORONA, u({ mapa: null, t: 0, op: 0, abre: 0 })), 8.6);
     // Chispas con peso: rayitas orientadas según hacia dónde van
     const geo = new BufferGeometry(), idx = [], uv = new Float32Array(M * 8); this.cp = new BufferAttribute(new Float32Array(M * 12), 3); this.cp.setUsage(DynamicDrawUsage); for (let i = 0; i < M; i++) { uv.set([0, 0, 1, 0, 0, 1, 1, 1], i * 8); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); } geo.setAttribute("position", this.cp); geo.setAttribute("uv", new BufferAttribute(uv, 2)); geo.setIndex(idx);
-    this.chispas = pon(geo, material("void main(){ vec2 p = v * 2. - 1.; float a = exp(-p.y * p.y * 5.) * smoothstep(1., .2, abs(p.x)); gl_FragColor = vec4(mix(vec3(1., .40, .08), vec3(1., .95, .75), v.x) * a * 1.5, a * .35); }", {}), 8); this.chispas.visible = false; this.l = Array.from({ length: M }, () => ({}));
+    this.chispas = pon(geo, helado("void main(){ vec2 p = v * 2. - 1.; float a = exp(-p.y * p.y * 5.) * smoothstep(1., .2, abs(p.x)); gl_FragColor = vec4(mix(vec3(1., .40, .08), vec3(1., .95, .75), v.x) * a * 1.5, a * .35); }", {}), 8); this.chispas.visible = false; this.l = Array.from({ length: M }, () => ({}));
     this.quieta();
   }
   u(o) { return o.material.uniforms; }
   /** Si hay dragón que enseñar: el del vídeo o, de reserva, el de malla. */
   get hay() { return !!this.cine?.ok || !!this.u(this.dragon).mapa.value; }
   /** 1: el dragón rojo de quien reta; −1: el azul del rival; 0: el suyo, de jade. */
-  colorear(k) { this.u(this.dragon).tono.value = Math.max(0, k); if (this.cine) this.cine.u.tono.value = k; }
+  colorear(k) { this.u(this.dragon).tono.value = Math.max(0, k); this.cine?.de(k < 0 ? 1 : 0); HIELO.value = k < 0 ? 1 : 0; }
   /** Sin tirada en marcha: solo queda el sello. */
   quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.cine?.parar(); this.quemar(0); this.u(this.sello).onda.value = 0; }
   sellar(op, abre, giro, t, onda = 0) { const s = this.u(this.sello); this.sello.visible = op > 0.01 && !this.sinSello; s.op.value = op; s.abre.value = abre; s.giro.value = giro; s.t.value = t; s.onda.value = onda; }
