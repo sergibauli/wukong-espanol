@@ -176,7 +176,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   /** Una tirada del duelo: `k`, 0 para quien reta y 1 para su rival. Devuelve lo que sale. */
   const tirarDuelo = async (id, j, k) => {
     const s = st.current, e = escena.current; let fuerza = 0.4 + Math.random() * 0.3;
-    e.ponerDado(k); e.mostrarDado(); s.dado = j.cpu ? "mono" : "espera"; pintar();
+    await esperar(40, id); e.ponerDado(k); e.mostrarDado(); s.dado = j.cpu ? "mono" : "espera"; pintar();
     if (j.cpu) { await esperar(500, id); e.agitar(true); await esperar(500, id); } else { grunir(); tocable.current = performance.now() + 450; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
     const valor = 1 + Math.floor(Math.random() * 6); s.dado = "rodando"; pintar();
     avivar(0.6); await e.lanzar(valor, fuerza, sonarDado(j)); avivar(0); sigue(id); e.fijarDado(); s.dado = null; return valor;
@@ -235,15 +235,15 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       if (tanda) { son.dado("tambor", 1); va({ fase: "ronda" }); await esperar(1000, id); }
       for (const k of [0, 1]) { va({ fase: "tira", turno: k, val: [...val] }); val[k] = await tirarDuelo(id, dos[k], k); va({ fase: "sale", turno: k, val: [...val] }); await esperar(tanda ? 550 : 700, id); }
       // Con los dos dados fuera chocan fuego y hielo: quien ha sacado más arrolla al otro y le quita un tercio de la vida
-      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; va({ fase: "choque", val }); avivar(1); e.campo?.luchar(k, (n) => { son.dado(n ? "choca" : "tambor", n); e.sacudir?.(0.1 + n * 0.04, 380); navigator.vibrate?.(40 + n * 25); }); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE, id);
+      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; va({ fase: "choque", val }); avivar(1); e.enfrentar(); e.campo?.luchar(k, (n) => { son.dado(n ? "choca" : "tambor", n); e.sacudir?.(0.1 + n * 0.04, 380); navigator.vibrate?.(40 + n * 25); }); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE, id);
       son.dado("tambor", 3); son.dado("choca"); e.campo?.romper(k); navigator.vibrate?.([140, 50, 60]);
       if (k == null) { va({ fase: "empate", val }); avivar(0); await esperar(1300, id); continue; }
       g = dos[k]; p = dos[1 - k]; vida[1 - k]--; va({ fase: "golpe", ganador: g.id, val, ko: !vida[1 - k] }); son.voz(p.color, "golpe"); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[1 - k] ? 2100 : 2000, id); avivar(0);
       if (!vida[1 - k]) break; ronda++;
     }
     e.premiar(dos.indexOf(g)); son.dado("ruge"); const a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
-    pone({ fase: "fin", ganador: g.id, val }); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "gana"); son.chino(g.color, "listo", 0, 0.9); await esperar(2400, id);
-    pone({ fase: "fin", burla: true, ganador: g.id, val }); son.chino(g.color, "tonto", 0, 0); await esperar(1400, id); s.duelo = null; e.arena(false); pintar();
+    pone({ fase: "fin", ganador: g.id, val, vida: [...vida] }); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "gana"); son.chino(g.color, "listo", 0, 0.9); await esperar(2400, id);
+    pone({ fase: "fin", burla: true, ganador: g.id, val, vida: [...vida] }); son.chino(g.color, "tonto", 0, 0); await esperar(1400, id); s.duelo = null; e.arena(false); pintar();
     if (!esSegura(p.pos)) { e.seguir(p.id, 0.5); await retroceder(id, p, Math.max(0, p.pos - PREMIO_RETO), true); }
     e.seguir(g.id, 0.5); e.gesto(g.id, "salta", true); await caminar(id, g, c); s.paso = null; pintar(); e.seguir(i, 0.4);
   };

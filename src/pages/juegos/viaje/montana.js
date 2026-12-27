@@ -4,7 +4,7 @@ import { CINE, encuadre } from "./cine.js";
 import { Objetos } from "./objetos.js";
 import {
   Color, DirectionalLight, Fog,
-  AdditiveBlending, BackSide, CanvasTexture, CircleGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, Euler, RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3,
+  AdditiveBlending, BackSide, CanvasTexture, CircleGeometry, CylinderGeometry, DoubleSide, EquirectangularReflectionMapping, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, Euler, RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Mesa3D } from "../tablero/mesa3d.js";
@@ -433,16 +433,23 @@ export class Montana {
       tinta(1); x.lineWidth = w * 0.016; x.beginPath(); x.roundRect(w * 0.135, w * 0.135, w * 0.73, w * 0.73, w * 0.09); x.stroke(); x.lineWidth = w * 0.005; x.beginPath(); x.roundRect(w * 0.165, w * 0.165, w * 0.67, w * 0.67, w * 0.07); x.stroke();
       for (const [a, b] of PIPS[v]) { const r = w * (v === 1 ? 0.2 : 0.1), cx = w / 2 + a * w * 0.215, cy = w / 2 + b * w * 0.215; if (!metal) { const g = x.createRadialGradient(cx, cy, r * 0.7, cx, cy, r * 1.35); g.addColorStop(0, `rgba(${hondo},.95)`); g.addColorStop(1, `rgba(${hondo},0)`); x.fillStyle = g; } else x.fillStyle = "#000"; x.beginPath(); x.arc(cx, cy, r * 1.35, 0, 7); x.fill(); if (v === 1) { tinta(1); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.fillStyle = metal ? "#000" : c1; x.font = `700 ${r * 1.4}px STKaiti, KaiTi, 'Noto Serif SC', serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("福", cx, cy + r * 0.08); } }
     });
-    this.hacerCaras = (laca) => CARAS_DADO.map((v) => { const map = dibuja(v, false, laca), metal = dibuja(v, true); return new MeshPhysicalMaterial({ map, metalnessMap: metal, bumpMap: metal, bumpScale: 1.4, metalness: 1, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.5, emissive: "#fff", emissiveMap: map, emissiveIntensity: 0.3, transparent: true, fog: false }); }); const caras = this.carasRojas = this.hacerCaras(LACA.roja);
+    // Lo que el dado refleja: un plató propio, con ventanas de luz cálida arriba, brasa a un lado y hielo al otro. Con el del tablero el oro salía de un solo color
+    this.brilloDado = textura(512, 256, (x) => { const g = x.createLinearGradient(0, 0, 0, 256); [[0, "#fff3d8"], [0.22, "#c9974e"], [0.44, "#6a4420"], [0.5, "#20120c"], [0.58, "#744a1e"], [0.8, "#b87c34"], [1, "#f0b45c"]].forEach(([p, c]) => g.addColorStop(p, c)); x.fillStyle = g; x.fillRect(0, 0, 512, 256); x.filter = "blur(5px)"; for (const [a, b, w, h, c] of [[40, 40, 70, 70, "#fffdf4"], [178, 26, 46, 88, "#fff6dc"], [300, 48, 84, 40, "#fffaf0"], [430, 34, 40, 84, "#ffe9c0"], [120, 118, 60, 22, "#ff9a3c"], [360, 116, 74, 24, "#7ec8ff"], [230, 170, 90, 14, "#ffd9a0"], [470, 160, 40, 40, "#ff7a24"]]) { x.fillStyle = c; x.fillRect(a, b, w, h); } x.filter = "none"; });
+    this.brilloDado.mapping = EquirectangularReflectionMapping;
+    this.hacerCaras = (laca) => CARAS_DADO.map((v) => { const map = dibuja(v, false, laca), metal = dibuja(v, true); return new MeshPhysicalMaterial({ map, metalnessMap: metal, bumpMap: metal, bumpScale: 1.4, metalness: 1, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.08, envMap: this.brilloDado, envMapIntensity: 0.75, emissive: "#fff", emissiveMap: map, emissiveIntensity: 0.3, transparent: true, fog: false }); }); const caras = this.carasRojas = this.hacerCaras(LACA.roja);
+    // Piezas de orfebre, todas a torno: la arista se afina hacia las esquinas, la moldura lleva su cordón y el punto es un cabujón con cerco
+    const torno = (p, n = 28) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), n), curva = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+    const ARISTA = torno(curva(18, (t) => [0.03 + 0.017 * Math.sin(t * Math.PI), -0.37 + 0.74 * t])), MOLDURA = torno([-0.075, 0, 0.075].flatMap((y0, k) => curva(8, (t) => [0.043 + (k === 1 ? 0.024 : 0.013) * Math.sin(t * Math.PI), y0 + (t - 0.5) * (k === 1 ? 0.07 : 0.042)])));
+    const PUNTO = torno([...curva(9, (t) => [0.074 * Math.sin((t * Math.PI) / 2), 0.046 * Math.cos((t * Math.PI) / 2)]), ...curva(8, (t) => [0.084 - 0.011 * Math.cos(t * Math.PI), 0.004 + 0.017 * Math.sin(t * Math.PI)])].reverse(), 32).rotateX(Math.PI / 2);
     const g = this.gDado = new Group(), d = this.dado = new Mesh(new RoundedBoxGeometry(1, 1, 1, 5, 0.15), caras), barras = [];
     for (const a of [-1, 1]) for (const b of [-1, 1]) {
-      const q = 0.438, medio = Math.PI / 2; for (const [pos, giro] of [[[a * q, 0, b * q], [0, 0, 0]], [[0, a * q, b * q], [0, 0, medio]], [[a * q, b * q, 0], [medio, 0, 0]]]) { barras.push(pieza(new CylinderGeometry(0.042, 0.042, 0.74, 12), "#fff", pos, giro), pieza(new CylinderGeometry(0.066, 0.066, 0.05, 14), "#fff", pos, giro)); for (const s of [-0.09, 0.09]) barras.push(pieza(new CylinderGeometry(0.056, 0.056, 0.022, 14), "#fff", pos.map((x, i) => x + (giro[2] ? [s, 0, 0] : giro[0] ? [0, 0, s] : [0, s, 0])[i]), giro)); }
-      for (const c of [-1, 1]) barras.push(pieza(new SphereGeometry(0.106, 20, 14), "#fff", [a * 0.414, b * 0.414, c * 0.414]));
+      const q = 0.438, medio = Math.PI / 2; for (const [pos, giro] of [[[a * q, 0, b * q], [0, 0, 0]], [[0, a * q, b * q], [0, 0, medio]], [[a * q, b * q, 0], [medio, 0, 0]]]) { for (const g of [ARISTA, MOLDURA]) barras.push(pieza(g.clone(), "#fff", pos, giro)); }
+      for (const c of [-1, 1]) barras.push(pieza(new SphereGeometry(0.1, 32, 22), "#fff", [a * 0.418, b * 0.418, c * 0.418]));
     }
     // Puntos: cabujones de oro en cada cara. `sitioPunto` coloca uno en la cara `v` a la altura `h` sobre ella.
     const mira = new Quaternion(), Z = new Vector3(0, 0, 1), sitioPunto = (v, a, b, h) => new Vector3(a * 0.215, -b * 0.215, 0.5 + h).applyQuaternion(mira.setFromUnitVectors(Z, new Vector3(...NORMALES[v]))); this.sitioPunto = sitioPunto;
-    for (const v of [2, 3, 4, 5, 6]) for (const [a, b] of PIPS[v]) { const c = sitioPunto(v, a, b, -0.006), s = new SphereGeometry(0.088, 20, 12); s.scale(1, 1, 0.5).applyQuaternion(mira); barras.push(pieza(s, "#fff", [c.x, c.y, c.z])); }
-    const mArmazon = this.mArmazon = new MeshStandardMaterial({ color: "#ffd169", metalness: 1, roughness: 0.17, emissive: "#d98a1c", emissiveIntensity: 0.5, envMapIntensity: 2.5 }), armazon = new Mesh(juntar(barras), mArmazon); d.add(armazon);
+    for (const v of [2, 3, 4, 5, 6]) for (const [a, b] of PIPS[v]) { const c = sitioPunto(v, a, b, -0.006), s = PUNTO.clone().applyQuaternion(mira); barras.push(pieza(s, "#fff", [c.x, c.y, c.z])); }
+    const mArmazon = this.mArmazon = new MeshStandardMaterial({ color: "#ffdf96", metalness: 1, roughness: 0.2, emissive: "#6a3c06", emissiveIntensity: 0.22, envMap: this.brilloDado, envMapIntensity: 1.35 }), armazon = new Mesh(juntar(barras), mArmazon); d.add(armazon);
     for (const m of [...caras, mArmazon]) { m.depthTest = true; m.transparent = true; m.fog = false; } d.renderOrder = armazon.renderOrder = 9;
     // Ascuas: el resplandor que enciende los puntos uno a uno cuando sale el número
     const halo = texBlanda((x, w, h) => { const q = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); q.addColorStop(0, "#fff"); q.addColorStop(0.22, "rgba(255,244,200,.95)"); q.addColorStop(0.42, "rgba(255,190,80,.45)"); q.addColorStop(1, "rgba(255,140,30,0)"); x.fillStyle = q; x.fillRect(0, 0, w, h); }, 64, 64);
@@ -500,11 +507,15 @@ export class Montana {
     const c = this.dado.clone(), g = new Group(); c.children.forEach((o, i) => { const de = this.dado.children[i]; if (this.ascuas.includes(de)) { o.material = de.material.clone(); o.userData.propio = true; o.visible = de.visible; } });
     g.add(c); g.position.copy(this.gDado.position); g.scale.copy(this.gDado.scale); this.mesa.camara.add(g); this.fijos.push(g); this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos();
   }
-  /** El dado que gana da un salto; el otro se encoge y se hunde. */
+  /** Para el choque los dos dados se apartan, más pequeños: cada uno junto a su número y en su campo (v67-viaje-duelo.css los coloca igual). */
+  enfrentar() {
+    const m = this.mesa, W = m.w || 1, H = m.h || 1, alto = W < H * 0.9, u = (10 * Math.tan((m.camara.fov * Math.PI) / 360)) / H, sitio = alto ? [[0.71, 0.725], [0.38, 0.245]] : [[0.47, 0.63], [0.615, 0.25]];
+    this.fijos.forEach((g, i) => { const [x, y] = sitio[i], a = g.position.clone(), b = a.clone().set((x - 0.5) * W * u, (0.5 - y) * H * u, a.z), e = g.scale.x; m.paso(this.quieto ? 1 : 420, (t) => { const k = suave(t); g.position.lerpVectors(a, b, k); g.position.y += Math.sin(Math.PI * k) * e * 0.35; g.scale.setScalar(e * (1 - 0.42 * k)); g.rotation.z = Math.sin(Math.PI * k) * (i ? -0.3 : 0.3); }); });
+  }
+  /** Se acaba el duelo: el dragón de `k` se queda con el campo y los dados, que ya no cuentan nada, se van. */
   async premiar(k) {
-    this.campo.ganar(k);
-    const [a, b] = [this.fijos[k], this.fijos[1 - k]]; if (!a || this.quieto) return; const ea = a.scale.x, eb = b.scale.x, ya = a.position.y, yb = b.position.y;
-    await this.mesa.paso(900, (t) => { const s = Math.sin(Math.min(1, t * 1.6) * Math.PI); a.scale.setScalar(ea * (1 + ((this.mesa.w || 1) < (this.mesa.h || 1) ? 0.08 : 0.12) * suave(Math.min(1, t * 2)) + 0.12 * s)); a.position.y = ya + s * ea * 0.5; a.rotation.y = suave(Math.min(1, t * 1.5)) * TAU; b.scale.setScalar(eb * (1 - 0.38 * suave(t))); b.position.y = yb - suave(t) * eb * 0.35; b.rotation.z = suave(t) * -0.22; });
+    this.campo.ganar(k); if (this.quieto) { for (const g of this.fijos) g.visible = false; return this.mesa.pedir(); }
+    const es = this.fijos.map((g) => g.scale.x); await this.mesa.paso(380, (t) => this.fijos.forEach((g, i) => { g.scale.setScalar(Math.max(0.001, es[i] * (1 + 0.5 * t) * (1 - t * t))); g.rotation.y = t * 3; if (t >= 1) g.visible = false; }));
   }
   /** ¿Tira el del dragón de hielo? En el duelo, el lado de la derecha; en su turno, los jugadores pares. */
   get azul() { return this.enArena ? this.puesto === 1 : this.dragonDe === 1; }

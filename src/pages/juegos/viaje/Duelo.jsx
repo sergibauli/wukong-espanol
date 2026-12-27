@@ -5,7 +5,8 @@ import "../../../styles/v67-viaje-duelo.css";
 import { HEROES, QUIEN, cara } from "./personajes.js";
 import { Ataque } from "./Ataque.jsx";
 import { Cuerpo } from "./Cuerpo.jsx";
-import { Frontera, Mitades, Versus } from "./Versus.jsx";
+import { Grieta } from "./Grieta.jsx";
+import { Versus } from "./Versus.jsx";
 
 const LADO = ["255,120,40", "80,170,255"]; // rojo, quien reta; azul, el rival
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,18 +18,14 @@ function Gloria({ src, lado }) {
   return <video ref={v} className={`vj-duelo__gloria es-${lado}${va ? " es-lista" : ""}`} src={src} muted loop playsInline preload="auto" />;
 }
 
-/** La misma diagonal que en campo.js: el rival, arriba a la derecha; quien reta, abajo a la izquierda. */
-const DIAGONAL = (W, H) => (W < H * 0.9 ? [0, H * 0.35, W, H * 0.65] : [W * 0.2, 0, W * 0.8, H]);
-
-/** Detrás del lienzo: las dos mitades en foto fija.
+/** Detrás del lienzo: nada, o el campo entero si no hay WebGL.
  *  `d`: { a, b, fase: cartel (solo si no hay vídeo) | entra | ronda | tira | sale | choque | golpe | empate | fin, turno (0 o 1), val: [de a, de b], ronda, tanda, vida: [de a, de b], ganador?, ko?, burla? } con `a` quien reta. */
 export function DueloEscena({ d, plana }) {
   const gana = d.ganador == null ? null : d.ganador === d.a.id ? "izq" : "der";
   return (
     <div className="vj-duelo" aria-hidden="true">
-      <Mitades />
+      {plana ? <Grieta mundos cede={d.vida ? d.vida[0] - d.vida[1] : 0} lucha={d.fase === "choque" || d.fase === "golpe"} /> : <i className="vj-mundos__noche" />}
       {plana && gana && !quieto() && <Gloria src={`./juegos/viaje/cine-ataca-${gana === "izq" ? "rojo" : "azul"}.mp4`} lado={gana} />}
-      {plana && <Frontera linea={DIAGONAL} />}
     </div>
   );
 }
@@ -48,19 +45,19 @@ function Rival({ d, i }) {
 
 /** Hay que ganar 3 rondas: es la vida de cada uno, en tres tramos. */
 export const RONDAS = 3;
-function Placa({ j, i, vida }) {
+function Placa({ j, i, vida, gana }) {
   return (
-    <div className={`vj-placa es-${i ? "der" : "izq"} ${i ? "es-zafiro" : "es-fuego"}${vida === 1 ? " es-poca" : ""}`} style={{ "--aura": LADO[i] }}>
+    <div className={`vj-placa es-${i ? "der" : "izq"} ${i ? "es-zafiro" : "es-fuego"}${vida === 1 && !gana ? " es-poca" : ""}${gana ? " es-campeon" : ""}`} style={{ "--aura": LADO[i] }}>
       <span className={`vj-cara es-${j.color}`}><img src={cara(j.color)} alt="" /></span>
       <p><b>{j.nombre}</b><span lang="zh-CN">{HEROES[j.color].mote}</span></p>
-      <div className="vj-placa__vida" role="img" aria-label={`Vida de ${j.nombre}: ${vida} de ${RONDAS}`}>{Array.from({ length: RONDAS }, (_, n) => <i key={n} className={n < vida ? "" : "es-vacia"} />)}</div>
+      <div className="vj-placa__vida" role="img" aria-label={`Vida de ${j.nombre}: ${vida} de ${RONDAS}`}>{Array.from({ length: RONDAS }, (_, n) => <i key={n} className={n < vida ? "" : n === vida ? "es-vacia es-cae" : "es-vacia"} />)}</div>
     </div>
   );
 }
 
-/** Lo que se lee abajo. Tres carteles vienen ya pintados con su letra (`dibujo`); los demás, el mismo marco vacío y el texto encima. */
-function Letrero({ texto: [es, zh], dibujo, lado, grande }) {
-  return <div className={`vj-caja ${lado ? "es-hielo" : "es-fuego"}${grande ? " es-grande" : ""}`} role="status">{dibujo ? <img src={`./juegos/viaje/cartel-${dibujo}.webp`} alt={es} /> : <b><span>{es}</span></b>}<i lang="zh-CN">{zh}</i></div>;
+/** Lo que se lee abajo. Tres carteles vienen ya pintados con su letra (`dibujo`); los demás, el mismo marco sin letra (cartel-marco-*) y el texto encima. `premio`: el sello de las casillas ganadas. */
+function Letrero({ texto: [es, zh], dibujo, lado, grande, premio }) {
+  return <div className={`vj-caja ${lado ? "es-hielo" : "es-fuego"}${grande ? " es-grande" : ""}${premio ? " es-premio" : ""}`} role="status">{dibujo ? <img src={`./juegos/viaje/cartel-${dibujo}.webp`} alt={es} /> : <b className={es.length > 17 ? "es-larga" : ""}><span>{es}</span></b>}{premio && <em>+{premio}</em>}<i lang="zh-CN">{zh}</i></div>;
 }
 
 const NUMERO = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"], CIFRA = "〇一二三四五六";
@@ -80,6 +77,7 @@ function narra({ fase, turno, val, a, b, ganador, ronda, vida }) {
 
 /** Delante de los dados: los rivales, sus placas de vida, el choque de fuego y hielo y la caja que lo cuenta. */
 export function DueloFrente({ d }) {
+  React.useEffect(() => { for (const n of ["cartel-marco-fuego", "cartel-marco-hielo", "cartel-choque", "cartel-tormenta", "cartel-furia", "num-fuego", "num-hielo"]) new Image().src = `./juegos/viaje/${n}.webp`; }, []); // que ningún letrero entre sin su marco
   const { fase, turno, val, vida = [RONDAS, RONDAS] } = d, g = d.ganador === d.a.id ? d.a : d.b, k = g === d.b ? 1 : 0, lucha = fase === "choque" || fase === "golpe" || fase === "empate";
   if (fase === "cartel") return <div className="vj-frente es-cartel"><Versus a={d.a} b={d.b} solo /></div>;
   const texto = fase !== "fin" && narra(d), lema = fase === "fin" && (g.nombre === "Tú" ? ["¡Ganas el duelo!", "你赢了！前进3格"] : [`¡Gana ${g.nombre}!`, "赢了！前进3格"]);
@@ -87,10 +85,10 @@ export function DueloFrente({ d }) {
     <div className={`vj-frente es-${fase}`}>
       {lucha && !quieto() && <Ataque key={`c${d.tanda}`} val={val} />}
       <Rival d={d} i={0} /><Rival d={d} i={1} />
-      {fase !== "fin" && [d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} />)}
+      {[d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} gana={fase === "fin" && i === k} />)}
       {(fase === "golpe" || fase === "empate") && <i className="vj-duelo__golpe" />}
       {[0, 1].map((i) => ((fase === "sale" && turno === i) || lucha) && <p key={`v${i}${d.tanda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "golpe" ? (i === k ? " es-gana" : " es-pierde") : ""}`} aria-hidden="true"><b style={{ "--n": val[i] - 1 }} /></p>)}
-      {lema && <p className="vj-duelo__lema" role="status"><b>{lema[0]}<em> +3</em></b><span lang="zh-CN">{lema[1]}</span></p>}
+      {lema && <Letrero texto={lema} lado={k} grande premio={3} />}
       {texto && <Letrero key={`${fase}${turno}${d.tanda}`} texto={texto} dibujo={fase === "choque" ? "choque" : fase === "golpe" && k === 0 ? (val[0] === 6 ? "furia" : val[0] > 3 ? "tormenta" : null) : null} lado={fase === "golpe" ? k : turno ?? 0} grande={fase === "golpe" || fase === "empate" || fase === "ronda"} />}
     </div>
   );

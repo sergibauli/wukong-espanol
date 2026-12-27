@@ -35,7 +35,8 @@ export function Ataque({ val: [va, vb] }) {
         for (let i = 0; i < 34; i++) { const an = azar(0, TAU), v = azar(200, 640) * u * g; echa(quien(i), meta, Math.cos(an) * v, Math.sin(an) * v - 130 * u, azar(3, 8) * u, azar(0.5, 1.05), { esquirla: true, frena: 1.5, cae: 800 * u, gira: azar(-14, 14) }); }
       }
       if (dado) { const w = t - CHOQUE / 1000, on = Math.min(1, w / 0.5), d = 1 - (1 - on) ** 3, k = gana ?? 0; pinta(S[k][0], meta, 120 * u * (0.7 + d * 0.5), 1 - w / 0.13); pinta(S[k][2], meta, 170 * u, 0.6 - w / 0.45);
-        for (const [m, lw, n] of [[1, 5, k], [0.7, 2.2, gana ?? 1]]) if (on < 1) { x.globalAlpha = (1 - on) ** 1.3; x.beginPath(); x.arc(meta[0], meta[1], 190 * u * d * m, 0, TAU); x.strokeStyle = `rgb(${TONOS[n][1]})`; x.lineWidth = lw * u * (1 - on * 0.7); x.stroke(); }
+// la onda corre por la roca, vista de lado y con el filo roto, no como un círculo de compás
+        x.lineCap = "butt"; if (on < 1) for (const [m, lw, n, q] of [[1, 6, k, 1], [0.82, 2.4, gana ?? 1, 5], [0.55, 1.4, k, 9]]) { const R = 230 * u * d * m, cy = meta[1] + 62 * u; for (let i = 0; i < 72; i++) { const a = (i / 72) * TAU, b = a + TAU / 71, z = (v) => 1 + 0.07 * Math.sin(v * 5 + q) + 0.05 * Math.sin(v * 13 - q * 2) + 0.03 * Math.sin(v * 29 + q); const fu = 0.35 + 0.65 * Math.abs(Math.sin(a * 3.5 + q)); x.globalAlpha = (1 - on) ** 1.4 * fu; x.strokeStyle = `rgb(${TONOS[n][fu > 0.8 ? 0 : 1]})`; x.lineWidth = lw * u * fu * (1 - on * 0.7); x.beginPath(); x.moveTo(meta[0] + Math.cos(a) * R * z(a), cy + Math.sin(a) * R * 0.3 * z(a)); x.lineTo(meta[0] + Math.cos(b) * R * z(b), cy + Math.sin(b) * R * 0.3 * z(b)); x.stroke(); } }
       }
       for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; const v = p.t / p.vida; if (v >= 1) { P[i] = P[P.length - 1]; P.pop(); continue; }
         const fr = Math.exp(-dt * p.frena); p.vx *= fr; p.vy = p.vy * fr + (p.cae || (p.k ? 30 : -90) * u) * dt; p.x += p.vx * dt; p.y += p.vy * dt;

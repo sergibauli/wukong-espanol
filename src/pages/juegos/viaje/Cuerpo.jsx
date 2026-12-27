@@ -1,7 +1,7 @@
 // v67 · Viaje del Rey Mono · un rival del duelo, vivo: su dibujo articulado en un lienzo propio (cuerpo.js). Sin WebGL2 o con «menos movimiento», el dibujo quieto de siempre.
 import * as React from "react";
 import { QUIEN } from "./personajes.js";
-import { ALTO, ANCHO, SUELO, crearCuerpo } from "./cuerpo.js";
+import { LIENZO, crearCuerpo } from "./cuerpo.js";
 import "../../../styles/v67-viaje-cuerpo.css";
 
 const sinAnimar = () => matchMedia("(prefers-reduced-motion: reduce)").matches || typeof WebGL2RenderingContext === "undefined";
@@ -20,8 +20,8 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) 
     const donde = () => { const a = el.getBoundingClientRect(), b = frente.getBoundingClientRect(); return a.left + a.width / 2 - b.left; };
     const medir = () => {
       const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; U = Math.min(h, w / m.aspecto);
-      const W = Math.round(U * ANCHO), A = Math.round(U * ALTO), dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(TOPE / (W * A))), x = donde();
-      Object.assign(lienzo.style, { width: `${W}px`, height: `${A}px`, left: `${(w - W) / 2}px`, bottom: `${Math.round(U * (0.015 - SUELO))}px` }); m.mide(U, dpr, W, A, (lado ? innerWidth - x : x) / U - m.aspecto * 0.44);
+      const L = LIENZO[lado], W = Math.round(U * (L.delante + L.detras)), A = Math.round(U * L.alto), dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(TOPE / (W * A))), x = donde();
+      Object.assign(lienzo.style, { width: `${W}px`, height: `${A}px`, left: `${Math.round(w / 2 - U * (lado ? L.delante : L.detras))}px`, bottom: `${Math.round(U * ((lado ? 0.015 : 0.05) - L.suelo))}px` }); m.mide(U, dpr, W, A, (lado ? innerWidth - x : x) / U - m.aspecto * 0.44);
     };
     const mira = new ResizeObserver(medir); mira.observe(el); medir(); m.medir = medir;
     const pinta = (t) => {

@@ -6,45 +6,65 @@ import { QUIEN } from "./personajes.js";
 const V = (t, n = 2) => { const s = t.trim().split(/\s+/).map(Number), r = []; for (let i = 0; i < s.length; i += n) r.push(s.slice(i, i + n)); return r; };
 /** Articulaciones de un dibujo, en fracción de la imagen desde arriba a la izquierda. `u`: píxeles que mide el personaje de pie a esa escala (iguala el tamaño entre dibujos).
  *  pies: suela izquierda y derecha · tronco: cadera y cuello · cara: centro y radios · a / b: hombro, codo y mano de delante / de detrás · orejas, cola, ala: base y punta · pelo · ojos, boca: centro y radios
+ *  tono: ganancia por color · ancho, alto: pares altura → factor y altura → altura, para que las láminas antiguas tengan la talla de la guardia (a1)
  *  aire: solo vale en pleno salto · vuelta: mira al revés, se pinta en espejo · planta: `b` es un bastón apoyado en el suelo · ga: cuánto se deja girar el brazo */
-const F = (u, pies, tronco, cara, o) => ({ u, pies: V(pies), tronco: V(tronco), cara: V(cara, 4)[0], ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v !== "string" ? v : k === "ojos" || k === "boca" ? V(v, 4) : V(v)])) });
+const F = (u, pies, tronco, cara, o) => ({ u, pies: V(pies), tronco: V(tronco), cara: V(cara, 4)[0], ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v !== "string" ? v : k === "ojos" || k === "boca" ? V(v, 4) : k === "bola" ? V(v, 3)[0] : V(v)])) });
 const DIBUJOS = {
-  "yumimi-frente": F(591, ".365 .985 .635 .985", ".5 .8 .5 .5", ".5 .25 .2 .19", { gb: 0.6, a: ".175 .52 .13 .62 .125 .72", b: ".83 .52 .88 .62 .885 .72", oi: ".25 .1 .04 .3", od: ".75 .1 .96 .28", ojos: ".374 .28 .05 .064 .626 .275 .05 .064", boca: ".5 .335 .06 .04" }),
-  "yumimi-lanza": F(595, ".3 .985 .61 .985", ".46 .8 .46 .5", ".5 .27 .2 .18", { gb: 0.6, a: ".13 .56 .22 .54 .39 .53", ga: 0.4, b: ".83 .55 .88 .66 .885 .72", oi: ".28 .07 .05 .22", od: ".74 .1 .95 .33", ojos: ".378 .268 .05 .063 .626 .304 .05 .063", boca: ".5 .335 .06 .04" }),
-  "yumimi-rie": F(630, ".34 .98 .67 .98", ".5 .8 .5 .5", ".47 .25 .2 .16", { a: ".85 .6 .72 .52 .53 .42", ga: 0.3, b: ".13 .55 .2 .65 .32 .68", gb: 0.25, oi: ".25 .1 .04 .26", od: ".75 .1 .97 .25", ojos: ".345 .277 .05 .062 .597 .258 .05 .062", boca: ".475 .32 .065 .045" }),
-  "yumimi-salto": F(448, ".27 .98 .77 .92", ".5 .78 .5 .48", ".52 .23 .2 .17", { aire: 1, a: ".22 .47 .13 .37 .08 .28", b: ".82 .46 .9 .36 .94 .27", oi: ".3 .07 .1 .18", od: ".73 .07 .92 .18", ojos: ".418 .235 .05 .064 .648 .232 .05 .064", boca: ".535 .28 .055 .035" }),
-  "yumimi-triunfo": F(436, ".3 .94 .7 .985", ".5 .78 .5 .5", ".51 .21 .19 .17", { aire: 1, a: ".2 .42 .13 .28 .09 .15", b: ".83 .42 .88 .26 .93 .13", ojos: ".383 .215 .05 .06 .617 .213 .05 .06", boca: ".495 .265 .065 .045" }),
-  "yumimi-triste": F(458, ".37 .98 .63 .98", ".5 .82 .5 .58", ".48 .36 .2 .19", { a: ".15 .55 .14 .66 .16 .76", b: ".83 .55 .83 .66 .82 .76", ga: 0.6, gb: 0.6, oi: ".27 .1 .04 .28", od: ".73 .1 .95 .28", ojos: ".328 .377 .05 .066 .58 .375 .05 .066" }),
-  "yumimi-piensa": F(584, ".33 .97 .59 .985", ".46 .82 .45 .52", ".4 .25 .2 .17", { a: ".1 .58 .1 .52 .26 .42", ga: 0.2, b: ".75 .52 .76 .65 .77 .75", od: ".67 .1 .95 .3", ojos: ".237 .233 .042 .06 .46 .258 .056 .062" }),
-  "mono-frente": F(819, ".315 .985 .655 .985", ".49 .76 .48 .53", ".478 .32 .27 .16", { gb: 0.35, a: ".27 .6 .2 .68 .17 .76", b: ".7 .6 .77 .68 .76 .76", oi: ".17 .36 .04 .36", od: ".8 .36 .92 .35", cola: ".72 .81 .9 .75 .88 .61", pelo: ".48 .1 .47 .02", ojos: ".343 .335 .078 .064 .621 .335 .078 .064", boca: ".485 .425 .1 .035" }),
-  "mono-lanza": F(816, ".29 .985 .78 .985", ".47 .77 .47 .53", ".46 .32 .21 .16", { gb: 0.35, a: ".32 .56 .2 .46 .09 .375", b: ".64 .58 .72 .63 .77 .7", od: ".73 .43 .84 .44", cola: ".7 .77 .93 .72 .9 .59", pelo: ".58 .1 .63 .02", ojos: ".347 .313 .052 .058 .533 .343 .062 .062" }),
-  "mono-rie": F(652, ".26 .985 .71 .985", ".47 .77 .47 .53", ".47 .32 .23 .16", { a: ".3 .55 .18 .46 .05 .375", b: ".7 .6 .74 .7 .55 .72", gb: 0.3, od: ".76 .43 .86 .43", cola: ".75 .78 .96 .7 .9 .58", pelo: ".6 .1 .64 .02", ojos: ".335 .312 .058 .058 .54 .33 .068 .062", boca: ".41 .42 .1 .04" }),
-  "mono-salto": F(533, ".25 .98 .87 .92", ".53 .78 .55 .5", ".56 .32 .2 .15", { aire: 1, vuelta: 1, a: ".75 .48 .85 .4 .93 .31", b: ".34 .5 .22 .42 .09 .33", oi: ".3 .38 .22 .37", cola: ".27 .9 .12 .87 .16 .72", pelo: ".45 .08 .43 .02", ojos: ".482 .328 .05 .058 .652 .305 .05 .06", boca: ".59 .405 .065 .035" }),
-  "mono-triste": F(610, ".3 .98 .56 .985", ".42 .78 .42 .58", ".36 .4 .22 .13", { a: ".25 .62 .2 .72 .22 .8", b: ".68 .6 .68 .72 .65 .82", ga: 0.6, gb: 0.6, od: ".7 .33 .78 .3", cola: ".72 .77 .95 .7 .88 .58", pelo: ".3 .08 .29 .02", ojos: ".235 .433 .062 .038 .45 .422 .072 .046" }),
-  "mono-triunfo": F(465, ".26 .9 .6 .985", ".47 .68 .52 .42", ".52 .24 .2 .12", { aire: 1, a: ".3 .41 .17 .27 .09 .13", b: ".75 .41 .84 .28 .91 .15", cola: ".22 .76 .06 .72 .14 .63", pelo: ".5 .05 .5 .015", ojos: ".427 .23 .058 .044 .615 .23 .058 .044", boca: ".52 .31 .07 .035" }),
-  "mono-piensa": F(812, ".27 .985 .63 .985", ".44 .76 .44 .54", ".42 .3 .22 .14", { a: ".66 .58 .64 .63 .52 .51", ga: 0.2, b: ".24 .6 .18 .68 .18 .77", oi: ".15 .35 .04 .36", od: ".7 .32 .79 .3", cola: ".65 .8 .8 .72 .92 .58", pelo: ".36 .1 .36 .02", ojos: ".318 .335 .072 .052 .562 .3 .062 .056" }),
-  "luz-frente": F(775, ".35 .985 .66 .985", ".5 .8 .5 .56", ".5 .39 .25 .12", { r: 0.075, a: ".26 .62 .2 .72 .17 .92", b: ".75 .62 .8 .72 .83 .92", oi: ".31 .24 .1 .06", od: ".68 .24 .9 .06", cola: ".2 .62 .1 .65 .06 .68", ala: ".8 .62 .9 .65 .95 .68", ojos: ".37 .4 .064 .047 .64 .4 .064 .047" }),
-  "luz-lanza": F(765, ".4 .985 .8 .985", ".5 .78 .47 .58", ".43 .42 .2 .11", { a: ".35 .62 .22 .62 .08 .6", b: ".73 .65 .82 .72 .86 .75", oi: ".34 .22 .23 .05", od: ".63 .22 .83 .03", ala: ".72 .6 .86 .62 .97 .66", ojos: ".275 .42 .056 .044 .49 .42 .058 .044" }),
-  "luz-salto": F(566, ".3 .97 .8 .985", ".53 .76 .5 .57", ".51 .39 .2 .13", { r: 0.075, aire: 1, a: ".35 .62 .2 .58 .08 .47", b: ".72 .57 .82 .53 .92 .4", oi: ".32 .26 .1 .1", od: ".59 .2 .66 .03", cola: ".33 .65 .2 .72 .15 .77", boca: ".555 .435 .08 .045" }),
-  "luz-triste": F(575, ".37 .965 .52 .97", ".45 .8 .42 .63", ".38 .46 .22 .11", { r: 0.075, b: ".68 .6 .68 .72 .66 .9", a: ".25 .65 .23 .74 .23 .79", ga: 0.6, gb: 0.6, oi: ".2 .25 .05 .06", od: ".52 .25 .7 .04", ala: ".75 .62 .9 .66 .97 .71", ojos: ".19 .51 .045 .038 .42 .51 .07 .042" }),
-  "luz-triunfo": F(555, ".3 .985 .69 .985", ".47 .8 .5 .54", ".44 .33 .21 .12", { r: 0.075, a: ".33 .52 .15 .47 .08 .36", b: ".72 .52 .85 .47 .9 .36", ga: 0.7, gb: 0.7, oi: ".4 .21 .27 .05", od: ".68 .21 .88 .05", cola: ".27 .64 .2 .67 .18 .7", ala: ".75 .64 .87 .68 .9 .7", boca: ".44 .4 .08 .04" }),
-  "luz-piensa": F(775, ".3 .985 .64 .985", ".47 .8 .46 .58", ".43 .4 .23 .11", { a: ".25 .64 .22 .66 .35 .58", b: ".68 .64 .65 .66 .5 .59", ga: 0.2, gb: 0.2, oi: ".3 .24 .1 .06", od: ".63 .24 .88 .06", cola: ".2 .62 .12 .68 .1 .7", ala: ".75 .62 .87 .66 .95 .7", ojos: ".28 .43 .06 .045 .56 .42 .062 .045" }),
-  "nube-frente": F(697, ".41 .985 .59 .985", ".5 .82 .5 .54", ".5 .38 .24 .12", { a: ".28 .62 .22 .7 .19 .77", b: ".72 .62 .78 .7 .81 .77", oi: ".34 .15 .22 .08", od: ".67 .15 .79 .08", cola: ".13 .36 .1 .37 .05 .38", ala: ".87 .36 .9 .37 .95 .38", ojos: ".38 .385 .058 .054 .645 .385 .058 .054" }),
-  "nube-lanza": F(690, ".37 .985 .69 .985", ".48 .8 .45 .55", ".42 .38 .2 .12", { a: ".32 .62 .2 .6 .07 .57", b: ".65 .62 .77 .68 .84 .72", oi: ".33 .15 .26 .08", od: ".66 .17 .79 .07", ala: ".85 .32 .9 .36 .95 .4", ojos: ".293 .385 .05 .055 .533 .388 .062 .055", boca: ".38 .445 .055 .035" }),
-  "nube-rie": F(652, ".37 .985 .69 .985", ".48 .8 .45 .55", ".42 .38 .2 .12", { a: ".32 .62 .2 .6 .07 .57", b: ".65 .62 .68 .66 .48 .7", gb: 0.3, oi: ".33 .15 .26 .08", od: ".66 .17 .79 .07", ala: ".85 .32 .9 .36 .95 .4", ojos: ".287 .385 .05 .055 .525 .385 .062 .055", boca: ".38 .445 .055 .035" }),
-  "nube-salto": F(580, ".3 .985 .74 .98", ".5 .8 .5 .58", ".47 .4 .21 .12", { aire: 1, a: ".3 .63 .18 .58 .08 .53", b: ".7 .62 .83 .55 .9 .48", oi: ".3 .18 .19 .1", od: ".65 .17 .75 .08", ala: ".88 .34 .92 .36 .97 .4", ojos: ".34 .415 .056 .058 .612 .395 .062 .058", boca: ".47 .47 .065 .04" }),
-  "nube-triste": F(595, ".45 .985 .63 .985", ".5 .8 .42 .61", ".35 .45 .2 .1", { a: ".33 .65 .33 .72 .34 .77", b: ".62 .65 .57 .72 .53 .77", ga: 0.5, gb: 0.5, oi: ".15 .22 .07 .14", od: ".46 .18 .58 .08", ala: ".85 .34 .9 .35 .96 .37" }),
-  "nube-triunfo": F(603, ".39 .985 .61 .985", ".5 .82 .5 .56", ".48 .38 .22 .11", { a: ".32 .6 .23 .53 .14 .46", b: ".7 .6 .78 .53 .85 .45", ga: 0.7, gb: 0.7, oi: ".33 .16 .2 .08", od: ".68 .16 .81 .08", cola: ".1 .34 .07 .35 .03 .36", ala: ".9 .34 .93 .35 .97 .36", ojos: ".355 .372 .062 .056 .63 .372 .062 .056", boca: ".48 .44 .065 .035" }),
-  "nube-piensa": F(704, ".36 .985 .57 .985", ".47 .82 .45 .57", ".42 .39 .22 .1", { a: ".25 .62 .22 .62 .35 .53", b: ".6 .6 .6 .6 .46 .53", ga: 0.2, gb: 0.2, oi: ".32 .15 .22 .08", od: ".67 .16 .82 .1", cola: ".1 .35 .07 .36 .04 .37", ala: ".88 .35 .92 .37 .97 .38", ojos: ".285 .385 .058 .052 .54 .4 .062 .052" }),
-  "hoja-frente": F(616, ".36 .985 .61 .985", ".47 .8 .5 .45", ".5 .27 .19 .13", { gl: 0.3, a: ".25 .55 .24 .65 .24 .74", planta: 1, b: ".7 .985 .77 .64 .83 .28", cola: ".22 .36 .1 .3 .05 .18", ala: ".8 .36 .9 .24 .95 .15", pelo: ".5 .12 .5 .02", ojos: ".41 .265 .052 .058 .605 .265 .052 .058" }),
-  "hoja-lanza": F(625, ".35 .985 .7 .985", ".48 .82 .4 .52", ".29 .36 .15 .12", { a: ".33 .58 .2 .6 .07 .6", planta: 1, b: ".52 .985 .58 .83 .63 .68", ala: ".62 .35 .8 .25 .9 .08", pelo: ".35 .12 .36 .03", ojos: ".187 .38 .04 .055 .312 .372 .046 .06" }),
-  "hoja-rie": F(615, ".29 .98 .64 .985", ".45 .78 .42 .43", ".41 .23 .15 .1", { a: ".28 .36 .18 .22 .1 .12", b: ".62 .36 .73 .24 .83 .12", ga: 0.7, gb: 0.7, ala: ".72 .42 .87 .36 .95 .27", pelo: ".45 .08 .45 .03", boca: ".4 .275 .085 .045" }),
-  "hoja-salto": F(430, ".42 .9 .53 .985", ".53 .68 .59 .41", ".6 .22 .15 .11", { aire: 1, vuelta: 1, a: ".75 .45 .85 .38 .95 .32", b: ".43 .45 .3 .4 .18 .33", cola: ".3 .38 .15 .3 .05 .18", ala: ".8 .32 .87 .24 .93 .17", pelo: ".5 .08 .52 .02", ojos: ".543 .2 .05 .054 .685 .19 .045 .054", boca: ".63 .275 .065 .035" }),
-  "hoja-triste": F(480, ".44 .975 .57 .985", ".52 .8 .45 .52", ".3 .36 .16 .12", { a: ".55 .55 .5 .65 .4 .67", ga: 0.15, planta: 1, b: ".04 .97 .18 .83 .3 .71", ala: ".82 .55 .9 .65 .97 .75", pelo: ".38 .08 .4 .02" }),
-  "hoja-triunfo": F(450, ".3 .98 .63 .985", ".42 .78 .42 .42", ".4 .22 .15 .1", { a: ".24 .35 .15 .22 .09 .12", b: ".65 .35 .76 .22 .87 .12", ga: 0.7, gb: 0.7, ala: ".73 .42 .87 .36 .95 .27", pelo: ".48 .08 .48 .02", boca: ".4 .26 .085 .04" }),
-  "hoja-piensa": F(615, ".42 .985 .76 .96", ".58 .78 .6 .46", ".58 .28 .18 .12", { gl: 0.3, vuelta: 1, a: ".78 .55 .82 .55 .72 .43", ga: 0.2, planta: 1, b: ".83 .985 .9 .6 .94 .27", cola: ".22 .38 .1 .28 .05 .15", ala: ".86 .36 .9 .22 .92 .13", pelo: ".5 .1 .5 .02", ojos: ".553 .275 .062 .052 .735 .25 .045 .052" }),
+  "yumimi-rie": F(630, ".34 .98 .67 .98", ".5 .8 .5 .5", ".47 .25 .2 .16", { tono: [1.05, 0.97, 0.94], ancho: [0, 0.95, 0.2, 0.8, 0.45, 0.78, 0.75, 0.82, 1, 0.86], alto: [0, 0, 0.73, 0.7, 1, 1], a: ".85 .6 .72 .52 .53 .42", ga: 0.3, b: ".13 .55 .2 .65 .32 .68", gb: 0.25, oi: ".25 .1 .04 .26", od: ".75 .1 .97 .25", ojos: ".345 .277 .05 .062 .597 .258 .05 .062", boca: ".475 .32 .065 .045" }),
+  "yumimi-triunfo": F(436, ".3 .94 .7 .985", ".5 .78 .5 .5", ".51 .21 .19 .17", { tono: [1.03, 0.97, 0.98], ancho: [0, 0.95, 0.3, 0.87, 0.5, 0.78, 0.8, 0.8, 1.08, 0.9], alto: [0, 0, 0.54, 0.5, 0.86, 0.76, 1.08, 1.04], aire: 1, a: ".2 .42 .13 .28 .09 .15", b: ".83 .42 .88 .26 .93 .13", ojos: ".383 .215 .05 .06 .617 .213 .05 .06", boca: ".495 .265 .065 .045" }),
+  "yumimi-triste": F(458, ".37 .98 .63 .98", ".5 .82 .5 .58", ".48 .36 .2 .19", { tono: [1.05, 1, 1.02], ancho: [0, 0.94, 0.2, 0.74, 0.42, 0.78, 0.7, 0.8, 1, 0.84], a: ".15 .55 .14 .66 .16 .76", b: ".83 .55 .83 .66 .82 .76", ga: 0.6, gb: 0.6, oi: ".27 .1 .04 .28", od: ".73 .1 .95 .28", ojos: ".328 .377 .05 .066 .58 .375 .05 .066" }),
+  "mono-rie": F(652, ".26 .985 .71 .985", ".47 .77 .47 .53", ".47 .32 .23 .16", { tono: [1.03, 0.89, 0.77], a: ".3 .55 .18 .46 .05 .375", b: ".7 .6 .74 .7 .55 .72", gb: 0.3, od: ".76 .43 .86 .43", cola: ".75 .78 .96 .7 .9 .58", pelo: ".6 .1 .64 .02", ojos: ".335 .312 .058 .058 .54 .33 .068 .062", boca: ".41 .42 .1 .04" }),
+  "mono-triste": F(610, ".3 .98 .56 .985", ".42 .78 .42 .58", ".36 .4 .22 .13", { tono: [1, 0.88, 0.91], a: ".25 .62 .2 .72 .22 .8", b: ".68 .6 .68 .72 .65 .82", ga: 0.6, gb: 0.6, od: ".7 .33 .78 .3", cola: ".72 .77 .95 .7 .88 .58", pelo: ".3 .08 .29 .02", ojos: ".235 .433 .062 .038 .45 .422 .072 .046" }),
+  "mono-triunfo": F(520, ".26 .9 .6 .985", ".47 .68 .52 .42", ".52 .24 .2 .12", { tono: [0.99, 0.86, 0.86], aire: 1, a: ".3 .41 .17 .27 .09 .13", b: ".75 .41 .84 .28 .91 .15", cola: ".22 .76 .06 .72 .14 .63", pelo: ".5 .05 .5 .015", ojos: ".427 .23 .058 .044 .615 .23 .058 .044", boca: ".52 .31 .07 .035" }),
+  "luz-triste": F(575, ".37 .965 .52 .97", ".45 .8 .42 .63", ".38 .46 .22 .11", { tono: [1.11, 0.92, 0.89], r: 0.075, b: ".68 .6 .68 .72 .66 .9", a: ".25 .65 .23 .74 .23 .79", ga: 0.6, gb: 0.6, oi: ".2 .25 .05 .06", od: ".52 .25 .7 .04", ala: ".75 .62 .9 .66 .97 .71", ojos: ".19 .51 .045 .038 .42 .51 .07 .042" }),
+  "luz-triunfo": F(555, ".3 .985 .69 .985", ".47 .8 .5 .54", ".44 .33 .21 .12", { tono: [1.07, 0.87, 0.84], r: 0.075, a: ".33 .52 .15 .47 .08 .36", b: ".72 .52 .85 .47 .9 .36", ga: 0.7, gb: 0.7, oi: ".4 .21 .27 .05", od: ".68 .21 .88 .05", cola: ".27 .64 .2 .67 .18 .7", ala: ".75 .64 .87 .68 .9 .7", boca: ".44 .4 .08 .04" }),
+  "nube-rie": F(690, ".37 .985 .69 .985", ".48 .8 .45 .55", ".42 .38 .2 .12", { tono: [1.01, 0.95, 0.96], a: ".32 .62 .2 .6 .07 .57", b: ".65 .62 .68 .66 .48 .7", gb: 0.3, oi: ".33 .15 .26 .08", od: ".66 .17 .79 .07", ala: ".85 .32 .9 .36 .95 .4", ojos: ".287 .385 .05 .055 .525 .385 .062 .055", boca: ".38 .445 .055 .035" }),
+  "nube-triste": F(630, ".45 .985 .63 .985", ".5 .8 .42 .61", ".35 .45 .2 .1", { tono: [1.05, 0.98, 1.07], a: ".33 .65 .33 .72 .34 .77", b: ".62 .65 .57 .72 .53 .77", ga: 0.5, gb: 0.5, oi: ".15 .22 .07 .14", od: ".46 .18 .58 .08", ala: ".85 .34 .9 .35 .96 .37" }),
+  "nube-triunfo": F(640, ".39 .985 .61 .985", ".5 .82 .5 .56", ".48 .38 .22 .11", { tono: [1.03, 0.98, 1.07], a: ".32 .6 .23 .53 .14 .46", b: ".7 .6 .78 .53 .85 .45", ga: 0.7, gb: 0.7, oi: ".33 .16 .2 .08", od: ".68 .16 .81 .08", cola: ".1 .34 .07 .35 .03 .36", ala: ".9 .34 .93 .35 .97 .36", ojos: ".355 .372 .062 .056 .63 .372 .062 .056", boca: ".48 .44 .065 .035" }),
+  "hoja-rie": F(655, ".29 .98 .64 .985", ".45 .78 .42 .43", ".41 .23 .15 .1", { tono: [1.08, 1.14, 0.97], alto: [0, 0, 0.55, 0.5, 1, 0.92], a: ".28 .36 .18 .22 .1 .12", b: ".62 .36 .73 .24 .83 .12", ga: 0.7, gb: 0.7, ala: ".72 .42 .87 .36 .95 .27", pelo: ".45 .08 .45 .03", boca: ".4 .275 .085 .045" }),
+  "hoja-triste": F(500, ".44 .975 .57 .985", ".52 .8 .45 .52", ".3 .36 .16 .12", { tono: [1.16, 1.2, 1.07], a: ".55 .55 .5 .65 .4 .67", ga: 0.15, planta: 1, b: ".04 .97 .18 .83 .3 .71", ala: ".82 .55 .9 .65 .97 .75", pelo: ".38 .08 .4 .02" }),
+  "hoja-triunfo": F(480, ".3 .98 .63 .985", ".42 .78 .42 .42", ".4 .22 .15 .1", { tono: [1.05, 1.1, 0.97], alto: [0, 0, 0.56, 0.5, 1, 0.92], a: ".24 .35 .15 .22 .09 .12", b: ".65 .35 .76 .22 .87 .12", ga: 0.7, gb: 0.7, ala: ".73 .42 .87 .36 .95 .27", pelo: ".48 .08 .48 .02", boca: ".4 .26 .085 .04" }),
+  // El ataque: seis dibujos por personaje, juntos en `<nombre>-ataque.webp`: 1 guardia, 2 reúne energía, 3 y 4 la bola crece, 5 la empuja, 6 ya ha salido. `bola`: centro y radio; `x`: dónde se apoya, si no es entre los pies
+  "yumimi-a1": F(440, ".35 .96 .64 .98", ".46 .8 .46 .52", ".4 .28 .2 .18", { bola: ".45 .8 .06", a: ".19 .54 .16 .63 .17 .74", b: ".75 .55 .78 .65 .77 .75", gb: 0.6, oi: ".25 .1 .05 .22", od: ".62 .08 .95 .18", ojos: ".24 .32 .03 .045 .468 .312 .048 .048", boca: ".34 .385 .045 .028" }),
+  "yumimi-a2": F(440, ".43 .94 .81 .97", ".6 .83 .55 .6", ".45 .38 .22 .17", { bola: ".41 .79 .1", a: ".28 .63 .24 .7 .28 .8", ga: 0.3, b: ".78 .62 .72 .73 .56 .76", gb: 0.2, oi: ".3 .13 .05 .31", od: ".55 .08 .93 .18", ojos: ".264 .483 .033 .052 .5 .458 .052 .057", boca: ".385 .555 .045 .03" }),
+  "yumimi-a3": F(440, ".36 .95 .68 .975", ".53 .82 .5 .55", ".44 .28 .2 .17", { bola: ".3 .59 .15", a: ".17 .53 .13 .6 .17 .68", ga: 0.2, b: ".7 .56 .6 .62 .45 .62", gb: 0.2, oi: ".27 .11 .05 .24", od: ".6 .08 .94 .18", ojos: ".25 .342 .032 .05 .477 .333 .05 .052", boca: ".355 .405 .045 .028" }),
+  "yumimi-a4": F(440, ".52 .94 .81 .97", ".66 .82 .63 .5", ".58 .25 .15 .16", { bola: ".26 .43 .2", b: ".76 .55 .63 .57 .48 .53", gb: 0.25, oi: ".45 .08 .3 .18", od: ".68 .07 .97 .18", ojos: ".437 .268 .022 .042 .602 .291 .036 .046", boca: ".505 .345 .035 .026" }),
+  "yumimi-a5": F(440, ".7 .94 .9 .975", ".75 .78 .67 .55", ".6 .27 .14 .17", { bola: ".125 .355 .11", a: ".5 .52 .4 .47 .3 .43", ga: 0.5, b: ".86 .5 .9 .56 .92 .61", gb: 0.5, oi: ".52 .1 .36 .2", od: ".7 .08 .96 .18", ojos: ".487 .312 .021 .045 .638 .312 .033 .048", boca: ".555 .38 .032 .027" }),
+  "yumimi-a6": F(440, ".36 .93 .86 .975", ".6 .8 .5 .52", ".43 .26 .17 .16", { bola: ".08 .5 .13", a: ".3 .54 .2 .54 .1 .53", ga: 0.5, b: ".78 .5 .87 .55 .9 .61", gb: 0.5, oi: ".27 .11 .06 .23", od: ".6 .07 .94 .16", ojos: ".265 .32 .03 .045 .49 .306 .048 .048", boca: ".365 .378 .046 .027" }),
+  "mono-a1": F(410, ".16 .94 .7 .98", ".35 .74 .34 .5", ".33 .31 .26 .14", { bola: ".1 .72 .06", a: ".17 .52 .13 .63 .1 .71", b: ".66 .52 .72 .63 .7 .71", gb: 0.35, oi: ".14 .33 .08 .32", od: ".68 .32 .78 .3", cola: ".7 .76 .88 .77 .92 .66", pelo: ".42 .1 .44 .02", ojos: ".235 .345 .07 .035 .475 .333 .08 .038", boca: ".36 .415 .09 .025" }),
+  "mono-a2": F(410, ".16 .975 .76 .89", ".54 .71 .56 .55", ".65 .38 .18 .13", { bola: ".42 .73 .1", a: ".4 .52 .35 .62 .42 .74", ga: 0.4, b: ".86 .42 .91 .43 .97 .48", gb: 0.5, oi: ".4 .3 .32 .3", cola: ".26 .71 .12 .68 .05 .75", pelo: ".68 .08 .71 .02", ojos: ".525 .385 .042 .038 .715 .43 .055 .036", boca: ".595 .5 .055 .025" }),
+  "mono-a3": F(410, ".27 .98 .7 .9", ".57 .7 .6 .53", ".71 .35 .16 .13", { bola: ".24 .34 .15", a: ".52 .44 .45 .43 .37 .38", ga: 0.4, b: ".87 .42 .92 .43 .96 .48", gb: 0.5, oi: ".49 .29 .42 .28", cola: ".35 .66 .15 .52 .04 .6", pelo: ".73 .07 .76 .02", ojos: ".61 .34 .04 .042 .77 .372 .042 .036", boca: ".67 .44 .05 .025" }),
+  "mono-a4": F(410, ".15 .965 .82 .965", ".53 .68 .58 .5", ".66 .31 .17 .13", { bola: ".27 .26 .21", a: ".68 .48 .55 .47 .35 .42", ga: 0.25, oi: ".53 .25 .47 .22", od: ".88 .38 .92 .4", cola: ".33 .65 .2 .53 .1 .6", pelo: ".8 .07 .87 .02", ojos: ".582 .285 .04 .045 .745 .35 .05 .036", boca: ".64 .395 .07 .03" }),
+  "mono-a5": F(410, ".29 .97 .71 .88", ".57 .7 .6 .53", ".7 .35 .155 .13", { bola: ".17 .32 .15", a: ".52 .43 .45 .42 .36 .36", ga: 0.4, b: ".86 .42 .92 .43 .96 .48", gb: 0.5, oi: ".5 .29 .44 .28", cola: ".35 .66 .15 .52 .07 .6", pelo: ".74 .07 .77 .02", ojos: ".62 .335 .04 .042 .775 .372 .042 .036", boca: ".68 .435 .06 .025" }),
+  "mono-a6": F(410, ".27 .97 .67 .88", ".57 .7 .6 .53", ".68 .35 .17 .13", { bola: ".12 .36 .15", a: ".5 .46 .38 .43 .25 .39", ga: 0.6, b: ".84 .42 .92 .44 .96 .49", gb: 0.5, oi: ".46 .29 .4 .28", cola: ".3 .66 .12 .52 .04 .6", pelo: ".74 .07 .78 .02", ojos: ".595 .34 .043 .042 .765 .378 .046 .036", boca: ".66 .44 .065 .025" }),
+  "luz-a1": F(436, ".44 .97 .69 .98", ".45 .78 .42 .56", ".36 .42 .25 .11", { r: 0.06, bola: ".15 .72 .06", a: ".2 .6 .12 .67 .08 .73", b: ".7 .58 .8 .65 .86 .72", oi: ".27 .24 .29 .07", od: ".56 .24 .71 .06", ala: ".68 .55 .85 .5 .95 .47", ojos: ".2 .442 .05 .035 .435 .438 .07 .037" }),
+  "luz-a2": F(436, ".33 .93 .84 .97", ".55 .8 .45 .61", ".37 .46 .2 .11", { bola: ".31 .68 .08", a: ".25 .64 .2 .66 .17 .69", ga: 0.2, b: ".7 .62 .6 .7 .47 .69", gb: 0.2, oi: ".25 .26 .2 .08", od: ".54 .26 .69 .06", ala: ".72 .55 .85 .5 .95 .47", ojos: ".243 .51 .045 .033 .455 .506 .06 .035" }),
+  "luz-a3": F(436, ".38 .93 .83 .97", ".57 .8 .48 .59", ".43 .44 .2 .11", { bola: ".35 .68 .17", b: ".72 .6 .65 .67 .53 .68", gb: 0.2, oi: ".35 .25 .33 .08", od: ".6 .25 .72 .05", ala: ".75 .55 .87 .5 .95 .47", ojos: ".32 .485 .042 .033 .52 .48 .06 .035" }),
+  "luz-a4": F(436, ".14 .83 .4 .98", ".4 .8 .5 .6", ".62 .42 .16 .11", { x: 0.42, bola: ".31 .285 .23", a: ".38 .56 .32 .5 .3 .45", ga: 0.2, b: ".6 .6 .5 .5 .4 .42", gb: 0.2, oi: ".65 .26 .71 .07", od: ".82 .36 .9 .12", ala: ".65 .68 .78 .7 .9 .7", ojos: ".5 .395 .03 .032 .632 .45 .045 .035" }),
+  "luz-a5": F(436, ".45 .92 .87 .975", ".67 .8 .62 .55", ".57 .4 .16 .1", { bola: ".195 .395 .165", a: ".47 .53 .38 .48 .3 .45", ga: 0.5, b: ".78 .56 .87 .62 .93 .67", gb: 0.6, oi: ".56 .2 .7 .04", od: ".72 .2 .9 .1", ala: ".78 .54 .87 .5 .94 .47", ojos: ".448 .385 .028 .035 .585 .395 .045 .036" }),
+  "luz-a6": F(436, ".38 .94 .93 .965", ".64 .8 .57 .56", ".52 .42 .18 .1", { bola: ".08 .46 .17", a: ".38 .57 .27 .54 .14 .49", ga: 0.7, b: ".76 .58 .86 .63 .93 .69", gb: 0.6, oi: ".5 .2 .63 .05", od: ".67 .21 .9 .1", ala: ".75 .55 .87 .5 .95 .46", ojos: ".37 .415 .035 .035 .535 .42 .055 .036" }),
+  "nube-a1": F(485, ".42 .97 .68 .96", ".44 .8 .42 .56", ".36 .42 .22 .1", { bola: ".3 .75 .06", a: ".2 .58 .13 .64 .08 .7", b: ".7 .58 .78 .64 .83 .7", oi: ".24 .13 .14 .07", od: ".58 .13 .75 .08", ala: ".85 .28 .89 .25 .92 .23", ojos: ".215 .4 .035 .043 .455 .405 .048 .045", boca: ".315 .47 .045 .025" }),
+  "nube-a2": F(485, ".33 .95 .8 .95", ".55 .82 .48 .62", ".37 .5 .2 .09", { bola: ".36 .79 .1", a: ".24 .66 .22 .74 .27 .81", ga: 0.2, b: ".72 .66 .62 .76 .47 .79", gb: 0.2, oi: ".2 .15 .11 .1", od: ".56 .14 .73 .1", ala: ".85 .26 .89 .23 .9 .21", ojos: ".218 .5 .032 .043 .458 .498 .05 .045", boca: ".33 .58 .045 .025" }),
+  "nube-a3": F(485, ".28 .96 .78 .94", ".53 .82 .47 .6", ".4 .45 .2 .1", { bola: ".22 .66 .15", b: ".68 .64 .58 .68 .44 .69", gb: 0.2, oi: ".29 .13 .2 .09", od: ".6 .13 .75 .08", ala: ".84 .28 .88 .25 .89 .23", ojos: ".258 .42 .032 .043 .477 .425 .045 .045", boca: ".355 .495 .043 .024" }),
+  "nube-a4": F(485, ".51 .94 .78 .91", ".57 .8 .5 .54", ".44 .4 .16 .1", { x: 0.57, bola: ".17 .54 .19", b: ".68 .58 .52 .6 .38 .58", gb: 0.25, oi: ".35 .12 .27 .08", od: ".58 .13 .7 .08", ala: ".78 .28 .82 .25 .83 .22", ojos: ".32 .372 .026 .04 .49 .39 .036 .045", boca: ".395 .443 .035 .024" }),
+  "nube-a5": F(485, ".33 .96 .81 .9", ".6 .8 .54 .54", ".48 .41 .17 .1", { bola: ".13 .53 .115", a: ".43 .57 .35 .56 .27 .56", ga: 0.5, b: ".72 .57 .8 .59 .86 .62", gb: 0.5, oi: ".4 .13 .3 .08", od: ".64 .13 .78 .08", ala: ".86 .28 .9 .25 .91 .22", ojos: ".348 .395 .026 .04 .547 .398 .042 .043", boca: ".425 .46 .04 .024" }),
+  "nube-a6": F(485, ".23 .96 .8 .91", ".54 .8 .48 .54", ".42 .4 .19 .1", { bola: ".02 .53 .14", a: ".35 .57 .2 .56 .08 .54", ga: 0.7, b: ".7 .57 .8 .6 .86 .63", gb: 0.5, oi: ".34 .13 .23 .08", od: ".6 .13 .77 .09", ala: ".86 .28 .9 .25 .91 .22", ojos: ".278 .398 .03 .04 .502 .402 .046 .043", boca: ".368 .465 .045 .024" }),
+  "hoja-a1": F(372, ".34 .965 .68 .97", ".46 .78 .43 .53", ".28 .37 .15 .12", { bola: ".12 .6 .05", a: ".27 .57 .18 .59 .07 .6", ga: 0.7, b: ".6 .52 .65 .6 .62 .7", gb: 0.2, ala: ".66 .4 .8 .2 .9 .06", pelo: ".4 .12 .43 .04", ojos: ".195 .375 .03 .04 .32 .37 .05 .042" }),
+  "hoja-a2": F(372, ".22 .95 .74 .97", ".5 .82 .4 .62", ".26 .46 .16 .11", { bola: ".21 .79 .09", a: ".55 .62 .48 .74 .34 .8", ga: 0.2, b: ".17 .68 .14 .74 .18 .82", gb: 0.2, ala: ".62 .38 .76 .22 .87 .06", pelo: ".32 .2 .35 .12", ojos: ".14 .49 .03 .035 .31 .485 .045 .04" }),
+  "hoja-a3": F(372, ".4 .955 .75 .97", ".54 .76 .5 .5", ".38 .36 .14 .12", { bola: ".19 .565 .13", a: ".62 .52 .52 .6 .38 .57", ga: 0.2, ala: ".7 .38 .82 .2 .92 .06", pelo: ".47 .1 .5 .03", ojos: ".292 .365 .025 .04 .41 .355 .042 .04" }),
+  "hoja-a4": F(372, ".33 .95 .68 .96", ".45 .76 .48 .54", ".56 .38 .12 .09", { bola: ".28 .26 .19", a: ".58 .56 .47 .48 .39 .38", ga: 0.25, b: ".34 .5 .31 .47 .28 .43", gb: 0.2, ala: ".74 .52 .87 .49 .98 .46", pelo: ".62 .27 .63 .23", ojos: ".487 .345 .02 .03 .577 .388 .035 .03" }),
+  "hoja-a5": F(372, ".4 .955 .86 .97", ".6 .78 .56 .47", ".52 .28 .13 .1", { bola: ".155 .27 .13", a: ".63 .48 .48 .43 .34 .34", ga: 0.45, b: ".45 .58 .38 .61 .32 .64", gb: 0.4, ala: ".78 .38 .88 .2 .96 .1", pelo: ".57 .1 .6 .03", ojos: ".417 .295 .022 .035 .525 .293 .035 .035" }),
+  "hoja-a6": F(372, ".17 .93 .8 .97", ".53 .76 .5 .47", ".42 .28 .15 .1", { x: 0.53, bola: ".1 .33 .15", a: ".57 .5 .36 .44 .18 .36", ga: 0.45, b: ".3 .52 .2 .53 .08 .53", gb: 0.4, ala: ".74 .4 .86 .25 .95 .13", pelo: ".52 .1 .55 .04", ojos: ".28 .27 .027 .035 .415 .275 .045 .037" }),
 };
-export const POSES = ["lanza", "frente", "triste", "salto", "triunfo", "piensa", "rie"];
+/** Dónde está cada dibujo del ataque en su hoja: x, y, ancho y alto de los seis, y el de la bola suelta. */
+const HOJAS = {
+  yumimi: [[628,502,418,469], [429,981,420,421], [0,981,423,465], [0,0,573,496], [0,502,622,473], [579,0,416,478], [855,981,256,256]],
+  mono: [[0,0,237,440], [371,446,329,397], [0,446,365,405], [243,0,358,427], [607,0,397,425], [1010,0,354,418], [706,446,256,256]],
+  luz: [[886,0,266,456], [0,469,294,445], [693,469,318,444], [474,0,406,460], [0,0,468,463], [300,469,387,445], [1017,469,256,256]],
+  nube: [[0,505,346,467], [736,505,349,439], [352,505,378,448], [0,0,479,499], [485,0,435,483], [926,0,381,473], [1091,505,256,256]],
+  hoja: [[374,484,358,343], [738,484,297,338], [0,484,368,352], [0,0,445,478], [451,0,432,381], [889,0,331,381], [1041,484,256,256]],
+};
+export const POSES = ["a1", "a2", "a3", "a4", "a5", "a6", "triste", "triunfo", "rie"];
 const ruta = (n) => `./juegos/viaje/personajes/${n}.webp`;
 
 /* ───────── Un dibujo: malla, pesos y relieve ───────── */
@@ -52,7 +72,11 @@ const N = 36, G = N * 2 + 1, MARGEN = 0.09; // celdas de la malla · nodos de la
 const PIE_I = 0, PIE_D = 1, CADERA = 2, TRONCO = 3, CABEZA = 4, BRAZO_A = 5, BRAZO_B = 6, OREJA_I = 7, OREJA_D = 8, COLA = 9, ALA = 10, PELO = 11, H = 12;
 const hechos = new Map(); // lo calculado se guarda de un duelo a otro; las texturas no
 
-const cargar = (n) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = ruta(n); });
+const deHoja = (n) => /-a\d$/.test(n), hojas = new Map();
+const traer = (n) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = ruta(n); });
+const cargar = (n) => { if (!deHoja(n)) return traer(n); const h = `${n.split("-")[0]}-ataque`; if (!hojas.has(h)) hojas.set(h, traer(h).catch((e) => { hojas.delete(h); throw e; })); return hojas.get(h); };
+/** La bola de energía, suelta, sobre negro. */
+export const bola = (quien) => cargar(`${quien}-a1`).then((i) => { const [x, y, w, h] = HOJAS[quien][6], c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(i, x, y, w, h, 0, 0, w, h); return c; });
 /** Trae el dibujo y calcula su malla (unos milisegundos, una sola vez). */
 export function preparar(n) {
   if (!hechos.has(n)) hechos.set(n, cargar(n).then((i) => (i.decode ? i.decode().catch(() => {}).then(() => i) : i)).then((i) => estudiar(n, i)).catch((e) => { hechos.delete(n); throw e; }));
@@ -62,21 +86,23 @@ export function preparar(n) {
 export const precargar = (color) => POSES.forEach((p) => DIBUJOS[`${QUIEN[color]}-${p}`] && preparar(`${QUIEN[color]}-${p}`).catch(() => {}));
 
 function estudiar(n, img) {
-  const d = DIBUJOS[n], w = img.naturalWidth, h = img.naturalHeight, m = Math.round(Math.max(w, h) * MARGEN), W = w + 2 * m, A = h + 2 * m, u = d.u;
+  const d = DIBUJOS[n], [ox, oy, w, h] = deHoja(n) ? HOJAS[n.split("-")[0]][n.slice(-1) - 1] : [0, 0, img.naturalWidth, img.naturalHeight], m = Math.round(Math.max(w, h) * MARGEN), W = w + 2 * m, A = h + 2 * m, u = d.u;
   const lienzo = document.createElement("canvas"); lienzo.width = W; lienzo.height = A;
-  const c = lienzo.getContext("2d"); if (d.vuelta) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(img, m, m);
-  const x0 = ((d.pies[0][0] + d.pies[1][0]) / 2) * w, fx = d.vuelta ? -1 : 1, suelo = Math.max(d.pies[0][1], d.pies[1][1]) * h;
-  const P = ([x, y]) => [(fx * (x * w - x0)) / u, (suelo - y * h) / u], Q = (l) => l && l.map(P); // a «cuerpos»: el suelo en 0, los pies en el centro, mira a −x
+  const c = lienzo.getContext("2d"); if (d.vuelta) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(img, ox, oy, w, h, m, m, w, h);
+  const x0 = (d.x ?? (d.pies[0][0] + d.pies[1][0]) / 2) * w, fx = d.vuelta ? -1 : 1, suelo = Math.max(d.pies[0][1], d.pies[1][1]) * h;
+  const crudo = (x, y) => [(fx * (x - x0)) / u, (suelo - y) / u], recta = (l, y) => { let i = 0; while (i < l.length - 4 && y > l[i + 2]) i += 2; return l[i + 1] + ((l[i + 3] - l[i + 1]) * (y - l[i])) / (l[i + 2] - l[i]); };
+  const c0 = crudo(d.tronco[0][0] * w, d.tronco[0][1] * h), c1 = crudo(d.cara[0] * w, d.cara[1] * h), horma = ([x, y]) => { const e = c0[0] + (c1[0] - c0[0]) * Math.max(0, Math.min(1, (y - c0[1]) / (c1[1] - c0[1]))), a = d.ancho; return [a ? e + (x - e) * pista(y, ...a) : x, d.alto ? recta(d.alto, y) : y]; };
+  const P = ([x, y]) => horma(crudo(x * w, y * h)), Q = (l) => l && l.map(P); // a «cuerpos»: el suelo en 0, los pies en el centro, mira a −x
   const uv = ([x, y, a, b]) => { const X = (x * w + m) / W; return [d.vuelta ? 1 - X : X, (y * h + m) / A, (a * w) / W, (b * h) / A]; };
   const pies = Q(d.pies); if (d.vuelta) pies.reverse();
-  const j = { pies, cadera: P(d.tronco[0]), cuello: P(d.tronco[1]), cara: P(d.cara), rc: [(d.cara[2] * w) / u, (d.cara[3] * h) / u], a: Q(d.a), b: Q(d.b), oi: Q(d.oi), od: Q(d.od), cola: Q(d.cola), ala: Q(d.ala), pelo: Q(d.pelo) };
+  const j = { pies, cadera: P(d.tronco[0]), cuello: P(d.tronco[1]), cara: P(d.cara), rc: [(d.cara[2] * w) / u, (d.cara[3] * h) / u], a: Q(d.a), b: Q(d.b), oi: Q(d.oi), od: Q(d.od), cola: Q(d.cola), ala: Q(d.ala), pelo: Q(d.pelo), bola: d.bola && [...P(d.bola), (d.bola[2] * w) / u] };
   // Alfa en la rejilla
   const chico = document.createElement("canvas"); chico.width = chico.height = G; const k = chico.getContext("2d", { willReadFrequently: true }); k.imageSmoothingQuality = "high"; k.drawImage(lienzo, 0, 0, G, G);
   const px = k.getImageData(0, 0, G, G).data, T = G * G, dentro = new Uint8Array(T); for (let i = 0; i < T; i++) dentro[i] = px[i * 4 + 3] > 90 ? 1 : 0;
-  const X0 = d.vuelta ? -(w - x0 + m) : -(x0 + m), ax = (i) => (X0 + (i / (G - 1)) * W) / u, ay = (i) => (suelo + m - (i / (G - 1)) * A) / u;
+  const X0 = d.vuelta ? -(w - x0 + m) : -(x0 + m), red = new Float32Array(T * 2); for (let i = 0; i < T; i++) { const [x, y] = horma([(X0 + ((i % G) / (G - 1)) * W) / u, (suelo + m - (((i / G) | 0) / (G - 1)) * A) / u]); red[i * 2] = x; red[i * 2 + 1] = y; }
   // Semillas: cada hueso manda del todo en su trozo; entre medias se reparte
   const peso = new Float32Array(T * H), fijo = new Uint8Array(T);
-  const siembra = (hueso, a, b, r, ry = r) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1e-9; for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const i = y * G + x; if (!dentro[i]) continue; const p = ax(x), q = ay(y), t = Math.max(0, Math.min(1, ((p - a[0]) * dx + (q - a[1]) * dy) / L)), ex = (p - a[0] - t * dx) / r, ey = (q - a[1] - t * dy) / ry; if (ex * ex + ey * ey > 1) continue; for (let z = 0; z < H; z++) peso[i * H + z] = 0; peso[i * H + hueso] = 1; fijo[i] = 1; } };
+  const siembra = (hueso, a, b, r, ry = r) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1e-9; for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const i = y * G + x; if (!dentro[i]) continue; const p = red[i * 2], q = red[i * 2 + 1], t = Math.max(0, Math.min(1, ((p - a[0]) * dx + (q - a[1]) * dy) / L)), ex = (p - a[0] - t * dx) / r, ey = (q - a[1] - t * dy) / ry; if (ex * ex + ey * ey > 1) continue; for (let z = 0; z < H; z++) peso[i * H + z] = 0; peso[i * H + hueso] = 1; fijo[i] = 1; } };
   const entre = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], { cadera, cuello } = j;
   siembra(TRONCO, entre(cadera, cuello, 0.4), entre(cadera, cuello, 0.72), 0.1, 0.05); siembra(CADERA, [cadera[0] - 0.05, cadera[1]], [cadera[0] + 0.05, cadera[1]], 0.06, 0.025);
   j.pies.forEach((p, i) => siembra(i, [p[0], p[1] + 0.01], [p[0], p[1] + 0.02], 0.12, 0.034));
@@ -99,7 +125,7 @@ function estudiar(n, img) {
   const sabe = Uint8Array.from(dentro); for (let paso = 0; paso < 14; paso++) { const nuevos = []; for (let i = 0; i < T; i++) if (!sabe[i]) { const l = vec(i).filter((v) => sabe[v]); if (!l.length) continue; for (let z = 0; z < H; z++) { let a = 0; for (const v of l) a += peso[v * H + z]; peso[i * H + z] = a / l.length; } nuevos.push(i); } for (const i of nuevos) sabe[i] = 1; }
   // Malla
   const M = N + 1, vert = new ArrayBuffer(M * M * 28), f = new Float32Array(vert), b8 = new Uint8Array(vert), ind = [], borde = [];
-  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const v = y * M + x, i = y * 2 * G + x * 2; f[v * 7] = ax(x * 2); f[v * 7 + 1] = ay(y * 2); f[v * 7 + 2] = x / N; f[v * 7 + 3] = y / N; let s = 0; for (let z = 0; z < H; z++) s += peso[i * H + z]; if (!s) { peso[i * H + CADERA] = 1; s = 1; } for (let z = 0; z < H; z++) b8[v * 28 + 16 + z] = Math.round((peso[i * H + z] / s) * 255); if (dentro[i] && peso[i * H + COLA] + peso[i * H + ALA] + peso[i * H + OREJA_D] + peso[i * H + OREJA_I] < 0.4) borde.push([f[v * 7], f[v * 7 + 1]]); }
+  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const v = y * M + x, i = y * 2 * G + x * 2; f[v * 7] = red[i * 2]; f[v * 7 + 1] = red[i * 2 + 1]; f[v * 7 + 2] = x / N; f[v * 7 + 3] = y / N; let s = 0; for (let z = 0; z < H; z++) s += peso[i * H + z]; if (!s) { peso[i * H + CADERA] = 1; s = 1; } for (let z = 0; z < H; z++) b8[v * 28 + 16 + z] = Math.round((peso[i * H + z] / s) * 255); if (dentro[i] && peso[i * H + COLA] + peso[i * H + ALA] + peso[i * H + OREJA_D] + peso[i * H + OREJA_I] < 0.4) borde.push([f[v * 7], f[v * 7 + 1]]); }
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let hay = 0; for (let q = -4; q <= 6; q++) for (let p = -4; p <= 6; p++) { const X = x * 2 + p, Y = y * 2 + q; if (X >= 0 && Y >= 0 && X < G && Y < G && dentro[Y * G + X]) hay = 1; } if (!hay) continue; const v = y * M + x; ind.push(v, v + 1, v + M, v + 1, v + M + 1, v + M); }
   const contorno = borde.filter((_, i) => i % 3 === 0);
   const ang = d.ojos && d.ojos.length > 1 ? Math.atan2(-(d.ojos[1][1] - d.ojos[0][1]) * h, (d.ojos[1][0] - d.ojos[0][0]) * w) * fx : 0;
@@ -119,7 +145,7 @@ void main() {
 }`;
 const FRAG = `#version 300 es
 precision highp float; in vec2 vU; in float vY; out vec4 sale;
-uniform sampler2D uT, uN; uniform vec4 uOjo[2], uBoca; uniform float uCierra, uAbre, uFulgor, uFlash, uGris, uTinte; uniform vec2 uMira, uPx; uniform vec3 uAura, uOtro, uMez;
+uniform sampler2D uT, uN; uniform vec4 uOjo[2], uBoca; uniform float uCierra, uAbre, uFulgor, uFlash, uGris, uTinte; uniform vec2 uMira, uPx, uBarre; uniform vec3 uAura, uOtro, uTono, uPenumbra;
 void main() {
   vec2 u = vU, dx = dFdx(vU), dy = dFdy(vU); float raya = 0., tapa = 0.; vec4 piel = vec4(0.);
   // Párpado: baja desde arriba con el color de la piel que rodea al ojo, y su pestaña en el filo
@@ -129,7 +155,9 @@ void main() {
       float filo = mix(-1.3, .66, uCierra) - (.55 * uCierra - .2) * e.x * e.x, dentro = 1. - smoothstep(.98, 1.1, l); tapa = dentro * smoothstep(.06, -.06, e.y - filo); raya = exp(-pow((e.y - filo) * 11., 2.)) * (1. - smoothstep(.62, .9, abs(e.x))) * smoothstep(.05, .3, uCierra); }
     u -= uMira * o.zw * (1. - smoothstep(.15, .95, l)); }
   if (uBoca.z > 0.) { vec2 e = (u - uBoca.xy) / uBoca.zw; float l = length(e); if (l < 1.) u.y = uBoca.y + uBoca.w * e.y * mix(1. / (1. + uAbre), 1., smoothstep(.25, 1., l)); }
-  vec4 c = textureGrad(uT, u, dx * .66, dy * .66); c = mix(c, piel, tapa); float a = smoothstep(.12, .9, c.a); c.rgb *= a / max(c.a, .004);
+  vec4 c; bool corre = dot(uBarre, uBarre) > 1e-7; // a toda velocidad, desenfoque en la dirección del gesto
+  if (corre) { c = vec4(0.); for (int i = 0; i < 11; i++) c += textureLod(uT, u + uBarre * (float(i) / 10. - .5), 1.); c /= 11.; } else c = textureGrad(uT, u, dx * .66, dy * .66);
+  c = mix(c, piel, tapa); float a = corre ? c.a : smoothstep(.12, .9, c.a); c.rgb *= a / max(c.a, .004); c.rgb = min(c.rgb * uTono, vec3(a));
   // Relieve: la silueta inflada, más lo que cuenta la luz del propio dibujo (pliegues, pelo)
   vec3 n = texture(uN, vU).xyz; n = normalize(vec3(n.xy * 2. - 1.0039, n.z + .05)); vec2 d = uPx * 2.5; const vec3 L = vec3(.3, .55, .15);
   float gx = dot(textureLod(uT, u - vec2(d.x, 0.), 1.5).rgb - textureLod(uT, u + vec2(d.x, 0.), 1.5).rgb, L), gy = dot(textureLod(uT, u + vec2(0., d.y), 1.5).rgb - textureLod(uT, u - vec2(0., d.y), 1.5).rgb, L);
@@ -138,23 +166,34 @@ void main() {
   c.rgb = mix(c.rgb, vec3(dot(c.rgb, vec3(.3, .59, .11))), uGris * .55) * (1. - uGris * .38);
   // Penumbra de noche por la espalda, y el color de su campo por delante, por el canto y desde el suelo
   float claro = smoothstep(-.75, .7, dot(n, normalize(vec3(-.62, .42, .5))));
-  vec3 luz = mix(vec3(.36, .33, .54), vec3(1., .98, .96), claro) * mix(vec3(1.), uAura * 1.15 + .2, .13 + .14 * uFulgor);
+  vec3 luz = mix(uPenumbra, vec3(1., .98, .96), claro) * mix(vec3(1.), uAura * 1.05 + .22, .15 + .13 * uFulgor);
   vec3 r = c.rgb * luz; float viva = 1. - uGris * .7, cabe = 1. - .62 * dot(r, vec3(.33)) / max(a, .01); // lo blanco no se quema
-  r += a * uAura * viva * cabe * (frente * frente * (.16 + .16 * uFulgor) + canto * canto * frente * (.9 + .8 * uFulgor) + canto * abajo * .5 * (1. - smoothstep(.1, .75, vY)));
-  r += a * mix(uAura, vec3(.55, .5, 1.), .6) * canto * canto * max(0., n.x * .7 + n.y * .5) * .55;
-  r += (c.rgb * .4 + a * .12) * uAura * frente * uFulgor * .3 * cabe; r = mix(r, r * (uOtro * 1.1 + .35) + a * uOtro * (.05 + .5 * canto * canto), uTinte * .62);
-  r = mix(r, r * vec3(.2, .13, .13), raya); r = mix(r, vec3(a), uFlash); r = min(r, vec3(a));
+  r += a * uAura * viva * cabe * (frente * frente * (.14 + .16 * uFulgor) + canto * canto * frente * (.9 + .8 * uFulgor));
+  // El incendio (o la ventisca) que tiene detrás: filo encendido en todo el contorno, y rebote desde el suelo que se apaga al subir
+  float filo = smoothstep(.3, .92, canto), espalda = max(0., n.x), arriba = max(0., n.y);
+  r += a * uAura * viva * filo * filo * (.3 + .3 * espalda + .22 * arriba) * (.75 + .9 * uFulgor) * (.55 + .45 * cabe);
+  r += (c.rgb * .75 + a * .1) * uAura * viva * smoothstep(.05, .8, abajo + canto * .25) * (.5 + .5 * uFulgor) * (1. - smoothstep(.12, .85, vY));
+  r += (c.rgb * .4 + a * .12) * uAura * frente * uFulgor * .3 * cabe;
+  // El golpe: luz del color del otro que entra por delante y va muriendo hacia la espalda; los rasgos siguen ahí
+  float da = smoothstep(-.55, .85, -n.x) * (.45 + .55 * smoothstep(0., .8, frente + canto * .5)), g = min(.6, uFlash * .6 + uTinte * .22) * da;
+  r = mix(r, min(vec3(a), c.rgb * (uOtro * 1.25 + .3) + a * uOtro * (.12 + .75 * canto)), g);
+  r = mix(r, r * vec3(.2, .13, .13), raya); r = min(r, vec3(a));
   // Resplandor alrededor
   float h = textureLod(uT, vU, 4.).a * .55 + textureLod(uT, vU, 5.2).a * .45; h = h * h * (1. - a) * (.5 + .35 * uFulgor) * viva;
   sale = vec4(r + uAura * h, a + h * .35);
-  // Cambio de dibujo: el viejo sigue entero debajo y el nuevo lo tapa de arriba abajo en dos o tres fotogramas
-  if (uMez.y > 0.) sale *= smoothstep(0., 1., (uMez.x * 1.35 - 1. + clamp(gl_FragCoord.y * uMez.z, 0., 1.)) / .35); else if (uMez.y < 0.) sale *= 1. - smoothstep(.45, 1., uMez.x);
 }`;
 // Sombra y polvo: manchas blandas
 const VERT2 = `#version 300 es
 layout(location=0) in vec2 aP; uniform vec4 uV, uM; out vec2 v; void main() { v = aP; gl_Position = vec4((uM.xy + aP * uM.zw) * uV.xy + uV.zw, 0., 1.); }`;
 const FRAG2 = `#version 300 es
 precision mediump float; in vec2 v; uniform vec4 uC; out vec4 sale; void main() { float d = max(0., 1. - dot(v, v)); sale = uC * d * d; }`;
+
+// La bola: el dibujo del dueño girando sobre sí mismo en dos capas contrarias, que suman luz
+const FRAG3 = `#version 300 es
+precision highp float; in vec2 v; uniform sampler2D uT; uniform vec3 uG; uniform vec4 uC; out vec4 sale;
+vec3 capa(float g, float k) { float s = sin(g), c = cos(g); vec2 q = vec2(c * v.x - s * v.y, s * v.x + c * v.y) * k; return texture(uT, q * .5 + .5).rgb * step(max(abs(q.x), abs(q.y)), 1.); }
+void main() { float d = dot(v, v), borde = smoothstep(1., .72, d); vec3 c = capa(uG.x, 1.) * .6 + capa(uG.y, 1.16) * .3; c *= mix(uC.rgb + .22, vec3(1.), .45); c += uC.rgb * (exp(-d * 9.) * .3 + exp(-d * 3.2) * .1) + exp(-d * 34.) * .4; c *= borde * uC.a; float l = max(c.r, max(c.g, c.b)); sale = vec4(min(c, vec3(1.)), min(1., l * uG.z)); }`;
+const LUZ = { yumimi: [1, 0.66, 0.46], mono: [0.32, 0.72, 1], luz: [1, 0.7, 0.24], nube: [1, 0.42, 0.95], hoja: [0.5, 1, 0.2] };
 
 /* ───────── Actuación ───────── */
 const TAU = Math.PI * 2, clava = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), suave = (x) => { x = clava(x); return x * x * (3 - 2 * x); };
@@ -164,63 +203,67 @@ const salto = (t, t0, T, h) => { const s = (t - t0) / T; return s > 0 && s < 1 ?
 const golpe = (t, t0, d) => (t < t0 ? 0 : Math.exp(-(t - t0) / d));
 // Canal: [frecuencia en Hz, amortiguación]. Los que no están van directos.
 const MUELLES = { sq: [5.2, 0.42], hx: [4.2, 0.62], hy: [4.6, 0.55], to: [4, 0.55], tl: [5, 0.6], ce: [3.4, 0.45], cx: [4, 0.6], cy: [4.2, 0.45], aa: [4.6, 0.5], as: [5.5, 0.5], ab: [3.8, 0.45], ojo: [13, 1], mx: [9, 1], my: [9, 1], abre: [8, 0.7], viento: [2.6, 1], gris: [1.6, 1], fulgor: [4, 1], tinte: [2, 1] };
-const CERO = { x: 0, y: 0, giro: 0, sq: 0, hx: 0, hy: 0, to: 0, tl: 0, ce: 0, cx: 0, cy: 0, aa: 0, as: 0, ab: 0, ojo: 0, mx: 0, my: 0, abre: 0, viento: 0, gris: 0, fulgor: 0, tinte: 0, flash: 0, tiembla: 0, punta: 0, derrapa: 0 };
+const CERO = { x: 0, y: 0, giro: 0, sq: 0, hx: 0, hy: 0, to: 0, tl: 0, ce: 0, cx: 0, cy: 0, aa: 0, as: 0, ab: 0, ojo: 0, mx: 0, my: 0, abre: 0, viento: 0, gris: 0, fulgor: 0, tinte: 0, flash: 0, bola: 0, crece: 0, tiembla: 0, punta: 0, derrapa: 0 };
+
+/** El lienzo de cada lado, en cuerpos: sobra por delante para la bola que sale, y al rival, que la lanza hacia abajo, también por debajo de los pies. */
+export const LIENZO = [{ delante: 1.95, detras: 1.05, alto: 2.05, suelo: 0.14 }, { delante: 1.95, detras: 1.05, alto: 2.2, suelo: 0.5 }];
+
+/** Sentado y encogido en la roca, apenas ladeado: hombros que suben y bajan, cabeza que se vence y se rehace. `k`: cuánto. */
+const vencido = (q, t, k, baja = 1) => { const c = (t % 2.3) / 2.3, su = Math.sin(Math.min(1, c * 1.9) * Math.PI); q.hy -= k * 0.105 * baja; q.sq += k * (0.09 * baja - 0.018 * su); q.tl += k * (0.034 * su - 0.02); q.to -= k * (0.07 + 0.035 * su); q.ce += k * (0.15 - 0.09 * su + 0.02 * Math.sin(t * 0.8)); q.cy -= k * (0.02 - 0.012 * su); q.aa += k * 0.05 * su; q.ab -= k * 0.05 * su; q.ojo = Math.max(q.ojo, k * (0.5 + 0.2 * Math.sin(t * 0.9))); q.my += k * 0.12; q.mx *= 1 - k; q.gris = k * 0.42; };
 
 /** Los guiones. Cada uno recibe el tiempo desde que empezó, los canales `q` (ya con la respiración puesta) y `m`, el motor; escribe la postura y devuelve qué dibujo toca.
  *  Ángulos positivos: hacia el rival. Brazo de delante: negativo sube. Medidas en cuerpos. */
 const GUIONES = {
   /** Entra de un salto desde su esquina (la hoja de estilos lo trae deslizando). */
-  llega(t, q, m) { q.y = 0.34 * (t < 0.46 ? 1 - (t / 0.46) ** 2 : 0); q.sq += pista(t, 0, -0.07, 0.44, -0.05, 0.47, 0.17, 0.6, 0.1, 0.8, 0); q.to += pista(t, 0, 0.16, 0.45, 0.2, 0.7, 0); q.aa += pista(t, 0, -0.5, 0.45, -0.35, 0.75, 0); q.ab += pista(t, 0, 0.5, 0.45, 0.35, 0.75, 0); m.cae(t, 0.46); return t < 0.44 ? "salto" : m.pose; },
+  llega(t, q, m) { q.y = 0.34 * (t < 0.46 ? 1 - (t / 0.46) ** 2 : 0); q.sq += pista(t, 0, -0.07, 0.44, -0.05, 0.47, 0.17, 0.6, 0.1, 0.8, 0); q.to += pista(t, 0, 0.16, 0.45, 0.2, 0.7, 0); q.aa += pista(t, 0, -0.5, 0.45, -0.35, 0.75, 0); q.ab += pista(t, 0, 0.5, 0.45, 0.35, 0.75, 0); m.cae(t, 0.46); return "a1"; },
   normal(t, q, m) {
-    if (m.pose === "salto") { q.sq += pista(t, 0, 0.13, 0.1, 0.13, 0.13, -0.11, 0.4, -0.02, 0.47, 0.14, 0.62, 0); q.y = salto(t, 0.11, 0.38, 0.2); q.aa += pista(t, 0, 0.35, 0.12, -0.4, 0.5, 0); q.ab -= pista(t, 0, 0.3, 0.12, -0.35, 0.5, 0); q.abre += 0.25; m.cae(t, 0.49); return t > 0.12 && t < 0.46 ? "salto" : "frente"; }
-    if (m.pose === "piensa") { q.x = pista(t, 0, 0, 0.12, 0.13, 0.7, 0.13, 1, 0); q.to += pista(t, 0, -0.26, 0.16, -0.16, 0.4, 0.05, 0.7, 0); q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.22, 1, 0.34, 0)); q.flash = 0.5 * golpe(t, 0, 0.06); q.derrapa = t < 0.3 ? 1 : 0; q.ce += t > 0.5 ? 0.09 * Math.sin((t - 0.5) * 3) : 0.12; q.mx += t > 0.5 ? 0.12 * Math.sin((t - 0.5) * 5) : 0; return t < 0.09 ? "" : "piensa"; }
-    if (m.pose === "lanza") { const r = Math.sin(t * TAU * 1.35); q.hy -= 0.012 + 0.01 * r; q.aa += 0.09 * Math.sin(t * TAU * 1.35 - 0.9); q.to += 0.03 + 0.015 * r; }
-    return m.pose;
+    if (m.pose === "salto") { q.sq += pista(t, 0, 0.13, 0.1, 0.13, 0.13, -0.11, 0.4, -0.02, 0.47, 0.14, 0.62, 0); q.y = salto(t, 0.11, 0.38, 0.2); q.aa += pista(t, 0, 0.35, 0.14, -0.22, 0.4, -0.16, 0.55, 0); q.ab -= pista(t, 0, 0.3, 0.14, -0.22, 0.4, -0.16, 0.55, 0); q.ce -= pista(t, 0.1, 0, 0.25, 0.1, 0.55, 0); q.abre += 0.3; m.cae(t, 0.49); }
+    else if (m.pose === "piensa") { q.x = pista(t, 0, 0, 0.12, 0.13, 0.7, 0.13, 1, 0); q.to += pista(t, 0, -0.26, 0.16, -0.16, 0.4, 0.05, 0.7, 0); q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.22, 1, 0.34, 0)); q.tinte += pista(t, 0, 1, 0.5, 0); q.derrapa = t < 0.3 ? 1 : 0; q.ce += t > 0.5 ? 0.1 * Math.sin((t - 0.5) * 7) * Math.exp(-(t - 0.5) * 1.6) : 0.12; q.mx += t > 0.5 ? 0.14 * Math.sin((t - 0.5) * 7) : 0; q.aa -= pista(t, 0.4, 0, 0.7, 0.35, 1.3, 0.2); }
+    else if (m.pose === "lanza") { if (m.trae === "a6" && t < 0.25) return "a6"; const f = Math.sin(t * TAU * 1.35); q.hy -= 0.012 + 0.01 * f; q.aa += 0.09 * Math.sin(t * TAU * 1.35 - 0.9); q.to += 0.03 + 0.015 * f; q.fulgor += 0.1; }
+    return "a1";
   },
   /** Mira cómo tira el otro: se echa adelante, curiosea y golpea el suelo con el pie. */
-  espera(t, q) { q.to += 0.035 + 0.025 * Math.sin(t * 0.8); q.ce += 0.06 * Math.sin(t * 1.3); q.cx -= 0.012; q.mx -= 0.08; const c = t % 3.6; if (c > 1.7) q.punta = Math.max(0, Math.sin((c - 1.7) * TAU * 2.1)) * (c < 3.1 ? 1 : 0); return "frente"; },
-  /** Antes del dado: balanceo de quien va a tirar. Al soltarlo: carga, brazo y acompañamiento. */
+  espera(t, q) { q.to += 0.035 + 0.025 * Math.sin(t * 0.8); q.ce += 0.06 * Math.sin(t * 1.3); q.cx -= 0.012; q.mx -= 0.08; const c = t % 3.6; if (c > 1.7) q.punta = Math.max(0, Math.sin((c - 1.7) * TAU * 2.1)) * (c < 3.1 ? 1 : 0); return "a1"; },
+  /** Antes del dado, en guardia y balanceándose. Al soltarlo, los seis dibujos del ataque: 1 → 2 → 3 → 4 → 5 → 6. */
   tira(t, q, m) {
-    if (m.tl == null) { const f = t * TAU * 1.25; q.hy -= 0.014 + 0.014 * Math.sin(f * 2); q.hx += 0.022 * Math.sin(f); q.to -= 0.05 + 0.03 * Math.sin(f); q.aa += -0.3 + 0.2 * Math.sin(f * 2 - 0.7); q.ab += 0.1 * Math.sin(f * 2 - 0.7); q.ce += 0.04 * Math.sin(f - 0.5); q.my -= 0.1; q.mx -= 0.1; return "frente"; }
-    const s = m.t - m.tl; // 0–0,2 carga · 0,2 suelta · luego acompaña
-    q.hx += pista(s, 0, 0, 0.17, 0.055, 0.24, -0.075, 0.5, -0.05, 0.95, 0); q.hy -= pista(s, 0, 0, 0.16, 0.065, 0.24, -0.02, 0.36, 0.02, 0.9, 0); q.sq += pista(s, 0, 0, 0.16, 0.07, 0.23, -0.09, 0.4, 0.02, 0.6, 0);
-    q.to += pista(s, 0, 0, 0.17, -0.24, 0.26, 0.3, 0.5, 0.16, 1, 0.02); q.ce += pista(s, 0, 0, 0.16, 0.1, 0.27, -0.16, 0.6, 0); q.aa += pista(s, 0, -0.2, 0.17, 0.55, 0.19, 0.5, 0.25, -0.34, 0.42, 0.14, 0.75, 0); q.as += pista(s, 0, 0, 0.2, -0.05, 0.27, 0.24, 0.5, 0.03, 0.8, 0); q.ab += pista(s, 0, 0, 0.17, -0.25, 0.27, 0.32, 0.7, 0);
-    q.y = salto(s, 0.21, 0.2, 0.055); q.abre += pista(s, 0.15, 0, 0.24, 0.7, 0.6, 0); q.ojo = Math.max(q.ojo, pista(s, 0, 0, 0.12, 0.45, 0.22, 0)); q.fulgor += 0.8 * golpe(s, 0.22, 0.35); q.viento += 0.7 * golpe(s, 0.22, 0.4); m.cae(s, 0.41, 0.4);
-    if (s > 0.9) { q.hy += 0.01; q.ce -= 0.05; q.my -= 0.12; q.hy += 0.012 * Math.sin(s * TAU * 1.6); } // de puntillas, a ver qué sale
-    return s < 0.17 ? "frente" : "lanza";
+    if (m.tl == null) { const f = t * TAU * 1.1; q.hy -= 0.012 + 0.012 * Math.sin(f * 2); q.hx += 0.02 * Math.sin(f); q.to -= 0.02 + 0.025 * Math.sin(f); q.aa += 0.1 * Math.sin(f * 2 - 0.7); q.ab += 0.1 * Math.sin(f * 2 - 1); q.ce += 0.04 * Math.sin(f - 0.5); q.mx -= 0.1; return "a1"; }
+    const s = m.t - m.tl; // se agacha y reúne · crece · se la echa atrás · la empuja · sale · acompaña y vuelve a la guardia
+    q.hy -= pista(s, 0, 0, 0.14, 0.04, 0.3, 0.012, 0.5, 0.03, 0.62, -0.015, 0.8, 0.02, 1.2, 0); q.hx += pista(s, 0, 0, 0.16, 0.03, 0.5, 0.055, 0.64, -0.08, 0.9, -0.05, 1.35, 0); q.sq += pista(s, 0, 0, 0.14, 0.08, 0.3, -0.03, 0.5, 0.05, 0.62, -0.09, 0.76, 0.05, 1, 0); q.to += pista(s, 0, 0, 0.16, 0.05, 0.5, -0.1, 0.64, 0.17, 0.95, 0.08, 1.35, 0); q.ce += pista(s, 0, 0, 0.5, 0.07, 0.66, -0.09, 1, 0);
+    q.aa += pista(s, 0.5, 0, 0.6, 0.14, 0.68, -0.12, 0.85, 0.08, 1.2, 0); q.as += pista(s, 0.56, 0, 0.67, 0.16, 0.95, 0.02, 1.2, 0); q.ab += pista(s, 0, 0, 0.55, -0.12, 0.68, 0.2, 1.1, 0); q.y = salto(s, 0.6, 0.2, 0.05); q.abre += pista(s, 0.5, 0, 0.62, 0.45, 1, 0); q.ojo = Math.max(q.ojo, pista(s, 0, 0, 0.15, 0.3, 0.5, 0.2, 0.62, 0));
+    q.bola = pista(s, 0.04, 0, 0.2, 0.6, 0.45, 0.9, 0.62, 1); if (s > 0.66) q.bola = 0; q.crece = 0.06 * Math.sin(s * 30) + pista(s, 0.3, 0, 0.6, 0.1); q.fulgor += q.bola * 0.5 + 0.9 * golpe(s, 0.64, 0.3) + pista(s, 1, 0, 1.4, 0.75, 2.7, 0.75, 3.5, 0); q.viento += 0.4 * q.bola + 0.9 * golpe(s, 0.64, 0.35); m.dispara(s, 0.66); m.cae(s, 0.8, 0.5);
+    return s < 0.2 ? "a2" : s < 0.38 ? "a3" : s < 0.57 ? "a4" : s < 0.67 ? "a5" : s < 1.3 ? "a6" : "a1";
   },
-  /** Empuja contra el rival: se echa atrás, embiste y aguanta temblando, a oleadas. */
+  /** El choque: carga la bola, la sostiene mientras late y crece, y la suelta justo antes del golpe (CHOQUE, en Ataque.jsx, 2,3 s). */
   ataca(t, q, m) {
-    const f = suave((t - 0.22) / 0.12), o = Math.sin(Math.max(0, t - 0.3) * TAU * 1.7), ap = f * (0.75 + 0.25 * suave(t / 2));
-    q.hx += pista(t, 0, 0, 0.17, 0.07, 0.28, -0.1) * (f ? 0.8 + 0.2 * ap : 1) - 0.014 * f * o; q.hy -= pista(t, 0, 0, 0.17, 0.05, 0.3, 0.03) + 0.008 * f * o; q.to += pista(t, 0, 0, 0.18, -0.2, 0.28, 0.27) * (f ? ap : 1) + 0.03 * f * o; q.ce += pista(t, 0, 0, 0.18, 0.1, 0.3, -0.13);
-    q.aa += pista(t, 0, 0, 0.18, 0.4, 0.28, -0.1) + 0.05 * f * o; q.as += pista(t, 0, 0, 0.18, -0.08, 0.28, 0.13) + 0.04 * f * o; q.ab += pista(t, 0, 0, 0.18, -0.25, 0.3, 0.3); q.tiembla = f * (0.7 + 0.5 * Math.max(0, o) + 0.3 * suave(t / 2)); q.ojo = Math.max(q.ojo, 0.36 * f + 0.14 * f * o); q.abre += 0.35 * f; q.viento += 1.25 * f; q.fulgor += f * (0.75 + 0.25 * o); q.mx -= 0.06; m.cae(t, 0.27, 0.5); return "lanza";
+    const c = suave(t / 1.9), late = Math.sin(t * TAU * (1.5 + 1.1 * c)), al = suave((t - 0.6) / 0.25) * (t < 1.92 ? 1 : 0);
+    q.hy -= pista(t, 0, 0, 0.18, 0.045, 0.4, 0.01, 0.75, 0.02, 1.86, 0.045, 1.98, -0.02, 2.3, 0.02) + 0.006 * al * late; q.hx += pista(t, 0, 0, 0.2, 0.03, 0.8, 0.035, 1.86, 0.075, 2, -0.09, 2.3, -0.06); q.to += pista(t, 0, 0, 0.2, 0.05, 0.8, -0.04, 1.86, -0.13, 2, 0.18, 2.3, 0.12) + 0.014 * al * late; q.ce += pista(t, 0, 0, 0.8, 0.02, 1.86, 0.08, 2.02, -0.1);
+    q.sq += pista(t, 0, 0, 0.16, 0.08, 0.34, -0.03, 0.7, 0, 1.86, 0.05, 1.97, -0.09, 2.15, 0.03); q.aa += 0.03 * al * late + pista(t, 1.86, 0, 1.94, 0.14, 2.03, -0.12, 2.25, 0); q.as += pista(t, 1.9, 0, 2.02, 0.17, 2.3, 0.05); q.ab += 0.03 * al * late; q.tiembla = pista(t, 0.3, 0, 1.8, 1.15, 1.98, 0.3); q.ojo = Math.max(q.ojo, pista(t, 0.6, 0, 0.9, 0.22, 1.85, 0.34, 1.98, 0)); q.abre += pista(t, 0.6, 0, 1.8, 0.3, 2, 0.6);
+    q.bola = pista(t, 0.05, 0, 0.3, 0.6, 0.7, 0.9, 1.8, 1); if (t > 2) q.bola = 0; q.crece = 0.05 * late * (0.5 + 0.5 * c) + 0.24 * c; q.viento += 0.35 + 0.9 * c; q.fulgor += 0.3 + 0.7 * c + 0.18 * late * al; m.dispara(t, 2); m.cae(t, 0.2, 0.3); return t < 0.28 ? "a2" : t < 0.68 ? "a3" : t < 1.9 ? "a4" : t < 2.01 ? "a5" : "a6";
   },
   /** Su golpe llega: último empujón, y luego se yergue orgulloso. */
   remata(t, q, m) {
-    q.hx += pista(t, 0, -0.1, 0.1, -0.14, 0.45, -0.11, 0.85, 0.01); q.to += pista(t, 0, 0.25, 0.08, 0.36, 0.45, 0.26, 0.9, -0.06); q.ce += pista(t, 0, -0.1, 0.45, -0.1, 0.9, 0.05); q.as += pista(t, 0, 0.15, 0.1, 0.28, 0.4, 0.12, 0.8, 0); q.aa += pista(t, 0, -0.1, 0.5, -0.05, 0.9, 0); q.sq += pista(t, 0, -0.03, 0.1, -0.07, 0.4, 0); q.abre += pista(t, 0, 0.8, 0.5, 0.5, 0.9, 0.1); q.viento += pista(t, 0, 1.2, 0.8, 0); q.fulgor += pista(t, 0, 1.4, 1, 0.1); q.tiembla = pista(t, 0, 1, 0.35, 0);
-    q.tl += t > 0.8 ? 0.015 : 0; if (t > 1) q.hy += 0.012 * Math.abs(Math.sin((t - 1) * TAU * 1.2)); if (t < 0.02) m.polvo(3); return "lanza";
+    q.hx += pista(t, 0, -0.1, 0.1, -0.14, 0.45, -0.11, 0.85, 0.01); q.to += pista(t, 0, 0.25, 0.08, 0.36, 0.45, 0.26, 0.9, -0.06); q.ce += pista(t, 0, -0.1, 0.45, -0.1, 0.9, 0.05); q.as += pista(t, 0, 0.15, 0.1, 0.28, 0.4, 0.12, 0.8, 0); q.aa += pista(t, 0, -0.1, 0.5, -0.05, 0.9, 0); q.sq += pista(t, 0, -0.03, 0.1, -0.07, 0.4, 0); q.abre += pista(t, 0, 0.8, 0.5, 0.5, 0.9, 0.1); q.viento += pista(t, 0, 1.2, 0.8, 0); q.fulgor += pista(t, 0, 1.4, 1, 0.1); q.tiembla = pista(t, 0, 0.7, 0.35, 0);
+    q.tl += t > 0.8 ? 0.015 : 0; if (t > 1) q.hy += 0.012 * Math.abs(Math.sin((t - 1) * TAU * 1.2)); if (t < 0.02) m.polvo(3); return t < 0.75 ? "a6" : "a1";
   },
   /** Recibe: destello, sale por los aires, derrapa, se rehace y vuelve a su sitio. */
   herido(t, q, m) {
-    const X = m.hueco; q.x = t < 0.34 ? X * 0.72 * (t / 0.34) ** 0.8 : pista(t, 0.34, X * 0.72, 0.72, X, 1.05, X, 1.6, 0); q.y = salto(t, 0, 0.34, 0.15); q.flash = t < 0.07 ? 0.95 : 0.95 * golpe(t, 0.07, 0.05) + (t > 0.17 && t < 0.22 ? 0.35 : 0); q.derrapa = t < 0.75 ? 1 : 0; q.tinte += pista(t, 0, 1, 0.2, 1, 1.1, 0);
+    const X = m.hueco; q.x = t < 0.34 ? X * 0.72 * (t / 0.34) ** 0.8 : pista(t, 0.34, X * 0.72, 0.72, X, 1.05, X, 1.6, 0); q.y = salto(t, 0, 0.34, 0.15); q.flash = t < 0.09 ? 1 : golpe(t, 0.09, 0.12); q.derrapa = t < 0.75 ? 1 : 0; q.tinte += pista(t, 0, 1, 0.2, 1, 1.1, 0);
     q.to += pista(t, 0, -0.42, 0.2, -0.36, 0.36, 0.05, 0.5, 0.2, 0.8, 0.13, 1.15, 0.1, 1.5, 0); q.ce += pista(t, 0, 0.4, 0.14, 0.3, 0.35, -0.16, 0.55, 0.16, 0.9, 0.05); q.sq += pista(t, 0, 0.06, 0.08, -0.08, 0.32, -0.02, 0.36, 0.17, 0.5, 0.06, 0.8, 0); q.aa += pista(t, 0, -0.6, 0.25, -0.5, 0.45, 0.1, 0.8, 0); q.ab += pista(t, 0, 0.6, 0.25, 0.5, 0.45, 0, 0.8, 0); q.hy -= pista(t, 0.34, 0, 0.42, 0.045, 0.9, 0.02, 1.2, 0);
-    q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.62, 1, 0.74, 0.3, 1.2, 0)); if (t > 0.78 && t < 1.12) { q.cx += 0.02 * Math.sin((t - 0.78) * TAU * 5.5); q.ojo = 1; } q.viento += pista(t, 0, 1.6, 0.5, 0); q.gris = pista(t, 0, 0, 0.3, 0.2, 1.4, 0); m.cae(t, 0.34, 1); if (t > 0.36 && t < 0.66) m.reguero(); return t < 0.035 ? "" : "triste";
+    q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.62, 1, 0.74, 0.3, 1.2, 0)); if (t > 0.78 && t < 1.12) { q.cx += 0.02 * Math.sin((t - 0.78) * TAU * 5.5); q.ojo = 1; } q.viento += pista(t, 0, 1.6, 0.5, 0); q.gris = pista(t, 0, 0, 0.3, 0.2, 1.4, 0); m.cae(t, 0.34, 1); if (t > 0.36 && t < 0.66) m.reguero(); return t < 1.35 ? "triste" : "a1";
   },
-  /** Última vida: vuela, cae de espaldas, rebota y ahí se queda. */
+  /** Última vida: el golpe lo empuja hacia atrás con estela y polvo, rebota en la roca y ahí se queda, sentado y vencido. */
   ko(t, q, m) {
-    const X = Math.min(m.hueco, 0.3); q.x = t < 0.5 ? X * (t / 0.5) ** 0.85 : X; q.y = salto(t, 0, 0.5, 0.26) + salto(t, 0.5, 0.24, 0.045); q.flash = t < 0.09 ? 1 : golpe(t, 0.09, 0.06) + (t > 0.2 && t < 0.25 ? 0.4 : 0); q.tinte += pista(t, 0, 1, 0.3, 1, 1.4, 0.15); q.derrapa = 1;
-    q.giro = pista(t, 0, 0, 0.06, -0.12, 0.5, -1.34, 0.62, -1.2, 0.76, -1.38); q.to += pista(t, 0, -0.35, 0.4, -0.15, 0.52, 0.12, 0.8, 0); q.ce += pista(t, 0, 0.4, 0.3, 0.15, 0.5, -0.2, 0.62, 0.12, 0.8, 0); q.sq += pista(t, 0, 0.05, 0.1, -0.08, 0.48, 0); q.aa += pista(t, 0, -0.6, 0.45, -0.5, 0.56, 0.2, 0.8, 0.1); q.ab += pista(t, 0, 0.6, 0.45, 0.4, 0.56, -0.1, 0.8, 0); q.ojo = 1; q.viento += pista(t, 0, 1.6, 0.6, 0); q.gris = pista(t, 0.3, 0, 1.3, 0.55); m.cae(t, 0.5, 1.4); m.cae(t, 0.74, 0.6); return t < 0.035 ? "" : "triste";
+    const X = Math.min(m.hueco, 0.2); q.x = t < 0.4 ? X * 0.8 * (t / 0.4) ** 0.8 : pista(t, 0.4, X * 0.8, 0.85, X); m.xCaido = q.x; q.y = salto(t, 0, 0.4, 0.17) + salto(t, 0.4, 0.2, 0.04); q.flash = t < 0.11 ? 1 : golpe(t, 0.11, 0.16); q.tinte += pista(t, 0, 1, 0.4, 1, 1.5, 0); q.derrapa = t < 0.9 ? 1 : 0; q.viento += pista(t, 0, 1.6, 0.6, 0);
+    q.giro = pista(t, 0, 0, 0.2, -0.2, 0.4, -0.12, 0.55, 0); q.to += pista(t, 0, -0.35, 0.3, -0.24, 0.42, 0.1, 0.62, -0.1, 0.9, 0); q.ce += pista(t, 0, 0.38, 0.3, 0.2, 0.42, -0.15, 0.62, 0.14, 0.9, 0); q.sq += pista(t, 0, 0.05, 0.08, -0.08, 0.36, -0.03, 0.42, 0.16, 0.6, 0.02, 0.9, 0); q.aa += pista(t, 0, -0.6, 0.35, -0.5, 0.5, 0.15, 0.9, 0); q.ab += pista(t, 0, 0.6, 0.35, 0.4, 0.5, -0.1, 0.9, 0);
+    vencido(q, t, suave((t - 0.55) / 0.5), m.hunde); m.cae(t, 0.4, 1.5); m.cae(t, 0.6, 0.7); if ((t > 0.03 && t < 0.2) || (t > 0.41 && t < 0.8)) m.reguero(); return "triste";
   },
-  /** Ha perdido: si estaba en el suelo se levanta despacio; luego, cabizbajo, suspira. */
-  pierde(t, q, m) {
-    const e = m.caido ? 0.55 : 0, s = t - e; q.gris = 0.75; if (m.caido) { q.giro = -1.38 * (1 - suave(s / 0.55)); q.x = m.xCaido * (1 - suave((s - 0.5) / 0.6)); q.derrapa = s < 0.5 ? 1 : 0; q.hy -= pista(s, 0, 0, 0.4, 0.07, 0.8, 0.02); q.ojo = Math.max(q.ojo, pista(s, 0.2, 1, 0.7, 0.35)); }
-    const c = (Math.max(0, s) % 2.6) / 2.6, su = Math.sin(Math.min(1, c * 2.2) * Math.PI); q.tl += 0.022 * su - 0.006; q.ce += 0.1 - 0.07 * su + (s > 0.8 ? 0.02 * Math.sin(s * 1.9) : 0); q.to += 0.05 - 0.05 * su; q.hy -= 0.014; q.ojo = Math.max(q.ojo, 0.3 + 0.2 * Math.sin(t * 0.9)); q.my += 0.12; q.aa += 0.05 * su; return "triste";
-  },
+  /** Ha perdido: sigue hundido donde cayó, y respira cansado. */
+  pierde(t, q, m) { q.x = m.caido ? m.xCaido : 0; vencido(q, t + 3, m.caido ? 1 : suave(t / 0.6), m.hunde); return "triste"; },
   /** Ha ganado: salta de verdad, aterriza y no para quieto. Con «rie», se ríe del otro. */
   gana(t, q, m) {
     q.fulgor += 0.25;
     if (m.pose === "rie") { const r = Math.sin(t * TAU * 3.4), v = 0.65 + 0.35 * Math.sin(t * 2.4); q.hy += 0.011 * r * v; q.to -= 0.07 - 0.02 * r * v; q.ce -= 0.05 + 0.035 * Math.sin(t * TAU * 3.4 - 0.9) * v; q.abre += 0.25 + 0.3 * r * v; q.aa += 0.1 * Math.sin(t * TAU * 1.7); q.as += 0.06 * Math.max(0, Math.sin(t * TAU * 1.7)); q.ab += 0.05 * r; q.ojo = Math.max(q.ojo, 0.35); return "rie"; }
-    const g = m.enAire ? "frente" : "triunfo", S = [[0.16, 0.62, 0.36], [0.92, 0.46, 0.17], [1.5, 0.42, 0.13]], n = t < 2.05 ? 0 : Math.floor((t - 2.05) / 1.25) + 1, T = n ? [2.05 + (n - 1) * 1.25 + 0.7, 0.4, 0.1] : null; let aire = false;
+    const g = m.enAire ? "a1" : "triunfo", S = [[0.16, 0.62, 0.36], [0.92, 0.46, 0.17], [1.5, 0.42, 0.13]], n = t < 2.05 ? 0 : Math.floor((t - 2.05) / 1.25) + 1, T = n ? [2.05 + (n - 1) * 1.25 + 0.7, 0.4, 0.1] : null; let aire = false;
     for (const [a, d, h] of T ? [...S, T] : S) { q.y += salto(t, a, d, h); if (t > a + 0.01 && t < a + d - 0.03) aire = true; const e = h / 0.36; q.sq += pista(t, a - 0.15, 0, a - 0.05, 0.06 + 0.07 * e, a + 0.02, -0.05 - 0.08 * e, a + d * 0.5, 0.0, a + d - 0.02, -0.04 * e, a + d + 0.03, 0.05 + 0.08 * e, a + d + 0.2, 0); q.to += pista(t, a - 0.12, 0, a - 0.03, 0.08, a + 0.08, -0.05, a + d, 0); m.cae(t, a + d, 0.4 + e); }
     const o = Math.sin(t * TAU * 1.8); q.aa += -0.12 + 0.17 * o; q.ab -= -0.12 + 0.17 * Math.sin(t * TAU * 1.8 - 0.5); q.ce += 0.05 * Math.sin(t * TAU * 0.9); q.abre += 0.2 + 0.2 * Math.max(0, o); if (!aire) q.hx += 0.018 * Math.sin(t * TAU * 0.9); return aire || g === "triunfo" ? "triunfo" : g;
   },
@@ -231,7 +274,7 @@ const APENDICES = [["oi", OREJA_I, 2.6, 0.2, 1], ["od", OREJA_D, 2.45, 0.2, 1], 
 export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: "high-performance" }); if (!gl) return null;
   const quien = QUIEN[color], AURA = [[1, 0.5, 0.17], [0.32, 0.68, 1]], sombras = [], programa = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); sombras.push(o); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error("cuerpo:", gl.getProgramInfoLog(p), sombras.map((o) => gl.getShaderInfoLog(o)).join()); return null; } const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const { name } = gl.getActiveUniform(p, i); u[name.replace("[0]", "")] = gl.getUniformLocation(p, name); } return { p, u }; };
-  const P = programa(VERT, FRAG), S = P && programa(VERT2, FRAG2); if (!S) return null;
+  const P = programa(VERT, FRAG), S = P && programa(VERT2, FRAG2), E = S && programa(VERT2, FRAG3); if (!E) return null;
   const cuadro = gl.createVertexArray(), bCuadro = gl.createBuffer(); gl.bindVertexArray(cuadro); gl.bindBuffer(gl.ARRAY_BUFFER, bCuadro); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND); gl.clearColor(0, 0, 0, 0);
   const listos = {}; let muerto = false;
@@ -246,54 +289,57 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   };
   // Los dibujos, de uno en uno y empezando por los que se ven primero
   const cola = POSES.map((p) => `${quien}-${p}`).filter((n) => DIBUJOS[n]); cola.forEach((n) => { cargar(n).catch(() => {}); });
+  let tb = null; bola(quien).then((c) => { if (muerto || gl.isContextLost()) return; tb = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tb); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }).catch(() => {});
   const listo = (async () => { for (const n of cola) { try { const f = await preparar(n); if (muerto || gl.isContextLost()) return; listos[n.split("-")[1]] = subir(f); } catch { /* se queda con el que haya */ } await new Promise((r) => setTimeout(r)); } })();
 
   const q = {}, val = { ...CERO }, vel = {}, ap = APENDICES.map(() => ({ an: 0, v: 0, px: null, py: 0, vx: 0, vy: 0 })), huesos = new Float32Array(H * 6), mat = Array.from({ length: H }, () => [1, 0, 0, 1, 0, 0]), motas = [];
   const pie = [0, 1].map(() => ({ en: 0, desde: 0, t: 1, off: 0, alza: 0 }));
-  let act = null, sal = null, mez = 1, ritmo = 0.17, guion = "llega", reloj = azar() * 20, guiño = 1.4 + azar() * 2, mira = [0, 0], cambia = 1, U = 200, D = 1, pw = 1, ph = 1, mundo = 0, antes = null, veloz = 0, ruido = 0, cajaAntes = 0, surf = 0;
+  let act = null, sal = null, mez = 1, ritmo = 0.17, guion = "llega", reloj = azar() * 20, guiño = 1.4 + azar() * 2, mira = [0, 0], cambia = 1, U = 200, D = 1, pw = 1, ph = 1, mundo = 0, antes = null, veloz = 0, ruido = 0, tiro = null, ultima = null, cajaAntes = 0, surf = 0;
   const m = {
-    t: 0, tl: null, pose: "lanza", hueco: 0.3, caido: false, xCaido: 0, enAire: quien === "yumimi" || quien === "mono", listo, listos,
+    t: 0, tl: null, pose: "lanza", hueco: 0.3, caido: false, xCaido: 0, hunde: quien === "luz" ? 0.08 : 1, enAire: quien === "yumimi" || quien === "mono", listo, listos,
     /** Aterrizaje: polvo, una vez, al pasar por el instante `en`. */
     cae(t, en, f = 1) { if (t >= en && t - m.dt < en) m.polvo(Math.round(3 + 4 * f), f); },
     polvo(n, f = 1) { for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; motas.push({ x: val.x + s * (0.1 + azar() * 0.12), y: 0.015, vx: s * (0.35 + azar() * 0.6) * f, vy: 0.12 + azar() * 0.25, r: 0.04 + azar() * 0.045, t: 0, d: 0.45 + azar() * 0.3 }); } },
+    /** Suelta la bola hacia el rival, una vez, al pasar por `en`. */
+    dispara(t, en) { if (t >= en && t - m.dt < en && ultima) { tiro = { t: 0, x: ultima[0], y: ultima[1], r: ultima[2] }; m.polvo(4, 0.7); } },
     reguero() { ruido += m.dt; if (ruido > 0.035) { ruido = 0; motas.push({ x: val.x - 0.05 + azar() * 0.12, y: 0.015, vx: -0.3 - azar() * 0.4, vy: 0.15 + azar() * 0.25, r: 0.035 + azar() * 0.05, t: 0, d: 0.5 + azar() * 0.25 }); } },
     /** `estado` nuevo (o la misma tanda de golpe otra vez). */
-    pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko" || Math.abs(val.giro) > 0.3; m.xCaido = val.x; } guion = e; m.t = 0; m.tl = null; },
+    pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; m.quiere = GUIONES[estado] ? estado : "normal"; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko"; m.xCaido = val.x; } m.trae = act?.nombre; guion = e; m.t = 0; m.tl = null; },
     /** Suelta el dado. */
     lanza() { if (guion === "tira" && m.tl == null) m.tl = m.t; },
-    get cargando() { return guion === "tira" && m.tl == null; }, get segundos() { return m.t; },
+    get cargando() { return guion === "tira" && m.tl == null; }, get segundos() { return m.t; }, get dibujo() { return act?.nombre; },
     /** `u`: píxeles CSS que mide el personaje de pie; `dpr`; ancho y alto del lienzo en píxeles CSS; hueco hasta el borde de la pantalla, en cuerpos. */
-    mide(u, dpr, w, h, hueco) { U = u; D = dpr; pw = Math.round(w * dpr); ph = Math.round(h * dpr); if (canvas.width !== pw) canvas.width = pw; if (canvas.height !== ph) canvas.height = ph; m.hueco = clava(hueco, 0.08, 0.34); },
+    mide(u, dpr, w, h, hueco) { U = u; D = dpr; pw = Math.round(w * dpr); ph = Math.round(h * dpr); if (canvas.width !== pw) canvas.width = pw; if (canvas.height !== ph) canvas.height = ph; m.hueco = clava(hueco, 0, 0.34); },
     /** Un fotograma. `sitio`: dónde está en pantalla (en cuerpos, hacia la derecha), para que los pies no patinen si la caja se mueve. Devuelve false mientras no haya dibujo. */
     paso(dt, sitio = 0) {
-      if (muerto || gl.isContextLost()) return false; const hay = act || listos[m.pose] || listos.lanza || listos.frente; if (!hay) return false; m.dt = dt; m.t += dt; reloj += dt; const t = m.t, R = reloj;
+      if (muerto || gl.isContextLost()) return false; const hay = act || listos.a1 || Object.values(listos)[0]; if (!hay) return false; m.dt = dt; m.t += dt; reloj += dt; const t = m.t, R = reloj;
       // 1 · Base: respira, cambia el peso, mira y parpadea
       Object.assign(q, CERO); const br = Math.sin(R * 2.5), pe = Math.sin(R * 1.15) + 0.35 * Math.sin(R * 0.53 + 1);
       q.tl = 0.011 * br; q.cy = 0.005 * Math.sin(R * 2.5 - 0.5); q.hx = 0.013 * pe; q.to = -0.018 * Math.sin(R * 1.15 - 0.35); q.ce = 0.028 * Math.sin(R * 1.15 - 1) + 0.012 * Math.sin(R * 2.5 - 0.9); q.aa = -0.03 - 0.035 * Math.sin(R * 2.5 - 0.6); q.ab = 0.03 + 0.035 * Math.sin(R * 2.5 - 0.8); q.viento = 0.16; q.fulgor = 0.1;
       if ((cambia -= dt) < 0) { cambia = 0.7 + azar() * 2; mira = azar() < 0.62 ? [-0.1, 0] : [azar() * 0.3 - 0.17, azar() * 0.2 - 0.1]; } q.mx = mira[0]; q.my = mira[1];
       if ((guiño -= dt) < -0.15) guiño = azar() < 0.2 ? 0.12 : 1.5 + azar() * 3; if (guiño < 0) q.ojo = 1;
-      const toca = GUIONES[guion](t, q, m) || act?.nombre; if (guion === "llega" && t > 0.85) { guion = "normal"; m.t = 0; }
-      // 2 · Qué dibujo. El nuevo nace en la postura del viejo y el viejo se va hacia la del nuevo, con los ojos cerrados a mitad: nunca hay dos caras
-      const nuevo = listos[toca]; if (!act) { act = { nombre: nuevo ? toca : Object.keys(listos).find((k) => listos[k] === hay), f: nuevo || hay }; } else if (nuevo && toca !== act.nombre && (mez >= 1 || (mez > 0.75))) { sal = act; act = { nombre: toca, f: nuevo }; mez = 0; ritmo = nuevo.d.aire || sal.f.d.aire || guion === "herido" || guion === "ko" ? 0.12 : 0.2; }
+      let toca = GUIONES[guion](t, q, m) || act?.nombre; if (!listos[toca] && toca !== act?.nombre) toca = "a1"; if (guion === "llega" && t > 0.85) { guion = m.quiere || "normal"; m.t = 0; }
+      // 2 · Qué dibujo. El viejo se lanza hacia la postura del nuevo y, a medio camino, en el fotograma más rápido y barrido, se corta: el nuevo nace ahí mismo y termina el gesto. Nunca se ven dos
+      const nuevo = listos[toca]; if (!act) { act = { nombre: nuevo ? toca : Object.keys(listos).find((k) => listos[k] === hay), f: nuevo || hay }; } else if (nuevo && toca !== act.nombre && mez > 0.93) { sal = act; act = { nombre: toca, f: nuevo }; mez = 0; ritmo = nuevo.d.aire || sal.f.d.aire || guion === "herido" || guion === "ko" || (nuevo.d.bola && sal.f.d.bola) ? 0.11 : 0.17; }
       if (mez < 1) mez = Math.min(1, mez + dt / ritmo); else sal = null;
       // 3 · Muelles
       const n = Math.max(1, Math.ceil(dt / 0.009)), h = dt / n; for (const k in CERO) { const s = MUELLES[k]; if (!s) { val[k] = q[k]; continue; } const w = TAU * s[0]; let v = vel[k] || 0, x = val[k]; for (let i = 0; i < n; i++) { v += (w * w * (q[k] - x) - 2 * s[1] * w * v) * h; x += v * h; } val[k] = x; vel[k] = v; }
       const P1 = { ...val }; if (P1.tiembla) { P1.hx += P1.tiembla * 0.0035 * Math.sin(R * 97); P1.to += P1.tiembla * 0.007 * Math.sin(R * 83 + 1); P1.ce += P1.tiembla * 0.007 * Math.sin(R * 71 + 2); P1.aa += P1.tiembla * 0.02 * Math.sin(R * 89); }
-      if (sal) P1.ojo = Math.max(P1.ojo, suave(2.1 - Math.abs(mez - 0.48) * 4.2)); P1.ojo = clava(P1.ojo); P1.abre = clava(P1.abre, -0.3, 0.9); P1.sq = clava(P1.sq, -0.12, 0.165);
+      if (sal && !(sal.f.d.bola && act.f.d.bola)) P1.ojo = Math.max(P1.ojo, suave(2.1 - Math.abs(mez - 0.48) * 4.2)); P1.ojo = clava(P1.ojo); P1.abre = clava(P1.abre, -0.3, 0.9); P1.sq = clava(P1.sq, -0.12, 0.165);
       // 4 · Pies clavados en su roca: si el cuerpo se desplaza sobre ella, da pasos; si es la roca la que se mueve, se inclina para no caerse
       const gir = lado ? 1 : -1; mundo = val.x; const caja = sitio * gir; if (antes == null) { antes = mundo; cajaAntes = caja; } let vc = dt ? (caja - cajaAntes) / dt : 0; cajaAntes = caja; if (Math.abs(vc) > 7) vc = 0; surf += (vc - surf) * Math.min(1, dt * 7); P1.to += clava(surf * 0.09, -0.16, 0.16); P1.hy -= Math.min(0.03, Math.abs(surf) * 0.02); P1.ce -= clava(surf * 0.04, -0.08, 0.08); P1.viento += clava(-surf * 0.25, -0.6, 0.6); const vm = dt ? (mundo - antes) / dt : 0; antes = mundo; veloz += (vm - veloz) * Math.min(1, dt * 14); const aire = val.y > 0.012 || Math.abs(val.giro) > 0.05, suelto = aire || val.derrapa || Math.abs(vm) > 6;
       pie.forEach((p, i) => { const otro = pie[1 - i]; if (suelto) { p.en = mundo; p.t = 1; p.off *= Math.exp(-dt * 20); p.alza *= Math.exp(-dt * 20); return; } if (p.t < 1) { p.t = Math.min(1, p.t + dt / 0.13); const meta = clava(veloz * 0.05, -0.07, 0.07), o = p.desde + (meta - p.desde) * suave(p.t); p.off = o; p.en = mundo + o; p.alza = Math.sin(Math.PI * p.t) * 0.045; } else { p.off = p.en - mundo; p.alza = 0; if (Math.abs(p.off) > 0.06 && otro.t >= 1 && Math.abs(p.off) >= Math.abs(otro.off) - 0.001) { p.t = 0; p.desde = p.off; } p.off = clava(p.off, -0.16, 0.16); } });
       if (!suelto && (pie[0].t < 1 || pie[1].t < 1)) { P1.hy += 0.012; P1.to += clava(-veloz * 0.05, -0.08, 0.08); }
       // 5 · Pinta
       gl.viewport(0, 0, pw, ph); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      const vx = (2 * U * D) / pw, vy = (2 * U * D) / ph, y0 = -1 + (2 * SUELO * U * D) / ph, vista = [gir * vx, vy, 0, y0];
+      const vx = (2 * U * D) / pw, vy = (2 * U * D) / ph, C = LIENZO[lado], y0 = -1 + (2 * C.suelo * U * D) / ph, vista = [gir * vx, vy, -1 + ((lado ? C.delante : C.detras) * 2 * U * D) / pw, y0];
       sombra(vista, P1);
-      if (sal) { figura(sal.f, P1, vista, act.f, mez, -1, dt); figura(act.f, P1, vista, sal.f, 1 - mez, 1, dt); } else figura(act.f, P1, vista, null, 0, 0, dt);
-      polvareda(vista, dt); return true;
+      if (sal && mez < 0.5) figura(sal.f, P1, vista, act.f, mez, dt); else figura(act.f, P1, vista, sal?.f, sal ? 1 - mez : 0, dt);
+      energia(vista, P1, dt); polvareda(vista, dt); return true;
     },
     /** Cuánto mide de ancho por cada alto el dibujo de frente (para colocarlo). */
     get aspecto() { return ({ yumimi: 1.076, mono: 0.72, luz: 0.7, nube: 0.79, hoja: 0.92 })[quien]; },
-    soltar() { muerto = true; for (const f of Object.values(listos)) f.soltar(); gl.deleteBuffer(bCuadro); gl.deleteVertexArray(cuadro); for (const o of sombras) gl.deleteShader(o); gl.deleteProgram(P.p); gl.deleteProgram(S.p); gl.getExtension("WEBGL_lose_context")?.loseContext(); },
+    soltar() { muerto = true; for (const f of Object.values(listos)) f.soltar(); gl.deleteBuffer(bCuadro); gl.deleteVertexArray(cuadro); for (const o of sombras) gl.deleteShader(o); gl.deleteProgram(P.p); gl.deleteProgram(S.p); gl.deleteProgram(E.p); if (tb) gl.deleteTexture(tb); gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };
 
   // Matrices 2×3 [a, b, c, d, x, y]: x' = a·x + c·y + x…
@@ -303,7 +349,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   const brazo = (l) => [Math.atan2(l[2][1] - l[0][1], l[2][0] - l[0][0]), Math.hypot(l[2][0] - l[0][0], l[2][1] - l[0][1])];
 
   /** Coloca el esqueleto del dibujo `f` y lo pinta. Con `o` (el otro dibujo de un cambio) se estira un tanto `e` hacia su postura. */
-  function figura(f, p, vista, o, e, mezcla, dt) {
+  function figura(f, p, vista, o, e, dt) {
     e = suave(e); const { j, d } = f, k = o && o.j, dif = (a, b) => [(b[0] - a[0]) * e, (b[1] - a[1]) * e];
     // Raíz: aplasta contra el suelo, gira apoyándose y se desplaza
     const sy = 1 - p.sq, sx = 1 + p.sq * 0.62, g = p.giro; let ry = p.y, rx = p.x;
@@ -328,7 +374,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     APENDICES.forEach(([nombre, z, hz, am, ga], i) => {
       const l = j[nombre], padre = mat[z === ALA && d.gl ? BRAZO_B : z === COLA || z === ALA ? (quien === "nube" ? CABEZA : quien === "mono" ? CADERA : TRONCO) : CABEZA], s = ap[i]; if (!l) { mat[z].splice(0, 6, ...padre); return; }
       const punta = l[l.length - 1], L = Math.hypot(punta[0] - l[0][0], punta[1] - l[0][1]) || 1, ux = (punta[0] - l[0][0]) / L, uy = (punta[1] - l[0][1]) / L;
-      if (mezcla >= 0 && dt) { // una vez por fotograma
+      if (dt) { // una vez por fotograma
         const [bx, by] = lleva(padre, l[0]), X = bx + (val.derrapa ? 0 : mundo - val.x); if (s.px == null) { s.px = X; s.py = by; } let nx = (X - s.px) / dt, ny = (by - s.py) / dt; s.px = X; s.py = by; const f1 = Math.min(1, dt * 22); if (Math.abs(nx) > 12 || Math.abs(ny) > 12) { nx = s.vx; ny = s.vy; } const oxv = s.vx, oyv = s.vy; s.vx += (nx - s.vx) * f1; s.vy += (ny - s.vy) * f1;
         const Fx = clava(-(s.vx - oxv) / dt, -45, 45) * 1.5 + p.viento * (34 + 16 * Math.sin(reloj * 9 + i * 1.7)), Fy = clava(-(s.vy - oyv) / dt, -45, 45) * 1.5 + p.viento * 6, w = TAU * hz, par = ux * Fy - uy * Fx + 13 * am * 4 * Math.sin(reloj * (1.5 + i * 0.23) + i * 2) * (z === COLA ? 1.6 : 1); const n = Math.ceil(dt / 0.009), h = dt / n; for (let q0 = 0; q0 < n; q0++) { s.v += (-w * w * s.an - 2 * am * w * s.v + par * ga) * h; s.an = clava(s.an + s.v * h, -0.5, 0.5); }
       }
@@ -339,7 +385,11 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     const u = P.u, aura = AURA[lado], llama = 1 + 0.13 * Math.sin(reloj * 11.3) * Math.sin(reloj * 7.1 + 1) + 0.07 * Math.sin(reloj * 23);
     gl.useProgram(P.p); gl.bindVertexArray(f.vao); gl.uniform3fv(u.uH, huesos); gl.uniform4fv(u.uV, vista); gl.uniform3f(u.uOnda, 0.007 + 0.011 * p.viento, reloj * (4 + 9 * Math.min(1, p.viento)), 9);
     gl.uniform4fv(u.uOjo, [...(f.ojos[0] || [0, 0, 0, 0]), ...(f.ojos[1] || [0, 0, 0, 0])]); gl.uniform4fv(u.uBoca, f.boca || [0, 0, 0, 0]); gl.uniform1f(u.uAbre, p.abre); gl.uniform1f(u.uCierra, p.ojo); gl.uniform2f(u.uMira, p.mx, p.my); gl.uniform2f(u.uPx, 1 / f.W, 1 / f.A);
-    gl.uniform3f(u.uAura, aura[0] * llama, aura[1] * llama, aura[2] * llama); gl.uniform3fv(u.uOtro, AURA[1 - lado]); gl.uniform1f(u.uFulgor, Math.max(0, p.fulgor) * llama); gl.uniform1f(u.uFlash, clava(p.flash)); gl.uniform1f(u.uGris, clava(p.gris)); gl.uniform1f(u.uTinte, clava(p.tinte)); gl.uniform3f(u.uMez, clava((mez - 0.34) / 0.3), mezcla, 1 / ph);
+    gl.uniform3f(u.uAura, aura[0] * llama, aura[1] * llama, aura[2] * llama); gl.uniform3fv(u.uOtro, AURA[1 - lado]); gl.uniform1f(u.uFulgor, Math.max(0, p.fulgor) * llama); gl.uniform1f(u.uFlash, clava(p.flash)); gl.uniform1f(u.uGris, clava(p.gris)); gl.uniform1f(u.uTinte, clava(p.tinte)); gl.uniform3fv(u.uTono, d.tono || [1, 1, 1]); gl.uniform3fv(u.uPenumbra, lado ? [0.27, 0.36, 0.66] : [0.6, 0.4, 0.4]);
+    { // cuánto y hacia dónde barre el gesto en el instante del corte
+      let bx = 0, by = 0; if (k) { const s = Math.exp(-(((mez - 0.5) / 0.14) ** 2)), sg = f === act.f ? -1 : 1; bx = sg * ((k.cara[0] - j.cara[0]) * 0.7 + (k.cadera[0] - j.cadera[0]) * 0.3); by = sg * ((k.cara[1] - j.cara[1]) * 0.7 + (k.cadera[1] - j.cadera[1]) * 0.3); const L = Math.hypot(bx, by) || 1, l = s * clava(0.03 + L * 0.5, 0, 0.1) / L; bx *= l; by *= l; }
+      gl.uniform2f(u.uBarre, (bx * d.u * (d.vuelta ? -1 : 1)) / f.W, (-by * d.u) / f.A);
+    }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.nt); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, f.t); gl.uniform1i(u.uT, 0); gl.uniform1i(u.uN, 1); gl.drawElements(gl.TRIANGLES, f.ind.length, gl.UNSIGNED_SHORT, 0);
   }
   const mancha = (vista, x, y, a, b, c) => { gl.uniform4fv(S.u.uV, vista); gl.uniform4f(S.u.uM, x, y, a, b); gl.uniform4fv(S.u.uC, c); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
@@ -349,11 +399,24 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     mancha(vista, p.x + p.hx * 0.6, 0.004, (an + 0.2 * tumba) * k * (1 + p.sq * 0.5), 0.062 * k, [0, 0, 0, 0.72 * (1 - 0.6 * alto)]);
     if (tumba < 0.5) j.pies.forEach((q0, i) => mancha(vista, p.x + (q0[0] + pie[i].off) * (1 - 0.3 * alto), 0.004, 0.13 * k, 0.026, [0, 0, 0, 0.62 * (1 - clava(alto * 3)) * (1 - tumba * 2) * (1 - clava(pie[i].alza * 12))]));
   }
+  /** La bola en las manos, las motas que atrae y, al soltarla, su vuelo hacia el rival con la estela. */
+  function energia(vista, p, dt) {
+    const de = (f) => { const b = f?.j.bola; return b && [b[0] + p.x + p.hx - p.to * (b[1] - 0.25), b[1] + p.y + p.hy, b[2]]; }, b = de(act.f), a = de(sal?.f), k = suave(mez), c = LUZ[quien];
+    if (b) ultima = a ? b.map((x, i) => a[i] + (x - a[i]) * k) : b; const hay = b && val.bola > 0.01; if (!tb || (!hay && !tiro)) return;
+    const pinta = (x, y, r, luz, tapa) => { gl.uniform4f(E.u.uM, x, y, r * 1.36, r * 1.36); gl.uniform4f(E.u.uC, c[0], c[1], c[2], luz); gl.uniform3f(E.u.uG, reloj * 1.9, -reloj * 1.3 + 1, tapa); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    gl.bindVertexArray(cuadro);
+    if (hay) { gl.useProgram(S.p); for (let i = 0; i < 9; i++) { const s = (reloj * 1.5 + i * 0.381) % 1, g = i * 2.4 + reloj * 0.7 + s * 1.6, d = (1 - s * s) * (0.2 + ultima[2] * 1.5), l = val.bola * Math.sin(Math.PI * s) * 0.9, r = 0.011 + 0.012 * s; mancha(vista, ultima[0] + Math.cos(g) * d, ultima[1] + Math.sin(g) * d, r, r, [c[0] * l, c[1] * l, c[2] * l, l * 0.3]); } }
+    gl.useProgram(E.p); gl.uniform4fv(E.u.uV, vista); gl.uniform1i(E.u.uT, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tb);
+    if (hay) pinta(ultima[0], ultima[1], ultima[2] * (1 + p.crece), val.bola * (quien === "nube" || quien === "yumimi" ? 0.6 : 1) * (0.4 + 0.12 * Math.sin(reloj * 17)), 0.2);
+    if (tiro) {
+      tiro.t += dt; const s = tiro.t / 0.4; if (s >= 1) { tiro = null; return; } const sube = lado ? -0.36 : 0.36, L = LIENZO[lado].delante, en = (z) => { z = clava(z); const l = (L - 0.2 - Math.abs(tiro.x)) * z ** 1.25; return [tiro.x - l, tiro.y + l * sube]; }, vive = 1 - suave((s - 0.62) / 0.38);
+      for (let i = 9; i >= 0; i--) { const z = s - i * 0.035 - i * i * 0.0022; if (z < 0 && i) continue; const [x, y] = en(z), e = 1 - i / 10; pinta(x, y, tiro.r * (i ? 0.8 * e + 0.1 : 1.08), vive * (i ? 0.26 * e * e : 1), i ? 0.1 : 0.8); }
+      if (s < 0.3) pinta(tiro.x, tiro.y, tiro.r * (1 + 3.2 * s), (1 - s / 0.3) ** 2 * 0.8, 0.1); // el fogonazo de la mano
+    }
+  }
   function polvareda(vista, dt) {
     if (!motas.length) return; gl.useProgram(S.p); gl.bindVertexArray(cuadro); const c = lado ? [0.62, 0.8, 1] : [1, 0.66, 0.42];
     for (let i = motas.length - 1; i >= 0; i--) { const o = motas[i]; o.t += dt; if (o.t > o.d) { motas.splice(i, 1); continue; } const s = o.t / o.d; o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= Math.exp(-dt * 4); o.vy *= Math.exp(-dt * 3); const r = o.r * (0.6 + 1.3 * Math.sqrt(s)), a = 0.34 * (1 - s) * Math.min(1, s * 8); mancha(vista, o.x, o.y, r * 1.25, r, [c[0] * a, c[1] * a, c[2] * a, a * 0.55]); }
   }
   return m;
 }
-/** El lienzo, en cuerpos: sobra a los lados y por arriba para los saltos y las caídas; el suelo queda a `SUELO` del borde de abajo. */
-export const ANCHO = 2.3, ALTO = 1.86, SUELO = 0.14;
