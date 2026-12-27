@@ -2,6 +2,7 @@
 // La cámara cae sobre el tambor del dueño (tambor-duelo.webp), entre el mundo de fuego y el de hielo. Tres golpes: una maza de fuego, una de hielo y las dos a la vez; el tercero
 // lo raja en la misma diagonal que parte el campo del duelo, y por la grieta aparece ese campo, vivo (Mundo, abajo). Tres pasadas: la escena a una textura; la lente (ondas de choque, estela, resplandor y grieta); y las esquirlas.
 // Todo depende solo del segundo `t`: se puede congelar y mirar fotograma a fotograma.
+import { esAlta, lamina } from "./mundos.js";
 
 /** Segundos de los tres golpes, cuándo arranca el vídeo por debajo (si no hay Mundo), en qué segundo suyo, y cuándo ya no queda nada de esta escena. `pasos`: entran los rivales, cae el VS, ruge el campo. `acaba`: sigue el duelo. `entra`: dónde se empieza sin tambor (reto por un 6). */
 export const TAMBOR = { golpes: [0.5, 1.04, 1.62], video: 1.7, corte: 1.45, fin: 2.4, pasos: [2.1, 3.1, 4.25], acaba: 5.2, entra: 1.5 };
@@ -14,10 +15,10 @@ const puede = () => { const g = document.createElement("canvas").getContext("web
 /** Baja y descodifica las láminas del tambor y las del campo del duelo. Se llama con tiempo, cuando se baja el vídeo del reto. Sin el campo, detrás del tambor va el vídeo. */
 export const cargarTambor = () => (carga ||= !puede() ? Promise.resolve() : Promise.all([
   Promise.all(FOTOS.map(foto)).then((l) => { fotos = l; }).catch(() => { carga = null; }),
-  Promise.all([import("three"), import("./campo.js"), ...["mundo-fuego", "mundo-hielo", "grieta"].map((n) => foto(`./juegos/viaje/${n}.webp`))]).then(([T, { Campo, LINEA }, ...l]) => { campo = { T, Campo, LINEA, l }; }).catch(() => {}),
+  Promise.all([import("three"), import("./campo.js"), ...[lamina(0, esAlta(innerWidth, innerHeight)), lamina(1, esAlta(innerWidth, innerHeight)), "grieta"].map((n) => foto(`./juegos/viaje/${n}.webp`))]).then(([T, { Campo, LINEA }, ...l]) => { campo = { T, Campo, LINEA, l, alta: esAlta(innerWidth, innerHeight) }; }).catch(() => {}),
 ]));
 export const hayTambor = () => !!fotos;
-export const hayMundo = () => !!campo;
+export const hayMundo = () => !!campo && campo.alta === esAlta(innerWidth, innerHeight); // si han girado la pantalla, va el vídeo
 export const olvidarTambor = () => { fotos = carga = campo = null; };
 
 export const COMUN = /* glsl */ `#version 300 es
@@ -195,7 +196,7 @@ export class EscenaTambor {
     const c = Math.cos(giro), s = Math.sin(giro), dx = (302.96 - 400) * esc, dy = (319.16 - 300) * esc, toque = [cx + c * dx - s * dy, cy + s * dx + c * dy];
     // El título cae justo con el segundo golpe
     const y = tau[1] + 0.07, ent = Math.min(1, Math.max(0, y / 0.07)), an = (alta ? W * 0.97 : Math.min(W * 0.52, H * 1.12)) * (1 + 1.5 * (1 - ent) ** 2 - 0.06 * ex(tau[1], 9) * Math.cos(tau[1] * 30) + Math.max(0, tau[1]) * 0.05), letra = [W * 0.5 + tiembla(2) * 0.5, (alta ? H * 0.775 : H * 0.925 - Math.min(W * 0.52, H * 1.12) * 0.235) + tiembla(3) * 0.5, an, (an * 469) / 996];
-    const abre = Math.max(0, tau[2] - 0.09), hueco = abre <= 0 ? 0 : 0.012 + 1.15 * (abre / 0.36) ** 2.1 * Math.max(1, (W / m) * 0.62), corre = 0.16 * Math.min(1, Math.max(0, tau[1] / 0.07)) + 0.05 * Math.max(0, tau[1]) + (tau[2] < 0 ? 0 : 2.4 * Math.min(1, tau[2] / 0.10)), [lx, ly] = alta ? [W, H * 0.3] : [W * 0.6, H], ll = Math.hypot(lx, ly); // la grieta corre por la diagonal del campo (campo.js, EJE)
+    const abre = Math.max(0, tau[2] - 0.09), hueco = abre <= 0 ? 0 : 0.012 + 1.15 * (abre / 0.36) ** 2.1 * Math.max(1, (W / m) * 0.62), corre = 0.16 * Math.min(1, Math.max(0, tau[1] / 0.07)) + 0.05 * Math.max(0, tau[1]) + (tau[2] < 0 ? 0 : 2.4 * Math.min(1, tau[2] / 0.10)), [lx, ly] = alta ? [W, H * 0.16] : [W * 0.24, H], ll = Math.hypot(lx, ly); // la grieta corre por la diagonal del campo (campo.js, EJE)
     const pon = ({ p, u }) => { gl.useProgram(p); const f = (n, ...v) => u[n] && gl[`uniform${v.length}f`](u[n], ...v); f("med", W, H); f("dens", this.w / W); f("t", t); f("tau", ...tau); f("cam", cx, cy, esc, giro); f("toque", ...toque); f("raja", lx / ll, ly / ll, hueco, corre); return f; }, [pe, pm, pl, pq] = this.progs;
     gl.viewport(0, 0, this.w, this.h); gl.bindFramebuffer(gl.FRAMEBUFFER, this.marco); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, null); gl.disable(gl.BLEND); gl.bindVertexArray(this.cuadro);
     let f = pon(pe); f("D", D); f("letra", ...letra); f("letraOp", y < 0 ? 0 : ent * ent); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -207,11 +208,7 @@ export class EscenaTambor {
   soltar() { if (!this.gl) return; this.gl.getExtension("WEBGL_lose_context")?.loseContext(); this.gl = null; this.lienzo.width = this.lienzo.height = 1; }
 }
 
-// Lo que el campo del duelo no trae: los dragones respiran (el pecho se hincha y la cabeza cabecea) y, por delante, copos y brasas grandes, cerca de la cámara. `vivaz` lo apaga antes de pasar al duelo.
-const ALIENTA = /* glsl */ `uniform float vivaz;
-vec2 alienta(vec2 q, float k){ float w = t * (k > .5 ? 1.75 : 2.05) + k * 1.6, b = sin(w), s = sin(w - .9); vec2 A = vec2(1., 1.7778), pe = k > .5 ? vec2(.40, .20) : vec2(.62, .74), ca = k > .5 ? vec2(.62, .24) : vec2(.45, .66), d = (q - pe) * A, e = (q - ca) * A;
-  q -= (q - pe) * exp(-dot(d, d) * 11.) * .022 * b * vivaz; return q - vec2(k > .5 ? .0022 : -.0022, .0048) * s * exp(-dot(e, e) * 26.) * vivaz; }
-vec3 mundo(vec2 q, float k){ q = alienta(q, k); `;
+// Lo que el campo del duelo no trae: copos y brasas grandes, cerca de la cámara. `vivaz` los apaga antes de pasar al duelo.
 const CERCA = /* glsl */ `uniform float t, vivaz;
 float az(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 void main(){ float u = min(res.x, res.y), d = linea(); vec2 p = vec2(gl_FragCoord.x, gl_FragCoord.y) / u; vec3 c = vec3(0.);
@@ -221,13 +218,12 @@ void main(){ float u = min(res.x, res.y), d = linea(); vec2 p = vec2(gl_FragCoor
     c += (k > .5 ? vec3(.74, .88, 1.) : mix(vec3(1., .30, .04), vec3(1., .78, .34), exp(-l * l * 2.))) * luz * s * (k > .5 ? 1. : .55 + .6 * sin(t * (6. + 9. * h2) + h * 60.)); } }
   gl_FragColor = vec4(c * vivaz, 0.); }`;
 
-/** El campo del duelo de verdad (campo.js, con sus láminas mundo-fuego y mundo-hielo y su frontera), en su propio lienzo: es lo que descubre el tambor al rajarse y donde cae el VS. Como lo pinta el mismo código, el duelo empieza sin que se note. */
+/** El campo del duelo de verdad (campo.js, con sus láminas las láminas de mundos.js y su frontera), en su propio lienzo: es lo que descubre el tambor al rajarse y donde cae el VS. Como lo pinta el mismo código, el duelo empieza sin que se note. */
 export class Mundo {
   constructor(lienzo, desdeNegro) {
     const { T, Campo, l } = campo; this.lienzo = lienzo; const r = (this.r = new T.WebGLRenderer({ canvas: lienzo, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" })); if (!r.capabilities.isWebGL2) throw new Error("sin WebGL2"); r.setClearColor(0x05030f, 1);
-    this.escena = new T.Scene(); this.camara = new T.Camera(); const c = (this.campo = new Campo({ camara: this.escena, pedir() {} }, "./", true)), u = c.u; c.pide = "v"; // quieto al montarlo: sin vídeos
+    this.escena = new T.Scene(); this.camara = new T.Camera(); const c = (this.campo = new Campo({ camara: this.escena, pedir() {} }, "./", true)), u = c.u; c.pide = "puesta"; // con las láminas ya bajadas
     const tex = (i) => { const x = new T.Texture(i); x.generateMipmaps = false; x.minFilter = T.LinearFilter; x.needsUpdate = true; return x; }; u.mundoF.value = tex(l[0]); u.mundoH.value = tex(l[1]); u.grieta.value = tex(l[2]); u.grieta.value.wrapS = T.RepeatWrapping; u.hayG.value = 1; u.vivaz = { value: 1 };
-    const m = c.suelo.material; m.fragmentShader = m.fragmentShader.replace("vec3 mundo(vec2 q, float k){ ", ALIENTA);
     const cerca = (this.cerca = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: "void main(){ gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: campo.LINEA + CERCA, uniforms: u, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, toneMapped: false }))); cerca.frustumCulled = false; cerca.renderOrder = 20; this.escena.add(cerca);
     c.abrir(true); c.quieto = false; u.sube.value = desdeNegro ? 0 : 1; this.calidad = 1; this.medir(); this.pintar(TAMBOR.video, 0); if (r.getContext().isContextLost() || r.info.programs.some((p) => p.diagnostics && !p.diagnostics.runnable)) throw new Error("mundo"); // se compila y sube todo ahora, no a mitad de la escena
   }
