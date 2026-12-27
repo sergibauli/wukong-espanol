@@ -56,3 +56,5 @@
 @media (prefers-reduced-motion: reduce) { .es-duelo .vj-dado::before, .es-duelo .vj-dado::after { animation: none; } }
 /* Dibujos quietos (sin 3D): la luz de su campo los roza, no los tiñe */
 .vj-duelo__lado .vj-cuerpo i { opacity: .42; } .vj-mundos .es-hielo { filter: brightness(.74) saturate(1.05); } .vj-mundos .es-fuego { filter: brightness(.84); }
+.es-duelo .vj-dado:focus-visible { outline: 0; box-shadow: none; border-radius: 0; } .es-duelo .vj-dado:focus-visible::before { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ff7a12); }
+@media (max-aspect-ratio: 9/10) { .vj-caja em { right: 4%; top: -34%; } }

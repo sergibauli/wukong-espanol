@@ -45,12 +45,12 @@ function Rival({ d, i }) {
 
 /** Hay que ganar 3 rondas: es la vida de cada uno, en tres tramos. */
 export const RONDAS = 3;
-function Placa({ j, i, vida, gana }) {
+function Placa({ j, i, vida, gana, cae }) {
   return (
     <div className={`vj-placa es-${i ? "der" : "izq"} ${i ? "es-zafiro" : "es-fuego"}${vida === 1 && !gana ? " es-poca" : ""}${gana ? " es-campeon" : ""}`} style={{ "--aura": LADO[i] }}>
       <span className={`vj-cara es-${j.color}`}><img src={cara(j.color)} alt="" /></span>
       <p><b>{j.nombre}</b><span lang="zh-CN">{HEROES[j.color].mote}</span></p>
-      <div className="vj-placa__vida" role="img" aria-label={`Vida de ${j.nombre}: ${vida} de ${RONDAS}`}>{Array.from({ length: RONDAS }, (_, n) => <i key={n} className={n < vida ? "" : n === vida ? "es-vacia es-cae" : "es-vacia"} />)}</div>
+      <div className="vj-placa__vida" role="img" aria-label={`Vida de ${j.nombre}: ${vida} de ${RONDAS}`}>{Array.from({ length: RONDAS }, (_, n) => <i key={n} className={n < vida ? "" : n === vida && cae ? "es-vacia es-cae" : "es-vacia"} />)}</div>
     </div>
   );
 }
@@ -85,7 +85,7 @@ export function DueloFrente({ d }) {
     <div className={`vj-frente es-${fase}`}>
       {lucha && !quieto() && <Ataque key={`c${d.tanda}`} val={val} />}
       <Rival d={d} i={0} /><Rival d={d} i={1} />
-      {[d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} gana={fase === "fin" && i === k} />)}
+      {[d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} gana={fase === "fin" && i === k} cae={fase === "golpe" && i !== k} />)}
       {(fase === "golpe" || fase === "empate") && <i className="vj-duelo__golpe" />}
       {[0, 1].map((i) => ((fase === "sale" && turno === i) || lucha) && <p key={`v${i}${d.tanda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "golpe" ? (i === k ? " es-gana" : " es-pierde") : ""}`} aria-hidden="true"><b style={{ "--n": val[i] - 1 }} /></p>)}
       {lema && <Letrero texto={lema} lado={k} grande premio={3} />}

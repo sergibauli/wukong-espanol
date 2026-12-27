@@ -41,9 +41,10 @@ void main(){
   }
   if (golpe > 0. && golpe < 1.) {
     float q = 1. - pow(1. - golpe, 3.2), fin = 1. - golpe, n = vn(u * 4. + golpe * 3.) * .6 + vn(u * 11. + golpe * 5. + 3.) * .4, abierto = smoothstep(.0, .28, golpe);
-    float R = q * .86, d = r - R; // onda principal: filo blanco y estela ardiente por dentro
-    float filo = (smoothstep(.012, .0, abs(d)) + .35 * smoothstep(.006, .0, abs(d + .035))) * fin * (.35 + .65 * abierto), cola = smoothstep(-.34 * q - .02, .0, d) * step(d, 0.) * (.1 + 1.1 * n * n) * fin * fin * abierto; c += vec3(1., .96, .82) * filo * 1.5 + fuego(.25 + .6 * smoothstep(-.3, 0., d)) * cola * 1.25; al += (filo + cola) * .55;
-    float R2 = (1. - pow(1. - lim1(golpe * 1.25 - .12), 2.4)) * .56; c += vec3(1., .30, .22) * smoothstep(.016, .0, abs(r - R2)) * fin * step(.12, golpe) * 1.4; // segunda onda, roja
+    vec2 rumbo = p / max(r, .001); float roto = (vn(rumbo * 2.6 + 5.) - .5) * .24 + (vn(rumbo * 8. + golpe * 2.) - .5) * .11 + (vn(rumbo * 24.) - .5) * .035, gana = smoothstep(.25, .7, vn(rumbo * 3.4 + golpe * 1.5 + 8.)); // el frente se rompe: ni círculo ni línea entera
+    float R = q * .82 * (1. + roto), d = r - R; // onda principal: filo blanco y estela ardiente por dentro
+    float filo = (smoothstep(.012, .0, abs(d)) + .35 * smoothstep(.006, .0, abs(d + .035))) * fin * (.35 + .65 * abierto) * gana, cola = smoothstep(-.34 * q - .02, .0, d) * step(d, 0.) * (.1 + 1.1 * n * n) * fin * fin * abierto; c += vec3(1., .96, .82) * filo * 1.5 + fuego(.25 + .6 * smoothstep(-.3, 0., d)) * cola * 1.25; al += (filo + cola) * .55;
+    float R2 = (1. - pow(1. - lim1(golpe * 1.25 - .12), 2.4)) * .56 * (1. - roto * 1.4); c += vec3(1., .30, .22) * smoothstep(.016, .0, abs(r - R2)) * fin * (1. - gana * .8) * step(.12, golpe) * 1.4; // segunda onda, roja
     for (float k = 0.; k < 2.; k++) { float N = 30. + k * 26., i = floor((a / 6.2832 + .5) * N), h = az(vec2(i, 11. + k)), f = fract((a / 6.2832 + .5) * N) - .5, L = q * (.35 + .62 * h); c += fuego(.95 - golpe * .6) * smoothstep(.5, .0, abs(f) * (1.2 + r * 3.)) * smoothstep(L, L * .72, r) * smoothstep(L * .25, L * .8, r) * step(.42, h) * pow(fin, 1.6) * 1.15 * abierto; }
     float des = pow(fin, 5.); c += vec3(1., .93, .74) * (exp(-r * 7.) * 1.5 + exp(-abs(p.y) * 46.) * exp(-abs(p.x) * 2.2) * 1.6 + exp(-abs(p.x) * 60.) * exp(-abs(p.y) * 4.) * .8) * des; al += des * exp(-r * 3.) * .8;
     c *= fuerza;
