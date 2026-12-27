@@ -40,6 +40,8 @@ const PODERES = {
   baston: { lamina: "poder-baston", lado: 416, pasos: [1.7, 2.0, 2.16, 2.27, 2.37, 2.9, 3.3, 3.65, 4.1], cuadros: [0, 1, 2, 3, 5, 5, 6, 7], cae: 1, fija: 5, corte: 3, onda: 4, sube: 5 },
   espejo: { lamina: "poder-espejo", lado: 416, pasos: [1.4, 1.58, 1.74, 2.28, 2.33, 2.42, 2.72, 2.95, 3.3], cuadros: [0, 1, 2, 4, 4, 5, 6, 7], fija: 2, base: [2, 1.74, 2.86] },
   rayo: { lamina: "poder-rayo", lado: 416, pasos: [1.1, 1.75, 2.12, 2.27, 2.46, 2.64, 3.0, 3.5, 4.0], fija: 3 },
+  polvo: { lamina: "polvo-aterriza", lado: 384, pasos: [1.5, 1.55, 1.6, 1.68, 1.8, 1.96, 2.14, 2.32, 2.5], fija: 7 }, // cae con todo su peso después del vendaval
+  derrumbe: { lamina: ["derrumbe-fuego", "derrumbe-hielo"], lado: 384, pasos: [0.1, 0.19, 0.32, 0.52, 0.85, 1.25, 1.75], cuadros: [2, 3, 4, 5, 6, 7], fija: 5 }, // su plataforma se parte con el último golpe
   falla: { lamina: "poder-rayo", lado: 416, pasos: [1.1, 1.75, 2.0, 2.2, 2.4, 3.1], cuadros: [0, 1, 0, 1, 0], fija: 0 },
 };
 const LAMINAS = new Map(), lamina = (n) => { if (!LAMINAS.has(n)) { const i = new Image(); i.src = `./juegos/viaje/${n}.webp`; LAMINAS.set(n, i.decode().then(() => i).catch((e) => { LAMINAS.delete(n); throw e; })); } return LAMINAS.get(n); };
@@ -48,7 +50,7 @@ const tira = (i, q, L) => { const c = document.createElement("canvas"), x = c.ge
 function Poder({ tipo, k, capa = "", grande }) {
   const lienzo = React.useRef(null);
   React.useEffect(() => {
-    let r = 0, vale = true; const t0 = performance.now(), { lamina: n, lado: L, pasos: P, fija, cuadros: C = [0, 1, 2, 3, 4, 5, 6, 7], cae = -1, corte, onda, sube, base } = PODERES[tipo], F = C.length - 1, toca = (q) => corte == null || (capa === "atras" ? q > corte : q <= corte), c = lienzo.current, x = c.getContext("2d"); c.width = c.height = L;
+    let r = 0, vale = true; const t0 = performance.now(), { lamina: suya, lado: L, pasos: P, fija, cuadros: C = [0, 1, 2, 3, 4, 5, 6, 7], cae = -1, corte, onda, sube, base } = PODERES[tipo], n = Array.isArray(suya) ? suya[k] : suya, F = C.length - 1, toca = (q) => corte == null || (capa === "atras" ? q > corte : q <= corte), c = lienzo.current, x = c.getContext("2d"); c.width = c.height = L;
     lamina(n).then((i) => {
       if (!vale) return; const cuadro = (n, a, y = 0) => { const q = C[n] ?? n; if (a > 0.01 && toca(n) && q === sube) { const e = 1.32, f = Math.max(0, (seg - P[5]) / 0.26); vara ||= tira(i, q, L); if (!n || C[n - 1] !== q) { x.globalAlpha = a; } else x.globalAlpha = a * Math.max(0, 1 - f * 0.8); x.drawImage(i, (q % 4) * L, (q >> 2) * L, L, L, 0, 0, L, L); x.globalAlpha = a; x.drawImage(vara, va + (L * (1 - e)) / 2, L * 0.93 * (1 - e) - 1.5 * f * f * L, L * e, L * e); } else if (a > 0.01 && toca(n)) { x.globalAlpha = a; x.drawImage(i, (q % 4) * L, (q >> 2) * L, L, L, va, y * L, L, L); } }; let va = 0, seg = 0, vara = null; if (quieto()) { if (toca(fija)) x.drawImage(i, (fija % 4) * L, (fija >> 2) * L, L, L, 0, 0, L, L); return; }
       const pinta = (ahora) => { const t = Math.max(0, ahora - t0) / 1000; x.clearRect(0, 0, L, L); if (!vale || t >= P[F + 1]) return; r = requestAnimationFrame(pinta); if (t < P[0]) return; if (onda && capa !== "atras" && t > 2.28 && t < 2.8) { x.globalAlpha = 1 - ((t - 2.28) / 0.52) ** 2; x.drawImage(i, (onda % 4) * L, (onda >> 2) * L, L, L, 0, 0, L, L); } const tiembla = onda && t > P[4] ? 7 * Math.sin(t * 85) * Math.exp(-(t - P[4]) * 6) : 0; let q = F; while (q && P[q] > t) q--; const f = (t - P[q]) / (P[q + 1] - P[q]), s = f * f * (3 - 2 * f), nace = P[0] && !q ? Math.min(1, f * 3) : 1; va = tipo === "espejo" && t > 2.86 ? (k ? -1 : 1) * (t - 2.86) * L * 0.5 : tiembla; seg = t; if (base && t > base[1] && t < base[2]) { x.globalAlpha = 1; x.drawImage(i, (base[0] % 4) * L, (base[0] >> 2) * L, L, L, 0, 0, L, L); } if (q === cae) return cuadro(q, 1, -0.55 * (1 - f * f)); // cae del cielo, cada vez más deprisa
@@ -59,6 +61,13 @@ function Poder({ tipo, k, capa = "", grande }) {
   }, [tipo, capa]);
   return <div className={`vj-poder es-${tipo} es-${k ? "hielo" : "fuego"}${capa && ` es-${capa}`}${grande ? " es-grande" : ""}`} aria-hidden="true"><canvas ref={lienzo} /></div>;
 }
+/** La roca flotante de cada uno: entera, agrietada o a punto de romperse según las vidas que le quedan. Con el último golpe se le desprende la mitad de abajo y solo queda la losa. */
+function Roca({ k, vida, rota }) {
+  const n = Math.max(1, Math.min(3, RONDAS + 1 - vida)), foto = (v) => `./juegos/viaje/plataforma-${k ? "hielo" : "fuego"}-${v}.webp`;
+  return <div className={`vj-duelo__risco${rota ? " es-rota" : ""}`}>{[1, 2, 3].map((v) => <img key={v} src={foto(v)} alt="" className={v === (rota ? 3 : n) ? "es-esta" : ""} />)}{rota && <img src={foto(3)} alt="" className="es-suelta" />}</div>;
+}
+/** Islas a lo lejos, cada una en su mundo. */
+const Islas = () => <div className="vj-islas" aria-hidden="true">{[0, 1].map((k) => [0, 1, 2, 3].map((n) => <i key={`${k}${n}`} className={`es-${k ? "hielo" : "fuego"} es-n${n}`} style={{ "--n": n }} />))}</div>;
 /** Uno de los dos rivales, en su esquina. */
 function Rival({ d, i }) {
   const ventana = useVentana();
@@ -71,8 +80,8 @@ function Rival({ d, i }) {
   const estado = sopla ? "soplado" : alzado ? (alzado > 1 ? "renace" : "pierde") : fin ? (mio ? "gana" : "pierde") : fase === "elige" ? "normal" : fase === "tira" ? (turno === i ? "tira" : "espera") : fase === "golpe" ? (mio ? (d.efecto?.quita === 0 ? "normal" : "remata") : ileso ? "normal" : d.ko ? "ko" : cae === "rayo" ? "electro" : "herido") : fase === "choque" ? "ataca" : "normal"; // lo que hace su cuerpo (cuerpo.js)
   return (
     <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${fin ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : herido ? ` es-herido${d.ko ? " es-ko" : ""}` : fase === "choque" ? " es-ataca" : fase === "vendaval" && turno === i ? " es-soplado" : ""}`} style={{ "--aura": LADO[i], "--cede": i ? cede : -cede, ...pisa(ventana, i) }}>
-      <i className="vj-duelo__risco" />{loto && <Poder tipo="loto" k={i} capa="atras" />}{cae === "baston" && <Poder key="polvo" tipo="baston" k={i} capa="atras" />}{rayo && <Poder key="cielo" tipo={cae} k={i} capa="atras" />}{impacto && <Poder key="tras" tipo={impacto} k={bola} capa="atras" grande={d.ko} />}{renace && <Poder tipo="fenix" k={i} />}<Cuerpo color={j.color} pose={pose} estado={estado} lado={i} clave={d.tanda} />
-      {fase === "golpe" && !mio && d.efecto?.para && <Poder tipo="escudo" k={i} />}{loto && <Poder tipo="loto" k={i} capa="delante" />}{impacto && <Poder key="ante" tipo={impacto} k={bola} capa="delante" grande={d.ko} />}{cae && <Poder key="cae" tipo={cae} k={i} capa={rayo ? "delante" : ""} />}{espejo && <Poder key="espejo" tipo="espejo" k={i} />}{sopla && <><Poder tipo="abanico" k={i} /><i className="vj-mareo" aria-hidden="true"><b>★</b><b>★</b><b>★</b></i></>}
+      <Roca k={i} vida={d.vida ? d.vida[i] : RONDAS} rota={!mio && ((fase === "golpe" && d.ko) || fin)} />{fase === "golpe" && !mio && d.ko && <Poder key="cascotes" tipo="derrumbe" k={i} />}{loto && <Poder tipo="loto" k={i} capa="atras" />}{cae === "baston" && <Poder key="polvo" tipo="baston" k={i} capa="atras" />}{rayo && <Poder key="cielo" tipo={cae} k={i} capa="atras" />}{impacto && <Poder key="tras" tipo={impacto} k={bola} capa="atras" grande={d.ko} />}{renace && <Poder tipo="fenix" k={i} />}<Cuerpo color={j.color} pose={pose} estado={estado} lado={i} clave={d.tanda} />
+      {fase === "golpe" && !mio && d.efecto?.para && <Poder tipo="escudo" k={i} />}{loto && <Poder tipo="loto" k={i} capa="delante" />}{impacto && <Poder key="ante" tipo={impacto} k={bola} capa="delante" grande={d.ko} />}{cae && <Poder key="cae" tipo={cae} k={i} capa={rayo ? "delante" : ""} />}{espejo && <Poder key="espejo" tipo="espejo" k={i} />}{sopla && <><Poder tipo="abanico" k={i} /><Poder key="polvo" tipo="polvo" k={i} /><i className="vj-mareo" aria-hidden="true"><b>★</b><b>★</b><b>★</b></i></>}
     </div>
   );
 }
@@ -120,14 +129,17 @@ function narra({ fase, turno, val, a, b, ganador, ronda, vida, efecto }) {
 
 /** Delante de los dados: los rivales, sus placas de vida, el choque de fuego y hielo y la caja que lo cuenta. */
 export function DueloFrente({ d, alElegir }) {
-  React.useEffect(() => { for (const n of ["cartel-marco-fuego", "cartel-marco-hielo", "cartel-choque", "cartel-tormenta", "cartel-furia", "cartel-ganas", "cartel-escudo", "cartel-loto", "cartel-empate", "cartel-baston", "cartel-rayo", "cartel-abanico", "cartel-espejo", "cartel-fenix", "cartel-ventisca", "cartel-aliento", "cartel-llamarada", "num-fuego", "num-hielo"]) new Image().src = `./juegos/viaje/${n}.webp`; for (const n of ["impacto-fuego", "impacto-hielo"]) lamina(n).catch(() => {}); }, []); // que ningún letrero entre sin su marco
+  React.useEffect(() => { for (const n of ["cartel-marco-fuego", "cartel-marco-hielo", "cartel-choque", "cartel-tormenta", "cartel-furia", "cartel-ganas", "cartel-escudo", "cartel-loto", "cartel-empate", "cartel-baston", "cartel-rayo", "cartel-abanico", "cartel-espejo", "cartel-fenix", "cartel-ventisca", "cartel-aliento", "cartel-llamarada", "num-fuego", "num-hielo"]) new Image().src = `./juegos/viaje/${n}.webp`; for (const n of ["impacto-fuego", "impacto-hielo", "choque-bolas"]) lamina(n).catch(() => {}); }, []); // que ningún letrero entre sin su marco
   const { fase, turno, val, vida = [RONDAS, RONDAS] } = d, g = d.ganador === d.a.id ? d.a : d.b, k = g === d.b ? 1 : 0, lucha = fase === "choque" || fase === "golpe" || fase === "empate";
   const enJuego = [...(d.lista || []), ...(d.orbes || [])].filter(Boolean).join(); // las láminas de los poderes pesan: solo se traen las de las bolas que hay sobre la mesa
   React.useEffect(() => { for (const id of enJuego.split(",")) if (PODERES[id]) lamina(PODERES[id].lamina).catch(() => {}); }, [enJuego]);
+  const alLimite = vida.includes(1), viento = enJuego.includes("abanico");
+  React.useEffect(() => { for (const n of [...(alLimite ? PODERES.derrumbe.lamina : []), ...(viento ? ["polvo-aterriza"] : [])]) lamina(n).catch(() => {}); }, [alLimite, viento]);
   if (fase === "cartel") return <div className="vj-frente es-cartel"><Versus a={d.a} b={d.b} solo /></div>;
   const elige = fase === "elige" && d.lista, texto = fase !== "fin" && !elige && narra(d), lema = fase === "fin" && (g.nombre === "Tú" ? ["¡Ganas el duelo!", "你赢了！前进3格"] : [`¡Gana ${g.nombre}!`, "赢了！前进3格"]);
   return (
     <div className={`vj-frente es-${fase}`}>
+      <Islas />
       {lucha && !quieto() && <Ataque key={`c${d.tanda}`} val={val} devuelve={!!d.efecto?.devuelve} rompe={!!d.efecto && !d.efecto.devuelve && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} calla={!!d.efecto && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} />}
       <Rival d={d} i={0} /><Rival d={d} i={1} />
       {[d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} gana={fase === "fin" && i === k} cae={fase === "golpe" && i !== k ? d.efecto?.quita ?? 1 : 0} cura={(fase === "golpe" && i === k && d.efecto?.cura) || (fase === "fenix" && i === turno)} orbe={fase !== "fin" && d.orbes?.[i]} />)}
