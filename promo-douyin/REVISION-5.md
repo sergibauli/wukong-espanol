@@ -1,0 +1,64 @@
+# Revisión 5 · todo menos el Viaje (27 dic 2026)
+
+Segundos y fotogramas de `salida/promo-wukong-v2.mp4` (30 fps, 7079 fotogramas). Vista entera a 2 fps y los cambios a 5-12 fps. No se puntúa lo que el montaje ya no usa (62,3-67,1 teatro, 154,7-191,7).
+**A** = animación · **G** = gráficos 3D.
+
+## Notas de partida
+| Parte | Segundos | A | G | Motivo |
+|---|---|---|---|---|
+| Arranque, papeles y bastonazo | 0,0-4,2 | 8,8 | 9 | Fuerte. 3,0-4,1 casi en un solo plano |
+| Dragón | 4,2-7,8 | 8 | 9 | 4,2, 5,6 y 7,1: velo blanco al cambiar de toma (dragón y mono fundidos); en 7,1-7,8 la cabeza se mete en la niebla |
+| Presentación | 7,8-13,0 | 8,2 | 8 | La tableta da la vuelta cuatro veces igual; Ñ y gato salen planos por un lado |
+| Aros y piedras | 13,0-17,5 | 8,6 | 8,4 | Mono quieto dentro de cada salto (la misma figura se desplaza) |
+| 90 unidades | 17,5-19,6 | 8 | 8,2 | Objetos pequeños amontonados sobre texto diminuto |
+| A1 · A2 · B1 · B2 | 19,6-31,8 | 8,9 | 9 | Bien. No se toca |
+| Cuatro mundos (biombos) | 31,8-34,3 | 7,8 | 7,6 | Mono plano que se desliza de lado; fondo borroso; paneles lisos |
+| Lago y prisma | 34,3-41,9 | 9 | 9,2 | No se toca |
+| Torre de palabras | 41,9-48,3 | 9,2 | 9,3 | Lo mejor. No se toca |
+| Animales | 48,3-51,1 | 8,5 | 8,4 | Correcto |
+| Ábaco | 51,1-54,2 | 8,5 | 8,3 | Fondo borroso; las cuentas suben sin que nadie las mueva |
+| Cajones de la familia | 54,2-56,8 | 7,4 | 7,2 | Cuatro huecos negros y siluetas sin cara |
+| Tesoros de los ejercicios | 56,8-62,3 | 8,8 | 8,8 | Seis entradas iguales, pero vistosas |
+| Diálogo | 67,1-73,8 | 8,6 | 8,6 | 71,5-71,9 y 73,1: gente que aparece por fundido (cuerpos transparentes) |
+| Sala de examen | 73,8-79,3 | 8,9 | 9 | Bien |
+| Valle del eco | 79,3-87,0 | 9 | 9,2 | No se toca |
+| Cabeza de jade | 87,0-90,9 | 9 | 9 | No se toca |
+| Letras y X | 90,9-94,3 | 8,9 | 9 | No se toca |
+| Diccionario, entrada y objetos | 94,3-98,1 | 8,4 | 8,6 | 97,0-98,0 campana casi quieta |
+| gato = 猫 | 98,1-103,9 | 8,8 | 8,7 | Buena historia; el sofá sale de golpe |
+| Pinyin | 103,9-107,7 | 7,4 | 7,3 | Tableta pequeña de letra ilegible; 106,8-107,6 quieto; tercio de abajo vacío |
+| Temas y amor | 107,7-111,0 | 7,8 | 8 | Objetos amontonados delante de una tableta que no se lee |
+| Exámenes: arco y 95 | 111,0-115,2 | 8,3 | 8,2 | El arco es bueno; después, tableta con lluvia de papeles 2,5 s |
+| Lectura · escucha · escritura | 115,2-124,5 | 7,8 | 7,8 | Tres veces tableta + fondo borroso; texto pequeño |
+| Oral | 124,5-128,1 | 8,5 | 8,4 | Bien el gong |
+| Cine | 128,1-134,7 | 8,2 | 8,3 | Rollos grandes, pero la pantalla no cambia de sitio en 6 s |
+| **17 juegos** | 134,7-138,2 | 6,9 | 6,8 | Fondo borroso y liso, cartas planas en círculo, mono quieto señalando 1,8 s. Es la puerta a la mitad del vídeo |
+| Cartas de los cuatro mundos | 138,2-145,5 | 7,8 | 8 | 141,2-142,6 casi quieto |
+| Ruleta | 145,5-149,1 | 8,5 | 8,7 | Bien |
+| Carpas | 149,1-154,7 | 8,7 | 8,8 | Bien |
+| Gong | 191,7-197,1 | 8,4 | 8,5 | Bien |
+| Sopa de letras | 197,1-204,9 | 9 | 9 | No se toca |
+| Parejas | 204,9-212,1 | 8,4 | 8,6 | 205,0-206,4: rectángulo que gira sobre fondo borroso |
+| Karts · mahjong · mundos | 213,0-219,7 | 8,8 | 8,8 | Bien |
+| Remate de juegos | 219,7-220,9 | 7,2 | 6,8 | Mono plano que crece sobre rayos marrones |
+| Todas las pantallas | 220,9-224,6 | 7,4 | 7,3 | Tres aparatos sobre un fondo borroso, sin historia |
+| **Sobre rojo y precio** | 224,6-228,7 | 6,3 | 6,2 | Sobre plano, cortado por abajo; de 226,2 a 228,3 no pasa nada |
+| **Código y despedida** | 228,7-235,97 | 5,8 | 6,4 | 230,3-234,2 prácticamente congelado; mono pequeño; fondo desenfocado |
+| Remates de `remates.js` | varios | 7 | 7 | Bastón o piezas que cruzan: el mismo recurso siete veces |
+
+Media: A 8,2 · G 8,3.
+
+## Orden de trabajo
+1. Cierre completo, 221-236 (pantallas, sobre, precio, código).
+2. Entrada a los juegos, 134,5-138,2, usando la feria del río en 3D que se calculó y nunca se usó (`salida/tramos/cine-feria.mp4`).
+3. Remate de juegos 219,7-220,9.
+4. Pinyin y temas 103,9-111,0 · cajones 54,2-56,8 · biombos 31,8-34,3 · exámenes 112,4-124,5.
+5. Cambios de toma del dragón (4,2 y 7,1) y presentación.
+
+## Entregas
+| Parte | Fichero (`salida/tramos/`) | Fotogramas | Antes A/G | Después A/G |
+|---|---|---|---|---|
+
+## Propuestas para el montaje (sin aplicar)
+- Quitar 211,4-212,1 (fin de parejas, casi quieto).
+- No repetir «suegro»: ya sale en las carpas.
