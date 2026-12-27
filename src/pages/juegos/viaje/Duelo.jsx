@@ -16,8 +16,8 @@ function estadio(x, W, H, t, alto) {
 }
 
 /** Energía de los dos lados y el rayo del centro. `gana`: null, 0 (izquierda) o 1; `turno`: quién tira. */
-function pintar(x, W, H, t, a, b, { gana, turno, cartel }, alto) {
-  x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter"; const u = Math.min(W, H) / 400; if (!cartel && gana == null) estadio(x, W, H, t, alto);
+function pintar(x, W, H, t, a, b, { gana, turno, cartel, viva }, alto) {
+  x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter"; const u = Math.min(W, H) / 400; if (!cartel && gana == null && !viva) estadio(x, W, H, t, alto);
   // Dónde está cada uno y por dónde pasa la línea que los separa
   const sitio = alto ? [[W * 0.3, H * 0.76], [W * 0.7, H * 0.42]] : [[W * 0.25, H * 0.62], [W * 0.75, H * 0.62]], corte = alto ? [[0, H * 0.66], [W, H * 0.51]] : [[W * 0.56, 0], [W * 0.44, H]];
   [a, b].forEach((c, i) => {
@@ -34,6 +34,13 @@ function pintar(x, W, H, t, a, b, { gana, turno, cartel }, alto) {
   }
 }
 
+/** El estadio vivo (vídeo del dueño, en bucle): horizontal o vertical. Si no arranca, se queda el dibujo. */
+function Arena({ alListo }) {
+  const v = React.useRef(null), [va, pon] = React.useState(false), [alto] = React.useState(() => innerWidth < innerHeight * 0.9);
+  React.useEffect(() => { const x = v.current; let fuera = false; x.muted = true; x.play().then(() => { if (!fuera) { pon(true); alListo(); } }).catch(() => {}); return () => { fuera = true; x.pause(); }; }, [alListo]);
+  return <video ref={v} className={`vj-duelo__arena${va ? " es-lista" : ""}`} src={`./juegos/viaje/cine-arena-${alto ? "v" : "h"}.mp4`} muted loop playsInline preload="auto" />;
+}
+
 /** El dragón en llamas detrás de quien gana (azul si gana el rival). Si no arranca, se queda el estadio. */
 function Gloria({ src, azul }) {
   const v = React.useRef(null), [va, pon] = React.useState(false);
@@ -44,7 +51,7 @@ function Gloria({ src, azul }) {
 /** Detrás de los dados 3D: el estadio y los dos rivales.
  *  `d`: { a, b, fase: cartel | tira | sale | empate | fin, turno (0 o 1), val: [de a, de b], ronda, ganador?, burla? } con `a` quien reta. */
 export function DueloEscena({ d }) {
-  const lienzo = React.useRef(null), hay = d.ganador != null, gana = !hay ? null : d.ganador === d.a.id ? 0 : 1, ahora = React.useRef(null), { fase, turno } = d; ahora.current = { gana, cartel: fase === "cartel", turno: fase === "tira" || fase === "sale" ? turno : null };
+  const lienzo = React.useRef(null), hay = d.ganador != null, gana = !hay ? null : d.ganador === d.a.id ? 0 : 1, ahora = React.useRef(null), viva = React.useRef(false), avisa = React.useCallback(() => { viva.current = true; }, []), { fase, turno } = d; ahora.current = { get viva() { return viva.current; }, gana, cartel: fase === "cartel", turno: fase === "tira" || fase === "sale" ? turno : null };
   React.useEffect(() => {
     const c = lienzo.current, x = c.getContext("2d"), e = Math.min(1.5, window.devicePixelRatio || 1); let r = 0; const t0 = performance.now();
     const paso = (t) => { const W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * e) || c.height !== Math.round(H * e)) { c.width = Math.round(W * e); c.height = Math.round(H * e); } x.setTransform(e, 0, 0, e, 0, 0); pintar(x, W, H, quieto() ? 1.2 : (t - t0) / 1000, AURA[d.a.color], AURA[d.b.color], ahora.current, W < H * 0.9); if (!quieto()) r = requestAnimationFrame(paso); };
@@ -62,6 +69,7 @@ export function DueloEscena({ d }) {
   return (
     <div className={`vj-duelo es-${fase}`} aria-hidden="true">
       <i className="vj-duelo__estadio" />
+      {!quieto() && <Arena alListo={avisa} />}
       {hay && cine && <Gloria src={cine} azul={gana === 1} />}
       {["izq", "der"].map((k, i) => <i key={k} className={`vj-duelo__franja es-${k}`} style={{ "--aura": AURA[(i ? d.b : d.a).color] }} />)}
       <canvas ref={lienzo} />

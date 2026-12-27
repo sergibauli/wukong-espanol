@@ -32,15 +32,14 @@ export function bloquesIsla(orilla, cauces) {
   fila(46, 0.985, -0.3, 1, 2.1, 0.18, 1.3, 1); fila(34, 0.86, -1.1, 1.5, 2.7, 0.3, 1.7, 0.86); fila(24, 0.64, -2.5, 1.5, 2.9, 0.35, 2.2, 0.72); fila(13, 0.38, -3.9, 1.5, 3, 0.4, 2.6, 0.6);
   return mergeGeometries(l);
 }
-/** Piedra con grano: el relieve de piedra.webp, proyectado por el lado que mejor mira cada cara. */
-export function materialBloques(grano) {
-  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.82, envMapIntensity: 0.55 });
+/** La roca pintada por el dueño (roca-isla.webp), proyectada por el lado que mejor mira cada cara; sus cristales dan luz. */
+export function materialBloques(pintura) {
+  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.78, envMapIntensity: 0.6 });
   m.onBeforeCompile = (s) => {
-    s.uniforms.grano = { value: grano }; s.vertexShader = `varying vec3 vB, vBn;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vB = position; vBn = normal;")}`;
-    s.fragmentShader = `uniform sampler2D grano; varying vec3 vB, vBn;\n${s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
-      { vec3 w = pow(abs(vBn), vec3(4.)); w /= w.x + w.y + w.z; float g = texture2D(grano, vB.zy * .16).r * w.x + texture2D(grano, vB.xz * .16).r * w.y + texture2D(grano, vB.xy * .16).r * w.z, h = texture2D(grano, vB.zy * .43 + .3).r * w.x + texture2D(grano, vB.xz * .43 + .3).r * w.y + texture2D(grano, vB.xy * .43 + .3).r * w.z;
-        float capa = sin(vB.y * 9. + g * 5.) * .5 + .5; // estratos
-        diffuseColor.rgb *= (.66 + g * .86 + (h - .5) * .7) * mix(.84, 1.16, capa); }`)}`;
+    s.uniforms.pintura = { value: pintura }; s.vertexShader = `varying vec3 vB, vBn;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vB = position; vBn = normal;")}`;
+    s.fragmentShader = `uniform sampler2D pintura; varying vec3 vB, vBn; vec3 roca; float cristal;\n${s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+      { vec3 w = pow(abs(vBn), vec3(5.)); w /= w.x + w.y + w.z; roca = texture2D(pintura, vB.zy * .34).rgb * w.x + texture2D(pintura, vB.xz * .34).rgb * w.y + texture2D(pintura, vB.xy * .34).rgb * w.z;
+        cristal = smoothstep(.10, .34, roca.g - roca.r * .55 - .05); diffuseColor.rgb = roca * (1.9 + diffuseColor.rgb * 7.); }`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += (vec3(.10, .75, .85) + roca) * cristal * 1.5;")}`;
   };
   return m;
 }

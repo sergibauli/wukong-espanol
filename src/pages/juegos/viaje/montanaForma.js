@@ -155,11 +155,9 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const r = azar(11), vc = { vertexColors: true, side: DoubleSide };
   const mapaRoca = new TextureLoader().load(`${base}juegos/viaje/piedra.webp`, alCargar); mapaRoca.wrapS = mapaRoca.wrapT = RepeatWrapping; mapaRoca.anisotropy = 8;
   const muro = new TextureLoader().load(`${base}juegos/viaje/muro.webp`, alCargar); muro.wrapS = RepeatWrapping; muro.colorSpace = SRGBColorSpace; muro.anisotropy = movil ? 4 : 8;
-  const pasto = textura(512, 512, (x, w, h) => { // hierba a pinceladas
-    x.fillStyle = "#e2e2d6"; x.fillRect(0, 0, w, h); const z = azar(31); x.lineCap = "round";
-    for (let i = 0; i < 5200; i++) { const a = z() * w, b = z() * h, l = 7 + z() * 15, q = z(); x.strokeStyle = q < 0.4 ? `rgba(70,110,40,${0.1 + z() * 0.2})` : q < 0.8 ? `rgba(255,255,205,${0.12 + z() * 0.25})` : `rgba(150,190,90,${0.2 + z() * 0.2})`; x.lineWidth = 1.2 + z() * 2.2; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a + (z() - 0.5) * 7, b - l * 0.6, a + (z() - 0.5) * 14, b - l); x.stroke(); }
-  }, { repetir: 1 });
-  const mPrado = new MeshStandardMaterial({ ...vc, map: pasto, color: "#b9c79a", roughness: 0.95, envMapIntensity: 0.3 });
+  const pintada = (n) => { const t = new TextureLoader().load(`${base}juegos/viaje/${n}.webp`, alCargar); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
+  const pasto = pintada("hierba");
+  const mPrado = new MeshStandardMaterial({ ...vc, map: pasto, color: "#f4ffd8", roughness: 0.95, envMapIntensity: 0.3 });
   const brisa = { value: 0 }, mRoca = materialPiedra(brisa, mapaRoca, muro), mPieza = new MeshStandardMaterial({ ...vc, roughness: 0.55, envMapIntensity: 0.7 });
   const pon = (g, m, sombra = true) => { const o = new Mesh(g, m); o.castShadow = sombra; o.receiveShadow = true; mundo.add(o); return o; };
   const n = movil ? 300 : 430, blanco = new Color("#fff");
@@ -172,14 +170,7 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     return { p: P(FI0 + g, mezcla(radioDe(g) + ANCHO + (y1 - y) * 0.135 + (q - 0.5) * 1.9 * k, paredDe(0, Math.max(0, Math.min(1, (y - H0 + 0.1) / (altoDe(TAU) - H0 + 0.1)))).r, cose), y), c: tonoRoca(y1 < 1.2 ? 0.5 : v, q).clone(), u: uvPiedra(g / TAU, y), w: 2 };
   }), mRoca);
   // Sendero: losas de piedra con hierba en los bordes
-  const piedra = textura(512, 2048, (x, w, h) => { // ocho pasos de jade blanco, apenas teñido, con junta fina de oro
-    const z = azar(4), TONO = ["#f3e9e4", "#e9efe9", "#f4eddd", "#ebe8f1", "#eaf0e4", "#f3e8ea", "#e6edf1", "#f5efe0"], f = h / 8, corte = 0.5;
-    TONO.forEach((c, k) => { const m = k % 2 ? w * 0.36 : w * 0.64; for (const [X, L] of [[0, m], [m, w - m]]) {
-      const Y = k * f, g = x.createLinearGradient(X, Y, X + L, Y + f); x.fillStyle = c; x.fillRect(X, Y, L, f); g.addColorStop(0, `rgba(255,255,255,${0.5 + z() * 0.3})`); g.addColorStop(corte, "rgba(255,255,255,0)"); g.addColorStop(1, `rgba(128,104,120,${0.08 + z() * 0.1})`); x.fillStyle = g; x.fillRect(X, Y, L, f);
-      x.save(); x.beginPath(); x.rect(X, Y, L, f); x.clip(); for (let v = 0; v < 5; v++) { const a = Y + z() * f, b = Y + z() * f; x.strokeStyle = v % 2 ? "rgba(255,255,255,.55)" : "rgba(150,128,120,.13)"; x.lineWidth = 2 + z() * 7; x.beginPath(); x.moveTo(X - 4, a); x.bezierCurveTo(X + L * 0.3, b, X + L * 0.6, a + (z() - 0.5) * f, X + L + 4, b); x.stroke(); } x.restore();
-      x.strokeStyle = "rgba(255,255,255,.8)"; x.lineWidth = 3; x.strokeRect(X + 6, Y + 6, L - 12, f - 12); x.strokeStyle = "#c39a4e"; x.lineWidth = 4; x.strokeRect(X, Y, L, f);
-    } });
-  }, { repetir: 1 });
+  const piedra = pintada("camino"); // jade blanco con nubes talladas y junta de oro (imagen del dueño): ocho pasos
   pon(manto(n, 6, (u, v) => {
     const g = u * (GFIN + REMATE), dentro = Math.min(radioDe(Math.min(g, GFIN)) - ANCHO, CIMA.r - 0.1), k = Math.abs(v * 2 - 1), h = ruido((g / TAU) * 90, v * 3, 9999) * 0.2;
     return { p: P(FI0 + g, g > GFIN - 1 ? mezcla(bordeDe(g), mezcla(radioDe(Math.min(g, GFIN)) - ANCHO, dentro, suave(Math.max(0, Math.min(1, g - GFIN + 1)))), v) : radioDe(g) + ANCHO - v * ANCHO * 2, cotaDe(g) - k ** 4 * 0.03), c: c1.lerpColors(TONOS.losa, TONOS.canto, Math.max(0, Math.min(1, (k - 0.72 + h) * 5))).clone(), u: [v * 1, pasoDe(g) * 0.1275] };
@@ -202,7 +193,7 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   // El prado dobla por el borde y cuelga sobre la piedra en mechones desiguales
   pon(manto(260, 12, (u, v) => { const a = u * TAU, q = ruido((a / TAU) * 40, v * 9, 40), llano = Math.min(1, v / 0.72), c = Math.max(0, (v - 0.72) / 0.28), R = orilla(a) * (0.45 + 0.55 * llano) + 0.2 * Math.sin(Math.min(1, c * 1.6) * Math.PI / 2), cuelga = 0.2 + 0.5 * ruido((a / TAU) * 74, 5, 74) ** 2 + 0.22 * ruido((a / TAU) * 190, 2, 190); return { p: P(a, R, -0.05 + q * 0.09 * (1 - c) - c ** 1.5 * cuelga), c: c1.lerpColors(TONOS.hierba, TONOS.prado, q).multiplyScalar(1 - c * 0.42).clone(), u: [Math.cos(a) * R * 0.3 + c * 0.13, Math.sin(a) * R * 0.3 + c * 0.13] }; }), mPrado, false);
   const CAUCES = [FI0, FI0 + 2.3, FI0 - 1.9]; // por dónde cae el agua al vacío: el del centro nace en el charco de la cascada
-  pon(bloquesIsla(orilla, CAUCES), materialBloques(mapaRoca), false);
+  pon(bloquesIsla(orilla, CAUCES), materialBloques(pintada("roca-isla")), false);
   // Hierba de verdad: miles de briznas en una sola pieza, mecidas por el viento
   const brizna = new PlaneGeometry(0.032, 1, 1, 3).translate(0, 0.5, 0), bp = brizna.attributes.position;
   for (let i = 0; i < bp.count; i++) { const v = bp.getY(i); bp.setX(i, bp.getX(i) * (1 - v * 0.92)); bp.setZ(i, v * v * 0.22); }

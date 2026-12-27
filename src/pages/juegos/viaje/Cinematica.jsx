@@ -1,21 +1,24 @@
-// v56 · Cinemáticas de las casillas: los doce vídeos del dueño (uno por casilla especial) a pantalla completa, con el personaje o el premio encima.
+// v56 · Cinemáticas de las casillas: los vídeos del dueño (uno por casilla especial, la llegada a la cima y la celebración de quien gana) a pantalla completa, con el personaje o el premio encima.
 // Se descargan de uno en uno al empezar la partida; si al llegar a la casilla el suyo no está listo, la partida sigue con el efecto 3D de siempre. Se saltan tocando.
 import * as React from "react";
 import { QUIEN } from "./personajes.js";
 
 /** `golpes`: segundos en que suena o vibra algo. */
-export const CINES = { cofre: { golpes: [0.35, 0.8] }, agujero: { golpes: [0.05, 1.7, 2.6] }, piedra: { golpes: [0.3, 1.0, 2.15] }, tambor: { golpes: [0.4, 1.0, 2.1] }, melo: { golpes: [0.3, 1.1] },
+export const CINES = { cofre: { golpes: [0.35, 0.8] }, agujero: { golpes: [0.05, 1.7, 2.6] }, piedra: { golpes: [0.3, 1.0, 2.15] }, reto: { golpes: [0.4, 1.0, 1.9, 2.9, 4.0] }, cima: { golpes: [0.5, 1.6, 2.5] }, "gana-yumimi": { golpes: [0.8, 2.0, 2.6] }, melo: { golpes: [0.3, 1.1] },
   nube: { golpes: [0.3, 1.35] }, puente: { golpes: [0.35, 1.7] }, pagoda: { golpes: [0.75, 1.3] }, pozo: { golpes: [0.35, 2.4] }, farol: { golpes: [0.3, 0.7] }, espejo: { golpes: [0.8, 2.0] }, talisman: { golpes: [0.2, 0.75, 2.15] } };
 /** Qué pose lleva el personaje que sale en la escena (`color`) y, si lo hay, el segundo (`otro`). */
 const POSE = { agujero: "salto", nube: "triunfo", puente: "salto", pozo: "salto", espejo: "salto", talisman: "triste" };
 const lote = new Map(), vistos = new Set(); let vivo = 0; // `vistos`: la segunda vez va más rápida
 const fuente = (n) => `./juegos/viaje/cine-${n}.mp4`;
-/** Baja los vídeos en segundo plano, en el orden en que salen en el camino. Con ahorro de datos o menos movimiento, ninguno. */
-export async function prepararCines() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return; const yo = ++vivo;
-  for (const n of ["melo", "nube", "puente", "cofre", "pagoda", "farol", "tambor", "pozo", "talisman", "agujero", "piedra", "espejo"]) { if (yo !== vivo) return; if (lote.has(n)) continue; try { const r = await fetch(fuente(n)); if (r.ok) lote.set(n, URL.createObjectURL(await r.blob())); } catch { return; } }
+const CAMINO = ["melo", "nube", "puente", "cofre", "pagoda", "farol", "reto", "pozo", "talisman", "agujero", "piedra", "espejo"], cola = [];
+/** Baja los vídeos en segundo plano, de uno en uno y en el orden en que salen en el camino. Con ahorro de datos o menos movimiento, ninguno. */
+export async function prepararCines(cuales = CAMINO) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return;
+  cola.push(...cuales.filter((n) => CINES[n] && !lote.has(n) && !cola.includes(n))); if (vivo) return; const yo = (vivo = Math.random());
+  while (cola.length && yo === vivo) { const n = cola[0]; try { const r = await fetch(fuente(n)), b = r.ok && await r.blob(); if (yo !== vivo) return; if (b) lote.set(n, URL.createObjectURL(b)); } catch { /* sin red: esa casilla usa su efecto 3D */ } cola.shift(); }
+  if (yo === vivo) vivo = 0;
 }
-export const soltarCines = () => { vivo++; for (const u of lote.values()) URL.revokeObjectURL(u); lote.clear(); vistos.clear(); };
+export const soltarCines = () => { vivo = 0; cola.length = 0; for (const u of lote.values()) URL.revokeObjectURL(u); lote.clear(); vistos.clear(); };
 export const hayCine = (n) => lote.has(n);
 
 /** En pantallas anchas, los bordes del vídeo se prolongan por los lados: sin costura. */

@@ -11,7 +11,7 @@ import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASIL
 import { Cielo } from "./Cielo.jsx";
 import { montanaLista, tomarMontana } from "./escenario.js";
 import { useMusica } from "./musica.js";
-import { FICHAS, HEROES, imagen, otroHeroe } from "./personajes.js";
+import { FICHAS, HEROES, QUIEN, imagen, otroHeroe } from "./personajes.js";
 import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { DueloEscena, DueloFrente } from "./Duelo.jsx";
 import { Cinematica, hayCine, prepararCines, soltarCines } from "./Cinematica.jsx";
@@ -289,7 +289,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         const otro = cercano(j); if (!otro) return false;
         // Duelo de dados: sin preguntas. Tira cada uno el suyo, gana el más alto y, si empatan, se repite
         const dos = [j, otro], pone = (o) => { s.duelo = { a: j, b: otro, val: [], ...o }; pintar(); };
-        if (!(await cine(id, "tambor", { alGolpe: (k) => { son.dado("choca", 0); navigator.vibrate?.(k > 1 ? [40, 30, 80] : 40); } }))) { e.casilla("reto", i); await esperar(650, id); } son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 700); setTimeout(() => son.voz(otro.color, "elige"), 1250);
+        if (!(await cine(id, "reto", { alGolpe: (k) => { son.dado(["choca", "choca", "grune", "fuego", "ruge"][k], 0); navigator.vibrate?.(k > 3 ? [60, 30, 160] : 40); } }))) { e.casilla("reto", i); await esperar(650, id); } son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 700); setTimeout(() => son.voz(otro.color, "elige"), 1250);
         for (const x of dos) if (x.lleva) { x.lleva = false; e.colgar(); }
         pone({ fase: "cartel" }); e.arena(true); await esperar(2500, id);
         let val;
@@ -343,6 +343,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const s = st.current, e = escena.current;
     e.seguir(j.id, 0.3); if (j.cpu) e.pose(j.id, "feliz");
     if (s.modo === "varios" && s.avisado !== j.id) { s.avisado = j.id; await avisar(id, { ficha: j.color, es: `Te toca, ${j.nombre}`, zh: "轮到你了" }, 1300); }
+    if (j.pos >= 36) prepararCines(["cima", ...s.jugadores.map((o) => `gana-${QUIEN[o.color]}`)]); // los del final, cuando ya se ve cerca
     if (j.pos >= RECTA && !j.recta) { j.recta = true; e.asomarse(); await avisar(id, { sello: "西", tono: "oro", es: `¡Recta final! ${j.cpu ? `${HEROES[j.color].a[0].toUpperCase()}${HEROES[j.color].a.slice(1)} le` : "Te"} faltan ${META - j.pos}`, zh: `最后冲刺！还差${META - j.pos}格` }, 2400); e.cortar(); }
     if (j.helado) { // 定身法: este turno no juega
       j.helado = false; e.gesto(j.id, "triste"); await avisar(id, { sello: "定", tono: "hechizo", es: j.cpu ? `${HEROES[j.color].el[0].toUpperCase()}${HEROES[j.color].el.slice(1)} está hechizado y pierde el turno` : `${s.modo === "varios" ? `${j.nombre}, el` : "El"} hechizo te deja sin turno`, zh: j.cpu ? `${HEROES[j.color].zh}被定住，停一回合` : "你被定住，停一回合" }, 1700);
@@ -389,6 +390,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     s.pregunta = null; s.mono = null; s.celebra = true; pintar();
     if (ganaHumano) { sonido.current.playWin?.(); speak("¡Enhorabuena! Has llegado al Paraíso del Oeste.", 0.95); } else { sonido.current.playLose?.(); speak(`¡${HEROES[g.color].el} llega primero! Otra vez será.`, 0.95); }
     setTimeout(() => sonido.current.voz(g.color, "gana"), 900); await escena.current.celebrar(g.id); sigue(id);
+    await cine(id, "cima", { alGolpe: (k) => { sonido.current.dado(k ? "sube" : "punto", 3); navigator.vibrate?.(40); } });
+    await cine(id, `gana-${QUIEN[g.color]}`, { alGolpe: (k) => { k === 1 ? sonido.current.dado("choca", 1) : sonido.current.voz(g.color, k ? "gana" : "elige"); navigator.vibrate?.(k ? 60 : 20); } });
     const repaso = [], pergaminos = [];
     for (const j of humanos) { for (const r of j.repaso) if (!repaso.some((x) => x.es === r.es)) repaso.push(r); for (const r of j.pergaminos) if (!pergaminos.some((x) => x.es === r.es)) pergaminos.push(r); }
     s.final = { ganador: g, ganaHumano, contra: s.modo === "mono", aciertos, fallos, xp, nuevoRecord, subeNivel: premio?.levelUp, repaso, pergaminos, mejor: Math.max(...humanos.map((j) => j.mejor)), faltaron: META - Math.max(...humanos.map((j) => j.pos)) };
@@ -400,7 +403,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const jugadores = (config.modo === "mono" ? [{ nombre: "Tú", color: config.heroe }, { nombre: HEROES[otroHeroe(config.heroe)].nombre, color: otroHeroe(config.heroe), cpu: true }] : FICHAS.slice(0, config.cuantos).map((f, i) => ({ nombre: config.nombres[i] || `Jugador ${i + 1}`, color: f.color })))
       .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, helado: false, doble: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, pistas: 1, hechas: 0, vuelven: [], repaso: [], pergaminos: [] }));
     e.arena(false); e.ponerNoche?.(0);
-    st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) }; if (soundEnabled) prepararFrases(jugadores.map((j) => j.color)); setTimeout(prepararCines, 2500);
+    st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) }; if (soundEnabled) prepararFrases(jugadores.map((j) => j.color)); setTimeout(() => prepararCines(), 2500);
     e.gira = 0; e.limpiarPergaminos?.(); e.ponerFichas(jugadores); e.general(); pintar();
     try {
       e.bajada();

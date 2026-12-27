@@ -370,3 +370,5 @@
   .vj-cine__premio { top: 8%; }
 }
 @media (orientation: landscape) and (max-height: 520px) { .vj-cine__premio { left: 76%; top: 26%; width: 40%; } .vj-cine__premio b { width: 84px; height: 84px; font-size: 40px; } }
+/* v58 · Estadio vivo del reto */
+.vj-duelo__arena { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; opacity: 0; transition: opacity .3s; } .vj-duelo__arena.es-lista { opacity: 1; }
