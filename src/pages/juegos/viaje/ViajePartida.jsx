@@ -8,7 +8,7 @@ import { addXp } from "../../../lib/gamification.js";
 import { barajar, leerNumero, guardarNumero, sinAcentos, tieneChino } from "../jbComun.jsx";
 import { MarcoPartida, BotonMarco, Dato, HojaPartida } from "../tablero/MarcoPartida.jsx";
 import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
-import { Cielo } from "./Cielo.jsx";
+import { Cielo, Subiendo } from "./Cielo.jsx";
 import { montanaLista, tomarMontana } from "./escenario.js";
 import { useMusica } from "./musica.js";
 import { FICHAS, HEROES, QUIEN, imagen, otroHeroe } from "./personajes.js";
@@ -471,7 +471,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       <div className={`vj-zona${lista ? " es-lista" : ""}${mirando ? " es-mirando" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
         <Cielo ref={cielo} />
         {s?.duelo && <DueloEscena d={s.duelo} plana={plana} />}
-        {!lista && <div className="vj-espera"><img src="./juegos/viaje/portada-movil.webp" alt="" /><p>Subiendo al valle… <span>正在进山……</span></p></div>}
+        {!lista && <Subiendo />}
         <div className="vj-escena" {...escenaToques}>
           {plana && s && <Plano e={e} turno={s.turno} />}
           <div className="vj-lienzos" ref={lienzo} hidden={plana} />
