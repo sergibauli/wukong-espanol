@@ -11,7 +11,7 @@
 }
 @media (orientation: landscape) and (max-height: 520px) { .vj-frente.vj-frente .vj-duelo__lado { height: 46%; bottom: 31%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { height: 60%; bottom: 7%; } }
 /* La roca que pisan: la meseta de su escenario (scratch/plat.py), y la misma helada para el rival */
-.vj-frente.vj-frente .vj-duelo__risco { width: 104%; bottom: -5.5%; aspect-ratio: 530 / 205; border-radius: 0; opacity: 1; background: url(../../public/juegos/viaje/roca-hielo.webp) center / 100% 100% no-repeat; } .vj-frente.vj-frente .es-izq .vj-duelo__risco { width: 104%; bottom: -10%; background-image: url(../../public/juegos/viaje/roca-fuego.webp); }
+.vj-frente.vj-frente .vj-duelo__risco { width: 112%; bottom: -26%; aspect-ratio: 900 / 434; border-radius: 0; opacity: 1; background: url(../../public/juegos/viaje/roca-hielo.webp) center / 100% 100% no-repeat; } .vj-frente.vj-frente .es-izq .vj-duelo__risco { width: 112%; bottom: -30%; background-image: url(../../public/juegos/viaje/roca-fuego.webp); }
 .vj-frente .vj-duelo__risco::before { left: 24%; top: 6%; width: 52%; height: 34%; }
 @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado { bottom: 53%; } .vj-frente.vj-frente .vj-duelo__lado.es-izq { bottom: 11%; } }
 .es-duelo .vj-dado { border-radius: 50%; } .vj-frente.vj-frente .vj-duelo__lado.es-espera { filter: brightness(.82) saturate(.92); }

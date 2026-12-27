@@ -43,8 +43,8 @@ void main(){
     float q = 1. - pow(1. - golpe, 3.2), fin = 1. - golpe, n = vn(u * 4. + golpe * 3.) * .6 + vn(u * 11. + golpe * 5. + 3.) * .4, abierto = smoothstep(.0, .28, golpe);
     vec2 rumbo = p / max(r, .001); float roto = (vn(rumbo * 2.6 + 5.) - .5) * .24 + (vn(rumbo * 8. + golpe * 2.) - .5) * .11 + (vn(rumbo * 24.) - .5) * .035, gana = smoothstep(.25, .7, vn(rumbo * 3.4 + golpe * 1.5 + 8.)); // el frente se rompe: ni círculo ni línea entera
     float R = q * .82 * (1. + roto), d = r - R; // onda principal: filo blanco y estela ardiente por dentro
-    float filo = (smoothstep(.012, .0, abs(d)) + .35 * smoothstep(.006, .0, abs(d + .035))) * fin * (.35 + .65 * abierto) * gana, cola = smoothstep(-.34 * q - .02, .0, d) * step(d, 0.) * (.1 + 1.1 * n * n) * fin * fin * abierto; c += vec3(1., .96, .82) * filo * 1.5 + fuego(.25 + .6 * smoothstep(-.3, 0., d)) * cola * 1.25; al += (filo + cola) * .55;
-    float R2 = (1. - pow(1. - lim1(golpe * 1.25 - .12), 2.4)) * .56 * (1. - roto * 1.4); c += vec3(1., .30, .22) * smoothstep(.016, .0, abs(r - R2)) * fin * (1. - gana * .8) * step(.12, golpe) * 1.4; // segunda onda, roja
+    float filo = (exp(-abs(d) * 34.) * .55) * fin * (.35 + .65 * abierto) * gana, cola = smoothstep(-.34 * q - .02, .0, d) * step(d, 0.) * (.1 + 1.1 * n * n) * fin * fin * abierto; c += vec3(1., .96, .82) * filo * 1.5 + fuego(.25 + .6 * smoothstep(-.3, 0., d)) * cola * 1.25; al += (filo + cola) * .55;
+    float R2 = (1. - pow(1. - lim1(golpe * 1.25 - .12), 2.4)) * .56 * (1. - roto * 1.4); c += vec3(1., .30, .22) * exp(-abs(r - R2) * 40.) * .6 * fin * (1. - gana * .8) * step(.12, golpe) * 1.4; // segunda onda, roja
     for (float k = 0.; k < 2.; k++) { float N = 30. + k * 26., i = floor((a / 6.2832 + .5) * N), h = az(vec2(i, 11. + k)), f = fract((a / 6.2832 + .5) * N) - .5, L = q * (.35 + .62 * h); c += fuego(.95 - golpe * .6) * smoothstep(.5, .0, abs(f) * (1.2 + r * 3.)) * smoothstep(L, L * .72, r) * smoothstep(L * .25, L * .8, r) * step(.42, h) * pow(fin, 1.6) * 1.15 * abierto; }
     float des = pow(fin, 5.); c += vec3(1., .93, .74) * (exp(-r * 7.) * 1.5 + exp(-abs(p.y) * 46.) * exp(-abs(p.x) * 2.2) * 1.6 + exp(-abs(p.x) * 60.) * exp(-abs(p.y) * 4.) * .8) * des; al += des * exp(-r * 3.) * .8;
     c *= fuerza;
@@ -82,6 +82,9 @@ vec3 capa(vec2 p, float N, float g, float vel){ float a = atan(p.x, p.y) / 6.283
   float n = vn(p * 9. - vec2(0., t * 6.) + N), f = t * vel + h, q = fract(f), b = fract(f + .5); vec2 u = vec2(.5 + (x - .5) * .92 + (n - .5) * .16, .20 + k * .62); return mix(texture2D(mapa, u - vec2(0., .22 * (q - .5))).rgb, texture2D(mapa, u - vec2(0., .22 * (b - .5))).rgb, abs(q * 2. - 1.)) * smoothstep(-.1, .06, k) * smoothstep(1.15, .35, k + n * .45); }
 void main(){ vec2 p = (v - .5) * 2.; p.y -= (.10 + .16 * abre) * length(p); p += (vec2(vn(p * 3. + t * 2.), vn(p * 3. + 9. - t * 2.)) - .5) * .30 * length(p); vec3 c = max(capa(p, 5., .3, 3.6), capa(p * .94, 3., .8, 2.6)); c = max(c, capa(p * 1.2, 7., .1, 4.4)); c = pow(c, vec3(1.15, 1.25, 1.4)) * 1.7;
   gl_FragColor = vec4(c, min(1., max(c.r, c.b))) * op; }`;
+// La salpicadura del dado al caer (dado-salpica.webp, del dueño): dos instantes de brasas y dos de hielo, con el hueco del dado; se abre desde el suelo
+const SALPICA = /* glsl */ `uniform sampler2D mapa; uniform float q, azul; void main(){ float c = azul * 2.; vec2 p = clamp(v, .004, .996); float n = vn(vec2(v.x * 9., v.y * 9. - q * 3.)); p.x += (n - .5) * .03 * q;
+  vec3 a = texture2D(mapa, vec2((p.x + c) * .25, p.y)).rgb, b = texture2D(mapa, vec2((p.x + c + 1.) * .25, p.y)).rgb; float op = smoothstep(0., .06, q) * pow(1. - q, 1.3); a = mix(a, b, smoothstep(.12, .5, q)) * 1.7 * op; gl_FragColor = vec4(a, min(1., max(a.r, a.b)) * .7); }`;
 const M = 90;
 export class Tirada {
   constructor(m) {
@@ -96,6 +99,7 @@ export class Tirada {
     const mc = material(CABEZA, u({ mapa: null, t: 0, forma: 0, ruge: 0, tono: 0 })); mc.vertexShader = V_CABEZA; this.cabeza = pon(new PlaneGeometry(1, 1, 36, 36), mc, 7.2); lee("dragon-cabeza", (x) => { mc.uniforms.mapa.value = x; });
     this.corona = m.quieto ? null : pon(new PlaneGeometry(1, 1), helado(CORONA, u({ mapa: null, t: 0, op: 0, abre: 0 })), 8.6);
     // Chispas con peso: rayitas orientadas según hacia dónde van
+    this.salpica = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(SALPICA, u({ mapa: null, q: 0, azul: 0 })), 7.5); if (this.salpica) { this.salpica.visible = false; lee("dado-salpica", (x) => { this.u(this.salpica).mapa.value = x; }); }
     const geo = new BufferGeometry(), idx = [], uv = new Float32Array(M * 8); this.cp = new BufferAttribute(new Float32Array(M * 12), 3); this.cp.setUsage(DynamicDrawUsage); for (let i = 0; i < M; i++) { uv.set([0, 0, 1, 0, 0, 1, 1, 1], i * 8); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); } geo.setAttribute("position", this.cp); geo.setAttribute("uv", new BufferAttribute(uv, 2)); geo.setIndex(idx);
     this.chispas = pon(geo, helado("void main(){ vec2 p = v * 2. - 1.; float a = exp(-p.y * p.y * 5.) * smoothstep(1., .2, abs(p.x)); gl_FragColor = vec4(mix(vec3(1., .40, .08), vec3(1., .95, .75), v.x) * a * 1.5, a * .35); }", {}), 8); this.chispas.visible = false; this.l = Array.from({ length: M }, () => ({}));
     this.quieta();
@@ -106,7 +110,9 @@ export class Tirada {
   /** 1: el dragón rojo de quien reta; −1: el azul del rival; 0: el suyo, de jade. */
   colorear(k) { this.u(this.dragon).tono.value = Math.max(0, k); this.cine?.de(k < 0 ? 1 : 0); HIELO.value = k < 0 ? 1 : 0; }
   /** Sin tirada en marcha: solo queda el sello. */
-  quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.cine?.parar(); this.quemar(0); this.u(this.sello).onda.value = 0; }
+  quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.cine?.parar(); this.quemar(0); this.salpicar(0); this.u(this.sello).onda.value = 0; }
+  /** El golpe contra el suelo: brasas o hielo que saltan. `q` 0–1. */
+  salpicar(q, k = 1) { const o = this.salpica; if (!o) return; o.visible = q > 0 && q < 1 && !!this.u(o).mapa.value; if (!o.visible) return; const w = 2.3 * k * (0.95 + 1.15 * (1 - (1 - q) ** 2.6)), h = w * 1.4; this.u(o).q.value = q; this.u(o).azul.value = HIELO.value; o.scale.set(w, h, 1); o.position.set(0, -0.55 + h * 0.214, -0.15); }
   sellar(op, abre, giro, t, onda = 0) { const s = this.u(this.sello); this.sello.visible = op > 0.01 && !this.sinSello; s.op.value = op; s.abre.value = abre; s.giro.value = giro; s.t.value = t; s.onda.value = onda; }
   energia(op, t) { this.columna.visible = op > 0.01 && !this.sinSello; const s = this.u(this.columna); s.op.value = op; s.t.value = t; }
   brillar(t, x, y, tam, { carga = 0, rayos = 0, golpe = 0, fuerza = 1 }) { const o = this.luz, s = this.u(o); o.visible = carga > 0.01 || rayos > 0.01 || (golpe > 0 && golpe < 1); o.position.set(x, y, -0.2); o.scale.setScalar(tam); s.t.value = t; s.carga.value = carga; s.rayos.value = rayos; s.golpe.value = golpe; s.fuerza.value = fuerza; }

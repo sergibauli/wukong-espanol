@@ -59,6 +59,7 @@ export function Versus({ a, b, paso = 2, solo, campo }) {
         );
       })}
       {vivos !== "no" && dibujos && <Vivos paso={paso} dibujos={dibujos} alListo={() => pon("si")} alFallar={() => pon("no")} />}
+      {vivos !== "no" && <div className={`vj-vs__prende es-p${Math.min(paso, 2)}`} aria-hidden="true">{[0, 1, 2, 3].map((n) => <i key={n} style={{ "--f": n }} />)}</div>}
       {paso > 1 && <><i className="vj-vs__golpe" /><div className="vj-vs__letras" aria-hidden="true">{vivos === "no" && <><i className="vj-vs__onda" /><i className="vj-vs__onda es-dos" /></>}<img src="./juegos/viaje/vs.webp" alt="" /></div></>}
     </div>
   );
