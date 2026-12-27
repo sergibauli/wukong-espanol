@@ -6,7 +6,8 @@ const { chromium } = require("playwright"), fs = require("fs"), E = process.env,
   const b = await chromium.launch({ args: X === "sinwebgl" ? ["--disable-gpu", "--disable-3d-apis"] : ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
   const p = await b.newPage({ reducedMotion: X === "quieto" ? "reduce" : "no-preference", viewport: { width: +W, height: +H }, deviceScaleFactor: +E.DPR || 1, hasTouch: true });
   p.on("pageerror", (e) => console.log("ERR", (e.stack || e.message).slice(0, 500)));
-  await p.addInitScript((sin) => { sessionStorage.dele_auth = "true"; sessionStorage.dele_expiry = String(Date.now() + 9e7); [window.SIN, window.LIGERO] = sin; }, [!!E.SIN_ENCIMA, !!E.LIGERO]);
+  if (E.LIGERO && E.LINEA) console.log(N, "LINEA necesita el fondo: no hago caso de LIGERO");
+  await p.addInitScript((sin) => { sessionStorage.dele_auth = "true"; sessionStorage.dele_expiry = String(Date.now() + 9e7); [window.SIN, window.LIGERO] = sin; }, [!!E.SIN_ENCIMA, !!E.LIGERO && !E.LINEA]);
   await p.clock.install();
   await p.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window); let l = new Map(), n = 1e9; window.requestAnimationFrame = (f) => { if (!window.LOTE) return raf((t) => { if (window.LOTE) window.requestAnimationFrame(f); else f(t); }); l.set(++n, f); return n; }; window.cancelAnimationFrame = (i) => { if (!l.delete(i)) caf(i); }; window.cuadro = () => { const q = l; l = new Map(); const t = performance.now(); for (const f of q.values()) f(t); }; }); // con el reloj parado, un solo fotograma por paso
   await p.route(/deepseek\.com|workers\.dev/, (r) => r.abort());
