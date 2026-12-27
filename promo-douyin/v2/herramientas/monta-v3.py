@@ -4,24 +4,25 @@
 # python3 monta-v3.py monta PELI REMATES VIAJE SONIDO SALIDA [kbps]   (REMATES y VIAJE, carpetas de render.cjs)
 import sys, os, subprocess as sp, glob
 C = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'capturas')
-F = 30; VIAJE = 1336  # fotogramas del Viaje: 24 compases menos un pulso
+F = 30; VIAJE = 1448  # fotogramas del Viaje: 26 compases menos un pulso
 # remates en el orden de remates.js: nombre, fotogramas, fotograma antiguo de cada uno
 r = lambda a, n: [a + i for i in range(n)]
-REM = [('avance', 56, r(309, 57)), ('mapa', 30, r(378, 30)), ('lago', 30, r(1026, 30)), ('guia', 30, r(1533, 30)),
-       ('dialogo', 30, [1869 + i * 4 // 15 for i in range(15)] + r(1997, 15)), ('sala', 30, r(2208, 30)), ('juegos', 36, r(4034, 36)),
+REM = [('avance', 56, r(309, 56)), ('mapa', 30, r(378, 30)), ('lago', 30, r(1026, 30)), ('guia', 30, r(1533, 30)),
+       ('dialogo', 30, [1869 + i * 4 // 15 for i in range(15)] + r(1997, 15)), ('sala', 30, r(2208, 30)), ('dicc', 30, r(3204, 13) + r(3330, 17)), ('juegos', 36, r(4034, 36)),
        ('ruleta', 27, r(4304, 13) + r(4373, 14)), ('gong', 27, r(5723, 27))]
 # montaje: ('p', desde, hasta) = película antigua en fotogramas · ('r', nombre) · ('v',)
 EDL = [('p', 0, 309), ('r', 'avance'), ('p', 365, 378), ('r', 'mapa'), ('p', 408, 1026), ('r', 'lago'), ('p', 1056, 1533), ('r', 'guia'), ('p', 1563, 1869), ('r', 'dialogo'),
-       ('p', 2012, 2208), ('r', 'sala'), ('p', 2238, 4034), ('r', 'juegos'), ('p', 4070, 4304), ('r', 'ruleta'), ('p', 4387, 4641), ('v',), ('r', 'gong'), ('p', 5750, 5850), ('p', 5906, 6363), ('p', 6391, 7078)]
+       ('p', 2012, 2208), ('r', 'sala'), ('p', 2238, 3204), ('r', 'dicc'), ('p', 3347, 4034), ('r', 'juegos'), ('p', 4070, 4304), ('r', 'ruleta'), ('p', 4387, 4641), ('v',), ('r', 'gong'), ('p', 5750, 5850), ('p', 5906, 6363), ('p', 6391, 7078)]
 def trozos():
     pos = 0; ini = {}; k = 0
-    for n, d, _ in REM: ini[n] = (round(k * F), d); k += {'avance': 1.875, 'juegos': 1.2, 'ruleta': .9, 'gong': .9}.get(n, 1.0)
+    for n, d, _ in REM: ini[n] = (round(k * F), d); k += {'avance': 56 / F, 'juegos': 1.2, 'ruleta': .9, 'gong': .9}.get(n, 1.0)
     for e in EDL:
         n = e[2] - e[1] if e[0] == 'p' else VIAJE if e[0] == 'v' else ini[e[1]][1]; yield e, pos, n, ini.get(e[1]) if e[0] == 'r' else None; pos += n
 if __name__ == '__main__':
     q = sys.argv[1]
     if q == 'fondos':
         for n, _, fs in REM:
+            if sys.argv[3:] and n not in sys.argv[3:]: continue
             d = f'{C}/pel-{n}'; os.makedirs(d, exist_ok=True); [os.remove(x) for x in glob.glob(d + '/*.jpg')]; a = min(fs); b = max(fs); u = sorted(set(fs)); t = f'{d}/x'; os.makedirs(t, exist_ok=True)
             sel = '+'.join(f'eq(n,{x - a})' for x in u); sp.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{(a - .4) / F:.4f}', '-i', sys.argv[2], '-t', str((b - a + 2) / F), '-vf', f"select='{sel}'", '-vsync', '0', '-q:v', '1', '-start_number', '0', t + '/%04d.jpg'], check=True)
             for i, x in enumerate(fs): os.link(f'{t}/{u.index(x):04d}.jpg', f'{d}/f_{i:03d}.jpg')
