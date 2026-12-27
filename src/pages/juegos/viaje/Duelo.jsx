@@ -50,7 +50,7 @@ export function DueloFrente({ d }) {
       {fase === "cartel" && <Versus a={d.a} b={d.b} solo />}
       {fase === "empate" && <><span className="vj-duelo__vs" key={fase + d.ronda} translate="no" aria-hidden="true"><b>平</b></span><i className="vj-duelo__golpe" key={`g${fase}${d.ronda}`} /></>}
       {fase === "fin" && <i className="vj-duelo__golpe" />}
-      {lema && <p className={`vj-duelo__lema es-turno${d.turno ?? ""}`} key={lema[0]}><b>{lema[0]}</b><span lang="zh-CN">{lema[1]}</span></p>}
+      {lema && <p className={`vj-duelo__lema es-turno${d.turno ?? ""}`} key={lema[0]}><b>{lema[0].replace(/ \+3$/, "")}{/\+3$/.test(lema[0]) && <em> +3</em>}</b><i aria-hidden="true" /><span lang="zh-CN">{lema[1]}</span></p>}
       {fase !== "cartel" && [d.a, d.b].map((j, i) => <p key={i} className={`vj-duelo__nombre es-${i ? "der" : "izq"}`} style={{ "--aura": LADO[i] }}><b>{j.nombre}</b><span>{HEROES[j.color].mote}</span></p>)}
       {[0, 1].map((i) => d.val[i] && <p key={`v${i}${d.ronda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "fin" ? (d.val[i] > d.val[1 - i] ? " es-gana" : " es-pierde") : ""}`}><b>{d.val[i]}</b><span>{NUMERO[d.val[i]]}</span></p>)}
     </div>

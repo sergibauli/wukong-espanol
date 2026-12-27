@@ -1,5 +1,5 @@
 // v60 · El VS del reto: dragón rojo contra dragón azul. Va sobre el choque de los dos dragones (Cinematica.jsx, `paso` sigue al vídeo); en apaisado,
-// o si no hay vídeo, trae su propio campo: las dos mitades de campo.webp que chocan en el centro.
+// o si no hay vídeo, trae su propio campo: los escenarios campo-rojo y campo-azul que chocan en el centro.
 import * as React from "react";
 import { HEROES, QUIEN } from "./personajes.js";
 
