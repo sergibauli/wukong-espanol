@@ -1,4 +1,4 @@
-// Página del Viaje: mismo motor que cine.js, con su propia lista de escenas (viaje60.js y viaje60-duelo.js) y su propio reloj.
+// Página del Viaje: mismo motor que cine.js, con su propia lista de escenas (viaje60.js y viaje60-fin.js) y su propio reloj.
 import * as M from "./motor.js"; import { MUNDOS } from "./mundos.js";
 const P = new URLSearchParams(location.search), lista = (P.get("lista") || "viaje60.js").split(","), ESCENAS = []; for (const l of lista) ESCENAS.push(...(await import("./" + l)).ESCENAS); ESCENAS.sort((a, b) => a.ini - b.ini);
 { let s = "，。！？·¡¿ÁÉÍÓÚÑáéíóúñü¥0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"; for (const l of lista) s += await (await fetch("./" + l)).text(); s = [...new Set(s)].join(""); await Promise.all([["400", M.HY], ["400", M.MS], ["900", M.NT], ["900", M.CZ]].map(([p, f]) => document.fonts.load(`${p} 40px ${f}`, s))); }
