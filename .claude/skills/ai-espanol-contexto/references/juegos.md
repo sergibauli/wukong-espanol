@@ -108,3 +108,11 @@ Retirado a petición del dueño. `#/juegos/dragon-jade` lleva al centro de juego
 - Una `url()` dentro de una variable CSS debe ser completa (`enCss` en `MemoryPage.jsx`): con ruta relativa se ve en desarrollo y se rompe al compilar. Pruébalo con `vite preview`.
 - Fichas (`fichas.js`): una baraja por mundo, con el color de `BARAJAS` (en `disposicion.js`) y su templo en capas con paralaje dentro del reverso; la cara guarda el papel una vez por idioma y la palabra se escribe con `uRev`. El reverso se libera con 6 s de espera: si el motor lo está compilando (`compileAsync`), borrarlo antes deja la mesa sin arrancar.
 - Rótulos 2D (`Rotulos.jsx`): título del nivel al repartir, racha a brochazos (好·妙·绝·神·牛·无敌) y pergamino final.
+
+## Viaje · duelo v75–v77
+- **Mitades**: cada luchador, su dado y sus poderes se quedan en su mitad de la diagonal. El sitio del dado lo da `sitioDuelo` (montana.js; uno para vertical y otro para horizontal). La frontera no se mueve: el terreno ganado se quitó a petición del dueño.
+- **Tirada**: el dado va en las manos (`manos.js` conecta `Cuerpo.jsx` con `montana.js`) y se lanza con `arrojar`; nada de bola de energía. Vuela en el lienzo `.vj-dado-encima`, por delante de los personajes. La cifra se lee en el dado, con los puntos encendidos: sin número en pantalla.
+- **Un solo ataque por ronda**: quien gana ataca y el otro hace `cubre`/`encaja`. Con bastón o rayo (`rompe="cielo"` en `Ataque.jsx`) la bola sube y se apaga antes de que caiga el poder.
+- **Llama del dado** (`aliento.js`): `larga` negativa = llama corta, solo para el lanzamiento a mano. La caja (`VERT`) no puede encoger con ella: el fuego se corta en cuadrado.
+- **Dragón de la torre**: `cine.js` lo recorta; ruge con `bramido` (`voces.js`).
+- El atajo de pruebas que fija el dado se salta el lanzamiento y deja la bola dibujada en las manos: para juzgar la tirada, juega una de verdad.

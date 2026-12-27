@@ -4,11 +4,11 @@ import { Mesh, PlaneGeometry, TextureLoader, Vector2, Vector3, Vector4 } from "t
 import { BANA, CINE, UNIFORMES } from "./aliento.js";
 import { VIVO, esAlta } from "./mundos.js";
 export { CINE };
-/** De cada recorte: proporción, boca, ojo, cabeza (centro y radio, en anchos) y base del cuello. */
-const ASOMA = [{ as: 779 / 621, boca: [0.803, 0.62], ojo: [0.766, 0.427], cab: [0.724, 0.445, 0.224] }, { as: 717 / 520, boca: [0.157, 0.835], ojo: [0.26, 0.545], cab: [0.286, 0.6, 0.243] }];
+/** De cada recorte: proporción, ancho en pantalla apaisada (en altos), boca, ojo, cabeza (centro y radio, en anchos) y base del cuello. */
+const ASOMA = [{ as: 0.974, ancho: 0.828, boca: [0.803, 0.481], ojo: [0.766, 0.331], cab: [0.724, 0.345, 0.224] }, { as: 0.896, ancho: 0.91, boca: [0.195, 0.53], ojo: [0.273, 0.36], cab: [0.286, 0.39, 0.243] }];
 /** Dónde asoma en una pantalla de W×H (con la y hacia abajo) y dónde flota el dado. `z`: lo que se acerca; `falta`: 1, escondido tras la torre; 0, fuera del todo. */
 export function encuadre(W, H, k, z = 1, falta = 0) {
-  const m = ASOMA[k], alta = esAlta(W, H), as = W / H, w = alta ? 1.12 : Math.min(0.5, (0.66 * m.as) / as), h = (w * as) / m.as, x = (alta ? (k ? 0.09 : -0.21) : k ? 1.05 - w : -0.05) + falta * (k ? 0.3 : -0.3), y = (alta ? 0.118 : 0.035) + falta * 0.1, dado = alta ? (k ? [0.43, 0.7] : [0.57, 0.72]) : k ? [0.42, 0.77] : [0.58, 0.77];
+  const m = ASOMA[k], alta = esAlta(W, H), as = W / H, w = alta ? 1.12 : Math.min(0.5, m.ancho / as), h = (w * as) / m.as, x = (alta ? (k ? 0.09 : -0.21) : k ? 1.05 - w : -0.05) + falta * (k ? 0.3 : -0.3), y = (alta ? 0.118 : 0.035) + falta * 0.1, dado = alta ? (k ? [0.43, 0.7] : [0.57, 0.72]) : k ? [0.42, 0.77] : [0.58, 0.77];
   const [cx, cy] = dado, a = ([p, q, r]) => [cx + (x + p * w - cx) * z, cy + (y + q * h - cy) * z, ...(r ? [r * w * z] : [])], [X, Y] = a([0, 0]); return { x: X, y: Y, w: w * z, h: h * z, alta, boca: a(m.boca), ojo: a(m.ojo), cab: a(m.cab), dado, dadoX: cx, dadoY: cy };
 }
 const FRAG = /* glsl */ `uniform vec2 res; uniform sampler2D mapa; uniform float t, k, forma, op, brio; uniform vec4 caja; uniform vec3 cab, gesto; uniform vec2 boca, ojo; ${UNIFORMES} ${BANA} ${VIVO}
@@ -20,7 +20,7 @@ void main(){
   float n1 = vn(p * vec2(as, 1.) * 7. + vec2(t * .25, t * .4)), n2 = vn(p * vec2(as, 1.) * 19. + vec2(-t * .4, t * .9)), humo = n1 * .65 + n2 * .35;
   float al = alfaVivo * smoothstep(0., .22, forma * 1.5 - (1. - smoothstep(0., 1., 1. - l.y)) * .55 - humo * .45 + .02); // nace del humo, de la cabeza a la base
   c *= mix(1., .70, gesto.x) * (1. - .30 * gesto.y); c += (c * 1.1 + .04) * tono * (ba.x * .4 + ba.y * .5); c = min(c, 1.3) / (1. + .18 * smoothstep(.6, 1.3, max(c.r, max(c.g, c.b)))); c = min(c, 1.); c = mix(c, c * c * (3. - 2. * c), .16);
-  vec2 b = (l - mix(vec2(.40, .92), vec2(.80, .90), k)) * vec2(1., .9); float nube = smoothstep(.55, .05, length(b) + (humo - .5) * .5) * forma * .9; // el humo del que sale el cuello
+  vec2 b = (l - mix(vec2(.40, .74), vec2(.62, .74), k)) * vec2(1., .9); float nube = smoothstep(.55, .05, length(b) + (humo - .5) * .5) * forma * .9; // el humo del que sale el cuello
   vec3 cn = mix(vec3(.13, .035, .03), vec3(.05, .10, .24), k) + tono * (.10 + .5 * brio + .55 * gesto.y) * smoothstep(.45, .8, n1) + tono * .10 * n2;
   vec3 col = c * al; float tapa = al; col += cn * nube * .55 * (1. - al); // solo luz: el humo oscuro se veía como una mancha
   vec2 e = (p - cab.xy) * vec2(as, 1.); float R = cab.z * as; col += tono * (1. - tapa) * forma * (exp(-dot(e, e) / (R * R * 3.)) * (.10 + .22 * gesto.y + .12 * gesto.x) + ba.x * .34 + ba.y * .30 + exp(-dot(d, d) * 26.) * aSale * (1. - aCorta) * .35); // su luz baña la torre

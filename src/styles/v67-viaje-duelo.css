@@ -147,4 +147,4 @@
 @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-izq { left: 33%; } }
 /* Yumimi no crece ni se corre de sitio entre su tirada y la del otro: pisaba el dado */
 @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-izq, .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-tira { left: 27%; scale: .86; } }
-.vj-poder.es-hielo.es-escudo { left: 48%; }
+.vj-poder.es-hielo.es-escudo { left: 42%; } .vj-poder.es-fuego.es-escudo { left: 53%; }
