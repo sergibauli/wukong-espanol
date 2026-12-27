@@ -275,11 +275,11 @@ const GUIONES = {
   },
   /** El choque: carga la bola, la sostiene mientras late y crece, y la suelta justo antes del golpe (CHOQUE, en Ataque.jsx, 2,3 s). */
   ataca(t, q, m) {
-    if (m.ocho) return vuela(t, q, m, [0, 0.24, 0.62, 1.12, 1.72, 1.9, 2.18, 9]);
+    if (m.ocho) return vuela(t, q, m, [0, 0.24, 0.6, 1.05, 1.6, 1.78, 2.08, 9]);
     const c = suave(t / 1.9), late = Math.sin(t * TAU * (1.5 + 1.1 * c)), al = suave((t - 0.6) / 0.25) * (t < 1.92 ? 1 : 0);
     q.hy -= pista(t, 0, 0, 0.18, 0.045, 0.4, 0.01, 0.75, 0.02, 1.86, 0.045, 1.98, -0.02, 2.3, 0.02) + 0.006 * al * late; q.hx += pista(t, 0, 0, 0.2, 0.03, 0.8, 0.035, 1.86, 0.075, 2, -0.09, 2.3, -0.06); q.to += pista(t, 0, 0, 0.2, 0.05, 0.8, -0.04, 1.86, -0.13, 2, 0.18, 2.3, 0.12) + 0.014 * al * late; q.ce += pista(t, 0, 0, 0.8, 0.02, 1.86, 0.08, 2.02, -0.1);
     q.sq += pista(t, 0, 0, 0.16, 0.08, 0.34, -0.03, 0.7, 0, 1.86, 0.05, 1.97, -0.09, 2.15, 0.03); q.aa += 0.03 * al * late + pista(t, 1.86, 0, 1.94, 0.14, 2.03, -0.12, 2.25, 0); q.as += pista(t, 1.9, 0, 2.02, 0.17, 2.3, 0.05); q.ab += 0.03 * al * late; q.tiembla = pista(t, 0.3, 0, 1.8, 1.15, 1.98, 0.3); q.ojo = Math.max(q.ojo, pista(t, 0.6, 0, 0.9, 0.22, 1.85, 0.34, 1.98, 0)); q.abre += pista(t, 0.6, 0, 1.8, 0.3, 2, 0.6);
-    q.bola = pista(t, 0.05, 0, 0.3, 0.6, 0.7, 0.9, 1.8, 1); if (t > 2) q.bola = 0; q.crece = 0.05 * late * (0.5 + 0.5 * c) + 0.24 * c; q.viento += 0.35 + 0.9 * c; q.fulgor += 0.3 + 0.7 * c + 0.18 * late * al; m.dispara(t, 2); m.cae(t, 0.2, 0.3); return t < 0.28 ? "a2" : t < 0.68 ? "a3" : t < 1.9 ? "a4" : t < 2.01 ? "a5" : "a6";
+    q.bola = pista(t, 0.05, 0, 0.3, 0.6, 0.7, 0.9, 1.8, 1); if (t > 1.92) q.bola = 0; q.crece = 0.05 * late * (0.5 + 0.5 * c) + 0.24 * c; q.viento += 0.35 + 0.9 * c; q.fulgor += 0.3 + 0.7 * c + 0.18 * late * al; m.dispara(t, 1.92); m.cae(t, 0.2, 0.3); return t < 0.28 ? "a2" : t < 0.68 ? "a3" : t < 1.9 ? "a4" : t < 2.01 ? "a5" : "a6";
   },
   /** Su golpe llega: último empujón, y luego se yergue orgulloso. */
   remata(t, q, m) {
@@ -291,7 +291,20 @@ const GUIONES = {
   herido(t, q, m) {
     const X = Math.max(0, m.hueco); q.x = t < 0.34 ? X * 0.72 * (t / 0.34) ** 0.8 : pista(t, 0.34, X * 0.72, 0.72, X, 1.05, X, 1.6, 0); q.y = salto(t, 0, 0.34, 0.15); q.flash = t < 0.09 ? 1 : golpe(t, 0.09, 0.12); q.derrapa = t < 0.75 ? 1 : 0; q.tinte += pista(t, 0, 1, 0.2, 1, 1.1, 0);
     q.to += pista(t, 0, -0.42, 0.2, -0.36, 0.36, 0.05, 0.5, 0.2, 0.8, 0.13, 1.15, 0.1, 1.5, 0); q.ce += pista(t, 0, 0.4, 0.14, 0.3, 0.35, -0.16, 0.55, 0.16, 0.9, 0.05); q.sq += pista(t, 0, 0.06, 0.08, -0.08, 0.32, -0.02, 0.36, 0.17, 0.5, 0.06, 0.8, 0); q.aa += pista(t, 0, -0.6, 0.25, -0.5, 0.45, 0.1, 0.8, 0); q.ab += pista(t, 0, 0.6, 0.25, 0.5, 0.45, 0, 0.8, 0); q.hy -= pista(t, 0.34, 0, 0.42, 0.045, 0.9, 0.02, 1.2, 0);
-    q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.62, 1, 0.74, 0.3, 1.2, 0)); if (t > 0.78 && t < 1.12) { q.cx += 0.02 * Math.sin((t - 0.78) * TAU * 5.5); q.ojo = 1; } q.viento += pista(t, 0, 1.6, 0.5, 0); q.gris = pista(t, 0, 0, 0.3, 0.2, 1.4, 0); m.cae(t, 0.34, 1); if (t > 0.36 && t < 0.66) m.reguero(); return t > 1.35 ? "a1" : m.listos.golpe ? "golpe" : "triste";
+    q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.62, 1, 0.74, 0.3, 1.2, 0)); if (t > 0.78 && t < 1.12) { q.cx += 0.02 * Math.sin((t - 0.78) * TAU * 5.5); q.ojo = 1; } q.sq += pista(t, 1.35, 0, 1.5, 0.06, 1.72, -0.01, 1.9, 0.045, 2.1, 0); q.viento += pista(t, 0, 1.6, 0.5, 0); q.gris = pista(t, 0, 0, 0.3, 0.2, 1.4, 0); m.cae(t, 0.34, 1); if (t > 0.36 && t < 0.66) m.reguero(); return t > 1.35 ? "a1" : m.listos.golpe ? "golpe" : "triste";
+  },
+  /** El rayo lo recorre: parpadea en blanco y tiembla entero antes de rehacerse. */
+  electro(t, q, m) { const r = GUIONES.herido(t, q, m), v = 1 - suave((t - 0.3) / 0.5); q.x *= 0.45; if (t < 0.36) q.flash = t % 0.11 < 0.05 ? 1 : 0.08; q.tiembla = 3.4 * v; q.aa += 0.2 * v * Math.sin(t * 71); q.ab -= 0.2 * v * Math.sin(t * 63); return t < 1.35 ? r : "a1"; },
+  /** El vendaval: aguanta, se lo lleva en círculos cada vez más deprisa, lo suelta y cae mareado. */
+  soplado(t, q, m) {
+    const s = clava((t - 0.28) / 1.22), giro = TAU * (0.6 * s + 2.1 * s * s), fuera = suave(s * 4) * (1 - suave((t - 1.42) / 0.16)); q.y = t < 1.4 ? 0.3 * suave((t - 0.26) / 0.5) + 0.03 * Math.sin(giro * 2) * fuera : 0.3 * (1 - clava((t - 1.4) / 0.2) ** 2);
+    q.x = 0.17 * Math.sin(giro) * fuera; q.giro = 0.3 * Math.sin(giro + 0.9) * fuera; q.to += pista(t, 0, 0, 0.18, 0.16, 0.34, -0.2, 1.4, -0.12, 1.6, 0.1, 2, 0); q.sq += pista(t, 0.08, 0, 0.22, 0.1, 0.34, -0.09, 1.55, -0.05, 1.62, 0.165, 1.82, 0.03, 2, 0); q.ce += 0.16 * Math.sin(giro - 1) * fuera + (t > 1.62 ? 0.13 * Math.sin((t - 1.62) * 13) * Math.exp(-(t - 1.62) * 2) : 0);
+    q.aa += -0.35 * fuera + 0.12 * Math.sin(t * 23) * fuera; q.ab += 0.4 * fuera + 0.12 * Math.sin(t * 19) * fuera; q.viento += 2.1 * fuera; q.ojo = Math.max(q.ojo, t > 0.2 && t < 1.95 ? 1 : 0); m.cae(t, 1.6, 1.6); return t < 0.24 || t > 1.98 ? "a1" : m.listos.golpe ? "golpe" : "triste";
+  },
+  /** Renace: un solo salto, enorme, suspendido en las alas del fénix, y cae plantado. */
+  renace(t, q, m) {
+    const h = 0.36 * clava((m.techo - 1.36) / 0.36, 0.25, 1); q.y = t < 1.3 ? h * suave((t - 0.12) / 0.34) + 0.015 * Math.sin((t - 0.4) * 7) * suave((t - 0.4) * 4) : h * (1 - clava((t - 1.3) / 0.24) ** 2); q.sq += pista(t, 0, 0.13, 0.1, 0.15, 0.2, -0.12, 0.6, -0.01, 1.5, -0.04, 1.57, 0.165, 1.8, 0.02, 2, 0); q.to += pista(t, 0, 0.1, 0.25, -0.08, 1.4, -0.03, 1.56, 0.08, 1.9, 0);
+    q.aa += -0.2 * suave(t * 4) + 0.08 * Math.sin(t * 9); q.ab += 0.2 * suave(t * 4); q.abre += 0.45; q.fulgor += pista(t, 0, 0.4, 0.4, 1.3, 1.3, 1, 2, 0.2); q.viento += pista(t, 0, 0.4, 0.3, 1.6, 1.5, 0.8, 1.9, 0); m.cae(t, 1.54, 1.8); return t < 1.62 ? "triunfo" : m.brazos ? "a8" : "a1";
   },
   /** Última vida: el golpe lo empuja hacia atrás con estela y polvo, rebota en la roca y ahí se queda, sentado y vencido. */
   ko(t, q, m) {
@@ -331,7 +344,8 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   };
   // Los dibujos, de uno en uno y empezando por los que se ven primero
   const cola = POSES.map((p) => `${quien}-${p}`).filter((n) => DIBUJOS[n]); cola.forEach((n) => { cargar(n).catch(() => {}); });
-  const deLuz = (cual, pon) => bola(quien, cual).then((c) => { if (muerto || gl.isContextLost()) return; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); pon(t); }).catch(() => {});
+  const fotos = [];
+  const deLuz = (cual, pon) => bola(quien, cual).then((c) => { if (muerto || gl.isContextLost()) return; fotos[cual ? 1 : 0] = c; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); pon(t); }).catch(() => {});
   let tb = null, tk = null; deLuz(undefined, (t) => { tb = t; }); if (OCHO(quien)) deLuz(9, (t) => { tk = t; });
   const listo = (async () => { for (const n of cola) { try { const f = await preparar(n); if (muerto || gl.isContextLost()) return; listos[n.split("-")[1]] = subir(f); } catch { /* se queda con el que haya */ } await new Promise((r) => setTimeout(r)); } })();
 
@@ -345,7 +359,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     cae(t, en, f = 1) { if (t >= en && t - m.dt < en) m.polvo(Math.round(3 + 4 * f), f); },
     polvo(n, f = 1) { for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; motas.push({ x: val.x + s * (0.1 + azar() * 0.12), y: 0.015, vx: s * (0.35 + azar() * 0.6) * f, vy: 0.12 + azar() * 0.25, r: 0.04 + azar() * 0.045, t: 0, d: 0.45 + azar() * 0.3 }); } },
     /** Suelta la bola hacia el rival, una vez, al pasar por `en`. */
-    dispara(t, en) { if (t >= en && t - m.dt < en && ultima) { tiro = { t: 0, x: ultima[0], y: ultima[1], r: ultima[2], g: val.giro }; m.polvo(4, 0.7); } },
+    dispara(t, en) { if (t >= en && t - m.dt < en && ultima) { tiro = { t: 0, x: ultima[0], y: ultima[1], r: ultima[2], g: val.giro, mudo: guion === "ataca" && !!m.alSoltar?.({ x: ultima[0], y: ultima[1], r: ultima[2], foto: fotos[1] || fotos[0], cola: fotos[1] && COMETA[quien] }) }; m.polvo(4, 0.7); } }, // en el choque, el vuelo lo pinta Ataque.jsx, que llega hasta el rival
     reguero() { ruido += m.dt; if (ruido > 0.035) { ruido = 0; motas.push({ x: val.x - 0.05 + azar() * 0.12, y: 0.015, vx: -0.3 - azar() * 0.4, vy: 0.15 + azar() * 0.25, r: 0.035 + azar() * 0.05, t: 0, d: 0.5 + azar() * 0.25 }); } },
     /** `estado` nuevo (o la misma tanda de golpe otra vez). */
     pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; m.quiere = GUIONES[estado] ? estado : "normal"; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko"; m.xCaido = val.x; } m.trae = act?.nombre; guion = e; m.t = 0; m.tl = null; },
@@ -461,8 +475,8 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     if (tiro) {
       tiro.t += dt; const s = tiro.t / 0.4; if (s >= 1) { tiro = null; return; } const sube = lado ? -0.36 : 0.36, L = LIENZO[lado].delante + orilla, rumbo = Math.PI - Math.atan(sube), en = (z) => { z = clava(z); const l = (L - 0.2 - Math.abs(tiro.x)) * z ** 1.25; return [tiro.x - l, tiro.y + l * sube]; }, vive = 1 - suave((s - 0.62) / 0.38);
       gl.useProgram(E.p); gl.bindTexture(gl.TEXTURE_2D, tb);
-      for (let i = 9; i >= 0; i--) { const z = s - i * 0.035 - i * i * 0.0022; if (z < 0 && i) continue; const [x, y] = en(z), e = 1 - i / 10; pinta(x, y, tiro.r * (i ? 0.8 * e + 0.1 : 1.08), vive * (i ? (tk ? 0.45 : 0.26) * e * e : tk ? 0.22 : 1), i ? 0.1 : tk ? 0.2 : 0.8); }
-      if (tk) { const [x, y] = en(s); cometa(x, y, tiro.r * (1 + (lado ? 0.45 : 0.12) * s), tiro.g + (rumbo - ka - tiro.g) * suave(s / 0.35), vive); gl.useProgram(E.p); gl.bindTexture(gl.TEXTURE_2D, tb); }
+      if (!tiro.mudo) for (let i = 9; i >= 0; i--) { const z = s - i * 0.035 - i * i * 0.0022; if (z < 0 && i) continue; const [x, y] = en(z), e = 1 - i / 10; pinta(x, y, tiro.r * (i ? 0.8 * e + 0.1 : 1.08), vive * (i ? (tk ? 0.45 : 0.26) * e * e : tk ? 0.22 : 1), i ? 0.1 : tk ? 0.2 : 0.8); }
+      if (tk && !tiro.mudo) { const [x, y] = en(s); cometa(x, y, tiro.r * (1 + (lado ? 0.45 : 0.12) * s), tiro.g + (rumbo - ka - tiro.g) * suave(s / 0.35), vive); gl.useProgram(E.p); gl.bindTexture(gl.TEXTURE_2D, tb); }
       if (s < 0.3) pinta(tiro.x, tiro.y, tiro.r * (1 + 3.2 * s), (1 - s / 0.3) ** 2 * (tk ? 0.35 : 0.8), 0.1); // el fogonazo de la mano
     }
   }

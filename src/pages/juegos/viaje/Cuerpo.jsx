@@ -22,6 +22,7 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) 
     const el = caja.current, frente = el.closest(".vj-frente") || document.body, lienzo = document.createElement("canvas"); lienzo.setAttribute("aria-hidden", "true"); el.append(lienzo);
     let m = null; try { m = crearCuerpo(lienzo, { color, lado }); } catch { /* sin WebGL */ } if (!m) { lienzo.remove(); pon("quieto"); return undefined; }
     motor.current = m; m.pon(...ahora.current);
+    m.alSoltar = (b) => { const r = lienzo.getBoundingClientRect(), f = frente.getBoundingClientRect(), L = LIENZO[lado], e = r.height / L.alto; return !frente.dispatchEvent(new CustomEvent("vj-tiro", { cancelable: true, detail: { ...b, k: lado, x: r.left - f.left + (lado ? L.delante + b.x : L.detras - b.x) * e, y: r.bottom - f.top - (L.suelo + b.y) * e, r: b.r * e } })); };
     let U = 200, raf = 0, antes = 0, visto = false, vivo = false;
     const donde = () => { const a = el.getBoundingClientRect(), b = frente.getBoundingClientRect(); return a.left + a.width / 2 - b.left; };
     const medir = () => {

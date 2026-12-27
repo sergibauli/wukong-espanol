@@ -530,7 +530,7 @@ export class Montana {
   /** Para el choque los dos dados se apartan, más pequeños: cada uno junto a su número y en su campo (v67-viaje-duelo.css los coloca igual). */
   enfrentar() {
     const m = this.mesa, W = m.w || 1, H = m.h || 1, alto = W < H * 0.9, u = (10 * Math.tan((m.camara.fov * Math.PI) / 360)) / H, sitio = alto ? [[0.735, 0.725], [0.38, 0.245]] : [[0.45, 0.6], [0.585, 0.25]];
-    this.fijos.forEach((g, n) => { const i = g.userData.k ?? n, [x, y] = sitio[i], a = g.position.clone(), b = a.clone().set((x - 0.5) * W * u, (0.5 - y) * H * u, a.z), e = g.scale.x; m.paso(this.quieto ? 1 : 420, (t) => { const k = suave(t); g.position.lerpVectors(a, b, k); g.position.y += Math.sin(Math.PI * k) * e * 0.35; g.scale.setScalar(e * (1 - 0.42 * k)); g.rotation.z = Math.sin(Math.PI * k) * (i ? -0.3 : 0.3); }); });
+    this.fijos.forEach((g, n) => { if (g.userData.aparte) return; g.userData.aparte = true; const i = g.userData.k ?? n, [x, y] = sitio[i], a = g.position.clone(), b = a.clone().set((x - 0.5) * W * u, (0.5 - y) * H * u, a.z), e = g.scale.x; m.paso(this.quieto ? 1 : 420, (t) => { const k = suave(t); g.position.lerpVectors(a, b, k); g.position.y += Math.sin(Math.PI * k) * e * 0.35; g.scale.setScalar(e * (1 - 0.42 * k)); g.rotation.z = Math.sin(Math.PI * k) * (i ? -0.3 : 0.3); }); });
   }
   /** El vendaval del abanico se lleva por los aires el dado ya tirado de `k`. */
   soplar(k) {

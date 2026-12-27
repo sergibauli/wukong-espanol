@@ -37,8 +37,8 @@ const PODERES = {
   abanico: { lamina: "poder-abanico", lado: 416, pasos: [0.01, 0.2, 0.42, 0.62, 0.9, 1.3, 1.6, 1.85, 2.1], fija: 3 },
   fenix: { lamina: "poder-fenix", lado: 416, pasos: [0.01, 0.3, 0.6, 0.9, 1.3, 1.75, 2.2, 2.55, 2.8], fija: 3 },
   // Estos empiezan ya en el choque y dan justo cuando acaba (CHOQUE, 2,3 s)
-  baston: { lamina: "poder-baston", lado: 416, pasos: [1.7, 2.0, 2.16, 2.27, 2.44, 2.68, 3.25, 3.65, 4.1], cae: 1, fija: 5, corte: 4 },
-  espejo: { lamina: "poder-espejo", lado: 416, pasos: [1.2, 1.5, 1.9, 2.27, 2.45, 2.65, 3.05, 3.35, 3.9], fija: 2 },
+  baston: { lamina: "poder-baston", lado: 416, pasos: [1.7, 2.0, 2.16, 2.27, 2.37, 2.9, 3.3, 3.65, 4.1], cuadros: [0, 1, 2, 3, 5, 5, 6, 7], cae: 1, fija: 5, corte: 3, onda: 4 },
+  espejo: { lamina: "poder-espejo", lado: 416, pasos: [1.4, 1.58, 1.74, 2.28, 2.33, 2.42, 2.72, 2.95, 3.3], cuadros: [0, 1, 2, 4, 4, 5, 6, 7], fija: 2 },
   rayo: { lamina: "poder-rayo", lado: 416, pasos: [1.1, 1.75, 2.12, 2.27, 2.46, 2.64, 3.0, 3.5, 4.0], fija: 3 },
   falla: { lamina: "poder-rayo", lado: 416, pasos: [1.1, 1.75, 2.0, 2.2, 2.4, 3.1], cuadros: [0, 1, 0, 1, 0], fija: 0 },
 };
@@ -46,11 +46,11 @@ const LAMINAS = new Map(), lamina = (n) => { if (!LAMINAS.has(n)) { const i = ne
 function Poder({ tipo, k, capa = "", grande }) {
   const lienzo = React.useRef(null);
   React.useEffect(() => {
-    let r = 0, vale = true; const t0 = performance.now(), { lamina: n, lado: L, pasos: P, fija, cuadros: C = [0, 1, 2, 3, 4, 5, 6, 7], cae = -1, corte } = PODERES[tipo], F = C.length - 1, toca = (q) => corte == null || (capa === "atras" ? q > corte : q <= corte), c = lienzo.current, x = c.getContext("2d"); c.width = c.height = L;
+    let r = 0, vale = true; const t0 = performance.now(), { lamina: n, lado: L, pasos: P, fija, cuadros: C = [0, 1, 2, 3, 4, 5, 6, 7], cae = -1, corte, onda } = PODERES[tipo], F = C.length - 1, toca = (q) => corte == null || (capa === "atras" ? q > corte : q <= corte), c = lienzo.current, x = c.getContext("2d"); c.width = c.height = L;
     lamina(n).then((i) => {
-      if (!vale) return; const cuadro = (n, a, y = 0) => { const q = C[n] ?? n; if (a > 0.01 && toca(n)) { x.globalAlpha = a; x.drawImage(i, (q % 4) * L, (q >> 2) * L, L, L, 0, y * L, L, L); } }; if (quieto()) { if (toca(fija)) x.drawImage(i, (fija % 4) * L, (fija >> 2) * L, L, L, 0, 0, L, L); return; }
-      const pinta = (ahora) => { const t = Math.max(0, ahora - t0) / 1000; x.clearRect(0, 0, L, L); if (!vale || t >= P[F + 1]) return; r = requestAnimationFrame(pinta); if (t < P[0]) return; let q = F; while (q && P[q] > t) q--; const f = (t - P[q]) / (P[q + 1] - P[q]), s = f * f * (3 - 2 * f), nace = P[0] && !q ? Math.min(1, f * 3) : 1; if (q === cae) return cuadro(q, 1, -0.55 * (1 - f * f)); // cae del cielo, cada vez más deprisa
-        cuadro(q, (q > F - 2 ? 1 - s : 1) * nace); if (q < F && q + 1 !== cae) cuadro(q + 1, s); };
+      if (!vale) return; const cuadro = (n, a, y = 0) => { const q = C[n] ?? n; if (a > 0.01 && toca(n)) { x.globalAlpha = a; x.drawImage(i, (q % 4) * L, (q >> 2) * L, L, L, va, y * L, L, L); } }; let va = 0; if (quieto()) { if (toca(fija)) x.drawImage(i, (fija % 4) * L, (fija >> 2) * L, L, L, 0, 0, L, L); return; }
+      const pinta = (ahora) => { const t = Math.max(0, ahora - t0) / 1000; x.clearRect(0, 0, L, L); if (!vale || t >= P[F + 1]) return; r = requestAnimationFrame(pinta); if (t < P[0]) return; if (onda && capa !== "atras" && t > 2.28 && t < 2.8) { x.globalAlpha = 1 - ((t - 2.28) / 0.52) ** 2; x.drawImage(i, (onda % 4) * L, (onda >> 2) * L, L, L, 0, 0, L, L); } const tiembla = onda && t > P[4] ? 7 * Math.sin(t * 85) * Math.exp(-(t - P[4]) * 6) : 0; let q = F; while (q && P[q] > t) q--; const f = (t - P[q]) / (P[q + 1] - P[q]), s = f * f * (3 - 2 * f), nace = P[0] && !q ? Math.min(1, f * 3) : 1; va = tiembla; if (q === cae) return cuadro(q, 1, -0.55 * (1 - f * f)); // cae del cielo, cada vez más deprisa
+        cuadro(q, (q > F - 2 && C[q] !== C[q + 1] ? 1 - s : 1) * nace); if (q < F && q + 1 !== cae && C[q] !== C[q + 1]) cuadro(q + 1, s); };
       r = requestAnimationFrame(pinta);
     }).catch(() => {});
     return () => { vale = false; cancelAnimationFrame(r); };
@@ -63,14 +63,14 @@ function Rival({ d, i }) {
   const [va, vb] = d.vida || [RONDAS, RONDAS], cede = i ? va - vb : vb - va; // el que va perdiendo retrocede hacia su esquina, y el otro avanza
   const { fase, turno } = d, j = i ? d.b : d.a, mio = d.ganador === j.id, fin = fase === "fin", ileso = fase === "golpe" && !mio && d.efecto?.quita === 0, herido = fase === "golpe" && !mio && !ileso, loto = fase === "golpe" && mio && !!d.efecto?.cura; // el loto se abre bajo sus pies: medio por detrás y medio por delante
   const cae = d.efecto?.poder && d.val[i] < d.val[1 - i] && (fase === "golpe" || (fase === "choque" && !quieto())) ? d.efecto.poder : null; // el bastón o el rayo del otro, que le cae encima
-  const espejo = d.efecto?.devuelve && d.val[i] < d.val[1 - i] && (fase === "golpe" || (fase === "choque" && !quieto())), sopla = fase === "vendaval" && turno === i, renace = fase === "fenix" && turno === i, impacto = herido && !cae && (i ? "fuego" : "hielo");
+  const espejo = d.efecto?.devuelve && d.val[i] < d.val[1 - i] && (fase === "golpe" || (fase === "choque" && !quieto())), sopla = fase === "vendaval" && turno === i, renace = fase === "fenix" && turno === i, bola = d.efecto?.devuelve ? i : 1 - i, impacto = herido && !cae && (bola ? "hielo" : "fuego"), rayo = cae === "rayo" || cae === "falla"; // si vuelve del espejo, le estalla su propia bola
   const alzado = fase === "fenix" && turno === i ? (d.alza ? 2 : 1) : 0; // sigue caído hasta que el fénix abre las alas
-  const pose = alzado ? (alzado > 1 ? "triunfo" : "triste") : ileso ? "frente" : fin ? (mio ? (d.burla && j.color !== "laca" ? "rie" : "triunfo") : "triste") : herido ? "triste" : fase === "empate" ? "piensa" : fase === "elige" || (fase === "tira" && turno !== i) ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
-  const estado = alzado ? (alzado > 1 ? "gana" : "pierde") : fin ? (mio ? "gana" : "pierde") : fase === "elige" ? "normal" : fase === "tira" ? (turno === i ? "tira" : "espera") : fase === "golpe" ? (mio ? (d.efecto?.quita === 0 ? "normal" : "remata") : ileso ? "normal" : d.ko ? "ko" : "herido") : fase === "choque" ? "ataca" : "normal"; // lo que hace su cuerpo (cuerpo.js)
+  const pose = alzado ? (alzado > 1 ? "triunfo" : "triste") : ileso ? "frente" : fin ? (mio ? (d.burla && j.color !== "laca" ? "rie" : "triunfo") : "triste") : herido || sopla ? "triste" : fase === "empate" ? "piensa" : fase === "elige" || (fase === "tira" && turno !== i) ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
+  const estado = sopla ? "soplado" : alzado ? (alzado > 1 ? "renace" : "pierde") : fin ? (mio ? "gana" : "pierde") : fase === "elige" ? "normal" : fase === "tira" ? (turno === i ? "tira" : "espera") : fase === "golpe" ? (mio ? (d.efecto?.quita === 0 ? "normal" : "remata") : ileso ? "normal" : d.ko ? "ko" : cae === "rayo" ? "electro" : "herido") : fase === "choque" ? "ataca" : "normal"; // lo que hace su cuerpo (cuerpo.js)
   return (
     <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${fin ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : herido ? ` es-herido${d.ko ? " es-ko" : ""}` : fase === "choque" ? " es-ataca" : fase === "vendaval" && turno === i ? " es-soplado" : ""}`} style={{ "--aura": LADO[i], "--cede": i ? cede : -cede, ...pisa(ventana, i) }}>
-      <i className="vj-duelo__risco" />{loto && <Poder tipo="loto" k={i} capa="atras" />}{cae === "baston" && <Poder key="polvo" tipo="baston" k={i} capa="atras" />}{impacto && <Poder key="tras" tipo={impacto} k={1 - i} capa="atras" grande={d.ko} />}{renace && <Poder tipo="fenix" k={i} />}<Cuerpo color={j.color} pose={pose} estado={estado} lado={i} clave={d.tanda} />
-      {fase === "golpe" && !mio && d.efecto?.para && <Poder tipo="escudo" k={i} />}{loto && <Poder tipo="loto" k={i} capa="delante" />}{impacto && <Poder key="ante" tipo={impacto} k={1 - i} capa="delante" grande={d.ko} />}{cae && <Poder key="cae" tipo={cae} k={i} />}{espejo && <Poder key="espejo" tipo="espejo" k={i} />}{sopla && <Poder tipo="abanico" k={i} />}
+      <i className="vj-duelo__risco" />{loto && <Poder tipo="loto" k={i} capa="atras" />}{cae === "baston" && <Poder key="polvo" tipo="baston" k={i} capa="atras" />}{rayo && <Poder key="cielo" tipo={cae} k={i} capa="atras" />}{impacto && <Poder key="tras" tipo={impacto} k={bola} capa="atras" grande={d.ko} />}{renace && <Poder tipo="fenix" k={i} />}<Cuerpo color={j.color} pose={pose} estado={estado} lado={i} clave={d.tanda} />
+      {fase === "golpe" && !mio && d.efecto?.para && <Poder tipo="escudo" k={i} />}{loto && <Poder tipo="loto" k={i} capa="delante" />}{impacto && <Poder key="ante" tipo={impacto} k={bola} capa="delante" grande={d.ko} />}{cae && <Poder key="cae" tipo={cae} k={i} capa={rayo ? "delante" : ""} />}{espejo && <Poder key="espejo" tipo="espejo" k={i} />}{sopla && <Poder tipo="abanico" k={i} />}
     </div>
   );
 }
@@ -126,14 +126,14 @@ export function DueloFrente({ d, alElegir }) {
   const elige = fase === "elige" && d.lista, texto = fase !== "fin" && !elige && narra(d), lema = fase === "fin" && (g.nombre === "Tú" ? ["¡Ganas el duelo!", "你赢了！前进3格"] : [`¡Gana ${g.nombre}!`, "赢了！前进3格"]);
   return (
     <div className={`vj-frente es-${fase}`}>
-      {lucha && !quieto() && <Ataque key={`c${d.tanda}`} val={d.efecto?.devuelve ? [val[1], val[0]] : val} calla={!!d.efecto && !d.efecto.quita && !d.efecto.para} />}
+      {lucha && !quieto() && <Ataque key={`c${d.tanda}`} val={val} devuelve={!!d.efecto?.devuelve} rompe={!!d.efecto && !d.efecto.devuelve && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} calla={!!d.efecto && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} />}
       <Rival d={d} i={0} /><Rival d={d} i={1} />
       {[d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} gana={fase === "fin" && i === k} cae={fase === "golpe" && i !== k ? d.efecto?.quita ?? 1 : 0} cura={(fase === "golpe" && i === k && d.efecto?.cura) || (fase === "fenix" && i === turno)} orbe={fase !== "fin" && d.orbes?.[i]} />)}
       {(fase === "golpe" || fase === "empate") && <i className="vj-duelo__golpe" />}
       {[0, 1].map((i) => ((fase === "sale" && turno === i) || lucha) && <p key={`v${i}${d.tanda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "golpe" ? ((d.efecto?.devuelve ? i !== k : i === k) ? " es-gana" : " es-pierde") : ""}`} aria-hidden="true"><b style={{ "--n": val[i] - 1 }} /></p>)}
       {elige && <Elige key={`e${d.tanda}${turno}`} lista={d.lista} k={turno} alElegir={alElegir} />}
       {lema && <Letrero texto={lema} dibujo={lema[0] === "¡Ganas el duelo!" ? "ganas" : null} lado={k} grande premio={3} />}
-      {texto && <Letrero key={`${fase}${turno}${d.tanda}`} texto={texto} dibujo={fase === "choque" ? "choque" : fase === "empate" ? "empate" : fase === "vendaval" ? "abanico" : fase === "fenix" ? "fenix" : fase === "golpe" && d.efecto?.devuelve ? "espejo" : fase === "golpe" && d.efecto?.para ? "escudo" : fase === "golpe" && d.efecto?.cura ? "loto" : fase === "golpe" && d.efecto?.poder ? (d.efecto.poder === "falla" ? null : d.efecto.poder) : fase === "golpe" ? (val[k] === 6 ? "furia" : val[k] > 3 ? (k ? "ventisca" : "tormenta") : k ? "aliento" : "llamarada") : null} lado={fase === "golpe" ? (d.efecto?.para ? 1 - k : k) : turno ?? 0} premio={fase === "fenix" || (fase === "golpe" && d.efecto?.cura) ? "vida" : undefined} grande={fase === "golpe" || fase === "vendaval" || fase === "fenix" || fase === "empate" || fase === "ronda"} />}
+      {texto && <Letrero key={`${fase}${turno}${d.tanda}`} texto={texto} dibujo={fase === "choque" ? "choque" : fase === "empate" ? "empate" : fase === "vendaval" ? "abanico" : fase === "fenix" ? "fenix" : fase === "golpe" && d.efecto?.devuelve ? "espejo" : fase === "golpe" && d.efecto?.para ? "escudo" : fase === "golpe" && d.efecto?.cura ? "loto" : fase === "golpe" && d.efecto?.poder ? (d.efecto.poder === "falla" ? null : d.efecto.poder) : fase === "golpe" ? (val[k] === 6 ? "furia" : val[k] > 3 ? (k ? "ventisca" : "tormenta") : k ? "aliento" : "llamarada") : null} lado={fase === "golpe" ? (d.efecto?.para ? 1 - k : k) : turno ?? 0} premio={(fase === "fenix" && d.alza) || (fase === "golpe" && d.efecto?.cura) ? "vida" : undefined} grande={fase === "golpe" || fase === "vendaval" || fase === "fenix" || fase === "empate" || fase === "ronda"} />}
     </div>
   );
 }
