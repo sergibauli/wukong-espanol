@@ -1,6 +1,6 @@
 // v34 · Viaje del Rey Mono · la escena viva: cámara que acompaña a la ficha, saltos, dado sobre la nube, pergaminos
 // con las palabras acertadas y el remolino del demonio que hace retroceder. La partida (reglas y turnos) está en ViajePartida.jsx.
-import { CINE, encuadre } from "./cine.js";
+import { CINE, empuje, encuadre } from "./cine.js";
 import { Objetos } from "./objetos.js";
 import {
   Color, DirectionalLight, Fog,
@@ -613,7 +613,7 @@ export class Montana {
     if (enMano) await this.arrojar(meta, fuerza, alGolpe);
     const DUR = (CINE.estalla / T1) * 1000, F0 = cine ? CINE.chorro / (DUR / 1000) : abrazado ? 0.2 : 0.42, F1 = cine ? 0.57 : 0.53; let abre = false; let prende = false, quema = false; // el aliento: de F0 a F1
     if (!enMano) await this.mesa.paso(cine ? DUR : (abrazado ? 3900 : nido ? 3700 : 2600) + fuerza * 300, (t) => {
-      if (nido) { const N = Object.assign(nido, this.nido(antes ? Math.min(0.05, this.t - antes) : 0)); antes = this.t; nx = N.x; sube = N.y; grande = N.dado; }
+      if (nido) { const N = Object.assign(nido, this.nido(antes ? Math.min(0.05, this.t - antes) : 0)); antes = this.t; nx = N.x; sube = N.y; grande = N.dado; if (cine && cine !== this.campo) { const [dx, dy] = empuje((t * DUR) / 1000), H = (this.mesa.h || 1) / this.pxDado; nx += dx * H * (this.azul ? -1 : 1); sube += dy * H; } }
       if (!salido && t >= T0 * 0.02) { salido = true; alGolpe?.(-1); }
       const [x0, y, e] = donde(t); z.v = t < T0 ? 1 + 9 * (t / T0) : t < T2 ? 7 : 1.2;
       while (n < 3 && t >= golpes[n]) { alGolpe?.(n); if (!n && !this.quieto) { T.soltarChispas(0, -0.45, k6); this.fondo.fogonazo(this.azul ? "#8fd0ff" : "#ffcf80", 0.6); this.sacudir(seis ? 0.2 : 0.13, 480); } n++; }

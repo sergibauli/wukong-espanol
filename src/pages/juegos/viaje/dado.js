@@ -51,14 +51,22 @@ void main(){
   }
   gl_FragColor = vec4(c * borde, clamp(al * borde, 0., 1.));
 }`.replace("void main", "float lim1(float x){ return clamp(x, 0., 1.); }\nvoid main");
-const SELLO = /* glsl */ `uniform sampler2D mapa; uniform float t, giro, op, abre, onda;
+const SELLO = /* glsl */ `uniform sampler2D mapa, aro; uniform float hayAro, hielo, t, giro, op, abre, onda;
 vec2 gira(vec2 p, float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c) * p + .5; }
 void main(){
-  vec2 p = v - .5; float r = length(p) * 2.; if (r > 1.) discard;
-  float o = texture2D(mapa, gira(p, giro)).r, i = texture2D(mapa, gira(p, -giro * 1.7)).g, ver = smoothstep(abre, abre - .12, r), a = atan(p.y, p.x), l = max(o, i);
+  vec2 p = (v - .5) * 1.14; float r = length(p) * 2.;
+  vec2 g1 = gira(p, giro * .35), g2 = gira(p, -giro * .6); vec4 A = texture2D(aro, gira(p / 1.14, giro * .35)) * hayAro; float o = texture2D(mapa, g1).r * (1. - hayAro) * step(r, 1.), i = texture2D(mapa, g2).g, ver = smoothstep(abre, abre - .12, r), a = atan(p.y, p.x), l = max(o, i);
+  // piedra tallada: el dibujo está hundido en la losa y tiene oro en el fondo; la luz viene de arriba a la izquierda
+  vec2 h = normalize(vec2(-.6, .8)) * .0034; float o2 = texture2D(mapa, gira(p + h, giro * .35)).r, i2 = texture2D(mapa, gira(p + h, -giro * .6)).g, talla = l - max(o2, i2);
+  vec2 q = r < .62 ? g2 : g1; float n = vn(q * 9.) * .5 + vn(q * 34.) * .3 + vn(q * 120.) * .2, n2 = vn(q * 34. + h * 34.) * .3 + vn(q * 120. + h * 120.) * .2, grieta = smoothstep(.030, .0, abs(vn(q * 7. + 4.) - .5)) * smoothstep(.45, .7, vn(q * 4. + 9.));
+  float junta = smoothstep(.010, .0, abs(r - .615)) + smoothstep(.012, .0, abs(r - .235)), nivel = r < .235 ? .80 : r < .615 ? 1.06 : .92, bisel = smoothstep(.985, 1.02, r) * dot(normalize(p + 1e-4), normalize(vec2(-.5, .86)));
+  vec3 piedra = mix(vec3(.105, .098, .112), vec3(.265, .245, .25), n) * nivel * (1. + (n - .5 - (n2 - .25)) * .5) * (1. - .55 * grieta) * (1. - .7 * min(1., junta)) * (1.12 - .35 * r); piedra *= 1. + bisel * .9; piedra += vec3(.9, .82, .7) * max(0., -talla) * .16; piedra *= 1. - max(0., talla) * .45;
   float corre = pow(.5 + .5 * cos(a * 2. + giro * 3. + t * 2.), 6.), w = onda > 0. ? exp(-pow((r - onda) * 9., 2.)) : 0., canto = smoothstep(abre - .10, abre, r) * smoothstep(abre + .02, abre, r) * step(abre, .99);
-  vec3 c = mix(vec3(1., .66, .20), vec3(1., .94, .72), corre * .8 + w) * l * (.85 + corre * .5 + w * 2.) + vec3(1., .62, .22) * (w * .55 + canto * 1.2 + exp(-r * 3.4) * .34);
-  gl_FragColor = vec4(c, clamp(l * .75 + .42 * smoothstep(1., .72, r) + .52 * smoothstep(.6, .1, r), 0., 1.)) * ver * op;
+  vec3 oro = mix(vec3(.62, .36, .10), vec3(1., .80, .42), .35 + .4 * n + corre * .5) * (.72 + corre * .35 + w * 1.6);
+  vec3 c = mix(piedra, oro, smoothstep(.25, .8, l) * .92) + vec3(1., .62, .22) * (w * .5 + canto * 1.1 + exp(-r * 4.2) * .16) + vec3(1., .6, .2) * l * w * .8;
+  gl_FragColor = vec4(c, 1.) * smoothstep(1.03, 1.015, r);
+  vec3 luz = A.rgb * A.a; luz = mix(luz, vec3(luz.b * .7 + luz.r * .22, luz.g * .8 + luz.r * .12, max(luz.r, luz.b)), hielo * smoothstep(.05, .5, abs(luz.r - luz.b)) * .55); { float y = dot(luz, vec3(.4, .45, .15)); luz = pow(luz, mix(vec3(1.05, 1.5, 2.4), vec3(1.5, 1.25, 1.), hielo)); luz *= smoothstep(.10, .46, y) * 1.1; y *= smoothstep(.10, .46, y); luz = mix(luz, vec3(1.25, .62, .18) * y, (1. - hielo) * smoothstep(-.02, .10, luz.b - luz.r)); } float late = .82 + corre * .35 + w * 1.4; // el aro del dueño: oro sobre la piedra y energía que se escapa
+  gl_FragColor = vec4(gl_FragColor.rgb * (1. - A.a * .45) + luz * late, max(gl_FragColor.a, A.a * .8)) * ver * op;
 }`;
 const COLUMNA = /* glsl */ `uniform float t, op; void main(){ float n = vn(vec2(v.x * 26., v.y * 1.5 - t * 3.4)) * .6 + vn(vec2(v.x * 61., v.y * 2.5 - t * 5.)) * .4, h = pow(1. - v.y, 1.6); vec3 c = mix(vec3(1., .42, .10), vec3(1., .92, .62), h) * smoothstep(.38, .9, n + h * .25) * h; gl_FragColor = vec4(c * 1.5, 0.) * op; }`;
 // Estela del dado al caer: la llama real del dueño (llama.webp, sobre negro), que corre hacia arriba en dos relevos
@@ -90,17 +98,20 @@ export class Tirada {
   constructor(m) {
     const g = this.g = new Group(), u = (o) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, { value: x }])), pon = (geo, mat, orden) => { const o = new Mesh(geo, mat); o.renderOrder = orden; o.frustumCulled = false; g.add(o); return o; };
     this.mapa = sello(m.movil ? 768 : 1024);
-    this.sello = pon(new PlaneGeometry(4.3, 4.3), material(SELLO, u({ mapa: this.mapa, t: 0, giro: 0, op: 0, abre: 0, onda: 0 })), 6); this.sello.rotation.x = -1.14; this.sello.position.y = -0.6;
+    this.sello = pon(new PlaneGeometry(4.9, 4.9), material(SELLO, { hielo: HIELO, ...u({ aro: null, hayAro: 0, mapa: this.mapa, t: 0, giro: 0, op: 0, abre: 0, onda: 0 }) }), 6); this.sello.rotation.x = -1.14; this.sello.position.y = -0.6;
+    const canto = new CylinderGeometry(2.2, 2.06, 0.34, 96, 1, true); canto.rotateX(Math.PI / 2); canto.translate(0, 0, -0.17); // el grosor de la losa
+    this.canto = pon(canto, material("uniform float op; void main(){ float n = vn(vec2(v.x * 90., v.y * 5.)) * .6 + vn(vec2(v.x * 300., v.y * 16.)) * .4, f = fract(v.x * 48.), j = smoothstep(.06, .0, min(f, 1. - f)); vec3 c = mix(vec3(.05, .045, .055), vec3(.17, .15, .155), n) * (.45 + .75 * v.y) * (1. - .6 * j) + vec3(.75, .48, .18) * smoothstep(.05, .0, abs(v.y - .80)) * .7; gl_FragColor = vec4(c, 1.) * op; }", u({ op: 0 })), 5.9); this.canto.rotation.x = -1.14; this.canto.position.y = -0.6;
     this.sombra = pon(new PlaneGeometry(1, 1), material("uniform float op; void main(){ float r = length(v - .5) * 2.; gl_FragColor = vec4(0., 0., 0., op * pow(max(0., 1. - r), 1.25)); }", u({ op: 0 })), 6.4); this.sombra.visible = false;
     this.columna = pon(new CylinderGeometry(1.95, 1.7, 2.7, 48, 1, true), helado(COLUMNA, u({ t: 0, op: 0 })), 7); this.columna.rotation.x = 0.43; this.columna.position.y = 0.45;
     this.luz = pon(new PlaneGeometry(1, 1), helado(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
+    this.estallido = pon(new PlaneGeometry(1, 1), helado("uniform sampler2D mapa; uniform float q; void main(){ vec2 p = v - .5; float r = length(p) * 2.; p *= 1. - .10 * vn(v * 7. + q * 2.) * q; vec4 c = texture2D(mapa, p + .5); float op = smoothstep(0., .05, q) * pow(1. - q, 1.6) * smoothstep(q * 1.5 - .75, q * 1.5 - .25, r + .25); gl_FragColor = vec4(c.rgb * c.a * 1.25, c.a * .55) * op; }", u({ mapa: null, q: 0 })), 7.3); this.estallido.visible = false; // el golpe del dado contra la losa
     const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.webp`, (x) => { x.anisotropy = 4; if (this.suelta) x.dispose(); else { (this.laminas ||= []).push(x); pon(x); } }, undefined, () => {});
     this.dragon = crearDragon({ base: m.base, lee, material }); g.add(this.dragon); this.cine = m.quieto ? null : new Cine(m, material, () => this.dragon.cargar()); if (this.cine) g.add(this.cine.plano);
     this.cometa = m.quieto ? null : pon(new PlaneGeometry(1, 1), helado(COMETA, u({ mapa: null, t: 0, op: 0 })), 8.7); if (this.cometa) lee("llama", (x) => { this.u(this.cometa).mapa.value = this.u(this.corona).mapa.value = x; });
     const mc = material(CABEZA, u({ mapa: null, t: 0, forma: 0, ruge: 0, tono: 0 })); mc.vertexShader = V_CABEZA; this.cabeza = pon(new PlaneGeometry(1, 1, 36, 36), mc, 7.2); lee("dragon-cabeza", (x) => { mc.uniforms.mapa.value = x; });
     this.corona = m.quieto ? null : pon(new PlaneGeometry(1, 1), helado(CORONA, u({ mapa: null, t: 0, op: 0, abre: 0 })), 8.6);
     // Chispas con peso: rayitas orientadas según hacia dónde van
-    this.salpica = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(SALPICA, u({ mapa: null, q: 0, azul: 0 })), 7.5); if (this.salpica) { this.salpica.visible = false; lee("dado-salpica", (x) => { this.u(this.salpica).mapa.value = x; }); }
+    this.salpica = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(SALPICA, u({ mapa: null, q: 0, azul: 0 })), 7.5); if (this.salpica) { this.salpica.visible = false; lee("dado-estalla", (x) => { this.u(this.estallido).mapa.value = x; }); lee("sello-aro", (x) => { this.u(this.sello).aro.value = x; this.u(this.sello).hayAro.value = 1; }); lee("dado-salpica", (x) => { this.u(this.salpica).mapa.value = x; }); }
     const geo = new BufferGeometry(), idx = [], uv = new Float32Array(M * 8); this.cp = new BufferAttribute(new Float32Array(M * 12), 3); this.cp.setUsage(DynamicDrawUsage); for (let i = 0; i < M; i++) { uv.set([0, 0, 1, 0, 0, 1, 1, 1], i * 8); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); } geo.setAttribute("position", this.cp); geo.setAttribute("uv", new BufferAttribute(uv, 2)); geo.setIndex(idx);
     this.chispas = pon(geo, helado("void main(){ vec2 p = v * 2. - 1.; float a = exp(-p.y * p.y * 5.) * smoothstep(1., .2, abs(p.x)); gl_FragColor = vec4(mix(vec3(1., .40, .08), vec3(1., .95, .75), v.x) * a * 1.5, a * .35); }", {}), 8); this.chispas.visible = false; this.l = Array.from({ length: M }, () => ({}));
     this.quieta();
@@ -113,11 +124,11 @@ export class Tirada {
   /** Sin tirada en marcha: solo queda el sello. */
   quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.cine?.parar(); this.quemar(0); this.salpicar(0); this.u(this.sello).onda.value = 0; }
   /** El golpe contra el suelo: brasas o hielo que saltan. `q` 0–1. */
-  salpicar(q, k = 1) { const o = this.salpica; if (!o) return; o.visible = q > 0 && q < 1 && !!this.u(o).mapa.value; if (!o.visible) return; const w = 2.3 * k * (0.95 + 1.15 * (1 - (1 - q) ** 2.6)), h = w * 1.4; this.u(o).q.value = q; this.u(o).azul.value = HIELO.value; o.scale.set(w, h, 1); o.position.set(0, -0.55 + h * 0.214, -0.15); }
-  sellar(op, abre, giro, t, onda = 0) { const s = this.u(this.sello); this.sello.visible = op > 0.01 && !this.sinSello; s.op.value = op; s.abre.value = abre; s.giro.value = giro; s.t.value = t; s.onda.value = onda; }
+  salpicar(q, k = 1) { const o = this.salpica; if (!o) return; const b = this.estallido; b.visible = !this.sinSello && q > 0 && q < 1 && !!this.u(b).mapa.value; if (b.visible) { this.u(b).q.value = q; b.scale.setScalar(k * (1.6 + 4.6 * (1 - (1 - q) ** 3))); b.scale.y *= 0.8; b.position.set(0, -0.35, -0.2); } o.visible = q > 0 && q < 1 && !!this.u(o).mapa.value; if (!o.visible) return; const w = 2.3 * k * (0.95 + 1.15 * (1 - (1 - q) ** 2.6)), h = w * 1.4; this.u(o).q.value = q; this.u(o).azul.value = HIELO.value; o.scale.set(w, h, 1); o.position.set(0, -0.55 + h * 0.214, -0.15); }
+  sellar(op, abre, giro, t, onda = 0) { const s = this.u(this.sello); this.sello.visible = op > 0.01 && !this.sinSello; s.op.value = op; s.abre.value = abre; this.canto.visible = this.sello.visible && abre > 0.9; this.u(this.canto).op.value = op * Math.min(1, Math.max(0, (abre - 0.9) / 0.15)); s.giro.value = giro; s.t.value = t; s.onda.value = onda; }
   /** La sombra del dado sobre el sello: cuanto más cerca del suelo, más prieta y más oscura. */
   sombrear(x, y, e, op) { const o = this.sombra, h = Math.max(0, y); o.visible = op > 0.01; o.position.set(x, -0.5 * e - 0.06, -0.12); o.scale.set(e * (1.75 + h * 0.5), e * (0.62 + h * 0.16), 1); this.u(o).op.value = op * 0.82 / (1 + h * 1.6); }
-  energia(op, t) { this.columna.visible = op > 0.06 && !this.sinSello; const s = this.u(this.columna); s.op.value = op; s.t.value = t; }
+  energia(op, t) { this.columna.visible = op > 0.06 && !this.sinSello; const s = this.u(this.columna); s.op.value = op * 0.6; s.t.value = t; }
   brillar(t, x, y, tam, { carga = 0, rayos = 0, golpe = 0, fuerza = 1 }) { const o = this.luz, s = this.u(o); o.visible = carga > 0.01 || rayos > 0.01 || (golpe > 0 && golpe < 1); o.position.set(x, y, -0.2); o.scale.setScalar(tam); s.t.value = t; s.carga.value = carga; s.rayos.value = rayos; s.golpe.value = golpe; s.fuerza.value = fuerza; }
   /** El dragón que guarda el dado. `nido`: { x, y, ancho }, con el centro de su anillo en (x, y). `forma` 0–1: cuánto se ha formado. */
   invocar(nido, forma, ruge, t, brio = 0, despierta = 1, mirada = 0, tic = 0) {
