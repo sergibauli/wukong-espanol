@@ -16,6 +16,7 @@ import { caminante, reyMono } from "./mono.js";
 import * as fx from "./efectos.js";
 import * as portal from "./portales.js";
 import { Tirada } from "./dado.js";
+import { Campo } from "./campo.js";
 import { GESTOS, Lote, Vida } from "./vida.js";
 import { Brillo } from "./brillo.js";
 import { MarNubes } from "./isla.js";
@@ -448,7 +449,7 @@ export class Montana {
     this.ascuas = Array.from({ length: 6 }, () => { const o = new Mesh(new PlaneGeometry(0.46, 0.46), new MeshBasicMaterial({ map: halo, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, fog: false, toneMapped: false })); o.renderOrder = 13; o.visible = false; d.add(o); return o; });
     // Velo: durante el lanzamiento el mundo se apaga y solo queda el dado
     this.velo2 = new Mesh(new PlaneGeometry(40, 40), new MeshBasicMaterial({ color: "#0a0626", transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); this.velo2.position.z = -5.2; this.velo2.renderOrder = 5; this.velo2.visible = false; this.mesa.camara.add(this.velo2);
-    this.tirada = new Tirada(this); g.add(this.tirada.g, d); g.visible = false; g.scale.setScalar(0.001); this.selloDado = { giro: 0, v: 0.35, op: 0, abre: 0, onda: 0 };
+    this.campo = new Campo(this.mesa, this.base, this.quieto); this.tirada = new Tirada(this); g.add(this.tirada.g, d); g.visible = false; g.scale.setScalar(0.001); this.selloDado = { giro: 0, v: 0.35, op: 0, abre: 0, onda: 0 };
     d.quaternion.setFromEuler(new Euler(0.5, 0.65, 0.1));
     this.mesa.camara.add(g);
     this.faseDado = "oculto"; this.agita = 0;
@@ -457,7 +458,7 @@ export class Montana {
     // Delante de la cámara, en la parte baja del hueco libre; el tamaño es constante en pantalla
     const m = this.mesa, { arriba = 0, abajo = 0, izq = 0, der = 0 } = this.libre, H = m.h || 1, W = m.w || 1, z = 5, u = (2 * z * Math.tan((m.camara.fov * Math.PI) / 360)) / H; // unidades por px
     if (this.puesto != null) { // en el duelo cada uno tiene su sitio: a la izquierda (o abajo, en vertical) quien reta
-      const alto = W < H * 0.9, k = this.puesto, px = alto ? lim(Math.min(W * 0.17, H * 0.1), 46, 120) : lim(Math.min(W * 0.075, H * 0.155), 42, 124), cx = W * (alto ? (k ? 0.24 : 0.75) : k ? 0.575 : 0.425), cy = H * (alto ? (k ? 0.4 : 0.79) : 0.74);
+      const alto = W < H * 0.9, k = this.puesto, px = alto ? lim(Math.min(W * 0.17, H * 0.1), 46, 120) : lim(Math.min(W * 0.075, H * 0.155), 42, 124), cx = W * (alto ? (k ? 0.24 : 0.75) : k ? 0.6 : 0.415), cy = H * (alto ? (k ? 0.4 : 0.79) : 0.74);
       this.lado = px * u; this.pxDado = px; this.altoDado = Math.max(1, cy / px - 1.4); this.gDado.userData = { x: (cx - W / 2) * u, y: (H / 2 - cy) * u, z: -z }; this.gDado.position.set(this.gDado.userData.x, this.gDado.userData.y, -z); if (this.faseDado !== "oculto") this.gDado.scale.setScalar(this.lado); return;
     }
     const lw = W - izq - der, lh = H - arriba - abajo, px = lim(Math.min(lw * 0.21, lh * 0.22), 48, 124);
@@ -469,32 +470,41 @@ export class Montana {
     if (this.faseDado !== "oculto") this.gDado.scale.setScalar(this.lado);
   }
   // ---------- duelo de dados: el mundo se esconde (detrás se ve la escena de Duelo.jsx) y quedan los dos dados ----------
-  arena(si) { if (!si && !this.enArena) return; const cam = this.mesa.camara.children; if (si) this.veian = cam.filter((o) => o.visible); else for (const o of this.veian || []) o.visible = true; this.enArena = this.tirada.sinSello = si; this.mesa.mundo.visible = !si; this.puesto = null; this.limpiarArena(); if (!si) { this.dado.material = this.carasRojas; this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos(); } this.sitioDado(); this.mesa.pedir(); }
-  limpiarArena() { for (const o of this.fijos || []) { o.removeFromParent(); o.traverse((x) => { if (x.userData.propio) x.material.dispose(); }); } this.fijos = []; }
+  arena(si) { if (!si && !this.enArena) return; const cam = this.mesa.camara.children; if (si) this.veian = cam.filter((o) => o.visible); else for (const o of this.veian || []) o.visible = true; this.enArena = this.tirada.sinSello = si; this.mesa.mundo.visible = !si; this.puesto = null; this.limpiarArena(); this.campo.abrir(si); if (!si) { this.dado.material = this.carasRojas; this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos(); } this.sitioDado(); this.mesa.pedir(); }
+  limpiarArena() { if (this.enArena) this.campo.turno(null); for (const o of this.fijos || []) { o.removeFromParent(); o.traverse((x) => { if (x.userData.propio) x.material.dispose(); }); } this.fijos = []; }
   /** Dónde cabe el dragón, en lados del dado y desde su sitio: centro del anillo, ancho del dragón y tamaño del dado dentro. Si cambia el hueco libre, se desliza (`dt`). */
   nido(dt = 0) {
-    const { arriba = 0, abajo = 0, izq = 0, der = 0 } = this.libre, W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, u = this.lado / px, d = this.gDado.userData, lw = W - izq - der, lh = H - arriba - abajo, alto = Math.min(lh * 1.26, lw * 1.12 * 1.536), ancho = alto / 1.536, cine = this.tirada.cine?.ok, ah = Math.min(Math.max(H, (lw * 16) / 9), H * 1.08), aw = (ah * 9) / 16, cx = this.enArena && lw > lh ? W * (this.puesto === 1 ? 0.64 : 0.36) : izq + lw / 2; // en el duelo, sobre quien tira
-    const meta = cine ? [this.enArena ? W / 2 : cx, H / 2 + (CINE.foco - 0.5) * ah, aw] : [cx, arriba + Math.max(lh / 2, alto / 2) + 0.059 * alto, ancho], n = (this.nidoPx ||= [...meta]), k = 1 - Math.exp(-dt * 7); for (let i = 0; i < 3; i++) n[i] += (meta[i] - n[i]) * k;
+    const { arriba = 0, abajo = 0, izq = 0, der = 0 } = this.libre, W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, u = this.lado / px, d = this.gDado.userData, lw = W - izq - der, lh = H - arriba - abajo, alto = Math.min(lh * 1.26, lw * 1.12 * 1.536), ancho = alto / 1.536, cine = this.tirada.cine?.ok, ah = Math.min(Math.max(H, (lw * 16) / 9), H * 1.08), aw = (ah * 9) / 16, cx = izq + lw / 2;
+    if (this.enArena && this.puesto != null) return this.nidoDuelo(dt, cine);
+    const meta = cine ? [cx, H / 2 + (CINE.foco - 0.5) * ah, aw] : [cx, arriba + Math.max(lh / 2, alto / 2) + 0.059 * alto, ancho], n = (this.nidoPx ||= [...meta]), k = 1 - Math.exp(-dt * 7); for (let i = 0; i < 3; i++) n[i] += (meta[i] - n[i]) * k;
     const [ox, oy] = this.corrido(); return { x: (n[0] + ox - (W / 2 + d.x / u)) / px, y: (H / 2 - d.y / u - n[1] - oy) / px, ancho: n[2] / px, anchos: aw < W - 2 ? (W * 1.25 + Math.abs(cx - W / 2) * 2) / aw : 1, dado: Math.max(0.85, (n[2] * (cine ? 0.205 : 0.21)) / px), cabeza: this.sitioCabeza(cx, arriba, lw, lh) };
+  }
+  /** En el duelo, el dragón ataca dentro de la mitad de quien tira (campo.js recorta lo que sobre): junto a su personaje, hacia el centro. */
+  nidoDuelo(dt, cine) {
+    const W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, u = this.lado / px, d = this.gDado.userData, k = this.puesto, alto = W < H * 0.9, aw = cine ? (alto ? Math.min(W * (k ? 0.78 : 0.88), H * (k ? 0.36 : 0.41)) : H * 0.62) : alto ? W * 0.62 : Math.min(W * 0.4, H * 0.62);
+    const x = W * (alto ? (k ? 0.4 : 0.6) : k ? 0.67 : 0.33), y = H * (alto ? (k ? 0.4 : 0.86) : cine ? 0.7 : 0.55), [ox, oy] = this.corrido();
+    return { x: (x + ox - (W / 2 + d.x / u)) / px, y: (H / 2 - d.y / u - y - oy) / px, ancho: aw / px, anchos: cine ? (W * 1.3) / aw : 1, dado: Math.max(0.85, (aw * 0.205) / px), cabeza: this.sitioCabeza(x, alto ? (k ? 0 : H * 0.5) : 0, alto ? W * 0.8 : W * 0.46, alto ? H * 0.5 : H) };
   }
   /** Lo que la cámara ya va desplazada (px) para centrar la escena en el hueco libre. */
   corrido() { const v = this.mesa.camara.view; return v?.enabled ? [v.offsetX, v.offsetY] : [0, 0]; }
   sitioCabeza(cx, arriba, lw, lh) { const { px, x, y } = { px: this.pxDado, x: this.gDado.userData.x, y: this.gDado.userData.y }, u = this.lado / px, W = this.mesa.w || 1, H = this.mesa.h || 1, lado = Math.min(lh * 1.02, lw * 1.12), [ox, oy] = this.corrido(); return { x: (cx + ox - lado * 0.06 - (W / 2 + x / u)) / px, y: (H / 2 - y / u - oy - (arriba + (lw > lh ? lh * 0.5 : lh * 0.42))) / px, lado: lado / px }; }
   /** Prepara el dado de quien tira: 0, rojo; 1, azul. */
-  ponerDado(k) { this.puesto = k; this.dado.material = k ? (this.carasAzules ||= this.hacerCaras(LACA.azul)) : this.carasRojas; this.gDado.position.set(0, 0, -5); }
+  ponerDado(k) { this.puesto = k; this.campo.turno(k); this.dado.material = k ? (this.carasAzules ||= this.hacerCaras(LACA.azul)) : this.carasRojas; this.gDado.position.set(0, 0, -5); }
   /** Deja en la mesa el dado que acaba de salir, con sus puntos encendidos, y libera el otro. */
   fijarDado() {
+    this.campo.turno(null);
     for (const o of this.fijos) o.visible = true;
     const c = this.dado.clone(), g = new Group(); c.children.forEach((o, i) => { const de = this.dado.children[i]; if (this.ascuas.includes(de)) { o.material = de.material.clone(); o.userData.propio = true; o.visible = de.visible; } });
     g.add(c); g.position.copy(this.gDado.position); g.scale.copy(this.gDado.scale); this.mesa.camara.add(g); this.fijos.push(g); this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos();
   }
   /** El dado que gana da un salto; el otro se encoge y se hunde. */
   async premiar(k) {
+    this.campo.ganar(k);
     const [a, b] = [this.fijos[k], this.fijos[1 - k]]; if (!a || this.quieto) return; const ea = a.scale.x, eb = b.scale.x, ya = a.position.y, yb = b.position.y;
     await this.mesa.paso(900, (t) => { const s = Math.sin(Math.min(1, t * 1.6) * Math.PI); a.scale.setScalar(ea * (1 + ((this.mesa.w || 1) < (this.mesa.h || 1) ? 0.12 : 0.32) * suave(Math.min(1, t * 2)) + 0.12 * s)); a.position.y = ya + s * ea * 0.5; a.rotation.y = suave(Math.min(1, t * 1.5)) * TAU; b.scale.setScalar(eb * (1 - 0.38 * suave(t))); b.position.y = yb - suave(t) * eb * 0.35; b.rotation.z = suave(t) * -0.22; });
   }
   mostrarDado() {
-    const z = this.selloDado; this.dado.scale.setScalar(1); this.apagarPuntos(); this.faseDado = "espera"; this.nidoPx = null; this.duerme = this.velando = 0; this.tirada.colorear(this.enArena && !this.puesto ? 1 : 0); if (this.tirada.cine?.ok) for (const o of this.fijos || []) o.visible = false; this.gDado.visible = true; this.sitioDado(); this.tirada.quieta(); Object.assign(z, { op: 0.95, abre: 0, onda: 0, v: 0.35, fin: null });
+    const z = this.selloDado; this.dado.scale.setScalar(1); this.apagarPuntos(); this.faseDado = "espera"; this.nidoPx = null; this.duerme = this.velando = 0; this.tirada.colorear(this.enArena ? (this.puesto ? -1 : 1) : 0); if (this.tirada.cine?.ok) for (const o of this.fijos || []) o.visible = false; this.gDado.visible = true; this.sitioDado(); this.tirada.quieta(); Object.assign(z, { op: 0.95, abre: 0, onda: 0, v: 0.35, fin: null });
     this.mesa.paso(620, (t) => { const q = lim(t / 0.62, 0, 1), k = q < 1 ? 1 - Math.exp(-6 * q) * Math.cos(q * 9) : 1; z.abre = suave(t) * 1.12; this.gDado.scale.setScalar(Math.max(0.001, this.lado * k)); if (this.quieto) this.tirada.sellar(z.op, z.abre, 0, 0); });
   }
   apagarPuntos() { for (const o of this.ascuas) { o.visible = false; o.material.opacity = 0; } }
@@ -506,7 +516,7 @@ export class Montana {
     const d = this.dado, z = this.selloDado, T = this.tirada, de = d.quaternion.clone(), fin = new Quaternion().setFromUnitVectors(new Vector3(...NORMALES[valor]), new Vector3(0, 0, 1)), inclina = new Quaternion().setFromEuler(new Euler(0.2, -0.24, 0.03)), meta = inclina.multiply(fin);
     const eje = new Vector3(0.8 + Math.random() * 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), giros = (4 + Math.round(fuerza * 3)) * TAU, q = new Quaternion(), arista = new Vector3(1, 0.25, 0).normalize(), alto = Math.min(this.altoDado - 0.35, 2.7 + fuerza * 1.6), seis = valor === 6, k6 = seis ? 1.25 : 1, lado = Math.random() < 0.5 ? -1 : 1;
     const T0 = 0.18, TA = 0.42, T1 = 0.6, T2 = 0.65, T3 = 0.76, T4 = 0.83, golpes = [T2, T3, 0.965]; let n = 0, salido = false; const vel = this.velo2; vel.visible = !this.quieto;
-    const nido = this.quieto || !T.hay ? null : this.nido(), cine = nido && T.cine?.ok ? T.cine : null, abrazado = !!nido && (!!cine || this.duerme > 0.4), R0 = cine ? 0.59 : abrazado ? 0.1 : 0.4, p0 = d.position.clone(), e0 = d.scale.x; let nx = nido ? nido.x : 0, sube = nido ? nido.y : alto, grande = nido ? nido.dado : 2.05, rugido = false, antes = 0; T.colorear(this.enArena && !this.puesto ? 1 : 0);
+    const nido = this.quieto || !T.hay ? null : this.nido(), cine = nido && T.cine?.ok ? T.cine : null, abrazado = !!nido && (!!cine || this.duerme > 0.4), R0 = cine ? 0.59 : abrazado ? 0.1 : 0.4, p0 = d.position.clone(), e0 = d.scale.x; let nx = nido ? nido.x : 0, sube = nido ? nido.y : alto, grande = nido ? nido.dado : 2.05, rugido = false, antes = 0; T.colorear(this.enArena ? (this.puesto ? -1 : 1) : 0);
     const donde = (t) => { // [x, y, tamaño] del dado en cada momento; arriba, el centro del anillo del dragón
       if (abrazado && t < T1) { const q = suave(lim(t / 0.1, 0, 1)), f = suave(lim((t - 0.1) / (T1 - 0.1), 0, 1)); return [p0.x + (nx - p0.x) * q, p0.y + (sube + Math.sin(f * Math.PI) * 0.12 - p0.y) * q, e0 + (grande * (1 + f * 0.25) - e0) * q]; }
       const v = lim((t - T0) / (TA - T0), 0, 1), cae = lim((t - T1) / (T2 - T1), 0, 1), aire = t < T1 ? 1 - (1 - v) ** 3 : 1 - cae ** 2, flota = lim((t - TA) / (T1 - TA), 0, 1);
@@ -527,7 +537,7 @@ export class Montana {
       d.quaternion.copy(de).slerp(meta, k).premultiply(q.setFromAxisAngle(eje, giros * (k - 1))); if (beta) d.quaternion.premultiply(q.setFromAxisAngle(arista, -beta));
       if (this.quieto) return;
       const carga = t < T0 ? suave(t / T0) : lim(1 - (t - T0) / 0.05, 0, 1), aire = lim((t - T0) / 0.04, 0, 1) * lim((T2 + 0.02 - t) / 0.02, 0, 1), golpe = lim((t - T2) / 0.3, 0, 1);
-      vel.material.opacity = (nido ? 0.74 : this.enArena ? 0.34 : 0.66) * (abrazado ? 0.57 + 0.43 * lim(t / T0, 0, 1) : lim(t / T0, 0, 1)) * (t < T2 ? 1 : lim(1 - (t - T2) / 0.12, 0, 1) * 0.65 + 0.35);
+      vel.material.opacity = (nido && !this.enArena ? 0.74 : this.enArena ? 0.34 : 0.66) * (abrazado ? 0.57 + 0.43 * lim(t / T0, 0, 1) : lim(t / T0, 0, 1)) * (t < T2 ? 1 : lim(1 - (t - T2) / 0.12, 0, 1) * 0.65 + 0.35);
       T.energia(Math.max(carga, t > T2 ? (1 - golpe) ** 2 : aire * 0.35), this.t); z.onda = t < T0 ? 1 - ((t / T0) * 2.5) % 1 : golpe * 1.5; // al cargar, la luz corre hacia el centro; al golpear, hacia fuera
       if (golpe) T.brillar(this.t, 0, -0.3, 11 * k6, { golpe, fuerza: 1.1 }); else T.brillar(this.t, x0, y, t < T0 ? 7.5 : 4.4 * e, { carga, rayos: aire * lim((t - T0) / 0.15, 0, 1) * (nido ? 0.12 : 1) });
       if (nido) { // se forma mientras el dado sube, ruge con él en el anillo y se deshace al soltarlo
@@ -535,7 +545,7 @@ export class Montana {
         if (cine) { const seg = (t * DUR) / 1000; cine.poner(nido, this.t, { seg, forma: Math.max(this.duerme, lim(t / 0.08, 0, 1)), op: 1 - suave(lim((t - 0.74) / 0.12, 0, 1)), mezcla: suave(lim(t / 0.05, 0, 1)), brio: 0.35 * (1 - lim(t / 0.07, 0, 1)) }); if (!abre && seg >= CINE.boca) { abre = true; alGolpe?.(-4); this.sacudir(0.05, 500); } }
         else T.invocar(nido, forma, ruge, this.t, 0.5 * lim((t - T1) / 0.06, 0, 1), suave(lim((t - R0 + 0.04) / 0.07, 0, 1)), abrazado ? 0.8 : 0); const sale = lim((t - F0) / 0.055, 0, 1), corta = lim((t - F1) / 0.06, 0, 1), arde = (cine ? lim((t - T1) / 0.02, 0, 1) : lim((t - F0 - 0.04) / 0.07, 0, 1)) * (1 - suave(lim((t - T2 - 0.03) / 0.15, 0, 1))); // el dado cae ardiendo
         T.quemar(this.t, d.position.x, d.position.y, e, sale, corta, arde, lim((t - T1) / 0.03, 0, 1), 1 - (1 - lim((t - T2) / 0.14, 0, 1)) ** 2.4); T.dragon.material.uniforms.inhala.value = suave(lim((t - F0 + 0.13) / 0.13, 0, 1)) * (1 - corta); for (const m of d.material) m.emissiveIntensity = 0.3 + arde * 0.3;
-        if (!prende && t >= F0) { prende = true; alGolpe?.(-3); this.sacudir(0.1, 1300); this.fondo.fogonazo(this.puesto === 1 ? "#4f9bff" : "#ff8a2a", 0.55); } if (!quema && t >= F0 + 0.055) { quema = true; T.soltarChispas(x0, y, 1.5); this.fondo.fogonazo(this.puesto === 1 ? "#4f9bff" : "#ff7a1c", 0.7); }
+        if (!prende && t >= F0) { prende = true; this.campo.golpe(1); alGolpe?.(-3); this.sacudir(0.1, 1300); this.fondo.fogonazo(this.puesto === 1 ? "#4f9bff" : "#ff8a2a", 0.55); } if (!quema && t >= F0 + 0.055) { quema = true; T.soltarChispas(x0, y, 1.5); this.fondo.fogonazo(this.puesto === 1 ? "#4f9bff" : "#ff7a1c", 0.7); }
         if (!rugido && t >= R0) { rugido = true; alGolpe?.(-2); this.sacudir(cine ? 0.22 : 0.07, 700); if (cine) { T.soltarChispas(x0, y, 1.9); this.fondo.fogonazo(this.puesto === 1 ? "#9fd0ff" : "#fff0b8", 0.8); } }
       }
       if (!nido) for (const m of d.material) m.emissiveIntensity = 0.3 + (t < T0 ? t / T0 : t < T2 ? 0.5 : lim(0.5 - (t - T2) * 5, 0, 1)) * 0.5;
@@ -725,7 +735,7 @@ export class Montana {
         if (T.hay) { // el dragón se forma dormido, da un respingo, abre los ojos y vela el dado: laten a la vez hasta que lo tocan
           this.duerme = Math.min(1, this.duerme + dt / 0.8); const DESPIERTA = 0.85, w0 = this.velando - DESPIERTA; this.velando += dt; const w = this.velando - DESPIERTA, n = Math.floor(w / 2.3), x = w < 0 ? 1 : (w - n * 2.3) / (n ? 0.5 : 0.75), tic = x < 1 ? Math.sin(Math.PI * x ** 0.55) * (n ? 0.65 : 1) : 0; if (w0 < 0 && w >= 0) { const N = this.nido(); this.sacudir(0.09, 420); T.soltarChispas(N.x, N.y, 1.1); this.fondo.fogonazo("#ffd76a", 0.28); }
           const N = this.nido(dt), late = 0.5 - 0.5 * Math.cos(this.t * 5.24), v = this.velo2, d = this.dado, q = suave(Math.min(1, this.duerme * 1.6)); d.position.x += N.x * q; d.position.y = d.position.y * (1 - q) + (N.y + Math.sin(this.t * 1.8) * 0.06) * q; d.scale.setScalar(1 + (N.dado * (1 + late * 0.12 + tic * 0.16) - 1) * q);
-          if (T.cine?.ok) T.cine.poner(N, this.t, { forma: this.duerme, brio: late * 0.10 + tic * 0.35 }); else T.invocar(N, this.duerme, tic * 0.55, this.t * 0.6, late * 0.14 + tic * 0.2, tic, w < 0 ? 0 : Math.min(1, w * 4) * (0.45 + late * 0.55), tic); v.visible = true; v.material.opacity = 0.42 * this.duerme; T.brillar(this.t, d.position.x, d.position.y, 5.2 * N.dado, { carga: a * 0.7, rayos: 0.1 + late * 0.35 + tic * 0.4 }); for (const m of d.material) m.emissiveIntensity = 0.2 + late * 1.1 + tic * 0.5;
+          if (T.cine?.ok) T.cine.poner(N, this.t, { forma: this.duerme, brio: late * 0.10 + tic * 0.35 }); else T.invocar(N, this.duerme, tic * 0.55, this.t * 0.6, late * 0.14 + tic * 0.2, tic, w < 0 ? 0 : Math.min(1, w * 4) * (0.45 + late * 0.55), tic); v.visible = true; v.material.opacity = (this.enArena ? 0.12 : 0.42) * this.duerme; T.brillar(this.t, d.position.x, d.position.y, 5.2 * N.dado, { carga: a * 0.7, rayos: 0.1 + late * 0.35 + tic * 0.4 }); for (const m of d.material) m.emissiveIntensity = 0.2 + late * 1.1 + tic * 0.5;
         } else T.brillar(this.t, 0, this.dado.position.y, 5.6, { carga: a * 0.7, rayos: 0.42 }); }
       if (this.faseDado === "resultado") T.brillar(this.t, 0, 0.22, z.fin < 1 ? (seis ? 11 : 7) : 7, { golpe: z.fin ?? 0, rayos: seis ? 1.2 : 0.35, fuerza: seis ? 0.8 : 0.6 });
       z.giro += dt * z.v; T.sellar(z.op, z.abre, z.giro, this.t, z.onda); if (T.volar(dt)) sigue = true;
@@ -744,7 +754,8 @@ export class Montana {
       if (!sigue) { clearTimeout(this.reloj); this.reloj = setTimeout(() => this.mesa.pedir(), 40); }
     }
     if (this.objetos.apartar(this.fichas.map((f) => f.s), dt, this.quieto)) this.mesa.pedir(); this.fondo.pintar(dt); this.nubarrones();
-    if (this.enArena) for (const o of this.mesa.camara.children) if (o !== this.gDado && o !== this.velo2 && !this.fijos.includes(o)) o.visible = false;
+    if (this.enArena) for (const o of this.mesa.camara.children) if (o !== this.gDado && o !== this.velo2 && !this.fijos.includes(o) && !this.campo.piezas.includes(o)) o.visible = false;
+    this.campo.mover(this.t, dt, this.mesa.renderer.domElement);
     return sigue;
   }
   nubarrones() { const c = this.cam, u = this.fondo.u, p = this.mesa.camara.position; if (c) this.mar.mover(c.fi + (this.arrastreFi || 0), c.d, this.quieto ? 20 : this.t, u.mundo.value, u.mal.value, Math.hypot(p.x, p.z), p.y); }
@@ -759,5 +770,5 @@ export class Montana {
   /** Centro del dado y de una ficha, en px del lienzo. */
   dondeDado() { const d = this.dado, e = this.faseDado === "espera" && this.duerme > 0; return { ...this.mesa.aPantalla(e ? d.position.x : 0, e ? d.position.y : 0, 0, this.gDado), px: this.pxDado * (e ? Math.max(0.8, d.scale.x) : 1) }; }
   dondeFicha(i, y = 1.7) { const f = this.fichas[i]; return f ? this.mesa.aPantalla(0, y, 0, f.g) : null; }
-  destruir() { this.tirada.soltar(); clearTimeout(this.reloj); clearTimeout(this.tapa); this.objetos.soltar(); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.mar.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
+  destruir() { this.tirada.soltar(); this.campo.soltar(); clearTimeout(this.reloj); clearTimeout(this.tapa); this.objetos.soltar(); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.mar.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
 }

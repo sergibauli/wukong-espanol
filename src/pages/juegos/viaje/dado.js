@@ -99,8 +99,8 @@ export class Tirada {
   u(o) { return o.material.uniforms; }
   /** Si hay dragón que enseñar: el del vídeo o, de reserva, el de malla. */
   get hay() { return !!this.cine?.ok || !!this.u(this.dragon).mapa.value; }
-  /** 1: el dragón rojo de quien reta (el del rival es el de jade azulado). */
-  colorear(k) { this.u(this.dragon).tono.value = k; if (this.cine) this.cine.u.tono.value = k; }
+  /** 1: el dragón rojo de quien reta; −1: el azul del rival; 0: el suyo, de jade. */
+  colorear(k) { this.u(this.dragon).tono.value = Math.max(0, k); if (this.cine) this.cine.u.tono.value = k; }
   /** Sin tirada en marcha: solo queda el sello. */
   quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.cine?.parar(); this.quemar(0); this.u(this.sello).onda.value = 0; }
   sellar(op, abre, giro, t, onda = 0) { const s = this.u(this.sello); this.sello.visible = op > 0.01 && !this.sinSello; s.op.value = op; s.abre.value = abre; s.giro.value = giro; s.t.value = t; s.onda.value = onda; }
