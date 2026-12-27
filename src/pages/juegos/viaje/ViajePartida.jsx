@@ -8,7 +8,7 @@ import { addXp } from "../../../lib/gamification.js";
 import { barajar, leerNumero, guardarNumero, sinAcentos, tieneChino } from "../jbComun.jsx";
 import { MarcoPartida, BotonMarco, Dato, HojaPartida } from "../tablero/MarcoPartida.jsx";
 import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
-import { Cielo } from "./Cielo.jsx";
+import { Cielo, Subiendo } from "./Cielo.jsx";
 import { montanaLista, tomarMontana } from "./escenario.js";
 import { useMusica } from "./musica.js";
 import { FICHAS, HEROES, QUIEN, imagen, retrato, otroHeroe } from "./personajes.js";
@@ -411,7 +411,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const jugadores = (config.modo === "mono" ? [{ nombre: "Tú", color: config.heroe }, { nombre: HEROES[otroHeroe(config.heroe)].nombre, color: otroHeroe(config.heroe), cpu: true }] : FICHAS.slice(0, config.cuantos).map((f, i) => ({ nombre: config.nombres[i] || `Jugador ${i + 1}`, color: f.color })))
       .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, helado: false, doble: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, pistas: 1, hechas: 0, vuelven: [], repaso: [], pergaminos: [] }));
     e.arena(false); e.ponerNoche?.(0);
-    st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) }; if (soundEnabled) prepararFrases(jugadores.map((j) => j.color)); setTimeout(() => prepararCines(), 2500);
+    st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) }; if (soundEnabled) prepararFrases(jugadores.map((j) => j.color)); setTimeout(() => { prepararCines(); escena.current?.campo?.preparar(); new Image().src = "./juegos/viaje/vs.webp"; }, 2500);
     e.gira = 0; e.limpiarPergaminos?.(); e.ponerFichas(jugadores); e.general(); pintar();
     try {
       e.bajada();
@@ -470,8 +470,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       </>}>
       <div className={`vj-zona${lista ? " es-lista" : ""}${mirando ? " es-mirando" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
         <Cielo ref={cielo} />
-        {s?.duelo && <DueloEscena d={s.duelo} />}
-        {!lista && <div className="vj-espera"><picture><source media="(orientation: landscape)" srcSet="./juegos/viaje/portada.webp" /><img src="./juegos/viaje/portada-movil.webp" alt="" /></picture><p>Subiendo al valle… <span>正在进山……</span></p></div>}
+        {s?.duelo && <DueloEscena d={s.duelo} plana={plana} />}
+        {!lista && <Subiendo />}
         <div className="vj-escena" {...escenaToques}>
           {plana && s && <Plano e={e} turno={s.turno} />}
           <div className="vj-lienzos" ref={lienzo} hidden={plana} />

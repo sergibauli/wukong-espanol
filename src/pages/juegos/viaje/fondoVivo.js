@@ -81,11 +81,12 @@ export class FondoVivo {
     this.telon.frustumCulled = false; this.telon.renderOrder = -1000; m.mesa.mundo.add(this.telon); this.luz = new Vector3(); this.cA = new Color();
     this.peliculas = []; this.valle = new Lejania(m, this, { glsl: COMUN, base: m.base });
   }
-  /** Cielos en movimiento: cada vídeo se pide al llegar a su mundo y solo corre mientras se ve. Sin él (red, ahorro, equipo lento) queda el panorama. */
+  /** Cielo en movimiento, solo en el segundo mundo y tras 3 s seguidos en él: ni la entrada ni el paseo inicial de la cámara enseñan vídeo (es de 720p y se nota al lado del panorama).
+   *  Sin él (red, ahorro, equipo lento) queda el panorama. */
   animar(dt) {
-    const m = this.m, w = this.u.mundo.value; this.espera = (this.espera || 0) + dt; if (m.quieto || this.espera < 3 || navigator.connection?.saveData) return;
-    [w.x, w.y].forEach((k, i) => {
-      const toca = k > 0.02 && (this.cada || 1) < 3; let x = this.peliculas[i];
+    const m = this.m, w = this.u.mundo.value; this.espera = w.y > 0.9 ? (this.espera || 0) + dt : 0; if (m.quieto || navigator.connection?.saveData) return;
+    [0, w.y].forEach((k, i) => {
+      const toca = k > 0.02 && (this.cada || 1) < 3 && (this.espera > 3 || this.vivos.getComponent(i) > 0); let x = this.peliculas[i];
       if (toca && !x) { x = this.peliculas[i] = document.createElement("video"); Object.assign(x, { muted: true, loop: true, playsInline: true, preload: "auto", src: `${m.base}juegos/viaje/cine-cielo-${i + 1}.mp4` }); x.onplaying = () => { if (x.tex || !this.telon.parent) return; x.tex = new VideoTexture(x); this.telon.material.uniforms[`v${i + 1}`].value = x.tex; }; }
       if (!x) return; if (toca && x.paused && !x.pide) { x.pide = true; x.play().catch(() => { x.roto = true; }).finally(() => { x.pide = x.roto || false; }); } else if (!toca && !x.paused) x.pause();
       const v = this.vivos.getComponent(i); this.vivos.setComponent(i, Math.max(0, Math.min(1, v + (x.tex && toca ? dt : -dt) * 0.8)));

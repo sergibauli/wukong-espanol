@@ -16,11 +16,13 @@ export const Cielo = React.forwardRef(function Cielo(_, ref) {
 });
 export const seguirCielo = (el, m) => { const s = el?.style; s?.setProperty("--alt", (m.altura || 0).toFixed(3)); s?.setProperty("--giro", (m.giro || 0).toFixed(4)); s?.setProperty("--noche", Math.max(m.noche || 0, m.velo || 0).toFixed(2)); };
 
-const ANCHA = "(min-width: 1024px), (orientation: landscape) and (max-height: 520px)";
-/** Entrada del juego: la misma montaña de la partida, con el personaje elegido en primer plano. Mientras carga, una captura suya.
+/** Mientras se prepara la torre: el cielo del propio juego, nítido, y una luz que late. Nada de capturas: al fundirse con el 3D parecían un vídeo malo. */
+export const Subiendo = () => <div className="vj-sube"><i /><p>Subiendo al valle… <span lang="zh-CN">正在进山……</span></p></div>;
+
+/** Entrada del juego: la misma montaña de la partida, con el personaje elegido en primer plano. Mientras carga, `Subiendo`.
  *  `modo`: configuración elegida · `mando.current.celebrar()`: la voltereta de antes de empezar. */
 export function MundoViaje({ modo, mando }) {
-  const caja = React.useRef(null), cielo = React.useRef(null), escena = React.useRef(null), [lista, setLista] = React.useState(false), [ancha] = React.useState(() => matchMedia(ANCHA).matches);
+  const caja = React.useRef(null), cielo = React.useRef(null), escena = React.useRef(null), [lista, setLista] = React.useState(false);
   const quienes = modo.modo === "varios" ? FICHAS.slice(0, modo.cuantos).map((f) => f.color).join() : modo.heroe, pedidos = React.useRef(quienes), puestos = React.useRef("");
   const { soundEnabled } = useSound(), suena = React.useRef(soundEnabled); suena.current = soundEnabled;
   const presentar = React.useCallback((ya) => { const m = escena.current, q = pedidos.current; if (!m || puestos.current === q) return; puestos.current = q; if (!ya && suena.current) voz(q.split(",").pop(), "elige"); m.presentar(q.split(",").map((color) => ({ color })), ya); }, []);
@@ -38,7 +40,7 @@ export function MundoViaje({ modo, mando }) {
   return (
     <div className={`vj-mundo${lista ? " es-lista" : ""}`} aria-hidden="true" ref={caja}>
       <Cielo ref={cielo} />
-      <img src={`./juegos/viaje/portada${ancha ? "" : "-movil"}.webp`} alt="" />
+      <Subiendo />
     </div>
   );
 }
