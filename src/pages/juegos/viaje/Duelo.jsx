@@ -8,21 +8,21 @@ const LADO = ["255,120,40", "80,170,255"]; // rojo, quien reta; azul, el rival
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const dibujo = (color, pose) => `./juegos/viaje/personajes/${QUIEN[color]}-${pose}.webp`;
 
-/** El dragón en llamas detrás de quien gana (rojo si gana quien reta; azulado, el rival). Si no arranca, se queda el estadio. */
+/** Sin WebGL: el dragón de quien gana, atacando en su mitad (con WebGL lo pinta campo.js). Si no arranca, se queda el campo. */
 function Gloria({ src, lado }) {
   const v = React.useRef(null), [va, pon] = React.useState(false);
   React.useEffect(() => { const x = v.current; x.muted = true; x.play().then(() => pon(true)).catch(() => {}); return () => x.pause(); }, []);
   return <video ref={v} className={`vj-duelo__gloria es-${lado}${va ? " es-lista" : ""}`} src={src} muted loop playsInline preload="auto" />;
 }
 
-/** Detrás del lienzo: las dos mitades en foto fija y el dragón en llamas de quien gana.
+/** Detrás del lienzo: las dos mitades en foto fija.
  *  `d`: { a, b, fase: cartel (solo si no hay vídeo) | entra | tira | sale | empate | fin, turno (0 o 1), val: [de a, de b], ronda, ganador?, burla? } con `a` quien reta. */
 export function DueloEscena({ d, plana }) {
   const gana = d.ganador == null ? null : d.ganador === d.a.id ? "izq" : "der";
   return (
     <div className="vj-duelo" aria-hidden="true">
       <Mitades />
-      {gana && !quieto() && <Gloria src={`./juegos/viaje/cine-gloria${gana === "izq" ? "-roja" : ""}.mp4`} lado={gana} />}
+      {plana && gana && !quieto() && <Gloria src={`./juegos/viaje/cine-ataca-${gana === "izq" ? "rojo" : "azul"}.mp4`} lado={gana} />}
       {plana && <Rayo />}
     </div>
   );

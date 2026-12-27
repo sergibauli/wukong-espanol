@@ -189,10 +189,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     if (!j.cpu) s.tiros = (s.tiros || 0) + 1;
     s.pregunta = null; s.mono = null; s.dado = "rodando"; s.valor = null; pintar();
     e.postura(j.id, "lanza"); await e.lanzar(valor, fuerza, sonarDado(j));
-    if (valor === 6) { const clave = Math.random(); sonido.current.dado("seis"); sonido.current.chino(j.color, "seis", 0, 0.25); s.dice = { id: j.id, zh: FRASES.seis[0], tipo: "seis", clave }; setTimeout(() => { if (st.current === s && s.dice?.clave === clave) { s.dice = null; pintar(); } }, 2600); }
+    if (valor === 6) { const clave = Math.random(); sonido.current.dado("seis"); sonido.current.chino(j.color, "seis", 0, 0.4); navigator.vibrate?.([80, 1420, 60, 160, 70, 210, 260]); s.dice = { id: j.id, zh: FRASES.seis[0], tipo: "seis", clave }; setTimeout(() => { if (st.current === s && s.dice?.clave === clave) { s.dice = null; pintar(); } }, 2600); }
     e.postura(j.id, null); sigue(id);
     s.dado = "resultado"; s.valor = valor; s.doble = !!j.doble; if (j.doble) { sonido.current.playSpell?.(); e.fogon?.(j.id); } pintar();
-    await esperar(valor === 6 ? 1500 : j.cpu ? 550 : 700, id);
+    await esperar(valor === 6 ? 2300 : j.cpu ? 550 : 700, id);
     e.ocultarDado(); s.dado = null;
     const pasos = j.doble ? valor * 2 : valor; j.doble = false; s.seis = valor === 6;
     return pasos;
@@ -223,7 +223,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const s = st.current, e = escena.current, i = j.id, son = sonido.current;
     // Duelo de dados: sin preguntas. Tira cada uno el suyo, gana el más alto y, si empatan, se repite
     const dos = [j, otro], pone = (o) => { s.duelo = { a: j, b: otro, val: [], ...o }; pintar(); };
-    const visto = await cine(id, "reto", { versus: dos, desde: casilla ? 0 : 1.32, alGolpe: (k) => { son.dado(["choca", "choca", "grune", "duelo", "ruge"][k], 0); if (k === 2) { son.voz(j.color, "elige"); setTimeout(() => son.voz(otro.color, "elige"), 420); } navigator.vibrate?.(k > 2 ? [60, 30, 160] : 40); } });
+    if (casilla) { son.dado("tambor", 2); e.sacudir?.(0.12, 700); navigator.vibrate?.(140); }
+    const visto = await cine(id, "reto", { versus: dos, desde: casilla ? 0 : 1.32, alGolpe: (k) => { son.dado(["tambor", "tambor", "grune", "duelo", "ruge"][k], k); if (k === 2) son.dado("tambor", 2); if (k === 2) { son.voz(j.color, "elige"); setTimeout(() => son.voz(otro.color, "elige"), 420); } navigator.vibrate?.(k > 2 ? [60, 30, 160] : 40); } });
     if (!visto && casilla) { e.casilla("reto", i); await esperar(650, id); }
     for (const x of dos) if (x.lleva) { x.lleva = false; e.colgar(); }
     e.arena(true); if (visto) { pone({ fase: "entra" }); await esperar(450, id); } else { son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 500); pone({ fase: "cartel" }); await esperar(2300, id); }
@@ -480,12 +481,11 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         <div className={`vj-fx${s?.fx ? ` es-${s.fx}` : ""}${s?.pregunta && s.pregunta.elegida == null ? " es-pregunta" : ""}`} aria-hidden="true" />
         {s && <Via jugadores={s.jugadores} turno={s.turno} mueve={s.mueve} dice={s.dice} caja={via} />}
         {s?.paso && !plana && <b className="vj-paso" ref={cuenta} key={s.paso.k} aria-hidden="true"><i>{NUMEROS[s.paso.n]}</i></b>}
-        {s?.valor && !s.paso && <div className={`vj-valor${s.valor === 6 ? " es-seis" : ""}`} key={s.valor} ref={cifra}><i><b>{s.valor}{s.doble && <span className="vj-doble"> ×2</span>}</b><span>{NUMEROS[s.valor]}</span></i></div>}
+        {s?.valor && s.valor !== 6 && !s.paso && <div className="vj-valor" key={s.valor} ref={cifra}><i><b>{s.valor}{s.doble && <span className="vj-doble"> ×2</span>}</b><span>{NUMEROS[s.valor]}</span></i></div>}
         {s?.dado === "espera" && <button type="button" className="vj-dado" ref={plana ? null : dado} autoFocus aria-label="Tirar el dado · 掷骰子" {...dadoToques}>{plana && <Dice5Icon size={64} aria-hidden="true" />}</button>}
         {s?.dado === "espera" && !s.duelo && (s.tiros || 0) < 2 && <p className="vj-tocadado"><PointerIcon size={24} aria-hidden="true" /><span>Toca el dado<small lang="zh-CN">点一下骰子</small></span></p>}
         {s && !plana && lista && !s.duelo && <button type="button" className="vj-ver" onClick={verMontana} aria-pressed={mirando} aria-label="Ver la montaña entera · 看全景" title="Ver la montaña · 看全景"><MountainIcon size={24} aria-hidden="true" /></button>}
         {s?.duelo && <DueloFrente d={s.duelo} />}
-        {s?.valor === 6 && s.dado === "resultado" && <p className="vj-666" translate="no" aria-hidden="true"><b>6</b><b>6</b><b>6</b></p>}
         {s?.cine && <Cinematica key={s.cine.n} c={s.cine} />}
         {s?.aviso && (
           <div className={`vj-aviso es-${s.aviso.tono || "oro"}`} key={s.aviso.k} aria-hidden="true">
