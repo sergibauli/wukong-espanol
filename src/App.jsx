@@ -52,7 +52,6 @@ const TutorVozPage = perezosa(SECCIONES["/tutor-voz"]);
 const VideosPage = perezosa(() => import("./pages/VideosPage.jsx"));
 const EnjambrePage = perezosa(() => import("./pages/juegos/EnjambrePage.jsx"));
 const ClasePage = perezosa(() => import("./pages/ClasePage.jsx"));
-const PromoPage = perezosa(() => import("./pages/PromoPage.jsx"));
 const KahootPage = perezosa(() => import("./pages/juegos/KahootPage.jsx"));
 const PalacioPalabrasPage = perezosa(() => import("./pages/juegos/PalacioPalabrasPage.jsx"));
 const UnoPage = perezosa(() => import("./pages/juegos/UnoPage.jsx"));
@@ -566,7 +565,6 @@ function AppRoutes() {
           <Route path="/juegos/teatro" element={<RequireAuth><TeatroDialogosPage /></RequireAuth>} />
           <Route path="/clases" element={<Navigate to="/dashboard" replace />} />
           <Route path="/clase" element={<ClasePage />} />
-          <Route path="/promo" element={<PromoPage />} />
           <Route
             path="/juegos/kahoot"
             element={

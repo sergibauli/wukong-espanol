@@ -51,7 +51,6 @@ const PANTALLAS = [
   ["37-ayudas", "Ayudas", "/ayudas", true],
   ["38-videos", "Vídeos", "/videos", true],
   ["39-audicion", "Audición (acentos)", "/audicion", true],
-  ["40-promo", "Presentación (promo)", "/promo", true],
 ];
 
 const recursosDescargados = new Map(); // url absoluta → ruta relativa dentro de recursos/

@@ -9,7 +9,7 @@ const SECCIONES = {
   unidades: ["/modulos", "/modulos/modulo-1", "/modulos/modulo-30", "/modulos/modulo-75", "/clase"],
   dele: ["/oficial", "/oficial/A2", "/oficial/A2/1", "/oficial/B2/1", "/examenes", "/examenes-nivel/A1", "/examinador-oral", "/audicion", "/examenes/generador"],
   herramientas: ["/diccionarios", "/memoria", "/gramatica", "/consejos", "/ayudas", "/generador", "/tutor-voz", "/tv", "/videos", "/pronunciacion", "/pronunciacion/templo"],
-  juegosA: ["/juegos", "/juegos/ruleta", "/juegos/ahorcado", "/juegos/memory", "/juegos/sopa", "/juegos/scramble", "/juegos/kahoot", "/juegos/uno", "/enjambre", "/promo"],
+  juegosA: ["/juegos", "/juegos/ruleta", "/juegos/ahorcado", "/juegos/memory", "/juegos/sopa", "/juegos/scramble", "/juegos/kahoot", "/juegos/uno", "/enjambre"],
   juegosB: ["dragon-jade", "fichas-palacio", "brisca", "viaje-mono", "pincel-magico", "pinball-dragon", "turbo-kart", "mapa-mental", "teatro", "palacio-palabras"].flatMap((j) => ["/juegos/" + j, `/juegos/${j}?m=3&clase=1`]),
 };
 // Límites: bloqueo = parte de las tareas largas por encima de 50 ms al cargar; reposo y scroll = % del hilo principal ocupado
