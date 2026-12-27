@@ -1,6 +1,6 @@
 // v68 · Las bolas del duelo: esferas de cristal con el poder vivo por dentro (llama, tormenta, escudo o flor de loto). Un solo lienzo WebGL las dibuja en fila (Elige.jsx).
 // Las mismas, quietas, están en public/juegos/viaje/orbe-*.webp para cuando no hay WebGL y para los marcadores.
-export const ORBES = ["ataque", "tormenta", "escudo", "loto"];
+export const ORBES = ["ataque", "tormenta", "escudo", "loto", "baston", "rayo", "abanico", "espejo", "fenix"]; // las cuatro primeras las pinta el shader; las demás son dibujos del dueño (PINTADAS en Elige.jsx)
 const FRAG = /* glsl */ `precision highp float; uniform vec2 centro; uniform float radio, t, k, tipo, viva;
 float az(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float az3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }

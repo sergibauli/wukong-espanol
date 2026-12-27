@@ -5,3 +5,4 @@
 .vj-duelo__lado:has(.es-vivo) .vj-duelo__risco::before { opacity: 0; } /* la sombra la pinta el lienzo, y se encoge al saltar */
 /* Vencido, en la versión quieta: el dibujo ya está sentado, así que solo se apaga un poco */
 .vj-duelo__lado.es-ko .vj-cuerpo:not(.es-vivo) { animation: vjHerido .62s linear both, vjAbatido .6s .75s ease-in forwards; } @keyframes vjAbatido { to { transform: none; filter: saturate(.6) brightness(.8); } }
+.vj-duelo__lado.es-izq.es-ko .vj-cuerpo:not(.es-vivo) { animation-name: vjHerido, vjAbatidoFuego; } @keyframes vjAbatidoFuego { to { transform: none; filter: sepia(.5) saturate(1.35) hue-rotate(-14deg) brightness(.84) drop-shadow(2px -1px 5px rgba(255, 140, 50, .85)); } }

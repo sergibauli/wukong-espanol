@@ -524,12 +524,18 @@ export class Montana {
     this.campo.turno(null);
     for (const o of this.fijos) o.visible = true;
     const c = this.dado.clone(), g = new Group(); c.children.forEach((o, i) => { const de = this.dado.children[i]; if (this.ascuas.includes(de)) { o.material = de.material.clone(); o.userData.propio = true; o.visible = de.visible; } });
+    const de = this.ascuas[0], sombra = new Mesh(de.geometry, new MeshBasicMaterial({ color: this.puesto ? "#030a30" : "#1c0304", alphaMap: de.material.map, transparent: true, opacity: 0.62, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); sombra.userData.propio = true; sombra.renderOrder = 8.9; sombra.scale.setScalar(5.6); g.add(sombra); // lo despega del fuego o del hielo que tiene detrás
     g.add(c); g.position.copy(this.gDado.position); g.scale.copy(this.gDado.scale); g.userData.k = this.puesto; this.mesa.camara.add(g); this.fijos.push(g); this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos();
   }
   /** Para el choque los dos dados se apartan, más pequeños: cada uno junto a su número y en su campo (v67-viaje-duelo.css los coloca igual). */
   enfrentar() {
-    const m = this.mesa, W = m.w || 1, H = m.h || 1, alto = W < H * 0.9, u = (10 * Math.tan((m.camara.fov * Math.PI) / 360)) / H, sitio = alto ? [[0.71, 0.725], [0.38, 0.245]] : [[0.45, 0.6], [0.585, 0.25]];
+    const m = this.mesa, W = m.w || 1, H = m.h || 1, alto = W < H * 0.9, u = (10 * Math.tan((m.camara.fov * Math.PI) / 360)) / H, sitio = alto ? [[0.735, 0.725], [0.38, 0.245]] : [[0.45, 0.6], [0.585, 0.25]];
     this.fijos.forEach((g, n) => { const i = g.userData.k ?? n, [x, y] = sitio[i], a = g.position.clone(), b = a.clone().set((x - 0.5) * W * u, (0.5 - y) * H * u, a.z), e = g.scale.x; m.paso(this.quieto ? 1 : 420, (t) => { const k = suave(t); g.position.lerpVectors(a, b, k); g.position.y += Math.sin(Math.PI * k) * e * 0.35; g.scale.setScalar(e * (1 - 0.42 * k)); g.rotation.z = Math.sin(Math.PI * k) * (i ? -0.3 : 0.3); }); });
+  }
+  /** El vendaval del abanico se lleva por los aires el dado ya tirado de `k`. */
+  soplar(k) {
+    const g = this.fijos.find((o) => (o.userData.k ?? 0) === k); if (!g) return; this.fijos = this.fijos.filter((o) => o !== g); const a = g.position.clone(), e = g.scale.x, fuera = () => { g.removeFromParent(); g.traverse((x) => { if (x.userData.propio) x.material.dispose(); }); this.mesa.pedir(); };
+    if (this.quieto) return fuera(); this.mesa.paso(1150, (t) => { const q = t * t; g.position.set(a.x + Math.sin(t * 13) * e * 0.9 * t, a.y + q * e * 7, a.z); g.rotation.set(t * 9, t * 14, t * 5); g.scale.setScalar(Math.max(0.001, e * (1 - q * 0.75))); if (t >= 1) fuera(); });
   }
   /** Se acaba el duelo: el dragón de `k` se queda con el campo y los dados, que ya no cuentan nada, se van. */
   async premiar(k) {
