@@ -171,7 +171,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const cerrar = (q = st.current?.pregunta) => { const s = st.current; if (!q || s?.pregunta !== q || q.elegida == null) return; s.pregunta = null; pintar(); q.resolver(q.ok); };
 
   // ---------- dado y movimiento ----------
-  const sonarDado = (j) => (n) => { const u = sonido.current; if (n === -3) { u.dado("fuego"); navigator.vibrate?.([30, 30, 60, 30, 90]); } else if (n === -2) u.dado("ruge"); else if (n === -4) u.dado("grune"); else if (n < 0) { u.dado("sube"); u.voz(j.color, "golpe"); } else if (n < 10) { u.dado("choca", n); if (!n) navigator.vibrate?.(18); } else u.dado("punto", n - 10); };
+  const sonarDado = (j) => (n) => { const u = sonido.current, hielo = escena.current?.azul; if (n === -5) u.dado("estela"); else if (n === -3) { u.dado("fuego", hielo); navigator.vibrate?.([30, 30, 60, 30, 90]); } else if (n === -2) u.dado("ruge", hielo); else if (n === -4) u.dado("grune", hielo); else if (n < 0) { u.dado("sube"); u.voz(j.color, "golpe"); } else if (n < 10) { u.dado("choca", n); if (!n) navigator.vibrate?.(18); } else u.dado("punto", n - 10); };
   /** El respingo del dragón al despertarse con el dado (Montana.velando). */
   const grunir = () => setTimeout(() => { const e = escena.current; if (st.current?.dado === "espera" && e?.tirada && !e.quieto) { sonido.current.dado("grune"); navigator.vibrate?.(25); } }, 850);
   /** Una tirada del duelo: `k`, 0 para quien reta y 1 para su rival. Devuelve lo que sale. */
@@ -249,7 +249,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       // Un solo ataque por ronda: el de quien ha sacado más. El otro se cubre y, si su bola es de defensa, le vale ahora
       const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; efecto = k == null ? null : tactica(orbes[k], orbes[1 - k], val[k]); e.enfrentar();
       if (k == null) { son.dado("tambor", 2); va({ fase: "empate", val, orbes }); await esperar(1300, id); continue; } // nadie ataca
-      va({ fase: "choque", ataca: k, val, orbes, efecto }); avivar(1); e.campo?.atacar?.(k); son.voz(dos[k].color, "elige"); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE + (efecto.devuelve ? DEVUELTO : 0), id);
+      va({ fase: "choque", ataca: k, val, orbes, efecto }); avivar(1); e.campo?.atacar?.(k); son.voz(dos[k].color, "elige"); son.dado("grune", k); setTimeout(() => son.dado("fuego", k), 300); await esperar(CHOQUE + (efecto.devuelve ? DEVUELTO : 0), id);
       son.dado("tambor", 3); son.dado("choca"); e.campo?.golpe?.(2); navigator.vibrate?.([140, 50, 60]);
       const cae = efecto.devuelve ? k : 1 - k; g = dos[1 - cae]; p = dos[cae]; const quita = (efecto.quita = Math.min(vida[cae], efecto.quita)); vida[cae] -= quita; if (!efecto.devuelve) vida[k] = Math.min(RONDAS, vida[k] + efecto.cura); va({ fase: "golpe", ganador: g.id, val, orbes, efecto, ko: !vida[cae] }); if (quita) son.voz(p.color, "golpe"); else son.playSpell?.(); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[cae] ? 2100 : 2000, id); avivar(0);
       if (!vida[cae] && orbes[cae] === "fenix") { son.playSpell?.(); son.dado("fuego"); navigator.vibrate?.([30, 40, 60, 40, 120]); setTimeout(() => son.voz(p.color, "acierta"), 1100); va({ fase: "fenix", turno: cae, val, orbes }); await esperar(850, id); vida[cae] = 1; va({ fase: "fenix", alza: true, turno: cae, val, orbes }); await esperar(1800, id); }

@@ -79,6 +79,14 @@ export function voz(color, que, k = 0) {
   fuerza = que === "paso" ? 2 : PAREJO[color];
   try { if (que === "gana") { v.elige(t); v.acierta(t + 0.7); v.acierta(t + 1.35); } else v[que]?.(t, k); } catch { /* sin voz se juega igual */ } fuerza = 1;
 }
+/** La garganta del dragón: dos cuerdas graves que saturan, batidas unas 26 veces por segundo como un gruñido, y tres resonancias que se abren y se cierran. Los medios llevan el rugido: el altavoz del móvil no da los graves. `frio`: el de hielo, más agudo y con más aire. */
+function bramido(t, dur, vol, frio = false) {
+  const m = frio ? 1.28 : 1, sale = nudo(t, dur, vol, Math.min(0.16, dur * 0.2), 0.62), sat = ctx.createWaveShaper(), bate = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(); sat.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * 3.2));
+  bate.gain.value = 0.62; l.type = "triangle"; curva(l.frequency, [19, 31, 17], t, dur); lg.gain.value = 0.42; l.connect(lg).connect(bate.gain); l.start(t); l.stop(t + dur + 0.05); sat.connect(bate);
+  [[340, 760, 300, 3, 1.5], [820, 1500, 640, 4, 0.8], [2100, 2900, 1700, 5, 0.32]].forEach(([a, b, c, q, g]) => { const f = ctx.createBiquadFilter(), n = ctx.createGain(); f.type = "bandpass"; f.Q.value = q; curva(f.frequency, [a * m, b * m, c * m], t, dur); n.gain.value = g; bate.connect(f).connect(n).connect(sale); });
+  [[84, 142, 66], [126, 205, 97]].forEach((f) => onda("sawtooth", f.map((x) => x * m), t, dur, sat, { vib: 70, ritmo: 11 }));
+  const s = ctx.createBufferSource(), n = ctx.createGain(); s.buffer = ruido; s.loop = true; n.gain.value = frio ? 0.5 : 0.34; s.connect(n).connect(sat); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+}
 /** El dado: sube (carga y despegue), choca (0 fuerte, 1 y 2 rebotes), punto (cada punto que se enciende), seis (tres tambores que cierran el «六六六»). También el tambor del reto (uno) y duelo (gong y redoble). */
 export function golpeDado(que, k = 0) {
   if (!listo()) return; const t = ctx.currentTime + 0.005;
@@ -88,9 +96,10 @@ export function golpeDado(que, k = 0) {
     else if (que === "choca") { madera(t, 380 - k * 40, 0.3); onda("sine", [130, 70], t, 0.13, nudo(t, 0.13, 0.32, 0.003, 0.95)); }
     else if (que === "punto") campana(t, nota(784, k), 0.13, 0.7);
     else if (que === "agujero") { onda("sine", [240, 38], t, 1.5, nudo(t, 1.5, 0.4, 0.25, 0.8)); onda("sawtooth", [70, 34, 58], t, 1.6, nudo(t, 1.6, 0.05, 0.4, 0.8)); aire(t, 1.5, 0.26, [180, 1900], 1.2); [660, 990, 1320].forEach((f, i) => onda("sine", [f, f * 0.5], t + 0.15 + i * 0.12, 1.1, nudo(t + 0.15 + i * 0.12, 1.1, 0.05, 0.1, 0.9))); }
-    else if (que === "fuego") { aire(t, 1.5, 0.5, [500, 1500], 0.7); aire(t, 1.6, 0.42, [160, 420], 0.8, "lowpass"); aire(t + 0.05, 1.2, 0.16, [2600, 5200], 0.9); onda("sine", [70, 48], t, 1.4, nudo(t, 1.4, 0.4, 0.08, 0.7)); }
-    else if (que === "grune") { [[70, 96, 52], [104, 140, 76]].forEach((f, i) => onda("sawtooth", f, t, 0.5, nudo(t, 0.5, 0.05 - i * 0.015, 0.25, 0.7))); aire(t, 0.45, 0.14, [300, 800], 1); }
-    else if (que === "ruge") { [[62, 118, 44], [93, 171, 60], [41, 78, 30]].forEach((f, i) => onda("sawtooth", f, t, 1.15, nudo(t, 1.15, 0.075 - i * 0.015, 0.22, 0.75))); aire(t, 1.1, 0.3, [260, 950], 1.1); aire(t + 0.12, 0.9, 0.16, [1500, 420], 0.8); }
+    else if (que === "estela") { aire(t, 0.75, 0.3, [600, 2200, 500], 0.8); aire(t, 0.6, 0.12, [2600, 5200], 0.9); }
+    else if (que === "fuego") { bramido(t, 1.7, 0.5, !!k); aire(t, 1.5, 0.5, [500, 1500], 0.7); aire(t, 1.6, 0.42, [160, 420], 0.8, "lowpass"); aire(t + 0.05, 1.2, 0.16, [2600, 5200], 0.9); onda("sine", [70, 48], t, 1.4, nudo(t, 1.4, 0.4, 0.08, 0.7)); }
+    else if (que === "grune") { bramido(t, 0.6, 0.2, !!k); [[70, 96, 52], [104, 140, 76]].forEach((f, i) => onda("sawtooth", f, t, 0.5, nudo(t, 0.5, 0.05 - i * 0.015, 0.25, 0.7))); aire(t, 0.45, 0.14, [300, 800], 1); }
+    else if (que === "ruge") { bramido(t, 1.25, 0.6, !!k); [[62, 118, 44], [93, 171, 60], [41, 78, 30]].forEach((f, i) => onda("sawtooth", f, t, 1.15, nudo(t, 1.15, 0.075 - i * 0.015, 0.22, 0.75))); aire(t, 1.1, 0.3, [260, 950], 1.1); aire(t + 0.12, 0.9, 0.16, [1500, 420], 0.8); }
     else if (que === "tambor") tambor(t, 0.95 + k * 0.1, 70, 2);
     else if (que === "seis") { tambor(t, 0.8, 82, 1.1); [[1.5, 0.75], [1.72, 0.85], [2.0, 1.15]].forEach(([s, v], i) => tambor(t + s, v, i < 2 ? 92 : 66, i < 2 ? 0.6 : 2.2)); [98, 196, 294, 440].forEach((f, i) => onda("sine", [f, f * 0.99], t + 2, 1.9 - i * 0.25, nudo(t + 2, 1.9 - i * 0.25, 0.13 / (1 + i * 0.5), 0.005, 0.99))); }
     else if (que === "duelo") { [98, 147, 233, 349, 523].forEach((f, i) => onda("sine", [f, f * 0.985], t, 2 - i * 0.25, nudo(t, 2 - i * 0.25, 0.17 / (1 + i * 0.7), 0.005, 0.99))); tambor(t, 1.1, 66, 1.8); [0.42, 0.68, 0.88, 1.02, 1.13, 1.22, 1.3].forEach((s, i) => tambor(t + s, 0.42 + i * 0.06, i % 2 ? 104 : 90, 0.4)); tambor(t + 1.52, 1.25, 62, 2.4); } // golpe, redoble que se acelera y remate

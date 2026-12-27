@@ -8,7 +8,7 @@ export { CINE };
 const ASOMA = [{ as: 779 / 621, boca: [0.803, 0.62], ojo: [0.766, 0.427], cab: [0.724, 0.445, 0.224] }, { as: 717 / 520, boca: [0.157, 0.835], ojo: [0.26, 0.545], cab: [0.286, 0.6, 0.243] }];
 /** Dónde asoma en una pantalla de W×H (con la y hacia abajo) y dónde flota el dado. `z`: lo que se acerca; `falta`: 1, escondido tras la torre; 0, fuera del todo. */
 export function encuadre(W, H, k, z = 1, falta = 0) {
-  const m = ASOMA[k], alta = esAlta(W, H), as = W / H, w = alta ? 1.12 : Math.min(0.5, (0.66 * m.as) / as), h = (w * as) / m.as, x = (alta ? (k ? 0.09 : -0.21) : k ? 1.05 - w : -0.05) + falta * (k ? 0.3 : -0.3), y = (alta ? 0.1 : 0.035) + falta * 0.1, dado = alta ? (k ? [0.43, 0.7] : [0.57, 0.72]) : k ? [0.42, 0.77] : [0.58, 0.77];
+  const m = ASOMA[k], alta = esAlta(W, H), as = W / H, w = alta ? 1.12 : Math.min(0.5, (0.66 * m.as) / as), h = (w * as) / m.as, x = (alta ? (k ? 0.09 : -0.21) : k ? 1.05 - w : -0.05) + falta * (k ? 0.3 : -0.3), y = (alta ? 0.118 : 0.035) + falta * 0.1, dado = alta ? (k ? [0.43, 0.7] : [0.57, 0.72]) : k ? [0.42, 0.77] : [0.58, 0.77];
   const [cx, cy] = dado, a = ([p, q, r]) => [cx + (x + p * w - cx) * z, cy + (y + q * h - cy) * z, ...(r ? [r * w * z] : [])], [X, Y] = a([0, 0]); return { x: X, y: Y, w: w * z, h: h * z, alta, boca: a(m.boca), ojo: a(m.ojo), cab: a(m.cab), dado, dadoX: cx, dadoY: cy };
 }
 const FRAG = /* glsl */ `uniform vec2 res; uniform sampler2D mapa; uniform float t, k, forma, op, brio; uniform vec4 caja; uniform vec3 cab, gesto; uniform vec2 boca, ojo; ${UNIFORMES} ${BANA} ${VIVO}
@@ -19,10 +19,10 @@ void main(){
   vec3 c = mundoVivo(mapa, q, as, k, caja, cab, boca, ojo, gesto); vec2 l = (p - caja.xy) / caja.zw, d = p - vec2(aDado.x / res.x, 1. - aDado.y / res.y); d.x *= as;
   float n1 = vn(p * vec2(as, 1.) * 7. + vec2(t * .25, t * .4)), n2 = vn(p * vec2(as, 1.) * 19. + vec2(-t * .4, t * .9)), humo = n1 * .65 + n2 * .35;
   float al = alfaVivo * smoothstep(0., .22, forma * 1.5 - (1. - smoothstep(0., 1., 1. - l.y)) * .55 - humo * .45 + .02); // nace del humo, de la cabeza a la base
-  c *= mix(1., .70, gesto.x); c += (c * 1.1 + .04) * tono * (ba.x * .4 + ba.y * .5); c = min(c, 1.3) / (1. + .18 * smoothstep(.6, 1.3, max(c.r, max(c.g, c.b)))); c = min(c, 1.); c = mix(c, c * c * (3. - 2. * c), .16);
+  c *= mix(1., .70, gesto.x) * (1. - .30 * gesto.y); c += (c * 1.1 + .04) * tono * (ba.x * .4 + ba.y * .5); c = min(c, 1.3) / (1. + .18 * smoothstep(.6, 1.3, max(c.r, max(c.g, c.b)))); c = min(c, 1.); c = mix(c, c * c * (3. - 2. * c), .16);
   vec2 b = (l - mix(vec2(.40, .92), vec2(.80, .90), k)) * vec2(1., .9); float nube = smoothstep(.55, .05, length(b) + (humo - .5) * .5) * forma * .9; // el humo del que sale el cuello
   vec3 cn = mix(vec3(.13, .035, .03), vec3(.05, .10, .24), k) + tono * (.10 + .5 * brio + .55 * gesto.y) * smoothstep(.45, .8, n1) + tono * .10 * n2;
-  vec3 col = c * al; float tapa = al; col = mix(col, cn, nube * smoothstep(.50, .95, l.y + (humo - .5) * .3)); tapa = max(tapa, 0.) + (1. - tapa) * nube * smoothstep(.50, .95, l.y + (humo - .5) * .3);
+  vec3 col = c * al; float tapa = al; col += cn * nube * .55 * (1. - al); // solo luz: el humo oscuro se veía como una mancha
   vec2 e = (p - cab.xy) * vec2(as, 1.); float R = cab.z * as; col += tono * (1. - tapa) * forma * (exp(-dot(e, e) / (R * R * 3.)) * (.10 + .22 * gesto.y + .12 * gesto.x) + ba.x * .34 + ba.y * .30 + exp(-dot(d, d) * 26.) * aSale * (1. - aCorta) * .35); // su luz baña la torre
   for (float j = 0.; j < 3.; j++) { float s0 = 6. + j * 4.; vec2 r = p * vec2(as, 1.) * s0 + vec2(sin(t * .8 + p.y * 6. + j) * .3, t * (.5 + .3 * j + gesto.y * 1.6) * (1.4 - k * 2.2)); vec2 n = floor(r); float s = az2(n + j * 17.); vec2 o = fract(r) - vec2(.2 + .6 * s, .2 + .6 * fract(s * 91.7)); col += tono * exp(-dot(o, o) * 700.) * step(.84, s) * (.6 + .4 * sin(t * 4. + s * 50.)) * forma * exp(-dot(e, e) * 2.2); }
   gl_FragColor = vec4(min(col, 1.), tapa) * op; }`;
@@ -39,8 +39,8 @@ export class Cine {
   /** `n`: el nido (Montana.nido), con `radio`, medio dado en partes del alto. `seg`: null mientras espera o el segundo de la tirada. */
   poner(n, t, { seg = null, forma = 1, op = 1, brio = 0 }) {
     const u = this.u, r = u.res.value; this.plano.visible = !!n.pantalla && forma > 0.005 && op > 0.005; if (!this.plano.visible) { this.campo.aliento.parar(); return; }
-    const s = seg ?? 0, sale = Math.max(0, Math.min(1, (s - CINE.chorro) / 1.1)), z = 1 + 0.03 * Math.min(1, s / CINE.chorro) + 0.05 * sale * sale * (3 - 2 * sale), v = Math.min(forma, op), falta = (1 - v) ** 3, e = encuadre(r.x, r.y, this.k, z, falta); u.mapa.value = this.hojas[this.k];
-    u.k.value = this.k; u.caja.value.set(e.x, e.y, e.w, e.h); u.cab.value.set(...e.cab); u.boca.value.set(...e.boca); u.ojo.value.set(...e.ojo); u.t.value = t % 600; u.forma.value = forma; u.op.value = op; u.brio.value = brio; this.campo.aliento.poner(e, this.k, t, seg, n.radio, brio);
+    const s = seg ?? 0, sale = Math.max(0, Math.min(1, (s - CINE.chorro) / 1.1)), z = 1 + 0.03 * Math.min(1, s / CINE.chorro) + 0.05 * sale * sale * (3 - 2 * sale), v = Math.min(forma, op), falta = (1 - v) ** 2 * 3.3, e = encuadre(r.x, r.y, this.k, z, falta); u.mapa.value = this.hojas[this.k];
+    u.k.value = this.k; u.caja.value.set(e.x, e.y, e.w, e.h); u.cab.value.set(...e.cab); u.boca.value.set(...e.boca); u.ojo.value.set(...e.ojo); u.t.value = t % 600; u.forma.value = 1; u.op.value = Math.min(1, v * 6); u.brio.value = brio; this.campo.aliento.poner(e, this.k, t, seg, n.radio, brio);
   }
   parar() { if (this.plano.visible) this.campo.aliento.parar(); this.plano.visible = false; }
   soltar() { this.suelto = true; for (const x of this.hojas) x?.dispose(); }

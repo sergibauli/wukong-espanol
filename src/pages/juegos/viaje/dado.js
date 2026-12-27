@@ -43,7 +43,7 @@ void main(){
     float q = 1. - pow(1. - golpe, 3.2), fin = 1. - golpe, n = vn(u * 4. + golpe * 3.) * .6 + vn(u * 11. + golpe * 5. + 3.) * .4, abierto = smoothstep(.0, .28, golpe);
     vec2 rumbo = p / max(r, .001); float roto = (vn(rumbo * 2.6 + 5.) - .5) * .24 + (vn(rumbo * 8. + golpe * 2.) - .5) * .11 + (vn(rumbo * 24.) - .5) * .035, gana = smoothstep(.25, .7, vn(rumbo * 3.4 + golpe * 1.5 + 8.)); // el frente se rompe: ni círculo ni línea entera
     float R = q * .82 * (1. + roto), d = r - R; // onda principal: filo blanco y estela ardiente por dentro
-    float filo = (exp(-abs(d) * 34.) * .55) * fin * (.35 + .65 * abierto) * gana, cola = smoothstep(-.34 * q - .02, .0, d) * step(d, 0.) * (.1 + 1.1 * n * n) * fin * fin * abierto; c += vec3(1., .96, .82) * filo * 1.5 + fuego(.25 + .6 * smoothstep(-.3, 0., d)) * cola * 1.25; al += (filo + cola) * .55;
+    float filo = (exp(-abs(d) * 13.) * .20) * fin * (.35 + .65 * abierto) * gana, cola = smoothstep(-.34 * q - .02, .0, d) * step(d, 0.) * (.1 + 1.1 * n * n) * fin * fin * abierto; c += vec3(1., .96, .82) * filo * 1.5 + fuego(.25 + .6 * smoothstep(-.3, 0., d)) * cola * 1.25; al += (filo + cola) * .55;
     float R2 = (1. - pow(1. - lim1(golpe * 1.25 - .12), 2.4)) * .56 * (1. - roto * 1.4); c += vec3(1., .30, .22) * exp(-abs(r - R2) * 40.) * .6 * fin * (1. - gana * .8) * step(.12, golpe) * 1.4; // segunda onda, roja
     for (float k = 0.; k < 2.; k++) { float N = 30. + k * 26., i = floor((a / 6.2832 + .5) * N), h = az(vec2(i, 11. + k)), f = fract((a / 6.2832 + .5) * N) - .5, L = q * (.35 + .62 * h); c += fuego(.95 - golpe * .6) * smoothstep(.5, .0, abs(f) * (1.2 + r * 3.)) * smoothstep(L, L * .72, r) * smoothstep(L * .25, L * .8, r) * step(.42, h) * pow(fin, 1.6) * 1.15 * abierto; }
     float des = pow(fin, 5.); c += vec3(1., .93, .74) * (exp(-r * 7.) * 1.5 + exp(-abs(p.y) * 46.) * exp(-abs(p.x) * 2.2) * 1.6 + exp(-abs(p.x) * 60.) * exp(-abs(p.y) * 4.) * .8) * des; al += des * exp(-r * 3.) * .8;
@@ -91,6 +91,7 @@ export class Tirada {
     const g = this.g = new Group(), u = (o) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, { value: x }])), pon = (geo, mat, orden) => { const o = new Mesh(geo, mat); o.renderOrder = orden; o.frustumCulled = false; g.add(o); return o; };
     this.mapa = sello(m.movil ? 768 : 1024);
     this.sello = pon(new PlaneGeometry(4.3, 4.3), material(SELLO, u({ mapa: this.mapa, t: 0, giro: 0, op: 0, abre: 0, onda: 0 })), 6); this.sello.rotation.x = -1.14; this.sello.position.y = -0.74;
+    this.sombra = pon(new PlaneGeometry(1, 1), material("uniform float op; void main(){ float r = length(v - .5) * 2.; gl_FragColor = vec4(0., 0., 0., op * pow(max(0., 1. - r), 1.25)); }", u({ op: 0 })), 6.4); this.sombra.visible = false;
     this.columna = pon(new CylinderGeometry(1.95, 1.7, 2.7, 48, 1, true), helado(COLUMNA, u({ t: 0, op: 0 })), 7); this.columna.rotation.x = 0.43; this.columna.position.y = 0.45;
     this.luz = pon(new PlaneGeometry(1, 1), helado(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
     const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.webp`, (x) => { x.anisotropy = 4; if (this.suelta) x.dispose(); else { (this.laminas ||= []).push(x); pon(x); } }, undefined, () => {});
@@ -114,6 +115,8 @@ export class Tirada {
   /** El golpe contra el suelo: brasas o hielo que saltan. `q` 0–1. */
   salpicar(q, k = 1) { const o = this.salpica; if (!o) return; o.visible = q > 0 && q < 1 && !!this.u(o).mapa.value; if (!o.visible) return; const w = 2.3 * k * (0.95 + 1.15 * (1 - (1 - q) ** 2.6)), h = w * 1.4; this.u(o).q.value = q; this.u(o).azul.value = HIELO.value; o.scale.set(w, h, 1); o.position.set(0, -0.55 + h * 0.214, -0.15); }
   sellar(op, abre, giro, t, onda = 0) { const s = this.u(this.sello); this.sello.visible = op > 0.01 && !this.sinSello; s.op.value = op; s.abre.value = abre; s.giro.value = giro; s.t.value = t; s.onda.value = onda; }
+  /** La sombra del dado sobre el sello: cuanto más cerca del suelo, más prieta y más oscura. */
+  sombrear(x, y, e, op) { const o = this.sombra, h = Math.max(0, y); o.visible = op > 0.01 && !this.sinSello; o.position.set(x, -0.5 * e - 0.06, -0.12); o.scale.set(e * (1.75 + h * 0.5), e * (0.62 + h * 0.16), 1); this.u(o).op.value = op * 0.82 / (1 + h * 1.6); }
   energia(op, t) { this.columna.visible = op > 0.01 && !this.sinSello; const s = this.u(this.columna); s.op.value = op; s.t.value = t; }
   brillar(t, x, y, tam, { carga = 0, rayos = 0, golpe = 0, fuerza = 1 }) { const o = this.luz, s = this.u(o); o.visible = carga > 0.01 || rayos > 0.01 || (golpe > 0 && golpe < 1); o.position.set(x, y, -0.2); o.scale.setScalar(tam); s.t.value = t; s.carga.value = carga; s.rayos.value = rayos; s.golpe.value = golpe; s.fuerza.value = fuerza; }
   /** El dragón que guarda el dado. `nido`: { x, y, ancho }, con el centro de su anillo en (x, y). `forma` 0–1: cuánto se ha formado. */
@@ -131,7 +134,7 @@ export class Tirada {
   /** Con un seis asoma la cabeza del dragón y ruge. `d`: { x, y, lado } en lados del dado. */
   asomar(d, forma, ruge, t, tono) { const o = this.cabeza, s = this.u(o); o.visible = !!s.mapa.value && forma > 0.005; if (!o.visible) return; const w = d.lado * (0.86 + 0.14 * forma + ruge * 0.06); o.scale.set(w, w, 1); o.position.set(d.x, d.y - (1 - forma) * d.lado * 0.12, -0.6); s.t.value = t; s.forma.value = forma; s.ruge.value = ruge; s.tono.value = tono; }
   /** Reparte las chispas de un golpe en (x, y). */
-  soltarChispas(x, y, k) { for (const c of this.l) { const a = azar(0, TAU), f = azar(2.5, 8.5) * k; Object.assign(c, { x, y, vx: Math.cos(a) * f, vy: Math.abs(Math.sin(a)) * f * 1.05 + 1, e: azar(0.02, 0.055), vida: azar(0.55, 1.15) }); } this.hace = 0; this.chispas.visible = true; }
+  soltarChispas(x, y, k) { this.l.forEach((c, i) => { const a = azar(0, TAU), f = (1.2 + 7.5 * Math.random() ** 2) * k; Object.assign(c, { x, y, vx: Math.cos(a) * f, vy: Math.abs(Math.sin(a)) * f * 1.05 + 1, e: azar(0.014, 0.05), vida: i % 9 < 4 ? azar(0.35, 1.15) : 0.001 }); }); this.hace = 0; this.chispas.visible = true; }
   /** Las chispas vuelan por su cuenta: dt en segundos. Devuelve si quedan. */
   volar(dt) {
     if (!this.chispas.visible) return false; const T = (this.hace += dt), a = this.cp; let quedan = false;
