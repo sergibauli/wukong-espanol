@@ -54,7 +54,7 @@ export function Versus({ a, b, paso = 2, solo, campo }) {
         return (
           <div key={i} className={`vj-vs__ser es-${i ? "azul" : "rojo"}`}>
             <div className="vj-vs__cuerpo">{src && paso > 0 && <><i className="vj-vs__llama" />{[2, 1].map((n) => <img key={n} className={`es-eco${n}`} src={src} alt="" />)}<img src={src} alt="" /></>}</div>
-            {paso > 0 && <div className="vj-vs__placa" style={{ "--n": Math.max(5, largo(j.nombre)) }}><b><span>{j.nombre}</span></b><i lang="zh-CN">{HEROES[j.color].mote}</i></div>}
+            {<div key={paso > 0 ? "ya" : "hueco"} className="vj-vs__placa" style={{ visibility: paso > 0 ? undefined : "hidden", "--n": Math.max(5, largo(j.nombre)) }}><b><span>{j.nombre}</span></b><i lang="zh-CN">{HEROES[j.color].mote}</i></div>}
           </div>
         );
       })}

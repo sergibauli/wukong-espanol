@@ -45,5 +45,5 @@ export class Orbes {
     const { gl, c, u } = this, e = Math.min(2, window.devicePixelRatio || 1), W = Math.round(c.clientWidth * e), H = Math.round(c.clientHeight * e); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } gl.viewport(0, 0, W, H); gl.scissor(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     for (const o of lista) { const x = o.x * e, y = H - o.y * e, r = o.r * e, m = r * 1.45; gl.scissor(Math.floor(x - m), Math.floor(y - m), Math.ceil(m * 2), Math.ceil(m * 2)); gl.uniform2f(u.centro, x, y); gl.uniform1f(u.radio, r); gl.uniform1f(u.t, t + o.tipo * 3); gl.uniform1f(u.k, o.k); gl.uniform1f(u.tipo, o.tipo); gl.uniform1f(u.viva, o.viva ?? 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   }
-  soltar() { this.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
+  soltar() { this.c.style.visibility = "hidden"; this.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
 }

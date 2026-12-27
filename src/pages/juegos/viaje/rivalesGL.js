@@ -70,5 +70,5 @@ export class Rivales {
     this.seres.forEach(({ caja: c, hoja, ojos, tono }, i) => { const xi = x - i * 0.1; if (xi <= 0) return; gl.uniform1i(u.ser, i); gl.uniform1i(u.nor, 3 + i); gl.uniform4f(u.hoja, ...hoja); gl.uniform4fv(u.ojo, ojos); gl.uniform3f(u.tono, ...tono); gl.uniform4f(u.caja, ...c); gl.uniform4f(u.zona, c[0] - (i ? 0 : c[2] * 1.4), c[1] - c[3] * 0.25, c[2] * 2.4, c[3] * 1.25); gl.uniform1f(u.k, i); gl.uniform1f(u.lado, i ? 1 : -1); gl.uniform1f(u.x, xi); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
     if (y > 0) { const q = this.choque; gl.useProgram(q.p); gl.uniform2f(q.u.med, W, H); gl.uniform2f(q.u.cen, W * 0.5, H * 0.5); gl.uniform1f(q.u.m, Math.min(W * 0.62, H * 0.62)); gl.uniform1f(q.u.y, y); gl.uniform1f(q.u.t, x); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, y < 1.4 ? 260 : 1); }
   }
-  soltar() { this.gl?.getExtension("WEBGL_lose_context")?.loseContext(); this.gl = null; this.lienzo.width = this.lienzo.height = 1; }
+  soltar() { this.lienzo.style.visibility = "hidden"; this.gl?.getExtension("WEBGL_lose_context")?.loseContext(); this.gl = null; this.lienzo.width = this.lienzo.height = 1; }
 }

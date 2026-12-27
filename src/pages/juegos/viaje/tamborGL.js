@@ -205,7 +205,7 @@ export class EscenaTambor {
     f = pon(pl); f("estela", (t < G1 ? 0.30 * e ** 3 : 0) + sum((x, i) => ex(x, 13) * [0.17, 0.15, 0.3][i])); f("viva", 0.10 * ex(tau[1], 2) + 0.95 * ex(tau[2], 0.8)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (tau[2] > 0.03) { gl.bindVertexArray(this.tri); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); f = pon(pq); f("x3", tau[2]); gl.drawArraysInstanced(gl.TRIANGLES, 0, CASCOTE.length / 2, CASCOTES * ESTELAS); gl.disable(gl.CULL_FACE); }
   }
-  soltar() { if (!this.gl) return; this.gl.getExtension("WEBGL_lose_context")?.loseContext(); this.gl = null; this.lienzo.width = this.lienzo.height = 1; }
+  soltar() { if (!this.gl) return; this.lienzo.style.visibility = "hidden"; /* un lienzo sin contexto se ve blanco hasta que React lo quita */ this.gl.getExtension("WEBGL_lose_context")?.loseContext(); this.gl = null; this.lienzo.width = this.lienzo.height = 1; }
 }
 
 // Lo que el campo del duelo no trae: copos y brasas grandes, cerca de la cámara. `vivaz` los apaga antes de pasar al duelo.
@@ -244,5 +244,5 @@ export class Mundo {
       this.pintar(T, dt); c.style.opacity = Math.min(1, (0.95 - q) / 0.35, (1.2 - espera) / 0.3); requestAnimationFrame(paso);
     }; requestAnimationFrame(paso);
   }
-  soltar() { if (!this.r) return; this.campo.soltar(); this.cerca.geometry.dispose(); this.cerca.material.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r = null; }
+  soltar() { if (!this.r) return; this.r.domElement.style.visibility = "hidden"; this.campo.soltar(); this.cerca.geometry.dispose(); this.cerca.material.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r = null; }
 }
