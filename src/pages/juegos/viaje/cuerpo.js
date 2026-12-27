@@ -29,6 +29,15 @@ const DIBUJOS = {
   "hoja-rie": F(655, ".29 .98 .64 .985", ".45 .78 .42 .43", ".41 .23 .15 .1", { tono: [1.08, 1.14, 0.97], alto: [0, 0, 0.55, 0.5, 1, 0.92], a: ".28 .36 .18 .22 .1 .12", b: ".62 .36 .73 .24 .83 .12", ga: 0.7, gb: 0.7, ala: ".72 .42 .87 .36 .95 .27", pelo: ".45 .08 .45 .03", boca: ".4 .275 .085 .045" }),
   "hoja-triste": F(500, ".44 .975 .57 .985", ".52 .8 .45 .52", ".3 .36 .16 .12", { tono: [1.16, 1.2, 1.07], a: ".55 .55 .5 .65 .4 .67", ga: 0.15, planta: 1, b: ".04 .97 .18 .83 .3 .71", ala: ".82 .55 .9 .65 .97 .75", pelo: ".38 .08 .4 .02" }),
   "hoja-triunfo": F(480, ".3 .98 .63 .985", ".42 .78 .42 .42", ".4 .22 .15 .1", { tono: [1.05, 1.1, 0.97], alto: [0, 0, 0.56, 0.5, 1, 0.92], a: ".24 .35 .15 .22 .09 .12", b: ".65 .35 .76 .22 .87 .12", ga: 0.7, gb: 0.7, ala: ".73 .42 .87 .36 .95 .27", pelo: ".48 .08 .48 .02", boca: ".4 .26 .085 .04" }),
+  // El golpe recibido, junto en `<nombre>-vuelo.webp`: 1 lo dobla hacia atrás, 2 y 3 por los aires, 4 y 5 cae dando traspiés (los dos últimos, solo Yumimi)
+  "mono-v1": F(440, ".33 .955 .74 .985", ".45 .66 .5 .42", ".58 .27 .2 .14", { a: ".36 .43 .23 .47 .07 .53", b: ".69 .4 .8 .42 .83 .48", oi: ".44 .22 .41 .25", od: ".87 .3 .95 .32", cola: ".72 .76 .87 .75 .93 .64", pelo: ".75 .07 .82 .02" }),
+  "mono-v2": F(440, ".2 .93 .36 .97", ".25 .5 .4 .33", ".5 .22 .13 .14", { aire: 1, x: 0.52, a: ".33 .29 .3 .25 .29 .2", ga: 0.3, b: ".57 .36 .7 .4 .93 .34", oi: ".37 .2 .35 .22", od: ".7 .27 .77 .28", cola: ".42 .66 .58 .68 .6 .57", pelo: ".68 .07 .72 .02" }),
+  "mono-v3": F(440, ".14 .86 .33 .97", ".42 .58 .53 .42", ".59 .29 .13 .15", { aire: 1, x: 0.54, a: ".42 .38 .3 .37 .16 .37", b: ".68 .44 .8 .46 .94 .41", oi: ".48 .25 .45 .27", od: ".8 .32 .86 .34", cola: ".53 .8 .65 .88 .72 .73", pelo: ".74 .08 .8 .03" }),
+  "yumimi-v1": F(440, ".15 .93 .45 .96", ".3 .78 .42 .52", ".47 .3 .21 .2", { tono: [1, 1.06, 1.16], a: ".22 .42 .12 .42 .03 .43", b: ".55 .55 .68 .53 .83 .51", oi: ".3 .13 .15 .08", od: ".7 .16 .95 .36" }),
+  "yumimi-v2": F(440, ".2 .96 .5 .91", ".32 .82 .32 .58", ".3 .36 .24 .19", { tono: [1, 1.06, 1.16], aire: 1, x: 0.38, a: ".1 .66 .05 .72 .05 .79", ga: 0.3, b: ".48 .58 .62 .57 .76 .58", oi: ".36 .16 .72 .06", od: ".55 .3 .95 .35" }),
+  "yumimi-v3": F(440, ".44 .97 .72 .9", ".48 .78 .47 .5", ".53 .3 .19 .19", { tono: [1, 1.06, 1.16], aire: 1, x: 0.5, a: ".32 .36 .22 .3 .16 .24", oi: ".62 .12 .75 .08", od: ".72 .2 .95 .35" }),
+  "yumimi-v4": F(440, ".2 .9 .58 .96", ".46 .76 .43 .5", ".43 .3 .26 .19", { tono: [1, 1.06, 1.16], x: 0.46, a: ".22 .5 .14 .52 .05 .52", b: ".68 .46 .82 .52 .92 .57", oi: ".22 .09 .06 .19", od: ".6 .06 .93 .15" }),
+  "yumimi-v5": F(440, ".32 .95 .82 .95", ".55 .76 .47 .5", ".47 .33 .26 .19", { tono: [1, 1.06, 1.16], x: 0.54, a: ".3 .53 .22 .6 .2 .68", b: ".7 .48 .83 .54 .93 .6", oi: ".2 .2 .05 .36", od: ".6 .1 .93 .1" }),
   // El ataque, junto en `<nombre>-ataque.webp`. Seis dibujos (luz, nube, hoja): 1 guardia, 2 reúne energía, 3 y 4 la bola crece, 5 la empuja, 6 ya ha salido.
   // Ocho (yumimi, mono): 1 guardia, 2 se agacha, 3 reúne, 4 la sostiene, 5 la hincha, 6 salta, 7 la lanza en el aire (el cometa va suelto), 8 aterriza. `bola`: centro y radio; `x`: dónde se apoya, si no es entre los pies
   "yumimi-a1": F(400, ".33 .95 .64 .97", ".45 .8 .45 .53", ".37 .3 .19 .18", { tono: [1, 1.06, 1.16], bola: ".35 .8 .06", a: ".2 .55 .17 .64 .18 .73", b: ".74 .55 .78 .65 .77 .74", gb: 0.6, oi: ".25 .11 .05 .2", od: ".62 .09 .94 .18", ojos: ".243 .32 .03 .045 .47 .312 .048 .048", boca: ".342 .383 .045 .028" }),
@@ -74,21 +83,26 @@ const HOJAS = {
   nube: [[0,505,346,467], [736,505,349,439], [352,505,378,448], [0,0,479,499], [485,0,435,483], [926,0,381,473], [1091,505,256,256]],
   hoja: [[374,484,358,343], [738,484,297,338], [0,484,368,352], [0,0,445,478], [451,0,432,381], [889,0,331,381], [1041,484,256,256]],
 };
+/** Lo mismo con el golpe recibido. */
+const VUELOS = {
+  yumimi: [[0,0,523,452],[529,0,444,528],[979,0,581,514],[1566,0,420,513],[1992,0,404,514]],
+  mono: [[0,0,340,502],[346,0,434,516],[786,0,414,408]],
+};
 /** El cometa del dibujo 7: centro y radio de su bola en el recorte, y hacia dónde vuela tal como está dibujado. */
 const COMETA = { yumimi: [0.317, 0.293, 0.305, 2.5], mono: [0.328, 0.323, 0.284, 2.66] };
 const OCHO = (quien) => !!COMETA[quien];
-export const POSES = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "golpe", "triste", "triunfo", "rie"];
+export const POSES = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "golpe", "v1", "v2", "v3", "v4", "v5", "triste", "triunfo", "rie"];
 /** Yumimi y el Rey Mono tienen dibujos propios del duelo; los demás comparten los de la torre. */
-export const ruta = (n) => `./juegos/viaje/personajes/${DIBUJOS[n] && OCHO(n.split("-")[0]) && !deHoja(n) && !/ataque/.test(n) ? n.replace("-", "-duelo-") : n}.webp`;
+export const ruta = (n) => `./juegos/viaje/personajes/${DIBUJOS[n] && OCHO(n.split("-")[0]) && !deHoja(n) && !/ataque|vuelo/.test(n) ? n.replace("-", "-duelo-") : n}.webp`;
 
 /* ───────── Un dibujo: malla, pesos y relieve ───────── */
 const N = 36, G = N * 2 + 1, MARGEN = 0.09; // celdas de la malla · nodos de la rejilla de cálculo · aire alrededor, para el resplandor
 const PIE_I = 0, PIE_D = 1, CADERA = 2, TRONCO = 3, CABEZA = 4, BRAZO_A = 5, BRAZO_B = 6, OREJA_I = 7, OREJA_D = 8, COLA = 9, ALA = 10, PELO = 11, H = 12;
 const hechos = new Map(); // lo calculado se guarda de un duelo a otro; las texturas no
 
-const deHoja = (n) => /-a\d$/.test(n), hojas = new Map();
+const deHoja = (n) => /-[av]\d$/.test(n), deVuelo = (n) => /-v\d$/.test(n), hojas = new Map();
 const traer = (n) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = ruta(n); });
-const cargar = (n) => { if (!deHoja(n)) return traer(n); const h = `${n.split("-")[0]}-ataque`; if (!hojas.has(h)) hojas.set(h, traer(h).catch((e) => { hojas.delete(h); throw e; })); return hojas.get(h); };
+const cargar = (n) => { if (!deHoja(n)) return traer(n); const h = `${n.split("-")[0]}-${deVuelo(n) ? "vuelo" : "ataque"}`; if (!hojas.has(h)) hojas.set(h, traer(h).catch((e) => { hojas.delete(h); throw e; })); return hojas.get(h); };
 /** La bola de energía (o el cometa), suelta, sobre negro. */
 export const bola = (quien, cual = OCHO(quien) ? 8 : 6) => cargar(`${quien}-a1`).then((i) => { const [x, y, w, h] = HOJAS[quien][cual], c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(i, x, y, w, h, 0, 0, w, h); return c; });
 /** Trae el dibujo y calcula su malla (unos milisegundos, una sola vez). */
@@ -100,7 +114,7 @@ export function preparar(n) {
 export const precargar = (color) => POSES.forEach((p) => DIBUJOS[`${QUIEN[color]}-${p}`] && preparar(`${QUIEN[color]}-${p}`).catch(() => {}));
 
 function estudiar(n, img) {
-  const d = DIBUJOS[n], [ox, oy, w, h] = deHoja(n) ? HOJAS[n.split("-")[0]][n.slice(-1) - 1] : [0, 0, img.naturalWidth, img.naturalHeight], m = Math.round(Math.max(w, h) * MARGEN), W = w + 2 * m, A = h + 2 * m, u = d.u;
+  const d = DIBUJOS[n], [ox, oy, w, h] = deHoja(n) ? (deVuelo(n) ? VUELOS : HOJAS)[n.split("-")[0]][n.slice(-1) - 1] : [0, 0, img.naturalWidth, img.naturalHeight], m = Math.round(Math.max(w, h) * MARGEN), W = w + 2 * m, A = h + 2 * m, u = d.u;
   const lienzo = document.createElement("canvas"); lienzo.width = W; lienzo.height = A;
   const c = lienzo.getContext("2d"); if (d.vuelta) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(img, ox, oy, w, h, m, m, w, h);
   const x0 = (d.x ?? (d.pies[0][0] + d.pies[1][0]) / 2) * w, fx = d.vuelta ? -1 : 1, suelo = Math.max(d.pies[0][1], d.pies[1][1]) * h;
@@ -288,20 +302,25 @@ const GUIONES = {
     q.hx += pista(t, 0, -0.1, 0.1, -0.14, 0.45, -0.11, 0.85, 0.01); q.to += pista(t, 0, 0.25, 0.08, 0.36, 0.45, 0.26, 0.9, -0.06); q.ce += pista(t, 0, -0.1, 0.45, -0.1, 0.9, 0.05); q.as += pista(t, 0, 0.15, 0.1, 0.28, 0.4, 0.12, 0.8, 0); q.aa += pista(t, 0, -0.1, 0.5, -0.05, 0.9, 0); q.sq += pista(t, 0, -0.03, 0.1, -0.07, 0.4, 0); q.abre += pista(t, 0, 0.8, 0.5, 0.5, 0.9, 0.1); q.viento += pista(t, 0, 1.2, 0.8, 0); q.fulgor += pista(t, 0, 1.4, 1, 0.1); q.tiembla = pista(t, 0, 0.7, 0.35, 0);
     q.tl += t > 0.8 ? 0.015 : 0; if (t > 1) q.hy += 0.012 * Math.abs(Math.sin((t - 1) * TAU * 1.2)); if (t < 0.02) m.polvo(3); return t < 0.75 ? "a6" : "a1";
   },
+  /** Con los dibujos del vuelo, la postura ya va en ellos: el esqueleto solo la remata. `k`: cuándo entran el 2, el 3, el 4 y el 5, y cuándo acaba. */
+  vuelo(t, q, m, k, fin) {
+    if (!m.listos.v3) return m.listos.golpe && t < k[4] ? "golpe" : fin; const n = t < k[0] ? 1 : t < k[1] ? 2 : t < k[2] ? 3 : t < k[3] ? 4 : t < k[4] ? 5 : 0; if (!n) return fin; if (!m.listos[`v${n}`]) return m.listos.golpe ? "golpe" : fin;
+    const e = n < 4 ? 0.3 : 0.7; q.to *= e; q.ce *= e; q.aa *= 0.5; q.ab *= 0.5; if (n === 2 || n === 3) { q.aa += 0.16 * Math.sin(t * 34); q.ab += 0.16 * Math.sin(t * 31 + 1); } return `v${n}`;
+  },
   /** Recibe: destello, sale por los aires, derrapa, se rehace y vuelve a su sitio. */
   herido(t0, q, m) {
     const t = Math.max(0, t0 - PARADA); q.sq += pista(t0, 0, 0.13, PARADA, 0.15, PARADA + 0.06, 0); // se queda clavado un instante, aplastado, y entonces sale despedido
-    const X = Math.max(0, m.hueco); q.x = t < 0.34 ? X * 0.72 * (t / 0.34) ** 0.8 : pista(t, 0.34, X * 0.72, 0.72, X, 1.05, X, 1.6, 0); q.y = salto(t, 0, 0.34, 0.15); q.flash = t < 0.09 ? 1 : golpe(t, 0.09, 0.12); q.derrapa = t < 0.75 ? 1 : 0; q.tinte += pista(t, 0, 1, 0.2, 1, 1.1, 0);
+    const X = Math.max(0, m.hueco); q.x = t < 0.34 ? X * 0.72 * (t / 0.34) ** 0.8 : pista(t, 0.34, X * 0.72, 0.72, X, 1.05, X, 1.6, 0); q.y = salto(t, 0, 0.34, m.listos.v3 ? 0.21 : 0.15); q.flash = t < 0.09 ? 1 : golpe(t, 0.09, 0.12); q.derrapa = t < 0.75 ? 1 : 0; q.tinte += pista(t, 0, 1, 0.2, 1, 1.1, 0);
     q.to += pista(t, 0, -0.42, 0.2, -0.36, 0.36, 0.05, 0.5, 0.2, 0.8, 0.13, 1.15, 0.1, 1.5, 0); q.ce += pista(t, 0, 0.4, 0.14, 0.3, 0.35, -0.16, 0.55, 0.16, 0.9, 0.05); q.sq += pista(t, 0, 0.06, 0.08, -0.08, 0.32, -0.02, 0.36, 0.17, 0.5, 0.06, 0.8, 0); q.aa += pista(t, 0, -0.6, 0.25, -0.5, 0.45, 0.1, 0.8, 0); q.ab += pista(t, 0, 0.6, 0.25, 0.5, 0.45, 0, 0.8, 0); q.hy -= pista(t, 0.34, 0, 0.42, 0.045, 0.9, 0.02, 1.2, 0);
-    q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.62, 1, 0.74, 0.3, 1.2, 0)); if (t > 0.78 && t < 1.12) { q.cx += 0.02 * Math.sin((t - 0.78) * TAU * 5.5); q.ojo = 1; } q.sq += pista(t, 1.35, 0, 1.5, 0.06, 1.72, -0.01, 1.9, 0.045, 2.1, 0); q.viento += pista(t, 0, 1.6, 0.5, 0); q.gris = pista(t, 0, 0, 0.3, 0.2, 1.4, 0); m.cae(t, 0.34, 1); if (t > 0.36 && t < 0.66) m.reguero(); return t > 1.35 ? "a1" : m.listos.golpe ? "golpe" : "triste";
+    q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.62, 1, 0.74, 0.3, 1.2, 0)); if (t > 0.78 && t < 1.12) { q.cx += 0.02 * Math.sin((t - 0.78) * TAU * 5.5); q.ojo = 1; } q.sq += pista(t, 1.35, 0, 1.5, 0.06, 1.72, -0.01, 1.9, 0.045, 2.1, 0); q.viento += pista(t, 0, 1.6, 0.5, 0); q.gris = pista(t, 0, 0, 0.3, 0.2, 1.4, 0); m.cae(t, 0.34, 1); if (t > 0.36 && t < 0.66) m.reguero(); return t > 1.35 ? "a1" : GUIONES.vuelo(t, q, m, [0.035, 0.17, 0.34, 0.56, 0.92], m.listos.golpe ? "golpe" : "triste");
   },
   /** El rayo lo recorre: parpadea en blanco y tiembla entero antes de rehacerse. */
-  electro(t, q, m) { const r = GUIONES.herido(t, q, m), v = 1 - suave((t - 0.3) / 0.5); q.x *= 0.45; if (t < 0.36) q.flash = t % 0.11 < 0.05 ? 1 : 0.08; q.tiembla = 3.4 * v; q.aa += 0.2 * v * Math.sin(t * 71); q.ab -= 0.2 * v * Math.sin(t * 63); return t < 1.35 ? r : "a1"; },
+  electro(t, q, m) { const r = GUIONES.herido(t, q, m), v = 1 - suave((t - 0.3) / 0.5); q.x *= 0.45; if (t < 0.36) q.flash = t % 0.11 < 0.05 ? 1 : 0.08; q.tiembla = 3.4 * v; q.aa += 0.2 * v * Math.sin(t * 71); q.ab -= 0.2 * v * Math.sin(t * 63); return t < 0.52 && m.listos.v1 ? "v1" : t < 1.35 ? r : "a1"; },
   /** El vendaval: aguanta, se lo lleva en círculos cada vez más deprisa, lo suelta y cae mareado. */
   soplado(t, q, m) {
     const s = clava((t - 0.28) / 1.22), giro = TAU * (0.6 * s + 2.1 * s * s), fuera = suave(s * 4) * (1 - suave((t - 1.42) / 0.16)); const alto = m.abajo ? 0.15 : 0.28; q.y = t < 1.4 ? alto * suave((t - 0.26) / 0.5) + 0.02 * Math.sin(giro * 2) * fuera : alto * (1 - clava((t - 1.4) / 0.17) ** 2);
     q.x = 0.21 * Math.sin(giro) * fuera; q.giro = 0.42 * Math.sin(giro + 0.9) * fuera; q.to += pista(t, 0, 0, 0.18, 0.16, 0.34, -0.2, 1.4, -0.12, 1.6, 0.1, 2, 0); q.sq += pista(t, 0.08, 0, 0.22, 0.1, 0.34, -0.09, 1.54, -0.05, 1.58, 0.165, 1.7, 0.165, 1.9, 0.02, 2.1, 0); q.ce += 0.16 * Math.sin(giro - 1) * fuera + (t > 1.62 ? 0.2 * Math.sin((t - 1.62) * 9) * Math.exp(-(t - 1.62) * 1.2) : 0); if (t > 1.6) { const v = 0.16 * Math.sin((t - 1.6) * 9 - 0.6) * Math.exp(-(t - 1.6) * 1.1); q.to += v; q.hx += 0.05 * Math.sin((t - 1.6) * 9); }
-    q.aa += -0.35 * fuera + 0.12 * Math.sin(t * 23) * fuera; q.ab += 0.4 * fuera + 0.12 * Math.sin(t * 19) * fuera; q.viento += 2.1 * fuera; q.ojo = Math.max(q.ojo, t > 0.2 && t < 2.2 ? 1 : 0); m.cae(t, 1.57, 2.2); return t < 0.24 || t > 2.2 ? "a1" : m.listos.golpe ? "golpe" : "triste";
+    q.aa += -0.35 * fuera + 0.12 * Math.sin(t * 23) * fuera; q.ab += 0.4 * fuera + 0.12 * Math.sin(t * 19) * fuera; q.viento += 2.1 * fuera; q.ojo = Math.max(q.ojo, t > 0.2 && t < 2.2 ? 1 : 0); m.cae(t, 1.57, 2.2); if (t < 0.24 || t > 2.2) return "a1"; if (!m.listos.v3 || t > 1.98) return m.listos.golpe ? "golpe" : "triste"; if (t > 1.52) return m.listos.v5 ? (t < 1.74 ? "v4" : "v5") : "golpe"; q.to *= 0.4; return Math.sin(giro + 0.6) > 0 ? "v2" : "v3"; // en el remolino, cada media vuelta, otra postura
   },
   /** Renace: un solo salto, enorme, suspendido en las alas del fénix, y cae plantado. */
   renace(t, q, m) {
@@ -313,7 +332,7 @@ const GUIONES = {
     const t = Math.max(0, t0 - PARADA * 1.4); q.sq += pista(t0, 0, 0.14, PARADA * 1.4, 0.16, PARADA * 1.4 + 0.06, 0);
     const X = Math.min(m.hueco, 0.2), X1 = Math.max(X * 0.8, 0.03); q.x = t < 0.4 ? X1 * (t / 0.4) ** 0.8 : pista(t, 0.4, X1, 0.85, X); m.xCaido = q.x; q.y = salto(t, 0, 0.4, 0.17) + salto(t, 0.4, 0.2, 0.04); q.flash = t < 0.11 ? 1 : golpe(t, 0.11, 0.16); q.tinte += pista(t, 0, 1, 0.4, 1, 1.5, 0); q.derrapa = t < 0.9 ? 1 : 0; q.viento += pista(t, 0, 1.6, 0.6, 0);
     q.giro = pista(t, 0, 0, 0.2, -0.2, 0.4, -0.12, 0.55, 0); q.to += pista(t, 0, -0.35, 0.3, -0.24, 0.42, 0.1, 0.62, -0.1, 0.9, 0); q.ce += pista(t, 0, 0.38, 0.3, 0.2, 0.42, -0.15, 0.62, 0.14, 0.9, 0); q.sq += pista(t, 0, 0.05, 0.08, -0.08, 0.36, -0.03, 0.42, 0.16, 0.6, 0.02, 0.9, 0); q.aa += pista(t, 0, -0.6, 0.35, -0.5, 0.5, 0.15, 0.9, 0); q.ab += pista(t, 0, 0.6, 0.35, 0.4, 0.5, -0.1, 0.9, 0);
-    vencido(q, t, suave((t - 0.55) / 0.5), m.hunde); m.cae(t, 0.4, 1.5); m.cae(t, 0.6, 0.7); if ((t > 0.03 && t < 0.2) || (t > 0.41 && t < 0.8)) m.reguero(); return t < 0.55 && m.listos.golpe ? "golpe" : "triste";
+    vencido(q, t, suave((t - 0.55) / 0.5), m.hunde); m.cae(t, 0.4, 1.5); m.cae(t, 0.6, 0.7); if ((t > 0.03 && t < 0.2) || (t > 0.41 && t < 0.8)) m.reguero(); return GUIONES.vuelo(t, q, m, [0.04, 0.2, 0.4, 0.58, 0.58], "triste");
   },
   /** Ha perdido: sigue hundido donde cayó, y respira cansado. */
   pierde(t, q, m) { q.x = m.caido ? m.xCaido : Math.min(0, m.hueco) * suave(t / 0.6); vencido(q, t + 3, m.caido ? 1 : suave(t / 0.6), m.hunde); return "triste"; },
@@ -365,7 +384,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     dispara(t, en) { if (t >= en && t - m.dt < en && ultima) { tiro = { t: 0, x: ultima[0], y: ultima[1], r: ultima[2], g: val.giro, mudo: guion === "ataca" && !!m.alSoltar?.({ x: ultima[0], y: ultima[1], r: ultima[2], foto: fotos[1] || fotos[0], cola: fotos[1] && COMETA[quien] }) }; m.polvo(4, 0.7); } }, // en el choque, el vuelo lo pinta Ataque.jsx, que llega hasta el rival
     reguero() { ruido += m.dt; if (ruido > 0.035) { ruido = 0; motas.push({ x: val.x - 0.05 + azar() * 0.12, y: 0.015, vx: -0.3 - azar() * 0.4, vy: 0.15 + azar() * 0.25, r: 0.035 + azar() * 0.05, t: 0, d: 0.5 + azar() * 0.25 }); } },
     /** `estado` nuevo (o la misma tanda de golpe otra vez). */
-    pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; m.quiere = GUIONES[estado] ? estado : "normal"; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko"; m.xCaido = val.x; } m.trae = act?.nombre; guion = e; m.t = 0; m.tl = null; if ((e === "herido" || e === "electro" || e === "ko") && listos.golpe) { act = { nombre: "golpe", f: listos.golpe }; sal = null; mez = 1; } }, // el dolor sale en el mismo fotograma del contacto
+    pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; m.quiere = GUIONES[estado] ? estado : "normal"; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko"; m.xCaido = val.x; } m.trae = act?.nombre; guion = e; m.t = 0; m.tl = null; if ((e === "herido" || e === "electro" || e === "ko") && (listos.v1 || listos.golpe)) { const c = listos.v1 ? "v1" : "golpe"; act = { nombre: c, f: listos[c] }; sal = null; mez = 1; } }, // el dolor sale en el mismo fotograma del contacto
     /** Suelta el dado. */
     lanza() { if (guion === "tira" && m.tl == null) m.tl = m.t; },
     get cargando() { return guion === "tira" && m.tl == null; }, get segundos() { return m.t; }, get dibujo() { return act?.nombre; },
@@ -381,7 +400,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
       if ((guiño -= dt) < -0.15) guiño = azar() < 0.2 ? 0.12 : 1.5 + azar() * 3; if (guiño < 0) q.ojo = 1;
       let toca = GUIONES[guion](t, q, m) || act?.nombre; if (!listos[toca] && toca !== act?.nombre) toca = "a1"; if (guion === "llega" && t > 0.85) { guion = m.quiere || "normal"; m.t = 0; }
       // 2 · Qué dibujo. El viejo se lanza hacia la postura del nuevo y, a medio camino, en el fotograma más rápido y barrido, se corta: el nuevo nace ahí mismo y termina el gesto. Nunca se ven dos
-      const nuevo = listos[toca]; if (!act) { act = { nombre: nuevo ? toca : Object.keys(listos).find((k) => listos[k] === hay), f: nuevo || hay }; } else if (nuevo && toca !== act.nombre && mez > 0.93) { sal = act; act = { nombre: toca, f: nuevo }; mez = 0; ritmo = nuevo.d.aire || sal.f.d.aire || guion === "herido" || guion === "ko" || (nuevo.d.bola && sal.f.d.bola) ? 0.11 : 0.17; }
+      const nuevo = listos[toca]; if (!act) { act = { nombre: nuevo ? toca : Object.keys(listos).find((k) => listos[k] === hay), f: nuevo || hay }; } else if (nuevo && toca !== act.nombre && mez > 0.93) { sal = act; act = { nombre: toca, f: nuevo }; mez = 0; ritmo = /^v/.test(toca) ? 0.075 : nuevo.d.aire || sal.f.d.aire || guion === "herido" || guion === "ko" || (nuevo.d.bola && sal.f.d.bola) ? 0.11 : 0.17; }
       if (mez < 1) mez = Math.min(1, mez + dt / ritmo); else sal = null;
       // 3 · Muelles
       const n = Math.max(1, Math.ceil(dt / 0.009)), h = dt / n; for (const k in CERO) { const s = MUELLES[k]; if (!s) { val[k] = q[k]; continue; } const w = TAU * s[0]; let v = vel[k] || 0, x = val[k]; for (let i = 0; i < n; i++) { v += (w * w * (q[k] - x) - 2 * s[1] * w * v) * h; x += v * h; } val[k] = x; vel[k] = v; }
