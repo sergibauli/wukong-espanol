@@ -123,7 +123,7 @@
 @media (prefers-reduced-motion: reduce) { .vj-duelo__risco img.es-suelta { animation: none; } .vj-duelo__risco img.es-suelta { display: none; } }
 
 /* v75 · El dado que lanzan con las manos vuela por delante de los luchadores y de sus rocas (montana.js, pintarEncima) */
-.vj-dado-encima { position: fixed; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vj-dado-encima { position: fixed; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* Lo que ha salido se lee en el propio dado (montana.js). Solo sin WebGL se dibuja su cara, en el mismo sitio (sitioDuelo) */
 .vj-frente p.vj-cara-dado { display: none; } .es-plana .vj-frente p.vj-cara-dado { left: 43%; top: 66%; translate: -50% -50%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; width: clamp(52px, 13vmin, 104px); aspect-ratio: 1; box-sizing: border-box; padding: 9%; padding: clamp(7px, 1.7vmin, 13px); border: 2px solid #ffd98a; border-radius: 20%; background: radial-gradient(circle at 50% 36%, #d8321d, #8c0f0b 78%); box-shadow: 0 0 0 1px #6b3b0c, 0 0 26px rgba(255, 140, 40, .6), 0 10px 20px rgba(20, 2, 0, .5); }
