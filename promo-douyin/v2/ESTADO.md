@@ -1,4 +1,9 @@
 # Estado (para seguir si se corta la sesión)
+
+## Tercera versión, en marcha (27 dic 2026)
+- El Viaje del Rey Mono se rehace entero con el juego actual de 60 pasos: elegir héroe, torre, pregunta, dado del dragón de fuego, seis saltos, nube, dragón de hielo, duelo, casillas y cima (24 compases, 45 s).
+- Grabador: `herramientas/viaje60.cjs` (necesita la web de `main` en local). Escenas: `film/viaje60.js` y `film/viaje60-fin.js`, que se pintan en `film/viaje.html`. Muestras sueltas: `herramientas/vistazo-viaje.cjs`.
+- Lo demás de la película se reutiliza de `salida/promo-wukong-v2.mp4` (commit 95bfe952), recortando lo flojo: teatro, faroles, tornillos, parte de las cartas y otras esperas.
 Encargo en curso: actualizar el tráiler con la web nueva, que sea más espectacular, sin nada cortado al acercar, con revisor externo tramo a tramo.
 - Película nueva: 125 compases (234,4 s). Tras el lago entran `torre`, `guiaviva`, `tesoros`, `teatro`, luego `dialogo` y `sala` (al final de `film/guion.js` se corre todo lo de detrás).
 - Planos de cine: `blender/cine3d.py` → SALIDA/f_NNN.jpg; se enlazan como `capturas/cine-torre|teatro|puerta`.
