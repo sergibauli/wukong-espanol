@@ -263,7 +263,7 @@
   .vj-duelo__lado { width: 56vw; height: 30%; left: 69%; bottom: 48%; } .vj-duelo__lado.es-izq { left: 31%; bottom: 11%; } .vj-duelo__lema { padding-inline: 34px; top: 4%; }
   .vj-duelo__vs { width: 104px; font-size: 66px; } .vj-duelo__nombre, .vj-duelo__nombre.es-der { padding: 4px 14px 5px; } .vj-duelo__nombre { left: 31%; bottom: 7%; } .vj-duelo__nombre.es-der { left: 69%; bottom: 44.5%; }
   .es-empate .vj-duelo__nombre { opacity: 0; } .es-cartel .vj-duelo__nombre.es-der { left: 50%; bottom: auto; top: 15.5%; } .es-cartel .vj-duelo__nombre { left: 50%; bottom: 4%; }
-  .vj-duelo__num { left: 75%; top: 57%; } .vj-duelo__num.es-der { left: 24%; top: 20%; }
+  .vj-duelo__num { left: 75%; top: 52.5%; } .vj-duelo__num.es-der { left: 24%; top: 20%; }
   .vj-duelo__num.es-gana { scale: 1.1; translate: -50% 0; } .es-empate .vj-duelo__vs { top: 54%; }
 }
 .es-tira .vj-duelo__num { left: 13%; top: 14%; scale: .8; } .es-tira .vj-duelo__num.es-der { left: 87%; }
@@ -394,7 +394,7 @@
 .vj-duelo__lado.es-tira { scale: .86; left: 87%; } .vj-duelo__lado.es-izq.es-tira { left: 13%; } .vj-duelo__lado.es-espera { filter: brightness(.6) saturate(.8); }
 .vj-duelo__gloria { width: 62%; height: 100%; translate: none; top: 0; } .vj-duelo__gloria.es-izq { left: 0; } .vj-duelo__gloria.es-der { left: auto; right: 0; }
 .vj-duelo__num.es-der { left: 60%; }
-@media (max-aspect-ratio: 9/10) { .vj-duelo__lado.es-der { bottom: 55%; } .vj-duelo__nombre.es-der { bottom: 54.5%; } .vj-duelo__num.es-der { left: 24%; } .vj-duelo__lema.es-turno1 { top: auto; bottom: 4%; } .vj-frente.es-tira .vj-duelo__num, .vj-frente.es-sale .vj-duelo__num { left: 75%; right: auto; top: 57%; bottom: auto; } .vj-frente.es-tira .vj-duelo__num.es-der, .vj-frente.es-sale .vj-duelo__num.es-der { left: 24%; top: 20%; } .es-fin .vj-duelo__lema { top: 4%; bottom: auto; } .vj-duelo__lado.es-tira { scale: .8; left: 80%; } .vj-duelo__lado.es-izq.es-tira { left: 20%; } .vj-duelo__gloria { width: 100%; height: 56%; -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); } .vj-duelo__gloria.es-izq { top: auto; bottom: 0; -webkit-mask: linear-gradient(transparent, #000 12%); mask: linear-gradient(transparent, #000 12%); } }
+@media (max-aspect-ratio: 9/10) { .vj-duelo__lado.es-der { bottom: 55%; } .vj-duelo__nombre.es-der { bottom: 54.5%; } .vj-duelo__num.es-der { left: 24%; } .vj-duelo__lema.es-turno1 { top: auto; bottom: 4%; } .vj-frente.es-tira .vj-duelo__num, .vj-frente.es-sale .vj-duelo__num { left: 75%; right: auto; top: 52.5%; bottom: auto; } .vj-frente.es-tira .vj-duelo__num.es-der, .vj-frente.es-sale .vj-duelo__num.es-der { left: 24%; top: 20%; } .es-fin .vj-duelo__lema { top: 4%; bottom: auto; } .vj-duelo__lado.es-tira { scale: .8; left: 80%; } .vj-duelo__lado.es-izq.es-tira { left: 20%; } .vj-duelo__gloria { width: 100%; height: 56%; -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); } .vj-duelo__gloria.es-izq { top: auto; bottom: 0; -webkit-mask: linear-gradient(transparent, #000 12%); mask: linear-gradient(transparent, #000 12%); } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-vs__ser { height: 86%; } .vj-vs__ser p { padding: 4px 12px 6px; } }
 /* v61 · Rótulos, números y placas de metal, como las maquetas del dueño */
 .vj-frente { --oro: linear-gradient(#fffbe0 12%, #ffe48a 38%, #ffb93a 56%, #ffe07c 70%, #e58c1c 96%); --plata: linear-gradient(#fff 20%, #dff0ff 46%, #8fbcf0 60%, #f3faff 74%, #5d86c4 98%); }
