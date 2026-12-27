@@ -58,12 +58,12 @@ void main(){
 }`;
 const COLUMNA = /* glsl */ `uniform float t, op; void main(){ float n = vn(vec2(v.x * 26., v.y * 1.5 - t * 3.4)) * .6 + vn(vec2(v.x * 61., v.y * 2.5 - t * 5.)) * .4, h = pow(1. - v.y, 1.6); vec3 c = mix(vec3(1., .42, .10), vec3(1., .92, .62), h) * smoothstep(.38, .9, n + h * .25) * h; gl_FragColor = vec4(c * 1.5, 0.) * op; }`;
 // Estela del dado al caer: la llama real del dueño (llama.webp, sobre negro), que corre hacia arriba en dos relevos
-const COMETA = /* glsl */ `uniform sampler2D mapa; uniform float t, op, tono; void main(){
+const COMETA = /* glsl */ `uniform sampler2D mapa; uniform float t, op; void main(){
   float n = vn(vec2(v.x * 5., v.y * 7. - t * 9.)), n2 = vn(vec2(v.x * 13. + 4., v.y * 17. - t * 15.)); vec2 p = vec2(.5 + (v.x - .5) * mix(.50, 1., smoothstep(.22, .62, v.y)), v.y) + (vec2(n, n2) - .5) * vec2(.10, .02) * smoothstep(.3, .7, v.y); float f = t * 4.5, a = fract(f), b = fract(f + .5);
   vec3 c = mix(texture2D(mapa, p - vec2(0., .20 * (a - .5))).rgb, texture2D(mapa, vec2(1. - p.x, p.y) - vec2(0., .20 * (b - .5))).rgb, abs(a * 2. - 1.)); c = pow(c, vec3(1.15, 1.3, 1.5)) * 1.9 * smoothstep(.185, .265, v.y + (n - .5) * .03 - abs(v.x - .5) * .18) * smoothstep(1.05, .5, v.y + n * .25) * smoothstep(0., .12, min(v.x, 1. - v.x));
-  c = mix(c, vec3(c.g * c.g * .6, c.g * .85, c.r), tono); float l = max(c.r, c.b); gl_FragColor = vec4(c, min(1., l * 1.1)) * op; }`;
+  float l = max(c.r, c.b); gl_FragColor = vec4(c, min(1., l * 1.1)) * op; }`;
 
-// La lámina de la cabeza: color, tono del rival y formarse o deshacerse en polvo de oro según `orden` (0 primero, 1 último)
+// La lámina de la cabeza: color, tono (1: rojo) y formarse o deshacerse en polvo de oro según `orden` (0 primero, 1 último)
 const LAMINA = /* glsl */ `vec4 lamina(vec4 m, float orden, float forma, float tono, float t, vec2 v){ vec3 c = pow(m.rgb, vec3(1.55)) * 1.18; float verde = smoothstep(.0, .22, (c.g - c.r) / max(c.g, .04));
   c = mix(c, vec3(c.g * 1.25, c.r * .55, c.b * .35), verde * tono); float n = vn(v * vec2(60., 60.)) * .5 + vn(v * vec2(150., 150.) + t) * .5, d = forma * 1.16 - .08 - orden * .55 - n * .45, ver = smoothstep(.0, .035, d), filo = smoothstep(.12, .02, d) * smoothstep(-.03, .02, d) * step(forma, .995);
   c += vec3(1., .80, .38) * pow(.5 + .5 * sin(v.x * 9. - v.y * 5. + t * 4.), 12.) * dot(c, vec3(.3, .6, .1)) * .6; return vec4(c * m.a * ver + vec3(1., .72, .28) * filo * m.a * 1.5, m.a * ver); }`;
@@ -73,11 +73,11 @@ const V_CABEZA = /* glsl */ `varying vec2 v; uniform float t, ruge; void main(){
 const CABEZA = /* glsl */ `uniform sampler2D mapa; uniform float t, forma, ruge, tono; ${LAMINA} void main(){ vec4 c = lamina(texture2D(mapa, v), 1. - distance(v, vec2(.5, .3)) * .9, forma, tono, t, v);
   float ojo = exp(-pow(distance(v, vec2(.485, .552)) / .05, 2.)) + exp(-pow(distance(v, vec2(.673, .55)) / .04, 2.)), boca = exp(-pow(distance(v * vec2(1., .8), vec2(.6, .264)) / .10, 2.)); c.rgb += (vec3(1., .78, .25) * ojo * (.3 + ruge) + vec3(1., .42, .10) * boca * ruge * (.55 + .25 * sin(t * 23.))) * c.a; gl_FragColor = c; }`;
 // Corona: la misma llama real, repetida alrededor del dado. Con `abre` bajo lo envuelve; al golpear el suelo se abre y revienta
-const CORONA = /* glsl */ `uniform sampler2D mapa; uniform float t, op, abre, tono;
+const CORONA = /* glsl */ `uniform sampler2D mapa; uniform float t, op, abre;
 vec3 capa(vec2 p, float N, float g, float vel){ float a = atan(p.x, p.y) / 6.2832 * N + g, r = length(p), i = floor(a), x = fract(a), h = az(vec2(i, N)); if (h > .5) x = 1. - x; float k = (r - .16 - .10 * abre) / (.24 + .10 * h + .42 * abre * (.7 + .5 * h)); if (k < -.1 || k > 1.2) return vec3(0.);
   float n = vn(p * 9. - vec2(0., t * 6.) + N), f = t * vel + h, q = fract(f), b = fract(f + .5); vec2 u = vec2(.5 + (x - .5) * .92 + (n - .5) * .16, .20 + k * .62); return mix(texture2D(mapa, u - vec2(0., .22 * (q - .5))).rgb, texture2D(mapa, u - vec2(0., .22 * (b - .5))).rgb, abs(q * 2. - 1.)) * smoothstep(-.1, .06, k) * smoothstep(1.15, .35, k + n * .45); }
 void main(){ vec2 p = (v - .5) * 2.; p.y -= (.10 + .16 * abre) * length(p); p += (vec2(vn(p * 3. + t * 2.), vn(p * 3. + 9. - t * 2.)) - .5) * .30 * length(p); vec3 c = max(capa(p, 5., .3, 3.6), capa(p * .94, 3., .8, 2.6)); c = max(c, capa(p * 1.2, 7., .1, 4.4)); c = pow(c, vec3(1.15, 1.25, 1.4)) * 1.7;
-  c = mix(c, vec3(c.g * c.g * .6, c.g * .85, c.r), tono); gl_FragColor = vec4(c, min(1., max(c.r, c.b))) * op; }`;
+  gl_FragColor = vec4(c, min(1., max(c.r, c.b))) * op; }`;
 const M = 90;
 export class Tirada {
   constructor(m) {
@@ -88,9 +88,9 @@ export class Tirada {
     this.luz = pon(new PlaneGeometry(1, 1), material(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
     const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.webp`, (x) => { x.anisotropy = 4; if (this.suelta) x.dispose(); else { (this.laminas ||= []).push(x); pon(x); } }, undefined, () => {});
     this.dragon = crearDragon({ base: m.base, lee, material }); g.add(this.dragon); this.cine = m.quieto ? null : new Cine(m, material, () => this.dragon.cargar()); if (this.cine) g.add(this.cine.plano);
-    this.cometa = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(COMETA, u({ mapa: null, t: 0, op: 0, tono: 0 })), 8.7); if (this.cometa) lee("llama", (x) => { this.u(this.cometa).mapa.value = this.u(this.corona).mapa.value = x; });
+    this.cometa = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(COMETA, u({ mapa: null, t: 0, op: 0 })), 8.7); if (this.cometa) lee("llama", (x) => { this.u(this.cometa).mapa.value = this.u(this.corona).mapa.value = x; });
     const mc = material(CABEZA, u({ mapa: null, t: 0, forma: 0, ruge: 0, tono: 0 })); mc.vertexShader = V_CABEZA; this.cabeza = pon(new PlaneGeometry(1, 1, 36, 36), mc, 7.2); lee("dragon-cabeza", (x) => { mc.uniforms.mapa.value = x; });
-    this.corona = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(CORONA, u({ mapa: null, t: 0, op: 0, abre: 0, tono: 0 })), 8.6);
+    this.corona = m.quieto ? null : pon(new PlaneGeometry(1, 1), material(CORONA, u({ mapa: null, t: 0, op: 0, abre: 0 })), 8.6);
     // Chispas con peso: rayitas orientadas según hacia dónde van
     const geo = new BufferGeometry(), idx = [], uv = new Float32Array(M * 8); this.cp = new BufferAttribute(new Float32Array(M * 12), 3); this.cp.setUsage(DynamicDrawUsage); for (let i = 0; i < M; i++) { uv.set([0, 0, 1, 0, 0, 1, 1, 1], i * 8); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); } geo.setAttribute("position", this.cp); geo.setAttribute("uv", new BufferAttribute(uv, 2)); geo.setIndex(idx);
     this.chispas = pon(geo, material("void main(){ vec2 p = v * 2. - 1.; float a = exp(-p.y * p.y * 5.) * smoothstep(1., .2, abs(p.x)); gl_FragColor = vec4(mix(vec3(1., .40, .08), vec3(1., .95, .75), v.x) * a * 1.5, a * .35); }", {}), 8); this.chispas.visible = false; this.l = Array.from({ length: M }, () => ({}));
@@ -99,7 +99,7 @@ export class Tirada {
   u(o) { return o.material.uniforms; }
   /** Si hay dragón que enseñar: el del vídeo o, de reserva, el de malla. */
   get hay() { return !!this.cine?.ok || !!this.u(this.dragon).mapa.value; }
-  /** 1: el dragón rojo de fuego azul del rival. */
+  /** 1: el dragón rojo de quien reta (el del rival es el de jade azulado). */
   colorear(k) { this.u(this.dragon).tono.value = k; if (this.cine) this.cine.u.tono.value = k; }
   /** Sin tirada en marcha: solo queda el sello. */
   quieta() { this.columna.visible = this.luz.visible = false; this.dragon.visible = this.cabeza.visible = false; this.cine?.parar(); this.quemar(0); this.u(this.sello).onda.value = 0; }
@@ -114,7 +114,7 @@ export class Tirada {
   /** Fuego: el dado en (x, y) con tamaño `e`. `sale` y `corta` 0–1: por dónde van la punta y la cola del chorro; `arde` 0–1: llamas del dado; `estela` 0–1: cae como un cometa; `golpe` 0–1: revienta contra el suelo. */
   quemar(t, x = 0, y = 0, e = 1, sale = 0, corta = 0, arde = 0, estela = 0, golpe = 0) {
     const D = this.u(this.dragon), pinta = D.llama.value ? 1 : 0; D.lumbre.value = pinta * sale * (1 - corta * 0.35) * Math.min(1, arde * 4) * (1 - estela); D.sale.value = pinta * sale; D.corta.value = corta; if (!this.cometa) return;
-    const poner = (o, op) => { const s = this.u(o); o.visible = !!s.mapa.value && op > 0.01; s.t.value = t; s.op.value = op; s.tono.value = D.tono.value; return o.visible; }, w = e * 4.6, h = w * 2 * (1 - golpe * 0.5);
+    const poner = (o, op) => { const s = this.u(o); o.visible = !!s.mapa.value && op > 0.01; s.t.value = t; s.op.value = op; return o.visible; }, w = e * 4.6, h = w * 2 * (1 - golpe * 0.5);
     if (poner(this.cometa, estela * Math.min(1, arde * 1.5) * (1 - golpe) ** 2)) { this.cometa.scale.set(w, h, 1); this.cometa.position.set(x, y + h * 0.235, -0.2); }
     if (poner(this.corona, Math.min(1, arde * 1.4))) { const L = e * (3.7 + golpe * 3.2); this.u(this.corona).abre.value = golpe; this.corona.scale.set(L, L * (1 - golpe * 0.14), 1); this.corona.position.set(x, y, -0.25); }
   }

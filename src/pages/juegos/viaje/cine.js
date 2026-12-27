@@ -11,12 +11,12 @@ void main(){ vec2 q = vec2((v.x - .5) * anchos + .5, v.y), p = (q - vec2(.5, 1. 
     vec3 s = vec3(0.); float w = 0.; for (float i = 0.; i < 7.; i++) { float y = .04 + i * .153, x = .015 + .10 * fract(i * .618), k = exp(-(q.y - y) * (q.y - y) * 13.); s += k * cine(vec2(q.x < .5 ? x : 1. - x, y)); w += k; } s /= w;
     float hum = vn(p * 1.7 + vec2(t * .05, -t * .03)) * .6 + vn(p * 4.3 - vec2(t * .08, t * .05)) * .4; s = mix(vec3(.045, .030, .16), s, .55 * exp(-max(fuera, 0.) * 1.3)) * (.55 + .9 * hum); for (float k = 0.; k < 2.; k++) { vec2 g = p * (5. + k * 4.) + vec2(sin(t * .7 + p.y * 3.) * .12, -t * (.35 + .5 * mezcla) - k * 9.), i = floor(g); float h = fract(sin(dot(i, vec2(127.1, 311.7)) + k) * 43758.5), h2 = fract(h * 91.7); vec2 e = fract(g) - vec2(.25 + .5 * h, .25 + .5 * h2); s += vec3(1., .62, .24) * exp(-dot(e, e) * (900. - 500. * h2)) * step(.45, h) * (.5 + .5 * sin(t * 3. + h * 40.)) * (.9 + mezcla * 1.4); } c = mix(s, c, m); } }
   c += vec3(1., .72, .30) * (exp(-dot(p, p) * 26.) * .55 + exp(-dot(p, p) * 7.) * .16) * (.55 + brio * 3.) * (1. - mezcla);
-  float verde = smoothstep(.06, .30, (c.g - c.r) / max(c.g, .05)) * smoothstep(.0, .12, c.g - c.b * .72), cal = smoothstep(.04, .34, c.r - c.b); // el rival: dragón rojo y todo el oro y el fuego, azules
-  vec3 r = mix(c, vec3(c.g * 1.25, c.r * .55 + c.g * .06, c.b * .42), verde); r = mix(r, vec3(c.b * .75 + c.g * .10, c.g * .86, c.r * 1.08), cal * (1. - verde)); c = mix(c, r, tono);
+  float verde = smoothstep(.06, .30, (c.g - c.r) / max(c.g, .05)) * smoothstep(.0, .12, c.g - c.b * .72); // en el duelo, quien reta tiene el dragón rojo
+  vec3 r = mix(c, vec3(c.g * 1.25, c.r * .55 + c.g * .06, c.b * .42), verde); c = mix(c, r, tono);
   float l = dot(c, vec3(.3, .6, .1)); c = mix(c, c * c * (3. - 2. * c), .25) * (1. + brio * (.35 + l));
   float n = vn(p * 6. + t * .5) * .6 + vn(p * 17. - vec2(0., t * 1.4)) * .4, d = forma * (1.5 + anchos * .5) - length(p) - n * .34, ve = smoothstep(0., .05, d), filo = exp(-max(d, 0.) * 16.) * smoothstep(-.02, .02, d) * step(forma, .995); // se abre como un iris de fuego desde el dado
   float al = ve * op; vec3 f = mix(vec3(1., .40, .06), vec3(1., .92, .6), filo);
-  gl_FragColor = vec4((c + mix(f, f.bgr, tono) * filo * 1.4) * al, al); }`;
+  gl_FragColor = vec4((c + f * filo * 1.4) * al, al); }`;
 const video = (base, n, bucle) => {
   const v = document.createElement("video"); v.muted = v.defaultMuted = v.playsInline = true; v.loop = bucle; v.preload = "auto"; v.crossOrigin = "anonymous"; for (const a of ["muted", "playsinline", "webkit-playsinline"]) v.setAttribute(a, ""); v.setAttribute("x5-video-player-type", "h5-page");
   v.src = `${base}juegos/viaje/cine-${n}.mp4`; return v;

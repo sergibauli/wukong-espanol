@@ -3,6 +3,7 @@
 // (Montana.arena): su lienzo, transparente, queda entre DueloEscena (detrás) y DueloFrente (delante).
 import * as React from "react";
 import { HEROES, QUIEN } from "./personajes.js";
+import { Versus } from "./Versus.jsx";
 
 const AURA = { jade: "255,214,226", oro: "255,176,48", laca: "255,226,110", hoja: "120,232,120", lapis: "110,200,255" };
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,15 +42,15 @@ function Arena({ alListo }) {
   return <video ref={v} className={`vj-duelo__arena${va ? " es-lista" : ""}`} src={`./juegos/viaje/cine-arena-${alto ? "v" : "h"}.mp4`} muted loop playsInline preload="auto" />;
 }
 
-/** El dragón en llamas detrás de quien gana (azul si gana el rival). Si no arranca, se queda el estadio. */
-function Gloria({ src, azul }) {
+/** El dragón en llamas detrás de quien gana (rojo si gana quien reta; azulado, el rival). Si no arranca, se queda el estadio. */
+function Gloria({ src }) {
   const v = React.useRef(null), [va, pon] = React.useState(false);
   React.useEffect(() => { const x = v.current; x.muted = true; x.play().then(() => pon(true)).catch(() => {}); return () => x.pause(); }, []);
-  return <video ref={v} className={`vj-duelo__gloria${azul ? " es-azul" : ""}${va ? " es-lista" : ""}`} src={src} muted loop playsInline preload="auto" />;
+  return <video ref={v} className={`vj-duelo__gloria${va ? " es-lista" : ""}`} src={src} muted loop playsInline preload="auto" />;
 }
 
 /** Detrás de los dados 3D: el estadio y los dos rivales.
- *  `d`: { a, b, fase: cartel | tira | sale | empate | fin, turno (0 o 1), val: [de a, de b], ronda, ganador?, burla? } con `a` quien reta. */
+ *  `d`: { a, b, fase: cartel (solo si no hay vídeo) | entra | tira | sale | empate | fin, turno (0 o 1), val: [de a, de b], ronda, ganador?, burla? } con `a` quien reta. */
 export function DueloEscena({ d }) {
   const lienzo = React.useRef(null), hay = d.ganador != null, gana = !hay ? null : d.ganador === d.a.id ? 0 : 1, ahora = React.useRef(null), viva = React.useRef(false), avisa = React.useCallback(() => { viva.current = true; }, []), { fase, turno } = d; ahora.current = { get viva() { return viva.current; }, gana, cartel: fase === "cartel", turno: fase === "tira" || fase === "sale" ? turno : null };
   React.useEffect(() => {
@@ -65,15 +66,13 @@ export function DueloEscena({ d }) {
       </div>
     );
   };
-  const cine = React.useMemo(() => (quieto() ? null : `./juegos/viaje/cine-gloria.mp4`), []);
   return (
     <div className={`vj-duelo es-${fase}`} aria-hidden="true">
       <i className="vj-duelo__estadio" />
       {!quieto() && <Arena alListo={avisa} />}
-      {hay && cine && <Gloria src={cine} azul={gana === 1} />}
-      {["izq", "der"].map((k, i) => <i key={k} className={`vj-duelo__franja es-${k}`} style={{ "--aura": AURA[(i ? d.b : d.a).color] }} />)}
+      {hay && !quieto() && <Gloria src={`./juegos/viaje/cine-gloria${gana ? "" : "-roja"}.mp4`} />}
       <canvas ref={lienzo} />
-      {lado(d.a, "izq", 0)}{lado(d.b, "der", 1)}
+      {fase !== "cartel" && lado(d.a, "izq", 0)}{fase !== "cartel" && lado(d.b, "der", 1)}
     </div>
   );
 }
@@ -82,13 +81,14 @@ const NUMERO = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"];
 /** Delante de los dados: el sello, los nombres, lo que ha sacado cada uno y a quién le toca. */
 export function DueloFrente({ d }) {
   const { fase, turno } = d, quien = turno ? d.b : d.a, g = d.ganador === d.a.id ? d.a : d.b, tu = (j) => j.nombre === "Tú";
-  const lema = fase === "cartel" ? ["Duelo de dados", "骰子对决"] : fase === "tira" ? (quien.cpu ? [`Tira ${quien.nombre}…`, "对手掷骰子"] : tu(quien) ? ["¡Tira tu dado!", "掷你的骰子！"] : [`¡Tira, ${quien.nombre}!`, "轮到你掷！"]) : fase === "empate" ? ["¡Empate! Otra vez", "平局！再来一次"] : fase === "fin" ? (tu(g) ? ["¡Ganas el duelo! +3", "你赢了！前进3格"] : [`¡Gana ${g.nombre}! +3`, "赢了！前进3格"]) : null;
+  const lema = fase === "tira" ? (quien.cpu ? [`Tira ${quien.nombre}…`, "对手掷骰子"] : tu(quien) ? ["¡Tira tu dado!", "掷你的骰子！"] : [`¡Tira, ${quien.nombre}!`, "轮到你掷！"]) : fase === "empate" ? ["¡Empate! Otra vez", "平局！再来一次"] : fase === "fin" ? (tu(g) ? ["¡Ganas el duelo! +3", "你赢了！前进3格"] : [`¡Gana ${g.nombre}! +3`, "赢了！前进3格"]) : null;
   return (
     <div className={`vj-frente es-${fase}`} role="status">
-      {(fase === "cartel" || fase === "empate") && <><span className="vj-duelo__vs" key={fase + d.ronda} translate="no" aria-hidden="true"><b>{fase === "cartel" ? "战" : "平"}</b></span><i className="vj-duelo__golpe" key={`g${fase}${d.ronda}`} /></>}
+      {fase === "cartel" && <Versus a={d.a} b={d.b} />}
+      {fase === "empate" && <><span className="vj-duelo__vs" key={fase + d.ronda} translate="no" aria-hidden="true"><b>平</b></span><i className="vj-duelo__golpe" key={`g${fase}${d.ronda}`} /></>}
       {fase === "fin" && <i className="vj-duelo__golpe" />}
       {lema && <p className={`vj-duelo__lema es-turno${d.turno ?? ""}`} key={lema[0]}><b>{lema[0]}</b><span lang="zh-CN">{lema[1]}</span></p>}
-      {[d.a, d.b].map((j, i) => <p key={i} className={`vj-duelo__nombre es-${i ? "der" : "izq"}`} style={{ "--aura": AURA[j.color] }}><b>{j.nombre}</b><span>{HEROES[j.color].mote}</span></p>)}
+      {fase !== "cartel" && [d.a, d.b].map((j, i) => <p key={i} className={`vj-duelo__nombre es-${i ? "der" : "izq"}`} style={{ "--aura": AURA[j.color] }}><b>{j.nombre}</b><span>{HEROES[j.color].mote}</span></p>)}
       {[0, 1].map((i) => d.val[i] && <p key={`v${i}${d.ronda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "fin" ? (d.val[i] > d.val[1 - i] ? " es-gana" : " es-pierde") : ""}`}><b>{d.val[i]}</b><span>{NUMERO[d.val[i]]}</span></p>)}
     </div>
   );

@@ -25,19 +25,23 @@ export const GLSL_LAVA = `
 float az2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(az2(i), az2(i + vec2(1., 0.)), f.x), mix(az2(i + vec2(0., 1.)), az2(i + 1.), f.x), f.y); }
 vec3 lava(float k){ return mix(mix(vec3(.16, .008, .0), vec3(.95, .13, .01), smoothstep(.12, .5, k)), vec3(1., .72, .26), smoothstep(.55, .98, k)); }`;
-const GLSL = /* glsl */ `uniform sampler2D piedra, muro; varying vec3 vRo; varying vec2 vPi; uniform float brisa;
+const GLSL = /* glsl */ `uniform sampler2D piedra, ambar, jade, ascua, amatista; varying vec3 vRo; varying vec2 vPi; varying float vW; uniform float brisa;
 vec2 azR(vec2 c){ vec3 a = fract(c.xyx * vec3(.1031, .1030, .0973)); a += dot(a, a.yzx + 33.33); return fract((a.xx + a.yz) * a.zy); }
 `;
-/** Material: la pared pintada por el dueño (`muro.webp`: vueltas × altura, desplegada con scripts/viaje-muro desde cinco vistas) sobre el relieve 3D.
+/** Material: los cristales pintados por el dueño (`cristal-*.webp`, en bucle) sobre el relieve 3D.
  *  La pintura ya trae su luz: la escena solo la matiza. Encima se mueven la lava, la luz de dentro de los cristales, los destellos y una ola que sube. */
-export function materialPiedra(brisa, piedra, muro) {
+export function materialPiedra(brisa, piedra, cristales) {
   const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.3, envMapIntensity: 0.9, toneMapped: false });
   m.onBeforeCompile = (s) => {
-    s.uniforms.brisa = brisa; s.uniforms.piedra = { value: piedra }; s.uniforms.muro = { value: muro };
-    s.vertexShader = `varying vec3 vRo; varying vec2 vPi;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vRo = position; vPi = uv;")}`;
+    s.uniforms.brisa = brisa; s.uniforms.piedra = { value: piedra }; ["ambar", "jade", "ascua", "amatista"].forEach((n, i) => { s.uniforms[n] = { value: cristales[i] }; });
+    s.vertexShader = `attribute float aW; varying vec3 vRo; varying vec2 vPi; varying float vW;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vRo = position; vPi = uv; vW = aW;")}`;
     s.fragmentShader = GLSL + GLSL_LAVA + "\n" + s.fragmentShader
       .replace("#include <map_fragment>", `
-      vec2 pR = vPi; vec3 pinta = texture2D(muro, vec2(pR.x * .25, (abs(vRo.y) + .1) / 12.5)).rgb;
+      vec2 pR = vPi; vec2 uC = vec2(pR.x * 1.75, vRo.y * .215);
+      // Cada mundo, su cristal (texturas del dueño): ámbar, jade, lava y amatista. Cambia junto a la puerta de cada mundo y, de vuelta a vuelta, lo separa el sendero
+      vec3 am = texture2D(ambar, uC).rgb, ja = texture2D(jade, uC + .3).rgb, as = texture2D(ascua, uC * vec2(.571428, .62)).rgb, mt = texture2D(amatista, uC + .6).rgb;
+      vec3 pasa = smoothstep(-.35, .35, vec3(vW + (ja.g - am.g) * 1.6) - vec3(13.7, 29.7, 43.7)), pinta = mix(mix(mix(am, ja * 1.08, pasa.x), as * 1.35, pasa.y), mt, pasa.z);
+      pinta *= .80 + .42 * vn(pR * vec2(3., 5.));
       vec4 B = texture2D(piedra, pR * 3. + vec2(.37, .61)), Cc = texture2D(piedra, pR * vec2(9., 8.) + .2); float cerca = 1. - smoothstep(.002, .009, fwidth(pR.y));
       vec2 cara = ((B.gb - .5) * .55 + (Cc.gb - .5) * .3) * cerca; pinta *= 1. + ((B.r - .52) * .28 + (Cc.r - .52) * .22) * cerca;
       diffuseColor.rgb = vec3(.5);`)

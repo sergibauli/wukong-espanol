@@ -75,7 +75,7 @@ function manto(n, m, fn) {
   return g;
 }
 
-// Tramo de pared alisado (casilla, medio ancho): la pintura de muro.webp está hecha sobre esta forma exacta, no la cambies sin volver a desplegarla
+// Tramo de pared alisado (casilla, medio ancho)
 const TALLAS = [[5.6, 1.05]], TY = [1.8, 2.56];
 function liso(s, sobre) { let k = 0; for (const [c, a] of TALLAS) k = Math.max(k, suave(Math.min(1, Math.max(0, (a + 0.45 - Math.abs(s - c)) / 0.4)))); return k * suave(Math.min(1, Math.max(0, (sobre - TY[0] + 0.4) / 0.35))) * suave(Math.min(1, Math.max(0, (TY[1] + 0.4 - sobre) / 0.35))); }
 
@@ -122,30 +122,24 @@ function tejado(a, h, y, alza = 0.12, f = a) {
 const ORO = "#cf9f4c", LACA = "#8e1c26", TEJA = "#e09a22", JADE = "#2f8f62", HUESO = "#f3e6c8", TRONCO = "#6b4128";
 
 /** Atlas con la cara de las losas. */
-function carasLosas(px) {
-  const C = 8, F = 8, KAI = "STKaiti, KaiTi, 'Kaiti SC', 'Noto Serif SC', serif";
-  const TONO = { salida: "#2f8f52", nube: "#2b62a8", puente: "#1f7d6a", pagoda: "#2f7f4a", linterna: "#c8202f", pozo: "#4a4f5c", laberinto: "#8a5a1e", viento: "#4b3f86", melocoton: "#e0668a", reto: "#b3261e", hechizo: "#a8740a", espejo: "#15756a", cofre: "#8a3b12", meta: "#b4142c" };
-  return { C, F, mapa: textura(C * px, F * px, (x) => {
+const HOJA = ["melocoton", "nube", "puente", "cofre", "pagoda", "linterna", "reto", "pozo", "hechizo", "laberinto", "viento", "espejo", "", "salida", "meta"]; // orden de casillas.webp (4 × 4, 256 px)
+/** Las caras de las losas en una sola textura: los discos de jade y oro del dueño con su número. Hasta que carga la hoja, jade liso. */
+function carasLosas(px, base, alCargar) {
+  const C = 8, F = 8, img = new Image();
+  const pinta = (x) => {
     for (let n = 0; n <= META; n++) {
-      const cx = ((n % C) + 0.5) * px, cy = (Math.floor(n / C) + 0.5) * px, e = n === META ? { tipo: "meta", sello: "终" } : ESPECIALES[n], r = px / 2;
-      x.save(); x.beginPath(); x.rect(cx - r, cy - r, px, px); x.clip();
-      // Un cabujón de jade: hondo en el borde, encendido por dentro, con dos hilos de oro y el signo tallado
-      const c = new Color(e ? TONO[e.tipo] : "#efe3c8"), tono = (k, a = 0) => `#${c.clone().offsetHSL(0, a, k).getHexString()}`, oro = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-      for (const [q, k] of [[0, "#fff3c4"], [0.35, "#e8b64a"], [0.6, "#a86d1c"], [0.8, "#f3cf72"], [1, "#b67a22"]]) oro.addColorStop(q, k);
-      x.fillStyle = oro; x.fillRect(cx - r, cy - r, px, px);
-      const g = x.createRadialGradient(cx, cy + r * 0.3, r * 0.05, cx, cy, r * 0.93);
-      if (e) { g.addColorStop(0, tono(0.17, 0.06)); g.addColorStop(0.55, tono(0.02, 0.05)); g.addColorStop(1, tono(-0.15, 0.05)); } else { g.addColorStop(0, "#fffef8"); g.addColorStop(0.7, "#f1e8d2"); g.addColorStop(1, "#cdbb95"); }
-      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 0.93, 0, 7); x.fill();
-      x.save(); x.clip(); for (let k = 0; k < 7; k++) { const a = n * 1.7 + k * 0.9, b = r * (0.3 + 0.1 * k); x.strokeStyle = `rgba(255,255,255,${e ? 0.07 : 0.4})`; x.lineWidth = px * (0.012 + 0.012 * (k % 3)); x.beginPath(); x.moveTo(cx - r, cy + Math.sin(a) * b); x.bezierCurveTo(cx - r * 0.3, cy + Math.cos(a) * b, cx + r * 0.3, cy - Math.sin(a * 1.3) * b, cx + r, cy + Math.cos(a * 0.7) * b); x.stroke(); } x.restore(); // vetas
-      x.strokeStyle = oro; x.lineWidth = px * 0.014; x.beginPath(); x.arc(cx, cy, r * 0.82, 0, 7); x.stroke(); if (e) { x.globalAlpha = 0.6; x.lineWidth = px * 0.006; x.beginPath(); x.arc(cx, cy, r * 0.76, 0, 7); x.stroke(); x.globalAlpha = 1; }
-      x.textAlign = "center"; x.textBaseline = "middle"; const o = px * 0.009, talla = (t, X, Y, claro, hondo, luz) => { x.fillStyle = hondo; x.fillText(t, X - o, Y - o); x.fillStyle = luz; x.fillText(t, X + o, Y + o); x.fillStyle = claro; x.fillText(t, X, Y); };
-      if (e) {
-        x.font = `700 ${px * 0.5}px ${KAI}`; talla(e.sello, cx, cy + px * 0.09, "#fff0c2", tono(-0.24), "rgba(255,255,255,.35)");
-        if (n) { x.font = `800 ${px * 0.19}px 'Plus Jakarta Sans', sans-serif`; talla(n, cx, cy - px * 0.27, "#ffe9a6", tono(-0.24), "rgba(255,255,255,.2)"); }
-      } else { x.font = `700 ${px * 0.46}px Cinzel, serif`; talla(n, cx, cy + px * 0.03, "#8f0c21", "#5c0716", "#ffffff"); }
-      x.restore();
+      const cx = ((n % C) + 0.5) * px, cy = (Math.floor(n / C) + 0.5) * px, e = n === META ? { tipo: "meta", sello: "终" } : ESPECIALES[n], r = px / 2, k = e ? HOJA.indexOf(e.tipo) : 12, signo = k > 12 || k < 0;
+      x.fillStyle = "#d9ab55"; x.fillRect(cx - r, cy - r, px, px);
+      if (img.width) x.drawImage(img, (Math.max(12, k) === k ? k : k < 0 ? 13 : k) % 4 * 256, Math.floor((k < 0 ? 13 : k) / 4) * 256, 256, 256, cx - r, cy - r, px, px); else { x.fillStyle = e ? "#2f7f5a" : "#efe6d0"; x.beginPath(); x.arc(cx, cy, r * 0.9, 0, 7); x.fill(); }
+      if (!e) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r * 0.88); g.addColorStop(0, "rgba(255,252,242,.62)"); g.addColorStop(1, "rgba(255,246,222,.30)"); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 0.88, 0, 7); x.fill(); }
+      x.textAlign = "center"; x.textBaseline = "middle"; const o = px * 0.009, talla = (t, Y, claro, hondo, luz) => { x.fillStyle = hondo; x.fillText(t, cx - o, Y - o); x.fillStyle = luz; x.fillText(t, cx + o, Y + o); x.fillStyle = claro; x.fillText(t, cx, Y); };
+      if (!e) { x.font = `700 ${px * 0.44}px Cinzel, serif`; talla(n, cy + px * 0.03, "#8f0c21", "#5c0716", "#ffffff"); }
+      else if (signo) { x.font = `700 ${px * 0.5}px STKaiti, KaiTi, 'Kaiti SC', 'Noto Serif SC', serif`; talla(e.sello, cy + px * 0.03, "#fff0c2", "rgba(60,8,8,.7)", "rgba(255,255,255,.3)"); }
+      else if (n) { x.font = `800 ${px * 0.13}px 'Plus Jakarta Sans', sans-serif`; talla(n, cy - px * 0.34, "#ffe9a6", "rgba(0,0,0,.55)", "rgba(255,255,255,.15)"); }
     }
-  }) };
+  }, mapa = textura(C * px, F * px, pinta);
+  img.onload = () => { pinta(mapa.image.getContext("2d")); mapa.needsUpdate = true; alCargar?.(); }; img.src = `${base}juegos/viaje/casillas.webp`;
+  return { C, F, mapa };
 }
 
 const enSitio = (l, fi, r, y, s = 1) => { const m = new Matrix4().compose(P(fi, r, y, new Vector3()), new Quaternion().setFromEuler(new Euler(0, fi + Math.PI / 2, 0)), new Vector3(s, s, s)); return l.map((g) => g.applyMatrix4(m)); };
@@ -154,11 +148,10 @@ const enSitio = (l, fi, r, y, s = 1) => { const m = new Matrix4().compose(P(fi, 
 export function levantar(mundo, { movil, base = "./", alCargar }) {
   const r = azar(11), vc = { vertexColors: true, side: DoubleSide };
   const mapaRoca = new TextureLoader().load(`${base}juegos/viaje/piedra.webp`, alCargar); mapaRoca.wrapS = mapaRoca.wrapT = RepeatWrapping; mapaRoca.anisotropy = 8;
-  const muro = new TextureLoader().load(`${base}juegos/viaje/muro.webp`, alCargar); muro.wrapS = RepeatWrapping; muro.colorSpace = SRGBColorSpace; muro.anisotropy = movil ? 4 : 8;
   const pintada = (n) => { const t = new TextureLoader().load(`${base}juegos/viaje/${n}.webp`, alCargar); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
   const pasto = pintada("hierba");
   const mPrado = new MeshStandardMaterial({ ...vc, map: pasto, color: "#f4ffd8", roughness: 0.95, envMapIntensity: 0.3 });
-  const brisa = { value: 0 }, mRoca = materialPiedra(brisa, mapaRoca, muro), mPieza = new MeshStandardMaterial({ ...vc, roughness: 0.55, envMapIntensity: 0.7 });
+  const brisa = { value: 0 }, mRoca = materialPiedra(brisa, mapaRoca, ["ambar", "jade", "lava", "amatista"].map((n) => pintada(`cristal-${n}`))), mPieza = new MeshStandardMaterial({ ...vc, roughness: 0.55, envMapIntensity: 0.7 });
   const pon = (g, m, sombra = true) => { const o = new Mesh(g, m); o.castShadow = sombra; o.receiveShadow = true; mundo.add(o); return o; };
   const n = movil ? 300 : 430, blanco = new Color("#fff");
   // Pared entre vuelta y vuelta, falda hasta el prado
@@ -220,7 +213,7 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const aro = pon(new TorusGeometry(CIMA.r, 0.05, 8, 80), mOro); aro.rotation.x = Math.PI / 2; aro.position.y = CIMA.y;
 
   // Losas numeradas
-  const { C, F, mapa } = carasLosas(movil ? 192 : 256), caras = [], cantos = [];
+  const { C, F, mapa } = carasLosas(movil ? 192 : 256, base, alCargar), caras = [], cantos = [];
   for (let i = 0; i <= META; i++) {
     const q = sitio(i), esp = i === META || ESPECIALES[i], radio = i === META ? 0.66 : esp ? 0.55 : 0.43, alza = esp ? 0.106 : 0.072, g = new RingGeometry(0, radio * 0.955, 40, 5), uv = g.attributes.uv, gp = g.attributes.position, m = new Matrix4();
     for (let k = 0; k < gp.count; k++) gp.setZ(k, (1 - (gp.getX(k) ** 2 + gp.getY(k) ** 2) / radio ** 2) * radio * 0.1); g.computeVertexNormals(); // abombada
@@ -284,34 +277,32 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   const estampas = sembrar(mundo, bosque, { movil, base, alCargar });
 
   // Cortina de agua (水帘洞) detrás de la salida
-  const agua = textura(128, 512, (x, w, h) => {
-    const z = azar(9);
-    x.fillStyle = "rgba(190,230,255,.34)"; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 110; i++) { const a = z() * w, b = z() * h, g = 120 + z() * 300, k = 0.2 + z() * 0.4, an = 2 + z() * 7; for (const d of [0, -h]) { const s = x.createLinearGradient(0, b + d, 0, b + d + g); s.addColorStop(0, "rgba(255,255,255,0)"); s.addColorStop(0.4, `rgba(255,255,255,${k})`); s.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = s; x.fillRect(a, b + d, an, g); } }
-    x.globalCompositeOperation = "destination-in"; const o = x.createLinearGradient(0, 0, w, 0); o.addColorStop(0, "transparent"); o.addColorStop(0.18, "#000"); o.addColorStop(0.82, "#000"); o.addColorStop(1, "transparent"); x.fillStyle = o; x.fillRect(0, 0, w, h);
-  }, { repetir: 1 });
+  const agua = pintada("cae-agua"), fuego = pintada("cae-fuego"); // tiras en bucle sacadas de los vídeos del dueño
   // El agua cae recta desde el saliente más alto de la pared: nunca se mete por dentro de la roca
   const saliente = (a, v) => { let m = 0; for (let k = v; k <= 1.001; k += 0.04) m = Math.max(m, paredDe(a, Math.min(1, k)).r); return m; };
   const caida = (g0, ancho = 0.17) => manto(10, 48, (u, v) => { const g = g0 + (u - 0.5) * ancho + 0.0001, a = Math.max(0, g), q = paredDe(a, v); return { p: P(FI0 + g, g0 ? Math.max(saliente(a, v) + 0.1, radioDe(g) - ANCHO + 0.34 - v * 0.2 - v ** 8 * 0.14) : Math.max(saliente(a, v) + 0.12, mezcla(6.1, 5.45, v) + MAS), q.y), c: blanco, u: [u, v] }; });
   // Cascada de lava de las Montañas de Fuego
-  const mLava = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { brisa }, vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: `varying vec2 v; uniform float brisa; ${GLSL_LAVA} void main(){ float d = abs(v.x * 2. - 1.); vec2 q = vec2(v.x * 5., v.y * 5. + brisa * 1.1); float n = vn(q + vn(q * .7) * 1.2) * .6 + vn(q * vec2(2.6, 1.7) + vec2(0., brisa * 1.6)) * .4, borde = .80 + .16 * vn(vec2(v.y * 7. + brisa * 1.2, step(.5, v.x) * 9.)); float a = 1. - smoothstep(borde - .10, borde, d); vec3 c = lava(clamp(n * .9 + (1. - d) * .36, 0., 1.)); c += vec3(1., .45, .10) * smoothstep(.16, .0, v.y) * .5; gl_FragColor = vec4(c, a * smoothstep(1., .97, v.y)); \n#include <colorspace_fragment>\n}` });
-  const SALTOS = [[0, 0], [19, 0], [25, 0], [36.45, 1]]; pon(caida(giroDe(36.45), 0.075), mLava, false).renderOrder = 1;
+  const mLava = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { brisa, fuego: { value: fuego } }, vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: `varying vec2 v; uniform float brisa; uniform sampler2D fuego; ${GLSL_LAVA} void main(){ float o = (vn(vec2(v.x * 3., v.y * 6. + brisa * .5)) - .5) * .10; vec4 a = texture2D(fuego, vec2(v.x + o, v.y * 1.15 + brisa * .17)), b = texture2D(fuego, vec2(1. - v.x - o * .6, v.y * .8 + brisa * .29 + .4));
+      vec3 c = a.rgb * 1.15 + b.rgb * b.a * .45; c += vec3(1., .5, .12) * smoothstep(.18, .0, v.y) * .55; gl_FragColor = vec4(min(c, vec3(1.25)), max(a.a, b.a * .6) * smoothstep(1., .97, v.y)); \n#include <colorspace_fragment>\n}` });
+  const SALTOS = [[0, 0], [19, 0], [25, 0], [36.45, 1]]; pon(caida(giroDe(36.45), 0.16), mLava, false).renderOrder = 1;
   // Donde cae: ondas que se abren y espuma (o chispas de fuego)
   const charcos = SALTOS.map(([s, f]) => { const g = giroDe(s) + 0.0001, c = P(FI0 + g, (s ? radioDe(g) - ANCHO + 0.36 : 6.12 + MAS), altoDe(g) + 0.035, new Vector3()), d = new CircleGeometry(0.62, 40).rotateX(-Math.PI / 2).rotateY(FI0 + g + Math.PI / 2).translate(c.x, c.y, c.z); d.setAttribute("aF", new Float32BufferAttribute(new Float32Array(d.attributes.position.count).fill(f), 1)); return d; });
   pon(mergeGeometries(charcos), new ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { brisa }, vertexShader: "attribute float aF; varying float f; varying vec2 v; void main(){ v = uv * 2. - 1.; f = aF; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
     fragmentShader: `varying vec2 v; varying float f; uniform float brisa; ${GLSL_LAVA} void main(){ float r = length(v * vec2(1., 1.25)), a = atan(v.y, v.x), n = vn(vec2(a * 3., r * 4. - brisa * 1.6)) * .5 + vn(v * 7. + brisa * .5) * .5, on = pow(.5 + .5 * sin(r * 17. - brisa * 5. + n * 2.5), 3.), k = (1. - smoothstep(.45, 1., r)) * (.35 + .75 * n) + on * (1. - smoothstep(.55, 1., r)) * .5; vec3 agua = mix(vec3(.55, .84, .95), vec3(1.), smoothstep(.4, .8, k)); gl_FragColor = vec4(mix(agua, lava(clamp(k * 1.15, 0., 1.)) * 1.1, f), clamp(k * 1.25, 0., .92)); \n#include <colorspace_fragment>\n}` }), false).renderOrder = 1;
   // Del charco al borde y, desde ahí, al vacío: v va de 1 (arriba) a 0 (abajo, donde se deshace)
   const alVacio = (a0, ancho, desde) => manto(10, 40, (u, v) => { const k = 1 - v, a = a0 + (u - 0.5) * ancho, R1 = orilla(a) + 0.24, llano = desde ? 0.26 : 0.04, t = Math.max(0, (k - llano) / (1 - llano)), x = desde ? mezcla(desde, R1, Math.min(1, k / llano)) : R1 - 0.2 * Math.max(0, 1 - k / llano); return { p: P(a, x + 0.42 * Math.sqrt(t), (desde ? 0.07 : 0) - 0.05 * Math.min(1, k / llano) - t * 0.35 - t * t * 5.2), c: blanco, u: [u, v] }; });
-  pon(mergeGeometries([alVacio(CAUCES[0], 0.2, 6.3 + MAS), alVacio(CAUCES[1], 0.13), alVacio(CAUCES[2], 0.1)]), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { brisa }, vertexShader: "varying vec2 v; varying vec3 q; void main(){ v = uv; q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: `varying vec2 v; varying vec3 q; uniform float brisa; ${GLSL_LAVA} void main(){
+  pon(mergeGeometries([alVacio(CAUCES[0], 0.2, 6.3 + MAS), alVacio(CAUCES[1], 0.13), alVacio(CAUCES[2], 0.1)]), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { brisa, agua: { value: agua } }, vertexShader: "varying vec2 v; varying vec3 q; void main(){ v = uv; q = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: `varying vec2 v; varying vec3 q; uniform float brisa; uniform sampler2D agua; ${GLSL_LAVA} void main(){
       float k = 1. - v.y, cae = smoothstep(-.12, -.7, q.y), x = v.x * 2. - 1., vel = brisa * mix(.8, 2.6, cae); vec2 p = vec2(x * 2.6, k * 9. - vel);
       float o = vn(p * vec2(1., 1.2) + vn(p * .8) * 1.4) * .6 + vn(p * vec2(2.4, 2.6) + 7.) * .4, hilo = vn(vec2(x * 11., k * 5. - vel * .7)) * .6 + vn(vec2(x * 27., k * 9. - vel)) * .4;
       float orilla = .80 + .2 * vn(vec2(k * 26. - vel * .35, step(0., x) * 9.)), a = 1. - smoothstep(orilla - .16, orilla, abs(x)), esp = mix(smoothstep(.60, .74, o) * .8 + smoothstep(orilla - .34, orilla - .08, abs(x)) * .7, smoothstep(.34, .72, hilo), cae);
       vec3 c = mix(mix(vec3(.10, .46, .58), vec3(.42, .80, .88), smoothstep(.25, .65, o)), mix(vec3(.50, .74, .90), vec3(.70, .88, .97), hilo), cae); c = mix(c, vec3(.96, .99, 1.), clamp(esp, 0., 1.) * .85);
-      gl_FragColor = vec4(c, a * mix(.88, .55 + .45 * hilo, cae) * smoothstep(0., .5, v.y) * smoothstep(0., .02, k)); }` }), false).renderOrder = 1;
-  const cascada = pon(mergeGeometries([caida(0), caida(giroDe(19)), caida(giroDe(25))]), new MeshStandardMaterial({ map: agua, transparent: true, depthWrite: false, side: DoubleSide, emissive: "#9fd8ff", emissiveMap: agua, emissiveIntensity: 0.5, roughness: 0.3 }), false);
-  // Dos velos de agua a distinta velocidad y espuma en los hilos más densos
-  cascada.material.onBeforeCompile = (s) => { s.uniforms.brisa = brisa; s.vertexShader = `varying float vAlto;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vAlto = uv.y;")}`; s.fragmentShader = `uniform float brisa; varying float vAlto;\n${s.fragmentShader.replace("#include <map_fragment>", "vec4 aA = texture2D(map, vMapUv), aB = texture2D(map, vec2(vMapUv.x * .9 + .05, vAlto * .55 + brisa * .78)); float espuma = smoothstep(.35, 1., aA.a * aB.a * 1.6); diffuseColor = vec4(mix(vec3(.66, .86, .98), vec3(1.), espuma), clamp(aA.a * .55 + aB.a * .5 + espuma * .4 + smoothstep(.10, .0, vAlto) * .4, 0., .96) * smoothstep(1., .96, vAlto));")}`; };
-  return { brisa, pisadas, pulso, largoDe: (s) => giroDe(s) / (GFIN + REMATE), estampas, lumbres, mapaRoca, cascada: agua, puestos, mallaCascada: cascada };
+      vec4 ag = texture2D(agua, vec2(v.x * .86 + .07, -k * 1.5 + vel * .16)); c = mix(c, mix(vec3(.46, .72, .88), vec3(1.), ag.r * ag.a), cae); a = mix(a, a * (.25 + .85 * ag.a), cae);
+      gl_FragColor = vec4(c, a * mix(.88, 1., cae) * smoothstep(0., .5, v.y) * smoothstep(0., .02, k)); }` }), false).renderOrder = 1;
+  // Dos velos del mismo agua a distinta velocidad, con espuma al pie
+  const cascada = pon(mergeGeometries([caida(0, 0.2), caida(giroDe(19), 0.2), caida(giroDe(25), 0.2)]), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { brisa, agua: { value: agua } }, vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: `varying vec2 v; uniform float brisa; uniform sampler2D agua; void main(){ vec4 a = texture2D(agua, vec2(v.x, v.y * .62 + brisa * .34)), b = texture2D(agua, vec2(1. - v.x, v.y * .5 + brisa * .52 + .3)); float pie = smoothstep(.16, .0, v.y), e = max(a.a, b.a * .75), bl = clamp(a.r * a.a * .9 + b.r * b.a * .55 + pie * .5, 0., 1.);
+      gl_FragColor = vec4(mix(vec3(.42, .72, .92), vec3(1.), bl), clamp(e * 1.05 + pie * e * .5, 0., .97) * smoothstep(1., .97, v.y)); }` }), false);
+  return { brisa, pisadas, pulso, largoDe: (s) => giroDe(s) / (GFIN + REMATE), estampas, lumbres, mapaRoca, puestos, mallaCascada: cascada };
 }

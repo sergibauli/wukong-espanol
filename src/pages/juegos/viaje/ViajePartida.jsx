@@ -189,12 +189,12 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     if (!j.cpu) s.tiros = (s.tiros || 0) + 1;
     s.pregunta = null; s.mono = null; s.dado = "rodando"; s.valor = null; pintar();
     e.postura(j.id, "lanza"); await e.lanzar(valor, fuerza, sonarDado(j));
-    if (valor === 6) sonido.current.dado("seis");
+    if (valor === 6) { const clave = Math.random(); sonido.current.dado("seis"); sonido.current.chino(j.color, "seis", 0, 0.25); s.dice = { id: j.id, zh: FRASES.seis[0], tipo: "seis", clave }; setTimeout(() => { if (st.current === s && s.dice?.clave === clave) { s.dice = null; pintar(); } }, 2600); }
     e.postura(j.id, null); sigue(id);
     s.dado = "resultado"; s.valor = valor; s.doble = !!j.doble; if (j.doble) { sonido.current.playSpell?.(); e.fogon?.(j.id); } pintar();
-    await esperar(j.cpu ? 550 : 700, id);
+    await esperar(valor === 6 ? 1500 : j.cpu ? 550 : 700, id);
     e.ocultarDado(); s.dado = null;
-    const pasos = j.doble ? valor * 2 : valor; j.doble = false;
+    const pasos = j.doble ? valor * 2 : valor; j.doble = false; s.seis = valor === 6;
     return pasos;
   };
   /** Solo se tira tocando el dado, que late hasta entonces. Medio segundo de margen: el toque de responder no puede tirarlo. */
@@ -218,6 +218,28 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   /** El rival más cercano en el camino. */
   const cercano = (j) => st.current.jugadores.filter((o) => o !== j).sort((a, b) => Math.abs(a.pos - j.pos) - Math.abs(b.pos - j.pos))[0];
 
+  /** El duelo de dados entre `j` y `otro`: por la casilla del tambor (`casilla`) o porque a `j` le ha salido un 6 y reta. */
+  const duelar = async (id, j, otro, casilla = true) => {
+    const s = st.current, e = escena.current, i = j.id, son = sonido.current;
+    // Duelo de dados: sin preguntas. Tira cada uno el suyo, gana el más alto y, si empatan, se repite
+    const dos = [j, otro], pone = (o) => { s.duelo = { a: j, b: otro, val: [], ...o }; pintar(); };
+    const visto = await cine(id, "reto", { versus: dos, desde: casilla ? 0 : 1.32, alGolpe: (k) => { son.dado(["choca", "choca", "grune", "duelo", "ruge"][k], 0); if (k === 2) { son.voz(j.color, "elige"); setTimeout(() => son.voz(otro.color, "elige"), 420); } navigator.vibrate?.(k > 2 ? [60, 30, 160] : 40); } });
+    if (!visto && casilla) { e.casilla("reto", i); await esperar(650, id); }
+    for (const x of dos) if (x.lleva) { x.lleva = false; e.colgar(); }
+    e.arena(true); if (visto) { pone({ fase: "entra" }); await esperar(450, id); } else { son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 500); pone({ fase: "cartel" }); await esperar(2300, id); }
+    let val;
+    for (let ronda = 0; ; ronda++) {
+      val = []; e.limpiarArena();
+      for (const k of [0, 1]) { pone({ fase: "tira", turno: k, val: [...val], ronda }); val[k] = await tirarDuelo(id, dos[k], k); pone({ fase: "sale", turno: k, val: [...val], ronda }); await esperar(k ? 650 : 750, id); }
+      if (val[0] !== val[1]) break;
+      son.dado("duelo"); pone({ fase: "empate", val, ronda }); await esperar(1900, id);
+    }
+    const g = val[0] > val[1] ? j : otro, p = g === j ? otro : j, a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
+    pone({ fase: "fin", ganador: g.id, val }); e.premiar(dos.indexOf(g)); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "acierta"); son.chino(g.color, "listo", 0, 0.7); await esperar(2300, id);
+    pone({ fase: "fin", burla: true, ganador: g.id, val }); son.chino(g.color, "tonto", 0, 0); await esperar(1900, id); s.duelo = null; e.arena(false); pintar();
+    if (!esSegura(p.pos)) { e.seguir(p.id, 0.5); await retroceder(id, p, Math.max(0, p.pos - PREMIO_RETO), true); }
+    e.seguir(g.id, 0.5); e.gesto(g.id, "salta", true); await caminar(id, g, c); s.paso = null; pintar(); e.seguir(i, 0.4);
+  };
   /** Efecto de la casilla donde cae `j`. true: vuelve a jugar · "dado": vuelve a tirar sin pregunta. */
   const resolverCasilla = async (id, j) => {
     const s = st.current, e = escena.current, i = j.id, son = sonido.current;
@@ -287,23 +309,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         return false;
       case "reto": {
         const otro = cercano(j); if (!otro) return false;
-        // Duelo de dados: sin preguntas. Tira cada uno el suyo, gana el más alto y, si empatan, se repite
-        const dos = [j, otro], pone = (o) => { s.duelo = { a: j, b: otro, val: [], ...o }; pintar(); };
-        if (!(await cine(id, "reto", { alGolpe: (k) => { son.dado(["choca", "choca", "grune", "fuego", "ruge"][k], 0); navigator.vibrate?.(k > 3 ? [60, 30, 160] : 40); } }))) { e.casilla("reto", i); await esperar(650, id); } son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 700); setTimeout(() => son.voz(otro.color, "elige"), 1250);
-        for (const x of dos) if (x.lleva) { x.lleva = false; e.colgar(); }
-        pone({ fase: "cartel" }); e.arena(true); await esperar(2500, id);
-        let val;
-        for (let ronda = 0; ; ronda++) {
-          val = []; e.limpiarArena();
-          for (const k of [0, 1]) { pone({ fase: "tira", turno: k, val: [...val], ronda }); val[k] = await tirarDuelo(id, dos[k], k); pone({ fase: "sale", turno: k, val: [...val], ronda }); await esperar(k ? 650 : 750, id); }
-          if (val[0] !== val[1]) break;
-          son.dado("duelo"); pone({ fase: "empate", val, ronda }); await esperar(1900, id);
-        }
-        const g = val[0] > val[1] ? j : otro, p = g === j ? otro : j, a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
-        pone({ fase: "fin", ganador: g.id, val }); e.premiar(dos.indexOf(g)); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "acierta"); son.chino(g.color, "listo", 0, 0.7); await esperar(2300, id);
-        pone({ fase: "fin", burla: true, ganador: g.id, val }); son.chino(g.color, "tonto", 0, 0); await esperar(1900, id); s.duelo = null; e.arena(false); pintar();
-        if (!esSegura(p.pos)) { e.seguir(p.id, 0.5); await retroceder(id, p, Math.max(0, p.pos - PREMIO_RETO), true); }
-        e.seguir(g.id, 0.5); e.gesto(g.id, "salta", true); await caminar(id, g, c); s.paso = null; pintar(); e.seguir(i, 0.4);
+        await duelar(id, j, otro);
         return false;
       }
       case "hechizo": {
@@ -371,7 +377,9 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         s.mundo = mundo; const w = MUNDOS[mundo]; if (j.pos >= MITAD && !s.nubes) { s.nubes = true; e.romperNubes(j.id); } else e.despertar(j.id);
         sonido.current.playSpell?.(); await avisar(id, { sello: w.sello, tono: "oro", es: `Mundo ${mundo + 1} de 4: ${w.es}`, zh: `第${mundo + 1}重天：${w.zh}` }, 2500);
       }
+      const seis = s.seis && ESPECIALES[j.pos]?.tipo !== "reto"; s.seis = false; // en el tambor ya hay duelo
       const extra = await resolverCasilla(id, j);
+      if (seis && j.pos !== META && cercano(j)) await duelar(id, j, cercano(j), false); // 六六六: quien saca un 6 reta al rival más cercano
       if (extra === "dado") { ok = true; continue; }
       if (j.lleva) { j.lleva = false; e.colgar(); }
       s.mono = null; pintar();
@@ -477,6 +485,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
         {s?.dado === "espera" && !s.duelo && (s.tiros || 0) < 2 && <p className="vj-tocadado"><PointerIcon size={24} aria-hidden="true" /><span>Toca el dado<small lang="zh-CN">点一下骰子</small></span></p>}
         {s && !plana && lista && !s.duelo && <button type="button" className="vj-ver" onClick={verMontana} aria-pressed={mirando} aria-label="Ver la montaña entera · 看全景" title="Ver la montaña · 看全景"><MountainIcon size={24} aria-hidden="true" /></button>}
         {s?.duelo && <DueloFrente d={s.duelo} />}
+        {s?.valor === 6 && s.dado === "resultado" && <p className="vj-666" translate="no" aria-hidden="true"><b>6</b><b>6</b><b>6</b></p>}
         {s?.cine && <Cinematica key={s.cine.n} c={s.cine} />}
         {s?.aviso && (
           <div className={`vj-aviso es-${s.aviso.tono || "oro"}`} key={s.aviso.k} aria-hidden="true">
@@ -516,7 +525,7 @@ function Via({ jugadores, turno, mueve, dice, caja }) {
   );
 }
 
-const DICE_ES = { listo: "¡Qué listo soy!", tonto: "¡Qué tonto eres!" };
+const DICE_ES = { listo: "¡Qué listo soy!", tonto: "¡Qué tonto eres!", seis: "¡666! ¡Qué crack!" };
 
 /** Tablero plano con sus fichas (equipos sin WebGL). */
 function Plano({ e, turno }) {
@@ -536,6 +545,7 @@ function Reglas({ alCerrar }) {
         <li>Acierta la pregunta y tira el dado. Si fallas, pasa el turno.<span>答对就掷骰子；答错就换人。</span></li>
         <li>Cada 3 aciertos seguidos, el dado vale doble.<span>每连对3题，骰子点数翻倍。</span></li>
         <li>Gana quien llegue primero al 60. Hay que llegar justo: si te pasas, rebotas.<span>先到第60格获胜；必须正好走到，多了要往回退。</span></li>
+        <li>Si sacas un 6 (六六六), retas al rival más cercano a un duelo de dados: quien gana avanza 3 y quien pierde retrocede 3.<span>掷出6（六六六）就向最近的对手挑战：赢的前进3格，输的后退3格。</span></li>
         <li>Si caes donde está otro jugador, retrocede 4 casillas.<span>落在对手的格子上，对手后退4格。</span></li>
       </ol>
       <ol className="vj-reglas">

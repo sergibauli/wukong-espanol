@@ -88,17 +88,17 @@ export function golpeDado(que, k = 0) {
   } catch { /* sin sonido se juega igual */ }
 }
 
-// Frases en chino (scripts/frases-viaje.py): dos para celebrar un acierto y dos para reírse del rival que falla. El texto sale en su bocadillo.
-export const FRASES = { listo: ["我真聪明！", "我太聪明啦！"], tonto: ["你真笨！", "你好笨呀！"] };
+// Frases en chino (scripts/frases-viaje.py): dos para celebrar un acierto y dos para reírse del rival que falla, y «666» (¡qué crack!) al sacar un 6. El texto sale en su bocadillo.
+export const FRASES = { listo: ["我真聪明！", "我太聪明啦！"], tonto: ["你真笨！", "你好笨呀！"], seis: ["六六六！"] };
 const grabadas = {};
 const grabada = (f) => { if (!grabadas[f]) { const c = ctx; grabadas[f] = fetch(`./juegos/viaje/frases/${f}.mp3`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }).then((d) => new Promise((ok, no) => c.decodeAudioData(d, ok, no))); grabadas[f].catch(() => { delete grabadas[f]; }); } return grabadas[f]; };
 /** Dice en chino la frase `n` (0 o 1) de `tipo`, «listo» o «tonto», con la voz de `color`. `espera` en segundos. */
 export async function decirChino(color, tipo, n, espera = 0) {
-  if (!listo()) return; const f = `${color}${n + (tipo === "tonto" ? 2 : 0)}`, c = ctx, cuando = c.currentTime + espera;
+  if (!listo()) return; const f = `${color}${n + ({ tonto: 2, seis: 4 }[tipo] || 0)}`, c = ctx, cuando = c.currentTime + espera;
   try {
     const b = await grabada(f);
     if (c.currentTime > cuando + 1.2) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = 0.95; s.connect(g).connect(salida); s.start(Math.max(cuando, c.currentTime));
   } catch { /* queda el bocadillo */ }
 }
 /** Deja preparadas las frases de quienes juegan. */
-export const prepararFrases = (colores) => { if (listo()) for (const c of colores) for (let i = 0; i < 4; i++) grabada(`${c}${i}`); };
+export const prepararFrases = (colores) => { if (listo()) for (const c of colores) for (let i = 0; i < 5; i++) Promise.resolve(grabada(`${c}${i}`)).catch(() => {}); };
