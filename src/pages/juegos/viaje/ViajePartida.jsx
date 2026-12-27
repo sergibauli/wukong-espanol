@@ -13,7 +13,8 @@ import { montanaLista, tomarMontana } from "./escenario.js";
 import { useMusica } from "./musica.js";
 import { FICHAS, HEROES, QUIEN, imagen, otroHeroe } from "./personajes.js";
 import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
-import { DueloEscena, DueloFrente } from "./Duelo.jsx";
+import { CHOQUE } from "./Ataque.jsx";
+import { DueloEscena, DueloFrente, RONDAS } from "./Duelo.jsx";
 import { Cinematica, hayCine, prepararCines, soltarCines } from "./Cinematica.jsx";
 import { decirChino, FRASES, golpeDado, prepararFrases, voz as hablar } from "./voces.js";
 import { Plana } from "./plana.js";
@@ -228,16 +229,21 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     if (!visto && casilla) { e.casilla("reto", i); await esperar(650, id); }
     for (const x of dos) if (x.lleva) { x.lleva = false; e.colgar(); }
     e.arena(true); if (visto) { pone({ fase: "entra" }); await esperar(450, id); } else { son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 500); pone({ fase: "cartel" }); await esperar(2300, id); }
-    let val;
-    for (let ronda = 0; ; ronda++) {
-      val = []; e.limpiarArena();
-      for (const k of [0, 1]) { pone({ fase: "tira", turno: k, val: [...val], ronda }); val[k] = await tirarDuelo(id, dos[k], k); pone({ fase: "sale", turno: k, val: [...val], ronda }); await esperar(k ? 650 : 750, id); }
-      if (val[0] !== val[1]) break;
-      son.dado("duelo"); pone({ fase: "empate", val, ronda }); await esperar(1900, id);
+    const vida = [RONDAS, RONDAS]; let val, g, p;
+    for (let ronda = 1, tanda = 0; ; tanda++) { // `tanda` cuenta también los empates
+      const va = (o) => pone({ ronda, tanda, vida: [...vida], ...o }); val = []; e.limpiarArena();
+      if (tanda) { son.dado("tambor", 1); va({ fase: "ronda" }); await esperar(1000, id); }
+      for (const k of [0, 1]) { va({ fase: "tira", turno: k, val: [...val] }); val[k] = await tirarDuelo(id, dos[k], k); va({ fase: "sale", turno: k, val: [...val] }); await esperar(tanda ? 550 : 700, id); }
+      // Con los dos dados fuera chocan fuego y hielo: quien ha sacado más arrolla al otro y le quita un tercio de la vida
+      va({ fase: "choque", val }); e.campo?.luchar(); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE, id);
+      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; son.dado("tambor", 3); son.dado("choca"); e.campo?.romper(k); navigator.vibrate?.([140, 50, 60]);
+      if (k == null) { va({ fase: "empate", val }); await esperar(1300, id); continue; }
+      g = dos[k]; p = dos[1 - k]; vida[1 - k]--; va({ fase: "golpe", ganador: g.id, val, ko: !vida[1 - k] }); son.voz(p.color, "golpe"); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[1 - k] ? 1700 : 1900, id);
+      if (!vida[1 - k]) break; ronda++;
     }
-    const g = val[0] > val[1] ? j : otro, p = g === j ? otro : j, a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
-    pone({ fase: "fin", ganador: g.id, val }); e.premiar(dos.indexOf(g)); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "acierta"); son.chino(g.color, "listo", 0, 0.7); await esperar(2300, id);
-    pone({ fase: "fin", burla: true, ganador: g.id, val }); son.chino(g.color, "tonto", 0, 0); await esperar(1900, id); s.duelo = null; e.arena(false); pintar();
+    e.premiar(dos.indexOf(g)); son.dado("ruge"); const a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
+    pone({ fase: "fin", ganador: g.id, val }); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "gana"); son.chino(g.color, "listo", 0, 0.9); await esperar(2400, id);
+    pone({ fase: "fin", burla: true, ganador: g.id, val }); son.chino(g.color, "tonto", 0, 0); await esperar(1400, id); s.duelo = null; e.arena(false); pintar();
     if (!esSegura(p.pos)) { e.seguir(p.id, 0.5); await retroceder(id, p, Math.max(0, p.pos - PREMIO_RETO), true); }
     e.seguir(g.id, 0.5); e.gesto(g.id, "salta", true); await caminar(id, g, c); s.paso = null; pintar(); e.seguir(i, 0.4);
   };
@@ -510,12 +516,13 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
 /** El camino de un vistazo: quién va por dónde, de 0 a 60. */
 function Via({ jugadores, turno, mueve, dice, caja }) {
   return (
-    <ol className="vj-via" ref={caja} aria-label="Camino a la cima · 西行进度">
+    <ol className={`vj-via${jugadores.length > 2 ? " es-varios" : ""}`} ref={caja} aria-label="Camino a la cima · 西行进度">
       {jugadores.map((j, i) => (
-        <li key={j.id} className={`${i === turno ? "es-turno" : ""}${mueve === j.id ? " es-mueve" : ""}`} aria-label={`${j.nombre}: casilla ${j.pos} de ${META}`}>
-          <span className="vj-via__nombre"><span className={`vj-cara es-${j.color}`}><img src={imagen(j.color)} alt="" /></span>{j.nombre}</span>
-          <span className="vj-via__riel"><i className={`es-${j.color}`} style={{ transform: `scaleX(${j.pos / META})` }} /></span>
-          <b>{j.pos}<small>/{META}</small></b>
+        <li key={j.id} className={`es-${j.color}${i === turno ? " es-turno" : ""}${mueve === j.id ? " es-mueve" : ""}`} aria-label={`${j.nombre}: casilla ${j.pos} de ${META}`}>
+          <span className={`vj-cara es-${j.color}`}><img src={imagen(j.color)} alt="" /></span>
+          <span className="vj-via__nombre">{j.nombre}</span>
+          <span className="vj-via__riel">{[0, 1, 2, 3, 4].map((n) => <i key={n} style={{ "--va": Math.max(0, Math.min(1, (j.pos / META) * 5 - n)) }} />)}</span>
+          <b><span key={j.pos}>{j.pos}</span><small>/{META}</small></b>
           {dice?.id === j.id && <span className={`vj-dice es-${dice.tipo}`} key={dice.clave} role="status"><span lang="zh-CN">{dice.zh}</span><small>{DICE_ES[dice.tipo]}</small></span>}
         </li>
       ))}
@@ -543,7 +550,7 @@ function Reglas({ alCerrar }) {
         <li>Acierta la pregunta y tira el dado. Si fallas, pasa el turno.<span>答对就掷骰子；答错就换人。</span></li>
         <li>Cada 3 aciertos seguidos, el dado vale doble.<span>每连对3题，骰子点数翻倍。</span></li>
         <li>Gana quien llegue primero al 60. Hay que llegar justo: si te pasas, rebotas.<span>先到第60格获胜；必须正好走到，多了要往回退。</span></li>
-        <li>Si sacas un 6 (六六六), retas al rival más cercano a un duelo de dados: quien gana avanza 3 y quien pierde retrocede 3.<span>掷出6（六六六）就向最近的对手挑战：赢的前进3格，输的后退3格。</span></li>
+        <li>Si sacas un 6 (六六六), retas al rival más cercano a un duelo de dados. Gana quien vence 3 rondas: avanza 3 casillas y el otro retrocede 3.<span>掷出6（六六六）就向最近的对手挑战：先赢3回合者获胜，前进3格，输的后退3格。</span></li>
         <li>Si caes donde está otro jugador, retrocede 4 casillas.<span>落在对手的格子上，对手后退4格。</span></li>
       </ol>
       <ol className="vj-reglas">

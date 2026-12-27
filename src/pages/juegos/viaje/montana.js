@@ -503,7 +503,7 @@ export class Montana {
   async premiar(k) {
     this.campo.ganar(k);
     const [a, b] = [this.fijos[k], this.fijos[1 - k]]; if (!a || this.quieto) return; const ea = a.scale.x, eb = b.scale.x, ya = a.position.y, yb = b.position.y;
-    await this.mesa.paso(900, (t) => { const s = Math.sin(Math.min(1, t * 1.6) * Math.PI); a.scale.setScalar(ea * (1 + ((this.mesa.w || 1) < (this.mesa.h || 1) ? 0.12 : 0.32) * suave(Math.min(1, t * 2)) + 0.12 * s)); a.position.y = ya + s * ea * 0.5; a.rotation.y = suave(Math.min(1, t * 1.5)) * TAU; b.scale.setScalar(eb * (1 - 0.38 * suave(t))); b.position.y = yb - suave(t) * eb * 0.35; b.rotation.z = suave(t) * -0.22; });
+    await this.mesa.paso(900, (t) => { const s = Math.sin(Math.min(1, t * 1.6) * Math.PI); a.scale.setScalar(ea * (1 + ((this.mesa.w || 1) < (this.mesa.h || 1) ? 0.08 : 0.12) * suave(Math.min(1, t * 2)) + 0.12 * s)); a.position.y = ya + s * ea * 0.5; a.rotation.y = suave(Math.min(1, t * 1.5)) * TAU; b.scale.setScalar(eb * (1 - 0.38 * suave(t))); b.position.y = yb - suave(t) * eb * 0.35; b.rotation.z = suave(t) * -0.22; });
   }
   mostrarDado() {
     const z = this.selloDado; this.dado.scale.setScalar(1); this.apagarPuntos(); this.faseDado = "espera"; this.nidoPx = null; this.duerme = this.velando = 0; this.tirada.colorear(this.enArena ? (this.puesto ? -1 : 1) : 0); if (this.dragonDado) for (const o of this.fijos || []) o.visible = false; this.gDado.visible = true; this.sitioDado(); this.tirada.quieta(); Object.assign(z, { op: 0.95, abre: 0, onda: 0, v: 0.35, fin: null });

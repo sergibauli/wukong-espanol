@@ -1,8 +1,9 @@
-// v60 · Viaje del Rey Mono · el reto 战 es un duelo de dados a pantalla partida, sin preguntas: cada rival en su mitad, con su dragón detrás, y un rayo entre los dos.
-// El campo y el rayo son un shader (campo.js) en el lienzo de la montaña, que queda entre DueloEscena (detrás) y DueloFrente (delante). Sin WebGL los dibujan estas piezas.
+// v60, v65 · Viaje del Rey Mono · el reto 战 es un duelo de dados a pantalla partida, sin preguntas: cada rival en su mitad, con su dragón detrás, y fuego y hielo chocando entre los dos. Se cuenta como un combate por turnos: vida, golpe y caja de texto.
+// El campo y la frontera son un shader (campo.js) en el lienzo de la montaña, que queda entre DueloEscena (detrás) y DueloFrente (delante). Sin WebGL los dibujan estas piezas.
 import * as React from "react";
-import { HEROES, QUIEN } from "./personajes.js";
-import { Mitades, Rayo, Versus } from "./Versus.jsx";
+import { HEROES, QUIEN, imagen } from "./personajes.js";
+import { Ataque } from "./Ataque.jsx";
+import { Frontera, Mitades, Versus } from "./Versus.jsx";
 
 const LADO = ["255,120,40", "80,170,255"]; // rojo, quien reta; azul, el rival
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,43 +17,70 @@ function Gloria({ src, lado }) {
 }
 
 /** Detrás del lienzo: las dos mitades en foto fija.
- *  `d`: { a, b, fase: cartel (solo si no hay vídeo) | entra | tira | sale | empate | fin, turno (0 o 1), val: [de a, de b], ronda, ganador?, burla? } con `a` quien reta. */
+ *  `d`: { a, b, fase: cartel (solo si no hay vídeo) | entra | ronda | tira | sale | choque | golpe | empate | fin, turno (0 o 1), val: [de a, de b], ronda, tanda, vida: [de a, de b], ganador?, ko?, burla? } con `a` quien reta. */
 export function DueloEscena({ d, plana }) {
   const gana = d.ganador == null ? null : d.ganador === d.a.id ? "izq" : "der";
   return (
     <div className="vj-duelo" aria-hidden="true">
       <Mitades />
       {plana && gana && !quieto() && <Gloria src={`./juegos/viaje/cine-ataca-${gana === "izq" ? "rojo" : "azul"}.mp4`} lado={gana} />}
-      {plana && <Rayo />}
+      {plana && <Frontera />}
     </div>
   );
 }
 
 /** Uno de los dos rivales, en su esquina. */
 function Rival({ d, i }) {
-  const { fase, turno } = d, j = i ? d.b : d.a, hay = d.ganador != null, mio = d.ganador === j.id;
-  const pose = hay ? (mio ? (d.burla && j.color !== "laca" ? "rie" : "triunfo") : "triste") : fase === "empate" ? "piensa" : fase === "tira" && turno !== i ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
+  const { fase, turno } = d, j = i ? d.b : d.a, mio = d.ganador === j.id, fin = fase === "fin", herido = fase === "golpe" && !mio;
+  const pose = fin ? (mio ? (d.burla && j.color !== "laca" ? "rie" : "triunfo") : "triste") : herido ? "triste" : fase === "empate" ? "piensa" : fase === "tira" && turno !== i ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
   return (
-    <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${hay ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : ""}`} style={{ "--aura": LADO[i] }}>
-      <i className="vj-duelo__risco" /><img src={dibujo(j.color, pose)} alt="" />
+    <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${fin ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : herido ? ` es-herido${d.ko ? " es-ko" : ""}` : fase === "choque" ? " es-ataca" : ""}`} style={{ "--aura": LADO[i] }}>
+      <i className="vj-duelo__risco" /><div className="vj-cuerpo" key={fase === "golpe" ? `g${d.tanda}` : "c"} style={{ "--foto": `url(${dibujo(j.color, pose)})` }}><img src={dibujo(j.color, pose)} alt="" /><i /></div>
     </div>
   );
 }
 
-const NUMERO = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"];
-/** Delante de los dados: los dos rivales, el sello, los nombres, lo que ha sacado cada uno y a quién le toca. */
-export function DueloFrente({ d }) {
-  const { fase, turno } = d, quien = turno ? d.b : d.a, g = d.ganador === d.a.id ? d.a : d.b, tu = (j) => j.nombre === "Tú";
-  const lema = fase === "tira" ? (quien.cpu ? [`Tira ${quien.nombre}…`, "对手掷骰子"] : tu(quien) ? ["¡Tira tu dado!", "掷你的骰子！"] : [`¡Tira, ${quien.nombre}!`, "轮到你掷！"]) : fase === "empate" ? ["¡Empate! Otra vez", "平局！再来一次"] : fase === "fin" ? (tu(g) ? ["¡Ganas el duelo! +3", "你赢了！前进3格"] : [`¡Gana ${g.nombre}! +3`, "赢了！前进3格"]) : null;
+/** Hay que ganar 3 rondas: es la vida de cada uno, en tres tramos. */
+export const RONDAS = 3;
+function Placa({ j, i, vida }) {
   return (
-    <div className={`vj-frente es-${fase}`} role="status">
-      {fase !== "cartel" && <><Rival d={d} i={0} /><Rival d={d} i={1} /></>}
-      {fase === "cartel" && <Versus a={d.a} b={d.b} solo />}
-      {fase === "empate" && <><span className="vj-duelo__vs" key={fase + d.ronda} translate="no" aria-hidden="true"><b>平</b></span><i className="vj-duelo__golpe" key={`g${fase}${d.ronda}`} /></>}
-      {fase === "fin" && <i className="vj-duelo__golpe" />}
-      {lema && <p className={`vj-duelo__lema es-turno${d.turno ?? ""}`} key={lema[0]}><b>{lema[0].replace(/ \+3$/, "")}{/\+3$/.test(lema[0]) && <em> +3</em>}</b><i aria-hidden="true" /><span lang="zh-CN">{lema[1]}</span></p>}
-      {fase !== "cartel" && [d.a, d.b].map((j, i) => <p key={i} className={`vj-duelo__nombre es-${i ? "der" : "izq"}`} style={{ "--aura": LADO[i] }}><b>{j.nombre}</b><span>{HEROES[j.color].mote}</span></p>)}
-      {[0, 1].map((i) => d.val[i] && <p key={`v${i}${d.ronda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "fin" ? (d.val[i] > d.val[1 - i] ? " es-gana" : " es-pierde") : ""}`}><b>{d.val[i]}</b><span>{NUMERO[d.val[i]]}</span></p>)}
+    <div className={`vj-placa es-${i ? "der" : "izq"} ${i ? "es-zafiro" : "es-fuego"}${vida === 1 ? " es-poca" : ""}`} style={{ "--aura": LADO[i] }}>
+      <span className={`vj-cara es-${j.color}`}><img src={imagen(j.color)} alt="" /></span>
+      <p><b>{j.nombre}</b><span lang="zh-CN">{HEROES[j.color].mote}</span></p>
+      <div className="vj-placa__vida" role="img" aria-label={`Vida de ${j.nombre}: ${vida} de ${RONDAS}`}>{Array.from({ length: RONDAS }, (_, n) => <i key={n} className={n < vida ? "" : "es-vacia"} />)}</div>
+    </div>
+  );
+}
+
+const NUMERO = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"], CIFRA = "〇一二三四五六";
+// El golpe se llama según lo que ha salido en el dado: [fuego, hielo]
+const GOLPES = [[["Chispa", "火花"], ["Llamarada", "烈焰"], ["Tormenta de fuego", "火焰风暴"]], [["Escarcha", "寒霜"], ["Aliento helado", "冰息"], ["Ventisca", "暴风雪"]]], FURIA = ["¡Furia del dragón!", "神龙之怒！"];
+
+/** Lo que cuenta la caja de abajo en cada momento: [español, chino]. */
+function narra({ fase, turno, val, a, b, ganador, ronda, vida }) {
+  const quien = turno ? b : a, tu = quien.nombre === "Tú", v = val[turno], g = ganador === b.id ? 1 : 0;
+  if (fase === "entra") return ["Gana quien vence 3 rondas", "先赢三回合者胜"];
+  if (fase === "ronda") return vida[0] === 1 && vida[1] === 1 ? ["¡Ronda decisiva!", "决胜回合！"] : [`Ronda ${ronda}`, `第${CIFRA[ronda]}回合`];
+  if (fase === "tira") return quien.cpu ? [`Tira ${quien.nombre}…`, "对手掷骰子……"] : tu ? ["¡Tira tu dado!", "掷你的骰子！"] : [`¡Tira, ${quien.nombre}!`, "轮到你掷！"];
+  if (fase === "sale") return [`${tu ? "Sacas" : `${quien.nombre} saca`} un ${NUMERO[v]}`, `掷出${CIFRA[v]}点`];
+  if (fase === "golpe") return val[g] > 5 ? FURIA : GOLPES[g][val[g] > 3 ? 2 : val[g] > 1 ? 1 : 0];
+  return fase === "empate" ? ["¡Empate! Otra vez", "平局！再来一次"] : ["¡Fuego contra hielo!", "火与冰的对决！"];
+}
+
+/** Delante de los dados: los rivales, sus placas de vida, el choque de fuego y hielo y la caja que lo cuenta. */
+export function DueloFrente({ d }) {
+  const { fase, turno, val, vida = [RONDAS, RONDAS] } = d, g = d.ganador === d.a.id ? d.a : d.b, k = g === d.b ? 1 : 0, lucha = fase === "choque" || fase === "golpe" || fase === "empate";
+  if (fase === "cartel") return <div className="vj-frente es-cartel"><Versus a={d.a} b={d.b} solo /></div>;
+  const texto = fase !== "fin" && narra(d), lema = fase === "fin" && (g.nombre === "Tú" ? ["¡Ganas el duelo!", "你赢了！前进3格"] : [`¡Gana ${g.nombre}!`, "赢了！前进3格"]);
+  return (
+    <div className={`vj-frente es-${fase}`}>
+      {lucha && !quieto() && <Ataque key={`c${d.tanda}`} val={val} />}
+      <Rival d={d} i={0} /><Rival d={d} i={1} />
+      {fase !== "fin" && [d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} />)}
+      {(fase === "golpe" || fase === "empate") && <i className="vj-duelo__golpe" />}
+      {[0, 1].map((i) => ((fase === "sale" && turno === i) || lucha) && <p key={`v${i}${d.tanda}`} className={`vj-duelo__num es-${i ? "der" : "izq"}${fase === "golpe" ? (i === k ? " es-gana" : " es-pierde") : ""}`} aria-hidden="true"><b>{val[i]}</b></p>)}
+      {lema && <p className="vj-duelo__lema" role="status"><b>{lema[0]}<em> +3</em></b><span lang="zh-CN">{lema[1]}</span></p>}
+      {texto && <div className="vj-caja" role="status" style={{ "--aura": LADO[fase === "golpe" ? k : turno ?? 0] }}><p key={`${fase}${turno}${d.tanda}`} style={{ "--letras": texto[0].length }}><b>{texto[0]}</b><span lang="zh-CN">{texto[1]}</span></p></div>}
     </div>
   );
 }
