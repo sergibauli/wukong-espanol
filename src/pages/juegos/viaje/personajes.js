@@ -11,5 +11,7 @@ export const HEROES = {
 /** Partida de 2 a 4 personas: en este orden. */
 export const FICHAS = ["jade", "oro", "laca", "lapis"].map((color) => ({ color, es: HEROES[color].nombre, zh: HEROES[color].zh }));
 export const otroHeroe = (color) => (color === "oro" ? "jade" : "oro");
+/** El busto de cada jugador, para los marcos redondos. */
+export const retrato = (color) => `./juegos/viaje/personajes/cara-${color}.webp`;
 /** Ilustración de una ficha; `pose` es la del Rey Mono, y al ganar todos levantan los brazos. */
 export const imagen = (color, pose = "feliz") => (color === "oro" ? `./mono/${pose}.webp` : pose === "trofeo" ? `./juegos/viaje/personajes/${QUIEN[color]}-triunfo.webp` : color === "jade" ? "./juegos/viaje/ficha-jade.webp" : `./juegos/viaje/personajes/${QUIEN[color]}-frente.webp`);

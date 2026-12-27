@@ -1,6 +1,6 @@
 # Vídeo promocional de Douyin · Wukong Español · 悟空西语
 
-Vídeo vertical 1080×1920, 30 fps, ~78 s, H.264 + AAC (−14 LUFS), con voz femenina en chino (Fish Audio) y música original estilo Douyin (sintetizada aquí, sin derechos de terceros). El vídeo final publicado está en `public/video/promo-douyin.mp4` (página `#/promo`).
+Vídeo vertical 1080×1920, 30 fps, ~78 s, H.264 + AAC (−14 LUFS), con voz femenina en chino (Fish Audio) y música original estilo Douyin (sintetizada aquí, sin derechos de terceros). El vídeo final ya no está en la web (pesaba 91 MB): se recupera con `git show db5e83ba~1:public/video/promo-douyin.mp4 > promo.mp4`.
 
 Todo se genera con código: una página Three.js pinta cada fotograma (móvil 3D, fondo animado, textos), Chromium sin pantalla hace la captura y ffmpeg monta el MP4 con el audio.
 

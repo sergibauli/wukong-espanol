@@ -1,7 +1,7 @@
 // v34 · Viaje del Rey Mono · lo que se lee: la pregunta, el turno del Rey Mono y el final con las palabras que repasar.
 import { HEROES, imagen } from "./personajes.js";
 import * as React from "react";
-import { BookOpenIcon, CheckIcon, LightbulbIcon, PointerIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
+import { BookOpenIcon, CheckIcon, PointerIcon, Volume2Icon, XIcon, RotateCcwIcon } from "lucide-react";
 import { speak } from "../../../components/lesson/fx.js";
 import { sinAcentos } from "../jbComun.jsx";
 import { BotonPartida } from "../tablero/MarcoPartida.jsx";
@@ -34,11 +34,12 @@ export function Pregunta({ q, varios, onResponder, onSeguir, onPista }) {
   return (
     <div className={`vj-rollo es-tablilla${hecha ? (ok ? " es-bien" : " es-mal") : ""}`}>
     <span className="vj-fondo" aria-hidden="true">{ESTRELLAS.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.7}s` }} />)}</span>
+    <i className="vj-dragon" aria-hidden="true" /><i className="vj-dragon es-der" aria-hidden="true" />
     <span className="vj-blason" aria-hidden="true"><i /><b key={hecha ? "r" : "p"} translate="no">{hecha ? (ok ? "对" : "错") : p.sello === "错" ? "辨" : p.sello}</b></span>
     <section ref={caja} className={`vj-q${hecha ? (ok ? " es-bien" : " es-mal") : ""}`} aria-label="Pregunta · 题目">
       <p className="vj-q__tipo">
         <span>{m ? <><b>{m[0]}</b> {m[1]}</> : vuelta ? <><b>Esta ya la viste</b> 这题见过</> : ETIQUETA[p.tipo]}</span>
-        {!hecha && p.opciones.length > 2 && (jugador.pistas > 0 || quitadas.length > 0) && <button type="button" className="vj-pista" onClick={onPista} disabled={quitadas.length > 0} aria-label={`Pista del maestro: quita opciones falsas. Te quedan ${jugador.pistas} · 师父提示`}><LightbulbIcon size={18} aria-hidden="true" /> Pista <span lang="zh-CN">提示</span> <b>×{jugador.pistas}</b></button>}
+        {!hecha && p.opciones.length > 2 && (jugador.pistas > 0 || quitadas.length > 0) && <button type="button" className="vj-pista" onClick={onPista} disabled={quitadas.length > 0} aria-label={`Pista del maestro: quita opciones falsas. Te quedan ${jugador.pistas} · 师父提示`}><i className="vj-farol" aria-hidden="true" /> Pista <span lang="zh-CN">提示</span> <b>×{jugador.pistas}</b></button>}
         {varios && <span className="vj-q__quien"><span className={`vj-punto es-${jugador.color}`} />{jugador.nombre}</span>}
       </p>
       <h2 ref={titulo} tabIndex={-1} className={p.es.length > 60 ? "es-largo" : ""}>
@@ -48,7 +49,7 @@ export function Pregunta({ q, varios, onResponder, onSeguir, onPista }) {
       {p.escuchar && <button type="button" className="vj-escucha" onClick={() => speak(p.audio, 0.85)}><Volume2Icon size={26} aria-hidden="true" /> Escuchar <span>再听一遍</span></button>}
       <div className="vj-q__ops">
         {opciones.map(({ o, i, bien }) => (
-          <button key={o + i} type="button" style={{ "--i": i }} className={`es-gema${i % 4}${hecha ? (bien ? " es-bien" : " es-mal") : quitadas.includes(o) ? " es-fuera" : ""}`} disabled={hecha || quitadas.includes(o)} onClick={() => onResponder(o)}>
+          <button key={o + i} type="button" style={{ "--i": i }} className={`vj-op${hecha ? (bien ? " es-bien" : " es-mal") : quitadas.includes(o) ? " es-fuera" : ""}`} disabled={hecha || quitadas.includes(o)} onClick={() => onResponder(o)}>
             <i aria-hidden="true">{hecha ? bien ? <CheckIcon size={20} /> : <XIcon size={20} /> : "ABCD"[i]}</i>
             <span>{o}</span>
           </button>

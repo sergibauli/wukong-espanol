@@ -11,7 +11,7 @@ import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASIL
 import { Cielo } from "./Cielo.jsx";
 import { montanaLista, tomarMontana } from "./escenario.js";
 import { useMusica } from "./musica.js";
-import { FICHAS, HEROES, QUIEN, imagen, otroHeroe } from "./personajes.js";
+import { FICHAS, HEROES, QUIEN, imagen, retrato, otroHeroe } from "./personajes.js";
 import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { DueloEscena, DueloFrente } from "./Duelo.jsx";
 import { Cinematica, hayCine, prepararCines, soltarCines } from "./Cinematica.jsx";
@@ -455,7 +455,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
 
   return (
     <MarcoPartida className={`vj${s?.final ? " es-final" : ""}${yo?.pos >= RECTA ? " es-recta" : ""}${s?.duelo ? " es-duelo" : ""}`} titulo="El viaje del Rey Mono" tituloZh="美猴王之旅" unidad={contenido.rotulo || `U${contenido.numero} · ${contenido.nivel}`} alSalir={alSalir}
-      marcadores={yo && <Dato valor={yo.racha} es="Racha" zh="连对" className={yo.racha > 1 ? "vj-racha" : ""} />}
+      marcadores={yo && <Dato valor={yo.racha} es="Racha" zh="连对" className={`vj-llama${yo.racha > 1 ? " vj-racha" : ""}`} />}
       acciones={<>
         <BotonMarco etiqueta={musicEnabled ? "Quitar la música · 关闭音乐" : "Poner música · 打开音乐"} aria-pressed={musicEnabled} onClick={toggleMusic} className={musicEnabled ? "" : "vj-sinmusica"}><MusicIcon size={20} aria-hidden="true" /></BotonMarco>
         <BotonMarco etiqueta="Cómo se juega · 玩法" onClick={() => setAyuda(true)}><HelpCircleIcon size={20} aria-hidden="true" /></BotonMarco>
@@ -463,7 +463,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       <div className={`vj-zona${lista ? " es-lista" : ""}${mirando ? " es-mirando" : ""}${plana ? " es-plana" : ""}`} ref={zona}>
         <Cielo ref={cielo} />
         {s?.duelo && <DueloEscena d={s.duelo} />}
-        {!lista && <div className="vj-espera"><img src="./juegos/viaje/portada-movil.webp" alt="" /><p>Subiendo al valle… <span>正在进山……</span></p></div>}
+        {!lista && <div className="vj-espera"><picture><source media="(orientation: landscape)" srcSet="./juegos/viaje/portada.webp" /><img src="./juegos/viaje/portada-movil.webp" alt="" /></picture><p>Subiendo al valle… <span>正在进山……</span></p></div>}
         <div className="vj-escena" {...escenaToques}>
           {plana && s && <Plano e={e} turno={s.turno} />}
           <div className="vj-lienzos" ref={lienzo} hidden={plana} />
@@ -500,11 +500,13 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
 
 /** El camino de un vistazo: quién va por dónde, de 0 a 60. */
 function Via({ jugadores, turno, mueve, dice, caja }) {
+  const alto = Math.max(...jugadores.map((j) => j.pos)), van = jugadores.filter((j) => j.pos === alto), lider = alto > 0 && van.length === 1 ? van[0].id : null;
   return (
     <ol className="vj-via" ref={caja} aria-label="Camino a la cima · 西行进度">
       {jugadores.map((j, i) => (
-        <li key={j.id} className={`${i === turno ? "es-turno" : ""}${mueve === j.id ? " es-mueve" : ""}`} aria-label={`${j.nombre}: casilla ${j.pos} de ${META}`}>
-          <span className="vj-via__nombre"><span className={`vj-cara es-${j.color}`}><img src={imagen(j.color)} alt="" /></span>{j.nombre}</span>
+        <li key={j.id} className={`es-${j.color}${i === turno ? " es-turno" : ""}${mueve === j.id ? " es-mueve" : ""}${j.id === lider ? " es-lider" : ""}`} aria-label={`${j.nombre}: casilla ${j.pos} de ${META}`}>
+          <span className="vj-cara"><img src={retrato(j.color)} alt="" /></span>
+          <span className="vj-via__nombre">{j.nombre}</span>
           <span className="vj-via__riel"><i className={`es-${j.color}`} style={{ transform: `scaleX(${j.pos / META})` }} /></span>
           <b>{j.pos}<small>/{META}</small></b>
           {dice?.id === j.id && <span className={`vj-dice es-${dice.tipo}`} key={dice.clave} role="status"><span lang="zh-CN">{dice.zh}</span><small>{DICE_ES[dice.tipo]}</small></span>}
