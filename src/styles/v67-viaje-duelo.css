@@ -103,7 +103,7 @@
 @media (prefers-reduced-motion: reduce) { .vj-frente.vj-frente .vj-duelo__lado.vj-duelo__lado { animation: none; } }
 /* v72 · El espejo se planta delante, vuelto hacia el rival; el bastón y el rayo caen donde está el cuerpo tras el salto; el rayo pasa por detrás y solo unas chispas por delante */
 .vj-poder.es-espejo { height: 88%; bottom: 14%; translate: 32% 8%; animation: vjRetrocede .5s 2.3s cubic-bezier(.2, .9, .3, 1); } .vj-poder.es-espejo.es-hielo { translate: -115% 0; --hacia: -1; } @keyframes vjRetrocede { 16% { transform: translateX(calc(var(--hacia, 1) * -12px)) rotate(calc(var(--hacia, 1) * -6deg)) scale(.95); } 40% { transform: translateX(calc(var(--hacia, 1) * 6px)) rotate(calc(var(--hacia, 1) * 2deg)); } } .vj-poder.es-espejo canvas { transform: perspective(520px) rotateY(-26deg); } .vj-poder.es-espejo.es-hielo canvas { transform: perspective(520px) rotateY(26deg); }
-.vj-poder:is(.es-baston, .es-rayo, .es-falla).es-fuego { translate: -51% -7%; } .vj-poder:is(.es-baston, .es-rayo, .es-falla).es-hielo { translate: -44% -4%; } .vj-poder.es-baston canvas { mask-image: linear-gradient(transparent 1%, #000 9%); } .vj-poder:is(.es-rayo, .es-falla).es-delante { opacity: .36; } .vj-poder:is(.es-rayo, .es-falla).es-atras { z-index: auto; }
+.vj-poder:is(.es-baston, .es-rayo, .es-falla).es-fuego { translate: -51% -7%; } .vj-poder:is(.es-baston, .es-rayo, .es-falla).es-hielo { translate: -44% -4%; } .vj-poder.es-baston canvas { height: 200%; margin-top: -100%; } .vj-poder:is(.es-rayo, .es-falla).es-delante { opacity: .36; } .vj-poder:is(.es-rayo, .es-falla).es-atras { z-index: auto; }
 .vj-poder.es-atras:is(.es-hielo, .es-fuego):not(.es-loto, .es-baston, .es-rayo, .es-falla) canvas { mask-image: radial-gradient(closest-side, #000 45%, transparent 96%); }
 .vj-poder.es-fenix canvas { mask-image: linear-gradient(90deg, transparent, #000 24% 76%, transparent); }
 @media (max-aspect-ratio: 9/10) { .vj-frente.es-escoge .vj-placa.es-izq .vj-placa__orbe { right: auto; left: -9%; } }
@@ -143,3 +143,5 @@
 .vj-poder:is(.es-rayo, .es-falla).es-fuego canvas { scale: .72 1; } .vj-poder:is(.es-rayo, .es-falla).es-hielo canvas { scale: .86 1; }
 .vj-frente .vj-caja.es-ida { opacity: 0; transition: opacity .22s; } @media (prefers-reduced-motion: reduce) { .vj-poder.es-escudo { animation: none; } }
 .es-duelo .vj-dado:not(:focus-visible)::before, .es-duelo .vj-dado::after { content: none; } /* el dado ya late en sus manos: el aro cruzaba al personaje */
+.vj-frente.vj-frente .vj-duelo__lado.es-cielo.es-cielo { z-index: 0; } .vj-frente.vj-frente .vj-duelo__lado.es-sobre.es-sobre { z-index: 2; } /* lo que baja del cielo pasa por detrás de quien lo llama */
+@media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-izq { left: 33%; } }

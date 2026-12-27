@@ -281,7 +281,7 @@ const GUIONES = {
   /** Sostiene el dado entre las manos y se balancea. Al tocarlo, se encoge, salta y lo arroja con todo el cuerpo: aquí no hay bola de energía, lo que vuela es el dado (manos.js). */
   tira(t, q, m) {
     if (m.tl == null) { q.bola = q.cometa = 0; const f = t * TAU * 1.1; q.hy -= 0.012 + 0.012 * Math.sin(f * 2); q.hx += 0.02 * Math.sin(f); q.to -= 0.02 + 0.025 * Math.sin(f); q.aa += 0.1 * Math.sin(f * 2 - 0.7); q.ab += 0.1 * Math.sin(f * 2 - 1); q.ce += 0.04 * Math.sin(f - 0.5); q.mx -= 0.1; q.viento += 0.15; return m.ocho ? "a4" : "a3"; } // el dado (montana.js) flota entre sus manos
-    if (m.ocho) { const p = vuela(m.t - m.tl, q, m, [0, 0.04, 0.15, 0.34, 0.5, 0.68, 0.96, 1.85]); q.bola = q.cometa = 0; return p === "a2" || p === "a3" ? "a4" : p; }
+    if (m.ocho) { const p = vuela(m.t - m.tl, q, m, [0, 0.04, 0.15, 0.34, 0.5, 0.68, 1.3, 1.95]); q.bola = q.cometa = 0; return p === "a2" || p === "a3" ? "a4" : p; }
     const s = m.t - m.tl; // se agacha y reúne · crece · se la echa atrás · la empuja · sale · acompaña y vuelve a la guardia
     q.hy -= pista(s, 0, 0, 0.14, 0.04, 0.3, 0.012, 0.5, 0.03, 0.62, -0.015, 0.8, 0.02, 1.2, 0); q.hx += pista(s, 0, 0, 0.16, 0.03, 0.5, 0.055, 0.64, -0.08, 0.9, -0.05, 1.35, 0); q.sq += pista(s, 0, 0, 0.14, 0.08, 0.3, -0.03, 0.5, 0.05, 0.62, -0.09, 0.76, 0.05, 1, 0); q.to += pista(s, 0, 0, 0.16, 0.05, 0.5, -0.1, 0.64, 0.17, 0.95, 0.08, 1.35, 0); q.ce += pista(s, 0, 0, 0.5, 0.07, 0.66, -0.09, 1, 0);
     q.aa += pista(s, 0.5, 0, 0.6, 0.14, 0.68, -0.12, 0.85, 0.08, 1.2, 0); q.as += pista(s, 0.56, 0, 0.67, 0.16, 0.95, 0.02, 1.2, 0); q.ab += pista(s, 0, 0, 0.55, -0.12, 0.68, 0.2, 1.1, 0); q.y = salto(s, 0.6, 0.2, 0.05); q.abre += pista(s, 0.5, 0, 0.62, 0.45, 1, 0); q.ojo = Math.max(q.ojo, pista(s, 0, 0, 0.15, 0.3, 0.5, 0.2, 0.62, 0));
@@ -298,12 +298,12 @@ const GUIONES = {
   },
   /** Le toca aguantar: ve venir el golpe, se agazapa, cruza las patas delante del pecho y aprieta los ojos justo antes de que llegue. */
   cubre(t, q, m) {
-    const c = suave((t - 0.25) / 0.5), v = suave((t - 1.75) / 0.4), late = Math.sin(t * TAU * 1.4); q.hy -= 0.055 * c + 0.035 * v + 0.006 * late * c; q.hx += 0.05 * c + 0.05 * v; q.to -= 0.07 * c + 0.07 * v; q.ce += 0.06 * c + 0.09 * v; q.sq += pista(t, 0.2, 0, 0.42, 0.09, 0.7, 0.03, 1.8, 0.04, 2.15, 0.1); q.x = pista(t, 0.25, 0, 0.55, 0.05, 1.8, 0.05, 2.1, 0.08);
+    const c = suave((t - 0.25) / 0.5), v = suave((t - 1.75) / 0.4), late = Math.sin(t * TAU * 1.4); q.hy -= 0.055 * c + 0.035 * v + 0.006 * late * c; q.hx += 0.05 * c + 0.05 * v; q.to -= 0.07 * c + 0.07 * v; q.ce += 0.06 * c + 0.09 * v; q.sq += pista(t, 0.2, 0, 0.42, 0.09, 0.7, 0.03, 1.8, 0.04, 2.15, 0.1); q.x = pista(t, 0.25, 0, 0.55, 0.05, 1.8, 0.05, 2.1, 0.08) - (m.mono ? 0.24 * c : 0);
     q.aa += 0.05 * late * c; q.ojo = Math.max(q.ojo, 0.22 * c + 0.12 * v); q.abre -= 0.3 * c; q.tiembla = 0.5 * c + 1.1 * v; q.fulgor += 0.35 * c + 0.5 * v; q.viento += 0.2 * c + 0.8 * v; q.mx -= 0.12; q.bola = 0; m.cae(t, 0.42, 0.4); return t < 0.3 ? "a1" : m.ocho ? "a2" : "a3";
   },
   /** El golpe da en su escudo: sigue agazapado, el choque lo empuja hacia atrás, aguanta y solo entonces se levanta. */
   encaja(t, q, m) {
-    const v = 1 - suave((t - 0.75) / 0.45); q.hy -= 0.09 * v; q.hx += 0.1 * v; q.to -= 0.14 * v; q.ce += 0.15 * v; q.sq += 0.06 * v + pista(t, 0, 0.12, 0.09, 0.14, 0.24, -0.02, 0.4, 0); q.x = pista(t, 0, 0.08, 0.08, 0.15, 0.45, 0.12, 0.8, 0.08, 1.25, 0); q.tiembla = 1.6 * Math.max(0, 1 - t / 0.55) + 0.4 * v; q.ojo = Math.max(q.ojo, pista(t, 0, 0.9, 0.3, 0.8, 0.5, 0.2, 0.9, 0)); q.abre -= 0.3 * v; q.fulgor += 0.8 * v; q.viento += pista(t, 0, 1.3, 0.5, 0); q.bola = 0;
+    const v = 1 - suave((t - 0.75) / 0.45); q.hy -= 0.09 * v; q.hx += 0.1 * v; q.to -= 0.14 * v; q.ce += 0.15 * v; q.sq += 0.06 * v + pista(t, 0, 0.12, 0.09, 0.14, 0.24, -0.02, 0.4, 0); q.x = pista(t, 0, 0.08, 0.08, 0.15, 0.45, 0.12, 0.8, 0.08, 1.25, 0) - (m.mono ? 0.24 * v : 0); q.tiembla = 1.6 * Math.max(0, 1 - t / 0.55) + 0.4 * v; q.ojo = Math.max(q.ojo, pista(t, 0, 0.9, 0.3, 0.8, 0.5, 0.2, 0.9, 0)); q.abre -= 0.3 * v; q.fulgor += 0.8 * v; q.viento += pista(t, 0, 1.3, 0.5, 0); q.bola = 0;
     return t < 1 ? (m.ocho ? "a2" : "a3") : "a1";
   },
   /** Su golpe llega: último empujón, y luego se yergue orgulloso. */
@@ -385,7 +385,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   const pie = [0, 1].map(() => ({ en: 0, desde: 0, t: 1, off: 0, alza: 0 }));
   let act = null, sal = null, mez = 1, ritmo = 0.17, guion = "llega", reloj = azar() * 20, guiño = 1.4 + azar() * 2, mira = [0, 0], cambia = 1, U = 200, D = 1, pw = 1, ph = 1, mundo = 0, antes = null, veloz = 0, ruido = 0, tiro = null, ultima = null, orilla = 0, cajaAntes = 0, surf = 0;
   const m = {
-    t: 0, tl: null, pose: "lanza", ocho: OCHO(quien), abajo: !!lado, borde: 1, ancho: 9, techo: 9, get hueco() { return clava(m.borde - orilla - (listos.triste?.tras ?? 0.5) * 1.07 - 0.07, -0.3, 0.34); }, caido: false, xCaido: 0, hunde: quien === "luz" || OCHO(quien) ? 0.08 : 1, rie: !!DIBUJOS[`${quien}-rie`], enAire: quien === "yumimi" || quien === "mono", brazos: quien === "yumimi", // celebra con los brazos abiertos de su dibujo nuevo
+    t: 0, tl: null, pose: "lanza", ocho: OCHO(quien), mono: quien === "mono", abajo: !!lado, borde: 1, ancho: 9, techo: 9, get hueco() { return clava(m.borde - orilla - (listos.triste?.tras ?? 0.5) * 1.07 - 0.07, -0.3, 0.34); }, caido: false, xCaido: 0, hunde: quien === "luz" || OCHO(quien) ? 0.08 : 1, rie: !!DIBUJOS[`${quien}-rie`], enAire: quien === "yumimi" || quien === "mono", brazos: quien === "yumimi", // celebra con los brazos abiertos de su dibujo nuevo
      listo, listos,
     /** Aterrizaje: polvo, una vez, al pasar por el instante `en`. */
     cae(t, en, f = 1) { if (t >= en && t - m.dt < en) m.polvo(Math.round(3 + 4 * f), f); },
