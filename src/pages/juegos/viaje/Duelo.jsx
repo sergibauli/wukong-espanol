@@ -31,10 +31,11 @@ export function DueloEscena({ d, plana }) {
 
 /** Uno de los dos rivales, en su esquina. */
 function Rival({ d, i }) {
+  const [va, vb] = d.vida || [RONDAS, RONDAS], cede = i ? va - vb : vb - va; // el que va perdiendo retrocede hacia su esquina, y el otro avanza
   const { fase, turno } = d, j = i ? d.b : d.a, mio = d.ganador === j.id, fin = fase === "fin", herido = fase === "golpe" && !mio;
   const pose = fin ? (mio ? (d.burla && j.color !== "laca" ? "rie" : "triunfo") : "triste") : herido ? "triste" : fase === "empate" ? "piensa" : fase === "tira" && turno !== i ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
   return (
-    <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${fin ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : herido ? ` es-herido${d.ko ? " es-ko" : ""}` : fase === "choque" ? " es-ataca" : ""}`} style={{ "--aura": LADO[i] }}>
+    <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${fin ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : herido ? ` es-herido${d.ko ? " es-ko" : ""}` : fase === "choque" ? " es-ataca" : ""}`} style={{ "--aura": LADO[i], "--cede": i ? cede : -cede }}>
       <i className="vj-duelo__risco" /><div className="vj-cuerpo" key={fase === "golpe" ? `g${d.tanda}` : "c"} style={{ "--foto": `url(${dibujo(j.color, pose)})` }}><img src={dibujo(j.color, pose)} alt="" /><i /></div>
     </div>
   );

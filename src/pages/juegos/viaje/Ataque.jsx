@@ -10,7 +10,7 @@ let sellos = null;
 
 /** El aura de cada uno y dónde le dan, en partes de la pantalla. */
 const SITIOS = (alto) => (alto ? { aura: [[0.36, 0.7], [0.64, 0.35]], cuerpo: [[0.31, 0.76], [0.69, 0.33]] } : { aura: [[0.21, 0.55], [0.79, 0.55]], cuerpo: [[0.21, 0.6], [0.79, 0.6]] });
-export const CHOQUE = 1500; // ms hasta que da en quien pierde, o estalla el empate
+export const CHOQUE = 2300; // ms hasta que da en quien pierde, o estalla el empate
 
 /** `val`: lo que ha sacado cada uno. */
 export function Ataque({ val: [va, vb] }) {
@@ -26,7 +26,7 @@ export function Ataque({ val: [va, vb] }) {
       const dt = Math.max(0, Math.min(0.05, (ahora - antes) / 1000)), ms = Math.max(0, ahora - t0), t = ms / 1000; antes = ahora;
       x.setTransform(e, 0, 0, e, 0, 0); x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter"; x.lineCap = x.lineJoin = "round";
       if (ms < CHOQUE) {
-        const carga = suave(ms / 700), late = 1 + 0.09 * Math.sin(ms * 0.05);
+        const carga = suave(ms / 1100), late = 1 + 0.09 * Math.sin(ms * 0.05);
         for (const k of [0, 1]) { const o = k ? B : A, g = u * fuerza[k] * late; pinta(S[k][3], o, (60 + 130 * carga) * g, 0.7); pinta(S[k][2], o, (34 + 84 * carga) * g, 0.7); // un aura detrás de cada uno, y la energía que acude
           for (let i = 0; i < 2; i++) { const an = azar(0, TAU), d = azar(80, 150) * u; echa(k, [o[0] + Math.cos(an) * d, o[1] + Math.sin(an) * d], -Math.cos(an) * d * 2.6, -Math.sin(an) * d * 2.6, azar(5, 14) * u, 0.36, { frena: 0.2 }); } }
       } else if (!dado) { // el golpe, o el estallido del empate

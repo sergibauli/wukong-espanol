@@ -10,7 +10,7 @@ import { MarcoPartida, BotonMarco, Dato, HojaPartida } from "../tablero/MarcoPar
 import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
 import { Cielo, Subiendo } from "./Cielo.jsx";
 import { montanaLista, tomarMontana } from "./escenario.js";
-import { useMusica } from "./musica.js";
+import { avivar, useMusica } from "./musica.js";
 import { FICHAS, HEROES, QUIEN, imagen, otroHeroe } from "./personajes.js";
 import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { CHOQUE } from "./Ataque.jsx";
@@ -179,7 +179,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     e.ponerDado(k); e.mostrarDado(); s.dado = j.cpu ? "mono" : "espera"; pintar();
     if (j.cpu) { await esperar(500, id); e.agitar(true); await esperar(500, id); } else { grunir(); tocable.current = performance.now() + 450; fuerza = await new Promise((ok) => { tirar.current = ok; }); tirar.current = null; sigue(id); }
     const valor = 1 + Math.floor(Math.random() * 6); s.dado = "rodando"; pintar();
-    await e.lanzar(valor, fuerza, sonarDado(j)); sigue(id); e.fijarDado(); s.dado = null; return valor;
+    avivar(0.6); await e.lanzar(valor, fuerza, sonarDado(j)); avivar(0); sigue(id); e.fijarDado(); s.dado = null; return valor;
   };
   const tirarDado = async (id, j) => {
     const s = st.current, e = escena.current;
@@ -235,10 +235,10 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       if (tanda) { son.dado("tambor", 1); va({ fase: "ronda" }); await esperar(1000, id); }
       for (const k of [0, 1]) { va({ fase: "tira", turno: k, val: [...val] }); val[k] = await tirarDuelo(id, dos[k], k); va({ fase: "sale", turno: k, val: [...val] }); await esperar(tanda ? 550 : 700, id); }
       // Con los dos dados fuera chocan fuego y hielo: quien ha sacado más arrolla al otro y le quita un tercio de la vida
-      va({ fase: "choque", val }); e.campo?.luchar(); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE, id);
-      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; son.dado("tambor", 3); son.dado("choca"); e.campo?.romper(k); navigator.vibrate?.([140, 50, 60]);
-      if (k == null) { va({ fase: "empate", val }); await esperar(1300, id); continue; }
-      g = dos[k]; p = dos[1 - k]; vida[1 - k]--; va({ fase: "golpe", ganador: g.id, val, ko: !vida[1 - k] }); son.voz(p.color, "golpe"); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[1 - k] ? 1700 : 1900, id);
+      const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; va({ fase: "choque", val }); avivar(1); e.campo?.luchar(k, (n) => { son.dado(n ? "choca" : "tambor", n); e.sacudir?.(0.1 + n * 0.04, 380); navigator.vibrate?.(40 + n * 25); }); son.dado("grune"); setTimeout(() => son.dado("fuego"), 300); await esperar(CHOQUE, id);
+      son.dado("tambor", 3); son.dado("choca"); e.campo?.romper(k); navigator.vibrate?.([140, 50, 60]);
+      if (k == null) { va({ fase: "empate", val }); avivar(0); await esperar(1300, id); continue; }
+      g = dos[k]; p = dos[1 - k]; vida[1 - k]--; va({ fase: "golpe", ganador: g.id, val, ko: !vida[1 - k] }); son.voz(p.color, "golpe"); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[1 - k] ? 2100 : 2000, id); avivar(0);
       if (!vida[1 - k]) break; ronda++;
     }
     e.premiar(dos.indexOf(g)); son.dado("ruge"); const a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
@@ -462,7 +462,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     onPointerCancel: () => { apretado.current = 0; escena.current?.agitar(false); },
   };
 
-  useMusica(st.current?.final ? "victoria" : "camino");
+  useMusica(st.current?.final ? "victoria" : st.current?.duelo || st.current?.cine?.versus ? "duelo" : "camino");
   const s = st.current, j = s?.jugadores[s.turno], yo = s && (s.modo === "mono" ? s.jugadores[0] : j), e = escena.current;
   const hayPanel = !!(s && (s.pregunta || s.mono || (s.final && detalle)));
   React.useLayoutEffect(medir, [hayPanel, !!s, !!s?.final, !!s?.duelo, medir]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -1,5 +1,5 @@
-"""Música del Viaje del Rey Mono: dos temas originales sintetizados (guzheng, flauta dizi, cuerdas, bajo y tambores).
-Uso: python3 scripts/musica-viaje.py  →  public/juegos/viaje/musica/{camino,victoria}.mp3   (necesita numpy, scipy y ffmpeg)
+"""Música del Viaje del Rey Mono: temas originales sintetizados (guzheng, flauta dizi, cuerdas, bajo y tambores).
+Uso: python3 scripts/musica-viaje.py  →  public/juegos/viaje/musica/{camino,victoria,duelo,duelo-ataque}.mp3   (necesita numpy, scipy y ffmpeg)
 Se mezclan en un bucle circular (colas y eco dan la vuelta); cada mp3 lleva 0,5 s de margen a cada lado: musica.js repite solo el centro."""
 import os, subprocess, sys, tempfile
 import numpy as np
@@ -104,6 +104,51 @@ def victoria(ruta):
     for k in range(18): T.pon(cuerda(hz(ESCALA[min(19, k + 1)]), 1.2, 0.55), 61.8 + k * 0.115, 0.1 + k * 0.006, -0.4 + k * 0.05, 0.6)
     T.guarda(ruta, "96k")
 
+def suona(f, dur, desde=None):
+    """Oboe chino: metálico y con garra."""
+    n = int((dur + 0.08) * SR); t = np.arange(n) / SR; ff = np.full(n, f)
+    if desde: k = np.clip(t / 0.06, 0, 1); ff = desde * (f / desde) ** (k * k * (3 - 2 * k))
+    ph = np.cumsum(ff * (1 + 0.009 * np.clip((t - 0.16) / 0.2, 0, 1) * np.sin(2 * np.pi * 6.2 * t))) / SR
+    y = filtro(filtro(np.tanh(2.2 * ((ph % 1) * 2 - 1 + 0.5 * np.sin(4 * np.pi * ph))), [380, 5200], "band"), [900, 2600], "band", 1)
+    return y * np.clip(t / 0.02, 0, 1) * np.clip((dur + 0.06 - t) / 0.09, 0, 1) * 0.5
+def metal(f, dur):
+    n = int((dur + 0.25) * SR); t = np.arange(n) / SR; y = sum(((t * f * d + p) % 1) * 2 - 1 for d, p in [(1, 0), (1.006, 0.4), (0.5, 0.2)])
+    env = np.clip(t / 0.03, 0, 1) * np.exp(-t * 1.3) * np.clip((dur + 0.25 - t) / 0.25, 0, 1); return (filtro(y, 700) + filtro(y, 2600) * np.exp(-t * 5)) * env * 0.3
+def taiko(f=52, dur=1.5): n = int(dur * SR); t = np.arange(n) / SR; y = np.sin(2 * np.pi * (f * t + 7 * (1 - np.exp(-t * 20)))) * np.exp(-t * 3.6); return y * 1.1 + filtro(AZ.normal(size=n), [90, 1400], "band") * np.exp(-t * 26) * 1.3
+def tajo(f, dur=0.16): n = int((dur + 0.05) * SR); t = np.arange(n) / SR; y = sum(((t * f * d) % 1) * 2 - 1 for d in (1, 1.005, 0.994)); return filtro(y, 1900) * np.clip(t / 0.006, 0, 1) * np.exp(-t * 9) * 0.34
+
+DUELO = "Bm Bm G A Bm Bm Em F# Bm D G A Em G F# F#".split(); AC["F#"] = ["F#2", "C#3", "F#3", "A#3", "C#4", "F#4"]
+def duelo(ruta):
+    """El duelo (en si menor, 148): cuerdas que cortan, pipa, tambores grandes y suona. Va en bucle con `duelo_ataque` encima, al mismo compás."""
+    T = Tema(148, 16)
+    for c, ac in enumerate(DUELO):
+        a, B = AC[ac], c * 4; raiz = hz(a[0]) if hz(a[0]) < 130 else hz(baja(a[0]))
+        for k in range(16): T.pon(tajo(raiz * (2 if k % 8 in (3, 6) else 1) * (1.5 if k % 16 == 14 else 1)), B + k / 4, 0.34 if k % 4 == 0 else 0.2, -0.25 if k % 2 else 0.25, 0.15)
+        T.pon(bajo(raiz, 1.8 * T.p), B, 0.3, 0, 0.05); T.pon(bajo(raiz, 1.2 * T.p), B + 2.5, 0.22, 0, 0.05)
+        for k in range(8): T.pon(cuerda(hz(a[[5, 3, 4, 3, 5, 4, 3, 4][k]]) * (2 if c >= 8 else 1), 0.8, 0.75), B + k / 2 + 0.25, 0.17, 0.5 if k % 2 else -0.5, 0.3)
+        for n, pan in ((a[2], -0.6), (a[3], 0.6), (a[4], 0)): T.pon(cuerdas(hz(n), 4 * T.p), B, 0.13, pan, 0.6)
+        for k, v in ((0, 0.75), (1.5, 0.4), (2.5, 0.55), (3.5, 0.3)): T.pon(taiko(54), B + k, v, 0, 0.35)
+        for k in (0.75, 1.75, 2.25, 3, 3.25, 3.75): T.pon(tambor(118, 0.35), B + k, 0.2, 0.35 if k % 1 == 0.75 else -0.35, 0.25)
+        for k in range(8): T.pon(grano(), B + k / 2 + 0.25, 0.07, 0.5, 0.1)
+        if c % 4 == 0: T.pon(platillo(), B, 0.13, 0.1, 0.5)
+        if c % 8 == 7: T.pon(platillo(4 * T.p * 0.5, True), B + 2, 0.12, -0.1, 0.4)
+    M = "F#5:1 B5:1.5 A5:.5 F#5:1 | E5:.5 F#5:.5 D5:1 B4:2 | D5:1 G5:1.5 F#5:.5 E5:1 | E5:.5 F#5:.5 A5:1 E5:2 | F#5:1 B5:1.5 C#6:.5 D6:1 | C#6:.5 B5:.5 A5:1 F#5:2 | G5:1 E5:.5 G5:.5 B5:1 G5:1 | F#5:3 r:1 | D6:1.5 C#6:.5 B5:1 F#5:1 | A5:1 F#5:1 D5:1 F#5:1 | B5:1.5 A5:.5 G5:1 D5:1 | E5:1 A5:1 C#6:2 | B5:.5 G5:.5 E5:1 G5:1 B5:1 | D6:1 B5:1 G5:1 B5:1 | C#6:3 A#5:1 | F#5:3 r:1"
+    melodia(T, M, 0, lambda T, n, p, d, a: (T.pon(suona(hz(n), d * T.p * 0.94, hz(a) if a and d >= 1.5 else None), p, 0.17, 0.12, 0.5), T.pon(cuerda(hz(n), 1.0, 0.7), p, 0.2, -0.2, 0.35)))
+    T.guarda(ruta, "96k")
+def duelo_ataque(ruta):
+    """La capa del ataque: redobles, metales y platillos. musica.js la sube cuando sopla un dragón o chocan los campos."""
+    T = Tema(148, 16)
+    for c, ac in enumerate(DUELO):
+        a, B = AC[ac], c * 4
+        for k in range(16): T.pon(taiko(62 if k % 4 else 48, 0.9), B + k / 4, 0.62 if k % 4 == 0 else 0.24 + 0.14 * ((k * 7) % 5 == 0), -0.4 if k % 2 else 0.4, 0.3)
+        for k, d in ((0, 1.4), (1.5, 0.45), (2, 1.8)):
+            for n, pan in ((a[1], -0.4), (a[2], 0.4), (a[3], 0)): T.pon(metal(hz(n), d * T.p), B + k, 0.32, pan, 0.45)
+        for k in range(16): T.pon(cuerda(hz(a[5]) * (2 if k % 3 == 0 else 1), 0.4, 0.85), B + k / 4, 0.15, 0.3 if k % 2 else -0.3, 0.3)
+        if c % 2 == 0: T.pon(platillo(), B, 0.2, 0.1, 0.5)
+        T.pon(platillo(T.p, True), B + 3, 0.1, -0.1, 0.4)
+    T.guarda(ruta, "80k")
+
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../public/juegos/viaje/musica/")
 if len(sys.argv) < 2 or "camino" in sys.argv: camino(d + "camino.mp3")
 if len(sys.argv) < 2 or "victoria" in sys.argv: victoria(d + "victoria.mp3")
+if len(sys.argv) < 2 or "duelo" in sys.argv: duelo(d + "duelo.mp3"); duelo_ataque(d + "duelo-ataque.mp3")
