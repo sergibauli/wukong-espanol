@@ -9,7 +9,7 @@ export const CINES = { cofre: { golpes: [0.35, 0.8] }, agujero: { golpes: [0.05,
 /** Qué pose lleva el personaje que sale en la escena (`color`) y, si lo hay, el segundo (`otro`). */
 const POSE = { agujero: "salto", nube: "triunfo", puente: "salto", pozo: "salto", espejo: "salto", talisman: "triste" };
 const lote = new Map(), vistos = new Set(); let vivo = 0; // `vistos`: la segunda vez va más rápida
-const fuente = (n) => `./juegos/viaje/cine-${n}.${document.createElement("video").canPlayType('video/mp4; codecs="avc1.640020"') ? "mp4" : "webm"}`;
+const fuente = (n) => `./juegos/viaje/cine-${n}.mp4`;
 /** Baja los vídeos en segundo plano, en el orden en que salen en el camino. Con ahorro de datos o menos movimiento, ninguno. */
 export async function prepararCines() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return; const yo = ++vivo;

@@ -3,7 +3,7 @@
 // Sitio de cada casilla: ángulo `fi`, radio y alto; el eje de la montaña es Y y el sendero gira hacia la derecha de quien mira.
 import {
   BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide, Euler, Float32BufferAttribute, IcosahedronGeometry,
-  LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, TubeGeometry, Vector2, Vector3, InstancedMesh, MeshLambertMaterial, MeshPhysicalMaterial, PlaneGeometry, ShaderMaterial,
+  LatheGeometry, RingGeometry, Matrix4, Mesh, MeshStandardMaterial, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, TubeGeometry, Vector2, Vector3, InstancedMesh, MeshLambertMaterial, MeshPhysicalMaterial, PlaneGeometry, ShaderMaterial,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { azar, oro, textura } from "../tablero/materiales.js";
@@ -129,16 +129,20 @@ function carasLosas(px) {
     for (let n = 0; n <= META; n++) {
       const cx = ((n % C) + 0.5) * px, cy = (Math.floor(n / C) + 0.5) * px, e = n === META ? { tipo: "meta", sello: "终" } : ESPECIALES[n], r = px / 2;
       x.save(); x.beginPath(); x.rect(cx - r, cy - r, px, px); x.clip();
-      x.fillStyle = e ? "#f2c14e" : "#dcc89c"; x.fillRect(cx - r, cy - r, px, px);
-      const g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.4, r * 0.1, cx, cy, r);
-      if (e) { g.addColorStop(0, TONO[e.tipo]); g.addColorStop(1, TONO[e.tipo]); } else { g.addColorStop(0, "#fffdf4"); g.addColorStop(1, "#f0ddb2"); }
-      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 0.87, 0, 7); x.fill();
-      x.strokeStyle = e ? "rgba(255,236,180,.75)" : "rgba(170,110,40,.5)"; x.lineWidth = px * 0.012; x.beginPath(); x.arc(cx, cy, r * 0.79, 0, 7); x.stroke();
-      x.textAlign = "center"; x.textBaseline = "middle";
+      // Un cabujón de jade: hondo en el borde, encendido por dentro, con dos hilos de oro y el signo tallado
+      const c = new Color(e ? TONO[e.tipo] : "#efe3c8"), tono = (k, a = 0) => `#${c.clone().offsetHSL(0, a, k).getHexString()}`, oro = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      for (const [q, k] of [[0, "#fff3c4"], [0.35, "#e8b64a"], [0.6, "#a86d1c"], [0.8, "#f3cf72"], [1, "#b67a22"]]) oro.addColorStop(q, k);
+      x.fillStyle = oro; x.fillRect(cx - r, cy - r, px, px);
+      const g = x.createRadialGradient(cx, cy + r * 0.3, r * 0.05, cx, cy, r * 0.93);
+      if (e) { g.addColorStop(0, tono(0.17, 0.06)); g.addColorStop(0.55, tono(0.02, 0.05)); g.addColorStop(1, tono(-0.15, 0.05)); } else { g.addColorStop(0, "#fffef8"); g.addColorStop(0.7, "#f1e8d2"); g.addColorStop(1, "#cdbb95"); }
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 0.93, 0, 7); x.fill();
+      x.save(); x.clip(); for (let k = 0; k < 7; k++) { const a = n * 1.7 + k * 0.9, b = r * (0.3 + 0.1 * k); x.strokeStyle = `rgba(255,255,255,${e ? 0.07 : 0.4})`; x.lineWidth = px * (0.012 + 0.012 * (k % 3)); x.beginPath(); x.moveTo(cx - r, cy + Math.sin(a) * b); x.bezierCurveTo(cx - r * 0.3, cy + Math.cos(a) * b, cx + r * 0.3, cy - Math.sin(a * 1.3) * b, cx + r, cy + Math.cos(a * 0.7) * b); x.stroke(); } x.restore(); // vetas
+      x.strokeStyle = oro; x.lineWidth = px * 0.014; x.beginPath(); x.arc(cx, cy, r * 0.82, 0, 7); x.stroke(); if (e) { x.globalAlpha = 0.6; x.lineWidth = px * 0.006; x.beginPath(); x.arc(cx, cy, r * 0.76, 0, 7); x.stroke(); x.globalAlpha = 1; }
+      x.textAlign = "center"; x.textBaseline = "middle"; const o = px * 0.009, talla = (t, X, Y, claro, hondo, luz) => { x.fillStyle = hondo; x.fillText(t, X - o, Y - o); x.fillStyle = luz; x.fillText(t, X + o, Y + o); x.fillStyle = claro; x.fillText(t, X, Y); };
       if (e) {
-        x.fillStyle = "#fff6df"; x.font = `700 ${px * 0.5}px ${KAI}`; x.fillText(e.sello, cx, cy + px * 0.09);
-        if (n) { x.fillStyle = "#ffe9a6"; x.font = `800 ${px * 0.19}px 'Plus Jakarta Sans', sans-serif`; x.fillText(n, cx, cy - px * 0.27); }
-      } else { x.fillStyle = "#8f0c21"; x.font = `700 ${px * 0.46}px Cinzel, serif`; x.fillText(n, cx, cy + px * 0.03); }
+        x.font = `700 ${px * 0.5}px ${KAI}`; talla(e.sello, cx, cy + px * 0.09, "#fff0c2", tono(-0.24), "rgba(255,255,255,.35)");
+        if (n) { x.font = `800 ${px * 0.19}px 'Plus Jakarta Sans', sans-serif`; talla(n, cx, cy - px * 0.27, "#ffe9a6", tono(-0.24), "rgba(255,255,255,.2)"); }
+      } else { x.font = `700 ${px * 0.46}px Cinzel, serif`; talla(n, cx, cy + px * 0.03, "#8f0c21", "#5c0716", "#ffffff"); }
       x.restore();
     }
   }) };
@@ -168,17 +172,18 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
     return { p: P(FI0 + g, mezcla(radioDe(g) + ANCHO + (y1 - y) * 0.135 + (q - 0.5) * 1.9 * k, paredDe(0, Math.max(0, Math.min(1, (y - H0 + 0.1) / (altoDe(TAU) - H0 + 0.1)))).r, cose), y), c: tonoRoca(y1 < 1.2 ? 0.5 : v, q).clone(), u: uvPiedra(g / TAU, y), w: 2 };
   }), mRoca);
   // Sendero: losas de piedra con hierba en los bordes
-  const piedra = textura(512, 2048, (x, w, h) => { // ocho pasos de losas de cristal en tonos pastel, con juntas de oro
-    const z = azar(4), TONO = ["#f6c3d6", "#bfe3e6", "#f7e6c4", "#cfc6ee", "#c9e8c4", "#f3cfe0", "#b9d8f0", "#fbeed2"], q = w / 256, f = h / 8;
-    TONO.forEach((c, k) => { for (const [a, b, m, d] of [[0, 0, 90, 86], [90, 0, 166, 86], [0, 86, 170, 84], [170, 86, 86, 84], [0, 170, 60, 86], [60, 170, 196, 86]]) {
-      const X = a * q, Y = k * f + b, L = m * q; x.fillStyle = z() < 0.2 ? TONO[(k + 3) % 8] : c; x.fillRect(X, Y, L, d);
-      const g = x.createLinearGradient(X, Y, X + L, Y + d); g.addColorStop(0, `rgba(255,255,255,${0.25 + z() * 0.35})`); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(1, `rgba(120,80,140,${0.05 + z() * 0.14})`); x.fillStyle = g; x.fillRect(X, Y, L, d);
-      x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 3; x.strokeRect(X + 5, Y + 5, L - 10, d - 10); x.strokeStyle = "rgba(176,132,70,.75)"; x.lineWidth = 3.5; x.strokeRect(X, Y, L, d); } });
+  const piedra = textura(512, 2048, (x, w, h) => { // ocho pasos de jade blanco, apenas teñido, con junta fina de oro
+    const z = azar(4), TONO = ["#f3e9e4", "#e9efe9", "#f4eddd", "#ebe8f1", "#eaf0e4", "#f3e8ea", "#e6edf1", "#f5efe0"], f = h / 8, corte = 0.5;
+    TONO.forEach((c, k) => { const m = k % 2 ? w * 0.36 : w * 0.64; for (const [X, L] of [[0, m], [m, w - m]]) {
+      const Y = k * f, g = x.createLinearGradient(X, Y, X + L, Y + f); x.fillStyle = c; x.fillRect(X, Y, L, f); g.addColorStop(0, `rgba(255,255,255,${0.5 + z() * 0.3})`); g.addColorStop(corte, "rgba(255,255,255,0)"); g.addColorStop(1, `rgba(128,104,120,${0.08 + z() * 0.1})`); x.fillStyle = g; x.fillRect(X, Y, L, f);
+      x.save(); x.beginPath(); x.rect(X, Y, L, f); x.clip(); for (let v = 0; v < 5; v++) { const a = Y + z() * f, b = Y + z() * f; x.strokeStyle = v % 2 ? "rgba(255,255,255,.55)" : "rgba(150,128,120,.13)"; x.lineWidth = 2 + z() * 7; x.beginPath(); x.moveTo(X - 4, a); x.bezierCurveTo(X + L * 0.3, b, X + L * 0.6, a + (z() - 0.5) * f, X + L + 4, b); x.stroke(); } x.restore();
+      x.strokeStyle = "rgba(255,255,255,.8)"; x.lineWidth = 3; x.strokeRect(X + 6, Y + 6, L - 12, f - 12); x.strokeStyle = "#c39a4e"; x.lineWidth = 4; x.strokeRect(X, Y, L, f);
+    } });
   }, { repetir: 1 });
   pon(manto(n, 6, (u, v) => {
     const g = u * (GFIN + REMATE), dentro = Math.min(radioDe(Math.min(g, GFIN)) - ANCHO, CIMA.r - 0.1), k = Math.abs(v * 2 - 1), h = ruido((g / TAU) * 90, v * 3, 9999) * 0.2;
     return { p: P(FI0 + g, g > GFIN - 1 ? mezcla(bordeDe(g), mezcla(radioDe(Math.min(g, GFIN)) - ANCHO, dentro, suave(Math.max(0, Math.min(1, g - GFIN + 1)))), v) : radioDe(g) + ANCHO - v * ANCHO * 2, cotaDe(g) - k ** 4 * 0.03), c: c1.lerpColors(TONOS.losa, TONOS.canto, Math.max(0, Math.min(1, (k - 0.72 + h) * 5))).clone(), u: [v * 1, pasoDe(g) * 0.1275] };
-  }), new MeshStandardMaterial({ ...vc, map: piedra, roughness: 0.32, envMapIntensity: 0.7 }), false);
+  }), new MeshStandardMaterial({ ...vc, map: piedra, roughness: 0.24, envMapIntensity: 0.85 }), false);
   // Cornisa: canto de piedra clara con una greca (回纹) tallada, bajo el filete
   const greca = textura(256, 64, (x, w, h) => {
     x.fillStyle = "#dccfb2"; x.fillRect(0, 0, w, h); x.fillStyle = "#bfae8b"; x.fillRect(0, 0, w, 5); x.fillRect(0, h - 5, w, 5); x.lineWidth = 5.5; x.lineJoin = "miter"; x.strokeStyle = "#b08d68";
@@ -226,17 +231,18 @@ export function levantar(mundo, { movil, base = "./", alCargar }) {
   // Losas numeradas
   const { C, F, mapa } = carasLosas(movil ? 192 : 256), caras = [], cantos = [];
   for (let i = 0; i <= META; i++) {
-    const q = sitio(i), esp = i === META || ESPECIALES[i], radio = i === META ? 0.66 : esp ? 0.55 : 0.43, alza = esp ? 0.106 : 0.072, g = new CircleGeometry(radio, 36), uv = g.attributes.uv, m = new Matrix4();
+    const q = sitio(i), esp = i === META || ESPECIALES[i], radio = i === META ? 0.66 : esp ? 0.55 : 0.43, alza = esp ? 0.106 : 0.072, g = new RingGeometry(0, radio * 0.955, 40, 5), uv = g.attributes.uv, gp = g.attributes.position, m = new Matrix4();
+    for (let k = 0; k < gp.count; k++) gp.setZ(k, (1 - (gp.getX(k) ** 2 + gp.getY(k) ** 2) / radio ** 2) * radio * 0.1); g.computeVertexNormals(); // abombada
     for (let k = 0; k < uv.count; k++) uv.setXY(k, ((i % C) + 0.03 + uv.getX(k) * 0.94) / C, 1 - (Math.floor(i / C) + 1 - 0.03 - uv.getY(k) * 0.94) / F);
     m.compose(P(q.fi, q.r, q.y + alza), new Quaternion().setFromEuler(new Euler(0, q.fi - 0.52 + Math.PI / 2, 0)) /* se leen desde la cámara */, new Vector3(1, 1, 1)).multiply(new Matrix4().makeRotationX(-Math.PI / 2));
     caras.push(g.applyMatrix4(m));
-    cantos.push(pieza(new CylinderGeometry(radio, radio + 0.025, 0.12, 40), esp ? "#c98f35" : "#cdb88c", P(q.fi, q.r, q.y + alza - 0.061).toArray()));
+    cantos.push(pieza(torno([[radio * 0.93, 0.05], [radio * 0.965, 0.074], [radio, 0.076], [radio + 0.028, 0.055], [radio + 0.04, 0.012], [radio + 0.03, -0.07]], 40), esp ? "#f0b84c" : "#e6cf9a", P(q.fi, q.r, q.y + alza - 0.061).toArray()));
   }
   // Cada losa se hunde al pisarla y se enciende un instante: `pisadas[casilla]` (0–1) lo mueve montana.js
   const pisadas = { value: new Float32Array(META + 1) }, pulsa = (m, cara) => { m.onBeforeCompile = (s) => { s.uniforms.pisadas = pisadas; s.vertexShader = `attribute float aL; uniform float pisadas[${META + 1}]; varying float vP;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vP = pisadas[int(aL + .5)]; transformed.y -= vP * .075;")}`; if (cara) s.fragmentShader = `varying float vP;\n${s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += (diffuseColor.rgb * .8 + vec3(.5, .3, .06)) * max(0., vP);")}`; }; m.customProgramCacheKey = () => `losa${cara}`; return m; };
   for (const l of [caras, cantos]) l.forEach((g, i) => g.setAttribute("aL", new Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(i), 1)));
-  pon(mergeGeometries(caras), pulsa(new MeshPhysicalMaterial({ map: mapa, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.18, envMapIntensity: 0.6 }), true), false);
-  pon(mergeGeometries(cantos), pulsa(new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, envMapIntensity: 0.8 }), false));
+  pon(mergeGeometries(caras), pulsa(new MeshPhysicalMaterial({ map: mapa, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.75, emissive: "#ffffff", emissiveMap: mapa, emissiveIntensity: 0.12 }), true), false);
+  pon(mergeGeometries(cantos), pulsa(new MeshStandardMaterial({ vertexColors: true, metalness: 0.5, roughness: 0.24, envMapIntensity: 1.2 }), false));
 
   // Adornos, pinos y templo
   const l = [], puestos = []; // `puestos`: dónde va cada objeto ilustrado (objetos.js)

@@ -39,7 +39,8 @@ export function materialBloques(grano) {
     s.uniforms.grano = { value: grano }; s.vertexShader = `varying vec3 vB, vBn;\n${s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vB = position; vBn = normal;")}`;
     s.fragmentShader = `uniform sampler2D grano; varying vec3 vB, vBn;\n${s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
       { vec3 w = pow(abs(vBn), vec3(4.)); w /= w.x + w.y + w.z; float g = texture2D(grano, vB.zy * .16).r * w.x + texture2D(grano, vB.xz * .16).r * w.y + texture2D(grano, vB.xy * .16).r * w.z, h = texture2D(grano, vB.zy * .43 + .3).r * w.x + texture2D(grano, vB.xz * .43 + .3).r * w.y + texture2D(grano, vB.xy * .43 + .3).r * w.z;
-        diffuseColor.rgb *= .48 + g * .72 + (h - .5) * .5; }`)}`;
+        float capa = sin(vB.y * 9. + g * 5.) * .5 + .5; // estratos
+        diffuseColor.rgb *= (.66 + g * .86 + (h - .5) * .7) * mix(.84, 1.16, capa); }`)}`;
   };
   return m;
 }

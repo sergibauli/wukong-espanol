@@ -58,7 +58,7 @@ export function DueloEscena({ d }) {
       </div>
     );
   };
-  const cine = React.useMemo(() => (quieto() ? null : `./juegos/viaje/cine-gloria.${document.createElement("video").canPlayType('video/mp4; codecs="avc1.640020"') ? "mp4" : "webm"}`), []);
+  const cine = React.useMemo(() => (quieto() ? null : `./juegos/viaje/cine-gloria.mp4`), []);
   return (
     <div className={`vj-duelo es-${fase}`} aria-hidden="true">
       <i className="vj-duelo__estadio" />
