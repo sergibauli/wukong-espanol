@@ -159,7 +159,8 @@ void main() {
   // Párpado: baja desde arriba con el color de la piel que rodea al ojo, y su pestaña en el filo
   for (int i = 0; i < 2; i++) { vec4 o = uOjo[i]; if (o.z <= 0.) continue; vec2 e = (u - o.xy) / o.zw; float l = length(e); if (l >= 1.12) continue;
     if (uCierra > .01) { vec2 q = e / max(l, .001) * 1.16; vec4 borde = textureLod(uT, o.xy + q * o.zw, 3.), arriba = textureLod(uT, o.xy + vec2(e.x * .5, 1.3) * o.zw, 2.5), lados = (textureLod(uT, o.xy + vec2(1.16, .15) * o.zw, 2.) + textureLod(uT, o.xy + vec2(-1.16, .15) * o.zw, 2.)) * .5;
-      piel = mix(mix(arriba, lados, .5), borde, smoothstep(.5, 1.2, l) * .7); piel.rgb *= 1. + .05 * (1. - l) - .06 * smoothstep(.2, -.8, e.y);
+      vec4 claro = dot(arriba.rgb, vec3(1.)) > dot(lados.rgb, vec3(1.)) ? arriba : lados; borde.rgb = max(borde.rgb, claro.rgb * .93); piel = mix(claro, borde, smoothstep(.5, 1.2, l) * .7); // la piel más clara de alrededor: ni pestañas ni cejas la ensucian
+      piel.rgb *= 1. + .05 * (1. - l) - .06 * smoothstep(.2, -.8, e.y);
       float filo = mix(-1.3, .66, uCierra) - (.55 * uCierra - .2) * e.x * e.x, dentro = 1. - smoothstep(.98, 1.1, l); tapa = dentro * smoothstep(.06, -.06, e.y - filo); raya = exp(-pow((e.y - filo) * 11., 2.)) * (1. - smoothstep(.62, .9, abs(e.x))) * smoothstep(.05, .3, uCierra); }
     u -= uMira * o.zw * (1. - smoothstep(.15, .95, l)); }
   if (uBoca.z > 0.) { vec2 e = (u - uBoca.xy) / uBoca.zw; float l = length(e); if (l < 1.) u.y = uBoca.y + uBoca.w * e.y * mix(1. / (1. + uAbre), 1., smoothstep(.25, 1., l)); }
@@ -298,9 +299,9 @@ const GUIONES = {
   gana(t, q, m) {
     q.fulgor += 0.25;
     if (m.pose === "rie") { const r = Math.sin(t * TAU * 3.4), v = 0.65 + 0.35 * Math.sin(t * 2.4); q.hy += 0.011 * r * v; q.to -= 0.07 - 0.02 * r * v; q.ce -= 0.05 + 0.035 * Math.sin(t * TAU * 3.4 - 0.9) * v; q.abre += 0.25 + 0.3 * r * v; q.aa += 0.1 * Math.sin(t * TAU * 1.7); q.as += 0.06 * Math.max(0, Math.sin(t * TAU * 1.7)); q.ab += 0.05 * r; q.ojo = Math.max(q.ojo, 0.35); return "rie"; }
-    const g = m.enAire ? "a1" : "triunfo", S = [[0.16, 0.62, 0.36], [0.92, 0.46, 0.17], [1.5, 0.42, 0.13]], n = t < 2.05 ? 0 : Math.floor((t - 2.05) / 1.25) + 1, T = n ? [2.05 + (n - 1) * 1.25 + 0.7, 0.4, 0.1] : null; let aire = false;
+    const g = m.enAire ? "a1" : "triunfo", alto = m.brazos ? "a8" : "triunfo", S = [[0.16, 0.62, 0.36], [0.92, 0.46, 0.17], [1.5, 0.42, 0.13]], n = t < 2.05 ? 0 : Math.floor((t - 2.05) / 1.25) + 1, T = n ? [2.05 + (n - 1) * 1.25 + 0.7, 0.4, 0.1] : null; let aire = false;
     const cabe = clava((m.techo - 1.36) / 0.36, 0.25, 1); for (const [a, d, h0] of T ? [...S, T] : S) { const h = h0 * cabe; q.y += salto(t, a, d, h); if (t > a + 0.01 && t < a + d - 0.03) aire = true; const e = h / 0.36; q.sq += pista(t, a - 0.15, 0, a - 0.05, 0.06 + 0.07 * e, a + 0.02, -0.05 - 0.08 * e, a + d * 0.5, 0.0, a + d - 0.02, -0.04 * e, a + d + 0.03, 0.05 + 0.08 * e, a + d + 0.2, 0); q.to += pista(t, a - 0.12, 0, a - 0.03, 0.08, a + 0.08, -0.05, a + d, 0); m.cae(t, a + d, 0.4 + e); }
-    const o = Math.sin(t * TAU * 1.8); q.aa += -0.12 + 0.17 * o; q.ab -= -0.12 + 0.17 * Math.sin(t * TAU * 1.8 - 0.5); q.ce += 0.05 * Math.sin(t * TAU * 0.9); q.abre += 0.2 + 0.2 * Math.max(0, o); if (!aire) q.hx += 0.018 * Math.sin(t * TAU * 0.9); return aire || g === "triunfo" ? "triunfo" : g;
+    const o = Math.sin(t * TAU * 1.8); q.aa += -0.12 + 0.17 * o; q.ab -= -0.12 + 0.17 * Math.sin(t * TAU * 1.8 - 0.5); q.ce += 0.05 * Math.sin(t * TAU * 0.9); q.abre += 0.2 + 0.2 * Math.max(0, o); if (!aire) q.hx += 0.018 * Math.sin(t * TAU * 0.9); return aire || g === "triunfo" ? alto : g;
   },
 };
 const APENDICES = [["oi", OREJA_I, 2.6, 0.2, 1], ["od", OREJA_D, 2.45, 0.2, 1], ["cola", COLA, 1.7, 0.24, 1.25], ["ala", ALA, 2.1, 0.22, 1.1], ["pelo", PELO, 3.6, 0.22, 1]];
@@ -332,7 +333,8 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   const pie = [0, 1].map(() => ({ en: 0, desde: 0, t: 1, off: 0, alza: 0 }));
   let act = null, sal = null, mez = 1, ritmo = 0.17, guion = "llega", reloj = azar() * 20, guiño = 1.4 + azar() * 2, mira = [0, 0], cambia = 1, U = 200, D = 1, pw = 1, ph = 1, mundo = 0, antes = null, veloz = 0, ruido = 0, tiro = null, ultima = null, orilla = 0, cajaAntes = 0, surf = 0;
   const m = {
-    t: 0, tl: null, pose: "lanza", ocho: OCHO(quien), abajo: !!lado, borde: 1, ancho: 9, techo: 9, get hueco() { return clava(m.borde - orilla - (listos.triste?.tras ?? 0.5) * 1.07 - 0.07, -0.3, 0.34); }, caido: false, xCaido: 0, hunde: quien === "luz" ? 0.08 : 1, enAire: quien === "yumimi" || quien === "mono", listo, listos,
+    t: 0, tl: null, pose: "lanza", ocho: OCHO(quien), abajo: !!lado, borde: 1, ancho: 9, techo: 9, get hueco() { return clava(m.borde - orilla - (listos.triste?.tras ?? 0.5) * 1.07 - 0.07, -0.3, 0.34); }, caido: false, xCaido: 0, hunde: quien === "luz" ? 0.08 : 1, enAire: quien === "yumimi" || quien === "mono", brazos: quien === "yumimi", // celebra con los brazos abiertos de su dibujo nuevo
+     listo, listos,
     /** Aterrizaje: polvo, una vez, al pasar por el instante `en`. */
     cae(t, en, f = 1) { if (t >= en && t - m.dt < en) m.polvo(Math.round(3 + 4 * f), f); },
     polvo(n, f = 1) { for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; motas.push({ x: val.x + s * (0.1 + azar() * 0.12), y: 0.015, vx: s * (0.35 + azar() * 0.6) * f, vy: 0.12 + azar() * 0.25, r: 0.04 + azar() * 0.045, t: 0, d: 0.45 + azar() * 0.3 }); } },

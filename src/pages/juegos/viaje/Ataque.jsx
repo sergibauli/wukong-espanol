@@ -26,12 +26,12 @@ export function Ataque({ val: [va, vb], calla = false }) {
       const dt = Math.max(0, Math.min(0.05, (ahora - antes) / 1000)), ms = Math.max(0, ahora - t0), t = ms / 1000; antes = ahora;
       x.setTransform(e, 0, 0, e, 0, 0); x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter"; x.lineCap = x.lineJoin = "round";
       if (ms < CHOQUE) {
-        const carga = suave(ms / 1100), late = 1 + 0.09 * Math.sin(ms * 0.05);
-        for (const k of [0, 1]) { const o = k ? B : A, g = u * fuerza[k] * late; pinta(S[k][3], o, (52 + 84 * carga) * g, 0.55); pinta(S[k][2], o, (30 + 58 * carga) * g, 0.55); // un aura detrás de cada uno, y la energía que acude
+        
+        for (const k of [0, 1]) { const o = k ? B : A; // la energía que acude a cada uno; el resplandor lo pone su propio cuerpo (cuerpo.js)
           for (let i = 0; i < 2; i++) { const an = azar(0, TAU), d = azar(80, 150) * u; echa(k, [o[0] + Math.cos(an) * d, o[1] + Math.sin(an) * d], -Math.cos(an) * d * 2.6, -Math.sin(an) * d * 2.6, azar(5, 14) * u, 0.36, { frena: 0.2 }); } }
       } else if (!dado) { // el golpe, o el estallido del empate
         dado = true; if (calla) { x.clearRect(0, 0, W, H); return; } const quien = (i) => (gana == null ? i % 2 : gana), g = gana == null ? 1 : fuerza[gana];
-        for (let i = 0; i < 64; i++) { const an = azar(0, TAU), v = azar(150, 640) * u * g; echa(quien(i), meta, Math.cos(an) * v, Math.sin(an) * v, azar(9, 26) * u * g, azar(0.25, 0.7), { frena: 3.8 }); }
+        for (let i = 0; i < 64; i++) { const an = azar(0, TAU), v = azar(150, 640) * u * g; echa(quien(i), meta, Math.cos(an) * v, Math.sin(an) * v, (quien(i) ? azar(3, 10) : azar(9, 24)) * u * g, azar(0.25, 0.7), { frena: 3.8 }); }
         for (let i = 0; i < 34; i++) { const an = azar(0, TAU), v = azar(200, 640) * u * g; echa(quien(i), meta, Math.cos(an) * v, Math.sin(an) * v - 130 * u, azar(3, 8) * u, azar(0.5, 1.05), { esquirla: true, frena: 1.5, cae: 800 * u, gira: azar(-14, 14) }); }
       }
       if (dado) { const w = t - CHOQUE / 1000, on = Math.min(1, w / 0.5), d = 1 - (1 - on) ** 3, k = gana ?? 0; pinta(S[k][0], meta, 120 * u * (0.7 + d * 0.5), 1 - w / 0.13); pinta(S[k][2], meta, 170 * u, 0.6 - w / 0.45);

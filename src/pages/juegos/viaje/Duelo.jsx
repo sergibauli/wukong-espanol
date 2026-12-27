@@ -34,18 +34,18 @@ function Poder({ tipo, k }) {
   React.useEffect(() => {
     if (!vivo) { luce(true); return undefined; } let o, r = 0, t0 = 0; try { o = new Orbes(lienzo.current); } catch { pon(false); return undefined; }
     const pinta = (ahora) => { t0 ||= ahora; const c = lienzo.current; if (!c) return; const t = (ahora - t0) / 1000, W = c.clientWidth, H = c.clientHeight, abre = 1 - Math.exp(-7 * t) * Math.cos(t * 11);
-      o.pintar([tipo === "escudo" ? { x: W / 2, y: H / 2, r: H * 0.345 * (0.86 + 0.14 * abre), tipo: 4, k, viva: Math.exp(-t * 2.2) } : { x: W / 2, y: H * (0.42 - 0.10 * Math.min(1, t / 1.6)), r: Math.max(1, H * 0.2 * abre), tipo: 3, k, viva: 1 }], t); luce(true); r = requestAnimationFrame(pinta); };
+      o.pintar([tipo === "escudo" ? { x: W / 2, y: H / 2, r: H * 0.345 * (0.86 + 0.14 * abre), tipo: 4, k, viva: Math.exp(-t * 2.2) } : { x: W / 2, y: H * (0.36 - 0.03 * Math.sin(t * 1.6)), r: H * 0.3, tipo: 5, k, viva: Math.min(1, t / 0.9) ** 0.6 * (1 + 0.05 * Math.sin(t * 5)) }], t); luce(true); r = requestAnimationFrame(pinta); };
     r = requestAnimationFrame(pinta); return () => { cancelAnimationFrame(r); o.soltar(); };
   }, [vivo, tipo, k]);
-  return <div className={`vj-poder es-${tipo}${ya ? " es-ya" : ""}`}>{vivo ? <canvas ref={lienzo} /> : <img src={fotoOrbe(tipo, k)} alt="" />}</div>;
+  return <div className={`vj-poder es-${tipo}${ya ? " es-ya" : ""}`}>{vivo ? <canvas ref={lienzo} /> : <img src={tipo === "escudo" ? `./juegos/viaje/orbe-cupula-${k ? "hielo" : "fuego"}.webp` : fotoOrbe(tipo, k)} alt="" />}</div>;
 }
 /** Uno de los dos rivales, en su esquina. */
 function Rival({ d, i }) {
   const ventana = useVentana();
   const [va, vb] = d.vida || [RONDAS, RONDAS], cede = i ? va - vb : vb - va; // el que va perdiendo retrocede hacia su esquina, y el otro avanza
   const { fase, turno } = d, j = i ? d.b : d.a, mio = d.ganador === j.id, fin = fase === "fin", ileso = fase === "golpe" && !mio && d.efecto?.quita === 0, herido = fase === "golpe" && !mio && !ileso;
-  const pose = ileso ? "frente" : fin ? (mio ? (d.burla && j.color !== "laca" ? "rie" : "triunfo") : "triste") : herido ? "triste" : fase === "empate" ? "piensa" : (fase === "tira" || fase === "elige") && turno !== i ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
-  const estado = fin ? (mio ? "gana" : "pierde") : fase === "tira" || fase === "elige" ? (turno === i ? "tira" : "espera") : fase === "golpe" ? (mio ? (d.efecto?.quita === 0 ? "normal" : "remata") : ileso ? "normal" : d.ko ? "ko" : "herido") : fase === "choque" ? "ataca" : "normal"; // lo que hace su cuerpo (cuerpo.js)
+  const pose = ileso ? "frente" : fin ? (mio ? (d.burla && j.color !== "laca" ? "rie" : "triunfo") : "triste") : herido ? "triste" : fase === "empate" ? "piensa" : fase === "elige" || (fase === "tira" && turno !== i) ? "frente" : fase === "sale" ? (turno === i ? "salto" : "frente") : "lanza";
+  const estado = fin ? (mio ? "gana" : "pierde") : fase === "elige" ? "normal" : fase === "tira" ? (turno === i ? "tira" : "espera") : fase === "golpe" ? (mio ? (d.efecto?.quita === 0 ? "normal" : "remata") : ileso ? "normal" : d.ko ? "ko" : "herido") : fase === "choque" ? "ataca" : "normal"; // lo que hace su cuerpo (cuerpo.js)
   return (
     <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${fin ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : herido ? ` es-herido${d.ko ? " es-ko" : ""}` : fase === "choque" ? " es-ataca" : ""}`} style={{ "--aura": LADO[i], "--cede": i ? cede : -cede, ...pisa(ventana, i) }}>
       <i className="vj-duelo__risco" /><Cuerpo color={j.color} pose={pose} estado={estado} lado={i} clave={d.tanda} />
@@ -56,10 +56,11 @@ function Rival({ d, i }) {
 
 /** Hay que ganar 3 rondas: es la vida de cada uno, en tres tramos. */
 export const RONDAS = 3;
+const NUEVAS = new Set(["yumimi", "mono"]); // su cara, sacada de los dibujos del combate
 function Placa({ j, i, vida, gana, cae = 0, cura, orbe }) {
   return (
     <div className={`vj-placa es-${i ? "der" : "izq"} ${i ? "es-zafiro" : "es-fuego"}${vida === 1 && !gana ? " es-poca" : ""}${gana ? " es-campeon" : ""}`} style={{ "--aura": LADO[i] }}>
-      <span className={`vj-cara es-${j.color}`}><img src={cara(j.color)} alt="" /></span>
+      <span className={`vj-cara es-${j.color}`}><img src={NUEVAS.has(QUIEN[j.color]) ? cara(j.color).replace(".webp", "-duelo.webp") : cara(j.color)} alt="" /></span>
       <p><b>{j.nombre}</b><span lang="zh-CN">{HEROES[j.color].mote}</span></p>
       <div className="vj-placa__vida" role="img" aria-label={`Vida de ${j.nombre}: ${vida} de ${RONDAS}`}>{Array.from({ length: RONDAS }, (_, n) => <i key={n} className={n < vida ? (cura && n === vida - 1 ? "es-cura" : "") : n < vida + cae ? "es-vacia es-cae" : "es-vacia"} />)}</div>
       {orbe && <img key={orbe} className="vj-placa__orbe" src={fotoOrbe(orbe, i)} alt={BOLAS[orbe].es[i]} />}
