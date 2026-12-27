@@ -145,7 +145,7 @@ export function DueloFrente({ d, alElegir }) {
   return (
     <div className={`vj-frente es-${fase}${elige ? " es-escoge" : ""}`}>
       <Islas />
-      {ataque && !quieto() && <Ataque key={`c${d.tanda}`} val={val} devuelve={!!d.efecto?.devuelve} para={!!d.efecto?.para} rompe={!!d.efecto && !d.efecto.devuelve && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} calla={!!d.efecto && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} />}
+      {ataque && !quieto() && <Ataque key={`c${d.tanda}`} val={val} devuelve={!!d.efecto?.devuelve} para={!!d.efecto?.para} rompe={d.efecto?.poder && !d.efecto.devuelve ? "cielo" : !!d.efecto && !d.efecto.devuelve && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} calla={!!d.efecto && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} />}
       <Rival d={d} i={0} /><Rival d={d} i={1} />
       {[d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} gana={fase === "fin" && i === k} cae={fase === "golpe" && i !== k ? d.efecto?.quita ?? 1 : 0} cura={(fase === "golpe" && i === k && d.efecto?.cura) || (fase === "fenix" && i === turno)} orbe={fase !== "fin" && d.orbes?.[i]} />)}
       {(fase === "golpe" || fase === "empate") && <i className="vj-duelo__golpe" />}

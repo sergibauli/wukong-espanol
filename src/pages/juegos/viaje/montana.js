@@ -69,7 +69,7 @@ const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]]
 const cA = new Color(), cB = new Color(), cC = new Color(), cD = new Color();
 
 /** Dónde cae el dado de cada uno en el duelo, en partes de la pantalla: siempre en su mitad de la diagonal y simétricos respecto al centro. */
-const sitioDuelo = (k, alto) => { const [x, y] = alto ? [0.68, 0.655] : [0.43, 0.66]; return k ? [1 - x, 1 - y] : [x, y]; };
+const sitioDuelo = (k, alto) => { const [x, y] = alto ? [0.68, 0.655] : [0.405, 0.53]; return k ? [1 - x, 1 - y] : [x, y]; };
 export class Montana {
   /** `mono`: rutas de las poses del Rey Mono. `alSeguir(mesa)`: tras cada fotograma (para colocar HTML). */
   constructor(canvas, { alSeguir, alListo, base = "./" } = {}) {
@@ -539,7 +539,7 @@ export class Montana {
       if (sale == null) { const [x, y, e] = this.sitioMano(), v = 0.05 * c * e; d.position.set(x + (Math.random() - 0.5) * v, y + (Math.random() - 0.5) * v, 0); d.scale.setScalar(e * (1 + 0.1 * c)); d.quaternion.premultiply(q.setFromAxisAngle(eje, 0.02 + 0.16 * c)); de.copy(d.quaternion); brasa = 0.75 * c; gesto.set(c, 0, c * 0.5); T.brillar(this.t, x, y, 3.4 * e, { carga: c }); }
       else {
         const r = s - sale, p = lim(r / VUELA, 0, 1), dx = k ? Math.max(-0.6, Math.min(0.55, p0[0] - 0.45)) : Math.min(0.6, Math.max(-0.55, p0[0] + 0.45)), H = this.mesa.h || 1, alta = (this.mesa.w || 1) < H * 0.9, techo = lim((H * 0.5 - this.gDado.userData.y / (this.lado / this.pxDado) - H * (alta && !k ? 0.66 : 0.2)) / this.pxDado - Math.max(p0[1], 0) * 0.5, 0.2, 3), b1 = lim((r - VUELA) / B1, 0, 1), b2 = lim((r - VUELA - B1) / B2, 0, 1), fin = lim((r - VUELA) / (B1 + B2 + 0.12), 0, 1);
-        const x = p < 1 ? p0[0] + (dx - p0[0]) * p : dx * (1 - suave(lim((r - VUELA) / (B1 + B2), 0, 1))), y = p < 1 ? p0[1] * (1 - p) + 4 * techo * p * (1 - p) : b1 < 1 ? 4 * 0.95 * b1 * (1 - b1) : 4 * 0.26 * b2 * (1 - b2), F = this.creceDado() * 0.94, e = p < 1 ? p0[2] * 1.1 * (1 - p) + F * 0.84 * p : F * (0.84 + 0.16 * suave(b1)); /* una sola curva: crece hacia la cámara y cae ya con su tamaño */
+        const x = p < 1 ? p0[0] + (dx - p0[0]) * p : dx * (1 - suave(lim((r - VUELA) / (B1 + B2), 0, 1))), y = p < 1 ? p0[1] * (1 - p) + 4 * techo * p * (1 - p) : b1 < 1 ? 4 * 0.95 * b1 * (1 - b1) : 4 * 0.26 * b2 * (1 - b2), F = this.creceDado() * 0.94, e = p < 1 ? p0[2] * 1.1 * (1 - p) + F * 0.74 * p : F * (0.74 + 0.26 * suave(b1)); /* una sola curva: crece hacia la cámara y cae ya con su tamaño */
         d.position.set(x, y, 0); d.scale.setScalar(e); const kk = p < 1 ? 0.74 * p : 0.74 + 0.26 * (1 - (1 - fin) ** 2.2); d.quaternion.copy(de).slerp(meta, kk).premultiply(q.setFromAxisAngle(eje, giros * (kk - (p < 1 ? 1 - (1 - p) * 0 : 1))));
         vx = x - a; vy = b - y; brasa = p < 1 ? 0.75 + 0.25 * lim(p * 5, 0, 1) : 1 - lim((r - VUELA) / 0.3, 0, 1); const L = Math.hypot(vx, vy) || 1; xa += (vx / L - xa) * 0.35; ya += (vy / L - ya) * 0.35; vx = p < 1 ? xa : xa * (1 - b1); vy = p < 1 ? ya : Math.max(0.4, ya);
         gesto.set(0, Math.max(0, 1 - r / 0.9), 0.3 * Math.max(0, 1 - r)); const toca = r >= VUELA + B1 + B2 ? 3 : r >= VUELA + B1 ? 2 : r >= VUELA ? 1 : 0;

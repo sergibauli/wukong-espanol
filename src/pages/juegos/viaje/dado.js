@@ -90,7 +90,7 @@ export class Tirada {
   constructor(m) {
     const g = this.g = new Group(), u = (o) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, { value: x }])), pon = (geo, mat, orden) => { const o = new Mesh(geo, mat); o.renderOrder = orden; o.frustumCulled = false; g.add(o); return o; };
     this.mapa = sello(m.movil ? 768 : 1024);
-    this.sello = pon(new PlaneGeometry(4.3, 4.3), material(SELLO, u({ mapa: this.mapa, t: 0, giro: 0, op: 0, abre: 0, onda: 0 })), 6); this.sello.rotation.x = -1.14; this.sello.position.y = -0.74;
+    this.sello = pon(new PlaneGeometry(4.3, 4.3), material(SELLO, u({ mapa: this.mapa, t: 0, giro: 0, op: 0, abre: 0, onda: 0 })), 6); this.sello.rotation.x = -1.14; this.sello.position.y = -0.6;
     this.sombra = pon(new PlaneGeometry(1, 1), material("uniform float op; void main(){ float r = length(v - .5) * 2.; gl_FragColor = vec4(0., 0., 0., op * pow(max(0., 1. - r), 1.25)); }", u({ op: 0 })), 6.4); this.sombra.visible = false;
     this.columna = pon(new CylinderGeometry(1.95, 1.7, 2.7, 48, 1, true), helado(COLUMNA, u({ t: 0, op: 0 })), 7); this.columna.rotation.x = 0.43; this.columna.position.y = 0.45;
     this.luz = pon(new PlaneGeometry(1, 1), helado(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
@@ -117,7 +117,7 @@ export class Tirada {
   sellar(op, abre, giro, t, onda = 0) { const s = this.u(this.sello); this.sello.visible = op > 0.01 && !this.sinSello; s.op.value = op; s.abre.value = abre; s.giro.value = giro; s.t.value = t; s.onda.value = onda; }
   /** La sombra del dado sobre el sello: cuanto más cerca del suelo, más prieta y más oscura. */
   sombrear(x, y, e, op) { const o = this.sombra, h = Math.max(0, y); o.visible = op > 0.01; o.position.set(x, -0.5 * e - 0.06, -0.12); o.scale.set(e * (1.75 + h * 0.5), e * (0.62 + h * 0.16), 1); this.u(o).op.value = op * 0.82 / (1 + h * 1.6); }
-  energia(op, t) { this.columna.visible = op > 0.01 && !this.sinSello; const s = this.u(this.columna); s.op.value = op; s.t.value = t; }
+  energia(op, t) { this.columna.visible = op > 0.06 && !this.sinSello; const s = this.u(this.columna); s.op.value = op; s.t.value = t; }
   brillar(t, x, y, tam, { carga = 0, rayos = 0, golpe = 0, fuerza = 1 }) { const o = this.luz, s = this.u(o); o.visible = carga > 0.01 || rayos > 0.01 || (golpe > 0 && golpe < 1); o.position.set(x, y, -0.2); o.scale.setScalar(tam); s.t.value = t; s.carga.value = carga; s.rayos.value = rayos; s.golpe.value = golpe; s.fuerza.value = fuerza; }
   /** El dragón que guarda el dado. `nido`: { x, y, ancho }, con el centro de su anillo en (x, y). `forma` 0–1: cuánto se ha formado. */
   invocar(nido, forma, ruge, t, brio = 0, despierta = 1, mirada = 0, tic = 0) {

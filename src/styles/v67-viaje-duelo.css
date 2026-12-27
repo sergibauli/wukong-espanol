@@ -145,3 +145,6 @@
 .es-duelo .vj-dado:not(:focus-visible)::before, .es-duelo .vj-dado::after { content: none; } /* el dado ya late en sus manos: el aro cruzaba al personaje */
 .vj-frente.vj-frente .vj-duelo__lado.es-cielo.es-cielo { z-index: 0; } .vj-frente.vj-frente .vj-duelo__lado.es-sobre.es-sobre { z-index: 2; } /* lo que baja del cielo pasa por detrás de quien lo llama */
 @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-izq { left: 33%; } }
+/* Yumimi no crece ni se corre de sitio entre su tirada y la del otro: pisaba el dado */
+@media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-izq, .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-tira { left: 27%; scale: .86; } }
+.vj-poder.es-hielo.es-escudo { left: 48%; }
