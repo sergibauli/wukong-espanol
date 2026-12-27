@@ -44,6 +44,22 @@ const texNube = () => texBlanda((x, w, h) => {
 }, 256, 160);
 
 const LACA = { roja: ["#d5142f", "#a10a22", "#4a020f", "30,0,6"], azul: ["#2f86f0", "#1246ad", "#05184a", "0,6,34"] };
+/** Las caras del dado son de cristal, como en los dibujos del dueño: por dentro arde fuego (o se retuerce el hielo), y al girar se ve que está hondo.
+ *  La mirada entra en el cubo y se recoge luz en seis pasos. `reloj`: { value: segundos }. */
+const cristal = (reloj, frio) => (o) => {
+  o.uniforms.reloj = reloj; o.uniforms.frio = { value: frio ? 1 : 0 };
+  o.vertexShader = o.vertexShader.replace("void main() {", "varying vec3 vCubo, vMira;\nvoid main() {\n  vCubo = position; vMira = position - (inverse(modelViewMatrix) * vec4(0., 0., 0., 1.)).xyz;");
+  o.fragmentShader = o.fragmentShader.replace("void main() {", `varying vec3 vCubo, vMira; uniform float reloj, frio;
+float azC(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float ruC(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 e = vec2(0., 1.); return mix(mix(mix(azC(i), azC(i + e.yxx), f.x), mix(azC(i + e.xyx), azC(i + e.yyx), f.x), f.y), mix(mix(azC(i + e.xxy), azC(i + e.yxy), f.x), mix(azC(i + e.xyy), azC(i + 1.), f.x), f.y), f.z); }
+void main() {`).replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
+  float gema = 1. - metalnessFactor; diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.42, .3, .3), vec3(.3, .36, .5), frio), gema);`).replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+  { vec3 rumbo = normalize(normalize(vMira) - normalize(vCubo) * .55), q = vCubo * .97, luz = vec3(0.); float queda = 1.;
+    for (int i = 0; i < 6; i++) { q += rumbo * .11; vec3 s = q * 3.4 + vec3(0., -reloj * mix(.75, .16, frio), reloj * .13); float w = ruC(s + 3.), n = ruC(s + w * 2.2 + 11.), v = 1. - abs(n * 2. - 1.); v = pow(v, mix(5., 9., frio)); float nube = smoothstep(.52, .8, ruC(q * 2.3 + vec3(1., -reloj * .22, 4.)) * .65 + w * .35), hondo = smoothstep(.75, .1, length(q));
+      vec3 c = mix(mix(vec3(.62, .008, .004), vec3(1., .36, .035), v * v), mix(vec3(.004, .06, .55), vec3(.3, .74, 1.), v * v), frio); luz += c * (v * 1.5 * nube + nube * .28 + hondo * .05) * queda; queda *= .74; }
+    vec3 gr = vCubo * 24. + vec3(0., -reloj * 1.2, 0.), id = floor(gr); float brasa = step(.985, azC(id)) * smoothstep(.32, .0, length(fract(gr) - .5)) * (.5 + .5 * sin(reloj * 7. + azC(id + 5.) * 40.)); luz += brasa * mix(vec3(1., .7, .25), vec3(.8, .95, 1.), frio) * 1.6; // chispas redondas que suben por dentro
+    totalEmissiveRadiance += luz * gema * (.2 + emissive.r * 1.15); }`);
+};
 const CARAS_DADO = [3, 4, 5, 2, 1, 6]; // orden de los grupos de la caja: +x −x +y −y +z −z
 const NORMALES = { 3: [1, 0, 0], 4: [-1, 0, 0], 5: [0, 1, 0], 2: [0, -1, 0], 1: [0, 0, 1], 6: [0, 0, -1] };
 const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
@@ -428,7 +444,7 @@ export class Montana {
     const dibuja = (v, metal, [c0, c1, c2, hondo] = LACA.roja) => textura(px, px, (x, w) => {
       if (metal) x.fillStyle = "#000"; else { const g = x.createRadialGradient(w / 2, w * 0.42, w * 0.05, w / 2, w / 2, w * 0.72); g.addColorStop(0, c0); g.addColorStop(0.55, c1); g.addColorStop(1, c2); x.fillStyle = g; } x.fillRect(0, 0, w, w);
       const tinta = (a) => { x.strokeStyle = x.fillStyle = metal ? `rgba(255,255,255,${a})` : a === 1 ? oro(x, 0, 0, w, w) : `rgba(255,190,84,${a})`; };
-      x.lineCap = "round"; x.save(); x.beginPath(); x.roundRect(w * 0.17, w * 0.17, w * 0.66, w * 0.66, w * 0.07); x.clip(); tinta(0.42); x.lineWidth = w * 0.006; // nubes 祥云
+      x.lineCap = "round"; x.save(); x.beginPath(); x.roundRect(w * 0.17, w * 0.17, w * 0.66, w * 0.66, w * 0.07); x.clip(); tinta(0.62); x.lineWidth = w * 0.0075; // nubes 祥云
       for (let f = 0; f < 5; f++) for (let c = 0; c < 5; c++) { const cx = w * (0.1 + c * 0.2 + (f % 2) * 0.1), cy = w * (0.14 + f * 0.18), r = w * 0.052; for (const s of [-1, 1]) { x.beginPath(); for (let i = 0; i <= 26; i++) { const a = (i / 26) * 7.6, q = r * (1 - i / 32), X = cx + s * (r * 0.92 - Math.cos(a) * q), Y = cy - Math.sin(a) * q; if (i) x.lineTo(X, Y); else x.moveTo(X, Y); } x.stroke(); } x.beginPath(); x.moveTo(cx - r * 1.5, cy + r * 1.15); x.quadraticCurveTo(cx, cy + r * 0.5, cx + r * 1.5, cy + r * 1.15); x.stroke(); } x.restore();
       tinta(1); x.lineWidth = w * 0.016; x.beginPath(); x.roundRect(w * 0.135, w * 0.135, w * 0.73, w * 0.73, w * 0.09); x.stroke(); x.lineWidth = w * 0.005; x.beginPath(); x.roundRect(w * 0.165, w * 0.165, w * 0.67, w * 0.67, w * 0.07); x.stroke();
       for (const [a, b] of PIPS[v]) { const r = w * (v === 1 ? 0.2 : 0.1), cx = w / 2 + a * w * 0.215, cy = w / 2 + b * w * 0.215; if (!metal) { const g = x.createRadialGradient(cx, cy, r * 0.7, cx, cy, r * 1.35); g.addColorStop(0, `rgba(${hondo},.95)`); g.addColorStop(1, `rgba(${hondo},0)`); x.fillStyle = g; } else x.fillStyle = "#000"; x.beginPath(); x.arc(cx, cy, r * 1.35, 0, 7); x.fill(); if (v === 1) { tinta(1); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.fillStyle = metal ? "#000" : c1; x.font = `700 ${r * 1.4}px STKaiti, KaiTi, 'Noto Serif SC', serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("福", cx, cy + r * 0.08); } }
@@ -436,7 +452,7 @@ export class Montana {
     // Lo que el dado refleja: un plató propio, con ventanas de luz cálida arriba, brasa a un lado y hielo al otro. Con el del tablero el oro salía de un solo color
     this.brilloDado = textura(512, 256, (x) => { const g = x.createLinearGradient(0, 0, 0, 256); [[0, "#fff3d8"], [0.22, "#c9974e"], [0.44, "#6a4420"], [0.5, "#20120c"], [0.58, "#744a1e"], [0.8, "#b87c34"], [1, "#f0b45c"]].forEach(([p, c]) => g.addColorStop(p, c)); x.fillStyle = g; x.fillRect(0, 0, 512, 256); x.filter = "blur(5px)"; for (const [a, b, w, h, c] of [[40, 40, 70, 70, "#fffdf4"], [178, 26, 46, 88, "#fff6dc"], [300, 48, 84, 40, "#fffaf0"], [430, 34, 40, 84, "#ffe9c0"], [120, 118, 60, 22, "#ff9a3c"], [360, 116, 74, 24, "#7ec8ff"], [230, 170, 90, 14, "#ffd9a0"], [470, 160, 40, 40, "#ff7a24"]]) { x.fillStyle = c; x.fillRect(a, b, w, h); } x.filter = "none"; });
     this.brilloDado.mapping = EquirectangularReflectionMapping;
-    this.hacerCaras = (laca) => CARAS_DADO.map((v) => { const map = dibuja(v, false, laca), metal = dibuja(v, true); return new MeshPhysicalMaterial({ map, metalnessMap: metal, bumpMap: metal, bumpScale: 1.4, metalness: 1, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.08, envMap: this.brilloDado, envMapIntensity: 0.75, emissive: "#fff", emissiveMap: map, emissiveIntensity: 0.3, transparent: true, fog: false }); }); const caras = this.carasRojas = this.hacerCaras(LACA.roja);
+    this.hacerCaras = (laca) => CARAS_DADO.map((v) => { const map = dibuja(v, false, laca), metal = dibuja(v, true), m = new MeshPhysicalMaterial({ map, metalnessMap: metal, bumpMap: metal, bumpScale: 1.4, metalness: 1, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05, envMap: this.brilloDado, envMapIntensity: 0.8, emissive: "#fff", emissiveMap: map, emissiveIntensity: 0.3, transparent: true, fog: false }); m.onBeforeCompile = cristal(this.hondo ||= { value: 0 }, laca === LACA.azul); m.customProgramCacheKey = () => "cristal"; return m; }); const caras = this.carasRojas = this.hacerCaras(LACA.roja);
     // Piezas de orfebre, todas a torno: la arista se afina hacia las esquinas, la moldura lleva su cordón y el punto es un cabujón con cerco
     const torno = (p, n = 28) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), n), curva = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
     const ARISTA = torno(curva(18, (t) => [0.03 + 0.017 * Math.sin(t * Math.PI), -0.37 + 0.74 * t])), MOLDURA = torno([-0.075, 0, 0.075].flatMap((y0, k) => curva(8, (t) => [0.043 + (k === 1 ? 0.024 : 0.013) * Math.sin(t * Math.PI), y0 + (t - 0.5) * (k === 1 ? 0.07 : 0.042)])));
@@ -449,6 +465,8 @@ export class Montana {
     // Puntos: cabujones de oro en cada cara. `sitioPunto` coloca uno en la cara `v` a la altura `h` sobre ella.
     const mira = new Quaternion(), Z = new Vector3(0, 0, 1), sitioPunto = (v, a, b, h) => new Vector3(a * 0.215, -b * 0.215, 0.5 + h).applyQuaternion(mira.setFromUnitVectors(Z, new Vector3(...NORMALES[v]))); this.sitioPunto = sitioPunto;
     for (const v of [2, 3, 4, 5, 6]) for (const [a, b] of PIPS[v]) { const c = sitioPunto(v, a, b, -0.006), s = PUNTO.clone().applyQuaternion(mira); barras.push(pieza(s, "#fff", [c.x, c.y, c.z])); }
+    { const c = torno(curva(14, (t) => [0.208 + 0.02 * Math.cos(t * TAU), 0.02 * Math.sin(t * TAU)]), 48).rotateX(Math.PI / 2).applyQuaternion(mira.setFromUnitVectors(Z, new Vector3(...NORMALES[1]))); barras.push(pieza(c, "#fff", new Vector3(...NORMALES[1]).multiplyScalar(0.5).toArray())); } // el canto de la moneda 福
+    d.onBeforeRender = () => { this.hondo.value = (performance.now() / 1000) % 900; };
     const mArmazon = this.mArmazon = new MeshStandardMaterial({ color: "#ffdf96", metalness: 1, roughness: 0.2, emissive: "#6a3c06", emissiveIntensity: 0.22, envMap: this.brilloDado, envMapIntensity: 1.35 }), armazon = new Mesh(juntar(barras), mArmazon); d.add(armazon);
     for (const m of [...caras, mArmazon]) { m.depthTest = true; m.transparent = true; m.fog = false; } d.renderOrder = armazon.renderOrder = 9;
     // Ascuas: el resplandor que enciende los puntos uno a uno cuando sale el número
