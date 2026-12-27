@@ -6,8 +6,8 @@ const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Nombre [fuego, hielo] y efecto de cada bola, en español y chino. */
 export const BOLAS = {
   ataque: { es: ["Bola de fuego", "Bola de hielo"], zh: ["火球", "冰球"], hace: ["Quita 1 vida", "对手 −1 命"] },
-  tormenta: { es: ["Tormenta", "Ventisca"], zh: ["风暴", "暴雪"], hace: ["Quita 2… o las pierdes", "赢 −2，输也 −2"] },
-  escudo: { es: ["Escudo", "Escudo"], zh: ["护盾", "护盾"], hace: ["Ataca y te protege", "攻击，且不掉命"] },
+  tormenta: { es: ["Tormenta", "Ventisca"], zh: ["风暴", "暴雪"], hace: ["Quita 2… o las pierdes", "胜 −2 · 败 −2"] },
+  escudo: { es: ["Escudo", "Escudo"], zh: ["护盾", "护盾"], hace: ["Ataca y te protege", "攻守兼备"] },
   loto: { es: ["Flor de loto", "Flor de loto"], zh: ["莲花", "莲花"], hace: ["Recupera 1 vida", "恢复 1 命"] },
 };
 export const fotoOrbe = (id, k) => `./juegos/viaje/orbe-${id}${id === "loto" ? "" : k ? "-hielo" : "-fuego"}.webp`;

@@ -12,8 +12,8 @@ let sellos = null;
 const SITIOS = (alto) => (alto ? { aura: [[0.31, 0.75], [0.72, 0.34]], cuerpo: [[0.3, 0.77], [0.73, 0.35]] } : { aura: [[0.21, 0.62], [0.8, 0.4]], cuerpo: [[0.2, 0.64], [0.8, 0.42]] });
 export const CHOQUE = 2300; // ms hasta que da en quien pierde, o estalla el empate
 
-/** `val`: lo que ha sacado cada uno. */
-export function Ataque({ val: [va, vb] }) {
+/** `val`: lo que ha sacado cada uno. `calla`: gana, pero no hace daño (el loto). */
+export function Ataque({ val: [va, vb], calla = false }) {
   const lienzo = React.useRef(null);
   React.useEffect(() => {
     const c = lienzo.current, x = c.getContext("2d"), W = c.clientWidth, H = c.clientHeight, e = Math.min(2, window.devicePixelRatio || 1), u = Math.min(W, H) / 400, t0 = performance.now(), sitio = SITIOS(W < H * 0.9), px = ([a, b]) => [a * W, b * H];
@@ -27,10 +27,10 @@ export function Ataque({ val: [va, vb] }) {
       x.setTransform(e, 0, 0, e, 0, 0); x.clearRect(0, 0, W, H); x.globalCompositeOperation = "lighter"; x.lineCap = x.lineJoin = "round";
       if (ms < CHOQUE) {
         const carga = suave(ms / 1100), late = 1 + 0.09 * Math.sin(ms * 0.05);
-        for (const k of [0, 1]) { const o = k ? B : A, g = u * fuerza[k] * late; pinta(S[k][3], o, (60 + 130 * carga) * g, 0.7); pinta(S[k][2], o, (34 + 84 * carga) * g, 0.7); // un aura detrás de cada uno, y la energía que acude
+        for (const k of [0, 1]) { const o = k ? B : A, g = u * fuerza[k] * late; pinta(S[k][3], o, (52 + 84 * carga) * g, 0.55); pinta(S[k][2], o, (30 + 58 * carga) * g, 0.55); // un aura detrás de cada uno, y la energía que acude
           for (let i = 0; i < 2; i++) { const an = azar(0, TAU), d = azar(80, 150) * u; echa(k, [o[0] + Math.cos(an) * d, o[1] + Math.sin(an) * d], -Math.cos(an) * d * 2.6, -Math.sin(an) * d * 2.6, azar(5, 14) * u, 0.36, { frena: 0.2 }); } }
       } else if (!dado) { // el golpe, o el estallido del empate
-        dado = true; const quien = (i) => (gana == null ? i % 2 : gana), g = gana == null ? 1 : fuerza[gana];
+        dado = true; if (calla) { x.clearRect(0, 0, W, H); return; } const quien = (i) => (gana == null ? i % 2 : gana), g = gana == null ? 1 : fuerza[gana];
         for (let i = 0; i < 64; i++) { const an = azar(0, TAU), v = azar(150, 640) * u * g; echa(quien(i), meta, Math.cos(an) * v, Math.sin(an) * v, azar(9, 26) * u * g, azar(0.25, 0.7), { frena: 3.8 }); }
         for (let i = 0; i < 34; i++) { const an = azar(0, TAU), v = azar(200, 640) * u * g; echa(quien(i), meta, Math.cos(an) * v, Math.sin(an) * v - 130 * u, azar(3, 8) * u, azar(0.5, 1.05), { esquirla: true, frena: 1.5, cae: 800 * u, gira: azar(-14, 14) }); }
       }
@@ -40,11 +40,15 @@ export function Ataque({ val: [va, vb] }) {
       }
       for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; const v = p.t / p.vida; if (v >= 1) { P[i] = P[P.length - 1]; P.pop(); continue; }
         const fr = Math.exp(-dt * p.frena); p.vx *= fr; p.vy = p.vy * fr + (p.cae || (p.k ? 30 : -90) * u) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-        if (p.esquirla) { p.giro += p.gira * dt; const s = p.r * (1 - v * 0.5); x.globalAlpha = 1 - v; x.fillStyle = `rgb(${TONOS[p.k][v < 0.3 ? 0 : 1]})`; x.beginPath(); for (const [n, m] of [[0, 1.9], [1.8, 0.7], [Math.PI, 1.5], [4.4, 0.6]]) x.lineTo(p.x + Math.cos(p.giro + n) * s * m, p.y + Math.sin(p.giro + n) * s * m); x.fill(); }
+        if (p.esquirla) { p.giro += p.gira * dt; const s = p.r * (1 - v * 0.5); if (!p.k) { const q = Math.min(1, Math.hypot(p.vx, p.vy) / (420 * u)), an = Math.atan2(p.vy, p.vx); x.save(); x.translate(p.x, p.y); x.rotate(an); x.scale(1 + 3.4 * q, 0.62); pinta(S[0][v < 0.45 ? 1 : 2], [0, 0], s * 1.5, 1 - v); pinta(S[0][0], [0, 0], s * 0.62, (1 - v) * 1.2); x.restore(); } // brasa que vuela y deja estela
+          else { // cristal de hielo: dos caras, una a la luz y otra en sombra, y un destello al girar
+            const punta = [[0, 2], [1.7, 0.62], [Math.PI, 1.5], [4.5, 0.55]].map(([n, m]) => [p.x + Math.cos(p.giro + n) * s * m, p.y + Math.sin(p.giro + n) * s * m]), luz = Math.abs(Math.cos(p.giro * 1.3)); x.globalCompositeOperation = "source-over";
+            for (const [i, tono] of [[1, `rgba(${190 + 60 * luz | 0},${232 + 20 * luz | 0},255,`], [3, `rgba(${40 + 50 * luz | 0},${120 + 60 * luz | 0},235,`]]) { const g = x.createLinearGradient(...punta[0], ...punta[2]); g.addColorStop(0, `${tono}.95)`); g.addColorStop(1, `${tono}.35)`); x.globalAlpha = 1 - v; x.fillStyle = g; x.beginPath(); x.moveTo(...punta[0]); x.lineTo(...punta[i]); x.lineTo(...punta[2]); x.fill(); }
+            x.globalCompositeOperation = "lighter"; pinta(S[1][0], punta[0], s * 1.6 * luz, (1 - v) * luz * 0.7); } }
         else pinta(S[p.k][v < 0.12 ? 0 : v < 0.4 ? 1 : v < 0.75 ? 2 : 3], [p.x, p.y], p.r * (0.7 + v * 0.7), (1 - v) * 0.6); }
       x.globalAlpha = 1; if (!dado || P.length) r = requestAnimationFrame(paso); else x.clearRect(0, 0, W, H);
     };
     r = requestAnimationFrame(paso); return () => cancelAnimationFrame(r);
-  }, [va, vb]);
+  }, [va, vb, calla]);
   return <canvas ref={lienzo} className="vj-ataque" aria-hidden="true" />;
 }

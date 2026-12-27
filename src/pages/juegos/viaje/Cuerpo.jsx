@@ -1,10 +1,13 @@
 // v67 · Viaje del Rey Mono · un rival del duelo, vivo: su dibujo articulado en un lienzo propio (cuerpo.js). Sin WebGL2 o con «menos movimiento», el dibujo quieto de siempre.
 import * as React from "react";
 import { QUIEN } from "./personajes.js";
-import { LIENZO, crearCuerpo } from "./cuerpo.js";
+import { LIENZO, crearCuerpo, preparar } from "./cuerpo.js";
 import "../../../styles/v67-viaje-cuerpo.css";
 
 const sinAnimar = () => matchMedia("(prefers-reduced-motion: reduce)").matches || typeof WebGL2RenderingContext === "undefined";
+/** Los mismos personajes del combate vivo, quietos: recortados de la hoja de ataque. */
+const GUARDIA = { frente: "a1", piensa: "a1", salto: "a2", lanza: "a5" }, fotos = new Map();
+const recorte = (n) => { if (!fotos.has(n)) fotos.set(n, preparar(n).then((d) => { const m = Math.round((Math.max(d.W, d.A) / 1.18) * 0.09), c = document.createElement("canvas"); c.width = d.W - 2 * m; c.height = d.A - 2 * m; c.getContext("2d").drawImage(d.lienzo, -m, -m); return c.toDataURL(); })); return fotos.get(n); };
 const TOPE = 2.4e6; // píxeles del lienzo: en pantallas enormes baja la densidad, no los fotogramas
 
 /** `estado`: espera | tira | ataca | remata | herido | ko | gana | pierde | normal. `lado` 0 fuego (mira a la derecha), 1 hielo. `clave`: la tanda, para que un golpe repetido vuelva a empezar. */
@@ -34,10 +37,12 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) 
     return () => { cancelAnimationFrame(raf); clearTimeout(plan); mira.disconnect(); lienzo.removeEventListener("webglcontextlost", perdido); m.soltar(); lienzo.remove(); motor.current = null; };
   }, [color, lado, modo === "quieto"]);
   React.useEffect(() => { const m = motor.current; if (m) { m.medir?.(); m.pon(estado, pose, clave); } }, [estado, pose, clave]);
-  const foto = `./juegos/viaje/personajes/${QUIEN[color]}-${pose}.webp`;
+  const [suya, trae] = React.useState(null), quietos = modo === "quieto";
+  React.useEffect(() => { let vale = true; if (quietos && GUARDIA[pose]) recorte(`${QUIEN[color]}-${GUARDIA[pose]}`).then((u) => vale && trae([pose, u])).catch(() => vale && trae([pose, `./juegos/viaje/personajes/${QUIEN[color]}-${pose}.webp`])); return () => { vale = false; }; }, [quietos, color, pose]);
+  const foto = quietos && GUARDIA[pose] ? suya?.[1] : `./juegos/viaje/personajes/${QUIEN[color]}-${pose}.webp`;
   return (
     <>
-      {(modo === "quieto" || modo === "lento") && <div className="vj-cuerpo" key={estado === "herido" || estado === "ko" ? `g${clave}` : "c"} style={{ "--foto": `url(${foto})` }}><img src={foto} alt="" /><i /></div>}
+      {(modo === "quieto" || modo === "lento") && foto && <div className="vj-cuerpo" key={estado === "herido" || estado === "ko" ? `g${clave}` : "c"} style={{ "--foto": `url(${foto})` }}><img src={foto} alt="" /><i /></div>}
       {modo !== "quieto" && <div className="vj-cuerpo es-vivo" ref={caja} />}
     </>
   );
