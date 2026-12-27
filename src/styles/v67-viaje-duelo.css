@@ -93,8 +93,8 @@
 .vj-bola__hueco:has(img) img { animation: vjBolaFlota 3.7s ease-in-out infinite alternate; } @keyframes vjBolaFlota { from { transform: translateY(-3px); } to { transform: translateY(3px); } } @media (prefers-reduced-motion: reduce) { .vj-bola__hueco img, .vj-frente.vj-frente .vj-duelo__lado.es-soplado .vj-cuerpo { animation: none; } }
 
 /* v72 · Las plataformas flotan: cada luchador va sobre su roca, que sube y baja con él; al recibir se hunde y vuelve, y al caer se inclina y se queda baja */
-.vj-frente.vj-frente .vj-duelo__lado { animation: vjDueloIzq .5s .08s cubic-bezier(.12, .9, .2, 1) both, vjFlota 5.2s .6s ease-in-out infinite; } .vj-frente.vj-frente .vj-duelo__lado.es-der { animation-duration: .5s, 6.1s; } @keyframes vjFlota { 0%, 100% { transform: none; } 50% { transform: translateY(min(-1.9vmin, -8px)); } }
-.vj-frente.vj-frente .vj-duelo__lado.es-herido { animation: vjDueloIzq .5s .08s both, vjFlota 5.2s .6s ease-in-out infinite, vjHunde 1.25s cubic-bezier(.3, 0, .3, 1); } .vj-frente.vj-frente .vj-duelo__lado:is(.es-ko, .es-pierde) { animation: vjDueloIzq .5s .08s both, vjFlota 5.2s .6s ease-in-out infinite, vjHundeKo 1.4s cubic-bezier(.3, 0, .3, 1) forwards; } .vj-frente.vj-frente .vj-duelo__lado { animation-composition: replace, replace, add; }
+.vj-frente.vj-frente .vj-duelo__lado { animation: vjDueloIzq .5s .08s cubic-bezier(.12, .9, .2, 1) both, vjFlota 4.4s .6s ease-in-out infinite; } .vj-frente.vj-frente .vj-duelo__lado.es-der { animation-duration: .5s, 5.3s; } @keyframes vjFlota { 0%, 100% { transform: none; } 25% { transform: translateY(min(-1.5vmin, -6px)) rotate(.45deg); } 50% { transform: translateY(min(-3vmin, -13px)); } 75% { transform: translateY(min(-1.5vmin, -6px)) rotate(-.45deg); } }
+.vj-frente.vj-frente .vj-duelo__lado.es-herido { animation: vjDueloIzq .5s .08s both, vjFlota 4.4s .6s ease-in-out infinite, vjHunde 1.25s cubic-bezier(.3, 0, .3, 1); } .vj-frente.vj-frente .vj-duelo__lado:is(.es-ko, .es-pierde) { animation: vjDueloIzq .5s .08s both, vjFlota 4.4s .6s ease-in-out infinite, vjHundeKo 1.4s cubic-bezier(.3, 0, .3, 1) forwards; } .vj-frente.vj-frente .vj-duelo__lado { animation-composition: replace, replace, add; }
 @keyframes vjHunde { 12% { transform: translateY(3.4vmin); } 40% { transform: translateY(-1.1vmin); } 66% { transform: translateY(.5vmin); } } @keyframes vjHundeKo { 12% { transform: translateY(4.4vmin) rotate(1deg); } 45% { transform: translateY(1.6vmin) rotate(-1.8deg); } 100% { transform: translateY(3vmin) rotate(-1.2deg); } }
 .vj-frente.vj-frente .vj-duelo__risco.vj-duelo__risco { opacity: 1; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .45)); }
 @media (min-aspect-ratio: 9/10) {
@@ -108,7 +108,7 @@
 .vj-poder.es-fenix canvas { mask-image: linear-gradient(90deg, transparent, #000 24% 76%, transparent); }
 @media (max-aspect-ratio: 9/10) { .vj-frente.es-escoge .vj-placa.es-izq .vj-placa__orbe { right: auto; left: -9%; } }
 .vj-poder:is(.es-rayo, .es-falla) canvas { mask-image: linear-gradient(#000 80%, transparent 96%); }
-.vj-frente.vj-frente .vj-duelo__lado.es-soplado { animation: vjDueloIzq .5s .08s both, vjFlota 5.2s .6s ease-in-out infinite, vjHunde 1s 1.56s cubic-bezier(.3, 0, .3, 1); }
+.vj-frente.vj-frente .vj-duelo__lado.es-soplado { animation: vjDueloIzq .5s .08s both, vjFlota 4.4s .6s ease-in-out infinite, vjHunde 1s 1.56s cubic-bezier(.3, 0, .3, 1); }
 .vj-mareo { position: absolute; z-index: 4; left: 50%; bottom: 97%; width: 74%; height: 13%; translate: -50% 0; opacity: 0; animation: vjMareo .95s 1.62s linear both; } .vj-mareo b { position: absolute; left: 50%; top: 50%; font-size: clamp(20px, 4.6vmin, 36px); line-height: 1; margin: -.5em; color: #ffe27a; text-shadow: 0 0 8px #ff9a1c, 0 1px 2px #6a2c00; animation: vjOrbita .8s linear infinite; } .vj-mareo b:nth-child(2) { animation-delay: -.27s; } .vj-mareo b:nth-child(3) { animation-delay: -.54s; }
 @keyframes vjMareo { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } } @keyframes vjOrbita { 0%, 100% { transform: translate(0, .7em) scale(1.15); } 25% { transform: translate(2.1em, 0) scale(.9); } 50% { transform: translate(0, -.6em) scale(.62); opacity: .6; } 75% { transform: translate(-2.1em, 0) scale(.9); } } @media (prefers-reduced-motion: reduce) { .vj-mareo { display: none; } }
 @media (min-aspect-ratio: 9/10) { .vj-caja.es-fuego em.es-vida { right: auto; left: 1%; } }
@@ -144,3 +144,10 @@
 /* v78 · Menos cosas a la vez: sin islas detrás de los dados; mientras rueda el dado, el botón del mapa se aparta */
 .es-rodando .vj-ver { opacity: 0; pointer-events: none; transition: opacity .2s; }
 @media (max-width: 420px) { .vj .jt34-titulo b { font-size: 13px; letter-spacing: -.02em; } }
+
+/* v78 · El Rey Mono, más arriba: su plataforma queda entera en su mitad y no se mete en la de quien juega */
+@media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { bottom: 60.5%; } }
+@media (min-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der, .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der.es-tira { translate: calc(-50% + var(--cede, 0) * 1vw) 1%; } }
+/* en pantallas bajas, lo justo para que su cabeza no se meta bajo su placa */
+@media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 54/100) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { bottom: 57%; } }
+@media (orientation: landscape) and (max-height: 520px) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der, .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der.es-tira { translate: calc(-50% + var(--cede, 0) * 1vw) 12%; } }

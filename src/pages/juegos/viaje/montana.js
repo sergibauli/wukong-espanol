@@ -70,7 +70,7 @@ const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]]
 const cA = new Color(), cB = new Color(), cC = new Color(), cD = new Color();
 
 /** Dónde cae el dado de cada uno en el duelo, en partes de la pantalla: siempre en su mitad de la diagonal, sin pisar las placas con sus nombres. */
-const sitioDuelo = (k, alto) => (alto ? (k ? [0.32, 0.342] : [0.68, 0.63]) : k ? [0.595, 0.47] : [0.405, 0.53]);
+const sitioDuelo = (k, alto) => (alto ? (k ? [0.32, 0.312] : [0.68, 0.63]) : k ? [0.595, 0.47] : [0.405, 0.53]);
 export class Montana {
   /** `mono`: rutas de las poses del Rey Mono. `alSeguir(mesa)`: tras cada fotograma (para colocar HTML). */
   constructor(canvas, { alSeguir, alListo, base = "./" } = {}) {
@@ -539,10 +539,10 @@ export class Montana {
     const d = this.dado, T = this.tirada, M = manos[this.puesto], k = this.puesto, R = this.ruedo, gesto = this.campo.aliento.gesto, eje = new Vector3(-1, k ? -0.55 : 0.55, 0.3).normalize(), q = new Quaternion(), qi = new Quaternion(), de = new Quaternion();
     const F = this.creceDado() * 0.94, piso = -cuelga(meta) * F, SUBE = 0.36, GIRA = 0.5, CAE = 0.14, PARA = 0.05, B1 = 0.34, B2 = 0.2, FIN = SUBE + GIRA + CAE + PARA + B1 + B2 + 0.12, QUEDA = 1.45, vueltas = (2 + Math.round(fuerza)) * TAU + QUEDA, tAire = SUBE + GIRA + CAE;
     let sale = null, n = 0, p0 = [0, 0, 1], xa = 0, ya = 0, h = 0.5;
-    R.empezar(k, piso, F); T.piso = piso - F * 0.3; M.suelta = false; M.va = true; this.campo.golpe(0.6);
+    R.empezar(k, piso, F); T.piso = piso - F * 0.12; M.suelta = false; M.va = true; this.campo.golpe(0.6);
     await this.mientras((s, dt) => {
       if (sale == null && (M.suelta || s > 1.3 || (s > 0.45 && this.pasado()))) { // sale de sus manos; antes, si el salto ya lo lleva a la raya
-        sale = s; p0 = [d.position.x, d.position.y, d.scale.x]; de.copy(d.quaternion); h = this.techoDado(F) - 0.05; alGolpe?.(-1); alGolpe?.(-5); for (const c of document.querySelectorAll(".vj-frente .vj-caja")) c.classList.add("es-ida"); this.campo.golpe(1.2); this.sacudir(0.05, 260); T.soltarChispas(p0[0], p0[1], 0.7);
+        sale = s; p0 = [d.position.x, d.position.y, d.scale.x]; de.copy(d.quaternion); h = this.techoDado(F) - 0.05; alGolpe?.(-1); alGolpe?.(-5); for (const c of document.querySelectorAll(".vj-frente .vj-caja")) c.classList.add("es-ida"); this.campo.golpe(1.2); this.sacudir(0.05, 260); T.soltarChispas(p0[0], p0[1], 0.7, 0.3);
       }
       const a = d.position.x, b = d.position.y, c = suave(lim(s / 0.7, 0, 1)); let brasa = 0, vx = 0, vy = 1;
       if (sale == null) { const [x, y, e] = this.sitioMano(), v = 0.05 * c * e; d.position.set(x + (Math.random() - 0.5) * v, y + (Math.random() - 0.5) * v, 0); d.scale.setScalar(e * (1 + 0.1 * c)); d.quaternion.premultiply(q.setFromAxisAngle(eje, (1 + 9 * c) * dt)); brasa = 0.4 * c; gesto.set(c, 0, c * 0.5); T.luz.visible = false; }
@@ -554,9 +554,9 @@ export class Montana {
         const e = p < 1 ? p0[2] + (F * 1.04 - p0[2]) * (1 - (1 - p) ** 1.7) : F * (1.04 - 0.04 * suave(cae)), pie = piso + cuelga(d.quaternion) * e, x = p0[0] * (1 - p) ** 1.25; // al posarse, la punta de abajo toca siempre el suelo
         const y = p < 1 ? p0[1] + (h - p0[1]) * (1 - (1 - p) ** 2) : posa < 0 ? h + 0.05 * Math.sin(aire * Math.PI) + (pie - h) * cae ** 2 : pie + (b1 < 1 ? 4 * 0.36 * F * b1 * (1 - b1) : 4 * 0.07 * F * b2 * (1 - b2));
         d.position.set(x, p < 1 ? Math.min(y, this.techoDado(e, x)) : y, 0); d.scale.setScalar(e); vx = x - a; vy = b - d.position.y;
-        brasa = posa < 0 ? 0.42 + 0.4 * cae : 0.85 * (1 - lim(posa / 0.28, 0, 1)); const L = Math.hypot(vx, vy) || 1; xa += (vx / L - xa) * 0.3; ya += (vy / L - ya) * 0.3; vx = posa < 0 ? xa : 0; vy = posa < 0 ? ya : 1;
+        brasa = posa < 0 ? 0.24 + 0.4 * cae : 0.85 * (1 - lim(posa / 0.28, 0, 1)); const L = Math.hypot(vx, vy) || 1; xa += (vx / L - xa) * 0.3; ya += (vy / L - ya) * 0.3; vx = posa < 0 ? xa : 0; vy = posa < 0 ? ya : 1;
         gesto.set(0, Math.max(0, 1 - r / 0.9), 0.3 * Math.max(0, 1 - r)); const toca = b2 >= 1 ? 3 : b1 >= 1 ? 2 : posa >= 0 ? 1 : 0;
-        while (n < toca) { alGolpe?.(n); if (!n) { R.romper(this.salio === 6 ? 1.2 : 1); T.soltarChispas(0, piso + 0.1, 1.1); this.campo.golpe(1.5); this.sacudir(this.salio === 6 ? 0.2 : 0.15, 420); this.fondo.fogonazo(this.azul ? "#8fd0ff" : "#ffcf80", 0.45); } else if (n === 1) { this.sacudir(0.05, 180); T.soltarChispas(0, piso + 0.1, 0.45); } n++; }
+        while (n < toca) { alGolpe?.(n); if (!n) { R.romper(this.salio === 6 ? 1.2 : 1); T.soltarChispas(0, piso + 0.1, 1.1, 0.55); this.campo.golpe(1.5); this.sacudir(this.salio === 6 ? 0.2 : 0.15, 420); this.fondo.fogonazo(this.azul ? "#8fd0ff" : "#ffcf80", 0.45); } else if (n === 1) { this.sacudir(0.05, 180); T.soltarChispas(0, piso + 0.1, 0.45, 0.45); } n++; }
         const vuela = suave(p) * (1 - lim((posa + 0.03) / 0.12, 0, 1)); R.anillo(vuela, x, y, e, vuela * 0.8 + 0.8 * lim(posa / 0.1 + 1, 0, 1) * (1 - vuela) * 0.6);
         R.poner({ nace: posa < 0 ? 0 : 1 - (1 - lim(posa / 0.22, 0, 1)) ** 3, calor: posa < 0 ? 0 : 0.55 + 1.1 * (1 - lim(posa / 0.9, 0, 1)) ** 1.6, ola: lim(posa / 0.55, 0, 1), sombra: posa < 0 ? 0.75 * suave(p) : 1, alto: Math.max(0, y - pie) });
         const g = lim(posa / 0.6, 0, 1); if (g > 0 && g < 1) T.brillar(this.t, 0, piso * 0.5, 5.2, { golpe: g, fuerza: 0.7 }); else T.luz.visible = false;
@@ -578,7 +578,7 @@ export class Montana {
   /** En qué capas de la cámara va cada pieza del dado mientras dura el duelo: 1, lo de detrás; 2, el dado; 3, lo de delante. El dado sigue además en la normal (0), por si la de delante fallara. */
   capas(si) {
     this.gDado.traverse((x) => x.layers.set(0)); if (!si) { for (const o of this.campo.cola.piezas) o.layers.set(0); return; }
-    this.dado.traverse((x) => x.layers.enable(2)); this.ruedo.g.traverse((x) => { if (x.userData.capa) x.layers.set(x.userData.capa); }); this.tirada.chispas.layers.set(1); this.campo.cola.piezas.forEach((o, i) => o.layers.set(i ? 3 : 1));
+    this.dado.traverse((x) => x.layers.enable(2)); this.ruedo.g.traverse((x) => { if (x.userData.capa) x.layers.set(x.userData.capa); }); this.tirada.chispas.layers.set(1); this.campo.cola.piezas.forEach((o, i) => o.layers.set(i ? 9 : 1)); // la llama, solo por detrás: por delante velaba el dado (la 9 no la mira nadie)
   }
   /** Los dados del duelo, el que vuela y los ya posados, se pintan aparte, en un lienzo por delante de los luchadores, de sus rocas y de los carteles: nada los tapa. Si gira deprisa, el dado se pinta varias veces dentro del mismo fotograma y se promedia: es el barrido de una cámara de verdad.
    *  Ojo: `setScissor` va en píxeles CSS (three los multiplica por la densidad) y la vista no se toca. Ponerla en píxeles del lienzo pintaba el dado fuera de la pantalla en todos los móviles. */
@@ -598,11 +598,11 @@ export class Montana {
     if (vuela) {
       for (const g of posados) g.visible = false;
       const p = m.aPantalla(d.position.x, d.position.y, 0, this.gDado), s = m.aPantalla(0, 0, 0, this.gDado), px = this.pxDado, e = d.scale.x * px, G = Math.max(px * 3.1, e * 1.9), todo = corta([Math.min(p.x, s.x) - G, Math.min(p.y, s.y) - G, Math.max(p.x, s.x) + G, Math.max(p.y, s.y) + G]);
-      const antes = this.giroAntes, giro = antes ? d.quaternion.angleTo(antes.q) : 0, k = Math.min(0.42, 0.4 / (giro || 1)), N = this.quieto || this.ahorro || this.faseDado !== "rodando" || giro < 0.09 || giro > 2.4 ? 1 : lim(Math.ceil((giro * k) / 0.06), 2, this.movil ? 6 : 8);
+      const antes = this.giroAntes, giro = antes ? d.quaternion.angleTo(antes.q) : 0, k = Math.min(0.42, 0.24 / (giro || 1)), N = this.quieto || this.ahorro || this.faseDado !== "rodando" || giro < 0.09 || giro > 2.4 ? 1 : lim(Math.ceil((giro * k) / 0.045), 2, this.movil ? 6 : 8);
       if (N === 1) pinta(14, todo, x);
       else {
         const b = (this.borron ||= document.createElement("canvas")), q = d.quaternion.clone(), pos = d.position.clone(), R = e * 1.05 + Math.hypot(pos.x - antes.p.x, pos.y - antes.p.y) * px, caja = corta([p.x - R, p.y - R, p.x + R, p.y + R]), bx = b.getContext("2d"), bw = Math.round(caja[2] * f), bh = Math.round(caja[3] * f);
-        pinta(2, todo, x); if (bx && bw && bh) { if (b.width < bw || b.height < bh) { b.width = Math.max(b.width, bw); b.height = Math.max(b.height, bh); } bx.globalCompositeOperation = "source-over"; bx.clearRect(0, 0, b.width, b.height); bx.globalCompositeOperation = "lighter"; bx.globalAlpha = 1 / N; for (let i = 0; i < N; i++) { const t = (k * i) / (N - 1); d.quaternion.copy(q).slerp(antes.q, t); d.position.copy(pos).lerp(antes.p, t); pinta(4, caja, bx, 0, 0); } bx.globalAlpha = 1; d.quaternion.copy(q); d.position.copy(pos); x.drawImage(b, 0, 0, bw, bh, Math.round(caja[0] * f), Math.round(caja[1] * f), bw, bh); } pinta(8, todo, x);
+        pinta(2, todo, x); if (bx && bw && bh) { if (b.width < bw || b.height < bh) { b.width = Math.max(b.width, bw); b.height = Math.max(b.height, bh); } bx.globalCompositeOperation = "source-over"; bx.clearRect(0, 0, b.width, b.height); bx.globalCompositeOperation = "lighter"; bx.globalAlpha = 1 / N; for (let i = 0; i < N; i++) { const t = (k * i) / (N - 1); d.quaternion.copy(q).slerp(antes.q, t); d.position.copy(pos).lerp(antes.p, t); pinta(4, caja, bx, 0, 0); } bx.globalAlpha = 1; d.quaternion.copy(q); d.position.copy(pos); x.drawImage(b, 0, 0, bw, bh, Math.round(caja[0] * f), Math.round(caja[1] * f), bw, bh); x.globalAlpha = 0.4; pinta(4, caja, x); x.globalAlpha = 1; /* la postura de ahora, más marcada: se leen los puntos aun girando */ } pinta(8, todo, x);
       }
       for (const g of posados) g.visible = true; this.giroAntes = { q: d.quaternion.clone(), p: d.position.clone() };
     } else this.giroAntes = null;
