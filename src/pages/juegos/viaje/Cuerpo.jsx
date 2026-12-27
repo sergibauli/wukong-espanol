@@ -17,6 +17,7 @@ const TOPE = 2.4e6; // píxeles del lienzo: en pantallas enormes baja la densida
 /** `estado`: espera | tira | ataca | remata | herido | ko | gana | pierde | normal. `lado` 0 fuego (mira a la derecha), 1 hielo. `clave`: la tanda, para que un golpe repetido vuelva a empezar. */
 export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) {
   const caja = React.useRef(null), motor = React.useRef(null), ahora = React.useRef(null), [modo, pon] = React.useState(() => (sinAnimar() ? "quieto" : "carga"));
+  if (modo === "quieto" && estado === "tira") pose = "frente"; // el dado ya está en la mesa: sin bola en las manos
   ahora.current = [estado, pose, clave];
   React.useEffect(() => {
     if (modo === "quieto") return undefined;

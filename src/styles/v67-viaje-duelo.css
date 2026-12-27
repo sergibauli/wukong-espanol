@@ -37,8 +37,8 @@
 @media (prefers-reduced-motion: reduce) { .vj-poder.es-atras::after { animation: none; opacity: .7; } .vj-caja em { animation: none; rotate: 9deg; } }
 /* Sin 3D: los dos mundos en foto y la grieta pintada encima (CampoPlano) */
 .vj-mundos, .vj-mundos > *, .vj-mundos__noche { position: absolute; inset: 0; width: 100%; height: 100%; } .vj-mundos canvas { mix-blend-mode: screen; } .vj-vs .vj-mundos { pointer-events: none; mix-blend-mode: screen; } .vj-mundos__noche { background: linear-gradient(200deg, #0b0a3a, #1a0503); }
-.es-plana.es-duelo .vj-dado, .es-duelo .es-plana .vj-dado, .es-duelo.es-plana .vj-dado { left: 47%; top: 66%; width: clamp(104px, 25vmin, 170px); height: auto; aspect-ratio: 1; background: url(/juegos/viaje/dado-rojo.webp) center / contain no-repeat; box-shadow: none; border: 0; outline: 0; border-radius: 0; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .6)) drop-shadow(0 0 18px rgba(255, 190, 70, .8)); } .es-duelo .es-plana .vj-dado svg, .es-plana.es-duelo .vj-dado svg { display: none; }
-@media (max-aspect-ratio: 9/10) { .es-plana.es-duelo .vj-dado, .es-duelo .es-plana .vj-dado { left: 76%; top: 76%; } }
+.es-plana.es-duelo .vj-dado, .es-duelo .es-plana .vj-dado, .es-duelo.es-plana .vj-dado { left: 40.5%; top: 53%; width: clamp(104px, 25vmin, 170px); height: auto; aspect-ratio: 1; background: url(/juegos/viaje/dado-rojo.webp) center / contain no-repeat; box-shadow: none; border: 0; outline: 0; border-radius: 0; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .6)) drop-shadow(0 0 18px rgba(255, 190, 70, .8)); } .es-duelo .es-plana .vj-dado svg, .es-plana.es-duelo .vj-dado svg { display: none; }
+@media (max-aspect-ratio: 9/10) { .es-plana.es-duelo .vj-dado, .es-duelo .es-plana .vj-dado { left: 68%; top: 65.5%; } }
 /* El tramo de vida perdido solo destella al recibir el golpe, no cada vez que se pinta el marcador */
 .vj-frente:not(.es-golpe) .vj-placa__vida i.es-vacia::after, .vj-placa__vida i.es-vacia:not(.es-cae)::after { animation: none; opacity: 0; }
 /* El dado que espera en el duelo: resplandor que respira y dos arcos de brasa que giran a destiempo, en vez del aro */

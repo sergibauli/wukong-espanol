@@ -114,5 +114,5 @@ Retirado a petición del dueño. `#/juegos/dragon-jade` lleva al centro de juego
 - **Tirada**: el dado va en las manos (`manos.js` conecta `Cuerpo.jsx` con `montana.js`) y se lanza con `arrojar`; nada de bola de energía. Vuela en el lienzo `.vj-dado-encima`, por delante de los personajes. La cifra se lee en el dado, con los puntos encendidos: sin número en pantalla.
 - **Un solo ataque por ronda**: quien gana ataca y el otro hace `cubre`/`encaja`. Con bastón o rayo (`rompe="cielo"` en `Ataque.jsx`) la bola sube y se apaga antes de que caiga el poder.
 - **Llama del dado** (`aliento.js`): `larga` negativa = llama corta, solo para el lanzamiento a mano. La caja (`VERT`) no puede encoger con ella: el fuego se corta en cuadrado.
-- **Dragón de la torre**: `cine.js` lo recorta; ruge con `bramido` (`voces.js`).
+- **Dragón de la torre**: `cine.js` coloca `dragon-asoma-*.webp` (láminas del dueño recortadas del verde; medidas de boca, ojo y cabeza en `ASOMA`, en partes del recorte). La boca abierta del de hielo se hizo separando la mandíbula. Ruge con `bramido` (`voces.js`).
 - El atajo de pruebas que fija el dado se salta el lanzamiento y deja la bola dibujada en las manos: para juzgar la tirada, juega una de verdad.
