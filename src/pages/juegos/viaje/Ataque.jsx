@@ -13,7 +13,7 @@ const LIMPIAS = new WeakMap(), limpia = (o) => { if (!LIMPIAS.has(o)) { const c 
 /** El aura de cada uno, en partes de la pantalla. */
 const AURA = (alto) => (alto ? [[0.31, 0.75], [0.72, 0.34]] : [[0.21, 0.62], [0.8, 0.4]]);
 export const CHOQUE = 2300; // ms hasta que da en quien pierde, o estalla el empate
-export const DEVUELTO = 420; // lo que tarda de más el golpe que rebota en el espejo
+export const DEVUELTO = 300; // lo que tarda de más el golpe que rebota en el espejo
 const SALE = 1.93; // s en que sueltan la bola (cuerpo.js), por si nadie avisa
 
 /** `val`: lo que ha sacado cada uno. `rompe`: las dos bolas se deshacen al cruzarse (gana el loto, o el daño lo hace el bastón o el rayo). `calla`: no hace daño. `devuelve`: la bola que gana rebota en el espejo del otro y vuelve a quien la tiró. */
@@ -32,11 +32,11 @@ export function Ataque({ val: [va, vb], calla = false, rompe = false, devuelve =
     const donde = (b, t) => {
       if (t <= cruce) return entre(b.de, medio, Math.max(0, (t - b.t0) / (cruce - b.t0)) ** 1.25, 26 * u); if (b.k !== gana || rompe) return null;
       const da = CHOQUE / 1000, tope = devuelve ? centro(".vj-poder.es-espejo") || pecho(1 - b.k) : meta; if (t < da) return entre(medio, tope, ((t - cruce) / (da - cruce)) ** 1.15); if (!devuelve || t >= FIN) return null;
-      return entre(tope, meta, Math.max(0, (t - da - 0.1) / (FIN - da - 0.1)) ** 1.5, 34 * u); // un instante quieta en el cristal, y de vuelta
+      return entre(tope, meta, Math.max(0, (t - da - 0.09) / (FIN - da - 0.09)) ** 1.35, 34 * u); // un instante quieta en el cristal, y de vuelta
     };
     const vuela = (b, t) => {
-      const p = donde(b, t); if (!p) return; const g = donde(b, t - 0.02) || p, vuelve = devuelve && t > CHOQUE / 1000 + 0.1, an = Math.atan2(p[1] - g[1], p[0] - g[0]), quieta = Math.hypot(p[0] - g[0], p[1] - g[1]) < 0.5, R = b.r * (t > cruce ? 1.28 : 1) * (vuelve ? 1.15 : 1);
-      for (let i = 13; i > 0; i--) { const z = t - i * 0.0105, q = z > b.t0 && donde(b, z); if (q) pinta(S[b.k][i < 5 ? 1 : i < 10 ? 2 : 3], q, R * (2.1 - i * 0.12), 0.34 * (1 - i / 14)); }
+      const p = donde(b, t); if (!p) return; const g = donde(b, t - 0.02) || p, rebote = CHOQUE / 1000 + 0.09, vuelve = devuelve && t > rebote, an = Math.atan2(p[1] - g[1], p[0] - g[0]), quieta = Math.hypot(p[0] - g[0], p[1] - g[1]) < 0.5, R = b.r * (t > cruce ? 1.28 : 1) * (vuelve ? 1.25 : 1);
+      for (let i = 13; i > 0; i--) { const z = t - i * 0.0105, q = z > (vuelve ? rebote : b.t0) && donde(b, z); if (q) pinta(S[b.k][i < 5 ? 1 : i < 10 ? 2 : 3], q, R * (2.1 - i * 0.12), 0.34 * (1 - i / 14)); }
       pinta(S[b.k][2], p, R * 3.3, 0.55); pinta(S[b.k][1], p, R * 1.9, 0.7);
       if (b.foto) { x.globalCompositeOperation = "source-over"; x.globalAlpha = 1; x.save(); x.translate(p[0], p[1]); if (b.cola) { const [kx, ky, kr, ka] = b.cola, w = R / kr, h = (w * b.foto.height) / b.foto.width; x.rotate((quieta ? b.an ?? an : an) + ka); x.drawImage(b.foto, -kx * w, -ky * h, w, h); } else { x.rotate(t * 7); x.drawImage(b.foto, -R * 1.36, -R * 1.36, R * 2.72, R * 2.72); } x.restore(); x.globalCompositeOperation = "lighter"; }
       pinta(S[b.k][0], p, R * 1.05, 0.75); if (!quieta) b.an = an; if (Math.random() < 0.7) echa(b.k, p, (g[0] - p[0]) * 6 + azar(-60, 60) * u, (g[1] - p[1]) * 6 + azar(-60, 60) * u, azar(5, 12) * u, azar(0.2, 0.42), { frena: 3 });

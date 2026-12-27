@@ -37,8 +37,8 @@ const PODERES = {
   abanico: { lamina: "poder-abanico", lado: 416, pasos: [0.01, 0.2, 0.42, 0.62, 0.9, 1.3, 1.6, 1.85, 2.1], fija: 3 },
   fenix: { lamina: "poder-fenix", lado: 416, pasos: [0.01, 0.3, 0.6, 0.9, 1.3, 1.75, 2.2, 2.55, 2.8], fija: 3 },
   // Estos empiezan ya en el choque y dan justo cuando acaba (CHOQUE, 2,3 s)
-  baston: { lamina: "poder-baston", lado: 416, pasos: [1.7, 2.0, 2.16, 2.27, 2.37, 2.9, 3.3, 3.65, 4.1], cuadros: [0, 1, 2, 3, 5, 5, 6, 7], cae: 1, fija: 5, corte: 3, onda: 4 },
-  espejo: { lamina: "poder-espejo", lado: 416, pasos: [1.4, 1.58, 1.74, 2.28, 2.33, 2.42, 2.72, 2.95, 3.3], cuadros: [0, 1, 2, 4, 4, 5, 6, 7], fija: 2 },
+  baston: { lamina: "poder-baston", lado: 416, pasos: [1.7, 2.0, 2.16, 2.27, 2.37, 2.9, 3.3, 3.65, 4.1], cuadros: [0, 1, 2, 3, 5, 5, 6, 7], cae: 1, fija: 5, corte: 3, onda: 4, sube: 5 },
+  espejo: { lamina: "poder-espejo", lado: 416, pasos: [1.4, 1.58, 1.74, 2.28, 2.33, 2.42, 2.72, 2.95, 3.3], cuadros: [0, 1, 2, 4, 4, 5, 6, 7], fija: 2, base: [2, 1.74, 2.86] },
   rayo: { lamina: "poder-rayo", lado: 416, pasos: [1.1, 1.75, 2.12, 2.27, 2.46, 2.64, 3.0, 3.5, 4.0], fija: 3 },
   falla: { lamina: "poder-rayo", lado: 416, pasos: [1.1, 1.75, 2.0, 2.2, 2.4, 3.1], cuadros: [0, 1, 0, 1, 0], fija: 0 },
 };
@@ -46,10 +46,10 @@ const LAMINAS = new Map(), lamina = (n) => { if (!LAMINAS.has(n)) { const i = ne
 function Poder({ tipo, k, capa = "", grande }) {
   const lienzo = React.useRef(null);
   React.useEffect(() => {
-    let r = 0, vale = true; const t0 = performance.now(), { lamina: n, lado: L, pasos: P, fija, cuadros: C = [0, 1, 2, 3, 4, 5, 6, 7], cae = -1, corte, onda } = PODERES[tipo], F = C.length - 1, toca = (q) => corte == null || (capa === "atras" ? q > corte : q <= corte), c = lienzo.current, x = c.getContext("2d"); c.width = c.height = L;
+    let r = 0, vale = true; const t0 = performance.now(), { lamina: n, lado: L, pasos: P, fija, cuadros: C = [0, 1, 2, 3, 4, 5, 6, 7], cae = -1, corte, onda, sube, base } = PODERES[tipo], F = C.length - 1, toca = (q) => corte == null || (capa === "atras" ? q > corte : q <= corte), c = lienzo.current, x = c.getContext("2d"); c.width = c.height = L;
     lamina(n).then((i) => {
-      if (!vale) return; const cuadro = (n, a, y = 0) => { const q = C[n] ?? n; if (a > 0.01 && toca(n)) { x.globalAlpha = a; x.drawImage(i, (q % 4) * L, (q >> 2) * L, L, L, va, y * L, L, L); } }; let va = 0; if (quieto()) { if (toca(fija)) x.drawImage(i, (fija % 4) * L, (fija >> 2) * L, L, L, 0, 0, L, L); return; }
-      const pinta = (ahora) => { const t = Math.max(0, ahora - t0) / 1000; x.clearRect(0, 0, L, L); if (!vale || t >= P[F + 1]) return; r = requestAnimationFrame(pinta); if (t < P[0]) return; if (onda && capa !== "atras" && t > 2.28 && t < 2.8) { x.globalAlpha = 1 - ((t - 2.28) / 0.52) ** 2; x.drawImage(i, (onda % 4) * L, (onda >> 2) * L, L, L, 0, 0, L, L); } const tiembla = onda && t > P[4] ? 7 * Math.sin(t * 85) * Math.exp(-(t - P[4]) * 6) : 0; let q = F; while (q && P[q] > t) q--; const f = (t - P[q]) / (P[q + 1] - P[q]), s = f * f * (3 - 2 * f), nace = P[0] && !q ? Math.min(1, f * 3) : 1; va = tiembla; if (q === cae) return cuadro(q, 1, -0.55 * (1 - f * f)); // cae del cielo, cada vez más deprisa
+      if (!vale) return; const cuadro = (n, a, y = 0) => { const q = C[n] ?? n; if (a > 0.01 && toca(n) && q === sube) { const e = 1.32, f = Math.max(0, (seg - P[5]) / 0.26); x.globalAlpha = a; x.drawImage(i, (q % 4) * L, (q >> 2) * L, L, L, va + (L * (1 - e)) / 2, L * 0.93 * (1 - e) - 1.5 * f * f * L, L * e, L * e); } else if (a > 0.01 && toca(n)) { x.globalAlpha = a; x.drawImage(i, (q % 4) * L, (q >> 2) * L, L, L, va, y * L, L, L); } }; let va = 0, seg = 0; if (quieto()) { if (toca(fija)) x.drawImage(i, (fija % 4) * L, (fija >> 2) * L, L, L, 0, 0, L, L); return; }
+      const pinta = (ahora) => { const t = Math.max(0, ahora - t0) / 1000; x.clearRect(0, 0, L, L); if (!vale || t >= P[F + 1]) return; r = requestAnimationFrame(pinta); if (t < P[0]) return; if (onda && capa !== "atras" && t > 2.28 && t < 2.8) { x.globalAlpha = 1 - ((t - 2.28) / 0.52) ** 2; x.drawImage(i, (onda % 4) * L, (onda >> 2) * L, L, L, 0, 0, L, L); } const tiembla = onda && t > P[4] ? 7 * Math.sin(t * 85) * Math.exp(-(t - P[4]) * 6) : 0; let q = F; while (q && P[q] > t) q--; const f = (t - P[q]) / (P[q + 1] - P[q]), s = f * f * (3 - 2 * f), nace = P[0] && !q ? Math.min(1, f * 3) : 1; va = tiembla; seg = t; if (base && t > base[1] && t < base[2]) { x.globalAlpha = 1; x.drawImage(i, (base[0] % 4) * L, (base[0] >> 2) * L, L, L, 0, 0, L, L); } if (q === cae) return cuadro(q, 1, -0.55 * (1 - f * f)); // cae del cielo, cada vez más deprisa
         cuadro(q, (q > F - 2 && C[q] !== C[q + 1] ? 1 - s : 1) * nace); if (q < F && q + 1 !== cae && C[q] !== C[q + 1]) cuadro(q + 1, s); };
       r = requestAnimationFrame(pinta);
     }).catch(() => {});
@@ -70,7 +70,7 @@ function Rival({ d, i }) {
   return (
     <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${fin ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : herido ? ` es-herido${d.ko ? " es-ko" : ""}` : fase === "choque" ? " es-ataca" : fase === "vendaval" && turno === i ? " es-soplado" : ""}`} style={{ "--aura": LADO[i], "--cede": i ? cede : -cede, ...pisa(ventana, i) }}>
       <i className="vj-duelo__risco" />{loto && <Poder tipo="loto" k={i} capa="atras" />}{cae === "baston" && <Poder key="polvo" tipo="baston" k={i} capa="atras" />}{rayo && <Poder key="cielo" tipo={cae} k={i} capa="atras" />}{impacto && <Poder key="tras" tipo={impacto} k={bola} capa="atras" grande={d.ko} />}{renace && <Poder tipo="fenix" k={i} />}<Cuerpo color={j.color} pose={pose} estado={estado} lado={i} clave={d.tanda} />
-      {fase === "golpe" && !mio && d.efecto?.para && <Poder tipo="escudo" k={i} />}{loto && <Poder tipo="loto" k={i} capa="delante" />}{impacto && <Poder key="ante" tipo={impacto} k={bola} capa="delante" grande={d.ko} />}{cae && <Poder key="cae" tipo={cae} k={i} capa={rayo ? "delante" : ""} />}{espejo && <Poder key="espejo" tipo="espejo" k={i} />}{sopla && <Poder tipo="abanico" k={i} />}
+      {fase === "golpe" && !mio && d.efecto?.para && <Poder tipo="escudo" k={i} />}{loto && <Poder tipo="loto" k={i} capa="delante" />}{impacto && <Poder key="ante" tipo={impacto} k={bola} capa="delante" grande={d.ko} />}{cae && <Poder key="cae" tipo={cae} k={i} capa={rayo ? "delante" : ""} />}{espejo && <Poder key="espejo" tipo="espejo" k={i} />}{sopla && <><Poder tipo="abanico" k={i} /><i className="vj-mareo" aria-hidden="true"><b>★</b><b>★</b><b>★</b></i></>}
     </div>
   );
 }

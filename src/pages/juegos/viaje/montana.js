@@ -525,6 +525,7 @@ export class Montana {
     for (const o of this.fijos) o.visible = true;
     const c = this.dado.clone(), g = new Group(); c.children.forEach((o, i) => { const de = this.dado.children[i]; if (this.ascuas.includes(de)) { o.material = de.material.clone(); o.userData.propio = true; o.visible = de.visible; } });
     const de = this.ascuas[0], sombra = new Mesh(de.geometry, new MeshBasicMaterial({ color: this.puesto ? "#030a30" : "#1c0304", alphaMap: de.material.map, transparent: true, opacity: 0.62, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); sombra.userData.propio = true; sombra.renderOrder = 8.9; sombra.scale.setScalar(5.6); g.add(sombra); // lo despega del fuego o del hielo que tiene detrás
+    const fondo = new Mesh(this.dado.geometry, new MeshBasicMaterial({ color: this.puesto ? "#071a5c" : "#5c0906", transparent: true, opacity: 0.86, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); fondo.userData.propio = true; fondo.renderOrder = 8.95; fondo.scale.setScalar(0.94); c.add(fondo); // ya quieto, el cristal deja de transparentar: si no, con el fuego y el hielo detrás parecía un marco vacío
     g.add(c); g.position.copy(this.gDado.position); g.scale.copy(this.gDado.scale); g.userData.k = this.puesto; this.mesa.camara.add(g); this.fijos.push(g); this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos();
   }
   /** Para el choque los dos dados se apartan, más pequeños: cada uno junto a su número y en su campo (v67-viaje-duelo.css los coloca igual). */

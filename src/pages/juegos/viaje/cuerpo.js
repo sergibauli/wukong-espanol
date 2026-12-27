@@ -252,6 +252,7 @@ const vuela = (t, q, m, k) => {
 
 /** Los guiones. Cada uno recibe el tiempo desde que empezó, los canales `q` (ya con la respiración puesta) y `m`, el motor; escribe la postura y devuelve qué dibujo toca.
  *  Ángulos positivos: hacia el rival. Brazo de delante: negativo sube. Medidas en cuerpos. */
+const PARADA = 0.08; // s que se congela el golpe
 const GUIONES = {
   /** Entra de un salto desde su esquina (la hoja de estilos lo trae deslizando). */
   llega(t, q, m) { q.y = 0.34 * (t < 0.46 ? 1 - (t / 0.46) ** 2 : 0); q.sq += pista(t, 0, -0.07, 0.44, -0.05, 0.47, 0.17, 0.6, 0.1, 0.8, 0); q.to += pista(t, 0, 0.16, 0.45, 0.2, 0.7, 0); q.aa += pista(t, 0, -0.5, 0.45, -0.35, 0.75, 0); q.ab += pista(t, 0, 0.5, 0.45, 0.35, 0.75, 0); m.cae(t, 0.46); return "a1"; },
@@ -288,7 +289,8 @@ const GUIONES = {
     q.tl += t > 0.8 ? 0.015 : 0; if (t > 1) q.hy += 0.012 * Math.abs(Math.sin((t - 1) * TAU * 1.2)); if (t < 0.02) m.polvo(3); return t < 0.75 ? "a6" : "a1";
   },
   /** Recibe: destello, sale por los aires, derrapa, se rehace y vuelve a su sitio. */
-  herido(t, q, m) {
+  herido(t0, q, m) {
+    const t = Math.max(0, t0 - PARADA); q.sq += pista(t0, 0, 0.13, PARADA, 0.15, PARADA + 0.06, 0); // se queda clavado un instante, aplastado, y entonces sale despedido
     const X = Math.max(0, m.hueco); q.x = t < 0.34 ? X * 0.72 * (t / 0.34) ** 0.8 : pista(t, 0.34, X * 0.72, 0.72, X, 1.05, X, 1.6, 0); q.y = salto(t, 0, 0.34, 0.15); q.flash = t < 0.09 ? 1 : golpe(t, 0.09, 0.12); q.derrapa = t < 0.75 ? 1 : 0; q.tinte += pista(t, 0, 1, 0.2, 1, 1.1, 0);
     q.to += pista(t, 0, -0.42, 0.2, -0.36, 0.36, 0.05, 0.5, 0.2, 0.8, 0.13, 1.15, 0.1, 1.5, 0); q.ce += pista(t, 0, 0.4, 0.14, 0.3, 0.35, -0.16, 0.55, 0.16, 0.9, 0.05); q.sq += pista(t, 0, 0.06, 0.08, -0.08, 0.32, -0.02, 0.36, 0.17, 0.5, 0.06, 0.8, 0); q.aa += pista(t, 0, -0.6, 0.25, -0.5, 0.45, 0.1, 0.8, 0); q.ab += pista(t, 0, 0.6, 0.25, 0.5, 0.45, 0, 0.8, 0); q.hy -= pista(t, 0.34, 0, 0.42, 0.045, 0.9, 0.02, 1.2, 0);
     q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.62, 1, 0.74, 0.3, 1.2, 0)); if (t > 0.78 && t < 1.12) { q.cx += 0.02 * Math.sin((t - 0.78) * TAU * 5.5); q.ojo = 1; } q.sq += pista(t, 1.35, 0, 1.5, 0.06, 1.72, -0.01, 1.9, 0.045, 2.1, 0); q.viento += pista(t, 0, 1.6, 0.5, 0); q.gris = pista(t, 0, 0, 0.3, 0.2, 1.4, 0); m.cae(t, 0.34, 1); if (t > 0.36 && t < 0.66) m.reguero(); return t > 1.35 ? "a1" : m.listos.golpe ? "golpe" : "triste";
@@ -297,17 +299,18 @@ const GUIONES = {
   electro(t, q, m) { const r = GUIONES.herido(t, q, m), v = 1 - suave((t - 0.3) / 0.5); q.x *= 0.45; if (t < 0.36) q.flash = t % 0.11 < 0.05 ? 1 : 0.08; q.tiembla = 3.4 * v; q.aa += 0.2 * v * Math.sin(t * 71); q.ab -= 0.2 * v * Math.sin(t * 63); return t < 1.35 ? r : "a1"; },
   /** El vendaval: aguanta, se lo lleva en círculos cada vez más deprisa, lo suelta y cae mareado. */
   soplado(t, q, m) {
-    const s = clava((t - 0.28) / 1.22), giro = TAU * (0.6 * s + 2.1 * s * s), fuera = suave(s * 4) * (1 - suave((t - 1.42) / 0.16)); q.y = t < 1.4 ? 0.3 * suave((t - 0.26) / 0.5) + 0.03 * Math.sin(giro * 2) * fuera : 0.3 * (1 - clava((t - 1.4) / 0.2) ** 2);
-    q.x = 0.17 * Math.sin(giro) * fuera; q.giro = 0.3 * Math.sin(giro + 0.9) * fuera; q.to += pista(t, 0, 0, 0.18, 0.16, 0.34, -0.2, 1.4, -0.12, 1.6, 0.1, 2, 0); q.sq += pista(t, 0.08, 0, 0.22, 0.1, 0.34, -0.09, 1.55, -0.05, 1.62, 0.165, 1.82, 0.03, 2, 0); q.ce += 0.16 * Math.sin(giro - 1) * fuera + (t > 1.62 ? 0.13 * Math.sin((t - 1.62) * 13) * Math.exp(-(t - 1.62) * 2) : 0);
-    q.aa += -0.35 * fuera + 0.12 * Math.sin(t * 23) * fuera; q.ab += 0.4 * fuera + 0.12 * Math.sin(t * 19) * fuera; q.viento += 2.1 * fuera; q.ojo = Math.max(q.ojo, t > 0.2 && t < 1.95 ? 1 : 0); m.cae(t, 1.6, 1.6); return t < 0.24 || t > 1.98 ? "a1" : m.listos.golpe ? "golpe" : "triste";
+    const s = clava((t - 0.28) / 1.22), giro = TAU * (0.6 * s + 2.1 * s * s), fuera = suave(s * 4) * (1 - suave((t - 1.42) / 0.16)); const alto = m.abajo ? 0.15 : 0.28; q.y = t < 1.4 ? alto * suave((t - 0.26) / 0.5) + 0.02 * Math.sin(giro * 2) * fuera : alto * (1 - clava((t - 1.4) / 0.17) ** 2);
+    q.x = 0.17 * Math.sin(giro) * fuera; q.giro = 0.3 * Math.sin(giro + 0.9) * fuera; q.to += pista(t, 0, 0, 0.18, 0.16, 0.34, -0.2, 1.4, -0.12, 1.6, 0.1, 2, 0); q.sq += pista(t, 0.08, 0, 0.22, 0.1, 0.34, -0.09, 1.54, -0.05, 1.58, 0.165, 1.7, 0.165, 1.9, 0.02, 2.1, 0); q.ce += 0.16 * Math.sin(giro - 1) * fuera + (t > 1.62 ? 0.2 * Math.sin((t - 1.62) * 9) * Math.exp(-(t - 1.62) * 1.2) : 0); if (t > 1.6) { const v = 0.16 * Math.sin((t - 1.6) * 9 - 0.6) * Math.exp(-(t - 1.6) * 1.1); q.to += v; q.hx += 0.05 * Math.sin((t - 1.6) * 9); }
+    q.aa += -0.35 * fuera + 0.12 * Math.sin(t * 23) * fuera; q.ab += 0.4 * fuera + 0.12 * Math.sin(t * 19) * fuera; q.viento += 2.1 * fuera; q.ojo = Math.max(q.ojo, t > 0.2 && t < 2.2 ? 1 : 0); m.cae(t, 1.57, 2.2); return t < 0.24 || t > 2.2 ? "a1" : m.listos.golpe ? "golpe" : "triste";
   },
   /** Renace: un solo salto, enorme, suspendido en las alas del fénix, y cae plantado. */
   renace(t, q, m) {
-    const h = 0.36 * clava((m.techo - 1.36) / 0.36, 0.25, 1); q.y = t < 1.3 ? h * suave((t - 0.12) / 0.34) + 0.015 * Math.sin((t - 0.4) * 7) * suave((t - 0.4) * 4) : h * (1 - clava((t - 1.3) / 0.24) ** 2); q.sq += pista(t, 0, 0.13, 0.1, 0.15, 0.2, -0.12, 0.6, -0.01, 1.5, -0.04, 1.57, 0.165, 1.8, 0.02, 2, 0); q.to += pista(t, 0, 0.1, 0.25, -0.08, 1.4, -0.03, 1.56, 0.08, 1.9, 0);
-    q.aa += -0.2 * suave(t * 4) + 0.08 * Math.sin(t * 9); q.ab += 0.2 * suave(t * 4); q.abre += 0.45; q.fulgor += pista(t, 0, 0.4, 0.4, 1.3, 1.3, 1, 2, 0.2); q.viento += pista(t, 0, 0.4, 0.3, 1.6, 1.5, 0.8, 1.9, 0); m.cae(t, 1.54, 1.8); return t < 1.62 ? "triunfo" : m.brazos ? "a8" : "a1";
+    const h = 0.36 * clava((m.techo - 1.36) / 0.36, 0.25, 1); q.y = t < 0.86 ? h * suave((t - 0.1) / 0.42) : h * (1 - clava((t - 0.86) / 0.24) ** 2); q.sq += pista(t, 0, 0.13, 0.1, 0.15, 0.2, -0.12, 0.5, -0.01, 1.05, -0.05, 1.12, 0.165, 1.24, 0.12, 1.5, 0); q.to += pista(t, 0, 0.1, 0.25, -0.08, 0.95, -0.03, 1.12, 0.08, 1.5, 0);
+    q.aa += -0.2 * suave(t * 4) + 0.08 * Math.sin(t * 9); q.ab += 0.2 * suave(t * 4); q.abre += 0.45; q.fulgor += pista(t, 0, 0.4, 0.4, 1.3, 1.3, 1, 2, 0.2); q.viento += pista(t, 0, 0.4, 0.3, 1.6, 1.5, 0.8, 1.9, 0); m.cae(t, 1.1, 2); return t < 1.16 ? "triunfo" : m.brazos ? "a8" : "a1";
   },
   /** Última vida: el golpe lo empuja hacia atrás con estela y polvo, rebota en la roca y ahí se queda, sentado y vencido. */
-  ko(t, q, m) {
+  ko(t0, q, m) {
+    const t = Math.max(0, t0 - PARADA * 1.4); q.sq += pista(t0, 0, 0.14, PARADA * 1.4, 0.16, PARADA * 1.4 + 0.06, 0);
     const X = Math.min(m.hueco, 0.2), X1 = Math.max(X * 0.8, 0.03); q.x = t < 0.4 ? X1 * (t / 0.4) ** 0.8 : pista(t, 0.4, X1, 0.85, X); m.xCaido = q.x; q.y = salto(t, 0, 0.4, 0.17) + salto(t, 0.4, 0.2, 0.04); q.flash = t < 0.11 ? 1 : golpe(t, 0.11, 0.16); q.tinte += pista(t, 0, 1, 0.4, 1, 1.5, 0); q.derrapa = t < 0.9 ? 1 : 0; q.viento += pista(t, 0, 1.6, 0.6, 0);
     q.giro = pista(t, 0, 0, 0.2, -0.2, 0.4, -0.12, 0.55, 0); q.to += pista(t, 0, -0.35, 0.3, -0.24, 0.42, 0.1, 0.62, -0.1, 0.9, 0); q.ce += pista(t, 0, 0.38, 0.3, 0.2, 0.42, -0.15, 0.62, 0.14, 0.9, 0); q.sq += pista(t, 0, 0.05, 0.08, -0.08, 0.36, -0.03, 0.42, 0.16, 0.6, 0.02, 0.9, 0); q.aa += pista(t, 0, -0.6, 0.35, -0.5, 0.5, 0.15, 0.9, 0); q.ab += pista(t, 0, 0.6, 0.35, 0.4, 0.5, -0.1, 0.9, 0);
     vencido(q, t, suave((t - 0.55) / 0.5), m.hunde); m.cae(t, 0.4, 1.5); m.cae(t, 0.6, 0.7); if ((t > 0.03 && t < 0.2) || (t > 0.41 && t < 0.8)) m.reguero(); return t < 0.55 && m.listos.golpe ? "golpe" : "triste";
@@ -362,7 +365,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     dispara(t, en) { if (t >= en && t - m.dt < en && ultima) { tiro = { t: 0, x: ultima[0], y: ultima[1], r: ultima[2], g: val.giro, mudo: guion === "ataca" && !!m.alSoltar?.({ x: ultima[0], y: ultima[1], r: ultima[2], foto: fotos[1] || fotos[0], cola: fotos[1] && COMETA[quien] }) }; m.polvo(4, 0.7); } }, // en el choque, el vuelo lo pinta Ataque.jsx, que llega hasta el rival
     reguero() { ruido += m.dt; if (ruido > 0.035) { ruido = 0; motas.push({ x: val.x - 0.05 + azar() * 0.12, y: 0.015, vx: -0.3 - azar() * 0.4, vy: 0.15 + azar() * 0.25, r: 0.035 + azar() * 0.05, t: 0, d: 0.5 + azar() * 0.25 }); } },
     /** `estado` nuevo (o la misma tanda de golpe otra vez). */
-    pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; m.quiere = GUIONES[estado] ? estado : "normal"; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko"; m.xCaido = val.x; } m.trae = act?.nombre; guion = e; m.t = 0; m.tl = null; },
+    pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; m.quiere = GUIONES[estado] ? estado : "normal"; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko"; m.xCaido = val.x; } m.trae = act?.nombre; guion = e; m.t = 0; m.tl = null; if ((e === "herido" || e === "electro" || e === "ko") && listos.golpe) { act = { nombre: "golpe", f: listos.golpe }; sal = null; mez = 1; } }, // el dolor sale en el mismo fotograma del contacto
     /** Suelta el dado. */
     lanza() { if (guion === "tira" && m.tl == null) m.tl = m.t; },
     get cargando() { return guion === "tira" && m.tl == null; }, get segundos() { return m.t; }, get dibujo() { return act?.nombre; },

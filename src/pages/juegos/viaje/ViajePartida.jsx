@@ -243,7 +243,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       // El abanico: a quien va perdiendo le vale un vendaval que se lleva el dado del otro, que tira otra vez
       const sopla = [0, 1].find((n) => orbes[n] === "abanico" && val[n] < val[1 - n]);
       if (sopla != null) {
-        const k = 1 - sopla; son.voz(dos[sopla].color, "elige"); son.dado("ruge"); navigator.vibrate?.([40, 60, 40, 60, 90]); va({ fase: "vendaval", turno: k, val: [...val], orbes: [...orbes] }); e.sacudir?.(0.08, 900); e.soplar(k); await esperar(2000, id);
+        const k = 1 - sopla; son.voz(dos[sopla].color, "elige"); son.dado("ruge"); navigator.vibrate?.([40, 60, 40, 60, 90]); va({ fase: "vendaval", turno: k, val: [...val], orbes: [...orbes] }); e.sacudir?.(0.08, 900); e.soplar(k); await esperar(2500, id);
         va({ fase: "tira", turno: k, val: [], orbes: [...orbes] }); val[k] = await tirarDuelo(id, dos[k], k); va({ fase: "sale", turno: k, val: [...val], orbes: [...orbes] }); await esperar(650, id);
       }
       // Con los dos dados fuera chocan fuego y hielo: quien ha sacado más arrolla al otro y le quita un tercio de la vida
@@ -251,7 +251,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       son.dado("tambor", 3); son.dado("choca"); e.campo?.romper(efecto?.quita ? (efecto.devuelve ? 1 - k : k) : null); navigator.vibrate?.([140, 50, 60]);
       if (k == null) { va({ fase: "empate", val, orbes }); avivar(0); await esperar(1300, id); continue; }
       const cae = efecto.devuelve ? k : 1 - k; g = dos[1 - cae]; p = dos[cae]; const quita = (efecto.quita = Math.min(vida[cae], efecto.quita)); vida[cae] -= quita; if (!efecto.devuelve) vida[k] = Math.min(RONDAS, vida[k] + efecto.cura); va({ fase: "golpe", ganador: g.id, val, orbes, efecto, ko: !vida[cae] }); if (quita) son.voz(p.color, "golpe"); else son.playSpell?.(); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[cae] ? 2100 : 2000, id); avivar(0);
-      if (!vida[cae] && orbes[cae] === "fenix") { son.playSpell?.(); son.dado("fuego"); navigator.vibrate?.([30, 40, 60, 40, 120]); setTimeout(() => son.voz(p.color, "acierta"), 1100); va({ fase: "fenix", turno: cae, val, orbes }); await esperar(850, id); vida[cae] = 1; va({ fase: "fenix", alza: true, turno: cae, val, orbes }); await esperar(1950, id); }
+      if (!vida[cae] && orbes[cae] === "fenix") { son.playSpell?.(); son.dado("fuego"); navigator.vibrate?.([30, 40, 60, 40, 120]); setTimeout(() => son.voz(p.color, "acierta"), 1100); va({ fase: "fenix", turno: cae, val, orbes }); await esperar(850, id); vida[cae] = 1; va({ fase: "fenix", alza: true, turno: cae, val, orbes }); await esperar(1800, id); }
       if (!vida[cae]) break; ronda++;
     }
     e.premiar(dos.indexOf(g)); son.dado("ruge"); const a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
