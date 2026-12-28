@@ -59,6 +59,7 @@ Media: A 8,2 · G 8,3.
 | Parte | Fichero (`salida/tramos/`) | Fotogramas | Antes A/G | Después A/G |
 |---|---|---|---|---|
 | Cierre | `v3-cierre-6735-7078.mp4` (22,5 MB; código leído en los 211 fotogramas 132-342; ninguno casi repetido) | 343 (6735-7077) | sobre 6,3 / 6,2 | 7,0 / 7,4 en la 5.ª prueba, antes de los últimos arreglos |
+| Giro del mono | `v3-giro-212-248.mp4` (mono del juego acabando el giro del bastón; el salto de tamaño del 224 al 225 pasa a acercamiento suave) | **37** (212-248; el mono sigue a la vista en la tableta hasta el 248) | — | sin puntuar |
 
 ## Propuestas para el montaje (sin aplicar)
 - Quitar 211,4-212,1 (fin de parejas, casi quieto).
@@ -159,5 +160,5 @@ Un agente exigente puntúa cada sección; se busca lo más destacado y espectacu
 - Juegos, 5.ª prueba (última vuelta): 17 de oro A 7,9 / G 8,2; fichas 7,7 / 8,0; ruleta 7,6 / 8,3; gradería 6,4 / 7,1; conjunto 7,4 / 7,9. Arreglados después sus seis puntos, vistos en 25 fotogramas sueltos: ninguna gota delante de AGUA; pila y ruleta se hunden despacio, con ondas; la cámara avanza en arco hacia la gradería y los juegos saltan por turno; la peana de las cartas se queda en su balda (`v2/arte/resto/uno-cartas.webp` y `uno-peana.webp`, recortadas de la portada real); fichas de la pila en dos profundidades. **Pasa a final** (`v3-juegos-4034-4146.mp4`, 281 fotogramas), detrás del cierre.
 
 ### Lista cerrada de piezas de esta rama (28 dic)
-1. Cierre 6735-7077 (343, igual) · 2. Juegos 4034-4145 (112 → 281, +169) · 3. Giro del mono del arranque 212-245 (34, igual; sin empezar) · 4. Todas las pantallas y su remate 6593-6734 (142, igual; sin empezar). **Ninguna más.** Teatro 1869-2012, diccionario 3204-3347, cartas/ruleta 4304-4387 y gong 5723-5750 los recalcula el Director. Pendiente de decir al dueño si no se cambia: otros monos en cine 3870-4035, parejas (~6165 y 6310-6330) y karts 6435-6465.
+1. Cierre 6735-7077 (343, igual) · 2. Juegos 4034-4145 (112 → 281, +169) · 3. Giro del mono del arranque 212-248 (37, igual; entregado, `v2/herramientas/giro-mono.py`) · 4. Todas las pantallas y su remate 6593-6734 (142, igual; sin empezar). **Ninguna más.** Teatro 1869-2012, diccionario 3204-3347, cartas/ruleta 4304-4387 y gong 5723-5750 los recalcula el Director. Pendiente de decir al dueño si no se cambia: otros monos en cine 3870-4035, parejas (~6165 y 6310-6330) y karts 6435-6465.
 Finales: `fcierre.sh` y `fjuegos.sh` del scratchpad se retoman solos donde quedaron (límite de 2 h por tarea).
