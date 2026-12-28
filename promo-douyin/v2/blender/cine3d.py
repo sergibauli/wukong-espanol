@@ -403,7 +403,7 @@ elif PLANO in ('lago', 'feria', 'mundos', 'cierre', 'juegos'):  # los escenarios
                 for o, e, yy in L_: o.data.energy = e*(.05+.95*tr(fr, yy-3, yy+3))
                 for q, n in M_: n.inputs[1].default_value = .16+(1.4 if q.name.startswith('luz:') else 2.2)*on
         if 'pos' in OP: [anima(f/30) for f in range(DUR)]; open(OP['pos'], 'w').write('// sitio de cada pabellón en la imagen, por fotograma (lo saca blender/cine3d.py lago --pos=…)\nexport default '+json.dumps([PS[f] for f in range(DUR)], separators=(',', ':'))+';\n')
-        rueda(anima, dict(lago=.4, feria=.2, cierre=.2, juegos=.2).get(PLANO, .05), 'None'); sys.stdout.flush(); os._exit(0)
+        rueda(anima, dict(lago=.4, feria=.2, cierre=.2, juegos=.35).get(PLANO, .05), 'None'); sys.stdout.flush(); os._exit(0)
     if PLANO == 'lago':
         import lago as Q
         class Corta: dump = staticmethod(filma)
