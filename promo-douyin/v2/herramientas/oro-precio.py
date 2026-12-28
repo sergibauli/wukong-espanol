@@ -1,12 +1,17 @@
 # Cifras del precio (cierre): cambia el amarillo quemado del fondo de Blender por oro con bisel y un reflejo que se mueve.
 # Uso: python oro-precio.py ENTRADA SALIDA desde hasta   (carpetas f_NNN.jpg; la salida puede ser v2/capturas/cierre3d)
 import cv2, numpy as np, sys
+def relleno(k):
+    e = cv2.getStructuringElement(2, (23, 23)); d = cv2.copyMakeBorder(cv2.morphologyEx(k, cv2.MORPH_CLOSE, e), 2, 2, 2, 2, cv2.BORDER_CONSTANT); c, _ = cv2.findContours(d, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    return cv2.drawContours(np.zeros_like(d), c, -1, 1, -1)[2:-2, 2:-2]
 def oro(i, n):
     h = cv2.cvtColor(i, cv2.COLOR_BGR2HSV).astype(int); H, W = i.shape[:2]; y = np.arange(H)[:, None]
     m = ((h[..., 0] >= 22) & (h[..., 0] <= 36) & (h[..., 1] > 110) & (h[..., 2] > 205) & (y < H*.62)).astype(np.uint8)
-    q, l, st, _ = cv2.connectedComponentsWithStats(m); k = np.isin(l, [a for a in range(1, q) if st[a, 4] > 2500]).astype(np.uint8)
+    ancho = ((h[..., 0] >= 17) & (h[..., 0] <= 38) & (h[..., 1] > 125) & (h[..., 2] > 222) & (y < H*.62)).astype(np.uint8); ancho = cv2.morphologyEx(ancho, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) | m
+    q, l, st, _ = cv2.connectedComponentsWithStats(ancho); nu = np.bincount(l[m > 0], minlength=q); k = np.isin(l, [a for a in range(1, q) if nu[a] > 2500 or (n > 118 and st[a, 4] > 5000)]).astype(np.uint8)  # basta con que una parte sea amarillo limon
     if not k.any(): return i, 0
-    c = cv2.morphologyEx(k, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); claro = ((i.min(2) > 120) & (i[..., 1] > 215)).astype(np.uint8)
+    k |= ancho & relleno(k)  # el canto de dentro del 9, aunque quede suelto
+    c = cv2.morphologyEx(k, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); claro = ((i.min(2) > 120) & (i[..., 1] > 215)).astype(np.uint8) & relleno(k)  # dentro de las cifras: la luna no
     q, l = cv2.connectedComponents(claro | c); ids = np.unique(l[c > 0]); g = cv2.morphologyEx(np.isin(l, ids[ids > 0]).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))  # el blanco quemado cuenta si toca las cifras
     f = i.astype(np.float32); a = cv2.GaussianBlur(g.astype(np.float32), (0, 0), 1.1)[..., None]; xs = np.nonzero(g.any(0))[0]; ys = np.nonzero(k.any(1))[0]; al = max(1, ys[-1]-ys[0])
     L = cv2.GaussianBlur(f[..., 1], (0, 0), 2.2)/255; cara = np.clip((L-.60)/.26, 0, 1)  # 1 en la cara, 0 en el canto
