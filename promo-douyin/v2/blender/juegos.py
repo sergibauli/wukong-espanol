@@ -62,10 +62,10 @@ def monta(cam, raiz, curva):
                 else: w *= 1-suave(tr(t, t0+DU-.2, t0+DU+.12))
                 gg = golpe(t, t0+.06, .3); alza *= 1+.16*gg
                 if i == 0: ex = mez(-.6, .02, sal(tr(u, -.1, .5)))+.05*math.sin(u*50)*math.exp(-3*max(u, 0)); ac = Quaternion((0, 1, 0), mez(-.42, .05, sal(tr(u, 0, .55))))
-                if i == 3: h_ = abs(math.sin(max(0, u)*2*PI/.94))*math.exp(-1.2*max(u, 0)); ey = .34*h_; alza *= 1+.12*(h_-.4)*tr(u, 0, .1); ac = Quaternion((0, 1, 0), .1*math.sin(u*2*PI/.94))
+                if i == 3: h_ = abs(math.sin(max(0, u)*2*PI/.94))*math.exp(-1.2*max(u, 0)); ey = .2*h_; alza *= 1+.12*(h_-.4)*tr(u, 0, .1); ac = Quaternion((0, 1, 0), .1*math.sin(u*2*PI/.94))
                 if i == 2: ac = Quaternion((0, 0, 1), 4*PI*(1-sal(tr(u, -.15, .62))))
                 if i == 13: ac = Quaternion((1, 0, 0), -.45*math.sin(PI*tr(u, .28, .72)))
-                di = 1.25 if uno else 2.75; f = C+F*di+R*((ex-.12)*di*.36)+U*(ey*di*.36-(.0 if uno else .2)*di*.36-1.15); an_ = 4*w*(1-w); base = base.lerp(f, w)+Vector((0, -.6, .9))*an_*.8; giro = giro.slerp((Matrix((R, F, U)).transposed()).to_quaternion() @ ac, w)
+                di = 1.25 if uno else 2.75; f = C+F*di+R*((ex-.12)*di*.36)+U*(ey*di*.36-(.0 if uno else .36)*di*.36-1.15); an_ = 4*w*(1-w); base = base.lerp(f, w)+Vector((0, -.6, .9))*an_*.8; giro = giro.slerp((Matrix((R, F, U)).transposed()).to_quaternion() @ ac, w)
             brillo = mez(1.05*(1-.68*OS), 1.12, w); (getattr(EM[i], 'node', EM[i]) if hasattr(getattr(EM[i], 'node', EM[i]), 'inputs') else EM[i]).inputs[1].default_value = brillo; p.rotation_mode = 'QUATERNION'; p.location = base-g.location; p.rotation_quaternion = giro; p.scale = (s*(2-alza) if alza < 1 else s, s, s*alza); ld.data.energy = 26*q*(1-.8*OS); HE.append((w, base, C, F))
             for o in [g, *g.children_recursive]: o.hide_render = no
         for i, o in enumerate(GO):
