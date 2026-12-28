@@ -184,3 +184,8 @@ Fallos comprobados en imagen (sin arreglar; espera al dueño):
 2. 103,5: resto de la escena «amor», unos 0,2 s. 3. 253,4: arco suelto 4-5 fotogramas. 4. 238,0: pregunta del gong, 4 fotogramas.
 5. 204,5: el cartel tapa al mono y al dado. 6. 170,5 el título queda encima del mono pequeño; 227,0 el cartel le roza los pies. 7. 223,9: 石龙 verde, parece jade. 8. 40,45: fila pequeña de iconos en una cara del cubo.
 Dichos por el revisor, sin comprobar: textos por debajo de y 1520 (52-60, 102,5-103,4, 137-141), ejercicios a 0,5 s (57-60), selector de bolas ilegible (195,8), pergamino que desaparece (227,4), «mal 不好» en la ficha (101,8), dado que cambia (215,6), caracteres 入 六 母 poco claros.
+
+## Versión 4: tramos de después del Viaje (28 dic; el dueño dijo «si hazlo»)
+Se calculan otra vez desde el código con `v2/herramientas/render-tramo.cjs` (escena `estelar` en `efectos-tres.js` y `juegosb` en `efectos-cuatro.js`). Fotogramas antiguos: A gong 5750-5849 · B 5906-6147 · C 6148-6367 (parejas entera: 32 + 120 + 68, sin el corte del arco) · F 6459-6592. El coche (6396-6458) es de la otra sesión.
+Capturas: sopa, parejas y cine-mundos salen de `salida/tramos/*.mp4`; el gong se graba con `grabar.cjs gongjuego` (web en el puerto 5191).
+Parejas nueva: el jardín se parte en 16 losas que se voltean y son las cartas; parejas gigantes en 3D; sin el mono pequeño de la nube; entrada continua por el arco.
