@@ -4,7 +4,7 @@ import * as React from "react";
 import { Grieta } from "./Grieta.jsx";
 import { Rivales } from "./rivalesGL.js";
 import { HEROES, QUIEN } from "./personajes.js";
-import { preparar } from "./cuerpo.js";
+import { preparar, vacia } from "./cuerpo.js";
 import "../../../styles/v67-viaje-tambor.css";
 
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -20,7 +20,7 @@ const largo = (n) => [...n].reduce((t, c) => t + (c > "\u2e7f" ? 1.9 : c === " "
 /** El dibujo de guardia, el mismo del combate, ya recortado de su hoja por cuerpo.js (que además trae su relieve). `foto`: recortado sin margen, para cuando no hay WebGL2. */
 const guardia = async (j) => {
   const d = await preparar(`${QUIEN[j.color]}-a1`), m = Math.round((Math.max(d.W, d.A) / 1.18) * 0.09); let foto;
-  return { ...d, margen: m, get foto() { if (!foto) { const c = document.createElement("canvas"); c.width = d.W - 2 * m; c.height = d.A - 2 * m; c.getContext("2d").drawImage(d.pintado(), -m, -m); foto = c.toDataURL(); } return foto; } };
+  return { ...d, margen: m, get foto() { if (!foto) { const c = document.createElement("canvas"); c.width = d.W - 2 * m; c.height = d.A - 2 * m; const l = d.pintado(); c.getContext("2d").drawImage(l, -m, -m); vacia(l); foto = c.toDataURL(); } return foto; } };
 };
 
 /** Los dos rivales en movimiento (rivalesGL.js), en el sitio que ocupa cada uno. Se prepara antes de que entren, para que no haya tirón. Si no se puede, `alFallar`: se quedan los dibujos. */

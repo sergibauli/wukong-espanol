@@ -17,9 +17,9 @@ const POSE = { agujero: "salto", nube: "triunfo", puente: "salto", pozo: "salto"
 const lote = new Map(), vistos = new Set(); let vivo = 0; // `vistos`: la segunda vez va más rápida
 const fuente = (n) => `./juegos/viaje/cine-${n}.mp4`;
 const CAMINO = ["melo", "nube", "puente", "cofre", "pagoda", "farol", "pozo", "talisman", "agujero", "piedra", "espejo"], cola = [];
-/** Baja los vídeos en segundo plano, de uno en uno y en el orden en que salen en el camino. Con ahorro de datos o menos movimiento, ninguno. */
 /** Los dibujos de los que se baten: lo primero que baja al empezar la partida. */
 export const prepararRivales = (colores) => Promise.race([Promise.all(colores.map((k) => preparar(`${QUIEN[k]}-a1`).catch(() => {}))), new Promise((ok) => setTimeout(ok, 15000))]);
+/** Baja los vídeos en segundo plano, de uno en uno y en el orden en que salen en el camino. Con ahorro de datos o menos movimiento, ninguno. */
 export async function prepararCines(cuales = CAMINO) {
   const yaEsta = []; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) yaEsta.push(cargarTambor().catch(() => {})); // lo primero, los rivales y su campo: un seis puede traer un duelo en la primera tirada
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return;

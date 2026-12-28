@@ -122,7 +122,7 @@ export class Montana {
     // Mientras se lee la pregunta (`calma`) basta con la mitad de fotogramas: el móvil no se calienta y llega descansado a la tirada
     const late = m.latido; m.latido = (ahora) => { if (this.calma && this.lista && this.modo?.tipo !== "general" && !m.pasos.size && !m.movs.size && !this.vivos.size && ahora - this.ultimo < 28) { m.cuadro = 0; m.pedir(); return; } this.ultimo = ahora; const r = m.renderer, pinta = r.render, lenta = this.faseDado === "rodando" && !this.enArena && !this.quieto && (this.ahorro || this.ritmo > 0.024 || Montana.conFoto); if (!lenta) this.foto?.olvidar(); if (!this.tapada && !lenta) return late(ahora); r.render = this.tapada ? () => {} : (e, c) => { if (e !== m.escena || c !== m.camara) return pinta.call(r, e, c); (this.foto ||= new Foto(m)).pintar((x, y) => pinta.call(r, x, y), this.cam?.d); }; try { late(ahora); } finally { r.render = pinta; } /* debajo de una animación a pantalla completa todo avanza, pero no se pinta: no se ve */ };
     // Si el navegador le quita la tarjeta gráfica a la montaña, la partida no se para: los pasos siguen contando, sin pintar, hasta que se la devuelve
-    const l = m.canvas; this.alCegar = () => { clearInterval(this.ciega); this.ciega = setInterval(() => { if (m.muerta || !m.perdido) { clearInterval(this.ciega); return; } if (document.hidden) return; m.perdido = false; try { late(performance.now()); } catch { /* sin contexto no se pinta */ } finally { m.perdido = true; } }, 33); }; l.addEventListener("webglcontextlost", this.alCegar);
+    const l = m.canvas; this.alCegar = () => { clearInterval(this.ciega); this.ciega = setInterval(() => { if (m.muerta || !m.perdido) { clearInterval(this.ciega); return; } if (document.hidden) return; m.perdido = false; try { late(performance.now()); } catch { /* sin contexto no se pinta */ } finally { m.perdido = true; } }, 33); }; l.addEventListener("webglcontextlost", this.alCegar); l.addEventListener("webglcontextrestored", () => { this.subidas = null; this.estrenado = this.estrena = false; this.foto?.olvidar(); }); // hay que prepararlo todo otra vez
     m.pedir();
   }
 
@@ -676,7 +676,7 @@ export class Montana {
   /** ¿Tira el del dragón de hielo? En el duelo, el lado de la derecha; en su turno, los jugadores pares. */
   get azul() { return this.enArena ? this.puesto === 1 : this.dragonDe === 1; }
   /** Hay una pregunta en pantalla: la montaña va a media marcha y aprovecha para dejar listo lo que hará falta al tirar (así nada se carga a mitad de la animación). */
-  leer(si) { this.calma = si && !this.quieto; clearTimeout(this.prepara); if (si) this.prepara = setTimeout(() => this.adelantar(), 400); }
+  leer(si) { this.calma = si && !this.quieto; if (!si) return; clearTimeout(this.prepara); this.prepara = setTimeout(() => this.adelantar(), 400); } // si se contesta deprisa, sigue mientras el dado espera
   /** Una animación tapa la montaña entera (Cinematica.jsx). */
   tapar(si) { this.tapada = si; this.mesa.pedir(); }
   /** Las láminas grandes del valle salen de la memoria gráfica mientras dura el duelo en el móvil, que es cuando más hace falta: si se acaba, el navegador cierra la página. */
@@ -685,17 +685,17 @@ export class Montana {
     de(this.mesa.camara, (t) => usa.add(t)); this.fuera = new Set(); de(this.mesa.mundo, (t) => { const i = t.image; if (!usa.has(t) && !t.isRenderTargetTexture && !t.isVideoTexture && !t.isDataTexture && i && (i.naturalWidth || 0) * (i.naturalHeight || 0) > 9e5) this.fuera.add(t); }); for (const t of this.fuera) t.dispose();
   }
   /** Y vuelven, de una en una, cuando el duelo se acaba. */
-  reponer() { const l = [...(this.fuera || [])], m = this.mesa; this.fuera = null; const una = () => { const t = l.shift(); if (!t || m.muerta || m.perdido || !this.enArena) return; m.renderer.initTexture(t); this.repone = setTimeout(una, 50); }; una(); }
+  reponer() { const l = [...(this.fuera || [])], m = this.mesa; this.fuera = null; const una = () => { const t = l.shift(); if (!t || m.muerta || m.perdido || !this.enArena) return; m.renderer.initTexture(t); this.repone = setTimeout(una, 90); }; this.repone = setTimeout(una, 420); /* cuando acaba el salto de los dados */ }
   adelantar() {
     const m = this.mesa, r = m.renderer, T = this.tirada; if (m.muerta || m.perdido || !this.lista) return; this.carasAzules ||= this.hacerCaras(LACA.azul);
     const subida = (this.subidas ||= new WeakSet()), falta = [], mira = (t) => { if (t?.isTexture && !t.isRenderTargetTexture && !t.isVideoTexture && !t.isFramebufferTexture && t.image && !subida.has(t)) falta.push(t); }, de = (x) => { for (const n in x) if (x[n]?.isTexture) mira(x[n]); for (const n in x.uniforms) mira(x.uniforms[n].value); };
     [...(T.cine?.hojas || []), ...(this.campo.aliento.chorros || []), ...(T.laminas || [])].forEach(mira); this.carasAzules.forEach(de); this.mesa.camara.traverse((o) => { if (o.material) [].concat(o.material).forEach(de); });
-    const una = () => { if (m.muerta || m.perdido) return; const t = falta.shift(); if (!t) { if (!this.estrenado) { this.estrena = true; m.pedir(); } return; } if (!subida.has(t)) { subida.add(t); r.initTexture(t); } this.prepara = setTimeout(una, 40); }; una();
+    const una = () => { if (m.muerta || m.perdido) return; if (this.faseDado === "rodando" || this.enArena || this.tapada) { this.prepara = setTimeout(una, 400); return; } const t = falta.shift(); if (!t) { if (!this.estrenado) { this.estrena = true; m.pedir(); } return; } if (!subida.has(t)) { subida.add(t); r.initTexture(t); } this.prepara = setTimeout(una, 40); }; una();
   }
   /** La primera vez que se pinta algo, la tarjeta gráfica acaba de prepararlo y se para un momento. Aquí se pinta todo lo de la tirada antes de que haga falta, una pieza por fotograma y en un solo píxel, que la escena tapa enseguida. */
   estrenar() {
     const m = this.mesa, r = m.renderer, c = m.camara; if (!this.piezas) { const una = new Set(); this.piezas = []; this.turnos = []; c.traverse((o) => { if (!o.isMesh && !o.isSprite && !o.isPoints) return; this.piezas.push(o); const x = [].concat(o.material)[0], n = x.fragmentShader || `${x.type}${!!x.map}${x.transparent}`; if (!una.has(n)) { una.add(n); this.turnos.push(o); } }); }
-    const o = this.turnos.shift(); if (!o) { this.estrena = false; this.estrenado = true; this.piezas = null; return; }
+    const o = this.turnos.shift(); if (!o) { this.estrena = false; this.estrenado = true; this.piezas = null; (this.foto ||= new Foto(m)).estrenar(); return; }
     const antes = [], pon = (x, si) => { antes.push([x, x.visible]); x.visible = si; }, limpia = r.autoClear, sombra = r.shadowMap.autoUpdate, x = this.dado.material;
     for (const q of this.piezas) pon(q, q === o); for (let q = o; q && q !== c; q = q.parent) pon(q, true); pon(m.mundo, false); r.shadowMap.autoUpdate = false; r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
     try { this.dado.material = this.carasAzules; r.render(m.escena, c); } finally { this.dado.material = x; for (const [q, v] of antes.reverse()) q.visible = v; r.shadowMap.autoUpdate = sombra; r.setScissorTest(false); r.setScissor(0, 0, m.w, m.h); r.autoClear = limpia; }
@@ -966,6 +966,8 @@ export class Montana {
   nubarrones() { const c = this.cam, u = this.fondo.u, p = this.mesa.camara.position; if (c) this.mar.mover(c.fi + (this.arrastreFi || 0), c.d, this.quieto ? 20 : this.t, u.mundo.value, u.mal.value, Math.hypot(p.x, p.z), p.y); }
   /** Si el equipo no llega a unos 28 fotogramas por segundo, se rebaja por escalones: resplandor, resolución y ritmo del cielo. */
   medirRitmo(dt, seguido) {
+    if (this.calma || this.tapada) this.respiro = 12; // el freno de la pregunta lo ponemos nosotros y tapada no pinta: ni lo uno ni lo otro dicen si el equipo es lento, y tampoco los primeros fotogramas de después
+    if (this.respiro > 0) { this.respiro--; this.seguido = false; return; }
     if (!this.seguido || !seguido || this.t < 2 || Montana.sinAhorro) { this.seguido = seguido; return; }
     this.ritmo = (this.ritmo ?? 0.016) * 0.97 + dt * 0.03;
     if (this.ritmo < 0.036 || this.faseDado === "rodando") return; // nunca a mitad de una tirada: cambiar la resolución daba un tirón justo cuando el dragón baja la cabeza

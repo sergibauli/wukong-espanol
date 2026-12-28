@@ -22,5 +22,7 @@ export class Foto {
     } else pinta(this.cuadro, this.camara);
     m.mundo.visible = false; r.autoClear = false; r.shadowMap.autoUpdate = false; try { r.clearDepth(); pinta(m.escena, c); } finally { m.mundo.visible = true; r.autoClear = limpia; r.shadowMap.autoUpdate = sombra; }
   }
+  /** Deja listo su sombreador antes de la primera tirada. */
+  estrenar() { const r = this.mesa.renderer, limpia = r.autoClear; r.autoClear = false; r.setScissorTest(true); r.setScissor(0, 0, 1, 1); r.render(this.cuadro, this.camara); r.setScissorTest(false); r.setScissor(0, 0, this.mesa.w, this.mesa.h); r.autoClear = limpia; }
   soltar() { this.textura?.dispose(); this.cuadro.geometry.dispose(); this.cuadro.material.dispose(); }
 }
