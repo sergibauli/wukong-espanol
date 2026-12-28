@@ -101,12 +101,13 @@ const tirada = { id: "vj-dado", ini: 11 * X, fin: 14 * X, mundo: "nubes", clips:
     temblor(v, t, 1.85, 0.2); temblor(v, t, 8 * B, 0.5); temblor(v, t, S + 0.4, 0.6, 0.55); if (t > 2.4 && t < 3.6) { const n = Math.floor(t * 30); v.x += (azar(n) - 0.5) * 0.16; v.y += (azar(n + 9) - 0.5) * 0.16; } v.flash += golpe(t, 8 * B, 0.2) * 0.35 + golpe(t, S + 0.38, 0.22) * 0.45; v.croma = golpe(t, 8 * B, 0.4) * 0.03 + golpe(t, S + 0.4, 0.4) * 0.035; E.pr.pinta(t, tr(t, 2.4, 2.6) * (1 - tr(t, 3.4, 3.6)) * 0.6 + golpe(t, S + 0.38, 0.9) * 0.9); v.zoom += golpe(t, 1.85, 0.3) * 0.1 + tr(t, 5.45, 5.62) * 0.3 + golpe(t, 0, 0.3) * 0.15; } };
 
 // ═════════ 5 · seis pasos y la nube: una sola toma en la montaña del juego (herramientas/coreo-pasos.js) ═════════
-const NUM = ["uno", "dos", "tres", "cuatro", "cinco", "seis"], CAE = [2, 4, 6, 8, 10, 13].map((x) => x * B), GP = 338; // las mismas caídas que la coreografía
+// la toma sale entera del juego (coreo-juego.js): sus pasos, su salto al llegar y su vuelo en nube, a 30 fotogramas por segundo; aquí solo se le pone luz y dos rótulos
+const PASEA = { cae: 3.66, conjura: 4.1, vuela: 5.25, posa: 9.25, cae2: 9.97 }, GP = 338;
 const saltos = { id: "vj-saltos", ini: 14 * X, fin: 20 * X, mundo: "nubes", clips: [["vj-pasos", GP]],
-  monta(E) { luces(E); E.L = lienzo(E); E.r = regla(E, "三", "掷出几点，就走几步", -5.35); E.on = onda(E, "#ffe9b0"); E.or = esquirlas(E, "oro", 46, 5); E.ch = aire(E, "chispa", 80, { color: "#ffe09a", vel: 1.6 }); E.pr = prisa(E); E.t = grito(E, "筋斗云！", { alto: 2.6, y: 5.6 }); E.so = nota(E, "踩中祥云，*直接飞*到下一朵！", { alto: 0.5 }); },
-  marcos: (t) => [lim(t * 30, 0, GP - 1)],
-  pinta(E, t) { const v = E.v, fin = CAE[5], b = t / B; calma(v); v.glow = 0.4; v.rayos = 0.12 + 0.35 * tr(b, 16, 17.5) * (1 - tr(b, 21, 23)); E.L.cam(1.02, 0.5, 0.5, 0); E.L.u.te.value = 0.6; NUM.forEach((_, i) => { v.zoom += golpe(t, CAE[i], i === 5 ? 0.3 : 0.14) * (i === 5 ? 0.06 : 0.012); });
-    E.r.vive(t, 0.05, 11.6 * B); E.on.pulsa(t, fin, 0, -1.6, 15, 0.6, 0.34); E.or.pon(t - fin, 0, -1.8, 0.5, 7, 5, 1.2); v.flash += golpe(t, fin, 0.14) * 0.22; temblor(v, t, fin, 0.3, 0.4); E.ch.u.uT.value = t; E.t.vive(t, 16.1 * B, 21.6 * B, "abre", "vuela"); E.so.vive(t, 16.9 * B, 21.6 * B, 4.0); E.pr.pinta(t, tr(b, 16.4, 17.2) * (1 - tr(b, 20.4, 21.4)) * 0.22); v.zoom += tr(b, 23.55, 24) * 0.25; } };
+  monta(E) { luces(E); E.L = lienzo(E); E.r = regla(E, "三", "掷出几点，就走几步", -5.35); E.on = onda(E, "#ffe9b0"); E.or = esquirlas(E, "oro", 46, 5); E.pr = prisa(E); E.t = grito(E, "筋斗云！", { alto: 2.5, y: 6.0 }); E.so = nota(E, "踩中祥云，*直接飞*到下一朵！", { alto: 0.52 }); },
+  marcos: (t) => [lim(Math.round(t * 30), 0, GP - 1)],
+  pinta(E, t) { const v = E.v, P = PASEA; calma(v); v.glow = 0.34; v.rayos = 0.10 + 0.22 * tr(t, P.vuela, P.vuela + 0.8) * (1 - tr(t, P.posa - 0.8, P.posa)); E.L.cam(1.0, 0.5, 0.5, 0); E.L.u.te.value = 0.3; v.zoom += golpe(t, P.cae, 0.3) * 0.03 + golpe(t, P.cae2, 0.3) * 0.03;
+    E.r.vive(t, 0.1, P.conjura - 0.1); E.on.pulsa(t, P.vuela, 0, -1.9, 15, 0.6, 0.3); E.or.pon(t - P.cae2, 0, -2.2, 0.5, 7, 5, 1.1); E.t.vive(t, P.vuela + 0.05, P.vuela + 2.5, "abre", "vuela"); E.so.vive(t, P.vuela + 0.5, P.posa - 0.1, -5.35); E.pr.pinta(t, tr(t, P.vuela + 0.2, P.vuela + 0.8) * (1 - tr(t, P.posa - 1.2, P.posa - 0.4)) * 0.16); v.zoom += tr(t, 11.04, 11.25) * 0.25; } };
 
 export const ESCENAS = [menu, torre, pregunta, tirada, saltos];
-export { lienzo, onda, prisa, rayo, esquirlas, pieza, hoja, aire, grito, regla, nota, temblor, toque, calma, luces, pon, fijo, curva, cuadro, V, NUM, figura };
+export { lienzo, onda, prisa, rayo, esquirlas, pieza, hoja, aire, grito, regla, nota, temblor, toque, calma, luces, pon, fijo, curva, cuadro, V, figura };

@@ -35,8 +35,8 @@ CI = 34.5 * X
 def linea(a, b, t, g=1.): x = corta(voz, a, b, .015, .05); pon(vz, x, V0 + t, g); pon(base, x, V0 + t, g)
 def frase(f, t, rms=.17, g=1., filtro=None): x = abre(f, filtro); x = fil(x, 85, 'high'); a = np.abs(x).mean(1); x = np.tanh(x * rms / np.sqrt((x[a > a.max() * .06] ** 2).mean()) * 1.2) / 1.2; pon(vz, x, V0 + t, g); pon(base, x, V0 + t, g)
 linea(168.17, 169.56, .3); linea(170.92, 172.06, 2 * X + 19.3 * B + .1); linea(173.55, 175.85, 9 * X + .12); linea(178.33, 181.27, 11 * X + .12); linea(186.95, 188.75, CI + 4 * X + .1)
-PA = [x * B for x in (2, 4, 6, 8, 10, 13)]; SA = [x * B for x in (.85, 2.85, 4.85, 6.85, 8.85, 10.9)]; J0 = 14 * X; A = f'{W}/public/audio/'; FR = f'{W}/public/juegos/viaje/frases/'
-frase(A + 'f286ee6a.mp3', 8 * X + .62); [frase(A + h + '.mp3', J0 + PA[i] - .06, .19) for i, h in enumerate(['51d4a16f', 'da68aa25', '578b1233', '47a791d3', '6be02e6f', '6763f5f5'])]
+PA = [.75 + .406 * (k + 1) for k in range(6)]; SALTA, CAE1, CAE2 = 3.28, 3.66, 9.97; J0 = 14 * X; A = f'{W}/public/audio/'; FR = f'{W}/public/juegos/viaje/frases/'
+frase(A + 'f286ee6a.mp3', 8 * X + .62)
 frase(FR + 'laca4.mp3', 9 * B + 9 * X + .4, .2); D = dict(tambor=.47, rompe=1.41, vs=3.28, elige=5.156, dado1=5.84, cae1=6.44, dado2=6.89, cae2=7.44, fuego=8.906, vida=9.375, hielo=11.719, palo=13.125, trueno=14.531, cae=16.406)
 frase(FR + 'laca1.mp3', 21.5 * X + D['cae'] + .12, .19)
 # ── efectos hechos aquí ──
@@ -64,12 +64,12 @@ q(soplo(.4), 9 * X - .2, .6); q(golpe(58), 9 * X, .7); real('laca-elige', 9 * X 
 D6 = 11 * X; real('grune', D6 + .05, 1.4); real('laca-golpe', D6 + 1.17, 1.4, 0, .05); real('ruge-0', D6 + 1.6, 1.1); real('fuego-0', D6 + 2.32, 1., 0, .1); real('fuego-0', D6 + 2.95, .8, .2, .1); q(golpe(44, 1.4), D6 + 8 * B, 1.); real('dado', D6 + 4.2) if os.path.exists(f'{S}/{J}dado.wav') else q(ju('choca-0'), D6 + 3.95, 1.3); q(sube(.4, 300, 1800), D6 + 9 * B - .1, .5); q(golpe(46, 1.5), D6 + 9 * B + .38, 1.); q(campana((1046, 1568, 2093, 2637), .05), D6 + 9 * B + .4, .9); q(corta(ju('seis'), 1.95, 4.1), D6 + 9 * B + .12, .3)
 def silba(d, i): t = T(d); p = t / d; f = (420 + 90 * i) * (3.2 ** p); w = np.cumsum(f) / R; return est((np.sin(2 * np.pi * w) * .3 + fil(rng.normal(size=len(t)), [900, 7000], 'band') * .5) * np.sin(np.pi * p ** .7) ** 1.5)
 def pisada(i): t = T(.9); f = 74 - i * 2; return est(np.tanh(3 * np.sin(2 * np.pi * (f * t + 4 * (1 - np.exp(-38 * t)))) * np.exp(-t * 7)) * .95 + fil(rng.normal(size=len(t)), [200, 5000], 'band') * np.exp(-t * 34) * .9 + np.sin(2 * np.pi * 330 * t) * np.exp(-t * 40) * .5)
-ESC = [0, 2, 4, 7, 9, 12]  # cada paso, una nota más arriba
-for i, (a, c) in enumerate(zip(SA, PA)):
-    q(silba(min(c - a, .55), i), J0 + a - .03, .9); q(campana((587 * 2 ** (ESC[i] / 12), 1175 * 2 ** (ESC[i] / 12)), 0), J0 + c, .95); real(f'laca-paso-{i}', J0 + c, 2.6, 0, .04); q(pisada(i), J0 + c, 1.15 + i * .06)
-q(soplo(.5, 4200, 260, .8), J0 + 12.95 * B - .48, 1.); q(golpe(30, 2.4, .9), J0 + 13 * B, 1.7); q(metal(2.4, 262), J0 + 13 * B, .6); q(cristal(1.3, 40), J0 + 13 * B + .03, .8); q(campana((1175, 1480, 1760, 2349, 2960), .05), J0 + 13 * B + .06, 1.); q(trueno(1.4), J0 + 13 * B, .45)
-N1 = J0 + 14 * B; q(soplo(1.2, 260, 1500, .7), N1, .8); q(campana((784, 988, 1175, 1568, 1975), .09), N1 + .05, .8); real('estela', N1 + .9, 1.6); q(golpe(60, .8, .3), N1 + 2 * B, .6)
-q(fil(soplo(3.1, 260, 1500, .5), 2600), N1 + 1.9 * B, 1.1); [q(soplo(.7, 300, 2400, .5), N1 + x * B, .5, p) for x, p in ((3.2, .5), (4.9, -.5), (6.4, .4))]; q(pisada(3), J0 + 23 * B, 1.1); q(campana((1175, 1568, 2349), .06), J0 + 23 * B, .7); q(soplo(.6, 300, 4200, .6), J0 + 24 * B - .4, .6)
+# los pasos del juego: un salto de aire y una caída suaves, todos iguales, sin contar
+for k, c in enumerate(PA):
+    q(soplo(.3, 500, 2600, .5), J0 + c - .36, .16); q(pisada(0), J0 + c - .02, .42 + .05 * (k % 2)); real(f'laca-paso-{k % 2}', J0 + c - .02, .8, 0, .04)
+q(soplo(.45, 380, 3000, .5), J0 + SALTA, .55); q(pisada(2), J0 + CAE1, 1.2); q(golpe(44, 1.3, .6), J0 + CAE1, .8); q(campana((1175, 1568, 1976), .06), J0 + CAE1 + .02, .5)
+N1 = J0 + 4.1; q(soplo(1.2, 260, 1500, .7), N1, .8); q(campana((784, 988, 1175, 1568, 1975), .09), N1 + .05, .8); real('estela', N1 + 1.1, 1.6); q(golpe(60, .8, .3), N1 + 1.1, .6)
+q(fil(soplo(3.7, 260, 1500, .5), 2600), N1 + 1.2, 1.1); [q(soplo(.7, 300, 2400, .5), N1 + x, .5, p) for x, p in ((1.9, .5), (2.9, -.5), (3.9, .4))]; q(soplo(.9, 3000, 300, .6), J0 + 9.2, .6); q(pisada(3), J0 + CAE2, 1.1); q(golpe(46, 1.2, .6), J0 + CAE2, .7); q(campana((1175, 1568, 2349), .06), J0 + CAE2, .8); q(soplo(.6, 300, 4200, .6), J0 + 24 * B - .4, .6)
 H = 20 * X; q(golpe(50), H, .7); real('grune', H + .1, 1.2); real('ruge-1', H + .75, 1.2, .2, .1); q(sube(.7, 250, 1300), H + 3 * B - .7, .5); real('fuego-1', H + 3 * B, 1.1, 0, .12); q(cristal(1.4, 40), H + 3 * B, 1.); q(golpe(45, 1.4), H + 3 * B, .9); real('choca-0', H + 2.55, 1.2, 0, .08); q(soplo(.35), H + 1.5 * X - .22, .6)
 U = 21.5 * X; real('tambor-0', U + D['tambor'], 1.1, 0, .19); q(golpe(42, 1.6), U + D['tambor'], .8); q(trueno(), U + D['rompe'], .7); q(cristal(.8), U + D['rompe'], .4); q(trueno(1.8), U + D['vs'], .8); q(golpe(40, 1.5), U + D['vs'], .9); real('laca-elige', U + D['elige'], .9, 0, .1)
 for d, c in (('dado1', 'cae1'), ('dado2', 'cae2')): real('choca-0', U + D[c], 1.6, 0, .08); q(golpe(60, .7, .4), U + D[c], .5); q(soplo(.55), U + D[d], .6)
@@ -99,8 +99,8 @@ for i, x in enumerate(on): u += (x - u) * (.22 if x > u else .07); gg[i] = u
 G = np.interp(np.arange(N), np.arange(len(gg)) * b, gg)[:, None]
 # la música deja sitio: se aparta en cada caída y calla justo antes del seis y de la cima
 hueco = np.ones(N); TT = np.arange(N) / R
-for c in [V0 + J0 + x for x in PA] + [V0 + CI + x for x in CC] + [V0 + 2 * X + x * B for x in (4.85, 8.3, 12, 15.7, 19.3, 27)]: z = TT - c; hueco *= 1 - .55 * np.where((z > -.02) & (z < .5), np.minimum(1, (z + .02) / .02) * np.exp(-np.maximum(0, z) * 6), 0)
-for a, c in ((J0 + 12.1 * B, J0 + 13 * B), (CI + 6.2 * B, CI + 7 * B)): hueco *= 1 - .93 * np.interp(TT, [V0 + a, V0 + a + .1, V0 + c - .015, V0 + c], [0, 1, 1, 0])
+for c in [V0 + J0 + x for x in (CAE1, CAE2)] + [V0 + CI + x for x in CC] + [V0 + 2 * X + x * B for x in (4.85, 8.3, 12, 15.7, 19.3, 27)]: z = TT - c; hueco *= 1 - .55 * np.where((z > -.02) & (z < .5), np.minimum(1, (z + .02) / .02) * np.exp(-np.maximum(0, z) * 6), 0)
+for a, c in ((CI + 6.2 * B, CI + 7 * B),): hueco *= 1 - .93 * np.interp(TT, [V0 + a, V0 + a + .1, V0 + c - .015, V0 + c], [0, 1, 1, 0])
 m *= hueco[:, None]
 def final(x):
     p = np.abs(x).max(1); L = np.minimum(1, .8 / np.maximum(p, 1e-6)); w = 96; mm = np.array([L[max(0, i - 240):i + 336].min() for i in range(0, N, w)]); mm = np.convolve(np.pad(mm, 4, 'edge'), np.ones(9) / 9, 'valid'); return np.clip(x * np.interp(np.arange(N), np.arange(len(mm)) * w, mm)[:, None], -.87, .87)
