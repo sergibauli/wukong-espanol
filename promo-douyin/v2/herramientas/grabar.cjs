@@ -2,7 +2,7 @@
 // Uso: NODE_PATH=$(npm root -g) node v2/herramientas/grabar.cjs [clip…]   → v2/capturas/<clip>/f_000.jpg
 // Necesita la web en http://127.0.0.1:5190 (VITE_SIN_CLERK=1). No gasta IA: se bloquea cualquier llamada.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const R = path.resolve(__dirname, '..'), CLIPS = require('./clips.cjs'), PASO = 1000 / 30;
+const R = path.resolve(__dirname, '..'), CLIPS = { ...require('./clips.cjs') }, PASO = 1000 / 30;
 const TAPAR = () => { // nada de «DELE», «IA» ni la barra de la clave en el vídeo
   const css = '.mf,[class*="MonoFlot"],[class*="mono-flot"]{display:none!important}*{cursor:none!important}'; const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
   const limpia = () => {
@@ -12,14 +12,18 @@ const TAPAR = () => { // nada de «DELE», «IA» ni la barra de la clave en el 
   };
   limpia(); new MutationObserver(limpia).observe(document.body, { subtree: true, childList: true, characterData: true });
 };
+const EX = require('./clips-examen.cjs'), { VOZ, D: EJ } = EX; delete EX.VOZ; delete EX.D; Object.assign(CLIPS, EX.conTapar(TAPAR));
 (async () => {
   const solo = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   for (const [nombre, k] of Object.entries(CLIPS)) {
     if (solo.length && !solo.includes(nombre)) continue;
     const t0 = Date.now(), [w, h] = k.tam || [820, 1180], ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: k.dpr || 2, hasTouch: true, permissions: ['microphone'] });
-    await ctx.route(/deepseek\.com|workers\.dev|clerk\.accounts/, (x) => x.abort());
-    if (!k.fuera) await ctx.addInitScript(() => { sessionStorage.setItem('dele_auth', 'true'); sessionStorage.setItem('dele_expiry', String(Date.now() + 36e6)); });
-    await ctx.addInitScript(() => { sessionStorage.setItem('mono-fab-pista', '1'); window.__animVistas = new WeakMap(); });
+    await ctx.route(/deepseek\.com|workers\.dev|clerk\.accounts/, (x) => x.abort()); let suelta = null;
+    // corrección de ejemplo: la contesta el propio navegador, nada sale a la red
+    if (k.ia) { const ya = new Promise((r) => (suelta = r)); await ctx.route(/api\.deepseek\.com\/chat/, async (r) => { await ya; await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(EJ[k.ia]) } }] }) }); }); await ctx.addInitScript(() => { try { localStorage.setItem('ai-espanol:api-ia', 'ejemplo-sin-valor'); } catch {} }); }
+    if (k.voz) await ctx.addInitScript(VOZ, EJ.dicho); if (k.audio) await ctx.addInitScript(CLIPS.auditivam.antes);
+    if (!k.fuera) await ctx.addInitScript(() => { try { sessionStorage.setItem('dele_auth', 'true'); sessionStorage.setItem('dele_expiry', String(Date.now() + 36e6)); } catch {} });
+    await ctx.addInitScript(() => { try { sessionStorage.setItem('mono-fab-pista', '1'); } catch {} window.__animVistas = new WeakMap(); });
     if (!k.vacio) await ctx.addInitScript({ path: path.join(R, '../herramientas/semilla-progreso.js') });
     if (k.antes) await ctx.addInitScript(k.antes);
     const p = await ctx.newPage(); p.on('pageerror', (e) => console.log(nombre, 'ERR', e.message.slice(0, 120)));
@@ -28,7 +32,7 @@ const TAPAR = () => { // nada de «DELE», «IA» ni la barra de la clave en el 
     const dir = path.join(R, 'capturas', nombre); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     for (let i = 1; ; i++) { try { await p.clock.pauseAt(new Date((await p.evaluate(() => Date.now())) + 1500 * i)); break; } catch (e) { if (i > 8) throw e; } } let n = 0;
     const avanza = (paso) => p.evaluate((dt) => { for (const a of document.getAnimations()) { try { let c = window.__animVistas.get(a); if (c === undefined) { c = a.effect && a.playState === 'running' ? Math.min(+a.currentTime || 0, a.effect.getComputedTiming().iterations === Infinity ? 1e9 : dt) : null; if (c === null) continue; a.pause(); } c += dt; const fin = a.effect.getComputedTiming().endTime; if (c >= fin) { a.finish(); window.__animVistas.delete(a); } else { a.currentTime = c; window.__animVistas.set(a, c); } } catch { } } for (const v of document.querySelectorAll('video')) if (v.dataset.va) { v.pause(); v.currentTime = Math.min(v.duration || 1e9, v.currentTime + dt / 1000); } }, paso);
-    const api = { p, async marcos(m, cada) { for (let i = 0; i < m; i++) {
+    const api = { p, suelta: () => suelta?.(), async marcos(m, cada) { for (let i = 0; i < m; i++) {
       if (cada) await cada(i / Math.max(1, m - 1), i);
       await p.clock.runFor(Math.round((n + 1) * PASO) - Math.round(n * PASO));
       await avanza(PASO);
