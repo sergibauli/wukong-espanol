@@ -175,3 +175,12 @@ Finales: `fcierre.sh` y `fjuegos.sh` del scratchpad se retoman solos donde queda
 ## Orden del dueño (28 dic): tráiler completo
 Al terminar juegos, pantallas y cierre se monta el tráiler completo sin esperar otro visto bueno. Sin respuesta sobre el arranque: se usa el mono nuevo. No incluye publicar.
 - Giro, pantallas y cierre, revisor nuevo (animación / gráficos / espectáculo): 5,8/5,5/6,2 · 6,8/7,3/7,6 · 7,3/7,7/7,7. Corregido después, sin volver a puntuar: destello que tapa el cambio de mono en 214-217 y 246-248 (`giro-remate.py`), aparatos que entran por los lados, mono por delante de los juegos, fuegos detrás de puente y pantallas, oro del precio (`oro-precio.py`, sobre los fotogramas 27-128 de `cierre3d`), espuma al caer el sobre, sin reflejo de nube, y borrado el «Al final» del clip `ordenador` (se leía «AI»). Sin tocar: el mono no gira de verdad; juegos amontonados al principio.
+
+## Revisión de la película v3 entera (28 dic; dos revisores nuevos; `promo-wukong-v3-alta.mp4`, 276,27 s)
+Medias animación / gráficos / espectáculo: 0-142,5 s 7,3/7,0/7,2 · Viaje 8,2/8,3/8,5 · resto desde 142,5 s 7,5/7,5/7,5. QR 211/211 en las dos copias; sin imágenes paradas.
+Mejores: duelo, rayo y victoria 8,8/8,6/9,0 · montaña 8,7/8,8/9,0 · dragón de fuego 8,6/8,6/9,0. Peores: diálogo 6,0/5,5/6,0 · cubo 40-41,9 6,3/6,3/6,0 · biombos 32,6-34,4 6,3/6,2/6,0 · memoria 246,2-253,4 6,8/6,8/6,6.
+Fallos comprobados en imagen (sin arreglar; espera al dueño):
+1. Imagen pixelada en lo que viene de la película antigua (234,8 · 253,4 · 259,8…): `promo-wukong-v2.mp4` ya iba a 1,4 Mb/s. Solo se arregla volviendo a renderizar esas escenas desde el origen.
+2. 103,5: resto de la escena «amor», unos 0,2 s. 3. 253,4: arco suelto 4-5 fotogramas. 4. 238,0: pregunta del gong, 4 fotogramas.
+5. 204,5: el cartel tapa al mono y al dado. 6. 170,5 el título queda encima del mono pequeño; 227,0 el cartel le roza los pies. 7. 223,9: 石龙 verde, parece jade. 8. 40,45: fila pequeña de iconos en una cara del cubo.
+Dichos por el revisor, sin comprobar: textos por debajo de y 1520 (52-60, 102,5-103,4, 137-141), ejercicios a 0,5 s (57-60), selector de bolas ilegible (195,8), pergamino que desaparece (227,4), «mal 不好» en la ficha (101,8), dado que cambia (215,6), caracteres 入 六 母 poco claros.
