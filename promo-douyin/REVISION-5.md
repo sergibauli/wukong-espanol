@@ -125,5 +125,9 @@ Siempre el del juego, con su dibujo, sus proporciones y su propia animación: si
 - Cierre, 2.ª prueba: sobre y precio A 6,3 / G 6,6; código y mono A 5,9 / G 5,5. Corregido en código: recorte del mono (`mono-recorta.py`), monedas detrás del 39, cifras sin giro, sobre sólido al hundirse, menos destellos, cámara que avanza y sube. 3.ª prueba en cálculo; la de juegos rehecha, también.
 - Juegos, 2.ª prueba: entrada A 7,0 / G 7,4; coche-fichas-ruleta-teatro 6,4 / 6,8; los 17 juntos 5,4 / 5,8. Corregido en código: sin destello repetido ni fundido crema (se sale cruzando el decorado del teatro), fichas que saltan del agua sin cruzar el título, máscaras con volumen que hablan por turno, ruleta que frena hasta el final con lengüeta, coche que sale entero de cuadro, los 17 en una gradería de cinco baldas que se enciende uno a uno, rótulos quietos. Comprobado: los 17 son los de `READY_GAMES` de la web; no hay dragón de jade (solo el dorado de la portada del pinball).
 
-### Duración de los juegos (propuesta, pendiente del dueño)
-Antes 112 fotogramas (4034-4146); ahora **281** (+169, tres compases: 5,625 s). Se inserta en 4034. Golpes, en segundos dentro del trozo: 1 cae 0,53 · 7 cae 0,77 · se abre 1,0 · derrape 2,41-3,2 · fichas 3,36-3,9 (una cada 0,06) · ruleta 4,1-5,04 (clic al parar) · telón 5,38 · «¡Hola!» 5,72 · «你好» 6,16 · decorado que se abre 6,63 · los 17 se encienden 6,8-7,6 · cartas 8,9.
+### Juegos, secuencia definitiva (cambio del dueño, 28 dic)
+El 17 cae y se abre → fichas gigantes por parejas (水/AGUA, 猫/GATO, 家/CASA), que cruzamos → se apilan de golpe → ruleta enorme que rodeamos → gradería de los 17 que sale del agua. Coche y teatro, solo como dos más del grupo. **281 fotogramas** (aprobado; +169 sobre los 112 de 4034-4146).
+Sonido, en segundos dentro del trozo: 1 cae 0,53 · 7 cae 0,77 · se abre 1,0 · parejas que salen del agua 1,94 / 2,41 / 2,88 · se apilan 3,52-4,12 (una cada 0,075) · 龙 cierra 4,28 (golpe grande) · se abren 4,69 · ruleta sale 4,75, clics cada vez más lentos, para en 6,63 con estallido · gradería sube 6,95 · se encienden 7,2-8,1 · cartas 8,9.
+
+### Encargo directo del dueño (28 dic)
+Un agente exigente puntúa cada sección; se busca lo más destacado y espectacular de cada una, exagerando animación y 3D; el juego estrella es el Viaje del Rey Mono. Con media de 9 se junta el vídeo completo. Libertad creativa total.
