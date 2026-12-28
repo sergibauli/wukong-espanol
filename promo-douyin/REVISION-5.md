@@ -98,3 +98,4 @@ Fotograma contado desde el inicio de cada trozo (30 por segundo).
   - Mono: `v2/herramientas/mono-vivo.py`. Capa de textos, código y fuegos: `v2/film/resto-cierre.js`.
 - **Entrada a los 17 juegos** (4034–4146): plano nuevo `cine3d.py juegos` (`v2/blender/juegos.py`): el 17 cae al agua, se abre como una puerta y los 17 juegos salen del río en gradas. Falta: capa de títulos, nota y render final.
 - Sin empezar: pinyin y temas, cajones, biombos, exámenes, todas las pantallas, cambios de toma del dragón, presentación y remates.
+- **Prueba del cierre para el dueño** (432×768, 343 fot.): `salida/tramos/pruebas/prueba-cierre-6735-7078.mp4`. El código sale de frente; se lee en todos los fotogramas mirados (uno de cada seis) desde el 132 del trozo. Las gotas azules son del fondo antiguo: en el cálculo final son de cristal. No se entrega el final hasta su visto bueno.
