@@ -34,11 +34,11 @@ def monta(cam, raiz, curva):
         m = M('po'); im = m.n('TexImage'); im.image = D.images.load(f'{raiz}/v2/arte/portadas/{n}.webp'); im.extension = 'CLIP'; em = m.n('Emission', {0: im.outputs[0], 1: 1.05}); mx = m.n('MixShader', {0: im.outputs[1], 1: m.n('BsdfTransparent').outputs[0], 2: em.outputs[0]}); m.n('OutputMaterial', {0: mx.outputs[0]})
         T = 2.0; p = malla([(-T/2, 0, 0), (T/2, 0, 0), (T/2, 0, T), (-T/2, 0, T)], [(0, 1, 2, 3)], m.m); uv = p.data.uv_layers.new().data; [setattr(uv[k], 'uv', q) for k, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; p.parent = g; p.location = (0, 0, .22)
         ld = luz('POINT', (0, -.9, 1.6), 1, '#ffd9a0', .3); ld.parent = g; ld.visible_glossy = False; JJ.append((g, p, ld, x, y, z, bo, par, uno, 1.16+.235*gr+abs(x)*.035))
-    ag = liso('#3f93a8', .03, Metallic=.55, Specular_IOR_Level=1., Emission_Color=srgb('#8fd4e4'), Emission_Strength=.17); _g = malla(*esfera(), ag); bm = _g.data; D.objects.remove(_g); GO = [enlaza(D.objects.new('g', bm)) for _ in range(400)]
+    ag = liso('#d8f4fa', .0, Transmission_Weight=1., IOR=1.33, Specular_IOR_Level=1., Emission_Color=srgb('#8fd4e4'), Emission_Strength=.06); _g = malla(*esfera(), ag); bm = _g.data; D.objects.remove(_g); GO = [enlaza(D.objects.new('g', bm)) for _ in range(400)]
     na, nr = 96, 70; RM = 8.; mo = next(q for q in D.materials if q.name.startswith('agua')); vs = [(RM*(j/nr)*math.cos(2*PI*i/na), RM*(j/nr)*math.sin(2*PI*i/na), 0) for j in range(1, nr+1) for i in range(na)]; on = malla(vs, [(j*na+i, j*na+(i+1) % na, (j+1)*na+(i+1) % na, (j+1)*na+i) for j in range(nr-1) for i in range(na)], mo); on.location = (0, YP, .015)
     k1 = luz('AREA', (-4, YP-7, 8), 900, '#ffe2b4', 3, (0, YP, 2.5)); k2 = luz('AREA', (4, YP-5, 2), 300, '#ffb06a', 2.4, (0, YP, 3.5)); k3 = luz('AREA', (0, YP+4, 8), 700, '#66c8ff', 3, (0, YP, 3)); k3.visible_glossy = False
     H1, H7, AB = .53, .77, 1.0  # cae el 1, cae el 7, se abre
-    K = [(-.1, .5, -17.2, 1.0, 0, -5, 6.6), (.45, .3, -15.0, 1.1, 0, -5, 3.7), (.95, -.2, -13.2, 1.2, 0, -5, 3.0), (1.3, 0, -9.0, 1.7, 0, 8, 3.2), (1.75, .1, -4.2, 3.4, 0, 9, 4.6), (2.3, -.8, -3.0, 4.8, 0, 9, 5.3), (2.85, -2.7, 2.2, 2.0, -2.2, 8, 2.3), (3.4, 2.5, 2.4, 2.1, 2.5, 8, 2.4), (3.95, 2.6, 4.6, 4.5, 1.6, 10, 4.8), (4.45, -2.3, 4.8, 4.7, -2.3, 10, 5.0), (4.95, -.6, 6.4, 7.2, 0, 12, 7.6), (5.65, 0, 7.8, 8.8, 0, 13.6, 9.2)]  # vista general y vuelo de cerca por las tres filas, hasta el de cartas
+    K = [(-.1, .5, -17.2, 1.0, 0, -5, 6.6), (.45, .3, -15.0, 1.1, 0, -5, 3.7), (.95, -.2, -13.2, 1.2, 0, -5, 3.0), (1.3, 0, -9.0, 1.7, 0, 8, 3.2), (1.75, .1, -4.2, 3.4, 0, 9, 4.6), (2.3, -.8, -3.0, 4.8, 0, 9, 5.3), (2.85, -2.7, 2.2, 2.0, -2.2, 8, 2.8), (3.4, 2.5, 2.4, 2.1, 2.5, 8, 2.9), (3.95, 2.6, 4.6, 4.5, 1.6, 10, 5.3), (4.45, -2.3, 4.8, 4.7, -2.3, 10, 5.5), (4.95, -.6, 6.4, 7.2, 0, 12, 7.6), (5.65, 0, 7.8, 8.8, 0, 13.6, 9.2)]  # vista general y vuelo de cerca por las tres filas, hasta el de cartas
     def anima(t):
         x, y, z, hx, hy, hz = curva(K, t); te = golpe(t, H1, .35)*.12+golpe(t, H7, .35)*.12; cam((x+te*math.sin(t*71), y, z+te*math.sin(t*57+1)), (hx, hy, hz+te*math.sin(t*66)), math.radians(7)*math.sin((t-1)*2.6)*tr(t, 1.1, 1.6)*(1-tr(t, 5.0, 5.4))); cam.c.lens = 20
         u_ = tr(t, H1-.05, 1.25); fr = -16+80*suave(u_)  # la feria se enciende con el golpe
@@ -56,13 +56,13 @@ def monta(cam, raiz, curva):
         for i, o in enumerate(GO):
             if i < 220: h = (H1, H7)[i % 2]; cx, cy, r0, f_, k0 = (-1.75, 1.55)[i % 2], YP, 1.0, 1., 1.
             else: j = i % 16; g_ = JJ[j]; h = g_[9]+.05; cx, cy, r0, f_, k0 = g_[3], g_[4], .8, .55, .8
-            u = t-h; an = i*2.39996; v = (.8+3.6*azar(i+1))*f_; vz = (4.0+8*azar(i+2))*f_; zz = vz*u-7.5*u*u; o.hide_render = not (0 < u and zz > -.05) or cy < y+.8; r_ = r0+v*u; o.location = (cx+math.cos(an)*r_, cy+math.sin(an)*r_*.7, zz); k = (.02+.08*azar(i+3)**3)*k0; o.scale = (k, k, k*(1+.5*abs(vz-15*u)/4))
+            u = t-h; an = i*2.39996; v = (.8+3.6*azar(i+1))*f_; vz = (4.0+8*azar(i+2))*f_; zz = vz*u-7.5*u*u; o.hide_render = not (0 < u and zz > -.05) or cy < y+.8; r_ = r0+v*u; o.location = (cx+math.cos(an)*r_, cy+math.sin(an)*r_*.7, zz); k = (.02+.08*azar(i+3)**3)*k0; o.scale = (k, k, k*(1+.22*abs(vz-15*u)/4))
         al = []
         for v in vs:
             r_ = math.hypot(v[0], v[1]); a_ = 0
             for h in (H1, H7):
                 u = t-h
                 if u > 0: fr_ = 5*u+1.; a_ += .24*math.exp(-1.2*u)*math.exp(-((r_-fr_)/1.4)**2)*math.sin((r_-fr_)*4.6)
-            al += [v[0], v[1], a_*tr(r_, 8, 6.5)]
+            al += [v[0], v[1], a_*tr(r_, 8, 6.5)-.12*tr(r_, 7.2, 8)]
         on.data.vertices.foreach_set('co', al); on.data.update()
     return anima

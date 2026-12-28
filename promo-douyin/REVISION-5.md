@@ -63,6 +63,33 @@ Media: A 8,2 · G 8,3.
 - Quitar 211,4-212,1 (fin de parejas, casi quieto).
 - No repetir «suegro»: ya sale en las carpas.
 
+## Golpes de sonido de los trozos nuevos
+
+Fotograma contado desde el inicio de cada trozo (30 por segundo).
+
+| Trozo | Fotograma | Qué pasa | Sonido |
+|---|---|---|---|
+| Cierre | 18 | el sobre cae al agua | golpe grave y salpicadura |
+| Cierre | 23–30 | se abre la solapa | papel y soplo de luz |
+| Cierre | 30, 33, 36 | salen ¥, 3 y 9 | tres golpes de metal, cada uno más agudo |
+| Cierre | 49 en adelante | llueven monedas (cada 4–5 fotogramas) | tintineo |
+| Cierre | 128 | sale el código; quieto desde el 140 | destello y campana |
+| Cierre | 137–147 | sube el Rey Mono en su nube | soplo y toque blando |
+| Cierre | 226 y 296 | brillo del marco y fuegos | campanilla y trueno lejano |
+| Juegos | 16 | cae el 1 | golpe grave y agua |
+| Juegos | 23 | cae el 7 | golpe más fuerte |
+| Juegos | 30 | el 17 se abre como una puerta | puerta pesada y soplo |
+| Juegos | 35–57 | los juegos salen del agua por filas | burbujas y cuatro toques que suben |
+| Juegos | 70–148 | vuelo por las tres filas | soplo de aire en cada giro (85, 118, 133) |
+| Juegos | 149–167 | las cartas vienen a cámara | soplo que crece hasta el corte |
+
+## Duraciones
+
+| Trozo | Sustituye | Antes | Ahora | Nota para el montaje |
+|---|---|---|---|---|
+| Cierre | 6735–7078 | 343 | 343 | igual |
+| Juegos | 4034–4146 | 112 | 168 | un compás más (56,25 fotogramas, redondeado a 56): todo lo que sigue al 4146 se retrasa 56 |
+
 ## Estado (para poder seguir si se corta)
 
 - **Cierre** (6735–7078): primera prueba puntuada por un revisor aparte: sobre y precio 7,4/7,6; código y final 6,2/6,3. Corregido después: recorte del mono sin halos, chispas detrás del código, gotas de cristal, cifras con luz de frente, conjunto más arriba, empuje final de cámara. Falta: fondo final de Blender, nueva nota y montaje.
