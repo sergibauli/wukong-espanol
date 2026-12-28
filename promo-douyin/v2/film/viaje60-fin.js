@@ -1,7 +1,7 @@
 // Segunda mitad del Viaje: el dragón de hielo, el duelo, las casillas y la cima. Sigue el reloj de viaje60.js.
 import { ESCENAS as DUELO } from "./viaje60-duelo.js"; import * as M from "./motor.js"; import * as F from "./efectos.js"; import { golpe } from "./efectos-uno.js"; import { lienzo, onda, prisa, rayo, esquirlas, pieza, hoja, aire, grito, regla, nota, temblor, calma, luces, pon, fijo, curva, cuadro, V, X, B } from "./viaje60.js";
 const { THREE, texto, dado, baston, tr, sal, ent, io, reb, lim, mez, azar, NT } = M;
-const HIELO = ["#e8f8ff", "#5aa8ff", "#0a1a4a"], I1 = 21 * X, I2 = I1 + 1.5 * X, I3 = I2 + 13 * X, I4 = I3 + 3 * X, I5 = I4 + 5 * X - B; // el último pulso es la entrada del gong
+const HIELO = ["#e8f8ff", "#5aa8ff", "#0a1a4a"], I1 = 19.5 * X, I2 = I1 + 1.5 * X, I3 = I2 + 13 * X, I4 = I3 + 3 * X, I5 = I4 + 5 * X - B; // el último pulso es la entrada del gong
 
 // ═════════ 7 · la tirada del rival: el dragón de hielo ═════════
 const hielo = { id: "vj-hielo", ini: I1, fin: I2, mundo: "nubes", clips: [["vj-hielo", 320]],

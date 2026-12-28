@@ -66,7 +66,7 @@ const menu = { id: "vj-menu", ini: 0, fin: 2 * X, mundo: "nubes", clips: [["vj-e
 // ═════════ 2 · la torre entera: panorámica de la base a la cima por los cuatro mundos, y en picado hasta el mono (herramientas/coreo-torre.js) ═════════
 const GN = 451, MUN = [["花果山", 4.75, 7.9, "oro", null, "#ffd98a"], ["水帘洞", 8.2, 11.6, "jade", "#04382a", "#8fffd8"], ["火焰山", 11.9, 15.3, "rojo", "#5a0a04", "#ff9a4a"], ["天宫", 15.6, 18.9, "blanco", "#3a1290", "#d8b0ff"]];
 const torre = { id: "vj-torre", ini: 2 * X, fin: 10 * X, mundo: "nubes", clips: [["vj-panorama", GN]], paso: { dur: 0.3, modo: 0, c: [0.5, 0.55], fn: (p) => ent(p) * 1.3, extra: (p) => ({ zoom: p * (1 - p) * 0.6 }) },
-  monta(E) { luces(E); E.L = lienzo(E); E.a = grito(E, "60级台阶", { alto: 2.2, y: 5.6, desde: 1.1 }); E.a2 = nota(E, "*四大世界*，一路闯到顶", { alto: 0.56 }); E.m = MUN.map(([z, , , e, c]) => grito(E, z, { alto: 2.6, y: 5.6, estilo: e, ...(c ? { cuerpo: c } : {}) })); E.d = grito(E, "登顶！", { alto: 2.9, y: 5.6, estilo: "oro" }); E.gana = grito(E, "谁先登顶，谁就赢！", { alto: 1.55, y: 6.15 }); E.go = grito(E, "出发！", { alto: 2.1, y: 5.85, estilo: "rojo", cuerpo: "#5a0a04" });
+  monta(E) { luces(E); E.L = lienzo(E); E.a = grito(E, "60级台阶", { alto: 2.2, y: 5.6, desde: 1.1 }); E.a2 = nota(E, "*四大世界*，一路闯到顶", { alto: 0.56 }); E.m = MUN.map(([z, , , e, c]) => grito(E, z, { alto: 2.6, y: 5.6, desde: 1.12, estilo: e, ...(c ? { cuerpo: c } : {}) })); E.d = grito(E, "登顶！", { alto: 2.9, y: 5.6, estilo: "oro" }); E.gana = grito(E, "谁先登顶，谁就赢！", { alto: 1.55, y: 6.15 }); E.go = grito(E, "出发！", { alto: 2.1, y: 5.85, estilo: "rojo", cuerpo: "#5a0a04" });
     E.nu = nubes(12, { luz: "#fffaf4", sombra: "#c3b4e6" }); fijo(E, E.nu); E.nu.children.forEach((o) => (o.renderOrder = 150)); E.pe = aire(E, "petalo", 110, { color: "#ff9cc4", vel: 3.2 }); E.br = aire(E, "brasa", 160, { color: "#ff9a4a", vel: 4 }); E.ni = aire(E, "chispa", 160, { color: "#e8d8ff", vel: 2.6 }); E.pr = prisa(E); E.on = [0, 1, 2].map(() => onda(E, "#ffe9b0")); E.or = esquirlas(E, "oro", 90, 6); E.or2 = esquirlas(E, "oro", 26, 9); },
   marcos: (t) => [lim(t * 30, 0, GN - 1)],
   pinta(E, t) { const v = E.v, b = t / B; calma(v); v.glow = 0.42; E.L.cam(1.02 + 0.05 * Math.max(...MUN.map(([, a]) => golpe(b, a + 0.35, 0.8))), 0.5, 0.5, 0); const ras = Math.max(...[[3.4, 4.6], [7, 8.4], [10.7, 12.1], [14.4, 15.8], [21.3, 22.6], [26.2, 28.2]].map(([a, c]) => Math.sin(Math.PI * tr(b, a, c)))); E.L.u.vy.value = 0.011 * ras * (b > 20 ? -0.6 : 1); E.L.u.te.value = 0.6;
@@ -98,12 +98,12 @@ const tirada = { id: "vj-dado", ini: 12 * X, fin: 15 * X, mundo: "nubes", clips:
 
 // ═════════ 5 · seis pasos y la nube: una sola toma en la montaña del juego (herramientas/coreo-pasos.js) ═════════
 // la toma sale entera del juego (coreo-juego.js): sus pasos, su salto al llegar y su vuelo en nube, a 30 fotogramas por segundo; aquí solo se le pone luz y dos rótulos
-const PASEA = { cae: 3.01, conjura: 3.32, vuela: 3.87, posa: 8.77, cae2: 9.49 }, GP = 338;
-const saltos = { id: "vj-saltos", ini: 15 * X, fin: 21 * X, mundo: "nubes", clips: [["vj-pasos", GP]],
+const PASEA = { cae: 3.01, conjura: 3.0, vuela: 3.66, posa: 6.66, cae2: 7.18 }, GP = 253;
+const saltos = { id: "vj-saltos", ini: 15 * X, fin: 19.5 * X, mundo: "nubes", clips: [["vj-pasos", GP]],
   monta(E) { luces(E); E.L = lienzo(E); E.r = nota(E, "掷出几点，*就走几步*", { alto: 0.56 }); E.on = onda(E, "#ffe9b0"); E.or = esquirlas(E, "oro", 16, 5); E.pr = prisa(E); E.t = grito(E, "筋斗云！", { alto: 2.4, y: 5.55 }); E.so = nota(E, "踩中祥云，*直接飞*到下一朵！", { alto: 0.52 }); },
   marcos: (t) => [lim(t * 30, 0, GP - 1)],
   pinta(E, t) { const v = E.v, P = PASEA; calma(v); v.glow = 0.34; v.rayos = 0.10 + 0.22 * tr(t, P.vuela, P.vuela + 0.8) * (1 - tr(t, P.posa - 0.8, P.posa)); E.L.cam(1.0, 0.5, 0.5, 0); E.L.u.te.value = 0.3; v.zoom += golpe(t, P.cae, 0.3) * 0.03 + golpe(t, P.cae2, 0.3) * 0.03;
-    E.r.vive(t, 0.15, P.conjura - 0.1, -5.0); E.on.pulsa(t, P.vuela, 0, -1.9, 15, 0.6, 0.3); E.or.pon(t - P.cae2, 0, -3.4, -3.5, 7.5, 1.2, 0.9); E.t.vive(t, P.vuela + 1.55, P.vuela + 4.0, "abre", "vuela"); E.so.vive(t, P.vuela + 0.5, P.posa - 0.1, -5.0); E.pr.pinta(t, tr(t, P.vuela + 0.2, P.vuela + 0.8) * (1 - tr(t, P.posa - 1.2, P.posa - 0.4)) * 0.16); } };
+    E.r.vive(t, 0.15, P.conjura - 0.1, -5.0); E.on.pulsa(t, P.vuela, 0, -1.9, 15, 0.6, 0.3); E.or.pon(t - P.cae2, 0, -3.4, -3.5, 7.5, 1.2, 0.9); E.t.vive(t, P.vuela + 1.15, P.posa + 0.15, "abre", "vuela"); E.so.vive(t, P.vuela + 0.3, P.posa - 0.1, -5.0); E.pr.pinta(t, tr(t, P.vuela + 0.2, P.vuela + 0.8) * (1 - tr(t, P.posa - 0.8, P.posa - 0.2)) * 0.16); } };
 
 export const ESCENAS = [menu, torre, pregunta, tirada, saltos];
 export { lienzo, onda, prisa, rayo, esquirlas, pieza, hoja, aire, grito, regla, nota, temblor, toque, calma, luces, pon, fijo, curva, cuadro, V };
