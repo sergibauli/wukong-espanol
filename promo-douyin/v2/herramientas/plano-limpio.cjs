@@ -1,7 +1,8 @@
 // Fotogramas sin títulos de una escena ya hecha, para los cortos: node plano-limpio.cjs PAGINA CARPETA T0 T1 [N] [ritmo] [escala=1] [esp=.jpg]
+//   con CURVA='[[fotograma,segundo],…]' el tiempo sigue esa curva (cámara lenta y aceleraciones) y se ignoran T0 T1 y ritmo
 //   PAGINA = index.html | viaje.html?lista=…   ·  de T0 a T1 (reloj de esa página) en N fotogramas; ritmo 1 = igual, <1 frena al final, >1 acelera
-const { chromium } = require('playwright'), fs = require('fs');
+const { chromium } = require('playwright'), fs = require('fs'), CV = process.env.CURVA && JSON.parse(process.env.CURVA), cv = (i) => { let k = 1; while (k < CV.length - 1 && i > CV[k][0]) k++; const [a, x] = CV[k - 1], [b, y] = CV[k]; return x + (y - x) * Math.min(1, (i - a) / (b - a)); };
 (async () => { let [, , P, D, a, b, n, r = 1, e = 1] = process.argv; a = +a; b = +b; n = +n || Math.round((b - a) * 30); fs.mkdirSync(D, { recursive: true }); const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await nav.newPage({ viewport: { width: Math.round(1080 * e), height: Math.round(1920 * e) } });
   p.on('pageerror', (x) => console.log('ERR', D, x.message)); p.on('console', (m) => /sin fotograma/.test(m.text()) && console.log(D, m.text().slice(0, 120))); await p.goto(`http://127.0.0.1:8765/promo-douyin/v2/film/${P}${P.includes('?') ? '&' : '?'}limpio=1&escala=${e}`); await p.waitForFunction(() => window.LISTO, null, { timeout: 60000 });
-  for (let i = 0; i < n; i++) { const f = `${D}/f_${String(i).padStart(3, '0')}.jpg`; if (fs.existsSync(f)) continue; await p.evaluate((t) => window.pintar(t), a + (b - a) * Math.pow(i / Math.max(1, n - 1), +r)); await p.screenshot({ path: f, type: 'jpeg', quality: 95 }); }
+  for (let i = 0; i < n; i++) { const f = `${D}/f_${String(i).padStart(3, '0')}.jpg`; if (fs.existsSync(f)) continue; await p.evaluate((t) => window.pintar(t), CV ? cv(i) : a + (b - a) * Math.pow(i / Math.max(1, n - 1), +r)); await p.screenshot({ path: f, type: 'jpeg', quality: 95 }); }
   await nav.close(); console.log('listo', D, n); })();

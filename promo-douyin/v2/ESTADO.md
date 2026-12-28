@@ -121,8 +121,12 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 ## Cortos por temas (28 dic)
 - Final común de todos los cortos: `salida/tramos/corto-final-qr.mp4` (4 s, 120 fotogramas, sin sonido, sin precio ni dirección web; código leído del fotograma 8 al último y quieto desde 0,5 s). Fuente: `film/corto-final.js` + `herramientas/corto-canal.py` + `herramientas/mono-vivo.py`. Golpes: entrada 0 · clavado 0,45 · mono 0,62 · brillos 1,5 y 3,0. Se empalma con un corte seco: empieza con su propio destello.
 
-### Corto general (41,5 s) · segunda prueba (minipresentación), pendiente de visto bueno
+### Corto general (49,94 s) · tercera prueba, pendiente de visto bueno
+- Escenas en compases: pregunta 0-2, título 2-3,5, torre 3,5-6 (sin texto), puente y vuelo 6-8,25, duelo 8,25-11,75, juegos -15, 发音 -16,25, 词典 -18,25, 模拟考试 -21,25, cierre -24,5 y 4 s de código.
+- Torre: `vj-panorama` (coreo-torre). Puente: `cg-cinep` (vídeo del juego) con el mono puesto encima desde sus láminas (`arte/viaje/mono-*.webp`). Vuelo: `cg-vuelo` (grabación, cámara más cerca). Duelo: `cg-bat` (capas grabadas del duelo real, `CURVA` frena el tiempo). `dragon-oro.webp` reteñido.
+- `audio/corto-general.py SALIDA CARPETA` escribe además `musica.wav` y `efectos.wav` (suman la mezcla). La voz se mezcla fuera.
+
 - `film/corto-general.js`: gancho, presentación con el nombre, seis secciones con el mismo rótulo e índice de cuentas, mosaico y cierre. `film/corto-examen.js` (plano reutilizable de exámenes, `sinTexto` quita sus rótulos), `audio/corto-general.py` (música y efectos propios), `herramientas/corto-general.sh` (planos, sonido, pinta, monta).
-- Puente y vuelo de arcoíris: grabación del juego (`LISTA=puente:5:6 viaje60.cjs casillas`, enlazada como `capturas/cg-puente`, 181 fotogramas). Piezas nuevas: `arte/resto/dragon-oro.webp` (cabeza de dragón del juego teñida de oro) y `carta-abuelo.png` (recorte de la grabación).
+- Piezas nuevas: `arte/resto/dragon-oro.webp` (cabeza de dragón del juego teñida de oro) y `carta-abuelo.png` (recorte de la grabación).
 - Los planos salen sin rótulos con `?limpio=1` (`herramientas/plano-limpio.cjs`) a `capturas/cg-*`; el farol y el texto, con `grabar.cjs ex-gira ex-texto`.
 - Prueba a 720×1280 calculada; la grande (1080×1920) espera el visto bueno.

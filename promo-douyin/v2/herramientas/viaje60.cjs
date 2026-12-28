@@ -1,5 +1,5 @@
 // Graba el Viaje del Rey Mono de 60 pasos (web actual) a 1080×1920 y 30 fps, con el reloj parado: una partida de verdad.
-// Uso: NODE_PATH=$(npm root -g) node viaje60.cjs TROZO SALIDA   · trozos: entrada, torre (la bajada sin marcadores), turno, hielo, duelo, casillas, mundos, cima, pasos, panorama
+// Uso: NODE_PATH=$(npm root -g) node viaje60.cjs TROZO SALIDA   · trozos: entrada, torre (la bajada sin marcadores), turno, hielo, duelo, casillas, mundos, vuelo, cima, pasos, panorama
 // La web, en http://127.0.0.1:5191 (VITE_SIN_CLERK=1). Solo se eligen los dados, las preguntas y las casillas de salida; no se añade nada al juego.
 const { chromium } = require('playwright'), fs = require('fs'), PASO = 1000 / 30, [, , TROZO, SAL] = process.argv, E = process.env, CADA = +E.CADA || 1, ESC = +E.ESC || 2;
 (async () => {
@@ -65,6 +65,11 @@ const { chromium } = require('playwright'), fs = require('fs'), PASO = 1000 / 30
     if (TROZO === 'pasos' || TROZO === 'panorama' || TROZO === 'juego') { // los seis saltos de cine en la montaña del juego. Antes: copiar coreo-pasos.js y film/muneco.js como _coreo.js y _muneco.js junto a montana.js en la copia de trabajo
       await empezar(`async ({ s, e, pintar }) => { s.jugadores[0].pos = ${TROZO === 'panorama' ? 0 : 7}; s.jugadores[1].pos = 40; e.ponerFichas(s.jugadores); e.seguir(0, 0.6); pintar(); window.LISTO_P = true; await new Promise(() => {}); }`); await hasta(() => window.LISTO_P, 300); await p.addStyleTag({ content: '.vj-aviso,.vj-sello,.vj-voz,.vj-q,.vj-dado,.vj-paso{opacity:0!important}' }); await rueda(40);
       await mira(async (q) => { const M = await import(`/src/pages/juegos/viaje/${q}.js`); window.HECHO = false; window.FALLA = ''; window.CO = M.pasos || M.torre || M.juego; window.TOMA = (x) => console.log('TOMA', x); }, { pasos: '_coreo', panorama: '_torre', juego: '_juego' }[TROZO]); await mira(() => { window.CO(window.M).catch((e) => { window.FALLA = String(e.stack); window.HECHO = true; }); }); await p.waitForTimeout(4000); await oculto(false); marca('empieza'); await hasta(() => window.HECHO, +E.MAXF || 420); marca('hecho ' + (await mira(() => window.FALLA)));
+    }
+    if (TROZO === 'vuelo') { // el puente de la 6 a la 12: el vuelo del propio juego (e.volar con arco) y su salto de alegría, con la cámara del juego más cerca (CERCA=0.55)
+      await empezar(`async (k) => { window.K = k; window.LISTO_K = true; await new Promise(() => {}); }`); await hasta(() => window.LISTO_K, 300); await p.addStyleTag({ content: '.vj-aviso,.vj-sello,.vj-voz,.vj-q,.vj-dado,.vj-paso{opacity:0!important}' });
+      await mira((z) => { const { s, e, pintar } = window.K; s.jugadores[0].pos = 6; s.jugadores[1].pos = 40; s.mundo = 9; e.ponerFichas(s.jugadores); e.cortar(); e.seguir(0, 0.6); const o = Object.getPrototypeOf(e).ponerCamara; e.ponerCamara = function () { const c = this.cam, p = this.fichas[0].g.position; this.cam = { ...c, tf: Math.atan2(-p.z, p.x), r: Math.hypot(p.x, p.z), y: p.y + 1.15, d: c.d * z, ox: 0, oy: 40 }; o.call(this); this.cam = c; }; pintar(); }, +E.CERCA || 0.55);
+      await rueda(40); await oculto(false); await rueda(4); marca('vuela'); await mira(() => { const { e } = window.K; window.HECHO = false; e.volar(0, 12, { arco: true }).then(() => { window.HECHO = true; e.gesto(0, 'salta', true); }); }); await hasta(() => window.HECHO, 120); marca('aterriza'); await rueda(26);
     }
     if (TROZO === 'cima') { // del 54, un 6
       await p.addStyleTag({ content: '.vj-paso{display:none!important}' + (E.MESA ? '.vj-cine,.vj-cine *{visibility:hidden!important}' : '') }); // sin el número de cada paso; con MESA=n, n fotogramas de la fiesta en el tablero en lugar de la cinemática de los dragones
