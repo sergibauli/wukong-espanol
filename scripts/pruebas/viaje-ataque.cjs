@@ -1,7 +1,7 @@
 // Graba un duelo del Viaje fotograma a fotograma, con el tiempo parado entre foto y foto: así se ve el ritmo real aunque aquí no haya tarjeta gráfica.
 // node scripts/pruebas/viaje-ataque.cjs ANCHO ALTO NOMBRE [quieto|sinwebgl|lento]
 // Variables: P (puerto de vite sin login), QUIENES='jade,oro' (quien reta y su rival), RONDAS='5,2,ataque,ataque;…' (dado y bola de cada uno, y lo que saca al repetir tras el abanico, ronda a ronda; lo que falte es «5,2,ataque,ataque»), VIDA='3,3',
-// GRABA='0,2' (tandas que se graban; «todo», entero desde la primera tirada), FPS (30), DPR (1), SAL (carpeta: SAL/NOMBRE/f0001.jpg, SAL/NOMBRE.mp4 y SAL/NOMBRE.txt con la fase de cada fotograma), CALLA=1 (sonido apagado). Apunta también cada sonido con su instante (NOMBRE.txt, líneas «son»).
+// GRABA='0,2' (tandas que se graban; «todo», entero desde la primera tirada), FPS (30; con menos de 30 el ataque pasa a su versión ligera), DPR (1), SAL (carpeta: SAL/NOMBRE/f0001.jpg, SAL/NOMBRE.mp4 y SAL/NOMBRE.txt con la fase de cada fotograma), CALLA=1 (sonido apagado). Apunta también cada sonido con su instante (NOMBRE.txt, líneas «son»).
 const { chromium } = require("playwright"), fs = require("fs"), { execFileSync } = require("child_process");
 const E = process.env, [, , W, H, N, X = ""] = process.argv, DIR = `${E.SAL || require("os").tmpdir()}/${N}`, FPS = +E.FPS || 30;
 const HEROE = (E.QUIENES || "jade,oro").split(","), RON = (E.RONDAS || "").split(";").filter(Boolean).map((r) => r.split(",")), VIDA = `[${E.VIDA || "3,3"}]`, GRABA = E.GRABA === "todo" ? null : new Set((E.GRABA || "0").split(","));
@@ -22,7 +22,7 @@ const HEROE = (E.QUIENES || "jade,oro").split(","), RON = (E.RONDAS || "").split
       if (!libre) for (const a of document.getAnimations()) { if (!vistas.has(a)) { vistas.add(a); a.pause(); } else if (a.playState === "paused") { const fin = a.effect?.getComputedTiming().endTime ?? Infinity, v = (+a.currentTime || 0) + dt; if (v >= fin) a.finish(); else a.currentTime = v; } }
     };
     const solo = () => { if (libre) { const n = now0(); da(Math.min(60, n - real)); real = n; } raf0(solo); }; raf0(solo);
-    window.parar = () => { libre = false; }; window.paso = async (dt) => { if (window.M) M.mediaCorta = window.LENTO ? 60 : 16; da(dt); await new Promise((o) => { const m = new MessageChannel(); m.port1.onmessage = o; m.port2.postMessage(0); }); };
+    window.parar = () => { libre = false; }; window.paso = async (dt) => { if (window.M) { M.mediaCorta = window.LENTO ? 60 : 16; if (!window.LENTO) M.ahorro = 0; } da(dt); await new Promise((o) => { const m = new MessageChannel(); m.port1.onmessage = o; m.port2.postMessage(0); }); };
     window.reloj = () => T;
   }, [RON, HEROE, !!E.CALLA]);
   if (X === "lento") await p.addInitScript(() => { window.LENTO = true; Object.defineProperty(navigator, "deviceMemory", { value: 2 }); Object.defineProperty(navigator, "hardwareConcurrency", { value: 4 }); });
