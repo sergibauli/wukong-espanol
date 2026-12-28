@@ -3,7 +3,7 @@
 import * as M from "./motor.js"; import { mira, V3, fuego, halo, trozos, chispas, rayo3d, aro, rey } from "./arena.js"; import { cumulos, banco } from "./nubes3d.js";
 const { THREE, R, cam, DIST, lim, mez, azar, tr, sal, ent } = M;
 export const s2 = (x) => x * x * (3 - 2 * x);
-const RAIZ = "/promo-douyin/v2/capturas/", CAJAS = { fondo: [0, 0, 540, 960], rival: [190, 60, 350, 480], mono: [0, 420, 400, 420], poder: [90, 0, 450, 640], bola: [0, 0, 540, 960], marca: [0, 0, 540, 960] };
+const RAIZ = "/promo-douyin/v2/capturas/", CAJAS = { fondo: [0, 0, 540, 960], rival: [200, 60, 410, 480], mono: [-70, 420, 470, 510], poder: [130, 0, 480, 640], bola: [0, 0, 540, 960], marca: [0, 0, 540, 960] };
 /** Punto de la pantalla del juego (540 × 960) llevado a la profundidad z, de modo que desde el centro se vea en su sitio. */
 export const sitio = (x, y, z = 0) => { const k = (DIST - z) / DIST; return V3(((x - 270) / 50) * k, ((480 - y) / 50) * k, z); };
 /** Una capa de la grabación. `pon(i)` trae el fotograma i. */

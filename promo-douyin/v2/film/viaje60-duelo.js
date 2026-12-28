@@ -5,7 +5,7 @@ import { lienzo, prisa, aire, grito, regla, nota, temblor, calma, luces, curva, 
 const { THREE, tr, lim, mez, cam, azar, sal, ent, dado } = M, s2 = (x) => x * x * (3 - 2 * x), L3 = (a, b, k, o = V3()) => o.copy(a).lerp(b, k), mas = (p, x, y, z) => V3(p.x + x, p.y + y, p.z + z);
 // tiempos en pulsos desde que empieza el duelo
 export const DU = { tambor: 1, rompe: 3, cae1: 7, cae2: 8.25, salta: 11.25, vs: 12.25, elige: 15.25, dados: 17.75, choca: 19.25, posa: 20.35, fuego: 22.25, tira1: 24.6, da1: 26, hielo: 28.25, tira2: 30.6, da2: 32, palo: 34, baja: 36.4, da3: 37, rayo: 39, da4: 41, hunde: 43.3, gana: 44.5, pisa: 45.9, fin: 52 };
-const q0 = V3(), D = DU, INI = 21.5 * X;
+const q0 = V3(), D = DU, INI = 22.5 * X;
 
 // luchador: el personaje del juego en la arena, siempre de cara a la cámara (sin giros en el eje vertical); los giros son volteretas en el plano
 async function luchador(E, tipo, alto) { const f = figura(E, tipo, alto); await f.listo; const q = V3();
