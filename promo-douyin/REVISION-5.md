@@ -58,8 +58,9 @@ Media: A 8,2 · G 8,3.
 ## Entregas
 | Parte | Fichero (`salida/tramos/`) | Fotogramas | Antes A/G | Después A/G |
 |---|---|---|---|---|
-| Cierre | `v3-cierre-6735-7078.mp4` (22,5 MB; código leído en los 211 fotogramas 132-342; ninguno casi repetido) | 343 (6735-7077) | sobre 6,3 / 6,2 | 7,0 / 7,4 en la 5.ª prueba, antes de los últimos arreglos |
+| Cierre | `v3-cierre-6735-7078.mp4` (23,2 MB; principio rehecho, sigue a las pantallas sin corte: montar JUNTOS; código leído en los 211 fotogramas 132-342; ninguno casi repetido) | 343 (6735-7077) | sobre 6,3 / 6,2 | 7,0 / 7,4 en la 5.ª prueba, antes de los últimos arreglos |
 | Giro del mono | `v3-giro-212-248.mp4` (mono del juego acabando el giro del bastón; el salto de tamaño del 224 al 225 pasa a acercamiento suave) | **37** (212-248; el mono sigue a la vista en la tableta hasta el 248) | — | sin puntuar |
+| Todas las pantallas | `v3-pantallas-6593-6734.mp4` (29,8 MB; ninguno casi repetido) | 142 (6593-6734) | — | sin puntuar |
 
 ## Propuestas para el montaje (sin aplicar)
 - Quitar 211,4-212,1 (fin de parejas, casi quieto).
@@ -73,6 +74,12 @@ Fotograma contado desde el inicio de cada trozo (30 por segundo).
 
 | Trozo | Fotograma | Qué pasa | Sonido |
 |---|---|---|---|
+| Pantallas | 2 | entra el mono con los juegos girando | soplo |
+| Pantallas | 31-44 | los juegos entran en el móvil | ráfaga de toques cortos |
+| Pantallas | 44 | móvil asentado | golpe suave |
+| Pantallas | 73 | pasa a tableta | golpe medio |
+| Pantallas | 101 | se abre el ordenador | golpe grande |
+| Pantallas | 115 | los tres juntos | acorde |
 | Cierre | 18 | el sobre cae al agua | golpe grave y salpicadura |
 | Cierre | 23–30 | se abre la solapa | papel y soplo |
 | Cierre | 30, 33, 36 | salen ¥, 3 y 9 | tres golpes de metal, cada uno más agudo |
