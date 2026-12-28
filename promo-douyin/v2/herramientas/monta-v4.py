@@ -15,7 +15,7 @@ for n, d, _ in REM: ini[n] = round(k * F); k += {'avance': 56 / F, 'juegos': 1.2
 R = lambda n: ('c', 'rem', ini[n], dict((a, b) for a, b, _ in REM)[n], n)
 G = lambda a, b: ('c', 'gui', a, b - a, 'guion')
 # ('c', carpeta, fotograma, cuántos, nombre) = render de render.cjs · ('f', patrón, cuántos) = tramo suelto
-EDL = [G(0, 212), ('f', 'v3-giro-*', 37), G(249, 1869), R('dialogo'), G(2012, 3204), R('dicc'), ('c', 'ex', 3347, 508, 'exámenes'), ('c', 'tv', 3855, 179, 'cine'), ('f', 'v3-juegos-*', 281), G(4146, 4304), R('ruleta'), G(4387, 4641),
+EDL = [G(0, 212), ('f', 'v4-giro-*', 37), G(249, 1869), R('dialogo'), G(2012, 3204), R('dicc'), ('c', 'ex', 3347, 508, 'exámenes'), ('c', 'tv', 3855, 179, 'cine'), ('f', 'v3-juegos-*', 281), G(4146, 4304), R('ruleta'), G(4387, 4641),
        ('c', 'viaje-a', 0, VA, 'viaje, hasta el duelo'), ('c', 'viaje-b', VA, VIAJE - VA, 'viaje, duelo y cima'), ('f', 'v4-gong*', 127), ('f', 'v4-sopa*', 242), ('f', 'v4-parejas*', 220), ('c', 'kart', 6396, 63, 'karts'), ('f', 'v4-mundos*', 134), ('f', 'v3-pantallas-*', 142), ('f', 'v3-cierre-*', 343)]
 dura = lambda e: e[3] if e[0] == 'c' else e[2]
 def trozos():
