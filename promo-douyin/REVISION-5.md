@@ -118,3 +118,8 @@ Hoja con todas las caras: `salida/tramos/pruebas/caras-mono.jpg` (el número es 
 | 6615-6660 | Remate de juegos y pantallas | Sí |
 | 6885-7078 | Cierre | Sí. El cierre nuevo usa ese mismo diseño (`v2/capturas/mono-vivo`) |
 
+### Reglas del dueño para el mono (28 dic)
+Siempre el del juego, con su dibujo, sus proporciones y su propia animación: sin inflar la cabeza («parece un globo»), sin deformarlo ni girarlo como una lámina. En el arranque (0-245), si la versión con el mono del juego queda peor que la actual, se enseñan las dos y decide el dueño. En cine, parejas y karts: encuadres reales sin mono, sin pintar encima.
+
+## Notas del revisor independiente (28 dic)
+- Cierre, 2.ª prueba: sobre y precio A 6,3 / G 6,6; código y mono A 5,9 / G 5,5. Corregido en código: recorte del mono (`mono-recorta.py`), monedas detrás del 39, cifras sin giro, sobre sólido al hundirse, menos destellos, cámara que avanza y sube. 3.ª prueba en cálculo; la de juegos rehecha, también.
