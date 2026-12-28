@@ -46,6 +46,9 @@ q(sube(1.25, 90, 1700), 69, .9); real('grune', 69.4, 1.); real('oro-golpe', 71, 
 q(golpe(40, 1.6, .8), 78.1, 1.2); q(campana((1046, 1318, 1568, 2093, 2637), .07), 78.1, 1.1); real('oro-gana', 78.3, .7)
 # ── cima ──
 q(soplo(.45, 300, 5000, .8), 79.3, .8); [q(pisada(1), 80 + x, .8) for x in (.6, 1.5)]; q(sube(.9, 120, 1900), 81, .7); q(golpe(34, 2.2, .9), 83, 1.4); q(campana((1046, 1318, 1568, 2093, 2637), .07), 83, 1.1); [q(fil(trueno(1.2), 900), p, .3, x) for p, x in ((84.4, -.4), (85.6, .4))]; q(soplo(.6), 86.2, .8); q(golpe(44, 1.4, .8), 87, 1.); q(metal(2.6, 262), 87, .5); q(campana((1046, 1318, 1568, 2093), .08), 87.1, .8)
+# ── final común con el QR (corto-final-qr.mp4 entra en el fotograma 1223): clavado del código .45, mono .62, brillos 1.5 y 3 ──
+c = lambda t: (1223 / 30 + t) / B
+q(golpe(50, 1., .7), c(.45), 1.); q(metal(1.2, 330), c(.45), .5); q(pisada(1), c(.62), .8); [q(campana((1568, 2093, 2637), .06), c(t), .6) for t in (1.5, 3.)]
 # ── voces del juego ──
 def frase(f, p, rms=.17): x = fil(abre(f), 85, 'high'); a = np.abs(x).mean(1); pon(vz, np.tanh(x * rms / np.sqrt((x[a > a.max() * .06] ** 2).mean()) * 1.2) / 1.2, p * B)
 FR = f'{W}/public/juegos/viaje/frases/'; frase(f'{W}/public/audio/f286ee6a.mp3', 27.3); frase(FR + 'oro4.mp3', 38.2, .19); frase(FR + 'oro0.mp3', 78.5, .17)
