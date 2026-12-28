@@ -47,9 +47,12 @@ def monta(peli, pz, son, sal, kbps='1300', alto='1920'):
         v = (f'trim=start_frame={e[2] - a},setpts=PTS-STARTPTS,' if e[0] == 'c' else '') + f'scale={A * 9 // 16}:{A}:flags=lanczos,setsar=1,fps=30,format=yuv420p'
         sp.run(['ffmpeg', '-v', 'error', '-y', *ent, '-an', '-vf', v, '-frames:v', str(n), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', o], check=True); c = cuenta(o); assert c == n, (e, c, n); open(o + '.de', 'w').write(marca)
     open(sal + '.txt', 'w').write(''.join(f"file '{os.path.abspath(x)}'\n" for x in ps)); sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', sal + '.txt', '-c', 'copy', madre], check=True); c = cuenta(madre); print('fotogramas', c, 'esperados', tot); assert c == tot
-    x = ['-vf', 'setpts=N/30/TB', '-r', '30', '-c:v', 'libx264', '-preset', 'slow' if A > 1000 else 'fast', '-b:v', kbps + 'k', '-maxrate', '6000k', '-bufsize', '12000k', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-passlogfile', sal + '.log']
-    sp.run(['ffmpeg', '-v', 'error', '-y', '-i', madre, *x, '-pass', '1', '-an', '-f', 'null', '/dev/null'], check=True)
-    sp.run(['ffmpeg', '-v', 'error', '-y', '-i', madre, '-i', son, '-map', '0:v', '-map', '1:a', *x, '-pass', '2', '-af', 'aresample=192000,alimiter=limit=0.76:level=0:attack=1:release=60,aresample=48000', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', f'{tot / F:.6f}', sal], check=True); print(sal, os.path.getsize(sal) / 1e6, 'MB')
+    # kbps admite varios separados por comas: el primero va a SALIDA y los demás a SALIDA-alta.mp4 (copia de más calidad)
+    for i, k in enumerate(kbps.split(',')):
+        o = sal if not i else sal[:-4] + '-alta.mp4'; tope = max(6000, int(k) * 4)
+        x = ['-vf', 'setpts=N/30/TB', '-r', '30', '-c:v', 'libx264', '-preset', 'slow' if A > 1000 else 'fast', '-b:v', k + 'k', '-maxrate', f'{tope}k', '-bufsize', f'{2 * tope}k', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-passlogfile', sal + '.log']
+        sp.run(['ffmpeg', '-v', 'error', '-y', '-i', madre, *x, '-pass', '1', '-an', '-f', 'null', '/dev/null'], check=True)
+        sp.run(['ffmpeg', '-v', 'error', '-y', '-i', madre, '-i', son, '-map', '0:v', '-map', '1:a', *x, '-pass', '2', '-af', 'aresample=192000,alimiter=limit=0.76:level=0:attack=1:release=60,aresample=48000', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', f'{tot / F:.6f}', o], check=True); print(o, os.path.getsize(o) / 1e6, 'MB')
 if __name__ == '__main__':
     q = sys.argv[1]
     if q == 'fondos': fondos(sys.argv[2], sys.argv[3:])
