@@ -9,7 +9,7 @@ export const TAMBOR = { golpes: [0.5, 1.04, 1.62], video: 1.7, corte: 1.45, fin:
 const [G1, G2, G3] = TAMBOR.golpes, FOTOS = ["tambor-duelo", "titulo-duelo", "cielo-3", "cielo-4"].map((n) => `./juegos/viaje/${n}.webp`);
 
 let fotos = null, carga = null, campo = null;
-const foto = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+const foto = async (src) => { const i = new Image(); i.crossOrigin = "anonymous"; /* como las pide three: así la misma lámina no se baja dos veces */ i.src = src; await i.decode(); return i; };
 /** ¿Hay WebGL2? Se pregunta una vez, antes de bajar nada. */
 const puede = () => { const g = document.createElement("canvas").getContext("webgl2"); g?.getExtension("WEBGL_lose_context")?.loseContext(); return !!g; };
 /** Baja y descodifica las láminas del tambor y las del campo del duelo. Se llama con tiempo, cuando se baja el vídeo del reto. Sin el campo, detrás del tambor va el vídeo. */

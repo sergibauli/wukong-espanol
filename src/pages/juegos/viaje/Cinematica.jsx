@@ -3,6 +3,7 @@
 // La del duelo («reto») no depende de ningún vídeo y sale siempre: con lo que haya (tambor y campo en WebGL, o el VS con su campo pintado) y con su propio reloj.
 import * as React from "react";
 import { QUIEN } from "./personajes.js";
+import { preparar } from "./cuerpo.js";
 import { Versus } from "./Versus.jsx";
 import { EscenaTambor, Mundo, TAMBOR, cargarTambor, hayMundo, hayTambor, olvidarTambor } from "./tamborGL.js";
 import "../../../styles/v67-viaje-tambor.css";
@@ -17,10 +18,12 @@ const lote = new Map(), vistos = new Set(); let vivo = 0; // `vistos`: la segund
 const fuente = (n) => `./juegos/viaje/cine-${n}.mp4`;
 const CAMINO = ["melo", "nube", "puente", "cofre", "pagoda", "farol", "pozo", "talisman", "agujero", "piedra", "espejo"], cola = [];
 /** Baja los vídeos en segundo plano, de uno en uno y en el orden en que salen en el camino. Con ahorro de datos o menos movimiento, ninguno. */
+/** Los dibujos de los que se baten: lo primero que baja al empezar la partida. */
+export const prepararRivales = (colores) => Promise.race([Promise.all(colores.map((k) => preparar(`${QUIEN[k]}-a1`).catch(() => {}))), new Promise((ok) => setTimeout(ok, 15000))]);
 export async function prepararCines(cuales = CAMINO) {
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) cargarTambor(); // lo primero: un seis puede traer un duelo en la primera tirada
+  const yaEsta = []; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) yaEsta.push(cargarTambor().catch(() => {})); // lo primero, los rivales y su campo: un seis puede traer un duelo en la primera tirada
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return;
-  cola.push(...cuales.filter((n) => CINES[n] && !lote.has(n) && !cola.includes(n))); if (vivo) return; const yo = (vivo = Math.random());
+  cola.push(...cuales.filter((n) => CINES[n] && !lote.has(n) && !cola.includes(n))); if (vivo) return; const yo = (vivo = Math.random()); await Promise.race([Promise.all(yaEsta), new Promise((ok) => setTimeout(ok, 40000))]); // los vídeos, después: con red lenta no le quitan sitio al duelo
   while (cola.length && yo === vivo) { const n = cola[0]; try { const r = await fetch(fuente(n)), b = r.ok && await r.blob(); if (yo !== vivo) return; if (b) lote.set(n, URL.createObjectURL(b)); } catch { /* sin red: esa casilla usa su efecto 3D */ } cola.shift(); }
   if (yo === vivo) vivo = 0;
 }

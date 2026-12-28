@@ -16,7 +16,7 @@ import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { CHOQUE, DEVUELTO } from "./Ataque.jsx";
 import { DueloEscena, DueloFrente, RONDAS } from "./Duelo.jsx";
 import { gasta, piensa, posibles, tactica } from "./Elige.jsx";
-import { Cinematica, esperarReto, hayCine, prepararCines, soltarCines } from "./Cinematica.jsx";
+import { Cinematica, esperarReto, hayCine, prepararCines, prepararRivales, soltarCines } from "./Cinematica.jsx";
 import { decirChino, FRASES, golpeDado, prepararFrases, voz as hablar } from "./voces.js";
 import { Plana } from "./plana.js";
 import { TableroViaje } from "./TableroPlano.jsx";
@@ -432,7 +432,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     const jugadores = (config.modo === "mono" ? [{ nombre: "Tú", color: config.heroe }, { nombre: HEROES[otroHeroe(config.heroe)].nombre, color: otroHeroe(config.heroe), cpu: true }] : FICHAS.slice(0, config.cuantos).map((f, i) => ({ nombre: config.nombres[i] || `Jugador ${i + 1}`, color: f.color })))
       .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, helado: false, doble: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, pistas: 1, hechas: 0, vuelven: [], repaso: [], pergaminos: [] }));
     e.arena(false); e.ponerNoche?.(0);
-    st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) }; if (soundEnabled) prepararFrases(jugadores.map((j) => j.color)); setTimeout(() => { prepararCines(); escena.current?.campo?.preparar(); new Image().src = "./juegos/viaje/vs.webp"; }, 2500);
+    st.current = { modo: config.modo, jugadores, turno: 0, mazo: crearMazoPreguntas(grupos) }; if (soundEnabled) prepararFrases(jugadores.map((j) => j.color)); const mia = st.current; Promise.all([prepararRivales(jugadores.map((j) => j.color)), new Promise((ok) => setTimeout(ok, 2500))]).then(() => { if (st.current !== mia || !escena.current) return; prepararCines(); escena.current.campo?.preparar(); new Image().src = "./juegos/viaje/vs.webp"; });
     e.gira = 0; e.limpiarPergaminos?.(); e.ponerFichas(jugadores); e.general(); pintar();
     try {
       e.bajada();

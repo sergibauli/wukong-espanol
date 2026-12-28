@@ -154,3 +154,6 @@
 @media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 54/100) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { bottom: 57%; } .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der .vj-duelo__risco.vj-duelo__risco { width: 108%; } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der, .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der.es-tira { translate: calc(-50% + var(--cede, 0) * 1vw) 12%; } }
 @media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 64/100) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { bottom: 60%; } .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der .vj-duelo__risco.vj-duelo__risco { width: 94%; } } /* tableta: la punta de su roca no llega al fuego */
+/* Mientras no han bajado las láminas del campo (red muy lenta): cada mitad ya tiene su color, fuego y hielo, y nunca un fondo vacío */
+.vj-duelo .vj-mundos__noche, .vj-cine.es-reto { --corte: 26deg; background: radial-gradient(70% 45% at 25% 100%, #ff7a1e, transparent), radial-gradient(70% 45% at 80% 0, #3d9bff, transparent), linear-gradient(var(--corte), #8e1f08 0%, #5a1206 48%, #0b2a78 52%, #0a1a5c 100%); }
+@media (min-aspect-ratio: 9/10) { .vj-duelo .vj-mundos__noche, .vj-cine.es-reto { --corte: 84deg; } }
