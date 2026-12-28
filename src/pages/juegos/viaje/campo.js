@@ -1,6 +1,7 @@
 // v68 · El campo de batalla del reto, en diagonal: el mundo de fuego abajo a la izquierda y el de hielo arriba a la derecha (mundos.js), cada uno con el dragón de su cuadro, que al tirar sopla sobre el dado (aliento.js),
 // y el rayo que separa a los dos rivales. `poner` es como el de Cine (cine.js), que usa las mismas láminas.
 // Sin WebGL la escena la dibujan Duelo.jsx y v67-viaje-duelo.css.
+import { arte } from "./arte.js";
 import { VN, tRuido } from "./ruido.js";
 import { LinearFilter, Mesh, PlaneGeometry, RepeatWrapping, ShaderMaterial, TextureLoader, Vector2, Vector3, Vector4 } from "three";
 import { Aliento, BANA, CINE, UNIFORMES } from "./aliento.js";
@@ -85,14 +86,14 @@ export class Campo {
   /** Las dos láminas de esta orientación; si la pantalla gira, se cambian. Devuelve la promesa. */
   traerMundos() {
     const alta = esAlta(this.mesa.w || innerWidth, this.mesa.h || innerHeight); if (this.pide === alta) return this.trae; this.pide = alta; const u = this.u;
-    const foto = (k) => new TextureLoader().loadAsync(`${this.base}juegos/viaje/${lamina(k, alta)}.webp`).then((x) => { x.generateMipmaps = false; x.minFilter = LinearFilter; return x; });
+    const foto = (k) => new TextureLoader().loadAsync(arte(`${this.base}juegos/viaje/${lamina(k, alta)}.webp`)).then((x) => { x.generateMipmaps = false; x.minFilter = LinearFilter; return x; });
     return (this.trae = Promise.all([foto(0), foto(1)]).then(([a, b]) => { if (this.suelto || this.pide !== alta) { a.dispose(); b.dispose(); return; } for (const n of ["mundoF", "mundoH"]) u[n].value?.dispose(); u.mundoF.value = a; u.mundoH.value = b; if (this.si) this.abrir(true); this.mesa.pedir(); }).catch((e) => { this.pide = null; throw e; }));
   }
   get hayMundos() { return !!this.u.mundoH.value; }
   /** Se descarga al acercarse a un reto o, como tarde, al abrirse. */
   preparar() {
     const u = this.u; if (this.pide !== "puesta") this.traerMundos().catch(() => {});
-    if (!u.grieta.value && !this.pideG) { this.pideG = true; new TextureLoader().loadAsync(`${this.base}juegos/viaje/grieta.webp`).then((x) => { if (this.suelto || u.grieta.value) return x.dispose(); x.wrapS = RepeatWrapping; x.generateMipmaps = false; x.minFilter = LinearFilter; u.grieta.value = x; u.hayG.value = 1; this.mesa.pedir(); }).catch(() => { this.pideG = false; }); }
+    if (!u.grieta.value && !this.pideG) { this.pideG = true; new TextureLoader().loadAsync(arte(`${this.base}juegos/viaje/grieta.webp`)).then((x) => { if (this.suelto || u.grieta.value) return x.dispose(); x.wrapS = RepeatWrapping; x.generateMipmaps = false; x.minFilter = LinearFilter; u.grieta.value = x; u.hayG.value = 1; this.mesa.pedir(); }).catch(() => { this.pideG = false; }); }
   }
   /** ¿Pueden soplar los dragones del campo? Si no, ataca el de malla (dragon.js). */
   get ok() { return this.hayMundos && !this.quieto; }

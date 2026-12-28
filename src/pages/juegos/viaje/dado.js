@@ -1,6 +1,7 @@
 // v47 · Viaje del Rey Mono · la tirada. Todo va en las coordenadas del grupo del dado (1 = su lado), delante de la cámara:
 // sello de los ocho trigramas que gira debajo, columna de energía, el dragón del dueño, que lo guarda en su anillo, y una luz que lo rodea
 // (energía que acude, rayos, estallido). `Tirada.poner()` recibe en cada fotograma por dónde va y no guarda estado de tiempo.
+import { arte } from "./arte.js";
 import { VN, tRuido } from "./ruido.js";
 import { BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh, PlaneGeometry, ShaderMaterial, TextureLoader } from "three";
 import { Cine } from "./cine.js";
@@ -106,7 +107,7 @@ export class Tirada {
     this.columna = pon(new CylinderGeometry(1.95, 1.7, 2.7, 48, 1, true).rotateY(Math.PI), helado(COLUMNA, u({ t: 0, op: 0 })), 7); this.columna.rotation.x = 0.43; this.columna.position.y = 0.45;
     this.luz = pon(new PlaneGeometry(1, 1), helado(LUZ, u({ t: 0, carga: 0, rayos: 0, golpe: 0, fuerza: 1 })), 7.4);
     this.estallido = pon(new PlaneGeometry(1, 1), helado("uniform sampler2D mapa; uniform float q; void main(){ vec2 p = v - .5; float r = length(p) * 2.; p *= 1. - .10 * vn(v * 7. + q * 2.) * q; vec4 c = texture2D(mapa, p + .5); float op = smoothstep(0., .05, q) * pow(1. - q, 1.6) * smoothstep(q * 1.5 - .75, q * 1.5 - .25, r + .25); gl_FragColor = vec4(c.rgb * c.a * .8, c.a * .4) * op; }", u({ mapa: null, q: 0 })), 7.3); this.estallido.visible = false; // el golpe del dado contra la losa
-    const lee = (f, pon) => new TextureLoader().load(`${m.base}juegos/viaje/${f}.webp`, (x) => { x.anisotropy = 4; if (this.suelta) x.dispose(); else { (this.laminas ||= []).push(x); pon(x); } }, undefined, () => {});
+    const lee = (f, pon) => new TextureLoader().load(arte(`${m.base}juegos/viaje/${f}.webp`), (x) => { x.anisotropy = 4; if (this.suelta) x.dispose(); else { (this.laminas ||= []).push(x); pon(x); } }, undefined, () => {});
     this.dragon = crearDragon({ base: m.base, lee, material }); g.add(this.dragon); this.cine = m.quieto ? null : new Cine(m, material, () => this.dragon.cargar()); if (this.cine) g.add(this.cine.plano);
     this.cometa = m.quieto ? null : pon(new PlaneGeometry(1, 1), helado(COMETA, u({ mapa: null, t: 0, op: 0 })), 8.7); if (this.cometa) lee("llama", (x) => { this.u(this.cometa).mapa.value = this.u(this.corona).mapa.value = x; });
     const mc = material(CABEZA, u({ mapa: null, t: 0, forma: 0, ruge: 0, tono: 0 })); mc.vertexShader = V_CABEZA; this.cabeza = pon(new PlaneGeometry(1, 1, 36, 36), mc, 7.2); lee("dragon-cabeza", (x) => { mc.uniforms.mapa.value = x; });

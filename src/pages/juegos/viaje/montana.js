@@ -88,7 +88,7 @@ export class Montana {
   constructor(canvas, { alSeguir, alListo, base = "./" } = {}) {
     Object.assign(this, { alSeguir, alListo }); // los cambia escenario.js al pasar de la entrada a la partida
     this.movil = Math.min(innerWidth, innerHeight) < 600;
-    const m = this.mesa = new Mesa3D(canvas, { alPintar: () => { this.devolverTalla(); if (this.brillo) this.brillo.pintar(); this.alSeguir?.(this); if (!this.lista) { this.lista = true; this.prepara = setTimeout(() => this.adelantar(), 900); this.alListo?.(); } } });
+    const m = this.mesa = new Mesa3D(canvas, { alPintar: () => { this.devolverTalla(); if (this.salto) return; if (this.brillo) this.brillo.pintar(); this.alSeguir?.(this); if (!this.lista) { this.lista = true; this.prepara = setTimeout(() => this.adelantar(), 900); this.alListo?.(); } } });
     m.escena.remove(m.foco); m.foco.dispose();
     m.escena.environmentIntensity = 0.62;
     m.sol.intensity = 2.5; m.sol.color.set("#fff0d2");
@@ -120,7 +120,10 @@ export class Montana {
     m.alMedir = () => this.recolocar();
     m.alLatir = (dt) => this.latir(dt / 1000);
     // Mientras se lee la pregunta (`calma`) basta con la mitad de fotogramas: el móvil no se calienta y llega descansado a la tirada
-    const late = m.latido; m.latido = (ahora) => { if (this.calma && this.lista && this.modo?.tipo !== "general" && !m.pasos.size && !m.movs.size && !this.vivos.size && ahora - this.ultimo < 28) { m.cuadro = 0; m.pedir(); return; } const pasa = ahora - this.ultimo; if (!this.calma && !this.tapada && pasa > 0) this.mediaCorta = (this.mediaCorta || 16) * 0.7 + Math.min(40, pasa) * 0.3; /* ms entre fotogramas, los últimos cuatro o cinco; tope de 40 para que un parón suelto no cuente como equipo lento */ this.ultimo = ahora; const r = m.renderer, pinta = r.render, rueda = this.faseDado === "rodando" && !this.enArena && !this.quieto, lenta = (this.conFoto = rueda && (this.conFoto || !!this.ahorro || this.mediaCorta > 27)); /* una vez puesta, dura toda la tirada */ if (!lenta) this.foto?.olvidar(); if (!this.tapada && !lenta) return late(ahora); r.render = this.tapada ? () => {} : (e, c) => { if (e !== m.escena || c !== m.camara) return pinta.call(r, e, c); (this.foto ||= new Foto(m)).pintar((x, y) => pinta.call(r, x, y), this.cam?.d); }; try { late(ahora); } finally { r.render = pinta; } /* debajo de una animación a pantalla completa todo avanza, pero no se pinta: no se ve */ };
+    const late = m.latido; m.latido = (ahora) => { if (this.calma && this.lista && this.modo?.tipo !== "general" && !m.pasos.size && !m.movs.size && !this.vivos.size && ahora - this.ultimo < 28) { m.cuadro = 0; m.pedir(); return; } const pasa = ahora - this.ultimo; if (!this.calma && !this.tapada && pasa > 0) this.mediaCorta = (this.mediaCorta || 16) * 0.7 + Math.min(40, pasa) * 0.3; /* ms entre fotogramas, los últimos cuatro o cinco; tope de 40 para que un parón suelto no cuente como equipo lento */ this.ultimo = ahora; const r = m.renderer, pinta = r.render; this.real = Math.min(50, pasa || 16) / 1000;
+      // La mesa avanza como mucho 50 ms por fotograma: en un equipo lento la partida iba a cámara lenta (una tirada de 4 s duraba 15). Lo que falte se da en pasos que no se pintan; tras un parón largo no se salta más de 0,22 s
+      if (m.antes && m.lista) { const total = Math.min(220, ahora - m.antes) * this.prisa, pasos = Math.max(1, Math.ceil(total / 50)), cada = total / pasos; if (pasos > 1) { this.salto = true; r.render = () => {}; try { for (let i = 1; i < pasos; i++) { m.antes = ahora - cada; late(ahora); cancelAnimationFrame(m.cuadro); m.cuadro = 0; /* cada paso pide otro fotograma: solo vale el del último */ if (!m.antes) break; } } finally { this.salto = false; r.render = pinta; } } if (m.antes) m.antes = ahora - cada; }
+      const rueda = this.faseDado === "rodando" && !this.enArena && !this.quieto, lenta = (this.conFoto = rueda && (this.conFoto || !!this.ahorro || this.mediaCorta > 27)); /* una vez puesta, dura toda la tirada */ if (!lenta) this.foto?.olvidar(); if (!this.tapada && !lenta) return late(ahora); r.render = this.tapada ? () => {} : (e, c) => { if (e !== m.escena || c !== m.camara) return pinta.call(r, e, c); (this.foto ||= new Foto(m)).pintar((x, y) => pinta.call(r, x, y), this.cam?.d); }; try { late(ahora); } finally { r.render = pinta; } /* debajo de una animación a pantalla completa todo avanza, pero no se pinta: no se ve */ };
     // Si el navegador le quita la tarjeta gráfica a la montaña, la partida no se para: los pasos siguen contando, sin pintar, hasta que se la devuelve
     const l = m.canvas; this.alCegar = () => { clearInterval(this.ciega); this.ciega = setInterval(() => { if (m.muerta || !m.perdido) { clearInterval(this.ciega); return; } if (document.hidden) return; m.perdido = false; try { late(performance.now()); } catch { /* sin contexto no se pinta */ } finally { m.perdido = true; } }, 33); }; l.addEventListener("webglcontextlost", this.alCegar); l.addEventListener("webglcontextrestored", () => { this.subidas = null; this.estrenado = this.estrena = false; this.foto?.olvidar(); }); // hay que prepararlo todo otra vez
     m.pedir();
@@ -676,6 +679,8 @@ export class Montana {
   /** ¿Tira el del dragón de hielo? En el duelo, el lado de la derecha; en su turno, los jugadores pares. */
   get azul() { return this.enArena ? this.puesto === 1 : this.dragonDe === 1; }
   /** Hay una pregunta en pantalla: la montaña va a media marcha y aprovecha para dejar listo lo que hará falta al tirar (así nada se carga a mitad de la animación). */
+  /** Cuánto corre el tiempo de la escena: 1, lo normal. */
+  prisa = 1;
   leer(si) { this.calma = si && !this.quieto; if (!si) return; clearTimeout(this.prepara); this.prepara = setTimeout(() => this.adelantar(), 400); } // si se contesta deprisa, sigue mientras el dado espera
   /** Una animación tapa la montaña entera (Cinematica.jsx). */
   tapar(si) { this.tapada = si; this.mesa.pedir(); }
@@ -955,11 +960,12 @@ export class Montana {
       for (const o of this.espuma) { const u = o.userData, k = (this.t * 0.45 + u.f) % 1; o.position.y = u.y + k * 0.35; o.material.opacity = 0.75 * Math.sin(Math.PI * k); o.scale.set(u.s * (0.7 + k * 0.6), u.s * 0.62 * (0.7 + k * 0.6), 1); }
       for (const o of this.gHaces.children) { const u = o.userData; o.material.opacity = (0.075 + 0.05 * Math.sin(this.t * 0.5 + u.f)) * (1 - (this.noche || 0)) * (1 - suave(lim(this.hora * 1.5 - 0.5, 0, 1))); o.material.color.set("#ffe9bd").lerp(cB.set("#ff9f6e"), Math.min(1, this.hora * 1.6)); o.scale.x = u.an; o.position.x = u.x * this.mesa.camara.aspect * 0.75 + Math.sin(this.t * 0.17 + u.f) * 0.2; }
       if (this.destino != null) { this.aro.material.opacity = 0.65 + 0.35 * Math.sin(this.t * 6); this.aro.scale.setScalar(1 + 0.08 * Math.sin(this.t * 6)); }
-      this.medirRitmo(dt, sigue);
+      if (!this.salto) this.medirRitmo(this.real ?? dt, sigue);
       if (!sigue) { clearTimeout(this.reloj); this.reloj = setTimeout(() => this.mesa.pedir(), 40); }
     }
-    if (this.objetos.apartar(this.fichas.map((f) => f.s), dt, this.quieto)) this.mesa.pedir(); if (!this.enArena) { this.fondo.pintar(dt); this.nubarrones(); /* en el duelo el valle no se ve */ }
+    if (this.objetos.apartar(this.fichas.map((f) => f.s), dt, this.quieto)) this.mesa.pedir(); if (!this.enArena && !this.salto) { this.fondo.pintar(dt); this.nubarrones(); /* en el duelo el valle no se ve */ }
     if (this.enArena) for (const o of this.mesa.camara.children) if (o !== this.gDado && o !== this.velo2 && !this.fijos.includes(o) && !this.campo.piezas.includes(o)) o.visible = false;
+    if (this.salto) { this.cercar(dt); this.campo.mover(this.t, dt, this.mesa.renderer.domElement); return sigue; } // un paso que no se pinta
     this.mesa.renderer.shadowMap.autoUpdate = !(this.calma || this.faseDado === "rodando") || !((this.tanda = (this.tanda || 0) + 1) % 3); // con la cámara parada las sombras apenas cambian: una de cada tres
     this.cercar(dt); this.campo.mover(this.t, dt, this.mesa.renderer.domElement); this.pintarEncima(); if (this.estrena && !this.enArena && this.faseDado !== "rodando") this.estrenar();
     return sigue;

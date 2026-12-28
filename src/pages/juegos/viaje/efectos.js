@@ -1,5 +1,6 @@
 // v36 · Viaje del Rey Mono · efectos de las casillas y del dado. Cada función recibe la montaña (`m`, montana.js) y devuelve una promesa.
 // Con «menos movimiento» no se lanza ninguno: la regla se cuenta igual con el aviso.
+import { arte } from "./arte.js";
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, NormalBlending, PlaneGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector3,
 } from "three";
@@ -15,7 +16,7 @@ function lienzo(w, h, dibujar) {
 /** Texturas compartidas: se pintan la primera vez y se tiran con la montaña. */
 export const tex = (m, n) => (m.tEfectos ||= {})[n] ||= DIBUJOS[n]();
 /** Ilustración suelta: `melocoton` o `talisman`. */
-export const dibujo = (m, n) => ((m.tEfectos ||= {})[n] ||= new TextureLoader().load(`${m.base}juegos/viaje/obj-${n}.webp`, (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
+export const dibujo = (m, n) => ((m.tEfectos ||= {})[n] ||= new TextureLoader().load(arte(`${m.base}juegos/viaje/obj-${n}.webp`), (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
 const DIBUJOS = {
   /** Rayos de sol que giran detrás de lo importante. */
   rayos: () => lienzo(512, 512, (x, w) => {
@@ -84,7 +85,7 @@ export async function llamarNube(m, i) {
   });
 }
 
-export const nubeOro = (m) => ((m.tEfectos ||= {}).nubeOro ||= new TextureLoader().load(`${m.base}juegos/viaje/nube-oro.webp`, (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
+export const nubeOro = (m) => ((m.tEfectos ||= {}).nubeOro ||= new TextureLoader().load(arte(`${m.base}juegos/viaje/nube-oro.webp`), (t) => { t.colorSpace = SRGBColorSpace; t.needsUpdate = true; m.mesa.pedir(); }));
 /** Jirón de nube que se queda atrás durante el vuelo. */
 export function jiron(m, p) {
   if (m.quieto) return;

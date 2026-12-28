@@ -1,6 +1,7 @@
 // v43 · Viaje del Rey Mono · el valle de detrás: islas flotantes, pilares de Zhangjiajie y picos entre nubes, ilustrados por el dueño de la
 // app (public/juegos/viaje/islas.webp, 2 × 2) y repartidos en redondo. Llevan su propia proyección (sin inclinar, con el horizonte del
 // cielo) y se dibujan en el fondo de la profundidad: la montaña siempre los tapa. Las nubes de `fondoVivo.js` pasan entre ellos.
+import { arte } from "./arte.js";
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, LinearMipmapLinearFilter, Mesh, ShaderMaterial, TextureLoader, Vector3 } from "three";
 
 const TAU = Math.PI * 2, semilla = (n) => () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
@@ -17,7 +18,7 @@ export class Lejania {
   /** `fondo`: FondoVivo, del que salen la paleta, las nubes y la hora. */
   constructor(m, fondo, { glsl, base }) {
     this.m = m; const r = semilla(41);
-    const mapa = this.mapa = new TextureLoader().load(`${base}juegos/viaje/islas.webp`, () => { this.o.visible = true; m.mesa.pedir(); }); mapa.minFilter = LinearMipmapLinearFilter; mapa.anisotropy = m.movil ? 2 : 4;
+    const mapa = this.mapa = new TextureLoader().load(arte(`${base}juegos/viaje/islas.webp`), () => { this.o.visible = true; m.mesa.pedir(); }); mapa.minFilter = LinearMipmapLinearFilter; mapa.anisotropy = m.movil ? 2 : 4;
     this.u = { ...fondo.u, ojo: { value: new Vector3() }, der: { value: new Vector3() }, adel: { value: new Vector3() }, foco: { value: 3.5 }, hor: { value: 0.47 }, mapa: { value: mapa }, capas: { value: fondo.capas.texture } };
     this.material = new ShaderMaterial({ side: DoubleSide, transparent: true, depthWrite: false, uniforms: this.u, vertexShader: VERT, fragmentShader: `${glsl}
 varying vec2 vU, vS; varying float vD, vPie; uniform sampler2D mapa;

@@ -1,5 +1,6 @@
 // v68 · El aliento del dragón, de fuego o de hielo: nace en su boca, dentro del cuadro, da en el dado y lo rodea. No es un vídeo: el chorro se abre por donde está el dado, como el agua en una piedra
 // (flujo alrededor de un cilindro), con una capa por detrás de él y otra, más fina, por delante. `u` lo leen también los mundos, para que la luz bañe la escena y el aire tiemble a su paso.
+import { arte } from "./arte.js";
 import { VN, tRuido } from "./ruido.js";
 import { Mesh, PlaneGeometry, ShaderMaterial, TextureLoader, Vector2, Vector3 } from "three";
 /** Segundos de la tirada: abre la boca, sale el chorro, llega al dado, estalla y se acaba. `foco`, solo para el dragón de malla. */
@@ -48,11 +49,11 @@ void main(){
 const lim = (x) => Math.max(0, Math.min(1, x)), suave = (x) => x * x * (3 - 2 * x);
 export class Aliento {
   constructor(camara, res, base) {
-    const V = (value) => ({ value }); this.u = { tRuido, res, niebla: V(null), chorro: V(null), hayChorro: V(0), t: V(0), k: V(0), toma: V(0), larga: V(0), aBoca: V(new Vector2()), aDado: V(new Vector2()), aRadio: V(60), aSale: V(0), aCorta: V(0), aFuerza: V(1) }; this.gesto = new Vector3(); if (base != null) new TextureLoader().load(`${base}juegos/viaje/aliento-niebla.webp`, (x) => { x.anisotropy = 4; if (this.fuera) x.dispose(); else this.u.niebla.value = x; }, undefined, () => {});
+    const V = (value) => ({ value }); this.u = { tRuido, res, niebla: V(null), chorro: V(null), hayChorro: V(0), t: V(0), k: V(0), toma: V(0), larga: V(0), aBoca: V(new Vector2()), aDado: V(new Vector2()), aRadio: V(60), aSale: V(0), aCorta: V(0), aFuerza: V(1) }; this.gesto = new Vector3(); if (base != null) new TextureLoader().load(arte(`${base}juegos/viaje/aliento-niebla.webp`), (x) => { x.anisotropy = 4; if (this.fuera) x.dispose(); else this.u.niebla.value = x; }, undefined, () => {});
     this.piezas = [false, true].map((delante) => { const o = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG(delante), uniforms: this.u, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); o.frustumCulled = false; o.renderOrder = delante ? 9.4 : 8.4; o.visible = false; camara.add(o); return o; });
   }
   /** Los dos chorros del dueño (solo la tirada de la torre los usa). */
-  traerChorros() { this.chorros = []; ["fuego", "hielo"].forEach((n, i) => new TextureLoader().load(`./juegos/viaje/chorro-${n}.webp`, (x) => { x.anisotropy = 4; if (this.fuera) x.dispose(); else this.chorros[i] = x; }, undefined, () => {})); }
+  traerChorros() { this.chorros = []; ["fuego", "hielo"].forEach((n, i) => new TextureLoader().load(arte(`./juegos/viaje/chorro-${n}.webp`), (x) => { x.anisotropy = 4; if (this.fuera) x.dispose(); else this.chorros[i] = x; }, undefined, () => {})); }
   /** `e`: encaje (mundos.js). `seg`: segundo de la tirada o null si espera. `radio`: medio dado, en partes del alto. */
   poner(e, k, t, seg, radio, brio = 0) {
     const u = this.u, { x: W, y: H } = u.res.value; const ch = this.chorros?.[k]; u.chorro.value = ch || null; u.hayChorro.value = ch ? 1 : 0; u.k.value = k; u.t.value = t % 600; u.aBoca.value.set(e.boca[0] * W, (1 - e.boca[1]) * H); u.aDado.value.set(e.dado[0] * W, (1 - e.dado[1]) * H); u.aRadio.value = Math.max(8, radio * H);

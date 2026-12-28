@@ -1,5 +1,6 @@
 // Fichas del Viaje: ilustraciones de la app (el Rey Mono de public/mono y los personajes de los diálogos), recortadas, de pie
 // y articuladas (huesos.js). Siempre miran a la cámara (lo hace montana.js).
+import { arte } from "./arte.js";
 import { CanvasTexture, DoubleSide, Group, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
 import { articular } from "./huesos.js";
 import { QUIEN } from "./personajes.js";
@@ -21,7 +22,7 @@ async function recortar(ruta, alto) {
 
 /** Poses de acción y su altura respecto a la de reposo: la cabeza mide lo mismo en todas. */
 const ALTOS = { frente: { yumimi: 1, mono: 1, luz: 1, hoja: 1, nube: 0.98 }, piensa: { yumimi: 0.99, mono: 0.99, luz: 1, hoja: 1, nube: 0.99 }, lanza: { yumimi: 1.02, mono: 0.99, luz: 0.975, hoja: 0.96, nube: 0.968 }, paso1: { yumimi: 1.02, mono: 1, luz: 1.0, hoja: 1.0, nube: 1.0 }, paso2: { yumimi: 1.02, mono: 1, luz: 1.014, hoja: 0.981, nube: 1.011 }, espalda: { yumimi: 0.99, mono: 1, luz: 0.997, hoja: 0.987, nube: 1.005 }, salto: { yumimi: 0.99, mono: 0.9, luz: 0.922, hoja: 1.03, nube: 0.925 }, triunfo: { yumimi: 1.05, mono: 1.03, luz: 1.01, hoja: 1.028, nube: 0.989 }, rie: { yumimi: 1, mono: 1.02, hoja: 1.03, nube: 1 }, triste: { yumimi: 0.98, mono: 1, luz: 1.002, hoja: 1.009, nube: 0.993 } };
-const accion = (base, quien) => Object.fromEntries(Object.keys(ALTOS).filter((n) => quien in ALTOS[n]).map((n) => [n, `${base}juegos/viaje/personajes/${quien}-${n}.webp`]));
+const accion = (base, quien) => Object.fromEntries(Object.keys(ALTOS).filter((n) => quien in ALTOS[n]).map((n) => [n, arte(`${base}juegos/viaje/personajes/${quien}-${n}.webp`)]));
 /** `rutas`: { pose: imagen }. `alCambiar`: avisa de que hay que repintar (cada pose llega cuando se descarga). */
 function figura(rutas, alto, alCambiar, quien) {
   const g = new Group(), poses = {}, base = Object.keys(rutas)[0]; let actual = base, muerta = false;
@@ -38,4 +39,4 @@ function figura(rutas, alto, alCambiar, quien) {
   };
 }
 export const reyMono = (base, alCambiar) => figura({ ...Object.fromEntries(["feliz", "poder", "serio", "trofeo", "guino"].map((n) => [n, `${base}mono/${n}.webp`])), ...accion(base, "mono") }, 1.72, alCambiar, "mono");
-export const caminante = (base, color, alCambiar) => { const q = QUIEN[color]; return figura({ ...(color === "jade" ? { jade: `${base}juegos/viaje/ficha-jade.webp` } : null), ...accion(base, q) }, { yumimi: 1.42, luz: 1.86, hoja: 1.62, nube: 1.8 }[q], alCambiar, q); };
+export const caminante = (base, color, alCambiar) => { const q = QUIEN[color]; return figura({ ...(color === "jade" ? { jade: arte(`${base}juegos/viaje/ficha-jade.webp`) } : null), ...accion(base, q) }, { yumimi: 1.42, luz: 1.86, hoja: 1.62, nube: 1.8 }[q], alCambiar, q); };

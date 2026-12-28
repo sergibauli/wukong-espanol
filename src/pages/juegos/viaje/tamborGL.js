@@ -2,11 +2,12 @@
 // La cámara cae sobre el tambor del dueño (tambor-duelo.webp), entre el mundo de fuego y el de hielo. Tres golpes: una maza de fuego, una de hielo y las dos a la vez; el tercero
 // lo raja en la misma diagonal que parte el campo del duelo, y por la grieta aparece ese campo, vivo (Mundo, abajo). Tres pasadas: la escena a una textura; la lente (ondas de choque, estela, resplandor y grieta); y las esquirlas.
 // Todo depende solo del segundo `t`: se puede congelar y mirar fotograma a fotograma.
+import { arte } from "./arte.js";
 import { esAlta, lamina } from "./mundos.js";
 
 /** Segundos de los tres golpes, cuándo arranca el vídeo por debajo (si no hay Mundo), en qué segundo suyo, y cuándo ya no queda nada de esta escena. `pasos`: entran los rivales, cae el VS, ruge el campo. `acaba`: sigue el duelo. `entra`: dónde se empieza sin tambor (reto por un 6). */
 export const TAMBOR = { golpes: [0.5, 1.04, 1.62], video: 1.7, corte: 1.45, fin: 2.4, pasos: [2.1, 3.1, 4.25], acaba: 5.2, entra: 1.5 };
-const [G1, G2, G3] = TAMBOR.golpes, FOTOS = ["tambor-duelo", "titulo-duelo", "cielo-3", "cielo-4"].map((n) => `./juegos/viaje/${n}.webp`);
+const [G1, G2, G3] = TAMBOR.golpes, FOTOS = ["tambor-duelo", "titulo-duelo", "cielo-3", "cielo-4"].map((n) => arte(`./juegos/viaje/${n}.webp`));
 
 let fotos = null, carga = null, campo = null;
 const foto = async (src) => { const i = new Image(); i.crossOrigin = "anonymous"; /* como las pide three: así la misma lámina no se baja dos veces */ i.src = src; await i.decode(); return i; };
@@ -15,7 +16,7 @@ const puede = () => { const g = document.createElement("canvas").getContext("web
 /** Baja y descodifica las láminas del tambor y las del campo del duelo. Se llama con tiempo, cuando se baja el vídeo del reto. Sin el campo, detrás del tambor va el vídeo. */
 export const cargarTambor = () => { if (campo && !hayMundo()) { campo = null; carga = null; } return (carga ||= !puede() ? Promise.resolve() : Promise.all([
   Promise.all(FOTOS.map(foto)).then((l) => { fotos = l; }).catch(() => { carga = null; }),
-  Promise.all([import("three"), import("./campo.js"), ...[lamina(0, esAlta(innerWidth, innerHeight)), lamina(1, esAlta(innerWidth, innerHeight)), "grieta"].map((n) => foto(`./juegos/viaje/${n}.webp`))]).then(([T, { Campo, LINEA }, ...l]) => { campo = { T, Campo, LINEA, l, alta: esAlta(innerWidth, innerHeight) }; }).catch(() => { carga = null; }),
+  Promise.all([import("three"), import("./campo.js"), ...[lamina(0, esAlta(innerWidth, innerHeight)), lamina(1, esAlta(innerWidth, innerHeight)), "grieta"].map((n) => foto(arte(`./juegos/viaje/${n}.webp`)))]).then(([T, { Campo, LINEA }, ...l]) => { campo = { T, Campo, LINEA, l, alta: esAlta(innerWidth, innerHeight) }; }).catch(() => { carga = null; }),
 ])); };
 export const hayTambor = () => !!fotos;
 export const hayMundo = () => !!campo && campo.alta === esAlta(innerWidth, innerHeight); // si han girado la pantalla, `cargarTambor` trae las otras

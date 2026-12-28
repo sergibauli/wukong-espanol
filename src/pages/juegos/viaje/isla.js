@@ -1,5 +1,6 @@
 // v46 · Viaje del Rey Mono · la isla vista por fuera, como en el vídeo del dueño de la app: bloques de piedra bajo el prado, arroyo
 // que cruza la hierba y cae por el borde, y el mar de nubes que la rodea (nubes-mar.webp: tres nubes recortadas de ese vídeo).
+import { arte } from "./arte.js";
 import { BoxGeometry, Color, Euler, Float32BufferAttribute, Matrix4, MeshStandardMaterial, Quaternion, SRGBColorSpace, TextureLoader, Vector3 } from "three";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { azar } from "../tablero/materiales.js";
@@ -49,7 +50,7 @@ const TINTES = [[1.02, 1.06, 1.14], [1, 1.08, 1.2], [1.05, 0.56, 0.4], [0.5, 0.4
 /** Mar de nubes: corona de nubes que derivan despacio alrededor de la isla, siempre de cara, pintadas de lejos a cerca en una sola pieza. */
 export class MarNubes {
   constructor(m) {
-    this.m = m; const r = azar(23), t = new TextureLoader().load(`${m.base}juegos/viaje/nubes-mar.webp`, () => { this.lista = true; this.lote.o.visible = true; m.mesa.pedir(); });
+    this.m = m; const r = azar(23), t = new TextureLoader().load(arte(`${m.base}juegos/viaje/nubes-mar.webp`), () => { this.lista = true; this.lote.o.visible = true; m.mesa.pedir(); });
     this.lote = new Lote(m.mesa.mundo, t, N, { marcos: 3 }); this.lote.o.visible = false; this.lote.o.renderOrder = 2; t.anisotropy = 4; t.colorSpace = SRGBColorSpace; this.lote.o.material.fog = false;
     this.l = Array.from({ length: N }, (_, i) => { const fuera = i % 3; return { a: ((i + r() * 0.6) / N) * TAU, R: [10.6, 13, 15.6][fuera] + r() * 1.4, y: [-4.3, -5, -5.9][fuera] - r() * 0.7, e: [7, 9, 11][fuera] + r() * 2.4, v: 0.008 + r() * 0.012, f: r() * TAU, k: Math.floor(r() * 3), espejo: r() < 0.5 ? -1 : 1, op: 0.94, d: 0 }; });
   }

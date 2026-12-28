@@ -1,5 +1,6 @@
 // v60 · El VS del reto: dragón rojo contra dragón azul. Va sobre el choque de los dos dragones (Cinematica.jsx, `paso` sigue al vídeo); en apaisado,
 // o si no hay vídeo, trae su propio campo: los escenarios campo-h o campo-v partidos en dos que chocan en el centro. Los rivales se mueven y arden (rivalesGL.js).
+import { arte } from "./arte.js";
 import * as React from "react";
 import { Grieta } from "./Grieta.jsx";
 import { Rivales } from "./rivalesGL.js";
@@ -50,7 +51,7 @@ export function Versus({ a, b, paso = 2, solo, campo }) {
       <i className="vj-vs__luz" />
       {paso > 1 && <Grieta linea={ENTRE} />}
       {[a, b].map((j, i) => {
-        const src = vivos === "no" && dibujos && (dibujos[i]?.foto || `./juegos/viaje/personajes/${QUIEN[j.color]}-lanza.webp`);
+        const src = vivos === "no" && dibujos && (dibujos[i]?.foto || arte(`./juegos/viaje/personajes/${QUIEN[j.color]}-lanza.webp`));
         return (
           <div key={i} className={`vj-vs__ser es-${i ? "azul" : "rojo"}`}>
             <div className="vj-vs__cuerpo">{src && paso > 0 && <><i className="vj-vs__llama" />{[2, 1].map((n) => <img key={n} className={`es-eco${n}`} src={src} alt="" />)}<img src={src} alt="" /></>}</div>
@@ -60,7 +61,7 @@ export function Versus({ a, b, paso = 2, solo, campo }) {
       })}
       {vivos !== "no" && dibujos && <Vivos paso={paso} dibujos={dibujos} alListo={() => pon("si")} alFallar={() => pon("no")} />}
       {vivos !== "no" && <div className={`vj-vs__prende es-p${Math.min(paso, 2)}`} aria-hidden="true">{[0, 1, 2, 3].map((n) => <i key={n} style={{ "--f": n }} />)}</div>}
-      {paso > 1 && <><i className="vj-vs__golpe" /><div className="vj-vs__letras" aria-hidden="true">{vivos === "no" && <><i className="vj-vs__onda" /><i className="vj-vs__onda es-dos" /></>}<img src="./juegos/viaje/vs.webp" alt="" /></div></>}
+      {paso > 1 && <><i className="vj-vs__golpe" /><div className="vj-vs__letras" aria-hidden="true">{vivos === "no" && <><i className="vj-vs__onda" /><i className="vj-vs__onda es-dos" /></>}<img src={arte("./juegos/viaje/vs.webp")} alt="" /></div></>}
     </div>
   );
 }

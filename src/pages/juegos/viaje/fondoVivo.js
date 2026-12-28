@@ -1,6 +1,7 @@
 // v43 · Viaje del Rey Mono · el cielo de detrás: un panorama por mundo (cielo-1…4.webp, pintados por el dueño de la app, en bucle) que gira
 // con la torre y se funde con el siguiente al subir. Encima, en vivo y a menos resolución (`lienzo`, con su transparencia): bancos de nubes,
 // estrellas, fugaces y tormenta. Las islas (lejania.js) toman de aquí la paleta y los bancos de nubes (`capas`).
+import { arte } from "./arte.js";
 import { Lejania } from "./lejania.js";
 import { Color, DataTexture, LinearFilter, Mesh, OrthographicCamera, LinearMipmapLinearFilter, PlaneGeometry, RedFormat, RepeatWrapping, ShaderMaterial, TextureLoader, Vector2, Vector3, Vector4, VideoTexture, WebGLRenderTarget } from "three";
 
@@ -76,7 +77,7 @@ export class FondoVivo {
     this.camara = new OrthographicCamera(-1, 1, 1, -1, 0, 1); this.lienzo = new WebGLRenderTarget(2, 2, { depthBuffer: false }); this.escala = m.movil ? 0.42 : 0.5; this.tam = new Vector2();
     this.capas = new WebGLRenderTarget(2, 2, { depthBuffer: false }); this.nubes = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: VERT, fragmentShader: CAPAS, uniforms: { ...this.u, capas: { value: null } }, depthTest: false, depthWrite: false })); this.nubes.frustumCulled = false; this.u.capas.value = this.capas.texture;
     this.cuadro = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u, depthTest: false, depthWrite: false })); this.cuadro.frustumCulled = false;
-    const listo = this.listo = new Vector4(), l = new TextureLoader(); this.cielos = [1, 2, 3, 4].map((n, i) => { const x = l.load(`${m.base}juegos/viaje/cielo-${n}.webp`, () => { listo.setComponent(i, 1); m.mesa.pedir(); }); x.wrapS = RepeatWrapping; x.minFilter = LinearMipmapLinearFilter; return x; });
+    const listo = this.listo = new Vector4(), l = new TextureLoader(); this.cielos = [1, 2, 3, 4].map((n, i) => { const x = l.load(arte(`${m.base}juegos/viaje/cielo-${n}.webp`), () => { listo.setComponent(i, 1); m.mesa.pedir(); }); x.wrapS = RepeatWrapping; x.minFilter = LinearMipmapLinearFilter; return x; });
     const c = this.cielos; this.telon = new Mesh(this.cuadro.geometry, new ShaderMaterial({ vertexShader: VERT, fragmentShader: TELON, uniforms: { ...this.u, f: { value: this.lienzo.texture }, c1: { value: c[0] }, c2: { value: c[1] }, c3: { value: c[2] }, c4: { value: c[3] }, listo: { value: listo }, v1: { value: this.ruido }, v2: { value: this.ruido }, vivos: { value: (this.vivos = new Vector2()) } }, depthTest: false, depthWrite: false }));
     this.telon.frustumCulled = false; this.telon.renderOrder = -1000; m.mesa.mundo.add(this.telon); this.luz = new Vector3(); this.cA = new Color();
     this.peliculas = []; this.valle = new Lejania(m, this, { glsl: COMUN, base: m.base });

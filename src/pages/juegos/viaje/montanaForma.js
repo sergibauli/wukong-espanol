@@ -1,6 +1,7 @@
 // v34 · Viaje del Rey Mono · la torre de los 60 pasos: geometría. Un sendero de piedra sube en espiral por un peñón
 // de roca pintada desde el Monte de Flores hasta el loto de la cima. Los árboles están en naturaleza.js.
 // Sitio de cada casilla: ángulo `fi`, radio y alto; el eje de la montaña es Y y el sendero gira hacia la derecha de quien mira.
+import { arte } from "./arte.js";
 import {
   BoxGeometry, BufferGeometry, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide, Euler, Float32BufferAttribute, IcosahedronGeometry,
   LatheGeometry, RingGeometry, Matrix4, Mesh, MeshStandardMaterial, Quaternion, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, TubeGeometry, Vector2, Vector3, InstancedMesh, MeshLambertMaterial, MeshPhysicalMaterial, PlaneGeometry, ShaderMaterial,
@@ -138,7 +139,7 @@ function carasLosas(px, base, alCargar) {
       else if (n) { x.font = `800 ${px * 0.13}px 'Plus Jakarta Sans', sans-serif`; talla(n, cy - px * 0.34, "#ffe9a6", "rgba(0,0,0,.55)", "rgba(255,255,255,.15)"); }
     }
   }, mapa = textura(C * px, F * px, pinta);
-  img.onload = () => { pinta(mapa.image.getContext("2d")); mapa.needsUpdate = true; alCargar?.(); }; img.src = `${base}juegos/viaje/casillas.webp`;
+  img.onload = () => { pinta(mapa.image.getContext("2d")); mapa.needsUpdate = true; alCargar?.(); }; img.src = arte(`${base}juegos/viaje/casillas.webp`);
   return { C, F, mapa };
 }
 
@@ -147,8 +148,8 @@ const enSitio = (l, fi, r, y, s = 1) => { const m = new Matrix4().compose(P(fi, 
 /** Levanta la montaña entera en `mundo`. Devuelve lo que se anima: lo que usa montana.js. */
 export function levantar(mundo, { movil, base = "./", alCargar }) {
   const r = azar(11), vc = { vertexColors: true, side: DoubleSide };
-  const mapaRoca = new TextureLoader().load(`${base}juegos/viaje/piedra.webp`, alCargar); mapaRoca.wrapS = mapaRoca.wrapT = RepeatWrapping; mapaRoca.anisotropy = 8;
-  const pintada = (n) => { const t = new TextureLoader().load(`${base}juegos/viaje/${n}.webp`, alCargar); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
+  const mapaRoca = new TextureLoader().load(arte(`${base}juegos/viaje/piedra.webp`), alCargar); mapaRoca.wrapS = mapaRoca.wrapT = RepeatWrapping; mapaRoca.anisotropy = 8;
+  const pintada = (n) => { const t = new TextureLoader().load(arte(`${base}juegos/viaje/${n}.webp`), alCargar); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
   const pasto = pintada("hierba");
   const mPrado = new MeshStandardMaterial({ ...vc, map: pasto, color: "#f4ffd8", roughness: 0.95, envMapIntensity: 0.3 });
   const brisa = { value: 0 }, mRoca = materialPiedra(brisa, mapaRoca, ["ambar", "jade", "lava", "amatista"].map((n) => pintada(`cristal-${n}`))), mPieza = new MeshStandardMaterial({ ...vc, roughness: 0.55, envMapIntensity: 0.7 });

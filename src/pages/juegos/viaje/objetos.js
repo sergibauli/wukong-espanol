@@ -1,6 +1,7 @@
 // v44 · Viaje del Rey Mono · los objetos de las casillas especiales: ilustraciones del dueño de la app con volumen de verdad. El atlas
 // (objetos.webp, 4 × 4) da el color y objetos-volumen.webp, la profundidad de cada punto (0,5 celda = blanco): con las dos se levanta una
 // figura con cara y espalda que flota sobre su losa, siempre hacia quien mira. Cuando llega un personaje se aparta hacia la pared.
+import { arte } from "./arte.js";
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, TextureLoader, Vector3 } from "three";
 // Celda del atlas y lado del dibujo en el mundo
 const DIBUJO = { cofre: [0, 0.86], abierto: [1, 1.05], reto: [2, 0.84], espejo: [3, 0.84], pagoda: [4, 0.98], melocoton: [5, 0.76], pozo: [6, 0.86], linterna: [7, 0.88], hechizo: [8, 0.8], puente: [9, 0.98], viento: [10, 0.86], laberinto: [11, 0.9], nube: [12, 0.98] };
@@ -94,7 +95,7 @@ export class Objetos {
     for (const z of [1, -1]) { const o = pos.length / 3; for (let j = 0; j <= Y; j++) for (let i = 0; i <= X; i++) { pos.push(0, 0, z); uv.push(i / X, j / Y); } for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const a = o + j * (X + 1) + i, b = a + X + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); } }
     const g = new InstancedBufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); g.instanceCount = n;
     g.setAttribute("aP", this.aP = new InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(DynamicDrawUsage)); g.setAttribute("aE", this.aE = new InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(DynamicDrawUsage)); g.setAttribute("aR", this.aR = new InstancedBufferAttribute(new Float32Array(n), 1).setUsage(DynamicDrawUsage));
-    const carga = (f, mip) => { const t = new TextureLoader().load(`${base}juegos/viaje/${f}.webp`, alCargar); t.minFilter = mip ? LinearMipmapLinearFilter : LinearFilter; t.generateMipmaps = !!mip; if (mip) t.anisotropy = movil ? 2 : 6; return t; };
+    const carga = (f, mip) => { const t = new TextureLoader().load(arte(`${base}juegos/viaje/${f}.webp`), alCargar); t.minFilter = mip ? LinearMipmapLinearFilter : LinearFilter; t.generateMipmaps = !!mip; if (mip) t.anisotropy = movil ? 2 : 6; return t; };
     this.u = { mapa: { value: carga("objetos", true) }, volumen: { value: carga("objetos-volumen") }, reloj: { value: 0 }, cerca: { value: 1 }, mira: { value: 0 }, quieto: { value: 0 }, tinte: { value: new Color(1, 1, 1) }, borde: { value: new Color("#dcecff") } };
     this.o = new Mesh(g, new ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: DoubleSide, toneMapped: false })); this.o.frustumCulled = false; mundo.add(this.o);
     const plano = new PlaneGeometry(1, 1), ag = new InstancedBufferGeometry(), aC = new Float32Array(n * 4), c0 = new Color(); ag.setAttribute("position", plano.attributes.position); ag.setIndex(plano.index); ag.instanceCount = n;

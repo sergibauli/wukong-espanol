@@ -167,3 +167,9 @@
 @media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 54/100) { .vj-frente:not(.es-escoge) .vj-placa.es-izq.es-izq .vj-placa__orbe { left: -12%; top: -14%; } } /* pantalla corta: la bola no toca el dado */
 @media (max-aspect-ratio: 9/10) { .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-izq { transition: bottom .35s cubic-bezier(.3, 0, .2, 1); } .vj-frente.vj-frente.es-escoge .vj-duelo__lado.es-izq.es-izq { bottom: 21%; } } /* al elegir bola sube un poco: las bolas le tapaban los pies */
 @media (prefers-reduced-motion: reduce) { .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-izq { transition: none; } }
+
+/* v81 · En los primeros turnos del rival: un toque en la escena lo acelera */
+.vj-prisa { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; z-index: 5; margin: 0; padding: 7px 16px 8px; border-radius: 999px; background: rgba(10, 16, 40, .78); border: 1px solid rgba(255, 214, 120, .5); color: #fff3d2; font-size: 15px; font-weight: 700; line-height: 1.25; text-align: center; width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; pointer-events: none; animation: vjPrisa .35s ease-out; }
+.vj-prisa small { display: block; font-size: 13px; font-weight: 500; color: #ffd98a; }
+@keyframes vjPrisa { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vj-prisa { animation: none; } }

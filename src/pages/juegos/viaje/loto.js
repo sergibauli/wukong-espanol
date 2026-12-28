@@ -1,5 +1,6 @@
 // v40 · Viaje del Rey Mono · la meta: un loto gigante en 3D que flota sobre la cima. Se va abriendo según sube la partida y, en la
 // victoria, florece del todo y entrega el pergamino sagrado (真经). Detrás, un halo de oro; alrededor, polen de luz en espiral.
+import { arte } from "./arte.js";
 import { AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, Points, Quaternion, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, Euler } from "three";
 import { CIMA, TAU } from "./montanaForma.js";
 
@@ -63,7 +64,7 @@ export class Loto {
     this.haz = new Mesh(new PlaneGeometry(1, 1).translate(0, 0.5, 0), new MeshBasicMaterial({ map: haz(), color: "#ffd58a", transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false, fog: false, side: DoubleSide })); this.haz.position.z = -0.4; this.haz.scale.set(1.5, 12, 1); cara.add(this.haz);
     this.suelo = new Mesh(new PlaneGeometry(4.4, 4.4).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: m.tHalo, color: "#ff9fb0", transparent: true, opacity: 0.4, depthWrite: false, blending: AdditiveBlending, toneMapped: false, fog: false })); this.suelo.position.y = 0.03;
     // El palacio celestial (dibujo del dueño de la app) vive dentro del loto: los pétalos lo rodean por delante y por detrás, y se descubre al abrirse
-    const tp = new TextureLoader().load(`${m.base}juegos/viaje/palacio.webp`, () => m.mesa.pedir()); tp.colorSpace = SRGBColorSpace; tp.anisotropy = 8;
+    const tp = new TextureLoader().load(arte(`${m.base}juegos/viaje/palacio.webp`), () => m.mesa.pedir()); tp.colorSpace = SRGBColorSpace; tp.anisotropy = 8;
     const pal = this.palacio = new Mesh(new PlaneGeometry(1, 0.735).translate(0, 0.3675, 0), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, uniforms: { f: { value: tp }, t: { value: 0 }, n: { value: 0 } },
       vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
       fragmentShader: `varying vec2 v; uniform sampler2D f; uniform float t, n; void main(){ vec4 c = texture2D(f, v); if (c.a < .02) discard;

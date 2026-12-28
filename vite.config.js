@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import trozosDatos from './scripts/vite-trozos-datos.mjs';
 import precargaSecciones from './scripts/vite-precarga-secciones.mjs';
 import purgaTailwind from './scripts/vite-purga-tailwind.mjs';
+import arteViaje from './scripts/vite-arte-viaje.mjs';
 
 // v21 · Service worker con Workbox (vite-plugin-pwa): precarga la interfaz y guarda en caché lo que se va usando
 // (código de cada sección, imágenes, traducciones) para que la app abra al instante y funcione sin red.
@@ -40,7 +41,7 @@ const conTesoro = () => (existsSync(TESOROS) ? readdirSync(TESOROS) : []).map((f
 // base relativa: la app se sirve en https://sergibauli.github.io/wukong-espanol/ (HashRouter)
 export default defineConfig({
   base: './',
-  plugins: [purgaTailwind(), react(), pwa, trozosDatos(), precargaSecciones()],
+  plugins: [arteViaje(), purgaTailwind(), react(), pwa, trozosDatos(), precargaSecciones()],
   define: { __TESOROS__: JSON.stringify(conTesoro()) },
   build: { chunkSizeWarningLimit: 4000 },
   // Workers como módulos ES (el del Rey Mono en «Palacio de las palabras» importa el léxico bajo demanda)

@@ -1,5 +1,6 @@
 // v60, v65 · Viaje del Rey Mono · el reto 战 es un duelo de dados en diagonal, sin preguntas: quien reta, abajo a la izquierda y cerca; el rival, arriba a la derecha y al fondo; cada uno con su dragón detrás, y fuego y hielo chocando entre los dos. Se cuenta como un combate por turnos: vida, golpe y caja de texto.
 // El campo y la frontera son un shader (campo.js) en el lienzo de la montaña, que queda entre DueloEscena (detrás) y DueloFrente (delante). Sin WebGL los dibujan estas piezas.
+import { arte } from "./arte.js";
 import * as React from "react";
 import "../../../styles/v67-viaje-duelo.css";
 import { HEROES, QUIEN, cara } from "./personajes.js";
@@ -44,7 +45,7 @@ const PODERES = {
   derrumbe: { lamina: ["derrumbe-fuego", "derrumbe-hielo"], lado: 384, pasos: [0.1, 0.19, 0.32, 0.52, 0.85, 1.25, 1.75], cuadros: [2, 3, 4, 5, 6, 7], fija: 5 }, // su plataforma se parte con el último golpe
   falla: { lamina: "poder-rayo", lado: 416, pasos: [1.1, 1.75, 2.0, 2.2, 2.4, 3.1], cuadros: [0, 1, 0, 1, 0], fija: 0 },
 };
-const LAMINAS = new Map(), lamina = (n) => { if (!LAMINAS.has(n)) { const i = new Image(); i.src = `./juegos/viaje/${n}.webp`; LAMINAS.set(n, i.decode().then(() => i).catch((e) => { LAMINAS.delete(n); throw e; })); } return LAMINAS.get(n); };
+const LAMINAS = new Map(), lamina = (n) => { if (!LAMINAS.has(n)) { const i = new Image(); i.src = arte(`./juegos/viaje/${n}.webp`); LAMINAS.set(n, i.decode().then(() => i).catch((e) => { LAMINAS.delete(n); throw e; })); } return LAMINAS.get(n); };
 /** Solo el bastón, sin el polvo que lo rodea: crece y se va por arriba, y el polvo se queda en la roca. */
 const tira = (i, q, L) => { const c = document.createElement("canvas"), x = c.getContext("2d"), g = x.createLinearGradient(0, 0, L, 0); c.width = c.height = L; [[0.44, 0], [0.468, 1], [0.532, 1], [0.56, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(0,0,0,${a})`)); x.drawImage(i, (q % 4) * L, (q >> 2) * L, L, L, 0, 0, L, L); x.globalCompositeOperation = "destination-in"; x.fillStyle = g; x.fillRect(0, 0, L, L); return c; };
 /** El haz del bastón sigue hasta el cielo: la luz de lo alto del dibujo, estirada y perdiéndose hacia arriba. Así nunca acaba en un corte. */
@@ -66,7 +67,7 @@ function Poder({ tipo, k, capa = "", grande }) {
 }
 /** La roca flotante de cada uno: entera, agrietada o a punto de romperse según las vidas que le quedan. Con el último golpe se le desprende la mitad de abajo y solo queda la losa. */
 function Roca({ k, vida, rota }) {
-  const n = Math.max(1, Math.min(3, RONDAS + 1 - vida)), foto = (v) => `./juegos/viaje/plataforma-${k ? "hielo" : "fuego"}-${v}.webp`;
+  const n = Math.max(1, Math.min(3, RONDAS + 1 - vida)), foto = (v) => arte(`./juegos/viaje/plataforma-${k ? "hielo" : "fuego"}-${v}.webp`);
   return <div className={`vj-duelo__risco${rota ? " es-rota" : ""}`}>{[1, 2, 3].map((v) => <img key={v} src={foto(v)} alt="" className={v === (rota ? 3 : n) ? "es-esta" : ""} />)}{rota && <img src={foto(3)} alt="" className="es-suelta" />}</div>;
 }
 /** Uno de los dos rivales, en su esquina. */
@@ -102,7 +103,7 @@ function Placa({ j, i, vida, gana, cae = 0, cura, orbe }) {
 
 /** Lo que se lee abajo. Los carteles con letra vienen ya pintados con su letra (`dibujo`); los demás, el mismo marco sin letra (cartel-marco-*) y el texto encima. `premio`: el sello de las casillas ganadas. */
 function Letrero({ texto: [es, zh], dibujo, lado, grande, premio }) {
-  return <div className={`vj-caja ${lado ? "es-hielo" : "es-fuego"}${grande ? " es-grande" : ""}${premio ? " es-premio" : ""}`} role="status">{dibujo ? <img src={`./juegos/viaje/cartel-${dibujo}.webp`} alt={es} /> : <b className={es.length > 17 ? "es-larga" : ""}><span>{es}</span></b>}{premio && <em className={premio === "vida" ? "es-vida" : ""}>{premio === "vida" ? <>+1<small>vida</small></> : `+${premio}`}</em>}<i lang="zh-CN">{zh}</i></div>;
+  return <div className={`vj-caja ${lado ? "es-hielo" : "es-fuego"}${grande ? " es-grande" : ""}${premio ? " es-premio" : ""}`} role="status">{dibujo ? <img src={arte(`./juegos/viaje/cartel-${dibujo}.webp`)} alt={es} /> : <b className={es.length > 17 ? "es-larga" : ""}><span>{es}</span></b>}{premio && <em className={premio === "vida" ? "es-vida" : ""}>{premio === "vida" ? <>+1<small>vida</small></> : `+${premio}`}</em>}<i lang="zh-CN">{zh}</i></div>;
 }
 
 const NUMERO = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"], CIFRA = "〇一二三四五六";
@@ -132,7 +133,7 @@ const PUNTOS = [[], [4], [2, 6], [2, 4, 6], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2
 
 /** Delante de los dados: los rivales, sus placas de vida, el choque de fuego y hielo y la caja que lo cuenta. */
 export function DueloFrente({ d, alElegir }) {
-  React.useEffect(() => { for (const n of ["cartel-marco-fuego", "cartel-marco-hielo", "cartel-tormenta", "cartel-furia", "cartel-ganas", "cartel-escudo", "cartel-loto", "cartel-empate", "cartel-baston", "cartel-rayo", "cartel-abanico", "cartel-espejo", "cartel-fenix", "cartel-ventisca", "cartel-aliento", "cartel-llamarada"]) new Image().src = `./juegos/viaje/${n}.webp`; for (const n of ["impacto-fuego", "impacto-hielo"]) lamina(n).catch(() => {}); }, []); // que ningún letrero entre sin su marco
+  React.useEffect(() => { for (const n of ["cartel-marco-fuego", "cartel-marco-hielo", "cartel-tormenta", "cartel-furia", "cartel-ganas", "cartel-escudo", "cartel-loto", "cartel-empate", "cartel-baston", "cartel-rayo", "cartel-abanico", "cartel-espejo", "cartel-fenix", "cartel-ventisca", "cartel-aliento", "cartel-llamarada"]) new Image().src = arte(`./juegos/viaje/${n}.webp`); for (const n of ["impacto-fuego", "impacto-hielo"]) lamina(n).catch(() => {}); }, []); // que ningún letrero entre sin su marco
   const { fase, turno, val, vida = [RONDAS, RONDAS] } = d, g = d.ganador === d.a.id ? d.a : d.b, k = g === d.b ? 1 : 0, lucha = fase === "choque" || fase === "golpe" || fase === "empate", ataque = fase === "choque" || fase === "golpe";
   const enJuego = [...(d.lista || []), ...(d.orbes || [])].filter(Boolean).join(); // las láminas de los poderes pesan: solo se traen las de las bolas que hay sobre la mesa
   React.useEffect(() => { for (const id of enJuego.split(",")) if (PODERES[id]) lamina(PODERES[id].lamina).catch(() => {}); }, [enJuego]);

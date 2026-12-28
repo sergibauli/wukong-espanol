@@ -1,5 +1,6 @@
 // v43 · Viaje del Rey Mono · el bosque: seis árboles ilustrados por el dueño de la app en un solo atlas (public/juegos/viaje/arboles.webp,
 // 3 × 2), de cara a la cámara y en un único dibujado. La copa se mece con el viento y el tronco se queda quieto.
+import { arte } from "./arte.js";
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader, Vector2 } from "three";
 // Celda del atlas y parte de la celda que ocupa el dibujo de alto
 const ESPECIE = { cerezo: [0, 0.827], durazno: [1, 0.777], pino: [2, 0.791], arce: [3, 0.884], bambu: [4, 0.8], cristal: [5, 0.906] };
@@ -19,7 +20,7 @@ export function sembrar(mundo, lista, { movil, base, alCargar }) {
     idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2);
   });
   const geo = (p, t, extra) => { const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(p, 3)); g.setAttribute("uv", new BufferAttribute(t, 2)); for (const k in extra) g.setAttribute(k, extra[k]); g.setIndex(idx); return g; };
-  const map = new TextureLoader().load(`${base}juegos/viaje/arboles.webp`, alCargar); map.colorSpace = SRGBColorSpace; map.minFilter = LinearMipmapLinearFilter; map.anisotropy = movil ? 2 : 6;
+  const map = new TextureLoader().load(arte(`${base}juegos/viaje/arboles.webp`), alCargar); map.colorSpace = SRGBColorSpace; map.minFilter = LinearMipmapLinearFilter; map.anisotropy = movil ? 2 : 6;
   const mat = new MeshBasicMaterial({ map, vertexColors: true, alphaTest: 0.3, transparent: true, depthWrite: true, side: DoubleSide, toneMapped: false });
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);

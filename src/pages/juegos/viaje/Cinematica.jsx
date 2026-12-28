@@ -1,6 +1,7 @@
 // v56 · Cinemáticas de las casillas: los vídeos del dueño (uno por casilla especial, la llegada a la cima y la celebración de quien gana) a pantalla completa, con el personaje o el premio encima.
 // Se descargan de uno en uno al empezar la partida; si al llegar a la casilla el suyo no está listo, la partida sigue con el efecto 3D de siempre. Se saltan tocando.
 // La del duelo («reto») no depende de ningún vídeo y sale siempre: con lo que haya (tambor y campo en WebGL, o el VS con su campo pintado) y con su propio reloj.
+import { arte } from "./arte.js";
 import * as React from "react";
 import { QUIEN } from "./personajes.js";
 import { preparar } from "./cuerpo.js";
@@ -80,7 +81,7 @@ export function Cinematica({ c }) {
       <canvas ref={luz} width="2" height="16" aria-hidden="true" />
       <div className="vj-cine__caja" ref={caja}>
         <video ref={v} src={c.n === "reto" ? undefined : lote.get(c.n)} muted playsInline preload="auto" aria-hidden="true" />
-        {va && [c.color, c.otro].map((k, i) => k && <img key={i} className={`vj-cine__ser${i ? " es-otro" : ""}`} src={`./juegos/viaje/personajes/${QUIEN[k]}-${POSE[c.n]}.webp`} alt="" />)}
+        {va && [c.color, c.otro].map((k, i) => k && <img key={i} className={`vj-cine__ser${i ? " es-otro" : ""}`} src={arte(`./juegos/viaje/personajes/${QUIEN[k]}-${POSE[c.n]}.webp`)} alt="" />)}
       </div>
       {mundo && <canvas ref={campo} className="vj-mundo" aria-hidden="true" />}
       {c.versus && <Versus a={c.versus[0]} b={c.versus[1]} paso={paso} campo={abierto} />}

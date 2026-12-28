@@ -1,3 +1,4 @@
+import { arte } from "./arte.js";
 // v43 · Viaje del Rey Mono · quién es cada ficha. Todos los dibujos son del dueño de la app. `color` identifica al jugador.
 export const QUIEN = { jade: "yumimi", oro: "mono", laca: "luz", lapis: "nube", hoja: "hoja" };
 /** Los que se pueden elegir. Contra la máquina el rival es el Rey Mono (o Yumimi, si eliges al Rey Mono). `el` y `a`: cómo se nombra en una frase. */
@@ -13,5 +14,5 @@ export const FICHAS = ["jade", "oro", "laca", "lapis"].map((color) => ({ color, 
 export const otroHeroe = (color) => (color === "oro" ? "jade" : "oro");
 /** Ilustración de una ficha; `pose` es la del Rey Mono, y al ganar todos levantan los brazos. */
 /** La cara, recortada en cuadrado de su lámina de frente (cara-*.webp): para los marcadores redondos. */
-export const cara = (color) => `./juegos/viaje/cara-${QUIEN[color]}.webp`;
-export const imagen = (color, pose = "feliz") => (color === "oro" ? `./mono/${pose}.webp` : pose === "trofeo" ? `./juegos/viaje/personajes/${QUIEN[color]}-triunfo.webp` : color === "jade" ? "./juegos/viaje/ficha-jade.webp" : `./juegos/viaje/personajes/${QUIEN[color]}-frente.webp`);
+export const cara = (color) => arte(`./juegos/viaje/cara-${QUIEN[color]}.webp`);
+export const imagen = (color, pose = "feliz") => (color === "oro" ? `./mono/${pose}.webp` : pose === "trofeo" ? arte(`./juegos/viaje/personajes/${QUIEN[color]}-triunfo.webp`) : color === "jade" ? arte("./juegos/viaje/ficha-jade.webp") : arte(`./juegos/viaje/personajes/${QUIEN[color]}-frente.webp`));

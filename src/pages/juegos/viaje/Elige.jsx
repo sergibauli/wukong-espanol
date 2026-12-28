@@ -1,4 +1,5 @@
 // v68 · Antes de tirar en el duelo se elige la bola: cada una hace una cosa si se gana la ronda (reglas en `tactica`). Las esferas están vivas (orbes.js); sin WebGL o con «menos movimiento», quietas.
+import { arte } from "./arte.js";
 import * as React from "react";
 import { ORBES, Orbes } from "./orbes.js";
 
@@ -17,7 +18,7 @@ export const BOLAS = {
 };
 const PINTADAS = new Set(["baston", "rayo", "abanico", "espejo", "fenix"]), UNA = new Set(["escudo", "loto", "baston", "abanico", "espejo", "fenix"]); // UNA: solo una vez por duelo
 export const gasta = (id) => UNA.has(id);
-export const fotoOrbe = (id, k) => `./juegos/viaje/orbe-${id}${id === "loto" || PINTADAS.has(id) ? "" : k ? "-hielo" : "-fuego"}.webp`;
+export const fotoOrbe = (id, k) => arte(`./juegos/viaje/orbe-${id}${id === "loto" || PINTADAS.has(id) ? "" : k ? "-hielo" : "-fuego"}.webp`);
 /** La mano de quien tiene `vida` (de `tope`) y ya ha gastado `usadas`: la bola de siempre y otras tres al azar, para que cada turno sea distinto y quepan en el móvil. Con una sola vida siempre sale algo con lo que salvarse. */
 export function posibles(vida, tope, usadas) {
   const hay = ORBES.filter((id) => id !== "ataque" && !usadas.has(id) && (id !== "loto" || vida < tope) && (id !== "fenix" || vida < 3)).map((id) => [Math.random() + (vida === 1 && ["loto", "escudo", "espejo", "fenix"].includes(id) ? -1 : 0), id]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(([, id]) => id);

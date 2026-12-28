@@ -1,6 +1,7 @@
 // v67 · Viaje del Rey Mono · los rivales del duelo, vivos. Cada dibujo es una malla de 36×36 con esqueleto: los pesos salen de su propia silueta
 // (el calor se reparte por dentro del dibujo, así la mano no arrastra la oreja que tiene al lado) y el volumen también (se «infla» el recorte).
 // Las posturas pasan por muelles: de ahí la inercia y el rebote. Aquí no hay React; Cuerpo.jsx lo enchufa. WebGL2 a pelo.
+import { arte } from "./arte.js";
 import { QUIEN } from "./personajes.js";
 
 const V = (t, n = 2) => { const s = t.trim().split(/\s+/).map(Number), r = []; for (let i = 0; i < s.length; i += n) r.push(s.slice(i, i + n)); return r; };
@@ -96,7 +97,7 @@ const COMETA = { yumimi: [0.317, 0.293, 0.305, 2.5], mono: [0.328, 0.323, 0.284,
 const OCHO = (quien) => !!COMETA[quien];
 export const POSES = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "golpe", "v1", "v2", "v3", "v4", "v5", "triste", "triunfo", "rie", "cubre"];
 /** Yumimi y el Rey Mono tienen dibujos propios del duelo; los demás comparten los de la torre. */
-export const ruta = (n) => `./juegos/viaje/personajes/${DIBUJOS[n] && OCHO(n.split("-")[0]) && !deHoja(n) && !/ataque|vuelo/.test(n) ? n.replace("-", "-duelo-") : n}.webp`;
+export const ruta = (n) => arte(`./juegos/viaje/personajes/${DIBUJOS[n] && OCHO(n.split("-")[0]) && !deHoja(n) && !/ataque|vuelo/.test(n) ? n.replace("-", "-duelo-") : n}.webp`);
 
 /* ───────── Un dibujo: malla, pesos y relieve ───────── */
 const N = 36, G = N * 2 + 1, MARGEN = 0.09; // celdas de la malla · nodos de la rejilla de cálculo · aire alrededor, para el resplandor

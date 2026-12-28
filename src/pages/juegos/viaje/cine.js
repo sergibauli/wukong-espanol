@@ -1,6 +1,7 @@
 // v75 · La tirada en la torre: el dragón de cada jugador se asoma a la escena desde fuera de la pantalla, sin tapar la torre ni cambiar de plano. Es el de su lámina, recortado (dragon-asoma-*.webp), y su luz baña la montaña. Su aliento (aliento.js) da en el dado.
 // v76 · No es una lámina quieta: tiene cuello, nuca y mandíbula (HUESOS) que giran con inercia. Mira el dado, se echa atrás para tomar aire, se lanza al soplar y retrocede.
 // Si las láminas no cargan, `alFallar` trae el dragón de malla (dragon.js).
+import { arte } from "./arte.js";
 import { Mesh, PlaneGeometry, TextureLoader, Vector2, Vector3, Vector4 } from "three";
 import { BANA, CINE, UNIFORMES } from "./aliento.js";
 import { VIVO, esAlta } from "./mundos.js";
@@ -77,7 +78,7 @@ export class Cine {
     this.m = m; this.k = 0; this.acerca = 1; this.pose = [0, 0, -0.2]; this.vel = [0, 0, 0]; this.antes = 0; const V = (value) => ({ value }), c = (this.campo = m.campo);
     this.u = { res: c.u.res, mapa: V(null), t: V(0), forma: V(0), op: V(1), brio: V(0), k: V(0), caja: V(new Vector4(0, 0, 1, 1)), cab: V(new Vector3()), boca: V(new Vector2()), ojo: V(new Vector2()), asl: V(1), mapa2: V(null), abre: V(0), ida: V(0), trozo: V(new Vector4(...BOCA_ABIERTA)), hueso: V(new Vector4()), quija: V(new Vector4()), morro: V(new Vector2()), giro: V(new Vector3()), cabV: V(new Vector3()), gesto: V(c.aliento.gesto), ...Object.fromEntries(Object.entries(c.aliento.u).filter(([n]) => /^a[A-Z]/.test(n))) };
     const mat = material(FRAG, this.u); mat.vertexShader = "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }"; this.plano = new Mesh(new PlaneGeometry(2, 2), mat); this.plano.renderOrder = 5.8; /* detrás de la losa */ this.plano.frustumCulled = false; this.plano.visible = false;
-    c.aliento.traerChorros(); this.hojas = []; ["asoma-fuego", "asoma-hielo", "boca-hielo"].forEach((n, i) => new TextureLoader().load(`./juegos/viaje/dragon-${n}.webp`, (x) => { if (this.suelto) return x.dispose(); this.hojas[i] = x; m.mesa.pedir(); }, undefined, () => { if (!this.suelto) alFallar(); }));
+    c.aliento.traerChorros(); this.hojas = []; ["asoma-fuego", "asoma-hielo", "boca-hielo"].forEach((n, i) => new TextureLoader().load(arte(`./juegos/viaje/dragon-${n}.webp`), (x) => { if (this.suelto) return x.dispose(); this.hojas[i] = x; m.mesa.pedir(); }, undefined, () => { if (!this.suelto) alFallar(); }));
   }
   get ok() { return !!this.hojas[0] && !!this.hojas[1] && !!this.hojas[2]; }
   /** 0, el de fuego; 1, el de hielo. */
