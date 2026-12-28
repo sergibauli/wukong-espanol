@@ -1,0 +1,16 @@
+// El dragón de la torre solo, fotograma a fotograma (sin partida ni reloj): node scripts/pruebas/viaje-dragon.cjs ANCHO ALTO NOMBRE
+// Pinta su tirada entera sobre gris y monta una hoja de contactos. Variables: K (1 hielo, 0 fuego), PASO (ms, 33), CADA (foto cada n pasos, 3), DE y A (segundos: -0.6 a 3.8), P (puerto), DPR (1), FONDO (color), SAL (carpeta)
+const { chromium } = require("playwright"), E = process.env, [, , W, H, N] = process.argv, S = E.SAL || require("os").tmpdir();
+(async () => {
+  const b = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] }), p = await b.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: +E.DPR || 1, hasTouch: true });
+  p.on("pageerror", (e) => console.log("ERR", e.message.slice(0, 300))); await p.addInitScript(() => { sessionStorage.dele_auth = "true"; sessionStorage.dele_expiry = String(Date.now() + 9e7); });
+  await p.route(/deepseek\.com|workers\.dev/, (r) => r.abort()); await p.route(/ViajePartida\.jsx/, async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace("escena.current = m;", "escena.current = window.M = m;") }); });
+  await p.goto(`http://127.0.0.1:${E.P || 5190}/#/juegos/viaje-mono?m=3`); await p.waitForSelector(".vj-zona.es-lista,.jp34-jugar", { timeout: 60000 }); await p.waitForFunction(() => window.M?.tirada?.cine?.ok && window.M.mesa.w > 0, null, { timeout: 60000 });
+  const hoja = await p.evaluate(({ k, paso, cada, de, a, fondo }) => {
+    const M = window.M, m = M.mesa, c = M.tirada.cine, r = m.renderer, l = r.domElement, fotos = []; m.latido = () => {}; cancelAnimationFrame(m.raf);
+    c.k = k; c.pose = [0, 0, -0.2]; c.vel = [0, 0, 0]; let n = 0; const e = 260 / l.width, al = Math.round(l.height * e), t0 = 50; c.antes = t0 + de - 1;
+    for (let s = de; s < a; s += paso / 1000, n++) { const seg = s < 0 ? null : s; c.poner({ pantalla: true, radio: 0.06 }, t0 + s, { seg, forma: 1, op: 1, brio: seg == null ? 0.1 : 0.35 * Math.max(0, 1 - s / 0.2) }); if (n % cada) continue; r.setRenderTarget(null); r.setClearColor(fondo, 1); r.clear(); const v = c.plano.layers.mask; c.plano.layers.mask = m.camara.layers.mask; r.render(c.plano, m.camara); c.plano.layers.mask = v; const t = document.createElement("canvas"); t.width = 260; t.height = al; t.getContext("2d").drawImage(l, 0, 0, 260, al); fotos.push([s, t, c.pose.map((x) => x.toFixed(2)).join(" ")]); }
+    const col = 8, h = document.createElement("canvas"), x = h.getContext("2d"); h.width = col * 264; h.height = Math.ceil(fotos.length / col) * (al + 18); x.fillStyle = "#222"; x.fillRect(0, 0, h.width, h.height); x.font = "13px sans-serif"; fotos.forEach(([s, t, g], i) => { const X = (i % col) * 264, Y = Math.floor(i / col) * (al + 18); x.fillStyle = "#fff"; x.fillText(`${s.toFixed(2)} · ${g}`, X + 4, Y + 13); x.drawImage(t, X, Y + 18); }); return h.toDataURL("image/jpeg", 0.85);
+  }, { k: +(E.K ?? 1), paso: +E.PASO || 33, cada: +E.CADA || 3, de: +(E.DE ?? -0.4), a: +(E.A ?? 3.6), fondo: E.FONDO || "#6d7078" });
+  require("fs").writeFileSync(`${S}/${N}.jpg`, Buffer.from(hoja.split(",")[1], "base64")); console.log(N, "hecha"); await b.close();
+})().catch((e) => { console.log(N, "FALLO", e.message.slice(0, 500)); process.exit(1); });
