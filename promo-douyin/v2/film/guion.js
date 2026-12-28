@@ -214,7 +214,7 @@ export const ESCENAS = [
     marcos: (t) => [4 + t * 27, 6 + (t - 3.75) * 18] },
   // ───────── 11 · la tele del Rey Mono ─────────
   { id: "tv", ini: 52.5 * X, fin: 56 * X, mundo: "nubes", paso: { dur: 0.45, modo: 1, extra: (p) => ({ zoom: Math.sin(p * 3.14) * 0.2 }) }, // sala de cine con proyector: planos de la serie sin dragón (herramientas/tvcorte.sh)
-    ...CUA.tv({ titulo, frase, luces, peli, porTramos, s: ["追剧*学西语*", "学累了？看*美猴王*动画", "我拿到了！", "守卫回来了！", "别停下！", "就是现在！开门！", "我们集齐三块石头了。"] }) },
+    ...CUA.tv({ titulo, frase, luces, peli, porTramos, s: ["追剧*学西语*", "学累了？看*美猴王*动画", "", "守卫回来了！", "停下！一个守卫！", "门开了！", "看你的左边。"] }) },
   // ───────── 12 · juegos ─────────
   { id: "juegos", ini: 56 * X, fin: 62 * X, mundo: "ciudad", ...CUA.juegos({ titulo, frase, luces, peli, porTramos, s: ["17*款小游戏*", "边玩边*记单词*"] }) },
   // ───────── 12b · cuatro juegos, jugándose ─────────

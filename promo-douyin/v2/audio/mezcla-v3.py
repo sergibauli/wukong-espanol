@@ -82,7 +82,7 @@ q(soplo(.6, 380, 4200, .7), Z + CB - .3, .8); q(golpe(42, 1.4, .8), Z + CB, 1.1)
 # ── la pieza nueva de los juegos (281 fotogramas) y el cierre: golpes de REVISION-5.md, en fotogramas desde su principio ──
 def ficha(i): return est(sum(np.sin(2 * np.pi * f * T(.35)) * np.exp(-T(.35) * a) * g for f, a, g in ((980 + 40 * i, 38, .5), (2140 + 60 * i, 55, .35), (210, 26, .6))) + fil(rng.normal(size=int(.35 * R)), [1200, 7000], 'band') * np.exp(-T(.35) * 70) * .5)
 def agua(d=.9): t = T(d); return est(fil(rng.normal(size=len(t)), [500, 5200], 'band') * np.minimum(1, t * 60) * np.exp(-t * 6) * .8 + sum(np.sin(2 * np.pi * np.cumsum(f * (1 + 1.6 * np.clip(t - a, 0, 1) * 6)) / R) * np.exp(-np.maximum(0, t - a) * 22) * (t >= a) * .12 for f, a in zip(rng.uniform(420, 1100, 9), rng.uniform(.05, .5, 9))))
-for a, b, c in ((135.22, 136.47, .8), (136.68, 138.32, 3.05)): x = corta(voz, a, b, .015, .05); pon(vz, x, JU + c); pon(base, x, JU + c)
+for a, b, c in ((135.265, 136.47, .845), (136.68, 138.32, 3.05)): x = corta(voz, a, b, .015, .05); pon(vz, x, JU + c); pon(base, x, JU + c)
 def en(ini): return lambda x, f, v=1., p=0.: pon(fx, x, ini + f / F, v, p)
 h = en(JU); h(golpe(46, 1.2), 16, 1.); h(agua(), 16, .7); h(golpe(38, 1.6, .8), 23, 1.3); h(agua(1.2), 23, .9); h(soplo(1.1, 160, 1800, .4), 28, .9); h(fil(trueno(1.2), 600), 30, .5)
 for i, f in enumerate((58, 72, 86)): h(ficha(i), f, 1.3, (-.3, .3, 0)[i]); h(golpe(56 - 4 * i, .8), f, .9); h(agua(.7), f, .5)
