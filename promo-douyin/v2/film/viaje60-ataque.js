@@ -59,8 +59,8 @@ export const ataque = { id: "vj-ataque", ini: 0, fin: A.fin, mundo: "nubes", cli
     E.n1.vive(t, 0.62, A.carga + 0.35, -4.6); E.t1.vive(t, A.baja + 0.02, A.da + 0.133, "estampa", "vuela"); E.n2.vive(t, A.lento + 0.12, A.fin - 0.4, -4.9);
     // marcador del juego: placas de vida y cartel
     const pon = (o, on, x, y2, e, a = 1) => { o.visible = on; o.position.set(x, y2, 1); o.scale.setScalar(e); o.u.a.value = a; }, gol = puls(t, A.da, 7), en = sal(tr(t, A.baja - 0.1, A.baja + 0.2)), zo = s2(tr(t, A.lento - 0.1, A.lento + 0.3));
-    const TB = A.lento + 0.22, ro = t - TB; void gol; void zo; pon(E.pv, t > A.lento - 0.2, -0.35 + (ro > 0 ? 0.16 * Math.exp(-ro * 7) * Math.sin(ro * 80) : 0), mez(9.5, 5.55, sal(tr(t, A.lento - 0.2, A.lento + 0.08))), 1.5 + (ro > 0 ? 0.10 * Math.exp(-ro * 8) : 0), 1); E.pv.u.luz.value = ro > 0 ? 0.9 * Math.exp(-ro * 9) : 0; void en;
-    E.py.visible = E.ca.visible = false; E.vi.children.forEach((o) => { const k = o.userData, q = ro; o.visible = q > 0 && q < 0.95; o.position.set(k.x + k.vx * q, k.y + k.vy * q - 13 * q * q, 2.0 + k.vz * q); o.rotation.set(k.a * q * 9, k.b * q * 8, k.a * 6 + q * 4); o.scale.setScalar(k.e * (1 - tr(q, 0.6, 0.95))); }); // el trozo de vida perdido salta hecho cristales
+    const TB = A.lento + 0.22, ro = t - TB; void gol; void zo; pon(E.pv, t > A.lento - 0.2, -0.35 + (ro > 0 ? 0.16 * Math.exp(-ro * 7) * Math.sin(ro * 80) : 0), mez(9.5, 5.05, sal(tr(t, A.lento - 0.2, A.lento + 0.08))), 1.5 + (ro > 0 ? 0.10 * Math.exp(-ro * 8) : 0), 1); E.pv.u.luz.value = ro > 0 ? 0.9 * Math.exp(-ro * 9) : 0; void en;
+    E.py.visible = E.ca.visible = false; E.vi.position.y = -0.5; E.vi.children.forEach((o) => { const k = o.userData, q = ro; o.visible = q > 0 && q < 0.95; o.position.set(k.x + k.vx * q, k.y + k.vy * q - 13 * q * q, 2.0 + k.vz * q); o.rotation.set(k.a * q * 9, k.b * q * 8, k.a * 6 + q * 4); o.scale.setScalar(k.e * (1 - tr(q, 0.6, 0.95))); }); // el trozo de vida perdido salta hecho cristales
   } };
 const K_ = (f) => BOLA[f], reb_ = M.reb, OJO = [124, 159], BOCA = [116, 208]; void B;
 export const ESCENAS = [ataque];

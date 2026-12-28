@@ -63,6 +63,7 @@ q(soplo(1.1, 5000, 300, .75), TO + 26.2 * B, 1.); q(golpe(42, 1.4, .8), TO + 30 
 q(soplo(.4), 10 * X - 1.5 * B - .2, .6); q(golpe(58), 10 * X - 1.5 * B, .7); real('laca-elige', 10 * X + 3 * B, .8, 0, .1); real('laca-acierta', 11 * X, 1.1, 0, .12); q(campana(), 11 * X, .8); q(golpe(55), 11 * X, .5); q(soplo(.4), 12 * X - .25, .6)
 D6 = 12 * X; real('grune', D6 + .05, 1.4); real('laca-golpe', D6 + 1.17, 1.4, 0, .05); real('ruge-0', D6 + 1.6, 1.1); real('fuego-0', D6 + 2.32, 1., 0, .1); real('fuego-0', D6 + 2.95, .8, .2, .1); q(golpe(44, 1.4), D6 + 8 * B, 1.); real('dado', D6 + 4.2) if os.path.exists(f'{S}/{J}dado.wav') else q(ju('choca-0'), D6 + 3.95, 1.3); q(sube(.4, 300, 1800), D6 + 9 * B - .1, .5); q(golpe(46, 1.5), D6 + 9 * B + .38, 1.); q(campana((1046, 1568, 2093, 2637), .05), D6 + 9 * B + .4, .9); q(corta(ju('seis'), 1.95, 4.1), D6 + 9 * B + .12, .3)
 def silba(d, i): t = T(d); p = t / d; f = (420 + 90 * i) * (3.2 ** p); w = np.cumsum(f) / R; return est((np.sin(2 * np.pi * w) * .3 + fil(rng.normal(size=len(t)), [900, 7000], 'band') * .5) * np.sin(np.pi * p ** .7) ** 1.5)
+pon(fx, silba(20 / F, 0), 216 / F, .4)  # el bastón del giro del mono
 def pisada(i): t = T(.9); f = 74 - i * 2; return est(np.tanh(3 * np.sin(2 * np.pi * (f * t + 4 * (1 - np.exp(-38 * t)))) * np.exp(-t * 7)) * .95 + fil(rng.normal(size=len(t)), [200, 5000], 'band') * np.exp(-t * 34) * .9 + np.sin(2 * np.pi * 330 * t) * np.exp(-t * 40) * .5)
 # los pasos del juego: un salto de aire y una caída suaves, todos iguales, sin contar
 for k, c in enumerate(PA):

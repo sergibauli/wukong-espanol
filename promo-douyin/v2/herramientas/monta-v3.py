@@ -14,8 +14,8 @@ ini = {}; k = 0
 for n, d, _ in REM: ini[n] = round(k * F); k += {'avance': 56 / F, 'juegos': 1.2, 'ruleta': .9, 'gong': .9}.get(n, 1.0)
 R = lambda n: ('c', 'rem', ini[n], dict((a, b) for a, b, _ in REM)[n], n)
 # ('p', desde, hasta) = película antigua · ('c', carpeta, fotograma, cuántos, nombre) = render de render.cjs · ('f', patrón, cuántos[, desde, hasta]) = tramo suelto (con desde y hasta, si aún no está se usa la película)
-EDL = [('p', 0, 212), ('f', 'v3-giro-*', 34, 212, 246), ('p', 246, 1869), R('dialogo'), ('p', 2012, 3204), R('dicc'), ('p', 3347, 3855), ('c', 'tv', 3855, 179, 'cine'), ('f', 'v3-juegos-*', 281), ('p', 4146, 4304), R('ruleta'), ('p', 4387, 4641),
-       ('c', 'viaje-a', 0, VA, 'viaje, hasta el duelo'), ('c', 'viaje-b', VA, VIAJE - VA, 'viaje, duelo y cima'), R('gong'), ('p', 5750, 5850), ('p', 5906, 6148), ('f', 're-parejas1-*', 32), ('p', 6180, 6300), ('f', 're-parejas2-*', 44), ('p', 6344, 6363), ('p', 6391, 6396),
+EDL = [('p', 0, 212), ('f', 'v3-giro-*', 37, 212, 249), ('p', 249, 1869), R('dialogo'), ('c', 'dial', 2012, 200, 'diálogo'), ('p', 2212, 3204), R('dicc'), ('c', 'ex', 3347, 508, 'exámenes'), ('c', 'tv', 3855, 179, 'cine'), ('f', 'v3-juegos-*', 281), ('p', 4146, 4304), R('ruleta'), ('p', 4387, 4641),
+       ('c', 'viaje-a', 0, VA, 'viaje, hasta el duelo'), ('c', 'viaje-b', VA, VIAJE - VA, 'viaje, duelo y cima'), R('gong'), ('p', 5750, 5850), ('p', 5906, 6148), ('f', 're-parejas1-*', 32), ('p', 6180, 6300), ('f', 're-parejas2-*', 63), ('p', 6391, 6396),
        ('c', 'kart', 6396, 63, 'karts'), ('p', 6459, 6593), ('f', 'v3-pantallas-*', 142, 6593, 6735), ('f', 'v3-cierre-*', 343)]
 dura = lambda e: e[2] - e[1] if e[0] == 'p' else e[3] if e[0] == 'c' else e[2]
 def trozos():
