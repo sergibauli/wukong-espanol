@@ -34,8 +34,8 @@ const pisa = ([W, H], i) => { if (esAlta(W, H)) return {}; const e = encaje(W, H
 /** Lo que hace la bola sobre quien la eligió, en las láminas de ocho instantes del dueño: el loto que se abre y se deshace en pétalos (loto-abre) y la cúpula que para el golpe (escudo-golpe). `pasos`: segundo en que manda cada dibujo. */
 const PODERES = {
   loto: { lamina: "loto-abre", lado: 512, pasos: [0, 0.16, 0.32, 0.5, 0.7, 0.95, 1.25, 1.62, 1.95], fija: 5 },
-  fuego: { lamina: "impacto-fuego", lado: 384, pasos: [0.001, 0.08, 0.24, 0.5, 0.95, 1.45], cuadros: [2, 4, 5, 6, 7], fija: 3, corte: 1, gran: { lamina: "remate-fuego", lado: 416, pasos: [0.001, 0.05, 0.12, 0.27, 0.5, 0.85, 1.25, 1.8], cuadros: [1, 2, 3, 4, 5, 6, 7], corte: 2 } }, // el golpe de una bola: estalla delante y enseguida queda detrás, para que se vea a quien lo recibe
-  hielo: { lamina: "impacto-hielo", lado: 384, pasos: [0.001, 0.03, 0.07, 0.28, 0.55, 0.95, 1.35, 1.85], cuadros: [1, 2, 3, 4, 5, 6, 7], fija: 3, corte: 2, gran: { lamina: "remate-hielo", lado: 416, pasos: [0.001, 0.05, 0.12, 0.27, 0.5, 0.85, 1.25, 1.8], corte: 2 } },
+  fuego: { lamina: "impacto-fuego", lado: 384, pasos: [0.001, 0.08, 0.24, 0.5, 0.95, 1.45], cuadros: [2, 4, 5, 6, 7], fija: 3, corte: 1, gran: { lamina: "remate-fuego", lado: 512, pasos: [0.001, 0.05, 0.12, 0.27, 0.5, 0.85, 1.25, 1.8], cuadros: [1, 2, 3, 4, 5, 6, 7], corte: 2 } }, // el golpe de una bola: estalla delante y enseguida queda detrás, para que se vea a quien lo recibe
+  hielo: { lamina: "impacto-hielo", lado: 384, pasos: [0.001, 0.03, 0.07, 0.28, 0.55, 0.95, 1.35, 1.85], cuadros: [1, 2, 3, 4, 5, 6, 7], fija: 3, corte: 2, gran: { lamina: "remate-hielo", lado: 512, pasos: [0.001, 0.05, 0.12, 0.27, 0.5, 0.85, 1.25, 1.8], corte: 2 } },
   abanico: { lamina: "poder-abanico", lado: 416, pasos: [0.01, 0.2, 0.42, 0.62, 0.9, 1.3, 1.6, 1.85, 2.1], fija: 3 },
   fenix: { lamina: "poder-fenix", lado: 416, pasos: [0.01, 0.3, 0.6, 0.9, 1.3, 1.75, 2.2, 2.55, 2.8], fija: 3 },
   // Estos empiezan ya en el choque y dan justo cuando acaba (CHOQUE, 2,3 s)

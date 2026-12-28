@@ -78,10 +78,10 @@ export function Ataque({ val: [va, vb], calla = false, rompe = false, devuelve =
         if (bola) vuela(bola, t);
       } else if (!dado) { // el golpe
         dado = true; toque = ahora; meta = para ? cupula() : pecho(quien); const de = () => gana, menos = calla ? 0 : floja ? 0.45 : 1, hacia = para ? rumbo() : 0, abre = () => (para ? hacia + azar(-1.25, 1.25) : azar(0, TAU));
-        for (let i = 0; i < 64 * g * menos; i++) { const an = abre(), v = azar(150, 640) * u * g; echa(de(i), meta, Math.cos(an) * v, Math.sin(an) * v, (de(i) ? azar(3, 10) : azar(9, 24)) * u * g, azar(0.25, 0.7), { frena: 3.8 }); }
-        for (let i = 0; i < 40 * g * menos; i++) { const an = abre(), v = azar(200, 700) * u * g; echa(de(i), meta, Math.cos(an) * v, Math.sin(an) * v - 130 * u, azar(3, 8) * u, azar(0.5, 1.05), { esquirla: true, frena: 1.5, cae: 800 * u, gira: azar(-14, 14) }); }
+        for (let i = 0; i < 64 * g * menos; i++) { const an = abre(), v = azar(150, 640) * u * g, lejos = azar(8, 70) * u * g; echa(de(i), [meta[0] + Math.cos(an) * lejos, meta[1] + Math.sin(an) * lejos], Math.cos(an) * v, Math.sin(an) * v, (de(i) ? azar(3, 10) : azar(9, 24)) * u * g, azar(0.25, 0.7), { frena: 3.8 }); }
+        for (let i = 0; i < 40 * g * menos; i++) { const an = abre(), v = azar(200, 700) * u * g, lejos = azar(6, 48) * u * g; echa(de(i), [meta[0] + Math.cos(an) * lejos, meta[1] + Math.sin(an) * lejos], Math.cos(an) * v, Math.sin(an) * v - 130 * u, azar(3, 8) * u, azar(0.5, 1.05), { esquirla: true, frena: 1.5, cae: 800 * u, gira: azar(-14, 14) }); }
         if (!calla) { aros.push({ p: meta, t: 0, r: (para ? 130 : 190) * u * g, vida: 0.42 }); if (luce === 2) aros.push({ p: meta, t: -0.16, r: 330 * u, vida: 0.6 }); }
-        if (golpea && !para) { const f = pies(quien), n = (floja ? 7 : 16) * g; for (let i = 0; i < n; i++) piedra(quien, [f[0] + azar(-40, 40) * u, f[1] - azar(0, 16) * u], azar(-260, 260) * u * g, azar(-560, -190) * u * g, azar(2.5, 8.5) * u * g, azar(0.8, 1.35), f[1] + azar(4, 26) * u); // la roca salta
+        if (golpea && !para) { const f = pies(quien), n = (floja ? 7 : 16) * g; for (let i = 0; i < n; i++) piedra(quien, [f[0] + azar(-70, 70) * u, f[1] + azar(-26, 14) * u], azar(-260, 260) * u * g, azar(-560, -190) * u * g, azar(2.5, 8.5) * u * g, azar(0.8, 1.35), f[1] + azar(4, 26) * u); // la roca salta
           if (!floja) for (let i = 0; i < 9 * g; i++) { const l = i % 2 ? 1 : -1; humo(gana, [f[0] + l * azar(25, 70) * u, f[1] - azar(0, 30) * u], l * azar(30, 150) * u, azar(-70, -14) * u, azar(20, 40) * u * g, azar(0.9, 1.5)); } } // el humo sale por los lados: a quien recibe se le ve
       }
       const w = dado ? (ahora - toque) / 1000 : -1; mira(real, t, w);
