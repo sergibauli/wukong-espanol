@@ -58,6 +58,7 @@ Media: A 8,2 · G 8,3.
 ## Entregas
 | Parte | Fichero (`salida/tramos/`) | Fotogramas | Antes A/G | Después A/G |
 |---|---|---|---|---|
+| Cierre | `v3-cierre-6735-7078.mp4` (22,5 MB; código leído en los 211 fotogramas 132-342; ninguno casi repetido) | 343 (6735-7077) | sobre 6,3 / 6,2 | 7,0 / 7,4 en la 5.ª prueba, antes de los últimos arreglos |
 
 ## Propuestas para el montaje (sin aplicar)
 - Quitar 211,4-212,1 (fin de parejas, casi quieto).
