@@ -85,11 +85,11 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - **Ataque del duelo** (6,56 s): `film/viaje60-ataque.js` + `film/duelo-capas.js`. Sale de la partida real grabada por capas: `MANOS=ataque.baston.rayo.escudo/(×3) ESC=4 CAPAS=1 DADOS=4,6 SUYOS=4,3 BOLAS=ataque,baston node herramientas/viaje60.cjs duelo SALIDA` (unos 45 min), enlazada en `capturas/vj-duelo-capas`. Marcas: tirada 608, dado posado 641, choque 718, golpe 853. `film/duelo-bola.js` es la posición de la bola en cada fotograma. Sonido: `audio/son-ataque.py`. Espera el visto bueno del dueño antes de hacer el duelo entero así.
 - **Saltos** (28,125–39,375 s del Viaje): `herramientas/coreo-juego.js`, cuarta versión. Humo = textura `vaho` de `film/nubes3d.js` (vapor fino; `cumulos` solo para nubes).
 - **Panorámica** (3,75–18,75 s, 15 s): `herramientas/coreo-torre.js`, 451 fotogramas. El Viaje se alargó un compás: `NV = 2433`.
-- `film/arena.js` sigue haciendo falta (efectos). El duelo 3D antiguo (`viaje60-duelo.js`, `mono-juego.js`) se retira cuando esté el nuevo.
+- `film/arena.js` hace falta (efectos). El muñeco 3D y el duelo 3D antiguos ya están borrados.
 - Falta: duelo completo, casillas y cima al mismo nivel, dragones a tamaño final, las partes de la otra sesión (`salida/tramos/v3-*.mp4`), montaje y comprobaciones finales.
 
 ## 28-12, 05:40 UTC · Montaje entero en pequeño (276,27 s = 8288 fotogramas)
 - `herramientas/monta-v3.py lista` enseña el montaje; `monta` junta por piezas y solo rehace las que cambian. PIEZAS = carpeta con enlaces a los renders: `rem` (remates.js, 4,8–10,87 s), `tv` (guion 128–134,6 s), `kart` (guion 213–215,3 s), `viaje-a` (Viaje 0–39,375, a tamaño final), `viaje-b` (39,375–82,97), `re-*.mp4` (`reencuadra.py`) y los `v3-*.mp4` de la otra sesión (`v3-giro-*` 34 f, `v3-juegos-*` 281, `v3-pantallas-*` 142, `v3-cierre-*` 343).
 - Un único Rey Mono: cine con planos sin el mono de la serie (`tvcorte.sh`, frases reales de cada plano), parejas con reencuadre (`reencuadra.py`), karts con el aro de fuego (`kartcorte.sh`).
 - Cima: `viaje60.cjs cima` con `MESA=170 CERCA=1 ESC=3` (la cámara del juego se acerca; sin pergamino ni cartel).
-- Falta: sí del dueño al duelo → calcular `viaje-b` a tamaño final; piezas v3 definitivas; montaje a 1920 y comprobaciones; borrar los ficheros del muñeco 3D antiguo.
+- Falta: sí del dueño al duelo → calcular `viaje-b` a tamaño final; piezas v3 definitivas; montaje a 1920 y comprobaciones.
