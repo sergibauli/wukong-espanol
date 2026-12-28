@@ -131,3 +131,9 @@ Sonido, en segundos dentro del trozo: 1 cae 0,53 · 7 cae 0,77 · se abre 1,0 ·
 
 ### Encargo directo del dueño (28 dic)
 Un agente exigente puntúa cada sección; se busca lo más destacado y espectacular de cada una, exagerando animación y 3D; el juego estrella es el Viaje del Rey Mono. Con media de 9 se junta el vídeo completo. Libertad creativa total.
+
+### Dónde sale otro mono (mirado el 28 dic sobre promo-wukong-v2.mp4)
+- Arranque 0-245: de espaldas hasta el 210 y ya coincide con el del juego (diadema, traje rojo, pañuelo amarillo). Solo cambia el giro de frente, **212-245**: ahí va `monoVivo` algo mayor, tapando entero al de la toma (bastón y cola incluidos) y con nube delante. No tocar 0-210.
+- Cine 3870-4035: el mono realista de la serie sale en casi todos los planos. Buscar en `public/tv/rey-mono/s1e01…05.mp4` planos de paisaje, guardián, piedras y puerta sin él.
+- Parejas 6165-6435: mono pequeño en la nube hacia 6165 y 6310-6330; el resto está limpio. Encuadrar el cuadro que despierta más cerca, sin la nube.
+- Karts 6435-6465: el piloto es otro mono. Mirar `capturas-mp4/juegos/turbo.mp4`: circuito, meta u objetos, sin piloto de cerca.
