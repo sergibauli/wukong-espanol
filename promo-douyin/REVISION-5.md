@@ -99,3 +99,22 @@ Fotograma contado desde el inicio de cada trozo (30 por segundo).
 - **Entrada a los 17 juegos** (4034–4146): plano nuevo `cine3d.py juegos` (`v2/blender/juegos.py`): el 17 cae al agua, se abre como una puerta y los 17 juegos salen del río en gradas. Falta: capa de títulos, nota y render final.
 - Sin empezar: pinyin y temas, cajones, biombos, exámenes, todas las pantallas, cambios de toma del dragón, presentación y remates.
 - **Prueba del cierre para el dueño** (432×768, 343 fot.): `salida/tramos/pruebas/prueba-cierre-6735-7078.mp4`. El código sale de frente; se lee en todos los fotogramas mirados (uno de cada seis) desde el 132 del trozo. Las gotas azules son del fondo antiguo: en el cálculo final son de cristal. No se entrega el final hasta su visto bueno.
+
+## El Rey Mono fuera del Viaje: ¿es siempre el mismo?
+Hoja con todas las caras: `salida/tramos/pruebas/caras-mono.jpg` (el número es el fotograma de la película v2). Diseño bueno = el del juego: cara redonda, orejas grandes, diadema dorada con rubí, traje rojo y pañuelo amarillo.
+| Fotogramas | Dónde | ¿Coincide? |
+|---|---|---|
+| 0-245 | Arranque (de espaldas) y dragón (de cara) | **No**: mismo traje y diadema, pero pelo granate, cara más pequeña y ojos menores |
+| 405-500 | Aros y piedras | Sí |
+| 630 | A1, sillón | Sí |
+| 2340 | Sala de examen | Sí |
+| 3825 | Oral | Sí |
+| 3870-4035 | Cine | **No**: es el mono realista de la serie que se ve en la app (grabación); se puede encuadrar otro plano |
+| 4095-4145 | 17 juegos | Sí en la v2; en la pieza nueva no sale en grande |
+| 4185-4365 | Cartas de los cuatro mundos | Sí |
+| 5760-5895 | Gong | Sí |
+| 6165 | Parejas, dibujo del tablero | **No**: ilustración de la app, pequeña y de perfil |
+| 6435 | Karts | **No**: ilustración de la app, pelo de punta y cara más adulta |
+| 6615-6660 | Remate de juegos y pantallas | Sí |
+| 6885-7078 | Cierre | Sí. El cierre nuevo usa ese mismo diseño (`v2/capturas/mono-vivo`) |
+

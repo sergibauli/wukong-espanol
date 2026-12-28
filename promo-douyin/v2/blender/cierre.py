@@ -90,6 +90,20 @@ def monta(cam, raiz, curva):
     # farolillos que suben
     mf = M('vuela'); gz = mf.n('SeparateXYZ', {0: mf.n('TexCoord').outputs['Object']}).outputs[2]; mf.n('OutputMaterial', {0: mf.n('Emission', {0: mf.rampa(mf.mate('ADD', gz, .5), [(.0, '#fff0b0'), (.35, '#ffab3c'), (1, '#e2491c')]), 1: 1.7}).outputs[0]})
     ns = 20; pf = [(.30, -.5), (.36, -.2), (.42, .15), (.40, .38), (.24, .5), (0, .54)]; fa = malla([(r_*math.cos(2*PI*i/ns), r_*math.sin(2*PI*i/ns), z) for r_, z in pf for i in range(ns)], [(j*ns+i, j*ns+(i+1) % ns, (j+1)*ns+(i+1) % ns, (j+1)*ns+i) for j in range(len(pf)-1) for i in range(ns)], mf.m); mef = fa.data; D.objects.remove(fa); FA = [enlaza(D.objects.new('f', mef)) for _ in range(46)]
+    # detalles del canal mientras se ve el código: barcas de toldo con farol, pétalos y farolillos que pasan junto a la cámara
+    MA, TO, BL = liso('#5a2412', .45, Coat_Weight=.3), liso('#b3202a', .5), O; BA = []
+    for bx, by, vy, giro in ((-3.1, Y0+1.5, .22, .12), (3.3, Y0+6.5, -.30, PI-.15), (-2.6, Y0+13, -.25, PI+.1)):
+        e = enlaza(D.objects.new('ba', None)); n = 24; an = lambda u: .62*math.sin(PI*min(1, max(0, .06+.88*u)))**.6; al = lambda u: .34+.42*abs(2*u-1)**2.6
+        cas = malla([(math.sin(a)*an(i/n), (i/n-.5)*3.6, al(i/n)-(al(i/n)+.12)*math.cos(a)**.8) for i in range(n+1) for a in [(-PI/2+PI*j/10)*.999 for j in range(11)]], [(i*11+j, i*11+j+1, (i+1)*11+j+1, (i+1)*11+j) for i in range(n) for j in range(10)], MA, .05)
+        tol = malla([(.6*math.cos(PI*j/14), y, .36+.72*math.sin(PI*j/14)) for y in (-.75, -.25, .25, .75) for j in range(15)], [(k*15+j, k*15+j+1, (k+1)*15+j+1, (k+1)*15+j) for k in range(3) for j in range(14)], TO, .05); cub = malla([(sx*an(i/n)*.97, (i/n-.5)*3.6, al(i/n)*.86) for i in range(n+1) for sx in (-1, 1)], [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(n)], liso('#a8642c', .6), .03); hs = [cas, tol, cub]
+        for y in (-.75, .75): hs.append(tubo([(.6*math.cos(PI*j/20), y, .36+.72*math.sin(PI*j/20)) for j in range(21)], .04, BL))
+        for sx in (-1, 1): hs.append(tubo([(sx*an(i/n), (i/n-.5)*3.6, al(i/n)) for i in range(n+1)], .035, BL))
+        for y in (-1.25, 1.25): hs.append(tubo([(0, y, .3), (0, y, 1.5)], .025, MA)); f_ = enlaza(D.objects.new('bf', mef)); f_.scale = (.45,)*3; f_.location = (0, y, 1.45); hs.append(f_)
+        l_ = luz('POINT', (0, 0, .75), 45, '#ffb050', .25); hs.append(l_)
+        for h in hs: h.parent = e
+        BA.append((e, bx, by, vy, giro))
+    mp = M('petalo'); mp.n('OutputMaterial', {0: mp.n('Emission', {0: srgb('#ff8fb8'), 1: .85}).outputs[0]}); pe = malla([(-.5, 0, 0), (-.3, .3, .1), (0, .42, .16), (.3, .3, .1), (.5, 0, 0), (.3, -.3, .1), (0, -.42, .16), (-.3, -.3, .1), (0, 0, -.05)], [(i, (i+1) % 8, 8) for i in range(8)], mp.m); mep = pe.data; D.objects.remove(pe); PE = [enlaza(D.objects.new('pe', mep)) for _ in range(130)]
+    FC = [enlaza(D.objects.new('fc', mef)) for _ in range(8)]
     # luces de estudio que acompañan al sobre: principal cálida, contra azul y brillo para el oro
     k1 = luz('AREA', (-3.4, Y0-6.5, 7.5), 620, '#ffe2b4', 2.6, (0, Y0, 3)); k2 = luz('AREA', (5, Y0+2.5, 6), 700, '#66c8ff', 2.4, (0, Y0, 3)); k3 = luz('AREA', (3.6, Y0-6, 3), 220, '#ffb06a', 2.6, (0, Y0, 4)); k1.visible_glossy = k2.visible_glossy = False; k4 = luz('AREA', (-1.5, Y0-15, 10), 420, '#ffdca0', 9, (0, Y0, 5.5))  # panel que se refleja en la cara de las cifras
     esconde = lambda o, no: (setattr(o, 'hide_render', no), [setattr(c, 'hide_render', no) for c in o.children])
@@ -128,6 +142,9 @@ def monta(cam, raiz, curva):
         cc.foreach_set('co', al); on.data.update()
         for i, o in enumerate(FA):  # suben desde detrás de las casas, cada uno a su ritmo
             cap = i % 3; yy = Y0+[2.5, 9, 20][cap]+4*azar(i+7); xx = (azar(i+1)-.5)*[9, 17, 30][cap]; xx += math.copysign([2.6, 2, 0][cap], xx); zz = -3-9*azar(i+2)+(t+1.2)*(.75+.5*azar(i+4))*1.35; zz = zz if zz < 24 else -5; o.hide_render = zz < .9 or t < .6; k = [.62, .85, 1.25][cap]*tr(zz, .8, 2.2)+.001; o.location = (xx+.25*math.sin(t*.7+i), yy, zz); o.rotation_euler = (.08*math.sin(t+i), .08*math.cos(t*.8+i), i); o.scale = (k, k, k)
+        for e, bx, by, vy, gi in BA: e.location = (bx+.08*math.sin(t*.6+by), by-vy*(t-4), .02+.035*math.sin(t*1.5+by)); e.rotation_euler = (.02*math.sin(t*1.2+by), .045*math.sin(t*1.1+bx), gi+.04*math.sin(t*.5)); esconde(e, t < A+.2)
+        for i, o in enumerate(PE): zz = 9.5-((t*(.55+.4*azar(i+3))+10*azar(i+1)) % 9.6); o.location = ((azar(i*2+5)-.5)*11+.5*math.sin(t*.9+i), Y0-5+20*azar(i*3+2)+.3*math.sin(t*.7+i*2), zz); o.rotation_euler = (t*(.8+azar(i))+i, t*(.6+azar(i+6))+i*2, i); k = .075+.06*azar(i+8); o.scale = (k*tr(zz, .05, .4)+.0005,)*3; o.hide_render = t < A+.2
+        for i, o in enumerate(FC): h = 4.9+.78*i; bo = -1 if i % 2 else 1; o.location = (bo*(2.7+.7*azar(i+3))+.15*math.sin(t+i), Y0-3.2+1.45*i+.4*azar(i), 1.2+(t-h)*1.25); o.hide_render = not 0 < t-h < 6; k = .62*tr(t, h, h+.8)+.001; o.scale = (k, k, k); o.rotation_euler = (.07*math.sin(t+i), .07*math.cos(t+i), i)
     return anima
 def esfera(a=8, n=12): return [(math.sin(PI*j/a)*math.cos(2*PI*i/n), math.sin(PI*j/a)*math.sin(2*PI*i/n), math.cos(PI*j/a)) for j in range(a+1) for i in range(n)], [(j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i) for j in range(a) for i in range(n)]
 def ttf(raiz, n, pk='noto-sans-sc'):
