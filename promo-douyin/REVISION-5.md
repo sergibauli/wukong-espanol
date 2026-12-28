@@ -60,6 +60,7 @@ Media: A 8,2 · G 8,3.
 |---|---|---|---|---|
 | Cierre | `v3-cierre-6735-7078.mp4` (23,2 MB; principio rehecho, sigue a las pantallas sin corte: montar JUNTOS; código leído en los 211 fotogramas 132-342; ninguno casi repetido) | 343 (6735-7077) | sobre 6,3 / 6,2 | 7,0 / 7,4 en la 5.ª prueba, antes de los últimos arreglos |
 | Giro del mono | `v3-giro-212-248.mp4` (mono del juego acabando el giro del bastón; el salto de tamaño del 224 al 225 pasa a acercamiento suave) | **37** (212-248; el mono sigue a la vista en la tableta hasta el 248) | — | sin puntuar |
+| Juegos | `v3-juegos-4034-4146.mp4` (24,1 MB; ninguno casi repetido) | 281 (sustituye 4034-4145) | — | 7,4 / 7,9 en la 5.ª prueba, antes de los últimos arreglos |
 | Todas las pantallas | `v3-pantallas-6593-6734.mp4` (29,8 MB; ninguno casi repetido) | 142 (6593-6734) | — | sin puntuar |
 
 ## Propuestas para el montaje (sin aplicar)
