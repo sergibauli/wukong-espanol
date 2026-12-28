@@ -2,6 +2,7 @@
 import * as React from "react";
 import { QUIEN } from "./personajes.js";
 import { manos } from "./manos.js";
+import { dentro, hora } from "./camara.js";
 import { LIENZO, crearCuerpo, preparar, ruta, vacia } from "./cuerpo.js";
 import "../../../styles/v67-viaje-cuerpo.css";
 
@@ -21,21 +22,21 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) 
   ahora.current = [estado, pose, clave];
   React.useEffect(() => {
     if (modo === "quieto") return undefined;
-    const el = caja.current, frente = el.closest(".vj-frente") || document.body, lienzo = document.createElement("canvas"); lienzo.setAttribute("aria-hidden", "true"); el.append(lienzo);
+    const el = caja.current, frente = el.closest(".vj-camara") || document.body, lienzo = document.createElement("canvas"); lienzo.setAttribute("aria-hidden", "true"); el.append(lienzo);
     let m = null; try { m = crearCuerpo(lienzo, { color, lado }); } catch { /* sin WebGL */ } if (!m) { lienzo.remove(); pon("quieto"); return undefined; }
     motor.current = m; m.pon(...ahora.current);
-    const enPantalla = (x, y, r) => { const c = lienzo.getBoundingClientRect(), f = frente.getBoundingClientRect(), L = LIENZO[lado], e = c.height / L.alto; return { x: c.left - f.left + (lado ? L.delante + x : L.detras - x) * e, y: c.bottom - f.top - (L.suelo + y) * e, r: r * e }; };
+    const enPantalla = (x, y, r) => { const c = dentro(frente, lienzo.getBoundingClientRect()), L = LIENZO[lado], e = c.height / L.alto; return { x: c.left + (lado ? L.delante + x : L.detras - x) * e, y: c.bottom - (L.suelo + y) * e, r: r * e }; };
     m.alSoltar = (b) => !frente.dispatchEvent(new CustomEvent("vj-tiro", { cancelable: true, detail: { ...b, k: lado, ...enPantalla(b.x, b.y, b.r) } }));
     let U = 200, raf = 0, antes = 0, visto = false, vivo = false;
-    const donde = () => { const a = el.getBoundingClientRect(), b = frente.getBoundingClientRect(); return a.left + a.width / 2 - b.left; };
+    const donde = () => { const a = dentro(frente, el.getBoundingClientRect()); return a.left + a.width / 2; };
     const medir = () => {
       const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; U = Math.min(h, w / m.aspecto);
       const L = LIENZO[lado], W = Math.round(U * (L.delante + L.detras)), A = Math.round(U * L.alto), dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(TOPE / (W * A)));
-      Object.assign(lienzo.style, { width: `${W}px`, height: `${A}px`, left: `${Math.round(w / 2 - U * (lado ? L.delante : L.detras))}px`, bottom: `${Math.round(U * ((lado ? 0.015 : 0.05) - L.suelo))}px` }); m.mide(U, dpr, W, A, frente.clientWidth / U, (el.getBoundingClientRect().bottom - frente.getBoundingClientRect().top) / U);
+      Object.assign(lienzo.style, { width: `${W}px`, height: `${A}px`, left: `${Math.round(w / 2 - U * (lado ? L.delante : L.detras))}px`, bottom: `${Math.round(U * ((lado ? 0.015 : 0.05) - L.suelo))}px` }); m.mide(U, dpr, W, A, frente.clientWidth / U, dentro(frente, el.getBoundingClientRect()).bottom / U);
     };
     const mira = new ResizeObserver(medir); mira.observe(el); medir(); m.medir = medir;
     const pinta = (t) => {
-      raf = requestAnimationFrame(pinta); const dt = antes ? Math.min(0.22, (t - antes) / 1000) : 0; antes = t;
+      raf = requestAnimationFrame(pinta); const h = hora(t), dt = antes ? Math.max(0, Math.min(0.22, (h - antes) / 1000)) : 0; antes = h;
       const M = manos[lado]; if (m.cargando && manos.manda) { if (M.va) { M.va = false; m.lanza(); } } else if (m.cargando) { const boton = document.querySelector("button.vj-dado"); if (boton) visto = true; else if (visto || m.segundos > 1) { visto = false; m.lanza(); } } // suelta el dado cuando lo suelta la partida
       if (m.paso(dt, donde() / U) && !vivo) { vivo = true; pon("vivo"); }
       if (m.mano) { Object.assign(M, enPantalla(...m.mano), { t }); if (m.suelta) M.suelta = true; }

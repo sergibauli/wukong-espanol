@@ -16,7 +16,7 @@ function tambor(t, v = 1, f = 74, cola = 1.7) {
   sola("sine", [f * 2.3, f, f * 0.86], cola, 0.95); sola("sine", [f * 3.2, f * 1.59], cola * 0.5, 0.42); sola("triangle", [f * 4.4, f * 2.3], cola * 0.3, 0.3); sola("sine", [f * 5, f * 3.5], 0.18, 0.22);
   const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), e = ctx.createGain(); s.buffer = ruido; b.type = "lowpass"; b.frequency.setValueAtTime(3200, t); b.frequency.exponentialRampToValueAtTime(260, t + 0.12); e.gain.setValueAtTime(0.55, t); e.gain.exponentialRampToValueAtTime(0.0008, t + 0.16); s.connect(b).connect(e).connect(g); s.start(t, Math.random() * 0.5); s.stop(t + 0.2);
 }
-function listo() { try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return false; montar(new C()); } if (ctx.state === "suspended") ctx.resume?.().catch?.(() => {}); return true; } catch { return false; } }
+function listo() { try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return false; montar(new C()); } if (ctx.state !== "running") ctx.resume?.().catch?.(() => {}); return true; } catch { return false; } }
 
 const nudo = (t, dur, v, sube = 0.02, cae = 0.6) => { const vol = v * fuerza; const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + sube); g.gain.setValueAtTime(vol, t + Math.max(sube, dur * (1 - cae))); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); g.connect(salida); return g; };
 const curva = (p, puntos, t, dur) => { p.setValueAtTime(puntos[0], t); puntos.slice(1).forEach((f, i) => p.exponentialRampToValueAtTime(f, t + (dur * (i + 1)) / (puntos.length - 1))); };
@@ -106,17 +106,36 @@ export function golpeDado(que, k = 0) {
   } catch { /* sin sonido se juega igual */ }
 }
 
-// Frases en chino (scripts/frases-viaje.py): dos para celebrar un acierto y dos para reírse del rival que falla, y «666» (¡qué crack!) al sacar un 6. El texto sale en su bocadillo.
+// Los golpes del choque. Los graves van por el parche, que los satura: así se oyen también en el altavoz del móvil
+const COMBATE = {
+  /** Se junta la energía: sube y sube hasta que la suelta. `k`: 0 fuego, 1 hielo. `seg`, lo que dura. */
+  carga: (t, k, seg) => { onda("sawtooth", [55, 82, 165], t, seg, nudo(t, seg, 0.07, seg * 0.8, 0.12)); onda("sine", k ? [420, 700, 1680] : [180, 300, 760], t, seg, nudo(t, seg, 0.09, seg * 0.85, 0.1), { vib: 40, ritmo: 17 }); aire(t, seg, 0.2, k ? [900, 1800, 6400] : [220, 520, 2600], 1.1); },
+  lanza: (t, k) => { aire(t, 0.42, 0.5, k ? [6200, 1500] : [3400, 420], 0.7); onda("sine", [260, 70], t, 0.3, nudo(t, 0.3, 0.4, 0.004, 0.9)); onda("sawtooth", [700, 130], t, 0.24, nudo(t, 0.24, 0.06, 0.004, 0.9)); if (k) campana(t, 1760, 0.06, 0.5); },
+  /** `f`, de 0 a 1: lo fuerte que da. */
+  impacto: (t, k, f) => { tambor(t, 0.9 + 0.4 * f, 62 - 10 * f, 0.7 + 0.7 * f); aire(t, 0.05, 0.6, 5200, 0.6, "highpass"); aire(t, 0.4 + 0.5 * f, 0.5, [3000, 140], 0.6, "lowpass"); if (k) [1568, 2093, 2794, 3520].forEach((n, i) => campana(t + 0.01 + i * 0.035, n, 0.07 + 0.04 * f, 0.55)); else aire(t + 0.05, 0.7 + 0.4 * f, 0.26, [900, 260], 0.8); for (let i = 0; i < 3 + 4 * f; i++) madera(t + 0.16 + i * 0.07 + Math.random() * 0.05, 210 + Math.random() * 260, 0.1); },
+  remate: (t, k) => { aire(t, 0.03, 0.8, 6000, 0.5, "highpass"); tambor(t, 1.5, 46, 2.6); tambor(t + 0.03, 0.8, 88, 0.9); COMBATE.impacto(t + 0.42, k, 1); aire(t + 0.42, 2, 0.4, [1400, 90], 0.6, "lowpass"); onda("sine", [120, 28], t, 1.9, nudo(t, 1.9, 0.5, 0.005, 0.9)); [98, 147, 233].forEach((n, i) => onda("sine", [n, n * 0.985], t + 0.02, 2.2, nudo(t + 0.02, 2.2, 0.12 / (1 + i * 0.6), 0.005, 0.99))); },
+  cae: (t, k, f) => { onda("sine", [120, 46], t, 0.22, nudo(t, 0.22, 0.4 + 0.25 * f, 0.003, 0.95)); aire(t, 0.3, 0.24, [900, 160], 0.6, "lowpass"); madera(t + 0.06, 240, 0.12); },
+  para: (t) => { tambor(t, 0.8, 84, 0.6); [392, 587, 880, 1245].forEach((n, i) => campana(t, n, 0.13 / (1 + i * 0.3), 1.3)); aire(t, 0.3, 0.3, [4200, 900], 0.8); },
+  rebota: (t) => { [1318, 1976, 2637].forEach((n, i) => campana(t + i * 0.03, n, 0.1, 0.8)); onda("sine", [180, 620], t, 0.25, nudo(t, 0.25, 0.2, 0.01, 0.6)); },
+};
+/** Un sonido del choque: carga, lanza, impacto, remate, cae, para (el escudo) o rebota (el espejo). `k`: 0 fuego, 1 hielo. Devuelve cómo callarlo, por si se salta la escena. */
+export function combate(que, k = 0, f = 0.5) {
+  if (!listo()) return () => {}; const antes = salida, g = ctx.createGain(); g.connect(antes);
+  try { salida = g; COMBATE[que]?.(ctx.currentTime + 0.005, k, f); } catch { /* sin sonido se juega igual */ } finally { salida = antes; }
+  const c = ctx; setTimeout(() => g.disconnect(), 6000); return () => { try { g.gain.setTargetAtTime(0, c.currentTime, 0.03); } catch { /* ya no suena */ } };
+}
+
+// Frases en chino (scripts/frases-viaje.py): dos para celebrar un acierto y dos para reírse del rival que falla, «666» (¡qué crack!) al sacar un 6 y, en el duelo, un grito al atacar, otro al recibir, el de quien cae y el de quien gana. El texto sale en su bocadillo.
 export const FRASES = { listo: ["我真聪明！", "我太聪明啦！"], tonto: ["你真笨！", "你好笨呀！"], seis: ["六六六！"] };
 const grabadas = {};
 const grabada = (f) => { if (!grabadas[f]) { const c = ctx; grabadas[f] = fetch(`./juegos/viaje/frases/${f}.mp3`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }).then((d) => new Promise((ok, no) => c.decodeAudioData(d, ok, no))); grabadas[f].catch(() => { delete grabadas[f]; }); } return grabadas[f]; };
 /** Dice en chino la frase `n` (0 o 1) de `tipo`, «listo» o «tonto», con la voz de `color`. `espera` en segundos. */
 export async function decirChino(color, tipo, n, espera = 0) {
-  if (!listo()) return; const f = `${color}${n + ({ tonto: 2, seis: 4 }[tipo] || 0)}`, c = ctx, cuando = c.currentTime + espera;
+  if (!listo()) return; const f = `${color}${n + ({ tonto: 2, seis: 4, ataca: 5, duele: 6, cae: 7, vence: 8 }[tipo] || 0)}`, c = ctx, cuando = c.currentTime + espera;
   try {
     const b = await grabada(f);
     if (c.currentTime > cuando + 1.2) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = 0.95; s.connect(g).connect(salida); s.start(Math.max(cuando, c.currentTime));
   } catch { /* queda el bocadillo */ }
 }
 /** Deja preparadas las frases de quienes juegan. */
-export const prepararFrases = (colores) => { if (listo()) for (const c of colores) for (let i = 0; i < 5; i++) Promise.resolve(grabada(`${c}${i}`)).catch(() => {}); };
+export const prepararFrases = (colores) => { if (listo()) for (const c of colores) for (let i = 0; i < 9; i++) Promise.resolve(grabada(`${c}${i}`)).catch(() => {}); };

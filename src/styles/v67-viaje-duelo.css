@@ -174,3 +174,15 @@
 @media (orientation: landscape) and (max-height: 560px) { .vj-prisa { top: auto; bottom: 14px; left: 14px; } } /* apaisado: en la esquina, lejos del dado y del dragón */
 @keyframes vjPrisa { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .vj-prisa { animation: none; } }
+
+/* v82 · El choque, como una escena de cine (camara.js): las capas del duelo se acercan a la vez; el campo se oscurece para que destaquen los luchadores; las placas se apartan mientras dura y vuelven con el daño */
+.vj-camara { position: absolute; z-index: 0; inset: 0; }
+.vj-velo { position: absolute; z-index: -1; inset: -1px; background: #07030f; opacity: 0; transition: opacity .5s; } .es-choque .vj-velo { opacity: .42; } .es-final.es-choque .vj-velo { opacity: .62; } .es-golpe .vj-velo { opacity: .12; }
+.es-final.es-golpe .vj-velo { animation: vjNegro 1.1s linear; } @keyframes vjNegro { 0%, 14% { opacity: .92; } 42% { opacity: .55; } 100% { opacity: .12; } }
+.vj-frente .vj-placa { transition: opacity .3s; } .vj-frente.es-choque .vj-placa { opacity: 0; } .vj-frente.es-golpe .vj-placa { animation: vjPlacaVuelve .3s .42s both; } .vj-frente.es-golpe.es-final .vj-placa { animation-delay: 1.25s; } @keyframes vjPlacaVuelve { from { opacity: 0; } to { opacity: 1; } }
+.vj-frente.es-golpe .vj-placa__vida i.es-cae::after { animation-delay: .7s; animation-fill-mode: both; } .vj-frente.es-golpe.es-final .vj-placa__vida i.es-cae::after { animation-delay: 1.5s; }
+.vj-frente.es-golpe { animation: none; } /* tiembla la cámara, no los letreros */
+.vj-frente.es-golpe .vj-poder.es-escudo { animation: vjCede .5s .08s cubic-bezier(.2, .9, .3, 1); } .vj-frente .vj-poder.es-espejo { animation-delay: var(--rebota, 2.3s); } .vj-frente:not(.es-golpe) .vj-poder.es-escudo { animation: none; }
+/* La quemadura o la escarcha que deja el golpe en su roca */
+.vj-marca { position: absolute; left: 24%; right: 24%; top: 14%; height: 24%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 210, 110, .95), rgba(255, 92, 14, .75) 34%, rgba(40, 8, 4, .8) 62%, transparent); animation: vjMarca 1.6s ease-out both; } .vj-marca.es-hielo { background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(130, 205, 255, .8) 40%, rgba(30, 80, 190, .55) 66%, transparent); } @keyframes vjMarca { from { opacity: 1; transform: scale(.4); } 14% { transform: none; } 45% { opacity: .85; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vj-velo, .vj-frente .vj-placa, .vj-marca { transition: none !important; animation: none !important; } .vj-marca, .vj-velo { display: none; } .vj-frente.es-choque .vj-placa { opacity: 1; } }

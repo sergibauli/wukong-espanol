@@ -5,11 +5,11 @@ import { audioActual } from "../../../components/lesson/fx.js";
 import { useSound } from "../../../lib/sound.jsx";
 
 const TEMAS = { camino: 24 * 4 * 60 / 92, victoria: 32, duelo: 16 * 4 * 60 / 148 }, MARGEN = 0.5, VOLUMEN = { camino: 0.26, victoria: 0.36, duelo: 0.34 }, CAPA = { duelo: "duelo-ataque" }; // bucle en segundos, sin los márgenes del mp3
-let ctx = null, salida = null, quiere = null, suena = null, fin = 0, reloj = 0; const buferes = {};
+let ctx = null, salida = null, hueco = null, quiere = null, suena = null, fin = 0, reloj = 0; const buferes = {};
 
 const hablando = () => { const a = audioActual(); return Boolean((a && !a.paused && !a.ended) || window.speechSynthesis?.speaking); };
 function vigilar() { if (ctx && salida) salida.gain.setTargetAtTime(document.hidden ? 0 : hablando() ? 0.22 : 1, ctx.currentTime, hablando() ? 0.06 : 0.35); }
-const despertar = () => { if (ctx?.state === "suspended") ctx.resume?.().catch?.(() => {}); };
+const despertar = () => { if (ctx && ctx.state !== "running") ctx.resume?.().catch?.(() => {}); };
 
 async function cargar(tema) {
   const r = await fetch(`./juegos/viaje/musica/${tema}.mp3`); if (!r.ok) throw new Error(String(r.status));
@@ -23,12 +23,14 @@ async function ponerCapa(s) {
 }
 /** `x`, de 0 a 1: cuánta batalla hay en la música. */
 export function avivar(x) { brio = x; const c = suena?.capa; if (c && ctx) c.v.gain.setTargetAtTime(x * 0.42, ctx.currentTime, x ? 0.08 : 0.5); }
+/** La música se aparta un instante para que se oiga el golpe, y vuelve. `seg`: lo que tarda en volver. */
+export function agachar(seg = 0.5) { if (!ctx || !hueco) return; const t = ctx.currentTime, g = hueco.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0.12, t, 0.015); g.setTargetAtTime(1, t + seg * 0.45, seg * 0.35); }
 async function poner(tema) {
   clearTimeout(fin); quiere = tema;
   if (suena?.tema === tema) return;
-  if (!tema) { callar(suena, 0.9); suena = null; clearInterval(reloj); reloj = 0; fin = setTimeout(() => { if (!quiere) { ctx?.close?.().catch?.(() => {}); ctx = salida = null; for (const k in buferes) delete buferes[k]; } }, 4000); return; }
+  if (!tema) { callar(suena, 0.9); suena = null; clearInterval(reloj); reloj = 0; fin = setTimeout(() => { if (!quiere) { ctx?.close?.().catch?.(() => {}); ctx = salida = hueco = null; for (const k in buferes) delete buferes[k]; } }, 4000); return; }
   try {
-    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C(); salida = ctx.createGain(); salida.connect(ctx.destination); }
+    if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C(); salida = ctx.createGain(); hueco = ctx.createGain(); salida.connect(hueco).connect(ctx.destination); }
     despertar(); const b = (buferes[tema] ||= cargar(tema)), datos = await b; if (quiere !== tema || !ctx || suena?.tema === tema) return;
     const f = ctx.createBufferSource(), v = ctx.createGain(); f.buffer = datos; f.loop = true; f.loopStart = MARGEN; f.loopEnd = MARGEN + TEMAS[tema]; v.gain.value = 0; v.gain.setTargetAtTime(VOLUMEN[tema], ctx.currentTime, tema === "camino" ? 0.8 : 0.15); f.connect(v).connect(salida); f.start(0, MARGEN);
     callar(suena, tema === "duelo" ? 0.35 : 0.8); const s = (suena = { tema, f, v, t0: ctx.currentTime }); if (CAPA[tema]) ponerCapa(s); reloj ||= setInterval(vigilar, 120);

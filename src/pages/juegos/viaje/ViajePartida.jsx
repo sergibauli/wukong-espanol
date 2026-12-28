@@ -11,7 +11,7 @@ import { MarcoPartida, BotonMarco, Dato, HojaPartida } from "../tablero/MarcoPar
 import { META, MUNDOS, PREMIO_RETO, RACHA_DOBLE, ESPECIALES, NUBES, REGLAS_CASILLAS, CELDAS, LADO, crearPreguntas, crearMazoPreguntas, esSegura, recorrido } from "../viajeLogica.js";
 import { Cielo, Subiendo } from "./Cielo.jsx";
 import { montanaLista, tomarMontana } from "./escenario.js";
-import { avivar, useMusica } from "./musica.js";
+import { agachar, avivar, useMusica } from "./musica.js";
 import { FICHAS, HEROES, QUIEN, imagen, cara, otroHeroe } from "./personajes.js";
 import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { CHOQUE, DEVUELTO } from "./Ataque.jsx";
@@ -19,7 +19,8 @@ import { DueloEscena, DueloFrente, RONDAS } from "./Duelo.jsx";
 import { gasta, piensa, posibles, tactica } from "./Elige.jsx";
 import { Cinematica, esperarReto, hayCine, prepararCines, prepararRivales, soltarCines } from "./Cinematica.jsx";
 import { adelantar } from "./cuerpo.js";
-import { decirChino, FRASES, golpeDado, prepararFrases, voz as hablar } from "./voces.js";
+import { empezar, golpear, libre } from "./camara.js";
+import { combate, decirChino, FRASES, golpeDado, prepararFrases, voz as hablar } from "./voces.js";
 import { Plana } from "./plana.js";
 import { TableroViaje } from "./TableroPlano.jsx";
 import "../../../styles/v34-juegos-viaje.css";
@@ -33,7 +34,7 @@ const RECTA = 54; // desde aquí se avisa de que falta poco
 
 export default function ViajePartida({ contenido, config, alSalir, alCambiarUnidad }) {
   const { playCorrect, playWrong, playWin, playLose, playClick, playSpell, soundEnabled, musicEnabled, toggleMusic } = useSound();
-  const sonido = React.useRef({}); sonido.current = { playCorrect, playWrong, playWin, playLose, playClick, playSpell, voz: (...a) => soundEnabled && hablar(...a), dado: (...a) => soundEnabled && golpeDado(...a), chino: (...a) => soundEnabled && decirChino(...a) };
+  const sonido = React.useRef({}); sonido.current = { playCorrect, playWrong, playWin, playLose, playClick, playSpell, voz: (...a) => soundEnabled && hablar(...a), dado: (...a) => soundEnabled && golpeDado(...a), chino: (...a) => soundEnabled && decirChino(...a), combate: (...a) => (soundEnabled ? combate(...a) : () => {}) };
   const [grupos, setGrupos] = React.useState(null);
   const [lista, setLista] = React.useState(montanaLista), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false), [detalle, setDetalle] = React.useState(false), [mirando, setMirando] = React.useState(false), mirada = React.useRef(null);
   const [, setTick] = React.useState(0), pintar = React.useCallback(() => setTick((t) => t + 1), []);
@@ -233,7 +234,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     if (!visto && casilla) { e.casilla("reto", i); await esperar(650, id); }
     for (const x of dos) if (x.lleva) { x.lleva = false; e.colgar(); }
     e.arena(true); if (visto) { pone({ fase: "entra" }); await esperar(450, id); } else { son.dado("duelo"); setTimeout(() => son.voz(j.color, "elige"), 500); pone({ fase: "cartel" }); await esperar(2300, id); }
-    const vida = [RONDAS, RONDAS], usadas = [new Set(), new Set()]; let val, g, p, orbes, efecto;
+    const vida = [RONDAS, RONDAS], usadas = [new Set(), new Set()]; let val, g, p, orbes, efecto, ataques = 0; libre();
+    const ligera = !!e.ahorro || e.mediaCorta > 27 || navigator.deviceMemory <= 2;
     for (let ronda = 1, tanda = 0; ; tanda++) { // `tanda` cuenta también los empates
       const va = (o) => pone({ ronda, tanda, vida: [...vida], ...o }); val = []; orbes = []; e.limpiarArena();
       if (tanda) { son.dado("tambor", 1); va({ fase: "ronda" }); await esperar(700, id); }
@@ -252,14 +254,22 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       // Un solo ataque por ronda: el de quien ha sacado más. El otro se cubre y, si su bola es de defensa, le vale ahora
       const k = val[0] === val[1] ? null : val[0] > val[1] ? 0 : 1; efecto = k == null ? null : tactica(orbes[k], orbes[1 - k], val[k]); e.enfrentar(efecto?.devuelve ? 1 - k : -1);
       if (k == null) { son.dado("tambor", 2); va({ fase: "empate", val, orbes }); await esperar(1050, id); continue; } // nadie ataca
-      va({ fase: "choque", ataca: k, val, orbes, efecto }); avivar(1); e.campo?.atacar?.(k); son.voz(dos[k].color, "elige"); son.dado("grune", k); setTimeout(() => son.dado("fuego", k), 300); await esperar(CHOQUE + (efecto.devuelve ? DEVUELTO : 0), id, 900);
-      son.dado("tambor", 3); son.dado("choca"); e.campo?.golpe?.(2); navigator.vibrate?.([140, 50, 60]);
-      const cae = efecto.devuelve ? k : 1 - k; g = dos[1 - cae]; p = dos[cae]; const quita = (efecto.quita = Math.min(vida[cae], efecto.quita)); vida[cae] -= quita; if (!efecto.devuelve) vida[k] = Math.min(RONDAS, vida[k] + efecto.cura); va({ fase: "golpe", ganador: g.id, val, orbes, efecto, ko: !vida[cae] }); if (quita) son.voz(p.color, "golpe"); else son.playSpell?.(); setTimeout(() => son.voz(g.color, "acierta"), 650); await esperar(vida[cae] ? 1700 : 2000, id, 900); avivar(0);
+      // El primer ataque y el que decide se lucen; los de en medio van más ágiles (camara.js). Nada de esto cambia el resultado
+      const cae = efecto.devuelve ? k : 1 - k, quita = (efecto.quita = Math.min(vida[cae], efecto.quita)), ko = quita >= vida[cae], luce = ko && orbes[cae] !== "fenix" ? 2 : ataques++ ? 0 : 1, cruza = efecto.devuelve || !efecto.poder; g = dos[1 - cae]; p = dos[cae];
+      const citas = [], tras = (ms, f) => citas.push(setTimeout(f, ms)), corta = () => citas.splice(0).forEach(clearTimeout), { sale, da } = empezar(CHOQUE + (efecto.devuelve ? DEVUELTO : 0), luce), otras = { luce, ligera, rebota: Math.round(da - DEVUELTO), val, orbes, efecto };
+      va({ fase: "choque", ataca: k, ...otras }); avivar(1); e.campo?.atacar?.(k); if (luce) son.voz(dos[k].color, "elige"); const calla = son.combate("carga", k, sale / 1000); tras(300, () => son.dado("fuego", k));
+      tras(sale - 120, () => son.chino(dos[k].color, "ataca", 0)); if (cruza) tras(sale, () => { son.combate("lanza", k); navigator.vibrate?.(30); }); if (efecto.devuelve) tras(da - DEVUELTO, () => son.combate("rebota"));
+      try { await esperar(da, id, 900); } finally { corta(); calla(); }
+      const f = quita > 1 ? 1 : Math.max(val[0], val[1]) / 8; golpear(luce, f);
+      if (efecto.para) son.combate("para"); else if (quita) { son.combate(luce === 2 ? "remate" : "impacto", k, f); agachar(luce === 2 ? 1.5 : 0.5); } else son.dado("tambor", 1); if (quita || efecto.para) e.campo?.golpe?.(luce === 2 ? 3 : 2); navigator.vibrate?.(luce === 2 ? [220, 60, 260] : [140, 50, 60]);
+      vida[cae] -= quita; if (!efecto.devuelve) vida[k] = Math.min(RONDAS, vida[k] + efecto.cura); va({ fase: "golpe", ganador: g.id, ...otras, ko: !vida[cae] });
+      if (quita) { son.voz(p.color, "golpe"); tras(luce === 2 ? 700 : 260, () => son.chino(p.color, luce === 2 ? "cae" : "duele", 0)); tras(luce === 2 ? 1050 : 600, () => son.combate("cae", k, f)); } else son.playSpell?.(); if (luce === 1 || !quita) tras(950, () => son.voz(g.color, "acierta"));
+      try { await esperar(luce === 2 ? 2900 : ko ? 2000 : luce ? 1850 : 1700, id, luce === 2 ? 1700 : 900); } finally { corta(); } avivar(0);
       if (!vida[cae] && orbes[cae] === "fenix") { son.playSpell?.(); son.dado("fuego"); navigator.vibrate?.([30, 40, 60, 40, 120]); setTimeout(() => son.voz(p.color, "acierta"), 1100); va({ fase: "fenix", turno: cae, val, orbes }); await esperar(850, id); vida[cae] = 1; va({ fase: "fenix", alza: true, turno: cae, val, orbes }); await esperar(1800, id); }
       if (!vida[cae]) break; ronda++;
     }
     e.premiar(dos.indexOf(g)); son.dado("ruge"); const a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
-    pone({ fase: "fin", ganador: g.id, val, vida: [...vida] }); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "gana"); son.chino(g.color, "listo", 0, 0.9); await esperar(2100, id);
+    pone({ fase: "fin", ganador: g.id, val, vida: [...vida] }); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "gana"); son.chino(g.color, "vence", 0, 0.9); await esperar(2100, id);
     pone({ fase: "fin", burla: true, ganador: g.id, val, vida: [...vida] }); son.chino(g.color, "tonto", 0, 0); await esperar(1400, id); s.duelo = null; e.arena(false); pintar(); if (s.jugadores[s.turno]?.cpu) correr(AGIL, true);
     if (!esSegura(p.pos)) { e.seguir(p.id, 0.5); await retroceder(id, p, Math.max(0, p.pos - PREMIO_RETO), true); }
     e.seguir(g.id, 0.5); e.gesto(g.id, "salta", true); await caminar(id, g, c); s.paso = null; pintar(); e.seguir(i, 0.4);
