@@ -80,15 +80,16 @@ Fotograma contado desde el inicio de cada trozo (30 por segundo).
 | Juegos | 23 | cae el 7 | golpe más fuerte |
 | Juegos | 30 | el 17 se abre como una puerta | puerta pesada y soplo |
 | Juegos | 35–57 | los juegos salen del agua por filas | burbujas y cuatro toques que suben |
-| Juegos | 70–148 | vuelo por las tres filas | soplo de aire en cada giro (85, 118, 133) |
-| Juegos | 149–167 | las cartas vienen a cámara | soplo que crece hasta el corte |
+| Juegos | 72, 100, 128, 157 | saltan a cámara el coche, el mahjong, la ruleta y el teatro | soplo y golpe; debajo, motor, fichas, tictac de ruleta y campana de teatro |
+| Juegos | 186 | vuelve el conjunto entero | acorde brillante |
+| Juegos | 208–223 | las cartas vienen a cámara | soplo que crece hasta el corte |
 
 ## Duraciones
 
 | Trozo | Sustituye | Antes | Ahora | Nota para el montaje |
 |---|---|---|---|---|
 | Cierre | 6735–7078 | 343 | 343 | igual |
-| Juegos | 4034–4146 | 112 | 168 | un compás más (56,25 fotogramas, redondeado a 56): todo lo que sigue al 4146 se retrasa 56 |
+| Juegos | 4034–4146 | 112 | 224 | dos compases más (112,5 fotogramas, redondeado a 112): todo lo que sigue al 4146 se retrasa 112 |
 
 ## Estado (para poder seguir si se corta)
 
