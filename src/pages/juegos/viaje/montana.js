@@ -581,7 +581,7 @@ export class Montana {
   /** Hasta dónde puede subir el dado (en lados, desde su sitio) sin pasar a la otra mitad ni salirse por arriba. */
   techoDado(F, x = null) {
     const W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, k = this.puesto, alto = W < H * 0.9, [sx, sy] = sitioDuelo(k, W, H), raya = (0.5 + (sx + ((x || 0) * px) / W - 0.5) * (alto ? 0.28 : 1 / 0.32)) * H, cabe = k ? sy * H - F * px * 0.8 - 4 : sy * H - Math.max(raya + F * px * (alto ? 0.65 : (0.75 * H) / (0.32 * W)), F * px * 0.8) - 4; // `raya`: la frontera de campo.js en la vertical del dado
-    return x == null ? lim(cabe / px, 0.12, F * (k ? 0.62 : alto ? 0.42 : 1)) : cabe / px - 0.05;
+    return x == null ? lim(cabe / px, 0.12, F * (k ? 0.62 : alto ? 0.2 : 1)) : cabe / px - 0.05;
   }
   /** Cuánto crece el dado para enseñar lo que ha salido. */
   creceDado() { return this.puesto != null ? CRECE : Math.min(1.7, 1 + this.altoDado * 0.28); }
