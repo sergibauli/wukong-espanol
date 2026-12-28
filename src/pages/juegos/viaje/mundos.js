@@ -3,7 +3,7 @@
 // Todo en partes de la lámina o de la pantalla, con la y hacia abajo.
 /** De cada lámina: proporción, boca (donde nace el aliento), ojo, cabeza (centro y radio, en anchos) y, en apaisado, la meseta que pisa el luchador. */
 export const MUNDOS = [
-  { h: { as: 2048 / 1152, boca: [0.345, 0.335], ojo: [0.331, 0.23], cab: [0.315, 0.24, 0.085], meseta: [0.222, 0.655] }, v: { as: 1008 / 2240, boca: [0.665, 0.37], ojo: [0.752, 0.334], cab: [0.74, 0.355, 0.17] } },
+  { h: { as: 2048 / 1152, boca: [0.345, 0.335], ojo: [0.331, 0.23], cab: [0.315, 0.24, 0.085], meseta: [0.205, 0.655] }, v: { as: 1008 / 2240, boca: [0.665, 0.37], ojo: [0.752, 0.334], cab: [0.74, 0.355, 0.17] } },
   { h: { as: 2048 / 1152, boca: [0.655, 0.375], ojo: [0.691, 0.245], cab: [0.7, 0.27, 0.085], meseta: [0.815, 0.555] }, v: { as: 1152 / 2048, boca: [0.205, 0.213], ojo: [0.228, 0.163], cab: [0.265, 0.145, 0.15] } },
 ];
 export const esAlta = (W, H) => W < H * 0.9;
@@ -11,7 +11,7 @@ export const lamina = (k, alta) => `mundo-${k ? "hielo" : "fuego"}-${alta ? "v" 
 /** Dónde cae la lámina de `k` en una pantalla de W×H: { x, y, w, h }, y encima la boca, el ojo, la meseta y el dado en el aire. `solo`: llena la pantalla (torre); si no, comparte el campo del duelo. */
 export function encaje(W, H, k, solo) {
   const alta = esAlta(W, H), m = MUNDOS[k][alta ? "v" : "h"], as = W / H; let x, y, w, h;
-  if (!alta) { w = Math.max(1, m.as / as) * (solo ? 1.06 : 1); h = (w * as) / m.as; x = (1 - w) * (solo ? 0.5 : k ? 0.97 : 0.2); y = solo && as > 1.9 ? 0 : (1 - h) * (k ? 0.2 : 0.3); }
+  if (!alta) { w = Math.max(1, m.as / as) * (solo ? 1.06 : 1); h = (w * as) / m.as; x = (1 - w) * (solo ? 0.5 : k ? 0.97 : 0.2); if (!solo && !k) x -= Math.min(0.055, Math.max(0, x + 0.055 * w)); /* el mundo de fuego, corrido a la izquierda hasta que su roca roza el borde: así el dado tiene sitio antes de la frontera */ y = solo && as > 1.9 ? 0 : (1 - h) * (k ? 0.2 : 0.3); }
   else if (solo) { w = Math.max(1.22, (m.as / as) * 1.02); h = (w * as) / m.as; x = (1 - w) * (k ? 0.12 : 0.9); y = Math.max(1 - h, (k ? 0.22 : 0.34) - m.boca[1] * h); y = Math.min(0, y); }
   else { h = Math.max(k ? 0.86 : 0.8, as / m.as); w = (h * m.as) / as; x = (1 - w) * (k ? 0.1 : 1); y = k ? 0 : 0.585 - m.boca[1] * h; }
   const en = ([a, b]) => [x + a * w, y + b * h], boca = en(m.boca);

@@ -154,3 +154,11 @@
 @media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 54/100) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { bottom: 57%; } .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der .vj-duelo__risco.vj-duelo__risco { width: 108%; } }
 @media (orientation: landscape) and (max-height: 520px) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der, .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der.es-der.es-tira { translate: calc(-50% + var(--cede, 0) * 1vw) 12%; } }
 @media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 64/100) { .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der { bottom: 60%; } .vj-frente.vj-frente .vj-duelo__lado.es-der.es-der .vj-duelo__risco.vj-duelo__risco { width: 94%; } } /* tableta: la punta de su roca no llega al fuego */
+
+/* v80 · Quien reta, más atrás (abajo y a la izquierda) con su roca, para que su dado vuele sin chocar con la frontera; su placa baja con él. En apaisado lo mueve encaje() (mundos.js) y el dado, sitioDuelo (montana.js) */
+@media (max-aspect-ratio: 9/10) {
+  .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-izq, .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-izq.es-tira { left: 22%; bottom: 17%; }
+  .vj-frente.vj-frente .vj-duelo__lado.es-izq.es-izq .vj-duelo__risco.vj-duelo__risco { width: 110%; }
+  .vj-frente.vj-frente:not(.es-escoge) .vj-placa.es-izq.es-izq { bottom: 12.5%; }
+}
+@media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 54/100) { .vj-frente:not(.es-escoge) .vj-placa.es-izq.es-izq .vj-placa__orbe { left: -12%; top: -14%; } } /* pantalla corta: la bola no toca el dado */
