@@ -163,3 +163,6 @@ Un agente exigente puntúa cada sección; se busca lo más destacado y espectacu
 1. Cierre 6735-7077 (343, igual) · 2. Juegos 4034-4145 (112 → 281, +169) · 3. Giro del mono del arranque 212-248 (37, igual; entregado, `v2/herramientas/giro-mono.py`) · 4. Todas las pantallas y su remate 6593-6734 (142, igual; sin empezar). **Ninguna más.** Teatro 1869-2012, diccionario 3204-3347, cartas/ruleta 4304-4387 y gong 5723-5750 los recalcula el Director. Pendiente de decir al dueño si no se cambia: otros monos en cine 3870-4035, parejas (~6165 y 6310-6330) y karts 6435-6465.
 Finales: `fcierre.sh` y `fjuegos.sh` del scratchpad se retoman solos donde quedaron (límite de 2 h por tarea).
 - **Todas las pantallas** (6593-6734): escena nueva `v2/film/resto-pantallas.js`, unida sin corte al cierre (los fotogramas 0-14 del cierre son la misma toma). Fondo: `cine3d.py cierre --de=-142 --a=19` → `capturas/pantallas3d` (0-156) y 15-18 en `capturas/cierre3d`. Clips grabados: `estanque`, `dic`, `ordenador`. Al acabar hay que rehacer los primeros 19 fotogramas de `v3-cierre-6735-7078.mp4`.
+
+## Orden del dueño (28 dic): tráiler completo
+Al terminar juegos, pantallas y cierre se monta el tráiler completo sin esperar otro visto bueno. Sin respuesta sobre el arranque: se usa el mono nuevo. No incluye publicar.
