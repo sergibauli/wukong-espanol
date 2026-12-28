@@ -74,11 +74,14 @@ const cA = new Color(), cB = new Color(), cC = new Color(), cD = new Color();
 /** Dónde cae el dado de cada uno en el duelo, en partes de la pantalla: siempre en su mitad de la diagonal, sin pisar las placas con sus nombres. */
 /** Lo que mide de lado, en píxeles, el dado del duelo antes de crecer (CRECE) para enseñar lo que ha salido. */
 const pxDuelo = (W, H) => (W < H * 0.9 ? lim(Math.min(W * 0.14, H * 0.085), 42, 104) : lim(Math.min(W * 0.058, H * 0.12), 38, 116)), CRECE = 1.6;
-/** Dónde cae el dado de `k` (0 fuego, 1 hielo), en partes de la pantalla: en el centro del campo, cara a cara, cada uno arrimado al rayo por su lado y sin pisarlo. La línea es la de campo.js (EJE). `e`: su tamaño; `aparte`: cuánto se aleja del centro. */
+/** Dónde cae el dado de `k` (0 fuego, 1 hielo), en partes de la pantalla: en el centro del campo, cada uno en su lado y los dos a la misma distancia de la frontera (campo.js, EJE), sin tocarla ni pisar rocas, luchadores o placas. `e`: su tamaño; `aparte`: solo en el choque, cuánto se aleja del centro. */
 const sitioDuelo = (k, W, H, e = CRECE, aparte = 0) => {
-  const R = pxDuelo(W, H) * e * (W < H * 0.9 ? 0.64 : 0.9) + 11, l = k ? -1 : 1; // en apaisado van a la misma altura: con el hueco justo para que el rayo pase entre los dos
-  if (W < H * 0.9) { const x = 0.5 + l * (0.165 + aparte); return [x, 0.5 + 0.28 * (x - 0.5) + (l * R * Math.hypot(1, (0.28 * H) / W)) / H]; }
-  const y = k ? 0.36 : 0.46; return [0.5 + 0.32 * (y - 0.5) - l * ((R * Math.hypot(1, (0.32 * W) / H)) / W + aparte), y];
+  const R = pxDuelo(W, H) * e * (W < H * 0.9 ? 0.64 : 0.9) + 11, l = k ? -1 : 1;
+  if (W < H * 0.9) {
+    const sitio = (l) => { const x = 0.5 + l * (aparte ? 0.165 + aparte : l < 0 ? 0.18 : 0.135); return [x, 0.5 + 0.28 * (x - 0.5) + (l * R * Math.hypot(1, (0.28 * H) / W)) / H]; }, [x, y] = sitio(l); if (aparte) return [x, y];
+    return [x, y + l * lim(0.875 - (Math.min(W * 0.5, 330) * 0.4 + pxDuelo(W, H) * 0.92 + 14) / H - sitio(1)[1], 0, 0.05)]; // hacia atrás, hasta donde deja la placa de quien reta (bottom: 12.5%)
+  }
+  const y = k ? (H < 520 ? 0.45 : 0.48) : H < 520 ? 0.61 : 0.64; return [0.5 + 0.32 * (y - 0.5) - l * ((R * Math.hypot(1, (0.32 * W) / H)) / W + (aparte || 0.01)), y];
 };
 export class Montana {
   /** `mono`: rutas de las poses del Rey Mono. `alSeguir(mesa)`: tras cada fotograma (para colocar HTML). */
@@ -550,7 +553,7 @@ export class Montana {
   /** Lo arroja a su sitio: tiembla en sus manos, sale en un arco corto, gira en el aire rodeado de su elemento, cae a plomo, rompe el suelo, rebota y se asienta. Todo dentro de la mitad de quien tira. `meta`: con qué postura acaba. */
   async arrojar(meta, fuerza, alGolpe) {
     const d = this.dado, T = this.tirada, M = manos[this.puesto], k = this.puesto, R = this.ruedo, gesto = this.campo.aliento.gesto, eje = new Vector3(-1, k ? -0.55 : 0.55, 0.3).normalize(), q = new Quaternion(), qi = new Quaternion(), de = new Quaternion();
-    const F = this.creceDado() * 0.94, piso = -cuelga(meta) * F, SUBE = 0.36, GIRA = 0.5, CAE = 0.14, PARA = 0.05, B1 = 0.34, B2 = 0.2, FIN = SUBE + GIRA + CAE + PARA + B1 + B2 + 0.12, QUEDA = 1.45, vueltas = (2 + Math.round(fuerza)) * TAU + QUEDA, tAire = SUBE + GIRA + CAE;
+    const F = this.creceDado() * 0.94, piso = -cuelga(meta) * F, SUBE = 0.36, GIRA = 0.5, CAE = 0.14, PARA = 0.05, B1 = 0.34, B2 = 0.2, FIN = SUBE + GIRA + CAE + PARA + B1 + B2 + 0.12, QUEDA = 1.45, vueltas = (2 + Math.round(fuerza)) * TAU + QUEDA, tAire = SUBE + GIRA + CAE, sesga = k || (this.mesa.w || 1) < (this.mesa.h || 1) * 0.9 ? 0 : (0.32 * this.mesa.w) / this.mesa.h; // `sesga`: el dado de fuego baja a lo largo de la frontera, siempre a la misma distancia
     let sale = null, n = 0, p0 = [0, 0, 1], xa = 0, ya = 0, h = 0.5;
     R.empezar(k, piso, F); T.piso = piso - F * 0.12; M.suelta = false; M.va = true; this.campo.golpe(0.6);
     await this.mientras((s, dt) => {
@@ -564,9 +567,9 @@ export class Montana {
         // El giro: rápido y seguido en el aire; choca de canto y, al rebotar, vuelca sobre la cara que ha salido
         const an = posa < 0 ? vueltas + (QUEDA - vueltas) * lim(r / tAire, 0, 1) : posa < PARA ? QUEDA : b1 < 1 ? QUEDA + (0.2 - QUEDA) * b1 : 0.2 * (1 - suave(b2)) * Math.cos(b2 * 5);
         qi.setFromAxisAngle(eje, an).multiply(meta); if (p < 1) { q.copy(de).premultiply(new Quaternion().setFromAxisAngle(eje, -vueltas * p * (SUBE / tAire))); d.quaternion.copy(q).slerp(qi, suave(p)); } else d.quaternion.copy(qi);
-        const e = p < 1 ? p0[2] + (F * 1.04 - p0[2]) * (1 - (1 - p) ** 1.7) : F * (1.04 - 0.04 * suave(cae)), pie = piso + cuelga(d.quaternion) * e, x = p0[0] * (1 - p) ** 1.25; // al posarse, la punta de abajo toca siempre el suelo
+        const e = p < 1 ? p0[2] + (F * 1.04 - p0[2]) * (1 - (1 - p) ** 1.7) : F * (1.04 - 0.04 * suave(cae)), pie = piso + cuelga(d.quaternion) * e; let x = p0[0] * (1 - p) ** 1.25; // al posarse, la punta de abajo toca siempre el suelo
         const y = p < 1 ? p0[1] + (h - p0[1]) * (1 - (1 - p) ** 2) : posa < 0 ? h + 0.05 * Math.sin(aire * Math.PI) + (pie - h) * cae ** 2 : pie + (b1 < 1 ? 4 * 0.36 * F * b1 * (1 - b1) : 4 * 0.07 * F * b2 * (1 - b2));
-        d.position.set(x, p < 1 ? Math.min(y, this.techoDado(e, x)) : y, 0); d.scale.setScalar(e); vx = x - a; vy = b - d.position.y;
+        x -= sesga * Math.max(0, y) * suave(p); d.position.set(x, p < 1 ? Math.min(y, this.techoDado(e, x)) : y, 0); d.scale.setScalar(e); vx = x - a; vy = b - d.position.y;
         brasa = posa < 0 ? 0.24 + 0.4 * cae : 0.85 * (1 - lim(posa / 0.28, 0, 1)); const L = Math.hypot(vx, vy) || 1; xa += (vx / L - xa) * 0.3; ya += (vy / L - ya) * 0.3; vx = posa < 0 ? xa : 0; vy = posa < 0 ? ya : 1;
         gesto.set(0, Math.max(0, 1 - r / 0.9), 0.3 * Math.max(0, 1 - r)); const toca = b2 >= 1 ? 3 : b1 >= 1 ? 2 : posa >= 0 ? 1 : 0;
         while (n < toca) { alGolpe?.(n); if (!n) { R.romper(this.salio === 6 ? 1.2 : 1); T.soltarChispas(0, piso + 0.1, 1.1, 0.55); this.campo.golpe(1.5); this.sacudir(this.salio === 6 ? 0.2 : 0.15, 420); this.fondo.fogonazo(this.azul ? "#8fd0ff" : "#ffcf80", 0.45); } else if (n === 1) { this.sacudir(0.05, 180); T.soltarChispas(0, piso + 0.1, 0.45, 0.45); } n++; }
@@ -583,8 +586,8 @@ export class Montana {
   pasado() { const [x, y, e] = this.sitioMano(); return y > this.techoDado(e, x) - 0.12; }
   /** Hasta dónde puede subir el dado (en lados, desde su sitio) sin pasar a la otra mitad ni salirse por arriba. */
   techoDado(F, x = null) {
-    const W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, k = this.puesto, alto = W < H * 0.9, [sx, sy] = sitioDuelo(k, W, H), raya = (0.5 + (sx + ((x || 0) * px) / W - 0.5) * (alto ? 0.28 : 1 / 0.32)) * H, cabe = k ? sy * H - F * px * 0.8 - 4 : sy * H - Math.max(raya + F * px * (alto ? 0.45 : 0), F * px * 0.8) - 4; // `raya`: la frontera de campo.js en la vertical del dado
-    return x == null ? lim(cabe / px, 0.12, F * 0.62) : cabe / px - 0.05;
+    const W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, k = this.puesto, alto = W < H * 0.9, [sx, sy] = sitioDuelo(k, W, H), raya = (0.5 + (sx + ((x || 0) * px) / W - 0.5) * (alto ? 0.28 : 1 / 0.32)) * H, cabe = k ? sy * H - F * px * 0.8 - 4 : sy * H - Math.max(raya + F * px * (alto ? 0.65 : (0.75 * H) / (0.32 * W)), F * px * 0.8) - 4; // `raya`: la frontera de campo.js en la vertical del dado
+    return x == null ? lim(cabe / px, 0.12, F * (k ? 0.62 : alto ? 0.2 : 1)) : cabe / px - 0.05;
   }
   /** Cuánto crece el dado para enseñar lo que ha salido. */
   creceDado() { return this.puesto != null ? CRECE : Math.min(1.7, 1 + this.altoDado * 0.28); }
