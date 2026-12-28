@@ -116,6 +116,12 @@ export function preparar(n) {
 /** Para adelantar trabajo mientras se ve el cartel. */
 export const precargar = (color) => POSES.forEach((p) => DIBUJOS[`${QUIEN[color]}-${p}`] && preparar(`${QUIEN[color]}-${p}`).catch(() => {}));
 
+/** Las posturas del duelo, de una en una y solo cuando `puede` (mientras se lee la pregunta): calcularlas al entrar daba tirones en la primera tirada. `sigue` falso lo deja. */
+export async function adelantar(colores, puede, sigue) {
+  const falta = POSES.flatMap((p) => colores.map((k) => `${QUIEN[k]}-${p}`)).filter((n) => DIBUJOS[n]);
+  while (falta.length && sigue()) { if (puede()) await preparar(falta.shift()).catch(() => {}); await new Promise((ok) => setTimeout(ok, 30)); }
+}
+
 export const vacia = (l) => { l.width = l.height = 0; };
 function estudiar(n, img) {
   const d = DIBUJOS[n], [ox, oy, w, h] = deHoja(n) ? (deVuelo(n) ? VUELOS : HOJAS)[n.split("-")[0]][n.slice(-1) - 1] : [0, 0, img.naturalWidth, img.naturalHeight], m = Math.round(Math.max(w, h) * MARGEN), W = w + 2 * m, A = h + 2 * m, u = d.u;
