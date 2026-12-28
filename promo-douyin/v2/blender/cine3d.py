@@ -4,7 +4,7 @@
 import sys, os, math, random, json, time
 WEB = os.environ['WEB']; PLANO, FOTOS = sys.argv[1:3]; OP = dict((a[2:].split('=')+['1'])[:2] for a in sys.argv[3:]); PI = math.pi
 os.makedirs(FOTOS, exist_ok=True); TMP = os.path.join(FOTOS, '..', 'piezas'); os.makedirs(TMP, exist_ok=True); sys.argv = [sys.argv[0], TMP]
-PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165, lago=192, feria=112, cierre=343, juegos=112, mundos=18, islas=116, letras=116)[PLANO]
+PX = int(OP.get('px', 1080)); MU = int(OP.get('m', 12)); DUR = dict(torre=210, teatro=105, puerta=165, lago=192, feria=112, cierre=343, juegos=168, mundos=18, islas=116, letras=116)[PLANO]
 lim = lambda x, a=0., b=1.: min(b, max(a, x)); mezcla = lambda a, b, k: a+(b-a)*k; tr = lambda t, a, b: lim((t-a)/(b-a)); suave = lambda x: x*x*(3-2*x)
 def io(x): x = lim(x); return 4*x**3 if x < .5 else 1-(-2*x+2)**3/2
 def curva(K, t):  # puntos (segundo, valor…) unidos con Hermite: la cámara nunca se para en seco

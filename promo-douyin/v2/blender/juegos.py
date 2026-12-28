@@ -38,9 +38,9 @@ def monta(cam, raiz, curva):
     na, nr = 96, 70; RM = 8.; mo = next(q for q in D.materials if q.name.startswith('agua')); vs = [(RM*(j/nr)*math.cos(2*PI*i/na), RM*(j/nr)*math.sin(2*PI*i/na), 0) for j in range(1, nr+1) for i in range(na)]; on = malla(vs, [(j*na+i, j*na+(i+1) % na, (j+1)*na+(i+1) % na, (j+1)*na+i) for j in range(nr-1) for i in range(na)], mo); on.location = (0, YP, .015)
     k1 = luz('AREA', (-4, YP-7, 8), 900, '#ffe2b4', 3, (0, YP, 2.5)); k2 = luz('AREA', (4, YP-5, 2), 300, '#ffb06a', 2.4, (0, YP, 3.5)); k3 = luz('AREA', (0, YP+4, 8), 700, '#66c8ff', 3, (0, YP, 3)); k3.visible_glossy = False
     H1, H7, AB = .53, .77, 1.0  # cae el 1, cae el 7, se abre
-    K = [(-.1, .5, -17.2, 1.0, 0, -5, 6.6), (.45, .3, -15.0, 1.1, 0, -5, 3.7), (.95, -.2, -13.2, 1.2, 0, -5, 3.0), (1.3, 0, -9.0, 1.7, 0, 8, 3.2), (1.75, .1, -4.2, 3.4, 0, 9, 4.6), (2.4, -1.3, -3.0, 5.0, 0, 9, 5.3), (3.1, .9, -2.3, 5.5, 0, 9, 5.6), (3.8, 0, -.8, 5.7, 0, 10, 6.1)]
+    K = [(-.1, .5, -17.2, 1.0, 0, -5, 6.6), (.45, .3, -15.0, 1.1, 0, -5, 3.7), (.95, -.2, -13.2, 1.2, 0, -5, 3.0), (1.3, 0, -9.0, 1.7, 0, 8, 3.2), (1.75, .1, -4.2, 3.4, 0, 9, 4.6), (2.3, -.8, -3.0, 4.8, 0, 9, 5.3), (2.85, -2.7, 2.2, 2.0, -2.2, 8, 2.3), (3.4, 2.5, 2.4, 2.1, 2.5, 8, 2.4), (3.95, 2.6, 4.6, 4.5, 1.6, 10, 4.8), (4.45, -2.3, 4.8, 4.7, -2.3, 10, 5.0), (4.95, -.6, 6.4, 7.2, 0, 12, 7.6), (5.65, 0, 7.8, 8.8, 0, 13.6, 9.2)]  # vista general y vuelo de cerca por las tres filas, hasta el de cartas
     def anima(t):
-        x, y, z, hx, hy, hz = curva(K, t); te = golpe(t, H1, .35)*.12+golpe(t, H7, .35)*.12; cam((x+te*math.sin(t*71), y, z+te*math.sin(t*57+1)), (hx, hy, hz+te*math.sin(t*66)), math.radians(7)*math.sin((t-1)*2.6)*tr(t, 1.1, 1.6)*(1-tr(t, 2.6, 3.3))); cam.c.lens = 20
+        x, y, z, hx, hy, hz = curva(K, t); te = golpe(t, H1, .35)*.12+golpe(t, H7, .35)*.12; cam((x+te*math.sin(t*71), y, z+te*math.sin(t*57+1)), (hx, hy, hz+te*math.sin(t*66)), math.radians(7)*math.sin((t-1)*2.6)*tr(t, 1.1, 1.6)*(1-tr(t, 5.0, 5.4))); cam.c.lens = 20
         u_ = tr(t, H1-.05, 1.25); fr = -16+80*suave(u_)  # la feria se enciende con el golpe
         for o, e, yy in L_: o.data.energy = e*(.05+.95*tr(fr, yy-3, yy+3))
         for q, n in M_: n.inputs[1].default_value = .16+(1.3 if q.name.startswith('luz:') else 2.0)*tr(t, H1-.05, 1.1)
@@ -50,7 +50,7 @@ def monta(cam, raiz, curva):
         for i, (g, p, ld, xx, yy, zz, bo, par, uno, a) in enumerate(JJ):  # salen del agua en oleada, del primero al último
             q = tr(t, a, a+.42); e = reb(q); no = q <= 0 or (yy < y+.6 and not uno); g.location = (xx, yy, mez(-2.6, zz, e)+.05*math.sin(t*2.6+i)); k = 1.
             if uno:  # el de cartas viene hacia la cámara
-                w = tr(t, 3.05, 3.72); w = w*w; f = Vector((x, y, z))+(Vector((hx, hy, hz))-Vector((x, y, z))).normalized()*1.35; b_ = Vector((xx, yy, g.location.z+.22+1.0)); P_ = b_.lerp(f, w); g.location = P_-Vector((0, 0, 1.22)); g.rotation_euler = (0, 0, 0)
+                w = tr(t, 4.95, 5.58); w = w*w; f = Vector((x, y, z))+(Vector((hx, hy, hz))-Vector((x, y, z))).normalized()*1.35; b_ = Vector((xx, yy, g.location.z+.22+1.0)); P_ = b_.lerp(f, w); g.location = P_-Vector((0, 0, 1.22)); g.rotation_euler = (0, 0, 0)
             p.rotation_euler = (0, 0, math.atan2(-(x-g.location.x), -(y-g.location.y))*-.75+.12*math.sin(t*2.2+i*1.3)+(1-sal(q))*(5 if bo > 0 else -5)); s = mez(.5, 1, sal(q)); p.scale = (s, s, s*(1+.14*golpe(t, a+.2, .3))); ld.data.energy = 26*q
             for o in [g, *g.children_recursive]: o.hide_render = no
         for i, o in enumerate(GO):
