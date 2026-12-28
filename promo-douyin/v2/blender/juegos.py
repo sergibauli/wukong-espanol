@@ -10,8 +10,8 @@ D = bpy.data
 JUEGOS = ['turbo-kart', 'memory', 'ruleta', 'fichas-palacio', 'sopa', 'kahoot', 'ahorcado', 'viaje-mono', 'palacio-palabras', 'brisca', 'mapa-mental', 'pincel-magico', 'scramble', 'teatro', 'tornillos', 'pinball-dragon', 'uno']
 H1, H7, AB = .53, .77, .96  # cae el 1, cae el 7, se abre
 PU = [(1.94, 3.5, 0, 1), (2.41, 8.5, 2, 3), (2.88, 13.5, 7, 8)]  # las tres parejas gigantes: cuándo saltan, dónde y qué fichas son (水 AGUA, 猫 GATO, 家 CASA)
-AP = [3.52+.075*j for j in range(9)]+[4.28]  # las diez se apilan; 龙 cierra
-SA, RU, PA_, GR, FN, UN = 4.69, 4.75, 6.63, 6.95, 7.2, 8.9  # se abren las fichas, sale la ruleta, se para, se eleva la gradería, se encienden los 17, el de cartas viene
+AP = [3.64+.07*j for j in range(9)]+[4.28]  # las diez se apilan; 龙 cierra
+SA, RU, PA_, GR, FN, UN = 4.69, 4.75, 6.63, 6.95, 7.03, 8.9  # se abren las fichas, sale la ruleta, se para, se eleva la gradería, se encienden los 17, el de cartas viene
 YP, YF, YR, YC = -5., 21., 29., 42.2  # sitios en el canal
 def redonda(w, d, h, mat, r=.12, padre=None, loc=(0, 0, 0), suav=False):
     o = malla([(x*w/2, y*d/2, z*h/2) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], mat, 0, r, True); o.modifiers[0].segments = 5; o.parent = padre; o.location = loc; return o
@@ -51,26 +51,26 @@ def monta(cam, raiz, curva):
         if q: bmesh.ops.delete(b, geom=q, context='VERTS'); b.to_mesh(o.data)
         b.free()
     # cielo de anochecer: al cielo de la feria se le suma un horizonte rosa y naranja
-    nt = bpy.context.scene.world.node_tree
+    nt = bpy.context.scene.world.node_tree; CI = []
     for f in [n for n in nt.nodes if n.type == 'BACKGROUND']:
         g = nt.nodes.new('ShaderNodeTexCoord'); x = nt.nodes.new('ShaderNodeSeparateXYZ'); r = nt.nodes.new('ShaderNodeValToRGB'); mx = nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'ADD'; mx.inputs[0].default_value = 1; nt.links.new(g.outputs['Generated'], x.inputs[0]); nt.links.new(x.outputs[2], r.inputs[0]); e = r.color_ramp.elements; e[0].position = .0; e[0].color = (.95, .30, .12, 1); e[1].position = .75; e[1].color = (.035, .012, .11, 1); q = e.new(.16); q.color = (.55, .10, .20, 1); q = e.new(.38); q.color = (.18, .03, .20, 1)
         if f.inputs[0].is_linked: nt.links.new(f.inputs[0].links[0].from_socket, mx.inputs[1])
         else: mx.inputs[1].default_value = f.inputs[0].default_value
-        nt.links.new(r.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], f.inputs[0])
+        nt.links.new(r.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], f.inputs[0]); CI.append((f, f.inputs[1].default_value) if not f.inputs[1].is_linked else (f, None))
     viva = lambda m: [n for n in m.node_tree.nodes if n.type == 'EMISSION' and n.name.startswith('viva')]
     L_ = [(o, o.data.energy, o.location.y) for o in D.objects if o.type == 'LIGHT' and o.data.type == 'POINT']; M_ = [(q, n) for q in D.materials if q.node_tree and q.name.startswith(('luz:', 'farol')) for n in viva(q)]
     C17 = []  # cada cifra cuelga de un eje en su borde de fuera, como una hoja de puerta
     for s, x, bo in (('1', -1.75, -1), ('7', 1.55, 1)): e, o = letra(s, fz, 5.6, O2, .55, .09); bpy.context.view_layer.update(); an = o.dimensions.x; ej = vacio(); e.parent = ej; e.location = (-bo*an/2, 0, 0); C17.append((ej, x+bo*an/2, bo))
     # los 17: primero en dos filas a los lados del canal; al final, juntos en cinco hileras 3-4-3-4-3, las de abajo más cerca
-    JJ = []; SI = [(f, (k-(n-1)/2)*2.12, 2-f) for f, n in enumerate((3, 4, 3, 4, 3)) for k in range(n)]; ORD = [15, 9, 10, 16, 4, 5, 6, 7, 1, 3, 11, 12, 13, 14, 0, 2]; T = 2.35
+    JJ = []; SI = [(f, (k-(n-1)/2)*1.95, 2-f) for f, n in enumerate((3, 4, 3, 4, 3)) for k in range(n)]; ORD = [15, 9, 10, 16, 4, 5, 6, 7, 1, 3, 11, 12, 13, 14, 0, 2]; T = 2.35
     for i, n in enumerate(JUEGOS):
         g = vacio(); uno = n == 'uno'; k = i//2; s_ = -1 if i % 2 == 0 else 1; m, em = imagen(f'{raiz}/v2/arte/portadas/{n}.webp', 1.2); p = lamina(T, T, m, padre=g, loc=(0, 0, .2)); rodillo(.86, .16, RJ if k % 2 else JD, g, (0, 0, .08), 'Z', .03); t_ = tubo([(.86*math.cos(2*PI*q/64), .86*math.sin(2*PI*q/64), .15) for q in range(64)], .045, O2, True); t_.parent = g; ld = luz('POINT', (0, -1.1, 1.4), 30, '#ffd9a0', .3); ld.parent = g; ld.visible_glossy = False
         JJ.append((g, i, uno, s_*(1.95 if k % 2 == 0 else 3.0), -.4+2.6*k, (.1, 1.9)[k % 2], 1.12+.1*k, SI[8 if uno else ORD[i]]))
-    HF, HR = vacio(), vacio(); FI_ = fichas(HF, O, zh, fz); gi, BE, BB, FL = ruleta(HR, raiz, O2, RJ); ba = vacio(HF); redonda(4.9, 1.9, .2, RJ, .06, ba, (0, .05, -.02)); redonda(5.0, 2.0, .08, O2, .03, ba, (0, .05, -.12)); ba.scale = (1.3,)*3; HR.location = (0, YR, 0); HR.scale = (1.35,)*3
+    HF, HR = vacio(), vacio(); FI_ = fichas(HF, O, zh, fz); gi, BE, BB, FL = ruleta(HR, raiz, O2, RJ); ba = vacio(HF); redonda(4.9, 1.9, .2, RJ, .06, ba, (0, .05, -.02)); redonda(5.0, 2.0, .08, O2, .03, ba, (0, .05, -.12)); ba.scale = (1.3,)*3; HR.location = (0, YR, 0); HR.scale = (1.5,)*3
     HE = vacio(loc=(0, YC, 0)); FX = lambda f: 1+.055*(4-f)  # la gradería: cinco baldas de laca que suben hacia atrás
     BL_ = liso('#ffe9a8', .3, Emission_Color=srgb('#ffe0a0'), Emission_Strength=5.)
     for f, n in enumerate((3, 4, 3, 4, 3)):
-        w = (n*2.12+.5)*FX(f); z = .3+1.95*(4-f); redonda(w, 1.5, .16, RJ, .05, HE, (0, .9*(4-f), z)); redonda(w+.12, .12, .1, O2, .03, HE, (0, .9*(4-f)-.75, z)); f and redonda(w-.1, .1, 1.95, liso('#5a0a1c', .55), .02, HE, (0, .9*(4-f)+.72, z+.95)); [bola(.05, BL_, HE, (-w/2+.3+(w-.6)*k/13, .9*(4-f)-.83, z)) for k in range(14)]; [bola(.13, O2, HE, (s_*w/2, .9*(4-f)-.72, z+.16)) for s_ in (-1, 1)]
+        w = (n*1.95+.5)*FX(f); z = .3+1.82*(4-f); redonda(w, 1.5, .16, RJ, .05, HE, (0, .9*(4-f), z)); redonda(w+.12, .12, .1, O2, .03, HE, (0, .9*(4-f)-.75, z)); f and redonda(w-.1, .1, 1.82, liso('#7a1024', .55), .02, HE, (0, .9*(4-f)+.72, z+.9)); [bola(.05, BL_, HE, (-w/2+.3+(w-.6)*k/13, .9*(4-f)-.83, z)) for k in range(14)]; [bola(.13, O2, HE, (s_*w/2, .9*(4-f)-.72, z+.16)) for s_ in (-1, 1)]
     [rodillo(.16, 10.2, O2, HE, (s_*4.95, 4.4, 5), 'Z') for s_ in (-1, 1)]
     ag = liso('#d8f4fa', .0, Transmission_Weight=1., IOR=1.33, Specular_IOR_Level=1., Emission_Color=srgb('#ffe6d8'), Emission_Strength=.3); _g = malla(*esfera(), ag); bm = _g.data; D.objects.remove(_g); GO = [enlaza(D.objects.new('g', bm)) for _ in range(520)]
     na, nr = 96, 70; RM = 8.; mo = next(q for q in D.materials if q.name.startswith('agua')); vs = [(RM*(j/nr)*math.cos(2*PI*i/na), RM*(j/nr)*math.sin(2*PI*i/na), 0) for j in range(1, nr+1) for i in range(na)]; on = malla(vs, [(j*na+i, j*na+(i+1) % na, (j+1)*na+(i+1) % na, (j+1)*na+i) for j in range(nr-1) for i in range(na)], mo); on.location = (0, YP, .015)
@@ -82,10 +82,10 @@ def monta(cam, raiz, curva):
     CH = []
     for c_ in ('#ffc64a', '#ff5a6e', '#66d8ff', '#ff7ad0'): m = M('chispa'); m.n('OutputMaterial', {0: m.n('Emission', {0: srgb(c_), 1: 5.}).outputs[0]}); q = malla(*esfera(5, 7), m.m); CH.append(q.data); D.objects.remove(q)
     #      t0    x     y   z    r  color — los primeros sobre el canal, los últimos detrás de los 17
-    FU = [(1.0, -7, 34, 19, 7, 0), (1.47, 8, 38, 23, 7, 1), (2.88, 12, 44, 21, 7, 3), (4.28, -13, 50, 22, 8, 2), (4.4, 13, 52, 20, 8, 0), (PA_, -5.5, 37, 9, 8, 0), (PA_+.03, 6, 38, 10, 8, 1), (PA_+.12, 0, 42, 17, 10, 0), (7.09, -12, 66, 24, 9, 3), (7.56, 12, 68, 25, 9, 1), (8.03, -4, 74, 34, 11, 0), (8.5, -14, 70, 26, 10, 2), (8.62, 14, 66, 22, 9, 0), (8.97, 3, 74, 34, 11, 1)]; CF = [[enlaza(D.objects.new('ch', CH[c_])) for _ in range(64)] for *_, c_ in FU]
-    k1 = luz('AREA', (-4, YP-7, 8), 1100, '#ffe2b4', 3, (0, YP, 2.5)); k2 = luz('AREA', (4, YP-5, 2), 360, '#ffb06a', 2.4, (0, YP, 3.5)); k3 = luz('AREA', (0, YP+4, 8), 700, '#ff9ac8', 3, (0, YP, 3)); k3.visible_glossy = False
+    FU = [(1.0, -7, 34, 19, 7, 0), (1.47, 8, 38, 23, 7, 1), (2.88, 12, 44, 21, 7, 3), (4.28, -13, 50, 22, 8, 2), (4.4, 13, 52, 20, 8, 0), (PA_, -11, 50, 19, 9, 0), (PA_+.03, 12, 52, 21, 9, 1), (PA_+.12, 0, 60, 34, 11, 0), (7.09, -12, 66, 24, 9, 3), (7.56, 12, 68, 25, 9, 1), (8.03, -4, 74, 34, 11, 0), (8.5, -14, 70, 26, 10, 2), (8.62, 14, 66, 22, 9, 0), (8.97, 3, 74, 34, 11, 1)]; CF = [[enlaza(D.objects.new('ch', CH[c_])) for _ in range(64)] for *_, c_ in FU]
+    k1 = luz('AREA', (-4, YP-7, 8), 720, '#ffe2b4', 3, (0, YP, 2.5)); k2 = luz('AREA', (4, YP-5, 2), 360, '#ffb06a', 2.4, (0, YP, 3.5)); k3 = luz('AREA', (0, YP+4, 8), 700, '#ff9ac8', 3, (0, YP, 3)); k3.visible_glossy = False
     KC = luz('AREA', (0, 0, 0), 0, '#fff0d8', 2.6); KC.visible_glossy = False; KR = luz('AREA', (0, 0, 0), 0, '#ff8ac0', 2.); KR.visible_glossy = False  # luces que viajan con la cámara: principal cálida y contra rosa
-    K = [(-.1, .5, -17.2, 1.0, 0, -5, 6.6), (.45, .3, -15.0, 1.1, 0, -5, 3.7), (.95, -.2, -13.2, 1.2, 0, -5, 3.0), (1.25, 0, -9.0, 1.5, 0, 5, 2.8), (1.6, .1, -5.2, 1.7, 0, 6, 2.5), (1.94, .3, -3.6, 1.5, 0, 6, 2.3), (2.41, .1, .0, 1.45, 0, 11, 2.2), (2.88, -.15, 4.6, 1.4, 0, 16, 2.2), (3.34, 0, 9.4, 1.4, 0, YF, 2.4), (3.8, .15, 13.0, 1.7, 0, YF, 2.9), (4.28, .5, 14.2, 2.1, 0, YF, 3.2), (4.72, .2, 15.0, 2.0, 0, YF+2, 3.4), (5.16, -2.7, 18.9, 1.5, 0, YR, 4.5), (5.9, -1.0, 20.3, 1.9, 0, YR, 4.4), (PA_, 2.7, 20.9, 2.9, 0, YR, 4.3), (6.95, 2.6, 20.9, 3.6, 0, YR+2, 4.5), (7.28, 1.6, 23.6, 5.2, 0, YC, 4.8), (7.7, -1.9, 29.4, 4.6, .2, YC, 5.2), (8.3, -2.8, 30.6, 5.0, .4, YC, 5.6), (8.85, .4, 30.0, 6.0, .5, YC, 5.6), (9.4, 1.9, 27.6, 7.0, .5, YC, 5.6)]
+    K = [(-.1, .5, -17.2, 1.0, 0, -5, 6.6), (.45, .3, -15.0, 1.1, 0, -5, 3.7), (.95, -.2, -13.2, 1.2, 0, -5, 3.0), (1.25, 0, -9.0, 1.5, 0, 5, 2.8), (1.6, .1, -5.2, 1.7, 0, 6, 2.5), (1.94, .15, -3.3, 1.5, 0, 4, 2.6), (2.25, .0, -2.6, 1.45, 0, 6, 2.5), (2.5, 0, .9, 1.45, 0, 10, 2.5), (2.78, 0, 2.5, 1.45, 0, 12, 2.5), (2.95, 0, 3.3, 1.45, 0, 14, 2.5), (3.18, 0, 6.6, 1.45, 0, 17, 2.6), (3.45, 0, 7.8, 1.5, 0, YF, 2.9), (3.85, .2, 12.2, 1.8, 0, YF, 4.0), (4.28, .5, 13.4, 2.1, 0, YF, 4.6), (4.72, .1, 14.4, 2.0, 0, YF+2, 4.5), (5.16, -3.2, 19.2, 1.5, 0, YR, 5.3), (5.9, -1.3, 20.6, 1.9, 0, YR, 5.3), (PA_, 3.3, 21.0, 2.9, 0, YR, 5.2), (6.95, 3.2, 21.2, 3.6, 0, YR+2, 5.4), (7.28, 1.9, 24.0, 5.2, 0, YC, 5.6), (7.7, -1.5, 30.6, 4.8, .1, YC, 6.0), (8.3, -2.4, 32.4, 5.0, .25, YC, 6.1), (8.85, -.2, 32.7, 5.3, .35, YC, 6.1), (9.4, 1.6, 31.6, 5.8, .35, YC, 6.1)]
     cam.c.dof.use_dof = True
     def ve(o, si):
         for q in [o, *o.children_recursive]: q.hide_render = not si
@@ -95,13 +95,15 @@ def monta(cam, raiz, curva):
         cam((x+te*math.sin(t*71), y, z+te*math.sin(t*57+1)), (hx, hy, hz+te*math.sin(t*66)), (math.radians(7)*math.sin((t-1)*2.6)*tr(t, 1.1, 1.6)*(1-tr(t, 2.1, 2.5))) if not fin else 0); cam.c.lens = 20
         u_ = tr(t, H1-.05, 1.25); fr = -16+80*suave(u_)
         for o, e, yy in L_: o.data.energy = e*(.05+1.05*tr(fr, yy-3, yy+3))
+        for f_, e_ in CI:
+            if e_ is not None: f_.inputs[1].default_value = e_*mez(1.2, .55, suave(tr(t, 2.2, 5.4)))
         for q, n in M_: n.inputs[1].default_value = .16+(1.5 if q.name.startswith('luz:') else 2.2)*tr(t, H1-.05, 1.1)
         for (ej, xe, bo), h in zip(C17, (H1, H7)):
             c = tr(t, h-(.56 if h == H1 else .4), h); s = max(0, t-h); bob = -.7*math.exp(-3.4*s)*math.sin(s*9) if t > h else 0; ab = io(tr(t, AB, AB+.45)); ej.location = (xe+bo*ab*5, YP, mez(17, 2.5, c*c)+bob); ej.rotation_euler = (mez(.7, 0, c), 0, mez(bo*2.2, 0, sal(c))-bo*1.45*ab); q = golpe(t, h, .2); ej.scale = (1+.08*q, 1, 1-.12*q); ve(ej, not (c <= 0 or y > YP+.5))
         for g, i, uno, xx, yy, zz, a, (f, fx, fz_) in JJ:
             if fin:  # los 17 juntos, siempre de frente a la cámara; el de cartas viene hacia nosotros
-                su = mez(-12, 0, sal(tr(t, GR, GR+.6))); rg = .05*(3.4*(4-f)+fx/2.12+1.5); q = tr(t, FN+rg, FN+rg+.3); b = Vector((fx*FX(f), YC+.9*(4-f)-.1, .2+1.95*(4-f)+su)); w = tr(t, UN, UN+.5)**2 if uno else 0; g.location = b.lerp(Vector((x, y+1.6, z-.9)), w); k = .86*FX(f)*reb(q)*(1+.07*golpe(t, 7.97+.03*f, .3)); g.scale = (k,)*3; si = q > 0
-            else: q = tr(t, a, a+.36); g.location = (xx+math.copysign(2.3, xx)*io(tr(t, 1.55, 2.0)), yy, mez(-2.7, zz, reb(q))+.05*math.sin(t*2.6+i)); g.scale = (mez(.6, 1, sal(q)),)*3; si = q > 0 and yy > y+2.6 and not uno and not (i in (2, 3) and t > 1.9) and t < 4.7
+                su = mez(-12, 0, sal(tr(t, GR, GR+.6))); no_ = 3.4*(4-f)+fx/1.95+1.5; rg = .02*no_; q = tr(t, FN+rg, FN+rg+.28); av = math.sin(PI*tr(t, 7.85+.055*no_, 8.2+.055*no_)); b = Vector((fx*FX(f), YC+.9*(4-f)-.1-.7*av, .2+1.82*(4-f)+su)); w = tr(t, UN, UN+.5)**2 if uno else 0; g.location = b.lerp(Vector((x, y+1.6, z-.9)), w); k = .88*FX(f)*reb(q)*(1+.16*av); g.scale = (k,)*3; si = q > 0
+            else: q = tr(t, a, a+.36); g.location = (xx+math.copysign(2.3, xx)*io(tr(t, 1.55, 2.0)), yy, mez(-2.7, zz, reb(q))+.05*math.sin(t*2.6+i)); g.scale = (mez(.6, 1, sal(q)),)*3; si = q > 0 and yy > y+2.6 and not uno and not i in (0, 1, 2, 3) and t < 4.7
             g.rotation_euler = (0, 0, math.atan2(-(x-g.location.x), -(y-g.location.y))*-(.45 if fin else .8)); ve(g, si)
             if fin: [setattr(q, 'hide_render', True) for q in g.children if q.type != 'LIGHT' and len(q.data.materials) and not q.data.materials[0].name.startswith('po')]
         ve(HE, fin); HE.location.z = mez(-12, 0, sal(tr(t, GR, GR+.6)))
@@ -111,12 +113,12 @@ def monta(cam, raiz, curva):
             h = AP[j]; pu = next((q for q in PU if j in q[2:]), None)
             if t < h-.36:
                 if not pu or not pu[0]-.4 < t or y > pu[1]-.4: ve(g, False); continue
-                h, yy, a_, _ = pu; s_ = -1 if j == a_ else 1; c = tr(t, h-.4, h); u = max(0, t-h); q = golpe(t, h, .2); k = 2.15; g.location = (s_*mez(3.6, 2.0-.05*(yy-3.5), sal(c)), yy, mez(-3.2, .05, sal(c))+1.5*math.sin(PI*c)+.1*math.sin(u*9)*math.exp(-3*u)); g.rotation_euler = (mez(-1.0, 0, sal(c)), 0, -s_*(.2+mez(2.4, 0, sal(c)))+.03*math.sin(t*3+j)); g.scale = (k*(1+.06*q), k, k*(1-.1*q)); ve(g, True)
+                h, yy, a_, _ = pu; s_ = -1 if j == a_ else 1; c = tr(t, h-.4, h); u = max(0, t-h); q = golpe(t, h, .2); k = 1.8; pt = suave(tr(y, yy-5.2, yy-1.6)); g.location = (s_*(mez(3.6, 1.42, sal(c))+3.0*pt), yy, mez(-3.2, .05, sal(c))+1.5*math.sin(PI*c)+.1*math.sin(u*9)*math.exp(-3*u)); g.rotation_euler = (mez(-1.0, 0, sal(c)), 0, -s_*(.14+.9*pt+mez(2.4, 0, sal(c)))+.03*math.sin(t*3+j)); g.scale = (k*(1+.06*q), k, k*(1-.1*q)); ve(g, True)
             else:
                 c = tr(t, h-.36, h); u = max(0, t-h); q = golpe(t, h, .16); la = 1 if (fx > 0 or fx == 0 and j % 2) else -1; k = 1.3; bo_ = .14*abs(math.sin(u*14))*math.exp(-9*u)+.16*(fz_/1.12+.3)*golpe(t, 4.28, .3)*(j < 9); m_ = 1.0 if j < 9 else 1.7
                 g.location = (mez(la*6.2, fx*k, c)+la*7*ab, YF+mez(-1.4, 0, c)-1.5*ab, .4+mez(-1.4, fz_*k, sal(c))+m_*math.sin(PI*c)*(1-.2*fz_/1.12)+bo_+1.2*math.sin(PI*ab)); g.rotation_euler = (0, la*(mez(2.6, 0, sal(c))+1.6*ab), 0); g.scale = (k*(1+.08*q), k, k*(1-.12*q)); ve(g, t < SA+.34)
         # la ruleta sale del canal, gira mientras la rodeamos, frena con suspense y se para; las bombillas corren y al parar brillan todas
-        si = RU-.1 < t < GR+.36; ve(HR, si); HR.location.z = mez(-9, 0, sal(tr(t, RU-.1, RU+.4)))-9.5*tr(t, GR, GR+.34)**2; p = tr(t, RU-.1, PA_); gr = 17*(1-(1-p)**2.1); gi.rotation_euler = (0, gr+.05*math.sin((t-PA_)*30)*math.exp(-10*max(0, t-PA_))*(t > PA_), 0); FL.rotation_euler = (0, -.42*abs(math.sin(gr*6))**.6*(p < 1), 0); es_ = golpe(t, PA_, .5); BE.inputs[1].default_value = 6+16*es_
+        si = RU-.1 < t < GR+.36; ve(HR, si); HR.location.z = mez(-9, 0, sal(tr(t, RU-.1, RU+.4)))-14*tr(t, GR, GR+.36)**1.7; HR.rotation_euler = (0, 0, mez(-.34, .34, suave(tr(t, 5.0, 6.7)))); p = tr(t, RU-.1, PA_); gr = 17*(1-(1-p)**2.1); gi.rotation_euler = (0, gr+.05*math.sin((t-PA_)*30)*math.exp(-10*max(0, t-PA_))*(t > PA_), 0); FL.rotation_euler = (0, -.42*abs(math.sin(gr*6))**.6*(p < 1), 0); es_ = golpe(t, PA_, .5); BE.inputs[1].default_value = 6+16*es_
         for k, o in enumerate(BB): co_ = ((k/28*3-gr*.6) % 1); o.scale = (.055*(1.5+.6*es_ if t > PA_ else .6+1.0*(1-co_)**3),)*3
         for i, (g, lx, ly) in enumerate(LO): g.location = (lx+.1*math.sin(t*.8+i), ly, .03*math.sin(t*2+i*2)); g.rotation_euler = (.05*math.sin(t*1.7+i), .05*math.cos(t*1.4+i), 0); ve(g, y+1.0 < ly and .8 < t < 3)
         for i, o in enumerate(GO):
@@ -140,7 +142,7 @@ def monta(cam, raiz, curva):
             r_ = math.hypot(v[0], v[1]); a_ = 0
             for h in hs:
                 u = t-h
-                if u > 0: fr_ = 5*u+1.; a_ += .24*math.exp(-1.2*u)*math.exp(-((r_-fr_)/1.4)**2)*math.sin((r_-fr_)*4.6)
+                if u > 0: fr_ = 5*u+1.; a_ += (.22 if t < 3 else .1)*math.exp(-1.5*u)*math.exp(-((r_-fr_)/1.8)**2)*math.sin((r_-fr_)*3.4)
             al += [v[0], v[1], a_*tr(r_, 8, 6.5)-.12*tr(r_, 7.2, 8)]
         on.data.vertices.foreach_set('co', al); on.data.update()
     return anima

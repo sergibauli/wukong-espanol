@@ -1,5 +1,5 @@
 // Entrada a los 17 juegos (sustituye 4034–4146; dura 281 fotogramas, tres compases más): el fondo es 3D de Blender (blender/juegos.py); aquí van títulos y chispas.
-// Golpes: cae el 1 en 0,53 · cae el 7 en 0,77 · se abre en 1,0 · parejas gigantes que saltan del agua: 水/AGUA 1,94, 猫/GATO 2,41, 家/CASA 2,88 · se apilan (3,52–4,12, una cada 0,075) y 龙 cierra en 4,28 · se abren 4,69 · la ruleta sale 4,75, frena y se para 6,63 con fuegos · la gradería se eleva 6,95 · los 17 se encienden (7,2–8,1) · el de cartas viene desde 8,9
+// Golpes: cae el 1 en 0,53 · cae el 7 en 0,77 · se abre en 1,0 · parejas gigantes que saltan del agua: 水/AGUA 1,94, 猫/GATO 2,41, 家/CASA 2,88 · se apilan (3,64–4,20, una cada 0,07) y 龙 cierra en 4,28 · se abren 4,69 · la ruleta sale 4,75, frena y se para 6,63 con fuegos · la gradería se eleva 6,95 · los 17 se encienden (7,03–7,65) · el de cartas viene desde 8,9
 import { particulas, tr, ent, mez, pon, golpe, luces, lienzo, titulo, frase, calma } from "./resto.js"; import { onda } from "./efectos-uno.js";
 const N = 281, FIN = N / 30, JU = [[2.0, "宫殿*麻将*", 4.66], [4.95, "单词*轮盘*", 6.9]];
 export const ESCENAS = [
