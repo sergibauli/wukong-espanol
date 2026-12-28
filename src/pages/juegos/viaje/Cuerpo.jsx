@@ -35,7 +35,7 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0 }) 
     };
     const mira = new ResizeObserver(medir); mira.observe(el); medir(); m.medir = medir;
     const pinta = (t) => {
-      raf = requestAnimationFrame(pinta); const dt = antes ? Math.min(0.1, (t - antes) / 1000) : 0; antes = t;
+      raf = requestAnimationFrame(pinta); const dt = antes ? Math.min(0.22, (t - antes) / 1000) : 0; antes = t;
       const M = manos[lado]; if (m.cargando && manos.manda) { if (M.va) { M.va = false; m.lanza(); } } else if (m.cargando) { const boton = document.querySelector("button.vj-dado"); if (boton) visto = true; else if (visto || m.segundos > 1) { visto = false; m.lanza(); } } // suelta el dado cuando lo suelta la partida
       if (m.paso(dt, donde() / U) && !vivo) { vivo = true; pon("vivo"); }
       if (m.mano) { Object.assign(M, enPantalla(...m.mano), { t }); if (m.suelta) M.suelta = true; }

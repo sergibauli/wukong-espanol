@@ -37,7 +37,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const [grupos, setGrupos] = React.useState(null);
   const [lista, setLista] = React.useState(montanaLista), [plana, setPlana] = React.useState(false), [ayuda, setAyuda] = React.useState(false), [detalle, setDetalle] = React.useState(false), [mirando, setMirando] = React.useState(false), mirada = React.useRef(null);
   const [, setTick] = React.useState(0), pintar = React.useCallback(() => setTick((t) => t + 1), []);
-  const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), tirar = React.useRef(null), escoge = React.useRef(null), tocable = React.useRef(0);
+  const st = React.useRef(null), escena = React.useRef(null), partida = React.useRef(0), saltar = React.useRef(null), vuela = React.useRef(false), tirar = React.useRef(null), escoge = React.useRef(null), tocable = React.useRef(0);
   const lienzo = React.useRef(null), cielo = React.useRef(null), zona = React.useRef(null), panel = React.useRef(null), via = React.useRef(null), cuenta = React.useRef(null), dado = React.useRef(null), cifra = React.useRef(null);
 
   // Preguntas: la unidad (o las unidades elegidas) y su banco «plus»
@@ -62,7 +62,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
       if (d) { const q = m.dondeDado(), l = q.px * 1.7; d.style.cssText = `width:${l}px;height:${l}px;transform:translate(${q.x - l / 2}px, ${q.y - l / 2}px)`; }
     };
     const soltar = tomarMontana(lienzo.current, { alSeguir, alTener: (m) => { escena.current = m; }, alListo: () => !fuera && setLista(true), alFallar: () => { escena.current = new Plana(() => pintar()); setPlana(true); setLista(true); } });
-    return () => { fuera = true; clearTimeout(mirada.current?.t); mirada.current = null; partida.current++; stopSpeak(); soltarCines(); soltar(); escena.current = null; };
+    return () => { fuera = true; clearTimeout(mirada.current?.t); mirada.current = null; partida.current++; stopSpeak(); soltarCines(); if (escena.current) escena.current.prisa = 1; soltar(); escena.current = null; };
   }, [pintar]);
 
   // Lo que tapa el panel no cuenta para la cámara: la ficha queda siempre centrada en el hueco libre
@@ -85,14 +85,14 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   }, [lista, medir]);
 
   // ---------- tiempos ----------
-  /** Espera que se puede saltar tocando la escena. Si la partida ya no es esta, se corta. */
-  const esperar = (ms, id) => new Promise((ok, mal) => {
+  /** Espera que se puede saltar tocando la escena (pasado `minimo`, lo justo para leer un aviso). Si la partida ya no es esta, se corta. */
+  const esperar = (ms, id, minimo = 0) => new Promise((ok, mal) => {
     let hecho = false;
-    const fin = () => { if (hecho) return; hecho = true; clearTimeout(t); if (saltar.current === fin) saltar.current = null; id === partida.current ? ok() : mal(new Error("fin")); };
-    const t = setTimeout(fin, ms); saltar.current = fin;
+    const fin = () => { if (hecho) return; hecho = true; clearTimeout(t); if (saltar.current === salta) saltar.current = null; id === partida.current ? ok() : mal(new Error("fin")); };
+    const t = setTimeout(fin, ms), desde = performance.now(), salta = () => { if (performance.now() - desde >= minimo) fin(); }; saltar.current = salta;
   });
   const sigue = (id) => { if (id !== partida.current) throw new Error("fin"); };
-  const avisar = async (id, aviso, ms = 1500) => { st.current.aviso = { ...aviso, k: Math.random() }; pintar(); await esperar(ms, id); st.current.aviso = null; pintar(); };
+  const avisar = async (id, aviso, ms = 1500) => { st.current.aviso = { ...aviso, k: Math.random() }; pintar(); await esperar(ms, id, 900); st.current.aviso = null; pintar(); };
 
   /** Quien acierta presume; si falla, el rival más cercano se ríe. En chino, con su voz y un bocadillo sobre su cabeza. */
   const comentar = (j, bien) => {
@@ -260,7 +260,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
     }
     e.premiar(dos.indexOf(g)); son.dado("ruge"); const a = Math.min(META - 1, g.pos + PREMIO_RETO), c = []; for (let n = g.pos + 1; n <= a; n++) c.push(n);
     pone({ fase: "fin", ganador: g.id, val, vida: [...vida] }); g.cpu ? son.playLose?.() : son.playWin?.(); son.voz(g.color, "gana"); son.chino(g.color, "listo", 0, 0.9); await esperar(2100, id);
-    pone({ fase: "fin", burla: true, ganador: g.id, val, vida: [...vida] }); son.chino(g.color, "tonto", 0, 0); await esperar(1400, id); s.duelo = null; e.arena(false); pintar(); if (s.jugadores[s.turno]?.cpu) correr(AGIL);
+    pone({ fase: "fin", burla: true, ganador: g.id, val, vida: [...vida] }); son.chino(g.color, "tonto", 0, 0); await esperar(1400, id); s.duelo = null; e.arena(false); pintar(); if (s.jugadores[s.turno]?.cpu) correr(AGIL, true);
     if (!esSegura(p.pos)) { e.seguir(p.id, 0.5); await retroceder(id, p, Math.max(0, p.pos - PREMIO_RETO), true); }
     e.seguir(g.id, 0.5); e.gesto(g.id, "salta", true); await caminar(id, g, c); s.paso = null; pintar(); e.seguir(i, 0.4);
   };
@@ -369,9 +369,9 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   };
 
   /** Lo que corre la escena: el rival juega algo más ágil y, si se toca la pantalla en su turno, mucho más. */
-  const AGIL = 1.3, VOLANDO = 2.4, correr = (n) => { if (escena.current) escena.current.prisa = n; };
+  const AGIL = 1.3, VOLANDO = 2.4, correr = (n, libre = false) => { vuela.current = libre; if (escena.current) escena.current.prisa = n; }; // `libre`: ahora un toque puede acelerarla. Solo en el turno del rival; nunca en un duelo, en la meta ni al empezar
   /** Un turno completo. true: el mismo jugador vuelve a jugar. */
-  const jugarTurno = async (id, j) => { correr(j.cpu ? AGIL : 1); if (j.cpu) st.current.turnosRival = (st.current.turnosRival || 0) + 1; try { return await turno(id, j); } finally { if (id === partida.current) correr(1); } };
+  const jugarTurno = async (id, j) => { correr(j.cpu ? AGIL : 1, j.cpu); if (j.cpu) st.current.turnosRival = (st.current.turnosRival || 0) + 1; try { return await turno(id, j); } finally { if (id === partida.current) correr(1); } };
   const turno = async (id, j) => {
     const s = st.current, e = escena.current;
     e.seguir(j.id, 0.3); if (j.cpu) e.pose(j.id, "feliz");
@@ -434,7 +434,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   };
 
   const nueva = React.useCallback(async () => {
-    const id = ++partida.current, e = escena.current;
+    const id = ++partida.current, e = escena.current; correr(1);
     const jugadores = (config.modo === "mono" ? [{ nombre: "Tú", color: config.heroe }, { nombre: HEROES[otroHeroe(config.heroe)].nombre, color: otroHeroe(config.heroe), cpu: true }] : FICHAS.slice(0, config.cuantos).map((f, i) => ({ nombre: config.nombres[i] || `Jugador ${i + 1}`, color: f.color })))
       .map((j, i) => ({ cpu: false, ...j, id: i, pos: 0, escudo: false, pozo: false, helado: false, doble: false, aciertos: 0, fallos: 0, racha: 0, mejor: 0, pistas: 1, hechas: 0, vuelven: [], repaso: [], pergaminos: [] }));
     e.arena(false); e.ponerNoche?.(0);
@@ -472,7 +472,7 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   const escenaToques = {
     onPointerDown: (ev) => { dedo.current = { x: ev.clientX, x0: ev.clientX }; },
     onPointerMove: (ev) => { const d = dedo.current; if (!d || !ev.buttons) return; if (Math.abs(ev.clientX - d.x0) > 8) { escena.current?.arrastrar(ev.clientX - d.x); d.movido = true; } d.x = ev.clientX; },
-    onPointerUp: () => { if (mirada.current) { dejarDeMirar(); dedo.current = null; return; } if (dedo.current && !dedo.current.movido && !tirar.current) { const s = st.current; if (s?.jugadores?.[s.turno]?.cpu && !s.duelo && !s.cine && !s.final) correr(VOLANDO); saltar.current?.(); } dedo.current = null; },
+    onPointerUp: () => { if (mirada.current) { dejarDeMirar(); dedo.current = null; return; } if (dedo.current && !dedo.current.movido && !tirar.current) { if (vuela.current) correr(VOLANDO, true); saltar.current?.(); } dedo.current = null; },
   };
   const apretado = React.useRef(0);
   const dadoToques = {
