@@ -1,5 +1,5 @@
 # Sonido de la sección de exámenes (film/examenes.js). Uso: python3 examenes.py CARPETA WEB SALIDA.wav
-# CARPETA: musica.wav (musica.py) y j/*.wav. WEB: la web, de donde sale la voz real del ejercicio de escuchar.
+# CARPETA: musica.wav (musica.py), voz.wav (mezcla.py) y j/*.wav. WEB: la web, de donde sale la voz real del ejercicio de escuchar.
 import sys, re, numpy as np
 from scipy.io import wavfile
 S, W, SAL = sys.argv[1:4]; pre = open(__file__.replace('examenes.py', 'mezcla-v4.py')).read()
@@ -48,9 +48,12 @@ a = TI[5]; vuelo(a - .1); q(acorde(), a + 1.35, .7); q(golpe(50, 1.), a + 1.35, 
 for i in range(8): q(ju('punto-%d' % (i % 4 * 2)), a + 1.4 + i * B / 2, .45, rng.uniform(-.4, .4))
 a = TI[6]; q(soplo(1.8, 120, 3000, .6), a - .5, 1.); q(golpe(40, 1.8, .9), a + .95, 1.1); q(acorde(), a + .95, 1.); q(cristal(1.4, 40), a + 1., .7)
 for i in range(6): q(campana((1046 * 2 ** ([0, 2, 4, 7, 9, 12][i] / 12),), .01), a + .7 + i * .12, .7)
+# locución ya grabada (voz.wav sale de mezcla.py): (desde, hasta) en la película anterior → segundo de esta sección
+loc = abre(f'{S}/voz.wav')
+for d, h, t in [(111.80, 115.46, .5), (115.47, 117.60, TI[1] + 4.15), (120.98, 124.80, TI[3] + .5), (124.87, 128.40, TI[4] + .4)]: pon(vz, corta(loc, d, h, .02, .05), t)
 # mezcla: la música se aparta de la voz
 b = 480; e = np.array([np.sqrt((vz[i:i + b] ** 2).mean()) for i in range(0, N, b)]); on = (e > .02).astype(float); on = np.array([on[max(0, i - 14):i + 20].max() for i in range(len(on))]); gg = np.zeros_like(on); u = 0.
 for i, x in enumerate(on): u += (x - u) * (.2 if x > u else .06); gg[i] = u
 G = np.interp(np.arange(N), np.arange(len(gg)) * b, gg)[:, None]; y = m * .5 * (1 - .72 * G) + fx * .5 * (1 - .4 * G) + vz * .95; y *= 1.0
-p = np.abs(y).max(1); L = np.minimum(1, .77 / np.maximum(p, 1e-6)); w = 96; mm = np.array([L[max(0, i - 240):i + 336].min() for i in range(0, N, w)]); y *= np.interp(np.arange(N), np.arange(len(mm)) * w, mm)[:, None]; y[-int(.25 * R):] *= np.linspace(1, 0, int(.25 * R))[:, None]
+p = np.abs(y).max(1); L = np.minimum(1, .745 / np.maximum(p, 1e-6)); w = 96; mm = np.array([L[max(0, i - 240):i + 336].min() for i in range(0, N, w)]); y *= np.interp(np.arange(N), np.arange(len(mm)) * w, mm)[:, None]; y[-int(.25 * R):] *= np.linspace(1, 0, int(.25 * R))[:, None]
 wavfile.write(SAL, R, (np.clip(y, -.8, .8) * 32767).astype('<i2')); print('voz', orden)

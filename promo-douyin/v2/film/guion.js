@@ -213,8 +213,8 @@ export const ESCENAS = [
       const p = tr(tn, 1.7, 1.96); E.se.visible = n === 2 && p > 0; v.z -= n === 2 ? tr(tn, 1.2, 4.8) * 2.4 : 0; E.se.position.set(2.9, -6.6, mez(14, 5, sal(p))); E.se.rotation.z = mez(-0.9, -0.16, sal(p)); E.se.u.a.value = lim(p * 3); E.t.forEach((o, i) => o.vive(t, T[i] + 0.25, T[i + 1] - 0.03 || 99)); E.f.forEach((o, i) => o.vive(t, T[i] + 0.9, T[i + 1] - 0.03 || 99)); },
     marcos: (t) => [4 + t * 27, 6 + (t - 3.75) * 18] },
   // ───────── 11 · la tele del Rey Mono ─────────
-  { id: "tv", ini: 52.5 * X, fin: 56 * X, mundo: "nubes", paso: { dur: 0.45, modo: 1, extra: (p) => ({ zoom: Math.sin(p * 3.14) * 0.2 }) }, // sala de cine con proyector: planos de la serie sin dragón (herramientas/tvcorte.sh)
-    ...CUA.tv({ titulo, frase, luces, peli, porTramos, s: ["追剧*学西语*", "学累了？看*美猴王*动画", "", "守卫回来了！", "停下！一个守卫！", "门开了！", "看你的左边。"] }) },
+  { id: "tv", ini: 52.5 * X, fin: 56 * X, mundo: "nubes", paso: { dur: 0.45, modo: 1, extra: (p) => ({ zoom: Math.sin(p * 3.14) * 0.2 }) }, // sala de cine con proyector: su reloj entero está en pausas-serie.js (herramientas/tvcorte.sh)
+    ...CUA.tv({ titulo, frase, luces, peli, porTramos, s: ["追剧*学西语*", "学累了？看*美猴王*动画", "我拿到了！", "守卫回来了！", "别停下！", "就是现在！开门！", "我们集齐三块石头了。"] }) },
   // ───────── 12 · juegos ─────────
   { id: "juegos", ini: 56 * X, fin: 62 * X, mundo: "ciudad", ...CUA.juegos({ titulo, frase, luces, peli, porTramos, s: ["17*款小游戏*", "边玩边*记单词*"] }) },
   // ───────── 12b · cuatro juegos, jugándose ─────────
