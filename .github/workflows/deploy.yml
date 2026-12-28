@@ -1,24 +1,32 @@
 name: Deploy a GitHub Pages
 
+# Este repositorio (privado) guarda el código. Aquí se compila la web y se sube SOLO dist/ al repositorio
+# público, que es el que sirve GitHub Pages. Guía: docs/dos-repositorios.md
 on:
   push:
-    branches: [main]
+    # La rama claude/dos-repositorios es solo para el ensayo; se quita tras el cambio
+    branches: [main, claude/dos-repositorios]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-web
   cancel-in-progress: true
 
+env:
+  # Nombre provisional durante el ensayo; tras el cambio: sergibauli/wukong-espanol
+  REPO_WEB: sergibauli/wukong-espanol-web
+
 jobs:
-  build:
+  publicar:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -36,15 +44,24 @@ jobs:
         run: |
           mkdir -p dist/app
           gh release download android --pattern WukongEspanol.apk --dir dist/app --clobber || echo "::warning::Aún no hay APK en la release «android»"
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Quitar notas y revisar que solo sale la web
+        run: |
+          scripts/publicar/preparar-dist.sh dist "$GITHUB_SHA"
+          node scripts/publicar/revisar-dist.mjs dist
+      # LLAVE_WEB: parte privada de una deploy key que solo puede escribir en el repositorio público
+      - name: Subir la web al repositorio público
+        env:
+          LLAVE_WEB: ${{ secrets.LLAVE_WEB }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$REPO_WEB" = "$GITHUB_REPOSITORY" ]; then echo "::error::El destino es este mismo repositorio"; exit 1; fi
+          if [ -z "$LLAVE_WEB" ]; then
+            [ "$GITHUB_REF" = refs/heads/main ] && { echo "::error::Falta el secreto LLAVE_WEB"; exit 1; }
+            echo "::warning::Falta el secreto LLAVE_WEB: compilado y revisado, sin subir"; exit 0
+          fi
+          umask 077
+          printf '%s\n' "$LLAVE_WEB" | tr -d '\r' > "$RUNNER_TEMP/llave"
+          trap 'rm -f "$RUNNER_TEMP/llave"' EXIT
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/github"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/llave -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/github"
+          scripts/publicar/subir-web.sh dist "git@github.com:$REPO_WEB.git"

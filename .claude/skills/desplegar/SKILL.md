@@ -7,13 +7,15 @@ description: Publica Wukong Español en GitHub Pages sin pisar a otras sesiones 
 
 Cada push a `main` publica en https://sergibauli.github.io/wukong-espanol/.
 
+Hay **dos repositorios** (guía: `docs/dos-repositorios.md`): `wukong-espanol-codigo`, privado, con el código; y `wukong-espanol`, **público**, solo con la web compilada. El flujo compila en el privado y sube `dist/` al público. Nunca envíes ni crees ramas en el público.
+
 1. Prueba el cambio (skill `probar-wukong`) y haz commit: solo tus ficheros (`git add ruta`, no `git add -A`), con un mensaje que diga qué cambia para el alumno.
 2. Desde la raíz, con las rutas que has tocado:
    ```bash
    .claude/skills/desplegar/scripts/deploy.sh unidad=/modulos/modulo-1 dele=/oficial/A2/1
    ```
-   El script exige no tener cambios sin guardar, une `origin/main`, compila, pasa `test:sync`, espera a que acabe el despliegue anterior, envía, espera al nuevo y saca capturas y medidas de la web.
-3. Está publicado cuando salen `deploy completed success` y todas las rutas `ok`. Repite además un recorrido real en la web y mira las capturas.
+   El script exige no tener cambios sin guardar, une `origin/main`, compila, pasa `test:sync`, espera a que acabe el despliegue anterior, envía, espera al nuevo, comprueba que la web ya sirve esa versión (`publicado.txt`) y saca capturas y medidas de la web.
+3. Está publicado cuando salen `deploy completed success`, `web al día` y todas las rutas `ok`. Repite además un recorrido real en la web y mira las capturas.
 
 ## Ojo
 - Un push nuevo **cancela** el despliegue en marcha: por eso el script espera. No envíes a mano entre medias.

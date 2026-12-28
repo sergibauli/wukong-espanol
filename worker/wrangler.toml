@@ -11,7 +11,7 @@ id = "c107aa1fe2284a9c8ad63f04d0d9aa0e"
 ALLOWED_ORIGINS = "https://sergibauli.github.io,https://ai-espanol.pages.dev,https://ai-espanol-web.sergibaulis.workers.dev,http://localhost:5173"
 # Instancia de Clerk (sale de la publishable key). En producción, la de la instancia pk_live.
 CLERK_ISSUER = "https://composed-kitten-70.clerk.accounts.dev"
-# Secretos (no van aquí, el repositorio es público):
+# Secretos (no van aquí ni en el código):
 #   npx wrangler secret put CLERK_SECRET_KEY   → sk_test_… / sk_live_… de Clerk
 #   npx wrangler secret put ADMIN_EMAILS       → emails con acceso de administración, separados por comas
 #   npx wrangler secret put FISH_API_KEY       → clave de Fish Audio para la voz (proxy /ai/tts)

@@ -26,7 +26,7 @@ Al terminar un cambio que otro necesite conocer, actualiza la ficha de su secci�
 ## Comandos
 - `npm install` · `npm run dev` (Vite, http://localhost:5173) · `npm run build` (sale en `dist/`)
 - Sin login, solo en local: `VITE_SIN_CLERK=1 npx vite --port 5190 --host 127.0.0.1`. Progreso y sincronización: `npm run test:sync`.
-- Deploy: cada push a `main` construye y publica en GitHub Pages (`.github/workflows/deploy.yml`). URL: https://sergibauli.github.io/wukong-espanol/
+- Deploy: cada push a `main` compila y sube solo `dist/` al repositorio público `wukong-espanol`, que sirve GitHub Pages (`.github/workflows/deploy.yml`). URL: https://sergibauli.github.io/wukong-espanol/
 - Vídeo promocional de Douyin: proyecto aparte en `promo-douyin/` (Three.js + Chromium + ffmpeg). Cómo continuarlo en `promo-douyin/README.md`.
 
 ## Arquitectura
@@ -38,6 +38,8 @@ Al terminar un cambio que otro necesite conocer, actualiza la ficha de su secci�
 - Estilos: `src/styles/app.css` es Tailwind 3 **ya compilado** (no hay config de Tailwind; solo funcionan las clases que ya existen en ese CSS). Al compilar, `scripts/vite-purga-tailwind.mjs` quita de él las reglas cuyas clases no aparecen en `src/` (246 → 58 KB); si formas una clase por partes en tiempo de ejecución, añádela a `SIEMPRE`. Fuentes (Cinzel, Unbounded, Plus Jakarta Sans, JetBrains Mono, Source Serif 4) servidas desde `public/fuentes/` (Google Fonts no carga en China). `src/styles/overrides.css` = ajustes de diseño. `public/overrides.js` = parches DOM heredados (a eliminar).
 
 ## Ojo
+- **Dos repositorios** (`docs/dos-repositorios.md`): el código está en `sergibauli/wukong-espanol-codigo` (privado). `sergibauli/wukong-espanol` es **público** y solo lleva la web compilada: nunca hagas push ahí. Si `git remote get-url origin` no acaba en `-codigo`, cámbialo antes de enviar nada.
+- Todo lo que haya en `public/` y en el paquete se puede descargar desde la web: ahí no van notas, fuentes de trabajo ni claves. La web no puede pasar de 1 GB (va por ~900 MB; lo vigila `scripts/publicar/revisar-dist.mjs`).
 - Código recuperado por descompilación: dentro de las páginas los nombres de variables son genéricos (`i`, `t`, `setU`). Renómbralos al tocar cada fichero.
 - La IA usa la clave de DeepSeek de cada alumno (`src/lib/apiIA.js`, botón «API IA» de la barra): no pongas ninguna clave en el código ni en el Worker. Sigue habiendo un admin local en el frontend: ver `ANALISIS.md`. La contraseña de administración y de descargas en PDF NUNCA va en texto plano: solo su huella PBKDF2 en `src/lib/claveDescargas.js` (nueva huella con `CLAVE=… node scripts/huella-clave.mjs`) y, en el Worker, el secreto `DOWNLOAD_PASSWORD`. No añadas más secretos al código; usa variables `VITE_*` y un backend/proxy.
 - Puede haber otras sesiones trabajando a la vez: antes de publicar, `git fetch` y une `origin/main`. Nunca `push --force`.
