@@ -62,3 +62,11 @@ Media: A 8,2 · G 8,3.
 ## Propuestas para el montaje (sin aplicar)
 - Quitar 211,4-212,1 (fin de parejas, casi quieto).
 - No repetir «suegro»: ya sale en las carpas.
+
+## Estado (para poder seguir si se corta)
+
+- **Cierre** (6735–7078): primera prueba puntuada por un revisor aparte: sobre y precio 7,4/7,6; código y final 6,2/6,3. Corregido después: recorte del mono sin halos, chispas detrás del código, gotas de cristal, cifras con luz de frente, conjunto más arriba, empuje final de cámara. Falta: fondo final de Blender, nueva nota y montaje.
+  - Fondo: `v2/blender/cine3d.py cierre SALIDA --px=810 --m=8 --de=0 --a=151 --paso=1` y `--de=153 --a=343 --paso=3` (lo tranquilo se interpola a 30 fps).
+  - Mono: `v2/herramientas/mono-vivo.py`. Capa de textos, código y fuegos: `v2/film/resto-cierre.js`.
+- **Entrada a los 17 juegos** (4034–4146): plano nuevo `cine3d.py juegos` (`v2/blender/juegos.py`): el 17 cae al agua, se abre como una puerta y los 17 juegos salen del río en gradas. Falta: capa de títulos, nota y render final.
+- Sin empezar: pinyin y temas, cajones, biombos, exámenes, todas las pantallas, cambios de toma del dragón, presentación y remates.
