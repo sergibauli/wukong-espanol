@@ -189,3 +189,20 @@ Dichos por el revisor, sin comprobar: textos por debajo de y 1520 (52-60, 102,5-
 Se calculan otra vez desde el código con `v2/herramientas/render-tramo.cjs` (escena `estelar` en `efectos-tres.js` y `juegosb` en `efectos-cuatro.js`). Fotogramas antiguos: A gong 5750-5849 · B 5906-6147 · C 6148-6367 (parejas entera: 32 + 120 + 68, sin el corte del arco) · F 6459-6592. El coche (6396-6458) es de la otra sesión.
 Capturas: sopa, parejas y cine-mundos salen de `salida/tramos/*.mp4`; el gong se graba con `grabar.cjs gongjuego` (web en el puerto 5191).
 Parejas nueva: el jardín se parte en 16 losas que se voltean y son las cartas; parejas gigantes en 3D; sin el mono pequeño de la nube; entrada continua por el arco.
+
+## Entrega v4: gong, sopa, parejas y mundos
+Piezas en `salida/tramos/`, 1080×1920 a 30 fps, sin sonido, en este orden tras la cima del Viaje (786 fotogramas con el coche, igual que en la v3):
+
+| Pieza | Fotogramas | Sustituye en la EDL | Golpes desde el inicio de la pieza |
+|---|---|---|---|
+| `v4-gong.mp4` | 127 | remate «gong» (27) + p 5750-5849 | 40 gong, 110 respuesta |
+| `v4-sopa.mp4` | 242 | p 5906-6147 | 0 racha |
+| `v4-parejas.mp4` | 220 | re-parejas1, p 6180-6299, re-parejas2 y p 6391-6395 | 7, 93, 121, 143, 177 |
+| kart (sin cambios) | 63 | | |
+| `v4-mundos.mp4` | 134 | p 6459-6592 | |
+
+Notas del revisor independiente (animación/gráficos/espectacularidad), **antes** de la última tanda de arreglos: gong 7/7/7, sopa 7/7/8, parejas 7,5/6,5/7,5, mahjong y mundos 7,5/8/8.
+
+Arreglado después: cartel 祖母 sobre ABUELO, pregunta doble del gong, título sobre cartel, cambio de color de las fichas, salto de 12,03, arco dentado (menos acercamiento y luz), mono cortado a la derecha.
+
+Queda: cada mundo dura poco (cambiarlo altera duración y sonido); fichas de mahjong que se rozan al volar; las respuestas de abajo del gong caen bajo la interfaz de Douyin, pero la respuesta buena sale después en grande y dentro de la zona segura.
