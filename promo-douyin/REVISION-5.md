@@ -137,3 +137,4 @@ Un agente exigente puntúa cada sección; se busca lo más destacado y espectacu
 - Cine 3870-4035: el mono realista de la serie sale en casi todos los planos. Buscar en `public/tv/rey-mono/s1e01…05.mp4` planos de paisaje, guardián, piedras y puerta sin él.
 - Parejas 6165-6435: mono pequeño en la nube hacia 6165 y 6310-6330; el resto está limpio. Encuadrar el cuadro que despierta más cerca, sin la nube.
 - Karts 6435-6465: el piloto es otro mono. Mirar `capturas-mp4/juegos/turbo.mp4`: circuito, meta u objetos, sin piloto de cerca.
+- Cine, planos limpios localizados en la serie (sin mono ni dragón de cerca; afinar el segundo exacto): templo entre nubes (s1e03, hacia el primer tercio), caras gigantes de piedra (s1e03, mitad), guardián gigante sobre la montaña (s1e04, segundo tercio, recortando por arriba), puerta de oro (s1e02, primeros segundos, recortando por arriba). El subtítulo tiene que ser el que se dice de verdad en ese plano.
