@@ -3,13 +3,13 @@
 import sys, re, numpy as np
 from scipy.io import wavfile
 S, W, SAL = sys.argv[1:4]; pre = open(__file__.replace('examenes.py', 'mezcla-v4.py')).read()
-B = .46875; X = 4 * B; R = 48000; rng = np.random.default_rng(5); FIN = 34 * X; N = int(FIN * R)
+B = .46875; X = 4 * B; R = 48000; rng = np.random.default_rng(5); FIN = 35 * X; N = int(FIN * R)
 import subprocess as sp; from scipy.signal import butter, sosfilt
 exec(pre[pre.index('def abre'):pre.index('stem, mus, voz')]); exec(pre[pre.index('T = lambda d'):pre.index('g = {}; ju')])
 mus = abre(f'{S}/musica.wav'); m, fx, vz = (np.zeros((N, 2)) for _ in range(3)); ju = lambda n: abre(f'{S}/j/{n}.wav')
-TI = [k * X for k in (2, 5, 10, 14.5, 22.5, 28, 31.5)]
+TI = [k * X for k in (2, 5, 11, 15.5, 23.5, 29, 32.5)]
 t = 0
-for a, n in [(22, 10), (43, 17), (60, 7)]: pon(m, corta(mus, a * X, (a + n) * X + .02, .004, .02), t * X); t += n
+for a, n in [(22, 10), (43, 17), (60, 8)]: pon(m, corta(mus, a * X, (a + n) * X + .02, .004, .02), t * X); t += n
 q = lambda x, t, v=1., p=0.: pon(fx, x, t, v, p); acorde = lambda k=1.: campana(tuple(f * k for f in (1046, 1318, 1568, 2093)), .06)
 def tic(t, v=.7): q(campana((1568,), .01), t, v * .6); q(golpe(150, .12, .9), t, v * .5)
 def vuelo(t, d=1.): q(soplo(d, 220, 4200, .6), t - d * .55, .8); q(golpe(46, .9), t + .28, .5)
@@ -18,7 +18,7 @@ q(soplo(.7, 300, 4200, .8), 0, .6)
 for i in range(6): q(golpe(58 - 3 * i, 1.0), .62 + i * B / 2, .85); q(cristal(.5, 8), .64 + i * B / 2, .25, (-.4, .4)[i % 2])
 a = TI[0]; q(sube(1.2, 180, 1300), a - 1.5, .4); q(golpe(40, 1.6, .9), a - .35, 1.); q(soplo(1.1, 90, 700, .4), a - .35, 1.1); q(acorde(), a + .1, .6); q(soplo(.5, 400, 3000), a + .75, .4); tic(a + 2.45, 1); q(acorde(1.12), a + 2.5, .6); tic(TI[1] - .95, 1)
 # 1 · leer
-a = TI[1]; vuelo(a - .1); tic(a + 1.35); tic(a + 2.05); q(golpe(70, .6), a + 2.1, .5); q(ju('jade-falla'), a + 2.1, .7); q(soplo(.5, 300, 4000), a + 2.7, .6); q(soplo(.25, 1800, 7000), a + 3.28, .8); q(cristal(.9, 24), a + 3.45, .8); q(golpe(52, .8), a + 3.45, .7); q(acorde(), a + 3.74, .8); q(soplo(.4, 400, 3600), a + 6.0, .5); tic(a + 6.25); q(campana((1318, 1568, 2093, 2637), .09), a + 6.65, .7)
+a = TI[1]; vuelo(a - .1); tic(a + 3.225); tic(a + 3.925); q(golpe(70, .6), a + 3.975, .5); q(ju('jade-falla'), a + 3.975, .7); q(soplo(.5, 300, 4000), a + 4.575, .6); q(soplo(.25, 1800, 7000), a + 5.155, .8); q(cristal(.9, 24), a + 5.325, .8); q(golpe(52, .8), a + 5.325, .7); q(acorde(), a + 5.615, .8); q(soplo(.4, 400, 3600), a + 7.875, .5); tic(a + 8.125); q(campana((1318, 1568, 2093, 2637), .09), a + 8.525, .7)
 # 2 · escuchar: gong y la voz del ejercicio (los tiempos van con los fotogramas grabados: ver marcos de «ex-oye»)
 a = TI[2]; vuelo(a - .1); q(metal(3.4, 92), a + .35, 1.5); q(golpe(38, 1.9, .9), a + .35, 1.2)
 VOZ = __import__('json').load(open(__file__.replace('audio/examenes.py', 'capturas/ex-oye/audio.json'))); V0 = a + 1.35

@@ -1,6 +1,7 @@
 // El Viaje del Rey Mono de 60 pasos, contado como una partida: elegir héroe, preguntar, tirar, saltar, volar, batirse y llegar a la cima.
 // Las grabaciones salen de herramientas/viaje60.cjs y las cinemáticas son las del juego; las piezas de delante son dibujos del propio juego (arte/viaje).
 // Tiempos propios desde 0: la página viaje.html la pinta sola y el montaje la coloca en su sitio. Compás X = 1,875 s; pulso B = X / 4.
+import { LENTO } from "./lento.js";
 import * as M from "./motor.js"; import * as F from "./efectos.js"; import { LUZ } from "./mundos.js"; import { golpe } from "./efectos-uno.js";
 const { THREE, texto, rotulo, tableta, tira, lamina, particulas, nubes, oro, dado, baston, tr, suave, sal, ent, io, reb, lim, mez, azar, HY, NT, MS, DIST } = M;
 export const X = 1.875, B = X / 4; const V = "/promo-douyin/v2/arte/viaje/", R30 = 1 / 30, NEG = new THREE.Vector3();
@@ -78,7 +79,7 @@ const torre = { id: "vj-torre", ini: 2 * X, fin: 10 * X - 1.5 * B, mundo: "nubes
     for (const [a, f] of [[0.5, 0.3], ...MUN.map(([, a]) => [a + 0.2, 0.28]), [19.3, 0.55], [30.0, 0.4]]) { temblor(v, t, a * B, f); v.flash += golpe(t, a * B, 0.16) * f * 0.5; v.zoom += golpe(t, a * B, 0.25) * f * 0.2; } v.croma = golpe(t, 19.3 * B, 0.4) * 0.02; } };
 
 // ═════════ 3 · la pregunta: acertar da derecho a tirar ═════════
-const QA = 1.5 * B; // entra antes: el mono ya no se queda esperando en la salida y hay más tiempo para leer
+const QA = (LENTO ? 5.5 : 1.5) * B; // entra antes: el mono ya no se queda esperando en la salida y hay más tiempo para leer
 const pregunta = { id: "vj-pregunta", ini: 10 * X - QA, fin: 12 * X, mundo: "nubes", clips: [["vj-turno", 700]], paso: { dur: 0.2, modo: 0, c: [0.45, 0.4], fn: (p) => p * 1.3 },
   monta(E) { luces(E); E.L = lienzo(E); E.r = regla(E, "一", "答对了，才能掷骰子"); E.q = grito(E, "先答题！", { alto: 2.0, y: 5.75 }); E.ok = grito(E, "答对了！", { alto: 2.5, y: 5.55, estilo: "jade", cuerpo: "#04382a" }); E.to = toque(E); E.es = esquirlas(E, "jade", 26, 2); E.or = esquirlas(E, "oro", 40, 7); E.on = onda(E, "#7dffc0"); E.ch = aire(E, "chispa", 140, { color: "#9dffcf", vel: 3 }); E.pr = prisa(E, "#c8ffe0"); },
   marcos: (t) => [cuadro([[-0.2, 0], [1.2 + QA, 46], [1.41 + QA, 48], [2.4 + QA, 78], [3.0 + QA, 86], [3.75 + QA, 93]], t)],
@@ -106,5 +107,5 @@ const saltos = { id: "vj-saltos", ini: 15 * X, fin: 19.5 * X, mundo: "nubes", cl
   pinta(E, t) { const v = E.v, P = PASEA; calma(v); v.glow = 0.34; v.rayos = 0.10 + 0.22 * tr(t, P.vuela, P.vuela + 0.8) * (1 - tr(t, P.posa - 0.8, P.posa)); { const w = suave(tr(t, 5.7, 6.7)) * (1 - 0.4 * tr(t, 7.9, 8.4)), g0 = 1 - sal(tr(t, 0, 0.3)); E.L.cam(1.0 + 0.13 * w + 0.35 * g0, 0.5 + 0.022 * w * Math.sin((t - 5.7) * 2.6), 0.5 + 0.02 * w * Math.sin((t - 5.7) * 3.4 + 0.6), 0.035 * w * Math.sin((t - 5.7) * 2.6) + 0.12 * g0); E.L.u.vx.value = 0.075 * g0; v.zoom += 0.45 * g0; v.flash += 0.22 * Math.exp(-t * 16); } E.L.u.te.value = 0.3; v.zoom += golpe(t, P.cae, 0.3) * 0.03 + golpe(t, P.cae2, 0.3) * 0.03;
     E.r.vive(t, 0.15, P.conjura - 0.1, -5.0); E.on.pulsa(t, P.vuela, 0, -1.9, 15, 0.6, 0.3); E.or.pon(t - P.cae2, 0, -3.4, -3.5, 7.5, 1.2, 0.9); E.t.vive(t, P.vuela + 1.15, P.posa + 0.15, "abre", "vuela"); E.so.vive(t, P.vuela + 0.3, P.posa - 0.1, -5.0); E.pr.pinta(t, tr(t, P.vuela + 0.2, P.vuela + 0.8) * (1 - tr(t, P.posa - 0.8, P.posa - 0.2)) * 0.16); } };
 
-export const ESCENAS = [menu, torre, pregunta, tirada, saltos];
+export const ESCENAS = [menu, torre, pregunta, tirada, saltos]; if (LENTO) for (const e of ESCENAS.slice(2)) { e.ini += 4 * B; e.fin += 4 * B; }
 export { lienzo, onda, prisa, rayo, esquirlas, pieza, hoja, aire, grito, regla, nota, temblor, toque, calma, luces, pon, fijo, curva, cuadro, V };
