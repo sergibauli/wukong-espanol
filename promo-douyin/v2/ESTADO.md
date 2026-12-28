@@ -117,3 +117,6 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - El dueño aprobó las pruebas de serie y exámenes; película completa v5: 9920 fotogramas, 330,667 s. Exámenes 104,03 · serie 169,67 · juegos 182,00 · cierre 319,23.
 - Sonido: `audio/mezcla-v5.py`.
 - Git: commits en local; consultar antes de cada push.
+
+## Cortos por temas (28 dic)
+- Final común de todos los cortos: `salida/tramos/corto-final-qr.mp4` (4 s, 120 fotogramas, sin sonido, sin precio ni dirección web; código leído del fotograma 8 al último y quieto desde 0,5 s). Fuente: `film/corto-final.js` + `herramientas/corto-canal.py` + `herramientas/mono-vivo.py`. Golpes: entrada 0 · clavado 0,45 · mono 0,62 · brillos 1,5 y 3,0. Se empalma con un corte seco: empieza con su propio destello.
