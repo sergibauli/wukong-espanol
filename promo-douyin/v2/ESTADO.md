@@ -80,3 +80,10 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 - Pendiente: revisor de 56–168 y 213–236; pantalla nueva de la zona de juegos (cuando el usuario la apruebe y se publique).
 - Voz de ella en `dialogo`: `audio/es/marta.wav` (no va en git) = Fish `s2.1-pro-free`, voz 5e816f5a0658460b960881a24733c418, texto «[alegre] ¿Vienen todos a la cena de Navidad?», temperatura 0.7, sin silencios, `atempo=0.84,volume=1.12` y brillo `equalizer=f=280:t=q:w=1:g=-2.5,equalizer=f=3000:t=q:w=0.9:g=5,highshelf=f=4800:g=9,alimiter=limit=0.6:level=0`. Después, `audio/mezcla.py`.
 - Entregada la versión con la revisión 6, voz femenina y bocas nuevas en `dialogo`: 235,98 s, 48,2 MB, −13,8 LUFS, sin negros ni congelados, QR leído. Pendiente: respuesta del usuario; optativos en REVISION-4.md; limpiar `salida/tramos/`.
+
+## 28-12, 02:50 UTC · Viaje por piezas (dueño y revisor deciden; NO montar aún)
+- **Ataque del duelo** (6,56 s): `film/viaje60-ataque.js` + `film/duelo-capas.js`. Sale de la partida real grabada por capas: `MANOS=ataque.baston.rayo.escudo/(×3) ESC=4 CAPAS=1 DADOS=4,6 SUYOS=4,3 BOLAS=ataque,baston node herramientas/viaje60.cjs duelo SALIDA` (unos 45 min), enlazada en `capturas/vj-duelo-capas`. Marcas: tirada 608, dado posado 641, choque 718, golpe 853. `film/duelo-bola.js` es la posición de la bola en cada fotograma. Sonido: `audio/son-ataque.py`. Espera el visto bueno del dueño antes de hacer el duelo entero así.
+- **Saltos** (28,125–39,375 s del Viaje): `herramientas/coreo-juego.js`, cuarta versión. Humo = textura `vaho` de `film/nubes3d.js` (vapor fino; `cumulos` solo para nubes).
+- **Panorámica** (3,75–18,75 s, 15 s): `herramientas/coreo-torre.js`, 451 fotogramas. El Viaje se alargó un compás: `NV = 2433`.
+- `film/arena.js` sigue haciendo falta (efectos). El duelo 3D antiguo (`viaje60-duelo.js`, `mono-juego.js`) se retira cuando esté el nuevo.
+- Falta: duelo completo, casillas y cima al mismo nivel, dragones a tamaño final, las partes de la otra sesión (`salida/tramos/v3-*.mp4`), montaje y comprobaciones finales.
