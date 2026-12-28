@@ -14,8 +14,8 @@ const hielo = { id: "vj-hielo", ini: I1, fin: I2, mundo: "nubes", clips: [["vj-h
 
 // ═════════ 9 · las casillas: seis sorpresas, cada una con tiempo de leer su nombre ═════════
 const P2 = 3 * B, SORP = [["cofre", 94, 30, 60, "宝箱"], ["farol", 80, 16, 42, "凤凰灯笼"], ["pozo", 85, 26, 52, "龙井"], ["agujero", 98, 52, 80, "黑洞"], ["talisman", 82, 42, 66, "定身符"], ["piedra", 100, 60, 92, "石龙"]];
-const casillas = { id: "vj-casillas", ini: I3, fin: I4, mundo: "nubes", clips: SORP.map(([n, k]) => ["vj-" + n, k]),
-  monta(E) { luces(E); E.P = lienzo(E, 0, -91); E.L = lienzo(E, 0, -90); E.t = grito(E, "每一格，都有惊喜", { alto: 1.75, y: 5.75, paso: 0.09 }); E.n = SORP.map((s, i) => nota(E, `*${s[4]}*`, { alto: 0.95 })); E.pr = prisa(E); E.or = SORP.map((_, i) => esquirlas(E, ["oro", "fuego", "hielo", "hielo", "oro", "jade"][i], i === 3 || i === 5 ? 1 : 26, i)); },
+const casillas = { id: "vj-casillas", ini: I3, fin: I4, mundo: "nubes", clips: SORP.map(([n, k]) => ["vj-" + n + (n === "piedra" ? "-gris" : ""), k]),
+  monta(E) { luces(E); E.P = lienzo(E, 0, -91); E.L = lienzo(E, 0, -90); E.t = grito(E, "每一格，都有惊喜", { alto: 1.75, y: 5.75, paso: 0.09 }); E.n = SORP.map((s, i) => nota(E, `*${s[4]}*`, { alto: 0.95 })); E.pr = prisa(E); E.or = SORP.map((_, i) => esquirlas(E, ["oro", "fuego", "hielo", "hielo", "oro", "oro"][i], i === 3 || i === 5 ? 1 : 26, i)); },
   marcos: (t) => SORP.map(([, , a, b], i) => cuadro([[i * P2, a], [(i + 1.1) * P2, b]], t)),
   pinta(E, t) { const v = E.v; calma(v); v.glow = 0.5; const i = Math.min(5, Math.floor(t / P2 + 1e-6)), f = (t / P2 - i) * 2, p = i ? sal(tr(f, 0, 0.42)) : 1, d = [1, 0, -1, 0, 1, 0][i], h = d ? 0 : i % 4 === 1 ? 1 : -1; E.L.de(i); E.L.cam(1.22 - 0.07 * f + golpe(f, 0, 0.5) * 0.2, 0.5, 0.52, (i % 2 ? -1 : 1) * 0.05 * (1 - f / 2)); E.L.position.set((1 - p) * d * 12.4, (1 - p) * h * 22, 0); E.L.u.vx.value = (1 - p) * d * 0.5; E.L.u.vy.value = (1 - p) * h * 0.5; E.L.u.te.value = 0.6; E.P.visible = i > 0 && p < 1; if (E.P.visible) { E.P.de(i - 1); E.P.cam(1.1, 0.5, 0.52); E.P.position.set(-p * d * 4, -p * h * 6, 0); E.P.u.osc.value = 1 - p * 0.6; }
     E.t.vive(t, 0.05, 6 * P2 - 0.08, "pulso", "vuela"); SORP.forEach((_, k) => { E.n[k].vive(t, k * P2 + 0.07, (k + 1) * P2 - 0.08, -4.9); E.or[k].pon(t - k * P2 - 0.08, 0, -1.5, 1, 7, 4, 0.8); v.zoom += golpe(t, k * P2, 0.16) * 0.12; }); v.flash += golpe(f, 0, 0.3) * 0.16; E.pr.pinta(t, 0.3); } };
@@ -32,5 +32,5 @@ const cima = { id: "vj-cima", ini: I4, fin: I5, mundo: "nubes", clips: [["vj-cim
 const G3 = 3 * B;
 // fotogramas de cada toma y encuadres: [segundo, fotograma] y [segundo, aumento, cx, cy, giro]
 const K = { hielo: [[0, 8], [0.45, 24], [G3, 57], [2.2, 88], [2.62, 112], [2.8125, 121]], hieloCam: [[0, 1.12, 0.55, 0.42, 0.03], [0.45, 1.3, 0.6, 0.38, 0], [1.0, 1.95, 0.6, 0.27, -0.05], [G3 - 0.03, 2.1, 0.62, 0.26, -0.06], [G3 + 0.28, 1.12, 0.52, 0.5, 0.02], [2.3, 1.2, 0.5, 0.55, 0], [2.81, 1.5, 0.48, 0.68, -0.02]],
-  cima: [[0, 40], [2.8125, 122]], cimaCam: [[0, 1.5, 0.55, 0.55, 0.05], [1.3, 1.2, 0.55, 0.52, -0.02], [1.7, 1.02, 0.5, 0.5, 0], [2.8125, 1.34, 0.55, 0.42, 0]] };
+  cima: [[0, 40], [2.8125, 111]], cimaCam: [[0, 1.5, 0.55, 0.55, 0.05], [1.3, 1.2, 0.55, 0.52, -0.02], [1.7, 1.02, 0.5, 0.5, 0], [2.8125, 1.34, 0.55, 0.42, 0]] };
 export const ESCENAS = [hielo, ...partida(I2), casillas, cima];
