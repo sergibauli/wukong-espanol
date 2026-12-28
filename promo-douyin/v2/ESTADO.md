@@ -121,7 +121,8 @@ Letras de pronunciación: a1 (0–28), a2 (29–57) y b (58–115) en la nube.
 ## Cortos por temas (28 dic)
 - Final común de todos los cortos: `salida/tramos/corto-final-qr.mp4` (4 s, 120 fotogramas, sin sonido, sin precio ni dirección web; código leído del fotograma 8 al último y quieto desde 0,5 s). Fuente: `film/corto-final.js` + `herramientas/corto-canal.py` + `herramientas/mono-vivo.py`. Golpes: entrada 0 · clavado 0,45 · mono 0,62 · brillos 1,5 y 3,0. Se empalma con un corte seco: empieza con su propio destello.
 
-### Corto general (37,77 s) · prueba hecha, pendiente de visto bueno
-- `film/corto-general.js` (tramos, rótulos y enlaces en tiempo general), `film/corto-examen.js` (plano reutilizable de exámenes, 5,6 s: farol A1→B2 y pergamino en 3D), `audio/corto-general.py` (música y efectos propios), `herramientas/corto-general.sh` (planos, sonido, pinta, monta).
+### Corto general (41,5 s) · segunda prueba (minipresentación), pendiente de visto bueno
+- `film/corto-general.js`: gancho, presentación con el nombre, seis secciones con el mismo rótulo e índice de cuentas, mosaico y cierre. `film/corto-examen.js` (plano reutilizable de exámenes, `sinTexto` quita sus rótulos), `audio/corto-general.py` (música y efectos propios), `herramientas/corto-general.sh` (planos, sonido, pinta, monta).
+- Puente y vuelo de arcoíris: grabación del juego (`LISTA=puente:5:6 viaje60.cjs casillas`, enlazada como `capturas/cg-puente`, 181 fotogramas). Piezas nuevas: `arte/resto/dragon-oro.webp` (cabeza de dragón del juego teñida de oro) y `carta-abuelo.png` (recorte de la grabación).
 - Los planos salen sin rótulos con `?limpio=1` (`herramientas/plano-limpio.cjs`) a `capturas/cg-*`; el farol y el texto, con `grabar.cjs ex-gira ex-texto`.
 - Prueba a 720×1280 calculada; la grande (1080×1920) espera el visto bueno.
