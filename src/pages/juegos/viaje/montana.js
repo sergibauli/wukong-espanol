@@ -76,10 +76,10 @@ const pxDuelo = (W, H) => (W < H * 0.9 ? lim(Math.min(W * 0.14, H * 0.085), 42, 
 const sitioDuelo = (k, W, H, e = CRECE, aparte = 0) => {
   const R = pxDuelo(W, H) * e * (W < H * 0.9 ? 0.64 : 0.9) + 11, l = k ? -1 : 1;
   if (W < H * 0.9) {
-    const sitio = (l) => { const x = 0.5 + l * (aparte ? 0.165 + aparte : 0.135); return [x, 0.5 + 0.28 * (x - 0.5) + (l * R * Math.hypot(1, (0.28 * H) / W)) / H]; }, [x, y] = sitio(l); if (aparte) return [x, y];
+    const sitio = (l) => { const x = 0.5 + l * (aparte ? 0.165 + aparte : l < 0 ? 0.18 : 0.135); return [x, 0.5 + 0.28 * (x - 0.5) + (l * R * Math.hypot(1, (0.28 * H) / W)) / H]; }, [x, y] = sitio(l); if (aparte) return [x, y];
     return [x, y + l * lim(0.875 - (Math.min(W * 0.5, 330) * 0.4 + pxDuelo(W, H) * 0.92 + 14) / H - sitio(1)[1], 0, 0.05)]; // hacia atrás, hasta donde deja la placa de quien reta (bottom: 12.5%)
   }
-  const y = k ? 0.48 : H < 520 ? 0.61 : 0.64; return [0.5 + 0.32 * (y - 0.5) - l * ((R * Math.hypot(1, (0.32 * W) / H)) / W + (aparte || 0.01)), y];
+  const y = k ? (H < 520 ? 0.45 : 0.48) : H < 520 ? 0.61 : 0.64; return [0.5 + 0.32 * (y - 0.5) - l * ((R * Math.hypot(1, (0.32 * W) / H)) / W + (aparte || 0.01)), y];
 };
 export class Montana {
   /** `mono`: rutas de las poses del Rey Mono. `alSeguir(mesa)`: tras cada fotograma (para colocar HTML). */
@@ -580,7 +580,7 @@ export class Montana {
   pasado() { const [x, y, e] = this.sitioMano(); return y > this.techoDado(e, x) - 0.12; }
   /** Hasta dónde puede subir el dado (en lados, desde su sitio) sin pasar a la otra mitad ni salirse por arriba. */
   techoDado(F, x = null) {
-    const W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, k = this.puesto, alto = W < H * 0.9, [sx, sy] = sitioDuelo(k, W, H), raya = (0.5 + (sx + ((x || 0) * px) / W - 0.5) * (alto ? 0.28 : 1 / 0.32)) * H, cabe = k ? sy * H - F * px * 0.8 - 4 : sy * H - Math.max(raya + F * px * (alto ? 0.45 : 0), F * px * 0.8) - 4; // `raya`: la frontera de campo.js en la vertical del dado
+    const W = this.mesa.w || 1, H = this.mesa.h || 1, px = this.pxDado, k = this.puesto, alto = W < H * 0.9, [sx, sy] = sitioDuelo(k, W, H), raya = (0.5 + (sx + ((x || 0) * px) / W - 0.5) * (alto ? 0.28 : 1 / 0.32)) * H, cabe = k ? sy * H - F * px * 0.8 - 4 : sy * H - Math.max(raya + F * px * (alto ? 0.65 : (0.75 * H) / (0.32 * W)), F * px * 0.8) - 4; // `raya`: la frontera de campo.js en la vertical del dado
     return x == null ? lim(cabe / px, 0.12, F * (k ? 0.62 : alto ? 0.42 : 1)) : cabe / px - 0.05;
   }
   /** Cuánto crece el dado para enseñar lo que ha salido. */
