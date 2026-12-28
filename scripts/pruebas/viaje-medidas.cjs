@@ -2,6 +2,7 @@
 // Juega una partida de verdad (responde bien, tira y elige bola) y apunta, fase por fase: ms entre fotogramas (mediana, p95 y el peor), ms de JavaScript por fotograma (no dependen de la tarjeta gráfica), tareas largas, llamadas de dibujo, puntos pintados, compilaciones, texturas subidas y contextos WebGL vivos.
 // Variables: P (puerto), D='6,5,2…' (dados en orden; luego, 2), DPR (2), CPU (freno de la CPU, 1), MAX (s, 60), DUELOS (para tras acabar n duelos), POS ('0,0' casillas de salida), VIDA ('[3, 3]'), SIN='video,red' (vídeos que no arrancan; sin red para ellos), LENTA=kbps (red lenta),
 // PIERDE=fase (pierde el contexto de la montaña al llegar a esa fase), PIERDE_TODO=1 (y el de todos), OCULTA=fase (pasa a segundo plano 3 s), GIRA=fase (gira la pantalla), SALE=fase (sale del juego), FOTOS=1 (foto al entrar en cada fase), SAL (carpeta)
+// Repaso mínimo tras tocar montana.js, las tres con "sin errores": POS=14,2 D=1 (estrena mundo), POS=29,2 D=3 (se abren las nubes) y POS=58,2 D=2 (llega a la meta)
 const { chromium } = require("playwright"), fs = require("fs"), E = process.env, [, , W, H, N, X = ""] = process.argv, S = E.SAL || require("os").tmpdir();
 (async () => {
   const b = await chromium.launch({ args: X === "sinwebgl" ? ["--disable-gpu", "--disable-3d-apis"] : ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--enable-precise-memory-info"] });
