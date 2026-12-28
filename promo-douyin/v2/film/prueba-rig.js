@@ -1,0 +1,5 @@
+// Hoja de posturas: las mismas dos figuras en todos sus gestos, para comprobar que la cara es siempre la misma.
+import * as M from "./motor.js"; import { figura, POSES, NEUTRA, gesto, vive } from "./rig.js"; import { mira, V3 } from "./arena.js"; const { THREE } = M;
+const N = { mono: Object.keys(POSES.mono), rival: Object.keys(POSES.rival) };
+const s = (tipo, ini) => ({ id: "rig-" + tipo, ini, fin: ini + 20, mundo: "nubes", async monta(E) { E.g.environment = M.entorno("#ffd9b0", "#8a5a6a", "#1a0a1c"); E.f = figura(THREE, tipo, { alto: 5.6, ...(tipo === "rival" ? { tono: 0.5, fuego: 0.16, filo: 0.12 } : {}) }); await E.f.listo; E.g.add(E.f.g); const a = new THREE.DirectionalLight("#fff0e0", 1.0), b = new THREE.DirectionalLight("#c0d4ff", 0.8); a.position.set(-5, 6, 7); b.position.set(6, 5, -1); E.g.add(a, b); }, pinta(E, t) { const v = E.v; v.luz = 0; v.foco = 0; v.glow = 0.2; v.rayos = 0; const i = Math.floor(t), n = N[tipo][i % N[tipo].length]; E.f.pon(vive(gesto(tipo, 1, [[0, n]]), t)); E.f.g.rotation.y = i >= N[tipo].length ? 0.45 : 0; mira(E, V3(0, 3, 16), V3(0, 2.8, 0), 0, 34); } });
+export const ESCENAS = [s("mono", 0), s("rival", 20)];
