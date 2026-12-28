@@ -4,7 +4,7 @@ const { THREE, tr, lim, mez, azar, sal, ent } = M, { sitio, V3, s2 } = C;
 // fotogramas de la grabación en que empieza cada fase
 export const G = { rueda: 581, sale: 701, choque: 718, golpe: 856, fin: 1040 };
 // segundos de la escena
-export const A = { cae: 0.7, carga: 1.6, lanza: 2.85, cielo: 3.2, baja: 3.42, da: 4.1, sigue: 4.27, lento: 4.95, fin: 6.0 };
+export const A = { cae: 0.7, carga: 1.6, lanza: 2.85, cielo: 3.2, baja: 3.42, da: 4.1, sigue: 4.27, lento: 4.95, fin: 13 * B };
 const L = [[0, 608], [A.cae, 641], [1.1, 672], [A.carga - 0.034, 700], [A.carga, 722], [A.lanza, 805], [A.baja, 831], [A.da - 0.1, 842], [A.da, 846], [A.da + 0.132, 847], [A.da + 0.166, 864], [A.lento, 905], [A.lento + 0.5, 955], [A.fin, 1034]]; // tras el contacto se queda clavado cuatro fotogramas y salta por encima del blanco del juego
 const cuadro = (t) => { let i = 1; while (i < L.length - 1 && t > L[i][0]) i++; const [a, x] = L[i - 1], [b, y] = L[i]; return mez(x, y, lim((t - a) / (b - a))); };
 const curva = (t, l) => { let i = 1; while (i < l.length - 1 && t > l[i][0]) i++; const p = l[i - 1], q = l[i], k = lim((t - p[0]) / (q[0] - p[0])), e = (q[2] || s2)(k); return p[1].map((x, j) => mez(x, q[1][j], e)); };
@@ -39,7 +39,7 @@ export const ataque = { id: "vj-ataque", ini: 0, fin: A.fin, mundo: "nubes", cli
     // el cielo se abre donde va a caer el bastón
     const pie = sitio(444, 402, ZR); E.hc.pon(sitio(408, 40, -9), 26, dl < 0 ? cielo * 0.75 : imp * 0.12);
     // el bastón de oro
-    const cae = tr(t, A.baja, A.da), ve = tr(t, A.baja, A.da - 0.1), cl = tr(t, A.da - 0.1, A.da), y = da < 0 ? mez(mez(8.6, 7.0, s2(ve)), 0, cl * cl) : -0.5, sale = tr(da, 0.12, 0.15), gr0 = da < 0 ? mez(mez(0.26, 0.36, s2(ve)), 1, cl) : 1, gz = (1 - sal(lim(ve * 1.35))) * 5.2; E.ba.visible = t > A.baja && sale < 1; E.ba.position.set(pie.x - 1.6 * (1 - s2(ve)), pie.y - 0.4 + y, da < 0 ? ZR + 0.7 : ZR + 0.5); E.ba.scale.set(17 * gr0, 17 * gr0, 17 * gr0); E.ba.rotation.set(0, t * 4 * (da < 0 ? 1 : 0), 0.035 + gz); E.ba.traverse((o) => { o.renderOrder = da < 0 ? 23 : 18; if (o.material?.emissiveMap) o.material.emissiveIntensity = 0.35 + 0.4 * imp; });
+    const cae = tr(t, A.baja, A.da), ve = tr(t, A.baja, A.da - 0.1), cl = tr(t, A.da - 0.1, A.da), y = da < 0 ? mez(mez(17, 8.2, sal(ve)), 0, cl * cl) : -0.5, sale = tr(da, 0.12, 0.15), gr0 = da < 0 ? mez(mez(0.26, 0.36, s2(ve)), 1, cl) : 1, gz = (1 - sal(lim(ve * 1.35))) * 5.2; E.ba.visible = t > A.baja && sale < 1; E.ba.position.set(pie.x - 1.6 * (1 - s2(ve)), pie.y - 0.4 + y, da < 0 ? ZR + 0.7 : ZR + 0.5); E.ba.scale.set(17 * gr0, 17 * gr0, 17 * gr0); E.ba.rotation.set(0, t * 4 * (da < 0 ? 1 : 0), 0.035 + gz); E.ba.traverse((o) => { o.renderOrder = da < 0 ? 23 : 18; if (o.material?.emissiveMap) o.material.emissiveIntensity = 0.35 + 0.4 * imp; });
     E.lu.position.set(pie.x - 3, pie.y + 5, 3); E.lu.intensity = E.ba.visible ? (da < 0 ? 22 : 5) : 0;
     // impacto
     const suelo = pie.clone().setY(pie.y + 0.2); E.ar[0].pulsa(dl, suelo, 13, 0.75, true); E.ar[1].pulsa(dl - 0.09, suelo, 17, 0.9, true); E.ar[2].pulsa(dl - 0.01, pie.clone().setY(pie.y + 2), 9, 0.45); E.h2.pon(suelo.clone().setY(pie.y + 1.2), 20, dl < 0 ? 0 : 0.14 * Math.exp(-dl * 12) + 0.05 * Math.exp(-dl * 2));
