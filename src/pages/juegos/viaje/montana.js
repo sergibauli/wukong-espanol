@@ -88,7 +88,7 @@ export class Montana {
   constructor(canvas, { alSeguir, alListo, base = "./" } = {}) {
     Object.assign(this, { alSeguir, alListo }); // los cambia escenario.js al pasar de la entrada a la partida
     this.movil = Math.min(innerWidth, innerHeight) < 600;
-    const m = this.mesa = new Mesa3D(canvas, { alPintar: () => { this.devolverTalla(); if (this.brillo) this.brillo.pintar(); this.alSeguir?.(this); if (!this.lista) { this.lista = true; this.alListo?.(); } } });
+    const m = this.mesa = new Mesa3D(canvas, { alPintar: () => { this.devolverTalla(); if (this.brillo) this.brillo.pintar(); this.alSeguir?.(this); if (!this.lista) { this.lista = true; this.prepara = setTimeout(() => this.adelantar(), 900); this.alListo?.(); } } });
     m.escena.remove(m.foco); m.foco.dispose();
     m.escena.environmentIntensity = 0.62;
     m.sol.intensity = 2.5; m.sol.color.set("#fff0d2");
@@ -120,7 +120,7 @@ export class Montana {
     m.alMedir = () => this.recolocar();
     m.alLatir = (dt) => this.latir(dt / 1000);
     // Mientras se lee la pregunta (`calma`) basta con la mitad de fotogramas: el móvil no se calienta y llega descansado a la tirada
-    const late = m.latido; m.latido = (ahora) => { if (this.calma && this.lista && this.modo?.tipo !== "general" && !m.pasos.size && !m.movs.size && !this.vivos.size && ahora - this.ultimo < 28) { m.cuadro = 0; m.pedir(); return; } this.ultimo = ahora; const r = m.renderer, pinta = r.render, lenta = this.faseDado === "rodando" && !this.enArena && !this.quieto && (this.ahorro || this.ritmo > 0.024 || Montana.conFoto); if (!lenta) this.foto?.olvidar(); if (!this.tapada && !lenta) return late(ahora); r.render = this.tapada ? () => {} : (e, c) => { if (e !== m.escena || c !== m.camara) return pinta.call(r, e, c); (this.foto ||= new Foto(m)).pintar((x, y) => pinta.call(r, x, y), this.cam?.d); }; try { late(ahora); } finally { r.render = pinta; } /* debajo de una animación a pantalla completa todo avanza, pero no se pinta: no se ve */ };
+    const late = m.latido; m.latido = (ahora) => { if (this.calma && this.lista && this.modo?.tipo !== "general" && !m.pasos.size && !m.movs.size && !this.vivos.size && ahora - this.ultimo < 28) { m.cuadro = 0; m.pedir(); return; } const pasa = ahora - this.ultimo; if (!this.calma && !this.tapada && pasa > 0) this.pulso = (this.pulso || 16) * 0.7 + Math.min(80, pasa) * 0.3; /* ms entre fotogramas, los últimos cuatro o cinco */ this.ultimo = ahora; const r = m.renderer, pinta = r.render, rueda = this.faseDado === "rodando" && !this.enArena && !this.quieto, lenta = (this.conFoto = rueda && (this.conFoto || !!this.ahorro || this.pulso > 27)); /* una vez puesta, dura toda la tirada */ if (!lenta) this.foto?.olvidar(); if (!this.tapada && !lenta) return late(ahora); r.render = this.tapada ? () => {} : (e, c) => { if (e !== m.escena || c !== m.camara) return pinta.call(r, e, c); (this.foto ||= new Foto(m)).pintar((x, y) => pinta.call(r, x, y), this.cam?.d); }; try { late(ahora); } finally { r.render = pinta; } /* debajo de una animación a pantalla completa todo avanza, pero no se pinta: no se ve */ };
     // Si el navegador le quita la tarjeta gráfica a la montaña, la partida no se para: los pasos siguen contando, sin pintar, hasta que se la devuelve
     const l = m.canvas; this.alCegar = () => { clearInterval(this.ciega); this.ciega = setInterval(() => { if (m.muerta || !m.perdido) { clearInterval(this.ciega); return; } if (document.hidden) return; m.perdido = false; try { late(performance.now()); } catch { /* sin contexto no se pinta */ } finally { m.perdido = true; } }, 33); }; l.addEventListener("webglcontextlost", this.alCegar); l.addEventListener("webglcontextrestored", () => { this.subidas = null; this.estrenado = this.estrena = false; this.foto?.olvidar(); }); // hay que prepararlo todo otra vez
     m.pedir();
@@ -689,12 +689,12 @@ export class Montana {
   adelantar() {
     const m = this.mesa, r = m.renderer, T = this.tirada; if (m.muerta || m.perdido || !this.lista) return; this.carasAzules ||= this.hacerCaras(LACA.azul);
     const subida = (this.subidas ||= new WeakSet()), falta = [], mira = (t) => { if (t?.isTexture && !t.isRenderTargetTexture && !t.isVideoTexture && !t.isFramebufferTexture && t.image && !subida.has(t)) falta.push(t); }, de = (x) => { for (const n in x) if (x[n]?.isTexture) mira(x[n]); for (const n in x.uniforms) mira(x.uniforms[n].value); };
-    [...(T.cine?.hojas || []), ...(this.campo.aliento.chorros || []), ...(T.laminas || [])].forEach(mira); this.carasAzules.forEach(de); this.mesa.camara.traverse((o) => { if (o.material) [].concat(o.material).forEach(de); });
-    const una = () => { if (m.muerta || m.perdido) return; if (this.faseDado === "rodando" || this.enArena || this.tapada) { this.prepara = setTimeout(una, 400); return; } const t = falta.shift(); if (!t) { if (!this.estrenado) { this.estrena = true; m.pedir(); } return; } if (!subida.has(t)) { subida.add(t); r.initTexture(t); } this.prepara = setTimeout(una, 40); }; una();
+    mira(T.cine?.hojas?.[0]); mira(this.campo.aliento.u.niebla.value); mira(this.campo.aliento.chorros?.[0]); this.gDado.traverse((o) => { if (o.material) [].concat(o.material).forEach(de); }); /* lo de la primera tirada, por delante */ [...(T.cine?.hojas || []), ...(this.campo.aliento.chorros || []), ...(T.laminas || [])].forEach(mira); this.carasAzules.forEach(de); m.camara.traverse((o) => { if (o.material) [].concat(o.material).forEach(de); });
+    const una = () => { if (m.muerta || m.perdido) return; if (this.faseDado === "rodando" || this.enArena || this.tapada) { this.prepara = setTimeout(una, 400); return; } const t = falta.shift(); if (!t) { if (!this.estrenado) { this.estrena = true; m.pedir(); } return; } let n = 0; for (let x = t; x && n < 3; x = n < 3 ? falta.shift() : null) if (!subida.has(x)) { subida.add(x); r.initTexture(x); n++; } this.prepara = setTimeout(una, 40); }; una();
   }
   /** La primera vez que se pinta algo, la tarjeta gráfica acaba de prepararlo y se para un momento. Aquí se pinta todo lo de la tirada antes de que haga falta, una pieza por fotograma y en un solo píxel, que la escena tapa enseguida. */
   estrenar() {
-    const m = this.mesa, r = m.renderer, c = m.camara; if (!this.piezas) { const una = new Set(); this.piezas = []; this.turnos = []; c.traverse((o) => { if (!o.isMesh && !o.isSprite && !o.isPoints) return; this.piezas.push(o); const x = [].concat(o.material)[0], n = x.fragmentShader || `${x.type}${!!x.map}${x.transparent}`; if (!una.has(n)) { una.add(n); this.turnos.push(o); } }); }
+    const m = this.mesa, r = m.renderer, c = m.camara; if (!this.piezas) { const una = new Set(); this.piezas = []; this.turnos = []; c.traverse((o) => { if (!o.isMesh && !o.isSprite && !o.isPoints) return; this.piezas.push(o); const x = [].concat(o.material)[0], n = x.fragmentShader || x.type + Object.keys(x).filter((k) => x[k]?.isTexture || x[k] === true || (typeof x[k] === "number" && x[k] > 0)).join(); if (!una.has(n)) { una.add(n); this.turnos.push(o); } }); }
     const o = this.turnos.shift(); if (!o) { this.estrena = false; this.estrenado = true; this.piezas = null; (this.foto ||= new Foto(m)).estrenar(); return; }
     const antes = [], pon = (x, si) => { antes.push([x, x.visible]); x.visible = si; }, limpia = r.autoClear, sombra = r.shadowMap.autoUpdate, x = this.dado.material;
     for (const q of this.piezas) pon(q, q === o); for (let q = o; q && q !== c; q = q.parent) pon(q, true); pon(m.mundo, false); r.shadowMap.autoUpdate = false; r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
@@ -910,7 +910,8 @@ export class Montana {
       c.fi += dfi * k; resto += Math.abs(dfi) * 4; const dtf = vuelta(m.tf - (c.tf ?? c.fi)); c.tf = (c.tf ?? c.fi) + dtf * k; resto += Math.abs(dtf);
       for (const p of ["r", "y", "d", "inc"]) { const d = m[p] - c[p]; c[p] += d * k; resto += Math.abs(d); }
       for (const p of ["ox", "oy"]) { const d = m[p] - c[p]; c[p] += d * k; resto += Math.abs(d) / 60; }
-      if (resto > 0.004 || this.tiembla) { this.ponerCamara(); if (this.tiembla) { this.mesa.camara.position.x += (Math.random() - 0.5) * this.tiembla * 2; this.mesa.camara.position.y += (Math.random() - 0.5) * this.tiembla * 2; } sigue = true; }
+      if (resto > (this.conFoto ? 0.04 : 0.004) || this.tiembla) { // con la foto puesta no se repinta el valle por un movimiento que no se ve
+        this.ponerCamara(); if (this.tiembla) { this.mesa.camara.position.x += (Math.random() - 0.5) * this.tiembla * 2; this.mesa.camara.position.y += (Math.random() - 0.5) * this.tiembla * 2; } sigue = true; }
     }
     for (const f of this.fichas) {
       const d = (f.ladoMeta || 0) - f.lado; if (Math.abs(d) > 0.003) { f.lado += d * (1 - Math.exp(-dt * 9)); sigue = true; }

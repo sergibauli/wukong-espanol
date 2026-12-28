@@ -1,7 +1,7 @@
 // v77 · La foto del valle: en un equipo lento, mientras rueda el dado en la torre, la montaña (quieta y a oscuras detrás del dragón) no se repinta entera en cada fotograma. Se guarda tal cual sale en el lienzo y encima van el dragón, su aliento y el dado, siempre al día.
 import { FramebufferTexture, LinearFilter, Matrix4, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, ShaderMaterial, Vector2, Vector3 } from "three";
 
-const CADA = 5; // fotogramas que dura una foto
+const CADA = 12; // fotogramas que dura una foto: pintar el valle cuesta más que todo lo demás junto, y hacerlo a menudo daba un ritmo a saltos
 export class Foto {
   constructor(mesa) {
     this.mesa = mesa; this.tam = new Vector2(); this.vista = new Matrix4(); this.paso = new Vector3(); this.n = 0; this.camara = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
