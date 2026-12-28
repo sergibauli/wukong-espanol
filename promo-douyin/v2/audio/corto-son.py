@@ -13,13 +13,14 @@ for i, l in enumerate(src):
             b.append(k)
         exec('\n'.join(b))
 g = {}; ju = lambda n: g.setdefault(n, abre(f'{S}/j/{n}.wav')); fx, m, vz = (np.zeros((N, 2)) for _ in range(3))
-q = lambda x, p, v=1., pan=0., d=0.: pon(fx, x, p * B + d, v, pan)  # p en pulsos, d en segundos
-def real(n, p, v=1., pan=0., d=0.): x = ju(n); q(x / max(.25, np.abs(x).max()) * .7, p, v, pan, d - .05)
+qq = lambda x, p, v=1., pan=0., d=0.: pon(fx, x, p * B + d, v, pan)  # p en pulsos, d en segundos
+q = lambda x, p, v=1., pan=0., d=0.: qq(x, p - 2 * (29 <= p < 77.5), v, pan, d)  # la pregunta se acortó 2 pulsos y el rayo final se alargó 2: lo de en medio va 2 antes
+def real(n, p, v=1., pan=0., d=0., f=None): x = ju(n); (f or q)(x / max(.25, np.abs(x).max()) * .7, p, v, pan, d - .05)
 nm = lambda x, r: x * r / np.sqrt((x ** 2).mean())
 # ── música: duelo del juego en el arranque y en el duelo (a 128); la del tráiler en la torre, la pregunta, el dado, los saltos y la cima ──
 mus = abre(f'{S}/mus/musica.wav'); tr = lambda a, n, p, v=1.: pon(m, nm(corta(mus, a * X, a * X + n * B, .004, .03), .12), p * B, v)
 du = abre(f'{W}/public/juegos/viaje/musica/duelo.mp3', f'atrim=start=0.5,rubberband=tempo={128 / 148:.5f}'); du = np.tile(du[:int(np.floor(len(du) / R / X) * X * R)], (3, 1)); at = np.tile(abre(f'{W}/public/juegos/viaje/musica/duelo-ataque.mp3'), (2, 1))
-pon(m, nm(corta(du, 0, 6 * B, .002, .03), .12), 0, 1.1); tr(98, 16, 6); tr(106, 8, 22, .8); tr(108, 20, 30, 1.); pon(m, nm(corta(du, 0, 30 * B, .004, .05), .125), 50 * B, 1.1); pon(m, nm(corta(at, 0, 10 * B, .05, .3), .1), 57 * B, .6); pon(m, nm(corta(at, 0, 8 * B, .05, .3), .1), 70 * B, .7)
+pon(m, nm(corta(du, 0, 6 * B, .002, .03), .12), 0, 1.1); tr(98, 16, 6); tr(106, 6, 22, .8); tr(108, 20, 28, 1.); pon(m, nm(corta(du, 0, 32 * B, .004, .05), .125), 48 * B, 1.1); pon(m, nm(corta(at, 0, 10 * B, .05, .3), .1), 55 * B, .6); pon(m, nm(corta(at, 0, 10 * B, .05, .3), .1), 68 * B, .7)
 tr(107, 16, 80, 1.05)
 def impacto(p, f0=30, v=1.6): q(golpe(64, .5, .8), p, 1., 0, -.06); q(golpe(f0, 2.4, 1.), p, v); q(trueno(2.4), p, .8); [q(golpe(70 + 9 * i, .4, .5), p, .35, x, d) for i, (d, x) in enumerate(((.42, .3), (.6, -.4), (.83, .2)))]
 # ── arranque ──
@@ -32,11 +33,11 @@ real('fuego-0', 16.1, .5); q(fil(soplo(1.4, 300, 1400, .4), 2600), 13.1, .7)
 q(soplo(.5), 21.5, .7); q(golpe(58), 22.3, .7); [q(campana((784 * 2 ** (n / 12),), 0), 22.6 + i * .25, .35) for i, n in enumerate((0, 4, 7, 12))]; q(campana((1175, 1568, 2093), .06), 26, 1.1); q(golpe(52, .8), 26, .8); real('oro-acierta', 26.3, .8)
 # ── dragón y dado ──
 q(soplo(.6, 260, 3000, .6), 29.4, .8); real('grune', 30, 1.); real('choca-0', 31.4, .6); real('ruge-0', 32, 1.2); q(sube(1., 120, 1500), 32.2, .6); real('fuego-0', 33.4, 1.4); real('fuego-0', 35, .8, .2); real('choca-0', 36.5, 1.2); q(sube(.5, 300, 1900), 36.9, .6); q(golpe(40, 1.8, .9), 38, 1.6); q(campana((1046, 1568, 2093, 2637), .05), 38, 1.); q(metal(2., 262), 38, .5)
-# ── saltos y nube: caídas del Viaje en los fotogramas 902, 914 y 926; la nube llega en el 940 ──
-f = lambda x: 40 + (x - 890) / 30 / B
-q(soplo(.4), 39.7, .6)
-for i, x in enumerate((902, 914, 927)): q(soplo(.3, 500, 2600, .5), f(x - 9), .25); q(pisada(0), f(x), .7); real(f'oro-paso-{i}', f(x), .6)
-q(soplo(1.2, 260, 1500, .7), f(934), .8); q(campana((784, 988, 1175, 1568, 1975), .09), f(938), .8); real('estela', f(950), 1.); q(fil(soplo(2.9, 260, 1500, .5), 2600), f(955), 1.); q(soplo(.7, 300, 2400, .5), f(985), .6, .4); q(soplo(.7, 300, 2400, .5), f(1002), .6, -.4); real('oro-elige', f(996), .6)
+# ── puente del arcoíris (pulsos ya definitivos: qq) ──
+qq(soplo(.4), 37.8, .6); qq(pisada(0), 38.7, .8); real('oro-paso-0', 38.7, .6, 0, 0, qq)
+qq(soplo(.9, 260, 3800, .6), 39.4, .8); [qq(campana((784 * 2 ** (n / 12),), .0), 39.8 + i * .22, .4, -.4 + .1 * i) for i, n in enumerate((0, 2, 4, 7, 9, 12, 14, 16))]; qq(cristal(1.2, 40), 40.1, .35)
+qq(soplo(.5, 400, 3600, .5), 41.1, .7); qq(golpe(50, 1.2, .7), 42.1, .9); qq(campana((1046, 1318, 1568, 2093, 2637), .06), 42.1, 1.); real('estela', 42.3, 1., 0, 0, qq)
+qq(soplo(.5, 300, 4200, .6), 43.3, .9); real('oro-elige', 43.6, .7, 0, 0, qq); qq(fil(soplo(2.1, 260, 2200, .6), 3200), 43.7, 1.1); [qq(campana((1046 * 2 ** (n / 12),), .0), 43.9 + i * .3, .3, -.5 + .1 * i) for i, n in enumerate((0, 2, 4, 7, 9, 12, 14, 16, 19, 21))]; qq(campana((784, 988, 1175, 1568, 1975), .09), 43.8, .8); qq(sube(.55, 200, 2400), 46.8, .8)
 # ── duelo ──
 q(sube(.6, 200, 2400), 48.7, .7); real('duelo', 50, .7); impacto(51, 38, 1.1); q(metal(2.2, 196), 51, .6); q(soplo(.4, 300, 3000), 52.7, .7)
 [q(campana((784 * 2 ** (n / 12),), 0), 53.3 + i * .19, .4) for i, n in enumerate((0, 4, 7, 12))]; q(campana((1046, 1568), .06), 54.6, .6); q(golpe(46, 1.1, .7), 54.9, 1.2); q(metal(1.4, 294), 54.9, .7)
@@ -44,6 +45,9 @@ q(sube(.62, 90, 1700), 56.9, .9); real('grune', 57, 1.); real('oro-golpe', 57.9,
 real('jade-acierta', 64, .7, .3); q(soplo(.6, 5200, 400, .8), 64.8, 1.3); impacto(66, 36, 1.6); q(cristal(1.9, 80), 66, 1.5); q(cristal(1.2, 40), 67.4, .6); q(campana((784, 622, 523), .1), 68, .5)
 q(sube(1.25, 90, 1700), 69, .9); real('grune', 69.4, 1.); real('oro-golpe', 71, 1.3); q(soplo(.8, 260, 5600, .6), 71, 1.); q(fil(trueno(1.), 900), 72.2, .7); q(trueno(.8), 73, .5, -.3); impacto(74, 26, 2.1); q(trueno(2.8), 74, 1.4, .2); q(cristal(1.6, 60), 74.8, .9); q(trueno(2.), 75, .6, -.3); real('jade-falla', 75.6, .9, .3); q(cristal(1., 44), 76.6, .9)
 q(golpe(40, 1.6, .8), 78.1, 1.2); q(campana((1046, 1318, 1568, 2093, 2637), .07), 78.1, 1.1); real('oro-gana', 78.3, .7)
+# réplicas del rayo final y la barra que se vacía
+for p, v, x in ((73, .9, -.3), (74, 1.3, .3)): qq(golpe(34, 1.8, .9), p, v); qq(trueno(1.8), p, v, x); qq(cristal(1.1, 40), p, .6 * v, -x)
+qq(fil(trueno(3.), 500), 74.4, 1.); real('jade-falla', 75.6, 1., .3, 0, qq); qq(sube(.7, 200, 1900), 76.5, .6)
 # ── cima ──
 q(soplo(.45, 300, 5000, .8), 79.3, .8); [q(pisada(1), 80 + x, .8) for x in (.6, 1.5)]; q(sube(.9, 120, 1900), 81, .7); q(golpe(34, 2.2, .9), 83, 1.4); q(campana((1046, 1318, 1568, 2093, 2637), .07), 83, 1.1); [q(fil(trueno(1.2), 900), p, .3, x) for p, x in ((84.4, -.4), (85.6, .4))]; q(soplo(.6), 86.2, .8); q(golpe(44, 1.4, .8), 87, 1.); q(metal(2.6, 262), 87, .5); q(campana((1046, 1318, 1568, 2093), .08), 87.1, .8)
 # ── final común con el QR (corto-final-qr.mp4 entra en el fotograma 1223): clavado del código .45, mono .62, brillos 1.5 y 3 ──
@@ -51,10 +55,10 @@ c = lambda t: (1223 / 30 + t) / B
 q(golpe(50, 1., .7), c(.45), 1.); q(metal(1.2, 330), c(.45), .5); q(pisada(1), c(.62), .8); [q(campana((1568, 2093, 2637), .06), c(t), .6) for t in (1.5, 3.)]
 # ── voces del juego ──
 def frase(f, p, rms=.17): x = fil(abre(f), 85, 'high'); a = np.abs(x).mean(1); pon(vz, np.tanh(x * rms / np.sqrt((x[a > a.max() * .06] ** 2).mean()) * 1.2) / 1.2, p * B)
-FR = f'{W}/public/juegos/viaje/frases/'; frase(f'{W}/public/audio/f286ee6a.mp3', 27.3); frase(FR + 'oro4.mp3', 38.2, .19); frase(FR + 'oro0.mp3', 78.5, .17)
+FR = f'{W}/public/juegos/viaje/frases/'; frase(f'{W}/public/audio/f286ee6a.mp3', 26.7); frase(FR + 'oro4.mp3', 36.2, .19); frase(FR + 'oro0.mp3', 78.5, .17)
 # ── mezcla: silencio justo antes de los golpes grandes, la música baja con la voz y cae al final ──
 TT = np.arange(N) / R; h = np.ones(N)
-for p, a in ((4, .25), (6, .3), (38, .3), (61, .45), (66, .35), (74, .6), (83, .25)): h *= 1 - .9 * np.interp(TT, [p * B - a, p * B - a + .07, p * B - .02, p * B], [0, 1, 1, 0])
+for p, a in ((4, .25), (6, .3), (36, .3), (59, .45), (64, .35), (72, .6), (83, .25)): h *= 1 - .9 * np.interp(TT, [p * B - a, p * B - a + .07, p * B - .02, p * B], [0, 1, 1, 0])
 m *= (h * np.interp(TT, [0, TOT - 1.6, TOT - .05], [1, 1, 0]))[:, None]
 b = 480; e = np.array([np.sqrt((vz[i:i + b] ** 2).mean()) for i in range(0, N, b)]); on = (e > .02).astype(float); on = np.array([on[max(0, i - 12):i + 16].max() for i in range(len(on))]); G = np.interp(np.arange(N), np.arange(len(on)) * b, np.convolve(np.pad(on, 8, 'edge'), np.ones(17) / 17, 'valid'))[:, None]
 x = vz * .95 + m * (1 - .6 * G) + fx * .42 * (1 - .35 * G); x[-2400:] *= np.linspace(1, 0, 2400)[:, None]
