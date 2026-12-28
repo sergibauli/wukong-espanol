@@ -71,7 +71,7 @@ def monta(cam, raiz, curva):
     mc = M('haz'); gc = mc.n('TexCoord').outputs['Object']; sp = mc.n('SeparateXYZ', {0: gc}).outputs; alt = mc.mate('POWER', mc.n('Clamp', {0: mc.mate('SUBTRACT', 1, mc.mate('DIVIDE', sp[2], 7))}).outputs[0], 2.2); lw = mc.n('LayerWeight', {0: .35}).outputs[1]; fu = mc.mate('MULTIPLY', alt, mc.mate('POWER', mc.mate('SUBTRACT', 1, lw), 1.6)); em = mc.n('Emission', {0: srgb('#ffc054'), 1: 1.}); em.name = 'haz'; mu = mc.n('MixShader', {0: mc.mate('MULTIPLY', fu, .0), 1: mc.n('BsdfTransparent').outputs[0], 2: em.outputs[0]}); mc.n('OutputMaterial', {0: mu.outputs[0]}); fza = mu.inputs[0].links[0].from_node.inputs[1]
     nn = 64; co = malla([(math.cos(2*PI*i/nn)*(1.45+z*.16), math.sin(2*PI*i/nn)*(.16+z*.2), z) for z in (0, 1, 2, 3.5, 5, 7) for i in range(nn)], [(j*nn+i, j*nn+(i+1) % nn, (j+1)*nn+(i+1) % nn, (j+1)*nn+i) for j in range(5) for i in range(nn)], mc.m); co.parent = S; co.location = (0, .02, H-.75); co.visible_shadow = False; co.visible_glossy = True
     # cifras de oro
-    PR = [letra(s, fz, 1.78, O2, .30, .05)[0] for s in '¥39']; X0 = [-1.58, -.20, 1.08]
+    OC = liso('#ffcf4a', .24, Metallic=.75, Emission_Color=srgb('#ffa81e'), Emission_Strength=.3); PR = [letra(s, fz, 1.66, OC, .30, .05)[0] for s in '¥39']; X0 = [-1.34, -.08, 1.10]  # oro con luz propia: se leen desde que aparecen
     # monedas: lluvia hacia la boca y salpicadura de la apertura
     me = moneda(O2, .3); LL = [enlaza(D.objects.new('c', me)) for _ in range(17)]; ES = [enlaza(D.objects.new('c', me)) for _ in range(46)]
     MT = []  # montón que asoma por la boca
@@ -94,13 +94,13 @@ def monta(cam, raiz, curva):
     k1 = luz('AREA', (-3.4, Y0-6.5, 7.5), 620, '#ffe2b4', 2.6, (0, Y0, 3)); k2 = luz('AREA', (5, Y0+2.5, 6), 700, '#66c8ff', 2.4, (0, Y0, 3)); k3 = luz('AREA', (3.6, Y0-6, 3), 220, '#ffb06a', 2.6, (0, Y0, 4)); k1.visible_glossy = k2.visible_glossy = False; k4 = luz('AREA', (-1.5, Y0-15, 10), 420, '#ffdca0', 9, (0, Y0, 5.5))  # panel que se refleja en la cara de las cifras
     esconde = lambda o, no: (setattr(o, 'hide_render', no), [setattr(c, 'hide_render', no) for c in o.children])
     #      t     x    y          z    hx  hz   lente
-    K = [(-.5, 1.0, Y0-8.2, 1.0, 0, 9.4, 21), (-.2, .8, Y0-8.0, 1.2, 0, 8.6, 21.5), (.1, .55, Y0-7.6, 1.5, 0, 1.9, 23), (.5, .3, Y0-7.6, 2.6, 0, 3.0, 25), (.95, -1.5, Y0-7.4, 3.3, 0, 3.75, 25), (2.2, -.2, Y0-7.1, 3.9, 0, 3.8, 25), (3.3, 1.5, Y0-7.2, 3.5, 0, 3.75, 25), (3.8, .5, Y0-7.6, 4.0, 0, 4.0, 23.5), (4.7, 0, Y0-8.7, 5.2, 0, 5.1, 20), (8, .35, Y0-8.5, 5.5, 0, 5.4, 19.5), (11.6, -.35, Y0-7.6, 5.7, 0, 5.6, 20.5)]
+    K = [(-.5, 1.0, Y0-8.2, 1.0, 0, 9.4, 21), (-.2, .8, Y0-8.0, 1.2, 0, 8.6, 21.5), (.1, .55, Y0-7.6, 1.5, 0, 1.9, 23), (.5, .3, Y0-7.6, 2.6, 0, 3.0, 25), (.95, -1.5, Y0-7.4, 3.3, 0, 3.75, 25), (2.2, -.2, Y0-7.1, 3.9, 0, 3.8, 25), (3.3, 1.5, Y0-7.2, 3.5, 0, 3.75, 25), (3.8, .5, Y0-7.6, 4.0, 0, 4.0, 23.5), (4.7, 0, Y0-8.7, 5.2, 0, 5.1, 20), (6.2, .25, Y0-7.2, 4.9, 0, 5.0, 20), (8.4, -.3, Y0-3.6, 4.6, 0, 4.9, 20), (11.6, .3, Y0+2.2, 4.4, 0, 4.8, 20)]  # con el código quieto, la cámara avanza sin parar por el canal
     def anima(t):
-        x, y, z, hx, hz, le = curva(K, t); te = golpe(t, .1, .5)*.16+golpe(t, A, .3)*.05; cam((x+te*math.sin(t*71), y, z+te*math.sin(t*57+1)), (hx+te*.5*math.sin(t*63), Y0, hz)); cam.c.lens = le
+        x, y, z, hx, hz, le = curva(K, t); te = golpe(t, .1, .5)*.16+golpe(t, A, .3)*.05; cam((x+te*math.sin(t*71), y, z+te*math.sin(t*57+1)), (hx+te*.5*math.sin(t*63), Y0+max(0, y-Y0+8.7)*suave(tr(t, 4.2, 5.2)), hz)); cam.c.lens = le
         # el sobre cae con peso, se hunde, rebota en el agua y flota
         c = tr(t, -.42, .1); bob = .0
         if t > .1: s = t-.1; bob = -.75*math.exp(-3.2*s)*math.sin(s*7.5)+.05*math.sin(t*1.7)
-        S.location = (0, Y0, mez(17, HUNDE, c*c)+bob); S.rotation_euler = (mez(.5, 0, c)-(.10*math.exp(-3*(t-.1))*math.sin((t-.1)*9) if t > .1 else 0), mez(.9, 0, c)+.025*math.sin(t*1.3)*(t > .1), mez(-2.6, 0, sal(c))+.10*math.sin(t*1.1)*tr(t, .3, 1))
+        S.location = (0, Y0, mez(17, HUNDE, c*c)+bob-7.5*tr(t, A+.45, A+1.55)**2); S.rotation_euler = (mez(.5, 0, c)-(.10*math.exp(-3*(t-.1))*math.sin((t-.1)*9) if t > .1 else 0), mez(.9, 0, c)+.025*math.sin(t*1.3)*(t > .1), mez(-2.6, 0, sal(c))+.10*math.sin(t*1.1)*tr(t, .3, 1))
         ap = tr(t, .28, .5); lat = sum(golpe(t, h, .16) for h in GOLPES); q = golpe(t, .1, .22); caen = sum(golpe(t, 1.84+.15*i, .14) for i in range(17) if i < 11); S.scale = (1+.10*q+.03*lat+.012*caen, 1+.06*q+.06*lat+.05*caen, 1-.13*q+.03*lat-.014*caen)
         TA.rotation_euler = (-mez(0, 3.72, sal(ap))+(.25*math.exp(-6*(t-.5))*math.sin((t-.5)*22) if t > .5 else 0), 0, 0)
         ce = 1-suave(tr(t, A+.55, A+1.6))*.55; lc.data.energy = (120*sal(ap)+160*lat+420*golpe(t, A, .5))*ce+.01; fza.default_value = (.42*sal(ap)+.25*lat+.6*golpe(t, A-.05, .55))*ce; co.hide_render = ap <= 0
