@@ -4,7 +4,7 @@
 # python3 monta-v3.py monta PELI REMATES VIAJE SONIDO SALIDA [kbps]   (REMATES y VIAJE, carpetas de render.cjs)
 import sys, os, subprocess as sp, glob
 C = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'capturas')
-F = 30; VIAJE = 1448  # fotogramas del Viaje: 26 compases menos un pulso
+F = 30; VIAJE = 1645  # fotogramas del Viaje: 29,5 compases menos un pulso
 # remates en el orden de remates.js: nombre, fotogramas, fotograma antiguo de cada uno
 r = lambda a, n: [a + i for i in range(n)]
 REM = [('avance', 56, r(309, 56)), ('mapa', 30, r(378, 30)), ('lago', 30, r(1026, 30)), ('guia', 30, r(1533, 30)),
