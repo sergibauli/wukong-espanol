@@ -10,6 +10,8 @@ export class Plana {
   hundir(i, si) { this.fichas[i].hunde = si; this.pintar(); }
   escudo(i, si) { this.fichas[i].escudo = si; this.pintar(); }
   objetivo(s) { this.destino = s; this.pintar(); }
+  leer() {}
+  tapar() {}
   mostrarDado() { this.valor = null; this.pintar(); }
   async lanzar(valor, _f, alGolpe) { await espera(450); alGolpe?.(0); this.valor = valor; this.pintar(); }
   async pergamino(i, es, zh) { this.palabras = [{ es, zh }, ...this.palabras]; this.pintar(); }

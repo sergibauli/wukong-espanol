@@ -21,7 +21,9 @@ import { manos } from "./manos.js";
 import { Ruedo, cuelga } from "./ruedo.js";
 import { encaje } from "./mundos.js";
 import { GESTOS, Lote, Vida } from "./vida.js";
+import { Barrido } from "./barrido.js";
 import { Brillo } from "./brillo.js";
+import { Foto } from "./foto.js";
 import { MarNubes } from "./isla.js";
 import { FondoVivo } from "./fondoVivo.js";
 import { Loto } from "./loto.js";
@@ -114,6 +116,10 @@ export class Montana {
     this.general(true);
     m.alMedir = () => this.recolocar();
     m.alLatir = (dt) => this.latir(dt / 1000);
+    // Mientras se lee la pregunta (`calma`) basta con la mitad de fotogramas: el móvil no se calienta y llega descansado a la tirada
+    const late = m.latido; m.latido = (ahora) => { if (this.calma && this.lista && this.modo?.tipo !== "general" && !m.pasos.size && !m.movs.size && !this.vivos.size && ahora - this.ultimo < 28) { m.cuadro = 0; m.pedir(); return; } this.ultimo = ahora; const r = m.renderer, pinta = r.render, lenta = this.faseDado === "rodando" && !this.enArena && !this.quieto && (this.ahorro || this.ritmo > 0.024 || Montana.conFoto); if (!lenta) this.foto?.olvidar(); if (!this.tapada && !lenta) return late(ahora); r.render = this.tapada ? () => {} : (e, c) => { if (e !== m.escena || c !== m.camara) return pinta.call(r, e, c); (this.foto ||= new Foto(m)).pintar((x, y) => pinta.call(r, x, y), this.cam?.d); }; try { late(ahora); } finally { r.render = pinta; } /* debajo de una animación a pantalla completa todo avanza, pero no se pinta: no se ve */ };
+    // Si el navegador le quita la tarjeta gráfica a la montaña, la partida no se para: los pasos siguen contando, sin pintar, hasta que se la devuelve
+    const l = m.canvas; this.alCegar = () => { clearInterval(this.ciega); this.ciega = setInterval(() => { if (m.muerta || !m.perdido) { clearInterval(this.ciega); return; } if (document.hidden) return; m.perdido = false; try { late(performance.now()); } catch { /* sin contexto no se pinta */ } finally { m.perdido = true; } }, 33); }; l.addEventListener("webglcontextlost", this.alCegar);
     m.pedir();
   }
 
@@ -509,7 +515,7 @@ export class Montana {
     if (this.faseDado !== "oculto") this.gDado.scale.setScalar(this.lado);
   }
   // ---------- duelo de dados: el mundo se esconde (detrás se ve la escena de Duelo.jsx) y quedan los dos dados ----------
-  arena(si) { if (!si && !this.enArena) return; const cam = this.mesa.camara.children; if (si) this.veian = cam.filter((o) => o.visible); else for (const o of this.veian || []) o.visible = true; this.enArena = this.tirada.sinSello = si; this.tirada.piso = -99; this.mesa.mundo.visible = !si; this.puesto = null; this.limpiarArena(); this.campo.abrir(si); manos.manda = si && !this.quieto; this.capas(si); this.dentro.visible = si; this.ruedo.parar(); if (!si) { this.encima?.remove(); this.encima = null; } if (!si) { this.dado.material = this.carasRojas; this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos(); } this.sitioDado(); this.mesa.pedir(); }
+  arena(si) { if (!si && !this.enArena) return; if (si) this.aliviar(); else this.fuera = null; const cam = this.mesa.camara.children; if (si) this.veian = cam.filter((o) => o.visible); else for (const o of this.veian || []) o.visible = true; this.enArena = this.tirada.sinSello = si; this.tirada.piso = -99; this.mesa.mundo.visible = !si; this.puesto = null; this.limpiarArena(); this.campo.abrir(si); manos.manda = si && !this.quieto; this.capas(si); this.dentro.visible = si; this.ruedo.parar(); if (!si) { this.encima?.remove(); this.encima = null; } if (!si) { this.dado.material = this.carasRojas; this.faseDado = "oculto"; this.gDado.visible = this.velo2.visible = false; this.apagarPuntos(); } this.sitioDado(); this.mesa.pedir(); }
   limpiarArena() { if (this.enArena) this.campo.turno(null); for (const o of this.fijos || []) { o.removeFromParent(); o.traverse((x) => { if (x.userData.propio) x.material.dispose(); }); } this.fijos = []; }
   /** El dragón que lanza el fuego: en el duelo, el de esa mitad del campo; si no, el de jade. */
   get dragonDado() { return this.enArena ? (this.campo.ok ? this.campo : null) : this.tirada.cine?.ok ? this.tirada.cine : null; }
@@ -599,20 +605,31 @@ export class Montana {
     if (o.width !== w || o.height !== h) { o.width = w; o.height = h; } this.vacio = false; const tras = document.querySelector(".vj-frente.es-escoge") ? "1" : ""; if (o.style.zIndex !== tras) o.style.zIndex = tras; // al elegir bola, los dados quedan detrás de las bolas
     const sombra = r.shadowMap.autoUpdate, d = this.dado, W = m.w, H = m.h, f = w / W;
     const marco = (g, y, radio) => { const p = m.aPantalla(0, y, 0, g); return [p.x - radio, p.y - radio, p.x + radio, p.y + radio]; }, corta = ([a, b, e, i]) => { const x0 = lim(Math.floor(a), 0, W), y0 = lim(Math.floor(b), 0, H), x1 = lim(Math.ceil(e), 0, W), y1 = lim(Math.ceil(i), 0, H); return [x0, y0, x1 - x0, y1 - y0]; };
-    const pinta = (capas, [a, b, an, al], en, X, Y) => { if (an < 1 || al < 1) return; c.layers.mask = capas; r.setScissor(a, H - b - al, an, al); r.render(m.escena, c); const q = [Math.round(a * f), Math.round(b * f), Math.round(an * f), Math.round(al * f)]; en.drawImage(l, ...q, X ?? q[0], Y ?? q[1], q[2], q[3]); };
-    r.shadowMap.autoUpdate = false; r.setScissorTest(true); x.clearRect(0, 0, w, h);
-    for (const g of posados) { const otros = posados.filter((e) => e !== g), se = this.gDado.visible; for (const e of otros) e.visible = false; this.gDado.visible = false; const cola = this.campo.cola.piezas.map((e) => [e, e.visible]); for (const [e] of cola) e.visible = false; pinta(6, corta(marco(g, 0, (this.pxDado * g.scale.x * 3.1) / this.lado)), x); for (const e of otros) e.visible = true; this.gDado.visible = se; for (const [e, v] of cola) e.visible = v; }
+    // Todo se pinta en el lienzo de la montaña (que luego repinta su escena encima) y se copia una sola vez al de delante
+    const limpia = r.autoClear, ve = ([a, b, an, al]) => r.setScissor(a, H - b - al, an, al), junta = [W, H, 0, 0], anota = ([a, b, an, al]) => { if (an < 1 || al < 1) return; junta[0] = Math.min(junta[0], a); junta[1] = Math.min(junta[1], b); junta[2] = Math.max(junta[2], a + an); junta[3] = Math.max(junta[3], b + al); };
+    const pinta = (capas, caja) => { if (caja[2] < 1 || caja[3] < 1) return; anota(caja); c.layers.mask = capas; ve(caja); r.clearDepth(); r.render(m.escena, c); };
+    r.shadowMap.autoUpdate = false; r.autoClear = false; r.setScissorTest(true);
+    let barrido = null, p, px, e, todo; if (vuela) {
+      p = m.aPantalla(d.position.x, d.position.y, 0, this.gDado); px = this.pxDado; e = d.scale.x * px; const s = m.aPantalla(0, 0, 0, this.gDado), G = Math.max(px * 3.1, e * 1.9); todo = corta([Math.min(p.x, s.x) - G, Math.min(p.y, s.y) - G, Math.max(p.x, s.x) + G, Math.max(p.y, s.y) + G]);
+      const antes = this.giroAntes, giro = antes ? d.quaternion.angleTo(antes.q) : 0, k = Math.min(0.42, 0.24 / (giro || 1)), N = this.quieto || this.ahorro > 1 || this.faseDado !== "rodando" || giro < 0.09 || giro > 2.4 ? 1 : lim(Math.ceil((giro * k) / 0.045), 2, this.movil ? 6 : 8);
+      if (N > 1) { // primero las posturas del giro, que se suman aparte
+        const q = d.quaternion.clone(), pos = d.position.clone(), R = e * 1.05 + Math.hypot(pos.x - antes.p.x, pos.y - antes.p.y) * px, caja = corta([p.x - R, p.y - R, p.x + R, p.y + R]), bw = Math.round(caja[2] * f), bh = Math.round(caja[3] * f);
+        if (bw > 0 && bh > 0) {
+          for (const g of posados) g.visible = false; const B = (this.barrido ||= new Barrido(r)); r.setScissorTest(false); B.empezar([Math.round(caja[0] * f), h - Math.round((caja[1] + caja[3]) * f), bw, bh]); r.setScissorTest(true); ve(caja); c.layers.mask = 4;
+          for (let i = 0; i < N; i++) { const t = (k * i) / (N - 1); d.quaternion.copy(q).slerp(antes.q, t); d.position.copy(pos).lerp(antes.p, t * Math.min(1, (0.12 * e) / (k * px * Math.hypot(pos.x - antes.p.x, pos.y - antes.p.y) || 1))); /* corrido, lo justo: más lo volvería transparente */ c.layers.mask = 4; r.clear(); r.render(m.escena, c); B.sumar(1 / N); }
+          d.quaternion.copy(q); d.position.copy(pos); for (const g of posados) g.visible = true; barrido = caja;
+        }
+      }
+    }
+    ve([0, 0, W, H]); r.clear();
+    for (const g of posados) { const otros = posados.filter((o) => o !== g), se = this.gDado.visible; for (const o of otros) o.visible = false; this.gDado.visible = false; const cola = this.campo.cola.piezas.map((o) => [o, o.visible]); for (const [o] of cola) o.visible = false; pinta(6, corta(marco(g, 0, (this.pxDado * g.scale.x * 3.1) / this.lado))); for (const o of otros) o.visible = true; this.gDado.visible = se; for (const [o, v] of cola) o.visible = v; }
     if (vuela) {
       for (const g of posados) g.visible = false;
-      const p = m.aPantalla(d.position.x, d.position.y, 0, this.gDado), s = m.aPantalla(0, 0, 0, this.gDado), px = this.pxDado, e = d.scale.x * px, G = Math.max(px * 3.1, e * 1.9), todo = corta([Math.min(p.x, s.x) - G, Math.min(p.y, s.y) - G, Math.max(p.x, s.x) + G, Math.max(p.y, s.y) + G]);
-      const antes = this.giroAntes, giro = antes ? d.quaternion.angleTo(antes.q) : 0, k = Math.min(0.42, 0.24 / (giro || 1)), N = this.quieto || this.ahorro || this.faseDado !== "rodando" || giro < 0.09 || giro > 2.4 ? 1 : lim(Math.ceil((giro * k) / 0.045), 2, this.movil ? 6 : 8);
-      if (N === 1) pinta(14, todo, x);
-      else {
-        const b = (this.borron ||= document.createElement("canvas")), q = d.quaternion.clone(), pos = d.position.clone(), R = e * 1.05 + Math.hypot(pos.x - antes.p.x, pos.y - antes.p.y) * px, caja = corta([p.x - R, p.y - R, p.x + R, p.y + R]), bx = b.getContext("2d"), bw = Math.round(caja[2] * f), bh = Math.round(caja[3] * f);
-        pinta(2, todo, x); pinta(4, caja, x); /* debajo, el dado de ahora, macizo: nunca se transparenta y sus puntos se leen aun girando */ if (bx && bw && bh) { if (b.width < bw || b.height < bh) { b.width = Math.max(b.width, bw); b.height = Math.max(b.height, bh); } bx.globalCompositeOperation = "source-over"; bx.clearRect(0, 0, b.width, b.height); bx.globalCompositeOperation = "lighter"; bx.globalAlpha = 1 / N; for (let i = 0; i < N; i++) { const t = (k * i) / (N - 1); d.quaternion.copy(q).slerp(antes.q, t); d.position.copy(pos).lerp(antes.p, t * Math.min(1, (0.12 * e) / (k * px * Math.hypot(pos.x - antes.p.x, pos.y - antes.p.y) || 1))); /* corrido, lo justo: más lo volvería transparente */ pinta(4, caja, bx, 0, 0); } bx.globalAlpha = 1; d.quaternion.copy(q); d.position.copy(pos); x.globalAlpha = 0.6; x.drawImage(b, 0, 0, bw, bh, Math.round(caja[0] * f), Math.round(caja[1] * f), bw, bh); x.globalAlpha = 1;  } pinta(8, todo, x);
-      }
+      if (!barrido) pinta(14, todo); else { pinta(2, todo); pinta(4, barrido); /* debajo, el dado de ahora, macizo: nunca se transparenta y sus puntos se leen aun girando */ this.barrido.poner(0.6, barrido, W, H); pinta(8, todo); }
       for (const g of posados) g.visible = true; this.giroAntes = { q: d.quaternion.clone(), p: d.position.clone() };
     } else this.giroAntes = null;
+    x.clearRect(0, 0, w, h); if (junta[2] > junta[0]) { const X = Math.round(junta[0] * f), Y = Math.round(junta[1] * f), an = Math.min(w, Math.round(junta[2] * f)) - X, al = Math.min(h, Math.round(junta[3] * f)) - Y; if (an > 0 && al > 0) x.drawImage(l, X, Y, an, al, X, Y, an, al); }
+    r.autoClear = limpia;
     c.layers.set(0); r.setScissorTest(false); r.setScissor(0, 0, W, H); r.shadowMap.autoUpdate = sombra; this.encoger(posados);
   }
   /** Dice al campo dónde está el dado de cada uno: el rayo se curva y lo rodea, así nunca pisa el color del otro, tampoco mientras vuela. */
@@ -650,11 +667,36 @@ export class Montana {
   }
   /** Se acaba el duelo: el dragón de `k` se queda con el campo y los dados, que ya no cuentan nada, se van. */
   async premiar(k) {
-    this.campo.ganar(k); if (this.quieto) { for (const g of this.fijos) g.visible = false; return this.mesa.pedir(); }
+    this.reponer();    this.campo.ganar(k); if (this.quieto) { for (const g of this.fijos) g.visible = false; return this.mesa.pedir(); }
     const es = this.fijos.map((g) => g.scale.x); for (const g of this.fijos) for (const o of g.children) if (o.userData.ruedo) o.visible = false; await this.mesa.paso(380, (t) => this.fijos.forEach((g, i) => { g.scale.setScalar(Math.max(0.001, es[i] * (1 + 0.5 * t) * (1 - t * t))); g.rotation.y = t * 3; if (t >= 1) g.visible = false; }));
   }
   /** ¿Tira el del dragón de hielo? En el duelo, el lado de la derecha; en su turno, los jugadores pares. */
   get azul() { return this.enArena ? this.puesto === 1 : this.dragonDe === 1; }
+  /** Hay una pregunta en pantalla: la montaña va a media marcha y aprovecha para dejar listo lo que hará falta al tirar (así nada se carga a mitad de la animación). */
+  leer(si) { this.calma = si && !this.quieto; clearTimeout(this.prepara); if (si) this.prepara = setTimeout(() => this.adelantar(), 400); }
+  /** Una animación tapa la montaña entera (Cinematica.jsx). */
+  tapar(si) { this.tapada = si; this.mesa.pedir(); }
+  /** Las láminas grandes del valle salen de la memoria gráfica mientras dura el duelo en el móvil, que es cuando más hace falta: si se acaba, el navegador cierra la página. */
+  aliviar() {
+    if (!this.movil || this.fuera) return; const usa = new Set(), de = (g, f) => g.traverse((o) => { for (const x of [].concat(o.material || [])) { for (const n in x) if (x[n]?.isTexture) f(x[n]); for (const n in x.uniforms) { const v = x.uniforms[n].value; if (v?.isTexture) f(v); } } });
+    de(this.mesa.camara, (t) => usa.add(t)); this.fuera = new Set(); de(this.mesa.mundo, (t) => { const i = t.image; if (!usa.has(t) && !t.isRenderTargetTexture && !t.isVideoTexture && !t.isDataTexture && i && (i.naturalWidth || 0) * (i.naturalHeight || 0) > 9e5) this.fuera.add(t); }); for (const t of this.fuera) t.dispose();
+  }
+  /** Y vuelven, de una en una, cuando el duelo se acaba. */
+  reponer() { const l = [...(this.fuera || [])], m = this.mesa; this.fuera = null; const una = () => { const t = l.shift(); if (!t || m.muerta || m.perdido || !this.enArena) return; m.renderer.initTexture(t); this.repone = setTimeout(una, 50); }; una(); }
+  adelantar() {
+    const m = this.mesa, r = m.renderer, T = this.tirada; if (m.muerta || m.perdido || !this.lista) return; this.carasAzules ||= this.hacerCaras(LACA.azul);
+    const subida = (this.subidas ||= new WeakSet()), falta = [], mira = (t) => { if (t?.isTexture && !t.isRenderTargetTexture && !t.isVideoTexture && !t.isFramebufferTexture && t.image && !subida.has(t)) falta.push(t); }, de = (x) => { for (const n in x) if (x[n]?.isTexture) mira(x[n]); for (const n in x.uniforms) mira(x.uniforms[n].value); };
+    [...(T.cine?.hojas || []), ...(this.campo.aliento.chorros || []), ...(T.laminas || [])].forEach(mira); this.carasAzules.forEach(de); this.mesa.camara.traverse((o) => { if (o.material) [].concat(o.material).forEach(de); });
+    const una = () => { if (m.muerta || m.perdido) return; const t = falta.shift(); if (!t) { if (!this.estrenado) { this.estrena = true; m.pedir(); } return; } if (!subida.has(t)) { subida.add(t); r.initTexture(t); } this.prepara = setTimeout(una, 40); }; una();
+  }
+  /** La primera vez que se pinta algo, la tarjeta gráfica acaba de prepararlo y se para un momento. Aquí se pinta todo lo de la tirada antes de que haga falta, una pieza por fotograma y en un solo píxel, que la escena tapa enseguida. */
+  estrenar() {
+    const m = this.mesa, r = m.renderer, c = m.camara; if (!this.piezas) { const una = new Set(); this.piezas = []; this.turnos = []; c.traverse((o) => { if (!o.isMesh && !o.isSprite && !o.isPoints) return; this.piezas.push(o); const x = [].concat(o.material)[0], n = x.fragmentShader || `${x.type}${!!x.map}${x.transparent}`; if (!una.has(n)) { una.add(n); this.turnos.push(o); } }); }
+    const o = this.turnos.shift(); if (!o) { this.estrena = false; this.estrenado = true; this.piezas = null; return; }
+    const antes = [], pon = (x, si) => { antes.push([x, x.visible]); x.visible = si; }, limpia = r.autoClear, sombra = r.shadowMap.autoUpdate, x = this.dado.material;
+    for (const q of this.piezas) pon(q, q === o); for (let q = o; q && q !== c; q = q.parent) pon(q, true); pon(m.mundo, false); r.shadowMap.autoUpdate = false; r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
+    try { this.dado.material = this.carasAzules; r.render(m.escena, c); } finally { this.dado.material = x; for (const [q, v] of antes.reverse()) q.visible = v; r.shadowMap.autoUpdate = sombra; r.setScissorTest(false); r.setScissor(0, 0, m.w, m.h); r.autoClear = limpia; }
+  }
   mostrarDado(k) {
     if (k != null) this.dragonDe = k; if (!this.enArena) this.dado.material = this.azul ? (this.carasAzules ||= this.hacerCaras(LACA.azul)) : this.carasRojas;
     const z = this.selloDado; this.dado.scale.setScalar(1); this.apagarPuntos(); this.faseDado = "espera"; this.nidoPx = null; this.duerme = this.velando = 0; this.tirada.colorear(this.azul ? -1 : 1); if (this.dragonDado && !this.enArena) for (const o of this.fijos || []) o.visible = false; /* en el duelo, el dado del otro se queda a la vista: hay que ganarle */ this.gDado.visible = true; this.sitioDado(); this.tirada.quieta(); this.tirada.chispas.visible = false; Object.assign(z, { op: 0.95, abre: 0, onda: 0, v: 0.35, fin: null });
@@ -912,9 +954,10 @@ export class Montana {
       this.medirRitmo(dt, sigue);
       if (!sigue) { clearTimeout(this.reloj); this.reloj = setTimeout(() => this.mesa.pedir(), 40); }
     }
-    if (this.objetos.apartar(this.fichas.map((f) => f.s), dt, this.quieto)) this.mesa.pedir(); this.fondo.pintar(dt); this.nubarrones();
+    if (this.objetos.apartar(this.fichas.map((f) => f.s), dt, this.quieto)) this.mesa.pedir(); if (!this.enArena) { this.fondo.pintar(dt); this.nubarrones(); /* en el duelo el valle no se ve */ }
     if (this.enArena) for (const o of this.mesa.camara.children) if (o !== this.gDado && o !== this.velo2 && !this.fijos.includes(o) && !this.campo.piezas.includes(o)) o.visible = false;
-    this.cercar(dt); this.campo.mover(this.t, dt, this.mesa.renderer.domElement); this.pintarEncima();
+    this.mesa.renderer.shadowMap.autoUpdate = !(this.calma || this.faseDado === "rodando") || !((this.tanda = (this.tanda || 0) + 1) % 3); // con la cámara parada las sombras apenas cambian: una de cada tres
+    this.cercar(dt); this.campo.mover(this.t, dt, this.mesa.renderer.domElement); this.pintarEncima(); if (this.estrena && !this.enArena && this.faseDado !== "rodando") this.estrenar();
     return sigue;
   }
   nubarrones() { const c = this.cam, u = this.fondo.u, p = this.mesa.camara.position; if (c) this.mar.mover(c.fi + (this.arrastreFi || 0), c.d, this.quieto ? 20 : this.t, u.mundo.value, u.mal.value, Math.hypot(p.x, p.z), p.y); }
@@ -922,12 +965,12 @@ export class Montana {
   medirRitmo(dt, seguido) {
     if (!this.seguido || !seguido || this.t < 2 || Montana.sinAhorro) { this.seguido = seguido; return; }
     this.ritmo = (this.ritmo ?? 0.016) * 0.97 + dt * 0.03;
-    if (this.ritmo < 0.036) return;
+    if (this.ritmo < 0.036 || this.faseDado === "rodando") return; // nunca a mitad de una tirada: cambiar la resolución daba un tirón justo cuando el dragón baja la cabeza
     this.ritmo = 0.016; this.ahorro = (this.ahorro || 0) + 1; const f = this.fondo;
     if (this.ahorro === 1) { this.brillo?.soltar(); this.brillo = null; f.escala *= 0.75; f.cada = 2; } else if (this.ahorro === 2) { this.mesa.dprMax = Math.min(this.mesa.dprMax, 1.25); f.cada = 4; this.mesa.medir(); } else if (this.ahorro === 3) { this.mesa.dprMax = 1; f.escala = 0.25; f.cada = 8; this.gHaces.visible = false; this.mesa.medir(); }
   }
   /** Centro del dado y de una ficha, en px del lienzo. */
   dondeDado() { const d = this.dado, e = this.faseDado === "espera" && this.duerme > 0; return { ...this.mesa.aPantalla(e ? d.position.x : 0, e ? d.position.y : 0, 0, this.gDado), px: this.pxDado * (e ? Math.max(0.8, d.scale.x) : 1) }; }
   dondeFicha(i, y = 1.7) { const f = this.fichas[i]; return f ? this.mesa.aPantalla(0, y, 0, f.g) : null; }
-  destruir() { this.tirada.soltar(); this.ruedo.soltar(); this.encima?.remove(); this.campo.soltar(); clearTimeout(this.reloj); clearTimeout(this.tapa); this.objetos.soltar(); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.mar.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
+  destruir() { clearInterval(this.ciega); clearTimeout(this.prepara); clearTimeout(this.repone); this.barrido?.soltar(); this.foto?.soltar(); this.tirada.soltar(); this.ruedo.soltar(); this.encima?.remove(); this.campo.soltar(); clearTimeout(this.reloj); clearTimeout(this.tapa); this.objetos.soltar(); this.mesa.muerta = true; if (this.gViento) this.mesa.escena.add(this.gViento); for (const f of this.fichas) f.persona.soltar(); this.vida?.soltar(); this.papeles.soltar(); this.mar.soltar(); this.auras.soltar(); this.brillo?.soltar(); this.fondo.soltar(); this.loto.soltar(); fx.soltarTexturas(this); this.mesa.destruir(); [this.tHalo, this.tAura, this.tNube, this.tPilar, this.tViento, this.tHaz].forEach((t) => t?.dispose()); }
 }

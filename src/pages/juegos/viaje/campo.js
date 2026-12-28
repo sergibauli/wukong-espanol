@@ -1,6 +1,7 @@
 // v68 · El campo de batalla del reto, en diagonal: el mundo de fuego abajo a la izquierda y el de hielo arriba a la derecha (mundos.js), cada uno con el dragón de su cuadro, que al tirar sopla sobre el dado (aliento.js),
 // y el rayo que separa a los dos rivales. `poner` es como el de Cine (cine.js), que usa las mismas láminas.
 // Sin WebGL la escena la dibujan Duelo.jsx y v67-viaje-duelo.css.
+import { VN, tRuido } from "./ruido.js";
 import { LinearFilter, Mesh, PlaneGeometry, RepeatWrapping, ShaderMaterial, TextureLoader, Vector2, Vector3, Vector4 } from "three";
 import { Aliento, BANA, CINE, UNIFORMES } from "./aliento.js";
 import { VIVO, encaje, esAlta, lamina } from "./mundos.js";
@@ -13,7 +14,7 @@ float largo(){ return dot(gl_FragCoord.xy - res * .5, vec2(nor.y, -nor.x)) + med
 const EJE = (alta) => (alta ? [0.28, 1] : [1, 0.32]);
 const RUIDO = /* glsl */ `precision highp float;
 float az(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(az(i), az(i + vec2(1., 0.)), f.x), mix(az(i + vec2(0., 1.)), az(i + 1.), f.x), f.y); }`;
+${VN}`;
 /** La frontera de verdad: la línea, mordida por el fuego y el hielo. En la lucha se retuerce mucho más. Nada recto entre los dos. */
 const FRENTE = /* glsl */ `uniform float t, sube, pulso, lucha, empuje; uniform vec2 onda; uniform vec3 dados[2]; // dados: x, y y radio del de cada uno, en píxeles
 float fb(vec2 p){ float r = 0., k = .5; for (int i = 0; i < 4; i++) { r += k * vn(p); p = p * 2.03 + vec2(17., 9.); k *= .5; } return r / .9375; }
@@ -76,7 +77,7 @@ const suave = (v) => { const x = Math.max(0, Math.min(1, v)); return x * x * (3 
 export class Campo {
   constructor(mesa, base, quieto) {
     const V = (value) => ({ value }); this.mesa = mesa; this.base = base; this.quieto = quieto; this.meta = this.medio = 0.5; this.brillo = [1, 1];
-    this.u = { res: V(new Vector2(1, 1)), corte: V(0.5), alta: V(0), eje: V(new Vector2(1, 0.6)), nor: V(new Vector2(1, 0)), medida: V(new Vector2(1, 1)), lado: V(0), t: V(1.2), sube: V(0), pulso: V(0), lucha: V(0), empuje: V(0), onda: V(new Vector2(0, 1)), dados: V([new Vector3(), new Vector3()]), mundoF: V(null), mundoH: V(null), grieta: V(null), hayG: V(0), peana: V([new Vector3(), new Vector3()]), caja: V([new Vector4(0, 0, 1, 1), new Vector4(0, 0, 1, 1)]), cab: V([new Vector3(), new Vector3()]), gesto: V([new Vector3(), new Vector3()]), boca: V([new Vector2(), new Vector2()]), ojo: V([new Vector2(), new Vector2()]), luz: V(new Vector2(1, 1)) };
+    this.u = { tRuido, res: V(new Vector2(1, 1)), corte: V(0.5), alta: V(0), eje: V(new Vector2(1, 0.6)), nor: V(new Vector2(1, 0)), medida: V(new Vector2(1, 1)), lado: V(0), t: V(1.2), sube: V(0), pulso: V(0), lucha: V(0), empuje: V(0), onda: V(new Vector2(0, 1)), dados: V([new Vector3(), new Vector3()]), mundoF: V(null), mundoH: V(null), grieta: V(null), hayG: V(0), peana: V([new Vector3(), new Vector3()]), caja: V([new Vector4(0, 0, 1, 1), new Vector4(0, 0, 1, 1)]), cab: V([new Vector3(), new Vector3()]), gesto: V([new Vector3(), new Vector3()]), boca: V([new Vector2(), new Vector2()]), ojo: V([new Vector2(), new Vector2()]), luz: V(new Vector2(1, 1)) };
     this.aliento = new Aliento(mesa.camara, this.u.res, base); Object.assign(this.u, Object.fromEntries(Object.entries(this.aliento.u).filter(([n]) => /^a[A-Z]/.test(n))));
     const pon = (frag, orden) => { const o = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: "void main(){ gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: `${RUIDO}\n${DESCARGA}\n${LINEA}\n${FRENTE}\n${frag}`, uniforms: this.u, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); o.frustumCulled = false; o.renderOrder = orden; o.visible = false; mesa.camara.add(o); return o; };
     this.suelo = pon(SUELO, 4); this.rayo = pon(RAYO, 7.6); this.cola = new Aliento(mesa.camara, this.u.res); this.piezas = [this.suelo, this.rayo, ...this.aliento.piezas, ...this.cola.piezas];

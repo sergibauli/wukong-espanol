@@ -1,6 +1,7 @@
 // v47 · Viaje del Rey Mono · la tirada. Todo va en las coordenadas del grupo del dado (1 = su lado), delante de la cámara:
 // sello de los ocho trigramas que gira debajo, columna de energía, el dragón del dueño, que lo guarda en su anillo, y una luz que lo rodea
 // (energía que acude, rayos, estallido). `Tirada.poner()` recibe en cada fotograma por dónde va y no guarda estado de tiempo.
+import { VN, tRuido } from "./ruido.js";
 import { BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, Mesh, PlaneGeometry, ShaderMaterial, TextureLoader } from "three";
 import { Cine } from "./cine.js";
 import { ALTO_DRAGON, crearDragon } from "./dragon.js";
@@ -9,10 +10,10 @@ const TAU = Math.PI * 2, azar = (a, b) => a + Math.random() * (b - a);
 const VERT = "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
 const RUIDO = /* glsl */ `precision highp float; varying vec2 v;
 float az(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(az(i), az(i + vec2(1., 0.)), f.x), mix(az(i + vec2(0., 1.)), az(i + 1.), f.x), f.y); }
+${VN}
 vec3 fuego(float k){ return mix(mix(vec3(.55, .02, .04), vec3(1., .34, .05), smoothstep(.0, .38, k)), mix(vec3(1., .74, .24), vec3(1., .98, .86), smoothstep(.7, 1., k)), smoothstep(.3, .72, k)); }`;
 // Luz ya multiplicada por su cobertura: de día tapa lo justo para que el oro no se pierda contra el cielo claro
-export const material = (frag, uniforms) => new ShaderMaterial({ vertexShader: VERT, fragmentShader: `${RUIDO}\n${frag}`, uniforms, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, side: DoubleSide, fog: false, toneMapped: false });
+export const material = (frag, uniforms) => new ShaderMaterial({ vertexShader: VERT, fragmentShader: `${RUIDO}\n${frag}`, uniforms: Object.assign(uniforms, { tRuido }), transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, side: DoubleSide, fog: false, toneMapped: false });
 
 // El dragón de hielo lo enfría todo: los mismos fuegos, en azul
 const HIELO = { value: 0 }, helado = (frag, uniforms) => material(`uniform float hielo;\n${frag.replace(/\}\s*$/, "\n { vec3 z = gl_FragColor.rgb; gl_FragColor.rgb = mix(z, vec3(z.b * .9 + z.r * .06, z.g * .72 + z.r * .28, max(z.r, z.b)), hielo); } }")}`, { ...uniforms, hielo: HIELO });

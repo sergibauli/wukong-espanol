@@ -11,7 +11,7 @@ const suelto = (color, pose) => ruta(`${QUIEN[color]}-${pose === "rie" && QUIEN[
 /** Qué dibujo del combate hace de cada pose quieta. */
 const guardia = (color, pose) => GUARDIA[pose];
 const GUARDIA = { frente: "a1", piensa: "a1", salto: "a2", lanza: "a5" }, fotos = new Map();
-const recorte = (n) => { if (!fotos.has(n)) fotos.set(n, preparar(n).then((d) => { const m = Math.round((Math.max(d.W, d.A) / 1.18) * 0.09), c = document.createElement("canvas"); c.width = d.W - 2 * m; c.height = d.A - 2 * m; c.getContext("2d").drawImage(d.lienzo, -m, -m); return c.toDataURL(); })); return fotos.get(n); };
+const recorte = (n) => { if (!fotos.has(n)) fotos.set(n, preparar(n).then((d) => { const m = Math.round((Math.max(d.W, d.A) / 1.18) * 0.09), c = document.createElement("canvas"); c.width = d.W - 2 * m; c.height = d.A - 2 * m; c.getContext("2d").drawImage(d.pintado(), -m, -m); return c.toDataURL(); })); return fotos.get(n); };
 const TOPE = 2.4e6; // píxeles del lienzo: en pantallas enormes baja la densidad, no los fotogramas
 
 /** `estado`: espera | tira | ataca | remata | herido | ko | gana | pierde | normal. `lado` 0 fuego (mira a la derecha), 1 hielo. `clave`: la tanda, para que un golpe repetido vuelva a empezar. */

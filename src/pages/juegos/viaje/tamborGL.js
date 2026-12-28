@@ -13,12 +13,12 @@ const foto = async (src) => { const i = new Image(); i.src = src; await i.decode
 /** ¿Hay WebGL2? Se pregunta una vez, antes de bajar nada. */
 const puede = () => { const g = document.createElement("canvas").getContext("webgl2"); g?.getExtension("WEBGL_lose_context")?.loseContext(); return !!g; };
 /** Baja y descodifica las láminas del tambor y las del campo del duelo. Se llama con tiempo, cuando se baja el vídeo del reto. Sin el campo, detrás del tambor va el vídeo. */
-export const cargarTambor = () => (carga ||= !puede() ? Promise.resolve() : Promise.all([
+export const cargarTambor = () => { if (campo && !hayMundo()) { campo = null; carga = null; } return (carga ||= !puede() ? Promise.resolve() : Promise.all([
   Promise.all(FOTOS.map(foto)).then((l) => { fotos = l; }).catch(() => { carga = null; }),
-  Promise.all([import("three"), import("./campo.js"), ...[lamina(0, esAlta(innerWidth, innerHeight)), lamina(1, esAlta(innerWidth, innerHeight)), "grieta"].map((n) => foto(`./juegos/viaje/${n}.webp`))]).then(([T, { Campo, LINEA }, ...l]) => { campo = { T, Campo, LINEA, l, alta: esAlta(innerWidth, innerHeight) }; }).catch(() => {}),
-]));
+  Promise.all([import("three"), import("./campo.js"), ...[lamina(0, esAlta(innerWidth, innerHeight)), lamina(1, esAlta(innerWidth, innerHeight)), "grieta"].map((n) => foto(`./juegos/viaje/${n}.webp`))]).then(([T, { Campo, LINEA }, ...l]) => { campo = { T, Campo, LINEA, l, alta: esAlta(innerWidth, innerHeight) }; }).catch(() => { carga = null; }),
+])); };
 export const hayTambor = () => !!fotos;
-export const hayMundo = () => !!campo && campo.alta === esAlta(innerWidth, innerHeight); // si han girado la pantalla, va el vídeo
+export const hayMundo = () => !!campo && campo.alta === esAlta(innerWidth, innerHeight); // si han girado la pantalla, `cargarTambor` trae las otras
 export const olvidarTambor = () => { fotos = carga = campo = null; };
 
 export const COMUN = /* glsl */ `#version 300 es

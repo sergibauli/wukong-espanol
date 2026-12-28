@@ -16,7 +16,7 @@ import { Pregunta, MonoPiensa, Final, Cumbre } from "./PanelViaje.jsx";
 import { CHOQUE, DEVUELTO } from "./Ataque.jsx";
 import { DueloEscena, DueloFrente, RONDAS } from "./Duelo.jsx";
 import { gasta, piensa, posibles, tactica } from "./Elige.jsx";
-import { Cinematica, hayCine, prepararCines, soltarCines } from "./Cinematica.jsx";
+import { Cinematica, esperarReto, hayCine, prepararCines, soltarCines } from "./Cinematica.jsx";
 import { decirChino, FRASES, golpeDado, prepararFrases, voz as hablar } from "./voces.js";
 import { Plana } from "./plana.js";
 import { TableroViaje } from "./TableroPlano.jsx";
@@ -104,8 +104,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
   // ---------- preguntas ----------
   /** Resuelve a true/false. Al acertar, la respuesta se ve un momento y la pregunta se va sola. */
   const preguntar = async (id, j, motivo) => {
-    const e = escena.current; if (!j.cpu) e.postura(j.id, "piensa");
-    try { return await resolver(id, j, motivo); } finally { e.postura(j.id, null); }
+    const e = escena.current; if (!j.cpu) { e.postura(j.id, "piensa"); e.leer(true); }
+    try { return await resolver(id, j, motivo); } finally { e.leer(false); e.postura(j.id, null); }
   };
   const resolver = async (id, j, motivo) => {
     const s = st.current, e = escena.current, i = j.id;
@@ -213,8 +213,8 @@ export default function ViajePartida({ contenido, config, alSalir, alCambiarUnid
 
   /** Cinemática de una casilla (Cinematica.jsx). `a` puede hacer algo por detrás mientras se ve. Devuelve si se ha visto; si no, toca el efecto de siempre. */
   const cine = async (id, n, o = {}) => {
-    if (!hayCine(n)) return false; const s = st.current;
-    const visto = await new Promise((ok) => { s.cine = { n, ...o, alFin: ok }; pintar(); }); if (st.current === s) { s.cine = null; pintar(); } sigue(id); return visto;
+    if (!hayCine(n)) return false; const s = st.current; if (n === "reto") { await esperarReto(); sigue(id); }
+    const visto = await new Promise((ok) => { s.cine = { n, ...o, alFin: ok, tapa: (si) => escena.current?.tapar(si) }; pintar(); }); if (st.current === s) { s.cine = null; pintar(); } sigue(id); return visto;
   };
 
   /** El rival más cercano en el camino. */

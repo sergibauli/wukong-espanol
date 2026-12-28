@@ -116,10 +116,11 @@ export function preparar(n) {
 /** Para adelantar trabajo mientras se ve el cartel. */
 export const precargar = (color) => POSES.forEach((p) => DIBUJOS[`${QUIEN[color]}-${p}`] && preparar(`${QUIEN[color]}-${p}`).catch(() => {}));
 
+export const vacia = (l) => { l.width = l.height = 0; };
 function estudiar(n, img) {
   const d = DIBUJOS[n], [ox, oy, w, h] = deHoja(n) ? (deVuelo(n) ? VUELOS : HOJAS)[n.split("-")[0]][n.slice(-1) - 1] : [0, 0, img.naturalWidth, img.naturalHeight], m = Math.round(Math.max(w, h) * MARGEN), W = w + 2 * m, A = h + 2 * m, u = d.u;
-  const lienzo = document.createElement("canvas"); lienzo.width = W; lienzo.height = A;
-  const c = lienzo.getContext("2d"); if (d.vuelta) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(img, ox, oy, w, h, m, m, w, h);
+  // El dibujo recortado se rehace cada vez que alguien lo pide y se suelta con `vacia`: guardar los de las dieciocho posturas eran decenas de MB en lienzos, y el móvil cierra la página cuando se le acaban
+  const pintado = () => { const l = document.createElement("canvas"); l.width = W; l.height = A; const c = l.getContext("2d"); if (d.vuelta) { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(img, ox, oy, w, h, m, m, w, h); return l; }, lienzo = pintado();
   const x0 = (d.x ?? (d.pies[0][0] + d.pies[1][0]) / 2) * w, fx = d.vuelta ? -1 : 1, suelo = Math.max(d.pies[0][1], d.pies[1][1]) * h;
   const crudo = (x, y) => [(fx * (x - x0)) / u, (suelo - y) / u], recta = (l, y) => { let i = 0; while (i < l.length - 4 && y > l[i + 2]) i += 2; return l[i + 1] + ((l[i + 3] - l[i + 1]) * (y - l[i])) / (l[i + 2] - l[i]); };
   const c0 = crudo(d.tronco[0][0] * w, d.tronco[0][1] * h), c1 = crudo(d.cara[0] * w, d.cara[1] * h), horma = ([x, y]) => { const e = c0[0] + (c1[0] - c0[0]) * Math.max(0, Math.min(1, (y - c0[1]) / (c1[1] - c0[1]))), a = d.ancho; return [a ? e + (x - e) * pista(y, ...a) : x, d.alto ? recta(d.alto, y) : y]; };
@@ -128,7 +129,7 @@ function estudiar(n, img) {
   const pies = Q(d.pies); if (d.vuelta) pies.reverse();
   const j = { pies, cadera: P(d.tronco[0]), cuello: P(d.tronco[1]), cara: P(d.cara), rc: [(d.cara[2] * w) / u, (d.cara[3] * h) / u], a: Q(d.a), b: Q(d.b), oi: Q(d.oi), od: Q(d.od), cola: Q(d.cola), ala: Q(d.ala), pelo: Q(d.pelo), bola: d.bola && [...P(d.bola), (d.bola[2] * w) / u] };
   // Alfa en la rejilla
-  const chico = document.createElement("canvas"); chico.width = chico.height = G; const k = chico.getContext("2d", { willReadFrequently: true }); k.imageSmoothingQuality = "high"; k.drawImage(lienzo, 0, 0, G, G);
+  const chico = document.createElement("canvas"); chico.width = chico.height = G; const k = chico.getContext("2d", { willReadFrequently: true }); k.imageSmoothingQuality = "high"; k.drawImage(lienzo, 0, 0, G, G); vacia(lienzo);
   const px = k.getImageData(0, 0, G, G).data, T = G * G, dentro = new Uint8Array(T); for (let i = 0; i < T; i++) dentro[i] = px[i * 4 + 3] > 90 ? 1 : 0;
   const X0 = d.vuelta ? -(w - x0 + m) : -(x0 + m), red = new Float32Array(T * 2); for (let i = 0; i < T; i++) { const [x, y] = horma([(X0 + ((i % G) / (G - 1)) * W) / u, (suelo + m - (((i / G) | 0) / (G - 1)) * A) / u]); red[i * 2] = x; red[i * 2 + 1] = y; }
   // Semillas: cada hueso manda del todo en su trozo; entre medias se reparte
@@ -160,7 +161,7 @@ function estudiar(n, img) {
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let hay = 0; for (let q = -4; q <= 6; q++) for (let p = -4; p <= 6; p++) { const X = x * 2 + p, Y = y * 2 + q; if (X >= 0 && Y >= 0 && X < G && Y < G && dentro[Y * G + X]) hay = 1; } if (!hay) continue; const v = y * M + x; ind.push(v, v + 1, v + M, v + 1, v + M + 1, v + M); }
   const contorno = borde.filter((_, i) => i % 3 === 0); let tras = 0; for (let i = 0; i < T; i++) if (dentro[i]) tras = Math.max(tras, red[i * 2]);
   const ang = d.ojos && d.ojos.length > 1 ? Math.atan2(-(d.ojos[1][1] - d.ojos[0][1]) * h, (d.ojos[1][0] - d.ojos[0][0]) * w) * fx : 0;
-  return { n, d, j, lienzo, W, A, nor, vert, ind: new Uint16Array(ind), contorno, tras, ang, aspecto: w / h, ojos: (d.ojos || []).map(uv), boca: d.boca && uv(d.boca[0]) };
+  return { n, d, j, pintado, W, A, nor, vert, ind: new Uint16Array(ind), contorno, tras, ang, aspecto: w / h, ojos: (d.ojos || []).map(uv), boca: d.boca && uv(d.boca[0]) };
 }
 
 /* ───────── Sombreadores ───────── */
@@ -373,7 +374,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, f.vert, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, f.ind, gl.STATIC_DRAW);
     [[2, gl.FLOAT, 0], [2, gl.FLOAT, 8], [4, gl.UNSIGNED_BYTE, 16], [4, gl.UNSIGNED_BYTE, 20], [4, gl.UNSIGNED_BYTE, 24]].forEach(([n, k, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, k, k !== gl.FLOAT, 28, o); }); gl.bindVertexArray(null);
     const cl = [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]];
-    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f.lienzo); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [...cl, [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); const l = f.pintado(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, l); vacia(l); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [...cl, [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     gl.bindTexture(gl.TEXTURE_2D, nt); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, G, G, 0, gl.RGBA, gl.UNSIGNED_BYTE, f.nor); for (const [a, b] of [...cl, [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     return { ...f, vao, vb, ib, t, nt, soltar() { gl.deleteVertexArray(vao); gl.deleteBuffer(vb); gl.deleteBuffer(ib); gl.deleteTexture(t); gl.deleteTexture(nt); } };
   };

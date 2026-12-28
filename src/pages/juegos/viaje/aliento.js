@@ -1,5 +1,6 @@
 // v68 · El aliento del dragón, de fuego o de hielo: nace en su boca, dentro del cuadro, da en el dado y lo rodea. No es un vídeo: el chorro se abre por donde está el dado, como el agua en una piedra
 // (flujo alrededor de un cilindro), con una capa por detrás de él y otra, más fina, por delante. `u` lo leen también los mundos, para que la luz bañe la escena y el aire tiemble a su paso.
+import { VN, tRuido } from "./ruido.js";
 import { Mesh, PlaneGeometry, ShaderMaterial, TextureLoader, Vector2, Vector3 } from "three";
 /** Segundos de la tirada: abre la boca, sale el chorro, llega al dado, estalla y se acaba. `foco`, solo para el dragón de malla. */
 export const CINE = { boca: 0.5, chorro: 1.3, prende: 1.5, sale: 1.62, estalla: 2.8, fin: 3.8, foco: 0.665 };
@@ -10,7 +11,7 @@ const VERT = /* glsl */ `uniform vec2 res, aBoca, aDado; uniform float aRadio, l
 const FRAG = (delante) => /* glsl */ `precision highp float; ${UNIFORMES} uniform vec2 res; uniform float t, k, toma, larga; uniform sampler2D niebla, chorro; uniform float hayChorro;
 vec3 cuadro(float f, vec2 p){ return texture2D(niebla, vec2((mod(f, 4.) + p.x) * .25, 1. - (floor(f / 4.) + 1. - p.y) * .5)).rgb; } // los ocho instantes de la niebla del dueño (aliento-niebla.webp)
 float az(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(az(i), az(i + vec2(1., 0.)), f.x), mix(az(i + vec2(0., 1.)), az(i + 1.), f.x), f.y); }
+${VN}
 const mat2 G = mat2(.8, .6, -.6, .8);
 float fb(vec2 p){ float r = 0., a = .5; for (int i = 0; i < 5; i++) { r += a * vn(p); p = G * p * 2.07 + 13.7; a *= .52; } return r; }
 vec3 ascua(float x){ return x < .33 ? mix(vec3(.10, .006, .002), vec3(.80, .10, .012), x * 3.) : x < .66 ? mix(vec3(.80, .10, .012), vec3(1., .50, .07), x * 3. - 1.) : mix(vec3(1., .50, .07), vec3(1., .95, .70), min(1., x * 3. - 2.)); }
@@ -47,7 +48,7 @@ void main(){
 const lim = (x) => Math.max(0, Math.min(1, x)), suave = (x) => x * x * (3 - 2 * x);
 export class Aliento {
   constructor(camara, res, base) {
-    const V = (value) => ({ value }); this.u = { res, niebla: V(null), chorro: V(null), hayChorro: V(0), t: V(0), k: V(0), toma: V(0), larga: V(0), aBoca: V(new Vector2()), aDado: V(new Vector2()), aRadio: V(60), aSale: V(0), aCorta: V(0), aFuerza: V(1) }; this.gesto = new Vector3(); if (base != null) new TextureLoader().load(`${base}juegos/viaje/aliento-niebla.webp`, (x) => { x.anisotropy = 4; if (this.fuera) x.dispose(); else this.u.niebla.value = x; }, undefined, () => {});
+    const V = (value) => ({ value }); this.u = { tRuido, res, niebla: V(null), chorro: V(null), hayChorro: V(0), t: V(0), k: V(0), toma: V(0), larga: V(0), aBoca: V(new Vector2()), aDado: V(new Vector2()), aRadio: V(60), aSale: V(0), aCorta: V(0), aFuerza: V(1) }; this.gesto = new Vector3(); if (base != null) new TextureLoader().load(`${base}juegos/viaje/aliento-niebla.webp`, (x) => { x.anisotropy = 4; if (this.fuera) x.dispose(); else this.u.niebla.value = x; }, undefined, () => {});
     this.piezas = [false, true].map((delante) => { const o = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG(delante), uniforms: this.u, transparent: true, premultipliedAlpha: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); o.frustumCulled = false; o.renderOrder = delante ? 9.4 : 8.4; o.visible = false; camara.add(o); return o; });
   }
   /** Los dos chorros del dueño (solo la tirada de la torre los usa). */
