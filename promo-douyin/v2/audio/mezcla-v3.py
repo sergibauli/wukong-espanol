@@ -35,7 +35,7 @@ CI = 38.5 * X
 def linea(a, b, t, g=1.): x = corta(voz, a, b, .015, .05); pon(vz, x, V0 + t, g); pon(base, x, V0 + t, g)
 def frase(f, t, rms=.17, g=1., filtro=None): x = abre(f, filtro); x = fil(x, 85, 'high'); a = np.abs(x).mean(1); x = np.tanh(x * rms / np.sqrt((x[a > a.max() * .06] ** 2).mean()) * 1.2) / 1.2; pon(vz, x, V0 + t, g); pon(base, x, V0 + t, g)
 linea(168.17, 169.56, .3); linea(170.92, 172.06, 2 * X + 19.3 * B + .1); linea(173.55, 175.85, 10 * X + .12); linea(178.33, 181.27, 12 * X + .12); linea(186.95, 188.75, CI + 4 * X + .1)
-PA = [.10 + .406 * (k + 1) for k in range(6)]; SALTA, CAE1, CAE2 = 2.63, 3.01, 9.87; J0 = 15 * X; A = f'{W}/public/audio/'; FR = f'{W}/public/juegos/viaje/frases/'
+PA = [.10 + .406 * (k + 1) for k in range(6)]; SALTA, CAE1, CAE2 = 2.63, 3.01, 9.49; J0 = 15 * X; A = f'{W}/public/audio/'; FR = f'{W}/public/juegos/viaje/frases/'
 frase(A + 'f286ee6a.mp3', 9 * X + .72)
 frase(FR + 'laca4.mp3', 9 * B + 10 * X + .4, .2); D = {k: v * B for k, v in dict(tambor=1, rompe=3, pisa1=7, pisa2=8.25, salta=11.25, vs=12.25, elige=15.25, dados=17.75, choca=19.25, posa=20.35, fuego=22.25, tira1=24.6, da1=26, hielo=28.25, tira2=30.6, da2=32, palo=34, baja=36.4, da3=37, rayo=39, da4=41, hunde=43.3, gana=44.5, pisa=45.9).items()}  # pulsos de DU en viaje60-duelo.js
 frase(FR + 'laca1.mp3', 22.5 * X + D['pisa'] + .12, .19)
@@ -68,8 +68,8 @@ def pisada(i): t = T(.9); f = 74 - i * 2; return est(np.tanh(3 * np.sin(2 * np.p
 for k, c in enumerate(PA):
     q(soplo(.3, 500, 2600, .5), J0 + c - .36, .16); q(pisada(0), J0 + c - .02, .42 + .05 * (k % 2)); real(f'laca-paso-{k % 2}', J0 + c - .02, .8, 0, .04)
 q(soplo(.45, 380, 3000, .5), J0 + SALTA, .55); q(pisada(2), J0 + CAE1, 1.2); q(golpe(44, 1.3, .6), J0 + CAE1, .8); q(campana((1175, 1568, 1976), .06), J0 + CAE1 + .02, .5)
-N1 = J0 + 3.45; q(soplo(1.2, 260, 1500, .7), N1, .8); q(campana((784, 988, 1175, 1568, 1975), .09), N1 + .05, .8); real('estela', N1 + 1.1, 1.6); q(golpe(60, .8, .3), N1 + 1.1, .6)
-q(fil(soplo(3.7, 260, 1500, .5), 2600), N1 + 1.2, 1.1); [q(soplo(.7, 300, 2400, .5), N1 + x, .5, p) for x, p in ((1.9, .5), (2.9, -.5), (3.9, .4))]; q(soplo(.9, 3000, 300, .6), J0 + 9.1, .6); q(pisada(3), J0 + CAE2, 1.1); q(golpe(46, 1.2, .6), J0 + CAE2, .7); q(campana((1175, 1568, 2349), .06), J0 + CAE2, .8); q(soplo(.6, 300, 4200, .6), J0 + 24 * B - .4, .6)
+N1 = J0 + 3.32; q(soplo(1.2, 260, 1500, .7), N1, .8); q(campana((784, 988, 1175, 1568, 1975), .09), N1 + .05, .8); real('estela', N1 + .5, 1.6); q(golpe(60, .8, .3), N1 + .5, .6)
+q(fil(soplo(3.7, 260, 1500, .5), 2600), N1 + .6, 1.1); [q(soplo(.7, 300, 2400, .5), N1 + x, .5, p) for x, p in ((1.9, .5), (2.9, -.5), (3.9, .4))]; q(soplo(.9, 3000, 300, .6), J0 + 8.72, .6); q(pisada(3), J0 + CAE2, 1.1); q(golpe(46, 1.2, .6), J0 + CAE2, .7); q(campana((1175, 1568, 2349), .06), J0 + CAE2, .8); q(soplo(.6, 300, 4200, .6), J0 + 24 * B - .4, .6)
 H = 21 * X; q(golpe(50), H, .7); real('grune', H + .1, 1.2); real('ruge-1', H + .75, 1.2, .2, .1); q(sube(.7, 250, 1300), H + 3 * B - .7, .5); real('fuego-1', H + 3 * B, 1.1, 0, .12); q(cristal(1.4, 40), H + 3 * B, 1.); q(golpe(45, 1.4), H + 3 * B, .9); real('choca-0', H + 2.55, 1.2, 0, .08); q(soplo(.35), H + 1.5 * X - .22, .6)
 U = 22.5 * X; d_ = lambda k, x=0.: U + D[k] + x
 real('tambor-0', d_('tambor'), 1.1, 0, .19); q(golpe(42, 1.6), d_('tambor'), .8); q(sube(.8, 90, 700), d_('rompe', -.8), .5); q(trueno(), d_('rompe'), .7); q(cristal(.8), d_('rompe'), .4)

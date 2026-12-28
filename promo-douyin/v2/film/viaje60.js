@@ -101,12 +101,12 @@ const tirada = { id: "vj-dado", ini: 12 * X, fin: 15 * X, mundo: "nubes", clips:
 
 // ═════════ 5 · seis pasos y la nube: una sola toma en la montaña del juego (herramientas/coreo-pasos.js) ═════════
 // la toma sale entera del juego (coreo-juego.js): sus pasos, su salto al llegar y su vuelo en nube, a 30 fotogramas por segundo; aquí solo se le pone luz y dos rótulos
-const PASEA = { cae: 3.01, conjura: 3.45, vuela: 4.6, posa: 9.15, cae2: 9.87 }, GP = 338;
+const PASEA = { cae: 3.01, conjura: 3.32, vuela: 3.87, posa: 8.77, cae2: 9.49 }, GP = 338;
 const saltos = { id: "vj-saltos", ini: 15 * X, fin: 21 * X, mundo: "nubes", clips: [["vj-pasos", GP]],
-  monta(E) { luces(E); E.L = lienzo(E); E.r = nota(E, "掷出几点，*就走几步*", { alto: 0.56 }); E.on = onda(E, "#ffe9b0"); E.or = esquirlas(E, "oro", 46, 5); E.pr = prisa(E); E.t = grito(E, "筋斗云！", { alto: 2.4, y: 5.55 }); E.so = nota(E, "踩中祥云，*直接飞*到下一朵！", { alto: 0.52 }); },
+  monta(E) { luces(E); E.L = lienzo(E); E.r = nota(E, "掷出几点，*就走几步*", { alto: 0.56 }); E.on = onda(E, "#ffe9b0"); E.or = esquirlas(E, "oro", 16, 5); E.pr = prisa(E); E.t = grito(E, "筋斗云！", { alto: 2.4, y: 5.55 }); E.so = nota(E, "踩中祥云，*直接飞*到下一朵！", { alto: 0.52 }); },
   marcos: (t) => [lim(t * 30, 0, GP - 1)],
   pinta(E, t) { const v = E.v, P = PASEA; calma(v); v.glow = 0.34; v.rayos = 0.10 + 0.22 * tr(t, P.vuela, P.vuela + 0.8) * (1 - tr(t, P.posa - 0.8, P.posa)); E.L.cam(1.0, 0.5, 0.5, 0); E.L.u.te.value = 0.3; v.zoom += golpe(t, P.cae, 0.3) * 0.03 + golpe(t, P.cae2, 0.3) * 0.03;
-    E.r.vive(t, 0.15, P.conjura - 0.1, -5.0); E.on.pulsa(t, P.vuela, 0, -1.9, 15, 0.6, 0.3); E.or.pon(t - P.cae2, 0, -2.2, 0.5, 7, 5, 1.1); E.t.vive(t, P.vuela + 0.05, P.vuela + 2.5, "abre", "vuela"); E.so.vive(t, P.vuela + 0.5, P.posa - 0.1, -5.0); E.pr.pinta(t, tr(t, P.vuela + 0.2, P.vuela + 0.8) * (1 - tr(t, P.posa - 1.2, P.posa - 0.4)) * 0.16); } };
+    E.r.vive(t, 0.15, P.conjura - 0.1, -5.0); E.on.pulsa(t, P.vuela, 0, -1.9, 15, 0.6, 0.3); E.or.pon(t - P.cae2, 0, -3.4, -3.5, 7.5, 1.2, 0.9); E.t.vive(t, P.vuela + 1.55, P.vuela + 4.0, "abre", "vuela"); E.so.vive(t, P.vuela + 0.5, P.posa - 0.1, -5.0); E.pr.pinta(t, tr(t, P.vuela + 0.2, P.vuela + 0.8) * (1 - tr(t, P.posa - 1.2, P.posa - 0.4)) * 0.16); } };
 
 export const ESCENAS = [menu, torre, pregunta, tirada, saltos];
 export { lienzo, onda, prisa, rayo, esquirlas, pieza, hoja, aire, grito, regla, nota, temblor, toque, calma, luces, pon, fijo, curva, cuadro, V };
