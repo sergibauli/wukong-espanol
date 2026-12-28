@@ -174,5 +174,6 @@ module.exports = {
       const c = await p.evaluate(() => [...document.querySelectorAll('.jp34-tira')].map((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width * 0.55, r.y + r.height / 2, e.textContent]; })); console.log(JSON.stringify(c.map((x) => x[2])));
       await marcos(3); const [x, y] = c[5], [x1, y1] = c[1]; await p.mouse.move(x, y); await p.mouse.down(); await marcos(20, async (k, i) => { const u = Math.min(1, i / 17), e = u * u * (3 - 2 * u); await p.mouse.move(x + (x1 - x) * e, y + (y1 - 8 - y) * e); }); await p.mouse.up(); await marcos(5); await clic({ txt: 'Comprobar' }); await marcos(26); } },
   movil: { ruta: '/modulos', lista: '[class*=un36l-]', tam: [390, 844], dpr: 3, async accion({ marcos }) { await marcos(1); } },
+  ordenador: { ruta: '/modulos', lista: '[class*=un36l-]', tam: [1440, 900], dpr: 1.2, async accion({ marcos, clic }) { await marcos(10); for (let i = 0; i < 2; i++) { await clic(SIG); await marcos(42); } } }, // pantalla de ordenador en marcha
   escritorio: { ruta: '/modulos', lista: '[class*=un36l-]', tam: [1440, 900], dpr: 1.4, async accion({ marcos }) { await marcos(1); } },
 };

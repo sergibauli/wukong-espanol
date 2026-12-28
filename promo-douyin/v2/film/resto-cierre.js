@@ -1,12 +1,11 @@
 // Cierre de la 3.ª versión (fotogramas 6735–7078): el fondo con el sobre, el precio y las monedas es 3D de Blender (blender/cierre.py); aquí van textos, código, Rey Mono, nube y fuegos.
 // Golpes de la música (t = segundos desde el 225,0): sobre 0,1 · ¥ 3 9 en 0,5 0,6 0,7 · código 3,75 (quieto desde 4,17) · brillo 7,03
-import { THREE, tex, texto, halo, particulas, oro, tr, sal, ent, io, reb, lim, mez, azar, NT, pon, fijo, golpe, luces, lienzo, titulo, frase, monoVivo, fuegos, calma, VP } from "./resto.js"; import * as M from "./motor.js"; import * as F from "./efectos.js"; import { onda } from "./efectos-uno.js";
+import { THREE, tex, texto, halo, particulas, oro, tr, sal, ent, io, reb, lim, mez, azar, NT, pon, fijo, golpe, luces, lienzo, titulo, frase, monoVivo, fuegos, calma, VP } from "./resto.js"; import * as M from "./motor.js"; import * as F from "./efectos.js"; import { onda } from "./efectos-uno.js"; import { escena as pantallas, FIN as FINP } from "./resto-pantallas.js";
 const A = 3.75, FIN = 343 / 30;
 const caja = (w, h, d, m, r) => new THREE.Mesh(new M.RoundedBoxGeometry(w, h, d, 5, r), m);
 export const ESCENAS = [
-  { id: "previa", ini: 0, fin: 0.5, mundo: "nubes", clips: [["cierre-previa", 3]], marcos: () => [2], // último instante de las pantallas: la cámara se lanza hacia el centro
-    monta(E) { E.L = lienzo(E); }, pinta(E, t) { const v = E.v; calma(v); v.glow = 0; const q = ent(t / 0.5); E.L.cam(1 + q * 0.9, 0.47, 0.5); v.zoom = q * 0.22; } },
-  { id: "cierre", ini: 0.5, fin: FIN, mundo: "nubes", clips: [["cierre3d", 343], ["mono-vivo", 211]], paso: { dur: 0.42, modo: 2, c: [0.5, 0.62], fn: (p) => io(p) * 1.4, extra: (p) => ({ flash: Math.sin(p * 3.14) * 0.1 }) },
+  { ...pantallas, id: "previa", ini: 0, fin: 0.5, marcos: (t) => pantallas.marcos(t + FINP), pinta: (E, t) => pantallas.pinta(E, t + FINP) }, // sigue la toma de las pantallas: los aparatos caen, la cámara mira al cielo y baja el sobre
+  { id: "cierre", ini: 0.5, fin: FIN, mundo: "nubes", clips: [["cierre3d", 343], ["mono-vivo", 211]],
     marcos: (t) => [Math.round((t + 0.5) * 30), Math.round((t - A - 0.5) * 30)],
     monta(E) { luces(E, 1.2); E.L = lienzo(E); E.L.u.nit.value = 0.5; const s = 6.5;
       E.fu = fuegos(E, [[4.3, -4.0, 6.4, 3.2, "#ffb84a"], [4.7, 4.2, 5.4, 3.4, "#ff4a5e"], [5.7, -0.4, 8.6, 3.0, "#5fd4ff"], [6.3, -4.6, 3.6, 2.8, "#ff6ac0"], [7.03, 4.3, 4.4, 3.8, "#ffd24a"], [7.12, -4.2, 5.8, 3.6, "#ff8a3a"], [8.2, 1.2, 8.6, 3.2, "#7dffb0"], [8.9, -4.6, 4.6, 3.2, "#ffd24a"], [9.375, 4.4, 6.0, 3.8, "#b880ff"], [10.2, -3.4, 7.4, 3.2, "#ff5a4a"], [10.7, 4.2, 3.8, 3.0, "#5fd4ff"]]);
