@@ -126,12 +126,13 @@ def monta(cam, raiz, curva):
         S.location = (0, Y0, mez(17, HUNDE, c*c)+bob-8*tr(t, A-.04, A+.36)**1.5); S.rotation_euler = (mez(.5, 0, c)-(.10*math.exp(-3*(t-.1))*math.sin((t-.1)*9) if t > .1 else 0), mez(.9, 0, c)+.025*math.sin(t*1.3)*(t > .1), mez(-2.6, 0, sal(c))+.10*math.sin(t*1.1)*tr(t, .3, 1))
         ap = tr(t, .22, .52); lat = sum(golpe(t, h, .16) for h in GOLPES); q = golpe(t, .1, .22); caen = sum(golpe(t, 1.84+.15*i, .14) for i in range(17) if i < 11); S.scale = (1+.10*q+.03*lat+.012*caen, 1+.06*q+.06*lat+.05*caen, 1-.13*q+.03*lat-.014*caen)
         TA.rotation_euler = (-mez(0, 3.72, sal(ap))+(.25*math.exp(-6*(t-.5))*math.sin((t-.5)*22) if t > .5 else 0), 0, 0)
-        ce = 1-suave(tr(t, A+.55, A+1.6))*.55; lc.data.energy = (120*sal(ap)+160*lat+420*golpe(t, A, .5))*ce+.01; fza.default_value = (.10*lat+.12*golpe(t, .5, .5)+.3*golpe(t, A-.1, .2))*(1-tr(t, A-.1, A+.08)); co.hide_render = ap <= 0 or t > A+.08; ve_ = t > A+.37; [setattr(o, 'hide_render', ve_) for o in S.children_recursive if o is not co and o not in MT]
+        ce = 1-suave(tr(t, A+.55, A+1.6))*.55; lc.data.energy = (120*sal(ap)+160*lat+420*golpe(t, A, .5))*ce+.01; fza.default_value = (.10*lat+.12*golpe(t, .5, .5)+.3*golpe(t, A-.1, .2))*(1-tr(t, A-.1, A+.08)); co.hide_render = True;  # sin haz: volvía transparente la solapa
+        ve_ = t > A+.37; [setattr(o, 'hide_render', ve_) for o in S.children_recursive if o is not co and o not in MT]
         for i, P in enumerate(PR):  # salen girando hacia la cámara y se plantan en el golpe; al final vuelven al sobre
             h = GOLPES[i]; q = tr(t, h-.2, h); me_ = tr(t, A-.32+i*.03, A-.06+i*.03); me_ *= me_; b = reb(tr(t, h-.02, h+.3)) if t > h-.02 else 0; ver = q > 0 and me_ < 1; esconde(P, not ver)
             if not ver: continue
-            e = suave(q); zz = HUNDE+ALTO-2.1; fu_ = suave(tr(min(q, 1-me_), .74, 1)); ar = math.sin(PI*q)
-            P.location = (mez(mez(X0[i]*.7, X0[i], e), 0, me_), Y0+.3-1.05*fu_, mez(mez(zz, 5.6, e), zz-.2, me_)); k = mez(mez(.5, 1, e)*(1+.14*golpe(t, h, .3)), .45, me_); P.scale = (k, k, k); P.rotation_euler = (0, 0, math.atan2(x, Y0-y)*.8)
+            e = suave(q); zz = HUNDE+ALTO-2.1; fu_ = suave(tr(q, .74, 1)); ar = math.sin(PI*q)
+            P.location = (mez(X0[i]*.7, X0[i], e), Y0+.3-1.05*fu_, mez(zz, 5.6, e)-.35*math.sin(PI*tr(t, A-.46, A-.22))+10*me_); k = mez(.5, 1, e)*(1+.14*golpe(t, h, .3)); P.scale = (k, k, k); P.rotation_euler = (0, 0, math.atan2(x, Y0-y)*.8)
         for o in MT: o.hide_render = t < .2 or t > A+.37
         for i, o in enumerate(LL):  # lluvia: las once primeras entran por la boca; las demás caen al agua alrededor
             if i >= 17:  # en primer plano, junto a la cámara y desenfocadas
@@ -144,7 +145,7 @@ def monta(cam, raiz, curva):
                 if not n0 <= i < n1: continue
                 u = t-h; an = i*2.39996; v = 2.8+3.4*azar(i+5); vz = 5.2+4.2*azar(i+9); zz = HUNDE+ALTO-.3+vz*u-6.2*u*u; o.hide_render = not (0 < u < 2 and zz > -.3); ca_ = math.copysign(.5+.5*abs(math.cos(an)), math.cos(an)) if n0 == 0 else math.cos(an); o.location = (ca_*(.7+v*u), Y0+.15+abs(math.sin(an))*(.05+v*.9*u) if n0 == 0 else Y0-.1+math.sin(an)*(.05+v*.9*u), zz); o.rotation_euler = (u*(5+6*azar(i))+i, u*7*azar(i+3)+i, 0); o.scale = (.95,)*3
         for i, o in enumerate(GO):  # corona de gotas del golpe
-            u = t-.08 if t < 2.8 else t-A-.2-.32*azar(i+7); an = i*2.39996; v = .8+3.8*azar(i+1); vz = 4.2+8.5*azar(i+2); zz = vz*u-7.5*u*u; o.hide_render = not (0 < u and zz > -.05); r_ = (1.5 if t < 2.8 else .3+1.5*azar(i+4)**.5)+v*u; o.location = (math.cos(an)*r_, Y0+math.sin(an)*(r_*.75), zz); k = (.016+.045*azar(i+3)**3)*max(.2, 1-.3*u)*(1.5 if t < 2.8 and i % 3 == 0 else 1); o.scale = (k*.8, k*.8, k*(1+.5*abs(vz-15*u)/2.5))
+            u = t-.08 if t < 2.8 else t-A-.2-.32*azar(i+7); an = i*2.39996; v = .8+3.8*azar(i+1); vz = 4.2+8.5*azar(i+2); zz = vz*u-7.5*u*u; o.hide_render = not (0 < u and zz > -.05 and t < 2.8); r_ = (1.5 if t < 2.8 else .3+1.5*azar(i+4)**.5)+v*u; o.location = (math.cos(an)*r_, Y0+math.sin(an)*(r_*.75), zz); k = (.016+.045*azar(i+3)**3)*max(.2, 1-.3*u)*(1.5 if t < 2.8 and i % 3 == 0 else 1); o.scale = (k*.8, k*.8, k*(1+.5*abs(vz-15*u)/2.5))
         cc = on.data.vertices; al = []
         for v in vs:
             r_ = math.hypot(v[0], v[1]); u = t-.1; fr_ = 4.2*u+1.2; a_ = 0
