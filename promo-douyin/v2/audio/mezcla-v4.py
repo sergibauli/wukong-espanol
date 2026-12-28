@@ -101,6 +101,7 @@ for i, f in enumerate((44, 73, 101)): h(soplo(.45, 350, 4600, .8), f - 11, .55, 
 h(golpe(42, 1.5, .8), 115, 1.1); h(campana((1046, 1318, 1568, 2093), .06), 115, .8); h(metal(1.4, 262), 115, .35)
 # ── gong y parejas nuevos (piezas v4-gong, 127 fotogramas, y v4-parejas, 220): golpes en fotogramas desde el principio de cada una ──
 h = en(VF); h(soplo(.6, 260, 3800, .8), 24, .7); h(metal(3., 98), 40, 1.5); h(golpe(40, 1.8, .8), 40, 1.2); h(cristal(.9, 18), 41, .35); h(soplo(.6, 300, 4800, .85), 94, .7); h(ficha(1), 110, 1.1); h(golpe(50, 1.), 110, .9); h(campana((1046, 1318, 1568, 2093), .06), 111, .8)
+h = en(VF + 127 / F); h(golpe(48, 1.1, .8), 0, .8); h(campana((1318, 1568, 2093), .05), 0, .6)  # la racha, al empezar la sopa
 h = en(VF + (127 + 242) / F); h(golpe(48, 1.1, .8), 7, 1.); h(ficha(0), 7, 1.1); h(cristal(.9, 22), 8, .4); h(soplo(.7, 220, 3000, .5), 9, .5)
 for i, f in enumerate((93, 121, 143)): h(soplo(.4, 400, 4200, .85), f - 11, .5, (-.3, .3, 0)[i]); h(ficha(i), f, 1.2); h(golpe(56 - 3 * i, .9), f, .85); h(campana((784 * 2 ** (i * 2 / 12), 1175 * 2 ** (i * 2 / 12), 1568 * 2 ** (i * 2 / 12)), .05), f + 1, .7)
 h(sube(.9, 220, 1700), 150, .45); h(golpe(40, 1.7, .8), 177, 1.1); h(campana((1046, 1318, 1568, 2093, 2637), .07), 177, 1.); h(metal(2., 262), 177, .35)
