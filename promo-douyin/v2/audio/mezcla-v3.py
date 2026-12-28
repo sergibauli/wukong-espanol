@@ -93,6 +93,10 @@ while f < 184: h(ficha(3), f, .55); f += d_f; d_f *= 1.135
 h(golpe(40, 1.6, .8), 185, 1.2); h(campana((1046, 1318, 1568, 2093), .07), 185, 1.); h(cristal(1.1, 30), 186, .6); h(ficha(0), 195, 1.1, -.2); h(ficha(2), 197, 1.1, .2); h(agua(1.2), 208, .9); h(soplo(.9, 220, 3600, .8), 206, .9)
 [h(ficha(i % 6), 229 + 39 * i / 16, .4, .6 * np.sin(i * 1.7)) for i in range(17)]; h(soplo(.75, 300, 5200, .92), 260, 1.)
 h = en(6735 / F + DV + DJ); h(golpe(44, 1.2), 18, .8); h(agua(1.), 18, .7); h(soplo(.35, 900, 5200), 21, .5); [h(metal(.9, 330 * 2 ** (i * 4 / 12)), 30 + 3 * i, .4) for i in range(3)]; [h(cristal(.4, 5), 49 + 5 * i, .22, .4 * (-1) ** i) for i in range(12)]; h(soplo(.4, 400, 5000, .85), 116, .7); h(agua(.9), 128, .4); h(cristal(1., 26), 128, .6); h(campana((1318, 1760, 2637), .06), 128, .6); h(soplo(.5, 300, 2400), 142, .5); h(metal(.8, 392), 147, .3); h(campana((1568, 2093), .06), 226, .35); h(fil(trueno(1.4), 500), 296, .3)
+# ── todas las pantallas (142 fotogramas desde el 6593): el mono, los juegos que entran en el móvil, móvil, tableta, ordenador y los tres juntos ──
+h = en(6593 / F + DV + DJ); h(golpe(50, .9), 2, .6); h(campana((1568, 2093), .05), 2, .35); [h(ficha(i % 6), 31 + 13 * i / 7, .5, .5 * np.sin(i * 1.9)) for i in range(8)]
+for i, f in enumerate((44, 73, 101)): h(soplo(.45, 350, 4600, .8), f - 11, .55, (-.3, .3, 0)[i]); h(golpe(54 - 4 * i, 1.), f, .85); h(ficha(i), f, .8)
+h(golpe(42, 1.5, .8), 115, 1.1); h(campana((1046, 1318, 1568, 2093), .06), 115, .8); h(metal(1.4, 262), 115, .35)
 # ── remates sobre lo anterior: (segundo del golpe, tipo) ──
 for t, c in [(10.3125 + .1, 'golpe'), (10.3 + .85, 'rayo'),  (12.6 + .5, 'palo'), (34.2 + .5, 'viento'), (51.1 + .45, 'jade'), (62.3 + .5, 'palo'), (2208 / F - 113 / F + .5, 'palo'), ((3204 - 113) / F + .45, 'viento'), ((4304 - 226) / F + DJ + .42, 'viento'), (VF, 'golpe')]:
     p = lambda x, d=0., v=1.: pon(fx, x, t + d, v)
