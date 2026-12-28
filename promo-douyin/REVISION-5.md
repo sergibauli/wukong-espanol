@@ -67,36 +67,47 @@ Media: A 8,2 · G 8,3.
 
 Fotograma contado desde el inicio de cada trozo (30 por segundo).
 
+**Tabla vigente (28 dic, versión final).** La anterior, con coche, teatro y 224 fotogramas, está RETIRADA: no usarla.
+
 | Trozo | Fotograma | Qué pasa | Sonido |
 |---|---|---|---|
 | Cierre | 18 | el sobre cae al agua | golpe grave y salpicadura |
-| Cierre | 23–30 | se abre la solapa | papel y soplo de luz |
+| Cierre | 23–30 | se abre la solapa | papel y soplo |
 | Cierre | 30, 33, 36 | salen ¥, 3 y 9 | tres golpes de metal, cada uno más agudo |
-| Cierre | 49 en adelante | llueven monedas (cada 4–5 fotogramas) | tintineo |
-| Cierre | 128 | sale el código; quieto desde el 140 | destello y campana |
-| Cierre | 137–147 | sube el Rey Mono en su nube | soplo y toque blando |
+| Cierre | 49 en adelante | llueven monedas (cada 4–6 fotogramas) | tintineo |
+| Cierre | 118–127 | las cifras salen disparadas hacia arriba | soplo que sube |
+| Cierre | 128 | destello y nace el código; quieto desde el 140 | destello y campana |
+| Cierre | 126–138 | el sobre se hunde | agua suave |
+| Cierre | 142–157 | sube el Rey Mono en su nube | soplo y toque blando |
+| Cierre | 145–154 | sale el ¥39 pequeño | toque de metal |
 | Cierre | 226 y 296 | brillo del marco y fuegos | campanilla y trueno lejano |
 | Juegos | 16 | cae el 1 | golpe grave y agua |
 | Juegos | 23 | cae el 7 | golpe más fuerte |
 | Juegos | 30 | el 17 se abre como una puerta | puerta pesada y soplo |
-| Juegos | 35–57 | los juegos salen del agua por filas | burbujas y cuatro toques que suben |
-| Juegos | 72, 100, 128, 157 | saltan a cámara el coche, el mahjong, la ruleta y el teatro | soplo y golpe; debajo, motor, fichas, tictac de ruleta y campana de teatro |
-| Juegos | 186 | vuelve el conjunto entero | acorde brillante |
-| Juegos | 208–223 | las cartas vienen a cámara | soplo que crece hasta el corte |
+| Juegos | 58, 72, 86 | se posan las parejas 水/AGUA, 猫/GATO y 家/CASA | tres golpes de ficha gigante con agua |
+| Juegos | 109–126 | se apilan nueve fichas, una cada 2,1 fotogramas | repique de fichas que sube |
+| Juegos | 128 | 龙 cierra la pila | golpe grande |
+| Juegos | 141 | la pila se abre y sale la ruleta | derrumbe de fichas y agua |
+| Juegos | 143–185 | la ruleta gira y frena | clics cada vez más lentos |
+| Juegos | 185 | se para en 猫, con fuegos | estallido y campana de premio |
+| Juegos | 195 | se posan 猫 y GATO | dos golpes de ficha |
+| Juegos | 208 | la ruleta se hunde y sube la gradería (hasta el 227) | agua y soplo ascendente |
+| Juegos | 229–268 | los juegos saltan por turno | toques ligeros que suben |
+| Juegos | 262–281 | las cartas vienen a cámara | soplo que crece hasta el corte |
 
 ## Duraciones
 
 | Trozo | Sustituye | Antes | Ahora | Nota para el montaje |
 |---|---|---|---|---|
-| Cierre | 6735–7078 | 343 | 343 | igual |
-| Juegos | 4034–4146 | 112 | 224 | dos compases más (112,5 fotogramas, redondeado a 112): todo lo que sigue al 4146 se retrasa 112 |
+| Cierre | 6735–7077 | 343 | 343 | igual; la película tiene 7079 fotogramas (0–7078): el 7078 es el último y sobra, quitarlo |
+| Juegos | 4034–4145 (el 4146 ya es la escena siguiente, comprobado en la película) | 112 | **281** | **+169**, tres compases (168,75): todo lo que sigue se retrasa 169. Retirados: 224 fotogramas y +112 |
 
 ## Estado (para poder seguir si se corta)
 
 - **Cierre** (6735–7078): primera prueba puntuada por un revisor aparte: sobre y precio 7,4/7,6; código y final 6,2/6,3. Corregido después: recorte del mono sin halos, chispas detrás del código, gotas de cristal, cifras con luz de frente, conjunto más arriba, empuje final de cámara. Falta: fondo final de Blender, nueva nota y montaje.
   - Fondo: `v2/blender/cine3d.py cierre SALIDA --px=810 --m=8 --de=0 --a=151 --paso=1` y `--de=153 --a=343 --paso=3` (lo tranquilo se interpola a 30 fps).
   - Mono: `v2/herramientas/mono-vivo.py`. Capa de textos, código y fuegos: `v2/film/resto-cierre.js`.
-- **Entrada a los 17 juegos** (4034–4146): plano nuevo `cine3d.py juegos` (`v2/blender/juegos.py`): el 17 cae al agua, se abre como una puerta y los 17 juegos salen del río en gradas. Falta: capa de títulos, nota y render final.
+- **Entrada a los 17 juegos** (4034–4146): plano nuevo `cine3d.py juegos` (`v2/blender/juegos.py`): el 17 cae al agua, se abre como una puerta y los 17 juegos salen del río en gradas. (Descripción RETIRADA: ver «Juegos, secuencia definitiva»; render final en cola.)
 - Sin empezar: pinyin y temas, cajones, biombos, exámenes, todas las pantallas, cambios de toma del dragón, presentación y remates.
 - **Prueba del cierre para el dueño** (432×768, 343 fot.): `salida/tramos/pruebas/prueba-cierre-6735-7078.mp4`. El código sale de frente; se lee en todos los fotogramas mirados (uno de cada seis) desde el 132 del trozo. Las gotas azules son del fondo antiguo: en el cálculo final son de cristal. No se entrega el final hasta su visto bueno.
 
@@ -127,7 +138,7 @@ Siempre el del juego, con su dibujo, sus proporciones y su propia animación: si
 
 ### Juegos, secuencia definitiva (cambio del dueño, 28 dic)
 El 17 cae y se abre → fichas gigantes por parejas (水/AGUA, 猫/GATO, 家/CASA), que cruzamos → se apilan de golpe → ruleta enorme que rodeamos → gradería de los 17 que sale del agua. Coche y teatro, solo como dos más del grupo. **281 fotogramas** (aprobado; +169 sobre los 112 de 4034-4146).
-Sonido, en segundos dentro del trozo: 1 cae 0,53 · 7 cae 0,77 · se abre 1,0 · parejas que salen del agua 1,94 / 2,41 / 2,88 · se apilan 3,64-4,20 (una cada 0,07) · 龙 cierra 4,28 (golpe grande) · se abren 4,69 · ruleta sale 4,75, clics cada vez más lentos, para en 6,63 con estallido · gradería sube 6,95 · se encienden 7,03-7,65 y se adelantan por turno 7,85-9,1 · cartas 8,9.
+Sonido: ver la tabla vigente de «Golpes de sonido»; los tiempos que figuraban aquí están RETIRADOS.
 
 ### Encargo directo del dueño (28 dic)
 Un agente exigente puntúa cada sección; se busca lo más destacado y espectacular de cada una, exagerando animación y 3D; el juego estrella es el Viaje del Rey Mono. Con media de 9 se junta el vídeo completo. Libertad creativa total.
@@ -143,5 +154,5 @@ Un agente exigente puntúa cada sección; se busca lo más destacado y espectacu
 - Cierre, 4.ª prueba (revisor nuevo): sobre y precio A 7,2 / G 7,4; código y feria A 7,4 / G 7,6; conjunto 7,3 / 7,5. Estancado respecto a la 3.ª: **parado a la espera del dueño**. Lo que el revisor cree que basta para el 9: (1) sobre bajo el agua antes del fot. 136, y mono y ¥39 desde el 142; (2) solapa opaca, con grosor, en punta redondeada e interior oscuro; (3) quitar la meseta 50-112: órbita de cámara, chorro de monedas en varios planos, barrido de luz en el ¥39; (4) brillo fijo sobre 悟: YA corregido en resto.js; (5) cifras que nacen y mueren detrás del borde del sobre. Menores: barca bajo la nube 322-342, corona de agua, corte recto del fondo 300-342, mono un 10 % mayor. No calculado todavía.
 - Cierre, última vuelta (pedida por la coordinadora; el dueño aún no ha contestado): aplicados los cinco puntos y vistos en 20 fotogramas sueltos de Blender. Solapa en punta con cara interior oscura y ribete; cifras que nacen y mueren dentro del sobre; cámara que rodea el sobre, monedas desenfocadas en primer plano y luz que barre el ¥39; sobre bajo el agua hacia el fot. 135; mono y ¥39 pequeño más tarde (A+0,5 y A+0,58). 5.ª prueba en cola tras la 4.ª de los juegos. Con su nota, la mejor versión pasa a final aunque no llegue al 9.
 - Juegos, 4.ª prueba (revisor nuevo): 17 de oro A 7,9 / G 7,7; fichas 7,8 / 7,7; ruleta 7,1 / 8,0; gradería 7,2 / 7,4; conjunto 7,6 / 7,7. Última vuelta, ya en código y vista en 24 fotogramas: fichas que asoman antes (1,14), cada pareja con ángulo, altura y color de luz propios; pila con menos luz y fondo más oscuro; la ruleta para antes (**6,16**, no 6,63) en 猫, la casilla sale en relieve y saltan de ella 猫 / GATO (6,20-6,50); la gradería sube ya cargada (6,95-7,55), con fondo oscuro, centrada y más alta; los juegos se adelantan en ola 7,62-8,9; las cartas vienen desde 8,72. **Estos golpes de sonido sustituyen a los anteriores.** 5.ª prueba en cola tras la del cierre; con su nota, la mejor pasa a final aunque no llegue al 9.
-- Cierre, 5.ª prueba (última vuelta): sobre y precio A 7,3 / G 7,6; código y feria 6,6 / 7,2; conjunto 7,0 / 7,4 (la 4.ª dio 7,3 / 7,5: diferencias normales entre revisores; estancado en torno a 7,4). Arreglados después sus fallos de dibujo: fuera el haz que transparentaba la solapa, las cifras salen hacia arriba (4,18-4,50) en vez de volver al sobre, el código nace dentro del destello (4,53), sin salpicón gris ni aros. También: el panel del código se dibuja por encima de todo (unas chispas del bastón lo cruzaban en 309-312) y el Rey Mono baja para que la placa no le tape la corona. **Esta versión pasa a final** (`v3-cierre-6735-7078.mp4`, todos los fotogramas, 810 px y 8 muestras), detrás de la 5.ª prueba de los juegos.
+- Cierre, 5.ª prueba (última vuelta): sobre y precio A 7,3 / G 7,6; código y feria 6,6 / 7,2; conjunto 7,0 / 7,4 (la 4.ª dio 7,3 / 7,5: diferencias normales entre revisores; estancado en torno a 7,4). Arreglados después sus fallos de dibujo: fuera el haz que transparentaba la solapa, las cifras salen hacia arriba (fotogramas 118-127) en vez de volver al sobre, el código nace dentro del destello (128), sin salpicón gris ni aros. También: el panel del código se dibuja por encima de todo (unas chispas del bastón lo cruzaban en 309-312) y el Rey Mono baja para que la placa no le tape la corona. **Esta versión pasa a final** (`v3-cierre-6735-7078.mp4`, todos los fotogramas, 810 px y 8 muestras), detrás de la 5.ª prueba de los juegos.
 - Juegos, 5.ª prueba (última vuelta): 17 de oro A 7,9 / G 8,2; fichas 7,7 / 8,0; ruleta 7,6 / 8,3; gradería 6,4 / 7,1; conjunto 7,4 / 7,9. Arreglados después sus seis puntos, vistos en 25 fotogramas sueltos: ninguna gota delante de AGUA; pila y ruleta se hunden despacio, con ondas; la cámara avanza en arco hacia la gradería y los juegos saltan por turno; la peana de las cartas se queda en su balda (`v2/arte/resto/uno-cartas.webp` y `uno-peana.webp`, recortadas de la portada real); fichas de la pila en dos profundidades. **Pasa a final** (`v3-juegos-4034-4146.mp4`, 281 fotogramas), detrás del cierre.
