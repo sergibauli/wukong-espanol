@@ -123,6 +123,14 @@ export async function adelantar(colores, puede, sigue) {
   while (falta.length && sigue()) { if (puede()) await preparar(falta.shift()).catch(() => {}); await new Promise((ok) => setTimeout(ok, 30)); }
 }
 
+/** De un dibujo a otro sin corte (`<quien>-pasos.bin`, lo hace scripts/viaje-movimiento/pasos.py): para cada pareja, cuánto se mueve cada punto de la malla hasta su sitio en el otro dibujo.
+ *  Devuelve { "a1>a2": { ida, vuelta, error } } o null si no llega: entonces se cambia de dibujo como antes, con corte. */
+const puentes = new Map();
+const pasosDe = (quien) => { if (!puentes.has(quien)) puentes.set(quien, fetch(arte(`./juegos/viaje/personajes/${quien}-pasos.bin`)).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => { const n = new DataView(b).getUint32(0, true), l = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), L = (N + 1) ** 2 * 2, o = {}; l.forEach(([de, a, error], i) => { const d = new Int16Array(b, 4 + n + i * L * 4, L), v = new Int16Array(b, 4 + n + (i * 2 + 1) * L * 2, L); o[`${de}>${a}`] = { ida: d, vuelta: v, error }; o[`${a}>${de}`] = { ida: v, vuelta: d, error }; }); return o; }).catch(() => { puentes.delete(quien); return null; })); return puentes.get(quien); };
+/** Lo que tarda cada cambio, en segundos: lo bastante para que se vea el movimiento y menos de lo que el guion deja hasta el siguiente. */
+const DURA = { "a1>a2": 0.2, "a2>a3": 0.3, "a3>a4": 0.38, "a4>a5": 0.42, "a5>a6": 0.15, "a6>a7": 0.13, "a7>a8": 0.22, "a8>a1": 0.34, "a6>a1": 0.34, "a1>cubre": 0.24, "cubre>a1": 0.34, "v1>v2": 0.12, "v2>v3": 0.15, "v3>v2": 0.11, "v3>v4": 0.16, "v4>v5": 0.28, "v5>a1": 0.36, "golpe>a1": 0.34, "golpe>triste": 0.3, "a1>triunfo": 0.15, "triunfo>a1": 0.17, "a8>triunfo": 0.15, "triunfo>a8": 0.18 };
+const DURA_SEIS = { "a3>a4": 0.32, "a4>a5": 0.1, "a5>a6": 0.13 }; // los de seis dibujos empujan la bola en dos golpes muy seguidos
+
 export const vacia = (l) => { l.width = l.height = 0; };
 function estudiar(n, img) {
   const d = DIBUJOS[n], [ox, oy, w, h] = deHoja(n) ? (deVuelo(n) ? VUELOS : HOJAS)[n.split("-")[0]][n.slice(-1) - 1] : [0, 0, img.naturalWidth, img.naturalHeight], m = Math.round(Math.max(w, h) * MARGEN), W = w + 2 * m, A = h + 2 * m, u = d.u;
@@ -173,10 +181,10 @@ function estudiar(n, img) {
 
 /* ───────── Sombreadores ───────── */
 const VERT = `#version 300 es
-precision highp float; layout(location=0) in vec2 aP; layout(location=1) in vec2 aU; layout(location=2) in vec4 aA; layout(location=3) in vec4 aB; layout(location=4) in vec4 aC;
-uniform vec3 uH[${H * 2}]; uniform vec4 uV; uniform vec3 uOnda; out vec2 vU, vP;
+precision highp float; layout(location=0) in vec2 aP; layout(location=1) in vec2 aU; layout(location=2) in vec4 aA; layout(location=3) in vec4 aB; layout(location=4) in vec4 aC; layout(location=5) in vec2 aD;
+uniform vec3 uH[${H * 2}]; uniform vec4 uV; uniform vec3 uOnda; uniform float uMueve; out vec2 vU, vP;
 void main() {
-  vec3 p = vec3(aP, 1.); vec2 r = vec2(0.); float t = 0.;
+  vec3 p = vec3(aP + aD * uMueve, 1.); vec2 r = vec2(0.); float t = 0.;
   for (int i = 0; i < ${H}; i++) { float w = i < 4 ? aA[i] : i < 8 ? aB[i - 4] : aC[i - 8]; if (w < .003) continue; r += w * vec2(dot(uH[i * 2], p), dot(uH[i * 2 + 1], p)); t += w; }
   r /= t; float l = aB.w + dot(aC, vec4(1.)); l *= l;
   r += uOnda.x * l * vec2(.5, 1.) * sin(uOnda.y - aP.x * 13. + aP.y * uOnda.z);
@@ -184,7 +192,7 @@ void main() {
 }`;
 const FRAG = `#version 300 es
 precision highp float; in vec2 vU, vP; out vec4 sale;
-uniform sampler2D uT, uN; uniform vec4 uOjo[2], uBoca; uniform float uCierra, uAbre, uFulgor, uFlash, uGris, uTinte; uniform vec2 uMira, uPx, uBarre; uniform vec3 uAura, uOtro, uTono, uPenumbra, uFoco, uLuz;
+uniform sampler2D uT, uN; uniform vec4 uOjo[2], uBoca; uniform float uVe, uCierra, uAbre, uFulgor, uFlash, uGris, uTinte; uniform vec2 uMira, uPx, uBarre; uniform vec3 uAura, uOtro, uTono, uPenumbra, uFoco, uLuz;
 void main() {
   vec2 u = vU, dx = dFdx(vU), dy = dFdy(vU); float raya = 0., tapa = 0.; vec4 piel = vec4(0.);
   // Párpado: baja desde arriba con el color de la piel que rodea al ojo, y su pestaña en el filo
@@ -223,7 +231,7 @@ void main() {
   r = mix(r, r * vec3(.2, .13, .13), raya); r = min(r, vec3(a));
   // Resplandor alrededor
   float h = textureLod(uT, vU, 4.).a * .55 + textureLod(uT, vU, 5.2).a * .45; h = h * h * (1. - a) * (.5 + .35 * uFulgor) * viva;
-  sale = vec4(r + uAura * h, a + h * .35);
+  sale = vec4(r + uAura * h, a + h * .35) * uVe;
 }`;
 // Sombra y polvo: manchas blandas
 const VERT2 = `#version 300 es
@@ -390,11 +398,15 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   const fotos = [];
   const deLuz = (cual, pon) => bola(quien, cual).then((c) => { if (muerto || gl.isContextLost()) return; fotos[cual ? 1 : 0] = c; const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); pon(t); }).catch(() => {});
   let tb = null, tk = null; deLuz(undefined, (t) => { tb = t; }); if (OCHO(quien)) deLuz(9, (t) => { tk = t; });
+  pasosDe(quien).then((p) => { if (!muerto) puente = p; });
+  const moviles = new Map(), movil = (f, clave, datos) => { // el desplazamiento de cada punto, en la tarjeta; se sube la primera vez que hace falta
+    let b = moviles.get(clave); gl.bindVertexArray(f.vao); if (!b) { moviles.set(clave, (b = gl.createBuffer())); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, datos, gl.STATIC_DRAW); } else gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 2, gl.SHORT, false, 0, 0); gl.bindVertexArray(null); };
   const listo = (async () => { for (const n of cola) { try { const f = await preparar(n); if (muerto || gl.isContextLost()) return; listos[n.split("-")[1]] = subir(f); } catch { /* se queda con el que haya */ } await new Promise((r) => setTimeout(r)); } })();
 
   const q = {}, val = { ...CERO }, vel = {}, ap = APENDICES.map(() => ({ an: 0, v: 0, px: null, py: 0, vx: 0, vy: 0 })), huesos = new Float32Array(H * 6), mat = Array.from({ length: H }, () => [1, 0, 0, 1, 0, 0]), motas = [];
   const pie = [0, 1].map(() => ({ en: 0, desde: 0, t: 1, off: 0, alza: 0 }));
-  let act = null, sal = null, mez = 1, ritmo = 0.17, guion = "llega", reloj = azar() * 20, guiño = 1.4 + azar() * 2, mira = [0, 0], cambia = 1, U = 200, D = 1, pw = 1, ph = 1, mundo = 0, antes = null, veloz = 0, ruido = 0, tiro = null, ultima = null, orilla = 0, cajaAntes = 0, surf = 0;
+  let puente = null, cruza = null, act = null, sal = null, mez = 1, ritmo = 0.17, guion = "llega", reloj = azar() * 20, guiño = 1.4 + azar() * 2, mira = [0, 0], cambia = 1, U = 200, D = 1, pw = 1, ph = 1, mundo = 0, antes = null, veloz = 0, ruido = 0, tiro = null, ultima = null, orilla = 0, cajaAntes = 0, surf = 0;
   const m = {
     t: 0, tl: null, pose: "lanza", ocho: OCHO(quien), mono: quien === "mono", abajo: !!lado, borde: 1, ancho: 9, techo: 9, get hueco() { return clava(m.borde - orilla - (listos.triste?.tras ?? 0.5) * 1.07 - 0.07, -0.3, 0.34); }, caido: false, xCaido: 0, hunde: quien === "luz" || OCHO(quien) ? 0.08 : 1, rie: !!DIBUJOS[`${quien}-rie`], enAire: quien === "yumimi" || quien === "mono", brazos: quien === "yumimi", // celebra con los brazos abiertos de su dibujo nuevo
      listo, listos,
@@ -405,7 +417,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     dispara(t, en) { if (guion === "tira") { if (t >= en) m.suelta = true; return; } if (t >= en && t - m.dt < en && ultima) { tiro = { t: 0, x: ultima[0], y: ultima[1], r: ultima[2], g: val.giro, mudo: guion === "ataca" && !!m.alSoltar?.({ x: ultima[0], y: ultima[1], r: ultima[2], foto: fotos[1] || fotos[0], cola: fotos[1] && COMETA[quien] }) }; m.polvo(4, 0.7); } }, // en el choque, el vuelo lo pinta Ataque.jsx, que llega hasta el rival
     reguero() { ruido += m.dt; if (ruido > 0.035) { ruido = 0; motas.push({ x: val.x - 0.05 + azar() * 0.12, y: 0.015, vx: -0.3 - azar() * 0.4, vy: 0.15 + azar() * 0.25, r: 0.035 + azar() * 0.05, t: 0, d: 0.5 + azar() * 0.25 }); } },
     /** `estado` nuevo (o la misma tanda de golpe otra vez). */
-    pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; m.quiere = GUIONES[estado] ? estado : "normal"; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko"; m.xCaido = val.x; } m.trae = act?.nombre; guion = e; m.t = 0; m.tl = null; if ((e === "herido" || e === "electro" || e === "ko") && (listos.v1 || listos.golpe)) { const c = listos.v1 ? "v1" : "golpe"; act = { nombre: c, f: listos[c] }; sal = null; mez = 1; } }, // el dolor sale en el mismo fotograma del contacto
+    pon(estado, pose, clave) { const id = `${estado}|${pose}|${clave}`; if (id === m.id) return; const primera = m.id == null; m.id = id; m.pose = pose; m.quiere = GUIONES[estado] ? estado : "normal"; if (primera) return; const e = estado === "normal" && guion === "llega" && m.t < 0.8 ? "llega" : GUIONES[estado] ? estado : "normal"; if (e === "llega") return; if (e === "pierde") { m.caido = guion === "ko"; m.xCaido = val.x; } m.trae = act?.nombre; guion = e; m.t = 0; m.tl = null; if ((e === "herido" || e === "electro" || e === "ko") && (listos.v1 || listos.golpe)) { const c = listos.v1 ? "v1" : "golpe"; act = { nombre: c, f: listos[c] }; sal = cruza = null; mez = 1; } }, // el dolor sale en el mismo fotograma del contacto
     /** Suelta el dado. */
     lanza() { if (guion === "tira" && m.tl == null) { m.tl = m.t; m.suelta = false; } },
     /** El hueco entre las manos mientras tira: x, y y radio, en cuerpos. */
@@ -422,13 +434,17 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
       if ((cambia -= dt) < 0) { cambia = 0.7 + azar() * 2; mira = azar() < 0.62 ? [-0.1, 0] : [azar() * 0.3 - 0.17, azar() * 0.2 - 0.1]; } q.mx = mira[0]; q.my = mira[1];
       if ((guiño -= dt) < -0.15) guiño = azar() < 0.2 ? 0.12 : 1.5 + azar() * 3; if (guiño < 0 && !/ataca|cubre|encaja|remata/.test(guion)) q.ojo = 1;
       let toca = GUIONES[guion](t, q, m) || act?.nombre; if (!listos[toca] && toca !== act?.nombre) toca = "a1"; if (guion === "llega" && t > 0.85) { guion = m.quiere || "normal"; m.t = 0; }
-      // 2 · Qué dibujo. El viejo se lanza hacia la postura del nuevo y, a medio camino, en el fotograma más rápido y barrido, se corta: el nuevo nace ahí mismo y termina el gesto. Nunca se ven dos
-      const nuevo = listos[toca]; if (!act) { act = { nombre: nuevo ? toca : Object.keys(listos).find((k) => listos[k] === hay), f: nuevo || hay }; } else if (nuevo && toca !== act.nombre && mez > 0.93) { sal = act; act = { nombre: toca, f: nuevo }; mez = 0; ritmo = /^v/.test(toca) ? 0.075 : nuevo.d.aire || sal.f.d.aire || guion === "herido" || guion === "ko" || (nuevo.d.bola && sal.f.d.bola) ? 0.11 : 0.17; }
-      if (mez < 1) mez = Math.min(1, mez + dt / ritmo); else sal = null;
+      // 2 · Qué dibujo. Uno se convierte en el otro punto a punto (pasosDe): es movimiento de verdad, no un cambio de foto. Sin esos datos, el viejo se lanza hacia la postura del nuevo y se corta a medio camino
+      const nuevo = listos[toca]; if (!act) { act = { nombre: nuevo ? toca : Object.keys(listos).find((k) => listos[k] === hay), f: nuevo || hay }; } else if (nuevo && toca !== act.nombre && (!sal || mez > 0.93)) {
+        sal = act; act = { nombre: toca, f: nuevo }; mez = 0; const par = `${sal.nombre}>${toca}`, x = puente?.[par]; cruza = x || null;
+        ritmo = /^v/.test(toca) ? 0.075 : nuevo.d.aire || sal.f.d.aire || guion === "herido" || guion === "ko" || (nuevo.d.bola && sal.f.d.bola) ? 0.11 : 0.17;
+        if (x) { ritmo = (!m.ocho && DURA_SEIS[par]) || DURA[par] || 0.22; if (guion === "tira" && m.tl != null) ritmo = Math.min(ritmo, 0.15); movil(sal.f, par, x.ida); movil(act.f, `${par}<`, x.vuelta); }
+      }
+      if (mez < 1) mez = Math.min(1, mez + dt / ritmo); else sal = cruza = null;
       // 3 · Muelles
       const n = Math.max(1, Math.ceil(dt / 0.009)), h = dt / n; for (const k in CERO) { const s = MUELLES[k]; if (!s) { val[k] = q[k]; continue; } const w = TAU * s[0]; let v = vel[k] || 0, x = val[k]; for (let i = 0; i < n; i++) { v += (w * w * (q[k] - x) - 2 * s[1] * w * v) * h; x += v * h; } val[k] = x; vel[k] = v; }
       const P1 = { ...val }; if (P1.tiembla) { P1.hx += P1.tiembla * 0.0035 * Math.sin(R * 97); P1.to += P1.tiembla * 0.007 * Math.sin(R * 83 + 1); P1.ce += P1.tiembla * 0.007 * Math.sin(R * 71 + 2); P1.aa += P1.tiembla * 0.02 * Math.sin(R * 89); }
-      if (sal && !/ataca|cubre|encaja|remata/.test(guion) && !(sal.f.d.bola && act.f.d.bola)) P1.ojo = Math.max(P1.ojo, suave(2.1 - Math.abs(mez - 0.48) * 4.2)); P1.ojo = clava(P1.ojo); P1.abre = clava(P1.abre, -0.3, 0.9); P1.sq = clava(P1.sq, -0.12, 0.165);
+      if (sal && !cruza && !/ataca|cubre|encaja|remata/.test(guion) && !(sal.f.d.bola && act.f.d.bola)) P1.ojo = Math.max(P1.ojo, suave(2.1 - Math.abs(mez - 0.48) * 4.2)); P1.ojo = clava(P1.ojo); P1.abre = clava(P1.abre, -0.3, 0.9); P1.sq = clava(P1.sq, -0.12, 0.165);
       // 4 · Pies clavados en su roca: si el cuerpo se desplaza sobre ella, da pasos; si es la roca la que se mueve, se inclina para no caerse
       const gir = lado ? 1 : -1; mundo = val.x; const caja = sitio * gir; if (antes == null) { antes = mundo; cajaAntes = caja; } let vc = dt ? (caja - cajaAntes) / dt : 0; cajaAntes = caja; if (Math.abs(vc) > 7) vc = 0; surf += (vc - surf) * Math.min(1, dt * 7); P1.to += clava(surf * 0.09, -0.16, 0.16); P1.hy -= Math.min(0.03, Math.abs(surf) * 0.02); P1.ce -= clava(surf * 0.04, -0.08, 0.08); P1.viento += clava(-surf * 0.25, -0.6, 0.6); const vm = dt ? (mundo - antes) / dt : 0; antes = mundo; veloz += (vm - veloz) * Math.min(1, dt * 14); const aire = val.y > 0.012 || Math.abs(val.giro) > 0.05, suelto = aire || val.derrapa || Math.abs(vm) > 6;
       pie.forEach((p, i) => { const otro = pie[1 - i]; if (suelto) { p.en = mundo; p.t = 1; p.off *= Math.exp(-dt * 20); p.alza *= Math.exp(-dt * 20); return; } if (p.t < 1) { p.t = Math.min(1, p.t + dt / 0.13); const meta = clava(veloz * 0.05, -0.07, 0.07), o = p.desde + (meta - p.desde) * suave(p.t); p.off = o; p.en = mundo + o; p.alza = Math.sin(Math.PI * p.t) * 0.045; } else { p.off = p.en - mundo; p.alza = 0; if (Math.abs(p.off) > 0.06 && otro.t >= 1 && Math.abs(p.off) >= Math.abs(otro.off) - 0.001) { p.t = 0; p.desde = p.off; } p.off = clava(p.off, -0.16, 0.16); } });
@@ -438,13 +454,16 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
       // 5 · Pinta
       gl.viewport(0, 0, pw, ph); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       const vx = (2 * U * D) / pw, vy = (2 * U * D) / ph, C = LIENZO[lado], y0 = -1 + (2 * C.suelo * U * D) / ph, vista = [gir * vx, vy, -1 + ((lado ? C.delante : C.detras) * 2 * U * D) / pw + gir * vx * orilla, y0];
-      sombra(vista, P1);
-      if (sal && mez < 0.5) figura(sal.f, P1, vista, act.f, mez, dt); else figura(act.f, P1, vista, sal?.f, sal ? 1 - mez : 0, dt);
+      if (sal && cruza) { // los dos dibujos, deformados a la misma postura intermedia, se funden en un instante: más corto cuanto peor casan
+        const e = ritmo < 0.16 ? mez : (mez + suave(mez)) / 2, an = clava(0.24 - (cruza.error - 0.1) * 1.05, 0.05, 0.24), s = suave((e - 0.5 + an) / (2 * an)), jm = entremedias(sal.f.j, act.f.j, e), [A, B] = [sal.f, act.f]; let pone = dt;
+        gl.blendFunc(gl.ONE, gl.ONE); if (s < 1) { figura(A, P1, vista, B, 0, pone, { j: jm, e, mueve: e, ve: 1 - s }); pone = 0; } if (s > 0) figura(B, P1, vista, A, 0, pone, { j: jm, e: 1 - e, mueve: 1 - e, ve: s });
+        gl.blendFunc(gl.ONE_MINUS_DST_ALPHA, gl.ONE); sombra(vista, P1, jm); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      } else if (sombra(vista, P1), sal && mez < 0.5) figura(sal.f, P1, vista, act.f, mez, dt); else figura(act.f, P1, vista, sal?.f, sal ? 1 - mez : 0, dt);
       energia(vista, P1, dt); polvareda(vista, dt); return true;
     },
     /** Cuánto mide de ancho por cada alto el dibujo de frente (para colocarlo). */
     get aspecto() { return ({ yumimi: 1.076, mono: 0.72, luz: 0.7, nube: 0.79, hoja: 0.92 })[quien]; },
-    soltar() { muerto = true; for (const f of Object.values(listos)) f.soltar(); gl.deleteBuffer(bCuadro); gl.deleteVertexArray(cuadro); for (const o of sombras) gl.deleteShader(o); gl.deleteProgram(P.p); gl.deleteProgram(S.p); gl.deleteProgram(E.p); gl.deleteProgram(K.p); if (tb) gl.deleteTexture(tb); if (tk) gl.deleteTexture(tk); gl.getExtension("WEBGL_lose_context")?.loseContext(); },
+    soltar() { muerto = true; for (const f of Object.values(listos)) f.soltar(); for (const b of moviles.values()) gl.deleteBuffer(b); gl.deleteBuffer(bCuadro); gl.deleteVertexArray(cuadro); for (const o of sombras) gl.deleteShader(o); gl.deleteProgram(P.p); gl.deleteProgram(S.p); gl.deleteProgram(E.p); gl.deleteProgram(K.p); if (tb) gl.deleteTexture(tb); if (tk) gl.deleteTexture(tk); gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };
 
   // Matrices 2×3 [a, b, c, d, x, y]: x' = a·x + c·y + x…
@@ -453,12 +472,16 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   const lleva = (r, p) => [r[0] * p[0] + r[2] * p[1] + r[4], r[1] * p[0] + r[3] * p[1] + r[5]], raiz = [1, 0, 0, 1, 0, 0], vuelta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const brazo = (l) => [Math.atan2(l[2][1] - l[0][1], l[2][0] - l[0][0]), Math.hypot(l[2][0] - l[0][0], l[2][1] - l[0][1])];
 
+  /** Articulaciones a medio camino entre dos dibujos. Lo que falta en uno se toma del otro; el bastón apoyado y la bola son de cada cual. */
+  const entremedias = (a, b, e) => { const punto = (p, q) => p.map((v, i) => v + (q[i] - v) * e), o = {}; for (const c in a) { const p = a[c], q = b[c]; if (c === "bola") continue; o[c] = !p || !q ? p || q : Array.isArray(p[0]) ? p.slice(0, Math.min(p.length, q.length)).map((v, i) => punto(v, q[i])) : punto(p, q); }
+    const de = (f) => ({ ...o, bola: f.j.bola, ...(f.d.planta ? { b: f.j.b } : null) }); de.pies = o.pies; return de; };
+
   /** Coloca el esqueleto del dibujo `f` y lo pinta. Con `o` (el otro dibujo de un cambio) se estira un tanto `e` hacia su postura. */
-  function figura(f, p, vista, o, e, dt) {
-    e = suave(e); const { j, d } = f, k = o && o.j, dif = (a, b) => [(b[0] - a[0]) * e, (b[1] - a[1]) * e];
+  function figura(f, p, vista, o, e, dt, paso) { // `paso`: la malla ya va a medio camino del otro dibujo, con el esqueleto intermedio
+    e = suave(e); const { d } = f, j = paso ? paso.j(f) : f.j, k = !paso && o && o.j, dif = (a, b) => [(b[0] - a[0]) * e, (b[1] - a[1]) * e];
     // Raíz: aplasta contra el suelo, gira apoyándose y se desplaza
     const sy = 1 - p.sq, sx = 1 + p.sq * 0.62, g = p.giro; let ry = p.y, rx = p.x;
-    if (g) { const c = Math.cos(g), s = Math.sin(g); let baja = 9; for (const [a, b] of f.contorno) baja = Math.min(baja, a * s + b * c); ry -= Math.min(0, baja) - 0.012 * Math.min(1, Math.abs(g)); rx -= -Math.sin(g) * 0.48; raiz[0] = c * sx; raiz[1] = s * sx; raiz[2] = -s * sy; raiz[3] = c * sy; } else { raiz[0] = sx; raiz[1] = 0; raiz[2] = 0; raiz[3] = sy; } raiz[4] = rx; raiz[5] = ry;
+    if (g) { const c = Math.cos(g), s = Math.sin(g); let baja = 9; for (const [a, b] of f.contorno) baja = Math.min(baja, a * s + b * c); if (paso) { let otra = 9; for (const [a, b] of o.contorno) otra = Math.min(otra, a * s + b * c); baja += (otra - baja) * paso.e; } ry -= Math.min(0, baja) - 0.012 * Math.min(1, Math.abs(g)); rx -= -Math.sin(g) * 0.48; raiz[0] = c * sx; raiz[1] = s * sx; raiz[2] = -s * sy; raiz[3] = c * sy; } else { raiz[0] = sx; raiz[1] = 0; raiz[2] = 0; raiz[3] = sy; } raiz[4] = rx; raiz[5] = ry;
     const [ch, cv] = k ? dif(j.cadera, k.cadera) : [0, 0];
     j.pies.forEach((q0, i) => { const [a, b] = k ? dif(q0, k.pies[i]) : [0, 0]; const punta = i === 0 && !f.d.aire ? p.punta : 0; giraEn(mat[i], raiz, [q0[0] + 0.05, q0[1]], -punta * 0.22 - pie[i].alza * 2, a + pie[i].off, b + pie[i].alza); });
     giraEn(mat[CADERA], raiz, j.cadera, p.to * 0.3, ch + p.hx, cv + p.hy);
@@ -488,7 +511,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
     });
     for (let i = 0; i < H; i++) { const r = mat[i]; huesos.set([r[0], r[2], r[4], r[1], r[3], r[5]], i * 6); }
     const u = P.u, aura = AURA[lado], llama = 1 + 0.13 * Math.sin(reloj * 11.3) * Math.sin(reloj * 7.1 + 1) + 0.07 * Math.sin(reloj * 23);
-    gl.useProgram(P.p); gl.bindVertexArray(f.vao); gl.uniform3fv(u.uH, huesos); gl.uniform4fv(u.uV, vista); gl.uniform3f(u.uOnda, 0.007 + 0.011 * p.viento, reloj * (4 + 9 * Math.min(1, p.viento)), 9);
+    gl.useProgram(P.p); gl.bindVertexArray(f.vao); gl.uniform3fv(u.uH, huesos); gl.uniform4fv(u.uV, vista); gl.uniform1f(u.uMueve, paso ? paso.mueve / 1e4 : 0); gl.uniform1f(u.uVe, paso ? paso.ve : 1); gl.uniform3f(u.uOnda, 0.007 + 0.011 * p.viento, reloj * (4 + 9 * Math.min(1, p.viento)), 9);
     gl.uniform4fv(u.uOjo, [...(f.ojos[0] || [0, 0, 0, 0]), ...(f.ojos[1] || [0, 0, 0, 0])]); gl.uniform4fv(u.uBoca, f.boca || [0, 0, 0, 0]); gl.uniform1f(u.uAbre, p.abre); gl.uniform1f(u.uCierra, p.ojo); gl.uniform2f(u.uMira, p.mx, p.my); gl.uniform2f(u.uPx, 1 / f.W, 1 / f.A);
     gl.uniform3f(u.uAura, aura[0] * llama, aura[1] * llama, aura[2] * llama); gl.uniform3fv(u.uOtro, AURA[1 - lado]); gl.uniform1f(u.uFulgor, Math.max(0, p.fulgor) * llama * (quien === "yumimi" ? 0.65 : 1)); gl.uniform1f(u.uFlash, clava(p.flash)); gl.uniform1f(u.uGris, clava(p.gris)); gl.uniform1f(u.uTinte, clava(p.tinte)); gl.uniform3fv(u.uTono, d.tono || [1, 1, 1]); gl.uniform3fv(u.uPenumbra, lado ? [0.27, 0.36, 0.66] : [0.6, 0.4, 0.4]);
     { // cuánto y hacia dónde barre el gesto en el instante del corte
@@ -502,8 +525,8 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   }
   const mancha = (vista, x, y, a, b, c) => { gl.uniform4fv(S.u.uV, vista); gl.uniform4f(S.u.uM, x, y, a, b); gl.uniform4fv(S.u.uC, c); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   /** Sombra de contacto: una mancha amplia y otra bajo cada pie; en el aire se encoge y se aclara. */
-  function sombra(vista, p) {
-    gl.useProgram(S.p); gl.bindVertexArray(cuadro); const { j } = act.f, alto = clava(p.y / 0.4), k = 1 - 0.5 * alto, tumba = suave(Math.abs(p.giro) / 1.2), an = clava((j.pies[1][0] - j.pies[0][0]) / 2 + 0.2, 0.24, 0.42);
+  function sombra(vista, p, medio) {
+    gl.useProgram(S.p); gl.bindVertexArray(cuadro); const j = medio || act.f.j, alto = clava(p.y / 0.4), k = 1 - 0.5 * alto, tumba = suave(Math.abs(p.giro) / 1.2), an = clava((j.pies[1][0] - j.pies[0][0]) / 2 + 0.2, 0.24, 0.42);
     mancha(vista, p.x + p.hx * 0.6, 0.004, (an + 0.2 * tumba) * k * (1 + p.sq * 0.5), 0.062 * k, [0, 0, 0, 0.5 * (1 - 0.6 * alto)]);
     if (tumba < 0.5) j.pies.forEach((q0, i) => mancha(vista, p.x + (q0[0] + pie[i].off) * (1 - 0.3 * alto), 0.004, 0.15 * k, 0.034, [0, 0, 0, 0.85 * (1 - clava(alto * 3)) * (1 - tumba * 2) * (1 - clava(pie[i].alza * 12))]));
   }

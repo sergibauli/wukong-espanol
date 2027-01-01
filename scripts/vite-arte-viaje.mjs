@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 
 const RAIZ = new URL('../public/juegos/viaje/', import.meta.url);
-export const huellas = () => Object.fromEntries(readdirSync(RAIZ, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => /\.(webp|png|jpg)$/.test(f)).sort()
+export const huellas = () => Object.fromEntries(readdirSync(RAIZ, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => /\.(webp|png|jpg|bin)$/.test(f)).sort()
   .map((f) => [f, createHash('md5').update(readFileSync(new URL(f, RAIZ))).digest('hex').slice(0, 8)]));
 
 export default function arteViaje() {

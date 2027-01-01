@@ -289,7 +289,7 @@ export class Montana {
   /** Qué dibujo toca ahora: lo que está haciendo manda sobre el ánimo. */
   accion(f) {
     const g = f.gesto?.tipo;
-    if (f.mira) return "espalda"; if (f.marcha > 0.4) return Math.sin(f.paso) > 0 ? "paso1" : "paso2";
+    if (f.mira) return "espalda"; if (f.marcha > 0.4 || (f.toma && f.hop <= 0.22)) return "anda"; // `toma`: coge impulso del último paso al salto, sin pararse de frente entre medias
     if (f.hunde || g === "triste" || g === "abatido") return "triste"; if (g === "baila") return "triunfo";
     return f.libre || g === "salta" || f.hop > 0.22 ? "salto" : f.postura || { feliz: "frente", serio: "piensa" }[f.pose] || f.pose; // si falta un dibujo, sale el de base
   }
@@ -325,9 +325,10 @@ export class Montana {
     for (let k = 0; k < camino.length; k++) {
       const de = f.s, a = camino[k];
       await this.mesa.paso(ms, (t) => {
-        f.s = de + (a - de) * (golpe ? t : suave(t)); f.hop = golpe ? Math.sin(Math.PI * t) * 0.2 : Math.abs(Math.sin(TAU * t)) * 0.1 + Math.sin(Math.PI * t) * 0.1; f.meta = golpe ? 0 : 1; f.paso = (k + t) * TAU;
-        const e = golpe ? 1 : 1 - 0.05 * Math.abs(Math.cos(TAU * t)) ** 6; f.figura.scale.set(2 - e, e, 1);
-        f.figura.rotation.z = golpe ? 0 : -0.07 + Math.sin(TAU * t) * 0.055; if (golpe) f.giro = t * TAU;
+        const sale = k === 0, para = k === camino.length - 1; // arranca en la primera losa, frena en la última y por el medio no se para
+        f.s = de + (a - de) * (golpe ? t : sale && para ? suave(t) : sale ? t * t * (2 - t) : para ? 1 - (1 - t) ** 2 * (1 + t) : t); f.hop = golpe ? Math.sin(Math.PI * t) * 0.2 : Math.sin(Math.PI * t) * 0.09; f.meta = golpe ? 0 : 1; f.paso = (k + t) * TAU;
+        const e = golpe ? 1 : 1 - 0.025 * Math.abs(Math.cos(TAU * t)) ** 6; f.figura.scale.set(2 - e, e, 1);
+        f.figura.rotation.z = golpe ? 0 : -0.05 + Math.sin(TAU * t) * 0.02; if (golpe) f.giro = t * TAU;
         this.recolocar();
       });
       f.figura.scale.setScalar(1); f.figura.rotation.z = 0; f.giro = 0; f.hop = 0; if (!golpe) fx.polvareda(this, a, 5, 0.42);
@@ -343,11 +344,11 @@ export class Montana {
   async llegar(i) {
     const f = this.fichas[i], s = f.s; let cae = false; this.recolocar();
     await this.mesa.paso(760, (t) => {
-      const v = lim((t - 0.12) / 0.5, 0, 1), k = lim((t - 0.62) / 0.38, 0, 1); f.hop = Math.sin(Math.PI * v) * 0.75;
+      const v = lim((t - 0.12) / 0.5, 0, 1), k = lim((t - 0.62) / 0.38, 0, 1); f.hop = Math.sin(Math.PI * v) * 0.75; f.toma = v < 0.5;
       if (v >= 1 && !cae) { cae = true; this.pisar(s, 1.5); this.onda(s, "#ffd35e", true); fx.polvareda(this, s, 9, 0.6); this.chispas(P(sitio(s).fi, sitio(s).r + 0.3, sitio(s).y + 0.2, new Vector3()), { n: 18, color: "#ffcf5a", fuerza: 1.6, sube: 1.8, vida: 0.8 }); }
-      const e = cae ? 1 - 0.2 * (1 - k) ** 2 * Math.cos(k * 9) : 1 + 0.06 * Math.sin(Math.PI * v); f.figura.scale.set(2 - e, e, 1);
+      const e = cae ? 1 - 0.2 * (1 - k) ** 2 * Math.cos(k * 9) : v ? 1 + 0.06 * Math.sin(Math.PI * v) : 1 - 0.11 * Math.sin((Math.PI * t) / 0.12); f.figura.scale.set(2 - e, e, 1);
     });
-    f.hop = 0; f.figura.scale.setScalar(1);
+    f.toma = false; f.hop = 0; f.figura.scale.setScalar(1);
   }
   /** Vuelo por el aire: rodea la montaña con un arco, da una voltereta y deja una cinta de luz (`arco`: arcoíris del puente). */
   async volar(i, destino, { ms = 2100, arco: iris } = {}) {
