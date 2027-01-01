@@ -190,9 +190,8 @@
 .vj-frente .vj-poder.es-carga { z-index: auto; height: 168%; bottom: -30%; } .vj-poder.es-carga canvas { opacity: .82; animation: vjRemolino 2.02s cubic-bezier(.5, .1, .8, .6) both; } .vj-poder.es-carga.es-hielo canvas { --gira: -1; } @keyframes vjRemolino { from { transform: rotate(0deg) scale(1.3); } 88% { transform: rotate(calc(var(--gira, 1) * 560deg)) scale(.86); } to { transform: rotate(calc(var(--gira, 1) * 680deg)) scale(.2); } }
 .vj-frente .vj-poder.es-onda { z-index: auto; height: 190%; bottom: -92%; opacity: .85; } .vj-frente .vj-poder.es-onda.es-grande.es-grande { height: 290% !important; bottom: -140% !important; }
 
-/* v84 · Las escenas de cine del duelo (Escena.jsx): el golpe que decide y la victoria */
-.vj-pelicula { position: fixed; inset: 0; z-index: 6; overflow: hidden; background: #05060f; pointer-events: none; animation: vjEscena .16s ease-out both; } @keyframes vjEscena { from { opacity: 0; } }
-.vj-pelicula canvas, .vj-pelicula > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; } .vj-pelicula > img { object-position: var(--x) 50%; transform-origin: var(--x) 45%; scale: var(--m, 1) 1; animation: vjEscenaFoto var(--dura) cubic-bezier(.2, .7, .4, 1) both; } @keyframes vjEscenaFoto { from { transform: scale(1.25); } to { transform: scale(1.04); } }
-.vj-pelicula::before, .vj-pelicula::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; height: 7%; background: #000; animation: vjBanda .3s cubic-bezier(.2, .9, .3, 1) both; } .vj-pelicula::before { top: 0; --y: -100%; } .vj-pelicula::after { bottom: 0; --y: 100%; } @keyframes vjBanda { from { transform: translateY(var(--y)); } }
-.vj-pelicula ~ .vj-caja { z-index: 7; } .vj-frente.es-cine .vj-placa { visibility: hidden; }
+.vj-sombras { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* v86 · las sombras y las copias de quien embiste (Ataque.jsx) */
+
 /* el ataque que decide, del color de su dragón */ .vj-frente.es-firma .vj-ataque, .vj-frente.es-firma :is(.vj-poder.es-fuego, .vj-poder.es-hielo):not(.es-derrumbe, .es-escudo) { filter: hue-rotate(var(--vj-gira-color)) saturate(1.25); }
+
+/* v86 · embiste: el letrero anuncia el golpe, se aparta para que se vea y vuelve cuando ha pasado */ .vj-frente.es-embiste.es-choque .vj-caja { animation: vjLetrero .34s cubic-bezier(.2, .9, .25, 1.25) both, vjSeAparta .22s 1s ease-in forwards; } .vj-frente.es-embiste.es-golpe .vj-caja { animation-delay: .75s; } @keyframes vjSeAparta { to { opacity: 0; transform: translateY(60%); } }

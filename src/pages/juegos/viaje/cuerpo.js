@@ -273,6 +273,14 @@ export const LIENZO = [{ delante: 1.95, detras: 1.05, alto: 2.05, suelo: 0.14 },
 /** Sentado y encogido en la roca, apenas ladeado: hombros que suben y bajan, cabeza que se vence y se rehace. `k`: cuánto. */
 const vencido = (q, t, k, baja = 1) => { const c = (t % 2.3) / 2.3, su = Math.sin(Math.min(1, c * 1.9) * Math.PI); q.hy -= k * 0.105 * baja; q.sq += k * (0.09 * baja - 0.018 * su); q.tl += k * (0.034 * su - 0.02); q.to -= k * (0.07 + 0.035 * su); q.ce += k * (0.15 - 0.09 * su + 0.02 * Math.sin(t * 0.8)); q.cy -= k * (0.02 - 0.012 * su); q.aa += k * 0.05 * su; q.ab -= k * 0.05 * su; q.ojo = Math.max(q.ojo, k * (0.5 + 0.2 * Math.sin(t * 0.9))); q.my += k * 0.12; q.mx *= 1 - k; q.gris = k * 0.42; };
 
+/** El ataque con el cuerpo (embestida.js lo lleva por la arena): reúne la energía, se la traga, se agacha y sale con los brazos por delante. Aquí, solo la postura. */
+const arranca = (t, q, m) => {
+  const c = suave(t / 1.3), late = Math.sin(t * TAU * (1.5 + 1.1 * c)) * (t < 1.36 ? 1 : 0), va = suave((t - 1.5) / 0.12);
+  q.hy -= pista(t, 0, 0, 0.14, 0.05, 0.4, 0.015, 1.2, 0.03, 1.44, 0.12, 1.54, 0) - 0.006 * late; q.hx += pista(t, 0, 0, 0.3, 0.03, 1.25, 0.06, 1.44, 0.1, 1.56, -0.08); q.sq += pista(t, 0, 0, 0.14, 0.09, 0.32, -0.03, 1.2, 0.03, 1.44, 0.16, 1.55, -0.12, 1.8, -0.05);
+  q.to += pista(t, 0, 0, 0.2, 0.05, 0.8, -0.03, 1.44, -0.16, 1.58, 0.2, 2.3, 0.16) + 0.014 * late; q.ce += pista(t, 0, 0, 1.2, 0.04, 1.44, 0.1, 1.58, -0.12); q.as += 0.16 * va; q.aa += 0.03 * late + 0.1 * va; q.ab += 0.03 * late - 0.08 * va; q.abre += pista(t, 0.6, 0, 1.4, 0.2, 1.6, 0.7); q.ojo = Math.max(q.ojo, pista(t, 0.6, 0, 1.2, 0.3, 1.5, 0)); q.tiembla = pista(t, 0.3, 0, 1.42, 1.3, 1.52, 0);
+  q.bola = pista(t, 0.05, 0, 0.3, 0.6, 0.7, 0.9, 1.2, 1, 1.42, 0); q.crece = 0.05 * late + 0.2 * c - pista(t, 1.2, 0, 1.42, 0.7); q.cometa = 0; q.viento += 0.35 + 0.7 * c + 0.9 * va; q.fulgor += 0.3 + 0.6 * c + 0.9 * pista(t, 1.2, 0, 1.45, 1, 2.3, 0.6); m.cae(t, 0.14, 0.3);
+  return m.ocho ? (t < 0.24 ? "a2" : t < 0.55 ? "a3" : t < 0.95 ? "a4" : t < 1.42 ? "a5" : t < 1.52 ? "a6" : "a7") : t < 0.24 ? "a2" : t < 0.6 ? "a3" : t < 1.46 ? "a4" : t < 1.58 ? "a5" : "a6";
+};
 /** El ataque de ocho dibujos. `k`: cuándo entra cada uno del 2 al 8 y cuándo vuelve a la guardia. Se agacha, reúne, la sostiene, la hincha, SALTA, la lanza en el aire y cae en cuclillas. */
 const vuela = (t, q, m, k) => {
   const [, k3, k4, k5, k6, k7, k8, fin] = k, lento = k5 - k4 > 0.3 ? 1 : 0, c = suave((t - k3) / (k6 - k3)), late = Math.sin(t * TAU * (1.5 + 1.1 * c)) * lento * (t < k6 ? 1 : 0), sube = k6 + 0.03, T = k8 + 0.05 - sube, H = m.abajo ? 0.27 : 0.33, tiro = k7 + 0.115;
@@ -315,6 +323,7 @@ const GUIONES = {
   },
   /** El choque: carga la bola, la sostiene mientras late y crece, y la suelta justo antes del golpe (CHOQUE, en Ataque.jsx, 2,3 s). */
   ataca(t, q, m) {
+    if (m.embiste) return arranca(t, q, m);
     if (m.ocho) return vuela(t, q, m, [0, 0.24, 0.6, 1.05, 1.6, 1.78, 2.08, 9]);
     const c = suave(t / 1.9), late = Math.sin(t * TAU * (1.5 + 1.1 * c)), al = suave((t - 0.6) / 0.25) * (t < 1.92 ? 1 : 0);
     q.hy -= pista(t, 0, 0, 0.18, 0.045, 0.4, 0.01, 0.75, 0.02, 1.86, 0.045, 1.98, -0.02, 2.3, 0.02) + 0.006 * al * late; q.hx += pista(t, 0, 0, 0.2, 0.03, 0.8, 0.035, 1.86, 0.075, 2, -0.09, 2.3, -0.06); q.to += pista(t, 0, 0, 0.2, 0.05, 0.8, -0.04, 1.86, -0.13, 2, 0.18, 2.3, 0.12) + 0.014 * al * late; q.ce += pista(t, 0, 0, 0.8, 0.02, 1.86, 0.08, 2.02, -0.1);
@@ -532,6 +541,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   const mancha = (vista, x, y, a, b, c) => { gl.uniform4fv(S.u.uV, vista); gl.uniform4f(S.u.uM, x, y, a, b); gl.uniform4fv(S.u.uC, c); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   /** Sombra de contacto: una mancha amplia y otra bajo cada pie; en el aire se encoge y se aclara. */
   function sombra(vista, p, medio) {
+    if (m.embiste && ((guion === "ataca" && m.t > 1.5) || (guion === "remata" && m.t < 0.66))) return; // cruza la arena: no hay suelo debajo
     gl.useProgram(S.p); gl.bindVertexArray(cuadro); const j = medio || act.f.j, alto = clava(p.y / 0.4), k = 1 - 0.5 * alto, tumba = suave(Math.abs(p.giro) / 1.2), an = clava((j.pies[1][0] - j.pies[0][0]) / 2 + 0.2, 0.24, 0.42);
     mancha(vista, p.x + p.hx * 0.6, 0.004, (an + 0.2 * tumba) * k * (1 + p.sq * 0.5), 0.062 * k, [0, 0, 0, 0.5 * (1 - 0.6 * alto)]);
     if (tumba < 0.5) j.pies.forEach((q0, i) => mancha(vista, p.x + (q0[0] + pie[i].off) * (1 - 0.3 * alto), 0.004, 0.15 * k, 0.034, [0, 0, 0, 0.85 * (1 - clava(alto * 3)) * (1 - tumba * 2) * (1 - clava(pie[i].alza * 12))]));

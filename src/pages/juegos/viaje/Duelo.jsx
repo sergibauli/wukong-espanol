@@ -5,7 +5,7 @@ import * as React from "react";
 import { lamina, ondaDe } from "./laminas.js";
 import "../../../styles/v67-viaje-duelo.css";
 import { HEROES, QUIEN, cara } from "./personajes.js";
-import { Escena, FIRMA, girado, traeEscena } from "./Escena.jsx";
+import { FIRMA, girado } from "./embestida.js";
 import { Ataque } from "./Ataque.jsx";
 import { hora, nace } from "./camara.js";
 import { Cuerpo } from "./Cuerpo.jsx";
@@ -77,7 +77,8 @@ function Roca({ k, vida, rota, marca }) {
   return <div className={`vj-duelo__risco${rota ? " es-rota" : ""}`}>{[1, 2, 3].map((v) => <img key={v} src={foto(v)} alt="" className={v === (rota ? 3 : n) ? "es-esta" : ""} />)}{rota && <img src={foto(3)} alt="" className="es-suelta" />}{marca && <i className={`vj-marca es-${marca}`} />}</div>;
 }
 /** La bola de Yumimi está dibujada naranja y la del Rey Mono azul, al revés que sus dragones: en el ataque que decide se les da la vuelta al color. */
-const BOLA_PROPIA = { jade: 180, oro: 180 };
+/** Lo que se gira el color de su bola, en grados: el Rey Mono la tiene dibujada azul y Yumimi, naranja. Va del color del lado y, en el golpe que decide (`firma`), del de su ataque. */
+const giroBola = (color, lado, firma) => ((color === "oro" && !lado) || (color === "jade" && (lado || firma)) ? 180 : 0);
 /** Uno de los dos rivales, en su esquina. */
 function Rival({ d, i }) {
   const ventana = useVentana();
@@ -89,7 +90,7 @@ function Rival({ d, i }) {
   const estado = sopla ? "soplado" : alzado ? (alzado > 1 ? "renace" : "pierde") : fin ? (mio ? "gana" : "pierde") : fase === "elige" ? "normal" : fase === "tira" ? (turno === i ? "tira" : "espera") : fase === "golpe" ? (mio ? (d.efecto?.quita === 0 && !d.efecto.para ? "normal" : "remata") : ileso ? (d.efecto?.para ? "encaja" : "normal") : d.ko ? "ko" : cae === "rayo" ? "electro" : "herido") : fase === "choque" ? (d.ataca === i ? "ataca" : "cubre") : "normal"; // lo que hace su cuerpo (cuerpo.js)
   return (
     <div className={`vj-duelo__lado es-${i ? "der" : "izq"}${d.efecto?.poder && !d.efecto.devuelve && (fase === "choque" || fase === "golpe") ? (cae ? " es-cielo" : " es-sobre") : ""}${fin ? (mio ? " es-gana" : " es-pierde") : fase === "tira" ? (turno === i ? " es-tira" : " es-espera") : herido ? ` es-herido${d.ko ? " es-ko" : ""}` : fase === "choque" && d.ataca === i ? " es-ataca" : fase === "vendaval" && turno === i ? " es-soplado" : ""}`} style={{ "--aura": LADO[i], ...pisa(ventana, i) }}>
-      <Roca k={i} vida={d.vida ? d.vida[i] : RONDAS} rota={!mio && ((fase === "golpe" && d.ko) || fin)} marca={herido && (bola ? "hielo" : "fuego")} />{fase === "golpe" && !mio && d.ko && <Poder key="cascotes" tipo="derrumbe" k={i} />}{loto && <Poder tipo="loto" k={i} capa="atras" />}{cae === "baston" && <Poder key="polvo" tipo="baston" k={i} capa="atras" />}{rayo && <Poder key="cielo" tipo={cae} k={i} capa="atras" />}{impacto && !d.ligera && !quieto() && <Poder key="onda" tipo="onda" k={bola} grande={d.ko} />}{impacto && <Poder key="tras" tipo={impacto} k={bola} capa="atras" grande={d.ko} />}{fase === "choque" && d.ataca === i && !d.ligera && !quieto() && <Poder key={`carga${d.tanda}`} tipo="carga" k={i} />}{renace && <Poder tipo="fenix" k={i} />}<Cuerpo color={j.color} pose={pose} estado={estado} lado={i} clave={d.tanda} gira={d.firma && estado === "ataca" ? BOLA_PROPIA[j.color] || 0 : 0} />
+      <Roca k={i} vida={d.vida ? d.vida[i] : RONDAS} rota={!mio && ((fase === "golpe" && d.ko) || fin)} marca={herido && (bola ? "hielo" : "fuego")} />{fase === "golpe" && !mio && d.ko && <Poder key="cascotes" tipo="derrumbe" k={i} />}{loto && <Poder tipo="loto" k={i} capa="atras" />}{cae === "baston" && <Poder key="polvo" tipo="baston" k={i} capa="atras" />}{rayo && <Poder key="cielo" tipo={cae} k={i} capa="atras" />}{impacto && !d.ligera && !quieto() && <Poder key="onda" tipo="onda" k={bola} grande={d.ko} />}{impacto && <Poder key="tras" tipo={impacto} k={bola} capa="atras" grande={d.ko} />}{fase === "choque" && d.ataca === i && !d.ligera && !quieto() && <Poder key={`carga${d.tanda}`} tipo="carga" k={i} />}{renace && <Poder tipo="fenix" k={i} />}<Cuerpo color={j.color} pose={pose} estado={estado} lado={i} clave={d.tanda} gira={estado === "ataca" ? giroBola(j.color, i, d.firma) : 0} embiste={!!d.embiste && d.ataca === i} />
       {d.efecto?.para && d.val[i] < d.val[1 - i] && (fase === "golpe" || (fase === "choque" && !quieto())) && <Poder key="escudo" tipo="escudo" k={i} />}{loto && <Poder tipo="loto" k={i} capa="delante" />}{impacto && <Poder key="ante" tipo={impacto} k={bola} capa="delante" grande={d.ko} />}{cae && <Poder key="cae" tipo={cae} k={i} capa={rayo ? "delante" : ""} />}{espejo && <Poder key="espejo" tipo="espejo" k={i} />}{sopla && <><Poder tipo="abanico" k={i} /><Poder key="polvo" tipo="polvo" k={i} /><i className="vj-mareo" aria-hidden="true"><b>★</b><b>★</b><b>★</b></i></>}
     </div>
   );
@@ -119,10 +120,9 @@ const NUMERO = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis"], CIFRA = "�
 const GOLPES = [[["Chispa", "火花"], ["Llamarada", "烈焰"], ["Tormenta de fuego", "火焰风暴"]], [["Escarcha", "寒霜"], ["Aliento helado", "冰息"], ["Ventisca", "暴风雪"]]], FURIA = ["¡Furia del dragón!", "神龙之怒！"];
 
 /** Lo que cuenta la caja de abajo en cada momento: [español, chino]. */
-function narra({ firma, fase, turno, val, a, b, ganador, ronda, vida, efecto, ataca }) {
+function narra({ firma, embiste, fase, turno, val, a, b, ganador, ronda, vida, efecto, ataca }) {
   const quien = turno ? b : a, tu = quien.nombre === "Tú", v = val[turno], g = ganador === b.id ? 1 : 0;
   if (fase === "entra") return ["Gana quien vence 3 rondas", "先赢三回合者胜"];
-  if (fase === "escena") return FIRMA[(ataca ? b : a).color];
   if (fase === "ronda") return vida[0] === 1 && vida[1] === 1 ? ["¡Ronda decisiva!", "决胜回合！"] : [`Ronda ${ronda}`, `第${CIFRA[ronda]}回合`];
   if (fase === "tira") return quien.cpu ? [`Tira ${quien.nombre}…`, "对手掷骰子……"] : tu ? ["¡Tira tu dado!", "掷你的骰子！"] : [`¡Tira, ${quien.nombre}!`, "轮到你掷！"];
   if (fase === "sale") return [`${tu ? "Sacas" : `${quien.nombre} saca`} un ${NUMERO[v]}`, `掷出${CIFRA[v]}点`];
@@ -135,6 +135,7 @@ function narra({ firma, fase, turno, val, a, b, ganador, ronda, vida, efecto, at
   if (fase === "golpe" && efecto?.cura) return ["¡Loto! +1 vida", "莲花绽放，恢复1命！"];
   if (fase === "golpe" && firma) return FIRMA[(g ? b : a).color];
   if (fase === "golpe") return val[g] > 5 ? FURIA : GOLPES[g][val[g] > 3 ? 2 : val[g] > 1 ? 1 : 0];
+  if (fase === "choque" && embiste) return FIRMA[(ataca ? b : a).color];
   return fase === "empate" ? ["¡Empate! Otra vez", "平局！再来一次"] : (ataca ? b : a).nombre === "Tú" ? ["¡Atacas tú!", "你来进攻！"] : [`¡Ataca ${(ataca ? b : a).nombre}!`, "对手进攻，快防守！"];
 }
 
@@ -149,21 +150,19 @@ export function DueloFrente({ d, alElegir }) {
   React.useEffect(() => { for (const id of enJuego.split(",")) if (PODERES[id]) for (const n of [PODERES[id].lamina, PODERES[id].frio?.lamina]) if (n) lamina(n).catch(() => {}); }, [enJuego]);
   const firma = ataque && d.firma ? [(d.ataca ?? k ? d.b : d.a).color, d.ataca ?? k] : null, alLimite = vida.includes(1), viento = enJuego.includes("abanico");
   React.useEffect(() => { for (const n of [...(alLimite ? [...PODERES.derrumbe.lamina, "remate-fuego", "remate-hielo"] : []), ...(viento ? ["polvo-aterriza"] : [])]) lamina(n).catch(() => {}); }, [alLimite, viento]);
-  const luchan = `${d.a.color},${d.b.color}`; React.useEffect(() => { if (!quieto()) for (const q of luchan.split(",")) { if (enJuego.includes("escudo")) traeEscena(q, "defensa"); if (alLimite || vida.includes(2)) for (const n of ["ataque", "golpe", "victoria"]) traeEscena(q, n); } }, [luchan, enJuego, vida.join()]);
   if (fase === "cartel") return <div className="vj-frente es-cartel"><Versus a={d.a} b={d.b} solo /></div>;
-  const elige = fase === "elige" && d.lista, texto = fase !== "fin" && !elige && !d.mudo && (!d.escena || fase === "escena") && narra(d), lema = fase === "fin" && (g.nombre === "Tú" ? ["¡Ganas el duelo!", "你赢了！前进3格"] : [`¡Gana ${g.nombre}!`, "赢了！前进3格"]);
+  const elige = fase === "elige" && d.lista, texto = fase !== "fin" && !elige && narra(d), lema = fase === "fin" && (g.nombre === "Tú" ? ["¡Ganas el duelo!", "你赢了！前进3格"] : [`¡Gana ${g.nombre}!`, "赢了！前进3格"]);
   return (
-    <div className={`vj-frente es-${fase}${elige ? " es-escoge" : ""}${ataque && d.luce === 2 && !quieto() ? " es-final" : ""}${firma && girado(...firma) ? " es-firma" : ""}${d.escena ? " es-cine" : ""}`} style={{ ...(d.rebota && { "--rebota": `${d.rebota}ms` }), ...(firma && { "--vj-gira-color": `${girado(...firma)}deg` }) }}>
+    <div className={`vj-frente es-${fase}${elige ? " es-escoge" : ""}${ataque && d.luce === 2 && !quieto() ? " es-final" : ""}${firma && girado(...firma) ? " es-firma" : ""}${ataque && d.embiste && !quieto() ? " es-embiste" : ""}`} style={{ ...(d.rebota && { "--rebota": `${d.rebota}ms` }), ...(firma && { "--vj-gira-color": `${girado(...firma)}deg` }) }}>
       <div className="vj-camara"><i className="vj-velo" />
-      {ataque && !quieto() && <Ataque key={`c${d.tanda}`} gira={firma ? (BOLA_PROPIA[firma[0]] || 0) - girado(...firma) : 0} val={val} luce={d.luce} ligera={d.ligera} quita={d.efecto?.quita ?? 1} devuelve={!!d.efecto?.devuelve} para={!!d.efecto?.para} rompe={d.efecto?.poder && !d.efecto.devuelve ? "cielo" : !!d.efecto && !d.efecto.devuelve && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} calla={!!d.efecto && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} />}
+      {ataque && !quieto() && <Ataque key={`c${d.tanda}`} embiste={d.embiste ? QUIEN[(d.ataca ?? k ? d.b : d.a).color] : null} gira={giroBola((d.ataca ?? k ? d.b : d.a).color, d.ataca ?? k, !!firma) - (firma ? girado(...firma) : 0)} val={val} luce={d.luce} ligera={d.ligera} quita={d.efecto?.quita ?? 1} devuelve={!!d.efecto?.devuelve} para={!!d.efecto?.para} rompe={d.efecto?.poder && !d.efecto.devuelve ? "cielo" : !!d.efecto && !d.efecto.devuelve && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} calla={!!d.efecto && (!!d.efecto.poder || (!d.efecto.quita && !d.efecto.para))} />}
       <Rival d={d} i={0} /><Rival d={d} i={1} /></div>
       {[d.a, d.b].map((j, i) => <Placa key={i} j={j} i={i} vida={vida[i]} gana={fase === "fin" && i === k} cae={fase === "golpe" && i !== k ? d.efecto?.quita ?? 1 : 0} cura={(fase === "golpe" && i === k && d.efecto?.cura) || (fase === "fenix" && i === turno)} orbe={fase !== "fin" && d.orbes?.[i]} />)}
       {(fase === "golpe" || fase === "empate") && <i className="vj-duelo__golpe" />}
       {[0, 1].map((i) => ((fase === "sale" && turno === i) || lucha) && <p key={`v${i}${d.tanda}`} className={`vj-cara-dado es-${i ? "der" : "izq"}`} aria-hidden="true">{PUNTOS[val[i]].map((n) => <i key={n} style={{ gridArea: `${1 + ((n / 3) | 0)} / ${1 + (n % 3)}` }} />)}</p>) /* sin WebGL no hay dado de verdad: se dibuja su cara. Con él, lo que ha salido se lee en el propio dado (montana.js) */}
       {elige && <Elige key={`e${d.tanda}${turno}`} lista={d.lista} k={turno} alElegir={alElegir} />}
-      {d.escena && <Escena key={d.escena[0]} tipo={d.escena[0]} color={(d.escena[1] ? d.b : d.a).color} lado={d.escena[1]} rival={(d.escena[1] ? d.a : d.b).color} ligera={d.ligera} />}
       {lema && <Letrero texto={lema} dibujo={lema[0] === "¡Ganas el duelo!" ? "ganas" : null} lado={k} grande premio={3} />}
-      {texto && <Letrero key={`${fase}${turno}${d.tanda}`} texto={texto} dibujo={fase === "choque" ? null : fase === "empate" ? "empate" : fase === "vendaval" ? "abanico" : fase === "fenix" ? "fenix" : fase === "golpe" && d.efecto?.devuelve ? "espejo" : fase === "golpe" && d.efecto?.para ? "escudo" : fase === "golpe" && d.efecto?.cura ? "loto" : fase === "golpe" && d.efecto?.poder ? (d.efecto.poder === "falla" ? null : d.efecto.poder) : fase === "golpe" && d.firma ? null : fase === "golpe" ? (val[k] === 6 ? (k ? null : "furia") : val[k] > 3 ? (k ? "ventisca" : "tormenta") : k ? "aliento" : "llamarada") : null} lado={fase === "golpe" ? (d.efecto?.para ? 1 - k : k) : fase === "choque" ? d.ataca : fase === "escena" ? d.ataca : turno ?? 0} premio={(fase === "fenix" && d.alza) || (fase === "golpe" && d.efecto?.cura) ? "vida" : undefined} grande={fase === "golpe" || fase === "vendaval" || fase === "fenix" || fase === "empate" || fase === "ronda" || fase === "escena"} />}
+      {texto && <Letrero key={`${fase}${turno}${d.tanda}`} texto={texto} dibujo={fase === "choque" ? null : fase === "empate" ? "empate" : fase === "vendaval" ? "abanico" : fase === "fenix" ? "fenix" : fase === "golpe" && d.efecto?.devuelve ? "espejo" : fase === "golpe" && d.efecto?.para ? "escudo" : fase === "golpe" && d.efecto?.cura ? "loto" : fase === "golpe" && d.efecto?.poder ? (d.efecto.poder === "falla" ? null : d.efecto.poder) : fase === "golpe" && d.firma ? null : fase === "golpe" ? (val[k] === 6 ? (k ? null : "furia") : val[k] > 3 ? (k ? "ventisca" : "tormenta") : k ? "aliento" : "llamarada") : null} lado={fase === "golpe" ? (d.efecto?.para ? 1 - k : k) : fase === "choque" ? d.ataca : turno ?? 0} premio={(fase === "fenix" && d.alza) || (fase === "golpe" && d.efecto?.cura) ? "vida" : undefined} grande={fase === "golpe" || fase === "vendaval" || fase === "fenix" || fase === "empate" || fase === "ronda" || fase === "escena"} />}
     </div>
   );
 }

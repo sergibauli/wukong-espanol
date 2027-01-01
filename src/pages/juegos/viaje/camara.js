@@ -14,9 +14,9 @@ export const nace = () => (tope < Infinity ? inicio : hora());
 const corre = (h, lista) => { base = h; desde = performance.now(); tramos = lista; };
 /** Vuelve al reloj de verdad (al empezar y al acabar un duelo). */
 export function libre() { corre(hora(), []); tope = Infinity; }
-/** Empieza el choque. `luce`: 0 las rondas de en medio, 1 el primer ataque, 2 el que decide. `choque`: su duración en coreografía. Devuelve { sale, da }: ms reales hasta que suelta la bola y hasta que da. */
-export function empezar(choque, luce) {
-  const h = (inicio = hora()), [carga, vuelo] = [[1.42, 1.1], [1, 0.85], [1, 0.55]][luce], a = SALE / carga, b = (choque - SALE) / vuelo; tope = Infinity; corre(h, [[a, carga, carga], [b, vuelo, vuelo]]); tope = fin = h + choque; // espera en el choque a que la partida diga «golpe»: imagen y sonido van juntos
+/** Empieza el choque. `luce`: 0 las rondas de en medio, 1 el primer ataque, 2 el que decide. `cuerpo`: cruza él mismo, y se le ha de ver. `choque`: su duración en coreografía. Devuelve { sale, da }: ms reales hasta que suelta la bola y hasta que da. */
+export function empezar(choque, luce, cuerpo = false) {
+  const h = (inicio = hora()), [carga, vuelo] = (cuerpo ? [[1.3, 0.72], [1, 0.7], [0.95, 0.5]] : [[1.42, 1.1], [1, 0.85], [1, 0.55]])[luce], a = SALE / carga, b = (choque - SALE) / vuelo; tope = Infinity; corre(h, [[a, carga, carga], [b, vuelo, vuelo]]); tope = fin = h + choque; // espera en el choque a que la partida diga «golpe»: imagen y sonido van juntos
   return { sale: a, da: a + b };
 }
 /** El golpe: un instante casi parado y vuelta rápida. Si se ha tocado para saltar, el choque se da por acabado. */
