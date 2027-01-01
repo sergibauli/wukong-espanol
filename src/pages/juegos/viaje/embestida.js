@@ -34,4 +34,4 @@ export const despedido = (w, al, ko, cabe = al) => {
 export const GOLPES = { mono: 4, yumimi: 2, luz: 3, nube: 1, hoja: 1 };
 export const ida = (quien, s, L, H) => IDA[quien](fre(s), L, H);
 /** La vuelta: un salto hacia atrás con pirueta. */
-export const vuelta = (s, L) => [1 - lenta(s), Math.sin(Math.PI * fre(s)) * L * 0.09, -lenta(s), 1, 1];
+export const vuelta = (s, L, arco = 0.09) => [1 - lenta(s), Math.sin(Math.PI * fre(s)) * L * arco, -lenta(s), 1, 1];
