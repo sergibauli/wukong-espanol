@@ -48,7 +48,7 @@ const HEROE = (E.QUIENES || "jade,oro").split(","), RON = (E.RONDAS || "").split
     const [f, listo, T] = await p.evaluate(async (dt) => { await window.paso(dt); return [window.FASE || [], window.ACABA, window.reloj()]; }, sigue ? DT : 150);
     if (await p.evaluate(() => /ha fallado/.test(document.body.innerText))) { errores.push("LA PANTALLA HA FALLADO"); break; }
     if (E.DIME && (window_n = (window_n || 0) + 1) % 20 === 0) console.log(Math.round((Date.now() - inicio) / 1000), Math.round(T), f.join(" "), n);
-    const suya = GRABA ? (/choque|golpe|fenix|empate|vendaval/.test(f[0]) && GRABA.has(String(f[1]))) || (f[0] === "fin" && GRABA.has("fin")) : /tira|sale|choque|golpe|fenix|empate|vendaval|ronda|fin/.test(f[0] || ""); sigue = suya;
+    const suya = GRABA ? (/choque|golpe|fenix|empate|vendaval|escena/.test(f[0]) && GRABA.has(String(f[1]))) || (f[0] === "fin" && GRABA.has("fin")) : /tira|sale|escena|choque|golpe|fenix|empate|vendaval|ronda|fin/.test(f[0] || ""); sigue = suya;
     if (suya) { t0 ??= T; await p.waitForTimeout(12); n++; await p.screenshot({ path: `${DIR}/f${String(n).padStart(4, "0")}.jpg`, type: "jpeg", quality: 90 }); log.push(`${n} ${((T - t0) / 1000).toFixed(3)} ${f.join(" ")}`); } else await p.waitForTimeout(4);
     if (listo && ++extra > 2) fin = true; if (GRABA && !GRABA.has("fin") && n && !suya && +f[1] > Math.max(...[...GRABA].map(Number))) fin = true; if (GRABA && !GRABA.has("fin") && f[0] === "fin") fin = true;
   }

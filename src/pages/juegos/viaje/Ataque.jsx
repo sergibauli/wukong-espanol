@@ -1,6 +1,7 @@
 // v65 · El choque del duelo, lo que va sobre los personajes: la energía que acude a quien ataca, el vuelo de su bola y el golpe que revienta en el otro.
 // Un lienzo 2D, igual con WebGL y sin él. Nunca una raya de uno a otro: al dueño le horroriza.
 import * as React from "react";
+import { matiz } from "./cuerpo.js";
 import { crearCamara, dentro, hora, nace } from "./camara.js";
 
 const TAU = Math.PI * 2, azar = (a, b) => a + Math.random() * (b - a), suave = (v) => { const x = Math.max(0, Math.min(1, v)); return x * x * (3 - 2 * x); };
@@ -20,11 +21,13 @@ const LIMPIAS = new WeakMap(), limpia = (o) => { if (!LIMPIAS.has(o)) { const c 
 const AURA = (alto) => (alto ? [[0.31, 0.75], [0.72, 0.34]] : [[0.21, 0.62], [0.8, 0.4]]);
 export const CHOQUE = 2300; // ms hasta que da en quien pierde
 export const DEVUELTO = 300; // lo que tarda de más el golpe que rebota en el espejo
+/** La bola con el color girado `g` grados: el lienzo entero lleva un hue-rotate en el ataque que decide, y ella ya es del color de quien la lanza. */
+const tenida = (c, g) => { if (!g) return c; const o = document.createElement("canvas"), x = o.getContext("2d"), m = matiz(g); o.width = c.width; o.height = c.height; x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, o.width, o.height), p = d.data; for (let i = 0; i < p.length; i += 4) { const [r, v, a] = [p[i], p[i + 1], p[i + 2]]; for (let k = 0; k < 3; k++) p[i + k] = m[k] * r + m[k + 3] * v + m[k + 6] * a; } x.putImageData(d, 0, 0); return o; };
 const SALE = 1.93; // s en que sueltan la bola (cuerpo.js), por si nadie avisa
 
 /** `luce`: 0 las rondas de en medio, 1 el primer ataque, 2 el que decide el duelo. `ligera`: equipo justo, con la mitad de partículas y sin humo. `quita`: el daño que hace. Lleva también la cámara (camara.js).
  *  Solo ataca quien ha sacado más; el otro se cubre. `val`: lo que ha sacado cada uno. `rompe`: su bola sube y se deshace (gana el loto, o el daño lo hace el bastón o el rayo). `calla`: no hace daño. `devuelve`: la bola que gana rebota en el espejo del otro y vuelve a quien la tiró. */
-export function Ataque({ val: [va, vb], calla = false, rompe = false, devuelve = false, para = false, luce = 0, ligera = false, quita = 1 }) {
+export function Ataque({ val: [va, vb], calla = false, rompe = false, devuelve = false, para = false, luce = 0, ligera = false, gira = 0, quita = 1 }) {
   const lienzo = React.useRef(null);
   React.useEffect(() => {
     const c = lienzo.current, frente = c.closest(".vj-camara"), x = c.getContext("2d"), W = c.clientWidth, H = c.clientHeight, u = Math.min(W, H) / 400, t0 = nace(), px = ([a, b]) => [a * W, b * H];
@@ -35,7 +38,7 @@ export function Ataque({ val: [va, vb], calla = false, rompe = false, devuelve =
     const cupula = () => { const n = frente.querySelector(".vj-poder.es-escudo"), p = n && centro(".vj-poder.es-escudo", 0.5), o = pecho(gana); if (!p) return pecho(quien); const an = Math.atan2(o[1] - p[1], o[0] - p[0]), R = n.clientHeight * 0.34; return [p[0] + Math.cos(an) * R, p[1] + Math.sin(an) * R]; }, rumbo = () => { const o = pecho(gana), q = pecho(quien); return Math.atan2(o[1] - q[1], o[0] - q[0]); };
     // La bola de quien ataca: sale de sus manos y va derecha al rival. Con un poder del cielo o el loto no hay bola que cruce: se deshace en luz
     let bola = null;
-    const suelta = (k, t, d) => { if (bola || k !== gana) return; const p = pecho(k), q = pecho(1 - k); c.style.zIndex = 4; bola = { k, t0: t, de: d ? [d.x, d.y] : [p[0] + (q[0] - p[0]) * 0.18, p[1] + (q[1] - p[1]) * 0.18], r: Math.min(d?.r || 26 * u, 30 * u), foto: d?.foto && limpia(d.foto), cola: d?.cola };
+    const suelta = (k, t, d) => { if (bola || k !== gana) return; const p = pecho(k), q = pecho(1 - k); c.style.zIndex = 4; bola = { k, t0: t, de: d ? [d.x, d.y] : [p[0] + (q[0] - p[0]) * 0.18, p[1] + (q[1] - p[1]) * 0.18], r: Math.min(d?.r || 26 * u, 30 * u), foto: d?.foto && tenida(limpia(d.foto), gira), cola: d?.cola };
       aros.push({ p: bola.de, t: 0, r: 120 * u, vida: 0.34 }); for (let i = 0; i < (floja ? 14 : 34); i++) { const an = Math.atan2(q[1] - p[1], q[0] - p[0]) + azar(-0.8, 0.8), v = azar(120, 520) * u; echa(k, bola.de, Math.cos(an) * v, Math.sin(an) * v, azar(4, 13) * u, azar(0.2, 0.5), { frena: 3.2 }); } };
     const alTirar = (ev) => { ev.preventDefault(); suelta(ev.detail.k, (hora() - t0) / 1000, ev.detail); }; frente.addEventListener("vj-tiro", alTirar);
     const abierta = W < H * 0.9 ? 30 * u : 0, entre = (a, b, s, comba = 0) => [a[0] + (b[0] - a[0]) * s + (comba ? (gana ? -1 : 0) * abierta * Math.sin(Math.PI * Math.min(1, s * 1.15)) : 0), a[1] + (b[1] - a[1]) * s - Math.sin(Math.PI * s) * comba];

@@ -30,10 +30,12 @@ const DIBUJOS = {
   "hoja-rie": F(655, ".29 .98 .64 .985", ".45 .78 .42 .43", ".41 .23 .15 .1", { tono: [1.08, 1.14, 0.97], alto: [0, 0, 0.55, 0.5, 1, 0.92], a: ".28 .36 .18 .22 .1 .12", b: ".62 .36 .73 .24 .83 .12", ga: 0.7, gb: 0.7, ala: ".72 .42 .87 .36 .95 .27", pelo: ".45 .08 .45 .03", boca: ".4 .275 .085 .045" }),
   "hoja-triste": F(500, ".44 .975 .57 .985", ".52 .8 .45 .52", ".3 .36 .16 .12", { tono: [1.16, 1.2, 1.07], a: ".55 .55 .5 .65 .4 .67", ga: 0.15, planta: 1, b: ".04 .97 .18 .83 .3 .71", ala: ".82 .55 .9 .65 .97 .75", pelo: ".38 .08 .4 .02" }),
   "hoja-triunfo": F(480, ".3 .98 .63 .985", ".42 .78 .42 .42", ".4 .22 .15 .1", { tono: [1.05, 1.1, 0.97], alto: [0, 0, 0.56, 0.5, 1, 0.92], a: ".24 .35 .15 .22 .09 .12", b: ".65 .35 .76 .22 .87 .12", ga: 0.7, gb: 0.7, ala: ".73 .42 .87 .36 .95 .27", pelo: ".48 .08 .48 .02", boca: ".4 .26 .085 .04" }),
-  // El golpe recibido, junto en `<nombre>-vuelo.webp`: 1 lo dobla hacia atrás, 2 y 3 por los aires, 4 y 5 cae dando traspiés (los dos últimos, solo Yumimi)
+  // El golpe recibido, junto en `<nombre>-vuelo.webp`: 1 lo dobla hacia atrás, 2 y 3 por los aires, 4 y 5 cae dando traspiés
   "mono-v1": F(440, ".33 .955 .74 .985", ".45 .66 .5 .42", ".58 .27 .2 .14", { a: ".36 .43 .23 .47 .07 .53", b: ".69 .4 .8 .42 .83 .48", oi: ".44 .22 .41 .25", od: ".87 .3 .95 .32", cola: ".72 .76 .87 .75 .93 .64", pelo: ".75 .07 .82 .02" }),
   "mono-v2": F(440, ".2 .93 .36 .97", ".25 .5 .4 .33", ".5 .22 .13 .14", { aire: 1, x: 0.52, a: ".33 .29 .3 .25 .29 .2", ga: 0.3, b: ".57 .36 .7 .4 .93 .34", oi: ".37 .2 .35 .22", od: ".7 .27 .77 .28", cola: ".42 .66 .58 .68 .6 .57", pelo: ".68 .07 .72 .02" }),
-  "mono-v3": F(440, ".14 .86 .33 .97", ".42 .58 .53 .42", ".59 .29 .13 .15", { aire: 1, x: 0.54, a: ".42 .38 .3 .37 .16 .37", b: ".68 .44 .8 .46 .94 .41", oi: ".48 .25 .45 .27", od: ".8 .32 .86 .34", cola: ".53 .8 .65 .88 .72 .73", pelo: ".74 .08 .8 .03" }),
+  "mono-v3": F(440, ".09 .73 .175 .97", ".41 .63 .56 .47", ".61 .27 .14 .16", { aire: 1, x: 0.5, a: ".41 .36 .31 .26 .21 .2", b: ".65 .57 .79 .62 .95 .6", ga: 0.3, gb: 0.3, od: ".8 .42 .84 .46", cola: ".28 .53 .21 .35 .11 .25", pelo: ".88 .12 .94 .1" }),
+  "mono-v4": F(440, ".27 .88 .46 .985", ".5 .66 .58 .5", ".66 .36 .17 .13", { x: 0.44, a: ".42 .42 .3 .43 .18 .52", b: ".7 .5 .82 .53 .94 .58", ga: 0.4, gb: 0.4, oi: ".45 .26 .42 .27", od: ".84 .4 .88 .4", cola: ".26 .73 .15 .7 .05 .62", pelo: ".78 .08 .84 .02" }),
+  "mono-v5": F(440, ".2 .945 .7 .985", ".37 .68 .4 .47", ".46 .3 .22 .14", { a: ".22 .46 .08 .36 .25 .2", b: ".68 .5 .86 .5 .78 .34", ga: 0.12, gb: 0.12, cola: ".7 .8 .85 .84 .92 .73", pelo: ".8 .07 .87 .02" }), // mareado, con las manos en la cabeza
   "yumimi-v1": F(440, ".15 .93 .45 .96", ".3 .78 .42 .52", ".47 .3 .21 .2", { tono: [1, 1.06, 1.16], a: ".22 .42 .12 .42 .03 .43", b: ".55 .55 .68 .53 .83 .51", oi: ".3 .13 .15 .08", od: ".7 .16 .95 .36" }),
   "yumimi-v2": F(440, ".2 .96 .5 .91", ".32 .82 .32 .58", ".3 .36 .24 .19", { tono: [1, 1.06, 1.16], aire: 1, x: 0.38, a: ".1 .66 .05 .72 .05 .79", ga: 0.3, b: ".48 .58 .62 .57 .76 .58", oi: ".36 .16 .72 .06", od: ".55 .3 .95 .35" }),
   "yumimi-v3": F(440, ".44 .97 .72 .9", ".48 .78 .47 .5", ".53 .3 .19 .19", { tono: [1, 1.06, 1.16], aire: 1, x: 0.5, a: ".32 .36 .22 .3 .16 .24", oi: ".62 .12 .75 .08", od: ".72 .2 .95 .35" }),
@@ -90,7 +92,7 @@ const HOJAS = {
 /** Lo mismo con el golpe recibido. */
 const VUELOS = {
   yumimi: [[0,0,523,452],[529,0,444,528],[979,0,581,514],[1566,0,420,513],[1992,0,404,514]],
-  mono: [[0,0,340,502],[346,0,434,516],[786,0,414,408]],
+  mono: [[0,0,340,502],[346,0,434,516],[786,0,478,355],[1270,0,415,424],[1691,0,284,448]],
 };
 /** El cometa del dibujo 7: centro y radio de su bola en el recorte, y hacia dónde vuela tal como está dibujado. */
 const COMETA = { yumimi: [0.317, 0.293, 0.305, 2.5], mono: [0.328, 0.323, 0.284, 2.66] };
@@ -192,7 +194,7 @@ void main() {
 }`;
 const FRAG = `#version 300 es
 precision highp float; in vec2 vU, vP; out vec4 sale;
-uniform sampler2D uT, uN; uniform vec4 uOjo[2], uBoca; uniform float uVe, uCierra, uAbre, uFulgor, uFlash, uGris, uTinte; uniform vec2 uMira, uPx, uBarre; uniform vec3 uAura, uOtro, uTono, uPenumbra, uFoco, uLuz;
+uniform sampler2D uT, uN; uniform vec4 uOjo[2], uBoca; uniform float uVe, uCierra, uAbre, uFulgor, uFlash, uGris, uTinte; uniform vec2 uMira, uPx, uBarre; uniform vec3 uAura, uOtro, uTono, uPenumbra, uFoco, uLuz; uniform mat3 uGira;
 void main() {
   vec2 u = vU, dx = dFdx(vU), dy = dFdy(vU); float raya = 0., tapa = 0.; vec4 piel = vec4(0.);
   // Párpado: baja desde arriba con el color de la piel que rodea al ojo, y su pestaña en el filo
@@ -224,7 +226,8 @@ void main() {
   r += (c.rgb * .4 + a * .12) * uAura * frente * uFulgor * .3 * cabe;
   // La bola alumbra de verdad: pecho, cara y manos, según lo cerca que estén y hacia dónde miren
   if (uFoco.z > .01) { vec2 q = uFoco.xy - vP; float lejos = dot(q, q), cae = 1. / (1. + lejos * 9.), da = max(0., dot(n, normalize(vec3(q, .22)))) * .8 + .2;
-    r += (c.rgb * 1.05 + a * (.05 + .3 * canto)) * uLuz * uFoco.z * cae * cae * da * (.35 + .65 * cabe); }
+    r += (c.rgb * 1.05 + a * (.05 + .3 * canto)) * uLuz * uFoco.z * cae * cae * da * (.35 + .65 * cabe);
+    float l = max(r.r, max(r.g, r.b)); r = mix(r, max(vec3(0.), uGira * r), smoothstep(.34, .13, sqrt(lejos)) * smoothstep(.5, .85, l)); } // la bola dibujada, del color del dragón
   // El golpe: luz del color del otro que entra por delante y va muriendo hacia la espalda; los rasgos siguen ahí
   float da = smoothstep(-.55, .85, -n.x) * (.45 + .55 * smoothstep(0., .8, frente + canto * .5)), g = min(.6, uFlash * .6 + uTinte * .22) * da;
   r = mix(r, min(vec3(a), c.rgb * (uOtro * 1.25 + .3) + a * uOtro * (.12 + .75 * canto)), g);
@@ -241,14 +244,17 @@ precision mediump float; in vec2 v; uniform vec4 uC; out vec4 sale; void main() 
 
 // La bola: el dibujo del dueño girando sobre sí mismo en dos capas contrarias, que suman luz
 const FRAG3 = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D uT; uniform vec3 uG; uniform vec4 uC; out vec4 sale;
-vec3 capa(float g, float k) { float s = sin(g), c = cos(g); vec2 q = vec2(c * v.x - s * v.y, s * v.x + c * v.y) * k; return texture(uT, q * .5 + .5).rgb * step(max(abs(q.x), abs(q.y)), 1.); }
+precision highp float; in vec2 v; uniform sampler2D uT; uniform vec3 uG; uniform vec4 uC; uniform mat3 uGira; out vec4 sale;
+vec3 capa(float g, float k) { float s = sin(g), c = cos(g); vec2 q = vec2(c * v.x - s * v.y, s * v.x + c * v.y) * k; return max(vec3(0.), uGira * texture(uT, q * .5 + .5).rgb) * step(max(abs(q.x), abs(q.y)), 1.); }
 void main() { float d = dot(v, v), borde = smoothstep(1., .72, d); vec3 c = capa(uG.x, 1.) * .6 + capa(uG.y, 1.16) * .3; c *= mix(uC.rgb + .22, vec3(1.), .45); c += uC.rgb * (exp(-d * 9.) * .3 + exp(-d * 3.2) * .1) + exp(-d * 34.) * .4; c *= borde * uC.a; float l = max(c.r, max(c.g, c.b)); sale = vec4(min(c, vec3(1.)), min(1., l * uG.z)); }`;
 // El cometa: el lanzamiento dibujado por el dueño, que gira hacia donde vuela
 const VERT4 = `#version 300 es
 layout(location=0) in vec2 aP; uniform vec4 uV, uM; uniform vec4 uR; out vec2 v; void main() { v = aP; vec2 q = (aP - uR.zw) * uM.zw; gl_Position = vec4((uM.xy + vec2(uR.x * q.x - uR.y * q.y, uR.y * q.x + uR.x * q.y)) * uV.xy + uV.zw, 0., 1.); }`;
 const FRAG4 = `#version 300 es
-precision highp float; in vec2 v; uniform sampler2D uT; uniform float uC; out vec4 sale; void main() { vec3 c = texture(uT, vec2(v.x, -v.y) * .5 + .5).rgb * uC; sale = vec4(c, max(c.r, max(c.g, c.b)) * .72); }`;
+precision highp float; in vec2 v; uniform sampler2D uT; uniform float uC; uniform mat3 uGira; out vec4 sale; void main() { vec3 c = max(vec3(0.), uGira * texture(uT, vec2(v.x, -v.y) * .5 + .5).rgb) * uC; sale = vec4(c, max(c.r, max(c.g, c.b)) * .72); }`;
+/** Matriz que gira el color `g` grados, igual que hue-rotate en CSS (por columnas, para WebGL). */
+export const matiz = (g) => { const a = (g * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [0.213 + c * 0.787 - s * 0.213, 0.213 - c * 0.213 + s * 0.143, 0.213 - c * 0.213 - s * 0.787, 0.715 - c * 0.715 - s * 0.715, 0.715 + c * 0.285 + s * 0.14, 0.715 - c * 0.715 + s * 0.715, 0.072 - c * 0.072 + s * 0.928, 0.072 - c * 0.072 - s * 0.283, 0.072 + c * 0.928 + s * 0.072]; };
+const tine = (m, [r, g, b]) => [0, 1, 2].map((i) => Math.max(0, m[i] * r + m[i + 3] * g + m[i + 6] * b));
 const LUZ = { yumimi: [1, 0.66, 0.46], mono: [0.32, 0.72, 1], luz: [1, 0.7, 0.24], nube: [1, 0.42, 0.95], hoja: [0.5, 1, 0.2] };
 
 /* ───────── Actuación ───────── */
@@ -341,7 +347,7 @@ const GUIONES = {
     const t = Math.max(0, t0 - PARADA); q.sq += pista(t0, 0, 0.13, PARADA, 0.15, PARADA + 0.06, 0); // se queda clavado un instante, aplastado, y entonces sale despedido
     const X = Math.max(0, m.hueco); q.x = t < 0.34 ? X * 0.72 * (t / 0.34) ** 0.8 : pista(t, 0.34, X * 0.72, 0.72, X, 1.05, X, 1.6, 0); q.y = salto(t, 0, 0.34, m.listos.v3 && !m.mono ? 0.21 : 0.14); q.flash = 0.5 * (t < 0.09 ? 1 : golpe(t, 0.09, 0.12)); q.derrapa = t < 0.75 ? 1 : 0; q.tinte += pista(t, 0, 1, 0.2, 1, 1.1, 0);
     q.to += pista(t, 0, -0.42, 0.2, -0.36, 0.36, 0.05, 0.5, 0.2, 0.8, 0.13, 1.15, 0.1, 1.5, 0); q.ce += pista(t, 0, 0.4, 0.14, 0.3, 0.35, -0.16, 0.55, 0.16, 0.9, 0.05); q.sq += pista(t, 0, 0.06, 0.08, -0.08, 0.32, -0.02, 0.36, 0.17, 0.5, 0.06, 0.8, 0); q.aa += pista(t, 0, -0.6, 0.25, -0.5, 0.45, 0.1, 0.8, 0); q.ab += pista(t, 0, 0.6, 0.25, 0.5, 0.45, 0, 0.8, 0); q.hy -= pista(t, 0.34, 0, 0.42, 0.045, 0.9, 0.02, 1.2, 0);
-    q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.62, 1, 0.74, 0.3, 1.2, 0)); if (t > 0.78 && t < 1.12) { q.cx += 0.02 * Math.sin((t - 0.78) * TAU * 5.5); q.ojo = 1; } q.sq += pista(t, 1.35, 0, 1.5, 0.06, 1.72, -0.01, 1.9, 0.045, 2.1, 0); q.viento += pista(t, 0, 1.6, 0.5, 0); q.gris = pista(t, 0, 0, 0.3, 0.2, 1.4, 0); m.cae(t, 0.34, 1); if (t > 0.36 && t < 0.66) m.reguero(); return t > 2.1 ? "a1" : GUIONES.vuelo(t, q, m, [0.035, 0.17, 0.34, 0.56, 0.92], m.listos.golpe ? "golpe" : "triste");
+    q.ojo = Math.max(q.ojo, pista(t, 0, 1, 0.62, 1, 0.74, 0.3, 1.2, 0)); if (t > 0.78 && t < 1.12) { q.cx += 0.02 * Math.sin((t - 0.78) * TAU * 5.5); q.ojo = 1; } q.sq += pista(t, 1.35, 0, 1.5, 0.06, 1.72, -0.01, 1.9, 0.045, 2.1, 0); q.viento += pista(t, 0, 1.6, 0.5, 0); q.gris = pista(t, 0, 0, 0.3, 0.2, 1.4, 0); m.cae(t, 0.34, 1); if (t > 0.36 && t < 0.66) m.reguero(); return t > 2.1 ? "a1" : GUIONES.vuelo(t, q, m, m.mono ? [0.035, 0.14, 0.4, 0.74, 1.8] /* se queda un rato mareado */ : [0.035, 0.17, 0.34, 0.56, 0.92], m.listos.golpe ? "golpe" : "triste");
   },
   /** El rayo lo recorre: parpadea en blanco y tiembla entero antes de rehacerse. */
   electro(t, q, m) { const r = GUIONES.herido(t, q, m), v = 1 - suave((t - 0.3) / 0.5); q.x *= 0.45; if (t < 0.36) q.flash = t % 0.11 < 0.05 ? 1 : 0.08; q.tiembla = 3.4 * v; q.aa += 0.2 * v * Math.sin(t * 71); q.ab -= 0.2 * v * Math.sin(t * 63); return t < 0.52 && m.listos.v1 ? "v1" : t < 2.1 ? r : "a1"; },
@@ -519,7 +525,7 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
       gl.uniform2f(u.uBarre, (bx * d.u * (d.vuelta ? -1 : 1)) / f.W, (-by * d.u) / f.A);
     }
     { // la bola que lleva (o que acaba de soltar) lo ilumina
-      const b = tiro ? null : j.bola, g = tiro ? 1.7 * Math.max(0, 1 - tiro.t / 0.3) : (val.cometa && f === listos.a7 ? 1 : val.bola) * (1 + 0.12 * Math.sin(reloj * 17)) * (0.85 + p.crece * 1.6), [x, y] = tiro ? [tiro.x, tiro.y] : b ? lleva(raiz, b) : [0, 0]; gl.uniform3f(u.uFoco, x, y, b || tiro ? g * (quien === "yumimi" ? 0.6 : 1.2) : 0); gl.uniform3fv(u.uLuz, LUZ[quien]);
+      const b = tiro ? null : j.bola, g = tiro ? 1.7 * Math.max(0, 1 - tiro.t / 0.3) : (val.cometa && f === listos.a7 ? 1 : val.bola) * (1 + 0.12 * Math.sin(reloj * 17)) * (0.85 + p.crece * 1.6), [x, y] = tiro ? [tiro.x, tiro.y] : b ? lleva(raiz, b) : [0, 0]; gl.uniform3f(u.uFoco, x, y, b || tiro ? g * (quien === "yumimi" ? 0.6 : 1.2) : 0); const giro = matiz(m.gira || 0); gl.uniform3fv(u.uLuz, tine(giro, LUZ[quien])); gl.uniformMatrix3fv(u.uGira, false, giro);
     }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.nt); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, f.t); gl.uniform1i(u.uT, 0); gl.uniform1i(u.uN, 1); gl.drawElements(gl.TRIANGLES, f.ind.length, gl.UNSIGNED_SHORT, 0);
   }
@@ -532,10 +538,10 @@ export function crearCuerpo(canvas, { color, lado, azar = Math.random }) {
   }
   /** La bola en las manos, las motas que atrae y, al soltarla, su vuelo hacia el rival con la estela. */
   function energia(vista, p, dt) {
-    const de = (f) => { const b = f?.j.bola; if (!b) return b; const [x, y] = lleva(raiz, b); return [x + p.hx - p.to * (b[1] - 0.25), y + p.hy, b[2]]; }, b = de(act.f), a = de(sal?.f), k = suave(mez), c = LUZ[quien], siete = act.nombre === "a7" && (!sal || mez >= 0.5);
+    const de = (f) => { const b = f?.j.bola; if (!b) return b; const [x, y] = lleva(raiz, b); return [x + p.hx - p.to * (b[1] - 0.25), y + p.hy, b[2]]; }, b = de(act.f), a = de(sal?.f), k = suave(mez), c = tine(matiz(m.gira || 0), LUZ[quien]), siete = act.nombre === "a7" && (!sal || mez >= 0.5);
     if (b) ultima = a ? b.map((x, i) => a[i] + (x - a[i]) * k) : b; if (tk && siete && val.cometa && !tiro) ultima = b; const hay = b && val.bola > 0.01 && !siete, lleno = tk && siete && val.cometa && !tiro; if (!tb || (!hay && !tiro && !lleno)) return;
-    const pinta = (x, y, r, luz, tapa) => { gl.uniform4f(E.u.uM, x, y, r * 1.36, r * 1.36); gl.uniform4f(E.u.uC, c[0], c[1], c[2], luz); gl.uniform3f(E.u.uG, reloj * 1.9, -reloj * 1.3 + 1, tapa); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-    const [kx, ky, kr, ka] = COMETA[quien] || [], cometa = (x, y, r, g, luz) => { const [, , w, h] = HOJAS[quien][9], e = r / (kr * w); gl.useProgram(K.p); gl.uniform4fv(K.u.uV, vista); gl.uniform1i(K.u.uT, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tk); gl.uniform4f(K.u.uM, x, y, (e * w) / 2, (e * h) / 2); gl.uniform4f(K.u.uR, Math.cos(g), Math.sin(g), kx * 2 - 1, 1 - ky * 2); gl.uniform1f(K.u.uC, luz); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    const pinta = (x, y, r, luz, tapa) => { gl.uniformMatrix3fv(E.u.uGira, false, matiz(m.gira || 0)); gl.uniform4f(E.u.uM, x, y, r * 1.36, r * 1.36); gl.uniform4f(E.u.uC, c[0], c[1], c[2], luz); gl.uniform3f(E.u.uG, reloj * 1.9, -reloj * 1.3 + 1, tapa); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    const [kx, ky, kr, ka] = COMETA[quien] || [], cometa = (x, y, r, g, luz) => { const [, , w, h] = HOJAS[quien][9], e = r / (kr * w); gl.useProgram(K.p); gl.uniform4fv(K.u.uV, vista); gl.uniform1i(K.u.uT, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tk); gl.uniform4f(K.u.uM, x, y, (e * w) / 2, (e * h) / 2); gl.uniform4f(K.u.uR, Math.cos(g), Math.sin(g), kx * 2 - 1, 1 - ky * 2); gl.uniform1f(K.u.uC, luz); gl.uniformMatrix3fv(K.u.uGira, false, matiz(m.gira || 0)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     gl.bindVertexArray(cuadro); if (lleno) cometa(ultima[0], ultima[1], ultima[2], val.giro, 1);
     if (hay) { gl.useProgram(S.p); for (let i = 0; i < 9; i++) { const s = (reloj * 1.5 + i * 0.381) % 1, g = i * 2.4 + reloj * 0.7 + s * 1.6, d = (1 - s * s) * (0.2 + ultima[2] * 1.5), l = val.bola * Math.sin(Math.PI * s) * 0.9, r = 0.011 + 0.012 * s; mancha(vista, ultima[0] + Math.cos(g) * d, ultima[1] + Math.sin(g) * d, r, r, [c[0] * l, c[1] * l, c[2] * l, l * 0.3]); } }
     gl.useProgram(E.p); gl.uniform4fv(E.u.uV, vista); gl.uniform1i(E.u.uT, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tb);
