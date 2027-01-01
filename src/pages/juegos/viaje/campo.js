@@ -41,7 +41,7 @@ void main(){
     c += mix(vec3(1., .55, .15), vec3(.65, .90, 1.), k) * exp(-dot(e, e) * (700. - 420. * h2)) * step(.74, h) * (.6 + .5 * sin(t * 4. + h * 50.)) * (.5 + mio); }
   float des = descarga(t); c *= 1. + des * .55 * exp(-abs(d) / (240. * u)); c += mix(vec3(1., .45, .12), vec3(.25, .55, 1.), k) * exp(-abs(d) / (74. * u)) * (.24 + pulso * .4 + des * .34); c *= 1. - .35 * dot(p - .5, p - .5) * 2.;
   if (onda.x > 0. && onda.x < 1.) { float q = d * onda.y, w = 1. - pow(1. - onda.x, 2.2), h = medida.x * .75 * w, z = (q - h + (vn(p * vec2(as, 1.) * 7.) - .5) * 60. * u) / (46. * u); c += mix(vec3(1., .55, .16), vec3(.45, .78, 1.), step(onda.y, 0.)) * (exp(-z * z) * 1.1 + smoothstep(-4., 0., z) * step(z, 0.) * .3) * (1. - onda.x); } // la ola del golpe barre el campo de quien pierde
-  c *= 1. - .26 * lucha * smoothstep(60. * u, 200. * u, abs(d)); float al = sube; gl_FragColor = vec4(c * al, al); }`;
+  c = mix(c, c * c * .5 + c * .1, .85 * lucha); c *= 1. - .26 * lucha * smoothstep(60. * u, 200. * u, abs(d)); float al = sube; gl_FragColor = vec4(c * al, al); }`;
 // La grieta es la del dueño (grieta.webp: arriba, en reposo; abajo, en pleno choque), enderezada en dos tiras que se repiten a lo largo. Aquí se tiende sobre la
 // frontera y fluye hacia fuera: dos copias desfasadas que se relevan, retorcidas por un remolino que crece al alejarse del filo.
 const RAYO = /* glsl */ `// fuego y hielo que se echan uno contra otro. No hay raya: la frontera es el sitio donde se deshacen

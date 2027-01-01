@@ -15,8 +15,8 @@ const GUARDIA = { frente: "a1", piensa: "a1", salto: "a2", lanza: "a5" }, fotos 
 const recorte = (n) => { if (!fotos.has(n)) fotos.set(n, preparar(n).then((d) => { const m = Math.round((Math.max(d.W, d.A) / 1.18) * 0.09), c = document.createElement("canvas"); c.width = d.W - 2 * m; c.height = d.A - 2 * m; const l = d.pintado(); c.getContext("2d").drawImage(l, -m, -m); vacia(l); return c.toDataURL(); })); return fotos.get(n); };
 const TOPE = 2.4e6; // píxeles del lienzo: en pantallas enormes baja la densidad, no los fotogramas
 
-/** `estado`: espera | tira | ataca | remata | herido | ko | gana | pierde | normal. `lado` 0 fuego (mira a la derecha), 1 hielo. `clave`: la tanda, para que un golpe repetido vuelva a empezar. `embiste`: ataca con el cuerpo, sin soltar la bola. `gira`: grados que se gira el color de su bola (el ataque que decide es del color de su dragón). */
-export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0, gira = 0, embiste = false }) {
+/** `estado`: espera | tira | ataca | remata | herido | ko | gana | pierde | normal. `lado` 0 fuego (mira a la derecha), 1 hielo. `clave`: la tanda, para que un golpe repetido vuelva a empezar. `temen`: le viene encima el otro; `volado`: el golpe lo lleva por los aires Ataque.jsx; `final`: es el golpe que decide. `embiste`: ataca con el cuerpo, sin soltar la bola. `gira`: grados que se gira el color de su bola (el ataque que decide es del color de su dragón). */
+export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0, gira = 0, embiste = false, temen = false, volado = false, final = false }) {
   const caja = React.useRef(null), motor = React.useRef(null), ahora = React.useRef(null), [modo, pon] = React.useState(() => (sinAnimar() ? "quieto" : "carga"));
   if (modo === "quieto" && estado === "tira") pose = "frente"; // el dado ya está en la mesa: sin bola en las manos
   ahora.current = [estado, pose, clave];
@@ -45,7 +45,7 @@ export function Cuerpo({ color, pose, estado = "normal", lado = 0, clave = 0, gi
     const plan = setTimeout(() => { if (!vivo) pon((x) => (x === "carga" ? "lento" : x)); }, 1500), perdido = (e) => { e.preventDefault(); cancelAnimationFrame(raf); pon("quieto"); }; lienzo.addEventListener("webglcontextlost", perdido);
     return () => { cancelAnimationFrame(raf); clearTimeout(plan); mira.disconnect(); lienzo.removeEventListener("webglcontextlost", perdido); m.soltar(); lienzo.remove(); motor.current = null; };
   }, [color, lado, modo === "quieto"]);
-  React.useLayoutEffect(() => { const m = motor.current; if (m) { m.medir?.(); m.gira = gira; m.embiste = embiste; m.pon(estado, pose, clave); } }, [estado, pose, clave, gira, embiste]);
+  React.useLayoutEffect(() => { const m = motor.current; if (m) { m.medir?.(); m.gira = gira; Object.assign(m, { embiste, temen, volado, final }); m.pon(estado, pose, clave); } }, [estado, pose, clave, gira, embiste, temen, volado, final]);
   const [suya, trae] = React.useState(null), quietos = modo === "quieto";
   React.useEffect(() => { let vale = true; if (quietos && guardia(color, pose)) recorte(`${QUIEN[color]}-${guardia(color, pose)}`).then((u) => vale && trae([pose, u])).catch(() => vale && trae([pose, suelto(color, pose)])); return () => { vale = false; }; }, [quietos, color, pose]);
   const foto = quietos && guardia(color, pose) ? suya?.[1] : suelto(color, pose);

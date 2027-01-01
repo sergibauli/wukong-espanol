@@ -20,7 +20,7 @@ export function empezar(choque, luce, cuerpo = false) {
   return { sale: a, da: a + b };
 }
 /** El golpe: un instante casi parado y vuelta rápida. Si se ha tocado para saltar, el choque se da por acabado. */
-export function golpear(luce, fuerte = 0.5) { tope = Infinity; corre(fin, luce === 2 ? [[190, 0.03, 0.03], [420, 0.22, 0.45], [300, 0.45, 1]] : [[60 + 60 * fuerte, 0.05, 0.05], [200, 0.25, 1]]); }
+export function golpear(luce, fuerte = 0.5) { tope = Infinity; corre(fin, luce === 2 ? [[90, 0.04, 0.04], [240, 0.2, 0.34], [260, 0.5, 1]] : [[60 + 60 * fuerte, 0.05, 0.05], [200, 0.25, 1]]); }
 
 /** Mueve a la vez las capas del duelo. `raiz`: la partida; `propia`: la de los luchadores. */
 export function crearCamara(propia) {
@@ -29,10 +29,10 @@ export function crearCamara(propia) {
   const dados = raiz.querySelector(".vj-dado-encima"); if (dados) { dados.style.transition = "opacity .25s"; dados.style.opacity = 0; } // ya se ha leído lo que han sacado: se apartan mientras dura el ataque, que con el acercamiento pisaban el letrero
   return {
     dados(si) { if (dados) dados.style.opacity = si ? 1 : 0; },
-    /** Se acerca a `x`, `y` con `s` aumentos; `prisa`, cuánto recorre por segundo; `dx`, `dy`, la sacudida. Nunca enseña el borde. */
-    lleva(dt, [x, y], s, prisa, dx = 0, dy = 0) {
+    /** `ladea`: radianes que se inclina. Se acerca a `x`, `y` con `s` aumentos; `prisa`, cuánto recorre por segundo; `dx`, `dy`, la sacudida. Nunca enseña el borde. */
+    lleva(dt, [x, y], s, prisa, dx = 0, dy = 0, ladea = 0) {
       const k = 1 - Math.exp(-dt * prisa); v.s += (s - v.s) * k; v.x += (x - v.x) * k; v.y += (y - v.y) * k;
-      const q = Math.max(1, v.s), px = Math.min(0, Math.max(W - W * q, W / 2 - v.x * q + dx)), py = Math.min(0, Math.max(H - H * q, H / 2 - v.y * q + dy)), t = q < 1.002 ? "" : `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${q.toFixed(4)})`;
+      const q = Math.max(1, v.s), px = Math.min(0, Math.max(W - W * q, W / 2 - v.x * q + dx)), py = Math.min(0, Math.max(H - H * q, H / 2 - v.y * q + dy)); let t = q < 1.002 ? "" : `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${q.toFixed(4)})`; if (Math.abs(ladea) > 0.0005) { const c = Math.cos(ladea), s = Math.sin(ladea), k2 = c + Math.max(W / H, H / W) * Math.abs(s), ox = W / 2, oy = H / 2; t = `translate(${ox}px, ${oy}px) rotate(${ladea.toFixed(4)}rad) scale(${k2.toFixed(4)}) translate(${-ox}px, ${-oy}px) ${t}`; } // ladeada, sin enseñar las esquinas
       for (const c of capas) c.style.transform = t;
     },
     soltar() { for (const c of capas) c.style.transform = c.style.transformOrigin = c.style.willChange = ""; if (dados) dados.style.opacity = dados.style.transition = ""; },
