@@ -22,6 +22,7 @@
   - Las imágenes: `python scripts/viaje-movimiento/escenas.py CARPETA [--ver carpeta]` → `public/juegos/viaje/escenas/` (20 escenas, se bajan cuando a alguien le quedan 2 vidas).
   - El color es el del dragón de cada uno, no el del lado: `FIRMA` (nombres), `girado()` (giro de los efectos), `BOLA_PROPIA` en `Duelo.jsx` y `matiz()` en `cuerpo.js` (Yumimi y el Rey Mono tienen la bola dibujada del color contrario). La variable CSS es `--vj-gira-color`: `--tono` ya está registrada como color en `v20-mundos.css` y no vale.
   - Los dados van en otra capa (`.vj-dado-encima`): la escena los esconde mientras dura.
+  - Ojo: la clase de estas escenas es `vj-pelicula`. `vj-escena` es el contenedor del tablero: reutilizarla tapó las preguntas en la web. Tras tocar estilos del Viaje, mira también la pregunta (`scripts/pruebas/viaje-pregunta.cjs`).
   - Caída del Rey Mono con cinco dibujos (`VUELOS.mono`); escudo de hielo propio (`PODERES.escudo.frio`).
   - Regla: sacar un 6 reta al rival una sola vez por partida (`s.retado`); la casilla del tambor, siempre.
 - **v83 · Movimiento continuo (Viaje).** Ya no se cambia de un dibujo a otro: se transforma.

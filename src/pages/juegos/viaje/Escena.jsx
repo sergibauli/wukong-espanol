@@ -12,7 +12,7 @@ export const FIRMA = { oro: ["¡Dragón de fuego!", "烈焰神龙！"], jade: ["
 // Dónde está el personaje y dónde el dragón, en fracción de la imagen; hacia dónde ataca (1, a la derecha) y de qué color son las chispas
 const SITIO = {
   mono: { ataque: [0.3, 0.38, 0.47, 0.33, 1], victoria: [0.37, 0.42, 0.42, 0.2], defensa: [0.41, 0.4, 0.68, 0.4, 1], golpe: [0.47, 0.37, 0.2, 0.4, -1], luz: [1, 0.5, 0.14] },
-  yumimi: { ataque: [0.27, 0.34, 0.46, 0.34, 1], victoria: [0.52, 0.42, 0.28, 0.22], defensa: [0.53, 0.5, 0.25, 0.25, -1], golpe: [0.7, 0.53, 0.25, 0.3, -1], luz: [0.5, 0.85, 1] },
+  yumimi: { ataque: [0.3, 0.37, 0.5, 0.35, 1], victoria: [0.48, 0.37, 0.28, 0.24], defensa: [0.51, 0.5, 0.27, 0.25, -1], golpe: [0.68, 0.51, 0.25, 0.28, -1], luz: [0.5, 0.85, 1] },
   luz: { ataque: [0.64, 0.45, 0.36, 0.33, -1], victoria: [0.37, 0.42, 0.56, 0.25], defensa: [0.44, 0.42, 0.68, 0.38, 1], golpe: [0.7, 0.53, 0.25, 0.25, -1], luz: [1, 0.78, 0.25] },
   nube: { ataque: [0.33, 0.42, 0.52, 0.3, 1], victoria: [0.37, 0.45, 0.53, 0.25], defensa: [0.36, 0.52, 0.56, 0.5, 1], golpe: [0.62, 0.5, 0.25, 0.45, -1], luz: [1, 0.55, 1] },
   hoja: { ataque: [0.29, 0.38, 0.75, 0.45, 1], victoria: [0.37, 0.42, 0.55, 0.25], defensa: [0.42, 0.42, 0.57, 0.38, 1], golpe: [0.61, 0.4, 0.3, 0.4, -1], luz: [0.55, 1, 0.3] },
@@ -84,5 +84,5 @@ export function Escena({ color, tipo, lado = 0, ligera, rival }) {
     n.appendChild(c); const t0 = performance.now(), paso = (a) => { e.pinta(Math.min(dura, Math.max(0, (a - t0) / 1000))); r = requestAnimationFrame(paso); }; paso(t0);
     return () => { cancelAnimationFrame(r); e.suelta(); c.remove(); };
   }, [plana]);
-  return <div ref={caja} className={`vj-escena es-${tipo}`} style={{ "--x": `${sitio[0] * 100}%`, "--m": espejo ? -1 : 1, "--dura": `${dura}s` }} aria-hidden="true">{plana && <img src={arte(`./juegos/viaje/escenas/${q}-${tipo}.webp`)} alt="" />}</div>;
+  return <div ref={caja} className={`vj-pelicula es-${tipo}`} style={{ "--x": `${sitio[0] * 100}%`, "--m": espejo ? -1 : 1, "--dura": `${dura}s` }} aria-hidden="true">{plana && <img src={arte(`./juegos/viaje/escenas/${q}-${tipo}.webp`)} alt="" />}</div>;
 }

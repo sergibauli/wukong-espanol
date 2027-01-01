@@ -6,21 +6,20 @@ SAL = pathlib.Path(__file__).resolve().parents[2] / "public/juegos/viaje/escenas
 # fichero, caja del personaje (x0, y0, x1, y1, en una imagen de 2000 de ancho), colores del dragón (matiz de OpenCV, 0–180)
 ESC = {
   "mono-ataque": ("prueba-nivel-ff", (150, 125, 950, 910), (0, 32)), "mono-victoria": ("mono-victoria-ff", (270, 225, 1300, 1030), (0, 32)),
-  "yumimi-ataque": ("yumimi-contraataque-ff", (255, 105, 765, 765), (85, 125)), "yumimi-victoria": ("yumimi-victoria-ff", (735, 175, 1390, 860), (85, 125)),
+  "yumimi-ataque": ("yumimi-contraataque-ff", (325, 275, 795, 795), (85, 125)), "yumimi-victoria": ("yumimi-victoria-ff", (695, 255, 1275, 850), (85, 125)),
   "luz-ataque": ("luz-ataque-ff", (1050, 285, 1530, 875), (8, 36)), "luz-victoria": ("luz-victoria-ff", (495, 180, 960, 820), (8, 36)),
   "nube-ataque": ("nube-ataque-ff", (345, 225, 965, 875), (130, 172)), "nube-victoria": ("nube-victoria-ff", (480, 230, 950, 905), (130, 172)),
   "hoja-ataque": ("hoja-ataque-ff", (210, 145, 950, 825), (38, 85)), "hoja-victoria": ("hoja-victoria-ff", (435, 220, 1005, 865), (35, 85)),
   "mono-defensa": ("mono-defensa-ff", (285, 150, 1030, 1010), (85, 125)), "mono-golpe": ("mono-golpe-ff", (635, 180, 1420, 870), (85, 125)),
-  "yumimi-defensa": ("yumimi-defensa-ff", (845, 210, 1530, 1000), (0, 32)), "yumimi-golpe": ("yumimi-golpe-ff", (1035, 370, 1790, 920), (0, 32)),
+  "yumimi-defensa": ("yumimi-defensa-ff", (790, 385, 1425, 1010), (0, 32)), "yumimi-golpe": ("yumimi-golpe-ff", (1040, 440, 1640, 920), (0, 32)),
   "luz-defensa": ("luz-defensa-ff", (590, 160, 1070, 980), (5, 36)), "luz-golpe": ("luz-golpe-ff", (1105, 360, 1795, 905), (5, 36)),
   "nube-defensa": ("nube-defensa-ff", (460, 305, 940, 965), (130, 172)), "nube-golpe": ("nube-golpe-ff", (965, 330, 1475, 885), (130, 172)),
   "hoja-defensa": ("hoja-defensa-ff", (405, 225, 1080, 1015), (38, 85)), "hoja-golpe": ("hoja-golpe-ff", (890, 305, 1625, 855), (25, 85)),
 }
-# El rival que sale en dos de ellas no siempre es el que toca: se tapa con el mismo suelo de otra ilustración. (de cuál, caja que se tapa)
-TAPA = {"mono-ataque": ("mono-victoria-ff", (1235, 420, 1930, 1000)), "yumimi-ataque": ("yumimi-andar-ff", (1180, 300, 1970, 1010))}
+# El rival que sale en una de ellas no siempre es el que toca: se tapa con el mismo suelo de otra ilustración. (de cuál, caja que se tapa)
+TAPA = {"mono-ataque": ("mono-victoria-ff", (1235, 420, 1930, 1000))}
 # Siluetas a mano donde el recorte automático se confunde con el dragón
-MANO = {"yumimi-defensa": [(938,313),(1125,217),(1333,217),(1354,313),(1500,438),(1508,542),(1396,592),(1250,500),(1217,625),(1325,958),(875,979),(883,833),(854,667),(833,604),(867,500),(967,354)],
-  "mono-victoria": [(292,396),(520,450),(645,312),(750,237),(875,300),(867,437),(980,520),(1020,367),(1146,367),(1258,967),(1187,980),(1062,992),(520,1020),(520,896),(354,708),(562,667),(333,492)],
+MANO = {"mono-victoria": [(292,396),(520,450),(645,312),(750,237),(875,300),(867,437),(980,520),(1020,367),(1146,367),(1258,967),(1187,980),(1062,992),(520,1020),(520,896),(354,708),(562,667),(333,492)],
   "nube-ataque": [(396,375),(490,258),(625,250),(812,229),(854,333),(833,541),(950,479),(937,562),(812,646),(792,792),(646,867),(458,783),(458,646),(583,541),(396,458)]}
 de, ver = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[sys.argv.index("--ver") + 1]) if "--ver" in sys.argv else None
 lee = lambda n: cv2.resize(cv2.imread(str(next(de.rglob(n + ".jpg")))), (1600, 900), interpolation=cv2.INTER_AREA)
